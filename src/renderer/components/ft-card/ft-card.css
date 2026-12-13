@@ -5,6 +5,7 @@
 
   background-color: var(--card-bg-color);
   background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
   backdrop-filter: var(--card-bg-blur, none);
   border-radius: var(--shape-corner-medium);
   margin: calc(8px * var(--ui-density));

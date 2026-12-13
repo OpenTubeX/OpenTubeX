@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Os vídeos gardados seguen influíndo nas túas recomendacións.
   Hide music: "Ocultar a música"
   Hide music description: "Oculta cancións e vídeos musicais, incluídos os que YouTube suxire polo que escoitas en YouTube Music."
+  Hide music in recommendations description: "Oculta cancións e vídeos musicais. A música que viches ou gardaches xa non inflúe nas túas recomendacións."
   Related to: "Relacionado con {title}"
   More from: "Máis de {channel}"
   Matches interest: "Coincide co teu interese en {topic}"
@@ -440,6 +441,7 @@ History:
   All Time: Todo o tempo
   Custom: Personalizado
   History Older Than Days Removed: Eliminouse o historial de visualización de máis de 1 día | Eliminouse o historial de visualización de máis de {days} días
+  Any Date: Calquera data
 Settings:
   Restart Required: 'Cómpre reiniciar'
   Experimental Badge: Experimental
@@ -528,6 +530,17 @@ Settings:
     Quick Bookmark: "Marcador rápido"
     Availability Hint: "As accións só aparecen nos vídeos nos que se poden usar."
     Disabled: "(desactivada)"
+  Mini Player Controls:
+    Title: "Minirreprodutor"
+    Customize: "Personalizar o minirreprodutor"
+    Add Button: "Engadir botón"
+    Play and Pause: "Reproducir e pausar"
+    Video Title: "Título do vídeo"
+    Title and Channel: "Título e canle"
+    Desktop Hint: "Os botóns aparecen nesta orde na parte inferior do minirreprodutor."
+    Mobile Hint: "Esvara o minirreprodutor cara arriba para volver ao vídeo, ou cara aos lados para reproducir o vídeo seguinte ou o anterior."
+    Desktop Mini Player: "Minirreprodutor de escritorio"
+    Mobile Mini Player: "Minirreprodutor móbil"
   Quick Settings:
     Quick Settings: Configuración rápida
     Customize Quick Settings: Personalizar a configuración rápida
@@ -578,6 +591,9 @@ Settings:
       Disk: disco
     Label: Rendemento
   General Settings:
+    Open Profile List First:
+      Label: Abrir primeiro a lista de perfís
+      Description: Preme co botón dereito na icona do perfil ou mantena premida para abrir os axustes rápidos.
     Invidious Instance Username: 'Nome de usuario da instancia'
     Invidious Instance Password: 'Contrasinal da instancia'
     Data Saver Thumbnail Modes:
@@ -634,6 +650,11 @@ Settings:
       Navigation: Navegación
       Customize Navigation: Personalizar a navegación
       Add Item: Engadir elemento
+      Phone History Buttons:
+        Phone History Buttons: Botóns de atrás e adiante
+        Hidden: Agochados
+        Forward Only: Só adiante
+        Back and Forward: Atrás e adiante
     Date Format: Formato da data
     Time Format: Formato da hora
     Language Default: Predeterminado do idioma
@@ -699,7 +720,9 @@ Settings:
       Readable Languages: Idiomas que sabes ler
     Playlist View Type:
       Playlist View Type: "Disposición das listas de reprodución"
-    Show Thumbnail Previews: Amosar previsualizacións das miniaturas
+    Thumbnail Previews: Vistas previas nas miniaturas
+    Animated Previews: Vistas previas animadas
+    Play Videos: Reproducir vídeos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botón adicional nas miniaturas"
       None: Ningún
@@ -807,7 +830,6 @@ Settings:
       Default: "Predeterminada"
       Comfortable: "Cómoda"
     Playlist Thumbnail Size: "Tamaño das miniaturas da lista de reprodución"
-    Compact Mobile Mini Player: "Minirreprodutor móbil compacto"
     Always Show Mobile Search Bar: "Amosar sempre a barra de busca no móbil"
     Frosted Glass Player UI: "Interface do reprodutor con efecto de vidro esmerilado"
     Main Color Theme:
@@ -991,6 +1013,8 @@ Settings:
       Dim Only: "Só escurecer"
     Click Scrollbar Track to Scroll: "Desprazar facendo clic na barra de desprazamento"
   Player Settings:
+    Navigation Keys Follow Focus: "As teclas de navegación seguen o foco"
+    Video Volume Interval: "Pasos de volume"
     Rewind on Resume: "Retroceder ao retomar"
     Minimum Pause Before Rewinding: "Pausa mínima antes de retroceder"
     Mono Audio: 'Audio mono'
@@ -1397,6 +1421,11 @@ Settings:
     Clear Download History Confirmation: Queres borrar todos os rexistros de descargas rematadas?
     Download Files Stay On Disk: Os ficheiros descargados permanecerán no disco, pero deixarán de aparecer na páxina Descargas.
     Clear Records: Borrar os rexistros
+    Unfinished Downloads: Descargas sen rematar
+    Unfinished Downloads Description: Ficheiros parciais das descargas en cola, en pausa, en curso e fallidas. As descargas fallidas consérvanos para que un reintento poida continuar onde quedou.
+    Delete Partial Files: Eliminar os ficheiros parciais
+    Delete Partial Files Confirmation: Queres eliminar os ficheiros parciais das descargas fallidas?
+    Delete Partial Files Effect: As descargas fallidas seguen na páxina Descargas e comezan de novo ao reintentalas. As descargas en cola, en pausa e en curso conservan os seus ficheiros.
     Replaceable Caches: "Datos temporais"
     Application Caches: Cachés da aplicación
     Browser Caches: Cachés do navegador
@@ -1406,6 +1435,9 @@ Settings:
     Included In App Data: Incluído nos datos da aplicación amosados arriba
     Browser Runtime Data: Datos de execución do navegador
     Browser Runtime Data Hint: Almacenamento local e de sesión, cookies, estado de privacidade e da rede e ficheiros de fallos de Chromium.
+    Download Tools: Ferramentas de descarga
+    Download Tools Hint: yt-dlp, Python e FFmpeg, que precisan as descargas e a reprodución con yt-dlp. OpenTubeX extráeos da aplicación.
+    WebView Data Hint: As bases de datos, o almacenamento local e as cookies do WebView, incluída a caché de subscricións.
     Subscription Feed Cache: Caché das subscricións e fontes
     Subscription Feed Cache Description: Garda os vídeos, os vídeos curtos, as emisións en directo e as publicacións obtidos das subscricións. OpenTubeX recréaa na seguinte actualización das fontes.
     Clear Subscription Feed Cache: Baleirar a caché das subscricións e fontes
@@ -1454,6 +1486,8 @@ Settings:
     Other User Data: Outros datos de usuario
     Other Profile Files: Outros ficheiros do perfil
     Other Profile Files Hint: Copias de seguranza, ficheiros temporais e entradas do perfil que OpenTubeX aínda non recoñece.
+    Other App Files: Outros ficheiros da aplicación
+    Other App Files Hint: Preferencias da aplicación, resultados das actualizacións en segundo plano e outros ficheiros que OpenTubeX non lista por separado.
     Subscriptions And Profiles: Subscricións e perfís
     Subscriptions And Profiles Description: Garda as canles subscritas, os nomes dos perfís e a pertenza aos perfís.
     Subscriptions And Profiles Effect: Todas as subscricións e os perfís adicionais eliminaranse de xeito permanente. Tamén se borrarán os datos da caché das fontes.
@@ -1495,6 +1529,8 @@ Settings:
       Other Platforms: Outras plataformas
       Enable Twitch Page: Activar a páxina de Twitch
       Notify When Live: Notificar cando as canles de Twitch seguidas comecen un directo
+      PeerTube Search Server: Servidor de busca de PeerTube
+      Invalid PeerTube Search Server: Introduce o enderezo dunha instancia de PeerTube ou dun índice de busca.
       Auto Refresh Interval: Intervalo de actualización automática doutras plataformas
     Track Removed Videos: Rexistrar vídeos retirados
     Notify About Removed Videos: Notificar vídeos retirados
@@ -1503,6 +1539,7 @@ Settings:
     Check Older Videos: Comprobar vídeos anteriores
     Save Channel Data: "Gardar os datos das canles"
     Index Subscribed Channels: Gardar as canles subscritas en segundo plano
+    Index Subscribed Channels Progress: "Canles gardadas por completo: {saved} de {total}"
     Notify About Inactive Channels: Notificar canles sen subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"
@@ -2067,6 +2104,8 @@ Tutorial:
     Title: Mantén as páxinas abertas en lapelas
     Description: Abre varias páxinas á vez sen perder o punto onde estabas.
   Profile Menu:
+    Gamepad Description: Na icona do perfil, preme {profiles} para cambiar de perfil ou {settings} para acceder aos axustes rápidos, ás descargas e a todos os axustes.
+    Profile First Description: Selecciona a icona do perfil para cambiar de perfil. Preme nela co botón dereito ou mantena premida para acceder aos axustes rápidos, ás descargas e a todos os axustes.
     Title: Axustes e perfís
     Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Fai clic dereito nel para cambiar de perfil.
     Touch Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Mantéñeo premido para cambiar de perfil.
@@ -2184,6 +2223,7 @@ Video:
   PaidContent: 'Hai que pagar para ver este vídeo.'
   PaidContentRegionRestricted: 'Hai que pagar para ver este vídeo, e YouTube non o ofrece no teu país.'
   PaidContentAvailableIn: 'Hai que pagar para ver este vídeo, e YouTube só o ofrece en {countries}.'
+  PaidContentTrailer: "Estás a ver o tráiler"
   Live videos cannot be marked as watched: 'As emisións en directo e os vídeos programados non se poden marcar como vistos ata que rematen'
   Play in Background: "Reproducir en segundo plano"
   Info panel source: 'Fonte: {source}'
@@ -2403,8 +2443,6 @@ Video:
     Hide: Ocultar
     Show: Amosar
     Scroll Mini Player:
-      Collapse Controls: "Contraer controis"
-      Expand Controls: "Expandir controis"
       Back to Top: Volver ao principio
       Return to Video Tab: Volver á lapela do vídeo
       Hide: Ocultar o minirreprodutor
@@ -2863,7 +2901,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada tradución é unha solicitude a YouTube. A tradución automática envía moitas máis, o que fai máis probable que YouTube limite temporalmente as solicitudes da túa conexión."
     Invidious Instance Credentials: 'Só é necesario se a instancia pide un nome de usuario e un contrasinal. Só se gardan neste dispositivo e só se envían a esta instancia.'
-    Reply Notifications: "OpenTubeX comproba se os comentarios que segues teñen respostas novas. Tamén che avisa cando un creador pon un corazón nun dos teus comentarios. Un comentario segue sendo seguido ata que pasan 30 días sen respostas novas, corazóns nin que o abras. Pódense seguir ata 50 comentarios á vez, polo que, se segues máis, deixas de seguir os que levan máis tempo inactivos. Segue calquera comentario co botón da campá que hai ao lado."
+    Reply Notifications: "OpenTubeX comproba se os comentarios que segues teñen respostas novas. Tamén che avisa cando un creador pon un corazón nun dos teus comentarios ou cando un deles chega a 1, 10, 100 ou máis Gústame. Un comentario segue sendo seguido ata que pasan 30 días sen respostas novas, corazóns, Gústame nin que o abras. Pódense seguir ata 50 comentarios á vez, polo que, se segues máis, deixas de seguir os que levan máis tempo inactivos. Segue calquera comentario co botón da campá que hai ao lado."
     Built-in Streams: |
       Automático reproduce a maioría dos vídeos co cliente visionOS de YouTube, que comeza máis rápido e admite a calidade automática. As emisións en directo e os vídeos que non pode reproducir usan SABR.
       Só SABR usa sempre o cliente web de YouTube, que comeza máis lento e non ten calidade automática.
@@ -2889,7 +2927,7 @@ Tooltips:
       «Toda a aplicación» tamén mostra os nomes e as descricións das canles no seu idioma orixinal.
       Demasiadas solicitudes, como obter os títulos dos vídeos das listas, poden afectar temporalmente
       á fiabilidade da aplicación.
-    Show Thumbnail Previews: Amosa previsualizacións animadas ao pasar por riba das miniaturas dos vídeos.
+    Thumbnail Previews: Pasa o cursor sobre unha miniatura para ver unha vista previa do vídeo. As vistas previas non teñen son nin se engaden ao historial de reproducións.
     Startup Behavior: |
       Escolle o que fai OpenTubeX ao iniciarse.
       «Cargar todas as lapelas» restaura inmediatamente todas as lapelas gardadas, pero as que están en segundo plano non reproducen vídeos automaticamente.
@@ -2908,6 +2946,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Ruta do ficheiro de script que se executará ao detectar un bloqueo de IP. OpenTubeX agarda a que remate e despois recarga o vídeo. Se o servizo alternativo está activado, só se executa cando este tamén falla.
   Player Settings:
+    Navigation Keys Follow Focus: "As teclas de navegación, como as frechas, controlan o reprodutor ata que premes fóra del, por exemplo nos comentarios. Despois desprazan a páxina ata que volvas premer no reprodutor."
+    Video Volume Interval: "Canto sobe ou baixa o volume cada vez que premes a tecla de frecha arriba ou abaixo ou desprazas para cambialo."
     Rewind on Resume: "Retrocede este número de segundos ao retomar un vídeo en pausa, para que poidas volver ver os últimos momentos. Establéceo en 0 para desactivalo."
     Minimum Pause Before Rewinding: "Só retrocede cando o vídeo estivo en pausa polo menos este tempo. Establéceo en 0 para retroceder despois de cada pausa."
     Normalize Loudness: 'Baixa o volume dos vídeos que soan máis forte ca maioría para que o volume non salte entre vídeos. Os vídeos baixos manteñen o seu volume. Só funciona cos vídeos cargados coa API local.'
@@ -2990,6 +3030,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Tamén mostra os vídeos que as canles ás que estás subscrito fixeron xunto con outra canle que os subiu. YouTube só os mostra na lapela Inicio dunha canle, así que unha actualización de vídeos comproba como máximo algunhas canles, e as novas poden tardar un día ou máis en aparecer. Só se atopan as colaboracións máis recentes que se mostran alí, algunhas canles non mostran ningunha e as súas datas de publicación son aproximadas. Non dispoñible coa API de Invidious."
     Platforms Auto Refresh Interval: Con que frecuencia OpenTubeX actualiza automaticamente as canles que segues noutras plataformas mentres a aplicación está aberta.
     Enable Twitch Page: "Engade unha páxina de Twitch á navegación e á paleta de ordes para explorar categorías e canles en directo e buscar en Twitch."
+    PeerTube Search Server: A instancia de PeerTube ou o índice de busca que busca en PeerTube por ti, como a instancia que usas. Déixao baleiro para buscar con SepiaSearch, o índice de busca entre instancias.
     Twitch Notify When Live: "Avísate cando unha canle de Twitch que segues comeza a emitir. Compróbao cada poucos minutos coa aplicación aberta, e tamén pechada se as actualizacións en segundo plano están activadas."
     Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, e comproba os máis antigos de cando en vez. Podes desactivalo para unha canle na súa configuración de subscrición. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
     Check Older Videos: Con que frecuencia OpenTubeX comproba algúns dos vídeos que xa non están entre as últimas subidas das canles rexistradas, e o total de visualizacións dalgunhas canles. Cando as visualizacións dunha canle baixan, os seus vídeos compróbanse antes, pero só a comprobación de cada vídeo decide se se retirou.
@@ -3192,6 +3233,36 @@ Downloads:
   Folder Required: Escolle un cartafol de descarga para activar as descargas.
   System Downloads Folder: Cartafol Descargas do sistema
   Processing: Procesando…
+  Activity:
+    Setting Up Tools: 'Configurando yt-dlp e FFmpeg…'
+    Fetching Info: 'Obtendo a información do vídeo…'
+    Solving Challenge: 'Resolvendo o desafío de YouTube…'
+    Retrying: 'Tentando de novo tras un erro (intento {attempt})…'
+    Waiting: 'Agardando {seconds} segundo… | Agardando {seconds} segundos…'
+    Downloading Video: 'Descargando vídeo'
+    Downloading Audio: 'Descargando audio'
+    Merging: 'Combinando vídeo e audio…'
+    Converting Audio: 'Convertendo audio…'
+    Converting Video: 'Convertendo vídeo…'
+    Embedding Subtitles: 'Incorporando subtítulos…'
+    Embedding Cover Art: 'Incorporando a imaxe de portada…'
+    Adding Metadata: 'Engadindo metadatos…'
+    Fetching Segments: 'Obtendo segmentos de SponsorBlock…'
+    Removing Segments: 'Retirando segmentos…'
+    Splitting Chapters: 'Dividindo en capítulos…'
+    Converting Subtitles: 'Convertendo subtítulos…'
+    Converting Cover Art: 'Convertendo a imaxe de portada…'
+    Joining Files: 'Unindo ficheiros…'
+    Moving Files: 'Movendo ficheiros…'
+    Saving: 'Gardando no cartafol de descargas…'
+    Fixing File: 'Reparando o ficheiro multimedia…'
+  Log:
+    Show: 'Amosar o rexistro de yt-dlp'
+    Title: 'Rexistro de yt-dlp'
+    Loading: 'Cargando o rexistro…'
+    Empty: 'yt-dlp aínda non imprimiu nada.'
+    Unavailable: 'Este rexistro xa non está dispoñible. OpenTubeX só garda os rexistros ata que se pecha.'
+    Copied: 'Rexistro copiado'
   Queued: Na cola
   Queued Position: Na cola, posición {position}
   Paused: En pausa
@@ -3388,11 +3459,11 @@ Installer:
 Older Version Changes:
   Title: "Cambios dunha versión anterior"
   Message: "Os cambios que fixeches nunha versión anterior de OpenTubeX aplicáronse á túa biblioteca."
-  Detail: "Se un elemento se cambiou en ambas as versións, conservouse o cambio da versión anterior. Hai unha copia de seguranza da túa biblioteca anterior no cartafol do perfil."
+  Backup: "Primeiro fíxose unha copia de seguranza no cartafol do perfil de cada parte da túa biblioteca que cambiou."
 Library Format Changed:
   Title: "A biblioteca trasladouse a un formato novo"
   Message: "A túa biblioteca usa agora un formato de almacenamento novo."
-  Detail: "As versións anteriores de OpenTubeX aínda poden abrir a túa biblioteca, pero amósana tal como estaba antes desta actualización. Os cambios que fagas nunha versión anterior engádense cando volvas a esta versión."
+  Older Versions: "As versións anteriores de OpenTubeX poden abrir a túa biblioteca tal como estaba antes desta actualización ata que volvas iniciar esta versión. Despois, a súa copia elimínase para liberar espazo."
 Invidious Fallback Warning: "Esta solicitude omite a instancia de Invidious que configuraches e conéctase directamente a YouTube, expoñendo o teu enderezo IP."
 Automatically unloaded to free memory: "Descargada automaticamente para liberar memoria"
 Home Widgets:
@@ -3555,6 +3626,7 @@ YouTube Account:
   Playlist Update Failed: "Non se puido actualizar {playlistName} en YouTube: {error}"
   "{author} replied to your comment": "{author} respondeu ao teu comentario"
   "{author} hearted your comment": "{author} puxo un corazón no teu comentario"
+  Your comment got {count} likes: "O teu comentario recibiu {count} Gústame | O teu comentario recibiu {count} Gústame"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Buscar en Twitch"
@@ -3713,6 +3785,14 @@ Emote Picker:
   Search Results: 'Resultados da busca'
 Hashtag:
   Load Error: Non se puideron cargar os vídeos deste cancelo.
+Date Picker:
+  Choose Month: Escoller mes e ano
+  Previous Month: Mes anterior
+  Next Month: Mes seguinte
+  Previous Year: Ano anterior
+  Next Year: Ano seguinte
+  Today: Hoxe
+  Clear: Borrar
 Restart Confirmation:
   Title: 'Reiniciar OpenTubeX?'
   Message: 'Aínda hai unha descarga en curso. Reiniciar OpenTubeX de todos os xeitos? | Descargas aínda en curso: {count}. Reiniciar OpenTubeX de todos os xeitos?'

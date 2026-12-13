@@ -2,13 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { computed, effectScope, isProxy, nextTick, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, effectScope, isProxy, nextTick, reactive, ref, shallowRef, toRaw, watch } from 'vue'
 import { createStore } from 'vuex'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS } from '../../src/renderer/helpers/playlists.js'
 import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../src/renderer/helpers/playlist-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
-import { useSortMenu } from '../../src/renderer/composables/useSortMenu.js'
 
 function source(path) {
   return readFileSync(new URL(`../../src/renderer/${path}`, import.meta.url), 'utf8')
@@ -34,12 +33,14 @@ function playlistStore(playlists) {
   return store
 }
 
-function overview(store) {
+function overview(store, query = {}) {
+  const route = reactive({ path: '/userplaylists', query })
+  const searchRoute = withoutImports(source('composables/useLibrarySearchRoute.js')).replace('export function', 'function')
   const code = withoutImports(source('views/UserPlaylists/UserPlaylists.vue').split('<script setup>')[1].split('</script>')[0])
   const pending = new Set()
   const cleanups = []
   const scope = effectScope()
-  const api = scope.run(() => vm.runInNewContext(`${code}\n;({ activeData, query, handleQueryChange, filterPlaylist, doSearchPlaylistsWithMatchingVideos })`, {
+  const api = scope.run(() => vm.runInNewContext(`${searchRoute}\n${code}\n;({ activeData, query, handleQueryChange, filterPlaylist, doSearchPlaylistsWithMatchingVideos })`, {
     computed,
     provide() {},
     ref,
@@ -52,20 +53,16 @@ function overview(store) {
     metadataRepairBusy: ref(false),
     repairCookiesConfigured: ref(false),
     process: { env: {} },
-    onMounted() {},
     onBeforeUnmount: callback => cleanups.push(callback),
     useTemplateRef: () => ref(null),
     useI18n: () => ({ locale: ref('en-US'), t: key => key }),
     useTabContext: () => ({ tabId: 'test' }),
     useRouter: () => ({ replace: async () => {} }),
-    useRoute: () => ({ query: {} }),
+    useRoute: () => route,
     sessionStorage: { getItem: () => null, setItem() {} },
-    document: { removeEventListener() {} },
-    getIconForSortPreference() {},
     useGridReorder: () => ({ draggedId: ref(null), onPointerDown() {} }),
     useFeedRefreshShortcut() {},
     usePhoneLayout: () => ref(false),
-    useSortMenu,
     useTabLifecycle() {},
     playlistBookmarkRefreshState: { running: false },
     playlistKey,
@@ -85,6 +82,7 @@ function overview(store) {
   }))
   return {
     api,
+    route,
     flushSearch() { for (const callback of pending) callback(); pending.clear() },
     stop() { for (const cleanup of cleanups) cleanup(); scope.stop() },
   }
@@ -194,9 +192,18 @@ test('playlist search stays debounced and reacts to matching video edits outside
     videos: [{ videoId: `video-${index}`, title: 'Original title', author: 'Creator' }],
   }))
   const store = playlistStore(playlists)
-  const harness = overview(store)
+  const harness = overview(store, { query: 'Playlist', searchDataLimit: '200', doSearchPlaylistsWithMatchingVideos: 'true' })
   try {
-    harness.api.handleQueryChange('needle', undefined, true)
+    await nextTick()
+    harness.flushSearch()
+    assert.equal(harness.api.activeData.value.length, 105, 'restoring the search keeps the loaded pages')
+    harness.route.query = {}
+    await nextTick()
+    assert.equal(harness.api.query.value, '')
+    assert.equal(harness.api.doSearchPlaylistsWithMatchingVideos.value, false)
+    assert.equal(harness.api.activeData.value.length, 100)
+
+    harness.api.handleQueryChange('needle', true)
     await nextTick()
     assert.equal(harness.api.activeData.value.length, 100, 'typing retains results until debounce fires')
     harness.flushSearch()

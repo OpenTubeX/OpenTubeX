@@ -221,3 +221,65 @@ test('the mini player docks in the corner after the video leaves the whole scree
   await expect(player).toHaveClass(/\bscrollMiniPlayer\b/)
   await expectDockedToBottomRight(player, await getViewport(page))
 })
+
+test('a held remote key stops moving the focus once it is released, also after a slow press', async ({ page }) => {
+  await goTo(page, 'home')
+  const cards = page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`)
+  await page.keyboard.press('ArrowRight')
+  await pressUntilFocused(page, 'ArrowDown', cards)
+  await pressUntilFocused(page, 'ArrowLeft', cards.first())
+
+  // A slow TV box is still busy with the press when the held key repeats,
+  // so the repeats wait until the press is done.
+  await page.evaluate(() => window.addEventListener('keydown', () => {
+    const end = performance.now() + 500
+    while (performance.now() < end);
+  }, { capture: true, once: true }))
+  const session = await page.context().newCDPSession(page)
+  const key = { key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39 }
+  await Promise.all([
+    session.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key }),
+    ...Array.from({ length: 5 }, () => session.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', autoRepeat: true, ...key })),
+    session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...key }),
+  ])
+  await expect(cards.nth(1)).toBeFocused()
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await expect(cards.nth(1)).toBeFocused()
+
+  // The next press moves on as usual.
+  await page.keyboard.press('ArrowRight')
+  await expect(cards.nth(2)).toBeFocused()
+})
+
+test.describe('with a long row', () => {
+  const longHistory = Array.from({ length: 40 }, (_, index) => ({
+    ...watchHistoryEntry,
+    _id: `tvlongrow${String(index).padStart(2, '0')}`,
+    videoId: `tvlongrow${String(index).padStart(2, '0')}`,
+    title: `Long row video ${index + 1}`,
+    timeWatched: now - index * 60_000,
+  }))
+
+  test.use({
+    seed: {
+      settings: { tvLayout: true },
+      history: longHistory,
+    },
+  })
+
+  test('a remote reaches every item of a row that renders only its start at first', async ({ page }) => {
+    await goTo(page, 'home')
+    const cards = page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`)
+    await expect(cards.first()).toBeVisible()
+    expect(await cards.count()).toBeLessThan(longHistory.length)
+
+    await page.keyboard.press('ArrowRight')
+    await pressUntilFocused(page, 'ArrowDown', cards)
+    await pressUntilFocused(page, 'ArrowLeft', cards.first())
+    for (let index = 1; index < longHistory.length; index++) {
+      await page.keyboard.press('ArrowRight')
+      await expect(cards.nth(index)).toBeFocused()
+    }
+    await expect(cards).toHaveCount(longHistory.length)
+  })
+})

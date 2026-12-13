@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Video đã lưu vẫn tiếp tục định hình đề xuất của bạn.
   Hide music: "Ẩn nhạc"
   Hide music description: "Ẩn bài hát và video nhạc, kể cả những nội dung YouTube đề xuất dựa trên những gì bạn nghe trên YouTube Music."
+  Hide music in recommendations description: "Ẩn bài hát và video nhạc. Nhạc bạn đã xem hoặc lưu sẽ không còn ảnh hưởng đến đề xuất của bạn."
   Related to: "Liên quan đến {title}"
   More from: "Thêm từ {channel}"
   Matches interest: "Phù hợp với sự quan tâm của bạn về {topic}"
@@ -435,6 +436,7 @@ History:
   All Time: Mọi lúc
   Custom: Tùy chỉnh
   History Older Than Days Removed: Đã xóa lịch sử xem cũ hơn {days} ngày
+  Any Date: Ngày bất kỳ
 Settings:
   Restart Required: 'Cần khởi động lại'
   Experimental Badge: Thử nghiệm
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "Dấu trang nhanh"
     Availability Hint: "Các thao tác chỉ xuất hiện trên những video áp dụng được."
     Disabled: "(đã tắt)"
+  Mini Player Controls:
+    Title: "Trình phát thu nhỏ"
+    Customize: "Tùy chỉnh trình phát thu nhỏ"
+    Add Button: "Thêm nút"
+    Play and Pause: "Phát và tạm dừng"
+    Video Title: "Tiêu đề video"
+    Title and Channel: "Tiêu đề và kênh"
+    Desktop Hint: "Các nút xuất hiện theo thứ tự này ở phía dưới trình phát thu nhỏ."
+    Mobile Hint: "Vuốt trình phát thu nhỏ lên để quay lại video, hoặc vuốt sang ngang để phát video tiếp theo hoặc trước đó."
+    Desktop Mini Player: "Trình phát thu nhỏ trên máy tính"
+    Mobile Mini Player: "Trình phát thu nhỏ trên di động"
   Quick Settings:
     Quick Settings: Cài đặt nhanh
     Customize Quick Settings: Tùy chỉnh cài đặt nhanh
@@ -573,6 +586,9 @@ Settings:
       Disk: ổ đĩa
     Label: Hiệu năng
   General Settings:
+    Open Profile List First:
+      Label: Mở danh sách hồ sơ trước
+      Description: Nhấp chuột phải hoặc nhấn giữ biểu tượng hồ sơ để mở phần cài đặt nhanh.
     Invidious Instance Username: 'Tên người dùng của máy chủ'
     Invidious Instance Password: 'Mật khẩu của máy chủ'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: Điều hướng
       Customize Navigation: Tùy chỉnh điều hướng
       Add Item: Thêm mục
+      Phone History Buttons:
+        Phone History Buttons: Nút quay lại và tiến tới
+        Hidden: Ẩn
+        Forward Only: Chỉ tiến tới
+        Back and Forward: Quay lại và tiến tới
     Date Format: Định dạng ngày
     Time Format: Định dạng thời gian
     Language Default: Mặc định theo ngôn ngữ
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: Ngôn ngữ bạn đọc được
     Playlist View Type:
       Playlist View Type: "Bố cục danh sách phát"
-    Show Thumbnail Previews: Hiện bản xem trước hình thu nhỏ
+    Thumbnail Previews: Bản xem trước trong hình thu nhỏ
+    Animated Previews: Bản xem trước động
+    Play Videos: Phát video
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Nút bổ sung trên hình thu nhỏ"
       None: Không có
@@ -802,7 +825,6 @@ Settings:
       Default: "Mặc định"
       Comfortable: "Thoáng"
     Playlist Thumbnail Size: "Kích thước hình thu nhỏ danh sách phát"
-    Compact Mobile Mini Player: "Trình phát mini gọn trên di động"
     Always Show Mobile Search Bar: "Luôn hiển thị thanh tìm kiếm trên điện thoại"
     Frosted Glass Player UI: "Giao diện trình phát với hiệu ứng kính mờ"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "Chỉ làm tối"
     Click Scrollbar Track to Scroll: "Cuộn bằng cách nhấp vào thanh cuộn"
   Player Settings:
+    Navigation Keys Follow Focus: "Phím điều hướng theo tiêu điểm"
+    Video Volume Interval: "Bước âm lượng"
     Rewind on Resume: "Tua lại khi tiếp tục"
     Minimum Pause Before Rewinding: "Thời gian tạm dừng tối thiểu trước khi tua lại"
     Mono Audio: 'Âm thanh đơn kênh'
@@ -1386,6 +1410,11 @@ Settings:
     Clear Download History Confirmation: Xóa tất cả bản ghi tải xuống đã hoàn tất?
     Download Files Stay On Disk: Tệp đã tải sẽ vẫn còn trên ổ đĩa nhưng không còn xuất hiện trên trang Tải xuống.
     Clear Records: Xóa bản ghi
+    Unfinished Downloads: Tải xuống chưa hoàn tất
+    Unfinished Downloads Description: Các tệp một phần của những lượt tải xuống đang chờ, tạm dừng, đang chạy và thất bại. Tải xuống thất bại giữ lại các tệp này để lần thử lại có thể tiếp tục từ chỗ đã dừng.
+    Delete Partial Files: Xóa tệp một phần
+    Delete Partial Files Confirmation: Xóa các tệp một phần của những lượt tải xuống thất bại?
+    Delete Partial Files Effect: Tải xuống thất bại vẫn nằm trên trang Tải xuống và bắt đầu lại từ đầu khi thử lại. Tải xuống đang chờ, tạm dừng và đang chạy vẫn giữ nguyên tệp của chúng.
     Replaceable Caches: "Dữ liệu tạm thời"
     Application Caches: Bộ nhớ đệm ứng dụng
     Browser Caches: Bộ nhớ đệm trình duyệt
@@ -1395,6 +1424,9 @@ Settings:
     Included In App Data: Đã bao gồm trong dữ liệu ứng dụng hiển thị ở trên
     Browser Runtime Data: Dữ liệu thời gian chạy của trình duyệt
     Browser Runtime Data Hint: Bộ nhớ phiên và bộ nhớ cục bộ, cookie, trạng thái riêng tư và mạng cùng tệp sự cố của Chromium.
+    Download Tools: Công cụ tải xuống
+    Download Tools Hint: yt-dlp, Python và FFmpeg mà việc tải xuống và phát bằng yt-dlp cần đến. OpenTubeX giải nén chúng từ ứng dụng.
+    WebView Data Hint: Cơ sở dữ liệu, bộ nhớ cục bộ và cookie của WebView, bao gồm bộ nhớ đệm đăng ký.
     Subscription Feed Cache: Bộ nhớ đệm đăng ký và bảng tin
     Subscription Feed Cache Description: Lưu video, video ngắn, luồng trực tiếp và bài đăng đã tải từ kênh đăng ký. OpenTubeX sẽ tạo lại dữ liệu này trong lần làm mới bảng tin tiếp theo.
     Clear Subscription Feed Cache: Xóa bộ nhớ đệm đăng ký và bảng tin
@@ -1443,6 +1475,8 @@ Settings:
     Other User Data: Dữ liệu người dùng khác
     Other Profile Files: Tệp hồ sơ khác
     Other Profile Files Hint: Bản sao lưu, tệp tạm và mục hồ sơ mà OpenTubeX chưa nhận dạng.
+    Other App Files: Các tệp khác của ứng dụng
+    Other App Files Hint: Tùy chọn của ứng dụng, kết quả làm mới nền và các tệp khác mà OpenTubeX không liệt kê riêng.
     Subscriptions And Profiles: Kênh đăng ký và hồ sơ
     Subscriptions And Profiles Description: Lưu các kênh đã đăng ký, tên hồ sơ và thành viên trong hồ sơ.
     Subscriptions And Profiles Effect: Tất cả kênh đăng ký và hồ sơ bổ sung sẽ bị xóa vĩnh viễn. Dữ liệu bộ nhớ đệm bảng tin cũng sẽ bị xóa.
@@ -1484,6 +1518,8 @@ Settings:
       Other Platforms: Nền tảng khác
       Enable Twitch Page: Bật trang Twitch
       Notify When Live: Thông báo khi các kênh Twitch đang theo dõi bắt đầu phát trực tiếp
+      PeerTube Search Server: Máy chủ tìm kiếm PeerTube
+      Invalid PeerTube Search Server: Nhập địa chỉ của một máy chủ PeerTube hoặc chỉ mục tìm kiếm.
       Auto Refresh Interval: Khoảng tự động làm mới nền tảng khác
     Track Removed Videos: Theo dõi video đã bị gỡ
     Notify About Removed Videos: Thông báo về video đã bị gỡ
@@ -1492,6 +1528,7 @@ Settings:
     Check Older Videos: Kiểm tra video cũ hơn
     Save Channel Data: "Lưu dữ liệu kênh"
     Index Subscribed Channels: Lưu kênh đã đăng ký trong nền
+    Index Subscribed Channels Progress: "Kênh đã lưu đầy đủ: {saved}/{total}"
     Notify About Inactive Channels: Thông báo về kênh không tải lên
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"
@@ -2041,6 +2078,8 @@ Tutorial:
     Title: Giữ trang mở trong thẻ
     Description: Mở nhiều trang cùng lúc mà không mất vị trí đang xem.
   Profile Menu:
+    Gamepad Description: Trên biểu tượng hồ sơ, nhấn {profiles} để chuyển hồ sơ hoặc {settings} để truy cập phần cài đặt nhanh, nội dung tải xuống và tất cả chế độ cài đặt.
+    Profile First Description: Chọn biểu tượng hồ sơ để chuyển hồ sơ. Nhấp chuột phải hoặc nhấn giữ biểu tượng đó để truy cập phần cài đặt nhanh, nội dung tải xuống và tất cả chế độ cài đặt.
     Title: Cài đặt và hồ sơ
     Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn chuột phải vào menu để chuyển hồ sơ.
     Touch Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
@@ -2152,6 +2191,7 @@ Video:
   PaidContent: 'Bạn cần trả phí để xem video này.'
   PaidContentRegionRestricted: 'Bạn cần trả phí để xem video này và YouTube không cung cấp video này ở quốc gia của bạn.'
   PaidContentAvailableIn: 'Bạn cần trả phí để xem video này và YouTube chỉ cung cấp video này ở {countries}.'
+  PaidContentTrailer: "Bạn đang xem đoạn giới thiệu"
   Live videos cannot be marked as watched: 'Chỉ có thể đánh dấu đã xem cho video phát trực tiếp và video sắp ra mắt sau khi chúng kết thúc'
   Play in Background: "Phát trong nền"
   Info panel source: 'Nguồn: {source}'
@@ -2359,8 +2399,6 @@ Video:
     Hide: Ẩn
     Show: Hiện
     Scroll Mini Player:
-      Collapse Controls: "Thu gọn điều khiển"
-      Expand Controls: "Mở rộng điều khiển"
       Back to Top: Về đầu trang
       Return to Video Tab: Quay lại thẻ video
       Hide: Ẩn trình phát thu nhỏ
@@ -2818,7 +2856,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."
     Invidious Instance Credentials: 'Chỉ cần khi máy chủ yêu cầu tên người dùng và mật khẩu. Chúng chỉ được lưu trên thiết bị này và chỉ được gửi đến máy chủ này.'
-    Reply Notifications: "OpenTubeX kiểm tra phản hồi mới cho các bình luận bạn theo dõi. Ứng dụng cũng thông báo khi nhà sáng tạo thả tim một bình luận của bạn. Một bình luận vẫn được theo dõi cho đến khi qua 30 ngày mà không có phản hồi mới, lượt thả tim mới hoặc bạn không mở nó. Tối đa 50 bình luận được theo dõi cùng lúc, vì vậy khi theo dõi thêm, các bình luận không hoạt động lâu nhất sẽ ngừng được theo dõi. Theo dõi bất kỳ bình luận nào bằng nút chuông bên cạnh."
+    Reply Notifications: "OpenTubeX kiểm tra phản hồi mới cho các bình luận bạn theo dõi. Ứng dụng cũng thông báo khi nhà sáng tạo thả tim một bình luận của bạn hoặc khi một bình luận đạt 1, 10, 100 lượt thích trở lên. Một bình luận vẫn được theo dõi cho đến khi qua 30 ngày mà không có phản hồi mới, lượt thả tim mới, lượt thích mới hoặc bạn không mở nó. Tối đa 50 bình luận được theo dõi cùng lúc, vì vậy khi theo dõi thêm, các bình luận không hoạt động lâu nhất sẽ ngừng được theo dõi. Theo dõi bất kỳ bình luận nào bằng nút chuông bên cạnh."
     Built-in Streams: |
       Tự động phát hầu hết video qua ứng dụng khách visionOS của YouTube, khởi động nhanh hơn và hỗ trợ chất lượng tự động. Các buổi phát trực tiếp và video mà nó không phát được sẽ dùng SABR.
       Chỉ SABR luôn dùng ứng dụng khách web của YouTube, khởi động chậm hơn và không có chất lượng tự động.
@@ -2844,7 +2882,7 @@ Tooltips:
       "Toàn bộ ứng dụng" cũng hiển thị tên và mô tả kênh bằng ngôn ngữ gốc.
       Quá nhiều yêu cầu, chẳng hạn lấy tiêu đề video trong nhiều danh sách, có thể tạm thời
       làm giảm độ ổn định của ứng dụng.
-    Show Thumbnail Previews: Hiện bản xem trước động khi di chuột lên hình thu nhỏ của video.
+    Thumbnail Previews: Di chuột qua hình thu nhỏ để xem trước video. Bản xem trước không có âm thanh và không được thêm vào nhật ký xem.
     Startup Behavior: |
       Chọn hành động của OpenTubeX khi khởi động.
       Tải tất cả thẻ sẽ khôi phục ngay mọi thẻ đã lưu, nhưng các thẻ nền sẽ không tự động phát video.
@@ -2863,6 +2901,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
+    Navigation Keys Follow Focus: "Các phím điều hướng, như phím mũi tên, điều khiển trình phát cho đến khi bạn nhấp ra ngoài nó, chẳng hạn vào phần bình luận. Sau đó chúng cuộn trang cho đến khi bạn nhấp lại vào trình phát."
+    Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."
     Minimum Pause Before Rewinding: "Chỉ tua lại khi video đã tạm dừng ít nhất trong khoảng thời gian này. Đặt thành 0 để tua lại sau mỗi lần tạm dừng."
     Normalize Loudness: 'Giảm âm lượng của những video to hơn phần lớn video khác để âm lượng không thay đổi đột ngột giữa các video. Video nhỏ tiếng vẫn giữ nguyên âm lượng. Chỉ hoạt động với video được tải bằng API địa phương.'
@@ -2945,6 +2985,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Cũng hiển thị các video mà kênh bạn đăng ký đã thực hiện cùng một kênh khác đã tải chúng lên. YouTube chỉ liệt kê chúng trên thẻ Trang chủ của kênh, nên mỗi lần làm mới video chỉ kiểm tra tối đa một vài kênh và nội dung cộng tác mới có thể mất một ngày hoặc lâu hơn mới xuất hiện. Chỉ tìm thấy các nội dung cộng tác mới nhất hiển thị ở đó, một số kênh không hiển thị nội dung nào và ngày đăng của chúng chỉ là ước tính. Không khả dụng với API Invidious."
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: "Thêm trang Twitch vào thanh điều hướng và bảng lệnh để duyệt danh mục, kênh đang phát trực tiếp và tìm kiếm trên Twitch."
+    PeerTube Search Server: Máy chủ PeerTube hoặc chỉ mục tìm kiếm thay bạn tìm trên PeerTube, chẳng hạn máy chủ bạn đang dùng. Để trống để tìm bằng SepiaSearch, chỉ mục tìm kiếm trên nhiều máy chủ.
     Twitch Notify When Live: "Thông báo khi một kênh Twitch bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền."
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.
@@ -3147,6 +3188,36 @@ Downloads:
   Folder Required: Chọn thư mục tải xuống để bật tính năng tải.
   System Downloads Folder: Thư mục Tải xuống của hệ thống
   Processing: Đang xử lý…
+  Activity:
+    Setting Up Tools: 'Đang thiết lập yt-dlp và FFmpeg…'
+    Fetching Info: 'Đang lấy thông tin video…'
+    Solving Challenge: 'Đang giải thử thách của YouTube…'
+    Retrying: 'Đang thử lại sau lỗi (lần thử {attempt})…'
+    Waiting: 'Đang chờ {seconds} giây…'
+    Downloading Video: 'Đang tải video'
+    Downloading Audio: 'Đang tải âm thanh'
+    Merging: 'Đang ghép video và âm thanh…'
+    Converting Audio: 'Đang chuyển đổi âm thanh…'
+    Converting Video: 'Đang chuyển đổi video…'
+    Embedding Subtitles: 'Đang nhúng phụ đề…'
+    Embedding Cover Art: 'Đang nhúng ảnh bìa…'
+    Adding Metadata: 'Đang thêm siêu dữ liệu…'
+    Fetching Segments: 'Đang lấy các phân đoạn SponsorBlock…'
+    Removing Segments: 'Đang xóa các phân đoạn…'
+    Splitting Chapters: 'Đang tách thành các chương…'
+    Converting Subtitles: 'Đang chuyển đổi phụ đề…'
+    Converting Cover Art: 'Đang chuyển đổi ảnh bìa…'
+    Joining Files: 'Đang nối các tệp…'
+    Moving Files: 'Đang di chuyển các tệp…'
+    Saving: 'Đang lưu vào thư mục tải xuống…'
+    Fixing File: 'Đang sửa tệp đa phương tiện…'
+  Log:
+    Show: 'Hiện nhật ký yt-dlp'
+    Title: 'Nhật ký yt-dlp'
+    Loading: 'Đang tải nhật ký…'
+    Empty: 'yt-dlp chưa in ra gì.'
+    Unavailable: 'Nhật ký này không còn khả dụng. OpenTubeX chỉ giữ nhật ký cho đến khi đóng.'
+    Copied: 'Đã sao chép nhật ký'
   Queued: Đang chờ
   Queued Position: Đang chờ, vị trí {position}
   Paused: Đã tạm dừng
@@ -3341,11 +3412,11 @@ Installer:
 Older Version Changes:
   Title: "Thay đổi từ phiên bản cũ hơn"
   Message: "Các thay đổi bạn đã thực hiện trong phiên bản cũ hơn của OpenTubeX đã được áp dụng cho thư viện của bạn."
-  Detail: "Nếu một mục đã được thay đổi ở cả hai phiên bản, thay đổi từ phiên bản cũ hơn được giữ lại. Bản sao lưu thư viện trước đó của bạn nằm trong thư mục hồ sơ."
+  Backup: "Mỗi phần thay đổi của thư viện đã được sao lưu trước vào thư mục hồ sơ của bạn."
 Library Format Changed:
   Title: "Thư viện đã được chuyển sang định dạng mới"
   Message: "Thư viện của bạn hiện dùng định dạng lưu trữ mới."
-  Detail: "Các phiên bản cũ hơn của OpenTubeX vẫn có thể mở thư viện của bạn, nhưng hiển thị nó như trước bản cập nhật này. Các thay đổi bạn thực hiện trong phiên bản cũ hơn sẽ được thêm lại khi bạn quay lại phiên bản này."
+  Older Versions: "Các phiên bản cũ hơn của OpenTubeX có thể mở thư viện của bạn như trước bản cập nhật này cho đến khi bạn khởi động lại phiên bản này. Sau đó, bản sao của chúng sẽ bị xóa để giải phóng dung lượng."
 Invidious Fallback Warning: "Yêu cầu này bỏ qua máy chủ Invidious bạn đã cấu hình và kết nối trực tiếp đến YouTube, làm lộ địa chỉ IP của bạn."
 Automatically unloaded to free memory: "Đã tự động dỡ tải để giải phóng bộ nhớ"
 Home Widgets:
@@ -3508,6 +3579,7 @@ YouTube Account:
   Recommendations Failed: "Không thể tải đề xuất YouTube của bạn."
   "{author} replied to your comment": "{author} đã trả lời bình luận của bạn"
   "{author} hearted your comment": "{author} đã thả tim bình luận của bạn"
+  Your comment got {count} likes: "Bình luận của bạn đã đạt {count} lượt thích"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Tìm kiếm trên Twitch"
@@ -3666,6 +3738,14 @@ Emote Picker:
   Search Results: 'Kết quả tìm kiếm'
 Hashtag:
   Load Error: Không thể tải video của hashtag này.
+Date Picker:
+  Choose Month: Chọn tháng và năm
+  Previous Month: Tháng trước
+  Next Month: Tháng sau
+  Previous Year: Năm trước
+  Next Year: Năm sau
+  Today: Hôm nay
+  Clear: Xóa
 Restart Confirmation:
   Title: 'Khởi động lại OpenTubeX?'
   Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'

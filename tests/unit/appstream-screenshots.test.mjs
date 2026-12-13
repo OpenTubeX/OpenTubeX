@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { syncAppStreamScreenshots } from '../../_scripts/syncAppStreamScreenshots.mjs'
+import { syncAppStreamScreenshots } from '../../_scripts/linux/syncAppStreamScreenshots.mjs'
 
 const revision = 'development'
 const before = '<?xml version="1.0"?>\n<component>\n  <id>org.opentubex.OpenTubeX</id>\n  '

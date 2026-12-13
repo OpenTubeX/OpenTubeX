@@ -43,7 +43,8 @@ function scheduleYtDlpPlaybackPreload(loadSource, concurrency) {
  */
 export function buildYtDlpPlaybackCacheKey(getters) {
   return JSON.stringify([
-    'captions-v5',
+    // Sources stored since v6 keep the media requests iOS registers again
+    'captions-v6',
     getters.getYtDlpSource,
     getters.getYtDlpChannel,
     getters.getYtDlpPath,

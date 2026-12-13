@@ -111,6 +111,7 @@ const appearances = computed(() => props.darkTheme
   color: var(--primary-text-color);
   background-color: var(--bg-color);
   background-image: var(--bg-image);
+  background-repeat: no-repeat;
 }
 
 /* Split previews show the dark theme's half diagonally over the light one. */

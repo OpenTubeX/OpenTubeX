@@ -27,24 +27,28 @@ test('playlist overview keeps valid scroll geometry when its content shrinks', a
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await goTo(page, 'userplaylists')
+  const toggle = page.getByRole('button', { name: /^Search for playlists$/i })
+  await toggle.click()
+  const search = page.getByRole('searchbox', { name: /^Search for playlists$/i })
   const originalPlaylists = await page.evaluate(() => JSON.parse(JSON.stringify(
     window.$store.state.playlists.playlists
   )))
-  for (const trigger of ['thumbnail size', 'resize', 'search', 'remove', 'replace']) {
+  for (const trigger of ['thumbnail size', 'resize', 'search', 'remove', 'replace', 'collapse search']) {
     await page.setViewportSize({ width: 393, height: 520 })
     await page.evaluate(async playlists => {
       const store = window.$store
       store.commit('setAllPlaylists', playlists)
       await store.dispatch('updateThumbnailSize', 110)
     }, originalPlaylists)
-    await page.locator('.playlistSearch input').fill('')
+    await search.fill('')
     await expect.poll(() => page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight)
       return window.scrollY
     })).toBeGreaterThan(500)
     const previousHeight = await page.evaluate(() => document.documentElement.scrollHeight)
     if (trigger === 'resize') await page.setViewportSize({ width: 1440, height: 520 })
-    else if (trigger === 'search') await updateInputWithoutScrolling(page.locator('.playlistSearch input'), 'Playlist 1')
+    else if (trigger === 'collapse search') await toggle.evaluate(button => button.click())
+    else if (trigger === 'search') await updateInputWithoutScrolling(search, 'Playlist 1')
     else {
       await page.evaluate(async trigger => {
         const store = window.$store

@@ -65,7 +65,7 @@ jobs:
     - name: Set up Go for the Cast sender
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: _scripts/cast-sender/go.mod
+        go-version-file: _scripts/go/cast-sender/go.mod
         cache: false
 
     - name: Install pnpm
@@ -237,7 +237,11 @@ jobs:
 
     - name: Install Chromium for browser integration tests
       if: ${{ matrix.project == 'browser' }}
-      run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The Ubuntu archive check in apt-update.sh keeps the system dependencies
+      # installable on runner images whose apt sources lack it.
+      run: |
+        bash _scripts/github/apt-update.sh
+        pnpm exec playwright install --with-deps --only-shell chromium
       shell: bash
 
     # These browser module checks use node:test and are not discovered by
@@ -339,7 +343,7 @@ jobs:
 
     - name: Hide the YouTube proxy's address in the report
       if: ${{ !cancelled() && steps.youtube_proxy_check.outputs.proxy != '' }}
-      run: node _scripts/redactProxyAddress.mjs e2e/report e2e/results
+      run: node _scripts/github/redactProxyAddress.mjs e2e/report e2e/results
       shell: bash
 
     # Upload on flaky-but-green runs too, so first-attempt failures

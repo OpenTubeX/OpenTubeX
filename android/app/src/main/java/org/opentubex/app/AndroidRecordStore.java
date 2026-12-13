@@ -3,6 +3,7 @@ package org.opentubex.app;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import org.json.JSONException;
@@ -11,6 +12,8 @@ import org.json.JSONObject;
 /** Essential app records live outside WebView's evictable storage buckets. */
 final class AndroidRecordStore extends SQLiteOpenHelper {
     private static final int READ_CHUNK_CHARACTERS = 64 * 1024;
+    // Below this, rebuilding the file takes longer than the space is worth.
+    private static final long MIN_VACUUM_PAGES = 256;
     AndroidRecordStore(Context context) {
         this(context, "opentubex-records.sqlite");
     }
@@ -129,7 +132,18 @@ final class AndroidRecordStore extends SQLiteOpenHelper {
     }
 
     synchronized void clear(String filename) {
+        SQLiteDatabase db = getWritableDatabase();
         // Retain the import marker so deletion cannot resurrect old WebView data.
-        getWritableDatabase().delete("records", "filename = ?", new String[]{filename});
+        db.delete("records", "filename = ?", new String[]{filename});
+        // Deleted records leave their pages free, so the file keeps its size.
+        // Rebuild it once they make up most of it.
+        long freePages = DatabaseUtils.longForQuery(db, "PRAGMA freelist_count", null);
+        long pages = DatabaseUtils.longForQuery(db, "PRAGMA page_count", null);
+        if (freePages < MIN_VACUUM_PAGES || freePages * 2 <= pages) return;
+        db.execSQL("VACUUM");
+        // With a write-ahead log, the file only shrinks once it is checkpointed.
+        try (Cursor cursor = db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null)) {
+            cursor.moveToFirst();
+        }
     }
 }

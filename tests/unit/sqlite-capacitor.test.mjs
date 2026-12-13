@@ -16,6 +16,7 @@ const legacyFiles = {
   ].join('\n'),
 }
 const removals = []
+const unlinked = []
 const drivers = new Map()
 const driver = name => {
   if (!drivers.has(name)) drivers.set(name, createNodeSqliteDriver(':memory:'))
@@ -36,6 +37,10 @@ const modules = {
     // The WebView copy Android imported from, which can still hold secrets the records no longer have
     readRetainedAsync: async filename => filename === 'settings.db' ? JSON.stringify({ _id: 'syncServerToken', value: 'retained-secret' }) : '',
     removeDocumentsAsync: async (filename, ids) => { removals.push({ filename, ids }) },
+    unlinkAsync: async filename => {
+      unlinked.push(filename)
+      delete legacyFiles[filename]
+    },
   },
   '@capacitor/core': {
     Capacitor: { convertFileSrc: path => `https://localhost/_capacitor_file_${path}` },
@@ -63,11 +68,20 @@ globalThis.require = name => modules[name]
 const { createBrowserDatastore } = await import('../../src/datastores/sqliteBrowser.js')
 delete globalThis.require
 
-test('Capacitor builds import the legacy datastore from the shipped record storage', async () => {
+test('Capacitor builds import the legacy datastore from the shipped record storage and delete it on the next start', async () => {
   const playlists = createBrowserDatastore('playlists', { childField: 'videos' })
   assert.deepEqual(await playlists.findAsync({}), [{ _id: 'p', playlistName: 'Legacy', videos: [{ videoId: 'a', playlistItemId: '1' }] }])
   await playlists.updateAsync({ _id: 'p' }, { $push: { videos: { videoId: 'b', playlistItemId: '2' } } })
   assert.deepEqual((await playlists.findOneAsync({ _id: 'p' })).videos.map(video => video.videoId), ['a', 'b'])
+  await playlists.legacyRemoval
+  assert.deepEqual(unlinked, [], 'the session that imports it keeps it')
+
+  for (let start = 0; start < 2; start++) {
+    const restarted = createBrowserDatastore('playlists', { childField: 'videos' })
+    assert.deepEqual((await restarted.findOneAsync({ _id: 'p' })).videos.map(video => video.videoId), ['a', 'b'])
+    await restarted.legacyRemoval
+  }
+  assert.deepEqual(unlinked, ['playlists.db'], 'the next start deletes it, once')
 })
 
 test('Capacitor loads whole datastores through result files and releases them', async () => {

@@ -265,11 +265,28 @@ test.describe('Channels on other platforms', () => {
 
       // Pasting an address follows its channel
       await input.fill('')
+      const lookup = Promise.withResolvers()
+      await page.route('https://gql.twitch.tv/gql', async route => {
+        await lookup.promise
+        await route.fallback()
+      }, { times: 1 })
       await app.electronApp.evaluate(({ clipboard }) => clipboard.writeText('https://m.twitch.tv/Other/videos'))
-      await input.press('ControlOrMeta+V')
+      try {
+        await input.press('ControlOrMeta+V')
+        // Find in page stays available while a channel lookup disables local search.
+        await expect(input).toBeDisabled()
+        await page.keyboard.press('ControlOrMeta+f')
+        await expect(page.locator('.findbarInput')).toBeFocused()
+        await page.keyboard.press('Escape')
+      } finally {
+        lookup.resolve()
+      }
       // Sorted by name, like YouTube subscriptions
       await expect(rows.locator('.channelName')).toHaveText(['Other', 'Streamer'])
       await expect(input).toHaveValue('')
+      await page.keyboard.press('ControlOrMeta+f')
+      await expect(input).toBeFocused()
+      await expect(page.locator('.findbar')).toBeHidden()
 
       await rows.filter({ hasText: 'Streamer' }).getByRole('button', { name: 'Following' }).click()
       await expect(rows).toHaveCount(1)
@@ -1087,4 +1104,57 @@ test.describe('Channels followed with the Twitch account', () => {
     // The next sync compares with Twitch as it is after these changes
     await expect.poll(() => page.evaluate(() => window.$store.getters.getTwitchAccountSyncState?.follows)).toEqual([OTHER_CHANNEL.id])
   })
+})
+
+test('keeps the PeerTube search server edits made while earlier ones save', async ({ page }) => {
+  await goToSettingsSection(page, 'subscription')
+  const input = page.locator('input[data-setting-key="peerTubeSearchServer"]')
+  if (!await input.isVisible()) await page.locator('details.advancedSettings', { has: input }).locator('summary').click()
+  // Holds each save until the test finishes or fails it
+  await page.evaluate(() => {
+    const store = window.$store
+    const dispatch = store.dispatch.bind(store)
+    window.__heldSaves = []
+    store.dispatch = (type, payload) => type !== 'updatePeerTubeSearchServer'
+      ? dispatch(type, payload)
+      : new Promise(resolve => window.__heldSaves.push({
+          payload,
+          finish: failed => failed ? resolve(false) : dispatch(type, payload).then(resolve),
+        }))
+  })
+  const heldSaves = () => page.evaluate(() => window.__heldSaves.map(save => save.payload))
+  const finish = (index, failed = false) => page.evaluate(([i, f]) => window.__heldSaves[i].finish(f), [index, failed])
+  const saved = () => page.evaluate(() => window.$store.getters.getPeerTubeSearchServer)
+  /** @param {string} server */
+  async function enter(server) {
+    await input.fill(server)
+    await input.blur()
+  }
+
+  // Text typed during a save stays
+  await enter('a.example.org')
+  await input.fill('b.example')
+  await finish(0)
+  await expect.poll(saved).toBe('a.example.org')
+  await expect(input).toHaveValue('b.example')
+
+  // Changing back during a save, and saving the same server twice, saves the last choice
+  await enter('b.example.org')
+  await enter('a.example.org')
+  await enter('b.example.org')
+  await finish(1)
+  await finish(2)
+  await enter('a.example.org')
+  await expect.poll(heldSaves).toEqual(['a.example.org', 'b.example.org', 'a.example.org', 'b.example.org', 'a.example.org'])
+  await finish(3)
+  await finish(4)
+  await expect.poll(saved).toBe('a.example.org')
+  await expect(input).toHaveValue('a.example.org')
+
+  // A failed save shows the saved server again
+  await enter('c.example.org')
+  await expect.poll(heldSaves).toHaveLength(6)
+  await finish(5, true)
+  await expect(input).toHaveValue('a.example.org')
+  expect(await saved()).toBe('a.example.org')
 })

@@ -57,9 +57,9 @@ if ('${name}' === 'wget' && new RegExp(process.env.FAIL_PATTERN || '(?!)').test(
 `)
     await chmod(path, 0o755)
   }
-  await mkdir(join(directory, '_scripts'))
+  await mkdir(join(directory, '_scripts/release'), { recursive: true })
   for (const script of ['wait-for-release-assets.sh', 'wait-for-release-asset.sh']) {
-    await copyFile(`_scripts/${script}`, join(directory, '_scripts', script))
+    await copyFile(`_scripts/release/${script}`, join(directory, '_scripts/release', script))
   }
   return {
     directory,
@@ -195,7 +195,7 @@ test('incomplete release metadata is retried before probing downloads and notify
 test('permanently missing release metadata cannot bypass the download check', async (t) => {
   const setup = await fixture(t, 'v0.35.2-beta')
   setup.env.RELEASE_JSON = '{"assets":[]}'
-  const result = spawnSync('bash', ['_scripts/wait-for-release-assets.sh', '42', '[.]deb$', '3'], {
+  const result = spawnSync('bash', ['_scripts/release/wait-for-release-assets.sh', '42', '[.]deb$', '3'], {
     cwd: setup.directory, env: setup.env, encoding: 'utf8',
   })
   assert.notEqual(result.status, 0)

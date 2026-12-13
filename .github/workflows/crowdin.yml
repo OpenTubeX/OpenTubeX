@@ -80,7 +80,7 @@ jobs:
         fi
         # prepare-upload reads every first-parent commit since the base.
         git fetch --no-tags --depth="$((ahead + 1))" origin "$GITHUB_SHA"
-        count="$(node _scripts/crowdinPostprocess.mjs prepare-upload "$base")"
+        count="$(node _scripts/i18n/crowdinPostprocess.mjs prepare-upload "$base")"
         echo "count=$count" >> "$GITHUB_OUTPUT"
 
     # Crowdin skips translations equal to their source string by default and
@@ -137,9 +137,9 @@ jobs:
 
     - run: pnpm install --frozen-lockfile --ignore-scripts
 
-    - run: node _scripts/crowdinPostprocess.mjs download
+    - run: node _scripts/i18n/crowdinPostprocess.mjs download
 
-    - run: node _scripts/aiTranslations.mjs cleanup --all --write
+    - run: node _scripts/i18n/aiTranslations.mjs cleanup --all --write
 
     # A personal token, so that the pull request's checks run. GitHub signs
     # API-created commits only for bot tokens, so the commit stays unsigned
@@ -154,7 +154,7 @@ jobs:
           static/locales
           browser-extension/_locales
         commit-message: 'chore(i18n): update translations from Crowdin'
-        # _scripts/crowdinPostprocess.mjs recognizes the commits that land the
+        # _scripts/i18n/crowdinPostprocess.mjs recognizes the commits that land the
         # pull request by this title, the commit message, or the branch name.
         title: New Crowdin translations
         body: |

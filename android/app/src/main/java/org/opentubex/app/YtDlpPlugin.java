@@ -127,6 +127,17 @@ public final class YtDlpPlugin extends Plugin {
             return new JSONObject().put("ok", true);
         });
     }
+    @PluginMethod public void deletePartialFiles(PluginCall call) {
+        run(call, () -> {
+            return new JSONObject().put("ok", downloads().deletePartialFiles(true));
+        });
+    }
+    @PluginMethod public void log(PluginCall call) {
+        run(call, () -> {
+            JSONArray lines = downloads().log(call.getData().optLong("id", -1L));
+            return new JSONObject().put("lines", lines == null ? JSONObject.NULL : lines);
+        });
+    }
     @PluginMethod public void remove(PluginCall call) {
         run(call, () -> {
             long id = call.getData().optLong("id", -1L);
@@ -228,6 +239,7 @@ public final class YtDlpPlugin extends Plugin {
             String cookies = call.getString("cookies", "");
             boolean externalMedia = call.getBoolean("externalMedia", false);
             File temporaryCookies = null;
+            boolean streamCookies = false;
             try {
                 if (!cookies.isEmpty()) {
                     File allowed = new File(getContext().getNoBackupFilesDir(), "yt-dlp-cookies.txt");
@@ -274,13 +286,25 @@ public final class YtDlpPlugin extends Plugin {
                             if (subtitle != null) requests.put(subtitle);
                         }
                     }
-                    ExternalStreamRequestRegistry.shared().register(requests, extractedCookies);
+                    streamCookies = ExternalStreamRequestRegistry.shared().register(requests, extractedCookies);
                 }
-                return new JSONObject().put("stdout", stdout).put("stderr", errors.message())
+                JSONObject result = new JSONObject().put("stdout", stdout).put("stderr", errors.message())
                     .put("incomplete", detectTimeoutWarnings && errors.timedOut);
+                // Metadata whose streams need cookies, which stay in memory, is not cached for later sessions
+                if (externalMedia) result.put("streamCookies", streamCookies);
+                return result;
             } finally {
                 if (temporaryCookies != null) temporaryCookies.delete();
             }
+        });
+    }
+    /** Registers the headers of external media again when a later session reuses its cached metadata. */
+    @PluginMethod public void registerStreamRequests(PluginCall call) {
+        run(call, () -> {
+            JSONArray requests = call.getArray("requests");
+            if (requests == null || requests.length() > 1000) throw new IllegalArgumentException("Invalid stream requests");
+            ExternalStreamRequestRegistry.shared().registerHeaders(requests);
+            return new JSONObject();
         });
     }
     @PluginMethod public void registerTwitchVod(PluginCall call) {

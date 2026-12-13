@@ -1,5 +1,6 @@
 .iconDropdown.notificationCenterDropdown {
   background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
   inline-size: min(380px, calc(100vi - 16px));
   user-select: text;
 }

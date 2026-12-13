@@ -562,6 +562,7 @@ test('evicting an inactive Short does not close the current player panels', () =
     sponsorBlockRequestGeneration: 0,
     screenWakeBinding: null,
     androidFullscreenCleanup: null,
+    macFullscreenCleanup: null,
     iosFullscreenCleanup: null,
     iosCaptionsCleanup: null,
     captionCueLayoutCleanup: null,
@@ -587,8 +588,9 @@ test('evicting an inactive Short does not close the current player panels', () =
   assert.deepEqual(closed, [])
 })
 
+// Includes coalesceTracksChanged, which only handleLoaded uses
 const handleLoadedSource = playerSource.slice(
-  playerSource.indexOf('async function handleLoaded() {'),
+  playerSource.indexOf('const tracksChangedBatches = new WeakMap()'),
   playerSource.indexOf('async function unloadForFormatSwitch() {')
 )
 const pausedByUserSource = ['isAwaitingAutoplay', 'isPausedByUser']

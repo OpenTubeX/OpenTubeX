@@ -216,6 +216,7 @@ Home Page:
   Hide saved videos description: Išsaugoti vaizdo įrašai ir toliau formuoja tavo rekomendacijas.
   Hide music: "Slėpti muziką"
   Hide music description: "Slepia dainas ir muzikinius vaizdo įrašus, įskaitant tuos, kuriuos YouTube siūlo dėl jūsų klausymosi „YouTube Music“."
+  Hide music in recommendations description: "Slepia dainas ir muzikinius vaizdo įrašus. Jūsų žiūrėta ar išsaugota muzika nebeturi įtakos jūsų rekomendacijoms."
   Related to: "Susiję su {title}"
   More from: "Daugiau iš {channel}"
   Matches interest: "Atitinka jūsų susidomėjimą tema {topic}"
@@ -553,6 +554,7 @@ History:
   All Time: Visas laikas
   Custom: Pasirinktinai
   History Older Than Days Removed: Pašalinti senesni nei {days} dienos žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai
+  Any Date: Bet kuri data
 Settings:
   Experimental Badge: Eksperimentinis
   YouTube Account Settings:
@@ -636,6 +638,17 @@ Settings:
     Quick Bookmark: "Sparčioji žymelė"
     Availability Hint: "Veiksmai rodomi tik tuose vaizdo įrašuose, kuriems jie taikomi."
     Disabled: "(išjungta)"
+  Mini Player Controls:
+    Title: "Mini leistuvas"
+    Customize: "Tinkinti mini leistuvą"
+    Add Button: "Pridėti mygtuką"
+    Play and Pause: "Leisti ir pristabdyti"
+    Video Title: "Vaizdo įrašo pavadinimas"
+    Title and Channel: "Pavadinimas ir kanalas"
+    Desktop Hint: "Mygtukai rodomi šia tvarka mini leistuvo apačioje."
+    Mobile Hint: "Perbraukite mini leistuvą aukštyn, kad grįžtumėte prie vaizdo įrašo, arba į šoną, kad paleistumėte kitą ar ankstesnį vaizdo įrašą."
+    Desktop Mini Player: "Kompiuterio mini leistuvas"
+    Mobile Mini Player: "Mobiliojo įrenginio mini leistuvas"
   Quick Settings:
     Quick Settings: Spartieji nustatymai
     Customize Quick Settings: Tinkinti sparčiuosius nustatymus
@@ -688,6 +701,9 @@ Settings:
   Return to Settings Menu: Grįžti į nustatymų meniu
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
+    Open Profile List First:
+      Label: Pirmiausia atverti profilių sąrašą
+      Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.
     Invidious Instance Username: 'Egzemplioriaus naudotojo vardas'
     Invidious Instance Password: 'Egzemplioriaus slaptažodis'
     Data Saver Thumbnail Modes:
@@ -744,6 +760,11 @@ Settings:
       Navigation: Naršymas
       Customize Navigation: Tinkinti naršymą
       Add Item: Pridėti elementą
+      Phone History Buttons:
+        Phone History Buttons: Mygtukai Atgal ir Pirmyn
+        Hidden: Paslėpti
+        Forward Only: Tik Pirmyn
+        Back and Forward: Atgal ir Pirmyn
     Date Format: Datos formatas
     Time Format: Laiko formatas
     Language Default: Pagal kalbą
@@ -816,7 +837,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Paslėpti
       Blur: Sulieti
-    Show Thumbnail Previews: Rodyti miniatiūrų peržiūras
+    Thumbnail Previews: Miniatiūrų peržiūros
+    Animated Previews: Animuotos peržiūros
+    Play Videos: Leisti vaizdo įrašus
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Papildomas mygtukas ant miniatiūrų"
       None: Nėra
@@ -922,7 +945,6 @@ Settings:
       Default: "Numatytasis"
       Comfortable: "Erdvus"
     Playlist Thumbnail Size: "Grojaraščio miniatiūrų dydis"
-    Compact Mobile Mini Player: "Kompaktiškas mobilusis mini leistuvas"
     Always Show Mobile Search Bar: "Visada rodyti paieškos juostą telefone"
     Frosted Glass Player UI: "Grotuvo sąsaja su matinio stiklo efektu"
     Move Downloads to App Header: Atsisiuntimus perkelti į programos antraštę
@@ -1169,6 +1191,8 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Navigation Keys Follow Focus: "Naršymo klavišai seka fokusą"
+    Video Volume Interval: "Garsumo žingsniai"
     Rewind on Resume: "Atsukti atgal tęsiant"
     Minimum Pause Before Rewinding: "Mažiausia pauzė prieš atsukant"
     Mono Audio: 'Mono garsas'
@@ -1600,6 +1624,11 @@ Settings:
     Clear Download History Confirmation: Išvalyti visus užbaigtų atsisiuntimų įrašus?
     Download Files Stay On Disk: Atsisiųsti failai liks diske, bet nebebus rodomi atsisiuntimų puslapyje.
     Clear Records: Išvalyti įrašus
+    Unfinished Downloads: Nebaigti atsisiuntimai
+    Unfinished Downloads Description: Eilėje esančių, pristabdytų, vykdomų ir nepavykusių atsisiuntimų daliniai failai. Nepavykę atsisiuntimai juos išsaugo, kad pakartotinis bandymas galėtų tęsti nuo ten, kur sustojo.
+    Delete Partial Files: Ištrinti dalinius failus
+    Delete Partial Files Confirmation: Ištrinti nepavykusių atsisiuntimų dalinius failus?
+    Delete Partial Files Effect: Nepavykę atsisiuntimai lieka atsisiuntimų puslapyje ir pakartotinai bandant prasideda iš naujo. Eilėje esantys, pristabdyti ir vykstantys atsisiuntimai išsaugo savo failus.
     Replaceable Caches: "Laikinieji duomenys"
     Application Caches: Programos podėliai
     Browser Caches: Naršyklės podėliai
@@ -1609,6 +1638,9 @@ Settings:
     Included In App Data: Įtraukta į anksčiau parodytus programos duomenis
     Browser Runtime Data: Naršyklės vykdymo duomenys
     Browser Runtime Data Hint: Chromium seanso ir vietinė saugykla, slapukai, privatumo bei tinklo būsena ir strigčių failai.
+    Download Tools: Atsisiuntimo įrankiai
+    Download Tools Hint: yt-dlp, Python ir FFmpeg, kurių reikia atsisiuntimams ir atkūrimui per yt-dlp. OpenTubeX išpakuoja juos iš programos.
+    WebView Data Hint: „WebView“ duomenų bazės, vietinė saugykla ir slapukai, įskaitant prenumeratų talpyklą.
     Subscription Feed Cache: Prenumeratų ir sklaidos kanalų podėlis
     Subscription Feed Cache Description: Jame saugomi gauti prenumeruojamų kanalų vaizdo įrašai, „Shorts“, tiesioginės transliacijos ir įrašai. OpenTubeX jį atkuria kitą kartą atnaujinus kanalus.
     Clear Subscription Feed Cache: Išvalyti prenumeratų ir sklaidos kanalų podėlį
@@ -1657,6 +1689,8 @@ Settings:
     Other User Data: Kiti naudotojo duomenys
     Other Profile Files: Kiti profilio failai
     Other Profile Files Hint: Atsarginės kopijos, laikinieji failai ir profilio įrašai, kurių OpenTubeX dar neatpažįsta.
+    Other App Files: Kiti programos failai
+    Other App Files Hint: Programos nuostatos, foninio atnaujinimo rezultatai ir kiti failai, kurių OpenTubeX neišvardija atskirai.
     Subscriptions And Profiles: Prenumeratos ir profiliai
     Subscriptions And Profiles Description: Čia saugomi prenumeruojami kanalai, profilių pavadinimai ir kanalų priskyrimas profiliams.
     Subscriptions And Profiles Effect: Visos prenumeratos ir papildomi profiliai bus pašalinti visam laikui. Sklaidos kanalų podėlio duomenys taip pat bus išvalyti.
@@ -1701,6 +1735,8 @@ Settings:
       Other Platforms: Kitos platformos
       Enable Twitch Page: Įjungti Twitch puslapį
       Notify When Live: Pranešti, kai sekami Twitch kanalai pradeda tiesioginę transliaciją
+      PeerTube Search Server: PeerTube paieškos serveris
+      Invalid PeerTube Search Server: Įveskite PeerTube egzemplioriaus arba paieškos indekso adresą.
       Auto Refresh Interval: Kitų platformų automatinio atnaujinimo intervalas
     Track Removed Videos: Stebėti pašalintus vaizdo įrašus
     Notify About Removed Videos: Pranešti apie pašalintus vaizdo įrašus
@@ -1709,6 +1745,7 @@ Settings:
     Check Older Videos: Tikrinti senesnius vaizdo įrašus
     Save Channel Data: "Išsaugoti kanalų duomenis"
     Index Subscribed Channels: Išsaugoti prenumeruojamus kanalus fone
+    Index Subscribed Channels Progress: "Visiškai išsaugoti kanalai: {saved} iš {total}"
     Notify About Inactive Channels: Pranešti apie kanalus be įkėlimų
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
@@ -2312,6 +2349,8 @@ Tutorial:
     Title: Palikite puslapius atvertus kortelėse
     Description: Atverkite kelis puslapius vienu metu neprarasdami vietos, kurioje buvote.
   Profile Menu:
+    Gamepad Description: Pasirinkę profilio piktogramą, spauskite {profiles} profiliui perjungti arba {settings} sparčiosioms nuostatoms, atsisiuntimams ir visoms nuostatoms pasiekti.
+    Profile First Description: Norėdami perjungti profilį, pasirinkite profilio piktogramą. Spustelėkite ją dešiniuoju pelės mygtuku arba palaikykite nuspaudę, kad pasiektumėte sparčiąsias nuostatas, atsisiuntimus ir visas nuostatas.
     Title: Nustatymai ir profiliai
     Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, spustelėkite jį dešiniuoju pelės mygtuku.
     Touch Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, palieskite ir palaikykite jį.
@@ -2472,6 +2511,7 @@ Video:
   PaidContent: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti.'
   PaidContentRegionRestricted: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti, o „YouTube“ jo jūsų šalyje nesiūlo.'
   PaidContentAvailableIn: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti, o „YouTube“ jį siūlo tik šiose šalyse: {countries}.'
+  PaidContentTrailer: "Žiūrite anonsą"
   Live videos cannot be marked as watched: 'Tiesiogines transliacijas ir būsimus vaizdo įrašus galima pažymėti kaip peržiūrėtus tik jiems pasibaigus'
   Play in Background: "Leisti fone"
   Info panel source: 'Šaltinis: {source}'
@@ -2736,8 +2776,6 @@ Video:
     You appear to be offline: Panašu, kad neprisijungėte prie interneto.
     Playback will resume automatically when your connection comes back: Atkūrimas bus tęsiamas automatiškai, kai ryšys bus atkurtas.
     Scroll Mini Player:
-      Collapse Controls: "Suskleisti valdiklius"
-      Expand Controls: "Išskleisti valdiklius"
       Back to Top: Grįžti į viršų
       Return to Video Tab: Grįžti į vaizdo įrašo kortelę
       Hide: Slėpti mini leistuvą
@@ -3223,7 +3261,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Kiekvienas vertimas yra užklausa į YouTube. Automatinis vertimas siunčia daug daugiau užklausų, todėl labiau tikėtina, kad YouTube laikinai apribos užklausas iš jūsų ryšio."
     Invidious Instance Credentials: 'Reikia tik tada, jei egzempliorius prašo naudotojo vardo ir slaptažodžio. Jie saugomi tik šiame įrenginyje ir siunčiami tik šiam egzemplioriui.'
-    Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
+    Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų arba kai kuris nors iš jų pasiekia 1, 10, 100 ar daugiau patiktukų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių, patiktukų ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
     Built-in Streams: |
       Automatinis režimas daugumą vaizdo įrašų leidžia per YouTube visionOS klientą, kuris paleidžia greičiau ir palaiko automatinę kokybę. Tiesioginės transliacijos ir vaizdo įrašai, kurių jis negali paleisti, naudoja SABR.
       Tik SABR visada naudoja YouTube žiniatinklio klientą, kuris paleidžia lėčiau ir neturi automatinės kokybės.
@@ -3249,7 +3287,7 @@ Tooltips:
       Parinktis „Visoje programoje“ taip pat rodo kanalų pavadinimus ir aprašus originalo kalba.
       Per daug užklausų, pavyzdžiui, gaunant vaizdo įrašų pavadinimus iš sąrašų, gali laikinai
       sutrikdyti programos veikimą.
-    Show Thumbnail Previews: Užvedus pelės žymeklį ant vaizdo įrašų miniatiūrų rodyti animuotas peržiūras.
+    Thumbnail Previews: Užveskite žymeklį ant miniatiūros, kad pamatytumėte vaizdo įrašo peržiūrą. Peržiūros rodomos be garso ir neįtraukiamos į žiūrėjimo istoriją.
     Startup Behavior: |
       Pasirinkite OpenTubeX paleidimo veiksmą.
       Įkelti visas korteles iš karto atkuria visas išsaugotas korteles, bet foninėse kortelėse vaizdo įrašai automatiškai nepaleidžiami.
@@ -3269,6 +3307,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
+    Navigation Keys Follow Focus: "Naršymo klavišai, pavyzdžiui, rodyklės, valdo grotuvą, kol spustelėsite už jo ribų, pavyzdžiui, komentaruose. Tada jie slenka puslapį, kol vėl spustelėsite grotuvą."
+    Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant jam pakeisti."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."
     Minimum Pause Before Rewinding: "Atsuka atgal tik tada, kai vaizdo įrašas buvo pristabdytas bent tiek laiko. Nustatykite 0, kad atsuktų po kiekvienos pauzės."
     Normalize Loudness: 'Pritildo vaizdo įrašus, kurie garsesni už daugumą, kad garsumas nešokinėtų tarp vaizdo įrašų. Tylūs vaizdo įrašai išlaiko savo garsumą. Veikia tik su vaizdo įrašais, įkeltais per vietinį API.'
@@ -3358,6 +3398,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Taip pat rodo vaizdo įrašus, kuriuos prenumeruojami kanalai sukūrė kartu su kitu juos įkėlusiu kanalu. „YouTube“ juos rodo tik kanalo skirtuke „Pagrindinis“, todėl vaizdo įrašų atnaujinimas patikrina daugiausia kelis kanalus, o nauji gali pasirodyti tik po dienos ar vėliau. Randami tik ten rodomi naujausi bendradarbiavimai, kai kurie kanalai jų visai nerodo, o jų paskelbimo datos yra apytikslės. Nepasiekiama su „Invidious“ API."
     Platforms Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina kanalus, kuriuos sekate kitose platformose, kol programa atidaryta.
     Enable Twitch Page: "Prideda Twitch puslapį prie naršymo ir komandų paletės, kad galėtumėte naršyti kategorijas ir tiesioginius kanalus bei ieškoti Twitch."
+    PeerTube Search Server: PeerTube egzempliorius arba paieškos indeksas, kuris už jus ieško PeerTube, pavyzdžiui, jūsų naudojamas egzempliorius. Palikite tuščią, kad ieškotumėte su SepiaSearch – daugelio egzempliorių paieškos indeksu.
     Twitch Notify When Live: "Praneša, kai sekamas Twitch kanalas pradeda transliaciją. Tikrina kas kelias minutes, kol programa atidaryta, o kai ji uždaryta – jei įjungti foniniai atnaujinimai."
     Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, o senesni retkarčiais patikrinami. Kanalui tai galite išjungti jo prenumeratos nustatymuose. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
     Check Older Videos: Kaip dažnai OpenTubeX tikrina dalį vaizdo įrašų, kurie nebėra tarp naujausių stebimų kanalų įkėlimų, ir kai kurių kanalų bendrą peržiūrų skaičių. Kai kanalo peržiūrų skaičius sumažėja, jo vaizdo įrašai patikrinami anksčiau, tačiau ar vaizdo įrašas pašalintas, nusprendžia tik kiekvieno vaizdo įrašo patikra.
@@ -3639,6 +3680,36 @@ Downloads:
   Folder Required: Pasirinkite atsisiuntimų aplanką, kad įjungtumėte atsisiuntimus.
   System Downloads Folder: Sistemos atsisiuntimų aplankas
   Processing: Apdorojama…
+  Activity:
+    Setting Up Tools: 'Nustatomi yt-dlp ir FFmpeg…'
+    Fetching Info: 'Gaunama vaizdo įrašo informacija…'
+    Solving Challenge: 'Sprendžiamas YouTube iššūkis…'
+    Retrying: 'Bandoma dar kartą po klaidos ({attempt} bandymas)…'
+    Waiting: 'Laukiama {seconds} sekundės… | Laukiama {seconds} sekundžių… | Laukiama {seconds} sekundžių…'
+    Downloading Video: 'Atsisiunčiamas vaizdo įrašas'
+    Downloading Audio: 'Atsisiunčiamas garsas'
+    Merging: 'Sujungiamas vaizdo įrašas ir garsas…'
+    Converting Audio: 'Konvertuojamas garsas…'
+    Converting Video: 'Konvertuojamas vaizdo įrašas…'
+    Embedding Subtitles: 'Įterpiami subtitrai…'
+    Embedding Cover Art: 'Įterpiamas viršelis…'
+    Adding Metadata: 'Pridedami metaduomenys…'
+    Fetching Segments: 'Gaunami SponsorBlock segmentai…'
+    Removing Segments: 'Šalinami segmentai…'
+    Splitting Chapters: 'Skaidoma į skyrius…'
+    Converting Subtitles: 'Konvertuojami subtitrai…'
+    Converting Cover Art: 'Konvertuojamas viršelis…'
+    Joining Files: 'Jungiami failai…'
+    Moving Files: 'Perkeliami failai…'
+    Saving: 'Išsaugoma atsisiuntimų aplanke…'
+    Fixing File: 'Taisomas medijos failas…'
+  Log:
+    Show: 'Rodyti yt-dlp žurnalą'
+    Title: 'yt-dlp žurnalas'
+    Loading: 'Įkeliamas žurnalas…'
+    Empty: 'yt-dlp dar nieko neišvedė.'
+    Unavailable: 'Šis žurnalas nebepasiekiamas. „OpenTubeX“ saugo žurnalus tik iki uždarymo.'
+    Copied: 'Žurnalas nukopijuotas'
   Queued: Eilėje
   Queued Position: Eilėje, vieta {position}
   Paused: Pristabdyta
@@ -3826,11 +3897,11 @@ Installer:
 Older Version Changes:
   Title: "Pakeitimai iš senesnės versijos"
   Message: "Senesnėje OpenTubeX versijoje atlikti pakeitimai pritaikyti jūsų bibliotekai."
-  Detail: "Jei elementas buvo pakeistas abiejose versijose, išsaugotas senesnės versijos pakeitimas. Ankstesnės bibliotekos atsarginė kopija yra jūsų profilio aplanke."
+  Backup: "Kiekvienos pasikeitusios bibliotekos dalies atsarginė kopija pirmiausia buvo išsaugota jūsų profilio aplanke."
 Library Format Changed:
   Title: "Biblioteka perkelta į naują formatą"
   Message: "Jūsų biblioteka dabar naudoja naują saugojimo formatą."
-  Detail: "Senesnės OpenTubeX versijos vis dar gali atidaryti jūsų biblioteką, tačiau rodo ją tokią, kokia ji buvo prieš šį atnaujinimą. Senesnėje versijoje atlikti pakeitimai pridedami, kai grįžtate į šią versiją."
+  Older Versions: "Senesnės OpenTubeX versijos gali atidaryti jūsų biblioteką tokią, kokia ji buvo prieš šį atnaujinimą, kol vėl paleisite šią versiją. Po to jų kopija ištrinama, kad būtų atlaisvinta vietos."
 Invidious Fallback Warning: "Ši užklausa apeina jūsų sukonfigūruotą „Invidious“ egzempliorių ir jungiasi tiesiogiai prie „YouTube“, atskleisdama jūsų IP adresą."
 Automatically unloaded to free memory: "Automatiškai iškrauta atminčiai atlaisvinti"
 Home Widgets:
@@ -3993,6 +4064,7 @@ YouTube Account:
   Playlist Update Failed: "Nepavyko atnaujinti {playlistName} YouTube: {error}"
   "{author} replied to your comment": "{author} atsakė į jūsų komentarą"
   "{author} hearted your comment": "{author} uždėjo širdelę jūsų komentarui"
+  Your comment got {count} likes: "Jūsų komentaras gavo {count} patiktuką | Jūsų komentaras gavo {count} patiktukus | Jūsų komentaras gavo {count} patiktukų"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Ieškoti Twitch"
@@ -4149,6 +4221,14 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
   Follower Emote: "{name}, sekėjams"
   Search Results: 'Paieškos rezultatai'
+Date Picker:
+  Choose Month: Pasirinkti mėnesį ir metus
+  Previous Month: Ankstesnis mėnuo
+  Next Month: Kitas mėnuo
+  Previous Year: Ankstesni metai
+  Next Year: Kiti metai
+  Today: Šiandien
+  Clear: Išvalyti
 Restart Confirmation:
   Title: 'Paleisti OpenTubeX iš naujo?'
   Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'

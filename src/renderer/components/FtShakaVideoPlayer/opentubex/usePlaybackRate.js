@@ -1,5 +1,7 @@
 import { computed, ref, watch } from 'vue'
 
+import { PLAYBACK_RATE_SLIDER_MIN } from '../../../helpers/player/playbackRates.js'
+
 export const NORMAL_PLAYBACK_RATE = 1
 const TEMPORARY_PLAYBACK_RATE_HOLD_DELAY_MS = 625
 
@@ -10,28 +12,6 @@ const TEMPORARY_PLAYBACK_RATE_HOLD_DELAY_MS = 625
 export function normalizePlaybackRate(rate) {
   const parsedRate = typeof rate === 'number' ? rate : Number(rate)
   return Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : null
-}
-
-/**
- * The playback speed menu's presets: every interval step up to the maximum rate.
- * @param {number} step
- * @param {number} maximum
- * @returns {number[]}
- */
-export function getPlaybackRatePresets(step, maximum) {
-  const count = Math.floor(maximum / step + 1e-9)
-  // Settings aren't validated on import or sync, so a zero or negative interval
-  // must not loop forever. The settings UI allows at most 100 steps.
-  if (!(step > 0 && count > 0 && count <= 1000)) {
-    return []
-  }
-
-  const rates = []
-  for (let index = 1; index <= count; index++) {
-    // Eliminate floating-point noise (e.g. 0.1 * 3 → 0.30000000000000004).
-    rates.push(parseFloat((index * step).toPrecision(10)))
-  }
-  return rates
 }
 
 /**
@@ -564,20 +544,23 @@ export function usePlaybackRate({
   }
 
   /**
-   * Moves along the playback rate slider's interval steps, like its - and + buttons.
+   * Moves along the interval's steps, like the playback speed menu's - and + buttons.
    * @param {number} currentPlaybackRate
-   * @param {number} delta
+   * @param {number} delta a positive or negative number of whole steps
    * @returns {number}
    */
   function getSteppedPlaybackRate(currentPlaybackRate, delta) {
-    // Modified from https://github.com/shaka-project/shaka-player/blob/v5.3.2/ui/playback_rate_selection.js#L206-L221
-    // Rates between two steps snap towards the direction of the change,
-    // so the next step is never skipped.
     const step = videoPlaybackRateInterval.value
-    const snapped = Math.round(currentPlaybackRate / step + (delta < 0 ? 0.001 : -0.001)) * step
+    // The slider sets speeds between steps. Count the step in the direction of
+    // the change from the nearest one on that side, so none is skipped; the
+    // tolerance absorbs floating-point noise (e.g. 0.3 / 0.1 → 2.9999999999999996).
+    const position = currentPlaybackRate / step
+    const start = delta < 0 ? Math.ceil(position - 1e-6) : Math.floor(position + 1e-6)
     // Eliminate floating-point noise (e.g. 0.05 * 20 → 1.0000000000000002).
-    const next = parseFloat((Math.round((snapped + delta) / step) * step).toPrecision(10))
-    return Math.max(step, Math.min(maxVideoPlaybackRate.value, next))
+    const next = parseFloat(((start + Math.round(delta / step)) * step).toPrecision(10))
+    // Stop at the slider's minimum, where Shaka disables the - button, rather
+    // than at the first step, which the slider and presets can go below.
+    return Math.max(PLAYBACK_RATE_SLIDER_MIN, Math.min(maxVideoPlaybackRate.value, next))
   }
 
   /**

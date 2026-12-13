@@ -316,6 +316,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (PLATFORMS.every(platform => disabledPlatforms.includes(platform.id))) return false
     if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
     if (item === 'Notify When Live') return !disabledPlatforms.includes('twitch') && store.getters.getNotificationMode !== 'off'
+    if (item === 'PeerTube Search Server') return !disabledPlatforms.includes('peertube')
     return true
   }
 
@@ -323,6 +324,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   if (sectionType === 'subscription' && ['RSS Feeds', 'Enable RSS Feeds', 'Manage RSS Feeds'].includes(group)) {
     return (usingElectron || isCapacitor) && !isLiteBuild &&
       (group !== 'Manage RSS Feeds' || store.getters.getEnableRssFeeds === true)
+  }
+
+  // A TV remote moves the focus with its navigation keys, so TV hides this
+  if (sectionType === 'player' && group === 'Navigation Keys Follow Focus') {
+    return !store.getters.getTelevision
   }
 
   // The link to the Notes page shows while notes are on
@@ -641,6 +647,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Default Volume',
     'Remember Volume',
     'Scroll Volume Over Video Player',
+    'Video Volume Interval',
   ].includes(group)) {
     return false
   }

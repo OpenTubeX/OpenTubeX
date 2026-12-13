@@ -5,7 +5,7 @@ import Foundation
 import os
 
 /// The functions the core's JSContext gets as `__opentubexNative`, documented in
-/// `src/tvos/runtime/native.js`. `_scripts/tvosHarness.mjs` provides the same
+/// `src/tvos/runtime/native.js`. `_scripts/tvos/harness.mjs` provides the same
 /// functions with Node.js for tests. Every function runs on the core's queue,
 /// and every callback is called there.
 final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {

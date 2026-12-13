@@ -400,6 +400,16 @@ test.describe('watch page', () => {
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBe(20)
     expect(await toast.count()).toBe(1)
     await expect(toast.locator('.skippedSegmentShield')).toHaveCount(1)
+
+    // excluding the channel turns auto-skip off, which must not keep the unskipped toast after the segments
+    await toast.getByRole('button', { name: 'Unskip' }).click()
+    await expect(toast.getByRole('button', { name: 'Reskip' })).toBeVisible()
+    await page.evaluate(() => {
+      const store = window.$store
+      return store.dispatch('updateSponsorBlockChannelWhitelist', ['UC4QobU6STFB0P71PMvOGN5A'])
+    })
+    await seekTo(21)
+    await expect(toast).toHaveCount(0)
   })
 
   test('previews and submits edited SponsorBlock timestamps', async ({ app, page }) => {

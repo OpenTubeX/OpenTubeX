@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Saxlanmış videolar tövsiyələrinizə təsir etməyə davam edir.
   Hide music: "Musiqini gizlət"
   Hide music description: "Mahnıları və musiqi videolarını, o cümlədən YouTube Music-də dinlədiklərinizə görə YouTube-un təklif etdiklərini gizlədir."
+  Hide music in recommendations description: "Mahnıları və musiqi videolarını gizlədir. Baxdığınız və ya yadda saxladığınız musiqi artıq tövsiyələrinizə təsir etmir."
   Related to: "{title} ilə əlaqəli"
   More from: "{channel} kanalından daha çox"
   Matches interest: "{topic} mövzusuna marağınıza uyğundur"
@@ -447,6 +448,7 @@ History:
   All Time: Bütün zamanlar
   Custom: Fərdi
   History Older Than Days Removed: 1 gündən köhnə baxış tarixçəsi silindi | {days} gündən köhnə baxış tarixçəsi silindi
+  Any Date: İstənilən tarix
 Settings:
   Restart Required: 'Yenidən başlatma tələb olunur'
   Experimental Badge: Eksperimental
@@ -535,6 +537,17 @@ Settings:
     Quick Bookmark: "Sürətli əlfəcin"
     Availability Hint: "Əməliyyatlar yalnız aid olduqları videolarda görünür."
     Disabled: "(deaktiv)"
+  Mini Player Controls:
+    Title: "Kiçik oynadıcı"
+    Customize: "Kiçik oynadıcını fərdiləşdir"
+    Add Button: "Düymə əlavə et"
+    Play and Pause: "Oynat və fasilə ver"
+    Video Title: "Video başlığı"
+    Title and Channel: "Başlıq və kanal"
+    Desktop Hint: "Düymələr kiçik oynadıcının aşağısında bu ardıcıllıqla görünür."
+    Mobile Hint: "Videoya qayıtmaq üçün kiçik oynadıcını yuxarı, növbəti və ya əvvəlki videonu oynatmaq üçün isə yana sürüşdürün."
+    Desktop Mini Player: "Masaüstü kiçik oynadıcı"
+    Mobile Mini Player: "Mobil kiçik oynadıcı"
   Quick Settings:
     Quick Settings: Cəld tənzimləmələr
     Customize Quick Settings: Cəld tənzimləmələri fərdiləşdir
@@ -585,6 +598,9 @@ Settings:
       Disk: disk
     Label: Performans
   General Settings:
+    Open Profile List First:
+      Label: Əvvəlcə profil siyahısını aç
+      Description: Sürətli ayarları açmaq üçün profil nişanına sağ klikləyin və ya onu basıb saxlayın.
     Invidious Instance Username: 'Nümunənin istifadəçi adı'
     Invidious Instance Password: 'Nümunənin parolu'
     Data Saver Thumbnail Modes:
@@ -641,6 +657,11 @@ Settings:
       Navigation: Naviqasiya
       Customize Navigation: Naviqasiyanı fərdiləşdir
       Add Item: Element əlavə et
+      Phone History Buttons:
+        Phone History Buttons: Geri və irəli düymələri
+        Hidden: Gizli
+        Forward Only: Yalnız irəli
+        Back and Forward: Geri və irəli
     Mobile Layout:
       Mobile Layout: Mobil düzülüş
       Automatic: Avtomatik
@@ -711,7 +732,9 @@ Settings:
       Readable Languages: Oxuduğunuz dillər
     Playlist View Type:
       Playlist View Type: "Pleylist düzümü"
-    Show Thumbnail Previews: Miniatür önizləmələrini göstər
+    Thumbnail Previews: Miniatür önizləmələri
+    Animated Previews: Animasiyalı önizləmələr
+    Play Videos: Videoları oynat
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Miniatürlərdə əlavə düymə"
       None: Heç biri
@@ -814,7 +837,6 @@ Settings:
       Default: "Standart"
       Comfortable: "Rahat"
     Playlist Thumbnail Size: "Pleylist miniatürlərinin ölçüsü"
-    Compact Mobile Mini Player: "Yığcam mobil mini pleyer"
     Always Show Mobile Search Bar: "Mobil axtarış çubuğunu həmişə göstər"
     Frosted Glass Player UI: "Buzlu şüşə effektli pleyer interfeysi"
     Move Downloads to App Header: Yükləmələri tətbiqin başlığına köçür
@@ -998,6 +1020,8 @@ Settings:
       Dim Only: "Yalnız qaralt"
     Click Scrollbar Track to Scroll: "Sürüşdürmək üçün sürüşdürmə zolağına klikləyin"
   Player Settings:
+    Navigation Keys Follow Focus: "Naviqasiya düymələri fokusu izləyir"
+    Video Volume Interval: "Səs səviyyəsi addımları"
     Rewind on Resume: "Davam etdikdə geri çək"
     Minimum Pause Before Rewinding: "Geri çəkməzdən əvvəl minimum fasilə"
     Mono Audio: 'Mono səs'
@@ -1398,6 +1422,11 @@ Settings:
     Clear Download History Confirmation: Bütün tamamlanmış endirmə qeydləri təmizlənsin?
     Download Files Stay On Disk: Endirilmiş fayllar diskdə qalacaq, lakin artıq Endirmələr səhifəsində görünməyəcək.
     Clear Records: Qeydləri təmizlə
+    Unfinished Downloads: Yarımçıq endirmələr
+    Unfinished Downloads Description: Növbədəki, dayandırılmış, davam edən və uğursuz endirmələrin qismən faylları. Uğursuz endirmələr öz fayllarını saxlayır ki, təkrar cəhd dayandığı yerdən davam edə bilsin.
+    Delete Partial Files: Qismən faylları sil
+    Delete Partial Files Confirmation: Uğursuz endirmələrin qismən faylları silinsin?
+    Delete Partial Files Effect: Uğursuz endirmələr Endirmələr səhifəsində qalır və təkrar cəhd ediləndə yenidən başlayır. Növbədəki, dayandırılmış və davam edən endirmələr fayllarını saxlayır.
     Replaceable Caches: "Müvəqqəti məlumatlar"
     Application Caches: Tətbiq keşləri
     Browser Caches: Brauzer keşləri
@@ -1407,6 +1436,9 @@ Settings:
     Included In App Data: Yuxarıdakı tətbiq məlumatlarına daxildir
     Browser Runtime Data: Brauzerin işləmə məlumatları
     Browser Runtime Data Hint: Chromium sessiya və yerli yaddaşı, kukiləri, məxfilik və şəbəkə vəziyyəti və qəza faylları.
+    Download Tools: Endirmə alətləri
+    Download Tools Hint: Endirmələrin və yt-dlp ilə oxutmanın ehtiyac duyduğu yt-dlp, Python və FFmpeg. OpenTubeX onları tətbiqdən çıxarır.
+    WebView Data Hint: WebView-un verilənlər bazaları, yerli yaddaşı və kukiləri, abunə keşi də daxil olmaqla.
     Subscription Feed Cache: Abunəlik və lent keşi
     Subscription Feed Cache Description: Alınmış abunəlik videolarını, Shorts videolarını, canlı yayımları və paylaşımları saxlayır. OpenTubeX növbəti lent yeniləməsində onları yenidən yaradır.
     Clear Subscription Feed Cache: Abunəlik və lent keşini təmizlə
@@ -1455,6 +1487,8 @@ Settings:
     Other User Data: Digər istifadəçi məlumatları
     Other Profile Files: Digər profil faylları
     Other Profile Files Hint: Ehtiyat nüsxələr, müvəqqəti fayllar və OpenTubeX tərəfindən hələ tanınmayan profil qeydləri.
+    Other App Files: Digər tətbiq faylları
+    Other App Files Hint: Tətbiq tərcihləri, arxa fon yeniləmə nəticələri və OpenTubeX-in ayrıca göstərmədiyi digər fayllar.
     Subscriptions And Profiles: Abunəliklər və profillər
     Subscriptions And Profiles Description: Abunə olunan kanalları, profil adlarını və kanalların profillərə aidliyini saxlayır.
     Subscriptions And Profiles Effect: Bütün abunəliklər və əlavə profillər həmişəlik silinəcək. Lent keşi məlumatları da təmizlənəcək.
@@ -1496,6 +1530,8 @@ Settings:
       Other Platforms: Digər platformalar
       Enable Twitch Page: Twitch səhifəsini aktiv et
       Notify When Live: İzlənilən Twitch kanalları canlı yayına başlayanda bildiriş göndər
+      PeerTube Search Server: PeerTube axtarış serveri
+      Invalid PeerTube Search Server: PeerTube nümunəsinin və ya axtarış indeksinin ünvanını daxil edin.
       Auto Refresh Interval: Digər platformaların avtomatik yenilənmə aralığı
     Track Removed Videos: Silinmiş videoları izlə
     Notify About Removed Videos: Silinmiş videolar barədə bildiriş göndər
@@ -1504,6 +1540,7 @@ Settings:
     Check Older Videos: Köhnə videoları yoxla
     Save Channel Data: "Kanal məlumatlarını saxla"
     Index Subscribed Channels: Abunə olunan kanalları arxa planda saxla
+    Index Subscribed Channels Progress: "Tam saxlanılan kanallar: {saved} / {total}"
     Notify About Inactive Channels: Yükləməsiz kanallar barədə bildiriş göndər
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Baxılmış videoları axtarışda və tövsiyələrdə gizlət"
@@ -2047,6 +2084,8 @@ Tutorial:
     Title: Səhifələri vərəqlərdə açıq saxlayın
     Description: Yerinizi itirmədən bir neçə səhifəni eyni anda açın.
   Profile Menu:
+    Gamepad Description: Profil nişanında profili dəyişmək üçün {profiles}, sürətli ayarlar, endirmələr və bütün ayarlar üçün {settings} düyməsinə basın.
+    Profile First Description: Profili dəyişmək üçün profil nişanını seçin. Sürətli ayarlar, endirmələr və bütün ayarlar üçün nişana sağ klikləyin və ya onu basıb saxlayın.
     Title: Tənzimləmələr və profillər
     Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onun üzərinə sağ klikləyin.
     Touch Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün ona toxunub saxlayın.
@@ -2155,6 +2194,7 @@ Video:
   PaidContent: 'Bu videoya baxmaq üçün ödəniş tələb olunur.'
   PaidContentRegionRestricted: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu ölkənizdə təklif etmir.'
   PaidContentAvailableIn: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu yalnız bu ölkələrdə təklif edir: {countries}.'
+  PaidContentTrailer: "Siz treyleri izləyirsiniz"
   Live videos cannot be marked as watched: 'Canlı yayımlar və gələcək videolar yalnız bitdikdən sonra baxılmış kimi qeyd edilə bilər'
   Play in Background: "Arxa planda oynat"
   Info panel source: 'Mənbə: {source}'
@@ -2368,8 +2408,6 @@ Video:
     Hide: Gizlət
     Show: Göstər
     Scroll Mini Player:
-      Collapse Controls: "İdarəetməni yığ"
-      Expand Controls: "İdarəetməni genişləndir"
       Back to Top: Yuxarı qayıt
       Return to Video Tab: Video vərəqsinə qayıt
       Hide: Kiçik oynadıcını gizlət
@@ -2823,7 +2861,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
     Invidious Instance Credentials: 'Yalnız nümunə istifadəçi adı və parol tələb etdikdə lazımdır. Onlar yalnız bu cihazda saxlanılır və yalnız bu nümunəyə göndərilir.'
-    Reply Notifications: "OpenTubeX izlədiyiniz şərhləri yeni cavablar üçün yoxlayır. Müəllif şərhlərinizdən birinə ürək verdikdə də sizə bildirir. Şərh, yeni cavab, ürək olmadan və ya siz onu açmadan 30 gün keçənə qədər izlənilməyə davam edir. Eyni anda ən çoxu 50 şərh izlənilə bilər, ona görə də daha çoxunu izləsəniz, ən uzun müddət aktiv olmayanların izlənməsi dayandırılır. İstənilən şərhi yanındakı zəng düyməsi ilə izləyin."
+    Reply Notifications: "OpenTubeX izlədiyiniz şərhləri yeni cavablar üçün yoxlayır. Müəllif şərhlərinizdən birinə ürək verdikdə və ya şərhlərinizdən biri 1, 10, 100 və ya daha çox bəyənmə topladıqda da sizə bildirir. Şərh, yeni cavab, ürək, bəyənmə olmadan və ya siz onu açmadan 30 gün keçənə qədər izlənilməyə davam edir. Eyni anda ən çoxu 50 şərh izlənilə bilər, ona görə də daha çoxunu izləsəniz, ən uzun müddət aktiv olmayanların izlənməsi dayandırılır. İstənilən şərhi yanındakı zəng düyməsi ilə izləyin."
     Built-in Streams: |
       Avtomatik rejim əksər videoları YouTube-un visionOS müştərisi ilə oynadır; o, daha tez başlayır və avtomatik keyfiyyəti dəstəkləyir. Canlı yayımlar və onun oynada bilmədiyi videolar SABR istifadə edir.
       Yalnız SABR həmişə YouTube-un veb müştərisindən istifadə edir; o, daha gec başlayır və avtomatik keyfiyyət yoxdur.
@@ -2849,7 +2887,7 @@ Tooltips:
       "Bütün tətbiq" kanal adlarını və açıqlamalarını da orijinal dildə göstərir.
       Siyahılardakı video başlıqlarının alınması kimi çoxsaylı sorğular tətbiqin
       etibarlılığına müvəqqəti təsir edə bilər.
-    Show Thumbnail Previews: Video miniatürlərinin üzərinə gəldikdə hərəkətli önbaxışları göstər.
+    Thumbnail Previews: Videoya önbaxış üçün kursoru miniatürün üzərinə gətirin. Önbaxış səssizdir və baxış tarixçəsinə əlavə edilmir.
     Startup Behavior: |
       OpenTubeX başladıqda nə edəcəyini seçin.
       Bütün vərəqləri yüklə seçimi saxlanmış bütün vərəqləri dərhal bərpa edir, lakin arxa plandakı vərəqlərdə videolar avtomatik oynadılmır.
@@ -2868,6 +2906,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
+    Navigation Keys Follow Focus: "Ox düymələri kimi naviqasiya düymələri siz pleyerdən kənarda, məsələn, şərhlərdə klikləyənə qədər pleyeri idarə edir. Sonra yenidən pleyerə klikləyənə qədər səhifəni sürüşdürür."
+    Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."
     Minimum Pause Before Rewinding: "Yalnız video ən azı bu qədər fasilədə olduqda geri çəkir. Hər fasilədən sonra geri çəkmək üçün 0 təyin edin."
     Normalize Loudness: 'Əksəriyyətindən yüksək səsli videoların səsini azaldır ki, videolar arasında səs səviyyəsi kəskin dəyişməsin. Sakit videolar öz səs səviyyəsini saxlayır. Yalnız Yerli API ilə yüklənən videolarda işləyir.'
@@ -2950,6 +2990,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Abunə olduğunuz kanalların onları yükləyən başqa kanalla birlikdə hazırladığı videoları da göstərir. YouTube bunları yalnız kanalın Əsas səhifə tabında göstərir, buna görə video yeniləməsi ən çoxu bir neçə kanalı yoxlayır və yeniləri görünmək üçün bir gün və ya daha çox çəkə bilər. Yalnız orada göstərilən ən son əməkdaşlıqlar tapılır, bəzi kanallar heç birini göstərmir və onların dərc tarixləri təxminidir. Invidious API ilə mövcud deyil."
     Platforms Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in digər platformalarda izlədiyiniz kanalları nə qədər tez-tez avtomatik yenilədiyi.
     Enable Twitch Page: "Kateqoriyalara və canlı kanallara baxmaq və Twitch-də axtarış etmək üçün naviqasiyaya və əmr palitrasına Twitch səhifəsi əlavə edir."
+    PeerTube Search Server: Sizin üçün PeerTube-da axtarış aparan PeerTube nümunəsi və ya axtarış indeksi, məsələn, istifadə etdiyiniz nümunə. Nümunələr üzrə axtarış indeksi olan SepiaSearch ilə axtarmaq üçün boş buraxın.
     Twitch Notify When Live: "İzlədiyiniz Twitch kanalı yayına başlayanda sizə bildiriş göndərir. Açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, arxa plan yeniləmələri aktivdirsə, bağlı olarkən də."
     Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları aşkar edə bilər və köhnələrini vaxtaşırı yoxlayır. Kanal üçün bunu onun abunəlik ayarlarında söndürə bilərsiniz. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
     Check Older Videos: OpenTubeX-in izlənən kanalların son yükləmələri arasında artıq olmayan videoların bir qismini və bəzi kanalların ümumi baxış sayını nə qədər tez-tez yoxladığı. Kanalın baxış sayı azaldıqda onun videoları daha tez yoxlanılır, lakin videonun silinib-silinmədiyinə yalnız hər videonun öz yoxlanışı qərar verir.
@@ -3150,6 +3191,36 @@ Downloads:
   Folder Required: Endirmələri aktivləşdirmək üçün endirmə qovluğu seçin.
   System Downloads Folder: Sistemin Yükləmələr qovluğu
   Processing: Emal edilir…
+  Activity:
+    Setting Up Tools: 'yt-dlp və FFmpeg hazırlanır…'
+    Fetching Info: 'Video məlumatı alınır…'
+    Solving Challenge: 'YouTube-un tapşırığı həll edilir…'
+    Retrying: 'Xətadan sonra yenidən sınanır (cəhd {attempt})…'
+    Waiting: '{seconds} saniyə gözlənilir… | {seconds} saniyə gözlənilir…'
+    Downloading Video: 'Video endirilir'
+    Downloading Audio: 'Səs endirilir'
+    Merging: 'Video və səs birləşdirilir…'
+    Converting Audio: 'Səs çevrilir…'
+    Converting Video: 'Video çevrilir…'
+    Embedding Subtitles: 'Titrlər yerləşdirilir…'
+    Embedding Cover Art: 'Üz qabığı yerləşdirilir…'
+    Adding Metadata: 'Metadata əlavə edilir…'
+    Fetching Segments: 'SponsorBlock seqmentləri alınır…'
+    Removing Segments: 'Seqmentlər silinir…'
+    Splitting Chapters: 'Bölümlərə bölünür…'
+    Converting Subtitles: 'Titrlər çevrilir…'
+    Converting Cover Art: 'Üz qabığı çevrilir…'
+    Joining Files: 'Fayllar birləşdirilir…'
+    Moving Files: 'Fayllar köçürülür…'
+    Saving: 'Endirmə qovluğuna saxlanılır…'
+    Fixing File: 'Media faylı düzəldilir…'
+  Log:
+    Show: 'yt-dlp jurnalını göstər'
+    Title: 'yt-dlp jurnalı'
+    Loading: 'Jurnal yüklənir…'
+    Empty: 'yt-dlp hələ heç nə çap etməyib.'
+    Unavailable: 'Bu jurnal artıq əlçatan deyil. OpenTubeX jurnalları yalnız bağlanana qədər saxlayır.'
+    Copied: 'Jurnal kopyalandı'
   Queued: Növbədədir
   Queued Position: Növbədədir, mövqe {position}
   Paused: Dayandırılıb
@@ -3332,11 +3403,11 @@ Installer:
 Older Version Changes:
   Title: "Köhnə versiyadan dəyişikliklər"
   Message: "OpenTubeX-in köhnə versiyasında etdiyiniz dəyişikliklər kitabxananıza tətbiq edildi."
-  Detail: "Element hər iki versiyada dəyişdirilibsə, köhnə versiyadakı dəyişiklik saxlanıldı. Əvvəlki kitabxananızın ehtiyat nüsxəsi profil qovluğunuzdadır."
+  Backup: "Kitabxananızın dəyişən hər hissəsinin əvvəlcə profil qovluğunuza ehtiyat nüsxəsi çıxarıldı."
 Library Format Changed:
   Title: "Kitabxana yeni formata köçürüldü"
   Message: "Kitabxananız artıq yeni saxlama formatından istifadə edir."
-  Detail: "OpenTubeX-in köhnə versiyaları kitabxananızı hələ də aça bilər, lakin onu bu yeniləmədən əvvəlki kimi göstərir. Köhnə versiyada etdiyiniz dəyişikliklər bu versiyaya qayıtdığınız zaman əlavə edilir."
+  Older Versions: "OpenTubeX-in köhnə versiyaları bu versiyanı yenidən başladana qədər kitabxananızı bu yeniləmədən əvvəlki kimi aça bilər. Bundan sonra yer boşaltmaq üçün onların nüsxəsi silinir."
 Invidious Fallback Warning: "Bu sorğu konfiqurasiya etdiyiniz Invidious instansiyasından yan keçərək birbaşa YouTube-a qoşulur və IP ünvanınızı açıqlayır."
 Automatically unloaded to free memory: "Yaddaşı boşaltmaq üçün avtomatik çıxarıldı"
 Home Widgets:
@@ -3499,6 +3570,7 @@ YouTube Account:
   Recommendations Failed: "YouTube tövsiyələrinizi yükləmək mümkün olmadı."
   "{author} replied to your comment": "{author} şərhinizə cavab verdi"
   "{author} hearted your comment": "{author} şərhinizə ürək verdi"
+  Your comment got {count} likes: "Şərhiniz {count} bəyənmə topladı | Şərhiniz {count} bəyənmə topladı"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch-də axtar"
@@ -3657,6 +3729,14 @@ Emote Picker:
   Search Results: 'Axtarış nəticələri'
 Hashtag:
   Load Error: Bu heşteqin videoları yüklənə bilmədi.
+Date Picker:
+  Choose Month: Ay və ili seçin
+  Previous Month: Əvvəlki ay
+  Next Month: Növbəti ay
+  Previous Year: Əvvəlki il
+  Next Year: Növbəti il
+  Today: Bu gün
+  Clear: Təmizlə
 Restart Confirmation:
   Title: 'OpenTubeX yenidən başladılsın?'
   Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'

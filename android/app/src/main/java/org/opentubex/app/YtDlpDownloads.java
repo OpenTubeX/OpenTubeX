@@ -37,7 +37,30 @@ final class YtDlpDownloads {
     private static final Pattern FFMPEG_PROGRESS = Pattern.compile("^(out_time_us|total_size|speed|progress)=\\s*(\\S+)$");
     private static final Pattern FFMPEG_SPEED = Pattern.compile("^(\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)x$");
     private static final Pattern DOWNLOAD_TIME = Pattern.compile("^(?:\\d+:)?[0-5]?\\d:[0-5]\\d(?:\\.\\d+)?$");
+    // Every key of FFmpeg's -progress output, which only the progress handling reads
+    private static final Pattern FFMPEG_PROGRESS_LINE = Pattern.compile("^[a-z0-9_]+=");
+    // yt-dlp starts each video's extraction, also the next one of a playlist, with this line
+    private static final Pattern EXTRACTION_START = Pattern.compile("^\\[[^\\]]+] Extracting URL: ");
+    private static final Pattern POSTPROCESSOR_NAME = Pattern.compile("^[A-Za-z0-9]{1,40}$");
+    private static final Pattern CONTROL_SEQUENCES = Pattern.compile("\u001b\\[[0-9;?]*[A-Za-z]|[\u0000-\u0008\u000b-\u001f\u007f]");
+    private static final String PROCESSING_PREFIX = "__OPENTUBEX_PROCESSING__:";
+    static final int MAX_OUTPUT_LINE_LENGTH = 300;
+    static final int MAX_LOG_LINE_LENGTH = 2000;
+    static final int MAX_LOG_LINES = 1000;
+    // Logs stay in memory until the process ends, so only the latest downloads keep theirs
+    static final int MAX_LOGGED_DOWNLOADS = 50;
+    /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
+    private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
     static final long STOP_UNANSWERED_MS = 10_000;
+    private static final String STAGING_NAME = "yt-dlp-downloads";
+    // Partial files waiting for deletion, moved aside so a retry cannot reuse them meanwhile
+    private static final String DISCARDED_PREFIX = "discarded-";
+    private static final java.util.concurrent.ExecutorService STAGING_CLEANUP =
+        java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
+            Thread thread = new Thread(task, "yt-dlp-staging-cleanup");
+            thread.setDaemon(true);
+            return thread;
+        });
     private final Context context;
     private final AtomicFile file;
     private final File staging;
@@ -51,6 +74,16 @@ final class YtDlpDownloads {
     private final Map<Long, Thread> threads = new HashMap<>();
     private final Map<Long, List<JSONObject>> partProgress = new HashMap<>();
     private final List<Consumer<JSONObject>> listeners = new CopyOnWriteArrayList<>();
+    // yt-dlp's output of each download's latest run, guarded by its own monitor so parts never wait for the queue
+    private final LinkedHashMap<Long, ArrayDeque<String>> logs = new LinkedHashMap<>();
+    // Downloads whose throttled progress waits for a delayed publish
+    private final Set<Long> pendingPublishes = new HashSet<>();
+    private static final java.util.concurrent.ScheduledExecutorService DELAYED_PUBLISHES =
+        java.util.concurrent.Executors.newSingleThreadScheduledExecutor(task -> {
+            Thread thread = new Thread(task, "yt-dlp-progress");
+            thread.setDaemon(true);
+            return thread;
+        });
     private long counter;
     private boolean paused;
     private int concurrency = 2;
@@ -61,17 +94,31 @@ final class YtDlpDownloads {
 
     static synchronized YtDlpDownloads get(Context context) {
         Context application = context.getApplicationContext();
-        if (instance == null) instance = new YtDlpDownloads(application, application.getNoBackupFilesDir(), () ->
-            WorkManager.getInstance(application).enqueueUniqueWork("yt-dlp-downloads", ExistingWorkPolicy.APPEND_OR_REPLACE,
-                new OneTimeWorkRequest.Builder(YtDlpDownloadWorker.class).build()));
+        if (instance == null) {
+            instance = new YtDlpDownloads(application, application.getNoBackupFilesDir(), () ->
+                WorkManager.getInstance(application).enqueueUniqueWork("yt-dlp-downloads", ExistingWorkPolicy.APPEND_OR_REPLACE,
+                    new OneTimeWorkRequest.Builder(YtDlpDownloadWorker.class).build()));
+            YtDlpDownloads downloads = instance;
+            // Earlier versions kept the partial files of canceled downloads, and a
+            // download removed while its files were deleted can leave some behind.
+            STAGING_CLEANUP.execute(() -> {
+                try { downloads.deletePartialFiles(false); }
+                catch (RuntimeException error) { Log.w("YtDlpDownloads", "Unable to delete leftover partial files", error); }
+            });
+        }
         return instance;
+    }
+
+    /** Where downloads keep their partial files until they are exported */
+    static File stagingDirectory(Context context) {
+        return new File(context.getNoBackupFilesDir(), STAGING_NAME);
     }
 
     YtDlpDownloads(Context context, File directory, Runnable schedule) {
         this.context = context;
         this.schedule = schedule;
         conditions = YtDlpDownloadConditionsWorker.conditions(context);
-        staging = new File(directory, "yt-dlp-downloads");
+        staging = new File(directory, STAGING_NAME);
         file = new AtomicFile(new File(directory, "yt-dlp-downloads.json"));
         if (!file.getBaseFile().exists()) return;
         try (InputStream input = file.openRead()) {
@@ -91,6 +138,7 @@ final class YtDlpDownloads {
                 if (asList("preparing", "downloading", "processing", "pausing").contains(status)) {
                     record.put("status", paused || status.equals("pausing") ? "paused" : "queued");
                 }
+                clearActivity(record);
                 records.put(record.getLong("id"), record);
             }
         } catch (Exception error) {
@@ -256,7 +304,8 @@ final class YtDlpDownloads {
             usedSlots += granted;
             slots.put(id, new int[] {granted});
             running.add(id);
-            record.put("status", "preparing").put("started", true);
+            clearActivity(record);
+            record.put("status", "preparing").put("started", true).put("stepStartedAt", System.currentTimeMillis());
             ids.add(id);
             publish(record);
         }
@@ -287,13 +336,16 @@ final class YtDlpDownloads {
         File root = new File(staging, Long.toString(id));
         try {
             if (!isExecuting(id)) return;
+            // Before the checks that can fail, so a failed retry does not show the previous run's log
+            startLog(id);
             root.mkdirs();
             List<String> args = YtDlpArguments.validate(record.getJSONArray("args"));
             List<String> common = new ArrayList<>(asList("--paths", root.getAbsolutePath(), "--paths", "temp:" + new File(root, "temp").getAbsolutePath(),
                 "--newline", "--progress", "--no-simulate",
-                // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp
-                // and runs silently because --print implies quiet mode.
-                "--downloader-args", "ffmpeg:-progress pipe:1",
+                // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
+                // Outside quiet mode, FFmpeg would also print its statistics, which end in carriage
+                // returns instead of line breaks, and stream details among yt-dlp's errors.
+                "--downloader-args", "ffmpeg:-progress pipe:1 -nostats -loglevel error",
                 "--print", "after_move:__OPENTUBEX_FILE__:%(id)s\t%(duration)s\t%(width)s\t%(height)s\t%(channel,uploader|null)j\t%(channel_id|null)j\t%(title)j\t%(filepath)s"));
             int[] claim;
             synchronized (this) {
@@ -314,9 +366,13 @@ final class YtDlpDownloads {
             for (int unused = 0; unused < surplus; unused++) releaseSlots(claim, false);
             synchronized (this) {
                 List<JSONObject> states = new ArrayList<>();
-                for (int part = 0; part < parts.size(); part++) states.add(new JSONObject().put("status", "preparing").put("percent", 0));
+                long startedAt = System.currentTimeMillis();
+                for (int part = 0; part < parts.size(); part++) {
+                    states.add(new JSONObject().put("status", "preparing").put("percent", 0).put("stage", "preparing").put("stepStartedAt", startedAt));
+                }
                 partProgress.put(id, states);
             }
+            int partCount = parts.size();
             StringBuffer completedOutput = new StringBuffer();
             // The runtime's error only keeps the end of the output, where progress
             // lines can hide a playlist's earlier per-video errors.
@@ -331,6 +387,7 @@ final class YtDlpDownloads {
                         YtDlpRuntime.execute(context, parts.get(part), part == 0 ? "download-" + id : "download-" + id + "-" + part, line -> {
                             // One call, so parts running at the same time cannot interleave a record.
                             if (line.startsWith("__OPENTUBEX_FILE__:")) completedOutput.append(line + '\n');
+                            appendLog(id, partCount > 1 ? "[" + (part + 1) + "/" + partCount + "] " : "", line);
                             if (line.startsWith("ERROR:")) synchronized (errorLines) {
                                 errorLines.add(line);
                                 if (errorLines.size() > 5) errorLines.removeFirst();
@@ -360,7 +417,7 @@ final class YtDlpDownloads {
             Exception downloadError = null;
             for (Exception error : errors) if (downloadError == null) downloadError = error;
             if (!isExecuting(id) || Thread.currentThread().isInterrupted()) return;
-            updateStatus(id, "processing", null);
+            startSaving(id);
             Map<String, JSONObject> metadata = new HashMap<>();
             for (String line : completedOutput.toString().split("\n")) {
                 if (!line.startsWith("__OPENTUBEX_FILE__:")) continue;
@@ -444,7 +501,11 @@ final class YtDlpDownloads {
                 if (isExecuting(id)) updateStatus(id, "failed", error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
             }
         } finally {
+            File discarded;
             synchronized (this) {
+                // A canceled download starts over when retried, so its partial files only take space.
+                JSONObject current = records.get(id);
+                discarded = current != null && current.optString("status").equals("cancelled") ? moveStagingAside(id) : null;
                 threads.remove(id);
                 running.remove(id);
                 partProgress.remove(id);
@@ -452,7 +513,61 @@ final class YtDlpDownloads {
                 if (claim != null) releaseSlots(claim, true);
                 notifyAll();
             }
+            if (discarded != null) YtDlpFiles.deleteTree(discarded);
         }
+    }
+
+    /**
+     * Moves a download's partial files aside, so a retry that starts meanwhile
+     * cannot use them, and returns where they are now for deletion outside the
+     * lock. Returns null when there are none.
+     */
+    private File moveStagingAside(long id) {
+        File root = new File(staging, Long.toString(id));
+        if (!root.exists()) return null;
+        File discarded = new File(staging, DISCARDED_PREFIX + id + "-" + System.nanoTime());
+        if (root.renameTo(discarded)) return discarded;
+        // Without the move, delete them while no retry can start.
+        YtDlpFiles.deleteTree(root);
+        return null;
+    }
+
+    /**
+     * Deletes the partial files no download can continue from: those of canceled,
+     * finished and removed downloads, and with {@code failed} also those of failed
+     * downloads, whose retry then starts over. Queued, paused and running downloads
+     * keep theirs. Returns whether every one of them is gone.
+     */
+    boolean deletePartialFiles(boolean failed) {
+        List<File> discarded = new ArrayList<>();
+        boolean deleted = true;
+        synchronized (this) {
+            File[] entries = staging.listFiles();
+            // A directory that cannot be listed may still hold some.
+            if (entries == null) return !staging.exists();
+            for (File entry : entries) {
+                String name = entry.getName();
+                if (name.startsWith(DISCARDED_PREFIX)) {
+                    discarded.add(entry);
+                    continue;
+                }
+                long id;
+                try { id = Long.parseLong(name); }
+                catch (NumberFormatException error) { continue; }
+                if (running.contains(id)) continue;
+                JSONObject record = records.get(id);
+                String status = record == null ? "" : record.optString("status");
+                if (ACTIVE.contains(status) || (status.equals("failed") && !failed)) continue;
+                File moved = moveStagingAside(id);
+                if (moved != null) discarded.add(moved);
+                else deleted &= !entry.exists();
+            }
+        }
+        for (File entry : discarded) {
+            YtDlpFiles.deleteTree(entry);
+            deleted &= !entry.exists();
+        }
+        return deleted;
     }
 
     /** Waits for every part, and stops them first when the download is interrupted. */
@@ -537,6 +652,8 @@ final class YtDlpDownloads {
      * lists the video of every part, like showProgress in src/main/ytDlpDownloads.js.
      */
     static void showProgress(JSONObject record, List<JSONObject> parts, JSONArray videoIds) throws org.json.JSONException {
+        // A stop request changes the phase without a line from yt-dlp
+        for (JSONObject part : parts) markStage(part);
         JSONObject shown = null;
         List<String> speeds = new ArrayList<>();
         List<JSONObject> active = new ArrayList<>();
@@ -557,14 +674,20 @@ final class YtDlpDownloads {
             for (String key : asList("currentVideoId", "currentTitle", "playlistIndex", "playlistCount")) record.put(key, shown.opt(key));
         }
         record.put("live", shown.optBoolean("live"));
+        for (String key : ACTIVITY_KEYS) {
+            if (shown.has(key)) record.put(key, shown.get(key));
+            else record.remove(key);
+        }
         if (parts.size() > 1) {
             active.sort(Comparator.comparingInt(part -> partPosition(part, videoIds)));
             JSONArray activeVideos = new JSONArray();
             for (JSONObject part : active) {
-                activeVideos.put(new JSONObject().put("videoId", part.optString("currentVideoId"))
+                JSONObject video = new JSONObject().put("videoId", part.optString("currentVideoId"))
                     .put("title", part.optString("currentTitle")).put("playlistIndex", part.opt("playlistIndex"))
                     .put("status", part.optString("status", "preparing")).put("percent", part.optDouble("percent", 0))
-                    .put("live", part.optBoolean("live")));
+                    .put("live", part.optBoolean("live"));
+                if (part.has("step")) video.put("step", part.optString("step"));
+                activeVideos.put(video);
             }
             record.put("activeVideos", activeVideos);
         }
@@ -591,19 +714,35 @@ final class YtDlpDownloads {
         return record != null && asList("preparing", "downloading", "processing").contains(record.optString("status"));
     }
 
+    private synchronized void publishPending(long id) {
+        pendingPublishes.remove(id);
+        if (!isExecuting(id)) return;
+        try {
+            JSONObject record = records.get(id);
+            record.put("lastProgress", System.currentTimeMillis());
+            publish(record);
+        } catch (Exception error) { Log.w("OpenTubeXYtDlp", "Invalid download progress", error); }
+    }
+
     private synchronized void progress(long id, int part, String lines) {
         JSONObject record = records.get(id);
         List<JSONObject> parts = partProgress.get(id);
         if (!isExecuting(id) || parts == null) return;
         try {
             String previousStatus = record.optString("status");
+            String previousStep = record.optString("step", null);
             JSONObject payload = record.optJSONObject("retryPayload");
             for (String line : lines.split("\n")) updateProgress(parts.get(part), line, payload);
             showProgress(record, parts, payload != null ? payload.optJSONArray("videoIds") : null);
             long now = System.currentTimeMillis();
-            if (!previousStatus.equals(record.optString("status")) || now - record.optLong("lastProgress") >= 500) {
+            long sinceLast = now - record.optLong("lastProgress");
+            if (!previousStatus.equals(record.optString("status")) || !Objects.equals(previousStep, record.optString("step", null)) || sinceLast >= 500) {
                 record.put("lastProgress", now);
                 publish(record);
+            } else if (pendingPublishes.add(id)) {
+                // A line that yt-dlp follows with a long silence, such as the start of a
+                // conversion, still reaches the row.
+                DELAYED_PUBLISHES.schedule(() -> publishPending(id), 500 - sinceLast, java.util.concurrent.TimeUnit.MILLISECONDS);
             }
         } catch (Exception error) { Log.w("OpenTubeXYtDlp", "Invalid download progress", error); }
     }
@@ -646,6 +785,55 @@ final class YtDlpDownloads {
     }
 
     static void updateProgress(JSONObject record, String line, JSONObject payload) throws org.json.JSONException {
+        // What yt-dlp prints besides its progress shows what it is doing meanwhile,
+        // such as extracting, solving a challenge, waiting, or retrying.
+        if (isOutputLine(line)) {
+            record.put("output", cleanOutputLine(line, MAX_OUTPUT_LINE_LENGTH));
+            // The next video of a playlist starts while the row still shows the previous one's processing
+            if (EXTRACTION_START.matcher(line).find() && !record.optString("status").equals("downloading")) {
+                record.put("status", "preparing").put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
+                record.remove("step");
+            }
+        }
+        updateLine(record, line, payload);
+        markStage(record);
+    }
+
+    /** Lines yt-dlp prints besides its progress reports and this app's sentinels */
+    static boolean isOutputLine(String line) {
+        return !line.trim().isEmpty() && !line.startsWith("__OPENTUBEX_") && !FFMPEG_PROGRESS_LINE.matcher(line).find()
+            && !PROGRESS.matcher(line).find();
+    }
+
+    /** Strips terminal control characters, such as the colors of a custom --color always. */
+    static String cleanOutputLine(String line, int maxLength) {
+        String cleaned = CONTROL_SEQUENCES.matcher(line).replaceAll("").replaceAll("\\s+$", "");
+        return cleaned.length() > maxLength ? cleaned.substring(0, maxLength - 1) + "…" : cleaned;
+    }
+
+    /** Which stream of a merged format yt-dlp downloads, like downloadedStream in src/main/downloadQueue.js */
+    static String downloadedStream(String videoCodec, String audioCodec) {
+        String video = videoCodec == null ? "" : videoCodec.trim();
+        String audio = audioCodec == null ? "" : audioCodec.trim();
+        boolean hasVideo = !video.isEmpty() && !video.equals("none") && !video.equals("NA");
+        boolean hasAudio = !audio.isEmpty() && !audio.equals("none") && !audio.equals("NA");
+        if (video.equals("none") && hasAudio) return "audio";
+        if (audio.equals("none") && hasVideo) return "video";
+        return null;
+    }
+
+    /** Restarts the time a part shows next to its phase whenever the phase or its step changes. */
+    private static void markStage(JSONObject part) throws org.json.JSONException {
+        String stage = part.optString("status", "preparing") + (part.has("step") ? ":" + part.optString("step") : "");
+        if (stage.equals(part.optString("stage", null))) return;
+        part.put("stage", stage).put("stepStartedAt", System.currentTimeMillis());
+    }
+
+    private static void clearActivity(JSONObject record) {
+        for (String key : ACTIVITY_KEYS) record.remove(key);
+    }
+
+    private static void updateLine(JSONObject record, String line, JSONObject payload) throws org.json.JSONException {
         if (line.startsWith(LIVE_PREFIX)) {
             String[] fields = line.substring(LIVE_PREFIX.length()).split("\t", 2);
             record.put("live", fields[0].equals("True"));
@@ -675,6 +863,8 @@ final class YtDlpDownloads {
                 else if (key.equals("total_size") && value.matches("\\d{1,18}")) record.put("recordedBytes", Long.parseLong(value));
                 else if (key.equals("progress") && value.equals("continue")) {
                     record.put("status", "downloading").put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
+                    record.remove("step");
+                    record.remove("output");
                 }
                 return;
             }
@@ -700,8 +890,11 @@ final class YtDlpDownloads {
                 record.put("status", "downloading").put("percent", percent)
                     .put("speed", record.has("ffmpegSpeed") ? record.optString("ffmpegSpeed") : JSONObject.NULL)
                     .put("eta", eta);
+                record.remove("step");
+                record.remove("output");
             } else if (key.equals("progress") && value.equals("end")) {
                 record.put("status", "processing").put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
+                record.remove("step");
             }
             return;
         }
@@ -716,9 +909,15 @@ final class YtDlpDownloads {
             record.put("live", false);
             for (String key : asList("videoDuration", "ffmpegOutTimeSeconds", "ffmpegSpeedFactor", "ffmpegSpeed", "recordedSeconds", "recordedBytes", "stopping")) record.remove(key);
         }
-        if (line.startsWith("__OPENTUBEX_PREPARING__:") || line.equals("__OPENTUBEX_PROCESSING__") || line.startsWith("__OPENTUBEX_DOWNLOAD__:finished")) {
+        // Downloads queued before an update keep the arguments without the post-processor's name
+        boolean processing = line.startsWith(PROCESSING_PREFIX) || line.equals("__OPENTUBEX_PROCESSING__");
+        if (line.startsWith("__OPENTUBEX_PREPARING__:") || processing || line.startsWith("__OPENTUBEX_DOWNLOAD__:finished")) {
             record.put("status", line.startsWith("__OPENTUBEX_PREPARING__:") ? "preparing" : "processing")
                 .put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
+            String postprocessor = line.startsWith(PROCESSING_PREFIX) ? line.substring(PROCESSING_PREFIX.length()).split("\t", 2)[0] : "";
+            if (POSTPROCESSOR_NAME.matcher(postprocessor).matches()) record.put("step", postprocessor);
+            else record.remove("step");
+            record.remove("output");
             return;
         }
         if (line.startsWith("__OPENTUBEX_DOWNLOAD__:downloading\t")) {
@@ -728,10 +927,16 @@ final class YtDlpDownloads {
             record.put("status", "downloading").put("percent", percent)
                 .put("speed", fields[2].trim().matches("Unknown.*|NA") ? JSONObject.NULL : fields[2].trim())
                 .put("eta", fields[3].trim().matches("Unknown.*|NA") ? JSONObject.NULL : fields[3].trim());
+            String step = downloadedStream(fields.length > 4 ? fields[4] : null, fields.length > 5 ? fields[5] : null);
+            if (step == null) record.remove("step");
+            else record.put("step", step);
+            record.remove("output");
             return;
         }
         var match = PROGRESS.matcher(line);
         if (match.find()) {
+            record.remove("step");
+            record.remove("output");
             record.put("percent", Double.parseDouble(match.group(1))).put("speed", match.group(2)).put("eta", match.group(3));
             record.put("status", Double.parseDouble(match.group(1)) == 100 && line.contains(" in ") ? "processing" : "downloading");
         } else if (line.startsWith("[Merger]") || line.startsWith("[ExtractAudio]")) record.put("status", "processing");
@@ -749,11 +954,56 @@ final class YtDlpDownloads {
         } catch (NumberFormatException ignored) { return JSONObject.NULL; }
     }
 
+    /** yt-dlp has finished, and the files are copied into the chosen folder */
+    private synchronized void startSaving(long id) throws Exception {
+        JSONObject record = records.get(id);
+        record.put("step", "Save").put("stepStartedAt", System.currentTimeMillis());
+        record.remove("output");
+        updateStatus(id, "processing", null);
+    }
+
+    private void startLog(long id) {
+        synchronized (logs) {
+            logs.remove(id);
+            logs.put(id, new ArrayDeque<>());
+            Iterator<Long> oldest = logs.keySet().iterator();
+            while (logs.size() > MAX_LOGGED_DOWNLOADS && oldest.hasNext()) {
+                oldest.next();
+                oldest.remove();
+            }
+        }
+    }
+
+    /** Keeps what yt-dlp prints for the log, without the progress reports that the row shows. */
+    private void appendLog(long id, String prefix, String lines) {
+        for (String line : lines.split("\n")) {
+            if (!isOutputLine(line)) continue;
+            String cleaned = cleanOutputLine(prefix + line, MAX_LOG_LINE_LENGTH);
+            synchronized (logs) {
+                ArrayDeque<String> log = logs.get(id);
+                if (log == null) return;
+                log.add(cleaned);
+                while (log.size() > MAX_LOG_LINES) log.removeFirst();
+            }
+        }
+    }
+
+    /** @return yt-dlp's output of the download's latest run, or null when this process has not run it */
+    JSONArray log(long id) {
+        synchronized (logs) {
+            ArrayDeque<String> log = logs.get(id);
+            return log == null ? null : new JSONArray(log);
+        }
+    }
+
     private synchronized void updateStatus(long id, String status, String error) {
         try {
             JSONObject record = records.get(id);
             record.put("status", status).put("errorMessage", error == null ? JSONObject.NULL : error);
-            if (!asList("preparing", "downloading", "processing").contains(status)) record.remove("activeVideos");
+            if (!asList("preparing", "downloading", "processing").contains(status)) {
+                record.remove("activeVideos");
+                clearActivity(record);
+            }
             publish(record);
             save();
         } catch (Exception exception) { throw new IllegalStateException(exception); }
@@ -788,6 +1038,11 @@ final class YtDlpDownloads {
             YtDlpRuntime.cancel(id);
             Thread thread = threads.get(id);
             if (thread != null) thread.interrupt();
+            // A running download deletes them once it has stopped.
+            else if (action.equals("cancel") && !running.contains(id)) {
+                File discarded = moveStagingAside(id);
+                if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
+            }
         } else if (action.equals("resume") && status.equals("paused")) {
             updateStatus(id, "queued", null);
         } else if (action.equals("move") && asList("queued", "paused").contains(status) && Math.abs(direction) == 1) {
@@ -842,6 +1097,12 @@ final class YtDlpDownloads {
                 running.remove(id);
                 int[] claim = slots.remove(id);
                 if (claim != null) releaseSlots(claim, true);
+                // Its run never started, so the cancellation left its partial files to it.
+                JSONObject record = records.get(id);
+                if (record != null && record.optString("status").equals("cancelled")) {
+                    File discarded = moveStagingAside(id);
+                    if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
+                }
             }
         }
     }
@@ -884,7 +1145,9 @@ final class YtDlpDownloads {
             JSONObject record = records.get(id);
             if (record == null || ACTIVE.contains(record.optString("status")) || running.contains(id)) continue;
             records.remove(id);
-            YtDlpFiles.deleteTree(new File(staging, Long.toString(id)));
+            synchronized (logs) { logs.remove(id); }
+            File discarded = moveStagingAside(id);
+            if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
             removed.put(id);
         }
         save();
@@ -932,6 +1195,10 @@ final class YtDlpDownloads {
     private JSONObject snapshot(JSONObject record) throws Exception {
         JSONObject copy = new JSONObject(record.toString());
         for (String key : asList("args", "partLimit", "folder", "lastProgress", "exports")) copy.remove(key);
+        // Logs stay in memory, so downloads from before the app started have none
+        synchronized (logs) {
+            if (logs.containsKey(record.optLong("id"))) copy.put("hasLog", true);
+        }
         return copy;
     }
 

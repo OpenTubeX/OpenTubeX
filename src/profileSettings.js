@@ -3,6 +3,7 @@ import { MAIN_PROFILE_ID } from './constants.js'
 import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
 import { NON_TRANSFERABLE_SETTINGS } from './nonTransferableSettings.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
+import { hasReplacedSettingId, migrateSettingIds, PROFILE_SETTING_REPLACEMENTS } from './datastores/settingsMigrations.js'
 
 /*
  * A profile can use its own settings instead of the shared ones. It saves only
@@ -274,7 +275,48 @@ function copySettingValue(value) {
  */
 export function profileSettingsOf(settings, isProfileSpecific) {
   if (!isPlainObject(settings)) return {}
-  return Object.fromEntries(Object.entries(settings).filter(([key]) => isProfileSpecific(key)))
+  return Object.fromEntries(Object.entries(withReplacedSettings(settings)).filter(([key]) => isProfileSpecific(key)))
+}
+
+/**
+ * Profiles saved by older versions, also on other devices, can hold settings
+ * that a newer one replaced. Their own value of the replacement keeps its place.
+ * @param {Record<string, unknown>} settings
+ */
+export function withReplacedSettings(settings) {
+  let result = settings
+  for (const [from, to, convert] of PROFILE_SETTING_REPLACEMENTS) {
+    if (!Object.hasOwn(settings, from)) continue
+    if (result === settings) result = { ...settings }
+    if (!Object.hasOwn(result, to)) result[to] = convert(settings[from])
+    delete result[from]
+  }
+  if (hasReplacedSettingId(settings.quickSettings)) {
+    result = { ...result, quickSettings: migrateSettingIds(settings.quickSettings) }
+  }
+  return result
+}
+
+/**
+ * The edit times of a profile's own settings, see `profileSettingTimesOf`,
+ * where a setting that `withReplacedSettings` converts, or that a device
+ * reset, also edited the setting that replaced it, unless the profile has
+ * its own value of that one.
+ * @param {unknown} settings the profile's settings as saved, before `withReplacedSettings`
+ * @param {Record<string, unknown>} times
+ */
+export function withReplacedSettingTimes(settings, times) {
+  if (!isPlainObject(settings)) return times
+  let result = times
+  for (const [from, to] of PROFILE_SETTING_REPLACEMENTS) {
+    const formerEditedAt = times[from]
+    const editedAt = times[to]
+    if (Object.hasOwn(settings, to) ||
+      typeof formerEditedAt !== 'number' || !Number.isFinite(formerEditedAt) ||
+      (typeof editedAt === 'number' && editedAt >= formerEditedAt)) continue
+    result = { ...result, [to]: formerEditedAt }
+  }
+  return result
 }
 
 /**

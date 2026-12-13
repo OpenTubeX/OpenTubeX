@@ -7,7 +7,7 @@ import { once } from 'node:events'
 import net from 'node:net'
 import test from 'node:test'
 import { rspack } from '@rspack/core'
-import config from '../../_scripts/rspack.main.config.js'
+import config from '../../_scripts/rspack/main.config.js'
 
 const require = createRequire(import.meta.url)
 

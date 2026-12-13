@@ -310,7 +310,7 @@ test('channel tab videos get the channel name from the channel page or the subsc
   const { getInvidiousChannelShorts, invidiousGetChannelInfo } = vm.runInNewContext(
     `${extract('function isYatteeBackend()', '\n/**\n * @param {string} feature')}
     ${extract('export async function invidiousGetChannelInfo(', '\n/**\n * @param {string} tab')}
-    ${extract('export async function getInvidiousChannelShorts(', '\n/**\n * @param {string} channelId\n * @param {string | undefined} sortBy\n * @param {string | undefined | null} continuation\n */\nexport async function getInvidiousChannelLive(')}
+    ${extract('export async function getInvidiousChannelShorts(', '\nexport async function getInvidiousChannelLive(')}
     ;({ getInvidiousChannelShorts, invidiousGetChannelInfo })`,
     context
   )

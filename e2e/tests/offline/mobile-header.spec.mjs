@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, keepAppClasses, setWindowSize } from '../../helpers/app.mjs'
 
 // Fractional UI scales round innerWidth, so try neighbouring device widths
 // until the window reaches the requested CSS width.
@@ -202,7 +202,7 @@ for (const [width, pinned] of [[375, true], [480, false]]) {
       store.commit('setSettingsWindowMinimized', true)
     }, pinned)
     await enablePhoneHeader(page)
-    await page.evaluate(() => document.querySelector('.app').classList.add('capacitorTabletLayout'))
+    await keepAppClasses(page, 'capacitorTabs', 'capacitorTabletLayout')
     const header = page.locator('.topNav')
     await expect(header.locator('.navBackButton')).toBeVisible()
     await expect(header.locator('.navForwardButton')).toBeVisible()

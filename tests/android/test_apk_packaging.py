@@ -9,7 +9,7 @@ from unittest.mock import patch
 import zipfile
 
 spec = importlib.util.spec_from_file_location(
-    "android_apks", Path(__file__).resolve().parents[2] / "_scripts/android_apks.py"
+    "android_apks", Path(__file__).resolve().parents[2] / "_scripts/android/apks.py"
 )
 apks = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(apks)

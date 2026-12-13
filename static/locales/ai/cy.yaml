@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Mae fideos wedi’u cadw yn dal i lunio eich argymhellion.
   Hide music: "Cuddio cerddoriaeth"
   Hide music description: "Yn cuddio caneuon a fideos cerddoriaeth, gan gynnwys y rhai mae YouTube yn eu hawgrymu oherwydd eich gwrando ar YouTube Music."
+  Hide music in recommendations description: "Yn cuddio caneuon a fideos cerddoriaeth. Nid yw cerddoriaeth rydych wedi’i gwylio neu ei chadw yn llywio eich argymhellion mwyach."
   Related to: "Yn gysylltiedig â {title}"
   More from: "Mwy gan {channel}"
   Matches interest: "Yn cyfateb i’ch diddordeb yn {topic}"
@@ -436,6 +437,7 @@ History:
   All Time: Pob amser
   Custom: Personol
   History Older Than Days Removed: Mae hanes gwylio sy'n hŷn na {days} o ddiwrnodau wedi'i ddileu | Mae hanes gwylio sy'n hŷn nag 1 diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} ddiwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} o ddiwrnodau wedi'i ddileu
+  Any Date: Unrhyw ddyddiad
 Settings:
   Restart Required: 'Angen ailgychwyn'
   Experimental Badge: Arbrofol
@@ -524,6 +526,17 @@ Settings:
     Quick Bookmark: "Nod tudalen cyflym"
     Availability Hint: "Dim ond ar fideos lle maen nhw’n berthnasol y mae gweithredoedd yn ymddangos."
     Disabled: "(analluogwyd)"
+  Mini Player Controls:
+    Title: "Chwaraewr bach"
+    Customize: "Addasu’r chwaraewr bach"
+    Add Button: "Ychwanegu botwm"
+    Play and Pause: "Chwarae a seibio"
+    Video Title: "Teitl y fideo"
+    Title and Channel: "Teitl a sianel"
+    Desktop Hint: "Mae’r botymau’n ymddangos yn y drefn hon ar waelod y chwaraewr bach."
+    Mobile Hint: "Sweipiwch y chwaraewr bach i fyny i ddychwelyd at y fideo, neu i’r ochr i chwarae’r fideo nesaf neu’r un blaenorol."
+    Desktop Mini Player: "Chwaraewr bach bwrdd gwaith"
+    Mobile Mini Player: "Chwaraewr bach symudol"
   Quick Settings:
     Quick Settings: Gosodiadau cyflym
     Customize Quick Settings: Addasu gosodiadau cyflym
@@ -574,6 +587,9 @@ Settings:
       Disk: disg
     Label: Perfformiad
   General Settings:
+    Open Profile List First:
+      Label: Agor y rhestr proffiliau yn gyntaf
+      Description: De-gliciwch eicon y proffil neu pwyswch arno a'i ddal i agor y gosodiadau cyflym.
     Invidious Instance Username: 'Enw defnyddiwr yr enghraifft'
     Invidious Instance Password: 'Cyfrinair yr enghraifft'
     Data Saver Thumbnail Modes:
@@ -630,6 +646,11 @@ Settings:
       Navigation: Llywio
       Customize Navigation: Addasu'r llywio
       Add Item: Ychwanegu eitem
+      Phone History Buttons:
+        Phone History Buttons: Botymau nôl ac ymlaen
+        Hidden: Cudd
+        Forward Only: Ymlaen yn unig
+        Back and Forward: Nôl ac ymlaen
     Date Format: Fformat dyddiad
     Time Format: Fformat amser
     Language Default: Rhagosodiad yr iaith
@@ -695,7 +716,9 @@ Settings:
       Readable Languages: Ieithoedd rydych yn eu darllen
     Playlist View Type:
       Playlist View Type: "Cynllun rhestr chwarae"
-    Show Thumbnail Previews: Dangos rhagolygon mân-luniau
+    Thumbnail Previews: Rhagolygon mân-luniau
+    Animated Previews: Rhagolygon wedi’u hanimeiddio
+    Play Videos: Chwarae fideos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botwm ychwanegol ar fân-luniau"
       None: Dim
@@ -803,7 +826,6 @@ Settings:
       Default: "Rhagosodedig"
       Comfortable: "Cyfforddus"
     Playlist Thumbnail Size: "Maint mân-luniau’r rhestr chwarae"
-    Compact Mobile Mini Player: "Chwaraewr bach cryno ar ffôn symudol"
     Always Show Mobile Search Bar: "Dangos y bar chwilio symudol bob amser"
     Frosted Glass Player UI: "Rhyngwyneb chwaraewr gwydr barugog"
     Main Color Theme:
@@ -987,6 +1009,8 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Navigation Keys Follow Focus: "Bysellau llywio yn dilyn y ffocws"
+    Video Volume Interval: "Camau sain"
     Rewind on Resume: "Ailddirwyn wrth ailddechrau"
     Minimum Pause Before Rewinding: "Saib lleiaf cyn ailddirwyn"
     Mono Audio: 'Sain mono'
@@ -1389,6 +1413,11 @@ Settings:
     Clear Download History Confirmation: Clirio pob cofnod lawrlwytho gorffenedig?
     Download Files Stay On Disk: Bydd y ffeiliau a lawrlwythwyd yn aros ar y ddisg, ond ni fyddant yn ymddangos ar y dudalen Lawrlwythiadau mwyach.
     Clear Records: Clirio cofnodion
+    Unfinished Downloads: Lawrlwythiadau heb eu gorffen
+    Unfinished Downloads Description: Ffeiliau rhannol lawrlwythiadau sydd yn y ciw, wedi'u seibio, ar waith neu wedi methu. Mae lawrlwythiadau a fethodd yn cadw eu rhai nhw fel y gall ailgynnig barhau o'r man yr arhosodd.
+    Delete Partial Files: Dileu ffeiliau rhannol
+    Delete Partial Files Confirmation: Dileu ffeiliau rhannol lawrlwythiadau a fethodd?
+    Delete Partial Files Effect: Mae lawrlwythiadau a fethodd yn aros ar y dudalen Lawrlwythiadau ac yn dechrau o'r newydd pan fyddwch yn eu hailgynnig. Mae lawrlwythiadau sydd yn y ciw, wedi'u seibio neu'n rhedeg yn cadw eu ffeiliau.
     Replaceable Caches: "Data dros dro"
     Application Caches: Storfeydd yr ap
     Browser Caches: Storfeydd y porwr
@@ -1398,6 +1427,9 @@ Settings:
     Included In App Data: Wedi'i gynnwys yn nata'r ap uchod
     Browser Runtime Data: Data amser rhedeg y porwr
     Browser Runtime Data Hint: Storfa sesiwn a lleol, cwcis, cyflwr preifatrwydd a rhwydwaith, a ffeiliau chwalu Chromium.
+    Download Tools: Offer lawrlwytho
+    Download Tools Hint: yt-dlp, Python a FFmpeg, sydd eu hangen ar gyfer lawrlwythiadau a chwarae yt-dlp. Mae OpenTubeX yn eu dadbacio o'r ap.
+    WebView Data Hint: Cronfeydd data, storfa leol a chwcis y WebView, gan gynnwys y storfa danysgrifiadau.
     Subscription Feed Cache: Storfa tanysgrifiadau a ffrydiau
     Subscription Feed Cache Description: Mae'n storio fideos tanysgrifiadau, Byrion, ffrydiau byw a phostiadau sydd wedi'u cyrchu. Bydd OpenTubeX yn ei hail-greu y tro nesaf y caiff y ffrydiau eu hadnewyddu.
     Clear Subscription Feed Cache: Clirio storfa tanysgrifiadau a ffrydiau
@@ -1446,6 +1478,8 @@ Settings:
     Other User Data: Data defnyddiwr eraill
     Other Profile Files: Ffeiliau proffil eraill
     Other Profile Files Hint: Copïau wrth gefn, ffeiliau dros dro a chofnodion proffil nad yw OpenTubeX yn eu hadnabod eto.
+    Other App Files: Ffeiliau eraill yr ap
+    Other App Files Hint: Dewisiadau'r ap, canlyniadau adnewyddu cefndir a ffeiliau eraill nad yw OpenTubeX yn eu rhestru ar wahân.
     Subscriptions And Profiles: Tanysgrifiadau a phroffiliau
     Subscriptions And Profiles Description: Mae'n storio sianeli rydych wedi tanysgrifio iddynt, enwau proffiliau ac aelodaeth proffiliau.
     Subscriptions And Profiles Effect: Caiff pob tanysgrifiad a phroffil ychwanegol eu dileu'n barhaol. Caiff data storfa'r ffrydiau eu clirio hefyd.
@@ -1487,6 +1521,8 @@ Settings:
       Other Platforms: Llwyfannau Eraill
       Enable Twitch Page: Galluogi Tudalen Twitch
       Notify When Live: Hysbysu Pan Fydd Sianeli Twitch a Ddilynir yn Mynd yn Fyw
+      PeerTube Search Server: Gweinydd chwilio PeerTube
+      Invalid PeerTube Search Server: Rhowch gyfeiriad enghraifft PeerTube neu fynegai chwilio.
       Auto Refresh Interval: Cyfwng adnewyddu llwyfannau eraill yn awtomatig
     Track Removed Videos: Tracio fideos wedi'u tynnu
     Notify About Removed Videos: Hysbysu am fideos wedi'u tynnu
@@ -1495,6 +1531,7 @@ Settings:
     Check Older Videos: Gwirio fideos hŷn
     Save Channel Data: "Cadw data sianeli"
     Index Subscribed Channels: Cadw sianeli tanysgrifiedig yn y cefndir
+    Index Subscribed Channels Progress: "Sianeli wedi’u cadw’n llawn: {saved} o {total}"
     Notify About Inactive Channels: Hysbysu am sianeli heb uwchlwythiadau
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
@@ -2045,6 +2082,8 @@ Tutorial:
     Title: Cadw tudalennau ar agor mewn tabiau
     Description: Agorwch sawl tudalen ar unwaith heb golli'ch lle.
   Profile Menu:
+    Gamepad Description: Ar eicon y proffil, pwyswch {profiles} i newid proffil neu {settings} i weld y gosodiadau cyflym, y lawrlwythiadau a'r holl osodiadau.
+    Profile First Description: Dewiswch eicon y proffil i newid proffil. De-gliciwch arno neu pwyswch arno a'i ddal i weld y gosodiadau cyflym, y lawrlwythiadau a'r holl osodiadau.
     Title: Gosodiadau a phroffiliau
     Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. De-gliciwch arni i newid proffil.
     Touch Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. Tapiwch a daliwch hi i newid proffil.
@@ -2161,6 +2200,7 @@ Video:
   PaidContent: 'Mae angen talu i wylio''r fideo hwn.'
   PaidContentRegionRestricted: 'Mae angen talu i wylio''r fideo hwn, ac nid yw YouTube yn ei gynnig yn eich gwlad.'
   PaidContentAvailableIn: 'Mae angen talu i wylio''r fideo hwn, a dim ond yn {countries} y mae YouTube yn ei gynnig.'
+  PaidContentTrailer: "Rydych chi'n gwylio'r rhaghysbyseb"
   Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'
   Play in Background: "Chwarae yn y cefndir"
   Info panel source: 'Ffynhonnell: {source}'
@@ -2379,8 +2419,6 @@ Video:
     Hide: Cuddio
     Show: Dangos
     Scroll Mini Player:
-      Collapse Controls: "Cau rheolyddion"
-      Expand Controls: "Ehangu rheolyddion"
       Back to Top: Yn ôl i'r brig
       Return to Video Tab: Dychwelyd i dab y fideo
       Hide: Cuddio'r chwaraewr bach
@@ -2839,7 +2877,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Mae pob cyfieithiad yn gais i YouTube. Mae cyfieithu'n awtomatig yn anfon llawer mwy ohonynt, sy'n ei gwneud yn fwy tebygol y bydd YouTube yn cyfyngu ceisiadau o'ch cysylltiad dros dro."
     Invidious Instance Credentials: 'Dim ond ei angen os yw''r enghraifft yn gofyn am enw defnyddiwr a chyfrinair. Maen nhw''n cael eu cadw ar y ddyfais hon yn unig a''u hanfon at yr enghraifft hon yn unig.'
-    Reply Notifications: "Mae OpenTubeX yn gwirio'r sylwadau rydych chi'n eu dilyn am atebion newydd. Mae hefyd yn rhoi gwybod i chi pan fydd crëwr yn rhoi calon i un o'ch sylwadau. Mae sylw yn aros yn cael ei ddilyn nes bod 30 diwrnod yn mynd heibio heb atebion newydd, calonnau na'ch bod chi'n ei agor. Mae hyd at 50 sylw yn cael eu dilyn ar y tro, felly os dilynwch fwy, bydd y rhai sydd wedi bod yn anweithgar am y cyfnod hiraf yn peidio â chael eu dilyn. Dilynwch unrhyw sylw gyda'r botwm cloch wrth ei ymyl."
+    Reply Notifications: "Mae OpenTubeX yn gwirio'r sylwadau rydych chi'n eu dilyn am atebion newydd. Mae hefyd yn rhoi gwybod i chi pan fydd crëwr yn rhoi calon i un o'ch sylwadau neu pan fydd un ohonynt yn cyrraedd 1, 10, 100 neu fwy o hoffiadau. Mae sylw yn aros yn cael ei ddilyn nes bod 30 diwrnod yn mynd heibio heb atebion newydd, calonnau, hoffiadau na'ch bod chi'n ei agor. Mae hyd at 50 sylw yn cael eu dilyn ar y tro, felly os dilynwch fwy, bydd y rhai sydd wedi bod yn anweithgar am y cyfnod hiraf yn peidio â chael eu dilyn. Dilynwch unrhyw sylw gyda'r botwm cloch wrth ei ymyl."
     Built-in Streams: |
       Mae Awtomatig yn chwarae'r rhan fwyaf o fideos drwy gleient visionOS YouTube, sy'n cychwyn yn gynt ac yn cefnogi ansawdd awtomatig. Mae ffrydiau byw a fideos na all eu chwarae yn defnyddio SABR.
       Mae SABR yn unig bob amser yn defnyddio cleient gwe YouTube, sy'n cychwyn yn arafach ac nad oes ganddo ansawdd awtomatig.
@@ -2865,7 +2903,7 @@ Tooltips:
       Mae "Yr ap cyfan" hefyd yn dangos enwau a disgrifiadau sianeli yn eu hiaith wreiddiol.
       Gall gormod o geisiadau, megis cyrchu teitlau fideos ar draws rhestrau, effeithio dros dro
       ar ddibynadwyedd yr ap.
-    Show Thumbnail Previews: Dangos rhagolygon wedi'u hanimeiddio wrth hofran dros fân-luniau fideos.
+    Thumbnail Previews: Hofrwch dros fân-lun i weld rhagolwg o’r fideo. Mae rhagolygon yn dawel ac ni chânt eu hychwanegu at eich hanes gwylio.
     Startup Behavior: |
       Dewiswch beth mae OpenTubeX yn ei wneud wrth gychwyn.
       Mae Llwytho pob tab yn adfer pob tab a gadwyd ar unwaith, ond ni fydd tabiau cefndir yn chwarae fideos yn awtomatig.
@@ -2884,6 +2922,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:
+    Navigation Keys Follow Focus: "Mae bysellau llywio, fel y bysellau saeth, yn rheoli'r chwaraewr nes i chi glicio y tu allan iddo, er enghraifft yn y sylwadau. Yna maen nhw'n sgrolio'r dudalen nes i chi glicio'r chwaraewr eto."
+    Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio i'w newid."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."
     Minimum Pause Before Rewinding: "Dim ond yn ailddirwyn pan fu’r fideo wedi’i oedi am o leiaf mor hir â hyn. Gosodwch i 0 i ailddirwyn ar ôl pob saib."
     Normalize Loudness: 'Yn troi i lawr fideos sy''n uwch na''r rhan fwyaf, fel nad yw''r sain yn neidio rhwng fideos. Mae fideos tawel yn cadw eu sain. Yn gweithio dim ond ar gyfer fideos a lwythwyd gyda''r API Lleol.'
@@ -2966,6 +3006,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Mae hefyd yn dangos fideos a wnaeth sianeli rydych wedi tanysgrifio iddynt ar y cyd â sianel arall a'u huwchlwythodd. Dim ond ar dab Cartref sianel y mae YouTube yn eu rhestru, felly mae adnewyddiad fideos yn gwirio ychydig o sianeli ar y mwyaf, a gall rhai newydd gymryd diwrnod neu fwy i ymddangos. Dim ond y cydweithrediadau diweddaraf a ddangosir yno a geir, nid yw rhai sianeli yn dangos unrhyw rai, ac mae eu dyddiadau cyhoeddi yn fras. Ddim ar gael gydag API Invidious."
     Platforms Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu'r sianeli rydych chi'n eu dilyn ar lwyfannau eraill yn awtomatig tra bod yr ap ar agor.
     Enable Twitch Page: "Yn ychwanegu tudalen Twitch at y llywio a'r palet gorchmynion ar gyfer pori categorïau a sianeli byw a chwilio Twitch."
+    PeerTube Search Server: Yr enghraifft PeerTube neu’r mynegai chwilio sy’n chwilio PeerTube ar eich rhan, fel yr enghraifft rydych yn ei defnyddio. Gadewch yn wag i chwilio gyda SepiaSearch, y mynegai chwilio ar draws enghreifftiau.
     Twitch Notify When Live: "Yn eich hysbysu pan fydd sianel Twitch rydych yn ei dilyn yn dechrau ffrydio. Mae'n gwirio bob ychydig funudau tra bo ar agor, a thra bo ar gau os yw adnewyddu cefndirol ymlaen."
     Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, ac mae'n gwirio'r rhai hŷn o bryd i'w gilydd. Gallwch ei ddiffodd ar gyfer sianel yn ei gosodiadau tanysgrifio. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
     Check Older Videos: Pa mor aml mae OpenTubeX yn gwirio rhai o'r fideos nad ydyn nhw bellach ymhlith uwchlwythiadau diweddaraf sianeli sy'n cael eu tracio, a chyfanswm golygon rhai sianeli. Pan fydd cyfrif golygon sianel yn gostwng, caiff ei fideos eu gwirio'n gynt, ond dim ond gwiriad pob fideo sy'n penderfynu a gafodd ei dynnu.
@@ -3168,6 +3209,36 @@ Downloads:
   Folder Required: Dewiswch ffolder lawrlwytho i alluogi lawrlwythiadau.
   System Downloads Folder: Ffolder Lawrlwythiadau'r system
   Processing: Wrthi'n prosesu…
+  Activity:
+    Setting Up Tools: 'Wrthi''n gosod yt-dlp a FFmpeg…'
+    Fetching Info: 'Wrthi''n nôl gwybodaeth y fideo…'
+    Solving Challenge: 'Wrthi''n datrys her YouTube…'
+    Retrying: 'Wrthi''n ceisio eto ar ôl gwall (ymgais {attempt})…'
+    Waiting: 'Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad…'
+    Downloading Video: 'Wrthi''n lawrlwytho''r fideo'
+    Downloading Audio: 'Wrthi''n lawrlwytho''r sain'
+    Merging: 'Wrthi''n uno''r fideo a''r sain…'
+    Converting Audio: 'Wrthi''n trosi''r sain…'
+    Converting Video: 'Wrthi''n trosi''r fideo…'
+    Embedding Subtitles: 'Wrthi''n mewnblannu isdeitlau…'
+    Embedding Cover Art: 'Wrthi''n mewnblannu''r clawr…'
+    Adding Metadata: 'Wrthi''n ychwanegu metaddata…'
+    Fetching Segments: 'Wrthi''n nôl segmentau SponsorBlock…'
+    Removing Segments: 'Wrthi''n tynnu segmentau…'
+    Splitting Chapters: 'Wrthi''n rhannu''n benodau…'
+    Converting Subtitles: 'Wrthi''n trosi isdeitlau…'
+    Converting Cover Art: 'Wrthi''n trosi''r clawr…'
+    Joining Files: 'Wrthi''n cyfuno ffeiliau…'
+    Moving Files: 'Wrthi''n symud ffeiliau…'
+    Saving: 'Wrthi''n cadw yn y ffolder lawrlwytho…'
+    Fixing File: 'Wrthi''n trwsio''r ffeil gyfryngau…'
+  Log:
+    Show: 'Dangos log yt-dlp'
+    Title: 'Log yt-dlp'
+    Loading: 'Wrthi''n llwytho''r log…'
+    Empty: 'Nid yw yt-dlp wedi argraffu dim eto.'
+    Unavailable: 'Nid yw''r log hwn ar gael mwyach. Dim ond nes iddo gau y mae OpenTubeX yn cadw logiau.'
+    Copied: 'Copïwyd y log'
   Queued: Yn y ciw
   Queued Position: Yn y ciw, safle {position}
   Paused: Wedi'i oedi
@@ -3362,11 +3433,11 @@ Installer:
 Older Version Changes:
   Title: "Newidiadau o fersiwn hŷn"
   Message: "Mae'r newidiadau a wnaethoch mewn fersiwn hŷn o OpenTubeX wedi'u rhoi ar waith yn eich llyfrgell."
-  Detail: "Os cafodd eitem ei newid yn y ddwy fersiwn, cadwyd y newid o'r fersiwn hŷn. Mae copi wrth gefn o'ch llyfrgell flaenorol yn ffolder eich proffil."
+  Backup: "Cafodd pob rhan o'ch llyfrgell a newidiodd ei chopïo wrth gefn i ffolder eich proffil yn gyntaf."
 Library Format Changed:
   Title: "Symudwyd y llyfrgell i fformat newydd"
   Message: "Mae eich llyfrgell bellach yn defnyddio fformat storio newydd."
-  Detail: "Gall fersiynau hŷn o OpenTubeX agor eich llyfrgell o hyd, ond maen nhw'n ei dangos fel yr oedd cyn y diweddariad hwn. Mae newidiadau a wnewch mewn fersiwn hŷn yn cael eu hychwanegu pan fyddwch yn dychwelyd i'r fersiwn hon."
+  Older Versions: "Gall fersiynau hŷn o OpenTubeX agor eich llyfrgell fel yr oedd cyn y diweddariad hwn nes i chi gychwyn y fersiwn hon eto. Yna caiff eu copi ei ddileu i ryddhau lle."
 Invidious Fallback Warning: "Mae’r cais hwn yn osgoi’r enghraifft Invidious rydych wedi’i ffurfweddu ac yn cysylltu’n uniongyrchol â YouTube, gan ddatgelu eich cyfeiriad IP."
 Automatically unloaded to free memory: "Wedi'i ddadlwytho'n awtomatig i ryddhau cof"
 Home Widgets:
@@ -3529,6 +3600,7 @@ YouTube Account:
   Recommendations Failed: "Methu llwytho eich argymhellion YouTube."
   "{author} replied to your comment": "Atebodd {author} eich sylw"
   "{author} hearted your comment": "Rhoddodd {author} galon i'ch sylw"
+  Your comment got {count} likes: "Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} o hoffiadau"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Chwilio Twitch"
@@ -3687,6 +3759,14 @@ Emote Picker:
   Search Results: 'Canlyniadau chwilio'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.
+Date Picker:
+  Choose Month: Dewis mis a blwyddyn
+  Previous Month: Mis blaenorol
+  Next Month: Mis nesaf
+  Previous Year: Blwyddyn flaenorol
+  Next Year: Blwyddyn nesaf
+  Today: Heddiw
+  Clear: Clirio
 Restart Confirmation:
   Title: 'Ailgychwyn OpenTubeX?'
   Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Mae llwytho i lawr yn dal i redeg. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag?'

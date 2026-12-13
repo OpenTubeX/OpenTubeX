@@ -220,6 +220,7 @@ function addCommentImages(body, attachments) {
  * @param {string} [options.mediaUrl] serve the demo video's progressive format from this URL
  * @param {Record<string, number>} [options.loudnessDb] YouTube's loudness above its playback target, by video ID
  * @param {string[]} [options.upcomingVideoIds] serve these videos as scheduled live streams without a trailer
+ * @param {string[]} [options.paidTrailerVideoIds] serve these videos as paid ones that YouTube offers, with a playable trailer
  * @param {{ title: string, description: string }} [options.originalTexts] the creator's title and description in the player response,
  * which makes the recorded `/next` ones YouTube's translation of them
  */
@@ -243,6 +244,7 @@ export async function mockWatchPage(app, page, {
   mediaUrl,
   loudnessDb = {},
   upcomingVideoIds = [],
+  paidTrailerVideoIds = [],
   originalTexts
 } = {}) {
   const counters = new Map()
@@ -355,6 +357,16 @@ export async function mockWatchPage(app, page, {
           isLiveNow: false,
           startTimestamp: new Date(Date.now() + 86_400_000).toISOString()
         }
+      }
+      if (playable && paidTrailerVideoIds.includes(videoId)) {
+        // Where YouTube offers a paid video, its refusal carries the trailer
+        json.playabilityStatus = {
+          status: 'UNPLAYABLE',
+          reason: 'This video requires payment to watch',
+          errorScreen: { ypcTrailerRenderer: { unserializedPlayerResponse: demoPlayerResponse('trailer0001') } }
+        }
+        delete json.streamingData
+        json.microformat.playerMicroformatRenderer.hasYpcMetadata = true
       }
 
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) })

@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Video tersimpan tetap memengaruhi rekomendasi Anda.
   Hide music: "Sembunyikan musik"
   Hide music description: "Menyembunyikan lagu dan video musik, termasuk yang disarankan YouTube karena aktivitas mendengarkan Anda di YouTube Music."
+  Hide music in recommendations description: "Menyembunyikan lagu dan video musik. Musik yang Anda tonton atau simpan tidak lagi memengaruhi rekomendasi Anda."
   Related to: "Terkait dengan {title}"
   More from: "Lainnya dari {channel}"
   Matches interest: "Sesuai minat Anda pada {topic}"
@@ -435,6 +436,7 @@ History:
   All Time: Sepanjang waktu
   Custom: Khusus
   History Older Than Days Removed: Riwayat tontonan yang lebih lama dari {days} hari telah dihapus
+  Any Date: Tanggal apa saja
 Settings:
   Restart Required: 'Perlu memulai ulang'
   Experimental Badge: Eksperimental
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "Markah cepat"
     Availability Hint: "Tindakan hanya muncul pada video yang mendukungnya."
     Disabled: "(nonaktif)"
+  Mini Player Controls:
+    Title: "Pemutar mini"
+    Customize: "Sesuaikan pemutar mini"
+    Add Button: "Tambahkan tombol"
+    Play and Pause: "Putar dan jeda"
+    Video Title: "Judul video"
+    Title and Channel: "Judul dan saluran"
+    Desktop Hint: "Tombol muncul dalam urutan ini di bagian bawah pemutar mini."
+    Mobile Hint: "Geser pemutar mini ke atas untuk kembali ke video, atau ke samping untuk memutar video berikutnya atau sebelumnya."
+    Desktop Mini Player: "Pemutar mini desktop"
+    Mobile Mini Player: "Pemutar mini seluler"
   Quick Settings:
     Quick Settings: Pengaturan cepat
     Customize Quick Settings: Sesuaikan pengaturan cepat
@@ -573,6 +586,9 @@ Settings:
       Disk: disk
     Label: Performa
   General Settings:
+    Open Profile List First:
+      Label: Buka daftar profil terlebih dahulu
+      Description: Klik kanan atau tekan dan tahan ikon profil untuk membuka setelan cepat.
     Invidious Instance Username: 'Nama pengguna instans'
     Invidious Instance Password: 'Kata sandi instans'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: Navigasi
       Customize Navigation: Sesuaikan navigasi
       Add Item: Tambah item
+      Phone History Buttons:
+        Phone History Buttons: Tombol kembali dan maju
+        Hidden: Disembunyikan
+        Forward Only: Hanya maju
+        Back and Forward: Kembali dan maju
     Date Format: Format tanggal
     Time Format: Format waktu
     Language Default: Default bahasa
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: Bahasa yang Anda Baca
     Playlist View Type:
       Playlist View Type: "Tata letak daftar putar"
-    Show Thumbnail Previews: Tampilkan pratinjau gambar mini
+    Thumbnail Previews: Pratinjau gambar mini
+    Animated Previews: Pratinjau animasi
+    Play Videos: Putar video
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Tombol tambahan pada gambar mini"
       None: Tidak ada
@@ -802,7 +825,6 @@ Settings:
       Default: "Bawaan"
       Comfortable: "Lega"
     Playlist Thumbnail Size: "Ukuran thumbnail playlist"
-    Compact Mobile Mini Player: "Pemutar mini seluler ringkas"
     Always Show Mobile Search Bar: "Selalu tampilkan bilah pencarian di ponsel"
     Frosted Glass Player UI: "Antarmuka pemutar dengan efek kaca buram"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "Redupkan saja"
     Click Scrollbar Track to Scroll: "Gulir dengan mengeklik bilah gulir"
   Player Settings:
+    Navigation Keys Follow Focus: "Tombol navigasi mengikuti fokus"
+    Video Volume Interval: "Langkah volume"
     Rewind on Resume: "Mundur saat melanjutkan"
     Minimum Pause Before Rewinding: "Jeda minimum sebelum mundur"
     Mono Audio: 'Audio mono'
@@ -1386,6 +1410,11 @@ Settings:
     Clear Download History Confirmation: Bersihkan semua catatan unduhan selesai?
     Download Files Stay On Disk: Berkas yang diunduh akan tetap berada di disk, tetapi tidak lagi muncul di halaman Unduhan.
     Clear Records: Bersihkan catatan
+    Unfinished Downloads: Unduhan belum selesai
+    Unfinished Downloads Description: Berkas parsial dari unduhan yang antre, dijeda, berjalan, dan gagal. Unduhan gagal menyimpannya agar percobaan ulang dapat melanjutkan dari tempat terakhir berhenti.
+    Delete Partial Files: Hapus berkas parsial
+    Delete Partial Files Confirmation: Hapus berkas parsial unduhan yang gagal?
+    Delete Partial Files Effect: Unduhan gagal tetap ada di halaman Unduhan dan dimulai dari awal saat dicoba ulang. Unduhan yang antre, dijeda, dan sedang berjalan tetap menyimpan berkasnya.
     Replaceable Caches: "Data sementara"
     Application Caches: Cache aplikasi
     Browser Caches: Cache peramban
@@ -1395,6 +1424,9 @@ Settings:
     Included In App Data: Termasuk dalam data aplikasi di atas
     Browser Runtime Data: Data waktu jalan peramban
     Browser Runtime Data Hint: Penyimpanan sesi dan lokal, kuki, status privasi dan jaringan, serta berkas crash Chromium.
+    Download Tools: Alat unduhan
+    Download Tools Hint: yt-dlp, Python, dan FFmpeg, yang dibutuhkan unduhan dan pemutaran yt-dlp. OpenTubeX mengekstraknya dari aplikasi.
+    WebView Data Hint: Basis data, penyimpanan lokal, dan cookie WebView, termasuk cache langganan.
     Subscription Feed Cache: Cache langganan dan umpan
     Subscription Feed Cache Description: Menyimpan video langganan, Shorts, siaran langsung, dan postingan yang diambil. OpenTubeX membuatnya ulang pada pembaruan umpan berikutnya.
     Clear Subscription Feed Cache: Bersihkan cache langganan dan umpan
@@ -1443,6 +1475,8 @@ Settings:
     Other User Data: Data pengguna lainnya
     Other Profile Files: Berkas profil lainnya
     Other Profile Files Hint: Cadangan, berkas sementara, dan entri profil yang belum dikenali OpenTubeX.
+    Other App Files: Berkas aplikasi lainnya
+    Other App Files Hint: Preferensi aplikasi, hasil penyegaran latar belakang, dan berkas lain yang tidak didaftar terpisah oleh OpenTubeX.
     Subscriptions And Profiles: Langganan dan profil
     Subscriptions And Profiles Description: Menyimpan saluran yang dilanggan, nama profil, dan keanggotaan profil.
     Subscriptions And Profiles Effect: Semua langganan dan profil tambahan akan dihapus permanen. Data cache umpan juga akan dibersihkan.
@@ -1484,6 +1518,8 @@ Settings:
       Other Platforms: Platform Lain
       Enable Twitch Page: Aktifkan Halaman Twitch
       Notify When Live: Beri Tahu Saat Kanal Twitch yang Diikuti Mulai Siaran Langsung
+      PeerTube Search Server: Server pencarian PeerTube
+      Invalid PeerTube Search Server: Masukkan alamat instans PeerTube atau indeks pencarian.
       Auto Refresh Interval: Interval Pembaruan Otomatis Platform Lain
     Track Removed Videos: Lacak Video yang Hilang
     Notify About Removed Videos: Beri Notifikasi Video yang Hilang
@@ -1492,6 +1528,7 @@ Settings:
     Check Older Videos: Periksa Video Lama
     Save Channel Data: "Simpan data kanal"
     Index Subscribed Channels: Simpan kanal langganan di latar belakang
+    Index Subscribed Channels Progress: "Saluran yang tersimpan sepenuhnya: {saved} dari {total}"
     Notify About Inactive Channels: Beri notifikasi tentang kanal tanpa unggahan
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sembunyikan video yang sudah ditonton di pencarian dan rekomendasi"
@@ -2036,6 +2073,8 @@ Tutorial:
     Title: Biarkan halaman terbuka dalam tab
     Description: Buka beberapa halaman sekaligus tanpa kehilangan posisi Anda.
   Profile Menu:
+    Gamepad Description: Pada ikon profil, tekan {profiles} untuk berganti profil atau {settings} untuk membuka setelan cepat, unduhan, dan semua setelan.
+    Profile First Description: Pilih ikon profil untuk berganti profil. Klik kanan atau tekan dan tahan ikon tersebut untuk mengakses setelan cepat, unduhan, dan semua setelan.
     Title: Pengaturan dan profil
     Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Klik kanan menu tersebut untuk beralih profil.
     Touch Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Ketuk dan tahan menu tersebut untuk beralih profil.
@@ -2148,6 +2187,7 @@ Video:
   PaidContent: 'Video ini memerlukan pembayaran untuk ditonton.'
   PaidContentRegionRestricted: 'Video ini memerlukan pembayaran untuk ditonton, dan YouTube tidak menawarkannya di negara Anda.'
   PaidContentAvailableIn: 'Video ini memerlukan pembayaran untuk ditonton, dan YouTube hanya menawarkannya di {countries}.'
+  PaidContentTrailer: "Anda sedang menonton trailer"
   Live videos cannot be marked as watched: 'Siaran langsung dan video mendatang baru dapat ditandai sebagai sudah ditonton setelah selesai'
   Play in Background: "Putar di Latar Belakang"
   Info panel source: 'Sumber: {source}'
@@ -2359,8 +2399,6 @@ Video:
     Hide: Sembunyikan
     Show: Tampilkan
     Scroll Mini Player:
-      Collapse Controls: "Ciutkan kontrol"
-      Expand Controls: "Perluas kontrol"
       Back to Top: Kembali ke atas
       Return to Video Tab: Kembali ke tab video
       Hide: Sembunyikan pemutar mini
@@ -2817,7 +2855,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Setiap terjemahan adalah permintaan ke YouTube. Menerjemahkan secara otomatis mengirim jauh lebih banyak permintaan, sehingga YouTube lebih mungkin membatasi sementara permintaan dari koneksi Anda."
     Invidious Instance Credentials: 'Hanya diperlukan jika instans meminta nama pengguna dan kata sandi. Keduanya hanya disimpan di perangkat ini dan hanya dikirim ke instans ini.'
-    Reply Notifications: "OpenTubeX memeriksa balasan baru pada komentar yang Anda pantau. OpenTubeX juga memberi tahu Anda saat kreator memberi hati pada salah satu komentar Anda. Komentar tetap dipantau sampai 30 hari berlalu tanpa balasan baru, hati baru, atau Anda membukanya. Maksimal 50 komentar tetap dipantau, jadi jika Anda memantau lebih banyak, komentar yang paling lama tidak aktif akan berhenti dipantau. Pantau komentar mana pun dengan tombol lonceng di sebelahnya."
+    Reply Notifications: "OpenTubeX memeriksa balasan baru pada komentar yang Anda pantau. OpenTubeX juga memberi tahu Anda saat kreator memberi hati pada salah satu komentar Anda atau saat salah satunya mencapai 1, 10, 100, atau lebih suka. Komentar tetap dipantau sampai 30 hari berlalu tanpa balasan baru, hati baru, suka baru, atau Anda membukanya. Maksimal 50 komentar tetap dipantau, jadi jika Anda memantau lebih banyak, komentar yang paling lama tidak aktif akan berhenti dipantau. Pantau komentar mana pun dengan tombol lonceng di sebelahnya."
     Built-in Streams: |
       Otomatis memutar sebagian besar video melalui klien visionOS YouTube, yang dimulai lebih cepat dan mendukung kualitas otomatis. Siaran langsung dan video yang tidak dapat diputarnya menggunakan SABR.
       Hanya SABR selalu menggunakan klien web YouTube, yang dimulai lebih lambat dan tidak memiliki kualitas otomatis.
@@ -2843,7 +2881,7 @@ Tooltips:
       "Seluruh Aplikasi" juga menampilkan nama dan deskripsi kanal dalam bahasa aslinya.
       Terlalu banyak permintaan, seperti mengambil judul video dari berbagai daftar, dapat
       mengurangi keandalan aplikasi untuk sementara.
-    Show Thumbnail Previews: Tampilkan pratinjau animasi saat penunjuk berada di atas gambar mini video.
+    Thumbnail Previews: Arahkan kursor ke gambar mini untuk melihat pratinjau video. Pratinjau tidak bersuara dan tidak ditambahkan ke histori tontonan.
     Startup Behavior: |
       Pilih tindakan OpenTubeX saat dimulai.
       Muat semua tab langsung memulihkan setiap tab tersimpan, tetapi tab latar belakang tidak memutar video secara otomatis.
@@ -2862,6 +2900,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:
+    Navigation Keys Follow Focus: "Tombol navigasi, seperti tombol panah, mengendalikan pemutar sampai Anda mengeklik di luarnya, misalnya di komentar. Setelah itu, tombol tersebut menggulir halaman sampai Anda mengeklik pemutar lagi."
+    Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
     Normalize Loudness: 'Mengecilkan volume video yang lebih keras daripada kebanyakan video agar volume tidak melonjak antarvideo. Video yang pelan tetap pada volumenya. Hanya berfungsi untuk video yang dimuat dengan API Lokal.'
@@ -2944,6 +2984,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Juga menampilkan video yang dibuat oleh saluran yang Anda langgani bersama saluran lain yang mengunggahnya. YouTube hanya mencantumkannya di tab Beranda saluran, jadi penyegaran video memeriksa paling banyak beberapa saluran, dan yang baru bisa memerlukan waktu sehari atau lebih untuk muncul. Hanya kolaborasi terbaru yang ditampilkan di sana yang ditemukan, beberapa saluran tidak menampilkannya sama sekali, dan tanggal publikasinya merupakan perkiraan. Tidak tersedia dengan API Invidious."
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
     Enable Twitch Page: "Menambahkan halaman Twitch ke navigasi dan palet perintah untuk menjelajahi kategori dan kanal langsung serta mencari di Twitch."
+    PeerTube Search Server: Instans PeerTube atau indeks pencarian yang menelusuri PeerTube untuk Anda, seperti instans yang Anda gunakan. Biarkan kosong untuk mencari dengan SepiaSearch, indeks pencarian lintas instans.
     Twitch Notify When Live: "Memberi tahu Anda saat kanal Twitch yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit saat aplikasi terbuka, dan juga saat ditutup jika penyegaran latar belakang aktif."
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
@@ -3144,6 +3185,36 @@ Downloads:
   Folder Required: Pilih folder unduhan untuk mengaktifkan unduhan.
   System Downloads Folder: Folder Unduhan Sistem
   Processing: Memproses…
+  Activity:
+    Setting Up Tools: 'Menyiapkan yt-dlp dan FFmpeg…'
+    Fetching Info: 'Mengambil info video…'
+    Solving Challenge: 'Menyelesaikan tantangan YouTube…'
+    Retrying: 'Mencoba lagi setelah error (percobaan {attempt})…'
+    Waiting: 'Menunggu {seconds} detik…'
+    Downloading Video: 'Mengunduh video'
+    Downloading Audio: 'Mengunduh audio'
+    Merging: 'Menggabungkan video dan audio…'
+    Converting Audio: 'Mengonversi audio…'
+    Converting Video: 'Mengonversi video…'
+    Embedding Subtitles: 'Menyematkan takarir…'
+    Embedding Cover Art: 'Menyematkan sampul…'
+    Adding Metadata: 'Menambahkan metadata…'
+    Fetching Segments: 'Mengambil segmen SponsorBlock…'
+    Removing Segments: 'Menghapus segmen…'
+    Splitting Chapters: 'Memisahkan menjadi bab…'
+    Converting Subtitles: 'Mengonversi takarir…'
+    Converting Cover Art: 'Mengonversi sampul…'
+    Joining Files: 'Menggabungkan berkas…'
+    Moving Files: 'Memindahkan berkas…'
+    Saving: 'Menyimpan ke folder unduhan…'
+    Fixing File: 'Memperbaiki berkas media…'
+  Log:
+    Show: 'Tampilkan log yt-dlp'
+    Title: 'Log yt-dlp'
+    Loading: 'Memuat log…'
+    Empty: 'yt-dlp belum mencetak apa pun.'
+    Unavailable: 'Log ini tidak tersedia lagi. OpenTubeX hanya menyimpan log sampai aplikasi ditutup.'
+    Copied: 'Log disalin'
   Queued: Dalam antrean
   Queued Position: Dalam antrean, posisi {position}
   Paused: Dijeda
@@ -3339,11 +3410,11 @@ Installer:
 Older Version Changes:
   Title: "Perubahan dari versi lama"
   Message: "Perubahan yang Anda buat di versi lama OpenTubeX telah diterapkan ke pustaka Anda."
-  Detail: "Jika suatu item diubah di kedua versi, perubahan dari versi lama akan dipertahankan. Cadangan pustaka Anda sebelumnya ada di folder profil Anda."
+  Backup: "Setiap bagian pustaka Anda yang berubah telah dicadangkan terlebih dahulu ke folder profil Anda."
 Library Format Changed:
   Title: "Pustaka dipindahkan ke format baru"
   Message: "Pustaka Anda kini menggunakan format penyimpanan baru."
-  Detail: "Versi lama OpenTubeX masih dapat membuka pustaka Anda, tetapi menampilkannya seperti sebelum pembaruan ini. Perubahan yang Anda buat di versi lama akan ditambahkan saat Anda kembali ke versi ini."
+  Older Versions: "Versi lama OpenTubeX dapat membuka pustaka Anda seperti sebelum pembaruan ini hingga Anda menjalankan versi ini lagi. Setelah itu, salinannya dihapus untuk mengosongkan ruang."
 Invidious Fallback Warning: "Permintaan ini melewati instans Invidious yang Anda konfigurasi dan terhubung langsung ke YouTube, sehingga mengungkap alamat IP Anda."
 Automatically unloaded to free memory: "Dibongkar otomatis untuk mengosongkan memori"
 Home Widgets:
@@ -3506,6 +3577,7 @@ YouTube Account:
   Playlist Update Failed: "Tidak dapat memperbarui {playlistName} di YouTube: {error}"
   "{author} replied to your comment": "{author} membalas komentar Anda"
   "{author} hearted your comment": "{author} memberi hati pada komentar Anda"
+  Your comment got {count} likes: "Komentar Anda mendapat {count} suka"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Cari di Twitch"
@@ -3664,6 +3736,14 @@ Emote Picker:
   Search Results: 'Hasil penelusuran'
 Hashtag:
   Load Error: Video dari tagar ini tidak dapat dimuat.
+Date Picker:
+  Choose Month: Pilih bulan dan tahun
+  Previous Month: Bulan sebelumnya
+  Next Month: Bulan berikutnya
+  Previous Year: Tahun sebelumnya
+  Next Year: Tahun berikutnya
+  Today: Hari ini
+  Clear: Hapus
 Restart Confirmation:
   Title: 'Mulai ulang OpenTubeX?'
   Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'

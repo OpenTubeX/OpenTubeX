@@ -240,12 +240,14 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
           }
         })
       }
-      if (imported !== 'complete') {
+      // Versions that marked it 'complete' left the WebView copies of the old
+      // log on Android, which deleting it again now removes.
+      if (imported !== 'removed') {
         // Delete the old log only after the import commits. If interrupted,
         // retry cleanup on startup without importing stale records again.
         await removeLegacyRecords()
         await transaction(database, ['metadata'], 'readwrite', tx => {
-          tx.objectStore('metadata').put('complete', 'imported')
+          tx.objectStore('metadata').put('removed', 'imported')
         })
       }
       return database

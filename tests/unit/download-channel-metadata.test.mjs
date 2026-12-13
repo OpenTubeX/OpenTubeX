@@ -9,7 +9,7 @@ const start = source.indexOf('  function handleStdoutLine(part, line)')
 const end = source.indexOf('    const subtitleMatch', start)
 const helperStart = source.indexOf('function isPathInsideFolders(')
 const helper = source.slice(helperStart, source.indexOf('\n}\n', helperStart) + 2)
-const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS']
+const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS', 'FFMPEG_PROGRESS_LINE_REGEX', 'PROGRESS_REGEX']
   .map(name => new RegExp(`^const ${name} = .+$`, 'm').exec(source)[0]).join('\n')
 
 function createHandler(status) {
@@ -19,6 +19,7 @@ function createHandler(status) {
     downloadFolders: ['/downloads', '/tmp/opentubex-download-a'],
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     ID_REGEX: /^[\w-]{11}$/,
     truncatesLongTitles: false,
     sendStatus() {},

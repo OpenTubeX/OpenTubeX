@@ -155,7 +155,7 @@ test.describe('search', () => {
 
     await page.evaluate(() => {
       const store = window.$store
-      store.commit('setShowThumbnailPreviews', false)
+      store.commit('setThumbnailPreviewMode', 'off')
     })
 
     await thumbnail.hover()

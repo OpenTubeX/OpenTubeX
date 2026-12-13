@@ -35,12 +35,13 @@ export function createSubscriptionVideoIndex(context, videos) {
 
 /**
  * @typedef {object} LocalVideoIndex
- * @property {() => Generator<[object, LocalVideoSection]>} iterate
- * @property {Generator<[object, LocalVideoSection]> | null} pending what the index has yet to read
+ * @property {() => Generator<[object, LocalVideoSection, string]>} iterate
+ * @property {Generator<[object, LocalVideoSection, string]> | null} pending what the index has yet to read
  * @property {boolean} complete whether it read every video
  * @property {string | null} locale
  * @property {object[]} videos
  * @property {LocalVideoSection[]} sections
+ * @property {string[]} keys identify each entry across scans, as its position doesn't
  * @property {string[]} labels normalized titles
  * @property {number[]} labelMasks the `textCharacterMask` of each label
  * @property {string[]} authors normalized channel names
@@ -52,7 +53,7 @@ export function createSubscriptionVideoIndex(context, videos) {
 /**
  * Searches read the library into an index as they go, so typing reads and
  * normalizes each title only once, and opening the palette reads nothing.
- * @param {() => Generator<[object, LocalVideoSection]>} iterate
+ * @param {() => Generator<[object, LocalVideoSection, string]>} iterate
  * @returns {LocalVideoIndex}
  */
 function createLocalVideoIndex(iterate) {
@@ -152,9 +153,10 @@ function readLocalVideo(index, normalize) {
     index.complete = true
     return false
   }
-  const [video, section] = next.value
+  const [video, section, key] = next.value
   index.videos.push(video)
   index.sections.push(section)
+  index.keys.push(key)
   const label = normalize(videoLabel(video))
   index.labels.push(label)
   index.labelMasks.push(textCharacterMask(label))
@@ -178,6 +180,7 @@ function resetLocalVideoIndex(index) {
   index.complete = false
   index.videos = []
   index.sections = []
+  index.keys = []
   index.labels = []
   index.labelMasks = []
   index.authors = []
@@ -215,6 +218,7 @@ function localVideoCommand(index, position, id) {
     icon: section.icon,
     searchOnly: true,
     localVideo: true,
+    localVideoKey: index.keys[position],
     run: () => section.run(video),
   }
 }
@@ -237,7 +241,7 @@ function * iterateLibraryVideos(context) {
     )),
   }
   for (const video of history) {
-    if (video?.videoId) yield [video, historySection]
+    if (video?.videoId) yield [video, historySection, `history:${video.videoId}`]
   }
   for (const playlist of playlists) {
     const section = {
@@ -251,7 +255,7 @@ function * iterateLibraryVideos(context) {
       })),
     }
     for (const video of playlist.videos) {
-      if (video?.videoId) yield [video, section]
+      if (video?.videoId) yield [video, section, `playlist:${playlist._id}:${video.playlistItemId ?? video.videoId}`]
     }
   }
   for (const download of Object.values(downloads)) {
@@ -265,7 +269,7 @@ function * iterateLibraryVideos(context) {
         group,
         icon: ['fas', 'download'],
         run: () => playDownloadedVideo(download.id, file),
-      }]
+      }, `download:${download.id}:${file.path ?? videoId}`]
     }
   }
   const queueSection = {
@@ -278,7 +282,7 @@ function * iterateLibraryVideos(context) {
     },
   }
   for (const video of queue) {
-    if (video?.videoId) yield [video, queueSection]
+    if (video?.videoId) yield [video, queueSection, `queue:${video.queueItemId ?? video.videoId}`]
   }
 }
 
@@ -288,7 +292,7 @@ function * iterateSubscriptionVideos(context, videos) {
   const listed = { source: '', group: subscriptionGroup, icon: ['fas', 'subscriptions'], run }
   const unlisted = { ...listed, source: sources.unlisted }
   for (const video of videos) {
-    if (video?.videoId) yield [video, video.unlisted ? unlisted : listed]
+    if (video?.videoId) yield [video, video.unlisted ? unlisted : listed, `subscription:${video.videoId}`]
   }
 }
 

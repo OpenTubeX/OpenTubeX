@@ -8,7 +8,7 @@ import test from 'node:test'
 import { composeLocaleMessages, resolveMessagesWithFallback } from '../../src/localeComposition.js'
 
 const require = createRequire(import.meta.url)
-const ProcessLocalesPlugin = require('../../_scripts/ProcessLocalesPlugin.js')
+const ProcessLocalesPlugin = require('../../_scripts/rspack/ProcessLocalesPlugin.js')
 const { rspack } = require('@rspack/core')
 
 test('human base translations take priority over regional and base AI completions', () => {

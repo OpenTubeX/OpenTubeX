@@ -35,7 +35,7 @@ abstract class PackNativeRuntime implements TransformAction<RuntimePackerParamet
     // No bundled executable, Python extension module or library they load
     // links these. FFmpeg resolves zlib, liblzma and libbz2 from the
     // identical Python copies, which come first in LD_LIBRARY_PATH.
-    // _scripts/android_apks.py verifies that every dependency still resolves.
+    // _scripts/android/apks.py verifies that every dependency still resolves.
     static final List<String> UNUSED_FFMPEG_LIBRARIES = [
         'libOpenSLES', 'libbrotlienc', 'libbz2', 'libcharset', 'libffi', 'libfftw3_threads',
         'libfftw3f', 'libfftw3f_threads', 'libfftw3l', 'libfftw3l_threads', 'libgio-2.0',
@@ -44,7 +44,7 @@ abstract class PackNativeRuntime implements TransformAction<RuntimePackerParamet
         'libharfbuzz-subset', 'liblzma', 'libout123', 'libpcre2-16', 'libpcre2-32',
         'libpcre2-posix', 'librubberband-jni', 'libsoxr-lsr', 'libsyn123', 'libtheora',
         'libv4l1', 'libv4l2', 'libv4l2rds', 'libv4lconvert', 'libwebpdecoder', 'libwebpdemux', 'libz',
-        // _scripts/androidLibwebp.mjs builds 16 KB-aligned replacements into the
+        // _scripts/android/libwebp.mjs builds 16 KB-aligned replacements into the
         // APK's native library directory, which ends LD_LIBRARY_PATH.
         'libsharpyuv', 'libwebp', 'libwebpmux'
     ]

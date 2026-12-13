@@ -153,11 +153,52 @@ function storageBytes(value) {
   return Number.isFinite(value) && value >= 0 ? value : null
 }
 
+// A library database with its journal files, also of a separate profile, see src/datastores/profileDatastoreNames.js
+const LIBRARY_FILE = /^library-(?:profile-[0-9a-f]+-)?([a-z-]+)\.sqlite(?:-wal|-shm|-journal)?$/
+// The storage usage keys of the library databases, as on desktop (src/main/storage.js)
+const LIBRARY_CATEGORIES = {
+  'video-metadata-cache': 'videoMetadata',
+  // Only the items of RSS feeds and channels on other platforms: the subscription cache is in WebView storage.
+  'feed-cache': 'feedCache',
+  'channel-index': 'channelIndex',
+  'search-history': 'searchHistory',
+  history: 'history',
+  'watch-stats': 'watchStats',
+  recommendations: 'recommendations',
+  playlists: 'playlists',
+  profiles: 'profiles',
+  settings: 'settings',
+  // The sync server snapshot, which desktop counts with the settings too
+  'sync-snapshot': 'settings',
+  'tab-session': 'tabSessions',
+  'live-reminders': 'liveReminders',
+}
+
+/**
+ * Sums the library database files by storage usage key. Without file sizes,
+ * which builds before them did not report, every key is unknown.
+ * @param {Record<string, unknown> | undefined} files sizes by file name
+ */
+export function libraryStorageUsage(files) {
+  const known = files !== null && typeof files === 'object'
+  const usage = Object.fromEntries(Object.values(LIBRARY_CATEGORIES).map(key => [key, known ? 0 : null]))
+  if (!known) return usage
+  for (const [name, bytes] of Object.entries(files)) {
+    const key = LIBRARY_CATEGORIES[LIBRARY_FILE.exec(name)?.[1]]
+    if (key && storageBytes(bytes) !== null) usage[key] += bytes
+  }
+  return usage
+}
+
 export async function getAndroidStorageUsage() {
   const result = await (AndroidStorage?.getUsage() ?? Promise.resolve({}))
   return {
     androidAppData: storageBytes(result.appDataBytes),
     androidCache: storageBytes(result.cacheBytes),
+    unfinishedDownloads: storageBytes(result.unfinishedDownloadBytes),
+    downloadTools: storageBytes(result.downloadToolsBytes),
+    webViewData: storageBytes(result.webViewDataBytes),
+    ...libraryStorageUsage(result.libraryFiles),
   }
 }
 

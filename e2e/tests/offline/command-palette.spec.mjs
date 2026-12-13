@@ -167,13 +167,29 @@ test('renders a window of broad matches that follows the scroll position and the
   expect(await resultCount()).toBeGreaterThan(300)
   await expect(options).toHaveCount(100)
   const first = await options.first().getAttribute('id')
+  // Home and End alone move the cursor in the search field
+  await input.press('Home')
+  expect(await input.evaluate(element => element.selectionStart)).toBe(0)
+  await expect(input).toHaveAttribute('aria-activedescendant', first)
   await input.press('End')
+  expect(await input.evaluate(element => element.selectionStart)).toBe(1)
+  await expect(input).toHaveAttribute('aria-activedescendant', first)
+  // Page Down moves the selection by about a viewport, without wrapping
+  await input.press('PageDown')
+  const paged = page.locator('[role="option"][aria-selected="true"]')
+  await expect(paged).toBeInViewport()
+  expect(await options.evaluateAll((elements, id) => elements.findIndex(element => element.id === id), await paged.getAttribute('id'))).toBeGreaterThan(1)
+  await input.press('PageUp')
+  await expect(input).toHaveAttribute('aria-activedescendant', first)
+  await input.press('PageUp')
+  await expect(input).toHaveAttribute('aria-activedescendant', first)
+  await input.press('ControlOrMeta+End')
   await expect(options.last()).toHaveAttribute('aria-selected', 'true')
   await expect(options.last()).toBeInViewport()
   await expect(options).toHaveCount(100)
   const last = await options.last().getAttribute('id')
   await expectValidResultsScroll(page)
-  await input.press('Home')
+  await input.press('ControlOrMeta+Home')
   await expect(page.locator(`#${first}`)).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator(`#${first}`)).toBeInViewport()
 
@@ -186,7 +202,7 @@ test('renders a window of broad matches that follows the scroll position and the
   await expect(options).toHaveCount(100)
   await expectValidResultsScroll(page)
   // The first result is still selected, but scrolled away
-  await input.press('Home')
+  await input.press('ControlOrMeta+Home')
   await expect(page.locator(`#${first}`)).toBeInViewport()
   await expect(input).toHaveAttribute('aria-activedescendant', first)
 
@@ -647,6 +663,42 @@ test.describe('local video commands', () => {
     })
   }
 
+  test('keeps the scroll position and selection when more local matches arrive', async ({ page }) => {
+    await page.evaluate(video => {
+      const store = window.$store
+      store.commit('setHistoryCacheSorted', Array.from({ length: 30 }, (_, index) => ({
+        ...video, videoId: `arrive${index}`, title: `${video.title} ${index}`,
+      })))
+    }, video)
+    const input = page.getByRole('combobox', { name: 'Search commands' })
+    await input.fill('journey')
+    const videos = page.getByRole('group', { name: 'Local videos', exact: true })
+    await expect(videos.getByRole('option')).toHaveCount(33)
+    const results = page.locator('.commandPaletteResults')
+    // A video whose ID changes when a new match with the same title and channel
+    // takes its place
+    const option = videos.getByRole('option').filter({ hasText: `${video.title} 0` })
+    await option.hover()
+    const selected = await option.getAttribute('id')
+    await expect(input).toHaveAttribute('aria-activedescendant', selected)
+    // Off the results, so scrolling them doesn't select another one
+    await page.mouse.move(0, 0)
+    const scrollTop = await results.evaluate(element => {
+      element.scrollTop = element.scrollHeight / 3
+      return element.scrollTop
+    })
+    expect(scrollTop).toBeGreaterThan(0)
+    await page.evaluate(video => {
+      window.$store.commit('upsertToHistoryCache', { ...video, videoId: 'arrive-late', title: `${video.title} 0` })
+    }, video)
+    await expect(videos.getByRole('option')).toHaveCount(34)
+    await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false')
+    await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeCloseTo(scrollTop, 0)
+    await expectValidResultsScroll(page)
+    await input.press('Enter')
+    await expect(page).toHaveURL(url => url.hash.slice(1).split('?')[0] === '/watch/arrive0')
+  })
+
   test('adds local download matches only after the download completes', async ({ page }) => {
     await page.evaluate(() => {
       const store = window.$store
@@ -701,7 +753,7 @@ test.describe('local video commands', () => {
     await input.fill('journey')
     const videos = page.getByRole('group', { name: 'Local videos', exact: true })
     await expect(videos.getByRole('option')).toHaveCount(4)
-    await input.press('End')
+    await input.press('ControlOrMeta+End')
     const selected = await input.getAttribute('aria-activedescendant')
     await page.evaluate(async () => {
       const store = window.$store

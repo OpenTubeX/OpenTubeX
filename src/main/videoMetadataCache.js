@@ -567,7 +567,7 @@ export async function recordSubscriptionFeedTitles(updates) {
 
 export async function getVideoMetadataCacheSize() {
   // A linked legacy file keeps the cache beside its target. The legacy file
-  // itself stays until the cache is cleared.
+  // itself stays until the start after its import.
   const { filename, legacy } = desktopDatastorePaths(app.getPath('userData'), 'video-metadata-cache')
   const sizes = await Promise.all([filename, `${filename}-wal`, `${filename}-shm`, legacy].map(async path => {
     try {

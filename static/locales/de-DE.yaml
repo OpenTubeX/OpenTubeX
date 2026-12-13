@@ -147,6 +147,7 @@ Home Page:
   Hide saved videos description: "Gespeicherte Videos fließen weiterhin in deine Empfehlungen ein."
   Hide music: "Musik ausblenden"
   Hide music description: "Blendet Songs und Musikvideos aus, auch solche, die YouTube dir wegen deines Hörverlaufs in YouTube Music vorschlägt."
+  Hide music in recommendations description: "Blendet Songs und Musikvideos aus. Musik, die du angesehen oder gespeichert hast, beeinflusst deine Empfehlungen nicht mehr."
   Related to: "Ähnlich wie {title}"
   More from: "Mehr von {channel}"
   Matches interest: "Passend zu deinem Interesse an {topic}"
@@ -526,6 +527,7 @@ Removed Videos:
 History:
   From Date: 'Von'
   To Date: 'Bis'
+  Any Date: 'Beliebiges Datum'
   Channel Filter: 'Kanal'
   All Channels: 'Alle Kanäle'
   Clear Filters: 'Filter zurücksetzen'
@@ -669,6 +671,17 @@ Settings:
     Quick Bookmark: "Schnell-Lesezeichen"
     Availability Hint: "Aktionen werden nur bei Videos angezeigt, für die sie verfügbar sind."
     Disabled: "(deaktiviert)"
+  Mini Player Controls:
+    Title: "Mini-Player"
+    Customize: "Mini-Player anpassen"
+    Add Button: "Schaltfläche hinzufügen"
+    Play and Pause: "Wiedergabe und Pause"
+    Video Title: "Videotitel"
+    Title and Channel: "Titel und Kanal"
+    Desktop Hint: "Die Schaltflächen erscheinen in dieser Reihenfolge unten im Mini-Player."
+    Mobile Hint: "Wische den Mini-Player nach oben, um zum Video zurückzukehren, oder zur Seite, um das nächste oder vorherige Video abzuspielen."
+    Desktop Mini Player: "Mini-Player auf dem Desktop"
+    Mobile Mini Player: "Mini-Player auf Mobilgeräten"
   Subscription Tabs:
     Title: Abo-Registerkarten
     Hint: Ändere die Reihenfolge der Registerkarten auf der Abos-Seite. Ausgeblendete Registerkarten behalten ihren Platz, falls du sie wieder einblendest.
@@ -699,6 +712,9 @@ Settings:
     Providers: Anbieter
     System: System
   General Settings:
+    Open Profile List First:
+      Label: Zuerst die Profilliste öffnen
+      Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.
     Sections:
       Startup and Tabs: Start und Tabs
       Language and Region: Sprache und Region
@@ -750,6 +766,11 @@ Settings:
       All Labels: Alle anzeigen
       Current Page Label: Nur aktuelle Seite
       No Labels: Ausblenden (kompakte Leiste)
+      Phone History Buttons:
+        Phone History Buttons: Zurück- und Vorwärtspfeile
+        Hidden: Ausgeblendet
+        Forward Only: Nur Vorwärts
+        Back and Forward: Zurück und Vorwärts
       Show Active Subscriptions: Aktive Abos in der Seitenleiste anzeigen
       Navigation: Navigation
       Customize Navigation: Navigation anpassen
@@ -809,7 +830,9 @@ Settings:
       End: Ende
       Hidden: Versteckt
       Blur: Unschärfe
-    Show Thumbnail Previews: Animierte Vorschaubilder anzeigen
+    Thumbnail Previews: Videovorschau
+    Animated Previews: Animierte Vorschau
+    Play Videos: Videos abspielen
     Region for Trending: Region für Trends
         #! List countries
     Check for Updates: Auf Updates prüfen
@@ -943,7 +966,6 @@ Settings:
       Tab Loading Indicator: Tab-Ladeanzeige
       Bar: Balken
       Dot: Punkt (klassisch)
-    Compact Mobile Mini Player: "Kompakter mobiler Mini-Player"
     Always Show Mobile Search Bar: "Mobile Suchleiste immer anzeigen"
     Theme Settings: Farbschema
     Theme and Colors: Design und Farben
@@ -1424,6 +1446,7 @@ Settings:
     Fast-Forward / Rewind Interval: Intervall für Vor-/Zurückspulen
     Scroll Playback Rate Over Video Player: Abspielgeschwindigkeit durch Scrollen ändern
     Video Playback Rate Interval: "Schritte der Wiedergabegeschwindigkeit"
+    Video Volume Interval: "Lautstärkeschritte"
     Max Video Playback Rate: "Maximale Wiedergabegeschwindigkeit"
     Skip Silence: Stille überspringen
     Enable DLNA Casting: "DLNA-Casting aktivieren"
@@ -1459,6 +1482,7 @@ Settings:
     Switch to Audio in Background: Im Hintergrund zu Audioformaten wechseln
     Ignore Headphone Controls: Kopfhörersteuerung ignorieren
     Skip by Scrolling Over Video Player: Überspringen durch Scrollen
+    Navigation Keys Follow Focus: Navigationstasten folgen dem Fokus
     Multiply Seek Interval by Playback Rate: "Bei höherer Geschwindigkeit weiter springen"
     Show Playback Rate Adjusted Timestamp: "An Wiedergabegeschwindigkeit angepasste Zeiten anzeigen"
     Autoplay Interruption Timer: Abbruch-Timer für Automatische Wiedergabe
@@ -1552,6 +1576,8 @@ Settings:
       Other Platforms: Andere Plattformen
       Enable Twitch Page: Twitch-Seite aktivieren
       Notify When Live: Benachrichtigen, wenn gefolgte Twitch-Kanäle live gehen
+      PeerTube Search Server: PeerTube-Suchserver
+      Invalid PeerTube Search Server: Gib die Adresse einer PeerTube-Instanz oder eines Suchindex ein.
       Auto Refresh Interval: Automatisches Aktualisierungsintervall für andere Plattformen
     Show New Content Indicators: Markierungen für neue Inhalte anzeigen
     Pin Header While Scrolling: Seitenkopf beim Scrollen anheften
@@ -1578,6 +1604,7 @@ Settings:
     Faster Subscription Refresh: Schnellere Abo-Aktualisierung
     Save Channel Data: "Kanaldaten speichern"
     Index Subscribed Channels: Abonnierte Kanäle im Hintergrund speichern
+    Index Subscribed Channels Progress: "Vollständig gespeicherte Kanäle: {saved} von {total}"
     Notify About Inactive Channels: Über Kanäle ohne Uploads benachrichtigen
     Show Collaborations From Other Channels: Collabs anderer Kanäle anzeigen
   Privacy Settings:
@@ -1647,6 +1674,11 @@ Settings:
     Clear Download History Confirmation: Alle abgeschlossenen Downloadverlaufseinträge löschen?
     Download Files Stay On Disk: Heruntergeladene Dateien bleiben auf der Festplatte, werden aber nicht mehr auf der Downloads-Seite angezeigt.
     Clear Records: Einträge löschen
+    Unfinished Downloads: Unfertige Downloads
+    Unfinished Downloads Description: Teildateien von wartenden, pausierten, laufenden und fehlgeschlagenen Downloads. Fehlgeschlagene Downloads behalten ihre Dateien, damit ein erneuter Versuch dort weitermachen kann, wo er aufgehört hat.
+    Delete Partial Files: Teildateien löschen
+    Delete Partial Files Confirmation: Teildateien fehlgeschlagener Downloads löschen?
+    Delete Partial Files Effect: Fehlgeschlagene Downloads bleiben auf der Downloads-Seite und beginnen beim erneuten Versuch von vorn. Downloads in der Warteschlange, pausierte und laufende Downloads behalten ihre Dateien.
     Replaceable Caches: "Temporäre Daten"
     Application Caches: Anwendungscaches
     Browser Caches: Browser-Caches
@@ -1656,6 +1688,9 @@ Settings:
     Included In App Data: In den oben angezeigten Anwendungsdaten enthalten
     Browser Runtime Data: Browser-Laufzeitdaten
     Browser Runtime Data Hint: Sitzungs- und lokaler Speicher, Cookies, Datenschutz- und Netzwerkstatus sowie Absturzdateien von Chromium.
+    Download Tools: Download-Werkzeuge
+    Download Tools Hint: yt-dlp, Python und FFmpeg, die Downloads und die Wiedergabe über yt-dlp benötigen. OpenTubeX entpackt sie aus der App.
+    WebView Data Hint: Datenbanken, lokaler Speicher und Cookies der WebView, einschließlich des Abo-Caches.
     Subscription Feed Cache: Abo- und Feed-Cache
     Subscription Feed Cache Description: Speichert abgerufene Abo-Videos, Shorts, Livestreams und Beiträge. OpenTubeX erstellt den Cache bei der nächsten Feed-Aktualisierung neu.
     Clear Subscription Feed Cache: Abo- und Feed-Cache leeren
@@ -1709,6 +1744,8 @@ Settings:
     Other User Data: Andere Benutzerdaten
     Other Profile Files: Andere Profildateien
     Other Profile Files Hint: Sicherungen, temporäre Dateien und Profileinträge, die OpenTubeX noch nicht erkennt.
+    Other App Files: Andere App-Dateien
+    Other App Files Hint: App-Einstellungen, Ergebnisse von Hintergrundaktualisierungen und andere Dateien, die OpenTubeX nicht einzeln aufführt.
     Subscriptions And Profiles: Abos und Profile
     Subscriptions And Profiles Description: Speichert abonnierte Kanäle, Profilnamen und Profilzugehörigkeiten.
     Subscriptions And Profiles Effect: Alle Abos und zusätzlichen Profile werden dauerhaft gelöscht. Feed-Cache-Daten werden ebenfalls gelöscht.
@@ -3088,8 +3125,6 @@ Video:
     Autoplay is off: Automatische Wiedergabe ist ausgeschaltet
     Autoplay is on: Automatische Wiedergabe ist eingeschaltet
     Scroll Mini Player:
-      Collapse Controls: "Steuerung einklappen"
-      Expand Controls: "Steuerung ausklappen"
       Back to Top: Zurück nach oben
       Return to Video Tab: Zum Video-Tab zurückkehren
       Hide: Mini-Player ausblenden
@@ -3182,6 +3217,7 @@ Video:
   PaidContent: 'Dieses Video ist kostenpflichtig.'
   PaidContentRegionRestricted: 'Dieses Video ist kostenpflichtig, und YouTube bietet es in deinem Land nicht an.'
   PaidContentAvailableIn: 'Dieses Video ist kostenpflichtig, und YouTube bietet es nur in folgenden Ländern an: {countries}.'
+  PaidContentTrailer: "Du siehst den Trailer"
   Configure Restricted Playback Cookies Hint: "Konfiguriere Cookies unter Einstellungen → Erweitert → Externe Software → yt-dlp-Cookies."
   Try With Configured Cookies: Mit konfigurierten Cookies versuchen
   Restricted Playback Authentication Failed Template: 'yt-dlp konnte mit den konfigurierten Cookies nicht auf dieses Video zugreifen: {error}'
@@ -3586,7 +3622,7 @@ Tooltips:
     Earn Channel Points: "Meldet Twitch jede Minute den Livestream, den du ansiehst, außer in Inkognito-Tabs, damit du Kanalpunkte sammelst, Serien hältst und Boni erhältst."
   General Settings:
     Translate Automatically: "Jede Übersetzung ist eine Anfrage an YouTube. Automatisches Übersetzen sendet deutlich mehr davon, wodurch YouTube Anfragen von deiner Verbindung eher vorübergehend einschränkt."
-    Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten oder Herzen bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
+    Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt oder einer 1, 10, 100 oder mehr Likes erreicht. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten, Herzen oder Likes bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
     Preferred Video Codec: |
       Auto bevorzugt Codecs, die dein Gerät per Hardware decodieren kann.
       AV1: die beste Qualität bei geringstem Datenverbrauch, aber nicht jedes Video bietet ihn an. Ohne Hardware-Decodierung kann er den Akku belasten oder Bilder auslassen.
@@ -3603,7 +3639,7 @@ Tooltips:
     Use AI Translation Completions: Füllt Lücken in den von Menschen erstellten Übersetzungen mit KI-generiertem Text. Menschliche Übersetzungen haben immer Vorrang.
     Playback Engine: Legt fest, welche Engine die Videostreams ermittelt. yt-dlp muss verfügbar sein, wenn es ausgewählt ist.
     Thumbnail Preference: Alle Vorschaubilder in OpenTubeX werden verpixelt, versteckt oder durch ein Einzelbild aus dem Video ersetzt, anstatt das Standard-Vorschaubild anzuzeigen.
-    Show Thumbnail Previews: Zeigt animierte Vorschaubilder, wenn du den Mauszeiger über ein Videovorschaubild bewegst.
+    Thumbnail Previews: Bewege den Mauszeiger über ein Vorschaubild. Die Vorschau läuft ohne Ton und erscheint nicht im Wiedergabeverlauf.
     Invidious Instance: Die Invidious-Instanz, mit der sich OpenTubeX für API-Aufrufe verbinden wird. Änderungen an dieser Einstellung gelten nur für das aktuelle Fenster, es sei denn, du legst diese Instanz als Standard fest.
     Invidious Instance Credentials: "Nur nötig, wenn die Instanz einen Benutzernamen und ein Passwort verlangt. Sie werden nur auf diesem Gerät gespeichert und nur an diese Instanz gesendet."
     Fallback to Non-Preferred Backend on Failure: Wenn deine bevorzugte API ein Problem hat, wird OpenTubeX automatisch versuchen, deine nicht-bevorzugte API als Ausweichmethode zu verwenden, wenn sie aktiviert ist.
@@ -3650,6 +3686,7 @@ Tooltips:
     RSS Feeds Auto Refresh Interval: Wie oft OpenTubeX deine RSS-Feeds automatisch aktualisiert, während die App geöffnet ist.
     Platforms Auto Refresh Interval: Wie oft OpenTubeX die Kanäle, denen du auf anderen Plattformen folgst, automatisch aktualisiert, während die App geöffnet ist.
     Enable Twitch Page: "Fügt der Navigation und der Befehlspalette eine Twitch-Seite hinzu, um Kategorien und Livekanäle zu durchstöbern und Twitch zu durchsuchen."
+    PeerTube Search Server: "Die PeerTube-Instanz oder der Suchindex, der PeerTube für dich durchsucht, etwa die Instanz, die du nutzt. Lass das Feld leer, um mit SepiaSearch zu suchen, dem instanzübergreifenden Suchindex."
     Twitch Notify When Live: "Benachrichtigt dich, wenn ein gefolgter Twitch-Kanal live geht. Prüft alle paar Minuten, solange die App offen ist, und bei geschlossener App, wenn Hintergrund-Aktualisierungen aktiv sind."
     Refresh Subscriptions While App Is Closed: "Aktualisiert Feeds im Hintergrund. Am Desktop bleibt OpenTubeX bis zum Beenden im Infobereich; auf Android entscheidet das System, wann."
     Notify About New Uploads: "Zeigt auf diesem Gerät Systembenachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
@@ -3670,6 +3707,7 @@ Tooltips:
     Use Quick Playback Speed Bar: Zeigt in den Player-Steuerelementen auf der rechten Seite eine schnelle Wiedergabegeschwindigkeitsleiste an. Wenn das manuelle Speichern der kanalbezogenen Wiedergabegeschwindigkeit aktiviert ist, enthält die Leiste außerdem die Schaltfläche, um die Geschwindigkeit für den aktuellen Kanal zu speichern.
     Scroll Playback Rate Over Video Player: Während sich der Cursor über dem Video befindet, halte die Strg-Taste (Befehlstaste auf dem Mac) gedrückt und bewege das Mausrad vorwärts oder rückwärts, um die Abspielgeschwindigkeit zu steuern. Halte die Strg-Taste (Befehlstaste auf dem Mac) gedrückt und klicke mit der linken Maustaste, um schnell zur Standard-Wiedergabegeschwindigkeit zurückzukehren (1x, sofern sie nicht in den Einstellungen geändert wurde).
     Skip by Scrolling Over Video Player: Verwende das Scrollrad, um durch das Video zu springen, MPV-Stil.
+    Navigation Keys Follow Focus: Navigationstasten wie die Pfeiltasten steuern den Player, bis du außerhalb davon klickst, zum Beispiel in die Kommentare. Danach scrollen sie die Seite, bis du wieder auf den Player klickst.
     Multiply Seek Interval by Playback Rate: Wenn aktiviert, werden Sprungintervalle (Pfeiltasten und J/L) mit der aktuellen Wiedergabegeschwindigkeit multipliziert. Wenn deaktiviert, bleiben die Sprungintervalle unabhängig von der Wiedergabegeschwindigkeit konstant.
     Show Playback Rate Adjusted Timestamp: Wenn aktiviert und die Wiedergabegeschwindigkeit nicht 1x ist, zeigt der Player nach der normalen Zeitanzeige zusätzliche angepasste Zeitstempel in Klammern an.
     Hold to Speed Up: Halte die Leertaste oder die linke Maustaste über dem Player gedrückt, um die aktuelle Wiedergabegeschwindigkeit vorübergehend mit dem gewählten Wert zu multiplizieren.
@@ -3696,6 +3734,7 @@ Tooltips:
     Pause When Muted: >-
       Pausiert das Video, wenn du es stummschaltest oder die Lautstärke auf 0 stellst, und setzt es fort, sobald du die
       Lautstärke wieder erhöhst. Unter Android und iOS gilt das auch für die Medienlautstärke des Geräts.
+    Video Volume Interval: "Wie stark sich die Lautstärke bei jedem Druck auf die Pfeiltaste nach oben oder unten oder bei jedem Scrollen zum Ändern der Lautstärke ändert."
     Rewind on Resume: Springt beim Fortsetzen eines pausierten Videos um so viele Sekunden zurück, damit du die letzten Momente noch einmal siehst. Bei 0 ist die Funktion deaktiviert.
     Minimum Pause Before Rewinding: Spult nur zurück, wenn das Video mindestens so lange pausiert war. Bei 0 wird nach jeder Pause zurückgespult.
     Continue Playback When Screen Is Locked: >-
@@ -4060,11 +4099,11 @@ Restart Confirmation:
 Older Version Changes:
   Title: Änderungen aus einer älteren Version
   Message: Änderungen, die du in einer älteren Version von OpenTubeX vorgenommen hast, wurden in deine Bibliothek übernommen.
-  Detail: Wurde ein Eintrag in beiden Versionen geändert, wurde die Änderung aus der älteren Version übernommen. Eine Sicherung deiner vorherigen Bibliothek befindet sich in deinem Profilordner.
+  Backup: Jeder geänderte Teil deiner Bibliothek wurde vorher in deinem Profilordner gesichert.
 Library Format Changed:
   Title: Bibliothek in neues Format übertragen
   Message: Deine Bibliothek verwendet jetzt ein neues Speicherformat.
-  Detail: Ältere Versionen von OpenTubeX können deine Bibliothek weiterhin öffnen, zeigen sie aber so, wie sie vor diesem Update war. Änderungen, die du in einer älteren Version vornimmst, werden übernommen, sobald du zu dieser Version zurückkehrst.
+  Older Versions: Ältere Versionen von OpenTubeX können deine Bibliothek so öffnen, wie sie vor diesem Update war, bis du diese Version erneut startest. Danach wird ihre Kopie gelöscht, um Speicherplatz freizugeben.
 Find in page: Auf Seite suchen
 Previous match: Vorheriger Treffer
 Next match: Nächster Treffer
@@ -4358,6 +4397,36 @@ Downloads:
   Choose Folder: Ändern
   System Downloads Folder: Downloads-Ordner des Systems
   Processing: Verarbeitung läuft…
+  Activity:
+    Setting Up Tools: yt-dlp und FFmpeg werden eingerichtet…
+    Fetching Info: Videoinformationen werden abgerufen…
+    Solving Challenge: YouTube-Prüfung wird gelöst…
+    Retrying: Neuer Versuch nach einem Fehler (Versuch {attempt})…
+    Waiting: '{seconds} Sekunde Wartezeit… | {seconds} Sekunden Wartezeit…'
+    Downloading Video: Video wird heruntergeladen
+    Downloading Audio: Audio wird heruntergeladen
+    Merging: Video und Audio werden zusammengeführt…
+    Converting Audio: Audio wird umgewandelt…
+    Converting Video: Video wird umgewandelt…
+    Embedding Subtitles: Untertitel werden eingebettet…
+    Embedding Cover Art: Cover wird eingebettet…
+    Adding Metadata: Metadaten werden hinzugefügt…
+    Fetching Segments: SponsorBlock-Segmente werden abgerufen…
+    Removing Segments: Segmente werden entfernt…
+    Splitting Chapters: Wird in Kapitel aufgeteilt…
+    Converting Subtitles: Untertitel werden umgewandelt…
+    Converting Cover Art: Cover wird umgewandelt…
+    Joining Files: Dateien werden zusammengefügt…
+    Moving Files: Dateien werden verschoben…
+    Saving: Wird im Downloadordner gespeichert…
+    Fixing File: Mediendatei wird repariert…
+  Log:
+    Show: yt-dlp-Protokoll anzeigen
+    Title: yt-dlp-Protokoll
+    Loading: Protokoll wird geladen…
+    Empty: yt-dlp hat noch nichts ausgegeben.
+    Unavailable: Dieses Protokoll ist nicht mehr verfügbar. OpenTubeX behält Protokolle nur, bis es geschlossen wird.
+    Copied: Protokoll kopiert
   Queued: In Warteschlange
   Queued Position: 'Position in Warteschlange: {position}'
   Waiting for Unmetered Network: Wartet auf ein ungetaktetes Netzwerk
@@ -4482,6 +4551,14 @@ Color Picker:
   Invalid Color: Gib eine gültige Hexadezimalfarbe ein
   Clipboard Unavailable: Zwischenablage nicht verfügbar
   Saturation and Brightness: Sättigung und Helligkeit
+Date Picker:
+  Choose Month: Monat und Jahr auswählen
+  Previous Month: Vorheriger Monat
+  Next Month: Nächster Monat
+  Previous Year: Vorheriges Jahr
+  Next Year: Nächstes Jahr
+  Today: Heute
+  Clear: Löschen
 Maximize: Maximieren
 Restore: Wiederherstellen
 Close Window Confirmation:
@@ -4534,6 +4611,8 @@ Tutorial:
     Title: Seiten in Tabs geöffnet halten
     Description: Öffne mehrere Seiten gleichzeitig und wechsle zwischen ihnen, ohne deine Position zu verlieren.
   Profile Menu:
+    Gamepad Description: Wenn das Profilsymbol ausgewählt ist, drücke {profiles}, um das Profil zu wechseln, oder {settings} für die Schnelleinstellungen, Downloads und alle weiteren Einstellungen.
+    Profile First Description: Wähle das Profilsymbol aus, um das Profil zu wechseln. Klicke mit der rechten Maustaste darauf oder halte es gedrückt, um zu den Schnelleinstellungen, Downloads und allen weiteren Einstellungen zu gelangen.
     Title: Einstellungen und Profile
     Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Mit einem Rechtsklick darauf wechselst du das Profil.
     Touch Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Tippe lange darauf, um das Profil zu wechseln.
@@ -4773,6 +4852,7 @@ YouTube Account:
   Reply Posted: "Antwort veröffentlicht"
   "{author} replied to your comment": "{author} hat auf deinen Kommentar geantwortet"
   "{author} hearted your comment": "{author} hat deinem Kommentar ein Herz gegeben"
+  Your comment got {count} likes: "Dein Kommentar hat {count} Like bekommen | Dein Kommentar hat {count} Likes bekommen"
   Comment Failed: "Kommentar konnte nicht veröffentlicht werden: {error}"
   Delete Comment: "Kommentar löschen"
   Delete Comment Confirmation: "Deinen Kommentar auf YouTube löschen?"

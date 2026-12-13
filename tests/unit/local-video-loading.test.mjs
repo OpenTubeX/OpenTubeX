@@ -35,7 +35,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [], pageSignatureTimestamp } = {}) {
+function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [], pageSignatureTimestamp, embeddedInfo = null } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -69,9 +69,12 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
         // The page's player script, which can be a variant of the loaded one
         ytConfig: pageSignatureTimestamp === undefined ? undefined : { STS: pageSignatureTimestamp },
         playerResponse: embeddedPlayer ? playerResponse : undefined,
-        nextResponse: embeddedNext ? {} : undefined
+        nextResponse: embeddedNext ? {} : undefined,
+        fromWatchPage: true
       }
     },
+    // None of these video IDs belongs to a post
+    getLocalPostIdOfVideoId: async () => null,
     isDirectPlayerEnabled: () => true,
     // The setting that plays every such video with the account is off
     store: { getters: { getBuiltInStreams: builtInStreams, getShowFamilyFriendlyOnly: familyFriendlyOnly, getYouTubeAccountPlayback: false } },
@@ -125,9 +128,17 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     Utils,
     YT,
     ClientType,
-    createInnertube: async () => ipBlockedWatchPage
-      ? { session: { ...session, player: await createPlayer() } }
-      : assert.fail('Unexpected fallback'),
+    createInnertube: async () => {
+      if (embeddedInfo) {
+        return {
+          session: { ...session, context: { client: { clientName: 'WEB_EMBEDDED_PLAYER', clientVersion: 'test', osName: 'Linux', osVersion: 'test' } } },
+          getBasicInfo: async () => embeddedInfo,
+        }
+      }
+      return ipBlockedWatchPage
+        ? { session: { ...session, player: await createPlayer() } }
+        : assert.fail('Unexpected fallback')
+    },
     Response,
     console,
   }
@@ -585,6 +596,31 @@ test('a paid video says whether YouTube offers it in the viewer\'s country', asy
   const offered = await loader({ playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch' }, microformat }).load('testVideo01')
   assert.equal(offered.paidContent, 'offered')
 
+  // Where YouTube offers it, it can send a trailer, which plays in place of the video
+  const trailer = {
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: 'trailer0001', lengthSeconds: '90' },
+    streamingData: { formats: [], adaptiveFormats: [] },
+  }
+  const withTrailer = await loader({
+    playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch', errorScreen: { ypcTrailerRenderer: { unserializedPlayerResponse: trailer } } },
+    microformat,
+  }).load('testVideo01')
+  assert.equal(withTrailer.info.playability_status.status, 'OK')
+  assert.equal(withTrailer.info.basic_info.duration, 90)
+  assert.equal(withTrailer.paidTrailer, 'offered')
+  assert.deepEqual(withTrailer.availableCountries, ['FR'])
+
+  // An age-restricted trailer plays through the embedded player, and is still the trailer
+  const embeddedTrailer = new YT.VideoInfo([{ data: trailer }], {}, 'cpn')
+  const ageRestrictedTrailer = await loader({
+    playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch', errorScreen: { ypcTrailerRenderer: {} } },
+    microformat,
+    embeddedInfo: embeddedTrailer,
+  }).load('testVideo01')
+  assert.equal(ageRestrictedTrailer.info.playability_status.status, 'OK')
+  assert.equal(ageRestrictedTrailer.paidTrailer, 'offered')
+
   const free = await loader({ playability: notOffered, microformat: { playerMicroformatRenderer: { availableCountries: ['FR'] } } }).load('testVideo01')
   assert.equal(free.paidContent, null)
 })
@@ -888,6 +924,11 @@ test('reuses a recent visionOS response with the validity its streams have left'
   const requested = []
   const dependencies = {
     visionOsStreamsCache: new Map(),
+    sessionStorage: { removeItem() {} },
+    WATCH_NEXT_REFUSED_KEY: 'refused',
+    clearMediaPrefixCache() {},
+    spareVisitorData: null,
+    lastWatchPageClient: null,
     VISIONOS_STREAMS_REUSE_MS: 10 * 60 * 1000,
     VISIONOS_STREAMS_CACHE_SIZE: 8,
     isVisionOsStreamsEnabled: () => true,
@@ -896,9 +937,9 @@ test('reuses a recent visionOS response with the validity its streams have left'
       return videoId === 'refusedVid1' ? null : { data: visionOsResponse, session: {}, receivedAt: Date.now() }
     },
   }
-  const { getVisionOsStreams, getVisionOsStreamsData } = compileFunction(
-    `${['rememberVisionOsStreams', 'getVisionOsStreams', 'getVisionOsStreamsData'].map(functionSource).join('\n')}
-return { getVisionOsStreams, getVisionOsStreamsData }`,
+  const { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState } = compileFunction(
+    `${['rememberVisionOsStreams', 'getVisionOsStreams', 'getVisionOsStreamsData', 'forgetLocalApiIpAddressState'].map(functionSource).join('\n')}
+return { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState }`,
     Object.keys(dependencies)
   )(...Object.values(dependencies))
 
@@ -915,6 +956,12 @@ return { getVisionOsStreams, getVisionOsStreamsData }`,
   t.mock.timers.tick(10 * 60 * 1000)
   await getVisionOsStreams('testVideo01')
   assert.equal(requested.filter(videoId => videoId === 'testVideo01').length, 2)
+
+  const preview = getVisionOsStreams('previewVid1', new AbortController().signal)
+  forgetLocalApiIpAddressState()
+  await preview
+  await getVisionOsStreams('previewVid1')
+  assert.equal(requested.filter(id => id === 'previewVid1').length, 2, 'Watch requests fresh streams after IP recovery')
 })
 
 test('holds the streams back for the prerolls of the WEB ad slots and the TV ad placements', () => {

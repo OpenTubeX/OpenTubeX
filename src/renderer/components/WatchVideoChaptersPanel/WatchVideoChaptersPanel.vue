@@ -34,6 +34,7 @@
       :current-chapter-index="currentChapterIndex"
       :fallback-thumbnail="fallbackThumbnail"
       :looped-chapter-index="loopedChapterIndex"
+      themed-sync-button
       @copy-timestamp="emit('copy-timestamp', $event)"
       @loop-chapter="emit('loop-chapter', $event)"
       @timestamp-event="emit('timestamp-event', $event)"

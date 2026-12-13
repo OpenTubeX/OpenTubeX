@@ -85,7 +85,7 @@ test('open channel lists hear of a changed last upload even when a later part of
     DBChannelIndexHandlers: {
       async saveTab({ part }) {
         if (part > 0) throw new Error('Disk full')
-        return true
+        return { latestUploadChanged: true, completeChanged: false }
       },
     },
     BroadcastChannel: class {
@@ -124,7 +124,8 @@ test('saved tabs merge refreshes and pages, and a complete list removes deleted 
   assert.equal(channel.latestUploads.videos, now - 1000)
 
   // A refresh that shares no item with the saved ones leaves a gap, so the tab is no longer complete
-  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v9', now)], anchor: 'top', complete: false })
+  const gap = await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v9', now)], anchor: 'top', complete: false })
+  assert.equal(gap.completeChanged, true)
   assert.equal((await Index.getChannel('UCchannel')).channel.complete.videos, null)
 })
 
@@ -216,8 +217,8 @@ test('a premiere or stream takes its release date once it is out', async t => {
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('old', now - 5000), video('premiere', now + 60_000, { isUpcoming: true })], anchor: 'top', complete: false })
   const released = { channelId: 'UCchannel', tab: 'videos', items: [video('premiere', now - 1000), video('old', now - 4000)], anchor: 'top', complete: false }
   // Saves report a changed last upload, which lists of channels show
-  assert.equal(await Index.saveTab(released), true)
-  assert.equal(await Index.saveTab(released), false)
+  assert.equal((await Index.saveTab(released)).latestUploadChanged, true)
+  assert.equal((await Index.saveTab(released)).latestUploadChanged, false)
   const { channel, items } = await Index.getChannel('UCchannel')
   assert.equal(items.find(doc => doc.itemId === 'premiere').published, now - 1000)
   // Other dates stay as first saved, since relative ones move with each save
@@ -238,4 +239,100 @@ test('writes from windows are checked before the main process stores them', () =
   assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'home', items: [], anchor: 'top', complete: false }), false)
   assert.equal(channelIndex.isChannelIndexTabWrite({ channelId: 'UCchannel', tab: 'videos', items: [], anchor: 'top', complete: true, batch: '../x' }), false)
   assert.equal(channelIndex.isChannelIndexPlaylistWrite({ playlistId: 'PL1', channelId: null, videos: [null], complete: true }), false)
+})
+
+async function loadModule(path, names, context) {
+  const moduleSource = (await readFile(new URL(path, import.meta.url), 'utf8'))
+    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
+    .replaceAll(/^export (async function|function|const|class)/gm, '$1')
+  return vm.runInNewContext(`${moduleSource}\n({ ${names.join(', ')} })`, context)
+}
+
+const crawler = () => loadModule('../../src/renderer/helpers/channelIndexCrawler.js', ['walkChannelIndexTab', 'channelRequests'], {
+  ...channelIndex,
+  AbortController,
+  setTimeout: (...args) => setTimeout(...args),
+  clearTimeout: (...args) => clearTimeout(...args),
+})
+
+test('the background indexer saves a tab while it loads it, so an interrupted walk keeps its pages', async t => {
+  const Index = createIndex(t)
+  const { createIndexedTabWriter } = await loadModule('../../src/renderer/helpers/channelIndex.js', ['createIndexedTabWriter'], {
+    ...channelIndex,
+    DBChannelIndexHandlers: Index,
+    console: { error() {} },
+  })
+  const { walkChannelIndexTab } = await crawler()
+  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('gone')], anchor: 'top', complete: false })
+  const ids = Array.from({ length: 700 }, (_, index) => `v${String(700 - index).padStart(3, '0')}`)
+  const page = (start, failAt = null) => ({
+    items: ids.slice(start, start + 30).map(id => video(id)),
+    next: start + 30 >= ids.length
+      ? null
+      : async () => {
+        if (start + 30 === failAt) throw new Error('No response within 60 seconds')
+        return page(start + 30, failAt)
+      },
+  })
+  const walk = (failAt) => {
+    const save = createIndexedTabWriter('UCchannel', 'videos')
+    return walkChannelIndexTab({
+      first: async () => page(0, failAt),
+      known: new Set(),
+      wasComplete: false,
+      wait: async () => {},
+      save: async (items, complete) => assert.equal(await save(items, complete), true),
+    })
+  }
+
+  // The request for the 22nd page fails after 630 videos loaded, 30 of them since the last save
+  await assert.rejects(walk(630), /No response/)
+  assert.deepEqual(await tabOrder(Index), [...ids.slice(0, 630), 'gone'])
+  assert.equal((await Index.getChannel('UCchannel')).channel.complete.videos ?? null, null)
+
+  // The next walk saves the rest, and its last part removes the deleted video
+  assert.equal((await walk(null)).complete, true)
+  assert.deepEqual(await tabOrder(Index), ids)
+  assert.equal(typeof (await Index.getChannel('UCchannel')).channel.complete.videos, 'number')
+})
+
+test('a background indexer request that never answers fails the channel, and pages that only repeat end a tab', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { walkChannelIndexTab, channelRequests } = await crawler()
+  const requests = channelRequests(new AbortController().signal)
+  const stalled = requests.run(() => new Promise(() => {}))
+  t.mock.timers.tick(60_000)
+  await assert.rejects(stalled, /No response/)
+  // The channel's other requests stop too
+  assert.equal(requests.signal.aborted, true)
+
+  const saved = []
+  let requested = 0
+  const repeating = { items: [video('a'), video('b')], next: async () => { requested++; return repeating } }
+  const result = await walkChannelIndexTab({
+    first: async () => repeating,
+    known: new Set(),
+    wasComplete: false,
+    wait: async () => {},
+    save: async (items, complete) => { saved.push([Array.from(items, item => item.videoId), complete]) },
+  })
+  assert.equal(result.complete, false)
+  assert.equal(requested, 3)
+  assert.deepEqual(saved, [[['a', 'b'], false]])
+
+  // A tab that was complete saves its new items with the first saved ones,
+  // which places them without a gap
+  const known = Array.from({ length: 30 }, (_, index) => video(`known${index}`))
+  const fresh = Array.from({ length: 400 }, (_, index) => video(`new${index}`))
+  const pages = [...Array.from({ length: 14 }, (_, index) => fresh.slice(index * 30, index * 30 + 30)), known]
+  const page = index => ({ items: pages[index], next: async () => page(index + 1) })
+  const parts = []
+  await walkChannelIndexTab({
+    first: async () => page(0),
+    known: new Set(known.map(item => item.videoId)),
+    wasComplete: true,
+    wait: async () => {},
+    save: async (items, complete) => { parts.push([items.length, complete]) },
+  })
+  assert.deepEqual(parts, [[430, false]])
 })

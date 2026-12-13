@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Tallennetut videot vaikuttavat edelleen suosituksiisi.
   Hide music: "Piilota musiikki"
   Hide music description: "Piilottaa kappaleet ja musiikkivideot, myös ne, joita YouTube ehdottaa YouTube Musicin kuuntelusi perusteella."
+  Hide music in recommendations description: "Piilottaa kappaleet ja musiikkivideot. Katsomasi tai tallentamasi musiikki ei enää vaikuta suosituksiisi."
   Related to: "Liittyy videoon {title}"
   More from: "Lisää kanavalta {channel}"
   Matches interest: "Vastaa kiinnostustasi aiheeseen {topic}"
@@ -435,6 +436,7 @@ History:
   All Time: Koko ajalta
   Custom: Mukautettu
   History Older Than Days Removed: Yli päivän vanha katseluhistoria on poistettu | Yli {days} päivää vanha katseluhistoria on poistettu
+  Any Date: Mikä tahansa päivä
 Settings:
   Restart Required: 'Uudelleenkäynnistys vaaditaan'
   Experimental Badge: Kokeellinen
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "Pikakirjanmerkki"
     Availability Hint: "Toiminnot näkyvät vain videoissa, joihin ne soveltuvat."
     Disabled: "(poistettu käytöstä)"
+  Mini Player Controls:
+    Title: "Pienoissoitin"
+    Customize: "Muokkaa pienoissoitinta"
+    Add Button: "Lisää painike"
+    Play and Pause: "Toista ja keskeytä"
+    Video Title: "Videon nimi"
+    Title and Channel: "Nimi ja kanava"
+    Desktop Hint: "Painikkeet näkyvät tässä järjestyksessä pienoissoittimen alareunassa."
+    Mobile Hint: "Palaa videoon pyyhkäisemällä pienoissoitinta ylöspäin, tai toista seuraava tai edellinen video pyyhkäisemällä sivulle."
+    Desktop Mini Player: "Tietokoneen pienoissoitin"
+    Mobile Mini Player: "Mobiilin pienoissoitin"
   Quick Settings:
     Quick Settings: Pika-asetukset
     Customize Quick Settings: Mukauta pika-asetuksia
@@ -573,6 +586,9 @@ Settings:
       Disk: levytila
     Label: Suorituskyky
   General Settings:
+    Open Profile List First:
+      Label: Avaa ensin profiililuettelo
+      Description: Avaa pika-asetukset napsauttamalla profiilikuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
     Invidious Instance Username: 'Instanssin käyttäjänimi'
     Invidious Instance Password: 'Instanssin salasana'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: Navigointi
       Customize Navigation: Mukauta navigointia
       Add Item: Lisää kohde
+      Phone History Buttons:
+        Phone History Buttons: Takaisin- ja eteenpäin-painikkeet
+        Hidden: Piilotettu
+        Forward Only: Vain eteenpäin
+        Back and Forward: Takaisin ja eteenpäin
     Date Format: Päivämäärän muoto
     Time Format: Ajan muoto
     Language Default: Kielen oletus
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: Kielet, joita osaat lukea
     Playlist View Type:
       Playlist View Type: "Soittolistan asettelu"
-    Show Thumbnail Previews: Näytä pikkukuvien esikatselut
+    Thumbnail Previews: Pikkukuvien esikatselut
+    Animated Previews: Animoidut esikatselut
+    Play Videos: Toista videoita
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Lisäpainike pikkukuvissa"
       None: Ei mitään
@@ -802,7 +825,6 @@ Settings:
       Default: "Oletus"
       Comfortable: "Väljä"
     Playlist Thumbnail Size: "Soittolistan pikkukuvien koko"
-    Compact Mobile Mini Player: "Kompakti mobiiliminisoitin"
     Always Show Mobile Search Bar: "Näytä mobiilin hakupalkki aina"
     Frosted Glass Player UI: "Soittimen huurrelasitehosteinen käyttöliittymä"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "Vain himmennä"
     Click Scrollbar Track to Scroll: "Vieritä napsauttamalla vierityspalkkia"
   Player Settings:
+    Navigation Keys Follow Focus: "Siirtymisnäppäimet seuraavat kohdistusta"
+    Video Volume Interval: "Äänenvoimakkuuden askeleet"
     Rewind on Resume: "Kelaa taaksepäin jatkettaessa"
     Minimum Pause Before Rewinding: "Vähimmäistauko ennen kelausta"
     Mono Audio: 'Monoääni'
@@ -1386,6 +1410,11 @@ Settings:
     Clear Download History Confirmation: Tyhjennetäänkö kaikki valmistuneiden latausten tietueet?
     Download Files Stay On Disk: Ladatut tiedostot säilyvät levyllä, mutta ne eivät enää näy Lataukset-sivulla.
     Clear Records: Tyhjennä tietueet
+    Unfinished Downloads: Keskeneräiset lataukset
+    Unfinished Downloads Description: Jonossa olevien, keskeytettyjen, käynnissä olevien ja epäonnistuneiden latausten osittaiset tiedostot. Epäonnistuneet lataukset säilyttävät omansa, jotta uusi yritys voi jatkaa siitä, mihin se jäi.
+    Delete Partial Files: Poista osittaiset tiedostot
+    Delete Partial Files Confirmation: Poistetaanko epäonnistuneiden latausten osittaiset tiedostot?
+    Delete Partial Files Effect: Epäonnistuneet lataukset pysyvät Lataukset-sivulla ja alkavat alusta, kun niitä yritetään uudelleen. Jonossa olevat, keskeytetyt ja käynnissä olevat lataukset säilyttävät tiedostonsa.
     Replaceable Caches: "Väliaikaiset tiedot"
     Application Caches: Sovelluksen välimuistit
     Browser Caches: Selaimen välimuistit
@@ -1395,6 +1424,9 @@ Settings:
     Included In App Data: Sisältyy yllä näkyviin sovellustietoihin
     Browser Runtime Data: Selaimen ajonaikaiset tiedot
     Browser Runtime Data Hint: Chromiumin istunto- ja paikallinen tallennustila, evästeet, tietosuoja- ja verkkotila sekä kaatumistiedostot.
+    Download Tools: Lataustyökalut
+    Download Tools Hint: yt-dlp, Python ja FFmpeg, joita lataukset ja yt-dlp-toisto tarvitsevat. OpenTubeX purkaa ne sovelluksesta.
+    WebView Data Hint: WebViewin tietokannat, paikallinen tallennustila ja evästeet, mukaan lukien tilausten välimuisti.
     Subscription Feed Cache: Tilausten ja syötteiden välimuisti
     Subscription Feed Cache Description: Tallentaa haetut tilausvideot, Shorts-videot, suorat lähetykset ja julkaisut. OpenTubeX luo välimuistin uudelleen, kun syöte päivitetään seuraavan kerran.
     Clear Subscription Feed Cache: Tyhjennä tilausten ja syötteiden välimuisti
@@ -1443,6 +1475,8 @@ Settings:
     Other User Data: Muut käyttäjätiedot
     Other Profile Files: Muut profiilitiedostot
     Other Profile Files Hint: Varmuuskopiot, tilapäiset tiedostot ja profiilikohteet, joita OpenTubeX ei vielä tunnista.
+    Other App Files: Muut sovelluksen tiedostot
+    Other App Files Hint: Sovelluksen asetukset, taustapäivitysten tulokset ja muut tiedostot, joita OpenTubeX ei luettele erikseen.
     Subscriptions And Profiles: Tilaukset ja profiilit
     Subscriptions And Profiles Description: Tallentaa tilatut kanavat, profiilien nimet ja profiilien jäsenyydet.
     Subscriptions And Profiles Effect: Kaikki tilaukset ja lisäprofiilit poistetaan pysyvästi. Myös syötteen välimuisti tyhjennetään.
@@ -1484,6 +1518,8 @@ Settings:
       Other Platforms: Muut alustat
       Enable Twitch Page: Ota Twitch-sivu käyttöön
       Notify When Live: Ilmoita, kun seuratut Twitch-kanavat aloittavat suoratoiston
+      PeerTube Search Server: PeerTube-hakupalvelin
+      Invalid PeerTube Search Server: Anna PeerTube-instanssin tai hakuindeksin osoite.
       Auto Refresh Interval: Muiden alustojen automaattisen päivityksen aikaväli
     Track Removed Videos: Seuraa kadonneita videoita
     Notify About Removed Videos: Ilmoita kadonneista videoista
@@ -1492,6 +1528,7 @@ Settings:
     Check Older Videos: Tarkista vanhemmat videot
     Save Channel Data: "Tallenna kanavien tiedot"
     Index Subscribed Channels: Tallenna tilatut kanavat taustalla
+    Index Subscribed Channels Progress: "Kokonaan tallennetut kanavat: {saved}/{total}"
     Notify About Inactive Channels: Ilmoita kanavista, joilla ei ole latauksia
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"
@@ -2038,6 +2075,8 @@ Tutorial:
     Title: Pidä sivut auki välilehdissä
     Description: Avaa useita sivuja kerralla menettämättä kohtaa, jossa olit.
   Profile Menu:
+    Gamepad Description: Kun profiilikuvake on valittuna, vaihda profiilia painamalla {profiles} tai avaa pika-asetukset, lataukset ja kaikki asetukset painamalla {settings}.
+    Profile First Description: Vaihda profiilia valitsemalla profiilikuvake. Avaa pika-asetukset, lataukset ja kaikki asetukset napsauttamalla kuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
     Title: Asetukset ja profiilit
     Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia napsauttamalla sitä hiiren kakkospainikkeella.
     Touch Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia painamalla sitä pitkään.
@@ -2149,6 +2188,7 @@ Video:
   PaidContent: 'Tämän videon katsominen on maksullista.'
   PaidContentRegionRestricted: 'Tämän videon katsominen on maksullista, eikä YouTube tarjoa sitä maassasi.'
   PaidContentAvailableIn: 'Tämän videon katsominen on maksullista, ja YouTube tarjoaa sitä vain näissä maissa: {countries}.'
+  PaidContentTrailer: "Katsot traileria"
   Live videos cannot be marked as watched: 'Suoria lähetyksiä ja tulevia videoita voi merkitä katsotuiksi vasta niiden päätyttyä'
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'
@@ -2355,8 +2395,6 @@ Video:
     Hide: Piilota
     Show: Näytä
     Scroll Mini Player:
-      Collapse Controls: "Supista säätimet"
-      Expand Controls: "Laajenna säätimet"
       Back to Top: Takaisin ylös
       Return to Video Tab: Palaa videovälilehteen
       Hide: Piilota pienoissoitin
@@ -2810,7 +2848,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Jokainen käännös on pyyntö YouTubelle. Automaattinen kääntäminen lähettää niitä paljon enemmän, mikä tekee todennäköisemmäksi, että YouTube rajoittaa yhteytesi pyyntöjä tilapäisesti."
     Invidious Instance Credentials: 'Tarvitaan vain, jos instanssi pyytää käyttäjänimeä ja salasanaa. Ne tallennetaan vain tälle laitteelle ja lähetetään vain tälle instanssille.'
-    Reply Notifications: "OpenTubeX tarkistaa seuraamiesi kommenttien uudet vastaukset. Se kertoo myös, kun sisällöntuottaja antaa sydämen jollekin kommentillesi. Kommentti pysyy seurattavana, kunnes 30 päivää on kulunut ilman uusia vastauksia, sydämiä tai sitä, että avaat sen. Enintään 50 kommenttia pysyy seurattavana, joten useamman seuraaminen lopettaa pisimpään passiivisina olleiden seuraamisen. Seuraa mitä tahansa kommenttia sen vieressä olevalla kellopainikkeella."
+    Reply Notifications: "OpenTubeX tarkistaa seuraamiesi kommenttien uudet vastaukset. Se kertoo myös, kun sisällöntuottaja antaa sydämen jollekin kommentillesi tai kun jokin niistä saavuttaa 1, 10, 100 tai useamman tykkäyksen. Kommentti pysyy seurattavana, kunnes 30 päivää on kulunut ilman uusia vastauksia, sydämiä, tykkäyksiä tai sitä, että avaat sen. Enintään 50 kommenttia pysyy seurattavana, joten useamman seuraaminen lopettaa pisimpään passiivisina olleiden seuraamisen. Seuraa mitä tahansa kommenttia sen vieressä olevalla kellopainikkeella."
     Built-in Streams: |
       Automaattinen toistaa useimmat videot YouTuben visionOS-asiakasohjelman kautta, joka käynnistyy nopeammin ja tukee automaattista laatua. Suorat lähetykset ja videot, joita se ei voi toistaa, käyttävät SABRia.
       Vain SABR käyttää aina YouTuben verkkoasiakasohjelmaa, joka käynnistyy hitaammin eikä tue automaattista laatua.
@@ -2836,7 +2874,7 @@ Tooltips:
       ”Koko sovelluksessa” näyttää myös kanavien nimet ja kuvaukset niiden alkuperäisellä kielellä.
       Liian monet pyynnöt, kuten videoiden nimien hakeminen luetteloihin, voivat tilapäisesti
       heikentää sovelluksen toimintavarmuutta.
-    Show Thumbnail Previews: Näytä animoitu esikatselu, kun osoitin viedään videon pikkukuvan päälle.
+    Thumbnail Previews: Vie osoitin pikkukuvan päälle nähdäksesi videon esikatselun. Esikatselut ovat äänettömiä eivätkä tallennu katseluhistoriaan.
     Startup Behavior: |
       Valitse, mitä OpenTubeX tekee käynnistyessään.
       Kaikkien välilehtien lataaminen palauttaa kaikki tallennetut välilehdet heti, mutta taustavälilehtien videoita ei toisteta automaattisesti.
@@ -2855,6 +2893,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:
+    Navigation Keys Follow Focus: "Siirtymisnäppäimet, kuten nuolinäppäimet, ohjaavat soitinta, kunnes napsautat sen ulkopuolelle, esimerkiksi kommentteihin. Sen jälkeen ne vierittävät sivua, kunnes napsautat soitinta uudelleen."
+    Video Volume Interval: "Kuinka paljon äänenvoimakkuus nousee tai laskee aina, kun painat ylä- tai alanuolinäppäintä tai vierität sen muuttamiseksi."
     Rewind on Resume: "Hyppää näin monta sekuntia taaksepäin, kun jatkat keskeytettyä videota, jotta näet viimeiset hetket uudelleen. Poista käytöstä asettamalla arvoksi 0."
     Minimum Pause Before Rewinding: "Kelaa taaksepäin vain, jos video oli keskeytettynä vähintään näin kauan. Aseta arvoksi 0, jos haluat kelata jokaisen tauon jälkeen."
     Normalize Loudness: 'Hiljentää videoita, jotka ovat useimpia kovempia, jotta äänenvoimakkuus ei hyppää videoiden välillä. Hiljaiset videot säilyttävät äänenvoimakkuutensa. Toimii vain paikallisella API:lla ladatuissa videoissa.'
@@ -2937,6 +2977,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Näyttää myös videot, jotka tilaamasi kanavat ovat tehneet yhdessä toisen, ne ladanneen kanavan kanssa. YouTube näyttää ne vain kanavan Etusivu-välilehdellä, joten videoiden päivitys tarkistaa enintään muutaman kanavan, ja uusien näkyminen voi kestää päivän tai kauemmin. Vain siellä näkyvät uusimmat yhteistyöt löytyvät, jotkin kanavat eivät näytä niitä lainkaan, ja niiden julkaisupäivät ovat likimääräisiä. Ei käytettävissä Invidious-rajapinnan kanssa."
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: "Lisää navigointiin ja komentopalettiin Twitch-sivun, jolla voit selata luokkia ja suoria kanavia sekä hakea Twitchistä."
+    PeerTube Search Server: PeerTube-instanssi tai hakuindeksi, joka hakee PeerTubesta puolestasi, kuten käyttämäsi instanssi. Jätä tyhjäksi, jos haluat hakea SepiaSearchilla, joka on useiden instanssien hakuindeksi.
     Twitch Notify When Live: "Ilmoittaa, kun seuraamasi Twitch-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein sovelluksen ollessa auki, ja suljettuna, jos taustapäivitykset ovat käytössä."
     Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
     Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.
@@ -3137,6 +3178,36 @@ Downloads:
   Folder Required: Ota lataukset käyttöön valitsemalla latauskansio.
   System Downloads Folder: Järjestelmän Lataukset-kansio
   Processing: Käsitellään…
+  Activity:
+    Setting Up Tools: 'Otetaan käyttöön yt-dlp ja FFmpeg…'
+    Fetching Info: 'Haetaan videon tietoja…'
+    Solving Challenge: 'Ratkaistaan YouTuben haastetta…'
+    Retrying: 'Yritetään uudelleen virheen jälkeen (yritys {attempt})…'
+    Waiting: 'Odotetaan {seconds} sekunti… | Odotetaan {seconds} sekuntia…'
+    Downloading Video: 'Ladataan videota'
+    Downloading Audio: 'Ladataan ääntä'
+    Merging: 'Yhdistetään video ja ääni…'
+    Converting Audio: 'Muunnetaan ääntä…'
+    Converting Video: 'Muunnetaan videota…'
+    Embedding Subtitles: 'Upotetaan tekstityksiä…'
+    Embedding Cover Art: 'Upotetaan kansikuvaa…'
+    Adding Metadata: 'Lisätään metatietoja…'
+    Fetching Segments: 'Haetaan SponsorBlock-segmenttejä…'
+    Removing Segments: 'Poistetaan segmenttejä…'
+    Splitting Chapters: 'Jaetaan lukuihin…'
+    Converting Subtitles: 'Muunnetaan tekstityksiä…'
+    Converting Cover Art: 'Muunnetaan kansikuvaa…'
+    Joining Files: 'Yhdistetään tiedostoja…'
+    Moving Files: 'Siirretään tiedostoja…'
+    Saving: 'Tallennetaan latauskansioon…'
+    Fixing File: 'Korjataan mediatiedostoa…'
+  Log:
+    Show: 'Näytä yt-dlp-loki'
+    Title: 'yt-dlp-loki'
+    Loading: 'Ladataan lokia…'
+    Empty: 'yt-dlp ei ole vielä tulostanut mitään.'
+    Unavailable: 'Tämä loki ei ole enää saatavilla. OpenTubeX säilyttää lokit vain sulkeutumiseen asti.'
+    Copied: 'Loki kopioitu'
   Queued: Jonossa
   Queued Position: Jonossa sijalla {position}
   Paused: Keskeytetty
@@ -3332,11 +3403,11 @@ Installer:
 Older Version Changes:
   Title: "Muutokset vanhemmasta versiosta"
   Message: "OpenTubeX:n vanhemmassa versiossa tekemäsi muutokset otettiin käyttöön kirjastossasi."
-  Detail: "Jos kohdetta muutettiin molemmissa versioissa, vanhemman version muutos säilytettiin. Varmuuskopio aiemmasta kirjastostasi on profiilikansiossasi."
+  Backup: "Jokainen muuttunut kirjastosi osa varmuuskopioitiin ensin profiilikansioosi."
 Library Format Changed:
   Title: "Kirjasto siirrettiin uuteen muotoon"
   Message: "Kirjastosi käyttää nyt uutta tallennusmuotoa."
-  Detail: "OpenTubeX:n vanhemmat versiot voivat yhä avata kirjastosi, mutta ne näyttävät sen sellaisena kuin se oli ennen tätä päivitystä. Vanhemmassa versiossa tekemäsi muutokset lisätään, kun palaat tähän versioon."
+  Older Versions: "OpenTubeX:n vanhemmat versiot voivat avata kirjastosi sellaisena kuin se oli ennen tätä päivitystä, kunnes käynnistät tämän version uudelleen. Sen jälkeen niiden kopio poistetaan tilan vapauttamiseksi."
 Invidious Fallback Warning: "Tämä pyyntö ohittaa määrittämäsi Invidious-instanssin ja muodostaa yhteyden suoraan YouTubeen paljastaen IP-osoitteesi."
 Automatically unloaded to free memory: "Poistettu muistista automaattisesti muistin vapauttamiseksi"
 Home Widgets:
@@ -3499,6 +3570,7 @@ YouTube Account:
   Playlist Update Failed: "Soittolistan {playlistName} päivittäminen YouTubessa epäonnistui: {error}"
   "{author} replied to your comment": "{author} vastasi kommenttiisi"
   "{author} hearted your comment": "{author} antoi kommentillesi sydämen"
+  Your comment got {count} likes: "Kommenttisi sai {count} tykkäyksen | Kommenttisi sai {count} tykkäystä"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Hae Twitchistä"
@@ -3657,6 +3729,14 @@ Emote Picker:
   Search Results: 'Hakutulokset'
 Hashtag:
   Load Error: Tämän aihetunnisteen videoita ei voitu ladata.
+Date Picker:
+  Choose Month: Valitse kuukausi ja vuosi
+  Previous Month: Edellinen kuukausi
+  Next Month: Seuraava kuukausi
+  Previous Year: Edellinen vuosi
+  Next Year: Seuraava vuosi
+  Today: Tänään
+  Clear: Tyhjennä
 Restart Confirmation:
   Title: 'Käynnistetäänkö OpenTubeX uudelleen?'
   Message: 'Lataus on vielä käynnissä. Käynnistetäänkö OpenTubeX silti uudelleen? | Käynnissä olevia latauksia: {count}. Käynnistetäänkö OpenTubeX silti uudelleen?'

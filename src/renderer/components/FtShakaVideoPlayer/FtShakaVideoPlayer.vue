@@ -87,8 +87,7 @@
         scrollMiniPlayer: scrollMiniPlayerActive,
         scrollPinnedPlayer,
         mobileMiniBar: mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating),
-        mobileMiniBarCollapsed,
-        mobileMiniBarCompact: compactMobileMiniPlayer,
+        mobileMiniBarSingleRow,
         scrollMiniPlayerStashed,
         scrollMiniPlayerStashedRight: scrollMiniPlayerStashedSide === 'right',
         scrollMiniPlayerAnimating,
@@ -280,7 +279,11 @@
                 :aria-label="recommendation.title"
                 @click="handleDocumentClick"
               >
-                <span class="endedRecommendationThumbnail">
+                <span
+                  class="endedRecommendationThumbnail"
+                  @pointerenter="hoverPlayback.start($event, recommendation)"
+                  @pointerleave="hoverPlayback.stop"
+                >
                   <FtRetryImage
                     :class="{ blur: blurThumbnails }"
                     :src="recommendation.thumbnail"
@@ -538,6 +541,7 @@
             <ft-icon :icon="['fas', 'ellipsis-vertical']" />
           </button>
           <button
+            v-if="showShortsFullscreenButton"
             type="button"
             class="shortsTopControl"
             :aria-label="$t('KeyboardShortcutPrompt.Fullscreen')"
@@ -1850,13 +1854,13 @@
           :class="{
             mobileMiniBarMorphOverlay: scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating,
             mobileMiniBarDismissible: mobileMiniBarCanDismiss,
-            mobileMiniBarCompact: compactMobileMiniPlayer,
-            mobileMiniBarCollapsed,
+            mobileMiniBarSingleRow,
+            mobileMiniBarUntitled: !phoneMiniPlayerControls.includes('title'),
             mobileMiniBarRestoring: scrollMiniPlayerDragStyle
               ? scrollMiniPlayerActive
               : scrollMiniPlayerAnimating && !scrollMiniPlayerActive
           }"
-          :style="mobileMiniBarOverlayStyle"
+          :style="[mobileMiniBarOverlayStyle, { '--mobile-mini-buttons': phoneMiniPlayerButtons.length }]"
         >
           <div
             class="mobileMiniBarProgress"
@@ -1897,7 +1901,10 @@
               : $t('Video.Player.Scroll Mini Player.Back to Top')"
             @click.stop.prevent="scrollMiniScrollToTop"
           />
-          <div class="mobileMiniBarDetails">
+          <div
+            v-if="phoneMiniPlayerControls.includes('title')"
+            class="mobileMiniBarDetails"
+          >
             <span
               class="mobileMiniBarTitle"
               dir="auto"
@@ -1906,23 +1913,6 @@
               <span dir="auto">{{ channelName }}</span>
             </span>
           </div>
-          <button
-            v-if="compactMobileMiniPlayer"
-            type="button"
-            class="mobileMiniBarExpand"
-            :disabled="mobileMiniBarControlsDisabled"
-            :aria-label="mobileMiniBarExpanded ? $t('Video.Player.Scroll Mini Player.Collapse Controls') : $t('Video.Player.Scroll Mini Player.Expand Controls')"
-            :aria-expanded="mobileMiniBarExpanded"
-            @pointerdown.stop
-            @keydown="stopKeyExceptRemoteNavigation"
-            @click.stop.prevent="mobileMiniBarExpanded = !mobileMiniBarExpanded"
-          >
-            <ft-icon
-              :icon="['fas', 'angle-up']"
-              class="mobileMiniBarChevron"
-              aria-hidden="true"
-            />
-          </button>
           <button
             v-if="mobileMiniBarCanDismiss"
             type="button"
@@ -1941,66 +1931,37 @@
             @pointerdown.stop
             @keydown="stopKeyExceptRemoteNavigation"
           >
-            <button
-              v-if="!mobileMiniBarCollapsed && canSkipPrevious"
-              type="button"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="$t('Video.Previous')"
-              @click.stop.prevent="$emit('skip-to-prev')"
+            <template
+              v-for="control in phoneMiniPlayerButtons"
+              :key="control"
             >
-              <ft-icon
-                :icon="['fas', 'backward-step']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed"
-              type="button"
-              :disabled="mobileMiniBarSeekDisabled"
-              :aria-label="$t('Video.Player.Scroll Mini Player.Rewind 10 seconds')"
-              @click.stop.prevent="seekBySeconds(-10, false, false, false)"
-            >
-              <ft-icon
-                :icon="['fas', 'rewind-10']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              type="button"
-              class="mobileMiniBarPlayPause"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
-              @click.stop.prevent="scrollMiniTogglePlayPause"
-            >
-              <ft-icon
-                :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed"
-              type="button"
-              :disabled="mobileMiniBarSeekDisabled"
-              :aria-label="$t('Video.Player.Scroll Mini Player.Forward 10 seconds')"
-              @click.stop.prevent="seekBySeconds(10, false, false, false)"
-            >
-              <ft-icon
-                :icon="['fas', 'forward-10']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed && canSkipNext"
-              type="button"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="$t('Video.Next')"
-              @click.stop.prevent="$emit('skip-to-next')"
-            >
-              <ft-icon
-                :icon="['fas', 'forward-step']"
-                aria-hidden="true"
-              />
-            </button>
+              <button
+                v-if="control === 'playPause'"
+                type="button"
+                class="mobileMiniBarPlayPause"
+                :disabled="mobileMiniBarControlsDisabled"
+                :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
+                @click.stop.prevent="scrollMiniTogglePlayPause"
+              >
+                <ft-icon
+                  :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-else
+                type="button"
+                :class="`mobileMiniBar-${control}`"
+                :disabled="MINI_PLAYER_SEEK_BUTTONS.has(control) ? mobileMiniBarSeekDisabled : mobileMiniBarControlsDisabled"
+                :aria-label="getMiniPlayerButtonLabel(control)"
+                @click.stop.prevent="runMiniPlayerButton(control)"
+              >
+                <ft-icon
+                  :icon="MINI_PLAYER_BUTTONS[control].icon"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
           </div>
         </div>
       </Teleport>
@@ -2058,108 +2019,118 @@
         >
           <ft-icon :icon="['fas', 'xmark']" />
         </button>
-        <button
-          v-if="!scrollMiniPlayerStashed && canSkipPrevious"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniSkip scrollMiniSkipPrevious"
+        <span
+          v-if="!scrollMiniPlayerStashed && floatingMiniPlayerControls.includes('title')"
+          class="scrollMiniTitle"
           :class="{ isHidden: !scrollMiniPlayPauseVisible }"
-          :title="$t('Video.Previous')"
-          :aria-label="$t('Video.Previous')"
-          @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || $emit('skip-to-prev')"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
-        >
-          <ft-icon
-            :icon="['fas', 'backward-step']"
-            aria-hidden="true"
-          />
-        </button>
-        <button
+          dir="auto"
+        >{{ title }}</span>
+        <div
           v-if="!scrollMiniPlayerStashed"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniPlayPause"
-          :class="{ isHidden: !scrollMiniPlayPauseVisible, isPaused: scrollMiniIsPaused || playbackEnded }"
-          :title="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
-          @click.stop.prevent="scrollMiniTogglePlayPause"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
+          class="scrollMiniButtonRow"
         >
-          <ft-icon
-            :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
-            aria-hidden="true"
-          />
-        </button>
-        <button
-          v-if="!scrollMiniPlayerStashed && canSkipNext"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniSkip scrollMiniSkipNext"
-          :class="{ isHidden: !scrollMiniPlayPauseVisible }"
-          :title="$t('Video.Next')"
-          :aria-label="$t('Video.Next')"
-          @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || $emit('skip-to-next')"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
-        >
-          <ft-icon
-            :icon="['fas', 'forward-step']"
-            aria-hidden="true"
-          />
-        </button>
-        <!-- The volume updates without rendering the player again. -->
-        <LiveRegion>
+          <!-- Play/pause stays centered, with the buttons before and after it beside it. -->
           <div
-            v-if="!scrollMiniPlayerStashed"
-            class="scrollMiniVolume"
-            :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
-            @mouseenter="handleScrollMiniVolumeMouseEnter"
-            @mouseleave="handleScrollMiniVolumeMouseLeave"
-            @focusin="handleScrollMiniVolumeMouseEnter"
-            @focusout="handleScrollMiniVolumeMouseLeave"
+            v-for="group in floatingMiniPlayerButtonGroups"
+            :key="group.id"
+            class="scrollMiniButtons"
+            :class="`scrollMiniButtons-${group.id}`"
           >
-            <button
-              type="button"
-              :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-              class="scrollMiniVolumeIcon"
-              :title="$t('KeyboardShortcutPrompt.Mute')"
-              :aria-label="$t('KeyboardShortcutPrompt.Mute')"
-              :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
-              @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
-              @pointerdown.stop
-              @mousedown.stop.prevent
-            >
-              <ft-icon
-                :icon="scrollMiniVolumeIcon"
-                aria-hidden="true"
-              />
-            </button>
             <div
-              ref="scrollMiniVolumeTrack"
-              class="shaka-range-container scrollMiniVolumeTrack"
+              v-if="group.id === 'start' && floatingMiniPlayerControls.includes('volume')"
+              class="scrollMiniVolumeSlot"
             >
-              <input
-                type="range"
-                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-                class="shaka-range-element scrollMiniVolumeBar"
-                min="0"
-                max="100"
-                step="any"
-                :value="scrollMiniVolumePercent"
-                :aria-label="$t('Settings.Channel Settings.Volume')"
-                @input.stop="updateScrollMiniVolume"
-                @pointerdown.stop="handleScrollMiniVolumePointerDown"
-              >
+              <!-- The volume updates without rendering the player again. -->
+              <LiveRegion>
+                <div
+                  class="scrollMiniVolume"
+                  :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
+                  @mouseenter="handleScrollMiniVolumeMouseEnter"
+                  @mouseleave="handleScrollMiniVolumeMouseLeave"
+                  @focusin="handleScrollMiniVolumeMouseEnter"
+                  @focusout="handleScrollMiniVolumeMouseLeave"
+                >
+                  <button
+                    type="button"
+                    :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                    class="scrollMiniVolumeIcon"
+                    :title="$t('KeyboardShortcutPrompt.Mute')"
+                    :aria-label="$t('KeyboardShortcutPrompt.Mute')"
+                    :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
+                    @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
+                    @pointerdown.stop
+                    @mousedown.stop.prevent
+                  >
+                    <ft-icon
+                      :icon="scrollMiniVolumeIcon"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    :ref="setScrollMiniVolumeTrack"
+                    class="shaka-range-container scrollMiniVolumeTrack"
+                  >
+                    <input
+                      type="range"
+                      :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                      class="shaka-range-element scrollMiniVolumeBar"
+                      min="0"
+                      max="100"
+                      step="any"
+                      :value="scrollMiniVolumePercent"
+                      :aria-label="$t('Settings.Channel Settings.Volume')"
+                      @input.stop="updateScrollMiniVolume"
+                      @pointerdown.stop="handleScrollMiniVolumePointerDown"
+                    >
+                  </div>
+                </div>
+              </LiveRegion>
             </div>
+            <template
+              v-for="control in group.controls"
+              :key="control"
+            >
+              <button
+                v-if="control === 'playPause'"
+                type="button"
+                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                class="scrollMiniPlayPause"
+                :class="{ isHidden: !scrollMiniPlayPauseVisible, isPaused: scrollMiniIsPaused || playbackEnded }"
+                :title="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
+                @click.stop.prevent="scrollMiniTogglePlayPause"
+                @mouseenter="handleScrollMiniPlayPauseMouseEnter"
+                @focusin="handleScrollMiniPlayPauseMouseEnter"
+                @pointerdown.stop
+                @mousedown.stop.prevent
+              >
+                <ft-icon
+                  :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-else
+                type="button"
+                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                class="scrollMiniSkip"
+                :class="[`scrollMiniSkip-${control}`, { isHidden: !scrollMiniPlayPauseVisible }]"
+                :disabled="MINI_PLAYER_SEEK_BUTTONS.has(control) && mobileMiniBarSeekDisabled"
+                :title="getMiniPlayerButtonLabel(control)"
+                :aria-label="getMiniPlayerButtonLabel(control)"
+                @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || runMiniPlayerButton(control)"
+                @mouseenter="handleScrollMiniPlayPauseMouseEnter"
+                @focusin="handleScrollMiniPlayPauseMouseEnter"
+                @pointerdown.stop
+                @mousedown.stop.prevent
+              >
+                <ft-icon
+                  :icon="MINI_PLAYER_BUTTONS[control].icon"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
           </div>
-        </LiveRegion>
+        </div>
         <div
           v-if="!scrollMiniPlayerStashed && !mobileMiniBar"
           class="scrollMiniProgress"
@@ -2274,6 +2245,7 @@
 </template>
 
 <script setup>
+import { getMiniPlayerButtons, MINI_PLAYER_BUTTON_DEFINITIONS } from '../../helpers/miniPlayerControls'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { setupPhoneOptionsMenu } from '../../helpers/player/phoneOptionsMenu'
 import { CONTROL_BAR_MENUS, setupSubmenuScrolling } from '../../helpers/player/submenuScrolling'
@@ -2294,6 +2266,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
+import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import SponsorBlockSegmentEditor from '../WatchVideoSponsorBlock/SponsorBlockSegmentEditor.vue'
 import shaka from 'shaka-player'
@@ -2308,6 +2281,7 @@ import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
+import { bindMacFullscreen } from '../../helpers/player/macFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
 import { bindNativeCaptionTiming } from '../../helpers/player/nativeCaptionTiming'
 import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/player/iosMediaTransport'
@@ -2485,7 +2459,8 @@ import { AB_REPEAT_VALUE_CHANGE_ICON, useAbRepeat } from './opentubex/useAbRepea
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { useAmbientMode } from './opentubex/useAmbientMode'
 import { createDockedPanelMemory, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANEL_RESTORE_ORDER } from './opentubex/dockedPanels'
-import { NORMAL_PLAYBACK_RATE, getPlaybackRatePresets, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
+import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
+import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
@@ -3093,6 +3068,7 @@ watch(
     }
   }
 )
+const hoverPlayback = useThumbnailPlayback()
 const endedRecommendations = computed(() => props.endScreenRecommendations.map(video => ({
   ...video,
   title: preferOriginalRecommendationTitles.value
@@ -3190,6 +3166,7 @@ const seekBarTooltipLabels = new WeakMap()
 const hidePopularityGraph = computed(() => store.getters.getHidePopularityGraph)
 let iosFullscreenCleanup = null
 let androidFullscreenCleanup = null
+let macFullscreenCleanup = null
 let androidFullscreenEntering = false
 let androidFullscreenEntryCovered = false
 let iosCaptionsCleanup = null
@@ -4558,12 +4535,10 @@ const videoPlaybackRateInterval = computed(() => {
   return parseFloat(store.getters.getVideoPlaybackRateInterval)
 })
 
-watch([videoPlaybackRateInterval, maxVideoPlaybackRate], ([interval, maximum]) => {
+watch(maxVideoPlaybackRate, (maximum) => {
   configurePlayerControls(() => ui.configure({
     playbackRateSliderMax: maximum,
-    playbackRateSliderMin: interval,
-    playbackRateSliderStep: interval,
-    playbackRates: getPlaybackRatePresets(interval, maximum),
+    playbackRates: getPlaybackRatePresets(maximum),
   }))
 })
 
@@ -4598,6 +4573,15 @@ const screenshotQuality = computed(() => {
 /** @type {import('vue').ComputedRef<boolean>} */
 const videoVolumeMouseScroll = computed(() => {
   return !process.env.IS_CAPACITOR && store.getters.getVideoVolumeMouseScroll
+})
+
+/**
+ * Imported or synced settings aren't range-checked, so keep the step within the slider's range.
+ * @type {import('vue').ComputedRef<number>}
+ */
+const videoVolumeInterval = computed(() => {
+  const interval = store.getters.getVideoVolumeInterval
+  return Number.isFinite(interval) ? Math.min(25, Math.max(1, interval)) : 5
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -4967,14 +4951,9 @@ async function setupSponsorBlock() {
 /**
  * @param {number} currentTime
  */
-function skipSponsorBlockSegments(currentTime) {
-  const { autoSkip } = sponsorSkips.value
-
-  if (autoSkip.size === 0) {
-    return
-  }
-
-  // Check if we've left any unskipped segments - if so, re-enable auto-skip for them
+function releaseLeftUnskippedSponsorBlockSegments(currentTime) {
+  // Re-enable auto-skip for unskipped segments that playback has left and drop their toast.
+  // This runs while auto-skip is off too, as the toast would otherwise stay at 0s.
   for (const [uuid, range] of sponsorBlockDoNotSkipSegments) {
     const segment = sponsorBlockSegments.find(seg => seg.uuid === uuid)
     if (segment && !isSponsorBlockPointSegment(segment) &&
@@ -4982,6 +4961,19 @@ function skipSponsorBlockSegments(currentTime) {
       sponsorBlockDoNotSkipSegments.delete(uuid)
       removeSponsorBlockToast(uuid)
     }
+  }
+}
+
+/**
+ * @param {number} currentTime
+ */
+function skipSponsorBlockSegments(currentTime) {
+  releaseLeftUnskippedSponsorBlockSegments(currentTime)
+
+  const { autoSkip } = sponsorSkips.value
+
+  if (autoSkip.size === 0) {
+    return
   }
 
   const video_ = video.value
@@ -6220,9 +6212,10 @@ function applyUIConfiguration(firstTime) {
       // A second WebView lock races it and ignores portrait-only fullscreen.
       forceLandscapeOnFullscreen: !(process.env.IS_CAPACITOR && !process.env.IS_IOS),
       playbackRateSliderMax: maxVideoPlaybackRate.value,
-      playbackRateSliderMin: videoPlaybackRateInterval.value,
-      playbackRateSliderStep: videoPlaybackRateInterval.value,
-      playbackRates: getPlaybackRatePresets(videoPlaybackRateInterval.value, maxVideoPlaybackRate.value),
+      // The slider is finer than the interval, which the - and + buttons use.
+      playbackRateSliderMin: PLAYBACK_RATE_SLIDER_MIN,
+      playbackRateSliderStep: PLAYBACK_RATE_SLIDER_STEP,
+      playbackRates: getPlaybackRatePresets(maxVideoPlaybackRate.value),
       tapSeekDistance: defaultSkipInterval.value,
 
       // we have our own ones (shaka-player's ones are quite limited)
@@ -6445,7 +6438,8 @@ function isPlayerSurfaceTarget(target) {
 const mobileAdjustments = createMobilePlayerAdjustments({
   // iOS sets the device brightness, which has no override to hand back.
   systemBrightness: !process.env.IS_IOS,
-  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: videoPlaybackRateInterval.value }),
+  // Swipes adjust the speed like the slider.
+  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: PLAYBACK_RATE_SLIDER_STEP }),
   async read(action) {
     if (action === 'speed') {
       cancelTemporaryPlaybackRateHolds()
@@ -6494,7 +6488,8 @@ const pendingSeek = shallowRef(null)
  */
 let heldSeekKey = null
 // While a gesture or a held key seeks, the controls show only the seek bar,
-// and keep doing so afterwards until they hide or the viewer reveals them.
+// and keep doing so afterwards until they show again or the video pauses. Hiding
+// keeps the state, so that the other controls do not fade in while they fade out.
 const seekOnlyControls = ref(false)
 
 const {
@@ -6539,7 +6534,6 @@ const {
     seekBySeconds(target - video.value.currentTime, true, false, false)
   },
   commitPendingSeek,
-  isSeekOnlyControls: () => seekOnlyControls.value,
   showAllControls,
   isFullscreenActive: () => isNativeFullscreenActive() || androidRotationFullscreen,
   isFullscreenMetadataShown: () => showFullscreenMetadata.value,
@@ -6571,6 +6565,8 @@ const {
   adjustments: mobileAdjustments,
   miniPlayerDrag: {
     canDismiss: () => mobileMiniBarCanDismiss.value && !mobileMiniBarControlsDisabled.value,
+    canSkip: direction => (direction > 0 ? props.canSkipNext : props.canSkipPrevious) && !mobileMiniBarControlsDisabled.value,
+    skip: direction => emit(direction > 0 ? 'skip-to-next' : 'skip-to-prev'),
     dismiss: () => dismissCrossTabMiniPlayer(),
     dismissDuration: () => isReducedMotionEnabled() ? 0 : 140 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
     begin: (restoring, startTime) => beginScrollMiniPlayerDrag(restoring, startTime),
@@ -6602,16 +6598,16 @@ watch([
 ], ([time, showPreview]) => {
   if (time !== null) {
     seekOnlyControls.value = true
-  } else if (!shakaControlsShown.value || video.value?.paused) {
+  } else if (video.value?.paused) {
     // Paused controls stay shown, so bring back the play button right away.
     seekOnlyControls.value = false
   }
   ui?.getControls().dispatchEvent(new shaka.util.FakeEvent('seekpreviewchange', { time, showPreview }))
 })
 
-watch([shakaControlsShown, playerPaused], ([shown, paused]) => {
-  // Paused controls stay shown, so bring back the play button.
-  if ((!shown || paused) && seekPreviewTime.value === null) seekOnlyControls.value = false
+watch([shakaControlsShown, playerPaused], ([shown, paused], [wasShown]) => {
+  // Controls that show again, or stay shown while paused, show all of them.
+  if (((shown && !wasShown) || paused) && seekPreviewTime.value === null) seekOnlyControls.value = false
 })
 
 /**
@@ -7457,7 +7453,16 @@ let mediaSessionStopped = false
 // tab icon, is starting, so it may play without a mini player.
 let backgroundPlayRequested = false
 
+const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']
+// Whether the last click or focus was outside the video, such as in the
+// comments, which with navigationKeysFollowFocus gives the page its
+// navigation keys back. The panels docked over a full window video count as
+// outside it.
+let pageHasNavigationKeys = false
+
 watch(() => props.videoId, () => {
+  // A new video gets the keys, even though the click that opened it was on the page.
+  pageHasNavigationKeys = false
   sponsorBlockRequestGeneration++
   sponsorBlockLoadedVideoId = null
   sponsorBlockInfoLoading.value = false
@@ -7518,6 +7523,14 @@ watch(useSponsorBlock, enabled => {
     sponsorBlockMuteController.reset()
     clearSponsorBlockMuteSegments(props.offline)
     cancelSponsorBlockSkipSchedule()
+    // without SponsorBlock nothing ends these toasts, so they would stay forever,
+    // and re-enabling it starts over instead of keeping unskips without a toast to reskip them
+    sponsorBlockDoNotSkipSegments.clear()
+    sponsorBlockDismissedPromptSegments.clear()
+    skippedSponsorBlockSegments.value
+      .map(({ uuid }) => uuid)
+      .forEach(removeSponsorBlockToast)
+    promptSponsorBlockSegments.value = []
   } else if (sponsorBlockLoadedVideoId === props.videoId) {
     syncSponsorBlockPlaybackState()
   } else if (!sponsorBlockInfoLoading.value) {
@@ -8467,6 +8480,8 @@ function handleTimeupdate() {
       if (!props.sponsorBlockAutoSkipDisabled) {
         skipSponsorBlockSegments(currentTime)
         scheduleSponsorBlockSkip()
+      } else {
+        releaseLeftUnskippedSponsorBlockSegments(currentTime)
       }
     } else {
       sponsorBlockMuteController.setSourceActive('segments', false)
@@ -8578,9 +8593,8 @@ function updateAnnotationVideoAspectRatio() {
 const {
   scrollMiniPlayerDragStyle,
   mobileMiniBar,
-  compactMobileMiniPlayer,
-  mobileMiniBarExpanded,
-  mobileMiniBarCollapsed,
+  phoneMiniPlayerControls,
+  mobileMiniBarSingleRow,
   mobileMiniBarCanDismiss,
   mobileMiniBarOverlayStyle,
   mobileMiniBarProgress,
@@ -8681,8 +8695,63 @@ const {
 // The page reserves room below its content for the bar (mirrors the template's classes).
 const mobileMiniBarShown = computed(() => mobileMiniBar.value && (scrollMiniPlayerActive.value || scrollMiniPlayerAnimating.value))
 useRootClass('appMiniBar', mobileMiniBarShown)
-useRootClass('appMiniBarCompact', () => mobileMiniBarShown.value && compactMobileMiniPlayer.value && !scrollMiniPlayerDismissed.value)
-useRootClass('appMiniBarCollapsed', () => mobileMiniBarShown.value && mobileMiniBarCollapsed.value)
+useRootClass('appMiniBarSingleRow', () => mobileMiniBarShown.value && mobileMiniBarSingleRow.value)
+
+const floatingMiniPlayerControls = computed(() => store.getters.getFloatingMiniPlayerControls)
+const MINI_PLAYER_BUTTONS = Object.fromEntries(MINI_PLAYER_BUTTON_DEFINITIONS.map(button => [button.id, button]))
+// Seeking needs a seekable stream; the other buttons only need the mini player to be at rest.
+const MINI_PLAYER_SEEK_BUTTONS = new Set(['rewind', 'forward'])
+
+/**
+ * The playback buttons of a mini player in their saved order, without skip
+ * buttons that have no video to skip to.
+ * @param {string[]} controls
+ */
+function getAvailableMiniPlayerButtons(controls) {
+  return getMiniPlayerButtons(controls)
+    .filter(id => (id !== 'previous' || props.canSkipPrevious) && (id !== 'next' || props.canSkipNext))
+}
+
+// A ref inside the button groups' v-for would collect an array.
+function setScrollMiniVolumeTrack(element) {
+  scrollMiniVolumeTrack.value = element
+}
+
+// The floating mini player centers play/pause between the buttons before and after it.
+const floatingMiniPlayerButtonGroups = computed(() => {
+  const buttons = getAvailableMiniPlayerButtons(floatingMiniPlayerControls.value)
+  const center = buttons.indexOf('playPause')
+  return [
+    { id: 'start', controls: buttons.slice(0, center) },
+    { id: 'center', controls: ['playPause'] },
+    { id: 'end', controls: buttons.slice(center + 1) },
+  ]
+})
+const phoneMiniPlayerButtons = computed(() => getAvailableMiniPlayerButtons(phoneMiniPlayerControls.value))
+
+/** @param {string} control a mini player button other than play/pause */
+function getMiniPlayerButtonLabel(control) {
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  return t(MINI_PLAYER_BUTTONS[control].labelKey)
+}
+
+/** @param {string} control a mini player button other than play/pause */
+function runMiniPlayerButton(control) {
+  switch (control) {
+    case 'previous':
+      emit('skip-to-prev')
+      break
+    case 'next':
+      emit('skip-to-next')
+      break
+    case 'rewind':
+      seekBySeconds(-10, false, false, false)
+      break
+    case 'forward':
+      seekBySeconds(10, false, false, false)
+      break
+  }
+}
 
 const mobileMiniBarControlsDisabled = computed(() => Boolean(scrollMiniPlayerDragStyle.value || scrollMiniPlayerAnimating.value || mobileMiniPlayerDismissSettling.value))
 const mobileMiniBarSeekDisabled = computed(() => mobileMiniBarControlsDisabled.value || !hasLoaded.value || !seekingIsPossible.value || !mobileMiniBarHasSeekRange.value)
@@ -10655,6 +10724,11 @@ function handleFullscreenDockMouseMove(event) {
   container.value?.classList.remove('no-cursor')
 }
 
+// A Short already fills a phone held upright. One that is still in the
+// fullscreen it entered in landscape keeps the button to leave it.
+const showShortsFullscreenButton = computed(() =>
+  !process.env.IS_CAPACITOR || !props.shortsPhonePanels || isFullscreen.value)
+
 function toggleShortsFullscreen() {
   togglePlayerFullScreen()
 }
@@ -12276,23 +12350,20 @@ function cleanUpCustomPlayerControls() {
 // #region mouse and keyboard helpers
 
 /**
- * @param {number} step
+ * Changes the volume by the Volume Steps setting.
+ * @param {1 | -1} direction
  */
-function changeVolume(step) {
-  const volumeBar = container.value.querySelector('.shaka-volume-bar')
+function changeVolume(direction) {
+  const video_ = video.value
 
-  const oldValue = parseFloat(volumeBar.value)
-  const newValue = oldValue + (step * 100)
+  const oldValue = video_.muted ? 0 : video_.volume * 100
+  const newValue = oldValue + (direction * videoVolumeInterval.value)
 
-  if (newValue < 0) {
-    volumeBar.value = 0
-  } else if (newValue > 100) {
-    volumeBar.value = 100
-  } else {
-    volumeBar.value = newValue
+  // Like dragging shaka-player's volume bar. The phone layout has no volume bar.
+  video_.volume = Math.min(100, Math.max(0, newValue)) / 100
+  if (video_.volume > 0) {
+    video_.muted = false
   }
-
-  volumeBar.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }))
 
   let messageIcon
   if (newValue <= 0) {
@@ -12534,9 +12605,9 @@ function mouseScrollVolume(event) {
 
   if (!video_.muted) {
     if ((event.deltaY < 0 || event.deltaX > 0)) {
-      changeVolume(0.05)
+      changeVolume(1)
     } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-      changeVolume(-0.05)
+      changeVolume(-1)
     }
   }
 }
@@ -12812,6 +12883,31 @@ function seekByShortcut(event, direction, intervals = 1) {
   heldSeekKey = event.repeat ? event.code : null
 }
 
+/** @param {PointerEvent | FocusEvent} event */
+function trackNavigationKeysOwner(event) {
+  const target = event.target
+  if (!(target instanceof Element)) return
+  const inPlayer = container.value?.contains(target) ?? false
+  const inDock = inPlayer && target.closest('.fullscreenDockTheme') !== null
+  // Dialogs and menus come and go over whatever had the keys, and so do the
+  // backdrops that dismiss modal dialogs. In fullscreen, modal dialogs and
+  // their backdrops open inside the player, so a modal one counts there too.
+  if (!inDock && (document.querySelector('[aria-modal="true"]') ||
+    (!inPlayer && target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [popover]')))) return
+  // Typing into a field, such as the search box, does not choose the page.
+  if (isEditableTarget(target)) return
+  pageHasNavigationKeys = !inPlayer || inDock
+}
+
+/**
+ * @param {KeyboardEvent} event
+ */
+function isPageNavigationKey(event) {
+  return pageHasNavigationKeys && NAVIGATION_KEYS.includes(event.key) &&
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+    store.getters.getNavigationKeysFollowFocus && !store.getters.getTelevision
+}
+
 /**
  * @param {KeyboardEvent} event
  */
@@ -12830,7 +12926,7 @@ async function keyboardShortcutHandler(event) {
     return
   }
 
-  if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) {
+  if (isEditableTarget(event.target) || isEditableTarget(document.activeElement) || isPageNavigationKey(event)) {
     return
   }
 
@@ -13105,12 +13201,12 @@ async function keyboardShortcutHandler(event) {
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_UP):
       // Increase volume
       event.preventDefault()
-      changeVolume(0.05)
+      changeVolume(1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_DOWN):
       // Decrease Volume
       event.preventDefault()
-      changeVolume(-0.05)
+      changeVolume(-1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LAST_CHAPTER):
       if (navigateChapters('previous') !== null) {
@@ -13260,7 +13356,7 @@ async function keyboardShortcutHandler(event) {
       event.preventDefault()
       if (!event.repeat) addTimestampMarker()
       break
-    case props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
+    case showFullscreenPlaylistAction.value && props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
       matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.OPEN_ADD_TO_PLAYLIST):
       event.preventDefault()
       if (!event.repeat) {
@@ -13798,7 +13894,10 @@ function handlePlaybackRateMenuClick(event) {
     return
   }
 
-  if (!isPlaybackRateRestoreQueued()) {
+  const isPreset = button.classList.contains('shaka-playback-rate-preset-btn')
+  // Shaka's - and + buttons move by the slider's step, which is finer than the
+  // interval they use here, like the keyboard shortcuts.
+  if (isPreset && !isPlaybackRateRestoreQueued()) {
     handlePlayerMenuPlaybackRateSelected()
     return
   }
@@ -13806,7 +13905,7 @@ function handlePlaybackRateMenuClick(event) {
   event.preventDefault()
   event.stopPropagation()
 
-  if (button.classList.contains('shaka-playback-rate-preset-btn')) {
+  if (isPreset) {
     const rate = normalizePlaybackRate(Number.parseFloat(button.dataset.rate))
     if (rate !== null) {
       setPlaybackRate(rate)
@@ -13916,6 +14015,9 @@ let releasePlaybackStartup = () => {}
 
 onMounted(async () => {
   releasePlaybackStartup = holdForPlaybackStartup(tabId ?? null)
+  // Before the awaits below, so a click on the page during them still counts
+  document.addEventListener('pointerdown', trackNavigationKeysOwner, true)
+  document.addEventListener('focusin', trackNavigationKeysOwner, true)
   const videoElement = video.value
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
@@ -14009,6 +14111,12 @@ onMounted(async () => {
           setLandscapeOrientation(false).catch(() => {})
         }
       },
+    })
+  }
+  if (process.env.IS_ELECTRON && process.platform === 'darwin') {
+    macFullscreenCleanup = bindMacFullscreen(controls, {
+      enterWindowFullscreen: () => window.ftElectron.enterWindowFullscreenForVideo(),
+      leaveWindowFullscreen: () => window.ftElectron.leaveWindowFullscreenForVideo(),
     })
   }
   if (process.env.IS_IOS) {
@@ -14511,6 +14619,50 @@ watch(hasLoaded, () => {
   }
 }, { once: true })
 
+/** @type {WeakMap<shaka.Player, { depth: number }>} */
+const tracksChangedBatches = new WeakMap()
+
+/**
+ * Coalesces the player's trackschanged events while `work` runs into one per
+ * task. Shaka dispatches one for each added caption track, and each rebuilds
+ * the caption, quality and audio menus, which kept videos with many captions
+ * from requesting their first segments for hundreds of milliseconds.
+ * @template T
+ * @param {shaka.Player} target
+ * @param {() => Promise<T>} work
+ * @returns {Promise<T>}
+ */
+async function coalesceTracksChanged(target, work) {
+  let batch = tracksChangedBatches.get(target)
+  if (!batch) {
+    batch = { depth: 0 }
+    tracksChangedBatches.set(target, batch)
+    const dispatch = target.dispatchEvent
+    let pending = false
+    target.dispatchEvent = event => {
+      if (event.type !== 'trackschanged') return dispatch.call(target, event)
+      if (!pending) {
+        pending = true
+        setTimeout(() => {
+          pending = false
+          dispatch.call(target, event)
+        })
+      }
+      return false
+    }
+  }
+  batch.depth++
+  try {
+    return await work()
+  } finally {
+    if (--batch.depth === 0) {
+      tracksChangedBatches.delete(target)
+      // Uses the prototype's method again
+      delete target.dispatchEvent
+    }
+  }
+}
+
 async function handleLoaded() {
   const loadedPlayer = player
   const generation = ++loadGeneration
@@ -14558,23 +14710,22 @@ async function handleLoaded() {
   // captions supplied by the live manifest instead. SABR already includes
   // the thumbnails, chapters and subtitles in its manifest.
   if (!isLive.value && (!process.env.SUPPORTS_LOCAL_API || props.format === 'legacy' || props.manifestMimeType !== MANIFEST_TYPE_SABR)) {
-    const promises = []
     videoCaptionsGeneration = generation
 
-    for (const caption of props.captions) {
-      promises.push(addVideoCaption(caption))
-    }
+    await coalesceTracksChanged(loadedPlayer, () => {
+      const promises = props.captions.map(addVideoCaption)
 
-    if (!isLive.value && props.storyboardSrc) {
-      promises.push(
-        // Only log the error, as the thumbnails are a nice to have
-        // If an error occurs with them, it's not critical
-        player.addThumbnailsTrack(props.storyboardSrc, 'text/vtt')
-          .catch(error => logShakaError(error, 'addThumbnailsTrack', props.videoId, props.storyboardSrc))
-      )
-    }
+      if (!isLive.value && props.storyboardSrc) {
+        promises.push(
+          // Only log the error, as the thumbnails are a nice to have
+          // If an error occurs with them, it's not critical
+          player.addThumbnailsTrack(props.storyboardSrc, 'text/vtt')
+            .catch(error => logShakaError(error, 'addThumbnailsTrack', props.videoId, props.storyboardSrc))
+        )
+      }
 
-    await Promise.all(promises)
+      return Promise.all(promises)
+    })
 
     // Switching videos while caption tracks were still downloading tears
     // the player down; the rejected track promises are swallowed above.
@@ -15083,6 +15234,8 @@ onBeforeUnmount(() => {
   screenWakeBinding = null
   androidFullscreenCleanup?.()
   androidFullscreenCleanup = null
+  macFullscreenCleanup?.()
+  macFullscreenCleanup = null
   iosFullscreenCleanup?.()
   iosFullscreenCleanup = null
   iosCaptionsCleanup?.()
@@ -15120,6 +15273,8 @@ onBeforeUnmount(() => {
   }
 
   document.removeEventListener('keydown', keyboardShortcutHandler)
+  document.removeEventListener('pointerdown', trackNavigationKeysOwner, true)
+  document.removeEventListener('focusin', trackNavigationKeysOwner, true)
   document.removeEventListener('mousemove', handleSeekBarMouseChange)
   document.removeEventListener('mouseup', handleSeekBarMouseChange)
   document.removeEventListener('keyup', keyboardShortcutKeyupHandler)
@@ -15267,6 +15422,34 @@ function suspendForShortsNavigation() {
   // indicator before the next Short reports its own state.
   if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
     window.ftElectron.tabs.setPlaybackState('none', tabId)
+  }
+}
+
+/**
+ * The frame the video shows, which previews a retained Short while a swipe
+ * brings it back, as its player shows that frame again.
+ * @returns {Promise<Blob | null>} null when the video shows no frame of its own
+ */
+async function captureShortsFrame() {
+  const element = video.value
+  // A zoomed video shows only part of its frame
+  if (!element || element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || element.videoWidth === 0 ||
+    videoHidden.value || audioPlayerMode.value || useVrMode.value || videoZoom.value !== DEFAULT_VIDEO_ZOOM) return null
+  // The preview fills the player, so more pixels than it shows are wasted
+  const scale = Math.min(1, (container.value?.clientHeight ?? 0) * window.devicePixelRatio / element.videoHeight) || 1
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(element.videoWidth * scale)
+  canvas.height = Math.round(element.videoHeight * scale)
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  // The preview shows the frame as the mirrored video does
+  if (mirrorVideo.value) context.setTransform(-1, 0, 0, 1, canvas.width, 0)
+  context.drawImage(element, 0, 0, canvas.width, canvas.height)
+  try {
+    return await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+  } catch {
+    // Progressive media from another origin taints the canvas
+    return null
   }
 }
 
@@ -15544,6 +15727,8 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
   screenWakeBinding = null
   androidFullscreenCleanup?.()
   androidFullscreenCleanup = null
+  macFullscreenCleanup?.()
+  macFullscreenCleanup = null
   iosFullscreenCleanup?.()
   iosFullscreenCleanup = null
   iosCaptionsCleanup?.()
@@ -15647,10 +15832,12 @@ defineExpose({
   exitPresentationModes,
 
   isPaused,
+  isPlaybackIntended,
   isInPictureInPicture,
   play,
   pause,
   suspendForShortsNavigation,
+  captureShortsFrame,
   getCurrentTime,
   getLoadStartTime,
   hasEnded,

@@ -13,7 +13,7 @@
   --splash-on-container: color-mix(in srgb, var(--splash-primary) 40%, var(--splash-foreground));
   --splash-shape-size: 160px;
 
-  /* _scripts/startupSplash.js defines --splash-cookie from the app's 9-sided
+  /* _scripts/rspack/startupSplash.js defines --splash-cookie from the app's 9-sided
      cookie shape. */
 
   position: fixed;

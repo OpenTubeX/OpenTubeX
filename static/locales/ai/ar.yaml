@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: تظل الفيديوهات المحفوظة تؤثر في توصياتك.
   Hide music: "إخفاء الموسيقى"
   Hide music description: "يخفي الأغاني والفيديوهات الموسيقية، بما فيها تلك التي يقترحها YouTube بسبب استماعك على YouTube Music."
+  Hide music in recommendations description: "يخفي الأغاني والفيديوهات الموسيقية. ولن تعود الموسيقى التي شاهدتها أو حفظتها تؤثر في توصياتك."
   Related to: "مرتبط بـ {title}"
   More from: "المزيد من {channel}"
   Matches interest: "يطابق اهتمامك بـ {topic}"
@@ -440,6 +441,7 @@ History:
   All Time: كل الأوقات
   Custom: مخصص
   History Older Than Days Removed: 'تمت إزالة سجل المشاهدة الأقدم من {days} يوم | تمت إزالة سجل المشاهدة الأقدم من يوم واحد | تمت إزالة سجل المشاهدة الأقدم من يومين ({days}) | تمت إزالة سجل المشاهدة الأقدم من {days} أيام | تمت إزالة سجل المشاهدة الأقدم من {days} يومًا | تمت إزالة سجل المشاهدة الأقدم من {days} يوم'
+  Any Date: أي تاريخ
 Settings:
   Restart Required: 'إعادة التشغيل مطلوبة'
   Experimental Badge: تجريبي
@@ -528,6 +530,17 @@ Settings:
     Quick Bookmark: "إشارة مرجعية سريعة"
     Availability Hint: "تظهر الإجراءات فقط في الفيديوهات التي تنطبق عليها."
     Disabled: "(معطّل)"
+  Mini Player Controls:
+    Title: "المشغّل المصغّر"
+    Customize: "تخصيص المشغّل المصغّر"
+    Add Button: "إضافة زر"
+    Play and Pause: "تشغيل وإيقاف مؤقت"
+    Video Title: "عنوان الفيديو"
+    Title and Channel: "العنوان والقناة"
+    Desktop Hint: "تظهر الأزرار بهذا الترتيب أسفل المشغّل المصغّر."
+    Mobile Hint: "اسحب المشغّل المصغّر للأعلى للعودة إلى الفيديو، أو إلى الجانب لتشغيل الفيديو التالي أو السابق."
+    Desktop Mini Player: "المشغّل المصغّر على سطح المكتب"
+    Mobile Mini Player: "المشغّل المصغّر على الهاتف"
   Quick Settings:
     Quick Settings: إعدادات سريعة
     Customize Quick Settings: تخصيص الإعدادات السريعة
@@ -578,6 +591,9 @@ Settings:
       Disk: القرص
     Label: الأداء
   General Settings:
+    Open Profile List First:
+      Label: فتح قائمة الملفات الشخصية أولًا
+      Description: انقر بزر الفأرة الأيمن على أيقونة الملف الشخصي أو اضغط عليها مطولًا لفتح الإعدادات السريعة.
     Invidious Instance Username: 'اسم المستخدم للمثيل'
     Invidious Instance Password: 'كلمة مرور المثيل'
     Data Saver Thumbnail Modes:
@@ -634,6 +650,11 @@ Settings:
       Navigation: التنقل
       Customize Navigation: تخصيص التنقل
       Add Item: إضافة عنصر
+      Phone History Buttons:
+        Phone History Buttons: زرا الرجوع والتقدم
+        Hidden: مخفية
+        Forward Only: التقدم فقط
+        Back and Forward: الرجوع والتقدم
     Date Format: تنسيق التاريخ
     Time Format: تنسيق الوقت
     Language Default: الإعداد الافتراضي للغة
@@ -699,7 +720,9 @@ Settings:
       Readable Languages: اللغات التي تقرؤها
     Playlist View Type:
       Playlist View Type: "تخطيط قائمة التشغيل"
-    Show Thumbnail Previews: عرض معاينات الصور المصغرة
+    Thumbnail Previews: معاينات الصور المصغّرة
+    Animated Previews: معاينات متحركة
+    Play Videos: تشغيل الفيديوهات
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "زر إضافي على الصور المصغرة"
       None: لا شيء
@@ -807,7 +830,6 @@ Settings:
       Default: "افتراضية"
       Comfortable: "مريحة"
     Playlist Thumbnail Size: "حجم الصور المصغرة لقائمة التشغيل"
-    Compact Mobile Mini Player: "مشغّل مصغّر مدمج للهاتف"
     Always Show Mobile Search Bar: "إظهار شريط البحث على الهاتف دائمًا"
     Frosted Glass Player UI: "واجهة مشغل بتأثير الزجاج المصنفر"
     Main Color Theme:
@@ -991,6 +1013,8 @@ Settings:
       Dim Only: "تعتيم فقط"
     Click Scrollbar Track to Scroll: "النقر على شريط التمرير للتمرير"
   Player Settings:
+    Navigation Keys Follow Focus: "مفاتيح التنقل تتبع التركيز"
+    Video Volume Interval: "خطوات مستوى الصوت"
     Rewind on Resume: "الترجيع عند الاستئناف"
     Minimum Pause Before Rewinding: "الحد الأدنى للإيقاف قبل الترجيع"
     Mono Audio: 'صوت أحادي'
@@ -1397,6 +1421,11 @@ Settings:
     Clear Download History Confirmation: هل تريد مسح جميع سجلات التنزيل النهائية؟
     Download Files Stay On Disk: ستبقى الملفات التي تم تنزيلها على القرص، لكنها لن تظهر بعد ذلك على صفحة التنزيلات.
     Clear Records: مسح السجلات
+    Unfinished Downloads: التنزيلات غير المكتملة
+    Unfinished Downloads Description: ملفات جزئية للتنزيلات المنتظرة والمتوقفة مؤقتًا والجارية والفاشلة. تحتفظ التنزيلات الفاشلة بملفاتها ليتمكن إعادة المحاولة من المتابعة من حيث توقفت.
+    Delete Partial Files: حذف الملفات الجزئية
+    Delete Partial Files Confirmation: هل تريد حذف الملفات الجزئية للتنزيلات الفاشلة؟
+    Delete Partial Files Effect: تبقى التنزيلات الفاشلة في صفحة التنزيلات وتبدأ من جديد عند إعادة محاولتها. أما التنزيلات المنتظرة والمتوقفة مؤقتًا والجارية فتحتفظ بملفاتها.
     Replaceable Caches: "بيانات مؤقتة"
     Application Caches: ذاكرات التخزين المؤقت للتطبيق
     Browser Caches: ذاكرات التخزين المؤقت للمتصفح
@@ -1406,6 +1435,9 @@ Settings:
     Included In App Data: مضمن في بيانات التطبيق المعروضة أعلاه
     Browser Runtime Data: بيانات وقت تشغيل المتصفح
     Browser Runtime Data Hint: جلسة Chromium والتخزين المحلي وملفات تعريف الارتباط والخصوصية وحالة الشبكة وملفات الأعطال.
+    Download Tools: أدوات التنزيل
+    Download Tools Hint: yt-dlp وPython وFFmpeg، التي تحتاج إليها التنزيلات وتشغيل yt-dlp. يفك OpenTubeX ضغطها من التطبيق.
+    WebView Data Hint: قواعد بيانات WebView والتخزين المحلي وملفات تعريف الارتباط، بما في ذلك ذاكرة الاشتراكات المؤقتة.
     Subscription Feed Cache: الاشتراك وذاكرة التخزين المؤقت للتغذية
     Subscription Feed Cache Description: تخزّن مقاطع الفيديو والفيديوهات القصيرة وأحداث البث المباشر والمنشورات التي جُلبت من الاشتراكات. يعيد OpenTubeX إنشاءها عند تحديث الخلاصة التالية.
     Clear Subscription Feed Cache: مسح الاشتراك وذاكرة التخزين المؤقت للخلاصة
@@ -1454,6 +1486,8 @@ Settings:
     Other User Data: بيانات المستخدم الأخرى
     Other Profile Files: ملفات التعريف الأخرى
     Other Profile Files Hint: النسخ الاحتياطية والملفات المؤقتة وإدخالات الملف الشخصي لم يتعرف عليها OpenTubeX بعد.
+    Other App Files: ملفات التطبيق الأخرى
+    Other App Files Hint: تفضيلات التطبيق ونتائج التحديث في الخلفية وملفات أخرى لا يسردها OpenTubeX بشكل منفصل.
     Subscriptions And Profiles: الاشتراكات والملفات الشخصية
     Subscriptions And Profiles Description: يخزن القنوات المشتركة وأسماء الملفات الشخصية وعضوية الملف الشخصي.
     Subscriptions And Profiles Effect: سيتم حذف جميع الاشتراكات والملفات الشخصية الإضافية نهائيًا. سيتم أيضًا مسح بيانات ذاكرة التخزين المؤقت للخلاصة.
@@ -1495,6 +1529,8 @@ Settings:
       Other Platforms: منصات أخرى
       Enable Twitch Page: تفعيل صفحة Twitch
       Notify When Live: الإشعار عند بدء بث قنوات Twitch المتابَعة
+      PeerTube Search Server: خادم البحث في PeerTube
+      Invalid PeerTube Search Server: أدخل عنوان مثيل PeerTube أو فهرس بحث.
       Auto Refresh Interval: الفاصل الزمني للتحديث التلقائي للمنصات الأخرى
     Track Removed Videos: تتبّع الفيديوهات المُزالة
     Notify About Removed Videos: الإشعار بالفيديوهات المُزالة
@@ -1503,6 +1539,7 @@ Settings:
     Check Older Videos: التحقق من الفيديوهات الأقدم
     Save Channel Data: "حفظ بيانات القنوات"
     Index Subscribed Channels: حفظ القنوات المشترك بها في الخلفية
+    Index Subscribed Channels Progress: "القنوات المحفوظة بالكامل: {saved} من {total}"
     Notify About Inactive Channels: الإشعار بالقنوات التي لم ترفع شيئًا
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "إخفاء الفيديوهات التي شاهدتها من البحث والتوصيات"
@@ -2067,6 +2104,8 @@ Tutorial:
     Title: إبقاء الصفحات مفتوحة في علامات التبويب
     Description: افتح عدة صفحات في وقت واحد دون أن تفقد موضعك.
   Profile Menu:
+    Gamepad Description: عند تحديد أيقونة الملف الشخصي، اضغط على {profiles} لتبديل الملف الشخصي أو {settings} للوصول إلى الإعدادات السريعة والتنزيلات وجميع الإعدادات.
+    Profile First Description: اختر أيقونة الملف الشخصي للتبديل بين الملفات الشخصية. انقر عليها بزر الفأرة الأيمن أو اضغط عليها مطولًا للوصول إلى الإعدادات السريعة والتنزيلات وجميع الإعدادات.
     Title: الإعدادات والملفات الشخصية
     Description: تضم قائمة ملفك الشخصي الإعدادات السريعة والتنزيلات وجميع الإعدادات الأخرى. انقر عليها بزر الفأرة الأيمن للتبديل بين الملفات الشخصية.
     Touch Description: تضم قائمة ملفك الشخصي الإعدادات السريعة والتنزيلات وجميع الإعدادات الأخرى. المسها مطولًا للتبديل بين الملفات الشخصية.
@@ -2184,6 +2223,7 @@ Video:
   PaidContent: 'يتطلب مشاهدة هذا الفيديو الدفع.'
   PaidContentRegionRestricted: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube في بلدك.'
   PaidContentAvailableIn: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube إلا في {countries}.'
+  PaidContentTrailer: "أنت تشاهد المقطع الدعائي"
   Live videos cannot be marked as watched: 'لا يمكن وضع علامة مشاهدة على البث المباشر والفيديوهات القادمة إلا بعد انتهائها'
   Play in Background: "تشغيل في الخلفية"
   Info panel source: 'المصدر: {source}'
@@ -2394,8 +2434,6 @@ Video:
     Hide: يخفي
     Show: يعرض
     Scroll Mini Player:
-      Collapse Controls: "طي عناصر التحكم"
-      Expand Controls: "توسيع عناصر التحكم"
       Back to Top: العودة إلى الأعلى
       Return to Video Tab: العودة إلى علامة التبويب الفيديو
       Hide: إخفاء المشغل المصغّر
@@ -2854,7 +2892,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "كل ترجمة هي طلب يُرسل إلى YouTube. ترسل الترجمة التلقائية طلبات أكثر بكثير، مما يزيد احتمال أن يقيّد YouTube الطلبات الواردة من اتصالك مؤقتًا."
     Invidious Instance Credentials: 'مطلوبة فقط إذا طلب المثيل اسم مستخدم وكلمة مرور. تُحفظ على هذا الجهاز فقط ولا تُرسل إلا إلى هذا المثيل.'
-    Reply Notifications: "يتحقق OpenTubeX من وجود ردود جديدة على التعليقات التي تتابعها. ويُعلمك أيضًا عندما يمنح صانع المحتوى أحد تعليقاتك قلبًا. يظل التعليق قيد المتابعة إلى أن تمر 30 يومًا دون ردود جديدة أو قلوب أو فتحك له. يمكن متابعة ما يصل إلى 50 تعليقًا في الوقت نفسه، لذا فإن متابعة المزيد توقف متابعة التعليقات التي مضى على خمولها أطول وقت. تابع أي تعليق باستخدام زر الجرس بجانبه."
+    Reply Notifications: "يتحقق OpenTubeX من وجود ردود جديدة على التعليقات التي تتابعها. ويُعلمك أيضًا عندما يمنح صانع المحتوى أحد تعليقاتك قلبًا أو عندما يبلغ أحدها 1 أو 10 أو 100 إعجاب أو أكثر. يظل التعليق قيد المتابعة إلى أن تمر 30 يومًا دون ردود جديدة أو قلوب أو إعجابات أو فتحك له. يمكن متابعة ما يصل إلى 50 تعليقًا في الوقت نفسه، لذا فإن متابعة المزيد توقف متابعة التعليقات التي مضى على خمولها أطول وقت. تابع أي تعليق باستخدام زر الجرس بجانبه."
     Built-in Streams: |
       يشغّل الوضع التلقائي معظم الفيديوهات عبر عميل visionOS من YouTube، الذي يبدأ أسرع ويدعم الجودة التلقائية. تستخدم البثوث المباشرة والفيديوهات التي لا يستطيع تشغيلها SABR.
       يستخدم وضع SABR فقط دائمًا عميل الويب من YouTube، الذي يبدأ أبطأ ولا يدعم الجودة التلقائية.
@@ -2882,7 +2920,7 @@ Tooltips:
       قد يتم مؤقتًا تقديم عدد كبير جدًا من الطلبات، مثل جلب عناوين الفيديو عبر القوائم
 
       تأثير موثوقية التطبيق."
-    Show Thumbnail Previews: عرض معاينات متحركة عند المرور فوق الصور المصغرة للفيديو.
+    Thumbnail Previews: مرّر المؤشر فوق صورة مصغّرة لمعاينة الفيديو. تظهر المعاينات بلا صوت ولا تُضاف إلى سجلّ المشاهدة.
     Startup Behavior: "اختر ما يفعله OpenTubeX عند بدء تشغيله.
 
       يؤدي تحميل جميع علامات التبويب إلى استعادة كل علامة تبويب محفوظة على الفور، لكن علامات تبويب الخلفية لن تقوم بتشغيل مقاطع الفيديو تلقائيًا.
@@ -2904,6 +2942,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: مسار ملف البرنامج النصي الذي سيتم تشغيله عند اكتشاف حظر IP. ينتظر OpenTubeX انتهاء الفيديو، ثم يعيد تحميله. إذا تم تمكين الإجراء الاحتياطي، فسيتم تشغيله فقط عند فشل الإجراء الاحتياطي أيضًا.
   Player Settings:
+    Navigation Keys Follow Focus: "تتحكم مفاتيح التنقل، مثل مفاتيح الأسهم، في المشغّل إلى أن تنقر خارجه، مثلًا في التعليقات. بعد ذلك تمرّر الصفحة إلى أن تنقر على المشغّل مرة أخرى."
+    Video Volume Interval: "مقدار ارتفاع مستوى الصوت أو انخفاضه في كل مرة تضغط فيها على مفتاح السهم لأعلى أو لأسفل أو تمرر لتغييره."
     Rewind on Resume: "يرجع بهذا العدد من الثواني عند استئناف فيديو متوقف مؤقتًا، لتتمكن من مشاهدة اللحظات الأخيرة مرة أخرى. اضبطه على 0 لإيقافه."
     Minimum Pause Before Rewinding: "لا يرجع إلا إذا كان الفيديو متوقفًا مؤقتًا لهذه المدة على الأقل. اضبطه على 0 للترجيع بعد كل إيقاف مؤقت."
     Normalize Loudness: 'يخفض صوت مقاطع الفيديو الأعلى من المعتاد حتى لا يتغير مستوى الصوت فجأة بين مقاطع الفيديو. تحتفظ مقاطع الفيديو الهادئة بمستوى صوتها. يعمل فقط مع مقاطع الفيديو المحمّلة عبر واجهة البرمجة المحلية.'
@@ -2988,6 +3028,7 @@ Tooltips:
     Show Collaborations From Other Channels: "يعرض أيضًا الفيديوهات التي صنعتها القنوات التي تشترك فيها مع قناة أخرى قامت برفعها. لا يعرض YouTube هذه الفيديوهات إلا في علامة التبويب الرئيسية للقناة، لذا لا يفحص تحديث الفيديوهات سوى بضع قنوات على الأكثر، وقد يستغرق ظهور الجديد منها يومًا أو أكثر. لا يُعثر إلا على أحدث التعاونات المعروضة هناك، وبعض القنوات لا تعرض أيًا منها، وتواريخ نشرها تقريبية. غير متاح مع واجهة Invidious البرمجية."
     Platforms Auto Refresh Interval: عدد مرات تحديث OpenTubeX للقنوات التي تتابعها على منصات أخرى تلقائيًا أثناء فتح التطبيق.
     Enable Twitch Page: "يضيف صفحة Twitch إلى التنقل ولوحة الأوامر لتصفح الفئات والقنوات المباشرة والبحث في Twitch."
+    PeerTube Search Server: مثيل PeerTube أو فهرس البحث الذي يبحث في PeerTube نيابةً عنك، مثل المثيل الذي تستخدمه. اتركه فارغًا للبحث باستخدام SepiaSearch، فهرس البحث عبر المثيلات.
     Twitch Notify When Live: "يُعلمك عندما تبدأ قناة Twitch تتابعها البث. يتحقق كل بضع دقائق أثناء فتحه، وأثناء إغلاقه إذا كانت التحديثات في الخلفية مفعّلة."
     Track Removed Videos: عندما يختفي فيديو من أحدث التحميلات لقناة مشترك فيها، يتحقق منه OpenTubeX مرتين ويدرجه ضمن الفيديوهات المُزالة إذا كان قد حُذف أو جُعل خاصًا أو أُلغي إدراجه أو لم يعد متاحًا. لا يمكنه ملاحظة إلا الفيديوهات التي ظهرت سابقًا في الخلاصات، ويتحقق من الأقدم منها من حين لآخر. يمكنك إيقافه لقناة ما من إعدادات اشتراكها. يتطلب سجل البيانات الوصفية، الذي يُفعَّل معه. يحتفظ السجل بعناوينها وصورها المصغرة، ومسحه يمسح الفيديوهات المُزالة أيضًا.
     Check Older Videos: عدد مرات تحقق OpenTubeX من بعض الفيديوهات التي لم تعد ضمن أحدث تحميلات القنوات المتتبَّعة، ومن إجمالي عدد مشاهدات بعض القنوات. عندما ينخفض عدد مشاهدات قناة، يُتحقق من فيديوهاتها في وقت أقرب، لكن التحقق من كل فيديو وحده هو ما يحدد ما إذا كان قد أُزيل.
@@ -3190,6 +3231,36 @@ Downloads:
   Folder Required: اختر مجلد التنزيل لتمكين التنزيلات.
   System Downloads Folder: مجلد تنزيلات النظام
   Processing: يعالج…
+  Activity:
+    Setting Up Tools: 'جارٍ إعداد yt-dlp وFFmpeg…'
+    Fetching Info: 'جارٍ جلب معلومات الفيديو…'
+    Solving Challenge: 'جارٍ حل تحدي YouTube…'
+    Retrying: 'إعادة المحاولة بعد خطأ (المحاولة {attempt})…'
+    Waiting: 'الانتظار {seconds} ثانية… | الانتظار ثانية واحدة ({seconds})… | الانتظار ثانيتين ({seconds})… | الانتظار {seconds} ثوانٍ… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية…'
+    Downloading Video: 'جارٍ تنزيل الفيديو'
+    Downloading Audio: 'جارٍ تنزيل الصوت'
+    Merging: 'جارٍ دمج الفيديو والصوت…'
+    Converting Audio: 'جارٍ تحويل الصوت…'
+    Converting Video: 'جارٍ تحويل الفيديو…'
+    Embedding Subtitles: 'جارٍ تضمين الترجمات…'
+    Embedding Cover Art: 'جارٍ تضمين الصورة المصغرة كغلاف…'
+    Adding Metadata: 'جارٍ إضافة البيانات الوصفية…'
+    Fetching Segments: 'جارٍ جلب مقاطع SponsorBlock…'
+    Removing Segments: 'جارٍ إزالة المقاطع…'
+    Splitting Chapters: 'جارٍ التقسيم إلى فصول…'
+    Converting Subtitles: 'جارٍ تحويل الترجمات…'
+    Converting Cover Art: 'جارٍ تحويل صورة الغلاف…'
+    Joining Files: 'جارٍ ضم الملفات…'
+    Moving Files: 'جارٍ نقل الملفات…'
+    Saving: 'جارٍ الحفظ في مجلد التنزيل…'
+    Fixing File: 'جارٍ إصلاح ملف الوسائط…'
+  Log:
+    Show: 'عرض سجل yt-dlp'
+    Title: 'سجل yt-dlp'
+    Loading: 'جارٍ تحميل السجل…'
+    Empty: 'لم يطبع yt-dlp أي شيء بعد.'
+    Unavailable: 'هذا السجل لم يعد متاحًا. يحتفظ OpenTubeX بالسجلات حتى إغلاقه فقط.'
+    Copied: 'تم نسخ السجل'
   Queued: في قائمة الانتظار
   Queued Position: في قائمة الانتظار، موقف {position}
   Paused: متوقف مؤقتًا
@@ -3386,11 +3457,11 @@ Installer:
 Older Version Changes:
   Title: "تغييرات من إصدار أقدم"
   Message: "طُبّقت على مكتبتك التغييرات التي أجريتها في إصدار أقدم من OpenTubeX."
-  Detail: "إذا تغيّر عنصر في كلا الإصدارين، فقد احتُفظ بالتغيير من الإصدار الأقدم. توجد نسخة احتياطية من مكتبتك السابقة في مجلد ملفك الشخصي."
+  Backup: "أُنشئت أولًا نسخة احتياطية من كل جزء تغيّر من مكتبتك في مجلد ملفك الشخصي."
 Library Format Changed:
   Title: "نُقلت المكتبة إلى تنسيق جديد"
   Message: "تستخدم مكتبتك الآن تنسيق تخزين جديدًا."
-  Detail: "لا تزال الإصدارات الأقدم من OpenTubeX قادرة على فتح مكتبتك، لكنها تعرضها كما كانت قبل هذا التحديث. تُضاف التغييرات التي تجريها في إصدار أقدم عند عودتك إلى هذا الإصدار."
+  Older Versions: "يمكن للإصدارات الأقدم من OpenTubeX فتح مكتبتك كما كانت قبل هذا التحديث إلى أن تشغّل هذا الإصدار مرة أخرى. بعد ذلك تُحذف نسختها لتوفير المساحة."
 Invidious Fallback Warning: "يتجاوز هذا الطلب خادم Invidious الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك."
 Automatically unloaded to free memory: "أُلغي تحميلها تلقائيًا لتحرير الذاكرة"
 Home Widgets:
@@ -3553,6 +3624,7 @@ YouTube Account:
   Recommendations Failed: "تعذّر تحميل اقتراحاتك من YouTube."
   "{author} replied to your comment": "ردّ {author} على تعليقك"
   "{author} hearted your comment": "منح {author} تعليقك قلبًا"
+  Your comment got {count} likes: "حصل تعليقك على {count} إعجاب | حصل تعليقك على {count} إعجاب | حصل تعليقك على {count} إعجابين | حصل تعليقك على {count} إعجابات | حصل تعليقك على {count} إعجابًا | حصل تعليقك على {count} إعجاب"
 Twitch Page:
   Twitch: "Twitch"
   Search: "البحث في Twitch"
@@ -3711,6 +3783,14 @@ Emote Picker:
   Search Results: 'نتائج البحث'
 Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.
+Date Picker:
+  Choose Month: اختر الشهر والسنة
+  Previous Month: الشهر السابق
+  Next Month: الشهر التالي
+  Previous Year: السنة السابقة
+  Next Year: السنة التالية
+  Today: اليوم
+  Clear: مسح
 Restart Confirmation:
   Title: 'إعادة تشغيل OpenTubeX؟'
   Message: 'التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | لا يزال أحد التنزيلات قيد التشغيل. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟'

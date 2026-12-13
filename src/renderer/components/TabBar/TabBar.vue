@@ -1953,6 +1953,18 @@ watch(newTabButtonNextToTabs, () => {
   revealActiveTab()
 }, { flush: 'post' })
 
+// A collapsed group's header content slides with its line when the group
+// collapses or expands. Moving the strip into a column shifts it as well,
+// which should not replay that slide, so the new layout gets its style with
+// the transition turned off.
+watch(vertical, () => {
+  const groupContent = tabsContentRef.value?.querySelector('.tabGroupHeader > *')
+  if (!groupContent || !tabBarRef.value) return
+  tabBarRef.value.classList.add('switchingOrientation')
+  getComputedStyle(groupContent).translate // eslint-disable-line no-unused-expressions
+  tabBarRef.value.classList.remove('switchingOrientation')
+}, { flush: 'post' })
+
 watch(vertical, () => {
   cancelScrollAnimation()
   scrollTarget = null

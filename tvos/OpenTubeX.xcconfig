@@ -1,4 +1,4 @@
-// The app's identity and version. _scripts/prepareTvos.mjs writes them from
+// The app's identity and version. _scripts/tvos/prepare.mjs writes them from
 // package.json into the Git-ignored Generated.xcconfig. Debug builds install as
 // OpenTubeX Dev (org.opentubex.tv.dev) beside them.
 APP_DISPLAY_NAME = OpenTubeX

@@ -51,6 +51,7 @@ function createPlayer() {
     repeatStatsLoopObserver: null,
     screenWakeBinding: null,
     androidFullscreenCleanup: null,
+    macFullscreenCleanup: null,
     iosFullscreenCleanup: null,
     iosCaptionsCleanup: null,
     captionCueLayoutCleanup: null,

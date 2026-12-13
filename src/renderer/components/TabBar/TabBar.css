@@ -317,6 +317,12 @@
   opacity: 1;
 }
 
+/* Moving the strip into a column doesn't slide a collapsed group's content
+   into place (see the vertical watcher in TabBar.vue). */
+.tabBar.switchingOrientation .tabGroupHeader.vertical > * {
+  transition: none;
+}
+
 .newTabButton,
 .tabOrganizerButton {
   display: flex;

@@ -39,8 +39,10 @@ window.addEventListener(SUBSCRIPTION_REFRESH_CHANNEL_EVENT, (event) => {
  */
 export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeFeed = () => false) {
   const { isTabPresented } = useTabContext()
-  const isRefreshing = computed(() => store.getters.getSubscriptionFeedRefreshInProgress &&
-    store.getters.getSubscriptionFeedRefreshTab === tab)
+  const isRefreshing = computed(() => (
+    (store.getters.getSubscriptionFeedRefreshInProgress && store.getters.getSubscriptionFeedRefreshTab === tab) ||
+    store.getters.getSubscriptionFeedImportTab === tab
+  ))
   let timeout = null
   let lastRun = 0
   let lastPublishDuration = 0

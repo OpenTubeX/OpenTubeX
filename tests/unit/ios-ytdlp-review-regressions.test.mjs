@@ -229,7 +229,7 @@ test('iOS native subtitle registration retains translated and authored track ide
   assert.equal(result.captionTranslations[0].originalLanguage, 'en')
   assert.match(result.captionTranslations[0].url, /^capacitor:\/\/localhost\//)
   // The native proxy needs the headers yt-dlp requires for the subtitle
-  assert.deepEqual(registered.find(entry => entry.url === original).http_headers, headers)
+  assert.deepEqual({ ...registered.find(entry => entry.url === original).http_headers }, headers)
 })
 
 test('iOS routes YouTube playback formats through the native media bridge', async () => {

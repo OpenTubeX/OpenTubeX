@@ -394,6 +394,46 @@ test('refreshes sizes when database compaction fails', async ({ app, page }) => 
   await expect(searchHistory.locator('.storageSize')).toHaveText('0 B')
 })
 
+test('measures again after a cleanup that finished during a measurement', async ({ app, page }) => {
+  await app.electronApp.evaluate(({ ipcMain }, channels) => {
+    globalThis.__searchHistoryBytes = 1024
+    ipcMain.removeHandler(channels.STORAGE_GET_USAGE)
+    ipcMain.handle(channels.STORAGE_GET_USAGE, async () => {
+      // A scan reads the size before the cleanup, and returns after it.
+      const bytes = globalThis.__searchHistoryBytes
+      await globalThis.__heldUsage?.promise
+      return { searchHistory: bytes, otherProfileData: 0, profileTotal: bytes }
+    })
+    ipcMain.removeHandler(channels.STORAGE_COMPACT_DATABASES)
+    ipcMain.handle(channels.STORAGE_COMPACT_DATABASES, () => {
+      globalThis.__searchHistoryBytes = 0
+      return true
+    })
+  }, IpcChannels)
+
+  const storage = await goToSettingsSection(page, 'storage')
+  const searchHistory = storage.locator('.storageItem').filter({
+    has: page.getByRole('heading', { name: 'Search history', exact: true })
+  })
+  await expect(searchHistory.locator('.storageSize')).toHaveText('1 KiB')
+  await app.electronApp.evaluate(() => { globalThis.__heldUsage = Promise.withResolvers() })
+  // Returning to the app measures again.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.locator('.storageSettings[aria-busy="true"]')).toHaveCount(1)
+  await searchHistory.getByRole('button', { name: 'Delete search history' }).click()
+  await page.getByRole('dialog', { name: 'Delete all saved search history?' })
+    .getByRole('button', { name: 'Delete' })
+    .click()
+  await expect.poll(() => app.electronApp.evaluate(() => globalThis.__searchHistoryBytes)).toBe(0)
+  await app.electronApp.evaluate(() => {
+    globalThis.__heldUsage.resolve()
+    globalThis.__heldUsage = null
+  })
+
+  await expect(page.locator('.toast', { hasText: 'Storage cleanup finished' })).toBeVisible()
+  await expect(searchHistory.locator('.storageSize')).toHaveText('0 B')
+})
+
 test('reports rejected download record cleanup', async ({ app, page }) => {
   await app.electronApp.evaluate(({ ipcMain }, channels) => {
     ipcMain.removeHandler(channels.STORAGE_GET_USAGE)

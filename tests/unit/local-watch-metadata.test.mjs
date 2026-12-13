@@ -25,6 +25,8 @@ const chapterEnd = source.indexOf('\n    },', chapterStart)
 const extractChaptersFromDescription = compileFunction(`return ({${source.slice(chapterStart, chapterEnd)}\n} }).extractChaptersFromDescription`)()
 const regionStart = source.indexOf('    getRegionRestrictedMessage:')
 const getRegionRestrictedMessage = compileFunction(`return ({${source.slice(regionStart, source.indexOf('\n    },', regionStart))}\n} }).getRegionRestrictedMessage`)()
+const paidStart = source.indexOf('    getPaidContentMessage:')
+const getPaidContentMessage = compileFunction(`return ({${source.slice(paidStart, source.indexOf('\n    },', paidStart))}\n} }).getPaidContentMessage`)()
 const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 const nonRetryableStart = source.indexOf('    setNonRetryablePlaybackError:')
 const setNonRetryablePlaybackError = compileFunction(`return ({${source.slice(nonRetryableStart, source.indexOf('\n    },', nonRetryableStart))}\n} }).setNonRetryablePlaybackError`)()
@@ -88,7 +90,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     },
     applyDownloadedPlaybackSource: () => false,
     alignActiveFormatWithAvailableSources() {},
-    applyYtDlpPlaybackSource() {},
+    applyYtDlpPlaybackSource: options.applyYtDlpPlaybackSource ?? (() => {}),
     firstLoad: true,
     videoLoadGeneration: 0,
     videoId: 'testVideo01',
@@ -204,6 +206,7 @@ for (const [paidContent, availableCountries, expectedErrorMessage] of [
         isYtDlpPlaybackRequested: () => false,
         currentLocale: 'en-US',
         getRegionRestrictedMessage,
+        getPaidContentMessage,
         setNonRetryablePlaybackError,
       },
       // Other backends can't play it either, and would replace the explanation with their own error
@@ -217,6 +220,31 @@ for (const [paidContent, availableCountries, expectedErrorMessage] of [
     assert.equal(watch.skipUnavailablePlaylistVideo, true)
   })
 }
+
+test('says that only the trailer of a paid video plays, and leaves it to the built-in player', async () => {
+  let ytDlpRequested = false
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Paid video', duration: 90 },
+    page: [],
+  }, 'disabled', {
+    videoInfo: { paidTrailer: 'not-offered', availableCountries: ['FR'] },
+    watch: {
+      isYtDlpPlaybackRequested: () => true,
+      currentLocale: 'en-US',
+      getRegionRestrictedMessage,
+      getPaidContentMessage,
+      // The computed property
+      get isPaidTrailer() { return this.paidTrailerMessage !== null },
+    },
+    applyYtDlpPlaybackSource: () => { ytDlpRequested = true },
+    t: (key, values) => values ? `${key}:${values.countries}` : key,
+  })
+  assert.equal(watch.paidTrailerMessage, 'Video.PaidContentAvailableIn:France')
+  // yt-dlp would request the paid video, which it can't play either
+  assert.equal(ytDlpRequested, false)
+  assert.equal(watch.manifestSrc, 'manifest')
+})
 
 for (const [name, videoInfo] of [['a paid video', { paidContent: 'offered', availableCountries: [] }], ['an unplayable video', {}]]) {
   test(`plays the download of ${name} instead of showing YouTube's refusal`, async () => {

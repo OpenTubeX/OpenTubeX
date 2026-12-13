@@ -127,6 +127,16 @@
   flex: 1;
 }
 
+/* Positions the sync button over the scroll viewport rather than inside it.
+   Panels that fill their height stretch it and the segments in it. */
+.transcriptList {
+  display: flex;
+  position: relative;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
 .transcriptSegments {
   --transcript-fade-size: 16px;
   --transcript-scrollbar-reserve: 14px;

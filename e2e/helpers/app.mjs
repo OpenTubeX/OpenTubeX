@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompressSync } from 'node:zlib'
 
 import { test as base, expect, _electron as electron } from '@playwright/test'
+import { partsFromRows, snapshotJson } from '../../src/datastores/syncSnapshotStore.js'
 
 import { egressBlockerEnv, takeBlockedRequests } from './egressBlocker.mjs'
 import { youtubeProxyEnv } from './youtubeProxy.mjs'
@@ -168,6 +169,26 @@ export function latestSettings(contents) {
     .map(line => JSON.parse(line))
     .filter(record => record._id && !record.$$deleted)
     .map(record => [record._id, record.value]))
+}
+
+/**
+ * The sync server snapshot a desktop profile saved. Seeded and earlier
+ * versions' snapshots are a setting until the sync first reads them, which
+ * moves them to a datastore of their own.
+ * @param {string} userDataDir
+ * @returns {string | undefined}
+ */
+export function readSyncSnapshot(userDataDir) {
+  const setting = latestSettings(readDatastore(userDataDir, 'settings')).syncServerSnapshot
+  const file = path.join(userDataDir, 'sync-snapshot.sqlite')
+  if (setting !== undefined || !existsSync(file)) return setting
+  const db = new DatabaseSync(file, { readOnly: true })
+  try {
+    const rows = db.prepare('SELECT id, data FROM docs').all().map(row => [String(row.id), String(row.data)])
+    return snapshotJson(partsFromRows(rows))
+  } finally {
+    db.close()
+  }
 }
 
 /**
@@ -1334,6 +1355,32 @@ export const test = base.extend({
 export { expect }
 
 /**
+ * Adds classes that stand in for a platform layout, such as `capacitorPhoneLayout`,
+ * to `.app`, and keeps them when Vue replaces its classes, for example when
+ * keyboard navigation starts.
+ * @param {import('@playwright/test').Page} page
+ * @param {...string} classNames
+ */
+export async function keepAppClasses(page, ...classNames) {
+  await page.evaluate((classNames) => {
+    const app = document.querySelector('.app')
+    // Adding a class rewrites the attribute even when it is already there.
+    const restore = () => classNames.every(name => app.classList.contains(name)) || app.classList.add(...classNames)
+    restore()
+    new MutationObserver(restore).observe(app, { attributeFilter: ['class'] })
+  }, classNames)
+}
+
+async function openQuickSettings(page) {
+  await page.locator('.profileTrigger').click()
+  const menu = page.locator('.quickSettingsMenu')
+  await expect(menu).toBeVisible()
+  if (await menu.locator('.profileList').isVisible()) {
+    await menu.press('Escape')
+  }
+}
+
+/**
  * Navigates via the side nav. Some routes appear twice in the side nav
  * (regular entry + "more options" flyout), so this clicks the first one.
  */
@@ -1343,7 +1390,7 @@ export async function goTo(page, route) {
     if (await headerButton.isVisible()) {
       await headerButton.click()
     } else {
-      await page.locator('.profileTrigger').click()
+      await openQuickSettings(page)
       await page.getByRole('dialog', { name: 'Quick settings', exact: true }).getByRole('button', { name: 'Downloads', exact: true }).click()
     }
     await expect(page.getByRole('dialog', { name: 'Downloads', exact: true })).toBeVisible()
@@ -1355,8 +1402,7 @@ export async function goTo(page, route) {
     if (await headerButton.isVisible()) {
       await headerButton.click()
     } else {
-      await page.locator('.profileTrigger').click()
-      await expect(page.locator('.quickSettingsMenu')).toBeVisible()
+      await openQuickSettings(page)
       await page.locator('.allSettingsShortcut').click()
     }
     await expect(page.locator('.settingsWindow')).toBeVisible()
@@ -1595,7 +1641,8 @@ const INTERFACE_CUSTOMIZER_TABS = {
   'quick settings': 'quickSettings',
   'subscription tabs': 'subscriptionTabs',
   'control bar': 'controlBar',
-  'fullscreen actions': 'fullscreenActions'
+  'fullscreen actions': 'fullscreenActions',
+  'mini player': 'miniPlayer'
 }
 
 /**

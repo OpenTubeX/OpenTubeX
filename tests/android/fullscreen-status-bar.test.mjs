@@ -86,31 +86,88 @@ test('fullscreen hides the status bar again after closing the notification shade
       assert.ok(state, 'Read the real native status bar visibility')
       return state
     }
-    const focusedWindow = () => adb('dumpsys', 'window').match(/mCurrentFocus=([^\n]*)/)?.[1]
+    // Focus changes with their times, for a failure's report.
+    const focusTrace = []
+    const focusedWindow = () => {
+      const focus = adb('dumpsys', 'window').match(/mCurrentFocus=([^\n]*)/)?.[1]
+      if (focus !== focusTrace.at(-1)?.focus) focusTrace.push({ at: Date.now(), focus })
+      return focus
+    }
+    // The shade's last state, with the Quick Settings expansion that a shade
+    // command acts on instead, and SystemUI's status bar window state, whose
+    // change to hidden collapses the shade, for a failure's report.
+    let lastShade = null
+    const shadeFields = ['mExpandedFraction', 'mExpandedHeight', 'isPanelExpanded\\(\\)', 'mExpanding', 'isTracking\\(\\)',
+      'mIsExpandingOrCollapsing', 'mInstantExpanding', 'mIsFlinging', 'isClosing\\(\\)', 'mExpanded', 'mFullyExpanded',
+      'mStatusBarWindowState', 'mExpandedVisible']
     // SystemUI handles swipes and shade commands on its main thread, which a
     // busy emulator delays by seconds. A swipe's fling, or an expansion that
     // waits for layout, can then open the shade again after a later collapse,
     // so each step waits until the shade has settled. Images without this dump
     // only wait for the window focus.
     const shadeSettled = expanded => {
-      const dump = adb('dumpsys', 'activity', 'service', 'com.android.systemui/.SystemUIService', 'NotificationPanelViewController')
+      const dump = adb('dumpsys', 'activity', 'service', 'com.android.systemui/.SystemUIService', 'NotificationPanelViewController',
+        'com.android.systemui.shade.QuickSettingsControllerImpl', 'com.android.systemui.statusbar.phone.CentralSurfacesImpl',
+        'com.google.android.systemui.statusbar.phone.CentralSurfacesGoogle')
       const field = name => dump.match(new RegExp(`\\s${name}=(\\S+)`))?.[1]
+      lastShade = { at: Date.now(), ...Object.fromEntries(shadeFields.map(name => [name.replaceAll('\\', ''), field(name)])) }
       const fraction = field('mExpandedFraction')
       if (fraction === undefined) return true
       const idle = ['isTracking\\(\\)', 'mIsExpandingOrCollapsing', 'mInstantExpanding', 'mIsFlinging', 'isClosing\\(\\)']
         .every(name => field(name) !== 'true')
       return idle && (expanded === undefined || Number(fraction) === (expanded ? 1 : 0))
     }
-    const expandShade = async () => {
-      adb('cmd', 'statusbar', 'expand-notifications')
+    // Adds what tells apart why SystemUI ignored a shade command: the shade's
+    // state before the command and now, its window, and the disabled bars.
+    const withShadeState = async (command, check) => {
+      const before = lastShade
+      const sentAt = Date.now()
+      const output = adb('cmd', 'statusbar', command)
+      try {
+        await check()
+      } catch (error) {
+        const read = (...args) => {
+          try {
+            return adb(...args)
+          } catch (readError) {
+            return `failed: ${String(readError?.message ?? readError).slice(0, 200)}`
+          }
+        }
+        shadeSettled()
+        const state = {
+          command,
+          output: output.trim(),
+          sentAt,
+          before,
+          now: lastShade,
+          focus: focusedWindow(),
+          focusChanges: focusTrace.filter(change => change.at >= sentAt - 5000),
+          shadeWindow: read('dumpsys', 'window', 'windows').match(/Window #\d+ Window\{\w+ u0 NotificationShade\}:[\s\S]*?(?=\n {2}Window #|$)/)?.[0]
+            .split('\n').filter(line => /Window #|mViewVisibility|isVisible|mHasSurface|isOnScreen|mDrawState|flags=/.test(line)).map(line => line.trim()).slice(0, 12),
+          statusBar: read('dumpsys', 'statusbar').split('\n').filter(line => /mDisabled|mDisableRecords|mPanelExpanded|mExpandedVisible/.test(line)).map(line => line.trim()).slice(0, 12),
+        }
+        if (process.env.ANDROID_ARTIFACT_DIR) {
+          try {
+            await writeFile(`${process.env.ANDROID_ARTIFACT_DIR}/fullscreen-status-bar-${command}-failure.png`,
+              execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p']))
+          } catch (screenshotError) {
+            state.screenshotError = String(screenshotError?.message ?? screenshotError)
+          }
+        }
+        const report = `\nAndroid state: ${JSON.stringify(state, null, 2)}`
+        error.message += report
+        if (error.stack) error.stack += report
+        throw error
+      }
+    }
+    const expandShade = () => withShadeState('expand-notifications', async () => {
       await expect.poll(focusedWindow, { timeout: 30000 }).toMatch(/NotificationShade|StatusBar/)
       await expect.poll(() => shadeSettled(true), { timeout: 30000, message: 'The notification shade settles open' }).toBe(true)
-    }
-    const collapseShade = async () => {
-      adb('cmd', 'statusbar', 'collapse')
+    })
+    const collapseShade = () => withShadeState('collapse', async () => {
       await expect.poll(focusedWindow, { timeout: 30000 }).toContain('org.opentubex.app.dev')
       await expect.poll(() => shadeSettled(false), { timeout: 30000, message: 'The notification shade settles closed' }).toBe(true)
-    }
+    })
     await session.send('Runtime.evaluate', {
       expression: "document.querySelector('.ftVideoPlayer').ui.getControls().toggleFullScreen()",
       awaitPromise: true,

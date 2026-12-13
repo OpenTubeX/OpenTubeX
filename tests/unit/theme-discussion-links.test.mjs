@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { removeExternalDiscussionLinks } from '../../_scripts/themeDiscussionLinks.mjs'
+import { removeExternalDiscussionLinks } from '../../_scripts/github/themeDiscussionLinks.mjs'
 
 const upload = 'https://github.com/user-attachments/assets/example'
 

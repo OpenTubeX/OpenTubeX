@@ -229,9 +229,10 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 
 import store from '../../store/index'
 
-import { ctrlFHandler, formatSubscriberCount } from '../../helpers/utils'
+import { formatSubscriberCount } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { labeledSubscribeButtonWidth } from '../../helpers/subscribeButton'
+import { useLocalSearch } from '../../composables/useLocalSearch'
 import { useTabContext } from '../../tabs/TabContext'
 import { isRendered } from '../../helpers/rendered'
 
@@ -612,14 +613,7 @@ function toggleSearch() {
   if (searchExpanded.value) focusSearch()
 }
 
-/**
- * @param {KeyboardEvent} event
- */
-function keyboardShortcutHandler(event) {
-  if (props.showSearchBar && !props.hasErrorMessage && (!isTabPresented || isTabPresented.value)) {
-    ctrlFHandler(event, { focus: focusSearch })
-  }
-}
+useLocalSearch(searchBar, focusSearch)
 
 // Actions appear and disappear with these, without resizing the row.
 watch([hideSharingActions, hideUnsubscribeButton, isPinnedToNavigation, locale, () => props.canPin,
@@ -630,14 +624,12 @@ onMounted(() => {
   actionsResizeObserver = new ResizeObserver(updateActionsLayout)
   observeTabs()
   observeActions()
-  document.addEventListener('keydown', keyboardShortcutHandler)
 })
 
 onBeforeUnmount(() => {
   tabsResizeObserver?.disconnect()
   actionsResizeObserver?.disconnect()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: moreTabItems }))
-  document.removeEventListener('keydown', keyboardShortcutHandler)
 })
 </script>
 

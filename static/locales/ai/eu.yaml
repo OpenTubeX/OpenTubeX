@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Gordetako bideoek zure gomendioetan eragiten jarraitzen dute.
   Hide music: "Ezkutatu musika"
   Hide music description: "Abestiak eta musika-bideoak ezkutatzen ditu, YouTube Music-en entzuten duzunagatik YouTube-k iradokitzen dituenak barne."
+  Hide music in recommendations description: "Abestiak eta musika-bideoak ezkutatzen ditu. Ikusi edo gorde duzun musikak ez ditu zure gomendioak gehiago baldintzatzen."
   Related to: "{title} bideoarekin erlazionatuta"
   More from: "{channel} kanaleko gehiago"
   Matches interest: "{topic} gaiari buruzko zure interesarekin bat dator"
@@ -435,6 +436,7 @@ History:
   All Time: Denbora guztia
   Custom: Pertsonalizatua
   History Older Than Days Removed: Egun 1 baino zaharragoa den ikustaldi-historia kendu da | {days} egun baino zaharragoa den ikustaldi-historia kendu da
+  Any Date: Edozein data
 Settings:
   Restart Required: 'Berrabiarazi behar da'
   Experimental Badge: Esperimentala
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "Laster-marka azkarra"
     Availability Hint: "Ekintzak aplikagarriak diren bideoetan soilik agertzen dira."
     Disabled: "(desgaituta)"
+  Mini Player Controls:
+    Title: "Minierreproduzigailua"
+    Customize: "Pertsonalizatu minierreproduzigailua"
+    Add Button: "Gehitu botoia"
+    Play and Pause: "Erreproduzitu eta pausatu"
+    Video Title: "Bideoaren izenburua"
+    Title and Channel: "Izenburua eta kanala"
+    Desktop Hint: "Botoiak ordena honetan agertzen dira minierreproduzigailuaren behealdean."
+    Mobile Hint: "Irristatu minierreproduzigailua gora bideora itzultzeko, edo alboetara hurrengo edo aurreko bideoa erreproduzitzeko."
+    Desktop Mini Player: "Mahaigaineko minierreproduzigailua"
+    Mobile Mini Player: "Mugikorreko minierreproduzigailua"
   Quick Settings:
     Quick Settings: Ezarpen azkarrak
     Customize Quick Settings: Pertsonalizatu ezarpen azkarrak
@@ -573,6 +586,9 @@ Settings:
       Disk: diskoa
     Label: Errendimendua
   General Settings:
+    Open Profile List First:
+      Label: Ireki profilen zerrenda lehenik
+      Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.
     Invidious Instance Username: 'Instantziaren erabiltzaile-izena'
     Invidious Instance Password: 'Instantziaren pasahitza'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: Nabigazioa
       Customize Navigation: Pertsonalizatu nabigazioa
       Add Item: Gehitu elementua
+      Phone History Buttons:
+        Phone History Buttons: Atzera eta aurrera botoiak
+        Hidden: Ezkutatuta
+        Forward Only: Aurrera soilik
+        Back and Forward: Atzera eta aurrera
     Date Format: Data-formatua
     Time Format: Ordu-formatua
     Language Default: Hizkuntzaren lehenetsia
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: Irakur ditzakezun hizkuntzak
     Playlist View Type:
       Playlist View Type: "Erreprodukzio-zerrendaren diseinua"
-    Show Thumbnail Previews: Erakutsi koadro txikien aurrebistak
+    Thumbnail Previews: Miniaturen aurrebistak
+    Animated Previews: Aurrebista animatuak
+    Play Videos: Erreproduzitu bideoak
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botoi gehigarria miniaturetan"
       None: Bat ere ez
@@ -802,7 +825,6 @@ Settings:
       Default: "Lehenetsia"
       Comfortable: "Erosoa"
     Playlist Thumbnail Size: "Erreprodukzio-zerrendako miniaturen tamaina"
-    Compact Mobile Mini Player: "Mugikorreko erreproduzitzaile txiki trinkoa"
     Always Show Mobile Search Bar: "Erakutsi beti mugikorreko bilaketa-barra"
     Frosted Glass Player UI: "Beira esmerilatu efektuko erreproduzigailuaren interfazea"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "Ilundu soilik"
     Click Scrollbar Track to Scroll: "Korritu korritze-barran klik eginez"
   Player Settings:
+    Navigation Keys Follow Focus: "Nabigazio-teklek fokuari jarraitzen diote"
+    Video Volume Interval: "Bolumen-urratsak"
     Rewind on Resume: "Atzera egin berrekitean"
     Minimum Pause Before Rewinding: "Atzera egin aurreko gutxieneko pausa"
     Mono Audio: 'Audio monoa'
@@ -1386,6 +1410,11 @@ Settings:
     Clear Download History Confirmation: Amaitutako deskarga-erregistro guztiak garbitu?
     Download Files Stay On Disk: Deskargatutako fitxategiak diskoan geratuko dira, baina ez dira gehiago Deskargak orrian agertuko.
     Clear Records: Garbitu erregistroak
+    Unfinished Downloads: Amaitu gabeko deskargak
+    Unfinished Downloads Description: Ilaran, pausatuta, martxan eta huts egindako deskargen fitxategi partzialak. Huts egindako deskargek mantentzen dituzte, berrekiteak gelditu zen tokian jarrai dezan.
+    Delete Partial Files: Ezabatu fitxategi partzialak
+    Delete Partial Files Confirmation: Huts egindako deskargen fitxategi partzialak ezabatu?
+    Delete Partial Files Effect: Huts egindako deskargak Deskargak orrian geratzen dira eta hasieratik hasten dira berriro saiatzean. Ilaran dauden, pausatutako eta martxan dauden deskargek fitxategiak mantentzen dituzte.
     Replaceable Caches: "Aldi baterako datuak"
     Application Caches: Aplikazioaren cacheak
     Browser Caches: Arakatzailearen cacheak
@@ -1395,6 +1424,9 @@ Settings:
     Included In App Data: Goian erakutsitako aplikazio-datuetan sartuta
     Browser Runtime Data: Arakatzailearen exekuzio-datuak
     Browser Runtime Data Hint: Chromium-en saio- eta biltegiratze lokala, cookieak, pribatutasun- eta sare-egoera eta hutsegite-fitxategiak.
+    Download Tools: Deskarga-tresnak
+    Download Tools Hint: yt-dlp, Python eta FFmpeg, deskargek eta yt-dlp bidezko erreprodukzioak behar dituztenak. OpenTubeX-ek aplikaziotik ateratzen ditu.
+    WebView Data Hint: WebView-aren datu-baseak, biltegiratze lokala eta cookieak, harpidetzen cachea barne.
     Subscription Feed Cache: Harpidetzen eta jarioen cachea
     Subscription Feed Cache Description: Eskuratutako harpidetza-bideoak, Shorts bideoak, zuzeneko emankizunak eta argitalpenak gordetzen ditu. OpenTubeX aplikazioak hurrengo jario-freskatzean birsortuko du.
     Clear Subscription Feed Cache: Garbitu harpidetzen eta jarioen cachea
@@ -1443,6 +1475,8 @@ Settings:
     Other User Data: Erabiltzailearen beste datu batzuk
     Other Profile Files: Profilaren beste fitxategi batzuk
     Other Profile Files Hint: OpenTubeX aplikazioak oraindik ezagutzen ez dituen babeskopiak, aldi baterako fitxategiak eta profil-sarrerak.
+    Other App Files: Aplikazioaren beste fitxategi batzuk
+    Other App Files Hint: Aplikazioaren hobespenak, atzeko planoko eguneratzeen emaitzak eta OpenTubeX-ek bereizita zerrendatzen ez dituen beste fitxategi batzuk.
     Subscriptions And Profiles: Harpidetzak eta profilak
     Subscriptions And Profiles Description: Harpidetutako kanalak, profilen izenak eta profiletako kidetza gordetzen ditu.
     Subscriptions And Profiles Effect: Harpidetza guztiak eta profil gehigarriak behin betiko ezabatuko dira. Jarioen cacheko datuak ere garbituko dira.
@@ -1484,6 +1518,8 @@ Settings:
       Other Platforms: Beste plataformak
       Enable Twitch Page: Gaitu Twitch orria
       Notify When Live: Jakinarazi jarraitutako Twitch kanalak zuzenean hasten direnean
+      PeerTube Search Server: PeerTube bilaketa-zerbitzaria
+      Invalid PeerTube Search Server: Idatzi PeerTube instantzia baten edo bilaketa-indize baten helbidea.
       Auto Refresh Interval: Beste plataformen freskatze automatikoaren tartea
     Track Removed Videos: Kendutako bideoen jarraipena
     Notify About Removed Videos: Jakinarazi kendutako bideoak
@@ -1492,6 +1528,7 @@ Settings:
     Check Older Videos: Egiaztatu bideo zaharragoak
     Save Channel Data: "Gorde kanalen datuak"
     Index Subscribed Channels: Gorde harpidetutako kanalak atzeko planoan
+    Index Subscribed Channels Progress: "Osorik gordetako kanalak: {saved}/{total}"
     Notify About Inactive Channels: Jakinarazi igoerarik gabeko kanalak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
@@ -2035,6 +2072,8 @@ Tutorial:
     Title: Mantendu orriak fitxetan irekita
     Description: Ireki hainbat orri aldi berean, zinen lekua galdu gabe.
   Profile Menu:
+    Gamepad Description: Profilaren ikonoan, sakatu {profiles} profilez aldatzeko edo {settings} ezarpen azkarrak, deskargak eta ezarpen guztiak ikusteko.
+    Profile First Description: Hautatu profilaren ikonoa profilez aldatzeko. Egin eskuineko klik bertan edo eduki sakatuta ezarpen azkarrak, deskargak eta ezarpen guztiak ikusteko.
     Title: Ezarpenak eta profilak
     Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Egin klik eskuineko botoiarekin gainean profilez aldatzeko.
     Touch Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Sakatu eta eutsi gainean profilez aldatzeko.
@@ -2143,6 +2182,7 @@ Video:
   PaidContent: 'Bideo hau ikusteko ordaindu behar da.'
   PaidContentRegionRestricted: 'Bideo hau ikusteko ordaindu behar da, eta YouTube-k ez du zure herrialdean eskaintzen.'
   PaidContentAvailableIn: 'Bideo hau ikusteko ordaindu behar da, eta YouTube-k herrialde hauetan soilik eskaintzen du: {countries}.'
+  PaidContentTrailer: "Trailerra ikusten ari zara"
   Live videos cannot be marked as watched: 'Zuzeneko emanaldiak eta datozen bideoak ezin dira ikusitako gisa markatu amaitu arte'
   Play in Background: "Erreproduzitu atzeko planoan"
   Info panel source: 'Iturria: {source}'
@@ -2357,8 +2397,6 @@ Video:
     Hide: Ezkutatu
     Show: Erakutsi
     Scroll Mini Player:
-      Collapse Controls: "Tolestu kontrolak"
-      Expand Controls: "Zabaldu kontrolak"
       Back to Top: Itzuli goialdera
       Return to Video Tab: Itzuli bideoaren fitxara
       Hide: Ezkutatu minierreproduzigailua
@@ -2811,7 +2849,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Itzulpen bakoitza YouTuberi egindako eskaera bat da. Itzulpen automatikoak askoz eskaera gehiago bidaltzen ditu, eta horrek handitu egiten du YouTubek zure konexioko eskaerak aldi baterako mugatzeko aukera."
     Invidious Instance Credentials: 'Instantziak erabiltzaile-izena eta pasahitza eskatzen baditu bakarrik behar da. Gailu honetan bakarrik gordetzen dira eta instantzia honi bakarrik bidaltzen zaizkio.'
-    Reply Notifications: "OpenTubeX-ek egiaztatzen du jarraitzen dituzun iruzkinek erantzun berririk duten. Sortzaile batek zure iruzkinetako bati bihotz bat ematen dionean ere jakinarazten dizu. Iruzkin bat jarraituta egoten da, erantzun berririk, bihotzik edo zuk irekitzerik gabe 30 egun igaro arte. Gehienez 50 iruzkin jarrai daitezke aldi berean; beraz, gehiago jarraitzen badituzu, gehien denbora daramaten aktibitaterik gabe dauden iruzkinak jarraitzeari utziko zaio. Jarraitu edozein iruzkin ondoko kanpai-botoiarekin."
+    Reply Notifications: "OpenTubeX-ek egiaztatzen du jarraitzen dituzun iruzkinek erantzun berririk duten. Sortzaile batek zure iruzkinetako bati bihotz bat ematen dionean edo horietako batek 1, 10, 100 edo atsegite gehiago lortzen dituenean ere jakinarazten dizu. Iruzkin bat jarraituta egoten da, erantzun berririk, bihotzik, atsegiterik edo zuk irekitzerik gabe 30 egun igaro arte. Gehienez 50 iruzkin jarrai daitezke aldi berean; beraz, gehiago jarraitzen badituzu, gehien denbora daramaten aktibitaterik gabe dauden iruzkinak jarraitzeari utziko zaio. Jarraitu edozein iruzkin ondoko kanpai-botoiarekin."
     Built-in Streams: |
       Automatikoak bideo gehienak YouTuberen visionOS bezeroaren bidez erreproduzitzen ditu; azkarrago hasten da eta kalitate automatikoa onartzen du. Zuzeneko emanaldiek eta erreproduzitu ezin dituen bideoek SABR erabiltzen dute.
       SABR soilik aukerak beti YouTuberen web bezeroa erabiltzen du; motelago hasten da eta ez du kalitate automatikorik.
@@ -2837,7 +2875,7 @@ Tooltips:
       "Aplikazio osoan" aukerak kanalen izenak eta deskribapenak ere jatorrizko hizkuntzan erakusten ditu.
       Eskaera gehiegik, hala nola zerrendetako bideoen izenburuak eskuratzeak,
       aplikazioaren fidagarritasuna aldi baterako murriztu dezakete.
-    Show Thumbnail Previews: Erakutsi aurrebista animatuak bideoen koadro txikiak seinalatzean.
+    Thumbnail Previews: Jarri kurtsorea miniatura baten gainean bideoaren aurrebista ikusteko. Aurrebistek ez dute soinurik eta ez dira ikustaldien historian gordetzen.
     Startup Behavior: |
       Aukeratu OpenTubeX aplikazioak zer egingo duen abiaraztean.
       Kargatu fitxa guztiak aukerak berehala leheneratzen ditu gordetako fitxa guztiak, baina atzeko planoko fitxek ez dituzte bideoak automatikoki erreproduzituko.
@@ -2856,6 +2894,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
+    Navigation Keys Follow Focus: "Nabigazio-teklek, geziek adibidez, erreproduzigailua kontrolatzen dute haren kanpoaldean klik egin arte, adibidez iruzkinetan. Ondoren, orria korritzen dute erreproduzigailuan berriro klik egin arte."
+    Video Volume Interval: "Zenbat igotzen edo jaisten den bolumena gora edo behera gezi-tekla sakatzen duzun edo hura aldatzeko korritzen duzun bakoitzean."
     Rewind on Resume: "Pausatutako bideo bat berrekitean, segundo kopuru hori atzera egiten du azken uneak berriro ikus ditzazun. Ezarri 0 desaktibatzeko."
     Minimum Pause Before Rewinding: "Bideoa gutxienez denbora horretan pausatuta egon bada bakarrik egiten du atzera. Ezarri 0 pausa bakoitzaren ondoren atzera egiteko."
     Normalize Loudness: 'Gehienak baino ozenagoak diren bideoen bolumena jaisten du, bideoen artean bolumenak jauzirik egin ez dezan. Bideo isilek beren bolumena mantentzen dute. Tokiko APIarekin kargatutako bideoekin soilik dabil.'
@@ -2938,6 +2978,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Harpidetuta zauden kanalek igo dituen beste kanal batekin batera egindako bideoak ere erakusten ditu. YouTubek kanal baten Hasiera fitxan bakarrik zerrendatzen ditu, beraz, bideoen freskatze batek gehienez kanal gutxi batzuk egiaztatzen ditu, eta berriak agertzeko egun bat edo gehiago behar izan daiteke. Han erakutsitako lankidetza berrienak bakarrik aurkitzen dira, kanal batzuek ez dute bat ere erakusten, eta argitaratze-datak gutxi gorabeherakoak dira. Ez dago erabilgarri Invidious APIarekin."
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: "Twitch orri bat gehitzen die nabigazioari eta komando-paletari, kategoriak eta zuzeneko kanalak arakatzeko eta Twitch-en bilatzeko."
+    PeerTube Search Server: Zure ordez PeerTube-n bilatzen duen PeerTube instantzia edo bilaketa-indizea, adibidez erabiltzen duzun instantzia. Utzi hutsik SepiaSearch-ekin bilatzeko, instantzia askotako bilaketa-indizearekin.
     Twitch Notify When Live: "Jakinarazi egiten dizu jarraitzen duzun Twitch kanal batek emanaldia hasten duenean. Irekita dagoenean minutu gutxitik behin egiaztatzen du, baita itxita dagoenean ere, atzeko planoko freskatzeak aktibatuta badaude."
     Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
     Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
@@ -3138,6 +3179,36 @@ Downloads:
   Folder Required: Aukeratu deskarga-karpeta bat deskargak gaitzeko.
   System Downloads Folder: Sistemako Deskargak karpeta
   Processing: Prozesatzen…
+  Activity:
+    Setting Up Tools: 'yt-dlp eta FFmpeg konfiguratzen…'
+    Fetching Info: 'Bideoaren informazioa eskuratzen…'
+    Solving Challenge: 'YouTuberen erronka ebazten…'
+    Retrying: 'Berriro saiatzen errore baten ondoren ({attempt}. saiakera)…'
+    Waiting: '{seconds} segundo itxaroten… | {seconds} segundo itxaroten…'
+    Downloading Video: 'Bideoa deskargatzen'
+    Downloading Audio: 'Audioa deskargatzen'
+    Merging: 'Bideoa eta audioa batzen…'
+    Converting Audio: 'Audioa bihurtzen…'
+    Converting Video: 'Bideoa bihurtzen…'
+    Embedding Subtitles: 'Azpitituluak txertatzen…'
+    Embedding Cover Art: 'Azala txertatzen…'
+    Adding Metadata: 'Metadatuak gehitzen…'
+    Fetching Segments: 'SponsorBlock segmentuak eskuratzen…'
+    Removing Segments: 'Segmentuak kentzen…'
+    Splitting Chapters: 'Kapituluetan zatitzen…'
+    Converting Subtitles: 'Azpitituluak bihurtzen…'
+    Converting Cover Art: 'Azala bihurtzen…'
+    Joining Files: 'Fitxategiak elkartzen…'
+    Moving Files: 'Fitxategiak mugitzen…'
+    Saving: 'Deskarga-karpetan gordetzen…'
+    Fixing File: 'Multimedia-fitxategia konpontzen…'
+  Log:
+    Show: 'Erakutsi yt-dlp erregistroa'
+    Title: 'yt-dlp erregistroa'
+    Loading: 'Erregistroa kargatzen…'
+    Empty: 'yt-dlp-k ez du oraindik ezer idatzi.'
+    Unavailable: 'Erregistro hau ez dago eskuragarri jada. OpenTubeXek erregistroak itxi arte bakarrik gordetzen ditu.'
+    Copied: 'Erregistroa kopiatu da'
   Queued: Ilaran
   Queued Position: Ilaran, {position}. kokapenean
   Paused: Pausatuta
@@ -3333,11 +3404,11 @@ Installer:
 Older Version Changes:
   Title: "Bertsio zaharrago bateko aldaketak"
   Message: "OpenTubeX-en bertsio zaharrago batean egindako aldaketak zure liburutegian aplikatu dira."
-  Detail: "Elementu bat bi bertsioetan aldatu bada, bertsio zaharragoko aldaketa gorde da. Zure aurreko liburutegiaren babeskopia profileko karpetan dago."
+  Backup: "Zure liburutegiaren aldatutako zati bakoitzaren babeskopia egin zen lehenik profileko karpetan."
 Library Format Changed:
   Title: "Liburutegia formatu berri batera eraman da"
   Message: "Zure liburutegiak biltegiratze formatu berria erabiltzen du orain."
-  Detail: "OpenTubeX-en bertsio zaharragoek zure liburutegia ireki dezakete oraindik, baina eguneratze honen aurretik zegoen bezala erakusten dute. Bertsio zaharrago batean egiten dituzun aldaketak bertsio honetara itzultzen zarenean gehitzen dira."
+  Older Versions: "OpenTubeX-en bertsio zaharragoek zure liburutegia eguneratze honen aurretik zegoen bezala ireki dezakete, bertsio hau berriro abiarazi arte. Ondoren, haien kopia ezabatu egiten da lekua askatzeko."
 Invidious Fallback Warning: "Eskaera honek konfiguratutako Invidious instantzia saihesten du eta zuzenean YouTubera konektatzen da, zure IP helbidea agerian utziz."
 Automatically unloaded to free memory: "Automatikoki deskargatuta memoria askatzeko"
 Home Widgets:
@@ -3500,6 +3571,7 @@ YouTube Account:
   Playlist Update Failed: "Ezin izan da {playlistName} YouTube-n eguneratu: {error}"
   "{author} replied to your comment": "{author}(e)k zure iruzkinari erantzun dio"
   "{author} hearted your comment": "{author}(e)k bihotz bat eman dio zure iruzkinari"
+  Your comment got {count} likes: "Zure iruzkinak {count} atsegite jaso du | Zure iruzkinak {count} atsegite jaso ditu"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Bilatu Twitch-en"
@@ -3658,6 +3730,14 @@ Emote Picker:
   Search Results: 'Bilaketaren emaitzak'
 Hashtag:
   Load Error: Ezin izan dira traola honetako bideoak kargatu.
+Date Picker:
+  Choose Month: Aukeratu hilabetea eta urtea
+  Previous Month: Aurreko hilabetea
+  Next Month: Hurrengo hilabetea
+  Previous Year: Aurreko urtea
+  Next Year: Hurrengo urtea
+  Today: Gaur
+  Clear: Garbitu
 Restart Confirmation:
   Title: 'OpenTubeX berrabiarazi?'
   Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'

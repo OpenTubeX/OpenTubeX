@@ -14,6 +14,8 @@ import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/andr
 import { markFeedNotificationsRead } from '../../helpers/notificationHistory'
 import { mergeSubscriptionCollaborations } from '../../helpers/subscriptionCollaborationChecks'
 import { saveIndexedFeedEntries } from '../../helpers/channelIndex'
+import { afterPageGestures, isPageGestureActive } from '../../helpers/pageGestures'
+import { isSeenMarksState } from '../../../seenMarks'
 
 /**
  * Electron datastore payloads are converted to plain JSON before crossing IPC,
@@ -247,15 +249,65 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
 
 let fullSubscriptionCacheLoadPromise = null
 let snapshotSaveTimer = null
+let snapshotSaveIdleId = null
+let snapshotSavePending = false
+// Invalidates a save that waits for page gestures once a newer one replaces it.
+let snapshotSaveGeneration = 0
 // Clearing the cache holds snapshot saves, which would restore the cleared feeds.
 let snapshotSavesHeld = 0
 
+function cancelPendingSnapshotSave() {
+  snapshotSaveGeneration++
+  if (snapshotSaveTimer !== null) {
+    clearTimeout(snapshotSaveTimer)
+    snapshotSaveTimer = null
+  }
+  if (snapshotSaveIdleId !== null) {
+    if (typeof globalThis.cancelIdleCallback === 'function') globalThis.cancelIdleCallback(snapshotSaveIdleId)
+    else clearTimeout(snapshotSaveIdleId)
+    snapshotSaveIdleId = null
+  }
+}
+
+function isSubscriptionRefreshOrImportActive(state) {
+  return state.subscriptionFeedRefreshInProgress || state.subscriptionFeedImportTab !== null
+}
+
 function scheduleStartupSnapshotSave(state) {
   if (typeof DBSubscriptionCacheHandlers.saveStartupSnapshot !== 'function' || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
-  clearTimeout(snapshotSaveTimer)
-  snapshotSaveTimer = setTimeout(() => {
-    snapshotSaveTimer = null
+  // Rebuilding and serializing the full-cache startup snapshot mid-refresh
+  // stalls gestures and tab navigation; save it once the refresh/import ends.
+  if (isSubscriptionRefreshOrImportActive(state)) {
+    snapshotSavePending = true
+    cancelPendingSnapshotSave()
+    return
+  }
+  snapshotSavePending = false
+  cancelPendingSnapshotSave()
+  const generation = snapshotSaveGeneration
+  // Waits until page gestures end, then for an idle moment
+  const queueSave = () => afterPageGestures(() => {
+    if (generation !== snapshotSaveGeneration || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+    if (isSubscriptionRefreshOrImportActive(state)) {
+      snapshotSavePending = true
+      return
+    }
+    snapshotSaveIdleId = typeof globalThis.requestIdleCallback === 'function'
+      ? globalThis.requestIdleCallback(runSave, { timeout: 2000 })
+      : setTimeout(runSave, 0)
+  })
+  const runSave = () => {
+    snapshotSaveIdleId = null
     if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+    if (isSubscriptionRefreshOrImportActive(state)) {
+      snapshotSavePending = true
+      return
+    }
+    // The idle timeout can expire during a gesture that started meanwhile
+    if (isPageGestureActive.value) {
+      queueSave()
+      return
+    }
     const records = []
     const ids = new Set([
       ...Object.keys(toRaw(state.videoCache)),
@@ -295,6 +347,15 @@ function scheduleStartupSnapshotSave(state) {
     DBSubscriptionCacheHandlers.saveStartupSnapshot(records).catch(error => {
       console.error('Failed to save subscription startup snapshot:', error)
     })
+  }
+  snapshotSaveTimer = setTimeout(() => {
+    snapshotSaveTimer = null
+    if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+    if (isSubscriptionRefreshOrImportActive(state)) {
+      snapshotSavePending = true
+      return
+    }
+    queueSave()
   }, 1500)
 }
 
@@ -674,14 +735,34 @@ const actions = {
     }
   },
 
-  async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, videoId) {
+  /**
+   * @param {string | { videoId: string, channelIds?: string[], isMembersOnly?: boolean }} payload
+   * The video's channels, once known, also mark a video the feeds don't list yet.
+   */
+  async markSubscriptionVideoAsSeen({ commit, dispatch, state, rootGetters }, payload) {
+    const { videoId, channelIds = [], isMembersOnly = false } = typeof payload === 'string' ? { videoId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
     const seenVideosState = rootGetters?.getSubscriptionSeenVideos
+    const subscribedChannelIds = rootGetters?.getSubscribedChannelIdSet
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    const listed = findVideoChannels(state, videoId)
+    if (listed.length === 0) {
+      // A later refresh would list a video of a subscribed channel that was opened
+      // before the feeds had it, such as one sent from another device, as new.
+      // Its seen mark keeps it seen then, like one synced from another device.
+      // A seen mark needs no update unless it was made while the video was members-only.
+      const mark = isSeenMarksState(seenVideosState) ? seenVideosState.byId.get(videoId) : undefined
+      if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
+          !(mark && mark.seenAt > (mark.unseenAt ?? 0) && (mark.isMembersOnly !== true || isMembersOnly))) {
+        await withDataScope(scope, () => dispatch('mergeSubscriptionSeenVideos', { videos: [{ videoId, isMembersOnly }] }))
+          .catch(error => console.error(error))
+      }
+      return
+    }
     const marks = []
     const seenVideos = []
-    for (const { cacheKey, tab, channelId } of findVideoChannels(state, videoId)) {
+    for (const { cacheKey, tab, channelId } of listed) {
       const effectiveCache = applySubscriptionSeenVideosToCache(state[cacheKey], seenVideosState, scope)
       const entry = effectiveCache[channelId]?.videos?.find(video => video.videoId === videoId)
       if (entry?.isNewInSubscriptionFeed !== true) {
@@ -719,15 +800,35 @@ const actions = {
     }).catch(error => console.error(error))
   },
 
-  async markSubscriptionPostAsSeen({ commit, dispatch, state, rootGetters }, postId) {
+  /**
+   * @param {string | { postId: string, channelIds?: string[] }} payload see
+   * {@link markSubscriptionVideoAsSeen}
+   */
+  async markSubscriptionPostAsSeen({ commit, dispatch, state, rootGetters }, payload) {
+    const { postId, channelIds = [] } = typeof payload === 'string' ? { postId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
     const scope = rootGetters?.getActiveDataScope ?? null
     const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+    const subscribedChannelIds = rootGetters?.getSubscribedChannelIdSet
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
+    // Search the raw lists once. Seen marks apply only to the channels listing the post.
+    const listed = Object.entries(toRaw(state.postsCache))
+      .filter(([, cacheEntry]) => toRaw(cacheEntry?.posts)?.some(post => post.postId === postId))
+      .map(([channelId]) => channelId)
+    if (listed.length === 0) {
+      // See markSubscriptionVideoAsSeen
+      const mark = isSeenMarksState(seenPostsState) ? seenPostsState.byId.get(postId) : undefined
+      if (channelIds.some(channelId => subscribedChannelIds?.has(channelId)) &&
+          !(mark && mark.seenAt > (mark.unseenAt ?? 0))) {
+        await withDataScope(scope, () => dispatch('mergeSubscriptionSeenPosts', { posts: [{ postId }] }))
+          .catch(error => console.error(error))
+      }
+      return
+    }
     const marks = []
     const cache = applySubscriptionSeenPostsToCache(state.postsCache, seenPostsState, scope)
-    for (const [channelId, cacheEntry] of Object.entries(cache)) {
-      const entry = cacheEntry?.posts?.find(post => post.postId === postId)
+    for (const channelId of listed) {
+      const entry = cache[channelId]?.posts?.find(post => post.postId === postId)
       if (entry?.isNewInSubscriptionFeed !== true) {
         continue
       }
@@ -762,10 +863,8 @@ const actions = {
   },
 
   async clearSubscriptionsCache({ commit }) {
-    if (snapshotSaveTimer !== null) {
-      clearTimeout(snapshotSaveTimer)
-      snapshotSaveTimer = null
-    }
+    cancelPendingSnapshotSave()
+    snapshotSavePending = false
     snapshotSavesHeld++
     try {
       await forgetAndroidSubscriptionRefreshFingerprints()
@@ -915,6 +1014,9 @@ const mutations = {
   },
   setSubscriptionFeedRefreshInProgress(state, payload) {
     state.subscriptionFeedRefreshInProgress = payload
+    if (!payload && snapshotSavePending && !isSubscriptionRefreshOrImportActive(state)) {
+      scheduleStartupSnapshotSave(state)
+    }
   },
   setSubscriptionFeedRefreshTab(state, payload) {
     state.subscriptionFeedRefreshTab = payload
@@ -924,6 +1026,9 @@ const mutations = {
   },
   setSubscriptionFeedImportTab(state, payload) {
     state.subscriptionFeedImportTab = payload
+    if (payload === null && snapshotSavePending && !isSubscriptionRefreshOrImportActive(state)) {
+      scheduleStartupSnapshotSave(state)
+    }
   },
   setSubscriptionFeedLastRefreshTimestamp(state, payload) {
     state.subscriptionFeedLastRefreshTimestamp = payload

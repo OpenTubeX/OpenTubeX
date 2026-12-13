@@ -257,6 +257,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { profileMenuDescription } from '../../helpers/profileSwitching'
 import store from '../../store/index'
 import { normalizeTabBarPosition, TAB_BAR_POSITIONS } from '../../constants/tabBarPosition'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
@@ -440,9 +441,7 @@ const steps = computed(() => [
     id: 'profile',
     icon: ['fas', 'sliders'],
     title: t('Tutorial.Profile Menu.Title'),
-    description: store.getters.getTelevision
-      ? t('Tutorial.Profile Menu.Remote Description')
-      : process.env.IS_CAPACITOR ? t('Tutorial.Profile Menu.Touch Description') : t('Tutorial.Profile Menu.Description'),
+    description: profileMenuDescription(store, t),
     target: '[data-tutorial="quick-settings"]'
   }
 ])

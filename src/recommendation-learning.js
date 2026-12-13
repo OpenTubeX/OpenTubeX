@@ -16,6 +16,7 @@ export function recommendationVideo(video) {
     lengthSeconds: Number.isFinite(Number(video.lengthSeconds)) ? Math.max(0, Number(video.lengthSeconds)) : 0,
     published: Number.isFinite(Number(video.published)) ? Math.max(0, Number(video.published)) : 0,
     isShort: video.isShort === true,
+    isMusic: video.isMusic === true,
     type: 'video',
   }
 }
@@ -30,6 +31,8 @@ export function updateRecommendationRecord(previous, event, now = Date.now()) {
   }
   if (!video.keywords.length && previous?.keywords?.length) video.keywords = previous.keywords
   if (event.video.isShort == null) video.isShort = previous?.isShort === true
+  // Cards can lack the music mark that playback found
+  if (previous?.isMusic === true) video.isMusic = true
   const record = {
     ...previous,
     ...video,

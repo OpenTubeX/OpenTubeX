@@ -111,6 +111,33 @@
     </FtSettingsSection>
 
     <FtSettingsSection
+      v-if="IS_CAPACITOR && supportsYtDlp"
+      :title="t('Settings.Download Settings.Download Settings')"
+      :icon="['fas', 'download']"
+    >
+      <StorageItem
+        :icon="['fas', 'file-arrow-down']"
+        :title="t('Settings.Storage Settings.Unfinished Downloads')"
+        :size="sizeText('unfinishedDownloads')"
+        :description="t('Settings.Storage Settings.Unfinished Downloads Description')"
+      >
+        <FtButton
+          :label="t('Downloads.Open Downloads')"
+          :icon="['fas', 'download']"
+          @click="openDownloads"
+        />
+        <FtButton
+          :label="t('Settings.Storage Settings.Delete Partial Files')"
+          theme="destructive"
+          variant="outlined"
+          :icon="['fas', 'trash']"
+          :disabled="isUsageEmpty('unfinishedDownloads')"
+          @click="requestCleanup('partial-downloads')"
+        />
+      </StorageItem>
+    </FtSettingsSection>
+
+    <FtSettingsSection
       :title="t('Settings.Storage Settings.Replaceable Caches')"
       :icon="['fas', 'box-archive']"
     >
@@ -360,7 +387,7 @@
         :title="t('Settings.Storage Settings.Settings And Sessions')"
         :size="storedDataSizeText('settings', 'tabSessions', 'liveReminders')"
         :description="t('Settings.Storage Settings.Settings And Sessions Description')"
-        :location="storedDataLocation('settings.sqlite, tab-session.sqlite, live-reminders.sqlite')"
+        :location="storedDataLocation('settings.sqlite, sync-snapshot.sqlite, tab-session.sqlite, live-reminders.sqlite')"
       >
         <FtButton
           v-if="USING_ELECTRON"
@@ -413,6 +440,7 @@ import { clearChannelIndex, getChannelIndexStats } from '../../../helpers/channe
 import { clearCapacitorTabImages } from '../../../tabs/capacitorTabPreviews'
 import { getStoredTabImagesSize } from '../../../tabs/capacitorTabImageStorage'
 import { formatBytes } from '../../../helpers/fileSize'
+import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { invalidateAllYtDlpPlaybackSources } from '../../../helpers/player/ytDlpPlayback'
 import { showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
@@ -465,7 +493,8 @@ function sizeText(key) {
 }
 
 function storedDataSizeText(...keys) {
-  return IS_CAPACITOR
+  // The apps measure the library databases, but not data kept in WebView storage.
+  return IS_CAPACITOR && hasLoadedUsage.value && keys.some(key => !Number.isFinite(usage.value[key]))
     ? t('Settings.Storage Settings.Included In App Data')
     : sumSizeText(...keys)
 }
@@ -481,31 +510,69 @@ function isUsageEmpty(...keys) {
 }
 
 const playbackCachesText = computed(() => sumSizeText('ytDlpPlayback', 'playerCache'))
+// The parts of the apps' data directory each chart category shows; the rest are other files.
+const MOBILE_APP_CACHE_KEYS = ['tabPreviews', 'channelIndex', 'feedCache']
+const MOBILE_APP_DATA_KEYS = [
+  'videoMetadata',
+  'searchHistory',
+  'history',
+  'watchStats',
+  'recommendations',
+  'playlists',
+  'profiles',
+  'settings',
+  'tabSessions',
+  'liveReminders'
+]
+const MOBILE_CATEGORIZED_KEYS = [...MOBILE_APP_CACHE_KEYS, ...MOBILE_APP_DATA_KEYS, 'unfinishedDownloads', 'downloadTools', 'webViewData']
 const chartCategories = computed(() => IS_CAPACITOR
   ? [
+      {
+        key: 'downloads',
+        label: t('Settings.Storage Settings.Unfinished Downloads'),
+        hint: t('Settings.Storage Settings.Unfinished Downloads Description'),
+        ...chartUsage(['unfinishedDownloads']),
+        color: 'var(--storage-chart-downloads)'
+      },
       {
         key: 'browser-caches',
         label: t('Settings.Storage Settings.Browser Caches'),
         hint: t('Settings.Storage Settings.Browser Caches Hint'),
-        bytes: Number.isFinite(usage.value.androidCache) ? usage.value.androidCache : 0,
-        exact: Number.isFinite(usage.value.androidCache),
+        ...chartUsage(['androidCache']),
         color: 'var(--storage-chart-browser-caches)'
       },
       {
         key: 'app-caches',
         label: t('Settings.Storage Settings.Application Caches'),
-        ...chartUsage(['tabPreviews']),
+        ...chartUsage(MOBILE_APP_CACHE_KEYS),
         color: 'var(--storage-chart-app-caches)'
       },
       {
         key: 'app-data',
         label: t('Settings.Storage Settings.Stored App Data'),
-        // The tab image cache lives in the app data directory.
-        bytes: Number.isFinite(usage.value.androidAppData)
-          ? Math.max(0, usage.value.androidAppData - (Number.isFinite(usage.value.tabPreviews) ? usage.value.tabPreviews : 0))
-          : 0,
-        exact: Number.isFinite(usage.value.androidAppData),
+        ...chartUsage(MOBILE_APP_DATA_KEYS),
         color: 'var(--storage-chart-app-data)'
+      },
+      {
+        key: 'download-tools',
+        label: t('Settings.Storage Settings.Download Tools'),
+        hint: t('Settings.Storage Settings.Download Tools Hint'),
+        ...chartUsage(['downloadTools']),
+        color: 'var(--storage-chart-download-tools)'
+      },
+      {
+        key: 'browser-runtime',
+        label: t('Settings.Storage Settings.Browser Runtime Data'),
+        hint: t('Settings.Storage Settings.WebView Data Hint'),
+        ...chartUsage(['webViewData']),
+        color: 'var(--storage-chart-browser-runtime)'
+      },
+      {
+        key: 'other-profile-files',
+        label: t('Settings.Storage Settings.Other App Files'),
+        hint: t('Settings.Storage Settings.Other App Files Hint'),
+        ...otherMobileAppData(),
+        color: 'var(--storage-chart-profile-other)'
       }
     ]
   : [
@@ -609,6 +676,16 @@ function chartUsage(keys) {
   }
 }
 
+/** The app data no other category shows */
+function otherMobileAppData() {
+  const total = usage.value.androidAppData
+  if (!Number.isFinite(total)) return { bytes: 0, exact: false }
+  const categorized = chartUsage(MOBILE_CATEGORIZED_KEYS)
+  // Unmeasured categories would make the rest an upper bound, not a size.
+  if (!categorized.exact) return { bytes: 0, exact: false }
+  return { bytes: Math.max(0, total - categorized.bytes), exact: true }
+}
+
 function formatChartPercentage(bytes, total) {
   if (bytes === 0) return '0%'
   const format = new Intl.NumberFormat(locale.value, {
@@ -654,6 +731,11 @@ const cleanupPrompt = computed(() => {
       label: t('Settings.Storage Settings.Clear Android Cache Confirmation'),
       extraLabels: [t('Settings.Storage Settings.HTTP Cache Effect')],
       confirm: t('Settings.Storage Settings.Clear Cache')
+    },
+    'partial-downloads': {
+      label: t('Settings.Storage Settings.Delete Partial Files Confirmation'),
+      extraLabels: [t('Settings.Storage Settings.Delete Partial Files Effect')],
+      confirm: t('Yes, Delete')
     },
     'tab-previews': {
       label: t('Settings.Storage Settings.Clear Tab Image Cache Confirmation'),
@@ -708,8 +790,31 @@ const channelIndexChannels = ref(0)
 // Playlists can be saved without their channel, and unknown stats keep clearing available
 const channelIndexEmpty = ref(false)
 
-async function refreshUsage() {
-  if (isRefreshing.value) return
+/** @type {Promise<void> | null} */
+let refreshing = null
+/** @type {Promise<void> | null} */
+let queuedRefresh = null
+
+/**
+ * Measures the storage again. While a measurement runs, it measures once more
+ * afterwards, as the running one can miss a cleanup that finished meanwhile.
+ * @returns {Promise<void>}
+ */
+function refreshUsage() {
+  if (refreshing) {
+    queuedRefresh ??= refreshing.then(() => {
+      queuedRefresh = null
+      return refreshUsage()
+    })
+    return queuedRefresh
+  }
+  refreshing = measureUsage().finally(() => {
+    refreshing = null
+  })
+  return refreshing
+}
+
+async function measureUsage() {
   isRefreshing.value = true
   getChannelIndexStats()
     .then((stats) => {
@@ -791,6 +896,9 @@ async function performCleanup(action) {
       break
     case 'android-cache':
       await requireCleanupSuccess(clearAndroidCache())
+      break
+    case 'partial-downloads':
+      await requireCleanupSuccess(ytDlp.ytDlpDeletePartialFiles())
       break
     case 'tab-previews':
       if (IS_CAPACITOR) {

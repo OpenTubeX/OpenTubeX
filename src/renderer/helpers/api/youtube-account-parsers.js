@@ -608,6 +608,7 @@ export function parsePlaylistPage(data) {
  * @property {string} authorId
  * @property {number | ''} lengthSeconds
  * @property {boolean} liveNow
+ * @property {boolean} isMusic
  */
 
 /**
@@ -627,8 +628,8 @@ export function parseWatchHistoryPage(data) {
     const tile = item?.tileRenderer
     const video = parseTile(tile)
     if (!video) return []
-    const { videoId, title, author, lengthSeconds, liveNow } = video
-    return [{ videoId, title, author, authorId: tileChannelId(tile), lengthSeconds, liveNow }]
+    const { videoId, title, author, lengthSeconds, liveNow, isMusic } = video
+    return [{ videoId, title, author, authorId: tileChannelId(tile), lengthSeconds, liveNow, isMusic }]
   })
   const continuation = grid?.continuations
     ?.map(entry => entry?.nextContinuationData?.continuation)

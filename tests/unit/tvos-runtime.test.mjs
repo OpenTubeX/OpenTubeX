@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { webcrypto } from 'node:crypto'
 import test from 'node:test'
 
-import { createNativeHost } from '../../_scripts/tvosHarness.mjs'
+import { createNativeHost } from '../../_scripts/tvos/harness.mjs'
 
 const files = new Map()
 const { host } = createNativeHost({

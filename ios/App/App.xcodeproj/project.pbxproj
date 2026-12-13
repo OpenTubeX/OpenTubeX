@@ -364,7 +364,7 @@ E1D6E7000000000000000032 /* Resources */ = {isa = PBXResourcesBuildPhase; buildA
 			outputPaths = ();
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "bash \"$PROJECT_DIR/../../_scripts/installIosPython.sh\"\n";
+			shellScript = "bash \"$PROJECT_DIR/../../_scripts/ios/installPython.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

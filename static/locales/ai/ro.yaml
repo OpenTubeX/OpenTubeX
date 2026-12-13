@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Videoclipurile salvate influențează în continuare recomandările tale.
   Hide music: "Ascunde muzica"
   Hide music description: "Ascunde melodiile și videoclipurile muzicale, inclusiv pe cele sugerate de YouTube pe baza ascultărilor tale pe YouTube Music."
+  Hide music in recommendations description: "Ascunde melodiile și videoclipurile muzicale. Muzica pe care ai vizionat-o sau salvat-o nu îți mai influențează recomandările."
   Related to: "Legat de {title}"
   More from: "Mai multe de la {channel}"
   Matches interest: "Corespunde interesului tău pentru {topic}"
@@ -435,6 +436,7 @@ History:
   All Time: Toată perioada
   Custom: Personalizat
   History Older Than Days Removed: Istoricul vizionărilor mai vechi de 1 zi a fost șters | Istoricul vizionărilor mai vechi de {days} zile a fost șters | Istoricul vizionărilor mai vechi de {days} de zile a fost șters
+  Any Date: Orice dată
 Settings:
   Restart Required: 'Este necesară repornirea'
   Experimental Badge: Experimental
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "Marcaj rapid"
     Availability Hint: "Acțiunile apar doar la videoclipurile cărora li se aplică."
     Disabled: "(dezactivată)"
+  Mini Player Controls:
+    Title: "Miniplayer"
+    Customize: "Personalizează miniplayerul"
+    Add Button: "Adaugă buton"
+    Play and Pause: "Redare și pauză"
+    Video Title: "Titlul videoclipului"
+    Title and Channel: "Titlu și canal"
+    Desktop Hint: "Butoanele apar în această ordine în partea de jos a miniplayerului."
+    Mobile Hint: "Glisează miniplayerul în sus pentru a reveni la videoclip sau lateral pentru a reda videoclipul următor sau anterior."
+    Desktop Mini Player: "Miniplayer pe desktop"
+    Mobile Mini Player: "Miniplayer pe mobil"
   Quick Settings:
     Quick Settings: Setări rapide
     Customize Quick Settings: Personalizează setările rapide
@@ -573,6 +586,9 @@ Settings:
       Disk: disc
     Label: Performanță
   General Settings:
+    Open Profile List First:
+      Label: Deschide mai întâi lista de profiluri
+      Description: Dă clic dreapta pe pictograma profilului sau ține-o apăsată pentru a deschide setările rapide.
     Invidious Instance Username: 'Numele de utilizator al instanței'
     Invidious Instance Password: 'Parola instanței'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: Navigare
       Customize Navigation: Personalizează navigarea
       Add Item: Adaugă element
+      Phone History Buttons:
+        Phone History Buttons: Butoane Înapoi și Înainte
+        Hidden: Ascunse
+        Forward Only: Doar Înainte
+        Back and Forward: Înapoi și Înainte
     Date Format: Formatul datei
     Time Format: Formatul orei
     Language Default: Valoarea implicită a limbii
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: Limbi pe care le citiți
     Playlist View Type:
       Playlist View Type: "Aspectul playlisturilor"
-    Show Thumbnail Previews: Afișează previzualizările miniaturilor
+    Thumbnail Previews: Previzualizări în miniaturi
+    Animated Previews: Previzualizări animate
+    Play Videos: Redă videoclipuri
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Buton suplimentar pe miniaturi"
       None: Niciunul
@@ -802,7 +825,6 @@ Settings:
       Default: "Implicită"
       Comfortable: "Confortabilă"
     Playlist Thumbnail Size: "Dimensiunea miniaturilor listei de redare"
-    Compact Mobile Mini Player: "Mini player mobil compact"
     Always Show Mobile Search Bar: "Afișează mereu bara de căutare pe mobil"
     Frosted Glass Player UI: "Interfață de player cu efect de sticlă mată"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "Doar întunecare"
     Click Scrollbar Track to Scroll: "Derulare prin clic pe bara de derulare"
   Player Settings:
+    Navigation Keys Follow Focus: "Tastele de navigare urmează focalizarea"
+    Video Volume Interval: "Pașii volumului"
     Rewind on Resume: "Derulează înapoi la reluare"
     Minimum Pause Before Rewinding: "Pauză minimă înainte de derulare"
     Mono Audio: 'Audio mono'
@@ -1388,6 +1412,11 @@ Settings:
     Clear Download History Confirmation: Ștergeți toate înregistrările descărcărilor încheiate?
     Download Files Stay On Disk: Fișierele descărcate vor rămâne pe disc, dar nu vor mai apărea pe pagina Descărcări.
     Clear Records: Șterge înregistrările
+    Unfinished Downloads: Descărcări neterminate
+    Unfinished Downloads Description: Fișierele parțiale ale descărcărilor aflate în coadă, în pauză, în curs sau eșuate. Descărcările eșuate le păstrează pentru ca o reîncercare să poată continua de unde a rămas.
+    Delete Partial Files: Șterge fișierele parțiale
+    Delete Partial Files Confirmation: Ștergeți fișierele parțiale ale descărcărilor eșuate?
+    Delete Partial Files Effect: Descărcările eșuate rămân pe pagina Descărcări și încep de la capăt la reîncercare. Descărcările aflate în coadă, în pauză sau în curs își păstrează fișierele.
     Replaceable Caches: "Date temporare"
     Application Caches: Memorii cache ale aplicației
     Browser Caches: Memorii cache ale browserului
@@ -1397,6 +1426,9 @@ Settings:
     Included In App Data: Inclus în datele aplicației afișate mai sus
     Browser Runtime Data: Date de rulare ale browserului
     Browser Runtime Data Hint: Spațiul de stocare local și al sesiunii Chromium, cookie-urile, starea confidențialității și a rețelei și fișierele de avarie.
+    Download Tools: Instrumente de descărcare
+    Download Tools Hint: yt-dlp, Python și FFmpeg, de care au nevoie descărcările și redarea cu yt-dlp. OpenTubeX le extrage din aplicație.
+    WebView Data Hint: Bazele de date, stocarea locală și cookie-urile WebView, inclusiv memoria cache a abonamentelor.
     Subscription Feed Cache: Memoria cache pentru abonamente și fluxuri
     Subscription Feed Cache Description: Stochează videoclipurile, videoclipurile Shorts, transmisiunile în direct și postările preluate din abonamente. OpenTubeX o recreează la următoarea reîmprospătare a fluxului.
     Clear Subscription Feed Cache: Golește memoria cache pentru abonamente și fluxuri
@@ -1445,6 +1477,8 @@ Settings:
     Other User Data: Alte date ale utilizatorului
     Other Profile Files: Alte fișiere de profil
     Other Profile Files Hint: Copii de rezervă, fișiere temporare și înregistrări de profil pe care OpenTubeX nu le recunoaște încă.
+    Other App Files: Alte fișiere ale aplicației
+    Other App Files Hint: Preferințele aplicației, rezultatele reîmprospătărilor în fundal și alte fișiere pe care OpenTubeX nu le listează separat.
     Subscriptions And Profiles: Abonamente și profiluri
     Subscriptions And Profiles Description: Stochează canalele abonate, numele profilurilor și apartenența la profiluri.
     Subscriptions And Profiles Effect: Toate abonamentele și profilurile suplimentare vor fi șterse definitiv. Vor fi șterse și datele din memoria cache a fluxurilor.
@@ -1486,6 +1520,8 @@ Settings:
       Other Platforms: Alte platforme
       Enable Twitch Page: Activează pagina Twitch
       Notify When Live: Notifică atunci când canalele Twitch urmărite intră live
+      PeerTube Search Server: Server de căutare PeerTube
+      Invalid PeerTube Search Server: Introduceți adresa unei instanțe PeerTube sau a unui index de căutare.
       Auto Refresh Interval: Interval de reîmprospătare automată a altor platforme
     Track Removed Videos: Urmărește videoclipurile eliminate
     Notify About Removed Videos: Notifică despre videoclipurile eliminate
@@ -1494,6 +1530,7 @@ Settings:
     Check Older Videos: Verifică videoclipurile mai vechi
     Save Channel Data: "Salvează datele canalelor"
     Index Subscribed Channels: Salvează canalele abonate în fundal
+    Index Subscribed Channels Progress: "Canale salvate complet: {saved} din {total}"
     Notify About Inactive Channels: Notifică despre canalele fără încărcări
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
@@ -2058,6 +2095,8 @@ Tutorial:
     Title: Păstrați paginile deschise în file
     Description: Deschideți mai multe pagini simultan fără să pierdeți locul în care ați rămas.
   Profile Menu:
+    Gamepad Description: Pe pictograma profilului, apasă {profiles} pentru a schimba profilul sau {settings} pentru setările rapide, descărcări și toate setările.
+    Profile First Description: Selectează pictograma profilului pentru a schimba profilul. Dă clic dreapta pe ea sau ține-o apăsată pentru a accesa setările rapide, descărcările și toate setările.
     Title: Setări și profiluri
     Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Faceți clic dreapta pe el pentru a schimba profilul.
     Touch Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Atingeți lung meniul pentru a schimba profilul.
@@ -2178,6 +2217,7 @@ Video:
   PaidContent: 'Vizionarea acestui videoclip necesită plată.'
   PaidContentRegionRestricted: 'Vizionarea acestui videoclip necesită plată, iar YouTube nu îl oferă în țara ta.'
   PaidContentAvailableIn: 'Vizionarea acestui videoclip necesită plată, iar YouTube îl oferă doar în {countries}.'
+  PaidContentTrailer: "Urmărești trailerul"
   Live videos cannot be marked as watched: 'Transmisiunile live și videoclipurile viitoare pot fi marcate ca vizionate doar după ce se termină'
   Play in Background: "Redă în fundal"
   Info panel source: 'Sursă: {source}'
@@ -2389,8 +2429,6 @@ Video:
     Hide: Ascunde
     Show: Afișează
     Scroll Mini Player:
-      Collapse Controls: "Restrânge comenzile"
-      Expand Controls: "Extinde comenzile"
       Back to Top: Înapoi sus
       Return to Video Tab: Revino la fila videoclipului
       Hide: Ascunde miniplayerul
@@ -2856,7 +2894,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
-    Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
+    Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale sau când unul dintre ele ajunge la 1, 10, 100 sau mai multe aprecieri. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi, aprecieri sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
     Built-in Streams: |
       Modul automat redă majoritatea videoclipurilor prin clientul visionOS al YouTube, care pornește mai repede și acceptă calitatea automată. Transmisiunile live și videoclipurile pe care nu le poate reda folosesc SABR.
       Doar SABR folosește întotdeauna clientul web al YouTube, care pornește mai încet și nu are calitate automată.
@@ -2882,7 +2920,7 @@ Tooltips:
       „Întreaga aplicație” afișează și numele și descrierile canalelor în limba originală.
       Prea multe solicitări, cum ar fi preluarea titlurilor videoclipurilor din liste, pot afecta
       temporar fiabilitatea aplicației.
-    Show Thumbnail Previews: Afișează previzualizări animate la trecerea cursorului peste miniaturile videoclipurilor.
+    Thumbnail Previews: Ține cursorul deasupra unei miniaturi pentru a previzualiza videoclipul. Previzualizările nu au sunet și nu apar în istoricul vizionărilor.
     Startup Behavior: |
       Alegeți ce face OpenTubeX la pornire.
       „Încarcă toate filele” restaurează imediat fiecare filă salvată, dar filele din fundal nu vor reda automat videoclipuri.
@@ -2901,6 +2939,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:
+    Navigation Keys Follow Focus: "Tastele de navigare, cum ar fi săgețile, controlează playerul până când faceți clic în afara lui, de exemplu în comentarii. Apoi derulează pagina până când faceți din nou clic pe player."
+    Video Volume Interval: "Cât crește sau scade volumul de fiecare dată când apeși tasta săgeată sus sau jos ori derulezi pentru a-l schimba."
     Rewind on Resume: "Sare înapoi cu atâtea secunde când reiei un videoclip pus pe pauză, ca să poți revedea ultimele momente. Setează la 0 pentru a dezactiva."
     Minimum Pause Before Rewinding: "Derulează înapoi doar dacă videoclipul a fost pe pauză cel puțin atât timp. Setează la 0 pentru a derula după fiecare pauză."
     Normalize Loudness: 'Reduce volumul videoclipurilor mai puternice decât majoritatea, astfel încât volumul să nu sară între videoclipuri. Videoclipurile cu volum redus își păstrează volumul. Funcționează doar pentru videoclipurile încărcate prin API-ul local.'
@@ -2983,6 +3023,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Afișează și videoclipurile pe care canalele la care ești abonat le-au făcut împreună cu un alt canal care le-a încărcat. YouTube le afișează doar în fila Pagina principală a unui canal, așa că o reîmprospătare a videoclipurilor verifică cel mult câteva canale, iar cele noi pot apărea abia după o zi sau mai mult. Sunt găsite doar cele mai noi colaborări afișate acolo, unele canale nu afișează niciuna, iar datele lor de publicare sunt aproximative. Indisponibil cu API-ul Invidious."
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: "Adaugă o pagină Twitch în navigare și în paleta de comenzi pentru a răsfoi categorii și canale live și a căuta pe Twitch."
+    PeerTube Search Server: Instanța PeerTube sau indexul de căutare care caută pe PeerTube în locul dvs., cum ar fi instanța pe care o folosiți. Lăsați gol pentru a căuta cu SepiaSearch, indexul de căutare din mai multe instanțe.
     Twitch Notify When Live: "Vă anunță când un canal Twitch urmărit intră live. Verifică la fiecare câteva minute cât timp aplicația este deschisă, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate."
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
@@ -3187,6 +3228,36 @@ Downloads:
   Folder Required: Alegeți un folder de descărcare pentru a activa descărcările.
   System Downloads Folder: Folderul Descărcări al sistemului
   Processing: Se procesează…
+  Activity:
+    Setting Up Tools: 'Se configurează yt-dlp și FFmpeg…'
+    Fetching Info: 'Se preiau informațiile despre videoclip…'
+    Solving Challenge: 'Se rezolvă provocarea YouTube…'
+    Retrying: 'Se reîncearcă după o eroare (încercarea {attempt})…'
+    Waiting: 'Se așteaptă {seconds} secundă… | Se așteaptă {seconds} secunde… | Se așteaptă {seconds} de secunde…'
+    Downloading Video: 'Se descarcă videoclipul'
+    Downloading Audio: 'Se descarcă audio'
+    Merging: 'Se îmbină videoclipul și audio…'
+    Converting Audio: 'Se convertește audio…'
+    Converting Video: 'Se convertește videoclipul…'
+    Embedding Subtitles: 'Se încorporează subtitrările…'
+    Embedding Cover Art: 'Se încorporează coperta…'
+    Adding Metadata: 'Se adaugă metadatele…'
+    Fetching Segments: 'Se preiau segmentele SponsorBlock…'
+    Removing Segments: 'Se elimină segmentele…'
+    Splitting Chapters: 'Se împarte în capitole…'
+    Converting Subtitles: 'Se convertesc subtitrările…'
+    Converting Cover Art: 'Se convertește coperta…'
+    Joining Files: 'Se unesc fișierele…'
+    Moving Files: 'Se mută fișierele…'
+    Saving: 'Se salvează în folderul de descărcare…'
+    Fixing File: 'Se repară fișierul media…'
+  Log:
+    Show: 'Afișează jurnalul yt-dlp'
+    Title: 'Jurnal yt-dlp'
+    Loading: 'Se încarcă jurnalul…'
+    Empty: 'yt-dlp nu a afișat încă nimic.'
+    Unavailable: 'Acest jurnal nu mai este disponibil. OpenTubeX păstrează jurnalele doar până se închide.'
+    Copied: 'Jurnal copiat'
   Queued: În coadă
   Queued Position: În coadă, poziția {position}
   Paused: Întreruptă
@@ -3381,11 +3452,11 @@ Installer:
 Older Version Changes:
   Title: "Modificări dintr-o versiune mai veche"
   Message: "Modificările făcute într-o versiune mai veche a OpenTubeX au fost aplicate în biblioteca ta."
-  Detail: "Dacă un element a fost modificat în ambele versiuni, a fost păstrată modificarea din versiunea mai veche. O copie de rezervă a bibliotecii anterioare se află în dosarul profilului."
+  Backup: "Pentru fiecare parte a bibliotecii care s-a modificat s-a creat mai întâi o copie de rezervă în dosarul profilului."
 Library Format Changed:
   Title: "Biblioteca a fost mutată într-un format nou"
   Message: "Biblioteca ta folosește acum un format nou de stocare."
-  Detail: "Versiunile mai vechi ale OpenTubeX pot deschide în continuare biblioteca, dar o afișează așa cum era înainte de această actualizare. Modificările făcute într-o versiune mai veche sunt adăugate când revii la această versiune."
+  Older Versions: "Versiunile mai vechi ale OpenTubeX pot deschide biblioteca așa cum era înainte de această actualizare până când pornești din nou această versiune. Apoi copia lor este ștearsă pentru a elibera spațiu."
 Invidious Fallback Warning: "Această cerere ocolește instanța Invidious configurată și se conectează direct la YouTube, expunându-ți adresa IP."
 Automatically unloaded to free memory: "Eliberată automat pentru a recupera memorie"
 Home Widgets:
@@ -3548,6 +3619,7 @@ YouTube Account:
   Recommendations Failed: "Recomandările dvs. YouTube nu au putut fi încărcate."
   "{author} replied to your comment": "{author} a răspuns la comentariul tău"
   "{author} hearted your comment": "{author} a dat o inimă comentariului tău"
+  Your comment got {count} likes: "Comentariul tău a primit {count} apreciere | Comentariul tău a primit {count} aprecieri | Comentariul tău a primit {count} de aprecieri"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Caută pe Twitch"
@@ -3706,6 +3778,14 @@ Emote Picker:
   Search Results: 'Rezultatele căutării'
 Hashtag:
   Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.
+Date Picker:
+  Choose Month: Alege luna și anul
+  Previous Month: Luna anterioară
+  Next Month: Luna următoare
+  Previous Year: Anul anterior
+  Next Year: Anul următor
+  Today: Astăzi
+  Clear: Șterge
 Restart Confirmation:
   Title: 'Reporniți OpenTubeX?'
   Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'

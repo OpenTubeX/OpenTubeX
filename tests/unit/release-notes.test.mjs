@@ -14,7 +14,7 @@ import {
   selectPullRequests,
   validateDownloadedImageUrl,
   validateReleaseNoteImages,
-} from '../../_scripts/releaseNotes.mjs'
+} from '../../_scripts/release/releaseNotes.mjs'
 
 function noteFile({ frontMatter = 'category: improvement', note = 'Adds a compact player.', images = '' } = {}) {
   return `---\n${frontMatter}\n---\n\n${note}\n${images ? `\n${images}\n` : ''}`

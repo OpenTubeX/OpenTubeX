@@ -33,6 +33,7 @@ function resetHooks() {
     reconcileFetchedSubscriptionEntries: entries => entries,
     shouldHideMembersOnlyContent: () => false,
     invidiousGetVideoInformation: async () => { throw new Error('Unexpected Invidious request') },
+    runBackgroundJob: async () => { throw new Error('No worker in tests') },
   })
 }
 
@@ -146,6 +147,7 @@ export async function loadSubscriptionAutoRefresh(env) {
       reconcileFetchedSubscriptionEntries: call('reconcileFetchedSubscriptionEntries'),
     },
     [sourceUrl('src/renderer/helpers/rssFeeds.js')]: { cancelRssFeedsRefresh: call('cancelRssFeedsRefresh') },
+    [sourceUrl('src/renderer/helpers/background-jobs.js')]: { runBackgroundJob: call('runBackgroundJob') },
     [sourceUrl('src/renderer/helpers/subscriptionRefreshErrors.js')]: {
       clearSubscriptionChannelErrors: call('clearSubscriptionChannelErrors'),
       setSubscriptionChannelError: call('setSubscriptionChannelError'),

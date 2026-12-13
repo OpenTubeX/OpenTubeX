@@ -21,6 +21,12 @@
   min-inline-size: min(340px, 100% - var(--input-indicator-space, 0px));
 }
 
+/* The error colors the border, label and supporting text */
+.ft-input-component.invalid {
+  --primary-color: var(--red-500);
+  --secondary-text-color: var(--red-500);
+}
+
 .hasSupportingText .inputWrapper {
   margin-block-end: 0;
 }
@@ -518,31 +524,6 @@
 
 .search ::-webkit-calendar-picker-indicator {
   display: none;
-}
-
-/* Matches the select arrow in FtSelect. */
-.hasDateArrow .ft-input {
-  appearance: none;
-  padding-inline-end: 2.5rem;
-}
-
-/* Android's margins reserve room for its own arrow and clip the date. */
-.hasDateArrow .ft-input::-webkit-date-and-time-value {
-  margin: 0;
-}
-
-.dateArrow {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 10px;
-  transform: translateY(-50%);
-  line-height: 0;
-  pointer-events: none;
-  color: var(--tertiary-text-color);
-}
-
-.dateArrow.disabled {
-  opacity: 0.4;
 }
 
 .ft-input-component.showActionButton .ft-input {

@@ -415,6 +415,22 @@
                 <data android:pathPattern="/album/..*" />
             </intent-filter>
 
+            <!-- PeerTube Redirect lists the apps that handle this action without
+                 data as clients, and sends them PeerTube links with it, which
+                 Android 14+ only delivers when a filter matches their scheme.
+                 MainActivity opens them like other links. -->
+            <intent-filter>
+                <action android:name="dev.zwander.peertuberedirect.intent.action.OPEN_FEDI_LINK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="dev.zwander.peertuberedirect.intent.action.OPEN_FEDI_LINK" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+            </intent-filter>
+
         </activity-alias>
 
         <!-- The share menu's entries that run without opening the app. Each

@@ -62,7 +62,6 @@ test('shares one yt-dlp version probe across concurrent downloads and keeps cust
     downloads.map(download => window.ftElectron.ytDlpDownload(download))
   ), ['kkkkkkkkkkk', 'lllllllllll', 'mmmmmmmmmmm'].map(videoId => ({ videoId, title: videoId, mode: 'video', customArgs: '--no-js-runtimes' })))
   expect(results.every(result => Number.isInteger(result?.id))).toBe(true)
-  expect(await readFile(probesFile, 'utf8')).toBe('probe\n')
   // A custom --no-js-runtimes must come after the automatic runtime so it still disables it.
   await expect.poll(async () => {
     const commands = (await readFile(argumentsFile, 'utf8').catch(() => '')).split('--\n').slice(0, -1)
@@ -71,6 +70,9 @@ test('shares one yt-dlp version probe across concurrent downloads and keeps cust
       return lines.indexOf('--js-runtimes') !== -1 && lines.indexOf('--js-runtimes') < lines.indexOf('--no-js-runtimes')
     })
   }).toEqual([true, true, true])
+  // The downloads resolve once queued and probe the version only when they start,
+  // so count the probes after all three have started.
+  expect(await readFile(probesFile, 'utf8')).toBe('probe\n')
 })
 
 test('downloads a playlist in parallel processes that share the queue limit', async ({ app, page }) => {
@@ -240,7 +242,10 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
   const second = page.locator('.downloadRow').filter({ hasText: 'Second queued download' })
   const moved = page.locator('.downloadRow').filter({ hasText: 'Moved queue download' })
   const canceled = page.locator('.downloadRow').filter({ hasText: 'Canceled download' })
-  await expect(first).toContainText('Preparing…')
+  const statusOf = id => page.evaluate(async id => (
+    (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
+  ), id)
+  await expect.poll(() => statusOf(results[0].id)).toBe('preparing')
   await expect(second).toContainText(/Queued, position/)
   await clickUntil(page, moved.getByTitle('Move earlier'), async () => (
     (await moved.textContent()).includes('Queued, position 1')
@@ -272,7 +277,7 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
     ), submittedWhilePaused.id)) === 'cancelled'
   ))
   await clickUntil(page, page.getByRole('button', { name: 'Resume all' }), async () => (
-    (await first.textContent()).includes('Preparing…')
+    (await statusOf(results[0].id)) === 'preparing'
   ))
 
   await writeFile(path.join(app.userDataDir, 'release-aaaaaaaaaaa'), '')

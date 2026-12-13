@@ -1241,6 +1241,8 @@ test.describe('video downloads', () => {
     await writeFile(executable, [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+      // The download dialog looks up the video's formats for size estimates
+      'case " $* " in *" sb0/sb1/sb2/sb3 "*) exit 1;; esac',
       `printf "[info] Writing video subtitles to: ${path.join(app.userDataDir, 'subtitles.en.vtt')}\\n"`,
       `if [ -f ${attemptMarker} ]; then exit 0; fi`,
       `printf retried > ${attemptMarker}`,

@@ -1,6 +1,6 @@
 // @ts-check
 // The functions the tvOS app's JSContext provides, see
-// tvos/OpenTubeX/Core/NativeBridge.swift. tests/unit/tvosHarness.mjs provides
+// tvos/OpenTubeX/Core/NativeBridge.swift. _scripts/tvos/harness.mjs provides
 // the same functions with Node.js.
 
 /**

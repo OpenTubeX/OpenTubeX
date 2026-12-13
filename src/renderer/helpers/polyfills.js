@@ -1,4 +1,4 @@
-// The build's browser targets (see _scripts/minimizers.js) include engines
+// The build's browser targets (see _scripts/rspack/minimizers.js) include engines
 // without these: Android WebViews before Chrome 126 that the Play Store does
 // not update, such as Huawei's.
 // Import this before any other module.

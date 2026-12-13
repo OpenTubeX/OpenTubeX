@@ -736,6 +736,7 @@ import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { updateAppIcon, updateTrayIcon } from './helpers/desktopIcons'
 import { resolveBaseTheme, resolveSystemThemeSettings } from '../appearanceSettings'
 import { calculateColorLuminance, resolveColor } from './helpers/colors'
+import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
 import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { initializeAndroidBack } from './helpers/androidBack'
 import {
@@ -2742,7 +2743,6 @@ onMounted(async () => {
     })
   }
   document.addEventListener('keyup', handleKeyboardShortcutKeyup)
-  document.addEventListener('mousedown', handleMouseDown)
   document.addEventListener('beforeinput', rejectNonNumericInput)
   document.addEventListener('dragstart', handleDragStart)
   window.addEventListener('blur', cancelTabSwitcher)
@@ -2776,7 +2776,7 @@ onBeforeUnmount(() => {
   capacitorTabService?.dispose()
   removeCapacitorTabPreviews?.()
   removeCapacitorTabAvatars?.()
-  document.documentElement.classList.remove('hideOutlines', 'limitTitleLines')
+  document.documentElement.classList.remove('hideOutlines', 'touchInput', 'limitTitleLines')
   document.documentElement.style.removeProperty('--title-line-limit')
   delete document.documentElement.dataset.linkUnderline
   delete document.documentElement.dataset.modalBackdrop
@@ -2817,7 +2817,11 @@ onBeforeUnmount(() => {
   removeIosContextMenu?.()
   document.removeEventListener('contextmenu', handleMobileLinkContextMenu, true)
   document.removeEventListener('keyup', handleKeyboardShortcutKeyup)
-  document.removeEventListener('mousedown', handleMouseDown)
+  window.removeEventListener('keydown', trackFocusKey, true)
+  window.removeEventListener('pointerdown', handlePointerDown, true)
+  window.removeEventListener('pointermove', handlePointerMove, { capture: true })
+  window.removeEventListener('focusin', handleFocusIn, true)
+  window.removeEventListener('blur', clearFocusKey)
   document.removeEventListener('beforeinput', rejectNonNumericInput)
   document.removeEventListener('dragstart', handleDragStart)
   document.removeEventListener('click', handleClick)
@@ -3587,7 +3591,7 @@ function showArm64TranslationNotice() {
 }
 
 // Custom ROMs often ship a WebView that the Play Store does not update. Older
-// than the build targets (_scripts/minimizers.js), its layout and colors break.
+// than the build targets (_scripts/rspack/minimizers.js), its layout and colors break.
 const outdatedWebViewVersion = (() => {
   if (!isAndroid) return null
   const version = Number(/\bChrome\/(\d+)\./.exec(navigator.userAgent)?.[1])
@@ -4236,7 +4240,10 @@ function handleKeyboardShortcuts(event) {
   if (matchesKeyboardShortcut(event, shortcuts.FIND_IN_PAGE)) {
     event.preventDefault()
     store.dispatch('showOutlines')
-    openFindbar()
+    if (findbarVisible.value || settingsWindowOpen.value ||
+      window.dispatchEvent(new CustomEvent(LOCAL_SEARCH_EVENT, { cancelable: true }))) {
+      openFindbar()
+    }
     return
   }
 
@@ -4873,13 +4880,13 @@ const libraryNotice = computed(() => {
       return {
         title: t('Older Version Changes.Title'),
         message: t('Older Version Changes.Message'),
-        detail: t('Older Version Changes.Detail'),
+        detail: t('Older Version Changes.Backup'),
       }
     case 'libraryFormatChanged':
       return {
         title: t('Library Format Changed.Title'),
         message: t('Library Format Changed.Message'),
-        detail: t('Library Format Changed.Detail'),
+        detail: t('Library Format Changed.Older Versions'),
       }
     default:
       return null
@@ -5037,9 +5044,86 @@ async function closeShortcutTabs() {
   return await store.dispatch('closeTabs', tabIds)
 }
 
-function handleMouseDown() {
+const MODIFIER_KEYS = new Set(['Alt', 'AltGraph', 'CapsLock', 'Control', 'Fn', 'FnLock', 'Hyper', 'Meta', 'NumLock', 'OS', 'ScrollLock', 'Shift', 'Super', 'Symbol', 'SymbolLock'])
+const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'])
+
+/**
+ * The last key pressed, unless it was a modifier key alone: `'plain'`, or
+ * `'shortcut'` with Ctrl, Alt or Meta. Events that the app dispatches itself,
+ * such as the Escape of the mouse Back button, are not keyboard use.
+ * @type {'plain' | 'shortcut' | null}
+ */
+let focusKey = null
+
+/** @param {KeyboardEvent} event */
+function trackFocusKey(event) {
+  if (!event.isTrusted || MODIFIER_KEYS.has(event.key)) {
+    focusKey = null
+  } else {
+    focusKey = event.ctrlKey || event.altKey || event.metaKey ? 'shortcut' : 'plain'
+  }
+}
+
+// Whether the last pointer was a finger, which leaves what it tapped hovered,
+// see _scripts/rspack/postcssInputModality.js.
+let touchInput = false
+
+/** @param {boolean} value */
+function setTouchInput(value) {
+  if (value === touchInput) return
+  touchInput = value
+  document.documentElement.classList.toggle('touchInput', value)
+}
+
+/**
+ * Pointer presses are not keyboard use. Taps fire pointerdown even when a
+ * gesture cancels the mouse events that would follow it.
+ * @param {PointerEvent} event
+ */
+function handlePointerDown(event) {
+  focusKey = null
+  setTouchInput(event.pointerType === 'touch')
   store.dispatch('hideOutlines')
 }
+
+/** @param {PointerEvent} event */
+function handlePointerMove(event) {
+  if (touchInput && event.pointerType === 'mouse') setTouchInput(false)
+}
+
+// Neither is the focus that returns with the window.
+function clearFocusKey() {
+  focusKey = null
+}
+
+/**
+ * Focus that a key moves, such as the arrow keys in a menu or Escape returning
+ * it to a button, switches to keyboard navigation like Tab does. Keys that
+ * leave the focus in place, such as F1, keep a clicked control unhighlighted,
+ * see _scripts/rspack/postcssInputModality.js. Text fields show their caret anyway, so
+ * a shortcut that focuses one, such as /, doesn't switch. Shortcuts with Ctrl,
+ * Alt or Meta switch only when they open a dialog, such as Ctrl+W asking before
+ * closing tabs, whose focused button Enter would press.
+ * @param {FocusEvent} event
+ */
+function handleFocusIn(event) {
+  const target = event.target
+  if (!focusKey || !outlinesHidden.value || !(target instanceof HTMLElement) ||
+    target instanceof HTMLTextAreaElement || target.isContentEditable ||
+    (target instanceof HTMLInputElement && !NON_TEXT_INPUT_TYPES.has(target.type)) ||
+    (focusKey === 'shortcut' && !target.closest('[role="dialog"], dialog'))) {
+    return
+  }
+  store.dispatch('showOutlines')
+}
+
+// Registered during setup, before child components such as FtContextMenu add
+// window listeners that stop the keys they handle, so that these see every key.
+window.addEventListener('keydown', trackFocusKey, true)
+window.addEventListener('pointerdown', handlePointerDown, true)
+window.addEventListener('pointermove', handlePointerMove, { capture: true, passive: true })
+window.addEventListener('focusin', handleFocusIn, true)
+window.addEventListener('blur', clearFocusKey)
 
 /**
  * Firefox lets number inputs take any text and then reports an empty value,

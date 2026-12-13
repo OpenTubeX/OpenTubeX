@@ -49,7 +49,7 @@ async function countCollatorComparisons(page) {
 }
 
 async function openChannelPicker(page) {
-  await page.locator('.historyFilterToggleRow').getByRole('button', { name: /^Search filters$/i }).click()
+  await page.locator('.libraryControls').getByRole('button', { name: /^Search filters$/i }).click()
   const picker = page.getByRole('combobox', { name: 'Channel', exact: true })
   await picker.click()
   return page.locator(`#${await picker.getAttribute('aria-controls')}`)
@@ -67,7 +67,7 @@ test('opening History does not collect or render its channels across relaunches 
       await expect(page.locator('.ft-list-video').first()).toBeVisible()
       // Only the selected "All channels" value is in the hidden native select.
       await expect(page.locator('.historyChannelFilter option')).toHaveCount(1)
-      await page.locator('.historyFilterToggleRow').getByRole('button', { name: /^Search filters$/i }).click()
+      await page.locator('.libraryControls').getByRole('button', { name: /^Search filters$/i }).click()
       // Sorting the channels takes tens of thousands of comparisons; History
       // must not collect them until the picker is used.
       expect(await comparisons()).toBeLessThan(1000)
@@ -152,5 +152,14 @@ test('the loader waiting below the list does not animate while offscreen', { tag
   await expect(loader).not.toBeInViewport()
   // Its shape morph can't run on the compositor, so while it animates, the
   // page restyles on every display refresh.
+  await expect.poll(() => loader.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+
+  // Nor once it scrolled away after it showed, such as when the next page loaded below it.
+  const items = page.locator('.autoGrid > *')
+  const count = await items.count()
+  await loader.scrollIntoViewIfNeeded()
+  await expect.poll(() => items.count()).toBeGreaterThan(count)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(loader).not.toBeInViewport()
   await expect.poll(() => loader.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
 })

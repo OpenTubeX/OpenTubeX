@@ -80,6 +80,75 @@ public class YtDlpDownloadsTest {
         }
     }
 
+    @Test public void deletesOnlyPartialFilesNoDownloadCanContinueFrom() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File state = new File(context.getCacheDir(), "yt-dlp-staging-" + UUID.randomUUID());
+        File staging = new File(state, "yt-dlp-downloads");
+        JSONArray records = new JSONArray();
+        String[] statuses = {"queued", "paused", "failed", "cancelled", "completed"};
+        for (int id = 1; id <= statuses.length; id++) records.put(new JSONObject().put("id", id).put("status", statuses[id - 1]));
+        try {
+            YtDlpFiles.write(new File(state, "yt-dlp-downloads.json"), new JSONObject().put("counter", 7).put("records", records).toString().getBytes(StandardCharsets.UTF_8));
+            // Download 6 has no record anymore, and an earlier deletion left one folder behind.
+            for (String name : asList("1", "2", "3", "4", "5", "6", "discarded-4-1")) {
+                File part = new File(new File(staging, name), "temp/video.f399.mp4.part");
+                assertTrue(part.getParentFile().mkdirs());
+                YtDlpFiles.write(part, new byte[16]);
+            }
+            YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
+            queue.deletePartialFiles(false);
+            assertEquals("Queued, paused and failed downloads keep theirs", asList("1", "2", "3"), sorted(staging.list()));
+            queue.deletePartialFiles(true);
+            assertEquals(asList("1", "2"), sorted(staging.list()));
+            assertTrue(queue.control(1, "cancel", 0));
+            long deadline = System.currentTimeMillis() + 5000;
+            while (staging.list().length > 1 && System.currentTimeMillis() < deadline) Thread.sleep(20);
+            assertEquals("A canceled download's files go", asList("2"), sorted(staging.list()));
+        } finally { YtDlpFiles.deleteTree(state); }
+    }
+
+    @Test public void cancelingARunningDownloadDeletesItsPartialFiles() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File state = new File(context.getCacheDir(), "yt-dlp-cancel-" + UUID.randomUUID());
+        state.mkdirs();
+        DocumentFile folder = tree(context).createDirectory(UUID.randomUUID().toString());
+        assertNotNull(folder);
+        String folderUri = DocumentsContract.buildTreeDocumentUri(InstrumentationRegistry.getInstrumentation().getContext().getPackageName() + ".documents", DocumentsContract.getDocumentId(folder.getUri())).toString();
+        grant(context, Uri.parse(folderUri));
+        YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
+        Thread running = null;
+        try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
+            JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
+            JSONObject payload = new JSONObject().put("mode", "video").put("videoId", "___________");
+            JSONArray args = new JSONArray(asList("--output", "demo.%(ext)s", "--limit-rate", "20K", server.url()));
+            long id = queue.add(payload, args, config, -1).getLong("id");
+            assertEquals(asList(id), queue.claim());
+            running = new Thread(() -> queue.run(id));
+            running.start();
+            File staging = new File(state, "yt-dlp-downloads/" + id);
+            long deadline = System.currentTimeMillis() + 15000;
+            while (queue.list().getJSONObject(0).optDouble("percent") < 1 && running.isAlive() && System.currentTimeMillis() < deadline) Thread.sleep(50);
+            assertTrue("Download failed before it was canceled: " + queue.list(), running.isAlive());
+            assertTrue(staging.exists());
+            assertTrue(queue.control(id, "cancel", 0));
+            running.join(10000);
+            assertFalse(running.isAlive());
+            assertEquals("cancelled", queue.list().getJSONObject(0).getString("status"));
+            assertArrayEquals(new String[0], new File(state, "yt-dlp-downloads").list());
+        } finally {
+            queue.cancelAll();
+            if (running != null) { running.interrupt(); running.join(5000); }
+            folder.delete();
+            YtDlpFiles.deleteTree(state);
+        }
+    }
+
+    private static List<String> sorted(String[] names) {
+        List<String> list = new java.util.ArrayList<>(asList(names));
+        java.util.Collections.sort(list);
+        return list;
+    }
+
     @Test public void failedPlaylistExportsSuccessfulEntriesAndRetryDoesNotDuplicateThem() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File state = new File(context.getCacheDir(), "yt-dlp-partial-" + UUID.randomUUID());

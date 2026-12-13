@@ -598,6 +598,19 @@ export default {
   },
 
   /**
+   * Switches the window to fullscreen before a video enters fullscreen, on macOS.
+   * @returns {Promise<boolean>} whether the video can enter fullscreen now
+   */
+  enterWindowFullscreenForVideo: () => {
+    return ipcRenderer.invoke(IpcChannels.ENTER_WINDOW_FULLSCREEN_FOR_VIDEO).then(Boolean, () => true)
+  },
+
+  /** Leaves the fullscreen the window entered for a video that didn't go fullscreen, on macOS. */
+  leaveWindowFullscreenForVideo: () => {
+    ipcRenderer.send(IpcChannels.LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO)
+  },
+
+  /**
    * Listen for native window minimize/restore, which the renderer can't reliably
    * detect on its own (notably on Wayland).
    * @param {(minimized: boolean) => void} handler
@@ -853,6 +866,14 @@ export default {
   },
 
   /**
+   * @param {number} id
+   * @returns {Promise<string[] | null>} yt-dlp's output, or null when this session has not run the download
+   */
+  ytDlpGetDownloadLog: (id) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, id)
+  },
+
+  /**
    * @param {(status: import('../main/ytDlp').YtDlpDownloadStatus) => void} handler
    */
   handleYtDlpDownloadStatus: (handler) => {
@@ -990,6 +1011,13 @@ export default {
 
   ytDlpGetSubtitle: (url) => {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_GET_SUBTITLE, url)
+  },
+
+  /**
+   * @param {object[]} requests the `streamRequests` of cached playback metadata of external media
+   */
+  ytDlpRegisterStreamRequests: (requests) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_REGISTER_STREAM_REQUESTS, requests)
   },
 
   ytDlpPlaybackCacheGet: (videoId, cacheKey) => {
@@ -1329,9 +1357,10 @@ export default {
     mergeDismissals: (dismissals) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_DISMISSALS_MERGE, dismissals),
 
     /**
-     * Announces a reply to a watched comment, or a heart on the account's.
-     * @param {{ kind: 'comment-reply' | 'comment-heart', videoId: string, commentId: string, title: string, body: string, thumbnail?: string }} notification
-     *   `videoId` is the video's or the post's ID, and `commentId` the reply's, or the hearted comment's
+     * Announces a reply to a watched comment, or a heart or like milestone on the account's.
+     * @param {{ kind: 'comment-reply' | 'comment-heart' | 'comment-like', videoId: string, commentId: string, likes?: string, title: string, body: string, thumbnail?: string }} notification
+     *   `videoId` is the video's or the post's ID, `commentId` the reply's, or the hearted or liked comment's,
+     *   and `likes` the milestone of a like notification
      */
     notifyComment: (notification) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_COMMENT, notification),
 

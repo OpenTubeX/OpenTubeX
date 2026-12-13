@@ -133,14 +133,29 @@ public class ExternalMediaLinkTest {
         }
     }
 
+    /** PeerTube Redirect finds its clients without a link, then sends them links. */
+    @Test public void peerTubeRedirectFindsTheAppAndSendsItLinks() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        String action = "dev.zwander.peertuberedirect.intent.action.OPEN_FEDI_LINK";
+        assertEquals(BuildConfig.BUNDLES_YT_DLP, matchesExternalMediaLink(context, new Intent(action)));
+        assertEquals(BuildConfig.BUNDLES_YT_DLP, matchesExternalMediaLink(context,
+            new Intent(action, Uri.parse("https://peertube.example/w/aaaaaaaaaaaaaaaaaaaaaa"))));
+    }
+
     private static boolean matchesExternalMediaLink(Context context, String url) {
         return matches(context, url, "org.opentubex.app.ExternalMediaLinkActivity");
     }
 
+    private static boolean matchesExternalMediaLink(Context context, Intent intent) {
+        return matches(context, intent, "org.opentubex.app.ExternalMediaLinkActivity");
+    }
+
     private static boolean matches(Context context, String url, String activity) {
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            .addCategory(Intent.CATEGORY_BROWSABLE)
-            .setPackage(context.getPackageName());
+        return matches(context, new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), activity);
+    }
+
+    private static boolean matches(Context context, Intent intent, String activity) {
+        intent.setPackage(context.getPackageName());
         return context.getPackageManager().queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             .stream().anyMatch(result -> result.activityInfo.name.equals(activity));
     }

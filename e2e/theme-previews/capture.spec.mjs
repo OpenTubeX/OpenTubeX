@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { normalizeCustomTheme } from '../../src/customTheme.js'
-import { PREVIEW_VIEWS } from '../../_scripts/themePreview.mjs'
+import { PREVIEW_VIEWS } from '../../_scripts/github/themePreview.mjs'
 import { test, expect } from '../helpers/app.mjs'
 import { captureAppScreenshot, copyScreenshots, openScreenshotSettings, openScreenshotSubscriptions, openScreenshotWatch, sizeScreenshotWindow } from '../helpers/screenshots.mjs'
 import { setupThemePreviewFixtures } from './fixtures.mjs'

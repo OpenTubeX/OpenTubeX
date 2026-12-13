@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, realpathSync, symlinkSync } from 'node:fs'
-import { appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -208,53 +208,171 @@ test('applies what an older version changed after a downgrade and keeps newer ed
 test('secrets removed from older copies are gone from the legacy file and backups, and not applied as deletions', async (t) => {
   const dir = await directory(t)
   const legacyFile = join(dir, 'settings.db')
+  const secrets = [JSON.stringify(['proxyPassword', 'syncServerToken'])]
   await writeFile(legacyFile, lines([
     { _id: 'proxyPassword', value: 'first-secret' },
     { _id: 'theme', value: 'dark' },
     { _id: 'proxyPassword', value: 'second-secret' },
+    // A secret that was saved and deleted again; the earlier line still holds it.
+    { _id: 'syncServerToken', value: 'deleted-secret' },
+    { $$deleted: true, _id: 'syncServerToken' },
   ]))
   const changes = []
   const options = { onLegacyChanges: change => changes.push(change) }
+  // The session that imports the legacy file keeps it for older versions.
   const store = open(t, dir, 'settings', options)
   await store.findAsync({})
+  await store.removeOlderCopiesAsync(byIds, secrets)
+  assert.doesNotMatch(await readFile(legacyFile, 'utf8'), /secret/)
+  assert.deepEqual(await loadWithNedb(legacyFile), [{ _id: 'theme', value: 'dark' }], 'an older version still opens the rest')
   store.driver.close()
+
   // A downgrade leaves a backup with the secret in it.
   await editAsOlderVersion(legacyFile, older => older.updateAsync({ _id: 'theme' }, { $set: { value: 'older' } }))
-  // Its session also saved a secret and deleted it again; the earlier line still holds it.
-  await appendFile(legacyFile, lines([{ _id: 'syncServerToken', value: 'deleted-secret' }, { $$deleted: true, _id: 'syncServerToken' }]))
   const upgraded = open(t, dir, 'settings', options)
-  await upgraded.findAsync({})
+  assert.deepEqual(await upgraded.findAsync({}).sort({ _id: 1 }), [{ _id: 'proxyPassword', value: 'second-secret' }, { _id: 'theme', value: 'older' }])
   assert.equal(changes.length, 1)
+  assert.equal(changes[0].deleted, 0, 'their removal is not an older version deleting them')
 
-  // One that cannot be cleaned stops neither the other backups nor the legacy file.
+  // One that cannot be cleaned does not stop the other backups.
   await writeFile(changes[0].backup.replace(/\d+$/, '0'), 'not a database')
-  await assert.rejects(upgraded.removeOlderCopiesAsync(byIds, [JSON.stringify(['proxyPassword', 'syncServerToken'])]), /Unable to clean every backup/)
-  assert.doesNotMatch(await readFile(legacyFile, 'utf8'), /secret/)
-  assert.deepEqual(await loadWithNedb(legacyFile), [{ _id: 'theme', value: 'older' }], 'an older version still opens the rest')
+  await assert.rejects(upgraded.removeOlderCopiesAsync(byIds, secrets), /Unable to clean every backup/)
   assert.doesNotMatch((await readFile(changes[0].backup)).toString('latin1'), /secret/)
+  assert.equal(existsSync(legacyFile), false, 'the start after the import deleted the legacy file')
+
+  // Once every copy is clean, later cleanups skip reading the legacy datastore.
+  await rm(changes[0].backup.replace(/\d+$/, '0'))
+  await upgraded.removeOlderCopiesAsync(byIds, secrets)
+  const reads = t.mock.method(upgraded.legacy, 'records')
+  await upgraded.removeOlderCopiesAsync(byIds, secrets)
+  assert.equal(reads.mock.callCount(), 0)
+})
+
+test('the start after the import deletes the legacy file, and a later downgrade only adds new documents', async (t) => {
+  const dir = await directory(t)
+  const legacyFile = join(dir, 'playlists.db')
+  const playlists = [
+    { _id: 'favorites', playlistName: 'Favorites', videos: [video('a')] },
+    { _id: 'kept', playlistName: 'Kept', videos: [video('b'), video('c')] },
+    { _id: 'other', playlistName: 'Other', videos: [] },
+  ]
+  await writeFile(legacyFile, lines(playlists))
+  await writeFile(`${legacyFile}~`, lines(playlists.slice(0, 1)))
+  const changes = []
+  const options = { childField: 'videos', onLegacyChanges: change => changes.push(change) }
+  const meta = () => {
+    const database = new DatabaseSync(join(dir, 'playlists.sqlite'), { readOnly: true })
+    try {
+      return {
+        base: database.prepare('SELECT count(*) AS count FROM legacy_base').get().count,
+        removed: database.prepare("SELECT count(*) AS count FROM meta WHERE key = 'legacyRemoved'").get().count === 1,
+      }
+    } finally { database.close() }
+  }
+
+  const imported = open(t, dir, 'playlists', options)
+  assert.deepEqual(await imported.findAsync({}).sort({ _id: 1 }), playlists)
+  await imported.legacyRemoval
+  assert.ok(existsSync(legacyFile), 'the session that imports it keeps it')
+  imported.driver.close()
+
+  // The removal fails while the legacy file is still complete.
+  const interrupted = open(t, dir, 'playlists', options)
+  t.mock.method(console, 'error', () => {})
+  interrupted.legacy.retire = async () => { throw new Error('EBUSY') }
+  await interrupted.findAsync({})
+  await interrupted.legacyRemoval
+  assert.equal(console.error.mock.callCount(), 1)
+  assert.ok(existsSync(legacyFile))
+  assert.deepEqual(meta(), { base: 3, removed: false })
+  interrupted.driver.close()
+
+  // An older version that still has the library can delete a playlist meanwhile.
+  await editAsOlderVersion(legacyFile, async older => {
+    await older.removeAsync({ _id: 'kept' })
+    await older.insertAsync({ _id: 'added', playlistName: 'Added', videos: [] })
+  })
+  const retried = open(t, dir, 'playlists', options)
+  assert.deepEqual((await retried.findAsync({})).map(({ _id }) => _id).sort(), ['added', 'favorites', 'other'])
+  await retried.legacyRemoval
+  assert.equal(existsSync(legacyFile), false)
+  assert.equal(existsSync(`${legacyFile}~`), false)
+  assert.deepEqual(meta(), { base: 0, removed: true })
+  retried.driver.close()
+
+  // A downgrade starts an older version without the library. Of what it
+  // writes, only documents with new IDs are added.
+  await editAsOlderVersion(legacyFile, async older => {
+    await older.insertAsync({ _id: 'favorites', playlistName: 'Favorites', videos: [] })
+    await older.insertAsync({ _id: 'new', playlistName: 'New', videos: [video('d')] })
+  })
+  const upgraded = open(t, dir, 'playlists', options)
+  assert.deepEqual(await upgraded.findAsync({}).sort({ _id: 1 }), [
+    { _id: 'added', playlistName: 'Added', videos: [] },
+    playlists[0],
+    { _id: 'new', playlistName: 'New', videos: [video('d')] },
+    playlists[2],
+  ])
+  await upgraded.legacyRemoval
+  assert.equal(existsSync(legacyFile), false, 'the copy the older version wrote is deleted again')
+  assert.deepEqual(meta(), { base: 0, removed: true })
+  assert.deepEqual(changes.map(({ changed, deleted }) => ({ changed, deleted })), [{ changed: 1, deleted: 1 }, { changed: 1, deleted: 0 }])
   upgraded.driver.close()
 
-  const reopened = open(t, dir, 'settings', options)
-  assert.deepEqual(await reopened.findAsync({}).sort({ _id: 1 }), [{ _id: 'proxyPassword', value: 'second-secret' }, { _id: 'theme', value: 'older' }])
-  assert.equal(changes.length, 1, 'their removal is not an older version deleting them')
-  reopened.driver.close()
+  const again = open(t, dir, 'playlists', options)
+  assert.equal((await again.findAsync({})).length, 4)
+  await again.legacyRemoval
+  assert.equal(changes.length, 2)
+})
 
-  await editAsOlderVersion(legacyFile, older => older.updateAsync({ _id: 'theme' }, { $set: { value: 'oldest' } }))
-  const again = open(t, dir, 'settings', options)
-  assert.deepEqual(await again.findAsync({}).sort({ _id: 1 }), [{ _id: 'proxyPassword', value: 'second-secret' }, { _id: 'theme', value: 'oldest' }])
+test('an older version that starts after the legacy file was retired only adds new documents', async (t) => {
+  const dir = await directory(t)
+  const legacyFile = join(dir, 'playlists.db')
+  const playlists = [
+    { _id: 'favorites', playlistName: 'Favorites', videos: [video('a')] },
+    { _id: 'other', playlistName: 'Other', videos: [] },
+  ]
+  await writeFile(legacyFile, lines(playlists))
+  const options = { childField: 'videos' }
+  const imported = open(t, dir, 'playlists', options)
+  await imported.findAsync({})
+  imported.driver.close()
 
-  // Once every copy is clean, later starts skip reading the legacy file until an older version writes it again.
-  await rm(changes[0].backup.replace(/\d+$/, '0'))
-  const secrets = [JSON.stringify(['proxyPassword', 'syncServerToken'])]
-  await again.removeOlderCopiesAsync(byIds, secrets)
-  const reads = t.mock.method(again.legacy, 'records')
-  await again.removeOlderCopiesAsync(byIds, secrets)
-  assert.equal(reads.mock.callCount(), 0)
-  again.driver.close()
-  await editAsOlderVersion(legacyFile, older => older.insertAsync({ _id: 'syncServerToken', value: 'later-secret' }))
-  const downgraded = open(t, dir, 'settings', options)
-  await downgraded.removeOlderCopiesAsync(byIds, secrets)
-  assert.doesNotMatch(await readFile(legacyFile, 'utf8'), /later-secret/)
+  // The app stops after moving the legacy file aside, before recording it.
+  const stopped = open(t, dir, 'playlists', options)
+  const retire = stopped.legacy.retire
+  stopped.legacy.retire = async () => {
+    await retire()
+    throw new Error('stopped')
+  }
+  t.mock.method(console, 'error', () => {})
+  await stopped.findAsync({})
+  await stopped.legacyRemoval
+  stopped.driver.close()
+  assert.equal(existsSync(legacyFile), false)
+
+  await editAsOlderVersion(legacyFile, async older => {
+    await older.insertAsync({ _id: 'favorites', playlistName: 'Favorites', videos: [] })
+    await older.insertAsync({ _id: 'new', playlistName: 'New', videos: [] })
+  })
+  // Deleting the retired file fails, which must not lock the library.
+  const upgraded = open(t, dir, 'playlists', options)
+  const removeRetired = upgraded.legacy.removeRetired
+  upgraded.legacy.removeRetired = async () => { throw new Error('EBUSY') }
+  assert.deepEqual(await upgraded.findAsync({}).sort({ _id: 1 }), [playlists[0], { _id: 'new', playlistName: 'New', videos: [] }, playlists[1]])
+  await upgraded.legacyRemoval
+  assert.equal(existsSync(legacyFile), false)
+  assert.ok(existsSync(`${legacyFile}.retired`))
+  // Removing secrets is not done while the retired file may still hold them,
+  // even when that cleanup was recorded before.
+  upgraded.legacy.removeRetired = removeRetired
+  await upgraded.removeOlderCopiesAsync('0')
+  await writeFile(`${legacyFile}.retired`, lines(playlists))
+  upgraded.legacy.removeRetired = async () => { throw new Error('EBUSY') }
+  await assert.rejects(upgraded.removeOlderCopiesAsync('0'), /EBUSY/)
+  upgraded.legacy.removeRetired = removeRetired
+  await upgraded.removeOlderCopiesAsync('0')
+  assert.equal(existsSync(`${legacyFile}.retired`), false)
 })
 
 test('changes from an older version wait for the next start when the backup fails', async (t) => {
@@ -274,9 +392,15 @@ test('changes from an older version wait for the next start when the backup fail
   assert.deepEqual(changes, [])
   failing.driver.close()
 
+  await failing.legacyRemoval
+  assert.ok(existsSync(legacyFile), 'the legacy file stays until its changes are applied')
+  failing.driver.close()
+
   const retried = open(t, dir, 'settings', { onLegacyChanges: change => changes.push(change) })
   assert.deepEqual(await retried.findAsync({}), [{ _id: 'theme', value: 'older' }])
   assert.equal(changes.length, 1)
+  await retried.legacyRemoval
+  assert.equal(existsSync(legacyFile), false)
 })
 
 test('an unreadable legacy file does not lock an imported library', async (t) => {

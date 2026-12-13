@@ -42,7 +42,7 @@ between runs.
 The capture sequence lives in `e2e/screenshots/capture.spec.mjs`. The channel,
 video, timestamp, and dimensions live in `e2e/helpers/screenshots.mjs`, shared
 with the automatic theme discussion previews. If you already packed the current source,
-run `node _scripts/screenshots.mjs` to repeat the capture without repacking.
+run `node _scripts/generate/screenshots.mjs` to repeat the capture without repacking.
 The regular E2E suites do not update these files.
 
 When new PNGs reach `development`, the Update Website Screenshots workflow
@@ -63,7 +63,7 @@ directories, but not the player script it also records under
 `e2e/fixtures/innertube/shared/`.
 
 The Flatpark submission and official Flatpak release workflows reuse these
-committed images through `_scripts/syncAppStreamScreenshots.mjs`. The helper
+committed images through `_scripts/linux/syncAppStreamScreenshots.mjs`. The helper
 updates the AppStream gallery with both themes, reads dimensions from the PNGs,
 and uses `development` image URLs for official Flatpak builds. Flatpark checks
 out the release tag and uses that tag in its image URLs. The helper preserves

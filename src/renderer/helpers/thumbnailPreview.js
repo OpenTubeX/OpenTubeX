@@ -1,3 +1,9 @@
+export const THUMBNAIL_PREVIEW_LABELS = {
+  off: 'Global.Off',
+  animated: 'Settings.General Settings.Animated Previews',
+  video: 'Settings.General Settings.Play Videos',
+}
+
 /**
  * Read the animated thumbnail URL from youtubei.js' old and new video card
  * shapes.

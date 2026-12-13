@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import peertube, { peerTubeYtDlpUrl } from '../../src/platforms/peertube.js'
+import peertube, { peerTubeSearchServer, peerTubeYtDlpUrl } from '../../src/platforms/peertube.js'
 
 const UUID = '11111111-2222-4333-8444-555555555555'
 const OTHER_UUID = '66666666-7777-4888-9999-000000000000'
@@ -390,4 +390,21 @@ test('searches videos, channels and playlists on SepiaSearch', async () => {
   assert.deepEqual(await peertube.search(fetcher, '   ', 'videos', null), { results: [], continuation: null })
   assert.deepEqual(await peertube.search(fetcher, 'open movie', 'tracks', null), { results: [], continuation: null })
   assert.equal(requests.length, 3)
+})
+
+test('searches the server the user chose, and SepiaSearch instead of hosts it must not reach', async () => {
+  assert.equal(peerTubeSearchServer(' Video.Example.org '), 'video.example.org')
+  assert.equal(peerTubeSearchServer('https://video.example.org/videos/browse?q=x'), 'video.example.org')
+  for (const value of ['', 'localhost', 'search.home.arpa', '127.0.0.1', '0x7f.1', 'video.example.org:8443', 'https://me@video.example.org', 'ftp://video.example.org', 'youtube.com', 42]) {
+    assert.equal(peerTubeSearchServer(value), null, String(value))
+  }
+
+  const { fetcher, requests } = fakeFetch({
+    'https://video.example.org/api/v1/search/videos': { total: 1, data: [video()] },
+    'https://sepiasearch.org/api/v1/search/videos': { total: 0, data: [] }
+  })
+  const page = await peertube.search(fetcher, 'open movie', 'videos', null, undefined, { server: 'https://video.example.org/' })
+  assert.deepEqual(page.results.map(result => result.kind === 'item' && result.item.channelId), ['my_channel@video.example.org'])
+  await peertube.search(fetcher, 'open movie', 'videos', null, undefined, { server: '192.168.1.2' })
+  assert.deepEqual(requests.map(request => request.url.origin), ['https://video.example.org', 'https://sepiasearch.org'])
 })

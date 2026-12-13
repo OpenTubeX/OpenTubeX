@@ -1,6 +1,7 @@
 // @ts-check
 
 const FALLBACK_KEY = 'visionOsStreamsFallback'
+const REFUSALS_KEY = 'visionOsStreamsRefusals'
 
 /**
  * How long videos play the WEB client's streams after googlevideo refused a
@@ -11,26 +12,62 @@ const FALLBACK_KEY = 'visionOsStreamsFallback'
 export const VISIONOS_STREAMS_RETRY_DELAY_MS = 30 * 60_000
 
 /**
+ * @param {string | number | null | undefined} timestamp
+ */
+function isRecent(timestamp) {
+  return timestamp != null && Date.now() - Number(timestamp) < VISIONOS_STREAMS_RETRY_DELAY_MS
+}
+
+/**
+ * The videos whose fresh visionOS streams googlevideo refused too
+ * @returns {Record<string, number>}
+ */
+function getRecentRefusals() {
+  try {
+    const refusals = JSON.parse(globalThis.sessionStorage?.getItem(REFUSALS_KEY) ?? '{}')
+    return Object.fromEntries(Object.entries(refusals).filter(([, at]) => isRecent(at)))
+  } catch {
+    return {}
+  }
+}
+
+/**
  * Whether videos can play the direct streams of the visionOS client. They need
  * neither a PO token nor the player script, and play without SABR and its
  * backoffs. Like the direct player, a refusal turns them off for a while.
+ * @param {string} [videoId] also checks whether googlevideo refused this video's streams
  */
-export function isVisionOsStreamsEnabled() {
-  return Date.now() - Number(globalThis.sessionStorage?.getItem(FALLBACK_KEY) ?? 0) >= VISIONOS_STREAMS_RETRY_DELAY_MS
+export function isVisionOsStreamsEnabled(videoId) {
+  if (isRecent(globalThis.sessionStorage?.getItem(FALLBACK_KEY))) return false
+  return videoId === undefined || !(videoId in getRecentRefusals())
 }
 
 /** Tries the visionOS streams again, as YouTube may serve them to another IP address */
 export function forgetVisionOsStreamsFallback() {
   globalThis.sessionStorage?.removeItem(FALLBACK_KEY)
+  globalThis.sessionStorage?.removeItem(REFUSALS_KEY)
 }
 
 /**
+ * Records that googlevideo refused a video's visionOS streams, and the fresh
+ * ones that replaced them. It can refuse the streams of a single player while
+ * others keep playing, so only a second video turns them off for the others.
+ * @param {string} videoId
  * @param {string} reason
+ * @returns {boolean} whether the other videos stop using the visionOS streams too
  */
-export function disableVisionOsStreams(reason) {
-  if (!isVisionOsStreamsEnabled()) return
-  console.warn(`Playing videos through the WEB client's streams for the next ${VISIONOS_STREAMS_RETRY_DELAY_MS / 60_000} minutes: ${reason}`)
-  globalThis.sessionStorage?.setItem(FALLBACK_KEY, String(Date.now()))
+export function recordVisionOsStreamsRefusal(videoId, reason) {
+  if (!isVisionOsStreamsEnabled()) return true
+  const refusals = { ...getRecentRefusals(), [videoId]: Date.now() }
+  globalThis.sessionStorage?.setItem(REFUSALS_KEY, JSON.stringify(refusals))
+  const minutes = VISIONOS_STREAMS_RETRY_DELAY_MS / 60_000
+  if (Object.keys(refusals).length > 1) {
+    console.warn(`Playing videos through the WEB client's streams for the next ${minutes} minutes: ${reason}`)
+    globalThis.sessionStorage?.setItem(FALLBACK_KEY, String(Date.now()))
+    return true
+  }
+  console.warn(`Playing ${videoId} through the WEB client's streams for the next ${minutes} minutes: ${reason}`)
+  return false
 }
 
 /**

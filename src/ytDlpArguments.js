@@ -7,6 +7,8 @@ export { isYtDlpMediaUrl }
 export const ID_REGEX = /^[\w-]{11}$/
 export const PLAYLIST_ID_REGEX = /^[\w-]{10,128}$/
 export const DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT = 200
+// Names the post-processor, such as Merger or EmbedThumbnail, and its state
+export const PROCESSING_PREFIX = '__OPENTUBEX_PROCESSING__:'
 const QUALITY_REGEX = /^\d{3,4}$/
 const VIDEO_FORMATS = ['mp4', 'mkv', 'webm']
 const VIDEO_CODECS = ['h264', 'h265', 'vp9', 'av1']
@@ -405,6 +407,9 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   // A later --extractor-args replaces every earlier one for the same site, so
   // these come first and custom arguments can replace them.
   const args = [
+    // `--print` turns on quiet mode, which hides the lines that show what yt-dlp is
+    // doing before and after the transfer. Custom arguments can still turn it back on.
+    '--no-quiet',
     ...externalUrl === undefined ? ['--extractor-args', `youtube:${youTubeExtractorArguments.join(';')}`] : [],
     ...globalCustomArgs
   ]
@@ -554,8 +559,9 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     '--no-simulate',
     '--print', `video:__OPENTUBEX_PREPARING__:%(id)s\t${position}\t%(title)j`,
     '--print', 'video:__OPENTUBEX_LIVE__:%(is_live)s\t%(duration|)s',
-    '--progress-template', 'download:__OPENTUBEX_DOWNLOAD__:%(progress.status)s\t%(progress._percent_str)s\t%(progress._speed_str)s\t%(progress._eta_str)s',
-    '--progress-template', 'postprocess:__OPENTUBEX_PROCESSING__'
+    // The codecs tell the video and audio streams of a merged format apart
+    '--progress-template', 'download:__OPENTUBEX_DOWNLOAD__:%(progress.status)s\t%(progress._percent_str)s\t%(progress._speed_str)s\t%(progress._eta_str)s\t%(info.vcodec|)s\t%(info.acodec|)s',
+    '--progress-template', `postprocess:${PROCESSING_PREFIX}%(progress.postprocessor)s\t%(progress.status)s`
   )
 
   if (externalUrl !== undefined) {

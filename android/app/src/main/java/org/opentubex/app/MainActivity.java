@@ -33,6 +33,8 @@ import java.net.CookieHandler;
 import java.util.List;
 
 public class MainActivity extends BridgeActivity {
+    /** The action PeerTube Redirect opens the links of PeerTube instances with. */
+    private static final String PEERTUBE_REDIRECT_ACTION = "dev.zwander.peertuberedirect.intent.action.OPEN_FEDI_LINK";
     /** AndroidProxyRelay.clock when the app was last hidden, kept if Android recreates the activity. */
     private static Long hiddenAt;
     private InputManager inputManager;
@@ -231,6 +233,9 @@ public class MainActivity extends BridgeActivity {
     protected void onNewIntent(Intent intent) {
         // Opening an upload notification marks its entry read.
         UploadNotifications.recordDismissed(this, intent);
+        // Capacitor only passes on links it receives with ACTION_VIEW. Its
+        // create also comes through here, with the intent that started the app.
+        if (PEERTUBE_REDIRECT_ACTION.equals(intent.getAction())) intent.setAction(Intent.ACTION_VIEW);
         super.onNewIntent(intent);
     }
 

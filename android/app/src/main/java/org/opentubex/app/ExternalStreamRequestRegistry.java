@@ -31,7 +31,40 @@ final class ExternalStreamRequestRegistry {
 
     static ExternalStreamRequestRegistry shared() { return SHARED; }
 
-    synchronized void register(JSONArray formats, String cookieFile) {
+    /** @return whether the streams got any cookies */
+    synchronized boolean register(JSONArray formats, String cookieFile) {
+        Set<String> hosts = registerHeaders(formats);
+        List<Cookie> extractedCookies = new ArrayList<>();
+        long maximumExpiry = System.currentTimeMillis() / 1000 + 3600;
+        for (String line : cookieFile.split("\r?\n")) {
+            String normalized = line.startsWith("#HttpOnly_") ? line.substring(10) : line;
+            if (normalized.startsWith("#")) continue;
+            String[] fields = normalized.split("\t", -1);
+            if (fields.length != 7 || !fields[5].matches("[!#$%&'*+.^_`|~0-9A-Za-z-]+") ||
+                fields[6].contains(";") || !isSafeHeaderValue(fields[6])) continue;
+            String domain = fields[0].replaceFirst("^\\.", "").toLowerCase(Locale.ROOT);
+            boolean includeSubdomains = "TRUE".equals(fields[1]);
+            if (!includeSubdomains && !"FALSE".equals(fields[1])) continue;
+            if (hosts.stream().noneMatch(host -> domainMatches(host, domain, includeSubdomains))) continue;
+            long expiry;
+            try { expiry = Long.parseLong(fields[4]); } catch (NumberFormatException error) { continue; }
+            extractedCookies.add(new Cookie(domain, includeSubdomains, fields[2], "TRUE".equals(fields[3]),
+                expiry == 0 ? maximumExpiry : Math.min(expiry, maximumExpiry),
+                fields[5] + "=" + fields[6]));
+        }
+        cookies.removeIf(cookie -> hosts.stream().anyMatch(host ->
+            domainMatches(host, cookie.domain, cookie.includeSubdomains)));
+        cookies.addAll(extractedCookies);
+        if (cookies.size() > 1024) cookies.subList(0, cookies.size() - 1024).clear();
+        return !extractedCookies.isEmpty();
+    }
+
+    /**
+     * Registers the headers of yt-dlp's requests, also when a later session
+     * reuses its cached metadata of the media.
+     * @return the hosts of the requests
+     */
+    synchronized Set<String> registerHeaders(JSONArray formats) {
         Set<String> hosts = new HashSet<>();
         for (int i = 0; i < formats.length(); i++) {
             JSONObject format = formats.optJSONObject(i);
@@ -76,28 +109,7 @@ final class ExternalStreamRequestRegistry {
                 }
             }
         }
-        List<Cookie> extractedCookies = new ArrayList<>();
-        long maximumExpiry = System.currentTimeMillis() / 1000 + 3600;
-        for (String line : cookieFile.split("\r?\n")) {
-            String normalized = line.startsWith("#HttpOnly_") ? line.substring(10) : line;
-            if (normalized.startsWith("#")) continue;
-            String[] fields = normalized.split("\t", -1);
-            if (fields.length != 7 || !fields[5].matches("[!#$%&'*+.^_`|~0-9A-Za-z-]+") ||
-                fields[6].contains(";") || !isSafeHeaderValue(fields[6])) continue;
-            String domain = fields[0].replaceFirst("^\\.", "").toLowerCase(Locale.ROOT);
-            boolean includeSubdomains = "TRUE".equals(fields[1]);
-            if (!includeSubdomains && !"FALSE".equals(fields[1])) continue;
-            if (hosts.stream().noneMatch(host -> domainMatches(host, domain, includeSubdomains))) continue;
-            long expiry;
-            try { expiry = Long.parseLong(fields[4]); } catch (NumberFormatException error) { continue; }
-            extractedCookies.add(new Cookie(domain, includeSubdomains, fields[2], "TRUE".equals(fields[3]),
-                expiry == 0 ? maximumExpiry : Math.min(expiry, maximumExpiry),
-                fields[5] + "=" + fields[6]));
-        }
-        cookies.removeIf(cookie -> hosts.stream().anyMatch(host ->
-            domainMatches(host, cookie.domain, cookie.includeSubdomains)));
-        cookies.addAll(extractedCookies);
-        if (cookies.size() > 1024) cookies.subList(0, cookies.size() - 1024).clear();
+        return hosts;
     }
 
     synchronized Map<String, String> headersFor(URL url) {

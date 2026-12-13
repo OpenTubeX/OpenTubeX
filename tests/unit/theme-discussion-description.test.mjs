@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { limitThemeDescription } from '../../_scripts/themeDiscussionDescription.mjs'
+import { limitThemeDescription } from '../../_scripts/github/themeDiscussionDescription.mjs'
 
 function post(description, { markers = true, newline = '\n' } = {}) {
   return ['## Beschreibung', '', description, '', '## Bildschirmfotos', '',

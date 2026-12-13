@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Lagra videoar påverkar framleis tilrådingane dine.
   Hide music: "Gøym musikk"
   Hide music description: "Gøymer songar og musikkvideoar, også dei YouTube føreslår på grunn av det du lyttar til i YouTube Music."
+  Hide music in recommendations description: "Gøymer songar og musikkvideoar. Musikk du har sett eller lagra, påverkar ikkje lenger tilrådingane dine."
   Related to: "Relatert til {title}"
   More from: "Meir frå {channel}"
   Matches interest: "Samsvarar med interessa di for {topic}"
@@ -447,6 +448,7 @@ History:
   All Time: All tid
   Custom: Eigendefinert
   History Older Than Days Removed: Sjåhistorikk eldre enn 1 dag er fjerna | Sjåhistorikk eldre enn {days} dagar er fjerna
+  Any Date: Kva dato som helst
 Settings:
   Experimental Badge: Eksperimentell
   YouTube Account Settings:
@@ -534,6 +536,17 @@ Settings:
     Quick Bookmark: "Snøggbokmerke"
     Availability Hint: "Handlingar blir berre viste på videoar der dei er relevante."
     Disabled: "(deaktivert)"
+  Mini Player Controls:
+    Title: "Minispelar"
+    Customize: "Tilpass minispelaren"
+    Add Button: "Legg til knapp"
+    Play and Pause: "Spel av og set på pause"
+    Video Title: "Videotittel"
+    Title and Channel: "Tittel og kanal"
+    Desktop Hint: "Knappane blir viste i denne rekkjefølgja nedst i minispelaren."
+    Mobile Hint: "Sveip minispelaren opp for å gå tilbake til videoen, eller til sida for å spele av neste eller førre video."
+    Desktop Mini Player: "Minispelar på datamaskin"
+    Mobile Mini Player: "Minispelar på mobil"
   Quick Settings:
     Quick Settings: Snøgginnstillingar
     Customize Quick Settings: Tilpass snøgginnstillingar
@@ -586,6 +599,9 @@ Settings:
   Return to Settings Menu: Tilbake til innstillingsmenyen
   Restart Required: 'Omstart krevst'
   General Settings:
+    Open Profile List First:
+      Label: Opne profillista først
+      Description: Høgreklikk på profilikonet eller hald det inne for å opne hurtiginnstillingane.
     Invidious Instance Username: 'Brukarnamn for instansen'
     Invidious Instance Password: 'Passord for instansen'
     Data Saver Thumbnail Modes:
@@ -642,6 +658,11 @@ Settings:
       Navigation: Navigasjon
       Customize Navigation: Tilpass navigasjon
       Add Item: Legg til element
+      Phone History Buttons:
+        Phone History Buttons: Tilbake- og framover-knappar
+        Hidden: Gøymd
+        Forward Only: Berre framover
+        Back and Forward: Tilbake og framover
     Date Format: Datoformat
     Time Format: Tidsformat
     Language Default: Språkstandard
@@ -714,7 +735,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Gøymd
       Blur: Uskarp
-    Show Thumbnail Previews: Vis førehandsvisingar av miniatyrbilete
+    Thumbnail Previews: Førehandsvising i miniatyrbilete
+    Animated Previews: Animerte førehandsvisingar
+    Play Videos: Spel av videoar
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Ekstra knapp på miniatyrbilete"
       None: Ingen
@@ -820,7 +843,6 @@ Settings:
       Default: "Standard"
       Comfortable: "Luftig"
     Playlist Thumbnail Size: "Storleik på miniatyrbilete i spelelister"
-    Compact Mobile Mini Player: "Kompakt mobil minispelar"
     Always Show Mobile Search Bar: "Vis alltid søkjefeltet på mobil"
     Frosted Glass Player UI: "Spelargrensesnitt med frosta glas"
     Move Downloads to App Header: Flytt nedlastingar til apphovudet
@@ -1067,6 +1089,8 @@ Settings:
       Dim Only: "Berre demp"
     Click Scrollbar Track to Scroll: "Rull ved å klikke på rullefeltet"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigasjonstastar følgjer fokus"
+    Video Volume Interval: "Volumsteg"
     Rewind on Resume: "Spol tilbake ved gjenopptak"
     Minimum Pause Before Rewinding: "Minste pause før tilbakespoling"
     Mono Audio: 'Monolyd'
@@ -1499,6 +1523,11 @@ Settings:
     Clear Download History Confirmation: Tømme alle oppføringar om fullførte nedlastingar?
     Download Files Stay On Disk: Nedlasta filer blir verande på disken, men blir ikkje lenger viste på sida Nedlastingar.
     Clear Records: Tøm oppføringar
+    Unfinished Downloads: Uferdige nedlastingar
+    Unfinished Downloads Description: Delfiler frå nedlastingar i kø, sette på pause, pågåande og mislykka. Mislykka nedlastingar behaldar dei, slik at eit nytt forsøk kan halde fram der det stoppa.
+    Delete Partial Files: Slett delfiler
+    Delete Partial Files Confirmation: Slette delfilene til mislykka nedlastingar?
+    Delete Partial Files Effect: Mislykka nedlastingar blir verande på sida Nedlastingar og startar på nytt når dei blir prøvde igjen. Nedlastingar i kø, på pause og i gang behaldar filene sine.
     Replaceable Caches: "Mellombelse data"
     Application Caches: Appmellomlager
     Browser Caches: Nettlesarmellomlager
@@ -1508,6 +1537,9 @@ Settings:
     Included In App Data: Inkludert i appdataa ovanfor
     Browser Runtime Data: Køyretidsdata for nettlesaren
     Browser Runtime Data Hint: Økt- og lokallagring, informasjonskapslar, personvern- og nettverkstilstand og krasjfiler frå Chromium.
+    Download Tools: Nedlastingsverktøy
+    Download Tools Hint: yt-dlp, Python og FFmpeg, som nedlastingar og avspeling med yt-dlp treng. OpenTubeX pakkar dei ut frå appen.
+    WebView Data Hint: Databasane, lokal lagring og informasjonskapslar til WebView, medrekna abonnementsbufferen.
     Subscription Feed Cache: Mellomlager for abonnement og straumar
     Subscription Feed Cache Description: Lagrar henta abonnementsvideoar, Shorts, direktesendingar og innlegg. OpenTubeX byggjer det opp att ved neste oppdatering av straumen.
     Clear Subscription Feed Cache: Tøm mellomlageret for abonnement og straumar
@@ -1556,6 +1588,8 @@ Settings:
     Other User Data: Andre brukardata
     Other Profile Files: Andre profilfiler
     Other Profile Files Hint: Tryggleikskopiar, mellombelse filer og profiloppføringar som OpenTubeX ikkje kjenner att enno.
+    Other App Files: Andre appfiler
+    Other App Files Hint: Appinnstillingar, resultat av oppdateringar i bakgrunnen og andre filer som OpenTubeX ikkje viser separat.
     Subscriptions And Profiles: Abonnement og profilar
     Subscriptions And Profiles Description: Lagrar kanalar du abonnerer på, profilnamn og profilmedlemskap.
     Subscriptions And Profiles Effect: Alle abonnement og ekstraprofilar blir sletta for godt. Mellomlagra straumdata blir òg tømde.
@@ -1600,6 +1634,8 @@ Settings:
       Other Platforms: Andre plattformer
       Enable Twitch Page: Aktiver Twitch-sida
       Notify When Live: Varsle når følgde Twitch-kanalar startar direktesending
+      PeerTube Search Server: PeerTube-søkjetenar
+      Invalid PeerTube Search Server: Skriv inn adressa til ein PeerTube-instans eller ein søkjeindeks.
       Auto Refresh Interval: Intervall for automatisk oppdatering av andre plattformer
     Track Removed Videos: Spor fjerna videoar
     Notify About Removed Videos: Varsle om fjerna videoar
@@ -1608,6 +1644,7 @@ Settings:
     Check Older Videos: Sjekk eldre videoar
     Save Channel Data: "Lagre kanaldata"
     Index Subscribed Channels: Lagre abonnerte kanalar i bakgrunnen
+    Index Subscribed Channels Progress: "Fullstendig lagra kanalar: {saved} av {total}"
     Notify About Inactive Channels: Varsle om kanalar utan opplastingar
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoar i søk og tilrådingar"
@@ -2210,6 +2247,8 @@ Tutorial:
     Title: Hald sider opne i faner
     Description: Opne fleire sider samstundes utan å mista tråden.
   Profile Menu:
+    Gamepad Description: På profilikonet trykkjer du på {profiles} for å byte profil eller {settings} for hurtiginnstillingar, nedlastingar og alle innstillingar.
+    Profile First Description: Vel profilikonet for å byte profil. Høgreklikk på det eller hald det inne for å få tilgang til hurtiginnstillingar, nedlastingar og alle innstillingar.
     Title: Innstillingar og profilar
     Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Høgreklikk på menyen for å byta profil.
     Touch Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Trykk og hald på menyen for å byta profil.
@@ -2370,6 +2409,7 @@ Video:
   PaidContent: 'Denne videoen krev betaling.'
   PaidContentRegionRestricted: 'Denne videoen krev betaling, og YouTube tilbyr han ikkje i landet ditt.'
   PaidContentAvailableIn: 'Denne videoen krev betaling, og YouTube tilbyr han berre i {countries}.'
+  PaidContentTrailer: "Du ser traileren"
   Live videos cannot be marked as watched: 'Direktesendingar og komande videoar kan ikkje merkjast som sett før dei er ferdige'
   Play in Background: "Spel av i bakgrunnen"
   Info panel source: 'Kjelde: {source}'
@@ -2626,8 +2666,6 @@ Video:
     You appear to be offline: Det ser ut til at du er fråkopla.
     Playback will resume automatically when your connection comes back: Avspelinga held automatisk fram når sambandet er tilbake.
     Scroll Mini Player:
-      Collapse Controls: "Skjul kontrollar"
-      Expand Controls: "Utvid kontrollar"
       Back to Top: Til toppen
       Return to Video Tab: Tilbake til videofana
       Hide: Gøym minispelaren
@@ -3111,7 +3149,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Kvar omsetjing er ein førespurnad til YouTube. Automatisk omsetjing sender mange fleire av dei, noko som gjer det meir sannsynleg at YouTube mellombels avgrensar førespurnader frå sambandet ditt."
     Invidious Instance Credentials: 'Berre naudsynt dersom instansen ber om brukarnamn og passord. Dei vert berre lagra på denne eininga og berre sende til denne instansen.'
-    Reply Notifications: "OpenTubeX sjekkar kommentarane du overvakar for nye svar. OpenTubeX varslar deg òg når ein skapar gjev ein av kommentarane dine eit hjarte. Ein kommentar blir overvaka til det har gått 30 dagar utan nye svar, hjarte eller at du opnar han. Opptil 50 kommentarar blir overvaka, så om du overvakar fleire, sluttar OpenTubeX å overvake dei som har vore inaktive lengst. Overvak kva kommentar som helst med bjølleknappen ved sida av."
+    Reply Notifications: "OpenTubeX sjekkar kommentarane du overvakar for nye svar. OpenTubeX varslar deg òg når ein skapar gjev ein av kommentarane dine eit hjarte, eller når ein av dei når 1, 10, 100 eller fleire likarklikk. Ein kommentar blir overvaka til det har gått 30 dagar utan nye svar, hjarte, likarklikk eller at du opnar han. Opptil 50 kommentarar blir overvaka, så om du overvakar fleire, sluttar OpenTubeX å overvake dei som har vore inaktive lengst. Overvak kva kommentar som helst med bjølleknappen ved sida av."
     Built-in Streams: |
       Automatisk spelar dei fleste videoane via visionOS-klienten til YouTube, som startar raskare og støttar automatisk kvalitet. Direktesendingar og videoar han ikkje kan spela av, brukar SABR.
       Berre SABR brukar alltid nettklienten til YouTube, som startar seinare og ikkje har automatisk kvalitet.
@@ -3137,7 +3175,7 @@ Tooltips:
       «Heile appen» viser òg kanalnamn og -skildringar på originalspråket.
       For mange førespurnader, til dømes ved henting av videotitlar frå fleire lister, kan mellombels
       gjere appen mindre påliteleg.
-    Show Thumbnail Previews: Vis animerte førehandsvisingar når peikaren er over videominiatyrar.
+    Thumbnail Previews: Hald peikaren over eit miniatyrbilete for å førehandsvise videoen. Førehandsvisingar er utan lyd og vert ikkje lagde til i sjåarloggen.
     Startup Behavior: |
       Vel kva OpenTubeX skal gjere ved oppstart.
       Last inn alle fanene gjenopprettar alle lagra faner med ein gong, men videoar vert ikkje spela av automatisk i bakgrunnsfaner.
@@ -3157,6 +3195,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Filstien til skriptet som skal køyrast når ei IP-sperre vert oppdaga. OpenTubeX ventar til det er ferdig og lastar deretter inn videoen på nytt. Dersom reserveløysinga er slått på, køyrer skriptet berre når ho òg slår feil.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigasjonstastar som piltastane styrer avspelaren til du klikkar utanfor han, til dømes i kommentarane. Deretter rullar dei sida til du klikkar på avspelaren igjen."
+    Video Volume Interval: "Kor mykje volumet går opp eller ned kvar gong du trykkjer på pil opp eller pil ned eller rullar for å endre det."
     Rewind on Resume: "Hoppar så mange sekund tilbake når du held fram med ein video på pause, slik at du kan sjå dei siste augneblinka igjen. Set til 0 for å slå det av."
     Minimum Pause Before Rewinding: "Spolar berre tilbake når videoen har vore på pause minst så lenge. Set til 0 for å spole tilbake etter kvar pause."
     Normalize Loudness: 'Skrur ned videoar som er høgare enn dei fleste, slik at lydstyrken ikkje hoppar mellom videoar. Stille videoar held på lydstyrken sin. Fungerer berre for videoar som er lasta inn med det lokale API-et.'
@@ -3244,6 +3284,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Viser også videoar som kanalar du abonnerer på har laga saman med ein annan kanal som lasta dei opp. YouTube viser dei berre på Heim-fana til ein kanal, så ei oppdatering av videoar sjekkar høgst nokre få kanalar, og nye kan bruke ein dag eller meir på å dukke opp. Berre dei nyaste samarbeida som blir viste der, blir funne, nokre kanalar viser ingen, og publiseringsdatoane er omtrentlege. Ikkje tilgjengeleg med Invidious-API-et."
     Platforms Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer kanalane du følgjer på andre plattformer medan appen er open.
     Enable Twitch Page: "Legg til ei Twitch-side i navigasjonen og kommandopaletten for å bla gjennom kategoriar og kanalar som sender direkte, og søkje på Twitch."
+    PeerTube Search Server: PeerTube-instansen eller søkjeindeksen som søkjer i PeerTube for deg, til dømes instansen du brukar. La feltet stå tomt for å søkje med SepiaSearch, søkjeindeksen på tvers av instansar.
     Twitch Notify When Live: "Varslar deg når ein Twitch-kanal du følgjer, går direkte. Sjekkar med nokre minutts mellomrom medan appen er open, og òg når appen er lukka dersom bakgrunnsoppdateringar er på."
     Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, og sjekkar dei eldre frå tid til anna. Du kan slå det av for ein kanal i abonnementsinnstillingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
     Check Older Videos: Kor ofte OpenTubeX sjekkar nokre av videoane som ikkje lenger er blant dei nyaste opplastingane til spora kanalar, og det totale talet på visingar for nokre kanalar. Når talet på visingar for ein kanal søkk, blir videoane til kanalen sjekka tidlegare, men berre sjekken av kvar video avgjer om han vart fjerna.
@@ -3524,6 +3565,36 @@ Downloads:
   Folder Required: Vel ei nedlastingsmappe for å kunne laste ned.
   System Downloads Folder: Systemmappa for nedlastingar
   Processing: Handsamar…
+  Activity:
+    Setting Up Tools: 'Set opp yt-dlp og FFmpeg…'
+    Fetching Info: 'Hentar videoinformasjon…'
+    Solving Challenge: 'Løyser utfordringa frå YouTube…'
+    Retrying: 'Prøver på nytt etter ein feil (forsøk {attempt})…'
+    Waiting: 'Ventar {seconds} sekund… | Ventar {seconds} sekund…'
+    Downloading Video: 'Lastar ned video'
+    Downloading Audio: 'Lastar ned lyd'
+    Merging: 'Slår saman video og lyd…'
+    Converting Audio: 'Konverterer lyd…'
+    Converting Video: 'Konverterer video…'
+    Embedding Subtitles: 'Byggjer inn undertekstar…'
+    Embedding Cover Art: 'Byggjer inn omslagsbilete…'
+    Adding Metadata: 'Legg til metadata…'
+    Fetching Segments: 'Hentar SponsorBlock-segment…'
+    Removing Segments: 'Fjernar segment…'
+    Splitting Chapters: 'Delar opp i kapittel…'
+    Converting Subtitles: 'Konverterer undertekstar…'
+    Converting Cover Art: 'Konverterer omslagsbilete…'
+    Joining Files: 'Slår saman filer…'
+    Moving Files: 'Flyttar filer…'
+    Saving: 'Lagrar i nedlastingsmappa…'
+    Fixing File: 'Reparerer mediefila…'
+  Log:
+    Show: 'Vis yt-dlp-logg'
+    Title: 'yt-dlp-logg'
+    Loading: 'Lastar inn loggen…'
+    Empty: 'yt-dlp har ikkje skrive ut noko enno.'
+    Unavailable: 'Denne loggen er ikkje lenger tilgjengeleg. OpenTubeX held på loggar berre til appen blir lukka.'
+    Copied: 'Logg kopiert'
   Queued: I kø
   Queued Position: I kø som nummer {position}
   Paused: På pause
@@ -3719,11 +3790,11 @@ Installer:
 Older Version Changes:
   Title: "Endringar frå ein eldre versjon"
   Message: "Endringar du gjorde i ein eldre versjon av OpenTubeX, er tekne i bruk i biblioteket ditt."
-  Detail: "Viss eit element vart endra i begge versjonane, vart endringa frå den eldre versjonen behalden. Ein tryggleikskopi av det tidlegare biblioteket ditt ligg i profilmappa di."
+  Backup: "Kvar del av biblioteket ditt som vart endra, vart først tryggleikskopiert til profilmappa di."
 Library Format Changed:
   Title: "Biblioteket er flytt til eit nytt format"
   Message: "Biblioteket ditt brukar no eit nytt lagringsformat."
-  Detail: "Eldre versjonar av OpenTubeX kan framleis opne biblioteket ditt, men dei viser det slik det var før denne oppdateringa. Endringar du gjer i ein eldre versjon, blir lagde til når du går tilbake til denne versjonen."
+  Older Versions: "Eldre versjonar av OpenTubeX kan opne biblioteket ditt slik det var før denne oppdateringa, til du startar denne versjonen igjen. Deretter blir kopien deira sletta for å frigjere plass."
 Invidious Fallback Warning: "Denne førespurnaden går utanom den konfigurerte Invidious-instansen din og koplar direkte til YouTube, noko som avslører IP-adressa di."
 Automatically unloaded to free memory: "Automatisk lasta ut for å frigjere minne"
 Home Widgets:
@@ -3886,6 +3957,7 @@ YouTube Account:
   Playlist Update Failed: "Klarte ikkje å oppdatere {playlistName} på YouTube: {error}"
   "{author} replied to your comment": "{author} svarte på kommentaren din"
   "{author} hearted your comment": "{author} gav kommentaren din eit hjarte"
+  Your comment got {count} likes: "Kommentaren din fekk {count} likarklikk | Kommentaren din fekk {count} likarklikk"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Søk på Twitch"
@@ -4042,6 +4114,14 @@ Emote Picker:
   Subscriber Emote: "{name}, for abonnentar på nivå {tier}"
   Follower Emote: "{name}, for fylgjarar"
   Search Results: 'Søkjeresultat'
+Date Picker:
+  Choose Month: Vel månad og år
+  Previous Month: Førre månad
+  Next Month: Neste månad
+  Previous Year: Førre år
+  Next Year: Neste år
+  Today: I dag
+  Clear: Tøm
 Restart Confirmation:
   Title: 'Starte OpenTubeX på nytt?'
   Message: 'Ei nedlasting går framleis. Starte OpenTubeX på nytt likevel? | Nedlastingar som framleis går: {count}. Starte OpenTubeX på nytt likevel?'

@@ -1038,6 +1038,8 @@ function computePrefixEnd(format, isAudio, indexOnly) {
  * @param {'intent' | 'upcoming'} [options.kind] `'intent'` cancels any earlier video's in-flight intent prefetch
  * @param {number} [options.startTime] resumed playback time in seconds
  * @param {boolean} [options.indexOnly] only fetch `init + index` (e.g. data saver)
+ * @param {boolean} [options.exactStart] whether `startTime` is where playback starts,
+ *   rather than a fallback, so a start at 0 replaces a resumed-position prefetch
  * @param {string} options.defaultQuality
  * @param {string} options.defaultVideoFormat
  * @param {string} options.preferredVideoCodec
@@ -1053,7 +1055,7 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
     if (activeIntentPrefetch.videoId !== videoId) {
       abortPrefetchGroup(activeIntentPrefetch)
       activeIntentPrefetch = null
-    } else if (activeIntentPrefetch.startTime > 0 && startTime === 0) {
+    } else if (activeIntentPrefetch.startTime > 0 && startTime === 0 && !options.exactStart) {
       // Navigation already started an exact resumed-timestamp prefetch for this
       // video; do not overwrite it with a Segment 0 fetch from getLocalVideoInfo.
       return
@@ -1069,7 +1071,7 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   if (kind === 'intent') adoptUpcomingPrefetch(videoId)
   const activeGroup = kind === 'intent' ? activeIntentPrefetch : activeUpcomingPrefetch
   const group = activeGroup?.videoId === videoId ? activeGroup : { videoId, startTime, controllers: [] }
-  if (startTime > 0) group.startTime = startTime
+  if (startTime > 0 || options.exactStart) group.startTime = startTime
   if (kind === 'intent') activeIntentPrefetch = group
   else activeUpcomingPrefetch = group
   const { controllers } = group

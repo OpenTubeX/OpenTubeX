@@ -162,6 +162,25 @@ test('background playlist imports restore missing authors and keep explicit byli
   assert.deepEqual(clearedErrors, [['UCchannel', ['shorts'], fetchedAt]], 'a successful import clears the feed error shown above the feeds')
 })
 
+test('a failed feed worker parses the closed-app result in the renderer instead of dropping it', async t => {
+  const cache = {}
+  hooks.store = createStore({
+    getAllRootSubscriptionsById: new Map([['UCchannel', { id: 'UCchannel', name: 'Subscribed creator' }]]),
+    getVideoCache: cache,
+  })
+  hooks.store.onDispatch = (_action, value) => { cache.UCchannel = value; return true }
+  hooks.runBackgroundJob = async () => { throw new Error('The worker crashed') }
+  const rss = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author>' +
+    '<entry><yt:videoId>vid1</yt:videoId><title>Video</title><published>2026-10-09T10:00:00Z</published></entry></feed>'
+  await importChannelResult(t, {
+    channelId: 'UCchannel',
+    feedType: 'videos',
+    timestamp: Date.now(),
+    payload: { backgroundFormat: 'rss', text: rss },
+  })
+  assert.deepEqual(cache.UCchannel?.videos.map(video => video.videoId), ['vid1'], 'the result is applied, not discarded as invalid')
+})
+
 test('channels that failed in a background refresh are listed above the feed', async t => {
   const errors = []
   const notifications = []

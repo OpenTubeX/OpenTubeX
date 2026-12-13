@@ -40,6 +40,8 @@ import { fillYatteeShortDates } from '../helpers/api/yattee'
 import { formatRequestDiagnostic } from '../helpers/api/requestDiagnostics'
 import { reconcileFetchedSubscriptionEntries } from '../helpers/subscription-entries'
 import { parseSubscriptionRss } from '../helpers/api/feed-rss'
+import { runBackgroundJob } from '../helpers/background-jobs'
+import { afterPageGestures, isPageGestureActive, waitForPageGestures } from '../helpers/pageGestures'
 import { cancelRssFeedsRefresh } from '../helpers/rssFeeds'
 import { clearSubscriptionChannelErrors, setSubscriptionChannelError } from '../helpers/subscriptionRefreshErrors'
 import {
@@ -109,6 +111,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   const subscriptionRefreshStartGuard = createSubscriptionRefreshStartGuard()
   let androidSubscriptionRefreshNotificationWarningShown = false
   let reconcilingAndroidSubscriptionRefreshResults = null
+  let activeProgressStorageState = null
+  let lastProgressStorageWriteAt = 0
+  let pendingGestureProgress = null
+  let gestureProgressFlushScheduled = false
 
   /** @type {import('vue').ComputedRef<string>} */
   const subscriptionFeedAutoRefreshInterval = computed(() => store.getters.getSubscriptionFeedAutoRefreshInterval)
@@ -515,6 +521,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           if (progress !== androidExternalRefreshProgress &&
             (progress === null || androidExternalRefreshProgress === null ||
               performance.now() - androidExternalRefreshReloadTime >= 5000)) {
+            if (isPageGestureActive.value) await waitForPageGestures()
+            if (version !== androidSubscriptionRefreshStateVersion) return
             // Claimed before reloading, so overlapping reads don't reload again.
             androidExternalRefreshProgress = progress
             androidExternalRefreshReloadTime = performance.now()
@@ -868,12 +876,12 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    */
   async function handleSubscriptionRefreshStarted(event) {
     const isCurrentStart = subscriptionRefreshStartGuard.begin()
+    activeProgressStorageState = { ...event.detail, percentage: 0 }
+    lastProgressStorageWriteAt = performance.now()
+    pendingGestureProgress = null
     if (!process.env.IS_ELECTRON) {
       try {
-        localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify({
-          ...event.detail,
-          percentage: 0
-        }))
+        localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify(activeProgressStorageState))
       } catch {
         // The owner still has its renderer-local progress state.
       }
@@ -923,7 +931,22 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    */
   function handleSubscriptionRefreshProgress(event) {
     const percentage = normalizeSubscriptionRefreshProgress(event.detail.percentage)
-    store.commit('setSubscriptionFeedRefreshProgress', percentage)
+    if (isPageGestureActive.value) {
+      pendingGestureProgress = percentage
+      if (!gestureProgressFlushScheduled) {
+        gestureProgressFlushScheduled = true
+        afterPageGestures(() => {
+          gestureProgressFlushScheduled = false
+          if (pendingGestureProgress !== null && store.getters.getSubscriptionFeedRefreshInProgress) {
+            store.commit('setSubscriptionFeedRefreshProgress', pendingGestureProgress)
+          }
+          pendingGestureProgress = null
+        })
+      }
+    } else {
+      pendingGestureProgress = null
+      store.commit('setSubscriptionFeedRefreshProgress', percentage)
+    }
 
     if (isCapacitor) {
       updateAndroidSubscriptionRefresh(event.detail.refreshId, percentage)
@@ -937,12 +960,18 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       return
     }
 
+    const now = performance.now()
+    if (percentage > 0 && percentage < 100 && now - lastProgressStorageWriteAt < 500) {
+      return
+    }
+    lastProgressStorageWriteAt = now
     try {
-      const progressState = getStoredSubscriptionRefreshProgressState() ?? {}
-      localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify({
+      const progressState = activeProgressStorageState ?? getStoredSubscriptionRefreshProgressState() ?? {}
+      activeProgressStorageState = {
         ...progressState,
         percentage
-      }))
+      }
+      localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify(activeProgressStorageState))
     } catch {
       // The owner still has its renderer-local progress state.
     }
@@ -953,6 +982,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    */
   function handleSubscriptionRefreshFinished(event) {
     subscriptionRefreshStartGuard.finish()
+    activeProgressStorageState = null
+    pendingGestureProgress = null
     if (!process.env.IS_ELECTRON) {
       try {
         localStorage.removeItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY)
@@ -990,8 +1021,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   async function importAndroidSubscriptionRefreshResults() {
     const newErrors = []
     let feedType
+    let importedChannels = 0
     try {
       while (true) {
+        if (isPageGestureActive.value) await waitForPageGestures()
         const result = await getNextAndroidSubscriptionRefreshResult(feedType)
         if (result === null) return
 
@@ -1006,6 +1039,12 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         feedType = result.feedType
 
         if (result.kind === 'channel') {
+          if (importedChannels > 0) {
+            // Let input and navigation tasks run between imported channels.
+            await new Promise(resolve => setTimeout(resolve, 0))
+            if (isPageGestureActive.value) await waitForPageGestures()
+          }
+          importedChannels++
           // Results can take a while to apply, for example when Shorts need their dates
           // looked up, and their entries show up meanwhile like those of a refresh.
           store.commit('setSubscriptionFeedImportTab', result.feedType)
@@ -1087,9 +1126,30 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     const previousCache = config.getCache()[result.channelId]
     // Every profile with this channel gets the same fetch, which only needs one import.
     if (previousCache?.timestamp >= timestamp) return
-    let entries = result.payload?.backgroundFormat === 'entries'
-      ? result.payload.entries
-      : result.payload?.backgroundFormat === 'rss'
+    let entries
+    if (result.payload?.backgroundFormat === 'entries') {
+      entries = result.payload.entries
+    } else if (isCapacitor) {
+      try {
+        ({ entries } = await runBackgroundJob('processSubscriptionFeed', {
+          format: 'backgroundPayload',
+          payload: result.payload,
+          feedType,
+          channelId: result.channelId,
+          instanceUrl: store.getters.getApiServerUrl,
+          proxyImages: store.getters.getBackendPreference !== 'yattee',
+          timestamp: timestamp.getTime(),
+          hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
+          preferOriginalChannelNames: store.getters.getAvoidTranslation === 'entire_app',
+        }))
+      } catch (error) {
+        // A failed worker must not discard the saved result, so only the
+        // renderer's own parse below decides that a payload is invalid.
+        console.warn('Background feed processing failed; parsing in the renderer:', error)
+      }
+    }
+    if (entries === undefined && result.payload?.backgroundFormat !== 'entries') {
+      entries = result.payload?.backgroundFormat === 'rss'
         ? (() => {
             try { return parseSubscriptionRss(result.payload.text, result.channelId).videos } catch (error) {
               throw new AndroidSubscriptionRefreshPayloadError(error)
@@ -1106,6 +1166,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
             result.payload,
             result.channelId
           )
+    }
     if (!Array.isArray(entries)) throw new AndroidSubscriptionRefreshPayloadError(new Error('Invalid saved entries'))
     entries = entries.filter(entry => !shouldHideMembersOnlyContent(entry.isMembersOnly, store.getters))
     if (feedType !== 'posts') {
@@ -1138,6 +1199,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       feedType === 'posts' ? undefined : store.getters.getHistoryCacheById
     )
 
+    if (isPageGestureActive.value) await waitForPageGestures()
     const applied = await store.dispatch(config.action, {
       channelId: result.channelId,
       [config.entriesKey]: reconciledEntries,

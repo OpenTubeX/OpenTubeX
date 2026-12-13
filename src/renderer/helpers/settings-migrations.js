@@ -15,6 +15,7 @@ import {
   keepPlayerVisibleOnScrollFromLegacy,
   navigationBarLabelsFromCompactSwitch,
   migrateSettingIds,
+  PROFILE_SETTING_REPLACEMENTS,
   thumbnailDataSaverModeFromSwitch,
   titleLineLimitFromSwitch,
 } from '../../datastores/settingsMigrations.js'
@@ -224,6 +225,12 @@ export function migrateLegacySettings(settings) {
       migratedSettings[autoUpdateKey] = false
     }
     delete migratedSettings[rememberKey]
+  }
+
+  for (const [from, to, convert] of PROFILE_SETTING_REPLACEMENTS) {
+    if (!Object.hasOwn(migratedSettings, from)) continue
+    if (!Object.hasOwn(migratedSettings, to)) migratedSettings[to] = convert(migratedSettings[from])
+    delete migratedSettings[from]
   }
 
   if (isFormerDefaultQuickSettings(migratedSettings.quickSettings)) {

@@ -36,8 +36,10 @@
                 :aria-describedby="statusId"
                 @keydown.down.prevent="moveSelection(1)"
                 @keydown.up.prevent="moveSelection(-1)"
-                @keydown.home.prevent="selectBoundary(0)"
-                @keydown.end.prevent="selectBoundary(displayedCommands.length - 1)"
+                @keydown.page-down.prevent="moveSelectionByPage(1)"
+                @keydown.page-up.prevent="moveSelectionByPage(-1)"
+                @keydown.home="selectBoundaryByKey($event, 0)"
+                @keydown.end="selectBoundaryByKey($event, displayedCommands.length - 1)"
                 @keydown.enter.prevent="runSelectedCommand"
               >
             </label>
@@ -288,13 +290,19 @@ const savedVideos = computed(() => createSubscriptionVideoIndex(props.videoSourc
 watch([query, libraryVideos, savedVideos, locale], async ([search, library, saved, language], previous, onCleanup) => {
   let cancelled = false
   onCleanup(() => { cancelled = true })
-  videoMatches.value = []
+  // Searching the same query again, such as when the saved subscription videos
+  // load or the library changes, keeps the current matches until the new ones
+  // arrive, so the list doesn't shrink and lose its scroll position meanwhile.
+  if (search !== previous[0] || language !== previous[3]) videoMatches.value = []
   searchPending.value = false
   if (search.trim() === '') return
   searchPending.value = true
   try {
     const matches = await searchLocalVideosAsync([library, saved], search, language, () => cancelled)
     if (!cancelled) videoMatches.value = matches
+  } catch (error) {
+    if (!cancelled) videoMatches.value = []
+    throw error
   } finally {
     if (!cancelled) searchPending.value = false
   }
@@ -447,17 +455,34 @@ onBeforeUnmount(() => {
   })
 })
 
+// Video IDs are positional within a scan, so a rescan can give a video another
+// ID, or its ID to another video
+function isSameCommand(command, other) {
+  return command.localVideo
+    ? other.localVideo === true && command.localVideoKey === other.localVideoKey
+    : command.id === other.id
+}
+
 watch([query, displayedCommands], async ([search, commands], [previousSearch, previousCommands]) => {
-  const previousCommand = previousCommands?.[selectedIndex.value]
-  // Video IDs are positional within a scan. Preserve ordinary commands while
-  // background video results arrive, and reset video selection for a new scan.
-  const preservedIndex = search === previousSearch && previousCommand && !previousCommand.localVideo
-    ? commands.findIndex(command => command.id === previousCommand.id)
-    : -1
-  if (search !== previousSearch) windowStart.value = 0
-  selectedIndex.value = Math.max(0, preservedIndex)
-  await nextTick()
-  if (preservedIndex < 0 && resultsRef.value) restoreOverlayScrollTop(resultsRef.value, 0)
+  if (search !== previousSearch) {
+    windowStart.value = 0
+    selectedIndex.value = 0
+    await nextTick()
+    if (resultsRef.value) restoreOverlayScrollTop(resultsRef.value, 0)
+  } else {
+    // Results that change for the same query, such as videos that arrive in
+    // the background, keep the selected result and the scroll position. When
+    // the selected result is gone, its position stays selected.
+    const index = selectedIndex.value
+    const previousCommand = previousCommands?.[index]
+    const preservedIndex = !previousCommand || (commands[index] && isSameCommand(previousCommand, commands[index]))
+      ? index
+      : commands.findIndex(command => isSameCommand(previousCommand, command))
+    selectedIndex.value = preservedIndex === -1
+      ? Math.max(0, Math.min(index, commands.length - 1))
+      : preservedIndex
+    await nextTick()
+  }
   clampResultsScroll()
 })
 
@@ -469,7 +494,6 @@ function revealSelection() {
   else if (index >= renderEnd.value) windowStart.value = index - RESULT_WINDOW + 1
   scrollSelectionIntoView()
 }
-watch(selectedIndex, revealSelection)
 
 function optionId(command) {
   return `${listId}-${command.id.replaceAll(/[^a-zA-Z0-9_-]/g, '-')}`
@@ -495,13 +519,39 @@ function moveSelection(direction) {
   const length = displayedCommands.value.length
   if (length === 0) return
   selectedIndex.value = (selectedIndex.value + direction + length) % length
+  revealSelection()
+}
+
+/**
+ * Moves the selection by about as many results as fit in the list, without
+ * wrapping around.
+ * @param {-1 | 1} direction
+ */
+function moveSelectionByPage(direction) {
+  const length = displayedCommands.value.length
+  if (length === 0) return
+  const rows = Math.max(1, Math.floor((resultsRef.value?.clientHeight ?? 0) / rowExtent.value) - 1)
+  selectedIndex.value = Math.max(0, Math.min(length - 1, selectedIndex.value + direction * rows))
+  revealSelection()
 }
 
 function selectBoundary(index) {
   if (displayedCommands.value.length === 0) return
-  // Already selected, it can still be scrolled away
-  if (selectedIndex.value === index) revealSelection()
-  else selectedIndex.value = index
+  selectedIndex.value = index
+  // Even when already selected, it can be scrolled away
+  revealSelection()
+}
+
+/**
+ * Home and End move the cursor in the search field, and with Ctrl (or
+ * Command) select the first or last result.
+ * @param {KeyboardEvent} event
+ * @param {number} index
+ */
+function selectBoundaryByKey(event, index) {
+  if (!event.ctrlKey && !event.metaKey) return
+  event.preventDefault()
+  selectBoundary(index)
 }
 
 function selectCommand(command) {

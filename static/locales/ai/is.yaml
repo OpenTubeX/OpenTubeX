@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: Vistuð myndskeið móta enn meðmælin þín.
   Hide music: "Fela tónlist"
   Hide music description: "Felur lög og tónlistarmyndbönd, líka þau sem YouTube stingur upp á vegna hlustunar þinnar á YouTube Music."
+  Hide music in recommendations description: "Felur lög og tónlistarmyndbönd. Tónlist sem þú horfðir á eða vistaðir hefur ekki lengur áhrif á tillögurnar þínar."
   Related to: "Tengt við {title}"
   More from: "Meira frá {channel}"
   Matches interest: "Passar við áhuga þinn á {topic}"
@@ -435,6 +436,7 @@ History:
   All Time: Allur tíminn
   Custom: Sérsniðið
   History Older Than Days Removed: Áhorfsferli eldri en {days} dags hefur verið eytt | Áhorfsferli eldri en {days} daga hefur verið eytt
+  Any Date: Hvaða dagsetning sem er
 Settings:
   Restart Required: 'Endurræsingar krafist'
   Experimental Badge: Tilraun
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "Flýtibókamerki"
     Availability Hint: "Aðgerðir birtast aðeins á myndskeiðum sem þær eiga við."
     Disabled: "(óvirkt)"
+  Mini Player Controls:
+    Title: "Smáspilari"
+    Customize: "Sérsníða smáspilara"
+    Add Button: "Bæta við hnappi"
+    Play and Pause: "Spila og gera hlé"
+    Video Title: "Titill myndskeiðs"
+    Title and Channel: "Titill og rás"
+    Desktop Hint: "Hnapparnir birtast í þessari röð neðst á smáspilaranum."
+    Mobile Hint: "Strjúktu smáspilaranum upp til að fara aftur í myndskeiðið, eða til hliðar til að spila næsta eða fyrra myndskeið."
+    Desktop Mini Player: "Smáspilari í tölvu"
+    Mobile Mini Player: "Smáspilari í farsíma"
   Quick Settings:
     Quick Settings: Flýtistillingar
     Customize Quick Settings: Sérsníða flýtistillingar
@@ -573,6 +586,9 @@ Settings:
       Disk: disks
     Label: Afköst
   General Settings:
+    Open Profile List First:
+      Label: Opna prófílalistann fyrst
+      Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.
     Invidious Instance Username: 'Notandanafn tilviks'
     Invidious Instance Password: 'Lykilorð tilviks'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: Leiðsögn
       Customize Navigation: Sérsníða leiðsögn
       Add Item: Bæta við atriði
+      Phone History Buttons:
+        Phone History Buttons: Hnappar til baka og áfram
+        Hidden: Falið
+        Forward Only: Aðeins áfram
+        Back and Forward: Til baka og áfram
     Date Format: Dagsetningarsnið
     Time Format: Tímasnið
     Language Default: Sjálfgefið fyrir tungumál
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: Tungumál sem þú lest
     Playlist View Type:
       Playlist View Type: "Útlit spilunarlista"
-    Show Thumbnail Previews: Sýna forskoðun smámynda
+    Thumbnail Previews: Forskoðun smámynda
+    Animated Previews: Hreyfimyndir
+    Play Videos: Spila myndskeið
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Aukahnappur á smámyndum"
       None: Enginn
@@ -802,7 +825,6 @@ Settings:
       Default: "Sjálfgefið"
       Comfortable: "Rúmgott"
     Playlist Thumbnail Size: "Stærð smámynda spilunarlista"
-    Compact Mobile Mini Player: "Þéttur smáspilari í farsíma"
     Always Show Mobile Search Bar: "Sýna alltaf leitarstikuna í síma"
     Frosted Glass Player UI: "Viðmót spilara með mattgleráhrifum"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Navigation Keys Follow Focus: "Leiðsagnarlyklar fylgja fókus"
+    Video Volume Interval: "Hljóðstyrksþrep"
     Rewind on Resume: "Spóla til baka þegar haldið er áfram"
     Minimum Pause Before Rewinding: "Lágmarkshlé áður en spólað er til baka"
     Mono Audio: 'Einóma hljóð'
@@ -1388,6 +1412,11 @@ Settings:
     Clear Download History Confirmation: Hreinsa allar færslur um lokið niðurhal?
     Download Files Stay On Disk: Niðurhalaðar skrár verða áfram á diskinum en birtast ekki lengur á síðunni Niðurhal.
     Clear Records: Hreinsa færslur
+    Unfinished Downloads: Ókláruð niðurhöl
+    Unfinished Downloads Description: Hlutaskrár niðurhala í biðröð, í bið, í gangi og sem mistókust. Niðurhöl sem mistókust halda sínum svo endurtekin tilraun geti haldið áfram þar sem frá var horfið.
+    Delete Partial Files: Eyða hlutaskrám
+    Delete Partial Files Confirmation: Eyða hlutaskrám niðurhala sem mistókust?
+    Delete Partial Files Effect: Niðurhöl sem mistókust haldast á síðunni Niðurhal og byrja upp á nýtt við endurtekna tilraun. Niðurhöl í biðröð, í bið og í gangi halda skrám sínum.
     Replaceable Caches: "Tímabundin gögn"
     Application Caches: Skyndiminni forritsins
     Browser Caches: Skyndiminni vafrans
@@ -1397,6 +1426,9 @@ Settings:
     Included In App Data: Innifalið í forritsgögnunum hér að ofan
     Browser Runtime Data: Keyrslugögn vafrans
     Browser Runtime Data Hint: Setugeymsla og staðbundin geymsla Chromium, vefkökur, persónuverndar- og netkerfisstaða og hrunskrár.
+    Download Tools: Niðurhalsverkfæri
+    Download Tools Hint: yt-dlp, Python og FFmpeg, sem niðurhal og afspilun með yt-dlp þarfnast. OpenTubeX pakkar þeim upp úr forritinu.
+    WebView Data Hint: Gagnagrunnar, staðbundin geymsla og vafrakökur WebView, þar á meðal áskriftarskyndiminnið.
     Subscription Feed Cache: Skyndiminni áskrifta og efnisstraums
     Subscription Feed Cache Description: Geymir sótt myndbönd úr áskriftum, Shorts-myndbönd, beinar útsendingar og færslur. OpenTubeX endurgerir skyndiminnið næst þegar efnisstraumurinn er uppfærður.
     Clear Subscription Feed Cache: Hreinsa skyndiminni áskrifta og efnisstraums
@@ -1445,6 +1477,8 @@ Settings:
     Other User Data: Önnur notandagögn
     Other Profile Files: Aðrar skrár notandasniðs
     Other Profile Files Hint: Öryggisafrit, tímabundnar skrár og færslur notandasniðs sem OpenTubeX þekkir ekki enn.
+    Other App Files: Aðrar forritsskrár
+    Other App Files Hint: Stillingar forrits, niðurstöður endurnýjunar í bakgrunni og aðrar skrár sem OpenTubeX telur ekki upp sérstaklega.
     Subscriptions And Profiles: Áskriftir og notandasnið
     Subscriptions And Profiles Description: Geymir rásir í áskrift, heiti notandasniða og upplýsingar um aðild að notandasniðum.
     Subscriptions And Profiles Effect: Öllum áskriftum og viðbótarnotandasniðum verður eytt varanlega. Gögn efnisstraumsskyndiminnis verða einnig hreinsuð.
@@ -1486,6 +1520,8 @@ Settings:
       Other Platforms: Aðrir vettvangar
       Enable Twitch Page: Virkja Twitch-síðuna
       Notify When Live: Láta vita þegar Twitch-rásir sem þú fylgir fara í beina útsendingu
+      PeerTube Search Server: Leitarþjónn PeerTube
+      Invalid PeerTube Search Server: Sláðu inn vistfang PeerTube-tilviks eða leitarskrár.
       Auto Refresh Interval: Bil milli sjálfvirkra uppfærslna annarra vettvanga
     Track Removed Videos: Vakta fjarlægð myndskeið
     Notify About Removed Videos: Tilkynna um fjarlægð myndskeið
@@ -1494,6 +1530,7 @@ Settings:
     Check Older Videos: Athuga eldri myndskeið
     Save Channel Data: "Vista gögn rása"
     Index Subscribed Channels: Vista rásir í áskrift í bakgrunni
+    Index Subscribed Channels Progress: "Rásir vistaðar að fullu: {saved} af {total}"
     Notify About Inactive Channels: Tilkynna um rásir án upphleðslu
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Fela áhorfð myndskeið í leit og meðmælum"
@@ -2041,6 +2078,8 @@ Tutorial:
     Title: Hafðu síður opnar í flipum
     Description: Opnaðu margar síður í einu án þess að missa þráðinn.
   Profile Menu:
+    Gamepad Description: Á prófíltákninu skaltu ýta á {profiles} til að skipta um prófíl eða {settings} fyrir flýtistillingar, niðurhal og allar stillingar.
+    Profile First Description: Veldu prófíltáknið til að skipta um prófíl. Hægrismelltu á það eða haltu því inni til að opna flýtistillingar, niðurhal og allar stillingar.
     Title: Stillingar og notkunarsnið
     Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Hægrismelltu á hana til að skipta um notkunarsnið.
     Touch Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Ýttu og haltu á henni til að skipta um notkunarsnið.
@@ -2149,6 +2188,7 @@ Video:
   PaidContent: 'Greiða þarf fyrir að horfa á þetta myndskeið.'
   PaidContentRegionRestricted: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það ekki í þínu landi.'
   PaidContentAvailableIn: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það aðeins í eftirfarandi löndum: {countries}.'
+  PaidContentTrailer: "Þú ert að horfa á stikluna"
   Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'
   Play in Background: "Spila í bakgrunni"
   Info panel source: 'Heimild: {source}'
@@ -2363,8 +2403,6 @@ Video:
     Hide: Fela
     Show: Sýna
     Scroll Mini Player:
-      Collapse Controls: "Fella saman stýringar"
-      Expand Controls: "Stækka stýringar"
       Back to Top: Efst á síðu
       Return to Video Tab: Til baka á myndbandsflipa
       Hide: Fela smáspilara
@@ -2817,7 +2855,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Hver þýðing er beiðni til YouTube. Sjálfvirk þýðing sendir mun fleiri slíkar, sem eykur líkurnar á að YouTube takmarki tímabundið beiðnir frá tengingunni þinni."
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
-    Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."
+    Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta eða þegar ein þeirra nær 1, 10, 100 eða fleiri lækum. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta, læka eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."
     Built-in Streams: |
       Sjálfvirkt spilar flest myndskeið í gegnum visionOS-biðlara YouTube, sem byrjar hraðar og styður sjálfvirk gæði. Beinar útsendingar og myndskeið sem hann getur ekki spilað nota SABR.
       Aðeins SABR notar alltaf vefbiðlara YouTube, sem byrjar hægar og hefur engin sjálfvirk gæði.
@@ -2843,7 +2881,7 @@ Tooltips:
       „Allt forritið“ sýnir einnig heiti og lýsingar rása á upprunalegu tungumáli.
       Of margar beiðnir, til dæmis þegar titlar myndbanda eru sóttir í mörgum listum, geta tímabundið
       dregið úr áreiðanleika forritsins.
-    Show Thumbnail Previews: Sýna hreyfimyndaforskoðun þegar bendillinn er yfir smámynd myndbands.
+    Thumbnail Previews: Haltu bendlinum yfir smámynd til að forskoða myndskeiðið. Forskoðun er hljóðlaus og bætist ekki við áhorfsferilinn.
     Startup Behavior: |
       Veldu hvað OpenTubeX gerir við ræsingu.
       Valkosturinn Hlaða inn öllum flipum endurheimtir alla vistaða flipa samstundis en myndbönd spilast ekki sjálfkrafa í bakgrunnsflipum.
@@ -2862,6 +2900,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
+    Navigation Keys Follow Focus: "Leiðsagnarlyklar, eins og örvalyklarnir, stjórna spilaranum þar til þú smellir utan hans, til dæmis í athugasemdunum. Þá fletta þeir síðunni þar til þú smellir aftur á spilarann."
+    Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir til að breyta honum."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
     Minimum Pause Before Rewinding: "Spólar aðeins til baka ef myndskeiðið var í bið að minnsta kosti svona lengi. Stilltu á 0 til að spóla til baka eftir hvert hlé."
     Normalize Loudness: 'Lækkar í myndskeiðum sem eru háværari en flest, svo hljóðstyrkurinn hoppi ekki milli myndskeiða. Lágvær myndskeið halda sínum hljóðstyrk. Virkar aðeins fyrir myndskeið sem eru hlaðin með staðværa API-kerfisviðmótinu.'
@@ -2944,6 +2984,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Sýnir einnig myndskeið sem rásir sem þú ert áskrifandi að gerðu ásamt annarri rás sem hlóð þeim upp. YouTube sýnir þau aðeins á Heim-flipa rásar, svo uppfærsla myndskeiða athugar í mesta lagi nokkrar rásir og nýtt samstarf getur tekið dag eða lengur að birtast. Aðeins nýjasta samstarfið sem sýnt er þar finnst, sumar rásir sýna ekkert og útgáfudagsetningar eru áætlaðar. Ekki í boði með Invidious API."
     Platforms Auto Refresh Interval: Hversu oft OpenTubeX uppfærir rásirnar sem þú fylgir á öðrum vettvöngum sjálfvirkt á meðan forritið er opið.
     Enable Twitch Page: "Bætir Twitch-síðu við leiðsögnina og skipanaspjaldið til að skoða flokka og rásir í beinni og leita á Twitch."
+    PeerTube Search Server: PeerTube-tilvikið eða leitarskráin sem leitar í PeerTube fyrir þig, til dæmis tilvikið sem þú notar. Skildu eftir autt til að leita með SepiaSearch, leitarskránni yfir mörg tilvik.
     Twitch Notify When Live: "Lætur þig vita þegar Twitch-rás sem þú fylgir hefur útsendingu. Athugar á nokkurra mínútna fresti meðan forritið er opið, og líka þegar það er lokað ef bakgrunnsuppfærslur eru virkar."
     Track Removed Videos: Þegar myndskeið hverfur úr nýjustu upphleðslum rásar sem þú ert áskrifandi að kannar OpenTubeX það tvisvar og birtir það undir Fjarlægð myndskeið ef því var eytt, það gert að einkamyndskeiði eða óskráð, eða ef það er ekki lengur tiltækt. Það getur aðeins tekið eftir myndskeiðum sem áskriftastraumarnir sýndu áður og athugar þau eldri öðru hverju. Þú getur slökkt á því fyrir rás í áskriftarstillingum hennar. Krefst lýsigagnaferilsins, sem kveikist um leið. Hann geymir titla og smámyndir þeirra, og ef hann er hreinsaður hreinsast fjarlægðu myndskeiðin einnig.
     Check Older Videos: Hversu oft OpenTubeX athugar sum þeirra myndskeiða sem eru ekki lengur meðal nýjustu upphleðslna vaktaðra rása, og heildaráhorf sumra rása. Þegar áhorfum rásar fækkar eru myndskeið hennar athuguð fyrr, en aðeins athugun hvers myndskeiðs sker úr um hvort það var fjarlægt.
@@ -3144,6 +3185,36 @@ Downloads:
   Folder Required: Veldu niðurhalsmöppu til að virkja niðurhal.
   System Downloads Folder: Niðurhalsmappa kerfisins
   Processing: Vinn úr…
+  Activity:
+    Setting Up Tools: 'Set upp yt-dlp og FFmpeg…'
+    Fetching Info: 'Sæki upplýsingar um myndskeið…'
+    Solving Challenge: 'Leysi áskorun YouTube…'
+    Retrying: 'Reyni aftur eftir villu (tilraun {attempt})…'
+    Waiting: 'Bíð í {seconds} sekúndu… | Bíð í {seconds} sekúndur…'
+    Downloading Video: 'Sæki myndskeið'
+    Downloading Audio: 'Sæki hljóð'
+    Merging: 'Sameina myndskeið og hljóð…'
+    Converting Audio: 'Umbreyti hljóði…'
+    Converting Video: 'Umbreyti myndskeiði…'
+    Embedding Subtitles: 'Fella inn skjátexta…'
+    Embedding Cover Art: 'Fella inn umslagsmynd…'
+    Adding Metadata: 'Bæti við lýsigögnum…'
+    Fetching Segments: 'Sæki SponsorBlock-hluta…'
+    Removing Segments: 'Fjarlægi hluta…'
+    Splitting Chapters: 'Skipti í kafla…'
+    Converting Subtitles: 'Umbreyti skjátexta…'
+    Converting Cover Art: 'Umbreyti umslagsmynd…'
+    Joining Files: 'Sameina skrár…'
+    Moving Files: 'Færi skrár…'
+    Saving: 'Vista í niðurhalsmöppuna…'
+    Fixing File: 'Laga miðlaskrána…'
+  Log:
+    Show: 'Sýna yt-dlp-annál'
+    Title: 'yt-dlp-annáll'
+    Loading: 'Hleð annál…'
+    Empty: 'yt-dlp hefur ekki enn skrifað neitt út.'
+    Unavailable: 'Þessi annáll er ekki lengur tiltækur. OpenTubeX geymir annála aðeins þar til forritinu er lokað.'
+    Copied: 'Annáll afritaður'
   Queued: Í biðröð
   Queued Position: Í biðröð, staða {position}
   Paused: Í hléi
@@ -3339,11 +3410,11 @@ Installer:
 Older Version Changes:
   Title: "Breytingar úr eldri útgáfu"
   Message: "Breytingar sem þú gerðir í eldri útgáfu af OpenTubeX hafa verið færðar inn í safnið þitt."
-  Detail: "Ef atriði var breytt í báðum útgáfum var breytingin úr eldri útgáfunni varðveitt. Öryggisafrit af fyrra safni þínu er í notandamöppunni þinni."
+  Backup: "Öryggisafrit var fyrst tekið af hverjum hluta safnsins þíns sem breyttist og vistað í notandamöppunni þinni."
 Library Format Changed:
   Title: "Safnið var flutt yfir á nýtt snið"
   Message: "Safnið þitt notar nú nýtt geymslusnið."
-  Detail: "Eldri útgáfur af OpenTubeX geta enn opnað safnið þitt, en þær sýna það eins og það var fyrir þessa uppfærslu. Breytingum sem þú gerir í eldri útgáfu er bætt við þegar þú snýrð aftur í þessa útgáfu."
+  Older Versions: "Eldri útgáfur af OpenTubeX geta opnað safnið þitt eins og það var fyrir þessa uppfærslu þar til þú ræsir þessa útgáfu aftur. Eftir það er afriti þeirra eytt til að losa um pláss."
 Invidious Fallback Warning: "Þessi beiðni fer fram hjá Invidious-þjóninum sem þú stilltir og tengist beint við YouTube, sem afhjúpar IP-töluna þína."
 Automatically unloaded to free memory: "Sjálfkrafa losað úr minni"
 Home Widgets:
@@ -3506,6 +3577,7 @@ YouTube Account:
   Playlist Update Failed: "Ekki tókst að uppfæra {playlistName} á YouTube: {error}"
   "{author} replied to your comment": "{author} svaraði athugasemdinni þinni"
   "{author} hearted your comment": "{author} gaf athugasemdinni þinni hjarta"
+  Your comment got {count} likes: "Athugasemdin þín fékk {count} læk | Athugasemdin þín fékk {count} læk"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Leita á Twitch"
@@ -3664,6 +3736,14 @@ Emote Picker:
   Search Results: 'Leitarniðurstöður'
 Hashtag:
   Load Error: Ekki tókst að hlaða inn myndskeiðum þessa myllumerkis.
+Date Picker:
+  Choose Month: Velja mánuð og ár
+  Previous Month: Fyrri mánuður
+  Next Month: Næsti mánuður
+  Previous Year: Fyrra ár
+  Next Year: Næsta ár
+  Today: Í dag
+  Clear: Hreinsa
 Restart Confirmation:
   Title: 'Endurræsa OpenTubeX?'
   Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'

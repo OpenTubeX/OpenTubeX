@@ -6,9 +6,9 @@ import {
   test,
   expect
 } from '../../helpers/app.mjs'
-import { activeTab, findWatchComponent, openMockedVideo, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
+import { activeTab, findWatchComponent, openMockedVideo, seekAsViewer, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
 import { WATCH_PAGE_SEED, mockMusicMediaType } from '../../helpers/watch-page.mjs'
 
@@ -614,6 +614,31 @@ test('shows when an upcoming video starts with Invidious', async ({ page }) => {
   await expect(page.locator(`${activeTab} .videoPlayerError`)).toHaveCount(0)
 })
 
+test('says that only the trailer of a paid video plays and keeps it out of the history', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page, { paidTrailerVideoIds: ['jNQXAC9IVRw'] })
+  const video = await openMockedVideo(page)
+  await expect(page.locator(`${activeTab} [role="note"]`))
+    .toHaveText(/You're watching the trailer\s*This video requires payment to watch\./)
+  // yt-dlp can't download the paid video either
+  await expect(page.locator(`${activeTab} .videoOptions`).getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
+  // Nor can yt-dlp play it, so the format prompt doesn't offer it in place of the trailer
+  await clickVideoAction(page, 'Change Media Formats')
+  const formatPrompt = page.getByRole('dialog', { name: 'Change Media Formats' })
+  await expect(formatPrompt).toBeVisible()
+  await expect(formatPrompt.getByRole('group', { name: 'Stream extraction method' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(formatPrompt).toHaveCount(0)
+
+  // Choosing a position starts the history of other videos right away
+  await video.evaluate(seekAsViewer, 5)
+  const watchView = await watchViewHandle(page)
+  expect(await watchView.evaluate(view => view.playbackHistoryStarted)).toBe(false)
+  await watchView.dispose()
+  await page.locator(sel.backButton).click()
+  await expect(page).not.toHaveURL(/#\/watch\//)
+  expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw)).toBeUndefined()
+})
+
 test('toggles the quick bookmark and opens the playlist prompt with keyboard shortcuts', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openMockedVideo(page)
@@ -635,6 +660,69 @@ test('toggles the quick bookmark and opens the playlist prompt with keyboard sho
   await page.keyboard.press('Escape')
   await expect(prompt).toHaveCount(0)
   expect(await isBookmarked()).toBe(false)
+})
+
+test('navigation keys follow a click outside the player to the page only when enabled', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  // Short enough for the page to scroll
+  await setWindowSize(app, page, { width: 1100, height: 520 })
+  const video = await openMockedVideo(page)
+  const volume = () => video.evaluate(element => element.volume)
+  const scrollY = () => page.evaluate(() => window.scrollY)
+  const title = page.locator('.videoTitle:visible')
+  // Keyboard scrolling is smooth, so wait for it to end
+  const pressToScroll = async (key) => {
+    const ended = page.evaluate(() => new Promise(resolve => window.addEventListener('scrollend', resolve, { once: true })))
+    await page.keyboard.press(key)
+    await ended
+  }
+
+  // Off by default, so the player keeps the keys
+  await title.click()
+  let before = await volume()
+  let scrolled = await scrollY()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(volume).toBeLessThan(before)
+  expect(await scrollY()).toBe(scrolled)
+
+  await page.evaluate(() => window.$store.dispatch('updateNavigationKeysFollowFocus', true))
+  await title.click()
+  before = await volume()
+  scrolled = await scrollY()
+  await pressToScroll('PageDown')
+  expect(await scrollY()).toBeGreaterThan(scrolled)
+  scrolled = await scrollY()
+  await pressToScroll('ArrowUp')
+  expect(await scrollY()).toBeLessThan(scrolled)
+  await pressToScroll('Home')
+  expect(await scrollY()).toBe(0)
+  expect(await volume()).toBe(before)
+  await video.evaluate((element) => {
+    element.dataset.seeks = '0'
+    element.addEventListener('seeking', () => { element.dataset.seeks = String(Number(element.dataset.seeks) + 1) })
+  })
+  await page.keyboard.press('ArrowRight')
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await expect(video).toHaveAttribute('data-seeks', '0')
+
+  // Clicking the player gives them back
+  await page.locator(`${activeTab} .ftVideoPlayer`).click({ position: { x: 20, y: 20 } })
+  scrolled = await scrollY()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(volume).toBeLessThan(before)
+  expect(await scrollY()).toBe(scrolled)
+
+  // Dismissing a dialog by its backdrop leaves them there, even when closing
+  // it returns the focus to no element that would choose the player again
+  await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement)?.blur())
+  await page.keyboard.press('Control+k')
+  const backdrop = page.locator('.commandPaletteBackdrop')
+  await backdrop.click({ position: { x: 12, y: 12 } })
+  await expect(backdrop).toBeHidden()
+  before = await volume()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(volume).toBeLessThan(before)
+  expect(await scrollY()).toBe(scrolled)
 })
 
 test('repeats an A-B range and manages it from the player menu', async ({ app, page }) => {

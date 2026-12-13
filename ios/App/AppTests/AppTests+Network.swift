@@ -193,8 +193,7 @@ extension AppTests {
         try await openApplication()
         try await closeEarlierPlayers()
         // A non-routable address keeps the loads pending instead of failing them
-        let request = URLRequest(url: try XCTUnwrap(URL(string: "http://10.255.255.1/media.mp4")))
-        let ids = (0..<3).map { _ in IOSNetwork.shared.prepareExternal(request) }
+        let ids = try (0..<3).map { IOSNetwork.shared.prepareExternal(URLRequest(url: try XCTUnwrap(URL(string: "http://10.255.255.1/media\($0).mp4")))) }
         let urls = try ids.map { try XCTUnwrap(URL(string: "capacitor://localhost/_opentubex_media/\($0)")) }
         let (legacyUrl, streamUrl, captionUrl) = (urls[0].absoluteString, urls[1].absoluteString, urls[2].absoluteString)
         let restore = {

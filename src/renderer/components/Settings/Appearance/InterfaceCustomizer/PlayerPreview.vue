@@ -395,4 +395,5 @@ watch(overflowItems, clampOverflowGrid, { flush: 'post' })
 onBeforeUnmount(() => overflowGridObserver?.disconnect())
 </script>
 
+<style scoped src="./previewVideo.css" />
 <style scoped src="./PlayerPreview.css" />

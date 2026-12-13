@@ -41,6 +41,7 @@ Home Page:
   Hide saved videos description: Zapisane filmy nadal wpływają na Twoje rekomendacje.
   Hide music: "Ukryj muzykę"
   Hide music description: "Ukrywa utwory i teledyski, w tym te, które YouTube proponuje na podstawie Twojego słuchania w YouTube Music."
+  Hide music in recommendations description: "Ukrywa utwory i teledyski. Muzyka, którą obejrzałeś lub zapisałeś, nie wpływa już na Twoje rekomendacje."
   Related to: "Powiązane z {title}"
   More from: "Więcej od {channel}"
   Matches interest: "Pasuje do Twojego zainteresowania tematem {topic}"
@@ -318,6 +319,17 @@ Settings:
     Quick Bookmark: "Szybka zakładka"
     Availability Hint: "Akcje pojawiają się tylko w filmach, których dotyczą."
     Disabled: "(wyłączone)"
+  Mini Player Controls:
+    Title: "Mini odtwarzacz"
+    Customize: "Dostosuj mini odtwarzacz"
+    Add Button: "Dodaj przycisk"
+    Play and Pause: "Odtwarzanie i pauza"
+    Video Title: "Tytuł filmu"
+    Title and Channel: "Tytuł i kanał"
+    Desktop Hint: "Przyciski pojawiają się w tej kolejności na dole mini odtwarzacza."
+    Mobile Hint: "Przesuń mini odtwarzacz w górę, aby wrócić do filmu, lub w bok, aby odtworzyć następny lub poprzedni film."
+    Desktop Mini Player: "Mini odtwarzacz na komputerze"
+    Mobile Mini Player: "Mini odtwarzacz na telefonie"
   Quick Settings:
     Customize Quick Settings: Dostosuj szybkie ustawienia
     Add Setting: Dodaj ustawienie
@@ -347,6 +359,9 @@ Settings:
     Providers: Dostawcy
     System: System
   General Settings:
+    Open Profile List First:
+      Label: Najpierw otwieraj listę profili
+      Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.
     Invidious Instance Username: 'Nazwa użytkownika instancji'
     Invidious Instance Password: 'Hasło instancji'
     Data Saver Thumbnail Modes:
@@ -410,6 +425,11 @@ Settings:
       Navigation: Nawigacja
       Customize Navigation: Dostosuj nawigację
       Add Item: Dodaj element
+      Phone History Buttons:
+        Phone History Buttons: Przyciski Wstecz i Naprzód
+        Hidden: Ukryte
+        Forward Only: Tylko Naprzód
+        Back and Forward: Wstecz i Naprzód
     Date Format: Format daty
     Time Format: Format czasu
     Language Default: Domyślny dla języka
@@ -431,7 +451,9 @@ Settings:
       Remove Language: Ponownie tłumacz tekst w języku {language}
     Playlist View Type:
       Playlist View Type: "Układ playlist"
-    Show Thumbnail Previews: Pokazuj podgląd miniatur
+    Thumbnail Previews: Podglądy w miniaturach
+    Animated Previews: Animowane podglądy
+    Play Videos: Odtwarzaj filmy
     Mobile Layout:
       Mobile Layout: 'Układ mobilny'
       Automatic: 'Automatycznie'
@@ -530,7 +552,6 @@ Settings:
       Default: "Domyślna"
       Comfortable: "Przestronna"
     Playlist Thumbnail Size: "Rozmiar miniatur playlisty"
-    Compact Mobile Mini Player: "Kompaktowy mobilny miniodtwarzacz"
     Always Show Mobile Search Bar: "Zawsze pokazuj pasek wyszukiwania na telefonie"
     Frosted Glass Player UI: "Interfejs odtwarzacza z efektem matowego szkła"
     Main Color Theme:
@@ -636,6 +657,8 @@ Settings:
       Dim Only: "Tylko przyciemnij"
     Click Scrollbar Track to Scroll: "Przewijaj kliknięciem paska przewijania"
   Player Settings:
+    Navigation Keys Follow Focus: "Klawisze nawigacji podążają za fokusem"
+    Video Volume Interval: "Kroki głośności"
     Hold to Speed Up:
       Hold to Speed Up: Przytrzymaj, aby przyspieszyć
       Off: Wyłączone
@@ -894,6 +917,11 @@ Settings:
     Clear Download History Confirmation: Wyczyścić wszystkie wpisy ukończonych pobrań?
     Download Files Stay On Disk: Pobrane pliki pozostaną na dysku, ale znikną ze strony „Pobrane”.
     Clear Records: Wyczyść wpisy
+    Unfinished Downloads: Niedokończone pobierania
+    Unfinished Downloads Description: Częściowe pliki pobrań oczekujących, wstrzymanych, trwających i nieudanych. Nieudane pobrania zachowują je, aby ponowna próba mogła zacząć od miejsca, w którym się zatrzymała.
+    Delete Partial Files: Usuń pliki częściowe
+    Delete Partial Files Confirmation: Usunąć pliki częściowe nieudanych pobrań?
+    Delete Partial Files Effect: Nieudane pobrania pozostają na stronie „Pobrane” i zaczynają się od nowa po ponownej próbie. Pobrania oczekujące, wstrzymane i trwające zachowują swoje pliki.
     Replaceable Caches: "Dane tymczasowe"
     Application Caches: Pamięci podręczne aplikacji
     Browser Caches: Pamięci podręczne przeglądarki
@@ -903,6 +931,9 @@ Settings:
     Included In App Data: Uwzględniono w danych aplikacji pokazanych powyżej
     Browser Runtime Data: Dane środowiska przeglądarki
     Browser Runtime Data Hint: Dane sesji i pamięci lokalnej Chromium, ciasteczka, stan prywatności i sieci oraz pliki awarii.
+    Download Tools: Narzędzia do pobierania
+    Download Tools Hint: yt-dlp, Python i FFmpeg, których potrzebują pobrania i odtwarzanie przez yt-dlp. OpenTubeX rozpakowuje je z aplikacji.
+    WebView Data Hint: Bazy danych, pamięć lokalna i pliki cookie WebView, w tym pamięć podręczna subskrypcji.
     Subscription Feed Cache: Pamięć podręczna subskrypcji i kanału
     Subscription Feed Cache Description: Przechowuje pobrane filmy z subskrypcji, Shorts, transmisje na żywo i posty. OpenTubeX utworzy ją ponownie przy następnym odświeżeniu kanału.
     Clear Subscription Feed Cache: Wyczyść pamięć podręczną subskrypcji i kanału
@@ -951,6 +982,8 @@ Settings:
     Other User Data: Pozostałe dane użytkownika
     Other Profile Files: Pozostałe pliki profilu
     Other Profile Files Hint: Kopie zapasowe, pliki tymczasowe i wpisy profilu, których OpenTubeX jeszcze nie rozpoznaje.
+    Other App Files: Inne pliki aplikacji
+    Other App Files Hint: Ustawienia aplikacji, wyniki odświeżania w tle i inne pliki, których OpenTubeX nie wymienia osobno.
     Subscriptions And Profiles: Subskrypcje i profile
     Subscriptions And Profiles Description: Przechowuje subskrybowane kanały, nazwy profili i ich zawartość.
     Subscriptions And Profiles Effect: Wszystkie subskrypcje i dodatkowe profile zostaną trwale usunięte. Pamięć podręczna kanału również zostanie wyczyszczona.
@@ -984,6 +1017,8 @@ Settings:
       Other Platforms: Inne platformy
       Enable Twitch Page: Włącz stronę Twitch
       Notify When Live: Powiadamiaj, gdy obserwowane kanały Twitch rozpoczną transmisję
+      PeerTube Search Server: Serwer wyszukiwania PeerTube
+      Invalid PeerTube Search Server: Wpisz adres instancji PeerTube lub indeksu wyszukiwania.
       Auto Refresh Interval: Interwał odświeżania innych platform
     Track Removed Videos: Śledź usunięte filmy
     Notify About Removed Videos: Powiadamiaj o usuniętych filmach
@@ -992,6 +1027,7 @@ Settings:
     Check Older Videos: Sprawdzaj starsze filmy
     Save Channel Data: "Zapisuj dane kanałów"
     Index Subscribed Channels: Zapisuj subskrybowane kanały w tle
+    Index Subscribed Channels Progress: "W pełni zapisane kanały: {saved} z {total}"
     Notify About Inactive Channels: Powiadamiaj o kanałach bez nowych filmów
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ukrywaj obejrzane filmy w wyszukiwaniu i rekomendacjach"
@@ -1474,6 +1510,8 @@ Tutorial:
     Title: Zachowuj otwarte strony na kartach
     Description: Otwieraj kilka stron naraz bez utraty bieżącego miejsca.
   Profile Menu:
+    Gamepad Description: Na ikonie profilu naciśnij {profiles}, aby przełączyć profil, lub {settings}, aby otworzyć szybkie ustawienia, pobrane pliki i wszystkie ustawienia.
+    Profile First Description: Wybierz ikonę profilu, aby przełączyć profil. Kliknij ją prawym przyciskiem myszy lub przytrzymaj, aby uzyskać dostęp do szybkich ustawień, pobranych plików i wszystkich ustawień.
     Title: Ustawienia i profile
     Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Kliknij je prawym przyciskiem myszy, aby przełączyć profil.
     Touch Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
@@ -1581,6 +1619,7 @@ Video:
   PaidContent: 'Obejrzenie tego filmu wymaga płatności.'
   PaidContentRegionRestricted: 'Obejrzenie tego filmu wymaga płatności, a YouTube nie oferuje go w Twoim kraju.'
   PaidContentAvailableIn: 'Obejrzenie tego filmu wymaga płatności, a YouTube oferuje go tylko w następujących krajach: {countries}.'
+  PaidContentTrailer: "Oglądasz zwiastun"
   Live videos cannot be marked as watched: 'Transmisje na żywo i nadchodzące filmy można oznaczyć jako obejrzane dopiero po ich zakończeniu'
   Play in Background: "Odtwarzaj w tle"
   Info panel source: 'Źródło: {source}'
@@ -1725,8 +1764,6 @@ Video:
       Left: "90° w lewo"
     Auto-generated Caption Template: '{language} (wygenerowane automatycznie)'
     Scroll Mini Player:
-      Collapse Controls: "Zwiń sterowanie"
-      Expand Controls: "Rozwiń sterowanie"
       Return to Video Tab: Wróć do karty filmu
       Hide: Ukryj miniodtwarzacz
       Rewind 10 seconds: Przewiń o 10 sekund do tyłu
@@ -2024,7 +2061,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
     Invidious Instance Credentials: 'Potrzebne tylko wtedy, gdy instancja wymaga nazwy użytkownika i hasła. Są przechowywane tylko na tym urządzeniu i wysyłane tylko do tej instancji.'
-    Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."
+    Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy lub gdy któryś z nich osiągnie 1, 10, 100 lub więcej polubień. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek, polubień ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."
     Built-in Streams: |
       Tryb automatyczny odtwarza większość filmów przez klienta visionOS YouTube, który uruchamia się szybciej i obsługuje automatyczną jakość. Transmisje na żywo i filmy, których nie może odtworzyć, używają SABR.
       Tylko SABR zawsze używa klienta internetowego YouTube, który uruchamia się wolniej i nie ma automatycznej jakości.
@@ -2045,7 +2082,7 @@ Tooltips:
     Stream Extraction Method: |
       Wybierz sposób pobierania strumieni filmów przez OpenTubeX. Po wybraniu yt-dlp musi być dostępny.
       Uruchamianie filmów za pomocą yt-dlp może trwać dłużej.
-    Show Thumbnail Previews: Pokazuje animowany podgląd po najechaniu na miniaturę filmu.
+    Thumbnail Previews: Najedź kursorem na miniaturę, aby zobaczyć podgląd filmu. Podglądy są wyciszone i nie trafiają do historii oglądania.
     Yattee Server: Instancja yattee-server, z której OpenTubeX wczytuje filmy, kanały, playlisty i wyniki wyszukiwania. Nazwa użytkownika i hasło są przechowywane wyłącznie na tym urządzeniu.
     Proxy Videos Through Yattee Server: Przesyła strumienie wideo i audio przez serwer. Pozostaw tę opcję włączoną, chyba że serwer korzysta z tego samego połączenia internetowego co Ty, ponieważ YouTube udostępnia strumienie tylko adresowi, który o nie poprosił. Miniatury są zawsze wczytywane bezpośrednio z YouTube.
     Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Wyłączone ukrywa też opcje powiadomień.
@@ -2055,6 +2092,8 @@ Tooltips:
     Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
     Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
+    Navigation Keys Follow Focus: "Klawisze nawigacji, takie jak strzałki, sterują odtwarzaczem, dopóki nie klikniesz poza nim, na przykład w komentarzach. Potem przewijają stronę, dopóki ponownie nie klikniesz odtwarzacza."
+    Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
     Minimum Pause Before Rewinding: "Przewija wstecz tylko wtedy, gdy film był wstrzymany co najmniej tak długo. Ustaw 0, aby przewijać po każdej pauzie."
@@ -2122,6 +2161,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Pokazuje także filmy, które subskrybowane kanały nagrały razem z innym kanałem, który je przesłał. YouTube wyświetla je tylko na karcie Główna kanału, więc odświeżenie filmów sprawdza najwyżej kilka kanałów, a nowe mogą pojawić się dopiero po dniu lub później. Znajdowane są tylko najnowsze współprace widoczne w tym miejscu, niektóre kanały nie pokazują żadnych, a daty publikacji są przybliżone. Niedostępne z API Invidious."
     Platforms Auto Refresh Interval: Jak często OpenTubeX automatycznie odświeża kanały, które obserwujesz na innych platformach, gdy aplikacja jest otwarta.
     Enable Twitch Page: "Dodaje stronę Twitch do nawigacji i palety poleceń, aby przeglądać kategorie i kanały na żywo oraz wyszukiwać na Twitchu."
+    PeerTube Search Server: Instancja PeerTube lub indeks wyszukiwania, który przeszukuje PeerTube za Ciebie, na przykład instancja, z której korzystasz. Pozostaw puste, aby wyszukiwać za pomocą SepiaSearch, indeksu wyszukiwania obejmującego wiele instancji.
     Twitch Notify When Live: "Powiadamia, gdy obserwowany kanał Twitch rozpocznie transmisję. Sprawdza co kilka minut, gdy aplikacja jest otwarta, a po jej zamknięciu, jeśli włączone jest odświeżanie w tle."
     Track Removed Videos: Gdy film zniknie z najnowszych przesłanych filmów subskrybowanego kanału, OpenTubeX sprawdza go dwukrotnie i wyświetla w sekcji Usunięte filmy, jeśli został usunięty, ustawiony jako prywatny lub niepubliczny albo nie jest już dostępny. Wykrywa tylko filmy, które wcześniej pojawiły się w kanałach subskrypcji, a starsze sprawdza od czasu do czasu. Możesz to wyłączyć dla kanału w jego ustawieniach subskrypcji. Wymaga historii metadanych, która włącza się razem z tą opcją. Historia przechowuje ich tytuły i miniatury, a jej wyczyszczenie czyści również listę usuniętych filmów.
     Check Older Videos: Jak często OpenTubeX sprawdza część filmów, które nie należą już do najnowszych przesłanych filmów śledzonych kanałów, oraz łączną liczbę wyświetleń niektórych kanałów. Gdy liczba wyświetleń kanału spada, jego filmy są sprawdzane wcześniej, ale o tym, czy film został usunięty, decyduje tylko sprawdzenie każdego filmu.
@@ -2282,6 +2322,36 @@ Downloads:
   Embed Metadata: Osadź tytuł, autora, opis i rozdziały
   Additional yt-dlp Arguments: Dodatkowe argumenty yt-dlp
   Template Name Exists: Szablon pobierania o nazwie „{name}” już istnieje.
+  Activity:
+    Setting Up Tools: 'Konfigurowanie yt-dlp i FFmpeg…'
+    Fetching Info: 'Pobieranie informacji o filmie…'
+    Solving Challenge: 'Rozwiązywanie wyzwania YouTube…'
+    Retrying: 'Ponawianie po błędzie (próba {attempt})…'
+    Waiting: 'Oczekiwanie {seconds} sekundę… | Oczekiwanie {seconds} sekundy… | Oczekiwanie {seconds} sekund…'
+    Downloading Video: 'Pobieranie wideo'
+    Downloading Audio: 'Pobieranie dźwięku'
+    Merging: 'Łączenie wideo i dźwięku…'
+    Converting Audio: 'Konwertowanie dźwięku…'
+    Converting Video: 'Konwertowanie wideo…'
+    Embedding Subtitles: 'Osadzanie napisów…'
+    Embedding Cover Art: 'Osadzanie okładki…'
+    Adding Metadata: 'Dodawanie metadanych…'
+    Fetching Segments: 'Pobieranie segmentów SponsorBlock…'
+    Removing Segments: 'Usuwanie segmentów…'
+    Splitting Chapters: 'Dzielenie na rozdziały…'
+    Converting Subtitles: 'Konwertowanie napisów…'
+    Converting Cover Art: 'Konwertowanie okładki…'
+    Joining Files: 'Łączenie plików…'
+    Moving Files: 'Przenoszenie plików…'
+    Saving: 'Zapisywanie w folderze pobierania…'
+    Fixing File: 'Naprawianie pliku multimedialnego…'
+  Log:
+    Show: 'Pokaż dziennik yt-dlp'
+    Title: 'Dziennik yt-dlp'
+    Loading: 'Wczytywanie dziennika…'
+    Empty: 'yt-dlp nie wyświetlił jeszcze niczego.'
+    Unavailable: 'Ten dziennik nie jest już dostępny. OpenTubeX przechowuje dzienniki tylko do zamknięcia.'
+    Copied: 'Skopiowano dziennik'
   Queued: W kolejce
   Queued Position: W kolejce, pozycja {position}
   Paused: Wstrzymano
@@ -2422,6 +2492,7 @@ History:
   Repair Stopped: "Naprawa zatrzymana"
   Repair: "Napraw historię"
   Repair Progress: "Sprawdzono {checked}/{total} · Naprawiono {repaired} · Błędy {failed}"
+  Any Date: Dowolna data
 
 Tray:
   Hide All Windows: "Ukryj wszystkie okna"
@@ -2572,11 +2643,11 @@ Installer:
 Older Version Changes:
   Title: "Zmiany ze starszej wersji"
   Message: "Zmiany wprowadzone w starszej wersji OpenTubeX zostały zastosowane w Twojej bibliotece."
-  Detail: "Jeśli element został zmieniony w obu wersjach, zachowano zmianę ze starszej wersji. Kopia zapasowa poprzedniej biblioteki znajduje się w folderze profilu."
+  Backup: "Najpierw utworzono w folderze profilu kopię zapasową każdej zmienionej części biblioteki."
 Library Format Changed:
   Title: "Biblioteka przeniesiona do nowego formatu"
   Message: "Twoja biblioteka używa teraz nowego formatu zapisu."
-  Detail: "Starsze wersje OpenTubeX nadal mogą otworzyć Twoją bibliotekę, ale pokazują ją w stanie sprzed tej aktualizacji. Zmiany wprowadzone w starszej wersji zostaną dodane po powrocie do tej wersji."
+  Older Versions: "Starsze wersje OpenTubeX mogą otworzyć Twoją bibliotekę w stanie sprzed tej aktualizacji, dopóki ponownie nie uruchomisz tej wersji. Następnie ich kopia zostanie usunięta, aby zwolnić miejsce."
 Invidious Fallback Warning: "To żądanie pomija skonfigurowaną instancję Invidious i łączy się bezpośrednio z YouTube, ujawniając Twój adres IP."
 Automatically unloaded to free memory: "Automatycznie zwolniono z pamięci"
 Home Widgets:
@@ -2745,6 +2816,7 @@ YouTube Account:
   Recommendations Failed: "Nie udało się wczytać twoich rekomendacji YouTube."
   "{author} replied to your comment": "{author} odpowiada na Twój komentarz"
   "{author} hearted your comment": "{author} daje serduszko Twojemu komentarzowi"
+  Your comment got {count} likes: "Twój komentarz otrzymał {count} polubienie | Twój komentarz otrzymał {count} polubienia | Twój komentarz otrzymał {count} polubień"
 App Menu:
   About App: O programie {appName}
   Services: Usługi
@@ -2919,6 +2991,14 @@ Emote Picker:
   Search Results: 'Wyniki wyszukiwania'
 Hashtag:
   Load Error: Nie udało się wczytać filmów z tym hashtagiem.
+Date Picker:
+  Choose Month: Wybierz miesiąc i rok
+  Previous Month: Poprzedni miesiąc
+  Next Month: Następny miesiąc
+  Previous Year: Poprzedni rok
+  Next Year: Następny rok
+  Today: Dzisiaj
+  Clear: Wyczyść
 Restart Confirmation:
   Title: 'Uruchomić ponownie OpenTubeX?'
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'

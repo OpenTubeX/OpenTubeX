@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: סרטונים שמורים עדיין משפיעים על ההמלצות שלך.
   Hide music: "הסתרת מוזיקה"
   Hide music description: "מסתיר שירים וקליפים, כולל כאלה ש־YouTube מציע בעקבות ההאזנה שלך ב־YouTube Music."
+  Hide music in recommendations description: "מסתיר שירים וקליפים. מוזיקה שצפית בה או ששמרת כבר לא משפיעה על ההמלצות שלך."
   Related to: "קשור ל־{title}"
   More from: "עוד מאת {channel}"
   Matches interest: "תואם לעניין שלך בנושא {topic}"
@@ -440,6 +441,7 @@ History:
   All Time: כל הזמן
   Custom: בהתאמה אישית
   History Older Than Days Removed: היסטוריית צפייה מלפני יותר מ־1 יום נמחקה | היסטוריית צפייה מלפני יותר מ־{days} ימים נמחקה | היסטוריית צפייה מלפני יותר מ־{days} ימים נמחקה
+  Any Date: כל תאריך
 Settings:
   Restart Required: 'נדרשת הפעלה מחדש'
   Experimental Badge: ניסיוני
@@ -528,6 +530,17 @@ Settings:
     Quick Bookmark: "סימנייה מהירה"
     Availability Hint: "פעולות מופיעות רק בסרטונים שהן רלוונטיות עבורם."
     Disabled: "(מושבת)"
+  Mini Player Controls:
+    Title: "נגן ממוזער"
+    Customize: "התאמה אישית של הנגן הממוזער"
+    Add Button: "הוספת כפתור"
+    Play and Pause: "הפעלה והשהיה"
+    Video Title: "כותרת הסרטון"
+    Title and Channel: "כותרת וערוץ"
+    Desktop Hint: "הכפתורים מופיעים בסדר הזה בתחתית הנגן הממוזער."
+    Mobile Hint: "אפשר להחליק את הנגן הממוזער למעלה כדי לחזור לסרטון, או הצידה כדי להפעיל את הסרטון הבא או הקודם."
+    Desktop Mini Player: "נגן ממוזער במחשב"
+    Mobile Mini Player: "נגן ממוזער בנייד"
   Quick Settings:
     Quick Settings: הגדרות מהירות
     Customize Quick Settings: התאמה אישית של ההגדרות המהירות
@@ -578,6 +591,9 @@ Settings:
       Disk: כונן
     Label: ביצועים
   General Settings:
+    Open Profile List First:
+      Label: פתיחת רשימת הפרופילים תחילה
+      Description: כדי לפתוח את ההגדרות המהירות, יש ללחוץ לחיצה ימנית או ממושכת על סמל הפרופיל.
     Invidious Instance Username: 'שם המשתמש במופע'
     Invidious Instance Password: 'הסיסמה למופע'
     Data Saver Thumbnail Modes:
@@ -634,6 +650,11 @@ Settings:
       Navigation: ניווט
       Customize Navigation: התאמה אישית של הניווט
       Add Item: הוספת פריט
+      Phone History Buttons:
+        Phone History Buttons: כפתורי אחורה וקדימה
+        Hidden: מוסתרים
+        Forward Only: קדימה בלבד
+        Back and Forward: אחורה וקדימה
     Date Format: תבנית תאריך
     Time Format: תבנית שעה
     Language Default: ברירת המחדל של השפה
@@ -699,7 +720,9 @@ Settings:
       Readable Languages: שפות שביכולתך לקרוא
     Playlist View Type:
       Playlist View Type: "פריסת רשימת ההשמעה"
-    Show Thumbnail Previews: הצגת תצוגה מקדימה בתמונות ממוזערות
+    Thumbnail Previews: תצוגה מקדימה בתמונות ממוזערות
+    Animated Previews: תצוגה מקדימה מונפשת
+    Play Videos: הפעלת סרטונים
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "לחצן נוסף על התמונות הממוזערות"
       None: ללא
@@ -807,7 +830,6 @@ Settings:
       Default: "ברירת מחדל"
       Comfortable: "מרווחת"
     Playlist Thumbnail Size: "גודל התמונות הממוזערות ברשימת ההשמעה"
-    Compact Mobile Mini Player: "נגן קטן קומפקטי לנייד"
     Always Show Mobile Search Bar: "הצגת סרגל החיפוש בנייד תמיד"
     Frosted Glass Player UI: "ממשק נגן עם אפקט זכוכית חלבית"
     Main Color Theme:
@@ -991,6 +1013,8 @@ Settings:
       Dim Only: "הכהיה בלבד"
     Click Scrollbar Track to Scroll: "גלילה בלחיצה על פס הגלילה"
   Player Settings:
+    Navigation Keys Follow Focus: "מקשי הניווט עוקבים אחר המיקוד"
+    Video Volume Interval: "צעדי עוצמת שמע"
     Rewind on Resume: "הרצה לאחור בעת המשך"
     Minimum Pause Before Rewinding: "השהיה מינימלית לפני הרצה לאחור"
     Mono Audio: 'שמע מונו'
@@ -1401,6 +1425,11 @@ Settings:
     Clear Download History Confirmation: לנקות את כל רשומות ההורדות שהושלמו?
     Download Files Stay On Disk: הקבצים שהורדו יישארו בדיסק, אך לא יופיעו עוד בדף ההורדות.
     Clear Records: ניקוי הרשומות
+    Unfinished Downloads: הורדות שלא הושלמו
+    Unfinished Downloads Description: קבצים חלקיים של הורדות בתור, מושהות, פעילות וכושלות. הורדות שנכשלו שומרות אותם כדי שניסיון חוזר יוכל להמשיך מהמקום שבו נעצר.
+    Delete Partial Files: מחיקת קבצים חלקיים
+    Delete Partial Files Confirmation: למחוק את הקבצים החלקיים של הורדות שנכשלו?
+    Delete Partial Files Effect: הורדות שנכשלו נשארות בדף ההורדות ומתחילות מחדש בניסיון חוזר. הורדות בתור, מושהות ופעילות שומרות על הקבצים שלהן.
     Replaceable Caches: "נתונים זמניים"
     Application Caches: מטמוני היישום
     Browser Caches: מטמוני הדפדפן
@@ -1410,6 +1439,9 @@ Settings:
     Included In App Data: כלול בנתוני היישום שמוצגים למעלה
     Browser Runtime Data: נתוני זמן הריצה של הדפדפן
     Browser Runtime Data Hint: אחסון הפעלה ואחסון מקומי, עוגיות, מצב פרטיות ורשת וקובצי קריסה של Chromium.
+    Download Tools: כלי הורדה
+    Download Tools Hint: yt-dlp, Python ו-FFmpeg, שההורדות וההפעלה באמצעות yt-dlp זקוקות להם. OpenTubeX מחלץ אותם מהיישום.
+    WebView Data Hint: מסדי הנתונים, האחסון המקומי והעוגיות של WebView, כולל מטמון המינויים.
     Subscription Feed Cache: מטמון מינויים ועדכונים
     Subscription Feed Cache Description: שומר סרטונים, Shorts, שידורים חיים ופוסטים שהתקבלו מעדכוני המינויים. OpenTubeX ייצור אותו מחדש בריענון הבא.
     Clear Subscription Feed Cache: ניקוי מטמון המינויים והעדכונים
@@ -1458,6 +1490,8 @@ Settings:
     Other User Data: נתוני משתמש אחרים
     Other Profile Files: קובצי פרופיל אחרים
     Other Profile Files Hint: גיבויים, קבצים זמניים ורשומות פרופיל ש-OpenTubeX עדיין לא מזהה.
+    Other App Files: קובצי יישום אחרים
+    Other App Files Hint: העדפות היישום, תוצאות רענון ברקע וקבצים אחרים ש-OpenTubeX אינו מפרט בנפרד.
     Subscriptions And Profiles: מינויים ופרופילים
     Subscriptions And Profiles Description: שומר ערוצים שנרשמתם אליהם, שמות פרופילים ושיוך לפרופילים.
     Subscriptions And Profiles Effect: כל המינויים והפרופילים הנוספים יימחקו לצמיתות. גם מטמון העדכונים ינוקה.
@@ -1499,6 +1533,8 @@ Settings:
       Other Platforms: פלטפורמות אחרות
       Enable Twitch Page: הפעלת דף Twitch
       Notify When Live: להודיע כשערוצי Twitch במעקב מתחילים שידור חי
+      PeerTube Search Server: שרת חיפוש של PeerTube
+      Invalid PeerTube Search Server: יש להזין כתובת של שרת PeerTube או של אינדקס חיפוש.
       Auto Refresh Interval: מרווח ריענון אוטומטי של פלטפורמות אחרות
     Track Removed Videos: מעקב אחר סרטונים שהוסרו
     Notify About Removed Videos: התראה על סרטונים שהוסרו
@@ -1507,6 +1543,7 @@ Settings:
     Check Older Videos: בדיקת סרטונים ישנים יותר
     Save Channel Data: "שמירת נתוני ערוצים"
     Index Subscribed Channels: שמירת ערוצים שנרשמת אליהם ברקע
+    Index Subscribed Channels Progress: "ערוצים שנשמרו במלואם: {saved} מתוך {total}"
     Notify About Inactive Channels: התראה על ערוצים ללא העלאות
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
@@ -2071,6 +2108,8 @@ Tutorial:
     Title: השאירו דפים פתוחים בכרטיסיות
     Description: פתחו כמה דפים בבת אחת בלי לאבד את המקום שלכם.
   Profile Menu:
+    Gamepad Description: כשסמל הפרופיל מסומן, לחצו על {profiles} כדי להחליף פרופיל או על {settings} כדי לגשת להגדרות המהירות, להורדות ולכל ההגדרות.
+    Profile First Description: כדי להחליף פרופיל, בחרו בסמל הפרופיל. לחיצה ימנית או ממושכת עליו מאפשרת גישה להגדרות המהירות, להורדות ולכל ההגדרות.
     Title: הגדרות ופרופילים
     Description: תפריט הפרופיל כולל הגדרות מהירות, הורדות וכל שאר ההגדרות. לחצו עליו לחיצה ימנית כדי להחליף פרופיל.
     Touch Description: תפריט הפרופיל כולל הגדרות מהירות, הורדות וכל שאר ההגדרות. לחצו עליו לחיצה ארוכה כדי להחליף פרופיל.
@@ -2188,6 +2227,7 @@ Video:
   PaidContent: 'צפייה בסרטון הזה כרוכה בתשלום.'
   PaidContentRegionRestricted: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube לא מציע אותו במדינה שלך.'
   PaidContentAvailableIn: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube מציע אותו רק במדינות הבאות: {countries}.'
+  PaidContentTrailer: "אתם צופים בטריילר"
   Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'
   Play in Background: "הפעלה ברקע"
   Info panel source: 'מקור: {source}'
@@ -2400,8 +2440,6 @@ Video:
     Hide: הסתרה
     Show: הצגה
     Scroll Mini Player:
-      Collapse Controls: "כיווץ פקדים"
-      Expand Controls: "הרחבת פקדים"
       Back to Top: חזרה למעלה
       Return to Video Tab: חזרה לכרטיסיית הסרטון
       Hide: הסתרת הנגן הממוזער
@@ -2860,7 +2898,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "כל תרגום הוא בקשה ל־YouTube. תרגום אוטומטי שולח הרבה יותר בקשות, ולכן גדל הסיכוי ש־YouTube יגביל זמנית בקשות מהחיבור שלך."
     Invidious Instance Credentials: 'נחוץ רק אם המופע מבקש שם משתמש וסיסמה. הם נשמרים רק במכשיר הזה ונשלחים רק למופע הזה.'
-    Reply Notifications: "OpenTubeX בודק אם יש תשובות חדשות לתגובות שאתה עוקב אחריהן. הוא גם מודיע לך כשיוצר נותן לב לאחת מהתגובות שלך. תגובה נשארת במעקב עד שחולפים 30 יום בלי תשובות חדשות, לבבות חדשים או פתיחה שלה על ידיך. עד 50 תגובות נשארות במעקב, ולכן מעקב אחר תגובות נוספות מפסיק את המעקב אחר אלה שלא הייתה בהן פעילות הכי הרבה זמן. עקוב אחר כל תגובה באמצעות כפתור הפעמון שלידה."
+    Reply Notifications: "OpenTubeX בודק אם יש תשובות חדשות לתגובות שאתה עוקב אחריהן. הוא גם מודיע לך כשיוצר נותן לב לאחת מהתגובות שלך או כשאחת מהן מגיעה ל-1, 10, 100 לייקים או יותר. תגובה נשארת במעקב עד שחולפים 30 יום בלי תשובות חדשות, לבבות חדשים, לייקים חדשים או פתיחה שלה על ידיך. עד 50 תגובות נשארות במעקב, ולכן מעקב אחר תגובות נוספות מפסיק את המעקב אחר אלה שלא הייתה בהן פעילות הכי הרבה זמן. עקוב אחר כל תגובה באמצעות כפתור הפעמון שלידה."
     Built-in Streams: |
       מצב אוטומטי מנגן את רוב הסרטונים דרך לקוח visionOS של YouTube, שמתחיל מהר יותר ותומך באיכות אוטומטית. שידורים חיים וסרטונים שהוא לא יכול לנגן משתמשים ב־SABR.
       ‏SABR בלבד משתמש תמיד בלקוח האינטרנט של YouTube, שמתחיל לאט יותר ואין בו איכות אוטומטית.
@@ -2886,7 +2924,7 @@ Tooltips:
       האפשרות „בכל היישום” מציגה גם את שמות הערוצים ואת תיאוריהם בשפת המקור.
       ריבוי בקשות, למשל לאחזור כותרות של סרטונים ברשימות, עלול לפגוע באופן זמני
       באמינות היישום.
-    Show Thumbnail Previews: הצגת תצוגה מקדימה מונפשת בעת ריחוף מעל תמונות ממוזערות של סרטונים.
+    Thumbnail Previews: יש לרחף מעל תמונה ממוזערת כדי לראות תצוגה מקדימה של הסרטון. התצוגות המקדימות הן ללא קול ואינן נוספות להיסטוריית הצפייה.
     Startup Behavior: |
       בחירת הפעולה של OpenTubeX בעת ההפעלה.
       טעינת כל הכרטיסיות משחזרת מיד כל כרטיסייה שנשמרה, אך סרטונים בכרטיסיות רקע לא יופעלו אוטומטית.
@@ -2905,6 +2943,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: נתיב לקובץ סקריפט שיופעל כשמזוהה חסימה של כתובת IP. OpenTubeX ממתין לסיום הסקריפט ואז טוען מחדש את הסרטון. אם החלופה מופעלת, הסקריפט יופעל רק אם גם החלופה נכשלת.
   Player Settings:
+    Navigation Keys Follow Focus: "מקשי הניווט, כמו מקשי החיצים, שולטים בנגן עד שלוחצים מחוץ לו, למשל בתגובות. לאחר מכן הם גוללים את הדף עד שלוחצים שוב על הנגן."
+    Video Volume Interval: "בכמה עוצמת השמע עולה או יורדת בכל פעם שלוחצים על מקש החץ למעלה או למטה או גוללים כדי לשנות אותה."
     Rewind on Resume: "חוזר אחורה במספר שניות זה כשממשיכים סרטון מושהה, כדי שתוכלו לראות שוב את הרגעים האחרונים. הגדירו ל־0 כדי לכבות."
     Minimum Pause Before Rewinding: "חוזר אחורה רק אם הסרטון היה מושהה לפחות זמן זה. הגדירו ל־0 כדי לחזור אחורה אחרי כל השהיה."
     Normalize Loudness: 'מנמיך סרטונים שרועשים יותר מרוב הסרטונים, כדי שעוצמת הקול לא תקפוץ בין סרטונים. סרטונים שקטים שומרים על עוצמת הקול שלהם. פועל רק בסרטונים שנטענו עם ה־API המקומי.'
@@ -2987,6 +3027,7 @@ Tooltips:
     Show Collaborations From Other Channels: "מציג גם סרטונים שערוצים שאתם רשומים אליהם יצרו יחד עם ערוץ אחר שהעלה אותם. YouTube מציג אותם רק בכרטיסיית דף הבית של הערוץ, ולכן רענון סרטונים בודק לכל היותר כמה ערוצים, וייתכן שחדשים יופיעו רק אחרי יום או יותר. נמצאים רק שיתופי הפעולה האחרונים שמוצגים שם, חלק מהערוצים לא מציגים אף אחד, ותאריכי הפרסום שלהם משוערים. לא זמין עם ה־API של Invidious."
     Platforms Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את הערוצים שבמעקב בפלטפורמות אחרות כשהיישום פתוח.
     Enable Twitch Page: "מוסיף דף Twitch לניווט וללוח הפקודות לעיון בקטגוריות ובערוצים בשידור חי ולחיפוש ב־Twitch."
+    PeerTube Search Server: שרת PeerTube או אינדקס החיפוש שמחפש עבורך ב־PeerTube, כמו השרת שבו משתמשים. יש להשאיר ריק כדי לחפש באמצעות SepiaSearch, אינדקס החיפוש במגוון שרתים.
     Twitch Notify When Live: "מודיע כשערוץ Twitch שבמעקב מתחיל לשדר. בודק כל כמה דקות כשהאפליקציה פתוחה, וגם כשהיא סגורה אם רענונים ברקע מופעלים."
     Track Removed Videos: כשסרטון נעלם מההעלאות האחרונות של ערוץ שנרשמת אליו, OpenTubeX בודק אותו פעמיים ומציג אותו תחת סרטונים שהוסרו אם הוא נמחק, הפך לפרטי, הפך ללא מופיע או כבר לא זמין. הוא יכול להבחין רק בסרטונים שהפידים הציגו קודם, ובודק את הישנים יותר מדי פעם. אפשר לכבות זאת לערוץ בהגדרות המינוי שלו. דורש את היסטוריית המטא-נתונים, שמופעלת יחד איתו. היא שומרת את הכותרות והתמונות הממוזערות שלהם, וניקוי שלה מנקה גם את הסרטונים שהוסרו.
     Check Older Videos: באיזו תדירות OpenTubeX בודק חלק מהסרטונים שכבר אינם נמנים עם ההעלאות האחרונות של ערוצים במעקב, ואת סך הצפיות של חלק מהערוצים. כשמספר הצפיות של ערוץ יורד, הסרטונים שלו נבדקים מוקדם יותר, אבל רק הבדיקה של כל סרטון קובעת אם הוא הוסר.
@@ -3191,6 +3232,36 @@ Downloads:
   Folder Required: בחרו תיקיית הורדה כדי לאפשר הורדות.
   System Downloads Folder: תיקיית ההורדות של המערכת
   Processing: מתבצע עיבוד…
+  Activity:
+    Setting Up Tools: 'מגדיר את yt-dlp ו-FFmpeg…'
+    Fetching Info: 'מאחזר פרטי סרטון…'
+    Solving Challenge: 'פותר את האתגר של YouTube…'
+    Retrying: 'מנסה שוב לאחר שגיאה (ניסיון {attempt})…'
+    Waiting: 'ממתין {seconds} שנייה… | ממתין {seconds} שניות… | ממתין {seconds} שניות…'
+    Downloading Video: 'מוריד סרטון'
+    Downloading Audio: 'מוריד שמע'
+    Merging: 'ממזג וידאו ושמע…'
+    Converting Audio: 'ממיר שמע…'
+    Converting Video: 'ממיר וידאו…'
+    Embedding Subtitles: 'מטמיע כתוביות…'
+    Embedding Cover Art: 'מטמיע תמונת עטיפה…'
+    Adding Metadata: 'מוסיף מטא-נתונים…'
+    Fetching Segments: 'מאחזר קטעי SponsorBlock…'
+    Removing Segments: 'מסיר קטעים…'
+    Splitting Chapters: 'מפצל לפרקים…'
+    Converting Subtitles: 'ממיר כתוביות…'
+    Converting Cover Art: 'ממיר תמונת עטיפה…'
+    Joining Files: 'מאחד קבצים…'
+    Moving Files: 'מעביר קבצים…'
+    Saving: 'שומר בתיקיית ההורדות…'
+    Fixing File: 'מתקן את קובץ המדיה…'
+  Log:
+    Show: 'הצגת יומן yt-dlp'
+    Title: 'יומן yt-dlp'
+    Loading: 'טוען את היומן…'
+    Empty: 'yt-dlp עדיין לא הדפיס דבר.'
+    Unavailable: 'היומן הזה כבר אינו זמין. OpenTubeX שומר יומנים רק עד שהוא נסגר.'
+    Copied: 'היומן הועתק'
   Queued: בתור
   Queued Position: בתור, מיקום {position}
   Paused: מושהה
@@ -3387,11 +3458,11 @@ Installer:
 Older Version Changes:
   Title: "שינויים מגרסה ישנה יותר"
   Message: "שינויים שביצעת בגרסה ישנה יותר של OpenTubeX הוחלו על הספרייה שלך."
-  Detail: "אם פריט שונה בשתי הגרסאות, נשמר השינוי מהגרסה הישנה. גיבוי של הספרייה הקודמת שלך נמצא בתיקיית הפרופיל."
+  Backup: "כל חלק בספרייה שלך שהשתנה גובה תחילה לתיקיית הפרופיל."
 Library Format Changed:
   Title: "הספרייה הועברה לפורמט חדש"
   Message: "הספרייה שלך משתמשת כעת בפורמט אחסון חדש."
-  Detail: "גרסאות ישנות יותר של OpenTubeX עדיין יכולות לפתוח את הספרייה שלך, אבל הן מציגות אותה כפי שהייתה לפני העדכון הזה. שינויים שתבצע בגרסה ישנה יותר יתווספו כשתחזור לגרסה זו."
+  Older Versions: "גרסאות ישנות יותר של OpenTubeX יכולות לפתוח את הספרייה שלך כפי שהייתה לפני העדכון הזה עד שתפעיל שוב את הגרסה הזו. לאחר מכן העותק שלהן נמחק כדי לפנות מקום."
 Invidious Fallback Warning: "בקשה זו עוקפת את שרת Invidious שהגדרת ומתחברת ישירות ל־YouTube, תוך חשיפת כתובת ה־IP שלך."
 Automatically unloaded to free memory: "נפרקה אוטומטית כדי לפנות זיכרון"
 Home Widgets:
@@ -3554,6 +3625,7 @@ YouTube Account:
   Playlist Update Failed: "לא ניתן לעדכן את {playlistName} ב־YouTube: {error}"
   "{author} replied to your comment": "{author} השיב/ה לתגובה שלך"
   "{author} hearted your comment": "{author} נתן/ה לב לתגובה שלך"
+  Your comment got {count} likes: "התגובה שלך קיבלה {count} לייק | התגובה שלך קיבלה {count} לייקים | התגובה שלך קיבלה {count} לייקים"
 Twitch Page:
   Twitch: "Twitch"
   Search: "חיפוש ב-Twitch"
@@ -3712,6 +3784,14 @@ Emote Picker:
   Search Results: 'תוצאות חיפוש'
 Hashtag:
   Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.
+Date Picker:
+  Choose Month: בחירת חודש ושנה
+  Previous Month: החודש הקודם
+  Next Month: החודש הבא
+  Previous Year: השנה הקודמת
+  Next Year: השנה הבאה
+  Today: היום
+  Clear: ניקוי
 Restart Confirmation:
   Title: 'להפעיל מחדש את OpenTubeX?'
   Message: 'הורדה עדיין פועלת. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת?'

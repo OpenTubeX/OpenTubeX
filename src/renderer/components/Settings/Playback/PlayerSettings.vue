@@ -215,6 +215,23 @@
               @change="updateDefaultVolume"
             />
           </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Video Volume Interval')"
+            :tooltip="t('Tooltips.Player Settings.Video Volume Interval')"
+            :icon="['fas', 'list-ol']"
+          >
+            <FtSlider
+              hide-label
+              :label="t('Settings.Player Settings.Video Volume Interval')"
+              :default-value="store.getters.getVideoVolumeInterval"
+              setting-key="videoVolumeInterval"
+              :min-value="1"
+              :max-value="25"
+              :step="1"
+              value-extension="%"
+              @change="store.dispatch('updateVideoVolumeInterval', $event)"
+            />
+          </FtSettingsRow>
         </template>
         <FtSettingsRow
           v-if="!IS_IOS"
@@ -450,9 +467,9 @@
             :label="t('Settings.Player Settings.Default Playback Rate')"
             :default-value="defaultPlayback"
             setting-key="defaultPlayback"
-            :min-value="videoPlaybackRateInterval"
+            :min-value="PLAYBACK_RATE_SLIDER_MIN"
             :max-value="maxVideoPlaybackRate"
-            :step="videoPlaybackRateInterval"
+            :step="PLAYBACK_RATE_SLIDER_STEP"
             value-extension="x"
             @change="updateDefaultPlayback"
           />
@@ -948,6 +965,20 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="!store.getters.getTelevision"
+          :title="t('Settings.Player Settings.Navigation Keys Follow Focus')"
+          :description="t('Tooltips.Player Settings.Navigation Keys Follow Focus')"
+          :icon="['fas', 'keyboard']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Navigation Keys Follow Focus')"
+            hide-label
+            :default-value="store.getters.getNavigationKeysFollowFocus"
+            setting-key="navigationKeysFollowFocus"
+            @change="store.dispatch('updateNavigationKeysFollowFocus', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :title="t('Settings.Player Settings.Enable Video Zoom')"
           :description="t('Tooltips.Player Settings.Enable Video Zoom')"
           :icon="['fas', 'magnifying-glass']"
@@ -1392,6 +1423,7 @@ import {
 } from '../../../helpers/holdPlaybackRate.js'
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
+import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 
 defineProps({
   // Which tab of the Playback settings to show

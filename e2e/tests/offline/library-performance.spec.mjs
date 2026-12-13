@@ -45,6 +45,7 @@ test('large-library search, metadata edits and bulk operations work with a throt
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   try {
     await goTo(page, 'history')
+    await page.getByRole('button', { name: 'Search in History' }).click()
     const search = page.getByRole('searchbox', { name: 'Search in History' })
     await search.fill('troubleshootnig')
     await expect(page.locator('.historySearchLoader')).toHaveCount(0)

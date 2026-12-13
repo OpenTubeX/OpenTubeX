@@ -163,13 +163,31 @@
 }
 
 .downloadChannel,
-.downloadCurrentVideo {
+.downloadCurrentVideo,
+.downloadOutput {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* yt-dlp's latest line, which shows that a download without progress is still working */
+.downloadOutput {
+  color: var(--secondary-text-color);
+  font-family: monospace;
+  font-size: 0.8rem;
+  text-align: start;
+}
+
+/* A transfer's numbers take the output's line, which keeps its height through all phases */
+.downloadOutput,
+.downloadTransfer {
+  line-height: 1.2rem;
+  min-block-size: 1.2rem;
+  margin-block: 2px 0;
+}
+
 .downloadStatus,
+.downloadTransfer,
 .downloadChannel,
 .downloadCurrentVideo,
 .downloadAvailability,
@@ -281,6 +299,7 @@
 }
 
 .compact .downloadThumbnail {
+  align-self: center;
   grid-area: thumbnail;
   inline-size: 96px;
 }

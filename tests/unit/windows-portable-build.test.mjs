@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { load } from 'js-yaml'
-import { withWindowsPortable } from '../../_scripts/windowsPortable.mjs'
+import { withWindowsPortable } from '../../_scripts/windows/portable.mjs'
 
 test('portable archives include scoped registry isolation without changing the installer', async () => {
   const installedConfig = { files: ['dist/**/*'] }
@@ -39,7 +39,7 @@ test('portable packaging preserves existing extra files without changing the ins
 
 for (const architecture of ['x64', 'arm64']) {
   test(`Windows ${architecture} builds keep portable files out of the installer`, async () => {
-    const source = (await readFile('_scripts/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
+    const source = (await readFile('_scripts/build/build.mjs', 'utf8')).replace(/^import .*\n/gm, '')
     const requests = []
     const shareArchitectures = []
     const castTargets = []

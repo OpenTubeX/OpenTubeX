@@ -1,7 +1,7 @@
 import { parentPort } from 'node:worker_threads'
 import { executeBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import { receiveJobValue, sendJobValue } from '../../src/renderer/helpers/background-job-transfer.js'
-import { processSubscriptionFeed } from '../../src/main/subscriptionFeedProcessing.js'
+import { processSubscriptionFeed } from '../../src/subscriptionFeedProcessing.js'
 
 const inputs = new Map()
 parentPort.on('message', async message => {

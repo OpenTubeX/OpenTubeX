@@ -1,5 +1,6 @@
 import { BUILTIN_BASE_THEME_VALUES, BUILTIN_BASE_THEME_TRANSLATION_KEYS } from '../../constants.js'
 import { LIST_TYPE_PAGES } from '../../pageListTypes.js'
+import { THUMBNAIL_PREVIEW_LABELS } from './thumbnailPreview.js'
 
 // Stable setting keys map to the same translation keys used by their controls.
 export const SYNC_SETTING_LABELS = {
@@ -56,6 +57,7 @@ export const SYNC_SETTING_LABELS = {
   closeWindowWithLastTab: 'Settings.General Settings.Close Window With Last Tab',
   commentTranslationIgnoredLanguages: 'Settings.General Settings.Comment Translation.Never Translate',
   navigationBarLabels: 'Settings.General Settings.Navigation.Navigation Bar Labels',
+  phoneHistoryButtons: 'Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons',
   confirmCloseApp: 'Settings.General Settings.Confirmation Options.Closing App',
   confirmCloseMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Tabs',
   confirmCloseWindowWithMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Window',
@@ -233,6 +235,7 @@ export const SYNC_SETTING_LABELS = {
     'Subscriptions.New Content',
     'Global.Sort By'
   ],
+  navigationKeysFollowFocus: 'Settings.Player Settings.Navigation Keys Follow Focus',
   newSubscriptionFeedView: [
     'Subscriptions.New Content',
     'Settings.General Settings.Video View Type.Video View Type'
@@ -274,14 +277,20 @@ export const SYNC_SETTING_LABELS = {
   sharePlaylistId: 'Settings.General Settings.Share Menu Playlist',
   quickPlaybackSpeedBarOptions: 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   fullscreenActions: 'Settings.Fullscreen Actions.Title',
+  floatingMiniPlayerControls: 'Settings.Mini Player Controls.Desktop Mini Player',
+  phoneMiniPlayerControls: 'Settings.Mini Player Controls.Mobile Mini Player',
+  // Older devices still report edits of the switch that this list replaced.
+  compactMobileMiniPlayer: 'Settings.Mini Player Controls.Mobile Mini Player',
   subscriptionTabs: 'Settings.Subscription Tabs.Title',
   controlBarButtons: 'Settings.Control Bar.Title',
   playerMenuControls: 'Settings.Interface Customizer.Player Menu',
   hiddenPlayerMenuControls: 'Settings.Control Bar.Hidden',
+  openProfileListFirst: 'Settings.General Settings.Open Profile List First.Label',
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
   hideSavedRecommendations: 'Home Page.Hide saved videos',
-  hideMusicInYouTubeRecommendations: 'Home Page.Hide music',
+  hideMusicInRecommendations: ['Home Page.Recommended for you', 'Home Page.Hide music'],
+  hideMusicInYouTubeRecommendations: ['YouTube Account.Recommendations', 'Home Page.Hide music'],
   reducedMotion: 'Settings.General Settings.Reduced Motion.Reduced Motion',
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
@@ -305,7 +314,6 @@ export const SYNC_SETTING_LABELS = {
   screenshotMode: 'Settings.Player Settings.Screenshot.Mode',
   screenshotQuality: 'Settings.Player Settings.Screenshot.Quality Label',
   thumbnailFilenamePattern: 'Settings.Thumbnail Saving.File Name Label',
-  compactMobileMiniPlayer: 'Settings.Theme Settings.Compact Mobile Mini Player',
   scrollSpeed: 'Settings.Theme Settings.Scroll Speed',
   scrollbarThumbWidth: 'Settings.Theme Settings.Scrollbar Width',
   scrollbarTrackClicks: 'Settings.Theme Settings.Click Scrollbar Track to Scroll',
@@ -378,7 +386,9 @@ export const SYNC_SETTING_LABELS = {
   switchTabsOnMouseRelease: 'Settings.Theme Settings.Switch Tabs on Mouse Release',
   newTabButtonNextToTabs: 'Settings.Theme Settings.Show New Tab Button Next to Tabs',
   tabLoadingIndicator: 'Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator',
-  showThumbnailPreviews: 'Settings.General Settings.Show Thumbnail Previews',
+  // Older activity entries keep the original setting ID.
+  showThumbnailPreviews: 'Settings.General Settings.Thumbnail Previews',
+  thumbnailPreviewMode: 'Settings.General Settings.Thumbnail Previews',
   showToastTimeoutIndicator: 'Settings.Theme Settings.Show Toast Timeout Indicator',
   showVideoMenuButton: 'Settings.General Settings.Show Video Menu Button',
   showQueueMenuButtons: 'Settings.General Settings.Show Queue Menu Buttons',
@@ -471,6 +481,7 @@ export const SYNC_SETTING_LABELS = {
   toastPosition: 'Settings.Theme Settings.Toast Position.Toast Position',
   twitchLiveNotifications: 'Settings.Subscription Settings.Platforms.Notify When Live',
   enableTwitchPage: 'Settings.Subscription Settings.Platforms.Enable Twitch Page',
+  peerTubeSearchServer: 'Settings.Subscription Settings.Platforms.PeerTube Search Server',
   disabledPlatforms: 'Settings.General Settings.Platforms You Use',
   uiDensity: 'Settings.Theme Settings.UI Density.UI Density',
   uiRoundness: 'Settings.Theme Settings.UI Roundness',
@@ -513,6 +524,7 @@ export const SYNC_SETTING_LABELS = {
   videoPlaybackRateInterval: 'Settings.Player Settings.Video Playback Rate Interval',
   videoPlaybackRateMouseScroll: 'Settings.Player Settings.Scroll Playback Rate Over Video Player',
   videoSkipMouseScroll: 'Settings.Player Settings.Skip by Scrolling Over Video Player',
+  videoVolumeInterval: 'Settings.Player Settings.Video Volume Interval',
   videoVolumeMouseScroll: 'Settings.Player Settings.Scroll Volume Over Video Player',
   visibleSearchSuggestions: 'Settings.Theme Settings.Visible Search Suggestions',
   voiceOverTranslationLanguage: 'Settings.Player Settings.Voice-over Translation.Language',
@@ -587,7 +599,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     subscribedchannels: 'Channels.Title',
     trending: 'Trending.Trending',
     popular: 'Most Popular',
-    userplaylists: 'User Playlists.Your Playlists',
+    userplaylists: 'Playlists',
     history: 'History.History',
     stats: 'Stats.Stats',
     twitch: 'Twitch Page.Twitch',
@@ -612,6 +624,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   playlistGridColumns: { 0: `${general}Grid Columns.Auto` },
   playlistViewType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
   navigationBarLabels: { all: `${general}Navigation.All Labels`, active: `${general}Navigation.Current Page Label`, none: `${general}Navigation.No Labels` },
+  phoneHistoryButtons: { none: `${general}Navigation.Phone History Buttons.Hidden`, forward: `${general}Navigation.Phone History Buttons.Forward Only`, both: `${general}Navigation.Phone History Buttons.Back and Forward` },
   notificationMode: { both: `${general}Notifications.System and In-App`, system: `${general}Notifications.System Only`, off: `${general}Notifications.Off` },
   reducedMotion: { system: `${general}Reduced Motion.System`, on: `${general}Reduced Motion.Force On`, off: `${general}Reduced Motion.Force Off` },
   screenshotMode: { prompt_folder: `${player}Screenshot.Modes.Ask Path`, default_folder: `${player}Screenshot.Modes.Save To Folder`, clipboard: `${player}Screenshot.Modes.Clipboard` },
@@ -628,6 +641,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   tabBarPosition: { top: `${theme}Tab Layout.Horizontal Top`, bottom: `${theme}Tab Layout.Horizontal Bottom`, left: `${theme}Tab Layout.Vertical Left`, right: `${theme}Tab Layout.Vertical Right` },
   tabLoadingIndicator: { bar: `${theme}Tab Loading Indicator.Bar`, dot: `${theme}Tab Loading Indicator.Dot` },
   tabCloseFocus: { lastActiveTab: `${general}Tab Close Focus.Last active tab`, nextTab: `${general}Tab Close Focus.Next tab in tab order`, previousTab: `${general}Tab Close Focus.Previous tab in tab order` },
+  thumbnailPreviewMode: THUMBNAIL_PREVIEW_LABELS,
   thumbnailDataSaverMode: { off: `${general}Data Saver Thumbnail Modes.Off`, metered: `${general}Data Saver Thumbnail Modes.On Metered Networks`, always: `${general}Data Saver Thumbnail Modes.Always` },
   thumbnailPreference: { '': `${general}Thumbnail Preference.Default`, start: `${general}Thumbnail Preference.Beginning`, middle: `${general}Thumbnail Preference.Middle`, end: `${general}Thumbnail Preference.End`, hidden: `${general}Thumbnail Preference.Hidden`, blur: `${general}Thumbnail Preference.Blur` },
   timeFormat: { locale: `${general}Language Default` },

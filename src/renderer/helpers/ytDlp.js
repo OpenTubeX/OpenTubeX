@@ -5,7 +5,7 @@ import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString } from '../../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
 import { appFetch } from './rssHub'
@@ -65,9 +65,11 @@ async function extract(args, useAuthentication = false, externalMedia = false, p
     ? store.getters.getYtDlpPlaybackCookiesPath
     : ''
   if (useAuthentication && !cookies) throw new Error('yt-dlp playback authentication is not configured')
-  const { stdout, stderr, incomplete } = await native.extract({ args, cookies, externalMedia, detectTimeoutWarnings, ...(timeoutMs === undefined ? {} : { timeoutMs }) })
+  const { stdout, stderr, incomplete, streamCookies } = await native.extract({ args, cookies, externalMedia, detectTimeoutWarnings, ...(timeoutMs === undefined ? {} : { timeoutMs }) })
   const info = detectTimeoutWarnings ? parse(stdout, stderr ?? '') : parse(stdout)
   if (detectTimeoutWarnings) info.incomplete = incomplete === true
+  // Whether the native registry got cookies for the streams of external media, which stay in memory
+  if (externalMedia) info.streamCookies = streamCookies !== false
   return info
 }
 
@@ -82,6 +84,7 @@ let removeSettingsProgressListener = null
 const capacitor = {
   isBundledIosRuntime: !!process.env.IS_IOS,
   ytDlpRegisterTwitchVod: urls => native.registerTwitchVod({ urls }),
+  ytDlpRegisterStreamRequests: requests => native.registerStreamRequests({ requests }),
   ytDlpUnregisterTwitchVod: id => native.unregisterTwitchVod({ id }),
   /**
    * @param {object} payload
@@ -132,6 +135,10 @@ const capacitor = {
     return downloads
   },
   ytDlpClearDownloads: ids => native.clear({ ids }).then(result => result.ok),
+  // Of canceled, failed and removed downloads; failed ones start over when retried.
+  ytDlpDeletePartialFiles: () => native.deletePartialFiles().then(result => result.ok),
+  // null when this app session has not run the download
+  ytDlpGetDownloadLog: id => native.log({ id }).then(result => Array.isArray(result.lines) ? result.lines : null),
   ytDlpOpenDownload: id => native.open({ id }).then(result => result.ok),
   ytDlpShareDownload: id => native.share({ id }).then(result => result.ok),
   // iOS plays downloads in its own player instead of the watch page.
@@ -242,6 +249,7 @@ const capacitor = {
       rateLimitFallback = extraction.rateLimitFallback
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
+      let mediaRequests
       if (process.env.IS_IOS) {
         // WebKit cannot fetch yt-dlp's media URLs through CORS, including
         // YouTube's googlevideo streams. Use the native scheme for HTTP media.
@@ -255,9 +263,14 @@ const capacitor = {
         const subtitles = [...playbackCaptions.captions, ...playbackCaptions.captionTranslations]
           .filter(caption => caption.url.startsWith('https://'))
           .map(caption => requestedSubtitles.get(caption.url) ?? { url: caption.url })
-        const requests = [...httpFormats, ...subtitles]
-        const { urls } = await native.registerMedia({ formats: requests })
-        const registeredUrls = new Map(requests.map((entry, index) => [new URL(entry.url).toString(), urls[index]]))
+        // Cached sources register these again, see registerCachedSourceMedia. Leave out cookies,
+        // which the native side ignores and the disk cache must not store.
+        mediaRequests = [...httpFormats, ...subtitles].map(({ url, http_headers: headers }) => ({
+          url,
+          http_headers: Object.fromEntries(Object.entries(headers ?? {}).filter(([name]) => name.toLowerCase() !== 'cookie'))
+        }))
+        const { urls } = await native.registerMedia({ formats: mediaRequests })
+        const registeredUrls = new Map(mediaRequests.map((entry, index) => [new URL(entry.url).toString(), urls[index]]))
         formats = formats.map(format => format.protocol === 'https' && format.url
           ? { ...format, url: registeredUrls.get(new URL(format.url).toString()) ?? format.url }
           : format)
@@ -271,6 +284,10 @@ const capacitor = {
           info.storyboard = null
         }
       }
+      // iOS registers the streams of other sites for the session, under URLs of its own
+      const streamRequests = isYouTubeVideo || process.env.IS_IOS || info.streamCookies
+        ? null
+        : toReusableStreamRequests(getExternalStreamRequests(info))
       // Like on desktop, creators of other sites get their profile link and avatar
       const creatorAvatarUrl = isYouTubeVideo ? null : await resolveYtDlpCreatorAvatarUrl(info, appFetch)
       return {
@@ -298,6 +315,8 @@ const capacitor = {
         storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
         ...playbackCaptions,
         formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
+        streamRequests,
+        mediaRequests,
       }
     } catch (error) {
       return { error: error.message, ...(rateLimitFallback || error.rateLimitFallback ? { rateLimitFallback: true } : {}) }

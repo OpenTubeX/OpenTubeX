@@ -9,7 +9,7 @@ import { androidAppId, blockAppNetwork, connectAndroidApp } from '../helpers/and
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on an emulator with
-// _scripts/androidScriptTests.mjs, or forward its WebView socket and set
+// _scripts/android/scriptTests.mjs, or forward its WebView socket and set
 // ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
 // Needs ffmpeg and ffprobe. Exercises the mounted Watch page and mini-player,
 // rather than a standalone copy of the player's CSS.

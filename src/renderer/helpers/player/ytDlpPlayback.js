@@ -1,4 +1,4 @@
-import { ytDlp } from '../ytDlp'
+import { registerIOSMedia, ytDlp } from '../ytDlp'
 import { FormatUtils, Misc } from 'youtubei.js'
 
 import { MANIFEST_TYPE_DASH, MANIFEST_TYPE_HLS } from './manifestTypes'
@@ -8,7 +8,7 @@ import { getCompatibleAdaptiveFormats } from './compatibleAdaptiveFormats'
 import { getLiveHeadSegment, hasLimitedLiveDvrWindow, toLiveDashManifest } from './liveManifest'
 import { generateAudioTrackField } from '../api/local'
 import { waitForYtDlpFormatAvailability } from './ytDlpFormatAvailability'
-import { getEarliestYtDlpFormatExpiry, YtDlpPlaybackSourceCache } from './ytDlpPlaybackCache'
+import { getEarliestYtDlpFormatExpiry, getExternalYtDlpPlaybackInfoExpiry, YtDlpPlaybackSourceCache } from './ytDlpPlaybackCache'
 import { capacitorHttpFetch } from '../api/capacitor-http'
 import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodDetails, fetchTwitchVodManifestUrl, getTwitchVodId } from '../../../twitchSubOnlyVod'
 import { fetchTwitchAdFreeLivePlaylist } from '../../../twitchLiveAds'
@@ -48,6 +48,7 @@ import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from '.
  * @property {boolean} subtitlesIncluded whether yt-dlp checked for automatic subtitles
  * @property {string | null} version the yt-dlp version that extracted the streams
  * @property {boolean} [rateLimitFallback] whether YouTube rate-limited yt-dlp's default clients, so fallback clients with lower quality provided the streams
+ * @property {YtDlpPlaybackInfo['mediaRequests']} [mediaRequests] on iOS, the requests behind the source's native media URLs
  */
 
 // yt-dlp appends the audio track or a suffix like "-drc" to the itag for some formats
@@ -55,6 +56,10 @@ const ITAG_REGEX = /^\d+/
 const URL_PROBE_TIMEOUT = 10_000
 const REJECTED_PLAYBACK_URL_STATUSES = new Set([401, 403, 404, 410])
 const playbackSourceCache = new YtDlpPlaybackSourceCache()
+// External media caches yt-dlp's metadata instead of a playback source, whose
+// Twitch playlists, registrations and probed URLs each load gets anew. Its
+// entries are `{ info, expiryDate }`.
+const externalPlaybackInfoCache = new YtDlpPlaybackSourceCache()
 const pendingPlaybackSourceLoads = new Map()
 const playbackSourceCacheChangeListeners = new Set()
 
@@ -227,11 +232,13 @@ export function invalidateYtDlpPlaybackSource(videoId) {
 export function forgetYtDlpPlaybackSourcesOfPreviousIpAddress() {
   pendingPlaybackSourceLoads.clear()
   playbackSourceCache.clear()
+  externalPlaybackInfoCache.clear()
   // Listeners also check the stored sources
   notifyPlaybackSourceCacheChanged()
 }
 
 export function invalidateAllYtDlpPlaybackSources() {
+  externalPlaybackInfoCache.clear()
   if (playbackSourceCache.clear()) {
     notifyPlaybackSourceCacheChanged()
   }
@@ -244,18 +251,127 @@ export function invalidateAllYtDlpPlaybackSources() {
 }
 
 /**
- * Extracts one media URL without applying YouTube's client retries or cache keys.
+ * @typedef {object} ExternalYtDlpPlaybackCacheOptions
+ * @property {string} cacheKey identifies the yt-dlp executable and its configuration, see buildYtDlpPlaybackCacheKey
+ * @property {boolean} persist whether a later app session may reuse the metadata, which incognito tabs leave alone
+ * @property {boolean} [refresh] runs yt-dlp again instead of reusing cached metadata, such as after playback failed
+ */
+
+/**
+ * External media has no video ID, so its metadata is stored under the hash of its URL.
+ * @param {string} url
+ */
+async function getExternalMediaCacheId(url) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(url))
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/**
+ * @param {string} id
+ * @param {string} cacheKey
+ * @returns {Promise<YtDlpPlaybackInfo | null>}
+ */
+async function getCachedExternalPlaybackInfo(id, cacheKey) {
+  let entry = externalPlaybackInfoCache.get(id, cacheKey)
+  if (entry === null) {
+    const generation = externalPlaybackInfoCache.generation
+    try {
+      const stored = await ytDlp.ytDlpPlaybackCacheGet(id, cacheKey)
+      // An IP block recovery may have removed the stored metadata meanwhile
+      if (stored !== null && generation === externalPlaybackInfoCache.generation) {
+        const storedEntry = { info: stored.source, expiryDate: new Date(stored.expiryTime) }
+        if (externalPlaybackInfoCache.set(id, cacheKey, storedEntry)) entry = storedEntry
+      }
+    } catch (error) {
+      console.warn('Could not read the persistent yt-dlp playback cache', error)
+    }
+  }
+  if (entry === null) return null
+
+  // The player's requests need the headers yt-dlp used, which an earlier app
+  // session or a newer extraction of other media registered.
+  await ytDlp.ytDlpRegisterStreamRequests(entry.info.streamRequests)
+  return entry.info
+}
+
+/**
+ * @param {string} id
+ * @param {string} cacheKey
+ * @param {YtDlpPlaybackInfo} info
+ * @param {boolean} persist
+ * @param {{ generation: number, startedAt: number }} extraction
+ */
+function cacheExternalPlaybackInfo(id, cacheKey, info, persist, extraction) {
+  // Streams that need cookies have no stream requests, as do iOS's, which it registers for the session.
+  // The cache was cleared since the extraction started.
+  if (info.incomplete || !Array.isArray(info.streamRequests) || extraction.generation !== externalPlaybackInfoCache.generation) return
+
+  const expiryDate = getExternalYtDlpPlaybackInfoExpiry(info)
+  if (expiryDate === null || !externalPlaybackInfoCache.set(id, cacheKey, { info, expiryDate }) || !persist) return
+
+  ytDlp.ytDlpPlaybackCacheSet(id, cacheKey, expiryDate.getTime(), info, extraction.startedAt)
+    .catch(error => {
+      console.warn('Could not save the persistent yt-dlp playback cache', error)
+    })
+}
+
+/**
+ * @param {string} id
+ */
+async function invalidateExternalPlaybackInfo(id) {
+  externalPlaybackInfoCache.delete(id)
+  try {
+    await ytDlp.ytDlpPlaybackCacheDelete(id)
+  } catch (error) {
+    console.warn('Could not remove an entry from the persistent yt-dlp playback cache', error)
+  }
+}
+
+/**
+ * Extracts one media URL without applying YouTube's client retries.
  * The caller keeps the original URL as the stable identity for its tab.
  * @param {string} url
  * @param {boolean} useAuthentication
  * @param {Promise<string | null> | null} liveManifestRequest a manifest that replaces yt-dlp's streams of a livestream
  * @param {Promise<string | null> | null} vodManifestRequest an HLS playlist to try before yt-dlp's for a recording
+ * @param {ExternalYtDlpPlaybackCacheOptions | null} cache
+ * @returns {Promise<{ info: YtDlpPlaybackInfo, source: YtDlpPlaybackSource | null, cached?: true }>} `cached` when
+ *   the metadata came from the cache
  */
-async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, liveManifestRequest = null, vodManifestRequest = null) {
+async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, liveManifestRequest = null, vodManifestRequest = null, cache = null) {
+  const id = cache === null ? null : await getExternalMediaCacheId(url)
+  const cacheKey = cache === null ? null : effectivePlaybackSourceCacheKey(cache.cacheKey, useAuthentication)
+  if (cache?.refresh) {
+    await invalidateExternalPlaybackInfo(id)
+  } else if (cache !== null) {
+    try {
+      const cachedInfo = await getCachedExternalPlaybackInfo(id, cacheKey)
+      if (cachedInfo !== null) {
+        return { ...await getExternalYtDlpPlaybackSourceFromInfo(cachedInfo, liveManifestRequest, vodManifestRequest), cached: true }
+      }
+    } catch (error) {
+      console.warn('Could not play the cached yt-dlp metadata, running yt-dlp again', error)
+      await invalidateExternalPlaybackInfo(id)
+    }
+  }
+
+  const extraction = cache === null ? null : { generation: externalPlaybackInfoCache.generation, startedAt: Date.now() }
   const info = await ytDlp.ytDlpGetPlaybackInfo(url, useAuthentication)
   if (info === null) throw new Error('yt-dlp is not available')
   if ('error' in info) throw new Error(info.error === 'ENOENT' ? 'yt-dlp could not be found' : info.error)
 
+  const result = await getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest, vodManifestRequest)
+  if (extraction !== null && result.source !== null) cacheExternalPlaybackInfo(id, cacheKey, info, cache.persist, extraction)
+  return result
+}
+
+/**
+ * @param {YtDlpPlaybackInfo} info
+ * @param {Promise<string | null> | null} liveManifestRequest
+ * @param {Promise<string | null> | null} vodManifestRequest
+ * @returns {Promise<{ info: YtDlpPlaybackInfo, source: YtDlpPlaybackSource | null }>}
+ */
+async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest, vodManifestRequest) {
   const isLive = info.isLive || info.liveStatus === 'is_live'
   const storyboardSrc = isLive || !info.storyboardVtt
     ? null
@@ -488,7 +604,12 @@ function withTwitchStreamTitle(info) {
   return info.description ? { ...info, title: info.description, description: null } : info
 }
 
-export async function getExternalYtDlpPlaybackSource(url, useAuthentication = false) {
+/**
+ * @param {string} url
+ * @param {boolean} [useAuthentication]
+ * @param {ExternalYtDlpPlaybackCacheOptions | null} [cache] reuses yt-dlp's metadata of the media while its stream URLs last
+ */
+export async function getExternalYtDlpPlaybackSource(url, useAuthentication = false, cache = null) {
   const twitchLogin = parseTwitchChannelLogin(url)
   const twitchVodId = getTwitchVodId(url)
   // Requested alongside yt-dlp, whose live playlist only covers the last few seconds
@@ -498,25 +619,25 @@ export async function getExternalYtDlpPlaybackSource(url, useAuthentication = fa
   // iOS drops the HLS playlists of other sites, which it cannot load
   const signedInVodRequest = twitchVodId === null || process.env.IS_IOS ? null : getSignedInTwitchVodManifest(twitchVodId)
   try {
-    const ytDlpResult = await getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, adFreeRequest, signedInVodRequest)
+    const ytDlpResult = await getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, adFreeRequest, signedInVodRequest, cache)
     const result = twitchLogin === null ? ytDlpResult : { ...ytDlpResult, info: withTwitchStreamTitle(ytDlpResult.info) }
     if (twitchLogin === null || !result.source?.isLive || result.source.manifestMimeType !== MANIFEST_TYPE_HLS) return result
 
     const source = { ...result.source, twitchLiveLogin: twitchLogin }
     const liveVod = await liveVodRequest
-    if (!liveVod) return { info: result.info, source }
+    if (!liveVod) return { ...result, source }
 
     try {
       source.twitchVodRegistrationId = await registerTwitchVod(liveVod.playlist)
     } catch (error) {
       console.warn('Could not register the Twitch broadcast recording, seeking stays unavailable', error)
-      return { info: result.info, source }
+      return { ...result, source }
     }
     source.twitchLiveRecording = {
       manifestSrc: `data:${MANIFEST_TYPE_HLS};charset=UTF-8,${encodeURIComponent(liveVod.playlist)}`,
       startedAt: liveVod.startedAt
     }
-    return { info: result.info, source }
+    return { ...result, source }
   } catch (error) {
     if (twitchVodId === null) throw error
 
@@ -1112,6 +1233,10 @@ async function loadYtDlpPlaybackSource(
       console.warn('Could not read the persistent yt-dlp playback cache', error)
     }
   }
+  if (cachedSource !== null && !await registerCachedSourceMedia(cachedSource)) {
+    invalidateYtDlpPlaybackSource(videoId)
+    cachedSource = null
+  }
 
   // A mesh video's HLS rendition is its best source, also when it is the flat view of a VR180 video
   const hasPreferredVrSource = source => source?.vrProjection === 'EQUIRECTANGULAR' ||
@@ -1196,7 +1321,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: live.manifestSrc,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats: [],
-          expiryDate: getEarliestYtDlpFormatExpiry(info.formats.filter(isLiveSegmentedFormat)),
+          expiryDate: getSourceExpiry(info, info.formats.filter(isLiveSegmentedFormat)),
           incomplete: info.incomplete === true,
           title: info.title,
           isLive: true,
@@ -1209,7 +1334,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, live.localFormats)) continue
@@ -1249,7 +1375,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats: [],
-          expiryDate: getEarliestYtDlpFormatExpiry(postLiveDvrFormats),
+          expiryDate: getSourceExpiry(info, postLiveDvrFormats),
           incomplete: info.incomplete === true,
           title: info.title,
           isLive: false,
@@ -1262,7 +1388,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, localFormats)) continue
@@ -1295,7 +1422,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats,
-          expiryDate: getEarliestYtDlpFormatExpiry(adaptiveFormats),
+          expiryDate: getSourceExpiry(info, adaptiveFormats),
           incomplete: info.incomplete === true || adaptiveProbeTimedOut || legacyProbeTimedOut,
           title: info.title,
           isLive: false,
@@ -1308,7 +1435,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, [...localFormats, ...legacyFormats]) && !usePanoramicHls) continue
@@ -1332,9 +1460,7 @@ async function loadYtDlpPlaybackSource(
         manifestSrc: info.hlsManifestUrl,
         manifestMimeType: MANIFEST_TYPE_HLS,
         legacyFormats: await legacyFormatsPromise,
-        expiryDate: getEarliestYtDlpFormatExpiry(
-          info.formats.filter(format => format.url !== null)
-        ),
+        expiryDate: getSourceExpiry(info, info.formats.filter(format => format.url !== null)),
         incomplete: info.incomplete === true || legacyProbeTimedOut,
         title: info.title,
         isLive,
@@ -1347,7 +1473,8 @@ async function loadYtDlpPlaybackSource(
         captionTranslations: info.captionTranslations ?? [],
         subtitlesIncluded: includeSubtitles,
         version: info.version,
-        rateLimitFallback: info.rateLimitFallback === true
+        rateLimitFallback: info.rateLimitFallback === true,
+        mediaRequests: info.mediaRequests
       }
 
       // Web clients, including yt-dlp's authenticated defaults, can expose only
@@ -1378,7 +1505,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: null,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats,
-          expiryDate: getEarliestYtDlpFormatExpiry(legacyHttpFormats),
+          expiryDate: getSourceExpiry(info, legacyHttpFormats),
           incomplete: info.incomplete === true || adaptiveProbeTimedOut || legacyProbeTimedOut,
           title: info.title,
           isLive: false,
@@ -1391,7 +1518,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, legacyFormats)) continue
@@ -1426,13 +1554,41 @@ async function loadYtDlpPlaybackSource(
   }
 
   cachedSource = playbackSourceCache.get(videoId, effectiveCacheKey)
-  if (cachedSource !== null) {
+  if (cachedSource !== null && await registerCachedSourceMedia(cachedSource)) {
     return preferVrHls && !hasPreferredVrSource(cachedSource)
       ? { ...cachedSource, vrProjection: 'MESH' }
       : cachedSource
   }
 
   throw extractionError ?? new Error('yt-dlp did not return any playable formats')
+}
+
+/**
+ * iOS plays the HTTPS formats and captions from registrations of their requests, so the
+ * requests' URLs carry the expiry.
+ * @param {YtDlpPlaybackInfo} info
+ * @param {{ url: string }[]} formats
+ */
+function getSourceExpiry(info, formats) {
+  return getEarliestYtDlpFormatExpiry([...formats, ...info.mediaRequests ?? []])
+}
+
+/**
+ * iOS drops its registrations of media requests when the app quits, or two hours after
+ * their last registration. Registering a cached source's requests again keeps its URLs,
+ * which iOS derives from the requests.
+ * @param {YtDlpPlaybackSource} source
+ * @returns {Promise<boolean>} whether the source can play
+ */
+async function registerCachedSourceMedia(source) {
+  if (!process.env.IS_IOS || !source.mediaRequests?.length) return true
+  try {
+    await registerIOSMedia(source.mediaRequests)
+    return true
+  } catch (error) {
+    console.warn('Could not register the media of a cached yt-dlp source', error)
+    return false
+  }
 }
 
 /** youtubei.js writes NaN for yt-dlp audio formats without a sample rate, which ExoPlayer rejects. */

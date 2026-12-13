@@ -34,7 +34,7 @@ Use GitHub CLI 2.99.0 or newer to upload images no larger than 10 MB. Add an ord
 </picture>
 ```
 
-For every MP4, MOV, or WebM recording, use `node _scripts/releaseNoteMedia.mjs FILE --alt "DESCRIPTION"` regardless of file size so the helper converts it to animated WebP and uploads it. Use the same command when an image exceeds 10 MB. For a themed pair where either file needs the helper, use `node _scripts/releaseNoteMedia.mjs --dark DARK_FILE --light LIGHT_FILE --alt "DESCRIPTION"`. Put its generated markup in the release note file.
+For every MP4, MOV, or WebM recording, use `node _scripts/release/releaseNoteMedia.mjs FILE --alt "DESCRIPTION"` regardless of file size so the helper converts it to animated WebP and uploads it. Use the same command when an image exceeds 10 MB. For a themed pair where either file needs the helper, use `node _scripts/release/releaseNoteMedia.mjs --dark DARK_FILE --light LIGHT_FILE --alt "DESCRIPTION"`. Put its generated markup in the release note file.
 Check for personal information, tokens, private repository names, and unrelated desktop content before uploading. Uploaded media is public.
 Keep capture-only scripts, test hooks, screenshots, and recordings out of commits. Remove them before committing unless the capture code is also a reusable regression test. Never commit generated release-note media.
 Leave out media when it would not help.

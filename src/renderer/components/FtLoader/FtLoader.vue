@@ -8,15 +8,22 @@
     :data-tab-loading-indicator="tabLoadingIndicator ? '' : undefined"
   >
     <span
+      ref="container"
       class="indicatorContainer"
       aria-hidden="true"
     >
-      <span class="activeIndicator" />
+      <span
+        v-if="onScreen"
+        class="activeIndicator"
+      />
     </span>
   </div>
 </template>
 
 <script setup>
+import { useTemplateRef } from 'vue'
+import { useOnScreen } from '../../composables/useOnScreen'
+
 defineProps({
   fullscreen: {
     type: Boolean,
@@ -47,6 +54,9 @@ defineProps({
     default: true
   }
 })
+
+// Its animation would keep running once it left the screen, see useOnScreen.
+const onScreen = useOnScreen(useTemplateRef('container'))
 </script>
 
 <style scoped src="./FtLoader.css" />

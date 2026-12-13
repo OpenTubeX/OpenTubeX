@@ -103,7 +103,7 @@ test('shared settings search index includes only settings available on this plat
     isCapacitor: true,
   }).get('appearance')
 
-  assert.ok(desktopValues.some(({ label }) => label === 'Show thumbnail previews'))
+  assert.ok(desktopValues.some(({ label }) => label === locale.Settings['General Settings']['Thumbnail Previews']))
   assert.ok(desktopValues.some(({ label }) => label === 'Navigation'))
   assert.ok(desktopValues.some(({ label }) => label === 'Interface scale'))
   assert.ok(!webValues.some(({ label }) => label === 'Interface scale'))

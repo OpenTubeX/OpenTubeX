@@ -1,6 +1,7 @@
 import { splitInvidiousInstanceCredentials } from '../apiBackends.js'
 import { navigationItemsFromLegacySettings } from '../navigationItems.js'
 import { ytDlpCookieUsesFromSwitches } from '../ytDlpCookieUses.js'
+import { COMPACT_PHONE_MINI_PLAYER_CONTROLS, DEFAULT_PHONE_MINI_PLAYER_CONTROLS } from '../renderer/helpers/miniPlayerControls.js'
 
 /** The former navigation switches that the navigation list replaced */
 export const FORMER_NAVIGATION_SWITCHES = Object.freeze(['hideHome', 'hidePopularVideos', 'hideTrendingVideos'])
@@ -80,6 +81,15 @@ export function isFormerDefaultQuickSettings(value) {
     value.every((id, index) => id === FORMER_DEFAULT_QUICK_SETTINGS[index])
 }
 
+/**
+ * Switches that can also appear in a profile's own settings.
+ * @type {Array<[string, string, (value: unknown) => unknown]>}
+ */
+export const PROFILE_SETTING_REPLACEMENTS = [
+  ['compactMobileMiniPlayer', 'phoneMiniPlayerControls', phoneMiniPlayerControlsFromCompactSwitch],
+  ['showThumbnailPreviews', 'thumbnailPreviewMode', thumbnailPreviewModeFromSwitch],
+]
+
 /** Former settings and the ones that replaced them. */
 const REPLACED_SETTING_IDS = new Map([
   ['hideVideoDescription', 'videoDescriptionMode'],
@@ -93,6 +103,7 @@ const REPLACED_SETTING_IDS = new Map([
   ['blurBlockedItems', 'blockedItemsMode'],
   ['useFixedTabWidth', 'fixedTabWidth'],
   ['ytDlpPreloadEnabled', 'ytDlpPreloadCount'],
+  ...PROFILE_SETTING_REPLACEMENTS.map(([from, to]) => [from, to]),
   ...Object.entries(SWITCH_LISTS).flatMap(([listKey, switches]) =>
     Object.keys(switches).map(switchKey => [switchKey, listKey])),
 ])
@@ -138,6 +149,11 @@ export function titleLineLimitFromSwitch(enabled) {
  */
 export function holdPlaybackRateMultiplierFromSwitch(enabled) {
   return enabled === false ? 0 : 2
+}
+
+/** @param {unknown} enabled */
+export function thumbnailPreviewModeFromSwitch(enabled) {
+  return enabled === false ? 'off' : 'animated'
 }
 
 /**
@@ -192,6 +208,19 @@ export function ytDlpPreloadCountFromSwitch(enabled, count) {
 }
 
 /**
+ * The phone mini player controls that replaced the former Compact Mobile Mini
+ * Player switch, which showed only the title and play/pause until expanded.
+ * @param {unknown} enabled
+ * @param {unknown} [controls] the saved controls
+ */
+export function phoneMiniPlayerControlsFromCompactSwitch(enabled, controls) {
+  if (enabled === true) return [...COMPACT_PHONE_MINI_PLAYER_CONTROLS]
+  const compact = Array.isArray(controls) && controls.length === COMPACT_PHONE_MINI_PLAYER_CONTROLS.length &&
+    controls.every((id, index) => id === COMPACT_PHONE_MINI_PLAYER_CONTROLS[index])
+  return Array.isArray(controls) && !compact ? controls : [...DEFAULT_PHONE_MINI_PLAYER_CONTROLS]
+}
+
+/**
  * Apply the stored setting migrations shared by manual and scheduled backups.
  * @param {any} datastore
  * @param {Array<{ _id: string, value?: unknown }>} [prefetchedDocs]
@@ -217,8 +246,9 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
         'scrollMiniPlayerEnabled', 'scrollMiniPlayerOnAllTabs', 'scrollPlayerMode', 'keepPlayerVisibleOnScroll',
         'limitTitlesToTwoLines', 'titleLineLimit', 'syncServerSettingUpdatedAt',
         'holdToDoublePlaybackSpeed', 'holdPlaybackRateMultiplier',
+        'showThumbnailPreviews', 'thumbnailPreviewMode',
         'thumbnailDataSaver', 'thumbnailDataSaverMode', 'defaultInvidiousInstance',
-        'compactNavigationLabels', 'navigationBarLabels',
+        'compactNavigationLabels', 'navigationBarLabels', 'compactMobileMiniPlayer', 'phoneMiniPlayerControls',
         ...FORMER_CHANNEL_SETTING_SWITCHES.flat(),
         ...FORMER_NAVIGATION_SWITCHES, 'hidePlaylists', 'navigationItems',
         'enableBlockLists', 'blurBlockedItems', 'blockedItemsMode',
@@ -322,6 +352,13 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
     }
     await remove('holdToDoublePlaybackSpeed')
   }
+  const previews = stored.get('showThumbnailPreviews')
+  if (previews) {
+    if (previews.value === false && !stored.has('thumbnailPreviewMode')) {
+      await save('thumbnailPreviewMode', 'off')
+    }
+    await remove('showThumbnailPreviews')
+  }
   // The Data Saver Thumbnails switch became a select that can also follow metered networks.
   const thumbnailDataSaver = stored.get('thumbnailDataSaver')
   if (thumbnailDataSaver) {
@@ -371,6 +408,17 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
     for (const key of ['enableBlockLists', 'blurBlockedItems']) {
       if (stored.has(key)) await remove(key)
     }
+  }
+  // The phone mini player's list of controls replaced Compact Mobile Mini Player.
+  const compactMobileMiniPlayer = stored.get('compactMobileMiniPlayer')
+  // Only a list written from the switch takes over its sync edit time.
+  let phoneMiniPlayerControlsFromSwitch = false
+  if (compactMobileMiniPlayer) {
+    if (compactMobileMiniPlayer.value === true && !stored.has('phoneMiniPlayerControls')) {
+      await save('phoneMiniPlayerControls', phoneMiniPlayerControlsFromCompactSwitch(true))
+      phoneMiniPlayerControlsFromSwitch = true
+    }
+    await remove('compactMobileMiniPlayer')
   }
   // Tab Width and Upcoming Videos to Preload turn off at 0 instead of with
   // their own switch, and now default to off.
@@ -435,9 +483,22 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
     }
     // A former switch edited after its value decided the migrated value, so
     // the value keeps the switch's newer edit time.
-    for (const [switchKey, valueKey] of [['useFixedTabWidth', 'fixedTabWidth'], ['ytDlpPreloadEnabled', 'ytDlpPreloadCount']]) {
+    for (const [switchKey, valueKey] of [
+      ['useFixedTabWidth', 'fixedTabWidth'],
+      ['ytDlpPreloadEnabled', 'ytDlpPreloadCount'],
+      ...(phoneMiniPlayerControlsFromSwitch ? [['compactMobileMiniPlayer', 'phoneMiniPlayerControls']] : []),
+    ]) {
       if (Object.hasOwn(updatedAt, switchKey) && updatedAt[switchKey] > (updatedAt[valueKey] ?? -Infinity)) {
         carried[valueKey] = updatedAt[switchKey]
+      }
+    }
+    // Profiles' own settings keep their edit times under <profile settings ID>/<setting ID>.
+    for (const [name, editedAt] of Object.entries(updatedAt)) {
+      if (!name.startsWith('profileSettings-')) continue
+      for (const [from, to] of PROFILE_SETTING_REPLACEMENTS) {
+        if (!name.endsWith('/' + from)) continue
+        const replacement = name.slice(0, -from.length) + to
+        if (!Object.hasOwn(updatedAt, replacement)) carried[replacement] = editedAt
       }
     }
     if (Object.keys(carried).length > 0) {

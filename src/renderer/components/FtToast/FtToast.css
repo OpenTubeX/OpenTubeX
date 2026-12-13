@@ -388,11 +388,13 @@
   flex-shrink: 0;
   gap: 12px;
 
-  /* Include padding in the viewport limit, but let messages use the available
-     width before wrapping. Intrinsic sizing also follows message updates and
-     window resizing without depending on the clipped stack slot's width. */
+  /* Include padding in the viewport limit, and let messages use the available
+     width up to a readable line length before wrapping, so a long message such
+     as a server error page cannot stretch a toast across the whole window.
+     Intrinsic sizing also follows message updates and window resizing without
+     depending on the clipped stack slot's width. */
   box-sizing: border-box;
-  max-inline-size: calc(100vi - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px));
+  max-inline-size: min(720px, calc(100vi - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px)));
   inline-size: max-content;
   padding-block: 12px;
   padding-inline: 18px;
@@ -411,18 +413,18 @@
 }
 
 .toast-holder .toast {
-  max-inline-size: calc(100vi - var(--offset-left) - var(--offset-right));
+  max-inline-size: min(720px, calc(100vi - var(--offset-left) - var(--offset-right)));
 }
 
 /* Android WebViews before Chrome 108 lack viewport-relative logical units */
 /* stylelint-disable liberty/use-logical-spec -- vw is the fallback for engines without vi */
 @supports not (inline-size: 1vi) {
   :is(.toast-holder, .progress-toast-holder) .toast {
-    max-inline-size: calc(100vw - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px));
+    max-inline-size: min(720px, calc(100vw - 60px - var(--left-tab-bar-offset, 0px) - var(--right-tab-bar-offset, 0px)));
   }
 
   .toast-holder .toast {
-    max-inline-size: calc(100vw - var(--offset-left) - var(--offset-right));
+    max-inline-size: min(720px, calc(100vw - var(--offset-left) - var(--offset-right)));
   }
 }
 /* stylelint-enable liberty/use-logical-spec */
@@ -591,6 +593,9 @@
 }
 
 :is(.toast-holder, .progress-toast-holder) .toast.persistent {
+  /* Progress toasts have no actions to wrap, so long messages wrap beside the
+     icon instead of dropping below it */
+  flex-wrap: nowrap;
   cursor: progress;
   pointer-events: none;
 }
@@ -639,6 +644,15 @@
 :is(.toast-holder, .progress-toast-holder) .message {
   min-inline-size: 0;
   margin: 0;
+}
+
+/* A long unbroken word, such as a playlist name, ends in an ellipsis at the
+   toast's edge. Sonner's rows break such words for queued toasts, but breaking
+   them here would stack the message letter by letter once wide tab bars leave
+   a narrow window almost no room. */
+.progress-toast-holder .message {
+  overflow-x: clip;
+  text-overflow: ellipsis;
 }
 
 /* Sonner holds a toast's timer while the pointer is over the stack, the stack
@@ -859,6 +873,12 @@
   inset-block-end: calc(var(--bottom-tab-bar-height) + var(--connection-navigation-inset, 0px) + var(--connection-progress-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
+/* Overlay layouts below pad the holder over the safe area; give it the
+   banner's surface so that padding is opaque too. */
+.connection-status-holder:has(> .connectionStatus) {
+  background-color: var(--side-nav-color);
+}
+
 :root.appConnectionStatus body {
   --connection-status-space: calc(var(--connection-status-height, 0px) + var(--connection-progress-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 
@@ -909,7 +929,13 @@
 :root.appSettingsMaximized body .connection-status-holder,
 :root.appPlayerFullWindow body .connection-status-holder {
   inset-inline: 0;
-  inset-block-end: calc(var(--connection-progress-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+
+  /* Settings and the full-window player end above the banner and the safe
+     area, so the banner's surface fills the safe area down to the window
+     edge instead of letting the page behind show through below it. Padding
+     keeps the measured content height the banner's own. */
+  inset-block-end: var(--connection-progress-inset, 0);
+  padding-block-end: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
   transform: none;
 }
 
@@ -917,4 +943,10 @@
    (z-index: 201) instead of floating over their content. */
 :root.appPromptOpen body .connection-status-holder {
   z-index: 200;
+}
+
+/* The tutorial dims the whole window too (z-index: 1001), and its card can
+   reach the bottom edge on phones. */
+:root.appTutorialOverlayOpen body .connection-status-holder {
+  z-index: 1000;
 }

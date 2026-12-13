@@ -82,6 +82,11 @@
   inline-size: 130px;
 }
 
+/* The mark at the full logo's height. */
+.previewLogoIcon {
+  inline-size: 38px;
+}
+
 .previewSearch {
   align-items: center;
   background-color: var(--search-bar-color);

@@ -8,8 +8,8 @@ import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import test from 'node:test'
 import { Arch, build, Platform } from 'electron-builder'
-import config from '../../_scripts/ebuilder.config.mjs'
-import { prepareWindowsInstallerTranslations } from '../../_scripts/windowsInstallerTranslations.mjs'
+import config from '../../_scripts/build/ebuilder.config.mjs'
+import { prepareWindowsInstallerTranslations } from '../../_scripts/windows/installerTranslations.mjs'
 
 const exec = promisify(execFile)
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))

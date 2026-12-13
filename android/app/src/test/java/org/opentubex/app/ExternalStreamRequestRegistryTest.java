@@ -135,10 +135,14 @@ public class ExternalStreamRequestRegistryTest {
         ExternalStreamRequestRegistry registry = new ExternalStreamRequestRegistry();
         JSONArray formats = new JSONArray().put(new JSONObject()
             .put("url", "https://cdn.media.example/video.mp4").put("protocol", "https"));
-        registry.register(formats, "media.example\tFALSE\t/\tFALSE\t0\tsession\thost-only\n");
+        // Only streams without cookies, which stay in memory, have metadata a later session may reuse
+        assertFalse(registry.register(formats, "media.example\tFALSE\t/\tFALSE\t0\tsession\thost-only\n"));
         assertNull(registry.headersFor(new URL("https://cdn.media.example/video.mp4")).get("Cookie"));
 
-        registry.register(formats, ".media.example\tTRUE\t/\tFALSE\t0\tsession\tall-hosts\n");
+        assertTrue(registry.register(formats, ".media.example\tTRUE\t/\tFALSE\t0\tsession\tall-hosts\n"));
+        assertEquals("session=all-hosts", registry.headersFor(new URL("https://cdn.media.example/video.mp4")).get("Cookie"));
+        // Registering the headers of reused metadata keeps the cookies of the current session
+        registry.registerHeaders(formats);
         assertEquals("session=all-hosts", registry.headersFor(new URL("https://cdn.media.example/video.mp4")).get("Cookie"));
     }
 

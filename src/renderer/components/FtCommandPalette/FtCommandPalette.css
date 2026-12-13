@@ -41,6 +41,7 @@
   will-change: transform;
   background-color: var(--card-bg-color);
   background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
   border: 1px solid var(--divider-color);
   border-radius: var(--shape-corner-medium);
   box-shadow: 0 24px 64px rgb(0 0 0 / 50%);

@@ -3,7 +3,13 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { getVisionOsStreamsFallbackReason, isVisionOsStreamUrl } from '../../src/renderer/helpers/api/visionos-streams.js'
+import {
+  VISIONOS_STREAMS_RETRY_DELAY_MS,
+  getVisionOsStreamsFallbackReason,
+  isVisionOsStreamUrl,
+  isVisionOsStreamsEnabled,
+  recordVisionOsStreamsRefusal
+} from '../../src/renderer/helpers/api/visionos-streams.js'
 
 const playable = {
   playabilityStatus: { status: 'OK' },
@@ -35,6 +41,29 @@ test('recognizes visionOS stream URLs', () => {
   assert.equal(isVisionOsStreamUrl('https://rr1---sn-test.googlevideo.com/videoplayback?itag=137&c=WEB'), false)
   assert.equal(isVisionOsStreamUrl('https://example.com/videoplayback?c=VISIONOS'), false)
   assert.equal(isVisionOsStreamUrl(undefined), false)
+})
+
+test('a refused video only plays itself through the WEB streams, until a second one turns them on for all', t => {
+  const items = new Map()
+  globalThis.sessionStorage = {
+    getItem: key => items.get(key) ?? null,
+    setItem: (key, value) => items.set(key, String(value)),
+    removeItem: key => items.delete(key)
+  }
+  t.after(() => { delete globalThis.sessionStorage })
+  t.mock.method(console, 'warn', () => {})
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
+
+  assert.equal(recordVisionOsStreamsRefusal('oddVideo001', 'refused'), false)
+  assert.equal(isVisionOsStreamsEnabled('oddVideo001'), false)
+  assert.equal(isVisionOsStreamsEnabled('otherVideo1'), true)
+
+  t.mock.timers.tick(VISIONOS_STREAMS_RETRY_DELAY_MS - 1)
+  assert.equal(recordVisionOsStreamsRefusal('oddVideo002', 'refused'), true)
+  assert.equal(isVisionOsStreamsEnabled('otherVideo1'), false)
+
+  t.mock.timers.tick(VISIONOS_STREAMS_RETRY_DELAY_MS)
+  assert.equal(isVisionOsStreamsEnabled('otherVideo1'), true)
 })
 
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')

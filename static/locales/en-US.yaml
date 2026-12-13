@@ -14,6 +14,14 @@ Color Picker:
   Invalid Color: Enter a valid hex color
   Clipboard Unavailable: Clipboard unavailable
   Saturation and Brightness: Saturation and brightness
+Date Picker:
+  Choose Month: Choose month and year
+  Previous Month: Previous month
+  Next Month: Next month
+  Previous Year: Previous year
+  Next Year: Next year
+  Today: Today
+  Clear: Clear
 
 # Webkit Menu Bar
 File: File
@@ -77,11 +85,11 @@ Restart Confirmation:
 Older Version Changes:
   Title: Changes from an older version
   Message: Changes you made in an older version of OpenTubeX were applied to your library.
-  Detail: If an item was changed in both versions, the change from the older version was kept. A backup of your library from before is in your profile folder.
+  Backup: Each part of your library that changed was backed up to your profile folder first.
 Library Format Changed:
   Title: Library moved to a new format
   Message: Your library now uses a new storage format.
-  Detail: Older versions of OpenTubeX can still open your library, but they show it as it was before this update. Changes you make in an older version are added back when you return to this version.
+  Older Versions: Older versions of OpenTubeX can open your library as it was before this update until you start this version again. Their copy is then deleted to free up space.
 Close Window Confirmation:
   Title: Close window?
   Message: This window contains {count} tabs. Are you sure you want to close it?
@@ -337,6 +345,7 @@ Home Page:
   Hide saved videos description: "Saved videos still shape your recommendations."
   Hide music: "Hide music"
   Hide music description: "Hides songs and music videos, including those YouTube suggests because of your YouTube Music listening."
+  Hide music in recommendations description: "Hides songs and music videos. Music you watched or saved no longer shapes your recommendations."
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
@@ -779,6 +788,7 @@ Removed Videos:
 History:
   From Date: 'From'
   To Date: 'To'
+  Any Date: 'Any date'
   Channel Filter: 'Channel'
   All Channels: 'All channels'
   Clear Filters: 'Clear filters'
@@ -920,6 +930,17 @@ Settings:
     Quick Bookmark: "Quick bookmark"
     Availability Hint: "Actions only appear on videos they apply to."
     Disabled: "(disabled)"
+  Mini Player Controls:
+    Title: "Mini player"
+    Customize: "Customize mini player"
+    Add Button: "Add button"
+    Play and Pause: "Play and pause"
+    Video Title: "Video title"
+    Title and Channel: "Title and channel"
+    Desktop Hint: "The buttons appear in this order at the bottom of the mini player."
+    Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
+    Desktop Mini Player: "Desktop mini player"
+    Mobile Mini Player: "Mobile mini player"
   Subscription Tabs:
     Title: "Subscription tabs"
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
@@ -1048,6 +1069,9 @@ Settings:
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?
   General Settings:
+    Open Profile List First:
+      Label: Open the profile list first
+      Description: Right-click or press and hold the profile icon to open quick settings.
     Sections:
       Startup and Tabs: "Startup and tabs"
       Language and Region: "Language and region"
@@ -1099,6 +1123,11 @@ Settings:
       All Labels: Show all
       Current Page Label: Current page only
       No Labels: Hide (compact bar)
+      Phone History Buttons:
+        Phone History Buttons: Back and forward buttons
+        Hidden: Hidden
+        Forward Only: Forward only
+        Back and Forward: Back and forward
       Show Active Subscriptions: Show active subscriptions in sidebar
       Navigation: Navigation
       Customize Navigation: Customize navigation
@@ -1225,7 +1254,9 @@ Settings:
       End: End
       Hidden: Hidden
       Blur: Blur
-    Show Thumbnail Previews: Show thumbnail previews
+    Thumbnail Previews: Thumbnail previews
+    Animated Previews: Animated previews
+    Play Videos: Play videos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Extra button on thumbnails"
       None: None
@@ -1300,7 +1331,6 @@ Settings:
       Tab Loading Indicator: "Tab loading style"
       Bar: Bar
       Dot: Dot (classic)
-    Compact Mobile Mini Player: "Compact mobile mini player"
     Always Show Mobile Search Bar: "Always show mobile search bar"
     Theme Settings: Theme
     Theme and Colors: Theme and colors
@@ -1744,6 +1774,7 @@ Settings:
     Scroll Volume Over Video Player: "Scroll volume over video player"
     Scroll Playback Rate Over Video Player: "Scroll playback rate over video player"
     Skip by Scrolling Over Video Player: "Skip by scrolling over video player"
+    Navigation Keys Follow Focus: Navigation keys follow focus
     Multiply Seek Interval by Playback Rate: "Skip farther at higher speeds"
     Display Play Button In Video Player: "Display play button in video player"
     Enter Fullscreen on Display Rotate: Enter fullscreen when the screen rotates to landscape
@@ -1806,6 +1837,7 @@ Settings:
     Max Video Playback Rate: "Maximum playback speed"
     Parallel Segment Loading: "Parallel segment loading"
     Video Playback Rate Interval: "Playback speed steps"
+    Video Volume Interval: "Volume steps"
     Default Media Format:
       Default Media Format: "Default media format"
       Dash Formats: "Adaptive (DASH)"
@@ -2113,6 +2145,11 @@ Settings:
     Clear Download History Confirmation: Clear all finished download records?
     Download Files Stay On Disk: Downloaded files will stay on disk, but they will no longer appear on the Downloads page.
     Clear Records: Clear records
+    Unfinished Downloads: Unfinished downloads
+    Unfinished Downloads Description: Partial files of queued, paused, running, and failed downloads. Failed downloads keep theirs so a retry can continue where it stopped.
+    Delete Partial Files: Delete partial files
+    Delete Partial Files Confirmation: Delete the partial files of failed downloads?
+    Delete Partial Files Effect: Failed downloads stay on the Downloads page and start over when you retry them. Queued, paused, and running downloads keep their files.
     Replaceable Caches: "Temporary data"
     Application Caches: Application caches
     Browser Caches: Browser caches
@@ -2122,6 +2159,9 @@ Settings:
     Included In App Data: Included in app data above
     Browser Runtime Data: Browser runtime data
     Browser Runtime Data Hint: Chromium’s session and local storage, cookies, privacy and network state, and crash files.
+    Download Tools: Download tools
+    Download Tools Hint: yt-dlp, Python, and FFmpeg, which downloads and yt-dlp playback need. OpenTubeX unpacks them from the app.
+    WebView Data Hint: The WebView’s databases, local storage, and cookies, including the subscription cache.
     Subscription Feed Cache: Subscription and feed cache
     Subscription Feed Cache Description: Stores fetched subscription videos, Shorts, live streams, and posts. OpenTubeX recreates it on the next feed refresh.
     Clear Subscription Feed Cache: Clear subscription and feed cache
@@ -2175,6 +2215,8 @@ Settings:
     Other User Data: Other user data
     Other Profile Files: Other profile files
     Other Profile Files Hint: Backups, temporary files, and profile entries OpenTubeX does not recognize yet.
+    Other App Files: Other app files
+    Other App Files Hint: App preferences, background refresh results, and other files OpenTubeX does not list separately.
     Subscriptions And Profiles: Subscriptions and profiles
     Subscriptions And Profiles Description: Stores subscribed channels, profile names, and profile membership.
     Subscriptions And Profiles Effect: All subscriptions and extra profiles will be deleted permanently. Feed cache data will also be cleared.
@@ -2198,6 +2240,8 @@ Settings:
       Other Platforms: "Other platforms"
       Enable Twitch Page: "Enable Twitch page"
       Notify When Live: "Notify when followed Twitch channels go live"
+      PeerTube Search Server: "PeerTube search server"
+      Invalid PeerTube Search Server: "Enter the address of a PeerTube instance or search index."
       Auto Refresh Interval: "Other platforms auto refresh interval"
     Show New Content Indicators: "Show new content indicators"
     Pin Header While Scrolling: "Pin page header while scrolling"
@@ -2220,6 +2264,7 @@ Settings:
     Faster Subscription Refresh: "Faster subscription refresh"
     Save Channel Data: "Save channel data"
     Index Subscribed Channels: "Save subscribed channels in the background"
+    Index Subscribed Channels Progress: "Channels fully saved: {saved} of {total}"
     Notify About Inactive Channels: "Notify about channels without uploads"
     Show Collaborations From Other Channels: "Show collaborations from other channels"
     'Limit the number of videos displayed for each channel': 'Limit the number of videos displayed for each channel'
@@ -2846,6 +2891,8 @@ Tutorial:
     Title: Keep pages open in tabs
     Description: Open several pages at once without losing your place.
   Profile Menu:
+    Gamepad Description: On the profile icon, press {profiles} to switch profiles or {settings} for quick settings, downloads, and all settings.
+    Profile First Description: Select the profile icon to switch profiles. Right-click or press and hold it for quick settings, downloads and all settings.
     Title: Settings and profiles
     Description: Your profile menu holds quick settings, downloads, and all other settings. Right-click it to switch profiles.
     Touch Description: Your profile menu holds quick settings, downloads, and all other settings. Tap and hold it to switch profiles.
@@ -3148,6 +3195,7 @@ Video:
   PaidContent: 'This video requires payment to watch.'
   PaidContentRegionRestricted: 'This video requires payment to watch, and YouTube does not offer it in your country.'
   PaidContentAvailableIn: 'This video requires payment to watch, and YouTube only offers it in {countries}.'
+  PaidContentTrailer: "You're watching the trailer"
   Configure Restricted Playback Cookies Hint: "Configure cookies in Settings → Advanced → External software → yt-dlp cookies."
   Try With Configured Cookies: Try with configured cookies
   Restricted Playback Authentication Failed Template: 'yt-dlp could not access this video with the configured cookies: {error}'
@@ -3470,8 +3518,6 @@ Video:
     You appear to be offline: You appear to be offline.
     Playback will resume automatically when your connection comes back: Playback will resume automatically when your connection comes back.
     Scroll Mini Player:
-      Collapse Controls: "Collapse controls"
-      Expand Controls: "Expand controls"
       Back to Top: Back to top
       Return to Video Tab: Return to video tab
       Hide: Hide mini player
@@ -3968,7 +4014,7 @@ Tooltips:
     Earn Channel Points: "Reports the livestream you watch to Twitch every minute, except in incognito tabs, to earn channel points, keep streaks, and claim bonuses."
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
-    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
+    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when one of yours gets a creator's heart or reaches 1, 10, 100, or more likes. A comment stays watched until 30 days pass without new replies, hearts, likes, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Preferred Video Codec: |
       Auto prefers codecs that your device can decode in hardware.
       AV1: the best quality for the least data, but not every video has it. Without hardware decoding, it can drain the battery or drop frames.
@@ -4005,7 +4051,7 @@ Tooltips:
       respond.
     Thumbnail Preference: All thumbnails throughout OpenTubeX will be replaced with
       a frame of the video, blurred or hidden instead of the default thumbnail.
-    Show Thumbnail Previews: Show animated previews when hovering over video thumbnails.
+    Thumbnail Previews: Hover over a thumbnail to preview the video. Previews play muted and stay out of your watch history.
     Startup Behavior: |
       Choose what OpenTubeX does when it starts.
       Load all tabs restores every saved tab immediately, but background tabs will not autoplay videos.
@@ -4047,6 +4093,7 @@ Tooltips:
       the playback rate. Press and hold the Control key (Command Key on Mac) and left click the mouse
       to quickly return to the default playback rate (1x unless it has been changed in the settings).
     Skip by Scrolling Over Video Player: Use the scroll wheel to skip through the video, MPV style.
+    Navigation Keys Follow Focus: Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again.
     Multiply Seek Interval by Playback Rate: When enabled, seek intervals (arrow keys and J/L) are multiplied by the current playback rate. When disabled, seek intervals remain constant regardless of playback rate.
     Show Playback Rate Adjusted Timestamp: When enabled and playback speed differs from 1x, the player shows playback-rate-adjusted timestamps in parentheses after the normal timestamp display.
     Use YouTube-style Shorts: Displays Shorts in a portrait grid on subscription and channel pages and uses the YouTube-style Shorts player.
@@ -4057,6 +4104,7 @@ Tooltips:
     Enable Seek History: Remembers where you jumped from in each video until the app closes. Shows the Seek history list in the player's settings menu and enables its keyboard shortcuts.
     Pause on Stream Recovery: "When the video stream fails and the player reloads it or switches to another format or engine, pause playback and keep the error at the top of the player until you dismiss it. When disabled, playback continues and the error appears briefly as a notification."
     Pause When Muted: Pauses the video when you mute it or turn its volume down to 0, and resumes it when you turn the volume back up. On Android and iOS, this also applies to the device's media volume.
+    Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
     Rewind on Resume: Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off.
     Minimum Pause Before Rewinding: Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause.
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.
@@ -4148,6 +4196,7 @@ Tooltips:
     RSS Feeds Auto Refresh Interval: How often OpenTubeX automatically refreshes your RSS feeds while the app is open.
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
     Enable Twitch Page: "Adds a Twitch page to the navigation and command palette for browsing categories and live channels and searching Twitch."
+    PeerTube Search Server: "The PeerTube instance or search index that searches PeerTube for you, such as the instance you use. Leave it empty to search with SepiaSearch, the search index across instances."
     Twitch Notify When Live: "Notifies you when a followed Twitch channel goes live. Checks every few minutes while open, and while closed if background refreshes are on."
     Refresh Subscriptions While App Is Closed: "Refreshes feeds in the background. On desktop, OpenTubeX stays in the system tray until you quit; on Android, the system decides when."
     Notify About New Uploads: "Shows system notifications on this device for channels whose notifications you turned on in their subscription settings. OpenTubeX checks for new content when subscriptions refresh, so choose an auto refresh interval. To be notified while the app is closed, also enable refreshing while the app is closed."
@@ -4502,6 +4551,36 @@ Downloads:
   Folder Required: Choose a download folder to enable downloads.
   System Downloads Folder: System Downloads Folder
   Processing: Processing…
+  Activity:
+    Setting Up Tools: Setting up yt-dlp and FFmpeg…
+    Fetching Info: Fetching video info…
+    Solving Challenge: Solving YouTube's challenge…
+    Retrying: Retrying after an error (attempt {attempt})…
+    Waiting: Waiting {seconds} second… | Waiting {seconds} seconds…
+    Downloading Video: Downloading video
+    Downloading Audio: Downloading audio
+    Merging: Merging video and audio…
+    Converting Audio: Converting audio…
+    Converting Video: Converting video…
+    Embedding Subtitles: Embedding subtitles…
+    Embedding Cover Art: Embedding cover art…
+    Adding Metadata: Adding metadata…
+    Fetching Segments: Fetching SponsorBlock segments…
+    Removing Segments: Removing segments…
+    Splitting Chapters: Splitting into chapters…
+    Converting Subtitles: Converting subtitles…
+    Converting Cover Art: Converting cover art…
+    Joining Files: Joining files…
+    Moving Files: Moving files…
+    Saving: Saving to the download folder…
+    Fixing File: Fixing the media file…
+  Log:
+    Show: Show yt-dlp log
+    Title: yt-dlp log
+    Loading: Loading the log…
+    Empty: yt-dlp has not printed anything yet.
+    Unavailable: This log is no longer available. OpenTubeX keeps logs only until it closes.
+    Copied: Log copied
   Queued: Queued
   Queued Position: 'Queued, position {position}'
   Waiting for Unmetered Network: Waiting for an unmetered network
@@ -4773,6 +4852,7 @@ YouTube Account:
   Reply Posted: "Reply posted"
   "{author} replied to your comment": "{author} replied to your comment"
   "{author} hearted your comment": "{author} hearted your comment"
+  Your comment got {count} likes: "Your comment got {count} like | Your comment got {count} likes"
   Comment Failed: "Could not post the comment: {error}"
   Delete Comment: "Delete comment"
   Delete Comment Confirmation: "Delete your comment from YouTube?"

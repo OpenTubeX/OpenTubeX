@@ -408,7 +408,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['_scripts/*.js'],
+    files: ['_scripts/**/*.js'],
     languageOptions: {
       globals: globals.node,
       ecmaVersion: 'latest',
@@ -502,7 +502,7 @@ export default defineConfig([
   },
   {
     // The renderer also runs in Android WebViews from MIN_CHROME_VERSION in
-    // _scripts/minimizers.js (Chrome 111). The bundler lowers syntax, not
+    // _scripts/rspack/minimizers.js (Chrome 111). The bundler lowers syntax, not
     // built-ins, so newer ones need feature detection or a polyfill in
     // src/renderer/helpers/polyfills.js.
     name: 'webview-built-ins',
@@ -555,7 +555,7 @@ export default defineConfig([
   {
     // The main process, preload and shared modules have no import cycles; keep
     // it that way. The renderer still has some, so it is not checked yet.
-    // _scripts/ProcessBoundaryPlugin.js keeps renderer-only code out of them.
+    // _scripts/rspack/ProcessBoundaryPlugin.js keeps renderer-only code out of them.
     name: 'process-boundaries',
     files: ['src/main/**/*.js', 'src/preload/**/*.js', 'src/datastores/**/*.js', 'src/*.js'],
     rules: {

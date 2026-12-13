@@ -200,8 +200,8 @@ test('stable releases build only production APKs and sort between nightlies by v
     assert.ok(!nightlyInvocations[0].includes('-Plite'))
     assert.ok(nightlyInvocations[1].includes('-Plite'))
     assert.equal(await readFile(join(directory, 'packaging.log'), 'utf8'),
-      '_scripts/android_apks.py android/app/build/outputs/apk/nightly android-apks --wasm-dir build/android-wasm/out\n' +
-      '_scripts/android_apks.py android/app/build/outputs/apk/nightly android-lite-apks --lite --wasm-dir build/android-wasm/out\n')
+      '_scripts/android/apks.py android/app/build/outputs/apk/nightly android-apks --wasm-dir build/android-wasm/out\n' +
+      '_scripts/android/apks.py android/app/build/outputs/apk/nightly android-lite-apks --lite --wasm-dir build/android-wasm/out\n')
     assert.ok(commitCount === 12345 ? nightlyCode < stableCode : nightlyCode > stableCode,
       'Stable promotion must update the same-commit nightly and accept the next nightly update')
   }
@@ -210,10 +210,10 @@ test('stable releases build only production APKs and sort between nightlies by v
 test('official nightlies require the private nightly signing key', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'android-nightly-signing-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
-  await mkdir(join(directory, '_scripts'))
-  await writeFile(join(directory, '_scripts/sign-nightly-apks.sh'),
+  await mkdir(join(directory, '_scripts/android'), { recursive: true })
+  await writeFile(join(directory, '_scripts/android/sign-nightly-apks.sh'),
     '#!/bin/sh\nprintf "%s %s\\n" "$(cat "$ANDROID_NIGHTLY_KEYSTORE")" "$*" > signing.log\n')
-  await chmod(join(directory, '_scripts/sign-nightly-apks.sh'), 0o755)
+  await chmod(join(directory, '_scripts/android/sign-nightly-apks.sh'), 0o755)
   for (const name of ['android-apks', 'android-lite-apks']) {
     await mkdir(join(directory, name))
     await writeFile(join(directory, name, `${name}.apk`), '')

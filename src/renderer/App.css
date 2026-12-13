@@ -35,6 +35,16 @@
   src: url('assets/font/libron/Libron-BoldItalic.woff2') format('woff2');
 }
 
+:global(.thumbnailPlayback) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  background-color: #000;
+  pointer-events: none;
+}
+
 /* Accept control taps without waiting for a double tap, while retaining
    scrolling and pinch zoom. Gesture-specific rules override this default. */
 :global(:where(
@@ -112,8 +122,10 @@
   --desktop-nav-rail-width: calc(104px * max(1, var(--font-scale, 1)));
   --tab-bar-inline-padding: 4px;
   --app-safe-area-inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0));
-  --mobile-nav-reveal-transition: transform var(--motion-default-effects);
-  --mobile-nav-hide-transition: transform var(--motion-fast-effects);
+  --mobile-nav-reveal-motion: var(--motion-default-effects);
+  --mobile-nav-hide-motion: var(--motion-fast-effects);
+  --mobile-nav-reveal-transition: transform var(--mobile-nav-reveal-motion);
+  --mobile-nav-hide-transition: transform var(--mobile-nav-hide-motion);
   --top-nav-sticky-offset: calc(var(--app-safe-area-inset-top) + var(--top-nav-height));
 
   /* Main pages share their title position, so it stays in place when switching
@@ -127,6 +139,15 @@
   font-family: var(--app-font-family);
   block-size: 100%;
   padding-block-start: var(--app-safe-area-inset-top);
+}
+
+/* WebViews before Chromium 113 lack the motion tokens' linear() easing, which
+   would invalidate every transition declaration that uses these. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  .app {
+    --mobile-nav-reveal-motion: 280ms cubic-bezier(0.2, 0, 0, 1);
+    --mobile-nav-hide-motion: 220ms cubic-bezier(0.4, 0, 1, 1);
+  }
 }
 
 .app.capacitorTabs {
@@ -842,7 +863,7 @@
 .findbar {
   position: fixed;
   inset-block-start: calc(var(--top-nav-sticky-offset) + 10px);
-  inset-inline-end: 18px;
+  inset-inline-end: calc(var(--safe-area-inset-inline-end) + 18px);
   z-index: 10001;
   display: flex;
   align-items: center;
@@ -1176,8 +1197,8 @@
 
   /* The placeholder names the field, so phones give the icon's room to the query. */
   .findbar {
-    inset-block-start: 12px;
-    inset-inline: 8px;
+    inset-block-start: calc(var(--app-safe-area-inset-top) + 12px);
+    inset-inline: calc(var(--safe-area-inset-inline-start) + 8px) calc(var(--safe-area-inset-inline-end) + 8px);
     inline-size: auto;
     gap: 2px;
     padding-inline-start: 12px;

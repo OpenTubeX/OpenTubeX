@@ -70,7 +70,7 @@ jobs:
         if [[ -n "$number" ]]; then
           gh issue view "$number" --json body --jq .body > "$body"
         fi
-        node _scripts/flakyTestsIssue.mjs "$KIND" "$RUNNER_TEMP/flaky" "$body" "$updated"
+        node _scripts/github/flakyTestsIssue.mjs "$KIND" "$RUNNER_TEMP/flaky" "$body" "$updated"
         [[ -f "$updated" ]] || exit 0
         if [[ -n "$number" ]]; then
           gh issue edit "$number" --body-file "$updated"

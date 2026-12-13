@@ -13,7 +13,7 @@ const serial = process.env.ANDROID_SERIAL
 const sdk = serial?.startsWith('emulator-') ? Number(execFileSync('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk'], { encoding: 'utf8' })) : 0
 
 // Run against a current debug APK on an Android 17 emulator with
-// `_scripts/androidScriptTests.mjs api37`, or forward its WebView socket and
+// `_scripts/android/scriptTests.mjs api37`, or forward its WebView socket and
 // set ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
 test('Android 17 denies LAN sync until consent and retries successfully after a grant', {
   skip: !process.env.ANDROID_CDP_URL || sdk < 37,

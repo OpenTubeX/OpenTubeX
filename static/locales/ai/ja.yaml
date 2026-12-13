@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: 保存済みの動画は引き続きおすすめに反映されます。
   Hide music: "音楽を非表示"
   Hide music description: "YouTube Music での再生履歴をもとに YouTube が提案するものも含め、曲やミュージック ビデオを非表示にします。"
+  Hide music in recommendations description: "曲やミュージック ビデオを非表示にします。視聴または保存した音楽はおすすめに反映されなくなります。"
   Related to: "{title} に関連"
   More from: "{channel} の他の動画"
   Matches interest: "{topic} への興味に一致"
@@ -435,6 +436,7 @@ History:
   All Time: 全期間
   Custom: カスタム
   History Older Than Days Removed: '{days}日より古い視聴履歴を削除しました'
+  Any Date: 指定なし
 Settings:
   Restart Required: '再起動が必要です'
   Experimental Badge: 試験的
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "クイックブックマーク"
     Availability Hint: "アクションは、対象となる動画でのみ表示されます。"
     Disabled: "(無効)"
+  Mini Player Controls:
+    Title: "ミニプレーヤー"
+    Customize: "ミニプレーヤーをカスタマイズ"
+    Add Button: "ボタンを追加"
+    Play and Pause: "再生と一時停止"
+    Video Title: "動画のタイトル"
+    Title and Channel: "タイトルとチャンネル"
+    Desktop Hint: "ボタンはミニプレーヤーの下部にこの順序で表示されます。"
+    Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
+    Desktop Mini Player: "デスクトップのミニプレーヤー"
+    Mobile Mini Player: "モバイルのミニプレーヤー"
   Quick Settings:
     Quick Settings: クイック設定
     Customize Quick Settings: クイック設定をカスタマイズ
@@ -573,6 +586,9 @@ Settings:
       Disk: ディスク
     Label: パフォーマンス
   General Settings:
+    Open Profile List First:
+      Label: 先にプロフィール一覧を開く
+      Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。
     Invidious Instance Username: 'インスタンスのユーザー名'
     Invidious Instance Password: 'インスタンスのパスワード'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: ナビゲーション
       Customize Navigation: ナビゲーションをカスタマイズ
       Add Item: 項目を追加
+      Phone History Buttons:
+        Phone History Buttons: 戻る・進むボタン
+        Hidden: 非表示
+        Forward Only: 進むのみ
+        Back and Forward: 戻ると進む
     Date Format: 日付形式
     Time Format: 時刻形式
     Language Default: 言語の既定値
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: 読める言語
     Playlist View Type:
       Playlist View Type: "プレイリストのレイアウト"
-    Show Thumbnail Previews: サムネイルのプレビューを表示
+    Thumbnail Previews: サムネイルのプレビュー
+    Animated Previews: アニメーションプレビュー
+    Play Videos: 動画を再生
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "サムネイルの追加ボタン"
       None: なし
@@ -802,7 +825,6 @@ Settings:
       Default: "デフォルト"
       Comfortable: "ゆったり"
     Playlist Thumbnail Size: "再生リストのサムネイルサイズ"
-    Compact Mobile Mini Player: "モバイルのミニプレーヤーをコンパクトに表示"
     Always Show Mobile Search Bar: "モバイルの検索バーを常に表示"
     Frosted Glass Player UI: "すりガラス風のプレーヤー UI"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "暗くするだけ"
     Click Scrollbar Track to Scroll: "スクロールバーのクリックでスクロール"
   Player Settings:
+    Navigation Keys Follow Focus: "ナビゲーションキーをフォーカスに追従させる"
+    Video Volume Interval: "音量の変化幅"
     Rewind on Resume: "再開時に巻き戻す"
     Minimum Pause Before Rewinding: "巻き戻しまでの最小一時停止時間"
     Mono Audio: 'モノラル音声'
@@ -1386,6 +1410,11 @@ Settings:
     Clear Download History Confirmation: 完了したダウンロードの記録をすべて消去しますか？
     Download Files Stay On Disk: ダウンロード済みファイルはディスクに残りますが、「ダウンロード」ページには表示されなくなります。
     Clear Records: 記録を消去
+    Unfinished Downloads: 未完了のダウンロード
+    Unfinished Downloads Description: 待機中、一時停止中、実行中、失敗したダウンロードの部分ファイルです。失敗したダウンロードは部分ファイルを保持するため、再試行すると中断したところから再開できます。
+    Delete Partial Files: 部分ファイルを削除
+    Delete Partial Files Confirmation: 失敗したダウンロードの部分ファイルを削除しますか？
+    Delete Partial Files Effect: 失敗したダウンロードは「ダウンロード」ページに残り、再試行すると最初からやり直します。待機中、一時停止中、実行中のダウンロードはファイルを保持します。
     Replaceable Caches: "一時データ"
     Application Caches: アプリのキャッシュ
     Browser Caches: ブラウザーのキャッシュ
@@ -1395,6 +1424,9 @@ Settings:
     Included In App Data: 上に表示されたアプリデータに含まれます
     Browser Runtime Data: ブラウザーの実行時データ
     Browser Runtime Data Hint: Chromiumのセッション、ローカルストレージ、Cookie、プライバシーとネットワークの状態、クラッシュファイルです。
+    Download Tools: ダウンロードツール
+    Download Tools Hint: ダウンロードと yt-dlp での再生に必要な yt-dlp、Python、FFmpeg です。OpenTubeX がアプリから展開します。
+    WebView Data Hint: WebView のデータベース、ローカルストレージ、Cookie（購読キャッシュを含む）です。
     Subscription Feed Cache: 登録チャンネルとフィードのキャッシュ
     Subscription Feed Cache Description: 取得した登録チャンネルの動画、ショート動画、ライブ配信、投稿を保存します。次回フィードを更新するとOpenTubeXが再作成します。
     Clear Subscription Feed Cache: 登録チャンネルとフィードのキャッシュを消去
@@ -1443,6 +1475,8 @@ Settings:
     Other User Data: その他のユーザーデータ
     Other Profile Files: その他のプロフィールファイル
     Other Profile Files Hint: バックアップ、一時ファイル、OpenTubeXがまだ認識できないプロフィール項目です。
+    Other App Files: その他のアプリファイル
+    Other App Files Hint: アプリの設定、バックグラウンド更新の結果、OpenTubeX が個別に表示しないその他のファイルです。
     Subscriptions And Profiles: 登録チャンネルとプロフィール
     Subscriptions And Profiles Description: 登録チャンネル、プロフィール名、プロフィールの所属情報を保存します。
     Subscriptions And Profiles Effect: すべての登録チャンネルと追加プロフィールが完全に削除されます。フィードのキャッシュデータも消去されます。
@@ -1484,6 +1518,8 @@ Settings:
       Other Platforms: 他のプラットフォーム
       Enable Twitch Page: Twitch ページを有効にする
       Notify When Live: フォロー中の Twitch チャンネルが配信を開始したら通知
+      PeerTube Search Server: PeerTube の検索サーバー
+      Invalid PeerTube Search Server: PeerTube インスタンスまたは検索インデックスのアドレスを入力してください。
       Auto Refresh Interval: 他のプラットフォームの自動更新間隔
     Track Removed Videos: 消えた動画を追跡
     Notify About Removed Videos: 消えた動画を通知
@@ -1492,6 +1528,7 @@ Settings:
     Check Older Videos: 古い動画を確認
     Save Channel Data: "チャンネルのデータを保存"
     Index Subscribed Channels: 登録チャンネルをバックグラウンドで保存
+    Index Subscribed Channels Progress: "完全に保存されたチャンネル: {saved} / {total}"
     Notify About Inactive Channels: アップロードのないチャンネルを通知
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
@@ -2035,6 +2072,8 @@ Tutorial:
     Title: ページをタブで開いたままに
     Description: 現在の位置を失うことなく、複数のページを同時に開けます。
   Profile Menu:
+    Gamepad Description: プロフィールアイコンで {profiles} を押すとプロフィールを切り替えられます。{settings} を押すとクイック設定、ダウンロード、すべての設定にアクセスできます。
+    Profile First Description: プロフィールを切り替えるには、プロフィールアイコンを選択します。アイコンを右クリックまたは長押しすると、クイック設定、ダウンロード、すべての設定にアクセスできます。
     Title: 設定とプロファイル
     Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。右クリックするとプロファイルを切り替えられます。
     Touch Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
@@ -2143,6 +2182,7 @@ Video:
   PaidContent: 'この動画の視聴には支払いが必要です。'
   PaidContentRegionRestricted: 'この動画の視聴には支払いが必要ですが、YouTube はお住まいの国でこの動画を提供していません。'
   PaidContentAvailableIn: 'この動画の視聴には支払いが必要です。YouTube がこの動画を提供しているのは {countries} のみです。'
+  PaidContentTrailer: "予告編を再生しています"
   Live videos cannot be marked as watched: 'ライブ配信と公開予定の動画は、終了するまで視聴済みにできません'
   Play in Background: "バックグラウンドで再生"
   Info panel source: '出典: {source}'
@@ -2347,8 +2387,6 @@ Video:
     Hide: 非表示
     Show: 表示
     Scroll Mini Player:
-      Collapse Controls: "操作ボタンを折りたたむ"
-      Expand Controls: "操作ボタンを展開"
       Back to Top: 先頭へ戻る
       Return to Video Tab: 動画タブに戻る
       Hide: ミニプレーヤーを非表示
@@ -2801,7 +2839,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "翻訳のたびに YouTube へリクエストが送信されます。自動で翻訳するとリクエストが大幅に増えるため、YouTube がお使いの接続からのリクエストを一時的に制限する可能性が高くなります。"
     Invidious Instance Credentials: 'インスタンスがユーザー名とパスワードを求める場合にのみ必要です。この端末にのみ保存され、このインスタンスにのみ送信されます。'
-    Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときにもお知らせします。新しい返信やハートがなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
+    Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときや、コメントの高評価が 1、10、100 件以上に達したときにもお知らせします。新しい返信、ハート、高評価がなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
     Built-in Streams: |
       自動では、ほとんどの動画を YouTube の visionOS クライアントで再生します。起動が速く、自動画質に対応しています。ライブ配信や再生できない動画には SABR を使用します。
       SABR のみでは、常に YouTube のウェブクライアントを使用します。起動が遅く、自動画質はありません。
@@ -2827,7 +2865,7 @@ Tooltips:
       「アプリ全体」では、チャンネル名とチャンネルの説明も元の言語で表示します。
       一覧にある動画のタイトルをまとめて取得するなど、要求が多すぎると、
       アプリが一時的に不安定になる場合があります。
-    Show Thumbnail Previews: 動画のサムネイルにポインターを合わせたときにアニメーションプレビューを表示します。
+    Thumbnail Previews: サムネイルにカーソルを合わせると動画をプレビューできます。プレビューは無音で、再生履歴には残りません。
     Startup Behavior: |
       OpenTubeXの起動時の動作を選択します。
       「すべてのタブを読み込む」は保存済みのタブをすぐにすべて復元しますが、バックグラウンドのタブでは動画を自動再生しません。
@@ -2846,6 +2884,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
+    Navigation Keys Follow Focus: "矢印キーなどのナビゲーションキーは、プレーヤーの外（コメントなど）をクリックするまではプレーヤーを操作します。その後は、再びプレーヤーをクリックするまでページをスクロールします。"
+    Video Volume Interval: "上下の矢印キーを押すか、スクロールして音量を変えるたびに音量が上下する量です。"
     Rewind on Resume: "一時停止した動画を再開するときに、この秒数だけ巻き戻して直前の場面をもう一度見られるようにします。0 にするとオフになります。"
     Minimum Pause Before Rewinding: "この時間以上一時停止していた場合にのみ巻き戻します。0 にすると一時停止のたびに巻き戻します。"
     Normalize Loudness: 'ほとんどの動画より音が大きい動画の音量を下げ、動画間で音量が急に変わらないようにします。音が小さい動画の音量はそのままです。内部 API で読み込んだ動画でのみ機能します。'
@@ -2928,6 +2968,7 @@ Tooltips:
     Show Collaborations From Other Channels: "登録チャンネルが、アップロードした別のチャンネルと一緒に制作した動画も表示します。YouTube はこれらをチャンネルのホームタブにしか表示しないため、動画を更新しても確認するのは最大でいくつかのチャンネルだけです。新しいコラボが表示されるまで 1 日以上かかることがあります。そこに表示される最新のコラボだけが見つかり、一部のチャンネルは何も表示せず、公開日はおおよそです。Invidious API では利用できません。"
     Platforms Auto Refresh Interval: アプリを開いている間に OpenTubeX が他のプラットフォームでフォロー中のチャンネルを自動更新する間隔です。
     Enable Twitch Page: "ナビゲーションとコマンドパレットに Twitch ページを追加し、カテゴリーやライブ中のチャンネルの閲覧と Twitch の検索をできるようにします。"
+    PeerTube Search Server: 代わりに PeerTube を検索する PeerTube インスタンスまたは検索インデックス(利用しているインスタンスなど)。空欄にすると、インスタンス横断の検索インデックスである SepiaSearch で検索します。
     Twitch Notify When Live: "フォロー中の Twitch チャンネルが配信を開始すると通知します。開いている間は数分ごとに確認し、バックグラウンド更新が有効なら閉じている間も確認します。"
     Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、以前フィードに表示されたことのある動画だけで、古い動画もときどき確認します。チャンネルごとに、その登録設定でオフにできます。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
     Check Older Videos: 追跡中のチャンネルの最新アップロードに含まれなくなった動画の一部と、一部のチャンネルの総視聴回数をOpenTubeXが確認する頻度です。チャンネルの視聴回数が減ると、そのチャンネルの動画が早めに確認されますが、動画が消えたかどうかは各動画の確認だけで判断します。
@@ -3128,6 +3169,36 @@ Downloads:
   Folder Required: ダウンロードを有効にするにはダウンロードフォルダーを選択してください。
   System Downloads Folder: システムのダウンロードフォルダー
   Processing: 処理中…
+  Activity:
+    Setting Up Tools: 'yt-dlp と FFmpeg をセットアップしています…'
+    Fetching Info: '動画情報を取得しています…'
+    Solving Challenge: 'YouTube のチャレンジを解決しています…'
+    Retrying: 'エラー後に再試行しています（{attempt} 回目）…'
+    Waiting: '{seconds} 秒待機しています…'
+    Downloading Video: '動画をダウンロード中'
+    Downloading Audio: '音声をダウンロード中'
+    Merging: '動画と音声を結合しています…'
+    Converting Audio: '音声を変換しています…'
+    Converting Video: '動画を変換しています…'
+    Embedding Subtitles: '字幕を埋め込んでいます…'
+    Embedding Cover Art: 'カバーアートを埋め込んでいます…'
+    Adding Metadata: 'メタデータを追加しています…'
+    Fetching Segments: 'SponsorBlock セグメントを取得しています…'
+    Removing Segments: 'セグメントを削除しています…'
+    Splitting Chapters: 'チャプターごとに分割しています…'
+    Converting Subtitles: '字幕を変換しています…'
+    Converting Cover Art: 'カバーアートを変換しています…'
+    Joining Files: 'ファイルを結合しています…'
+    Moving Files: 'ファイルを移動しています…'
+    Saving: 'ダウンロードフォルダーに保存しています…'
+    Fixing File: 'メディアファイルを修復しています…'
+  Log:
+    Show: 'yt-dlp ログを表示'
+    Title: 'yt-dlp ログ'
+    Loading: 'ログを読み込んでいます…'
+    Empty: 'yt-dlp はまだ何も出力していません。'
+    Unavailable: 'このログは利用できなくなりました。OpenTubeX はログを終了時まで保持します。'
+    Copied: 'ログをコピーしました'
   Queued: 待機中
   Queued Position: 待機中、{position}番目
   Paused: 一時停止中
@@ -3323,11 +3394,11 @@ Installer:
 Older Version Changes:
   Title: "以前のバージョンでの変更"
   Message: "以前のバージョンの OpenTubeX で行った変更をライブラリに反映しました。"
-  Detail: "両方のバージョンで変更された項目は、以前のバージョンの変更を保持しました。変更前のライブラリのバックアップはプロフィールディレクトリにあります。"
+  Backup: "ライブラリのうち変更された部分は、それぞれ事前にプロフィールディレクトリへバックアップされています。"
 Library Format Changed:
   Title: "ライブラリを新しい形式に移行しました"
   Message: "ライブラリは新しい保存形式を使用するようになりました。"
-  Detail: "以前のバージョンの OpenTubeX でもライブラリを開けますが、この更新前の状態で表示されます。以前のバージョンで行った変更は、このバージョンに戻ったときに追加されます。"
+  Older Versions: "このバージョンを再度起動するまでは、以前のバージョンの OpenTubeX でもこの更新前の状態のライブラリを開けます。その後、容量を空けるためにそのコピーは削除されます。"
 Invidious Fallback Warning: "このリクエストは設定した Invidious インスタンスを経由せず、YouTube に直接接続するため、IP アドレスが公開されます。"
 Automatically unloaded to free memory: "メモリを解放するために自動的にアンロードされました"
 Home Widgets:
@@ -3490,6 +3561,7 @@ YouTube Account:
   Playlist Update Failed: "YouTube で {playlistName} を更新できませんでした: {error}"
   "{author} replied to your comment": "{author} さんがあなたのコメントに返信しました"
   "{author} hearted your comment": "{author} さんがあなたのコメントにハートを付けました"
+  Your comment got {count} likes: "あなたのコメントの高評価が {count} 件になりました"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch を検索"
@@ -3648,6 +3720,14 @@ Emote Picker:
   Search Results: '検索結果'
 Hashtag:
   Load Error: このハッシュタグの動画を読み込めませんでした。
+Date Picker:
+  Choose Month: 年月を選択
+  Previous Month: 前の月
+  Next Month: 次の月
+  Previous Year: 前の年
+  Next Year: 次の年
+  Today: 今日
+  Clear: クリア
 Restart Confirmation:
   Title: 'OpenTubeX を再起動しますか？'
   Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'

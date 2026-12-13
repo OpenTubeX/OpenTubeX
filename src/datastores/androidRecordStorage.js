@@ -8,6 +8,7 @@ export function createAndroidRecordStorage(factory = indexedDB, native = null) {
     return createNativeRecordStorage(native, filename => readShippedRecords(factory, filename), {
       read: filename => readShippedLines(factory, filename),
       remove: (filename, ids) => removeShippedRecords(factory, filename, ids),
+      removeAll: filename => removeShippedCopies(factory, filename),
     })
   }
   const databases = new Map()
@@ -135,8 +136,10 @@ export function createAndroidRecordStorage(factory = indexedDB, native = null) {
       if (!lines.length) return
       return transaction(await database(filename), ['records'], 'readwrite', tx => apply(tx.objectStore('records'), lines))
     },
+    // Deletes the whole database, which frees its space. The next use creates
+    // an empty one, as the shipped NeDB copy is deleted first.
     async unlinkAsync(filename) {
-      return transaction(await database(filename), ['records'], 'readwrite', tx => tx.objectStore('records').clear())
+      await removeShippedCopies(factory, filename)
     },
     async removeDocumentsAsync(filename, ids) {
       return transaction(await database(filename), ['records'], 'readwrite', tx => apply(tx.objectStore('records'), deletions(ids).split('\n')))
@@ -234,6 +237,43 @@ async function removeShippedRecords(factory, filename, ids) {
 }
 
 /**
+ * @param {IDBFactory} factory
+ * @param {string} name
+ */
+function deleteDatabase(factory, name) {
+  return new Promise((resolve, reject) => {
+    const request = factory.deleteDatabase(name)
+    request.onsuccess = () => resolve(undefined)
+    request.onerror = () => reject(request.error)
+    // Another connection is open. The deletion waits for it to close, and so
+    // do later attempts to open the database.
+    request.onblocked = () => resolve(undefined)
+  })
+}
+
+/**
+ * Deletes the WebView copies of a datastore: its NeDB file, then its record
+ * database, which imports the NeDB file again when it is opened without it.
+ * @param {IDBFactory} factory
+ * @param {string} filename
+ */
+async function removeShippedCopies(factory, filename) {
+  const empty = await withExistingDatabase(factory, 'NeDB', async database => {
+    if (!database.objectStoreNames.contains('nedbdata')) return true
+    await write(database, 'nedbdata', store => store.delete(filename))
+    return await new Promise((resolve, reject) => {
+      const tx = database.transaction('nedbdata')
+      const request = tx.objectStore('nedbdata').count()
+      tx.oncomplete = () => resolve(request.result === 0)
+      tx.onabort = () => reject(tx.error)
+    })
+  })
+  // Without its last file, the database only takes up space.
+  if (empty) await deleteDatabase(factory, 'NeDB')
+  await deleteDatabase(factory, `opentubex-records-${filename}`)
+}
+
+/**
  * Every line of the WebView copies that native storage was imported from.
  * @param {IDBFactory} factory
  * @param {string} filename
@@ -281,7 +321,10 @@ function createNativeRecordStorage(native, readLegacy, shipped) {
       await native.appendRecords({ filename, contents })
     },
     async unlinkAsync(filename) {
+      // Its import marker keeps the WebView copies from being imported again,
+      // even when deleting them fails partway.
       await initialize(filename)
+      await shipped.removeAll(filename)
       await native.clearRecords({ filename })
     },
     /** The lines of the WebView copies that older versions still read */

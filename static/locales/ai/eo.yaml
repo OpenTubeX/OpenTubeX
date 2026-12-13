@@ -44,11 +44,11 @@ Close Confirmation:
 Older Version Changes:
   Title: Ŝanĝoj el pli malnova versio
   Message: Ŝanĝoj, kiujn vi faris en pli malnova versio de OpenTubeX, estis aplikitaj al via biblioteko.
-  Detail: Se ero estis ŝanĝita en ambaŭ versioj, la ŝanĝo el la pli malnova versio estis konservita. Savkopio de via antaŭa biblioteko troviĝas en via profila dosierujo.
+  Backup: "Ĉiu ŝanĝita parto de via biblioteko unue estis savkopiita en vian profilan dosierujon."
 Library Format Changed:
   Title: Biblioteko movita al nova formo
   Message: Via biblioteko nun uzas novan konservan formon.
-  Detail: Pli malnovaj versioj de OpenTubeX ankoraŭ povas malfermi vian bibliotekon, sed ili montras ĝin kiel ĝi estis antaŭ ĉi tiu ĝisdatigo. Ŝanĝoj, kiujn vi faras en pli malnova versio, estas realdonitaj kiam vi revenas al ĉi tiu versio.
+  Older Versions: "Pli malnovaj versioj de OpenTubeX povas malfermi vian bibliotekon kiel ĝi estis antaŭ ĉi tiu ĝisdatigo, ĝis vi denove lanĉos ĉi tiun version. Poste ilia kopio estas forigita por liberigi spacon."
 Close Window Confirmation:
   Title: Ĉu fermi fenestron?
   Message: Ĉi tiu fenestro enhavas {count} langetojn. Ĉu vi certas, ke vi volas fermi ĝin?
@@ -214,6 +214,7 @@ Home Page:
   Hide saved videos description: Konservitaj videoj ankoraŭ influas viajn rekomendojn.
   Hide music: "Kaŝi muzikon"
   Hide music description: "Kaŝas kantojn kaj muzikajn videojn, inkluzive de tiuj, kiujn YouTube proponas pro via aŭskultado en YouTube Music."
+  Hide music in recommendations description: "Kaŝas kantojn kaj muzikajn videojn. Muziko, kiun vi spektis aŭ konservis, ne plu influas viajn rekomendojn."
   Related to: Rilata al {title}
   More from: Pli de {channel}
   Matches interest: Kongruas kun via intereso pri {topic}
@@ -492,6 +493,7 @@ History:
   All Time: Ĉiam
   Custom: Laŭmenda
   History Older Than Days Removed: Spekthistorio pli malnova ol 1 tago estis forigita | Spekthistorio pli malnova ol {days} tagoj estis forigita
+  Any Date: Ajna dato
 Settings:
   Restart Required: 'Necesas restartigo'
   Experimental Badge: Eksperimenta
@@ -576,6 +578,17 @@ Settings:
     Quick Bookmark: Rapida legosigno
     Availability Hint: "Agoj aperas nur ĉe videoj, al kiuj ili aplikiĝas."
     Disabled: "(malŝaltita)"
+  Mini Player Controls:
+    Title: Ludileto
+    Customize: Adapti ludileton
+    Add Button: Aldoni butonon
+    Play and Pause: Ludi kaj paŭzi
+    Video Title: Titolo de la video
+    Title and Channel: Titolo kaj kanalo
+    Desktop Hint: La butonoj aperas en ĉi tiu ordo ĉe la malsupro de la ludileto.
+    Mobile Hint: Ŝovu la ludileton supren por reveni al la video, aŭ flanken por ludi la sekvan aŭ antaŭan videon.
+    Desktop Mini Player: Labortabla ludileto
+    Mobile Mini Player: Poŝaparata ludileto
   Quick Settings:
     Quick Settings: Rapidaj agordoj
     Customize Quick Settings: Personecigi rapidajn agordojn
@@ -626,6 +639,9 @@ Settings:
       Disk: disko
     Label: Rendimento
   General Settings:
+    Open Profile List First:
+      Label: Malfermi unue la liston de profiloj
+      Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.
     Invidious Instance Username: 'Uzantnomo de la nodo'
     Invidious Instance Password: 'Pasvorto de la nodo'
     Data Saver Thumbnail Modes:
@@ -678,6 +694,11 @@ Settings:
       Navigation: Navigado
       Customize Navigation: Personecigi navigadon
       Add Item: Aldoni eron
+      Phone History Buttons:
+        Phone History Buttons: Butonoj reen kaj antaŭen
+        Hidden: Kaŝitaj
+        Forward Only: Nur antaŭen
+        Back and Forward: Reen kaj antaŭen
     Mobile Layout:
       Mobile Layout: Poŝaparata aranĝo
       Automatic: Aŭtomata
@@ -765,7 +786,9 @@ Settings:
       Grid Columns: Kradaj kolumnoj
       Playlist Grid Columns: Kradaj kolumnoj de ludlistoj
       Auto: Aŭtomata
-    Show Thumbnail Previews: Montri antaŭrigardojn de bildetoj
+    Thumbnail Previews: Antaŭrigardoj en bildetoj
+    Animated Previews: Movbildaj antaŭrigardoj
+    Play Videos: Ludi filmetojn
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Aldona butono sur bildetoj"
       None: Neniu
@@ -848,7 +871,6 @@ Settings:
       Tab Loading Indicator: Stilo de langeta ŝargado
       Bar: Breto
       Dot: Punkto (klasika)
-    Compact Mobile Mini Player: Kompakta poŝaparata ludileto
     Always Show Mobile Search Bar: Ĉiam montri poŝaparatan serĉobreton
     Move Downloads to App Header: Movi elŝutojn al la kapo de la aplikaĵo
     Move Settings to App Header: Movi agordojn al la kapo de la aplikaĵo
@@ -1039,6 +1061,8 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigaj klavoj sekvas la fokuson"
+    Video Volume Interval: "Laŭtecaj paŝoj"
     Rewind on Resume: "Malantaŭeniri je daŭrigo"
     Minimum Pause Before Rewinding: "Minimuma paŭzo antaŭ malantaŭeniro"
     Sections:
@@ -1439,6 +1463,11 @@ Settings:
     Clear Download History Confirmation: Ĉu viŝi ĉiujn finitajn elŝutajn registrojn?
     Download Files Stay On Disk: Elŝutitaj dosieroj restos sur la disko, sed ili ne plu aperos sur la paĝo de elŝutoj.
     Clear Records: Viŝi registrojn
+    Unfinished Downloads: Nefinitaj elŝutoj
+    Unfinished Downloads Description: Partaj dosieroj de vicigitaj, paŭzigitaj, daŭrantaj kaj malsukcesintaj elŝutoj. Malsukcesintaj elŝutoj konservas siajn, por ke reprovo povu daŭrigi kie ĝi haltis.
+    Delete Partial Files: Forigi partajn dosierojn
+    Delete Partial Files Confirmation: Ĉu forigi la partajn dosierojn de malsukcesintaj elŝutoj?
+    Delete Partial Files Effect: Malsukcesintaj elŝutoj restas sur la paĝo de elŝutoj kaj rekomencas kiam oni reprovas ilin. Vicigitaj, paŭzigitaj kaj kurantaj elŝutoj konservas siajn dosierojn.
     Replaceable Caches: "Provizoraj datumoj"
     Application Caches: Kaŝmemoroj de la aplikaĵo
     Browser Caches: Retumilaj kaŝmemoroj
@@ -1448,6 +1477,9 @@ Settings:
     Included In App Data: Inkluzivita en la supraj datumoj de la aplikaĵo
     Browser Runtime Data: Rultempaj datumoj de la retumilo
     Browser Runtime Data Hint: Seancaj kaj lokaj konservejoj, kuketoj, privatecaj kaj retaj statoj kaj kolapsaj dosieroj de Chromium.
+    Download Tools: Elŝutiloj
+    Download Tools Hint: yt-dlp, Python kaj FFmpeg, kiujn bezonas elŝutoj kaj ludado per yt-dlp. OpenTubeX malpakas ilin el la aplikaĵo.
+    WebView Data Hint: La datumbazoj, loka konservejo kaj kuketoj de WebView, inkluzive de la abona kaŝmemoro.
     Subscription Feed Cache: Kaŝmemoro de abonoj kaj fluoj
     Subscription Feed Cache Description: Konservas venigitajn abonajn videaĵojn, videaĵetojn, tujelsendojn kaj afiŝojn. OpenTubeX rekreas ĝin je la sekva aktualigo de fluoj.
     Clear Subscription Feed Cache: Viŝi kaŝmemoron de abonoj kaj fluoj
@@ -1496,6 +1528,8 @@ Settings:
     Other User Data: Aliaj uzantaj datumoj
     Other Profile Files: Aliaj profilaj dosieroj
     Other Profile Files Hint: Savkopioj, provizoraj dosieroj kaj profilaj eroj, kiujn OpenTubeX ankoraŭ ne rekonas.
+    Other App Files: Aliaj dosieroj de la aplikaĵo
+    Other App Files Hint: Agordoj de la aplikaĵo, rezultoj de fonaj aktualigoj kaj aliaj dosieroj, kiujn OpenTubeX ne listigas aparte.
     Subscriptions And Profiles: Abonoj kaj profiloj
     Subscriptions And Profiles Description: Konservas abonitajn kanalojn, profilnomojn kaj profilan membrecon.
     Subscriptions And Profiles Effect: Ĉiuj abonoj kaj kromaj profiloj estos definitive forigitaj. Datumoj de la flua kaŝmemoro ankaŭ estos viŝitaj.
@@ -1537,6 +1571,8 @@ Settings:
       Other Platforms: Aliaj platformoj
       Enable Twitch Page: Ŝalti la Twitch-paĝon
       Notify When Live: Sciigi kiam sekvataj Twitch-kanaloj komencas rektan elsendon
+      PeerTube Search Server: Serĉservilo de PeerTube
+      Invalid PeerTube Search Server: Enigu la adreson de PeerTube-nodo aŭ serĉindekso.
       Auto Refresh Interval: Intervalo de aŭtomata aktualigo de aliaj platformoj
     Track Removed Videos: Spuri forigitajn videaĵojn
     Notify About Removed Videos: Sciigi pri forigitaj videaĵoj
@@ -1545,6 +1581,7 @@ Settings:
     Check Older Videos: Kontroli pli malnovajn videaĵojn
     Save Channel Data: "Konservi kanalajn datumojn"
     Index Subscribed Channels: Konservi abonatajn kanalojn fone
+    Index Subscribed Channels Progress: "Plene konservitaj kanaloj: {saved} el {total}"
     Notify About Inactive Channels: Sciigi pri kanaloj sen alŝutoj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"
@@ -2092,6 +2129,8 @@ Tutorial:
     Title: Tenu paĝojn malfermitaj en langetoj
     Description: Malfermu plurajn paĝojn samtempe sen perdi vian lokon.
   Profile Menu:
+    Gamepad Description: Ĉe la profila piktogramo, premu {profiles} por ŝanĝi profilon aŭ {settings} por aliri la rapidajn agordojn, elŝutojn kaj ĉiujn agordojn.
+    Profile First Description: Elektu la profilan piktogramon por ŝanĝi profilon. Dekstre alklaku aŭ longe premu ĝin por aliri la rapidajn agordojn, elŝutojn kaj ĉiujn agordojn.
     Title: Agordoj kaj profiloj
     Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Dekstre alklaku ĝin por ŝanĝi profilon.
     Touch Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Tuŝu kaj tenu ĝin por ŝanĝi profilon.
@@ -2200,6 +2239,7 @@ Video:
   PaidContent: 'Necesas pagi por spekti ĉi tiun videon.'
   PaidContentRegionRestricted: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube ne proponas ĝin en via lando.'
   PaidContentAvailableIn: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube proponas ĝin nur en {countries}.'
+  PaidContentTrailer: "Vi spektas la antaŭfilmon"
   Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita
@@ -2446,8 +2486,6 @@ Video:
     Hide: Kaŝi
     Show: Montri
     Scroll Mini Player:
-      Collapse Controls: Faldi regilojn
-      Expand Controls: Malfaldi regilojn
       Back to Top: Reen al la supro
       Return to Video Tab: Reveni al la videaĵa langeto
       Hide: Kaŝi ludileton
@@ -2868,7 +2906,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."
     Invidious Instance Credentials: 'Necesa nur se la nodo petas uzantnomon kaj pasvorton. Ili estas konservataj nur en ĉi tiu aparato kaj sendataj nur al ĉi tiu nodo.'
-    Reply Notifications: "OpenTubeX kontrolas la komentojn, kiujn vi observas, por novaj respondoj. Ĝi ankaŭ sciigas vin, kiam kreinto donas koron al unu el viaj komentoj. Komento restas observata ĝis pasas 30 tagoj sen novaj respondoj, koroj aŭ malfermo de vi. Ĝis 50 komentoj restas observataj, do observi pliajn ĉesigas la observadon de tiuj, kiuj estis neaktivaj plej longe. Observu ajnan komenton per la sonorila butono apud ĝi."
+    Reply Notifications: "OpenTubeX kontrolas la komentojn, kiujn vi observas, por novaj respondoj. Ĝi ankaŭ sciigas vin, kiam kreinto donas koron al unu el viaj komentoj aŭ kiam unu el ili atingas 1, 10, 100 aŭ pli da ŝatoj. Komento restas observata ĝis pasas 30 tagoj sen novaj respondoj, koroj, ŝatoj aŭ malfermo de vi. Ĝis 50 komentoj restas observataj, do observi pliajn ĉesigas la observadon de tiuj, kiuj estis neaktivaj plej longe. Observu ajnan komenton per la sonorila butono apud ĝi."
     Built-in Streams: |
       Aŭtomata ludas la plimulton de videoj per la visionOS-kliento de YouTube, kiu komenciĝas pli rapide kaj subtenas aŭtomatan kvaliton. Rektaj elsendoj kaj videoj, kiujn ĝi ne povas ludi, uzas SABR.
       Nur SABR ĉiam uzas la retan klienton de YouTube, kiu komenciĝas pli malrapide kaj ne havas aŭtomatan kvaliton.
@@ -2894,7 +2932,7 @@ Tooltips:
       Tro multaj petoj, ekzemple venigado de videaĵaj titoloj tra listoj, povas provizore
       malbonigi la fidindecon de la aplikaĵo.
     Always Use Backup Media Server: Fluigas videaĵojn el la rezerva servilo, kiun YouTube nomas, anstataŭ el la asignita, ekzemple kiam la kaŝmemoro de via interreta provizanto ofte estas malrapida. Alie OpenTubeX ŝanĝas nur kiam la asignita servilo ne respondas.
-    Show Thumbnail Previews: Montri movbildajn antaŭrigardojn kiam la kursoro estas super bildetoj de videaĵoj.
+    Thumbnail Previews: Ŝvebigu la montrilon super bildeto por antaŭrigardi la filmeton. Antaŭrigardoj estas silentaj kaj ne aperas en via spektadhistorio.
     Startup Behavior: |
       Elektu kion OpenTubeX faras kiam ĝi startas.
       Ŝargi ĉiujn langetojn tuj restarigas ĉiun konservitan langeton, sed fonaj langetoj ne aŭtomate ludos videaĵojn.
@@ -2913,6 +2951,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigaj klavoj, kiel la sagoklavoj, regas la ludilon ĝis vi klakas ekster ĝi, ekzemple en la komentoj. Poste ili rulumas la paĝon ĝis vi denove klakas la ludilon."
+    Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
     Auto-select Translated Captions: Kiam ŝaltita, la apudskriba butono kaj la fulmoklavo C preferas aŭtomate tradukitan trakon en la preferata apudskriba lingvo, kiam la videaĵo ne provizas kongruan originalan trakon. Tradukitaj trakoj ĉiukaze restas haveblaj en la apudskriba menuo.
@@ -2995,6 +3035,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Ankaŭ montras videojn, kiujn kanaloj abonitaj de vi faris kune kun alia kanalo, kiu alŝutis ilin. YouTube listigas ilin nur en la langeto Hejmo de kanalo, do aktualigo de videoj kontrolas maksimume kelkajn kanalojn, kaj novaj povas aperi nur post tago aŭ pli. Troviĝas nur la plej novaj kunlaboraĵoj montritaj tie, kelkaj kanaloj montras neniun, kaj iliaj publikigaj datoj estas proksimumaj. Ne disponebla kun la API de Invidious."
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
     Enable Twitch Page: "Aldonas Twitch-paĝon al la navigado kaj la komanda paletro por foliumi kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch."
+    PeerTube Search Server: La PeerTube-nodo aŭ serĉindekso, kiu serĉas en PeerTube por vi, ekzemple la nodo, kiun vi uzas. Lasu ĝin malplena por serĉi per SepiaSearch, la serĉindekso tra multaj nodoj.
     Twitch Notify When Live: "Sciigas vin kiam sekvata Twitch-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn dum malfermita, kaj dum fermita, se fonaj aktualigoj estas ŝaltitaj."
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
@@ -3208,6 +3249,36 @@ Downloads:
   Folder Required: Elektu elŝutan dosierujon por ŝalti elŝutojn.
   System Downloads Folder: Sistema elŝuta dosierujo
   Processing: Prilaborado…
+  Activity:
+    Setting Up Tools: 'Pretigado de yt-dlp kaj FFmpeg…'
+    Fetching Info: 'Akirado de videaj informoj…'
+    Solving Challenge: 'Solvado de la defio de YouTube…'
+    Retrying: 'Reprovado post eraro (provo {attempt})…'
+    Waiting: 'Atendado de {seconds} sekundo… | Atendado de {seconds} sekundoj…'
+    Downloading Video: 'Elŝutado de video'
+    Downloading Audio: 'Elŝutado de sono'
+    Merging: 'Kunfandado de video kaj sono…'
+    Converting Audio: 'Konvertado de sono…'
+    Converting Video: 'Konvertado de video…'
+    Embedding Subtitles: 'Enkorpigado de subtekstoj…'
+    Embedding Cover Art: 'Enkorpigado de kovrilbildo…'
+    Adding Metadata: 'Aldonado de metadatenoj…'
+    Fetching Segments: 'Akirado de SponsorBlock-segmentoj…'
+    Removing Segments: 'Forigado de segmentoj…'
+    Splitting Chapters: 'Dividado en ĉapitrojn…'
+    Converting Subtitles: 'Konvertado de subtekstoj…'
+    Converting Cover Art: 'Konvertado de kovrilbildo…'
+    Joining Files: 'Kunigado de dosieroj…'
+    Moving Files: 'Movado de dosieroj…'
+    Saving: 'Konservado en la elŝuta dosierujo…'
+    Fixing File: 'Riparado de la aŭdvida dosiero…'
+  Log:
+    Show: 'Montri la protokolon de yt-dlp'
+    Title: 'Protokolo de yt-dlp'
+    Loading: 'Ŝargado de la protokolo…'
+    Empty: 'yt-dlp ankoraŭ presis nenion.'
+    Unavailable: 'Ĉi tiu protokolo ne plu disponeblas. OpenTubeX konservas protokolojn nur ĝis ĝi fermiĝas.'
+    Copied: 'Protokolo kopiita'
   Queued: Envicigita
   Queued Position: Envicigita, pozicio {position}
   Waiting for Unmetered Network: Atendado de nemezurata reto
@@ -3489,6 +3560,7 @@ YouTube Account:
   Recommendations Failed: "Ne eblis ŝargi viajn YouTube-rekomendojn."
   "{author} replied to your comment": "{author} respondis al via komento"
   "{author} hearted your comment": "{author} donis koron al via komento"
+  Your comment got {count} likes: "Via komento ricevis {count} ŝaton | Via komento ricevis {count} ŝatojn"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Serĉi en Twitch"
@@ -3647,6 +3719,14 @@ Emote Picker:
   Search Results: 'Serĉrezultoj'
 Hashtag:
   Load Error: La videoj de ĉi tiu kradvorto ne povis esti ŝargitaj.
+Date Picker:
+  Choose Month: Elekti monaton kaj jaron
+  Previous Month: Antaŭa monato
+  Next Month: Sekva monato
+  Previous Year: Antaŭa jaro
+  Next Year: Sekva jaro
+  Today: Hodiaŭ
+  Clear: Vakigi
 Restart Confirmation:
   Title: 'Ĉu restartigi OpenTubeX?'
   Message: 'Elŝuto ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX?'

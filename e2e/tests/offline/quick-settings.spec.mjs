@@ -1,6 +1,33 @@
 import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, latestSettings, setWindowSize, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
 import { DEFAULT_QUICK_SETTINGS, normalizeQuickSettings } from '../../../src/renderer/helpers/quickSettings.js'
 
+test('swaps the profile button actions without losing keyboard access to quick settings', async ({ app, page }) => {
+  const trigger = page.locator('.profileTrigger')
+  const profiles = page.getByRole('dialog', { name: 'Profile Select' }).getByRole('listbox')
+  const summary = page.locator('.quickSettingsMenu .profileSummary')
+  await trigger.click({ button: 'right' })
+  await expect(profiles).toBeVisible()
+  await trigger.click()
+
+  const general = await goToSettingsSection(page, 'general')
+  await general.locator('[data-setting-key="openProfileListFirst"] label').click()
+  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).openProfileListFirst).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.settingsWindow')).toBeHidden()
+
+  await trigger.press('Enter')
+  await expect(profiles).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(summary).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+
+  await trigger.click({ button: 'right' })
+  await expect(summary).toBeVisible()
+  await summary.click()
+  await expect(profiles).toBeVisible()
+})
+
 // Mixes selects, sliders and toggles across every common category. Startup
 // replaces these former defaults when they were saved without changes.
 const FORMER_DEFAULT_QUICK_SETTINGS = [
@@ -450,9 +477,10 @@ test.describe('additional quick settings', () => {
         .toHaveText(section)
       if (id === 'defaultPlayback') {
         const slider = control.getByRole('slider')
+        // Playback speed sliders move in 0.05 steps, finer than the speed interval.
         await slider.press('ArrowRight')
-        expected[id] = 1.25
-        await expect(slider).toHaveValue('1.25')
+        expected[id] = 1.05
+        await expect(slider).toHaveValue('1.05')
       } else if (id === 'defaultVideoFormat') {
         await control.getByRole('combobox', { name: new RegExp(`^${label}$`, 'i') }).click()
         await page.getByRole('option', { name: /^Audio only$/i }).click()

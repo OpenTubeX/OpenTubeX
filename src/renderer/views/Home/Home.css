@@ -106,22 +106,38 @@
   gap: 16px;
 }
 
-/* The button shares the title's line, and the description runs below both */
 .homeHeading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  column-gap: 16px;
+  gap: 16px;
   padding-block-start: var(--page-title-offset);
 }
 
 .homeHeading p {
-  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--secondary-text-color);
 }
 
 .homeHeading :deep(.btn) {
-  grid-area: 1 / 2;
-  margin-block: 0;
+  margin: 0;
+  margin-inline-start: auto;
+}
+
+@container route (inline-size <= 760px) {
+  .homeHeading p {
+    display: none;
+  }
+
+  .homeHeading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@container route (inline-size <= 374px) {
+  .homeHeading :deep(.btn) {
+    --button-padding-inline: 8px;
+  }
 }
 
 .sectionHeading :deep(h2) {
@@ -130,7 +146,6 @@
   gap: 10px;
 }
 
-.homeHeading p,
 .sectionCustomizer > p {
   justify-content: center;
   margin-block-start: 8px;
@@ -493,17 +508,6 @@
 }
 
 @media only screen and (width <= 520px) {
-  .homeHeading {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .homeHeading :deep(.btn) {
-    grid-area: auto;
-    justify-self: start;
-    margin-block-start: 16px;
-    margin-inline: 0;
-  }
-
   .statsSummary {
     grid-template-columns: 1fr;
   }

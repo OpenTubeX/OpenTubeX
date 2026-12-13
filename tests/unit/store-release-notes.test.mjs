@@ -12,7 +12,7 @@ import {
   releaseNoteSections,
   releaseNotesText,
   rpmChangelog,
-} from '../../_scripts/storeReleaseNotes.mjs'
+} from '../../_scripts/release/storeReleaseNotes.mjs'
 
 const notes = `## Highlights
 
@@ -134,7 +134,7 @@ test('the converter rejects empty notes and invalid source dates', (t) => {
     const input = join(directory, 'notes.md')
 
     writeFileSync(input, markdown)
-    return spawnSync(process.execPath, ['_scripts/storeReleaseNotes.mjs', format, input], {
+    return spawnSync(process.execPath, ['_scripts/release/storeReleaseNotes.mjs', format, input], {
       encoding: 'utf8',
       env: { ...process.env, ...env },
     })

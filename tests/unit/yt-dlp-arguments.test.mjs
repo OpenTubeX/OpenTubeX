@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
+import { estimateDownloadSize } from '../../src/renderer/helpers/downloadSize.js'
 
 const videoId = 'jNQXAC9IVRw'
 
@@ -243,6 +244,56 @@ test('playback mapping retains alternate audio and live stream timing', () => {
   assert.equal(format.height, null)
 })
 
+test('download estimates combine separate streams and respect the resolution cap and time range', () => {
+  const formats = [
+    { vcodec: 'none', acodec: 'opus', tbr: 128 },
+    { vcodec: 'avc1.4d401e', acodec: 'mp4a.40.2', width: 360, height: 640, filesize: 4000000 },
+    { vcodec: 'avc1.64001f', acodec: 'none', width: 720, height: 1280, filesize_approx: 12000000 },
+    { vcodec: 'vp9', acodec: 'none', width: 720, height: 1280, filesize: 9000000, tbr: 1000 }
+  ].map(mapPlaybackFormat)
+  const info = { duration: 100, formats }
+  const video = { mode: 'video' }
+  assert.equal(estimateDownloadSize(info, video, '480'), 4000000)
+  assert.equal(estimateDownloadSize(info, video, '1080'), 10600000)
+  assert.equal(estimateDownloadSize(info, { ...video, videoCodec: 'h264', startTime: '00:50' }, '720'), 6800000)
+  // With no H.265 stream, yt-dlp picks H.264 before VP9.
+  assert.equal(estimateDownloadSize(info, { ...video, videoCodec: 'h265' }, '720'), 13600000)
+  assert.equal(estimateDownloadSize(info, { mode: 'audio' }, 'opus'), 1600000)
+  assert.equal(estimateDownloadSize({ ...info, isLive: true }, video, ''), null)
+})
+
+test('a video codec preference also prioritizes audio codec over frame rate and channel count', () => {
+  const video = { mode: 'video' }
+  const h264 = { ...video, videoCodec: 'h264' }
+  const stream = { vcodec: 'avc1.64001f', width: 1280, height: 720 }
+  const combined = {
+    formats: [
+      { ...stream, acodec: 'opus', fps: 30, filesize: 10000000 },
+      { ...stream, acodec: 'mp4a.40.2', fps: 60, filesize: 20000000 }
+    ].map(mapPlaybackFormat)
+  }
+  assert.equal(estimateDownloadSize(combined, video, '720'), 20000000)
+  assert.equal(estimateDownloadSize(combined, h264, '720'), 10000000)
+
+  const separate = {
+    formats: [
+      { vcodec: 'none', acodec: 'opus', audio_channels: 2, filesize: 1000000 },
+      { vcodec: 'none', acodec: 'mp4a.40.2', audio_channels: 6, filesize: 2000000 },
+      { ...stream, acodec: 'none', filesize: 12000000 }
+    ].map(mapPlaybackFormat)
+  }
+  assert.equal(estimateDownloadSize(separate, video, '720'), 14000000)
+  assert.equal(estimateDownloadSize(separate, h264, '720'), 13000000)
+})
+
+test('audio extraction from a combined format excludes the video bitrate', () => {
+  const format = mapPlaybackFormat({ vcodec: 'vp9', acodec: 'opus', tbr: 2000, abr: 96, filesize: 25000000 })
+  const info = { duration: 100, formats: [format] }
+  assert.equal(estimateDownloadSize(info, { mode: 'audio' }, ''), 1200000)
+  format.audioBitrate = null
+  assert.equal(estimateDownloadSize(info, { mode: 'audio' }, ''), null)
+})
+
 test('caption mapping separates translated tracks and rejects non-HTTPS URLs', () => {
   const result = mapPlaybackCaptions({
     en: { ext: 'vtt', url: 'https://www.youtube.com/api/timedtext?lang=en', name: 'English' },
@@ -328,7 +379,7 @@ test('download phase hooks keep real downloads enabled and override custom progr
   assert.ok(args.some(arg => arg.startsWith('video:__OPENTUBEX_PREPARING__:')))
   const templates = args.flatMap((arg, index) => arg === '--progress-template' ? [args[index + 1]] : [])
   assert.match(templates.at(-2), /^download:__OPENTUBEX_DOWNLOAD__:%\(progress.status\)s/)
-  assert.equal(templates.at(-1), 'postprocess:__OPENTUBEX_PROCESSING__')
+  assert.equal(templates.at(-1), 'postprocess:__OPENTUBEX_PROCESSING__:%(progress.postprocessor)s\t%(progress.status)s')
 })
 
 test('Android and iOS check custom arguments against the same options as desktop', () => {

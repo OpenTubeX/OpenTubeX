@@ -117,10 +117,27 @@ public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDele
                 }
             }
             let cache = bytes(manager.urls(for: .cachesDirectory, in: .userDomainMask).first)
-            let library = bytes(manager.urls(for: .libraryDirectory, in: .userDomainMask).first)
+            let libraryDirectory = manager.urls(for: .libraryDirectory, in: .userDomainMask).first
+            let library = bytes(libraryDirectory)
             let documents = bytes(manager.urls(for: .documentDirectory, in: .userDomainMask).first)
+            // Parts of the app data that Storage settings shows on their own
+            let staging = manager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+                .appendingPathComponent("yt-dlp-downloads", isDirectory: true)
+            var libraryFiles: [String: Int] = [:]
+            if let directory = try? LibraryDatabase.directory(),
+               let files = try? manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey]) {
+                for file in files {
+                    let values = try? file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+                    if values?.isRegularFile == true { libraryFiles[file.lastPathComponent] = values?.fileSize ?? 0 }
+                }
+            }
             call.resolve(["appDataBytes": max(0, library - cache) + documents,
-                          "cacheBytes": cache])
+                          "cacheBytes": cache,
+                          "unfinishedDownloadBytes": bytes(staging),
+                          // Python and yt-dlp ship inside the app rather than its data.
+                          "downloadToolsBytes": 0,
+                          "webViewDataBytes": bytes(libraryDirectory?.appendingPathComponent("WebKit", isDirectory: true)),
+                          "libraryFiles": libraryFiles])
         }
     }
 

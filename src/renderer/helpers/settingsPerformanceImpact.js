@@ -24,6 +24,7 @@ const SETTING_PERFORMANCE_IMPACTS = new Map([
   // everything is rendered and video is decoded on the CPU
   ['disableHardwareAcceleration', { level: 'high', resources: ['CPU'] }],
 
+  ['thumbnailPreviewMode', { level: 'moderate', resources: ['Network', 'CPU'] }],
   ['useDeArrowTitles', { level: 'moderate', resources: ['Network'] }],
   ['useSponsorBlock', { level: 'moderate', resources: ['Network'] }],
   ['useReturnYouTubeDislikes', { level: 'moderate', resources: ['Network'] }],

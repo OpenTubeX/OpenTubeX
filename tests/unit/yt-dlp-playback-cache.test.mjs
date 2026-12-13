@@ -11,6 +11,7 @@ import { writeFileAtomic } from '../../src/main/writeFileAtomic.js'
 
 import {
   getEarliestYtDlpFormatExpiry,
+  getExternalYtDlpPlaybackInfoExpiry,
   YtDlpPlaybackSourceCache
 } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
 import {
@@ -34,6 +35,32 @@ test('reads the expiry from a yt-dlp HLS manifest path', () => {
   assert.deepEqual(getEarliestYtDlpFormatExpiry([{
     url: 'https://example.com/api/manifest/hls_playlist/expire/2000/master.m3u8'
   }]), new Date(2000 * 1000))
+})
+
+test('reads the expiry of external media from its stream URLs and Twitch access tokens', () => {
+  const token = expires => encodeURIComponent(JSON.stringify({ channel: 'example', expires }))
+  assert.deepEqual(getExternalYtDlpPlaybackInfoExpiry({
+    hlsManifestUrl: `https://usher.example/api/channel/hls/example.m3u8?sig=abc&token=${token(3000)}`,
+    formats: [
+      { url: 'https://playlist.example/v1/playlist/opaque.m3u8', manifestUrl: `https://usher.example/vod/1.m3u8?nauth=${token(2000)}` },
+      { url: 'https://cdn.example/video.mp4?token=not-json', manifestUrl: null }
+    ]
+  }), new Date(2000 * 1000))
+  assert.deepEqual(getExternalYtDlpPlaybackInfoExpiry({
+    hlsManifestUrl: `https://usher.example/api/channel/hls/example.m3u8?token=${token(3000)}`,
+    formats: [],
+    captions: [{ url: 'https://captions.example/en.vtt?expire=1500' }],
+    captionTranslations: []
+  }), new Date(1500 * 1000), 'captions expire with the metadata too')
+  assert.deepEqual(getExternalYtDlpPlaybackInfoExpiry({
+    hlsManifestUrl: null,
+    formats: [{ url: 'https://cdn.example/video.mp4?expire=3000', manifestUrl: null }],
+    streamRequests: [{ url: 'https://sprites.example/0.jpg?expire=1200', protocol: 'mhtml', fragments: [{ url: 'https://sprites.example/0.jpg?expire=1200' }] }]
+  }), new Date(1200 * 1000), 'so do the storyboard\'s sprite sheets')
+  assert.equal(getExternalYtDlpPlaybackInfoExpiry({
+    hlsManifestUrl: null,
+    formats: [{ url: 'https://cdn.example/video.mp4', manifestUrl: null }]
+  }), null, 'media whose URLs do not expire is not cached, since it would never be refreshed')
 })
 
 test('reuses DASH sources until the early expiry margin', () => {
@@ -253,6 +280,34 @@ test('persistent cache entries are serialized once and stored in their own files
   assert.deepEqual(await readdir(cacheDirectory), ['index.json'])
   assert.deepEqual(JSON.parse(await readFile(join(cacheDirectory, 'index.json'), 'utf8')), [])
   await assert.rejects(readFile(join(directory, 'yt-dlp-playback-cache.json')), { code: 'ENOENT' })
+})
+
+test('persistent cache entries of external media are stored under the hash of their URL', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'opentubex-ytdlp-cache-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const event = { senderFrame: { url: 'app://bundle/index.html' } }
+  const id = createHash('sha256').update('https://media.example/live').digest('hex')
+  const info = {
+    title: 'Live',
+    isLive: true,
+    hlsManifestUrl: 'https://media.example/live.m3u8',
+    storyboardVtt: null,
+    captions: [],
+    captionTranslations: [],
+    formats: [{ url: 'https://media.example/720p.m3u8', manifestUrl: 'https://media.example/live.m3u8', protocol: 'm3u8_native' }],
+    streamRequests: [{ url: 'https://media.example/720p.m3u8', manifest_url: null, protocol: 'm3u8_native', http_headers: { Referer: 'https://media.example/' } }]
+  }
+  const expiryTime = Date.now() + 60 * 60 * 1000
+  const cache = await loadPersistentCache(directory, [])
+  await cache.applyYtDlpPlaybackCacheSettings()
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, id, 'key', expiryTime, info), true)
+  // Streams that need cookies, which stay in memory, have no stream requests
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, id.replace(/^./, 'f'), 'key', expiryTime, { ...info, streamRequests: null }), false)
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'not-a-hash', 'key', expiryTime, info), false)
+
+  const restarted = await loadPersistentCache(directory, [])
+  await restarted.applyYtDlpPlaybackCacheSettings()
+  assert.deepEqual(await restarted.handleYtDlpPlaybackCacheGet(event, id, 'key'), { expiryTime, source: info })
 })
 
 test('an IP block recovery refuses the sources of extractions that started before it', async t => {

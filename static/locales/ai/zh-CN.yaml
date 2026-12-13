@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: 已保存的视频仍会影响你的推荐。
   Hide music: "隐藏音乐"
   Hide music description: "隐藏歌曲和音乐视频，包括 YouTube 根据你在 YouTube Music 上的收听记录推荐的内容。"
+  Hide music in recommendations description: "隐藏歌曲和音乐视频。你看过或保存的音乐将不再影响你的推荐。"
   Related to: "与 {title} 相关"
   More from: "来自 {channel} 的更多内容"
   Matches interest: "符合你对 {topic} 的兴趣"
@@ -435,6 +436,7 @@ History:
   All Time: 全部时间
   Custom: 自定义
   History Older Than Days Removed: 已删除 {days} 天前的观看历史记录
+  Any Date: 任意日期
 Settings:
   Restart Required: '需要重启'
   Experimental Badge: 实验性
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "快速书签"
     Availability Hint: "操作仅在适用的视频上显示。"
     Disabled: "（已停用）"
+  Mini Player Controls:
+    Title: "迷你播放器"
+    Customize: "自定义迷你播放器"
+    Add Button: "添加按钮"
+    Play and Pause: "播放和暂停"
+    Video Title: "视频标题"
+    Title and Channel: "标题和频道"
+    Desktop Hint: "按钮按此顺序显示在迷你播放器底部。"
+    Mobile Hint: "向上滑动迷你播放器可返回视频，向左右滑动可播放下一个或上一个视频。"
+    Desktop Mini Player: "桌面版迷你播放器"
+    Mobile Mini Player: "移动版迷你播放器"
   Quick Settings:
     Quick Settings: 快速设置
     Customize Quick Settings: 自定义快速设置
@@ -573,6 +586,9 @@ Settings:
       Disk: 磁盘
     Label: 性能
   General Settings:
+    Open Profile List First:
+      Label: 优先打开个人资料列表
+      Description: 右键点击或长按个人资料图标即可打开快捷设置。
     Invidious Instance Username: '实例用户名'
     Invidious Instance Password: '实例密码'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: 导航
       Customize Navigation: 自定义导航
       Add Item: 添加项目
+      Phone History Buttons:
+        Phone History Buttons: 后退和前进按钮
+        Hidden: 隐藏
+        Forward Only: 仅前进
+        Back and Forward: 后退和前进
     Date Format: 日期格式
     Time Format: 时间格式
     Language Default: 语言默认
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: 您能读懂的语言
     Playlist View Type:
       Playlist View Type: "播放列表布局"
-    Show Thumbnail Previews: 显示缩略图预览
+    Thumbnail Previews: 缩略图预览
+    Animated Previews: 动态预览
+    Play Videos: 播放视频
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "缩略图上的额外按钮"
       None: 无
@@ -802,7 +825,6 @@ Settings:
       Default: "默认"
       Comfortable: "宽松"
     Playlist Thumbnail Size: "播放列表缩略图大小"
-    Compact Mobile Mini Player: "紧凑型移动迷你播放器"
     Always Show Mobile Search Bar: "始终显示移动端搜索栏"
     Frosted Glass Player UI: "磨砂玻璃播放器界面"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "仅变暗"
     Click Scrollbar Track to Scroll: "点击滚动条轨道进行滚动"
   Player Settings:
+    Navigation Keys Follow Focus: "导航键跟随焦点"
+    Video Volume Interval: "音量步长"
     Rewind on Resume: "恢复播放时后退"
     Minimum Pause Before Rewinding: "后退前的最短暂停时间"
     Mono Audio: '单声道音频'
@@ -1386,6 +1410,11 @@ Settings:
     Clear Download History Confirmation: 清除所有已完成的下载记录吗？
     Download Files Stay On Disk: 已下载的文件将保留在磁盘上，但不会再显示在“下载”页面中。
     Clear Records: 清除记录
+    Unfinished Downloads: 未完成的下载
+    Unfinished Downloads Description: 排队中、已暂停、进行中和失败的下载的部分文件。失败的下载会保留这些文件，以便重试时从中断处继续。
+    Delete Partial Files: 删除部分文件
+    Delete Partial Files Confirmation: 删除失败下载的部分文件吗？
+    Delete Partial Files Effect: 失败的下载会保留在“下载”页面中，重试时将从头开始。排队中、已暂停和进行中的下载会保留其文件。
     Replaceable Caches: "临时数据"
     Application Caches: 应用缓存
     Browser Caches: 浏览器缓存
@@ -1395,6 +1424,9 @@ Settings:
     Included In App Data: 已包含在上方显示的应用数据中
     Browser Runtime Data: 浏览器运行时数据
     Browser Runtime Data Hint: Chromium 的会话存储和本地存储、Cookie、隐私和网络状态以及崩溃文件。
+    Download Tools: 下载工具
+    Download Tools Hint: 下载和 yt-dlp 播放所需的 yt-dlp、Python 和 FFmpeg。OpenTubeX 会从应用中解压它们。
+    WebView Data Hint: WebView 的数据库、本地存储和 Cookie，包括订阅缓存。
     Subscription Feed Cache: 订阅和动态缓存
     Subscription Feed Cache Description: 存储已获取的订阅视频、Shorts、直播和帖子。OpenTubeX 会在下次刷新动态时重新创建这些缓存。
     Clear Subscription Feed Cache: 清除订阅和动态缓存
@@ -1443,6 +1475,8 @@ Settings:
     Other User Data: 其他用户数据
     Other Profile Files: 配置文件文件夹中的其他文件
     Other Profile Files Hint: OpenTubeX 尚无法识别的备份、临时文件和配置文件条目。
+    Other App Files: 其他应用文件
+    Other App Files Hint: 应用偏好设置、后台刷新结果，以及 OpenTubeX 未单独列出的其他文件。
     Subscriptions And Profiles: 订阅和配置文件
     Subscriptions And Profiles Description: 存储已订阅的频道、配置文件名称和配置文件归属关系。
     Subscriptions And Profiles Effect: 所有订阅和额外配置文件将被永久删除，动态缓存数据也会清除。
@@ -1484,6 +1518,8 @@ Settings:
       Other Platforms: 其他平台
       Enable Twitch Page: 启用 Twitch 页面
       Notify When Live: 关注的 Twitch 频道开播时通知
+      PeerTube Search Server: PeerTube 搜索服务器
+      Invalid PeerTube Search Server: 请输入 PeerTube 实例或搜索索引的地址。
       Auto Refresh Interval: 其他平台自动刷新间隔
     Track Removed Videos: 跟踪已移除的视频
     Notify About Removed Videos: 已移除视频通知
@@ -1492,6 +1528,7 @@ Settings:
     Check Older Videos: 检查较早的视频
     Save Channel Data: "保存频道数据"
     Index Subscribed Channels: 在后台保存已订阅的频道
+    Index Subscribed Channels Progress: "已完整保存的频道：{saved}/{total}"
     Notify About Inactive Channels: 通知无上传的频道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜索和推荐中隐藏已观看的视频"
@@ -2035,6 +2072,8 @@ Tutorial:
     Title: 在标签页中保留页面
     Description: 同时打开多个页面，而不会丢失当前位置。
   Profile Menu:
+    Gamepad Description: 在个人资料图标上按 {profiles} 切换个人资料，按 {settings} 访问快捷设置、下载内容和所有设置。
+    Profile First Description: 选择个人资料图标即可切换个人资料。右键点击或长按该图标即可访问快捷设置、下载内容和所有设置。
     Title: 设置与个人资料
     Description: 个人资料菜单包含快速设置、下载以及所有其他设置。右键单击即可切换个人资料。
     Touch Description: 个人资料菜单包含快速设置、下载以及所有其他设置。长按即可切换个人资料。
@@ -2143,6 +2182,7 @@ Video:
   PaidContent: '此视频需要付费观看。'
   PaidContentRegionRestricted: '此视频需要付费观看，且 YouTube 未在你所在的国家/地区提供。'
   PaidContentAvailableIn: '此视频需要付费观看，且 YouTube 仅在以下国家/地区提供：{countries}。'
+  PaidContentTrailer: "你正在观看预告片"
   Live videos cannot be marked as watched: '直播和即将发布的视频要等结束后才能标记为已观看'
   Play in Background: "后台播放"
   Info panel source: '来源：{source}'
@@ -2347,8 +2387,6 @@ Video:
     Hide: 隐藏
     Show: 显示
     Scroll Mini Player:
-      Collapse Controls: "收起控制"
-      Expand Controls: "展开控制"
       Back to Top: 返回顶部
       Return to Video Tab: 返回“视频”标签页
       Hide: 隐藏迷你播放器
@@ -2801,7 +2839,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
     Invidious Instance Credentials: '仅在实例要求用户名和密码时需要。它们只保存在此设备上，并且只发送到此实例。'
-    Reply Notifications: "OpenTubeX 会检查你关注的评论是否有新回复。创作者为你的评论点爱心时，也会通知你。评论会一直保持关注，直到 30 天内没有新回复、新爱心，你也没有打开过它。最多可同时关注 50 条评论，关注更多时，会取消关注最久没有动静的评论。使用评论旁边的铃铛按钮即可关注任意评论。"
+    Reply Notifications: "OpenTubeX 会检查你关注的评论是否有新回复。创作者为你的评论点爱心，或你的评论获得 1、10、100 个或更多赞时，也会通知你。评论会一直保持关注，直到 30 天内没有新回复、新爱心、新赞，你也没有打开过它。最多可同时关注 50 条评论，关注更多时，会取消关注最久没有动静的评论。使用评论旁边的铃铛按钮即可关注任意评论。"
     Built-in Streams: |
       自动模式通过 YouTube 的 visionOS 客户端播放大多数视频，启动更快并支持自动画质。直播和它无法播放的视频使用 SABR。
       仅 SABR 始终使用 YouTube 的网页客户端，启动较慢且没有自动画质。
@@ -2827,7 +2865,7 @@ Tooltips:
       选择“整个应用”时，频道名称和简介也会以原始语言显示。
       请求过多（例如获取多个列表中的视频标题）可能会暂时
       影响应用可靠性。
-    Show Thumbnail Previews: 将鼠标悬停在视频缩略图上时显示动画预览。
+    Thumbnail Previews: 将鼠标悬停在缩略图上即可预览视频。预览时没有声音，也不会留下观看记录。
     Startup Behavior: |
       选择 OpenTubeX 启动时执行的操作。
       加载所有标签页会立即恢复所有已保存的标签页，但后台标签页不会自动播放视频。
@@ -2846,6 +2884,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: 检测到 IP 被封锁时要运行的脚本文件路径。OpenTubeX 会等待脚本运行完毕，然后重新加载视频。如果启用了备用方案，则仅在备用方案也失败时运行脚本。
   Player Settings:
+    Navigation Keys Follow Focus: "方向键等导航键会控制播放器，直到你在播放器外点击（例如在评论中）。之后它们会滚动页面，直到你再次点击播放器。"
+    Video Volume Interval: "每次按向上或向下方向键或滚动以调整音量时，音量升高或降低的幅度。"
     Rewind on Resume: "恢复播放已暂停的视频时后退这么多秒，方便你重新看到最后的片段。设为 0 可关闭此功能。"
     Minimum Pause Before Rewinding: "仅当视频暂停至少这么久时才后退。设为 0 则每次暂停后都后退。"
     Normalize Loudness: '降低比大多数视频更响的视频的音量，避免切换视频时音量忽高忽低。较安静的视频保持原有音量。仅适用于通过本地API加载的视频。'
@@ -2928,6 +2968,7 @@ Tooltips:
     Show Collaborations From Other Channels: "同时显示你订阅的频道与上传这些视频的其他频道合作制作的视频。YouTube 只在频道的首页标签中列出这些视频，因此每次刷新视频最多只检查少数几个频道，新的合作视频可能需要一天或更久才会出现。只能找到那里显示的最新合作视频，有些频道不显示任何合作视频，且其发布日期为大致时间。使用 Invidious API 时不可用。"
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: "在导航和命令面板中添加 Twitch 页面，用于浏览分类和直播频道以及搜索 Twitch。"
+    PeerTube Search Server: 代你搜索 PeerTube 的 PeerTube 实例或搜索索引,例如你使用的实例。留空则使用 SepiaSearch(跨实例的搜索索引)进行搜索。
     Twitch Notify When Live: "你关注的 Twitch 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。
@@ -3128,6 +3169,36 @@ Downloads:
   Folder Required: 请选择下载文件夹以启用下载。
   System Downloads Folder: 系统“下载”文件夹
   Processing: 正在处理…
+  Activity:
+    Setting Up Tools: '正在设置 yt-dlp 和 FFmpeg…'
+    Fetching Info: '正在获取视频信息…'
+    Solving Challenge: '正在解决 YouTube 验证挑战…'
+    Retrying: '出错后正在重试（第 {attempt} 次）…'
+    Waiting: '正在等待 {seconds} 秒…'
+    Downloading Video: '正在下载视频'
+    Downloading Audio: '正在下载音频'
+    Merging: '正在合并视频和音频…'
+    Converting Audio: '正在转换音频…'
+    Converting Video: '正在转换视频…'
+    Embedding Subtitles: '正在嵌入字幕…'
+    Embedding Cover Art: '正在嵌入封面…'
+    Adding Metadata: '正在添加元数据…'
+    Fetching Segments: '正在获取 SponsorBlock 片段…'
+    Removing Segments: '正在移除片段…'
+    Splitting Chapters: '正在按章节拆分…'
+    Converting Subtitles: '正在转换字幕…'
+    Converting Cover Art: '正在转换封面…'
+    Joining Files: '正在合并文件…'
+    Moving Files: '正在移动文件…'
+    Saving: '正在保存到下载文件夹…'
+    Fixing File: '正在修复媒体文件…'
+  Log:
+    Show: '显示 yt-dlp 日志'
+    Title: 'yt-dlp 日志'
+    Loading: '正在加载日志…'
+    Empty: 'yt-dlp 尚未输出任何内容。'
+    Unavailable: '此日志已不可用。OpenTubeX 仅在关闭前保留日志。'
+    Copied: '日志已复制'
   Queued: 已加入队列
   Queued Position: 已加入队列，位置 {position}
   Paused: 已暂停
@@ -3323,11 +3394,11 @@ Installer:
 Older Version Changes:
   Title: "来自旧版本的更改"
   Message: "你在旧版本 OpenTubeX 中所做的更改已应用到你的媒体库。"
-  Detail: "如果某个项目在两个版本中都被更改，则保留了旧版本中的更改。之前媒体库的备份位于你的配置文件文件夹中。"
+  Backup: "媒体库中每个发生更改的部分都已先备份到你的配置文件文件夹中。"
 Library Format Changed:
   Title: "媒体库已迁移到新格式"
   Message: "你的媒体库现在使用新的存储格式。"
-  Detail: "旧版本的 OpenTubeX 仍可打开你的媒体库，但会显示此次更新之前的状态。你在旧版本中所做的更改会在你回到此版本时添加回来。"
+  Older Versions: "在你再次启动此版本之前，旧版本的 OpenTubeX 仍可打开此次更新之前状态的媒体库。之后，其副本会被删除以释放空间。"
 Invidious Fallback Warning: "此请求绕过了你配置的 Invidious 实例，直接连接到 YouTube，从而暴露你的 IP 地址。"
 Automatically unloaded to free memory: "已自动卸载以释放内存"
 Home Widgets:
@@ -3490,6 +3561,7 @@ YouTube Account:
   Recommendations Failed: "无法加载你的 YouTube 推荐。"
   "{author} replied to your comment": "{author} 回复了你的评论"
   "{author} hearted your comment": "{author} 为你的评论点了爱心"
+  Your comment got {count} likes: "你的评论获得了 {count} 个赞"
 Twitch Page:
   Twitch: "Twitch"
   Search: "搜索 Twitch"
@@ -3648,6 +3720,14 @@ Emote Picker:
   Search Results: '搜索结果'
 Hashtag:
   Load Error: 无法加载此话题标签的视频。
+Date Picker:
+  Choose Month: 选择年月
+  Previous Month: 上个月
+  Next Month: 下个月
+  Previous Year: 上一年
+  Next Year: 下一年
+  Today: 今天
+  Clear: 清除
 Restart Confirmation:
   Title: '重启 OpenTubeX？'
   Message: '仍有 {count} 个下载正在进行。仍要重启 OpenTubeX 吗？'

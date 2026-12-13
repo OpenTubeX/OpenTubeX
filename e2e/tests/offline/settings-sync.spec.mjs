@@ -9,6 +9,7 @@ import {
   openNewWindowFromTabBar,
   waitForAppReady,
   readDatastore,
+  readSyncSnapshot,
 } from '../../helpers/app.mjs'
 
 const PAIRING_SERVER_URL = 'https://pairing.example'
@@ -1029,7 +1030,7 @@ test.describe('sync settings', () => {
       const settings = latestSettings(
         readDatastore(app.userDataDir, 'settings')
       )
-      expect(settings.syncServerSnapshot).toBe('{"subscriptions":[]}')
+      expect(readSyncSnapshot(app.userDataDir)).toBe('{"subscriptions":[]}')
       expect(settings.syncServerLastSyncAt).toBe(1234)
     } finally {
       finishPostLoginSync()

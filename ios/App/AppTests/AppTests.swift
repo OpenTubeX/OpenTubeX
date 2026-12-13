@@ -638,8 +638,8 @@ final class AppTests: XCTestCase {
         try await openApplication()
         let keyboard = try await webView.callPageScript("return (await Capacitor.Plugins.IOSUi.getHardwareKeyboardState()).attached")
         XCTAssertNotNil(keyboard as? Bool)
-        let usage = try await webView.callPageScript("return await Capacitor.Plugins.IOSStorage.getUsage()") as? [String: Double]
-        XCTAssertGreaterThan(try XCTUnwrap(usage?["appDataBytes"]), 0)
+        let usage = try await webView.callPageScript("return await Capacitor.Plugins.IOSStorage.getUsage()") as? [String: Any]
+        XCTAssertGreaterThan(try XCTUnwrap((usage?["appDataBytes"] as? NSNumber)?.doubleValue), 0)
         let image = try await webView.callPageScript("return (await Capacitor.Plugins.Screenshot.take({ width: 320 })).dataUrl") as? String
         XCTAssertTrue(image?.hasPrefix("data:image/jpeg;base64,") == true)
         _ = try await webView.callPageScript("await Capacitor.Plugins.IOSMediaSession.update({state: {title: 'Native media test', duration: 120, position: 12, playbackState: 'paused', actions: ['play', 'seekto']}})")

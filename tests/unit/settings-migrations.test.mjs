@@ -500,6 +500,28 @@ test('migrates Hold to Double Playback Speed to the Hold to Speed Up multiplier'
   assert.deepEqual(migrateLegacySettings({ holdToDoublePlaybackSpeed: true }), { holdPlaybackRateMultiplier: 2 })
 })
 
+test('keeps thumbnail previews disabled across upgrades and imports without opting into video playback', async () => {
+  const settings = new Datastore()
+  const times = { showThumbnailPreviews: 10, 'profileSettings-636172/showThumbnailPreviews': 20 }
+  await settings.insertAsync([
+    { _id: 'showThumbnailPreviews', value: false },
+    { _id: 'quickSettings', value: ['showThumbnailPreviews', 'hideComments'] },
+    { _id: 'syncServerSettingUpdatedAt', value: times },
+  ])
+  await migrateStoredSettings(settings)
+  await settings.insertAsync({ _id: 'showThumbnailPreviews', value: true })
+  await migrateStoredSettings(settings)
+  const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+  assert.deepEqual(stored, {
+    thumbnailPreviewMode: 'off',
+    quickSettings: ['thumbnailPreviewMode', 'hideComments'],
+    syncServerSettingUpdatedAt: { ...times, thumbnailPreviewMode: 10, 'profileSettings-636172/thumbnailPreviewMode': 20 },
+  })
+  assert.deepEqual(migrateLegacySettings({ showThumbnailPreviews: true }), { thumbnailPreviewMode: 'animated' })
+  assert.deepEqual(migrateLegacySettings({ showThumbnailPreviews: false }), { thumbnailPreviewMode: 'off' })
+  assert.deepEqual(migrateLegacySettings({ showThumbnailPreviews: false, thumbnailPreviewMode: 'video' }), { thumbnailPreviewMode: 'video' })
+})
+
 test('migrates the Data Saver Thumbnails switch to its mode select', async () => {
   for (const [initial, expected] of [
     [
@@ -898,6 +920,94 @@ test('imports the switches that turned settings on and off', () => {
   assert.deepEqual(migrateLegacySettings({ ytDlpPreloadEnabled: true, ytDlpPreloadCount: 0 }), { ytDlpPreloadCount: 0 })
   // Current exports hold only the values.
   assert.deepEqual(migrateLegacySettings({ fixedTabWidth: 0, ytDlpPreloadCount: 3 }), { fixedTabWidth: 0, ytDlpPreloadCount: 3 })
+})
+
+test('migrates the Compact Mobile Mini Player switch to the mobile mini player controls', async () => {
+  const compact = ['title', 'playPause']
+  const custom = ['next', 'playPause']
+  for (const [initial, expected] of [
+    [
+      [
+        { _id: 'compactMobileMiniPlayer', value: true },
+        { _id: 'syncServerSettingsExcluded', value: ['compactMobileMiniPlayer'] },
+        { _id: 'syncServerSettingUpdatedAt', value: { compactMobileMiniPlayer: 20 } },
+      ],
+      {
+        phoneMiniPlayerControls: compact,
+        syncServerSettingsExcluded: ['phoneMiniPlayerControls'],
+        syncServerSettingUpdatedAt: { compactMobileMiniPlayer: 20, phoneMiniPlayerControls: 20 },
+      },
+    ],
+    [[{ _id: 'compactMobileMiniPlayer', value: false }], {}],
+    // Profiles' own lists converted from the switch keep its edit time too.
+    [
+      [{
+        _id: 'syncServerSettingUpdatedAt',
+        value: {
+          'profileSettings-636172/compactMobileMiniPlayer': 20,
+          'profileSettings-62696b65/compactMobileMiniPlayer': 20,
+          'profileSettings-62696b65/phoneMiniPlayerControls': 30,
+        },
+      }],
+      {
+        syncServerSettingUpdatedAt: {
+          'profileSettings-636172/compactMobileMiniPlayer': 20,
+          'profileSettings-636172/phoneMiniPlayerControls': 20,
+          'profileSettings-62696b65/compactMobileMiniPlayer': 20,
+          'profileSettings-62696b65/phoneMiniPlayerControls': 30,
+        },
+      },
+    ],
+    [
+      [{ _id: 'compactMobileMiniPlayer', value: true }, { _id: 'phoneMiniPlayerControls', value: custom }],
+      { phoneMiniPlayerControls: custom },
+    ],
+    // A list the migration keeps also keeps its own edit time.
+    [
+      [
+        { _id: 'compactMobileMiniPlayer', value: true },
+        { _id: 'phoneMiniPlayerControls', value: custom },
+        { _id: 'syncServerSettingUpdatedAt', value: { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 20 } },
+      ],
+      {
+        phoneMiniPlayerControls: custom,
+        syncServerSettingUpdatedAt: { compactMobileMiniPlayer: 30, phoneMiniPlayerControls: 20 },
+      },
+    ],
+  ]) {
+    const settings = new Datastore()
+    await settings.insertAsync(initial)
+
+    await migrateStoredSettings(settings)
+    await migrateStoredSettings(settings)
+
+    const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+    assert.deepEqual(stored, expected)
+  }
+
+  assert.deepEqual(migrateLegacySettings({ compactMobileMiniPlayer: true }), { phoneMiniPlayerControls: compact })
+  // An imported switch restores the bar it chose.
+  assert.deepEqual(
+    migrateLegacySettings({ compactMobileMiniPlayer: false }),
+    { phoneMiniPlayerControls: ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'] }
+  )
+  assert.deepEqual(
+    migrateLegacySettings({ compactMobileMiniPlayer: true, phoneMiniPlayerControls: custom }),
+    { phoneMiniPlayerControls: custom }
+  )
+
+  // Older versions keep syncing the switch, which decides until the list is edited after it.
+  const switchedOn = { key: 'compactMobileMiniPlayer', value: true, updatedAt: 20 }
+  assert.deepEqual(
+    migrateLegacySyncedSettings({ compactMobileMiniPlayer: switchedOn }).phoneMiniPlayerControls,
+    { key: 'phoneMiniPlayerControls', value: compact, updatedAt: 20 }
+  )
+  assert.deepEqual(migrateLegacySyncedSettings({
+    compactMobileMiniPlayer: { ...switchedOn, value: false, updatedAt: 30 },
+    phoneMiniPlayerControls: { key: 'phoneMiniPlayerControls', value: compact, updatedAt: 20 },
+  }).phoneMiniPlayerControls.value, ['title', 'previous', 'rewind', 'playPause', 'forward', 'next'])
+  const edited = { key: 'phoneMiniPlayerControls', value: custom, updatedAt: 30 }
+  assert.equal(migrateLegacySyncedSettings({ compactMobileMiniPlayer: switchedOn, phoneMiniPlayerControls: edited }).phoneMiniPlayerControls, edited)
 })
 
 test('reads synced switches from older versions until a newer value is synced', () => {

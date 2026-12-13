@@ -66,3 +66,28 @@ export function formatDownloadEta(seconds) {
   const pad = value => String(value).padStart(2, '0')
   return hours > 0 ? `${pad(hours)}:${pad(minutes)}:${pad(secs)}` : `${pad(minutes)}:${pad(secs)}`
 }
+
+/**
+ * Strips terminal control characters, such as the colors of a custom `--color always`.
+ * @param {string} line
+ * @param {number} maxLength
+ */
+export function cleanOutputLine(line, maxLength) {
+  // eslint-disable-next-line no-control-regex
+  const cleaned = line.replaceAll(/\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]/g, '').trimEnd()
+  return cleaned.length > maxLength ? `${cleaned.slice(0, maxLength - 1)}…` : cleaned
+}
+
+/**
+ * Which stream of a merged format yt-dlp downloads, from the codecs of the format
+ * @param {string | undefined} videoCodec
+ * @param {string | undefined} audioCodec
+ * @returns {'video' | 'audio' | undefined} undefined for a format with both or unknown codecs
+ */
+export function downloadedStream(videoCodec, audioCodec) {
+  const hasVideo = !!videoCodec && !['none', 'NA'].includes(videoCodec.trim())
+  const hasAudio = !!audioCodec && !['none', 'NA'].includes(audioCodec.trim())
+  if (videoCodec?.trim() === 'none' && hasAudio) return 'audio'
+  if (audioCodec?.trim() === 'none' && hasVideo) return 'video'
+  return undefined
+}

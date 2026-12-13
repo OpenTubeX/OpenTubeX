@@ -622,32 +622,38 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
   }
 }
 
-.app.capacitorTabletLayout .phoneLayout {
-  .navBackButton,
-  .navForwardButton {
-    display: flex;
-    flex: 0 0 48px;
+// Tablets always show the history arrows. Phones show them only when the
+// Navigation customizer's setting asks for them.
+.app.capacitorTabletLayout .phoneLayout .navBackButton,
+.app.capacitorTabletLayout .phoneLayout .navForwardButton,
+.app.capacitorTabs .phoneLayout.phoneHistoryBack .navBackButton,
+.app.capacitorTabs .phoneLayout.phoneHistoryForward .navForwardButton {
+  display: flex;
+  flex: 0 0 48px;
 
-    :deep(.iconButton) {
-      box-sizing: border-box;
-      inline-size: 48px;
-      block-size: 48px;
-    }
+  :deep(.iconButton) {
+    box-sizing: border-box;
+    inline-size: 48px;
+    block-size: 48px;
   }
+}
 
+.app.capacitorTabletLayout .phoneLayout {
   .logoText {
     display: none;
   }
+}
 
-  &.phoneSearchPinned {
-    .side:first-child {
-      display: flex;
-      flex: 0 0 auto;
-    }
+// The pinned search bar takes the logo's place, so keep only the arrows.
+.app.capacitorTabletLayout .phoneLayout.phoneSearchPinned,
+.app.capacitorTabs .phoneLayout.phoneSearchPinned.phoneHistoryForward {
+  .side:first-child {
+    display: flex;
+    flex: 0 0 auto;
+  }
 
-    .logo {
-      display: none;
-    }
+  .logo {
+    display: none;
   }
 }
 
@@ -671,6 +677,49 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
 @container phone-logo (inline-size < 138px) {
   // The full logo needs its 25px icon, 100px name, 5px internal gap and 8px padding.
   .app.capacitorTabs .phoneLayout .logoText {
+    display: none;
+  }
+}
+
+// History arrows share the container, each adding its 48px target and 4px gap.
+@container phone-logo (inline-size < 190px) {
+  .app.capacitorTabs .phoneLayout.phoneHistoryForward .logoText {
+    display: none;
+  }
+}
+
+@container phone-logo (inline-size < 242px) {
+  .app.capacitorTabs .phoneLayout.phoneHistoryBack .logoText {
+    display: none;
+  }
+}
+
+// Without room for the 25px icon and its 8px padding, drop the logo rather
+// than let it run into the actions. The bottom bar still opens that page.
+@container phone-logo (inline-size < 85px) {
+  .app.capacitorTabs .phoneLayout.phoneHistoryForward .logo {
+    display: none;
+  }
+}
+
+@container phone-logo (inline-size < 137px) {
+  .app.capacitorTabs .phoneLayout.phoneHistoryBack .logo {
+    display: none;
+  }
+}
+
+// A pinned search bar squeezed by the arrows or actions keeps only its icon
+// instead of a few letters of its label.
+.app.capacitorTabs .phoneLayout.phoneSearchPinned .middle {
+  container: phone-pinned-search / inline-size;
+}
+
+@container phone-pinned-search (inline-size < 112px) {
+  .app.capacitorTabs .phoneLayout .pinnedSearchTrigger {
+    justify-content: center;
+  }
+
+  .app.capacitorTabs .phoneLayout .pinnedSearchLabel {
     display: none;
   }
 }

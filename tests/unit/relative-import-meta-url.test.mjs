@@ -7,7 +7,7 @@ import test from 'node:test'
 
 const require = createRequire(import.meta.url)
 const { rspack } = require('@rspack/core')
-const RelativeImportMetaUrlPlugin = require('../../_scripts/RelativeImportMetaUrlPlugin.js')
+const RelativeImportMetaUrlPlugin = require('../../_scripts/rspack/RelativeImportMetaUrlPlugin.js')
 
 test('bundles import.meta.url without the checkout path', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'import-meta-url-'))

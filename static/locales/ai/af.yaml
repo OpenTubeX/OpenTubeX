@@ -44,11 +44,11 @@ Close Confirmation:
 Older Version Changes:
   Title: Veranderinge van ’n ouer weergawe
   Message: Veranderinge wat u in ’n ouer weergawe van OpenTubeX gemaak het, is op u biblioteek toegepas.
-  Detail: As ’n item in albei weergawes verander is, is die verandering van die ouer weergawe behou. ’n Rugsteun van u vorige biblioteek is in u profielvouer.
+  Backup: "Elke deel van u biblioteek wat verander het, is eers na u profielvouer gerugsteun."
 Library Format Changed:
   Title: Biblioteek na ’n nuwe formaat geskuif
   Message: U biblioteek gebruik nou ’n nuwe bergingsformaat.
-  Detail: Ouer weergawes van OpenTubeX kan u biblioteek steeds oopmaak, maar wys dit soos dit voor hierdie bywerking was. Veranderinge wat u in ’n ouer weergawe maak, word weer bygevoeg wanneer u na hierdie weergawe terugkeer.
+  Older Versions: "Ouer weergawes van OpenTubeX kan u biblioteek oopmaak soos dit voor hierdie bywerking was totdat u hierdie weergawe weer begin. Hul kopie word dan uitgevee om spasie vry te maak."
 Close Window Confirmation:
   Title: Sluit venster?
   Message: Hierdie venster bevat {count} oortjies. Is u seker u wil dit sluit?
@@ -225,6 +225,7 @@ Home Page:
   Hide saved videos description: Gestoorde video’s vorm steeds jou aanbevelings.
   Hide music: "Versteek musiek"
   Hide music description: "Versteek liedjies en musiekvideo’s, ook dié wat YouTube voorstel weens jou luister op YouTube Music."
+  Hide music in recommendations description: "Versteek liedjies en musiekvideo’s. Musiek wat jy gekyk of gestoor het, beïnvloed nie meer jou aanbevelings nie."
   Related to: Verwant aan {title}
   More from: Meer van {channel}
   Matches interest: Pas by u belangstelling in {topic}
@@ -615,6 +616,7 @@ History:
   All Time: Alle tyd
   Custom: Pasgemaak
   History Older Than Days Removed: Kykgeskiedenis ouer as 1 dag is verwyder | Kykgeskiedenis ouer as {days} dae is verwyder
+  Any Date: Enige datum
 Settings:
   Experimental Badge: Eksperimenteel
   YouTube Account Settings:
@@ -698,6 +700,17 @@ Settings:
     Quick Bookmark: Vinnige boekmerk
     Availability Hint: "Aksies verskyn net by video’s waarop hulle van toepassing is."
     Disabled: "(gedeaktiveer)"
+  Mini Player Controls:
+    Title: Minispeler
+    Customize: Pas minispeler aan
+    Add Button: Voeg knoppie by
+    Play and Pause: Speel en pouseer
+    Video Title: Videotitel
+    Title and Channel: Titel en kanaal
+    Desktop Hint: Die knoppies verskyn in hierdie volgorde onderaan die minispeler.
+    Mobile Hint: Swiep die minispeler op om na die video terug te keer, of sywaarts om die volgende of vorige video te speel.
+    Desktop Mini Player: Rekenaar-minispeler
+    Mobile Mini Player: Mobiele minispeler
   Quick Settings:
     Quick Settings: Vinnige instellings
     Customize Quick Settings: Pas vinnige instellings aan
@@ -751,6 +764,9 @@ Settings:
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:
+    Open Profile List First:
+      Label: Maak eers die profiellys oop
+      Description: Regsklik op die profielikoon of hou dit ingedruk om die vinnige instellings oop te maak.
     Invidious Instance Username: 'Gebruikersnaam van instansie'
     Invidious Instance Password: 'Wagwoord van instansie'
     Data Saver Thumbnail Modes:
@@ -804,6 +820,11 @@ Settings:
       Navigation: Navigasie
       Customize Navigation: Pas navigasie aan
       Add Item: Voeg item by
+      Phone History Buttons:
+        Phone History Buttons: Terug- en vorentoe-knoppies
+        Hidden: Versteek
+        Forward Only: Slegs vorentoe
+        Back and Forward: Terug en vorentoe
     Mobile Layout:
       Mobile Layout: Selfoonuitleg
       Automatic: Outomaties
@@ -892,7 +913,9 @@ Settings:
       Grid Columns: Roosterkolomme
       Playlist Grid Columns: Afspeellys-roosterkolomme
       Auto: Outomaties
-    Show Thumbnail Previews: Wys duimnaelvoorskoue
+    Thumbnail Previews: Kleinkiekievoorskoue
+    Animated Previews: Geanimeerde voorskoue
+    Play Videos: Speel video's
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Ekstra knoppie op duimnaels"
       None: Geen
@@ -975,7 +998,6 @@ Settings:
       Tab Loading Indicator: Laaistyl van oortjies
       Bar: Balk
       Dot: Kolletjie (klassiek)
-    Compact Mobile Mini Player: Kompakte mobiele minispeler
     Always Show Mobile Search Bar: Wys altyd die mobiele soekbalk
     Move Downloads to App Header: Skuif aflaaie na die toepkopstuk
     Move Settings to App Header: Skuif instellings na die toepkopstuk
@@ -1169,6 +1191,8 @@ Settings:
       Dim Only: "Slegs verdonker"
     Click Scrollbar Track to Scroll: "Klik op skuifbalk om te blaai"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigasiesleutels volg die fokus"
+    Video Volume Interval: "Volumestappe"
     Rewind on Resume: "Spoel terug wanneer hervat word"
     Minimum Pause Before Rewinding: "Minimum pouse voor terugspoel"
     Sections:
@@ -1585,6 +1609,11 @@ Settings:
     Clear Download History Confirmation: Wis alle voltooide aflaairekords?
     Download Files Stay On Disk: Afgelaaide lêers bly op die skyf, maar hulle sal nie meer op die Aflaaie-blad verskyn nie.
     Clear Records: Wis rekords
+    Unfinished Downloads: Onvoltooide aflaaie
+    Unfinished Downloads Description: Gedeeltelike lêers van aflaaie in die tou, gepouseer, aan die gang en misluk. Mislukte aflaaie hou hulle lêers sodat 'n herpoging kan voortgaan waar dit opgehou het.
+    Delete Partial Files: Vee gedeeltelike lêers uit
+    Delete Partial Files Confirmation: Vee die gedeeltelike lêers van mislukte aflaaie uit?
+    Delete Partial Files Effect: Mislukte aflaaie bly op die Aflaaie-blad en begin van voor af wanneer hulle herprobeer word. Aflaaie in die tou, gepouseerde en lopende aflaaie hou hulle lêers.
     Replaceable Caches: "Tydelike data"
     Application Caches: Toepkasse
     Browser Caches: Blaaierkasse
@@ -1594,6 +1623,9 @@ Settings:
     Included In App Data: Ingesluit in toepdata hierbo
     Browser Runtime Data: Blaaierlooptyddata
     Browser Runtime Data Hint: Chromium se sessie- en plaaslike berging, koekies, privaatheids- en netwerkstatus, en omvallêers.
+    Download Tools: Aflaaigereedskap
+    Download Tools Hint: yt-dlp, Python en FFmpeg, wat aflaaie en afspeel met yt-dlp benodig. OpenTubeX pak hulle uit die toep uit.
+    WebView Data Hint: Die WebView se databasisse, plaaslike berging en koekies, insluitend die intekeningkas.
     Subscription Feed Cache: Intekening- en voerkas
     Subscription Feed Cache Description: Stoor opgehaalde intekeningvideo’s, kortvideo’s, regstreekse uitsendings en plasings. OpenTubeX skep dit weer by die volgende voerverfrissing.
     Clear Subscription Feed Cache: Wis intekening- en voerkas
@@ -1642,6 +1674,8 @@ Settings:
     Other User Data: Ander gebruikersdata
     Other Profile Files: Ander profiellêers
     Other Profile Files Hint: Rugsteune, tydelike lêers en profielinskrywings wat OpenTubeX nog nie herken nie.
+    Other App Files: Ander toeplêers
+    Other App Files Hint: Toepvoorkeure, agtergrondverfrissingsresultate en ander lêers wat OpenTubeX nie afsonderlik lys nie.
     Subscriptions And Profiles: Intekeninge en profiele
     Subscriptions And Profiles Description: Stoor ingetekende kanale, profielname en profiellidmaatskap.
     Subscriptions And Profiles Effect: Alle intekeninge en ekstra profiele sal permanent geskrap word. Voerkasdata sal ook gewis word.
@@ -1683,6 +1717,8 @@ Settings:
       Other Platforms: Ander platforms
       Enable Twitch Page: Aktiveer Twitch-bladsy
       Notify When Live: Stel in kennis wanneer gevolgde Twitch-kanale regstreeks gaan
+      PeerTube Search Server: PeerTube-soekbediener
+      Invalid PeerTube Search Server: Voer die adres van ’n PeerTube-instansie of soekindeks in.
       Auto Refresh Interval: Interval vir outomatiese verfrissing van ander platforms
     Track Removed Videos: Spoor verwyderde video’s na
     Notify About Removed Videos: Stel in kennis oor verwyderde video’s
@@ -1691,6 +1727,7 @@ Settings:
     Check Older Videos: Gaan ouer video’s na
     Save Channel Data: "Stoor kanaaldata"
     Index Subscribed Channels: Stoor ingetekende kanale in die agtergrond
+    Index Subscribed Channels Progress: "Kanale volledig gestoor: {saved} van {total}"
     Notify About Inactive Channels: Stel in kennis oor kanale sonder oplaaie
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s in soektogte en aanbevelings"
@@ -2271,6 +2308,8 @@ Tutorial:
     Title: Hou blaaie oop in oortjies
     Description: Maak verskeie blaaie gelyktydig oop sonder om u plek te verloor.
   Profile Menu:
+    Gamepad Description: Druk op die profielikoon {profiles} om van profiel te wissel of {settings} vir vinnige instellings, aflaaie en alle instellings.
+    Profile First Description: Kies die profielikoon om van profiel te wissel. Regsklik daarop of hou dit ingedruk vir vinnige instellings, aflaaie en alle instellings.
     Title: Instellings en profiele
     Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Regskliek daarop om van profiel te wissel.
     Touch Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Tik en hou daarop om van profiel te wissel.
@@ -2393,6 +2432,7 @@ Video:
   PaidContent: 'Jy moet betaal om hierdie video te kyk.'
   PaidContentRegionRestricted: 'Jy moet betaal om hierdie video te kyk, en YouTube bied dit nie in jou land aan nie.'
   PaidContentAvailableIn: 'Jy moet betaal om hierdie video te kyk, en YouTube bied dit slegs in {countries} aan.'
+  PaidContentTrailer: "Jy kyk na die lokprent"
   Live videos cannot be marked as watched: 'Regstreekse uitsendings en komende video''s kan eers as gekyk gemerk word wanneer hulle verby is'
   Play in Background: "Speel in die agtergrond"
   Mark As Fully Watched: Merk as volledig gekyk
@@ -2647,8 +2687,6 @@ Video:
     Hide: Versteek
     Show: Wys
     Scroll Mini Player:
-      Collapse Controls: Vou kontroles in
-      Expand Controls: Vou kontroles uit
       Back to Top: Terug na bo
       Return to Video Tab: Keer terug na video-oortjie
       Hide: Versteek minispeler
@@ -3076,7 +3114,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Elke vertaling is 'n versoek aan YouTube. Outomatiese vertaling stuur baie meer daarvan, wat dit meer waarskynlik maak dat YouTube versoeke van jou verbinding tydelik beperk."
     Invidious Instance Credentials: 'Slegs nodig as die instansie ''n gebruikersnaam en wagwoord vra. Hulle word slegs op hierdie toestel gestoor en slegs na hierdie instansie gestuur.'
-    Reply Notifications: "OpenTubeX kyk die kommentaar wat jy volg na vir nuwe antwoorde. Dit laat jou ook weet wanneer ’n skepper een van jou kommentare ’n hartjie gee. ’n Kommentaar bly gevolg totdat 30 dae verbygaan sonder nuwe antwoorde, hartjies of dat jy dit oopmaak. Tot 50 kommentare bly gevolg, so as jy meer volg, hou jy op om dié te volg wat die langste onaktief was. Volg enige kommentaar met die klokknoppie langsaan."
+    Reply Notifications: "OpenTubeX kyk die kommentaar wat jy volg na vir nuwe antwoorde. Dit laat jou ook weet wanneer ’n skepper een van jou kommentare ’n hartjie gee of wanneer een 1, 10, 100 of meer duimpies bereik. ’n Kommentaar bly gevolg totdat 30 dae verbygaan sonder nuwe antwoorde, hartjies, duimpies of dat jy dit oopmaak. Tot 50 kommentare bly gevolg, so as jy meer volg, hou jy op om dié te volg wat die langste onaktief was. Volg enige kommentaar met die klokknoppie langsaan."
     Built-in Streams: |
       Outomaties speel die meeste video's deur YouTube se visionOS-kliënt, wat vinniger begin en outomatiese kwaliteit ondersteun. Regstreekse strome en video's wat dit nie kan speel nie, gebruik SABR.
       Slegs SABR gebruik altyd YouTube se webkliënt, wat stadiger begin en geen outomatiese kwaliteit het nie.
@@ -3102,7 +3140,7 @@ Tooltips:
       Te veel versoeke, soos om videotitels oor lyste heen op te haal, kan die toep se betroubaarheid
       tydelik beïnvloed.
     Always Use Backup Media Server: Stroom video’s vanaf die rugsteunbediener wat YouTube noem in plaas van die toegewysde een, byvoorbeeld wanneer u internetverskaffer se kas dikwels stadig is. Andersins skakel OpenTubeX slegs oor wanneer die toegewysde bediener nie antwoord nie.
-    Show Thumbnail Previews: Wys geanimeerde voorskoue wanneer u oor videoduimnaels sweef.
+    Thumbnail Previews: Hou die muis oor 'n kleinkiekie vir 'n voorskou van die video. Voorskoue het geen klank nie en verskyn nie in jou kykgeskiedenis nie.
     Startup Behavior: |
       Kies wat OpenTubeX doen wanneer dit begin.
       Laai alle oortjies herstel elke gestoorde oortjie onmiddellik, maar agtergrondoortjies sal nie video’s outomaties afspeel nie.
@@ -3121,6 +3159,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigasiesleutels, soos die pyltjiesleutels, beheer die speler totdat jy buite dit klik, byvoorbeeld in die kommentaar. Dan blaai hulle die bladsy totdat jy weer op die speler klik."
+    Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of blaai om dit te verander."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."
     Minimum Pause Before Rewinding: "Spoel net terug wanneer die video ten minste so lank gepouseer was. Stel op 0 om na elke pouse terug te spoel."
     Auto-select Translated Captions: Wanneer geaktiveer, verkies die onderskrifknoppie en C-kortpad ’n outomaties vertaalde snit in die voorkeuronderskriftaal wanneer die video nie ’n ooreenstemmende oorspronklike snit verskaf nie. Vertaalde snitte bly in elk geval in die onderskrifkieslys beskikbaar.
@@ -3203,6 +3243,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Wys ook video's wat kanale waarop jy ingeteken is saam met 'n ander kanaal gemaak het wat dit opgelaai het. YouTube lys dit net op 'n kanaal se Tuis-oortjie, so 'n video-verfrissing gaan hoogstens 'n paar kanale na, en nuwes kan 'n dag of langer neem om te verskyn. Net die nuutste samewerkings wat daar gewys word, word gevind, sommige kanale wys geen nie, en hul publikasiedatums is benaderd. Nie beskikbaar met die Invidious-API nie."
     Platforms Auto Refresh Interval: Hoe gereeld OpenTubeX die kanale wat u op ander platforms volg, outomaties verfris terwyl die toep oop is.
     Enable Twitch Page: "Voeg ’n Twitch-bladsy by die navigasie en die opdragpalet om deur kategorieë en regstreekse kanale te blaai en Twitch te deursoek."
+    PeerTube Search Server: Die PeerTube-instansie of soekindeks wat PeerTube vir jou deursoek, soos die instansie wat jy gebruik. Laat dit leeg om met SepiaSearch te soek, die soekindeks oor instansies heen.
     Twitch Notify When Live: "Stel jou in kennis wanneer ’n gevolgde Twitch-kanaal begin uitsaai. Kyk elke paar minute terwyl dit oop is, en terwyl dit toe is as agtergrondverfrissings aan is."
     Track Removed Videos: Wanneer ’n video uit die nuutste oplaaie van ’n kanaal waarop u ingeteken is verdwyn, gaan OpenTubeX dit twee keer na en lys dit onder Verwyderde video’s as dit geskrap, privaat gemaak of ongelys gemaak is, of nie meer beskikbaar is nie. Dit kan net video’s opmerk wat voorheen in die voere verskyn het, en gaan die ouer video’s van tyd tot tyd na. U kan dit vir ’n kanaal in sy intekeninstellings afskakel. Vereis die metadatageskiedenis, wat saam daarmee aangeskakel word. Dit hou hul titels en duimnaels, en as u dit uitvee, word die verwyderde video’s ook uitgevee.
     Check Older Videos: Hoe gereeld OpenTubeX sommige van die video’s nagaan wat nie meer onder die nuutste oplaaie van nagespoorde kanale is nie, en die totale kyktellings van sommige kanale. Wanneer ’n kanaal se kyktelling daal, word sy video’s gouer nagegaan, maar slegs die nagaan van elke video besluit of dit verwyder is.
@@ -3420,6 +3461,36 @@ Downloads:
   Folder Required: Kies ’n aflaaivouer om aflaaie te aktiveer.
   System Downloads Folder: Stelsel se Aflaaie-vouer
   Processing: Verwerk…
+  Activity:
+    Setting Up Tools: 'Stel yt-dlp en FFmpeg op…'
+    Fetching Info: 'Video-inligting word gehaal…'
+    Solving Challenge: 'YouTube se uitdaging word opgelos…'
+    Retrying: 'Probeer weer ná ’n fout (poging {attempt})…'
+    Waiting: 'Wag {seconds} sekonde… | Wag {seconds} sekondes…'
+    Downloading Video: 'Laai video af'
+    Downloading Audio: 'Laai oudio af'
+    Merging: 'Voeg video en oudio saam…'
+    Converting Audio: 'Skakel oudio om…'
+    Converting Video: 'Skakel video om…'
+    Embedding Subtitles: 'Bed onderskrifte in…'
+    Embedding Cover Art: 'Bed omslagkuns in…'
+    Adding Metadata: 'Voeg metadata by…'
+    Fetching Segments: 'Haal SponsorBlock-segmente…'
+    Removing Segments: 'Verwyder segmente…'
+    Splitting Chapters: 'Verdeel in hoofstukke…'
+    Converting Subtitles: 'Skakel onderskrifte om…'
+    Converting Cover Art: 'Skakel omslagkuns om…'
+    Joining Files: 'Voeg lêers saam…'
+    Moving Files: 'Skuif lêers…'
+    Saving: 'Stoor in die aflaaivouer…'
+    Fixing File: 'Herstel die medialêer…'
+  Log:
+    Show: 'Wys yt-dlp-logboek'
+    Title: 'yt-dlp-logboek'
+    Loading: 'Laai tans die logboek…'
+    Empty: 'yt-dlp het nog niks uitgevoer nie.'
+    Unavailable: 'Hierdie logboek is nie meer beskikbaar nie. OpenTubeX hou logboeke net totdat dit toemaak.'
+    Copied: 'Logboek gekopieer'
   Queued: In tou
   Queued Position: In tou, posisie {position}
   Waiting for Unmetered Network: Wag vir ’n ongemeterde netwerk
@@ -3701,6 +3772,7 @@ YouTube Account:
   Recommendations Failed: "Kon nie u YouTube-aanbevelings laai nie."
   "{author} replied to your comment": "{author} het op jou kommentaar geantwoord"
   "{author} hearted your comment": "{author} het ’n hartjie aan jou kommentaar gegee"
+  Your comment got {count} likes: "Jou kommentaar het {count} duimpie gekry | Jou kommentaar het {count} duimpies gekry"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Deursoek Twitch"
@@ -3859,6 +3931,14 @@ Emote Picker:
   Search Results: 'Soekresultate'
 Hashtag:
   Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.
+Date Picker:
+  Choose Month: Kies maand en jaar
+  Previous Month: Vorige maand
+  Next Month: Volgende maand
+  Previous Year: Vorige jaar
+  Next Year: Volgende jaar
+  Today: Vandag
+  Clear: Maak skoon
 Restart Confirmation:
   Title: 'Herbegin OpenTubeX?'
   Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'

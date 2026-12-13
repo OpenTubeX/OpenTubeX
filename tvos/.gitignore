@@ -1,4 +1,4 @@
-# Written by _scripts/prepareTvos.mjs
+# Written by _scripts/tvos/prepare.mjs
 Generated/
 Generated.xcconfig
 # Your signing team, see OpenTubeX.xcconfig

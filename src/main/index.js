@@ -720,6 +720,10 @@ function runApp() {
 
   // disable electron warning
   process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true'
+  // The AppImage sets this where the system blocks the Chromium sandbox
+  // (_scripts/linux/appimage-sandbox.hook). Keep other Electron apps that
+  // OpenTubeX starts, such as through links, from running without theirs.
+  delete process.env.ELECTRON_DISABLE_SANDBOX
   const isDebug = process.argv.includes('--debug')
 
   let mainWindow
@@ -882,9 +886,9 @@ function runApp() {
     if (notification && notificationMode === 'both') return notificationHistory.record(notification)
   })
   handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
-    const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId)
+    const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
     if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
-    // Settles once the history entry is saved, so the renderer marks the reply or heart seen after it.
+    // Settles once the history entry is saved, so the renderer marks the reply, heart, or likes seen after it.
     return showUrlNotification({
       title: notification.title.slice(0, 200),
       body: notification.body.slice(0, 500),
@@ -1854,6 +1858,7 @@ function runApp() {
         })
       }
     }
+    startupWindowsCreated = true
 
     if (startupUrl) {
       if (directStartupUrl === null || savedSessions.length > 0) {
@@ -2088,6 +2093,8 @@ function runApp() {
   }
 
   const htmlFullscreenWindowIds = new Set()
+  // Windows opened while the app runs show right away; see createWindow.
+  let startupWindowsCreated = false
 
   async function createWindow(
     {
@@ -2102,7 +2109,9 @@ function runApp() {
       loadLandingPageOnRestore = false,
       waitForInitialization = false
     } = { }) {
-    await backgroundSubscriptions.setBackground(false)
+    // Don't wait for a running background refresh to stop. The renderer's own
+    // refresh waits for that before it starts.
+    backgroundSubscriptions.setBackground(false).catch(console.error)
     const systemDark = await systemPrefersDark()
     // Syncing new window background to theme choice.
     const defaultBackground = () =>
@@ -2496,7 +2505,7 @@ function runApp() {
     newWindow.webContents.ipc.once(IpcChannels.STARTUP_SPLASH_READY, showWindow)
 
     // Initialize tabs - try to restore session or create initial tab
-    const initializeTabs = async () => {
+    const createInitialTabs = async () => {
       // Restore tabs from the pre-loaded session data if one was passed in
       // (the startup flow loads every window's session up-front so that each
       // window gets its own data).
@@ -2517,6 +2526,14 @@ function runApp() {
           await tabManager.createTabWithPreference({ makeActive: true, ...(incognito && { isIncognito: true }) })
         }
       }
+    }
+    const initialTabsCreated = createInitialTabs()
+    // A link opened while these tabs are created waits for them, so the
+    // restored active tab does not take over from the link's tab.
+    tabManager.initialTabsCreated = initialTabsCreated.catch(() => {})
+
+    const initializeTabs = async () => {
+      await initialTabsCreated
 
       // Load the shared Vue shell exactly once. Logical tab routes are projected
       // by the renderer after it reconciles the main-owned metadata.
@@ -2543,13 +2560,61 @@ function runApp() {
     // Renderer presentation readiness above has a bounded timeout, so the
     // window cannot remain hidden if the initial logical tab fails to mount.
 
+    // Whether the window went fullscreen for a video, so it leaves fullscreen with it
+    let windowFullscreenForVideo = false
+
     newWindow.on('enter-html-full-screen', () => {
       htmlFullscreenWindowIds.add(newWindow.id)
     })
 
     newWindow.on('leave-html-full-screen', () => {
       htmlFullscreenWindowIds.delete(newWindow.id)
+      if (windowFullscreenForVideo) {
+        windowFullscreenForVideo = false
+        newWindow.setFullScreen(false)
+      }
     })
+
+    if (process.platform === 'darwin') {
+      newWindow.on('leave-full-screen', () => {
+        windowFullscreenForVideo = false
+      })
+
+      // When a page element requests fullscreen, Electron switches the window
+      // to fullscreen and keeps the page fullscreen until macOS reports the end
+      // of that switch. macOS can fail to report it, and then nothing but the
+      // green window button exits the video's fullscreen. The player switches
+      // the window first, as View > Toggle fullscreen does, which macOS completes.
+      newWindow.webContents.ipc.handle(IpcChannels.ENTER_WINDOW_FULLSCREEN_FOR_VIDEO, (event) => {
+        if (!isTrustedSender(event)) return false
+        if (newWindow.isFullScreen() || !newWindow.isFullScreenable()) return true
+        return new Promise(resolve => {
+          const finish = () => {
+            clearTimeout(timeout)
+            newWindow.off('enter-full-screen', finish)
+            if (newWindow.isDestroyed()) return resolve(false)
+            const entered = newWindow.isFullScreen()
+            // Set once entered: an exit still animating reports leaving after this request
+            if (entered) windowFullscreenForVideo = true
+            // The video stays in the page, so the window mustn't finish entering late
+            else newWindow.setFullScreen(false)
+            resolve(entered)
+          }
+          // The video's fullscreen request needs the click's user activation,
+          // which expires after five seconds.
+          const timeout = setTimeout(finish, 4000)
+          newWindow.once('enter-full-screen', finish)
+          newWindow.setFullScreen(true)
+        })
+      })
+
+      newWindow.webContents.ipc.on(IpcChannels.LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO, (event) => {
+        if (!isTrustedSender(event) || !windowFullscreenForVideo ||
+          htmlFullscreenWindowIds.has(newWindow.id)) return
+        windowFullscreenForVideo = false
+        newWindow.setFullScreen(false)
+      })
+    }
 
     newWindow.on('close', async (event) => {
       if (!isQuitting && trayOnClose && isTrayEnabled() &&
@@ -2611,7 +2676,7 @@ function runApp() {
         maximized: newWindow.isMaximized(),
 
         // Don't save the full screen state if it was triggered by an HTML API e.g. the video player
-        fullScreen: newWindow.isFullScreen() && !htmlFullscreen
+        fullScreen: newWindow.isFullScreen() && !htmlFullscreen && !windowFullscreenForVideo
       }
 
       // The current window is still part of TabManager.getWindows() at the point the
@@ -2647,6 +2712,15 @@ function runApp() {
         }
       })
     }
+
+    if (startupWindowsCreated) {
+      // A new renderer takes 100 ms or more to paint its splash. Once the app
+      // runs, show the window in its theme's background right away instead.
+      // At launch, the window waits for its splash, so it never opens empty.
+      // Showing emits 'show' synchronously, so this follows its listeners.
+      showWindow()
+    }
+
     newWindow.once('closed', () => {
       closingWindowIds.delete(newWindow.id)
       const allWindows = TabManager.getWindows()

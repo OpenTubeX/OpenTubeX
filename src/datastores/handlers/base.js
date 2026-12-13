@@ -12,6 +12,7 @@ import { MAIN_PROFILE_ID, PlaylistVideoAddResult } from '../../constants'
 import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../history'
 import { mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
 import { createRecommendationStore } from '../recommendations'
+import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { createIdQuery } from '../idQuery'
 import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVideos'
 import { applySeenMarkChanges, hasSeenMarkChanges, indexSeenMarks, latestSeenMarkTimestamp, planSeenMarkChanges } from '../../seenMarks'
@@ -30,6 +31,22 @@ import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, 
 const recommendations = createRecommendationStore(db.recommendations)
 
 const HISTORY_WATCHED_STATUS_MIGRATION_ID = 'historyWatchedStatusMigrated'
+
+// The sync server snapshot is a setting with a datastore of its own, see
+// syncSnapshotStore.js. Earlier versions saved it in the settings datastore.
+const syncSnapshot = createSyncSnapshotStore(() => db.syncSnapshot, {
+  read: async () => (await db.settings.findOneAsync({ _id: 'syncServerSnapshot' }))?.value,
+  async remove() {
+    await db.settings.removeAsync({ _id: 'syncServerSnapshot' })
+    // Returns the pages the setting took to the file system, and empties
+    // the write-ahead logs that taking it over filled.
+    const compacted = await Promise.allSettled([db.settings.compactDatafileAsync(), db.syncSnapshot.compactDatafileAsync()])
+    for (const result of compacted) {
+      if (result.status === 'rejected') console.error('Unable to compact the library after moving the sync snapshot', result.reason)
+    }
+  },
+})
+
 class Settings {
   static pendingSeenStateUpdate = Promise.resolve()
   static migrationPromise = null
@@ -244,6 +261,7 @@ class Settings {
   /**
    * Every setting except the window bounds and the sync server snapshot. The
    * snapshot can take megabytes, and only the sync reads it, with `_findOne`.
+   * It has a datastore of its own, but earlier versions saved it here.
    */
   static find() {
     return this._findExcluding(['bounds', 'syncServerSnapshot'])
@@ -325,6 +343,7 @@ class Settings {
   }
 
   static async upsert(_id, value) {
+    if (_id === 'syncServerSnapshot') return syncSnapshot.write(value)
     this._invalidateSeenMarksPrefetch(_id)
     await this.migrate()
     const encoded = await encodeSetting(_id, value, this.cipher())
@@ -339,6 +358,7 @@ class Settings {
   }
 
   static delete(_id) {
+    if (_id === 'syncServerSnapshot') return syncSnapshot.write('{}')
     this._invalidateSeenMarksPrefetch(_id)
     if (_id === HISTORY_WATCHED_STATUS_MIGRATION_ID) {
       History.migrationPromise = null
@@ -373,6 +393,7 @@ class Settings {
   }
 
   static async _findOne(_id) {
+    if (_id === 'syncServerSnapshot') return { _id, value: await syncSnapshot.read() }
     const doc = await db.settings.findOneAsync({ _id })
     if (!doc) return null
     return (await decodeSettings([doc], db.settings, this.cipher()))[0] ?? null
@@ -2079,7 +2100,7 @@ class ChannelIndex {
   /**
    * The items each unfinished split save wrote, by batch ID, so that saves of
    * the same tab that overlap remove only what none of their own parts saved
-   * @type {Map<string, { ids: Set<string>, startedAt: number, nextPart: number, expired: boolean }>}
+   * @type {Map<string, { ids: Set<string>, startedAt: number, updatedAt: number, nextPart: number, expired: boolean }>}
    */
   static batches = new Map()
 
@@ -2149,13 +2170,15 @@ class ChannelIndex {
    * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string, part?: number }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
    *   with `batch`, the list is part number `part` of one saved in parts, and the complete last part removes only stored items no part saved
-   * @returns {Promise<boolean>} whether the channel's last upload in the tab changed
+   * @returns {Promise<{ latestUploadChanged: boolean, completeChanged: boolean }>} whether the channel's
+   *   last upload in the tab changed, and whether the tab became complete or incomplete
    */
   static saveTab({ channelId, tab, items, anchor, complete, batch, part = 0 }) {
     return this.queue(async () => {
-      // Parts of a save that never finished, such as from a closed window
-      for (const [id, { startedAt }] of this.batches) {
-        if (Date.now() - startedAt > 60 * 60 * 1000) this.batches.delete(id)
+      // Parts of a save that never finished, such as from a closed window.
+      // Saves of tabs that load page by page can take longer than this.
+      for (const [id, { updatedAt }] of this.batches) {
+        if (Date.now() - updatedAt > 60 * 60 * 1000) this.batches.delete(id)
       }
       const stored = await this._storedTabItems(channelId, tab)
       const storedById = new Map(stored.map(doc => [doc.itemId, doc]))
@@ -2175,7 +2198,7 @@ class ChannelIndex {
       const batchStartedAt = batchKey === null ? null : (record?.startedAt ?? Date.now())
       if (batchKey !== null) {
         for (const itemId of ids) batchIds.add(itemId)
-        this.batches.set(batchKey, { ids: batchIds, startedAt: batchStartedAt, nextPart: part + 1, expired })
+        this.batches.set(batchKey, { ids: batchIds, startedAt: batchStartedAt, updatedAt: Date.now(), nextPart: part + 1, expired })
         // An expired one stays marked until its record expires too
         if (complete) this.batches.delete(batchKey)
       }
@@ -2236,6 +2259,8 @@ class ChannelIndex {
       const _id = channelDocumentId(channelId)
       const channel = complete || leavesGap || latestUpload !== undefined ? await db.channelIndex.findOneAsync({ _id }) : null
       const latestUploadChanged = latestUpload !== undefined && channel?.latestUploads?.[tab] !== latestUpload
+      const wasComplete = !!channel?.complete?.[tab]
+      const completeChanged = wasComplete !== (complete || (!leavesGap && wasComplete))
       const channelDocs = complete || leavesGap || latestUploadChanged
         ? [{
             savedAt,
@@ -2249,7 +2274,7 @@ class ChannelIndex {
         : []
       // One transaction, so the tab is never marked complete without its items, or the other way around
       await this._replace([...docs, ...renumbered, ...channelDocs], removed)
-      return latestUploadChanged
+      return { latestUploadChanged, completeChanged }
     })
   }
 
@@ -2606,6 +2631,7 @@ function compactAllDatastores() {
     db.videoMetadataCache.compactDatafileAsync(),
     db.feedCache.compactDatafileAsync(),
     db.channelIndex.compactDatafileAsync(),
+    db.syncSnapshot.compactDatafileAsync(),
   ])
 }
 

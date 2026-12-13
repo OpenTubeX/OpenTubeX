@@ -205,3 +205,15 @@ for (const control of ['quick bar', 'shortcut']) {
     assert.equal(video.playbackRate, 1.5)
   })
 }
+
+test('speed steps continue from speeds the slider sets between them', () => {
+  const { api } = fixture(false)
+  // A 0.25 interval, the slider sets 0.05 steps
+  assert.equal(api.getSteppedPlaybackRate(1.1, -0.25), 1, 'decreasing must not skip the step below')
+  assert.equal(api.getSteppedPlaybackRate(1.1, 0.25), 1.25)
+  assert.equal(api.getSteppedPlaybackRate(1, -0.25), 0.75)
+  assert.equal(api.getSteppedPlaybackRate(1, 0.25), 1.25)
+  assert.equal(api.getSteppedPlaybackRate(0.25, -0.25), 0.1, 'stop at the slider minimum')
+  assert.equal(api.getSteppedPlaybackRate(0.1, 0.25), 0.25)
+  assert.equal(api.getSteppedPlaybackRate(4, 0.25), 4)
+})

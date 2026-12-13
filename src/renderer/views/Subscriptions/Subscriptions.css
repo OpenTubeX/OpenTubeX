@@ -26,6 +26,7 @@
   border-start-end-radius: var(--shape-corner-medium);
   background-color: var(--card-bg-color);
   background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
 
   /* FtFixedBackground paints the background fixed to the viewport. */
   background-clip: var(--fixed-background-host-clip, border-box);
@@ -134,50 +135,6 @@
   min-inline-size: 0;
   inline-size: 220px;
   margin-block: 0;
-}
-
-.headerSortSelect :deep(.select-text) {
-  padding-block: 2px;
-  block-size: 36px;
-  padding-inline-start: 86px;
-  font-size: 0.9rem;
-}
-
-.headerSortSelect :deep(.nativeSelect) {
-  block-size: 36px;
-}
-
-/* This compact control keeps its label inline rather than in an outline notch. */
-.headerActions .headerSortSelect :deep(.selectOutline) {
-  inset-block-start: 0;
-}
-
-.headerActions .headerSortSelect :deep(.selectLegend) {
-  display: contents;
-}
-
-.headerActions .headerSortSelect :deep(.select-label) {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 12px;
-  padding-inline: 0;
-  z-index: 1;
-  max-inline-size: 68px;
-  overflow: hidden;
-  color: var(--tertiary-text-color);
-  font-size: 0.8rem;
-  pointer-events: none;
-  text-overflow: ellipsis;
-  transform: translateY(-50%);
-}
-
-.headerSortSelect :deep(.select-label-text) {
-  overflow: hidden;
-}
-
-.headerSortSelect :deep(.select-placeholder) {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .message {
@@ -422,7 +379,11 @@
 
   .subscriptionsHeader.scrollHidden:not(:has(:focus-visible)) {
     transform: translateY(calc(-100% - var(--subscriptions-top-bar-block-size) - 2px));
-    transition: var(--mobile-nav-hide-transition);
+
+    /* Accelerates out, unlike the navigation bar. The top bar covers the header
+       after most of its travel, which a decelerating curve covers in its first
+       frames, so the header would seem to vanish. */
+    transition: transform 220ms cubic-bezier(0.4, 0, 1, 1);
     pointer-events: none;
   }
 }

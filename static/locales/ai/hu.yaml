@@ -187,6 +187,7 @@ Home Page:
   Hide saved videos description: A mentett videók továbbra is alakítják az ajánlásaidat.
   Hide music: "Zene elrejtése"
   Hide music description: "Elrejti a dalokat és a zenei videókat, azokat is, amelyeket a YouTube a YouTube Musicon hallgatottak alapján javasol."
+  Hide music in recommendations description: "Elrejti a dalokat és a zenei videókat. A megnézett vagy mentett zene többé nem befolyásolja az ajánlásaidat."
   Related to: "Kapcsolódik ehhez: {title}"
   More from: "További videók innen: {channel}"
   Matches interest: "Megfelel a(z) {topic} iránti érdeklődésednek"
@@ -435,6 +436,7 @@ History:
   All Time: Teljes időszak
   Custom: Egyéni
   History Older Than Days Removed: Az 1 napnál régebbi megtekintési előzmények eltávolítva | A(z) {days} napnál régebbi megtekintési előzmények eltávolítva
+  Any Date: Bármely dátum
 Settings:
   Restart Required: 'Újraindítás szükséges'
   Experimental Badge: Kísérleti
@@ -523,6 +525,17 @@ Settings:
     Quick Bookmark: "Gyors könyvjelző"
     Availability Hint: "A műveletek csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
     Disabled: "(letiltva)"
+  Mini Player Controls:
+    Title: "Minilejátszó"
+    Customize: "Minilejátszó testreszabása"
+    Add Button: "Gomb hozzáadása"
+    Play and Pause: "Lejátszás és szüneteltetés"
+    Video Title: "Videó címe"
+    Title and Channel: "Cím és csatorna"
+    Desktop Hint: "A gombok ebben a sorrendben jelennek meg a minilejátszó alján."
+    Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
+    Desktop Mini Player: "Asztali minilejátszó"
+    Mobile Mini Player: "Mobilos minilejátszó"
   Quick Settings:
     Quick Settings: Gyorsbeállítások
     Customize Quick Settings: Gyorsbeállítások testreszabása
@@ -573,6 +586,9 @@ Settings:
       Disk: lemez
     Label: Teljesítmény
   General Settings:
+    Open Profile List First:
+      Label: Először a profilok listája nyíljon meg
+      Description: A gyorsbeállítások megnyitásához kattints jobb gombbal a profilikonra, vagy tartsd lenyomva.
     Invidious Instance Username: 'A példány felhasználóneve'
     Invidious Instance Password: 'A példány jelszava'
     Data Saver Thumbnail Modes:
@@ -629,6 +645,11 @@ Settings:
       Navigation: Navigáció
       Customize Navigation: Navigáció testreszabása
       Add Item: Elem hozzáadása
+      Phone History Buttons:
+        Phone History Buttons: Vissza és Előre gombok
+        Hidden: Elrejtve
+        Forward Only: Csak Előre
+        Back and Forward: Vissza és Előre
     Date Format: Dátumformátum
     Time Format: Időformátum
     Language Default: Nyelvi alapértelmezés
@@ -694,7 +715,9 @@ Settings:
       Readable Languages: Nyelvek, amelyeken olvas
     Playlist View Type:
       Playlist View Type: "Lejátszási lista elrendezése"
-    Show Thumbnail Previews: Bélyegkép-előnézetek megjelenítése
+    Thumbnail Previews: Bélyegképek előnézete
+    Animated Previews: Animált előnézetek
+    Play Videos: Videók lejátszása
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Extra gomb a bélyegképeken"
       None: Nincs
@@ -802,7 +825,6 @@ Settings:
       Default: "Alapértelmezett"
       Comfortable: "Kényelmes"
     Playlist Thumbnail Size: "Lejátszási lista bélyegképeinek mérete"
-    Compact Mobile Mini Player: "Kompakt mobil minilejátszó"
     Always Show Mobile Search Bar: "A mobilos keresősáv mindig látható"
     Frosted Glass Player UI: "Deres üveg hatású lejátszófelület"
     Main Color Theme:
@@ -986,6 +1008,8 @@ Settings:
       Dim Only: "Csak sötétítés"
     Click Scrollbar Track to Scroll: "Görgetés a görgetősávra kattintva"
   Player Settings:
+    Navigation Keys Follow Focus: "A navigációs billentyűk követik a fókuszt"
+    Video Volume Interval: "Hangerőlépések"
     Rewind on Resume: "Visszatekerés folytatáskor"
     Minimum Pause Before Rewinding: "Minimális szünet a visszatekerés előtt"
     Mono Audio: 'Monó hang'
@@ -1386,6 +1410,11 @@ Settings:
     Clear Download History Confirmation: Törli az összes befejezett letöltési bejegyzést?
     Download Files Stay On Disk: A letöltött fájlok a lemezen maradnak, de többé nem jelennek meg a Letöltések oldalon.
     Clear Records: Bejegyzések törlése
+    Unfinished Downloads: Befejezetlen letöltések
+    Unfinished Downloads Description: A várakozó, szüneteltetett, folyamatban lévő és sikertelen letöltések részleges fájljai. A sikertelen letöltések megtartják a sajátjukat, hogy az újrapróbálkozás ott folytathassa, ahol abbamaradt.
+    Delete Partial Files: Részleges fájlok törlése
+    Delete Partial Files Confirmation: Törli a sikertelen letöltések részleges fájljait?
+    Delete Partial Files Effect: A sikertelen letöltések a Letöltések oldalon maradnak, és újrapróbálkozáskor elölről kezdődnek. A várakozó, szüneteltetett és futó letöltések megtartják a fájljaikat.
     Replaceable Caches: "Ideiglenes adatok"
     Application Caches: Alkalmazás gyorsítótárai
     Browser Caches: Böngésző gyorsítótárai
@@ -1395,6 +1424,9 @@ Settings:
     Included In App Data: A fent megjelenített alkalmazásadatok része
     Browser Runtime Data: Böngésző futásidejű adatai
     Browser Runtime Data Hint: A Chromium munkamenet- és helyi tárhelye, sütijei, adatvédelmi és hálózati állapota, valamint összeomlási fájljai.
+    Download Tools: Letöltőeszközök
+    Download Tools Hint: A yt-dlp, a Python és az FFmpeg, amelyekre a letöltésekhez és a yt-dlp-s lejátszáshoz van szükség. Az OpenTubeX kicsomagolja őket az alkalmazásból.
+    WebView Data Hint: A WebView adatbázisai, helyi tárolója és sütijei, beleértve a feliratkozási gyorsítótárat.
     Subscription Feed Cache: Feliratkozások és hírfolyam gyorsítótára
     Subscription Feed Cache Description: A lekért feliratkozási videókat, Shorts-videókat, élő közvetítéseket és bejegyzéseket tárolja. Az OpenTubeX a hírfolyam következő frissítésekor újra létrehozza.
     Clear Subscription Feed Cache: Feliratkozások és hírfolyam gyorsítótárának törlése
@@ -1443,6 +1475,8 @@ Settings:
     Other User Data: Egyéb felhasználói adatok
     Other Profile Files: Egyéb profilfájlok
     Other Profile Files Hint: Biztonsági másolatok, ideiglenes fájlok és az OpenTubeX által még nem felismert profilbejegyzések.
+    Other App Files: Egyéb alkalmazásfájlok
+    Other App Files Hint: Az alkalmazás beállításai, a háttérben végzett frissítések eredményei és más fájlok, amelyeket az OpenTubeX nem listáz külön.
     Subscriptions And Profiles: Feliratkozások és profilok
     Subscriptions And Profiles Description: A feliratkozott csatornákat, a profilneveket és a profilok tagságát tárolja.
     Subscriptions And Profiles Effect: Minden feliratkozás és további profil véglegesen törlődik. A hírfolyam gyorsítótárának adatai is törlődnek.
@@ -1484,6 +1518,8 @@ Settings:
       Other Platforms: Más platformok
       Enable Twitch Page: Twitch-oldal engedélyezése
       Notify When Live: Értesítés, amikor a követett Twitch-csatornák élő adást indítanak
+      PeerTube Search Server: PeerTube keresőszerver
+      Invalid PeerTube Search Server: Adja meg egy PeerTube-példány vagy keresőindex címét.
       Auto Refresh Interval: Más platformok automatikus frissítésének időköze
     Track Removed Videos: Eltávolított videók követése
     Notify About Removed Videos: Értesítés eltávolított videókról
@@ -1492,6 +1528,7 @@ Settings:
     Check Older Videos: Régebbi videók ellenőrzése
     Save Channel Data: "Csatornaadatok mentése"
     Index Subscribed Channels: Feliratkozott csatornák mentése a háttérben
+    Index Subscribed Channels Progress: "Teljesen mentett csatornák: {saved}/{total}"
     Notify About Inactive Channels: Értesítés a feltöltés nélküli csatornákról
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Megtekintett videók elrejtése a keresésben és az ajánlásokban"
@@ -2035,6 +2072,8 @@ Tutorial:
     Title: Tartsa nyitva az oldalakat lapokon
     Description: Nyisson meg egyszerre több oldalt anélkül, hogy elveszítené, hol tartott.
   Profile Menu:
+    Gamepad Description: A profilikonon nyomd meg a(z) {profiles} gombot a profilváltáshoz vagy a(z) {settings} gombot a gyorsbeállítások, a letöltések és az összes beállítás eléréséhez.
+    Profile First Description: Profilváltáshoz válaszd a profilikont. A gyorsbeállítások, a letöltések és az összes beállítás eléréséhez kattints rá jobb gombbal, vagy tartsd lenyomva.
     Title: Beállítások és profilok
     Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz kattintson rá a jobb gombbal.
     Touch Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz érintse meg és tartsa lenyomva.
@@ -2143,6 +2182,7 @@ Video:
   PaidContent: 'A videó megtekintése fizetős.'
   PaidContentRegionRestricted: 'A videó megtekintése fizetős, és a YouTube nem kínálja az országodban.'
   PaidContentAvailableIn: 'A videó megtekintése fizetős, és a YouTube csak a következő országokban kínálja: {countries}.'
+  PaidContentTrailer: "Az előzetest nézed"
   Live videos cannot be marked as watched: 'Az élő közvetítések és a közelgő videók csak a befejezésük után jelölhetők megtekintettként'
   Play in Background: "Lejátszás a háttérben"
   Info panel source: 'Forrás: {source}'
@@ -2347,8 +2387,6 @@ Video:
     Hide: Elrejtés
     Show: Megjelenítés
     Scroll Mini Player:
-      Collapse Controls: "Vezérlők összecsukása"
-      Expand Controls: "Vezérlők kibontása"
       Back to Top: Vissza a tetejére
       Return to Video Tab: Vissza a videó lapjára
       Hide: Mini lejátszó elrejtése
@@ -2802,7 +2840,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Minden fordítás egy kérés a YouTube felé. Az automatikus fordítás sokkal több kérést küld, így nagyobb az esélye, hogy a YouTube ideiglenesen korlátozza a kapcsolatodról érkező kéréseket."
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
-    Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
+    Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra, vagy ha valamelyik eléri az 1, 10, 100 vagy több kedvelést. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív, kedvelés vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
     Built-in Streams: |
       Az automatikus mód a legtöbb videót a YouTube visionOS-kliensével játssza le, amely gyorsabban indul és támogatja az automatikus minőséget. Az élő közvetítések és az általa nem lejátszható videók SABR-t használnak.
       A Csak SABR mindig a YouTube webes kliensét használja, amely lassabban indul, és nincs automatikus minősége.
@@ -2828,7 +2866,7 @@ Tooltips:
       A „Teljes alkalmazás” beállítás a csatornák nevét és leírását is az eredeti nyelven jeleníti meg.
       A túl sok kérés, például a videócímek lekérése több listán keresztül, átmenetileg
       ronthatja az alkalmazás megbízhatóságát.
-    Show Thumbnail Previews: Animált előnézet megjelenítése, amikor az egér a videó bélyegképe fölött van.
+    Thumbnail Previews: Mutasson egy bélyegképre a videó előnézetéhez. Az előnézetek némák, és nem kerülnek be a megtekintési előzményekbe.
     Startup Behavior: |
       Válassza ki, mit tegyen az OpenTubeX indításkor.
       Az összes lap betöltése azonnal visszaállít minden mentett lapot, de a háttérben lévő lapokon nem indulnak el automatikusan a videók.
@@ -2847,6 +2885,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Az IP-cím letiltásának észlelésekor futtatandó parancsfájl elérési útja. Az OpenTubeX megvárja a befejezését, majd újratölti a videót. Ha a tartalék módszer engedélyezett, csak akkor fut le, ha az is sikertelen.
   Player Settings:
+    Navigation Keys Follow Focus: "A navigációs billentyűk, például a nyilak, a lejátszót vezérlik, amíg a lejátszón kívülre nem kattint, például a hozzászólásokra. Ezután az oldalt görgetik, amíg újra a lejátszóra nem kattint."
+    Video Volume Interval: "Mennyivel nő vagy csökken a hangerő minden alkalommal, amikor megnyomod a fel vagy le nyílbillentyűt, vagy görgetsz a módosításához."
     Rewind on Resume: "Szüneteltetett videó folytatásakor ennyi másodpercet ugrik vissza, hogy újra láthasd az utolsó pillanatokat. A kikapcsoláshoz állítsd 0-ra."
     Minimum Pause Before Rewinding: "Csak akkor teker vissza, ha a videó legalább ennyi ideig szünetelt. Állítsd 0-ra, hogy minden szünet után visszatekerjen."
     Normalize Loudness: 'Lehalkítja a legtöbbnél hangosabb videókat, hogy a hangerő ne ugráljon a videók között. A halk videók megtartják a hangerejüket. Csak a helyi API-val betöltött videóknál működik.'
@@ -2929,6 +2969,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Azokat a videókat is megjeleníti, amelyeket a feliratkozott csatornák egy másik, azokat feltöltő csatornával közösen készítettek. A YouTube ezeket csak a csatorna Kezdőlap lapján listázza, ezért egy videófrissítés legfeljebb néhány csatornát ellenőriz, és az újak megjelenése egy napig vagy tovább is tarthat. Csak az ott megjelenő legújabb közös videók találhatók meg, egyes csatornák egyet sem mutatnak, és a közzétételi dátumuk hozzávetőleges. Az Invidious API-val nem érhető el."
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
     Enable Twitch Page: "Twitch-oldalt ad a navigációhoz és a parancspalettához a kategóriák és élő csatornák böngészéséhez, valamint a Twitchen való kereséshez."
+    PeerTube Search Server: Az a PeerTube-példány vagy keresőindex, amely Ön helyett keres a PeerTube-on, például az Ön által használt példány. Hagyja üresen, ha a SepiaSearch-csel, a példányokon átívelő keresőindexszel szeretne keresni.
     Twitch Notify When Live: "Értesít, amikor egy követett Twitch-csatornád adást indít. Néhány percenként ellenőriz, amíg az alkalmazás nyitva van, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
     Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
     Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.
@@ -3129,6 +3170,36 @@ Downloads:
   Folder Required: A letöltések engedélyezéséhez válasszon letöltési mappát.
   System Downloads Folder: A rendszer Letöltések mappája
   Processing: Feldolgozás…
+  Activity:
+    Setting Up Tools: 'A yt-dlp és az FFmpeg beállítása…'
+    Fetching Info: 'Videóadatok lekérése…'
+    Solving Challenge: 'A YouTube kihívásának megoldása…'
+    Retrying: 'Újrapróbálkozás hiba után ({attempt}. kísérlet)…'
+    Waiting: 'Várakozás {seconds} másodpercig… | Várakozás {seconds} másodpercig…'
+    Downloading Video: 'Videó letöltése'
+    Downloading Audio: 'Hang letöltése'
+    Merging: 'Videó és hang egyesítése…'
+    Converting Audio: 'Hang átalakítása…'
+    Converting Video: 'Videó átalakítása…'
+    Embedding Subtitles: 'Feliratok beágyazása…'
+    Embedding Cover Art: 'Borítókép beágyazása…'
+    Adding Metadata: 'Metaadatok hozzáadása…'
+    Fetching Segments: 'SponsorBlock-szakaszok lekérése…'
+    Removing Segments: 'Szakaszok eltávolítása…'
+    Splitting Chapters: 'Felosztás fejezetekre…'
+    Converting Subtitles: 'Feliratok átalakítása…'
+    Converting Cover Art: 'Borítókép átalakítása…'
+    Joining Files: 'Fájlok egyesítése…'
+    Moving Files: 'Fájlok áthelyezése…'
+    Saving: 'Mentés a letöltési mappába…'
+    Fixing File: 'A médiafájl javítása…'
+  Log:
+    Show: 'A yt-dlp-napló megjelenítése'
+    Title: 'yt-dlp-napló'
+    Loading: 'Napló betöltése…'
+    Empty: 'A yt-dlp még nem írt ki semmit.'
+    Unavailable: 'Ez a napló már nem érhető el. Az OpenTubeX csak a bezárásáig őrzi meg a naplókat.'
+    Copied: 'Napló kimásolva'
   Queued: Várólistán
   Queued Position: Várólistán, {position}. hely
   Paused: Szüneteltetve
@@ -3324,11 +3395,11 @@ Installer:
 Older Version Changes:
   Title: "Módosítások egy régebbi verzióból"
   Message: "Az OpenTubeX egy régebbi verziójában végzett módosításaid érvénybe léptek a könyvtáradban."
-  Detail: "Ha egy elem mindkét verzióban módosult, a régebbi verzió módosítása maradt meg. A korábbi könyvtárad biztonsági másolata a profilmappádban található."
+  Backup: "A könyvtárad minden megváltozott részéről először biztonsági másolat készült a profilmappádba."
 Library Format Changed:
   Title: "A könyvtár új formátumba került"
   Message: "A könyvtárad mostantól új tárolási formátumot használ."
-  Detail: "Az OpenTubeX régebbi verziói továbbra is meg tudják nyitni a könyvtáradat, de a frissítés előtti állapotában mutatják. A régebbi verzióban végzett módosítások bekerülnek, amikor visszatérsz ehhez a verzióhoz."
+  Older Versions: "Az OpenTubeX régebbi verziói a frissítés előtti állapotában nyithatják meg a könyvtáradat, amíg újra el nem indítod ezt a verziót. Ezután a másolatuk törlődik, hogy helyet szabadítson fel."
 Invidious Fallback Warning: "Ez a kérés megkerüli a beállított Invidious-példányt, és közvetlenül a YouTube-hoz csatlakozik, felfedve az IP-címedet."
 Automatically unloaded to free memory: "Automatikusan kiürítve memória felszabadításához"
 Home Widgets:
@@ -3491,6 +3562,7 @@ YouTube Account:
   Playlist Update Failed: "Nem sikerült frissíteni a(z) {playlistName} listát a YouTube-on: {error}"
   "{author} replied to your comment": "{author} válaszolt a hozzászólásodra"
   "{author} hearted your comment": "{author} szívet adott a hozzászólásodra"
+  Your comment got {count} likes: "A hozzászólásod {count} kedvelést kapott | A hozzászólásod {count} kedvelést kapott"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Keresés a Twitchen"
@@ -3649,6 +3721,14 @@ Emote Picker:
   Search Results: 'Keresési találatok'
 Hashtag:
   Load Error: A hashtag videóit nem sikerült betölteni.
+Date Picker:
+  Choose Month: Hónap és év kiválasztása
+  Previous Month: Előző hónap
+  Next Month: Következő hónap
+  Previous Year: Előző év
+  Next Year: Következő év
+  Today: Ma
+  Clear: Törlés
 Restart Confirmation:
   Title: 'Újraindítja az OpenTubeX-et?'
   Message: 'Egy letöltés még folyamatban van. Mégis újraindítja az OpenTubeX-et? | Még folyamatban lévő letöltések: {count}. Mégis újraindítja az OpenTubeX-et?'

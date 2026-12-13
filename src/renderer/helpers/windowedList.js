@@ -9,6 +9,26 @@ function isRendered(element) {
   return element.checkVisibility?.() ?? true
 }
 
+// Siblings in a background tab share a hidden parent container, so caching
+// parent visibility within one observer or frame pass avoids repeating
+// checkVisibility() across every row in the list.
+function createRenderedChecker() {
+  const parents = new Map()
+  return element => {
+    const parent = element.parentElement
+    if (parent) {
+      let parentVisible = parents.get(parent)
+      if (parentVisible === undefined) {
+        // A `display: contents` parent has no box of its own, but its rows do.
+        parentVisible = isRendered(parent) || globalThis.getComputedStyle?.(parent).display === 'contents'
+        parents.set(parent, parentVisible)
+      }
+      if (!parentVisible) return false
+    }
+    return isRendered(element)
+  }
+}
+
 // Gestures and transitions that move or shrink the page without scrolling it,
 // such as the phone tab organizer's morph or a tab swipe, take rows out of the
 // viewport for a moment. Rows keep their state until the page is in place.
@@ -50,13 +70,14 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
     // the queue until the last hold is released.
     if (holds > 0) return
     // Rebuilding every distant card in one frame stalls large desktop feeds.
+    const rendered = createRenderedChecker()
     let count = 0
     let rowTop
     for (const item of widthRemeasures) {
       // A hidden row measures nothing and would keep its stale height, so it
       // waits until the resize observer reports its box again, or until its
       // tab shows again. A suspended row waits until its list resumes.
-      if (item.hidden || item.suspended || !isRendered(item.element)) continue
+      if (item.hidden || item.suspended || !rendered(item.element)) continue
       // A grid cell stretches to the stale shells beside it, so every cell of
       // a grid row is remounted in the same frame.
       const top = item.element.offsetTop
@@ -80,13 +101,23 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
     if (releaseFrame !== null) return
     releaseFrame = frame(() => {
       releaseFrame = null
+      const candidates = [...releases]
+      releases.clear()
+      if (holds > 0) {
+        for (const candidate of candidates) {
+          if (!candidate.suspended && !candidate.near && items.has(candidate.element)) {
+            heldItems.add(candidate)
+          }
+        }
+        return
+      }
       // Measure the whole batch before Vue can patch any card's DOM. Separate
       // animation callbacks would otherwise alternate layout reads and writes.
-      const measured = [...releases].filter(candidate => candidate.canEvict()).map(candidate => ({
+      const rendered = createRenderedChecker()
+      const measured = candidates.filter(candidate => candidate.canEvict(rendered)).map(candidate => ({
         candidate,
         height: candidate.element.getBoundingClientRect().height || candidate.height,
       }))
-      releases.clear()
       for (const { candidate, height } of measured) candidate.evict(height)
     })
   }
@@ -116,12 +147,13 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
   // watch-page playlist. Browsers without it mount rows as they appear.
   const margin = `${WINDOWED_LIST_OVERSCAN_PX}px 0px`
   const intersection = new Intersection(entries => {
+    const rendered = createRenderedChecker()
     for (const entry of entries) {
       const item = items.get(entry.target)
       if (!item) continue
       // Hiding its tab leaves a row where it was. Showing the tab again
       // restores the scroll position that brings the same rows near.
-      if (!entry.isIntersecting && !isRendered(entry.target)) continue
+      if (!entry.isIntersecting && !rendered(entry.target)) continue
       if (holds > 0 && !item.suspended) {
         heldItems.add(item)
         continue
@@ -184,13 +216,13 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         release() {
           if (!item.suspended && !item.near && isMounted()) scheduleRelease(item)
         },
-        canEvict() {
+        canEvict(rendered = isRendered) {
           if (item.suspended || item.near || !items.has(element)) return false
           if (holds > 0) {
             heldItems.add(item)
             return false
           }
-          if (isRendered(element) && !isProtected()) return true
+          if (rendered(element) && !isProtected()) return true
           clearTimeout(retry)
           retry = setTimeout(() => item.release(), retryDelay)
           retryDelay = Math.min(retryDelay * 2, 30_000)

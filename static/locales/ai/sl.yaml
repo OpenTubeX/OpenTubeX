@@ -211,6 +211,7 @@ Home Page:
   Hide saved videos description: Shranjeni videoposnetki še naprej oblikujejo vaša priporočila.
   Hide music: "Skrij glasbo"
   Hide music description: "Skrije skladbe in glasbene videoposnetke, tudi tiste, ki jih YouTube predlaga zaradi vašega poslušanja v YouTube Music."
+  Hide music in recommendations description: "Skrije skladbe in glasbene videoposnetke. Glasba, ki ste si jo ogledali ali shranili, ne vpliva več na vaša priporočila."
   Related to: "Povezano z {title}"
   More from: "Več od {channel}"
   Matches interest: "Ustreza vašemu zanimanju za {topic}"
@@ -550,6 +551,7 @@ History:
   All Time: Ves čas
   Custom: Po meri
   History Older Than Days Removed: Zgodovina ogledov, starejša od {days} dneva, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena
+  Any Date: Kateri koli datum
 Settings:
   Experimental Badge: Eksperimentalno
   YouTube Account Settings:
@@ -633,6 +635,17 @@ Settings:
     Quick Bookmark: "Hiter zaznamek"
     Availability Hint: "Dejanja so prikazana le pri videoposnetkih, za katere veljajo."
     Disabled: "(onemogočeno)"
+  Mini Player Controls:
+    Title: "Mini predvajalnik"
+    Customize: "Prilagodi mini predvajalnik"
+    Add Button: "Dodaj gumb"
+    Play and Pause: "Predvajaj in začasno ustavi"
+    Video Title: "Naslov videoposnetka"
+    Title and Channel: "Naslov in kanal"
+    Desktop Hint: "Gumbi so prikazani v tem vrstnem redu na dnu mini predvajalnika."
+    Mobile Hint: "Povlecite mini predvajalnik navzgor, da se vrnete na videoposnetek, ali vstran, da predvajate naslednji ali prejšnji videoposnetek."
+    Desktop Mini Player: "Mini predvajalnik na računalniku"
+    Mobile Mini Player: "Mini predvajalnik na mobilnih napravah"
   Quick Settings:
     Quick Settings: Hitre nastavitve
     Customize Quick Settings: Prilagodi hitre nastavitve
@@ -685,6 +698,9 @@ Settings:
   Return to Settings Menu: Nazaj v meni z nastavitvami
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
+    Open Profile List First:
+      Label: Najprej odpri seznam profilov
+      Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.
     Invidious Instance Username: 'Uporabniško ime primerka'
     Invidious Instance Password: 'Geslo primerka'
     Data Saver Thumbnail Modes:
@@ -741,6 +757,11 @@ Settings:
       Navigation: Krmarjenje
       Customize Navigation: Prilagodi krmarjenje
       Add Item: Dodaj element
+      Phone History Buttons:
+        Phone History Buttons: Gumba Nazaj in Naprej
+        Hidden: Skrita
+        Forward Only: Samo Naprej
+        Back and Forward: Nazaj in Naprej
     Date Format: Oblika datuma
     Time Format: Oblika časa
     Language Default: Privzeto za jezik
@@ -813,7 +834,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Skrito
       Blur: Zamegljeno
-    Show Thumbnail Previews: Prikaži predoglede sličic
+    Thumbnail Previews: Predogledi v sličicah
+    Animated Previews: Animirani predogledi
+    Play Videos: Predvajaj videoposnetke
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Dodaten gumb na sličicah"
       None: Brez
@@ -919,7 +942,6 @@ Settings:
       Default: "Privzeta"
       Comfortable: "Prostorna"
     Playlist Thumbnail Size: "Velikost sličic seznama predvajanja"
-    Compact Mobile Mini Player: "Kompakten mobilni mini predvajalnik"
     Always Show Mobile Search Bar: "Vedno prikaži iskalno vrstico na telefonu"
     Frosted Glass Player UI: "Vmesnik predvajalnika z učinkom motnega stekla"
     Move Downloads to App Header: Premakni prenose v glavo aplikacije
@@ -1166,6 +1188,8 @@ Settings:
       Dim Only: "Samo zatemni"
     Click Scrollbar Track to Scroll: "Drsenje s klikom na drsnik"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigacijske tipke sledijo fokusu"
+    Video Volume Interval: "Koraki glasnosti"
     Rewind on Resume: "Previj nazaj ob nadaljevanju"
     Minimum Pause Before Rewinding: "Najkrajši premor pred previjanjem"
     Mono Audio: 'Mono zvok'
@@ -1604,6 +1628,11 @@ Settings:
     Clear Download History Confirmation: Želite počistiti vse zapise o končanih prenosih?
     Download Files Stay On Disk: Prenesene datoteke bodo ostale na disku, vendar ne bodo več prikazane na strani Prenosi.
     Clear Records: Počisti zapise
+    Unfinished Downloads: Nedokončeni prenosi
+    Unfinished Downloads Description: Delne datoteke prenosov v čakalni, začasno ustavljenih, potekajočih in neuspelih. Neuspeli prenosi jih obdržijo, da lahko ponoven poskus nadaljuje tam, kjer se je ustavil.
+    Delete Partial Files: Izbriši delne datoteke
+    Delete Partial Files Confirmation: Želite izbrisati delne datoteke neuspelih prenosov?
+    Delete Partial Files Effect: Neuspeli prenosi ostanejo na strani Prenosi in se ob ponovnem poskusu začnejo znova. Prenosi v čakalni vrsti, začasno ustavljeni in tekoči prenosi obdržijo svoje datoteke.
     Replaceable Caches: "Začasni podatki"
     Application Caches: Predpomnilniki aplikacije
     Browser Caches: Predpomnilniki brskalnika
@@ -1613,6 +1642,9 @@ Settings:
     Included In App Data: Vključeno v zgoraj prikazane podatke aplikacije
     Browser Runtime Data: Izvajalni podatki brskalnika
     Browser Runtime Data Hint: Chromiumova shramba sej in lokalna shramba, piškotki, stanje zasebnosti in omrežja ter datoteke zrušitev.
+    Download Tools: Orodja za prenos
+    Download Tools Hint: yt-dlp, Python in FFmpeg, ki jih potrebujejo prenosi in predvajanje z yt-dlp. OpenTubeX jih razpakira iz aplikacije.
+    WebView Data Hint: Zbirke podatkov, lokalna shramba in piškotki WebViewa, vključno s predpomnilnikom naročnin.
     Subscription Feed Cache: Predpomnilnik naročnin in virov
     Subscription Feed Cache Description: Shranjuje pridobljene videoposnetke iz naročnin, videoposnetke Shorts, prenose v živo in objave. OpenTubeX ga znova ustvari ob naslednji osvežitvi virov.
     Clear Subscription Feed Cache: Počisti predpomnilnik naročnin in virov
@@ -1661,6 +1693,8 @@ Settings:
     Other User Data: Drugi uporabniški podatki
     Other Profile Files: Druge datoteke profila
     Other Profile Files Hint: Varnostne kopije, začasne datoteke in vnosi profila, ki jih OpenTubeX še ne prepozna.
+    Other App Files: Druge datoteke aplikacije
+    Other App Files Hint: Nastavitve aplikacije, rezultati osveževanja v ozadju in druge datoteke, ki jih OpenTubeX ne navaja posebej.
     Subscriptions And Profiles: Naročnine in profili
     Subscriptions And Profiles Description: Shranjuje naročene kanale, imena profilov in pripadnost profilom.
     Subscriptions And Profiles Effect: Vse naročnine in dodatni profili bodo trajno izbrisani. Počiščeni bodo tudi podatki predpomnilnika virov.
@@ -1705,6 +1739,8 @@ Settings:
       Other Platforms: Druge platforme
       Enable Twitch Page: Omogoči stran Twitch
       Notify When Live: Obvesti, ko spremljani kanali Twitch začnejo prenos v živo
+      PeerTube Search Server: Iskalni strežnik PeerTube
+      Invalid PeerTube Search Server: Vnesite naslov primerka PeerTube ali iskalnega indeksa.
       Auto Refresh Interval: Interval samodejnega osveževanja drugih platform
     Track Removed Videos: Sledi odstranjenim videoposnetkom
     Notify About Removed Videos: Obveščaj o odstranjenih videoposnetkih
@@ -1713,6 +1749,7 @@ Settings:
     Check Older Videos: Preverjaj starejše videoposnetke
     Save Channel Data: "Shranjuj podatke kanalov"
     Index Subscribed Channels: Shranjuj naročene kanale v ozadju
+    Index Subscribed Channels Progress: "V celoti shranjeni kanali: {saved} od {total}"
     Notify About Inactive Channels: Obveščaj o kanalih brez nalaganj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
@@ -2352,6 +2389,8 @@ Tutorial:
     Title: Strani ohranite odprte v zavihkih
     Description: Odprite več strani hkrati, ne da bi izgubili mesto, kjer ste ostali.
   Profile Menu:
+    Gamepad Description: Na ikoni profila pritisnite {profiles} za preklop profila ali {settings} za hitre nastavitve, prenose in vse nastavitve.
+    Profile First Description: Za preklop profila izberite ikono profila. Kliknite jo z desno tipko miške ali jo pridržite za dostop do hitrih nastavitev, prenosov in vseh nastavitev.
     Title: Nastavitve in profili
     Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Z desno tipko kliknite nanj, da zamenjate profil.
     Touch Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
@@ -2511,6 +2550,7 @@ Video:
   PaidContent: 'Za ogled tega videoposnetka je treba plačati.'
   PaidContentRegionRestricted: 'Za ogled tega videoposnetka je treba plačati, YouTube pa ga v vaši državi ne ponuja.'
   PaidContentAvailableIn: 'Za ogled tega videoposnetka je treba plačati, YouTube pa ga ponuja samo v naslednjih državah: {countries}.'
+  PaidContentTrailer: "Gledate napovednik"
   Live videos cannot be marked as watched: 'Prenose v živo in prihajajoče videoposnetke lahko označite kot ogledane šele, ko se končajo'
   Play in Background: "Predvajaj v ozadju"
   Info panel source: 'Vir: {source}'
@@ -2804,8 +2844,6 @@ Video:
     You appear to be offline: Videti je, da niste povezani.
     Playback will resume automatically when your connection comes back: Predvajanje se bo samodejno nadaljevalo, ko bo povezava znova vzpostavljena.
     Scroll Mini Player:
-      Collapse Controls: "Strni kontrolnike"
-      Expand Controls: "Razširi kontrolnike"
       Back to Top: Nazaj na vrh
       Return to Video Tab: Nazaj na zavihek videoposnetka
       Hide: Skrij mini predvajalnik
@@ -3288,7 +3326,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Vsak prevod je zahteva za YouTube. Samodejno prevajanje pošlje veliko več zahtev, zato je bolj verjetno, da bo YouTube začasno omejil zahteve z vaše povezave."
     Invidious Instance Credentials: 'Potrebno le, če primerek zahteva uporabniško ime in geslo. Shranjena sta samo v tej napravi in poslana samo temu primerku.'
-    Reply Notifications: "OpenTubeX preverja, ali so na komentarje, ki jih spremljate, prispeli novi odgovori. Obvesti vas tudi, ko ustvarjalec da srček kateremu od vaših komentarjev. Komentar ostane spremljan, dokler ne mine 30 dni brez novih odgovorov, srčkov ali vašega odpiranja. Hkrati lahko spremljate do 50 komentarjev, zato se ob spremljanju novih preneha spremljanje tistih, ki so najdlje neaktivni. Kateri koli komentar spremljajte z gumbom z zvoncem poleg njega."
+    Reply Notifications: "OpenTubeX preverja, ali so na komentarje, ki jih spremljate, prispeli novi odgovori. Obvesti vas tudi, ko ustvarjalec da srček kateremu od vaših komentarjev ali ko kateri od njih doseže 1, 10, 100 ali več všečkov. Komentar ostane spremljan, dokler ne mine 30 dni brez novih odgovorov, srčkov, všečkov ali vašega odpiranja. Hkrati lahko spremljate do 50 komentarjev, zato se ob spremljanju novih preneha spremljanje tistih, ki so najdlje neaktivni. Kateri koli komentar spremljajte z gumbom z zvoncem poleg njega."
     Built-in Streams: |
       Samodejni način predvaja večino videoposnetkov prek YouTubovega odjemalca visionOS, ki se zažene hitreje in podpira samodejno kakovost. Prenosi v živo in videoposnetki, ki jih ne more predvajati, uporabljajo SABR.
       Samo SABR vedno uporablja YouTubov spletni odjemalec, ki se zažene počasneje in nima samodejne kakovosti.
@@ -3316,7 +3354,7 @@ Tooltips:
       vpliva na zanesljivost aplikacije.
     Fallback to Non-Preferred Backend on Failure: Če ima prednostni API težavo, bo OpenTubeX ob vklopljeni možnosti samodejno poskusil uporabiti neprednostni API kot nadomestni način.
     Thumbnail Preference: Vse sličice v aplikaciji OpenTubeX bodo namesto privzete sličice zamenjane s sličico iz videoposnetka, zamegljene ali skrite.
-    Show Thumbnail Previews: Ob prehodu kazalca čez sličice videoposnetkov prikaže animirane predoglede.
+    Thumbnail Previews: Premaknite kazalec na sličico za predogled videoposnetka. Predogledi so brez zvoka in se ne dodajo v zgodovino ogledov.
     Startup Behavior: |
       Izberite, kaj OpenTubeX naredi ob zagonu.
       Možnost »Naloži vse zavihke« takoj obnovi vse shranjene zavihke, vendar se videoposnetki v zavihkih v ozadju ne začnejo samodejno predvajati.
@@ -3341,6 +3379,8 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigacijske tipke, kot so puščice, upravljajo predvajalnik, dokler ne kliknete zunaj njega, na primer v komentarjih. Nato pomikajo stran, dokler znova ne kliknete predvajalnika."
+    Video Volume Interval: "Za koliko se glasnost poveča ali zmanjša ob vsakem pritisku na puščično tipko gor ali dol ali ob drsenju za njeno spremembo."
     Rewind on Resume: "Ob nadaljevanju zaustavljenega videoposnetka skoči toliko sekund nazaj, da znova vidite zadnje trenutke. Nastavite na 0, da to izklopite."
     Minimum Pause Before Rewinding: "Previje nazaj samo, če je bil videoposnetek zaustavljen vsaj tako dolgo. Nastavite na 0, da previje po vsakem premoru."
     Normalize Loudness: 'Utiša videoposnetke, ki so glasnejši od večine, da glasnost med videoposnetki ne skače. Tihi videoposnetki ohranijo svojo glasnost. Deluje samo za videoposnetke, naložene prek lokalnega APV.'
@@ -3437,6 +3477,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Prikaže tudi videoposnetke, ki so jih naročeni kanali ustvarili skupaj z drugim kanalom, ki jih je naložil. YouTube jih navaja samo na zavihku Domov kanala, zato osvežitev videoposnetkov preveri največ nekaj kanalov, nova sodelovanja pa se lahko pojavijo šele po dnevu ali več. Najdena so samo najnovejša sodelovanja, prikazana tam, nekateri kanali ne prikazujejo nobenega, datumi objave pa so približni. Ni na voljo z API-jem Invidious."
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
     Enable Twitch Page: "Navigaciji in paleti ukazov doda stran Twitch za brskanje po kategorijah in kanalih v živo ter iskanje po Twitchu."
+    PeerTube Search Server: Primerek PeerTube ali iskalni indeks, ki namesto vas išče po PeerTubu, na primer primerek, ki ga uporabljate. Pustite prazno, če želite iskati s SepiaSearch, iskalnim indeksom po številnih primerkih.
     Twitch Notify When Live: "Obvesti vas, ko spremljani kanal Twitch začne oddajati. Preverja vsakih nekaj minut, ko je aplikacija odprta, ob zaprti aplikaciji pa, če je vklopljeno osveževanje v ozadju."
     Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, starejše pa občasno preveri. Za kanal ga lahko izklopite v njegovih nastavitvah naročnine. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
     Check Older Videos: Kako pogosto OpenTubeX preveri del videoposnetkov, ki niso več med najnovejšimi objavami spremljanih kanalov, in skupno število ogledov nekaterih kanalov. Ko se število ogledov kanala zmanjša, se njegovi videoposnetki preverijo prej, a le preverjanje vsakega videoposnetka odloči, ali je bil odstranjen.
@@ -3728,6 +3769,36 @@ Downloads:
   Folder Required: Za omogočanje prenosov izberite mapo za prenose.
   System Downloads Folder: Sistemska mapa za prenose
   Processing: Obdelava …
+  Activity:
+    Setting Up Tools: 'Nastavljanje yt-dlp in FFmpeg…'
+    Fetching Info: 'Pridobivanje podatkov o videu…'
+    Solving Challenge: 'Reševanje izziva YouTube…'
+    Retrying: 'Ponovni poskus po napaki (poskus {attempt})…'
+    Waiting: 'Čakanje {seconds} sekundo… | Čakanje {seconds} sekundi… | Čakanje {seconds} sekunde… | Čakanje {seconds} sekund…'
+    Downloading Video: 'Prenašanje videa'
+    Downloading Audio: 'Prenašanje zvoka'
+    Merging: 'Združevanje videa in zvoka…'
+    Converting Audio: 'Pretvarjanje zvoka…'
+    Converting Video: 'Pretvarjanje videa…'
+    Embedding Subtitles: 'Vdelovanje podnapisov…'
+    Embedding Cover Art: 'Vdelovanje naslovne slike…'
+    Adding Metadata: 'Dodajanje metapodatkov…'
+    Fetching Segments: 'Pridobivanje odsekov SponsorBlock…'
+    Removing Segments: 'Odstranjevanje odsekov…'
+    Splitting Chapters: 'Razdeljevanje na poglavja…'
+    Converting Subtitles: 'Pretvarjanje podnapisov…'
+    Converting Cover Art: 'Pretvarjanje naslovne slike…'
+    Joining Files: 'Združevanje datotek…'
+    Moving Files: 'Premikanje datotek…'
+    Saving: 'Shranjevanje v mapo za prenose…'
+    Fixing File: 'Popravljanje predstavnostne datoteke…'
+  Log:
+    Show: 'Pokaži dnevnik yt-dlp'
+    Title: 'Dnevnik yt-dlp'
+    Loading: 'Nalaganje dnevnika…'
+    Empty: 'yt-dlp še ni izpisal ničesar.'
+    Unavailable: 'Ta dnevnik ni več na voljo. OpenTubeX hrani dnevnike le do zaprtja.'
+    Copied: 'Dnevnik kopiran'
   Queued: V čakalni vrsti
   Queued Position: V čakalni vrsti, mesto {position}
   Paused: Začasno ustavljeno
@@ -3909,11 +3980,11 @@ Installer:
 Older Version Changes:
   Title: "Spremembe iz starejše različice"
   Message: "Spremembe, ki ste jih naredili v starejši različici OpenTubeX, so bile uveljavljene v vaši knjižnici."
-  Detail: "Če je bil element spremenjen v obeh različicah, je bila ohranjena sprememba iz starejše različice. Varnostna kopija prejšnje knjižnice je v mapi profila."
+  Backup: "Vsak spremenjeni del knjižnice je bil najprej varnostno kopiran v mapo profila."
 Library Format Changed:
   Title: "Knjižnica je bila premaknjena v nov format"
   Message: "Vaša knjižnica zdaj uporablja nov format shranjevanja."
-  Detail: "Starejše različice OpenTubeX lahko še vedno odprejo vašo knjižnico, vendar jo prikažejo takšno, kot je bila pred to posodobitvijo. Spremembe, ki jih naredite v starejši različici, se dodajo, ko se vrnete na to različico."
+  Older Versions: "Starejše različice OpenTubeX lahko odprejo vašo knjižnico takšno, kot je bila pred to posodobitvijo, dokler znova ne zaženete te različice. Nato se njihova kopija izbriše, da se sprosti prostor."
 Invidious Fallback Warning: "Ta zahteva zaobide nastavljeni strežnik Invidious in se poveže neposredno z YouTubom ter razkrije vaš naslov IP."
 Automatically unloaded to free memory: "Samodejno razloženo za sprostitev pomnilnika"
 Home Widgets:
@@ -4076,6 +4147,7 @@ YouTube Account:
   Recommendations Failed: "Vaših priporočil YouTube ni bilo mogoče naložiti."
   "{author} replied to your comment": "{author} je odgovoril(-a) na vaš komentar"
   "{author} hearted your comment": "{author} je vašemu komentarju dal(-a) srček"
+  Your comment got {count} likes: "Vaš komentar je prejel {count} všeček | Vaš komentar je prejel {count} všečka | Vaš komentar je prejel {count} všečke | Vaš komentar je prejel {count} všečkov"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Iskanje po Twitchu"
@@ -4226,6 +4298,14 @@ Emote Picker:
   Subscriber Emote: "{name}, za naročnike stopnje {tier}"
   Follower Emote: "{name}, za sledilce"
   Search Results: 'Rezultati iskanja'
+Date Picker:
+  Choose Month: Izberi mesec in leto
+  Previous Month: Prejšnji mesec
+  Next Month: Naslednji mesec
+  Previous Year: Prejšnje leto
+  Next Year: Naslednje leto
+  Today: Danes
+  Clear: Počisti
 Restart Confirmation:
   Title: 'Želite znova zagnati OpenTubeX?'
   Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'

@@ -36,6 +36,7 @@
     <div
       ref="shelfViewport"
       class="shelfViewport"
+      @focusin="revealMoreTvItems($event.target)"
     >
       <Transition
         :name="slideTransitionName"
@@ -125,10 +126,30 @@ const slideTransitionName = computed(() => `shelf-${slideDirection.value}`)
 const transitionDuration = computed(() => {
   return `${240 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed)}ms`
 })
+// A TV row renders its items in batches as the focus or a pointer nears its
+// end, so long ones, such as hundreds of new videos, render only what is seen.
+const TV_ROW_BATCH = 24
+// Items that the focus can reach from the last rendered one before the next batch shows.
+const TV_ROW_LOOKAHEAD = 6
+const tvItemCount = ref(TV_ROW_BATCH)
 const pageItems = computed(() => {
+  if (tvLayout.value) return props.items.slice(0, tvItemCount.value)
   const start = pageIndex.value * layout.value.pageSize
   return props.items.slice(start, start + layout.value.pageSize)
 })
+
+function renderMoreTvItems() {
+  if (tvItemCount.value < props.items.length) tvItemCount.value += TV_ROW_BATCH
+}
+
+/** @param {EventTarget | null} target the focused element */
+function revealMoreTvItems(target) {
+  if (!tvLayout.value || !(target instanceof Element)) return
+  const item = target.closest('.shelfPage > * > *')
+  if (item === null || item.parentElement === null) return
+  const index = Array.prototype.indexOf.call(item.parentElement.children, item)
+  if (index >= tvItemCount.value - TV_ROW_LOOKAHEAD) renderMoreTvItems()
+}
 
 watch([pageCount, () => props.items], () => {
   pageIndex.value = Math.min(pageIndex.value, pageCount.value - 1)
@@ -172,9 +193,21 @@ const tvRowScroll = shallowRef(null)
 const tvRowEnds = shallowRef({ start: true, end: true })
 watch([tvLayout, shelfViewport], ([enabled, viewport]) => {
   tvRowScroll.value?.dispose()
-  tvRowScroll.value = enabled && viewport ? attachTvRowScroll(viewport, ends => { tvRowEnds.value = ends }) : null
+  tvRowScroll.value = enabled && viewport ? attachTvRowScroll(viewport, updateTvRowEnds) : null
 }, { flush: 'post' })
-watch(() => props.items, () => tvRowScroll.value?.refresh(), { flush: 'post' })
+
+/** @param {{ start: boolean, end: boolean }} ends */
+function updateTvRowEnds(ends) {
+  tvRowEnds.value = ends
+  // A pointer pages the row with its arrows.
+  if (ends.end) renderMoreTvItems()
+}
+watch([() => props.items, tvItemCount], () => tvRowScroll.value?.refresh(), { flush: 'post' })
+// Items added while the focus is near the end, such as videos queued in
+// another window, show without moving the focus first.
+watch(() => props.items, () => {
+  if (shelfViewport.value?.contains(document.activeElement)) revealMoreTvItems(document.activeElement)
+}, { flush: 'post' })
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()

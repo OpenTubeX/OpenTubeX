@@ -213,9 +213,9 @@
                     v-if="preference.type === 'playbackSpeed'"
                     :label="t('Settings.Player Settings.Playback Speed')"
                     :default-value="preference.value"
-                    :min-value="videoPlaybackRateInterval"
+                    :min-value="PLAYBACK_RATE_SLIDER_MIN"
                     :max-value="maxVideoPlaybackRate"
-                    :step="videoPlaybackRateInterval"
+                    :step="PLAYBACK_RATE_SLIDER_STEP"
                     value-extension="x"
                     @change="value => setPreference(channel.id, preference.type, value)"
                   />
@@ -435,6 +435,7 @@ import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../.
 import { readFileWithPicker, showToast } from '../../../helpers/utils'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 import { resolveChannelId } from '../../../helpers/channels'
+import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../../helpers/speed-by-channel-import'
 import { matchesChannelQuery } from '../../../helpers/subscription-channels'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
@@ -511,9 +512,6 @@ function getDefaultQuality(channelId) {
 
   return value === 'auto' && !isAutoQualityAvailable(channelId) ? getAutoQualityFallback() : value
 }
-
-/** @type {import('vue').ComputedRef<number>} */
-const videoPlaybackRateInterval = computed(() => store.getters.getVideoPlaybackRateInterval)
 
 /** @type {import('vue').ComputedRef<number>} */
 const maxVideoPlaybackRate = computed(() => parseInt(store.getters.getMaxVideoPlaybackRate))

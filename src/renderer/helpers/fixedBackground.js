@@ -1,22 +1,33 @@
 /**
- * The --fixed-background-inset that moves the fixed field layers inside an
- * element onto the viewport while the element contains them, as an element
- * with a transform or a transform hint does (see FtFixedBackground). It is
- * measured from the element's box without its translation.
- * @param {HTMLElement} element
+ * The size of the window's field, which reaches behind the software keyboard
+ * (phoneViewport.js).
  */
-export function getFixedBackgroundInset(element) {
-  const { clientWidth: viewportWidth, clientHeight: viewportHeight } = document.documentElement
+function getFieldSize() {
+  const { clientWidth, clientHeight, style } = document.documentElement
+  return { width: clientWidth, height: clientHeight + (Number.parseFloat(style.getPropertyValue('--page-keyboard-height')) || 0) }
+}
+
+/**
+ * The custom properties that move the fixed field layers inside an element
+ * onto the viewport while the element contains them, as an element with a
+ * transform or a transform hint does (see FtFixedBackground). They place the
+ * layers from the element's corner, measured from its box without its
+ * translation, and give them the viewport's size, so the layers keep their
+ * box while the element resizes, like a sidebar whose panel opens.
+ * @param {HTMLElement} element
+ * @returns {[string, string][]}
+ */
+export function getFixedBackgroundPlacement(element) {
+  const { width, height } = getFieldSize()
   const rect = element.getBoundingClientRect()
   const { m41: translateX, m42: translateY } = new DOMMatrixReadOnly(getComputedStyle(element).transform)
   const left = rect.left - translateX + element.clientLeft
   const top = rect.top - translateY + element.clientTop
   return [
-    -top,
-    left + element.clientWidth - viewportWidth,
-    top + element.clientHeight - viewportHeight,
-    -left
-  ].map(value => `${value}px`).join(' ')
+    ['--fixed-background-inset', `${-top}px auto auto ${-left}px`],
+    ['--fixed-background-inline-size', `${width}px`],
+    ['--fixed-background-block-size', `${height}px`]
+  ]
 }
 
 /**
@@ -46,7 +57,7 @@ export function getFixedBackgroundContainment(element) {
     return rect.height > 0 && rect.bottom > 0 && rect.top < viewportHeight
   })
   if (visibleLayers.length === 0) return []
-  const inset = getFixedBackgroundInset(element)
+  const placement = getFixedBackgroundPlacement(element)
   // Without border-area the parent paints the field with a fixed attachment,
   // which a transform hint also makes scroll with it. Show the layer instead,
   // and make the parent a stacking context, which paints the layer above its
@@ -54,7 +65,7 @@ export function getFixedBackgroundContainment(element) {
   // that traps none.
   const borderArea = CSS.supports('background-clip', 'border-area')
   return visibleLayers.flatMap(layer => [
-    { element: layer, name: '--fixed-background-inset', value: inset },
+    ...placement.map(([name, value]) => ({ element: layer, name, value })),
     ...borderArea || !(layer.parentElement instanceof HTMLElement)
       ? []
       : [
@@ -72,8 +83,6 @@ export function getFixedBackgroundContainment(element) {
  * @param {number} top
  */
 export function getWindowFieldPlacement(left, top) {
-  const { clientWidth, clientHeight, style } = document.documentElement
-  // The field reaches behind the software keyboard (phoneViewport.js).
-  const height = clientHeight + (Number.parseFloat(style.getPropertyValue('--page-keyboard-height')) || 0)
-  return { size: `${clientWidth}px ${height}px`, position: `${-left}px ${-top}px` }
+  const { width, height } = getFieldSize()
+  return { size: `${width}px ${height}px`, position: `${-left}px ${-top}px` }
 }
