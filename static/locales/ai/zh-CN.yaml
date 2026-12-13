@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 始终显示 DeArrow 标记
     Segment Categories: 片段类别
+    Segment Categories Description: "为每种片段选择是自动跳过、先询问还是仅在查找栏中标记，以及它的颜色。"
+    Color Palette: "调色板"
+    Color Palettes:
+      Standard: "标准"
+      Everforest Dark: "Everforest 深色"
+      Everforest Light: "Everforest 浅色"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "付费推广、付费推荐和直接广告。"
+      self-promotion: "无偿推广，例如创作者的周边商品、捐赠或其他频道。"
+      interaction: "内容中途提醒点赞、订阅或关注的简短片段。"
+      intro: "没有内容的部分，例如暂停、静止画面或重复的动画。"
+      outro: "内容之后的致谢名单和片尾画面。"
+      recap: "展示本视频稍后内容或回顾系列之前剧集的片段。"
+      hook: "视频的旁白预告、问候和告别。"
+      music offtopic: "音乐视频中没有音乐、且不属于其他任何类别的部分。"
+      filler: "对理解主要内容并非必要的离题内容和笑话。"
+      highlight: "视频中大多数人想看的部分，作为可直接跳转的位置提供。"
     Enable SponsorBlock Description: "跳过 SponsorBlock 社区标记的赞助片段、片头以及视频中的其他部分。"
     Enable SponsorBlock Submission Description: "允许你在播放器中标记片段，与其他观众分享。"
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "广告, 赞助, 跳过赞助, 片头, 片尾, 自我推广, 恰饭"
+      Segment Categories: "自动跳过, 跳过片段, 片段颜色, 片头, 片尾"
+      Color Palette: "片段颜色, 调色板, 配色, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "标题党, 误导性标题, 震惊体"
       UseDeArrowThumbnails: "标题党, 封面党, 误导性封面"
     Return YouTube Dislike Settings:

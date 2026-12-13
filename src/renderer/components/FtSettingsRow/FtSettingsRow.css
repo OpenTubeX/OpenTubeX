@@ -37,6 +37,61 @@
   }
 }
 
+/* A row that opens a subpage is one button: its chevron's hit area covers the
+   row, and the row shows the button's hover, press and focus states. They
+   reach a little past the icon and control, like a list item's, without
+   moving the row or its divider. */
+.subpageRow {
+  isolation: isolate;
+  position: relative;
+}
+
+.subpageRow::before,
+.settingsRowSubpageButton::after {
+  border-radius: var(--shape-corner-medium);
+  content: '';
+  inset-block: 0;
+  inset-inline: -8px;
+  position: absolute;
+}
+
+.subpageRow::before {
+  transition: background-color var(--motion-fast-effects);
+  z-index: -1;
+}
+
+.settingsRowSubpageButton {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--secondary-text-color);
+  cursor: pointer;
+  display: flex;
+  font-size: 18px;
+  padding: 0;
+}
+
+/* stylelint-disable-next-line a11y/no-outline-none -- the ring goes around the row the button covers */
+.settingsRowSubpageButton:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+
+.settingsRowSubpageButton:focus-visible::after {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .subpageRow:hover::before {
+    background-color: var(--side-nav-hover-color);
+  }
+}
+
+.subpageRow:has(.settingsRowSubpageButton:active)::before {
+  background-color: var(--side-nav-active-color);
+}
+
 /* Centered on the text and control, so it stays level with a one-line title
    however tall the control is, and sits in the middle of longer text. */
 .settingsRowIcon {
@@ -279,19 +334,21 @@
   }
 
   /* Each switch row sizes its own control column, so icons appearing beside
-     one switch don't narrow the text of the other rows. */
-  .switchRow {
+     one switch don't narrow the text of the other rows. A subpage row's
+     chevron stays beside its text too. */
+  .switchRow,
+  .subpageRow {
     grid-template-columns: 40px minmax(0, 1fr) auto;
   }
 
-  .settingsRow:not(.stacked, .switchRow) .settingsRowControl {
+  .settingsRow:not(.stacked, .switchRow, .subpageRow) .settingsRowControl {
     grid-column: 2;
     grid-row: 2;
     justify-content: flex-start;
     margin-block-start: 8px;
   }
 
-  .settingsRow:not(.switchRow) .settingsRowDetails {
+  .settingsRow:not(.switchRow, .subpageRow) .settingsRowDetails {
     grid-row: 3;
   }
 

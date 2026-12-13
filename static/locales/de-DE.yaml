@@ -2062,6 +2062,24 @@ Settings:
     Notify when sponsor segment is skipped: Hinweis nach dem Überspringen eines Segments anzeigen
     Skip notification timeout: Timeout für Benachrichtigung bei Überspringen
     Segment Categories: Segmentkategorien
+    Segment Categories Description: "Lege für jede Art von Segment fest, ob es automatisch übersprungen, erst nachgefragt oder nur in der Zeitleiste markiert wird, und welche Farbe es hat."
+    Color Palette: Farbpalette
+    Color Palettes:
+      Standard: Standard
+      Everforest Dark: Everforest-Dunkel
+      Everforest Light: Everforest-Hell
+      Solarized: Solarized
+    Category Descriptions:
+      sponsor: "Bezahlte Werbung, bezahlte Empfehlungen und direkte Anzeigen."
+      self-promotion: "Unbezahlte Werbung, etwa für Merchandise, Spenden oder andere Kanäle der Creator."
+      interaction: "Kurze Erinnerungen mitten im Inhalt, zu liken, zu abonnieren oder zu folgen."
+      intro: "Abschnitte ohne Inhalt, etwa Pausen, Standbilder oder sich wiederholende Animationen."
+      outro: "Abspann und Endkarten nach dem Inhalt."
+      recap: "Ausschnitte, die zeigen, was später im Video kommt, oder frühere Folgen einer Reihe wiederholen."
+      hook: "Gesprochene Teaser für das Video, Begrüßungen und Verabschiedungen."
+      music offtopic: "Abschnitte von Musikvideos ohne Musik, die keine andere Kategorie abdeckt."
+      filler: "Abschweifungen und Witze, die man für den Hauptinhalt nicht braucht."
+      highlight: "Der Teil des Videos, den die meisten suchen, als Sprungziel angeboten."
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock-API-URL
     Enable SponsorBlock: SponsorBlock aktivieren
     Enable SponsorBlock Submission: SponsorBlock-Einreichung aktivieren
@@ -2074,9 +2092,9 @@ Settings:
     Generated SponsorBlock User ID Copied: Erzeugte SponsorBlock-Benutzer-ID in die Zwischenablage kopiert
     SponsorBlock Settings: SponsorBlock
     Skip Options:
-      Skip Option: Option überspringen
+      Skip Option: Überspringverhalten
       Auto Skip: Automatisch überspringen
-      Show In Seek Bar: In Suchleiste anzeigen
+      Show In Seek Bar: In der Zeitleiste anzeigen
       Prompt To Skip: Zum Überspringen auffordern
       Do Nothing: Nichts tun
     Category Color: Kategoriefarbe
@@ -2598,6 +2616,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "werbung, sponsoren, sponsoren überspringen, intro, outro, eigenwerbung"
+      Segment Categories: "automatisch überspringen, segmente überspringen, segmentfarben, intro, outro"
+      Color Palette: "segmentfarben, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, reißerische titel, irreführende titel"
       UseDeArrowThumbnails: "clickbait, irreführende vorschaubilder, thumbnails"
     Return YouTube Dislike Settings:

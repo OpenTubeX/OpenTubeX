@@ -1,63 +1,120 @@
 <template>
-  <div class="sponsorBlockCategory">
-    <div
-      :id="id"
-      class="sponsorTitle"
-    >
-      {{ translatedCategoryName }}
-    </div>
+  <FtSettingsRow
+    class="sponsorBlockCategory"
+    :title="translatedCategoryName"
+    :description="translatedCategoryDescription"
+  >
+    <template #icon>
+      <span
+        class="categoryColor"
+        :style="{ backgroundColor: displayedColor }"
+      />
+    </template>
     <FtSelect
-      :describe-by-id="id"
-      :placeholder="$t('Settings.SponsorBlock Settings.Category Color')"
-      :value="colorSelectValue"
-      :setting-key="settingKey"
-      :is-changed="isValueChanged('color')"
-      :select-names="colorNames"
-      :select-values="COLOR_SELECT_VALUES"
-      :icon="['fas', 'palette']"
-      :class="colorSelectClass"
-      :icon-color="colorIconColor"
-      @change="updateColor"
-      @reset="resetValue('color')"
-    />
-    <FtColorPicker
-      v-if="customColorSelected"
-      class="sponsorBlockColorPicker"
-      :label="t('Settings.SponsorBlock Settings.Custom Color')"
-      :model-value="sponsorBlockValues.color"
-      :allow-alpha="false"
-      @update:model-value="updateColor"
-    />
-    <FtSelect
-      :describe-by-id="id"
-      :placeholder="$t('Settings.SponsorBlock Settings.Skip Options.Skip Option')"
+      hide-label
+      :placeholder="t('Settings.SponsorBlock Settings.Skip Options.Skip Option')"
       :value="sponsorBlockValues.skip"
       :setting-key="settingKey"
       :is-changed="isValueChanged('skip')"
       :select-names="skipNames"
       :select-values="selectableSkipValues"
-      :icon="['fas', 'forward']"
+      :option-icons="skipIcons"
       @change="updateSkipOption"
       @reset="resetValue('skip')"
     />
-  </div>
+    <template #details>
+      <div class="categoryColors">
+        <div
+          class="categoryColorSwatches"
+          role="radiogroup"
+          :aria-label="t('Settings.SponsorBlock Settings.Category Color')"
+        >
+          <label
+            v-for="color in paletteColors"
+            :key="color.name"
+            class="categoryColorSwatch"
+            :title="colorNames[color.index]"
+            :style="{ '--swatch-color': color.value, '--swatch-check-color': color.checkColor }"
+          >
+            <input
+              type="radio"
+              class="categoryColorInput"
+              :name="id"
+              :value="color.name"
+              :checked="sponsorBlockValues.color === color.name"
+              :aria-label="colorNames[color.index]"
+              @change="updateColor(color.name)"
+            >
+            <span
+              class="categoryColorFace"
+              aria-hidden="true"
+            >
+              <FtIcon
+                class="categoryColorCheck"
+                :icon="['fas', 'check']"
+              />
+            </span>
+          </label>
+          <!-- In the group, so it wraps with the swatches. -->
+          <FtColorPicker
+            class="categoryCustomColor"
+            :class="{ selected: customColorSelected }"
+            :label="t('Settings.SponsorBlock Settings.Custom Color')"
+            :model-value="pickerColor"
+            :allow-alpha="false"
+            @update:model-value="draftColor = $event"
+            @apply="applyCustomColor"
+            @cancel="draftColor = null"
+          >
+            <template #trigger>
+              <span
+                class="categoryCustomSwatch"
+                :style="customSwatchStyle"
+                aria-hidden="true"
+              >
+                <FtIcon :icon="['fas', 'pencil']" />
+              </span>
+            </template>
+          </FtColorPicker>
+        </div>
+        <FtSyncedSettingIndicator
+          :is-changed="isValueChanged('color')"
+          @reset="resetValue('color')"
+        />
+      </div>
+    </template>
+  </FtSettingsRow>
 </template>
 
 <script setup>
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FtIcon } from '@opentubex/icons'
 
 import FtColorPicker from '../FtColorPicker/FtColorPicker.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
+import FtSettingsRow from '../FtSettingsRow/FtSettingsRow.vue'
+import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 
 import store from '../../store/index'
 import { DEFAULT_SETTINGS } from '../../store/modules/settings'
 
-import { colors, isHexColor } from '../../helpers/colors'
+import { calculateColorLuminance, colorPalettes, isHexColor, resolveColorValue } from '../../helpers/colors'
 import { useColorTranslations } from '../../composables/colors'
+
+/** Each palette's swatches, with a check mark color that reads on them */
+const PALETTE_SWATCHES = new Map(colorPalettes.map(palette => [
+  palette.name,
+  palette.colors.map(color => ({ ...color, checkColor: calculateColorLuminance(color.value) }))
+]))
 
 const props = defineProps({
   categoryName: {
+    type: String,
+    required: true
+  },
+  // The palette whose colors the row offers, one of `colorPalettes`
+  colorPalette: {
     type: String,
     required: true
   }
@@ -91,15 +148,16 @@ const selectableSkipValues = computed(() => {
 
 const skipNames = computed(() => selectableSkipValues.value.map(value => skipOptionNamesByValue.value[value]))
 
-const CUSTOM_COLOR_VALUE = 'custom'
-const COLOR_VALUES = colors.map(color => color.name)
-const COLOR_VALUE_SET = new Set(COLOR_VALUES)
-const COLOR_SELECT_VALUES = [CUSTOM_COLOR_VALUE, ...COLOR_VALUES]
-const presetColorNames = useColorTranslations()
-const colorNames = computed(() => [
-  t('Settings.SponsorBlock Settings.Custom Color'),
-  ...presetColorNames.value
-])
+const SKIP_ICONS = {
+  autoSkip: ['fas', 'forward-step'],
+  promptToSkip: ['fas', 'message'],
+  showInSeekBar: ['fas', 'seek-bar-marker'],
+  doNothing: ['fas', 'eye-slash']
+}
+
+const skipIcons = computed(() => selectableSkipValues.value.map(value => SKIP_ICONS[value]))
+
+const colorNames = useColorTranslations()
 
 const id = useId()
 
@@ -139,20 +197,34 @@ const sponsorBlockValues = computed(() => ({
     : storedSponsorBlockValues.value.skip
 }))
 
+const paletteColors = computed(() => PALETTE_SWATCHES.get(props.colorPalette) ?? [])
+
 const customColorSelected = computed(() => isHexColor(sponsorBlockValues.value.color))
-const colorSelectValue = computed(() => {
-  if (customColorSelected.value) return CUSTOM_COLOR_VALUE
-  if (COLOR_VALUE_SET.has(sponsorBlockValues.value.color)) return sponsorBlockValues.value.color
-  return DEFAULT_SETTINGS[settingKey.value].color
-})
-const colorSelectClass = computed(() => (
-  customColorSelected.value ? null : `sec${colorSelectValue.value}`
+
+/** The custom color being edited, shown before it is applied */
+const draftColor = ref(null)
+
+/** The color the player shows the category's segments in */
+const storedColor = computed(() => resolveColorValue(
+  sponsorBlockValues.value.color,
+  resolveColorValue(DEFAULT_SETTINGS[settingKey.value].color)
 ))
-const colorIconColor = computed(() => (
-  customColorSelected.value
-    ? sponsorBlockValues.value.color
-    : 'rgb(var(--accent-color-rgb))'
-))
+const displayedColor = computed(() => draftColor.value ?? storedColor.value)
+
+// The custom swatch shows the custom color while one is used or edited.
+const customSwatchStyle = computed(() => customColorSelected.value || draftColor.value !== null
+  ? { '--swatch-color': displayedColor.value, '--swatch-check-color': calculateColorLuminance(displayedColor.value) }
+  : null)
+
+// The picker starts from the current color, so a custom color is a small change from a preset.
+const pickerColor = computed(() => displayedColor.value.toLowerCase())
+
+function applyCustomColor() {
+  if (draftColor.value !== null && draftColor.value !== storedColor.value.toLowerCase()) {
+    updateColor(draftColor.value.toLowerCase())
+  }
+  draftColor.value = null
+}
 
 const translatedCategoryName = computed(() => {
   switch (props.categoryName) {
@@ -176,6 +248,33 @@ const translatedCategoryName = computed(() => {
       return t('Video.Sponsor Block category.filler')
     case 'highlight':
       return t('Video.Sponsor Block category.highlight')
+    default:
+      return ''
+  }
+})
+
+const translatedCategoryDescription = computed(() => {
+  switch (props.categoryName) {
+    case 'sponsor':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.sponsor')
+    case 'self-promotion':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.self-promotion')
+    case 'interaction':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.interaction')
+    case 'intro':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.intro')
+    case 'outro':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.outro')
+    case 'recap':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.recap')
+    case 'hook':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.hook')
+    case 'music offtopic':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.music offtopic')
+    case 'filler':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.filler')
+    case 'highlight':
+      return t('Settings.SponsorBlock Settings.Category Descriptions.highlight')
     default:
       return ''
   }
@@ -224,21 +323,8 @@ function resetValue(property) {
 function updateColor(color) {
   updateSponsorCategory({
     ...storedSponsorBlockValues.value,
-    color: color === CUSTOM_COLOR_VALUE ? resolveDefaultCustomColor() : color,
+    color
   })
-}
-
-function resolveDefaultCustomColor() {
-  const defaultColorName = DEFAULT_SETTINGS[settingKey.value].color
-  const probe = document.createElement('span')
-  probe.className = `main${defaultColorName}`
-  probe.hidden = true
-  document.body.append(probe)
-  const color = getComputedStyle(probe).getPropertyValue('--primary-color').trim()
-  probe.remove()
-
-  if (isHexColor(color)) return color.toLowerCase()
-  return colors.find(({ name }) => name === defaultColorName)?.value.toLowerCase() ?? '#000000'
 }
 
 /**

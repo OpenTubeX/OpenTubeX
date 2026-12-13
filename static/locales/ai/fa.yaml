@@ -1988,6 +1988,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: همیشه نمایش نشان DeArrow
     Segment Categories: دسته‌های بخش‌ها
+    Segment Categories Description: "برای هر نوع بخش انتخاب کنید که به‌طور خودکار رد شود، ابتدا پرسیده شود یا فقط در نوار جستجو علامت‌گذاری شود، و رنگ آن را هم انتخاب کنید."
+    Color Palette: "پالت رنگ"
+    Color Palettes:
+      Standard: "استاندارد"
+      Everforest Dark: "Everforest تاریک"
+      Everforest Light: "Everforest روشن"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "تبلیغات پولی، معرفی‌های پولی و آگهی‌های مستقیم."
+      self-promotion: "تبلیغات بدون دستمزد، مانند تبلیغ محصولات سازنده، کمک‌های مالی یا کانال‌های دیگر."
+      interaction: "یادآوری‌های کوتاه برای لایک، اشتراک یا دنبال کردن در میانهٔ محتوا."
+      intro: "بخش‌های بدون محتوا، مانند مکث‌ها، فریم‌های ثابت یا انیمیشن‌های تکراری."
+      outro: "تیتراژ و کارت‌های پایانی پس از محتوا."
+      recap: "کلیپ‌هایی که نشان می‌دهند در ادامهٔ این ویدیو چه می‌آید یا قسمت‌های قبلی یک مجموعه را تکرار می‌کنند."
+      hook: "پیش‌نمایش‌های روایت‌شدهٔ ویدیو، سلام‌ها و خداحافظی‌ها."
+      music offtopic: "بخش‌هایی از موزیک‌ویدیوها بدون موسیقی که هیچ دستهٔ دیگری آن‌ها را پوشش نمی‌دهد."
+      filler: "حاشیه‌روی‌ها و شوخی‌هایی که برای دنبال کردن محتوای اصلی لازم نیستند."
+      highlight: "بخشی از ویدیو که بیشتر افراد دنبال آن هستند و به‌عنوان جایی برای پرش به آن ارائه می‌شود."
     Enable SponsorBlock Description: "بخش‌های اسپانسری، مقدمه‌ها و دیگر قسمت‌هایی از ویدیوها را که جامعه SponsorBlock علامت زده است، رد می‌کند."
     Enable SponsorBlock Submission Description: "به شما امکان می‌دهد بخش‌هایی را در پخش‌کننده علامت بزنید تا با بینندگان دیگر به اشتراک بگذارید."
   Return YouTube Dislike Settings:
@@ -2051,63 +2069,65 @@ Settings:
   Turn On Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} روشن کنید."
   Search Keywords:
     SponsorBlock Settings:
-      Enable SponsorBlock: "تبلیغات، اسپانسر، رد کردن اسپانسر، تیتراژ آغازین، تیتراژ پایانی، تبلیغ شخصی"
-      UseDeArrowTitles: "کلیک‌بیت، طعمه کلیک، عنوان‌های گمراه‌کننده"
-      UseDeArrowThumbnails: "کلیک‌بیت، طعمه کلیک، تصاویر بندانگشتی گمراه‌کننده"
+      Enable SponsorBlock: "تبلیغات, اسپانسر, رد کردن اسپانسر, تیتراژ آغازین, تیتراژ پایانی, تبلیغ شخصی"
+      Segment Categories: "پرش خودکار, رد کردن بخش‌ها, رنگ بخش‌ها, تیتراژ آغازین, تیتراژ پایانی"
+      Color Palette: "رنگ بخش‌ها, پالت رنگ, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
+      UseDeArrowTitles: "کلیک‌بیت, طعمه کلیک, عنوان‌های گمراه‌کننده"
+      UseDeArrowThumbnails: "کلیک‌بیت, طعمه کلیک, تصاویر بندانگشتی گمراه‌کننده"
     Return YouTube Dislike Settings:
-      Enable Return YouTube Dislike: "دیسلایک، نپسندیدن، تعداد نپسندیدن‌ها، امتیاز"
+      Enable Return YouTube Dislike: "دیسلایک, نپسندیدن, تعداد نپسندیدن‌ها, امتیاز"
     Theme Settings:
-      Theme and Colors: "حالت تاریک، حالت روشن، حالت شب، رنگ‌ها، پوسته، تم"
-      Font Size: "اندازه متن، متن بزرگ‌تر، متن کوچک‌تر، فونت، قلم"
-      UI Scale: "زوم، بزرگ‌نمایی، اندازه، بزرگ‌تر، کوچک‌تر"
-      TV Layout: "تلویزیون، کنترل از راه دور، ریموت، مبل"
+      Theme and Colors: "حالت تاریک, حالت روشن, حالت شب, رنگ‌ها, پوسته, تم"
+      Font Size: "اندازه متن, متن بزرگ‌تر, متن کوچک‌تر, فونت, قلم"
+      UI Scale: "زوم, بزرگ‌نمایی, اندازه, بزرگ‌تر, کوچک‌تر"
+      TV Layout: "تلویزیون, کنترل از راه دور, ریموت, مبل"
     Parental Control Settings:
-      Show Family Friendly Only: "کودکان، بچه‌ها، خانواده، امنیت کودک، کنترل والدین"
+      Show Family Friendly Only: "کودکان, بچه‌ها, خانواده, امنیت کودک, کنترل والدین"
     General Settings:
-      Locale Preference: "زبان، زبان نمایش، فارسی"
+      Locale Preference: "زبان, زبان نمایش, فارسی"
       Reduced Motion:
-        Reduced Motion: "انیمیشن، پویانمایی، حرکت، حالت تهوع"
-      Data Saver Thumbnails: "اینترنت همراه، داده موبایل، صرفه‌جویی در داده، حجم محدود"
-      Check for Updates: "به‌روزرسانی، آپدیت، نسخه جدید"
-      Default Landing Page: "صفحه اصلی، صفحه شروع"
+        Reduced Motion: "انیمیشن, پویانمایی, حرکت, حالت تهوع"
+      Data Saver Thumbnails: "اینترنت همراه, داده موبایل, صرفه‌جویی در داده, حجم محدود"
+      Check for Updates: "به‌روزرسانی, آپدیت, نسخه جدید"
+      Default Landing Page: "صفحه اصلی, صفحه شروع"
     Player Settings:
       Default Quality:
-        Default Quality: "وضوح، کیفیت، HD، 1080p، 4K"
+        Default Quality: "وضوح, کیفیت, HD, 1080p, 4K"
       Data Saver:
-        Data Saver: "اینترنت همراه، حجم محدود، پهنای باند، صرفه‌جویی در داده، اینترنت کند"
+        Data Saver: "اینترنت همراه, حجم محدود, پهنای باند, صرفه‌جویی در داده, اینترنت کند"
       Buffering:
-        Preset: "قطع و وصل، لگ، کندی، پخش روان، اینترنت همراه"
-      Turn on Subtitles by Default: "زیرنویس، کپشن، CC"
-      Play Next Video: "پخش خودکار، ویدیوی بعدی، بعدی"
-      Autoplay Videos: "پخش خودکار، شروع پخش"
-      Use YouTube-style Shorts: "ریلز، ویدیوهای کوتاه، ویدیوهای عمودی"
-      Default Playback Rate: "سرعت، سریع‌تر، آهسته‌تر"
+        Preset: "قطع و وصل, لگ, کندی, پخش روان, اینترنت همراه"
+      Turn on Subtitles by Default: "زیرنویس, کپشن, CC"
+      Play Next Video: "پخش خودکار, ویدیوی بعدی, بعدی"
+      Autoplay Videos: "پخش خودکار, شروع پخش"
+      Use YouTube-style Shorts: "ریلز, ویدیوهای کوتاه, ویدیوهای عمودی"
+      Default Playback Rate: "سرعت, سریع‌تر, آهسته‌تر"
       Auto Picture in Picture:
-        Auto Picture in Picture: "PiP، پنجره شناور، تصویر در تصویر، پخش‌کننده کوچک"
-      Normalize Loudness: "صدا، بلندی صدا، بلند، آهسته"
+        Auto Picture in Picture: "PiP, پنجره شناور, تصویر در تصویر, پخش‌کننده کوچک"
+      Normalize Loudness: "صدا, بلندی صدا, بلند, آهسته"
     Privacy Settings:
-      Remember History: "تاریخچه تماشا، ردیابی، حریم خصوصی"
+      Remember History: "تاریخچه تماشا, ردیابی, حریم خصوصی"
     Proxy Settings:
-      Enable Tor / Proxy: "VPN، فیلترشکن، Tor، تور، سانسور، پراکسی"
+      Enable Tor / Proxy: "VPN, فیلترشکن, Tor, تور, سانسور, پراکسی"
     Download Settings:
-      Enable Downloads: "آفلاین، ذخیره ویدیو، دانلود، بارگیری"
+      Enable Downloads: "آفلاین, ذخیره ویدیو, دانلود, بارگیری"
     Password Settings:
-      Set Password: "قفل، PIN، رمز، محافظت از تنظیمات"
+      Set Password: "قفل, PIN, رمز, محافظت از تنظیمات"
     Distraction Free Settings:
       Level:
-        Level: "حالت تمرکز، مینیمال، پیشنهادها، نظرات"
+        Level: "حالت تمرکز, مینیمال, پیشنهادها, نظرات"
       Digital Wellbeing:
-        Grayscale: "سیاه و سفید، خاکستری"
-        Daily Watch Time Limit: "زمان استفاده از صفحه، محدودیت زمانی"
-        Take a Break Reminder: "زمان استفاده از صفحه، استراحت، توقف"
-        Bedtime Reminder: "خواب، شب، زمان خواب"
+        Grayscale: "سیاه و سفید, خاکستری"
+        Daily Watch Time Limit: "زمان استفاده از صفحه, محدودیت زمانی"
+        Take a Break Reminder: "زمان استفاده از صفحه, استراحت, توقف"
+        Bedtime Reminder: "خواب, شب, زمان خواب"
       Blocked Items:
-        Blocked Items: "مسدود کردن، بلاک، فهرست مسدودها"
-      Hide Channels: "مسدود کردن کانال، بلاک کانال، فهرست مسدودها"
+        Blocked Items: "مسدود کردن, بلاک, فهرست مسدودها"
+      Hide Channels: "مسدود کردن کانال, بلاک کانال, فهرست مسدودها"
     Sync Settings:
-      Enable Sync: "دستگاه‌های دیگر، گوشی، تلفن، کامپیوتر، رایانه"
+      Enable Sync: "دستگاه‌های دیگر, گوشی, تلفن, کامپیوتر, رایانه"
     Data Settings:
-      Export backup: "انتقال به دستگاه جدید، پشتیبان، بکاپ، ذخیره داده‌ها"
+      Export backup: "انتقال به دستگاه جدید, پشتیبان, بکاپ, ذخیره داده‌ها"
 Tutorial:
   Skip: ردکردن
   Next: بعدی

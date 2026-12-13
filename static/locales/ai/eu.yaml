@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Erakutsi beti DeArrow bereizgarria
     Segment Categories: Segmentu-kategoriak
+    Segment Categories Description: "Aukeratu segmentu mota bakoitzerako automatikoki saltatu, lehenik galdetu edo bilaketa-barran soilik markatu behar den, eta haren kolorea."
+    Color Palette: "Kolore-paleta"
+    Color Palettes:
+      Standard: "Estandarra"
+      Everforest Dark: "Everforest iluna"
+      Everforest Light: "Everforest argia"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Ordaindutako sustapenak, ordaindutako erreferentziak eta iragarki zuzenak."
+      self-promotion: "Ordaindu gabeko sustapenak, hala nola sortzailearen produktuenak, dohaintzenak edo beste kanal batzuenak."
+      interaction: "Edukiaren erdian gustuko egiteko, harpidetzeko edo jarraitzeko oroigarri laburrak."
+      intro: "Edukirik gabeko zatiak, hala nola etenaldiak, irudi finkoak edo errepikatzen diren animazioak."
+      outro: "Kredituak eta amaierako txartelak edukiaren ondoren."
+      recap: "Bideo honetan geroago zer datorren erakusten duten edo serie bateko aurreko atalak errepikatzen dituzten klipak."
+      hook: "Bideoaren aurrerapen kontatuak, agurrak eta azken agurrak."
+      music offtopic: "Beste kategoriarik estaltzen ez dituen musika-bideoetako musikarik gabeko zatiak."
+      filler: "Eduki nagusia jarraitzeko beharrezkoak ez diren gai-aldaketak eta txisteak."
+      highlight: "Jende gehienak bilatzen duen bideoaren zatia, jauzi egiteko leku gisa eskainia."
     Enable SponsorBlock Description: "SponsorBlock komunitateak markatutako babesle-segmentuak, sarrerak eta bideoetako beste zati batzuk saltatzen ditu."
     Enable SponsorBlock Submission Description: "Erreproduzitzailean segmentuak markatzeko aukera ematen dizu, beste ikusle batzuekin partekatzeko."
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iragarkiak, publizitatea, babesleak, saltatu babesleak, sarrerak, amaierak, autopromozioa"
+      Segment Categories: "saltatze automatikoa, saltatu segmentuak, segmentuen koloreak, sarrerak, amaierak"
+      Color Palette: "segmentuen koloreak, paleta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, klik-amua, izenburu engainagarriak"
       UseDeArrowThumbnails: "clickbait, klik-amua, miniatura engainagarriak"
     Return YouTube Dislike Settings:

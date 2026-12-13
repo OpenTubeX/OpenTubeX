@@ -1931,6 +1931,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
     Segment Categories: Segmenttiluokat
+    Segment Categories Description: "Valitse jokaiselle segmenttityypille, ohitetaanko se automaattisesti, kysytäänkö ensin vai merkitäänkö se vain hakupalkkiin, sekä sen väri."
+    Color Palette: "Väripaletti"
+    Color Palettes:
+      Standard: "Vakio"
+      Everforest Dark: "Everforest Tumma"
+      Everforest Light: "Everforest Valo"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Maksettu markkinointi, maksetut suositukset ja suorat mainokset."
+      self-promotion: "Maksuton markkinointi, kuten tekijän oheistuotteille, lahjoituksille tai muille kanaville."
+      interaction: "Lyhyet muistutukset tykätä, tilata tai seurata kesken sisällön."
+      intro: "Osat ilman sisältöä, kuten tauot, pysäytyskuvat tai toistuvat animaatiot."
+      outro: "Lopputekstit ja loppukortit sisällön jälkeen."
+      recap: "Leikkeet, jotka näyttävät, mitä tässä videossa tulee myöhemmin, tai kertaavat sarjan aiempia jaksoja."
+      hook: "Kerrotut ennakot videosta, tervehdykset ja hyvästit."
+      music offtopic: "Musiikkivideoiden musiikittomat osat, joita mikään muu luokka ei kata."
+      filler: "Sivupolut ja vitsit, joita ei tarvita pääsisällön seuraamiseen."
+      highlight: "Videon kohta, jota useimmat etsivät, tarjottuna kohtana, johon hypätä."
     Enable SponsorBlock Description: "Ohittaa sponsoroidut osiot, introt ja muut videoiden osat, jotka SponsorBlock-yhteisö on merkinnyt."
     Enable SponsorBlock Submission Description: "Voit merkitä soittimessa osioita ja jakaa ne muiden katsojien kanssa."
   Return YouTube Dislike Settings:
@@ -1991,6 +2009,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "mainokset, sponsorit, ohita sponsorit, introt, outrot, itsensä mainostaminen"
+      Segment Categories: "automaattinen ohitus, ohita segmentit, segmenttien värit, introt, outrot"
+      Color Palette: "segmenttien värit, väripaletti, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikkiotsikot, clickbait, harhaanjohtavat otsikot"
       UseDeArrowThumbnails: "klikkien kalastelu, clickbait, harhaanjohtavat pikkukuvat"
     Return YouTube Dislike Settings:

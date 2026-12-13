@@ -1930,6 +1930,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Diskouez atav ar badj DeArrow
     Segment Categories: Rummadoù rannoù
+    Segment Categories Description: "Dibabit evit pep seurt rann hag-eñ e vo lammet emgefreek, goulennet da gentañ pe merket hepken er varenn glask, hag e liv."
+    Color Palette: "Livaoueg"
+    Color Palettes:
+      Standard: "Boutin"
+      Everforest Dark: "Everforest Teñval"
+      Everforest Light: "Everforest Sklaer"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Bruderezh paeet, kasadennoù paeet ha bruderezh war-eeun."
+      self-promotion: "Bruderezh dibae, evel evit marc’hadourezh ar c’hrouer, an donezonoù pe chadennoù all."
+      interaction: "Degasoù-da-soñj berr da blijout, koumanantiñ pe heuliañ e-kreiz an endalc’had."
+      intro: "Lodennoù hep endalc’had, evel ehanoù, skeudennoù difiñv pe bevaatoù adlavaret."
+      outro: "Roll an dud o deus kemeret perzh ha kartennoù dibenn goude an endalc’had."
+      recap: "Klipoù a ziskouez petra a zeuio diwezhatoc’h er video-mañ pe a adlavar rannoù kent un heuliad."
+      hook: "Tizerioù displeget evit ar video, saludoù ha kenavoioù."
+      music offtopic: "Lodennoù eus videoioù sonerezh hep sonerezh ha n’int goloet gant rummad all ebet."
+      filler: "Distroioù ha fentoù ha n’int ket ret evit heuliañ an endalc’had pennañ."
+      highlight: "Al lodenn eus ar video a vez klasket gant an darn vrasañ eus an dud, kinniget evel ul lec’h da lammat betek ennañ."
     Enable SponsorBlock Description: "Tremen a ra dreist ar rannoù sponsor, an digoroadurioù ha lodennoù all eus ar videoioù merket gant kumuniezh SponsorBlock."
     Enable SponsorBlock Submission Description: "Gant se e c'hallit merkañ rannoù el lenner evit o rannañ gant ar sellerien all."
   Return YouTube Dislike Settings:
@@ -1990,6 +2008,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "bruderezh, sponsor, tremen ar vruderezh, digoroadur, klozadur, emvruderezh"
+      Segment Categories: "lamm emgefreek, lammat rannoù, livioù ar rannoù, digoroadurioù, klozadurioù"
+      Color Palette: "livioù ar rannoù, livaoueg, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "pakadenn-klik, clickbait, titloù touellus"
       UseDeArrowThumbnails: "pakadenn-klik, clickbait, skeudennigoù touellus"
     Return YouTube Dislike Settings:

@@ -1934,6 +1934,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Πάντα εμφάνιση σήματος DeArrow
     Segment Categories: Κατηγορίες τμημάτων
+    Segment Categories Description: "Επιλέξτε για κάθε είδος τμήματος αν θα παραλείπεται αυτόματα, αν θα ερωτάστε πρώτα ή αν θα επισημαίνεται μόνο στη γραμμή αναζήτησης, καθώς και το χρώμα του."
+    Color Palette: "Παλέτα χρωμάτων"
+    Color Palettes:
+      Standard: "Τυπική"
+      Everforest Dark: "Everforest Σκούρο"
+      Everforest Light: "Everforest Ανοιχτό"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Πληρωμένες προωθήσεις, πληρωμένες παραπομπές και άμεσες διαφημίσεις."
+      self-promotion: "Απλήρωτες προωθήσεις, όπως για τα προϊόντα του δημιουργού, δωρεές ή άλλα κανάλια."
+      interaction: "Σύντομες υπενθυμίσεις για like, εγγραφή ή ακολούθηση στη μέση του περιεχομένου."
+      intro: "Τμήματα χωρίς περιεχόμενο, όπως παύσεις, στατικά καρέ ή επαναλαμβανόμενα κινούμενα σχέδια."
+      outro: "Τίτλοι τέλους και κάρτες τέλους μετά το περιεχόμενο."
+      recap: "Αποσπάσματα που δείχνουν τι ακολουθεί αργότερα σε αυτό το βίντεο ή επαναλαμβάνουν προηγούμενα επεισόδια μιας σειράς."
+      hook: "Αφηγημένα teaser για το βίντεο, χαιρετισμοί και αποχαιρετισμοί."
+      music offtopic: "Τμήματα μουσικών βίντεο χωρίς μουσική που δεν καλύπτει καμία άλλη κατηγορία."
+      filler: "Παρεκβάσεις και αστεία που δεν χρειάζονται για να παρακολουθήσετε το κύριο περιεχόμενο."
+      highlight: "Το μέρος του βίντεο που αναζητούν οι περισσότεροι, διαθέσιμο ως σημείο μετάβασης."
     Enable SponsorBlock Description: "Παραλείπει τμήματα χορηγών, εισαγωγές και άλλα μέρη των βίντεο που έχει επισημάνει η κοινότητα του SponsorBlock."
     Enable SponsorBlock Submission Description: "Σας επιτρέπει να επισημαίνετε τμήματα στο πρόγραμμα αναπαραγωγής για να τα μοιραστείτε με άλλους θεατές."
   Return YouTube Dislike Settings:
@@ -1998,6 +2016,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "διαφημίσεις, χορηγοί, παράλειψη χορηγών, εισαγωγή, κλείσιμο, αυτοπροβολή"
+      Segment Categories: "αυτόματη παράλειψη, παράλειψη τμημάτων, χρώματα τμημάτων, εισαγωγές, κλεισίματα"
+      Color Palette: "χρώματα τμημάτων, παλέτα, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, παραπλανητικοί τίτλοι"
       UseDeArrowThumbnails: "clickbait, παραπλανητικές μικρογραφίες"
     Return YouTube Dislike Settings:

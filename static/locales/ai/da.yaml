@@ -1978,6 +1978,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis altid DeArrow-mærke
     Segment Categories: Segmentkategorier
+    Segment Categories Description: "Vælg for hver slags segment, om det skal springes over automatisk, om du skal spørges først, eller om det kun skal markeres i statuslinjen, samt dets farve."
+    Color Palette: "Farvepalet"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest Mørk"
+      Everforest Light: "Everforest Lys"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betalte promoveringer, betalte henvisninger og direkte reklamer."
+      self-promotion: "Ubetalte promoveringer, f.eks. for skaberens merchandise, donationer eller andre kanaler."
+      interaction: "Korte påmindelser om at like, abonnere eller følge midt i indholdet."
+      intro: "Dele uden indhold, såsom pauser, stillbilleder eller gentagne animationer."
+      outro: "Rulletekster og slutkort efter indholdet."
+      recap: "Klip, der viser, hvad der kommer senere i denne video, eller gentager tidligere afsnit af en serie."
+      hook: "Fortalte teasere til videoen, hilsner og farveller."
+      music offtopic: "Dele af musikvideoer uden musik, som ingen anden kategori dækker."
+      filler: "Sidespor og vittigheder, der ikke er nødvendige for at følge hovedindholdet."
+      highlight: "Den del af videoen, som de fleste leder efter, tilbudt som et sted at springe til."
     Enable SponsorBlock Description: "Springer sponsorsegmenter, introer og andre dele af videoer over, som SponsorBlock-fællesskabet har markeret."
     Enable SponsorBlock Submission Description: "Lader dig markere segmenter i afspilleren for at dele dem med andre seere."
   Return YouTube Dislike Settings:
@@ -2043,6 +2061,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamer, sponsorer, spring sponsorer over, intro, outro, selvpromovering"
+      Segment Categories: "spring over automatisk, spring segmenter over, segmentfarver, intro, outro"
+      Color Palette: "segmentfarver, farvepalet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, vildledende titler"
       UseDeArrowThumbnails: "clickbait, vildledende miniaturebilleder, thumbnails"
     Return YouTube Dislike Settings:

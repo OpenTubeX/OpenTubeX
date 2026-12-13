@@ -91,6 +91,45 @@ export const colors = [
   { name: 'SolarizedGreen', value: '#859900' },
 ]
 
+/** The palettes whose names prefix their colors' names. The rest are the standard colors. */
+const COLOR_PALETTE_PREFIXES = [
+  'CatppuccinFrappe',
+  'CatppuccinLatte',
+  'CatppuccinMacchiato',
+  'CatppuccinMocha',
+  'Dracula',
+  'EverforestDark',
+  'EverforestLight',
+  'GruvboxDark',
+  'GruvboxLight',
+  'Solarized'
+]
+
+export const STANDARD_COLOR_PALETTE = 'Standard'
+
+/**
+ * @param {string} colorName
+ * @returns {string}
+ */
+export function getColorPalette(colorName) {
+  return COLOR_PALETTE_PREFIXES.find(prefix => colorName.startsWith(prefix)) ?? STANDARD_COLOR_PALETTE
+}
+
+/**
+ * The colors grouped by palette, standard colors first. Each color keeps its index in `colors`.
+ * @type {{ name: string, colors: { name: string, value: string, index: number }[] }[]}
+ */
+export const colorPalettes = []
+colors.forEach((color, index) => {
+  const name = getColorPalette(color.name)
+  let palette = colorPalettes.find(palette => palette.name === name)
+  if (palette === undefined) {
+    palette = { name, colors: [] }
+    colorPalettes.push(palette)
+  }
+  palette.colors.push({ ...color, index })
+})
+
 const COLOR_VALUES = new Set(colors.map(({ name }) => name))
 const OPAQUE_HEX_COLOR_PATTERN = /^#[\da-f]{6}$/i
 

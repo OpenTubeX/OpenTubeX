@@ -4,15 +4,17 @@
   <div
     ref="row"
     class="settingsRow"
-    :class="{ stacked, switchRow: switchPerformanceImpactKey !== null }"
+    :class="{ stacked, switchRow: switchPerformanceImpactKey !== null, subpageRow: subpage !== '' }"
     @click="toggleSwitch"
   >
     <span
-      v-if="icon"
+      v-if="icon || $slots.icon"
       class="settingsRowIcon"
       aria-hidden="true"
     >
-      <FtIcon :icon="icon" />
+      <slot name="icon">
+        <FtIcon :icon="icon" />
+      </slot>
     </span>
     <div class="settingsRowText">
       <span
@@ -43,7 +45,25 @@
       </p>
     </div>
     <div class="settingsRowControl">
-      <slot :title-id="titleId" />
+      <!-- Covers the whole row, so the row opens its subpage wherever it is clicked. -->
+      <button
+        v-if="subpage !== ''"
+        type="button"
+        class="settingsRowSubpageButton"
+        :data-settings-subpage="subpage"
+        :aria-labelledby="titleId"
+        :aria-describedby="description ? descriptionId : null"
+        @click="emit('open')"
+      >
+        <FtIcon
+          class="settingsRowChevron"
+          :icon="['fas', 'angle-right']"
+        />
+      </button>
+      <slot
+        v-else
+        :title-id="titleId"
+      />
     </div>
     <!-- Controls that refine the row's setting, such as a slider for its
          amount, below the text and control. -->
@@ -94,8 +114,15 @@ const props = defineProps({
   stacked: {
     type: Boolean,
     default: false
+  },
+  // Makes the row open the subpage with this `data-settings-subpage` name instead of holding a control
+  subpage: {
+    type: String,
+    default: ''
   }
 })
+
+const emit = defineEmits(['open'])
 
 const id = useId()
 const titleId = `${id}-title`

@@ -1960,6 +1960,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: הצגת תג DeArrow תמיד
     Segment Categories: קטגוריות מקטעים
+    Segment Categories Description: "אפשר לבחור לכל סוג מקטע אם לדלג עליו אוטומטית, לשאול קודם או רק לסמן אותו בסרגל האיתור, וגם את הצבע שלו."
+    Color Palette: "ערכת צבעים"
+    Color Palettes:
+      Standard: "רגילה"
+      Everforest Dark: "Everforest כהה"
+      Everforest Light: "Everforest בהיר"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "קידומים בתשלום, הפניות בתשלום ופרסומות ישירות."
+      self-promotion: "קידום ללא תשלום, למשל של מוצרים של היוצר, תרומות או ערוצים אחרים."
+      interaction: "תזכורות קצרות לעשות לייק, להירשם או לעקוב באמצע התוכן."
+      intro: "חלקים ללא תוכן, כמו הפסקות, תמונות סטטיות או אנימציות חוזרות."
+      outro: "קרדיטים וכרטיסי סיום אחרי התוכן."
+      recap: "קטעים שמראים מה יגיע בהמשך הסרטון או חוזרים על פרקים קודמים של סדרה."
+      hook: "טיזרים מוקראים לסרטון, ברכות ופרידות."
+      music offtopic: "חלקים בקליפים ללא מוזיקה ששום קטגוריה אחרת אינה מכסה."
+      filler: "סטיות מהנושא ובדיחות שאין בהן צורך כדי לעקוב אחרי התוכן העיקרי."
+      highlight: "החלק בסרטון שרוב האנשים מחפשים, שמוצע כמקום לקפוץ אליו."
     Enable SponsorBlock Description: "מדלג על קטעי חסות, פתיחים וחלקים אחרים בסרטונים שקהילת SponsorBlock סימנה."
     Enable SponsorBlock Submission Description: "מאפשר לסמן קטעים בנגן ולשתף אותם עם צופים אחרים."
   Return YouTube Dislike Settings:
@@ -2024,6 +2042,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "פרסומות, חסויות, דילוג על חסויות, פתיח, סיום, קידום עצמי"
+      Segment Categories: "דילוג אוטומטי, דילוג על מקטעים, צבעי מקטעים, פתיח, סיום"
+      Color Palette: "צבעי מקטעים, ערכת צבעים, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "קליקבייט, כותרות מטעות, כותרות מפתות"
       UseDeArrowThumbnails: "קליקבייט, תמונות ממוזערות מטעות, תמונות מטעות"
     Return YouTube Dislike Settings:

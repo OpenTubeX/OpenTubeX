@@ -1960,6 +1960,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-badge altijd tonen
     Segment Categories: Segmentcategorieën
+    Segment Categories Description: "Kies voor elk soort segment of het automatisch wordt overgeslagen, of er eerst wordt gevraagd of dat het alleen in de zoekbalk wordt gemarkeerd, en de kleur ervan."
+    Color Palette: "Kleurenpalet"
+    Color Palettes:
+      Standard: "Standaard"
+      Everforest Dark: "Everforest donker"
+      Everforest Light: "Everforest licht"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betaalde promoties, betaalde verwijzingen en directe advertenties."
+      self-promotion: "Onbetaalde promoties, zoals voor merchandise van de maker, donaties of andere kanalen."
+      interaction: "Korte herinneringen om te liken, te abonneren of te volgen midden in de inhoud."
+      intro: "Delen zonder inhoud, zoals pauzes, stilstaande beelden of herhalende animaties."
+      outro: "Aftiteling en eindkaarten na de inhoud."
+      recap: "Fragmenten die laten zien wat later in deze video komt of eerdere afleveringen van een serie herhalen."
+      hook: "Ingesproken teasers voor de video, begroetingen en afscheid."
+      music offtopic: "Delen van muziekvideo's zonder muziek die door geen andere categorie worden gedekt."
+      filler: "Uitweidingen en grappen die niet nodig zijn om de hoofdinhoud te volgen."
+      highlight: "Het deel van de video waar de meeste mensen naar zoeken, aangeboden als plek om naartoe te springen."
     Enable SponsorBlock Description: "Slaat sponsorsegmenten, intro's en andere delen van video's over die de SponsorBlock-community heeft gemarkeerd."
     Enable SponsorBlock Submission Description: "Hiermee kun je in de speler segmenten markeren om ze met andere kijkers te delen."
   Return YouTube Dislike Settings:
@@ -2024,6 +2042,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, advertenties, sponsors, sponsors overslaan, intro's, outro's, zelfpromotie"
+      Segment Categories: "automatisch overslaan, segmenten overslaan, segmentkleuren, intro's, outro's"
+      Color Palette: "segmentkleuren, kleurenpalet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, misleidende titels, sensationele titels"
       UseDeArrowThumbnails: "clickbait, misleidende miniaturen, thumbnails"
     Return YouTube Dislike Settings:

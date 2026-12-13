@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow rozetini her zaman göster
     Segment Categories: Bölüm kategorileri
+    Segment Categories Description: "Her bölüm türü için otomatik olarak atlanmasını, önce sorulmasını veya yalnızca arama çubuğunda işaretlenmesini ve rengini seçin."
+    Color Palette: "Renk paleti"
+    Color Palettes:
+      Standard: "Standart"
+      Everforest Dark: "Everforest Koyu"
+      Everforest Light: "Everforest Açık"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Ücretli tanıtımlar, ücretli yönlendirmeler ve doğrudan reklamlar."
+      self-promotion: "İçerik üreticisinin ürünleri, bağışlar veya diğer kanallar gibi ücretsiz tanıtımlar."
+      interaction: "İçeriğin ortasında beğenmeyi, abone olmayı veya takip etmeyi hatırlatan kısa mesajlar."
+      intro: "Duraklamalar, sabit kareler veya tekrarlanan animasyonlar gibi içerik barındırmayan kısımlar."
+      outro: "İçerikten sonra gelen jenerik ve bitiş kartları."
+      recap: "Bu videoda daha sonra ne olacağını gösteren veya bir serinin önceki bölümlerini tekrarlayan klipler."
+      hook: "Videonun anlatımlı tanıtımları, selamlaşmalar ve vedalaşmalar."
+      music offtopic: "Müzik videolarının, başka hiçbir kategorinin kapsamadığı müziksiz kısımları."
+      filler: "Ana içeriği takip etmek için gerekmeyen konu dışı sohbetler ve şakalar."
+      highlight: "Videonun çoğu kişinin aradığı, atlanacak bir nokta olarak sunulan kısmı."
     Enable SponsorBlock Description: "SponsorBlock topluluğunun işaretlediği sponsor bölümlerini, girişleri ve videoların diğer kısımlarını atlar."
     Enable SponsorBlock Submission Description: "Oynatıcıda bölümleri işaretleyip diğer izleyicilerle paylaşmanızı sağlar."
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamlar, sponsorlar, sponsoru atla, giriş, kapanış, kendi reklamı, tanıtım"
+      Segment Categories: "otomatik atla, bölümleri atla, bölüm renkleri, giriş, kapanış"
+      Color Palette: "bölüm renkleri, renk paleti, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "tık tuzağı, clickbait, yanıltıcı başlıklar"
       UseDeArrowThumbnails: "tık tuzağı, clickbait, yanıltıcı küçük resimler"
     Return YouTube Dislike Settings:

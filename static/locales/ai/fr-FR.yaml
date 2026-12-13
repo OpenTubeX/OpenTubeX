@@ -1902,6 +1902,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Toujours afficher le badge DeArrow
     Segment Categories: Catégories de segments
+    Segment Categories Description: "Choisissez pour chaque type de segment s’il doit être ignoré automatiquement, s’il faut d’abord demander ou seulement le marquer dans la barre de recherche, ainsi que sa couleur."
+    Color Palette: "Palette de couleurs"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest Sombre"
+      Everforest Light: "Everforest Clair"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promotions rémunérées, parrainages rémunérés et publicités directes."
+      self-promotion: "Promotions non rémunérées, par exemple pour les produits dérivés du créateur, les dons ou d’autres chaînes."
+      interaction: "Courts rappels pour liker, s’abonner ou suivre au milieu du contenu."
+      intro: "Parties sans contenu, comme des pauses, des images fixes ou des animations répétitives."
+      outro: "Crédits et écrans de fin après le contenu."
+      recap: "Extraits qui montrent ce qui arrive plus tard dans cette vidéo ou qui reprennent des épisodes précédents d’une série."
+      hook: "Teasers narrés de la vidéo, salutations et au revoir."
+      music offtopic: "Parties de clips musicaux sans musique qu’aucune autre catégorie ne couvre."
+      filler: "Digressions et blagues qui ne sont pas nécessaires pour suivre le contenu principal."
+      highlight: "La partie de la vidéo que la plupart des gens recherchent, proposée comme point où sauter."
     Enable SponsorBlock Description: "Passe les segments sponsorisés, les intros et d’autres parties des vidéos signalées par la communauté SponsorBlock."
     Enable SponsorBlock Submission Description: "Vous permet de signaler des segments dans le lecteur pour les partager avec d’autres spectateurs."
   Return YouTube Dislike Settings:
@@ -1961,6 +1979,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "pubs, publicités, sponsors, passer les sponsors, intros, outros, autopromotion"
+      Segment Categories: "passer automatiquement, ignorer les segments, couleurs des segments, intros, outros"
+      Color Palette: "couleurs des segments, palette, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "putaclic, clickbait, titres trompeurs"
       UseDeArrowThumbnails: "putaclic, clickbait, miniatures trompeuses"
     Return YouTube Dislike Settings:

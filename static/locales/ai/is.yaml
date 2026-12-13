@@ -1935,6 +1935,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sýna alltaf DeArrow-merki
     Segment Categories: Flokkar búta
+    Segment Categories Description: "Veldu fyrir hverja tegund búta hvort honum sé sleppt sjálfkrafa, spurt fyrst eða hann aðeins merktur í leitarstikunni, og lit hans."
+    Color Palette: "Litaspjald"
+    Color Palettes:
+      Standard: "Staðlað"
+      Everforest Dark: "Everforest dökkt"
+      Everforest Light: "Everforest ljóst"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Greiddar kynningar, greiddar tilvísanir og beinar auglýsingar."
+      self-promotion: "Ógreiddar kynningar, t.d. á varningi höfundar, framlögum eða öðrum rásum."
+      interaction: "Stuttar áminningar um að líka við, gerast áskrifandi eða fylgja í miðju efninu."
+      intro: "Hlutar án efnis, svo sem hlé, kyrrmyndir eða endurteknar hreyfimyndir."
+      outro: "Kreditlistar og lokaspjöld á eftir efninu."
+      recap: "Myndbrot sem sýna hvað kemur síðar í þessu myndskeiði eða endurtaka fyrri þætti í þáttaröð."
+      hook: "Lesnar stiklur fyrir myndskeiðið, kveðjur og kveðjuorð."
+      music offtopic: "Hlutar tónlistarmyndbanda án tónlistar sem enginn annar flokkur nær yfir."
+      filler: "Útúrdúrar og brandarar sem ekki þarf til að fylgja aðalefninu."
+      highlight: "Sá hluti myndskeiðsins sem flestir leita að, í boði sem staður til að hoppa á."
     Enable SponsorBlock Description: "Sleppir kostuðum hlutum, kynningum og öðrum hlutum myndskeiða sem SponsorBlock-samfélagið hefur merkt."
     Enable SponsorBlock Submission Description: "Gerir þér kleift að merkja hluta í spilaranum til að deila þeim með öðrum áhorfendum."
   Return YouTube Dislike Settings:
@@ -1994,6 +2012,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "auglýsingar, kostendur, sleppa kostun, kynningar, lokakaflar, sjálfskynning"
+      Segment Categories: "sleppa sjálfkrafa, sleppa bútum, litir búta, kynningar, lokakaflar"
+      Color Palette: "litir búta, litaspjald, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "smellbeita, villandi titlar, clickbait"
       UseDeArrowThumbnails: "smellbeita, villandi smámyndir, clickbait"
     Return YouTube Dislike Settings:

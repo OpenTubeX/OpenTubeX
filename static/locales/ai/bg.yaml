@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Винаги показване на значка DeArrow
     Segment Categories: Категории сегменти
+    Segment Categories Description: "Изберете за всеки вид сегмент дали да се пропуска автоматично, първо да се пита, или само да се отбелязва в лентата за търсене, както и цвета му."
+    Color Palette: "Цветова палитра"
+    Color Palettes:
+      Standard: "Стандартна"
+      Everforest Dark: "Everforest тъмна"
+      Everforest Light: "Everforest светла"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Платени промоции, платени препоръки и директни реклами."
+      self-promotion: "Неплатени промоции, например за стоките на автора, дарения или други канали."
+      interaction: "Кратки напомняния за харесване, абониране или следване по средата на съдържанието."
+      intro: "Части без съдържание, като паузи, статични кадри или повтарящи се анимации."
+      outro: "Надписи и крайни картички след съдържанието."
+      recap: "Клипове, които показват какво предстои по-нататък във видеото или повтарят предишни епизоди от поредица."
+      hook: "Озвучени тийзъри за видеото, поздрави и сбогувания."
+      music offtopic: "Части от музикални видеа без музика, които не попадат в друга категория."
+      filler: "Отклонения и шеги, които не са нужни, за да се следи основното съдържание."
+      highlight: "Частта от видеото, която повечето хора търсят, предложена като място, към което да се премине."
     Enable SponsorBlock Description: "Пропуска спонсорски сегменти, интро и други части от видеата, отбелязани от общността на SponsorBlock."
     Enable SponsorBlock Submission Description: "Позволява ви да отбелязвате сегменти в плейъра, за да ги споделите с другите зрители."
   Return YouTube Dislike Settings:
@@ -1991,6 +2009,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклами, спонсори, пропускане на спонсори, интро, аутро, самореклама"
+      Segment Categories: "автоматично пропускане, пропускане на сегменти, цветове на сегменти, интро, аутро"
+      Color Palette: "цветове на сегменти, палитра, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "кликбейт, подвеждащи заглавия"
       UseDeArrowThumbnails: "кликбейт, подвеждащи миниатюри"
     Return YouTube Dislike Settings:

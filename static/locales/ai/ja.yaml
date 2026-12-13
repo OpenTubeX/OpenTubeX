@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow バッジを常に表示
     Segment Categories: セグメントのカテゴリ
+    Segment Categories Description: "区間の種類ごとに、自動でスキップするか、先に確認するか、進行バーに表示するだけにするかと、その色を選びます。"
+    Color Palette: "カラーパレット"
+    Color Palettes:
+      Standard: "標準"
+      Everforest Dark: "Everforest ダーク"
+      Everforest Light: "Everforest ライト"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "有料の宣伝、有料の紹介、直接的な広告。"
+      self-promotion: "クリエイターのグッズ、寄付、他のチャンネルなど、報酬のない宣伝。"
+      interaction: "コンテンツの途中に入る、高評価、チャンネル登録、フォローを促す短いお願い。"
+      intro: "休止、静止画、繰り返しのアニメーションなど、内容のない部分。"
+      outro: "コンテンツの後のクレジットと終了画面。"
+      recap: "この動画で後から出てくる内容を見せたり、シリーズの過去のエピソードを振り返ったりするクリップ。"
+      hook: "ナレーション付きの動画の予告、挨拶、別れの挨拶。"
+      music offtopic: "他のどのカテゴリにも当てはまらない、音楽動画内の音楽のない部分。"
+      filler: "本編を追うのに必要のない脱線や冗談。"
+      highlight: "ほとんどの人が探している動画の部分で、ジャンプ先として提示されます。"
     Enable SponsorBlock Description: "SponsorBlock コミュニティがマークしたスポンサー区間、イントロ、その他の部分をスキップします。"
     Enable SponsorBlock Submission Description: "プレーヤーで区間をマークして、他の視聴者と共有できます。"
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "広告, スポンサー, スポンサーをスキップ, イントロ, エンディング, 宣伝"
+      Segment Categories: "自動スキップ, 区間をスキップ, 区間の色, イントロ, エンディング"
+      Color Palette: "区間の色, カラーパレット, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "釣り, 釣りタイトル, 誤解を招くタイトル, クリックベイト"
       UseDeArrowThumbnails: "釣り, 釣りサムネ, 誤解を招くサムネイル, クリックベイト"
     Return YouTube Dislike Settings:
