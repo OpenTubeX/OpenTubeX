@@ -441,24 +441,11 @@ export function useHomeRecommendations(visible) {
     await rerank(null, ranked.value)
     if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
   }
-  // Saving or removing videos that Home doesn't show changes nothing, so this
-  // tracks only the shown videos instead of every count of every playlist.
   watch(() => {
     const scope = store.getters.getHideSavedRecommendations
-    if (scope === 'off') return scope
-    const shown = ranked.value
-    let hiddenIds = ''
-    for (let i = 0; i < shown.length; i++) {
-      const videoId = shown[i].videoId
-      if (isSavedHidden(videoId)) hiddenIds += `,${videoId}`
-    }
-    return `${scope}:${hiddenIds}`
-  }, (next, previous) => {
-    const nextScope = next.split(':')[0]
-    const prevScope = previous?.split(':')[0]
-    if (nextScope === prevScope) backfillSaved()
-    else updateRanking()
-  })
+    if (scope === 'favoritesAndWatchLater') return [scope, quickSavedIds.value]
+    return [scope, scope === 'allPlaylists' ? store.getters.getPlaylistVideoCounts : null]
+  }, ([scope], [previousScope]) => scope === previousScope ? backfillSaved() : updateRanking(), { deep: 2 })
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
   onBeforeUnmount(cancelRequest)
