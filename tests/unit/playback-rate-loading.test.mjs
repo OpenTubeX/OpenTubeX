@@ -69,18 +69,16 @@ function fixture(music, controllerReady = false, { musicMode = false, sabrReload
     quickPlaybackSpeedBarOptions: { value: [] },
     savedChannelPlaybackRate: { value: null },
     canManuallySaveChannelPlaybackRate: { value: false },
-    registerOwnElement() {},
-    shakaControls: {},
   }
   // These player functions route control events to the playback rate controller.
-  const names = ['handleControlsContainerClick', 'registerQuickPlaybackRateBar']
+  const names = ['handleControlsContainerClick', 'setUpQuickPlaybackRateBar']
   const functions = names.map(name => {
     const match = source.match(new RegExp(`^function ${name}\\([^]*?\\n}`, 'm'))
     assert.ok(match, `missing ${name}`)
     return match[0]
   }).join('\n')
   const playerFunctions = vm.runInNewContext(`${functions}\n;({ ${names.join(', ')} })`, state)
-  playerFunctions.registerQuickPlaybackRateBar()
+  playerFunctions.setUpQuickPlaybackRateBar()
 
   const select = vm.runInNewContext(
     `(${barSource.match(/ {2}setPlaybackRate_\(rate\) \{[^]*?\n {2}}/)[0].replace('setPlaybackRate_(rate)', 'function (rate)')})`,
