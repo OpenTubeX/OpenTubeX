@@ -221,6 +221,26 @@ jobs:
           mkdir -p "$ANDROID_ARTIFACT_DIR"
           node _scripts/android/scriptTests.mjs ${{ matrix.shard }} 3
 
+    # A timed-out step leaves its emulator running on port 5554, where the next
+    # step's checks would find that device booted and run against it, and then
+    # wait forever for its own emulator to stop. Save the stalled device's
+    # state for the reports, then stop it.
+    - name: Stop the emulator of a timed-out step
+      if: ${{ !cancelled() && github.event_name != 'push' && steps.instrumentation.outcome == 'success' }}
+      run: |
+        pgrep -f qemu-system >/dev/null || exit 0
+        out=android/app/build/outputs/androidTest-results/connected/device
+        if timeout 10 adb get-state; then
+          mkdir -p "$out"
+          timeout 60 adb logcat -d -b main,system,crash > "$out/logcat.txt" || true
+          timeout 60 adb shell dumpsys activity activities > "$out/activities.txt" || true
+          timeout 60 adb shell dumpsys window windows > "$out/windows.txt" || true
+          timeout 60 adb shell ps -A -o PID,PPID,STAT,WCHAN,TIME,NAME > "$out/processes.txt" || true
+          timeout 30 adb emu kill || true
+        fi
+        timeout 60 sh -c 'while pgrep -f qemu-system >/dev/null; do sleep 1; done' || sudo pkill -9 -f qemu-system || true
+        adb kill-server || true
+
     # Large-screen fullscreen and local network access need Android 17. The
     # first shard boots an API 37 emulator for them after its own scripts.
     - name: Run Android 17 WebView script tests
