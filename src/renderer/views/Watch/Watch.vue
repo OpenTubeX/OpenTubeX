@@ -229,6 +229,7 @@
               :current-video-quality="currentVideoQuality"
               :delay-load-until-unix="adEndTimeUnixMs"
               :sponsor-block-auto-skip-disabled="sponsorBlockAutoSkipDisabled"
+              :sponsor-block-channel-whitelisted="isSponsorBlockChannelWhitelisted"
               :comments-available="commentsAvailable"
               :offline="isOffline"
               :live-chat-available="liveChatAvailable"

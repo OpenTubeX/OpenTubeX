@@ -2836,6 +2836,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // A whitelisted channel also gets no skip prompts.
+  sponsorBlockChannelWhitelisted: {
+    type: Boolean,
+    default: false
+  },
   commentsAvailable: {
     type: Boolean,
     default: false
@@ -7541,6 +7546,12 @@ watch(useSponsorBlock, enabled => {
 watch(() => props.sponsorBlockAutoSkipDisabled, disabled => {
   syncSponsorBlockMuteSegments(video.value?.currentTime ?? 0, !disabled)
   scheduleSponsorBlockSkip()
+})
+
+watch(() => props.sponsorBlockChannelWhitelisted, () => {
+  if (useSponsorBlock.value && canSeek()) {
+    syncPromptSponsorBlockSegments(video.value?.currentTime ?? 0)
+  }
 })
 
 watch(sponsorSkips, scheduleSponsorBlockSkip)

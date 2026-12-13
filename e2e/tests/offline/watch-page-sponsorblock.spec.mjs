@@ -260,7 +260,7 @@ test.describe('watch page', () => {
     expect(userInfoRequests).toBe(0)
   })
 
-  test('does not restore a SponsorBlock prompt when a skip remains inside the segment', async ({ app, page }) => {
+  test('hides SponsorBlock prompts for whitelisted channels and does not restore one when a skip remains inside the segment', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await page.route('**/api/skipSegments/**', route => route.fulfill({
       body: JSON.stringify([{
@@ -293,6 +293,16 @@ test.describe('watch page', () => {
 
     const prompt = page.locator('.skippedSegment').filter({ hasText: 'Skip Endcards/Credits?' })
     await expect(prompt).toBeVisible()
+
+    // a whitelisted channel gets no skip prompts, including the one already shown
+    const setWhitelist = whitelist => page.evaluate(whitelist => {
+      return window.$store.dispatch('updateSponsorBlockChannelWhitelist', whitelist)
+    }, whitelist)
+    await setWhitelist(['UC4QobU6STFB0P71PMvOGN5A'])
+    await expect(prompt).toHaveCount(0)
+    await setWhitelist([])
+    await expect(prompt).toBeVisible()
+
     await prompt.getByRole('button', { name: /Skip/ }).click()
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeLessThan(40)
     await page.evaluate(() => new Promise(resolve => {

@@ -68,7 +68,7 @@ export const SPONSORBLOCK_PLAYBACK_ACTION_TYPES = Object.freeze(['skip', 'mute',
  *   hardwareKeyboardAttached: import('vue').Ref<boolean>,
  *   isLive: import('vue').Ref<boolean>,
  *   locale: import('vue').Ref<string>,
- *   props: { videoId: string, published: number, offline: boolean, sponsorBlockAutoSkipDisabled: boolean, sponsorBlockInfoOpen: boolean },
+ *   props: { videoId: string, published: number, offline: boolean, sponsorBlockAutoSkipDisabled: boolean, sponsorBlockChannelWhitelisted: boolean, sponsorBlockInfoOpen: boolean },
  *   refreshSponsorBlockMarkers: () => void,
  *   resetAccumulatedSeek: () => void,
  *   setAverageVideoDuration: (duration: number) => void,
@@ -1095,7 +1095,7 @@ export function useSponsorBlockPlayback({
   function syncPromptSponsorBlockSegments(currentTime) {
     const { promptSkip } = sponsorSkips.value
 
-    if (promptSkip.size === 0) {
+    if (promptSkip.size === 0 || props.sponsorBlockChannelWhitelisted) {
       promptSponsorBlockSegments.value = []
       return
     }
