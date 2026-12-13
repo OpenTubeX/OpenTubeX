@@ -69,11 +69,14 @@ function getLayoutRect(element) {
  * has its final layout, before the strip is measured for the animation
  * @param {(item: HTMLElement) => void} options.onEntered
  * @param {() => void} options.onLeft runs after a closed item is removed
+ * @param {() => void} [options.onSettled] runs once the strip items have slid
+ * to their layout. Their slides extend the strip's scroll range while they run,
+ * and Web Animations fire no events for scroll containers to remeasure it.
  * @param {(item: HTMLElement) => boolean} [options.leadsRun] whether the line
  * an item draws with ::after starts the run of tabs that open or close after
  * it, as a group header's does when the group expands or collapses
  */
-export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip, getTrailingItems = () => [], getGhostLayer, onEnter: onEnterLayout, onEntered, onLeft, leadsRun = () => false }) {
+export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip, getTrailingItems = () => [], getGhostLayer, onEnter: onEnterLayout, onEntered, onLeft, onSettled = () => {}, leadsRun = () => false }) {
   /** @type {Map<Element, { tab: HTMLElement, animations: Animation[], done: () => void }>} */
   const running = new Map()
   /** Slides of strip items toward their new positions. @type {Map<Element, Animation>} */
@@ -296,6 +299,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
         if (slides.get(item) !== animation) return
         slides.delete(item)
         animation.cancel()
+        if (slides.size === 0) onSettled()
       }, () => {})
     }
   }
@@ -685,6 +689,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
   function finishAll() {
     // The strip takes its layout before completing openings, which may scroll
     // to the opened tab.
+    const slid = slides.size > 0
     slides.forEach(animation => animation.cancel())
     slides.clear()
     for (const [wrapper, entry] of [...running]) {
@@ -699,6 +704,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     ghosts.clear()
     pendingLeaves.forEach(leave => leave.ghost.remove())
     pendingLeaves = []
+    if (slid) onSettled()
   }
 
   return { onBeforeEnter, onEnter, onEnterCancelled, onLeave, finishAll }
