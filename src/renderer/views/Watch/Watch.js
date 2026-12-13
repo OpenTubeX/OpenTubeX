@@ -6077,6 +6077,8 @@ export default defineComponent({
         !this.historyRetentionEnabled ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
+        // Switching from a saved download to the trailer keeps the started history
+        this.isPaidTrailer ||
         this.isLive ||
         this.isPlaybackPaused() ||
         // Retention counts whole days. Each touch also starts a sync, so refresh
@@ -6122,6 +6124,8 @@ export default defineComponent({
         !this.rememberHistory ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
+        // Switching from a saved download to the trailer keeps the started history
+        this.isPaidTrailer ||
         this.isLive ||
         isHistoryEntryWatched(this.historyEntry) ||
         // The cache only reflects the watched state once the datastore write

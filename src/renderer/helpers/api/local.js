@@ -2236,6 +2236,10 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
 
   let hasTrailer = info.has_trailer
   let trailerIsAgeRestricted = info.getTrailerInfo() === null
+  // Null for the trailer of an upcoming video, which the Watch page explains with its start time.
+  // Classified before the embedded player can replace an age-restricted trailer's status.
+  /** @type {'offered' | 'not-offered' | 'unknown' | null} */
+  const paidTrailer = hasTrailer ? getPaidContentAvailability(playerResponse.data, englishPlayability) : null
 
   if (
     ((info.playability_status.status === 'UNPLAYABLE' || info.playability_status.status === 'LOGIN_REQUIRED') &&
@@ -2362,13 +2366,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   // VR180 videos' mesh streams pack both eyes' half spheres side by side
   let isVr180 = playerResponse.data.playerConfig?.vrConfig?.partialSpherical === true
 
-  /** @type {'offered' | 'not-offered' | 'unknown' | null} */
-  let paidTrailer = null
   if (hasTrailer && info.playability_status.status !== 'OK') {
     isVr180 = false
     const trailerInfo = info.getTrailerInfo()
-    // Null for the trailer of an upcoming video, which the Watch page explains with its start time
-    paidTrailer = getPaidContentAvailability(playerResponse.data, englishPlayability)
 
     // don't override the timestamp of when the video will premiere for upcoming videos
     if (info.playability_status.status !== 'LIVE_STREAM_OFFLINE') {
