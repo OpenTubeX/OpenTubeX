@@ -1,8 +1,9 @@
 ---
 category: feature
+platforms: [android, ios, desktop]
 ---
 
-You now also get a notification when one of your watched comments reaches 1, 10, 100, or more likes.
+You now also get a notification when a watched comment of yours reaches 1, 10, 100, or more likes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/da25fabf-345c-4502-bac2-af25009809f7">

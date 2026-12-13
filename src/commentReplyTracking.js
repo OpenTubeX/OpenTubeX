@@ -338,8 +338,8 @@ export function getLikeMilestone(likes) {
  *   likes: { id: string, likes: number, text: string }[],
  *   active: boolean,
  *   comments: WatchedComment[]
- * }} the hearts and like milestones to announce, whether any is new and so counts as activity, also for others'
- *   comments, and the comments to save
+ * }} the hearts and like milestones to announce, whether a heart or like is new and so counts as activity, also for
+ *   others' comments, and the comments to save
  */
 export function checkCommentHearts(thread, hearts) {
   const own = isOwnWatchedComment(thread)
@@ -357,10 +357,13 @@ export function checkCommentHearts(thread, hearts) {
       if (own) announce.push({ id: comment.id, heart })
     }
     // Each milestone is announced once, even if likes are taken back and given again.
+    // Any new like counts as activity, not only one that reaches a milestone.
     const count = typeof heart.likes === 'number' ? heart.likes : null
-    if (count !== null && comment.likes !== undefined && getLikeMilestone(count) > getLikeMilestone(comment.likes)) {
+    if (count !== null && comment.likes !== undefined && count > comment.likes) {
       active = true
-      if (own) likes.push({ id: comment.id, likes: getLikeMilestone(count), text: heart.text })
+      if (own && getLikeMilestone(count) > getLikeMilestone(comment.likes)) {
+        likes.push({ id: comment.id, likes: getLikeMilestone(count), text: heart.text })
+      }
     }
     return {
       ...comment,

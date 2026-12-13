@@ -234,7 +234,8 @@ test('announces each like milestone of an own comment once, but not likes it had
   const liked = check(posted, 12)
   assert.deepEqual(liked, { announce: [], likes: [{ id: 'thread1', likes: 10, text: 'First' }], active: true, comments: [{ id: 'thread1', hearted: false, likes: 12 }] })
   const announced = { ...posted, comments: liked.comments }
-  assert.deepEqual(check(announced, 99).likes, [])
+  // More likes keep it watched, but only a new milestone is announced.
+  assert.deepEqual(check(announced, 99), { announce: [], likes: [], active: true, comments: [{ id: 'thread1', hearted: false, likes: 99 }] })
   // Likes taken back and given again do not announce a milestone twice.
   assert.deepEqual(check(announced, 3).comments, [{ id: 'thread1', hearted: false, likes: 12 }])
   // An unreadable count keeps what is known.
