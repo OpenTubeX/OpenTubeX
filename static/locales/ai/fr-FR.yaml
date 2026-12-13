@@ -3342,7 +3342,7 @@ Storage Startup Error:
   Message: "Libérez de l’espace sur l’appareil et réessayez. La synchronisation est suspendue jusqu’au chargement de vos données."
   Web Message: "Si OpenTubeX est ouvert dans un autre onglet, fermez-le et réessayez."
   Insecure Web Message: "OpenTubeX ne peut enregistrer vos données que s'il est ouvert via HTTPS ou sur localhost. Ouvrez plutôt cette adresse avec https://."
-  Unavailable Web Message: "Votre navigateur ne peut pas ouvrir son stockage pour ce site. Un plantage ou une coupure de courant a pu l’endommager, ou le navigateur bloque peut-être ici les données des sites. Effacer les données de ce site dans votre navigateur répare un stockage endommagé, mais supprime la bibliothèque enregistrée dans ce navigateur. Restaurez-la ensuite à partir d’une sauvegarde ou via la synchronisation."
+  Unavailable Web Message: "Votre navigateur ne peut pas ouvrir son stockage pour ce site. Un plantage ou une coupure de courant a pu l’endommager, ou le navigateur bloque peut-être ici les données des sites. Effacer les données de ce site dans votre navigateur répare un stockage endommagé, mais supprime la bibliothèque enregistrée dans ce navigateur. Si vous avez une sauvegarde ou utilisez la synchronisation, restaurez ensuite la bibliothèque à partir de celle-ci."
   Details: "Détails"
   Retry: "Réessayer"
   In Use Title: "OpenTubeX est ouvert dans un autre onglet"

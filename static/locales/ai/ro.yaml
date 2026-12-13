@@ -3381,7 +3381,7 @@ Storage Startup Error:
   Message: "Eliberează spațiu pe dispozitiv și încearcă din nou. Sincronizarea este suspendată până la încărcarea datelor."
   Web Message: "Dacă OpenTubeX este deschis în altă filă, închide-o și încearcă din nou."
   Insecure Web Message: "OpenTubeX îți poate salva datele doar când este deschis prin HTTPS sau pe localhost. Deschide această adresă cu https://."
-  Unavailable Web Message: "Browserul nu își poate deschide spațiul de stocare pentru acest site. O blocare sau o pană de curent l-ar fi putut deteriora, sau browserul blochează aici datele site-urilor. Ștergerea datelor acestui site în browser repară stocarea deteriorată, dar șterge biblioteca salvată în acest browser. Apoi restaureaz-o dintr-o copie de rezervă sau prin sincronizare."
+  Unavailable Web Message: "Browserul nu își poate deschide spațiul de stocare pentru acest site. O blocare sau o pană de curent l-ar fi putut deteriora, sau browserul blochează aici datele site-urilor. Ștergerea datelor acestui site în browser repară stocarea deteriorată, dar șterge biblioteca salvată în acest browser. Dacă ai o copie de rezervă sau folosești sincronizarea, restaurează apoi biblioteca din aceasta."
   Details: "Detalii"
   Retry: "Încearcă din nou"
   In Use Title: "OpenTubeX este deschis în altă filă"

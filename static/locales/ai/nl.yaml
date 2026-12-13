@@ -3449,7 +3449,7 @@ Storage Startup Error:
   Message: "Maak opslagruimte vrij op het apparaat en probeer het opnieuw. Synchronisatie is gepauzeerd totdat je gegevens zijn geladen."
   Web Message: "Als OpenTubeX in een ander tabblad open is, sluit dat dan en probeer het opnieuw."
   Insecure Web Message: "OpenTubeX kan je gegevens alleen opslaan als het via HTTPS of op localhost wordt geopend. Open dit adres in plaats daarvan met https://."
-  Unavailable Web Message: "Je browser kan zijn opslag voor deze site niet openen. Een crash of stroomstoring kan die hebben beschadigd, of de browser blokkeert hier mogelijk sitegegevens. Het wissen van de gegevens van deze site in je browser herstelt beschadigde opslag, maar verwijdert de bibliotheek die in deze browser is opgeslagen. Zet die daarna terug vanuit een back-up of via synchronisatie."
+  Unavailable Web Message: "Je browser kan zijn opslag voor deze site niet openen. Een crash of stroomstoring kan die hebben beschadigd, of de browser blokkeert hier mogelijk sitegegevens. Het wissen van de gegevens van deze site in je browser herstelt beschadigde opslag, maar verwijdert de bibliotheek die in deze browser is opgeslagen. Als je een back-up hebt of synchronisatie gebruikt, zet de bibliotheek daarna daaruit terug."
   Details: "Details"
   Retry: "Opnieuw proberen"
   In Use Title: "OpenTubeX is geopend in een ander tabblad"

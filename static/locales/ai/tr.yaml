@@ -3371,7 +3371,7 @@ Storage Startup Error:
   Message: "Cihazda depolama alanı açıp tekrar deneyin. Verileriniz yüklenene kadar eşitleme duraklatılır."
   Web Message: "OpenTubeX başka bir sekmede açıksa sekmeyi kapatıp yeniden deneyin."
   Insecure Web Message: "OpenTubeX verilerinizi yalnızca HTTPS üzerinden veya localhost'ta açıldığında saklayabilir. Bunun yerine bu adresi https:// ile açın."
-  Unavailable Web Message: "Tarayıcınız bu site için depolama alanını açamıyor. Bir çökme veya elektrik kesintisi buna zarar vermiş olabilir ya da tarayıcı burada site verilerini engelliyor olabilir. Bu sitenin verilerini tarayıcınızda temizlemek hasarlı depolamayı onarır ancak bu tarayıcıda kayıtlı kitaplığı siler. Ardından kitaplığı bir yedekten veya eşitleme yoluyla geri yükleyin."
+  Unavailable Web Message: "Tarayıcınız bu site için depolama alanını açamıyor. Bir çökme veya elektrik kesintisi buna zarar vermiş olabilir ya da tarayıcı burada site verilerini engelliyor olabilir. Bu sitenin verilerini tarayıcınızda temizlemek hasarlı depolamayı onarır ancak bu tarayıcıda kayıtlı kitaplığı siler. Bir yedeğiniz varsa veya eşitleme kullanıyorsanız, ardından kitaplığı oradan geri yükleyin."
   Details: "Ayrıntılar"
   Retry: "Tekrar dene"
   In Use Title: "OpenTubeX başka bir sekmede açık"

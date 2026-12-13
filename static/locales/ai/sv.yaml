@@ -3376,7 +3376,7 @@ Storage Startup Error:
   Message: "Frigör lagringsutrymme på enheten och försök igen. Synkroniseringen är pausad tills dina data har lästs in."
   Web Message: "Om OpenTubeX är öppen i en annan flik stänger du den och försöker igen."
   Insecure Web Message: "OpenTubeX kan bara spara dina data när den öppnas via HTTPS eller på localhost. Öppna den här adressen med https:// i stället."
-  Unavailable Web Message: "Webbläsaren kan inte öppna sin lagring för den här webbplatsen. En krasch eller ett strömavbrott kan ha skadat den, eller så blockerar webbläsaren webbplatsdata här. Om du rensar den här webbplatsens data i webbläsaren repareras skadad lagring, men biblioteket som sparats i den här webbläsaren raderas. Återställ det sedan från en säkerhetskopia eller via synkronisering."
+  Unavailable Web Message: "Webbläsaren kan inte öppna sin lagring för den här webbplatsen. En krasch eller ett strömavbrott kan ha skadat den, eller så blockerar webbläsaren webbplatsdata här. Om du rensar den här webbplatsens data i webbläsaren repareras skadad lagring, men biblioteket som sparats i den här webbläsaren raderas. Om du har en säkerhetskopia eller använder synkronisering kan du återställa biblioteket därifrån efteråt."
   Details: "Detaljer"
   Retry: "Försök igen"
   In Use Title: "OpenTubeX är öppen i en annan flik"

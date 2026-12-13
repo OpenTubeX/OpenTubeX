@@ -3302,7 +3302,7 @@ Storage Startup Error:
   Message: "Vabasta seadmes salvestusruumi ja proovi uuesti. Sünkroonimine on peatatud, kuni andmed on laaditud."
   Web Message: "Kui OpenTubeX on avatud teisel vahekaardil, sulge see ja proovi uuesti."
   Insecure Web Message: "OpenTubeX saab sinu andmeid salvestada ainult siis, kui see on avatud HTTPS-i kaudu või localhostis. Ava see aadress hoopis https:// abil."
-  Unavailable Web Message: "Brauser ei saa selle saidi jaoks oma salvestusruumi avada. Krahh või voolukatkestus võib seda kahjustada või brauser blokeerib siin saidiandmeid. Selle saidi andmete kustutamine brauseris parandab kahjustatud salvestusruumi, kuid kustutab sellesse brauserisse salvestatud kogu. Taasta see seejärel varukoopiast või sünkroonimise kaudu."
+  Unavailable Web Message: "Brauser ei saa selle saidi jaoks oma salvestusruumi avada. Krahh või voolukatkestus võib seda kahjustada või brauser blokeerib siin saidiandmeid. Selle saidi andmete kustutamine brauseris parandab kahjustatud salvestusruumi, kuid kustutab sellesse brauserisse salvestatud kogu. Kui sul on varukoopia või kasutad sünkroonimist, taasta kogu hiljem sealt."
   Details: "Üksikasjad"
   Retry: "Proovi uuesti"
   In Use Title: "OpenTubeX on avatud teisel vahekaardil"

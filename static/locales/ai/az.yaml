@@ -3380,7 +3380,7 @@ Storage Startup Error:
   Message: "Cihazda yaddaş sahəsi boşaldın və yenidən cəhd edin. Məlumatlarınız yüklənənədək sinxronizasiya dayandırılıb."
   Web Message: "OpenTubeX başqa vərəqdə açıqdırsa, onu bağlayın və yenidən cəhd edin."
   Insecure Web Message: "OpenTubeX məlumatlarınızı yalnız HTTPS üzərindən və ya localhost-da açıldıqda saxlaya bilər. Bu ünvanı əvəzinə https:// ilə açın."
-  Unavailable Web Message: "Brauzeriniz bu sayt üçün yaddaşını aça bilmir. Çökmə və ya elektrik kəsilməsi onu zədələyə bilər, ya da brauzer burada sayt məlumatlarını bloklaya bilər. Bu saytın məlumatlarını brauzerinizdə təmizləmək zədələnmiş yaddaşı düzəldir, lakin bu brauzerdə saxlanan kitabxananı silir. Sonra onu ehtiyat nüsxədən və ya sinxronizasiya ilə bərpa edin."
+  Unavailable Web Message: "Brauzeriniz bu sayt üçün yaddaşını aça bilmir. Çökmə və ya elektrik kəsilməsi onu zədələyə bilər, ya da brauzer burada sayt məlumatlarını bloklaya bilər. Bu saytın məlumatlarını brauzerinizdə təmizləmək zədələnmiş yaddaşı düzəldir, lakin bu brauzerdə saxlanan kitabxananı silir. Ehtiyat nüsxəniz varsa və ya sinxronizasiyadan istifadə edirsinizsə, sonra kitabxananı oradan bərpa edin."
   Details: "Təfərrüatlar"
   Retry: "Yenidən cəhd et"
   In Use Title: "OpenTubeX başqa vərəqdə açıqdır"

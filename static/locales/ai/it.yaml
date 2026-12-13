@@ -3371,7 +3371,7 @@ Storage Startup Error:
   Message: "Libera spazio sul dispositivo e riprova. La sincronizzazione è sospesa finché i dati non vengono caricati."
   Web Message: "Se OpenTubeX è aperto in un'altra scheda, chiudila e riprova."
   Insecure Web Message: "OpenTubeX può salvare i tuoi dati solo se viene aperto tramite HTTPS o su localhost. Apri invece questo indirizzo con https://."
-  Unavailable Web Message: "Il browser non riesce ad aprire il proprio spazio di archiviazione per questo sito. Un arresto anomalo o un'interruzione di corrente possono averlo danneggiato, oppure il browser potrebbe bloccare qui i dati dei siti. Cancellare i dati di questo sito nel browser ripara lo spazio di archiviazione danneggiato, ma elimina la libreria salvata in questo browser. In seguito, ripristinala da un backup o tramite la sincronizzazione."
+  Unavailable Web Message: "Il browser non riesce ad aprire il proprio spazio di archiviazione per questo sito. Un arresto anomalo o un'interruzione di corrente possono averlo danneggiato, oppure il browser potrebbe bloccare qui i dati dei siti. Cancellare i dati di questo sito nel browser ripara lo spazio di archiviazione danneggiato, ma elimina la libreria salvata in questo browser. Se hai un backup o usi la sincronizzazione, ripristina poi la libreria da lì."
   Details: "Dettagli"
   Retry: "Riprova"
   In Use Title: "OpenTubeX è aperto in un'altra scheda"

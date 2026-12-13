@@ -3411,7 +3411,7 @@ Storage Startup Error:
   Message: "Oslobodite prostor na uređaju i pokušajte ponovno. Sinkronizacija je pauzirana dok se vaši podaci ne učitaju."
   Web Message: "Ako je OpenTubeX otvoren u drugoj kartici, zatvori je i pokušaj ponovno."
   Insecure Web Message: "OpenTubeX može spremati tvoje podatke samo kad je otvoren putem HTTPS-a ili na localhostu. Umjesto toga otvori ovu adresu s https://."
-  Unavailable Web Message: "Preglednik ne može otvoriti svoju pohranu za ovu stranicu. Rušenje ili nestanak struje mogli su je oštetiti, ili preglednik ovdje blokira podatke stranica. Brisanje podataka ove stranice u pregledniku popravlja oštećenu pohranu, ali briše biblioteku spremljenu u ovom pregledniku. Nakon toga je vratite iz sigurnosne kopije ili putem sinkronizacije."
+  Unavailable Web Message: "Preglednik ne može otvoriti svoju pohranu za ovu stranicu. Rušenje ili nestanak struje mogli su je oštetiti, ili preglednik ovdje blokira podatke stranica. Brisanje podataka ove stranice u pregledniku popravlja oštećenu pohranu, ali briše biblioteku spremljenu u ovom pregledniku. Ako imate sigurnosnu kopiju ili koristite sinkronizaciju, nakon toga iz nje vratite biblioteku."
   Details: "Detalji"
   Retry: "Pokušaj ponovno"
   In Use Title: "OpenTubeX je otvoren u drugoj kartici"

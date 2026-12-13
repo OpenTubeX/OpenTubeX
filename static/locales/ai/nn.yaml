@@ -3767,7 +3767,7 @@ Storage Startup Error:
   Message: "Frigjer lagringsplass på eininga og prøv igjen. Synkronisering er sett på pause til dataa dine er lasta."
   Web Message: "Viss OpenTubeX er open i ei anna fane, lukk henne og prøv igjen."
   Insecure Web Message: "OpenTubeX kan berre lagra dataa dine når han er opna over HTTPS eller på localhost. Opna denne adressa med https:// i staden."
-  Unavailable Web Message: "Nettlesaren kan ikkje opne lagringa si for denne nettstaden. Eit krasj eller straumbrot kan ha skadd ho, eller nettlesaren blokkerer kanskje nettstaddata her. Om du tømmer dataa til denne nettstaden i nettlesaren, blir skadd lagring reparert, men biblioteket som er lagra i denne nettlesaren, blir sletta. Gjenopprett det etterpå frå ein tryggingskopi eller via synkronisering."
+  Unavailable Web Message: "Nettlesaren kan ikkje opne lagringa si for denne nettstaden. Eit krasj eller straumbrot kan ha skadd ho, eller nettlesaren blokkerer kanskje nettstaddata her. Om du tømmer dataa til denne nettstaden i nettlesaren, blir skadd lagring reparert, men biblioteket som er lagra i denne nettlesaren, blir sletta. Om du har ein tryggingskopi eller brukar synkronisering, gjenopprettar du biblioteket derifrå etterpå."
   Details: "Detaljar"
   Retry: "Prøv igjen"
   In Use Title: "OpenTubeX er open i ei anna fane"
