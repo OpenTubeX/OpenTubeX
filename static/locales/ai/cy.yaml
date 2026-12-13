@@ -434,6 +434,7 @@ History:
   All Time: Pob amser
   Custom: Personol
   History Older Than Days Removed: Mae hanes gwylio sy'n hŷn na {days} o ddiwrnodau wedi'i ddileu | Mae hanes gwylio sy'n hŷn nag 1 diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} ddiwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} o ddiwrnodau wedi'i ddileu
+  Any Date: Unrhyw ddyddiad
 Settings:
   Restart Required: 'Angen ailgychwyn'
   Experimental Badge: Arbrofol
@@ -3742,3 +3743,11 @@ Emote Picker:
   Search Results: 'Canlyniadau chwilio'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.
+Date Picker:
+  Choose Month: Dewis mis a blwyddyn
+  Previous Month: Mis blaenorol
+  Next Month: Mis nesaf
+  Previous Year: Blwyddyn flaenorol
+  Next Year: Blwyddyn nesaf
+  Today: Heddiw
+  Clear: Clirio

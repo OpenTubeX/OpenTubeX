@@ -2479,6 +2479,7 @@ History:
   Repair Stopped: "Naprawa zatrzymana"
   Repair: "Napraw historię"
   Repair Progress: "Sprawdzono {checked}/{total} · Naprawiono {repaired} · Błędy {failed}"
+  Any Date: Dowolna data
 
 Tray:
   Hide All Windows: "Ukryj wszystkie okna"
@@ -2974,3 +2975,11 @@ Emote Picker:
   Search Results: 'Wyniki wyszukiwania'
 Hashtag:
   Load Error: Nie udało się wczytać filmów z tym hashtagiem.
+Date Picker:
+  Choose Month: Wybierz miesiąc i rok
+  Previous Month: Poprzedni miesiąc
+  Next Month: Następny miesiąc
+  Previous Year: Poprzedni rok
+  Next Year: Następny rok
+  Today: Dzisiaj
+  Clear: Wyczyść

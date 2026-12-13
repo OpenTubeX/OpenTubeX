@@ -433,6 +433,7 @@ History:
   All Time: Όλο το διάστημα
   Custom: Προσαρμοσμένο
   History Older Than Days Removed: Αφαιρέθηκε το ιστορικό παρακολούθησης που ήταν παλαιότερο από 1 ημέρα | Αφαιρέθηκε το ιστορικό παρακολούθησης που ήταν παλαιότερο από {days} ημέρες
+  Any Date: Οποιαδήποτε ημερομηνία
 Settings:
   Restart Required: 'Απαιτείται επανεκκίνηση'
   Experimental Badge: Πειραματική
@@ -3718,3 +3719,11 @@ Emote Picker:
   Search Results: 'Αποτελέσματα αναζήτησης'
 Hashtag:
   Load Error: Δεν ήταν δυνατή η φόρτωση των βίντεο αυτού του hashtag.
+Date Picker:
+  Choose Month: Επιλογή μήνα και έτους
+  Previous Month: Προηγούμενος μήνας
+  Next Month: Επόμενος μήνας
+  Previous Year: Προηγούμενο έτος
+  Next Year: Επόμενο έτος
+  Today: Σήμερα
+  Clear: Εκκαθάριση

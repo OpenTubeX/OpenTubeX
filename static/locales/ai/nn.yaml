@@ -445,6 +445,7 @@ History:
   All Time: All tid
   Custom: Eigendefinert
   History Older Than Days Removed: Sjåhistorikk eldre enn 1 dag er fjerna | Sjåhistorikk eldre enn {days} dagar er fjerna
+  Any Date: Kva dato som helst
 Settings:
   Experimental Badge: Eksperimentell
   YouTube Account Settings:
@@ -4097,3 +4098,11 @@ Emote Picker:
   Subscriber Emote: "{name}, for abonnentar på nivå {tier}"
   Follower Emote: "{name}, for fylgjarar"
   Search Results: 'Søkjeresultat'
+Date Picker:
+  Choose Month: Vel månad og år
+  Previous Month: Førre månad
+  Next Month: Neste månad
+  Previous Year: Førre år
+  Next Year: Neste år
+  Today: I dag
+  Clear: Tøm

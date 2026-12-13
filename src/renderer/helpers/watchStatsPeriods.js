@@ -12,7 +12,7 @@ const MIN_ALL_TIME_DAYS = 7
 /** @param {Date} date */
 export function toDateKey(date) {
   return [
-    date.getFullYear(),
+    String(date.getFullYear()).padStart(4, '0'),
     String(date.getMonth() + 1).padStart(2, '0'),
     String(date.getDate()).padStart(2, '0'),
   ].join('-')

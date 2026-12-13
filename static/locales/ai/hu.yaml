@@ -433,6 +433,7 @@ History:
   All Time: Teljes időszak
   Custom: Egyéni
   History Older Than Days Removed: Az 1 napnál régebbi megtekintési előzmények eltávolítva | A(z) {days} napnál régebbi megtekintési előzmények eltávolítva
+  Any Date: Bármely dátum
 Settings:
   Restart Required: 'Újraindítás szükséges'
   Experimental Badge: Kísérleti
@@ -3704,3 +3705,11 @@ Emote Picker:
   Search Results: 'Keresési találatok'
 Hashtag:
   Load Error: A hashtag videóit nem sikerült betölteni.
+Date Picker:
+  Choose Month: Hónap és év kiválasztása
+  Previous Month: Előző hónap
+  Next Month: Következő hónap
+  Previous Year: Előző év
+  Next Year: Következő év
+  Today: Ma
+  Clear: Törlés

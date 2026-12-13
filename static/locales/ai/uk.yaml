@@ -433,6 +433,7 @@ History:
   All Time: За весь час
   Custom: Власний термін
   History Older Than Days Removed: Історію перегляду, давнішу за {days} день, видалено | Історію перегляду, давнішу за {days} дні, видалено | Історію перегляду, давнішу за {days} днів, видалено
+  Any Date: Будь-яка дата
 Settings:
   Restart Required: 'Потрібен перезапуск'
   Experimental Badge: Експериментальне
@@ -3705,3 +3706,11 @@ Emote Picker:
   Search Results: 'Результати пошуку'
 Hashtag:
   Load Error: Не вдалося завантажити відео з цим хештегом.
+Date Picker:
+  Choose Month: Вибрати місяць і рік
+  Previous Month: Попередній місяць
+  Next Month: Наступний місяць
+  Previous Year: Попередній рік
+  Next Year: Наступний рік
+  Today: Сьогодні
+  Clear: Очистити

@@ -424,6 +424,7 @@ History:
   All Time: За цялото време
   Custom: По избор
   History Older Than Days Removed: Историята на гледане отпреди повече от 1 ден е премахната | Историята на гледане отпреди повече от {days} дни е премахната
+  Any Date: Произволна дата
 Settings:
   Restart Required: 'Необходимо е рестартиране'
   Experimental Badge: Експериментална
@@ -3726,3 +3727,11 @@ Emote Picker:
   Search Results: 'Резултати от търсенето'
 Hashtag:
   Load Error: Видеоклиповете с този хаштаг не можаха да бъдат заредени.
+Date Picker:
+  Choose Month: Изберете месец и година
+  Previous Month: Предишен месец
+  Next Month: Следващ месец
+  Previous Year: Предишна година
+  Next Year: Следваща година
+  Today: Днес
+  Clear: Изчистване

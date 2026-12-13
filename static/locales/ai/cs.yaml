@@ -433,6 +433,7 @@ History:
   All Time: Za celou dobu
   Custom: Vlastní
   History Older Than Days Removed: Historie sledování starší než 1 den byla odstraněna | Historie sledování starší než {days} dny byla odstraněna | Historie sledování starší než {days} dní byla odstraněna
+  Any Date: Libovolné datum
 Settings:
   Restart Required: 'Vyžadován restart'
   Experimental Badge: Experimentální
@@ -3703,3 +3704,11 @@ Emote Picker:
   Search Results: 'Výsledky hledání'
 Hashtag:
   Load Error: Videa s tímto hashtagem se nepodařilo načíst.
+Date Picker:
+  Choose Month: Vybrat měsíc a rok
+  Previous Month: Předchozí měsíc
+  Next Month: Následující měsíc
+  Previous Year: Předchozí rok
+  Next Year: Následující rok
+  Today: Dnes
+  Clear: Vymazat

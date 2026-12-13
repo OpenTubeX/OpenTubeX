@@ -433,6 +433,7 @@ History:
   All Time: 全期間
   Custom: カスタム
   History Older Than Days Removed: '{days}日より古い視聴履歴を削除しました'
+  Any Date: 指定なし
 Settings:
   Restart Required: '再起動が必要です'
   Experimental Badge: 試験的
@@ -3703,3 +3704,11 @@ Emote Picker:
   Search Results: '検索結果'
 Hashtag:
   Load Error: このハッシュタグの動画を読み込めませんでした。
+Date Picker:
+  Choose Month: 年月を選択
+  Previous Month: 前の月
+  Next Month: 次の月
+  Previous Year: 前の年
+  Next Year: 次の年
+  Today: 今日
+  Clear: クリア

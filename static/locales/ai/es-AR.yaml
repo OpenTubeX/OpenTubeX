@@ -460,6 +460,7 @@ History:
   All Time: Todo el tiempo
   Custom: Personalizado
   History Older Than Days Removed: Se ha eliminado el historial de reproducción de más de 1 día | Se ha eliminado el historial de reproducción de más de {days} días | Se ha eliminado el historial de reproducción de más de {days} días
+  Any Date: Cualquier fecha
 Settings:
   Restart Required: 'Se requiere reiniciar'
   Experimental Badge: Experimental
@@ -4265,3 +4266,11 @@ Emote Picker:
   Subscriber Emote: "{name}, para suscriptores de nivel {tier}"
   Follower Emote: "{name}, para seguidores"
   Search Results: 'Resultados de búsqueda'
+Date Picker:
+  Choose Month: Elegir mes y año
+  Previous Month: Mes anterior
+  Next Month: Mes siguiente
+  Previous Year: Año anterior
+  Next Year: Año siguiente
+  Today: Hoy
+  Clear: Borrar

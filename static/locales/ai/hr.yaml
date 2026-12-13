@@ -435,6 +435,7 @@ History:
   All Time: Cijelo vrijeme
   Custom: Prilagođeno
   History Older Than Days Removed: Uklonjena je povijest gledanja starija od {days} dana | Uklonjena je povijest gledanja starija od {days} dana | Uklonjena je povijest gledanja starija od {days} dana
+  Any Date: Bilo koji datum
 Settings:
   Restart Required: 'Potrebno je ponovno pokretanje'
   Experimental Badge: Eksperimentalno
@@ -3738,3 +3739,11 @@ Emote Picker:
   Search Results: 'Rezultati pretraživanja'
 Hashtag:
   Load Error: Videozapisi s ovim hashtagom nisu se mogli učitati.
+Date Picker:
+  Choose Month: Odaberi mjesec i godinu
+  Previous Month: Prethodni mjesec
+  Next Month: Sljedeći mjesec
+  Previous Year: Prethodna godina
+  Next Year: Sljedeća godina
+  Today: Danas
+  Clear: Očisti

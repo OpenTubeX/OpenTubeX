@@ -433,6 +433,7 @@ History:
   All Time: Todo o período
   Custom: Personalizado
   History Older Than Days Removed: Foi removido o histórico de reprodução com mais de {days} dia | Foi removido o histórico de reprodução com mais de {days} dias | Foi removido o histórico de reprodução com mais de {days} dias
+  Any Date: Qualquer data
 Settings:
   Restart Required: 'Reinício necessário'
   Experimental Badge: Experimental
@@ -3703,3 +3704,11 @@ Emote Picker:
   Search Results: 'Resultados da pesquisa'
 Hashtag:
   Load Error: Não foi possível carregar os vídeos desta hashtag.
+Date Picker:
+  Choose Month: Escolher mês e ano
+  Previous Month: Mês anterior
+  Next Month: Mês seguinte
+  Previous Year: Ano anterior
+  Next Year: Ano seguinte
+  Today: Hoje
+  Clear: Limpar

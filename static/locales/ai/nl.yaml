@@ -438,6 +438,7 @@ History:
   All Time: Altijd
   Custom: Aangepast
   History Older Than Days Removed: Kijkgeschiedenis ouder dan 1 dag is verwijderd | Kijkgeschiedenis ouder dan {days} dagen is verwijderd
+  Any Date: Elke datum
 Settings:
   Restart Required: 'Herstart vereist'
   Experimental Badge: Experimenteel
@@ -3776,3 +3777,11 @@ Emote Picker:
   Search Results: 'Zoekresultaten'
 Hashtag:
   Load Error: De video’s van deze hashtag kunnen niet worden geladen.
+Date Picker:
+  Choose Month: Maand en jaar kiezen
+  Previous Month: Vorige maand
+  Next Month: Volgende maand
+  Previous Year: Vorig jaar
+  Next Year: Volgend jaar
+  Today: Vandaag
+  Clear: Wissen

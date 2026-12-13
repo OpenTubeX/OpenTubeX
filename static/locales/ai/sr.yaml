@@ -443,6 +443,7 @@ History:
   All Time: Све време
   Custom: Прилагођено
   History Older Than Days Removed: Историја гледања старија од {days} дана је обрисана | Историја гледања старија од {days} дана је обрисана | Историја гледања старија од {days} дана је обрисана
+  Any Date: Било који датум
 Settings:
   Restart Required: 'Потребно је поновно покретање'
   Experimental Badge: Експериментално
@@ -3792,3 +3793,11 @@ Emote Picker:
   Search Results: 'Резултати претраге'
 Hashtag:
   Load Error: Видео-снимци са овим хештегом нису могли да се учитају.
+Date Picker:
+  Choose Month: Изабери месец и годину
+  Previous Month: Претходни месец
+  Next Month: Следећи месец
+  Previous Year: Претходна година
+  Next Year: Следећа година
+  Today: Данас
+  Clear: Обриши

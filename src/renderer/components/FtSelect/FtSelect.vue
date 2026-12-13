@@ -367,7 +367,7 @@ import store from '../../store/index'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
-import { getAnchoredPosition } from '../../helpers/anchoredPosition'
+import { getAnchoredPosition, getTopChromeBottom, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 
@@ -702,6 +702,8 @@ watch(dropdownShown, (shown) => {
     stopOutsidePress?.()
     stopOutsidePress = listenForOutsidePress(handleOutsidePointerDown, true)
     window.addEventListener('resize', refreshDropdownLayout)
+    // Without CSS anchors the menu keeps fixed coordinates, so it follows the button itself.
+    if (!supportsAnchorPositioning) window.addEventListener('scroll', handleViewportScroll, true)
   } else {
     if (!phoneLayout.value) dropdownRendered.value = false
     removeDropdownListeners()
@@ -883,22 +885,6 @@ async function refreshDropdownLayout() {
 function snapToDevicePixels(value) {
   const ratio = window.devicePixelRatio || 1
   return Math.round(value * ratio) / ratio
-}
-
-function getTopChromeBottom() {
-  if (getFullscreenLayer() !== null) {
-    return 0
-  }
-
-  let bottom = 0
-  for (const selector of ['.topNav', '.tabBar.position-top']) {
-    const element = document.querySelector(selector)
-    if (element !== null) {
-      bottom = Math.max(bottom, element.getBoundingClientRect().bottom)
-    }
-  }
-
-  return bottom
 }
 
 /** Moves the highlight among the options that match the search. */
@@ -1185,6 +1171,12 @@ function removeDropdownListeners() {
   stopOutsidePress?.()
   stopOutsidePress = null
   window.removeEventListener('resize', refreshDropdownLayout)
+  window.removeEventListener('scroll', handleViewportScroll, true)
+}
+
+/** @param {Event} event */
+function handleViewportScroll(event) {
+  if (event.target instanceof Node && event.target.contains(selectButton.value)) updateDropdownPosition()
 }
 
 /**

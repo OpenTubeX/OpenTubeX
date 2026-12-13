@@ -390,6 +390,7 @@ History:
   All Time: Todo o período
   Custom: Personalizado
   History Older Than Days Removed: Foi removido o histórico de reprodução com mais de 1 dia | Foi removido o histórico de reprodução com mais de {days} dias | Foi removido o histórico de reprodução com mais de {days} dias
+  Any Date: Qualquer data
 Settings:
   Restart Required: 'Reinício necessário'
   Experimental Badge: Experimental
@@ -3701,3 +3702,11 @@ Older Version Changes:
   Backup: "Foi primeiro criada uma cópia de segurança na pasta do perfil de cada parte da sua biblioteca que foi alterada."
 Library Format Changed:
   Older Versions: "As versões anteriores do OpenTubeX podem abrir a sua biblioteca como estava antes desta atualização até voltar a iniciar esta versão. Depois, a cópia delas é eliminada para libertar espaço."
+Date Picker:
+  Choose Month: Escolher mês e ano
+  Previous Month: Mês anterior
+  Next Month: Mês seguinte
+  Previous Year: Ano anterior
+  Next Year: Ano seguinte
+  Today: Hoje
+  Clear: Limpar

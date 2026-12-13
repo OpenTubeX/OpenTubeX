@@ -438,6 +438,7 @@ History:
   All Time: כל הזמן
   Custom: בהתאמה אישית
   History Older Than Days Removed: היסטוריית צפייה מלפני יותר מ־1 יום נמחקה | היסטוריית צפייה מלפני יותר מ־{days} ימים נמחקה | היסטוריית צפייה מלפני יותר מ־{days} ימים נמחקה
+  Any Date: כל תאריך
 Settings:
   Restart Required: 'נדרשת הפעלה מחדש'
   Experimental Badge: ניסיוני
@@ -3767,3 +3768,11 @@ Emote Picker:
   Search Results: 'תוצאות חיפוש'
 Hashtag:
   Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.
+Date Picker:
+  Choose Month: בחירת חודש ושנה
+  Previous Month: החודש הקודם
+  Next Month: החודש הבא
+  Previous Year: השנה הקודמת
+  Next Year: השנה הבאה
+  Today: היום
+  Clear: ניקוי

@@ -433,6 +433,7 @@ History:
   All Time: 全部时间
   Custom: 自定义
   History Older Than Days Removed: 已删除 {days} 天前的观看历史记录
+  Any Date: 任意日期
 Settings:
   Restart Required: '需要重启'
   Experimental Badge: 实验性
@@ -3703,3 +3704,11 @@ Emote Picker:
   Search Results: '搜索结果'
 Hashtag:
   Load Error: 无法加载此话题标签的视频。
+Date Picker:
+  Choose Month: 选择年月
+  Previous Month: 上个月
+  Next Month: 下个月
+  Previous Year: 上一年
+  Next Year: 下一年
+  Today: 今天
+  Clear: 清除

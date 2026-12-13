@@ -526,6 +526,7 @@ Removed Videos:
 History:
   From Date: 'Von'
   To Date: 'Bis'
+  Any Date: 'Beliebiges Datum'
   Channel Filter: 'Kanal'
   All Channels: 'Alle Kanäle'
   Clear Filters: 'Filter zurücksetzen'
@@ -4528,6 +4529,14 @@ Color Picker:
   Invalid Color: Gib eine gültige Hexadezimalfarbe ein
   Clipboard Unavailable: Zwischenablage nicht verfügbar
   Saturation and Brightness: Sättigung und Helligkeit
+Date Picker:
+  Choose Month: Monat und Jahr auswählen
+  Previous Month: Vorheriger Monat
+  Next Month: Nächster Monat
+  Previous Year: Vorheriges Jahr
+  Next Year: Nächstes Jahr
+  Today: Heute
+  Clear: Löschen
 Maximize: Maximieren
 Restore: Wiederherstellen
 Close Window Confirmation:

@@ -504,6 +504,7 @@ History:
   All Time: تمام وقت
   Custom: حسب ضرورت
   History Older Than Days Removed: 1 دن سے پرانی دیکھنے کی ہسٹری ہٹا دی گئی ہے | {days} دن سے پرانی دیکھنے کی ہسٹری ہٹا دی گئی ہے
+  Any Date: کوئی بھی تاریخ
 Settings:
   Restart Required: 'دوبارہ شروع کرنا ضروری ہے'
   Experimental Badge: تجرباتی
@@ -3774,3 +3775,11 @@ Emote Picker:
   Search Results: 'تلاش کے نتائج'
 Hashtag:
   Load Error: اس ہیش ٹیگ کی ویڈیوز لوڈ نہیں ہو سکیں۔
+Date Picker:
+  Choose Month: مہینہ اور سال منتخب کریں
+  Previous Month: پچھلا مہینہ
+  Next Month: اگلا مہینہ
+  Previous Year: پچھلا سال
+  Next Year: اگلا سال
+  Today: آج
+  Clear: صاف کریں

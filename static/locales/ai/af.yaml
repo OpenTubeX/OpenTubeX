@@ -613,6 +613,7 @@ History:
   All Time: Alle tyd
   Custom: Pasgemaak
   History Older Than Days Removed: Kykgeskiedenis ouer as 1 dag is verwyder | Kykgeskiedenis ouer as {days} dae is verwyder
+  Any Date: Enige datum
 Settings:
   Experimental Badge: Eksperimenteel
   YouTube Account Settings:
@@ -3914,3 +3915,11 @@ Emote Picker:
   Search Results: 'Soekresultate'
 Hashtag:
   Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.
+Date Picker:
+  Choose Month: Kies maand en jaar
+  Previous Month: Vorige maand
+  Next Month: Volgende maand
+  Previous Year: Vorige jaar
+  Next Year: Volgende jaar
+  Today: Vandag
+  Clear: Maak skoon

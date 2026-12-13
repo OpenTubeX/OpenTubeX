@@ -433,6 +433,7 @@ History:
   All Time: Allur tíminn
   Custom: Sérsniðið
   History Older Than Days Removed: Áhorfsferli eldri en {days} dags hefur verið eytt | Áhorfsferli eldri en {days} daga hefur verið eytt
+  Any Date: Hvaða dagsetning sem er
 Settings:
   Restart Required: 'Endurræsingar krafist'
   Experimental Badge: Tilraun
@@ -3719,3 +3720,11 @@ Emote Picker:
   Search Results: 'Leitarniðurstöður'
 Hashtag:
   Load Error: Ekki tókst að hlaða inn myndskeiðum þessa myllumerkis.
+Date Picker:
+  Choose Month: Velja mánuð og ár
+  Previous Month: Fyrri mánuður
+  Next Month: Næsti mánuður
+  Previous Year: Fyrra ár
+  Next Year: Næsta ár
+  Today: Í dag
+  Clear: Hreinsa
