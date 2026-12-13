@@ -7548,8 +7548,11 @@ watch(() => props.sponsorBlockAutoSkipDisabled, disabled => {
   scheduleSponsorBlockSkip()
 })
 
-watch(() => props.sponsorBlockChannelWhitelisted, () => {
-  if (useSponsorBlock.value && canSeek()) {
+watch(() => props.sponsorBlockChannelWhitelisted, whitelisted => {
+  // Clear even while the player reloads, when it can't seek
+  if (whitelisted) {
+    promptSponsorBlockSegments.value = []
+  } else if (useSponsorBlock.value && canSeek()) {
     syncPromptSponsorBlockSegments(video.value?.currentTime ?? 0)
   }
 })
