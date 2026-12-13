@@ -245,14 +245,12 @@ test('failed repair acknowledgement leaves its marker for retry and clears the r
     return update(query, ...args)
   }
   // SQLite writes them in batches and reports each update's failure
-  const updateMany = db.history.updateManyAsync?.bind(db.history)
-  if (updateMany) {
-    db.history.updateManyAsync = async updates => {
-      const failed = updates.findIndex(({ query }) => query.videoId === 'second')
-      const results = await updateMany(updates.filter((_, index) => index !== failed))
-      results.splice(failed, 0, { error: new Error('Acknowledgement write failed') })
-      return results
-    }
+  const updateMany = db.history.updateManyAsync.bind(db.history)
+  db.history.updateManyAsync = async updates => {
+    const failed = updates.findIndex(({ query }) => query.videoId === 'second')
+    const results = await updateMany(updates.filter((_, index) => index !== failed))
+    results.splice(failed, 0, { error: new Error('Acknowledgement write failed') })
+    return results
   }
   const result = await History.updateSubscriptionState({ acknowledgedRepairs: repairs })
   assert.deepEqual(Array.from(result.records, record => record.videoId), ['video', 'third'])
@@ -265,7 +263,7 @@ test('failed repair acknowledgement leaves its marker for retry and clears the r
     assert.equal(saved.lengthSeconds, 120)
   }
   db.history.updateAsync = update
-  if (updateMany) db.history.updateManyAsync = updateMany
+  db.history.updateManyAsync = updateMany
   const retried = await History.updateSubscriptionState({ acknowledgedRepairs: repairs })
   assert.deepEqual(Array.from(retried.records, record => record.videoId), ['second'])
   assert.equal((await db.history.findOneAsync({ videoId: 'second' })).pendingDurationRepair, undefined)
