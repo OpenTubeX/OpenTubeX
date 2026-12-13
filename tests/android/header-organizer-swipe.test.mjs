@@ -363,6 +363,20 @@ test('Android organizer pull follows the finger, settles into its card and prese
     await tap('.navSearchButton')
     await expect(page.locator('.topNav .ft-input')).toBeFocused()
     await page.locator('.topNav .ft-input').fill('keep this draft')
+    // A failure shows which touch, pointer, click and focus events the drag
+    // and the close tap below reached.
+    await page.evaluate(() => {
+      const events = []
+      const recording = new AbortController()
+      window.__closeSearchTrace = { events, stop: () => recording.abort() }
+      for (const type of ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu', 'focusin', 'focusout']) {
+        document.addEventListener(type, event => events.push({
+          type,
+          at: Math.round(performance.now()),
+          target: event.target.closest?.('button')?.className ?? event.target.nodeName,
+        }), { capture: true, passive: true, signal: recording.signal })
+      }
+    })
     const inputPoint = await pointFor('.topNav .ft-input')
     await touch('touchStart', inputPoint)
     await touch('touchMove', { ...inputPoint, y: inputPoint.y + 180 })
@@ -370,7 +384,18 @@ test('Android organizer pull follows the finger, settles into its card and prese
     await expect(dialog).toHaveCount(0)
     await expect(page.locator('.topNav .ft-input')).toHaveValue('keep this draft')
     await tap('.closeMobileSearch')
-    await expect(page.locator('.topNav .ft-input')).toBeHidden()
+    try {
+      await expect(page.locator('.topNav .ft-input')).toBeHidden()
+    } catch (error) {
+      await rethrowWithAndroidState(error, page, 'header-organizer-close-search', () => ({
+        now: Math.round(performance.now()),
+        events: window.__closeSearchTrace?.events ?? null,
+        active: document.activeElement?.className ?? null,
+        close: document.querySelector('.closeMobileSearch')?.getBoundingClientRect().toJSON() ?? null,
+        viewport: { width: innerWidth, height: innerHeight, visualHeight: visualViewport?.height, scrollY },
+        topNav: document.querySelector('.topNav')?.className ?? null,
+      }))
+    }
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
@@ -388,9 +413,14 @@ test('Android organizer pull follows the finger, settles into its card and prese
     try {
       try {
         await touch('touchCancel').catch(() => {})
+        await page.evaluate(() => window.__closeSearchTrace?.stop()).catch(() => {})
         // A closing organizer detaches its button, which must not hide the failure.
         const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })
         if (await close.isVisible()) await close.click({ timeout: 5000 }).catch(() => {})
+        // The phone search covers the header's tab switcher, which the later
+        // tests in this file pull, so close it when a failure left it open.
+        const closeSearch = page.locator('.closeMobileSearch')
+        if (await closeSearch.isVisible()) await closeSearch.click({ timeout: 5000 }).catch(() => {})
       } finally {
         if (saved) {
           const errors = []
