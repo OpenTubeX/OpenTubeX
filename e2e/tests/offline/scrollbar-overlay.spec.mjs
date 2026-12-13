@@ -384,6 +384,17 @@ test.describe('overlay scrollbars', () => {
     await expect.poll(() => page.evaluate(() => window.__containedWheelPrevented)).toBe(false)
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
 
+    // So does a contained one with nothing to scroll.
+    await textarea.evaluate((element) => {
+      element.value = 'line'
+      window.addEventListener('wheel', (event) => {
+        window.__emptyContainedWheelPrevented = event.defaultPrevented
+      }, { once: true })
+    })
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => page.evaluate(() => window.__emptyContainedWheelPrevented)).toBe(false)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
     await page.mouse.move(800, 400)
     await page.mouse.wheel(0, 120)
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(240)

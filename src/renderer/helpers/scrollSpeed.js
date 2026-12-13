@@ -151,6 +151,9 @@ function createWheelAnimation(element) {
  */
 export function addScrollSpeedHandler(element, getScrollSpeed, { smoothScrolling = () => true } = {}) {
   const animation = createWheelAnimation(element)
+  // Scroll offsets snap to device pixels, so slow speeds carry the rest of
+  // each instant scroll over to the next.
+  const carry = { x: 0, y: 0 }
 
   const handleWheel = (event) => {
     // Chromium makes the rest of a wheel sequence uncancelable once it has
@@ -215,14 +218,18 @@ export function addScrollSpeedHandler(element, getScrollSpeed, { smoothScrolling
       maximum
     )
     if (smooth && smoothScrolling()) {
+      carry[wheel.axis] = 0
       animation.setRemaining(wheel.axis, destination - position)
     } else {
       // Touchpads follow the fingers.
       animation.stop()
+      const distance = destination - position + carry[wheel.axis]
       element.scrollBy({
         behavior: 'instant',
-        [wheel.axis === 'x' ? 'left' : 'top']: destination - position
+        [wheel.axis === 'x' ? 'left' : 'top']: distance
       })
+      const rest = distance - ((wheel.axis === 'x' ? element.scrollLeft : element.scrollTop) - position)
+      carry[wheel.axis] = Math.abs(rest) < 1 ? rest : 0
     }
   }
 
@@ -284,11 +291,16 @@ function hasNativeScrollerBetween(target, element, axis, delta) {
 
     const size = axis === 'x' ? node.clientWidth : node.clientHeight
     const range = (axis === 'x' ? node.scrollWidth : node.scrollHeight) - size
-    if (size === 0 || range < 1) continue
+    if (size === 0) continue
 
     const style = getComputedStyle(node)
     const overflow = axis === 'x' ? style.overflowX : style.overflowY
     if (overflow !== 'auto' && overflow !== 'scroll') continue
+    // Containment also applies to scroll containers with nothing to scroll.
+    if (range < 1) {
+      if (hasContainedOverscroll(style, axis)) return true
+      continue
+    }
 
     const position = Math.abs(axis === 'x' ? node.scrollLeft : node.scrollTop)
     // Right-to-left offsets are negative, so they grow away from the start.

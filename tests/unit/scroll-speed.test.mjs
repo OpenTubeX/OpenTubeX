@@ -122,6 +122,12 @@ test('animates wheel notches but moves touchpad deltas instantly', t => {
   assert.equal(wheel(8), true, 'small deltas extend a running animation')
   assert.ok(browser.settle() > 5, 'notches animate over several frames')
   assert.equal(element.scrollTop, 272)
+
+  // Offsets snap to whole pixels, so slow speeds keep the fractions.
+  const slow = createElement({ scrollHeight: 1000 })
+  t.after(addScrollSpeedHandler(slow.element, () => 25))
+  for (let index = 0; index < 4; index++) slow.wheel(1)
+  assert.equal(slow.element.scrollTop, 1)
 })
 
 test('keeps the remaining distance when content above shifts the offset', t => {
