@@ -286,8 +286,11 @@ test('a remote reaches the buttons of a toast over the page and over settings', 
   // Settings open beside the toasts, which stay within reach.
   await goToSettingsSection(page, 'general')
   await showPrompt()
+  // The prompt lies beside the end of the section list.
   await page.locator('.settingsMenu .title.active').focus()
-  await pressUntilFocused(page, 'ArrowDown', prompt.getByRole('button'))
+  await pressUntilFocused(page, 'ArrowDown', page.locator('.settingsMenu .title').last())
+  await page.keyboard.press('ArrowRight')
+  await expect(prompt.locator('button:focus')).toHaveCount(1)
   await cancel.focus()
   await page.keyboard.press('Enter')
   await expect(prompt).toHaveCount(0)

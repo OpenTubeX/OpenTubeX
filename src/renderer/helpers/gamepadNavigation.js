@@ -1355,7 +1355,8 @@ function getCoveringToasts(candidates) {
   const toasts = document.querySelectorAll(TOAST_SELECTOR)
   if (toasts.length === 0) return []
   return Array.from(toasts, toast => ({
-    rect: toast.getBoundingClientRect(),
+    // The row spans the toaster, which is wider than the toast in it.
+    rect: (toast.querySelector('.toast') ?? toast).getBoundingClientRect(),
     controls: candidates.filter(candidate => toast.contains(candidate)),
   })).filter(toast => toast.controls.length > 0)
 }
