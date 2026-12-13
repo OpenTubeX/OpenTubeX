@@ -79,6 +79,7 @@ import {
   queuedMediaOpensInExternalPlayer,
 } from '../../helpers/externalMediaPlayer'
 import { useIncognitoTab } from '../../tabs/TabContext'
+import { isVideoId } from '../../../sharedUtils.js'
 
 // A row longer than this is more than a remote would ever reach.
 const MAX_VIDEOS = 20
@@ -146,7 +147,7 @@ onBeforeUnmount(() => rowScroll?.dispose())
 
 /** @param {{ videoId: string }} video */
 function isYoutubeVideo(video) {
-  return /^[\w-]{11}$/.test(video.videoId)
+  return isVideoId(video.videoId)
 }
 
 /**

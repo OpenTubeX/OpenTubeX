@@ -4,7 +4,7 @@ import net from 'node:net'
 import { homedir, hostname } from 'node:os'
 import path from 'node:path'
 
-import { withTimeout } from './promiseTimeout.js'
+import { withTimeout } from '../sharedUtils.js'
 
 // Electron has no API for Chromium's Picture-in-Picture window, which Chromium
 // opens without an icon on X11. This speaks just enough of the X11 protocol to

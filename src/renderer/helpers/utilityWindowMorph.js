@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 
 import { applyAnimationSpeed } from './animationSpeed'
 import { isReducedMotionEnabled } from './reducedMotion'
+import { withTimeoutFallback } from '../../sharedUtils'
 
 const MORPH_ANIMATION_ID = 'utility-window-morph'
 // Detached windows no longer report their animations, so keep them to cancel later.
@@ -135,20 +136,15 @@ export async function morphUtilityWindow(update, getButton, setMorphing) {
     activeMorph = morph
   }
   setMorphing(true)
-  let timeout
   try {
     // The window transition must switch to the morph hooks before the update.
     await nextTick()
     await update()
     await nextTick()
     if (!morph) return
-    const animation = await Promise.race([
-      started,
-      new Promise(resolve => { timeout = setTimeout(resolve, MORPH_START_TIMEOUT, null) })
-    ])
+    const animation = await withTimeoutFallback(started, MORPH_START_TIMEOUT, null)
     await animation?.finished.catch(() => {})
   } finally {
-    clearTimeout(timeout)
     if (morph && activeMorph === morph) activeMorph = null
     setMorphing(false)
   }

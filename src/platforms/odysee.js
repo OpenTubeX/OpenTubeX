@@ -1,5 +1,7 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
+import { count, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { platformRequest } from './request.js'
 
 /**
  * @typedef {import('./types.js').Platform} Platform
@@ -15,7 +17,6 @@ const API_URL = 'https://api.na-backend.odysee.com/api/v1/proxy'
 const SEARCH_URL = 'https://lighthouse.odysee.tv/search'
 const WEB_URL = 'https://odysee.com'
 const WEB_HOSTS = ['odysee.com', 'www.odysee.com']
-const REQUEST_TIMEOUT_MS = 15_000
 const PAGE_SIZE = 20
 /** Pages of a channel the feed looks through for uploads it can play */
 const MAX_LATEST_PAGES = 3
@@ -45,33 +46,6 @@ const SCHEDULED_HIDDEN_TAG = 'c:scheduled:hide'
  */
 function isClaimId(value) {
   return typeof value === 'string' && CLAIM_ID_PATTERN.test(value)
-}
-
-/**
- * @param {unknown} value
- */
-function text(value) {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-/**
- * @param {unknown} value
- */
-function httpsUrl(value) {
-  if (typeof value !== 'string') return ''
-  try {
-    return new URL(value).protocol === 'https:' ? value : ''
-  } catch {
-    return ''
-  }
-}
-
-/**
- * @param {unknown} value
- * @returns {number | undefined}
- */
-function count(value) {
-  return Number.isFinite(value) && /** @type {number} */ (value) >= 0 ? /** @type {number} */ (value) : undefined
 }
 
 /**
@@ -231,16 +205,8 @@ function parsePlaylist(claim) {
  * @param {RequestInit} init
  * @param {AbortSignal} [signal]
  */
-async function request(fetch, url, init, signal) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  const response = await fetch(url, {
-    ...init,
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-  })
-  if (!response.ok) throw new Error(`Odysee returned HTTP ${response.status}`)
-  return response.json()
+function request(fetch, url, init, signal) {
+  return platformRequest(fetch, url, { platform: 'Odysee', init, signal, nullOn404: false })
 }
 
 /**
@@ -345,7 +311,7 @@ async function getChannelClaims(fetch, channelId, claimType, pageNumber, signal)
  */
 async function getChannelTab(fetch, channelId, tab, continuation, signal) {
   const offset = parseContinuation(continuation)
-  if (!isClaimId(channelId) || offset === null || (tab !== 'videos' && tab !== 'playlists')) return page([], null)
+  if (!isClaimId(channelId) || offset === null || (tab !== 'videos' && tab !== 'playlists')) return emptyPage()
   return getChannelClaims(fetch, channelId, tab === 'videos' ? 'stream' : 'collection', Math.max(offset, 1), signal)
 }
 
@@ -364,10 +330,9 @@ const odysee = {
       // References with a claim after the channel aren't channels
       return parseChannelReference(value.replace(/^lbry:\/\//i, '').replace(/\?.*$/, '').replace(/\/$/, ''))
     }
+    const url = siteUrl(value, WEB_HOSTS)
+    if (!url) return null
     try {
-      const url = new URL(value)
-      if (!['https:', 'http:'].includes(url.protocol) || !WEB_HOSTS.includes(url.hostname.toLowerCase()) ||
-        url.username || url.password) return null
       // Video pages have a second segment
       const segments = url.pathname.replace(/\/$/, '').split('/').slice(1)
       if (segments.length !== 1) return null
@@ -418,7 +383,7 @@ const odysee = {
   async search(fetch, query, type, continuation, signal) {
     const from = parseContinuation(continuation)
     const terms = typeof query === 'string' ? query.trim() : ''
-    if (!terms || from === null || (type !== 'videos' && type !== 'channels')) return page([], null)
+    if (!terms || from === null || (type !== 'videos' && type !== 'channels')) return emptyPage()
 
     const params = new URLSearchParams({
       s: terms,
@@ -445,10 +410,10 @@ const odysee = {
 
   async getPlaylist(fetch, id, continuation, signal) {
     const offset = parseContinuation(continuation)
-    if (!isClaimId(id) || offset === null) return { playlist: null, page: page([], null) }
+    if (!isClaimId(id) || offset === null) return { playlist: null, page: emptyPage() }
     const [claim] = await claimsById(fetch, [id], { claim_type: ['collection'] }, signal)
     const playlist = parsePlaylist(claim)
-    if (!playlist) return { playlist: null, page: page([], null) }
+    if (!playlist) return { playlist: null, page: emptyPage() }
 
     const ids = Array.isArray(claim.value?.claims) ? claim.value.claims.filter(isClaimId) : []
     // Without a claim type, so that reposts in the playlist are found too

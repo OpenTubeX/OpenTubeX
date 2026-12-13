@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { AUTOMATIC_NUMBER_LIMITS, automaticNumber, ID_REGEX } from '../../src/ytDlpArguments.js'
+import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../../src/ytDlpArguments.js'
+import { isVideoId } from '../../src/sharedUtils.js'
 
 const source = readFileSync(new URL('../../src/main/ytDlpAutomaticDownloads.js', import.meta.url), 'utf8')
 const start = source.indexOf('function automaticTitleTerms(')
@@ -20,7 +21,7 @@ function authorize (templateOptions, rule = {}) {
   const context = vm.createContext({
     AUTOMATIC_NUMBER_LIMITS,
     automaticNumber,
-    ID_REGEX,
+    isVideoId,
     CHANNEL_ID_REGEX: /^UC[\w-]{22}$/,
     AUTOMATIC_TITLE_TERM_LIMIT: 20,
     AUTOMATIC_TITLE_TERM_LENGTH_LIMIT: 100,

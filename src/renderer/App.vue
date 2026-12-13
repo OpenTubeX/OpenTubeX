@@ -833,6 +833,7 @@ import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
 import { holdPageGesture } from './helpers/pageGestures'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
+import { isVideoId, withTimeoutFallback } from '../sharedUtils.js'
 
 const loadTabBar = () => import('./components/TabBar/TabBar.vue')
 const TabBar = defineAsyncComponent(loadTabBar)
@@ -1128,13 +1129,8 @@ async function finishPageSwipe(event, canceled = false) {
       ], timing))
       return part.animation.finished.catch(() => {})
     })
-    let timeoutId
-    await Promise.race([
-      Promise.all(finished),
-      // Covers the slowest 25% animation-speed setting if the page is hidden.
-      new Promise(resolve => { timeoutId = window.setTimeout(resolve, 1000) })
-    ])
-    window.clearTimeout(timeoutId)
+    // The timeout covers the slowest 25% animation-speed setting if the page is hidden.
+    await withTimeoutFallback(Promise.all(finished), 1000)
   }
   if (pageSwipe.value !== settledSwipe) return
   try {
@@ -5827,7 +5823,7 @@ async function handleSharedText(text) {
   }
   if (id !== sharedYoutubeLinkId) return
   sharedYoutubeLink.value = null
-  if (!info || ['invalid_url', 'unknown'].includes(info.urlType) || (info.urlType === 'video' && !/^[\w-]{11}$/.test(info.videoId))) {
+  if (!info || ['invalid_url', 'unknown'].includes(info.urlType) || (info.urlType === 'video' && !isVideoId(info.videoId))) {
     showToast({ message: t('Share.No YouTube Link'), icon: ['fas', 'circle-exclamation'] })
     return
   }

@@ -4,6 +4,7 @@ import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/p
 import { NON_TRANSFERABLE_SETTINGS } from './nonTransferableSettings.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
 import { hasReplacedSettingId, migrateSettingIds, PROFILE_SETTING_REPLACEMENTS } from './datastores/settingsMigrations.js'
+import { isPlainObject } from './sharedUtils.js'
 
 /*
  * A profile can use its own settings instead of the shared ones. It saves only
@@ -211,15 +212,6 @@ export function profileIdFromSettingsId(settingId) {
   } catch {
     return null
   }
-}
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-export function isPlainObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
-    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
 }
 
 /**

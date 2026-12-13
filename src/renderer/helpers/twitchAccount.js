@@ -15,6 +15,7 @@ import {
   validateTwitchToken
 } from '../../twitchAccount.js'
 import { fetchTwitchChannelEmotes } from '../../twitchChannelEmotes.js'
+import { sleep } from '../../sharedUtils.js'
 
 export { TwitchSignInError }
 
@@ -60,25 +61,6 @@ export function requestTwitchAccountSignInCode() {
 }
 
 /**
- * @param {number} delay
- * @param {AbortSignal} signal
- */
-function wait(delay, signal) {
-  return new Promise((resolve, reject) => {
-    signal.throwIfAborted()
-    const onAbort = () => {
-      clearTimeout(timer)
-      reject(signal.reason)
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, delay)
-    signal.addEventListener('abort', onAbort, { once: true })
-  })
-}
-
-/**
  * Polls until the user approves the code, then saves the account.
  * @param {import('../../twitchAccount.js').TwitchSignInCode} code
  * @param {AbortSignal} signal stops polling when the user cancels
@@ -86,7 +68,7 @@ function wait(delay, signal) {
 export async function completeTwitchSignIn(code, signal) {
   let interval = Math.max(code.interval, 1) * 1000
   while (Date.now() < code.expiresAt) {
-    await wait(interval, signal)
+    await sleep(interval, signal)
     const result = await pollTwitchSignIn(appFetch, code.deviceCode, signal)
     if (result === 'pending') continue
     if (result === 'slow_down') {

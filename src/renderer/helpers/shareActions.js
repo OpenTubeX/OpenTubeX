@@ -9,6 +9,7 @@ import { supportsYtDlp } from './ytDlpCapabilities'
 import { getSharePlaylistId } from './sharePlaylist'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { ytDlp } from './ytDlp'
+import { isVideoId } from '../../sharedUtils'
 
 /**
  * What the entries of the system share menu do with a shared video, besides
@@ -54,7 +55,7 @@ export async function runShareAction(action, text, signal, canWrite = () => true
   } catch (error) {
     console.error('Unable to resolve the shared YouTube link', error)
   }
-  if (info?.urlType !== 'video' || !/^[\w-]{11}$/.test(info.videoId)) {
+  if (info?.urlType !== 'video' || !isVideoId(info.videoId)) {
     return { ok: false, message: t('Share.No YouTube Video') }
   }
 

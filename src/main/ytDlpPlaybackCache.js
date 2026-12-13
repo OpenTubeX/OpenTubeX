@@ -13,6 +13,7 @@ import { createSerialQueue } from './serialQueue'
 import { TabManager } from './tabs/TabManager'
 import { isTrustedSender } from './ipc'
 import { writeFileAtomic } from './writeFileAtomic'
+import { isVideoId } from '../sharedUtils'
 
 // Each source is stored in its own file, next to an index of them. Earlier
 // versions kept every source in one file, held in memory and rewritten for
@@ -26,7 +27,6 @@ const BYTES_PER_MEGABYTE = 1_000_000
 // cache keeps every source a large playlist preload stores until this limit.
 const MAX_TOTAL_BYTES = 500 * BYTES_PER_MEGABYTE
 const MAX_CACHE_KEY_LENGTH = 20_000
-const VIDEO_ID_REGEX = /^[\w-]{11}$/
 // External media has no video ID, so the renderer stores it under the SHA-256 hash of its URL
 const EXTERNAL_MEDIA_ID_REGEX = /^[a-f\d]{64}$/
 const CACHE_KEY_HASH_REGEX = /^[a-f\d]{64}$/
@@ -81,7 +81,7 @@ function hashCacheKey(cacheKey) {
 
 /** @param {unknown} id */
 function isValidEntryId(id) {
-  return typeof id === 'string' && (VIDEO_ID_REGEX.test(id) || EXTERNAL_MEDIA_ID_REGEX.test(id))
+  return typeof id === 'string' && (isVideoId(id) || EXTERNAL_MEDIA_ID_REGEX.test(id))
 }
 
 function isValidCacheKey(cacheKey) {
@@ -179,7 +179,7 @@ function isValidEntry(entry, size) {
     Array.isArray(source.captionTranslations) && source.captionTranslations.every(isValidCaption)
   ))
 
-  return VIDEO_ID_REGEX.test(entry.videoId) &&
+  return isVideoId(entry.videoId) &&
     CACHE_KEY_HASH_REGEX.test(entry.cacheKeyHash) &&
     Number.isFinite(entry.expiryTime) &&
     source !== null &&

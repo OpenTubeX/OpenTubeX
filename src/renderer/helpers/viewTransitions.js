@@ -3,6 +3,7 @@ import { nextTick } from 'vue'
 import { applyAnimationSpeed } from './animationSpeed'
 import { isReducedMotionEnabled } from './reducedMotion'
 import { isRendered } from './rendered'
+import { withTimeoutFallback } from '../../sharedUtils'
 
 export const VIDEO_MORPH_NAME = 'video-morph'
 // Long enough to load a route's code from disk while the app is busy, and
@@ -215,16 +216,10 @@ function waitForNewTabTarget(tabId) {
  * @param {() => Promise<unknown>} load
  */
 export async function loadMorphDestination(load) {
-  let timeout
   try {
-    await Promise.race([
-      load(),
-      new Promise(resolve => { timeout = setTimeout(resolve, MORPH_DESTINATION_LOAD_TIMEOUT_MS) })
-    ])
+    await withTimeoutFallback(load(), MORPH_DESTINATION_LOAD_TIMEOUT_MS)
   } catch {
     // The navigation loads and reports the route itself.
-  } finally {
-    clearTimeout(timeout)
   }
 }
 

@@ -10,6 +10,7 @@ import { localDateKey } from '../helpers/digitalWellbeing'
 import { isThumbnailPreviewImageUsable } from '../helpers/thumbnailPreview'
 import store from '../store/index'
 import { browsingSuspendedKey, tabPresentedKey } from '../tabs/TabContext'
+import { isVideoId } from '../../sharedUtils'
 
 const HOVER_DELAY = 500
 
@@ -84,7 +85,7 @@ export function useThumbnailPlayback() {
 
   function start(event, video, { fallback, isShort = video.isShort } = {}) {
     if (event.pointerType !== 'mouse' || event.buttons || !enabled() || document.hidden ||
-      getConnectionState() === 'offline' || !/^[\w-]{11}$/.test(video.videoId) ||
+      getConnectionState() === 'offline' || !isVideoId(video.videoId) ||
       video.isLive || video.liveNow || video.isUpcoming || video.premiere || video.isStation) return false
 
     const animatedUrl = !fallback && video.thumbnailPreviewUrl

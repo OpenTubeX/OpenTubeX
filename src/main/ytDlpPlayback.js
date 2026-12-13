@@ -1,5 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
-import { ID_REGEX, YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
+import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
@@ -18,6 +18,7 @@ import { downloadManagedYtDlp, getYtDlpVersion, pushProxyArgument, resolveExecut
 import { registerExternalStreamCookies, registerExternalStreamHeaders } from './ytDlpExternalStreams'
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
+import { isVideoId } from '../sharedUtils'
 
 const execFileAsync = promisify(execFile)
 
@@ -274,7 +275,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     return null
   }
 
-  const isYouTubeVideo = ID_REGEX.test(videoId)
+  const isYouTubeVideo = isVideoId(videoId)
   let mediaUrl = `https://www.youtube.com/watch?v=${videoId}`
   if (!isYouTubeVideo) {
     try {
@@ -506,7 +507,7 @@ export function handleYtDlpCancelHistoryRepair(event) {
 }
 
 export async function handleYtDlpGetHistoryMetadata(event, videoId) {
-  if (!isTrustedSender(event) || typeof videoId !== 'string' || !ID_REGEX.test(videoId)) return null
+  if (!isTrustedSender(event) || !isVideoId(videoId)) return null
   const closed = senderSignal(event.sender)
   const senderId = event.sender.id
   const controller = new AbortController()
@@ -596,7 +597,7 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
     return null
   }
 
-  if (typeof currentVideoId !== 'string' || !ID_REGEX.test(currentVideoId)) {
+  if (!isVideoId(currentVideoId)) {
     return null
   }
   const closed = senderSignal(event.sender)
@@ -656,7 +657,7 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
 
     const videoId = toNonEmptyString(rawEntry.id)
     const title = toNonEmptyString(rawEntry.title)
-    if (videoId === null || !ID_REGEX.test(videoId) || videoId === currentVideoId || title === null) return []
+    if (videoId === null || !isVideoId(videoId) || videoId === currentVideoId || title === null) return []
 
     const duration = toFiniteNumber(rawEntry.duration)
     const timestamp = toFiniteNumber(rawEntry.timestamp)

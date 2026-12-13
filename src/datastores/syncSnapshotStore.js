@@ -1,5 +1,7 @@
 // @ts-check
 
+import { isRecord } from '../sharedUtils.js'
+
 /**
  * The sync server snapshot holds the last synced state of every collection,
  * which each sync merges against. It is one JSON document of several
@@ -27,14 +29,6 @@ const WRITE_ATTEMPTS = 5
  * in order, or a value. The snapshot itself has no position.
  * @typedef {{ position: number, value?: unknown, entries?: Map<string, Part> }} Part
  */
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-function isPlainObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 /**
  * How many levels below a top-level entry of the snapshot are split into
@@ -157,7 +151,7 @@ function parseSnapshot(value) {
     snapshot = JSON.parse(value)
   } catch {}
   // Readers take anything else for an empty snapshot.
-  return isPlainObject(snapshot) ? snapshot : {}
+  return isRecord(snapshot) ? snapshot : {}
 }
 
 /**
@@ -212,7 +206,7 @@ export function diffSnapshot(saved, snapshot) {
    */
   const compare = (before, value, parent, key, position, levels) => {
     const moved = before?.position !== position
-    if (levels > 0 && isPlainObject(value)) {
+    if (levels > 0 && isRecord(value)) {
       const path = [...parent, key]
       if (moved || !before?.entries) changed.push([JSON.stringify(path), JSON.stringify([position, {}])])
       return { position, entries: compareEntries(before?.entries, value, path, () => levels - 1) }
@@ -220,7 +214,7 @@ export function diffSnapshot(saved, snapshot) {
     // Most parts are unchanged, so their path is only built for a change.
     // An empty object read from a row is the same as a split one.
     if (!moved && before && (before.entries
-      ? before.entries.size === 0 && isPlainObject(value) && Object.keys(value).length === 0
+      ? before.entries.size === 0 && isRecord(value) && Object.keys(value).length === 0
       : equal(before.value, value))) return before
     const path = [...parent, key]
     for (const [entry, part] of before?.entries ?? []) remove(part, [...path, entry])
@@ -254,7 +248,7 @@ export function partsFromRows(rows) {
     const entries = /** @type {Map<string, Part>} */ (parent.entries)
     const key = path[path.length - 1]
     const part = entries.get(key)
-    if (isPlainObject(value) && Object.keys(value).length === 0) {
+    if (isRecord(value) && Object.keys(value).length === 0) {
       entries.set(key, { position, entries: part?.entries ?? new Map() })
     } else {
       entries.set(key, { position, value })

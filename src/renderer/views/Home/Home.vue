@@ -848,6 +848,7 @@ import { useHomeYouTubeRecommendations } from '../../composables/useHomeYouTubeR
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
+import { isVideoId } from '../../../sharedUtils.js'
 
 const { locale, t } = useI18n()
 const IS_ELECTRON = process.env.IS_ELECTRON
@@ -1204,7 +1205,7 @@ const THUMBNAIL_FRAMES = new Set(['start', 'middle', 'end'])
 function videoThumbnail(video) {
   if (thumbnailPreference.value === 'hidden') { return thumbnailPlaceholder }
   // A chosen frame replaces the supplied thumbnail, as on video cards.
-  if (THUMBNAIL_FRAMES.has(thumbnailPreference.value) && /^[\w-]{11}$/.test(video.videoId)) {
+  if (THUMBNAIL_FRAMES.has(thumbnailPreference.value) && isVideoId(video.videoId)) {
     return getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
       store.getters.getCurrentInvidiousInstanceUrl, thumbnailPreference.value)
   }

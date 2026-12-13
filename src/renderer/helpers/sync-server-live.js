@@ -6,6 +6,7 @@ import { normalizeSubscriptionChannelSettings } from './subscription-channels.js
 import { isScopedSubscriptionSettingsSyncKey } from './subscription-settings-sync.js'
 import { PLAYLIST_PREFERENCES_SYNC_KEYS, normalizePlaylistPreferences } from './playlist-preferences-sync.js'
 import { parseCaptionSettings } from './player/caption-settings.js'
+import { isVideoId } from '../../sharedUtils.js'
 
 // Decrypted collections are cached only for this renderer session. A new account,
 // key, or token starts with an empty cache; snapshots remain merge baselines.
@@ -314,7 +315,7 @@ export function createSyncActivity(collection, before, after, deviceId, deviceNa
 
 export function validateDeviceRequest(value, recipient, now = Date.now()) {
   return value?.version === 1 && value.type === 'openVideo' && value.recipient === recipient &&
-    typeof value.videoId === 'string' && /^[\w-]{11}$/.test(value.videoId) &&
+    isVideoId(value.videoId) &&
     typeof value.title === 'string' && value.title.length <= 500 &&
     Number.isSafeInteger(value.expiresAt) && value.expiresAt > now &&
     // Allow ordinary device clock skew; the server also enforces its own 24-hour TTL.

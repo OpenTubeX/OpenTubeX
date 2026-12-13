@@ -7,6 +7,7 @@ import { downloadErrorMessage } from '../../src/renderer/helpers/downloadErrors.
 import { downloadActivityText } from '../../src/renderer/helpers/downloadActivity.js'
 import { expectedDownloadDuration } from '../../src/ytDlpArguments.js'
 import { cleanOutputLine, downloadedStream, formatDownloadEta } from '../../src/main/downloadQueue.js'
+import { isVideoId } from '../../src/sharedUtils.js'
 
 const source = readFileSync(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
 const DOWNLOAD_STOPPED_ERROR = /^const DOWNLOAD_STOPPED_ERROR = '([^']+)'$/m.exec(source)[1]
@@ -41,7 +42,7 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
     PROGRESS_REGEX: /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.*?\bETA\s+(\S+))?/,
     POSTPROCESSING_START_REGEX: /^never$/,
     subtitlesOnly: false,
-    ID_REGEX: /^[\w-]{11}$/,
+    isVideoId,
     downloadFolders: ['/downloads'],
     isPathInsideFolders: () => true,
     ...overrides,

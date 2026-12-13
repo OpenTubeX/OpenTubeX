@@ -1,4 +1,4 @@
-import { AUTOMATIC_NUMBER_LIMITS, automaticNumber, ID_REGEX } from '../ytDlpArguments'
+import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../ytDlpArguments'
 import { toFiniteNumber } from '../ytDlpMetadata'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -13,6 +13,7 @@ import { supportsNativeNotifications } from './nativeNotifications'
 import { getDownloadTarget, isThumbnailUrl } from '../notificationHistory'
 import { loadNotificationImage } from './notificationImage'
 import { downloadManagedYtDlp, pushProxyArgument, resolveExecutable } from './ytDlpBinaries'
+import { isVideoId } from '../sharedUtils'
 
 /** @typedef {import('./ytDlpDownloads').YtDlpDownloadPayload} YtDlpDownloadPayload */
 
@@ -94,7 +95,7 @@ async function showSystemNotificationForDownload(payload, phase, downloadId, tit
       const tabManager = TabManager.getForWindow(browserWindow.id)
       if (phase === 'started') {
         browserWindow.webContents.send(IpcChannels.SHOW_SETTINGS_WINDOW, { view: 'downloads' })
-      } else if (phase === 'completed' && tabManager && ID_REGEX.test(payload.videoId) && Number.isInteger(downloadId)) {
+      } else if (phase === 'completed' && tabManager && isVideoId(payload.videoId) && Number.isInteger(downloadId)) {
         tabManager.createTabWithPreference({
           route: `/watch/${payload.videoId}`,
           query: { downloadId },
@@ -153,7 +154,7 @@ async function getAutomaticDiscoveryVideoIds(channelId) {
     const entryChannelId = entry[0].match(/<yt:channelId>([^<]+)<\/yt:channelId>/)?.[1]
     const videoId = entry[0].match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1]
     const published = Date.parse(entry[0].match(/<published>([^<]+)<\/published>/)?.[1])
-    if (entryChannelId === channelId && ID_REGEX.test(videoId) && Number.isFinite(published)) {
+    if (entryChannelId === channelId && isVideoId(videoId) && Number.isFinite(published)) {
       videos.set(videoId, published)
     }
   }
@@ -267,7 +268,7 @@ async function getAutomaticTemplateOptions(template) {
  */
 export async function authorizeAutomaticDownload(payload, discoveryPreviouslyAuthorized = false) {
   if (typeof payload.channelId !== 'string' || !CHANNEL_ID_REGEX.test(payload.channelId) ||
-    typeof payload.videoId !== 'string' || !ID_REGEX.test(payload.videoId)) {
+    !isVideoId(payload.videoId)) {
     return null
   }
 

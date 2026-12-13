@@ -1,7 +1,8 @@
 import { historyRepairPatch, needsHistoryRepair } from './historyRepair.js'
+import { isVideoId } from './sharedUtils.js'
 
 export function needsPlaylistRepair(video) {
-  return needsHistoryRepair(video) || (!video.isStation && /^[\w-]{11}$/.test(video.videoId) && video.title === video.videoId)
+  return needsHistoryRepair(video) || (!video.isStation && isVideoId(video.videoId) && video.title === video.videoId)
 }
 
 export function playlistRepairRecords(playlists) {

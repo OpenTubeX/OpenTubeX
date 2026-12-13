@@ -12,6 +12,7 @@ import { getVideoPopularity, normalizeVideoPopularityResponse } from '../../src/
 import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../../src/renderer/helpers/player/liveManifest.js'
 import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../src/removedVideos.js'
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
+import { withTimeoutFallback } from '../../src/sharedUtils.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 /** @param {string} name */
@@ -833,6 +834,7 @@ function appleTvLoader(visionOs, { webPlayer = { data: {} }, paidCheckMs = 0 } =
     Utils,
     APPLE_TV_PAID_CHECK_MS: paidCheckMs,
     getPlayabilityReasonText,
+    withTimeoutFallback,
   }
   const load = compileFunction(
     `${['prepareCaptionUrls', 'getPaidContentAvailability', 'getLocalAppleTvVideoInfo'].map(functionSource).join('\n')}\nreturn getLocalAppleTvVideoInfo`,
@@ -884,7 +886,19 @@ test('the Apple TV gets the reason when visionOS refuses a video, without waitin
   explained.next.reject(new Error('offline'))
 })
 
-test('the Apple TV says that a paid video, which visionOS calls blocked, requires payment', async () => {
+test('the Apple TV says that a paid video, which visionOS calls blocked, requires payment', async t => {
+  // The check's deadline must not outlive the answer
+  const deadlines = new Set()
+  const { setTimeout: set, clearTimeout: clear } = globalThis
+  t.mock.method(globalThis, 'setTimeout', (callback, ms, ...args) => {
+    const timer = set(callback, ms, ...args)
+    if (ms === 1000) deadlines.add(timer)
+    return timer
+  })
+  t.mock.method(globalThis, 'clearTimeout', timer => {
+    deadlines.delete(timer)
+    clear(timer)
+  })
   const refusal = { playabilityStatus: { status: 'UNPLAYABLE', reason: 'This video is not available in your country' }, videoDetails: { videoId: 'testVideo01' } }
   const webPlayer = (hasYpcMetadata) => ({
     data: {
@@ -899,6 +913,7 @@ test('the Apple TV says that a paid video, which visionOS calls blocked, require
   const free = appleTvLoader(refusal, { webPlayer: webPlayer(false), paidCheckMs: 1000 })
   assert.equal((await free.load('testVideo01')).playability_status.reason, 'This video is not available in your country')
   for (const { next } of [paid, free]) next.reject(new Error('offline'))
+  assert.equal(deadlines.size, 0)
 })
 
 test('the Apple TV gets no video info when the request fails', async () => {

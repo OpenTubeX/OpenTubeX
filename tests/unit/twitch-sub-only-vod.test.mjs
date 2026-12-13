@@ -323,3 +323,21 @@ test('finds the recording of an ongoing broadcast, which keeps every segment sin
     startedAt: Date.parse('2026-01-01T00:00:00Z')
   })
 })
+
+test('stops loading a Twitch VOD when the caller gives up', async () => {
+  const controller = new AbortController()
+  const signals = []
+  const fetcher = (url, options) => {
+    signals.push(options.signal)
+    if (url === 'https://gql.twitch.tv/gql') {
+      return Promise.resolve(Response.json({ data: { video: { lengthSeconds: 10, seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/metadata.json' } } }))
+    }
+    // The previews and qualities stall until their request is aborted
+    if (signals.length === 9) queueMicrotask(() => controller.abort())
+    return new Promise((_resolve, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true }))
+  }
+
+  await assert.rejects(fetchTwitchSubOnlyVod('12345', fetcher, controller.signal), { name: 'AbortError' })
+  assert.equal(signals.length, 9)
+  assert.ok(signals.every(signal => signal.aborted))
+})

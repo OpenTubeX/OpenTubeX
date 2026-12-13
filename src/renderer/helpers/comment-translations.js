@@ -5,6 +5,7 @@ import {
   detectUnreadableText,
   URL_PATTERN_SOURCE,
 } from './comment-language-detection.js'
+import { withTimeoutFallback } from '../../sharedUtils.js'
 
 export {
   COMMENT_TRANSLATION_LANGUAGE_CODES,
@@ -149,16 +150,9 @@ export async function queueAutomaticTranslation(isWanted, translate) {
     runningAutomaticTranslations++
   }
 
-  let timeout
   try {
-    if (isWanted()) {
-      await Promise.race([
-        translate(),
-        new Promise(resolve => { timeout = setTimeout(resolve, AUTOMATIC_TRANSLATION_TURN_MS) })
-      ])
-    }
+    if (isWanted()) await withTimeoutFallback(translate(), AUTOMATIC_TRANSLATION_TURN_MS)
   } finally {
-    clearTimeout(timeout)
     const next = queuedAutomaticTranslations.shift()
     // The finished translation hands its slot to the next one
     if (next) next()

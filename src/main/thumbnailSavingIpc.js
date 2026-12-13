@@ -19,8 +19,8 @@ import { createSavedThumbnailRecords } from './savedThumbnailRecords'
 import { chooseImageFolder } from './screenshotFolderIpc'
 import { writeNewFile } from './writeNewFile'
 import { readAtMost } from './utils'
+import { isVideoId } from '../sharedUtils'
 
-const VIDEO_ID_REGEX = /^[\w-]{11}$/
 const THUMBNAIL_TIMEOUT_MS = 20_000
 const MAX_THUMBNAIL_BYTES = 16 * 1024 * 1024
 
@@ -54,7 +54,7 @@ export function setupThumbnailSavingIpc() {
   })
 
   handleTrusted(IpcChannels.SAVE_THUMBNAIL, async (event, videoId, fileName, data, automatic) => {
-    if (typeof videoId !== 'string' || !VIDEO_ID_REGEX.test(videoId) ||
+    if (!isVideoId(videoId) ||
       typeof fileName !== 'string' || !(data instanceof ArrayBuffer)) {
       return null
     }
@@ -133,7 +133,7 @@ export async function saveClosedAppThumbnails({ channelName, videos }, { thumbna
 
   for (const video of videos) {
     const videoId = video?.videoId
-    if (typeof videoId !== 'string' || !VIDEO_ID_REGEX.test(videoId) || automaticSaves.has(videoId)) continue
+    if (!isVideoId(videoId) || automaticSaves.has(videoId)) continue
     automaticSaves.add(videoId)
     try {
       if ((await loadRecords()).has(videoId)) continue

@@ -27,6 +27,7 @@ import {
   pollVoteParams,
   postRatingParams
 } from './youtube-account-parsers.js'
+import { sleep } from '../../../sharedUtils.js'
 
 // The account signs in like a YouTube TV app does: the user approves a code
 // on Google's device page, and the app polls for the tokens. Those tokens only
@@ -346,28 +347,6 @@ export async function requestYouTubeSignInCode() {
 }
 
 /**
- * @param {number} delay
- * @param {AbortSignal} signal
- */
-function wait(delay, signal) {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(signal.reason)
-      return
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, delay)
-    const onAbort = () => {
-      clearTimeout(timer)
-      reject(signal.reason)
-    }
-    signal.addEventListener('abort', onAbort, { once: true })
-  })
-}
-
-/**
  * @param {YouTubeAccountCredentials} credentials
  * @returns {Promise<{ profiles: import('./youtube-account-parsers.js').YouTubeProfile[], selectedPageId: string | null }>}
  */
@@ -410,7 +389,7 @@ export async function completeYouTubeSignIn(code, signal) {
   let interval = Math.max(code.interval, 1) * 1000
 
   while (Date.now() < code.expiresAt) {
-    await wait(interval, signal)
+    await sleep(interval, signal)
 
     let response
     try {

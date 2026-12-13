@@ -4,6 +4,8 @@ import { isAbsolute, relative, resolve, sep } from 'node:path'
 import vm from 'node:vm'
 import test from 'node:test'
 
+import { isVideoId } from '../../src/sharedUtils.js'
+
 const source = await readFile(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
 const start = source.indexOf('  function handleStdoutLine(part, line)')
 const end = source.indexOf('    const subtitleMatch', start)
@@ -20,7 +22,7 @@ function createHandler(status) {
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
-    ID_REGEX: /^[\w-]{11}$/,
+    isVideoId,
     truncatesLongTitles: false,
     sendStatus() {},
     Buffer,

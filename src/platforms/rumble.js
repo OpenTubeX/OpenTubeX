@@ -17,10 +17,11 @@
  */
 
 import { PlatformBrowserCheckError } from './browserCheck.js'
+import { count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl } from './normalize.js'
+import { platformFetch, readPlatformResponse } from './request.js'
 
 const PLATFORM = 'rumble'
 const ORIGIN = 'https://rumble.com'
-const REQUEST_TIMEOUT_MS = 15_000
 const MAX_PAGE = 10_000
 const RUMBLE_HOSTS = ['rumble.com', 'www.rumble.com']
 /** Rumble's own image hosts. Some avatars link to other sites, such as Facebook, which the app shouldn't contact. */
@@ -34,40 +35,15 @@ const SEARCH_PATHS = /** @type {Partial<Record<PlatformSearchType, string>>} */ 
   videos: '/search/video',
   channels: '/search/channel'
 })
-const NAMED_ENTITIES = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' })
 const COUNT_SUFFIXES = /** @type {Record<string, number>} */ ({ k: 1e3, m: 1e6, b: 1e9 })
 
 /**
- * @returns {PlatformPage}
- */
-function emptyPage() {
-  return { results: [], continuation: null }
-}
-
-/**
- * Text that only looks like an entity, such as a lone `&` in a title, stays as it is.
- * @param {string} text
- */
-function decodeEntities(text) {
-  return text.replaceAll(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,6}));/gi, (entity, decimal, hex, name) => {
-    if (name) return Object.hasOwn(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : entity
-    const code = decimal ? Number(decimal) : Number.parseInt(hex, 16)
-    return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : entity
-  })
-}
-
-/**
  * The text of an HTML fragment. Icons go first, since their titles, such as
- * "Verified", aren't part of names. Removing a block can join the parts of
- * another one, so the removal repeats until none is left.
+ * "Verified", aren't part of names.
  * @param {string} html
  */
 function text(html) {
-  let content = html
-  for (let previous; content !== previous;) {
-    previous = content
-    content = content.replaceAll(/<(svg|script|style)\b[\s\S]*?<\/\1\s*>/gi, '')
-  }
+  const content = removeAll(html, /<(svg|script|style)\b[\s\S]*?<\/\1\s*>/gi)
   return decodeEntities(content.replaceAll(/<[^>]*>/g, ' '))
     .replaceAll(/\s+/g, ' ')
     .trim()
@@ -129,30 +105,8 @@ function classNames(html) {
  * @returns {string}
  */
 function imageUrl(value) {
-  if (typeof value !== 'string') return ''
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && IMAGE_HOST_PATTERN.test(url.hostname) ? value : ''
-  } catch {
-    return ''
-  }
-}
-
-/**
- * @param {unknown} value
- * @returns {number | null}
- */
-function timestamp(value) {
-  const time = typeof value === 'string' && value ? Date.parse(value) : Number.NaN
-  return Number.isNaN(time) ? null : time
-}
-
-/**
- * @param {unknown} value
- * @returns {number | undefined}
- */
-function count(value) {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
+  const url = httpsUrl(value)
+  return url && IMAGE_HOST_PATTERN.test(new URL(url).hostname) ? url : ''
 }
 
 /**
@@ -201,17 +155,9 @@ function pageNumber(continuation) {
  * @returns {string | null}
  */
 function parseChannelUrl(url) {
-  if (typeof url !== 'string') return null
-  try {
-    const parsed = new URL(url.trim())
-    if (!['https:', 'http:'].includes(parsed.protocol) || !RUMBLE_HOSTS.includes(parsed.hostname) ||
-      parsed.username || parsed.password) return null
-    const [, kind, name] = parsed.pathname.split('/')
-    const id = `${kind}/${name}`
-    return CHANNEL_ID_PATTERN.test(id) ? id : null
-  } catch {
-    return null
-  }
+  const [, kind, name] = siteUrl(url, RUMBLE_HOSTS)?.pathname.split('/') ?? []
+  const id = `${kind}/${name}`
+  return CHANNEL_ID_PATTERN.test(id) ? id : null
 }
 
 /**
@@ -275,19 +221,14 @@ function linksToPage(html, path, page) {
  * @returns {Promise<string | null>}
  */
 async function request(fetcher, url, signal) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  const response = await fetcher(url, {
+  const response = await platformFetch(fetcher, url, {
     // Rumble's Cloudflare front answers requests without its cookie with a
     // redirect to the same page, so the session has to keep and send it
     credentials: 'include',
-    referrerPolicy: 'no-referrer',
-    headers: { Accept: 'text/html' },
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-  })
+    headers: { Accept: 'text/html' }
+  }, signal)
   if (response.headers.get('cf-mitigated') === 'challenge') throw new PlatformBrowserCheckError(PLATFORM, url)
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`Rumble returned HTTP ${response.status}`)
-  return response.text()
+  return readPlatformResponse(response, 'Rumble', { as: 'text' })
 }
 
 /**
@@ -333,7 +274,7 @@ function parseListedVideo(video, channel, now) {
   const byId = channelIdFromLink(nonEmpty(video.by?.url) ?? nonEmpty(video.by?.relative_url))
   const own = !byId || byId.toLowerCase() === channel.id.toLowerCase()
   const isLive = video.livestream_status === LIVE_STATUS_LIVE
-  const scheduled = timestamp(video.live_datetime) ?? timestamp(video.upload_date)
+  const scheduled = dateTimestamp(video.live_datetime) ?? dateTimestamp(video.upload_date)
   const isUpcoming = !isLive && video.livestream_status === LIVE_STATUS_UPCOMING && scheduled !== null && scheduled > now
   const viewCount = count(isLive ? video.watching_now : video.views)
   const duration = isLive || isUpcoming ? undefined : count(video.duration)
@@ -345,7 +286,7 @@ function parseListedVideo(video, channel, now) {
     author: own ? channel.name || (nonEmpty(video.by?.name) ?? '') : nonEmpty(video.by?.name) ?? '',
     channelId: own ? channel.id : /** @type {string} */ (byId),
     thumbnail: imageUrl(video.thumb),
-    published: isUpcoming ? scheduled : timestamp(video.upload_date),
+    published: isUpcoming ? scheduled : dateTimestamp(video.upload_date),
     ...(duration ? { duration } : {}),
     ...(viewCount === undefined ? {} : { viewCount }),
     ...(isLive ? { isLive: /** @type {true} */ (true) } : {}),
@@ -430,7 +371,7 @@ function parseVideoResult(block) {
     author: byLink ? text(byLink.content) : '',
     channelId: channelIdFromLink(attribute(byLink?.tag, 'href')) ?? '',
     thumbnail: imageUrl(attribute(image, 'src')),
-    published: timestamp(attribute(/<time\b[^>]*>/i.exec(block)?.[0], 'datetime')),
+    published: dateTimestamp(attribute(/<time\b[^>]*>/i.exec(block)?.[0], 'datetime')),
     ...(duration ? { duration } : {}),
     ...(viewCount === undefined ? {} : { viewCount }),
     ...(isLive ? { isLive: /** @type {true} */ (true) } : {}),

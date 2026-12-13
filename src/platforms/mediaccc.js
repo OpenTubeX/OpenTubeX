@@ -1,4 +1,6 @@
 // @ts-check
+import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { platformFetch, readPlatformResponse } from './request.js'
 
 /**
  * media.ccc.de, the recordings of the Chaos Computer Club and other events.
@@ -17,7 +19,6 @@ const PLATFORM = 'mediaccc'
 const API_URL = 'https://api.media.ccc.de/public'
 const WEB_URL = 'https://media.ccc.de'
 const WEB_HOSTS = ['media.ccc.de', 'www.media.ccc.de']
-const REQUEST_TIMEOUT_MS = 15_000
 /** The talks of a conference the subscription feed gets */
 const LATEST_COUNT = 20
 /** The talks per page of search results */
@@ -28,26 +29,6 @@ const ACRONYM_PATTERN = /^(?!\.+$)[\w. -]{1,100}$/
 const PAGE_PATTERN = /^[1-9]\d{0,5}$/
 
 /**
- * @param {unknown} value
- */
-function text(value) {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-/**
- * @param {unknown} value
- */
-function httpsUrl(value) {
-  if (typeof value !== 'string') return ''
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''
-  } catch {
-    return ''
-  }
-}
-
-/**
  * yt-dlp plays this page, so only talk pages on the site qualify.
  * @param {unknown} value
  */
@@ -56,23 +37,6 @@ function talkUrl(value) {
   if (!url) return ''
   const { hostname, port, pathname } = new URL(url)
   return WEB_HOSTS.includes(hostname) && !port && pathname.startsWith('/v/') ? url : ''
-}
-
-/**
- * @param {unknown} value
- * @returns {number | null}
- */
-function timestamp(value) {
-  const time = typeof value === 'string' ? Date.parse(value) : Number.NaN
-  return Number.isNaN(time) ? null : time
-}
-
-/**
- * @param {unknown} value
- * @returns {number | undefined}
- */
-function count(value) {
-  return Number.isFinite(value) && /** @type {number} */ (value) >= 0 ? /** @type {number} */ (value) : undefined
 }
 
 /**
@@ -146,7 +110,7 @@ function parseEvent(event, conference) {
     channelId: conference?.id ?? conferenceAcronym(event.conference_url),
     thumbnail: httpsUrl(event.thumb_url) || httpsUrl(event.poster_url),
     // Recordings come out after the talk, and may come out again later
-    published: timestamp(event.release_date) ?? timestamp(event.date)
+    published: dateTimestamp(event.release_date) ?? dateTimestamp(event.date)
   }
   const duration = count(event.length) || count(event.duration)
   const viewCount = count(event.view_count)
@@ -164,35 +128,15 @@ function itemResult(item) {
 }
 
 /**
- * @returns {PlatformPage}
- */
-function emptyPage() {
-  return { results: [], continuation: null }
-}
-
-/**
  * @param {PlatformFetch} fetch
  * @param {string} url
  * @param {AbortSignal} [signal]
  * @returns {Promise<{ data: any, headers: Headers } | null>} null for unknown conferences
  */
 async function request(fetch, url, signal) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  const response = await fetch(url, {
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-  })
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`media.ccc.de returned HTTP ${response.status}`)
-  let data
-  try {
-    data = await response.json()
-  } catch {
-    data = null
-  }
-  if (!data || typeof data !== 'object') throw new Error('media.ccc.de returned no data')
-  return { data, headers: response.headers }
+  const response = await platformFetch(fetch, url, {}, signal)
+  const data = await readPlatformResponse(response, 'media.ccc.de')
+  return data && { data, headers: response.headers }
 }
 
 /**
@@ -218,10 +162,9 @@ async function getConference(fetch, acronym, signal) {
  * @returns {string | null}
  */
 function parseChannelUrl(url) {
+  const page = siteUrl(url, WEB_HOSTS)
+  if (!page) return null
   try {
-    const page = new URL(url.trim())
-    if (!['https:', 'http:'].includes(page.protocol) || page.port || page.username || page.password ||
-      !WEB_HOSTS.includes(page.hostname.toLowerCase())) return null
     const [section, acronym] = page.pathname.split('/').slice(1).map(decodeURIComponent)
     return section === 'c' && isAcronym(acronym) ? acronym : null
   } catch {
@@ -248,7 +191,7 @@ async function searchConferences(fetch, query, signal) {
       return words.every(word => name.includes(word))
     })
     // The newest conferences first
-    .sort((a, b) => (timestamp(b.event_last_released_at) ?? 0) - (timestamp(a.event_last_released_at) ?? 0))
+    .sort((a, b) => (dateTimestamp(b.event_last_released_at) ?? 0) - (dateTimestamp(a.event_last_released_at) ?? 0))
     .flatMap(data => {
       const channel = parseConference(data)
       return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []

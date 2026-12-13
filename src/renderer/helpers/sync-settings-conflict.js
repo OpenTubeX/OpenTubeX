@@ -17,6 +17,7 @@ import {
   titleLineLimitFromSwitch,
   ytDlpPreloadCountFromSwitch,
 } from '../../datastores/settingsMigrations.js'
+import { isRecord } from '../../sharedUtils.js'
 
 export function areSyncSettingValuesEqual(key, left, right) {
   if (key === CUSTOM_THEMES_SYNC_KEY) {
@@ -295,8 +296,6 @@ function mergeGroupsEntry(options) {
   return { key, value: groups, updatedAt: Math.max(editedAt, remoteEntry.updatedAt) }
 }
 
-const isSettingsObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
-
 /**
  * When each of the own settings of a profile in a synced entry was last
  * edited, by setting, also for those that went back to the shared value.
@@ -306,7 +305,7 @@ const isSettingsObject = value => value !== null && typeof value === 'object' &&
  * @returns {Record<string, number>}
  */
 export function profileSettingTimesOf(entry) {
-  const times = Object.fromEntries(Object.entries(isSettingsObject(entry.settingsUpdatedAt) ? entry.settingsUpdatedAt : {})
+  const times = Object.fromEntries(Object.entries(isRecord(entry.settingsUpdatedAt) ? entry.settingsUpdatedAt : {})
     .filter(([, editedAt]) => Number.isFinite(editedAt)))
   for (const settingId of Object.keys(entry.value)) {
     if (!Object.hasOwn(times, settingId)) times[settingId] = entry.updatedAt
@@ -333,7 +332,7 @@ export function mergeProfileSettingsEntry(options) {
     key, value, old, remoteEntry, localUpdatedAt, localSettingUpdatedAt = () => undefined,
     localSettingIds = [], syncsSetting = () => true, now,
   } = options
-  if (!isSettingsObject(value) || !isSettingsObject(remoteEntry?.value) || !isSettingsObject(old?.value)) {
+  if (!isRecord(value) || !isRecord(remoteEntry?.value) || !isRecord(old?.value)) {
     return mergeSettingEntry(options)
   }
 
@@ -343,7 +342,7 @@ export function mergeProfileSettingsEntry(options) {
   const baseTimes = profileSettingTimesOf(old)
   // Only times that devices recorded for a setting show an edit that went
   // back to the synced value; fallback times are those of the whole entry.
-  const remoteSettingTimes = isSettingsObject(remoteEntry.settingsUpdatedAt) ? remoteEntry.settingsUpdatedAt : {}
+  const remoteSettingTimes = isRecord(remoteEntry.settingsUpdatedAt) ? remoteEntry.settingsUpdatedAt : {}
   // Also settings that only edit times name: those a device set and reset
   // to the shared value since this device last synced.
   const settingIds = new Set([

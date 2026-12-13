@@ -1,5 +1,6 @@
 import Autolinker from 'autolinker'
 import { shouldOpenExternalMediaUrl } from './externalMediaUrl.js'
+import { isVideoId } from '../../sharedUtils.js'
 
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'])
 
@@ -17,7 +18,7 @@ export function extractSharedYoutubeLink(text) {
       continue
     }
     if (url.hostname === 'youtu.be' && !/^\/[\w-]{11}\/?$/.test(url.pathname)) continue
-    if (url.pathname === '/watch' && !/^[\w-]{11}$/.test(url.searchParams.get('v') ?? '')) continue
+    if (url.pathname === '/watch' && !isVideoId(url.searchParams.get('v'))) continue
     if (['https:', 'http:'].includes(url.protocol) && YOUTUBE_HOSTS.has(url.hostname) && !url.username && !url.password) {
       return href
     }

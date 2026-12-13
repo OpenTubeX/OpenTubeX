@@ -7,13 +7,13 @@ import { normalizeSubscriptionChannelSettings } from '../renderer/helpers/subscr
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { createIdQuery } from '../datastores/idQuery.js'
 import { FEED_TITLES_TYPE, enqueueVideoMetadataCacheTask as enqueue, getVideoMetadataCacheClearedAt } from './videoMetadataCache'
+import { isVideoId } from '../sharedUtils.js'
 
 const TYPE = 'removed-video'
 /** The last total view count of a tracked channel, and whether a window should check it. */
 const CHANNEL_TYPE = 'removed-video-channel'
 /** When the last scheduled scan ran. */
 const SCAN_ID = 'removed-video-scan'
-const VIDEO_ID = /^[\w-]{11}$/
 const CHECK_RESULTS = new Set(['available', 'uncertain', ...REMOVED_VIDEO_STATUSES.filter(status => status !== 'unverified')])
 /**
  * How long a window has to make the check it claimed before another one may.
@@ -433,7 +433,7 @@ async function applyChannelResults(claimId, results, now) {
  */
 function applyResults(claimId, results, channelResults) {
   const valid = Array.isArray(results)
-    ? results.filter(result => VIDEO_ID.test(result?.videoId) && CHECK_RESULTS.has(result.status))
+    ? results.filter(result => isVideoId(result?.videoId) && CHECK_RESULTS.has(result.status))
     : []
   return enqueue(async () => {
     const now = Date.now()
@@ -525,7 +525,7 @@ function list() {
 
 /** What the metadata history kept of a video, including its latest version. */
 function getHistory(videoId) {
-  if (!VIDEO_ID.test(videoId)) return Promise.resolve(null)
+  if (!isVideoId(videoId)) return Promise.resolve(null)
   return enqueue(async () => {
     const revisions = await videoMetadataCache
       .findAsync({ videoId, cachedAt: { $exists: true } })
@@ -572,13 +572,13 @@ export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
   handleTrusted(IpcChannels.REMOVED_VIDEOS_GET_HISTORY, (_event, videoId) => getHistory(videoId), null)
 
   handleTrusted(IpcChannels.REMOVED_VIDEOS_SET_KEPT, async (_event, videoId, kept) => {
-    if (!VIDEO_ID.test(videoId) || typeof kept !== 'boolean') return
+    if (!isVideoId(videoId) || typeof kept !== 'boolean') return
     await enqueue(() => videoMetadataCache.updateAsync({ _id: removedVideoId(videoId), status: { $ne: 'pending' } }, { $set: { kept } }))
     notifyListChanged()
   })
 
   handleTrusted(IpcChannels.REMOVED_VIDEOS_DISMISS, async (_event, videoIds) => {
-    if (!Array.isArray(videoIds) || !videoIds.every(videoId => VIDEO_ID.test(videoId))) return
+    if (!Array.isArray(videoIds) || !videoIds.every(isVideoId)) return
     await enqueue(async () => {
       await markRemovalHandled(videoIds)
       await videoMetadataCache.removeAsync(createIdQuery('_id', videoIds.map(removedVideoId)), { multi: true })

@@ -18,6 +18,7 @@ import {
   showToast
 } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
+import { isVideoId } from '../../sharedUtils.js'
 
 // The YouTube addresses that the app opens itself when clicked, see `handleLinkClick` in `App.vue`
 const YOUTUBE_URL_PATTERN = /^https?:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be)\/(?!.*live_chat)/
@@ -126,7 +127,7 @@ export function getVideoLinkDetails(link) {
     if (params.playlistId) query.playlistId = params.playlistId
     if (params.commentId) query.commentId = params.commentId
   }
-  if (!videoId || !/^[\w-]{11}$/.test(videoId)) return null
+  if (!isVideoId(videoId)) return null
 
   // Description links shown with an icon show the video's title instead of its address
   const title = link.dataset.tabTitle?.trim() ||

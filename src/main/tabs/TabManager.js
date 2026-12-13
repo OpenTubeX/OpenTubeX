@@ -55,6 +55,7 @@ import {
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { isExternalBrowserUrl, isOpenTubeXUrl } from '../utils.js'
 import { releaseForegroundLock } from '../backgroundExternalLink.js'
+import { withTimeoutFallback } from '../../sharedUtils.js'
 
 /** @type {Map<number, TabManager>} windowId -> TabManager */
 const tabManagers = new Map()
@@ -513,14 +514,7 @@ export class TabManager {
       return true
     }
 
-    let timeoutId
-    const timedOut = new Promise(resolve => {
-      timeoutId = setTimeout(() => resolve(false), timeoutMs)
-    })
-    const presented = this._initialPresentationPromise.then(() => true)
-    const result = await Promise.race([presented, timedOut])
-    clearTimeout(timeoutId)
-    return result
+    return await withTimeoutFallback(this._initialPresentationPromise.then(() => true), timeoutMs, false)
   }
 
   /**

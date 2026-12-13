@@ -38,7 +38,7 @@ import {
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
 import { DEFAULT_SETTINGS, getSyncableSettingKeys, isSettingSyncEnabled, settingWritesSettled, sharedSettingValue, syncedProfileSettings, withSharedSettings } from '../store/modules/settings'
-import { canHaveOwnSettings, isPlainObject, isProfileSettingsId, ownSettingsOf, profileSettingEditTimeId, profileSettingsId, settingEditedBetween, withReplacedSettingTimes } from '../../profileSettings.js'
+import { canHaveOwnSettings, isProfileSettingsId, ownSettingsOf, profileSettingEditTimeId, profileSettingsId, settingEditedBetween, withReplacedSettingTimes } from '../../profileSettings.js'
 import { deepCopy } from './utils'
 import { replaceCustomThemes } from './customTheme'
 import { repairSystemThemeSettings } from './customThemeSync'
@@ -82,6 +82,7 @@ import {
   getPlaylistPreferencesForSync,
   applyPlaylistPreferencesSync
 } from './playlist-preferences-sync'
+import { isPlainObject } from '../../sharedUtils.js'
 
 const LEGACY_HISTORY_PAGE_SIZE = 50
 const BULK_SYNC_CHUNK_SIZE = 100

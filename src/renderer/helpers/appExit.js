@@ -1,6 +1,8 @@
 // Closing the Android app destroys its page without `beforeunload`, so work
 // that must survive it, such as saving the playback position, runs first.
 
+import { withTimeoutFallback } from '../../sharedUtils.js'
+
 /** @type {Set<() => unknown>} */
 const exitTasks = new Set()
 /** @type {Set<Promise<unknown>>} */
@@ -35,15 +37,10 @@ export function trackAppExitWrite(write) {
 
 /** @returns {Promise<void>} once every task and tracked write has settled, or after the timeout */
 export async function runAppExitTasks() {
-  let timeout
-  await Promise.race([
-    (async () => {
-      await Promise.allSettled([...exitTasks].map(async task => task()))
-      // Including the writes that the tasks started, and ones that playback,
-      // which goes on meanwhile, starts during this wait
-      while (runningWrites.size > 0) await Promise.allSettled(runningWrites)
-    })(),
-    new Promise(resolve => { timeout = setTimeout(resolve, EXIT_TASKS_TIMEOUT_MS) }),
-  ])
-  clearTimeout(timeout)
+  await withTimeoutFallback((async () => {
+    await Promise.allSettled([...exitTasks].map(async task => task()))
+    // Including the writes that the tasks started, and ones that playback,
+    // which goes on meanwhile, starts during this wait
+    while (runningWrites.size > 0) await Promise.allSettled(runningWrites)
+  })(), EXIT_TASKS_TIMEOUT_MS)
 }

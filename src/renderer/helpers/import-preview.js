@@ -3,6 +3,7 @@ import { migrateLegacySettings } from './settings-migrations.js'
 import { getOpmlYouTubeChannelId, parseOpmlFeeds } from './opml.js'
 import { parseImportedGroupNames } from './subscription-groups.js'
 import { forEachTakeoutImportEntry, nameImportedPlaylists, parseCsvRecords } from './youtube-takeout-zip.js'
+import { isVideoId } from '../../sharedUtils.js'
 
 function countRecords(imported, current, key) {
   const existing = new Set(current.map(key))
@@ -101,7 +102,7 @@ function findWatchTitleTemplate(records) {
 function getWatchVideoId(titleUrl) {
   try {
     const videoId = new URL(titleUrl).searchParams.get('v')
-    return /^[\w-]{11}$/.test(videoId) ? videoId : null
+    return isVideoId(videoId) ? videoId : null
   } catch {
     return null
   }

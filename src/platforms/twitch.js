@@ -10,6 +10,7 @@ import {
   requestTwitch,
   VIDEO_DETAIL_FIELDS
 } from '../twitchFollows.js'
+import { emptyPage, httpsUrl } from './normalize.js'
 
 /**
  * @typedef {import('./types.js').Platform} Platform
@@ -80,18 +81,6 @@ const BROADCASTER_FIELDS = 'id login displayName profileImageURL(width: 70)'
 const STREAM_NODE_FIELDS = `id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } broadcaster { ${BROADCASTER_FIELDS} }`
 
 /**
- * @param {unknown} value
- */
-function httpsUrl(value) {
-  if (typeof value !== 'string') return undefined
-  try {
-    return new URL(value).protocol === 'https:' ? value : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
  * @param {any} user
  * @returns {PlatformChannel | null}
  */
@@ -145,7 +134,7 @@ function toPlatformCategory(game) {
     id: game.slug,
     name,
     url: `https://www.twitch.tv/directory/category/${game.slug}`,
-    thumbnail: httpsUrl(game.boxArtURL) ?? '',
+    thumbnail: httpsUrl(game.boxArtURL),
     ...(Number.isFinite(viewerCount) && viewerCount >= 0 ? { viewerCount } : {})
   }
 }
@@ -378,7 +367,7 @@ const twitch = {
   },
 
   async getChannelPage(fetch, channel, tab, continuation, signal) {
-    if (!ID_PATTERN.test(channel.id) || continuation !== null) return { results: [], continuation: null }
+    if (!ID_PATTERN.test(channel.id) || continuation !== null) return emptyPage()
     return (await requestUserWithTab(fetch, { id: channel.id }, tab, signal)).page
   },
 
@@ -407,7 +396,7 @@ const twitch = {
 
   async search(fetch, query, type, continuation, signal) {
     if (typeof query !== 'string' || !query.trim() || query.length > 200 ||
-      (continuation !== null && !CURSOR_PATTERN.test(continuation))) return { results: [], continuation: null }
+      (continuation !== null && !CURSOR_PATTERN.test(continuation))) return emptyPage()
     const { index, section, fields } = {
       channels: { index: 'CHANNEL', section: 'channels', fields: CHANNEL_FIELDS },
       categories: { index: 'GAME', section: 'games', fields: CATEGORY_FIELDS }
@@ -489,7 +478,7 @@ const twitch = {
   },
 
   async getPlaylist() {
-    return { playlist: null, page: { results: [], continuation: null } }
+    return { playlist: null, page: emptyPage() }
   }
 }
 

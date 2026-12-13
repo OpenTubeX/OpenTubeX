@@ -3,19 +3,11 @@
 // entries use the ID as their title, so the History and Playlists repair
 // actions find them and load their metadata.
 
-const VIDEO_ID_PATTERN = /^[\w-]{11}$/
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
+import { isRecord, isVideoId } from '../../sharedUtils.js'
 
 /** @param {unknown} data */
 export function isInvidiousWatchHistoryExport(data) {
-  return isObject(data) && Array.isArray(data.watch_history)
+  return isRecord(data) && Array.isArray(data.watch_history)
 }
 
 /** @param {unknown} data */
@@ -32,7 +24,7 @@ export function convertInvidiousWatchHistory(data, now = Date.now()) {
   let skipped = 0
   const history = data.watch_history
   history.forEach((videoId, index) => {
-    if (typeof videoId !== 'string' || !VIDEO_ID_PATTERN.test(videoId)) {
+    if (!isVideoId(videoId)) {
       skipped++
       return
     }
@@ -65,11 +57,11 @@ export function convertInvidiousPlaylists(data, now = Date.now()) {
   // Invidious only saves titled playlists of valid video IDs, so anything else was edited by hand
   const playlists = []
   for (const playlist of data.playlists) {
-    if (!isObject(playlist) || typeof playlist.title !== 'string' || !playlist.title.trim() || !Array.isArray(playlist.videos)) {
+    if (!isRecord(playlist) || typeof playlist.title !== 'string' || !playlist.title.trim() || !Array.isArray(playlist.videos)) {
       console.warn('Skipping invalid Invidious playlist', playlist)
       continue
     }
-    const videoIds = playlist.videos.filter(videoId => typeof videoId === 'string' && VIDEO_ID_PATTERN.test(videoId))
+    const videoIds = playlist.videos.filter(isVideoId)
     playlists.push({
       playlistName: playlist.title,
       // An empty description must not replace the one of a saved playlist with this name

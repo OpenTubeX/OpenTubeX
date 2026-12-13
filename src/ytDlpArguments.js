@@ -1,10 +1,10 @@
 /** Build the same yt-dlp options for desktop, Android, and iOS. */
 import { peerTubeYtDlpUrl } from './platforms/peertube.js'
 import { isYtDlpMediaUrl } from './ytDlpMediaUrl.js'
+import { isVideoId } from './sharedUtils.js'
 
 export { isYtDlpMediaUrl }
 
-export const ID_REGEX = /^[\w-]{11}$/
 export const PLAYLIST_ID_REGEX = /^[\w-]{10,128}$/
 export const DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT = 200
 // Names the post-processor, such as Merger or EmbedThumbnail, and its state
@@ -373,7 +373,7 @@ export const DOT_FIELD_PATTERN = `^(?![\\s\\S]{0,49}[A-Za-z0-9])(?=[\\s\\S]*[${D
 export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   if (!payload || !['video', 'audio', 'subtitles', 'custom'].includes(payload.mode)) throw new Error('invalid-download')
   const videoIds = payload.videoIds ?? []
-  if (!Array.isArray(videoIds) || videoIds.some(id => typeof id !== 'string' || !ID_REGEX.test(id))) throw new Error('invalid-video-ids')
+  if (!Array.isArray(videoIds) || videoIds.some(id => !isVideoId(id))) throw new Error('invalid-video-ids')
   if (videoIds.length > MAX_LOCAL_PLAYLIST_VIDEOS) throw new Error('too-many-videos')
   // A selection of a playlist's videos keeps their playlist positions in file names.
   const playlistIndexes = payload.playlistIndexes ?? videoIds.map((_, index) => index + 1)
@@ -383,10 +383,10 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   const isRemotePlaylist = payload.isPlaylist === true && typeof payload.playlistId === 'string' &&
     PLAYLIST_ID_REGEX.test(payload.playlistId) && videoIds.length === 0
   const externalUrl = payload.externalUrl
-  if (externalUrl !== undefined && (!isYtDlpMediaUrl(externalUrl) || payload.isPlaylist === true || ID_REGEX.test(payload.videoId ?? '') || videoIds.length > 0 || payload.automatic === true)) {
+  if (externalUrl !== undefined && (!isYtDlpMediaUrl(externalUrl) || payload.isPlaylist === true || isVideoId(payload.videoId) || videoIds.length > 0 || payload.automatic === true)) {
     throw new Error('invalid-media-url')
   }
-  if (externalUrl === undefined && !isRemotePlaylist && !ID_REGEX.test(payload.videoId ?? '') && videoIds.length === 0) throw new Error('invalid-video-id')
+  if (externalUrl === undefined && !isRemotePlaylist && !isVideoId(payload.videoId) && videoIds.length === 0) throw new Error('invalid-video-id')
   const subtitlesOnly = payload.mode === 'subtitles'
   const subtitleFormat = SUBTITLE_FORMATS.includes(payload.subtitleFormat) ? payload.subtitleFormat : ''
   const customArgs = splitArguments(payload.customArgs || '')

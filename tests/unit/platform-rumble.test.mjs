@@ -133,6 +133,7 @@ test('reads channel IDs from channel addresses only', () => {
   assert.equal(rumble.parseChannelUrl('https://rumble.com/c/Example%20Channel'), null)
   assert.equal(rumble.parseChannelUrl('https://rumble.com.example.test/c/ExampleChannel'), null)
   assert.equal(rumble.parseChannelUrl('https://user:pass@rumble.com/c/ExampleChannel'), null)
+  assert.equal(rumble.parseChannelUrl('https://rumble.com:8443/c/ExampleChannel'), null)
   assert.equal(rumble.parseChannelUrl('ftp://rumble.com/c/ExampleChannel'), null)
   assert.equal(rumble.parseChannelUrl('not a channel'), null)
 })

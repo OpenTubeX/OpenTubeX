@@ -10,6 +10,7 @@ import * as subscriptionSync from '../../src/renderer/helpers/subscription-setti
 import * as playlistPreferencesSync from '../../src/renderer/helpers/playlist-preferences-sync.js'
 import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
+import { isPlainObject } from '../../src/sharedUtils.js'
 
 const { collectProfileSettings, planProfileSettingsOf, profileIdFromSettingsId, profileSettingsId, profileSettingEditTimeId } = profileSettings
 
@@ -90,6 +91,7 @@ const context = vm.createContext({
   ...subscriptionSync,
   ...playlistPreferencesSync,
   ...profileSettings,
+  isPlainObject,
   DEFAULT_SETTINGS: {},
   areSyncSettingValuesEqual,
   mergeSettingEntry,
@@ -522,6 +524,7 @@ test('sync saves a profile\'s own settings only if none was edited since it read
   const committed = []
   const { saveSyncedProfileSettings } = vm.runInNewContext(`({${between('  saveSyncedProfileSettings: (', '  resetSettingToDefault:')}})`, {
     ...profileSettings,
+    isPlainObject,
     sanitizeProfileSettings: settings => profileSettings.profileSettingsOf(settings, () => true),
     syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
     settingWrites: { track: (_id, run) => run() },
@@ -553,6 +556,7 @@ test('a failed shared write of a setting the active profile replaces keeps the p
   const { updateOrderedSetting } = vm.runInNewContext(`${between('function updateOrderedSetting(', 'const editSavedSetting')}
 ({ updateOrderedSetting })`, {
     ...profileSettings,
+    isPlainObject,
     // Sync and imports save the shared settings, see `withSharedSettings`.
     settingTarget: () => null,
     updateOptimisticSetting: createOptimisticSettingUpdater(),
@@ -574,6 +578,7 @@ test('replacing the active profile\'s own settings with others of the same value
   const { applyActiveProfileSettings } = vm.runInNewContext(`${between('function applyActiveProfileSettings(', '/**\n * Runs what a setting does')}
 ({ applyActiveProfileSettings })`, {
     ...profileSettings,
+    isPlainObject,
     applySettingSideEffects: (_store, settingId) => sideEffects.push(settingId),
     canHaveOwnSettings: () => true,
     process: { env: {} },

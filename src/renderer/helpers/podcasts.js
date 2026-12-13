@@ -1,6 +1,7 @@
 // @ts-check
 
 import { appFetch } from './rssHub.js'
+import { withRequestTimeout } from '../../sharedUtils.js'
 
 const SEARCH_URL = 'https://itunes.apple.com/search'
 const SEARCH_LIMIT = 25
@@ -71,11 +72,10 @@ export function parseApplePodcastSearch(response) {
 export async function searchPodcasts(query, signal) {
   const url = new URL(SEARCH_URL)
   url.search = new URLSearchParams({ media: 'podcast', entity: 'podcast', limit: String(SEARCH_LIMIT), term: query }).toString()
-  const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS)
   const response = await appFetch(url.href, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
+    signal: withRequestTimeout(signal, FETCH_TIMEOUT_MS)
   })
   if (!response.ok) throw new Error(`Podcast search returned HTTP ${response.status}`)
   return parseApplePodcastSearch(await response.json())

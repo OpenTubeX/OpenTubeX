@@ -1,15 +1,8 @@
 import { mapConcurrently } from './concurrent-map.js'
+import { isRecord } from '../../sharedUtils.js'
 
 const CHANNEL_ID_PATTERN = /^UC[\w-]{22}$/
 const HANDLE_RESOLUTION_CONCURRENCY = 4
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 /**
  * Reads the values stored by the "Youtube Speed By Channel" userscript.
@@ -20,8 +13,8 @@ function isObject(value) {
  * @returns {{ key: string, speed: number }[]}
  */
 export function parseSpeedByChannelValues(json) {
-  const values = isObject(json) && isObject(json.data) ? json.data : json
-  if (!isObject(values)) return []
+  const values = isRecord(json) && isRecord(json.data) ? json.data : json
+  if (!isRecord(values)) return []
 
   return Object.entries(values)
     .filter(([key, speed]) => (

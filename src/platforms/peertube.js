@@ -1,5 +1,7 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
+import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { platformRequest } from './request.js'
 
 /**
  * PeerTube instances and SepiaSearch, the search index across them. Channels
@@ -21,7 +23,6 @@ import { loadChannelWithPage } from './channelWithPage.js'
 
 const PLATFORM = 'peertube'
 export const DEFAULT_SEARCH_SERVER = 'sepiasearch.org'
-const REQUEST_TIMEOUT_MS = 15_000
 const PAGE_SIZE = 20
 /** Minimum image widths. PeerTube 8 lists several sizes, up to 1920 pixels for previews and 1500 for avatars. */
 const THUMBNAIL_WIDTH = 480
@@ -74,15 +75,10 @@ function peerTubeHost(value) {
  * @returns {string} the URL if it is https on an instance host, or empty
  */
 function peerTubeUrl(value) {
-  if (typeof value !== 'string') return ''
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && !url.port && !url.username && !url.password && peerTubeHost(url.hostname)
-      ? url.href
-      : ''
-  } catch {
-    return ''
-  }
+  const url = httpsUrl(value)
+  if (!url) return ''
+  const { hostname, port } = new URL(url)
+  return !port && peerTubeHost(hostname) ? url : ''
 }
 
 /**
@@ -93,30 +89,6 @@ function peerTubeUrl(value) {
  */
 function pathUrl(host, path) {
   return typeof path === 'string' && path.startsWith('/') ? `https://${host}${path}` : ''
-}
-
-/**
- * @param {unknown} value
- */
-function text(value) {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-/**
- * @param {unknown} value
- * @returns {number | null}
- */
-function timestamp(value) {
-  const time = typeof value === 'string' ? Date.parse(value) : Number.NaN
-  return Number.isNaN(time) ? null : time
-}
-
-/**
- * @param {unknown} value
- * @returns {number | undefined}
- */
-function count(value) {
-  return Number.isFinite(value) && /** @type {number} */ (value) >= 0 ? /** @type {number} */ (value) : undefined
 }
 
 /**
@@ -255,7 +227,7 @@ function parseVideo(video, host) {
     author,
     channelId: apiChannelId(video.channel) ?? '',
     thumbnail: thumbnail(video, host),
-    published: timestamp(video.originallyPublishedAt) ?? timestamp(video.publishedAt)
+    published: dateTimestamp(video.originallyPublishedAt) ?? dateTimestamp(video.publishedAt)
   }
   const authorAvatar = channelAvatar(video.channel, host)
   if (authorAvatar) item.authorAvatar = authorAvatar
@@ -328,13 +300,6 @@ function channelResult(data, host) {
 }
 
 /**
- * @returns {PlatformPage}
- */
-function emptyPage() {
-  return { results: [], continuation: null }
-}
-
-/**
  * @param {string | null} continuation
  */
 function offset(continuation) {
@@ -375,23 +340,8 @@ function withParams(base, params) {
  * @param {AbortSignal} [signal]
  * @returns {Promise<any>} the response, or null for unknown channels, playlists and hosts without the API
  */
-async function request(fetch, url, signal) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  const response = await fetch(url, {
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-  })
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`PeerTube returned HTTP ${response.status}`)
-  let data
-  try {
-    data = await response.json()
-  } catch {
-    data = null
-  }
-  if (!data || typeof data !== 'object') throw new Error('PeerTube returned no data')
-  return data
+function request(fetch, url, signal) {
+  return platformRequest(fetch, url, { platform: 'PeerTube', signal })
 }
 
 /**
@@ -400,12 +350,10 @@ async function request(fetch, url, signal) {
  * @returns {{ host: string, segments: string[] } | null}
  */
 function parsePage(input) {
-  if (typeof input !== 'string') return null
+  const url = siteUrl(input, peerTubeHost)
+  if (!url) return null
   try {
-    const url = new URL(input.trim())
-    const host = peerTubeHost(url.hostname)
-    if (!['https:', 'http:'].includes(url.protocol) || url.port || url.username || url.password || !host) return null
-    return { host, segments: url.pathname.split('/').slice(1).map(decodeURIComponent) }
+    return { host: url.hostname, segments: url.pathname.split('/').slice(1).map(decodeURIComponent) }
   } catch {
     return null
   }

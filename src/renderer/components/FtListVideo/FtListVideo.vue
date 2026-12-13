@@ -679,6 +679,7 @@ import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
 const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
@@ -1525,8 +1526,7 @@ async function getLiveReminderPayload() {
   // premiere, and a reminder for a past start cannot be scheduled.
   if (store.getters.getAvoidTranslation === 'entire_app' &&
     premiereTimestamp.value - Date.now() > LIVE_REMINDER_TITLE_TIMEOUT_MS) {
-    const timeout = new Promise(resolve => setTimeout(resolve, LIVE_REMINDER_TITLE_TIMEOUT_MS, null))
-    videoTitle = await Promise.race([getPreferredVideoTitle(videoId, props.data.title), timeout]) ?? videoTitle
+    videoTitle = await withTimeoutFallback(getPreferredVideoTitle(videoId, props.data.title), LIVE_REMINDER_TITLE_TIMEOUT_MS, null) ?? videoTitle
   }
   return {
     videoId,

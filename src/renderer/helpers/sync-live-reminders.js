@@ -1,7 +1,8 @@
 import { liveReminder } from './liveReminders.js'
+import { isVideoId } from '../../sharedUtils.js'
 
 function validReminder(record, now) {
-  return record && /^[\w-]{11}$/.test(record.videoId) &&
+  return record && isVideoId(record.videoId) &&
     Number.isFinite(record.startTimestamp) && record.startTimestamp > now &&
     typeof record.notificationTitle === 'string' && record.notificationTitle.length > 0 &&
     record.notificationTitle.length <= 200 &&

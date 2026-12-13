@@ -1,3 +1,5 @@
+import { isRecord } from './sharedUtils.js'
+
 /**
  * Return the base-language locale when it is available as a human catalog.
  *
@@ -14,14 +16,6 @@ function getBaseLocale(locale, humanMessages) {
 }
 
 /**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-function isMessageObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-/**
  * Empty translation values must behave like missing values because vue-i18n
  * does not fall back from an empty string.
  *
@@ -29,7 +23,7 @@ function isMessageObject(value) {
  * @returns {boolean}
  */
 function hasTranslationValue(value) {
-  if (isMessageObject(value)) {
+  if (isRecord(value)) {
     return Object.keys(value).length > 0
   }
 
@@ -43,14 +37,14 @@ function hasTranslationValue(value) {
  * @param {unknown} source
  */
 function fillMissingMessages(target, source) {
-  if (!isMessageObject(source)) return
+  if (!isRecord(source)) return
 
   for (const [key, sourceValue] of Object.entries(source)) {
     if (!hasTranslationValue(sourceValue)) continue
 
     const targetValue = target[key]
-    if (isMessageObject(sourceValue)) {
-      if (!isMessageObject(targetValue)) {
+    if (isRecord(sourceValue)) {
+      if (!isRecord(targetValue)) {
         if (hasTranslationValue(targetValue)) continue
         target[key] = {}
       }
@@ -116,7 +110,7 @@ export function resolveMessagesWithFallback(catalogs, key) {
   const resolved = {}
   for (const catalog of catalogs) {
     fillMissingMessages(resolved, {
-      value: path.reduce((node, part) => (isMessageObject(node) ? node[part] : undefined), catalog)
+      value: path.reduce((node, part) => (isRecord(node) ? node[part] : undefined), catalog)
     })
   }
   return resolved.value

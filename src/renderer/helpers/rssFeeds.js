@@ -15,6 +15,7 @@ import { afterPageGestures } from './pageGestures'
 import { parsePodcastDuration } from './podcasts.js'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
+import { withRequestTimeout } from '../../sharedUtils.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 
@@ -322,7 +323,7 @@ export async function fetchRssFeed(url, signal) {
   const response = await appFetch(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]) : AbortSignal.timeout(FETCH_TIMEOUT_MS)
+    signal: withRequestTimeout(signal, FETCH_TIMEOUT_MS)
   })
   if (!response.ok) {
     if (await isBrowserCheck(response)) throw new RssFeedBrowserCheckError(`Feed requires a browser check (HTTP ${response.status})`)

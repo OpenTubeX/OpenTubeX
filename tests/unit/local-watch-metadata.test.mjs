@@ -14,6 +14,7 @@ import { parseLocalVideoCollaborators } from '../../src/renderer/helpers/video-c
 import { getVideoPopularity } from '../../src/renderer/helpers/player/videoPopularity.js'
 import { getAudioFormatLoudness } from '../../src/renderer/helpers/player/loudnessNormalization.js'
 import { MUSIC_MEDIA_TYPE } from '../../src/renderer/helpers/player/musicMediaType.js'
+import { withTimeoutFallback } from '../../src/sharedUtils.js'
 
 const { parseLocalSubscriberCount, parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -49,6 +50,8 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     getOembedTitle: options.getOembedTitle ?? (async () => null),
     showsOriginalText: options.showsOriginalText ?? (() => true),
     getOriginalVideoLanguage: () => undefined,
+    withTimeoutFallback,
+    LANGUAGE_DETECTION_TIMEOUT_MS: 1000,
     areLocalCommentsDisabled: options.areLocalCommentsDisabled ?? (() => true),
     parseLocalEndscreen: () => [],
     parseLocalVideoGames,
