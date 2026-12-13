@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
+import { withTimeoutFallback } from '../../src/sharedUtils.js'
 
 const source = readFileSync(new URL('../../src/renderer/helpers/viewTransitions.js', import.meta.url), 'utf8')
   .replace(/^import .*\n/gm, '')
@@ -62,8 +63,7 @@ test('a router navigation replaced while its morph destination loads starts no m
     },
     isReducedMotionEnabled: () => false,
     nextTick: () => Promise.resolve(),
-    setTimeout,
-    clearTimeout
+    withTimeoutFallback
   })
   vm.runInContext(source, context)
   context.installViewTransitions({

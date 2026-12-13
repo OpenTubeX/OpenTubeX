@@ -1,9 +1,9 @@
 import { isAllowedTranslationAudioUrl } from './voiceOverTranslationUrls.js'
+import { isVideoId } from './sharedUtils.js'
 
 const MAX_VIDEO_DURATION_SECONDS = 4 * 60 * 60
 const MAX_AUDIO_REDIRECTS = 5
 const RESPONSE_LANGUAGES = new Set(['ru', 'en', 'kk'])
-const YOUTUBE_VIDEO_ID_PATTERN = /^[\w-]{11}$/
 export function createVoiceOverTranslationClient(fetchFn) {
   let clientPromise
 
@@ -66,7 +66,7 @@ export function createVoiceOverTranslationClient(fetchFn) {
 
     const { videoId, duration, responseLanguage } = payload
 
-    if (typeof videoId !== 'string' || !YOUTUBE_VIDEO_ID_PATTERN.test(videoId)) {
+    if (!isVideoId(videoId)) {
       throw new TypeError('Invalid YouTube video ID')
     }
 

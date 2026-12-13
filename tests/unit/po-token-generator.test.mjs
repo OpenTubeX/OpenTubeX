@@ -8,7 +8,7 @@ import vm from 'node:vm'
 import { rspack } from '@rspack/core'
 import botGuardConfig from '../../_scripts/rspack/botGuardScript.config.js'
 import { isAttestedPoToken, mintAttestedPoToken } from '../../src/main/attestedPoToken.js'
-import { withTimeout } from '../../src/main/promiseTimeout.js'
+import { withTimeout } from '../../src/sharedUtils.js'
 
 const source = (await readFile(new URL('../../src/main/poTokenGenerator.js', import.meta.url), 'utf8'))
   .replace(/^import .*\n/gm, '')

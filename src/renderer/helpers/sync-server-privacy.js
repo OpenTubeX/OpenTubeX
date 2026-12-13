@@ -4,6 +4,7 @@ import { runBackgroundJob } from './background-jobs.js'
 import { applyRemoteHistoryChanges } from './sync-history-merge.js'
 import { SYNC_DELETION_MARKS_COLLECTION } from './sync-deletions.js'
 import { SYNC_DATA_NEWER_VERSION_MESSAGE } from './sync-server-errors.js'
+import { isRecord } from '../../sharedUtils.js'
 
 export const PRIVACY_KEY_FORMAT = privacy.PRIVACY_KEY_FORMAT
 export const SYNC_EVENT_CONTEXT = privacy.SYNC_EVENT_CONTEXT
@@ -77,7 +78,6 @@ function assertKnownSyncChange(collection, change) {
   }
 }
 
-const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 // Older versions saved tabs as a list, and a sync may upload no tabs yet.
 const isSessions = value => value === null || Array.isArray(value) || isRecord(value)
 

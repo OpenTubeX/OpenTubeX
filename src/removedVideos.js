@@ -1,6 +1,7 @@
 // @ts-check
 
 import { normalizeYouTubeText, parseCompactNumber } from './renderer/helpers/youtube-text.js'
+import { isVideoId } from './sharedUtils.js'
 
 /**
  * The statuses a removed video can have once it was checked. `unverified`
@@ -17,8 +18,6 @@ export const REMOVED_VIDEO_STATUSES = /** @type {const} */ (['deleted', 'private
 /** The subscription feeds that list videos. */
 export const REMOVED_VIDEO_FEEDS = new Set(['videos', 'liveStreams', 'shorts'])
 
-const VIDEO_ID = /^[\w-]{11}$/
-
 /** @typedef {{ videoId: string, isCollaboration?: boolean, isMembersOnly?: boolean, [field: string]: unknown }} FeedVideo */
 
 /**
@@ -26,7 +25,7 @@ const VIDEO_ID = /^[\w-]{11}$/
  * @returns {entry is FeedVideo}
  */
 function isOwnVideo(entry) {
-  return typeof entry?.videoId === 'string' && VIDEO_ID.test(entry.videoId) && entry.isCollaboration !== true
+  return isVideoId(entry?.videoId) && entry.isCollaboration !== true
 }
 
 /**

@@ -8,6 +8,7 @@ import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { createSerialQueue } from '../../src/main/serialQueue.js'
 import { writeFileAtomic } from '../../src/main/writeFileAtomic.js'
+import { isVideoId } from '../../src/sharedUtils.js'
 
 import {
   getEarliestYtDlpFormatExpiry,
@@ -232,6 +233,7 @@ async function loadPersistentCache (directory, stringified, maxTotalBytes = null
     Buffer,
     createHash,
     createSerialQueue,
+    isVideoId,
     mkdir,
     readdir,
     readFile,

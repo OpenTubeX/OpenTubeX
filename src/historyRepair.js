@@ -1,8 +1,10 @@
+import { isVideoId } from './sharedUtils.js'
+
 const nonEmpty = (value, placeholder) => typeof value === 'string' && value.trim().length > 0 && value !== placeholder
 const positive = value => Number.isFinite(Number(value)) && Number(value) > 0
 
 export function needsHistoryRepair(record) {
-  return !record.isStation && /^[\w-]{11}$/.test(record.videoId) && (
+  return !record.isStation && isVideoId(record.videoId) && (
     !nonEmpty(record.title, record.videoId) || !nonEmpty(record.author) || !nonEmpty(record.authorId) ||
     !positive(record.published) || !positive(record.lengthSeconds) || record.isLive === true || record.liveNow === true || record.isUpcoming === true
   )

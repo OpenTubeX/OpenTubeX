@@ -5,6 +5,7 @@ import vm from 'node:vm'
 
 import { getOriginalAudioLanguage, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
+import { isVideoId } from '../../src/sharedUtils.js'
 
 const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 
@@ -19,6 +20,7 @@ test('iOS restores arguments for saved paused downloads without changing complet
   ]
   const calls = []
   const context = vm.createContext({
+    isVideoId,
     process: { env: { IS_IOS: true } },
     native: { list: async () => ({ downloads }), configure: async value => calls.push(value) },
     store: { getters: { getYtDlpDownloadCustomArgs: '' } },
@@ -49,6 +51,7 @@ test('iOS reports argument restoration failures and returns the updated native s
     let updated = downloads
     const calls = []
     const context = vm.createContext({
+      isVideoId,
       process: { env: { IS_IOS: true } },
       console: { warn() {} },
       native: {
@@ -138,6 +141,7 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
   const end = source.indexOf('  async ytDlpGetRecommendations(', start)
   const manifest = 'https://external.test/master.m3u8'
   const context = vm.createContext({
+    isVideoId,
     process: { env: { IS_IOS: true } },
     URL,
     native: {
@@ -184,6 +188,7 @@ test('iOS native subtitle registration retains translated and authored track ide
   const headers = { Referer: 'https://example.test/' }
   const registered = []
   const context = vm.createContext({
+    isVideoId,
     process: { env: { IS_IOS: true } },
     URL,
     native: {
@@ -246,6 +251,7 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
   }
   const registered = []
   const context = vm.createContext({
+    isVideoId,
     process: { env: { IS_IOS: true } },
     URL,
     native: {
@@ -294,6 +300,7 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
   let responses
   const extractions = []
   const context = vm.createContext({
+    isVideoId,
     process: { env: {} },
     URL,
     native: { info: async () => ({ ytDlp: { version: 'fixture' } }) },

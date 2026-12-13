@@ -8,6 +8,7 @@ import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { isTrustedSender } from './ipc'
 import { UnsupportedPlayerActions } from '../constants'
 import { isYtDlpMediaUrl } from '../ytDlpArguments'
+import { isVideoId } from '../sharedUtils'
 
 /**
  * @typedef ExternalPlayerPayload
@@ -74,7 +75,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
 
   // Like yt-dlp, players only get web addresses without credentials from other sites
   const hasValidUrl = isYtDlpMediaUrl(payload.url)
-  const hasValidVideoId = !hasValidUrl && typeof payload.videoId === 'string' && payload.videoId.length === 11 && ID_REGEX.test(payload.videoId)
+  const hasValidVideoId = !hasValidUrl && isVideoId(payload.videoId)
   const hasValidPlaylistId = !hasValidUrl && typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
 
   if (!hasValidUrl && !hasValidVideoId && !hasValidPlaylistId) {

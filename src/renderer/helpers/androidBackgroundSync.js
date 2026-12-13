@@ -1,5 +1,6 @@
 import { registerPlugin } from '@capacitor/core'
 import { isAppHidden } from './appVisibility.js'
+import { withTimeoutFallback } from '../../sharedUtils.js'
 
 // Android freezes a hidden app. While a hold is active, the native side keeps
 // the app and its WebView running so a sync or RSS refresh can finish out of view.
@@ -123,18 +124,12 @@ export function syncBeforeAndroidNotifications() {
   if (!notificationSync) return Promise.resolve(false)
   if (notificationSyncRun) return notificationSyncRun
   if (Date.now() - notificationSyncedAt < NOTIFICATION_SYNC_REUSE_MS) return Promise.resolve(true)
-  /** @type {ReturnType<typeof setTimeout> | undefined} */
-  let timer
   const run = notificationSync
-  const synced = Promise.race([
-    Promise.resolve().then(run).then(synced => synced === true, error => {
-      console.error('Failed to sync before showing notifications', error)
-      return false
-    }),
-    new Promise(resolve => { timer = setTimeout(() => resolve(false), NOTIFICATION_SYNC_TIMEOUT_MS) }),
-  ])
+  const synced = withTimeoutFallback(Promise.resolve().then(run).then(synced => synced === true, error => {
+    console.error('Failed to sync before showing notifications', error)
+    return false
+  }), NOTIFICATION_SYNC_TIMEOUT_MS, false)
   notificationSyncRun = synced.then(done => {
-    clearTimeout(timer)
     notificationSyncRun = null
     // A sync that failed, was skipped or took too long leaves the next check to try again.
     if (done) notificationSyncedAt = Date.now()

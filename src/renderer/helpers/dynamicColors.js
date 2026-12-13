@@ -2,6 +2,7 @@ import { ref, shallowRef } from 'vue'
 import { registerPlugin } from '@capacitor/core'
 import { MATERIAL_COLOR_ROLES, MATERIAL_SYSTEM_SEED, materialColorProperty, materialStateColor, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
 import { CUSTOM_THEME_COLORS, hexColorToRgbComponents } from '../../customTheme.js'
+import { withTimeoutFallback } from '../../sharedUtils.js'
 
 // A ref, so previews computed before the module loaded update once it did
 /** @type {import('vue').ShallowRef<{ materialColorScheme: typeof import('../../materialTheme.js').materialColorScheme, materialSeedPalette: typeof import('../../materialTheme.js').materialSeedPalette } | null>} */
@@ -50,17 +51,9 @@ export const desktopSystemAccentColor = ref(normalizeSystemAccentColor(
 ))
 
 export function initializeAndroidDynamicColors(request = getAndroidDynamicColors()) {
-  let timeout
   const ready = (async () => {
-    try {
-      // Theme availability must not prevent the application from mounting.
-      androidDynamicColors.value = await Promise.race([
-        request,
-        new Promise(resolve => { timeout = setTimeout(() => resolve({ supported: false }), 1500) }),
-      ])
-    } finally {
-      clearTimeout(timeout)
-    }
+    // Theme availability must not prevent the application from mounting.
+    androidDynamicColors.value = await withTimeoutFallback(request, 1500, { supported: false })
   })()
   androidDynamicColorsReady = ready.catch(() => {})
   return ready

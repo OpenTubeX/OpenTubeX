@@ -1,5 +1,5 @@
 import {
-  buildYtDlpDownloadArguments, ID_REGEX, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
+  buildYtDlpDownloadArguments, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX,
@@ -43,6 +43,7 @@ import { pushYtDlpPlaybackAuthenticationArguments } from './ytDlpPlayback'
 import { checkOutYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { authorizeAutomaticDownload, showAutomaticDownloadNotification } from './ytDlpAutomaticDownloads'
+import { isVideoId } from '../sharedUtils'
 
 const execFileAsync = promisify(execFile)
 
@@ -808,7 +809,7 @@ async function startYtDlpDownload(
   }
 
   if (payload.videoIds !== undefined && (!Array.isArray(payload.videoIds) ||
-    payload.videoIds.some(videoId => typeof videoId !== 'string' || !ID_REGEX.test(videoId)))) {
+    payload.videoIds.some(videoId => !isVideoId(videoId)))) {
     return { error: 'invalid-video-ids' }
   }
 
@@ -820,7 +821,7 @@ async function startYtDlpDownload(
   }
   const isRemotePlaylist = payload.isPlaylist === true && typeof payload.playlistId === 'string' &&
     PLAYLIST_ID_REGEX.test(payload.playlistId) && videoIds.length === 0
-  const isSingleVideo = typeof payload.videoId === 'string' && ID_REGEX.test(payload.videoId)
+  const isSingleVideo = isVideoId(payload.videoId)
 
   const isExternalMedia = payload.externalUrl !== undefined
   if (isExternalMedia && (!isYtDlpMediaUrl(payload.externalUrl) || payload.automatic === true || payload.isPlaylist === true || isSingleVideo || videoIds.length > 0)) {
@@ -1319,7 +1320,7 @@ async function startYtDlpDownload(
       try { title = JSON.parse(rawTitle) } catch {}
       const index = Number.parseInt(rawIndex, 10)
       const count = Number.parseInt(rawCount, 10)
-      part.currentVideoId = ID_REGEX.test(videoId) ? videoId : ''
+      part.currentVideoId = isVideoId(videoId) ? videoId : ''
       part.currentTitle = typeof title === 'string' ? title.slice(0, 255) : ''
       part.playlistIndex = index > 0 ? index : null
       part.playlistCount = count > 0 ? count : null
@@ -1476,7 +1477,7 @@ async function startYtDlpDownload(
       if (status.destination !== '' && !status.destinations.includes(status.destination)) {
         status.destinations.push(status.destination)
       }
-      if (ID_REGEX.test(videoId) && status.destination !== '' &&
+      if (isVideoId(videoId) && status.destination !== '' &&
         !status.files.some(file => file.videoId === videoId && file.path === status.destination)) {
         const duration = hasMediaMetadata ? Number(rawDuration) : NaN
         const width = hasMediaMetadata ? Number(rawWidth) : NaN
@@ -2248,9 +2249,9 @@ export async function handleYtDlpListDownloads(event) {
  */
 function getDownloadFiles(record) {
   if (Array.isArray(record.files) && record.files.length > 0) {
-    return record.files.filter(file => ID_REGEX.test(file?.videoId) && typeof file.path === 'string')
+    return record.files.filter(file => isVideoId(file?.videoId) && typeof file.path === 'string')
   }
-  if (['video', 'audio'].includes(record.mode) && ID_REGEX.test(record.videoId) && typeof record.destination === 'string') {
+  if (['video', 'audio'].includes(record.mode) && isVideoId(record.videoId) && typeof record.destination === 'string') {
     return [{ videoId: record.videoId, path: record.destination }]
   }
   return []
@@ -2264,7 +2265,7 @@ function getDownloadFiles(record) {
  * @param {string | null} [filePath] an exact path from this download's recorded files
  */
 export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
-  if (!Number.isInteger(id) || !ID_REGEX.test(videoId) || (filePath !== null && typeof filePath !== 'string')) return null
+  if (!Number.isInteger(id) || !isVideoId(videoId) || (filePath !== null && typeof filePath !== 'string')) return null
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
   if (record?.status !== 'completed' || !['video', 'audio'].includes(record.mode)) return null

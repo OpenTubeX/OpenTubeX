@@ -215,6 +215,7 @@ import {
   queuedMediaOpensInExternalPlayer,
 } from '../../helpers/externalMediaPlayer'
 import { useIncognitoTab } from '../../tabs/TabContext'
+import { isVideoId } from '../../../sharedUtils.js'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
 const props = defineProps({
@@ -295,7 +296,7 @@ const {
 })
 
 function isYoutubeVideo(item) {
-  return /^[\w-]{11}$/.test(item.videoId)
+  return isVideoId(item.videoId)
 }
 
 // Downloads have no duration, which list items would otherwise show as live.

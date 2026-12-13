@@ -48,6 +48,7 @@ import { limitQualityOnMeteredNetwork } from '../player/meteredNetworkQuality.js
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
+import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
 const commentAutolinker = new Autolinker()
@@ -1632,10 +1633,11 @@ export async function getLocalAppleTvVideoInfo(id) {
     // visionOS calls paid videos, such as movies, unavailable or blocked in the viewer's country.
     // Only the WEB client tells, which mustn't hold up the error for long.
     const webPlayer = status === 'UNPLAYABLE'
-      ? await Promise.race([
+      ? await withTimeoutFallback(
           visionOsStreams.session.actions.execute('/player', { videoId: id, racyCheckOk: true, contentCheckOk: true, parse: false }).catch(() => null),
-          new Promise(resolve => setTimeout(resolve, APPLE_TV_PAID_CHECK_MS, null))
-        ])
+          APPLE_TV_PAID_CHECK_MS,
+          null
+        )
       : null
     if (getPaidContentAvailability(webPlayer?.data, null) !== null) {
       info.playability_status.reason = 'This video requires payment to watch'

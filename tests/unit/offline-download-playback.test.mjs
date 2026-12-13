@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { isVideoId } from '../../src/sharedUtils.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function method(name, next) {
@@ -340,7 +341,7 @@ test('Electron protocol lookup accepts only the requested file recorded in the d
   ]
   const existing = new Set([...files.map(file => file.path), '/private/unrecorded.webm'])
   const lookup = runInNewContext(`${mainSource.slice(start, mainSource.indexOf('\n/**', start)).replace('export ', '')}\ngetYtDlpDownloadFile`, {
-    ID_REGEX: /^[\w-]{11}$/,
+    isVideoId,
     loadDownloadRecords: async () => {},
     downloadRecords: new Map([[43, { status: 'completed', mode: 'video', files }]]),
     getDownloadFiles: record => record.files,

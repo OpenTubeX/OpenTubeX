@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
+import { isRecord } from '../../src/sharedUtils.js'
 
 const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
 const helpers = source.slice(source.indexOf('function parseImportedLineDelimitedJson('), source.indexOf('const subscriptionsExportOptions'))
@@ -14,6 +15,7 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
   const settings = { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}', syncServerToken: 'private' }
   const run = vm.runInNewContext(`${helpers}\n${importer}\nimportSettings`, {
     parseLineDelimitedJson,
+    isRecord,
     authorizeAutomaticDownloadRulesWrite: () => authorizedRulesWrite,
     readFileWithPicker: async () => {
       // The click's activation expires while the file dialog is open.

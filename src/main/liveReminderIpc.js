@@ -5,6 +5,7 @@ import { IpcChannels } from '../constants'
 import { handleTrusted } from './ipc'
 import { supportsNativeNotifications } from './nativeNotifications'
 import { isThumbnailUrl } from '../notificationHistory'
+import { isVideoId } from '../sharedUtils'
 
 /**
  * @typedef {object} LiveReminderRequest
@@ -14,11 +15,6 @@ import { isThumbnailUrl } from '../notificationHistory'
  * @property {string} notificationBody
  * @property {string} [thumbnail]
  */
-
-/** @param {unknown} videoId @returns {videoId is string} */
-function isValidVideoId(videoId) {
-  return typeof videoId === 'string' && /^[\w-]{11}$/.test(videoId)
-}
 
 /**
  * @param {unknown} text
@@ -35,7 +31,7 @@ function isNotificationText(text, maxLength) {
  * @returns {reminder is LiveReminderRequest}
  */
 export function isValidLiveReminder(reminder, now = Date.now()) {
-  return isValidVideoId(reminder?.videoId) &&
+  return isVideoId(reminder?.videoId) &&
     Number.isFinite(reminder.startTimestamp) &&
     reminder.startTimestamp > now &&
     isNotificationText(reminder.notificationTitle, 200) &&
@@ -61,7 +57,7 @@ export function setupLiveReminderIpc(liveReminderManager) {
   const canNotify = () => supportsNativeNotifications(Notification)
 
   handleTrusted(IpcChannels.LIVE_REMINDER_GET, (_event, videoId) =>
-    isValidVideoId(videoId) && canNotify() ? liveReminderManager.get(videoId) : null, null)
+    isVideoId(videoId) && canNotify() ? liveReminderManager.get(videoId) : null, null)
 
   handleTrusted(IpcChannels.LIVE_REMINDER_LIST, () =>
     canNotify() ? liveReminderManager.list() : [], [])
@@ -70,5 +66,5 @@ export function setupLiveReminderIpc(liveReminderManager) {
     canNotify() && isValidLiveReminder(reminder) ? liveReminderManager.schedule(toLiveReminder(reminder)) : false, false)
 
   handleTrusted(IpcChannels.LIVE_REMINDER_CANCEL, (_event, videoId) =>
-    isValidVideoId(videoId) ? liveReminderManager.cancel(videoId) : false, false)
+    isVideoId(videoId) ? liveReminderManager.cancel(videoId) : false, false)
 }

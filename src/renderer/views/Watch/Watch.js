@@ -203,6 +203,7 @@ import { createUnavailableVideoThumbnail } from '../../helpers/unavailableVideoT
 import { getLoadedIconData } from '../../icons/registerMappedIcons'
 import { resolveIconifyId } from '../../icons/resolveIconifyId'
 import { holdForPlaybackStartup, waitForBackgroundPlaybackTurn } from '../../helpers/playbackStartup'
+import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 /**
  * @typedef {{
@@ -4302,12 +4303,7 @@ export default defineComponent({
           // Detection only runs for videos without speech captions or audio tracks that name their language
           if (showsOriginal instanceof Promise) {
             // A stalled detector must not hold up playback, and the setting prefers the original text
-            let timeout
-            avoidTranslation = await Promise.race([
-              showsOriginal,
-              new Promise((resolve) => { timeout = setTimeout(resolve, LANGUAGE_DETECTION_TIMEOUT_MS, true) })
-            ])
-            clearTimeout(timeout)
+            avoidTranslation = await withTimeoutFallback(showsOriginal, LANGUAGE_DETECTION_TIMEOUT_MS, true)
             if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
           } else {
             avoidTranslation = showsOriginal

@@ -1,5 +1,7 @@
 // @ts-check
 
+import { isRecord } from './sharedUtils.js'
+
 /**
  * The local index of channel pages: each channel's details, the items of its
  * tabs, and the contents of its playlists. Channel pages, opened playlists and
@@ -402,23 +404,15 @@ export function channelIndexPlaylistSummary(counts, hideMembersOnly) {
 }
 
 /**
- * @param {unknown} value
- * @returns {value is Record<string, any>}
- */
-function isPlainObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-/**
  * Checks a write that a window sends to the main process.
  * @param {unknown} data
  * @returns {data is { channelId: string, tab: string, items: Record<string, any>[], anchor: RankAnchor, complete: boolean, batch?: string, part?: number }}
  */
 export function isChannelIndexTabWrite(data) {
-  return isPlainObject(data) &&
+  return isRecord(data) &&
     isChannelIndexId(data.channelId) &&
     CHANNEL_INDEX_TABS.includes(data.tab) &&
-    Array.isArray(data.items) && data.items.length <= MAX_ITEMS_PER_WRITE && data.items.every(isPlainObject) &&
+    Array.isArray(data.items) && data.items.length <= MAX_ITEMS_PER_WRITE && data.items.every(isRecord) &&
     (data.anchor === 'top' || data.anchor === 'bottom' || data.anchor === null) &&
     typeof data.complete === 'boolean' &&
     (data.batch === undefined || isChannelIndexId(data.batch)) &&
@@ -430,11 +424,11 @@ export function isChannelIndexTabWrite(data) {
  * @returns {data is { playlistId: string, channelId: string | null, videos: Record<string, any>[], complete: boolean, listedCount?: number | null }}
  */
 export function isChannelIndexPlaylistWrite(data) {
-  return isPlainObject(data) &&
+  return isRecord(data) &&
     isChannelIndexId(data.playlistId) &&
     (data.listedCount == null || Number.isFinite(data.listedCount)) &&
     (data.channelId === null || isChannelIndexId(data.channelId)) &&
-    Array.isArray(data.videos) && data.videos.length <= MAX_ITEMS_PER_WRITE && data.videos.every(isPlainObject) &&
+    Array.isArray(data.videos) && data.videos.length <= MAX_ITEMS_PER_WRITE && data.videos.every(isRecord) &&
     typeof data.complete === 'boolean'
 }
 
@@ -443,7 +437,7 @@ export function isChannelIndexPlaylistWrite(data) {
  * @returns {data is { channelId: string } & Record<string, any>}
  */
 export function isChannelIndexChannelWrite(data) {
-  return isPlainObject(data) && isChannelIndexId(data.channelId)
+  return isRecord(data) && isChannelIndexId(data.channelId)
 }
 
 /**

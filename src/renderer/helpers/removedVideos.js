@@ -4,6 +4,7 @@ import { createLocalPlaylistAvailabilityChecker, getLocalChannel } from './api/l
 import { getInvidiousVideoAvailability, invidiousGetChannelInfo } from './api/invidious'
 import { requestWithFallback } from './api/fallback'
 import { parseInRequestLanguage } from './youtube-text'
+import { withTimeout } from '../../sharedUtils.js'
 
 const CHECK_TIMEOUT_MS = 20_000
 
@@ -71,20 +72,6 @@ async function getChannelViewCount(channelId) {
     console.warn('Could not check the view count of a tracked channel', channelId, error)
     return null
   }
-}
-
-/**
- * @template T
- * @param {Promise<T>} promise
- * @param {number} ms
- * @returns {Promise<T>}
- */
-function withTimeout(promise, ms) {
-  let timer
-  return Promise.race([
-    promise,
-    new Promise((_resolve, reject) => { timer = setTimeout(() => reject(new Error('Timed out')), ms) })
-  ]).finally(() => clearTimeout(timer))
 }
 
 let checking = null

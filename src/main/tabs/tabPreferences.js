@@ -10,7 +10,8 @@ import {
 import { filterAvailableNavigationItems } from '../../navigationAvailability.js'
 import { isTwitchPageEnabled } from '../../disabledPlatforms.js'
 import * as baseHandlers from '../../datastores/handlers/base.js'
-import { canHaveOwnSettings, isPlainObject, profileSettingsId } from '../../profileSettings.js'
+import { canHaveOwnSettings, profileSettingsId } from '../../profileSettings.js'
+import { isPlainObject } from '../../sharedUtils.js'
 import { normalizeRoutePath } from './tabRoutes.js'
 
 export const DEFAULT_NEW_TAB_POSITION = 'afterCurrentInOrder'

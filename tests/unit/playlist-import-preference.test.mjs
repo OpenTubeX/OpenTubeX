@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import * as playlistPreferences from '../../src/renderer/helpers/playlist-preferences-sync.js'
+import { isRecord } from '../../src/sharedUtils.js'
 
 const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
 const importSource = source.slice(source.indexOf('async function importPlaylists()'), source.indexOf('async function exportPlaylists()'))
@@ -20,6 +21,7 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
     const run = vm.runInNewContext(importSource + '\nimportPlaylists', {
       isInvidiousPlaylistsExport: () => false,
       isLibreTubePlaylistsExport: () => false,
+      isRecord,
       ...playlistPreferences,
       ...importScope,
       allPlaylists: { value: existing ? [current] : [] },
@@ -79,6 +81,7 @@ test('playlist import applies each picked database file to the previous file\'s 
   const run = vm.runInNewContext(importSource + '\nimportPlaylists', {
     isInvidiousPlaylistsExport: () => false,
     isLibreTubePlaylistsExport: () => false,
+    isRecord,
     ...playlistPreferences,
     ...importScope,
     allPlaylists: playlists,
@@ -112,6 +115,7 @@ test('playlist import reports a malformed database file and continues with the n
   const run = vm.runInNewContext(importSource + '\nimportPlaylists', {
     isInvidiousPlaylistsExport: () => false,
     isLibreTubePlaylistsExport: () => false,
+    isRecord,
     ...playlistPreferences,
     ...importScope,
     allPlaylists: { value: [] },
@@ -142,6 +146,7 @@ test('playlist import stops without writing when the profile changes while thumb
   const run = vm.runInNewContext(`${source.slice(source.indexOf('const PROFILE_CHANGED_MESSAGE'), source.indexOf('async function importNewPipeBackup()'))}\n${importSource}\nimportPlaylists`, {
     isInvidiousPlaylistsExport: () => false,
     isLibreTubePlaylistsExport: () => false,
+    isRecord,
     ...playlistPreferences,
     getDataScope: () => profileChanged ? 'other' : null,
     store: { getters: { getActiveDataScope: null }, dispatch: async (action, payload) => writes.push({ action, payload }) },

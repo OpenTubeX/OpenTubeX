@@ -58,7 +58,6 @@ import {
   canHaveOwnSettings,
   changedProfileSettingEditTimeIds,
   collectProfileSettings,
-  isPlainObject,
   isProfileSettingsId,
   ownSettingsOf,
   planProfileSettingsOf,
@@ -72,6 +71,7 @@ import {
   syncedProfileSettingsOf,
   withReplacedSettings,
 } from '../../../profileSettings.js'
+import { isPlainObject } from '../../../sharedUtils.js'
 export { sharedSettingValue } from '../../../profileSettings.js'
 export { NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
 

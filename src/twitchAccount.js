@@ -1,5 +1,6 @@
 // @ts-check
 import { parseChannel } from './twitchFollows.js'
+import { withRequestTimeout } from './sharedUtils.js'
 
 /**
  * Twitch's TV app, the client whose sign-in works with a code entered on
@@ -91,14 +92,6 @@ function isNumericId(id) {
 }
 
 /**
- * @param {AbortSignal} [signal]
- */
-function withTimeout(signal) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  return signal ? AbortSignal.any([signal, timeout]) : timeout
-}
-
-/**
  * @param {Fetcher} fetcher
  * @param {string} path
  * @param {Record<string, string>} form
@@ -111,7 +104,7 @@ async function postForm(fetcher, path, form, signal) {
     referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(form).toString(),
-    signal: withTimeout(signal)
+    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
   })
 }
 
@@ -182,7 +175,7 @@ async function getHelix(fetcher, accessToken, path, signal) {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     headers: { 'Client-Id': TWITCH_TV_CLIENT_ID, Authorization: `Bearer ${accessToken}` },
-    signal: withTimeout(signal)
+    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
   })
   if (response.status === 401) throw new TwitchUnauthorizedError()
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
@@ -202,7 +195,7 @@ export async function validateTwitchToken(fetcher, accessToken, signal) {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     headers: { Authorization: `OAuth ${accessToken}` },
-    signal: withTimeout(signal)
+    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
   })
   if (response.status === 401) throw new TwitchUnauthorizedError()
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
@@ -279,7 +272,7 @@ export async function postGql(fetcher, accessToken, query, variables, signal) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({ query, variables }),
-    signal: withTimeout(signal)
+    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
   })
   if (response.status === 401) throw new TwitchUnauthorizedError()
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
@@ -368,7 +361,7 @@ export async function sendTwitchMinuteWatched(fetcher, userId, broadcast, signal
     referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ data: btoa(String.fromCharCode(...json)) }).toString(),
-    signal: withTimeout(signal)
+    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
   })
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
 }

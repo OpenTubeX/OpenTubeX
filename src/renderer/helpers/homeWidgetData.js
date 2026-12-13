@@ -1,9 +1,9 @@
 import { isDownloadPlaybackSupported, isPlayableDownloadFile } from './downloadPlayback.js'
 import { localDateKey } from './digitalWellbeing.js'
+import { isVideoId } from '../../sharedUtils.js'
 
 export const HOME_WIDGET_VIDEO_LIMIT = 4
 export const WATCH_TIME_WIDGET_DAYS = 7
-const VIDEO_ID = /^[\w-]{11}$/
 // `settings` pages open in the settings window instead of a route.
 const PAGES = {
   search: null,
@@ -36,7 +36,7 @@ export function getHomeWidgetPage(url) {
  */
 export function createContinueWatchingWidgetVideos(entries, getThumbnailUrl) {
   return entries
-    .filter(entry => VIDEO_ID.test(entry.videoId ?? ''))
+    .filter(entry => isVideoId(entry.videoId))
     .slice(0, HOME_WIDGET_VIDEO_LIMIT)
     .map(entry => {
       const lengthSeconds = Number(entry.lengthSeconds)

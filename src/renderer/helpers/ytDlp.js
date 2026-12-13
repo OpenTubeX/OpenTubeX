@@ -16,6 +16,7 @@ import { isLiteBuild } from './ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
 import { removeDownloadNotifications } from './notificationHistory'
 import { registerPluginOnce as registerPlugin } from './capacitorPlugins'
+import { isVideoId } from '../../sharedUtils'
 
 const native = process.env.IS_CAPACITOR ? registerPlugin('YtDlp') : null
 
@@ -214,7 +215,7 @@ const capacitor = {
     }
   },
   async ytDlpGetHistoryMetadata(videoId) {
-    if (!/^[\w-]{11}$/.test(videoId)) return null
+    if (!isVideoId(videoId)) return null
     try {
       return await extract([...historyRepairYtDlpArguments(), `https://www.youtube.com/watch?v=${videoId}`], true)
     } catch (error) {
@@ -222,7 +223,7 @@ const capacitor = {
     }
   },
   async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false) {
-    const isYouTubeVideo = /^[\w-]{11}$/.test(videoId)
+    const isYouTubeVideo = isVideoId(videoId)
     if (!isYouTubeVideo) {
       try {
         const url = new URL(videoId)
@@ -325,7 +326,7 @@ const capacitor = {
   async ytDlpGetRecommendations(currentVideoId) {
     try {
       const info = await extract(['--flat-playlist', '--playlist-end', '30', '--dump-single-json', 'https://www.youtube.com/feed/recommended'], true)
-      return (info.entries ?? []).filter(entry => /^[\w-]{11}$/.test(entry.id) && entry.id !== currentVideoId).map(entry => ({
+      return (info.entries ?? []).filter(entry => isVideoId(entry.id) && entry.id !== currentVideoId).map(entry => ({
         type: 'video',
         videoId: entry.id,
         title: entry.title || entry.id,

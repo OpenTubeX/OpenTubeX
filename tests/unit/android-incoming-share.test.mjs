@@ -5,6 +5,7 @@ import { compileFunction } from 'node:vm'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 import { extractSharedMediaLink, extractSharedYoutubeLink } from '../../src/renderer/helpers/sharedYoutubeLink.js'
 import { parseHistoryRepairPlayer } from '../../src/historyRepair.js'
+import { isVideoId } from '../../src/sharedUtils.js'
 
 const app = readFileSync('src/renderer/App.vue', 'utf8')
 const component = readFileSync('src/renderer/components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue', 'utf8')
@@ -85,8 +86,8 @@ function shareHandler(dispatch, { ytDlp = true } = {}) {
   const toasts = []
   const errors = []
   const store = { dispatch: async (action, ...args) => action === 'hideSettingsWindow' ? undefined : dispatch(action, ...args), getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' } }
-  const { share, open } = compileFunction(`let sharedYoutubeLinkId = 0\n${handler}\nreturn { share: handleSharedText, open: openSharedYoutubeLink }`, ['sharedYoutubeLink', 'store', 'loadSharedLinkParsers', 'supportsYtDlp', 'openExternalMedia', 'showToast', 't', 'handleYoutubeLink', 'console'])(
-    state, store, async () => ({ extractSharedYoutubeLink, extractSharedMediaLink }), ytDlp, url => externalMedia.push(url), toast => toasts.push(toast), key => key, url => opened.push(url), { error: (...args) => errors.push(args) }
+  const { share, open } = compileFunction(`let sharedYoutubeLinkId = 0\n${handler}\nreturn { share: handleSharedText, open: openSharedYoutubeLink }`, ['sharedYoutubeLink', 'store', 'loadSharedLinkParsers', 'supportsYtDlp', 'openExternalMedia', 'showToast', 't', 'handleYoutubeLink', 'console', 'isVideoId'])(
+    state, store, async () => ({ extractSharedYoutubeLink, extractSharedMediaLink }), ytDlp, url => externalMedia.push(url), toast => toasts.push(toast), key => key, url => opened.push(url), { error: (...args) => errors.push(args) }, isVideoId
   )
   return { state, opened, externalMedia, toasts, errors, share, open }
 }

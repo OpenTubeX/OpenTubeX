@@ -528,7 +528,8 @@ import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { ID_REGEX, isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
+import { isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
+import { isVideoId } from '../../../sharedUtils.js'
 
 const props = defineProps({
   videoId: { type: String, default: '' },
@@ -777,7 +778,7 @@ const loadingSizes = computed(() => canEstimate.value && lookup.value?.pending)
 watch([() => props.videoId, canEstimate], async ([id, enabled]) => {
   if (lookup.value?.id === id) return
   lookup.value = null
-  if (!enabled || props.externalUrl || !ID_REGEX.test(id)) return
+  if (!enabled || props.externalUrl || !isVideoId(id)) return
 
   const request = { id, pending: true }
   lookup.value = request

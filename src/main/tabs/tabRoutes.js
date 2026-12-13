@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import { getFixedInternalRouteTitle, getRouteDerivedTitle } from '../../internalRoutes.js'
+import { isVideoId } from '../../sharedUtils.js'
 
 const MAX_PERSISTED_NAV_HISTORY_ENTRIES = 25
 
@@ -127,36 +128,28 @@ export function getVideoIdFromUrl(url) {
 
   const route = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
   const appVideoId = route.match(/^\/watch\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-  if (isValidVideoId(appVideoId)) {
+  if (isVideoId(appVideoId)) {
     return appVideoId
   }
 
   const directVideoId = parsed.searchParams.get('v')
-  if (isValidVideoId(directVideoId)) {
+  if (isVideoId(directVideoId)) {
     return directVideoId
   }
 
   const pathVideoId = parsed.pathname.match(/^\/(?:shorts|embed|live)\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-  if (isValidVideoId(pathVideoId)) {
+  if (isVideoId(pathVideoId)) {
     return pathVideoId
   }
 
   if (parsed.hostname === 'youtu.be') {
     const shortUrlVideoId = parsed.pathname.match(/^\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-    if (isValidVideoId(shortUrlVideoId)) {
+    if (isVideoId(shortUrlVideoId)) {
       return shortUrlVideoId
     }
   }
 
   return null
-}
-
-/**
- * @param {unknown} value
- * @returns {boolean}
- */
-function isValidVideoId(value) {
-  return typeof value === 'string' && /^[\w-]{11}$/.test(value)
 }
 
 /**

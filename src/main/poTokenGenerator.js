@@ -4,7 +4,7 @@ import { join } from 'path'
 
 import { isAttestedPoToken, mintAttestedPoToken } from './attestedPoToken'
 import { disableSpellChecker } from './spellChecker'
-import { withTimeout } from './promiseTimeout'
+import { withTimeout } from '../sharedUtils'
 
 // #region queue
 

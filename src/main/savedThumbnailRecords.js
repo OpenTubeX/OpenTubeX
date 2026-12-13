@@ -2,8 +2,8 @@
 import { readFile } from 'node:fs/promises'
 
 import { writeFileAtomic } from './writeFileAtomic.js'
+import { isVideoId } from '../sharedUtils.js'
 
-const VIDEO_ID_REGEX = /^[\w-]{11}$/
 const MAX_RECORDED_THUMBNAILS = 10_000
 
 /** @typedef {Map<string, { path: string, savedAt: number }>} SavedThumbnailRecords */
@@ -79,7 +79,7 @@ async function readRecords(recordPath) {
   }
   try {
     for (const [videoId, record] of Object.entries(JSON.parse(contents))) {
-      if (VIDEO_ID_REGEX.test(videoId) && typeof record?.path === 'string') {
+      if (isVideoId(videoId) && typeof record?.path === 'string') {
         records.set(videoId, { path: record.path, savedAt: Number(record.savedAt) || 0 })
       }
     }

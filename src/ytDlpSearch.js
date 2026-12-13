@@ -1,3 +1,5 @@
+import { isVideoId } from './sharedUtils.js'
+
 const SEARCH_PAGE_SIZE = 20
 const MAX_SEARCH_PAGES = 100
 
@@ -33,7 +35,7 @@ export function normalizeYtDlpSearchResults(info, page = 1) {
     if (entry.ie_key === 'YoutubeTab' && /^[\w-]+$/.test(entry.id)) {
       return [{ type: 'playlist', dataSource: 'local', playlistId: entry.id, title: entry.title, channelName: entry.channel ?? entry.uploader ?? '', channelId: entry.channel_id ?? '', thumbnail, videoCount: entry.playlist_count ?? undefined }]
     }
-    if (!/^[\w-]{11}$/.test(entry.id)) return []
+    if (!isVideoId(entry.id)) return []
     return [{
       type: 'video',
       videoId: entry.id,
