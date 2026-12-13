@@ -340,9 +340,14 @@ for (const action of ['chapter', 'timeline', 'first timeline', 'mouse timeline',
         const video = component.proxy.$el.querySelector('video')
         window.firstPlaybackPosition = null
         window.mouseTimelineTarget = null
-        video.addEventListener('playing', () => {
-          if (!video.paused) window.firstPlaybackPosition = video.currentTime
-        }, { once: true })
+        // A seek bar value set without a pointer pauses the video briefly, and
+        // a 'playing' event queued before that pause still fires while paused.
+        const recordPlayback = () => {
+          if (video.paused) return
+          window.firstPlaybackPosition = video.currentTime
+          video.removeEventListener('playing', recordPlayback)
+        }
+        video.addEventListener('playing', recordPlayback)
         video.addEventListener(action.endsWith('before data') ? 'loadedmetadata' : 'loadeddata', () => {
           if (action.startsWith('paused')) window.startupMediaPause()
           if (action === 'chapter') {
