@@ -4,17 +4,19 @@
 const GLIDE_DURATION = 200
 // For the arrows that a pointer uses
 const PAGE_FRACTION = 0.8
-/** The animations, which finishTvRowGlides() ends. */
-const GLIDE_ID = 'tvRowGlide'
+/**
+ * The running glides, which finishTvRowGlides() ends. Listing the document's
+ * animations instead would update the style of the whole page on every press.
+ * @type {Set<Animation>}
+ */
+const glides = new Set()
 
 /**
  * Spatial navigation measures where items are, which a running glide would
  * move. The next press therefore ends it first.
  */
 export function finishTvRowGlides() {
-  for (const animation of document.getAnimations()) {
-    if (animation.id === GLIDE_ID) animation.finish()
-  }
+  for (const animation of glides) animation.finish()
 }
 
 /**
@@ -24,11 +26,21 @@ export function finishTvRowGlides() {
  */
 export function attachTvRowScroll(viewport, onEnds) {
   let lastScrollLeft = viewport.scrollLeft
+  /** @type {{ start: boolean, end: boolean } | null} */
+  let ends = null
 
+  // Only changes, as every press scrolls the row and its owner would render
+  // all of its items again.
   function reportEnds() {
+    // A hidden row has no size to tell.
+    if (viewport.clientWidth === 0) return
     // Right-to-left rows scroll to negative offsets.
     const offset = Math.abs(viewport.scrollLeft)
-    onEnds?.({ start: offset < 1, end: offset >= viewport.scrollWidth - viewport.clientWidth - 1 })
+    const start = offset < 1
+    const end = offset >= viewport.scrollWidth - viewport.clientWidth - 1
+    if (ends?.start === start && ends.end === end) return
+    ends = { start, end }
+    onEnds?.(ends)
   }
 
   function glide() {
@@ -37,13 +49,16 @@ export function attachTvRowScroll(viewport, onEnds) {
     lastScrollLeft = viewport.scrollLeft
     if (delta === 0 || document.documentElement.dataset.reducedMotion === 'reduce') return
     for (const child of viewport.children) {
-      child.animate([{ translate: `${delta}px 0` }, { translate: '0 0' }], {
+      const animation = child.animate([{ translate: `${delta}px 0` }, { translate: '0 0' }], {
         duration: GLIDE_DURATION,
         easing: 'cubic-bezier(0.2, 0, 0, 1)',
         // Presses in quick succession add up instead of jumping.
         composite: 'add',
-        id: GLIDE_ID,
       })
+      glides.add(animation)
+      const forget = () => glides.delete(animation)
+      animation.addEventListener('finish', forget)
+      animation.addEventListener('cancel', forget)
     }
   }
 

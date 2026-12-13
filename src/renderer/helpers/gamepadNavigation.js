@@ -398,6 +398,26 @@ export function initializeRemoteNavigation({ onNavigate }) {
    * @type {{ element: HTMLElement, held: boolean, menuOpened: boolean } | null}
    */
   let press = null
+  /**
+   * Whether the focus moved since the last frame. A held key repeats faster
+   * than slow TV boxes move the focus and render it, so those repeats would
+   * queue up and keep moving the focus long after the key was released.
+   */
+  let moveAwaitsFrame = false
+
+  /**
+   * @param {KeyboardEvent} event
+   * @param {'up' | 'down' | 'left' | 'right'} direction
+   * @returns {boolean} whether the remote's navigation took the key
+   */
+  function moveWithRemote(event, direction) {
+    if (event.repeat && moveAwaitsFrame) return true
+    onNavigate()
+    if (!moveGamepadFocus(direction, { remote: true })) return false
+    moveAwaitsFrame = true
+    requestAnimationFrame(() => { moveAwaitsFrame = false })
+    return true
+  }
 
   /** Holding the D-pad's center opens the menu that a long press opens on touchscreens. */
   function openHeldMenu() {
@@ -430,8 +450,7 @@ export function initializeRemoteNavigation({ onNavigate }) {
     const focused = document.activeElement
     if (direction !== undefined) {
       if (usesArrowKey(focused, direction)) return
-      onNavigate()
-      if (moveGamepadFocus(direction, { remote: true })) {
+      if (moveWithRemote(event, direction)) {
         event.preventDefault()
       }
       return
@@ -479,8 +498,7 @@ export function initializeRemoteNavigation({ onNavigate }) {
     }
     event.preventDefault()
     event.stopPropagation()
-    onNavigate()
-    moveGamepadFocus(direction, { remote: true })
+    moveWithRemote(event, direction)
   }
 
   window.addEventListener('focusin', rememberPageFocus)
@@ -942,8 +960,15 @@ export function deactivateActiveRangeInput() {
 function getFocusableElements(navigationRootOverride = null) {
   const navigationRoot = navigationRootOverride ?? getNavigationRoot()
 
+  // Every press checks the whole page, so the checks that read no layout come first.
   const elements = Array.from(navigationRoot.querySelectorAll(FOCUSABLE_SELECTOR)).filter(element => {
-    if (!(element instanceof HTMLElement) || !isVisible(element)) {
+    if (!(element instanceof HTMLElement)) {
+      return false
+    }
+    if (element.tabIndex < 0 &&
+      element.getAttribute('role') !== 'tab' &&
+      !element.matches('.tabBar .tab[role="button"]') &&
+      !element.matches(VIDEO_SELECTOR)) {
       return false
     }
     if (element.matches(':disabled, [aria-disabled="true"]')) {
@@ -954,10 +979,7 @@ function getFocusableElements(navigationRootOverride = null) {
       return false
     }
 
-    return element.tabIndex >= 0 ||
-      element.getAttribute('role') === 'tab' ||
-      element.matches('.tabBar .tab[role="button"]') ||
-      element.matches(VIDEO_SELECTOR)
+    return isVisible(element)
   })
   return isTvLayout() ? keepOneStopPerListItem(elements) : elements
 }
