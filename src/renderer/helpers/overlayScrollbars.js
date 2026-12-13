@@ -942,9 +942,10 @@ function isSkipped(element) {
 export function restoreOverlayScrollTop(element, scrollTop, contentElement = null) {
   if (isSkipped(element)) return
   let targetScrollTop = scrollTop
+  // The document element, not the body, scrolls the page.
+  const isPage = element === document.body
+  const scrollElement = isPage ? document.documentElement : element
   if (contentElement !== null) {
-    const isPage = element === document.body
-    const scrollElement = isPage ? document.documentElement : element
     const maximumScrollTop = getMaximumOverlayScrollTop(
       scrollElement,
       contentElement,
@@ -952,9 +953,9 @@ export function restoreOverlayScrollTop(element, scrollTop, contentElement = nul
     )
     if (targetScrollTop > maximumScrollTop) targetScrollTop = maximumScrollTop
   }
-  element.scrollTop = targetScrollTop
+  scrollElement.scrollTop = targetScrollTop
   const instance = instances.get(element)
-  instance?.syncScrollPosition(true)
+  if (!isPage) instance?.syncScrollPosition(true)
   instance?.update()
 }
 

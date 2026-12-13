@@ -206,6 +206,7 @@ export function useHomeRecommendations(visible) {
     // History can change while ranking yields to the event loop.
     ranked.value = [...kept, ...result.map(item => ({ ...item.video, recommendationReason: item.reason }))]
       .filter(video => !store.getters.getHistoryCacheById[video.videoId])
+    return true
   }
   function nextVisibilityChange() {
     if (!store.getters.getHideUpcomingPremieres) return Infinity
@@ -218,7 +219,7 @@ export function useHomeRecommendations(visible) {
     return next
   }
 
-  /** @returns {Promise<true | undefined>} true once new candidates were requested and ranked, not after a cancellation */
+  /** @returns {Promise<true | undefined>} true once new candidates were requested and their ranking published, not after a cancellation */
   async function refresh(useCache = false, append = false) {
     cancelRequest()
     const requestGeneration = generation
@@ -313,7 +314,8 @@ export function useHomeRecommendations(visible) {
     candidates = mergeRecommendationCandidates([...candidates, ...result.videos]).slice(0, 1600)
     const visibilityChange = nextVisibilityChange()
     // Loading more appends below the shown cards instead of reshuffling them.
-    await rerank(learned, append ? ranked.value : [])
+    // A newer ranking, such as after changing Discovery, replaces this one.
+    const published = await rerank(learned, append ? ranked.value : [])
     if (generation !== requestGeneration) return
     initialized = true
     hasError.value = result.failedSources > 0
@@ -334,7 +336,7 @@ export function useHomeRecommendations(visible) {
         nextVisibilityChange: visibilityChange,
       }
     }
-    return true
+    return published
     async function withFallback(local, invidious, signal) {
       signal.throwIfAborted()
       const { result } = await requestWithFallback({
