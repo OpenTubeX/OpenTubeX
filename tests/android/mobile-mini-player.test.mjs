@@ -210,6 +210,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
   if (cpuThrottleRate > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: cpuThrottleRate })
   let settings
   let savedHistory
+  let savedQueue
   let watch
   const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', ...args], { encoding: 'utf8', timeout: ADB_TIMEOUT }).trim()
   const rotates = Boolean(process.env.ANDROID_SERIAL)
@@ -224,6 +225,15 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
   let failure
   try {
     await page.locator('.profileTrigger').waitFor()
+    // An earlier script's queue can outlive the app's restart. A queued video
+    // adds a Next button and plays when the fixture ends, so take the queue out
+    // without saving that.
+    savedQueue = await page.evaluate(() => {
+      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const queue = store.getters.getWatchQueue
+      store.commit('setWatchQueue', [])
+      return queue
+    })
     settings = await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const values = {
@@ -776,14 +786,18 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
         await expect.poll(() => player.locator('.mobileMiniBarDetails').evaluate(element => getComputedStyle(element).translate)).toBe('0px')
         assert.deepEqual(await page.evaluate(() => window.miniBarSkips), ['next'])
       } finally {
-        await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('clearWatchQueue'))
+        await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setWatchQueue', []))
       }
       await expect(player).toHaveClass(/scrollMiniPlayer/)
       await expect.poll(() => player.locator('.mobileMiniBarDetails').evaluate(element => getComputedStyle(element).translate)).toBe('0px')
       // The bar ignores clicks right after a swipe, which a touch would send.
-      // toPass retries forever without a timeout of its own.
+      // toPass retries forever without a timeout of its own. A busy device can
+      // take over a second to restore after a click that landed, and the
+      // restored player has no return button left to click.
       await expect(async () => {
-        await player.locator('.mobileMiniBarReturn').click({ timeout: 10000 })
+        if (await player.evaluate(element => element.classList.contains('scrollMiniPlayer'))) {
+          await player.locator('.mobileMiniBarReturn').click({ timeout: 10000 })
+        }
         await expect(player).not.toHaveClass(/scrollMiniPlayer/, { timeout: 1000 })
       }).toPass({ timeout: 60000 }).catch(error => rethrowWithAndroidState(error, page, 'mobile-mini-player-return', () => {
         const element = document.querySelector('.ftVideoPlayer')
@@ -1318,7 +1332,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
       }
     } finally {
       await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] }).catch(() => {})
-      await page.evaluate(async ({ settings, originalRoute, compactOnly, seekingOnly, savedHistory }) => {
+      await page.evaluate(async ({ settings, originalRoute, compactOnly, seekingOnly, savedHistory, savedQueue }) => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
         // Wait for the saved settings, as the next script restarts the app.
         const saving = []
@@ -1330,6 +1344,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
           store.commit('setHistoryCacheSorted', savedHistory)
           store.commit('setHistoryCacheById', Object.fromEntries(savedHistory.map(item => [item.videoId, item])))
         }
+        if (savedQueue) store.commit('setWatchQueue', savedQueue)
         if ((compactOnly || seekingOnly) && settings) {
           store.dispatch('hideSettingsWindow')
           saving.push(store.dispatch('updatePhoneMiniPlayerControls', settings.PhoneMiniPlayerControls))
@@ -1349,7 +1364,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
         document.querySelector('#mini-player-test-style')?.remove()
         document.querySelector('#mini-player-test-spacer')?.remove()
         await Promise.allSettled(saving)
-      }, { settings, originalRoute, compactOnly, seekingOnly, savedHistory }).catch(keepFailure)
+      }, { settings, originalRoute, compactOnly, seekingOnly, savedHistory, savedQueue }).catch(keepFailure)
     }
     await watch?.dispose().catch(keepFailure)
     await session.detach().catch(keepFailure)

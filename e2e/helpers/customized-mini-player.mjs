@@ -7,7 +7,7 @@ const setControls = (page, controls) => page.evaluate(controls => {
 }, controls)
 
 const DEFAULT_CONTROLS = ['title', 'previous', 'rewind', 'playPause', 'forward', 'next']
-// Without a playlist, the bar leaves out the previous and next buttons.
+// Without a playlist or queue, the bar leaves out the previous and next buttons.
 const LAYOUTS = {
   compact: { controls: ['title', 'playPause'], height: 64, buttons: 1, title: true },
   untitled: { controls: ['rewind', 'playPause', 'forward'], height: 64, buttons: 3, title: false },

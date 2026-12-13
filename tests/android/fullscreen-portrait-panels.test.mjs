@@ -17,7 +17,7 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
   const originalRoute = await page.evaluate(() => location.hash)
   let settings
   let watch
-  let addedQueueIds = []
+  let savedQueue = null
   try {
     await page.reload()
     await page.locator('.profileTrigger').waitFor()
@@ -65,15 +65,19 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
     await player.evaluate(element => element.requestFullscreen())
     await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
     assert.equal(await page.evaluate(() => matchMedia('(orientation: portrait)').matches), true)
-    addedQueueIds = await watch.evaluate(component => {
+    // Set the queue without saving it. WebView commits localStorage about a
+    // second after a write, so the next script's restart of the app can drop
+    // the cleanup's removal and bring these items back for later scripts.
+    savedQueue = await watch.evaluate(component => {
       const store = component.proxy.$store
-      const previousIds = new Set(store.getters.getWatchQueue.map(item => item.queueItemId))
-      for (let index = 0; index < 30; index++) {
-        component.proxy.$store.commit('addVideoToWatchQueue', {
-          video: { videoId: `portrait${String(index).padStart(3, '0')}`, title: `Offline queue item ${index + 1}`, author: 'Audio library' }
-        })
-      }
-      return store.getters.getWatchQueue.filter(item => !previousIds.has(item.queueItemId)).map(item => item.queueItemId)
+      const saved = store.getters.getWatchQueue
+      store.commit('setWatchQueue', [...saved, ...Array.from({ length: 30 }, (_, index) => ({
+        videoId: `portrait${String(index).padStart(3, '0')}`,
+        title: `Offline queue item ${index + 1}`,
+        author: 'Audio library',
+        queueItemId: `portrait-queue-item-${index}`,
+      }))])
+      return saved
     })
     await watch.evaluate(component => component.proxy.$refs.player.setFullscreenQueue(true))
     const sheet = player.locator('.fullscreenDockSheet[open]')
@@ -108,16 +112,16 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
       assert.equal(await page.evaluate(() => !!document.fullscreenElement), true)
     }
   } finally {
-    await page.evaluate(async ({ settings, originalRoute, addedQueueIds }) => {
+    await page.evaluate(async ({ settings, originalRoute, savedQueue }) => {
       if (document.fullscreenElement) await document.exitFullscreen()
       document.querySelectorAll('.ftVideoPlayer video').forEach(video => video.pause())
       window.__androidTestNetwork?.restore()
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      for (const id of addedQueueIds) store.commit('removeVideoFromWatchQueue', id)
+      if (savedQueue) store.commit('setWatchQueue', savedQueue)
       for (const [key, value] of Object.entries(settings ?? {})) store.commit('set' + key, value)
       document.querySelector('#audio-tap-test-style')?.remove()
       location.hash = originalRoute
-    }, { settings, originalRoute, addedQueueIds })
+    }, { settings, originalRoute, savedQueue })
     await watch?.dispose()
     await session.detach()
     await browser.close()
