@@ -1800,8 +1800,15 @@ function rememberScrollPosition() {
   }
 }
 
+/**
+ * Whether the list follows the playing video belongs to the position, so a
+ * layout that was scrolled away from it offers the jump again when restored.
+ *
+ * @returns {{ index: number, offset: number, following: boolean } | null}
+ */
 function getScrollPosition() {
-  return lastScrollPosition ?? measureScrollPosition()
+  const position = lastScrollPosition ?? measureScrollPosition()
+  return position && { ...position, following: followingCurrentVideo.value }
 }
 
 function measureScrollPosition() {
@@ -1821,8 +1828,10 @@ function measureScrollPosition() {
   return { index: low, offset: rows[low].offsetTop - scrollTop }
 }
 
-/** @param {{ index: number, offset: number }} position */
+/** @param {{ index: number, offset: number, following: boolean }} position */
 function restoreScrollPosition(position) {
+  // Before the offset, which can depend on the room kept for the jump button.
+  followingCurrentVideo.value = position.following
   nextTick(() => {
     requestAnimationFrame(() => {
       const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
