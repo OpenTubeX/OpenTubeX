@@ -129,21 +129,34 @@ const peerTubeSearchServerText = ref(savedPeerTubeSearchServer.value)
 const peerTubeSearchServerInvalid = computed(() =>
   peerTubeSearchServerText.value.trim() !== '' && peerTubeSearchServer(peerTubeSearchServerText.value) === null)
 
-// Shows a server that another window or a synced device saved
+/** The server the latest running save writes, or null when none runs */
+let pendingPeerTubeSearchServer = null
+
+// Shows a server that another window or a synced device saved. While this
+// field saves, the field already shows its server or newer text.
 watch(savedPeerTubeSearchServer, (server) => {
+  if (pendingPeerTubeSearchServer !== null) return
   if ((peerTubeSearchServer(peerTubeSearchServerText.value) ?? '') !== server) peerTubeSearchServerText.value = server
 })
 
 /**
  * Saves the host of a valid address, and the default for an empty field, and
- * shows the host.
+ * shows the host. A failed save shows the saved server again.
  */
 function savePeerTubeSearchServer() {
   const text = peerTubeSearchServerText.value
   const server = text.trim() === '' ? '' : peerTubeSearchServer(text)
   if (server === null) return
   peerTubeSearchServerText.value = server
-  if (server !== savedPeerTubeSearchServer.value) store.dispatch('updatePeerTubeSearchServer', server)
+  // Compares with a running save, so changing back to the saved server
+  // before it finishes still saves
+  if (server === (pendingPeerTubeSearchServer ?? savedPeerTubeSearchServer.value)) return
+  pendingPeerTubeSearchServer = server
+  store.dispatch('updatePeerTubeSearchServer', server).then((saved) => {
+    if (pendingPeerTubeSearchServer !== server) return
+    pendingPeerTubeSearchServer = null
+    if (!saved && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
+  })
 }
 
 // Closing Settings while typing removes the field without a change event
