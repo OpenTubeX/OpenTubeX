@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="root"
     class="linearProgress"
     :class="{ indeterminate, flat }"
     role="progressbar"
@@ -8,7 +9,10 @@
     aria-valuemax="100"
     :style="{ '--progress-fraction': percent / 100 }"
   >
-    <div class="linearProgressActive">
+    <div
+      v-if="onScreen"
+      class="linearProgressActive"
+    >
       <div class="linearProgressWindow">
         <div class="linearProgressWave" />
       </div>
@@ -18,7 +22,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import { useOnScreen } from '../../composables/useOnScreen'
 
 const props = defineProps({
   /** Percent from 0 to 100, ignored while indeterminate */
@@ -38,6 +43,8 @@ const props = defineProps({
 })
 
 const percent = computed(() => Math.min(100, Math.max(0, props.value || 0)))
+// Its wave would keep running once it left the screen, see useOnScreen.
+const onScreen = useOnScreen(useTemplateRef('root'))
 </script>
 
 <style scoped src="./FtLinearProgress.css" />

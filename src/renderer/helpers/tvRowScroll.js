@@ -4,17 +4,19 @@
 const GLIDE_DURATION = 200
 // For the arrows that a pointer uses
 const PAGE_FRACTION = 0.8
-/** The animations, which finishTvRowGlides() ends. */
-const GLIDE_ID = 'tvRowGlide'
+/**
+ * The running glides, which finishTvRowGlides() ends. Listing the document's
+ * animations instead would update the style of the whole page on every press.
+ * @type {Set<Animation>}
+ */
+const glides = new Set()
 
 /**
  * Spatial navigation measures where items are, which a running glide would
  * move. The next press therefore ends it first.
  */
 export function finishTvRowGlides() {
-  for (const animation of document.getAnimations()) {
-    if (animation.id === GLIDE_ID) animation.finish()
-  }
+  for (const animation of glides) animation.finish()
 }
 
 /**
@@ -24,26 +26,41 @@ export function finishTvRowGlides() {
  */
 export function attachTvRowScroll(viewport, onEnds) {
   let lastScrollLeft = viewport.scrollLeft
+  /** @type {{ start: boolean, end: boolean } | null} */
+  let ends = null
 
-  function reportEnds() {
+  // Scrolling reports only changes, as every press scrolls the row and its
+  // owner would render all of its items again. New items and sizes report
+  // even unchanged ends, as the owner may have more items to show at the end.
+  function reportEnds(always = false) {
+    // A hidden row has no size to tell.
+    if (viewport.clientWidth === 0) return
     // Right-to-left rows scroll to negative offsets.
     const offset = Math.abs(viewport.scrollLeft)
-    onEnds?.({ start: offset < 1, end: offset >= viewport.scrollWidth - viewport.clientWidth - 1 })
+    const start = offset < 1
+    const end = offset >= viewport.scrollWidth - viewport.clientWidth - 1
+    const changed = ends?.start !== start || ends.end !== end
+    if (!changed && !always) return
+    if (changed) ends = { start, end }
+    onEnds?.(ends)
   }
 
   function glide() {
-    reportEnds()
+    reportEnds(false)
     const delta = viewport.scrollLeft - lastScrollLeft
     lastScrollLeft = viewport.scrollLeft
     if (delta === 0 || document.documentElement.dataset.reducedMotion === 'reduce') return
     for (const child of viewport.children) {
-      child.animate([{ translate: `${delta}px 0` }, { translate: '0 0' }], {
+      const animation = child.animate([{ translate: `${delta}px 0` }, { translate: '0 0' }], {
         duration: GLIDE_DURATION,
         easing: 'cubic-bezier(0.2, 0, 0, 1)',
         // Presses in quick succession add up instead of jumping.
         composite: 'add',
-        id: GLIDE_ID,
       })
+      glides.add(animation)
+      const forget = () => glides.delete(animation)
+      animation.addEventListener('finish', forget)
+      animation.addEventListener('cancel', forget)
     }
   }
 
@@ -61,7 +78,7 @@ export function attachTvRowScroll(viewport, onEnds) {
 
   viewport.addEventListener('scroll', glide, { passive: true })
   viewport.addEventListener('wheel', wheel, { passive: false })
-  const resizeObserver = new ResizeObserver(reportEnds)
+  const resizeObserver = new ResizeObserver(() => reportEnds(true))
   resizeObserver.observe(viewport)
   return {
     page(direction) {
@@ -69,7 +86,7 @@ export function attachTvRowScroll(viewport, onEnds) {
       viewport.scrollLeft += direction * (rtl ? -1 : 1) * viewport.clientWidth * PAGE_FRACTION
     },
     // New items can widen the row without resizing it.
-    refresh: reportEnds,
+    refresh: () => reportEnds(true),
     dispose() {
       resizeObserver.disconnect()
       viewport.removeEventListener('scroll', glide)

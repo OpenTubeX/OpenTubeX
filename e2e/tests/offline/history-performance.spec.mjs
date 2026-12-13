@@ -153,4 +153,13 @@ test('the loader waiting below the list does not animate while offscreen', { tag
   // Its shape morph can't run on the compositor, so while it animates, the
   // page restyles on every display refresh.
   await expect.poll(() => loader.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+
+  // Nor once it scrolled away after it showed, such as when the next page loaded below it.
+  const items = page.locator('.autoGrid > *')
+  const count = await items.count()
+  await loader.scrollIntoViewIfNeeded()
+  await expect.poll(() => items.count()).toBeGreaterThan(count)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(loader).not.toBeInViewport()
+  await expect.poll(() => loader.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
 })
