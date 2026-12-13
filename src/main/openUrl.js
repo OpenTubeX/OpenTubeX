@@ -280,6 +280,11 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
    * @param {{ reuseEmptyRootTab?: boolean }} options
    */
   async function openUrlInTab(tabManager, url, options) {
+    // Otherwise the window's session restore can activate its saved tab after
+    // this one, and that tab plays instead of the link's video.
+    await tabManager.initialTabsCreated
+    if (tabManager.browserWindow.isDestroyed()) return
+
     const directOpenUrl = getDirectOpenUrl(url, rootAppUrl)
     if (directOpenUrl) {
       await tabManager.createTabWithPreference({

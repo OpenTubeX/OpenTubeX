@@ -2499,7 +2499,7 @@ function runApp() {
     newWindow.webContents.ipc.once(IpcChannels.STARTUP_SPLASH_READY, showWindow)
 
     // Initialize tabs - try to restore session or create initial tab
-    const initializeTabs = async () => {
+    const createInitialTabs = async () => {
       // Restore tabs from the pre-loaded session data if one was passed in
       // (the startup flow loads every window's session up-front so that each
       // window gets its own data).
@@ -2520,6 +2520,14 @@ function runApp() {
           await tabManager.createTabWithPreference({ makeActive: true, ...(incognito && { isIncognito: true }) })
         }
       }
+    }
+    const initialTabsCreated = createInitialTabs()
+    // A link opened while these tabs are created waits for them, so the
+    // restored active tab does not take over from the link's tab.
+    tabManager.initialTabsCreated = initialTabsCreated.catch(() => {})
+
+    const initializeTabs = async () => {
+      await initialTabsCreated
 
       // Load the shared Vue shell exactly once. Logical tab routes are projected
       // by the renderer after it reconciles the main-owned metadata.
