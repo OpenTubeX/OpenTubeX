@@ -32,22 +32,15 @@
           :select-names="captionLocaleNames"
           :select-values="captionLocaleValues"
           :is-locale-selector="true"
-          @change="updatePreferredCaptionLocale"
+          @change="preferredCaptionLocale = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="enableCaptionTranslations"
         :title="t('Settings.Player Settings.Caption Appearance.Auto-select Translated Captions')"
         :tooltip="t('Tooltips.Player Settings.Auto-select Translated Captions')"
         :icon="['fas', 'language']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Caption Appearance.Auto-select Translated Captions')"
-          hide-label
-          :default-value="enableCaptionTranslations"
-          setting-key="enableCaptionTranslations"
-          @change="updateEnableCaptionTranslations"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <h4 class="groupTitle">
       {{ t('Settings.Player Settings.Caption Appearance.Caption Appearance') }}
@@ -109,10 +102,10 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import { settingsSubpageKey } from '../../FtSettingsSubpage/settingsSubpage'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
 import {
   areCaptionSettingsDefault,
@@ -141,6 +134,7 @@ import {
   YOUTUBE_CAPTION_LANGUAGE_FALLBACK_NAMES,
 } from '../../../helpers/player/youtubeCaptionLanguages'
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 
 const { t, locale } = useI18n()
 const settingsWindow = inject(settingsSubpageKey, null)
@@ -285,8 +279,7 @@ const styleControls = computed(() => [
       values: control.options.map(option => String(option.value ?? '')),
     }))
 
-const enableCaptionTranslations = computed(() => store.getters.getEnableCaptionTranslations)
-const preferredCaptionLocale = computed(() => store.getters.getPreferredCaptionLocale)
+const preferredCaptionLocale = useSetting('preferredCaptionLocale')
 const captionLocaleOptions = computed(() => {
   const displayNames = new Intl.DisplayNames([locale.value, 'en'], {
     type: 'language',
@@ -370,16 +363,6 @@ function isCaptionSettingChanged(setting) {
  */
 function resetCaptionSetting(setting) {
   updateCaptionSetting(setting, DEFAULT_CAPTION_SETTINGS[setting])
-}
-
-/** @param {string} value */
-function updatePreferredCaptionLocale(value) {
-  store.dispatch('updatePreferredCaptionLocale', value)
-}
-
-/** @param {boolean} value */
-function updateEnableCaptionTranslations(value) {
-  store.dispatch('updateEnableCaptionTranslations', value)
 }
 
 function resetCaptionSettings() {

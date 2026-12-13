@@ -262,7 +262,7 @@
               :max-value="MAX_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB"
               :step="1"
               value-extension=" MB"
-              @change="updateYtDlpPlaybackCacheMaxEntrySize"
+              @change="store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', $event)"
             />
           </template>
           <FtButton
@@ -297,7 +297,7 @@
             compact
             :default-value="enableVideoMetadataCache"
             setting-key="enableVideoMetadataCache"
-            @change="updateEnableVideoMetadataCache"
+            @change="enableVideoMetadataCache = $event"
           />
         </template>
         <FtButton
@@ -444,6 +444,7 @@ import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { invalidateAllYtDlpPlaybackSources } from '../../../helpers/player/ytDlpPlayback'
 import { showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 
 const { locale, t } = useI18n()
 const USING_ELECTRON = !!process.env.IS_ELECTRON
@@ -475,10 +476,6 @@ const ytDlpPlaybackCacheMaxEntrySize = computed(() => (
 const downloadFolderLocation = computed(() => (
   store.getters.getYtDlpDownloadFolderPath || t('Settings.Storage Settings.Selected Download Folders')
 ))
-
-function updateYtDlpPlaybackCacheMaxEntrySize(value) {
-  return store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', value)
-}
 
 function sumSizeText(...keys) {
   if (!hasLoadedUsage.value) return t('Settings.Storage Settings.Calculating')
@@ -696,8 +693,7 @@ function formatChartPercentage(bytes, total) {
   return share < 0.001 ? `<${format.format(0.001)}` : format.format(share)
 }
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const enableVideoMetadataCache = computed(() => store.getters.getEnableVideoMetadataCache)
+const enableVideoMetadataCache = useSetting('enableVideoMetadataCache')
 const profileList = computed(() => store.getters.getProfileList)
 
 const cleanupPrompt = computed(() => {
@@ -1009,10 +1005,6 @@ async function removeSubscriptionsAndProfiles() {
   }))
   await requireCleanupSuccess(cleanupResults.every(Boolean))
   if (!hasSeparateProfiles) await requireCleanupSuccess(store.dispatch('clearSubscriptionsCache'))
-}
-
-function updateEnableVideoMetadataCache(value) {
-  store.dispatch('updateEnableVideoMetadataCache', value)
 }
 
 function openDownloads() {

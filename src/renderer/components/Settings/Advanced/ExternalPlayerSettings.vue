@@ -16,37 +16,23 @@
           setting-key="externalPlayer"
           :select-names="externalPlayerNames"
           :select-values="externalPlayerValues"
-          @change="updateExternalPlayer"
+          @change="externalPlayer = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="externalPlayer !== ''"
+        setting="externalPlayerIgnoreWarnings"
         :description="$t('Tooltips.External Player Settings.Ignore Warnings')"
         :title="$t('Settings.External Player Settings.Ignore Unsupported Action Warnings')"
         :icon="['fas', 'triangle-exclamation']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.External Player Settings.Ignore Unsupported Action Warnings')"
-          hide-label
-          :default-value="externalPlayerIgnoreWarnings"
-          setting-key="externalPlayerIgnoreWarnings"
-          @change="updateExternalPlayerIgnoreWarnings"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="externalPlayer !== ''"
+        setting="externalPlayerIgnoreDefaultArgs"
         :tooltip="$t('Tooltips.External Player Settings.Ignore Default Arguments')"
         :title="$t('Settings.External Player Settings.Ignore Default Arguments')"
         :icon="['fas', 'terminal']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.External Player Settings.Ignore Default Arguments')"
-          hide-label
-          :default-value="externalPlayerIgnoreDefaultArgs"
-          setting-key="externalPlayerIgnoreDefaultArgs"
-          @change="updateExternalPlayerIgnoreDefaultArgs"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <template
       v-if="externalPlayer !== ''"
@@ -87,17 +73,17 @@ import { useI18n } from 'vue-i18n'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtPathPicker from '../../FtPathPicker/FtPathPicker.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 
 const { t } = useI18n()
 
-/** @type {import('vue').ComputedRef<string>} */
-const externalPlayer = computed(() => store.getters.getExternalPlayer)
+const externalPlayer = useSetting('externalPlayer')
 
 /** @type {import('vue').ComputedRef<string[]>} */
 const externalPlayerNames = computed(() => {
@@ -117,12 +103,6 @@ const externalPlayerExecutable = computed(() => store.getters.getExternalPlayerE
 /** @type {import('vue').ComputedRef<string>} */
 const defaultExecutable = computed(() => store.getters.getExternalPlayerCmdArguments[externalPlayer.value]?.defaultExecutable ?? '')
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const externalPlayerIgnoreWarnings = computed(() => store.getters.getExternalPlayerIgnoreWarnings)
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const externalPlayerIgnoreDefaultArgs = computed(() => store.getters.getExternalPlayerIgnoreDefaultArgs)
-
 /** @type {import('vue').ComputedRef<string[]>} */
 const externalPlayerCustomArgs = computed(() => JSON.parse(store.getters.getExternalPlayerCustomArgs))
 
@@ -141,27 +121,6 @@ const externalPlayerCustomArgsTooltip = computed(() => {
 
   return tooltip
 })
-
-/**
- * @param {string} value
- */
-function updateExternalPlayer(value) {
-  store.dispatch('updateExternalPlayer', value)
-}
-
-/**
- * @param {boolean} value
- */
-function updateExternalPlayerIgnoreWarnings(value) {
-  store.dispatch('updateExternalPlayerIgnoreWarnings', value)
-}
-
-/**
- * @param {boolean} value
- */
-function updateExternalPlayerIgnoreDefaultArgs(value) {
-  store.dispatch('updateExternalPlayerIgnoreDefaultArgs', value)
-}
 
 function chooseExternalPlayerExecutable() {
   window.ftElectron.chooseExecutable('externalPlayerExecutable')

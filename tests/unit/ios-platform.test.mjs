@@ -104,9 +104,7 @@ test('iOS ignores imported silence skipping preferences while other platforms re
     }
   }
   // Both switches share the Skip Silence settings row, which iOS leaves out.
-  const row = [...settings.matchAll(/<FtSettingsRow\s[\s\S]*?<\/FtSettingsRow>/g)]
-    .map(([template]) => template)
-    .find(template => template.includes('setting-key="showSkipSilenceButton"'))
+  const row = settings.match(/<FtSettingSwitchRow\s[^>]*?setting="showSkipSilenceButton"[^>]*?>[\s\S]*?<\/FtSettingSwitchRow>/)?.[0]
   assert.ok(row)
   const render = compile(`<div>${row}</div>`)
   for (const ios of [true, false]) {
@@ -116,13 +114,11 @@ test('iOS ignores imported silence skipping preferences while other platforms re
         IS_IOS: ios,
         t: key => key,
         showSkipSilenceButton: true,
-        enableSkipSilenceByDefault: false,
-        updateShowSkipSilenceButton() {},
-        updateEnableSkipSilenceByDefault() {}
+        enableSkipSilenceByDefault: false
       })
     })
-    app.component('FtSettingsRow', {
-      setup: (_props, { slots }) => () => h('div', [slots.default?.(), slots.details?.()])
+    app.component('FtSettingSwitchRow', {
+      setup: (_props, { attrs, slots }) => () => h('div', [h('span', { 'data-setting-key': attrs.setting }), slots.details?.()])
     })
     app.component('FtToggleSwitch', {
       setup: (_props, { attrs }) => () => h('span', { 'data-setting-key': attrs['setting-key'] })

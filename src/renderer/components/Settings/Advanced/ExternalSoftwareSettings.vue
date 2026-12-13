@@ -25,7 +25,7 @@
             :select-names="sourceNames"
             :select-values="SOURCE_VALUES"
             :tooltip="t('Tooltips.External Software Settings.yt-dlp Source')"
-            @change="updateYtDlpSource"
+            @change="store.dispatch('updateYtDlpSource', $event)"
           />
           <FtSelect
             v-if="!IS_IOS && ytDlpSource === 'managed'"
@@ -37,7 +37,7 @@
             :select-values="CHANNEL_VALUES"
             :tooltip="t('Tooltips.External Software Settings.yt-dlp Channel')"
             :icon="['fas', 'download']"
-            @change="updateYtDlpChannel"
+            @change="ytDlpChannel = $event"
           />
           <FtPathPicker
             v-else-if="!IS_IOS"
@@ -121,7 +121,7 @@
             :select-names="sourceNames"
             :select-values="SOURCE_VALUES"
             :tooltip="t('Tooltips.External Software Settings.FFmpeg Source')"
-            @change="updateYtDlpFfmpegSource"
+            @change="store.dispatch('updateYtDlpFfmpegSource', $event)"
           />
           <FtPathPicker
             v-if="ytDlpFfmpegSource === 'system'"
@@ -231,7 +231,7 @@
         :select-values="UPDATE_MODE_VALUES"
         :tooltip="t('Tooltips.External Software Settings.Managed Tool Updates')"
         :icon="['fas', 'arrows-rotate']"
-        @change="updateExternalSoftwareUpdateMode"
+        @change="externalSoftwareUpdateMode = $event"
       />
     </div>
     <!-- extra wrapper, as the section adds inline padding to direct div children,
@@ -297,7 +297,7 @@
           :disabled="ytDlpInfo === null || !ytDlpInfo.available"
           :tooltip="t('Tooltips.External Software Settings.Browser for Cookies')"
           :icon="['fas', 'globe']"
-          @change="updateYtDlpPlaybackCookiesBrowser"
+          @change="ytDlpPlaybackCookiesBrowser = $event"
         />
       </div>
     </FtFlexBox>
@@ -364,6 +364,7 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 
 import { showToast } from '../../../helpers/utils'
 import { YT_DLP_COOKIE_USES } from '../../../../ytDlpCookieUses'
@@ -398,12 +399,11 @@ const authenticationModeNames = computed(() => [
   ...(!IS_CAPACITOR ? [t('Settings.External Software Settings.Cookie Sources.Browser')] : [])
 ])
 
-/** @type {import('vue').ComputedRef<'system' | 'managed'>} */
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+/** @type {import('vue').ComputedRef<'system' | 'managed'>} */
 const ytDlpSource = computed(() => IS_CAPACITOR ? 'managed' : store.getters.getYtDlpSource)
 
-/** @type {import('vue').ComputedRef<'stable' | 'nightly' | 'master'>} */
-const ytDlpChannel = computed(() => store.getters.getYtDlpChannel)
+const ytDlpChannel = useSetting('ytDlpChannel')
 
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpPath = computed(() => store.getters.getYtDlpPath)
@@ -414,8 +414,7 @@ const ytDlpPlaybackAuthMode = computed(() => IS_CAPACITOR && store.getters.getYt
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpPlaybackCookiesPath = computed(() => store.getters.getYtDlpPlaybackCookiesPath)
 
-/** @type {import('vue').ComputedRef<string>} */
-const ytDlpPlaybackCookiesBrowser = computed(() => store.getters.getYtDlpPlaybackCookiesBrowser)
+const ytDlpPlaybackCookiesBrowser = useSetting('ytDlpPlaybackCookiesBrowser')
 
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpPlaybackCookiesBrowserProfile = computed(() => store.getters.getYtDlpPlaybackCookiesBrowserProfile)
@@ -435,8 +434,7 @@ const ytDlpFfmpegSource = computed(() => IS_CAPACITOR ? 'managed' : store.getter
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpFfmpegPath = computed(() => store.getters.getYtDlpFfmpegPath)
 
-/** @type {import('vue').ComputedRef<'automatic' | 'ask' | 'manual'>} */
-const externalSoftwareUpdateMode = computed(() => store.getters.getExternalSoftwareUpdateMode)
+const externalSoftwareUpdateMode = useSetting('externalSoftwareUpdateMode')
 
 /** @typedef {import('../../../../main/ytDlp').YtDlpBinaryInfo} BinaryInfo */
 /** @typedef {import('../../../../main/ytDlp').YtDlpInfo} YtDlpInfo */
@@ -660,31 +658,10 @@ watch([ytDlpPath, ytDlpFfmpegPath], () => {
 })
 
 /**
- * @param {'system' | 'managed'} value
- */
-function updateYtDlpSource(value) {
-  store.dispatch('updateYtDlpSource', value)
-}
-
-/**
- * @param {'stable' | 'nightly' | 'master'} value
- */
-function updateYtDlpChannel(value) {
-  store.dispatch('updateYtDlpChannel', value)
-}
-
-/**
  * @param {'none' | 'file' | 'browser'} value
  */
 function updateYtDlpPlaybackAuthMode(value) {
   store.dispatch('updateYtDlpPlaybackAuthMode', value)
-}
-
-/**
- * @param {string} value
- */
-function updateYtDlpPlaybackCookiesBrowser(value) {
-  store.dispatch('updateYtDlpPlaybackCookiesBrowser', value)
 }
 
 const browserProfileInvalid = ref(false)
@@ -697,20 +674,6 @@ watch(ytDlpPlaybackCookiesBrowserProfile, () => { browserProfileInvalid.value = 
 function updateYtDlpPlaybackCookiesBrowserProfile(value) {
   browserProfileInvalid.value = !isBrowserProfileName(value)
   if (!browserProfileInvalid.value) store.dispatch('updateYtDlpPlaybackCookiesBrowserProfile', value)
-}
-
-/**
- * @param {'system' | 'managed'} value
- */
-function updateYtDlpFfmpegSource(value) {
-  store.dispatch('updateYtDlpFfmpegSource', value)
-}
-
-/**
- * @param {'automatic' | 'ask' | 'manual'} value
- */
-function updateExternalSoftwareUpdateMode(value) {
-  store.dispatch('updateExternalSoftwareUpdateMode', value)
 }
 
 /**

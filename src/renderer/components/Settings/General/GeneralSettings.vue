@@ -5,20 +5,13 @@
     :icon="['fas', 'clone']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="IS_CAPACITOR"
+        setting="enableMobileTabs"
         :description="t('Tooltips.General Settings.Enable Tabs')"
         :title="t('Settings.General Settings.Enable Tabs')"
         :icon="['fas', 'horizontal-tabs']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Enable Tabs')"
-          hide-label
-          :default-value="store.getters.getEnableMobileTabs"
-          setting-key="enableMobileTabs"
-          @change="store.dispatch('updateEnableMobileTabs', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         :title="t('Settings.General Settings.Default Landing Page')"
         :icon="['fas', 'location-dot']"
@@ -31,7 +24,7 @@
           :select-names="defaultPageNames"
           :select-values="defaultPageValues"
           :option-icons="defaultPageIcons"
-          @change="updateLandingPage"
+          @change="landingPage = $event"
         />
       </FtSettingsRow>
       <template v-if="USING_ELECTRON || IS_CAPACITOR">
@@ -47,7 +40,7 @@
             setting-key="startupBehavior"
             :select-names="startupBehaviorNames"
             :select-values="STARTUP_BEHAVIOR_VALUES"
-            @change="updateStartupBehavior"
+            @change="startupBehavior = $event"
           />
         </FtSettingsRow>
         <FtSettingsRow
@@ -62,7 +55,7 @@
             setting-key="newTabPosition"
             :select-names="newTabPositionNames"
             :select-values="NEW_TAB_POSITION_VALUES"
-            @change="updateNewTabPosition"
+            @change="newTabPosition = $event"
           />
         </FtSettingsRow>
         <FtSettingsRow
@@ -77,51 +70,30 @@
             setting-key="tabCloseFocus"
             :select-names="tabCloseFocusNames"
             :select-values="TAB_CLOSE_FOCUS_VALUES"
-            @change="updateTabCloseFocus"
+            @change="tabCloseFocus = $event"
           />
         </FtSettingsRow>
       </template>
       <template v-if="USING_ELECTRON">
-        <FtSettingsRow
+        <FtSettingSwitchRow
           v-if="store.getters.getTabsEnabled"
+          setting="switchToNewTabs"
           :description="t('Tooltips.General Settings.Switch to New Tabs')"
           :title="t('Settings.General Settings.Switch to New Tabs')"
           :icon="['fas', 'arrow-up-right-from-square']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Switch to New Tabs')"
-            hide-label
-            :default-value="store.getters.getSwitchToNewTabs"
-            setting-key="switchToNewTabs"
-            @change="store.dispatch('updateSwitchToNewTabs', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
+          setting="openDeepLinksInNewWindow"
           :description="t('Tooltips.General Settings.Open Deep Links In New Window')"
           :title="t('Settings.General Settings.Open Deep Links In New Window')"
           :icon="['fas', 'up-right-from-square']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Open Deep Links In New Window')"
-            hide-label
-            :default-value="openDeepLinksInNewWindow"
-            setting-key="openDeepLinksInNewWindow"
-            @change="updateOpenDeepLinksInNewWindow"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
+          setting="closeWindowWithLastTab"
           :description="t('Tooltips.General Settings.Close Window With Last Tab')"
           :title="t('Settings.General Settings.Close Window With Last Tab')"
           :icon="['fas', 'rectangle-xmark']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Close Window With Last Tab')"
-            hide-label
-            :default-value="store.getters.getCloseWindowWithLastTab"
-            setting-key="closeWindowWithLastTab"
-            @change="store.dispatch('updateCloseWindowWithLastTab', $event)"
-          />
-        </FtSettingsRow>
+        />
       </template>
     </div>
     <FtRelatedSettings topic="tabBehavior" />
@@ -144,23 +116,16 @@
           :select-names="localeNames"
           :select-values="LOCALE_VALUES"
           :is-locale-selector="true"
-          @change="updateCurrentLocale"
+          @change="currentLocale = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="useAITranslationCompletions"
         :description="t('Tooltips.General Settings.Use AI Translation Completions')"
         :title="t('Settings.General Settings.Use AI Translation Completions')"
         :icon="['fas', 'robot']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Use AI Translation Completions')"
-          hide-label
-          :default-value="useAITranslationCompletions"
-          setting-key="useAITranslationCompletions"
-          :disabled="aiTranslationCompletionsDisabled"
-          @change="updateUseAITranslationCompletions"
-        />
-      </FtSettingsRow>
+        :disabled="aiTranslationCompletionsDisabled"
+      />
       <FtSettingsRow
         v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback)"
         :description="t('Tooltips.General Settings.Content Language')"
@@ -174,7 +139,7 @@
           setting-key="contentLanguage"
           :select-names="contentLanguageNames"
           :select-values="contentLanguageValues"
-          @change="updateContentLanguage"
+          @change="contentLanguage = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -190,7 +155,7 @@
           setting-key="avoidTranslation"
           :select-names="avoidTranslationNames"
           :select-values="AVOID_TRANSLATION_VALUES"
-          @change="updateAvoidTranslation"
+          @change="avoidTranslation = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -222,7 +187,7 @@
           setting-key="region"
           :select-names="regionNames"
           :select-values="regionValues"
-          @change="updateRegion"
+          @change="region = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -236,7 +201,7 @@
           setting-key="dateFormat"
           :select-names="dateFormatNames"
           :select-values="DATE_FORMAT_OPTIONS"
-          @change="updateDateFormat"
+          @change="store.dispatch('updateDateFormat', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -250,7 +215,7 @@
           setting-key="timeFormat"
           :select-names="timeFormatNames"
           :select-values="TIME_FORMAT_OPTIONS"
-          @change="updateTimeFormat"
+          @change="store.dispatch('updateTimeFormat', $event)"
         />
       </FtSettingsRow>
     </div>
@@ -299,73 +264,38 @@
           @reset="resetSystemTray"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="USING_ELECTRON && IS_WINDOWS"
+        setting="showTaskbarMediaButtons"
         :title="t('Settings.General Settings.Taskbar Media Buttons')"
         :icon="['fas', 'circle-play']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Taskbar Media Buttons')"
-          hide-label
-          :default-value="store.getters.getShowTaskbarMediaButtons"
-          setting-key="showTaskbarMediaButtons"
-          @change="store.dispatch('updateShowTaskbarMediaButtons', $event)"
-        />
-      </FtSettingsRow>
+      />
       <!-- Self-hosted servers are updated by their admin -->
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="!IS_SELF_HOSTED"
+        setting="checkForUpdates"
         :title="t('Settings.General Settings.Check for Updates')"
         :icon="['fas', 'arrows-rotate']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Check for Updates')"
-          hide-label
-          :default-value="checkForUpdates"
-          setting-key="checkForUpdates"
-          @change="updateCheckForUpdates"
-        />
-      </FtSettingsRow>
+      />
       <template v-if="IS_CAPACITOR">
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="hapticFeedback"
           :title="t('Settings.General Settings.Haptic Feedback')"
           :icon="['fas', 'smartphone']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Haptic Feedback')"
-            hide-label
-            :default-value="store.getters.getHapticFeedback"
-            setting-key="hapticFeedback"
-            @change="store.dispatch('updateHapticFeedback', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
           v-if="!IS_IOS && store.getters.getHapticFeedback"
+          setting="hapticFeedbackIgnoresSystemSetting"
           :description="t('Tooltips.General Settings.Ignore System Haptics Setting')"
           :title="t('Settings.General Settings.Ignore System Haptics Setting')"
           :icon="['fas', 'smartphone']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Ignore System Haptics Setting')"
-            hide-label
-            :default-value="store.getters.getHapticFeedbackIgnoresSystemSetting"
-            setting-key="hapticFeedbackIgnoresSystemSetting"
-            @change="store.dispatch('updateHapticFeedbackIgnoresSystemSetting', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
           v-if="!IS_IOS"
+          setting="enablePullToRefresh"
           :title="t('Settings.General Settings.Swipe to refresh')"
           :icon="['fas', 'arrows-rotate']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Swipe to refresh')"
-            hide-label
-            :default-value="enablePullToRefresh"
-            setting-key="enablePullToRefresh"
-            @change="store.dispatch('updateEnablePullToRefresh', $event)"
-          />
-        </FtSettingsRow>
+        />
         <FtSettingsRow
           :description="t('Tooltips.General Settings.Share Menu Playlist')"
           :title="t('Settings.General Settings.Share Menu Playlist')"
@@ -391,32 +321,18 @@
     :icon="['fas', 'list']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="generalAutoLoadMorePaginatedItemsEnabled"
         :description="t('Settings.General Settings.Auto Load Next Page.Lists Tooltip')"
         :title="t('Settings.General Settings.Auto Load Next Page.Label')"
         :icon="['fas', 'arrow-down']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Auto Load Next Page.Label')"
-          hide-label
-          :default-value="generalAutoLoadMorePaginatedItemsEnabled"
-          setting-key="generalAutoLoadMorePaginatedItemsEnabled"
-          @change="updateGeneralAutoLoadMorePaginatedItemsEnabled"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="openProfileListFirst"
         :title="t('Settings.General Settings.Open Profile List First.Label')"
         :description="profileMenuDescription(store, t, { compact: true })"
         :icon="['fas', 'circle-user']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Open Profile List First.Label')"
-          hide-label
-          :default-value="store.getters.getOpenProfileListFirst"
-          setting-key="openProfileListFirst"
-          @change="store.dispatch('updateOpenProfileListFirst', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="!IS_CAPACITOR && !phoneLayout"
         :title="t('Settings.General Settings.Extra Thumbnail Action Button.Extra Thumbnail Action Button')"
@@ -430,7 +346,7 @@
           :select-names="extraThumbnailActionNames"
           :select-values="extraThumbnailActionValues"
           :option-icons="extraThumbnailActionIcons"
-          @change="updateExtraThumbnailAction"
+          @change="extraThumbnailAction = $event"
         />
       </FtSettingsRow>
       <template v-else>
@@ -497,13 +413,14 @@ import { useI18n } from 'vue-i18n'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
 import { profileMenuDescription } from '../../../helpers/profileSwitching'
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 import { localeTranslationPercentages } from '../../../i18n/index'
 import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGES } from '../../../helpers/content-language'
@@ -530,7 +447,6 @@ const IS_IOS = !!process.env.IS_IOS
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_WINDOWS = process.platform === 'win32'
 const phoneLayout = usePhoneLayout()
-const enablePullToRefresh = computed(() => store.getters.getEnablePullToRefresh)
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
 defineProps({
@@ -547,21 +463,11 @@ const { locale, t } = useI18n()
 // app initialization, before settings can mount, and is cached for every view.
 initializePlatformInfo()
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const checkForUpdates = computed(() => store.getters.getCheckForUpdates)
-
 // Favorites has its own entry in the share menu.
 const sharePlaylists = computed(() => store.getters.getAllPlaylists
   .filter(playlist => playlist._id !== 'favorites')
   .toSorted((a, b) => a.playlistName.localeCompare(b.playlistName, locale.value)))
 const sharePlaylistId = computed(() => getSharePlaylistId() ?? '')
-
-/**
- * @param {boolean} value
- */
-function updateCheckForUpdates(value) {
-  store.dispatch('updateCheckForUpdates', value)
-}
 
 const PLATFORM_IDS = PLATFORMS.map(platform => platform.id)
 const PLATFORM_NAMES = PLATFORMS.map(platform => platform.name)
@@ -633,18 +539,6 @@ function resetConfirmations() {
 const backendFallback = computed(() => store.getters.getBackendFallback)
 
 /** @type {import('vue').ComputedRef<boolean>} */
-const generalAutoLoadMorePaginatedItemsEnabled = computed(() => {
-  return store.getters.getGeneralAutoLoadMorePaginatedItemsEnabled
-})
-
-/**
- * @param {boolean} value
- */
-function updateGeneralAutoLoadMorePaginatedItemsEnabled(value) {
-  store.dispatch('updateGeneralAutoLoadMorePaginatedItemsEnabled', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
 const closedAppRefresh = computed(() => store.getters.getEnableClosedAppSubscriptionRefresh)
 const trayEnabled = computed(() => store.getters.getUseTrayIcon || closedAppRefresh.value)
 
@@ -695,30 +589,12 @@ function resetSystemTray() {
   }
 }
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const openDeepLinksInNewWindow = computed(() => store.getters.getOpenDeepLinksInNewWindow)
-
-/**
- * @param {boolean} value
- */
-function updateOpenDeepLinksInNewWindow(value) {
-  store.dispatch('updateOpenDeepLinksInNewWindow', value)
-}
-
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
 
 const { landingPageNames: defaultPageNames, landingPageValues: defaultPageValues, landingPageIcons: defaultPageIcons } = useLandingPageOptions()
 
-/** @type {import('vue').ComputedRef<'home' | 'subscriptions' | 'subscribedchannels' | 'popular' | 'userplaylists' | 'history' | 'trending' | 'stats'>} */
-const landingPage = computed(() => store.getters.getLandingPage)
-
-/**
- * @param {'home' | 'subscriptions' | 'subscribedChannels' | 'popular' | 'userPlaylists' | 'history' | 'trending'} value
- */
-function updateLandingPage(value) {
-  store.dispatch('updateLandingPage', value)
-}
+const landingPage = useSetting('landingPage')
 
 const thumbnailSwipeSides = computed(() => [{
   label: t('Settings.General Settings.Thumbnail Swipe Gestures.Left'),
@@ -740,15 +616,7 @@ const newTabPositionNames = computed(() => [
   t('Settings.General Settings.New Tab Position.After current tab in opened order')
 ])
 
-/** @type {import('vue').ComputedRef<'end' | 'afterCurrent' | 'afterCurrentInOrder'>} */
-const newTabPosition = computed(() => store.getters.getNewTabPosition)
-
-/**
- * @param {'end' | 'afterCurrent' | 'afterCurrentInOrder'} value
- */
-function updateNewTabPosition(value) {
-  store.dispatch('updateNewTabPosition', value)
-}
+const newTabPosition = useSetting('newTabPosition')
 
 const TAB_CLOSE_FOCUS_VALUES = ['lastActiveTab', 'nextTab', 'previousTab']
 
@@ -758,15 +626,7 @@ const tabCloseFocusNames = computed(() => [
   t('Settings.General Settings.Tab Close Focus.Previous tab in tab order')
 ])
 
-/** @type {import('vue').ComputedRef<'lastActiveTab' | 'previousTab' | 'nextTab'>} */
-const tabCloseFocus = computed(() => store.getters.getTabCloseFocus)
-
-/**
- * @param {'lastActiveTab' | 'previousTab' | 'nextTab'} value
- */
-function updateTabCloseFocus(value) {
-  store.dispatch('updateTabCloseFocus', value)
-}
+const tabCloseFocus = useSetting('tabCloseFocus')
 
 const STARTUP_BEHAVIOR_VALUES = ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'loadLandingPage', 'emptySession']
 
@@ -778,20 +638,11 @@ const startupBehaviorNames = computed(() => [
   t('Settings.General Settings.Startup Behavior.Start with an empty session')
 ])
 
-/** @type {import('vue').ComputedRef<'loadAllTabs' | 'restoreTabLoadState' | 'loadLastActiveTab' | 'loadLandingPage' | 'emptySession'>} */
-const startupBehavior = computed(() => store.getters.getStartupBehavior)
-
-/**
- * @param {'loadAllTabs' | 'restoreTabLoadState' | 'loadLastActiveTab' | 'loadLandingPage' | 'emptySession'} value
- */
-function updateStartupBehavior(value) {
-  store.dispatch('updateStartupBehavior', value)
-}
+const startupBehavior = useSetting('startupBehavior')
 
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
 
-/** @type {import('vue').ComputedRef<'' | 'history' | 'markAsFullySeen' | 'markAsSeen' | 'playNext' | 'addToQueue' | 'openBackgroundTab' | 'copyYoutube' | 'openYoutube' | 'download'>} */
-const extraThumbnailAction = computed(() => store.getters.getExtraThumbnailAction)
+const extraThumbnailAction = useSetting('extraThumbnailAction')
 
 const effectiveExtraThumbnailAction = computed(() => (
   extraThumbnailActionValues.value.includes(extraThumbnailAction.value)
@@ -815,13 +666,6 @@ const extraThumbnailActions = computed(() => [
 const extraThumbnailActionValues = computed(() => extraThumbnailActions.value.map(([value]) => value))
 const extraThumbnailActionNames = computed(() => extraThumbnailActions.value.map(([, name]) => name))
 const extraThumbnailActionIcons = computed(() => extraThumbnailActions.value.map(([, , icon]) => icon))
-
-/**
- * @param {'' | 'history' | 'markAsFullySeen' | 'markAsSeen' | 'playNext' | 'addToQueue' | 'openBackgroundTab' | 'copyYoutube' | 'openYoutube' | 'download'} value
- */
-function updateExtraThumbnailAction(value) {
-  store.dispatch('updateExtraThumbnailAction', value)
-}
 
 const thumbnailSwipeActions = computed(() => [
   ['disabled', t('Settings.Player Settings.Swipe Gestures.Disabled')],
@@ -864,24 +708,13 @@ const localeNames = computed(() => [
   ...process.env.LOCALE_NAMES.map((name, index) => `${name} (${localeTranslationPercentages.value[index]}%)`)
 ])
 
-/** @type {import('vue').ComputedRef<string>} */
-const currentLocale = computed(() => store.getters.getCurrentLocale)
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const useAITranslationCompletions = computed(() => store.getters.getUseAITranslationCompletions)
+const currentLocale = useSetting('currentLocale')
 
 const aiTranslationCompletionsDisabled = computed(() => {
   const selectedLocale = currentLocale.value === 'system' ? locale.value : currentLocale.value
   const localeIndex = allLocales.indexOf(selectedLocale)
   return localeTranslationPercentages.value[localeIndex] === 100
 })
-
-/**
- * @param {string} value
- */
-function updateCurrentLocale(value) {
-  store.dispatch('updateCurrentLocale', value)
-}
 
 /** @type {import('vue').ComputedRef<string>} */
 const dateFormat = computed(() => normalizeDateFormat(store.getters.getDateFormat))
@@ -890,11 +723,6 @@ const dateFormatNames = computed(() => [
   `${t('Settings.General Settings.Language Default')} (${formatDate(new Date(), locale.value, 'locale')})`,
   ...DATE_FORMAT_OPTIONS.slice(1),
 ])
-
-/** @param {string} value */
-function updateDateFormat(value) {
-  store.dispatch('updateDateFormat', value)
-}
 
 /** @type {import('vue').ComputedRef<string>} */
 const timeFormat = computed(() => normalizeTimeFormat(store.getters.getTimeFormat))
@@ -910,16 +738,6 @@ const timeFormatNames = computed(() => {
   ]
 })
 
-/** @param {string} value */
-function updateTimeFormat(value) {
-  store.dispatch('updateTimeFormat', value)
-}
-
-/** @param {boolean} value */
-function updateUseAITranslationCompletions(value) {
-  store.dispatch('updateUseAITranslationCompletions', value)
-}
-
 const NOTIFICATION_MODE_VALUES = ['both', 'system', 'off']
 
 const notificationModeNames = computed(() => [
@@ -928,8 +746,7 @@ const notificationModeNames = computed(() => [
   t('Settings.General Settings.Notifications.Off')
 ])
 
-/** @type {import('vue').ComputedRef<string>} */
-const contentLanguage = computed(() => store.getters.getContentLanguage)
+const contentLanguage = useSetting('contentLanguage')
 
 /**
  * The app language, then YouTube's languages sorted by their names in the app language
@@ -953,20 +770,7 @@ const contentLanguageOptions = computed(() => {
 const contentLanguageValues = computed(() => contentLanguageOptions.value.map(option => option.value))
 const contentLanguageNames = computed(() => contentLanguageOptions.value.map(option => option.name))
 
-/** @param {string} value */
-function updateContentLanguage(value) {
-  store.dispatch('updateContentLanguage', value)
-}
-
-/** @type {import('vue').ComputedRef<'disabled' | 'watch_only' | 'entire_app'>} */
-const avoidTranslation = computed(() => store.getters.getAvoidTranslation)
-
-/**
- * @param {'disabled' | 'watch_only' | 'entire_app'} value
- */
-function updateAvoidTranslation(value) {
-  store.dispatch('updateAvoidTranslation', value)
-}
+const avoidTranslation = useSetting('avoidTranslation')
 
 const AVOID_TRANSLATION_VALUES = ['disabled', 'watch_only', 'entire_app']
 
@@ -991,15 +795,8 @@ const regionValues = computed(() => store.getters.getRegionValues)
 
 const regionDataLoaded = computed(() => regionValues.value.length > 0)
 
-/** @type {import('vue').ComputedRef<string>} */
-const region = computed(() => store.getters.getRegion)
+const region = useSetting('region')
 
-/**
- * @param {string} value
- */
-function updateRegion(value) {
-  store.dispatch('updateRegion', value)
-}
 </script>
 
 <style scoped src="./GeneralSettings.css" />

@@ -4,19 +4,12 @@
     :icon="['fas', 'memory']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="autoUnloadTabs"
         :description="t('Settings.Tab Unloading.Automatic unloading help')"
         :title="t('Settings.Tab Unloading.Automatically unload tabs')"
         :icon="['fas', 'memory']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Tab Unloading.Automatically unload tabs')"
-          hide-label
-          :default-value="store.getters.getAutoUnloadTabs"
-          setting-key="autoUnloadTabs"
-          @change="store.dispatch('updateAutoUnloadTabs', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="store.getters.getAutoUnloadTabs"
         :description="t('Settings.Tab Unloading.Memory threshold help')"
@@ -56,9 +49,9 @@
 import { useI18n } from 'vue-i18n'
 import store from '../../../store/index'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 
 const { t } = useI18n()
 </script>

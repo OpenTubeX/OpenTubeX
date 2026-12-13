@@ -4,19 +4,12 @@
     :icon="['fas', 'thumbs-down']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="useReturnYouTubeDislikes"
         :title="$t('Settings.Return YouTube Dislike Settings.Enable Return YouTube Dislike')"
         :description="$t('Settings.Return YouTube Dislike Settings.Enable Return YouTube Dislike Description')"
         :icon="['fas', 'thumbs-down']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Return YouTube Dislike Settings.Enable Return YouTube Dislike')"
-          hide-label
-          :default-value="useReturnYoutubeDislikes"
-          setting-key="useReturnYouTubeDislikes"
-          @change="handleUpdateUseReturnYoutubeDislike"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <FtAdvancedSettings
       v-if="useReturnYoutubeDislikes"
@@ -42,9 +35,8 @@
 <script setup>
 import { computed } from 'vue'
 
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
@@ -59,13 +51,6 @@ const useReturnYoutubeDislikes = computed(() => store.getters.getUseReturnYouTub
 const returnYoutubeDislikesUrl = computed(() => store.getters.getReturnYouTubeDislikesUrl)
 
 const returnYoutubeDislikesInstances = getRYDInstances()
-
-/**
- * @param {boolean} value
- */
-function handleUpdateUseReturnYoutubeDislike(value) {
-  store.dispatch('updateUseReturnYouTubeDislikes', value)
-}
 
 /**
  * @param {string} value

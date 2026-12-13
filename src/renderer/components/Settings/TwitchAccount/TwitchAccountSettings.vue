@@ -30,32 +30,18 @@
         </div>
       </div>
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="twitchAccountSyncFollows"
           :description="t('Tooltips.Twitch Account Settings.Sync Follows')"
           :title="t('Settings.Twitch Account Settings.Sync Follows')"
           :icon="['fas', 'subscriptions']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.Twitch Account Settings.Sync Follows')"
-            hide-label
-            :default-value="syncFollows"
-            setting-key="twitchAccountSyncFollows"
-            @change="store.dispatch('updateTwitchAccountSyncFollows', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
+          setting="twitchAccountEarnChannelPoints"
           :description="t('Tooltips.Twitch Account Settings.Earn Channel Points')"
           :title="t('Settings.Twitch Account Settings.Earn Channel Points')"
           :icon="['fas', 'coins']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.Twitch Account Settings.Earn Channel Points')"
-            hide-label
-            :default-value="earnChannelPoints"
-            setting-key="twitchAccountEarnChannelPoints"
-            @change="store.dispatch('updateTwitchAccountEarnChannelPoints', $event)"
-          />
-        </FtSettingsRow>
+        />
       </div>
       <FtFlexBox>
         <FtButton
@@ -103,9 +89,8 @@ import DeviceSignInPrompt from '../Accounts/DeviceSignInPrompt.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtRetryImage from '../../FtRetryImage.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../../store/index'
 import { showToast } from '../../../helpers/utils'
@@ -122,7 +107,6 @@ const { t } = useI18n()
 
 const account = computed(() => getTwitchAccount())
 const syncFollows = computed(() => store.getters.getTwitchAccountSyncFollows)
-const earnChannelPoints = computed(() => store.getters.getTwitchAccountEarnChannelPoints)
 const signInOpen = ref(false)
 const syncing = ref(false)
 

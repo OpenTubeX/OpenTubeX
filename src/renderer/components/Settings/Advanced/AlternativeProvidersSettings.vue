@@ -16,23 +16,16 @@
           setting-key="backendPreference"
           :select-names="backendNames"
           :select-values="BACKEND_VALUES"
-          @change="updateBackendPreference"
+          @change="backendPreference = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="SUPPORTS_LOCAL_API"
+        setting="backendFallback"
         :title="t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure')"
         :tooltip="t('Tooltips.General Settings.Fallback to Non-Preferred Backend on Failure')"
         :icon="['fas', 'right-left']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure')"
-          hide-label
-          :default-value="backendFallback"
-          setting-key="backendFallback"
-          @change="updateBackendFallback"
-        />
-      </FtSettingsRow>
+      />
       <template v-if="supportsYtDlp">
         <FtSettingsRow
           :title="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
@@ -47,22 +40,15 @@
             setting-key="videoPlaybackEngine"
             :select-names="playbackEngineNames"
             :select-values="PLAYBACK_ENGINE_VALUES"
-            @change="updateVideoPlaybackEngine"
+            @change="videoPlaybackEngine = $event"
           />
         </FtSettingsRow>
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="playbackEngineFallback"
           :title="t('Settings.General Settings.Automatically switch stream extraction methods')"
           :description="t('Tooltips.General Settings.Automatically switch stream extraction methods')"
           :icon="['fas', 'arrows-rotate']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Automatically switch stream extraction methods')"
-            hide-label
-            :default-value="store.getters.getPlaybackEngineFallback"
-            setting-key="playbackEngineFallback"
-            @change="store.dispatch('updatePlaybackEngineFallback', $event)"
-          />
-        </FtSettingsRow>
+        />
       </template>
       <template v-if="SUPPORTS_LOCAL_API">
         <FtSettingsRow
@@ -80,19 +66,12 @@
             @change="store.dispatch('updateBuiltInStreams', $event)"
           />
         </FtSettingsRow>
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="alwaysUseBackupMediaServer"
           :title="t('Settings.General Settings.Always Use Backup Media Server')"
           :tooltip="t('Tooltips.General Settings.Always Use Backup Media Server')"
           :icon="['fas', 'network-wired']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.General Settings.Always Use Backup Media Server')"
-            hide-label
-            :default-value="store.getters.getAlwaysUseBackupMediaServer"
-            setting-key="alwaysUseBackupMediaServer"
-            @change="store.dispatch('updateAlwaysUseBackupMediaServer', $event)"
-          />
-        </FtSettingsRow>
+        />
       </template>
       <FtSettingsRow
         :title="t('Settings.General Settings.Preferred Video Codec')"
@@ -121,23 +100,16 @@
           hide-label
           :default-value="showProxyVideosAsDisabled ? false : proxyVideos"
           setting-key="proxyVideos"
-          @change="updateProxyVideos"
+          @change="proxyVideos = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="backendPreference === 'yattee'"
+        setting="yatteeProxyVideos"
         :title="t('Settings.General Settings.Yattee Server.Proxy Videos')"
         :tooltip="t('Tooltips.General Settings.Proxy Videos Through Yattee Server')"
         :icon="['fas', 'shield-halved']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Yattee Server.Proxy Videos')"
-          hide-label
-          :default-value="yatteeProxyVideos"
-          setting-key="yatteeProxyVideos"
-          @change="updateYatteeProxyVideos"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <p
       v-if="SHOW_LOCAL_API_EXTENSION_HINT"
@@ -289,6 +261,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtInput from '../../FtInput/FtInput.vue'
@@ -297,6 +270,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 
 import { debounce, randomArrayItem, showToast } from '../../../helpers/utils'
 import { getInvidiousInstanceCredentials, normalizeYatteeServerUrl, splitInvidiousInstanceCredentials, usesInvidiousInstance } from '../../../../apiBackends'
@@ -324,35 +298,12 @@ const builtInStreamsNames = computed(() => [
   t('Settings.General Settings.Built-in Streams.SABR Only')
 ])
 
-/** @type {import('vue').ComputedRef<'yt-dlp' | 'built-in'>} */
-const videoPlaybackEngine = computed(() => store.getters.getVideoPlaybackEngine)
-
-/**
- * @param {'yt-dlp' | 'built-in'} value
- */
-function updateVideoPlaybackEngine(value) {
-  store.dispatch('updateVideoPlaybackEngine', value)
-}
+const videoPlaybackEngine = useSetting('videoPlaybackEngine')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
 
-/**
- * @param {boolean} value
- */
-function updateBackendFallback(value) {
-  store.dispatch('updateBackendFallback', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const proxyVideos = computed(() => store.getters.getProxyVideos)
-
-/**
- * @param {boolean} value
- */
-function updateProxyVideos(value) {
-  store.dispatch('updateProxyVideos', value)
-}
+const proxyVideos = useSetting('proxyVideos')
 
 const BACKEND_VALUES = process.env.SUPPORTS_LOCAL_API
   ? ['invidious', 'yattee', 'local']
@@ -371,19 +322,11 @@ const backendNames = computed(() => {
   return names
 })
 
-/** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
-const backendPreference = computed(() => store.getters.getBackendPreference)
+const backendPreference = useSetting('backendPreference')
 
 const showProxyVideosAsDisabled = computed(() => {
   return !usesInvidiousInstance(backendPreference.value, backendFallback.value)
 })
-
-/**
- * @param {'local' | 'invidious' | 'yattee'} value
- */
-function updateBackendPreference(value) {
-  store.dispatch('updateBackendPreference', value)
-}
 
 // The connection test uses what was typed, even if the settings haven't been saved yet
 const yatteeServerUrl = ref(store.getters.getYatteeServerUrl)
@@ -392,8 +335,6 @@ const yatteePassword = ref(store.getters.getYatteePassword)
 watch(() => store.getters.getYatteeServerUrl, value => { yatteeServerUrl.value = value })
 watch(() => store.getters.getYatteeUsername, value => { yatteeUsername.value = value })
 watch(() => store.getters.getYatteePassword, value => { yatteePassword.value = value })
-const yatteeProxyVideos = computed(() => store.getters.getYatteeProxyVideos)
-
 const yatteeConnectionTesting = ref(false)
 const yatteeConnectionStatus = ref('')
 
@@ -422,13 +363,6 @@ function handleYatteePasswordInput(value) {
   yatteePassword.value = value
   yatteeConnectionStatus.value = ''
   store.dispatch('updateYatteePassword', value)
-}
-
-/**
- * @param {boolean} value
- */
-function updateYatteeProxyVideos(value) {
-  store.dispatch('updateYatteeProxyVideos', value)
 }
 
 async function testYatteeConnection() {
