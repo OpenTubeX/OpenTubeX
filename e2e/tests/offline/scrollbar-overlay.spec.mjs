@@ -349,6 +349,68 @@ test.describe('overlay scrollbars', () => {
     ))).toBe(true)
   })
 
+  test('leaves wheel input over a native nested scroller to it', async ({ page }) => {
+    await addPageOverflow(page)
+    await page.evaluate(() => {
+      window.$store.commit('setScrollSpeed', 200)
+      const textarea = document.createElement('textarea')
+      textarea.dataset.wheelTextareaTest = ''
+      textarea.value = 'line\n'.repeat(200)
+      Object.assign(textarea.style, {
+        height: '100px',
+        left: '100px',
+        position: 'fixed',
+        top: '100px',
+        zIndex: '9999',
+      })
+      document.body.append(textarea)
+    })
+
+    const textarea = page.locator('[data-wheel-textarea-test]')
+    await textarea.hover()
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => textarea.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+    // Its contained boundary keeps the input from the page.
+    await textarea.evaluate((element) => {
+      element.style.overscrollBehavior = 'contain'
+      element.scrollTop = element.scrollHeight
+      window.addEventListener('wheel', (event) => {
+        window.__containedWheelPrevented = event.defaultPrevented
+      }, { once: true })
+    })
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => page.evaluate(() => window.__containedWheelPrevented)).toBe(false)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+    // So does a contained one with nothing to scroll.
+    await textarea.evaluate((element) => {
+      element.value = 'line'
+      window.addEventListener('wheel', (event) => {
+        window.__emptyContainedWheelPrevented = event.defaultPrevented
+      }, { once: true })
+    })
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => page.evaluate(() => window.__emptyContainedWheelPrevented)).toBe(false)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+    await page.mouse.move(800, 400)
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(240)
+
+    // A full-window player locks the page through the body's overflow.
+    await page.evaluate(() => {
+      document.body.style.overflow = 'hidden'
+      window.addEventListener('wheel', (event) => {
+        window.__lockedWheelPrevented = event.defaultPrevented
+      }, { once: true })
+    })
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => page.evaluate(() => window.__lockedWheelPrevented)).toBe(false)
+    expect(await page.evaluate(() => window.scrollY)).toBe(240)
+  })
+
   test('preserves a burst of wheel deltas while custom scrolling is animated', async ({ page }) => {
     await addPageOverflow(page)
     await page.evaluate(() => {
