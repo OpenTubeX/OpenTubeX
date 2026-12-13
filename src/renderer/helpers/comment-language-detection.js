@@ -149,7 +149,79 @@ export function detectCommentTranslationAvailability(
   // Latin labels, names and brands can outweigh the actual text, such as a
   // Korean description with a list of social media links.
   const nonLatinText = detectedText.replaceAll(LATIN_WORD_PATTERN, ' ')
-  return nonLatinText !== detectedText &&
+  if (
+    nonLatinText !== detectedText &&
     (nonLatinText.match(NON_LATIN_LETTER_PATTERN)?.length ?? 0) >= MIN_NON_LATIN_LETTERS &&
     offersTranslation(nonLatinText)
+  ) {
+    return true
+  }
+
+  return isInScriptOfNoLanguage(detectedText, [normalizedTarget, ...normalizedIgnoredLanguages])
+}
+
+// The scripts each language is written in, apart from Latin, which every
+// language that is not listed uses. Kurdish and Serbian also use Latin.
+const LANGUAGE_SCRIPTS = {
+  am: ['Ethiopic'],
+  ar: ['Arabic'],
+  be: ['Cyrillic'],
+  bg: ['Cyrillic'],
+  bn: ['Bengali'],
+  el: ['Greek'],
+  fa: ['Arabic'],
+  gu: ['Gujarati'],
+  he: ['Hebrew'],
+  hi: ['Devanagari'],
+  hy: ['Armenian'],
+  ja: ['Han', 'Hiragana', 'Katakana'],
+  ka: ['Georgian'],
+  kn: ['Kannada'],
+  ko: ['Hangul', 'Han'],
+  ku: ['Latin', 'Arabic'],
+  lo: ['Lao'],
+  ml: ['Malayalam'],
+  mr: ['Devanagari'],
+  or: ['Oriya'],
+  pa: ['Gurmukhi'],
+  ru: ['Cyrillic'],
+  sr: ['Cyrillic', 'Latin'],
+  ta: ['Tamil'],
+  te: ['Telugu'],
+  th: ['Thai'],
+  uk: ['Cyrillic'],
+  ur: ['Arabic'],
+  zh: ['Han'],
+}
+const SCRIPTS = [...new Set(['Latin', ...Object.values(LANGUAGE_SCRIPTS).flat()])]
+  .map(script => ({ script, pattern: new RegExp(String.raw`^\p{sc=${script}}$`, 'u') }))
+const LETTER_PATTERN = /\p{L}/gu
+// Fewer letters, such as "ok", are rarely worth a translation. A CJK
+// character is a word on its own.
+const MIN_SCRIPT_LETTERS = 3
+const MIN_CJK_SCRIPT_LETTERS = 2
+const CJK_SCRIPTS = new Set(['Han', 'Hiragana', 'Katakana', 'Hangul'])
+
+/**
+ * Whether all letters of text are in a script that none of these languages
+ * use, such as a reply too short for detection, like "Awesome!", for a
+ * Russian reader. Such text is certainly in none of them.
+ * @param {string} text
+ * @param {string[]} languages
+ * @returns {boolean}
+ */
+function isInScriptOfNoLanguage(text, languages) {
+  const letters = text.match(LETTER_PATTERN) ?? []
+  const scripts = new Set()
+  for (const letter of letters) {
+    const script = SCRIPTS.find(({ pattern }) => pattern.test(letter))?.script
+    // Letters of other scripts could belong to any language
+    if (script === undefined) return false
+    scripts.add(script)
+  }
+  const minimum = [...scripts].every(script => CJK_SCRIPTS.has(script)) ? MIN_CJK_SCRIPT_LETTERS : MIN_SCRIPT_LETTERS
+  if (letters.length < minimum) return false
+
+  const usedScripts = new Set(languages.flatMap(language => LANGUAGE_SCRIPTS[language] ?? ['Latin']))
+  return [...scripts].every(script => !usedScripts.has(script))
 }

@@ -25,6 +25,19 @@ test('offers translation for a confidently detected different language', async (
   assert.equal(await shouldOfferCommentTranslation('오늘의 주인공은 바로 나! 생일 축하해 줘서 고마워요', 'en'), true)
 })
 
+test('offers translation for short text in a script the target and ignored languages do not use', async () => {
+  assert.equal(await shouldOfferCommentTranslation('Awesome!', 'ru'), true)
+  assert.equal(await shouldOfferCommentTranslation('@SomeChannel same', 'ru'), true)
+  assert.equal(await shouldOfferCommentTranslation('Круто', 'en'), true)
+  assert.equal(await shouldOfferCommentTranslation('好的', 'en'), true)
+  // Any Latin-script language could have written it
+  assert.equal(await shouldOfferCommentTranslation('Awesome!', 'ru', ['de']), false)
+  // Japanese also uses Han characters
+  assert.equal(await shouldOfferCommentTranslation('好的', 'ja'), false)
+  assert.equal(await shouldOfferCommentTranslation('ok', 'ru'), false)
+  assert.equal(await shouldOfferCommentTranslation('Круто, cool', 'ru'), false)
+})
+
 test('tells titles in unreadable languages from ones in readable languages', async () => {
   const readable = ['en', 'de']
   assert.equal(await isTextInUnreadableLanguage('Ho provato il nuovo server di casa', readable), true)
