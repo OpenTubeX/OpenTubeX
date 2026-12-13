@@ -209,7 +209,9 @@ const QUICK_PLAYBACK_SPEED_ITEM_KEYS = new Set([
 ])
 
 // SponsorBlock strings shown on its segment categories subpage.
-const SPONSORBLOCK_CATEGORY_KEYS = new Set(['Segment Categories', 'Skip Options', 'Category Color', 'Custom Color'])
+const SPONSORBLOCK_CATEGORY_KEYS = new Set([
+  'Segment Categories', 'Skip Options', 'Category Color', 'Custom Color', 'Color Palette', 'Color Palettes', 'Category Descriptions'
+])
 
 const YT_DLP_STREAMING_KEYS = new Set([
   'yt-dlp Streaming',
@@ -782,7 +784,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
   },
   distraction: { 'Blocked Items': ['Blocked Items'], Level: ['Level'], 'Video Description Modes': [] },
   privacy: { 'Watched Progress Saving Mode.Modes': [] },
-  'sponsor-block': { 'Skip Options': ['Skip Option'] }
+  'sponsor-block': { 'Skip Options': ['Skip Option'], 'Color Palettes': [], 'Category Descriptions': [] }
 }
 
 export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {

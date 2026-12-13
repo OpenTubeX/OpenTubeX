@@ -391,16 +391,15 @@ test.describe('SponsorBlock highlight settings', () => {
     await page.getByRole('button', { name: 'Segment categories', exact: true }).click()
 
     const highlightCategory = page.locator('.sponsorBlockCategory')
-      .filter({ has: page.locator('.sponsorTitle', { hasText: /^Highlight$/ }) })
-    const color = highlightCategory.locator('select').nth(0)
-    const skipOption = highlightCategory.locator('select').nth(1)
+      .filter({ has: page.getByText('Highlight', { exact: true }) })
+    const skipOption = highlightCategory.locator('select')
 
-    await expect(color).toHaveValue('Blue')
+    await expect(highlightCategory.getByRole('radio', { name: 'Blue', exact: true })).toBeChecked()
     await expect(skipOption).toHaveValue('promptToSkip')
     await highlightCategory.getByRole('button', {
       name: 'Reset this setting to its default'
     }).click()
-    await expect(color).toHaveValue('Red')
+    await expect(highlightCategory.getByRole('radio', { name: 'Red', exact: true })).toBeChecked()
 
     await expect.poll(async () => {
       const settings = latestSettings(
@@ -411,5 +410,40 @@ test.describe('SponsorBlock highlight settings', () => {
       color: 'Red',
       skip: 'autoSkip'
     })
+  })
+})
+
+test.describe('SponsorBlock category colors', () => {
+  test.use({ seed: { settings: { useSponsorBlock: true } } })
+
+  test('saves a color from the chosen palette, and a custom color only once applied', async ({ app, page }) => {
+    const addOns = await goToSettingsSection(page, 'sponsor-block')
+    await addOns.getByRole('button', { name: 'Segment categories', exact: true }).click()
+    const sponsor = page.locator('.sponsorBlockCategory')
+      .filter({ has: page.getByText('Sponsor', { exact: true }) })
+    const storedSponsor = () => latestSettings(readDatastore(app.userDataDir, 'settings')).sponsorBlockSponsor
+
+    await expect(sponsor.getByRole('radio', { name: 'Green', exact: true })).toBeChecked()
+    const palette = page.getByRole('combobox', { name: 'Color palette' })
+    await palette.click()
+    await page.getByRole('option', { name: 'Dracula', exact: true }).click()
+    await sponsor.getByRole('radio', { name: 'Dracula Pink', exact: true }).check()
+    await expect.poll(storedSponsor).toEqual({ color: 'DraculaPink', skip: 'autoSkip' })
+
+    // Closing the picker without applying keeps the palette color.
+    await sponsor.getByRole('button', { name: 'Sponsor: Custom color', exact: true }).click()
+    const picker = page.getByRole('dialog', { name: 'Sponsor: Custom color' })
+    await picker.getByRole('textbox', { name: /^Hex color/ }).fill('#123456')
+    await picker.getByRole('textbox', { name: /^Hex color/ }).press('Tab')
+    await page.keyboard.press('Escape')
+    await expect(picker).toHaveCount(0)
+    await expect(sponsor.getByRole('radio', { name: 'Dracula Pink', exact: true })).toBeChecked()
+
+    await sponsor.getByRole('button', { name: 'Sponsor: Custom color', exact: true }).click()
+    await picker.getByRole('textbox', { name: /^Hex color/ }).fill('#123456')
+    await picker.getByRole('textbox', { name: /^Hex color/ }).press('Tab')
+    await picker.getByRole('button', { name: 'Apply', exact: true }).click()
+    await expect.poll(storedSponsor).toEqual({ color: '#123456', skip: 'autoSkip' })
+    await expect(sponsor.getByRole('radio', { checked: true })).toHaveCount(0)
   })
 })

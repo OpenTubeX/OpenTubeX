@@ -2192,6 +2192,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visada rodyti DeArrow ženklelį
     Segment Categories: Segmentų kategorijos
+    Segment Categories Description: "Kiekvienam segmento tipui pasirinkite, ar jį praleisti automatiškai, pirmiau paklausti, ar tik pažymėti peržiūros progreso juostoje, ir jo spalvą."
+    Color Palette: "Spalvų paletė"
+    Color Palettes:
+      Standard: "Standartinė"
+      Everforest Dark: "Everforest tamsi"
+      Everforest Light: "Everforest šviesi"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Mokamas reklamavimas, mokamos rekomendacijos ir tiesioginės reklamos."
+      self-promotion: "Nemokamas reklamavimas, pavyzdžiui, kūrėjo atributikos, aukų ar kitų kanalų."
+      interaction: "Trumpi priminimai pamėgti, prenumeruoti ar sekti turinio viduryje."
+      intro: "Dalys be turinio, pavyzdžiui, pauzės, statiški kadrai ar pasikartojančios animacijos."
+      outro: "Titrai ir pabaigos kortelės po turinio."
+      recap: "Klipai, kurie rodo, kas bus vėliau šiame vaizdo įraše, arba kartoja ankstesnes serialo serijas."
+      hook: "Įgarsinti vaizdo įrašo anonsai, pasisveikinimai ir atsisveikinimai."
+      music offtopic: "Muzikinių vaizdo įrašų dalys be muzikos, kurių neapima jokia kita kategorija."
+      filler: "Nukrypimai nuo temos ir juokeliai, kurių nereikia norint sekti pagrindinį turinį."
+      highlight: "Vaizdo įrašo dalis, kurios ieško dauguma žmonių, siūloma kaip vieta, į kurią peršokti."
     Enable SponsorBlock Description: "Praleidžia rėmėjų segmentus, įžangas ir kitas vaizdo įrašų dalis, kurias pažymėjo SponsorBlock bendruomenė."
     Enable SponsorBlock Submission Description: "Leidžia grotuve pažymėti segmentus ir pasidalyti jais su kitais žiūrovais."
   Return YouTube Dislike Settings:
@@ -2265,6 +2283,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamos, rėmėjai, praleisti rėmėjus, įžangos, pabaigos, savireklama"
+      Segment Categories: "automatinis praleidimas, praleisti segmentus, segmentų spalvos, įžangos, pabaigos"
+      Color Palette: "segmentų spalvos, spalvų paletė, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, masalas paspaudimams, klaidinantys pavadinimai"
       UseDeArrowThumbnails: "clickbait, masalas paspaudimams, klaidinančios miniatiūros"
     Return YouTube Dislike Settings:

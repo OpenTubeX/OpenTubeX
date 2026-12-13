@@ -2155,6 +2155,24 @@ Settings:
       Tooltip: Voer ’n kanaal-ID in om te verhoed dat SponsorBlock-segmente in video’s van daardie kanaal oorgeslaan word. Die ID moet presies ooreenstem en is hooflettersensitief.
     Always Show DeArrow Badge: Wys DeArrow-kenteken altyd
     Segment Categories: Segmentkategorieë
+    Segment Categories Description: "Kies vir elke soort segment of dit outomaties oorgeslaan word, of daar eers gevra word of dat dit net in die soekbalk gemerk word, en watter kleur dit kry."
+    Color Palette: "Kleurpalet"
+    Color Palettes:
+      Standard: "Standaard"
+      Everforest Dark: "Everforest donker"
+      Everforest Light: "Everforest lig"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betaalde promosies, betaalde verwysings en direkte advertensies."
+      self-promotion: "Onbetaalde promosies, soos vir die skepper se handelsware, donasies of ander kanale."
+      interaction: "Kort herinneringe in die middel van die inhoud om van die video te hou, in te teken of te volg."
+      intro: "Dele sonder inhoud, soos pouses, stilstaande beelde of herhalende animasies."
+      outro: "Krediete en eindkaarte ná die inhoud."
+      recap: "Snitte wat wys wat later in hierdie video kom of vorige episodes van ’n reeks herhaal."
+      hook: "Vertelde lokkers vir die video, groete en afskeid."
+      music offtopic: "Dele van musiekvideo’s sonder musiek wat geen ander kategorie dek nie."
+      filler: "Uitweidings en grappe wat nie nodig is om die hoofinhoud te volg nie."
+      highlight: "Die deel van die video waarna die meeste mense soek, aangebied as ’n plek om na toe te spring."
     Enable SponsorBlock Description: "Slaan borgsegmente, inleidings en ander dele van video’s oor wat die SponsorBlock-gemeenskap gemerk het."
     Enable SponsorBlock Submission Description: "Laat jou toe om segmente in die speler te merk om dit met ander kykers te deel."
   Return YouTube Dislike Settings:
@@ -2224,6 +2242,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "advertensies, borge, slaan borge oor, inleidings, afsluitings, selfpromosie"
+      Segment Categories: "outomaties oorslaan, segmente oorslaan, segmentkleure, inleidings, afsluitings"
+      Color Palette: "segmentkleure, kleurpalet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikaas, misleidende titels"
       UseDeArrowThumbnails: "klikaas, misleidende duimnaels"
     Return YouTube Dislike Settings:

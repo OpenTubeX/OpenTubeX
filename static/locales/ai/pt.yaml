@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostrar sempre o distintivo do DeArrow
     Segment Categories: Categorias de segmentos
+    Segment Categories Description: "Escolha para cada tipo de segmento se é pulado automaticamente, se é perguntado primeiro ou se é apenas marcado na barra de progresso, e a respetiva cor."
+    Color Palette: "Paleta de cores"
+    Color Palettes:
+      Standard: "Padrão"
+      Everforest Dark: "Everforest: Escuro"
+      Everforest Light: "Everforest: Claro"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promoções pagas, referências pagas e anúncios diretos."
+      self-promotion: "Promoções não pagas, como de produtos do criador, donativos ou outros canais."
+      interaction: "Lembretes curtos para gostar, subscrever ou seguir a meio do conteúdo."
+      intro: "Partes sem conteúdo, como pausas, imagens estáticas ou animações repetidas."
+      outro: "Créditos e ecrãs finais depois do conteúdo."
+      recap: "Excertos que mostram o que vem mais à frente neste vídeo ou repetem episódios anteriores de uma série."
+      hook: "Teasers narrados do vídeo, saudações e despedidas."
+      music offtopic: "Partes de videoclipes sem música que nenhuma outra categoria abrange."
+      filler: "Divagações e piadas que não são necessárias para acompanhar o conteúdo principal."
+      highlight: "A parte do vídeo que a maioria das pessoas procura, oferecida como ponto para onde saltar."
     Enable SponsorBlock Description: "Salta segmentos de patrocínio, introduções e outras partes dos vídeos marcadas pela comunidade do SponsorBlock."
     Enable SponsorBlock Submission Description: "Permite marcar segmentos no leitor para os partilhar com outros espectadores."
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anúncios, publicidade, patrocinadores, saltar patrocínios, introduções, encerramentos, autopromoção"
+      Segment Categories: "pular automaticamente, saltar segmentos, cores dos segmentos, introduções, encerramentos"
+      Color Palette: "cores dos segmentos, paleta de cores, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, isco de cliques, títulos enganadores"
       UseDeArrowThumbnails: "clickbait, isco de cliques, miniaturas enganadoras"
     Return YouTube Dislike Settings:

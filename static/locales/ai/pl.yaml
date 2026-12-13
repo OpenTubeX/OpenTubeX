@@ -1369,6 +1369,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Zawsze pokazuj odznakę DeArrow
     Segment Categories: Kategorie segmentów
+    Segment Categories Description: "Wybierz dla każdego rodzaju segmentu, czy pomijać go automatycznie, najpierw pytać, czy tylko oznaczać na pasku postępu, oraz jego kolor."
+    Color Palette: "Paleta kolorów"
+    Color Palettes:
+      Standard: "Standardowa"
+      Everforest Dark: "Everforest ciemny"
+      Everforest Light: "Everforest jasny"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Płatne promocje, płatne polecenia i bezpośrednie reklamy."
+      self-promotion: "Niepłatne promocje, na przykład gadżetów twórcy, darowizn lub innych kanałów."
+      interaction: "Krótkie przypomnienia w trakcie treści o polubieniu, subskrypcji lub obserwowaniu."
+      intro: "Fragmenty bez treści, takie jak przerwy, statyczne kadry lub powtarzające się animacje."
+      outro: "Napisy końcowe i ekrany końcowe po treści."
+      recap: "Klipy pokazujące, co pojawi się później w tym filmie, lub powtarzające wcześniejsze odcinki serii."
+      hook: "Narrowane zapowiedzi filmu, powitania i pożegnania."
+      music offtopic: "Fragmenty teledysków bez muzyki, których nie obejmuje żadna inna kategoria."
+      filler: "Dygresje i żarty, które nie są potrzebne, by śledzić główną treść."
+      highlight: "Fragment filmu, którego szuka większość osób, oferowany jako miejsce, do którego można przeskoczyć."
     Enable SponsorBlock Description: "Pomija segmenty sponsorowane, intro i inne fragmenty filmów oznaczone przez społeczność SponsorBlock."
     Enable SponsorBlock Submission Description: "Pozwala oznaczać segmenty w odtwarzaczu, aby udostępnić je innym widzom."
   Password Dialog:
@@ -1426,6 +1444,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponsorzy, pomijanie sponsorów, intro, outro, autopromocja"
+      Segment Categories: "automatyczne pomijanie, pomijanie segmentów, kolory segmentów, intro, outro"
+      Color Palette: "kolory segmentów, paleta kolorów, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, klikbajt, mylące tytuły"
       UseDeArrowThumbnails: "clickbait, klikbajt, mylące miniatury, miniaturki"
     Return YouTube Dislike Settings:

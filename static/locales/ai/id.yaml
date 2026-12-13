@@ -1930,6 +1930,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Selalu tampilkan lencana DeArrow
     Segment Categories: Kategori segmen
+    Segment Categories Description: "Pilih untuk setiap jenis segmen apakah akan dilewati secara otomatis, ditanyakan dulu, atau hanya ditandai di seek bar, serta warnanya."
+    Color Palette: "Palet warna"
+    Color Palettes:
+      Standard: "Standar"
+      Everforest Dark: "Everforest gelap"
+      Everforest Light: "Everforest terang"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promosi berbayar, rujukan berbayar, dan iklan langsung."
+      self-promotion: "Promosi tidak berbayar, misalnya untuk merchandise kreator, donasi, atau kanal lain."
+      interaction: "Pengingat singkat untuk menyukai, berlangganan, atau mengikuti di tengah konten."
+      intro: "Bagian tanpa konten, seperti jeda, bingkai diam, atau animasi berulang."
+      outro: "Kredit dan kartu akhir setelah konten."
+      recap: "Klip yang menunjukkan apa yang muncul nanti di video ini atau mengulang episode sebelumnya dari sebuah seri."
+      hook: "Cuplikan pengantar berupa narasi untuk video, sapaan, dan salam perpisahan."
+      music offtopic: "Bagian video musik tanpa musik yang tidak tercakup kategori lain."
+      filler: "Topik sampingan dan candaan yang tidak diperlukan untuk mengikuti konten utama."
+      highlight: "Bagian video yang paling dicari kebanyakan orang, ditawarkan sebagai tempat untuk melompat."
     Enable SponsorBlock Description: "Melewati segmen sponsor, intro, dan bagian video lain yang ditandai oleh komunitas SponsorBlock."
     Enable SponsorBlock Submission Description: "Memungkinkan Anda menandai segmen di pemutar untuk dibagikan kepada penonton lain."
   Return YouTube Dislike Settings:
@@ -1989,6 +2007,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iklan, sponsor, lewati sponsor, intro, outro, promosi diri"
+      Segment Categories: "lewati otomatis, lewati segmen, warna segmen, intro, outro"
+      Color Palette: "warna segmen, palet warna, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, umpan klik, judul menyesatkan"
       UseDeArrowThumbnails: "clickbait, umpan klik, thumbnail menyesatkan, gambar mini menyesatkan"
     Return YouTube Dislike Settings:

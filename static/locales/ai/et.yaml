@@ -1860,6 +1860,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näita DeArrow märki alati
     Segment Categories: Segmendikategooriad
+    Segment Categories Description: "Vali iga segmendiliigi jaoks, kas see jäetakse automaatselt vahele, kas enne küsitakse või märgitakse see ainult kerimisribal, ning selle värv."
+    Color Palette: "Värvipalett"
+    Color Palettes:
+      Standard: "Standardne"
+      Everforest Dark: "Everforest tume"
+      Everforest Light: "Everforest hele"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Tasulised reklaamid, tasulised soovitused ja otsereklaamid."
+      self-promotion: "Tasustamata reklaam, näiteks looja kaupade, annetuste või teiste kanalite kohta."
+      interaction: "Lühikesed meeldetuletused sisu keskel, et video meeldivaks märkida, kanal tellida või seda jälgida."
+      intro: "Sisuta osad, näiteks pausid, liikumatud kaadrid või korduvad animatsioonid."
+      outro: "Lõputiitrid ja lõpukaardid pärast sisu."
+      recap: "Klipid, mis näitavad, mis selles videos hiljem tuleb, või kordavad sarja varasemaid osi."
+      hook: "Jutustatud teaserid video kohta, tervitused ja hüvastijätud."
+      music offtopic: "Muusikavideote muusikata osad, mida ükski teine kategooria ei kata."
+      filler: "Kõrvalepõiked ja naljad, mida pole põhisisu jälgimiseks vaja."
+      highlight: "Video osa, mida enamik inimesi otsib, pakutuna kohana, kuhu hüpata."
     Enable SponsorBlock Description: "Jätab vahele sponsorlõigud, sissejuhatused ja muud videoosad, mille SponsorBlocki kogukond on märkinud."
     Enable SponsorBlock Submission Description: "Võimaldab pleieris lõike märkida, et neid teiste vaatajatega jagada."
   Return YouTube Dislike Settings:
@@ -1919,6 +1937,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklaamid, sponsorid, sponsorite vahelejätmine, intro, outro, enesereklaam"
+      Segment Categories: "automaatne vahelejätmine, segmentide vahelejätmine, segmentide värvid, intro, outro"
+      Color Palette: "segmentide värvid, värvipalett, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikimagnet, clickbait, eksitavad pealkirjad"
       UseDeArrowThumbnails: "klikimagnet, clickbait, eksitavad pisipildid"
     Return YouTube Dislike Settings:

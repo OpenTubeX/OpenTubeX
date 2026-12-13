@@ -1982,6 +1982,24 @@ Settings:
     Custom Color: Laŭmenda koloro
     Always Show DeArrow Badge: Ĉiam montri insignon de DeArrow
     Segment Categories: Segmentaj kategorioj
+    Segment Categories Description: "Elektu por ĉiu speco de segmento, ĉu salti ĝin aŭtomate, unue demandi aŭ nur marki ĝin en la progresbreto, kaj ĝian koloron."
+    Color Palette: "Kolorpaletro"
+    Color Palettes:
+      Standard: "Norma"
+      Everforest Dark: "Everforest malluma"
+      Everforest Light: "Everforest luma"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Pagitaj promocioj, pagitaj referencoj kaj rektaj reklamoj."
+      self-promotion: "Nepagitaj promocioj, ekzemple por la varoj de la kreinto, donacoj aŭ aliaj kanaloj."
+      interaction: "Mallongaj memorigoj ŝati, aboni aŭ sekvi meze de la enhavo."
+      intro: "Partoj sen enhavo, ekzemple paŭzoj, senmovaj kadroj aŭ ripetiĝantaj animacioj."
+      outro: "Kreditoj kaj finaj kartoj post la enhavo."
+      recap: "Eltranĉaĵoj, kiuj montras, kio venos poste en ĉi tiu videaĵo, aŭ ripetas antaŭajn epizodojn de serio."
+      hook: "Rakontitaj antaŭgustumoj de la videaĵo, salutoj kaj adiaŭoj."
+      music offtopic: "Partoj de muzikaj videaĵoj sen muziko, kiujn neniu alia kategorio kovras."
+      filler: "Flankaj temoj kaj ŝercoj, kiuj ne necesas por sekvi la ĉefan enhavon."
+      highlight: "La parto de la videaĵo, kiun plej multaj homoj serĉas, proponata kiel loko, al kiu salti."
     Enable SponsorBlock Description: "Preterlasas sponsorajn segmentojn, enkondukojn kaj aliajn partojn de videaĵoj, kiujn la komunumo de SponsorBlock markis."
     Enable SponsorBlock Submission Description: "Ebligas al vi marki segmentojn en la ludilo por kunhavigi ilin kun aliaj spektantoj."
   Return YouTube Dislike Settings:
@@ -2045,6 +2063,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamoj, sponsoroj, preterlasi sponsorojn, enkondukoj, finaĵoj, memreklamo"
+      Segment Categories: "salti aŭtomate, preterlasi segmentojn, koloroj de segmentoj, enkondukoj, finaĵoj"
+      Color Palette: "koloroj de segmentoj, kolorpaletro, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klakallogaĵo, clickbait, misgvidaj titoloj"
       UseDeArrowThumbnails: "klakallogaĵo, clickbait, misgvidaj bildetoj"
     Return YouTube Dislike Settings:

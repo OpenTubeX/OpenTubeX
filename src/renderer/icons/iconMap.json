@@ -1202,5 +1202,13 @@
   "hourglass-end": {
     "ri": "hourglass-2-line",
     "material": "hourglass-bottom-rounded"
+  },
+  "shapes": {
+    "ri": "shapes-line",
+    "material": "category-outline-rounded"
+  },
+  "seek-bar-marker": {
+    "ri": "git-commit-line",
+    "material": "linear-scale-rounded"
   }
 }

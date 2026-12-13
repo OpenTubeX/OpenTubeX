@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vždy zobrazovat štítek DeArrow
     Segment Categories: Kategorie segmentů
+    Segment Categories Description: "Zvolte pro každý druh segmentu, zda se má přeskočit automaticky, nejprve se zeptat, nebo jen označit na posuvníku, a jeho barvu."
+    Color Palette: "Barevná paleta"
+    Color Palettes:
+      Standard: "Standardní"
+      Everforest Dark: "Everforest tmavý"
+      Everforest Light: "Everforest světlý"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Placená propagace, placená doporučení a přímé reklamy."
+      self-promotion: "Neplacená propagace, například merche tvůrce, darů nebo jiných kanálů."
+      interaction: "Krátké připomínky uprostřed obsahu, abyste dali like, odebírali nebo sledovali."
+      intro: "Části bez obsahu, například pauzy, statické záběry nebo opakující se animace."
+      outro: "Titulky a koncové karty po skončení obsahu."
+      recap: "Klipy, které ukazují, co přijde později v tomto videu, nebo opakují dřívější díly seriálu."
+      hook: "Namluvené upoutávky na video, pozdravy a rozloučení."
+      music offtopic: "Části hudebních videí bez hudby, které nepokrývá žádná jiná kategorie."
+      filler: "Odbočky a vtipy, které nejsou potřeba ke sledování hlavního obsahu."
+      highlight: "Část videa, kterou hledá většina lidí, nabízená jako místo, kam přeskočit."
     Enable SponsorBlock Description: "Přeskakuje sponzorované úseky, intra a další části videí, které označila komunita SponsorBlock."
     Enable SponsorBlock Submission Description: "Umožňuje označovat úseky v přehrávači a sdílet je s ostatními diváky."
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponzoři, přeskočit sponzory, intro, outro, sebepropagace"
+      Segment Categories: "automatické přeskočení, přeskočit segmenty, barvy segmentů, intro, outro"
+      Color Palette: "barvy segmentů, paleta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, zavádějící názvy"
       UseDeArrowThumbnails: "clickbait, zavádějící miniatury"
     Return YouTube Dislike Settings:

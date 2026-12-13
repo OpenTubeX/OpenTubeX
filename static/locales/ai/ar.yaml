@@ -1956,6 +1956,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: إظهار شارة DeArrow دائمًا
     Segment Categories: فئات المقاطع
+    Segment Categories Description: "اختر لكل نوع من المقاطع ما إذا كان سيُتخطّى تلقائيًا، أو يُسأل عنه أولًا، أو يُكتفى بتمييزه في شريط التقدم، واختر لونه أيضًا."
+    Color Palette: "لوحة الألوان"
+    Color Palettes:
+      Standard: "قياسي"
+      Everforest Dark: "Everforest داكن"
+      Everforest Light: "Everforest فاتح"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "العروض الترويجية المدفوعة والإحالات المدفوعة والإعلانات المباشرة."
+      self-promotion: "العروض الترويجية غير المدفوعة، مثل الترويج لمنتجات صانع المحتوى أو التبرعات أو قنوات أخرى."
+      interaction: "تذكيرات قصيرة بالإعجاب أو الاشتراك أو المتابعة في منتصف المحتوى."
+      intro: "أجزاء بلا محتوى، مثل فترات التوقف أو اللقطات الثابتة أو الرسوم المتحركة المتكررة."
+      outro: "الشكر والتقدير وشاشات النهاية بعد المحتوى."
+      recap: "مقاطع تعرض ما سيأتي لاحقًا في هذا الفيديو أو تعيد حلقات سابقة من سلسلة."
+      hook: "مقدمات تشويقية مرويّة للفيديو، والتحيات وعبارات الوداع."
+      music offtopic: "أجزاء من الفيديوهات الموسيقية بلا موسيقى لا تشملها أي فئة أخرى."
+      filler: "استطرادات ونكات ليست ضرورية لمتابعة المحتوى الرئيسي."
+      highlight: "الجزء من الفيديو الذي يبحث عنه معظم الناس، ويُعرض كموضع يمكن الانتقال إليه."
     Enable SponsorBlock Description: "يتخطى مقاطع الرعاة والمقدمات وأجزاء أخرى من الفيديوهات حدّدها مجتمع SponsorBlock."
     Enable SponsorBlock Submission Description: "يتيح لك تحديد المقاطع في المشغل لمشاركتها مع المشاهدين الآخرين."
   Return YouTube Dislike Settings:
@@ -2020,6 +2038,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "إعلانات, رعاة, تخطي الرعاة, مقدمات, خاتمات, ترويج ذاتي"
+      Segment Categories: "تخطي تلقائي, تخطي المقاطع, ألوان المقاطع, مقدمات, خاتمات"
+      Color Palette: "ألوان المقاطع, لوحة الألوان, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "طعم النقرات, كليك بيت, عناوين مضللة"
       UseDeArrowThumbnails: "طعم النقرات, كليك بيت, صور مصغرة مضللة"
     Return YouTube Dislike Settings:

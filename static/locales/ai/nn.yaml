@@ -2098,6 +2098,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis alltid DeArrow-merke
     Segment Categories: Segmentkategoriar
+    Segment Categories Description: "Vel for kvar type segment om det skal hoppast over automatisk, om du skal spørjast først eller om det berre skal merkast i tidslinja, og kva farge det skal ha."
+    Color Palette: "Fargepalett"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest mørk"
+      Everforest Light: "Everforest lys"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betalte promoteringar, betalte tilvisingar og direkte reklame."
+      self-promotion: "Ubetalte promoteringar, til dømes for varene til skaparen, donasjonar eller andre kanalar."
+      interaction: "Korte påminningar om å like, abonnere eller følgje midt i innhaldet."
+      intro: "Delar utan innhald, som pausar, stillbilete eller gjentekne animasjonar."
+      outro: "Rulletekstar og sluttkort etter innhaldet."
+      recap: "Klipp som viser kva som kjem seinare i denne videoen, eller gjentek tidlegare episodar i ein serie."
+      hook: "Forteljande teasarar for videoen, helsingar og farvel."
+      music offtopic: "Delar av musikkvideoar utan musikk som ingen annan kategori dekkjer."
+      filler: "Sidespor og vitsar som ikkje trengst for å følgje hovudinnhaldet."
+      highlight: "Den delen av videoen dei fleste ser etter, tilboden som ein stad å hoppe til."
     Enable SponsorBlock Description: "Hoppar over sponsorsegment, intro og andre delar av videoar som SponsorBlock-fellesskapet har merkt."
     Enable SponsorBlock Submission Description: "Lèt deg merkje segment i avspelaren for å dele dei med andre sjåarar."
   Return YouTube Dislike Settings:
@@ -2163,6 +2181,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklame, annonsar, sponsorar, hopp over sponsorar, intro, outro, sjølvpromotering"
+      Segment Categories: "hopp over automatisk, hopp over segment, segmentfargar, intro, outro"
+      Color Palette: "segmentfargar, fargepalett, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, klikkagn, villeiande titlar"
       UseDeArrowThumbnails: "clickbait, klikkagn, villeiande miniatyrbilete"
     Return YouTube Dislike Settings:

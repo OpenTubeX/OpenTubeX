@@ -2272,7 +2272,7 @@ Settings:
     Skip Options:
       Skip Option: Opció d'omissió
       Auto Skip: Omet automàticament
-      Show In Seek Bar: Mostra a la barra de cerca
+      Show In Seek Bar: Mostra a la barra de progrés
       Prompt To Skip: Pregunta abans d'ometre
       Do Nothing: No facis res
     Category Color: Color de la categoria
@@ -2280,6 +2280,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre la insígnia de DeArrow
     Segment Categories: Categories de segments
+    Segment Categories Description: "Trieu per a cada tipus de segment si s'omet automàticament, si es pregunta abans o si només es marca a la barra de progrés, i el seu color."
+    Color Palette: "Paleta de colors"
+    Color Palettes:
+      Standard: "Estàndard"
+      Everforest Dark: "Everforest fosc"
+      Everforest Light: "Everforest clar"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promocions pagades, referències pagades i anuncis directes."
+      self-promotion: "Promocions no pagades, com ara del marxandatge del creador, donacions o altres canals."
+      interaction: "Recordatoris breus per fer m'agrada, subscriure's o seguir enmig del contingut."
+      intro: "Parts sense contingut, com ara pauses, imatges estàtiques o animacions que es repeteixen."
+      outro: "Crèdits i pantalles finals després del contingut."
+      recap: "Clips que mostren què passarà més endavant en aquest vídeo o que repeteixen episodis anteriors d'una sèrie."
+      hook: "Avançaments narrats del vídeo, salutacions i comiats."
+      music offtopic: "Parts de vídeos musicals sense música que no cobreix cap altra categoria."
+      filler: "Digressions i acudits que no calen per seguir el contingut principal."
+      highlight: "La part del vídeo que busca la majoria de la gent, oferta com a punt on saltar."
     Enable SponsorBlock Description: "Salta els segments de patrocini, les introduccions i altres parts dels vídeos que la comunitat de SponsorBlock ha marcat."
     Enable SponsorBlock Submission Description: "Us permet marcar segments al reproductor per compartir-los amb altres espectadors."
   Return YouTube Dislike Settings:
@@ -2362,6 +2380,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncis, publicitat, patrocinadors, saltar patrocinis, introduccions, finals, autopromoció"
+      Segment Categories: "omissió automàtica, saltar segments, colors dels segments, introduccions, finals"
+      Color Palette: "colors dels segments, paleta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, esquer de clics, títols enganyosos"
       UseDeArrowThumbnails: "clickbait, esquer de clics, miniatures enganyoses"
     Return YouTube Dislike Settings:

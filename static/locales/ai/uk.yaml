@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Завжди показувати значок DeArrow
     Segment Categories: Категорії сегментів
+    Segment Categories Description: "Виберіть для кожного виду сегментів, чи пропускати його автоматично, спочатку запитувати чи лише позначати на смузі перемотування, а також його колір."
+    Color Palette: "Палітра кольорів"
+    Color Palettes:
+      Standard: "Стандартна"
+      Everforest Dark: "Everforest Темний"
+      Everforest Light: "Everforest Світлий"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Платне просування, платні реферальні посилання та пряма реклама."
+      self-promotion: "Безоплатне просування, наприклад мерчу автора, донатів або інших каналів."
+      interaction: "Короткі нагадування поставити вподобайку, підписатися чи стежити посеред вмісту."
+      intro: "Частини без вмісту, як-от паузи, статичні кадри чи анімації, що повторюються."
+      outro: "Титри та кінцеві заставки після вмісту."
+      recap: "Фрагменти, що показують, що буде далі в цьому відео, або повторюють попередні епізоди серії."
+      hook: "Озвучені анонси відео, привітання та прощання."
+      music offtopic: "Частини музичних кліпів без музики, які не охоплює жодна інша категорія."
+      filler: "Відступи та жарти, які не потрібні, щоб стежити за основним вмістом."
+      highlight: "Частина відео, яку шукає більшість глядачів, запропонована як місце для переходу."
     Enable SponsorBlock Description: "Пропускає спонсорські сегменти, вступи та інші частини відео, позначені спільнотою SponsorBlock."
     Enable SponsorBlock Submission Description: "Дає змогу позначати сегменти в програвачі, щоб ділитися ними з іншими глядачами."
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклама, спонсори, пропустити спонсорів, вступ, кінцівка, самореклама"
+      Segment Categories: "автопропуск, пропуск сегментів, кольори сегментів, вступ, кінцівка"
+      Color Palette: "кольори сегментів, палітра, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "клікбейт, оманливі назви, заголовки"
       UseDeArrowThumbnails: "клікбейт, оманливі мініатюри, обкладинки"
     Return YouTube Dislike Settings:

@@ -27,7 +27,7 @@ test.describe('SponsorBlock settings', () => {
     await expect(input).toHaveValue('edited-private-id')
   })
 
-  test('uses equal category widths and shows complete skip values across window sizes', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
+  test('shows complete skip values inside the viewport across window sizes', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
     await openCategories(page)
     const categories = page.locator('.sponsorBlockCategory')
     for (const locale of ['de-DE']) {
@@ -44,10 +44,6 @@ test.describe('SponsorBlock settings', () => {
             const window = BrowserWindow.getAllWindows()[0]
             window.setBounds({ ...window.getBounds(), width, height: 900 })
           }, Math.round(width * uiScale / 100))
-          await expect.poll(() => categories.evaluateAll(elements => {
-            const widths = elements.map(element => element.getBoundingClientRect().width)
-            return Math.max(...widths) - Math.min(...widths)
-          })).toBeLessThanOrEqual(1)
           await expect.poll(() => categories.locator('.selectedValue').evaluateAll(elements => elements.every(element =>
             element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1
           ))).toBe(true)

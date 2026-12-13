@@ -985,6 +985,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: ads, sponsors, skip sponsors, intros, outros, self-promotion
+      Segment Categories: auto skip, skip segments, segment colors, intros, outros
+      Color Palette: segment colors, Catppuccin, Dracula, Everforest, Gruvbox, Solarized
       UseDeArrowTitles: clickbait, misleading titles
       UseDeArrowThumbnails: clickbait, misleading thumbnails
     Return YouTube Dislike Settings:
@@ -2783,6 +2785,24 @@ Settings:
     Notify when sponsor segment is skipped: Show notice after a segment is skipped
     Skip notification timeout: Skip notification timeout
     Segment Categories: Segment categories
+    Segment Categories Description: "Choose for each kind of segment whether to skip it automatically, ask first or only mark it in the seek bar, and its color."
+    Color Palette: "Color palette"
+    Color Palettes:
+      Standard: Standard
+      Everforest Dark: Everforest Dark
+      Everforest Light: Everforest Light
+      Solarized: Solarized
+    Category Descriptions:
+      sponsor: "Paid promotions, paid referrals and direct advertisements."
+      self-promotion: "Unpaid promotions, such as for the creator's merchandise, donations or other channels."
+      interaction: "Short reminders to like, subscribe or follow in the middle of the content."
+      intro: "Parts without content, such as pauses, static frames or repeating animations."
+      outro: "Credits and end cards after the content."
+      recap: "Clips that show what comes later in this video or repeat earlier episodes of a series."
+      hook: "Narrated teasers for the video, greetings and goodbyes."
+      music offtopic: "Parts of music videos without music that no other category covers."
+      filler: "Tangents and jokes that aren't needed to follow the main content."
+      highlight: "The part of the video most people are looking for, offered as a place to jump to."
     DeArrow Settings: DeArrow
     UseDeArrowTitles: "Use DeArrow video titles"
     UseDeArrowThumbnails: Use DeArrow for thumbnails

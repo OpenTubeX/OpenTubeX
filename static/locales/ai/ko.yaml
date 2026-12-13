@@ -2179,6 +2179,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow 배지 항상 표시
     Segment Categories: 구간 카테고리
+    Segment Categories Description: "구간 종류마다 자동으로 건너뛸지, 먼저 물어볼지, 탐색 막대에 표시만 할지와 색상을 선택합니다."
+    Color Palette: "색상 팔레트"
+    Color Palettes:
+      Standard: "기본"
+      Everforest Dark: "Everforest 다크"
+      Everforest Light: "Everforest 라이트"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "유료 홍보, 유료 추천 링크 및 직접 광고."
+      self-promotion: "크리에이터의 굿즈, 후원, 다른 채널 등 대가 없는 홍보."
+      interaction: "콘텐츠 중간에 좋아요, 구독, 팔로우를 요청하는 짧은 알림."
+      intro: "일시 정지, 정지 화면, 반복되는 애니메이션 등 내용이 없는 부분."
+      outro: "콘텐츠 뒤의 크레딧과 최종 화면."
+      recap: "이 동영상에서 나중에 나올 내용을 보여 주거나 시리즈의 이전 에피소드를 다시 보여 주는 클립."
+      hook: "동영상의 내레이션 티저, 인사말과 작별 인사."
+      music offtopic: "다른 카테고리에 해당하지 않는 뮤직비디오의 음악 없는 부분."
+      filler: "주요 콘텐츠를 따라가는 데 필요하지 않은 딴 이야기와 농담."
+      highlight: "대부분의 사람들이 찾는 동영상 부분으로, 바로 이동할 수 있는 지점으로 제공됩니다."
     Enable SponsorBlock Description: "SponsorBlock 커뮤니티가 표시한 스폰서 구간, 인트로 및 기타 동영상 부분을 건너뜁니다."
     Enable SponsorBlock Submission Description: "플레이어에서 구간을 표시해 다른 시청자와 공유할 수 있습니다."
   Return YouTube Dislike Settings:
@@ -2244,6 +2262,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "광고, 스폰서, 스폰서 건너뛰기, 인트로, 아웃트로, 자기 홍보, 뒷광고"
+      Segment Categories: "자동 건너뛰기, 구간 건너뛰기, 구간 색상, 인트로, 아웃트로"
+      Color Palette: "구간 색상, 색상 팔레트, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "낚시, 낚시 제목, 어그로, 클릭베이트, 오해의 소지가 있는 제목"
       UseDeArrowThumbnails: "낚시, 낚시 썸네일, 어그로, 클릭베이트, 오해의 소지가 있는 썸네일"
     Return YouTube Dislike Settings:

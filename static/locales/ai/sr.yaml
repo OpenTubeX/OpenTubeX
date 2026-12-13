@@ -1976,6 +1976,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Увек прикажи DeArrow ознаку
     Segment Categories: Категорије сегмената
+    Segment Categories Description: "Изаберите за сваку врсту сегмента да ли да се аутоматски прескочи, да се прво пита или да се само означи на траци за премотавање, као и његову боју."
+    Color Palette: "Палета боја"
+    Color Palettes:
+      Standard: "Стандардна"
+      Everforest Dark: "Everforest тамна"
+      Everforest Light: "Everforest светла"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Плаћене промоције, плаћене препоруке и директни огласи."
+      self-promotion: "Неплаћене промоције, на пример за ауторову робу, донације или друге канале."
+      interaction: "Кратки подсетници за лајк, праћење или претплату усред садржаја."
+      intro: "Делови без садржаја, као што су паузе, статични кадрови или анимације које се понављају."
+      outro: "Одјавна шпица и завршне картице после садржаја."
+      recap: "Исечци који приказују шта следи касније у овом видеу или понављају раније епизоде серијала."
+      hook: "Испричани тизери за видео, поздрави и опроштаји."
+      music offtopic: "Делови музичких видеа без музике које не покрива ниједна друга категорија."
+      filler: "Дигресије и шале које нису потребне за праћење главног садржаја."
+      highlight: "Део видеа који већина људи тражи, понуђен као место на које се може скочити."
     Enable SponsorBlock Description: "Прескаче спонзорске делове, уводе и друге делове видео снимака које је означила SponsorBlock заједница."
     Enable SponsorBlock Submission Description: "Омогућава вам да означите делове у плејеру и поделите их са другим гледаоцима."
   Return YouTube Dislike Settings:
@@ -2040,6 +2058,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "огласи, рекламе, спонзори, прескочи спонзоре, уводи, одјаве, самопромоција"
+      Segment Categories: "аутоматско прескакање, прескакање сегмената, боје сегмената, уводи, одјаве"
+      Color Palette: "боје сегмената, палета, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "мамац за кликове, clickbait, обмањујући наслови"
       UseDeArrowThumbnails: "мамац за кликове, clickbait, обмањујуће сличице"
     Return YouTube Dislike Settings:

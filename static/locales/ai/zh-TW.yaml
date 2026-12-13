@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 一律顯示 DeArrow 標記
     Segment Categories: 片段類別
+    Segment Categories Description: "為每種片段選擇要自動略過、先詢問，或只在進度列中標示，以及它的色彩。"
+    Color Palette: "調色盤"
+    Color Palettes:
+      Standard: "標準"
+      Everforest Dark: "Everforest 深色"
+      Everforest Light: "Everforest 淺色"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "付費宣傳、付費推薦連結和直接廣告。"
+      self-promotion: "無償宣傳，例如創作者的周邊商品、捐款或其他頻道。"
+      interaction: "在內容中途提醒按讚、訂閱或追蹤的簡短片段。"
+      intro: "沒有內容的部分，例如暫停、靜止畫面或重複的動畫。"
+      outro: "內容之後的工作人員名單和片尾畫面。"
+      recap: "預告本影片稍後內容或回顧系列先前集數的片段。"
+      hook: "影片的旁白預告、問候和道別。"
+      music offtopic: "音樂影片中沒有音樂、且不屬於其他任何類別的部分。"
+      filler: "對理解主要內容並非必要的離題內容和笑話。"
+      highlight: "影片中大多數人想看的部分，可作為直接跳轉的位置。"
     Enable SponsorBlock Description: "跳過 SponsorBlock 社群標記的贊助片段、片頭和影片中的其他部分。"
     Enable SponsorBlock Submission Description: "讓你在播放器中標記片段，與其他觀眾分享。"
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "廣告, 贊助, 跳過贊助, 片頭, 片尾, 自我宣傳, 業配"
+      Segment Categories: "自動略過, 略過片段, 片段色彩, 片頭, 片尾"
+      Color Palette: "片段色彩, 調色盤, 配色, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "標題殺人法, 釣魚標題, 誤導標題, clickbait"
       UseDeArrowThumbnails: "釣魚縮圖, 誤導縮圖, clickbait"
     Return YouTube Dislike Settings:

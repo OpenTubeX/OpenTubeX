@@ -1868,6 +1868,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Always show DeArrow badge
     Segment Categories: Segment categories
+    Segment Categories Description: "Choose for each kind of segment whether to skip it automatically, ask first or only mark it in the seek bar, and its colour."
+    Color Palette: "Colour palette"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest Dark"
+      Everforest Light: "Everforest Light"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Paid promotions, paid referrals and direct advertisements."
+      self-promotion: "Unpaid promotions, such as for the creator's merchandise, donations or other channels."
+      interaction: "Short reminders to like, subscribe or follow in the middle of the content."
+      intro: "Parts without content, such as pauses, static frames or repeating animations."
+      outro: "Credits and end cards after the content."
+      recap: "Clips that show what comes later in this video or repeat earlier episodes of a series."
+      hook: "Narrated teasers for the video, greetings and goodbyes."
+      music offtopic: "Parts of music videos without music that no other category covers."
+      filler: "Tangents and jokes that aren't needed to follow the main content."
+      highlight: "The part of the video most people are looking for, offered as a place to jump to."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Enable Return YouTube Dislike
@@ -1916,6 +1934,10 @@ Settings:
     Earn Channel Points: "Earn channel points and watch streaks"
     Synced: Synced with Twitch
     Sync Failed: "Could not sync with Twitch: {error}"
+  Search Keywords:
+    SponsorBlock Settings:
+      Segment Categories: "auto skip, skip segments, segment colours, intros, outros"
+      Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
 Tutorial:
   Skip: Skip
   Next: Next

@@ -1941,6 +1941,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow nişanını həmişə göstər
     Segment Categories: Seqment kateqoriyaları
+    Segment Categories Description: "Hər seqment növü üçün onun avtomatik ötürülməsini, əvvəlcə soruşulmasını və ya yalnız çəkmə cizgisində işarələnməsini, həmçinin rəngini seçin."
+    Color Palette: "Rəng palitrası"
+    Color Palettes:
+      Standard: "Standart"
+      Everforest Dark: "Everforest Qaranlıq"
+      Everforest Light: "Everforest İşıq"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Ödənişli reklamlar, ödənişli tövsiyələr və birbaşa reklam elanları."
+      self-promotion: "Ödənişsiz reklamlar, məsələn, müəllifin məhsulları, ianələr və ya digər kanallar üçün."
+      interaction: "Məzmunun ortasında bəyənmək, abunə olmaq və ya izləmək üçün qısa xatırlatmalar."
+      intro: "Məzmunu olmayan hissələr, məsələn, fasilələr, statik kadrlar və ya təkrarlanan animasiyalar."
+      outro: "Məzmundan sonra gələn titrlər və son kartlar."
+      recap: "Bu videoda sonra nə olacağını göstərən və ya serialın əvvəlki epizodlarını təkrarlayan kliplər."
+      hook: "Video üçün səsləndirilmiş anonslar, salamlaşma və vidalaşma."
+      music offtopic: "Musiqi videolarının başqa heç bir kateqoriyaya aid olmayan musiqisiz hissələri."
+      filler: "Əsas məzmunu izləmək üçün lazım olmayan yan mövzular və zarafatlar."
+      highlight: "Videonun insanların çoxunun axtardığı hissəsi, keçid yeri kimi təklif olunur."
     Enable SponsorBlock Description: "SponsorBlock icmasının işarələdiyi sponsor seqmentlərini, girişləri və videoların digər hissələrini keçir."
     Enable SponsorBlock Submission Description: "Seqmentləri digər izləyicilərlə paylaşmaq üçün onları oynadıcıda işarələməyə imkan verir."
   Return YouTube Dislike Settings:
@@ -2000,6 +2018,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklam, sponsorlar, sponsoru keç, giriş, son hissə, özünü reklam"
+      Segment Categories: "avtomatik ötür, seqmentləri keç, seqment rəngləri, giriş, son hissə"
+      Color Palette: "seqment rəngləri, rəng palitrası, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikbeyt, aldadıcı başlıqlar"
       UseDeArrowThumbnails: "klikbeyt, aldadıcı miniatürlər"
     Return YouTube Dislike Settings:

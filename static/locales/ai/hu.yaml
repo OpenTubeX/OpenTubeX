@@ -1929,6 +1929,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-jelvény mindig látható
     Segment Categories: Szegmenskategóriák
+    Segment Categories Description: "Válassza ki minden szegmenstípushoz, hogy automatikusan kihagyja-e, előbb rákérdezzen-e, vagy csak megjelölje a tekerősávon, valamint a színét."
+    Color Palette: "Színpaletta"
+    Color Palettes:
+      Standard: "Alap"
+      Everforest Dark: "Everforest sötét"
+      Everforest Light: "Everforest világos"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Fizetett promóciók, fizetett ajánlások és közvetlen hirdetések."
+      self-promotion: "Nem fizetett promóciók, például a készítő termékeihez, adományokhoz vagy más csatornákhoz."
+      interaction: "Rövid emlékeztetők a tartalom közepén kedvelésre, feliratkozásra vagy követésre."
+      intro: "Tartalom nélküli részek, például szünetek, állóképek vagy ismétlődő animációk."
+      outro: "Stáblista és záróképernyők a tartalom után."
+      recap: "Klipek, amelyek megmutatják, mi következik később a videóban, vagy egy sorozat korábbi epizódjait ismétlik."
+      hook: "Narrált előzetesek a videóhoz, köszöntések és elköszönések."
+      music offtopic: "Zenei videók zene nélküli részei, amelyeket más kategória nem fed le."
+      filler: "Kitérők és viccek, amelyek nem szükségesek a fő tartalom követéséhez."
+      highlight: "A videó azon része, amelyet a legtöbben keresnek, ugráspontként felkínálva."
     Enable SponsorBlock Description: "Átugorja a szponzorált részeket, az intrókat és a videók más részeit, amelyeket a SponsorBlock közössége megjelölt."
     Enable SponsorBlock Submission Description: "Lehetővé teszi, hogy részeket jelöljön meg a lejátszóban, és megossza őket más nézőkkel."
   Return YouTube Dislike Settings:
@@ -1988,6 +2006,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklámok, szponzorok, szponzorált részek átugrása, intrók, outrók, önreklám"
+      Segment Categories: "automatikus kihagyás, szegmensek kihagyása, szegmensszínek, intrók, outrók"
+      Color Palette: "szegmensszínek, színpaletta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "kattintásvadász, clickbait, félrevezető címek"
       UseDeArrowThumbnails: "kattintásvadász, clickbait, félrevezető bélyegképek"
     Return YouTube Dislike Settings:

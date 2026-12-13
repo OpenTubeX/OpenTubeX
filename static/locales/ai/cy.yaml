@@ -1936,6 +1936,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Dangos bathodyn DeArrow bob amser
     Segment Categories: Categorïau segmentau
+    Segment Categories Description: "Dewiswch ar gyfer pob math o segment a ddylid ei hepgor yn awtomatig, gofyn yn gyntaf neu ddim ond ei farcio yn y bar chwilio, a’i liw."
+    Color Palette: "Palet lliwiau"
+    Color Palettes:
+      Standard: "Safonol"
+      Everforest Dark: "Everforest Tywyll"
+      Everforest Light: "Everforest Golau"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Hyrwyddiadau â thâl, atgyfeiriadau â thâl a hysbysebion uniongyrchol."
+      self-promotion: "Hyrwyddiadau di-dâl, fel ar gyfer nwyddau’r crëwr, rhoddion neu sianeli eraill."
+      interaction: "Nodiadau atgoffa byr i hoffi, tanysgrifio neu ddilyn yng nghanol y cynnwys."
+      intro: "Rhannau heb gynnwys, fel seibiau, fframiau llonydd neu animeiddiadau sy’n ailadrodd."
+      outro: "Credydau a chardiau diwedd ar ôl y cynnwys."
+      recap: "Clipiau sy’n dangos beth sy’n dod yn nes ymlaen yn y fideo hwn neu’n ailadrodd penodau cynharach cyfres."
+      hook: "Rhagflasau wedi’u hadrodd ar gyfer y fideo, cyfarchion a ffarweliau."
+      music offtopic: "Rhannau o fideos cerddoriaeth heb gerddoriaeth nad oes categori arall yn eu cwmpasu."
+      filler: "Crwydriadau a jôcs nad oes eu hangen i ddilyn y prif gynnwys."
+      highlight: "Y rhan o’r fideo y mae’r rhan fwyaf o bobl yn chwilio amdani, wedi’i chynnig fel man i neidio iddo."
     Enable SponsorBlock Description: "Yn hepgor rhannau noddedig, cyflwyniadau a rhannau eraill o fideos y mae cymuned SponsorBlock wedi’u marcio."
     Enable SponsorBlock Submission Description: "Yn gadael i chi farcio rhannau yn y chwaraewr i’w rhannu â gwylwyr eraill."
   Return YouTube Dislike Settings:
@@ -1998,6 +2016,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "hysbysebion, noddwyr, hepgor noddwyr, cyflwyniadau, diweddgloeon, hunan-hyrwyddo"
+      Segment Categories: "awto-hepgor, hepgor segmentau, lliwiau segmentau, cyflwyniadau, diweddgloeon"
+      Color Palette: "lliwiau segmentau, palet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, abwyd clicio, teitlau camarweiniol"
       UseDeArrowThumbnails: "clickbait, abwyd clicio, mân-luniau camarweiniol"
     Return YouTube Dislike Settings:

@@ -475,8 +475,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Excluded Channels',
       'Notify when sponsor segment is skipped',
       'Skip notification timeout',
+      'Segment Categories',
+      'Color Palette',
       'Skip Options',
-      'Category Color'
+      'Category Color',
+      'Custom Color'
     ].includes(group)) {
       return useSponsorBlock
     }

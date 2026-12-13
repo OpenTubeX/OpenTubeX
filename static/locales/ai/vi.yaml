@@ -1934,6 +1934,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Luôn hiện huy hiệu DeArrow
     Segment Categories: Danh mục phân đoạn
+    Segment Categories Description: "Chọn cho từng loại phân đoạn là tự động bỏ qua, hỏi trước hay chỉ đánh dấu trên thanh tiến trình, cùng với màu của nó."
+    Color Palette: "Bảng màu"
+    Color Palettes:
+      Standard: "Tiêu chuẩn"
+      Everforest Dark: "Everforest Tối"
+      Everforest Light: "Everforest Sáng"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Quảng cáo trả phí, giới thiệu có trả phí và quảng cáo trực tiếp."
+      self-promotion: "Quảng bá không trả phí, chẳng hạn cho hàng lưu niệm của nhà sáng tạo, quyên góp hoặc các kênh khác."
+      interaction: "Lời nhắc ngắn giữa nội dung để thích, đăng ký hoặc theo dõi."
+      intro: "Các phần không có nội dung, chẳng hạn như khoảng dừng, khung hình tĩnh hoặc hoạt ảnh lặp lại."
+      outro: "Danh đề và màn hình kết thúc sau nội dung."
+      recap: "Các đoạn cho thấy những gì sẽ đến sau trong video này hoặc nhắc lại các tập trước của một loạt video."
+      hook: "Đoạn giới thiệu có lời dẫn cho video, lời chào và lời tạm biệt."
+      music offtopic: "Các phần không có nhạc trong video ca nhạc mà không danh mục nào khác bao gồm."
+      filler: "Những đoạn lạc đề và câu đùa không cần thiết để theo dõi nội dung chính."
+      highlight: "Phần của video mà hầu hết mọi người đang tìm, được đưa ra như một vị trí để nhảy tới."
     Enable SponsorBlock Description: "Bỏ qua các đoạn tài trợ, đoạn mở đầu và những phần khác của video mà cộng đồng SponsorBlock đã đánh dấu."
     Enable SponsorBlock Submission Description: "Cho phép bạn đánh dấu các đoạn trong trình phát để chia sẻ với người xem khác."
   Return YouTube Dislike Settings:
@@ -1994,6 +2012,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "quảng cáo, nhà tài trợ, bỏ qua tài trợ, đoạn mở đầu, đoạn kết, tự quảng bá"
+      Segment Categories: "tự động bỏ qua, bỏ qua phân đoạn, màu phân đoạn, đoạn mở đầu, đoạn kết"
+      Color Palette: "màu phân đoạn, bảng màu, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "giật tít, câu view, tiêu đề gây hiểu lầm, clickbait"
       UseDeArrowThumbnails: "giật tít, câu view, ảnh thu nhỏ gây hiểu lầm, clickbait"
     Return YouTube Dislike Settings:
