@@ -1055,6 +1055,10 @@ test.describe('feed tab with automatic loading', () => {
     await expect(page).toHaveURL(/#\/home$/)
     await expect(section.locator('.homeShelf')).toBeVisible()
     expect(backend.requests).toHaveLength(requestCount)
+
+    // View all switches the tab in place like the tabs do, so Back leaves Home.
+    await page.locator('.topNav .navBackButton button').click()
+    await expect(page).not.toHaveURL(/#\/home/)
   })
 })
 

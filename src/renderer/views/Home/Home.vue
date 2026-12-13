@@ -231,6 +231,7 @@
                 v-if="!section.full && homeTabs.some(tab => tab.id === 'recommendations')"
                 class="viewAllLink"
                 :to="tabRoute('recommendations')"
+                replace
               >
                 <FtIcon :icon="['fas', 'arrow-right']" />
                 {{ t('Home Page.View all') }}
@@ -386,6 +387,7 @@
               <RouterLink
                 class="viewAllLink"
                 :to="tabRoute('recommendations')"
+                replace
               >
                 <FtIcon :icon="['fas', 'arrow-right']" />
                 {{ t('Home Page.View all') }}
@@ -431,6 +433,7 @@
                 v-if="!section.full"
                 class="viewAllLink"
                 :to="tabRoute('youtubeRecommendations')"
+                replace
               >
                 <FtIcon :icon="['fas', 'arrow-right']" />
                 {{ t('Home Page.View all') }}
@@ -498,6 +501,7 @@
             <RouterLink
               class="viewAllLink"
               :to="tabRoute('youtubeRecommendations')"
+              replace
             >
               <FtIcon :icon="['fas', 'arrow-right']" />
               {{ t('Home Page.View all') }}
@@ -834,6 +838,7 @@ import { useSubscriptionChannelUpdates } from '../../composables/useSubscription
 import { useTabContext } from '../../tabs/TabContext'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { getVideoThumbnailUrl } from '../../helpers/utils'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { getPostTabTitle } from '../../helpers/tabTitles'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
@@ -1194,8 +1199,15 @@ watch([
 
 const sectionLabel = sectionId => sectionDefinitions.value[sectionId]?.label ?? sectionId
 
+const THUMBNAIL_FRAMES = new Set(['start', 'middle', 'end'])
+
 function videoThumbnail(video) {
   if (thumbnailPreference.value === 'hidden') { return thumbnailPlaceholder }
+  // A chosen frame replaces the supplied thumbnail, as on video cards.
+  if (THUMBNAIL_FRAMES.has(thumbnailPreference.value) && /^[\w-]{11}$/.test(video.videoId)) {
+    return getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
+      store.getters.getCurrentInvidiousInstanceUrl, thumbnailPreference.value)
+  }
 
   const storedVideo = store.getters.getHistoryCacheById[video.videoId]
   return video.thumbnailUrl || video.thumbnail ||
