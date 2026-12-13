@@ -1,0 +1,49 @@
+/* Options for technical users, folded away below the everyday ones */
+.advancedSettings {
+  margin-block-start: 8px;
+}
+
+.advancedSettingsSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: fit-content;
+  min-block-size: var(--phone-touch-target, 40px);
+  box-sizing: border-box;
+  padding-inline: 8px 12px;
+  border-radius: var(--shape-corner-small);
+  color: var(--secondary-text-color);
+  cursor: pointer;
+  font-size: 0.875rem;
+  list-style: none;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.advancedSettingsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.advancedSettingsSummary:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  color: var(--primary-text-color);
+}
+
+.advancedSettingsSummary:focus-visible {
+  outline: var(--focus-border-width) solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* FtIcon draws its glyph at 1em, so the font size sets the icon size. */
+.advancedSettingsIcon {
+  flex: none;
+  font-size: 18px;
+  transition: rotate var(--motion-fast-effects);
+}
+
+.advancedSettings[open] > .advancedSettingsSummary .advancedSettingsIcon {
+  rotate: 180deg;
+}
+
+.advancedSettingsContent {
+  padding-block-start: 8px;
+}

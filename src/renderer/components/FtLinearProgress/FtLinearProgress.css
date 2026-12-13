@@ -1,0 +1,151 @@
+/* Material 3 Expressive linear progress indicator. The active indicator is a
+   traveling wave (or a flat bar), followed by a gap, the remaining track and
+   a stop indicator at its end. Only clip paths and transforms change, so
+   progress updates and the wave run on the compositor without layout. */
+.linearProgress {
+  --linear-progress-height: 10px;
+  --linear-progress-thickness: 4px;
+  --linear-progress-gap: 4px;
+  --linear-progress-wavelength: 40px;
+  --linear-progress-color: var(--primary-color);
+  --linear-progress-track-color: color-mix(in srgb, var(--primary-color) 24%, transparent);
+  --linear-progress-direction: 1;
+
+  position: relative;
+  block-size: var(--linear-progress-height);
+  overflow: clip;
+}
+
+.linearProgress:dir(rtl) {
+  --linear-progress-direction: -1;
+}
+
+.linearProgress.flat {
+  --linear-progress-height: var(--linear-progress-thickness);
+}
+
+.linearProgressActive,
+.linearProgressWindow {
+  position: absolute;
+  inset: 0;
+}
+
+/* Both parts span the whole bar and clip-path cuts them to their share. */
+.linearProgressActive {
+  clip-path: inset(0 calc((1 - var(--progress-fraction)) * 100%) 0 0 round calc(var(--linear-progress-thickness) / 2));
+  transition: clip-path var(--motion-slow-effects);
+}
+
+.linearProgressActive:dir(rtl) {
+  clip-path: inset(0 0 0 calc((1 - var(--progress-fraction)) * 100%) round calc(var(--linear-progress-thickness) / 2));
+}
+
+.linearProgressWindow {
+  overflow: clip;
+}
+
+/* One wavelength wider than the bar, so moving it by a wavelength loops. */
+.linearProgressWave {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% + var(--linear-progress-wavelength));
+  background-color: var(--linear-progress-color);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10'%3E%3Cpath d='M-10 5Q0-1 10 5T30 5T50 5' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") repeat-x 0 50% / var(--linear-progress-wavelength) 100%;
+  animation: linear-progress-wave 1s linear infinite;
+}
+
+.flat .linearProgressWave {
+  inset-inline-end: 0;
+  inline-size: auto;
+  border-radius: calc(var(--linear-progress-thickness) / 2);
+  mask: none;
+  animation: none;
+}
+
+.linearProgressTrack {
+  position: absolute;
+  inset-block: calc((var(--linear-progress-height) - var(--linear-progress-thickness)) / 2);
+  inset-inline: 0;
+  border-radius: calc(var(--linear-progress-thickness) / 2);
+  background-color: var(--linear-progress-track-color);
+  clip-path: inset(0 0 0 calc(var(--progress-fraction) * 100% + var(--linear-progress-gap)) round calc(var(--linear-progress-thickness) / 2));
+  transition: clip-path var(--motion-slow-effects);
+}
+
+.linearProgressTrack:dir(rtl) {
+  clip-path: inset(0 calc(var(--progress-fraction) * 100% + var(--linear-progress-gap)) 0 0 round calc(var(--linear-progress-thickness) / 2));
+}
+
+.linearProgressTrack::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--linear-progress-color);
+  content: '';
+}
+
+/* Indeterminate: a segment of the indicator crosses the bar, carrying the
+   track on both sides of it behind the gaps. It rests in the middle when
+   animations are off. */
+.indeterminate .linearProgressTrack {
+  display: none;
+}
+
+.indeterminate .linearProgressActive {
+  inset-inline-end: auto;
+  inline-size: 45%;
+  clip-path: none;
+  transform: translateX(calc(var(--linear-progress-direction) * 61%));
+  animation: linear-progress-indeterminate 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+:root[data-app-hidden] .linearProgressWave,
+:root[data-app-hidden] .indeterminate .linearProgressActive {
+  animation-play-state: paused;
+}
+
+.indeterminate .linearProgressActive::before,
+.indeterminate .linearProgressActive::after {
+  position: absolute;
+  inset-block: calc((var(--linear-progress-height) - var(--linear-progress-thickness)) / 2);
+  inline-size: 300%;
+  border-radius: calc(var(--linear-progress-thickness) / 2);
+  background-color: var(--linear-progress-track-color);
+  content: '';
+}
+
+.indeterminate .linearProgressActive::before {
+  inset-inline-end: calc(100% + var(--linear-progress-gap));
+}
+
+.indeterminate .linearProgressActive::after {
+  inset-inline-start: calc(100% + var(--linear-progress-gap));
+}
+
+.indeterminate .linearProgressWindow {
+  border-radius: calc(var(--linear-progress-thickness) / 2);
+}
+
+@keyframes linear-progress-wave {
+  from {
+    transform: translateX(calc(var(--linear-progress-direction) * -1 * var(--linear-progress-wavelength)));
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+/* From just before the start to just past the end of the bar */
+@keyframes linear-progress-indeterminate {
+  from {
+    transform: translateX(calc(var(--linear-progress-direction) * -100%));
+  }
+
+  to {
+    transform: translateX(calc(var(--linear-progress-direction) * 222.2%));
+  }
+}

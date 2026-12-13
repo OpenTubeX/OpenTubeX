@@ -1,16 +1,34 @@
+/* helpers/listFirstScreen.js sizes the rows a list mounts up front with these. */
 .grid {
   min-block-size: 264px;
 }
 
+/* At least as tall as the shortest rows, such as hashtags. */
 .list {
   min-block-size: 131px;
 }
 
-.draggable:active {
-  cursor: grabbing;
+/* Video and playlist rows are at least as tall as their 16:9 thumbnails, as
+   _ft-list-item.scss sizes them, and the item's block padding. A taller
+   minimum would leave empty space below them on phones. */
+.list.thumbnailRow {
+  --list-thumbnail-width: min(var(--thumbnail-list-size, 336px), var(--thumbnail-list-max-size, 25vi));
+
+  min-block-size: calc(var(--list-thumbnail-width) * 9 / 16 + 12px * var(--ui-density));
 }
 
-.draggedVideo {
-  opacity: 0;
-  transition: 0.01s;
+/* Channel rows are at least as tall as their channel image, which keeps its
+   own size instead of following the thumbnail size. */
+.list.channelRow {
+  min-block-size: calc(min(130px, 25vi) + 12px * var(--ui-density));
+}
+
+@media only screen and (width <= 680px) {
+  .list.thumbnailRow {
+    --list-thumbnail-width: min(var(--thumbnail-list-size, 336px), var(--thumbnail-list-mobile-max-size, 30vi));
+  }
+
+  .list.channelRow {
+    min-block-size: calc(min(130px, 30vi) + 12px * var(--ui-density));
+  }
 }

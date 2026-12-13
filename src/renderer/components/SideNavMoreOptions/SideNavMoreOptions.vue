@@ -1,254 +1,294 @@
 <template>
   <div
-    ref="menuRef"
     class="sideNavMoreOptions"
   >
     <div
-      class="navOption moreOptionNav"
+      class="navOption moreOptionNav mobileNavItem"
+      :class="{ 'router-link-active': overflowRouteActive }"
       tabindex="0"
       role="button"
-      aria-labelledby="moreNavLabel"
+      :aria-label="$t('More')"
+      :aria-expanded="openMoreOptions"
       :title="$t('More')"
       @click="openMoreOptions = !openMoreOptions"
       @keydown.enter.space.prevent="openMoreOptions = !openMoreOptions"
     >
-      <FontAwesomeIcon
-        :icon="['fas', 'ellipsis-h']"
+      <FtIcon
+        :icon="['fas', 'ellipsis']"
         class="navIcon"
-        :class="applyNavIconExpand"
       />
-      <p
-        v-if="!hideLabelsSideBar"
+      <NavLabel
         id="moreNavLabel"
-        class="navLabel"
-      >
-        {{ $t("More") }}
-      </p>
+        :label="$t('More')"
+        :short-label="$t('Mobile Navigation.more')"
+      />
     </div>
-    <div
-      v-if="openMoreOptions"
-      class="moreOptionContainer"
-    >
-      <router-link
-        class="navOption mobileHidden"
-        :title="$t('Channels.Channels')"
-        :aria-label="hideLabelsSideBar ? $t('Channels.Channels') : null"
-        to="/subscribedchannels"
-        @click="closeMenu"
+    <Teleport to="body">
+      <FtBottomSheet
+        ref="bottomSheetRef"
+        :open="openMoreOptions"
+        layer-class="moreOptionBackdrop"
+        class="moreOptionContainer"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="$t('More')"
+        @dismiss="closeMenu"
+        @closed="releaseMenu"
+        @keydown.tab.prevent="moveFocus"
       >
+        <!-- Inside the dialog, as screen readers ignore what it covers. A
+          plain live region, as pages own the status role. -->
+        <p
+          class="pinReorderStatus"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {{ reorderStatus }}
+        </p>
         <div
-          class="thumbnailContainer"
+          ref="scrollRef"
+          v-overlay-scrollbars
+          class="moreOptionScroll"
         >
-          <FontAwesomeIcon
-            :icon="['fas', 'user-check']"
-            class="navIcon"
-            :class="applyNavIconExpand"
-          />
+          <div
+            ref="contentRef"
+            class="moreOptionContent"
+          >
+            <router-link
+              v-for="item in items"
+              :key="item.id"
+              class="navOption"
+              :title="item.label"
+              :to="`/${item.id}`"
+              @click="closeMenu"
+              @pointerdown="item.id === 'subscriptions' && startSubscriptionsHold($event)"
+            >
+              <FtIcon
+                :icon="item.icon"
+                class="navIcon"
+                aria-hidden="true"
+              />
+              <span class="navLabel">{{ item.label }}</span>
+            </router-link>
+            <template v-if="pinnedItems.length > 0">
+              <hr
+                v-if="items.length > 0"
+                class="moreOptionDivider"
+              >
+              <!-- Each group reorders on its own, by its rows' grips. -->
+              <div
+                v-for="group in pinnedGroups"
+                :key="group.id"
+                class="pinnedGroup"
+                @pointerdown.capture="startPinDrag"
+              >
+                <div
+                  v-for="item in group.items"
+                  :key="item.key"
+                  class="pinnedRow"
+                  :data-pinned-id="item.id"
+                >
+                  <component
+                    :is="item.path ? 'router-link' : 'span'"
+                    class="navOption"
+                    :class="{ disabledNavOption: !item.path }"
+                    :title="item.label"
+                    :to="item.path ? { path: item.path, query: item.query } : undefined"
+                    :data-tab-title="item.label"
+                    @click="closeMenu"
+                  >
+                    <FtRetryImage
+                      v-if="item.thumbnail != null"
+                      :fallback-icon="item.icon"
+                      class="navIcon pinnedThumbnail"
+                      :class="{ playlistThumbnail: item.playlist, blur: item.blur }"
+                      height="32"
+                      width="32"
+                      loading="lazy"
+                      :src="item.thumbnail"
+                      sizes="32px"
+                    />
+                    <FtIcon
+                      v-else
+                      :icon="item.icon"
+                      class="navIcon"
+                      aria-hidden="true"
+                    />
+                    <span
+                      :id="`${promptId}-${item.key}`"
+                      class="navLabel"
+                      dir="auto"
+                    >{{ item.label }}</span>
+                  </component>
+                  <!-- Named by the pin and its own hint, as grips are otherwise alike. -->
+                  <button
+                    v-if="group.items.length > 1"
+                    :id="`${promptId}-${item.key}-grip`"
+                    type="button"
+                    class="pinnedGrip"
+                    :aria-labelledby="`${promptId}-${item.key} ${promptId}-${item.key}-grip`"
+                    :aria-label="$t('User Playlists.Reorder Hint')"
+                    :title="$t('User Playlists.Reorder Hint')"
+                    aria-keyshortcuts="ArrowUp ArrowDown"
+                    @keydown="movePinnedWithKeyboard($event, group, item.id)"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'grip']"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
         </div>
-        <p
-          v-if="!hideLabelsSideBar"
-          id="channelLabel"
-          class="navLabel"
-        >
-          {{ $t("Channels.Channels") }}
-        </p>
-      </router-link>
-      <router-link
-        v-if=" SUPPORTS_LOCAL_API && trendingVisible"
-        class="navOption"
-        :title="$t('Trending.Trending')"
-        :aria-label="hideLabelsSideBar ? $t('Trending.Trending') : null"
-        to="/trending"
-        @click="closeMenu"
-      >
-        <FontAwesomeIcon
-          :icon="['fas', 'fire']"
-          class="navIcon"
-          :class="applyNavIconExpand"
-        />
-        <p
-          v-if="!hideLabelsSideBar"
-          id="trendingNavLabel"
-          class="navLabel"
-        >
-          {{ $t("Trending.Trending") }}
-        </p>
-      </router-link>
-      <router-link
-        v-if="popularVisible"
-        class="navOption"
-        :title="$t('Most Popular')"
-        :aria-label="hideLabelsSideBar ? $t('Most Popular') : null"
-        to="/popular"
-        @click="closeMenu"
-      >
-        <FontAwesomeIcon
-          :icon="['fas', 'users']"
-          class="navIcon"
-          :class="applyNavIconExpand"
-        />
-        <p
-          v-if="!hideLabelsSideBar"
-          id="mostPopularNavLabel"
-          class="navLabel"
-        >
-          {{ $t("Most Popular") }}
-        </p>
-      </router-link>
-      <router-link
-        class="navOption"
-        :title="$t('About.About')"
-        :aria-label="hideLabelsSideBar ? $t('About.About') : null"
-        to="/about"
-        @click="closeMenu"
-      >
-        <FontAwesomeIcon
-          :icon="['fas', 'info-circle']"
-          class="navIcon"
-          :class="applyNavIconExpand"
-        />
-        <p
-          v-if="!hideLabelsSideBar"
-          id="aboutNavLabel"
-          class="navLabel"
-        >
-          {{ $t("About.About") }}
-        </p>
-      </router-link>
-      <router-link
-        class="navOption smallMobileOnlyShow"
-        :title="$t('Settings.Settings')"
-        :aria-label="hideLabelsSideBar ? $t('Settings.Settings') : null"
-        to="/settings"
-        @click="closeMenu"
-      >
-        <FontAwesomeIcon
-          :icon="['fas', 'sliders-h']"
-          class="navIcon"
-          :class="applyNavIconExpand"
-        />
-        <p
-          id="settingsNavLabel"
-          class="navLabel"
-        >
-          {{ $t("Settings.Settings") }}
-        </p>
-      </router-link>
-    </div>
-    <router-link
-      class="navOption mobileShow"
-      :title="$t('History.History')"
-      :aria-label="hideLabelsSideBar ? $t('History.History'): null"
-      to="/history"
-    >
-      <FontAwesomeIcon
-        :icon="['fas', 'history']"
-        class="navIcon"
-        :class="applyNavIconExpand"
-      />
-      <p
-        id="historyNavLabel"
-        class="navLabel"
-      >
-        {{ $t("History.History") }}
-      </p>
-    </router-link>
-    <hr>
-    <router-link
-      class="navOption mobileShow"
-      :title="$t('Settings.Settings')"
-      :aria-label="hideLabelsSideBar ? $t('Settings.Settings') : null"
-      to="/settings"
-    >
-      <FontAwesomeIcon
-        :icon="['fas', 'sliders-h']"
-        class="navIcon"
-        :class="applyNavIconExpand"
-      />
-      <p
-        id="settingsNavLabel"
-        class="navLabel"
-      >
-        {{ $t("Settings.Settings") }}
-      </p>
-    </router-link>
-    <router-link
-      class="navOption mobileHidden"
-      :title="$t('About.About')"
-      to="/about"
-      :aria-label="hideLabelsSideBar ? $t('About.About') : null"
-    >
-      <FontAwesomeIcon
-        :icon="['fas', 'info-circle']"
-        class="navIcon"
-        :class="applyNavIconExpand"
-      />
-      <p
-        v-if="!hideLabelsSideBar"
-        class="navLabel"
-      >
-        {{ $t("About.About") }}
-      </p>
-    </router-link>
+      </FtBottomSheet>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, ref, onMounted, onBeforeUnmount, useTemplateRef } from 'vue'
-import { useRouter } from 'vue-router'
+import { FtIcon } from '@opentubex/icons'
+import { computed, ref, nextTick, watch, onMounted, onBeforeUnmount, useId, useTemplateRef } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import store from '../../store/index'
+import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
+import FtRetryImage from '../FtRetryImage.vue'
+import NavLabel from '../SideNav/NavLabel.vue'
+import { useGridReorder } from '../../composables/useGridReorder'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { usePointerHold } from '../../composables/usePointerHold'
+import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 
-const SUPPORTS_LOCAL_API = process.env.SUPPORTS_LOCAL_API
+const props = defineProps({
+  items: {
+    type: Array,
+    required: true,
+  },
+  pinnedItems: {
+    type: Array,
+    default: () => [],
+  },
+  reorderStatus: {
+    type: String,
+    default: '',
+  },
+})
+
+const emit = defineEmits(['move-pinned', 'refresh-subscriptions'])
 
 const openMoreOptions = ref(false)
+const mobileLayout = usePhoneLayout('(max-width: 680px)')
+watch(mobileLayout, (isMobile) => {
+  if (!isMobile) closeMenu()
+})
+const route = useRoute()
 
-const menuRef = useTemplateRef('menuRef')
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const trendingVisible = computed(() => {
-  return !store.getters.getHideTrendingVideos &&
-    (store.getters.getBackendFallback || store.getters.getBackendPreference === 'local')
+// Like in the bottom bar, holding Subscriptions refreshes it in the background.
+const { cancel: cancelSubscriptionsHold, onPointerDown: startSubscriptionsHold } = usePointerHold(() => {
+  closeMenu()
+  emit('refresh-subscriptions')
 })
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const hideLabelsSideBar = computed(() => {
-  return store.getters.getHideLabelsSideBar
+const promptId = useId()
+const bottomSheetRef = useTemplateRef('bottomSheetRef')
+const sheetRef = computed(() => bottomSheetRef.value?.sheet ?? null)
+const scrollRef = useTemplateRef('scrollRef')
+const contentRef = useTemplateRef('contentRef')
+watch(contentRef, (content, _, onCleanup) => {
+  if (!content) return
+  const scroller = scrollRef.value
+  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
+  observer.observe(content)
+  observer.observe(scroller)
+  onCleanup(() => observer.disconnect())
 })
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const popularVisible = computed(() => {
-  return !store.getters.getHidePopularVideos &&
-    (store.getters.getBackendFallback || store.getters.getBackendPreference === 'invidious')
-})
-
-const applyNavIconExpand = computed(() => {
-  return {
-    navIconExpand: hideLabelsSideBar.value
+let locked = false
+let previousFocus = null
+watch(openMoreOptions, async (open) => {
+  if (!open) return
+  if (!locked) {
+    previousFocus = document.activeElement
+    lockBodyScroll()
+    store.commit('addOpenPrompt', promptId)
+    locked = true
   }
+  await nextTick()
+  sheetRef.value?.focus({ preventScroll: true })
 })
+function releaseMenu() {
+  if (openMoreOptions.value || !locked) return
+  store.commit('removeOpenPrompt', promptId)
+  unlockBodyScroll()
+  locked = false
+  nextTick(() => previousFocus?.focus({ preventScroll: true }))
+}
+const overflowRouteActive = computed(() => props.items.some(item => route.path === `/${item.id}`) ||
+  props.pinnedItems.some(({ path }) => path != null && (route.path === path || route.path.startsWith(`${path}/`))))
+
+// Pinned playlists and channels reorder separately, like in the side navigation.
+const pinnedGroups = computed(() => ['playlist', 'channel']
+  .map(id => ({ id, items: props.pinnedItems.filter(item => item.group === id) }))
+  .filter(group => group.items.length > 0))
+
+const { onPointerDown: startPinDrag } = useGridReorder({
+  itemSelector: '.pinnedRow',
+  handleSelector: '.pinnedGrip',
+  getId: item => item.dataset.pinnedId,
+  commit: (id, order) => {
+    // Another window can unpin the item while it settles.
+    const group = pinnedGroups.value.find(group => group.items.some(item => item.id === id))
+    if (group) emit('move-pinned', group.id, id, order)
+  },
+})
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {{ id: string, items: { id: string }[] }} group
+ * @param {string} id
+ */
+async function movePinnedWithKeyboard(event, group, id) {
+  const offset = { ArrowUp: -1, ArrowDown: 1 }[event.key]
+  if (!offset || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  event.preventDefault()
+  const order = group.items.map(item => item.id)
+  const index = order.indexOf(id)
+  if (index + offset < 0 || index + offset >= order.length) return
+  order.splice(index, 1)
+  order.splice(index + offset, 0, id)
+  const grip = /** @type {HTMLElement} */ (event.currentTarget)
+  emit('move-pinned', group.id, id, order)
+  // Moving the row in the document drops its focus.
+  await nextTick()
+  if (grip.isConnected && document.activeElement !== grip) grip.focus()
+}
+
+function moveFocus(event) {
+  if (!openMoreOptions.value || !sheetRef.value) return
+  const links = [...sheetRef.value.querySelectorAll('a[href], .pinnedGrip')]
+  const index = links.indexOf(document.activeElement)
+  const next = event.shiftKey ? (index <= 0 ? links.length - 1 : index - 1) : (index + 1) % links.length
+  links[next]?.focus()
+}
 
 function closeMenu() {
+  cancelSubscriptionsHold()
   openMoreOptions.value = false
 }
 
-function handleClickOutside(event) {
-  if (openMoreOptions.value && menuRef.value && !menuRef.value.contains(event.target)) {
-    closeMenu()
-  }
-}
-
 const router = useRouter()
+let removeNavigationHook = null
 
 onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-  router.afterEach(() => {
-    closeMenu()
-  })
+  removeNavigationHook = router.afterEach(closeMenu)
 })
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
+  openMoreOptions.value = false
+  releaseMenu()
+  removeNavigationHook?.()
+  removeNavigationHook = null
 })
 </script>
 

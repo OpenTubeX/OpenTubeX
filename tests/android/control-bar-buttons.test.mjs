@@ -1,0 +1,116 @@
+import { readFile } from 'node:fs/promises'
+import { test } from 'node:test'
+import { expect } from '@playwright/test'
+import { goTo, goToSettingsSection } from '../../e2e/helpers/app.mjs'
+import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
+
+// Use a current debug APK on a locked emulator with its WebView forwarded.
+test('Android places the compact controls on the control bar, in the player menu or nowhere', {
+  skip: !process.env.ANDROID_CDP_URL,
+}, async () => {
+  const { browser, page } = await connectAndroidApp()
+  const originalRoute = await page.evaluate(() => location.hash)
+  let settings
+  try {
+    await page.locator('.profileTrigger').waitFor()
+    await blockAppNetwork(page)
+    settings = await page.evaluate(() => {
+      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const values = {
+        CurrentLocale: 'en-US',
+        VideoPlaybackEngine: 'built-in',
+        AutoplayVideos: false,
+        RotateFullscreenToLandscape: false,
+        EnterFullscreenOnDisplayRotate: false,
+      }
+      const saved = Object.fromEntries(Object.keys(values).map(key => [key, structuredClone(store.getters['get' + key])]))
+      saved.ControlBarButtons = structuredClone(store.getters.getControlBarButtons)
+      saved.PlayerMenuControls = structuredClone(store.getters.getPlayerMenuControls)
+      saved.HiddenPlayerMenuControls = [...store.state.settings.hiddenPlayerMenuControls]
+      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
+      document.querySelector('.tutorialOverlay')?.remove()
+      return saved
+    })
+    await page.evaluate(() => {
+      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      return Promise.all([
+        store.dispatch('updateControlBarButtons', ['chapters', 'captions', 'pictureInPicture', 'menu', 'fullscreen']),
+        store.dispatch('updatePlayerMenuControls', null),
+        store.dispatch('updateHiddenPlayerMenuControls', []),
+      ])
+    })
+
+    if (await page.locator('.settingsWindow').isVisible()) await page.locator('.settingsCloseButton').click()
+    await goTo(page, 'settings')
+    while (!await page.locator('.settingsMenu').isVisible()) await page.locator('.settingsBackButton').click()
+    await goToSettingsSection(page, 'layout')
+    await page.getByRole('button', { name: 'Customize interface', exact: true }).click()
+    await page.locator('[data-settings-subpage-tab="controlBar"]').click()
+    const ids = section => page.locator(`[data-placement-section="${section}"] .placementItem`).evaluateAll(elements => (
+      elements.map(element => element.dataset.controlBarButtonId ?? element.dataset.playerMenuControlId ?? element.dataset.hiddenControlId)
+    ))
+    // The control bar only offers the buttons of the compact control bar.
+    await expect.poll(() => ids('bar')).toEqual(['chapters', 'captions', 'pictureInPicture', 'menu', 'fullscreen'])
+    // The phone menu starts with the playback settings, which stay in the menu.
+    await expect.poll(async () => (await ids('menu')).slice(0, 3)).toEqual(['quality', 'playbackRate', 'audioTracks'])
+    await expect(page.locator('[data-player-menu-control-id="quality"] [data-placement-action="higher"]')).toHaveCount(0)
+    await expect(page.locator('[data-player-menu-control-id="theatreMode"], [data-hidden-control-id="theatreMode"], [data-hidden-control-id="fullWindow"]')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Move Captions to the player menu', exact: true }).click()
+    await page.getByRole('button', { name: 'Hide Fullscreen', exact: true }).click()
+    await page.getByRole('button', { name: 'Hide Ambient Mode', exact: true }).click()
+    await page.getByRole('button', { name: 'Move Player menu up', exact: true }).click()
+    await expect.poll(() => ids('bar')).toEqual(['chapters', 'menu', 'pictureInPicture'])
+    await expect.poll(async () => (await ids('hidden')).filter(id => id === 'ambientMode' || id === 'fullscreen')).toEqual(['ambientMode', 'fullscreen'])
+    await page.locator('.settingsCloseButton').click()
+
+    await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
+    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
+    const watch = await replaceWatchVideo(page, {
+      activeFormat: 'legacy',
+      videoTitle: 'Control bar test',
+      videoLengthSeconds: 30,
+      legacyFormats: [{
+        itag: 0,
+        qualityLabel: 'Test',
+        mimeType: 'video/webm',
+        width: 640,
+        height: 360,
+        bitrate: 0,
+        localFile: true,
+        url: `data:video/webm;base64,${media}`
+      }],
+    })
+    await watch.dispose()
+    const player = page.locator('.ftVideoPlayer')
+    await expect.poll(() => player.locator('video').evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)
+    await expect.poll(() => player.locator('.shaka-controls-button-panel > button').evaluateAll(elements => elements
+      .map(element => ['shaka-overflow-menu-button', 'shaka-pip-button', 'caption-toggle-button', 'shaka-fullscreen-button']
+        .find(className => element.classList.contains(className)))
+      .filter(className => className != null)))
+      .toEqual(['shaka-overflow-menu-button', 'shaka-pip-button'])
+
+    // Captions moved into the player menu, and ambient mode is hidden from it.
+    await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('shown', 'true'))
+    await player.locator('.shaka-controls-button-panel > .shaka-overflow-menu-button').click()
+    await expect(page.locator('.phonePlayerOptions[open] .shaka-caption-button')).toBeVisible()
+    await expect(page.locator('.phonePlayerOptions[open] .sleep-timer-button')).toBeVisible()
+    await expect(page.locator('.phonePlayerOptions[open] .ambient-mode-button')).toHaveCount(0)
+  } finally {
+    await page.evaluate(({ settings, originalRoute }) => {
+      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      window.__androidTestNetwork?.restore()
+      location.hash = originalRoute
+      if (settings) {
+        const { ControlBarButtons, PlayerMenuControls, HiddenPlayerMenuControls, ...values } = settings
+        for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
+        return Promise.all([
+          store.dispatch('updateControlBarButtons', ControlBarButtons),
+          store.dispatch('updatePlayerMenuControls', PlayerMenuControls),
+          store.dispatch('updateHiddenPlayerMenuControls', HiddenPlayerMenuControls),
+        ])
+      }
+    }, { settings, originalRoute }).catch(() => {})
+    await browser.close()
+  }
+})
