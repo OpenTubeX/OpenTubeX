@@ -716,7 +716,9 @@ Settings:
       Readable Languages: Sprog, du læser
     Playlist View Type:
       Playlist View Type: "Layout for playlister"
-    Show Thumbnail Previews: Vis forhåndsvisninger af miniaturebilleder
+    Thumbnail Previews: Forhåndsvisning i miniaturebilleder
+    Animated Previews: Animerede forhåndsvisninger
+    Play Videos: Afspil videoer
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Ekstra knap på miniaturebilleder"
       None: Ingen
@@ -2937,7 +2939,7 @@ Tooltips:
       "Hele appen" viser også kanalnavne og -beskrivelser på deres originalsprog.
       For mange anmodninger, f.eks. hentning af videotitler på tværs af lister, kan midlertidigt
       påvirke appens stabilitet.
-    Show Thumbnail Previews: Vis animerede forhåndsvisninger, når markøren holdes over videoers miniaturebilleder.
+    Thumbnail Previews: Hold markøren over et miniaturebillede for at se en forhåndsvisning af videoen. Forhåndsvisninger er uden lyd og gemmes ikke i din afspilningshistorik.
     Startup Behavior: |
       Vælg, hvad OpenTubeX skal gøre ved opstart.
       Indlæs alle faner gendanner straks alle gemte faner, men faner i baggrunden afspiller ikke videoer automatisk.

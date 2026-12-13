@@ -707,7 +707,9 @@ Settings:
       Readable Languages: Jezici koje razumijete
     Playlist View Type:
       Playlist View Type: "Raspored popisa za reprodukciju"
-    Show Thumbnail Previews: Prikaži pretpreglede minijatura
+    Thumbnail Previews: Pretpregledi u minijaturama
+    Animated Previews: Animirani pretpregledi
+    Play Videos: Reproduciraj videozapise
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Dodatni gumb na minijaturama"
       None: Ništa
@@ -2882,7 +2884,7 @@ Tooltips:
       „Cijela aplikacija” prikazuje i nazive i opise kanala na izvornom jeziku.
       Previše zahtjeva, primjerice pri dohvaćanju naslova videozapisa na popisima, može privremeno
       utjecati na pouzdanost aplikacije.
-    Show Thumbnail Previews: Prikazuje animirane pretpreglede pri prelasku pokazivačem preko minijatura videozapisa.
+    Thumbnail Previews: Postavi pokazivač na minijaturu za pretpregled videozapisa. Pretpregledi su bez zvuka i ne dodaju se u povijest gledanja.
     Startup Behavior: |
       Odaberite što OpenTubeX čini pri pokretanju.
       Mogućnost "Učitaj sve kartice" odmah vraća svaku spremljenu karticu, ali videozapisi se neće automatski reproducirati na karticama u pozadini.

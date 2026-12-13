@@ -776,7 +776,9 @@ Settings:
       Grid Columns: Kradaj kolumnoj
       Playlist Grid Columns: Kradaj kolumnoj de ludlistoj
       Auto: Aŭtomata
-    Show Thumbnail Previews: Montri antaŭrigardojn de bildetoj
+    Thumbnail Previews: Antaŭrigardoj en bildetoj
+    Animated Previews: Movbildaj antaŭrigardoj
+    Play Videos: Ludi filmetojn
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Aldona butono sur bildetoj"
       None: Neniu
@@ -2915,7 +2917,7 @@ Tooltips:
       Tro multaj petoj, ekzemple venigado de videaĵaj titoloj tra listoj, povas provizore
       malbonigi la fidindecon de la aplikaĵo.
     Always Use Backup Media Server: Fluigas videaĵojn el la rezerva servilo, kiun YouTube nomas, anstataŭ el la asignita, ekzemple kiam la kaŝmemoro de via interreta provizanto ofte estas malrapida. Alie OpenTubeX ŝanĝas nur kiam la asignita servilo ne respondas.
-    Show Thumbnail Previews: Montri movbildajn antaŭrigardojn kiam la kursoro estas super bildetoj de videaĵoj.
+    Thumbnail Previews: Ŝvebigu la montrilon super bildeto por antaŭrigardi la filmeton. Antaŭrigardoj estas silentaj kaj ne aperas en via spektadhistorio.
     Startup Behavior: |
       Elektu kion OpenTubeX faras kiam ĝi startas.
       Ŝargi ĉiujn langetojn tuj restarigas ĉiun konservitan langeton, sed fonaj langetoj ne aŭtomate ludos videaĵojn.

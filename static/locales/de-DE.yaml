@@ -823,7 +823,9 @@ Settings:
       End: Ende
       Hidden: Versteckt
       Blur: Unschärfe
-    Show Thumbnail Previews: Animierte Vorschaubilder anzeigen
+    Thumbnail Previews: Videovorschau
+    Animated Previews: Animierte Vorschau
+    Play Videos: Videos abspielen
     Region for Trending: Region für Trends
         #! List countries
     Check for Updates: Auf Updates prüfen
@@ -3624,7 +3626,7 @@ Tooltips:
     Use AI Translation Completions: Füllt Lücken in den von Menschen erstellten Übersetzungen mit KI-generiertem Text. Menschliche Übersetzungen haben immer Vorrang.
     Playback Engine: Legt fest, welche Engine die Videostreams ermittelt. yt-dlp muss verfügbar sein, wenn es ausgewählt ist.
     Thumbnail Preference: Alle Vorschaubilder in OpenTubeX werden verpixelt, versteckt oder durch ein Einzelbild aus dem Video ersetzt, anstatt das Standard-Vorschaubild anzuzeigen.
-    Show Thumbnail Previews: Zeigt animierte Vorschaubilder, wenn du den Mauszeiger über ein Videovorschaubild bewegst.
+    Thumbnail Previews: Bewege den Mauszeiger über ein Vorschaubild. Die Vorschau läuft ohne Ton und erscheint nicht im Wiedergabeverlauf.
     Invidious Instance: Die Invidious-Instanz, mit der sich OpenTubeX für API-Aufrufe verbinden wird. Änderungen an dieser Einstellung gelten nur für das aktuelle Fenster, es sei denn, du legst diese Instanz als Standard fest.
     Invidious Instance Credentials: "Nur nötig, wenn die Instanz einen Benutzernamen und ein Passwort verlangt. Sie werden nur auf diesem Gerät gespeichert und nur an diese Instanz gesendet."
     Fallback to Non-Preferred Backend on Failure: Wenn deine bevorzugte API ein Problem hat, wird OpenTubeX automatisch versuchen, deine nicht-bevorzugte API als Ausweichmethode zu verwenden, wenn sie aktiviert ist.

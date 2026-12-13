@@ -81,6 +81,15 @@ export function isFormerDefaultQuickSettings(value) {
     value.every((id, index) => id === FORMER_DEFAULT_QUICK_SETTINGS[index])
 }
 
+/**
+ * Switches that can also appear in a profile's own settings.
+ * @type {Array<[string, string, (value: unknown) => unknown]>}
+ */
+export const PROFILE_SETTING_REPLACEMENTS = [
+  ['compactMobileMiniPlayer', 'phoneMiniPlayerControls', phoneMiniPlayerControlsFromCompactSwitch],
+  ['showThumbnailPreviews', 'thumbnailPreviewMode', thumbnailPreviewModeFromSwitch],
+]
+
 /** Former settings and the ones that replaced them. */
 const REPLACED_SETTING_IDS = new Map([
   ['hideVideoDescription', 'videoDescriptionMode'],
@@ -94,7 +103,7 @@ const REPLACED_SETTING_IDS = new Map([
   ['blurBlockedItems', 'blockedItemsMode'],
   ['useFixedTabWidth', 'fixedTabWidth'],
   ['ytDlpPreloadEnabled', 'ytDlpPreloadCount'],
-  ['compactMobileMiniPlayer', 'phoneMiniPlayerControls'],
+  ...PROFILE_SETTING_REPLACEMENTS.map(([from, to]) => [from, to]),
   ...Object.entries(SWITCH_LISTS).flatMap(([listKey, switches]) =>
     Object.keys(switches).map(switchKey => [switchKey, listKey])),
 ])
@@ -140,6 +149,11 @@ export function titleLineLimitFromSwitch(enabled) {
  */
 export function holdPlaybackRateMultiplierFromSwitch(enabled) {
   return enabled === false ? 0 : 2
+}
+
+/** @param {unknown} enabled */
+export function thumbnailPreviewModeFromSwitch(enabled) {
+  return enabled === false ? 'off' : 'animated'
 }
 
 /**
@@ -232,6 +246,7 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
         'scrollMiniPlayerEnabled', 'scrollMiniPlayerOnAllTabs', 'scrollPlayerMode', 'keepPlayerVisibleOnScroll',
         'limitTitlesToTwoLines', 'titleLineLimit', 'syncServerSettingUpdatedAt',
         'holdToDoublePlaybackSpeed', 'holdPlaybackRateMultiplier',
+        'showThumbnailPreviews', 'thumbnailPreviewMode',
         'thumbnailDataSaver', 'thumbnailDataSaverMode', 'defaultInvidiousInstance',
         'compactNavigationLabels', 'navigationBarLabels', 'compactMobileMiniPlayer', 'phoneMiniPlayerControls',
         ...FORMER_CHANNEL_SETTING_SWITCHES.flat(),
@@ -336,6 +351,13 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
       await save('holdPlaybackRateMultiplier', 0)
     }
     await remove('holdToDoublePlaybackSpeed')
+  }
+  const previews = stored.get('showThumbnailPreviews')
+  if (previews) {
+    if (previews.value === false && !stored.has('thumbnailPreviewMode')) {
+      await save('thumbnailPreviewMode', 'off')
+    }
+    await remove('showThumbnailPreviews')
   }
   // The Data Saver Thumbnails switch became a select that can also follow metered networks.
   const thumbnailDataSaver = stored.get('thumbnailDataSaver')
@@ -470,12 +492,14 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
         carried[valueKey] = updatedAt[switchKey]
       }
     }
-    // Profiles' own lists converted from the switch, see `withReplacedSettings`,
-    // keep its edit time too, saved as `<profile settings ID>/<setting ID>`.
+    // Profiles' own settings keep their edit times under <profile settings ID>/<setting ID>.
     for (const [name, editedAt] of Object.entries(updatedAt)) {
-      if (!name.startsWith('profileSettings-') || !name.endsWith('/compactMobileMiniPlayer')) continue
-      const listName = `${name.slice(0, -'compactMobileMiniPlayer'.length)}phoneMiniPlayerControls`
-      if (!Object.hasOwn(updatedAt, listName)) carried[listName] = editedAt
+      if (!name.startsWith('profileSettings-')) continue
+      for (const [from, to] of PROFILE_SETTING_REPLACEMENTS) {
+        if (!name.endsWith('/' + from)) continue
+        const replacement = name.slice(0, -from.length) + to
+        if (!Object.hasOwn(updatedAt, replacement)) carried[replacement] = editedAt
+      }
     }
     if (Object.keys(carried).length > 0) {
       await save('syncServerSettingUpdatedAt', { ...updatedAt, ...carried })

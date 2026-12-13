@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Ngôn ngữ bạn đọc được
     Playlist View Type:
       Playlist View Type: "Bố cục danh sách phát"
-    Show Thumbnail Previews: Hiện bản xem trước hình thu nhỏ
+    Thumbnail Previews: Bản xem trước trong hình thu nhỏ
+    Animated Previews: Bản xem trước động
+    Play Videos: Phát video
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Nút bổ sung trên hình thu nhỏ"
       None: Không có
@@ -2865,7 +2867,7 @@ Tooltips:
       "Toàn bộ ứng dụng" cũng hiển thị tên và mô tả kênh bằng ngôn ngữ gốc.
       Quá nhiều yêu cầu, chẳng hạn lấy tiêu đề video trong nhiều danh sách, có thể tạm thời
       làm giảm độ ổn định của ứng dụng.
-    Show Thumbnail Previews: Hiện bản xem trước động khi di chuột lên hình thu nhỏ của video.
+    Thumbnail Previews: Di chuột qua hình thu nhỏ để xem trước video. Bản xem trước không có âm thanh và không được thêm vào nhật ký xem.
     Startup Behavior: |
       Chọn hành động của OpenTubeX khi khởi động.
       Tải tất cả thẻ sẽ khôi phục ngay mọi thẻ đã lưu, nhưng các thẻ nền sẽ không tự động phát video.

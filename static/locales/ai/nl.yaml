@@ -710,7 +710,9 @@ Settings:
       Readable Languages: Talen die je kunt lezen
     Playlist View Type:
       Playlist View Type: "Indeling van afspeellijsten"
-    Show Thumbnail Previews: Voorbeelden van miniaturen tonen
+    Thumbnail Previews: Voorbeelden in miniaturen
+    Animated Previews: Geanimeerde voorbeelden
+    Play Videos: Video’s afspelen
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Extra knop op miniaturen"
       None: Geen
@@ -2916,7 +2918,7 @@ Tooltips:
       'Hele app' toont ook kanaalnamen en -beschrijvingen in hun oorspronkelijke taal.
       Te veel aanvragen, bijvoorbeeld om videotitels in lijsten op te halen, kunnen de
       betrouwbaarheid van de app tijdelijk verminderen.
-    Show Thumbnail Previews: Toon bewegende voorbeelden wanneer je de aanwijzer boven videominiaturen houdt.
+    Thumbnail Previews: Houd de muisaanwijzer boven een miniatuur om een voorbeeld van de video te bekijken. Voorbeelden hebben geen geluid en komen niet in je kijkgeschiedenis.
     Startup Behavior: |
       Kies wat OpenTubeX bij het opstarten doet.
       Alle tabbladen laden herstelt elk opgeslagen tabblad direct, maar video's op achtergrondtabbladen worden niet automatisch afgespeeld.

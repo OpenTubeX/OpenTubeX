@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Nyelvek, amelyeken olvas
     Playlist View Type:
       Playlist View Type: "Lejátszási lista elrendezése"
-    Show Thumbnail Previews: Bélyegkép-előnézetek megjelenítése
+    Thumbnail Previews: Bélyegképek előnézete
+    Animated Previews: Animált előnézetek
+    Play Videos: Videók lejátszása
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Extra gomb a bélyegképeken"
       None: Nincs
@@ -2849,7 +2851,7 @@ Tooltips:
       A „Teljes alkalmazás” beállítás a csatornák nevét és leírását is az eredeti nyelven jeleníti meg.
       A túl sok kérés, például a videócímek lekérése több listán keresztül, átmenetileg
       ronthatja az alkalmazás megbízhatóságát.
-    Show Thumbnail Previews: Animált előnézet megjelenítése, amikor az egér a videó bélyegképe fölött van.
+    Thumbnail Previews: Mutasson egy bélyegképre a videó előnézetéhez. Az előnézetek némák, és nem kerülnek be a megtekintési előzményekbe.
     Startup Behavior: |
       Válassza ki, mit tegyen az OpenTubeX indításkor.
       Az összes lap betöltése azonnal visszaállít minden mentett lapot, de a háttérben lévő lapokon nem indulnak el automatikusan a videók.

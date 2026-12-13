@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Limbi pe care le citiți
     Playlist View Type:
       Playlist View Type: "Aspectul playlisturilor"
-    Show Thumbnail Previews: Afișează previzualizările miniaturilor
+    Thumbnail Previews: Previzualizări în miniaturi
+    Animated Previews: Previzualizări animate
+    Play Videos: Redă videoclipuri
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Buton suplimentar pe miniaturi"
       None: Niciunul
@@ -2903,7 +2905,7 @@ Tooltips:
       „Întreaga aplicație” afișează și numele și descrierile canalelor în limba originală.
       Prea multe solicitări, cum ar fi preluarea titlurilor videoclipurilor din liste, pot afecta
       temporar fiabilitatea aplicației.
-    Show Thumbnail Previews: Afișează previzualizări animate la trecerea cursorului peste miniaturile videoclipurilor.
+    Thumbnail Previews: Ține cursorul deasupra unei miniaturi pentru a previzualiza videoclipul. Previzualizările nu au sunet și nu apar în istoricul vizionărilor.
     Startup Behavior: |
       Alegeți ce face OpenTubeX la pornire.
       „Încarcă toate filele” restaurează imediat fiecare filă salvată, dar filele din fundal nu vor reda automat videoclipuri.

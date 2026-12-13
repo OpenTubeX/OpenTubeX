@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Yezhoù a lennit
     Playlist View Type:
       Playlist View Type: "Aozadur ar roll-videoioù"
-    Show Thumbnail Previews: "Diskouez rakwelioù ar skeudennigoù"
+    Thumbnail Previews: Rakwelet ar skeudennoùigoù
+    Animated Previews: Rakwelet buhezet
+    Play Videos: Lenn ar videoioù
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Bouton ouzhpenn war ar skeudennigoù"
       None: "Hini ebet"
@@ -2859,7 +2861,7 @@ Tooltips:
       "An arload a-bezh" a ziskouez ivez anvioù ha deskrivadurioù ar chadennoù en o yezh orin.
       Re a azgoulennoù, evel adtapout titloù videoioù e meur a roll, a c'hall lakaat
       an arload da vezañ digredus evit ur pennad.
-    Show Thumbnail Previews: "Diskouez rakwelioù fiñv pa vez al logodenn war skeudennigoù ar videoioù."
+    Thumbnail Previews: Lakait biz al logodenn war ur skeudennig evit rakwelet ar video. Hep son eo ar rakwel ha ne vez ket ouzhpennet da istor ar videoioù gwelet.
     Startup Behavior: |
       Dibabit pezh a ra OpenTubeX pa loc'h.
       Kargañ an holl ivinelloù a assav diouzhtu pep ivinell enrollet, met ar videoioù ne vezont ket lennet ent emgefreek en ivinelloù en drekleur.

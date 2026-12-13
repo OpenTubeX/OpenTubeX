@@ -306,6 +306,16 @@ test('devices read the Hold to Speed Up multiplier from the switch of older vers
   assert.equal(migrateLegacySyncedSettings({ holdToDoublePlaybackSpeed: legacy, holdPlaybackRateMultiplier: current }).holdPlaybackRateMultiplier, current)
 })
 
+test('sync uses the latest thumbnail preview choice across older and newer devices', () => {
+  const legacy = { key: 'showThumbnailPreviews', value: false, updatedAt: 10 }
+  assert.deepEqual(migrateLegacySyncedSettings({ showThumbnailPreviews: legacy }).thumbnailPreviewMode,
+    { key: 'thumbnailPreviewMode', value: 'off', updatedAt: 10 })
+  const current = { key: 'thumbnailPreviewMode', value: 'video', updatedAt: 15 }
+  assert.deepEqual(migrateLegacySyncedSettings({ showThumbnailPreviews: { ...legacy, updatedAt: 20 }, thumbnailPreviewMode: current }).thumbnailPreviewMode,
+    { key: 'thumbnailPreviewMode', value: 'off', updatedAt: 20 })
+  assert.equal(migrateLegacySyncedSettings({ showThumbnailPreviews: legacy, thumbnailPreviewMode: current }).thumbnailPreviewMode, current)
+})
+
 test('devices read the Data Saver Thumbnails mode from the switch of older versions', () => {
   const legacy = { key: 'thumbnailDataSaver', value: true, updatedAt: 10 }
   assert.deepEqual(migrateLegacySyncedSettings({ thumbnailDataSaver: legacy }).thumbnailDataSaverMode,

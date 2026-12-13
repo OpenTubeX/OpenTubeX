@@ -500,6 +500,28 @@ test('migrates Hold to Double Playback Speed to the Hold to Speed Up multiplier'
   assert.deepEqual(migrateLegacySettings({ holdToDoublePlaybackSpeed: true }), { holdPlaybackRateMultiplier: 2 })
 })
 
+test('keeps thumbnail previews disabled across upgrades and imports without opting into video playback', async () => {
+  const settings = new Datastore()
+  const times = { showThumbnailPreviews: 10, 'profileSettings-636172/showThumbnailPreviews': 20 }
+  await settings.insertAsync([
+    { _id: 'showThumbnailPreviews', value: false },
+    { _id: 'quickSettings', value: ['showThumbnailPreviews', 'hideComments'] },
+    { _id: 'syncServerSettingUpdatedAt', value: times },
+  ])
+  await migrateStoredSettings(settings)
+  await settings.insertAsync({ _id: 'showThumbnailPreviews', value: true })
+  await migrateStoredSettings(settings)
+  const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+  assert.deepEqual(stored, {
+    thumbnailPreviewMode: 'off',
+    quickSettings: ['thumbnailPreviewMode', 'hideComments'],
+    syncServerSettingUpdatedAt: { ...times, thumbnailPreviewMode: 10, 'profileSettings-636172/thumbnailPreviewMode': 20 },
+  })
+  assert.deepEqual(migrateLegacySettings({ showThumbnailPreviews: true }), { thumbnailPreviewMode: 'animated' })
+  assert.deepEqual(migrateLegacySettings({ showThumbnailPreviews: false }), { thumbnailPreviewMode: 'off' })
+  assert.deepEqual(migrateLegacySettings({ showThumbnailPreviews: false, thumbnailPreviewMode: 'video' }), { thumbnailPreviewMode: 'video' })
+})
+
 test('migrates the Data Saver Thumbnails switch to its mode select', async () => {
   for (const [initial, expected] of [
     [

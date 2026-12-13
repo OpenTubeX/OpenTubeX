@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Okuyabildiğiniz Diller
     Playlist View Type:
       Playlist View Type: "Oynatma listesi düzeni"
-    Show Thumbnail Previews: Küçük resim önizlemelerini göster
+    Thumbnail Previews: Küçük resim önizlemeleri
+    Animated Previews: Hareketli önizlemeler
+    Play Videos: Videoları oynat
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Küçük resimlerde ek düğme"
       None: Yok
@@ -2848,7 +2850,7 @@ Tooltips:
       "Tüm Uygulama", kanal adlarını ve açıklamalarını da orijinal dillerinde gösterir.
       Listelerdeki video başlıklarını getirmek gibi çok fazla istek, uygulamanın
       güvenilirliğini geçici olarak etkileyebilir.
-    Show Thumbnail Previews: Video küçük resimlerinin üzerine gelindiğinde hareketli önizlemeler gösterir.
+    Thumbnail Previews: Videonun önizlemesini görmek için imleci küçük resmin üzerine getirin. Önizlemeler sessizdir ve izleme geçmişinize eklenmez.
     Startup Behavior: |
       OpenTubeX'in başlatıldığında ne yapacağını seçin.
       Tüm sekmeleri yükle, kayıtlı tüm sekmeleri hemen geri yükler ancak arka plan sekmeleri videoları otomatik oynatmaz.

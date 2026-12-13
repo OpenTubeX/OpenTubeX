@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Tungumál sem þú lest
     Playlist View Type:
       Playlist View Type: "Útlit spilunarlista"
-    Show Thumbnail Previews: Sýna forskoðun smámynda
+    Thumbnail Previews: Forskoðun smámynda
+    Animated Previews: Hreyfimyndir
+    Play Videos: Spila myndskeið
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Aukahnappur á smámyndum"
       None: Enginn
@@ -2864,7 +2866,7 @@ Tooltips:
       „Allt forritið“ sýnir einnig heiti og lýsingar rása á upprunalegu tungumáli.
       Of margar beiðnir, til dæmis þegar titlar myndbanda eru sóttir í mörgum listum, geta tímabundið
       dregið úr áreiðanleika forritsins.
-    Show Thumbnail Previews: Sýna hreyfimyndaforskoðun þegar bendillinn er yfir smámynd myndbands.
+    Thumbnail Previews: Haltu bendlinum yfir smámynd til að forskoða myndskeiðið. Forskoðun er hljóðlaus og bætist ekki við áhorfsferilinn.
     Startup Behavior: |
       Veldu hvað OpenTubeX gerir við ræsingu.
       Valkosturinn Hlaða inn öllum flipum endurheimtir alla vistaða flipa samstundis en myndbönd spilast ekki sjálfkrafa í bakgrunnsflipum.

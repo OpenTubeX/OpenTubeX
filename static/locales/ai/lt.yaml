@@ -827,7 +827,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Paslėpti
       Blur: Sulieti
-    Show Thumbnail Previews: Rodyti miniatiūrų peržiūras
+    Thumbnail Previews: Miniatiūrų peržiūros
+    Animated Previews: Animuotos peržiūros
+    Play Videos: Leisti vaizdo įrašus
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Papildomas mygtukas ant miniatiūrų"
       None: Nėra
@@ -3270,7 +3272,7 @@ Tooltips:
       Parinktis „Visoje programoje“ taip pat rodo kanalų pavadinimus ir aprašus originalo kalba.
       Per daug užklausų, pavyzdžiui, gaunant vaizdo įrašų pavadinimus iš sąrašų, gali laikinai
       sutrikdyti programos veikimą.
-    Show Thumbnail Previews: Užvedus pelės žymeklį ant vaizdo įrašų miniatiūrų rodyti animuotas peržiūras.
+    Thumbnail Previews: Užveskite žymeklį ant miniatiūros, kad pamatytumėte vaizdo įrašo peržiūrą. Peržiūros rodomos be garso ir neįtraukiamos į žiūrėjimo istoriją.
     Startup Behavior: |
       Pasirinkite OpenTubeX paleidimo veiksmą.
       Įkelti visas korteles iš karto atkuria visas išsaugotas korteles, bet foninėse kortelėse vaizdo įrašai automatiškai nepaleidžiami.

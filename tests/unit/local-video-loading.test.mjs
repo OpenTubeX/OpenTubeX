@@ -891,6 +891,11 @@ test('reuses a recent visionOS response with the validity its streams have left'
   const requested = []
   const dependencies = {
     visionOsStreamsCache: new Map(),
+    sessionStorage: { removeItem() {} },
+    WATCH_NEXT_REFUSED_KEY: 'refused',
+    clearMediaPrefixCache() {},
+    spareVisitorData: null,
+    lastWatchPageClient: null,
     VISIONOS_STREAMS_REUSE_MS: 10 * 60 * 1000,
     VISIONOS_STREAMS_CACHE_SIZE: 8,
     isVisionOsStreamsEnabled: () => true,
@@ -899,9 +904,9 @@ test('reuses a recent visionOS response with the validity its streams have left'
       return videoId === 'refusedVid1' ? null : { data: visionOsResponse, session: {}, receivedAt: Date.now() }
     },
   }
-  const { getVisionOsStreams, getVisionOsStreamsData } = compileFunction(
-    `${['rememberVisionOsStreams', 'getVisionOsStreams', 'getVisionOsStreamsData'].map(functionSource).join('\n')}
-return { getVisionOsStreams, getVisionOsStreamsData }`,
+  const { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState } = compileFunction(
+    `${['rememberVisionOsStreams', 'getVisionOsStreams', 'getVisionOsStreamsData', 'forgetLocalApiIpAddressState'].map(functionSource).join('\n')}
+return { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState }`,
     Object.keys(dependencies)
   )(...Object.values(dependencies))
 
@@ -918,6 +923,12 @@ return { getVisionOsStreams, getVisionOsStreamsData }`,
   t.mock.timers.tick(10 * 60 * 1000)
   await getVisionOsStreams('testVideo01')
   assert.equal(requested.filter(videoId => videoId === 'testVideo01').length, 2)
+
+  const preview = getVisionOsStreams('previewVid1', new AbortController().signal)
+  forgetLocalApiIpAddressState()
+  await preview
+  await getVisionOsStreams('previewVid1')
+  assert.equal(requested.filter(id => id === 'previewVid1').length, 2, 'Watch requests fresh streams after IP recovery')
 })
 
 test('holds the streams back for the prerolls of the WEB ad slots and the TV ad placements', () => {

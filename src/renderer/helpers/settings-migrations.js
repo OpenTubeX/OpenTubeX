@@ -15,7 +15,7 @@ import {
   keepPlayerVisibleOnScrollFromLegacy,
   navigationBarLabelsFromCompactSwitch,
   migrateSettingIds,
-  phoneMiniPlayerControlsFromCompactSwitch,
+  PROFILE_SETTING_REPLACEMENTS,
   thumbnailDataSaverModeFromSwitch,
   titleLineLimitFromSwitch,
 } from '../../datastores/settingsMigrations.js'
@@ -227,12 +227,10 @@ export function migrateLegacySettings(settings) {
     delete migratedSettings[rememberKey]
   }
 
-  if (Object.hasOwn(migratedSettings, 'compactMobileMiniPlayer')) {
-    // Importing the switch restores the bar it chose, as importing it did before.
-    if (!Object.hasOwn(migratedSettings, 'phoneMiniPlayerControls')) {
-      migratedSettings.phoneMiniPlayerControls = phoneMiniPlayerControlsFromCompactSwitch(migratedSettings.compactMobileMiniPlayer)
-    }
-    delete migratedSettings.compactMobileMiniPlayer
+  for (const [from, to, convert] of PROFILE_SETTING_REPLACEMENTS) {
+    if (!Object.hasOwn(migratedSettings, from)) continue
+    if (!Object.hasOwn(migratedSettings, to)) migratedSettings[to] = convert(migratedSettings[from])
+    delete migratedSettings[from]
   }
 
   if (isFormerDefaultQuickSettings(migratedSettings.quickSettings)) {

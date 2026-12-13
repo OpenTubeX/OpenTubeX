@@ -116,6 +116,8 @@
               :data-tab-title="group.title || null"
               tabindex="-1"
               aria-hidden="true"
+              @pointerenter="!group.externalUrl && hoverPlayback.start($event, group)"
+              @pointerleave="hoverPlayback.stop"
             >
               <FtRetryImage
                 v-if="thumbnailSource(group)"
@@ -313,6 +315,7 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtTimestampNotePrompt from '../../components/FtTimestampNotePrompt/FtTimestampNotePrompt.vue'
 
+import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import store from '../../store/index'
 import {
   formatTimestampNoteGroups,
@@ -330,6 +333,7 @@ import {
   writeFileWithPicker,
 } from '../../helpers/utils'
 
+const hoverPlayback = useThumbnailPlayback()
 const { locale, t } = useI18n()
 
 const notes = computed(() => normalizeTimestampNotes(store.getters.getTimestampNotes))

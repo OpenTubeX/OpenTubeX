@@ -722,7 +722,9 @@ Settings:
       Readable Languages: Oxuduğunuz dillər
     Playlist View Type:
       Playlist View Type: "Pleylist düzümü"
-    Show Thumbnail Previews: Miniatür önizləmələrini göstər
+    Thumbnail Previews: Miniatür önizləmələri
+    Animated Previews: Animasiyalı önizləmələr
+    Play Videos: Videoları oynat
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Miniatürlərdə əlavə düymə"
       None: Heç biri
@@ -2870,7 +2872,7 @@ Tooltips:
       "Bütün tətbiq" kanal adlarını və açıqlamalarını da orijinal dildə göstərir.
       Siyahılardakı video başlıqlarının alınması kimi çoxsaylı sorğular tətbiqin
       etibarlılığına müvəqqəti təsir edə bilər.
-    Show Thumbnail Previews: Video miniatürlərinin üzərinə gəldikdə hərəkətli önbaxışları göstər.
+    Thumbnail Previews: Videoya önbaxış üçün kursoru miniatürün üzərinə gətirin. Önbaxış səssizdir və baxış tarixçəsinə əlavə edilmir.
     Startup Behavior: |
       OpenTubeX başladıqda nə edəcəyini seçin.
       Bütün vərəqləri yüklə seçimi saxlanmış bütün vərəqləri dərhal bərpa edir, lakin arxa plandakı vərəqlərdə videolar avtomatik oynadılmır.

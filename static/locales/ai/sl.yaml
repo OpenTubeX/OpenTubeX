@@ -824,7 +824,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Skrito
       Blur: Zamegljeno
-    Show Thumbnail Previews: Prikaži predoglede sličic
+    Thumbnail Previews: Predogledi v sličicah
+    Animated Previews: Animirani predogledi
+    Play Videos: Predvajaj videoposnetke
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Dodaten gumb na sličicah"
       None: Brez
@@ -3337,7 +3339,7 @@ Tooltips:
       vpliva na zanesljivost aplikacije.
     Fallback to Non-Preferred Backend on Failure: Če ima prednostni API težavo, bo OpenTubeX ob vklopljeni možnosti samodejno poskusil uporabiti neprednostni API kot nadomestni način.
     Thumbnail Preference: Vse sličice v aplikaciji OpenTubeX bodo namesto privzete sličice zamenjane s sličico iz videoposnetka, zamegljene ali skrite.
-    Show Thumbnail Previews: Ob prehodu kazalca čez sličice videoposnetkov prikaže animirane predoglede.
+    Thumbnail Previews: Premaknite kazalec na sličico za predogled videoposnetka. Predogledi so brez zvoka in se ne dodajo v zgodovino ogledov.
     Startup Behavior: |
       Izberite, kaj OpenTubeX naredi ob zagonu.
       Možnost »Naloži vse zavihke« takoj obnovi vse shranjene zavihke, vendar se videoposnetki v zavihkih v ozadju ne začnejo samodejno predvajati.

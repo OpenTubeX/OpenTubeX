@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Kielet, joita osaat lukea
     Playlist View Type:
       Playlist View Type: "Soittolistan asettelu"
-    Show Thumbnail Previews: Näytä pikkukuvien esikatselut
+    Thumbnail Previews: Pikkukuvien esikatselut
+    Animated Previews: Animoidut esikatselut
+    Play Videos: Toista videoita
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Lisäpainike pikkukuvissa"
       None: Ei mitään
@@ -2857,7 +2859,7 @@ Tooltips:
       ”Koko sovelluksessa” näyttää myös kanavien nimet ja kuvaukset niiden alkuperäisellä kielellä.
       Liian monet pyynnöt, kuten videoiden nimien hakeminen luetteloihin, voivat tilapäisesti
       heikentää sovelluksen toimintavarmuutta.
-    Show Thumbnail Previews: Näytä animoitu esikatselu, kun osoitin viedään videon pikkukuvan päälle.
+    Thumbnail Previews: Vie osoitin pikkukuvan päälle nähdäksesi videon esikatselun. Esikatselut ovat äänettömiä eivätkä tallennu katseluhistoriaan.
     Startup Behavior: |
       Valitse, mitä OpenTubeX tekee käynnistyessään.
       Kaikkien välilehtien lataaminen palauttaa kaikki tallennetut välilehdet heti, mutta taustavälilehtien videoita ei toisteta automaattisesti.

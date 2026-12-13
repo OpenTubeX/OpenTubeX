@@ -208,16 +208,19 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        :title="t('Settings.General Settings.Show Thumbnail Previews')"
-        :description="t('Tooltips.General Settings.Show Thumbnail Previews')"
+        :title="t('Settings.General Settings.Thumbnail Previews')"
+        :description="t('Tooltips.General Settings.Thumbnail Previews')"
+        performance-impact-key="thumbnailPreviewMode"
         :icon="['fas', 'film']"
       >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Show Thumbnail Previews')"
+        <FtSelect
           hide-label
-          :default-value="showThumbnailPreviews"
-          setting-key="showThumbnailPreviews"
-          @change="updateShowThumbnailPreviews"
+          :placeholder="t('Settings.General Settings.Thumbnail Previews')"
+          :value="store.getters.getThumbnailPreviewMode"
+          setting-key="thumbnailPreviewMode"
+          :select-names="thumbnailPreviewModeNames"
+          :select-values="THUMBNAIL_PREVIEW_MODE_VALUES"
+          @change="store.dispatch('updateThumbnailPreviewMode', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -294,6 +297,7 @@ import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import PageViewTypeSettings from './PageViewTypeSettings.vue'
 
+import { THUMBNAIL_PREVIEW_LABELS } from '../../../helpers/thumbnailPreview'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
@@ -382,8 +386,9 @@ const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
 const showQueueMenuButtons = computed(() => store.getters.getShowQueueMenuButtons)
 const showWatchPlaylistMenuButtons = computed(() => store.getters.getShowWatchPlaylistMenuButtons)
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const showThumbnailPreviews = computed(() => store.getters.getShowThumbnailPreviews)
+const THUMBNAIL_PREVIEW_MODE_VALUES = Object.keys(THUMBNAIL_PREVIEW_LABELS)
+// eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- Static keys shared with Quick Settings and sync.
+const thumbnailPreviewModeNames = computed(() => Object.values(THUMBNAIL_PREVIEW_LABELS).map(key => t(key)))
 
 // Only Android reports metered networks, elsewhere the switch toggles Always.
 const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_CAPACITOR && !process.env.IS_IOS
@@ -414,13 +419,6 @@ const titleLineLimitNames = computed(() => TITLE_LINE_LIMIT_VALUES.map(lines => 
 
 /** @type {import('vue').ComputedRef<number>} */
 const titleLineLimit = computed(() => store.getters.getTitleLineLimit)
-
-/**
- * @param {boolean} value
- */
-function updateShowThumbnailPreviews(value) {
-  store.dispatch('updateShowThumbnailPreviews', value)
-}
 
 const THUMBNAIL_TYPE_VALUES = ['', 'start', 'middle', 'end', 'hidden', 'blur']
 

@@ -710,7 +710,9 @@ Settings:
       Readable Languages: اللغات التي تقرؤها
     Playlist View Type:
       Playlist View Type: "تخطيط قائمة التشغيل"
-    Show Thumbnail Previews: عرض معاينات الصور المصغرة
+    Thumbnail Previews: معاينات الصور المصغّرة
+    Animated Previews: معاينات متحركة
+    Play Videos: تشغيل الفيديوهات
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "زر إضافي على الصور المصغرة"
       None: لا شيء
@@ -2903,7 +2905,7 @@ Tooltips:
       قد يتم مؤقتًا تقديم عدد كبير جدًا من الطلبات، مثل جلب عناوين الفيديو عبر القوائم
 
       تأثير موثوقية التطبيق."
-    Show Thumbnail Previews: عرض معاينات متحركة عند المرور فوق الصور المصغرة للفيديو.
+    Thumbnail Previews: مرّر المؤشر فوق صورة مصغّرة لمعاينة الفيديو. تظهر المعاينات بلا صوت ولا تُضاف إلى سجلّ المشاهدة.
     Startup Behavior: "اختر ما يفعله OpenTubeX عند بدء تشغيله.
 
       يؤدي تحميل جميع علامات التبويب إلى استعادة كل علامة تبويب محفوظة على الفور، لكن علامات تبويب الخلفية لن تقوم بتشغيل مقاطع الفيديو تلقائيًا.

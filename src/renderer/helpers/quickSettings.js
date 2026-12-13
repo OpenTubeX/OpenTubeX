@@ -6,6 +6,7 @@ import {
   normalizeHoldPlaybackRateMultiplier,
 } from './holdPlaybackRate.js'
 import { BLOCKED_ITEMS_MODE_ICONS, MEDIA_FORMAT_ICONS, VISIBILITY_MODE_ICONS } from './settingOptionIcons.js'
+import { THUMBNAIL_PREVIEW_LABELS } from './thumbnailPreview.js'
 
 const CORE_QUICK_SETTINGS = [
   ['baseTheme', 'appearance', 'Settings.Theme Settings.Base Theme.Base Theme', { control: 'select', icon: ['fas', 'palette'] }],
@@ -213,7 +214,15 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
   ['showDistractionFreeTitles', 'Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation', 'content', ['fas', 'font']],
   ['useAiSlopList', 'Settings.AiSList Settings.Hide AI Slop Channels', 'content', ['fas', 'users-slash'], { electronOnly: true, capacitorSupported: true }],
   ['showFamilyFriendlyOnly', 'Settings.Parental Control Settings.Show Family Friendly Only', 'content', ['fas', 'shield-halved'], { passwordProtected: true }],
-  ['showThumbnailPreviews', 'Settings.General Settings.Show Thumbnail Previews', 'content', ['fas', 'photo-film']],
+  {
+    id: 'thumbnailPreviewMode',
+    section: 'content',
+    labelKey: 'Settings.General Settings.Thumbnail Previews',
+    control: 'select',
+    values: Object.keys(THUMBNAIL_PREVIEW_LABELS),
+    optionLabelKeys: Object.values(THUMBNAIL_PREVIEW_LABELS),
+    icon: ['fas', 'film'],
+  },
   {
     id: 'thumbnailDataSaverMode',
     section: 'content',

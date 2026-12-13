@@ -35,6 +35,16 @@
   src: url('assets/font/libron/Libron-BoldItalic.woff2') format('woff2');
 }
 
+:global(.thumbnailPlayback) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  background-color: #000;
+  pointer-events: none;
+}
+
 /* Accept control taps without waiting for a double tap, while retaining
    scrolling and pinch zoom. Gesture-specific rules override this default. */
 :global(:where(

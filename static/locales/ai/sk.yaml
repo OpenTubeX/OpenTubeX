@@ -705,7 +705,9 @@ Settings:
       Readable Languages: Jazyky, ktorým rozumiete
     Playlist View Type:
       Playlist View Type: "Rozloženie playlistov"
-    Show Thumbnail Previews: Zobraziť náhľady miniatúr
+    Thumbnail Previews: Ukážky v miniatúrach
+    Animated Previews: Animované ukážky
+    Play Videos: Prehrávať videá
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Ďalšie tlačidlo na miniatúrach"
       None: Žiadne
@@ -2848,7 +2850,7 @@ Tooltips:
       Možnosť „Celá aplikácia“ zobrazuje aj názvy a opisy kanálov v ich pôvodnom jazyku.
       Príliš veľa požiadaviek, napríklad načítavanie názvov videí v zoznamoch, môže dočasne
       ovplyvniť spoľahlivosť aplikácie.
-    Show Thumbnail Previews: Pri ukázaní na miniatúru videa zobrazí animovaný náhľad.
+    Thumbnail Previews: Prejdite myšou na miniatúru a zobrazí sa ukážka videa. Ukážky sú bez zvuku a neukladajú sa do histórie pozerania.
     Startup Behavior: |
       Vyberte, čo OpenTubeX urobí pri spustení.
       Možnosť Načítať všetky karty okamžite obnoví každú uloženú kartu, ale videá na kartách na pozadí sa automaticky neprehrajú.
