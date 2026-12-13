@@ -328,6 +328,7 @@ test('destroying the player aborts SABR backoff before waiting for Shaka', async
     repeatStatsLoopObserver: null,
     screenWakeBinding: null,
     androidFullscreenCleanup: null,
+    macFullscreenCleanup: null,
     iosFullscreenCleanup: null,
     iosCaptionsCleanup: null,
     captionCueLayoutCleanup: null,

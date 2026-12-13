@@ -598,6 +598,14 @@ export default {
   },
 
   /**
+   * Switches the window to fullscreen before a video enters fullscreen, on macOS.
+   * @returns {Promise<boolean>} whether the video can enter fullscreen now
+   */
+  enterWindowFullscreenForVideo: () => {
+    return ipcRenderer.invoke(IpcChannels.ENTER_WINDOW_FULLSCREEN_FOR_VIDEO).then(Boolean, () => true)
+  },
+
+  /**
    * Listen for native window minimize/restore, which the renderer can't reliably
    * detect on its own (notably on Wayland).
    * @param {(minimized: boolean) => void} handler

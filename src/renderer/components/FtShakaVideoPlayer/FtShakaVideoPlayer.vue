@@ -2281,6 +2281,7 @@ import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
+import { bindMacFullscreen } from '../../helpers/player/macFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
 import { bindNativeCaptionTiming } from '../../helpers/player/nativeCaptionTiming'
 import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/player/iosMediaTransport'
@@ -3165,6 +3166,7 @@ const seekBarTooltipLabels = new WeakMap()
 const hidePopularityGraph = computed(() => store.getters.getHidePopularityGraph)
 let iosFullscreenCleanup = null
 let androidFullscreenCleanup = null
+let macFullscreenCleanup = null
 let androidFullscreenEntering = false
 let androidFullscreenEntryCovered = false
 let iosCaptionsCleanup = null
@@ -14074,6 +14076,12 @@ onMounted(async () => {
       },
     })
   }
+  if (process.env.IS_ELECTRON && process.platform === 'darwin') {
+    macFullscreenCleanup = bindMacFullscreen(controls, {
+      isActive: () => isActiveTab.value,
+      enterWindowFullscreen: () => window.ftElectron.enterWindowFullscreenForVideo(),
+    })
+  }
   if (process.env.IS_IOS) {
     iosCaptionsCleanup = bindIosNativeCaptions(videoElement)
     iosFullscreenCleanup = bindIosFullscreen(controls, {
@@ -15189,6 +15197,8 @@ onBeforeUnmount(() => {
   screenWakeBinding = null
   androidFullscreenCleanup?.()
   androidFullscreenCleanup = null
+  macFullscreenCleanup?.()
+  macFullscreenCleanup = null
   iosFullscreenCleanup?.()
   iosFullscreenCleanup = null
   iosCaptionsCleanup?.()
@@ -15678,6 +15688,8 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
   screenWakeBinding = null
   androidFullscreenCleanup?.()
   androidFullscreenCleanup = null
+  macFullscreenCleanup?.()
+  macFullscreenCleanup = null
   iosFullscreenCleanup?.()
   iosFullscreenCleanup = null
   iosCaptionsCleanup?.()

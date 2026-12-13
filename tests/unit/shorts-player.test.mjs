@@ -562,6 +562,7 @@ test('evicting an inactive Short does not close the current player panels', () =
     sponsorBlockRequestGeneration: 0,
     screenWakeBinding: null,
     androidFullscreenCleanup: null,
+    macFullscreenCleanup: null,
     iosFullscreenCleanup: null,
     iosCaptionsCleanup: null,
     captionCueLayoutCleanup: null,
