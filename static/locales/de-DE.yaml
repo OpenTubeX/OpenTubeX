@@ -1593,6 +1593,7 @@ Settings:
     Faster Subscription Refresh: Schnellere Abo-Aktualisierung
     Save Channel Data: "Kanaldaten speichern"
     Index Subscribed Channels: Abonnierte Kanäle im Hintergrund speichern
+    Index Subscribed Channels Progress: "Vollständig gespeicherte Kanäle: {saved} von {total}"
     Notify About Inactive Channels: Über Kanäle ohne Uploads benachrichtigen
     Show Collaborations From Other Channels: Collabs anderer Kanäle anzeigen
   Privacy Settings:

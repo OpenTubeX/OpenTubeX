@@ -2236,6 +2236,7 @@ Settings:
     Faster Subscription Refresh: "Faster subscription refresh"
     Save Channel Data: "Save channel data"
     Index Subscribed Channels: "Save subscribed channels in the background"
+    Index Subscribed Channels Progress: "Channels fully saved: {saved} of {total}"
     Notify About Inactive Channels: "Notify about channels without uploads"
     Show Collaborations From Other Channels: "Show collaborations from other channels"
     'Limit the number of videos displayed for each channel': 'Limit the number of videos displayed for each channel'

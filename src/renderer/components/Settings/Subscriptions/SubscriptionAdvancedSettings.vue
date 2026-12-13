@@ -57,6 +57,17 @@
           setting-key="indexSubscribedChannels"
           @change="updateIndexSubscribedChannels"
         />
+        <template
+          v-if="indexSubscribedChannels && completeIndexedChannels !== null"
+          #details
+        >
+          <p class="indexProgress">
+            {{ $t('Settings.Subscription Settings.Index Subscribed Channels Progress', {
+              saved: completeIndexedChannels.toLocaleString(locale),
+              total: indexedChannelIds.length.toLocaleString(locale)
+            }) }}
+          </p>
+        </template>
       </FtSettingsRow>
       <FtSettingsRow
         v-if="!(IS_ELECTRON || IS_CAPACITOR) || store.getters.getNotificationMode !== 'off'"
@@ -161,7 +172,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
@@ -175,6 +186,9 @@ import FtButton from '../../FtButton/FtButton.vue'
 import store from '../../../store/index'
 import { SUBSCRIPTION_FEED_CATEGORIES, getHiddenSubscriptionFeeds } from '../../../helpers/newSubscriptionFeed'
 import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
+import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelSaved } from '../../../helpers/channelIndex'
+import { indexedSubscriptionIds } from '../../../helpers/channelIndexCrawler'
+import { hasCompleteChannelIndexVideos } from '../../../../channelIndex'
 
 const { locale, t } = useI18n()
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
@@ -223,6 +237,53 @@ const indexSubscribedChannels = computed(() => store.getters.getIndexSubscribedC
 function updateIndexSubscribedChannels(value) {
   store.dispatch('updateIndexSubscribedChannels', value)
 }
+
+const indexedChannelIds = computed(() => indexedSubscriptionIds(store.getters.getAllRootSubscriptions))
+/** How many subscribed channels have all their videos saved, null until read */
+const completeIndexedChannels = ref(/** @type {number | null} */ (null))
+
+// Read once, then only the channels that saves change, while
+// the settings window shows. It stays mounted while closed.
+const progressShown = computed(() => saveChannelData.value && indexSubscribedChannels.value &&
+  store.getters.getSettingsWindowOpen && !store.getters.getSettingsWindowMinimized)
+watch([progressShown, indexedChannelIds], ([shown, channelIds], _previous, onCleanup) => {
+  completeIndexedChannels.value = null
+  if (!shown) return
+  let stopped = false
+  const subscribed = new Set(channelIds)
+  const complete = new Set()
+  const apply = (docs) => {
+    for (const doc of docs) {
+      if (hasCompleteChannelIndexVideos(doc)) complete.add(doc.channelId)
+      else complete.delete(doc.channelId)
+    }
+    completeIndexedChannels.value = complete.size
+  }
+  // One after another, so an earlier read can't undo a later one, and none
+  // from before the index was cleared
+  let reads = Promise.resolve()
+  let clears = 0
+  const read = (ids) => {
+    const cleared = clears
+    reads = reads.then(() => getIndexedChannels(ids)).then((docs) => {
+      if (!stopped && cleared === clears) apply(docs)
+    }).catch(error => console.error(error))
+  }
+  const stopWatchingSaves = onIndexedChannelSaved((channelId) => {
+    if (subscribed.has(channelId)) read([channelId])
+  })
+  const stopWatchingClears = onChannelIndexCleared(() => {
+    clears++
+    complete.clear()
+    completeIndexedChannels.value = 0
+  })
+  onCleanup(() => {
+    stopped = true
+    stopWatchingSaves()
+    stopWatchingClears()
+  })
+  read(channelIds)
+}, { immediate: true })
 
 const INACTIVE_CHANNEL_NOTIFICATION_VALUES = ['0', ...INACTIVITY_PERIODS.map(String)]
 const inactiveChannelNotificationNames = computed(() => [

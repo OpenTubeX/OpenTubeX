@@ -1536,6 +1536,7 @@ Settings:
     Check Older Videos: பழைய காணொளிகளைச் சரிபார்
     Save Channel Data: "சேனல் தரவைச் சேமி"
     Index Subscribed Channels: சந்தா செலுத்திய சேனல்களைப் பின்னணியில் சேமி
+    Index Subscribed Channels Progress: "முழுமையாகச் சேமிக்கப்பட்ட சேனல்கள்: {total} இல் {saved}"
     Notify About Inactive Channels: பதிவேற்றம் இல்லாத சேனல்களைப் பற்றி அறிவி
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "தேடல் மற்றும் பரிந்துரைகளில் பார்த்த வீடியோக்களை மறை"

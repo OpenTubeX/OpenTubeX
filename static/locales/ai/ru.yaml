@@ -1474,6 +1474,7 @@ Settings:
     Check Older Videos: Проверять старые видео
     Save Channel Data: "Сохранять данные каналов"
     Index Subscribed Channels: Сохранять каналы из подписок в фоне
+    Index Subscribed Channels Progress: "Полностью сохранённые каналы: {saved} из {total}"
     Notify About Inactive Channels: Уведомлять о каналах без загрузок
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Скрывать просмотренные видео в поиске и рекомендациях"

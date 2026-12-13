@@ -1017,6 +1017,7 @@ Settings:
     Check Older Videos: Sprawdzaj starsze filmy
     Save Channel Data: "Zapisuj dane kanałów"
     Index Subscribed Channels: Zapisuj subskrybowane kanały w tle
+    Index Subscribed Channels Progress: "W pełni zapisane kanały: {saved} z {total}"
     Notify About Inactive Channels: Powiadamiaj o kanałach bez nowych filmów
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ukrywaj obejrzane filmy w wyszukiwaniu i rekomendacjach"

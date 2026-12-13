@@ -1518,6 +1518,7 @@ Settings:
     Check Older Videos: Gwirio fideos hŷn
     Save Channel Data: "Cadw data sianeli"
     Index Subscribed Channels: Cadw sianeli tanysgrifiedig yn y cefndir
+    Index Subscribed Channels Progress: "Sianeli wedi’u cadw’n llawn: {saved} o {total}"
     Notify About Inactive Channels: Hysbysu am sianeli heb uwchlwythiadau
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"

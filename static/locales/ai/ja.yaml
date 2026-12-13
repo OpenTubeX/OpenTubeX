@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: 古い動画を確認
     Save Channel Data: "チャンネルのデータを保存"
     Index Subscribed Channels: 登録チャンネルをバックグラウンドで保存
+    Index Subscribed Channels Progress: "完全に保存されたチャンネル: {saved} / {total}"
     Notify About Inactive Channels: アップロードのないチャンネルを通知
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"

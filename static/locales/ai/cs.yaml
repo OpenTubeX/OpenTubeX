@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Kontrolovat starší videa
     Save Channel Data: "Ukládat data kanálů"
     Index Subscribed Channels: Ukládat odebírané kanály na pozadí
+    Index Subscribed Channels Progress: "Plně uložené kanály: {saved} z {total}"
     Notify About Inactive Channels: Upozorňovat na kanály bez nahrávání
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrýt zhlédnutá videa ve vyhledávání a doporučeních"

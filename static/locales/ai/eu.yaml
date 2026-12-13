@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Egiaztatu bideo zaharragoak
     Save Channel Data: "Gorde kanalen datuak"
     Index Subscribed Channels: Gorde harpidetutako kanalak atzeko planoan
+    Index Subscribed Channels Progress: "Osorik gordetako kanalak: {saved}/{total}"
     Notify About Inactive Channels: Jakinarazi igoerarik gabeko kanalak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"

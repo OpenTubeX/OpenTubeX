@@ -1540,6 +1540,7 @@ Settings:
     Check Older Videos: Tjek ældre videoer
     Save Channel Data: "Gem kanaldata"
     Index Subscribed Channels: Gem abonnerede kanaler i baggrunden
+    Index Subscribed Channels Progress: "Fuldt gemte kanaler: {saved} af {total}"
     Notify About Inactive Channels: Giv besked om kanaler uden uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sete videoer i søgning og anbefalinger"

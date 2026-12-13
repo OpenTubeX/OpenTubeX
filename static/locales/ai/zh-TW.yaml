@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: 檢查較舊的影片
     Save Channel Data: "儲存頻道資料"
     Index Subscribed Channels: 在背景儲存已訂閱的頻道
+    Index Subscribed Channels Progress: "已完整儲存的頻道：{saved}/{total}"
     Notify About Inactive Channels: 通知無上傳的頻道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜尋和推薦中隱藏已觀看的影片"

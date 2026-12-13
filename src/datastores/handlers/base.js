@@ -2100,7 +2100,7 @@ class ChannelIndex {
   /**
    * The items each unfinished split save wrote, by batch ID, so that saves of
    * the same tab that overlap remove only what none of their own parts saved
-   * @type {Map<string, { ids: Set<string>, startedAt: number, nextPart: number, expired: boolean }>}
+   * @type {Map<string, { ids: Set<string>, startedAt: number, updatedAt: number, nextPart: number, expired: boolean }>}
    */
   static batches = new Map()
 
@@ -2170,13 +2170,15 @@ class ChannelIndex {
    * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string, part?: number }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
    *   with `batch`, the list is part number `part` of one saved in parts, and the complete last part removes only stored items no part saved
-   * @returns {Promise<boolean>} whether the channel's last upload in the tab changed
+   * @returns {Promise<{ latestUploadChanged: boolean, completeChanged: boolean }>} whether the channel's
+   *   last upload in the tab changed, and whether the tab became complete or incomplete
    */
   static saveTab({ channelId, tab, items, anchor, complete, batch, part = 0 }) {
     return this.queue(async () => {
-      // Parts of a save that never finished, such as from a closed window
-      for (const [id, { startedAt }] of this.batches) {
-        if (Date.now() - startedAt > 60 * 60 * 1000) this.batches.delete(id)
+      // Parts of a save that never finished, such as from a closed window.
+      // Saves of tabs that load page by page can take longer than this.
+      for (const [id, { updatedAt }] of this.batches) {
+        if (Date.now() - updatedAt > 60 * 60 * 1000) this.batches.delete(id)
       }
       const stored = await this._storedTabItems(channelId, tab)
       const storedById = new Map(stored.map(doc => [doc.itemId, doc]))
@@ -2196,7 +2198,7 @@ class ChannelIndex {
       const batchStartedAt = batchKey === null ? null : (record?.startedAt ?? Date.now())
       if (batchKey !== null) {
         for (const itemId of ids) batchIds.add(itemId)
-        this.batches.set(batchKey, { ids: batchIds, startedAt: batchStartedAt, nextPart: part + 1, expired })
+        this.batches.set(batchKey, { ids: batchIds, startedAt: batchStartedAt, updatedAt: Date.now(), nextPart: part + 1, expired })
         // An expired one stays marked until its record expires too
         if (complete) this.batches.delete(batchKey)
       }
@@ -2257,6 +2259,8 @@ class ChannelIndex {
       const _id = channelDocumentId(channelId)
       const channel = complete || leavesGap || latestUpload !== undefined ? await db.channelIndex.findOneAsync({ _id }) : null
       const latestUploadChanged = latestUpload !== undefined && channel?.latestUploads?.[tab] !== latestUpload
+      const wasComplete = !!channel?.complete?.[tab]
+      const completeChanged = wasComplete !== (complete || (!leavesGap && wasComplete))
       const channelDocs = complete || leavesGap || latestUploadChanged
         ? [{
             savedAt,
@@ -2270,7 +2274,7 @@ class ChannelIndex {
         : []
       // One transaction, so the tab is never marked complete without its items, or the other way around
       await this._replace([...docs, ...renumbered, ...channelDocs], removed)
-      return latestUploadChanged
+      return { latestUploadChanged, completeChanged }
     })
   }
 

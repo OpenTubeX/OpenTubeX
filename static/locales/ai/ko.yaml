@@ -1712,6 +1712,7 @@ Settings:
     Check Older Videos: 이전 동영상 확인
     Save Channel Data: "채널 데이터 저장"
     Index Subscribed Channels: 백그라운드에서 구독한 채널 저장
+    Index Subscribed Channels Progress: "전부 저장된 채널: {saved}/{total}"
     Notify About Inactive Channels: 업로드가 없는 채널 알림
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "검색 및 추천에서 시청한 동영상 숨기기"

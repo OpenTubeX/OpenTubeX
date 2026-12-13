@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Kiểm tra video cũ hơn
     Save Channel Data: "Lưu dữ liệu kênh"
     Index Subscribed Channels: Lưu kênh đã đăng ký trong nền
+    Index Subscribed Channels Progress: "Kênh đã lưu đầy đủ: {saved}/{total}"
     Notify About Inactive Channels: Thông báo về kênh không tải lên
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"

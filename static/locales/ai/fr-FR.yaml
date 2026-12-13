@@ -1488,6 +1488,7 @@ Settings:
     Check Older Videos: Vérifier les vidéos plus anciennes
     Save Channel Data: "Enregistrer les données des chaînes"
     Index Subscribed Channels: Enregistrer les chaînes abonnées en arrière-plan
+    Index Subscribed Channels Progress: "Chaînes entièrement enregistrées : {saved} sur {total}"
     Notify About Inactive Channels: Notifier les chaînes sans mise en ligne
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Masquer les vidéos visionnées dans la recherche et les recommandations"

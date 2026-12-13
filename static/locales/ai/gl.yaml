@@ -1526,6 +1526,7 @@ Settings:
     Check Older Videos: Comprobar vídeos anteriores
     Save Channel Data: "Gardar os datos das canles"
     Index Subscribed Channels: Gardar as canles subscritas en segundo plano
+    Index Subscribed Channels Progress: "Canles gardadas por completo: {saved} de {total}"
     Notify About Inactive Channels: Notificar canles sen subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"

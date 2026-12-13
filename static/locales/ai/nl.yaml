@@ -1530,6 +1530,7 @@ Settings:
     Check Older Videos: Oudere video's controleren
     Save Channel Data: "Kanaalgegevens opslaan"
     Index Subscribed Channels: Geabonneerde kanalen op de achtergrond opslaan
+    Index Subscribed Channels Progress: "Volledig opgeslagen kanalen: {saved} van {total}"
     Notify About Inactive Channels: Melden bij kanalen zonder uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Bekeken video’s verbergen in zoekresultaten en aanbevelingen"

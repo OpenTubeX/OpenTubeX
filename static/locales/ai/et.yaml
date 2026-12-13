@@ -1446,6 +1446,7 @@ Settings:
     Check Older Videos: Kontrolli vanemaid videoid
     Save Channel Data: "Salvesta kanalite andmed"
     Index Subscribed Channels: Salvesta tellitud kanalid taustal
+    Index Subscribed Channels Progress: "Täielikult salvestatud kanalid: {saved}/{total}"
     Notify About Inactive Channels: Teavita kanalitest, millel pole üleslaadimisi
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"

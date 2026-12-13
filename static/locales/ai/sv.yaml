@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Kontrollera äldre videor
     Save Channel Data: "Spara kanaldata"
     Index Subscribed Channels: Spara prenumererade kanaler i bakgrunden
+    Index Subscribed Channels Progress: "Helt sparade kanaler: {saved} av {total}"
     Notify About Inactive Channels: Avisera om kanaler utan uppladdningar
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Dölj sedda videor i sökningar och rekommendationer"

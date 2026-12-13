@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Eski Videoları Denetle
     Save Channel Data: "Kanal verilerini kaydet"
     Index Subscribed Channels: Abone olunan kanalları arka planda kaydet
+    Index Subscribed Channels Progress: "Tamamen kaydedilen kanallar: {saved}/{total}"
     Notify About Inactive Channels: Yükleme yapmayan kanallar hakkında bildir
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Aramada ve önerilerde izlenmiş videoları gizle"

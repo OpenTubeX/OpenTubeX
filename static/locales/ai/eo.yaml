@@ -1568,6 +1568,7 @@ Settings:
     Check Older Videos: Kontroli pli malnovajn videaĵojn
     Save Channel Data: "Konservi kanalajn datumojn"
     Index Subscribed Channels: Konservi abonatajn kanalojn fone
+    Index Subscribed Channels Progress: "Plene konservitaj kanaloj: {saved} el {total}"
     Notify About Inactive Channels: Sciigi pri kanaloj sen alŝutoj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"

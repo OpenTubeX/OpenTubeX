@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Έλεγχος παλαιότερων βίντεο
     Save Channel Data: "Αποθήκευση δεδομένων καναλιών"
     Index Subscribed Channels: Αποθήκευση καναλιών συνδρομών στο παρασκήνιο
+    Index Subscribed Channels Progress: "Πλήρως αποθηκευμένα κανάλια: {saved} από {total}"
     Notify About Inactive Channels: Ειδοποίηση για κανάλια χωρίς μεταφορτώσεις
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Απόκρυψη των βίντεο που έχετε δει στην αναζήτηση και στις προτάσεις"

@@ -1515,6 +1515,7 @@ Settings:
     Check Older Videos: Periksa Video Lama
     Save Channel Data: "Simpan data kanal"
     Index Subscribed Channels: Simpan kanal langganan di latar belakang
+    Index Subscribed Channels Progress: "Saluran yang tersimpan sepenuhnya: {saved} dari {total}"
     Notify About Inactive Channels: Beri notifikasi tentang kanal tanpa unggahan
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sembunyikan video yang sudah ditonton di pencarian dan rekomendasi"

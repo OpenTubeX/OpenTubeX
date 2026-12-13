@@ -1795,6 +1795,7 @@ Settings:
     Check Older Videos: Comprova els vídeos més antics
     Save Channel Data: "Desa les dades dels canals"
     Index Subscribed Channels: Desa els canals subscrits en segon pla
+    Index Subscribed Channels Progress: "Canals desats completament: {saved} de {total}"
     Notify About Inactive Channels: Notifica els canals sense pujades
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos a la cerca i les recomanacions"
