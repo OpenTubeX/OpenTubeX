@@ -623,6 +623,7 @@ Settings:
       Loading Tabs: Загрузкой нескольких вкладок
       Unloading Tabs: Выгрузкой нескольких вкладок
       Refreshing All Feeds: Обновлением множества подписок
+      Quitting With Running Downloads: 'Выход или перезапуск во время загрузок'
     Remember Tab Navigation History: "Запоминать историю переходов «Назад» и «Вперёд» во вкладках"
     New Tab Position:
       New Tab Position: Открывать новые вкладки
@@ -3270,6 +3271,8 @@ Tray:
 Close Confirmation:
   Background Sync Warning: Выход из приложения остановит фоновое обновление подписок.
   Hide Window: Скрыть окно
+  Running Downloads Message: 'Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX? | Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX? | Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX?'
+  Downloads Continue Later: 'Загрузки продолжатся с того места, где остановились, когда OpenTubeX откроется снова. Записи прямых трансляций останавливаются и сохраняют уже записанное.'
 
 Tray Icon:
   Title: "Значок в трее"
@@ -3712,3 +3715,6 @@ Date Picker:
   Next Year: Следующий год
   Today: Сегодня
   Clear: Очистить
+Restart Confirmation:
+  Title: 'Перезапустить OpenTubeX?'
+  Message: 'Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX? | Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX? | Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX?'

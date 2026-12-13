@@ -39,6 +39,8 @@ Close Confirmation:
   Message: 确定要退出 OpenTubeX 吗？
   Quit: 退出
   Never Ask Again: 不再询问
+  Running Downloads Message: '仍有 {count} 个下载正在进行。确定要退出 OpenTubeX 吗？'
+  Downloads Continue Later: '再次打开 OpenTubeX 时，下载会从中断处继续。直播录制会停止，并保留已录制的内容。'
 Close Window Confirmation:
   Title: 要关闭窗口吗？
   Message: 此窗口包含 {count} 个标签页。确定要关闭吗？
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: 加载多个标签页
       Unloading Tabs: 卸载多个标签页
       Refreshing All Feeds: 刷新大量订阅
+      Quitting With Running Downloads: '在下载进行中时退出或重启'
     Remember Tab Navigation History: "记住标签页的后退和前进历史"
     New Tab Position:
       New Tab Position: 新标签页打开位置
@@ -3727,3 +3730,6 @@ Date Picker:
   Next Year: 下一年
   Today: 今天
   Clear: 清除
+Restart Confirmation:
+  Title: '重启 OpenTubeX？'
+  Message: '仍有 {count} 个下载正在进行。仍要重启 OpenTubeX 吗？'

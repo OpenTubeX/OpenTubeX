@@ -107,10 +107,11 @@ function handleToggleDisableHardwareAcceleration(value) {
 /**
  * @param {'restart' | 'cancel' | null} value
  */
-function handleRestartPrompt(value) {
+async function handleRestartPrompt(value) {
   showRestartPrompt.value = false
 
-  if (value === null || value === 'cancel') {
+  // Asked before the change is saved, so cancelling the running downloads prompt keeps it as it was
+  if (value === null || value === 'cancel' || (process.env.IS_ELECTRON && !await window.ftElectron.confirmRestart())) {
     replaceHttpCache.value = replaceHttpCacheRunningState
     disableHardwareAcceleration.value = disableHardwareAccelerationRunningState
     return

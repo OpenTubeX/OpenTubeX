@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Viltu örugglega hætta í OpenTubeX?
   Quit: Hætta
   Never Ask Again: Ekki spyrja aftur
+  Running Downloads Message: 'Niðurhöl enn í gangi: {count}. Ertu viss um að þú viljir hætta í OpenTubeX? | Niðurhöl enn í gangi: {count}. Ertu viss um að þú viljir hætta í OpenTubeX?'
+  Downloads Continue Later: 'Niðurhal heldur áfram þar sem það stöðvaðist þegar OpenTubeX opnast aftur. Beinar upptökur stöðvast og halda því sem þegar hefur verið tekið upp.'
 Close Window Confirmation:
   Title: Loka glugga?
   Message: Í þessum glugga er {count} flipi. Viltu örugglega loka honum? | Í þessum glugga eru {count} flipar. Viltu örugglega loka honum?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Hlaða inn mörgum flipum
       Unloading Tabs: Losa marga flipa úr minni
       Refreshing All Feeds: Endurnýja margar áskriftir
+      Quitting With Running Downloads: 'Hætta eða endurræsa á meðan niðurhöl eru í gangi'
     Remember Tab Navigation History: "Muna feril fram og til baka í flipum"
     New Tab Position:
       New Tab Position: Opna nýja flipa
@@ -3743,3 +3746,6 @@ Date Picker:
   Next Year: Næsta ár
   Today: Í dag
   Clear: Hreinsa
+Restart Confirmation:
+  Title: 'Endurræsa OpenTubeX?'
+  Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'

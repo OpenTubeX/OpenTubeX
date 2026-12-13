@@ -222,25 +222,35 @@ async function removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders) 
   }
 }
 
+function getDownloadFolder() {
+  return settings._findOne('ytDlpDownloadFolderPath').then(setting => setting?.value || app.getPath('downloads'))
+}
+
 /**
- * Whether a path names one of the temporary download folders, so a corrupted
- * download record cannot reuse or remove another folder.
+ * Whether a path names a temporary folder the app made for a download, in the
+ * download folder or the app's temporary folder, so a corrupted download record
+ * cannot reuse or remove another folder.
  * @param {unknown} folder
+ * @param {string} downloadFolder
  * @returns {folder is string}
  */
-function isTemporaryDownloadFolderPath(folder) {
-  return typeof folder === 'string' && isAbsolute(folder) &&
-    basename(folder).replace(/^\./, '').startsWith(TEMPORARY_FOLDER_PREFIX)
+function isTemporaryDownloadFolderPath(folder, downloadFolder) {
+  if (typeof folder !== 'string' || !isAbsolute(folder)) return false
+  const parent = resolve(folder, '..')
+  const name = basename(folder)
+  return (parent === resolve(downloadFolder) && name.startsWith(`.${TEMPORARY_FOLDER_PREFIX}`)) ||
+    (parent === resolve(app.getPath('temp')) && name.startsWith(TEMPORARY_FOLDER_PREFIX))
 }
 
 /**
  * The temporary folder an earlier run of a download left behind, which yt-dlp
  * continues the partial files in instead of starting over.
  * @param {unknown} folder
+ * @param {string} downloadFolder
  * @returns {Promise<string | null>}
  */
-async function findReusableTemporaryDownloadFolder(folder) {
-  if (!isTemporaryDownloadFolderPath(folder)) return null
+async function findReusableTemporaryDownloadFolder(folder, downloadFolder) {
+  if (!isTemporaryDownloadFolderPath(folder, downloadFolder)) return null
   try {
     // A symbolic link could point yt-dlp's partial files anywhere
     if (!(await lstat(folder)).isDirectory()) return null
@@ -254,14 +264,30 @@ async function findReusableTemporaryDownloadFolder(folder) {
 }
 
 /**
+ * How much of a download its kept temporary folder already holds.
+ * @param {string} folder
+ */
+async function getTemporaryDownloadFolderSize(folder) {
+  let size = 0
+  try {
+    for (const entry of await readdir(folder, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile()) size += (await lstat(join(entry.parentPath, entry.name)).catch(() => null))?.size ?? 0
+    }
+  } catch {}
+  return size
+}
+
+/**
  * Deletes the partial files of a download that will not continue.
  * @param {YtDlpDownloadStatus} record
  */
 function discardTemporaryDownloadFolder(record) {
   const folder = record.temporaryFolder
   delete record.temporaryFolder
-  if (!isTemporaryDownloadFolderPath(folder)) return
-  rm(folder, { recursive: true, force: true })
+  if (folder === undefined) return
+  getDownloadFolder()
+    .then(downloadFolder => isTemporaryDownloadFolderPath(folder, downloadFolder) &&
+      rm(folder, { recursive: true, force: true }))
     .catch(error => console.warn('Could not remove temporary download folder', error))
 }
 
@@ -650,6 +676,36 @@ export function flushYtDlpDownloadRecords() {
   return enqueueDownloadRecordsSave(() => {})
 }
 
+/**
+ * Downloads that quitting would interrupt. Paused ones continue later just the same.
+ * @returns {number}
+ */
+export function getRunningYtDlpDownloadCount() {
+  if (shuttingDownDownloads) return 0
+  return [...activeDownloads.values()].filter(entry => !entry.paused).length
+}
+
+/**
+ * Stops live recordings like their Stop button, so yt-dlp keeps what they
+ * recorded, and terminates a recording that ignores the interrupt.
+ * @param {{ child?: import('node:child_process').ChildProcess, phase: string, done?: boolean, stopRequestedAt?: number }[]} parts
+ */
+async function stopLiveRecordings(parts) {
+  const requestedAt = Date.now()
+  await Promise.all(parts.map(async (part) => {
+    const child = /** @type {import('node:child_process').ChildProcess} */ (part.child)
+    const closed = new Promise(resolve => child.once('close', resolve))
+    part.stopRequestedAt = requestedAt
+    part.phase = 'processing'
+    if (await interruptProcess(child)) {
+      await Promise.race([closed, new Promise(resolve => setTimeout(resolve, STOP_UNANSWERED_MS))])
+      // The progress handling sets the phase back while FFmpeg keeps recording
+      if (part.done || part.phase !== 'downloading') return
+    }
+    signalProcessTree(child)
+  }))
+}
+
 export async function shutdownYtDlpDownloads() {
   shuttingDownDownloads = true
   const children = [...activeDownloads.values()].flatMap(({ children }) => [...children])
@@ -659,6 +715,15 @@ export async function shutdownYtDlpDownloads() {
   }))
 
   for (const [id, entry] of activeDownloads) {
+    // A live recording ends with what it recorded instead of starting over,
+    // unless other videos of its playlist download still run beside it.
+    const unfinishedParts = (entry.parts ?? []).filter(part => !part.done)
+    if (!entry.paused && unfinishedParts.length > 0 && unfinishedParts.every(part => part.live === true)) {
+      // Recordings that were already stopping or that are processing finish on their own
+      stopLiveRecordings(unfinishedParts.filter(part => part.phase !== 'processing' && part.stopRequestedAt === undefined && part.child))
+        .catch(error => console.warn('Could not stop a live recording', error))
+      continue
+    }
     entry.restarting = true
     const record = downloadRecords.get(id)
     entry.restartStatus = record && ['paused', 'pausing'].includes(record.status) ? 'paused' : 'queued'
@@ -946,7 +1011,11 @@ async function startYtDlpDownload(
   // A live recording would join two parts of the stream, so it starts over.
   let temporaryDownloadFolder = restartedRecord?.live === true
     ? null
-    : await findReusableTemporaryDownloadFolder(status.temporaryFolder)
+    : await findReusableTemporaryDownloadFolder(status.temporaryFolder, downloadFolder)
+  // Partial files beside the destination become part of it, so they need no more space
+  const continuedBytes = temporaryDownloadFolder !== null && resolve(temporaryDownloadFolder, '..') === resolve(downloadFolder)
+    ? await getTemporaryDownloadFolderSize(temporaryDownloadFolder)
+    : 0
   if (temporaryDownloadFolder === null) {
     try {
       temporaryDownloadFolder = await mkdtemp(join(downloadFolder, `.${TEMPORARY_FOLDER_PREFIX}`))
@@ -986,7 +1055,7 @@ async function startYtDlpDownload(
     status.availableSpaceBytes = fileSystem.bavail * fileSystem.bsize
     if (status.estimatedSizeBytes === undefined) {
       status.spaceWarning = 'unknown-estimate'
-    } else if (status.availableSpaceBytes < status.estimatedSizeBytes) {
+    } else if (status.availableSpaceBytes < status.estimatedSizeBytes - continuedBytes) {
       preparingDownloadIds.delete(id)
       individuallyResumedDownloadIds.delete(id)
       status.status = 'failed'
@@ -1732,9 +1801,9 @@ async function restorePersistedDownloadQueue(event) {
     // while they wait for their turn.
     for (const record of persisted) startingDownloadIds.add(record.id)
     try {
-      const downloadFolder = (await settings._findOne('ytDlpDownloadFolderPath'))?.value || app.getPath('downloads')
+      const downloadFolder = await getDownloadFolder()
       const keptFolders = new Set([...downloadRecords.values()]
-        .filter(record => ['queued', 'paused'].includes(record.status) && isTemporaryDownloadFolderPath(record.temporaryFolder))
+        .filter(record => ['queued', 'paused'].includes(record.status) && typeof record.temporaryFolder === 'string')
         .map(record => resolve(record.temporaryFolder)))
       await removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders)
     } catch (error) {

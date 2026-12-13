@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import * as childProcess from 'node:child_process'
 import { EventEmitter } from 'node:events'
+import { existsSync } from 'node:fs'
+import * as fsPromises from 'node:fs/promises'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,17 +24,35 @@ const keptFolder = join(userData, '.opentubex-download-kept')
 const partialFile = join(keptFolder, 'Video 1 [aaaaaaaaaaa].f399.mp4.part')
 await mkdir(keptFolder)
 await writeFile(join(keptFolder, '.opentubex-owner'), String(await exitedPid()))
-await writeFile(partialFile, 'partial')
-await writeFile(join(userData, 'downloads.json'), JSON.stringify([{
+// Too little space for the whole video, but enough for the rest of it
+const partial = 'p'.repeat(600)
+await writeFile(partialFile, partial)
+// Paused downloads that are cancelled, one with a corrupted record that names a folder elsewhere
+const cancelledFolder = join(userData, '.opentubex-download-cancelled')
+const elsewhereFolder = join(userData, 'elsewhere', '.opentubex-download-elsewhere')
+await mkdir(cancelledFolder)
+await mkdir(elsewhereFolder, { recursive: true })
+const pausedRecord = (id, temporaryFolder) => ({
+  id,
+  videoId: `${id}`.repeat(11),
+  title: `Video ${id}`,
+  mode: 'video',
+  status: 'paused',
+  queuePosition: id,
+  retryPayload: { videoId: `${id}`.repeat(11), title: `Video ${id}`, mode: 'video' },
+  temporaryFolder,
+})
+await writeFile(join(userData, 'downloads.json'), JSON.stringify([pausedRecord(2, cancelledFolder), pausedRecord(3, elsewhereFolder), {
   id: 1,
   videoId: 'aaaaaaaaaaa',
   title: 'Video 1',
   mode: 'video',
   status: 'queued',
   queuePosition: 1,
-  retryPayload: { videoId: 'aaaaaaaaaaa', title: 'Video 1', mode: 'video' },
+  retryPayload: { videoId: 'aaaaaaaaaaa', title: 'Video 1', mode: 'video', estimatedSizeBytes: 1000 },
   temporaryFolder: keptFolder,
 }]))
+const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
 
 /** @type {{ child: EventEmitter, args: string[] }[]} */
 const spawned = []
@@ -52,6 +72,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
     powerMonitor: { isOnBatteryPower: () => false, on: () => {} },
     shell: {},
   },
+  'node:fs/promises': { ...fsPromises, statfs: async () => ({ bavail: 500, bsize: 1 }) },
   'node:child_process': {
     ...childProcess,
     spawn: (_executable, args) => {
@@ -84,20 +105,34 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
 
 test('a download stopped by quitting continues from its partial files', { timeout: 10_000 }, async () => {
   await downloads.restoreYtDlpDownloadQueue()
-  while (spawned.length === 0) await new Promise(resolve => setImmediate(resolve))
+  // A download that fails to start never spawns yt-dlp
+  for (const deadline = Date.now() + 5000; spawned.length === 0 && Date.now() < deadline;) {
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+  assert.equal(spawned.length, 1)
 
   // yt-dlp continues the partial file of the earlier run, which the startup cleanup kept
   const { child, args } = spawned[0]
   assert.deepEqual(args.filter(arg => arg.startsWith('temp:')), [`temp:${keptFolder}`])
-  assert.equal(await readFile(partialFile, 'utf8'), 'partial')
+  assert.equal(await readFile(partialFile, 'utf8'), partial)
 
   // Quitting again keeps the folder for the next launch
   const shutdown = downloads.shutdownYtDlpDownloads()
   child.emit('close', null)
   await shutdown
   await downloads.flushYtDlpDownloadRecords()
-  const [record] = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8'))
+  const record = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8')).find(download => download.id === 1)
   assert.equal(record.status, 'queued')
   assert.equal(record.temporaryFolder, keptFolder)
-  assert.equal(await readFile(partialFile, 'utf8'), 'partial')
+  assert.equal(await readFile(partialFile, 'utf8'), partial)
+})
+
+test('cancelling a paused download deletes only its own partial files', async () => {
+  downloads.handleYtDlpCancelDownload(event, 2)
+  downloads.handleYtDlpCancelDownload(event, 3)
+  for (const deadline = Date.now() + 5000; existsSync(cancelledFolder) && Date.now() < deadline;) {
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+  assert.equal(existsSync(cancelledFolder), false)
+  assert.equal(existsSync(elsewhereFolder), true)
 })

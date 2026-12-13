@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeX를 종료하시겠습니까?
   Quit: 종료
   Never Ask Again: 다시 묻지 않기
+  Running Downloads Message: '아직 다운로드 {count}개가 진행 중입니다. OpenTubeX를 종료하시겠습니까?'
+  Downloads Continue Later: '다운로드는 OpenTubeX를 다시 열면 중단된 지점부터 이어집니다. 라이브 녹화는 중지되며 지금까지 녹화한 내용은 유지됩니다.'
 Close Window Confirmation:
   Title: 창을 닫으시겠습니까?
   Message: 이 창에 탭이 {count}개 있습니다. 창을 닫으시겠습니까?
@@ -758,6 +760,7 @@ Settings:
       Loading Tabs: 여러 탭 불러오기
       Unloading Tabs: 여러 탭 언로드
       Refreshing All Feeds: 많은 구독 새로 고침
+      Quitting With Running Downloads: '다운로드가 진행 중일 때 종료하거나 다시 시작하기'
     Open Deep Links In New Window: OpenTubeX로 전달된 URL을 새 창에서 열기
     Remember Tab Navigation History: "탭의 뒤로 및 앞으로 기록 저장"
     Auto Load Next Page:
@@ -4182,3 +4185,6 @@ Date Picker:
   Next Year: 다음 연도
   Today: 오늘
   Clear: 지우기
+Restart Confirmation:
+  Title: 'OpenTubeX를 다시 시작하시겠습니까?'
+  Message: '아직 다운로드 {count}개가 진행 중입니다. 그래도 OpenTubeX를 다시 시작하시겠습니까?'

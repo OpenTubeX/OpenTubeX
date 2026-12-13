@@ -1079,11 +1079,12 @@ function requestRestart(setting, value) {
 /**
  * @param {'restart' | 'cancel' | null} value
  */
-function handleRestartPrompt(value) {
+async function handleRestartPrompt(value) {
   const setting = restartPromptSetting.value
   restartPromptSetting.value = null
 
-  if (value === null || value === 'cancel') {
+  // Asked before saving, so cancelling the running downloads prompt keeps the setting
+  if (value === null || value === 'cancel' || (process.env.IS_ELECTRON && !await window.ftElectron.confirmRestart())) {
     restartSettingValues[setting] = !restartSettingValues[setting]
     return
   }

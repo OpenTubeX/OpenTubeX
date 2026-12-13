@@ -39,6 +39,8 @@ Close Confirmation:
   Hide Window: Kaŝi fenestron
   Quit: Eliri
   Never Ask Again: Neniam plu demandi
+  Running Downloads Message: 'Elŝuto ankoraŭ funkcias. Ĉu vi certe volas fermi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu vi certe volas fermi OpenTubeX?'
+  Downloads Continue Later: 'Elŝutoj daŭras de kie ili haltis, kiam OpenTubeX denove malfermiĝas. Rektaj registradoj haltas kaj konservas tion, kion ili jam registris.'
 Older Version Changes:
   Title: Ŝanĝoj el pli malnova versio
   Message: Ŝanĝoj, kiujn vi faris en pli malnova versio de OpenTubeX, estis aplikitaj al via biblioteko.
@@ -716,6 +718,7 @@ Settings:
       Loading Tabs: Ŝargi plurajn langetojn
       Unloading Tabs: Malŝargi plurajn langetojn
       Refreshing All Feeds: Aktualigi multajn abonojn
+      Quitting With Running Downloads: 'Fermado aŭ restartigo dum elŝutoj funkcias'
     Always Use Backup Media Server: Ĉiam uzi rezervan medioservilon
     Switch to New Tabs: "Ŝalti al novaj langetoj"
     Close Window With Last Tab: Fermi la fenestron kiam la lasta langeto estas fermita
@@ -3726,3 +3729,6 @@ Date Picker:
   Next Year: Sekva jaro
   Today: Hodiaŭ
   Clear: Vakigi
+Restart Confirmation:
+  Title: 'Ĉu restartigi OpenTubeX?'
+  Message: 'Elŝuto ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX?'

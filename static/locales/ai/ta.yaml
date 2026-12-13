@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeX-இலிருந்து வெளியேற விரும்புகிறீர்களா?
   Quit: வெளியேறு
   Never Ask Again: மீண்டும் கேட்க வேண்டாம்
+  Running Downloads Message: 'ஒரு பதிவிறக்கம் இன்னும் நடந்துகொண்டிருக்கிறது. OpenTubeX-இலிருந்து வெளியேற விரும்புகிறீர்களா? | இன்னும் நடந்துகொண்டிருக்கும் பதிவிறக்கங்கள்: {count}. OpenTubeX-இலிருந்து வெளியேற விரும்புகிறீர்களா?'
+  Downloads Continue Later: 'OpenTubeX மீண்டும் திறக்கும்போது பதிவிறக்கங்கள் நின்ற இடத்திலிருந்து தொடரும். நேரலைப் பதிவுகள் நின்று, இதுவரை பதிவு செய்ததை வைத்திருக்கும்.'
 Close Window Confirmation:
   Title: சாளரத்தை மூடவா?
   Message: இந்தச் சாளரத்தில் {count} தாவல்கள் உள்ளன. இதை மூட விரும்புகிறீர்களா?
@@ -677,6 +679,7 @@ Settings:
       Loading Tabs: பல தாவல்களை ஏற்றுதல்
       Unloading Tabs: பல தாவல்களை இறக்குதல்
       Refreshing All Feeds: பல சந்தாக்களைப் புதுப்பித்தல்
+      Quitting With Running Downloads: 'பதிவிறக்கங்கள் நடந்துகொண்டிருக்கும்போது வெளியேறுதல் அல்லது மறுதொடக்கம் செய்தல்'
     Remember Tab Navigation History: "தாவல்களின் பின்னோக்கி மற்றும் முன்னோக்கி வரலாற்றை நினைவில் கொள்"
     New Tab Position:
       New Tab Position: புதிய தாவல்களைத் திறத்தல்
@@ -3792,3 +3795,6 @@ Date Picker:
   Next Year: அடுத்த ஆண்டு
   Today: இன்று
   Clear: அழி
+Restart Confirmation:
+  Title: 'OpenTubeX-ஐ மறுதொடக்கம் செய்யவா?'
+  Message: 'ஒரு பதிவிறக்கம் இன்னும் நடந்துகொண்டிருக்கிறது. இருந்தாலும் OpenTubeX-ஐ மறுதொடக்கம் செய்யவா? | இன்னும் நடந்துகொண்டிருக்கும் பதிவிறக்கங்கள்: {count}. இருந்தாலும் OpenTubeX-ஐ மறுதொடக்கம் செய்யவா?'

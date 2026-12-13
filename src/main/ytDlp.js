@@ -31,6 +31,7 @@ export {
 } from './ytDlpPlayback'
 export {
   flushYtDlpDownloadRecords,
+  getRunningYtDlpDownloadCount,
   getYtDlpDownloadFile,
   handleYtDlpCancelDownload,
   handleYtDlpClearDownloads,

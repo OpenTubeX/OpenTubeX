@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import * as childProcess from 'node:child_process'
+import { EventEmitter } from 'node:events'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+
+import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+
+const userData = await mkdtemp(join(tmpdir(), 'opentubex-download-quit-live-'))
+test.after(() => rm(userData, { recursive: true, force: true }))
+
+/** @type {{ child: EventEmitter, signals: (string | undefined)[] }[]} */
+const spawned = []
+
+function fakeChild() {
+  const child = new EventEmitter()
+  child.stdout = Object.assign(new EventEmitter(), { setEncoding: () => {} })
+  child.stderr = Object.assign(new EventEmitter(), { setEncoding: () => {} })
+  // No process has this ID, so signals to its group fall back to `kill`
+  child.pid = 2 ** 22 + 1
+  child.exitCode = null
+  child.signalCode = null
+  const signals = []
+  child.kill = (signal) => {
+    signals.push(signal)
+    return true
+  }
+  spawned.push({ child, signals })
+  return child
+}
+
+const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js')], {
+  electron: {
+    app: { getPath: () => userData },
+    powerMonitor: { isOnBatteryPower: () => false, on: () => {} },
+    shell: {},
+  },
+  'node:child_process': { ...childProcess, spawn: () => fakeChild() },
+  [sourceUrl('src/datastores/handlers/base.js')]: {
+    settings: { _findOne: async key => key === 'ytDlpDownloadFolderPath' ? { value: userData } : null },
+  },
+  [sourceUrl('src/main/utils.js')]: { isOpenTubeXUrl: () => true },
+  [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true },
+  [sourceUrl('src/main/trashPlatform.js')]: { shouldUseGioTrash: () => false },
+  [sourceUrl('src/main/ytDlpCookieFile.js')]: { checkOutYtDlpCookies: args => ({ args, release: () => {} }) },
+  [sourceUrl('src/main/ytDlpBinaries.js')]: {
+    broadcastToRenderers: () => {},
+    prependJsRuntimeArgument: async () => {},
+    pushProxyArgument: async () => {},
+    resolveExecutable: async sourceKey => ({ source: 'system', executable: sourceKey === 'ytDlpSource' ? 'yt-dlp' : 'ffmpeg' }),
+    ytDlpEnvironment: () => ({}),
+  },
+  [sourceUrl('src/main/ytDlpPlayback.js')]: {},
+  [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: { showAutomaticDownloadNotification: () => {} },
+}, {
+  [sourceUrl('src/main/ytDlpBinaries.js')]: ['downloadManagedFfmpeg', 'downloadManagedYtDlp', 'resolveFfprobeExecutable'],
+  [sourceUrl('src/main/ytDlpPlayback.js')]: ['pushYtDlpPlaybackAuthenticationArguments'],
+  [sourceUrl('src/main/ytDlpAutomaticDownloads.js')]: ['authorizeAutomaticDownload'],
+})
+
+const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
+
+test('quitting during a live recording keeps what it recorded', { timeout: 10_000 }, async () => {
+  const result = await downloads.handleYtDlpDownload(event, { videoId: 'aaaaaaaaaaa', title: 'Live stream', mode: 'video' })
+  for (const deadline = Date.now() + 5000; spawned.length === 0 && Date.now() < deadline;) {
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+  const [{ child, signals }] = spawned
+  child.stdout.emit('data', '__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t\t\t"Live stream"\n__OPENTUBEX_LIVE__:True\nprogress=continue\n')
+  assert.equal(downloads.getRunningYtDlpDownloadCount(), 1)
+
+  const shutdown = downloads.shutdownYtDlpDownloads()
+  // Interrupted like its Stop button instead of terminated
+  while (signals.length === 0) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(signals, ['SIGINT'])
+
+  // yt-dlp finishes the file with what it recorded
+  const recording = join(userData, 'Live stream [aaaaaaaaaaa].mp4')
+  await writeFile(recording, 'recorded')
+  child.stdout.emit('data', `__OPENTUBEX_FILE__:aaaaaaaaaaa\t${recording}\n`)
+  child.exitCode = 0
+  child.emit('close', 0)
+  await shutdown
+  await downloads.flushYtDlpDownloadRecords()
+
+  const records = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8'))
+  const record = records.find(download => download.id === result.id)
+  assert.equal(record.status, 'completed')
+  assert.deepEqual(record.destinations, [recording])
+  assert.deepEqual(signals, ['SIGINT'])
+})

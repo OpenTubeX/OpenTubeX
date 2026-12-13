@@ -39,6 +39,8 @@ Close Confirmation:
   Message: 確定要結束 OpenTubeX 嗎？
   Quit: 結束
   Never Ask Again: 不再詢問
+  Running Downloads Message: '仍有 {count} 個下載正在進行。確定要結束 OpenTubeX 嗎？'
+  Downloads Continue Later: '再次開啟 OpenTubeX 時，下載會從中斷處繼續。直播錄製會停止，並保留已錄製的內容。'
 Close Window Confirmation:
   Title: 要關閉視窗嗎？
   Message: 此視窗包含 {count} 個分頁。確定要關閉嗎？
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: 載入多個分頁
       Unloading Tabs: 卸載多個分頁
       Refreshing All Feeds: 重新整理大量訂閱
+      Quitting With Running Downloads: '下載進行中時結束或重新啟動'
     Remember Tab Navigation History: "記住分頁的上一頁和下一頁紀錄"
     New Tab Position:
       New Tab Position: 新分頁開啟位置
@@ -3730,3 +3733,6 @@ Date Picker:
   Next Year: 下一年
   Today: 今天
   Clear: 清除
+Restart Confirmation:
+  Title: '重新啟動 OpenTubeX？'
+  Message: '仍有 {count} 個下載正在進行。仍要重新啟動 OpenTubeX 嗎？'

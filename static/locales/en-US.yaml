@@ -73,6 +73,14 @@ Close Confirmation:
   Hide Window: Hide Window
   Quit: Quit
   Never Ask Again: Never ask again
+  Running Downloads Message: A download is still running. Are you sure you want to quit OpenTubeX?
+    | {count} downloads are still running. Are you sure you want to quit OpenTubeX?
+  Downloads Continue Later: Downloads continue where they stopped when OpenTubeX opens again. Live recordings
+    stop and keep what they have recorded.
+Restart Confirmation:
+  Title: Restart OpenTubeX?
+  Message: A download is still running. Restart OpenTubeX anyway? | {count} downloads are still running.
+    Restart OpenTubeX anyway?
 Older Version Changes:
   Title: Changes from an older version
   Message: Changes you made in an older version of OpenTubeX were applied to your library.
@@ -1142,6 +1150,7 @@ Settings:
     Confirm Before: Confirm before…
     Confirmation Options:
       Closing App: Closing OpenTubeX
+      Quitting With Running Downloads: Quitting or restarting while downloads are running
       Closing Window: Closing a window with multiple tabs
       Closing Tabs: Closing multiple tabs
       Loading Tabs: Loading multiple tabs

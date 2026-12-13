@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Weet je zeker dat je OpenTubeX wilt afsluiten?
   Quit: Afsluiten
   Never Ask Again: Niet meer vragen
+  Running Downloads Message: 'Er loopt nog een download. Weet je zeker dat je OpenTubeX wilt afsluiten? | Downloads die nog lopen: {count}. Weet je zeker dat je OpenTubeX wilt afsluiten?'
+  Downloads Continue Later: 'Downloads gaan verder waar ze gebleven waren wanneer OpenTubeX weer wordt geopend. Live-opnames stoppen en behouden wat ze al hebben opgenomen.'
 Close Window Confirmation:
   Title: Venster sluiten?
   Message: Dit venster bevat {count} tabbladen. Weet je zeker dat je het wilt sluiten?
@@ -669,6 +671,7 @@ Settings:
       Loading Tabs: Meerdere tabbladen laden
       Unloading Tabs: Meerdere tabbladen uit het geheugen verwijderen
       Refreshing All Feeds: Veel abonnementen vernieuwen
+      Quitting With Running Downloads: 'Afsluiten of herstarten terwijl er downloads lopen'
     Remember Tab Navigation History: "Terug- en vooruitgeschiedenis van tabbladen onthouden"
     New Tab Position:
       New Tab Position: Nieuwe tabbladen openen
@@ -3800,3 +3803,6 @@ Date Picker:
   Next Year: Volgend jaar
   Today: Vandaag
   Clear: Wissen
+Restart Confirmation:
+  Title: 'OpenTubeX herstarten?'
+  Message: 'Er loopt nog een download. OpenTubeX toch herstarten? | Downloads die nog lopen: {count}. OpenTubeX toch herstarten?'

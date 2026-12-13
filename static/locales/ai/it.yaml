@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Vuoi davvero uscire da OpenTubeX?
   Quit: Esci
   Never Ask Again: Non chiedere più
+  Running Downloads Message: 'Un download è ancora in corso. Vuoi davvero uscire da OpenTubeX? | Download ancora in corso: {count}. Vuoi davvero uscire da OpenTubeX? | Download ancora in corso: {count}. Vuoi davvero uscire da OpenTubeX?'
+  Downloads Continue Later: 'I download riprendono da dove si erano interrotti alla prossima apertura di OpenTubeX. Le registrazioni in diretta si fermano e conservano ciò che hanno registrato.'
 Close Window Confirmation:
   Title: Chiudere la finestra?
   Message: Questa finestra contiene {count} scheda. Vuoi davvero chiuderla? | Questa finestra contiene {count} schede. Vuoi davvero chiuderla?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Caricare più schede
       Unloading Tabs: Scaricare più schede dalla memoria
       Refreshing All Feeds: Aggiornare molte iscrizioni
+      Quitting With Running Downloads: 'Uscita o riavvio con download in corso'
     Remember Tab Navigation History: "Ricorda la cronologia avanti e indietro delle schede"
     New Tab Position:
       New Tab Position: Apri le nuove schede
@@ -3727,3 +3730,6 @@ Date Picker:
   Next Year: Anno successivo
   Today: Oggi
   Clear: Cancella
+Restart Confirmation:
+  Title: 'Riavviare OpenTubeX?'
+  Message: 'Un download è ancora in corso. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX?'

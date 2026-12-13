@@ -35,6 +35,8 @@ Close Confirmation:
   Message: Наистина ли искате да излезете от OpenTubeX?
   Quit: Изход
   Never Ask Again: Да не се пита отново
+  Running Downloads Message: 'Едно изтегляне все още се изпълнява. Наистина ли искате да излезете от OpenTubeX? | Изтегляния, които все още се изпълняват: {count}. Наистина ли искате да излезете от OpenTubeX?'
+  Downloads Continue Later: 'Изтеглянията продължават оттам, където са спрели, когато OpenTubeX се отвори отново. Записите на живо спират и запазват записаното досега.'
 Close Window Confirmation:
   Title: Затваряне на прозореца?
   Message: Този прозорец съдържа {count} раздела. Наистина ли искате да го затворите?
@@ -655,6 +657,7 @@ Settings:
       Loading Tabs: Зареждане на няколко раздела
       Unloading Tabs: Освобождаване на няколко раздела
       Refreshing All Feeds: Обновяване на много абонаменти
+      Quitting With Running Downloads: 'Излизане или рестартиране, докато се изпълняват изтегляния'
     Remember Tab Navigation History: "Запомняне на историята назад и напред в разделите"
     New Tab Position:
       New Tab Position: Отваряне на нови раздели
@@ -3750,3 +3753,6 @@ Date Picker:
   Next Year: Следваща година
   Today: Днес
   Clear: Изчистване
+Restart Confirmation:
+  Title: 'Рестартиране на OpenTubeX?'
+  Message: 'Едно изтегляне все още се изпълнява. Рестартиране на OpenTubeX въпреки това? | Изтегляния, които все още се изпълняват: {count}. Рестартиране на OpenTubeX въпреки това?'

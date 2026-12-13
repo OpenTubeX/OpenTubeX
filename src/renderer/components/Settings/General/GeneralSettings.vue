@@ -576,6 +576,12 @@ const CONFIRMATION_OPTIONS = [
     settingKey: 'confirmCloseApp'
   },
   {
+    value: 'quitWithRunningDownloads',
+    visible: USING_ELECTRON,
+    label: () => t('Settings.General Settings.Confirmation Options.Quitting With Running Downloads'),
+    settingKey: 'confirmQuitWithRunningDownloads'
+  },
+  {
     value: 'closeWindow',
     visible: USING_ELECTRON,
     label: () => t('Settings.General Settings.Confirmation Options.Closing Window'),

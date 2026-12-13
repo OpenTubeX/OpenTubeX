@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Haluatko varmasti lopettaa OpenTubeX-sovelluksen?
   Quit: Lopeta
   Never Ask Again: Älä kysy uudelleen
+  Running Downloads Message: 'Lataus on vielä käynnissä. Haluatko varmasti sulkea OpenTubeX:n? | Käynnissä olevia latauksia: {count}. Haluatko varmasti sulkea OpenTubeX:n?'
+  Downloads Continue Later: 'Lataukset jatkuvat siitä, mihin ne jäivät, kun OpenTubeX avataan uudelleen. Suorien lähetysten tallennukset pysähtyvät, ja jo tallennettu osa säilyy.'
 Close Window Confirmation:
   Title: Suljetaanko ikkuna?
   Message: Tässä ikkunassa on {count} välilehteä. Haluatko varmasti sulkea sen?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Useiden välilehtien lataamista
       Unloading Tabs: Useiden välilehtien poistamista muistista
       Refreshing All Feeds: Monien tilausten päivittämistä
+      Quitting With Running Downloads: 'Sulkeminen tai uudelleenkäynnistys latausten ollessa käynnissä'
     Remember Tab Navigation History: "Muista välilehtien edellinen ja seuraava -historia"
     New Tab Position:
       New Tab Position: Avaa uudet välilehdet
@@ -3736,3 +3739,6 @@ Date Picker:
   Next Year: Seuraava vuosi
   Today: Tänään
   Clear: Tyhjennä
+Restart Confirmation:
+  Title: 'Käynnistetäänkö OpenTubeX uudelleen?'
+  Message: 'Lataus on vielä käynnissä. Käynnistetäänkö OpenTubeX silti uudelleen? | Käynnissä olevia latauksia: {count}. Käynnistetäänkö OpenTubeX silti uudelleen?'

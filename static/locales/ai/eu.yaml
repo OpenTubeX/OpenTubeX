@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ziur OpenTubeX aplikaziotik irten nahi duzula?
   Quit: Irten
   Never Ask Again: Ez galdetu berriro
+  Running Downloads Message: 'Deskarga bat abian dago oraindik. Ziur OpenTubeX-etik irten nahi duzula? | Oraindik abian dauden deskargak: {count}. Ziur OpenTubeX-etik irten nahi duzula?'
+  Downloads Continue Later: 'Deskargek gelditu ziren tokitik jarraituko dute OpenTubeX berriro irekitzean. Zuzeneko grabazioak gelditu egiten dira eta grabatutakoa gordetzen dute.'
 Close Window Confirmation:
   Title: Leihoa itxi?
   Message: Leiho honek {count} fitxa ditu. Ziur itxi nahi duzula?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Hainbat fitxa kargatzea
       Unloading Tabs: Hainbat fitxa memoriatik kentzea
       Refreshing All Feeds: Harpidetza asko freskatzea
+      Quitting With Running Downloads: 'Irtetea edo berrabiaraztea deskargak abian daudenean'
     Remember Tab Navigation History: "Gogoratu fitxen atzera eta aurrera historia"
     New Tab Position:
       New Tab Position: Ireki fitxa berriak
@@ -3737,3 +3740,6 @@ Date Picker:
   Next Year: Hurrengo urtea
   Today: Gaur
   Clear: Garbitu
+Restart Confirmation:
+  Title: 'OpenTubeX berrabiarazi?'
+  Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'

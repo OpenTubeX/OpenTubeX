@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Θέλετε σίγουρα να κλείσετε το OpenTubeX;
   Quit: Έξοδος
   Never Ask Again: Να μην εμφανιστεί ξανά
+  Running Downloads Message: 'Μια λήψη εκτελείται ακόμη. Θέλετε σίγουρα να κλείσετε το OpenTubeX; | Λήψεις που εκτελούνται ακόμη: {count}. Θέλετε σίγουρα να κλείσετε το OpenTubeX;'
+  Downloads Continue Later: 'Οι λήψεις συνεχίζονται από εκεί που σταμάτησαν όταν το OpenTubeX ανοίξει ξανά. Οι ζωντανές εγγραφές σταματούν και κρατούν ό,τι έχουν καταγράψει.'
 Close Window Confirmation:
   Title: Κλείσιμο παραθύρου;
   Message: Αυτό το παράθυρο περιέχει {count} καρτέλες. Θέλετε σίγουρα να το κλείσετε;
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Φόρτωση πολλών καρτελών
       Unloading Tabs: Αποφόρτωση πολλών καρτελών
       Refreshing All Feeds: Ανανέωση πολλών συνδρομών
+      Quitting With Running Downloads: 'Έξοδος ή επανεκκίνηση ενώ εκτελούνται λήψεις'
     Remember Tab Navigation History: "Απομνημόνευση του ιστορικού πίσω και εμπρός των καρτελών"
     New Tab Position:
       New Tab Position: Άνοιγμα νέων καρτελών
@@ -3742,3 +3745,6 @@ Date Picker:
   Next Year: Επόμενο έτος
   Today: Σήμερα
   Clear: Εκκαθάριση
+Restart Confirmation:
+  Title: 'Επανεκκίνηση του OpenTubeX;'
+  Message: 'Μια λήψη εκτελείται ακόμη. Επανεκκίνηση του OpenTubeX παρ'' όλα αυτά; | Λήψεις που εκτελούνται ακόμη: {count}. Επανεκκίνηση του OpenTubeX παρ'' όλα αυτά;'

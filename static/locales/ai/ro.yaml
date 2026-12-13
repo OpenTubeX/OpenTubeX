@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Sigur doriți să închideți OpenTubeX?
   Quit: Închide
   Never Ask Again: Nu mai întreba
+  Running Downloads Message: 'O descărcare este încă în desfășurare. Sigur doriți să închideți OpenTubeX? | Descărcări încă în desfășurare: {count}. Sigur doriți să închideți OpenTubeX? | Descărcări încă în desfășurare: {count}. Sigur doriți să închideți OpenTubeX?'
+  Downloads Continue Later: 'Descărcările continuă de unde s-au oprit când OpenTubeX se deschide din nou. Înregistrările în direct se opresc și păstrează ce au înregistrat.'
 Close Window Confirmation:
   Title: Închideți fereastra?
   Message: Această fereastră conține {count} filă. Sigur doriți să o închideți? | Această fereastră conține {count} file. Sigur doriți să o închideți?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Încărcarea mai multor file
       Unloading Tabs: Descărcarea din memorie a mai multor file
       Refreshing All Feeds: Reîmprospătarea multor abonamente
+      Quitting With Running Downloads: 'Închiderea sau repornirea în timp ce descărcările sunt în desfășurare'
     Remember Tab Navigation History: "Reține istoricul Înapoi și Înainte al filelor"
     New Tab Position:
       New Tab Position: Deschide filele noi
@@ -3785,3 +3788,6 @@ Date Picker:
   Next Year: Anul următor
   Today: Astăzi
   Clear: Șterge
+Restart Confirmation:
+  Title: 'Reporniți OpenTubeX?'
+  Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'

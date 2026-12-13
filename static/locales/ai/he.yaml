@@ -39,6 +39,8 @@ Close Confirmation:
   Message: האם ברצונך לצאת מ־OpenTubeX?
   Quit: יציאה
   Never Ask Again: לא לשאול שוב
+  Running Downloads Message: 'הורדה עדיין פועלת. לצאת מ־OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. לצאת מ־OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. לצאת מ־OpenTubeX בכל זאת?'
+  Downloads Continue Later: 'הורדות ימשיכו מהמקום שבו נעצרו כש־OpenTubeX ייפתח שוב. הקלטות של שידורים חיים ייעצרו וישמרו את מה שכבר הוקלט.'
 Close Window Confirmation:
   Title: לסגור את החלון?
   Message: בחלון הזה יש {count} כרטיסייה. לסגור אותו? | בחלון הזה יש {count} כרטיסיות. לסגור אותו?
@@ -669,6 +671,7 @@ Settings:
       Loading Tabs: טעינת כמה כרטיסיות
       Unloading Tabs: פריקת כמה כרטיסיות
       Refreshing All Feeds: רענון מינויים רבים
+      Quitting With Running Downloads: 'יציאה או הפעלה מחדש בזמן שהורדות פועלות'
     Remember Tab Navigation History: "שמירת היסטוריית החזרה וההתקדמות של הכרטיסיות"
     New Tab Position:
       New Tab Position: פתיחת כרטיסיות חדשות
@@ -3791,3 +3794,6 @@ Date Picker:
   Next Year: השנה הבאה
   Today: היום
   Clear: ניקוי
+Restart Confirmation:
+  Title: 'להפעיל מחדש את OpenTubeX?'
+  Message: 'הורדה עדיין פועלת. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת?'

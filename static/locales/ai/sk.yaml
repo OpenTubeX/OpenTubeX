@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Naozaj chcete ukončiť OpenTubeX?
   Quit: Ukončiť
   Never Ask Again: Nabudúce sa nepýtať
+  Running Downloads Message: 'Sťahovanie stále prebieha. Naozaj chcete ukončiť OpenTubeX? | Prebiehajúce sťahovania: {count}. Naozaj chcete ukončiť OpenTubeX? | Prebiehajúce sťahovania: {count}. Naozaj chcete ukončiť OpenTubeX?'
+  Downloads Continue Later: 'Sťahovania budú pokračovať tam, kde skončili, keď sa OpenTubeX znova otvorí. Živé nahrávky sa zastavia a ponechajú si to, čo už nahrali.'
 Close Window Confirmation:
   Title: Zavrieť okno?
   Message: Toto okno obsahuje {count} kartu. Naozaj ho chcete zavrieť? | Toto okno obsahuje {count} kariet. Naozaj ho chcete zavrieť?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Načítaním viacerých kariet
       Unloading Tabs: Uvoľnením viacerých kariet
       Refreshing All Feeds: Obnovením mnohých odberov
+      Quitting With Running Downloads: 'Ukončenie alebo reštart počas prebiehajúceho sťahovania'
     Remember Tab Navigation History: "Zapamätať si históriu Späť a Dopredu na kartách"
     New Tab Position:
       New Tab Position: Otvárať nové karty
@@ -3727,3 +3730,6 @@ Date Picker:
   Next Year: Nasledujúci rok
   Today: Dnes
   Clear: Vymazať
+Restart Confirmation:
+  Title: 'Reštartovať OpenTubeX?'
+  Message: 'Sťahovanie stále prebieha. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX?'

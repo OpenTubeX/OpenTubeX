@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeX'ten çıkmak istediğinizden emin misiniz?
   Quit: Çık
   Never Ask Again: Bir daha sorma
+  Running Downloads Message: 'Bir indirme hâlâ sürüyor. OpenTubeX''ten çıkmak istediğinizden emin misiniz? | Hâlâ süren indirmeler: {count}. OpenTubeX''ten çıkmak istediğinizden emin misiniz?'
+  Downloads Continue Later: 'İndirmeler, OpenTubeX yeniden açıldığında kaldıkları yerden devam eder. Canlı kayıtlar durur ve o ana kadar kaydettiklerini korur.'
 Close Window Confirmation:
   Title: Pencere kapatılsın mı?
   Message: Bu pencerede {count} sekme var. Pencereyi kapatmak istediğinizden emin misiniz?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Birden fazla sekmeyi yükleme
       Unloading Tabs: Birden fazla sekmeyi bellekten kaldırma
       Refreshing All Feeds: Çok sayıda aboneliği yenileme
+      Quitting With Running Downloads: 'İndirmeler sürerken çıkma veya yeniden başlatma'
     Remember Tab Navigation History: "Sekmelerin geri ve ileri geçmişini hatırla"
     New Tab Position:
       New Tab Position: Yeni Sekmeleri Aç
@@ -3727,3 +3730,6 @@ Date Picker:
   Next Year: Sonraki yıl
   Today: Bugün
   Clear: Temizle
+Restart Confirmation:
+  Title: 'OpenTubeX yeniden başlatılsın mı?'
+  Message: 'Bir indirme hâlâ sürüyor. OpenTubeX yine de yeniden başlatılsın mı? | Hâlâ süren indirmeler: {count}. OpenTubeX yine de yeniden başlatılsın mı?'

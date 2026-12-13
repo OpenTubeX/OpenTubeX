@@ -3,4 +3,4 @@ category: fix
 platforms: [desktop]
 ---
 
-Downloads stopped by quitting or restarting OpenTubeX, or by a crash, now continue where they stopped on the next launch instead of starting over.
+Downloads interrupted by quitting, restarting, or a crash now continue where they stopped, and live recordings keep what they recorded. OpenTubeX also asks before quitting or restarting while downloads run, which you can turn off under Confirm before… in the General settings.
