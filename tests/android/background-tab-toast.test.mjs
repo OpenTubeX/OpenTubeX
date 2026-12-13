@@ -20,7 +20,10 @@ test('Android confirms opening a background tab while keeping the current page',
   let saved
   let originalTabs
   try {
-    await context.route(thumbnailRoute, serveThumbnail)
+    // Route only the app's page. A context route also updates the PO token
+    // WebView's page, which BotGuard runs open and close around the video
+    // load, and fails as closed when that page closes during the update.
+    await page.route(thumbnailRoute, serveThumbnail)
     await page.locator('.profileTrigger').waitFor()
     const skip = page.getByRole('button', { name: 'Skip', exact: true })
     if (await skip.isVisible()) await skip.click()
@@ -126,7 +129,7 @@ test('Android confirms opening a background tab while keeping the current page',
     }
     clearTimeout(keepAlive)
     await session.detach()
-    await context.unroute(thumbnailRoute, serveThumbnail)
+    await page.unroute(thumbnailRoute, serveThumbnail)
     await browser.close()
   }
 })
