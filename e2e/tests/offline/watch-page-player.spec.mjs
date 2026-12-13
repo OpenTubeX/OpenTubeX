@@ -686,6 +686,18 @@ test('navigation keys follow a click outside the player to the page only when en
   await page.keyboard.press('ArrowDown')
   await expect.poll(volume).toBeLessThan(before)
   expect(await scrollY()).toBe(scrolled)
+
+  // Dismissing a dialog by its backdrop leaves them there, even when closing
+  // it returns the focus to no element that would choose the player again
+  await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement)?.blur())
+  await page.keyboard.press('Control+k')
+  const backdrop = page.locator('.commandPaletteBackdrop')
+  await backdrop.click({ position: { x: 12, y: 12 } })
+  await expect(backdrop).toBeHidden()
+  before = await volume()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(volume).toBeLessThan(before)
+  expect(await scrollY()).toBe(scrolled)
 })
 
 test('repeats an A-B range and manages it from the player menu', async ({ app, page }) => {

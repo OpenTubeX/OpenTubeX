@@ -12885,9 +12885,11 @@ function seekByShortcut(event, direction, intervals = 1) {
 function trackNavigationKeysOwner(event) {
   const target = event.target
   if (!(target instanceof Element)) return
-  // Dialogs and menus come and go over whatever had the keys.
-  if (target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [popover]') &&
-    !container.value?.contains(target)) return
+  // Dialogs and menus come and go over whatever had the keys, and so do the
+  // backdrops that dismiss modal dialogs, which lie outside the dialog itself.
+  if (!container.value?.contains(target) &&
+    (target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [popover]') ||
+      document.querySelector('[aria-modal="true"]'))) return
   // Typing into a field, such as the search box, does not choose the page.
   if (isEditableTarget(target)) return
   pageHasNavigationKeys = !container.value?.contains(target) || target.closest('.fullscreenDockTheme') !== null
@@ -14009,6 +14011,9 @@ let releasePlaybackStartup = () => {}
 
 onMounted(async () => {
   releasePlaybackStartup = holdForPlaybackStartup(tabId ?? null)
+  // Before the awaits below, so a click on the page during them still counts
+  document.addEventListener('pointerdown', trackNavigationKeysOwner, true)
+  document.addEventListener('focusin', trackNavigationKeysOwner, true)
   const videoElement = video.value
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
@@ -14339,8 +14344,6 @@ onMounted(async () => {
 
   document.removeEventListener('keydown', keyboardShortcutHandler)
   document.addEventListener('keydown', keyboardShortcutHandler)
-  document.addEventListener('pointerdown', trackNavigationKeysOwner, true)
-  document.addEventListener('focusin', trackNavigationKeysOwner, true)
   document.addEventListener('keyup', keyboardShortcutKeyupHandler)
   document.addEventListener('keydown', handleVideoZoomModifierKey)
   document.addEventListener('keyup', handleVideoZoomModifierKey)
