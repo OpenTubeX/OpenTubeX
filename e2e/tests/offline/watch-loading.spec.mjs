@@ -466,7 +466,7 @@ test.describe('local player request concurrency', () => {
     return visionOsRequests
   }
 
-  test('plays the WEB streams for a while when googlevideo refuses the visionOS streams', async ({ app, page }) => {
+  test('plays the WEB streams for a while when googlevideo refuses the visionOS streams of two videos', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     const visionOsRequests = await routeVisionOsPlayer(page, videoId => {
       const url = itag => `https://rr1---sn-opentubex-visionos.googlevideo.com/videoplayback?id=${videoId}&itag=${itag}&c=VISIONOS`
@@ -511,9 +511,14 @@ test.describe('local player request concurrency', () => {
     // The reload after the refusal plays the watch page's demo stream
     await openMockedVideo(page)
     expect(refusedStreams).toBeGreaterThan(0)
-    await openMockedVideo(page, 'dQw4w9WgXc')
     // Fresh streams were refused too before the WEB streams took over
     expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw'])
+    // googlevideo can refuse the streams of a single video, so the next one still tries them
+    await openMockedVideo(page, 'dQw4w9WgXc')
+    expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw', 'dQw4w9WgXc', 'dQw4w9WgXc'])
+    // After the second refused video, the third doesn't try them
+    await openMockedVideo(page, 'aqz-KE-bpKQ')
+    expect(visionOsRequests).toHaveLength(4)
   })
 
   /**
