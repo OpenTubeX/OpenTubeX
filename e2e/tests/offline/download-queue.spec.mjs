@@ -62,7 +62,6 @@ test('shares one yt-dlp version probe across concurrent downloads and keeps cust
     downloads.map(download => window.ftElectron.ytDlpDownload(download))
   ), ['kkkkkkkkkkk', 'lllllllllll', 'mmmmmmmmmmm'].map(videoId => ({ videoId, title: videoId, mode: 'video', customArgs: '--no-js-runtimes' })))
   expect(results.every(result => Number.isInteger(result?.id))).toBe(true)
-  expect(await readFile(probesFile, 'utf8')).toBe('probe\n')
   // A custom --no-js-runtimes must come after the automatic runtime so it still disables it.
   await expect.poll(async () => {
     const commands = (await readFile(argumentsFile, 'utf8').catch(() => '')).split('--\n').slice(0, -1)
@@ -71,6 +70,9 @@ test('shares one yt-dlp version probe across concurrent downloads and keeps cust
       return lines.indexOf('--js-runtimes') !== -1 && lines.indexOf('--js-runtimes') < lines.indexOf('--no-js-runtimes')
     })
   }).toEqual([true, true, true])
+  // The downloads resolve once queued and probe the version only when they start,
+  // so count the probes after all three have started.
+  expect(await readFile(probesFile, 'utf8')).toBe('probe\n')
 })
 
 test('downloads a playlist in parallel processes that share the queue limit', async ({ app, page }) => {
