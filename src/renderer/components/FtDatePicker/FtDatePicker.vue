@@ -366,7 +366,9 @@ const maxKey = computed(() => props.max || null)
 
 /** @param {string} key */
 function isOutOfRange(key) {
-  return (minKey.value !== null && key < minKey.value) || (maxKey.value !== null && key > maxKey.value)
+  // Keys of years past 9999 or before 1 have more digits or a sign.
+  return !/^\d{4}-/.test(key) || key < '0001' ||
+    (minKey.value !== null && key < minKey.value) || (maxKey.value !== null && key > maxKey.value)
 }
 
 /** @param {number} year @param {number} month */
@@ -398,7 +400,7 @@ function step(direction) {
   viewDate.value = view.value === 'months'
     ? makeDate(date.getFullYear() + direction, 0, 1)
     : makeDate(date.getFullYear(), date.getMonth() + direction, 1)
-  if (view.value === 'days') focusedKey.value = clampKey(toDateKey(moveInMonth(parseDateKey(focusedKey.value), viewDate.value)))
+  if (view.value === 'days') focusedKey.value = clampKey(toDateKey(clampDate(moveInMonth(parseDateKey(focusedKey.value), viewDate.value))))
 }
 
 /**
@@ -409,6 +411,16 @@ function step(direction) {
 function moveInMonth(date, month) {
   const lastDay = makeDate(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   return makeDate(month.getFullYear(), month.getMonth(), Math.min(date.getDate(), lastDay))
+}
+
+/**
+ * Keeps a date within the years that date keys can hold.
+ * @param {Date} date
+ */
+function clampDate(date) {
+  if (date.getFullYear() < MIN_YEAR) return makeDate(MIN_YEAR, 0, 1)
+  if (date.getFullYear() > MAX_YEAR) return makeDate(MAX_YEAR, 11, 31)
+  return date
 }
 
 /** @param {string} key */
@@ -453,7 +465,7 @@ async function focusMonth(month) {
  * @param {boolean} [moveFocus]
  */
 async function showMonth(date, moveFocus = false) {
-  const key = clampKey(toDateKey(date))
+  const key = clampKey(toDateKey(clampDate(date)))
   const shown = parseDateKey(key)
   focusedKey.value = key
   if (shown.getFullYear() !== viewDate.value.getFullYear() || shown.getMonth() !== viewDate.value.getMonth()) {
