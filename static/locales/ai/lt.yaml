@@ -757,6 +757,11 @@ Settings:
       Navigation: Naršymas
       Customize Navigation: Tinkinti naršymą
       Add Item: Pridėti elementą
+      Phone History Buttons:
+        Phone History Buttons: Mygtukai Atgal ir Pirmyn
+        Hidden: Paslėpti
+        Forward Only: Tik Pirmyn
+        Back and Forward: Atgal ir Pirmyn
     Date Format: Datos formatas
     Time Format: Laiko formatas
     Language Default: Pagal kalbą

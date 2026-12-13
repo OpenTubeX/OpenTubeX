@@ -642,6 +642,11 @@ Settings:
       Navigation: Navigare
       Customize Navigation: Personalizează navigarea
       Add Item: Adaugă element
+      Phone History Buttons:
+        Phone History Buttons: Butoane Înapoi și Înainte
+        Hidden: Ascunse
+        Forward Only: Doar Înainte
+        Back and Forward: Înapoi și Înainte
     Date Format: Formatul datei
     Time Format: Formatul orei
     Language Default: Valoarea implicită a limbii

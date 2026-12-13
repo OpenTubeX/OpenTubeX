@@ -647,6 +647,11 @@ Settings:
       Navigation: التنقل
       Customize Navigation: تخصيص التنقل
       Add Item: إضافة عنصر
+      Phone History Buttons:
+        Phone History Buttons: زرا الرجوع والتقدم
+        Hidden: مخفية
+        Forward Only: التقدم فقط
+        Back and Forward: الرجوع والتقدم
     Date Format: تنسيق التاريخ
     Time Format: تنسيق الوقت
     Language Default: الإعداد الافتراضي للغة

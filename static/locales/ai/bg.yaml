@@ -633,6 +633,11 @@ Settings:
       Navigation: Навигация
       Customize Navigation: Персонализиране на навигацията
       Add Item: Добавяне на елемент
+      Phone History Buttons:
+        Phone History Buttons: Бутони „Назад“ и „Напред“
+        Hidden: Скрити
+        Forward Only: Само „Напред“
+        Back and Forward: „Назад“ и „Напред“
     Date Format: Формат на датата
     Time Format: Формат на часа
     Language Default: По подразбиране за езика

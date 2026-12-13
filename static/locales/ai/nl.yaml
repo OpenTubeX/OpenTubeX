@@ -647,6 +647,11 @@ Settings:
       Navigation: Navigatie
       Customize Navigation: Navigatie aanpassen
       Add Item: Item toevoegen
+      Phone History Buttons:
+        Phone History Buttons: Terug- en vooruitknoppen
+        Hidden: Verborgen
+        Forward Only: Alleen vooruit
+        Back and Forward: Terug en vooruit
     Date Format: Datumnotatie
     Time Format: Tijdnotatie
     Language Default: Standaard voor taal

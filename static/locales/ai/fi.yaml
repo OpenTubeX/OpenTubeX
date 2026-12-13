@@ -642,6 +642,11 @@ Settings:
       Navigation: Navigointi
       Customize Navigation: Mukauta navigointia
       Add Item: Lisää kohde
+      Phone History Buttons:
+        Phone History Buttons: Takaisin- ja eteenpäin-painikkeet
+        Hidden: Piilotettu
+        Forward Only: Vain eteenpäin
+        Back and Forward: Takaisin ja eteenpäin
     Date Format: Päivämäärän muoto
     Time Format: Ajan muoto
     Language Default: Kielen oletus

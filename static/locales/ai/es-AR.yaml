@@ -665,6 +665,11 @@ Settings:
       Navigation: Navegación
       Customize Navigation: Personalizar navegación
       Add Item: Agregar elemento
+      Phone History Buttons:
+        Phone History Buttons: Botones de volver y avanzar
+        Hidden: Ocultos
+        Forward Only: Solo avanzar
+        Back and Forward: Volver y avanzar
     Date Format: Formato de fecha
     Time Format: Formato de hora
     Language Default: Predeterminado del idioma

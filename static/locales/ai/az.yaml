@@ -654,6 +654,11 @@ Settings:
       Navigation: Naviqasiya
       Customize Navigation: Naviqasiyanı fərdiləşdir
       Add Item: Element əlavə et
+      Phone History Buttons:
+        Phone History Buttons: Geri və irəli düymələri
+        Hidden: Gizli
+        Forward Only: Yalnız irəli
+        Back and Forward: Geri və irəli
     Mobile Layout:
       Mobile Layout: Mobil düzülüş
       Automatic: Avtomatik

@@ -423,6 +423,11 @@ Settings:
       Navigation: Nawigacja
       Customize Navigation: Dostosuj nawigację
       Add Item: Dodaj element
+      Phone History Buttons:
+        Phone History Buttons: Przyciski Wstecz i Naprzód
+        Hidden: Ukryte
+        Forward Only: Tylko Naprzód
+        Back and Forward: Wstecz i Naprzód
     Date Format: Format daty
     Time Format: Format czasu
     Language Default: Domyślny dla języka

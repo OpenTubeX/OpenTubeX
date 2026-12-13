@@ -652,6 +652,11 @@ Settings:
       Navigation: Навигација
       Customize Navigation: Прилагоди навигацију
       Add Item: Додај ставку
+      Phone History Buttons:
+        Phone History Buttons: Дугмад „Назад“ и „Напред“
+        Hidden: Скривена
+        Forward Only: Само „Напред“
+        Back and Forward: „Назад“ и „Напред“
     Date Format: Формат датума
     Time Format: Формат времена
     Language Default: Подразумевано за језик

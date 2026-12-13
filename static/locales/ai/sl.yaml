@@ -754,6 +754,11 @@ Settings:
       Navigation: Krmarjenje
       Customize Navigation: Prilagodi krmarjenje
       Add Item: Dodaj element
+      Phone History Buttons:
+        Phone History Buttons: Gumba Nazaj in Naprej
+        Hidden: Skrita
+        Forward Only: Samo Naprej
+        Back and Forward: Nazaj in Naprej
     Date Format: Oblika datuma
     Time Format: Oblika časa
     Language Default: Privzeto za jezik

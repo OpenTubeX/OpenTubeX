@@ -642,6 +642,11 @@ Settings:
       Navigation: Navigering
       Customize Navigation: Anpassa navigeringen
       Add Item: Lägg till objekt
+      Phone History Buttons:
+        Phone History Buttons: Bakåt- och framåtknappar
+        Hidden: Dolda
+        Forward Only: Endast framåt
+        Back and Forward: Bakåt och framåt
     Date Format: Datumformat
     Time Format: Tidsformat
     Language Default: Språkstandard

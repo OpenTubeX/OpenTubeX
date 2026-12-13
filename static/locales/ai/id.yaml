@@ -642,6 +642,11 @@ Settings:
       Navigation: Navigasi
       Customize Navigation: Sesuaikan navigasi
       Add Item: Tambah item
+      Phone History Buttons:
+        Phone History Buttons: Tombol kembali dan maju
+        Hidden: Disembunyikan
+        Forward Only: Hanya maju
+        Back and Forward: Kembali dan maju
     Date Format: Format tanggal
     Time Format: Format waktu
     Language Default: Default bahasa

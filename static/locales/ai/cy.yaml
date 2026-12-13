@@ -643,6 +643,11 @@ Settings:
       Navigation: Llywio
       Customize Navigation: Addasu'r llywio
       Add Item: Ychwanegu eitem
+      Phone History Buttons:
+        Phone History Buttons: Botymau nôl ac ymlaen
+        Hidden: Cudd
+        Forward Only: Ymlaen yn unig
+        Back and Forward: Nôl ac ymlaen
     Date Format: Fformat dyddiad
     Time Format: Fformat amser
     Language Default: Rhagosodiad yr iaith

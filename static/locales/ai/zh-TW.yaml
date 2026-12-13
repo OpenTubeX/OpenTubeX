@@ -642,6 +642,11 @@ Settings:
       Navigation: 導覽
       Customize Navigation: 自訂導覽
       Add Item: 新增項目
+      Phone History Buttons:
+        Phone History Buttons: 返回與前進按鈕
+        Hidden: 隱藏
+        Forward Only: 僅前進
+        Back and Forward: 返回與前進
     Date Format: 日期格式
     Time Format: 時間格式
     Language Default: 語言預設
