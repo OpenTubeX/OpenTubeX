@@ -212,9 +212,10 @@ export function useCapacitorTabActions({
         let landingReady = true
         if (unselectedTabs.length === 0) {
           landingReady = await service.createTab()
-        } else if (tabs.value.some(tab => tab.isActive && ids.includes(tab.id) && canUnloadTab(tab))) {
-          const landing = unselectedTabs.find(tab => tab.loadState === 'loaded') ?? unselectedTabs[0]
-          landingReady = await service.activateTab(landing.id)
+        } else {
+          const activeTab = tabs.value.find(tab => tab.isActive && ids.includes(tab.id) && canUnloadTab(tab))
+          const landingId = activeTab && service.findUnloadReplacementTabId(activeTab.id, new Set(ids))
+          if (landingId) landingReady = await service.activateTab(landingId)
         }
         if (!landingReady) {
           showToast({

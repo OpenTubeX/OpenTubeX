@@ -126,6 +126,25 @@ test('rolls back failed activation without discarding the target tab', async () 
   assert.equal(store.getters.getPresentedTabId, 'tab-a')
 })
 
+test('rolls back a selection whose tab fails to mount and keeps the failure', async () => {
+  let session = createLoadedSession()
+  session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-b'), false)
+  const store = createStore(session)
+  const navigation = createNavigation(store, true)
+  const service = new CapacitorTabService(createRouter(), store, navigation)
+  const present = navigation.requestPresentation
+  navigation.requestPresentation = async (tabId, revision) => {
+    if (tabId !== 'tab-b') return present(tabId, revision)
+    service.markTabMountFailed('tab-b', store.getters.getTabById('tab-b').mountRevision)
+    return false
+  }
+
+  assert.equal(await service.activateTab('tab-b'), false)
+  assert.equal(store.getters.getActiveTabId, 'tab-a')
+  assert.equal(store.getters.getPresentedTabId, 'tab-a')
+  assert.equal(store.getters.getTabById('tab-b').loadState, 'unloaded')
+})
+
 test('does not roll back over a newer tab selection', async () => {
   let session = createLoadedSession()
   session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-b'))
@@ -304,6 +323,32 @@ for (const [action, focus] of [['closeTab', 'previousTab'], ['unloadTab', 'nextT
     const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
     assert.equal(await service[action]('tab-b'), true)
     assert.equal(store.getters.getActiveTabId, focus === 'previousTab' ? 'tab-a' : 'tab-c')
+  })
+}
+
+for (const focus of ['lastActiveTab', 'nextTab', 'previousTab']) {
+  test(`mobile unloading the active tab with ${focus} selects a loaded tab over unloaded ones`, async () => {
+    let session = createLoadedSession()
+    for (const id of ['tab-b', 'tab-c', 'tab-d']) {
+      session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, id, id), false)
+      session = completeCapacitorTabMount(session, id, 1)
+    }
+    const store = createStore(session)
+    store.getters.getTabCloseFocus = focus
+    const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
+    // The last active tab and both neighbors were unloaded to free memory
+    await service.activateTab('tab-c')
+    await service.activateTab('tab-b')
+    await service.unloadTab('tab-a')
+    await service.unloadTab('tab-c')
+
+    assert.equal(await service.unloadTab('tab-b'), true)
+    assert.equal(store.getters.getActiveTabId, 'tab-d')
+    assert.deepEqual(store.getters.getTabs.map(tab => tab.loadState), ['unloaded', 'unloaded', 'unloaded', 'loaded'])
+
+    // Without a loaded tab left, one of the unloaded tabs loads instead
+    assert.equal(await service.unloadTab('tab-d'), true)
+    assert.equal(store.getters.getActiveTab.loadState, 'mounting')
   })
 }
 

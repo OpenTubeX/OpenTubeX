@@ -365,7 +365,7 @@ export class CapacitorTabService {
     if (session.activeTabId === tabId) {
       if (session.tabs.length <= 1) return false
 
-      const nextTabId = findReplacementTabId(session.tabs, tabId, this.store.getters.getTabCloseFocus, this.activationHistory)
+      const nextTabId = this.findUnloadReplacementTabId(tabId)
       if (!nextTabId || !await this.activateTab(nextTabId)) return false
       session = this.currentSession()
     }
@@ -377,16 +377,41 @@ export class CapacitorTabService {
     return true
   }
 
+  /**
+   * The tab to select instead of an active tab that unloads. Like desktop, it
+   * is one that is already loaded or loading when there is one, so unloading
+   * never loads another tab needlessly.
+   * @param {string} tabId
+   * @param {Set<string> | null} [excludedTabIds] tabs that unload with it
+   * @returns {string | null}
+   */
+  findUnloadReplacementTabId(tabId, excludedTabIds = null) {
+    const { tabs } = this.currentSession()
+    const focus = this.store.getters.getTabCloseFocus
+    return findReplacementTabId(tabs, tabId, focus, this.activationHistory, { skipUnloaded: true, excludedTabIds }) ??
+      findReplacementTabId(tabs, tabId, focus, this.activationHistory, { excludedTabIds })
+  }
+
   markTabMounted(tabId, mountRevision) {
     const previous = this.currentSession()
     const session = completeCapacitorTabMount(previous, tabId, mountRevision)
-    if (session !== previous) this.commitSession(session)
+    if (session !== previous) this.commitMountResult(session)
   }
 
   markTabMountFailed(tabId, mountRevision) {
     const previous = this.currentSession()
     const session = completeCapacitorTabMount(previous, tabId, mountRevision, false)
-    if (session !== previous) this.commitSession(session)
+    if (session !== previous) this.commitMountResult(session)
+  }
+
+  /**
+   * A mount result is part of presenting a tab, not a competing change, so a
+   * selection whose tab fails to mount still rolls back (see commitAndPresent).
+   */
+  commitMountResult(session) {
+    const generation = this.sessionGeneration
+    this.commitSession(session)
+    this.sessionGeneration = generation
   }
 
   async commitAndPresent(previous, session) {
@@ -409,8 +434,17 @@ export class CapacitorTabService {
     const rollbackPresentedTabId = previous.tabs.some(tab => tab.id === previousPresentedTabId)
       ? previousPresentedTabId
       : previous.activeTabId
+    // Keep mount results that arrived while presenting, such as a failed mount
+    const presentedTabs = new Map(session.tabs.map(tab => [tab.id, tab]))
+    const currentTabs = new Map(current.tabs.map(tab => [tab.id, tab]))
     const rollback = {
       ...previous,
+      tabs: previous.tabs.map(tab => {
+        const latest = currentTabs.get(tab.id)
+        return latest && latest.loadState !== presentedTabs.get(tab.id)?.loadState
+          ? { ...tab, loadState: latest.loadState, isLoading: latest.isLoading, mountRevision: latest.mountRevision }
+          : tab
+      }),
       selectionRevision: current.selectionRevision + 1
     }
     this.commitSession(rollback, rollbackPresentedTabId)
@@ -633,20 +667,35 @@ function singleTabSession(session, tabId = session.activeTabId) {
   }
 }
 
-function findReplacementTabId(tabs, tabId, focus = 'lastActiveTab', activationHistory = []) {
+/**
+ * @param {object[]} tabs
+ * @param {string} tabId the tab that is closing or unloading
+ * @param {string} [focus] the tab close focus setting
+ * @param {string[]} [activationHistory] most recently active first
+ * @param {{ skipUnloaded?: boolean, excludedTabIds?: Set<string> | null }} [options]
+ *   skipUnloaded leaves out tabs that would have to load again
+ * @returns {string | null}
+ */
+function findReplacementTabId(tabs, tabId, focus = 'lastActiveTab', activationHistory = [], { skipUnloaded = false, excludedTabIds = null } = {}) {
   const tabIndex = tabs.findIndex(tab => tab.id === tabId)
   if (tabIndex === -1) return null
 
-  const previous = tabs[tabIndex - 1]
-  const next = tabs[tabIndex + 1]
+  const isSelectable = tab => tab != null && tab.id !== tabId && tab.loadState !== 'unloading' &&
+    excludedTabIds?.has(tab.id) !== true && (!skipUnloaded || tab.loadState !== 'unloaded')
+  const previousTabs = tabs.slice(0, tabIndex).reverse()
+  const nextTabs = tabs.slice(tabIndex + 1)
   if (focus !== 'previousTab' && focus !== 'nextTab') {
-    return activationHistory.find(id => id !== tabId && tabs.some(tab => tab.id === id)) ?? next?.id ?? previous?.id ?? null
+    const tabsById = new Map(tabs.map(tab => [tab.id, tab]))
+    const recentTab = activationHistory.map(id => tabsById.get(id)).find(isSelectable)
+    return (recentTab ?? nextTabs.find(isSelectable) ?? previousTabs.find(isSelectable))?.id ?? null
   }
-  const [preferred, fallback] = focus === 'nextTab' ? [next, previous] : [previous, next]
+  const [preferredTabs, fallbackTabs] = focus === 'nextTab' ? [nextTabs, previousTabs] : [previousTabs, nextTabs]
+  const preferred = preferredTabs.find(isSelectable)
+  const fallback = fallbackTabs.find(isSelectable)
   // Match desktop: prefer a loaded opposite neighbor, but never skip over
   // the nearest tab on the configured side to find a more distant loaded tab.
   if (preferred?.loadState !== 'loaded' && fallback?.loadState === 'loaded') return fallback.id
-  return preferred?.id ?? fallback?.id ?? null
+  return (preferred ?? fallback)?.id ?? null
 }
 
 function toPersistedSession(session, rememberHistory) {
