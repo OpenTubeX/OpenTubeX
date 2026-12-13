@@ -13,6 +13,8 @@
       :offset="toasterOffset"
       :mobile-offset="toasterOffset"
       :style="{ '--width': TOAST_WIDTH, '--front-toast-width': frontToastWidth, '--stacked-toast-width': stackedToastWidth, '--stack-height': stackHeight, '--stack-width': stackWidth }"
+      @focusin="expandForFocus"
+      @focusout="collapseAfterFocus"
     />
     <div
       v-if="showProgressToast"
@@ -371,6 +373,23 @@ function updateFullscreenTarget() {
  * box, so a toast measured mid animation reports its laid out width instead of
  * its scaled one.
  */
+/**
+ * Sonner expands the stack only under the pointer, which leaves the toasts
+ * behind the second one trimmed and without their message while a keyboard,
+ * gamepad or TV remote moves the focus to their buttons.
+ * @param {FocusEvent} event
+ */
+function expandForFocus(event) {
+  event.currentTarget.dispatchEvent(new MouseEvent('mouseenter'))
+}
+
+/** @param {FocusEvent} event */
+function collapseAfterFocus(event) {
+  const toaster = event.currentTarget
+  if (toaster.contains(event.relatedTarget) || toaster.matches(':hover')) return
+  toaster.dispatchEvent(new MouseEvent('mouseleave'))
+}
+
 function trackFrontToast() {
   const holder = document.querySelector('.toast-holder')
   const front = holder?.querySelector('[data-sonner-toast] .toast')
