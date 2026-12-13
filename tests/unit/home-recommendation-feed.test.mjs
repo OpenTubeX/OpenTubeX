@@ -248,10 +248,11 @@ test('hiding saved videos keeps them as learning inputs and out of the shown and
 test('hiding music keeps songs out of the feed and its learning, and reloads the feed', async () => {
   const learned = []
   const savedLearned = []
+  const learnedRecords = []
   const song = { videoId: 'song', title: 'Song', isMusic: true, timeWatched: Date.now() - 1 }
   const { feed, getters, work, stop } = createFeed({
     // A blocked channel stays blocked while its music card is hidden
-    records: [{ videoId: 'blocked-song', authorId: 'channel-4', isMusic: true, feedback: 'blockChannel' }],
+    records: [{ videoId: 'blocked-song', title: 'Song', authorId: 'channel-4', isMusic: true, feedback: 'blockChannel' }],
     // A saved copy lacks the music mark its history entry has
     playlists: [{ _id: 'favorites', videos: [{ videoId: 'song', title: 'Song' }, { videoId: 'saved', title: 'Linux' }] }],
     settings: {
@@ -269,9 +270,10 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
       { videoId: 'audio-track', authorId: 'channel-3', author: 'Artist - Topic' },
       { videoId: 'blocked-channel-video', authorId: 'channel-4' },
     ],
-    buildProfile: async (history, { favorites }) => {
+    buildProfile: async (history, { favorites, records }) => {
       learned.push(history.map(video => video.videoId))
       savedLearned.push(favorites.map(video => video.videoId))
+      learnedRecords.push(records.map(record => record.title))
       return { channels: [], channelWeights: new Map(), evidence: new Map() }
     },
   })
@@ -292,6 +294,8 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
     await waitForRequests(2)
     assert.deepEqual(learned.at(-1), ['watched'])
     assert.deepEqual(savedLearned.at(-1), ['saved'])
+    // Its block still applies, but its title no longer teaches the profile
+    assert.deepEqual(learnedRecords.at(-1), [undefined])
     assert.deepEqual(shownIds(), ['video'])
 
     getters.getHideMusicInRecommendations = false

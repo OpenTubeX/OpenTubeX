@@ -64,9 +64,15 @@ function isSavedHidden(videoId) {
   }
 }
 const subscriptions = computed(() => recommendationSubscriptionIds(store.getters.getActiveProfile?.subscriptions))
-// Dismissals and channel blocks keep applying while their video is hidden
-const records = computed(() => store.getters.getRecommendationRecords
-  .filter(record => isVisible(record) || ['dismiss', 'blockChannel'].includes(record?.feedback)))
+// Dismissals and channel blocks keep applying while their video is hidden.
+// Hidden music keeps only what suppression needs, so its text teaches nothing.
+const records = computed(() => store.getters.getRecommendationRecords.flatMap(record => {
+  if (isVisible(record)) return [record]
+  if (!['dismiss', 'blockChannel'].includes(record?.feedback)) return []
+  if (!isHiddenMusic(record)) return [record]
+  const { videoId, authorId, feedback, feedbackAt } = record
+  return [{ videoId, authorId, feedback, feedbackAt }]
+}))
 const sourceIdentity = videos => videos.map(video => [video.videoId, video.timeWatched, video.title])
 // This identifies reusable candidates when opening Home, not a reason to
 // replace a feed that is already on screen. Home only reads it while the

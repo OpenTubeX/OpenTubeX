@@ -2901,6 +2901,7 @@ async function markAsWatched(fullySeen = false) {
     isStation: false,
     isUpcoming: false,
     isMembersOnly: isMembersOnly.value,
+    ...(isMusic.value ? { isMusic: true } : {}),
     type: 'video'
   }
 

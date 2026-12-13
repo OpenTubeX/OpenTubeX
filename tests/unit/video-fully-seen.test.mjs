@@ -38,6 +38,7 @@ async function mark({ fullySeen = false, entry, allowed = true, length = 120, ow
     viewCount: 42,
     lengthSeconds: length,
     isMembersOnly: false,
+    isMusic: false,
     toastThumbnail: ''
   })) context[key] = { value }
   await vm.runInNewContext(handler + '\nmarkAsWatched(' + fullySeen + ')', context)

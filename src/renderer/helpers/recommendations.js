@@ -230,9 +230,11 @@ function * buildRecommendationProfileSteps(history, {
   }
   for (const record of evidence.values()) {
     yield
-    if (['dismiss', 'blockChannel'].includes(record.feedback)) {
+    // Records without text, such as hidden music, only suppress their video and channel
+    const vector = ['dismiss', 'blockChannel'].includes(record.feedback) ? vectorFor(record) : null
+    if (vector?.size) {
       const weight = decay(record.feedbackAt, now, 60)
-      sumInto(negative, vectorFor(record), weight)
+      sumInto(negative, vector, weight)
       negativeStrength += weight
     }
     // A short, actually played recommendation is weak negative evidence after
@@ -240,7 +242,7 @@ function * buildRecommendationProfileSteps(history, {
     if (record.clickedAt && record.lastWatchSeconds > 0 && record.lastWatchSeconds < Math.min(30, number(record.lengthSeconds) * 0.15) &&
       record.watchedAt < now - 60_000 && record.feedback !== 'positive') {
       const weight = 0.25 * decay(record.watchedAt, now, 7)
-      sumInto(negative, vectorFor(record), weight)
+      sumInto(negative, vector ?? vectorFor(record), weight)
       negativeStrength += weight
     }
   }
