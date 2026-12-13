@@ -476,6 +476,7 @@ const stripTransition = useTabStripTransition({
   onEnter: revealOpenedTab,
   onEntered: revealOpenedTab,
   onLeft: () => clampTabsScroll(),
+  onSettled: () => clampTabsScroll(),
   // A group's line grows from its header as it expands, and shrinks back into
   // it as it collapses.
   leadsRun: item => item.classList.contains('tabGroupHeader') && toggledGroupIds.has(item.dataset.groupId)

@@ -1978,7 +1978,7 @@ test.describe('tab bar', () => {
     ])
   })
 
-  test('clamps its horizontal scrollbar after collapsing a group at the scroll end', async ({ page }) => {
+  test('clamps its horizontal scrollbar after collapsing a group at the scroll start and end', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 600 })
     const groupId = await page.evaluate(async () => {
       const tabIds = []
@@ -1991,13 +1991,36 @@ test.describe('tab bar', () => {
         })
         tabIds.push(tab.id)
       }
+      // The tabs after the group slide back past the viewport's end as it collapses.
       const group = await window.ftElectron.tabs.createGroup({ name: 'Scrollable group', color: 'green' })
-      await window.ftElectron.tabs.setGroup(tabIds.slice(2), group.id)
+      await window.ftElectron.tabs.setGroup(tabIds.slice(1, 17), group.id)
+      await window.ftElectron.tabs.updateGroup(group.id, { isCollapsed: true })
       return group.id
     })
 
     const container = page.locator('.tabsContainer')
     const scrollbar = page.locator('.tabsContainer > .os-scrollbar-horizontal')
+    const collapsedGroup = page.getByRole('button', { name: 'Expand Scrollable group, 16 tabs', exact: true })
+    const expandedGroup = page.getByRole('button', { name: 'Collapse Scrollable group, 16 tabs', exact: true })
+    const expectNoScrollRange = async () => {
+      await expect.poll(() => container.evaluate(element => ({
+        maxScroll: Math.max(0, element.scrollWidth - element.clientWidth),
+        scrollLeft: element.scrollLeft
+      }))).toEqual({ maxScroll: 0, scrollLeft: 0 })
+      await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
+    }
+    await expect(collapsedGroup).toBeVisible()
+    await expectTabStripSettled(page)
+    await expectNoScrollRange()
+
+    await collapsedGroup.click()
+    await expect(scrollbar).toHaveClass(/os-scrollbar-visible/)
+    await expectTabStripSettled(page)
+    await expandedGroup.click()
+    await expect(collapsedGroup).toBeVisible()
+    await expectNoScrollRange()
+
+    await collapsedGroup.click()
     await expect(scrollbar).toHaveClass(/os-scrollbar-visible/)
     await expectTabStripSettled(page)
     await container.evaluate(element => { element.scrollLeft = element.scrollWidth })
@@ -2007,12 +2030,8 @@ test.describe('tab bar', () => {
     ))).toBe(true)
 
     await page.evaluate(groupId => window.ftElectron.tabs.updateGroup(groupId, { isCollapsed: true }), groupId)
-    await expect(page.getByRole('button', { name: 'Expand Scrollable group, 16 tabs', exact: true })).toBeVisible()
-    await expect.poll(() => container.evaluate(element => ({
-      maxScroll: Math.max(0, element.scrollWidth - element.clientWidth),
-      scrollLeft: element.scrollLeft
-    }))).toEqual({ maxScroll: 0, scrollLeft: 0 })
-    await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
+    await expect(collapsedGroup).toBeVisible()
+    await expectNoScrollRange()
   })
 
   test('clamps its vertical scrollbar after collapsing an expanded group at the scroll end', async ({ page, attachScreenshot }) => {
