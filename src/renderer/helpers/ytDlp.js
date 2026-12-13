@@ -249,6 +249,7 @@ const capacitor = {
       rateLimitFallback = extraction.rateLimitFallback
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
+      let mediaRequests
       if (process.env.IS_IOS) {
         // WebKit cannot fetch yt-dlp's media URLs through CORS, including
         // YouTube's googlevideo streams. Use the native scheme for HTTP media.
@@ -262,9 +263,14 @@ const capacitor = {
         const subtitles = [...playbackCaptions.captions, ...playbackCaptions.captionTranslations]
           .filter(caption => caption.url.startsWith('https://'))
           .map(caption => requestedSubtitles.get(caption.url) ?? { url: caption.url })
-        const requests = [...httpFormats, ...subtitles]
-        const { urls } = await native.registerMedia({ formats: requests })
-        const registeredUrls = new Map(requests.map((entry, index) => [new URL(entry.url).toString(), urls[index]]))
+        // Cached sources register these again, see registerCachedSourceMedia. Leave out cookies,
+        // which the native side ignores and the disk cache must not store.
+        mediaRequests = [...httpFormats, ...subtitles].map(({ url, http_headers: headers }) => ({
+          url,
+          http_headers: Object.fromEntries(Object.entries(headers ?? {}).filter(([name]) => name.toLowerCase() !== 'cookie'))
+        }))
+        const { urls } = await native.registerMedia({ formats: mediaRequests })
+        const registeredUrls = new Map(mediaRequests.map((entry, index) => [new URL(entry.url).toString(), urls[index]]))
         formats = formats.map(format => format.protocol === 'https' && format.url
           ? { ...format, url: registeredUrls.get(new URL(format.url).toString()) ?? format.url }
           : format)
@@ -310,6 +316,7 @@ const capacitor = {
         ...playbackCaptions,
         formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
         streamRequests,
+        mediaRequests,
       }
     } catch (error) {
       return { error: error.message, ...(rateLimitFallback || error.rateLimitFallback ? { rateLimitFallback: true } : {}) }

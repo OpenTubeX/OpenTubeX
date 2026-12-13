@@ -15,13 +15,21 @@ const code = (await readFile(new URL('../../src/renderer/helpers/player/ytDlpPla
   .replace(/^import .+$/gm, '')
   .replace(/^export /gm, '')
 
-function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, timeoutFormatId = '137', probeError = new DOMException('signal timed out', 'TimeoutError'), panorama = false, hlsProbeResult = () => true, incompleteAfterAttempt = Infinity, legacyProbeGate, legacyUrl, rateLimited = null } = {}) {
+function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, timeoutFormatId = '137', probeError = new DOMException('signal timed out', 'TimeoutError'), panorama = false, hlsProbeResult = () => true, incompleteAfterAttempt = Infinity, legacyProbeGate, legacyUrl, rateLimited = null, ios = false, stored = null } = {}) {
   const extractions = []
   const saved = []
   const hlsProbes = []
+  const registrations = []
   const dependencies = {
+    process: { env: ios ? { IS_CAPACITOR: true, IS_IOS: true } : {} },
+    // Like iOS, which derives each URL from its request
+    registerIOSMedia: async requests => {
+      registrations.push(requests)
+      return requests.map(request => `capacitor://localhost/_opentubex_media/${new URL(request.url).pathname.replaceAll('/', '')}`)
+    },
     ytDlp: {
-      ytDlpPlaybackCacheGet: async () => null,
+      ytDlpPlaybackCacheGet: async () => stored,
+      ytDlpPlaybackCacheDelete: async () => {},
       ytDlpPlaybackCacheSet: async (videoId, _key, _expiry, source) => saved.push({ videoId, source }),
       ytDlpGetPlaybackInfo: async videoId => {
         extractions.push(videoId)
@@ -30,7 +38,7 @@ function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, 
           return { isLive: rateLimited.isLive, liveStatus: rateLimited.isLive ? 'is_live' : 'not_live', duration: 60, storyboardVtt: null, hlsManifestUrl: null, incomplete: false, formats: [], rateLimitFallback: true }
         }
         const incomplete = extractions.filter(id => id === videoId).length > incompleteAfterAttempt
-        return {
+        const info = {
           isLive: false,
           liveStatus: 'not_live',
           duration: 60,
@@ -57,6 +65,12 @@ function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, 
             url: format.formatId === '18' && legacyUrl ? legacyUrl : `https://media.test/${videoId}/${format.formatId}?expire=4102444800`,
           })),
         }
+        if (!ios) return info
+        // The native scheme serves the HTTPS formats, see ytDlpGetPlaybackInfo
+        const mediaRequests = info.formats.map(format => ({ url: format.url, http_headers: { 'User-Agent': 'test' } }))
+        const urls = await dependencies.registerIOSMedia(mediaRequests)
+        registrations.length = 0
+        return { ...info, mediaRequests, formats: info.formats.map((format, index) => ({ ...format, url: urls[index] })) }
       },
     },
     probeStreamByteRanges: async url => {
@@ -95,7 +109,7 @@ function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, 
     `${code}\nreturn { getYtDlpPlaybackSource, forgetYtDlpPlaybackSourcesOfPreviousIpAddress }`,
     Object.keys(dependencies)
   )(...Object.values(dependencies))
-  return { getSource, forgetPreviousIpAddress, extractions, saved, hlsProbes }
+  return { getSource, forgetPreviousIpAddress, extractions, saved, hlsProbes, registrations }
 }
 
 test('cached progressive formats use the current backup server setting', async t => {
@@ -115,6 +129,32 @@ test('cached progressive formats use the current backup server setting', async t
   assert.equal(cached, source)
   assert.deepEqual(extractions, ['video000001'])
   assert.equal(avoidUnreachableGoogleVideoHost(cached.legacyFormats[0].url), legacyUrl)
+})
+
+test('iOS reuses a cached source after registering its media requests again', async () => {
+  const { getSource, extractions, saved, registrations } = playbackLoader({ ios: true })
+  const source = await getSource('video000001')
+  assert.match(decodeURIComponent(source.manifestSrc), /capacitor:\/\/localhost\/_opentubex_media\/video000001137/)
+  // The registered URLs have no expiry of their own
+  assert.deepEqual(source.expiryDate, new Date(4102444800 * 1000))
+  assert.equal(saved.length, 1)
+
+  // Such as more than two hours later, when iOS dropped the registrations
+  assert.equal(await getSource('video000001'), source)
+  assert.deepEqual(registrations, [source.mediaRequests])
+  assert.deepEqual(extractions, ['video000001'])
+
+  // After a restart, which drops every registration
+  const restarted = playbackLoader({ ios: true, stored: { expiryTime: source.expiryDate.getTime(), source: saved[0].source } })
+  assert.equal((await restarted.getSource('video000001')).manifestSrc, source.manifestSrc)
+  assert.deepEqual(restarted.registrations, [source.mediaRequests])
+  assert.deepEqual(restarted.extractions, [])
+
+  // Sources stored without their requests cannot register them again
+  const { mediaRequests: _, ...withoutRequests } = saved[0].source
+  const outdated = playbackLoader({ ios: true, stored: { expiryTime: source.expiryDate.getTime(), source: withoutRequests } })
+  await outdated.getSource('video000001')
+  assert.deepEqual(outdated.extractions, ['video000001'])
 })
 
 test('an extraction from before the IP block recovery is neither reused nor cached', async () => {

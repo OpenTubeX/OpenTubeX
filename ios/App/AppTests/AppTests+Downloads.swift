@@ -1051,8 +1051,9 @@ extension AppTests {
                 return window.__originalNativePromise.call(this, plugin, method, options);
             };
             """)
+        // A source stored by an earlier run would play without running yt-dlp
         _ = try await webView.callPageScript(
-            "await testRouter.push('/subscriptions'); await testStore.dispatch('updateVideoPlaybackEngine', 'yt-dlp'); await testRouter.push('/watch/jNQXAC9IVRw')",
+            "await Capacitor.Plugins.YtDlp.cache({ action: 'clear' }); await testRouter.push('/subscriptions'); await testStore.dispatch('updateVideoPlaybackEngine', 'yt-dlp'); await testRouter.push('/watch/jNQXAC9IVRw')",
             arguments: [:])
         do {
             try await wait("(() => { const url = iosVisibleVideo()?.currentSrc; return url?.startsWith('capacitor://localhost/_opentubex_media/') || url?.startsWith('blob:capacitor://localhost/'); })()", timeout: 90)

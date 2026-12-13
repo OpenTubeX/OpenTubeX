@@ -96,6 +96,13 @@ extension AppTests {
         let unused = network.prepareExternal(original)
         network.expireExternal(unused)
         XCTAssertNil(network.registeredMediaRequest(URL(string: "capacitor://localhost/_opentubex_media/\(unused)")!), "Unowned registrations retain normal expiry")
+        // Cached playback sources register their requests again, also in a later app session
+        XCTAssertEqual(IOSNetwork().prepareExternal(original), id, "A request keeps its URL")
+        var otherHeaders = original
+        otherHeaders.setValue("other", forHTTPHeaderField: "X-Media-Token")
+        XCTAssertNotEqual(network.prepareExternal(otherHeaders), id, "Other headers get another URL")
+        XCTAssertEqual(network.prepareExternal(original), id)
+        XCTAssertEqual(network.registeredMediaRequest(url), original, "Registering a request again restores it after expiry")
     }
 
     func testDlnaRelayStreamsRangesAndHeadAndStops() async throws {
