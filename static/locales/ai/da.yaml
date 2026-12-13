@@ -160,6 +160,7 @@ Stats:
   Hours: '{hours} t.'
   Hours and minutes: '{hours} t. {minutes} min.'
 Home Page:
+  Overview: Oversigt
   Keep disabled and hide this section: "Behold deaktiveret, og skjul denne sektion"
   Familiar description: "Foretræk videoer, du ikke har set, fra kanaler, du allerede kan lide."
   Balanced description: "Bland kendte kanaler med nye, der matcher dine interesser."

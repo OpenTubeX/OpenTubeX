@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Overview: Resumo
   Keep disabled and hide this section: "Manter desactivadas e agochar esta sección"
   Familiar description: "Prioriza vídeos sen ver de canles que xa che gustan."
   Balanced description: "Combina canles coñecidas con outras novas que coincidan cos teus intereses."

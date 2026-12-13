@@ -53,36 +53,62 @@
   margin-inline: auto;
 }
 
+.homeTabs {
+  margin-block-start: 16px;
+}
+
+.homeTab {
+  min-inline-size: 0;
+}
+
+.homeTabLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The links to the feeds' tabs leave their crowded headings for a row of
+   their own below the feed on narrow windows, which label only the selected tab
+   and keep the other labels for assistive technology. */
+.viewAllFooter {
+  display: none;
+  justify-content: center;
+  margin-block-start: 8px;
+}
+
+@container route (inline-size <= 520px) {
+  .homeTab {
+    --material-tab-padding-inline: 12px;
+  }
+
+  .homeTab:not([aria-selected='true']) .homeTabLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sectionHeading .recommendationHeaderActions .viewAllLink {
+    display: none;
+  }
+
+  .viewAllFooter {
+    display: flex;
+  }
+}
+
 .recommendationEntry :deep(.ft-list-video) {
   flex: 1;
   block-size: auto;
 }
 
-.recommendationHeaderActions,
-.recommendationDetails,
-.recommendationActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .recommendationHeaderActions {
+  display: flex;
   flex: none;
+  align-items: center;
   gap: 4px;
-}
-
-.recommendationDetails {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-block-end: 12px;
-}
-
-.recommendationReason {
-  flex: 1 1 180px;
-  margin-block: 8px;
-  color: var(--secondary-text-color);
-  font-size: 0.85em;
-  overflow-wrap: anywhere;
 }
 
 .homeIntro,
@@ -156,7 +182,7 @@
   color: var(--primary-color);
 }
 
-.sectionHeading :deep(.viewAllLink) {
+:is(.sectionHeading, .viewAllFooter) :deep(.viewAllLink) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -173,7 +199,7 @@
   transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
-.sectionHeading :deep(.viewAllLink:active) {
+:is(.sectionHeading, .viewAllFooter) :deep(.viewAllLink:active) {
   border-radius: var(--shape-corner-medium);
 }
 
@@ -388,7 +414,7 @@
   letter-spacing: -0.01em;
 }
 
-.sectionHeading :deep(.viewAllLink:is(:hover, :focus-visible)),
+:is(.sectionHeading, .viewAllFooter) :deep(.viewAllLink:is(:hover, :focus-visible)),
 .mediaGrid a:is(:hover, :focus-visible) {
   color: var(--side-nav-hover-text-color);
   background-color: var(--side-nav-hover-color);

@@ -117,6 +117,7 @@ Stats:
   Hours: '{hours} ч'
   Hours and minutes: '{hours} ч {minutes} мин'
 Home Page:
+  Overview: Обзор
   Keep disabled and hide this section: "Оставить выключенным и скрыть этот раздел"
   Familiar description: "Отдавайте предпочтение непросмотренным видео с каналов, которые вам уже нравятся."
   Balanced description: "Сочетайте знакомые каналы с новыми, соответствующими вашим интересам."

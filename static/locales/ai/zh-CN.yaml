@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} 小时'
   Hours and minutes: '{hours} 小时 {minutes} 分钟'
 Home Page:
+  Overview: 概览
   Keep disabled and hide this section: "保持禁用并隐藏此部分"
   Familiar description: "优先推荐你已喜欢的频道中尚未观看的视频。"
   Balanced description: "混合推荐熟悉的频道和符合你兴趣的新频道。"

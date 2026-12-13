@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} óra'
   Hours and minutes: '{hours} óra {minutes} perc'
 Home Page:
+  Overview: Áttekintés
   Keep disabled and hide this section: "Maradjon kikapcsolva, és rejtse el ezt a szakaszt"
   Familiar description: "Még nem látott videók előnyben részesítése már kedvelt csatornákról."
   Balanced description: "Ismert csatornák keverése az érdeklődésedhez illő újakkal."
