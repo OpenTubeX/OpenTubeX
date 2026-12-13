@@ -816,9 +816,13 @@ function releaseNewSubscriptionEntriesWhenIdle() {
   releaseNewSubscriptionEntriesPending = false
   localNewSubscriptionEntriesDirty = false
   afterPageGestures(() => {
-    if (!isSubscriptionRefreshOrImportActive.value) {
-      cachedNewSubscriptionEntries.value = null
+    if (isSubscriptionRefreshOrImportActive.value) return
+    // A tab switch can hide Home before the gesture ends
+    if (isTabPresented?.value === false) {
+      releaseNewSubscriptionEntriesPending = true
+      return
     }
+    cachedNewSubscriptionEntries.value = null
   })
 }
 
@@ -843,9 +847,12 @@ if (isTabPresented !== null) {
     if (localNewSubscriptionEntriesDirty && cachedNewSubscriptionEntries.value !== null) {
       localNewSubscriptionEntriesDirty = false
       afterPageGestures(() => {
-        if (cachedNewSubscriptionEntries.value !== null) {
-          cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
+        if (cachedNewSubscriptionEntries.value === null) return
+        if (isTabPresented.value === false) {
+          localNewSubscriptionEntriesDirty = true
+          return
         }
+        cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
       })
     }
   })
