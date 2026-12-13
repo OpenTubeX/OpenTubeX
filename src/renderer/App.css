@@ -863,7 +863,7 @@
 .findbar {
   position: fixed;
   inset-block-start: calc(var(--top-nav-sticky-offset) + 10px);
-  inset-inline-end: 18px;
+  inset-inline-end: calc(var(--safe-area-inset-inline-end) + 18px);
   z-index: 10001;
   display: flex;
   align-items: center;
@@ -1197,8 +1197,8 @@
 
   /* The placeholder names the field, so phones give the icon's room to the query. */
   .findbar {
-    inset-block-start: 12px;
-    inset-inline: 8px;
+    inset-block-start: calc(var(--app-safe-area-inset-top) + 12px);
+    inset-inline: calc(var(--safe-area-inset-inline-start) + 8px) calc(var(--safe-area-inset-inline-end) + 8px);
     inline-size: auto;
     gap: 2px;
     padding-inline-start: 12px;
