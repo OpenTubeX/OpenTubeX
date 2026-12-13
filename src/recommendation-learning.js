@@ -31,7 +31,8 @@ export function updateRecommendationRecord(previous, event, now = Date.now()) {
   }
   if (!video.keywords.length && previous?.keywords?.length) video.keywords = previous.keywords
   if (event.video.isShort == null) video.isShort = previous?.isShort === true
-  if (event.video.isMusic == null) video.isMusic = previous?.isMusic === true
+  // Cards can lack the music mark that playback found
+  if (previous?.isMusic === true) video.isMusic = true
   const record = {
     ...previous,
     ...video,

@@ -19,11 +19,18 @@ function recommendationExploration() {
   return Math.max(0, Math.min(0.5, Number(store.getters.getRecommendationExploration) || 0))
 }
 
+// Saved copies and cards can lack the music mark that the history entry or
+// learning record of the same video keeps.
+function isHiddenMusic(video) {
+  return store.getters.getHideMusicInRecommendations && (isMusicVideo(video) ||
+    isMusicVideo(store.getters.getHistoryCacheById[video.videoId]) ||
+    isMusicVideo(store.state.recommendations.recommendationRecords[video.videoId]))
+}
+
 // Hidden videos neither appear nor teach the profile, so hiding music also
 // keeps the songs in the history from seeding more music.
 function isVisible(video) {
-  return video != null && typeof video === 'object' &&
-    !(store.getters.getHideMusicInRecommendations && isMusicVideo(video)) &&
+  return video != null && typeof video === 'object' && !isHiddenMusic(video) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,
       hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
@@ -57,7 +64,9 @@ function isSavedHidden(videoId) {
   }
 }
 const subscriptions = computed(() => recommendationSubscriptionIds(store.getters.getActiveProfile?.subscriptions))
-const records = computed(() => store.getters.getRecommendationRecords.filter(isVisible))
+// Dismissals and channel blocks keep applying while their video is hidden
+const records = computed(() => store.getters.getRecommendationRecords
+  .filter(record => isVisible(record) || ['dismiss', 'blockChannel'].includes(record?.feedback)))
 const sourceIdentity = videos => videos.map(video => [video.videoId, video.timeWatched, video.title])
 // This identifies reusable candidates when opening Home, not a reason to
 // replace a feed that is already on screen. Home only reads it while the
@@ -397,7 +406,11 @@ export function useHomeRecommendations(visible) {
   }
   watch(exploration, updateRanking)
   // Hiding music changes the seeds, so the cards come from new requests.
-  watch(() => store.getters.getHideMusicInRecommendations, () => refresh())
+  // A tab in the background reloads once it is shown again.
+  watch(() => store.getters.getHideMusicInRecommendations, () => {
+    initialized = false
+    refresh()
+  })
   // Saving a shown video frees its slot, and unsaving one restores it in place.
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.

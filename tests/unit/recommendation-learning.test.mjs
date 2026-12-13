@@ -89,8 +89,9 @@ test('a sparse impression does not erase metadata learned during playback', () =
   assert.equal(seen.description, 'KDE Plasma widgets')
   assert.equal(seen.authorId, video.authorId)
   assert.deepEqual(seen.keywords, ['Plasma'])
-  // Hiding music on Home leaves the record out of learning
+  // Hiding music on Home leaves the record out of learning, even after a card without the mark
   assert.equal(seen.isMusic, true)
+  assert.equal(updateRecommendationRecord(seen, { type: 'impression', video: { videoId: video.videoId, isMusic: false }, feedId: 'other' }).isMusic, true)
 })
 
 test('a burst of impressions prunes once and persists new records together', async t => {

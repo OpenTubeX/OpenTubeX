@@ -2986,6 +2986,8 @@ const addToPlaylistVideoData = computed(() => ({
   premiereDate: props.data.premiereDate,
   premiereTimestamp: props.data.premiereTimestamp,
   isMembersOnly: isMembersOnly.value,
+  // Lets Home's recommendations leave saved music out
+  ...(isMusic.value ? { isMusic: true } : {}),
 }))
 
 /**
@@ -3035,6 +3037,7 @@ async function addToQuickBookmarkPlaylist() {
     premiereDate: props.data.premiereDate,
     premiereTimestamp: props.data.premiereTimestamp,
     isMembersOnly: isMembersOnly.value,
+    ...(isMusic.value ? { isMusic: true } : {}),
   }
 
   const playlistName = quickBookmarkPlaylist.value.playlistName
