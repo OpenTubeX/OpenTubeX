@@ -781,7 +781,7 @@
   .fullscreenLiveChatOpen,
   .fullscreenCommentsOpen,
   .chaptersOverlayOpen
-) .fullscreenPlaylistTarget :deep(.playlistItemsWrapper) {
+) .fullscreenPlaylistTarget :deep(:is(.playlistItemsList, .playlistItemsWrapper)) {
   flex: 0 0 auto;
   block-size: auto;
   overflow: visible;

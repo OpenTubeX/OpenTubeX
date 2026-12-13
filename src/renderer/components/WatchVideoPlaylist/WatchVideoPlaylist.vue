@@ -215,52 +215,69 @@
             </div>
           </Teleport>
         </div>
-        <component
-          :is="playlistItemsWrapperComponent"
-          v-if="!isLoading"
-          v-show="!playlistCollapsed"
-          ref="playlistItemsWrapper"
-          v-overlay-scrollbars
-          :name="animatePlaylistItems ? 'playlistItem' : undefined"
-          :tag="animatePlaylistItems ? 'div' : undefined"
-          :data-skip-move="isVideoDragging ? '' : null"
-          class="playlistItemsWrapper"
-          @pointerdown.capture="startVideoDrag"
-        >
-          <FtListVideoNumbered
-            v-for="(item, index) in playlistItems"
-            :key="playlistItemKey(item)"
-            ref="playlistItem"
-            class="playlistItem"
-            :data="item"
-            :playlist-id="playlistId"
-            :playlist-type="playlistType"
-            :playlist-sort-order="!isUserPlaylist && remotePlaylistSortOrder !== SORT_BY_VALUES.Custom ? remotePlaylistSortOrder : ''"
-            :playlist-index="!isUserPlaylist && typeof item.index === 'number' ? item.index : (reversePlaylist ? playlistItems.length - index - 1 : index)"
-            :playlist-item-id="item.playlistItemId"
-            :download-id="downloadId"
-            :playlist-reverse="reversePlaylist"
-            :playlist-shuffle="shuffleEnabled"
-            :playlist-loop="loopEnabled"
-            :video-index="reversePlaylist ? playlistItems.length - index - 1 : index"
-            :is-current-video="playingVideoIndex === index"
-            :can-move-video-up="index > 0 && canMoveVideos"
-            :can-move-video-down="index < playlistItems.length - 1 && canMoveVideos"
-            :can-remove-from-playlist="isUserPlaylist"
-            :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
-            :is-sort-order-custom="isSortOrderCustom"
-            :is-video-dragging="isVideoDragging"
-            appearance="watchPlaylistItem"
-            nested-scroller
-            :initial-visible-state="Math.abs(index - currentVideoIndexZeroBased) < 4 || (progressBarTargetIndex >= 0 && Math.abs(index - progressBarTargetIndex) < 4)"
-            @move-video-up="moveVideoUp"
-            @move-video-down="moveVideoDown"
-            @move-video-to-the-top="(videoId, playlistItemId) => moveVideo(videoId, playlistItemId, () => 0)"
-            @move-video-to-the-bottom="(videoId, playlistItemId) => moveVideo(videoId, playlistItemId, (index, lastIndex) => lastIndex)"
-            @remove-from-playlist="removeVideoFromPlaylist"
-            @pause-player="pausePlayer"
+        <div class="playlistItemsList">
+          <component
+            :is="playlistItemsWrapperComponent"
+            v-if="!isLoading"
+            v-show="!playlistCollapsed"
+            ref="playlistItemsWrapper"
+            v-overlay-scrollbars
+            :name="animatePlaylistItems ? 'playlistItem' : undefined"
+            :tag="animatePlaylistItems ? 'div' : undefined"
+            :data-skip-move="isVideoDragging ? '' : null"
+            class="playlistItemsWrapper"
+            :style="syncSpace ? { paddingBlockEnd: `${syncSpace}px` } : null"
+            @pointerdown.capture="startVideoDrag"
+            @wheel.passive="handleWheel"
+            @scrollend="continueToEnd"
+            @pointerdown="handlePointerDown"
+            @touchstart.passive="handleTouchStart"
+            @touchmove.passive="handleTouchMove"
+            @keydown="handleKeydown"
+          >
+            <FtListVideoNumbered
+              v-for="(item, index) in playlistItems"
+              :key="playlistItemKey(item)"
+              ref="playlistItem"
+              class="playlistItem"
+              :data="item"
+              :playlist-id="playlistId"
+              :playlist-type="playlistType"
+              :playlist-sort-order="!isUserPlaylist && remotePlaylistSortOrder !== SORT_BY_VALUES.Custom ? remotePlaylistSortOrder : ''"
+              :playlist-index="!isUserPlaylist && typeof item.index === 'number' ? item.index : (reversePlaylist ? playlistItems.length - index - 1 : index)"
+              :playlist-item-id="item.playlistItemId"
+              :download-id="downloadId"
+              :playlist-reverse="reversePlaylist"
+              :playlist-shuffle="shuffleEnabled"
+              :playlist-loop="loopEnabled"
+              :video-index="reversePlaylist ? playlistItems.length - index - 1 : index"
+              :is-current-video="playingVideoIndex === index"
+              :can-move-video-up="index > 0 && canMoveVideos"
+              :can-move-video-down="index < playlistItems.length - 1 && canMoveVideos"
+              :can-remove-from-playlist="isUserPlaylist"
+              :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
+              :is-sort-order-custom="isSortOrderCustom"
+              :is-video-dragging="isVideoDragging"
+              appearance="watchPlaylistItem"
+              nested-scroller
+              :initial-visible-state="Math.abs(index - currentVideoIndexZeroBased) < 4 || (progressBarTargetIndex >= 0 && Math.abs(index - progressBarTargetIndex) < 4)"
+              @move-video-up="moveVideoUp"
+              @move-video-down="moveVideoDown"
+              @move-video-to-the-top="(videoId, playlistItemId) => moveVideo(videoId, playlistItemId, () => 0)"
+              @move-video-to-the-bottom="(videoId, playlistItemId) => moveVideo(videoId, playlistItemId, (index, lastIndex) => lastIndex)"
+              @remove-from-playlist="removeVideoFromPlaylist"
+              @pause-player="pausePlayer"
+            />
+          </component>
+          <WatchPanelSyncButton
+            v-model:block-size="syncButtonBlockSize"
+            :visible="showJumpToCurrentVideo"
+            :themed="!fullscreenOverlay"
+            :label="t('Playlist.Jump to Current Video')"
+            :icon="['fas', 'location-crosshairs']"
+            @sync="jumpToCurrentVideo"
           />
-        </component>
+        </div>
         <FtPrompt
           v-if="showRemoveWatchedVideosPrompt"
           autosize
@@ -293,6 +310,7 @@ import FtLoader from '../FtLoader/FtLoader.vue'
 import FtCard from '../ft-card/ft-card.vue'
 import FtListVideoNumbered from '../FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 
 import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
@@ -316,6 +334,7 @@ import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlay
 import { useTabContext } from '../../tabs/TabContext'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { isRendered } from '../../helpers/rendered'
+import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 
 const props = defineProps({
   playlistId: {
@@ -1580,14 +1599,83 @@ function shufflePlaylistItems() {
 }
 
 const playlistItemsWrapper = useTemplateRef('playlistItemsWrapper')
+const playlistScroller = computed(() => playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value ?? null)
 let playlistItemsObserver = null
 let playlistItemsResizeObserver = null
 let playlistItemsClampFrame = null
 let playlistItemsScrollListener = null
 
+// Scrolling the list by hand offers a button back to the current video while
+// it is out of view, until the button or a new current video centers it.
+const {
+  following: followingCurrentVideo,
+  syncSpace,
+  syncButtonBlockSize,
+  canScroll,
+  stopFollowing,
+  continueToEnd,
+  handleWheel,
+  handleTouchStart,
+  handleTouchMove,
+  handlePointerDown,
+  handleKeydown,
+} = usePlaybackFollow(playlistScroller)
+const currentVideoInView = ref(true)
+/** @type {IntersectionObserver | null} */
+let currentVideoObserver = null
+/** @type {Element | null} */
+let observedCurrentVideoRow = null
+
+const showJumpToCurrentVideo = computed(() => !followingCurrentVideo.value && !currentVideoInView.value &&
+  !playlistCollapsed.value && currentVideoIndexZeroBased.value >= 0)
+
+/** @param {ArrayLike<Element>} [rows] The list's rows, when the caller has them. */
+function observeCurrentVideoRow(rows) {
+  const container = playlistScroller.value
+  const row = (rows ?? container?.querySelectorAll(':scope > .playlistItem'))?.[currentVideoIndexZeroBased.value] ?? null
+  if (row === observedCurrentVideoRow) return
+  if (observedCurrentVideoRow) currentVideoObserver?.unobserve(observedCurrentVideoRow)
+  observedCurrentVideoRow = row
+  if (row) {
+    currentVideoObserver?.observe(row)
+  } else {
+    currentVideoInView.value = true
+  }
+}
+
+watch(currentVideoIndexZeroBased, () => observeCurrentVideoRow(), { flush: 'post' })
+
+/** @param {boolean} hadFocus */
+async function jumpToCurrentVideo(hadFocus) {
+  followingCurrentVideo.value = true
+  // Measure without the button's room below the last video.
+  await nextTick()
+  const container = playlistScroller.value
+  const row = container?.querySelectorAll(':scope > .playlistItem')[currentVideoIndexZeroBased.value]
+  // Rows mounting on the way correct the offset, which would stop a smooth
+  // scroll halfway, so jump like opening the video does.
+  if (!row || !scrollToCurrentVideo()) return
+  requestAnimationFrame(scrollToCurrentVideo)
+  // The button goes away, so keep focus in the list rather than losing it to
+  // the page. A distant row can still be a shell without focusable content.
+  if (hadFocus) {
+    const target = row.querySelector('a[href], button:not(:disabled), [tabindex="0"]')
+    if (target) {
+      target.focus({ preventScroll: true })
+    } else {
+      row.tabIndex = -1
+      row.addEventListener('blur', () => row.removeAttribute('tabindex'), { once: true })
+      row.focus({ preventScroll: true })
+    }
+  }
+}
+
 function stopObservingPlaylistItems() {
   playlistItemsObserver?.disconnect()
   playlistItemsObserver = null
+  currentVideoObserver?.disconnect()
+  currentVideoObserver = null
+  observedCurrentVideoRow = null
   playlistItemsScrollListener?.abort()
   playlistItemsScrollListener = null
   playlistItemsResizeObserver?.disconnect()
@@ -1605,6 +1693,12 @@ watch(playlistItemsWrapper, (wrapper) => {
     return
   }
 
+  currentVideoObserver = new IntersectionObserver(entries => {
+    const entry = entries.findLast(entry => entry.target === observedCurrentVideoRow)
+    if (entry) currentVideoInView.value = entry.isIntersecting
+  }, { root: container })
+  observeCurrentVideoRow()
+
   let wasScrollContainer = getComputedStyle(container).overflowY !== 'visible'
   const scheduleClamp = () => {
     playlistItemsClampFrame ??= requestAnimationFrame(() => {
@@ -1621,6 +1715,11 @@ watch(playlistItemsWrapper, (wrapper) => {
         container,
         items[items.length - 1] ?? null
       )
+      observeCurrentVideoRow(items)
+      // Nothing is left to scroll away from, so there is nothing to jump back to.
+      if (!followingCurrentVideo.value && isRendered(container) && container.clientHeight > 0 && !canScroll()) {
+        followingCurrentVideo.value = true
+      }
       if (needsInitialCenter.value && isRendered(container) && container.clientHeight > 0) {
         centerCurrentVideo()
       }
@@ -1741,9 +1840,6 @@ function applyScrollPosition(container, { index, offset }) {
 
 /**
  * @param {number} index
- */
-/**
- * @param {number} index
  * @returns {boolean} whether the scroll could actually be applied. It cannot
  * when the list is hidden, such as in a background tab, which keeps its layout
  * without rendering it.
@@ -1775,6 +1871,7 @@ function scrollToCurrentVideo() {
 }
 
 function centerCurrentVideo() {
+  followingCurrentVideo.value = true
   nextTick(() => {
     requestAnimationFrame(async () => {
       const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
@@ -1901,6 +1998,8 @@ watch([() => playlistItems.value.length, canLoadMorePlaylistVideos], ([length, c
 /** @param {number} index */
 function scrollToProgressBarTarget(index) {
   progressBarTargetIndex.value = index
+  // Like scrolling by hand, this can leave the current video out of view.
+  stopFollowing()
   nextTick(() => {
     requestAnimationFrame(() => {
       scrollToVideo(index)

@@ -2617,6 +2617,7 @@ Video:
   Muted Duration: 'Silenciado: {duration}'
   Video Title Unavailable: O título do vídeo non está dispoñible
 Playlist:
+  Jump to Current Video: "Ir ao vídeo actual"
   Sort Loading Progress: "Cargando vídeos para ordenar: {loaded} de {total}"
   Playlist Already Preloaded: "Todos os vídeos da lista xa están precargados"
   Playlist Preload Progress: "Precargando vídeos: {completed} de {requested}"

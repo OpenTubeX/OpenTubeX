@@ -2573,6 +2573,7 @@ Video:
   Muted Duration: 'Þaggað: {duration}'
   Video Title Unavailable: Titill myndskeiðs er ekki tiltækur
 Playlist:
+  Jump to Current Video: "Fara í núverandi myndskeið"
   Sort Loading Progress: "Hleð myndskeiðum til röðunar: {loaded} af {total}"
   Playlist Already Preloaded: "Öll myndskeið spilunarlistans eru þegar forhlaðin"
   Playlist Preload Progress: "Forhleðsla myndskeiða: {completed} af {requested}"
