@@ -73,6 +73,16 @@ export function getNewSubscriptionFeedSources(getters) {
 }
 
 /**
+ * Changes when the feeds the New feed reads change, but not with their caches.
+ * @param {Record<string, unknown>} getters
+ */
+export function getNewSubscriptionFeedSourcesKey(getters) {
+  return getNewSubscriptionFeedSources(getters)
+    .map(feed => `${feed.category}:${feed.includeCollaborations === true}`)
+    .join(',')
+}
+
+/**
  * Applies the New feed's seen, history, filtering, deduplication, per-channel,
  * and sorting rules to cached subscription entries.
  *

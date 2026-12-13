@@ -5,6 +5,7 @@ import { translateWindowTitle } from '../helpers/strings'
 import { getRouteDerivedTitle } from '../../internalRoutes.js'
 import { isAppHidden } from '../helpers/appVisibility'
 import { getClickedLink, getLinkTabAvatar, getLinkTabTitle } from '../helpers/linkTabDetails'
+import { holdPageGesture } from '../helpers/pageGestures'
 import {
   cancelPendingViewTransition,
   getViewTransitionRequestId,
@@ -167,64 +168,74 @@ export class TabNavigationService {
       this.saveScroll(outgoingTabId)
     }
 
-    // The tab's route can change while we await mounting (a same-tab navigation
-    // keeps activeTabId/selectionRevision, so isTransitionStale won't catch it).
-    // Re-read the snapshot so projectRoute projects the current route rather than
-    // the one captured before waiting.
-    const refreshedTargetTab = this.store.getters.getTabById(tabId)
-    if (!refreshedTargetTab) {
-      return false
-    }
-    targetTab = refreshedTargetTab
+    // Pause background refreshes and feed publishing while switching tabs so
+    // the outgoing/incoming tab presentation and first paint never stall.
+    const releasePageGesture = outgoingTabId && outgoingTabId !== tabId
+      ? holdPageGesture()
+      : null
 
-    if (
-      targetTab.route.path.startsWith('/watch/') &&
-      hasPendingViewTransition(TAB_VIEW_TRANSITION_MAX_AGE_MS)
-    ) {
-      await waitForTabElement(tabId, '.videoPlayer')
-      if (this.isTransitionStale(tabId, revision, requestId)) {
-        takePendingViewTransition(TAB_VIEW_TRANSITION_MAX_AGE_MS).cancel()
-        return false
-      }
-    }
-
-    // Mount readiness can enqueue a duplicate presentation request. Consume
-    // the morph only after that race has settled so the latest request can use
-    // it instead of the stale one cancelling it.
-    const runTransition = takePendingViewTransition(TAB_VIEW_TRANSITION_MAX_AGE_MS)
     try {
-      await this.projectRoute(targetTab.route, { tabPresentation: outgoingTabId !== tabId })
-      if (this.isTransitionStale(tabId, revision, requestId)) {
+      // The tab's route can change while we await mounting (a same-tab navigation
+      // keeps activeTabId/selectionRevision, so isTransitionStale won't catch it).
+      // Re-read the snapshot so projectRoute projects the current route rather than
+      // the one captured before waiting.
+      const refreshedTargetTab = this.store.getters.getTabById(tabId)
+      if (!refreshedTargetTab) {
         return false
       }
+      targetTab = refreshedTargetTab
 
-      if (outgoingTabId && outgoingTabId !== tabId) {
-        await tabLifecycleService.run(outgoingTabId, 'deactivate', { toTabId: tabId })
+      if (
+        targetTab.route.path.startsWith('/watch/') &&
+        hasPendingViewTransition(TAB_VIEW_TRANSITION_MAX_AGE_MS)
+      ) {
+        await waitForTabElement(tabId, '.videoPlayer')
+        if (this.isTransitionStale(tabId, revision, requestId)) {
+          takePendingViewTransition(TAB_VIEW_TRANSITION_MAX_AGE_MS).cancel()
+          return false
+        }
       }
 
-      if (this.isTransitionStale(tabId, revision, requestId)) {
-        return false
+      // Mount readiness can enqueue a duplicate presentation request. Consume
+      // the morph only after that race has settled so the latest request can use
+      // it instead of the stale one cancelling it.
+      const runTransition = takePendingViewTransition(TAB_VIEW_TRANSITION_MAX_AGE_MS)
+      try {
+        await this.projectRoute(targetTab.route, { tabPresentation: outgoingTabId !== tabId })
+        if (this.isTransitionStale(tabId, revision, requestId)) {
+          return false
+        }
+
+        if (outgoingTabId && outgoingTabId !== tabId) {
+          await tabLifecycleService.run(outgoingTabId, 'deactivate', { toTabId: tabId })
+        }
+
+        if (this.isTransitionStale(tabId, revision, requestId)) {
+          return false
+        }
+
+        await runTransition(async () => {
+          this.store.commit('setPresentedTab', tabId)
+          tabMediaCoordinator.setPresented(tabId)
+          this.projectTitle(tabId)
+          await nextTick()
+          // Restore before painting the revealed tab so a new scroll cannot be overwritten.
+          this.restoreScroll(tabId)
+        })
+        await nextAnimationFrame()
+
+        await tabLifecycleService.run(tabId, 'activate', { fromTabId: outgoingTabId })
+        if (this.isTransitionStale(tabId, revision, requestId)) {
+          return false
+        }
+
+        window.ftElectron?.tabs?.presented?.(tabId, revision)
+        return true
+      } finally {
+        runTransition.cancel()
       }
-
-      await runTransition(async () => {
-        this.store.commit('setPresentedTab', tabId)
-        tabMediaCoordinator.setPresented(tabId)
-        this.projectTitle(tabId)
-        await nextTick()
-        // Restore before painting the revealed tab so a new scroll cannot be overwritten.
-        this.restoreScroll(tabId)
-      })
-      await nextAnimationFrame()
-
-      await tabLifecycleService.run(tabId, 'activate', { fromTabId: outgoingTabId })
-      if (this.isTransitionStale(tabId, revision, requestId)) {
-        return false
-      }
-
-      window.ftElectron?.tabs?.presented?.(tabId, revision)
-      return true
     } finally {
-      runTransition.cancel()
+      releasePageGesture?.()
     }
   }
 

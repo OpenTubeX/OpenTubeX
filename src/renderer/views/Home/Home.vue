@@ -626,7 +626,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -659,7 +659,11 @@ import {
 } from '../../helpers/homeSections'
 import { isBlurredByBlockLists } from '../../helpers/blockedItems'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
-import { useHomeNewSubscriptionEntries } from '../../helpers/sharedNewSubscriptionFeed'
+import { getNewSubscriptionFeedOptions, useHomeNewSubscriptionEntries } from '../../helpers/sharedNewSubscriptionFeed'
+import { getNewSubscriptionFeedSourcesKey } from '../../helpers/newSubscriptionFeed'
+import { afterPageGestures } from '../../helpers/pageGestures'
+import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
+import { useTabContext } from '../../tabs/TabContext'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
@@ -792,7 +796,93 @@ const recentDownloadEntries = computed(previous => {
     ? previous
     : downloads.map(download => ({ download, route: downloadRoute(download) }))
 })
-const newSubscriptionEntries = useHomeNewSubscriptionEntries()
+const { isTabPresented } = useTabContext()
+const liveNewSubscriptionEntries = useHomeNewSubscriptionEntries()
+const cachedNewSubscriptionEntries = shallowRef(null)
+const newSubscriptionEntries = computed(() => cachedNewSubscriptionEntries.value ?? liveNewSubscriptionEntries.value)
+const isSubscriptionRefreshOrImportActive = computed(() => (
+  store.getters.getSubscriptionFeedRefreshInProgress ||
+  store.getters.getSubscriptionFeedImportTab !== null
+))
+let releaseNewSubscriptionEntriesPending = false
+let localNewSubscriptionEntriesDirty = false
+
+function releaseNewSubscriptionEntriesWhenIdle() {
+  if (isSubscriptionRefreshOrImportActive.value) return
+  if (isTabPresented?.value === false) {
+    releaseNewSubscriptionEntriesPending = true
+    return
+  }
+  releaseNewSubscriptionEntriesPending = false
+  localNewSubscriptionEntriesDirty = false
+  afterPageGestures(() => {
+    if (isSubscriptionRefreshOrImportActive.value) return
+    // A tab switch can hide Home before the gesture ends
+    if (isTabPresented?.value === false) {
+      releaseNewSubscriptionEntriesPending = true
+      return
+    }
+    cachedNewSubscriptionEntries.value = null
+  })
+}
+
+watch(isSubscriptionRefreshOrImportActive, (active) => {
+  if (active) {
+    releaseNewSubscriptionEntriesPending = false
+    localNewSubscriptionEntriesDirty = false
+    // A snapshot that a gesture kept from the last refresh may be outdated.
+    cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
+    return
+  }
+  releaseNewSubscriptionEntriesWhenIdle()
+}, { immediate: true, flush: 'sync' })
+
+if (isTabPresented !== null) {
+  watch(isTabPresented, (presented) => {
+    if (!presented) return
+    if (releaseNewSubscriptionEntriesPending && !isSubscriptionRefreshOrImportActive.value) {
+      releaseNewSubscriptionEntriesWhenIdle()
+      return
+    }
+    if (localNewSubscriptionEntriesDirty && cachedNewSubscriptionEntries.value !== null) {
+      localNewSubscriptionEntriesDirty = false
+      afterPageGestures(() => {
+        if (cachedNewSubscriptionEntries.value === null) return
+        if (isTabPresented.value === false) {
+          localNewSubscriptionEntriesDirty = true
+          return
+        }
+        cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
+      })
+    }
+  })
+}
+
+for (const feedType of ['videos', 'shorts', 'live', 'posts']) {
+  useSubscriptionChannelUpdates(feedType, () => {
+    if (cachedNewSubscriptionEntries.value === null) return
+    localNewSubscriptionEntriesDirty = false
+    cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
+  }, () => true)
+}
+
+// Settings, seen marks and watched videos must reach the refresh snapshot.
+watch([
+  () => getNewSubscriptionFeedOptions(store.getters.getActiveProfile.subscriptions),
+  () => getNewSubscriptionFeedSourcesKey(store.getters),
+  () => store.getters.getSubscriptionSeenVideos,
+  () => store.getters.getSubscriptionSeenPosts,
+  () => store.state.history.historyEntriesRevision,
+  () => store.getters.getShowNewSubscriptionFeed,
+], () => {
+  if (cachedNewSubscriptionEntries.value === null) return
+  if (isTabPresented?.value === false) {
+    localNewSubscriptionEntriesDirty = true
+    return
+  }
+  localNewSubscriptionEntriesDirty = false
+  cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
+})
 const newSubscriptionFeedRoute = Object.freeze({
   path: '/subscriptions',
   query: { tab: 'new' },

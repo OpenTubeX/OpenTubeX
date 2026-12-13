@@ -133,6 +133,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     SubscriptionNetworkError,
     mapConcurrently,
     waitForPlaybackStartup,
+    waitForPageGestures: async () => {},
+    runBackgroundJob: async () => { throw new Error('worker unavailable in test') },
     waitUnlessAborted,
     buildRequestDiagnostic,
     classifyRequestFailure,
@@ -181,6 +183,10 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     invidiousGetCommunityPosts: fetchInvidious,
     getLocalChannel: async () => channelInfo,
     getLocalPlaylist: async () => { if (playlistError) throw playlistError; return { items: playlistItems } },
+    getLocalSubscriptionPlaylistVideos: async (_id, channelId) => {
+      if (playlistError) throw playlistError
+      return parseLocalPlaylistVideos(playlistItems, channelId)
+    },
     parseLocalPlaylistVideos,
     isLocalChannelRemovedError: () => false,
     isLocalPlaylistAlertError,
@@ -430,23 +436,25 @@ test('mobile Shorts refresh waits offline without requests or error toasts, then
   }
 })
 
+const MOBILE_CONCURRENCY = 4
+
 for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
   test(`mobile ${feed} connection failure pauses the channel queue and fallbacks without toast spam`, async () => {
     const app = createRefresh({ feed })
     const refresh = app.refresh({ t: key => key })
     try {
       await settle()
-      assert.equal(app.requests.length, 8, 'only already-running channel requests may fail')
+      assert.equal(app.requests.length, MOBILE_CONCURRENCY, 'only already-running channel requests may fail')
       assert.equal(app.recovery.state, 'online', 'a failed refresh is not a device-wide outage')
       assert.equal(app.toasts.length, 0)
       assert.equal(app.writes.length, 0)
       assert.deepEqual(app.events, [])
       assert.equal(app.getters.getSubscriptionFeedRefreshInProgress, true)
       assert.equal(await app.refresh({ t: key => key }), null, 'another refresh cannot restart the paused queue')
-      assert.equal(app.requests.length, 8)
+      assert.equal(app.requests.length, MOBILE_CONCURRENCY)
       app.reconnect()
       await refresh
-      assert.equal(app.requests.length, 28, 'failed channels must be retried after reconnection')
+      assert.equal(app.requests.length, 20 + MOBILE_CONCURRENCY, 'failed channels must be retried after reconnection')
       assert.deepEqual(app.events, ['completed', 'finished'])
       assert.equal(app.writes.filter(write => write.key.endsWith('CacheByChannel')).length, 20)
     } finally {
@@ -471,7 +479,7 @@ for (const online of [false, true]) {
     app.reconnect()
     await app.refresh({ t: key => key })
     assert.deepEqual(app.events, ['finished', 'completed', 'finished'])
-    assert.equal(app.requests.length, online ? 28 : 20)
+    assert.equal(app.requests.length, online ? 20 + MOBILE_CONCURRENCY : 20)
   })
 }
 
@@ -578,7 +586,7 @@ for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
       const refresh = app.refresh({ t: key => key })
       try {
         await flushPromises()
-        assert.equal(app.requests.length, 8)
+        assert.equal(app.requests.length, MOBILE_CONCURRENCY)
         assert.equal(app.fallbackRequests.length, 0, 'no fallback burst before backoff')
         t.mock.timers.tick(5000)
         await flushPromises()
@@ -590,7 +598,7 @@ for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
           await flushPromises()
         }
         assert.equal(app.writes.filter(write => write.key.endsWith('CacheByChannel')).length, 20)
-        assert.equal(app.requests.length, 9, 'reuse the working backend for the rest of this refresh')
+        assert.equal(app.requests.length, MOBILE_CONCURRENCY + 1, 'reuse the working backend for the rest of this refresh')
         assert.equal(app.warnings.length, backend === 'invidious' ? app.fallbackRequests.length : 0)
         assert.equal(app.toasts.length, 0)
         assert.deepEqual(app.events, ['completed', 'finished'])

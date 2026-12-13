@@ -492,3 +492,42 @@ test('held rows stay as they are while the page moves and catch up with fresh ob
   assert.ok(mounts > 0)
   windowing.disconnect()
 })
+
+test('caches hidden parent visibility across siblings in a release or intersection batch', () => {
+  let intersect
+  let parentChecks = 0
+  let childChecks = 0
+  const frames = []
+  const parent = {
+    checkVisibility() {
+      parentChecks++
+      return false
+    }
+  }
+  const elements = Array.from({ length: 10 }, () => ({
+    parentElement: parent,
+    checkVisibility() {
+      childChecks++
+      return false
+    },
+    getBoundingClientRect: () => ({ height: 100 }),
+  }))
+  const windowing = createListWindow({
+    IntersectionObserver: class { constructor(fn) { intersect = fn } observe() {} unobserve() {} disconnect() {} },
+    ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
+    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
+    cancelAnimationFrame() {},
+  })
+  for (const element of elements) {
+    windowing.observe(element, {
+      mount() {},
+      unmount() {},
+      isMounted: () => true,
+      isProtected: () => false,
+    })
+  }
+  intersect(elements.map(target => ({ target, isIntersecting: false })))
+  assert.equal(parentChecks, 1)
+  assert.equal(childChecks, 0)
+  windowing.disconnect()
+})

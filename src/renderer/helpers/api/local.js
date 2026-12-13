@@ -3026,19 +3026,105 @@ export function isLocalChannelRemovedError(error) {
  */
 async function processForegroundSubscriptionResponse(input) {
   try {
-    // Passing the raw response through Electron's context bridge copies its
-    // entire graph on the renderer thread. Serialize it off-thread instead.
-    const data = await runBackgroundJob('stringify', { value: input.data })
-    return await window.ftElectron.subscriptionAutoRefresh.processFeed({
+    const options = {
       ...input,
-      data,
       hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
       preferOriginalChannelNames: preferOriginalChannelNames(),
-    })
+    }
+    if (process.env.IS_ELECTRON) {
+      // Passing a parsed graph through Electron's context bridge copies it on
+      // the renderer thread. Raw JSON strings bypass both parse and stringify.
+      const data = typeof input.data === 'string'
+        ? input.data
+        : await runBackgroundJob('stringify', { value: input.data })
+      return await window.ftElectron.subscriptionAutoRefresh.processFeed({ ...options, data })
+    }
+    if (process.env.IS_CAPACITOR) {
+      return await runBackgroundJob('processSubscriptionFeed', options)
+    }
+    return undefined
   } catch (error) {
     console.warn('Background feed processing failed; parsing in the renderer:', error)
     return undefined
   }
+}
+
+const offloadsSubscriptionFeedParsing = !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+
+/**
+ * Fetches an Innertube `/browse` payload as raw JSON text so off-thread feed
+ * parsers can skip main-thread `Response` body encoding and `JSON.parse`.
+ * @param {import('youtubei.js').Innertube} innertube
+ * @param {Record<string, unknown>} payload
+ */
+async function executeLocalBrowseRaw(innertube, payload) {
+  if (typeof innertube.session?.http?.fetch !== 'function') {
+    const response = await innertube.actions.execute('/browse', payload)
+    return {
+      success: response.success,
+      status_code: response.status_code,
+      rawText: null,
+      data: response.data
+    }
+  }
+  const response = await innertube.session.http.fetch('/browse', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'application/json' }
+  })
+  return {
+    success: response.ok,
+    status_code: response.status,
+    rawText: await response.text(),
+    data: null
+  }
+}
+
+/**
+ * Creates an Innertube instance for subscription feed refreshes, skipping
+ * `Response` UTF-8 encoding on Capacitor when the caller only needs raw text.
+ * @param {{ safetyMode?: boolean, signal?: AbortSignal }} [options]
+ */
+function createSubscriptionInnertube({ safetyMode = false, signal } = {}) {
+  return createInnertube({
+    safetyMode,
+    signal,
+    fetchFunc: process.env.IS_CAPACITOR
+      ? (input, init) => localApiFetch(input, { ...init, rawText: true })
+      : null
+  })
+}
+
+/**
+ * Loads and parses a YouTube playlist for subscription refreshes off the UI thread.
+ * @param {string} id
+ * @param {string} [channelId]
+ * @param {AbortSignal} [signal]
+ */
+export async function getLocalSubscriptionPlaylistVideos(id, channelId, signal) {
+  const innertube = await createSubscriptionInnertube({ signal })
+  const browseId = id.startsWith('VL') ? id : `VL${id}`
+  if (offloadsSubscriptionFeedParsing) {
+    const raw = await executeLocalBrowseRaw(innertube, { browseId })
+    const result = await processForegroundSubscriptionResponse({
+      format: 'localPlaylist',
+      data: raw.rawText ?? raw.data,
+      channelId,
+      language: innertube.session.lang,
+    })
+    if (result?.alert) {
+      throw new Utils.InnertubeError(result.alert.message, {
+        type: result.alert.type,
+        alert_type: result.alert.alert_type,
+      })
+    }
+    if (result) return result.videos
+    const fallbackResponse = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+    const playlist = new YT.Playlist(null, fallbackResponse)
+    return parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, channelId))
+  }
+  const playlist = await innertube.getPlaylist(id)
+  return parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items, channelId))
 }
 
 /**
@@ -3047,15 +3133,18 @@ async function processForegroundSubscriptionResponse(input) {
  * @param {AbortSignal} [signal]
  */
 export async function getLocalChannelCollaborations(id, signal) {
-  const innertube = await createInnertube({ signal })
-  const response = await innertube.actions.execute('/browse', { browseId: id })
+  const innertube = await createSubscriptionInnertube({ signal })
 
-  if (process.env.IS_ELECTRON) {
-    const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'collaborations', channelId: id, language: innertube.session.lang })
+  if (offloadsSubscriptionFeedParsing) {
+    const raw = await executeLocalBrowseRaw(innertube, { browseId: id })
+    const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'collaborations', channelId: id, language: innertube.session.lang })
     if (result?.alert) throw new Utils.ChannelError(result.alert)
     if (result) return result.videos
+    const fallbackResponse = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+    return parseInRequestLanguage(innertube, () => parseLocalChannelCollaborations(new YT.Channel(null, fallbackResponse).videos, id))
   }
 
+  const response = await innertube.actions.execute('/browse', { browseId: id })
   return parseInRequestLanguage(innertube, () => parseLocalChannelCollaborations(new YT.Channel(null, response).videos, id))
 }
 
@@ -3065,31 +3154,40 @@ export async function getLocalChannelCollaborations(id, signal) {
  * @param {AbortSignal} [signal]
  */
 export async function getLocalChannelVideos(id, safetyMode = false, signal) {
-  const innertube = await createInnertube({
+  const innertube = await createSubscriptionInnertube({
     safetyMode,
     signal,
   })
 
   try {
-    const response = await innertube.actions.execute('/browse', {
-      browseId: id,
-      params: 'EgZ2aWRlb3PyBgQKAjoA'
-      // protobuf for the videos tab (this is the one that YouTube uses,
-      // it has some empty fields in the protobuf but it doesn't work if you remove them)
-    })
-
-    if (process.env.IS_ELECTRON) {
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'videos', channelId: id, language: innertube.session.lang })
+    let response
+    if (offloadsSubscriptionFeedParsing) {
+      const raw = await executeLocalBrowseRaw(innertube, {
+        browseId: id,
+        params: 'EgZ2aWRlb3PyBgQKAjoA'
+      })
+      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'videos', channelId: id, language: innertube.session.lang })
       if (result?.alert) throw new Utils.ChannelError(result.alert)
       if (result?.needsUploadsPlaylist) {
         try {
-          const playlist = await innertube.getPlaylist(getChannelPlaylistId(result.channelId, 'videos', 'newest'))
-          result.videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, result.channelId))
+          result.videos = await getLocalSubscriptionPlaylistVideos(
+            getChannelPlaylistId(result.channelId, 'videos', 'newest'),
+            result.channelId,
+            signal
+          )
         } catch (error) {
           if (!isLocalPlaylistAlertError(error)) throw error
         }
       }
       if (result) return { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: result.videos }
+      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+    } else {
+      response = await innertube.actions.execute('/browse', {
+        browseId: id,
+        params: 'EgZ2aWRlb3PyBgQKAjoA'
+        // protobuf for the videos tab (this is the one that YouTube uses,
+        // it has some empty fields in the protobuf but it doesn't work if you remove them)
+      })
     }
 
     const videosTab = new YT.Channel(null, response)
@@ -3138,24 +3236,22 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
  * @param {AbortSignal} [signal]
  */
 export async function getLocalChannelLiveStreams(id, signal) {
-  const innertube = await createInnertube({ signal })
+  const innertube = await createSubscriptionInnertube({ signal })
 
   try {
-    const response = await innertube.actions.execute('/browse', {
-      browseId: id,
-      params: 'EgdzdHJlYW1z8gYECgJ6AA%3D%3D'
-      // protobuf for the live tab (this is the one that YouTube uses,
-      // it has some empty fields in the protobuf but it doesn't work if you remove them)
-    })
-
-    if (process.env.IS_ELECTRON) {
-      let result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'live', channelId: id, language: innertube.session.lang })
+    let response
+    if (offloadsSubscriptionFeedParsing) {
+      const raw = await executeLocalBrowseRaw(innertube, {
+        browseId: id,
+        params: 'EgdzdHJlYW1z8gYECgJ6AA%3D%3D'
+      })
+      let result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'live', channelId: id, language: innertube.session.lang })
       if (result?.alert) throw new Utils.ChannelError(result.alert)
       while (result && result.videos.length === 0 && result.continuation) {
-        const page = await innertube.actions.execute('/browse', { continuation: result.continuation })
+        const page = await executeLocalBrowseRaw(innertube, { continuation: result.continuation })
         const next = await processForegroundSubscriptionResponse({
           format: 'localContinuation',
-          data: page.data,
+          data: page.rawText ?? page.data,
           feedType: 'live',
           channelId: result.channelId,
           channelName: result.name,
@@ -3169,6 +3265,14 @@ export async function getLocalChannelLiveStreams(id, signal) {
         result.continuation = next.continuation
       }
       if (result) return { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: result.videos }
+      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+    } else {
+      response = await innertube.actions.execute('/browse', {
+        browseId: id,
+        params: 'EgdzdHJlYW1z8gYECgJ6AA%3D%3D'
+        // protobuf for the live tab (this is the one that YouTube uses,
+        // it has some empty fields in the protobuf but it doesn't work if you remove them)
+      })
     }
 
     let liveStreamsTab = new YT.Channel(innertube.actions, response)
@@ -3207,20 +3311,26 @@ export async function getLocalChannelLiveStreams(id, signal) {
 }
 
 export async function getLocalChannelCommunity(id, signal) {
-  const innertube = await createInnertube({ signal })
+  const innertube = await createSubscriptionInnertube({ signal })
 
   try {
-    const response = await innertube.actions.execute('/browse', {
-      browseId: id,
-      params: 'EgVwb3N0c_IGBAoCSgA%3D'
-      // protobuf for the community tab (this is the one that YouTube uses,
-      // it has some empty fields in the protobuf but it doesn't work if you remove them)
-    })
-
-    if (process.env.IS_ELECTRON) {
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'posts', channelId: id, language: innertube.session.lang })
+    let response
+    if (offloadsSubscriptionFeedParsing) {
+      const raw = await executeLocalBrowseRaw(innertube, {
+        browseId: id,
+        params: 'EgVwb3N0c_IGBAoCSgA%3D'
+      })
+      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'posts', channelId: id, language: innertube.session.lang })
       if (result?.alert) throw new Utils.ChannelError(result.alert)
       if (result !== undefined) return result.posts
+      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
+    } else {
+      response = await innertube.actions.execute('/browse', {
+        browseId: id,
+        params: 'EgVwb3N0c_IGBAoCSgA%3D'
+        // protobuf for the community tab (this is the one that YouTube uses,
+        // it has some empty fields in the protobuf but it doesn't work if you remove them)
+      })
     }
 
     const communityTab = new YT.Channel(null, response)

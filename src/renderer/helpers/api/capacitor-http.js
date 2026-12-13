@@ -185,6 +185,22 @@ async function nativeHttpFetch(input, init) {
         ? nativeResponse.data
         : JSON.stringify(nativeResponse.data)
 
+  // Large JSON/RSS payloads that callers read as text can skip Blink's
+  // Response body encoding, which otherwise copies UTF-16 -> UTF-8 -> UTF-16
+  // synchronously on the main thread.
+  if (init?.rawText && typeof responseBody === 'string') {
+    const responseHeaders = new Headers(nativeResponse.headers)
+    return {
+      ok: nativeResponse.status >= 200 && nativeResponse.status < 300,
+      status: nativeResponse.status,
+      headers: responseHeaders,
+      url: nativeResponse.url,
+      redirected: redirects > 0,
+      text: async () => responseBody,
+      json: async () => JSON.parse(responseBody),
+    }
+  }
+
   const response = new Response(responseBody, {
     status: nativeResponse.status,
     headers: nativeResponse.headers,

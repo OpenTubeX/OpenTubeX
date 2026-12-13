@@ -28,6 +28,7 @@ function fetchLiveTab(showScheduledLiveStreamsFirst, activeRefresh = null) {
   const requests = []
   const getChannelLiveLocal = vm.runInNewContext(`${harnessSource}; getChannelLiveLocal`, {
     AbortSignal,
+    process: { env: {} },
     RSS_ENRICHMENT_TIMEOUT_MS: 1000,
     youTubeFeedsPausedUntil: 0,
     consecutiveYouTubeFeedFailures: 0,

@@ -24,6 +24,7 @@ for (const ending of ['short', 'reverse', 'pointercancel', 'resize', 'commit', '
       window: { innerHeight: 800, addEventListener(name, listener) { listeners.set(name, listener) }, removeEventListener(name) { listeners.delete(name) } },
       getViewportHeight: () => 800,
       organizerGesture: ref(false),
+      holdPageGesture: () => () => {},
       skipDialogTransition: ref(false),
       activeView: ref('open'),
       prepareForTabOrganizer: () => {},

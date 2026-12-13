@@ -87,10 +87,20 @@ const videoCacheForAllActiveProfileChannelsPresent = computed(() => {
   })
 })
 
-const lastShortRefreshTimestamp = computed(() => {
+const isShortsRefreshOrImportActive = computed(() => (
+  (store.getters.getSubscriptionFeedRefreshInProgress && store.getters.getSubscriptionFeedRefreshTab === 'shorts') ||
+  store.getters.getSubscriptionFeedImportTab === 'shorts'
+))
+
+// The channels the last update label was computed for
+let lastShortRefreshTimestampList = null
+const lastShortRefreshTimestamp = computed((previous) => {
+  const channels = activeSubscriptionList.value
+  const sameChannels = channels === lastShortRefreshTimestampList
+  lastShortRefreshTimestampList = channels
   // A feed without channels has nothing that could be updated, even though
   // refreshing it completes
-  if (activeSubscriptionList.value.length === 0) {
+  if (channels.length === 0) {
     return ''
   }
 
@@ -99,6 +109,12 @@ const lastShortRefreshTimestamp = computed(() => {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
     const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionShortsLastRefreshTimestamp ?? 0)
     return getRelativeTimeFromDate(timestamp, true, true, now.value)
+  }
+
+  // Avoid scanning every channel's cache entry on every channel update during
+  // a refresh, unless another profile or group shows other channels.
+  if (isShortsRefreshOrImportActive.value && previous !== undefined && sameChannels) {
+    return previous
   }
 
   if (

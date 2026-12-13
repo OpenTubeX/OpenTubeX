@@ -44,6 +44,7 @@ function createOrganizer () {
     activeView: {},
     skipDialogTransition: {},
     organizerGesture: {},
+    holdPageGesture: () => () => {},
     nextTick: async () => {},
     dialogRef: { value: { querySelector: () => ({ querySelector: () => ({}), getBoundingClientRect: () => ({ top: 0, bottom: 100 }) }), closest: () => ({}) } },
     openTabsScrollRef: { value: null },
