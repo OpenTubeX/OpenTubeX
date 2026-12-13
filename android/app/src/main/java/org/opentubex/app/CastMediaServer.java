@@ -55,6 +55,7 @@ final class CastMediaServer implements AutoCloseable {
         this.manifests = manifests;
         client = CastMediaDestinations.restrict(upstream).newBuilder().cookieJar(CookieJar.NO_COOKIES)
             .connectTimeout(10, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
+            .eventListener(OkHttpCancellation.LISTENER)
             .addNetworkInterceptor(chain -> {
                 Request.Builder request = chain.request().newBuilder();
                 for (String name : new String[]{"Cookie", "Authorization", "Origin", "Referer"}) request.removeHeader(name);

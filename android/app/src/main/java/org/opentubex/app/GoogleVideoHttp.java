@@ -24,6 +24,7 @@ final class GoogleVideoHttp {
         .connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         .readTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
+        .eventListener(OkHttpCancellation.LISTENER)
         .build();
     // googlevideo can redirect a media request to another of its servers.
     // Shares the SABR client's connections.
