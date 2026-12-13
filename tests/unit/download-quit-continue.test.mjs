@@ -3,7 +3,7 @@ import * as childProcess from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { existsSync } from 'node:fs'
 import * as fsPromises from 'node:fs/promises'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -32,6 +32,12 @@ const cancelledFolder = join(userData, '.opentubex-download-cancelled')
 const elsewhereFolder = join(userData, 'elsewhere', '.opentubex-download-elsewhere')
 await mkdir(cancelledFolder)
 await mkdir(elsewhereFolder, { recursive: true })
+// `link/..` names the download folder lexically, but the folder above the link's target on disk
+const linkTarget = join(userData, 'elsewhere', 'target')
+const linkedFolder = join(userData, 'elsewhere', '.opentubex-download-linked')
+await mkdir(linkTarget)
+await mkdir(linkedFolder)
+await symlink(linkTarget, join(userData, 'link'))
 const pausedRecord = (id, temporaryFolder) => ({
   id,
   videoId: `${id}`.repeat(11),
@@ -42,7 +48,7 @@ const pausedRecord = (id, temporaryFolder) => ({
   retryPayload: { videoId: `${id}`.repeat(11), title: `Video ${id}`, mode: 'video' },
   temporaryFolder,
 })
-await writeFile(join(userData, 'downloads.json'), JSON.stringify([pausedRecord(2, cancelledFolder), pausedRecord(3, elsewhereFolder), {
+const queuedRecord = {
   id: 1,
   videoId: 'aaaaaaaaaaa',
   title: 'Video 1',
@@ -51,7 +57,13 @@ await writeFile(join(userData, 'downloads.json'), JSON.stringify([pausedRecord(2
   queuePosition: 1,
   retryPayload: { videoId: 'aaaaaaaaaaa', title: 'Video 1', mode: 'video', estimatedSizeBytes: 1000 },
   temporaryFolder: keptFolder,
-}]))
+}
+await writeFile(join(userData, 'downloads.json'), JSON.stringify([
+  pausedRecord(2, cancelledFolder),
+  pausedRecord(3, elsewhereFolder),
+  pausedRecord(4, `${join(userData, 'link')}/../.opentubex-download-linked`),
+  queuedRecord,
+]))
 const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
 
 /** @type {{ child: EventEmitter, args: string[] }[]} */
@@ -127,12 +139,15 @@ test('a download stopped by quitting continues from its partial files', { timeou
   assert.equal(await readFile(partialFile, 'utf8'), partial)
 })
 
-test('cancelling a paused download deletes only its own partial files', async () => {
+// Creating symbolic links needs extra rights on Windows
+test('cancelling a paused download deletes only its own partial files', { skip: process.platform === 'win32' }, async () => {
   downloads.handleYtDlpCancelDownload(event, 2)
   downloads.handleYtDlpCancelDownload(event, 3)
+  downloads.handleYtDlpCancelDownload(event, 4)
   for (const deadline = Date.now() + 5000; existsSync(cancelledFolder) && Date.now() < deadline;) {
     await new Promise(resolve => setTimeout(resolve, 10))
   }
   assert.equal(existsSync(cancelledFolder), false)
   assert.equal(existsSync(elsewhereFolder), true)
+  assert.equal(existsSync(linkedFolder), true)
 })

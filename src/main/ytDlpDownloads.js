@@ -237,7 +237,8 @@ function getDownloadFolder() {
  * @returns {folder is string}
  */
 function isTemporaryDownloadFolderPath(folder, downloadFolder) {
-  if (typeof folder !== 'string' || !isAbsolute(folder)) return false
+  // `..` after a symbolic link would resolve elsewhere than its lexical parent
+  if (typeof folder !== 'string' || !isAbsolute(folder) || resolve(folder) !== folder) return false
   const parent = resolve(folder, '..')
   const name = basename(folder)
   return (parent === resolve(downloadFolder) && name.startsWith(`.${TEMPORARY_FOLDER_PREFIX}`)) ||
@@ -689,26 +690,31 @@ export function getRunningYtDlpDownloadCount() {
 
 /**
  * Stops live recordings like their Stop button, so yt-dlp keeps what they
- * recorded, and terminates a recording that ignores the interrupt.
+ * recorded, and terminates a recording that ignores the interrupt or takes
+ * too long to finish its file.
  * @param {{ child?: import('node:child_process').ChildProcess, phase: string, done?: boolean, stopRequestedAt?: number }[]} parts
  */
 async function stopLiveRecordings(parts) {
   const requestedAt = Date.now()
+  const deadline = requestedAt + SHUTDOWN_RECORDING_STOP_MS
   await Promise.all(parts.map(async (part) => {
     const child = /** @type {import('node:child_process').ChildProcess} */ (part.child)
     const closed = new Promise(resolve => child.once('close', resolve))
-    part.stopRequestedAt = requestedAt
-    part.phase = 'processing'
-    if (await interruptProcess(child)) {
-      // The progress handling sets the phase back once FFmpeg keeps recording
-      // past STOP_UNANSWERED_MS, while finishing the file reports no progress.
-      const deadline = Date.now() + SHUTDOWN_RECORDING_STOP_MS
-      while (!part.done && part.phase !== 'downloading' && Date.now() < deadline) {
-        await Promise.race([closed, new Promise(resolve => setTimeout(resolve, 250))])
+    // A recording that its Stop button or the stream's end already stops only finishes its file
+    if (part.phase !== 'processing' && part.stopRequestedAt === undefined) {
+      part.stopRequestedAt = requestedAt
+      part.phase = 'processing'
+      if (!await interruptProcess(child)) {
+        signalProcessTree(child)
+        return
       }
-      if (part.done) return
     }
-    signalProcessTree(child)
+    // The progress handling sets the phase back once FFmpeg keeps recording
+    // past STOP_UNANSWERED_MS, while finishing the file reports no progress.
+    while (!part.done && part.phase !== 'downloading' && Date.now() < deadline) {
+      await Promise.race([closed, new Promise(resolve => setTimeout(resolve, 250))])
+    }
+    if (!part.done) signalProcessTree(child)
   }))
 }
 
@@ -725,8 +731,7 @@ export async function shutdownYtDlpDownloads() {
     // unless other videos of its playlist download still run beside it.
     const unfinishedParts = (entry.parts ?? []).filter(part => !part.done)
     if (!entry.paused && unfinishedParts.length > 0 && unfinishedParts.every(part => part.live === true)) {
-      // Recordings that were already stopping or that are processing finish on their own
-      stopLiveRecordings(unfinishedParts.filter(part => part.phase !== 'processing' && part.stopRequestedAt === undefined && part.child))
+      stopLiveRecordings(unfinishedParts.filter(part => part.child))
         .catch(error => console.warn('Could not stop a live recording', error))
       continue
     }
@@ -949,7 +954,8 @@ async function startYtDlpDownload(
       : undefined,
     availableSpaceBytes: undefined,
     spaceWarning: null,
-    temporaryFolder: restartedRecord?.temporaryFolder,
+    // A live recording would join two parts of the stream, so it starts over in a new folder
+    temporaryFolder: restartedRecord?.live === true ? undefined : restartedRecord?.temporaryFolder,
     errorMessage: null
   }
   downloadRecords.set(id, status)
@@ -1013,11 +1019,8 @@ async function startYtDlpDownload(
   // sandbox's capacity-limited runtime directory does not hold the media data.
   // Audio extraction otherwise reuses and then deletes an existing video file
   // when both variants have the same source extension.
-  // A download stopped by quitting continues in the folder of its earlier run.
-  // A live recording would join two parts of the stream, so it starts over.
-  let temporaryDownloadFolder = restartedRecord?.live === true
-    ? null
-    : await findReusableTemporaryDownloadFolder(status.temporaryFolder, downloadFolder)
+  // A download stopped by quitting continues in the folder of its earlier run
+  let temporaryDownloadFolder = await findReusableTemporaryDownloadFolder(status.temporaryFolder, downloadFolder)
   // Partial files beside the destination become part of it, so they need no more space
   const continuedBytes = temporaryDownloadFolder !== null && resolve(temporaryDownloadFolder, '..') === resolve(downloadFolder)
     ? await getTemporaryDownloadFolderSize(temporaryDownloadFolder)

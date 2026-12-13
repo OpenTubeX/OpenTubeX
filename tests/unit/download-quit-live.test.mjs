@@ -62,7 +62,8 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
 
 const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
 
-test('quitting during a live recording keeps what it recorded', { timeout: 10_000 }, async () => {
+// Windows interrupts processes through PowerShell, which cannot reach the fake one
+test('quitting during a live recording keeps what it recorded', { timeout: 10_000, skip: process.platform === 'win32' }, async () => {
   const result = await downloads.handleYtDlpDownload(event, { videoId: 'aaaaaaaaaaa', title: 'Live stream', mode: 'video' })
   for (const deadline = Date.now() + 5000; spawned.length === 0 && Date.now() < deadline;) {
     await new Promise(resolve => setTimeout(resolve, 10))
