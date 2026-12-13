@@ -5054,6 +5054,15 @@ const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hi
  * @type {'plain' | 'shortcut' | null}
  */
 let focusKey = null
+/** When the app handled {@link focusKey}, from `performance.now()`. */
+let focusKeyTime = 0
+/**
+ * How long after a key press a focus move still counts as moved by it, which
+ * covers focus that a key moves a few frames later. Later moves come from
+ * timers, such as Shaka returning the focus to the video when its controls
+ * hide, at least half a second after the last key.
+ */
+const FOCUS_KEY_DURATION = 300
 
 /** @param {KeyboardEvent} event */
 function trackFocusKey(event) {
@@ -5061,6 +5070,7 @@ function trackFocusKey(event) {
     focusKey = null
   } else {
     focusKey = event.ctrlKey || event.altKey || event.metaKey ? 'shortcut' : 'plain'
+    focusKeyTime = performance.now()
   }
 }
 
@@ -5108,7 +5118,8 @@ function clearFocusKey() {
  */
 function handleFocusIn(event) {
   const target = event.target
-  if (!focusKey || !outlinesHidden.value || !(target instanceof HTMLElement) ||
+  if (!focusKey || performance.now() - focusKeyTime > FOCUS_KEY_DURATION ||
+    !outlinesHidden.value || !(target instanceof HTMLElement) ||
     target instanceof HTMLTextAreaElement || target.isContentEditable ||
     (target instanceof HTMLInputElement && !NON_TEXT_INPUT_TYPES.has(target.type)) ||
     (focusKey === 'shortcut' && !target.closest('[role="dialog"], dialog'))) {
