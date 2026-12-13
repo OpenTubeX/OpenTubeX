@@ -59,7 +59,14 @@ async function chooseSelf() {
   await expect.poll(async () => {
     const error = await page.evaluate(() => window.shareDialogTestResult?.error)
     assert.equal(error, undefined, 'The native share picker must remain available after cancelling a self-share')
-    adb('shell', 'uiautomator', 'dump', '/data/local/tmp/opentubex-share-dialog.xml')
+    try {
+      adb('shell', 'uiautomator', 'dump', '/data/local/tmp/opentubex-share-dialog.xml')
+    } catch {
+      // uiautomator can crash with SIGKILL (exit 137) after writing its dump,
+      // when an accessibility event from the opening picker reaches it while
+      // it shuts down. Dump again.
+      return false
+    }
     const xml = adb('shell', 'cat', '/data/local/tmp/opentubex-share-dialog.xml')
     bounds = xml.match(/<node\b[^>]*text="OpenTubeX Dev"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
     return !!bounds

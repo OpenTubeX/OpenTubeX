@@ -38,12 +38,26 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
   let saved
   async function answerPermission (button) {
     let bounds
-    await expect.poll(async () => {
-      await adb('shell', 'uiautomator', 'dump', '/sdcard/opentubex-permission.xml')
-      const xml = await adb('shell', 'cat', '/sdcard/opentubex-permission.xml')
-      bounds = xml.match(new RegExp(`resource-id="com.android.permissioncontroller:id/permission_${button}_button"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))
-      return !!bounds
-    }, { timeout: 30000 }).toBe(true)
+    let dumpError
+    try {
+      await expect.poll(async () => {
+        try {
+          await adb('shell', 'uiautomator', 'dump', '/sdcard/opentubex-permission.xml')
+        } catch (error) {
+          // Android 17's uiautomator can crash with SIGKILL (exit 137) after
+          // writing its dump, when an accessibility event from the opening
+          // dialog reaches it while it shuts down. Dump again.
+          dumpError = error
+          return false
+        }
+        const xml = await adb('shell', 'cat', '/sdcard/opentubex-permission.xml')
+        bounds = xml.match(new RegExp(`resource-id="com.android.permissioncontroller:id/permission_${button}_button"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))
+        return !!bounds
+      }, { timeout: 30000 }).toBe(true)
+    } catch (error) {
+      if (dumpError) error.cause = dumpError
+      throw error
+    }
     if (button === 'allow' && process.env.ANDROID_NETWORK_SCREENSHOT) {
       const shot = await run('adb', ['-s', serial, 'exec-out', 'screencap', '-p'], {
         encoding: 'buffer', maxBuffer: 16 * 1024 * 1024,
