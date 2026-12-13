@@ -12885,14 +12885,16 @@ function seekByShortcut(event, direction, intervals = 1) {
 function trackNavigationKeysOwner(event) {
   const target = event.target
   if (!(target instanceof Element)) return
+  const inPlayer = container.value?.contains(target) ?? false
+  const inDock = inPlayer && target.closest('.fullscreenDockTheme') !== null
   // Dialogs and menus come and go over whatever had the keys, and so do the
-  // backdrops that dismiss modal dialogs, which lie outside the dialog itself.
-  if (!container.value?.contains(target) &&
-    (target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [popover]') ||
-      document.querySelector('[aria-modal="true"]'))) return
+  // backdrops that dismiss modal dialogs. In fullscreen, modal dialogs and
+  // their backdrops open inside the player, so a modal one counts there too.
+  if (!inDock && (document.querySelector('[aria-modal="true"]') ||
+    (!inPlayer && target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [popover]')))) return
   // Typing into a field, such as the search box, does not choose the page.
   if (isEditableTarget(target)) return
-  pageHasNavigationKeys = !container.value?.contains(target) || target.closest('.fullscreenDockTheme') !== null
+  pageHasNavigationKeys = !inPlayer || inDock
 }
 
 /**
