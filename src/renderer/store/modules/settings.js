@@ -986,6 +986,10 @@ const customState = {
 }
 
 const customGetters = {
+  // The seen marks by ID, which keep their identity across merges, so a card
+  // that looks up its own entry updates only when that entry's mark changes.
+  getSubscriptionSeenVideosById: (_state, getters) => getters.getSubscriptionSeenVideos.byId,
+  getSubscriptionSeenPostsById: (_state, getters) => getters.getSubscriptionSeenPosts.byId,
   getEnableDownloads: (state) => state.enableDownloads,
   getDisabledPlatforms: (state) => normalizeDisabledPlatforms(state.disabledPlatforms),
   // Its switch hides while Twitch isn't used, and the saved choice stays for when it is again.

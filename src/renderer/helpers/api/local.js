@@ -49,6 +49,9 @@ import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 
+// Linking every comment of a page with a new instance rebuilds its matchers each time
+const commentAutolinker = new Autolinker()
+
 const preferOriginalChannelNames = () => store.getters.getAvoidTranslation === 'entire_app'
 
 const {
@@ -3905,7 +3908,7 @@ export function parseLocalComment(comment, commentThread = undefined) {
     isOwner: !!comment.author_is_channel_owner,
     isMember: !!comment.is_member,
     // Timed comments can start with the space around a timestamp.
-    text: Autolinker.link(parseLocalTextRuns(commentTextRuns, 16, { looseChannelNameDetection: true }).trim()),
+    text: commentAutolinker.link(parseLocalTextRuns(commentTextRuns, 16, { looseChannelNameDetection: true }).trim()),
     translationText: getCommentTranslationSource(commentTextRuns),
     imageAttachment: parseLocalCommentImageAttachment(comment.image_attachment),
     isHearted: !!comment.is_hearted,

@@ -21,6 +21,7 @@ import { defineComponent, inject, markRaw, shallowRef, watch } from 'vue'
 import { Capacitor } from '@capacitor/core'
 import { useRoute, useRouter } from 'vue-router'
 import store from '../../store/index'
+import { setWatchTimestamp } from '../../store/modules/tabs'
 import { mapActions } from 'vuex'
 import shaka from 'shaka-player'
 import { Utils, YTNodes } from 'youtubei.js'
@@ -2140,7 +2141,9 @@ export default defineComponent({
   updated: function () {
     // A player that replaced the skeleton mid-swipe starts at the Short's place.
     this.shortsNavigation?.followSwipe()
-    requestAnimationFrame(() => this.clampShortsErrorScroll())
+    if (this.$refs.errorContainer) {
+      requestAnimationFrame(() => this.clampShortsErrorScroll())
+    }
     const rail = this.$refs.shortsActionRail
     if (!rail?.scrollTop) return
     const contentEnd = rail.querySelector(':scope > .shortsSoundThumbnail, :scope > .shortsSkeletonSound') ??
@@ -5918,10 +5921,8 @@ export default defineComponent({
       }
 
       this.updateCurrentChapter(currentSeconds)
-      this.$store.commit('setCurrentWatchTimestamp', {
-        tabId: this.tabId,
-        value: currentSeconds
-      })
+      // Not a mutation: every store subscriber would run on each time update
+      setWatchTimestamp(this.tabId, currentSeconds)
     },
 
     /**

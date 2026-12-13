@@ -1,3 +1,4 @@
+import { shallowReactive } from 'vue'
 import { getTabPageIcon } from '../../tabs/tabPageIcon'
 import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
 import { sanitizeVideoRotation } from '../../helpers/player/videoRotation'
@@ -9,6 +10,24 @@ import { cloneRoute, normalizeRoute } from '../../tabs/routes'
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
 const NAV_HISTORY_DISPLAY_LIMIT = 15
 const HALF_NAV_HISTORY_DISPLAY_LIMIT = Math.trunc(NAV_HISTORY_DISPLAY_LIMIT / 2)
+
+// Playback positions by tab, which change on every time update. Keeping them
+// out of the state lets Watch set them without a mutation.
+// Unit tests run this module without Vue
+const watchTimestampsByTabId = typeof shallowReactive === 'function' ? shallowReactive(Object.create(null)) : Object.create(null)
+
+/**
+ * @param {string} tabId
+ * @param {number | null} value
+ */
+export function setWatchTimestamp(tabId, value) {
+  if (!tabId) return
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    watchTimestampsByTabId[tabId] = value
+  } else {
+    delete watchTimestampsByTabId[tabId]
+  }
+}
 
 const state = {
   tabs: [],
@@ -27,7 +46,6 @@ const state = {
   transitionTargetTabId: null,
   containerIds: [],
   tabBarScrollPosition: 0,
-  currentWatchTimestamps: {},
   videoZoomByTabId: {},
   volumeBoostByTabId: {},
   monoAudioByTabId: {},
@@ -77,8 +95,8 @@ const getters = {
   getTabCount: (state) => state.tabs.length,
   getTabContainerIds: (state) => state.containerIds,
   getTabBarScrollPosition: (state) => state.tabBarScrollPosition,
-  getCurrentWatchTimestamp: (state) => state.currentWatchTimestamps[state.activeTabId] ?? null,
-  getWatchTimestamp: (state) => (tabId) => state.currentWatchTimestamps[tabId] ?? null,
+  getCurrentWatchTimestamp: (state) => watchTimestampsByTabId[state.activeTabId] ?? null,
+  getWatchTimestamp: () => (tabId) => watchTimestampsByTabId[tabId] ?? null,
   getTabVideoZoom: (state) => (tabId) => state.videoZoomByTabId[tabId] ?? DEFAULT_VIDEO_ZOOM,
   getTabVolumeBoost: (state) => (tabId) => state.volumeBoostByTabId[tabId] ?? DEFAULT_VOLUME_BOOST,
   getTabMonoAudio: (state) => (tabId) => state.monoAudioByTabId[tabId] ?? false,
@@ -166,9 +184,9 @@ const mutations = {
       state.tabBarScrollPosition = payload.tabBarScrollPosition
     }
 
-    for (const tabId of Object.keys(state.currentWatchTimestamps)) {
+    for (const tabId of Object.keys(watchTimestampsByTabId)) {
       if (!incomingIds.has(tabId)) {
-        delete state.currentWatchTimestamps[tabId]
+        delete watchTimestampsByTabId[tabId]
       }
     }
     for (const tabId of Object.keys(state.videoZoomByTabId)) {
@@ -324,15 +342,7 @@ const mutations = {
   setCurrentWatchTimestamp(state, payload) {
     const tabId = typeof payload === 'object' ? payload.tabId : state.activeTabId
     const value = typeof payload === 'object' ? payload.value : payload
-    if (!tabId) {
-      return
-    }
-
-    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
-      state.currentWatchTimestamps[tabId] = value
-    } else {
-      delete state.currentWatchTimestamps[tabId]
-    }
+    setWatchTimestamp(tabId, value)
   },
 
   setTabVideoZoom(state, { tabId, value }) {

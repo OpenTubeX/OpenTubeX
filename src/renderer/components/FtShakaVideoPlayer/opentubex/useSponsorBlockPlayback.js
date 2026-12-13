@@ -1104,7 +1104,8 @@ export function useSponsorBlockPlayback({
     }
 
     if (promptSkip.size === 0 || props.sponsorBlockChannelWhitelisted) {
-      promptSponsorBlockSegments.value = []
+      // Replacing an empty list would re-render the player on every time update
+      if (promptSponsorBlockSegments.value.length > 0) promptSponsorBlockSegments.value = []
       return
     }
 

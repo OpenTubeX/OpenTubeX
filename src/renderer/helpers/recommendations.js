@@ -41,14 +41,24 @@ function valid(video) {
 // Created on first use: loading its segmentation data takes several milliseconds
 let segmenter
 
+const HAS_LETTER_REGEX = /\p{L}/u
+const CJK_SCRIPT_REGEX = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
+
 export function recommendationTokens(text) {
-  if (typeof text !== 'string') return []
+  if (typeof text !== 'string' || text.length === 0) return []
   segmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' })
-  return [...segmenter.segment(text.slice(0, 2000).normalize('NFKC').toLowerCase())]
-    .filter(part => part.isWordLike)
-    .map(part => part.segment)
-    .filter(word => /\p{L}/u.test(word) && word.length <= 40 &&
-      (word.length >= 3 || /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(word)) && !STOPWORDS.has(word))
+  const input = text.slice(0, 2000).normalize('NFKC').toLowerCase()
+  const tokens = []
+  for (const part of segmenter.segment(input)) {
+    if (!part.isWordLike) continue
+    const word = part.segment
+    const len = word.length
+    if (len > 40 || !HAS_LETTER_REGEX.test(word)) continue
+    if ((len >= 3 || CJK_SCRIPT_REGEX.test(word)) && !STOPWORDS.has(word)) {
+      tokens.push(word)
+    }
+  }
+  return tokens
 }
 
 // Descriptions are HTML with links, whose tags, entities and URLs would otherwise become topics
@@ -88,21 +98,47 @@ function normalize(vector) {
   let squaredLength = 0
   for (const value of vector.values()) squaredLength += value * value
   const length = Math.sqrt(squaredLength)
-  return new Map([...vector].map(([key, value]) => [key, length ? value / length : 0]))
+  const out = new Map()
+  if (length === 0) {
+    for (const key of vector.keys()) out.set(key, 0)
+  } else {
+    const inv = 1 / length
+    for (const [key, value] of vector) out.set(key, value * inv)
+  }
+  return out
 }
 function sumInto(target, source, weight) {
   for (const [key, value] of source) target.set(key, (target.get(key) ?? 0) + value * weight)
 }
 function cosine(a, b) {
+  if (a.size === 0 || b.size === 0) return 0
+  // Always iterate the smaller vector (e.g. a 10-term video vector vs a 2,000-term profile).
+  if (a.size > b.size) {
+    const tmp = a
+    a = b
+    b = tmp
+  }
   let score = 0
-  for (const [key, value] of a) score += value * (b.get(key) ?? 0)
+  for (const [key, value] of a) {
+    const other = b.get(key)
+    if (other !== undefined) score += value * other
+  }
   return Math.min(1, Math.max(0, score))
 }
 function decay(at, now, days) { return at ? 2 ** (-Math.max(0, now - number(at)) / (days * DAY)) : 0.1 }
 function normalizedWeights(weights) {
   let maximum = 0
-  for (const value of weights.values()) maximum = Math.max(maximum, value)
-  return new Map([...weights].map(([key, value]) => [key, maximum ? value / maximum : 0]))
+  for (const value of weights.values()) {
+    if (value > maximum) maximum = value
+  }
+  const out = new Map()
+  if (maximum === 0) {
+    for (const key of weights.keys()) out.set(key, 0)
+  } else {
+    const inv = 1 / maximum
+    for (const [key, value] of weights) out.set(key, value * inv)
+  }
+  return out
 }
 function tie(a, b) { return a < b ? -1 : a > b ? 1 : 0 }
 // Mulberry32: a feed's round reproduces its sample when the feed is reranked.
@@ -380,29 +416,63 @@ function * diversifyRecommendationSteps(scored, { limit = 24, exploration = 0.2,
   limit = Math.floor(number(limit))
   const keptIds = new Set(kept.map(item => item.video.videoId))
   const pool = scored.filter(item => !keptIds.has(item.video.videoId))
+  const poolLength = pool.length
   const selected = [...kept]
   const channelCounts = new Map()
-  for (const item of kept) channelCounts.set(id(item.video.authorId), (channelCounts.get(id(item.video.authorId)) ?? 0) + 1)
-  while (selected.length < limit && pool.length) {
-    const wantsDiscovery = exploration > 0 && selected.length > 0 && selected.filter(item => item.discovery).length < Math.floor((selected.length + 1) * exploration)
+  let discoveryCount = 0
+  for (const item of kept) {
+    const channel = id(item.video.authorId)
+    channelCounts.set(channel, (channelCounts.get(channel) ?? 0) + 1)
+    if (item.discovery) discoveryCount++
+  }
+  // Cache each candidate's maximum cosine similarity to all selected items so
+  // each pick updates it in O(P) against only the newly picked item instead of
+  // rescanning every previously selected item (O(L^2 * P) -> O(L * P)).
+  const maxSim = new Float64Array(poolLength)
+  const used = new Uint8Array(poolLength)
+  if (kept.length > 0) {
+    for (let i = 0; i < poolLength; i++) {
+      let best = 0
+      const vec = pool[i].vector
+      for (let k = 0; k < kept.length; k++) {
+        const sim = cosine(vec, kept[k].vector)
+        if (sim > best) best = sim
+      }
+      maxSim[i] = best
+    }
+    yield
+  }
+  while (selected.length < limit) {
+    const wantsDiscovery = exploration > 0 && selected.length > 0 && discoveryCount < Math.floor((selected.length + 1) * exploration)
     let bestIndex = -1
     let bestScore = -Infinity
-    for (let i = 0; i < pool.length; i++) {
-      yield
+    for (let i = 0; i < poolLength; i++) {
+      if (used[i]) continue
       const item = pool[i]
       const count = channelCounts.get(id(item.video.authorId)) ?? 0
       if (count >= 3) continue
-      const similarity = Math.max(0, ...selected.map(other => cosine(item.vector, other.vector)))
+      const similarity = maxSim[i]
       // Near-duplicate titles compete for a single place, even across channels.
       if (similarity > 0.96 && item.vector.size > 2) continue
       const score = item.score * (1 - 0.45 * similarity) / (1 + count * 0.6) * (wantsDiscovery && item.discovery ? 1.3 : 1)
       if (score > bestScore) { bestScore = score; bestIndex = i }
     }
     if (bestIndex < 0) break
-    const item = pool.splice(bestIndex, 1)[0]
-    selected.push(item)
-    const channel = id(item.video.authorId)
+    used[bestIndex] = 1
+    const picked = pool[bestIndex]
+    selected.push(picked)
+    if (picked.discovery) discoveryCount++
+    const channel = id(picked.video.authorId)
     channelCounts.set(channel, (channelCounts.get(channel) ?? 0) + 1)
+    if (selected.length < limit) {
+      const pickedVec = picked.vector
+      for (let i = 0; i < poolLength; i++) {
+        if (used[i]) continue
+        const sim = cosine(pool[i].vector, pickedVec)
+        if (sim > maxSim[i]) maxSim[i] = sim
+      }
+    }
+    yield
   }
   return selected.slice(kept.length)
 }

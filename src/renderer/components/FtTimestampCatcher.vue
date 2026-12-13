@@ -83,6 +83,8 @@ function highlightHtmlText(inputHtml, query) {
 
 /** @type {import('vue').ComputedRef<string>} */
 const displayText = computed(() => {
+  const placeholder = '__OTX_TIMESTAMP_PLACEHOLDER__'
+  let resolvedUrlTemplate = null
   // Tags are kept as they are, so times in attributes such as `href` stay intact.
   // So are links that show a label instead of their URL (see `processDescriptionHtml` in `WatchVideoDescription`),
   // so that a video titled `A 10:00 timer` opens that video instead of seeking.
@@ -98,13 +100,16 @@ const displayText = computed(() => {
       time += 3600 * Number(hours)
     }
 
-    const url = router.resolve({
-      path: timestampPath,
-      query: {
-        ...timestampQuery,
-        timestamp: time
-      }
-    }).href
+    if (resolvedUrlTemplate === null) {
+      resolvedUrlTemplate = router.resolve({
+        path: timestampPath,
+        query: {
+          ...timestampQuery,
+          timestamp: placeholder
+        }
+      }).href
+    }
+    const url = resolvedUrlTemplate.replace(placeholder, String(time))
 
     // Adding the URL lets the user open the video in a new window at this timestamp
     return `<a tabindex="${props.linkTabIndex}" href="${url}" data-time="${time}">${timestamp}</a>`

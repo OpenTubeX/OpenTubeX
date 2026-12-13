@@ -61,10 +61,11 @@ export function isVideoHiddenByPreferences(video, {
   hideLiveStreams = false,
   hideUpcomingPremieres = false,
   hideChannelsBasedOnText = true,
-  hiddenChannelNames = new Set(),
-  aiSlopChannels = new Set(),
-  forbiddenTitles = [],
-  membersOnlyChannelIds = null
+  hiddenChannelNames = undefined,
+  aiSlopChannels = undefined,
+  forbiddenTitles = undefined,
+  membersOnlyChannelIds = null,
+  now = undefined
 } = {}) {
   if (hideLiveStreams && (video.liveNow || video.isUpcoming)) {
     return true
@@ -72,20 +73,22 @@ export function isVideoHiddenByPreferences(video, {
 
   if (
     hideUpcomingPremieres &&
-    isUpcomingPremiere(video)
+    isUpcomingPremiere(video, now)
   ) {
     return true
   }
 
   if (
-    hiddenChannelNames.has(video.authorId) ||
-    hiddenChannelNames.has(video.author) ||
-    video.collaborators?.some(({ id }) => hiddenChannelNames.has(id))
+    hiddenChannelNames?.size > 0 && (
+      hiddenChannelNames.has(video.authorId) ||
+      hiddenChannelNames.has(video.author) ||
+      video.collaborators?.some(({ id }) => hiddenChannelNames.has(id))
+    )
   ) {
     return true
   }
 
-  if (isOnAiSlopList(aiSlopChannels, video)) {
+  if (aiSlopChannels?.size > 0 && isOnAiSlopList(aiSlopChannels, video)) {
     return true
   }
 
@@ -98,15 +101,18 @@ export function isVideoHiddenByPreferences(video, {
     return true
   }
 
-  if (forbiddenTitles.length === 0) return false
+  if (!forbiddenTitles?.length) return false
 
-  const lowerCaseAuthor = video.author?.toLowerCase()
   const lowerCaseTitle = video.title?.toLowerCase()
+  const lowerCaseAuthor = hideChannelsBasedOnText ? video.author?.toLowerCase() : undefined
 
-  return forbiddenTitles.some(text =>
-    lowerCaseTitle?.includes(text) ||
-      (hideChannelsBasedOnText && lowerCaseAuthor?.includes(text))
-  )
+  for (let i = 0; i < forbiddenTitles.length; i++) {
+    const text = forbiddenTitles[i]
+    if (lowerCaseTitle?.includes(text) || (hideChannelsBasedOnText && lowerCaseAuthor?.includes(text))) {
+      return true
+    }
+  }
+  return false
 }
 
 /**

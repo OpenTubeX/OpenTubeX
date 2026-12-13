@@ -6,8 +6,9 @@ const description = "json_extract(data, '$.description')"
 // The SQLite options of each kind of datastore, see `SqliteDatastore`
 export const DATASTORE_OPTIONS = {
   history: {
-    // lastViewedPlaylistId keeps deleting a playlist from parsing the whole history
-    indexes: ['videoId', 'lastViewedPlaylistId'],
+    // lastViewedPlaylistId keeps deleting a playlist from parsing the whole history;
+    // timeWatched indexes recent-watch lookups and retention pruning.
+    indexes: ['videoId', 'lastViewedPlaylistId', 'timeWatched'],
     updates: [{
       // Shortens descriptions saved before history kept only their start.
       // Like capHistoryDescription, substr and length count code points.

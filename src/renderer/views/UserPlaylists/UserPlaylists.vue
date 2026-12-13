@@ -316,7 +316,7 @@ import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
-import { playlistRepairRecords } from '../../../playlistRepair'
+import { needsPlaylistRepair } from '../../../playlistRepair'
 import { metadataRepairBusy, repairCookiesConfigured } from '../../helpers/historyRepair'
 import { playlistRepairState, startPlaylistRepair, cancelPlaylistRepair } from '../../helpers/playlistRepair'
 import { cancelPlaylistBookmarkRefresh, playlistBookmarkRefreshState, refreshPlaylistBookmarks } from '../../helpers/playlistBookmarkRefresh'
@@ -343,7 +343,7 @@ const searchDataLimit = ref(100)
 const showLoadMoreButton = ref(false)
 const query = ref('')
 const doSearchPlaylistsWithMatchingVideos = ref(false)
-const activeData = ref([])
+const activeData = shallowRef([])
 
 /**
  * Playlist cards have no row shell minimum (UserPlaylists.css), so the list
@@ -570,16 +570,30 @@ const { draggedId: draggedPlaylistId, onPointerDown: startPlaylistDrag } = useGr
 const showRepairPrompt = ref(false)
 const repairOptions = ref([])
 const selectedPlaylistIds = ref([])
+const selectedPlaylistIdSet = computed(() => new Set(selectedPlaylistIds.value))
 const repairPlaylists = computed(() => store.getters.getAllPlaylists.toSorted((a, b) => cachedCollator.value.compare(a.playlistName, b.playlistName)))
-const allRepairPlaylistsSelected = computed(() => repairPlaylists.value.length > 0 && repairPlaylists.value.every(playlist => selectedPlaylistIds.value.includes(playlist._id)))
+const allRepairPlaylistsSelected = computed(() => repairPlaylists.value.length > 0 && repairPlaylists.value.every(playlist => selectedPlaylistIdSet.value.has(playlist._id)))
 const selectAllOptions = computed({
   get: () => allRepairPlaylistsSelected.value ? ['all'] : [],
   set: options => { selectedPlaylistIds.value = options.includes('all') ? repairPlaylists.value.map(playlist => playlist._id) : [] }
 })
-const selectedRepairPlaylists = computed(() => repairPlaylists.value.filter(playlist => selectedPlaylistIds.value.includes(playlist._id)))
+const selectedRepairPlaylists = computed(() => repairPlaylists.value.filter(playlist => selectedPlaylistIdSet.value.has(playlist._id)))
 
 const repairUseCookies = computed(() => repairCookiesConfigured.value && repairOptions.value.includes('cookies'))
-const showRepairCookieHint = computed(() => (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && !repairUseCookies.value && playlistRepairRecords(selectedRepairPlaylists.value).length > 500)
+const showRepairCookieHint = computed(() => {
+  if (!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) || repairUseCookies.value) return false
+  // Counts what `playlistRepairRecords` returns, without proxying every video
+  // or listing more of them than the hint needs.
+  const videoIds = new Set()
+  for (const playlist of selectedRepairPlaylists.value) {
+    for (const video of toRaw(playlist.videos)) {
+      if (!needsPlaylistRepair(video)) continue
+      videoIds.add(video.videoId)
+      if (videoIds.size > 500) return true
+    }
+  }
+  return false
+})
 watch(showRepairPrompt, open => {
   if (open) {
     selectedPlaylistIds.value = []
@@ -587,7 +601,8 @@ watch(showRepairPrompt, open => {
   }
 })
 watch(repairPlaylists, playlists => {
-  selectedPlaylistIds.value = selectedPlaylistIds.value.filter(id => playlists.some(playlist => playlist._id === id))
+  const validIds = new Set(playlists.map(playlist => playlist._id))
+  selectedPlaylistIds.value = selectedPlaylistIds.value.filter(id => validIds.has(id))
 })
 const repairAction = useTemplateRef('repairAction')
 const repairCancel = useTemplateRef('repairCancel')

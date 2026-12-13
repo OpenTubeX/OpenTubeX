@@ -427,7 +427,7 @@ const showUnavailableVideosAlert = ref(false)
 // playlists reads the videos without a reactive proxy for each
 const playlistItems = shallowRef([])
 /** @type {import('vue').ComputedRef<any[] | null>} */
-const tempShownPlaylistItems = ref(null)
+const tempShownPlaylistItems = shallowRef(null)
 const userPlaylistVisibleLimit = ref(100)
 /** @type {import('vue').ShallowRef<import('youtubei.js').YT.Playlist | null>} */
 const continuationData = shallowRef(null)
@@ -1463,7 +1463,7 @@ function parseUserPlaylist(playlist) {
   channelId.value = ''
   infoSource.value = 'user'
 
-  playlistItems.value = playlist.videos
+  playlistItems.value = toRaw(playlist.videos)
 
   updatePageTitle()
 

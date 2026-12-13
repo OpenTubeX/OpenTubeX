@@ -2,10 +2,11 @@
  * Read a leaving batch before transition hooks write positioning styles.
  * Interleaving reads and writes forces a layout for every removed card.
  * @param {HTMLElement} grid
+ * @param {Iterable<Element>} [elements]
  */
-export function measureLeavingItemLayouts(grid) {
+export function measureLeavingItemLayouts(grid, elements = grid.children) {
   const gridRect = grid.getBoundingClientRect()
-  return new Map(Array.from(grid.children, element => {
+  return new Map(Array.from(elements, element => {
     const rect = element.getBoundingClientRect()
     return [element, {
       width: rect.width,

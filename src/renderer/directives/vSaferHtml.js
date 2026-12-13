@@ -45,6 +45,12 @@ let domPurifyLenientConfig
 /** @type {import('vue').FunctionDirective<HTMLElement, string, 'lenient'>} */
 function applySaferHtml(element, { value, oldValue, modifiers }) {
   if (oldValue === null || value !== oldValue) {
+    // Text without markup or entities shows the same without the sanitizer
+    if (typeof value === 'string' && !value.includes('<') && !value.includes('&')) {
+      cleanupHtmlImagePlaceholders(element)
+      element.textContent = value
+      return
+    }
     if (modifiers.lenient) {
       if (USE_NATIVE_SANITIZER) {
         if (lenientSanitizer === undefined) {
@@ -56,11 +62,13 @@ function applySaferHtml(element, { value, oldValue, modifiers }) {
         // Chromium doesn't set up the internal disclosure widget for details elements
         // that setHTML creates, so their summary stays invisible and they can't be
         // expanded. Recreating the elements makes them behave as expected.
-        for (const details of element.querySelectorAll('details')) {
-          const replacement = document.createElement('details')
-          replacement.toggleAttribute('open', details.hasAttribute('open'))
-          replacement.append(...details.childNodes)
-          details.replaceWith(replacement)
+        if (/<details/i.test(value)) {
+          for (const details of element.querySelectorAll('details')) {
+            const replacement = document.createElement('details')
+            replacement.toggleAttribute('open', details.hasAttribute('open'))
+            replacement.append(...details.childNodes)
+            details.replaceWith(replacement)
+          }
         }
       } else {
         // Match the native allowlist, DOMPurify's default one keeps forms and styles.
@@ -115,7 +123,11 @@ function applySaferHtml(element, { value, oldValue, modifiers }) {
         if (alignMiddle) styled.style.verticalAlign = 'middle'
       }
     }
-    addHtmlImagePlaceholders(element)
+    if (typeof value !== 'string' || /<img/i.test(value)) {
+      addHtmlImagePlaceholders(element)
+    } else {
+      cleanupHtmlImagePlaceholders(element)
+    }
   }
 }
 

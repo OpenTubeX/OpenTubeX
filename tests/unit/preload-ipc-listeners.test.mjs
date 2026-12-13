@@ -158,17 +158,17 @@ test('each startup read answers only the first full read of a datastore', async 
   api.startStartupReads()
   // A repeated call must not replace reads that were not taken yet.
   api.startStartupReads()
-  assert.equal(requests, 6)
+  assert.equal(requests, 7)
 
   assert.deepEqual(structuredClone(await api.dbProfiles(1)), { channel: IpcChannels.DB_PROFILES, request: { action: 1 }, id: 3 })
-  assert.equal((await api.dbProfiles(1)).id, 7)
+  assert.equal((await api.dbProfiles(1)).id, 8)
   assert.equal((await api.dbSettings(1)).id, 2)
   assert.deepEqual(structuredClone(await api.tabs.getState()), { channel: IpcChannels.TABS_GET_STATE, request: undefined, id: 1 })
-  assert.equal((await api.tabs.getState()).id, 8)
+  assert.equal((await api.tabs.getState()).id, 9)
 
   // A write from this window outdates the read.
-  assert.equal((await api.dbHistory(2, { _id: 'a' })).id, 9)
-  assert.equal((await api.dbHistory(1)).id, 10)
+  assert.equal((await api.dbHistory(2, { _id: 'a' })).id, 10)
+  assert.equal((await api.dbHistory(1)).id, 11)
 })
 
 test('changes from other windows wait until the app listens and skip those its read contains', async () => {

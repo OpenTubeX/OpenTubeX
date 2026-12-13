@@ -145,7 +145,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, reactive, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, toRaw, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -235,8 +235,9 @@ function thumbnailUrl(url) {
 
 // External media saves the avatar of its channel with its history entries, which are newest first.
 const historyAvatars = computed(() => {
+  store.state.history.historyEntriesRevision // eslint-disable-line no-unused-expressions
   const avatars = new Map()
-  for (const entry of store.getters.getHistoryCacheSorted) {
+  for (const entry of toRaw(store.getters.getHistoryCacheSorted)) {
     if (entry.authorThumbnail && entry.authorId && !avatars.has(entry.authorId)) avatars.set(entry.authorId, entry.authorThumbnail)
   }
   return avatars
@@ -268,21 +269,34 @@ function channelRow(summary) {
   }
 }
 
-const rows = computed(() => {
-  const groupIcons = new Map(store.getters.getSubscriptionGroupList.map(group => [group.id, getGroupIconProp(group.icon) ?? ['fas', 'layer-group']]))
+const sortedBreakdown = computed(() => {
   const summaries = shownView.value === 'groups' ? groupSummaries.value : channelSummaries.value
-  const maximum = Math.max(...summaries.map(summary => summary.seconds), 1)
+  let maximum = 1
+  for (const summary of summaries) {
+    if (summary.seconds > maximum) maximum = summary.seconds
+  }
   const compare = {
     time: (a, b) => b.seconds - a.seconds,
     videos: (a, b) => b.videos - a.videos || b.seconds - a.seconds,
     completion: (a, b) => completionRate(b) - completionRate(a) || b.seconds - a.seconds,
   }[selectedSort.value]
+  return { sorted: summaries.toSorted(compare), maximum }
+})
 
-  return summaries.toSorted(compare).map(summary => {
-    const details = shownView.value === 'groups'
+const rows = computed(() => sortedBreakdown.value.sorted)
+
+const shownRows = computed(() => {
+  const { sorted, maximum } = sortedBreakdown.value
+  const visibleSummaries = showAll.value ? sorted : sorted.slice(0, COLLAPSED_ROWS)
+  const isGroups = shownView.value === 'groups'
+  const groupIcons = isGroups
+    ? new Map(store.getters.getSubscriptionGroupList.map(group => [group.id, getGroupIconProp(group.icon) ?? ['fas', 'layer-group']]))
+    : null
+  return visibleSummaries.map(summary => {
+    const details = isGroups
       ? { to: null, groupId: summary.id, icon: groupIcons.get(summary.id), name: summary.name }
       : channelRow(summary)
-    const meta = shownView.value === 'groups'
+    const meta = isGroups
       ? `${t('Stats.Channel count', { count: summary.channels }, summary.channels)} · ${formatMeta(summary)}`
       : formatMeta(summary)
     return {
@@ -295,13 +309,12 @@ const rows = computed(() => {
   })
 })
 
-const shownRows = computed(() => showAll.value ? rows.value : rows.value.slice(0, COLLAPSED_ROWS))
-
 watch(shownView, () => { showAll.value = false })
 
 const missingAvatarIds = computed(() => showAvatars.value && shownView.value === 'channels'
   ? shownRows.value.filter(row => row.loadAvatar).map(row => row.id)
   : [])
+const missingAvatarIdSet = computed(() => new Set(missingAvatarIds.value))
 // Channels whose lookup ran without an avatar, so that other avatars arriving don't retry them
 const unavailableAvatarIds = new Set()
 const pendingAvatarIds = new Set()
@@ -313,11 +326,11 @@ watch(() => missingAvatarIds.value.join('\n'), () => {
     if (pendingAvatarIds.has(id) || unavailableAvatarIds.has(id)) continue
     pendingAvatarIds.add(id)
     // A queued lookup is dropped when its row isn't shown anymore once its turn comes.
-    fetchChannelInfo(id, backendOptions, { throttle: true, isWanted: () => !unmounted && missingAvatarIds.value.includes(id) })
+    fetchChannelInfo(id, backendOptions, { throttle: true, isWanted: () => !unmounted && missingAvatarIdSet.value.has(id) })
       .then(info => {
         pendingAvatarIds.delete(id)
         // Still shown without an avatar, so the lookup ran instead of being dropped
-        if (!info?.thumbnail && missingAvatarIds.value.includes(id)) unavailableAvatarIds.add(id)
+        if (!info?.thumbnail && missingAvatarIdSet.value.has(id)) unavailableAvatarIds.add(id)
         // A channel without an avatar can still have the name the row lacks
         if (info) loadedChannels.set(id, info)
       })

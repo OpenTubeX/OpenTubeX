@@ -84,6 +84,7 @@ function startStartupReads() {
     IpcChannels.DB_HISTORY,
     IpcChannels.DB_PLAYLISTS,
     IpcChannels.DB_SUBSCRIPTION_CACHE,
+    IpcChannels.DB_SEARCH_HISTORY,
   ]) {
     startupReads.set(channel, invokeDatastore(channel, { action: DBActions.GENERAL.FIND }))
   }

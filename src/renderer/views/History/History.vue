@@ -397,7 +397,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, toRaw, useId, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLibrarySearchRoute } from '../../composables/useLibrarySearchRoute'
 
@@ -448,7 +448,7 @@ const hasBrowseFilters = computed(() => !!(fromDate.value || toDate.value || cha
 const hasFilters = computed(() => hasBrowseFilters.value || query.value.trim().length > 0)
 const invalidDateRange = computed(() => !!(fromDate.value && toDate.value && fromDate.value > toDate.value))
 const isSearching = ref(false)
-const activeData = ref([])
+const activeData = shallowRef([])
 const historyContent = useTemplateRef('historyContent')
 const historyHeading = useTemplateRef('historyHeading')
 const historyCleanupPeriod = ref('30')

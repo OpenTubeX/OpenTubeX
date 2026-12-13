@@ -290,6 +290,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtTranslationButton from '../FtTranslationButton/FtTranslationButton.vue'
 import { useHideSubscriptionFeedType } from '../../composables/useHideSubscriptionFeedType'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 
 import store from '../../store/index'
@@ -371,14 +372,23 @@ const hiddenVideoReason = computed(() => {
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
 
+const isPostNewInSubscriptionFeed = computed(() => {
+  return isSubscriptionEntryNew(
+    props.data,
+    store.getters.getSubscriptionSeenPostsById,
+    store.getters.getActiveDataScope,
+    'postId'
+  )
+})
+
 const showNewSubscriptionFeedIndicator = computed(() => {
   return store.getters.getShowNewSubscriptionFeedIndicators &&
-    props.data.isNewInSubscriptionFeed === true &&
+    isPostNewInSubscriptionFeed.value &&
     props.data.hideNewSubscriptionFeedIndicator !== true
 })
 
 const showMarkAsSeen = computed(() => {
-  return props.data.isNewInSubscriptionFeed === true &&
+  return isPostNewInSubscriptionFeed.value &&
     (props.data.isInNewSubscriptionFeed === true || showNewSubscriptionFeedIndicator.value)
 })
 

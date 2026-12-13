@@ -205,6 +205,8 @@ const state = {
   ],
 }
 
+const raw = value => typeof toRaw === 'function' ? toRaw(value) : value
+
 const getters = {
   getPlaylistsReady: (state) => state.playlistsReady,
   getAllPlaylists: (state) => state.playlists,
@@ -213,8 +215,13 @@ const getters = {
   // it: deriving it made one playlist edit rescan every saved video and
   // invalidate the answer for all of them at once.
   getPlaylistVideoCounts: (state) => state.playlistVideoCounts,
-  getPlaylist: (state) => (playlistId) => {
-    return state.playlists.find(playlist => playlist._id === playlistId)
+  getPlaylistsById: (state) => {
+    const map = new Map()
+    for (const playlist of state.playlists) map.set(playlist._id, playlist)
+    return map
+  },
+  getPlaylist: (_state, getters) => (playlistId) => {
+    return getters.getPlaylistsById.get(playlistId)
   },
   /** @returns {string | null} */
   getActiveQuickBookmarkTargetPlaylistId(state, _getters, _rootState, rootGetters) {
@@ -223,19 +230,24 @@ const getters = {
       ? rootGetters.getQuickBookmarkTargetPlaylistId
       : state.scopedQuickBookmarkTarget
   },
-  getQuickBookmarkPlaylist(state, getters) {
+  getQuickBookmarkPlaylist(_state, getters) {
     const playlistId = getters.getActiveQuickBookmarkTargetPlaylistId
 
     if (!playlistId) {
       return undefined
     }
 
-    return state.playlists.find((playlist) => playlist._id === playlistId)
+    return getters.getPlaylistsById.get(playlistId)
   },
   // Share one index across all mounted cards and watch tabs. Each consumer
   // previously scanned the entire target playlist for its own video.
   getQuickBookmarkVideoIds(_state, getters) {
-    return new Set(getters.getQuickBookmarkPlaylist?.videos.map(video => video.videoId))
+    const playlist = getters.getQuickBookmarkPlaylist
+    const videos = playlist ? raw(playlist.videos) : null
+    if (!videos?.length) return new Set()
+    const ids = new Set()
+    for (let i = 0; i < videos.length; i++) ids.add(videos[i].videoId)
+    return ids
   },
   getQuickBookmarkIcon(state, getters) {
     const icon = getQuickBookmarkIconValue(getters.getQuickBookmarkPlaylist)
@@ -870,10 +882,11 @@ const mutations = {
     } else {
       const foundPlaylist = state.playlists[i]
       // Playback timestamps and metadata edits leave membership unchanged.
-      // Recount only when the update actually replaces the video list.
+      // Recount only when the update actually replaces the video list, and
+      // mutate in place so array-level watchers do not rebuild for metadata edits.
       const replacesVideos = Object.hasOwn(updatedPlaylist, 'videos')
       if (replacesVideos) decrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
-      state.playlists.splice(i, 1, Object.assign(foundPlaylist, updatedPlaylist))
+      Object.assign(foundPlaylist, updatedPlaylist)
       if (replacesVideos) incrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
     }
   },

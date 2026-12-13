@@ -1119,6 +1119,9 @@ export function getVideoParamsFromUrl(url) {
   return extractors.reduce((a, c) => a || c(), null) || paramsObject
 }
 
+const FIRST_LETTER_REGEX = /[\p{L}]/u
+const DISTRACTION_FREE_REGEX_CACHE = new Map()
+
 /**
  * This will match sequences of upper case characters and convert them into title cased words.
  * This will also match excessive strings of punctionation and convert them to one representative character
@@ -1127,20 +1130,19 @@ export function getVideoParamsFromUrl(url) {
  * @returns {string} the title with upper case characters removed and punctuation normalized
  */
 export function toDistractionFreeTitle(title, minUpperCase = 3) {
-  const firstValidCharIndex = (word) => {
-    const reg = /[\p{L}]/u
-    return word.search(reg)
-  }
-
   const capitalizedWord = (word) => {
-    const chars = word.split('')
-    const index = firstValidCharIndex(word)
+    const index = word.search(FIRST_LETTER_REGEX)
     if (index === -1) return word
+    const chars = word.split('')
     chars[index] = chars[index].toUpperCase()
     return chars.join('')
   }
 
-  const reg = RegExp(`[\\p{Lu}']{${minUpperCase},}`, 'ug')
+  let reg = DISTRACTION_FREE_REGEX_CACHE.get(minUpperCase)
+  if (!reg) {
+    reg = RegExp(`[\\p{Lu}']{${minUpperCase},}`, 'ug')
+    DISTRACTION_FREE_REGEX_CACHE.set(minUpperCase, reg)
+  }
   return title
     .replaceAll(/!{2,}/g, '!')
     .replaceAll(/[!?]{2,}/g, '?')

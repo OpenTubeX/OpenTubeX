@@ -1,3 +1,5 @@
+import { toRaw } from 'vue'
+
 /**
  * How many playlists each video id appears in.
  *
@@ -18,11 +20,13 @@
  * @param {{ videoId?: string }[] | null | undefined} videos
  */
 export function incrementPlaylistVideoCounts(counts, videos) {
-  if (!Array.isArray(videos)) {
+  const rawVideos = toRaw(videos)
+  if (!Array.isArray(rawVideos)) {
     return
   }
 
-  for (const { videoId } of videos) {
+  for (let i = 0; i < rawVideos.length; i++) {
+    const videoId = rawVideos[i].videoId
     if (videoId == null) {
       continue
     }
@@ -36,11 +40,13 @@ export function incrementPlaylistVideoCounts(counts, videos) {
  * @param {{ videoId?: string }[] | null | undefined} videos
  */
 export function decrementPlaylistVideoCounts(counts, videos) {
-  if (!Array.isArray(videos)) {
+  const rawVideos = toRaw(videos)
+  if (!Array.isArray(rawVideos)) {
     return
   }
 
-  for (const { videoId } of videos) {
+  for (let i = 0; i < rawVideos.length; i++) {
+    const videoId = rawVideos[i].videoId
     const count = counts.get(videoId)
 
     if (count === undefined) {
@@ -65,11 +71,12 @@ export function decrementPlaylistVideoCounts(counts, videos) {
 export function resetPlaylistVideoCounts(counts, playlists) {
   counts.clear()
 
-  if (!Array.isArray(playlists)) {
+  const rawPlaylists = toRaw(playlists)
+  if (!Array.isArray(rawPlaylists)) {
     return
   }
 
-  for (const playlist of playlists) {
-    incrementPlaylistVideoCounts(counts, playlist.videos)
+  for (let i = 0; i < rawPlaylists.length; i++) {
+    incrementPlaylistVideoCounts(counts, rawPlaylists[i].videos)
   }
 }

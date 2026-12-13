@@ -47,18 +47,30 @@ function isVisible(video) {
 // The learning inputs and the contexts that identify a cached feed depend only
 // on the store. They outlive Home, so returning to it reuses them instead of
 // scanning and serializing the library again on every visit.
-const history = computed(() => store.getters.getHistoryCacheSorted)
+const history = computed(() => {
+  store.state?.history?.historyEntriesRevision // eslint-disable-line no-unused-expressions
+  return toRaw(store.getters.getHistoryCacheSorted)
+})
 const eligibleHistory = computed(() => getRecommendationLearningEntries(history.value, isVisible))
-const favorites = computed(() => getRecommendationLearningEntries(store.getters.getPlaylist('favorites')?.videos ?? [], isVisible, 500))
+const favorites = computed(() => getRecommendationLearningEntries(toRaw(store.getters.getPlaylist('favorites')?.videos) ?? [], isVisible, 500))
 const saved = computed(() => getRecommendationLearningEntries(savedPlaylistVideos(), isVisible, 500))
 function * savedPlaylistVideos() {
   for (const playlist of store.getters.getAllPlaylists) {
-    if (playlist._id !== 'favorites') yield * playlist.videos
+    if (playlist._id !== 'favorites') yield * toRaw(playlist.videos)
   }
 }
 // Saved videos stay learning inputs; this only keeps their cards off Home.
-const quickSavedIds = computed(() => new Set(['favorites', 'watchLater']
-  .flatMap(id => store.getters.getPlaylist(id)?.videos.map(video => video.videoId) ?? [])))
+const quickSavedIds = computed(() => {
+  const ids = new Set()
+  for (const playlistId of ['favorites', 'watchLater']) {
+    // Playlists replace their video lists, so reading the list tracks it
+    // without a proxy per video. Its length also notices edits in place.
+    const videos = store.getters.getPlaylist(playlistId)?.videos
+    if (!videos?.length) continue
+    for (const video of toRaw(videos)) ids.add(video.videoId)
+  }
+  return ids
+})
 function isSavedHidden(videoId) {
   switch (store.getters.getHideSavedRecommendations) {
     case 'favoritesAndWatchLater': return quickSavedIds.value.has(videoId)
@@ -281,11 +293,12 @@ export function useHomeRecommendations(visible) {
     if (!learned || generation !== requestGeneration) return
     if (!learned.channels.length) learned.channels = subscriptions.value.slice(0, 3)
     const subscriptionIds = new Set(subscriptions.value)
-    candidates = mergeRecommendationCandidates([...candidates, ...Object.entries(store.getters.getVideoCache)
-      .filter(([id]) => subscriptionIds.has(id))
-      .toSorted(([a], [b]) => (learned.channelWeights.get(b) ?? 0) - (learned.channelWeights.get(a) ?? 0))
+    const rawVideoCache = toRaw(store.state?.subscriptionCache?.videoCache ?? store.getters.getVideoCache)
+    candidates = mergeRecommendationCandidates([...candidates, ...Object.keys(rawVideoCache)
+      .filter(id => subscriptionIds.has(id))
+      .toSorted((a, b) => (learned.channelWeights.get(b) ?? 0) - (learned.channelWeights.get(a) ?? 0))
       .slice(0, 12)
-      .flatMap(([id, entry]) => (entry?.videos ?? []).slice(0, 30).map(video => ({
+      .flatMap(id => (toRaw(rawVideoCache[id]?.videos) ?? []).slice(0, 30).map(video => ({
         ...video,
         recommendationSources: [{ type: 'subscription', id }],
       })))])
@@ -432,11 +445,24 @@ export function useHomeRecommendations(visible) {
     await rerank(null, ranked.value)
     if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
   }
+  // Saving or removing videos that Home doesn't show changes nothing, so this
+  // tracks only the shown videos instead of every count of every playlist.
   watch(() => {
     const scope = store.getters.getHideSavedRecommendations
-    if (scope === 'favoritesAndWatchLater') return [scope, quickSavedIds.value]
-    return [scope, scope === 'allPlaylists' ? store.getters.getPlaylistVideoCounts : null]
-  }, ([scope], [previousScope]) => scope === previousScope ? backfillSaved() : updateRanking(), { deep: 2 })
+    if (scope === 'off') return scope
+    const shown = ranked.value
+    let hiddenIds = ''
+    for (let i = 0; i < shown.length; i++) {
+      const videoId = shown[i].videoId
+      if (isSavedHidden(videoId)) hiddenIds += `,${videoId}`
+    }
+    return `${scope}:${hiddenIds}`
+  }, (next, previous) => {
+    const nextScope = next.split(':')[0]
+    const prevScope = previous?.split(':')[0]
+    if (nextScope === prevScope) backfillSaved()
+    else updateRanking()
+  })
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
   onBeforeUnmount(cancelRequest)
