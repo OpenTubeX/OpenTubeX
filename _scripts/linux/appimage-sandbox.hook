@@ -23,8 +23,17 @@ _opentubex_userns_blocked() {
 	fi
 
 	# Elsewhere, try what Chromium does: a user namespace inside another one.
-	command -v unshare >/dev/null 2>&1 || return 1
-	! unshare --user --map-root-user unshare --user true >/dev/null 2>&1
+	if command -v unshare >/dev/null 2>&1; then
+		! unshare --user --map-root-user unshare --user true >/dev/null 2>&1
+		return
+	fi
+
+	# Without unshare, fall back to the settings that turn them off.
+	_clone=
+	_max=
+	read -r _clone 2>/dev/null < /proc/sys/kernel/unprivileged_userns_clone || :
+	read -r _max 2>/dev/null < /proc/sys/user/max_user_namespaces || :
+	[ "$_clone" = 0 ] || [ "$_max" = 0 ]
 }
 
 if [ -z "$ELECTRON_DISABLE_SANDBOX" ] && _opentubex_userns_blocked; then
