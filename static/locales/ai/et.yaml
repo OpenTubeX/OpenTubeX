@@ -1860,7 +1860,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näita DeArrow märki alati
     Segment Categories: Segmendikategooriad
-    Segment Categories Description: "Vali iga segmendiliigi jaoks, kas see jäetakse automaatselt vahele, kas enne küsitakse või märgitakse see ainult otsinguribal, ning selle värv."
+    Segment Categories Description: "Vali iga segmendiliigi jaoks, kas see jäetakse automaatselt vahele, kas enne küsitakse või märgitakse see ainult kerimisribal, ning selle värv."
     Color Palette: "Värvipalett"
     Color Palettes:
       Standard: "Standardne"

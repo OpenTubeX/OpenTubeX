@@ -1956,7 +1956,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Amosar sempre a insignia de DeArrow
     Segment Categories: Categorías de segmentos
-    Segment Categories Description: "Escolle para cada tipo de segmento se se salta automaticamente, se se pregunta antes ou se só se marca na barra da busca, e a súa cor."
+    Segment Categories Description: "Escolle para cada tipo de segmento se se salta automaticamente, se se pregunta antes ou se só se marca na barra de progreso, e a súa cor."
     Color Palette: "Paleta de cores"
     Color Palettes:
       Standard: "Estándar"

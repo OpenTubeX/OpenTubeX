@@ -1929,7 +1929,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostrar sempre o distintivo do DeArrow
     Segment Categories: Categorias de segmentos
-    Segment Categories Description: "Escolha para cada tipo de segmento se é pulado automaticamente, se é perguntado primeiro ou se é apenas marcado na barra de busca, e a respetiva cor."
+    Segment Categories Description: "Escolha para cada tipo de segmento se é pulado automaticamente, se é perguntado primeiro ou se é apenas marcado na barra de progresso, e a respetiva cor."
     Color Palette: "Paleta de cores"
     Color Palettes:
       Standard: "Padrão"

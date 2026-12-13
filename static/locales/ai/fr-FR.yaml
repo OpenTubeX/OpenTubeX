@@ -1902,7 +1902,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Toujours afficher le badge DeArrow
     Segment Categories: Catégories de segments
-    Segment Categories Description: "Choisissez pour chaque type de segment s’il doit être ignoré automatiquement, s’il faut d’abord demander ou seulement le marquer dans la barre de recherche, ainsi que sa couleur."
+    Segment Categories Description: "Choisissez pour chaque type de segment s’il doit être ignoré automatiquement, s’il faut d’abord demander ou seulement le marquer dans la barre de progression, ainsi que sa couleur."
     Color Palette: "Palette de couleurs"
     Color Palettes:
       Standard: "Standard"

@@ -1882,7 +1882,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sempre mostrar selo do DeArrow
     Segment Categories: Categorias de segmentos
-    Segment Categories Description: "Escolha para cada tipo de segmento se ele será pulado automaticamente, se você será perguntado antes ou se ele só será marcado na barra de busca, e a cor dele."
+    Segment Categories Description: "Escolha para cada tipo de segmento se ele será pulado automaticamente, se você será perguntado antes ou se ele só será marcado na barra de progresso, e a cor dele."
     Color Palette: "Paleta de cores"
     Color Palettes:
       Standard: "Padrão"

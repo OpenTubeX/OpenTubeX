@@ -1935,7 +1935,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sýna alltaf DeArrow-merki
     Segment Categories: Flokkar búta
-    Segment Categories Description: "Veldu fyrir hverja tegund búta hvort honum sé sleppt sjálfkrafa, spurt fyrst eða hann aðeins merktur í leitarstikunni, og lit hans."
+    Segment Categories Description: "Veldu fyrir hverja tegund búta hvort honum sé sleppt sjálfkrafa, spurt fyrst eða hann aðeins merktur á framvindustikunni, og lit hans."
     Color Palette: "Litaspjald"
     Color Palettes:
       Standard: "Staðlað"

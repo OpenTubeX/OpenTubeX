@@ -1934,7 +1934,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Πάντα εμφάνιση σήματος DeArrow
     Segment Categories: Κατηγορίες τμημάτων
-    Segment Categories Description: "Επιλέξτε για κάθε είδος τμήματος αν θα παραλείπεται αυτόματα, αν θα ερωτάστε πρώτα ή αν θα επισημαίνεται μόνο στη γραμμή αναζήτησης, καθώς και το χρώμα του."
+    Segment Categories Description: "Επιλέξτε για κάθε είδος τμήματος αν θα παραλείπεται αυτόματα, αν θα ερωτάστε πρώτα ή αν θα επισημαίνεται μόνο στη γραμμή προόδου, καθώς και το χρώμα του."
     Color Palette: "Παλέτα χρωμάτων"
     Color Palettes:
       Standard: "Τυπική"

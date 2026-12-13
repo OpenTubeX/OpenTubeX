@@ -1931,7 +1931,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
     Segment Categories: Segmenttiluokat
-    Segment Categories Description: "Valitse jokaiselle segmenttityypille, ohitetaanko se automaattisesti, kysytäänkö ensin vai merkitäänkö se vain hakupalkkiin, sekä sen väri."
+    Segment Categories Description: "Valitse jokaiselle segmenttityypille, ohitetaanko se automaattisesti, kysytäänkö ensin vai merkitäänkö se vain edistymispalkkiin, sekä sen väri."
     Color Palette: "Väripaletti"
     Color Palettes:
       Standard: "Vakio"

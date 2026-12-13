@@ -2098,7 +2098,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis alltid DeArrow-merke
     Segment Categories: Segmentkategoriar
-    Segment Categories Description: "Vel for kvar type segment om det skal hoppast over automatisk, om du skal spørjast først eller om det berre skal merkast i søkefeltet, og kva farge det skal ha."
+    Segment Categories Description: "Vel for kvar type segment om det skal hoppast over automatisk, om du skal spørjast først eller om det berre skal merkast i tidslinja, og kva farge det skal ha."
     Color Palette: "Fargepalett"
     Color Palettes:
       Standard: "Standard"

@@ -1929,7 +1929,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 始终显示 DeArrow 标记
     Segment Categories: 片段类别
-    Segment Categories Description: "为每种片段选择是自动跳过、先询问还是仅在查找栏中标记，以及它的颜色。"
+    Segment Categories Description: "为每种片段选择是自动跳过、先询问还是仅在进度条中标记，以及它的颜色。"
     Color Palette: "调色板"
     Color Palettes:
       Standard: "标准"

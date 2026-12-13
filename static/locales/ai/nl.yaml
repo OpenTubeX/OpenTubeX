@@ -1960,7 +1960,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-badge altijd tonen
     Segment Categories: Segmentcategorieën
-    Segment Categories Description: "Kies voor elk soort segment of het automatisch wordt overgeslagen, of er eerst wordt gevraagd of dat het alleen in de zoekbalk wordt gemarkeerd, en de kleur ervan."
+    Segment Categories Description: "Kies voor elk soort segment of het automatisch wordt overgeslagen, of er eerst wordt gevraagd of dat het alleen in de voortgangsbalk wordt gemarkeerd, en de kleur ervan."
     Color Palette: "Kleurenpalet"
     Color Palettes:
       Standard: "Standaard"

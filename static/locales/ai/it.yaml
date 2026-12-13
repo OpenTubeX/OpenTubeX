@@ -1929,7 +1929,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre il badge DeArrow
     Segment Categories: Categorie dei segmenti
-    Segment Categories Description: "Scegli per ogni tipo di segmento se saltarlo automaticamente, chiedere prima o solo contrassegnarlo nella barra di scorrimento, e il suo colore."
+    Segment Categories Description: "Scegli per ogni tipo di segmento se saltarlo automaticamente, chiedere prima o solo contrassegnarlo nella barra di avanzamento, e il suo colore."
     Color Palette: "Tavolozza dei colori"
     Color Palettes:
       Standard: "Standard"

@@ -1929,7 +1929,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-jelvény mindig látható
     Segment Categories: Szegmenskategóriák
-    Segment Categories Description: "Válassza ki minden szegmenstípushoz, hogy automatikusan kihagyja-e, előbb rákérdezzen-e, vagy csak megjelölje a keresősávban, valamint a színét."
+    Segment Categories Description: "Válassza ki minden szegmenstípushoz, hogy automatikusan kihagyja-e, előbb rákérdezzen-e, vagy csak megjelölje a tekerősávon, valamint a színét."
     Color Palette: "Színpaletta"
     Color Palettes:
       Standard: "Alap"

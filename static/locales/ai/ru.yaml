@@ -1890,7 +1890,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Всегда показывать значок DeArrow
     Segment Categories: Категории сегментов
-    Segment Categories Description: "Выберите для каждого вида сегментов, пропускать ли его автоматически, сначала спрашивать или только отмечать на шкале воспроизведения, а также его цвет."
+    Segment Categories Description: "Выберите для каждого вида сегментов, пропускать ли его автоматически, сначала спрашивать или только отмечать на полосе перемотки, а также его цвет."
     Color Palette: "Цветовая палитра"
     Color Palettes:
       Standard: "Стандартная"

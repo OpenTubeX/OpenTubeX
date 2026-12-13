@@ -1929,7 +1929,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Завжди показувати значок DeArrow
     Segment Categories: Категорії сегментів
-    Segment Categories Description: "Виберіть для кожного виду сегментів, чи пропускати його автоматично, спочатку запитувати чи лише позначати на панелі прокрутки, а також його колір."
+    Segment Categories Description: "Виберіть для кожного виду сегментів, чи пропускати його автоматично, спочатку запитувати чи лише позначати на смузі перемотування, а також його колір."
     Color Palette: "Палітра кольорів"
     Color Palettes:
       Standard: "Стандартна"

@@ -1929,7 +1929,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vždy zobrazovat štítek DeArrow
     Segment Categories: Kategorie segmentů
-    Segment Categories Description: "Zvolte pro každý druh segmentu, zda se má přeskočit automaticky, nejprve se zeptat, nebo jen označit v liště, a jeho barvu."
+    Segment Categories Description: "Zvolte pro každý druh segmentu, zda se má přeskočit automaticky, nejprve se zeptat, nebo jen označit na posuvníku, a jeho barvu."
     Color Palette: "Barevná paleta"
     Color Palettes:
       Standard: "Standardní"

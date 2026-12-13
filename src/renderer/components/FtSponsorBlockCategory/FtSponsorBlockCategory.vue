@@ -12,18 +12,21 @@
         :style="tileStyle"
       />
     </template>
-    <FtSelect
-      hide-label
-      :placeholder="t('Settings.SponsorBlock Settings.Skip Options.Skip Option')"
-      :value="sponsorBlockValues.skip"
-      :setting-key="settingKey"
-      :is-changed="isValueChanged('skip')"
-      :select-names="skipNames"
-      :select-values="selectableSkipValues"
-      :option-icons="skipIcons"
-      @change="updateSkipOption"
-      @reset="resetValue('skip')"
-    />
+    <template #default="{ titleId }">
+      <FtSelect
+        hide-label
+        :describe-by-id="titleId"
+        :placeholder="t('Settings.SponsorBlock Settings.Skip Options.Skip Option')"
+        :value="sponsorBlockValues.skip"
+        :setting-key="settingKey"
+        :is-changed="isValueChanged('skip')"
+        :select-names="skipNames"
+        :select-values="selectableSkipValues"
+        :option-icons="skipIcons"
+        @change="updateSkipOption"
+        @reset="resetValue('skip')"
+      />
+    </template>
     <template #details>
       <div class="categoryColors">
         <div
@@ -228,12 +231,13 @@ const customSwatchStyle = computed(() => {
 const tile = useTemplateRef('tile')
 const presetHex = ref('#000000')
 function readPresetHex() {
-  if (presetColor.value !== null && tile.value) {
+  // While a draft shows, the tile has its color instead of the preset's.
+  if (presetColor.value !== null && draftColor.value === null && tile.value) {
     presetHex.value = resolveColorProperty(tile.value, '--primary-color') ?? '#000000'
   }
 }
 onMounted(readPresetHex)
-watch(presetColor, readPresetHex, { flush: 'post' })
+watch([presetColor, draftColor], readPresetHex, { flush: 'post' })
 
 const startColor = computed(() => (
   customColorSelected.value ? sponsorBlockValues.value.color : presetHex.value

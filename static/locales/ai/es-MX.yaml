@@ -2114,7 +2114,7 @@ Settings:
     Skip Options:
       Skip Option: Omitir opción
       Auto Skip: Salto automático
-      Show In Seek Bar: Mostrar en la barra de búsqueda
+      Show In Seek Bar: Mostrar en la barra de progreso
       Prompt To Skip: Solicitar que se omita
       Do Nothing: No hacer nada
     Category Color: Color de categoría
@@ -2122,7 +2122,7 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostrar siempre la insignia de DeArrow
     Segment Categories: Categorías de segmentos
-    Segment Categories Description: "Elige para cada tipo de segmento si se salta automáticamente, si se pregunta antes o si solo se marca en la barra de búsqueda, y su color."
+    Segment Categories Description: "Elige para cada tipo de segmento si se salta automáticamente, si se pregunta antes o si solo se marca en la barra de progreso, y su color."
     Color Palette: "Paleta de colores"
     Color Palettes:
       Standard: "Estándar"
