@@ -3136,7 +3136,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Kvar omsetjing er ein førespurnad til YouTube. Automatisk omsetjing sender mange fleire av dei, noko som gjer det meir sannsynleg at YouTube mellombels avgrensar førespurnader frå sambandet ditt."
     Invidious Instance Credentials: 'Berre naudsynt dersom instansen ber om brukarnamn og passord. Dei vert berre lagra på denne eininga og berre sende til denne instansen.'
-    Reply Notifications: "OpenTubeX sjekkar kommentarane du overvakar for nye svar. OpenTubeX varslar deg òg når ein skapar gjev ein av kommentarane dine eit hjarte. Ein kommentar blir overvaka til det har gått 30 dagar utan nye svar, hjarte eller at du opnar han. Opptil 50 kommentarar blir overvaka, så om du overvakar fleire, sluttar OpenTubeX å overvake dei som har vore inaktive lengst. Overvak kva kommentar som helst med bjølleknappen ved sida av."
+    Reply Notifications: "OpenTubeX sjekkar kommentarane du overvakar for nye svar. OpenTubeX varslar deg òg når ein skapar gjev ein av kommentarane dine eit hjarte, eller når ein av dei når 1, 10, 100 eller fleire likarklikk. Ein kommentar blir overvaka til det har gått 30 dagar utan nye svar, hjarte, likarklikk eller at du opnar han. Opptil 50 kommentarar blir overvaka, så om du overvakar fleire, sluttar OpenTubeX å overvake dei som har vore inaktive lengst. Overvak kva kommentar som helst med bjølleknappen ved sida av."
     Built-in Streams: |
       Automatisk spelar dei fleste videoane via visionOS-klienten til YouTube, som startar raskare og støttar automatisk kvalitet. Direktesendingar og videoar han ikkje kan spela av, brukar SABR.
       Berre SABR brukar alltid nettklienten til YouTube, som startar seinare og ikkje har automatisk kvalitet.
@@ -3942,6 +3942,7 @@ YouTube Account:
   Playlist Update Failed: "Klarte ikkje å oppdatere {playlistName} på YouTube: {error}"
   "{author} replied to your comment": "{author} svarte på kommentaren din"
   "{author} hearted your comment": "{author} gav kommentaren din eit hjarte"
+  Your comment got {count} likes: "Kommentaren din fekk {count} likarklikk | Kommentaren din fekk {count} likarklikk"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Søk på Twitch"

@@ -2760,7 +2760,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Iga tõlge on päring YouTube'ile. Automaatne tõlkimine saadab neid palju rohkem, mistõttu on tõenäolisem, et YouTube piirab ajutiselt sinu ühenduse päringuid."
     Invidious Instance Credentials: 'Vajalik ainult siis, kui instants küsib kasutajanime ja parooli. Need salvestatakse ainult selles seadmes ja saadetakse ainult sellele instantsile.'
-    Reply Notifications: "OpenTubeX kontrollib sinu jälgitavaid kommentaare uute vastuste suhtes. Samuti annab see teada, kui autor annab mõnele sinu kommentaarile südame. Kommentaari jälgitakse seni, kuni möödub 30 päeva ilma uute vastuste, südamete või sinu avamiseta. Korraga saab jälgida kuni 50 kommentaari, nii et uute jälgimisel lõpetatakse kõige kauem tegevuseta olnud kommentaaride jälgimine. Jälgi mis tahes kommentaari selle kõrval oleva kellanupuga."
+    Reply Notifications: "OpenTubeX kontrollib sinu jälgitavaid kommentaare uute vastuste suhtes. Samuti annab see teada, kui autor annab mõnele sinu kommentaarile südame või kui mõni neist jõuab 1, 10, 100 või enama meeldimiseni. Kommentaari jälgitakse seni, kuni möödub 30 päeva ilma uute vastuste, südamete, meeldimiste või sinu avamiseta. Korraga saab jälgida kuni 50 kommentaari, nii et uute jälgimisel lõpetatakse kõige kauem tegevuseta olnud kommentaaride jälgimine. Jälgi mis tahes kommentaari selle kõrval oleva kellanupuga."
     Built-in Streams: |
       Automaatne esitab enamikku videoid YouTube'i visionOS-i kliendi kaudu, mis käivitub kiiremini ja toetab automaatset kvaliteeti. Otseülekanded ja videod, mida see esitada ei saa, kasutavad SABR-i.
       Ainult SABR kasutab alati YouTube'i veebiklienti, mis käivitub aeglasemalt ja millel pole automaatset kvaliteeti.
@@ -3472,6 +3472,7 @@ YouTube Account:
   Recommendations Failed: "Sinu YouTube'i soovituste laadimine nurjus."
   "{author} replied to your comment": "{author} vastas sinu kommentaarile"
   "{author} hearted your comment": "{author} andis sinu kommentaarile südame"
+  Your comment got {count} likes: "Sinu kommentaar sai {count} meeldimise | Sinu kommentaar sai {count} meeldimist"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Otsi Twitchist"

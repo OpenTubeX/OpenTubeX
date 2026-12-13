@@ -2826,7 +2826,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
     Invidious Instance Credentials: '仅在实例要求用户名和密码时需要。它们只保存在此设备上，并且只发送到此实例。'
-    Reply Notifications: "OpenTubeX 会检查你关注的评论是否有新回复。创作者为你的评论点爱心时，也会通知你。评论会一直保持关注，直到 30 天内没有新回复、新爱心，你也没有打开过它。最多可同时关注 50 条评论，关注更多时，会取消关注最久没有动静的评论。使用评论旁边的铃铛按钮即可关注任意评论。"
+    Reply Notifications: "OpenTubeX 会检查你关注的评论是否有新回复。创作者为你的评论点爱心，或你的评论获得 1、10、100 个或更多赞时，也会通知你。评论会一直保持关注，直到 30 天内没有新回复、新爱心、新赞，你也没有打开过它。最多可同时关注 50 条评论，关注更多时，会取消关注最久没有动静的评论。使用评论旁边的铃铛按钮即可关注任意评论。"
     Built-in Streams: |
       自动模式通过 YouTube 的 visionOS 客户端播放大多数视频，启动更快并支持自动画质。直播和它无法播放的视频使用 SABR。
       仅 SABR 始终使用 YouTube 的网页客户端，启动较慢且没有自动画质。
@@ -3546,6 +3546,7 @@ YouTube Account:
   Recommendations Failed: "无法加载你的 YouTube 推荐。"
   "{author} replied to your comment": "{author} 回复了你的评论"
   "{author} hearted your comment": "{author} 为你的评论点了爱心"
+  Your comment got {count} likes: "你的评论获得了 {count} 个赞"
 Twitch Page:
   Twitch: "Twitch"
   Search: "搜索 Twitch"

@@ -33,10 +33,11 @@ const HANDLE_CHARACTERS = String.raw`\p{L}\p{M}\p{N}_\-·`
  * ends 30 days after it. Comments watched before activity counted lack it.
  *
  * `comments` lists the author's comments watched in the thread, the watched
- * one first, then the newest others, and whether the video's creator hearted
- * each, which is announced for the account's own comments. A comment watched
- * without its heart lacks `hearted` until its first check, and entries watched
- * before hearts were checked lack the list, which then holds the watched comment.
+ * one first, then the newest others, whether the video's creator hearted
+ * each, and the most likes each had, which are announced for the account's
+ * own comments. A comment watched without its heart or likes lacks `hearted`
+ * or `likes` until its first check, and entries watched before hearts were
+ * checked lack the list, which then holds the watched comment.
  *
  * Comments on a post have the post's ID as `videoId` and its channel as
  * `postAuthorId`, which loading them needs.
@@ -63,14 +64,17 @@ const HANDLE_CHARACTERS = String.raw`\p{L}\p{M}\p{N}_\-·`
  */
 
 /**
- * @typedef {{ id: string, hearted?: boolean }} WatchedComment `id` is the full ID, `threadId.replyId` for a reply
+ * @typedef {{ id: string, hearted?: boolean, likes?: number }} WatchedComment `id` is the full ID, `threadId.replyId` for a reply
  */
 
 /**
  * @typedef {{ id: string, authorId: string, author: string, text: string, parentId?: string }} CommentReply `parentId`
  *   is the full ID of the reply that YouTube nests it under, which it answers
- * @typedef {{ hearted: boolean, author: string, text: string }} CommentHeart `author` is the handle of the creator
- *   who hearted it, if known, and `text` the comment's
+ * @typedef {{ hearted: boolean, author: string, text: string, likes: number | null }} CommentHeart `author` is the
+ *   handle of the creator who hearted it, if known, `text` the comment's, and `likes` its like count, abbreviated
+ *   above 1,000 likes, or null when it cannot be read
+ * @typedef {Omit<CommentHeart, 'likes'> & { likeCount: string | null }} CommentHeartResponse what a response says
+ *   about a comment, with its like count as shown, such as "12" or "1.2K", " " without likes, and null when missing
  */
 
 /**
@@ -89,7 +93,8 @@ function isTrackedCommentThread(value) {
     Number.isInteger(value.replyCount) &&
     Array.isArray(value.seen) && value.seen.every(id => typeof id === 'string') &&
     (value.comments === undefined || (Array.isArray(value.comments) && value.comments.every(comment =>
-      typeof comment?.id === 'string' && (comment.hearted === undefined || typeof comment.hearted === 'boolean')))) &&
+      typeof comment?.id === 'string' && (comment.hearted === undefined || typeof comment.hearted === 'boolean') &&
+      (comment.likes === undefined || (Number.isInteger(comment.likes) && comment.likes >= 0))))) &&
     (value.text === undefined || typeof value.text === 'string') &&
     (value.videoTitle === undefined || typeof value.videoTitle === 'string') &&
     (value.postAuthorId === undefined || (typeof value.postAuthorId === 'string' && ID_PATTERN.test(value.postAuthorId)))
@@ -154,8 +159,10 @@ export function isSameWatchedComment(left, right) {
  *   postAuthorId?: string,
  *   replyCount?: number,
  *   seen?: string[],
- *   hearted?: boolean
- * }} comment `replyCount` and `seen` describe the replies it already has, `hearted` whether it is hearted, if known
+ *   hearted?: boolean,
+ *   likes?: number
+ * }} comment `replyCount` and `seen` describe the replies it already has, `hearted` whether it is hearted, and
+ *   `likes` its likes, if known
  * @param {number} [now]
  * @returns {TrackedCommentThread[]}
  */
@@ -193,13 +200,17 @@ export function trackComment(threads, comment, now = Date.now()) {
         ...(postAuthorId ? { postAuthorId } : {})
       }
   tracked.comments = addWatchedComment(existing ? getHeartComments(existing) : [], getWatchedCommentId(tracked),
-    { id: getWatchedCommentId(comment), ...(comment.hearted === undefined ? {} : { hearted: comment.hearted }) })
+    {
+      id: getWatchedCommentId(comment),
+      ...(comment.hearted === undefined ? {} : { hearted: comment.hearted }),
+      ...(comment.likes === undefined ? {} : { likes: comment.likes })
+    })
   return normalizeTrackedCommentThreads([tracked, ...others], now)
 }
 
 /**
- * Adds a comment to an entry's comments, keeping a heart state already known,
- * so watching it again does not announce an old heart.
+ * Adds a comment to an entry's comments, keeping a heart state and likes
+ * already known, so watching it again does not announce old ones.
  * @param {WatchedComment[]} comments
  * @param {string} watchedId the full ID of the watched comment, which stays first
  * @param {WatchedComment} added
@@ -207,7 +218,12 @@ export function trackComment(threads, comment, now = Date.now()) {
  */
 function addWatchedComment(comments, watchedId, added) {
   const known = comments.find(comment => comment.id === added.id)
-  const all = [...comments.filter(comment => comment !== known), known?.hearted === undefined ? added : { ...added, hearted: known.hearted }]
+  const kept = {
+    ...added,
+    ...(known?.hearted === undefined ? {} : { hearted: known.hearted }),
+    ...(known?.likes === undefined ? {} : { likes: known.likes })
+  }
+  const all = [...comments.filter(comment => comment !== known), kept]
   const watched = all.find(comment => comment.id === watchedId) ?? { id: watchedId }
   return [watched, ...all.filter(comment => comment !== watched).slice(1 - HEART_COMMENT_LIMIT)]
 }
@@ -301,18 +317,36 @@ export function findNewReplies(thread, replies, signedInId = '') {
 }
 
 /**
- * Which of a watched entry's comments got a new creator heart, to announce
- * only for the account's own comments, and not on the first check of a
- * comment watched without its heart, as it may be old.
+ * The like count to announce once a comment reaches it: 1, 10, 100, 1,000, and
+ * so on, or 0 without likes. YouTube abbreviates counts above 1,000, but
+ * shows these exactly.
+ * @param {number} likes
+ */
+export function getLikeMilestone(likes) {
+  return likes >= 1 ? 10 ** Math.floor(Math.log10(likes)) : 0
+}
+
+/**
+ * Which of a watched entry's comments got a new creator heart, or reached a
+ * new like milestone, to announce only for the account's own comments, and
+ * not on the first check of a comment watched without its heart or likes, as
+ * they may be old.
  * @param {TrackedCommentThread} thread
  * @param {Map<string, CommentHeart>} hearts by full comment ID, without the comments the responses lacked
- * @returns {{ announce: { id: string, heart: CommentHeart }[], active: boolean, comments: WatchedComment[] }}
- *   the hearts to announce, whether any is new and so counts as activity, also for others' comments, and the comments to save
+ * @returns {{
+ *   announce: { id: string, heart: CommentHeart }[],
+ *   likes: { id: string, likes: number, text: string }[],
+ *   active: boolean,
+ *   comments: WatchedComment[]
+ * }} the hearts and like milestones to announce, whether a heart or like is new and so counts as activity, also for
+ *   others' comments, and the comments to save
  */
 export function checkCommentHearts(thread, hearts) {
   const own = isOwnWatchedComment(thread)
   /** @type {{ id: string, heart: CommentHeart }[]} */
   const announce = []
+  /** @type {{ id: string, likes: number, text: string }[]} */
+  const likes = []
   let active = false
   const comments = getHeartComments(thread).map(comment => {
     const heart = hearts.get(comment.id)
@@ -322,9 +356,22 @@ export function checkCommentHearts(thread, hearts) {
       active = true
       if (own) announce.push({ id: comment.id, heart })
     }
-    return { ...comment, hearted: !!comment.hearted || heart.hearted }
+    // Each milestone is announced once, even if likes are taken back and given again.
+    // Any new like counts as activity, not only one that reaches a milestone.
+    const count = typeof heart.likes === 'number' ? heart.likes : null
+    if (count !== null && comment.likes !== undefined && count > comment.likes) {
+      active = true
+      if (own && getLikeMilestone(count) > getLikeMilestone(comment.likes)) {
+        likes.push({ id: comment.id, likes: getLikeMilestone(count), text: heart.text })
+      }
+    }
+    return {
+      ...comment,
+      hearted: !!comment.hearted || heart.hearted,
+      ...(count === null ? {} : { likes: Math.max(comment.likes ?? 0, count) })
+    }
   })
-  return { announce, active, comments }
+  return { announce, likes, active, comments }
 }
 
 /**
@@ -332,7 +379,7 @@ export function checkCommentHearts(thread, hearts) {
  * own ones that the responses so far lacked, except the watched comment,
  * which the first request links. Hearts on others' comments are not announced.
  * @param {TrackedCommentThread} thread
- * @param {Map<string, CommentHeart>} hearts by full comment ID, as found so far
+ * @param {Map<string, unknown>} hearts by full comment ID, as found so far
  * @returns {WatchedComment[]}
  */
 export function findCommentsToLink(thread, hearts) {
@@ -352,12 +399,12 @@ export function getWatchedCommentId({ threadId, commentId }) {
 }
 
 /**
- * Reads whether a comment is hearted from a comments response that includes
- * it, as one that links the comment does, also when it is a reply, and as
- * reply pages do for their replies.
+ * Reads whether a comment is hearted, and its likes, from a comments response
+ * that includes it, as one that links the comment does, also when it is a
+ * reply, and as reply pages do for their replies.
  * @param {any} response a YouTube comments response, as JSON
  * @param {string} commentId the full ID, `threadId.replyId` for a reply
- * @returns {CommentHeart | null} null without the comment
+ * @returns {CommentHeartResponse | null} null without the comment
  */
 export function findCommentHeart(response, commentId) {
   const mutations = response?.frameworkUpdates?.entityBatchUpdate?.mutations
@@ -374,7 +421,9 @@ export function findCommentHeart(response, commentId) {
   return {
     hearted: state.heartState === 'TOOLBAR_HEART_STATE_HEARTED',
     author: tooltip.match(new RegExp(`@[${HANDLE_CHARACTERS}.]*[${HANDLE_CHARACTERS}]`, 'u'))?.[0] ?? '',
-    text: cleanCommentText(text)
+    text: cleanCommentText(text),
+    // Without the viewer's like, which a signed-out request has none of anyway.
+    likeCount: typeof comment.toolbar?.likeCountNotliked === 'string' ? comment.toolbar.likeCountNotliked : null
   }
 }
 
@@ -409,20 +458,29 @@ export function getCommentWebUrl(id, commentId) {
   return url.toString()
 }
 
+const LIKES_PATTERN = /^[1-9]\d{0,15}$/
+
 /**
- * Where a reply or heart notification leads: the video or post, with the
- * reply or the hearted comment highlighted.
- * @param {unknown} kind `comment-reply` or `comment-heart`
+ * Where a reply, heart, or like notification leads: the video or post, with
+ * the reply, or the hearted or liked comment, highlighted. Like notifications
+ * also name their milestone, which makes each its own notification.
+ * @param {unknown} kind `comment-reply`, `comment-heart`, or `comment-like`
  * @param {unknown} videoId the video's or the post's ID
  * @param {unknown} commentId a reply's ID is `threadId.replyId`
+ * @param {unknown} [likes] the milestone of a like notification, as a string
  * @returns {import('./notificationHistory.js').NotificationHistoryTarget | null}
  */
-export function getCommentNotificationTarget(kind, videoId, commentId) {
+export function getCommentNotificationTarget(kind, videoId, commentId, likes = undefined) {
   const [threadId, ...rest] = typeof commentId === 'string' ? commentId.split('.') : []
-  if ((kind !== 'comment-reply' && kind !== 'comment-heart') || typeof videoId !== 'string' || !ID_PATTERN.test(videoId) ||
-    !threadId || !ID_PATTERN.test(threadId) || rest.length > 1 || (rest.length === 0 && kind === 'comment-reply') ||
-    !rest.every(id => ID_PATTERN.test(id))) return null
-  return { kind, path: getCommentPagePath(videoId), query: { commentId: /** @type {string} */ (commentId) } }
+  if ((kind !== 'comment-reply' && kind !== 'comment-heart' && kind !== 'comment-like') || typeof videoId !== 'string' ||
+    !ID_PATTERN.test(videoId) || !threadId || !ID_PATTERN.test(threadId) || rest.length > 1 ||
+    (rest.length === 0 && kind === 'comment-reply') || !rest.every(id => ID_PATTERN.test(id)) ||
+    (kind === 'comment-like') !== (typeof likes === 'string' && LIKES_PATTERN.test(likes))) return null
+  return {
+    kind,
+    path: getCommentPagePath(videoId),
+    query: { commentId: /** @type {string} */ (commentId), ...(kind === 'comment-like' ? { likes: /** @type {string} */ (likes) } : {}) }
+  }
 }
 
 /**

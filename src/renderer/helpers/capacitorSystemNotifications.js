@@ -7,6 +7,12 @@ import { getTwitchNotificationId, parseTwitchChannelLogin } from '../../twitchFo
 const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post: 'posts' }
 
 /**
+ * @param {string} kind
+ * @returns {kind is 'comment-reply' | 'comment-heart' | 'comment-like'}
+ */
+const isCommentKind = kind => kind === 'comment-reply' || kind === 'comment-heart' || kind === 'comment-like'
+
+/**
  * The ID of the system notification for a Twitch broadcast on iOS, where the
  * app announces streams itself.
  * @param {string} streamId
@@ -21,13 +27,15 @@ export function getTwitchLocalNotificationId(streamId) {
 }
 
 /**
- * The ID of the system notification for a reply to a watched comment, or a heart on the account's.
- * @param {'comment-reply' | 'comment-heart'} kind
- * @param {string} commentId the reply's, or the hearted comment's
+ * The ID of the system notification for a reply to a watched comment, or a
+ * heart or like milestone on the account's.
+ * @param {'comment-reply' | 'comment-heart' | 'comment-like'} kind
+ * @param {string} commentId the reply's, or the hearted or liked comment's
+ * @param {string} [likes] the milestone of a like notification
  */
-export function getCommentLocalNotificationId(kind, commentId) {
+export function getCommentLocalNotificationId(kind, commentId, likes = undefined) {
   let hash = 0x811c9dc5
-  for (const character of `${kind}:${commentId}`) {
+  for (const character of likes === undefined ? `${kind}:${commentId}` : `${kind}:${commentId}:${likes}`) {
     hash ^= character.codePointAt(0)
     hash = Math.imul(hash, 0x01000193)
   }
@@ -58,14 +66,14 @@ async function closeReminders(dueTimes) {
 
 /**
  * The notification Android shows for a target, which announces uploads,
- * Twitch broadcasts, replies and hearts alike, or null for other news.
+ * Twitch broadcasts, replies, hearts, and likes alike, or null for other news.
  * @param {{ kind: string, path: string, query?: Record<string, string> }} target
  * @returns {{ feedType: string, id: string } | null}
  */
 function getAndroidNotification({ kind, path, query }) {
   const id = path.split('/').at(-1)
-  const commentId = kind === 'comment-reply' || kind === 'comment-heart' ? query?.commentId : undefined
-  if (commentId) return { feedType: kind, id: `${id}/${commentId}` }
+  const commentId = isCommentKind(kind) ? query?.commentId : undefined
+  if (commentId) return { feedType: kind, id: kind === 'comment-like' ? `${id}/${commentId}/${query?.likes}` : `${id}/${commentId}` }
   const twitchLogin = path === '/external-media' ? parseTwitchChannelLogin(query?.url) : null
   if (twitchLogin && query?.stream) return { feedType: 'twitch', id: getTwitchNotificationId(twitchLogin, query.stream) }
   return kind in UPLOAD_FEED_TYPES ? { feedType: UPLOAD_FEED_TYPES[kind], id } : null
@@ -135,14 +143,14 @@ export async function closeCapacitorSystemNotifications(entries) {
   /** @type {Map<string, number>} */
   const reminders = new Map()
   const uploads = []
-  /** @type {number[]} replies, hearts, and Twitch broadcasts that iOS announced itself */
+  /** @type {number[]} replies, hearts, likes, and Twitch broadcasts that iOS announced itself */
   const localIds = []
   for (const entry of entries) {
     const { kind, path, query, createdAt } = entry
-    const commentId = kind === 'comment-reply' || kind === 'comment-heart' ? query?.commentId : undefined
+    const commentId = isCommentKind(kind) ? query?.commentId : undefined
     const twitchLogin = path === '/external-media' ? parseTwitchChannelLogin(query?.url) : null
     if (kind === 'live-reminder') reminders.set(path.split('/').at(-1), createdAt)
-    else if (commentId && process.env.IS_IOS) localIds.push(getCommentLocalNotificationId(kind, commentId))
+    else if (commentId && process.env.IS_IOS) localIds.push(getCommentLocalNotificationId(kind, commentId, query?.likes))
     else if (twitchLogin && query?.stream && process.env.IS_IOS) localIds.push(getTwitchLocalNotificationId(query.stream))
     else {
       const notification = getAndroidNotification(entry)

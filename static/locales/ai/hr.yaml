@@ -2860,7 +2860,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Svaki prijevod je zahtjev prema YouTubeu. Automatsko prevođenje šalje mnogo više zahtjeva, zbog čega je vjerojatnije da će YouTube privremeno ograničiti zahtjeve s vaše veze."
     Invidious Instance Credentials: 'Potrebno samo ako instanca traži korisničko ime i lozinku. Spremaju se samo na ovom uređaju i šalju samo ovoj instanci.'
-    Reply Notifications: "OpenTubeX provjerava ima li novih odgovora na komentare koje pratite. Također vas obavještava kada autor da srce nekom od vaših komentara. Komentar ostaje praćen dok ne prođe 30 dana bez novih odgovora, srca ili vašeg otvaranja. Istodobno se prati najviše 50 komentara, pa praćenje novih prestaje za one koji su najdulje neaktivni. Pratite bilo koji komentar pomoću gumba sa zvonom pokraj njega."
+    Reply Notifications: "OpenTubeX provjerava ima li novih odgovora na komentare koje pratite. Također vas obavještava kada autor da srce nekom od vaših komentara ili kada neki od njih dosegne 1, 10, 100 ili više sviđanja. Komentar ostaje praćen dok ne prođe 30 dana bez novih odgovora, srca, sviđanja ili vašeg otvaranja. Istodobno se prati najviše 50 komentara, pa praćenje novih prestaje za one koji su najdulje neaktivni. Pratite bilo koji komentar pomoću gumba sa zvonom pokraj njega."
     Built-in Streams: |
       Automatski način reproducira većinu videozapisa putem YouTubeova visionOS klijenta, koji se pokreće brže i podržava automatsku kvalitetu. Prijenosi uživo i videozapisi koje ne može reproducirati koriste SABR.
       Samo SABR uvijek koristi YouTubeov web-klijent, koji se pokreće sporije i nema automatsku kvalitetu.
@@ -3581,6 +3581,7 @@ YouTube Account:
   Playlist Update Failed: "Ažuriranje zbirke {playlistName} na YouTubeu nije uspjelo: {error}"
   "{author} replied to your comment": "{author} je odgovorio na tvoj komentar"
   "{author} hearted your comment": "{author} je dao srce tvom komentaru"
+  Your comment got {count} likes: "Tvoj komentar dobio je {count} sviđanje | Tvoj komentar dobio je {count} sviđanja | Tvoj komentar dobio je {count} sviđanja"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Pretraži Twitch"

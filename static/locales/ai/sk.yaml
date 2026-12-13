@@ -2826,7 +2826,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Každý preklad je požiadavka na YouTube. Automatické prekladanie ich odosiela oveľa viac, takže je pravdepodobnejšie, že YouTube dočasne obmedzí požiadavky z vášho pripojenia."
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
-    Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."
+    Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov alebo keď niektorý z nich dosiahne 1, 10, 100 alebo viac označení Páči sa mi. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok, označení Páči sa mi alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."
     Built-in Streams: |
       Automatický režim prehráva väčšinu videí cez klienta visionOS od YouTube, ktorý sa spúšťa rýchlejšie a podporuje automatickú kvalitu. Živé prenosy a videá, ktoré nedokáže prehrať, používajú SABR.
       Iba SABR vždy používa webového klienta YouTube, ktorý sa spúšťa pomalšie a nemá automatickú kvalitu.
@@ -3546,6 +3546,7 @@ YouTube Account:
   Recommendations Failed: "Vaše odporúčania YouTube sa nepodarilo načítať."
   "{author} replied to your comment": "{author} odpovedal(a) na váš komentár"
   "{author} hearted your comment": "{author} dal(a) srdiečko vášmu komentáru"
+  Your comment got {count} likes: "Váš komentár získal {count} označenie Páči sa mi | Váš komentár získal {count} označenia Páči sa mi | Váš komentár získal {count} označení Páči sa mi"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Hľadať na Twitchi"

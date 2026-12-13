@@ -2780,7 +2780,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada tradução é uma solicitação ao YouTube. Traduzir automaticamente envia muito mais solicitações, o que torna mais provável que o YouTube limite temporariamente as solicitações da sua conexão."
     Invidious Instance Credentials: 'Só é necessário se a instância pedir um nome de usuário e uma senha. Eles ficam salvos apenas neste dispositivo e são enviados apenas para esta instância.'
-    Reply Notifications: "O OpenTubeX verifica se os comentários que você acompanha receberam novas respostas. Ele também avisa quando um criador dá um coração a um dos seus comentários. Um comentário continua sendo acompanhado até passarem 30 dias sem novas respostas, corações ou sem você abri-lo. Até 50 comentários podem ser acompanhados ao mesmo tempo, então acompanhar mais faz você deixar de acompanhar os que estão inativos há mais tempo. Acompanhe qualquer comentário com o botão de sino ao lado dele."
+    Reply Notifications: "O OpenTubeX verifica se os comentários que você acompanha receberam novas respostas. Ele também avisa quando um criador dá um coração a um dos seus comentários ou quando um deles chega a 1, 10, 100 ou mais curtidas. Um comentário continua sendo acompanhado até passarem 30 dias sem novas respostas, corações, curtidas ou sem você abri-lo. Até 50 comentários podem ser acompanhados ao mesmo tempo, então acompanhar mais faz você deixar de acompanhar os que estão inativos há mais tempo. Acompanhe qualquer comentário com o botão de sino ao lado dele."
     Built-in Streams: |
       Automático reproduz a maioria dos vídeos pelo cliente visionOS do YouTube, que inicia mais rápido e oferece suporte à qualidade automática. Transmissões ao vivo e vídeos que ele não consegue reproduzir usam SABR.
       Somente SABR sempre usa o cliente web do YouTube, que inicia mais devagar e não tem qualidade automática.
@@ -3492,6 +3492,7 @@ YouTube Account:
   Recommendations Failed: "Não foi possível carregar suas recomendações do YouTube."
   "{author} replied to your comment": "{author} respondeu ao seu comentário"
   "{author} hearted your comment": "{author} deu um coração ao seu comentário"
+  Your comment got {count} likes: "Seu comentário recebeu {count} curtida | Seu comentário recebeu {count} de curtidas | Seu comentário recebeu {count} curtidas"
 App Menu:
   About App: Sobre o {appName}
   Services: Serviços

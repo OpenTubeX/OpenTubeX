@@ -2894,7 +2894,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Elke vertaling is een verzoek aan YouTube. Automatisch vertalen verstuurt er veel meer, waardoor YouTube verzoeken van je verbinding eerder tijdelijk beperkt."
     Invidious Instance Credentials: 'Alleen nodig als de instantie om een gebruikersnaam en wachtwoord vraagt. Ze worden alleen op dit apparaat opgeslagen en alleen naar deze instantie verzonden.'
-    Reply Notifications: "OpenTubeX controleert de reacties die je volgt op nieuwe antwoorden. Het laat je ook weten wanneer een maker een van je reacties een hartje geeft. Een reactie blijft gevolgd totdat er 30 dagen voorbijgaan zonder nieuwe antwoorden, hartjes of dat je de reactie opent. Maximaal 50 reacties blijven gevolgd, dus als je er meer volgt, stop je met het volgen van de reacties die het langst inactief zijn. Volg een reactie met de belknop ernaast."
+    Reply Notifications: "OpenTubeX controleert de reacties die je volgt op nieuwe antwoorden. Het laat je ook weten wanneer een maker een van je reacties een hartje geeft of wanneer een ervan 1, 10, 100 of meer likes bereikt. Een reactie blijft gevolgd totdat er 30 dagen voorbijgaan zonder nieuwe antwoorden, hartjes, likes of dat je de reactie opent. Maximaal 50 reacties blijven gevolgd, dus als je er meer volgt, stop je met het volgen van de reacties die het langst inactief zijn. Volg een reactie met de belknop ernaast."
     Built-in Streams: |
       Automatisch speelt de meeste video's af via de visionOS-client van YouTube, die sneller start en automatische kwaliteit ondersteunt. Livestreams en video's die hij niet kan afspelen, gebruiken SABR.
       Alleen SABR gebruikt altijd de webclient van YouTube, die langzamer start en geen automatische kwaliteit heeft.
@@ -3619,6 +3619,7 @@ YouTube Account:
   Playlist Update Failed: "Kan {playlistName} niet bijwerken op YouTube: {error}"
   "{author} replied to your comment": "{author} heeft op je reactie gereageerd"
   "{author} hearted your comment": "{author} heeft je reactie een hartje gegeven"
+  Your comment got {count} likes: "Je reactie heeft {count} like gekregen | Je reactie heeft {count} likes gekregen"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Zoeken op Twitch"

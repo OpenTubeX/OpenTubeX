@@ -2842,7 +2842,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Hver þýðing er beiðni til YouTube. Sjálfvirk þýðing sendir mun fleiri slíkar, sem eykur líkurnar á að YouTube takmarki tímabundið beiðnir frá tengingunni þinni."
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
-    Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."
+    Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta eða þegar ein þeirra nær 1, 10, 100 eða fleiri lækum. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta, læka eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."
     Built-in Streams: |
       Sjálfvirkt spilar flest myndskeið í gegnum visionOS-biðlara YouTube, sem byrjar hraðar og styður sjálfvirk gæði. Beinar útsendingar og myndskeið sem hann getur ekki spilað nota SABR.
       Aðeins SABR notar alltaf vefbiðlara YouTube, sem byrjar hægar og hefur engin sjálfvirk gæði.
@@ -3562,6 +3562,7 @@ YouTube Account:
   Playlist Update Failed: "Ekki tókst að uppfæra {playlistName} á YouTube: {error}"
   "{author} replied to your comment": "{author} svaraði athugasemdinni þinni"
   "{author} hearted your comment": "{author} gaf athugasemdinni þinni hjarta"
+  Your comment got {count} likes: "Athugasemdin þín fékk {count} læk | Athugasemdin þín fékk {count} læk"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Leita á Twitch"

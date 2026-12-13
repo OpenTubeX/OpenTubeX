@@ -36,13 +36,17 @@ public class UploadNotificationsTest {
         JSONObject suppressed = new JSONObject()
             .put("dismissed", new JSONArray()
                 .put(new JSONObject().put("feedType", "live").put("id", "streamed"))
-                .put(new JSONObject().put("feedType", "comment-reply").put("id", "video/reply")))
+                .put(new JSONObject().put("feedType", "comment-reply").put("id", "video/reply"))
+                .put(new JSONObject().put("feedType", "comment-like").put("id", "video/comment/1")))
             .put("watched", new JSONArray().put("watched"));
 
         // An ended stream is announced from the videos feed.
         assertTrue(UploadNotifications.isSuppressed(suppressed, "videos", "streamed"));
         assertTrue(UploadNotifications.isSuppressed(suppressed, "comment-reply", "video/reply"));
         assertFalse(UploadNotifications.isSuppressed(suppressed, "comment-heart", "video/reply"));
+        // Reading a like milestone leaves the next one news.
+        assertTrue(UploadNotifications.isSuppressed(suppressed, "comment-like", "video/comment/1"));
+        assertFalse(UploadNotifications.isSuppressed(suppressed, "comment-like", "video/comment/10"));
         assertTrue(UploadNotifications.isSuppressed(suppressed, "shorts", "watched"));
         // Replies on a watched video are still news.
         assertFalse(UploadNotifications.isSuppressed(suppressed, "comment-reply", "watched/reply"));

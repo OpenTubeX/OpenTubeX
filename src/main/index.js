@@ -880,9 +880,9 @@ function runApp() {
     if (notification && notificationMode === 'both') return notificationHistory.record(notification)
   })
   handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
-    const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId)
+    const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
     if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
-    // Settles once the history entry is saved, so the renderer marks the reply or heart seen after it.
+    // Settles once the history entry is saved, so the renderer marks the reply, heart, or likes seen after it.
     return showUrlNotification({
       title: notification.title.slice(0, 200),
       body: notification.body.slice(0, 500),

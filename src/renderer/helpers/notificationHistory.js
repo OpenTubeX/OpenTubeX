@@ -24,6 +24,7 @@ export const NOTIFICATION_KIND_ICONS = {
   'video-removed': ['fas', 'link-slash'],
   'comment-reply': ['fas', 'reply'],
   'comment-heart': ['fas', 'heart'],
+  'comment-like': ['fas', 'thumbs-up'],
   'download-started': ['fas', 'download'],
   'download-completed': ['fas', 'download'],
   'download-failed': ['fas', 'circle-exclamation'],

@@ -2702,7 +2702,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
     Invidious Instance Credentials: 'Only needed if the instance asks for a username and password. They are only stored on this device and only sent to this instance.'
-    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
+    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when one of yours gets a creator's heart or reaches 1, 10, 100, or more likes. A comment stays watched until 30 days pass without new replies, hearts, likes, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Built-in Streams: |
       Automatic plays most videos through YouTube's visionOS client, which starts faster and supports automatic quality. Live streams and videos it can't play use SABR.
       SABR only always uses YouTube's web client, which starts slower and has no automatic quality.
@@ -3403,6 +3403,7 @@ YouTube Account:
   Recommendations Failed: "Could not load your YouTube recommendations."
   "{author} replied to your comment": "{author} replied to your comment"
   "{author} hearted your comment": "{author} hearted your comment"
+  Your comment got {count} likes: "Your comment got {count} like | Your comment got {count} likes"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"

@@ -2837,7 +2837,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Pep troidigezh a zo ur reked kaset da YouTube. An treiñ emgefre a gas kalz muioc'h a rekedoù, ar pezh a lak YouTube da vezañ techetoc'h da vevenniñ ent padennek ar rekedoù eus ho kennask."
     Invidious Instance Credentials: 'Ret eo hepken ma c''houlenn an istañs un anv implijer hag ur ger-tremen. Enrollet int war an trevnad-mañ hepken ha kaset d''an istañs-mañ hepken.'
-    Reply Notifications: "OpenTubeX a wir an evezhiadennoù a heuliit evit respontoù nevez. Kemenn a ra deoc'h ivez pa ro ur c'hrouer ur galon da unan eus hoc'h evezhiadennoù. Un evezhiadenn a chom heuliet betek ma tremen 30 devezh hep respont nevez, hep kalon nevez ha hep ma vefe digoret ganeoc'h. Betek 50 evezhiadenn a c'hall bezañ heuliet war un dro, setu ma paouez an heuliañ evit ar re n'int ket bet oberiant hiziv an hirañ pa heuilhit re all. Heuliit an evezhiadenn a fell deoc'h gant ar bouton kloc'h e-kichen."
+    Reply Notifications: "OpenTubeX a wir an evezhiadennoù a heuliit evit respontoù nevez. Kemenn a ra deoc'h ivez pa ro ur c'hrouer ur galon da unan eus hoc'h evezhiadennoù pe pa dizh unan anezho 1, 10, 100 pe muioc'h a blijoù. Un evezhiadenn a chom heuliet betek ma tremen 30 devezh hep respont nevez, hep kalon nevez, hep plij nevez ha hep ma vefe digoret ganeoc'h. Betek 50 evezhiadenn a c'hall bezañ heuliet war un dro, setu ma paouez an heuliañ evit ar re n'int ket bet oberiant hiziv an hirañ pa heuilhit re all. Heuliit an evezhiadenn a fell deoc'h gant ar bouton kloc'h e-kichen."
     Built-in Streams: |
       Emgefreek a lenn al lodenn vrasañ eus ar videoioù dre arval visionOS YouTube, a grog buanoc'h hag a skor ar perzhded emgefreek. Ar froudoù war-eeun hag ar videoioù n'hall ket lenn a implij SABR.
       SABR hepken a implij atav arval web YouTube, a grog gorrekoc'h ha n'en deus perzhded emgefreek ebet.
@@ -3557,6 +3557,7 @@ YouTube Account:
   Recommendations Failed: "N'eus ket bet gallet kargañ hoc'h erbedadennoù YouTube."
   "{author} replied to your comment": "{author} en deus respontet d'hoc'h evezhiadenn"
   "{author} hearted your comment": "{author} en deus roet ur galon d'hoc'h evezhiadenn"
+  Your comment got {count} likes: "Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Klask war Twitch"

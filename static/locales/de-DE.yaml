@@ -3611,7 +3611,7 @@ Tooltips:
     Earn Channel Points: "Meldet Twitch jede Minute den Livestream, den du ansiehst, außer in Inkognito-Tabs, damit du Kanalpunkte sammelst, Serien hältst und Boni erhältst."
   General Settings:
     Translate Automatically: "Jede Übersetzung ist eine Anfrage an YouTube. Automatisches Übersetzen sendet deutlich mehr davon, wodurch YouTube Anfragen von deiner Verbindung eher vorübergehend einschränkt."
-    Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten oder Herzen bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
+    Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt oder einer 1, 10, 100 oder mehr Likes erreicht. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten, Herzen oder Likes bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
     Preferred Video Codec: |
       Auto bevorzugt Codecs, die dein Gerät per Hardware decodieren kann.
       AV1: die beste Qualität bei geringstem Datenverbrauch, aber nicht jedes Video bietet ihn an. Ohne Hardware-Decodierung kann er den Akku belasten oder Bilder auslassen.
@@ -4830,6 +4830,7 @@ YouTube Account:
   Reply Posted: "Antwort veröffentlicht"
   "{author} replied to your comment": "{author} hat auf deinen Kommentar geantwortet"
   "{author} hearted your comment": "{author} hat deinem Kommentar ein Herz gegeben"
+  Your comment got {count} likes: "Dein Kommentar hat {count} Like bekommen | Dein Kommentar hat {count} Likes bekommen"
   Comment Failed: "Kommentar konnte nicht veröffentlicht werden: {error}"
   Delete Comment: "Kommentar löschen"
   Delete Comment Confirmation: "Deinen Kommentar auf YouTube löschen?"

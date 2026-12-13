@@ -2827,7 +2827,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Minden fordítás egy kérés a YouTube felé. Az automatikus fordítás sokkal több kérést küld, így nagyobb az esélye, hogy a YouTube ideiglenesen korlátozza a kapcsolatodról érkező kéréseket."
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
-    Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
+    Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra, vagy ha valamelyik eléri az 1, 10, 100 vagy több kedvelést. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív, kedvelés vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
     Built-in Streams: |
       Az automatikus mód a legtöbb videót a YouTube visionOS-kliensével játssza le, amely gyorsabban indul és támogatja az automatikus minőséget. Az élő közvetítések és az általa nem lejátszható videók SABR-t használnak.
       A Csak SABR mindig a YouTube webes kliensét használja, amely lassabban indul, és nincs automatikus minősége.
@@ -3547,6 +3547,7 @@ YouTube Account:
   Playlist Update Failed: "Nem sikerült frissíteni a(z) {playlistName} listát a YouTube-on: {error}"
   "{author} replied to your comment": "{author} válaszolt a hozzászólásodra"
   "{author} hearted your comment": "{author} szívet adott a hozzászólásodra"
+  Your comment got {count} likes: "A hozzászólásod {count} kedvelést kapott | A hozzászólásod {count} kedvelést kapott"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Keresés a Twitchen"

@@ -2829,7 +2829,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "每次翻譯都會向 YouTube 傳送一個請求。自動翻譯會傳送多得多的請求，使 YouTube 更有可能暫時限制來自你的網路連線的請求。"
     Invidious Instance Credentials: '僅在執行個體要求使用者名稱和密碼時需要。它們只會儲存在此裝置上，並且只會傳送到此執行個體。'
-    Reply Notifications: "OpenTubeX 會檢查你追蹤的留言是否有新回覆。創作者為你的留言加上愛心時，也會通知你。留言會持續被追蹤，直到 30 天內沒有新回覆、新愛心，你也沒有開啟過它。最多可同時追蹤 50 則留言，追蹤更多時，會取消追蹤最久沒有動靜的留言。使用留言旁的鈴鐺按鈕即可追蹤任何留言。"
+    Reply Notifications: "OpenTubeX 會檢查你追蹤的留言是否有新回覆。創作者為你的留言加上愛心，或你的留言獲得 1、10、100 個或更多喜歡時，也會通知你。留言會持續被追蹤，直到 30 天內沒有新回覆、新愛心、新喜歡，你也沒有開啟過它。最多可同時追蹤 50 則留言，追蹤更多時，會取消追蹤最久沒有動靜的留言。使用留言旁的鈴鐺按鈕即可追蹤任何留言。"
     Built-in Streams: |
       自動模式透過 YouTube 的 visionOS 用戶端播放大多數影片，啟動更快並支援自動畫質。直播和它無法播放的影片會使用 SABR。
       僅 SABR 一律使用 YouTube 的網頁用戶端，啟動較慢且沒有自動畫質。
@@ -3549,6 +3549,7 @@ YouTube Account:
   Recommendations Failed: "無法載入您的 YouTube 推薦內容。"
   "{author} replied to your comment": "{author} 回覆了你的留言"
   "{author} hearted your comment": "{author} 為你的留言加上了愛心"
+  Your comment got {count} likes: "你的留言獲得了 {count} 個喜歡"
 Twitch Page:
   Twitch: "Twitch"
   Search: "搜尋 Twitch"

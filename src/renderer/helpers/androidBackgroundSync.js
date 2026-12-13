@@ -147,7 +147,7 @@ export function syncBeforeAndroidNotifications() {
  * Shows a notification that a check found, or leaves it to the visible app.
  * With `history`, the app adds it to its notification history.
  * @param {{
- *   feedType: 'twitch' | 'comment-reply' | 'comment-heart',
+ *   feedType: 'twitch' | 'comment-reply' | 'comment-heart' | 'comment-like',
  *   id: string,
  *   title: string,
  *   body: string,

@@ -5,6 +5,7 @@ import store from '../store/index'
 import i18n from '../i18n/index'
 import { createLocalCommentsClient, getLocalCommunityPostComments } from './api/local'
 import { extractNumberFromString } from './feed-metadata'
+import { formatNumber } from './utils'
 import { parseCompactNumber, parseInRequestLanguage } from './youtube-text'
 import {
   deliverAndroidNotification,
@@ -107,8 +108,9 @@ export function trackCommentReplies(target, threadId, commentId, account, text, 
     accountId: account.channelId,
     text: text.slice(0, COMMENT_TEXT_LIMIT),
     videoTitle,
-    // Just posted, so a heart found later is new.
-    hearted: false
+    // Just posted, so a heart or likes found later are new.
+    hearted: false,
+    likes: 0
   }
   // The comment is posted, so failing to watch it must not fail the post.
   saveComment(comment).catch(error => console.error('Failed to watch a comment for replies', error))
@@ -134,11 +136,17 @@ export async function watchComment(target, videoTitle, { id, authorId, author, t
     text: (new DOMParser().parseFromString(text, 'text/html').body.textContent ?? '').slice(0, COMMENT_TEXT_LIMIT),
     videoTitle
   }
-  // The replies so far count as seen, and a heart it has already counts as announced, so only new ones are announced.
+  // The replies so far count as seen, and a heart and likes it has already count as announced, so only new ones are announced.
   const result = await fetchThread({ ...watched, postedAt: 0, replyCount: -1, seen: [] })
   if (!result) return false
   const heart = result.hearts.get(getWatchedCommentId(watched))
-  await saveComment({ ...watched, replyCount: result.replyCount, seen: result.replies.map(reply => reply.id), hearted: heart?.hearted })
+  await saveComment({
+    ...watched,
+    replyCount: result.replyCount,
+    seen: result.replies.map(reply => reply.id),
+    hearted: heart?.hearted,
+    likes: heart?.likes ?? undefined
+  })
   return true
 }
 
@@ -257,7 +265,7 @@ function getSignedInChannelId() {
 
 /**
  * The thread's reply count and replies, each followed by those nested under it,
- * and whether the watched comments are hearted. Loads at most MAX_REPLY_PAGES
+ * and whether the watched comments are hearted, and their likes. Loads at most MAX_REPLY_PAGES
  * pages, and none when the count did not change. YouTube nests answers to
  * replies under them, or lists them flat after them.
  * @param {import('../../commentReplyTracking.js').TrackedCommentThread} thread
@@ -269,16 +277,25 @@ function getSignedInChannelId() {
  */
 async function fetchThread(thread) {
   const ids = getHeartComments(thread).map(comment => comment.id)
-  /** @type {Map<string, import('../../commentReplyTracking.js').CommentHeart>} */
-  const hearts = new Map()
+  /** @type {Map<string, import('../../commentReplyTracking.js').CommentHeartResponse>} */
+  const found = new Map()
   // A linked reply comes with its thread, and reply pages with their replies,
   // though youtubei.js leaves out their hearts, so they are read from the responses.
   const innertube = await createLocalCommentsClient(data => {
     for (const id of ids) {
-      const heart = hearts.has(id) ? null : findCommentHeart(data, id)
-      if (heart) hearts.set(id, heart)
+      const heart = found.has(id) ? null : findCommentHeart(data, id)
+      if (heart) found.set(id, heart)
     }
   })
+  // Counts above 1,000 are abbreviated, such as "1.2K", and a comment without likes shows " ".
+  /** @param {string | null} text */
+  const parseLikes = text => {
+    if (text === null) return null
+    const likes = text.trim() === '' ? 0 : parseInRequestLanguage(innertube, () => parseCompactNumber(text)) ?? extractNumberFromString(text)
+    return Number.isFinite(likes) ? likes : null
+  }
+  /** @returns {Map<string, import('../../commentReplyTracking.js').CommentHeart>} */
+  const getHearts = () => new Map([...found].map(([id, { likeCount, ...heart }]) => [id, { ...heart, likes: parseLikes(likeCount) }]))
   // Sorted by top comments, YouTube leaves out some replies, as a linked reply
   // with the replies nested under it, so it would never answer them.
   /** @param {string} commentId */
@@ -294,11 +311,11 @@ async function fetchThread(thread) {
   const replyCount = parseInRequestLanguage(innertube, () => parseCompactNumber(replyCountText)) ?? (extractNumberFromString(replyCountText) || 0)
   const replies = replyCount === thread.replyCount || !commentThread.has_replies ? [] : await fetchReplies(commentThread, thread)
   // Own comments not found so far each need a request that links them.
-  for (const { id } of findCommentsToLink(thread, hearts)) {
+  for (const { id } of findCommentsToLink(thread, found)) {
     await getLinkedComments(id)
       .catch(error => console.warn('Could not check a comment for a heart', error))
   }
-  return { replyCount, replies, hearts }
+  return { replyCount, replies, hearts: getHearts() }
 }
 
 /**
@@ -384,16 +401,17 @@ async function fetchReplies(commentThread, thread) {
 }
 
 /**
- * Shows a notification about a reply or a heart, and adds it to the history.
- * @param {'comment-reply' | 'comment-heart'} kind
+ * Shows a notification about a reply, a heart, or a like milestone, and adds it to the history.
+ * @param {'comment-reply' | 'comment-heart' | 'comment-like'} kind
  * @param {TrackedCommentThread} thread
- * @param {string} commentId the reply's, or the hearted comment's
+ * @param {string} commentId the reply's, or the hearted or liked comment's
  * @param {string} title
  * @param {string} body
+ * @param {string} [likes] the milestone of a like notification
  */
-async function announce(kind, thread, commentId, title, body) {
+async function announce(kind, thread, commentId, title, body, likes = undefined) {
   const { videoId } = thread
-  const target = getCommentNotificationTarget(kind, videoId, commentId)
+  const target = getCommentNotificationTarget(kind, videoId, commentId, likes)
   if (!target) return
   // Posts have no thumbnail of their own.
   const thumbnail = thread.postAuthorId ? undefined : withThumbnail(videoId).thumbnail
@@ -405,7 +423,7 @@ async function announce(kind, thread, commentId, title, body) {
     // adds it to the history.
     await deliverAndroidNotification({
       feedType: kind,
-      id: `${videoId}/${commentId}`,
+      id: likes === undefined ? `${videoId}/${commentId}` : `${videoId}/${commentId}/${likes}`,
       title,
       body,
       thumbnail,
@@ -415,7 +433,7 @@ async function announce(kind, thread, commentId, title, body) {
   }
 
   if (process.env.IS_ELECTRON) {
-    await window.ftElectron.notificationHistory.notifyComment({ kind, videoId, commentId, title, body, thumbnail })
+    await window.ftElectron.notificationHistory.notifyComment({ kind, videoId, commentId, likes, title, body, thumbnail })
     return
   }
 
@@ -436,7 +454,7 @@ async function announce(kind, thread, commentId, title, body) {
   if (!granted || store.getters.getNotificationMode === 'off') return
   await LocalNotifications.schedule({
     notifications: [{
-      id: getCommentLocalNotificationId(kind, commentId),
+      id: getCommentLocalNotificationId(kind, commentId, likes),
       title,
       body,
       channelId: CHANNEL_ID,
@@ -491,6 +509,13 @@ async function checkThreads() {
       const title = i18n.global.t('YouTube Account.{author} hearted your comment', { author: heart.author || '?' })
       await announce('comment-heart', current, id, title, heart.text)
         .catch(error => console.error('Failed to announce a comment heart', error))
+    }
+    for (const { id, likes, text } of hearts.likes) {
+      disabled ||= !isCommentWatchingEnabled()
+      if (disabled) break
+      const title = i18n.global.t('YouTube Account.Your comment got {count} likes', { count: formatNumber(likes) }, likes)
+      await announce('comment-like', current, id, title, text, String(likes))
+        .catch(error => console.error('Failed to announce comment likes', error))
     }
     const threads = loadThreads(startedAt)
     const index = threads.findIndex(item => isSameWatchedComment(item, key))
@@ -549,7 +574,7 @@ export async function checkCommentRepliesInBackground() {
 }
 
 /**
- * Checks the watched comments for replies, and the account's for hearts, while the app runs. On
+ * Checks the watched comments for replies, and the account's for hearts and likes, while the app runs. On
  * iOS, the checks pause while the app is hidden; Android's periodic job checks
  * then, also after the app was closed, if it may refresh subscriptions then.
  * @returns {() => void} stops the checks
@@ -600,7 +625,7 @@ export function startCommentReplyNotifications() {
     document.addEventListener('visibilitychange', checkWhenVisible)
     LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
       const target = notification?.extra?.commentReplyTarget
-      const checked = getCommentNotificationTarget(target?.kind, target?.path?.split('/')[2], target?.query?.commentId)
+      const checked = getCommentNotificationTarget(target?.kind, target?.path?.split('/')[2], target?.query?.commentId, target?.query?.likes)
       if (!checked) return
       capacitorNotificationHistory.markTargetsRead([checked])
       if (actionId !== 'dismiss') openNotificationEntry({ ...checked, read: true })
