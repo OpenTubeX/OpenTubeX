@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { checkCustomizedMiniPlayer, swipeMiniPlayerBar } from '../../e2e/helpers/customized-mini-player.mjs'
 import { checkMiniPlayerSeeking } from '../../e2e/helpers/mini-player-seeking.mjs'
-import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
+import { failOnStall, rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { chromium, expect as baseExpect } from '@playwright/test'
 import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint } from '../../e2e/helpers/player.mjs'
 import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../e2e/helpers/mini-player-performance.mjs'
@@ -20,12 +20,15 @@ import { androidAppId, forwardAndroidWebView } from '../helpers/android-webview.
 // A busy or software-rendered emulator can take longer than Playwright's 5 s
 // default to rotate, load a video or settle an animation.
 const expect = baseExpect.configure({ timeout: 30000 })
+// A synchronous adb call that never returns would also stop every timer of
+// this script, including the expectations' timeouts.
+const ADB_TIMEOUT = 60000
 for (const navigationOnly of [true, false]) {
   test(navigationOnly
     ? 'mobile mini-player preserves bottom navigation during swipes'
     : 'mobile mini-player restores from the whole bar, swipes down to close, and keeps controls separate', {
     skip: !process.env.ANDROID_CDP_URL || (!navigationOnly && !process.env.ANDROID_SERIAL),
-  }, t => testMobileMiniPlayer(t, navigationOnly))
+  }, t => testMobileMiniPlayer(t, navigationOnly, { stallSeconds: navigationOnly ? 900 : 1800 }))
 }
 
 test('mobile mini-player reveals scrolled history without a jump during minimization', {
@@ -175,7 +178,7 @@ async function describeWatchLoad(page, previous, readiness) {
     })
     if (process.env.ANDROID_SERIAL) {
       try {
-        const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+        const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: ADB_TIMEOUT })
         const pid = adb('shell', 'pidof', androidAppId()).trim()
         await writeFile(`${directory}/load-test-video-failure-logcat.txt`, adb('logcat', '-d', '-v', 'threadtime', ...(pid ? [`--pid=${pid}`] : [])))
       } catch (error) {
@@ -186,10 +189,20 @@ async function describeWatchLoad(page, previous, readiness) {
   return `Watch page load: ${JSON.stringify(report, null, 2)}`
 }
 
-async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = false, audioOnly = false, posterOnly = false, geometryOnly = false, landscape = false, compactOnly = false, seekingOnly = false, feedbackOnly = false } = {}) {
+/**
+ * Fails the test after `stallSeconds` without progress, naming the calls it
+ * waits for, so that a stalled test leaves time for the rest of this file.
+ * The default is about five times a test's time on a CI emulator.
+ */
+function testMobileMiniPlayer(t, navigationOnly, { stallSeconds = 600, ...options } = {}) {
+  return failOnStall('mobile-mini-player', stallSeconds, disconnectOnStall => runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, options))
+}
+
+async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { historyScrollOnly = false, audioOnly = false, posterOnly = false, geometryOnly = false, landscape = false, compactOnly = false, seekingOnly = false, feedbackOnly = false } = {}) {
   // An earlier test may have ended with a restarted app or adb server.
   await forwardAndroidWebView()
   const browser = await chromium.connectOverCDP(process.env.ANDROID_CDP_URL, { noDefaults: true })
+  disconnectOnStall(browser)
   const context = browser.contexts()[0]
   const page = appPage(browser)
   const session = await context.newCDPSession(page)
@@ -198,7 +211,7 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
   let settings
   let savedHistory
   let watch
-  const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', ...args], { encoding: 'utf8' }).trim()
+  const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', ...args], { encoding: 'utf8', timeout: ADB_TIMEOUT }).trim()
   const rotates = Boolean(process.env.ANDROID_SERIAL)
   const rotation = rotates ? adb('settings', 'get', 'system', 'user_rotation') : null
   const automaticRotation = rotates ? adb('settings', 'get', 'system', 'accelerometer_rotation') : null
@@ -208,6 +221,7 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
     await expect.poll(() => page.evaluate(() => innerWidth > innerHeight)).toBe(sideways)
   }
   const originalRoute = await page.evaluate(() => location.hash)
+  let failure
   try {
     await page.locator('.profileTrigger').waitFor()
     settings = await page.evaluate(() => {
@@ -738,7 +752,7 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
           if (process.env.ANDROID_ARTIFACT_DIR) {
             const path = `${process.env.ANDROID_ARTIFACT_DIR}/${state}-${scale}.png`
             if (process.env.ANDROID_SERIAL) {
-              await writeFile(path, execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p']))
+              await writeFile(path, execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 16 * 1024 * 1024, timeout: ADB_TIMEOUT }))
             } else await page.screenshot({ path })
           }
         }, undefined, { expect })
@@ -767,10 +781,27 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
       await expect(player).toHaveClass(/scrollMiniPlayer/)
       await expect.poll(() => player.locator('.mobileMiniBarDetails').evaluate(element => getComputedStyle(element).translate)).toBe('0px')
       // The bar ignores clicks right after a swipe, which a touch would send.
+      // toPass retries forever without a timeout of its own.
       await expect(async () => {
-        await player.locator('.mobileMiniBarReturn').click()
+        await player.locator('.mobileMiniBarReturn').click({ timeout: 10000 })
         await expect(player).not.toHaveClass(/scrollMiniPlayer/, { timeout: 1000 })
-      }).toPass()
+      }).toPass({ timeout: 60000 }).catch(error => rethrowWithAndroidState(error, page, 'mobile-mini-player-return', () => {
+        const element = document.querySelector('.ftVideoPlayer')
+        const button = element?.querySelector('.mobileMiniBarReturn')
+        const rect = button?.getBoundingClientRect()
+        const hit = rect && document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        return {
+          now: Math.round(performance.now()),
+          hash: location.hash,
+          scrollY,
+          player: element && { className: element.className, style: element.getAttribute('style'), morph: element.dataset.mobileMiniMorph ?? null },
+          button: button && { disabled: button.disabled, rect: rect.toJSON(), hit: hit && `${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}` },
+          details: element?.querySelector('.mobileMiniBarDetails') && getComputedStyle(element.querySelector('.mobileMiniBarDetails')).translate,
+          animations: element?.getAnimations({ subtree: true }).map(animation => ({
+            name: animation.animationName ?? animation.transitionProperty, playState: animation.playState, target: animation.effect?.target?.className,
+          })),
+        }
+      }))
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
       await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store
         .dispatch('updatePhoneMiniPlayerControls', ['title', 'playPause']))
@@ -843,12 +874,12 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
       let screen = null
       try {
         await expect.poll(() => {
-          const tasks = execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' })
+          const tasks = execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8', timeout: ADB_TIMEOUT })
           return /mInPictureInPictureMode=true|mWindowingMode=pinned|Stack #4:\s+mFullscreen=false/.test(tasks)
         }).toBe(true)
         await expect(artwork).toBeVisible()
         await expect.poll(async () => {
-          const png = execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 16 * 1024 * 1024 })
+          const png = execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 16 * 1024 * 1024, timeout: ADB_TIMEOUT })
           const painted = await page.evaluate(sampleAudioArtwork, { png: png.toString('base64'), cropToSurface: false })
           screen = { png, painted }
           return painted.green
@@ -1268,7 +1299,15 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
     await expect.poll(() => watch.evaluate(component => component.isUnmounted)).toBe(true)
     assert.deepEqual(await page.evaluate(() => window.__miniDismissFrames), { movedDown: true, reappeared: false })
     await expect(page).toHaveURL(/#\/subscriptions/)
+  } catch (error) {
+    failure = error
+    throw error
   } finally {
+    // A stalled or crashed page fails the cleanup too. Report the test's own
+    // failure instead, which shows where it stopped.
+    const keepFailure = cleanupError => {
+      if (!failure) throw cleanupError
+    }
     // Restore the app's settings even when a device command fails.
     try {
       if (rotates) {
@@ -1310,10 +1349,10 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
         document.querySelector('#mini-player-test-style')?.remove()
         document.querySelector('#mini-player-test-spacer')?.remove()
         await Promise.allSettled(saving)
-      }, { settings, originalRoute, compactOnly, seekingOnly, savedHistory })
+      }, { settings, originalRoute, compactOnly, seekingOnly, savedHistory }).catch(keepFailure)
     }
-    await watch?.dispose()
-    await session.detach()
+    await watch?.dispose().catch(keepFailure)
+    await session.detach().catch(keepFailure)
     await browser.close()
   }
 }

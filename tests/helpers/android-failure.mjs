@@ -83,3 +83,70 @@ export function recordFullscreenRequests(page) {
     }
   })
 }
+
+/**
+ * Runs a WebView script and turns a stall into a failure that says where it
+ * waits. `body` passes its connected browser to `watch`.
+ *
+ * After `seconds`, this saves a screenshot and the app's logcat as
+ * `<name>-stall.png` and `<name>-stall-logcat.txt` in ANDROID_ARTIFACT_DIR,
+ * restarts the app so that later tests start from a working page, and
+ * disconnects the browser. The Playwright call that the script waits for then
+ * fails, and its stack shows where the script stalled. The script must throw
+ * that error rather than errors of its cleanup.
+ * @template T
+ * @param {string} name file name prefix for the artifacts
+ * @param {number} seconds
+ * @param {(watch: (browser: import('@playwright/test').Browser) => void) => Promise<T>} body
+ * @returns {Promise<T>}
+ */
+export async function failOnStall(name, seconds, body) {
+  let browser = null
+  let report = null
+  let timer
+  const stalled = new Promise(resolve => {
+    timer = setTimeout(async () => {
+      report = `Stalled for ${seconds} s`
+      if (process.env.ANDROID_SERIAL) {
+        const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, ...args], { maxBuffer: 64 * 1024 * 1024, timeout: 60000 })
+        try {
+          const directory = process.env.ANDROID_ARTIFACT_DIR
+          if (directory) {
+            await mkdir(directory, { recursive: true })
+            await writeFile(`${directory}/${name}-stall.png`, adb('exec-out', 'screencap', '-p'))
+            const pid = adb('shell', 'pidof', androidAppId()).toString().trim()
+            await writeFile(`${directory}/${name}-stall-logcat.txt`, adb('logcat', '-d', '-v', 'threadtime', ...(pid ? [`--pid=${pid}`] : [])))
+          }
+          adb('shell', 'am', 'force-stop', androidAppId())
+          adb('shell', 'am', 'start', '-W', '-n', `${androidAppId()}/org.opentubex.app.MainActivity`)
+        } catch (adbError) {
+          report += ` (could not save the device's state or restart the app: ${adbError?.message ?? adbError})`
+        }
+      }
+      await browser?.close().catch(() => {})
+      resolve()
+    }, seconds * 1000)
+  })
+  const running = body(connected => { browser = connected })
+  /** @param {unknown} error the failure of the call that the script waited for */
+  const stallError = error => {
+    const result = new Error(`${report} in this call:\n${error instanceof Error ? error.stack : error}`)
+    result.stack = result.message
+    return result
+  }
+  try {
+    const result = await Promise.race([running, stalled])
+    if (!report) return result
+  } catch (error) {
+    throw report ? stallError(error) : error
+  } finally {
+    clearTimeout(timer)
+  }
+  // The disconnected browser fails the waiting call within moments.
+  const outcome = await Promise.race([
+    running.then(() => ({ settled: true }), error => ({ settled: true, error })),
+    new Promise(resolve => setTimeout(() => resolve({ settled: false }), 60000)),
+  ])
+  if (outcome.error) throw stallError(outcome.error)
+  throw new Error(`${report}, and ${outcome.settled ? 'then passed' : 'no Playwright call was waiting, so a promise of the script itself never settled'}`)
+}
