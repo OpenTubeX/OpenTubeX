@@ -477,6 +477,7 @@ export const SYNC_SETTING_LABELS = {
   toastPosition: 'Settings.Theme Settings.Toast Position.Toast Position',
   twitchLiveNotifications: 'Settings.Subscription Settings.Platforms.Notify When Live',
   enableTwitchPage: 'Settings.Subscription Settings.Platforms.Enable Twitch Page',
+  peerTubeSearchServer: 'Settings.Subscription Settings.Platforms.PeerTube Search Server',
   disabledPlatforms: 'Settings.General Settings.Platforms You Use',
   uiDensity: 'Settings.Theme Settings.UI Density.UI Density',
   uiRoundness: 'Settings.Theme Settings.UI Roundness',

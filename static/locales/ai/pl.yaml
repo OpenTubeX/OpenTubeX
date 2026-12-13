@@ -1009,6 +1009,8 @@ Settings:
       Other Platforms: Inne platformy
       Enable Twitch Page: Włącz stronę Twitch
       Notify When Live: Powiadamiaj, gdy obserwowane kanały Twitch rozpoczną transmisję
+      PeerTube Search Server: Serwer wyszukiwania PeerTube
+      Invalid PeerTube Search Server: Wpisz adres instancji PeerTube lub indeksu wyszukiwania.
       Auto Refresh Interval: Interwał odświeżania innych platform
     Track Removed Videos: Śledź usunięte filmy
     Notify About Removed Videos: Powiadamiaj o usuniętych filmach
@@ -2149,6 +2151,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Pokazuje także filmy, które subskrybowane kanały nagrały razem z innym kanałem, który je przesłał. YouTube wyświetla je tylko na karcie Główna kanału, więc odświeżenie filmów sprawdza najwyżej kilka kanałów, a nowe mogą pojawić się dopiero po dniu lub później. Znajdowane są tylko najnowsze współprace widoczne w tym miejscu, niektóre kanały nie pokazują żadnych, a daty publikacji są przybliżone. Niedostępne z API Invidious."
     Platforms Auto Refresh Interval: Jak często OpenTubeX automatycznie odświeża kanały, które obserwujesz na innych platformach, gdy aplikacja jest otwarta.
     Enable Twitch Page: "Dodaje stronę Twitch do nawigacji i palety poleceń, aby przeglądać kategorie i kanały na żywo oraz wyszukiwać na Twitchu."
+    PeerTube Search Server: Instancja PeerTube lub indeks wyszukiwania, który przeszukuje PeerTube za Ciebie, na przykład instancja, z której korzystasz. Pozostaw puste, aby wyszukiwać za pomocą SepiaSearch, indeksu wyszukiwania obejmującego wszystkie instancje.
     Twitch Notify When Live: "Powiadamia, gdy obserwowany kanał Twitch rozpocznie transmisję. Sprawdza co kilka minut, gdy aplikacja jest otwarta, a po jej zamknięciu, jeśli włączone jest odświeżanie w tle."
     Track Removed Videos: Gdy film zniknie z najnowszych przesłanych filmów subskrybowanego kanału, OpenTubeX sprawdza go dwukrotnie i wyświetla w sekcji Usunięte filmy, jeśli został usunięty, ustawiony jako prywatny lub niepubliczny albo nie jest już dostępny. Wykrywa tylko filmy, które wcześniej pojawiły się w kanałach subskrypcji, a starsze sprawdza od czasu do czasu. Możesz to wyłączyć dla kanału w jego ustawieniach subskrypcji. Wymaga historii metadanych, która włącza się razem z tą opcją. Historia przechowuje ich tytuły i miniatury, a jej wyczyszczenie czyści również listę usuniętych filmów.
     Check Older Videos: Jak często OpenTubeX sprawdza część filmów, które nie należą już do najnowszych przesłanych filmów śledzonych kanałów, oraz łączną liczbę wyświetleń niektórych kanałów. Gdy liczba wyświetleń kanału spada, jego filmy są sprawdzane wcześniej, ale o tym, czy film został usunięty, decyduje tylko sprawdzenie każdego filmu.

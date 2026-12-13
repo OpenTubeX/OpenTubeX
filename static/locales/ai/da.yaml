@@ -1533,6 +1533,8 @@ Settings:
       Other Platforms: Andre platforme
       Enable Twitch Page: Aktivér Twitch-siden
       Notify When Live: Giv besked, når fulgte Twitch-kanaler går live
+      PeerTube Search Server: PeerTube-søgeserver
+      Invalid PeerTube Search Server: Angiv adressen på en PeerTube-instans eller et søgeindeks.
       Auto Refresh Interval: Interval for automatisk opdatering af andre platforme
     Track Removed Videos: Spor fjernede videoer
     Notify About Removed Videos: Giv besked om fjernede videoer
@@ -3044,6 +3046,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Viser også videoer, som kanaler, du abonnerer på, har lavet sammen med en anden kanal, der har uploadet dem. YouTube viser dem kun på en kanals Hjem-fane, så en opdatering af videoer tjekker højst nogle få kanaler, og nye kan tage en dag eller mere om at dukke op. Kun de nyeste samarbejder, der vises der, findes, nogle kanaler viser ingen, og deres udgivelsesdatoer er omtrentlige. Ikke tilgængelig med Invidious-API'et."
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer de kanaler, du følger på andre platforme, mens appen er åben.
     Enable Twitch Page: "Tilføjer en Twitch-side til navigationen og kommandopaletten, hvor du kan gennemse kategorier og live kanaler og søge på Twitch."
+    PeerTube Search Server: Den PeerTube-instans eller det søgeindeks, der søger i PeerTube for dig, f.eks. den instans, du bruger. Lad feltet være tomt for at søge med SepiaSearch, søgeindekset på tværs af instanser.
     Twitch Notify When Live: "Giver dig besked, når en fulgt Twitch-kanal går live. Tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis baggrundsopdateringer er slået til."
     Track Removed Videos: Når en video forsvinder fra de seneste uploads fra en kanal, du abonnerer på, tjekker OpenTubeX den to gange og viser den under Fjernede videoer, hvis den er slettet, gjort privat, gjort ikke-noteret eller ikke længere er tilgængelig. Den kan kun opdage videoer, som feedene har vist før, og tjekker de ældre fra tid til anden. Du kan slå det fra for en kanal i dens abonnementsindstillinger. Kræver metadatahistorikken, som slås til sammen med den. Historikken gemmer deres titler og miniaturebilleder, og når den ryddes, ryddes de fjernede videoer også.
     Check Older Videos: Hvor ofte OpenTubeX tjekker nogle af de videoer, der ikke længere er blandt de seneste uploads fra sporede kanaler, og det samlede antal visninger for nogle kanaler. Når en kanals antal visninger falder, tjekkes dens videoer tidligere, men kun tjekket af hver video afgør, om den er fjernet.

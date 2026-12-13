@@ -70,7 +70,6 @@
 
       <section class="optionSection">
         <FtInput
-          :class="{ invalidTemplate: filenameTemplateInvalid }"
           :icon="['fas', 'file-lines']"
           :label="t('Downloads.File Name Template')"
           placeholder="{title}.{ext}"
@@ -452,11 +451,6 @@ function deleteTemplate() {
 </script>
 
 <style scoped>
-.invalidTemplate {
-  --primary-color: var(--red-500);
-  --secondary-text-color: var(--red-500);
-}
-
 .templateManagerHeader,
 .templateOptions {
   --settings-control-margin: 7px 0;

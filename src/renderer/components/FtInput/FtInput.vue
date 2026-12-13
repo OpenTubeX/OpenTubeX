@@ -11,6 +11,7 @@
       hasValue: inputDataPresent,
       hasHighlights: highlightSegments !== null,
       hasSupportingText: supportingText !== '',
+      invalid,
       outlined: variant === 'outlined' && !isSearch,
       rounded: variant === 'rounded' && !isSearch,
       hasLeadingIcon: showLeadingIcon,

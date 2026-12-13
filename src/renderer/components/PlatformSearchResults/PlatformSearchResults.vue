@@ -52,7 +52,7 @@
 </template>
 
 <script setup>
-import { ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -62,6 +62,7 @@ import FtLoader from '../FtLoader/FtLoader.vue'
 import PlatformResultList from '../PlatformResultList/PlatformResultList.vue'
 import PlatformRetryButton from '../PlatformRetryButton/PlatformRetryButton.vue'
 
+import store from '../../store/index'
 import { canPassBrowserCheck, getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 
@@ -92,6 +93,9 @@ const loading = ref(false)
 const error = shallowRef(/** @type {{ cause: unknown, more: boolean } | null} */ (null))
 let generation = 0
 
+/** The server the user chose for PeerTube searches */
+const searchServer = computed(() => props.platform.id === 'peertube' ? store.getters.getPeerTubeSearchServer : undefined)
+
 /**
  * @param {boolean} more whether to load the next page
  */
@@ -104,7 +108,7 @@ async function search(more) {
     continuation.value = null
   }
   try {
-    const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, more ? continuation.value : null)
+    const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, more ? continuation.value : null, undefined, { server: searchServer.value })
     if (current !== generation) return
     results.value = more ? [...results.value, ...page.results] : page.results
     continuation.value = page.continuation
@@ -123,7 +127,7 @@ function loadMore() {
   if (!loading.value && continuation.value !== null) search(true)
 }
 
-watch([() => props.platform, () => props.query, () => props.type], () => search(false), { immediate: true })
+watch([() => props.platform, () => props.query, () => props.type, searchServer], () => search(false), { immediate: true })
 </script>
 
 <style scoped>

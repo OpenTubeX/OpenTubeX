@@ -316,6 +316,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (PLATFORMS.every(platform => disabledPlatforms.includes(platform.id))) return false
     if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
     if (item === 'Notify When Live') return !disabledPlatforms.includes('twitch') && store.getters.getNotificationMode !== 'off'
+    if (item === 'PeerTube Search Server') return !disabledPlatforms.includes('peertube')
     return true
   }
 

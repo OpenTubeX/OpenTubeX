@@ -1510,6 +1510,8 @@ Settings:
       Other Platforms: Aðrir vettvangar
       Enable Twitch Page: Virkja Twitch-síðuna
       Notify When Live: Láta vita þegar Twitch-rásir sem þú fylgir fara í beina útsendingu
+      PeerTube Search Server: Leitarþjónn PeerTube
+      Invalid PeerTube Search Server: Sláðu inn vistfang PeerTube-tilviks eða leitarskrár.
       Auto Refresh Interval: Bil milli sjálfvirkra uppfærslna annarra vettvanga
     Track Removed Videos: Vakta fjarlægð myndskeið
     Notify About Removed Videos: Tilkynna um fjarlægð myndskeið
@@ -2970,6 +2972,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Sýnir einnig myndskeið sem rásir sem þú ert áskrifandi að gerðu ásamt annarri rás sem hlóð þeim upp. YouTube sýnir þau aðeins á Heim-flipa rásar, svo uppfærsla myndskeiða athugar í mesta lagi nokkrar rásir og nýtt samstarf getur tekið dag eða lengur að birtast. Aðeins nýjasta samstarfið sem sýnt er þar finnst, sumar rásir sýna ekkert og útgáfudagsetningar eru áætlaðar. Ekki í boði með Invidious API."
     Platforms Auto Refresh Interval: Hversu oft OpenTubeX uppfærir rásirnar sem þú fylgir á öðrum vettvöngum sjálfvirkt á meðan forritið er opið.
     Enable Twitch Page: "Bætir Twitch-síðu við leiðsögnina og skipanaspjaldið til að skoða flokka og rásir í beinni og leita á Twitch."
+    PeerTube Search Server: PeerTube-tilvikið eða leitarskráin sem leitar í PeerTube fyrir þig, til dæmis tilvikið sem þú notar. Skildu eftir autt til að leita með SepiaSearch, leitarskránni yfir öll tilvik.
     Twitch Notify When Live: "Lætur þig vita þegar Twitch-rás sem þú fylgir hefur útsendingu. Athugar á nokkurra mínútna fresti meðan forritið er opið, og líka þegar það er lokað ef bakgrunnsuppfærslur eru virkar."
     Track Removed Videos: Þegar myndskeið hverfur úr nýjustu upphleðslum rásar sem þú ert áskrifandi að kannar OpenTubeX það tvisvar og birtir það undir Fjarlægð myndskeið ef því var eytt, það gert að einkamyndskeiði eða óskráð, eða ef það er ekki lengur tiltækt. Það getur aðeins tekið eftir myndskeiðum sem áskriftastraumarnir sýndu áður og athugar þau eldri öðru hverju. Þú getur slökkt á því fyrir rás í áskriftarstillingum hennar. Krefst lýsigagnaferilsins, sem kveikist um leið. Hann geymir titla og smámyndir þeirra, og ef hann er hreinsaður hreinsast fjarlægðu myndskeiðin einnig.
     Check Older Videos: Hversu oft OpenTubeX athugar sum þeirra myndskeiða sem eru ekki lengur meðal nýjustu upphleðslna vaktaðra rása, og heildaráhorf sumra rása. Þegar áhorfum rásar fækkar eru myndskeið hennar athuguð fyrr, en aðeins athugun hvers myndskeiðs sker úr um hvort það var fjarlægt.

@@ -95,6 +95,8 @@
  * @typedef {'videos' | 'tracks' | 'channels' | 'playlists' | 'categories'} PlatformSearchType
  *
  * @typedef {{ kind: 'item', item: PlatformItem } | { kind: 'channel', channel: PlatformChannel } | { kind: 'playlist', playlist: PlatformPlaylist } | { kind: 'category', category: PlatformCategory }} PlatformResult
+ * @typedef {{ server?: string }} PlatformSearchOptions `server` is the server
+ * that searches, for platforms whose users can choose it.
  * @typedef {{ results: PlatformResult[], continuation: string | null }} PlatformPage
  * `continuation` loads the next page, null at the end.
  *
@@ -110,7 +112,7 @@
  *   getChannelPage: (fetch: PlatformFetch, channel: PlatformChannel, tab: PlatformChannelTab, continuation: string | null, signal?: AbortSignal) => Promise<PlatformPage>,
  *   getChannelWithPage: (fetch: PlatformFetch, id: string, tab: PlatformChannelTab, signal?: AbortSignal) => Promise<{ channel: PlatformChannel, page: Promise<PlatformPage> } | null>,
  *   getLatestItems: (fetch: PlatformFetch, channel: PlatformChannel, signal?: AbortSignal) => Promise<PlatformItem[]>,
- *   search: (fetch: PlatformFetch, query: string, type: PlatformSearchType, continuation: string | null, signal?: AbortSignal) => Promise<PlatformPage>,
+ *   search: (fetch: PlatformFetch, query: string, type: PlatformSearchType, continuation: string | null, signal?: AbortSignal, options?: PlatformSearchOptions) => Promise<PlatformPage>,
  *   getPlaylist: (fetch: PlatformFetch, id: string, continuation: string | null, signal?: AbortSignal) => Promise<{ playlist: PlatformPlaylist | null, page: PlatformPage }>,
  *   getFeed?: (fetch: PlatformFetch, channels: PlatformChannel[], signal?: AbortSignal) => Promise<{ channels: PlatformChannel[], items: PlatformItem[], clips: PlatformItem[], failed?: string[], failedClips?: string[] }>,
  *   getCategory?: (fetch: PlatformFetch, id: string, tab: PlatformCategoryTab, filters?: PlatformFilters, signal?: AbortSignal) => Promise<{ category: PlatformCategory, items: PlatformItem[] } | null>,

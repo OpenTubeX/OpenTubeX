@@ -53,13 +53,38 @@
         />
       </FtSettingsRow>
     </div>
+    <!-- Searches only go to the server while PeerTube is used -->
+    <FtAdvancedSettings v-if="usesPeerTube">
+      <FtFlexBox>
+        <FtInput
+          :icon="['fas', 'magnifying-glass']"
+          :label="t('Settings.Subscription Settings.Platforms.PeerTube Search Server')"
+          :placeholder="DEFAULT_SEARCH_SERVER"
+          :tooltip="t('Tooltips.Subscription Settings.PeerTube Search Server')"
+          :invalid="peerTubeSearchServerInvalid"
+          :supporting-text="peerTubeSearchServerInvalid
+            ? t('Settings.Subscription Settings.Platforms.Invalid PeerTube Search Server')
+            : t('Form Inputs.Default Value', { value: DEFAULT_SEARCH_SERVER })"
+          :show-action-button="false"
+          :show-label="true"
+          :input-attributes="{ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }"
+          :value="peerTubeSearchServerText"
+          setting-key="peerTubeSearchServer"
+          @input="updatePeerTubeSearchServer"
+          @change="showSavedPeerTubeSearchServer"
+        />
+      </FtFlexBox>
+    </FtAdvancedSettings>
   </FtSettingsSection>
 </template>
 
 <script setup>
-import { computed, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
+import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
+import FtInput from '../../FtInput/FtInput.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
@@ -69,6 +94,7 @@ import store from '../../../store/index'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { getFollowedChannels, requestCapacitorNotificationPermission } from '../../../helpers/platformFeed'
 import { isPlatformEnabled } from '../../../helpers/enabledPlatforms'
+import { DEFAULT_SEARCH_SERVER, peerTubeSearchServer } from '../../../../platforms/peertube'
 
 const { t } = useI18n()
 
@@ -91,6 +117,36 @@ function updateLiveNotifications(value) {
     requestCapacitorNotificationPermission()
   }
 }
+
+const usesPeerTube = computed(() => isPlatformEnabled('peertube'))
+
+/** @type {import('vue').ComputedRef<string>} */
+const savedPeerTubeSearchServer = computed(() => store.getters.getPeerTubeSearchServer)
+// The field keeps what the user types, such as a whole address, and saves its
+// host. Once they are done, it shows the host.
+const peerTubeSearchServerText = ref(savedPeerTubeSearchServer.value)
+const peerTubeSearchServerInvalid = computed(() =>
+  peerTubeSearchServerText.value.trim() !== '' && peerTubeSearchServer(peerTubeSearchServerText.value) === null)
+
+// Shows a server that another window or a synced device saved
+watch(savedPeerTubeSearchServer, (server) => {
+  if ((peerTubeSearchServer(peerTubeSearchServerText.value) ?? '') !== server) peerTubeSearchServerText.value = server
+})
+
+/**
+ * Saves the host of a valid address, and the default for an empty field.
+ * @param {string} value
+ */
+function updatePeerTubeSearchServer(value) {
+  peerTubeSearchServerText.value = value
+  const server = value.trim() === '' ? '' : peerTubeSearchServer(value)
+  if (server !== null && server !== savedPeerTubeSearchServer.value) store.dispatch('updatePeerTubeSearchServer', server)
+}
+
+function showSavedPeerTubeSearchServer() {
+  if (!peerTubeSearchServerInvalid.value) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
+}
+
 const autoRefreshInterval = computed(() => store.getters.getPlatformFeedAutoRefreshInterval)
 const autoRefreshIntervalNames = computed(() => getAutoRefreshIntervalNames(t))
 </script>

@@ -1439,6 +1439,8 @@ Settings:
       Other Platforms: Teised platvormid
       Enable Twitch Page: Luba Twitchi leht
       Notify When Live: Teavita, kui jälgitavad Twitchi kanalid alustavad otseülekannet
+      PeerTube Search Server: PeerTube’i otsinguserver
+      Invalid PeerTube Search Server: Sisesta PeerTube’i eksemplari või otsinguindeksi aadress.
       Auto Refresh Interval: Teiste platvormide automaatse värskendamise intervall
     Track Removed Videos: Jälgi eemaldatud videoid
     Notify About Removed Videos: Teavita eemaldatud videotest
@@ -2888,6 +2890,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Näitab ka videoid, mille tellitud kanalid tegid koos teise kanaliga, kes need üles laadis. YouTube näitab neid ainult kanali avalehe vahekaardil, seega kontrollib videote värskendus kõige rohkem mõnda kanalit ja uute ilmumine võib võtta päeva või kauem. Leitakse ainult seal näidatud uusimad koostööd, mõned kanalid ei näita ühtegi ja nende avaldamiskuupäevad on ligikaudsed. Pole Invidiouse API-ga saadaval."
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: "Lisab navigeerimisse ja käsupaletti Twitchi lehe, kus saad sirvida kategooriaid ja otsekanaleid ning otsida Twitchist."
+    PeerTube Search Server: PeerTube’i eksemplar või otsinguindeks, mis otsib sinu eest PeerTube’ist, näiteks eksemplar, mida kasutad. Jäta tühjaks, et otsida SepiaSearchiga, mis on kõigi eksemplaride otsinguindeks.
     Twitch Notify When Live: "Teavitab sind, kui jälgitav Twitchi kanal alustab otseülekannet. Kontrollib avatuna iga paari minuti järel ja suletuna siis, kui taustavärskendused on sisse lülitatud."
     Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
     Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.

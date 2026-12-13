@@ -1510,6 +1510,8 @@ Settings:
       Other Platforms: Alte platforme
       Enable Twitch Page: Activează pagina Twitch
       Notify When Live: Notifică atunci când canalele Twitch urmărite intră live
+      PeerTube Search Server: Server de căutare PeerTube
+      Invalid PeerTube Search Server: Introduceți adresa unei instanțe PeerTube sau a unui index de căutare.
       Auto Refresh Interval: Interval de reîmprospătare automată a altor platforme
     Track Removed Videos: Urmărește videoclipurile eliminate
     Notify About Removed Videos: Notifică despre videoclipurile eliminate
@@ -3009,6 +3011,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Afișează și videoclipurile pe care canalele la care ești abonat le-au făcut împreună cu un alt canal care le-a încărcat. YouTube le afișează doar în fila Pagina principală a unui canal, așa că o reîmprospătare a videoclipurilor verifică cel mult câteva canale, iar cele noi pot apărea abia după o zi sau mai mult. Sunt găsite doar cele mai noi colaborări afișate acolo, unele canale nu afișează niciuna, iar datele lor de publicare sunt aproximative. Indisponibil cu API-ul Invidious."
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: "Adaugă o pagină Twitch în navigare și în paleta de comenzi pentru a răsfoi categorii și canale live și a căuta pe Twitch."
+    PeerTube Search Server: Instanța PeerTube sau indexul de căutare care caută pe PeerTube în locul dvs., cum ar fi instanța pe care o folosiți. Lăsați gol pentru a căuta cu SepiaSearch, indexul de căutare din toate instanțele.
     Twitch Notify When Live: "Vă anunță când un canal Twitch urmărit intră live. Verifică la fiecare câteva minute cât timp aplicația este deschisă, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate."
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
