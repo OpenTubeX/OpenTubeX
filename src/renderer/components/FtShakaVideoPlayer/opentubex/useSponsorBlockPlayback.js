@@ -1095,19 +1095,20 @@ export function useSponsorBlockPlayback({
   function syncPromptSponsorBlockSegments(currentTime) {
     const { promptSkip } = sponsorSkips.value
 
-    if (promptSkip.size === 0 || props.sponsorBlockChannelWhitelisted) {
-      promptSponsorBlockSegments.value = []
-      return
-    }
-
-    const activePromptUUIDs = new Set()
-
+    // A dismissal lasts until playback leaves the segment, also while no prompts show
     for (const uuid of sponsorBlockDismissedPromptSegments) {
       const segment = getSegments().find(seg => seg.uuid === uuid)
       if (!segment || !isSponsorBlockSegmentActiveForPrompt(segment, currentTime)) {
         sponsorBlockDismissedPromptSegments.delete(uuid)
       }
     }
+
+    if (promptSkip.size === 0 || props.sponsorBlockChannelWhitelisted) {
+      promptSponsorBlockSegments.value = []
+      return
+    }
+
+    const activePromptUUIDs = new Set()
 
     getSegments().forEach(segment => {
       if (isSponsorBlockPointSegment(segment) || !promptSkip.has(segment.category) || sponsorBlockDoNotSkipSegments.has(segment.uuid)) {
