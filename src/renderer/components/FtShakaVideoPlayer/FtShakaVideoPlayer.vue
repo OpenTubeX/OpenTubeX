@@ -7451,6 +7451,13 @@ let mediaSessionStopped = false
 // tab icon, is starting, so it may play without a mini player.
 let backgroundPlayRequested = false
 
+const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']
+// Whether the last click or focus was outside the video, such as in the
+// comments, which with navigationKeysFollowFocus gives the page its
+// navigation keys back. The panels docked over a full window video count as
+// outside it.
+let pageHasNavigationKeys = false
+
 watch(() => props.videoId, () => {
   // A new video gets the keys, even though the click that opened it was on the page.
   pageHasNavigationKeys = false
@@ -12873,13 +12880,6 @@ function seekByShortcut(event, direction, intervals = 1) {
   // Only this key's release ends the held seek, not that of a key pressed meanwhile.
   heldSeekKey = event.repeat ? event.code : null
 }
-
-const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']
-// Whether the last click or focus was outside the video, such as in the
-// comments, which with navigationKeysFollowFocus gives the page its
-// navigation keys back. The panels docked over a full window video count as
-// outside it.
-let pageHasNavigationKeys = false
 
 /** @param {PointerEvent | FocusEvent} event */
 function trackNavigationKeysOwner(event) {
