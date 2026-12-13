@@ -176,8 +176,8 @@ final class UploadNotifications {
      * Twitch streams, whose `feedType` is `twitch` and whose ID is `login/streamId`,
      * and for comment replies and hearts, whose `feedType` is `comment-reply` or
      * `comment-heart` and whose ID is `videoId/commentId`, or `postId/commentId`,
-     * and like milestones, whose `feedType` is `comment-like` and whose ID ends
-     * with `/likes`.
+     * and like milestones, whose `feedType` is `comment-like` and whose ID is
+     * `videoId/commentId/count`, where `count` is the milestone, such as 10.
      */
     static synchronized void deliver(Context context, String feedType, String id, boolean live, String title,
         String body, String thumbnail, boolean history, boolean silent) {
@@ -645,7 +645,7 @@ final class UploadNotifications {
         // Replies and hearts lead to their video or post with the comment highlighted, and their ID is
         // `videoId/commentId`, or `postId/commentId`. Post IDs start with Ug and are longer than the
         // 11 characters of video IDs, like getCommentNotificationTarget tells them apart. Like
-        // milestones end with `/likes`, which the link leaves out.
+        // milestones end with `/count`, the milestone, which the link leaves out.
         if (isCommentFeedType(feedType)) {
             int separator = Math.max(0, id.indexOf('/'));
             String pageId = id.substring(0, separator);

@@ -45,6 +45,7 @@ public class UploadNotificationsTest {
         assertTrue(UploadNotifications.isSuppressed(suppressed, "comment-reply", "video/reply"));
         assertFalse(UploadNotifications.isSuppressed(suppressed, "comment-heart", "video/reply"));
         // Reading a like milestone leaves the next one news.
+        assertTrue(UploadNotifications.isSuppressed(suppressed, "comment-like", "video/comment/1"));
         assertFalse(UploadNotifications.isSuppressed(suppressed, "comment-like", "video/comment/10"));
         assertTrue(UploadNotifications.isSuppressed(suppressed, "shorts", "watched"));
         // Replies on a watched video are still news.
