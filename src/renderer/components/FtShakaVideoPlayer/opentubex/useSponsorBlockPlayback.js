@@ -68,7 +68,7 @@ export const SPONSORBLOCK_PLAYBACK_ACTION_TYPES = Object.freeze(['skip', 'mute',
  *   hardwareKeyboardAttached: import('vue').Ref<boolean>,
  *   isLive: import('vue').Ref<boolean>,
  *   locale: import('vue').Ref<string>,
- *   props: { videoId: string, published: number, offline: boolean, sponsorBlockAutoSkipDisabled: boolean, sponsorBlockInfoOpen: boolean },
+ *   props: { videoId: string, published: number, offline: boolean, sponsorBlockAutoSkipDisabled: boolean, sponsorBlockChannelWhitelisted: boolean, sponsorBlockInfoOpen: boolean },
  *   refreshSponsorBlockMarkers: () => void,
  *   resetAccumulatedSeek: () => void,
  *   setAverageVideoDuration: (duration: number) => void,
@@ -1095,19 +1095,20 @@ export function useSponsorBlockPlayback({
   function syncPromptSponsorBlockSegments(currentTime) {
     const { promptSkip } = sponsorSkips.value
 
-    if (promptSkip.size === 0) {
-      promptSponsorBlockSegments.value = []
-      return
-    }
-
-    const activePromptUUIDs = new Set()
-
+    // A dismissal lasts until playback leaves the segment, also while no prompts show
     for (const uuid of sponsorBlockDismissedPromptSegments) {
       const segment = getSegments().find(seg => seg.uuid === uuid)
       if (!segment || !isSponsorBlockSegmentActiveForPrompt(segment, currentTime)) {
         sponsorBlockDismissedPromptSegments.delete(uuid)
       }
     }
+
+    if (promptSkip.size === 0 || props.sponsorBlockChannelWhitelisted) {
+      promptSponsorBlockSegments.value = []
+      return
+    }
+
+    const activePromptUUIDs = new Set()
 
     getSegments().forEach(segment => {
       if (isSponsorBlockPointSegment(segment) || !promptSkip.has(segment.category) || sponsorBlockDoNotSkipSegments.has(segment.uuid)) {
