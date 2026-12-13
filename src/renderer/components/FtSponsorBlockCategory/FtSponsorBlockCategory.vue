@@ -6,8 +6,10 @@
   >
     <template #icon>
       <span
+        ref="tile"
         class="categoryColor"
-        :style="{ backgroundColor: displayedColor }"
+        :class="tileClass"
+        :style="tileStyle"
       />
     </template>
     <FtSelect
@@ -27,14 +29,13 @@
         <div
           class="categoryColorSwatches"
           role="radiogroup"
-          :aria-label="t('Settings.SponsorBlock Settings.Category Color')"
+          :aria-label="`${translatedCategoryName}: ${t('Settings.SponsorBlock Settings.Category Color')}`"
         >
           <label
             v-for="color in paletteColors"
             :key="color.name"
             class="categoryColorSwatch"
             :title="colorNames[color.index]"
-            :style="{ '--swatch-color': color.value, '--swatch-check-color': color.checkColor }"
           >
             <input
               type="radio"
@@ -47,6 +48,7 @@
             >
             <span
               class="categoryColorFace"
+              :class="`main${color.name}`"
               aria-hidden="true"
             >
               <FtIcon
@@ -59,7 +61,7 @@
           <FtColorPicker
             class="categoryCustomColor"
             :class="{ selected: customColorSelected }"
-            :label="t('Settings.SponsorBlock Settings.Custom Color')"
+            :label="`${translatedCategoryName}: ${t('Settings.SponsorBlock Settings.Custom Color')}`"
             :model-value="pickerColor"
             :allow-alpha="false"
             @update:model-value="draftColor = $event"
@@ -87,7 +89,7 @@
 </template>
 
 <script setup>
-import { computed, ref, useId } from 'vue'
+import { computed, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -99,14 +101,11 @@ import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettin
 import store from '../../store/index'
 import { DEFAULT_SETTINGS } from '../../store/modules/settings'
 
-import { calculateColorLuminance, colorPalettes, isHexColor, resolveColorValue } from '../../helpers/colors'
+import { calculateColorLuminance, colorPalettes, colors, isHexColor, resolveColorProperty } from '../../helpers/colors'
 import { useColorTranslations } from '../../composables/colors'
 
-/** Each palette's swatches, with a check mark color that reads on them */
-const PALETTE_SWATCHES = new Map(colorPalettes.map(palette => [
-  palette.name,
-  palette.colors.map(color => ({ ...color, checkColor: calculateColorLuminance(color.value) }))
-]))
+const PALETTE_COLORS = new Map(colorPalettes.map(palette => [palette.name, palette.colors]))
+const COLOR_NAMES = new Set(colors.map(color => color.name))
 
 const props = defineProps({
   categoryName: {
@@ -197,30 +196,52 @@ const sponsorBlockValues = computed(() => ({
     : storedSponsorBlockValues.value.skip
 }))
 
-const paletteColors = computed(() => PALETTE_SWATCHES.get(props.colorPalette) ?? [])
+const paletteColors = computed(() => PALETTE_COLORS.get(props.colorPalette) ?? [])
 
 const customColorSelected = computed(() => isHexColor(sponsorBlockValues.value.color))
+
+/** The preset the category uses, or null for a custom color */
+const presetColor = computed(() => {
+  if (customColorSelected.value) return null
+  const color = sponsorBlockValues.value.color
+  return COLOR_NAMES.has(color) ? color : DEFAULT_SETTINGS[settingKey.value].color
+})
 
 /** The custom color being edited, shown before it is applied */
 const draftColor = ref(null)
 
-/** The color the player shows the category's segments in */
-const storedColor = computed(() => resolveColorValue(
-  sponsorBlockValues.value.color,
-  resolveColorValue(DEFAULT_SETTINGS[settingKey.value].color)
+// Presets show through the same `main` color classes as the seek bar's markers.
+const tileClass = computed(() => (
+  draftColor.value === null && presetColor.value !== null ? `main${presetColor.value}` : null
 ))
-const displayedColor = computed(() => draftColor.value ?? storedColor.value)
+const tileStyle = computed(() => (
+  tileClass.value === null ? { '--primary-color': draftColor.value ?? sponsorBlockValues.value.color } : null
+))
 
 // The custom swatch shows the custom color while one is used or edited.
-const customSwatchStyle = computed(() => customColorSelected.value || draftColor.value !== null
-  ? { '--swatch-color': displayedColor.value, '--swatch-check-color': calculateColorLuminance(displayedColor.value) }
-  : null)
+const customSwatchStyle = computed(() => {
+  const color = draftColor.value ?? (customColorSelected.value ? sponsorBlockValues.value.color : null)
+  return color === null ? null : { '--swatch-color': color, '--swatch-check-color': calculateColorLuminance(color) }
+})
 
 // The picker starts from the current color, so a custom color is a small change from a preset.
-const pickerColor = computed(() => displayedColor.value.toLowerCase())
+const tile = useTemplateRef('tile')
+const presetHex = ref('#000000')
+function readPresetHex() {
+  if (presetColor.value !== null && tile.value) {
+    presetHex.value = resolveColorProperty(tile.value, '--primary-color') ?? '#000000'
+  }
+}
+onMounted(readPresetHex)
+watch(presetColor, readPresetHex, { flush: 'post' })
+
+const startColor = computed(() => (
+  customColorSelected.value ? sponsorBlockValues.value.color : presetHex.value
+).toLowerCase())
+const pickerColor = computed(() => draftColor.value ?? startColor.value)
 
 function applyCustomColor() {
-  if (draftColor.value !== null && draftColor.value !== storedColor.value.toLowerCase()) {
+  if (draftColor.value !== null && draftColor.value.toLowerCase() !== startColor.value) {
     updateColor(draftColor.value.toLowerCase())
   }
   draftColor.value = null

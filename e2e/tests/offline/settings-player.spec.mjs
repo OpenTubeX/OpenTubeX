@@ -431,15 +431,15 @@ test.describe('SponsorBlock category colors', () => {
     await expect.poll(storedSponsor).toEqual({ color: 'DraculaPink', skip: 'autoSkip' })
 
     // Closing the picker without applying keeps the palette color.
-    await sponsor.getByRole('button', { name: 'Custom color', exact: true }).click()
-    const picker = page.getByRole('dialog', { name: 'Custom color' })
+    await sponsor.getByRole('button', { name: 'Sponsor: Custom color', exact: true }).click()
+    const picker = page.getByRole('dialog', { name: 'Sponsor: Custom color' })
     await picker.getByRole('textbox', { name: /^Hex color/ }).fill('#123456')
     await picker.getByRole('textbox', { name: /^Hex color/ }).press('Tab')
     await page.keyboard.press('Escape')
     await expect(picker).toHaveCount(0)
     await expect(sponsor.getByRole('radio', { name: 'Dracula Pink', exact: true })).toBeChecked()
 
-    await sponsor.getByRole('button', { name: 'Custom color', exact: true }).click()
+    await sponsor.getByRole('button', { name: 'Sponsor: Custom color', exact: true }).click()
     await picker.getByRole('textbox', { name: /^Hex color/ }).fill('#123456')
     await picker.getByRole('textbox', { name: /^Hex color/ }).press('Tab')
     await picker.getByRole('button', { name: 'Apply', exact: true }).click()

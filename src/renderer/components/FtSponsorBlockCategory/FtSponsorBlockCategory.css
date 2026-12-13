@@ -1,5 +1,6 @@
 /* The row's icon is the category's color, as its segments show in the seek bar. */
 .categoryColor {
+  background-color: var(--primary-color);
   block-size: 100%;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-text-color) 20%, transparent);
@@ -15,6 +16,9 @@
 }
 
 .categoryColorSwatches {
+  /* Resolved here, before each swatch's `main` class replaces the primary color. */
+  --swatch-focus-color: var(--primary-color);
+
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -43,18 +47,22 @@
 .categoryColorFace,
 .categoryCustomSwatch {
   align-items: center;
-  background-color: var(--swatch-color);
   block-size: 100%;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-text-color) 20%, transparent);
   box-sizing: border-box;
-  color: var(--swatch-check-color);
   display: flex;
   font-size: 16px;
   inline-size: 100%;
   justify-content: center;
   pointer-events: none;
   transition: border-radius var(--motion-fast-spatial);
+}
+
+/* Each color shows through its `main` class, as the seek bar's markers do. */
+.categoryColorFace {
+  background-color: var(--primary-color);
+  color: var(--text-with-main-color);
 }
 
 .categoryColorInput:not(:checked) + .categoryColorFace .categoryColorCheck {
@@ -77,8 +85,10 @@
   --swatch-color: transparent;
   --swatch-check-color: var(--secondary-text-color);
 
+  background-color: var(--swatch-color);
   border: 1px dashed var(--secondary-text-color);
   box-shadow: none;
+  color: var(--swatch-check-color);
   font-size: 14px;
 }
 
@@ -97,7 +107,7 @@
 
 .categoryColorInput:focus-visible + .categoryColorFace,
 .categoryCustomColor :deep(.colorFieldTrigger:focus-visible) .categoryCustomSwatch {
-  outline: 2px solid var(--primary-color);
+  outline: 2px solid var(--swatch-focus-color);
   outline-offset: 2px;
 }
 
