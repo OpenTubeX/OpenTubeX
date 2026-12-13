@@ -1106,7 +1106,8 @@ export class TabManager {
 
   /**
    * @param {string} tabId
-   * @param {boolean} [loadedOnly]
+   * @param {boolean} [loadedOnly] leave out unloaded tabs, so the replacement
+   * does not load a tab that is not loaded or loading already
    * @param {Set<string> | null} [excludedTabIds] tabs that are about to be closed
    * or unloaded as part of the same bulk operation
    * @returns {string | null}
@@ -1126,7 +1127,7 @@ export class TabManager {
     const isSelectable = candidateId =>
       excludedTabIds?.has(candidateId) !== true &&
       this.tabs.get(candidateId)?.isTransferStaged !== true &&
-      (!loadedOnly || this.tabs.get(candidateId)?.loadState === 'loaded') &&
+      (!loadedOnly || !['unloaded', 'unloading'].includes(this.tabs.get(candidateId)?.loadState)) &&
       !this._deferredCloseTabIds.has(candidateId) &&
       !this._deferredUnloadTabIds.has(candidateId)
 
