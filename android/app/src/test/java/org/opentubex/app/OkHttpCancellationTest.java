@@ -20,7 +20,7 @@ public class OkHttpCancellationTest {
     @Test public void callsCanceledRightAfterConnectingStop() throws Exception {
         int attempts = 200;
         int waiting = 0;
-        try (ServerSocket server = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+        try (ServerSocket server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))) {
             String url = "https://127.0.0.1:" + server.getLocalPort() + "/videoplayback";
             for (int attempt = 0; attempt < attempts; attempt++) {
                 Call call = GoogleVideoHttp.sabrClient().newCall(new Request.Builder().url(url).build());
