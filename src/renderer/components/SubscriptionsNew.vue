@@ -211,7 +211,7 @@ import { useFollowedRssFeedItems } from '../composables/useFollowedRssFeedItems'
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
 import { useRefreshAllSubscriptionFeeds } from '../composables/useRefreshAllSubscriptionFeeds'
-import { getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../helpers/newSubscriptionFeed'
+import { getNewSubscriptionFeedSources, getNewSubscriptionFeedSourcesKey, isNewSubscriptionFeedContentType } from '../helpers/newSubscriptionFeed'
 import { getNewSubscriptionFeedOptions, useSubscriptionsNewFeedContent } from '../helpers/sharedNewSubscriptionFeed'
 import { afterPageGestures } from '../helpers/pageGestures'
 import { MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES } from '../helpers/subscription-channels'
@@ -370,14 +370,7 @@ watch([
   () => getNewSubscriptionFeedOptions(store.getters.getActiveFeedSubscriptions),
   () => store.getters.getSubscriptionSeenVideos,
   () => store.getters.getSubscriptionSeenPosts,
-  () => [
-    store.getters.getHideSubscriptionsVideos,
-    store.getters.getHideSubscriptionsShorts,
-    store.getters.getHideSubscriptionsLive,
-    store.getters.getHideSubscriptionsCommunity,
-    store.getters.getUseRssFeeds,
-    store.getters.getNewSubscriptionFeedExcludedTypes
-  ].join(',')
+  () => getNewSubscriptionFeedSourcesKey(store.getters)
 ], () => {
   if (cachedContentDuringRefresh.value !== null) {
     cachedContentDuringRefresh.value = getCurrentContentByCategory()

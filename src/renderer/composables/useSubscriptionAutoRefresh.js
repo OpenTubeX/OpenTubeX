@@ -1130,9 +1130,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     if (result.payload?.backgroundFormat === 'entries') {
       entries = result.payload.entries
     } else if (isCapacitor) {
-      let workerResult
       try {
-        workerResult = await runBackgroundJob('processSubscriptionFeed', {
+        ({ entries } = await runBackgroundJob('processSubscriptionFeed', {
           format: 'backgroundPayload',
           payload: result.payload,
           feedType,
@@ -1142,12 +1141,14 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           timestamp: timestamp.getTime(),
           hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
           preferOriginalChannelNames: store.getters.getAvoidTranslation === 'entire_app',
-        })
+        }))
       } catch (error) {
-        throw new AndroidSubscriptionRefreshPayloadError(error)
+        // A failed worker must not discard the saved result, so only the
+        // renderer's own parse below decides that a payload is invalid.
+        console.warn('Background feed processing failed; parsing in the renderer:', error)
       }
-      entries = workerResult?.entries
-    } else {
+    }
+    if (entries === undefined && result.payload?.backgroundFormat !== 'entries') {
       entries = result.payload?.backgroundFormat === 'rss'
         ? (() => {
             try { return parseSubscriptionRss(result.payload.text, result.channelId).videos } catch (error) {

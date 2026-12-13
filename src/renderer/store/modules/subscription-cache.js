@@ -14,7 +14,7 @@ import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/andr
 import { markFeedNotificationsRead } from '../../helpers/notificationHistory'
 import { mergeSubscriptionCollaborations } from '../../helpers/subscriptionCollaborationChecks'
 import { saveIndexedFeedEntries } from '../../helpers/channelIndex'
-import { afterPageGestures } from '../../helpers/pageGestures'
+import { afterPageGestures, isPageGestureActive } from '../../helpers/pageGestures'
 import { isSeenMarksState } from '../../../seenMarks'
 
 /**
@@ -251,10 +251,13 @@ let fullSubscriptionCacheLoadPromise = null
 let snapshotSaveTimer = null
 let snapshotSaveIdleId = null
 let snapshotSavePending = false
+// Invalidates a save that waits for page gestures once a newer one replaces it.
+let snapshotSaveGeneration = 0
 // Clearing the cache holds snapshot saves, which would restore the cleared feeds.
 let snapshotSavesHeld = 0
 
 function cancelPendingSnapshotSave() {
+  snapshotSaveGeneration++
   if (snapshotSaveTimer !== null) {
     clearTimeout(snapshotSaveTimer)
     snapshotSaveTimer = null
@@ -281,11 +284,28 @@ function scheduleStartupSnapshotSave(state) {
   }
   snapshotSavePending = false
   cancelPendingSnapshotSave()
+  const generation = snapshotSaveGeneration
+  // Waits until page gestures end, then for an idle moment
+  const queueSave = () => afterPageGestures(() => {
+    if (generation !== snapshotSaveGeneration || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+    if (isSubscriptionRefreshOrImportActive(state)) {
+      snapshotSavePending = true
+      return
+    }
+    snapshotSaveIdleId = typeof globalThis.requestIdleCallback === 'function'
+      ? globalThis.requestIdleCallback(runSave, { timeout: 2000 })
+      : setTimeout(runSave, 0)
+  })
   const runSave = () => {
     snapshotSaveIdleId = null
     if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
     if (isSubscriptionRefreshOrImportActive(state)) {
       snapshotSavePending = true
+      return
+    }
+    // The idle timeout can expire during a gesture that started meanwhile
+    if (isPageGestureActive.value) {
+      queueSave()
       return
     }
     const records = []
@@ -335,16 +355,7 @@ function scheduleStartupSnapshotSave(state) {
       snapshotSavePending = true
       return
     }
-    afterPageGestures(() => {
-      if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
-      if (isSubscriptionRefreshOrImportActive(state)) {
-        snapshotSavePending = true
-        return
-      }
-      snapshotSaveIdleId = typeof globalThis.requestIdleCallback === 'function'
-        ? globalThis.requestIdleCallback(runSave, { timeout: 2000 })
-        : setTimeout(runSave, 0)
-    })
+    queueSave()
   }, 1500)
 }
 

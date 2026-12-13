@@ -184,10 +184,15 @@ const videoCacheForAllActiveProfileChannelsPresent = computed(() => {
   })
 })
 
+// The channels the last update label was computed for
+let lastVideoRefreshTimestampList = null
 const lastVideoRefreshTimestamp = computed((previous) => {
+  const channels = activeSubscriptionList.value
+  const sameChannels = channels === lastVideoRefreshTimestampList
+  lastVideoRefreshTimestampList = channels
   // A feed without channels has nothing that could be updated, even though
   // refreshing it completes
-  if (activeSubscriptionList.value.length === 0) {
+  if (channels.length === 0) {
     return ''
   }
 
@@ -198,8 +203,9 @@ const lastVideoRefreshTimestamp = computed((previous) => {
     return getRelativeTimeFromDate(timestamp, true, true, now.value)
   }
 
-  // Avoid scanning every channel's cache entry on every channel update during a refresh.
-  if (isVideosRefreshOrImportActive.value && previous !== undefined) {
+  // Avoid scanning every channel's cache entry on every channel update during
+  // a refresh, unless another profile or group shows other channels.
+  if (isVideosRefreshOrImportActive.value && previous !== undefined && sameChannels) {
     return previous
   }
 

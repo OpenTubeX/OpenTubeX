@@ -659,7 +659,8 @@ import {
 } from '../../helpers/homeSections'
 import { isBlurredByBlockLists } from '../../helpers/blockedItems'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
-import { useHomeNewSubscriptionEntries } from '../../helpers/sharedNewSubscriptionFeed'
+import { getNewSubscriptionFeedOptions, useHomeNewSubscriptionEntries } from '../../helpers/sharedNewSubscriptionFeed'
+import { getNewSubscriptionFeedSourcesKey } from '../../helpers/newSubscriptionFeed'
 import { afterPageGestures } from '../../helpers/pageGestures'
 import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
 import { useTabContext } from '../../tabs/TabContext'
@@ -825,7 +826,8 @@ watch(isSubscriptionRefreshOrImportActive, (active) => {
   if (active) {
     releaseNewSubscriptionEntriesPending = false
     localNewSubscriptionEntriesDirty = false
-    cachedNewSubscriptionEntries.value ??= liveNewSubscriptionEntries.value
+    // A snapshot that a gesture kept from the last refresh may be outdated.
+    cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
     return
   }
   releaseNewSubscriptionEntriesWhenIdle()
@@ -857,15 +859,14 @@ for (const feedType of ['videos', 'shorts', 'live', 'posts']) {
   }, () => true)
 }
 
+// Settings, seen marks and watched videos must reach the refresh snapshot.
 watch([
-  () => store.getters.getActiveProfile.subscriptions,
+  () => getNewSubscriptionFeedOptions(store.getters.getActiveProfile.subscriptions),
+  () => getNewSubscriptionFeedSourcesKey(store.getters),
   () => store.getters.getSubscriptionSeenVideos,
   () => store.getters.getSubscriptionSeenPosts,
   () => store.state.history.historyEntriesRevision,
   () => store.getters.getShowNewSubscriptionFeed,
-  () => store.getters.getNewSubscriptionFeedSortBy,
-  () => store.getters.getNewSubscriptionFeedExcludedTypes,
-  () => store.getters.getShowScheduledLiveStreamsFirst,
 ], () => {
   if (cachedNewSubscriptionEntries.value === null) return
   if (isTabPresented?.value === false) {

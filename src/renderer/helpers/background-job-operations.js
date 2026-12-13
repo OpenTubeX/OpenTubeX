@@ -21,6 +21,8 @@ export async function executeBackgroundJob(operation, input) {
     case 'readNewPipeBackup': return readNewPipeBackup(input)
     case 'stringify': return JSON.stringify(input.value)
     case 'clone': return structuredClone(input.value)
+    // Only Capacitor runs this in a worker. Electron parses feeds in its
+    // utility process, and its worker cannot load the shared youtubei.js.
     case 'processSubscriptionFeed': {
       const { processSubscriptionFeed } = await import('../../subscriptionFeedProcessing.js')
       return processSubscriptionFeed(input)

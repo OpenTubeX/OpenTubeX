@@ -19,7 +19,8 @@ function createRenderedChecker() {
     if (parent) {
       let parentVisible = parents.get(parent)
       if (parentVisible === undefined) {
-        parentVisible = isRendered(parent)
+        // A `display: contents` parent has no box of its own, but its rows do.
+        parentVisible = isRendered(parent) || globalThis.getComputedStyle?.(parent).display === 'contents'
         parents.set(parent, parentVisible)
       }
       if (!parentVisible) return false
