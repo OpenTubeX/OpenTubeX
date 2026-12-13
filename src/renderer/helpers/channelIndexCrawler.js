@@ -206,7 +206,9 @@ export function nextChannelToIndex(channelIds, states, now) {
  * Walks a tab from its newest page and saves its items as they load, see
  * `SAVE_EVERY_ITEMS`, so a walk that stops keeps what it loaded. A tab that
  * was complete before stops at the first page without new items, and any tab
- * after pages that only repeat items.
+ * after pages that only repeat items. A tab that was complete saves only once
+ * it reaches saved items, since a part above them would leave a gap that
+ * marks the tab incomplete.
  * @param {object} options
  * @param {() => Promise<{ items: Record<string, any>[], next: (() => Promise<any>) | null }>} options.first
  * @param {Set<string>} options.known the tab's saved item IDs
@@ -240,8 +242,8 @@ export async function walkChannelIndexTab({ first, known, wasComplete, wait, sav
     const complete = !page.next
     const done = complete || stalePages >= MAX_STALE_PAGES ||
       (wasComplete && page.items.every(item => known.has(channelIndexItemId(item))))
-    if (done || unsaved.length >= Math.max(SAVE_EVERY_ITEMS, savedCount) ||
-      (unsaved.length > 0 && Date.now() - savedAt >= SAVE_EVERY_MS)) {
+    if (done || (!wasComplete && (unsaved.length >= Math.max(SAVE_EVERY_ITEMS, savedCount) ||
+      (unsaved.length > 0 && Date.now() - savedAt >= SAVE_EVERY_MS)))) {
       await save(unsaved, complete)
       savedCount += unsaved.length
       savedAt = Date.now()

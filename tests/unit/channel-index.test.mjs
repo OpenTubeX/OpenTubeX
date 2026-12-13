@@ -85,7 +85,7 @@ test('open channel lists hear of a changed last upload even when a later part of
     DBChannelIndexHandlers: {
       async saveTab({ part }) {
         if (part > 0) throw new Error('Disk full')
-        return true
+        return { latestUploadChanged: true, completeChanged: false }
       },
     },
     BroadcastChannel: class {
@@ -124,7 +124,8 @@ test('saved tabs merge refreshes and pages, and a complete list removes deleted 
   assert.equal(channel.latestUploads.videos, now - 1000)
 
   // A refresh that shares no item with the saved ones leaves a gap, so the tab is no longer complete
-  await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v9', now)], anchor: 'top', complete: false })
+  const gap = await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('v9', now)], anchor: 'top', complete: false })
+  assert.equal(gap.completeChanged, true)
   assert.equal((await Index.getChannel('UCchannel')).channel.complete.videos, null)
 })
 
@@ -216,8 +217,8 @@ test('a premiere or stream takes its release date once it is out', async t => {
   await Index.saveTab({ channelId: 'UCchannel', tab: 'videos', items: [video('old', now - 5000), video('premiere', now + 60_000, { isUpcoming: true })], anchor: 'top', complete: false })
   const released = { channelId: 'UCchannel', tab: 'videos', items: [video('premiere', now - 1000), video('old', now - 4000)], anchor: 'top', complete: false }
   // Saves report a changed last upload, which lists of channels show
-  assert.equal(await Index.saveTab(released), true)
-  assert.equal(await Index.saveTab(released), false)
+  assert.equal((await Index.saveTab(released)).latestUploadChanged, true)
+  assert.equal((await Index.saveTab(released)).latestUploadChanged, false)
   const { channel, items } = await Index.getChannel('UCchannel')
   assert.equal(items.find(doc => doc.itemId === 'premiere').published, now - 1000)
   // Other dates stay as first saved, since relative ones move with each save
@@ -318,4 +319,20 @@ test('a background indexer request that never answers fails the channel, and pag
   assert.equal(result.complete, false)
   assert.equal(requested, 3)
   assert.deepEqual(saved, [[['a', 'b'], false]])
+
+  // A tab that was complete saves its new items with the first saved ones,
+  // which places them without a gap
+  const known = Array.from({ length: 30 }, (_, index) => video(`known${index}`))
+  const fresh = Array.from({ length: 400 }, (_, index) => video(`new${index}`))
+  const pages = [...Array.from({ length: 14 }, (_, index) => fresh.slice(index * 30, index * 30 + 30)), known]
+  const page = index => ({ items: pages[index], next: async () => page(index + 1) })
+  const parts = []
+  await walkChannelIndexTab({
+    first: async () => page(0),
+    known: new Set(known.map(item => item.videoId)),
+    wasComplete: true,
+    wait: async () => {},
+    save: async (items, complete) => { parts.push([items.length, complete]) },
+  })
+  assert.deepEqual(parts, [[430, false]])
 })

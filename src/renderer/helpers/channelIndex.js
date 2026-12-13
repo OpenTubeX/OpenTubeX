@@ -68,12 +68,13 @@ function newBatchId() {
  */
 async function saveTabWrites(channelId, tab, writes) {
   let latestUploadChanged = false
+  let completeChanged = false
   try {
     for (const write of writes) {
-      if (await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write }) === true) latestUploadChanged = true
+      const result = await DBChannelIndexHandlers.saveTab({ channelId, tab, ...write })
+      if (result?.latestUploadChanged === true) latestUploadChanged = true
+      if (result?.completeChanged === true) completeChanged = true
     }
-    // A complete tab can complete the channel, see `hasCompleteChannelIndexVideos`
-    if (writes.at(-1)?.complete) announceIndexedChannel(channelId)
     return true
   } catch (error) {
     logFailure(error)
@@ -81,6 +82,8 @@ async function saveTabWrites(channelId, tab, writes) {
   } finally {
     // Including what parts saved before one failed
     if (latestUploadChanged) announceLastUploadChange(channelId)
+    // The tab can complete the channel or leave it incomplete, see `hasCompleteChannelIndexVideos`
+    if (completeChanged) announceIndexedChannel(channelId)
   }
 }
 
@@ -312,7 +315,7 @@ export async function setIndexedChannelCrawled(channelId, failed) {
 
 /**
  * Calls `handler` with each channel that the background indexer starts or
- * finishes, or that gets a complete tab saved, in any window.
+ * finishes, or whose tab a save makes complete or incomplete, in any window.
  * @param {(channelId: string) => void} handler
  * @returns {() => void} stops it
  */

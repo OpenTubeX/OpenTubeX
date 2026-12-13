@@ -2170,7 +2170,8 @@ class ChannelIndex {
    * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string, part?: number }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
    *   with `batch`, the list is part number `part` of one saved in parts, and the complete last part removes only stored items no part saved
-   * @returns {Promise<boolean>} whether the channel's last upload in the tab changed
+   * @returns {Promise<{ latestUploadChanged: boolean, completeChanged: boolean }>} whether the channel's
+   *   last upload in the tab changed, and whether the tab became complete or incomplete
    */
   static saveTab({ channelId, tab, items, anchor, complete, batch, part = 0 }) {
     return this.queue(async () => {
@@ -2258,6 +2259,8 @@ class ChannelIndex {
       const _id = channelDocumentId(channelId)
       const channel = complete || leavesGap || latestUpload !== undefined ? await db.channelIndex.findOneAsync({ _id }) : null
       const latestUploadChanged = latestUpload !== undefined && channel?.latestUploads?.[tab] !== latestUpload
+      const wasComplete = !!channel?.complete?.[tab]
+      const completeChanged = wasComplete !== (complete || (!leavesGap && wasComplete))
       const channelDocs = complete || leavesGap || latestUploadChanged
         ? [{
             savedAt,
@@ -2271,7 +2274,7 @@ class ChannelIndex {
         : []
       // One transaction, so the tab is never marked complete without its items, or the other way around
       await this._replace([...docs, ...renumbered, ...channelDocs], removed)
-      return latestUploadChanged
+      return { latestUploadChanged, completeChanged }
     })
   }
 
