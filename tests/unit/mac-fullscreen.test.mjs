@@ -5,26 +5,26 @@ import { bindMacFullscreen } from '../../src/renderer/helpers/player/macFullscre
 test('macOS requests element fullscreen only after the window finished switching to fullscreen', async () => {
   const calls = []
   let enabled = false
-  let windowEntered = true
+  let elementFails = false
   let finishWindowSwitch
   const original = async () => {
     calls.push(enabled ? 'exit' : 'element')
-    enabled = !enabled
+    if (!elementFails) enabled = !enabled
   }
   const controls = Object.create({ toggleFullScreen: original, compiledToggle: original })
   controls.isFullScreenEnabled = () => enabled
   const cleanup = bindMacFullscreen(controls, {
-    isActive: () => true,
     enterWindowFullscreen: () => {
       calls.push('window')
-      return new Promise(resolve => { finishWindowSwitch = () => resolve(windowEntered) })
+      return new Promise(resolve => { finishWindowSwitch = resolve })
     },
+    leaveWindowFullscreen: () => calls.push('leave window'),
   })
 
   const entry = controls.compiledToggle()
   const duplicate = controls.toggleFullScreen()
   assert.deepEqual(calls, ['window'])
-  finishWindowSwitch()
+  finishWindowSwitch(true)
   await Promise.all([entry, duplicate])
   assert.deepEqual(calls, ['window', 'element'])
 
@@ -33,12 +33,19 @@ test('macOS requests element fullscreen only after the window finished switching
   assert.deepEqual(calls, ['window', 'element', 'exit'])
 
   // An unfinished window switch would leave the element stuck in fullscreen.
-  windowEntered = false
+  calls.length = 0
+  const unfinished = controls.toggleFullScreen()
+  finishWindowSwitch(false)
+  await unfinished
+  assert.deepEqual(calls, ['window', 'leave window'])
+
+  // A window that went fullscreen for an element that didn't follow leaves it.
+  calls.length = 0
+  elementFails = true
   const failed = controls.toggleFullScreen()
-  finishWindowSwitch()
+  finishWindowSwitch(true)
   await failed
-  assert.deepEqual(calls, ['window', 'element', 'exit', 'window'])
-  assert.equal(enabled, false)
+  assert.deepEqual(calls, ['window', 'element', 'leave window'])
 
   cleanup()
   assert.equal(controls.toggleFullScreen, original)

@@ -14078,8 +14078,8 @@ onMounted(async () => {
   }
   if (process.env.IS_ELECTRON && process.platform === 'darwin') {
     macFullscreenCleanup = bindMacFullscreen(controls, {
-      isActive: () => isActiveTab.value,
       enterWindowFullscreen: () => window.ftElectron.enterWindowFullscreenForVideo(),
+      leaveWindowFullscreen: () => window.ftElectron.leaveWindowFullscreenForVideo(),
     })
   }
   if (process.env.IS_IOS) {

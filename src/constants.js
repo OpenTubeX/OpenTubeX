@@ -32,6 +32,7 @@ const IpcChannels = {
   WINDOW_CONTROLS_STATE: 'window-controls-state',
   WINDOW_CONTROL_ACTION: 'window-control-action',
   ENTER_WINDOW_FULLSCREEN_FOR_VIDEO: 'enter-window-fullscreen-for-video',
+  LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO: 'leave-window-fullscreen-for-video',
   CUSTOM_THEME_LOAD: 'custom-theme-load',
   CUSTOM_THEME_SAVE: 'custom-theme-save',
   CUSTOM_THEME_DELETE: 'custom-theme-delete',

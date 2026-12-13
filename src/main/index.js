@@ -2586,9 +2586,12 @@ function runApp() {
           const finish = () => {
             clearTimeout(timeout)
             newWindow.off('enter-full-screen', finish)
-            const entered = !newWindow.isDestroyed() && newWindow.isFullScreen()
+            if (newWindow.isDestroyed()) return resolve(false)
+            const entered = newWindow.isFullScreen()
             // Set once entered: an exit still animating reports leaving after this request
             if (entered) windowFullscreenForVideo = true
+            // The video stays in the page, so the window mustn't finish entering late
+            else newWindow.setFullScreen(false)
             resolve(entered)
           }
           // The video's fullscreen request needs the click's user activation,
@@ -2597,6 +2600,13 @@ function runApp() {
           newWindow.once('enter-full-screen', finish)
           newWindow.setFullScreen(true)
         })
+      })
+
+      newWindow.webContents.ipc.on(IpcChannels.LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO, (event) => {
+        if (!isTrustedSender(event) || !windowFullscreenForVideo ||
+          htmlFullscreenWindowIds.has(newWindow.id)) return
+        windowFullscreenForVideo = false
+        newWindow.setFullScreen(false)
       })
     }
 
