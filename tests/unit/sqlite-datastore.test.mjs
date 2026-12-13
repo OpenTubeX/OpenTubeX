@@ -755,6 +755,7 @@ test('serialized documents with members match JSON.stringify of the found docume
     { _id: 'empty', playlistName: 'Empty', videos: [] },
     { _id: 'dated', playlistName: 'Dated', createdAt: new Date(5), videos: [{ ...video('c'), addedAt: new Date(6) }] },
     { _id: 'none', playlistName: 'No members' },
+    { _id: 'nested', extra: { videos: '\u0000members\u0000' }, videos: [video('d')] },
   ])
   const expected = (await store.findAsync({})).map(doc => JSON.stringify(doc)).sort()
   assert.deepEqual((await store.findSerializedWithChildrenAsync()).sort(), expected)

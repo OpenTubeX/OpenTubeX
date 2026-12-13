@@ -1647,7 +1647,9 @@ class Playlists {
           _id,
           inserted,
           doc => doc.addVideosToTop === true && doc.lastUpdatedAt === expectedLastUpdatedAt,
-          { lastUpdatedAt: updatedAt }
+          { lastUpdatedAt: updatedAt },
+          // The retry checks the duplicates again
+          deduplicate ? { uniqueField: 'videoId' } : undefined
         )
         if (numAffected > 0) return { status: PlaylistVideoAddResult.ADDED, videos: inserted, addVideosToTop, lastUpdatedAt: updatedAt }
         continue

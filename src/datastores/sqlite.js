@@ -118,9 +118,6 @@ function isPrimitiveKey(value) {
   return typeof value === 'string' || Number.isFinite(value)
 }
 
-/** Marks where `findSerializedWithChildrenAsync` puts a document's members */
-const MEMBERS_PLACEHOLDER = '\u0000members\u0000'
-
 // NeDB's reviver costs more than the parse itself. Only dates need it.
 /** A stored document from its JSON text, or the document a driver's `read` already parsed. */
 function deserialize(data) {
@@ -976,17 +973,29 @@ export class SqliteDatastore {
    * @param {object[]} members
    * @param {(doc: object) => boolean} predicate
    * @param {Record<string, unknown>} [parentSet]
+   * @param {{ uniqueField?: string }} [options] with `uniqueField`, nothing is
+   *   added if a stored member has the value of one of `members` in that field
    * @returns {Promise<{ numAffected: number }>}
    */
-  prependMembersAsync(id, members, predicate, parentSet = {}) {
+  prependMembersAsync(id, members, predicate, parentSet = {}, { uniqueField } = {}) {
     return this._exclusive(async () => {
       if (!this.childField) throw new Error('prependMembersAsync requires a childField')
+      if (uniqueField !== undefined && !FIELD_NAME.test(uniqueField)) throw new Error(`Unsupported member field: ${uniqueField}`)
       if (this.dropped) return { numAffected: 0 }
       const key = keyOf(id)
       const rows = await this._query(SQL.byId, [key])
       if (rows.length === 0) return { numAffected: 0 }
       const doc = deserialize(rows[0][1])
       if (!predicate(doc)) return { numAffected: 0 }
+      // Writes that keep the document's timestamp, such as restores, can add
+      // the same members, so the check before this one may be outdated.
+      if (uniqueField !== undefined) {
+        const [present] = await this._query(
+          `SELECT 1 FROM children WHERE parent = ? AND json_extract(data, '$.${uniqueField}') IN (SELECT value FROM json_each(?)) LIMIT 1`,
+          [key, JSON.stringify(members.map(member => member[uniqueField]))]
+        )
+        if (present) return { numAffected: 0 }
+      }
       const serialized = members.map(member => {
         model.checkObject(member)
         return model.serialize(member)
@@ -1127,7 +1136,6 @@ export class SqliteDatastore {
         }
         list.push(data)
       }
-      const fieldKey = JSON.stringify(this.childField)
       return docs.map(([id, data, hasChildren]) => {
         const children = hasChildren === 1 ? childrenByParent.get(id) ?? [] : null
         // Dates need NeDB's reviver to be written as `JSON.stringify` writes them.
@@ -1142,8 +1150,11 @@ export class SqliteDatastore {
         // keeps the key order that `JSON.stringify` of the document has, which
         // `upsertIfUnchanged` compares.
         const parent = JSON.parse(data)
-        parent[this.childField] = MEMBERS_PLACEHOLDER
-        return JSON.stringify(parent).replace(`${fieldKey}:${JSON.stringify(MEMBERS_PLACEHOLDER)}`, () => `${fieldKey}:[${children.join(',')}]`)
+        if (!Object.hasOwn(parent, this.childField)) parent[this.childField] = []
+        const members = `[${children.join(',')}]`
+        return `{${Object.entries(parent).map(([key, value]) => (
+          `${JSON.stringify(key)}:${key === this.childField ? members : JSON.stringify(value)}`
+        )).join(',')}}`
       })
     }, 'concurrent-read')
   }

@@ -47,16 +47,13 @@ function isVisible(video) {
 // The learning inputs and the contexts that identify a cached feed depend only
 // on the store. They outlive Home, so returning to it reuses them instead of
 // scanning and serializing the library again on every visit.
-const history = computed(() => {
-  store.state?.history?.historyEntriesRevision // eslint-disable-line no-unused-expressions
-  return toRaw(store.getters.getHistoryCacheSorted)
-})
+const history = computed(() => store.getters.getHistoryCacheSorted)
 const eligibleHistory = computed(() => getRecommendationLearningEntries(history.value, isVisible))
-const favorites = computed(() => getRecommendationLearningEntries(toRaw(store.getters.getPlaylist('favorites')?.videos) ?? [], isVisible, 500))
+const favorites = computed(() => getRecommendationLearningEntries(store.getters.getPlaylist('favorites')?.videos ?? [], isVisible, 500))
 const saved = computed(() => getRecommendationLearningEntries(savedPlaylistVideos(), isVisible, 500))
 function * savedPlaylistVideos() {
   for (const playlist of store.getters.getAllPlaylists) {
-    if (playlist._id !== 'favorites') yield * toRaw(playlist.videos)
+    if (playlist._id !== 'favorites') yield * playlist.videos
   }
 }
 // Saved videos stay learning inputs; this only keeps their cards off Home.

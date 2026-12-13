@@ -427,3 +427,21 @@ test('an appended video is checked again when another write changes the playlist
   assert.equal(saved.playlistName, 'Renamed')
   assert.equal(saved.lastUpdatedAt, 100)
 })
+
+test('a top insertion does not add a video that a write keeping the timestamp added meanwhile', async () => {
+  const { db, Playlists } = await fixture(true)
+  const prepend = db.playlists.prependMembersAsync.bind(db.playlists)
+  let intercepted = false
+  // Restores add videos without a newer timestamp
+  db.playlists.prependMembersAsync = async (...args) => {
+    if (!intercepted) {
+      intercepted = true
+      await db.playlists.updateAsync({ _id: 'custom' }, { $push: { videos: { videoId: 'new' } } })
+    }
+    return prepend(...args)
+  }
+  const result = await Playlists.upsertVideoByPlaylistId('custom', 30, { videoId: 'new' })
+  assert.equal(result.status, PlaylistVideoAddResult.ALREADY_PRESENT)
+  const saved = await db.playlists.findOneAsync({ _id: 'custom' })
+  assert.deepEqual(Array.from(saved.videos, v => v.videoId), ['first', 'second', 'new'])
+})
