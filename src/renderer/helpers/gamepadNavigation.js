@@ -48,6 +48,16 @@ const GAMEPAD_LAYER_SELECTOR = [
   // The TV layout's search, which opens over the page
   '.topNav.tvLayout.phoneSearchOpen',
 ].join(',')
+// The sheet that phones and TVs show the player's settings in (phoneOptionsMenu.js).
+// Its close button and the back button of submenus lie beside the menus in it.
+const PLAYER_OPTIONS_SHEET_SELECTOR = 'dialog.phonePlayerOptions[open]'
+const PLAYER_OPTIONS_SHEET_BACK_SELECTOR = '.phonePlayerOptions > .shaka-back-to-overflow-button'
+// A submenu's action in the sheet's header is fixed to the sheet, which
+// contains its layout (phonePlayerOptions.css), so it moves with the header.
+const PLAYER_OPTIONS_SHEET_HEADER_ACTION_SELECTOR = '.phonePlayerOptions[data-header-action] .ft-submenu-header-action'
+// Toasts float over the page and its layers, so their buttons can be reached
+// from both. Not the toast itself, which sonner makes focusable as a whole.
+const TOAST_SELECTOR = '.toast-holder [data-sonner-toast]:not([data-removed="true"])'
 // The page of the tab that is shown
 const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
 // Gamepads and TV remotes seek and play from the video itself, so it is a focus stop.
@@ -961,8 +971,11 @@ function getFocusableElements(navigationRootOverride = null) {
   const navigationRoot = navigationRootOverride ?? getNavigationRoot()
 
   // Every press checks the whole page, so the checks that read no layout come first.
-  const elements = Array.from(navigationRoot.querySelectorAll(FOCUSABLE_SELECTOR)).filter(element => {
-    if (!(element instanceof HTMLElement)) {
+  const elements = [
+    ...navigationRoot.querySelectorAll(FOCUSABLE_SELECTOR),
+    ...getToastControls(navigationRoot),
+  ].filter(element => {
+    if (!(element instanceof HTMLElement) || element.matches('[data-sonner-toast]')) {
       return false
     }
     if (element.tabIndex < 0 &&
@@ -1008,6 +1021,24 @@ function keepOneStopPerListItem(elements) {
 }
 
 /**
+ * The controls of the toasts that show over an open layer, unless the layer
+ * is modal and makes them inert.
+ * @param {Element | Document} navigationRoot
+ * @returns {Element[]}
+ */
+function getToastControls(navigationRoot) {
+  if (navigationRoot === document) return []
+  const toasts = Array.from(document.querySelectorAll(TOAST_SELECTOR))
+    .filter(toast => !navigationRoot.contains(toast))
+  if (toasts.length === 0) return []
+  // Fullscreen is modal too, and the toasts move into it.
+  const modal = Array.from(document.querySelectorAll(':modal')).at(-1)
+  return toasts
+    .filter(toast => modal === undefined || modal.contains(toast))
+    .flatMap(toast => Array.from(toast.querySelectorAll(FOCUSABLE_SELECTOR)))
+}
+
+/**
  * The open layer that the focus moves in, or the page.
  * @returns {Element | Document}
  */
@@ -1015,10 +1046,10 @@ function getNavigationRoot() {
   const activeLayer = document.activeElement instanceof HTMLElement
     ? document.activeElement.closest(GAMEPAD_LAYER_SELECTOR)
     : null
-  if (activeLayer !== null) return activeLayer
+  if (activeLayer !== null) return activeLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? activeLayer
   const visibleLayer = Array.from(document.querySelectorAll(GAMEPAD_LAYER_SELECTOR))
     .findLast(element => element instanceof HTMLElement && isVisible(element))
-  if (visibleLayer !== undefined) return visibleLayer
+  if (visibleLayer !== undefined) return visibleLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? visibleLayer
   // Fullscreen and full window cover the rest of the watch page with the
   // player, so what lies beneath it keeps its layout but cannot be seen.
   const fullscreen = document.fullscreenElement
@@ -1043,8 +1074,9 @@ export function hasVisibleGamepadLayer() {
 function findSpatialCandidate(currentElement, candidates, direction) {
   const source = getNavigationRect(currentElement)
   const horizontal = direction === 'left' || direction === 'right'
-  // From the video, its own controls come first, such as the ones in its top bar.
-  const entersElement = currentElement.matches(VIDEO_SELECTOR)
+  // From the video, its own controls come first, such as the ones in its top
+  // bar, and from a toast that opens something, its buttons.
+  const entersElement = currentElement.matches(`${VIDEO_SELECTOR}, ${TOAST_SELECTOR} .toast`)
   // Controls that float over the page, such as the mini player's, keep the
   // focus among themselves before it moves to the page behind them.
   const group = currentElement.closest('[data-focus-group]')
@@ -1056,6 +1088,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   const section = getNavigationSection(currentElement, sections)
   const sectionRect = getSectionRect(section)
   const inRail = currentElement.closest(NAVIGATION_RAIL_SELECTOR) !== null
+  const inToast = currentElement.closest(TOAST_SELECTOR) !== null
   const lineEndDirection = getLineEndDirection(currentElement)
   const lineStartDirection = lineEndDirection === 'right' ? 'left' : 'right'
   let best = null
@@ -1063,6 +1096,8 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   let bestInSection = null
   /** The text field that the focused button lies over, see below. @type {{ element: HTMLElement, rect: DOMRect } | null} */
   let enclosingField = null
+  // What a toast covers doesn't show, so the toast takes the focus instead.
+  const toasts = getCoveringToasts(candidates)
 
   for (const candidate of candidates) {
     // The player moves from its seek bar to the video itself, see GAMEPAD_ACTION_EVENT.
@@ -1074,6 +1109,12 @@ function findSpatialCandidate(currentElement, candidates, direction) {
     const rect = getNavigationRect(candidate)
     if (pinned !== null && !pinned.contains(candidate) && !isOnScreen(rect)) {
       continue
+    }
+    let element = candidate
+    const coveringToast = toasts.length === 0 ? null : getCoveringToast(candidate, rect, toasts)
+    if (coveringToast !== null) {
+      if (inToast) continue
+      element = getNearestElement(coveringToast.controls, getRectCenter(rect))
     }
     // The rail is entered toward the start of the line and left toward its end.
     if (inRail !== (candidate.closest(NAVIGATION_RAIL_SELECTOR) !== null) &&
@@ -1103,7 +1144,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
       continue
     }
 
-    const entry = { element: candidate, rect }
+    const entry = { element, rect }
     if (best === null || isBetterCandidate(source, rect, best.rect, direction)) {
       best = entry
     }
@@ -1113,7 +1154,9 @@ function findSpatialCandidate(currentElement, candidates, direction) {
     // Sections, such as the page, a bar over it, or a list that scrolls by
     // itself, keep the focus until they have nothing left in the direction.
     // Content that scrolled under the header would otherwise lose to it.
-    if (sameSection && (bestInSection === null || isBetterCandidate(source, rect, bestInSection.rect, direction))) {
+    // Toasts float over every section, so they compete with its content.
+    if ((sameSection || (toasts.length > 0 && !inToast && element.closest(TOAST_SELECTOR) !== null)) &&
+      (bestInSection === null || isBetterCandidate(source, rect, bestInSection.rect, direction))) {
       bestInSection = entry
     }
   }
@@ -1304,6 +1347,52 @@ function isCandidate(source, destination, direction, inside) {
 }
 
 /**
+ * The toasts whose controls are among the candidates.
+ * @param {HTMLElement[]} candidates
+ * @returns {{ rect: DOMRect, controls: HTMLElement[] }[]}
+ */
+function getCoveringToasts(candidates) {
+  const toasts = document.querySelectorAll(TOAST_SELECTOR)
+  if (toasts.length === 0) return []
+  return Array.from(toasts, toast => ({
+    // The row spans the toaster, which is wider than the toast in it.
+    rect: (toast.querySelector('.toast') ?? toast).getBoundingClientRect(),
+    controls: candidates.filter(candidate => toast.contains(candidate)),
+  })).filter(toast => toast.controls.length > 0)
+}
+
+/**
+ * The toast over the middle of the element, which hides it.
+ * @param {HTMLElement} element
+ * @param {DOMRect} rect The element's
+ * @param {{ rect: DOMRect, controls: HTMLElement[] }[]} toasts
+ */
+function getCoveringToast(element, rect, toasts) {
+  const { x, y } = getRectCenter(rect)
+  const toast = toasts.find(({ rect: toastRect }) =>
+    x >= toastRect.left && x <= toastRect.right && y >= toastRect.top && y <= toastRect.bottom)
+  return toast === undefined || toast.controls.includes(element) ? null : toast
+}
+
+/**
+ * @param {HTMLElement[]} elements
+ * @param {{ x: number, y: number }} point
+ */
+function getNearestElement(elements, point) {
+  let nearest = elements[0]
+  let nearestDistance = Infinity
+  for (const element of elements) {
+    const center = getRectCenter(element.getBoundingClientRect())
+    const distance = (center.x - point.x) ** 2 + (center.y - point.y) ** 2
+    if (distance < nearestDistance) {
+      nearest = element
+      nearestDistance = distance
+    }
+  }
+  return nearest
+}
+
+/**
  * @param {DOMRect} outer
  * @param {DOMRect} inner
  */
@@ -1442,6 +1531,13 @@ function getNavigationElement(element) {
  * @param {HTMLElement} element
  */
 function getNavigationRect(element) {
+  // The sheet's back button spans its header, beneath the header's other
+  // buttons, which come before and after its title instead.
+  if (element.matches(PLAYER_OPTIONS_SHEET_BACK_SELECTOR)) {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getBoundingClientRect()
+  }
   const navigationElement = getNavigationElement(element)
   const parent = navigationElement.offsetParent
   if (navigationElement === element || parent === null) return navigationElement.getBoundingClientRect()
@@ -1486,7 +1582,7 @@ function getNavigationSection(element, cache) {
     }
     visited.push(ancestor)
     const style = getComputedStyle(ancestor)
-    if (isPinned(style) ||
+    if ((isPinned(style) && !ancestor.matches(PLAYER_OPTIONS_SHEET_HEADER_ACTION_SELECTOR)) ||
       (ancestor.scrollHeight > ancestor.clientHeight + 1 && SCROLLING_OVERFLOW.has(style.overflowY)) ||
       (ancestor.scrollWidth > ancestor.clientWidth + 1 && SCROLLING_OVERFLOW.has(style.overflowX))) {
       section = ancestor
