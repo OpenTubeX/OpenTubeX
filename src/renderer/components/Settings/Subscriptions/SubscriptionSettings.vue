@@ -4,138 +4,69 @@
     :icon="['fas', 'subscriptions']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="fetchSubscriptionsAutomatically"
         :description="$t('Tooltips.Subscription Settings.Fetch Feed on Startup')"
         :title="$t('Settings.Subscription Settings.Fetch Feed on Startup')"
         :icon="['fas', 'power-off']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Fetch Feed on Startup')"
-          hide-label
-          :default-value="fetchSubscriptionsAutomatically"
-          setting-key="fetchSubscriptionsAutomatically"
-          @change="updateFetchSubscriptionsAutomatically"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="(IS_CAPACITOR && !IS_IOS) || IS_ELECTRON"
+        setting="enableClosedAppSubscriptionRefresh"
         :description="$t('Tooltips.Subscription Settings.Refresh Subscriptions While App Is Closed')"
         :title="$t('Settings.Subscription Settings.Refresh Subscriptions While App Is Closed')"
         :icon="['fas', 'clock-rotate-left']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Refresh Subscriptions While App Is Closed')"
-          hide-label
-          :default-value="enableClosedAppSubscriptionRefresh"
-          setting-key="enableClosedAppSubscriptionRefresh"
-          @change="updateEnableClosedAppSubscriptionRefresh"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="((IS_CAPACITOR && !IS_IOS) || IS_ELECTRON) && store.getters.getNotificationMode !== 'off'"
+        setting="enableUploadNotifications"
         :tooltip="$t('Tooltips.Subscription Settings.Notify About New Uploads')"
         :title="$t('Settings.Subscription Settings.Notify About New Uploads')"
         :icon="['fas', 'bell']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Notify About New Uploads')"
-          hide-label
-          :default-value="enableUploadNotifications"
-          setting-key="enableUploadNotifications"
-          @change="updateEnableUploadNotifications"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="showNewSubscriptionFeed"
         :description="$t('Tooltips.Subscription Settings.Show New Content Feed')"
         :title="$t('Settings.Subscription Settings.Show New Content Feed')"
         :icon="['fas', 'list']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Show New Content Feed')"
-          hide-label
-          :default-value="showNewSubscriptionFeed"
-          setting-key="showNewSubscriptionFeed"
-          @change="updateShowNewSubscriptionFeed"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="showNewSubscriptionFeedIndicators"
         :description="$t('Tooltips.Subscription Settings.Show New Content Indicators')"
         :title="$t('Settings.Subscription Settings.Show New Content Indicators')"
         :icon="['fas', 'circle']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Show New Content Indicators')"
-          hide-label
-          :default-value="showNewSubscriptionFeedIndicators"
-          setting-key="showNewSubscriptionFeedIndicators"
-          @change="updateShowNewSubscriptionFeedIndicators"
-        />
-      </FtSettingsRow>
+      />
       <!-- The TV layout never pins the header -->
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="!store.getters.getTvLayout"
+        setting="pinSubscriptionsHeader"
         :description="$t('Tooltips.Subscription Settings.Pin Header While Scrolling')"
         :title="$t('Settings.Subscription Settings.Pin Header While Scrolling')"
         :icon="['fas', 'thumbtack']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Pin Header While Scrolling')"
-          hide-label
-          :default-value="pinSubscriptionsHeader"
-          setting-key="pinSubscriptionsHeader"
-          @change="updatePinSubscriptionsHeader"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="showScheduledLiveStreamsFirst"
         :tooltip="$t('Tooltips.Subscription Settings.Show Scheduled Live Streams / Premieres First')"
         :title="$t('Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First')"
         :icon="['fas', 'calendar-day']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First')"
-          hide-label
-          :default-value="showScheduledLiveStreamsFirst"
-          setting-key="showScheduledLiveStreamsFirst"
-          @change="updateShowScheduledLiveStreamsFirst"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="SUPPORTS_LOCAL_API"
+        setting="includeSubscriptionCollaborations"
         :tooltip="$t('Tooltips.Subscription Settings.Show Collaborations From Other Channels')"
         :title="$t('Settings.Subscription Settings.Show Collaborations From Other Channels')"
         :icon="['fas', 'users']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Show Collaborations From Other Channels')"
-          hide-label
-          :default-value="includeSubscriptionCollaborations"
-          setting-key="includeSubscriptionCollaborations"
-          @change="updateIncludeSubscriptionCollaborations"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="unsubscriptionPopupStatus"
         :title="$t('Settings.Subscription Settings.Confirm Before Unsubscribing')"
         :icon="['fas', 'user-minus']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Confirm Before Unsubscribing')"
-          hide-label
-          :default-value="unsubscriptionPopupStatus"
-          setting-key="unsubscriptionPopupStatus"
-          @change="updateUnsubscriptionPopupStatus"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="onlyShowLatestFromChannel"
         :title="$t('Settings.Subscription Settings.Limit the number of videos displayed for each channel')"
         :icon="['fas', 'list-ol']"
       >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Limit the number of videos displayed for each channel')"
-          hide-label
-          :default-value="onlyShowLatestFromChannel"
-          setting-key="onlyShowLatestFromChannel"
-          @change="updateOnlyShowLatestFromChannel"
-        />
         <template #details>
           <FtSlider
             v-if="onlyShowLatestFromChannel"
@@ -145,10 +76,10 @@
             :min-value="1"
             :max-value="useRssFeeds ? 15 : 30"
             :step="1"
-            @change="updateOnlyShowLatestFromChannelNumber"
+            @change="onlyShowLatestFromChannelNumber = $event"
           />
         </template>
-      </FtSettingsRow>
+      </FtSettingSwitchRow>
     </div>
     <div class="subscriptionChannelSettingsManager">
       <SubscriptionChannelSettings />
@@ -239,11 +170,10 @@ import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtTooltip from '../../FtTooltip/FtTooltip.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
@@ -251,6 +181,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import SubscriptionChannelSettings from './SubscriptionChannelSettings.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import {
   NEW_SUBSCRIPTION_FEED_CONTENT_TYPES,
@@ -268,36 +199,6 @@ const IS_ELECTRON = !!process.env.IS_ELECTRON
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
 const autoRefreshTitleId = useId()
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const fetchSubscriptionsAutomatically = computed(() => store.getters.getFetchSubscriptionsAutomatically)
-
-/**
- * @param {boolean} value
- */
-function updateFetchSubscriptionsAutomatically(value) {
-  store.dispatch('updateFetchSubscriptionsAutomatically', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const enableClosedAppSubscriptionRefresh = computed(() => store.getters.getEnableClosedAppSubscriptionRefresh)
-
-/**
- * @param {boolean} value
- */
-function updateEnableClosedAppSubscriptionRefresh(value) {
-  store.dispatch('updateEnableClosedAppSubscriptionRefresh', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const enableUploadNotifications = computed(() => store.getters.getEnableUploadNotifications)
-
-/**
- * @param {boolean} value
- */
-function updateEnableUploadNotifications(value) {
-  store.dispatch('updateEnableUploadNotifications', value)
-}
 
 /** Hidden feeds have no content for the New feed */
 const hiddenFeeds = computed(() => getHiddenSubscriptionFeeds(store.getters))
@@ -347,84 +248,12 @@ const subscriptionPostsAutoRefreshInterval = computed(() => store.getters.getSub
 const useRssFeeds = computed(() => store.getters.getUseRssFeeds)
 
 /** @type {import('vue').ComputedRef<boolean>} */
-const includeSubscriptionCollaborations = computed(() => store.getters.getIncludeSubscriptionCollaborations)
-
-/**
- * @param {boolean} value
- */
-function updateIncludeSubscriptionCollaborations(value) {
-  store.dispatch('updateIncludeSubscriptionCollaborations', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const showNewSubscriptionFeedIndicators = computed(() => store.getters.getShowNewSubscriptionFeedIndicators)
-
-/** @type {import('vue').ComputedRef<boolean>} */
 const showNewSubscriptionFeed = computed(() => store.getters.getShowNewSubscriptionFeed)
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const showScheduledLiveStreamsFirst = computed(() => store.getters.getShowScheduledLiveStreamsFirst)
-
-/**
- * @param {boolean} value
- */
-function updateShowNewSubscriptionFeed(value) {
-  store.dispatch('updateShowNewSubscriptionFeed', value)
-}
-
-/**
- * @param {boolean} value
- */
-function updateShowScheduledLiveStreamsFirst(value) {
-  store.dispatch('updateShowScheduledLiveStreamsFirst', value)
-}
-
-/**
- * @param {boolean} value
- */
-function updateShowNewSubscriptionFeedIndicators(value) {
-  store.dispatch('updateShowNewSubscriptionFeedIndicators', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const pinSubscriptionsHeader = computed(() => store.getters.getPinSubscriptionsHeader)
-
-/**
- * @param {boolean} value
- */
-function updatePinSubscriptionsHeader(value) {
-  store.dispatch('updatePinSubscriptionsHeader', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const unsubscriptionPopupStatus = computed(() => store.getters.getUnsubscriptionPopupStatus)
-
-/**
- * @param {boolean} value
- */
-function updateUnsubscriptionPopupStatus(value) {
-  store.dispatch('updateUnsubscriptionPopupStatus', value)
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const onlyShowLatestFromChannel = computed(() => store.getters.getOnlyShowLatestFromChannel)
 
-/**
- * @param {boolean} value
- */
-function updateOnlyShowLatestFromChannel(value) {
-  store.dispatch('updateOnlyShowLatestFromChannel', value)
-}
-
-/** @type {import('vue').ComputedRef<number>} */
-const onlyShowLatestFromChannelNumber = computed(() => store.getters.getOnlyShowLatestFromChannelNumber)
-
-/**
- * @param {number} value
- */
-function updateOnlyShowLatestFromChannelNumber(value) {
-  store.dispatch('updateOnlyShowLatestFromChannelNumber', value)
-}
+const onlyShowLatestFromChannelNumber = useSetting('onlyShowLatestFromChannelNumber')
 
 function openProfileManager() {
   store.dispatch('showSettingsViewFromSettings', 'profile')

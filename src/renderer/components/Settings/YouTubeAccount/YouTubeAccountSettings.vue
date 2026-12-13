@@ -57,32 +57,18 @@
         </component>
       </div>
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="youTubeAccountPlayback"
           :description="t('Tooltips.YouTube Account Settings.Play With Account')"
           :title="t('Settings.YouTube Account Settings.Play With Account')"
           :icon="['fas', 'user-lock']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.YouTube Account Settings.Play With Account')"
-            hide-label
-            :default-value="store.getters.getYouTubeAccountPlayback"
-            setting-key="youTubeAccountPlayback"
-            @change="store.dispatch('updateYouTubeAccountPlayback', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
+          setting="youTubeAccountSyncSubscriptions"
           :description="t('Tooltips.YouTube Account Settings.Sync Subscriptions')"
           :title="t('Settings.YouTube Account Settings.Sync Subscriptions')"
           :icon="['fas', 'subscriptions']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.YouTube Account Settings.Sync Subscriptions')"
-            hide-label
-            :default-value="syncSubscriptions"
-            setting-key="youTubeAccountSyncSubscriptions"
-            @change="store.dispatch('updateYouTubeAccountSyncSubscriptions', $event)"
-          />
-        </FtSettingsRow>
+        />
         <FtSettingsRow
           :tooltip="t('Tooltips.YouTube Account Settings.Sync Playlists')"
           :title="t('Settings.YouTube Account Settings.Sync Playlists')"
@@ -111,48 +97,27 @@
             @change="setHistoryPaused(!$event)"
           />
         </FtSettingsRow>
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="youTubeAccountWatchHistory"
           :description="t('Tooltips.YouTube Account Settings.Add to YouTube Watch History')"
           :title="t('Settings.YouTube Account Settings.Add to YouTube Watch History')"
           :icon="['fas', 'circle-play']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.YouTube Account Settings.Add to YouTube Watch History')"
-            hide-label
-            :default-value="watchHistory"
-            setting-key="youTubeAccountWatchHistory"
-            :disabled="historyPaused === true"
-            @change="store.dispatch('updateYouTubeAccountWatchHistory', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :disabled="historyPaused === true"
+        />
+        <FtSettingSwitchRow
+          setting="youTubeAccountVideoRatings"
           :tooltip="t('Tooltips.YouTube Account Settings.Rate Videos')"
           :title="t('Settings.YouTube Account Settings.Rate Videos')"
           :icon="['fas', 'thumbs-up']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.YouTube Account Settings.Rate Videos')"
-            hide-label
-            :default-value="videoRatings"
-            setting-key="youTubeAccountVideoRatings"
-            @change="store.dispatch('updateYouTubeAccountVideoRatings', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
           v-if="supportsNotificationHistory"
+          setting="youTubeAccountReplyNotifications"
           :description="t('Tooltips.YouTube Account Settings.Watch Posted Comments')"
           :title="t('Settings.YouTube Account Settings.Watch Posted Comments')"
           :icon="['fas', 'comment-unread']"
-        >
-          <FtToggleSwitch
-            :label="t('Settings.YouTube Account Settings.Watch Posted Comments')"
-            hide-label
-            :default-value="store.getters.getYouTubeAccountReplyNotifications"
-            setting-key="youTubeAccountReplyNotifications"
-            :disabled="!isCommentWatchingEnabled()"
-            @change="store.dispatch('updateYouTubeAccountReplyNotifications', $event)"
-          />
-        </FtSettingsRow>
+          :disabled="!isCommentWatchingEnabled()"
+        />
       </div>
       <FtFlexBox>
         <FtButton
@@ -218,6 +183,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import FtRetryImage from '../../FtRetryImage.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import YouTubeSignInPrompt from './YouTubeSignInPrompt.vue'
@@ -248,9 +214,6 @@ const { t } = useI18n()
 const account = computed(() => store.getters.getYouTubeAccount)
 const syncSubscriptions = computed(() => store.getters.getYouTubeAccountSyncSubscriptions)
 const syncPlaylists = computed(() => store.getters.getYouTubeAccountSyncPlaylists)
-const watchHistory = computed(() => store.getters.getYouTubeAccountWatchHistory)
-const videoRatings = computed(() => store.getters.getYouTubeAccountVideoRatings)
-
 const signInOpen = ref(false)
 const syncing = ref(false)
 const { switching, switchProfile } = useYouTubeProfileSwitch()

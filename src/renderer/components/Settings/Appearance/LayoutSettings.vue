@@ -20,19 +20,12 @@
           @change="store.dispatch('updateCapacitorLayoutMode', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="tvLayout"
         :title="t('Settings.Theme Settings.TV Layout')"
         :tooltip="t('Tooltips.Theme Settings.TV Layout')"
         :icon="['fas', 'tv']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Theme Settings.TV Layout')"
-          hide-label
-          :default-value="store.getters.getTvLayout"
-          setting-key="tvLayout"
-          @change="store.dispatch('updateTvLayout', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="usingElectron"
         :title="$t('Settings.Theme Settings.Use Custom Title Bar')"
@@ -60,7 +53,7 @@
           :max-value="IS_CAPACITOR ? CAPACITOR_UI_SCALE_MAX : UI_SCALE.MAX"
           :step="UI_SCALE.STEP"
           value-extension="%"
-          @change="updateUiScale"
+          @change="uiScale = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -108,7 +101,7 @@
           :step="5"
           value-extension="%"
           @input="previewUiRoundness"
-          @change="updateUiRoundness"
+          @change="uiRoundness = $event"
         />
       </FtSettingsRow>
       <!-- Mobile apps never blur behind dialogs and sheets (see App.vue). -->
@@ -173,7 +166,7 @@
           :disabled="reducedMotionEnabled"
           value-extension="%"
           @input="previewAnimationSpeed"
-          @change="updateAnimationSpeed"
+          @change="animationSpeed = $event"
         />
       </FtSettingsRow>
     </div>
@@ -196,81 +189,39 @@
           @change="handleExpandSideBar"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="hideLabelsSideBar"
         :title="$t('Settings.Theme Settings.Hide Side Bar Labels')"
         :icon="['fas', 'font']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Hide Side Bar Labels')"
-          hide-label
-          :default-value="hideLabelsSideBar"
-          setting-key="hideLabelsSideBar"
-          @change="updateHideLabelsSideBar"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="hideSideBarOnWatchPages"
         :title="$t('Settings.Theme Settings.Hide Side Bar on Watch Pages')"
         :icon="['fas', 'eye-slash']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Hide Side Bar on Watch Pages')"
-          hide-label
-          :default-value="hideSideBarOnWatchPages"
-          setting-key="hideSideBarOnWatchPages"
-          @change="updateHideSideBarOnWatchPages"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="hideHeaderLogo"
         :title="$t('Settings.Theme Settings.Hide OpenTubeX Header Logo')"
         :icon="['fas', 'house']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Hide OpenTubeX Header Logo')"
-          hide-label
-          :default-value="hideHeaderLogo"
-          setting-key="hideHeaderLogo"
-          @change="updateHideHeaderLogo"
-        />
-      </FtSettingsRow>
+      />
       <template v-if="usingElectron || IS_CAPACITOR">
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="moveDownloadsToAppHeader"
           :title="$t('Settings.Theme Settings.Move Downloads to App Header')"
           :icon="['fas', 'download']"
-        >
-          <FtToggleSwitch
-            :label="$t('Settings.Theme Settings.Move Downloads to App Header')"
-            hide-label
-            :default-value="moveDownloadsToAppHeader"
-            setting-key="moveDownloadsToAppHeader"
-            @change="updateMoveDownloadsToAppHeader"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSwitchRow
+          setting="moveSettingsToAppHeader"
           :title="$t('Settings.Theme Settings.Move Settings to App Header')"
           :icon="['fas', 'gear']"
-        >
-          <FtToggleSwitch
-            :label="$t('Settings.Theme Settings.Move Settings to App Header')"
-            hide-label
-            :default-value="moveSettingsToAppHeader"
-            setting-key="moveSettingsToAppHeader"
-            @change="updateMoveSettingsToAppHeader"
-          />
-        </FtSettingsRow>
+        />
       </template>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="IS_CAPACITOR"
+        setting="alwaysShowMobileSearchBar"
         :title="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
         :icon="['fas', 'magnifying-glass']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
-          hide-label
-          :default-value="alwaysShowMobileSearchBar"
-          setting-key="alwaysShowMobileSearchBar"
-          @change="store.dispatch('updateAlwaysShowMobileSearchBar', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         :title="t('Settings.Theme Settings.Visible Search Suggestions')"
         :tooltip="t('Tooltips.Theme Settings.Visible Search Suggestions')"
@@ -308,22 +259,16 @@
           :select-names="tabBarPositionNames"
           :select-values="TAB_BAR_POSITIONS"
           :option-icons="[['fas', 'panel-top'], ['fas', 'panel-bottom'], ['fas', 'panel-left'], ['fas', 'panel-right']]"
-          @change="updateTabBarPosition"
+          @change="store.dispatch('updateTabBarPosition', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="showTabIcons"
         :title="$t('Settings.Theme Settings.Show Tab Icons')"
         :description="tabsOffHint"
         :icon="['fas', 'images']"
+        :disabled="!store.getters.getTabsEnabled"
       >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Show Tab Icons')"
-          hide-label
-          :default-value="showTabIcons"
-          setting-key="showTabIcons"
-          :disabled="!store.getters.getTabsEnabled"
-          @change="updateShowTabIcons"
-        />
         <template
           v-if="usingElectron && showTabIcons"
           #details
@@ -338,63 +283,35 @@
             @click="loadTabIcons"
           />
         </template>
-      </FtSettingsRow>
-      <FtSettingsRow
+      </FtSettingSwitchRow>
+      <FtSettingSwitchRow
+        setting="showTabPreviews"
         :title="$t('Settings.Theme Settings.Show Tab Previews')"
         :description="tabsOffHint"
         :icon="['fas', 'eye']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Show Tab Previews')"
-          hide-label
-          :default-value="showTabPreviews"
-          setting-key="showTabPreviews"
-          :disabled="!store.getters.getTabsEnabled"
-          @change="updateShowTabPreviews"
-        />
-      </FtSettingsRow>
+        :disabled="!store.getters.getTabsEnabled"
+      />
       <template v-if="usingElectron">
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="newTabButtonNextToTabs"
           :title="$t('Settings.Theme Settings.Show New Tab Button Next to Tabs')"
           :icon="['fas', 'plus']"
-        >
-          <FtToggleSwitch
-            :label="$t('Settings.Theme Settings.Show New Tab Button Next to Tabs')"
-            hide-label
-            :default-value="store.getters.getNewTabButtonNextToTabs"
-            setting-key="newTabButtonNextToTabs"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="store.dispatch('updateNewTabButtonNextToTabs', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :disabled="!store.getters.getTabsEnabled"
+        />
+        <FtSettingSwitchRow
+          setting="toggleTabPlaybackWithIcon"
           :title="$t('Settings.Theme Settings.Toggle Playback With Tab Icon')"
           :description="$t('Tooltips.Theme Settings.Toggle Playback With Tab Icon')"
           :icon="['fas', 'play']"
-        >
-          <FtToggleSwitch
-            :label="$t('Settings.Theme Settings.Toggle Playback With Tab Icon')"
-            hide-label
-            :default-value="store.getters.getToggleTabPlaybackWithIcon"
-            setting-key="toggleTabPlaybackWithIcon"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="store.dispatch('updateToggleTabPlaybackWithIcon', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :disabled="!store.getters.getTabsEnabled"
+        />
+        <FtSettingSwitchRow
+          setting="switchTabsOnMouseRelease"
           :title="$t('Settings.Theme Settings.Switch Tabs on Mouse Release')"
           :description="$t('Tooltips.Theme Settings.Switch Tabs on Mouse Release')"
           :icon="['fas', 'arrow-pointer']"
-        >
-          <FtToggleSwitch
-            :label="$t('Settings.Theme Settings.Switch Tabs on Mouse Release')"
-            hide-label
-            :default-value="store.getters.getSwitchTabsOnMouseRelease"
-            setting-key="switchTabsOnMouseRelease"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="store.dispatch('updateSwitchTabsOnMouseRelease', $event)"
-          />
-        </FtSettingsRow>
+          :disabled="!store.getters.getTabsEnabled"
+        />
         <FtSettingsRow
           :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
           :icon="['fas', 'circle-half-stroke']"
@@ -449,7 +366,7 @@
           :step="VERTICAL_TAB_HEIGHT_STEP"
           value-extension="px"
           @input="previewVerticalTabHeight"
-          @change="updateVerticalTabHeight"
+          @change="verticalTabHeight = $event"
         />
       </FtSettingsRow>
     </div>
@@ -486,36 +403,22 @@
           :max-value="MAX_SCROLL_SPEED"
           :step="SCROLL_SPEED_STEP"
           value-extension="%"
-          @change="updateScrollSpeed"
+          @change="store.dispatch('updateScrollSpeed', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="alwaysShowScrollbars"
         :title="$t('Settings.Theme Settings.Always Show Scrollbars')"
         :tooltip="$t('Tooltips.Theme Settings.Always Show Scrollbars')"
         :icon="['fas', 'eye']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Always Show Scrollbars')"
-          hide-label
-          :default-value="alwaysShowScrollbars"
-          setting-key="alwaysShowScrollbars"
-          @change="updateAlwaysShowScrollbars"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="!IS_CAPACITOR"
+        setting="scrollbarTrackClicks"
         :title="t('Settings.Theme Settings.Click Scrollbar Track to Scroll')"
         :tooltip="t('Tooltips.Theme Settings.Click Scrollbar Track to Scroll')"
         :icon="['fas', 'grip-lines']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Theme Settings.Click Scrollbar Track to Scroll')"
-          hide-label
-          :default-value="scrollbarTrackClicks"
-          setting-key="scrollbarTrackClicks"
-          @change="store.dispatch('updateScrollbarTrackClicks', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         :title="t('Settings.Theme Settings.Scrollbar Width')"
         :icon="['fas', 'right-left']"
@@ -530,7 +433,7 @@
           :step="SCROLLBAR_THUMB_WIDTH_STEP"
           value-extension="px"
           @input="previewScrollbarThumbWidth"
-          @change="updateScrollbarThumbWidth"
+          @change="store.dispatch('updateScrollbarThumbWidth', $event)"
         />
       </FtSettingsRow>
     </div>
@@ -563,31 +466,17 @@
           />
         </template>
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="showToastTimeoutIndicator"
         :title="$t('Settings.Theme Settings.Show Toast Timeout Indicator')"
         :icon="['fas', 'clock']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Show Toast Timeout Indicator')"
-          hide-label
-          :default-value="showToastTimeoutIndicator"
-          setting-key="showToastTimeoutIndicator"
-          @change="updateShowToastTimeoutIndicator"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="onlyShowImportantToasts"
         :title="$t('Settings.Theme Settings.Only Show Important Notifications')"
         :tooltip="$t('Tooltips.Theme Settings.Only Show Important Notifications')"
         :icon="['fas', 'bell-slash']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Only Show Important Notifications')"
-          hide-label
-          :default-value="onlyShowImportantToasts"
-          setting-key="onlyShowImportantToasts"
-          @change="store.dispatch('updateOnlyShowImportantToasts', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="!IS_CAPACITOR && !onlyShowImportantToasts"
         :title="$t('Settings.Theme Settings.Show Progress as Notification')"
@@ -599,7 +488,7 @@
           hide-label
           :default-value="store.getters.getEffectiveShowProgressBarToast"
           setting-key="showProgressBarToast"
-          @change="updateShowProgressBarToast"
+          @change="store.dispatch('updateShowProgressBarToast', $event)"
         />
       </FtSettingsRow>
     </div>
@@ -623,6 +512,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
@@ -632,6 +522,7 @@ import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 import {
   AUTO_TAB_WIDTH_SLIDER_VALUE,
   FIXED_TAB_WIDTH_STEP,
@@ -764,13 +655,6 @@ const tabBarPositionNames = computed(() => [
 
 const tabBarPosition = computed(() => normalizeTabBarPosition(store.getters.getTabBarPosition))
 
-/**
- * @param {'top' | 'bottom' | 'left' | 'right'} value
- */
-function updateTabBarPosition(value) {
-  store.dispatch('updateTabBarPosition', value)
-}
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const expandSideBar = computed(() => {
   return store.getters.getExpandSideBar
@@ -793,83 +677,7 @@ function handleExpandSideBar(value) {
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
-const hideSideBarOnWatchPages = computed(() => store.getters.getHideSideBarOnWatchPages)
-
-/**
- * @param {boolean} value
- */
-function updateHideSideBarOnWatchPages(value) {
-  store.dispatch('updateHideSideBarOnWatchPages', value)
-}
-
-const hideLabelsSideBar = computed(() => {
-  return store.getters.getHideLabelsSideBar
-})
-
-/**
- * @param {boolean} value
- */
-function updateHideLabelsSideBar(value) {
-  store.dispatch('updateHideLabelsSideBar', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const alwaysShowScrollbars = computed(() => {
-  return store.getters.getAlwaysShowScrollbars
-})
-
-/**
- * @param {boolean} value
- */
-function updateAlwaysShowScrollbars(value) {
-  store.dispatch('updateAlwaysShowScrollbars', value)
-}
-
-const scrollbarTrackClicks = computed(() => store.getters.getScrollbarTrackClicks)
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const hideHeaderLogo = computed(() => {
-  return store.getters.getHideHeaderLogo
-})
-
-const moveDownloadsToAppHeader = computed(() => store.getters.getMoveDownloadsToAppHeader)
-const alwaysShowMobileSearchBar = computed(() => store.getters.getAlwaysShowMobileSearchBar)
-const moveSettingsToAppHeader = computed(() => store.getters.getMoveSettingsToAppHeader)
-
-function updateMoveDownloadsToAppHeader(value) {
-  store.dispatch('updateMoveDownloadsToAppHeader', value)
-}
-
-function updateMoveSettingsToAppHeader(value) {
-  store.dispatch('updateMoveSettingsToAppHeader', value)
-}
-
-/**
- * @param {boolean} value
- */
-function updateHideHeaderLogo(value) {
-  store.dispatch('updateHideHeaderLogo', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const showToastTimeoutIndicator = computed(() => store.getters.getShowToastTimeoutIndicator)
-
-/**
- * @param {boolean} value
- */
-function updateShowToastTimeoutIndicator(value) {
-  store.dispatch('updateShowToastTimeoutIndicator', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
 const onlyShowImportantToasts = computed(() => store.getters.getOnlyShowImportantToasts)
-
-/**
- * @param {boolean} value
- */
-function updateShowProgressBarToast(value) {
-  store.dispatch('updateShowProgressBarToast', value)
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
@@ -902,23 +710,6 @@ async function loadTabIcons() {
   }
 }
 
-/**
- * @param {boolean} value
- */
-function updateShowTabIcons(value) {
-  store.dispatch('updateShowTabIcons', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const showTabPreviews = computed(() => store.getters.getShowTabPreviews)
-
-/**
- * @param {boolean} value
- */
-function updateShowTabPreviews(value) {
-  store.dispatch('updateShowTabPreviews', value)
-}
-
 /** @type {import('vue').ComputedRef<number>} */
 const fixedTabWidthSliderValue = computed(() =>
   normalizeFixedTabWidth(store.getters.getFixedTabWidth) || AUTO_TAB_WIDTH_SLIDER_VALUE)
@@ -945,8 +736,7 @@ function updateFixedTabWidth(value) {
   store.dispatch('updateFixedTabWidth', tabWidthFromSlider(value))
 }
 
-/** @type {import('vue').ComputedRef<number>} */
-const verticalTabHeight = computed(() => store.getters.getVerticalTabHeight)
+const verticalTabHeight = useSetting('verticalTabHeight')
 
 /**
  * @param {number} value
@@ -955,33 +745,18 @@ function previewVerticalTabHeight(value) {
   store.commit('setVerticalTabHeight', value)
 }
 
-/**
- * @param {number} value
- */
-function updateVerticalTabHeight(value) {
-  store.dispatch('updateVerticalTabHeight', value)
-}
-
-/** @type {import('vue').ComputedRef<number>} */
-const uiScale = computed(() => store.getters.getUiScale)
+const uiScale = useSetting('uiScale')
 
 /** @type {import('vue').ComputedRef<number>} */
 const fontSize = computed(() => store.getters.getFontSize)
 
-/**
- * @param {number} value
- */
-function updateUiScale(value) {
-  store.dispatch('updateUiScale', value)
-}
-
-const uiRoundness = computed(() => store.getters.getUiRoundness)
+const uiRoundness = useSetting('uiRoundness')
 const scrollbarThumbWidth = computed(
   () => normalizeScrollbarThumbWidth(store.getters.getScrollbarThumbWidth)
 )
 const scrollSpeed = computed(() => normalizeScrollSpeed(store.getters.getScrollSpeed))
 const visibleSearchSuggestions = computed(() => store.getters.getVisibleSearchSuggestions)
-const animationSpeed = computed(() => store.getters.getAnimationSpeed)
+const animationSpeed = useSetting('animationSpeed')
 
 const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const systemReducedMotionEnabled = ref(systemReducedMotion.matches)
@@ -1010,13 +785,6 @@ function previewUiRoundness(value) {
 /**
  * @param {number} value
  */
-function updateUiRoundness(value) {
-  store.dispatch('updateUiRoundness', value)
-}
-
-/**
- * @param {number} value
- */
 function previewScrollbarThumbWidth(value) {
   store.commit('setScrollbarThumbWidth', value)
 }
@@ -1024,29 +792,8 @@ function previewScrollbarThumbWidth(value) {
 /**
  * @param {number} value
  */
-function updateScrollbarThumbWidth(value) {
-  store.dispatch('updateScrollbarThumbWidth', value)
-}
-
-/**
- * @param {number} value
- */
-function updateScrollSpeed(value) {
-  store.dispatch('updateScrollSpeed', value)
-}
-
-/**
- * @param {number} value
- */
 function previewAnimationSpeed(value) {
   setAnimationSpeed(value)
-}
-
-/**
- * @param {number} value
- */
-function updateAnimationSpeed(value) {
-  store.dispatch('updateAnimationSpeed', value)
 }
 
 const RESTART_PROMPT_VALUES = [

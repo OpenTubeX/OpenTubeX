@@ -6,20 +6,13 @@
   >
     <div class="settingsRows">
       <!-- The Twitch settings only matter while Twitch is used -->
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="usesTwitch"
+        setting="enableTwitchPage"
         :description="t('Tooltips.Subscription Settings.Enable Twitch Page')"
         :title="t('Settings.Subscription Settings.Platforms.Enable Twitch Page')"
         :icon="['fab', 'twitch']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Subscription Settings.Platforms.Enable Twitch Page')"
-          hide-label
-          :default-value="enableTwitchPage"
-          setting-key="enableTwitchPage"
-          @change="value => store.dispatch('updateEnableTwitchPage', value)"
-        />
-      </FtSettingsRow>
+      />
       <!-- Like the other upload notifications, hidden while notifications are off -->
       <FtSettingsRow
         v-if="usesTwitch && store.getters.getNotificationMode !== 'off'"
@@ -87,6 +80,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
@@ -103,7 +97,6 @@ const usesTwitch = computed(() => isPlatformEnabled('twitch'))
 // The refresh select repeats another section's label, so it names its section.
 const titleId = useId()
 
-const enableTwitchPage = computed(() => store.getters.getEnableTwitchPage)
 const liveNotifications = computed(() => store.getters.getTwitchLiveNotifications)
 
 /**

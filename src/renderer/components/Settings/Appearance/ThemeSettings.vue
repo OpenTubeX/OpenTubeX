@@ -14,7 +14,7 @@
       >
         <IconPackSelect
           hide-label
-          @change="updateIconPack"
+          @change="store.dispatch('updateIconPack', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -37,7 +37,7 @@
           searchable
           lazy-options
           :loading="loadingSystemFonts"
-          @change="updateAppFont"
+          @change="store.dispatch('updateAppFont', $event)"
           @open="loadSystemFonts"
         >
           <template #option="{ label, value }">
@@ -125,10 +125,6 @@ const fontNames = computed(() => [
 const fontGroups = computed(() => fontValues.value.map((font, index) =>
   index < bundledFonts.length ? 'bundled' : 'system'))
 
-function updateAppFont(value) {
-  store.dispatch('updateAppFont', value)
-}
-
 async function loadSystemFonts() {
   if (IS_CAPACITOR || systemFontsPromise !== null) return
 
@@ -157,12 +153,6 @@ async function loadSystemFonts() {
   await systemFontsPromise
 }
 
-/**
- * @param {import('../../../icons/iconPackState').IconPackId} value
- */
-function updateIconPack(value) {
-  store.dispatch('updateIconPack', value)
-}
 </script>
 
 <style scoped>

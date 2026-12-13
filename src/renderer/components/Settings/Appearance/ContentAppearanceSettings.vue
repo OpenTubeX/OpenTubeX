@@ -16,7 +16,7 @@
           :select-names="viewTypeNames"
           :select-values="VIEW_TYPE_VALUES"
           :option-icons="VIEW_TYPE_OPTION_ICONS"
-          @change="updateListType"
+          @change="listType = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -31,7 +31,7 @@
           setting-key="gridColumns"
           :select-names="gridColumnNames"
           :select-values="GRID_COLUMN_VALUES"
-          @change="updateGridColumns"
+          @change="gridColumns = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -49,7 +49,7 @@
           :step="THUMBNAIL_SIZE_STEP"
           value-extension="%"
           @input="previewThumbnailSize"
-          @change="updateThumbnailSize"
+          @change="store.dispatch('updateThumbnailSize', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -64,7 +64,7 @@
           :select-names="viewTypeNames"
           :select-values="VIEW_TYPE_VALUES"
           :option-icons="VIEW_TYPE_OPTION_ICONS"
-          @change="updatePlaylistViewType"
+          @change="playlistViewType = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -79,7 +79,7 @@
           setting-key="playlistGridColumns"
           :select-names="gridColumnNames"
           :select-values="GRID_COLUMN_VALUES"
-          @change="updatePlaylistGridColumns"
+          @change="playlistGridColumns = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -97,7 +97,7 @@
           :step="THUMBNAIL_SIZE_STEP"
           value-extension="%"
           @input="previewPlaylistThumbnailSize"
-          @change="updatePlaylistThumbnailSize"
+          @change="store.dispatch('updatePlaylistThumbnailSize', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -115,80 +115,38 @@
           @change="store.dispatch('updateTitleLineLimit', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="showDistractionFreeTitles"
         :title="t('Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation')"
         :icon="['fas', 'font']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation')"
-          hide-label
-          :default-value="store.getters.getShowDistractionFreeTitles"
-          setting-key="showDistractionFreeTitles"
-          @change="store.dispatch('updateShowDistractionFreeTitles', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="shortenViewCounts"
         :description="t('Tooltips.Distraction Free Settings.Shorten View Counts')"
         :title="t('Settings.Distraction Free Settings.Shorten View Counts')"
         :icon="['fas', 'hashtag']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Distraction Free Settings.Shorten View Counts')"
-          hide-label
-          :default-value="store.getters.getShortenViewCounts"
-          setting-key="shortenViewCounts"
-          @change="store.dispatch('updateShortenViewCounts', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="showWatchDates"
         :description="t('Tooltips.Distraction Free Settings.Show Watch Dates')"
         :title="t('Settings.Distraction Free Settings.Show Watch Dates')"
         :icon="['fas', 'clock-rotate-left']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Distraction Free Settings.Show Watch Dates')"
-          hide-label
-          :default-value="store.getters.getShowWatchDates"
-          setting-key="showWatchDates"
-          @change="store.dispatch('updateShowWatchDates', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="showVideoMenuButton"
         :title="t('Settings.General Settings.Show Video Menu Button')"
         :icon="['fas', 'ellipsis-vertical']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Show Video Menu Button')"
-          hide-label
-          :default-value="showVideoMenuButton"
-          setting-key="showVideoMenuButton"
-          @change="store.dispatch('updateShowVideoMenuButton', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="showQueueMenuButtons"
         :title="t('Settings.General Settings.Show Queue Menu Buttons')"
         :icon="['fas', 'queue']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Show Queue Menu Buttons')"
-          hide-label
-          :default-value="showQueueMenuButtons"
-          setting-key="showQueueMenuButtons"
-          @change="store.dispatch('updateShowQueueMenuButtons', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="showWatchPlaylistMenuButtons"
         :title="t('Settings.General Settings.Show Watch Playlist Menu Buttons')"
         :icon="['fas', 'list-ol']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Show Watch Playlist Menu Buttons')"
-          hide-label
-          :default-value="showWatchPlaylistMenuButtons"
-          setting-key="showWatchPlaylistMenuButtons"
-          @change="store.dispatch('updateShowWatchPlaylistMenuButtons', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         :title="t('Settings.General Settings.Thumbnail Preference.Thumbnail Preference')"
         :description="t('Tooltips.General Settings.Thumbnail Preference')"
@@ -255,31 +213,17 @@
     :icon="['fas', 'play']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="usePlayerMenuGrid"
         :title="$t('Settings.Theme Settings.Use Grid Player Menu')"
         :description="$t('Tooltips.Theme Settings.Use Grid Player Menu')"
         :icon="['fas', 'border-all']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Use Grid Player Menu')"
-          hide-label
-          :default-value="usePlayerMenuGrid"
-          setting-key="usePlayerMenuGrid"
-          @change="updateUsePlayerMenuGrid"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="useFrostedGlassPlayerUi"
         :title="$t('Settings.Theme Settings.Frosted Glass Player UI')"
         :icon="['fas', 'opacity']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Frosted Glass Player UI')"
-          hide-label
-          :default-value="useFrostedGlassPlayerUi"
-          setting-key="useFrostedGlassPlayerUi"
-          @change="store.dispatch('updateUseFrostedGlassPlayerUi', $event)"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <FtRelatedSettings topic="playerAppearance" />
   </FtSettingsSection>
@@ -291,6 +235,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
@@ -299,6 +244,7 @@ import PageViewTypeSettings from './PageViewTypeSettings.vue'
 
 import { THUMBNAIL_PREVIEW_LABELS } from '../../../helpers/thumbnailPreview'
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
 import { useViewTypeNames, VIEW_TYPE_ICONS, VIEW_TYPE_OPTION_ICONS } from '../../../composables/useListType'
@@ -309,25 +255,9 @@ const { t } = useI18n()
 
 const { viewTypeNames } = useViewTypeNames()
 
-/** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
-const listType = computed(() => store.getters.getListType)
+const listType = useSetting('listType')
 
-/**
- * @param {'grid' | 'list'} value
- */
-function updateListType(value) {
-  store.dispatch('updateListType', value)
-}
-
-/** @type {import('vue').ComputedRef<'grid' | 'list'>} */
-const playlistViewType = computed(() => store.getters.getPlaylistViewType)
-
-/**
- * @param {'grid' | 'list'} value
- */
-function updatePlaylistViewType(value) {
-  store.dispatch('updatePlaylistViewType', value)
-}
+const playlistViewType = useSetting('playlistViewType')
 
 // 0 lets the window width and thumbnail size decide; one column is Full Width.
 const GRID_COLUMN_VALUES = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -336,25 +266,9 @@ const gridColumnNames = computed(() => GRID_COLUMN_VALUES.map(columns => (
   columns === 0 ? t('Settings.General Settings.Grid Columns.Auto') : String(columns)
 )))
 
-/** @type {import('vue').ComputedRef<number>} */
-const gridColumns = computed(() => store.getters.getGridColumns)
+const gridColumns = useSetting('gridColumns')
 
-/**
- * @param {number} value
- */
-function updateGridColumns(value) {
-  store.dispatch('updateGridColumns', value)
-}
-
-/** @type {import('vue').ComputedRef<number>} */
-const playlistGridColumns = computed(() => store.getters.getPlaylistGridColumns)
-
-/**
- * @param {number} value
- */
-function updatePlaylistGridColumns(value) {
-  store.dispatch('updatePlaylistGridColumns', value)
-}
+const playlistGridColumns = useSetting('playlistGridColumns')
 
 const { thumbnailSize, maxThumbnailSize } = useThumbnailSizeSlider()
 const { thumbnailSize: playlistThumbnailSize, maxThumbnailSize: maxPlaylistThumbnailSize } = useThumbnailSizeSlider('playlistThumbnailSize')
@@ -366,25 +280,9 @@ function previewThumbnailSize(value) {
   store.commit('setThumbnailSize', value)
 }
 
-/**
- * @param {number} value
- */
-function updateThumbnailSize(value) {
-  store.dispatch('updateThumbnailSize', value)
-}
-
 function previewPlaylistThumbnailSize(value) {
   store.commit('setPlaylistThumbnailSize', value)
 }
-
-function updatePlaylistThumbnailSize(value) {
-  store.dispatch('updatePlaylistThumbnailSize', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
-const showQueueMenuButtons = computed(() => store.getters.getShowQueueMenuButtons)
-const showWatchPlaylistMenuButtons = computed(() => store.getters.getShowWatchPlaylistMenuButtons)
 
 const THUMBNAIL_PREVIEW_MODE_VALUES = Object.keys(THUMBNAIL_PREVIEW_LABELS)
 // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- Static keys shared with Quick Settings and sync.
@@ -393,13 +291,6 @@ const thumbnailPreviewModeNames = computed(() => Object.values(THUMBNAIL_PREVIEW
 // Only Android reports metered networks, elsewhere the switch toggles Always.
 const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_CAPACITOR && !process.env.IS_IOS
 
-const usePlayerMenuGrid = computed(() => store.getters.getUsePlayerMenuGrid)
-const useFrostedGlassPlayerUi = computed(() => store.getters.getUseFrostedGlassPlayerUi)
-
-/** @param {boolean} value */
-function updateUsePlayerMenuGrid(value) {
-  store.dispatch('updateUsePlayerMenuGrid', value)
-}
 const THUMBNAIL_DATA_SAVER_MODE_VALUES = ['off', 'metered', 'always']
 const thumbnailDataSaverModeNames = computed(() => [
   t('Settings.General Settings.Data Saver Thumbnail Modes.Off'),

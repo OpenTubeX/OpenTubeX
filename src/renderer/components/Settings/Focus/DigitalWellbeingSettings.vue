@@ -130,19 +130,12 @@
           @change="store.dispatch('updateBreakReminderAction', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="bedtimeReminder"
         :description="t('Tooltips.Distraction Free Settings.Bedtime Reminder')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Reminder')"
         :icon="['fas', 'moon']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Reminder')"
-          hide-label
-          :default-value="bedtimeReminder"
-          setting-key="bedtimeReminder"
-          @change="store.dispatch('updateBedtimeReminder', $event)"
-        />
-      </FtSettingsRow>
+      />
       <!-- Grayscale during bedtime uses the bedtime hours too -->
       <FtSettingsRow
         v-if="bedtimeReminder || store.getters.getGrayscaleMode === 'bedtime'"
@@ -175,44 +168,23 @@
           @change="store.dispatch('updateBedtimeEnd', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="bedtimeReminder"
+        setting="bedtimeWaitForVideoEnd"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Wait Until the Video Ends')"
         :icon="['fas', 'circle-play']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Distraction Free Settings.Digital Wellbeing.Wait Until the Video Ends')"
-          hide-label
-          :default-value="store.getters.getBedtimeWaitForVideoEnd"
-          setting-key="bedtimeWaitForVideoEnd"
-          @change="store.dispatch('updateBedtimeWaitForVideoEnd', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="uploadNotificationsAvailable"
+        setting="bedtimeSilenceNotifications"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Silence Upload Notifications at Bedtime')"
         :icon="['fas', 'bell-slash']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Distraction Free Settings.Digital Wellbeing.Silence Upload Notifications at Bedtime')"
-          hide-label
-          :default-value="store.getters.getBedtimeSilenceNotifications"
-          setting-key="bedtimeSilenceNotifications"
-          @change="store.dispatch('updateBedtimeSilenceNotifications', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="stopAutoplayAtBedtimeAndLimit"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Stop Autoplay at Bedtime and After the Daily Limit')"
         :icon="['fas', 'autoplay']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Distraction Free Settings.Digital Wellbeing.Stop Autoplay at Bedtime and After the Daily Limit')"
-          hide-label
-          :default-value="store.getters.getStopAutoplayAtBedtimeAndLimit"
-          setting-key="stopAutoplayAtBedtimeAndLimit"
-          @change="store.dispatch('updateStopAutoplayAtBedtimeAndLimit', $event)"
-        />
-      </FtSettingsRow>
+      />
     </div>
   </FtSettingsSection>
 </template>
@@ -222,8 +194,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 
 import store from '../../../store/index'

@@ -3,18 +3,11 @@
     {{ t('Settings.Distraction Free Settings.Sections.Visible While Paused') }}
   </h4>
   <div class="settingsRows">
-    <FtSettingsRow
+    <FtSettingSwitchRow
+      setting="showPlayerControlsWhenPaused"
       :title="t('Settings.Distraction Free Settings.Show Player Controls')"
       :icon="['fas', 'control-bar']"
-    >
-      <FtToggleSwitch
-        :label="t('Settings.Distraction Free Settings.Show Player Controls')"
-        hide-label
-        :default-value="showPlayerControlsWhenPaused"
-        setting-key="showPlayerControlsWhenPaused"
-        @change="store.dispatch('updateShowPlayerControlsWhenPaused', $event)"
-      />
-    </FtSettingsRow>
+    />
     <FtSettingsRow
       :title="t('Settings.Distraction Free Settings.Show Video Title')"
       :description="hideFullscreenVideoTitle
@@ -34,18 +27,11 @@
         @change="store.dispatch('updateShowVideoTitleWhenPaused', $event)"
       />
     </FtSettingsRow>
-    <FtSettingsRow
+    <FtSettingSwitchRow
+      setting="showFullscreenActionsWhenPaused"
       :title="t('Settings.Distraction Free Settings.Show Bottom Right Actions Dock')"
       :icon="['fas', 'bookmark']"
-    >
-      <FtToggleSwitch
-        :label="t('Settings.Distraction Free Settings.Show Bottom Right Actions Dock')"
-        hide-label
-        :default-value="showFullscreenActionsWhenPaused"
-        setting-key="showFullscreenActionsWhenPaused"
-        @change="store.dispatch('updateShowFullscreenActionsWhenPaused', $event)"
-      />
-    </FtSettingsRow>
+    />
     <FtSettingsRow
       v-if="!pausedInterfaceVisibilityUnchanged"
       :title="t('Settings.Distraction Free Settings.Paused Interface Hide Delay')"
@@ -71,6 +57,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 

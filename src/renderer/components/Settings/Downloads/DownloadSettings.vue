@@ -9,7 +9,7 @@
         :default-value="enableDownloads"
         setting-key="enableDownloads"
         :compact="true"
-        @change="updateEnableDownloads"
+        @change="enableDownloads = $event"
       />
     </FtFlexBox>
     <FtFlexBox
@@ -48,7 +48,7 @@
           :show-label="true"
           :value="ytDlpDownloadCustomArgs"
           :tooltip="t('Tooltips.Download Settings.Global Additional yt-dlp Arguments')"
-          @input="updateYtDlpDownloadCustomArgs"
+          @input="ytDlpDownloadCustomArgs = $event"
         />
         <FtSelect
           :icon="['fas', 'downloading']"
@@ -97,39 +97,24 @@ import AutomaticDownloadSettings from './AutomaticDownloadSettings.vue'
 import DownloadTemplateSettings from './DownloadTemplateSettings.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 const isCapacitor = process.env.IS_CAPACITOR
 const isIos = process.env.IS_IOS
 
 const { t } = useI18n()
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const enableDownloads = computed(() => store.getters.getEnableDownloads)
+const enableDownloads = useSetting('enableDownloads')
 
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpDownloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
 const downloadFolderRequired = computed(() => isCapacitor && ytDlpDownloadFolderPath.value === '')
 
-/** @type {import('vue').ComputedRef<string>} */
-const ytDlpDownloadCustomArgs = computed(() => store.getters.getYtDlpDownloadCustomArgs)
+const ytDlpDownloadCustomArgs = useSetting('ytDlpDownloadCustomArgs')
 const ytDlpMaxConcurrentDownloads = computed(() => store.getters.getYtDlpMaxConcurrentDownloads)
 const ytDlpDownloadBandwidthLimit = computed(() => store.getters.getYtDlpDownloadBandwidthLimit)
 
-/**
- * @param {boolean} value
- */
-function updateEnableDownloads(value) {
-  store.dispatch('updateEnableDownloads', value)
-}
-
 function openDownloads() {
   store.dispatch('showSettingsViewFromSettings', 'downloads')
-}
-
-/**
- * @param {string} value
- */
-function updateYtDlpDownloadCustomArgs(value) {
-  store.dispatch('updateYtDlpDownloadCustomArgs', value)
 }
 
 function updateQueueSetting(action, value) {

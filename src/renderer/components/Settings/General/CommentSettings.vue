@@ -4,19 +4,12 @@
     :icon="['fas', 'comment']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="autoLoadComments"
         :description="t('Settings.General Settings.Auto Load Comments.Tooltip')"
         :title="t('Settings.General Settings.Auto Load Comments.Label')"
         :icon="['fas', 'comment']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Auto Load Comments.Label')"
-          hide-label
-          :default-value="store.getters.getAutoLoadComments"
-          setting-key="autoLoadComments"
-          @change="store.dispatch('updateAutoLoadComments', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="canNotifyReplies"
         :tooltip="t('Tooltips.General Settings.Reply Notifications')"
@@ -53,6 +46,7 @@ import { useI18n } from 'vue-i18n'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import WatchedCommentsPrompt from './WatchedCommentsPrompt.vue'
