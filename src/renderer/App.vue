@@ -2818,6 +2818,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('contextmenu', handleMobileLinkContextMenu, true)
   document.removeEventListener('keyup', handleKeyboardShortcutKeyup)
   window.removeEventListener('keydown', trackFocusKey, true)
+  window.removeEventListener('keyup', refreshFocusKey, true)
   window.removeEventListener('pointerdown', handlePointerDown, true)
   window.removeEventListener('pointermove', handlePointerMove, { capture: true })
   window.removeEventListener('focusin', handleFocusIn, true)
@@ -5054,6 +5055,16 @@ const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hi
  * @type {'plain' | 'shortcut' | null}
  */
 let focusKey = null
+/** When the app last handled a key event of {@link focusKey}, from `performance.now()`. */
+let focusKeyTime = 0
+/**
+ * How long after its last key event a key press still accounts for focus
+ * moves. It covers focus that the key moves once a prompt has loaded, and
+ * starts when the app handles the event, so a busy main thread extends it.
+ * Focus that the app moves on its own later, such as back to a list after a
+ * refresh removed the focused row, is not keyboard use.
+ */
+const FOCUS_KEY_DURATION = 1000
 
 /** @param {KeyboardEvent} event */
 function trackFocusKey(event) {
@@ -5061,7 +5072,16 @@ function trackFocusKey(event) {
     focusKey = null
   } else {
     focusKey = event.ctrlKey || event.altKey || event.metaKey ? 'shortcut' : 'plain'
+    focusKeyTime = performance.now()
   }
+}
+
+/**
+ * Holding a key, or releasing it late, keeps the press current.
+ * @param {KeyboardEvent} event
+ */
+function refreshFocusKey(event) {
+  if (focusKey && event.isTrusted) focusKeyTime = performance.now()
 }
 
 // Whether the last pointer was a finger, which leaves what it tapped hovered,
@@ -5108,7 +5128,12 @@ function clearFocusKey() {
  */
 function handleFocusIn(event) {
   const target = event.target
-  if (!focusKey || !outlinesHidden.value || !(target instanceof HTMLElement) ||
+  if (!focusKey || performance.now() - focusKeyTime > FOCUS_KEY_DURATION ||
+    !outlinesHidden.value || !(target instanceof HTMLElement) ||
+    // Shaka gives the focus back to the video when its controls hide after
+    // the pointer and keys rest, which no key moves.
+    (target.classList.contains('shaka-video-container') &&
+      !target.querySelector(':scope > .shaka-controls-container[shown]')) ||
     target instanceof HTMLTextAreaElement || target.isContentEditable ||
     (target instanceof HTMLInputElement && !NON_TEXT_INPUT_TYPES.has(target.type)) ||
     (focusKey === 'shortcut' && !target.closest('[role="dialog"], dialog'))) {
@@ -5120,6 +5145,7 @@ function handleFocusIn(event) {
 // Registered during setup, before child components such as FtContextMenu add
 // window listeners that stop the keys they handle, so that these see every key.
 window.addEventListener('keydown', trackFocusKey, true)
+window.addEventListener('keyup', refreshFocusKey, true)
 window.addEventListener('pointerdown', handlePointerDown, true)
 window.addEventListener('pointermove', handlePointerMove, { capture: true, passive: true })
 window.addEventListener('focusin', handleFocusIn, true)
