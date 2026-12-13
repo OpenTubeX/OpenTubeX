@@ -374,7 +374,7 @@
       :audio-available="audioAvailable"
       :local-file-playback="localFilePlayback"
       :local-playback-downloads="localPlaybackDownloads"
-      :can-change-playback-engine="supportsYtDlp"
+      :can-change-playback-engine="canChangePlaybackEngine"
       :offline="offline"
       @change-format="changeFormat"
       @change-playback-engine="changePlaybackEngine"
@@ -529,6 +529,11 @@ const props = defineProps({
   },
   /** Whether yt-dlp can download the video, unlike an upcoming or unplayable one */
   downloadAvailable: {
+    type: Boolean,
+    default: false
+  },
+  /** Whether yt-dlp can play the video, unlike the trailer of an upcoming or paid one */
+  canChangePlaybackEngine: {
     type: Boolean,
     default: false
   },

@@ -1342,9 +1342,13 @@ export default defineComponent({
         this.restrictedPlaybackError === null &&
         this.nonRetryablePlaybackError === null
     },
-    /** The trailer plays in place of the paid video, which neither engine can play. */
+    /** The trailer plays in place of the paid video, which neither engine can play. A saved download is the video itself. */
     isPaidTrailer: function () {
-      return this.paidTrailerMessage !== null
+      return this.paidTrailerMessage !== null && !this.localFilePlayback
+    },
+    /** yt-dlp would request the video itself instead of the trailer that plays */
+    canChangePlaybackEngine: function () {
+      return supportsYtDlp && !this.isUpcoming && !this.isPaidTrailer
     },
     /** @returns {'sabr' | 'dash' | 'hls' | 'none'} */
     playbackStreamType: function () {
@@ -6793,7 +6797,7 @@ export default defineComponent({
      */
     handlePlaybackEngineChange: async function (playbackEngine) {
       if (
-        !supportsYtDlp ||
+        !this.canChangePlaybackEngine ||
         playbackEngine === this.playbackEngineSelection
       ) {
         return

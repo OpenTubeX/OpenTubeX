@@ -8,7 +8,7 @@ import {
 } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, seekAsViewer, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
 import { WATCH_PAGE_SEED, mockMusicMediaType } from '../../helpers/watch-page.mjs'
 
@@ -621,6 +621,13 @@ test('says that only the trailer of a paid video plays and keeps it out of the h
     .toHaveText(/You're watching the trailer\s*This video requires payment to watch\./)
   // yt-dlp can't download the paid video either
   await expect(page.locator(`${activeTab} .videoOptions`).getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
+  // Nor can yt-dlp play it, so the format prompt doesn't offer it in place of the trailer
+  await clickVideoAction(page, 'Change Media Formats')
+  const formatPrompt = page.getByRole('dialog', { name: 'Change Media Formats' })
+  await expect(formatPrompt).toBeVisible()
+  await expect(formatPrompt.getByRole('group', { name: 'Stream extraction method' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(formatPrompt).toHaveCount(0)
 
   // Choosing a position starts the history of other videos right away
   await video.evaluate(seekAsViewer, 5)
