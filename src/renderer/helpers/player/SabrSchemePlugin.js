@@ -1389,6 +1389,7 @@ export function createSabrTransport(sabrData, getRequestContext) {
       },
       field1000: [],
       videoPlaybackUstreamerConfig,
+      partialSegments: [],
     }
 
     let body

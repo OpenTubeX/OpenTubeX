@@ -8,7 +8,7 @@ test('shipped bundle uses the delay for movement, touch, keyboard and seeking', 
   const scheduled = []
   const timer = { stop() {}, tickAfter: seconds => scheduled.push(seconds), aa: seconds => scheduled.push(seconds) }
   const container = { classList: { remove() {} }, dataset: {} }
-  const move = vm.runInNewContext(`(${bundle.match(/function eQ\(a,b\)\{[\s\S]*?\}(?=function xQ\()/)[0]})`, { fQ() {}, nQ() {} })
+  const move = vm.runInNewContext(`(${bundle.match(/function jQ\(a,b\)\{[\s\S]*?\}(?=function CQ\()/)[0]})`, { kQ() {}, sQ() {} })
   const seek = vm.runInNewContext(`({${bundle.match(/ei\(a\)\{\(this\.O=\s*a\)[\s\S]*?\}/)[0]}})`).ei
   const controls = {
     videoContainer_: container,
@@ -18,7 +18,7 @@ test('shipped bundle uses the delay for movement, touch, keyboard and seeking', 
     computeOpacity() {},
     isOpaque: () => true,
     i: container,
-    j: container,
+    l: container,
     V: timer,
     $: timer,
     Fa: () => true,
@@ -27,7 +27,7 @@ test('shipped bundle uses the delay for movement, touch, keyboard and seeking', 
     if (delay === undefined) delete container.dataset.playingInterfaceHideDelay
     else container.dataset.playingInterfaceHideDelay = delay
     for (const type of ['mousemove', 'touchend', 'wheel', 'keyup']) {
-      controls.lastTouchEventTime_ = controls.W = null
+      controls.lastTouchEventTime_ = controls.X = null
       move(controls, { type })
       assert.equal(scheduled.pop(), delay === undefined ? 3 : Number(delay))
     }
