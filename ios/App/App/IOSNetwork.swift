@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import WebKit
+import CryptoKit
 
 // URLSession owns media transfers. Response bytes stream into WebKit's scheme
 // handler instead of being copied through the Capacitor JSON bridge.
@@ -22,6 +23,8 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
     private var external: [String: URLRequest] = [:]
     private var externalOwners: [String: Set<String>] = [:]
     private var expiredExternal = Set<String>()
+    // Counts each request's registrations, so only the latest one's timer expires it
+    private var externalRegistrations: [String: Int] = [:]
     private var transfers: [ObjectIdentifier: WKURLSchemeTask] = [:]
     private var tasks: [ObjectIdentifier: URLSessionDataTask] = [:]
     private lazy var session: URLSession = {
@@ -48,10 +51,23 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         return id
     }
 
+    // The same request gets the same ID, also in later app sessions, so cached
+    // playback sources keep their URLs when they register their requests again.
+    // Keep the derivation stable across app versions for the sources they cached.
     func prepareExternal(_ request: URLRequest) -> String {
-        let id = UUID().uuidString
+        var hash = SHA256()
+        hash.update(data: Data((request.httpMethod ?? "GET").utf8))
+        hash.update(data: Data("\n\(request.url?.absoluteString ?? "")".utf8))
+        for (name, value) in (request.allHTTPHeaderFields ?? [:]).sorted(by: { $0.key.lowercased() < $1.key.lowercased() }) {
+            hash.update(data: Data("\n\(name.lowercased()):\(value)".utf8))
+        }
+        let id = hash.finalize().prefix(16).map { String(format: "%02x", $0) }.joined()
         external[id] = request
+        expiredExternal.remove(id)
+        let registration = (externalRegistrations[id] ?? 0) + 1
+        externalRegistrations[id] = registration
         DispatchQueue.main.asyncAfter(deadline: .now() + 7200) { [weak self] in
+            guard self?.externalRegistrations[id] == registration else { return }
             self?.expireExternal(id)
         }
         return id
@@ -63,7 +79,7 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         removeExpiredExternal(id)
     }
 
-    // A displayed source or casting control can outlive the cache's two-hour
+    // A displayed source or casting control can outlive a registration's two-hour
     // expiry. Keep its original URL and headers until all owners release it.
     func retainMediaRequests(owner: String, urls: [URL]) {
         let previous = externalOwners[owner] ?? []
@@ -77,6 +93,7 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         if expiredExternal.contains(id) && !externalOwners.values.contains(where: { $0.contains(id) }) {
             external.removeValue(forKey: id)
             expiredExternal.remove(id)
+            externalRegistrations.removeValue(forKey: id)
         }
     }
 

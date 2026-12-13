@@ -1,4 +1,4 @@
-import { ytDlp } from '../ytDlp'
+import { registerIOSMedia, ytDlp } from '../ytDlp'
 import { FormatUtils, Misc } from 'youtubei.js'
 
 import { MANIFEST_TYPE_DASH, MANIFEST_TYPE_HLS } from './manifestTypes'
@@ -48,6 +48,7 @@ import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from '.
  * @property {boolean} subtitlesIncluded whether yt-dlp checked for automatic subtitles
  * @property {string | null} version the yt-dlp version that extracted the streams
  * @property {boolean} [rateLimitFallback] whether YouTube rate-limited yt-dlp's default clients, so fallback clients with lower quality provided the streams
+ * @property {YtDlpPlaybackInfo['mediaRequests']} [mediaRequests] on iOS, the requests behind the source's native media URLs
  */
 
 // yt-dlp appends the audio track or a suffix like "-drc" to the itag for some formats
@@ -1232,6 +1233,10 @@ async function loadYtDlpPlaybackSource(
       console.warn('Could not read the persistent yt-dlp playback cache', error)
     }
   }
+  if (cachedSource !== null && !await registerCachedSourceMedia(cachedSource)) {
+    invalidateYtDlpPlaybackSource(videoId)
+    cachedSource = null
+  }
 
   // A mesh video's HLS rendition is its best source, also when it is the flat view of a VR180 video
   const hasPreferredVrSource = source => source?.vrProjection === 'EQUIRECTANGULAR' ||
@@ -1316,7 +1321,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: live.manifestSrc,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats: [],
-          expiryDate: getEarliestYtDlpFormatExpiry(info.formats.filter(isLiveSegmentedFormat)),
+          expiryDate: getSourceExpiry(info, info.formats.filter(isLiveSegmentedFormat)),
           incomplete: info.incomplete === true,
           title: info.title,
           isLive: true,
@@ -1329,7 +1334,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, live.localFormats)) continue
@@ -1369,7 +1375,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats: [],
-          expiryDate: getEarliestYtDlpFormatExpiry(postLiveDvrFormats),
+          expiryDate: getSourceExpiry(info, postLiveDvrFormats),
           incomplete: info.incomplete === true,
           title: info.title,
           isLive: false,
@@ -1382,7 +1388,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, localFormats)) continue
@@ -1415,7 +1422,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats,
-          expiryDate: getEarliestYtDlpFormatExpiry(adaptiveFormats),
+          expiryDate: getSourceExpiry(info, adaptiveFormats),
           incomplete: info.incomplete === true || adaptiveProbeTimedOut || legacyProbeTimedOut,
           title: info.title,
           isLive: false,
@@ -1428,7 +1435,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, [...localFormats, ...legacyFormats]) && !usePanoramicHls) continue
@@ -1452,9 +1460,7 @@ async function loadYtDlpPlaybackSource(
         manifestSrc: info.hlsManifestUrl,
         manifestMimeType: MANIFEST_TYPE_HLS,
         legacyFormats: await legacyFormatsPromise,
-        expiryDate: getEarliestYtDlpFormatExpiry(
-          info.formats.filter(format => format.url !== null)
-        ),
+        expiryDate: getSourceExpiry(info, info.formats.filter(format => format.url !== null)),
         incomplete: info.incomplete === true || legacyProbeTimedOut,
         title: info.title,
         isLive,
@@ -1467,7 +1473,8 @@ async function loadYtDlpPlaybackSource(
         captionTranslations: info.captionTranslations ?? [],
         subtitlesIncluded: includeSubtitles,
         version: info.version,
-        rateLimitFallback: info.rateLimitFallback === true
+        rateLimitFallback: info.rateLimitFallback === true,
+        mediaRequests: info.mediaRequests
       }
 
       // Web clients, including yt-dlp's authenticated defaults, can expose only
@@ -1498,7 +1505,7 @@ async function loadYtDlpPlaybackSource(
           manifestSrc: null,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats,
-          expiryDate: getEarliestYtDlpFormatExpiry(legacyHttpFormats),
+          expiryDate: getSourceExpiry(info, legacyHttpFormats),
           incomplete: info.incomplete === true || adaptiveProbeTimedOut || legacyProbeTimedOut,
           title: info.title,
           isLive: false,
@@ -1511,7 +1518,8 @@ async function loadYtDlpPlaybackSource(
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
           version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true
+          rateLimitFallback: info.rateLimitFallback === true,
+          mediaRequests: info.mediaRequests
         }
 
         if (deferIncompleteSource(source, legacyFormats)) continue
@@ -1546,13 +1554,41 @@ async function loadYtDlpPlaybackSource(
   }
 
   cachedSource = playbackSourceCache.get(videoId, effectiveCacheKey)
-  if (cachedSource !== null) {
+  if (cachedSource !== null && await registerCachedSourceMedia(cachedSource)) {
     return preferVrHls && !hasPreferredVrSource(cachedSource)
       ? { ...cachedSource, vrProjection: 'MESH' }
       : cachedSource
   }
 
   throw extractionError ?? new Error('yt-dlp did not return any playable formats')
+}
+
+/**
+ * iOS plays the HTTPS formats and captions from registrations of their requests, so the
+ * requests' URLs carry the expiry.
+ * @param {YtDlpPlaybackInfo} info
+ * @param {{ url: string }[]} formats
+ */
+function getSourceExpiry(info, formats) {
+  return getEarliestYtDlpFormatExpiry([...formats, ...info.mediaRequests ?? []])
+}
+
+/**
+ * iOS drops its registrations of media requests when the app quits, or two hours after
+ * their last registration. Registering a cached source's requests again keeps its URLs,
+ * which iOS derives from the requests.
+ * @param {YtDlpPlaybackSource} source
+ * @returns {Promise<boolean>} whether the source can play
+ */
+async function registerCachedSourceMedia(source) {
+  if (!process.env.IS_IOS || !source.mediaRequests?.length) return true
+  try {
+    await registerIOSMedia(source.mediaRequests)
+    return true
+  } catch (error) {
+    console.warn('Could not register the media of a cached yt-dlp source', error)
+    return false
+  }
 }
 
 /** youtubei.js writes NaN for yt-dlp audio formats without a sample rate, which ExoPlayer rejects. */
