@@ -7452,6 +7452,8 @@ let mediaSessionStopped = false
 let backgroundPlayRequested = false
 
 watch(() => props.videoId, () => {
+  // A new video gets the keys, even though the click that opened it was on the page.
+  pageHasNavigationKeys = false
   sponsorBlockRequestGeneration++
   sponsorBlockLoadedVideoId = null
   sponsorBlockInfoLoading.value = false
@@ -12872,6 +12874,34 @@ function seekByShortcut(event, direction, intervals = 1) {
   heldSeekKey = event.repeat ? event.code : null
 }
 
+const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']
+// Whether the last click or focus was outside the video, such as in the
+// comments, which with navigationKeysFollowFocus gives the page its
+// navigation keys back. The panels docked over a full window video count as
+// outside it.
+let pageHasNavigationKeys = false
+
+/** @param {PointerEvent | FocusEvent} event */
+function trackNavigationKeysOwner(event) {
+  const target = event.target
+  if (!(target instanceof Element)) return
+  // Dialogs and menus come and go over whatever had the keys.
+  if (target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [popover]') &&
+    !container.value?.contains(target)) return
+  // Typing into a field, such as the search box, does not choose the page.
+  if (isEditableTarget(target)) return
+  pageHasNavigationKeys = !container.value?.contains(target) || target.closest('.fullscreenDockTheme') !== null
+}
+
+/**
+ * @param {KeyboardEvent} event
+ */
+function isPageNavigationKey(event) {
+  return pageHasNavigationKeys && NAVIGATION_KEYS.includes(event.key) &&
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+    store.getters.getNavigationKeysFollowFocus && !store.getters.getTelevision
+}
+
 /**
  * @param {KeyboardEvent} event
  */
@@ -12890,7 +12920,7 @@ async function keyboardShortcutHandler(event) {
     return
   }
 
-  if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) {
+  if (isEditableTarget(event.target) || isEditableTarget(document.activeElement) || isPageNavigationKey(event)) {
     return
   }
 
@@ -14309,6 +14339,8 @@ onMounted(async () => {
 
   document.removeEventListener('keydown', keyboardShortcutHandler)
   document.addEventListener('keydown', keyboardShortcutHandler)
+  document.addEventListener('pointerdown', trackNavigationKeysOwner, true)
+  document.addEventListener('focusin', trackNavigationKeysOwner, true)
   document.addEventListener('keyup', keyboardShortcutKeyupHandler)
   document.addEventListener('keydown', handleVideoZoomModifierKey)
   document.addEventListener('keyup', handleVideoZoomModifierKey)
@@ -15226,6 +15258,8 @@ onBeforeUnmount(() => {
   }
 
   document.removeEventListener('keydown', keyboardShortcutHandler)
+  document.removeEventListener('pointerdown', trackNavigationKeysOwner, true)
+  document.removeEventListener('focusin', trackNavigationKeysOwner, true)
   document.removeEventListener('mousemove', handleSeekBarMouseChange)
   document.removeEventListener('mouseup', handleSeekBarMouseChange)
   document.removeEventListener('keyup', keyboardShortcutKeyupHandler)

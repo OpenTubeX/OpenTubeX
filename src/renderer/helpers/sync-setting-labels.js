@@ -233,6 +233,7 @@ export const SYNC_SETTING_LABELS = {
     'Subscriptions.New Content',
     'Global.Sort By'
   ],
+  navigationKeysFollowFocus: 'Settings.Player Settings.Navigation Keys Follow Focus',
   newSubscriptionFeedView: [
     'Subscriptions.New Content',
     'Settings.General Settings.Video View Type.Video View Type'

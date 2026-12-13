@@ -165,6 +165,7 @@ const PLAYER_TAB_KEYS = new Set([
   'Lights Off',
   'Mirror Video',
   'Mono Audio',
+  'Navigation Keys Follow Focus',
   'Rotate Wide Videos to Landscape in Fullscreen',
   'Screenshot',
   'Scroll Playback Rate Over Video Player',

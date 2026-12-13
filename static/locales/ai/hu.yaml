@@ -998,6 +998,7 @@ Settings:
       Dim Only: "Csak sötétítés"
     Click Scrollbar Track to Scroll: "Görgetés a görgetősávra kattintva"
   Player Settings:
+    Navigation Keys Follow Focus: "A navigációs billentyűk követik a fókuszt"
     Video Volume Interval: "Hangerőlépések"
     Rewind on Resume: "Visszatekerés folytatáskor"
     Minimum Pause Before Rewinding: "Minimális szünet a visszatekerés előtt"
@@ -2871,6 +2872,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Az IP-cím letiltásának észlelésekor futtatandó parancsfájl elérési útja. Az OpenTubeX megvárja a befejezését, majd újratölti a videót. Ha a tartalék módszer engedélyezett, csak akkor fut le, ha az is sikertelen.
   Player Settings:
+    Navigation Keys Follow Focus: "A navigációs billentyűk, például a nyilak, a lejátszót vezérlik, amíg a lejátszón kívülre nem kattint, például a hozzászólásokra. Ezután az oldalt görgetik, amíg újra a lejátszóra nem kattint."
     Video Volume Interval: "Mennyivel nő vagy csökken a hangerő minden alkalommal, amikor megnyomod a fel vagy le nyílbillentyűt, vagy görgetsz a módosításához."
     Rewind on Resume: "Szüneteltetett videó folytatásakor ennyi másodpercet ugrik vissza, hogy újra láthasd az utolsó pillanatokat. A kikapcsoláshoz állítsd 0-ra."
     Minimum Pause Before Rewinding: "Csak akkor teker vissza, ha a videó legalább ennyi ideig szünetelt. Állítsd 0-ra, hogy minden szünet után visszatekerjen."

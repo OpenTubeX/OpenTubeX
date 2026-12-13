@@ -965,6 +965,20 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="!store.getters.getTelevision"
+          :title="t('Settings.Player Settings.Navigation Keys Follow Focus')"
+          :description="t('Tooltips.Player Settings.Navigation Keys Follow Focus')"
+          :icon="['fas', 'keyboard']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Navigation Keys Follow Focus')"
+            hide-label
+            :default-value="store.getters.getNavigationKeysFollowFocus"
+            setting-key="navigationKeysFollowFocus"
+            @change="store.dispatch('updateNavigationKeysFollowFocus', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :title="t('Settings.Player Settings.Enable Video Zoom')"
           :description="t('Tooltips.Player Settings.Enable Video Zoom')"
           :icon="['fas', 'magnifying-glass']"

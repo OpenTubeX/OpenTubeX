@@ -637,6 +637,57 @@ test('toggles the quick bookmark and opens the playlist prompt with keyboard sho
   expect(await isBookmarked()).toBe(false)
 })
 
+test('navigation keys follow a click outside the player to the page only when enabled', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  // Short enough for the page to scroll
+  await setWindowSize(app, page, { width: 1100, height: 520 })
+  const video = await openMockedVideo(page)
+  const volume = () => video.evaluate(element => element.volume)
+  const scrollY = () => page.evaluate(() => window.scrollY)
+  const title = page.locator('.videoTitle:visible')
+  // Keyboard scrolling is smooth, so wait for it to end
+  const pressToScroll = async (key) => {
+    const ended = page.evaluate(() => new Promise(resolve => window.addEventListener('scrollend', resolve, { once: true })))
+    await page.keyboard.press(key)
+    await ended
+  }
+
+  // Off by default, so the player keeps the keys
+  await title.click()
+  let before = await volume()
+  let scrolled = await scrollY()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(volume).toBeLessThan(before)
+  expect(await scrollY()).toBe(scrolled)
+
+  await page.evaluate(() => window.$store.dispatch('updateNavigationKeysFollowFocus', true))
+  await title.click()
+  before = await volume()
+  scrolled = await scrollY()
+  await pressToScroll('PageDown')
+  expect(await scrollY()).toBeGreaterThan(scrolled)
+  scrolled = await scrollY()
+  await pressToScroll('ArrowUp')
+  expect(await scrollY()).toBeLessThan(scrolled)
+  await pressToScroll('Home')
+  expect(await scrollY()).toBe(0)
+  expect(await volume()).toBe(before)
+  await video.evaluate((element) => {
+    element.dataset.seeks = '0'
+    element.addEventListener('seeking', () => { element.dataset.seeks = String(Number(element.dataset.seeks) + 1) })
+  })
+  await page.keyboard.press('ArrowRight')
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await expect(video).toHaveAttribute('data-seeks', '0')
+
+  // Clicking the player gives them back
+  await page.locator(`${activeTab} .ftVideoPlayer`).click({ position: { x: 20, y: 20 } })
+  scrolled = await scrollY()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(volume).toBeLessThan(before)
+  expect(await scrollY()).toBe(scrolled)
+})
+
 test('repeats an A-B range and manages it from the player menu', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)

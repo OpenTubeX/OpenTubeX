@@ -998,6 +998,7 @@ Settings:
       Dim Only: "Redupkan saja"
     Click Scrollbar Track to Scroll: "Gulir dengan mengeklik bilah gulir"
   Player Settings:
+    Navigation Keys Follow Focus: "Tombol navigasi mengikuti fokus"
     Video Volume Interval: "Langkah volume"
     Rewind on Resume: "Mundur saat melanjutkan"
     Minimum Pause Before Rewinding: "Jeda minimum sebelum mundur"
@@ -2886,6 +2887,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:
+    Navigation Keys Follow Focus: "Tombol navigasi, seperti tombol panah, mengendalikan pemutar sampai Anda mengeklik di luarnya, misalnya di komentar. Setelah itu, tombol tersebut menggulir halaman sampai Anda mengeklik pemutar lagi."
     Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
