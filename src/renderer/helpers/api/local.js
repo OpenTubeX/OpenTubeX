@@ -1809,6 +1809,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   isAgeRestricted?: boolean,
  *   isRegionRestricted?: boolean,
  *   paidContent?: 'offered' | 'not-offered' | 'unknown' | null,
+ *   paidTrailer?: 'offered' | 'not-offered' | 'unknown' | null,
  *   availableCountries?: string[],
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
@@ -2361,9 +2362,13 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   // VR180 videos' mesh streams pack both eyes' half spheres side by side
   let isVr180 = playerResponse.data.playerConfig?.vrConfig?.partialSpherical === true
 
+  /** @type {'offered' | 'not-offered' | 'unknown' | null} */
+  let paidTrailer = null
   if (hasTrailer && info.playability_status.status !== 'OK') {
     isVr180 = false
     const trailerInfo = info.getTrailerInfo()
+    // Null for the trailer of an upcoming video, which the Watch page explains with its start time
+    paidTrailer = getPaidContentAvailability(playerResponse.data, englishPlayability)
 
     // don't override the timestamp of when the video will premiere for upcoming videos
     if (info.playability_status.status !== 'LIVE_STREAM_OFFLINE') {
@@ -2423,6 +2428,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // The account's streams play despite the blocked watch page
     watchPageIpBlocked: watchPageIpBlocked && accountClient === null,
     triedYouTubeAccount,
+    paidTrailer,
+    availableCountries: paidTrailer ? playerResponse.data.microformat?.playerMicroformatRenderer?.availableCountries ?? [] : [],
     musicMediaType,
     musicMediaTypePromise,
     contentDisclosures: extractLocalContentDisclosures(info),

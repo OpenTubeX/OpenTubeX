@@ -498,6 +498,21 @@
               </div>
             </div>
           </div>
+          <div
+            v-if="!isLoading && isPaidTrailer && !errorMessage"
+            class="premiereDate trailer"
+            role="note"
+          >
+            <ft-icon
+              :icon="['fas', 'film']"
+              class="premiereIcon"
+            />
+            <p class="premiereText">
+              <span class="premiereTextTimeLeft">{{ $t('Video.PaidContentTrailer') }}</span>
+              <br>
+              <span class="premiereTextTimestamp">{{ paidTrailerMessage }}</span>
+            </p>
+          </div>
         </div>
         <div
           v-if="customShortsPlayerActive"
@@ -830,6 +845,7 @@
               :is-live-content="isLiveContent"
               :is-live="isLive"
               :is-upcoming="isUpcoming"
+              :download-available="downloadAvailable"
               :playlist-id="playlistId"
               :get-playlist-state="getPlaylistState"
               :length-seconds="videoLengthSeconds"
@@ -989,6 +1005,7 @@
           :is-live-content="isLiveContent"
           :is-live="isLive"
           :is-upcoming="isUpcoming"
+          :download-available="downloadAvailable"
           :playlist-id="playlistId"
           :get-playlist-state="getPlaylistState"
           :length-seconds="videoLengthSeconds"

@@ -2165,6 +2165,7 @@ Video:
   PaidContent: 'É necessário pagar para ver este vídeo.'
   PaidContentRegionRestricted: 'É necessário pagar para ver este vídeo, e o YouTube não o disponibiliza no seu país.'
   PaidContentAvailableIn: 'É necessário pagar para ver este vídeo, e o YouTube só o disponibiliza em {countries}.'
+  PaidContentTrailer: "Está a ver o trailer"
   Live videos cannot be marked as watched: 'As transmissões em direto e os vídeos agendados só podem ser marcados como vistos depois de terminarem'
   Play in Background: "Reproduzir em segundo plano"
   Info panel source: 'Fonte: {source}'

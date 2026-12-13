@@ -2175,6 +2175,7 @@ Video:
   PaidContent: 'Bu videoyu izlemek için ödeme yapmanız gerekir.'
   PaidContentRegionRestricted: 'Bu videoyu izlemek için ödeme yapmanız gerekir ve YouTube bu videoyu ülkenizde sunmuyor.'
   PaidContentAvailableIn: 'Bu videoyu izlemek için ödeme yapmanız gerekir ve YouTube bu videoyu yalnızca şu ülkelerde sunuyor: {countries}.'
+  PaidContentTrailer: "Fragmanı izliyorsunuz"
   Live videos cannot be marked as watched: 'Canlı yayınlar ve yaklaşan videolar ancak sona erdikten sonra izlendi olarak işaretlenebilir'
   Play in Background: "Arka Planda Oynat"
   Info panel source: 'Kaynak: {source}'

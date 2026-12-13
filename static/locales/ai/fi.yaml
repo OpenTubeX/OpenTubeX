@@ -2181,6 +2181,7 @@ Video:
   PaidContent: 'Tämän videon katsominen on maksullista.'
   PaidContentRegionRestricted: 'Tämän videon katsominen on maksullista, eikä YouTube tarjoa sitä maassasi.'
   PaidContentAvailableIn: 'Tämän videon katsominen on maksullista, ja YouTube tarjoaa sitä vain näissä maissa: {countries}.'
+  PaidContentTrailer: "Katsot traileria"
   Live videos cannot be marked as watched: 'Suoria lähetyksiä ja tulevia videoita voi merkitä katsotuiksi vasta niiden päätyttyä'
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'

@@ -2186,6 +2186,7 @@ Video:
   PaidContent: 'Гледането на този видеоклип изисква плащане.'
   PaidContentRegionRestricted: 'Гледането на този видеоклип изисква плащане, а YouTube не го предлага във вашата държава.'
   PaidContentAvailableIn: 'Гледането на този видеоклип изисква плащане, а YouTube го предлага само в {countries}.'
+  PaidContentTrailer: "Гледате трейлъра"
   Live videos cannot be marked as watched: 'Предаванията на живо и предстоящите видеоклипове могат да се отбележат като гледани едва след като приключат'
   Play in Background: "Възпроизвеждане във фонов режим"
   Info panel source: 'Източник: {source}'

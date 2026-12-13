@@ -588,6 +588,21 @@ test('a paid video says whether YouTube offers it in the viewer\'s country', asy
   const offered = await loader({ playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch' }, microformat }).load('testVideo01')
   assert.equal(offered.paidContent, 'offered')
 
+  // Where YouTube offers it, it can send a trailer, which plays in place of the video
+  const trailer = {
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: 'trailer0001', lengthSeconds: '90' },
+    streamingData: { formats: [], adaptiveFormats: [] },
+  }
+  const withTrailer = await loader({
+    playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch', errorScreen: { ypcTrailerRenderer: { unserializedPlayerResponse: trailer } } },
+    microformat,
+  }).load('testVideo01')
+  assert.equal(withTrailer.info.playability_status.status, 'OK')
+  assert.equal(withTrailer.info.basic_info.duration, 90)
+  assert.equal(withTrailer.paidTrailer, 'offered')
+  assert.deepEqual(withTrailer.availableCountries, ['FR'])
+
   const free = await loader({ playability: notOffered, microformat: { playerMicroformatRenderer: { availableCountries: ['FR'] } } }).load('testVideo01')
   assert.equal(free.paidContent, null)
 })

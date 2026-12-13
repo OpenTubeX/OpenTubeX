@@ -2251,6 +2251,7 @@ Video:
   PaidContent: 'Каб глядзець гэтае відэа, трэба заплаціць.'
   PaidContentRegionRestricted: 'Каб глядзець гэтае відэа, трэба заплаціць, але YouTube не прапануе яго ў вашай краіне.'
   PaidContentAvailableIn: 'Каб глядзець гэтае відэа, трэба заплаціць, і YouTube прапануе яго толькі ў наступных краінах: {countries}.'
+  PaidContentTrailer: "Вы глядзіце трэйлер"
   Live videos cannot be marked as watched: 'Прамыя трансляцыі і будучыя відэа можна адзначыць як прагледжаныя толькі пасля іх завяршэння'
   Play in Background: "Прайграваць у фоне"
   Info panel source: 'Крыніца: {source}'

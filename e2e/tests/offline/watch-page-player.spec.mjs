@@ -6,7 +6,7 @@ import {
   test,
   expect
 } from '../../helpers/app.mjs'
-import { activeTab, findWatchComponent, openMockedVideo, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
+import { activeTab, findWatchComponent, openMockedVideo, seekAsViewer, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { POST_LIVE_AUDIO_URL, routePostLiveMedia } from '../../helpers/media.mjs'
@@ -612,6 +612,24 @@ test('shows when an upcoming video starts with Invidious', async ({ page }) => {
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   await expect(page.locator(`${activeTab} .premiereTextTimeLeft`)).toContainText('3 hours')
   await expect(page.locator(`${activeTab} .videoPlayerError`)).toHaveCount(0)
+})
+
+test('says that only the trailer of a paid video plays and keeps it out of the history', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page, { paidTrailerVideoIds: ['jNQXAC9IVRw'] })
+  const video = await openMockedVideo(page)
+  await expect(page.locator(`${activeTab} [role="note"]`))
+    .toHaveText(/You're watching the trailer\s*This video requires payment to watch\./)
+  // yt-dlp can't download the paid video either
+  await expect(page.locator(`${activeTab} .videoOptions`).getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
+
+  // Choosing a position starts the history of other videos right away
+  await video.evaluate(seekAsViewer, 5)
+  const watchView = await watchViewHandle(page)
+  expect(await watchView.evaluate(view => view.playbackHistoryStarted)).toBe(false)
+  await watchView.dispose()
+  await page.locator(sel.backButton).click()
+  await expect(page).not.toHaveURL(/#\/watch\//)
+  expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw)).toBeUndefined()
 })
 
 test('toggles the quick bookmark and opens the playlist prompt with keyboard shortcuts', async ({ app, page }) => {

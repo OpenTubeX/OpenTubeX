@@ -2175,6 +2175,7 @@ Video:
   PaidContent: 'A videó megtekintése fizetős.'
   PaidContentRegionRestricted: 'A videó megtekintése fizetős, és a YouTube nem kínálja az országodban.'
   PaidContentAvailableIn: 'A videó megtekintése fizetős, és a YouTube csak a következő országokban kínálja: {countries}.'
+  PaidContentTrailer: "Az előzetest nézed"
   Live videos cannot be marked as watched: 'Az élő közvetítések és a közelgő videók csak a befejezésük után jelölhetők megtekintettként'
   Play in Background: "Lejátszás a háttérben"
   Info panel source: 'Forrás: {source}'

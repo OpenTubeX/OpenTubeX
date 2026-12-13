@@ -2223,6 +2223,7 @@ Video:
   PaidContent: 'Voor deze video moet je betalen.'
   PaidContentRegionRestricted: 'Voor deze video moet je betalen, en YouTube biedt hem niet aan in jouw land.'
   PaidContentAvailableIn: 'Voor deze video moet je betalen, en YouTube biedt hem alleen aan in {countries}.'
+  PaidContentTrailer: "Je kijkt naar de trailer"
   Live videos cannot be marked as watched: 'Livestreams en aankomende video''s kunnen pas als bekeken worden gemarkeerd als ze zijn afgelopen'
   Play in Background: "Op de achtergrond afspelen"
   Info panel source: 'Bron: {source}'

@@ -2193,6 +2193,7 @@ Video:
   PaidContent: 'Mae angen talu i wylio''r fideo hwn.'
   PaidContentRegionRestricted: 'Mae angen talu i wylio''r fideo hwn, ac nid yw YouTube yn ei gynnig yn eich gwlad.'
   PaidContentAvailableIn: 'Mae angen talu i wylio''r fideo hwn, a dim ond yn {countries} y mae YouTube yn ei gynnig.'
+  PaidContentTrailer: "Rydych chi'n gwylio'r rhaghysbyseb"
   Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'
   Play in Background: "Chwarae yn y cefndir"
   Info panel source: 'Ffynhonnell: {source}'
