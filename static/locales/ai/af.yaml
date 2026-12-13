@@ -2836,6 +2836,7 @@ Video:
   Muted Duration: 'Gedemp: {duration}'
   Video Title Unavailable: Videotitel nie beskikbaar nie
 Playlist:
+  Jump to Current Video: "Spring na huidige video"
   Sort Loading Progress: "Laai video’s om te sorteer: {loaded} van {total}"
   Close Playlist: Sluit afspeellys
   Add Playlist to Queue: Voeg afspeellys by tou

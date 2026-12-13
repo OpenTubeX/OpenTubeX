@@ -11,10 +11,10 @@
     >
       <FtIcon
         class="watchPanelSyncIcon"
-        :icon="['fas', 'clock']"
+        :icon="icon"
         aria-hidden="true"
       />
-      {{ $t('Chapters.Sync to Video Time') }}
+      {{ label || $t('Chapters.Sync to Video Time') }}
     </button>
   </Transition>
 </template>
@@ -32,6 +32,15 @@ defineProps({
   themed: {
     type: Boolean,
     default: false
+  },
+  /** Defaults to the label of lists that follow the video time. */
+  label: {
+    type: String,
+    default: ''
+  },
+  icon: {
+    type: Array,
+    default: () => ['fas', 'clock']
   }
 })
 

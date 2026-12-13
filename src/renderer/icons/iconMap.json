@@ -451,6 +451,10 @@
     "ri": "list-ordered",
     "material": "format-list-numbered-rounded"
   },
+  "location-crosshairs": {
+    "ri": "focus-3-line",
+    "material": "my-location-outline-rounded"
+  },
   "location-dot": {
     "ri": "map-pin-line",
     "material": "location-on-outline"

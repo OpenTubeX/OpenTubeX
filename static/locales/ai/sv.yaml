@@ -2563,6 +2563,7 @@ Video:
   Muted Duration: 'Ljudlöst: {duration}'
   Video Title Unavailable: Videotiteln är inte tillgänglig
 Playlist:
+  Jump to Current Video: "Gå till aktuell video"
   Sort Loading Progress: "Läser in videor för sortering: {loaded} av {total}"
   Playlist Already Preloaded: "Alla videor i spellistan är redan förladdade"
   Playlist Preload Progress: "Förladdar videor: {completed} av {requested}"

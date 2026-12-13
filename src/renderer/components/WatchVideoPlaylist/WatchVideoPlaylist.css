@@ -212,7 +212,14 @@
   vertical-align: 0;
 }
 
+/* Positions the jump button over the list's viewport. */
+.playlistItemsList {
+  position: relative;
+}
+
 .playlistItemsWrapper {
+  /* The room kept for the jump button must not make the list taller. */
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
@@ -300,6 +307,14 @@
   font-size: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.fullscreenPlaylist .playlistItemsList,
+.phonePlaylist .playlistItemsList {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
 }
 
 .fullscreenPlaylist .playlistItemsWrapper {

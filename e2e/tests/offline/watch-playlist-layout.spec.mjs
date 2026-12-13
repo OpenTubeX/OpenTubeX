@@ -655,6 +655,44 @@ test.describe('long watch playlist', () => {
     await expect(page.getByRole('menuitem', { name: 'Remove from playlist', exact: true })).toHaveCount(0)
   })
 
+  test('jumps back to the current video after scrolling the playlist away from it', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {
+    // Tall enough to keep the playlist on screen at every UI scale.
+    await setWindowSize(app, page, { width: 1400, height: 1000 })
+    await page.setViewportSize({ width: Math.round(1400 * uiScale / 100), height: Math.round(1000 * uiScale / 100) })
+    await mockPlayableWatchPage(app, page)
+    await goTo(page, 'userplaylists')
+    await page.getByText('Long test playlist', { exact: true }).click()
+    await page.getByText('Long playlist video 1', { exact: true }).click()
+    await (await waitForPlayback(page)).evaluate(element => element.pause())
+    const list = page.locator('.watchVideoPlaylist .playlistItemsWrapper')
+    const currentRow = list.locator(':scope > .playlistItem').first()
+    const jump = page.getByRole('button', { name: 'Jump to current video', exact: true })
+    await expect(currentRow).toBeInViewport()
+    await expect(jump).toHaveCount(0)
+
+    // Over the scrollbar track, where no thumbnail starts its hover preview.
+    const box = await list.boundingBox()
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2)
+    await expect.poll(async () => {
+      await page.mouse.wheel(0, 5000)
+      return list.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)
+    }).toBeLessThan(2)
+    await expect(jump).toBeVisible()
+    // The room for the button stays inside the list instead of growing the panel.
+    expect((await list.boundingBox()).height).toBeCloseTo(box.height, 0)
+    // The room kept below the last video lets it scroll clear of the button.
+    await expect.poll(() => page.evaluate(() => {
+      const rows = document.querySelectorAll('.watchVideoPlaylist .playlistItemsWrapper > .playlistItem')
+      return document.querySelector('.watchPanelSync').getBoundingClientRect().top - rows[rows.length - 1].getBoundingClientRect().bottom
+    })).toBeGreaterThanOrEqual(-1)
+    await attachScreenshot('playlist-jump-to-current-video')
+
+    await jump.click()
+    await expect(jump).toHaveCount(0)
+    await expect(currentRow).toBeInViewport()
+    await expectValidScrollRange(list)
+  })
+
   test('remeasures released rows when a height-only breakpoint restyles the fullscreen playlist', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await mockPlayableWatchPage(app, page)
     await goTo(page, 'userplaylists')
