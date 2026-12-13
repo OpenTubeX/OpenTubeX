@@ -183,13 +183,13 @@ test('renders a window of broad matches that follows the scroll position and the
   await expect(input).toHaveAttribute('aria-activedescendant', first)
   await input.press('PageUp')
   await expect(input).toHaveAttribute('aria-activedescendant', first)
-  await input.press('Control+End')
+  await input.press('ControlOrMeta+End')
   await expect(options.last()).toHaveAttribute('aria-selected', 'true')
   await expect(options.last()).toBeInViewport()
   await expect(options).toHaveCount(100)
   const last = await options.last().getAttribute('id')
   await expectValidResultsScroll(page)
-  await input.press('Control+Home')
+  await input.press('ControlOrMeta+Home')
   await expect(page.locator(`#${first}`)).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator(`#${first}`)).toBeInViewport()
 
@@ -202,7 +202,7 @@ test('renders a window of broad matches that follows the scroll position and the
   await expect(options).toHaveCount(100)
   await expectValidResultsScroll(page)
   // The first result is still selected, but scrolled away
-  await input.press('Control+Home')
+  await input.press('ControlOrMeta+Home')
   await expect(page.locator(`#${first}`)).toBeInViewport()
   await expect(input).toHaveAttribute('aria-activedescendant', first)
 
@@ -753,7 +753,7 @@ test.describe('local video commands', () => {
     await input.fill('journey')
     const videos = page.getByRole('group', { name: 'Local videos', exact: true })
     await expect(videos.getByRole('option')).toHaveCount(4)
-    await input.press('Control+End')
+    await input.press('ControlOrMeta+End')
     const selected = await input.getAttribute('aria-activedescendant')
     await page.evaluate(async () => {
       const store = window.$store
