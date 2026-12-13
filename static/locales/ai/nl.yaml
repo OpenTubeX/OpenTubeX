@@ -1009,6 +1009,7 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigatietoetsen volgen de focus"
     Video Volume Interval: "Volumestappen"
     Rewind on Resume: "Terugspoelen bij hervatten"
     Minimum Pause Before Rewinding: "Minimale pauze voor terugspoelen"
@@ -2944,6 +2945,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigatietoetsen, zoals de pijltjestoetsen, bedienen de speler totdat je erbuiten klikt, bijvoorbeeld in de reacties. Daarna scrollen ze de pagina totdat je weer op de speler klikt."
     Video Volume Interval: "Hoeveel het volume omhoog of omlaag gaat elke keer dat je op de pijl-omhoog- of pijl-omlaagtoets drukt of scrolt om het te wijzigen."
     Rewind on Resume: "Springt dit aantal seconden terug wanneer je een gepauzeerde video hervat, zodat je de laatste momenten opnieuw kunt zien. Stel in op 0 om dit uit te schakelen."
     Minimum Pause Before Rewinding: "Spoelt alleen terug als de video minstens zo lang gepauzeerd was. Stel in op 0 om na elke pauze terug te spoelen."

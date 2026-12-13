@@ -1763,6 +1763,7 @@ Settings:
     Scroll Volume Over Video Player: "Scroll volume over video player"
     Scroll Playback Rate Over Video Player: "Scroll playback rate over video player"
     Skip by Scrolling Over Video Player: "Skip by scrolling over video player"
+    Navigation Keys Follow Focus: Navigation keys follow focus
     Multiply Seek Interval by Playback Rate: "Skip farther at higher speeds"
     Display Play Button In Video Player: "Display play button in video player"
     Enter Fullscreen on Display Rotate: Enter fullscreen when the screen rotates to landscape
@@ -4078,6 +4079,7 @@ Tooltips:
       the playback rate. Press and hold the Control key (Command Key on Mac) and left click the mouse
       to quickly return to the default playback rate (1x unless it has been changed in the settings).
     Skip by Scrolling Over Video Player: Use the scroll wheel to skip through the video, MPV style.
+    Navigation Keys Follow Focus: Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again.
     Multiply Seek Interval by Playback Rate: When enabled, seek intervals (arrow keys and J/L) are multiplied by the current playback rate. When disabled, seek intervals remain constant regardless of playback rate.
     Show Playback Rate Adjusted Timestamp: When enabled and playback speed differs from 1x, the player shows playback-rate-adjusted timestamps in parentheses after the normal timestamp display.
     Use YouTube-style Shorts: Displays Shorts in a portrait grid on subscription and channel pages and uses the YouTube-style Shorts player.

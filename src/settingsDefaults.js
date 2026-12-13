@@ -530,6 +530,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     videoVolumeMouseScroll: false,
     videoPlaybackRateMouseScroll: false,
     videoSkipMouseScroll: false,
+    // Whether navigation keys, such as the arrow keys, act on the page after a click outside the player
+    navigationKeysFollowFocus: false,
     videoPlaybackRateInterval: 0.25,
     rememberVolume: true,
     enableVideoZoom: true,

@@ -1004,6 +1004,7 @@ Settings:
       Dim Only: "Teñvalaat hepken"
     Click Scrollbar Track to Scroll: "Klikañ war ar varrenn dibunañ evit dibunañ"
   Player Settings:
+    Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ a heuilh ar fokus"
     Video Volume Interval: "Pazennoù an ampled"
     Rewind on Resume: "Distreiñ en ur adkregiñ"
     Minimum Pause Before Rewinding: "Ehan izek a-raok distreiñ"
@@ -2887,6 +2888,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: "Hent ar restr skript da erounit pa vez dinoet ur stankadur IP. Gortoz a ra OpenTubeX ma vo echu, hag adkargañ a ra ar video. Ma vez gweredekaet an diskoulm erlec'hiañ ne vez erounit ar skript nemet pa c'hwit an diskoulm-se ivez."
   Player Settings:
+    Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ, evel ar biroù, a ren al lenner betek ma klikit er-maez anezhañ, da skouer en evezhiadennoù. Goude-se e tibunont ar bajenn betek ma klikit war al lenner en-dro."
     Video Volume Interval: "Pegement e kresk pe e tigresk an ampled bep tro ma pouezez war an alc'hwez bir d'an nec'h pe d'an traoñ pe ma ruilhez evit e cheñch."
     Rewind on Resume: "Distreiñ a ra kement-se a eilennoù pa adkregit gant ur video ehanet, evit gwelet ar mareoù diwezhañ en-dro. Lakait 0 evit e lazhañ."
     Minimum Pause Before Rewinding: "Distreiñ a ra hepken pa oa ehanet ar video da nebeutañ e-pad an amzer-se. Lakait 0 evit distreiñ goude pep ehan."

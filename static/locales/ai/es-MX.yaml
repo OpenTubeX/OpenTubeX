@@ -1105,6 +1105,7 @@ Settings:
       Dim Only: "Solo oscurecer"
     Click Scrollbar Track to Scroll: "Desplazar al hacer clic en la barra de desplazamiento"
   Player Settings:
+    Navigation Keys Follow Focus: "Las teclas de navegación siguen el foco"
     Video Volume Interval: "Pasos de volumen"
     Rewind on Resume: "Retroceder al reanudar"
     Minimum Pause Before Rewinding: "Pausa mínima antes de retroceder"
@@ -3235,6 +3236,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Ruta del archivo de script que se ejecutará al detectar un bloqueo de IP. OpenTubeX espera a que termine y después recarga el video. Si la fuente alternativa está activada, solo se ejecuta cuando esta también falla.
   Player Settings:
+    Navigation Keys Follow Focus: "Las teclas de navegación, como las flechas, controlan el reproductor hasta que haces clic fuera de él, por ejemplo en los comentarios. Después desplazan la página hasta que vuelves a hacer clic en el reproductor."
     Video Volume Interval: "Cuánto sube o baja el volumen cada vez que presionas la tecla de flecha arriba o abajo o te desplazas para cambiarlo."
     Rewind on Resume: "Retrocede esta cantidad de segundos al reanudar un video en pausa, para que puedas volver a ver los últimos momentos. Configúralo en 0 para desactivarlo."
     Minimum Pause Before Rewinding: "Solo retrocede cuando el video estuvo en pausa al menos este tiempo. Configúralo en 0 para retroceder después de cada pausa."

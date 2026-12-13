@@ -1004,6 +1004,7 @@ Settings:
       Dim Only: "Iba stmaviť"
     Click Scrollbar Track to Scroll: "Posúvať kliknutím na posúvač"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigačné klávesy sledujú fokus"
     Video Volume Interval: "Kroky hlasitosti"
     Rewind on Resume: "Pretočiť späť pri obnovení"
     Minimum Pause Before Rewinding: "Minimálna pauza pred pretočením"
@@ -2876,6 +2877,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k súboru skriptu, ktorý sa spustí po zistení zablokovania IP adresy. OpenTubeX počká na jeho dokončenie a potom znova načíta video. Ak je zapnutý záložný backend, skript sa spustí až po jeho zlyhaní.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigačné klávesy, napríklad šípky, ovládajú prehrávač, kým nekliknete mimo neho, napríklad do komentárov. Potom posúvajú stránku, kým znova nekliknete na prehrávač."
     Video Volume Interval: "O koľko sa hlasitosť zvýši alebo zníži pri každom stlačení šípky nahor alebo nadol alebo pri posúvaní na jej zmenu."
     Rewind on Resume: "Pri obnovení pozastaveného videa sa vráti o toľko sekúnd späť, aby ste znova videli posledné okamihy. Nastavením na 0 funkciu vypnete."
     Minimum Pause Before Rewinding: "Pretočí späť, len ak bolo video pozastavené aspoň takto dlho. Nastavením na 0 sa pretočí po každej pauze."

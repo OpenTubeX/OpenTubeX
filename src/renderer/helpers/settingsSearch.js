@@ -325,6 +325,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       (group !== 'Manage RSS Feeds' || store.getters.getEnableRssFeeds === true)
   }
 
+  // A TV remote moves the focus with its navigation keys, so TV hides this
+  if (sectionType === 'player' && group === 'Navigation Keys Follow Focus') {
+    return !store.getters.getTelevision
+  }
+
   // The link to the Notes page shows while notes are on
   if (sectionType === 'player' && group === 'Timestamp Notes') {
     if (item === 'Enable') return true
