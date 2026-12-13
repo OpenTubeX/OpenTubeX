@@ -395,13 +395,23 @@ export class CapacitorTabService {
   markTabMounted(tabId, mountRevision) {
     const previous = this.currentSession()
     const session = completeCapacitorTabMount(previous, tabId, mountRevision)
-    if (session !== previous) this.commitSession(session)
+    if (session !== previous) this.commitMountResult(session)
   }
 
   markTabMountFailed(tabId, mountRevision) {
     const previous = this.currentSession()
     const session = completeCapacitorTabMount(previous, tabId, mountRevision, false)
-    if (session !== previous) this.commitSession(session)
+    if (session !== previous) this.commitMountResult(session)
+  }
+
+  /**
+   * A mount result is part of presenting a tab, not a competing change, so a
+   * selection whose tab fails to mount still rolls back (see commitAndPresent).
+   */
+  commitMountResult(session) {
+    const generation = this.sessionGeneration
+    this.commitSession(session)
+    this.sessionGeneration = generation
   }
 
   async commitAndPresent(previous, session) {
@@ -424,8 +434,17 @@ export class CapacitorTabService {
     const rollbackPresentedTabId = previous.tabs.some(tab => tab.id === previousPresentedTabId)
       ? previousPresentedTabId
       : previous.activeTabId
+    // Keep mount results that arrived while presenting, such as a failed mount
+    const presentedTabs = new Map(session.tabs.map(tab => [tab.id, tab]))
+    const currentTabs = new Map(current.tabs.map(tab => [tab.id, tab]))
     const rollback = {
       ...previous,
+      tabs: previous.tabs.map(tab => {
+        const latest = currentTabs.get(tab.id)
+        return latest && latest.loadState !== presentedTabs.get(tab.id)?.loadState
+          ? { ...tab, loadState: latest.loadState, isLoading: latest.isLoading, mountRevision: latest.mountRevision }
+          : tab
+      }),
       selectionRevision: current.selectionRevision + 1
     }
     this.commitSession(rollback, rollbackPresentedTabId)
