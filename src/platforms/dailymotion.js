@@ -1,5 +1,7 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
+import { count, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { platformRequest } from './request.js'
 
 /**
  * Dailymotion, through its public REST API. Users are the channels,
@@ -20,7 +22,6 @@ const PLATFORM = 'dailymotion'
 const API_URL = 'https://api.dailymotion.com'
 const WEB_URL = 'https://www.dailymotion.com'
 const WEB_HOSTS = ['dailymotion.com', 'www.dailymotion.com']
-const REQUEST_TIMEOUT_MS = 15_000
 const PAGE_SIZE = 20
 
 const USER_FIELDS = 'id,username,screenname,url,avatar_360_url,cover_url,description,followers_total,status'
@@ -40,14 +41,6 @@ const RESERVED_PATHS = new Set([
 ])
 /** Pages below a user's page that still show the user */
 const USER_SUBPAGES = new Set(['videos', 'playlists'])
-const NAMED_ENTITIES = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' })
-
-/**
- * @param {unknown} value
- */
-function text(value) {
-  return typeof value === 'string' ? value.trim() : ''
-}
 
 /**
  * Descriptions are HTML with line breaks. Text that only looks like an
@@ -55,48 +48,7 @@ function text(value) {
  * @param {unknown} value
  */
 function htmlText(value) {
-  let content = text(value).replaceAll(/<br\s*\/?>/gi, '\n')
-  // Removing a tag can join the parts of another one, so the removal repeats until none is left
-  for (let previous; content !== previous;) {
-    previous = content
-    content = content.replaceAll(/<[^>]*>/g, '')
-  }
-  return content
-    .replaceAll(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,6}));/gi, (entity, decimal, hex, name) => {
-      if (name) return Object.hasOwn(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : entity
-      const code = decimal ? Number(decimal) : Number.parseInt(hex, 16)
-      return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : entity
-    })
-    .trim()
-}
-
-/**
- * @param {unknown} value
- */
-function httpsUrl(value) {
-  if (typeof value !== 'string') return ''
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''
-  } catch {
-    return ''
-  }
-}
-
-/**
- * @param {unknown} value seconds since 1970
- * @returns {number | null}
- */
-function timestamp(value) {
-  return Number.isFinite(value) && /** @type {number} */ (value) > 0 ? /** @type {number} */ (value) * 1000 : null
-}
-
-/**
- * @param {unknown} value
- * @returns {number | undefined}
- */
-function count(value) {
-  return Number.isFinite(value) && /** @type {number} */ (value) >= 0 ? /** @type {number} */ (value) : undefined
+  return decodeEntities(removeAll(text(value).replaceAll(/<br\s*\/?>/gi, '\n'), /<[^>]*>/g)).trim()
 }
 
 /**
@@ -113,13 +65,6 @@ function isXid(value) {
  */
 function isUsername(value) {
   return typeof value === 'string' && USERNAME_PATTERN.test(value) && !RESERVED_PATHS.has(value.toLowerCase())
-}
-
-/**
- * @returns {PlatformPage}
- */
-function emptyPage() {
-  return { results: [], continuation: null }
 }
 
 /**
@@ -168,7 +113,7 @@ function parseVideo(video) {
   if (!video || typeof video !== 'object' || !isXid(video.id) || video.private === true || video.published === false) return null
   const { author, channelId, authorAvatar } = owner(video)
   const isLive = video.mode === 'live'
-  const start = timestamp(video.start_time)
+  const start = unixTimestamp(video.start_time)
   /** @type {PlatformItem} */
   const item = {
     platform: PLATFORM,
@@ -178,7 +123,7 @@ function parseVideo(video) {
     author,
     channelId,
     thumbnail: httpsUrl(video.thumbnail_360_url),
-    published: timestamp(video.created_time)
+    published: unixTimestamp(video.created_time)
   }
   if (authorAvatar) item.authorAvatar = authorAvatar
   const duration = count(video.duration)
@@ -255,22 +200,7 @@ function userResult(data) {
 async function request(fetch, path, params, signal) {
   const url = new URL(`${API_URL}${path}`)
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value))
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  const response = await fetch(url.href, {
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-  })
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`Dailymotion returned HTTP ${response.status}`)
-  let data
-  try {
-    data = await response.json()
-  } catch {
-    data = null
-  }
-  if (!data || typeof data !== 'object') throw new Error('Dailymotion returned no data')
-  return data
+  return platformRequest(fetch, url.href, { platform: 'Dailymotion', signal })
 }
 
 /**
@@ -320,12 +250,9 @@ function userPage(fetch, id, tab, continuation, signal) {
  * @returns {string[] | null}
  */
 function dailymotionPath(input) {
-  if (typeof input !== 'string') return null
-  const value = input.trim()
+  const url = siteUrl(input, WEB_HOSTS, { bareHost: true })
+  if (!url) return null
   try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `https://${value}`)
-    if (!['https:', 'http:'].includes(url.protocol) || !WEB_HOSTS.includes(url.hostname.toLowerCase()) ||
-      url.port || url.username || url.password) return null
     return url.pathname.split('/').filter(Boolean).map(decodeURIComponent)
   } catch {
     return null

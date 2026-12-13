@@ -1,8 +1,9 @@
 // @ts-check
 import { TWITCH_CHAT_CLIENT_ID } from './twitchChatReplayRequest.js'
+import { count, dateTimestamp, httpsUrl, siteUrl } from './platforms/normalize.js'
+import { platformFetch, readPlatformResponse } from './platforms/request.js'
 
 const GQL_URL = 'https://gql.twitch.tv/gql'
-const REQUEST_TIMEOUT_MS = 15_000
 /** Channels per request. Twitch answers more, but its clip service starts failing. */
 const BATCH_SIZE = 20
 const VIDEOS_PER_CHANNEL = 10
@@ -47,15 +48,8 @@ export function parseTwitchChannelLogin(input) {
   if (typeof input !== 'string') return null
   const text = input.trim().replace(/^@/, '')
   if (LOGIN_PATTERN.test(text)) return text.toLowerCase()
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`)
-    if (!['https:', 'http:'].includes(url.protocol) || !TWITCH_HOSTS.includes(url.hostname.toLowerCase()) ||
-      url.username || url.password) return null
-    const login = url.pathname.split('/')[1] ?? ''
-    return LOGIN_PATTERN.test(login) && !RESERVED_PATHS.has(login.toLowerCase()) ? login.toLowerCase() : null
-  } catch {
-    return null
-  }
+  const login = siteUrl(text, TWITCH_HOSTS, { bareHost: true })?.pathname.split('/')[1] ?? ''
+  return LOGIN_PATTERN.test(login) && !RESERVED_PATHS.has(login.toLowerCase()) ? login.toLowerCase() : null
 }
 
 /**
@@ -77,36 +71,6 @@ export function getTwitchLiveNotificationTarget(login, streamId) {
   if (typeof login !== 'string' || !LOGIN_PATTERN.test(login) ||
     typeof streamId !== 'string' || !STREAM_ID_PATTERN.test(streamId)) return null
   return { kind: 'live', path: '/external-media', query: { url: getTwitchChannelUrl(login.toLowerCase()), stream: streamId } }
-}
-
-/**
- * @param {unknown} value
- * @returns {string}
- */
-function httpsUrl(value) {
-  if (typeof value !== 'string') return ''
-  try {
-    return new URL(value).protocol === 'https:' ? value : ''
-  } catch {
-    return ''
-  }
-}
-
-/**
- * @param {unknown} value
- * @returns {number | null}
- */
-function timestamp(value) {
-  const time = typeof value === 'string' ? Date.parse(value) : Number.NaN
-  return Number.isNaN(time) ? null : time
-}
-
-/**
- * @param {unknown} value
- * @returns {number | undefined}
- */
-function count(value) {
-  return Number.isFinite(value) && /** @type {number} */ (value) >= 0 ? /** @type {number} */ (value) : undefined
 }
 
 /** Twitch's category slugs, which name their pages */
@@ -140,7 +104,7 @@ export async function fetchTwitchStreamInfo(fetcher, login, signal) {
   const stream = data.user?.stream
   if (!stream) return null
   const title = typeof stream.title === 'string' ? stream.title.trim() : ''
-  const startedAt = timestamp(stream.createdAt)
+  const startedAt = dateTimestamp(stream.createdAt)
   const viewerCount = count(stream.viewersCount)
   return {
     ...(title ? { title } : {}),
@@ -198,7 +162,7 @@ export function parseTwitchUser(user) {
         url: getTwitchChannelUrl(channel.login),
         title: typeof stream.title === 'string' && stream.title.trim() ? stream.title.trim() : channel.name,
         thumbnail: httpsUrl(stream.previewImageURL),
-        published: timestamp(stream.createdAt),
+        published: dateTimestamp(stream.createdAt),
         ...(count(stream.viewersCount) === undefined ? {} : { viewCount: count(stream.viewersCount) }),
         ...category(stream.game),
         ...(runningArchive ? { archiveId: runningArchive } : {})
@@ -263,7 +227,7 @@ function mutedSeconds(video) {
  */
 export function parseTwitchVideo(video, channel) {
   if (typeof video?.id !== 'string' || !ID_PATTERN.test(video.id)) return []
-  const expires = timestamp(video.deletedAt)
+  const expires = dateTimestamp(video.deletedAt)
   const previewStrip = httpsUrl(video.animatedPreviewURL)
   return [{
     platform: 'twitch',
@@ -273,7 +237,7 @@ export function parseTwitchVideo(video, channel) {
     url: `https://www.twitch.tv/videos/${video.id}`,
     title: typeof video.title === 'string' && video.title.trim() ? video.title.trim() : channel.name,
     thumbnail: httpsUrl(video.previewThumbnailURL),
-    published: timestamp(video.publishedAt ?? video.createdAt),
+    published: dateTimestamp(video.publishedAt ?? video.createdAt),
     ...(count(video.lengthSeconds) === undefined ? {} : { duration: count(video.lengthSeconds) }),
     ...(count(video.viewCount) === undefined ? {} : { viewCount: count(video.viewCount) }),
     ...category(video.game),
@@ -299,7 +263,7 @@ export function parseTwitchClip(clip, channel) {
     url: `https://www.twitch.tv/${channel.login}/clip/${clip.slug}`,
     title: typeof clip.title === 'string' && clip.title.trim() ? clip.title.trim() : channel.name,
     thumbnail: httpsUrl(clip.thumbnailURL),
-    published: timestamp(clip.createdAt),
+    published: dateTimestamp(clip.createdAt),
     ...(count(clip.durationSeconds) === undefined ? {} : { duration: count(clip.durationSeconds) }),
     ...(count(clip.viewCount) === undefined ? {} : { viewCount: count(clip.viewCount) }),
     ...category(clip.game)
@@ -313,17 +277,12 @@ export function parseTwitchClip(clip, channel) {
  * @param {AbortSignal} [signal]
  */
 export async function requestTwitch(fetcher, query, variables, signal) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  const response = await fetcher(GQL_URL, {
+  const response = await platformFetch(fetcher, GQL_URL, {
     method: 'POST',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
     headers: { 'Client-ID': TWITCH_CHAT_CLIENT_ID, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables }),
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-  })
-  if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
-  const data = (await response.json())?.data
+    body: JSON.stringify({ query, variables })
+  }, signal)
+  const data = (await readPlatformResponse(response, 'Twitch', { nullOn404: false })).data
   // Fields such as clips fail on their own, with the rest of the data intact
   if (!data || typeof data !== 'object') throw new Error('Twitch returned no data')
   return data

@@ -25,6 +25,7 @@ test('reads channel logins from names and channel addresses only', () => {
   assert.equal(parseTwitchChannelLogin('https://www.twitch.tv/directory'), null)
   assert.equal(parseTwitchChannelLogin('https://twitch.tv.example.test/streamer'), null)
   assert.equal(parseTwitchChannelLogin('https://user:pass@www.twitch.tv/streamer'), null)
+  assert.equal(parseTwitchChannelLogin('twitch.tv:8443/streamer'), null)
   assert.equal(parseTwitchChannelLogin('not a channel'), null)
 })
 

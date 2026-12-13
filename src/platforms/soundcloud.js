@@ -1,5 +1,7 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
+import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { platformFetch } from './request.js'
 
 /**
  * @typedef {import('./types.js').Platform} Platform
@@ -16,7 +18,6 @@ import { loadChannelWithPage } from './channelWithPage.js'
 const PLATFORM = 'soundcloud'
 const WEB_URL = 'https://soundcloud.com'
 const API_ORIGIN = 'https://api-v2.soundcloud.com'
-const REQUEST_TIMEOUT_MS = 15_000
 const PAGE_SIZE = 20
 /** Requests for one page of a list at most, when pages come back empty */
 const MAX_REQUESTS_PER_PAGE = 4
@@ -76,14 +77,6 @@ function object(value) {
 }
 
 /**
- * @param {unknown} value
- * @returns {string}
- */
-function text(value) {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-/**
  * SoundCloud IDs are numbers in its JSON.
  * @param {unknown} value
  * @returns {string}
@@ -94,30 +87,13 @@ function idString(value) {
 }
 
 /**
- * @param {unknown} value
- * @returns {string}
- */
-function httpsUrl(value) {
-  if (typeof value !== 'string') return ''
-  try {
-    return new URL(value).protocol === 'https:' ? value : ''
-  } catch {
-    return ''
-  }
-}
-
-/**
  * Pages that yt-dlp and the app open, so they must be SoundCloud's own.
  * @param {unknown} value
  * @returns {string}
  */
 function soundCloudUrl(value) {
   const url = httpsUrl(value)
-  try {
-    return url && new URL(url).hostname === 'soundcloud.com' ? url : ''
-  } catch {
-    return ''
-  }
+  return url && new URL(url).hostname === 'soundcloud.com' ? url : ''
 }
 
 /**
@@ -127,23 +103,6 @@ function soundCloudUrl(value) {
  */
 function image(value) {
   return httpsUrl(value).replace(/-large(\.\w+)$/, '-t500x500$1')
-}
-
-/**
- * @param {unknown} value
- * @returns {number | null}
- */
-function timestamp(value) {
-  const time = typeof value === 'string' ? Date.parse(value) : Number.NaN
-  return Number.isNaN(time) ? null : time
-}
-
-/**
- * @param {unknown} value
- * @returns {number | undefined}
- */
-function count(value) {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
 }
 
 /**
@@ -202,7 +161,7 @@ function parseTrack(value) {
     channelId: idString(user.id) || idString(track.user_id),
     ...(avatar ? { authorAvatar: avatar } : {}),
     thumbnail: image(track.artwork_url) || avatar,
-    published: timestamp(track.display_date) ?? timestamp(track.created_at),
+    published: dateTimestamp(track.display_date) ?? dateTimestamp(track.created_at),
     ...(duration === undefined ? {} : { duration: Math.round(duration / 1000) }),
     ...(viewCount === undefined ? {} : { viewCount }),
     isAudio: true
@@ -266,12 +225,7 @@ function parseResult(value) {
  * @param {AbortSignal} [signal]
  */
 function get(fetcher, url, signal) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  return fetcher(url, {
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-  })
+  return platformFetch(fetcher, url, {}, signal)
 }
 
 /**
@@ -357,13 +311,9 @@ function apiUrl(path, params = {}) {
  * @returns {URL | null}
  */
 function nextPageUrl(value, pathname) {
-  if (typeof value !== 'string') return null
-  try {
-    const url = new URL(value)
-    return url.origin === API_ORIGIN && url.pathname === pathname && !url.username && !url.password ? url : null
-  } catch {
-    return null
-  }
+  const href = httpsUrl(value)
+  const url = href ? new URL(href) : null
+  return url?.origin === API_ORIGIN && url.pathname === pathname ? url : null
 }
 
 /**
@@ -416,16 +366,7 @@ function parseChannelUrl(input) {
  * @returns {string[] | null}
  */
 function soundCloudPath(input) {
-  if (typeof input !== 'string') return null
-  const value = input.trim()
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `https://${value}`)
-    if (!['https:', 'http:'].includes(url.protocol) || !HOSTS.includes(url.hostname.toLowerCase()) ||
-      url.port || url.username || url.password) return null
-    return url.pathname.toLowerCase().split('/').filter(Boolean)
-  } catch {
-    return null
-  }
+  return siteUrl(input, HOSTS, { bareHost: true })?.pathname.toLowerCase().split('/').filter(Boolean) ?? null
 }
 
 /**
@@ -472,7 +413,7 @@ async function getChannelPage(fetcher, channel, tab, continuation, signal) {
 async function userPage(fetcher, id, tab, continuation, signal) {
   const path = Object.hasOwn(CHANNEL_TAB_PATHS, tab) ? CHANNEL_TAB_PATHS[tab] : null
   if (!path) throw new Error(`SoundCloud channels have no ${tab} tab`)
-  if (!ID_PATTERN.test(id)) return { results: [], continuation: null }
+  if (!ID_PATTERN.test(id)) return emptyPage()
   return listPage(fetcher, path(id), {}, continuation, signal)
 }
 
@@ -512,7 +453,7 @@ async function search(fetcher, query, type, continuation, signal) {
   const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : null
   if (!path) throw new Error(`SoundCloud can't search for ${type}`)
   const q = typeof query === 'string' ? query.trim() : ''
-  if (!q) return { results: [], continuation: null }
+  if (!q) return emptyPage()
   return listPage(fetcher, path, { q }, continuation, signal)
 }
 
@@ -527,7 +468,7 @@ async function search(fetcher, query, type, continuation, signal) {
  * @returns {Promise<{ playlist: PlatformPlaylist | null, page: PlatformPage }>}
  */
 async function getPlaylist(fetcher, id, continuation, signal) {
-  const empty = { playlist: null, page: { results: [], continuation: null } }
+  const empty = { playlist: null, page: emptyPage() }
   if (continuation !== null && !OFFSET_PATTERN.test(continuation)) throw new Error('Invalid SoundCloud continuation')
   let url
   if (ID_PATTERN.test(id)) {

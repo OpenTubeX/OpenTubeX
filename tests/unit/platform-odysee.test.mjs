@@ -74,6 +74,7 @@ test('reads channel references from channel pages', () => {
   assert.equal(parseChannelUrl('https://odysee.com/@Bad%22Name'), null)
   assert.equal(parseChannelUrl('https://odysee.com.example.test/@Creator'), null)
   assert.equal(parseChannelUrl('https://user:pass@odysee.com/@Creator'), null)
+  assert.equal(parseChannelUrl('https://odysee.com:8443/@Creator'), null)
 })
 
 test('looks up channels by claim ID and by name, and finds no unknown channels', async () => {
