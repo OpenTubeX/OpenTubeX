@@ -678,6 +678,8 @@ test.describe('long watch playlist', () => {
       return list.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)
     }).toBeLessThan(2)
     await expect(jump).toBeVisible()
+    // The room for the button stays inside the list instead of growing the panel.
+    expect((await list.boundingBox()).height).toBeCloseTo(box.height, 0)
     // The room kept below the last video lets it scroll clear of the button.
     await expect.poll(() => page.evaluate(() => {
       const rows = document.querySelectorAll('.watchVideoPlaylist .playlistItemsWrapper > .playlistItem')

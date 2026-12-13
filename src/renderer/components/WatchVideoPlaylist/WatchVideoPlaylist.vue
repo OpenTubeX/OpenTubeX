@@ -1627,12 +1627,13 @@ let currentVideoObserver = null
 let observedCurrentVideoRow = null
 
 const showJumpToCurrentVideo = computed(() => !followingCurrentVideo.value && !currentVideoInView.value &&
-  !playlistCollapsed.value && currentVideoIndexZeroBased.value >= 0)
+  !playlistCollapsed.value && playingVideoIndex.value >= 0)
 
 /** @param {ArrayLike<Element>} [rows] The list's rows, when the caller has them. */
 function observeCurrentVideoRow(rows) {
   const container = playlistScroller.value
-  const row = (rows ?? container?.querySelectorAll(':scope > .playlistItem'))?.[currentVideoIndexZeroBased.value] ?? null
+  // Unlike the current index, this skips the stand-in for a removed playing video.
+  const row = (rows ?? container?.querySelectorAll(':scope > .playlistItem'))?.[playingVideoIndex.value] ?? null
   if (row === observedCurrentVideoRow) return
   if (observedCurrentVideoRow) currentVideoObserver?.unobserve(observedCurrentVideoRow)
   observedCurrentVideoRow = row
@@ -1643,7 +1644,7 @@ function observeCurrentVideoRow(rows) {
   }
 }
 
-watch(currentVideoIndexZeroBased, () => observeCurrentVideoRow(), { flush: 'post' })
+watch(playingVideoIndex, () => observeCurrentVideoRow(), { flush: 'post' })
 
 /** @param {boolean} hadFocus */
 async function jumpToCurrentVideo(hadFocus) {
@@ -1651,11 +1652,12 @@ async function jumpToCurrentVideo(hadFocus) {
   // Measure without the button's room below the last video.
   await nextTick()
   const container = playlistScroller.value
-  const row = container?.querySelectorAll(':scope > .playlistItem')[currentVideoIndexZeroBased.value]
+  const index = playingVideoIndex.value
+  const row = container?.querySelectorAll(':scope > .playlistItem')[index]
   // Rows mounting on the way correct the offset, which would stop a smooth
   // scroll halfway, so jump like opening the video does.
-  if (!row || !scrollToCurrentVideo()) return
-  requestAnimationFrame(scrollToCurrentVideo)
+  if (!row || !scrollToVideo(index)) return
+  requestAnimationFrame(() => scrollToVideo(index))
   // The button goes away, so keep focus in the list rather than losing it to
   // the page. A distant row can still be a shell without focusable content.
   if (hadFocus) {

@@ -218,6 +218,8 @@
 }
 
 .playlistItemsWrapper {
+  /* The room kept for the jump button must not make the list taller. */
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
