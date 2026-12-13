@@ -216,6 +216,8 @@ Home Page:
   Empty description: "Amañ e vo diskouezet ar videoioù krog ganeoc'h, ar rolloù-lenn implijet, ar pellgargadurioù hag ar c'hounadurioù."
   All sections hidden: Kuzhet eo an holl rannoù
   All sections hidden description: Personelait ar bajenn degemer evit diskouez ur rann en-dro.
+  Hide subscribed channels: Kuzhat ar chadennoù koumanantet
+  Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
   Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: Badj bruderezh paeet
       A-B Repeat: Adlenn A-B
       Full Screen Video Title: Titl ar video er prenestr leun hag er skramm leun
+      Subscribed Channels: Videoioù ar chadennoù koumanantet
     Show Watch Dates: Diskouez deiziadoù ar sellout
     Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "Skañv"
       Strict: "Strizh"
       Custom: "Personelaet"
+    Hide Subscribed in Up Next: Kuzhat videoioù ar chadennoù koumanantet e Da-heul
+    Hide Videos: Videoioù kuzhet
   Data Settings:
     Backup separate profile data: "Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profil-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} brofil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} a brofiloù distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se."
     Subscription cache file: "Ar restr-mañ a vir ar videoioù eus ho koumanantoù hepken, ket ar chadennoù. Dibabit profiles.db pe un ezporzhiadur koumanantoù en e lec'h."
@@ -2596,6 +2601,8 @@ Video:
   Expires: Dilamet e vo {time}
   Muted Duration: 'Mut: {duration}'
   Video Title Unavailable: N'eo ket hegerz titl ar video
+  Hide Video: Kuzhat ar video
+  Unhide Video: Diskouez ar video
 Playlist:
   Jump to Current Video: "Lammat d’ar video red"
   Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
@@ -2984,6 +2991,8 @@ Tooltips:
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
     Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
+    Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
+    Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
   Subscription Settings:
     Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
@@ -3766,3 +3775,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Adloc''hañ OpenTubeX?'
   Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
+Video Hidden: Video kuzhet diouzh ar c’hlask hag an erbedadennoù
+Video Unhidden: Video diskouezet en-dro er c’hlask hag en erbedadennoù

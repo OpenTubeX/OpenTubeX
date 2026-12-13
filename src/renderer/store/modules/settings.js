@@ -1070,6 +1070,16 @@ const customGetters = {
     return new Set(getters.getChannelsHiddenParsed.map((ch) => ch.name))
   },
 
+  /** @returns {{ videoId: string, title?: string, author?: string }[]} */
+  getVideosHiddenParsed: (state) => {
+    return JSON.parse(state.videosHidden).filter(video => typeof video?.videoId === 'string')
+  },
+
+  /** Set of the hidden video IDs for cheap lookups */
+  getVideosHiddenIds: (_state, getters) => {
+    return new Set(getters.getVideosHiddenParsed.map(video => video.videoId))
+  },
+
   /** Only showing important notifications moves progress to the progress bar */
   getEffectiveShowProgressBarToast: (state) => {
     return state.showProgressBarToast && !state.onlyShowImportantToasts
@@ -1086,6 +1096,10 @@ const customGetters = {
 
   getActiveChannelsHiddenNames: (_state, getters) => {
     return getters.getBlockListsActive ? getters.getChannelsHiddenNames : new Set()
+  },
+
+  getActiveVideosHiddenIds: (_state, getters) => {
+    return getters.getBlockListsActive ? getters.getVideosHiddenIds : new Set()
   },
 
   /** Lowercased for case-insensitive matching */
@@ -1105,6 +1119,11 @@ const customGetters = {
   /** Hidden channels that lists remove; autoplay and navigation use `getActiveChannelsHiddenNames` */
   getChannelsHiddenNamesToRemove: (_state, getters) => {
     return getters.getBlurBlockedItemsActive ? new Set() : getters.getActiveChannelsHiddenNames
+  },
+
+  /** Hidden videos that lists remove; autoplay uses `getActiveVideosHiddenIds` */
+  getVideosHiddenIdsToRemove: (_state, getters) => {
+    return getters.getBlurBlockedItemsActive ? new Set() : getters.getActiveVideosHiddenIds
   },
 
   /** Forbidden text that lists remove; autoplay and navigation use `getActiveForbiddenTitles` */
@@ -1522,6 +1541,7 @@ const customActions = {
   updateFollowedRssFeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedRssFeeds', update),
   updateFollowedChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedChannels', update),
   updateChannelsHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelsHidden', update),
+  updateVideosHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'videosHidden', update),
   updateForbiddenTitles: ({ commit, state }, update) => updateSharedSetting(commit, state, 'forbiddenTitles', update),
   updateSponsorBlockChannelWhitelist: ({ commit, state }, update) => updateSharedSetting(
     commit, state, 'sponsorBlockChannelWhitelist', update

@@ -248,9 +248,11 @@
                 :exploration="recommendationExploration"
                 :hide-saved="recommendationHideSaved"
                 :hide-music="recommendationHideMusic"
+                :hide-subscribed="recommendationHideSubscribed"
                 @update:exploration="setRecommendationExploration"
                 @update:hide-saved="setRecommendationHideSaved"
                 @update:hide-music="setRecommendationHideMusic"
+                @update:hide-subscribed="setRecommendationHideSubscribed"
                 @reset="resetRecommendations"
                 @disable="setRecommendationsEnabled(false)"
               />
@@ -895,6 +897,8 @@ const {
   setHideSaved: setRecommendationHideSaved,
   hideMusic: recommendationHideMusic,
   setHideMusic: setRecommendationHideMusic,
+  hideSubscribed: recommendationHideSubscribed,
+  setHideSubscribed: setRecommendationHideSubscribed,
   reset: resetRecommendations,
   feedback: recommendationFeedback,
   recordImpression: recordRecommendationImpression,

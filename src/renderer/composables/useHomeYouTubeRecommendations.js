@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import store from '../store/index'
 import { getYouTubeAccountRecommendations } from '../helpers/api/youtube-account'
 import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
+import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../helpers/subscriptionFilters'
 import { isBlurredByBlockLists } from '../helpers/blockedItems'
 import { withoutWatchedDiscoveryVideos } from '../helpers/history'
 import { getYouTubeChannelKey } from '../helpers/youtube-account-state'
@@ -37,15 +38,21 @@ export function useHomeYouTubeRecommendations(active) {
     return blurBlockedItems.value && (blockedChannelNames.value.has(video.author) || isBlurredByBlockLists(video))
   }
 
+  const hiddenSubscriptions = computed(() => store.getters.getHideSubscribedInYouTubeRecommendations
+    ? getSubscribedChannelMatcher(store.getters)
+    : null)
+
   // Shorts have their own feeds; this grid keeps to regular videos.
   const videos = computed(() => withoutWatchedDiscoveryVideos(allVideos.value, store.getters).filter(video => !video.isShort &&
     !(video.isMusic && store.getters.getHideMusicInYouTubeRecommendations) &&
+    !(hiddenSubscriptions.value && isFromSubscribedChannel(video, hiddenSubscriptions.value)) &&
     (blurBlockedItems.value || !blockedChannelNames.value.has(video.author)) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,
       hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
       // Lists keep blocked items and blur them when that is turned on.
       hiddenChannelNames: store.getters.getChannelsHiddenNamesToRemove,
+      hiddenVideoIds: store.getters.getVideosHiddenIdsToRemove,
       aiSlopChannels: store.getters.getAiSlopBlockedChannels,
       forbiddenTitles: store.getters.getForbiddenTitlesToRemove,
     })))

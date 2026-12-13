@@ -153,6 +153,7 @@ export function mergeSettingEntry({ key, value, old, remoteEntry, localUpdatedAt
 // server list older than the synced one, which an overlapping sync can upload.
 const LIST_SETTINGS = {
   channelsHidden: { json: true, id: item => typeof item === 'string' ? item : item?.name },
+  videosHidden: { json: true, id: item => item?.videoId },
   forbiddenTitles: { json: true, id: item => item },
   sponsorBlockChannelWhitelist: { json: false, id: item => item },
   // The later edit of a note wins

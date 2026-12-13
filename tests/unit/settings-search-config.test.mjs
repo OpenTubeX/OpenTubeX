@@ -314,6 +314,7 @@ test('related settings links each open one setting on desktop', async () => {
       getEnableDownloads: true,
       getTabsEnabled: true,
       getChannelsHiddenParsed: [],
+      getVideosHiddenParsed: [],
       getForbiddenTitlesParsed: [],
       getCustomThemes: [],
     }, {

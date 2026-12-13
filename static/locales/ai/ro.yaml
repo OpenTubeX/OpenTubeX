@@ -216,6 +216,8 @@ Home Page:
   Empty description: Videoclipurile pe care le începi, listele de redare pe care le folosești, descărcările și mementourile vor apărea aici.
   All sections hidden: Toate secțiunile sunt ascunse
   All sections hidden description: Personalizează pagina principală pentru a afișa din nou o secțiune.
+  Hide subscribed channels: Ascunde canalele la care ești abonat
+  Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:
   Refresh Cancel Failed: "Reîmprospătarea nu a putut fi anulată. Încercați din nou."
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: Insigna de promovare plătită
       A-B Repeat: Repetare A-B
       Full Screen Video Title: Titlul videoclipului în fereastră completă și pe ecran complet
+      Subscribed Channels: Videoclipuri de pe canalele abonate
     Show Watch Dates: Afișează datele vizionării
     Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "Ușor"
       Strict: "Strict"
       Custom: "Personalizat"
+    Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele abonate din În continuare
+    Hide Videos: Videoclipuri ascunse
   Data Settings:
     Backup separate profile data: "Această copie de rezervă conține și datele unui profil separat ({count}), care sunt restaurate în acel profil. | Această copie de rezervă conține și datele a {count} profiluri separate, care sunt restaurate în acele profiluri. | Această copie de rezervă conține și datele a {count} de profiluri separate, care sunt restaurate în acele profiluri."
     Subscription cache file: "Acest fișier stochează în cache doar videoclipurile din abonamentele tale, nu și canalele. Alege în schimb profiles.db sau un export al abonamentelor."
@@ -2590,6 +2595,8 @@ Video:
   Expires: Expiră {time}
   Muted Duration: 'Fără sonor: {duration}'
   Video Title Unavailable: Titlul videoclipului nu este disponibil
+  Hide Video: Ascunde videoclipul
+  Unhide Video: Arată videoclipul
 Playlist:
   Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
@@ -2979,6 +2986,8 @@ Tooltips:
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
+    Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
+    Hide Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare și recomandări. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
   Subscription Settings:
     Pin Header While Scrolling: "Păstrează filele și grupurile paginii Abonamente în partea de sus în timp ce derulați. Pe telefoane, se ascund când derulați în jos."
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
@@ -3760,3 +3769,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reporniți OpenTubeX?'
   Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'
+Video Hidden: Videoclip ascuns din căutare și recomandări
+Video Unhidden: Videoclipul apare din nou în căutare și recomandări

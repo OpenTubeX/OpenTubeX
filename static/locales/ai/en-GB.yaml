@@ -215,6 +215,8 @@ Home Page:
   Empty description: Videos you start, playlists you use, downloads, and reminders will appear here.
   All sections hidden: All sections are hidden
   All sections hidden description: Customise Home to show a section again.
+  Hide subscribed channels: Hide subscribed channels
+  Hide subscribed channels description: Hides videos from channels you subscribe to, so new channels get more room.
 Subscriptions:
   Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
@@ -1579,8 +1581,11 @@ Settings:
       Paid Promotion Badge: Paid promotion badge
       A-B Repeat: A-B repeat
       Full Screen Video Title: Video title in full window and full screen
+      Subscribed Channels: Videos from subscribed channels
     Show Watch Dates: "Show watch dates"
     Minimum Views in Search Results: "Minimum views in search results"
+    Hide Subscribed in Up Next: Hide videos from subscribed channels in Up Next
+    Hide Videos: Hidden videos
   Data Settings:
     Backup separate profile data: "This backup also contains the data of {count} separate profile, which is restored into that profile. | This backup also contains the data of {count} separate profiles, which is restored into those profiles."
     Subscription cache file: "This file only caches the videos from your subscriptions, not the channels. Choose profiles.db or a subscriptions export instead."
@@ -2461,6 +2466,8 @@ Video:
   Expires: Expires {time}
   Muted Duration: '{duration} muted'
   Video Title Unavailable: Video title unavailable
+  Hide Video: Hide video
+  Unhide Video: Show video
 Playlist:
   Jump to Current Video: "Jump to current video"
   Sort Loading Progress: "Loading videos to sort: {loaded} of {total}"
@@ -2846,6 +2853,8 @@ Tooltips:
     Blocked Items: Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists.
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
     Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
+    Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
+    Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
   Subscription Settings:
     Pin Header While Scrolling: "Keeps the tabs and groups of the Subscriptions page at the top while you scroll. On phones, they hide while you scroll down."
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
@@ -3625,3 +3634,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Restart OpenTubeX?'
   Message: 'A download is still running. Restart OpenTubeX anyway? | {count} downloads are still running. Restart OpenTubeX anyway?'
+Video Hidden: Video hidden from search and recommendations
+Video Unhidden: Video shown in search and recommendations again

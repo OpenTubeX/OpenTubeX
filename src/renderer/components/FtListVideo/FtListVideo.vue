@@ -788,6 +788,11 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // Lists that remove hidden videos, such as search results and recommendations, offer to hide this one.
+  canHideVideo: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits([
@@ -1478,14 +1483,25 @@ const videoMenuOptions = computed(() => {
     )
   }
 
+  const hideOptions = []
+  if (props.canHideVideo && id.value) {
+    hideOptions.push(store.getters.getVideosHiddenIds.has(id.value)
+      ? {
+          label: t('Video.Unhide Video'),
+          value: 'unhideVideo',
+          icon: ['fas', 'eye']
+        }
+      : {
+          label: t('Video.Hide Video'),
+          value: 'hideVideo',
+          icon: ['fas', 'eye-slash']
+        })
+  }
+
   if (channelId.value !== null && !inSubscriptions.value) {
     const channelShouldBeHidden = store.getters.getChannelsHiddenNames.has(channelId.value)
 
-    options.push(
-      {
-        type: 'divider'
-      },
-
+    hideOptions.push(
       channelShouldBeHidden
         ? {
             label: t('Video.Unhide Channel'),
@@ -1498,6 +1514,10 @@ const videoMenuOptions = computed(() => {
             icon: ['fas', 'user-lock']
           }
     )
+  }
+
+  if (hideOptions.length > 0) {
+    options.push({ type: 'divider' }, ...hideOptions)
   }
 
   const normalizedOptions = []
@@ -2075,6 +2095,12 @@ function handleOptionsClick(option) {
       break
     case 'openInvidiousChannel':
       openExternalLink(getInvidiousChannelUrl())
+      break
+    case 'hideVideo':
+      hideVideo()
+      break
+    case 'unhideVideo':
+      unhideVideo(id.value)
       break
     case 'hideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
@@ -3006,6 +3032,39 @@ const addToPlaylistVideoData = computed(() => ({
   // Lets Home's recommendations leave saved music out
   ...(isMusic.value ? { isMusic: true } : {}),
 }))
+
+function hideVideo() {
+  const video = { videoId: id.value, title: title.value, author: channelName.value ?? '' }
+  // Edit the saved list, which sync or another window may have changed.
+  store.dispatch('updateVideosHidden', saved => JSON.stringify([
+    ...JSON.parse(saved).filter(item => item?.videoId !== video.videoId),
+    video
+  ]))
+
+  showToast({
+    message: t('Video Hidden'),
+    time: 5000,
+    icon: ['fas', 'eye-slash'],
+    buttons: [{
+      label: t('Undo'),
+      icon: ['fas', 'arrow-rotate-left'],
+      primary: true,
+      action: () => unhideVideo(video.videoId, false),
+    }],
+  })
+}
+
+/**
+ * @param {string} videoId
+ * @param {boolean} [confirm] whether to say so, which Undo doesn't need
+ */
+function unhideVideo(videoId, confirm = true) {
+  store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))
+
+  if (confirm) {
+    showToast({ message: t('Video Unhidden'), icon: ['fas', 'eye'] })
+  }
+}
 
 /**
  * @param {string} channelName

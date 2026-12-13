@@ -54,6 +54,8 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
   }
   let cleanups = []
   const work = { profiles: 0, rankings: 0, requests: 0 }
+  // The channels each request fetches uploads from
+  const requestedChannels = []
   const dependencies = {
     computed,
     ref,
@@ -81,7 +83,11 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
       kept.forEach(add)
       return videos.filter(video => !keptIds.has(video.videoId)).filter(add).slice(0, limit - kept.length).map(video => ({ video, reason: { type: 'topic', text: 'Linux' } }))
     },
-    collectRecommendationCandidates: async () => { work.requests++; return { videos: candidates, failedSources } },
+    collectRecommendationCandidates: async profile => {
+      work.requests++
+      requestedChannels.push([...profile.channels])
+      return { videos: candidates, failedSources }
+    },
     requestAnimationFrame: callback => setTimeout(callback, 0),
     keepComputedLinked,
   }
@@ -97,6 +103,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
       getters,
       store,
       work,
+      requestedChannels,
       mount,
       stop() { unmountCallbacks.forEach(callback => callback()); scope.stop() },
     }
@@ -312,6 +319,50 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
   }
 })
 
+test('hiding subscribed channels leaves out their videos, uploads, and channel requests', async () => {
+  const { feed, getters, work, requestedChannels, stop } = createFeed({
+    settings: {
+      getActiveProfile: { subscriptions: [{ id: 'subscribed' }] },
+      getVideoCache: { subscribed: { videos: [{ videoId: 'upload', authorId: 'subscribed' }] } },
+    },
+    buildProfile: async () => ({ channels: ['subscribed', 'learned'], channelWeights: new Map(), evidence: new Map() }),
+    candidates: [
+      { videoId: 'subscribed-video', authorId: 'subscribed' },
+      { videoId: 'collaboration', authorId: 'new', collaborators: [{ id: 'new' }, { id: 'subscribed' }] },
+      { videoId: 'new-video', authorId: 'new' },
+      { videoId: 'other-video', authorId: 'other' },
+    ],
+  })
+  const shownIds = () => feed.recommendations.value.map(video => video.videoId).toSorted()
+  async function waitForRequests(count) {
+    for (let index = 0; index < 100 && work.requests < count; index++) await new Promise(resolve => setTimeout(resolve, 1))
+    await waitForFeed(feed)
+    assert.equal(work.requests, count)
+  }
+  try {
+    await waitForFeed(feed)
+    assert.deepEqual(requestedChannels.at(-1), ['subscribed', 'learned'])
+    assert.deepEqual(shownIds(), ['collaboration', 'new-video', 'other-video', 'subscribed-video', 'upload'])
+
+    getters.getHideSubscribedInRecommendations = true
+    assert.deepEqual(shownIds(), ['new-video', 'other-video'])
+    await waitForRequests(2)
+    assert.deepEqual(requestedChannels.at(-1), ['learned'])
+    assert.deepEqual(shownIds(), ['new-video', 'other-video'])
+
+    // Subscribing to a shown channel removes its cards right away
+    getters.getActiveProfile = { subscriptions: [{ id: 'subscribed' }, { id: 'new' }] }
+    assert.deepEqual(shownIds(), ['other-video'])
+
+    getters.getHideSubscribedInRecommendations = false
+    await waitForRequests(3)
+    assert.deepEqual(requestedChannels.at(-1), ['subscribed', 'learned'])
+    assert.deepEqual(shownIds(), ['collaboration', 'new-video', 'other-video', 'subscribed-video', 'upload'])
+  } finally {
+    stop()
+  }
+})
+
 test('saved cards kept in place take no channel share from their replacements', async () => {
   const { feed, getters, stop } = createFeed({
     playlists: [{ _id: 'favorites', videos: [] }, { _id: 'watchLater', videos: [] }],
@@ -348,16 +399,20 @@ test('revisiting Home refreshes instead of restoring an obsolete feed after getR
   }
 })
 
-test('revisiting Home reranks cached candidates after changing hidden channels', async () => {
-  const first = createFeed({ settings: { getActiveChannelsHiddenNames: new Set(['hidden']) }, candidates: [{ videoId: 'normal' }, { videoId: 'filtered', authorId: 'hidden' }] })
+test('revisiting Home reranks cached candidates after changing hidden channels and videos', async () => {
+  const first = createFeed({
+    settings: { getActiveChannelsHiddenNames: new Set(['hidden']), getActiveVideosHiddenIds: new Set(['hidden-video']) },
+    candidates: [{ videoId: 'normal' }, { videoId: 'filtered', authorId: 'hidden' }, { videoId: 'hidden-video' }],
+  })
   await waitForFeed(first.feed)
   assert.deepEqual(first.feed.recommendations.value.map(video => video.videoId), ['normal'])
   first.stop()
   first.getters.getActiveChannelsHiddenNames = new Set()
+  first.getters.getActiveVideosHiddenIds = new Set()
   const second = first.mount()
   try {
     await waitForFeed(second.feed)
-    assert.deepEqual(second.feed.recommendations.value.map(video => video.videoId), ['normal', 'filtered'])
+    assert.deepEqual(second.feed.recommendations.value.map(video => video.videoId), ['normal', 'filtered', 'hidden-video'])
     assert.equal(second.work.requests, 1)
     assert.equal(second.work.rankings, 2)
   } finally {

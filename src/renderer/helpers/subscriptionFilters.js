@@ -52,6 +52,7 @@ export function isUpcomingPremiere(video, now = Date.now()) {
  *  hideUpcomingPremieres?: boolean,
  *  hideChannelsBasedOnText?: boolean,
  *  hiddenChannelNames?: Set<string>,
+ *  hiddenVideoIds?: Set<string>,
  *  aiSlopChannels?: Set<string>,
  *  forbiddenTitles?: string[],
  *  membersOnlyChannelIds?: Set<string> | null,
@@ -63,6 +64,7 @@ export function isVideoHiddenByPreferences(video, {
   hideUpcomingPremieres = false,
   hideChannelsBasedOnText = true,
   hiddenChannelNames = undefined,
+  hiddenVideoIds = undefined,
   aiSlopChannels = undefined,
   forbiddenTitles = undefined,
   membersOnlyChannelIds = null,
@@ -76,6 +78,10 @@ export function isVideoHiddenByPreferences(video, {
     hideUpcomingPremieres &&
     isUpcomingPremiere(video, now)
   ) {
+    return true
+  }
+
+  if (hiddenVideoIds?.size > 0 && hiddenVideoIds.has(video.videoId)) {
     return true
   }
 
@@ -114,6 +120,33 @@ export function isVideoHiddenByPreferences(video, {
     }
   }
   return false
+}
+
+/**
+ * The channels the active profile subscribes to, to leave their videos out of
+ * recommendations. Some YouTube tiles name the channel without its ID, so the
+ * names match those too.
+ * @param {object} getters the store getters
+ * @returns {{ ids: Set<string>, names: Set<string> }}
+ */
+export function getSubscribedChannelMatcher(getters) {
+  const subscriptions = getters.getActiveProfile?.subscriptions ?? []
+  return {
+    ids: getters.getActiveSubscribedChannelIdSet,
+    names: new Set(subscriptions.map(channel => channel?.name).filter(Boolean)),
+  }
+}
+
+/**
+ * Whether a recommended video comes from, or was made together with, a subscribed channel.
+ * @param {{ authorId?: string, author?: string, collaborators?: { id: string }[] }} video
+ * @param {{ ids: Set<string>, names: Set<string> }} subscribed from `getSubscribedChannelMatcher`
+ */
+export function isFromSubscribedChannel(video, { ids, names }) {
+  if (video.authorId) {
+    return ids.has(video.authorId) || video.collaborators?.some(({ id }) => ids.has(id)) === true
+  }
+  return video.author != null && names.has(video.author)
 }
 
 /**

@@ -216,6 +216,8 @@ Home Page:
   Empty description: I video che inizi, le playlist che usi, i download e i promemoria appariranno qui.
   All sections hidden: Tutte le sezioni sono nascoste
   All sections hidden description: Personalizza Home per mostrare di nuovo una sezione.
+  Hide subscribed channels: Nascondi i canali a cui sei iscritto
+  Hide subscribed channels description: Nasconde i video dei canali a cui sei iscritto, per lasciare più spazio ai nuovi canali.
 Subscriptions:
   Refresh Cancel Failed: "Impossibile annullare l'aggiornamento. Riprova."
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: Badge delle promozioni a pagamento
       A-B Repeat: Ripetizione A-B
       Full Screen Video Title: Titolo del video in finestra intera e a schermo intero
+      Subscribed Channels: Video dei canali a cui sei iscritto
     Show Watch Dates: Mostra le date di visione
     Minimum Views in Search Results: Visualizzazioni minime nei risultati di ricerca
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "Leggero"
       Strict: "Rigoroso"
       Custom: "Personalizzato"
+    Hide Subscribed in Up Next: Nascondi i video dei canali a cui sei iscritto in Prossimi video
+    Hide Videos: Video nascosti
   Data Settings:
     Backup separate profile data: "Questo backup contiene anche i dati di {count} profilo separato, che vengono ripristinati in quel profilo. | Questo backup contiene anche i dati di {count} di profili separati, che vengono ripristinati in quei profili. | Questo backup contiene anche i dati di {count} profili separati, che vengono ripristinati in quei profili."
     Subscription cache file: "Questo file memorizza nella cache solo i video delle tue iscrizioni, non i canali. Scegli invece profiles.db o un'esportazione delle iscrizioni."
@@ -2585,6 +2590,8 @@ Video:
   Expires: Scade {time}
   Muted Duration: 'Silenziato: {duration}'
   Video Title Unavailable: Titolo del video non disponibile
+  Hide Video: Nascondi video
+  Unhide Video: Mostra video
 Playlist:
   Jump to Current Video: "Vai al video in riproduzione"
   Sort Loading Progress: "Caricamento dei video da ordinare: {loaded} di {total}"
@@ -2973,6 +2980,8 @@ Tooltips:
     Blocked Items: Nascondi rimuove video, playlist e canali che corrispondono agli elenchi qui sotto. Sfoca li mostra sfocati finché non li riveli. Mostra ignora gli elenchi.
     Show Watch Dates: Mostra sotto i video guardati negli elenchi di video quando li hai guardati l'ultima volta.
     Minimum Views in Search Results: "Nasconde dai risultati di ricerca i video con meno visualizzazioni. Dirette, prime in arrivo e video senza numero di visualizzazioni restano visibili."
+    Hide Subscribed in Up Next: Nasconde i video dei canali a cui sei iscritto da Prossimi video nella pagina di riproduzione, compresi i consigli nella schermata finale e a schermo intero. Anche la riproduzione automatica li salta.
+    Hide Videos: I video che nascondi dal loro menu non compaiono nei risultati di ricerca, nelle tendenze, nei più popolari e nei consigli. La cronologia, le tue playlist e le pagine dei canali continuano a mostrarli.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene in alto le schede e i gruppi della pagina Iscrizioni mentre scorri. Sui telefoni si nascondono quando scorri verso il basso."
     Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, gli altri feed selezionati vengono aggiornati subito dopo. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
@@ -3755,3 +3764,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Riavviare OpenTubeX?'
   Message: 'Un download è ancora in corso. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX?'
+Video Hidden: Video nascosto dalla ricerca e dai consigli
+Video Unhidden: Video di nuovo visibile nella ricerca e nei consigli

@@ -19,6 +19,16 @@
         controlled
         @change="value => store.dispatch('updateHideMusicInYouTubeRecommendations', value)"
       />
+      <FtToggleSwitch
+        :label="t('Home Page.Hide subscribed channels')"
+        :description="t('Home Page.Hide subscribed channels description')"
+        :icon="['fas', 'subscriptions']"
+        :default-value="hideSubscribed"
+        compact
+        trailing
+        controlled
+        @change="value => store.dispatch('updateHideSubscribedInYouTubeRecommendations', value)"
+      />
     </div>
   </FtIconButton>
 </template>
@@ -32,6 +42,7 @@ import store from '../../store/index'
 
 const { t } = useI18n()
 const hideMusic = computed(() => store.getters.getHideMusicInYouTubeRecommendations)
+const hideSubscribed = computed(() => store.getters.getHideSubscribedInYouTubeRecommendations)
 </script>
 
 <style src="./HomeRecommendationOptions.css" />

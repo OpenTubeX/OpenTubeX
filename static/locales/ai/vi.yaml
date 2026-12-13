@@ -216,6 +216,8 @@ Home Page:
   Empty description: Video bạn bắt đầu xem, danh sách phát bạn dùng, tệp tải xuống và lời nhắc sẽ xuất hiện tại đây.
   All sections hidden: Tất cả các mục đều bị ẩn
   All sections hidden description: Tùy chỉnh Trang chủ để hiển thị lại một mục.
+  Hide subscribed channels: Ẩn các kênh đã đăng ký
+  Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
   Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
@@ -1635,6 +1637,7 @@ Settings:
       Paid Promotion Badge: Huy hiệu quảng cáo trả phí
       A-B Repeat: Lặp A-B
       Full Screen Video Title: Tiêu đề video ở chế độ toàn cửa sổ và toàn màn hình
+      Subscribed Channels: Video từ các kênh đã đăng ký
     Show Watch Dates: Hiển thị ngày xem
     Minimum Views in Search Results: Lượt xem tối thiểu trong kết quả tìm kiếm
     Level:
@@ -1644,6 +1647,8 @@ Settings:
       Light: "Nhẹ"
       Strict: "Nghiêm ngặt"
       Custom: "Tùy chỉnh"
+    Hide Subscribed in Up Next: Ẩn video từ các kênh đã đăng ký trong Tiếp theo
+    Hide Videos: Video đã ẩn
   Data Settings:
     Backup separate profile data: "Bản sao lưu này cũng chứa dữ liệu của {count} hồ sơ riêng biệt, sẽ được khôi phục vào các hồ sơ đó."
     Subscription cache file: "Tệp này chỉ lưu bộ nhớ đệm video từ các kênh bạn đăng ký, không phải bản thân các kênh. Hãy chọn profiles.db hoặc tệp xuất danh sách đăng ký."
@@ -2600,6 +2605,8 @@ Video:
   Expires: Hết hạn {time}
   Muted Duration: 'Bị tắt tiếng: {duration}'
   Video Title Unavailable: Không có tiêu đề video
+  Hide Video: Ẩn video này
+  Unhide Video: Hiển thị video này
 Playlist:
   Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
@@ -2990,6 +2997,8 @@ Tooltips:
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
+    Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.
+    Hide Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất và đề xuất. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
   Subscription Settings:
     Pin Header While Scrolling: "Giữ các thẻ và nhóm của trang Đăng ký ở trên cùng khi bạn cuộn. Trên điện thoại, chúng ẩn đi khi bạn cuộn xuống."
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
@@ -3773,3 +3782,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Khởi động lại OpenTubeX?'
   Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'
+Video Hidden: Đã ẩn video khỏi tìm kiếm và đề xuất
+Video Unhidden: Video đã hiển thị lại trong tìm kiếm và đề xuất

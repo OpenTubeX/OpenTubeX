@@ -230,6 +230,8 @@ Home Page:
   Empty description: 시청을 시작한 동영상, 사용한 재생목록, 다운로드 및 알림이 여기에 표시됩니다.
   All sections hidden: 모든 섹션이 숨겨져 있습니다
   All sections hidden description: 홈을 맞춤 설정하여 섹션을 다시 표시하세요.
+  Hide subscribed channels: 구독 채널 숨기기
+  Hide subscribed channels description: 구독한 채널의 동영상을 숨겨 새 채널에 더 많은 자리를 줍니다.
 Subscriptions:
   Refresh Cancel Failed: "새로 고침을 취소하지 못했습니다. 다시 시도하세요."
   Channel Errors:
@@ -1859,6 +1861,7 @@ Settings:
       Paid Promotion Badge: 유료 프로모션 배지
       A-B Repeat: A-B 반복
       Full Screen Video Title: 전체 창 및 전체 화면의 동영상 제목
+      Subscribed Channels: 구독 채널의 동영상
     Show Watch Dates: 시청 날짜 표시
     Minimum Views in Search Results: 검색 결과의 최소 조회수
     Level:
@@ -1868,6 +1871,8 @@ Settings:
       Light: "약함"
       Strict: "엄격함"
       Custom: "사용자 지정"
+    Hide Subscribed in Up Next: 다음 동영상에서 구독 채널의 동영상 숨기기
+    Hide Videos: 숨긴 동영상
   Data Settings:
     Backup separate profile data: "이 백업에는 독립 프로필 {count}개의 데이터도 포함되어 있으며, 해당 프로필로 복원됩니다."
     Subscription cache file: "이 파일에는 구독한 채널의 동영상 캐시만 있고 채널 자체는 없습니다. 대신 profiles.db 또는 구독 내보내기 파일을 선택하세요."
@@ -2948,6 +2953,8 @@ Video:
   Expires: '{time} 만료'
   Muted Duration: '음소거: {duration}'
   Video Title Unavailable: 동영상 제목을 확인할 수 없습니다
+  Hide Video: 동영상 숨기기
+  Unhide Video: 동영상 표시
 Playlist:
   Jump to Current Video: "현재 동영상으로 이동"
   Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"
@@ -3365,6 +3372,8 @@ Tooltips:
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
     Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
+    Hide Subscribed in Up Next: 시청 페이지의 다음 동영상에서 종료 화면과 전체 화면 추천을 포함해 구독한 채널의 동영상을 숨깁니다. 자동 재생도 이 동영상을 건너뜁니다.
+    Hide Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
   Subscription Settings:
     Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 탭과 그룹을 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨집니다."
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
@@ -4210,3 +4219,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX를 다시 시작하시겠습니까?'
   Message: '아직 다운로드 {count}개가 진행 중입니다. 그래도 OpenTubeX를 다시 시작하시겠습니까?'
+Video Hidden: 검색 및 추천에서 동영상을 숨겼습니다
+Video Unhidden: 검색 및 추천에 동영상을 다시 표시합니다

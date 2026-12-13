@@ -254,6 +254,8 @@ Home Page:
   Empty description: Video’s wat u begin, afspeellyste wat u gebruik, aflaaie en herinneringe sal hier verskyn.
   All sections hidden: Alle afdelings is versteek
   All sections hidden description: Pas Tuis aan om ’n afdeling weer te wys.
+  Hide subscribed channels: Versteek ingetekende kanale
+  Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
   Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
@@ -1839,6 +1841,7 @@ Settings:
       Paid Promotion Badge: Kenteken vir betaalde promosie
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volle venster en volskerm
+      Subscribed Channels: Video’s van ingetekende kanale
     Show Watch Dates: Wys kykdatums
     Minimum Views in Search Results: Minimum kyke in soekresultate
     Level:
@@ -1848,6 +1851,8 @@ Settings:
       Light: "Lig"
       Strict: "Streng"
       Custom: "Pasgemaak"
+    Hide Subscribed in Up Next: Versteek video’s van ingetekende kanale in Volgende
+    Hide Videos: Versteekte video’s
   Data Settings:
     Backup separate profile data: "Hierdie rugsteun bevat ook die data van {count} afsonderlike profiel, wat in daardie profiel herstel word. | Hierdie rugsteun bevat ook die data van {count} afsonderlike profiele, wat in daardie profiele herstel word."
     Subscription cache file: "Hierdie lêer kas net die video's van jou intekeninge, nie die kanale nie. Kies eerder profiles.db of 'n uitvoer van intekeninge."
@@ -2859,6 +2864,8 @@ Video:
   Expires: Verval {time}
   Muted Duration: 'Gedemp: {duration}'
   Video Title Unavailable: Videotitel nie beskikbaar nie
+  Hide Video: Versteek video
+  Unhide Video: Toon video
 Playlist:
   Jump to Current Video: "Spring na huidige video"
   Sort Loading Progress: "Laai video’s om te sorteer: {loaded} van {total}"
@@ -3248,6 +3255,8 @@ Tooltips:
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
+    Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
+    Hide Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste en aanbevelings nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
   Subscription Settings:
     Pin Header While Scrolling: "Hou die oortjies en groepe van die Intekeninge-bladsy bo-aan terwyl jy blaai. Op fone verdwyn hulle wanneer jy afblaai."
     Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere direk daarna verfris. Outomatiese verfrissings volg steeds elke voer se eie interval."
@@ -3966,3 +3975,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Herbegin OpenTubeX?'
   Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'
+Video Hidden: Video versteek uit soektogte en aanbevelings
+Video Unhidden: Video weer gewys in soektogte en aanbevelings

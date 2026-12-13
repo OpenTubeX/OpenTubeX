@@ -216,6 +216,8 @@ Home Page:
   Empty description: Video yang mulai Anda tonton, daftar putar yang Anda gunakan, unduhan, dan pengingat akan muncul di sini.
   All sections hidden: Semua bagian disembunyikan
   All sections hidden description: Sesuaikan Beranda untuk menampilkan kembali bagian.
+  Hide subscribed channels: Sembunyikan saluran yang dilanggan
+  Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
   Refresh Cancel Failed: "Penyegaran tidak dapat dibatalkan. Coba lagi."
   Channel Errors:
@@ -1635,6 +1637,7 @@ Settings:
       Paid Promotion Badge: Lencana promosi berbayar
       A-B Repeat: Pengulangan A-B
       Full Screen Video Title: Judul video dalam jendela penuh dan layar penuh
+      Subscribed Channels: Video dari saluran yang dilanggan
     Show Watch Dates: Tampilkan Tanggal Ditonton
     Minimum Views in Search Results: Penayangan minimum di hasil pencarian
     Level:
@@ -1644,6 +1647,8 @@ Settings:
       Light: "Ringan"
       Strict: "Ketat"
       Custom: "Kustom"
+    Hide Subscribed in Up Next: Sembunyikan video dari saluran yang dilanggan di Akan Datang
+    Hide Videos: Video yang disembunyikan
   Data Settings:
     Backup separate profile data: "Cadangan ini juga berisi data {count} profil terpisah, yang dipulihkan ke profil tersebut."
     Subscription cache file: "File ini hanya menyimpan cache video dari langganan Anda, bukan salurannya. Pilih profiles.db atau ekspor langganan sebagai gantinya."
@@ -2601,6 +2606,8 @@ Video:
   Expires: Kedaluwarsa {time}
   Muted Duration: 'Dibisukan: {duration}'
   Video Title Unavailable: Judul video tidak tersedia
+  Hide Video: Sembunyikan Video
+  Unhide Video: Tampilkan Video
 Playlist:
   Jump to Current Video: "Lompat ke video saat ini"
   Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
@@ -2989,6 +2996,8 @@ Tooltips:
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
+    Hide Subscribed in Up Next: Menyembunyikan video dari saluran yang Anda langgani di Akan Datang pada halaman tonton, termasuk rekomendasi layar akhir dan layar penuh. Putar otomatis juga melewatinya.
+    Hide Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, dan rekomendasi. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
   Subscription Settings:
     Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
@@ -3771,3 +3780,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Mulai ulang OpenTubeX?'
   Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'
+Video Hidden: Video disembunyikan dari pencarian dan rekomendasi
+Video Unhidden: Video ditampilkan lagi di pencarian dan rekomendasi

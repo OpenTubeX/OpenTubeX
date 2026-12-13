@@ -240,6 +240,8 @@ Home Page:
   Empty description: Tukaj se bodo prikazali videoposnetki, ki jih začnete gledati, uporabljeni seznami predvajanja, prenosi in opomniki.
   All sections hidden: Vsi razdelki so skriti
   All sections hidden description: Prilagodite domačo stran, da znova prikažete razdelek.
+  Hide subscribed channels: Skrij naročene kanale
+  Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
   Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
@@ -1885,6 +1887,7 @@ Settings:
       Paid Promotion Badge: Oznaka plačane promocije
       A-B Repeat: Ponavljanje A-B
       Full Screen Video Title: Naslov videoposnetka v celotnem oknu in celozaslonskem načinu
+      Subscribed Channels: Videoposnetki z naročenih kanalov
     Show Watch Dates: Prikaži datume ogleda
     Minimum Views in Search Results: Najmanjše število ogledov v rezultatih iskanja
     Level:
@@ -1894,6 +1897,8 @@ Settings:
       Light: "Blago"
       Strict: "Strogo"
       Custom: "Po meri"
+    Hide Subscribed in Up Next: Skrij videoposnetke z naročenih kanalov v razdelku Naslednje na sporedu
+    Hide Videos: Skriti videoposnetki
   Data Settings:
     Backup separate profile data: "Ta varnostna kopija vsebuje tudi podatke {count} ločenega profila, ki se obnovijo v ta profil. | Ta varnostna kopija vsebuje tudi podatke {count} ločenih profilov, ki se obnovijo v ta profila. | Ta varnostna kopija vsebuje tudi podatke {count} ločenih profilov, ki se obnovijo v te profile. | Ta varnostna kopija vsebuje tudi podatke {count} ločenih profilov, ki se obnovijo v te profile."
     Subscription cache file: "Ta datoteka hrani v predpomnilniku samo videoposnetke iz vaših naročnin, ne kanalov. Namesto nje izberite profiles.db ali izvoz naročnin."
@@ -3043,6 +3048,8 @@ Video:
   Expires: Poteče {time}
   Muted Duration: 'Utišano: {duration}'
   Video Title Unavailable: Naslov videoposnetka ni na voljo
+  Hide Video: Skrij videoposnetek
+  Unhide Video: Prikaži videoposnetek
 Playlist:
   Jump to Current Video: "Skoči na trenutni videoposnetek"
   Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
@@ -3482,6 +3489,8 @@ Tooltips:
     Hide Videos on Watch: Skrije ogledane videoposnetke z zavihkov Videoposnetki, Shorts in V živo na straneh naročnin in kanalov. To ne vpliva na zavihek Domov na straneh kanalov
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
     Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
+    Hide Subscribed in Up Next: Skrije videoposnetke s kanalov, na katere ste naročeni, iz razdelka Naslednje na sporedu na strani za ogled, vključno s priporočili na končnem zaslonu in v celozaslonskem načinu. Samodejno predvajanje jih prav tako preskoči.
+    Hide Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih in priporočilih. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
   Subscription Settings:
     Pin Header While Scrolling: "Med drsenjem ohranja zavihke in skupine strani Naročnine na vrhu. Na telefonih se med drsenjem navzdol skrijejo."
     Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
@@ -4333,3 +4342,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Želite znova zagnati OpenTubeX?'
   Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'
+Video Hidden: Videoposnetek je skrit iz iskanja in priporočil
+Video Unhidden: Videoposnetek je znova prikazan v iskanju in priporočilih

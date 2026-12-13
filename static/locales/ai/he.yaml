@@ -216,6 +216,8 @@ Home Page:
   Empty description: סרטונים שתתחילו, רשימות השמעה שתשתמשו בהן, הורדות ותזכורות יופיעו כאן.
   All sections hidden: כל המקטעים מוסתרים
   All sections hidden description: התאימו אישית את דף הבית כדי להציג שוב מקטע.
+  Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
+  Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
   Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
@@ -1652,6 +1654,7 @@ Settings:
       Paid Promotion Badge: תגית קידום ממומן
       A-B Repeat: חזרה A-B
       Full Screen Video Title: כותרת הסרטון בחלון מלא ובמסך מלא
+      Subscribed Channels: סרטונים מערוצים שנרשמת אליהם
     Show Watch Dates: הצגת תאריכי צפייה
     Minimum Views in Search Results: מספר צפיות מינימלי בתוצאות החיפוש
     Level:
@@ -1661,6 +1664,8 @@ Settings:
       Light: "קל"
       Strict: "מחמיר"
       Custom: "מותאם אישית"
+    Hide Subscribed in Up Next: הסתרת סרטונים מערוצים שנרשמת אליהם ב„הסרטון הבא”
+    Hide Videos: סרטונים מוסתרים
   Data Settings:
     Backup separate profile data: "הגיבוי הזה כולל גם את הנתונים של פרופיל נפרד אחד ({count}), והם ישוחזרו לאותו פרופיל. | הגיבוי הזה כולל גם את הנתונים של שני פרופילים נפרדים ({count}), והם ישוחזרו לאותם פרופילים. | הגיבוי הזה כולל גם את הנתונים של {count} פרופילים נפרדים, והם ישוחזרו לאותם פרופילים."
     Subscription cache file: "קובץ זה שומר במטמון רק את הסרטונים מהמינויים שלך, לא את הערוצים. יש לבחור במקום זאת profiles.db או ייצוא של המינויים."
@@ -2642,6 +2647,8 @@ Video:
   Expires: יפוג {time}
   Muted Duration: 'מושתק: {duration}'
   Video Title Unavailable: כותרת הסרטון אינה זמינה
+  Hide Video: הסתר סרטון
+  Unhide Video: הצג סרטון
 Playlist:
   Jump to Current Video: "מעבר לסרטון הנוכחי"
   Sort Loading Progress: "טוען סרטונים למיון: {loaded} מתוך {total}"
@@ -3032,6 +3039,8 @@ Tooltips:
     Blocked Items: הסתרה מסירה סרטונים, רשימות השמעה וערוצים שתואמים לרשימות שלהלן. טשטוש מציג אותם מטושטשים עד שחושפים אותם. הצגה מתעלמת מהרשימות.
     Show Watch Dates: מציג מתחת לסרטונים שנצפו ברשימות הסרטונים מתי צפית בהם לאחרונה.
     Minimum Views in Search Results: "מסתיר מתוצאות החיפוש סרטונים עם פחות צפיות. שידורים חיים, בכורות קרובות וסרטונים ללא מספר צפיות נשארים גלויים."
+    Hide Subscribed in Up Next: מסתיר סרטונים מערוצים שנרשמת אליהם ב„הסרטון הבא” בדף הצפייה, כולל ההמלצות במסך הסיום ובמסך מלא. גם ההפעלה האוטומטית מדלגת עליהם.
+    Hide Videos: סרטונים שהסתרת מהתפריט שלהם לא מופיעים בתוצאות החיפוש, בסרטונים החמים, ב„הכי פופולרי” ובהמלצות. ההיסטוריה, רשימות ההשמעה שלך ודפי הערוצים עדיין מציגים אותם.
   Subscription Settings:
     Pin Header While Scrolling: "שומר את הלשוניות והקבוצות של עמוד המינויים בראש המסך בזמן הגלילה. בטלפונים, הן מוסתרות בגלילה למטה."
     Refresh These Feeds Together: "כשמרעננים אחד מהפידים המסומנים, שאר הפידים המסומנים מתרעננים מיד אחריו. רענונים אוטומטיים עדיין פועלים לפי המרווח של כל פיד."
@@ -3819,3 +3828,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'להפעיל מחדש את OpenTubeX?'
   Message: 'הורדה עדיין פועלת. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת?'
+Video Hidden: הסרטון הוסתר מהחיפוש ומההמלצות
+Video Unhidden: הסרטון מוצג שוב בחיפוש ובהמלצות

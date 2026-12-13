@@ -243,6 +243,8 @@ Home Page:
   Empty description: Videaĵoj, kiujn vi komencas, ludlistoj, kiujn vi uzas, elŝutoj kaj memorigoj aperos ĉi tie.
   All sections hidden: Ĉiuj sekcioj estas kaŝitaj
   All sections hidden description: Personecigu la hejmon por remontri sekcion.
+  Hide subscribed channels: Kaŝi abonitajn kanalojn
+  Hide subscribed channels description: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, por ke novaj kanaloj ricevu pli da spaco.
 Subscriptions:
   Refresh Cancel Failed: "La aktualigo ne povis esti nuligita. Reprovu."
   Channel Errors:
@@ -1687,6 +1689,7 @@ Settings:
       Paid Promotion Badge: Insigno de pagita reklamo
       A-B Repeat: A-B-ripeto
       Full Screen Video Title: Titolo de videaĵo en plena fenestro kaj plena ekrano
+      Subscribed Channels: Videaĵoj de abonitaj kanaloj
     Show Watch Dates: Montri datojn de spektado
     Minimum Views in Search Results: Minimuma nombro de spektoj en serĉrezultoj
     Level:
@@ -1696,6 +1699,8 @@ Settings:
       Light: "Malpeza"
       Strict: "Strikta"
       Custom: "Laŭmenda"
+    Hide Subscribed in Up Next: Kaŝi videaĵojn de abonitaj kanaloj en Sekve
+    Hide Videos: Kaŝitaj videaĵoj
   Data Settings:
     Backup separate profile data: "Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} aparta profilo, kiuj restariĝos en tiu profilo. | Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} apartaj profiloj, kiuj restariĝos en tiuj profiloj."
     Subscription cache file: "Ĉi tiu dosiero nur kaŝmemoras la videojn de viaj abonoj, ne la kanalojn. Elektu anstataŭe profiles.db aŭ eksporton de abonoj."
@@ -2652,6 +2657,8 @@ Video:
   Expires: Eksvalidiĝos {time}
   Muted Duration: 'Silentigita: {duration}'
   Video Title Unavailable: Videotitolo ne disponeblas
+  Hide Video: Kaŝi videaĵon
+  Unhide Video: Montri videaĵon
 Playlist:
   Jump to Current Video: "Salti al la nuna video"
   Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
@@ -3040,6 +3047,8 @@ Tooltips:
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
+    Hide Subscribed in Up Next: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, el Sekve en la spekta paĝo, inkluzive de la rekomendoj en la finekrano kaj en plenekrana reĝimo. Aŭtomata ludado ankaŭ preterlasas ilin.
+    Hide Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj kaj rekomendoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
   Subscription Settings:
     Pin Header While Scrolling: "Tenas la langetojn kaj grupojn de la paĝo Abonoj ĉe la supro dum vi rulumas. Ĉe telefonoj ili kaŝiĝas kiam vi rulumas malsupren."
     Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
@@ -3754,3 +3763,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Ĉu restartigi OpenTubeX?'
   Message: 'Elŝuto ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX?'
+Video Hidden: Videaĵo kaŝita el serĉo kaj rekomendoj
+Video Unhidden: Videaĵo denove montrata en serĉo kaj rekomendoj

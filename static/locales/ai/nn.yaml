@@ -216,6 +216,8 @@ Home Page:
   Empty description: Videoar du startar, spelelister du brukar, nedlastingar og påminningar blir viste her.
   All sections hidden: Alle delar er gøymde
   All sections hidden description: Tilpass heimesida for å vise ein del igjen.
+  Hide subscribed channels: Gøym abonnerte kanalar
+  Hide subscribed channels description: Gøymer videoar frå kanalar du abonnerer på, så nye kanalar får meir plass.
 Subscriptions:
   Refresh Cancel Failed: "Oppdateringa kunne ikkje avbrytast. Prøv igjen."
   Channel Errors:
@@ -1778,6 +1780,7 @@ Settings:
       Paid Promotion Badge: Merket for betalt marknadsføring
       A-B Repeat: A-B-gjentaking
       Full Screen Video Title: Videotittel i fullt vindauge og på fullskjerm
+      Subscribed Channels: Videoar frå abonnerte kanalar
     Show Watch Dates: Vis sjådatoar
     Minimum Views in Search Results: Minste tal på visingar i søkjeresultat
     Level:
@@ -1787,6 +1790,8 @@ Settings:
       Light: "Lett"
       Strict: "Streng"
       Custom: "Tilpassa"
+    Hide Subscribed in Up Next: Gøym videoar frå abonnerte kanalar i Neste
+    Hide Videos: Gøymde videoar
   Data Settings:
     Backup separate profile data: "Denne tryggingskopien inneheld også dataa til {count} separat profil, som blir gjenoppretta i den profilen. | Denne tryggingskopien inneheld også dataa til {count} separate profilar, som blir gjenoppretta i desse profilane."
     Subscription cache file: "Denne fila mellomlagrar berre videoane frå abonnementa dine, ikkje kanalane. Vel profiles.db eller ein eksport av abonnement i staden."
@@ -2872,6 +2877,8 @@ Video:
   Expires: Går ut {time}
   Muted Duration: 'Dempa: {duration}'
   Video Title Unavailable: Videotittelen er ikkje tilgjengeleg
+  Hide Video: Gøym videoen
+  Unhide Video: Vis videoen
 Playlist:
   Jump to Current Video: "Gå til gjeldande video"
   Sort Loading Progress: "Lastar inn videoar for sortering: {loaded} av {total}"
@@ -3289,6 +3296,8 @@ Tooltips:
     Hide Videos on Watch: Gøymer videoar du har sett, frå fanene Videoar, Shorts og Direkte på abonnements- og kanalsidene. Dette påverkar ikkje Heim-fana på kanalsider
     Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
     Minimum Views in Search Results: "Gøymer videoar med færre visingar frå søkjeresultata. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
+    Hide Subscribed in Up Next: Gøymer videoar frå kanalar du abonnerer på i Neste på avspelingssida, også tilrådingar på sluttskjermen og i fullskjerm. Automatisk avspeling hoppar òg over dei.
+    Hide Videos: Videoar du gøymer frå menyen deira, blir ikkje viste i søkjeresultat, På veg opp, Mest populært og tilrådingar. Historikk, spelelistene dine og kanalsider viser dei framleis.
   Subscription Settings:
     Pin Header While Scrolling: "Held fanene og gruppene på Abonnement-sida øvst medan du rullar. På telefonar blir dei skjulte når du rullar ned."
     Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane oppdaterte rett etterpå. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."
@@ -4149,3 +4158,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Starte OpenTubeX på nytt?'
   Message: 'Ei nedlasting går framleis. Starte OpenTubeX på nytt likevel? | Nedlastingar som framleis går: {count}. Starte OpenTubeX på nytt likevel?'
+Video Hidden: Videoen er gøymd frå søk og tilrådingar
+Video Unhidden: Videoen blir vist igjen i søk og tilrådingar

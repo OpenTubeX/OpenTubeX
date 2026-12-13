@@ -216,6 +216,8 @@ Home Page:
   Empty description: Os vídeos que comeces, as listas de reprodución que uses, as descargas e os recordatorios aparecerán aquí.
   All sections hidden: Todas as seccións están ocultas
   All sections hidden description: Personaliza o inicio para volver amosar unha sección.
+  Hide subscribed channels: Agochar as canles subscritas
+  Hide subscribed channels description: Agocha os vídeos das canles ás que estás subscrito, para que as canles novas teñan máis espazo.
 Subscriptions:
   Refresh Cancel Failed: "Non se puido cancelar a actualización. Téntao de novo."
   Channel Errors:
@@ -1648,6 +1650,7 @@ Settings:
       Paid Promotion Badge: Distintivo de promoción pagada
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título do vídeo en xanela completa e pantalla completa
+      Subscribed Channels: Vídeos de canles subscritas
     Show Watch Dates: Amosar as datas de visualización
     Minimum Views in Search Results: Visualizacións mínimas nos resultados de busca
     Level:
@@ -1657,6 +1660,8 @@ Settings:
       Light: "Leve"
       Strict: "Estrito"
       Custom: "Personalizado"
+    Hide Subscribed in Up Next: Agochar os vídeos de canles subscritas en Seguintes
+    Hide Videos: Vídeos agochados
   Data Settings:
     Backup separate profile data: "Esta copia de seguranza tamén contén os datos de {count} perfil separado, que se restaura nese perfil. | Esta copia de seguranza tamén contén os datos de {count} perfís separados, que se restauran eses perfís."
     Subscription cache file: "Este ficheiro só garda na caché os vídeos das túas subscricións, non as canles. Escolle profiles.db ou unha exportación de subscricións."
@@ -2645,6 +2650,8 @@ Video:
   Expires: Caduca {time}
   Muted Duration: 'Silenciado: {duration}'
   Video Title Unavailable: O título do vídeo non está dispoñible
+  Hide Video: Agochar vídeo
+  Unhide Video: Amosar vídeo
 Playlist:
   Jump to Current Video: "Ir ao vídeo actual"
   Sort Loading Progress: "Cargando vídeos para ordenar: {loaded} de {total}"
@@ -3035,6 +3042,8 @@ Tooltips:
     Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. Amosar ignora as listas.
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
     Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
+    Hide Subscribed in Up Next: Agocha os vídeos das canles ás que estás subscrito en Seguintes na páxina de reprodución, incluídas as recomendacións da pantalla final e de pantalla completa. A reprodución automática tamén os omite.
+    Hide Videos: Os vídeos que agoches desde o seu menú non aparecen nos resultados da busca, en Tendencias, en Máis populares nin nas recomendacións. O historial, as túas listas de reprodución e as páxinas das canles seguen amosándoos.
   Subscription Settings:
     Pin Header While Scrolling: "Mantén arriba as lapelas e os grupos da páxina de Subscricións mentres te desprazas. Nos teléfonos, ocúltanse ao desprazarte cara abaixo."
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
@@ -3820,3 +3829,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reiniciar OpenTubeX?'
   Message: 'Aínda hai unha descarga en curso. Reiniciar OpenTubeX de todos os xeitos? | Descargas aínda en curso: {count}. Reiniciar OpenTubeX de todos os xeitos?'
+Video Hidden: Vídeo agochado da busca e das recomendacións
+Video Unhidden: O vídeo volve amosarse na busca e nas recomendacións

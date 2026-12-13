@@ -24,6 +24,7 @@
         :can-move-video-up="canMoveVideoUp"
         :can-move-video-down="canMoveVideoDown"
         :can-remove-from-playlist="canRemoveFromPlaylist"
+        :can-hide-video="useChannelsHiddenPreference"
         @move-video-to-the-top="moveVideoToTheTop"
         @move-video-to-the-bottom="moveVideoToTheBottom"
         @pause-player="pausePlayer"
@@ -130,6 +131,13 @@ const channelsHiddenNames = computed(() => {
   return store.getters.getActiveChannelsHiddenNames
 })
 
+/** Hidden videos apply where hidden channels do. @type {import('vue').ComputedRef<Set<string>>} */
+const hiddenVideoIds = computed(() => {
+  if (!props.useChannelsHiddenPreference) { return EMPTY_SET }
+
+  return store.getters.getActiveVideosHiddenIds
+})
+
 /** @type {import('vue').ComputedRef<Set<string>>} */
 const aiSlopChannels = computed(() => {
   if (!props.useChannelsHiddenPreference) { return EMPTY_SET }
@@ -149,6 +157,7 @@ const blurBlockedItems = computed(() => store.getters.getBlurBlockedItemsActive)
 const shouldBeVisible = computed(() => {
   return !isVideoHiddenByPreferences(props.data, {
     hiddenChannelNames: blurBlockedItems.value ? EMPTY_SET : channelsHiddenNames.value,
+    hiddenVideoIds: blurBlockedItems.value ? EMPTY_SET : hiddenVideoIds.value,
     aiSlopChannels: aiSlopChannels.value,
     forbiddenTitles: blurBlockedItems.value ? [] : forbiddenTitles.value,
     hideChannelsBasedOnText: false,
@@ -159,6 +168,7 @@ const shouldBeVisible = computed(() => {
 const blocked = computed(() => {
   return blurBlockedItems.value && isVideoHiddenByPreferences(props.data, {
     hiddenChannelNames: channelsHiddenNames.value,
+    hiddenVideoIds: hiddenVideoIds.value,
     forbiddenTitles: forbiddenTitles.value,
     hideChannelsBasedOnText: false,
   })

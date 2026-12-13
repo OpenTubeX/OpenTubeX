@@ -17,6 +17,7 @@
       {{ disabledMsg }}
     </div>
     <FtInput
+      v-if="addable"
       ref="tagNameInput"
       :disabled="disabled || isUpdating"
       :placeholder="tagNamePlaceholder"
@@ -32,6 +33,12 @@
       :force-action-button-icon-name="['fas', 'arrow-right']"
       @click="updateTags"
     />
+    <p
+      v-else
+      class="tagListDescription"
+    >
+      {{ tooltip }}
+    </p>
     <FtCheckboxList
       v-if="tagList.length >= 1"
       :labels="[t('Settings.Distraction Free Settings.Show Added Items')]"
@@ -118,9 +125,14 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  // Lists filled elsewhere, such as from a video's menu, only show and remove their items.
+  addable: {
+    type: Boolean,
+    default: true
+  },
   tagNamePlaceholder: {
     type: String,
-    required: true
+    default: ''
   },
   label: {
     type: String,

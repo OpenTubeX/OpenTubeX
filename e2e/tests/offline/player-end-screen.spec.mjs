@@ -470,13 +470,20 @@ for (const continuationState of ['pending', 'failed', 'delayed', 'delayed-loop',
 test('filters hidden and current videos and keeps the poster darkened when none remain', async ({ app, page }) => {
   const { video, watch } = await openVideo({ app, page })
   await watch.evaluate(async component => {
-    await component.proxy.$store.dispatch('updateHideRecommendedVideos', false)
-    await component.proxy.$store.dispatch('updateForbiddenTitles', JSON.stringify(['blocked']))
-    await component.proxy.$store.dispatch('updateChannelsHidden', JSON.stringify([{ name: 'hidden-channel' }]))
+    const store = component.proxy.$store
+    await store.dispatch('updateHideRecommendedVideos', false)
+    await store.dispatch('updateForbiddenTitles', JSON.stringify(['blocked']))
+    await store.dispatch('updateChannelsHidden', JSON.stringify([{ name: 'hidden-channel' }]))
+    await store.dispatch('updateVideosHidden', JSON.stringify([{ videoId: 'video000004', title: 'Hidden video' }]))
+    await store.dispatch('updateHideSubscribedInUpNext', true)
+    const profile = store.getters.getActiveProfile
+    await store.dispatch('updateProfile', { ...profile, subscriptions: [{ id: 'subscribed-channel', name: 'Subscribed', thumbnail: '' }] })
     component.proxy.recommendedVideos = [
       { videoId: component.proxy.videoId, title: 'Current video' },
       { videoId: 'video000001', title: 'Blocked title' },
       { videoId: 'video000002', title: 'Hidden channel video', authorId: 'hidden-channel' },
+      { videoId: 'video000004', title: 'Hidden video' },
+      { videoId: 'video000005', title: 'Subscribed channel video', authorId: 'subscribed-channel' },
       { videoId: 'video000003', title: 'Visible video' },
     ]
   })

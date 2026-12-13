@@ -218,6 +218,8 @@ Home Page:
   Empty description: Videoer, du starter, playlister, du bruger, downloads og påmindelser vises her.
   All sections hidden: Alle sektioner er skjult
   All sections hidden description: Tilpas startsiden for at vise en sektion igen.
+  Hide subscribed channels: Skjul abonnerede kanaler
+  Hide subscribed channels description: Skjuler videoer fra kanaler, du abonnerer på, så nye kanaler får mere plads.
 Subscriptions:
   Refresh Cancel Failed: "Opdateringen kunne ikke annulleres. Prøv igen."
   Channel Errors:
@@ -1662,6 +1664,7 @@ Settings:
       Paid Promotion Badge: Mærkat for betalt promovering
       A-B Repeat: A-B-gentagelse
       Full Screen Video Title: Videotitel i helt vindue og fuld skærm
+      Subscribed Channels: Videoer fra abonnerede kanaler
     Show Watch Dates: Vis visningsdatoer
     Minimum Views in Search Results: Mindste antal visninger i søgeresultater
     Level:
@@ -1671,6 +1674,8 @@ Settings:
       Light: "Let"
       Strict: "Streng"
       Custom: "Brugerdefineret"
+    Hide Subscribed in Up Next: Skjul videoer fra abonnerede kanaler i Næste
+    Hide Videos: Skjulte videoer
   Data Settings:
     Backup separate profile data: "Denne sikkerhedskopi indeholder også data fra {count} adskilt profil, som gendannes i den profil. | Denne sikkerhedskopi indeholder også data fra {count} adskilte profiler, som gendannes i de profiler."
     Subscription cache file: "Denne fil gemmer kun videoerne fra dine abonnementer i cachen, ikke kanalerne. Vælg profiles.db eller en eksport af abonnementer i stedet."
@@ -2668,6 +2673,8 @@ Video:
   Expires: Udløber {time}
   Muted Duration: 'Uden lyd: {duration}'
   Video Title Unavailable: Videotitlen er ikke tilgængelig
+  Hide Video: Skjul video
+  Unhide Video: Vis video
 Playlist:
   Jump to Current Video: "Gå til den aktuelle video"
   Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
@@ -3063,6 +3070,8 @@ Tooltips:
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
+    Hide Subscribed in Up Next: Skjuler videoer fra kanaler, du abonnerer på, i Næste på afspilningssiden, også anbefalinger på slutskærmen og i fuld skærm. Automatisk afspilning springer dem også over.
+    Hide Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære og anbefalinger. Historik, dine playlister og kanalsider viser dem stadig.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanerne og grupperne på siden Abonnementer øverst, mens du ruller. På telefoner skjules de, når du ruller ned."
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
@@ -3852,3 +3861,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Genstart OpenTubeX?'
   Message: 'En download kører stadig. Genstart OpenTubeX alligevel? | Downloads, der stadig kører: {count}. Genstart OpenTubeX alligevel?'
+Video Hidden: Video skjult fra søgning og anbefalinger
+Video Unhidden: Video vises igen i søgning og anbefalinger

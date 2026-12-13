@@ -70,6 +70,8 @@ Home Page:
   Empty description: Tutaj pojawią się rozpoczęte filmy, używane playlisty, pobrane pliki i przypomnienia.
   All sections hidden: Wszystkie sekcje są ukryte
   All sections hidden description: Dostosuj stronę główną, aby ponownie wyświetlić sekcję.
+  Hide subscribed channels: Ukryj subskrybowane kanały
+  Hide subscribed channels description: Ukrywa filmy z kanałów, które subskrybujesz, aby nowe kanały miały więcej miejsca.
 Subscriptions:
   Refresh Cancel Failed: "Nie udało się anulować odświeżania. Spróbuj ponownie."
   Channel Errors:
@@ -1132,6 +1134,7 @@ Settings:
       Paid Promotion Badge: Oznaczenie płatnej promocji
       A-B Repeat: Powtarzanie A-B
       Full Screen Video Title: Tytuł filmu w trybie pełnego okna i pełnego ekranu
+      Subscribed Channels: Filmy z subskrybowanych kanałów
     Show Watch Dates: Pokazuj daty obejrzenia
     Minimum Views in Search Results: Minimalna liczba wyświetleń w wynikach wyszukiwania
     Level:
@@ -1141,6 +1144,8 @@ Settings:
       Light: "Lekki"
       Strict: "Ścisły"
       Custom: "Własny"
+    Hide Subscribed in Up Next: Ukrywaj filmy z subskrybowanych kanałów w sekcji Następne
+    Hide Videos: Ukryte filmy
   Data Settings:
     Backup separate profile data: "Ta kopia zapasowa zawiera też dane {count} oddzielnego profilu, które zostaną przywrócone do tego profilu. | Ta kopia zapasowa zawiera też dane {count} oddzielnych profili, które zostaną przywrócone do tych profili. | Ta kopia zapasowa zawiera też dane {count} oddzielnych profili, które zostaną przywrócone do tych profili."
     Subscription cache file: "Ten plik przechowuje w pamięci podręcznej tylko filmy z Twoich subskrypcji, a nie kanały. Zamiast niego wybierz profiles.db lub eksport subskrypcji."
@@ -1901,6 +1906,8 @@ Video:
   Expires: Wygasa {time}
   Muted Duration: 'Wyciszono: {duration}'
   Video Title Unavailable: Tytuł filmu jest niedostępny
+  Hide Video: Ukryj film
+  Unhide Video: Pokaż film
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -2169,6 +2176,8 @@ Tooltips:
     Blocked Items: Ukrywaj usuwa filmy, playlisty i kanały pasujące do poniższych list. Rozmywaj pokazuje je rozmyte, dopóki ich nie odsłonisz. Pokazuj ignoruje listy.
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
     Minimum Views in Search Results: "Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."
+    Hide Subscribed in Up Next: Ukrywa filmy z subskrybowanych kanałów w sekcji Następne na stronie odtwarzania, w tym w rekomendacjach na ekranie końcowym i na pełnym ekranie. Autoodtwarzanie również je pomija.
+    Hide Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne ani w rekomendacjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
   Subscription Settings:
     Pin Header While Scrolling: "Utrzymuje karty i grupy strony Subskrypcje u góry podczas przewijania. Na telefonach ukrywają się podczas przewijania w dół."
     Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, pozostałe zaznaczone kanały odświeżą się zaraz po nim. Automatyczne odświeżanie nadal działa według interwału każdego kanału."
@@ -3026,3 +3035,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Uruchomić ponownie OpenTubeX?'
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'
+Video Hidden: Film ukryty w wyszukiwaniu i rekomendacjach
+Video Unhidden: Film ponownie widoczny w wyszukiwaniu i rekomendacjach

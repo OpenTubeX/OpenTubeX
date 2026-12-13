@@ -82,6 +82,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } fro
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../../constants'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
 import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -862,16 +863,25 @@ export default defineComponent({
           seen.add(video.videoId)
           return !isVideoHiddenByPreferences(video, {
             hiddenChannelNames: this.$store.getters.getChannelsHiddenNamesToRemove,
+            hiddenVideoIds: this.$store.getters.getVideosHiddenIdsToRemove,
             forbiddenTitles: this.$store.getters.getForbiddenTitlesToRemove,
             hideChannelsBasedOnText: false
           })
         })
     },
     shownRecommendedVideos() {
-      return withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
+      const videos = withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
+      if (!this.$store.getters.getHideSubscribedInUpNext) return videos
+      const subscribed = getSubscribedChannelMatcher(this.$store.getters)
+      return videos.filter(video => !isFromSubscribedChannel(video, subscribed))
     },
     displayedRecommendations() {
       return this.isOffline ? this.offlineDownloadSuggestions : this.shownRecommendedVideos
+    },
+    // The TV row has no blurred cards, so it leaves out what autoplay skips.
+    tvUpNextRecommendations() {
+      if (this.hideRecommendedVideos) return []
+      return this.displayedRecommendations.filter(video => !this.isHiddenVideo(video))
     },
     hasScheduledPremiereStarted: function () {
       return this.premiereDate instanceof Date &&
@@ -1451,6 +1461,7 @@ export default defineComponent({
       if (this.isOffline) return this.offlineDownloadSuggestions.length > 0
       return this.shownRecommendedVideos.some(video => !isVideoHiddenByPreferences(video, {
         hiddenChannelNames: this.$store.getters.getChannelsHiddenNamesToRemove,
+        hiddenVideoIds: this.$store.getters.getVideosHiddenIdsToRemove,
         aiSlopChannels: this.$store.getters.getAiSlopBlockedChannels,
         forbiddenTitles: this.$store.getters.getForbiddenTitlesToRemove,
         hideChannelsBasedOnText: false,
@@ -8864,6 +8875,7 @@ export default defineComponent({
     isHiddenVideo: function (video) {
       return isVideoHiddenByPreferences(video, {
         hiddenChannelNames: this.$store.getters.getActiveChannelsHiddenNames,
+        hiddenVideoIds: this.$store.getters.getActiveVideosHiddenIds,
         aiSlopChannels: this.$store.getters.getAiSlopBlockedChannels,
         forbiddenTitles: this.forbiddenTitles,
         membersOnlyChannelIds: this.$store.getters.getMembersOnlyChannelIdSet,
