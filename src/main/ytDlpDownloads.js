@@ -162,6 +162,8 @@ const MAX_LOG_LINES = 1000
 // Logs stay in memory until the app quits, so only the latest downloads keep theirs
 const MAX_LOGGED_DOWNLOADS = 50
 const STOP_UNANSWERED_MS = 10_000
+// How long quitting waits for a stopped live recording to finish its file
+const SHUTDOWN_RECORDING_STOP_MS = 60_000
 const DOWNLOAD_STOPPED_ERROR = 'DOWNLOAD_STOPPED_UNEXPECTEDLY'
 const TEMPORARY_FOLDER_PREFIX = 'opentubex-download-'
 // Names the process whose download uses a temporary folder
@@ -698,9 +700,13 @@ async function stopLiveRecordings(parts) {
     part.stopRequestedAt = requestedAt
     part.phase = 'processing'
     if (await interruptProcess(child)) {
-      await Promise.race([closed, new Promise(resolve => setTimeout(resolve, STOP_UNANSWERED_MS))])
-      // The progress handling sets the phase back while FFmpeg keeps recording
-      if (part.done || part.phase !== 'downloading') return
+      // The progress handling sets the phase back once FFmpeg keeps recording
+      // past STOP_UNANSWERED_MS, while finishing the file reports no progress.
+      const deadline = Date.now() + SHUTDOWN_RECORDING_STOP_MS
+      while (!part.done && part.phase !== 'downloading' && Date.now() < deadline) {
+        await Promise.race([closed, new Promise(resolve => setTimeout(resolve, 250))])
+      }
+      if (part.done) return
     }
     signalProcessTree(child)
   }))
