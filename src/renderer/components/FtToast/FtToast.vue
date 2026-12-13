@@ -15,6 +15,7 @@
       :style="{ '--width': TOAST_WIDTH, '--front-toast-width': frontToastWidth, '--stacked-toast-width': stackedToastWidth, '--stack-height': stackHeight, '--stack-width': stackWidth }"
       @focusin="expandForFocus"
       @focusout="collapseAfterFocus"
+      @mouseleave="keepExpandedForFocus"
     />
     <div
       v-if="showProgressToast"
@@ -388,6 +389,17 @@ function collapseAfterFocus(event) {
   const toaster = event.currentTarget
   if (toaster.contains(event.relatedTarget) || toaster.matches(':hover')) return
   toaster.dispatchEvent(new MouseEvent('mouseleave'))
+}
+
+/**
+ * Sonner collapses the stack when the pointer leaves, after this listener,
+ * even while the focus is still in it.
+ * @param {MouseEvent} event
+ */
+function keepExpandedForFocus(event) {
+  const toaster = event.currentTarget
+  if (!toaster.contains(document.activeElement)) return
+  queueMicrotask(() => toaster.dispatchEvent(new MouseEvent('mouseenter')))
 }
 
 function trackFrontToast() {
