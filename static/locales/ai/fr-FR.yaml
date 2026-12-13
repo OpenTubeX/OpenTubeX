@@ -2796,7 +2796,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Chaque traduction est une requête envoyée à YouTube. La traduction automatique en envoie beaucoup plus, ce qui augmente le risque que YouTube limite temporairement les requêtes de votre connexion."
     Invidious Instance Credentials: 'Nécessaire uniquement si l''instance demande un nom d''utilisateur et un mot de passe. Ils sont enregistrés uniquement sur cet appareil et envoyés uniquement à cette instance.'
-    Reply Notifications: "OpenTubeX vérifie si les commentaires que vous suivez reçoivent de nouvelles réponses. Il vous prévient aussi lorsqu’un créateur ajoute un cœur à l’un de vos commentaires. Un commentaire reste suivi jusqu’à ce que 30 jours s’écoulent sans nouvelle réponse, sans cœur et sans que vous l’ouvriez. Jusqu’à 50 commentaires restent suivis ; en suivre davantage met fin au suivi de ceux qui sont inactifs depuis le plus longtemps. Suivez n’importe quel commentaire avec le bouton en forme de cloche à côté."
+    Reply Notifications: "OpenTubeX vérifie si les commentaires que vous suivez reçoivent de nouvelles réponses. Il vous prévient aussi lorsqu’un créateur ajoute un cœur à l’un de vos commentaires ou lorsque l’un d’eux atteint 1, 10, 100 « J’aime » ou plus. Un commentaire reste suivi jusqu’à ce que 30 jours s’écoulent sans nouvelle réponse, sans cœur, sans « J’aime » et sans que vous l’ouvriez. Jusqu’à 50 commentaires restent suivis ; en suivre davantage met fin au suivi de ceux qui sont inactifs depuis le plus longtemps. Suivez n’importe quel commentaire avec le bouton en forme de cloche à côté."
     Built-in Streams: |
       Automatique lit la plupart des vidéos via le client visionOS de YouTube, qui démarre plus vite et prend en charge la qualité automatique. Les diffusions en direct et les vidéos qu’il ne peut pas lire utilisent SABR.
       SABR uniquement utilise toujours le client web de YouTube, qui démarre plus lentement et n’a pas de qualité automatique.
@@ -3516,6 +3516,7 @@ YouTube Account:
   Playlist Update Failed: "Impossible de mettre à jour {playlistName} sur YouTube : {error}"
   "{author} replied to your comment": "{author} a répondu à votre commentaire"
   "{author} hearted your comment": "{author} a ajouté un cœur à votre commentaire"
+  Your comment got {count} likes: "Votre commentaire a reçu {count} « J’aime » | Votre commentaire a reçu {count} de « J’aime » | Votre commentaire a reçu {count} « J’aime »"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Rechercher sur Twitch"

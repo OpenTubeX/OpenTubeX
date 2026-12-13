@@ -14,7 +14,8 @@ import java.util.Set;
 @CapacitorPlugin(name = "BackgroundSync")
 public class BackgroundSyncPlugin extends Plugin {
     private static final Set<String> NOTIFICATION_FEED_TYPES =
-        Set.of("twitch", UploadNotifications.REPLY_FEED_TYPE, UploadNotifications.HEART_FEED_TYPE);
+        Set.of("twitch", UploadNotifications.REPLY_FEED_TYPE, UploadNotifications.HEART_FEED_TYPE,
+            UploadNotifications.LIKE_FEED_TYPE);
     private static WeakReference<BackgroundSyncPlugin> active = new WeakReference<>(null);
     // The renderer that syncs while the app is closed, which is not the app's.
     private static WeakReference<BackgroundSyncPlugin> hidden = new WeakReference<>(null);

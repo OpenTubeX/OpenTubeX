@@ -2841,7 +2841,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Setiap terjemahan adalah permintaan ke YouTube. Menerjemahkan secara otomatis mengirim jauh lebih banyak permintaan, sehingga YouTube lebih mungkin membatasi sementara permintaan dari koneksi Anda."
     Invidious Instance Credentials: 'Hanya diperlukan jika instans meminta nama pengguna dan kata sandi. Keduanya hanya disimpan di perangkat ini dan hanya dikirim ke instans ini.'
-    Reply Notifications: "OpenTubeX memeriksa balasan baru pada komentar yang Anda pantau. OpenTubeX juga memberi tahu Anda saat kreator memberi hati pada salah satu komentar Anda. Komentar tetap dipantau sampai 30 hari berlalu tanpa balasan baru, hati baru, atau Anda membukanya. Maksimal 50 komentar tetap dipantau, jadi jika Anda memantau lebih banyak, komentar yang paling lama tidak aktif akan berhenti dipantau. Pantau komentar mana pun dengan tombol lonceng di sebelahnya."
+    Reply Notifications: "OpenTubeX memeriksa balasan baru pada komentar yang Anda pantau. OpenTubeX juga memberi tahu Anda saat kreator memberi hati pada salah satu komentar Anda atau saat salah satunya mencapai 1, 10, 100, atau lebih suka. Komentar tetap dipantau sampai 30 hari berlalu tanpa balasan baru, hati baru, suka baru, atau Anda membukanya. Maksimal 50 komentar tetap dipantau, jadi jika Anda memantau lebih banyak, komentar yang paling lama tidak aktif akan berhenti dipantau. Pantau komentar mana pun dengan tombol lonceng di sebelahnya."
     Built-in Streams: |
       Otomatis memutar sebagian besar video melalui klien visionOS YouTube, yang dimulai lebih cepat dan mendukung kualitas otomatis. Siaran langsung dan video yang tidak dapat diputarnya menggunakan SABR.
       Hanya SABR selalu menggunakan klien web YouTube, yang dimulai lebih lambat dan tidak memiliki kualitas otomatis.
@@ -3561,6 +3561,7 @@ YouTube Account:
   Playlist Update Failed: "Tidak dapat memperbarui {playlistName} di YouTube: {error}"
   "{author} replied to your comment": "{author} membalas komentar Anda"
   "{author} hearted your comment": "{author} memberi hati pada komentar Anda"
+  Your comment got {count} likes: "Komentar Anda mendapat {count} suka"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Cari di Twitch"

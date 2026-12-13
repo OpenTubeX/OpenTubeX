@@ -2914,7 +2914,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Hver oversættelse er en forespørgsel til YouTube. Automatisk oversættelse sender mange flere af dem, hvilket gør det mere sandsynligt, at YouTube midlertidigt begrænser forespørgsler fra din forbindelse."
     Invidious Instance Credentials: 'Kun nødvendigt, hvis instansen beder om et brugernavn og en adgangskode. De gemmes kun på denne enhed og sendes kun til denne instans.'
-    Reply Notifications: "OpenTubeX tjekker de kommentarer, du overvåger, for nye svar. Den giver dig også besked, når en skaber giver en af dine kommentarer et hjerte. En kommentar forbliver overvåget, indtil der er gået 30 dage uden nye svar, hjerter eller at du åbner den. Op til 50 kommentarer forbliver overvåget, så hvis du overvåger flere, stopper overvågningen af dem, der har været inaktive længst. Overvåg en kommentar med klokkeknappen ved siden af den."
+    Reply Notifications: "OpenTubeX tjekker de kommentarer, du overvåger, for nye svar. Den giver dig også besked, når en skaber giver en af dine kommentarer et hjerte, eller når en af dem når 1, 10, 100 eller flere likes. En kommentar forbliver overvåget, indtil der er gået 30 dage uden nye svar, hjerter, likes eller at du åbner den. Op til 50 kommentarer forbliver overvåget, så hvis du overvåger flere, stopper overvågningen af dem, der har været inaktive længst. Overvåg en kommentar med klokkeknappen ved siden af den."
     Built-in Streams: |
       Automatisk afspiller de fleste videoer via YouTubes visionOS-klient, som starter hurtigere og understøtter automatisk kvalitet. Livestreams og videoer, den ikke kan afspille, bruger SABR.
       Kun SABR bruger altid YouTubes webklient, som starter langsommere og ikke har automatisk kvalitet.
@@ -3642,6 +3642,7 @@ YouTube Account:
   Recommendations Failed: "Kunne ikke indlæse dine YouTube-anbefalinger."
   "{author} replied to your comment": "{author} svarede på din kommentar"
   "{author} hearted your comment": "{author} gav din kommentar et hjerte"
+  Your comment got {count} likes: "Din kommentar fik {count} like | Din kommentar fik {count} likes"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Søg på Twitch"

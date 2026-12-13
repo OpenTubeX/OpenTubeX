@@ -3100,7 +3100,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Elke vertaling is 'n versoek aan YouTube. Outomatiese vertaling stuur baie meer daarvan, wat dit meer waarskynlik maak dat YouTube versoeke van jou verbinding tydelik beperk."
     Invidious Instance Credentials: 'Slegs nodig as die instansie ''n gebruikersnaam en wagwoord vra. Hulle word slegs op hierdie toestel gestoor en slegs na hierdie instansie gestuur.'
-    Reply Notifications: "OpenTubeX kyk die kommentaar wat jy volg na vir nuwe antwoorde. Dit laat jou ook weet wanneer ’n skepper een van jou kommentare ’n hartjie gee. ’n Kommentaar bly gevolg totdat 30 dae verbygaan sonder nuwe antwoorde, hartjies of dat jy dit oopmaak. Tot 50 kommentare bly gevolg, so as jy meer volg, hou jy op om dié te volg wat die langste onaktief was. Volg enige kommentaar met die klokknoppie langsaan."
+    Reply Notifications: "OpenTubeX kyk die kommentaar wat jy volg na vir nuwe antwoorde. Dit laat jou ook weet wanneer ’n skepper een van jou kommentare ’n hartjie gee of wanneer een 1, 10, 100 of meer duimpies bereik. ’n Kommentaar bly gevolg totdat 30 dae verbygaan sonder nuwe antwoorde, hartjies, duimpies of dat jy dit oopmaak. Tot 50 kommentare bly gevolg, so as jy meer volg, hou jy op om dié te volg wat die langste onaktief was. Volg enige kommentaar met die klokknoppie langsaan."
     Built-in Streams: |
       Outomaties speel die meeste video's deur YouTube se visionOS-kliënt, wat vinniger begin en outomatiese kwaliteit ondersteun. Regstreekse strome en video's wat dit nie kan speel nie, gebruik SABR.
       Slegs SABR gebruik altyd YouTube se webkliënt, wat stadiger begin en geen outomatiese kwaliteit het nie.
@@ -3756,6 +3756,7 @@ YouTube Account:
   Recommendations Failed: "Kon nie u YouTube-aanbevelings laai nie."
   "{author} replied to your comment": "{author} het op jou kommentaar geantwoord"
   "{author} hearted your comment": "{author} het ’n hartjie aan jou kommentaar gegee"
+  Your comment got {count} likes: "Jou kommentaar het {count} duimpie gekry | Jou kommentaar het {count} duimpies gekry"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Deursoek Twitch"

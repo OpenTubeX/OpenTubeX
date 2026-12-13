@@ -3183,7 +3183,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada traducción es una solicitud a YouTube. La traducción automática envía muchas más, lo que aumenta la probabilidad de que YouTube limite temporalmente las solicitudes de tu conexión."
     Invidious Instance Credentials: 'Solo es necesario si la instancia pide un nombre de usuario y una contraseña. Solo se guardan en este dispositivo y solo se envían a esta instancia.'
-    Reply Notifications: "OpenTubeX revisa si los comentarios que sigues tienen respuestas nuevas. También te avisa cuando un creador le da un corazón a uno de tus comentarios. Un comentario se sigue hasta que pasan 30 días sin respuestas nuevas, corazones ni que lo abras. Se pueden seguir hasta 50 comentarios a la vez, así que, si sigues más, dejas de seguir los que llevan más tiempo inactivos. Sigue cualquier comentario con el botón de campana que tiene al lado."
+    Reply Notifications: "OpenTubeX revisa si los comentarios que sigues tienen respuestas nuevas. También te avisa cuando un creador le da un corazón a uno de tus comentarios o cuando uno de ellos llega a 1, 10, 100 o más Me gusta. Un comentario se sigue hasta que pasan 30 días sin respuestas nuevas, corazones, Me gusta ni que lo abras. Se pueden seguir hasta 50 comentarios a la vez, así que, si sigues más, dejas de seguir los que llevan más tiempo inactivos. Sigue cualquier comentario con el botón de campana que tiene al lado."
     Built-in Streams: |
       Automático reproduce la mayoría de los videos con el cliente visionOS de YouTube, que inicia más rápido y admite la calidad automática. Las transmisiones en vivo y los videos que no puede reproducir usan SABR.
       Solo SABR usa siempre el cliente web de YouTube, que inicia más lento y no tiene calidad automática.
@@ -3990,6 +3990,7 @@ YouTube Account:
   Recommendations Failed: "No se pudieron cargar tus recomendaciones de YouTube."
   "{author} replied to your comment": "{author} respondió a tu comentario"
   "{author} hearted your comment": "{author} le dio un corazón a tu comentario"
+  Your comment got {count} likes: "Tu comentario recibió {count} Me gusta | Tu comentario recibió {count} de Me gusta | Tu comentario recibió {count} Me gusta"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Buscar en Twitch"

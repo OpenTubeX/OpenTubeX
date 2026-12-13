@@ -10,6 +10,7 @@ import {
   findNewReplies,
   getCommentNotificationTarget,
   getCommentWebUrl,
+  getLikeMilestone,
   getWatchedCommentTarget,
   isOwnWatchedComment,
   markThreadOpened,
@@ -132,6 +133,13 @@ test('reply targets accept only reply IDs of a video, and heart targets comment 
     kind: 'comment-heart', path: '/watch/video1', query: { commentId: 'thread1' }
   })
   assert.equal(getCommentNotificationTarget('comment-heart', 'video1', 'thread1.a.b'), null)
+  // Each like milestone is its own notification.
+  assert.deepEqual(getCommentNotificationTarget('comment-like', 'video1', 'thread1.a', '10'), {
+    kind: 'comment-like', path: '/watch/video1', query: { commentId: 'thread1.a', likes: '10' }
+  })
+  assert.equal(getCommentNotificationTarget('comment-like', 'video1', 'thread1'), null)
+  assert.equal(getCommentNotificationTarget('comment-like', 'video1', 'thread1', '10&x=1'), null)
+  assert.equal(getCommentNotificationTarget('comment-heart', 'video1', 'thread1', '10'), null)
   assert.equal(getCommentNotificationTarget('video', 'video1', 'thread1'), null)
   // Comments on posts lead to the post.
   assert.deepEqual(getCommentNotificationTarget('comment-reply', POST_ID, 'thread1.a'), {
@@ -142,12 +150,12 @@ test('reply targets accept only reply IDs of a video, and heart targets comment 
 })
 
 test('reads whether a linked comment or reply is hearted, and by whom, from the response', () => {
-  const comment = (commentId, stateKey, tooltip) => ({
+  const comment = (commentId, stateKey, tooltip, likeCountNotliked) => ({
     entityKey: `entity-${commentId}`,
     payload: {
       commentEntityPayload: {
         properties: { commentId, toolbarStateKey: stateKey, content: { content: `\u200B \u2068Text of ${commentId}\u2069 \u{1F469}\u200D\u{1F4BB} ` } },
-        toolbar: { heartActiveTooltip: tooltip }
+        toolbar: { heartActiveTooltip: tooltip, likeCountNotliked }
       }
     }
   })
@@ -156,7 +164,7 @@ test('reads whether a linked comment or reply is hearted, and by whom, from the 
     frameworkUpdates: {
       entityBatchUpdate: {
         mutations: [
-          comment('thread1', 'state1', '❤ by @Creator.Name'),
+          comment('thread1', 'state1', '❤ by @Creator.Name', '1.2K'),
           state('state1', 'TOOLBAR_HEART_STATE_UNHEARTED'),
           comment('thread1.a', 'state2', '❤ von @Creator.Name'),
           state('state2', 'TOOLBAR_HEART_STATE_HEARTED')
@@ -164,8 +172,12 @@ test('reads whether a linked comment or reply is hearted, and by whom, from the 
       }
     }
   }
-  assert.deepEqual(findCommentHeart(response, 'thread1'), { hearted: false, author: '@Creator.Name', text: 'Text of thread1 \u{1F469}\u200D\u{1F4BB}' })
-  assert.deepEqual(findCommentHeart(response, 'thread1.a'), { hearted: true, author: '@Creator.Name', text: 'Text of thread1.a \u{1F469}\u200D\u{1F4BB}' })
+  assert.deepEqual(findCommentHeart(response, 'thread1'), {
+    hearted: false, author: '@Creator.Name', text: 'Text of thread1 \u{1F469}\u200D\u{1F4BB}', likeCount: '1.2K'
+  })
+  assert.deepEqual(findCommentHeart(response, 'thread1.a'), {
+    hearted: true, author: '@Creator.Name', text: 'Text of thread1.a \u{1F469}\u200D\u{1F4BB}', likeCount: null
+  })
   assert.equal(findCommentHeart(response, 'thread1.b'), null)
   assert.equal(findCommentHeart({}, 'thread1'), null)
 })
@@ -174,19 +186,19 @@ test('announces a heart on an own comment once, but not one it had before hearts
   const [posted] = trackComment([], { ...own, accountId: 'UCme', threadId: 'thread1', commentId: 'thread1', hearted: false }, 1000)
   const hearted = { hearted: true, author: '@Creator', text: 'First' }
   const check = (thread, heart) => checkCommentHearts(thread, new Map(heart ? [['thread1', heart]] : []))
-  assert.deepEqual(check(posted, { ...hearted, hearted: false }), { announce: [], active: false, comments: [{ id: 'thread1', hearted: false }] })
-  assert.deepEqual(check(posted, hearted), { announce: [{ id: 'thread1', heart: hearted }], active: true, comments: [{ id: 'thread1', hearted: true }] })
+  assert.deepEqual(check(posted, { ...hearted, hearted: false }), { announce: [], likes: [], active: false, comments: [{ id: 'thread1', hearted: false }] })
+  assert.deepEqual(check(posted, hearted), { announce: [{ id: 'thread1', heart: hearted }], likes: [], active: true, comments: [{ id: 'thread1', hearted: true }] })
   // Missing from the response, as when it was deleted, it keeps its state.
-  assert.deepEqual(check(posted, null), { announce: [], active: false, comments: [{ id: 'thread1', hearted: false }] })
+  assert.deepEqual(check(posted, null), { announce: [], likes: [], active: false, comments: [{ id: 'thread1', hearted: false }] })
   const announced = { ...posted, comments: [{ id: 'thread1', hearted: true }] }
-  assert.deepEqual(check(announced, { ...hearted, hearted: false }), { announce: [], active: false, comments: [{ id: 'thread1', hearted: true }] })
+  assert.deepEqual(check(announced, { ...hearted, hearted: false }), { announce: [], likes: [], active: false, comments: [{ id: 'thread1', hearted: true }] })
 
   // Saved before hearts were checked
   const { comments: _, ...older } = posted
-  assert.deepEqual(check(older, hearted), { announce: [], active: false, comments: [{ id: 'thread1', hearted: true }] })
+  assert.deepEqual(check(older, hearted), { announce: [], likes: [], active: false, comments: [{ id: 'thread1', hearted: true }] })
   // Others' comments are not announced, but a new heart keeps them watched.
   const others = { ...posted, channelId: 'UCother', accountId: 'UCme' }
-  assert.deepEqual(check(others, hearted), { announce: [], active: true, comments: [{ id: 'thread1', hearted: true }] })
+  assert.deepEqual(check(others, hearted), { announce: [], likes: [], active: true, comments: [{ id: 'thread1', hearted: true }] })
 })
 
 test('announces hearts on each own comment watched together in a thread', () => {
@@ -211,6 +223,34 @@ test('announces hearts on each own comment watched together in a thread', () => 
   // The request for the watched comment covers it, so only the others found nowhere else get one each.
   assert.deepEqual(findCommentsToLink(thread, new Map([['thread1.a', heart('A')]])), [{ id: 'thread1.b', hearted: false }])
   assert.deepEqual(findCommentsToLink({ ...thread, channelId: 'UCother' }, new Map()), [])
+})
+
+test('announces each like milestone of an own comment once, but not likes it had when watched', () => {
+  assert.deepEqual([0, 1, 9, 10, 99, 100, 1200, 10000].map(getLikeMilestone), [0, 1, 1, 10, 10, 100, 1000, 10000])
+  const [posted] = trackComment([], { ...own, accountId: 'UCme', threadId: 'thread1', commentId: 'thread1', hearted: false, likes: 0 }, 1000)
+  const check = (thread, likes) => checkCommentHearts(thread, new Map([['thread1', { hearted: false, author: '', text: 'First', likes }]]))
+  assert.deepEqual(check(posted, 0), { announce: [], likes: [], active: false, comments: [{ id: 'thread1', hearted: false, likes: 0 }] })
+  // A jump past several milestones announces the highest.
+  const liked = check(posted, 12)
+  assert.deepEqual(liked, { announce: [], likes: [{ id: 'thread1', likes: 10, text: 'First' }], active: true, comments: [{ id: 'thread1', hearted: false, likes: 12 }] })
+  const announced = { ...posted, comments: liked.comments }
+  assert.deepEqual(check(announced, 99).likes, [])
+  // Likes taken back and given again do not announce a milestone twice.
+  assert.deepEqual(check(announced, 3).comments, [{ id: 'thread1', hearted: false, likes: 12 }])
+  // An unreadable count keeps what is known.
+  assert.deepEqual(check(announced, null), { announce: [], likes: [], active: false, comments: [{ id: 'thread1', hearted: false, likes: 12 }] })
+
+  // Watched with its likes unknown, the first check only saves them.
+  const [unknown] = trackComment([], { ...own, accountId: 'UCme', threadId: 'thread1', commentId: 'thread1' }, 1000)
+  assert.deepEqual(check(unknown, 500), { announce: [], likes: [], active: false, comments: [{ id: 'thread1', hearted: false, likes: 500 }] })
+  // Others' comments are not announced, but a new milestone keeps them watched.
+  assert.deepEqual(check({ ...posted, channelId: 'UCother' }, 1).likes, [])
+  assert.equal(check({ ...posted, channelId: 'UCother' }, 1).active, true)
+  // Watching it again keeps the likes known.
+  const [again] = trackComment([announced], { ...own, accountId: 'UCme', threadId: 'thread1', commentId: 'thread1' }, 2000)
+  assert.deepEqual(again.comments, [{ id: 'thread1', hearted: false, likes: 12 }])
+  // Saved likes must be valid counts.
+  assert.equal(normalizeTrackedCommentThreads([{ ...announced, comments: [{ id: 'thread1', likes: -1 }] }], 2000).length, 0)
 })
 
 test('checks the hearts of the watched comment and the newest others in a thread', () => {

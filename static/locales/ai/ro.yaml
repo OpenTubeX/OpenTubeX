@@ -2880,7 +2880,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
-    Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
+    Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale sau când unul dintre ele ajunge la 1, 10, 100 sau mai multe aprecieri. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi, aprecieri sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
     Built-in Streams: |
       Modul automat redă majoritatea videoclipurilor prin clientul visionOS al YouTube, care pornește mai repede și acceptă calitatea automată. Transmisiunile live și videoclipurile pe care nu le poate reda folosesc SABR.
       Doar SABR folosește întotdeauna clientul web al YouTube, care pornește mai încet și nu are calitate automată.
@@ -3603,6 +3603,7 @@ YouTube Account:
   Recommendations Failed: "Recomandările dvs. YouTube nu au putut fi încărcate."
   "{author} replied to your comment": "{author} a răspuns la comentariul tău"
   "{author} hearted your comment": "{author} a dat o inimă comentariului tău"
+  Your comment got {count} likes: "Comentariul tău a primit {count} apreciere | Comentariul tău a primit {count} aprecieri | Comentariul tău a primit {count} de aprecieri"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Caută pe Twitch"

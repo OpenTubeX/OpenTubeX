@@ -3375,7 +3375,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
     Invidious Instance Credentials: 'Només cal si la instància demana un nom d''usuari i una contrasenya. Només es desen en aquest dispositiu i només s''envien a aquesta instància.'
-    Reply Notifications: "OpenTubeX comprova si els comentaris que segueixes tenen respostes noves. També t'avisa quan un creador posa un cor a un dels teus comentaris. Un comentari es continua seguint fins que passen 30 dies sense respostes noves, cors ni que l'obris. Es poden seguir fins a 50 comentaris alhora, de manera que, si en segueixes més, deixes de seguir els que fa més temps que estan inactius. Segueix qualsevol comentari amb el botó de la campana que hi ha al costat."
+    Reply Notifications: "OpenTubeX comprova si els comentaris que segueixes tenen respostes noves. També t'avisa quan un creador posa un cor a un dels teus comentaris o quan un d'ells arriba a 1, 10, 100 o més m'agrada. Un comentari es continua seguint fins que passen 30 dies sense respostes noves, cors, m'agrada ni que l'obris. Es poden seguir fins a 50 comentaris alhora, de manera que, si en segueixes més, deixes de seguir els que fa més temps que estan inactius. Segueix qualsevol comentari amb el botó de la campana que hi ha al costat."
     Built-in Streams: |
       Automàtic reprodueix la majoria de vídeos amb el client visionOS de YouTube, que comença més ràpid i admet la qualitat automàtica. Les emissions en directe i els vídeos que no pot reproduir fan servir SABR.
       Només SABR sempre fa servir el client web de YouTube, que comença més lentament i no té qualitat automàtica.
@@ -4196,6 +4196,7 @@ YouTube Account:
   Recommendations Failed: "No s'han pogut carregar les teves recomanacions de YouTube."
   "{author} replied to your comment": "{author} ha respost al vostre comentari"
   "{author} hearted your comment": "{author} ha posat un cor al vostre comentari"
+  Your comment got {count} likes: "El teu comentari ha rebut {count} m'agrada | El teu comentari ha rebut {count} de m'agrada | El teu comentari ha rebut {count} m'agrada"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Cerca a Twitch"

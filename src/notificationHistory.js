@@ -14,6 +14,7 @@ export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'video-removed',
   'comment-reply',
   'comment-heart',
+  'comment-like',
   'download-started',
   'download-completed',
   'download-failed',
@@ -209,9 +210,11 @@ export function getLiveReminderTarget(videoId) {
 export function getUploadTarget(feedType, id, live = false) {
   // Android announces Twitch streams like uploads
   if (feedType === 'twitch') return parseTwitchNotificationId(id)
-  // and replies to watched comments and hearts on the account's, whose ID is `videoId/commentId`
-  if (feedType === 'comment-reply' || feedType === 'comment-heart') {
+  // and replies to watched comments and hearts on the account's, whose ID is `videoId/commentId`,
+  // and its like milestones, whose ID is `videoId/commentId/likes`
+  if (feedType === 'comment-reply' || feedType === 'comment-heart' || feedType === 'comment-like') {
     const [videoId, commentId, ...rest] = typeof id === 'string' ? id.split('/') : []
+    if (feedType === 'comment-like') return rest.length === 1 ? getCommentNotificationTarget(feedType, videoId, commentId, rest[0]) : null
     return rest.length === 0 ? getCommentNotificationTarget(feedType, videoId, commentId) : null
   }
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) return null

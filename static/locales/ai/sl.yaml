@@ -3312,7 +3312,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Vsak prevod je zahteva za YouTube. Samodejno prevajanje pošlje veliko več zahtev, zato je bolj verjetno, da bo YouTube začasno omejil zahteve z vaše povezave."
     Invidious Instance Credentials: 'Potrebno le, če primerek zahteva uporabniško ime in geslo. Shranjena sta samo v tej napravi in poslana samo temu primerku.'
-    Reply Notifications: "OpenTubeX preverja, ali so na komentarje, ki jih spremljate, prispeli novi odgovori. Obvesti vas tudi, ko ustvarjalec da srček kateremu od vaših komentarjev. Komentar ostane spremljan, dokler ne mine 30 dni brez novih odgovorov, srčkov ali vašega odpiranja. Hkrati lahko spremljate do 50 komentarjev, zato se ob spremljanju novih preneha spremljanje tistih, ki so najdlje neaktivni. Kateri koli komentar spremljajte z gumbom z zvoncem poleg njega."
+    Reply Notifications: "OpenTubeX preverja, ali so na komentarje, ki jih spremljate, prispeli novi odgovori. Obvesti vas tudi, ko ustvarjalec da srček kateremu od vaših komentarjev ali ko kateri od njih doseže 1, 10, 100 ali več všečkov. Komentar ostane spremljan, dokler ne mine 30 dni brez novih odgovorov, srčkov, všečkov ali vašega odpiranja. Hkrati lahko spremljate do 50 komentarjev, zato se ob spremljanju novih preneha spremljanje tistih, ki so najdlje neaktivni. Kateri koli komentar spremljajte z gumbom z zvoncem poleg njega."
     Built-in Streams: |
       Samodejni način predvaja večino videoposnetkov prek YouTubovega odjemalca visionOS, ki se zažene hitreje in podpira samodejno kakovost. Prenosi v živo in videoposnetki, ki jih ne more predvajati, uporabljajo SABR.
       Samo SABR vedno uporablja YouTubov spletni odjemalec, ki se zažene počasneje in nima samodejne kakovosti.
@@ -4131,6 +4131,7 @@ YouTube Account:
   Recommendations Failed: "Vaših priporočil YouTube ni bilo mogoče naložiti."
   "{author} replied to your comment": "{author} je odgovoril(-a) na vaš komentar"
   "{author} hearted your comment": "{author} je vašemu komentarju dal(-a) srček"
+  Your comment got {count} likes: "Vaš komentar je prejel {count} všeček | Vaš komentar je prejel {count} všečka | Vaš komentar je prejel {count} všečke | Vaš komentar je prejel {count} všečkov"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Iskanje po Twitchu"

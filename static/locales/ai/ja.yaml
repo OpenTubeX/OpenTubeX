@@ -2825,7 +2825,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "翻訳のたびに YouTube へリクエストが送信されます。自動で翻訳するとリクエストが大幅に増えるため、YouTube がお使いの接続からのリクエストを一時的に制限する可能性が高くなります。"
     Invidious Instance Credentials: 'インスタンスがユーザー名とパスワードを求める場合にのみ必要です。この端末にのみ保存され、このインスタンスにのみ送信されます。'
-    Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときにもお知らせします。新しい返信やハートがなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
+    Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときや、コメントの高評価が 1、10、100 件以上に達したときにもお知らせします。新しい返信、ハート、高評価がなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
     Built-in Streams: |
       自動では、ほとんどの動画を YouTube の visionOS クライアントで再生します。起動が速く、自動画質に対応しています。ライブ配信や再生できない動画には SABR を使用します。
       SABR のみでは、常に YouTube のウェブクライアントを使用します。起動が遅く、自動画質はありません。
@@ -3545,6 +3545,7 @@ YouTube Account:
   Playlist Update Failed: "YouTube で {playlistName} を更新できませんでした: {error}"
   "{author} replied to your comment": "{author} さんがあなたのコメントに返信しました"
   "{author} hearted your comment": "{author} さんがあなたのコメントにハートを付けました"
+  Your comment got {count} likes: "あなたのコメントの高評価が {count} 件になりました"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch を検索"

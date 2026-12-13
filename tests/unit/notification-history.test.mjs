@@ -76,6 +76,8 @@ test('entries lead to the uploaded item or the download', () => {
   assert.deepEqual(getUploadTarget('comment-reply', 'abc/thread1.reply1'), { kind: 'comment-reply', path: '/watch/abc', query: { commentId: 'thread1.reply1' } })
   assert.equal(getUploadTarget('comment-reply', 'abc/thread1.reply1/x'), null)
   assert.deepEqual(getUploadTarget('comment-heart', 'abc/thread1'), { kind: 'comment-heart', path: '/watch/abc', query: { commentId: 'thread1' } })
+  assert.deepEqual(getUploadTarget('comment-like', 'abc/thread1/100'), { kind: 'comment-like', path: '/watch/abc', query: { commentId: 'thread1', likes: '100' } })
+  assert.equal(getUploadTarget('comment-like', 'abc/thread1'), null)
   assert.equal(getUploadTarget('videos', '../settings'), null)
   assert.equal(getUploadTarget('videos', undefined), null)
 

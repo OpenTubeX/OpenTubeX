@@ -3247,7 +3247,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Kiekvienas vertimas yra užklausa į YouTube. Automatinis vertimas siunčia daug daugiau užklausų, todėl labiau tikėtina, kad YouTube laikinai apribos užklausas iš jūsų ryšio."
     Invidious Instance Credentials: 'Reikia tik tada, jei egzempliorius prašo naudotojo vardo ir slaptažodžio. Jie saugomi tik šiame įrenginyje ir siunčiami tik šiam egzemplioriui.'
-    Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
+    Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų arba kai kuris nors iš jų pasiekia 1, 10, 100 ar daugiau patiktukų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių, patiktukų ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
     Built-in Streams: |
       Automatinis režimas daugumą vaizdo įrašų leidžia per YouTube visionOS klientą, kuris paleidžia greičiau ir palaiko automatinę kokybę. Tiesioginės transliacijos ir vaizdo įrašai, kurių jis negali paleisti, naudoja SABR.
       Tik SABR visada naudoja YouTube žiniatinklio klientą, kuris paleidžia lėčiau ir neturi automatinės kokybės.
@@ -4048,6 +4048,7 @@ YouTube Account:
   Playlist Update Failed: "Nepavyko atnaujinti {playlistName} YouTube: {error}"
   "{author} replied to your comment": "{author} atsakė į jūsų komentarą"
   "{author} hearted your comment": "{author} uždėjo širdelę jūsų komentarui"
+  Your comment got {count} likes: "Jūsų komentaras gavo {count} patiktuką | Jūsų komentaras gavo {count} patiktukus | Jūsų komentaras gavo {count} patiktukų"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Ieškoti Twitch"

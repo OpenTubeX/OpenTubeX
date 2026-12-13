@@ -51,9 +51,10 @@ final class UploadNotifications {
     static final String EXTRA_ID = "org.opentubex.app.extra.UPLOAD_ID";
     static final String EXTRA_LIVE = "org.opentubex.app.extra.UPLOAD_LIVE";
     static final String ACTION_QUEUED = "org.opentubex.app.action.UPLOAD_NOTIFICATIONS_QUEUED";
-    // Replies to watched comments and hearts on the account's, which the renderer finds
+    // Replies to watched comments, and hearts and like milestones on the account's, which the renderer finds
     static final String REPLY_FEED_TYPE = "comment-reply";
     static final String HEART_FEED_TYPE = "comment-heart";
+    static final String LIKE_FEED_TYPE = "comment-like";
     // Matches the in-app notification history limit.
     private static final int SHOWN_LIMIT = 100;
     private static final long[] THUMBNAIL_RETRY_DELAYS_MILLIS = { 2000, 5000 };
@@ -174,7 +175,9 @@ final class UploadNotifications {
      * is queued until the app adds it to its notification history. Also used for
      * Twitch streams, whose `feedType` is `twitch` and whose ID is `login/streamId`,
      * and for comment replies and hearts, whose `feedType` is `comment-reply` or
-     * `comment-heart` and whose ID is `videoId/commentId`, or `postId/commentId`.
+     * `comment-heart` and whose ID is `videoId/commentId`, or `postId/commentId`,
+     * and like milestones, whose `feedType` is `comment-like` and whose ID ends
+     * with `/likes`.
      */
     static synchronized void deliver(Context context, String feedType, String id, boolean live, String title,
         String body, String thumbnail, boolean history, boolean silent) {
@@ -338,7 +341,7 @@ final class UploadNotifications {
 
     /** Whether notifications of a feed type are about watched comments. */
     static boolean isCommentFeedType(String feedType) {
-        return REPLY_FEED_TYPE.equals(feedType) || HEART_FEED_TYPE.equals(feedType);
+        return REPLY_FEED_TYPE.equals(feedType) || HEART_FEED_TYPE.equals(feedType) || LIKE_FEED_TYPE.equals(feedType);
     }
 
     /** Removes the notifications of uploads the user read or removed in the app. */
@@ -631,8 +634,8 @@ final class UploadNotifications {
      * the broadcasts of a channel share its address.
      */
     private static int notificationId(String feedType, String id) {
-        // A heart and a reply could lead to the same comment.
-        return (feedType.equals("twitch") || feedType.equals(HEART_FEED_TYPE)
+        // A heart, a reply, and like milestones could lead to the same comment.
+        return (feedType.equals("twitch") || feedType.equals(HEART_FEED_TYPE) || feedType.equals(LIKE_FEED_TYPE)
             ? feedType + ":" + id : url(feedType, id)).hashCode();
     }
 
@@ -641,11 +644,14 @@ final class UploadNotifications {
         if (feedType.equals("twitch")) return "https://www.twitch.tv/" + Uri.encode(id.substring(0, Math.max(0, id.indexOf('/'))));
         // Replies and hearts lead to their video or post with the comment highlighted, and their ID is
         // `videoId/commentId`, or `postId/commentId`. Post IDs start with Ug and are longer than the
-        // 11 characters of video IDs, like getCommentNotificationTarget tells them apart.
+        // 11 characters of video IDs, like getCommentNotificationTarget tells them apart. Like
+        // milestones end with `/likes`, which the link leaves out.
         if (isCommentFeedType(feedType)) {
             int separator = Math.max(0, id.indexOf('/'));
             String pageId = id.substring(0, separator);
-            String commentId = Uri.encode(id.substring(Math.min(id.length(), separator + 1)));
+            String comment = id.substring(Math.min(id.length(), separator + 1));
+            if (feedType.equals(LIKE_FEED_TYPE) && comment.indexOf('/') != -1) comment = comment.substring(0, comment.indexOf('/'));
+            String commentId = Uri.encode(comment);
             return pageId.startsWith("Ug") && pageId.length() >= 22
                 ? "https://www.youtube.com/post/" + Uri.encode(pageId) + "?lc=" + commentId
                 : "https://www.youtube.com/watch?v=" + Uri.encode(pageId) + "&lc=" + commentId;

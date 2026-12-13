@@ -3985,7 +3985,7 @@ Tooltips:
     Earn Channel Points: "Reports the livestream you watch to Twitch every minute, except in incognito tabs, to earn channel points, keep streaks, and claim bonuses."
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
-    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
+    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when one of yours gets a creator's heart or reaches 1, 10, 100, or more likes. A comment stays watched until 30 days pass without new replies, hearts, likes, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Preferred Video Codec: |
       Auto prefers codecs that your device can decode in hardware.
       AV1: the best quality for the least data, but not every video has it. Without hardware decoding, it can drain the battery or drop frames.
@@ -4821,6 +4821,7 @@ YouTube Account:
   Reply Posted: "Reply posted"
   "{author} replied to your comment": "{author} replied to your comment"
   "{author} hearted your comment": "{author} hearted your comment"
+  Your comment got {count} likes: "Your comment got {count} like | Your comment got {count} likes"
   Comment Failed: "Could not post the comment: {error}"
   Delete Comment: "Delete comment"
   Delete Comment Confirmation: "Delete your comment from YouTube?"

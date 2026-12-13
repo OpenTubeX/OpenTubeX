@@ -1344,9 +1344,10 @@ export default {
     mergeDismissals: (dismissals) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_DISMISSALS_MERGE, dismissals),
 
     /**
-     * Announces a reply to a watched comment, or a heart on the account's.
-     * @param {{ kind: 'comment-reply' | 'comment-heart', videoId: string, commentId: string, title: string, body: string, thumbnail?: string }} notification
-     *   `videoId` is the video's or the post's ID, and `commentId` the reply's, or the hearted comment's
+     * Announces a reply to a watched comment, or a heart or like milestone on the account's.
+     * @param {{ kind: 'comment-reply' | 'comment-heart' | 'comment-like', videoId: string, commentId: string, likes?: string, title: string, body: string, thumbnail?: string }} notification
+     *   `videoId` is the video's or the post's ID, `commentId` the reply's, or the hearted or liked comment's,
+     *   and `likes` the milestone of a like notification
      */
     notifyComment: (notification) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_COMMENT, notification),
 
