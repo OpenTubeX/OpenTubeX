@@ -372,6 +372,18 @@ test.describe('overlay scrollbars', () => {
     await expect.poll(() => textarea.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
 
+    // Its contained boundary keeps the input from the page.
+    await textarea.evaluate((element) => {
+      element.style.overscrollBehavior = 'contain'
+      element.scrollTop = element.scrollHeight
+      window.addEventListener('wheel', (event) => {
+        window.__containedWheelPrevented = event.defaultPrevented
+      }, { once: true })
+    })
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => page.evaluate(() => window.__containedWheelPrevented)).toBe(false)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
     await page.mouse.move(800, 400)
     await page.mouse.wheel(0, 120)
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(240)

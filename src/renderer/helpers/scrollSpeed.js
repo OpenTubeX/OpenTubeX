@@ -173,6 +173,7 @@ export function addScrollSpeedHandler(element, getScrollSpeed, { smoothScrolling
     const pending = animation.isActive(wheel.axis)
     const smooth = pending || Math.abs(pixels) >= MIN_ANIMATED_WHEEL_DELTA
     if (hasNativeScrollerBetween(event.target, element, wheel.axis, wheel.delta)) {
+      animation.stop()
       return
     }
 
@@ -266,8 +267,8 @@ function stopAnimationsForKey(event) {
 
 /**
  * Whether a scroller without this handler, such as a text area, sits between
- * the wheel's target and the element and can still scroll that way. The
- * browser scrolls it natively.
+ * the wheel's target and the element and can still scroll that way, or
+ * contains its overscroll. The browser handles the input natively.
  *
  * @param {EventTarget | null} target
  * @param {HTMLElement} element
@@ -292,7 +293,8 @@ function hasNativeScrollerBetween(target, element, axis, delta) {
     const position = Math.abs(axis === 'x' ? node.scrollLeft : node.scrollTop)
     // Right-to-left offsets are negative, so they grow away from the start.
     const forward = axis === 'x' && style.direction === 'rtl' ? delta < 0 : delta > 0
-    if (forward ? position < range - 1 : position > 1) return true
+    // At a contained boundary, the browser keeps the input from its parents.
+    if ((forward ? position < range - 1 : position > 1) || hasContainedOverscroll(style, axis)) return true
   }
   return false
 }
