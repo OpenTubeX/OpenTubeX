@@ -1,0 +1,33 @@
+#!/bin/sh
+# AppRun sources this hook after 05-fix-namespaces.hook, which offers to lift
+# Ubuntu's user namespace restriction.
+#
+# Chromium's sandbox needs unprivileged user namespaces. Without them, it falls
+# back to the setuid chrome-sandbox helper, which cannot work in an AppImage
+# (its mount is nosuid and the helper is not owned by root), and aborts at
+# launch. Start without the sandbox instead, as --no-sandbox would.
+# src/main/index.js removes the variable again so the programs OpenTubeX starts
+# do not inherit it.
+
+_opentubex_userns_blocked() {
+	# Ubuntu 23.10+ lets unconfined programs create a user namespace, but not
+	# the nested one Chromium's sandbox needs. Ubuntu may confine unshare itself
+	# with a profile that allows more, so its result below would not apply.
+	_restrict=
+	_label=
+	read -r _restrict 2>/dev/null < /proc/sys/kernel/apparmor_restrict_unprivileged_userns || :
+	read -r _label 2>/dev/null < /proc/self/attr/apparmor/current \
+		|| read -r _label 2>/dev/null < /proc/self/attr/current || :
+	if [ "$_restrict" = 1 ] && [ "$_label" = unconfined ]; then
+		return 0
+	fi
+
+	# Elsewhere, try what Chromium does: a user namespace inside another one.
+	command -v unshare >/dev/null 2>&1 || return 1
+	! unshare --user --map-root-user unshare --user true >/dev/null 2>&1
+}
+
+if [ -z "$ELECTRON_DISABLE_SANDBOX" ] && _opentubex_userns_blocked; then
+	>&2 echo 'OpenTubeX: This system blocks the unprivileged user namespaces that the Chromium sandbox needs, so OpenTubeX runs without it. Allow them, or install the .deb, .rpm, or Flatpak package, to keep the sandbox.'
+	export ELECTRON_DISABLE_SANDBOX=1
+fi

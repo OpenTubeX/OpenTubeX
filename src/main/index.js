@@ -718,6 +718,10 @@ function runApp() {
 
   // disable electron warning
   process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true'
+  // The AppImage sets this where the system blocks the Chromium sandbox
+  // (_scripts/linux/appimage-sandbox.hook). Keep other Electron apps that
+  // OpenTubeX starts, such as through links, from running without theirs.
+  delete process.env.ELECTRON_DISABLE_SANDBOX
   const isDebug = process.argv.includes('--debug')
 
   let mainWindow

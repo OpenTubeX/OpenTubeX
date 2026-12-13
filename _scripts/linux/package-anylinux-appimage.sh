@@ -101,5 +101,8 @@ export STARTUPWMCLASS=opentubex
 export MAIN_BIN=opentubex
 
 quick-sharun ./AppDir/bin/*
+# AppRun sources the hooks in AppDir/bin in name order, so this one runs after
+# 05-fix-namespaces.hook
+cp -v "$(dirname "$0")"/appimage-sandbox.hook ./AppDir/bin/06-sandbox.hook
 quick-sharun --make-appimage
 
