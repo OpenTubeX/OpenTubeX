@@ -36,8 +36,10 @@
                 :aria-describedby="statusId"
                 @keydown.down.prevent="moveSelection(1)"
                 @keydown.up.prevent="moveSelection(-1)"
-                @keydown.home.prevent="selectBoundary(0)"
-                @keydown.end.prevent="selectBoundary(displayedCommands.length - 1)"
+                @keydown.page-down.prevent="moveSelectionByPage(1)"
+                @keydown.page-up.prevent="moveSelectionByPage(-1)"
+                @keydown.home="selectBoundaryByKey($event, 0)"
+                @keydown.end="selectBoundaryByKey($event, displayedCommands.length - 1)"
                 @keydown.enter.prevent="runSelectedCommand"
               >
             </label>
@@ -520,11 +522,36 @@ function moveSelection(direction) {
   revealSelection()
 }
 
+/**
+ * Moves the selection by about as many results as fit in the list, without
+ * wrapping around.
+ * @param {-1 | 1} direction
+ */
+function moveSelectionByPage(direction) {
+  const length = displayedCommands.value.length
+  if (length === 0) return
+  const rows = Math.max(1, Math.floor((resultsRef.value?.clientHeight ?? 0) / rowExtent.value) - 1)
+  selectedIndex.value = Math.max(0, Math.min(length - 1, selectedIndex.value + direction * rows))
+  revealSelection()
+}
+
 function selectBoundary(index) {
   if (displayedCommands.value.length === 0) return
   selectedIndex.value = index
   // Even when already selected, it can be scrolled away
   revealSelection()
+}
+
+/**
+ * Home and End move the cursor in the search field, and with Ctrl (or
+ * Command) select the first or last result.
+ * @param {KeyboardEvent} event
+ * @param {number} index
+ */
+function selectBoundaryByKey(event, index) {
+  if (!event.ctrlKey && !event.metaKey) return
+  event.preventDefault()
+  selectBoundary(index)
 }
 
 function selectCommand(command) {
