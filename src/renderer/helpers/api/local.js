@@ -1122,7 +1122,7 @@ function rememberVisionOsStreams(videoId, request) {
 function getVisionOsStreams(videoId, previewSignal) {
   const cache = visionOsStreamsCache
   const cached = cache.get(videoId)
-  if (cached && Date.now() - cached.startedAt < VISIONOS_STREAMS_REUSE_MS && isVisionOsStreamsEnabled()) {
+  if (cached && Date.now() - cached.startedAt < VISIONOS_STREAMS_REUSE_MS && isVisionOsStreamsEnabled(videoId)) {
     return cached.request
   }
   if (previewSignal) {
@@ -1147,7 +1147,7 @@ function getVisionOsStreams(videoId, previewSignal) {
  * @param {AbortSignal} signal
  */
 export async function getLocalPreviewFormats(videoId, signal) {
-  if (!process.env.SUPPORTS_LOCAL_API || !isVisionOsStreamsEnabled()) return []
+  if (!process.env.SUPPORTS_LOCAL_API || !isVisionOsStreamsEnabled(videoId)) return []
   const streams = await getVisionOsStreams(videoId, signal)
   return streams?.data.streamingData.adaptiveFormats ?? []
 }
@@ -1170,10 +1170,11 @@ function getVisionOsStreamsData({ data, receivedAt }) {
 /**
  * Whether playback loads of the built-in engine try the visionOS streams. They
  * lack the SABR and legacy formats that the user may have chosen instead.
+ * @param {string} [videoId] also checks whether googlevideo refused this video's streams
  */
-function wantsVisionOsStreams() {
+function wantsVisionOsStreams(videoId) {
   return store.getters.getBuiltInStreams !== 'sabr' && store.getters.getDefaultVideoFormat !== 'legacy' &&
-    isVisionOsStreamsEnabled()
+    isVisionOsStreamsEnabled(videoId)
 }
 
 /**
@@ -1297,7 +1298,7 @@ export function prefetchLocalVideoStreams(videoId, { warmConnection = true, star
   if (warmConnection) setMediaIntent(videoId)
   else mediaUpcomingVideoId = videoId
   if (!process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
-    (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
+    (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams(videoId)) return
   const request = getVisionOsStreams(videoId)
   request.then(streams => {
     if (!streams) return
@@ -1692,7 +1693,7 @@ async function refreshVisionOsVideoInfo(id, cpn) {
   // Before the request, so a video opened meanwhile takes the intent over
   setMediaIntent(id)
   const cache = visionOsStreamsCache
-  const streams = isVisionOsStreamsEnabled() ? await requestVisionOsStreams(id) : null
+  const streams = isVisionOsStreamsEnabled(id) ? await requestVisionOsStreams(id) : null
   if (cache !== visionOsStreamsCache) return null
   const refreshed = streams && new YT.VideoInfo([{ data: streams.data }], streams.session.actions, cpn)
   if (!refreshed || !(refreshed.streaming_data?.expires > new Date())) {
@@ -1828,7 +1829,7 @@ export async function getLocalVideoInfo(id, options = {}) {
   // Playback loads take their streams from visionOS while the metadata loads,
   // unless the user chose SABR or the legacy formats, which visionOS lacks.
   // SABR reloads stay with the WEB streams that requested them.
-  const canTryVisionOs = lateWatchNext && !reloadPlaybackContext && wantsVisionOsStreams() && shouldGeneratePoToken()
+  const canTryVisionOs = lateWatchNext && !reloadPlaybackContext && wantsVisionOsStreams(id) && shouldGeneratePoToken()
   const visionOsStreamsRequest = canTryVisionOs
     ? getVisionOsStreams(id)
     : Promise.resolve(null)

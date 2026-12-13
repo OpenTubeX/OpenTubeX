@@ -123,7 +123,7 @@ import {
 } from '../../helpers/api/local'
 import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
 import { clearMediaPrefixCache } from '../../helpers/player/mediaPrefixCache'
-import { disableVisionOsStreams, isVisionOsStreamUrl } from '../../helpers/api/visionos-streams'
+import { isVisionOsStreamUrl, recordVisionOsStreamsRefusal } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
 import {
   getCachedPreferredVideoTitle,
@@ -7829,10 +7829,13 @@ export default defineComponent({
                 // for other clients, so the reload below uses the WEB streams.
                 // Expired streams say nothing about that, so they reload from visionOS.
                 if (!streamsExpired) {
-                  disableVisionOsStreams('googlevideo refused a visionOS stream with HTTP 403')
-                  clearMediaPrefixCache()
-                  // Cached Shorts would reload with the same streams
-                  this.shortsPlaybackCache.clearEntries()
+                  if (recordVisionOsStreamsRefusal(this.videoId, 'googlevideo refused fresh visionOS streams with HTTP 403')) {
+                    clearMediaPrefixCache()
+                    // Cached Shorts would reload with the same streams
+                    this.shortsPlaybackCache.clearEntries()
+                  } else {
+                    this.shortsPlaybackCache.delete(this.getShortsExtractionKey(this.videoId, 'local'))
+                  }
                 }
               }
 
