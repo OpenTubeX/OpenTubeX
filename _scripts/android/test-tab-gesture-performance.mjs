@@ -42,12 +42,13 @@ try {
     window.tabGestureSavedState = {
       tabs: {
         ...store.state.tabs,
-        currentWatchTimestamps: { ...store.state.tabs.currentWatchTimestamps },
         videoZoomByTabId: { ...store.state.tabs.videoZoomByTabId },
         lightsOffByTabId: { ...store.state.tabs.lightsOffByTabId },
         musicModeByTabId: { ...store.state.tabs.musicModeByTabId },
         skipSilenceByTabId: { ...store.state.tabs.skipSilenceByTabId },
       },
+      // Playback positions live outside the state, and seeding the tabs drops the others' positions
+      watchTimestamps: store.state.tabs.tabs.map(tab => [tab.id, store.getters.getWatchTimestamp(tab.id)]),
       layout: store.state.settings.capacitorLayoutMode,
       enabled: store.state.settings.enableMobileTabs,
       uiScale: store.state.settings.uiScale,
@@ -255,6 +256,7 @@ try {
           // Let the budget callback and its delayed persistence settle on the test session.
           await new Promise(resolve => setTimeout(resolve, 1250))
           store.state.tabs = saved.tabs
+          for (const [tabId, value] of saved.watchTimestamps) store.commit('setCurrentWatchTimestamp', { tabId, value })
           store.state.settings.capacitorLayoutMode = saved.layout
           store.state.settings.enableMobileTabs = saved.enabled
           store.state.settings.uiScale = saved.uiScale

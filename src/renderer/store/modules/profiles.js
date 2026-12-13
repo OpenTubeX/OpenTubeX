@@ -12,6 +12,14 @@ import { withProfileSettingsLock } from './settings'
 import { settleScopedActions } from '../../helpers/dataScopeActions'
 import { trackDataScopeLoad } from '../../helpers/sync-data-scope.js'
 
+/**
+ * A profile's subscriptions without a reactive proxy per channel. Mutations
+ * replace the list instead of editing it, so reading the property tracks it.
+ * @param {{ subscriptions: object[] }} profile
+ */
+// Unit tests run this module without Vue
+const subscriptionsOf = profile => typeof toRaw === 'function' ? toRaw(profile.subscriptions) : profile.subscriptions
+
 const state = {
   profileList: [{
     _id: MAIN_PROFILE_ID,
@@ -108,10 +116,10 @@ const getters = {
    */
   getAllRootSubscriptions: (state) => {
     const roots = state.profileList.filter((profile, index) => index === 0 || profile.separate === true)
-    if (roots.length === 1) return roots[0].subscriptions
+    if (roots.length === 1) return subscriptionsOf(roots[0])
     const channels = new Map()
     for (const profile of roots) {
-      for (const channel of profile.subscriptions) {
+      for (const channel of subscriptionsOf(profile)) {
         const known = channels.get(channel.id)
         channels.set(channel.id, known === undefined ? channel : mergeRootChannelSettings(known, channel))
       }
@@ -125,12 +133,12 @@ const getters = {
   },
 
   getSubscribedChannelIdSet: (state, getters) => {
-    return getters.getSubscriptionRootProfile.subscriptions.reduce((set, channel) => set.add(channel.id), new Set())
+    return new Set(subscriptionsOf(getters.getSubscriptionRootProfile).map(channel => channel.id))
   },
 
   /** Lets every subscribe button answer membership without scanning the active profile */
   getActiveSubscribedChannelIdSet: (state, getters) => {
-    return getters.getActiveProfile.subscriptions.reduce((set, channel) => set.add(channel.id), new Set())
+    return new Set(subscriptionsOf(getters.getActiveProfile).map(channel => channel.id))
   },
 
   /**
@@ -141,13 +149,13 @@ const getters = {
   getDataScopeSubscribedChannelIdSets: (state, getters) => {
     return new Map(getters.getDataScopeProfiles.map(profile => [
       profile._id,
-      profile.subscriptions.reduce((set, channel) => set.add(channel.id), new Set())
+      new Set(subscriptionsOf(profile).map(channel => channel.id))
     ]))
   },
 
   /** Cached subscription details, so channel ids can be resolved to names without a network request */
   getSubscribedChannelsById: (state, getters) => {
-    return new Map(getters.getSubscriptionRootProfile.subscriptions.map((channel) => [channel.id, channel]))
+    return new Map(subscriptionsOf(getters.getSubscriptionRootProfile).map((channel) => [channel.id, channel]))
   },
 
   /** Channels whose members-only videos are shown, which also requires authenticated playback */
@@ -156,7 +164,7 @@ const getters = {
 
     // Channel settings are kept in sync across the profiles that share
     // subscriptions, so their root profile has them all
-    return new Set(getters.getSubscriptionRootProfile.subscriptions
+    return new Set(subscriptionsOf(getters.getSubscriptionRootProfile)
       .filter(channel => channel.showMembersOnly === true)
       .map(channel => channel.id))
   },
@@ -589,8 +597,10 @@ const mutations = {
       const profile = state.profileList.find(profile => profile._id === id)
       if (!profile) { continue }
 
-      if (!profile.subscriptions.some(subscription => subscription.id === channel.id)) {
-        profile.subscriptions.push(channel)
+      const subscriptions = subscriptionsOf(profile)
+      if (!subscriptions.some(subscription => subscription.id === channel.id)) {
+        // A new list, see `subscriptionsOf`
+        profile.subscriptions = [...subscriptions, typeof toRaw === 'function' ? toRaw(channel) : channel]
       }
     }
   },
@@ -621,7 +631,7 @@ const mutations = {
       const profile = state.profileList.find(profile => profile._id === id)
       if (!profile) continue
 
-      profile.subscriptions = profile.subscriptions.map(subscription => {
+      profile.subscriptions = subscriptionsOf(profile).map(subscription => {
         const update = updatesById.get(subscription.id)
         if (update) {
           return getChannelWithUpdatedSettings(subscription, update.settings, update.updatedAt, true)

@@ -89,6 +89,7 @@ import { useSubscriptionEntryVersion } from '../../composables/useSubscriptionEn
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
 import {
   applySubscriptionVideoLimit,
   filterMembersOnlySubscriptionVideos,
@@ -335,14 +336,19 @@ const filteredVideoList = computed(() => {
   }
 
   // Subscription feeds intentionally ignore the general hidden-channel list.
-  // Active metadata filters must track in-place cache edits before pagination.
-  // Keep the unfiltered scan raw so large feeds avoid unnecessary tracking.
-  const trackMetadata = hideLiveStreams.value || hideUpcomingPremieres.value || forbiddenTitles.value.length > 0
-  videoList = videoList.filter(video => !isVideoHiddenByPreferences(trackMetadata ? reactive(video) : video, {
-    hideLiveStreams: hideLiveStreams.value,
-    hideUpcomingPremieres: hideUpcomingPremieres.value,
-    forbiddenTitles: forbiddenTitles.value
-  }))
+  // In-place edits of cached metadata, such as Shorts titles from the channel
+  // page, bump `channelMetadataVersion`, so the filters track that instead of
+  // wrapping every cached entry in a reactive proxy.
+  if (hideLiveStreams.value || hideUpcomingPremieres.value || forbiddenTitles.value.length > 0) {
+    store.state.subscriptionCache.channelMetadataVersion // eslint-disable-line no-unused-expressions
+    const filterPreferences = {
+      hideLiveStreams: hideLiveStreams.value,
+      hideUpcomingPremieres: hideUpcomingPremieres.value,
+      forbiddenTitles: forbiddenTitles.value,
+      now: Date.now()
+    }
+    videoList = videoList.filter(video => !isVideoHiddenByPreferences(video, filterPreferences))
+  }
 
   // The New feed already leaves out watched entries, and rebuilds its refresh
   // snapshot when history changes. Looking each entry up again here tracked
@@ -371,12 +377,21 @@ const filteredVideoList = computed(() => {
 })
 
 const hasNewContent = computed(() => {
-  // The entries' seen state changes in place, outside this computed's tracking.
+  // The entries' seen state changes in place, outside this computed's tracking,
+  // and the feeds other than New show raw cache entries without the seen marks.
   subscriptionEntryVersion.value // eslint-disable-line no-unused-expressions
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(historyCacheById.value)
+  // Every merge replaces the marks object, so this tracks one dependency
+  // instead of one per entry of the feed.
+  const seenMarks = props.isCommunity
+    ? store.getters.getSubscriptionSeenPosts
+    : store.getters.getSubscriptionSeenVideos
+  const seenById = toRaw(seenMarks.byId)
+  const scope = store.getters.getActiveDataScope
+  const idKey = props.isCommunity ? 'postId' : 'videoId'
   return filteredVideoList.value.some(entry => {
-    return entry.isNewInSubscriptionFeed === true &&
+    return isSubscriptionEntryNew(entry, seenById, scope, idKey) &&
       (entry.videoId == null || !isHistoryEntryWatched(historyCache[entry.videoId]))
   })
 })

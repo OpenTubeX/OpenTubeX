@@ -612,11 +612,12 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
 import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
+import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
-import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, ref, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -1191,7 +1192,7 @@ const extraThumbnailActionButton = computed(() => {
       if (showMarkAsSeen.value) {
         return { title: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'] }
       }
-      return inSubscriptions.value && props.data.isNewInSubscriptionFeed === false
+      return isEntrySeenInSubscriptionFeed.value
         ? { title: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: () => handleOptionsClick('markAsUnseen') }
         : null
     case 'copyYoutube':
@@ -1331,7 +1332,7 @@ const videoMenuOptions = computed(() => {
           icon: ['fas', 'check']
         }]
       : [],
-    ...inSubscriptions.value && props.data.isNewInSubscriptionFeed === false
+    ...isEntrySeenInSubscriptionFeed.value
       ? [{
           label: t('Subscriptions.Mark As Unseen'),
           value: 'markAsUnseen',
@@ -2194,15 +2195,30 @@ const saveVideoHistoryWithLastViewedPlaylist = computed(() => store.getters.getS
 /** @type {import('vue').ComputedRef<boolean>} */
 const showDistractionFreeTitles = computed(() => store.getters.getShowDistractionFreeTitles)
 
+// Subscription feeds other than New show cached entries without their seen
+// marks, so each card looks up its own mark.
+const isEntryNewInSubscriptionFeed = computed(() => {
+  if (!inSubscriptions.value) return props.data.isNewInSubscriptionFeed === true
+  return isSubscriptionEntryNew(
+    props.data,
+    store.getters.getSubscriptionSeenVideosById,
+    store.getters.getActiveDataScope,
+    'videoId'
+  )
+})
+// Items without a feed state, such as those of RSS feeds, are neither.
+const isEntrySeenInSubscriptionFeed = computed(() => inSubscriptions.value &&
+  typeof props.data.isNewInSubscriptionFeed === 'boolean' && !isEntryNewInSubscriptionFeed.value)
+
 const showNewSubscriptionFeedIndicator = computed(() => {
   return store.getters.getShowNewSubscriptionFeedIndicators &&
-    props.data.isNewInSubscriptionFeed === true &&
+    isEntryNewInSubscriptionFeed.value &&
     props.data.hideNewSubscriptionFeedIndicator !== true &&
     !isHistoryEntryWatched(historyEntry.value)
 })
 
 const showMarkAsSeen = computed(() => {
-  return props.data.isNewInSubscriptionFeed === true &&
+  return isEntryNewInSubscriptionFeed.value &&
     (props.data.isInNewSubscriptionFeed === true || showNewSubscriptionFeedIndicator.value)
 })
 
@@ -2546,7 +2562,7 @@ function toggleDeArrow() {
 }
 
 function markSubscriptionVideoAsSeen() {
-  if (props.data.isNewInSubscriptionFeed === true && id.value) {
+  if (isEntryNewInSubscriptionFeed.value && id.value) {
     store.dispatch('markSubscriptionVideoAsSeen', id.value)
   }
 }
@@ -2559,7 +2575,7 @@ function markSubscriptionVideoAsSeen() {
  */
 function captureSubscriptionSeenMark() {
   const videoId = id.value
-  const marks = props.data.isNewInSubscriptionFeed === true && !!videoId && !isIncognitoTab.value
+  const marks = isEntryNewInSubscriptionFeed.value && !!videoId && !isIncognitoTab.value
   return () => {
     if (marks) store.dispatch('markSubscriptionVideoAsSeen', videoId)
   }
@@ -3125,13 +3141,18 @@ watch([id, showDeArrowTitle, showDeArrowThumbnail], async ([videoId, titles, thu
 watch(premiereTimestamp, schedulePremiereStartInvalidation, { immediate: true })
 watch([id, premiereTimestamp], syncLiveReminder, { immediate: true })
 
-onMounted(() => {
-  removeLiveReminderUpdatedListener = liveReminder.onUpdated((videoId, scheduled) => {
-    if (videoId === id.value) {
-      liveReminderActive.value = scheduled
-    }
-  })
-})
+watch(premiereTimestamp, (ts) => {
+  if (ts > 0 && !removeLiveReminderUpdatedListener) {
+    removeLiveReminderUpdatedListener = liveReminder.onUpdated((videoId, scheduled) => {
+      if (videoId === id.value) {
+        liveReminderActive.value = scheduled
+      }
+    })
+  } else if (!(ts > 0) && removeLiveReminderUpdatedListener) {
+    removeLiveReminderUpdatedListener()
+    removeLiveReminderUpdatedListener = null
+  }
+}, { immediate: true })
 
 onBeforeUnmount(() => {
   debounceGetDeArrowThumbnail.cancel()

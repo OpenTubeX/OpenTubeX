@@ -227,7 +227,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { inject, computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { inject, computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { getSubtitleRequestUrl } from '../../helpers/player/subtitleCookies'
@@ -305,7 +305,7 @@ const languageMenu = useTemplateRef('languageMenu')
 const languageList = useTemplateRef('languageList')
 const searchOpen = ref(false)
 const searchQuery = ref('')
-const segments = ref([])
+const segments = shallowRef([])
 const isLoading = ref(false)
 const loadFailed = ref(false)
 const segmentList = useTemplateRef('segmentList')
@@ -363,7 +363,18 @@ const activeSegmentIndex = computed(() => {
 const segmentChunkStates = computed(() => {
   const activeIndex = activeSegmentIndex.value
   const { chunks } = segmentChunks.value
-  const activeChunk = chunks.findIndex(chunk => chunk[0].index <= activeIndex && chunk.at(-1).index >= activeIndex)
+  let activeChunk = -1
+  if (activeIndex >= 0 && chunks.length > 0) {
+    let low = 0
+    let high = chunks.length - 1
+    while (low <= high) {
+      const mid = (low + high) >> 1
+      const chunk = chunks[mid]
+      if (activeIndex < chunk[0].index) high = mid - 1
+      else if (activeIndex > chunk[chunk.length - 1].index) low = mid + 1
+      else { activeChunk = mid; break }
+    }
+  }
   return chunks.map((chunk, index) => ({
     chunk,
     active: index === activeChunk ? activeIndex : -1,

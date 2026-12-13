@@ -925,6 +925,9 @@ const actions = {
   },
 }
 
+/** @type {WeakMap<object, number>} */
+const deArrowCacheSizes = new WeakMap()
+
 /**
  * Adds a new entry, evicting the oldest one at the limit. Object keys keep
  * insertion order, so the first key is the oldest.
@@ -932,14 +935,23 @@ const actions = {
  * @param {{ videoId: string }} entry
  */
 function addDeArrowCacheEntry(cache, entry) {
-  let excess = Object.keys(toRaw(cache)).length - DE_ARROW_CACHE_LIMIT + 1
-  if (excess > 0) {
-    for (const key in cache) {
-      delete cache[key]
-      if (--excess === 0) break
+  const raw = toRaw(cache)
+  const isNew = !Object.hasOwn(raw, entry.videoId)
+  let size = deArrowCacheSizes.get(raw)
+  if (size === undefined) size = Object.keys(raw).length
+  if (isNew) {
+    let excess = size - DE_ARROW_CACHE_LIMIT + 1
+    if (excess > 0) {
+      for (const key in raw) {
+        delete cache[key]
+        size--
+        if (--excess === 0) break
+      }
     }
+    size++
   }
   cache[entry.videoId] = entry
+  deArrowCacheSizes.set(raw, size)
 }
 
 const mutations = {

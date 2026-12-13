@@ -386,15 +386,6 @@ function runApp() {
   const windowSessionWrites = new Set()
   const appShortcutBlockedWindows = new WeakSet()
   let isQuitConfirmed = false
-  async function getStartupBehavior() {
-    try {
-      const value = (await baseHandlers.settings._findOne('startupBehavior'))?.value
-      return VALID_STARTUP_BEHAVIORS.has(value) ? value : DEFAULT_STARTUP_BEHAVIOR
-    } catch (error) {
-      console.error('Failed to load startup behavior preference:', error)
-      return DEFAULT_STARTUP_BEHAVIOR
-    }
-  }
 
   /**
    * Persist a setting changed by a native main-process prompt and update every
@@ -1503,6 +1494,8 @@ function runApp() {
       return
     }
 
+    const startupSettings = new Map((docArray ?? []).map(doc => [doc._id, doc]))
+
     let disableSmoothScrolling = false
     let useProxy = false
     let proxyProtocol = DEFAULT_PROXY_SETTINGS.protocol
@@ -1612,7 +1605,14 @@ function runApp() {
     const storyboardRequestIds = new Set()
     session.defaultSession.webRequest.onBeforeSendHeaders(onBeforeSendHeadersRequestFilter, (details, callback) => {
       // Capture the app's original Origin before the YouTube header adjustments.
-      const originalOrigin = new Headers(details.requestHeaders).get('Origin')
+      let originalOrigin = null
+      for (const key in details.requestHeaders) {
+        if (key.length === 6 && key.toLowerCase() === 'origin') {
+          const val = details.requestHeaders[key]
+          originalOrigin = Array.isArray(val) ? val.join(', ') : val ?? null
+          break
+        }
+      }
       let { requestHeaders } = details
       const { url, webContents } = details
       const urlObj = new URL(url)
@@ -1775,7 +1775,7 @@ function runApp() {
 
     const themeReady = (async () => {
       try {
-        const baseTheme = await baseHandlers.settings._findOne('baseTheme')
+        const baseTheme = startupSettings.get('baseTheme')
 
         if (baseTheme?.value) {
           if (isCustomThemeValue(baseTheme.value)) {
@@ -1805,21 +1805,15 @@ function runApp() {
     liveReminderManager.initialize().catch(error => {
       console.error('Failed to initialize live stream reminders', error)
     })
-    const startupBehaviorReady = getStartupBehavior()
 
-    await Promise.all([themeReady, tabsIpcReady])
-
-    // Restore every window that was open last time the app quit. Each window
-    // has its own persisted session record, so a multi-window Ctrl+Q session
-    // is fully rebuilt here (one window per saved session). If there are no
-    // saved sessions yet, fall back to creating a single empty window.
-    const startupBehavior = await startupBehaviorReady
+    const rawStartupBehavior = startupSettings.get('startupBehavior')?.value
+    const startupBehavior = VALID_STARTUP_BEHAVIORS.has(rawStartupBehavior) ? rawStartupBehavior : DEFAULT_STARTUP_BEHAVIOR
     const shouldRestoreSession = startupBehavior !== 'emptySession'
-    const savedSessions = shouldRestoreSession ? await loadAllTabSessions() : []
+    const savedSessionsReady = shouldRestoreSession
+      ? loadAllTabSessions()
+      : clearAllTabSessions().then(() => [])
 
-    if (!shouldRestoreSession) {
-      await clearAllTabSessions()
-    }
+    const [, , savedSessions] = await Promise.all([themeReady, tabsIpcReady, savedSessionsReady])
 
     // Start dropping cache entries that no restored tab points at. Captures wait
     // on this maintenance inside TabManager, but window creation does not.
@@ -1837,14 +1831,16 @@ function runApp() {
 
     if (savedSessions.length === 0) {
       firstWindow = await createWindow({
-        windowStartupUrl: directStartupUrl
+        windowStartupUrl: directStartupUrl,
+        startupSettings
       })
     } else {
       firstWindow = await createWindow({
         sessionData: savedSessions[0],
         loadInactiveTabsOnRestore: startupBehavior === 'loadAllTabs',
         restoreTabLoadStateOnRestore: startupBehavior === 'restoreTabLoadState',
-        loadLandingPageOnRestore: startupBehavior === 'loadLandingPage'
+        loadLandingPageOnRestore: startupBehavior === 'loadLandingPage',
+        startupSettings
       })
       for (let i = 1; i < savedSessions.length; i++) {
         await createWindow({
@@ -1852,7 +1848,8 @@ function runApp() {
           sessionData: savedSessions[i],
           loadInactiveTabsOnRestore: startupBehavior === 'loadAllTabs',
           restoreTabLoadStateOnRestore: startupBehavior === 'restoreTabLoadState',
-          loadLandingPageOnRestore: startupBehavior === 'loadLandingPage'
+          loadLandingPageOnRestore: startupBehavior === 'loadLandingPage',
+          startupSettings
         })
       }
     }
@@ -2105,20 +2102,35 @@ function runApp() {
       loadInactiveTabsOnRestore = false,
       restoreTabLoadStateOnRestore = false,
       loadLandingPageOnRestore = false,
-      waitForInitialization = false
+      waitForInitialization = false,
+      startupSettings = null
     } = { }) {
     // Don't wait for a running background refresh to stop. The renderer's own
     // refresh waits for that before it starts.
     backgroundSubscriptions.setBackground(false).catch(console.error)
-    const systemDark = await systemPrefersDark()
+    const findWindowSetting = key => (
+      startupSettings ? Promise.resolve(startupSettings.get(key) ?? null) : baseHandlers.settings._findOne(key)
+    )
+    const needsBoundsSetting = !(sessionData?.bounds && typeof sessionData.bounds === 'object')
+    const [systemDark, baseThemeSetting, boundsDoc, hideStartupSplashDoc, customTitleBarDoc] = await Promise.all([
+      systemPrefersDark(),
+      // An unreadable theme falls back to the default background below
+      findWindowSetting('baseTheme').catch((error) => {
+        console.error(error)
+        return null
+      }),
+      needsBoundsSetting ? findWindowSetting('bounds') : Promise.resolve(null),
+      findWindowSetting('hideStartupSplash'),
+      findWindowSetting('customTitleBar'),
+    ])
     // Syncing new window background to theme choice.
     const defaultBackground = () =>
       BASE_THEME_BACKGROUND_COLORS[DEFAULT_SYSTEM_THEMES[systemDark ? 'dark' : 'light']]
-    const windowBackground = await baseHandlers.settings._findOne('baseTheme').then(async (setting) => {
+    const windowBackground = await Promise.resolve(baseThemeSetting).then(async (setting) => {
       let theme = setting?.value ?? 'system'
       if (theme === 'system') {
         const classification = systemDark ? 'dark' : 'light'
-        const selected = await baseHandlers.settings._findOne(
+        const selected = await findWindowSetting(
           classification === 'dark' ? 'systemDarkTheme' : 'systemLightTheme'
         )
         const customThemes = isCustomThemeValue(selected?.value) ? await loadCustomThemes() : []
@@ -2133,7 +2145,7 @@ function runApp() {
       if (MATERIAL_THEME_VALUES.includes(theme)) {
         const mode = materialThemeMode(theme, systemDark)
         if (mode === 'black') return '#000000'
-        const seed = await baseHandlers.settings._findOne('materialSeedColor')
+        const seed = await findWindowSetting('materialSeedColor')
         const color = theme === 'dynamic' || seed?.value === MATERIAL_SYSTEM_SEED ? getSystemAccentColor() ?? seed?.value : seed?.value
         return materialColorScheme(materialSeedPalette(color), mode === 'dark').surface
       }
@@ -2169,21 +2181,18 @@ function runApp() {
         savedBounds = bounds
       }
       savedMaximized = maximized
-    } else {
-      const boundsDoc = await baseHandlers.settings._findOne('bounds')
-      if (typeof boundsDoc?.value === 'object') {
-        const { maximized, ...bounds } = boundsDoc.value
-        if (boundsOnVisibleDisplay(bounds)) {
-          savedBounds = bounds
-        }
-        savedMaximized = maximized
+    } else if (typeof boundsDoc?.value === 'object') {
+      const { maximized, ...bounds } = boundsDoc.value
+      if (boundsOnVisibleDisplay(bounds)) {
+        savedBounds = bounds
       }
+      savedMaximized = maximized
     }
 
-    const hideStartupSplash = (await baseHandlers.settings._findOne('hideStartupSplash'))?.value === true
+    const hideStartupSplash = hideStartupSplashDoc?.value === true
     // The renderer draws its tab bar or top navigation where the system title
     // bar would be, leaving only the window controls overlay.
-    const customTitleBar = (await baseHandlers.settings._findOne('customTitleBar'))?.value === true
+    const customTitleBar = customTitleBarDoc?.value === true
 
     const newWindow = new BrowserWindow({
       // The initial HTML paints a splash before the shared renderer boots.

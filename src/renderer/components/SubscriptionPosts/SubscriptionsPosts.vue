@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
@@ -86,7 +86,7 @@ const activeSubscriptionList = computed(() => (
 ))
 
 const cacheEntriesForAllActiveProfileChannels = computed(() => {
-  const postsCache = store.getters.getPostsCache
+  const postsCache = store.state.subscriptionCache.postsCache
   const entries = []
 
   activeSubscriptionList.value.forEach((channel) => {
@@ -224,10 +224,7 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
 })
 
 watch(
-  [
-    () => store.getters.getSubscriptionPostsLastRefreshTimestamp,
-    () => store.getters.getSubscriptionSeenPosts
-  ],
+  () => store.getters.getSubscriptionPostsLastRefreshTimestamp,
   () => {
     // A refresh that ends during a tab swipe must not stall it
     afterPageGestures(() => {
@@ -301,7 +298,7 @@ function loadPostsFromCacheSometimes() {
 
 function loadPostsFromCacheForAllActiveProfileChannels() {
   const postList_ = cacheEntriesForAllActiveProfileChannels.value
-    .flatMap(cacheEntry => cacheEntry.posts ?? [])
+    .flatMap(cacheEntry => toRaw(cacheEntry.posts ?? []))
 
   postList_.sort((a, b) => {
     return b.publishedTime - a.publishedTime

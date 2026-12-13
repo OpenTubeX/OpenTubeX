@@ -9,8 +9,8 @@ import {
   migrateLegacyHistoryRecord,
 } from '../../helpers/history'
 
-// The datastore cannot index `timeWatched`, so its cleanup query reads every
-// record. Records without a watch time never match it.
+// Skips the datastore's cleanup query when nothing has expired. Records
+// without a watch time never match it.
 function hasExpiredHistory(records, cutoff) {
   return records.some(record => record.timeWatched < cutoff)
 }
@@ -345,7 +345,7 @@ const actions = {
   async markAllHistoryAsWatched({ dispatch, state }) {
     try {
       await whenHistoryWritable({ dispatch, state })
-      const records = state.historyCacheSorted
+      const records = toRaw(state.historyCacheSorted)
         .filter(record => record.isWatched !== true && canMarkHistoryEntryAsWatched(record))
         .map(record => ({ ...record, isWatched: true }))
       if (records.length === 0) return 0

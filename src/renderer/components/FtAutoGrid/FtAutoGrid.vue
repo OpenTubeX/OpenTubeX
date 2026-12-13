@@ -318,7 +318,7 @@ onBeforeUpdate(() => {
     inFlowLeavingItems = [...inFlowLeavingItems.filter(element => element.isConnected), ...leaving]
   }
   if (leaving.length === 0) return
-  leavingItemLayouts = measureLeavingItemLayouts(grid)
+  leavingItemLayouts = measureLeavingItemLayouts(grid, leaving)
   pendingLeavingItems = leaving
   nextTick(() => { leavingItemLayouts = null })
 })
@@ -442,12 +442,18 @@ function updatePageAtBottom() {
   pageAtBottom = window.scrollY > 0 && root.scrollHeight - root.clientHeight - window.scrollY <= 2
 }
 
+let scrollBottomCheckFrame = null
+
 function handleWindowScroll() {
   // A grid in a hidden tab, a page kept behind Watch or a page swipe neighbor
   // doesn't own the window's scroll position, and every mounted grid would
   // otherwise lay out the page on each scroll.
   if (hidden || isTabPresented?.value === false) return
-  updatePageAtBottom()
+  if (scrollBottomCheckFrame !== null) return
+  scrollBottomCheckFrame = requestAnimationFrame(() => {
+    scrollBottomCheckFrame = null
+    if (!hidden && isTabPresented?.value !== false) updatePageAtBottom()
+  })
 }
 
 /**
@@ -553,6 +559,10 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   phoneWidthQuery?.removeEventListener('change', handlePhoneWidthChange)
   window.removeEventListener('scroll', handleWindowScroll)
+  if (scrollBottomCheckFrame !== null) {
+    cancelAnimationFrame(scrollBottomCheckFrame)
+    scrollBottomCheckFrame = null
+  }
   clearTimeout(suppressResetTimeout)
 })
 </script>

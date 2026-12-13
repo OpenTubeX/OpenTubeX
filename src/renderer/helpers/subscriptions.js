@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import {
   isRssUpcomingPremiere,
   isUpcomingPremiere,
@@ -599,8 +600,9 @@ export function notifyNewSubscriptionChannelErrors(errors, t) {
           if (relevantErrors.every(({ channelId }) => allChannelIds.has(channelId))) {
             store.dispatch('selectSubscriptionGroup', null)
           } else {
-            const matchingGroup = groups.find(group => relevantErrors.every(({ channelId }) => group.channelIds.includes(channelId))) ??
-              groups.find(group => group.channelIds.includes(relevantErrors[0].channelId))
+            const groupsWithSets = groups.map(group => ({ group, ids: new Set(group.channelIds) }))
+            const matchingGroup = groupsWithSets.find(({ ids }) => relevantErrors.every(({ channelId }) => ids.has(channelId)))?.group ??
+              groupsWithSets.find(({ ids }) => ids.has(relevantErrors[0].channelId))?.group
             store.dispatch('selectSubscriptionGroup', matchingGroup?.id ?? null)
           }
         }
@@ -866,7 +868,9 @@ async function keepUnchangedSubscriptionFeed(feed, channel, backend, t) {
  * @returns {T[]}
  */
 function onlyRequestedChannels(channels, channelIds) {
-  return channelIds === null ? channels : channels.filter(channel => channelIds.includes(channel.id))
+  if (channelIds === null) return channels
+  const idSet = new Set(channelIds)
+  return channels.filter(channel => idSet.has(channel.id))
 }
 
 /**
@@ -1057,9 +1061,9 @@ function seedRssNonPremiereVideoIds() {
   rssNonPremiereVideoIdsSeeded = true
 
   const resolved = collectResolvedNonPremiereVideoIds([
-    store.getters.getVideoCache,
-    store.getters.getShortsCache,
-    store.getters.getLiveCache
+    toRaw(store.state.subscriptionCache.videoCache),
+    toRaw(store.state.subscriptionCache.shortsCache),
+    toRaw(store.state.subscriptionCache.liveCache)
   ])
 
   for (const videoId of resolved) {

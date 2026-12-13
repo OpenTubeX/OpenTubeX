@@ -43,8 +43,10 @@ const SQL = {
   insert: 'INSERT INTO docs (id, data, has_children) VALUES (?, ?, ?)',
   remove: 'DELETE FROM docs WHERE id = ?',
   children: 'SELECT pos, data FROM children WHERE parent = ? ORDER BY pos',
+  allChildren: 'SELECT parent, data FROM children ORDER BY parent, pos',
   childrenOf: 'SELECT parent, data FROM children WHERE parent IN (SELECT value FROM json_each(?)) ORDER BY parent, pos',
   nextChild: 'SELECT coalesce(max(pos) + 1, 0) FROM children WHERE parent = ?',
+  minChild: 'SELECT coalesce(min(pos), 0) FROM children WHERE parent = ?',
   insertChild: 'INSERT INTO children (parent, pos, data) VALUES (?, ?, ?)',
   removeChild: 'DELETE FROM children WHERE parent = ? AND pos = ?',
   removeChildren: 'DELETE FROM children WHERE parent = ?',
@@ -442,7 +444,7 @@ export class SqliteDatastore {
     if (hasMeta) {
       metaEntries = inspected
         ? inspected.meta
-        : await this._query(SQL.getMetas, [JSON.stringify(['state', 'olderCopiesCleaned', 'legacyRemoved', ...this.updates.map(updateKey)])])
+        : await this._query(SQL.getMetas, [JSON.stringify(['state', 'olderCopiesCleaned', 'legacyRemoved', 'legacyFingerprint', ...this.updates.map(updateKey)])])
     }
     const meta = new Map(metaEntries)
     this._cachedMeta = meta
@@ -629,7 +631,10 @@ export class SqliteDatastore {
    */
   async _applyLegacyChanges() {
     const fingerprint = await this.legacy.fingerprint()
-    if (fingerprint === await this._meta('legacyFingerprint')) return
+    const storedFingerprint = this._cachedMeta
+      ? (this._cachedMeta.get('legacyFingerprint') ?? null)
+      : await this._meta('legacyFingerprint')
+    if (fingerprint === storedFingerprint) return
     const statements = []
     let changed = 0
     let deleted = 0
@@ -719,6 +724,45 @@ export class SqliteDatastore {
     for (const field of ['_id', ...this.indexes]) {
       if (!Object.hasOwn(query, field)) continue
       const value = query[field]
+      // Numeric range queries ($gt/$gte/$lt/$lte) on secondary indexes
+      if (field !== '_id' && value !== null && typeof value === 'object' && !Array.isArray(value)) {
+        const ops = Object.keys(value)
+        if (ops.length > 0 && ops.every(op => (op === '$gt' || op === '$gte' || op === '$lt' || op === '$lte') &&
+          typeof value[op] === 'number' && Number.isFinite(value[op]))) {
+          const expr = `json_extract(data, '$.${field}')`
+          const clauses = []
+          const params = []
+          let hasLower = false
+          let hasUpper = false
+          for (const op of ops) {
+            if (op === '$gt') { clauses.push(`${expr} > ?`); params.push(value[op]); hasLower = true } else if (op === '$gte') { clauses.push(`${expr} >= ?`); params.push(value[op]); hasLower = true } else if (op === '$lt') { clauses.push(`${expr} < ?`); params.push(value[op]); hasUpper = true } else if (op === '$lte') { clauses.push(`${expr} <= ?`); params.push(value[op]); hasUpper = true }
+          }
+          // In SQLite ordering (NULL < numbers < text), bounding both sides keeps
+          // the B-tree range scan strictly within numeric values.
+          if (!hasLower) clauses.unshift(`${expr} >= -1.7976931348623157e+308`)
+          if (!hasUpper) clauses.push(`${expr} < ''`)
+          // One outer SELECT, as drivers that read a date column add it to its
+          // start only. NeDB also matches members of array values.
+          const sql = `${SELECT_DOCS} WHERE id IN (
+            SELECT id FROM docs WHERE ${clauses.join(' AND ')}
+            UNION ALL SELECT id FROM docs WHERE json_type(data, '$.${field}') = 'array'
+          )`
+          return {
+            statement: [sql, params],
+            large: true,
+            mayMatch: doc => {
+              const v = doc[field]
+              if (Array.isArray(v)) return true
+              if (typeof v !== 'number') return false
+              if (value.$gt !== undefined && !(v > value.$gt)) return false
+              if (value.$gte !== undefined && !(v >= value.$gte)) return false
+              if (value.$lt !== undefined && !(v < value.$lt)) return false
+              if (value.$lte !== undefined && !(v <= value.$lte)) return false
+              return true
+            },
+          }
+        }
+      }
       const values = value?.$in
       const multiple = Array.isArray(values) && Object.keys(value).length === 1
       // Strings only for secondary indexes, as json_extract returns numbers as numbers.
@@ -827,7 +871,7 @@ export class SqliteDatastore {
         [keyOf(id), JSON.stringify(values)]
       )
       return rows.map(([data]) => deserialize(data))
-    }, 'read')
+    }, 'concurrent-read')
   }
 
   /**
@@ -885,7 +929,88 @@ export class SqliteDatastore {
         fields.map(field => typeof query[field] === 'string' ? query[field] : JSON.stringify(query[field].$in))
       )
       return rows.map(([values]) => /** @type {unknown[]} */ (deserialize(values)).slice(0, paths.length))
-    }, 'read')
+    }, 'concurrent-read')
+  }
+
+  /**
+   * Removes members of `childField` from document `id` whose `matchField`
+   * matches any of `values`, without reading or rewriting the other members.
+   * @param {unknown} id
+   * @param {string} matchField
+   * @param {unknown[]} values
+   * @param {Record<string, unknown>} [parentSet]
+   */
+  removeMembersAsync(id, matchField, values, parentSet = {}) {
+    return this._exclusive(async () => {
+      if (!this.childField) throw new Error('removeMembersAsync requires a childField')
+      if (!FIELD_NAME.test(matchField)) throw new Error(`Unsupported member field: ${matchField}`)
+      const setEntries = Object.entries(parentSet)
+      for (const [key] of setEntries) {
+        if (!FIELD_NAME.test(key)) throw new Error(`Unsupported parent field: ${key}`)
+      }
+      if (this.dropped) return
+      const key = keyOf(id)
+      const statements = []
+      if (values.length > 0) {
+        statements.push([
+          `DELETE FROM children WHERE parent = ? AND json_extract(data, '$.${matchField}') IN (SELECT value FROM json_each(?))`,
+          [key, JSON.stringify(values)],
+        ])
+      }
+      if (setEntries.length > 0) {
+        const pairs = setEntries.map(([field]) => `'$.${field}', json(?)`).join(', ')
+        const params = setEntries.map(([, val]) => model.serialize(val))
+        statements.push([`UPDATE docs SET data = json_set(data, ${pairs}) WHERE id = ?`, [...params, key]])
+      }
+      await this._execute(statements, true)
+    })
+  }
+
+  /**
+   * Prepends `members` ahead of the stored members of `childField` in document
+   * `id` when `predicate(doc)` holds, without reading or rewriting existing members.
+   * @param {unknown} id
+   * @param {object[]} members
+   * @param {(doc: object) => boolean} predicate
+   * @param {Record<string, unknown>} [parentSet]
+   * @param {{ uniqueField?: string }} [options] with `uniqueField`, nothing is
+   *   added if a stored member has the value of one of `members` in that field
+   * @returns {Promise<{ numAffected: number }>}
+   */
+  prependMembersAsync(id, members, predicate, parentSet = {}, { uniqueField } = {}) {
+    return this._exclusive(async () => {
+      if (!this.childField) throw new Error('prependMembersAsync requires a childField')
+      if (uniqueField !== undefined && !FIELD_NAME.test(uniqueField)) throw new Error(`Unsupported member field: ${uniqueField}`)
+      if (this.dropped) return { numAffected: 0 }
+      const key = keyOf(id)
+      const rows = await this._query(SQL.byId, [key])
+      if (rows.length === 0) return { numAffected: 0 }
+      const doc = deserialize(rows[0][1])
+      if (!predicate(doc)) return { numAffected: 0 }
+      // Writes that keep the document's timestamp, such as restores, can add
+      // the same members, so the check before this one may be outdated.
+      if (uniqueField !== undefined) {
+        const [present] = await this._query(
+          `SELECT 1 FROM children WHERE parent = ? AND json_extract(data, '$.${uniqueField}') IN (SELECT value FROM json_each(?)) LIMIT 1`,
+          [key, JSON.stringify(members.map(member => member[uniqueField]))]
+        )
+        if (present) return { numAffected: 0 }
+      }
+      const serialized = members.map(member => {
+        model.checkObject(member)
+        return model.serialize(member)
+      })
+      const minPos = (await this._query(SQL.minChild, [key]))[0][0]
+      const startPos = minPos - serialized.length
+      const updatedParent = { ...doc, ...parentSet, [this.childField]: [] }
+      model.checkObject(updatedParent)
+      const statements = [
+        [SQL.upsert, [key, model.serialize(updatedParent), 1]],
+        ...serialized.map((child, index) => [SQL.insertChild, [key, startPos + index, child]]),
+      ]
+      await this._execute(statements, true)
+      return { numAffected: 1 }
+    })
   }
 
   /**
@@ -987,7 +1112,51 @@ export class SqliteDatastore {
       if (this.childField) throw new Error('Serialized reads do not include members stored in separate rows')
       if (this.dropped) return []
       return (await this._query(SQL.allData, [], true)).map(([data]) => data)
-    }, 'read')
+    }, 'concurrent-read')
+  }
+
+  /**
+   * The JSON text of every document with its members of `childField`, as
+   * `JSON.stringify` writes the documents `findAsync({})` returns. The stored
+   * text of the members is joined without parsing it.
+   * @returns {Promise<string[]>}
+   */
+  findSerializedWithChildrenAsync() {
+    return this._exclusive(async () => {
+      if (!this.childField) throw new Error('Serialized reads with members need a childField')
+      if (this.dropped) return []
+      const [docs, childRows] = await this.driver.execute([[SQL.all], [SQL.allChildren]])
+      /** @type {Map<unknown, string[]>} */
+      const childrenByParent = new Map()
+      for (const [parent, data] of childRows) {
+        let list = childrenByParent.get(parent)
+        if (!list) {
+          list = []
+          childrenByParent.set(parent, list)
+        }
+        list.push(data)
+      }
+      return docs.map(([id, data, hasChildren]) => {
+        const children = hasChildren === 1 ? childrenByParent.get(id) ?? [] : null
+        // Dates need NeDB's reviver to be written as `JSON.stringify` writes them.
+        const needsParse = text => typeof text !== 'string' || text.includes('"$$date"')
+        if (needsParse(data) || children?.some(needsParse)) {
+          const doc = deserialize(data)
+          if (children) doc[this.childField] = children.map(deserialize)
+          return JSON.stringify(doc)
+        }
+        if (!children) return data
+        // The members take the place of their stored placeholder, so the text
+        // keeps the key order that `JSON.stringify` of the document has, which
+        // `upsertIfUnchanged` compares.
+        const parent = JSON.parse(data)
+        if (!Object.hasOwn(parent, this.childField)) parent[this.childField] = []
+        const members = `[${children.join(',')}]`
+        return `{${Object.entries(parent).map(([key, value]) => (
+          `${JSON.stringify(key)}:${key === this.childField ? members : JSON.stringify(value)}`
+        )).join(',')}}`
+      })
+    }, 'concurrent-read')
   }
 
   /**
@@ -1008,7 +1177,7 @@ export class SqliteDatastore {
       const meta = await this._meta(metaKey)
       if (meta !== null && meta === knownMeta) return { rows: null, meta }
       return { rows: /** @type {[string, string][]} */ (await this._query(SQL.allRows, [], true)), meta }
-    }, 'read')
+    }, 'concurrent-read')
   }
 
   /**
@@ -1056,7 +1225,7 @@ export class SqliteDatastore {
         if (this.dropped) return 0
         const [[count]] = await this._query(SQL.count)
         return count
-      }, 'read')
+      }, 'concurrent-read')
     }
     return (await this.findAsync(query)).length
   }

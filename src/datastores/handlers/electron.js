@@ -1,18 +1,88 @@
+import { isProxy, toRaw } from 'vue'
 import { DBActions } from '../../constants'
 import { newestUniqueHistoryRecords } from '../../history'
 import { runBackgroundJob } from '../../renderer/helpers/background-jobs.js'
 import { getDataScope, withDataScope } from './dataScope.js'
 
+/** Returned by {@link plainCopy} for values that only JSON turns into plain data */
+const NOT_PLAIN = Symbol('not plain')
+
+/**
+ * `data` without reactivity proxies, sharing every plain part with it, or
+ * {@link NOT_PLAIN} when it holds anything that JSON would change, such as
+ * dates, functions, `undefined` in arrays or numbers that are not finite.
+ * Keys whose value is `undefined` are left out, as JSON does.
+ * @param {unknown} data
+ * @returns {unknown}
+ */
+function plainCopy(data) {
+  if (typeof data === 'number') return Number.isFinite(data) ? data : NOT_PLAIN
+  if (data === null || typeof data !== 'object') {
+    return typeof data === 'function' || typeof data === 'bigint' || typeof data === 'symbol' ? NOT_PLAIN : data
+  }
+  // Unit tests run this module without Vue
+  const raw = typeof isProxy === 'function' && isProxy(data) ? toRaw(data) : data
+  if (Array.isArray(raw)) {
+    let copied = null
+    for (let i = 0; i < raw.length; i++) {
+      const item = raw[i]
+      if (item === undefined) return NOT_PLAIN
+      const plain = plainCopy(item)
+      if (plain === NOT_PLAIN) return NOT_PLAIN
+      if (plain !== item) {
+        copied ??= raw.slice()
+        copied[i] = plain
+      }
+    }
+    return copied ?? raw
+  }
+  const prototype = Object.getPrototypeOf(raw)
+  if (prototype !== Object.prototype && prototype !== null) return NOT_PLAIN
+  if (typeof raw.toJSON === 'function') return NOT_PLAIN
+  let copied = null
+  for (const key of Object.keys(raw)) {
+    const value = raw[key]
+    if (value === undefined) {
+      // JSON leaves the key out
+      copied ??= { ...raw }
+      delete copied[key]
+      continue
+    }
+    const plain = plainCopy(value)
+    if (plain === NOT_PLAIN) return NOT_PLAIN
+    if (plain !== value) {
+      copied ??= { ...raw }
+      copied[key] = plain
+    }
+  }
+  return copied ?? raw
+}
+
 /**
  * Payloads can contain Vue reactivity proxies (e.g. objects taken from Vuex
  * state), which Electron IPC cannot structured-clone ("An object could not be
  * cloned"). Datastore payloads are plain JSON documents, so strip reactivity
- * once here at the process boundary instead of in every caller.
+ * once here at the process boundary instead of in every caller. The context
+ * bridge copies the data when it is sent right away, so plain data skips the
+ * JSON round trip, which copies large payloads twice.
  * @template T
  * @param {T} data
  * @returns {T}
  */
 function toPlain(data) {
+  if (data === undefined) return undefined
+  const plain = plainCopy(data)
+  return /** @type {T} */ (plain === NOT_PLAIN ? JSON.parse(JSON.stringify(data)) : plain)
+}
+
+/**
+ * A copy of `data` without reactivity proxies, as {@link toPlain} returns it
+ * for data sent right away.
+ * @template T
+ * @param {T} data
+ * @returns {T}
+ */
+function toSnapshot(data) {
   return data === undefined ? undefined : JSON.parse(JSON.stringify(data))
 }
 
@@ -30,7 +100,9 @@ function createOrderedSender(send) {
   let previous = Promise.resolve()
   const sender = (action, data, { inWorker = false, beforeSend, replacesState = false } = {}) => {
     const scope = getDataScope()
-    const payload = inWorker ? runBackgroundJob('stringify', { value: data }) : toPlain(data)
+    // Sent after earlier requests, so it takes a copy: callers can change the
+    // data in the meantime.
+    const payload = inWorker ? runBackgroundJob('stringify', { value: data }) : toSnapshot(data)
     const sent = Promise.all([previous, payload]).then(([, value]) => {
       beforeSend?.()
       return { response: send(action, value, scope, replacesState) }

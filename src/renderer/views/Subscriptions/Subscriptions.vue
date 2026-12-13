@@ -711,12 +711,15 @@ const platformFilterOptions = computed(() => [
 ])
 
 // The feeds in alphabetical order, which their search narrows down
-const rssFeedFilterOptions = computed(() => [
-  { url: 'all', label: t('Subscriptions.RSS Feeds.All Feeds'), avatar: undefined },
-  ...followedRssFeeds.value
-    .map(feed => ({ url: feed.url, label: feed.title || feed.url, avatar: feed.avatar }))
-    .sort((a, b) => a.label.localeCompare(b.label, locale.value))
-])
+const rssFeedFilterOptions = computed(() => {
+  const collator = new Intl.Collator(locale.value)
+  return [
+    { url: 'all', label: t('Subscriptions.RSS Feeds.All Feeds'), avatar: undefined },
+    ...followedRssFeeds.value
+      .map(feed => ({ url: feed.url, label: feed.title || feed.url, avatar: feed.avatar }))
+      .sort((a, b) => collator.compare(a.label, b.label))
+  ]
+})
 
 const PLATFORM_FEED_TAB_STORAGE_KEY = 'subscriptionsPlatformFeedTab'
 const platformFeedTabs = computed(() => platformFeedCategories.value.map(id => ({

@@ -312,6 +312,12 @@ test('Back from a video shows the feed where it was, with cards sized for the wi
   const smallWindow = { width: 1200, height: 880 }
   const largeWindow = { width: 1600, height: 900 }
   await setWindowSize(app, page, smallWindow)
+  // Wait for the side-nav open transition to finish before recording the baseline card width.
+  await page.evaluate(() => Promise.all(
+    document.getAnimations()
+      .filter(animation => animation instanceof CSSTransition)
+      .map(animation => animation.finished.catch(() => {}))
+  ))
   const smallWindowCardWidth = (await feedState()).width
   await setWindowSize(app, page, largeWindow)
   await scrollFeedTo(page, 1500)

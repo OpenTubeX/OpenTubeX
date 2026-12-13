@@ -34,10 +34,10 @@ const VIDEO_LIST_MUTATIONS = new Set([
   'clearCaches', 'clearCachesForManyChannels', 'setCaches',
 ])
 /**
- * The channels whose cached videos, shorts and streams list each video, so
- * opening a video does not search every channel's lists. Built on first use
- * and dropped when the lists change.
- * @type {{ caches: object[], channels: Map<string, { cacheKey: string, tab: string, channelId: string }[]> } | null}
+ * Per-tab maps from videoId -> channelId (or string[] when a video appears in
+ * multiple channels, e.g. collaborations). Storing the channelId string
+ * directly avoids allocating 67k+ wrapper objects/arrays on large libraries.
+ * @type {{ caches: object[], byTab: Map<string, string | string[]>[] } | null}
  */
 let videoChannelsIndex = null
 
@@ -48,19 +48,42 @@ let videoChannelsIndex = null
 function findVideoChannels(state, videoId) {
   const caches = VIDEO_CACHE_TABS.map(([cacheKey]) => toRaw(state[cacheKey]))
   if (!videoChannelsIndex || videoChannelsIndex.caches.some((cache, index) => cache !== caches[index])) {
-    const channels = new Map()
-    VIDEO_CACHE_TABS.forEach(([cacheKey, tab], index) => {
-      for (const [channelId, cacheEntry] of Object.entries(caches[index])) {
-        for (const video of toRaw(cacheEntry?.videos) ?? []) {
-          const listed = channels.get(video.videoId)
-          if (!listed) channels.set(video.videoId, [{ cacheKey, tab, channelId }])
-          else if (!listed.some(other => other.tab === tab && other.channelId === channelId)) listed.push({ cacheKey, tab, channelId })
+    const byTab = VIDEO_CACHE_TABS.map((_, index) => {
+      const map = new Map()
+      const cache = caches[index]
+      for (const channelId in cache) {
+        const videos = toRaw(cache[channelId]?.videos)
+        if (!videos) continue
+        for (let i = 0; i < videos.length; i++) {
+          const id = videos[i].videoId
+          const existing = map.get(id)
+          if (existing === undefined) {
+            map.set(id, channelId)
+          } else if (typeof existing === 'string') {
+            if (existing !== channelId) map.set(id, [existing, channelId])
+          } else if (!existing.includes(channelId)) {
+            existing.push(channelId)
+          }
         }
       }
+      return map
     })
-    videoChannelsIndex = { caches, channels }
+    videoChannelsIndex = { caches, byTab }
   }
-  return videoChannelsIndex.channels.get(videoId) ?? []
+  const result = []
+  for (let index = 0; index < VIDEO_CACHE_TABS.length; index++) {
+    const found = videoChannelsIndex.byTab[index].get(videoId)
+    if (found === undefined) continue
+    const [cacheKey, tab] = VIDEO_CACHE_TABS[index]
+    if (typeof found === 'string') {
+      result.push({ cacheKey, tab, channelId: found })
+    } else {
+      for (let i = 0; i < found.length; i++) {
+        result.push({ cacheKey, tab, channelId: found[i] })
+      }
+    }
+  }
+  return result
 }
 
 const state = {
@@ -73,6 +96,10 @@ const state = {
   subscriptionCacheReady: false,
   subscriptionCachePartial: false,
   subscriptionCacheLoadFailed: false,
+  // Incremented when in-place channel enrichment edits cached entry metadata
+  // (e.g. Shorts titles), so filtered feeds recompute without wrapping every
+  // cached entry in a reactive proxy before pagination.
+  channelMetadataVersion: 0,
   subscriptionFeedRefreshInProgress: false,
   subscriptionFeedRefreshTab: null,
   subscriptionFeedRefreshProgress: 0,
@@ -113,13 +140,17 @@ const getters = {
 
   getPostsCache: (state, getters) => applySubscriptionSeenPostsToCache(state.postsCache, getters.getSubscriptionSeenPosts, getters.getActiveDataScope),
 
-  // Retain merged, sorted videos across route mounts and logical tabs. The
+  // Retain merged, sorted videos across route mounts and logical tabs.
   // Destructuring the version tracks explicit clock invalidation, while
   // processing always uses the current clock, including backward corrections.
-  getSubscriptionVideosFeed: ({ subscriptionVideosFeedVersion }, getters) => {
+  // Reads raw `state.videoCache` instead of `getters.getVideoCache` because
+  // seen marks do not change membership or sort order here; cards and
+  // `hasNewContent` resolve seen state per entry in O(1).
+  getSubscriptionVideosFeed: (state, getters) => {
+    state.subscriptionVideosFeedVersion // eslint-disable-line no-unused-expressions
     const now = Date.now()
     let nextPremiereTimestamp = null
-    const cache = getters.getVideoCache
+    const cache = state.videoCache
     const includeCollaborations = getters.getIncludeSubscriptionCollaborations === true
     const channels = getSubscriptionsForFeed(getters.getActiveFeedSubscriptions, 'videos')
     // Collaborations can also be cached as uploads or collaborations of other channels
@@ -146,7 +177,7 @@ const getters = {
           nextPremiereTimestamp = premiereTimestamp
         }
         // Premiere processing copies entries. Track those source fields so
-        // in-place edits (including seen marks) invalidate the copied result.
+        // in-place edits invalidate the copied result.
         const source = premiereTimestamp > 0 || video.isUpcoming === true || video.premiere === true
           ? entries[index]
           : video
@@ -933,10 +964,17 @@ const mutations = {
   updateShortsCacheWithChannelPageShorts(state, { channelId, entries }) {
     const cachedObject = state.shortsCache[channelId]
 
-    if (cachedObject?.videos?.length > 0) {
+    if (cachedObject?.videos?.length > 0 && entries?.length > 0) {
+      // The first entry for a video wins, as with the search this replaces
+      const entriesById = new Map()
+      for (const short of entries) {
+        if (!entriesById.has(short.videoId)) entriesById.set(short.videoId, short)
+      }
+      const rawVideos = toRaw(cachedObject.videos)
       let changed = false
-      cachedObject.videos.forEach(rawVideo => {
-        const channelVideo = entries.find(short => rawVideo.videoId === short.videoId)
+      for (let i = 0; i < rawVideos.length; i++) {
+        const rawVideo = rawVideos[i]
+        const channelVideo = entriesById.get(rawVideo.videoId)
 
         if (channelVideo) {
           const cachedVideo = typeof reactive === 'function' ? reactive(rawVideo) : rawVideo
@@ -956,10 +994,13 @@ const mutations = {
           }
           changed = true
         }
-      })
+      }
       // Feed cards hold the raw entries of the raw array, so publish a new one
       // as markSubscriptionEntriesAsSeenInCache does.
-      if (changed) cachedObject.videos = toRaw(cachedObject.videos).slice()
+      if (changed) {
+        cachedObject.videos = rawVideos.slice()
+        state.channelMetadataVersion++
+      }
     }
   },
   updateLiveCacheByChannel(state, { channelId, entries, timestamp = new Date() }) {

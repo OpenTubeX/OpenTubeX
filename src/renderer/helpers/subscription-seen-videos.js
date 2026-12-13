@@ -3,7 +3,7 @@ import { mergeSubscriptionSeenVideos } from '../../subscriptionSeenVideos.js'
 import { isHistoryEntryWatched } from '../../history.js'
 import { mergeSubscriptionSeenPosts } from '../../subscriptionSeenPosts.js'
 import { isSeenMarksState } from '../../seenMarks.js'
-import { feedEntryInScope } from '../../subscriptionFeedState.js'
+import { feedEntryInScope, isNewInFeedScope } from '../../subscriptionFeedState.js'
 
 const cacheSelectors = new WeakMap()
 
@@ -76,20 +76,20 @@ function applySubscriptionSeenEntriesToCache(cache, seenEntries, entriesKey, idK
           const cached = Reflect.get(target, channelId)
           if (!cached?.[entriesKey]?.length) return cached
           if (!isReactive(cached)) return applySeenEntriesToChannel(cached, selectors.index.value, entriesKey, idKey, undefined, scope)
-          // Without unseen-override marks on the shared scope, a raw channel
-          // array containing no new entries cannot change under any seen mark.
+          // Without unseen-override marks on the shared scope, a channel array
+          // containing no new entries cannot change under any seen mark; reading
+          // `cached[entriesKey]` tracks array replacement while `toRaw` avoids
+          // proxying every entry.
           if (scope === null && !selectors.hasUnseen.value) {
-            const list = cached[entriesKey]
-            if (!isReactive(list)) {
-              let hasNew = false
-              for (let i = 0; i < list.length; i++) {
-                if (list[i].isNewInSubscriptionFeed === true) {
-                  hasNew = true
-                  break
-                }
+            const list = toRaw(cached[entriesKey])
+            let hasNew = false
+            for (let i = 0; i < list.length; i++) {
+              if (list[i].isNewInSubscriptionFeed === true) {
+                hasNew = true
+                break
               }
-              if (!hasNew) return cached
             }
+            if (!hasNew) return cached
           }
           let channel = selectors.channels.get(cached)
           if (!channel) {
@@ -165,6 +165,28 @@ function applySeenMark(video, seen) {
   if (!video.isNewInSubscriptionFeed ||
       (seen.isMembersOnly && video.isMembersOnly === false)) return video
   return { ...video, isNewInSubscriptionFeed: false }
+}
+
+/**
+ * Whether a cached feed entry is new in a data scope with its seen marks, as
+ * {@link applySubscriptionSeenVideosToCache} would show it. Looking up only
+ * the entry's own mark lets a card update without rebuilding the whole feed.
+ * @param {Record<string, any> | null | undefined} entry
+ * @param {Map<string, any> | null | undefined} seenById
+ * @param {string | null} [scope] see {@link applySubscriptionSeenVideosToCache}
+ * @param {string} [idKey]
+ * @returns {boolean}
+ */
+export function isSubscriptionEntryNew(entry, seenById, scope = null, idKey = 'videoId') {
+  // Only cached feed entries have a seen state; the same video elsewhere has none.
+  if (typeof entry?.isNewInSubscriptionFeed !== 'boolean') return false
+  const isNew = isNewInFeedScope(entry, scope)
+  const id = entry[idKey]
+  const seen = id != null ? seenById?.get(id) : undefined
+  // The rules of `applySeenMark`
+  if (!seen) return isNew
+  if (seen.unseenAt >= seen.seenAt) return true
+  return isNew && !!seen.isMembersOnly && entry.isMembersOnly === false
 }
 
 // Merges the marks of the data scope the store shows, whose history the

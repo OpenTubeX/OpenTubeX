@@ -58,9 +58,26 @@ export function createAndroidMediaSessionState({
 // seek or a stall needs a position update.
 const POSITION_DRIFT_TOLERANCE_SECONDS = 1
 
+function sameStringList(a, b) {
+  if (a === b) return true
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false
+  }
+  return true
+}
+
 export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
   if (!previous) return true
-  if (JSON.stringify({ ...previous, position: 0 }) !== JSON.stringify({ ...next, position: 0 })) return true
+  if (
+    previous.playbackState !== next.playbackState ||
+    previous.title !== next.title ||
+    previous.artist !== next.artist ||
+    previous.artwork !== next.artwork ||
+    previous.duration !== next.duration ||
+    previous.playbackRate !== next.playbackRate ||
+    !sameStringList(previous.actions, next.actions)
+  ) return true
   // iOS restarts the position's clock when late artwork arrives. Its updates
   // stay in the app, so they keep correcting that every second.
   if (process.env.IS_IOS) return elapsedMs >= 1000

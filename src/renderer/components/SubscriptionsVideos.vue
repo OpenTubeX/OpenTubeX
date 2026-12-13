@@ -75,7 +75,7 @@ const activeSubscriptionList = computed(() => (
 ))
 
 const cacheEntriesForAllActiveProfileChannels = computed(() => {
-  const videoCache = store.getters.getVideoCache
+  const videoCache = store.state.subscriptionCache.videoCache
   const entries = []
 
   activeSubscriptionList.value.forEach((channel) => {
@@ -287,10 +287,7 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
 })
 
 watch(
-  [
-    () => store.getters.getSubscriptionFeedLastRefreshTimestamp,
-    () => store.getters.getSubscriptionSeenVideos
-  ],
+  () => store.getters.getSubscriptionFeedLastRefreshTimestamp,
   () => {
     // A refresh that ends during a tab swipe must not stall it
     afterPageGestures(() => {

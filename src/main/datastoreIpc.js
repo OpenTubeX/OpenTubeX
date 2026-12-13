@@ -515,7 +515,7 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
         case DBActions.GENERAL.FIND:
           // Strings cross IPC and the context bridge far faster than large
           // playlists' object graphs, as with history.
-          return (await handlers.playlists.find()).map(playlist => JSON.stringify(playlist))
+          return await handlers.playlists.findSerialized()
 
         case DBActions.GENERAL.UPSERT:
           if (typeof data === 'string') data = JSON.parse(data)

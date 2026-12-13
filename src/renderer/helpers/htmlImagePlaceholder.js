@@ -21,17 +21,34 @@ export function cleanupHtmlImagePlaceholders(element) {
 // decoded and reserve their original slot with the shared loading skeleton.
 export function addHtmlImagePlaceholders(element) {
   cleanupHtmlImagePlaceholders(element)
-  /** @type {Set<() => void> | null} */
-  let cleanups = null
+  const pendingImages = []
   for (const image of element.querySelectorAll('img')) {
     // Cached images are already decoded; skip placeholder DOM and style reads.
     if (image.complete && image.naturalWidth > 0) continue
+    pendingImages.push(image)
+  }
+  if (pendingImages.length === 0) return
+
+  // Read computed styles for every image before mutating styles or inserting
+  // placeholders, preventing N forced synchronous layouts per comment/message.
+  const measuredStyles = pendingImages.map(image => {
+    const imageStyle = getComputedStyle(image)
+    return {
+      display: imageStyle.display === 'inline' ? 'inline-block' : imageStyle.display,
+      verticalAlign: imageStyle.verticalAlign,
+    }
+  })
+
+  /** @type {Set<() => void> | null} */
+  let cleanups = null
+  for (let index = 0; index < pendingImages.length; index++) {
+    const image = pendingImages[index]
+    const measured = measuredStyles[index]
     const placeholder = document.createElement('span')
     const sizingImage = image.cloneNode()
     for (const attribute of ['srcset', 'sizes', 'id', 'title']) sizingImage.removeAttribute(attribute)
     sizingImage.src = imageSkeleton
     sizingImage.alt = ''
-    const imageStyle = getComputedStyle(image)
     // The wrapper owns the original image's outer box; applying these styles
     // to both elements would duplicate margins, padding and positioning.
     placeholder.style.cssText = image.style.cssText
@@ -42,8 +59,8 @@ export function addHtmlImagePlaceholders(element) {
         placeholder.style.setProperty(`--html-image-${dimension}`, value.trim().endsWith('%') ? value : `${Number.parseInt(value, 10)}px`)
       }
     }
-    placeholder.style.display = imageStyle.display === 'inline' ? 'inline-block' : imageStyle.display
-    placeholder.style.verticalAlign = imageStyle.verticalAlign
+    placeholder.style.display = measured.display
+    placeholder.style.verticalAlign = measured.verticalAlign
     sizingImage.removeAttribute('style')
     sizingImage.style.objectFit = image.style.objectFit
     sizingImage.style.objectPosition = image.style.objectPosition

@@ -18,6 +18,7 @@ import {
   onMounted,
   ref,
   shallowRef,
+  toRaw,
   useTemplateRef,
   watch
 } from 'vue'
@@ -72,7 +73,7 @@ const activeSubscriptionList = computed(() => (
 ))
 
 const cacheEntriesForAllActiveProfileChannels = computed(() => {
-  const liveCache = store.getters.getLiveCache
+  const liveCache = store.state.subscriptionCache.liveCache
   const entries = []
 
   activeSubscriptionList.value.forEach((channel) => {
@@ -210,10 +211,7 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
 })
 
 watch(
-  [
-    () => store.getters.getSubscriptionLiveLastRefreshTimestamp,
-    () => store.getters.getSubscriptionSeenVideos
-  ],
+  () => store.getters.getSubscriptionLiveLastRefreshTimestamp,
   () => {
     // A refresh that ends during a tab swipe must not stall it
     afterPageGestures(() => {
@@ -322,7 +320,7 @@ function loadVideosFromCacheSometimes() {
 
 function loadVideosFromCacheForAllActiveProfileChannels() {
   const videoList_ = cacheEntriesForAllActiveProfileChannels.value.flatMap((cacheEntry) => {
-    return cacheEntry.videos ?? []
+    return toRaw(cacheEntry.videos ?? [])
   })
 
   const currentTime = Date.now()

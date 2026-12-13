@@ -645,17 +645,22 @@ const totalSeconds = computed(() => {
 const todaySeconds = computed(() => watchSecondsByDate.value[toDateKey(new Date())] ?? 0)
 
 const currentWeekSeconds = computed(() => {
-  const weekStart = startOfWeek(new Date())
-  return Object.entries(watchSecondsByDate.value).reduce((total, [date, seconds]) => {
-    return fromDateKey(date) >= weekStart ? total + seconds : total
-  }, 0)
+  const weekStartKey = toDateKey(startOfWeek(new Date()))
+  let total = 0
+  for (const [date, seconds] of Object.entries(watchSecondsByDate.value)) {
+    if (date >= weekStartKey) total += seconds
+  }
+  return total
 })
 
 const dailyAverageSeconds = computed(() => {
-  const dates = Object.keys(watchSecondsByDate.value).sort()
-  if (dates.length === 0) { return 0 }
+  let firstDate = null
+  for (const date of Object.keys(watchSecondsByDate.value)) {
+    if (firstDate === null || date < firstDate) firstDate = date
+  }
+  if (firstDate === null) { return 0 }
 
-  const firstDay = fromDateKey(dates[0])
+  const firstDay = fromDateKey(firstDate)
   const today = startOfDay(new Date())
   const firstDayUtc = Date.UTC(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate())
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
@@ -882,14 +887,17 @@ const weeklyTotals = computed(() => {
     }
   })
 
-  Object.entries(watchSecondsByDate.value).forEach(([date, seconds]) => {
-    const weekKey = toDateKey(startOfWeek(fromDateKey(date)))
-    const week = weeks.find(item => item.date === weekKey)
-    if (week) { week.seconds += seconds }
-  })
-
+  const oldestWeekKey = weeks[0].date
+  const weeksByDate = new Map(weeks.map(week => [week.date, week]))
   const weekStartsOn = statsWeekStartsOn.value
-  const channels = topChannelsByBucket(watchChannelsByDate.value, date => watchStatsBucketKey(date, 'week', weekStartsOn))
+  for (const [date, seconds] of Object.entries(watchSecondsByDate.value)) {
+    if (date < oldestWeekKey) continue
+    const week = weeksByDate.get(watchStatsBucketKey(date, 'week', weekStartsOn))
+    if (week) { week.seconds += seconds }
+  }
+
+  const recentChannels = inPeriod(watchChannelsByDate.value, oldestWeekKey)
+  const channels = topChannelsByBucket(recentChannels, date => watchStatsBucketKey(date, 'week', weekStartsOn))
   return weeks.map(week => ({ ...week, channels: channels.get(week.date) ?? [] }))
 })
 

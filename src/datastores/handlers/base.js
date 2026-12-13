@@ -386,7 +386,15 @@ class Settings {
           'showTaskbarMediaButtons',
           'notificationMode',
           'thumbnailPreference',
-          'blurThumbnails'
+          'blurThumbnails',
+          'baseTheme',
+          'systemDarkTheme',
+          'systemLightTheme',
+          'materialSeedColor',
+          'bounds',
+          'hideStartupSplash',
+          'customTitleBar',
+          'startupBehavior'
         ]
       }
     })
@@ -1387,6 +1395,13 @@ class Playlists {
     return this.db.playlists.findAsync({})
   }
 
+  static async findSerialized() {
+    if (typeof this.db.playlists.findSerializedWithChildrenAsync === 'function') {
+      return this.db.playlists.findSerializedWithChildrenAsync()
+    }
+    return (await this.find()).map(playlist => JSON.stringify(playlist))
+  }
+
   static upsert(playlist) {
     return this.db.playlists.updateAsync({ _id: playlist._id }, { $set: playlist }, { upsert: true })
   }
@@ -1593,10 +1608,11 @@ class Playlists {
   static async _insertVideos(_id, lastUpdatedAt, videos, deduplicate) {
     // Retry if another window changes the playlist between reading and saving it.
     for (let attempt = 0; attempt < 5; attempt++) {
-      // Appending needs neither the stored entries nor more than the matching
-      // ones for the duplicate check. Prepending rewrites them all.
+      // Appending (and SQLite prepending) needs neither the stored entries nor
+      // more than the matching ones for the duplicate check.
+      const supportsFastPrepend = typeof this.db.playlists.prependMembersAsync === 'function'
       let playlist = await this.db.playlists.findOneAsync({ _id }, { videos: 0 })
-      if (playlist?.addVideosToTop === true) playlist = await this.db.playlists.findOneAsync({ _id })
+      if (playlist?.addVideosToTop === true && !supportsFastPrepend) playlist = await this.db.playlists.findOneAsync({ _id })
       if (!playlist) return { status: PlaylistVideoAddResult.PLAYLIST_MISSING }
       let inserted = videos
       if (deduplicate) {
@@ -1620,6 +1636,20 @@ class Playlists {
         const { numAffected } = await this.db.playlists.updateAsync(
           { _id, addVideosToTop: { $ne: true }, lastUpdatedAt: playlist.lastUpdatedAt === undefined ? { $exists: false } : playlist.lastUpdatedAt },
           { $push: { videos: { $each: inserted } }, $set: { lastUpdatedAt: updatedAt } }
+        )
+        if (numAffected > 0) return { status: PlaylistVideoAddResult.ADDED, videos: inserted, addVideosToTop, lastUpdatedAt: updatedAt }
+        continue
+      }
+
+      if (supportsFastPrepend) {
+        const expectedLastUpdatedAt = playlist.lastUpdatedAt
+        const { numAffected } = await this.db.playlists.prependMembersAsync(
+          _id,
+          inserted,
+          doc => doc.addVideosToTop === true && doc.lastUpdatedAt === expectedLastUpdatedAt,
+          { lastUpdatedAt: updatedAt },
+          // The retry checks the duplicates again
+          deduplicate ? { uniqueField: 'videoId' } : undefined
         )
         if (numAffected > 0) return { status: PlaylistVideoAddResult.ADDED, videos: inserted, addVideosToTop, lastUpdatedAt: updatedAt }
         continue
@@ -1711,6 +1741,9 @@ class Playlists {
 
   static deleteVideoIdByPlaylistId(_id, lastUpdatedAt, videoId, playlistItemId) {
     if (playlistItemId != null) {
+      if (typeof this.db.playlists.removeMembersAsync === 'function') {
+        return this.db.playlists.removeMembersAsync(_id, 'playlistItemId', [playlistItemId], { lastUpdatedAt })
+      }
       return this.db.playlists.updateAsync(
         { _id },
         {
@@ -1719,6 +1752,9 @@ class Playlists {
         }
       )
     } else if (videoId != null) {
+      if (typeof this.db.playlists.removeMembersAsync === 'function') {
+        return this.db.playlists.removeMembersAsync(_id, 'videoId', [videoId], { lastUpdatedAt })
+      }
       return this.db.playlists.updateAsync(
         { _id },
         {
@@ -1732,6 +1768,9 @@ class Playlists {
   }
 
   static deleteVideoIdsByPlaylistId(_id, lastUpdatedAt, playlistItemIds) {
+    if (typeof this.db.playlists.removeMembersAsync === 'function') {
+      return this.db.playlists.removeMembersAsync(_id, 'playlistItemId', playlistItemIds, { lastUpdatedAt })
+    }
     return this.db.playlists.updateAsync(
       { _id },
       {
