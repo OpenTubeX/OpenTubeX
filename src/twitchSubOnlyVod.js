@@ -309,10 +309,13 @@ export async function fetchTwitchSubOnlyVod(videoId, fetcher, signal) {
   const path = getVodPath(video, videoId)
   const storyboard = fetchStoryboard(preview, video.lengthSeconds, fetcher, signal)
   const playlist = await buildPlaylist(preview, path, fetcher, signal)
+  const storyboardVtt = await storyboard
+  // A failed preview is optional, but one the caller aborted must not complete the lookup
+  signal?.throwIfAborted()
 
   return {
     playlist,
-    storyboardVtt: await storyboard,
+    storyboardVtt,
     video: toVideoDetails(video)
   }
 }
