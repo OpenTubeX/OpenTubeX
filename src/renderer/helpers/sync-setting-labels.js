@@ -61,6 +61,7 @@ export const SYNC_SETTING_LABELS = {
   confirmCloseWindowWithMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Window',
   confirmLargePlaylistPreload: 'Settings.Player Settings.Ask Before Preloading Large Playlists',
   confirmLoadMultipleTabs: 'Settings.General Settings.Confirmation Options.Loading Tabs',
+  confirmQuitWithRunningDownloads: 'Settings.General Settings.Confirmation Options.Quitting With Running Downloads',
   confirmRefreshAllFeeds: 'Settings.General Settings.Confirmation Options.Refreshing All Feeds',
   confirmUnloadMultipleTabs: 'Settings.General Settings.Confirmation Options.Unloading Tabs',
   contentLanguage: 'Settings.General Settings.Content Language.Content Language',

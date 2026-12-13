@@ -7,6 +7,7 @@ import { isOpenTubeXUrl } from './utils'
 
 const DEFAULT_CONFIRM_CLOSE_APP = true
 const DEFAULT_CONFIRM_CLOSE_WINDOW_WITH_MULTIPLE_TABS = true
+const DEFAULT_CONFIRM_QUIT_WITH_RUNNING_DOWNLOADS = true
 const MULTIPLE_TABS_CONFIRMATION_SETTING_KEYS = {
   close: 'confirmCloseMultipleTabs',
   load: 'confirmLoadMultipleTabs',
@@ -20,6 +21,16 @@ async function getConfirmCloseApp() {
   } catch (error) {
     console.error('Failed to load close confirmation preference:', error)
     return DEFAULT_CONFIRM_CLOSE_APP
+  }
+}
+
+async function getConfirmQuitWithRunningDownloads() {
+  try {
+    const value = (await baseHandlers.settings._findOne('confirmQuitWithRunningDownloads'))?.value
+    return typeof value === 'boolean' ? value : DEFAULT_CONFIRM_QUIT_WITH_RUNNING_DOWNLOADS
+  } catch (error) {
+    console.error('Failed to load running downloads quit confirmation preference:', error)
+    return DEFAULT_CONFIRM_QUIT_WITH_RUNNING_DOWNLOADS
   }
 }
 
@@ -61,8 +72,9 @@ async function getConfirmMultipleTabsAction(action, profileSettings) {
  * @param {() => void} options.confirmQuit Skips later quit prompts.
  * @param {(browserWindow: import('electron').BrowserWindow | null | undefined) => void} options.hideWindowToTray
  * @param {(settingKey: string, value: unknown) => Promise<void>} options.updateSettingFromMain
+ * @param {() => number} options.getRunningDownloadCount Downloads that quitting would restart.
  */
-export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, hideWindowToTray, updateSettingFromMain }) {
+export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, hideWindowToTray, updateSettingFromMain, getRunningDownloadCount }) {
   let quitPromptInProgress = null
   const windowClosePromptsInProgress = new Map()
   let multipleTabsActionRequestCount = 0
@@ -78,18 +90,33 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
       return true
     }
 
-    if (!await getConfirmCloseApp()) {
-      if (!hideWithoutPrompt) return true
+    if (quitPromptInProgress) {
+      return quitPromptInProgress
+    }
+
+    const confirmClose = await getConfirmCloseApp()
+    // Hiding the window keeps downloads running, so only quitting warns about them.
+    if (!confirmClose && hideWithoutPrompt) {
       hideWindowToTray(browserWindow)
       return false
     }
 
+    const runningDownloadCount = getRunningDownloadCount()
+    const confirmDownloads = runningDownloadCount > 0 && await getConfirmQuitWithRunningDownloads()
+    if (!confirmClose && !confirmDownloads) return true
+
+    // Another close may have started the prompt while the settings loaded.
     if (quitPromptInProgress) {
       return quitPromptInProgress
     }
 
     quitPromptInProgress = (async () => {
       const t = await getMainTranslator()
+      const detail = [
+        confirmDownloads && t('Close Confirmation.Running Downloads Warning'),
+        allowHideWindow && t('Close Confirmation.Background Sync Warning'),
+        t('Confirmations.Settings Hint')
+      ].filter(Boolean).join('\n\n')
       const buttons = allowHideWindow
         ? [
             t('Close Confirmation.Quit'),
@@ -105,10 +132,10 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
       const { response } = await dialog.showMessageBox(browserWindow ?? undefined, {
         type: 'question',
         title: t('Close Confirmation.Title'),
-        message: t('Close Confirmation.Message'),
-        detail: allowHideWindow
-          ? `${t('Close Confirmation.Background Sync Warning')}\n\n${t('Confirmations.Settings Hint')}`
-          : t('Confirmations.Settings Hint'),
+        message: confirmDownloads
+          ? t('Close Confirmation.Running Downloads Message', { count: runningDownloadCount }, runningDownloadCount)
+          : t('Close Confirmation.Message'),
+        detail,
         buttons,
         defaultId: 1,
         cancelId: allowHideWindow ? 2 : 1,
@@ -121,10 +148,17 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
       }
 
       if (response === (allowHideWindow ? 3 : 2)) {
-        try {
-          await updateSettingFromMain('confirmCloseApp', false)
-        } catch (error) {
-          console.error('Failed to disable the app close confirmation:', error)
+        // Stop asking for every reason this prompt appeared.
+        const settingKeys = [
+          confirmClose && 'confirmCloseApp',
+          confirmDownloads && 'confirmQuitWithRunningDownloads'
+        ].filter(key => typeof key === 'string')
+        for (const settingKey of settingKeys) {
+          try {
+            await updateSettingFromMain(settingKey, false)
+          } catch (error) {
+            console.error(`Failed to disable the ${settingKey} confirmation:`, error)
+          }
         }
         if (hideWithoutPrompt) {
           hideWindowToTray(browserWindow)
@@ -145,6 +179,51 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
     })
 
     return quitPromptInProgress
+  }
+
+  /**
+   * Restarting stops running downloads like quitting does. The setting that
+   * asked for the restart is already saved, so cancelling only postpones it.
+   * The caller asks once per restart request.
+   * @param {import('electron').BrowserWindow | null | undefined} browserWindow
+   * @returns {Promise<boolean>}
+   */
+  async function confirmRestartWithRunningDownloads(browserWindow) {
+    if (isQuitting() || isQuitConfirmed()) return true
+
+    const runningDownloadCount = getRunningDownloadCount()
+    if (runningDownloadCount === 0 || !await getConfirmQuitWithRunningDownloads()) return true
+
+    const t = await getMainTranslator()
+    const { response } = await dialog.showMessageBox(browserWindow ?? undefined, {
+      type: 'question',
+      title: t('Restart Confirmation.Title'),
+      message: t('Restart Confirmation.Message', { count: runningDownloadCount }, runningDownloadCount),
+      detail: [
+        t('Close Confirmation.Running Downloads Warning'),
+        t('Restart Confirmation.Restart Later Hint'),
+        t('Confirmations.Settings Hint')
+      ].join('\n\n'),
+      buttons: [
+        t('Yes, Restart'),
+        t('Cancel'),
+        t('Confirmations.Never Ask Again')
+      ],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true
+    })
+
+    if (response === 2) {
+      try {
+        await updateSettingFromMain('confirmQuitWithRunningDownloads', false)
+      } catch (error) {
+        console.error('Failed to disable the running downloads quit confirmation:', error)
+      }
+      return true
+    }
+
+    return response === 0
   }
 
   /**
@@ -254,5 +333,5 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
     })
   }
 
-  return { confirmCloseApp, confirmCloseWindowWithMultipleTabs, confirmMultipleTabsAction }
+  return { confirmCloseApp, confirmCloseWindowWithMultipleTabs, confirmMultipleTabsAction, confirmRestartWithRunningDownloads }
 }

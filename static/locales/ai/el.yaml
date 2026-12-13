@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Θέλετε σίγουρα να κλείσετε το OpenTubeX;
   Quit: Έξοδος
   Never Ask Again: Να μην εμφανιστεί ξανά
+  Running Downloads Message: 'Μια λήψη εκτελείται ακόμη. Θέλετε σίγουρα να κλείσετε το OpenTubeX; | Λήψεις που εκτελούνται ακόμη: {count}. Θέλετε σίγουρα να κλείσετε το OpenTubeX;'
+  Running Downloads Warning: 'Οι λήψεις που εκτελούνται ή έχουν τεθεί σε παύση σταματούν και ξεκινούν από την αρχή την επόμενη φορά που θα ανοίξει το OpenTubeX.'
 Close Window Confirmation:
   Title: Κλείσιμο παραθύρου;
   Message: Αυτό το παράθυρο περιέχει {count} καρτέλες. Θέλετε σίγουρα να το κλείσετε;
@@ -642,6 +644,7 @@ Settings:
       Loading Tabs: Φόρτωση πολλών καρτελών
       Unloading Tabs: Αποφόρτωση πολλών καρτελών
       Refreshing All Feeds: Ανανέωση πολλών συνδρομών
+      Quitting With Running Downloads: 'Έξοδος ή επανεκκίνηση ενώ εκτελούνται λήψεις'
     Remember Tab Navigation History: "Απομνημόνευση του ιστορικού πίσω και εμπρός των καρτελών"
     New Tab Position:
       New Tab Position: Άνοιγμα νέων καρτελών
@@ -3660,3 +3663,7 @@ Emote Picker:
   Search Results: 'Αποτελέσματα αναζήτησης'
 Hashtag:
   Load Error: Δεν ήταν δυνατή η φόρτωση των βίντεο αυτού του hashtag.
+Restart Confirmation:
+  Title: 'Επανεκκίνηση του OpenTubeX;'
+  Message: 'Μια λήψη εκτελείται ακόμη. Επανεκκίνηση του OpenTubeX παρ'' όλα αυτά; | Λήψεις που εκτελούνται ακόμη: {count}. Επανεκκίνηση του OpenTubeX παρ'' όλα αυτά;'
+  Restart Later Hint: 'Αν ακυρώσετε, η αλλαγή θα εφαρμοστεί την επόμενη φορά που θα ξεκινήσει το OpenTubeX.'

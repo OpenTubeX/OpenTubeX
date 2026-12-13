@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ydych chi'n siŵr eich bod am adael OpenTubeX?
   Quit: Gadael
   Never Ask Again: Peidio â gofyn eto
+  Running Downloads Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Mae llwytho i lawr yn dal i redeg. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX?'
+  Running Downloads Warning: 'Bydd llwythi i lawr sy''n rhedeg neu wedi''u seibio yn stopio, ac yn dechrau eto o''r dechrau y tro nesaf y bydd OpenTubeX yn agor.'
 Close Window Confirmation:
   Title: Cau'r ffenestr?
   Message: Mae'r ffenestr hon yn cynnwys {count} o dabiau. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} tab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} dab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} thab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} thab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} tab. Ydych chi'n siŵr eich bod am ei chau?
@@ -643,6 +645,7 @@ Settings:
       Loading Tabs: Llwytho mwy nag un tab
       Unloading Tabs: Dadlwytho mwy nag un tab
       Refreshing All Feeds: Adnewyddu llawer o danysgrifiadau
+      Quitting With Running Downloads: 'Gadael neu ailgychwyn tra bod llwythi i lawr yn rhedeg'
     Remember Tab Navigation History: "Cofio hanes yn ôl ac ymlaen y tabiau"
     New Tab Position:
       New Tab Position: Agor tabiau newydd
@@ -3684,3 +3687,7 @@ Emote Picker:
   Search Results: 'Canlyniadau chwilio'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.
+Restart Confirmation:
+  Title: 'Ailgychwyn OpenTubeX?'
+  Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Mae llwytho i lawr yn dal i redeg. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag?'
+  Restart Later Hint: 'Os byddwch yn canslo, bydd y newid yn dod i rym y tro nesaf y bydd OpenTubeX yn cychwyn.'

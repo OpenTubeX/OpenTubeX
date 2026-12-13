@@ -49,7 +49,7 @@ import { FcastManager } from './fcast'
 import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
 import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
 import { createTwitchLiveNotifier } from './twitchLiveNotifications'
-import { isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, setEndedDownloadListener, setFinishedDownloadListener, shutdownYtDlpDownloads } from './ytDlp'
+import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, setEndedDownloadListener, setFinishedDownloadListener, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -417,13 +417,15 @@ function runApp() {
   const {
     confirmCloseApp,
     confirmCloseWindowWithMultipleTabs,
-    confirmMultipleTabsAction
+    confirmMultipleTabsAction,
+    confirmRestartWithRunningDownloads
   } = createConfirmations({
     isQuitting: () => isQuitting,
     isQuitConfirmed: () => isQuitConfirmed,
     confirmQuit: () => { isQuitConfirmed = true },
     hideWindowToTray,
-    updateSettingFromMain
+    updateSettingFromMain,
+    getRunningDownloadCount: getRunningYtDlpDownloadCount
   })
 
   /**
@@ -2775,10 +2777,20 @@ function runApp() {
 
   let isRelaunching = false
 
-  function relaunch() {
+  async function relaunch() {
     // A second request would start a second instance
     if (isRelaunching) return
     isRelaunching = true
+
+    try {
+      if (!await confirmRestartWithRunningDownloads(BrowserWindow.getFocusedWindow() ?? mainWindow)) {
+        isRelaunching = false
+        return
+      }
+    } catch (error) {
+      isRelaunching = false
+      throw error
+    }
 
     if (process.env.NODE_ENV === 'development') {
       app.exit(parseInt(process.env.OPENTUBEX_RELAUNCH_EXIT_CODE))
@@ -2820,7 +2832,9 @@ function runApp() {
     app.quit()
   }
 
-  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => relaunch())
+  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => {
+    relaunch().catch(error => console.error('Failed to relaunch the app', error))
+  })
 
   nativeTheme.on('updated', () => {
     sendToAppWindows(IpcChannels.NATIVE_THEME_UPDATE, nativeTheme.shouldUseDarkColors)
@@ -2982,7 +2996,7 @@ function runApp() {
         } else {
           await asyncFs.writeFile(markerPath, '')
         }
-        relaunch()
+        await relaunch()
       } catch (error) {
         console.error(`Failed to toggle ${channel}`, error)
       }

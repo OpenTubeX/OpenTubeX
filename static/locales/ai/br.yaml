@@ -39,6 +39,8 @@ Close Confirmation:
   Message: "Ha sur oc'h e faot deoc'h kuitaat OpenTubeX?"
   Quit: "Kuitaat"
   Never Ask Again: "Na c'houlenn ken"
+  Running Downloads Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX?'
+  Running Downloads Warning: 'Ar pellgargadurioù o vont en-dro pe ehanet a ehano, hag adkregiñ a raint diouzh an deroù ar wech a zeu ma vo digoret OpenTubeX.'
 Close Window Confirmation:
   Title: "Serriñ ar prenestr?"
   Message: "Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ?"
@@ -642,6 +644,7 @@ Settings:
       Loading Tabs: "Kargañ meur a ivinell"
       Unloading Tabs: "Diskargañ meur a ivinell"
       Refreshing All Feeds: "Freskaat kalz a goumanantoù"
+      Quitting With Running Downloads: 'Kuitaat pe adloc''hañ e-pad ma ez eus pellgargadurioù o vont en-dro'
     Remember Tab Navigation History: "Derc'hel soñj eus istor a-dreñv hag a-raok an ivinelloù"
     New Tab Position:
       New Tab Position: "Digeriñ an ivinelloù nevez"
@@ -3656,3 +3659,7 @@ Emote Picker:
   Search Results: 'Disoc''hoù an enklask'
 Hashtag:
   Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.
+Restart Confirmation:
+  Title: 'Adloc''hañ OpenTubeX?'
+  Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
+  Restart Later Hint: 'Ma nullit, e vo arloet ar c''hemm ar wech a zeu ma loc''ho OpenTubeX.'

@@ -527,6 +527,15 @@ export function flushYtDlpDownloadRecords() {
   return enqueueDownloadRecordsSave(() => {})
 }
 
+/**
+ * Downloads whose yt-dlp processes are running or paused. Quitting stops them
+ * and deletes their temporary files, so they start over on the next launch.
+ * @returns {number}
+ */
+export function getRunningYtDlpDownloadCount() {
+  return shuttingDownDownloads ? 0 : activeDownloads.size
+}
+
 export async function shutdownYtDlpDownloads() {
   shuttingDownDownloads = true
   const children = [...activeDownloads.values()].flatMap(({ children }) => [...children])

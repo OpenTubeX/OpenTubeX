@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Er du sikker på at du vil avslutte OpenTubeX?
   Quit: Avslutt
   Never Ask Again: Ikkje spør igjen
+  Running Downloads Message: 'Ei nedlasting går framleis. Er du sikker på at du vil avslutte OpenTubeX? | Nedlastingar som framleis går: {count}. Er du sikker på at du vil avslutte OpenTubeX?'
+  Running Downloads Warning: 'Nedlastingar som går eller er sette på pause, stoppar og byrjar på nytt frå starten neste gong OpenTubeX blir opna.'
 Close Window Confirmation:
   Title: Vil du lukke vindauget?
   Message: Dette vindauget har {count} faner. Er du sikker på at du vil lukke det?
@@ -655,6 +657,7 @@ Settings:
       Loading Tabs: Innlasting av fleire faner
       Unloading Tabs: Utlasting av fleire faner
       Refreshing All Feeds: Oppdatering av mange abonnement
+      Quitting With Running Downloads: 'Avslutting eller omstart medan nedlastingar går'
     Open Deep Links In New Window: Opne nettadresser sende til OpenTubeX i eit nytt vindauge
     Remember Tab Navigation History: "Hugs fram- og tilbakehistorikken for faner"
     Auto Load Next Page:
@@ -4039,3 +4042,7 @@ Emote Picker:
   Subscriber Emote: "{name}, for abonnentar på nivå {tier}"
   Follower Emote: "{name}, for fylgjarar"
   Search Results: 'Søkjeresultat'
+Restart Confirmation:
+  Title: 'Starte OpenTubeX på nytt?'
+  Message: 'Ei nedlasting går framleis. Starte OpenTubeX på nytt likevel? | Nedlastingar som framleis går: {count}. Starte OpenTubeX på nytt likevel?'
+  Restart Later Hint: 'Viss du avbryt, blir endringa teken i bruk neste gong OpenTubeX startar.'

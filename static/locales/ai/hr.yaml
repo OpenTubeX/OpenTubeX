@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Jeste li sigurni da želite zatvoriti OpenTubeX?
   Quit: Zatvori
   Never Ask Again: Ne pitaj ponovno
+  Running Downloads Message: 'Preuzimanja koja su još u tijeku: {count}. Jeste li sigurni da želite zatvoriti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Jeste li sigurni da želite zatvoriti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Jeste li sigurni da želite zatvoriti OpenTubeX?'
+  Running Downloads Warning: 'Preuzimanja u tijeku i pauzirana preuzimanja zaustavljaju se i počinju ispočetka sljedeći put kad se OpenTubeX otvori.'
 Close Window Confirmation:
   Title: Zatvoriti prozor?
   Message: Ovaj prozor sadrži {count} karticu. Jeste li sigurni da ga želite zatvoriti? | Ovaj prozor sadrži {count} kartice. Jeste li sigurni da ga želite zatvoriti? | Ovaj prozor sadrži {count} kartica. Jeste li sigurni da ga želite zatvoriti?
@@ -644,6 +646,7 @@ Settings:
       Loading Tabs: Učitavanja više kartica
       Unloading Tabs: Uklanjanja više kartica iz memorije
       Refreshing All Feeds: Osvježavanja mnogo pretplata
+      Quitting With Running Downloads: 'Zatvaranje ili ponovno pokretanje dok su preuzimanja u tijeku'
     Remember Tab Navigation History: "Zapamti povijest kretanja naprijed i natrag u karticama"
     New Tab Position:
       New Tab Position: Otvaranje novih kartica
@@ -3680,3 +3683,7 @@ Emote Picker:
   Search Results: 'Rezultati pretraživanja'
 Hashtag:
   Load Error: Videozapisi s ovim hashtagom nisu se mogli učitati.
+Restart Confirmation:
+  Title: 'Ponovno pokrenuti OpenTubeX?'
+  Message: 'Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX?'
+  Restart Later Hint: 'Ako odustanete, promjena će se primijeniti sljedeći put kad se OpenTubeX pokrene.'

@@ -38,6 +38,8 @@ Close Confirmation:
   Message: Are you sure you want to quit OpenTubeX?
   Quit: Quit
   Never Ask Again: Never ask again
+  Running Downloads Message: 'A download is still running. Are you sure you want to quit OpenTubeX? | {count} downloads are still running. Are you sure you want to quit OpenTubeX?'
+  Running Downloads Warning: 'Downloads that are running or paused stop, and start over from the beginning the next time OpenTubeX opens.'
 Close Window Confirmation:
   Title: Close window?
   Message: This window contains {count} tabs. Are you sure you want to close it?
@@ -638,6 +640,7 @@ Settings:
       Loading Tabs: Loading multiple tabs
       Unloading Tabs: Unloading multiple tabs
       Refreshing All Feeds: Refreshing many subscriptions
+      Quitting With Running Downloads: 'Quitting or restarting while downloads are running'
     New Tab Position:
       New Tab Position: "Open new tabs"
       At the end: At the end
@@ -3513,3 +3516,7 @@ Channels:
   Sort By:
     Last Upload Newest: Last Upload (Newest)
     Last Upload Oldest: Last Upload (Oldest)
+Restart Confirmation:
+  Title: 'Restart OpenTubeX?'
+  Message: 'A download is still running. Restart OpenTubeX anyway? | {count} downloads are still running. Restart OpenTubeX anyway?'
+  Restart Later Hint: 'If you cancel, the change applies the next time OpenTubeX starts.'

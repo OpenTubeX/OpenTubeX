@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Bạn có chắc muốn thoát OpenTubeX không?
   Quit: Thoát
   Never Ask Again: Không hỏi lại
+  Running Downloads Message: 'Còn {count} lượt tải xuống đang chạy. Bạn có chắc muốn thoát OpenTubeX không?'
+  Running Downloads Warning: 'Các lượt tải xuống đang chạy hoặc tạm dừng sẽ dừng lại và bắt đầu lại từ đầu vào lần tới OpenTubeX mở.'
 Close Window Confirmation:
   Title: Đóng cửa sổ?
   Message: Cửa sổ này có {count} thẻ. Bạn có chắc muốn đóng không?
@@ -642,6 +644,7 @@ Settings:
       Loading Tabs: Tải nhiều thẻ
       Unloading Tabs: Dỡ nhiều thẻ
       Refreshing All Feeds: Làm mới nhiều kênh đăng ký
+      Quitting With Running Downloads: 'Thoát hoặc khởi động lại khi có lượt tải xuống đang chạy'
     Remember Tab Navigation History: "Ghi nhớ lịch sử quay lại và tiến tới của thẻ"
     New Tab Position:
       New Tab Position: Mở thẻ mới
@@ -3663,3 +3666,7 @@ Emote Picker:
   Search Results: 'Kết quả tìm kiếm'
 Hashtag:
   Load Error: Không thể tải video của hashtag này.
+Restart Confirmation:
+  Title: 'Khởi động lại OpenTubeX?'
+  Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'
+  Restart Later Hint: 'Nếu bạn hủy, thay đổi sẽ được áp dụng vào lần tới OpenTubeX khởi động.'

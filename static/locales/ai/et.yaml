@@ -574,6 +574,7 @@ Settings:
       Loading Tabs: Mitme vahekaardi laadimist
       Unloading Tabs: Mitme vahekaardi mälust eemaldamist
       Refreshing All Feeds: Paljude tellimuste värskendamist
+      Quitting With Running Downloads: 'Väljumine või taaskäivitamine pooleliolevate allalaadimiste ajal'
     Remember Tab Navigation History: "Jäta vahekaartide edasi-tagasi liikumise ajalugu meelde"
     New Tab Position:
       New Tab Position: Ava uued vahekaardid
@@ -3569,3 +3570,10 @@ Emote Picker:
   Search Results: 'Otsingutulemused'
 Hashtag:
   Load Error: Selle teemaviite videoid ei õnnestunud laadida.
+Close Confirmation:
+  Running Downloads Message: 'Üks allalaadimine on veel pooleli. Kas soovid kindlasti OpenTubeX-ist väljuda? | Pooleliolevaid allalaadimisi: {count}. Kas soovid kindlasti OpenTubeX-ist väljuda?'
+  Running Downloads Warning: 'Käimasolevad ja peatatud allalaadimised katkestatakse ning need algavad OpenTubeX-i järgmisel avamisel uuesti algusest.'
+Restart Confirmation:
+  Title: 'Kas taaskäivitada OpenTubeX?'
+  Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'
+  Restart Later Hint: 'Kui tühistad, rakendub muudatus OpenTubeX-i järgmisel käivitamisel.'

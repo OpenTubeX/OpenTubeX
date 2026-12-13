@@ -911,6 +911,7 @@ Settings:
     Confirm Before: Bestätigen vor…
     Confirmation Options:
       Closing App: Schließen von OpenTubeX
+      Quitting With Running Downloads: Beenden oder Neustarten während laufender Downloads
       Closing Window: Schließen eines Fensters mit mehreren Tabs
       Closing Tabs: Schließen mehrerer Tabs
       Loading Tabs: Laden mehrerer Tabs
@@ -4047,6 +4048,15 @@ Close Confirmation:
   Hide Window: Fenster ausblenden
   Quit: Beenden
   Never Ask Again: Nicht erneut fragen
+  Running Downloads Message: Ein Download läuft noch. Bist du sicher, dass du OpenTubeX beenden möchtest?
+    | {count} Downloads laufen noch. Bist du sicher, dass du OpenTubeX beenden möchtest?
+  Running Downloads Warning: Laufende und pausierte Downloads werden abgebrochen und beginnen beim nächsten
+    Start von OpenTubeX von vorne.
+Restart Confirmation:
+  Title: OpenTubeX neu starten?
+  Message: Ein Download läuft noch. OpenTubeX trotzdem neu starten? | {count} Downloads laufen noch.
+    OpenTubeX trotzdem neu starten?
+  Restart Later Hint: Wenn du abbrichst, wird die Änderung beim nächsten Start von OpenTubeX übernommen.
 Older Version Changes:
   Title: Änderungen aus einer älteren Version
   Message: Änderungen, die du in einer älteren Version von OpenTubeX vorgenommen hast, wurden in deine Bibliothek übernommen.

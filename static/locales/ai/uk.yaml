@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ви справді хочете вийти з OpenTubeX?
   Quit: Вийти
   Never Ask Again: Більше не запитувати
+  Running Downloads Message: 'Незавершених завантажень: {count}. Ви впевнені, що хочете вийти з OpenTubeX? | Незавершених завантажень: {count}. Ви впевнені, що хочете вийти з OpenTubeX? | Незавершених завантажень: {count}. Ви впевнені, що хочете вийти з OpenTubeX?'
+  Running Downloads Warning: 'Активні та призупинені завантаження буде зупинено, і під час наступного запуску OpenTubeX вони почнуться спочатку.'
 Close Window Confirmation:
   Title: Закрити вікно?
   Message: У цьому вікні {count} вкладка. Ви справді хочете його закрити? | У цьому вікні {count} вкладки. Ви справді хочете його закрити? | У цьому вікні {count} вкладок. Ви справді хочете його закрити?
@@ -642,6 +644,7 @@ Settings:
       Loading Tabs: Завантаженням кількох вкладок
       Unloading Tabs: Вивантаженням кількох вкладок
       Refreshing All Feeds: Оновленням багатьох підписок
+      Quitting With Running Downloads: 'Вихід або перезапуск під час завантажень'
     Remember Tab Navigation History: "Запам’ятовувати історію переходів назад і вперед у вкладках"
     New Tab Position:
       New Tab Position: Відкривати нові вкладки
@@ -3647,3 +3650,7 @@ Emote Picker:
   Search Results: 'Результати пошуку'
 Hashtag:
   Load Error: Не вдалося завантажити відео з цим хештегом.
+Restart Confirmation:
+  Title: 'Перезапустити OpenTubeX?'
+  Message: 'Незавершених завантажень: {count}. Усе одно перезапустити OpenTubeX? | Незавершених завантажень: {count}. Усе одно перезапустити OpenTubeX? | Незавершених завантажень: {count}. Усе одно перезапустити OpenTubeX?'
+  Restart Later Hint: 'Якщо ви скасуєте, зміна набуде чинності під час наступного запуску OpenTubeX.'

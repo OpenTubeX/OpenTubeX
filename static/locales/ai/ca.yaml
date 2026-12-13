@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Segur que voleu sortir de l'OpenTubeX?
   Quit: Surt
   Never Ask Again: No ho tornis a preguntar
+  Running Downloads Message: 'Encara hi ha una baixada en curs. Segur que voleu sortir d''OpenTubeX? | Baixades encara en curs: {count}. Segur que voleu sortir d''OpenTubeX? | Baixades encara en curs: {count}. Segur que voleu sortir d''OpenTubeX?'
+  Running Downloads Warning: 'Les baixades en curs o en pausa s''aturen i tornen a començar des del principi la propera vegada que s''obri OpenTubeX.'
 Close Window Confirmation:
   Title: Voleu tancar la finestra?
   Message: Aquesta finestra conté {count} pestanya. Segur que la voleu tancar? | Aquesta finestra conté {count} pestanyes. Segur que la voleu tancar?
@@ -787,6 +789,7 @@ Settings:
       Loading Tabs: Carregar diverses pestanyes
       Unloading Tabs: Descarregar diverses pestanyes
       Refreshing All Feeds: Actualitzar moltes subscripcions
+      Quitting With Running Downloads: 'Sortir o reiniciar amb baixades en curs'
     Open Deep Links In New Window: Obre en una finestra nova els URL passats a l'OpenTubeX
     Remember Tab Navigation History: "Recorda l'historial d'enrere i endavant de les pestanyes"
     Auto Load Next Page:
@@ -4290,3 +4293,7 @@ Emote Picker:
   Subscriber Emote: "{name}, per a subscriptors de nivell {tier}"
   Follower Emote: "{name}, per a seguidors"
   Search Results: 'Resultats de la cerca'
+Restart Confirmation:
+  Title: 'Voleu reiniciar OpenTubeX?'
+  Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
+  Restart Later Hint: 'Si cancel·leu, el canvi s''aplicarà la propera vegada que s''iniciï OpenTubeX.'

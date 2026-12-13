@@ -601,6 +601,7 @@ Settings:
       Loading Tabs: Загрузкой нескольких вкладок
       Unloading Tabs: Выгрузкой нескольких вкладок
       Refreshing All Feeds: Обновлением множества подписок
+      Quitting With Running Downloads: 'Выход или перезапуск во время загрузок'
     Remember Tab Navigation History: "Запоминать историю переходов «Назад» и «Вперёд» во вкладках"
     New Tab Position:
       New Tab Position: Открывать новые вкладки
@@ -3197,6 +3198,8 @@ Tray:
 Close Confirmation:
   Background Sync Warning: Выход из приложения остановит фоновое обновление подписок.
   Hide Window: Скрыть окно
+  Running Downloads Message: 'Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX? | Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX? | Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX?'
+  Running Downloads Warning: 'Выполняющиеся и приостановленные загрузки будут остановлены и при следующем запуске OpenTubeX начнутся заново.'
 
 Tray Icon:
   Title: "Значок в трее"
@@ -3630,3 +3633,7 @@ Emote Picker:
   Search Results: 'Результаты поиска'
 Hashtag:
   Load Error: Не удалось загрузить видео с этим хештегом.
+Restart Confirmation:
+  Title: 'Перезапустить OpenTubeX?'
+  Message: 'Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX? | Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX? | Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX?'
+  Restart Later Hint: 'Если вы отмените, изменение вступит в силу при следующем запуске OpenTubeX.'

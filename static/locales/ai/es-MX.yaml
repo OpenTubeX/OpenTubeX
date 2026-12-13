@@ -39,6 +39,8 @@ Close Confirmation:
   Message: ¿Seguro que quieres salir de OpenTubeX?
   Quit: Salir
   Never Ask Again: No volver a preguntar
+  Running Downloads Message: 'Todavía hay una descarga en curso. ¿Seguro que quieres salir de OpenTubeX? | Descargas todavía en curso: {count}. ¿Seguro que quieres salir de OpenTubeX? | Descargas todavía en curso: {count}. ¿Seguro que quieres salir de OpenTubeX?'
+  Running Downloads Warning: 'Las descargas en curso o en pausa se detienen y vuelven a empezar desde el principio la próxima vez que se abra OpenTubeX.'
 Close Window Confirmation:
   Title: ¿Cerrar la ventana?
   Message: Esta ventana contiene {count} pestañas. ¿Seguro que quieres cerrarla? | Esta ventana contiene {count} pestañas. ¿Seguro que quieres cerrarla?
@@ -673,6 +675,7 @@ Settings:
       Loading Tabs: Cargar varias pestañas
       Unloading Tabs: Descargar varias pestañas de la memoria
       Refreshing All Feeds: Actualizar muchas suscripciones
+      Quitting With Running Downloads: 'Salir o reiniciar con descargas en curso'
     Remember Tab Navigation History: "Recordar el historial de atrás y adelante de las pestañas"
     New Tab Position:
       New Tab Position: Abrir pestañas nuevas
@@ -4084,3 +4087,7 @@ Emote Picker:
   Subscriber Emote: "{name}, para suscriptores de nivel {tier}"
   Follower Emote: "{name}, para seguidores"
   Search Results: 'Resultados de búsqueda'
+Restart Confirmation:
+  Title: '¿Reiniciar OpenTubeX?'
+  Message: 'Todavía hay una descarga en curso. ¿Reiniciar OpenTubeX de todos modos? | Descargas todavía en curso: {count}. ¿Reiniciar OpenTubeX de todos modos? | Descargas todavía en curso: {count}. ¿Reiniciar OpenTubeX de todos modos?'
+  Restart Later Hint: 'Si cancelas, el cambio se aplicará la próxima vez que se inicie OpenTubeX.'

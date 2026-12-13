@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Er du sikker på, at du vil afslutte OpenTubeX?
   Quit: Afslut
   Never Ask Again: Spørg ikke igen
+  Running Downloads Message: 'En download kører stadig. Er du sikker på, at du vil afslutte OpenTubeX? | Downloads, der stadig kører: {count}. Er du sikker på, at du vil afslutte OpenTubeX?'
+  Running Downloads Warning: 'Downloads, der kører eller er sat på pause, stopper og starter forfra, næste gang OpenTubeX åbnes.'
 Close Window Confirmation:
   Title: Luk vinduet?
   Message: Dette vindue indeholder {count} faner. Er du sikker på, at du vil lukke det?
@@ -653,6 +655,7 @@ Settings:
       Loading Tabs: Flere faner indlæses
       Unloading Tabs: Flere faner frigøres
       Refreshing All Feeds: Mange abonnementer opdateres
+      Quitting With Running Downloads: 'Afslutning eller genstart, mens downloads kører'
     Remember Tab Navigation History: "Husk fanernes tilbage- og frem-historik"
     New Tab Position:
       New Tab Position: Åbn nye faner
@@ -3742,3 +3745,7 @@ Emote Picker:
   Search Results: 'Søgeresultater'
 Hashtag:
   Load Error: Videoerne med dette hashtag kunne ikke indlæses.
+Restart Confirmation:
+  Title: 'Genstart OpenTubeX?'
+  Message: 'En download kører stadig. Genstart OpenTubeX alligevel? | Downloads, der stadig kører: {count}. Genstart OpenTubeX alligevel?'
+  Restart Later Hint: 'Hvis du annullerer, træder ændringen i kraft, næste gang OpenTubeX starter.'

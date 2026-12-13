@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Opravdu chcete ukončit OpenTubeX?
   Quit: Ukončit
   Never Ask Again: Příště se neptat
+  Running Downloads Message: 'Stále probíhá stahování. Opravdu chcete ukončit OpenTubeX? | Stále probíhající stahování: {count}. Opravdu chcete ukončit OpenTubeX? | Stále probíhající stahování: {count}. Opravdu chcete ukončit OpenTubeX?'
+  Running Downloads Warning: 'Probíhající a pozastavená stahování se zastaví a při příštím otevření OpenTubeX začnou znovu od začátku.'
 Close Window Confirmation:
   Title: Zavřít okno?
   Message: Toto okno obsahuje {count} kartu. Opravdu chcete okno zavřít? | Toto okno obsahuje {count} karty. Opravdu chcete okno zavřít? | Toto okno obsahuje {count} karet. Opravdu chcete okno zavřít?
@@ -642,6 +644,7 @@ Settings:
       Loading Tabs: Načtením více karet
       Unloading Tabs: Uvolněním více karet
       Refreshing All Feeds: Obnovením mnoha odběrů
+      Quitting With Running Downloads: 'Ukončení nebo restart během probíhajícího stahování'
     Remember Tab Navigation History: "Pamatovat si historii zpět a vpřed v kartách"
     New Tab Position:
       New Tab Position: Otevírat nové karty
@@ -3645,3 +3648,7 @@ Emote Picker:
   Search Results: 'Výsledky hledání'
 Hashtag:
   Load Error: Videa s tímto hashtagem se nepodařilo načíst.
+Restart Confirmation:
+  Title: 'Restartovat OpenTubeX?'
+  Message: 'Stále probíhá stahování. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX?'
+  Restart Later Hint: 'Pokud akci zrušíte, změna se použije při příštím spuštění OpenTubeX.'

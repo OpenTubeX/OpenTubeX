@@ -12,6 +12,8 @@ App Menu:
 Close Confirmation:
   Background Sync Warning: Quitter arrêtera l'actualisation des abonnements en arrière-plan.
   Never Ask Again: Ne plus demander
+  Running Downloads Message: 'Téléchargements encore en cours : {count}. Voulez-vous vraiment quitter OpenTubeX ? | Téléchargements encore en cours : {count}. Voulez-vous vraiment quitter OpenTubeX ? | Téléchargements encore en cours : {count}. Voulez-vous vraiment quitter OpenTubeX ?'
+  Running Downloads Warning: 'Les téléchargements en cours ou en pause s''arrêtent et recommencent depuis le début à la prochaine ouverture d''OpenTubeX.'
 Close Window Confirmation:
   Title: Fermer la fenêtre ?
   Message: Cette fenêtre contient {count} onglets. Voulez-vous vraiment la fermer ? | Cette fenêtre contient {count} onglets. Voulez-vous vraiment la fermer ?
@@ -615,6 +617,7 @@ Settings:
       Loading Tabs: De charger plusieurs onglets
       Unloading Tabs: De décharger plusieurs onglets
       Refreshing All Feeds: D’actualiser de nombreux abonnements
+      Quitting With Running Downloads: 'Quitter ou redémarrer pendant des téléchargements en cours'
     Remember Tab Navigation History: "Mémoriser l’historique précédent et suivant des onglets"
     New Tab Position:
       New Tab Position: Ouvrir les nouveaux onglets
@@ -3614,3 +3617,7 @@ Emote Picker:
   Search Results: 'Résultats de recherche'
 Hashtag:
   Load Error: Les vidéos de ce hashtag n’ont pas pu être chargées.
+Restart Confirmation:
+  Title: 'Redémarrer OpenTubeX ?'
+  Message: 'Téléchargements encore en cours : {count}. Redémarrer OpenTubeX quand même ? | Téléchargements encore en cours : {count}. Redémarrer OpenTubeX quand même ? | Téléchargements encore en cours : {count}. Redémarrer OpenTubeX quand même ?'
+  Restart Later Hint: 'Si vous annulez, la modification s''appliquera au prochain démarrage d''OpenTubeX.'

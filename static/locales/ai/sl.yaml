@@ -23,6 +23,8 @@ Close Confirmation:
   Message: Ali res želite zapreti OpenTubeX?
   Quit: Zapri
   Never Ask Again: Ne vprašaj več
+  Running Downloads Message: 'Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX?'
+  Running Downloads Warning: 'Prenosi, ki potekajo ali so zaustavljeni, se ustavijo in se ob naslednjem odprtju OpenTubeX začnejo znova od začetka.'
 Close Window Confirmation:
   Title: Želite zapreti okno?
   Message: To okno vsebuje {count} zavihek. Ali ga res želite zapreti? | To okno vsebuje {count} zavihka. Ali ga res želite zapreti? | To okno vsebuje {count} zavihke. Ali ga res želite zapreti? | To okno vsebuje {count} zavihkov. Ali ga res želite zapreti?
@@ -754,6 +756,7 @@ Settings:
       Loading Tabs: nalaganjem več zavihkov
       Unloading Tabs: sproščanjem več zavihkov
       Refreshing All Feeds: osveževanjem številnih naročnin
+      Quitting With Running Downloads: 'Zapiranje ali ponovni zagon med potekajočimi prenosi'
     Open Deep Links In New Window: Odpri URL-je, posredovane aplikaciji OpenTubeX, v novem oknu
     Remember Tab Navigation History: "Zapomni si zgodovino premikanja nazaj in naprej v zavihkih"
     Auto Load Next Page:
@@ -4223,3 +4226,7 @@ Emote Picker:
   Subscriber Emote: "{name}, za naročnike stopnje {tier}"
   Follower Emote: "{name}, za sledilce"
   Search Results: 'Rezultati iskanja'
+Restart Confirmation:
+  Title: 'Želite znova zagnati OpenTubeX?'
+  Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'
+  Restart Later Hint: 'Če prekličete, bo sprememba uveljavljena ob naslednjem zagonu OpenTubeX.'

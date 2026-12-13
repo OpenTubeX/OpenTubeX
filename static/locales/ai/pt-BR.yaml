@@ -5,6 +5,8 @@ Color Picker:
   Clipboard Unavailable: Área de download indisponível
 Close Confirmation:
   Background Sync Warning: Sair interromperá a atualização de inscrições em segundo plano.
+  Running Downloads Message: 'Downloads ainda em andamento: {count}. Tem certeza de que deseja sair do OpenTubeX? | Downloads ainda em andamento: {count}. Tem certeza de que deseja sair do OpenTubeX? | Downloads ainda em andamento: {count}. Tem certeza de que deseja sair do OpenTubeX?'
+  Running Downloads Warning: 'Downloads em andamento ou pausados param e recomeçam do início na próxima vez que o OpenTubeX for aberto.'
 Confirmations:
   Settings Hint: Pode reativar esta confirmação em Configurações → Geral → Confirmar antes de…
 Unload Multiple Tabs Confirmation:
@@ -595,6 +597,7 @@ Settings:
       Loading Tabs: Carregar várias guias
       Unloading Tabs: Baixar várias guias
       Refreshing All Feeds: Atualizar muitas inscrições
+      Quitting With Running Downloads: 'Sair ou reiniciar com downloads em andamento'
     Remember Tab Navigation History: "Lembrar o histórico de voltar e avançar das abas"
     New Tab Position:
       New Tab Position: Abrir novas guias
@@ -3607,3 +3610,7 @@ Emote Picker:
   Search Results: 'Resultados da pesquisa'
 Hashtag:
   Load Error: Não foi possível carregar os vídeos desta hashtag.
+Restart Confirmation:
+  Title: 'Reiniciar o OpenTubeX?'
+  Message: 'Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim?'
+  Restart Later Hint: 'Se você cancelar, a alteração será aplicada na próxima vez que o OpenTubeX iniciar.'

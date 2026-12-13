@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Vuoi davvero uscire da OpenTubeX?
   Quit: Esci
   Never Ask Again: Non chiedere più
+  Running Downloads Message: 'Un download è ancora in corso. Vuoi davvero uscire da OpenTubeX? | Download ancora in corso: {count}. Vuoi davvero uscire da OpenTubeX? | Download ancora in corso: {count}. Vuoi davvero uscire da OpenTubeX?'
+  Running Downloads Warning: 'I download in corso o in pausa si interrompono e ricominciano dall''inizio alla prossima apertura di OpenTubeX.'
 Close Window Confirmation:
   Title: Chiudere la finestra?
   Message: Questa finestra contiene {count} scheda. Vuoi davvero chiuderla? | Questa finestra contiene {count} schede. Vuoi davvero chiuderla?
@@ -642,6 +644,7 @@ Settings:
       Loading Tabs: Caricare più schede
       Unloading Tabs: Scaricare più schede dalla memoria
       Refreshing All Feeds: Aggiornare molte iscrizioni
+      Quitting With Running Downloads: 'Uscita o riavvio con download in corso'
     Remember Tab Navigation History: "Ricorda la cronologia avanti e indietro delle schede"
     New Tab Position:
       New Tab Position: Apri le nuove schede
@@ -3645,3 +3648,7 @@ Emote Picker:
   Search Results: 'Risultati della ricerca'
 Hashtag:
   Load Error: Impossibile caricare i video di questo hashtag.
+Restart Confirmation:
+  Title: 'Riavviare OpenTubeX?'
+  Message: 'Un download è ancora in corso. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX?'
+  Restart Later Hint: 'Se annulli, la modifica verrà applicata al prossimo avvio di OpenTubeX.'

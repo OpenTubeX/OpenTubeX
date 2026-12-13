@@ -39,6 +39,8 @@ Close Confirmation:
   Hide Window: Versteek venster
   Quit: Verlaat
   Never Ask Again: Moet nooit weer vra nie
+  Running Downloads Message: '''n Aflaai loop nog. Is jy seker jy wil OpenTubeX afsluit? | Aflaaie wat nog loop: {count}. Is jy seker jy wil OpenTubeX afsluit?'
+  Running Downloads Warning: 'Aflaaie wat loop of onderbreek is, stop en begin van voor af die volgende keer dat OpenTubeX oopmaak.'
 Older Version Changes:
   Title: Veranderinge van ’n ouer weergawe
   Message: Veranderinge wat u in ’n ouer weergawe van OpenTubeX gemaak het, is op u biblioteek toegepas.
@@ -821,6 +823,7 @@ Settings:
       Loading Tabs: Veelvuldige oortjies gelaai word
       Unloading Tabs: Veelvuldige oortjies ontlaai word
       Refreshing All Feeds: Baie intekeninge verfris word
+      Quitting With Running Downloads: 'Afsluit of herbegin terwyl aflaaie loop'
     Always Use Backup Media Server: Gebruik altyd rugsteunmediabediener
     Switch to New Tabs: "Skakel na nuwe oortjies"
     Close Window With Last Tab: Sluit venster wanneer die laaste oortjie gesluit word
@@ -3856,3 +3859,7 @@ Emote Picker:
   Search Results: 'Soekresultate'
 Hashtag:
   Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.
+Restart Confirmation:
+  Title: 'Herbegin OpenTubeX?'
+  Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'
+  Restart Later Hint: 'As jy kanselleer, word die verandering toegepas die volgende keer dat OpenTubeX begin.'

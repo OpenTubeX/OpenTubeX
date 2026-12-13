@@ -488,6 +488,59 @@ test('keeps paused downloads queued across a restart', async ({ app, page }) => 
   await writeFile(path.join(app.userDataDir, 'release-fffffffffff'), '')
 })
 
+test.describe('quitting while a download runs', () => {
+  // Without the app close confirmation, quitting used to stop the download without asking.
+  test.use({ seed: { settings: { confirmCloseApp: false, confirmQuitWithRunningDownloads: true } } })
+
+  test('asks before closing the window or restarting stops it', async ({ app, page }) => {
+    const executable = path.join(app.userDataDir, 'running-yt-dlp.sh')
+    const startsFile = path.join(app.userDataDir, 'running-starts.txt')
+    const releaseFile = path.join(app.userDataDir, 'release-running')
+    await writeFile(executable, [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+      `printf '%s\\n' started >> '${startsFile}'`,
+      `while [ ! -f '${releaseFile}' ]; do sleep 0.05; done`,
+    ].join('\n'))
+    await chmod(executable, 0o755)
+    await configureQueue(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    const [download] = await submitDownloads(page, [{ videoId: 'ggggggggggg', title: 'Running download', mode: 'video' }])
+    await expect.poll(() => readFile(startsFile, 'utf8').catch(() => '')).toBe('started\n')
+
+    await app.electronApp.evaluate(({ dialog }) => {
+      globalThis.runningDownloadDialogs = []
+      dialog.showMessageBox = async (_window, options) => {
+        globalThis.runningDownloadDialogs.push({ title: options.title, message: options.message, buttons: options.buttons })
+        // Cancel the two prompts under test, then let teardown quit even after a failure.
+        return { response: globalThis.runningDownloadDialogs.length <= 2 ? 1 : 0 }
+      }
+    })
+
+    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
+    await expect.poll(() => app.electronApp.evaluate(() => globalThis.runningDownloadDialogs)).toEqual([{
+      title: 'Quit OpenTubeX?',
+      message: 'A download is still running. Are you sure you want to quit OpenTubeX?',
+      buttons: ['Quit', 'Cancel', 'Never ask again']
+    }])
+
+    await page.evaluate(() => window.ftElectron.relaunch())
+    await expect.poll(() => app.electronApp.evaluate(() => globalThis.runningDownloadDialogs.length)).toBe(2)
+    expect(await app.electronApp.evaluate(() => globalThis.runningDownloadDialogs[1])).toEqual({
+      title: 'Restart OpenTubeX?',
+      message: 'A download is still running. Restart OpenTubeX anyway?',
+      buttons: ['Yes, restart', 'Cancel', 'Never ask again']
+    })
+
+    // Both cancels kept the app and its download running to the end.
+    await writeFile(releaseFile, '')
+    await expect.poll(() => page.evaluate(async id => (
+      (await window.ftElectron.ytDlpListDownloads()).find(entry => entry.id === id)?.status
+    ), download.id)).toBe('completed')
+    expect(await readFile(startsFile, 'utf8')).toBe('started\n')
+    expect(page.isClosed()).toBe(false)
+  })
+})
+
 test.describe('persisted queue with downloads disabled', () => {
   const persistedDownload = {
     id: 1,

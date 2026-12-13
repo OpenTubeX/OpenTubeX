@@ -33,6 +33,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'customTitleBar',
   'confirmCloseApp',
   'confirmCloseWindowWithMultipleTabs',
+  'confirmQuitWithRunningDownloads',
   'closeWindowWithLastTab',
   'openDeepLinksInNewWindow',
   'autoUnloadTabs',

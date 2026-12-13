@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Biztosan kilép az OpenTubeX alkalmazásból?
   Quit: Kilépés
   Never Ask Again: Ne kérdezze újra
+  Running Downloads Message: 'Egy letöltés még folyamatban van. Biztosan kilép az OpenTubeX-ből? | Még folyamatban lévő letöltések: {count}. Biztosan kilép az OpenTubeX-ből?'
+  Running Downloads Warning: 'A folyamatban lévő és szüneteltetett letöltések leállnak, és az OpenTubeX következő megnyitásakor elölről kezdődnek.'
 Close Window Confirmation:
   Title: Bezárja az ablakot?
   Message: Ez az ablak {count} lapot tartalmaz. Biztosan bezárja?
@@ -642,6 +644,7 @@ Settings:
       Loading Tabs: Több lap betöltése
       Unloading Tabs: Több lap kiürítése
       Refreshing All Feeds: Sok feliratkozás frissítése
+      Quitting With Running Downloads: 'Kilépés vagy újraindítás folyamatban lévő letöltések közben'
     Remember Tab Navigation History: "A lapok előre-vissza előzményeinek megjegyzése"
     New Tab Position:
       New Tab Position: Új lapok megnyitása
@@ -3646,3 +3649,7 @@ Emote Picker:
   Search Results: 'Keresési találatok'
 Hashtag:
   Load Error: A hashtag videóit nem sikerült betölteni.
+Restart Confirmation:
+  Title: 'Újraindítja az OpenTubeX-et?'
+  Message: 'Egy letöltés még folyamatban van. Mégis újraindítja az OpenTubeX-et? | Még folyamatban lévő letöltések: {count}. Mégis újraindítja az OpenTubeX-et?'
+  Restart Later Hint: 'Ha megszakítja, a módosítás az OpenTubeX következő indításakor lép életbe.'

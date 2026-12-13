@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Seguro que queres saír de OpenTubeX?
   Quit: Saír
   Never Ask Again: Non volver preguntar
+  Running Downloads Message: 'Aínda hai unha descarga en curso. Seguro que queres saír de OpenTubeX? | Descargas aínda en curso: {count}. Seguro que queres saír de OpenTubeX?'
+  Running Downloads Warning: 'As descargas en curso ou en pausa detéñense e volven comezar desde o principio a próxima vez que se abra OpenTubeX.'
 Close Window Confirmation:
   Title: Queres pechar a xanela?
   Message: Esta xanela contén {count} lapelas. Seguro que queres pechala?
@@ -647,6 +649,7 @@ Settings:
       Loading Tabs: Cargar varias lapelas
       Unloading Tabs: Descargar varias lapelas
       Refreshing All Feeds: Actualizar moitas subscricións
+      Quitting With Running Downloads: 'Saír ou reiniciar con descargas en curso'
     Remember Tab Navigation History: "Lembrar o historial de atrás e adiante das lapelas"
     New Tab Position:
       New Tab Position: Abrir lapelas novas
@@ -3710,3 +3713,7 @@ Emote Picker:
   Search Results: 'Resultados da busca'
 Hashtag:
   Load Error: Non se puideron cargar os vídeos deste cancelo.
+Restart Confirmation:
+  Title: 'Reiniciar OpenTubeX?'
+  Message: 'Aínda hai unha descarga en curso. Reiniciar OpenTubeX de todos os xeitos? | Descargas aínda en curso: {count}. Reiniciar OpenTubeX de todos os xeitos?'
+  Restart Later Hint: 'Se cancelas, o cambio aplicarase a próxima vez que se inicie OpenTubeX.'
