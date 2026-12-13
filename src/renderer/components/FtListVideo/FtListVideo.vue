@@ -3033,14 +3033,16 @@ const addToPlaylistVideoData = computed(() => ({
   ...(isMusic.value ? { isMusic: true } : {}),
 }))
 
-function hideVideo() {
+async function hideVideo() {
   // The time tells this hide apart from a later one, which Undo must keep.
   const video = { videoId: id.value, title: title.value, author: channelName.value ?? '', hiddenAt: Date.now() }
   // Edit the saved list, which sync or another window may have changed.
-  store.dispatch('updateVideosHidden', saved => JSON.stringify([
+  // A failed save restores the list, so the video stays and nothing is announced.
+  const saved = await store.dispatch('updateVideosHidden', saved => JSON.stringify([
     ...JSON.parse(saved).filter(item => item?.videoId !== video.videoId),
     video
   ]))
+  if (!saved) return
 
   showToast({
     message: t('Video Hidden'),
@@ -3057,8 +3059,8 @@ function hideVideo() {
 }
 
 /** @param {string} videoId */
-function unhideVideo(videoId) {
-  store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))
+async function unhideVideo(videoId) {
+  if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))) return
   showToast({ message: t('Video Unhidden'), icon: ['fas', 'eye'] })
 }
 
