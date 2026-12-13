@@ -40,7 +40,8 @@ final class AndroidMediaArtwork implements AutoCloseable {
             .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
             .followRedirects(false).followSslRedirects(false)
             .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
-            .callTimeout(10, TimeUnit.SECONDS).build();
+            .callTimeout(10, TimeUnit.SECONDS)
+            .eventListener(OkHttpCancellation.LISTENER).build();
     }
 
     /** Loads artwork on the calling thread with the same limits, or returns null. */

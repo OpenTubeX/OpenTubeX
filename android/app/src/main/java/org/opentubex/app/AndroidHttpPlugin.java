@@ -59,6 +59,7 @@ public class AndroidHttpPlugin extends Plugin {
         .readTimeout(DEFAULT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
         .addNetworkInterceptor(AndroidHttpPlugin::sendMutationsOnce)
+        .eventListener(OkHttpCancellation.LISTENER)
         .build();
     private static volatile OkHttpClient apiClient = BASE_CLIENT;
 

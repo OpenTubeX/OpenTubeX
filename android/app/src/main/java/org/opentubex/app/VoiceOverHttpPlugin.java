@@ -30,6 +30,7 @@ public class VoiceOverHttpPlugin extends Plugin {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .callTimeout(45, TimeUnit.SECONDS)
+        .eventListener(OkHttpCancellation.LISTENER)
         .build();
 
     static boolean isAllowedUrl(HttpUrl url) {
