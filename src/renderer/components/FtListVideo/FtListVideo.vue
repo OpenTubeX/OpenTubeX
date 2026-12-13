@@ -3034,7 +3034,8 @@ const addToPlaylistVideoData = computed(() => ({
 }))
 
 function hideVideo() {
-  const video = { videoId: id.value, title: title.value, author: channelName.value ?? '' }
+  // The time tells this hide apart from a later one, which Undo must keep.
+  const video = { videoId: id.value, title: title.value, author: channelName.value ?? '', hiddenAt: Date.now() }
   // Edit the saved list, which sync or another window may have changed.
   store.dispatch('updateVideosHidden', saved => JSON.stringify([
     ...JSON.parse(saved).filter(item => item?.videoId !== video.videoId),
@@ -3049,21 +3050,16 @@ function hideVideo() {
       label: t('Undo'),
       icon: ['fas', 'arrow-rotate-left'],
       primary: true,
-      action: () => unhideVideo(video.videoId, false),
+      action: () => store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved)
+        .filter(item => item?.videoId !== video.videoId || item.hiddenAt !== video.hiddenAt))),
     }],
   })
 }
 
-/**
- * @param {string} videoId
- * @param {boolean} [confirm] whether to say so, which Undo doesn't need
- */
-function unhideVideo(videoId, confirm = true) {
+/** @param {string} videoId */
+function unhideVideo(videoId) {
   store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))
-
-  if (confirm) {
-    showToast({ message: t('Video Unhidden'), icon: ['fas', 'eye'] })
-  }
+  showToast({ message: t('Video Unhidden'), icon: ['fas', 'eye'] })
 }
 
 /**

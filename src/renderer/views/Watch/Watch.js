@@ -1063,7 +1063,7 @@ export default defineComponent({
     tvUpNextAvailable: function () {
       return this.$store.getters.getWatchQueueLength > 0 ||
         (this.watchingPlaylist && this.upcomingPlaylistVideos.length > 0) ||
-        (!this.hideRecommendedVideos && this.displayedRecommendations.length > 0)
+        this.tvUpNextRecommendations.length > 0
     },
     defaultViewingMode: function () {
       // The TV layout plays every video over the whole screen.

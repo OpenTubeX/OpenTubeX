@@ -259,7 +259,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hideRecommendationDetails: false,
     hideFeaturedChannels: false,
     channelsHidden: '[]',
-    // Videos hidden from their menu: [{ videoId, title, author }]
+    // Videos hidden from their menu: [{ videoId, title, author, hiddenAt }]
     videosHidden: '[]',
     forbiddenTitles: '[]',
     // What the block lists do with matching items: 'hide' | 'blur' | 'show'

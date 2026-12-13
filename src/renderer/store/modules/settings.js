@@ -1070,7 +1070,7 @@ const customGetters = {
     return new Set(getters.getChannelsHiddenParsed.map((ch) => ch.name))
   },
 
-  /** @returns {{ videoId: string, title?: string, author?: string }[]} */
+  /** @returns {{ videoId: string, title?: string, author?: string, hiddenAt?: number }[]} */
   getVideosHiddenParsed: (state) => {
     return JSON.parse(state.videosHidden).filter(video => typeof video?.videoId === 'string')
   },

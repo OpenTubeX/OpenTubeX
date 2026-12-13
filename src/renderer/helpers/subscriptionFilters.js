@@ -143,10 +143,10 @@ export function getSubscribedChannelMatcher(getters) {
  * @param {{ ids: Set<string>, names: Set<string> }} subscribed from `getSubscribedChannelMatcher`
  */
 export function isFromSubscribedChannel(video, { ids, names }) {
-  if (video.authorId) {
-    return ids.has(video.authorId) || video.collaborators?.some(({ id }) => ids.has(id)) === true
+  if (video.authorId ? ids.has(video.authorId) : video.author != null && names.has(video.author)) {
+    return true
   }
-  return video.author != null && names.has(video.author)
+  return video.collaborators?.some(({ id }) => ids.has(id)) === true
 }
 
 /**
