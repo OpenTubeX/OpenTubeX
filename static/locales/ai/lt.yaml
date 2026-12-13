@@ -3879,6 +3879,8 @@ Storage Startup Error:
   Message: "Atlaisvinkite vietos įrenginyje ir bandykite dar kartą. Sinchronizavimas pristabdytas, kol bus įkelti jūsų duomenys."
   Web Message: "Jei OpenTubeX atidaryta kitame skirtuke, uždarykite jį ir bandykite dar kartą."
   Insecure Web Message: "OpenTubeX gali saugoti jūsų duomenis tik atidaryta per HTTPS arba per localhost. Verčiau atidarykite šį adresą su https://."
+  Unavailable Web Message: "Naršyklė negali atidaryti savo saugyklos šiai svetainei. Ją galėjo sugadinti strigtis ar elektros dingimas, arba naršyklė čia blokuoja svetainių duomenis. Išvalius šios svetainės duomenis naršyklėje sugadinta saugykla sutaisoma, bet ištrinama šioje naršyklėje išsaugota biblioteka. Jei turite atsarginę kopiją arba naudojate sinchronizavimą, vėliau iš jos atkurkite biblioteką."
+  Details: "Išsami informacija"
   Retry: "Bandyti dar kartą"
   In Use Title: "OpenTubeX atidaryta kitame skirtuke"
   In Use Message: "OpenTubeX vienu metu galima naudoti tik viename skirtuke. Jei naudosite jį čia, kitame skirtuke jis bus uždarytas."

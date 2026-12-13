@@ -3636,6 +3636,8 @@ Storage Startup Error:
   Message: Maak toestelberging vry en probeer weer. Sinkronisering is gepouseer totdat u data gelaai is.
   Web Message: "As OpenTubeX in 'n ander oortjie oop is, maak dit toe en probeer weer."
   Insecure Web Message: "OpenTubeX kan jou data slegs stoor wanneer dit oor HTTPS of op localhost oopgemaak word. Maak hierdie adres eerder met https:// oop."
+  Unavailable Web Message: "Jou blaaier kan nie sy berging vir hierdie werf oopmaak nie. 'n Ineenstorting of kragonderbreking kan dit beskadig, of die blaaier blokkeer dalk werfdata hier. As jy hierdie werf se data in jou blaaier uitvee, herstel dit beskadigde berging, maar dit vee die biblioteek uit wat in hierdie blaaier gestoor is. As jy 'n rugsteun het of sinkronisering gebruik, herstel die biblioteek daarna daaruit."
+  Details: "Besonderhede"
   Retry: Probeer weer
   In Use Title: "OpenTubeX is in 'n ander oortjie oop"
   In Use Message: "OpenTubeX kan net in een oortjie op 'n slag gebruik word. As jy dit hier gebruik, word dit in die ander oortjie toegemaak."

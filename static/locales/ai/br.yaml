@@ -3382,6 +3382,8 @@ Storage Startup Error:
   Message: "Dieubit plas war an trevnad ha klaskit en-dro. Ehanet eo ar goubredañ betek ma vo karget ho roadennoù."
   Web Message: "Ma'z eo digor OpenTubeX en ivinell all, serrit anezhi hag klaskit en-dro."
   Insecure Web Message: "Ne c'hall OpenTubeX enrollañ ho roadennoù nemet pa vez digoret dre HTTPS pe war localhost. Digorit ar chomlec'h-mañ gant https:// e-lec'h."
+  Unavailable Web Message: "N'hall ket ho merdeer digeriñ e stokañ evit al lec'hienn-mañ. Ur c'hrac'h pe un troc'h tredan a c'hall bezañ en deus e wastet, pe marteze e stank ar merdeer roadennoù al lec'hiennoù amañ. Skarzhañ roadennoù al lec'hienn-mañ en ho merdeer a ratre ar stokañ gwastet, met dilemel a ra al levraoueg enrollet er merdeer-mañ. M'ho peus un eilenn surentez pe m'implijit ar goubredañ, assavit al levraoueg diouti goude."
+  Details: "Munudoù"
   Retry: "Klask en-dro"
   In Use Title: "Digor eo OpenTubeX en ivinell all"
   In Use Message: "N'haller implijout OpenTubeX nemet en un ivinell war un dro. Ma implijit anezhañ amañ e vo serret en ivinell all."

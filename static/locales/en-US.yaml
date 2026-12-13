@@ -4730,6 +4730,8 @@ Storage Startup Error:
   Message: "Free up device storage and try again. Sync is paused until your data is loaded."
   Web Message: "If OpenTubeX is open in another tab, close it and try again."
   Insecure Web Message: "OpenTubeX can only store your data when it is opened over HTTPS or on localhost. Open this address with https:// instead."
+  Unavailable Web Message: "Your browser cannot open its storage for this site. A crash or power loss can damage it, or the browser may block site data here. Clearing this site's data in your browser fixes damaged storage but deletes the library saved in this browser. If you have a backup or use sync, restore the library from it afterwards."
+  Details: "Details"
   Retry: "Retry"
   In Use Title: "OpenTubeX is open in another tab"
   In Use Message: "OpenTubeX can only be used in one tab at a time. Using it here closes it in the other tab."

@@ -47,3 +47,19 @@ p { margin-block: 16px 24px; }
   outline: 2px solid currentcolor;
   outline-offset: 4px;
 }
+
+.details {
+  margin-block-start: 24px;
+  opacity: 0.8;
+}
+
+summary { cursor: pointer; }
+
+.details code {
+  display: block;
+  margin-block-start: 8px;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}

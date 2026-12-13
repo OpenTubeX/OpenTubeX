@@ -3424,6 +3424,8 @@ Storage Startup Error:
   Message: Liberigu konservejon de la aparato kaj provu denove. Sinkronigo estas paŭzigita ĝis viaj datumoj estos ŝargitaj.
   Web Message: "Se OpenTubeX estas malfermita en alia langeto, fermu ĝin kaj reprovu."
   Insecure Web Message: "OpenTubeX povas konservi viajn datumojn nur kiam ĝi estas malfermita per HTTPS aŭ ĉe localhost. Anstataŭe malfermu ĉi tiun adreson per https://."
+  Unavailable Web Message: "Via retumilo ne povas malfermi sian konservejon por ĉi tiu retejo. Kraŝo aŭ elektropaneo povas difekti ĝin, aŭ eble la retumilo blokas retejajn datumojn ĉi tie. Forviŝi la datumojn de ĉi tiu retejo en via retumilo riparas difektitan konservejon, sed forigas la bibliotekon konservitan en ĉi tiu retumilo. Se vi havas savkopion aŭ uzas sinkronigon, poste restarigu la bibliotekon el ĝi."
+  Details: "Detaloj"
   Retry: Reprovi
   In Use Title: "OpenTubeX estas malfermita en alia langeto"
   In Use Message: "OpenTubeX uzeblas nur en unu langeto samtempe. Se vi uzas ĝin ĉi tie, ĝi fermiĝos en la alia langeto."

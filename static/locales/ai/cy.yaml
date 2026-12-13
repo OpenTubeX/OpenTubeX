@@ -3415,6 +3415,8 @@ Storage Startup Error:
   Message: "Rhyddhewch le storio ar y ddyfais a cheisiwch eto. Mae cysoni wedi'i oedi nes bod eich data wedi'i lwytho."
   Web Message: "Os yw OpenTubeX ar agor mewn tab arall, caewch ef a rhowch gynnig arall arni."
   Insecure Web Message: "Dim ond pan gaiff ei agor dros HTTPS neu ar localhost y gall OpenTubeX gadw eich data. Agorwch y cyfeiriad hwn gyda https:// yn lle hynny."
+  Unavailable Web Message: "Ni all eich porwr agor ei storfa ar gyfer y wefan hon. Gall chwalfa neu doriad pŵer ei difrodi, neu efallai fod y porwr yn rhwystro data gwefannau yma. Mae clirio data'r wefan hon yn eich porwr yn trwsio storfa sydd wedi'i difrodi, ond mae'n dileu'r llyfrgell sydd wedi'i chadw yn y porwr hwn. Os oes gennych gopi wrth gefn neu os ydych yn defnyddio cysoni, adferwch y llyfrgell ohono wedyn."
+  Details: "Manylion"
   Retry: "Ceisio eto"
   In Use Title: "Mae OpenTubeX ar agor mewn tab arall"
   In Use Message: "Dim ond mewn un tab ar y tro y gellir defnyddio OpenTubeX. Bydd ei ddefnyddio yma yn ei gau yn y tab arall."

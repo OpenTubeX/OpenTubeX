@@ -3371,6 +3371,8 @@ Storage Startup Error:
   Message: "Uvoľnite miesto v zariadení a skúste to znova. Synchronizácia je pozastavená, kým sa údaje nenačítajú."
   Web Message: "Ak je OpenTubeX otvorený na inej karte, zatvorte ju a skúste to znova."
   Insecure Web Message: "OpenTubeX môže ukladať vaše údaje, len keď je otvorený cez HTTPS alebo na localhost. Otvorte radšej túto adresu cez https://."
+  Unavailable Web Message: "Prehliadač nemôže otvoriť svoje úložisko pre túto stránku. Mohol ho poškodiť pád alebo výpadok prúdu, alebo prehliadač tu blokuje údaje stránok. Vymazanie údajov tejto stránky v prehliadači opraví poškodené úložisko, ale odstráni knižnicu uloženú v tomto prehliadači. Ak máte zálohu alebo používate synchronizáciu, potom z nej knižnicu obnovte."
+  Details: "Podrobnosti"
   Retry: "Skúsiť znova"
   In Use Title: "OpenTubeX je otvorený na inej karte"
   In Use Message: "OpenTubeX možno používať naraz len na jednej karte. Ak ho použijete tu, na druhej karte sa zatvorí."

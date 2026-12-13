@@ -3962,6 +3962,8 @@ Storage Startup Error:
   Message: "Sprostite prostor v napravi in poskusite znova. Sinhronizacija je začasno ustavljena, dokler se podatki ne naložijo."
   Web Message: "Če je OpenTubeX odprt v drugem zavihku, ga zaprite in poskusite znova."
   Insecure Web Message: "OpenTubeX lahko shrani vaše podatke le, ko je odprt prek HTTPS ali na localhost. Namesto tega odprite ta naslov s https://."
+  Unavailable Web Message: "Brskalnik ne more odpreti svoje shrambe za to spletno mesto. Morda jo je poškodovalo sesutje ali izpad elektrike ali pa brskalnik tukaj blokira podatke spletnih mest. Brisanje podatkov tega spletnega mesta v brskalniku popravi poškodovano shrambo, vendar izbriše knjižnico, shranjeno v tem brskalniku. Če imate varnostno kopijo ali uporabljate sinhronizacijo, nato iz nje obnovite knjižnico."
+  Details: "Podrobnosti"
   Retry: "Poskusi znova"
   In Use Title: "OpenTubeX je odprt v drugem zavihku"
   In Use Message: "OpenTubeX je mogoče hkrati uporabljati le v enem zavihku. Če ga uporabite tukaj, se bo v drugem zavihku zaprl."

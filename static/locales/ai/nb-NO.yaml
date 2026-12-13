@@ -3380,6 +3380,8 @@ Storage Startup Error:
   Message: "Frigjør lagringsplass på enheten og prøv igjen. Synkronisering er satt på pause til dataene dine er lastet."
   Web Message: "Hvis OpenTubeX er åpen i en annen fane, lukk den og prøv igjen."
   Insecure Web Message: "OpenTubeX kan bare lagre dataene dine når den åpnes over HTTPS eller på localhost. Åpne denne adressen med https:// i stedet."
+  Unavailable Web Message: "Nettleseren kan ikke åpne lagringen sin for dette nettstedet. Et krasj eller strømbrudd kan ha skadet den, eller nettleseren blokkerer kanskje nettstedsdata her. Hvis du tømmer dette nettstedets data i nettleseren, repareres skadet lagring, men biblioteket som er lagret i denne nettleseren, slettes. Hvis du har en sikkerhetskopi eller bruker synkronisering, gjenoppretter du biblioteket derfra etterpå."
+  Details: "Detaljer"
   Retry: "Prøv igjen"
   In Use Title: "OpenTubeX er åpen i en annen fane"
   In Use Message: "OpenTubeX kan bare brukes i én fane om gangen. Hvis du bruker det her, lukkes det i den andre fanen."
