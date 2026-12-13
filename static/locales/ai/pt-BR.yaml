@@ -111,6 +111,7 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Overview: Visão geral
   Keep disabled and hide this section: "Manter desativadas e ocultar esta seção"
   Familiar description: "Priorize vídeos não assistidos de canais que você já gosta."
   Balanced description: "Misture canais conhecidos com novos que correspondam aos seus interesses."

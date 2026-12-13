@@ -1,42 +1,48 @@
 <template>
-  <div :aria-busy="loading">
-    <FtLoader v-if="loading && videos.length === 0" />
+  <div :aria-busy="feed.loading">
+    <FtLoader v-if="feed.loading && feed.videos.length === 0" />
     <div
-      v-else-if="videos.length === 0"
+      v-else-if="feed.videos.length === 0"
       class="youtubeRecommendationStatus"
       role="status"
     >
       <p>
-        {{ failed ? t('YouTube Account.Recommendations Failed') : t('Home Page.No recommendations') }}
+        {{ feed.failed ? t('YouTube Account.Recommendations Failed') : t('Home Page.No recommendations') }}
       </p>
       <FtButton
-        v-if="failed"
+        v-if="feed.failed"
         :label="t('Settings.Sync Settings.Try Again')"
         :icon="['fas', 'arrows-rotate']"
-        @click="load()"
+        @click="feed.load()"
       />
       <!-- Later pages can have videos that are not hidden. -->
       <FtButton
-        v-else-if="continuation"
+        v-else-if="feed.continuation"
         :label="t('Subscriptions.Load More Videos')"
         :icon="['fas', 'angle-down']"
-        @click="load(continuation)"
+        @click="feed.loadMore()"
       />
     </div>
+    <!-- The overview's row of compact tiles -->
+    <slot
+      v-else-if="preview"
+      name="preview"
+      :videos="feed.videos"
+    />
     <template v-else>
       <FtAutoGrid
         :grid="listType !== 'list'"
-        :item-count="videos.length"
+        :item-count="feed.videos.length"
       >
         <HomeRecommendationEntry
-          v-for="video in videos"
+          v-for="video in feed.videos"
           :key="video.videoId"
           :data="video"
           :layout="listType"
           class="youtubeRecommendationEntry"
         >
           <FtBlockedItem
-            :blocked="isBlurred(video)"
+            :blocked="feed.isBlurred(video)"
             :reveal-key="video.videoId"
           >
             <FtListVideo
@@ -46,117 +52,50 @@
           </FtBlockedItem>
         </HomeRecommendationEntry>
       </FtAutoGrid>
-      <FtLoader
-        v-if="loading"
-        :label="t('Global.Loading More')"
-        compact
-        :tab-loading-indicator="false"
-      />
-      <FtButton
-        v-else-if="continuation"
-        class="youtubeRecommendationLoadMore"
-        :label="t('Subscriptions.Load More Videos')"
-        :icon="['fas', 'angle-down']"
-        @click="load(continuation)"
-      />
+      <!-- After a failed page, the button tries again -->
+      <FtAutoLoadNextPageWrapper
+        v-if="feed.continuation"
+        :key="autoLoadRevision"
+        :loading="feed.loading"
+        :paused="feed.failed"
+        @load-next-page="feed.loadMore()"
+      >
+        <FtButton
+          class="youtubeRecommendationLoadMore"
+          :label="t('Subscriptions.Load More Videos')"
+          :icon="['fas', 'angle-down']"
+          @click="feed.loadMore()"
+        />
+      </FtAutoLoadNextPageWrapper>
     </template>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoGrid from '../../components/FtAutoGrid/FtAutoGrid.vue'
+import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtBlockedItem from '../../components/FtBlockedItem/FtBlockedItem.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import HomeRecommendationEntry from './HomeRecommendationEntry.vue'
 
-import store from '../../store/index'
+import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useListType } from '../../composables/useListType'
-import { getYouTubeAccountRecommendations } from '../../helpers/api/youtube-account'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
-import { isBlurredByBlockLists } from '../../helpers/blockedItems'
-import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
-import { getYouTubeChannelKey } from '../../helpers/youtube-account-state'
+
+const props = defineProps({
+  /** The reactive state of useHomeYouTubeRecommendations */
+  feed: { type: Object, required: true },
+  /** Shows the preview slot's row on the overview instead of the whole feed. */
+  preview: { type: Boolean, default: false },
+})
 
 const { t } = useI18n()
 
 const listType = useListType()
-/** @type {import('vue').ShallowRef<object[]>} */
-const allVideos = shallowRef([])
-/** @type {import('vue').Ref<string | null>} */
-const continuation = ref(null)
-const loading = ref(false)
-const failed = ref(false)
-
-// TV tiles name the channel but carry no channel ID, so blocked channels
-// also match by the name saved with them.
-const blockedChannelNames = computed(() => new Set(store.getters.getActiveChannelsHidden
-  .map(channel => channel.preferredName)
-  .filter(Boolean)))
-
-const blurBlockedItems = computed(() => store.getters.getBlurBlockedItemsActive)
-
-/** Blocked items stay in the list, blurred, when that is turned on. */
-function isBlurred(video) {
-  return blurBlockedItems.value && (blockedChannelNames.value.has(video.author) || isBlurredByBlockLists(video))
-}
-
-// Shorts have their own feeds; this grid keeps to regular videos.
-const videos = computed(() => withoutWatchedDiscoveryVideos(allVideos.value, store.getters).filter(video => !video.isShort &&
-  !(video.isMusic && store.getters.getHideMusicInYouTubeRecommendations) &&
-  (blurBlockedItems.value || !blockedChannelNames.value.has(video.author)) &&
-  !isVideoHiddenByPreferences(video, {
-    hideLiveStreams: store.getters.getHideLiveStreams,
-    hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
-    // Lists keep blocked items and blur them when that is turned on.
-    hiddenChannelNames: store.getters.getChannelsHiddenNamesToRemove,
-    aiSlopChannels: store.getters.getAiSlopBlockedChannels,
-    forbiddenTitles: store.getters.getForbiddenTitlesToRemove,
-  })))
-
-let generation = 0
-// Pages that only add hidden videos load the next one, up to this many.
-const MAX_HIDDEN_PAGES = 3
-
-/** @param {string | null} [token] the next page */
-async function load(token = null) {
-  const current = ++generation
-  loading.value = true
-  failed.value = false
-  try {
-    let nextToken = token
-    for (let page = 0; page < MAX_HIDDEN_PAGES; page++) {
-      const visibleBefore = nextToken ? videos.value.length : 0
-      const result = await getYouTubeAccountRecommendations(nextToken)
-      // A channel switch started a newer load.
-      if (current !== generation) return
-      const seen = new Set(nextToken ? allVideos.value.map(video => video.videoId) : [])
-      const added = result.videos.filter(video => !seen.has(video.videoId) && seen.add(video.videoId))
-      allVideos.value = nextToken ? [...allVideos.value, ...added] : added
-      continuation.value = result.continuation
-      if (videos.value.length > visibleBefore || !result.continuation) break
-      nextToken = result.continuation
-    }
-  } catch (error) {
-    if (current !== generation) return
-    console.error(error)
-    failed.value = true
-  } finally {
-    if (current === generation) loading.value = false
-  }
-}
-
-onMounted(() => load())
-// Another channel has its own recommendations.
-watch(() => getYouTubeChannelKey(store.getters.getYouTubeAccount), () => {
-  allVideos.value = []
-  continuation.value = null
-  load()
-})
+const autoLoadRevision = useAutoLoadRevision(() => props.feed.continuation)
 </script>
 
 <style scoped>

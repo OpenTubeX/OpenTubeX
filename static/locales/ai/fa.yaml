@@ -175,6 +175,7 @@ Stats:
   Hours: '{hours} ساعت'
   Hours and minutes: '{hours} ساعت و {minutes} دقیقه'
 Home Page:
+  Overview: نمای کلی
   Keep disabled and hide this section: "غیرفعال بماند و این بخش پنهان شود"
   Familiar description: "ویدیوهای ندیده از کانال‌هایی را ترجیح دهید که از قبل دوست دارید."
   Balanced description: "کانال‌های آشنا را با کانال‌های جدید متناسب با علایقتان ترکیب کنید."

@@ -83,10 +83,37 @@
           {{ reorderStatus }}
         </p>
       </section>
+
+      <FtTabs
+        v-if="homeTabs.length > 1"
+        class="homeTabs"
+        :aria-label="t('Home Page.Home')"
+      >
+        <button
+          v-for="tab in homeTabs"
+          :id="`${homeTabsId}-${tab.id}`"
+          :key="tab.id"
+          type="button"
+          class="homeTab"
+          role="tab"
+          :data-home-tab="tab.id"
+          :aria-selected="activeTab === tab.id"
+          :aria-controls="`${homeTabsId}-panel`"
+          :tabindex="activeTab === tab.id ? 0 : -1"
+          @click="selectTab(tab.id)"
+          @keydown.left.right.home.end.prevent="focusAdjacentTab($event, tab.id)"
+        >
+          <FtIcon
+            :icon="tab.icon"
+            aria-hidden="true"
+          />
+          <span class="homeTabLabel">{{ tab.label }}</span>
+        </button>
+      </FtTabs>
     </FtCard>
 
     <FtStatusMessage
-      v-if="allSectionsHidden || (activityReady && !hasVisibleActivity)"
+      v-if="activeTab === 'overview' && (allSectionsHidden || (activityReady && !hasVisibleActivity))"
       card
       class="emptyState"
       tone="neutral"
@@ -112,272 +139,46 @@
       </template>
     </FtStatusMessage>
 
-    <template
-      v-for="section in renderedSections"
-      :key="section.id"
+    <div
+      class="homePanel"
+      v-bind="homeTabs.length > 1 ? { id: `${homeTabsId}-panel`, role: 'tabpanel', 'aria-labelledby': `${homeTabsId}-${activeTab}` } : {}"
     >
-      <FtCard
-        v-if="section.id === 'continueWatching'"
-        class="homeSection"
-        data-home-section="continueWatching"
+      <template
+        v-for="section in panelSections"
+        :key="section.id"
       >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['fas', 'clock-rotate-left']"
-          to="/history"
-        />
-        <HomeShelf
-          :items="continueWatching"
-          :label="sectionLabel(section.id)"
+        <FtCard
+          v-if="section.id === 'continueWatching'"
+          class="homeSection"
+          data-home-section="continueWatching"
         >
-          <template #default="{ items }">
-            <ul class="mediaGrid">
-              <li
-                v-for="video in items"
-                :key="video.videoId"
-              >
-                <RouterLink
-                  :to="continueWatchingRoute(video)"
-                  :data-tab-title="video.title"
-                  @click.capture="activateExistingContinueWatchingTab($event, video)"
-                >
-                  <span
-                    class="mediaThumbnail"
-                    @pointerenter="hoverPlayback.start($event, video)"
-                    @pointerleave="hoverPlayback.stop"
-                  >
-                    <FtRetryImage
-                      :src="videoThumbnail(video)"
-                      sizes="144px"
-                      :class="{ blur: blurThumbnails }"
-                      width="160"
-                      height="90"
-                      loading="lazy"
-                    />
-                    <span
-                      class="watchProgress"
-                      :style="{ inlineSize: watchProgressPercent(video) }"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span class="mediaDetails">
-                    <strong
-                      dir="auto"
-                      :title="video.title"
-                    >{{ video.title }}</strong>
-                    <span dir="auto">{{ video.author }}</span>
-                  </span>
-                </RouterLink>
-              </li>
-            </ul>
-          </template>
-        </HomeShelf>
-      </FtCard>
-
-      <FtCard
-        v-else-if="section.id === 'recommendations'"
-        class="homeSection"
-        data-home-section="recommendations"
-        :aria-busy="recommendationsLoading"
-      >
-        <div class="sectionHeading">
-          <div class="recommendationHeading">
-            <HomeSectionHeading
-              :title="sectionLabel(section.id)"
-              :icon="['fas', 'thumbs-up']"
-            />
-            <FtTooltip
-              v-if="recommendationsEnabled"
-              class="recommendationInfo"
-              :tooltip="recommendationDescription"
-            />
-          </div>
-          <div
-            v-if="recommendationsEnabled"
-            class="recommendationHeaderActions"
-          >
-            <FtIconButton
-              v-if="recommendationsHaveHistory"
-              :title="t('KeyboardShortcutPrompt.Refresh')"
-              :icon="['fas', 'arrows-rotate']"
-              :disabled="recommendationsLoading"
-              theme="base-no-default"
-              @click="refreshRecommendations"
-            />
-            <HomeRecommendationOptions
-              :exploration="recommendationExploration"
-              :hide-saved="recommendationHideSaved"
-              :hide-music="recommendationHideMusic"
-              @update:exploration="setRecommendationExploration"
-              @update:hide-saved="setRecommendationHideSaved"
-              @update:hide-music="setRecommendationHideMusic"
-              @reset="resetRecommendations"
-              @disable="setRecommendationsEnabled(false)"
-            />
-          </div>
-        </div>
-        <div
-          v-if="!recommendationsEnabled"
-          class="recommendationIntroduction"
-        >
-          <p>{{ recommendationDescription }}</p>
-          <div class="recommendationIntroductionActions">
-            <FtButton
-              :label="t('Home Page.Enable recommendations')"
-              :icon="['fas', 'power-off']"
-              @click="setRecommendationsEnabled(true)"
-            />
-            <FtButton
-              :label="t('Home Page.Keep disabled and hide this section')"
-              :icon="['fas', 'eye-slash']"
-              background-color="var(--secondary-card-bg-color)"
-              text-color="var(--primary-text-color)"
-              @click="setSectionVisibility('recommendations', false)"
-            />
-          </div>
-        </div>
-        <template v-if="recommendationsEnabled">
-          <FtStatusMessage
-            v-if="!recommendationsHaveHistory"
-            role="status"
-            tone="neutral"
-            :icon="['fas', 'clock-rotate-left']"
-            :message="t('Home Page.Recommendations need history')"
-          />
-          <FtLoader v-else-if="recommendationsLoading && recommendations.length === 0" />
-          <FtStatusMessage
-            v-else-if="recommendations.length === 0 && recommendationsError"
-            role="status"
-            :message="t('Home Page.Recommendations unavailable')"
-          >
-            <FtButton
-              :label="t('User Playlists.SinglePlaylistView.Retry')"
-              :icon="['fas', 'arrows-rotate']"
-              variant="filled"
-              theme="primary"
-              :disabled="recommendationsLoading"
-              @click="refreshRecommendations"
-            />
-          </FtStatusMessage>
-          <FtStatusMessage
-            v-else-if="recommendations.length === 0"
-            role="status"
-            tone="neutral"
-            :icon="['fas', 'circle-play']"
-            :message="t('Home Page.No recommendations')"
-          />
-          <FtAutoGrid
-            v-else
-            :key="recommendationFeedVersion"
-            class="recommendationFeed"
-            :grid="recommendationListType !== 'list'"
-            :item-count="recommendations.length"
-          >
-            <HomeRecommendationEntry
-              v-for="video in mountedRecommendations"
-              :key="video.videoId"
-              :data="video"
-              :layout="recommendationListType"
-              impressions
-              class="recommendationEntry"
-              @impression="recordRecommendationImpression(video, true, $event)"
-            >
-              <FtListVideo
-                :data="video"
-                appearance="result"
-                @display-title-change="recommendationDisplayTitles.set(video.videoId, $event)"
-                @click.capture="recordRecommendationClick(video, $event)"
-                @auxclick.capture="recordRecommendationClick(video, $event)"
-              />
-              <div
-                v-if="!hideRecommendationDetails"
-                class="recommendationDetails"
-              >
-                <p class="recommendationReason">
-                  {{ recommendationReason(video) }}
-                </p>
-                <div class="recommendationActions">
-                  <FtIconButton
-                    v-for="action in recommendationActions"
-                    :key="action.type"
-                    :title="t('Display Label', { label: action.label, value: action.type === 'blockChannel' ? video.author : (recommendationDisplayTitles.get(video.videoId) ?? video.title) })"
-                    :icon="recommendationFeedbackFor(video.videoId) === action.type ? (action.selectedIcon ?? action.icon) : action.icon"
-                    :aria-pressed="action.selectedIcon ? recommendationFeedbackFor(video.videoId) === action.type : null"
-                    theme="base-no-default"
-                    @click="toggleRecommendationFeedback(video, action.type)"
-                  />
-                </div>
-              </div>
-            </HomeRecommendationEntry>
-          </FtAutoGrid>
-          <FtLoader
-            v-if="recommendationsLoading && recommendations.length > 0"
-            :label="t('Global.Loading More')"
-            compact
-            :tab-loading-indicator="false"
-          />
-          <FtButton
-            v-else-if="recommendations.length > 0"
-            class="recommendationLoadMore"
-            :label="t('Subscriptions.Load More Videos')"
-            :icon="['fas', 'angle-down']"
-            :disabled="!recommendationsHaveSeeds"
-            @click="loadMoreRecommendations"
-          />
-        </template>
-      </FtCard>
-
-      <FtCard
-        v-else-if="section.id === 'youtubeRecommendations'"
-        class="homeSection"
-        data-home-section="youtubeRecommendations"
-      >
-        <div class="sectionHeading">
           <HomeSectionHeading
             :title="sectionLabel(section.id)"
-            :icon="['fab', 'youtube']"
+            :icon="['fas', 'clock-rotate-left']"
+            to="/history"
           />
-          <HomeYouTubeRecommendationOptions />
-        </div>
-        <HomeYouTubeRecommendations />
-      </FtCard>
-
-      <FtCard
-        v-else-if="section.id === 'newSinceLastVisit'"
-        class="homeSection"
-        data-home-section="newSinceLastVisit"
-      >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['fas', 'fire']"
-          :to="newSubscriptionFeedRoute"
-        />
-        <HomeShelf
-          :items="newSubscriptionEntries"
-          :label="sectionLabel(section.id)"
-        >
-          <template #default="{ items }">
-            <ul class="mediaGrid newSubscriptionGrid">
-              <li
-                v-for="item in items"
-                :key="item.entry.videoId ?? item.entry.postId"
-              >
-                <FtBlockedItem
-                  :blocked="isBlurredByBlockLists(item.entry, { useChannelsHidden: false })"
-                  :reveal-key="item.entry.videoId ?? item.entry.postId"
+          <HomeShelf
+            :items="continueWatching"
+            :label="sectionLabel(section.id)"
+          >
+            <template #default="{ items }">
+              <ul class="mediaGrid">
+                <li
+                  v-for="video in items"
+                  :key="video.videoId"
                 >
                   <RouterLink
-                    :to="newSubscriptionEntryRoute(item)"
-                    :data-tab-title="newSubscriptionEntryTabTitle(item.entry)"
+                    :to="continueWatchingRoute(video)"
+                    :data-tab-title="video.title"
+                    @click.capture="activateExistingContinueWatchingTab($event, video)"
                   >
                     <span
                       class="mediaThumbnail"
-                      @pointerenter="hoverPlayback.start($event, item.entry, { isShort: item.category === 'shorts' })"
+                      @pointerenter="hoverPlayback.start($event, video)"
                       @pointerleave="hoverPlayback.stop"
                     >
                       <FtRetryImage
-                        v-if="item.entry.videoId"
-                        :src="videoThumbnail(item.entry)"
+                        :src="videoThumbnail(video)"
                         sizes="144px"
                         :class="{ blur: blurThumbnails }"
                         width="160"
@@ -385,257 +186,624 @@
                         loading="lazy"
                       />
                       <span
-                        v-else
-                        class="newPostVisual"
+                        class="watchProgress"
+                        :style="{ inlineSize: watchProgressPercent(video) }"
                         aria-hidden="true"
+                      />
+                    </span>
+                    <span class="mediaDetails">
+                      <strong
+                        dir="auto"
+                        :title="video.title"
+                      >{{ video.title }}</strong>
+                      <span dir="auto">{{ video.author }}</span>
+                    </span>
+                  </RouterLink>
+                </li>
+              </ul>
+            </template>
+          </HomeShelf>
+        </FtCard>
+
+        <FtCard
+          v-else-if="section.id === 'recommendations'"
+          class="homeSection"
+          data-home-section="recommendations"
+          :aria-busy="recommendationsLoading"
+        >
+          <div class="sectionHeading">
+            <div class="recommendationHeading">
+              <HomeSectionHeading
+                :title="sectionLabel(section.id)"
+                :icon="['fas', 'thumbs-up']"
+              />
+              <FtTooltip
+                v-if="recommendationsEnabled"
+                class="recommendationInfo"
+                :tooltip="recommendationDescription"
+              />
+            </div>
+            <div
+              v-if="recommendationsEnabled"
+              class="recommendationHeaderActions"
+            >
+              <RouterLink
+                v-if="!section.full && homeTabs.some(tab => tab.id === 'recommendations')"
+                class="viewAllLink"
+                :to="tabRoute('recommendations')"
+                replace
+              >
+                <FtIcon :icon="['fas', 'arrow-right']" />
+                {{ t('Home Page.View all') }}
+              </RouterLink>
+              <FtIconButton
+                v-if="recommendationsHaveHistory"
+                :title="t('KeyboardShortcutPrompt.Refresh')"
+                :icon="['fas', 'arrows-rotate']"
+                :disabled="recommendationsLoading"
+                theme="base-no-default"
+                @click="refreshRecommendations"
+              />
+              <HomeRecommendationOptions
+                :exploration="recommendationExploration"
+                :hide-saved="recommendationHideSaved"
+                :hide-music="recommendationHideMusic"
+                @update:exploration="setRecommendationExploration"
+                @update:hide-saved="setRecommendationHideSaved"
+                @update:hide-music="setRecommendationHideMusic"
+                @reset="resetRecommendations"
+                @disable="setRecommendationsEnabled(false)"
+              />
+            </div>
+          </div>
+          <div
+            v-if="!recommendationsEnabled"
+            class="recommendationIntroduction"
+          >
+            <p>{{ recommendationDescription }}</p>
+            <div class="recommendationIntroductionActions">
+              <FtButton
+                :label="t('Home Page.Enable recommendations')"
+                :icon="['fas', 'power-off']"
+                @click="setRecommendationsEnabled(true)"
+              />
+              <FtButton
+                :label="t('Home Page.Keep disabled and hide this section')"
+                :icon="['fas', 'eye-slash']"
+                background-color="var(--secondary-card-bg-color)"
+                text-color="var(--primary-text-color)"
+                @click="setSectionVisibility('recommendations', false)"
+              />
+            </div>
+          </div>
+          <template v-if="recommendationsEnabled">
+            <FtStatusMessage
+              v-if="!recommendationsHaveHistory"
+              role="status"
+              tone="neutral"
+              :icon="['fas', 'clock-rotate-left']"
+              :message="t('Home Page.Recommendations need history')"
+            />
+            <FtLoader v-else-if="recommendationsLoading && recommendations.length === 0" />
+            <FtStatusMessage
+              v-else-if="recommendations.length === 0 && recommendationsError"
+              role="status"
+              :message="t('Home Page.Recommendations unavailable')"
+            >
+              <FtButton
+                :label="t('User Playlists.SinglePlaylistView.Retry')"
+                :icon="['fas', 'arrows-rotate']"
+                variant="filled"
+                theme="primary"
+                :disabled="recommendationsLoading"
+                @click="refreshRecommendations"
+              />
+            </FtStatusMessage>
+            <FtStatusMessage
+              v-else-if="recommendations.length === 0"
+              role="status"
+              tone="neutral"
+              :icon="['fas', 'circle-play']"
+              :message="t('Home Page.No recommendations')"
+            />
+            <FtAutoGrid
+              v-else-if="section.full"
+              :key="recommendationFeedVersion"
+              class="recommendationFeed"
+              :grid="recommendationListType !== 'list'"
+              :item-count="recommendations.length"
+            >
+              <HomeRecommendationEntry
+                v-for="video in mountedRecommendations"
+                :key="video.videoId"
+                :data="video"
+                :layout="recommendationListType"
+                impressions
+                class="recommendationEntry"
+                @impression="recordRecommendationImpression(video, true, $event)"
+              >
+                <HomeRecommendationCard
+                  :data="video"
+                  :feedback="recommendationFeedback"
+                />
+              </HomeRecommendationEntry>
+            </FtAutoGrid>
+            <HomeShelf
+              v-else
+              :key="recommendationFeedVersion"
+              :items="recommendations"
+              :label="sectionLabel(section.id)"
+            >
+              <template #default="{ items }">
+                <ul class="mediaGrid recommendationFeed">
+                  <li
+                    v-for="video in items"
+                    :key="video.videoId"
+                  >
+                    <HomeRecommendationEntry
+                      :data="video"
+                      layout="grid"
+                      impressions
+                      class="recommendationEntry"
+                      @impression="recordRecommendationImpression(video, true, $event)"
+                    >
+                      <RouterLink
+                        :to="`/watch/${video.videoId}`"
+                        :data-tab-title="video.title"
+                        @click="recordRecommendationClick(video, $event)"
+                        @auxclick="recordRecommendationClick(video, $event)"
                       >
-                        <FtIcon :icon="['fas', 'message']" />
-                      </span>
-                      <span class="newContentType">
-                        <FtIcon
-                          :icon="newSubscriptionCategoryIcon(item.category)"
-                          aria-hidden="true"
+                        <span
+                          class="mediaThumbnail"
+                          @pointerenter="hoverPlayback.start($event, video)"
+                          @pointerleave="hoverPlayback.stop"
+                        >
+                          <FtRetryImage
+                            :src="videoThumbnail(video)"
+                            sizes="144px"
+                            :class="{ blur: blurThumbnails }"
+                            width="160"
+                            height="90"
+                            loading="lazy"
+                          />
+                        </span>
+                        <span class="mediaDetails">
+                          <strong
+                            dir="auto"
+                            :title="video.title"
+                          >{{ video.title }}</strong>
+                          <span dir="auto">{{ video.author }}</span>
+                        </span>
+                      </RouterLink>
+                    </HomeRecommendationEntry>
+                  </li>
+                </ul>
+              </template>
+            </HomeShelf>
+            <div
+              v-if="!section.full && recommendations.length > 0 && homeTabs.some(tab => tab.id === 'recommendations')"
+              class="viewAllFooter"
+            >
+              <RouterLink
+                class="viewAllLink"
+                :to="tabRoute('recommendations')"
+                replace
+              >
+                <FtIcon :icon="['fas', 'arrow-right']" />
+                {{ t('Home Page.View all') }}
+              </RouterLink>
+            </div>
+            <!-- After a failed or empty load, the button tries again -->
+            <FtAutoLoadNextPageWrapper
+              v-if="section.full && recommendations.length > 0"
+              :key="recommendationAutoLoadRevision"
+              :loading="recommendationsLoading"
+              :paused="!recommendationsHaveSeeds || recommendationsError || recommendationsExhausted"
+              @load-next-page="loadMoreRecommendations"
+            >
+              <FtButton
+                class="recommendationLoadMore"
+                :label="t('Subscriptions.Load More Videos')"
+                :icon="['fas', 'angle-down']"
+                :disabled="!recommendationsHaveSeeds"
+                @click="loadMoreRecommendations"
+              />
+            </FtAutoLoadNextPageWrapper>
+            <FtLoader
+              v-else-if="recommendationsLoading && recommendations.length > 0"
+              :label="t('Global.Loading More')"
+              compact
+              :tab-loading-indicator="false"
+            />
+          </template>
+        </FtCard>
+
+        <FtCard
+          v-else-if="section.id === 'youtubeRecommendations'"
+          class="homeSection"
+          data-home-section="youtubeRecommendations"
+        >
+          <div class="sectionHeading">
+            <HomeSectionHeading
+              :title="sectionLabel(section.id)"
+              :icon="['fab', 'youtube']"
+            />
+            <div class="recommendationHeaderActions">
+              <RouterLink
+                v-if="!section.full"
+                class="viewAllLink"
+                :to="tabRoute('youtubeRecommendations')"
+                replace
+              >
+                <FtIcon :icon="['fas', 'arrow-right']" />
+                {{ t('Home Page.View all') }}
+              </RouterLink>
+              <HomeYouTubeRecommendationOptions />
+            </div>
+          </div>
+          <HomeYouTubeRecommendations
+            :feed="youtubeRecommendationFeed"
+            :preview="!section.full"
+          >
+            <template #preview="{ videos }">
+              <HomeShelf
+                :items="videos"
+                :label="sectionLabel(section.id)"
+              >
+                <template #default="{ items }">
+                  <ul class="mediaGrid">
+                    <li
+                      v-for="video in items"
+                      :key="video.videoId"
+                      class="youtubeRecommendationEntry"
+                    >
+                      <FtBlockedItem
+                        :blocked="youtubeRecommendationFeed.isBlurred(video)"
+                        :reveal-key="video.videoId"
+                      >
+                        <RouterLink
+                          :to="`/watch/${video.videoId}`"
+                          :data-tab-title="video.title"
+                        >
+                          <span
+                            class="mediaThumbnail"
+                            @pointerenter="hoverPlayback.start($event, video)"
+                            @pointerleave="hoverPlayback.stop"
+                          >
+                            <FtRetryImage
+                              :src="videoThumbnail(video)"
+                              sizes="144px"
+                              :class="{ blur: blurThumbnails }"
+                              width="160"
+                              height="90"
+                              loading="lazy"
+                            />
+                          </span>
+                          <span class="mediaDetails">
+                            <strong
+                              dir="auto"
+                              :title="video.title"
+                            >{{ video.title }}</strong>
+                            <span dir="auto">{{ video.author }}</span>
+                          </span>
+                        </RouterLink>
+                      </FtBlockedItem>
+                    </li>
+                  </ul>
+                </template>
+              </HomeShelf>
+            </template>
+          </HomeYouTubeRecommendations>
+          <div
+            v-if="!section.full && youtubeRecommendationFeed.videos.length > 0"
+            class="viewAllFooter"
+          >
+            <RouterLink
+              class="viewAllLink"
+              :to="tabRoute('youtubeRecommendations')"
+              replace
+            >
+              <FtIcon :icon="['fas', 'arrow-right']" />
+              {{ t('Home Page.View all') }}
+            </RouterLink>
+          </div>
+        </FtCard>
+
+        <FtCard
+          v-else-if="section.id === 'newSinceLastVisit'"
+          class="homeSection"
+          data-home-section="newSinceLastVisit"
+        >
+          <HomeSectionHeading
+            :title="sectionLabel(section.id)"
+            :icon="['fas', 'fire']"
+            :to="newSubscriptionFeedRoute"
+          />
+          <HomeShelf
+            :items="newSubscriptionEntries"
+            :label="sectionLabel(section.id)"
+          >
+            <template #default="{ items }">
+              <ul class="mediaGrid newSubscriptionGrid">
+                <li
+                  v-for="item in items"
+                  :key="item.entry.videoId ?? item.entry.postId"
+                >
+                  <FtBlockedItem
+                    :blocked="isBlurredByBlockLists(item.entry, { useChannelsHidden: false })"
+                    :reveal-key="item.entry.videoId ?? item.entry.postId"
+                  >
+                    <RouterLink
+                      :to="newSubscriptionEntryRoute(item)"
+                      :data-tab-title="newSubscriptionEntryTabTitle(item.entry)"
+                    >
+                      <span
+                        class="mediaThumbnail"
+                        @pointerenter="hoverPlayback.start($event, item.entry, { isShort: item.category === 'shorts' })"
+                        @pointerleave="hoverPlayback.stop"
+                      >
+                        <FtRetryImage
+                          v-if="item.entry.videoId"
+                          :src="videoThumbnail(item.entry)"
+                          sizes="144px"
+                          :class="{ blur: blurThumbnails }"
+                          width="160"
+                          height="90"
+                          loading="lazy"
                         />
-                        {{ newSubscriptionCategoryLabel(item.category) }}
+                        <span
+                          v-else
+                          class="newPostVisual"
+                          aria-hidden="true"
+                        >
+                          <FtIcon :icon="['fas', 'message']" />
+                        </span>
+                        <span class="newContentType">
+                          <FtIcon
+                            :icon="newSubscriptionCategoryIcon(item.category)"
+                            aria-hidden="true"
+                          />
+                          {{ newSubscriptionCategoryLabel(item.category) }}
+                        </span>
+                      </span>
+                      <span class="mediaDetails">
+                        <strong
+                          dir="auto"
+                          :title="newSubscriptionEntryTitle(item.entry)"
+                        >{{ newSubscriptionEntryTitle(item.entry) }}</strong>
+                        <span dir="auto">{{ item.entry.author }}</span>
+                      </span>
+                    </RouterLink>
+                  </FtBlockedItem>
+                </li>
+              </ul>
+            </template>
+          </HomeShelf>
+        </FtCard>
+
+        <FtCard
+          v-else-if="section.id === 'watchQueue'"
+          class="homeSection"
+          data-home-section="watchQueue"
+        >
+          <HomeSectionHeading
+            :title="sectionLabel(section.id)"
+            :icon="['fas', 'bars-progress']"
+          />
+          <HomeShelf
+            :items="watchQueue"
+            :label="sectionLabel(section.id)"
+          >
+            <template #default="{ items }">
+              <ul class="mediaGrid">
+                <li
+                  v-for="video in items"
+                  :key="video.queueItemId"
+                >
+                  <RouterLink
+                    :to="video.route ?? `/watch/${video.videoId}`"
+                    :data-tab-title="video.title"
+                    @click="playQueuedVideo(video, $event)"
+                  >
+                    <span
+                      class="mediaThumbnail"
+                      @pointerenter="hoverPlayback.start($event, video)"
+                      @pointerleave="hoverPlayback.stop"
+                    >
+                      <FtRetryImage
+                        :src="videoThumbnail(video)"
+                        sizes="144px"
+                        :class="{ blur: blurThumbnails }"
+                        width="160"
+                        height="90"
+                        loading="lazy"
+                      />
+                    </span>
+                    <span class="mediaDetails">
+                      <strong
+                        dir="auto"
+                        :title="video.title"
+                      >{{ video.title }}</strong>
+                      <span dir="auto">{{ video.author }}</span>
+                    </span>
+                  </RouterLink>
+                </li>
+              </ul>
+            </template>
+          </HomeShelf>
+        </FtCard>
+
+        <FtCard
+          v-else-if="section.id === 'playlists'"
+          class="homeSection"
+          data-home-section="playlists"
+        >
+          <HomeSectionHeading
+            :title="sectionLabel(section.id)"
+            :icon="['far', 'bookmark']"
+            to="/userplaylists"
+          />
+          <HomeShelf
+            :items="recentPlaylists"
+            :label="sectionLabel(section.id)"
+          >
+            <template #default="{ items }">
+              <ul class="mediaGrid">
+                <li
+                  v-for="playlist in items"
+                  :key="playlist._id"
+                >
+                  <RouterLink
+                    :to="{ path: `/playlist/${playlist._id}`, query: { playlistType: 'user' } }"
+                    :data-tab-title="playlist.playlistName"
+                  >
+                    <span class="mediaThumbnail playlistThumbnail">
+                      <FtRetryImage
+                        :src="playlistThumbnail(playlist)"
+                        sizes="144px"
+                        :class="{ blur: blurThumbnails }"
+                        width="160"
+                        height="90"
+                        loading="lazy"
+                      />
+                      <span class="playlistCount">
+                        {{ playlist.videos.length }}
+                        <FtIcon :icon="['fas', 'list']" />
                       </span>
                     </span>
                     <span class="mediaDetails">
                       <strong
                         dir="auto"
-                        :title="newSubscriptionEntryTitle(item.entry)"
-                      >{{ newSubscriptionEntryTitle(item.entry) }}</strong>
-                      <span dir="auto">{{ item.entry.author }}</span>
+                        :title="playlist.playlistName"
+                      >{{ playlist.playlistName }}</strong>
+                      <span>{{ t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length) }}</span>
                     </span>
                   </RouterLink>
-                </FtBlockedItem>
-              </li>
-            </ul>
-          </template>
-        </HomeShelf>
-      </FtCard>
+                </li>
+              </ul>
+            </template>
+          </HomeShelf>
+        </FtCard>
 
-      <FtCard
-        v-else-if="section.id === 'watchQueue'"
-        class="homeSection"
-        data-home-section="watchQueue"
-      >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['fas', 'bars-progress']"
-        />
-        <HomeShelf
-          :items="watchQueue"
-          :label="sectionLabel(section.id)"
+        <FtCard
+          v-else-if="section.id === 'recentDownloads'"
+          class="homeSection"
+          data-home-section="recentDownloads"
         >
-          <template #default="{ items }">
-            <ul class="mediaGrid">
-              <li
-                v-for="video in items"
-                :key="video.queueItemId"
-              >
-                <RouterLink
-                  :to="video.route ?? `/watch/${video.videoId}`"
-                  :data-tab-title="video.title"
-                  @click="playQueuedVideo(video, $event)"
+          <HomeSectionHeading
+            :title="sectionLabel(section.id)"
+            :icon="['fas', 'download']"
+            view-all-button
+            @view-all="openDownloads"
+          />
+          <HomeShelf
+            :items="recentDownloadEntries"
+            :label="sectionLabel(section.id)"
+            :item-min-width="320"
+            :item-gap="10"
+          >
+            <template #default="{ items }">
+              <ul class="activityList">
+                <li
+                  v-for="{ download, route } in items"
+                  :key="download.id"
+                  class="recentDownloadItem"
                 >
-                  <span
-                    class="mediaThumbnail"
-                    @pointerenter="hoverPlayback.start($event, video)"
-                    @pointerleave="hoverPlayback.stop"
+                  <component
+                    :is="route ? RouterLink : 'button'"
+                    class="activityLink"
+                    v-bind="route ? { to: route, 'data-tab-title': download.title } : { type: 'button', onClick: openDownloads }"
                   >
-                    <FtRetryImage
-                      :src="videoThumbnail(video)"
-                      sizes="144px"
-                      :class="{ blur: blurThumbnails }"
-                      width="160"
-                      height="90"
-                      loading="lazy"
-                    />
-                  </span>
-                  <span class="mediaDetails">
-                    <strong
-                      dir="auto"
-                      :title="video.title"
-                    >{{ video.title }}</strong>
-                    <span dir="auto">{{ video.author }}</span>
-                  </span>
-                </RouterLink>
-              </li>
-            </ul>
-          </template>
-        </HomeShelf>
-      </FtCard>
-
-      <FtCard
-        v-else-if="section.id === 'playlists'"
-        class="homeSection"
-        data-home-section="playlists"
-      >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['far', 'bookmark']"
-          to="/userplaylists"
-        />
-        <HomeShelf
-          :items="recentPlaylists"
-          :label="sectionLabel(section.id)"
-        >
-          <template #default="{ items }">
-            <ul class="mediaGrid">
-              <li
-                v-for="playlist in items"
-                :key="playlist._id"
-              >
-                <RouterLink
-                  :to="{ path: `/playlist/${playlist._id}`, query: { playlistType: 'user' } }"
-                  :data-tab-title="playlist.playlistName"
-                >
-                  <span class="mediaThumbnail playlistThumbnail">
-                    <FtRetryImage
-                      :src="playlistThumbnail(playlist)"
-                      sizes="144px"
-                      :class="{ blur: blurThumbnails }"
-                      width="160"
-                      height="90"
-                      loading="lazy"
-                    />
-                    <span class="playlistCount">
-                      {{ playlist.videos.length }}
-                      <FtIcon :icon="['fas', 'list']" />
+                    <span class="activityIcon">
+                      <FtIcon :icon="['fas', 'download']" />
                     </span>
-                  </span>
-                  <span class="mediaDetails">
-                    <strong
-                      dir="auto"
-                      :title="playlist.playlistName"
-                    >{{ playlist.playlistName }}</strong>
-                    <span>{{ t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length) }}</span>
-                  </span>
-                </RouterLink>
-              </li>
-            </ul>
-          </template>
-        </HomeShelf>
-      </FtCard>
+                    <span class="activityDetails">
+                      <strong dir="auto">{{ download.title }}</strong>
+                      <span>{{ downloadStatus(download) }}</span>
+                    </span>
+                  </component>
+                </li>
+              </ul>
+            </template>
+          </HomeShelf>
+        </FtCard>
 
-      <FtCard
-        v-else-if="section.id === 'recentDownloads'"
-        class="homeSection"
-        data-home-section="recentDownloads"
-      >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['fas', 'download']"
-          view-all-button
-          @view-all="openDownloads"
-        />
-        <HomeShelf
-          :items="recentDownloadEntries"
-          :label="sectionLabel(section.id)"
-          :item-min-width="320"
-          :item-gap="10"
+        <FtCard
+          v-else-if="section.id === 'reminders'"
+          class="homeSection"
+          data-home-section="reminders"
         >
-          <template #default="{ items }">
-            <ul class="activityList">
-              <li
-                v-for="{ download, route } in items"
-                :key="download.id"
-                class="recentDownloadItem"
-              >
-                <component
-                  :is="route ? RouterLink : 'button'"
-                  class="activityLink"
-                  v-bind="route ? { to: route, 'data-tab-title': download.title } : { type: 'button', onClick: openDownloads }"
+          <HomeSectionHeading
+            :title="sectionLabel(section.id)"
+            :icon="['fas', 'clock']"
+          />
+          <HomeShelf
+            :items="reminders"
+            :label="sectionLabel(section.id)"
+            :item-min-width="320"
+            :item-gap="10"
+          >
+            <template #default="{ items }">
+              <ul class="activityList">
+                <li
+                  v-for="reminder in items"
+                  :key="reminder.videoId"
                 >
                   <span class="activityIcon">
-                    <FtIcon :icon="['fas', 'download']" />
+                    <FtIcon :icon="['fas', 'clock']" />
                   </span>
-                  <span class="activityDetails">
-                    <strong dir="auto">{{ download.title }}</strong>
-                    <span>{{ downloadStatus(download) }}</span>
-                  </span>
-                </component>
-              </li>
-            </ul>
-          </template>
-        </HomeShelf>
-      </FtCard>
+                  <RouterLink
+                    class="activityDetails reminderLink"
+                    :to="`/watch/${reminder.videoId}`"
+                  >
+                    <strong dir="auto">{{ reminder.notificationBody }}</strong>
+                    <span>{{ formatReminderTime(reminder.startTimestamp) }}</span>
+                  </RouterLink>
+                </li>
+              </ul>
+            </template>
+          </HomeShelf>
+        </FtCard>
 
-      <FtCard
-        v-else-if="section.id === 'reminders'"
-        class="homeSection"
-        data-home-section="reminders"
-      >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['fas', 'clock']"
-        />
-        <HomeShelf
-          :items="reminders"
-          :label="sectionLabel(section.id)"
-          :item-min-width="320"
-          :item-gap="10"
+        <FtCard
+          v-else-if="section.id === 'watchStats'"
+          class="homeSection"
+          data-home-section="watchStats"
         >
-          <template #default="{ items }">
-            <ul class="activityList">
-              <li
-                v-for="reminder in items"
-                :key="reminder.videoId"
-              >
-                <span class="activityIcon">
-                  <FtIcon :icon="['fas', 'clock']" />
-                </span>
-                <RouterLink
-                  class="activityDetails reminderLink"
-                  :to="`/watch/${reminder.videoId}`"
-                >
-                  <strong dir="auto">{{ reminder.notificationBody }}</strong>
-                  <span>{{ formatReminderTime(reminder.startTimestamp) }}</span>
-                </RouterLink>
-              </li>
-            </ul>
-          </template>
-        </HomeShelf>
-      </FtCard>
-
-      <FtCard
-        v-else-if="section.id === 'watchStats'"
-        class="homeSection"
-        data-home-section="watchStats"
-      >
-        <HomeSectionHeading
-          :title="sectionLabel(section.id)"
-          :icon="['fas', 'chart-line']"
-          to="/stats"
-        />
-        <div
-          class="statsSummary"
-          :aria-label="t('Stats.Watch time summary')"
-        >
-          <div>
-            <span>{{ t('Stats.Today') }}</span>
-            <strong>{{ formatDuration(todayWatchSeconds) }}</strong>
+          <HomeSectionHeading
+            :title="sectionLabel(section.id)"
+            :icon="['fas', 'chart-line']"
+            to="/stats"
+          />
+          <div
+            class="statsSummary"
+            :aria-label="t('Stats.Watch time summary')"
+          >
+            <div>
+              <span>{{ t('Stats.Today') }}</span>
+              <strong>{{ formatDuration(todayWatchSeconds) }}</strong>
+            </div>
+            <div>
+              <span>{{ t('Stats.This week') }}</span>
+              <strong>{{ formatDuration(currentWeekWatchSeconds) }}</strong>
+            </div>
           </div>
-          <div>
-            <span>{{ t('Stats.This week') }}</span>
-            <strong>{{ formatDuration(currentWeekWatchSeconds) }}</strong>
-          </div>
-        </div>
-      </FtCard>
-    </template>
+        </FtCard>
+      </template>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import FtAutoGrid from '../../components/FtAutoGrid/FtAutoGrid.vue'
+import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtBlockedItem from '../../components/FtBlockedItem/FtBlockedItem.vue'
-import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { downloadActivityText } from '../../helpers/downloadActivity'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
@@ -643,6 +811,7 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
+import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtTooltip from '../../components/FtTooltip/FtTooltip.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
@@ -652,6 +821,7 @@ import HomeYouTubeRecommendations from './HomeYouTubeRecommendations.vue'
 import HomeYouTubeRecommendationOptions from './HomeYouTubeRecommendationOptions.vue'
 import HomeRecommendationOptions from './HomeRecommendationOptions.vue'
 import HomeRecommendationEntry from './HomeRecommendationEntry.vue'
+import HomeRecommendationCard from './HomeRecommendationCard.vue'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
@@ -668,12 +838,14 @@ import { useSubscriptionChannelUpdates } from '../../composables/useSubscription
 import { useTabContext } from '../../tabs/TabContext'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { getVideoThumbnailUrl } from '../../helpers/utils'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
-import { showToast } from '../../helpers/utils'
 import { getPostTabTitle } from '../../helpers/tabTitles'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { formatDateTime } from '../../helpers/dateFormat'
 import { useHomeRecommendations } from '../../composables/useHomeRecommendations'
+import { useHomeYouTubeRecommendations } from '../../composables/useHomeYouTubeRecommendations'
+import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 
@@ -725,63 +897,88 @@ const {
   reset: resetRecommendations,
   feedback: recommendationFeedback,
   recordImpression: recordRecommendationImpression,
-  loadMore: loadMoreRecommendations,
+  loadMore: loadMoreRecommendationPage,
   feedVersion: recommendationFeedVersion,
 } = useHomeRecommendations(computed(() => visibleSections.value.some(section => section.id === 'recommendations')))
 
-const hideRecommendationDetails = computed(() => store.getters.getHideRecommendationDetails)
-
-function recommendationFeedbackFor(videoId) {
-  return store.state.recommendations.recommendationRecords[videoId]?.feedback
-}
-
-const recommendationActions = computed(() => [
-  { type: 'positive', label: t('Home Page.More like this'), icon: ['fas', 'thumbs-up'], selectedIcon: ['fas', 'thumbs-up-filled'] },
-  { type: 'dismiss', label: t('Home Page.Not interested'), icon: ['fas', 'thumbs-down'], selectedIcon: ['fas', 'thumbs-down-filled'] },
-  { type: 'blockChannel', label: t('Home Page.Hide this channel'), icon: ['fas', 'eye-slash'] },
-])
-
-// Clicking the selected feedback again clears it. Hiding a channel removes
-// its cards, so it offers Undo instead, restoring the earlier feedback.
-async function toggleRecommendationFeedback(video, type) {
-  const previous = recommendationFeedbackFor(video.videoId)
-  if (previous === type) {
-    recommendationFeedback(video, 'clearFeedback')
-    return
+// A page that adds no cards leaves the end of the feed in view, so automatic
+// loading waits for the button instead of requesting the sources in a loop.
+const recommendationsExhausted = ref(false)
+watch(recommendationFeedVersion, () => { recommendationsExhausted.value = false })
+async function loadMoreRecommendations() {
+  const count = recommendations.value.length
+  const feed = recommendationFeedVersion.value
+  // A page cancelled by leaving the app tab adds nothing but isn't the end.
+  if (await loadMoreRecommendationPage() && feed === recommendationFeedVersion.value) {
+    recommendationsExhausted.value = recommendations.value.length <= count
   }
-  if (!await recommendationFeedback(video, type) || type !== 'blockChannel') return
-  showToast({
-    message: t('Home Page.Channel hidden', { channel: video.author }),
-    time: 5000,
-    icon: ['fas', 'eye-slash'],
-    buttons: [{
-      label: t('Undo'),
-      icon: ['fas', 'arrow-rotate-left'],
-      primary: true,
-      // Skip if a reset or history removal cleared the record meanwhile.
-      action: () => {
-        if (recommendationFeedbackFor(video.videoId) === 'blockChannel') recommendationFeedback(video, previous ?? 'clearFeedback')
-      },
-    }],
-  })
 }
+const recommendationAutoLoadRevision = useAutoLoadRevision(() => recommendations.value.length)
 
-// Share the card's resolved text, including original and DeArrow titles.
-const recommendationDisplayTitles = ref(new Map())
-watch(recommendations, videos => {
-  const visibleIds = new Set(videos.map(video => video.videoId))
-  for (const videoId of recommendationDisplayTitles.value.keys()) {
-    if (!visibleIds.has(videoId)) recommendationDisplayTitles.value.delete(videoId)
+const youtubeRecommendationFeed = reactive(useHomeYouTubeRecommendations(
+  computed(() => visibleSections.value.some(section => section.id === 'youtubeRecommendations'))
+))
+
+// The feeds have tabs of their own, where they load more as they scroll.
+// The overview shows a row of each.
+const homeRoute = useRoute()
+const router = useRouter()
+const homeTabsId = useId()
+const homeTabs = computed(() => {
+  const visibleIds = new Set(visibleSections.value.map(section => section.id))
+  const tabs = [{ id: 'overview', label: t('Home Page.Overview'), icon: ['fas', 'house'] }]
+  if (visibleIds.has('recommendations') && recommendationsEnabled.value && recommendationsHaveHistory.value) {
+    tabs.push({ id: 'recommendations', label: t('Home Page.Recommended for you'), icon: ['fas', 'thumbs-up'] })
   }
+  if (visibleIds.has('youtubeRecommendations')) {
+    tabs.push({ id: 'youtubeRecommendations', label: t('YouTube Account.Recommendations'), icon: ['fab', 'youtube'] })
+  }
+  return tabs
+})
+const activeTab = computed(() => {
+  const requested = homeRoute.query.tab
+  return homeTabs.value.some(tab => tab.id === requested) ? requested : 'overview'
 })
 
-function recommendationReason(video) {
-  const reason = video.recommendationReason
-  if (reason?.type === 'related') return t('Home Page.Related to', { title: reason.text })
-  if (reason?.type === 'channel') return t('Home Page.More from', { channel: reason.text })
-  if (reason?.type === 'topic') return t('Home Page.Matches interest', { topic: reason.text })
-  return t('Subscriptions.Subscriptions')
+/** @param {string} id */
+function tabRoute(id) {
+  const { tab: _tab, ...query } = homeRoute.query
+  return { path: homeRoute.path, query: id === 'overview' ? query : { ...query, tab: id } }
 }
+
+/** @param {string} id */
+function selectTab(id) {
+  // The route can still name a feed whose tab is gone, such as after turning it off.
+  if ((homeRoute.query.tab ?? 'overview') !== id) router.replace({ ...tabRoute(id), state: { preserveScroll: true } })
+}
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {string} id the focused tab
+ */
+function focusAdjacentTab(event, id) {
+  const ids = homeTabs.value.map(tab => tab.id)
+  const index = ids.indexOf(id)
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  let target
+  if (event.key === 'Home') target = 0
+  else if (event.key === 'End') target = ids.length - 1
+  else target = (index + ((event.key === 'ArrowRight') !== rtl ? 1 : -1) + ids.length) % ids.length
+  selectTab(ids[target])
+  nextTick(() => document.getElementById(`${homeTabsId}-${ids[target]}`)?.focus())
+}
+
+// Each tab keeps its scroll position, so the overview returns to the row
+// that opened a feed.
+const tabScrollTops = new Map()
+watch(activeTab, (tab, previous) => {
+  tabScrollTops.set(previous, document.documentElement.scrollTop)
+  if (tab === 'overview') revealSections()
+  else nextTick(() => restoreOverlayScrollTop(document.body, 0, homePage.value))
+})
+
+// The sections are arranged on the overview.
+watch(customizing, value => { if (value) selectTab('overview') })
 
 const continueWatching = computed(() => store.getters.getContinueWatchingHistory())
 const watchQueue = computed(() => store.getters.getWatchQueue)
@@ -959,6 +1156,10 @@ const renderedSections = computed(() => {
 const hasVisibleActivity = computed(() => renderedSections.value.some(section => (
   section.id !== 'recommendations' || recommendations.value.length > 0
 )))
+// A feed's tab shows only that feed, in full.
+const panelSections = computed(() => activeTab.value === 'overview'
+  ? renderedSections.value
+  : [{ id: activeTab.value, full: true }])
 // A card mounts about 60 elements, so mounting a whole feed in the frame that
 // reveals it blocks phones for over 100 ms. Mount the first screenful, then
 // a batch per frame.
@@ -966,14 +1167,14 @@ const RECOMMENDATION_MOUNT_BATCH = 6
 const recommendationMountLimit = ref(RECOMMENDATION_MOUNT_BATCH)
 let recommendationMountFrame = null
 const mountedRecommendations = computed(() => recommendations.value.slice(0, recommendationMountLimit.value))
-const recommendationsRendered = computed(() => renderedSections.value.some(section => section.id === 'recommendations'))
+const recommendationsRendered = computed(() => activeTab.value === 'recommendations')
 
 function cancelRecommendationMount() {
   cancelAnimationFrame(recommendationMountFrame)
   recommendationMountFrame = null
 }
 
-// A new feed replaces the grid, and a hidden section mounts again when shown.
+// A new feed replaces the grid, and the grid mounts again when its tab opens.
 watch([recommendationFeedVersion, recommendationsRendered], () => {
   cancelRecommendationMount()
   recommendationMountLimit.value = RECOMMENDATION_MOUNT_BATCH
@@ -998,8 +1199,15 @@ watch([
 
 const sectionLabel = sectionId => sectionDefinitions.value[sectionId]?.label ?? sectionId
 
+const THUMBNAIL_FRAMES = new Set(['start', 'middle', 'end'])
+
 function videoThumbnail(video) {
   if (thumbnailPreference.value === 'hidden') { return thumbnailPlaceholder }
+  // A chosen frame replaces the supplied thumbnail, as on video cards.
+  if (THUMBNAIL_FRAMES.has(thumbnailPreference.value) && /^[\w-]{11}$/.test(video.videoId)) {
+    return getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
+      store.getters.getCurrentInvidiousInstanceUrl, thumbnailPreference.value)
+  }
 
   const storedVideo = store.getters.getHistoryCacheById[video.videoId]
   return video.thumbnailUrl || video.thumbnail ||
@@ -1270,29 +1478,38 @@ watch(
   { immediate: true }
 )
 
-function recordRecommendationClick(video, event) {
-  if (event.button > 1) return
-  const link = event.target.closest('a[href]')
-  if (link?.getAttribute('href')?.startsWith(`#/watch/${video.videoId}`)) {
-    recommendationFeedback(video, 'click')
-  }
-}
-
-onMounted(() => {
-  // Paint the heading first, then mount one shelf per frame. Gathering data
-  // and laying out every shelf together stalls slower renderers even when the
-  // recommendation work yields. Completed pages update normally afterward.
+// Paint the heading first, then mount one shelf per frame. Gathering data
+// and laying out every shelf together stalls slower renderers even when the
+// recommendation work yields. Completed pages update normally afterward.
+// Returning from a feed's tab mounts the overview the same way, then restores
+// its scroll position.
+function revealSections() {
+  cancelAnimationFrame(activityFrame)
+  activityReady.value = false
+  revealedSectionCount.value = 0
   const revealSection = () => {
     revealedSectionCount.value++
     if (revealedSectionCount.value < visibleSections.value.length) {
       activityFrame = requestAnimationFrame(revealSection)
-    } else {
-      activityReady.value = true
+      return
     }
+    activityReady.value = true
+    const scrollTop = tabScrollTops.get('overview')
+    tabScrollTops.delete('overview')
+    if (scrollTop) nextTick(() => restoreOverlayScrollTop(document.body, scrollTop, homePage.value))
   }
   activityFrame = requestAnimationFrame(() => {
     activityFrame = requestAnimationFrame(revealSection)
   })
+}
+
+// Clicks teach the recommendations like those on the feed's cards.
+function recordRecommendationClick(video, event) {
+  if (event.button <= 1) recommendationFeedback(video, 'click')
+}
+
+onMounted(() => {
+  revealSections()
   // Grid/list switches, feedback and refresh can all shorten the page.
   homeResizeObserver = new ResizeObserver(() => {
     if (!homePage.value?.getClientRects().length) return

@@ -693,6 +693,7 @@ test.describe('signed-in YouTube recommendations', () => {
     })
     await setWindowSize(app, page, { width: 900, height: 600 })
     await goTo(page, 'home')
+    await page.getByRole('tab', { name: 'YouTube recommendations', exact: true }).click()
 
     const entries = page.locator('[data-home-section="youtubeRecommendations"] .youtubeRecommendationEntry')
     await expect(entries).toHaveCount(40)

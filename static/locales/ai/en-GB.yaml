@@ -157,6 +157,7 @@ Stats:
   Hours: "{hours} hr"
   Hours and minutes: "{hours} hr {minutes} min"
 Home Page:
+  Overview: Overview
   Keep disabled and hide this section: "Keep disabled and hide this section"
   Familiar description: "Favour unwatched videos from channels you already enjoy."
   Balanced description: "Mix familiar channels with new ones that match your interests."

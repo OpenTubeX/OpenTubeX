@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} tim'
   Hours and minutes: '{hours} tim {minutes} min'
 Home Page:
+  Overview: Översikt
   Keep disabled and hide this section: "Behåll inaktiverat och dölj det här avsnittet"
   Familiar description: "Prioritera osedda videor från kanaler du redan gillar."
   Balanced description: "Blanda bekanta kanaler med nya som matchar dina intressen."

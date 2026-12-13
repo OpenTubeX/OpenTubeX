@@ -84,10 +84,16 @@ const settings = {
   uiScale: 95,
   channelsHidden: JSON.stringify([{ name: BLOCKED_CHANNEL_ID, preferredName: '', icon: '' }]),
   forbiddenTitles: JSON.stringify(['spoiler']),
+  // The feed's tab loads more on its own with this on, which tests of the
+  // Load more button turn off.
+  generalAutoLoadMorePaginatedItemsEnabled: false,
 }
 
 // Deliberately omit enableHomeRecommendations to exercise its false default.
 test.use({ seed: { settings, history } })
+
+// The links of the overview's tiles and of the cards in the feed's tab
+const RECOMMENDATION_LINKS = '.mediaGrid a, a.title'
 
 function recommendations(page) {
   return page.locator('[data-home-section="recommendations"]')
@@ -197,17 +203,28 @@ async function expectBothSources(backend, since = 0) {
     .toEqual(['channel', 'search'])
 }
 
+async function openRecommendationsTab(page) {
+  const tab = page.getByRole('tab', { name: 'Recommended for you', exact: true })
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
+}
+
 async function chooseRecommendationOption(page, label) {
   await recommendations(page).locator('.recommendationOptions .iconButton').click()
   await page.getByRole('button', { name: label, exact: true }).click()
 }
 
-async function setEnabled(page, enabled) {
+/**
+ * Turns the recommendations on or off. Turning them on opens their tab, which
+ * shows the cards of the whole feed, unless `openTab` is false.
+ */
+async function setEnabled(page, enabled, { openTab = true } = {}) {
   const section = recommendations(page)
   const enableButton = section.getByRole('button', { name: 'Enable recommendations', exact: true })
   if (enabled) {
     await enableButton.click()
     await expect(enableButton).toHaveCount(0)
+    if (openTab) await openRecommendationsTab(page)
   } else {
     await chooseRecommendationOption(page, 'Turn off recommendations')
     await expect(enableButton).toBeVisible()
@@ -241,7 +258,7 @@ test('opts in before requesting candidates and shows only unseen matching videos
   await renderTurn(page)
   expect(backend.requests).toEqual([])
 
-  await setEnabled(page, true)
+  await setEnabled(page, true, { openTab: false })
   await expectBothSources(backend)
   await backend.settled()
   expect(backend.requests.filter(request => request.source === 'channel').map(request => request.url.pathname))
@@ -251,18 +268,19 @@ test('opts in before requesting candidates and shows only unseen matching videos
     expect(url.searchParams.get('type')).toBe('video')
   }
 
-  const cards = section.locator('.recommendationFeed .ft-list-video')
-  await expect(cards).toHaveCount(2)
+  // The overview shows a row of compact tiles.
+  const tiles = section.locator('.recommendationFeed a')
+  await expect(tiles).toHaveCount(2)
   for (const candidate of [channelCandidate, searchCandidate]) {
-    await expect(section.locator('a.title').filter({ hasText: new RegExp(candidate.title) })).toBeVisible()
-    await expect(section.locator('a.title').filter({ hasText: new RegExp(candidate.title) }))
+    await expect(tiles.filter({ hasText: new RegExp(candidate.title) })).toBeVisible()
+    await expect(tiles.filter({ hasText: new RegExp(candidate.title) }))
       .toHaveAttribute('href', `#/watch/${candidate.videoId}`)
   }
   for (const candidate of excludedCandidates) {
     await expect(section.locator(`a[href*="/watch/${candidate.videoId}"]`)).toHaveCount(0)
   }
   await section.scrollIntoViewIfNeeded()
-  await expectImagesLoaded(section.locator('.thumbnailImage'))
+  await expectImagesLoaded(section.locator('.mediaThumbnail img'))
   const screenshotPath = testInfo.outputPath('home-recommendations-95.png')
   await page.screenshot({ path: screenshotPath, animations: 'disabled' })
   await testInfo.attach('Home recommendations at 95 percent scale', {
@@ -278,8 +296,8 @@ test('opts in before requesting candidates and shows only unseen matching videos
 test('only streams hovered videos after opt-in and drops stale requests across Home and search', async ({ page }) => {
   await mockCandidates(page)
   await goTo(page, 'home')
-  await setEnabled(page, true)
-  const thumbnail = recommendations(page).locator(`a.thumbnailLink[href="#/watch/${channelCandidate.videoId}"]`)
+  await setEnabled(page, true, { openTab: false })
+  const thumbnail = recommendations(page).locator(`a[href="#/watch/${channelCandidate.videoId}"] .mediaThumbnail`)
   const shelf = page.locator('[data-home-section="continueWatching"] .mediaThumbnail').first()
   await expect(thumbnail).toBeVisible()
   await page.evaluate(() => window.$store.commit('setProxyVideos', true))
@@ -377,7 +395,7 @@ test('reuses recommendations when revisiting Home and bypasses the cache with Re
   await setEnabled(page, true)
   await expectBothSources(backend)
   await backend.settled()
-  await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+  await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
 
   const requestCount = backend.requests.length
   backend.channelVideos = [video('recfresh001', 'Linux desktop fresh results')]
@@ -392,7 +410,7 @@ test('reuses recommendations when revisiting Home and bypasses the cache with Re
     return { states, observer }
   })
   await goTo(page, 'home')
-  await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+  await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   await renderTurn(page)
   expect(backend.requests).toHaveLength(requestCount)
   expect(await loadingStates.evaluate(({ states, observer }) => {
@@ -404,8 +422,8 @@ test('reuses recommendations when revisiting Home and bypasses the cache with Re
   await recommendations(page).getByRole('button', { name: REFRESH, exact: true }).click()
   await expectBothSources(backend, requestCount)
   await backend.settled()
-  await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
-  await expect(recommendations(page).locator('.recommendationFeed .ft-list-video')).toHaveCount(1)
+  await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
+  await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(1)
 })
 
 test.describe('history clearing with saved recommendation seeds', () => {
@@ -428,7 +446,7 @@ test.describe('history clearing with saved recommendation seeds', () => {
     expect(backend.requests).toHaveLength(requestCount)
     await section.getByRole('button', { name: REFRESH, exact: true }).click()
     await backend.settled()
-    await expect(section.locator('a.title').filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
+    await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
   })
 })
 
@@ -559,7 +577,7 @@ test('keeps the loaded feed stable while loading more and when cancelling that l
     await backend.settled()
     const finalRequestCount = backend.requests.length
     await page.locator(`.tab[data-tab-id="${homeTabId}"]`).click()
-    await expect(page).toHaveURL(/#\/home$/)
+    await expect(page).toHaveURL(/#\/home\?tab=recommendations$/)
     await renderTurn(page)
     await expect(titles).toHaveText(loadedTitles)
     expect(backend.requests).toHaveLength(finalRequestCount)
@@ -594,7 +612,7 @@ test('hiding through Customize invalidates pending results and stops requests un
 
     await customizer.getByText('Recommended for you', { exact: true }).click()
     await expectBothSources(backend, requestCount)
-    await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+    await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   } finally {
     release()
   }
@@ -640,11 +658,11 @@ test.describe('Home in a background tab', () => {
       backend.channelVideos = [video('recfresh001', 'Linux desktop fresh results')]
       backend.searchVideos = []
       await page.locator(`.tab[data-tab-id="${homeTabId}"]`).click()
-      await expect(page).toHaveURL(/#\/home$/)
+      await expect(page).toHaveURL(/#\/home\?tab=recommendations$/)
       await expectBothSources(backend, 3)
       await backend.settled()
-      await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
-      await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
+      await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
+      await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
     } finally {
       release()
     }
@@ -704,7 +722,7 @@ test.describe('without watch history', () => {
     page = relaunched.page
     await mockCandidates(page)
     await goTo(page, 'home')
-    await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+    await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   })
 })
 
@@ -722,8 +740,8 @@ for (const failedSources of [['channel', 'search', 'related'], ['channel']]) {
       await expect(section.getByRole('status')).toHaveText(UNAVAILABLE)
       await expect(section.locator('.recommendationFeed')).toHaveCount(0)
     } else {
-      await expect(section.locator('a.title').filter({ hasText: /Linux desktop themes/ })).toBeVisible()
-      await expect(section.locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
+      await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop themes/ })).toBeVisible()
+      await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
       await expect(section.getByText(UNAVAILABLE, { exact: true })).toHaveCount(0)
     }
 
@@ -733,8 +751,8 @@ for (const failedSources of [['channel', 'search', 'related'], ['channel']]) {
     await expectBothSources(backend, requestCount)
     await backend.settled()
     await expect(section.getByText(UNAVAILABLE, { exact: true })).toHaveCount(0)
-    await expect(section.locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
-    await expect(section.locator('a.title').filter({ hasText: /Linux desktop themes/ })).toBeVisible()
+    await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+    await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop themes/ })).toBeVisible()
   })
 }
 
@@ -777,8 +795,8 @@ for (const change of ['clearing history', 'disabling recommendations']) {
         await expect(recommendations(page).locator('.recommendationFeed')).toHaveCount(0)
         releaseFresh()
         await backend.settled()
-        await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
-        await expect(recommendations(page).locator('.recommendationFeed .ft-list-video')).toHaveCount(1)
+        await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop fresh results/ })).toBeVisible()
+        await expect(recommendations(page).locator('.recommendationEntry')).toHaveCount(1)
       } finally {
         releaseFresh()
       }
@@ -793,9 +811,9 @@ test('learns from feedback across restarts and lets the user reset recommendatio
   await goTo(page, 'home')
   await setEnabled(page, true)
   const section = recommendations(page)
-  await expect(section.locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+  await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   await section.getByRole('button', { name: 'Not interested: Linux desktop shortcuts', exact: true }).click()
-  await expect(section.locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+  await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.$store
     .getters.getRecommendationRecords.find(record => record.videoId === 'recchan0001')?.feedback)).toBe('dismiss')
 
@@ -804,10 +822,10 @@ test('learns from feedback across restarts and lets the user reset recommendatio
   await mockCandidates(page)
   await goTo(page, 'home')
   await expect(recommendations(page).getByRole('button', { name: 'Enable recommendations', exact: true })).toHaveCount(0)
-  await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop themes/ })).toBeVisible()
-  await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
+  await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop themes/ })).toBeVisible()
+  await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
   await chooseRecommendationOption(page, 'Reset recommendations')
-  await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+  await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   await clearHistory(page)
   await expectNoHistory(page)
   await expect.poll(() => page.evaluate(() => window.$store.getters.getRecommendationRecords.length)).toBe(0)
@@ -837,11 +855,11 @@ test('records real grid impressions once per feed and supports clearing positive
   await expect(hideChannel).toHaveAttribute('title', 'Hide this channel: Discovery Channel')
   await expect(hideChannel).toHaveAccessibleName('Hide this channel: Discovery Channel')
   await hideChannel.click()
-  await expect(section.locator('a.title').filter({ hasText: /Linux desktop themes/ })).toHaveCount(0)
+  await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop themes/ })).toHaveCount(0)
   await expect.poll(async () => (await getRecord('recsrch0001'))?.feedback).toBe('blockChannel')
   await page.locator('.toast', { hasText: 'Discovery Channel hidden from recommendations' })
     .getByRole('button', { name: 'Undo' }).click()
-  await expect(section.locator('a.title').filter({ hasText: /Linux desktop themes/ })).toHaveCount(1)
+  await expect(section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop themes/ })).toHaveCount(1)
   await expect.poll(async () => (await getRecord('recsrch0001'))?.feedback ?? null).toBeNull()
 })
 
@@ -852,7 +870,7 @@ test.describe('saved-video cold start', () => {
     await goTo(page, 'home')
     await setEnabled(page, true)
     await expectBothSources(backend)
-    await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+    await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
     await expect(recommendations(page).getByRole('combobox', { name: 'Discovery', exact: true })).toHaveCount(0)
     await recommendations(page).locator('.recommendationOptions .iconButton').click()
     await page.getByRole('radio', { name: 'Explore', exact: true }).check()
@@ -875,13 +893,13 @@ test('syncs feedback and resets across windows even before the second window loa
   })
   await expect.poll(async () => (await state(second)).feedback).toBe('dismiss')
   await goTo(second, 'home')
-  await expect(recommendations(second).locator('a.title').filter({ hasText: /Linux desktop themes/ })).toBeVisible()
-  await expect(recommendations(second).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
+  await expect(recommendations(second).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop themes/ })).toBeVisible()
+  await expect(recommendations(second).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toHaveCount(0)
   const oldEpoch = (await state(page)).epoch
   await chooseRecommendationOption(second, 'Reset recommendations')
   await expect.poll(async () => (await state(page)).epoch).not.toBe(oldEpoch)
   await expect.poll(async () => (await state(page)).feedback).toBe(null)
-  await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+  await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
 })
 
 test.describe('local related discovery', () => {
@@ -1000,6 +1018,50 @@ test.describe('recommendation grid and list', () => {
   }
 })
 
+test.describe('feed tab with automatic loading', () => {
+  test.use({ seed: { settings: { ...settings, generalAutoLoadMorePaginatedItemsEnabled: true }, history } })
+
+  test('previews a row on the overview and loads more in its tab until a page adds nothing', async ({ page }) => {
+    const backend = await mockCandidates(page)
+    backend.channelVideos = gridVideos
+    backend.searchVideos = []
+    await goTo(page, 'home')
+    await setEnabled(page, true, { openTab: false })
+    await backend.settled()
+    const section = recommendations(page)
+    const entries = section.locator('.recommendationEntry')
+    await expect(entries.first()).toBeVisible()
+    expect(await entries.count()).toBeLessThan(gridVideos.length)
+    await expect(section.getByRole('button', { name: 'Load more videos', exact: true })).toHaveCount(0)
+
+    const extraVideos = ['wallpapers', 'icon themes'].map((title, i) => video(`recmore${String(i).padStart(4, '0')}`, `Linux desktop ${title}`, `UCmore${String(i).padStart(18, '0')}`))
+    backend.searchVideos = extraVideos
+    await section.getByRole('link', { name: 'View all', exact: true }).click()
+    await expect(page.getByRole('tab', { name: 'Recommended for you', exact: true })).toHaveAttribute('aria-selected', 'true')
+    await expect(page).toHaveURL(/#\/home\?tab=recommendations$/)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(entries).toHaveCount(gridVideos.length + extraVideos.length)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    // The next page adds nothing, so the button takes over instead of a loop of requests.
+    const loadMore = section.getByRole('button', { name: 'Load more videos', exact: true })
+    await expect(loadMore).toBeVisible()
+    await backend.settled()
+    const requestCount = backend.requests.length
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await renderTurn(page)
+    expect(backend.requests).toHaveLength(requestCount)
+
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
+    await expect(page).toHaveURL(/#\/home$/)
+    await expect(section.locator('.homeShelf')).toBeVisible()
+    expect(backend.requests).toHaveLength(requestCount)
+
+    // View all switches the tab in place like the tabs do, so Back leaves Home.
+    await page.locator('.topNav .navBackButton button').click()
+    await expect(page).not.toHaveURL(/#\/home/)
+  })
+})
+
 test('keeps the discovery heading fixed while its constrained menu scrolls and shrinks', async ({ app, page }) => {
   await mockCandidates(page)
   await goTo(page, 'home')
@@ -1058,7 +1120,7 @@ for (const subscriptions of [{ invalid: true }, [null, { id: CHANNEL_ID }]]) {
     }, subscriptions)
     await goTo(page, 'home')
     await setEnabled(page, true)
-    await expect(recommendations(page).locator('a.title').filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
+    await expect(recommendations(page).locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop shortcuts/ })).toBeVisible()
   })
 }
 

@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} год'
   Hours and minutes: '{hours} год {minutes} хв'
 Home Page:
+  Overview: Огляд
   Keep disabled and hide this section: "Залишити вимкненим і приховати цей розділ"
   Familiar description: "Надавайте перевагу непереглянутим відео з каналів, які вам уже подобаються."
   Balanced description: "Поєднуйте знайомі канали з новими, що відповідають вашим інтересам."
