@@ -6000,6 +6000,8 @@ export default defineComponent({
         timeWatched: now,
         isLive: this.isLive,
         isUpcoming: this.isUpcoming,
+        // Lets Home's recommendations leave music out
+        ...(this.isMusicVideo ? { isMusic: true } : {}),
         type: 'video',
       }
 
@@ -6479,6 +6481,7 @@ export default defineComponent({
             description: this.videoDescription,
             lengthSeconds: this.videoLengthSeconds,
             isShort: this.isShort,
+            isMusic: this.isMusicVideo,
           },
         })
       } catch (error) {

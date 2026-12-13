@@ -100,6 +100,18 @@
             {{ t('Home Page.Hide saved videos description') }}
           </p>
         </div>
+        <div class="recommendationHideMusic">
+          <FtToggleSwitch
+            :label="t('Home Page.Hide music')"
+            :description="t('Home Page.Hide music in recommendations description')"
+            :icon="['fas', 'music']"
+            :default-value="hideMusic"
+            compact
+            trailing
+            controlled
+            @change="value => emit('update:hideMusic', value)"
+          />
+        </div>
         <div class="recommendationSettingsActions">
           <button
             type="button"
@@ -132,12 +144,14 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
+import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 
 defineProps({
   exploration: { type: Number, required: true },
   hideSaved: { type: String, required: true },
+  hideMusic: { type: Boolean, required: true },
 })
-const emit = defineEmits(['update:exploration', 'update:hideSaved', 'reset', 'disable'])
+const emit = defineEmits(['update:exploration', 'update:hideSaved', 'update:hideMusic', 'reset', 'disable'])
 const { t } = useI18n()
 const id = useId()
 const trigger = useTemplateRef('trigger')

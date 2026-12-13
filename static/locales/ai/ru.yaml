@@ -144,6 +144,7 @@ Home Page:
   Hide saved videos description: Сохранённые видео по-прежнему влияют на ваши рекомендации.
   Hide music: "Скрывать музыку"
   Hide music description: "Скрывает песни и музыкальные клипы, в том числе те, что YouTube предлагает из-за прослушиваний в YouTube Music."
+  Hide music in recommendations description: "Скрывает песни и музыкальные клипы. Музыка, которую вы смотрели или сохранили, больше не влияет на ваши рекомендации."
   Related to: "Связано с {title}"
   More from: "Больше от {channel}"
   Matches interest: "Соответствует вашему интересу к теме {topic}"

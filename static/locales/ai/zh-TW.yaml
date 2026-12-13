@@ -185,6 +185,7 @@ Home Page:
   Hide saved videos description: 已儲存的影片仍會影響你的推薦。
   Hide music: "隱藏音樂"
   Hide music description: "隱藏歌曲和音樂影片，包括 YouTube 根據你在 YouTube Music 上的收聽紀錄所建議的內容。"
+  Hide music in recommendations description: "隱藏歌曲和音樂影片。你看過或儲存的音樂將不再影響你的推薦內容。"
   Related to: "與 {title} 相關"
   More from: "來自 {channel} 的更多內容"
   Matches interest: "符合你對 {topic} 的興趣"

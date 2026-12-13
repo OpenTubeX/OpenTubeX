@@ -326,6 +326,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableHomeRecommendations: false,
     recommendationExploration: 0.2,
     hideSavedRecommendations: 'off',
+    hideMusicInRecommendations: false,
     hideMusicInYouTubeRecommendations: false,
     showDistractionFreeTitles: false,
     showPlayerControlsWhenPaused: true,

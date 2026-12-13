@@ -242,7 +242,10 @@ export function youTubeHistoryRecords(videos, now) {
       lengthSeconds: video.lengthSeconds === '' ? null : video.lengthSeconds,
       watchProgress: 1,
       isWatched: true,
-      isLive: video.liveNow
+      isLive: video.liveNow,
+      // Only marks music, so an import fills it in for saved videos without
+      // turning known music back into other videos.
+      ...(video.isMusic ? { isMusic: true } : {})
     }
   })
 }

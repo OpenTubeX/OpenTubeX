@@ -84,11 +84,14 @@ test('prunes old and excess learning records without deleting the schema record'
 })
 
 test('a sparse impression does not erase metadata learned during playback', () => {
-  const learned = updateRecommendationRecord(undefined, { type: 'watch', video: { ...video, description: 'KDE Plasma widgets', keywords: ['Plasma'] }, sessionId: 'session', seconds: 120 })
+  const learned = updateRecommendationRecord(undefined, { type: 'watch', video: { ...video, description: 'KDE Plasma widgets', keywords: ['Plasma'], isMusic: true }, sessionId: 'session', seconds: 120 })
   const seen = updateRecommendationRecord(learned, { type: 'impression', video: { videoId: video.videoId, title: video.title }, feedId: 'feed' })
   assert.equal(seen.description, 'KDE Plasma widgets')
   assert.equal(seen.authorId, video.authorId)
   assert.deepEqual(seen.keywords, ['Plasma'])
+  // Hiding music on Home leaves the record out of learning, even after a card without the mark
+  assert.equal(seen.isMusic, true)
+  assert.equal(updateRecommendationRecord(seen, { type: 'impression', video: { videoId: video.videoId, isMusic: false }, feedId: 'other' }).isMusic, true)
 })
 
 test('a burst of impressions prunes once and persists new records together', async t => {

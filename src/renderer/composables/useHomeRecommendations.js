@@ -8,6 +8,7 @@ import { getLocalChannelVideos, getLocalSearchResults, getLocalRelatedVideos } f
 import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelatedVideos } from '../helpers/api/invidious'
 import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
+import { isMusicVideo } from '../helpers/player/musicMediaType'
 import { keepComputedLinked } from '../helpers/keepComputedLinked'
 import { useIncognitoTab, useTabContext } from '../tabs/TabContext'
 
@@ -18,8 +19,21 @@ function recommendationExploration() {
   return Math.max(0, Math.min(0.5, Number(store.getters.getRecommendationExploration) || 0))
 }
 
+// Saved copies and cards can lack the music mark that the history entry,
+// learning record, or another saved copy of the same video keeps.
+const savedMusicIds = computed(() => new Set(store.getters.getAllPlaylists
+  .flatMap(playlist => playlist.videos.filter(isMusicVideo).map(video => video.videoId))))
+function isHiddenMusic(video) {
+  return store.getters.getHideMusicInRecommendations && (isMusicVideo(video) ||
+    isMusicVideo(store.getters.getHistoryCacheById[video.videoId]) ||
+    isMusicVideo(store.state.recommendations.recommendationRecords[video.videoId]) ||
+    savedMusicIds.value.has(video.videoId))
+}
+
+// Hidden videos neither appear nor teach the profile, so hiding music also
+// keeps the songs in the history from seeding more music.
 function isVisible(video) {
-  return video != null && typeof video === 'object' &&
+  return video != null && typeof video === 'object' && !isHiddenMusic(video) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,
       hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
@@ -53,7 +67,15 @@ function isSavedHidden(videoId) {
   }
 }
 const subscriptions = computed(() => recommendationSubscriptionIds(store.getters.getActiveProfile?.subscriptions))
-const records = computed(() => store.getters.getRecommendationRecords.filter(isVisible))
+// Dismissals and channel blocks keep applying while their video is hidden.
+// Hidden music keeps only what suppression needs, so its text teaches nothing.
+const records = computed(() => store.getters.getRecommendationRecords.flatMap(record => {
+  if (isVisible(record)) return [record]
+  if (!['dismiss', 'blockChannel'].includes(record?.feedback)) return []
+  if (!isHiddenMusic(record)) return [record]
+  const { videoId, authorId, feedback, feedbackAt } = record
+  return [{ videoId, authorId, feedback, feedbackAt }]
+}))
 const sourceIdentity = videos => videos.map(video => [video.videoId, video.timeWatched, video.title])
 // This identifies reusable candidates when opening Home, not a reason to
 // replace a feed that is already on screen. Home only reads it while the
@@ -71,6 +93,7 @@ const context = computed(() => JSON.stringify({
   instance: store.getters.getApiServerUrl,
   authorization: store.getters.getApiServerAuthorization,
   familyFriendly: store.getters.getShowFamilyFriendlyOnly,
+  hideMusic: store.getters.getHideMusicInRecommendations,
 }))
 const rankingContext = computed(() => JSON.stringify({
   exploration: recommendationExploration(),
@@ -391,6 +414,12 @@ export function useHomeRecommendations(visible) {
     else rerank()
   }
   watch(exploration, updateRanking)
+  // Hiding music changes the seeds, so the cards come from new requests.
+  // A tab in the background reloads once it is shown again.
+  watch(() => store.getters.getHideMusicInRecommendations, () => {
+    initialized = false
+    refresh()
+  })
   // Saving a shown video frees its slot, and unsaving one restores it in place.
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.
@@ -423,6 +452,8 @@ export function useHomeRecommendations(visible) {
     setExploration: value => store.dispatch('updateRecommendationExploration', Number(value)),
     hideSaved: computed(() => store.getters.getHideSavedRecommendations),
     setHideSaved: value => store.dispatch('updateHideSavedRecommendations', value),
+    hideMusic: computed(() => store.getters.getHideMusicInRecommendations),
+    setHideMusic: value => store.dispatch('updateHideMusicInRecommendations', value),
     reset: async () => { await store.dispatch('resetRecommendations'); await refresh() },
     setEnabled: value => store.dispatch('updateEnableHomeRecommendations', value),
   }

@@ -88,6 +88,10 @@
   margin-block-end: 0;
 }
 
+.recommendationHideMusic {
+  padding-block-start: 12px;
+}
+
 .recommendationSettingHeading {
   padding-block: 20px 8px;
   font-weight: 600;

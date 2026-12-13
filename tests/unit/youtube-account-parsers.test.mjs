@@ -625,8 +625,8 @@ test('only uses the watch history URL of a playable TV player response', () => {
 
 test('reads the account watch history, its next page, and whether it is paused from the TV history page', () => {
   // The history tiles only link the channel from their menu.
-  const historyTile = (videoId, channelId) => {
-    const item = tile({ videoId, title: `Video ${videoId}`, lines: [[{ text: { runs: [{ text: 'Example Channel' }] } }], [{ text: { simpleText: '12 views' } }]], duration: '1:05' })
+  const historyTile = (videoId, channelId, icon) => {
+    const item = tile({ videoId, title: `Video ${videoId}`, lines: [[{ text: { runs: [{ text: 'Example Channel' }] } }], [{ text: { simpleText: '12 views' } }]], duration: '1:05', icon })
     item.tileRenderer.onLongPressCommand = {
       showMenuCommand: {
         menu: {
@@ -664,14 +664,15 @@ test('reads the account watch history, its next page, and whether it is paused f
     contents: surface({ gridRenderer: { items: [historyTile('video000001', 'UCaaaaaaaaaaaaaaaaaaaaaa'), { tileRenderer: { contentType: 'TILE_CONTENT_TYPE_PLAYLIST' } }], continuations: next('PAGE2') } }, false)
   })
   assert.deepEqual(firstPage, {
-    videos: [{ videoId: 'video000001', title: 'Video video000001', author: 'Example Channel', authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa', lengthSeconds: 65, liveNow: false }],
+    videos: [{ videoId: 'video000001', title: 'Video video000001', author: 'Example Channel', authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa', lengthSeconds: 65, liveNow: false, isMusic: false }],
     continuation: 'PAGE2',
     paused: false
   })
 
   // Further pages come as grid continuations, and the last has no next page.
-  const lastPage = parseWatchHistoryPage({ continuationContents: { gridContinuation: { items: [historyTile('video000002', 'UCbbbbbbbbbbbbbbbbbbbbbb')] } } })
-  assert.deepEqual(lastPage.videos.map(video => video.videoId), ['video000002'])
+  // Songs keep YouTube's music marker, which Home's recommendations can leave out.
+  const lastPage = parseWatchHistoryPage({ continuationContents: { gridContinuation: { items: [historyTile('video000002', 'UCbbbbbbbbbbbbbbbbbbbbbb', 'AUDIO')] } } })
+  assert.deepEqual(lastPage.videos.map(({ videoId, isMusic }) => ({ videoId, isMusic })), [{ videoId: 'video000002', isMusic: true }])
   assert.equal(lastPage.continuation, null)
   assert.equal(lastPage.paused, null)
 
