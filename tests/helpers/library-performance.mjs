@@ -3,7 +3,6 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { compileFunction } from 'node:vm'
 
-import Datastore from '@seald-io/nedb'
 import { createStore } from 'vuex'
 
 import * as seenVideos from '../../src/subscriptionSeenVideos.js'
@@ -34,9 +33,15 @@ export async function playlistStore (root = repositoryRoot) {
   return createStore({ modules: { playlists } })
 }
 
+/** The handlers of `root` on in-memory SQLite datastores, set up like the app's */
 export async function datastoreHandlers (root = repositoryRoot) {
+  const [{ SqliteDatastore }, { createNodeSqliteDriver }, { DATASTORE_OPTIONS }] = await Promise.all([
+    import(pathToFileURL(path.join(root, 'src/datastores/sqlite.js'))),
+    import(pathToFileURL(path.join(root, 'src/datastores/sqliteNode.js'))),
+    import(pathToFileURL(path.join(root, 'src/datastores/datastoreOptions.js'))),
+  ])
   const db = Object.fromEntries(['history', 'playlists', 'recommendations', 'settings'].map(name => [
-    name, new Datastore({ inMemoryOnly: true }),
+    name, new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), ...DATASTORE_OPTIONS[name] }),
   ]))
   await db.settings.insertAsync({ _id: 'historyWatchedStatusMigrated', value: true })
   const createIdQuery = await loadIdQuery(root)

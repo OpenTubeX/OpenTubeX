@@ -30,7 +30,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 import { encryptLegacyDocument } from '../helpers/encrypt-legacy-sync-document.mjs'
 import { CUSTOM_THEMES_SYNC_KEY, DEFAULT_CUSTOM_THEME, normalizeCustomThemes } from '../../src/customTheme.js'
@@ -2568,8 +2568,8 @@ for (const [syncServerUrl, syncServerUsername, syncServerDeviceId] of [
   ['http://localhost:8080', 'alice.name', 'laptop.1'],
   ['http://localhost:8080', 'alice\\u002ename', 'laptop'],
 ]) {
-  test(`activity cutoffs persist in NeDB for ${syncServerUrl} and ${syncServerUsername}`, async () => {
-    const database = new Datastore()
+  test(`activity cutoffs persist in the settings datastore for ${syncServerUrl} and ${syncServerUsername}`, async () => {
+    const database = memoryDatastore('settings')
     const f = fixture({ syncServerUrl, syncServerUsername, syncServerDeviceId })
     const dispatch = f.context.dispatch
     f.context.dispatch = async (action, value) => {

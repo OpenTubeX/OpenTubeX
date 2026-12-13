@@ -3,13 +3,13 @@ import test from 'node:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import Datastore from '@seald-io/nedb'
 import { createRecommendationStore } from '../../src/datastores/recommendations.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
+import { createDesktopDatastore, createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { recommendationVideo, updateRecommendationRecord, RECOMMENDATION_RECORD_LIMIT } from '../../src/recommendation-learning.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 const video = { videoId: 'linux-video', title: 'Linux desktop', authorId: 'channel', lengthSeconds: 600 }
-const memoryStore = () => createRecommendationStore(new Datastore({ inMemoryOnly: true }))
+const memoryStore = () => createRecommendationStore(memoryDatastore('recommendations'))
 
 test('malformed evidence is rejected and persisted metadata is bounded', () => {
   assert.equal(recommendationVideo({ videoId: 'meta' }), null)
@@ -52,26 +52,33 @@ test('removing a history video removes its learned contribution and invalidates 
 test('feedback, its clearing, and exposure survive a datastore reopen', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'otx-recommendations-'))
   try {
-    const filename = join(directory, 'recommendations.db')
-    const store = createRecommendationStore(new Datastore({ filename, autoload: true }))
+    const filename = join(directory, 'recommendations.sqlite')
+    const opened = []
+    const open = () => {
+      const datastore = createDesktopDatastore(filename)
+      opened.push(datastore)
+      return createRecommendationStore(datastore)
+    }
+    const store = open()
     const { epoch } = await store.find()
     await store.record({ type: 'dismiss', video, epoch })
     await store.record({ type: 'impression', video, epoch, feedId: 'feed' })
-    const reopened = createRecommendationStore(new Datastore({ filename, autoload: true }))
+    const reopened = open()
     const state = await reopened.find()
     assert.equal(state.records[0].feedback, 'dismiss')
     assert.equal(state.records[0].impressions.length, 1)
     assert.equal(state.epoch, epoch)
     // Clearing feedback keeps the other evidence, also after another reopen.
     await reopened.record({ type: 'clearFeedback', video, epoch })
-    const [cleared] = (await createRecommendationStore(new Datastore({ filename, autoload: true })).find()).records
+    const [cleared] = (await open().find()).records
     assert.equal(cleared.feedback, undefined)
     assert.equal(cleared.feedbackAt, undefined)
     assert.equal(cleared.impressions.length, 1)
+    for (const datastore of opened) datastore.driver.close()
   } finally { await rm(directory, { recursive: true, force: true }) }
 })
 test('prunes old and excess learning records without deleting the schema record', async () => {
-  const db = new Datastore({ inMemoryOnly: true })
+  const db = memoryDatastore('recommendations')
   const store = createRecommendationStore(db)
   const { epoch } = await store.find()
   const now = Date.now()
@@ -95,7 +102,7 @@ test('a sparse impression does not erase metadata learned during playback', () =
 })
 
 test('a burst of impressions prunes once and persists new records together', async t => {
-  const db = new Datastore({ inMemoryOnly: true })
+  const db = memoryDatastore('recommendations')
   const store = createRecommendationStore(db)
   const { epoch } = await store.find()
   const find = t.mock.method(db, 'findAsync')
@@ -142,7 +149,7 @@ test('watch progress on known videos never scans every learning record', async t
 })
 
 test('pruning still applies once insertions exceed the limit after the count is known', async () => {
-  const db = new Datastore({ inMemoryOnly: true })
+  const db = memoryDatastore('recommendations')
   const store = createRecommendationStore(db)
   const { epoch } = await store.find()
   const now = Date.now()

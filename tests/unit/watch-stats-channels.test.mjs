@@ -2,12 +2,11 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
-import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
 import * as channels from '../../src/renderer/helpers/watchStatsChannels.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 import { mergeBackupWatchStatsRecord } from '../../src/renderer/helpers/unifiedBackup.js'
 import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const { summarizeChannelWatchTime, summarizeGroupWatchTime } = channels
 
@@ -79,31 +78,26 @@ test('a restored day keeps the channels of a backup with the same total', () => 
   assert.equal(mergeBackupWatchStatsRecord(attributed, { ...plain, seconds: 90 }).seconds, 90)
 })
 
-for (const [name, createDatastore] of Object.entries({
-  NeDB: () => new Datastore({ inMemoryOnly: true }),
-  SQLite: () => createDesktopDatastore(':memory:'),
-})) {
-  test(`${name}: watch time adds to the channels of its day`, async t => {
-    const db = { watchStats: createDatastore() }
-    t.after(() => db.watchStats.driver?.close())
-    const WatchStats = vm.runInNewContext(`${classSource}\nWatchStats`, { db, ...channels })
+test('watch time adds to the channels of its day', async t => {
+  const db = { watchStats: memoryDatastore('watch-stats') }
+  t.after(() => db.watchStats.driver.close())
+  const WatchStats = vm.runInNewContext(`${classSource}\nWatchStats`, { db, ...channels })
 
-    await WatchStats.addWatchTime('2026-10-20', 30, { id: 'UCa', name: 'Old name', videoId: 'one' })
-    await WatchStats.addWatchTime('2026-10-20', 20, { id: 'UCa', name: 'New name', videoId: 'two', completed: true })
-    await WatchStats.addWatchTime('2026-10-20', 0, { id: 'UCa', name: 'New name', videoId: 'one', completed: true })
-    await WatchStats.addWatchTime('2026-10-20', 5)
-    // Completing a video starts no day
-    await WatchStats.addWatchTime('2026-10-21', 0, { id: 'UCa', name: 'New name', videoId: 'three', completed: true })
-    await assert.rejects(WatchStats.addWatchTime('2026-10-21', -1))
+  await WatchStats.addWatchTime('2026-10-20', 30, { id: 'UCa', name: 'Old name', videoId: 'one' })
+  await WatchStats.addWatchTime('2026-10-20', 20, { id: 'UCa', name: 'New name', videoId: 'two', completed: true })
+  await WatchStats.addWatchTime('2026-10-20', 0, { id: 'UCa', name: 'New name', videoId: 'one', completed: true })
+  await WatchStats.addWatchTime('2026-10-20', 5)
+  // Completing a video starts no day
+  await WatchStats.addWatchTime('2026-10-21', 0, { id: 'UCa', name: 'New name', videoId: 'three', completed: true })
+  await assert.rejects(WatchStats.addWatchTime('2026-10-21', -1))
 
-    const records = await WatchStats.find()
-    assert.deepEqual(records.map(({ date, seconds, channels }) => ({ date, seconds, channels })), [{
-      date: '2026-10-20',
-      seconds: 55,
-      channels: [{ id: 'UCa', name: 'New name', seconds: 50, videos: ['one', 'two'], completed: ['two', 'one'] }],
-    }])
-  })
-}
+  const records = await WatchStats.find()
+  assert.deepEqual(records.map(({ date, seconds, channels }) => ({ date, seconds, channels })), [{
+    date: '2026-10-20',
+    seconds: 55,
+    channels: [{ id: 'UCa', name: 'New name', seconds: 50, videos: ['one', 'two'], completed: ['two', 'one'] }],
+  }])
+})
 
 test('synced devices share their channels, which a reset clears with their days', () => {
   const { createWatchStatsReset, mergeWatchStats, watchChannelsForDevice } = createWatchStatsHelpers()

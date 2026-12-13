@@ -2,19 +2,19 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { hasReachedWatchedThreshold, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../src/history.js'
 import * as seenVideos from '../../src/subscriptionSeenVideos.js'
 import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
 import { createIdQuery } from '../../src/datastores/idQuery.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 
 function fixture(recommendations = { remove: async () => {} }) {
   const db = {
-    settings: new Datastore({ inMemoryOnly: true }),
-    history: new Datastore({ inMemoryOnly: true }),
-    watchStats: new Datastore({ inMemoryOnly: true }),
+    settings: memoryDatastore('settings'),
+    history: memoryDatastore('history'),
+    watchStats: memoryDatastore('watch-stats'),
   }
   const handlers = vm.runInNewContext(
     source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass Profiles {')) + '\n({ History, WatchStats })',

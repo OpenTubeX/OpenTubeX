@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, realpathSync, symlinkSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
-import { promisify } from 'node:util'
 import Datastore from '@seald-io/nedb'
 import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
@@ -847,15 +845,6 @@ test('desktop databases run in a worker thread', async (t) => {
   assert.doesNotMatch((await readFile(backup)).toString('latin1'), /Legacy/)
   await store.dropDatabaseAsync()
   assert.equal(existsSync(join(dir, 'playlists.sqlite')), false)
-})
-
-test('existing NeDB handler tests pass against SQLite', async () => {
-  const files = [
-    'history-unseen-marks', 'playlist-repair', 'profile-loading', 'recommendation-learning', 'playlist-loading',
-    'recommendation-history-removal', 'setting-repair', 'subscription-cache-writes', 'subscription-history-atomic',
-    'sync-seen-videos',
-  ].map(name => `tests/unit/${name}.test.mjs`)
-  await promisify(execFile)(process.execPath, ['--import', './tests/helpers/nedb-as-sqlite.mjs', '--test', ...files], { maxBuffer: 64 * 1024 * 1024 })
 })
 
 test('a prefetched full read is used once, and never after a write', async (t) => {

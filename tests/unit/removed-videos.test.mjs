@@ -8,6 +8,7 @@ import {
   isMeaningfulViewCountDrop,
   parseChannelViewCount
 } from '../../src/removedVideos.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const video = (letter, fields = {}) => ({ videoId: letter.repeat(11), ...fields })
 
@@ -111,13 +112,12 @@ async function loadMainModule() {
     for (const store of Object.values(mainModule.stores)) await store.removeAsync({}, { multi: true })
     return mainModule
   }
-  const { default: Datastore } = await import('@seald-io/nedb')
   const { registerHooks } = await import('node:module')
   globalThis.__removedVideoStores = {
-    settings: new Datastore(),
-    profiles: new Datastore(),
-    subscriptionCache: new Datastore(),
-    videoMetadataCache: new Datastore()
+    settings: memoryDatastore('settings'),
+    profiles: memoryDatastore('profiles'),
+    subscriptionCache: memoryDatastore('subscription-cache'),
+    videoMetadataCache: memoryDatastore('video-metadata-cache')
   }
   globalThis.__removedVideoHandlers = new Map()
   globalThis.__removedVideoBroadcasts = []
@@ -321,7 +321,9 @@ test('scheduled scans check the older videos and view counts of tracked channels
   assert.deepEqual([early.videoIds, early.channelIds], [[], []])
 
   // Turning tracking off for a channel drops its checks
-  await profiles.updateAsync({ _id: 'allChannels' }, { $set: { 'subscriptions.0.trackRemovedVideos': false } })
+  const { subscriptions } = await profiles.findOneAsync({ _id: 'allChannels' })
+  subscriptions[0].trackRemovedVideos = false
+  await profiles.updateAsync({ _id: 'allChannels' }, { $set: { subscriptions } })
   t.mock.timers.tick(30_000)
   const untracked = await claim()
   assert.deepEqual([untracked.videoIds, untracked.channelIds], [[], []])

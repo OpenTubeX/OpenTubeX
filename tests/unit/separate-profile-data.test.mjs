@@ -2,14 +2,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../src/history.js'
 import { mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../src/search-history.js'
 import * as seenVideos from '../../src/subscriptionSeenVideos.js'
 import * as seenMarks from '../../src/seenMarks.js'
 import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { createRecommendationStore } from '../../src/datastores/recommendations.js'
-import { isValidSeparateProfileId, profileDatastorePrefix } from '../../src/datastores/profileDatastoreNames.js'
+import { PROFILE_DATASTORES, isValidSeparateProfileId, profileDatastorePrefix } from '../../src/datastores/profileDatastoreNames.js'
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import { mergeBackupProfile, mergeImportedProfile, withProfileSeparation } from '../../src/renderer/helpers/unifiedBackup.js'
 import { profileSyncSnapshot } from '../../src/renderer/helpers/profileSyncSnapshot.js'
@@ -20,6 +19,7 @@ import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.j
 import * as secretSettings from '../../src/datastores/secretSettings.js'
 import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import * as watchStatsChannels from '../../src/renderer/helpers/watchStatsChannels.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 function section(start, end) {
@@ -32,20 +32,19 @@ const handlerSource = section('class Settings {', '\nclass SubscriptionCache {')
   section('/** @type {Map<string, ReturnType<typeof createScopedHandlers>>} */', 'function loadDatastores()')
 
 function fixture() {
-  const store = () => new Datastore({ inMemoryOnly: true })
   const scoped = new Map()
   const dropped = []
   const db = {
-    settings: store(),
-    profiles: store(),
-    history: store(),
-    playlists: store(),
-    searchHistory: store(),
-    watchStats: store(),
-    recommendations: store(),
+    settings: memoryDatastore('settings'),
+    profiles: memoryDatastore('profiles'),
+    history: memoryDatastore('history'),
+    playlists: memoryDatastore('playlists'),
+    searchHistory: memoryDatastore('search-history'),
+    watchStats: memoryDatastore('watch-stats'),
+    recommendations: memoryDatastore('recommendations'),
     profileDatastores(scope) {
       if (!scoped.has(scope)) {
-        scoped.set(scope, Object.fromEntries(['history', 'playlists', 'searchHistory', 'watchStats', 'recommendations'].map(name => [name, store()])))
+        scoped.set(scope, Object.fromEntries(Object.entries(PROFILE_DATASTORES).map(([name, kind]) => [name, memoryDatastore(kind)])))
       }
       return scoped.get(scope)
     },
@@ -145,6 +144,10 @@ test('deleting a separate profile deletes its data, and deleting another profile
   let finishWrite
   const writing = scopedHandlers('writing').watchStats.runWrite(() => new Promise(resolve => { finishWrite = resolve }))
   const deleting = Profiles.delete('writing')
+  // Let the deletion reach the drop unless it waits for the write
+  while (await db.profiles.countAsync({ _id: 'writing' }) > 0) {
+    // the profile is removed before its data
+  }
   await new Promise(resolve => setImmediate(resolve))
   assert.ok(!dropped.includes('writing'), 'the drop waits for the write')
   finishWrite()

@@ -93,23 +93,14 @@ test('top insertion still deduplicates simultaneous single-video adds and never 
 
 test('retries after concurrent removal and preference changes without restoring removed videos', async () => {
   const { db, Playlists } = await fixture(true)
-  const update = db.playlists.updateAsync.bind(db.playlists)
-  const prepend = db.playlists.prependMembersAsync?.bind(db.playlists)
+  const prepend = db.playlists.prependMembersAsync.bind(db.playlists)
   let intercepted = false
-  const simulateConcurrentEdit = async () => {
-    if (intercepted) return
-    intercepted = true
-    await update({ _id: 'custom' }, { $pull: { videos: { videoId: 'first' } }, $set: { addVideosToTop: false, playlistName: 'Renamed' } })
-  }
-  db.playlists.updateAsync = async (query, changes, options) => {
-    if (query.$where) await simulateConcurrentEdit()
-    return update(query, changes, options)
-  }
-  if (prepend) {
-    db.playlists.prependMembersAsync = async (...args) => {
-      await simulateConcurrentEdit()
-      return prepend(...args)
+  db.playlists.prependMembersAsync = async (...args) => {
+    if (!intercepted) {
+      intercepted = true
+      await db.playlists.updateAsync({ _id: 'custom' }, { $pull: { videos: { videoId: 'first' } }, $set: { addVideosToTop: false, playlistName: 'Renamed' } })
     }
+    return prepend(...args)
   }
   await Playlists.upsertVideosByPlaylistId('custom', 30, [{ videoId: 'batch-a' }, { videoId: 'batch-b' }])
   const saved = await db.playlists.findOneAsync({ _id: 'custom' })
@@ -340,24 +331,14 @@ for (const allowDuplicates of [false, true]) {
 
 test('an insertion retry does not overwrite a newer playlist timestamp', async () => {
   const { db, Playlists } = await fixture(true)
-  const update = db.playlists.updateAsync.bind(db.playlists)
-  const prepend = db.playlists.prependMembersAsync?.bind(db.playlists)
+  const prepend = db.playlists.prependMembersAsync.bind(db.playlists)
   let intercepted = false
-  db.playlists.updateAsync = async (query, changes, options) => {
-    if (!intercepted && query.$where) {
+  db.playlists.prependMembersAsync = async (...args) => {
+    if (!intercepted) {
       intercepted = true
-      await update({ _id: 'custom' }, { $set: { lastUpdatedAt: 100 } })
+      await db.playlists.updateAsync({ _id: 'custom' }, { $set: { lastUpdatedAt: 100 } })
     }
-    return update(query, changes, options)
-  }
-  if (prepend) {
-    db.playlists.prependMembersAsync = async (...args) => {
-      if (!intercepted) {
-        intercepted = true
-        await update({ _id: 'custom' }, { $set: { lastUpdatedAt: 100 } })
-      }
-      return prepend(...args)
-    }
+    return prepend(...args)
   }
   await Playlists.upsertVideoByPlaylistId('custom', 30, { videoId: 'new' })
   assert.equal((await db.playlists.findOneAsync({ _id: 'custom' })).lastUpdatedAt, 100)

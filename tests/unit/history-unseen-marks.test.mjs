@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { toRaw } from 'vue'
 import * as historyHelpers from '../../src/history.js'
 import * as seenHelpers from '../../src/subscriptionSeenVideos.js'
@@ -11,6 +10,7 @@ import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.j
 import * as secretSettings from '../../src/datastores/secretSettings.js'
 import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/history.js', import.meta.url), 'utf8')
 const baseSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
@@ -18,7 +18,7 @@ const byVideoId = marks => marks.toSorted((a, b) => a.videoId.localeCompare(b.vi
 const record = videoId => ({ videoId, isWatched: false, isMembersOnly: false, watchProgress: 123, lengthSeconds: 200, timeWatched: 1 })
 
 async function fixture(fail = false) {
-  const db = { history: new Datastore({ inMemoryOnly: true }), settings: new Datastore({ inMemoryOnly: true }) }
+  const db = { history: memoryDatastore('history'), settings: memoryDatastore('settings') }
   const savedMarks = [
     { videoId: 'unseen', seenAt: 100, unseenAt: 100, isMembersOnly: true },
     { videoId: 'seen', seenAt: 200, unseenAt: 100 },

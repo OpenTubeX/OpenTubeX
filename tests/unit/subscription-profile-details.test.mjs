@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 
 import { getProfileWithUpdatedSubscriptionDetails } from '../../src/renderer/helpers/subscription-profile-details.js'
 import { DEFAULT_PROFILE_ICON } from '../../src/renderer/helpers/profileIcons.js'
@@ -10,12 +9,13 @@ import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings, getNext
 import { getSubscriptionSettingsForSync } from '../../src/renderer/helpers/subscription-settings-sync.js'
 import { mergeSettingItemsEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import { toRaw } from 'vue'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const profileSource = await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8')
 const handlersSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 
 async function profileStore(subscriptions = [{ id: 'channel', name: 'Old name', thumbnail: '', showMembersOnly: true }]) {
-  const db = { profiles: new Datastore({ inMemoryOnly: true }) }
+  const db = { profiles: memoryDatastore('profiles') }
   const profiles = ['allChannels', 'custom'].map(_id => ({
     _id,
     name: _id,
@@ -223,11 +223,13 @@ for (const action of ['batchUpdateChannelSettings', 'updateChannelSettings']) {
       const update = { channelId: 'channel', settings: { showMembersOnly: false } }
       assert.equal(await store.dispatch(action, action === 'batchUpdateChannelSettings' ? [update] : update), false)
       assert.equal(write.mock.callCount(), 0)
-      for (const profiles of [store.state.profileList, await db.profiles.findAsync({})]) {
+      // The datastore saves JSON, which has no Infinity
+      const saved = JSON.parse(JSON.stringify(subscription))
+      for (const [profiles, expected] of [[store.state.profileList, subscription], [await db.profiles.findAsync({}), saved]]) {
         for (const profile of profiles) {
           assert.equal(profile.subscriptions[0].showMembersOnly, true)
-          assert.equal(profile.subscriptions[0].subscriptionSettingsUpdatedAt, subscription.subscriptionSettingsUpdatedAt)
-          assert.deepEqual(profile.subscriptions[0].subscriptionSettingsUpdatedAtByField, subscription.subscriptionSettingsUpdatedAtByField)
+          assert.equal(profile.subscriptions[0].subscriptionSettingsUpdatedAt, expected.subscriptionSettingsUpdatedAt)
+          assert.deepEqual(profile.subscriptions[0].subscriptionSettingsUpdatedAtByField, expected.subscriptionSettingsUpdatedAtByField)
         }
       }
     }
