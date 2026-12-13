@@ -507,10 +507,11 @@ function select(key) {
   closePicker(true)
 }
 
-/** @param {{ key: string, disabled: boolean }} day */
+/** @param {{ key: string, date: Date, disabled: boolean }} day */
 function chooseDay(day) {
+  // A disabled day only takes the focus, or the closest day that can.
   if (day.disabled) {
-    showMonth(parseDateKey(day.key), true)
+    showMonth(day.date, true)
     return
   }
   select(day.key)
