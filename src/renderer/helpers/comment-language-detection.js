@@ -161,9 +161,11 @@ export function detectCommentTranslationAvailability(
 }
 
 // The scripts each language is written in, apart from Latin, which every
-// language that is not listed uses. Kurdish and Serbian also use Latin.
+// language that is not listed uses. Languages with several scripts, such as
+// Punjabi in Shahmukhi or Iranian Azerbaijani, list all of them.
 const LANGUAGE_SCRIPTS = {
   am: ['Ethiopic'],
+  az: ['Latin', 'Arabic'],
   ar: ['Arabic'],
   be: ['Cyrillic'],
   bg: ['Cyrillic'],
@@ -183,7 +185,7 @@ const LANGUAGE_SCRIPTS = {
   ml: ['Malayalam'],
   mr: ['Devanagari'],
   or: ['Oriya'],
-  pa: ['Gurmukhi'],
+  pa: ['Gurmukhi', 'Arabic'],
   ru: ['Cyrillic'],
   sr: ['Cyrillic', 'Latin'],
   ta: ['Tamil'],
