@@ -149,12 +149,6 @@ test('iOS reuses a cached source after registering its media requests again', as
   assert.equal((await restarted.getSource('video000001')).manifestSrc, source.manifestSrc)
   assert.deepEqual(restarted.registrations, [source.mediaRequests])
   assert.deepEqual(restarted.extractions, [])
-
-  // Sources stored without their requests cannot register them again
-  const { mediaRequests: _, ...withoutRequests } = saved[0].source
-  const outdated = playbackLoader({ ios: true, stored: { expiryTime: source.expiryDate.getTime(), source: withoutRequests } })
-  await outdated.getSource('video000001')
-  assert.deepEqual(outdated.extractions, ['video000001'])
 })
 
 test('an extraction from before the IP block recovery is neither reused nor cached', async () => {

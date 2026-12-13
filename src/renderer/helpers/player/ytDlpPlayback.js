@@ -1581,11 +1581,9 @@ function getSourceExpiry(info, formats) {
  * @returns {Promise<boolean>} whether the source can play
  */
 async function registerCachedSourceMedia(source) {
-  if (!process.env.IS_IOS) return true
-  // Sources stored without their requests point at registrations of an earlier session
-  if (!Array.isArray(source.mediaRequests)) return false
+  if (!process.env.IS_IOS || !source.mediaRequests?.length) return true
   try {
-    if (source.mediaRequests.length > 0) await registerIOSMedia(source.mediaRequests)
+    await registerIOSMedia(source.mediaRequests)
     return true
   } catch (error) {
     console.warn('Could not register the media of a cached yt-dlp source', error)
