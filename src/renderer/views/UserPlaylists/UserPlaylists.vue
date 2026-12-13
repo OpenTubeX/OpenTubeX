@@ -18,14 +18,14 @@
           <template #title>
             <h2
               ref="playlistHeading"
-              class="pageTitle headingText"
+              class="pageTitle"
               tabindex="-1"
             >
               <FtIcon
                 :icon="['far', 'bookmark']"
                 class="headingIcon"
               />
-              {{ $t("User Playlists.Your Playlists") }}
+              {{ t('Playlists') }}
             </h2>
           </template>
           <template #actions>
@@ -33,7 +33,7 @@
               v-overlay-scrollbars
               class="headingActions"
             >
-              <!-- Phones keep every action beside the heading as an icon button -->
+              <!-- Phones use icon buttons for every action -->
               <template v-if="repairPlaylists.length > 0 || playlistRepairState.running">
                 <FtIconButton
                   v-if="phoneControls"

@@ -48,7 +48,7 @@ const Home = createAsyncRoute(() => import('../views/Home/Home.vue'))
 const SubscribedChannels = createAsyncRoute(() => import('../views/SubscribedChannels/SubscribedChannels.vue'))
 const Trending = createAsyncRoute(() => import('../views/Trending/Trending.vue'))
 const Popular = createAsyncRoute(() => import('../views/Popular/Popular.vue'))
-// Your Playlists only shows playlist cards, which load lazily as well. Loading
+// The Playlists page only shows playlist cards, which load lazily as well. Loading
 // them with the view renders them in its first frame instead of a frame after
 // their own request. The view still opens if they fail. Their async wrapper
 // keeps a failed request, so it only loads once the card code is here and

@@ -6,7 +6,7 @@ const WINDOW_TITLE_TRANSLATION_KEYS = {
   'Channel List': 'Channels.Title',
   Trending: 'Trending.Trending',
   'Most Popular': 'Most Popular',
-  'Your Playlists': 'User Playlists.Your Playlists',
+  Playlists: 'Playlists',
   History: 'History.History',
   Stats: 'Stats.Stats',
   'Removed Videos': 'Removed Videos.Removed Videos',

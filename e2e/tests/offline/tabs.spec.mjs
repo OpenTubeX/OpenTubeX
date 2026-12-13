@@ -486,7 +486,7 @@ test.describe('tab bar', () => {
       ['/subscribedchannels', 'Channel List'],
       ['/trending', 'Trending'],
       ['/popular', 'Most Popular'],
-      ['/userplaylists', 'Your Playlists'],
+      ['/userplaylists', 'Playlists'],
       ['/history', 'History'],
       ['/stats', 'Stats']
     ]

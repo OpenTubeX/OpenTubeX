@@ -186,6 +186,34 @@ test.describe('watch history', () => {
     }
   })
 
+  test('keeps keyboard focus on sort when the header switches controls', async ({ app, page }) => {
+    await goTo(page, 'history')
+    const icon = page.getByRole('button', { name: 'Sort By' })
+    const select = page.getByRole('combobox', { name: 'Sort By' })
+    const narrow = { width: 900, height: 760 }
+    const wide = { width: 1440, height: 900 }
+    await setWindowSize(app, page, narrow)
+    await icon.press('Enter')
+    await expect(page.locator('.iconDropdown')).toBeFocused()
+    await setWindowSize(app, page, wide)
+    await expect(select).toBeFocused()
+    await expect(page.locator('.iconDropdown')).toBeHidden()
+
+    await select.press('Enter')
+    await expect(select).toHaveAttribute('aria-expanded', 'true')
+    await setWindowSize(app, page, { width: 412, height: 800 })
+    await expect(icon).toBeFocused()
+    await expect(page.getByRole('listbox')).toBeHidden()
+
+    // At phone widths the same button opens a modal sheet instead of a popover.
+    await icon.press('Enter')
+    const sheet = page.getByRole('menu', { name: 'Sort By' })
+    await expect(sheet).toBeVisible()
+    await setWindowSize(app, page, wide)
+    await expect(sheet).toBeHidden()
+    await expect(select).toBeFocused()
+  })
+
   test('shows History in its own view type until it follows the global one again', async ({ page }) => {
     await goTo(page, 'history')
     const historyVideo = page.locator('.ft-list-video').filter({ hasText: 'First test video' })
@@ -911,7 +939,7 @@ test.describe('history date and channel browsing', () => {
     await page.getByRole('button', { name: 'Load More Videos' }).click()
     await expect(videos).toHaveCount(220)
     await expect(page.getByRole('button', { name: 'Load More Videos' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Sort By' }).click()
+    await page.getByRole('combobox', { name: 'Sort By' }).click()
     await page.getByRole('option', { name: 'Date Watched (Oldest)' }).click()
     await expect(videos.first()).toContainText('City walk 219')
 
@@ -1114,7 +1142,7 @@ test.describe('history date and channel browsing', () => {
     const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(panel).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Sort By' })).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Sort By' })).toBeVisible()
     await page.getByRole('button', { name: 'Search in History' }).click()
     await expect(page.getByRole('checkbox', { name: 'Case Sensitive Search' })).toBeVisible()
     await toggle.focus()
@@ -1126,7 +1154,7 @@ test.describe('history date and channel browsing', () => {
     await panel.getByLabel('To', { exact: true }).fill('2026-10-13')
     await chooseChannel(page, 'Walking Channel')
     await page.locator('.librarySearch .switch-label').click()
-    await page.getByRole('button', { name: 'Sort By' }).click()
+    await page.getByRole('combobox', { name: 'Sort By' }).click()
     await page.getByRole('option', { name: 'Date Watched (Oldest)' }).click()
     await expect(videos).toHaveCount(100)
     await expect(videos.first()).toContainText('City walk 219')
@@ -1139,7 +1167,7 @@ test.describe('history date and channel browsing', () => {
     // Offscreen cards release their text while keeping the stable video ID.
     await expect(videos.first()).toHaveAttribute('data-video-id', 'older000219')
     await expectPageScrollWithinRenderedRange(page)
-    const sort = page.getByRole('button', { name: 'Sort By' })
+    const sort = page.getByRole('combobox', { name: 'Sort By' })
     await expect(sort).toBeVisible()
     await sort.click()
     await page.getByRole('option', { name: 'Date Watched (Newest)' }).click()

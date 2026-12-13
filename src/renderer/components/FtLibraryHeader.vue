@@ -19,16 +19,34 @@
           @click="expanded ? closeSearch() : openSearch()"
         />
         <slot name="filters" />
-        <FtIconButton
+        <div
           v-if="count > 1"
-          :title="$t('Global.Sort By')"
-          :icon="getIconForSortPreference(sortBy)"
-          theme="secondary"
-          dropdown-portal
-          :dropdown-options="options"
-          :mobile-actions="mobileActions"
-          @click="emit('sort', $event)"
-        />
+          ref="sortControl"
+          class="sortControl"
+          @focusout="restoreSortFocus"
+        >
+          <FtSelect
+            class="headerSortSelect"
+            :placeholder="$t('Global.Sort By')"
+            :value="sortBy"
+            :select-names="sortNames"
+            :select-values="sortValues"
+            :icon="sortIcon"
+            @change="emit('sort', $event)"
+          />
+          <FtIconButton
+            ref="sortButton"
+            class="sortButton"
+            dropdown-class="librarySortMenu"
+            :title="$t('Global.Sort By')"
+            :icon="sortIcon"
+            theme="secondary"
+            dropdown-portal
+            :dropdown-options="options"
+            :mobile-actions="mobileActions"
+            @click="emit('sort', $event)"
+          />
+        </div>
       </div>
       <slot name="actions" />
     </div>
@@ -57,11 +75,13 @@
 
 <script setup>
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+import store from '../store'
 import { useLocalSearch } from '../composables/useLocalSearch'
 import { useSortMenu } from '../composables/useSortMenu'
 import { getIconForSortPreference } from '../helpers/utils'
 import FtButton from './FtButton/FtButton.vue'
 import FtIconButton from './FtIconButton/FtIconButton.vue'
+import FtSelect from './FtSelect/FtSelect.vue'
 import FtInput from './FtInput/FtInput.vue'
 
 const props = defineProps({
@@ -74,9 +94,47 @@ const props = defineProps({
   sortValues: { type: Array, required: true }
 })
 const emit = defineEmits(['input', 'sort'])
+const sortIcon = computed(() => getIconForSortPreference(props.sortBy))
 const { options, mobileActions } = useSortMenu(
   () => props.sortValues, () => props.sortNames, () => props.sortBy, value => emit('sort', value)
 )
+
+const sortControl = useTemplateRef('sortControl')
+const sortButton = useTemplateRef('sortButton')
+
+// A container query can hide the focused trigger without moving focus elsewhere.
+function restoreSortFocus(event) {
+  if (event.relatedTarget || event.target.getClientRects().length) return
+  const replacement = event.target.matches('[role="combobox"]') ? '.iconButton' : '[role="combobox"]'
+  sortControl.value?.querySelector(replacement)?.focus({ preventScroll: true })
+}
+
+// The portaled menu and the phone sheet own focus outside the header.
+// Hiding their trigger won't blur them, so watch it while either is open.
+let focusAfterSheet = false
+watch([() => sortButton.value?.dropdownShown, () => store.getters.isAnyPromptOpen], ([menuOpen, promptOpen], _, onCleanup) => {
+  const control = sortControl.value
+  if (focusAfterSheet && !promptOpen) {
+    focusAfterSheet = false
+    if (document.activeElement === document.body) {
+      control?.querySelector('[role="combobox"]')?.focus({ preventScroll: true })
+    }
+  }
+  if (!menuOpen && !promptOpen) return
+  const trigger = control?.querySelector('.iconButton[aria-expanded="true"]')
+  if (!trigger) return
+  const observer = new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width || !trigger.matches('[aria-expanded="true"]')) return
+    const select = control.querySelector('[role="combobox"]')
+    if (!select.getClientRects().length) return
+    // The sheet keeps the page inert until its exit transition finishes.
+    focusAfterSheet = !menuOpen
+    if (document.activeElement?.closest('.librarySortMenu')) select.focus({ preventScroll: true })
+    sortButton.value.hideDropdown()
+  })
+  observer.observe(trigger)
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
 
 const searchId = useId()
 const searchButton = useTemplateRef('searchButton')
@@ -111,6 +169,7 @@ function handleEscape(event) {
 useLocalSearch(searchButton, openSearch)
 </script>
 
+<style scoped src="./FtSelect/headerSelect.css" />
 <style scoped>
 .headingRow,
 .librarySearch {
@@ -137,8 +196,57 @@ useLocalSearch(searchButton, openSearch)
   overflow-x: auto;
 }
 
-.libraryControls :deep(.btn),
-.libraryControls :deep(.ftIconButton) {
+.sortButton {
+  inline-size: var(--library-touch-target, 40px);
+}
+
+.sortControl {
+  container: library-sort / inline-size;
+  flex: none;
+  inline-size: var(--library-touch-target, 40px);
+}
+
+.headerSortSelect {
+  display: none;
+  inline-size: 100%;
+  margin: 0;
+}
+
+/* Let the sort control use the space left by the title and actions.
+   Its contents never change the width needed to keep the row together. */
+@container route (inline-size > 800px) {
+  .libraryControls {
+    flex-grow: 1;
+  }
+
+  .sortControl {
+    flex-grow: 1;
+    max-inline-size: 320px;
+  }
+}
+
+@container library-sort (inline-size >= 15.5rem) {
+  .headerSortSelect {
+    display: block;
+  }
+
+  .sortButton {
+    display: none;
+  }
+}
+
+/* Keep the selected order visible before making room for the Sort By caption. */
+@container library-sort (inline-size < 18.5rem) {
+  .headerSortSelect :deep(.select-text) {
+    padding-inline-start: 36px;
+  }
+
+  .select.headerSortSelect :deep(.select-label) {
+    max-inline-size: 16px;
+  }
+}
+
+.libraryControls :deep(.btn) {
   flex: none;
 }
 

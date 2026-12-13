@@ -71,10 +71,6 @@
 }
 
 @container route (inline-size <= 480px) {
-  .pageTitle {
-    font-size: 1.25em;
-  }
-
   .headingActions > .historyActionButton {
     --button-padding-inline: 6px;
 

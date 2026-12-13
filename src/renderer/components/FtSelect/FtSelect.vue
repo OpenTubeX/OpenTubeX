@@ -721,6 +721,15 @@ watch([windowStart, renderLimit], () => {
   if (props.lazyOptions && dropdownShown.value) updateDropdownPosition()
 }, { flush: 'post' })
 
+// A responsive layout can replace the trigger at the same time as the
+// picker changes presentation. Don't open a sheet for a hidden field.
+watch(phoneLayout, () => {
+  if (dropdownShown.value && !selectButton.value?.getClientRects().length) {
+    closeDropdown()
+    dropdownRendered.value = false
+  }
+})
+
 watch([search, phoneLayout], async () => {
   resetRenderedOptions()
   // Highlight the first match, and the selected value again once the search is cleared.
