@@ -376,6 +376,7 @@ Settings:
     Reply Notifications: "Włącz powiadomienia o odpowiedziach"
     Confirmation Options:
       Refreshing All Feeds: Odświeżaniem wielu subskrypcji
+      Quitting With Running Downloads: 'Zamykanie lub ponowne uruchamianie podczas trwających pobierań'
     Built-in Streams:
       Built-in Streams: "Wbudowane strumienie"
       Automatic: "Automatycznie"
@@ -2521,6 +2522,8 @@ Tray:
 Close Confirmation:
   Background Sync Warning: Zamknięcie aplikacji zatrzyma odświeżanie subskrypcji w tle.
   Hide Window: Ukryj okno
+  Running Downloads Message: 'Pobieranie wciąż trwa. Czy na pewno chcesz zamknąć OpenTubeX? | Trwające pobierania: {count}. Czy na pewno chcesz zamknąć OpenTubeX? | Trwające pobierania: {count}. Czy na pewno chcesz zamknąć OpenTubeX?'
+  Downloads Continue Later: 'Pobierania będą kontynuowane od miejsca, w którym zostały przerwane, gdy OpenTubeX zostanie ponownie otwarty. Nagrania na żywo zostaną zatrzymane i zachowają to, co już nagrały.'
 
 Tray Icon:
   Title: "Ikona w zasobniku"
@@ -3018,3 +3021,6 @@ Date Picker:
   Next Year: Następny rok
   Today: Dzisiaj
   Clear: Wyczyść
+Restart Confirmation:
+  Title: 'Uruchomić ponownie OpenTubeX?'
+  Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'

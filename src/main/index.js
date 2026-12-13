@@ -49,7 +49,7 @@ import { FcastManager } from './fcast'
 import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
 import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
 import { createTwitchLiveNotifier } from './twitchLiveNotifications'
-import { isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, setEndedDownloadListener, setFinishedDownloadListener, shutdownYtDlpDownloads } from './ytDlp'
+import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, setEndedDownloadListener, setFinishedDownloadListener, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -408,13 +408,15 @@ function runApp() {
   const {
     confirmCloseApp,
     confirmCloseWindowWithMultipleTabs,
-    confirmMultipleTabsAction
+    confirmMultipleTabsAction,
+    confirmRestartWithRunningDownloads
   } = createConfirmations({
     isQuitting: () => isQuitting,
     isQuitConfirmed: () => isQuitConfirmed,
     confirmQuit: () => { isQuitConfirmed = true },
     hideWindowToTray,
-    updateSettingFromMain
+    updateSettingFromMain,
+    getRunningDownloadCount: getRunningYtDlpDownloadCount
   })
 
   /**
@@ -2904,6 +2906,9 @@ function runApp() {
   }
 
   onTrusted(IpcChannels.RELAUNCH_REQUEST, () => relaunch())
+  handleTrusted(IpcChannels.CONFIRM_RESTART, (event) => (
+    confirmRestartWithRunningDownloads(BrowserWindow.fromWebContents(event.sender))
+  ))
 
   nativeTheme.on('updated', () => {
     sendToAppWindows(IpcChannels.NATIVE_THEME_UPDATE, nativeTheme.shouldUseDarkColors)

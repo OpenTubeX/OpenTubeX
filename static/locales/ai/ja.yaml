@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeXを終了してもよろしいですか？
   Quit: 終了
   Never Ask Again: 今後は確認しない
+  Running Downloads Message: '{count} 件のダウンロードがまだ実行中です。OpenTubeX を終了してもよろしいですか？'
+  Downloads Continue Later: 'ダウンロードは、OpenTubeX を再び開いたときに中断したところから再開します。ライブ録画は停止し、それまでに録画した内容は保持されます。'
 Close Window Confirmation:
   Title: ウィンドウを閉じますか？
   Message: このウィンドウには{count}個のタブがあります。閉じてもよろしいですか？
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: 複数のタブを読み込むとき
       Unloading Tabs: 複数のタブを解放するとき
       Refreshing All Feeds: 多数の登録チャンネルを更新するとき
+      Quitting With Running Downloads: 'ダウンロードの実行中に終了または再起動するとき'
     Remember Tab Navigation History: "タブの「戻る」「進む」の履歴を記憶"
     New Tab Position:
       New Tab Position: 新しいタブを開く位置
@@ -3747,3 +3750,6 @@ Date Picker:
   Next Year: 次の年
   Today: 今日
   Clear: クリア
+Restart Confirmation:
+  Title: 'OpenTubeX を再起動しますか？'
+  Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'

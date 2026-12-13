@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ви справді хочете вийти з OpenTubeX?
   Quit: Вийти
   Never Ask Again: Більше не запитувати
+  Running Downloads Message: 'Незавершених завантажень: {count}. Ви впевнені, що хочете вийти з OpenTubeX? | Незавершених завантажень: {count}. Ви впевнені, що хочете вийти з OpenTubeX? | Незавершених завантажень: {count}. Ви впевнені, що хочете вийти з OpenTubeX?'
+  Downloads Continue Later: 'Завантаження продовжаться з того місця, де зупинилися, коли OpenTubeX відкриється знову. Записи прямих трансляцій зупиняються й зберігають уже записане.'
 Close Window Confirmation:
   Title: Закрити вікно?
   Message: У цьому вікні {count} вкладка. Ви справді хочете його закрити? | У цьому вікні {count} вкладки. Ви справді хочете його закрити? | У цьому вікні {count} вкладок. Ви справді хочете його закрити?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Завантаженням кількох вкладок
       Unloading Tabs: Вивантаженням кількох вкладок
       Refreshing All Feeds: Оновленням багатьох підписок
+      Quitting With Running Downloads: 'Вихід або перезапуск під час завантажень'
     Remember Tab Navigation History: "Запам’ятовувати історію переходів назад і вперед у вкладках"
     New Tab Position:
       New Tab Position: Відкривати нові вкладки
@@ -3749,3 +3752,6 @@ Date Picker:
   Next Year: Наступний рік
   Today: Сьогодні
   Clear: Очистити
+Restart Confirmation:
+  Title: 'Перезапустити OpenTubeX?'
+  Message: 'Незавершених завантажень: {count}. Усе одно перезапустити OpenTubeX? | Незавершених завантажень: {count}. Усе одно перезапустити OpenTubeX? | Незавершених завантажень: {count}. Усе одно перезапустити OpenTubeX?'

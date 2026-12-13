@@ -84,6 +84,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     confirmCloseApp: true,
     confirmCloseMultipleTabs: true,
     confirmCloseWindowWithMultipleTabs: true,
+    confirmQuitWithRunningDownloads: true,
     confirmLoadMultipleTabs: true,
     confirmUnloadMultipleTabs: true,
     confirmRefreshAllFeeds: true,

@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Bạn có chắc muốn thoát OpenTubeX không?
   Quit: Thoát
   Never Ask Again: Không hỏi lại
+  Running Downloads Message: 'Còn {count} lượt tải xuống đang chạy. Bạn có chắc muốn thoát OpenTubeX không?'
+  Downloads Continue Later: 'Các lượt tải xuống sẽ tiếp tục từ chỗ đã dừng khi OpenTubeX mở lại. Các bản ghi trực tiếp sẽ dừng và giữ lại phần đã ghi.'
 Close Window Confirmation:
   Title: Đóng cửa sổ?
   Message: Cửa sổ này có {count} thẻ. Bạn có chắc muốn đóng không?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Tải nhiều thẻ
       Unloading Tabs: Dỡ nhiều thẻ
       Refreshing All Feeds: Làm mới nhiều kênh đăng ký
+      Quitting With Running Downloads: 'Thoát hoặc khởi động lại khi có lượt tải xuống đang chạy'
     Remember Tab Navigation History: "Ghi nhớ lịch sử quay lại và tiến tới của thẻ"
     New Tab Position:
       New Tab Position: Mở thẻ mới
@@ -3765,3 +3768,6 @@ Date Picker:
   Next Year: Năm sau
   Today: Hôm nay
   Clear: Xóa
+Restart Confirmation:
+  Title: 'Khởi động lại OpenTubeX?'
+  Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'

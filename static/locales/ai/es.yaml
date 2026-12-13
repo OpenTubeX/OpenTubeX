@@ -608,6 +608,7 @@ Settings:
       Loading Tabs: Cargar varias pestañas
       Unloading Tabs: Descargar varias pestañas de la memoria
       Refreshing All Feeds: Actualizar muchas suscripciones
+      Quitting With Running Downloads: 'Salir o reiniciar con descargas en curso'
     Remember Tab Navigation History: "Recordar el historial de atrás y adelante de las pestañas"
     New Tab Position:
       New Tab Position: Abrir pestañas nuevas
@@ -3720,3 +3721,9 @@ Date Picker:
   Next Year: Año siguiente
   Today: Hoy
   Clear: Borrar
+Close Confirmation:
+  Running Downloads Message: 'Todavía hay una descarga en curso. ¿Seguro que quieres salir de OpenTubeX? | Descargas todavía en curso: {count}. ¿Seguro que quieres salir de OpenTubeX? | Descargas todavía en curso: {count}. ¿Seguro que quieres salir de OpenTubeX?'
+  Downloads Continue Later: 'Las descargas continúan desde donde se detuvieron cuando OpenTubeX se vuelve a abrir. Las grabaciones en directo se detienen y conservan lo que han grabado.'
+Restart Confirmation:
+  Title: '¿Reiniciar OpenTubeX?'
+  Message: 'Todavía hay una descarga en curso. ¿Reiniciar OpenTubeX de todos modos? | Descargas todavía en curso: {count}. ¿Reiniciar OpenTubeX de todos modos? | Descargas todavía en curso: {count}. ¿Reiniciar OpenTubeX de todos modos?'

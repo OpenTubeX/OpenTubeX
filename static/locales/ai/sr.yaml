@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Желите ли заиста да изађете из програма OpenTubeX?
   Quit: Изађи
   Never Ask Again: Не питај поново
+  Running Downloads Message: 'Преузимања која су још у току: {count}. Да ли сте сигурни да желите да затворите OpenTubeX? | Преузимања која су још у току: {count}. Да ли сте сигурни да желите да затворите OpenTubeX? | Преузимања која су још у току: {count}. Да ли сте сигурни да желите да затворите OpenTubeX?'
+  Downloads Continue Later: 'Преузимања се настављају тамо где су стала када се OpenTubeX поново отвори. Снимања уживо се заустављају и задржавају оно што су снимила.'
 Close Window Confirmation:
   Title: Затворити прозор?
   Message: Овај прозор садржи {count} картицу. Желите ли заиста да га затворите? | Овај прозор садржи {count} картице. Желите ли заиста да га затворите? | Овај прозор садржи {count} картица. Желите ли заиста да га затворите?
@@ -674,6 +676,7 @@ Settings:
       Loading Tabs: Учитавања више картица
       Unloading Tabs: Уклањања више картица из меморије
       Refreshing All Feeds: Освежавања многих претплата
+      Quitting With Running Downloads: 'Затварање или поновно покретање док су преузимања у току'
     Remember Tab Navigation History: "Памти историју кретања назад и напред по картицама"
     New Tab Position:
       New Tab Position: Отварање нових картица
@@ -3836,3 +3839,6 @@ Date Picker:
   Next Year: Следећа година
   Today: Данас
   Clear: Обриши
+Restart Confirmation:
+  Title: 'Поново покренути OpenTubeX?'
+  Message: 'Преузимања која су још у току: {count}. Ипак поново покренути OpenTubeX? | Преузимања која су још у току: {count}. Ипак поново покренути OpenTubeX? | Преузимања која су још у току: {count}. Ипак поново покренути OpenTubeX?'

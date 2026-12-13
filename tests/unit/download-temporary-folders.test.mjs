@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import test from 'node:test'
 import vm from 'node:vm'
 
@@ -16,7 +16,7 @@ function exitedPid() {
   return new Promise(resolve => child.once('exit', () => resolve(child.pid)))
 }
 
-test('left over temporary download folders are removed, but not ones a running download may use', async t => {
+test('left over temporary download folders are removed, but not ones a running or queued download may use', async t => {
   const root = await mkdtemp(join(tmpdir(), 'opentubex-temporary-folders-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const downloads = join(root, 'downloads')
@@ -34,6 +34,7 @@ test('left over temporary download folders are removed, but not ones a running d
   const dayAgo = (Date.now() - 2 * 24 * 60 * 60 * 1000) / 1000
   const deadPid = await exitedPid()
   await folder(downloads, '.opentubex-download-crashed', deadPid)
+  const kept = await folder(downloads, '.opentubex-download-kept', deadPid)
   await folder(downloads, '.opentubex-download-running', process.pid)
   await folder(appTemp, 'opentubex-download-crashed', deadPid)
   await utimes(await folder(downloads, '.opentubex-download-old-version'), dayAgo, dayAgo)
@@ -44,12 +45,13 @@ test('left over temporary download folders are removed, but not ones a running d
 
   const { removeStaleTemporaryDownloadFolders } = vm.runInNewContext(
     `${source.slice(start, end)}\n({ removeStaleTemporaryDownloadFolders })`,
-    { app: { getPath: () => appTemp }, join, readdir, readFile, rm, stat, process, console, Date, Number }
+    { app: { getPath: () => appTemp }, join, resolve, readdir, readFile, rm, stat, process, console, Date, Number }
   )
-  await removeStaleTemporaryDownloadFolders(downloads)
+  // A queued download continues in its folder after the quit that stopped it
+  await removeStaleTemporaryDownloadFolders(downloads, new Set([kept]))
 
   assert.deepEqual((await readdir(downloads)).sort(), [
-    '.opentubex-download-link', '.opentubex-download-recent-old-version', '.opentubex-download-running', 'Channel',
+    '.opentubex-download-kept', '.opentubex-download-link', '.opentubex-download-recent-old-version', '.opentubex-download-running', 'Channel',
   ])
   assert.deepEqual(await readdir(appTemp), [])
   assert.equal(await readFile(join(outside, 'keep'), 'utf8'), 'keep')

@@ -39,6 +39,8 @@ Close Confirmation:
   Hide Window: ونڈو چھپائیں
   Quit: باہر نکلیں
   Never Ask Again: دوبارہ کبھی نہ پوچھیں
+  Running Downloads Message: 'ایک ڈاؤن لوڈ ابھی جاری ہے۔ کیا آپ واقعی OpenTubeX سے باہر نکلنا چاہتے ہیں؟ | ابھی جاری ڈاؤن لوڈز: {count}۔ کیا آپ واقعی OpenTubeX سے باہر نکلنا چاہتے ہیں؟'
+  Downloads Continue Later: 'جب OpenTubeX دوبارہ کھلے گا تو ڈاؤن لوڈز وہیں سے جاری رہیں گے جہاں رکے تھے۔ لائیو ریکارڈنگز رک جاتی ہیں اور جو ریکارڈ ہو چکا ہے اسے محفوظ رکھتی ہیں۔'
 Older Version Changes:
   Title: پرانے ورژن کی تبدیلیاں
   Message: OpenTubeX کے پرانے ورژن میں کی گئی آپ کی تبدیلیاں آپ کی لائبریری پر لاگو کر دی گئیں۔
@@ -730,6 +732,7 @@ Settings:
       Loading Tabs: متعدد ٹیبز لوڈ کرنا
       Unloading Tabs: متعدد ٹیبز ان لوڈ کرنا
       Refreshing All Feeds: بہت سی سبسکرپشنز ریفریش کرنا
+      Quitting With Running Downloads: 'ڈاؤن لوڈز جاری ہونے کے دوران باہر نکلنا یا دوبارہ شروع کرنا'
     Always Use Backup Media Server: ہمیشہ بیک اپ میڈیا سرور استعمال کریں
     Switch to New Tabs: "نئے ٹیبز پر جائیں"
     Close Window With Last Tab: آخری ٹیب بند کرنے پر ونڈو بند کریں
@@ -3818,3 +3821,6 @@ Date Picker:
   Next Year: اگلا سال
   Today: آج
   Clear: صاف کریں
+Restart Confirmation:
+  Title: 'OpenTubeX دوبارہ شروع کریں؟'
+  Message: 'ایک ڈاؤن لوڈ ابھی جاری ہے۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟ | ابھی جاری ڈاؤن لوڈز: {count}۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟'

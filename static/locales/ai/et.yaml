@@ -596,6 +596,7 @@ Settings:
       Loading Tabs: Mitme vahekaardi laadimist
       Unloading Tabs: Mitme vahekaardi mälust eemaldamist
       Refreshing All Feeds: Paljude tellimuste värskendamist
+      Quitting With Running Downloads: 'Väljumine või taaskäivitamine pooleliolevate allalaadimiste ajal'
     Remember Tab Navigation History: "Jäta vahekaartide edasi-tagasi liikumise ajalugu meelde"
     New Tab Position:
       New Tab Position: Ava uued vahekaardid
@@ -3671,3 +3672,9 @@ Date Picker:
   Next Year: Järgmine aasta
   Today: Täna
   Clear: Tühjenda
+Close Confirmation:
+  Running Downloads Message: 'Üks allalaadimine on veel pooleli. Kas soovid kindlasti OpenTubeX-ist väljuda? | Pooleliolevaid allalaadimisi: {count}. Kas soovid kindlasti OpenTubeX-ist väljuda?'
+  Downloads Continue Later: 'Allalaadimised jätkuvad sealt, kus need peatusid, kui OpenTubeX uuesti avatakse. Otseülekannete salvestamine peatub ja seni salvestatu jääb alles.'
+Restart Confirmation:
+  Title: 'Kas taaskäivitada OpenTubeX?'
+  Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'

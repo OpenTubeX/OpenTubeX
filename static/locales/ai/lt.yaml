@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ar tikrai norite išeiti iš OpenTubeX?
   Quit: Išeiti
   Never Ask Again: Daugiau neklausti
+  Running Downloads Message: 'Vis dar vykstantys atsisiuntimai: {count}. Ar tikrai norite išeiti iš OpenTubeX? | Vis dar vykstantys atsisiuntimai: {count}. Ar tikrai norite išeiti iš OpenTubeX? | Vis dar vykstantys atsisiuntimai: {count}. Ar tikrai norite išeiti iš OpenTubeX?'
+  Downloads Continue Later: 'Atsisiuntimai tęsiami nuo ten, kur sustojo, kai OpenTubeX vėl atidaroma. Tiesioginių transliacijų įrašai sustoja ir išsaugo tai, kas jau įrašyta.'
 Close Window Confirmation:
   Title: Užverti langą?
   Message: Šiame lange atverta {count} kortelė. Ar tikrai norite jį užverti? | Šiame lange atvertos {count} kortelės. Ar tikrai norite jį užverti? | Šiame lange atverta {count} kortelių. Ar tikrai norite jį užverti?
@@ -779,6 +781,7 @@ Settings:
       Loading Tabs: Įkeliant kelis skirtukus
       Unloading Tabs: Iškeliant kelis skirtukus
       Refreshing All Feeds: Atnaujinant daug prenumeratų
+      Quitting With Running Downloads: 'Išėjimas ar paleidimas iš naujo, kai vyksta atsisiuntimai'
     Open Deep Links In New Window: „OpenTubeX“ perduotus URL atverti naujame lange
     Remember Tab Navigation History: "Įsiminti skirtukų naršymo atgal ir pirmyn istoriją"
     Auto Load Next Page:
@@ -4248,3 +4251,6 @@ Date Picker:
   Next Year: Kiti metai
   Today: Šiandien
   Clear: Išvalyti
+Restart Confirmation:
+  Title: 'Paleisti OpenTubeX iš naujo?'
+  Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'

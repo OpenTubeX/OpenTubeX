@@ -29,6 +29,7 @@ const BASE_SETTINGS = {
   externalLinkHandling: 'doNothing',
   confirmCloseApp: false,
   confirmCloseWindowWithMultipleTabs: false,
+  confirmQuitWithRunningDownloads: false,
   useAITranslationCompletions: false,
   // Desktop-sized window so the responsive layout doesn't collapse into
   // its mobile variant (which hides the search bar, among other things).

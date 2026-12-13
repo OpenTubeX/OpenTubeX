@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Сапраўды выйсці з OpenTubeX?
   Quit: Выйсці
   Never Ask Again: Больш не пытацца
+  Running Downloads Message: 'Спампоўкі, якія яшчэ выконваюцца: {count}. Вы ўпэўнены, што хочаце выйсці з OpenTubeX? | Спампоўкі, якія яшчэ выконваюцца: {count}. Вы ўпэўнены, што хочаце выйсці з OpenTubeX? | Спампоўкі, якія яшчэ выконваюцца: {count}. Вы ўпэўнены, што хочаце выйсці з OpenTubeX?'
+  Downloads Continue Later: 'Спампоўкі працягнуцца з таго месца, дзе спыніліся, калі OpenTubeX адкрыецца зноў. Запісы прамых трансляцый спыняюцца і захоўваюць ужо запісанае.'
 Close Window Confirmation:
   Title: Закрыць акно?
   Message: У гэтым акне {count} укладка. Сапраўды закрыць яго? | У гэтым акне {count} укладкі. Сапраўды закрыць яго? | У гэтым акне {count} укладак. Сапраўды закрыць яго?
@@ -687,6 +689,7 @@ Settings:
       Loading Tabs: Загрузкай некалькіх укладак
       Unloading Tabs: Выгрузкай некалькіх укладак
       Refreshing All Feeds: Абнаўленнем мноства падпісак
+      Quitting With Running Downloads: 'Выхад або перазапуск падчас спамповак'
     Remember Tab Navigation History: "Памятаць гісторыю пераходаў назад і наперад ва ўкладках"
     New Tab Position:
       New Tab Position: Адкрываць новыя ўкладкі
@@ -3849,3 +3852,6 @@ Date Picker:
   Next Year: Наступны год
   Today: Сёння
   Clear: Ачысціць
+Restart Confirmation:
+  Title: 'Перазапусціць OpenTubeX?'
+  Message: 'Спампоўкі, якія яшчэ выконваюцца: {count}. Усё роўна перазапусціць OpenTubeX? | Спампоўкі, якія яшчэ выконваюцца: {count}. Усё роўна перазапусціць OpenTubeX? | Спампоўкі, якія яшчэ выконваюцца: {count}. Усё роўна перазапусціць OpenTubeX?'

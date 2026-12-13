@@ -23,6 +23,8 @@ Close Confirmation:
   Message: Ali res želite zapreti OpenTubeX?
   Quit: Zapri
   Never Ask Again: Ne vprašaj več
+  Running Downloads Message: 'Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX?'
+  Downloads Continue Later: 'Prenosi se nadaljujejo tam, kjer so se ustavili, ko se OpenTubeX znova odpre. Snemanja v živo se ustavijo in ohranijo, kar so posnela.'
 Close Window Confirmation:
   Title: Želite zapreti okno?
   Message: To okno vsebuje {count} zavihek. Ali ga res želite zapreti? | To okno vsebuje {count} zavihka. Ali ga res želite zapreti? | To okno vsebuje {count} zavihke. Ali ga res želite zapreti? | To okno vsebuje {count} zavihkov. Ali ga res želite zapreti?
@@ -776,6 +778,7 @@ Settings:
       Loading Tabs: nalaganjem več zavihkov
       Unloading Tabs: sproščanjem več zavihkov
       Refreshing All Feeds: osveževanjem številnih naročnin
+      Quitting With Running Downloads: 'Zapiranje ali ponovni zagon med potekajočimi prenosi'
     Open Deep Links In New Window: Odpri URL-je, posredovane aplikaciji OpenTubeX, v novem oknu
     Remember Tab Navigation History: "Zapomni si zgodovino premikanja nazaj in naprej v zavihkih"
     Auto Load Next Page:
@@ -4325,3 +4328,6 @@ Date Picker:
   Next Year: Naslednje leto
   Today: Danes
   Clear: Počisti
+Restart Confirmation:
+  Title: 'Želite znova zagnati OpenTubeX?'
+  Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'

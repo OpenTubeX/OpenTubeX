@@ -5,6 +5,8 @@ Color Picker:
   Clipboard Unavailable: Área de download indisponível
 Close Confirmation:
   Background Sync Warning: Sair interromperá a atualização de inscrições em segundo plano.
+  Running Downloads Message: 'Downloads ainda em andamento: {count}. Tem certeza de que deseja sair do OpenTubeX? | Downloads ainda em andamento: {count}. Tem certeza de que deseja sair do OpenTubeX? | Downloads ainda em andamento: {count}. Tem certeza de que deseja sair do OpenTubeX?'
+  Downloads Continue Later: 'Os downloads continuam de onde pararam quando o OpenTubeX for aberto de novo. As gravações ao vivo param e mantêm o que já gravaram.'
 Confirmations:
   Settings Hint: Pode reativar esta confirmação em Configurações → Geral → Confirmar antes de…
 Unload Multiple Tabs Confirmation:
@@ -617,6 +619,7 @@ Settings:
       Loading Tabs: Carregar várias guias
       Unloading Tabs: Baixar várias guias
       Refreshing All Feeds: Atualizar muitas inscrições
+      Quitting With Running Downloads: 'Sair ou reiniciar com downloads em andamento'
     Remember Tab Navigation History: "Lembrar o histórico de voltar e avançar das abas"
     New Tab Position:
       New Tab Position: Abrir novas guias
@@ -3713,3 +3716,6 @@ Date Picker:
   Next Year: Próximo ano
   Today: Hoje
   Clear: Limpar
+Restart Confirmation:
+  Title: 'Reiniciar o OpenTubeX?'
+  Message: 'Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim?'

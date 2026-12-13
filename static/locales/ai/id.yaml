@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Anda yakin ingin keluar dari OpenTubeX?
   Quit: Keluar
   Never Ask Again: Jangan tanyakan lagi
+  Running Downloads Message: 'Unduhan yang masih berjalan: {count}. Yakin ingin keluar dari OpenTubeX?'
+  Downloads Continue Later: 'Unduhan berlanjut dari titik terakhir saat OpenTubeX dibuka lagi. Rekaman siaran langsung berhenti dan menyimpan apa yang sudah direkam.'
 Close Window Confirmation:
   Title: Tutup jendela?
   Message: Jendela ini berisi {count} tab. Anda yakin ingin menutupnya?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Memuat beberapa tab
       Unloading Tabs: Membongkar beberapa tab dari memori
       Refreshing All Feeds: Memperbarui banyak langganan
+      Quitting With Running Downloads: 'Keluar atau memulai ulang saat unduhan sedang berjalan'
     Remember Tab Navigation History: "Ingat riwayat mundur dan maju pada tab"
     New Tab Position:
       New Tab Position: Buka Tab Baru
@@ -3763,3 +3766,6 @@ Date Picker:
   Next Year: Tahun berikutnya
   Today: Hari ini
   Clear: Hapus
+Restart Confirmation:
+  Title: 'Mulai ulang OpenTubeX?'
+  Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'

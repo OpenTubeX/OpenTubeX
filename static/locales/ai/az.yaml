@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeX-dən çıxmaq istədiyinizə əminsiniz?
   Quit: Çıx
   Never Ask Again: Bir daha soruşma
+  Running Downloads Message: 'Bir endirmə hələ davam edir. OpenTubeX-dən çıxmaq istədiyinizə əminsiniz? | Hələ davam edən endirmələr: {count}. OpenTubeX-dən çıxmaq istədiyinizə əminsiniz?'
+  Downloads Continue Later: 'Endirmələr OpenTubeX yenidən açıldıqda dayandıqları yerdən davam edir. Canlı yazılar dayanır və indiyədək yazılanları saxlayır.'
 Close Window Confirmation:
   Title: Pəncərə bağlansın?
   Message: Bu pəncərədə {count} vərəq var. Onu bağlamaq istədiyinizə əminsiniz?
@@ -678,6 +680,7 @@ Settings:
       Loading Tabs: Bir neçə vərəq yüklənərkən
       Unloading Tabs: Bir neçə vərəq yaddaşdan çıxarılarkən
       Refreshing All Feeds: Çoxlu abunəlik yenilənərkən
+      Quitting With Running Downloads: 'Endirmələr davam edərkən çıxış və ya yenidən başlatma'
     Remember Tab Navigation History: "Vərəqlərin geri və irəli tarixçəsini yadda saxla"
     New Tab Position:
       New Tab Position: Yeni vərəqlərin açılması
@@ -3756,3 +3759,6 @@ Date Picker:
   Next Year: Növbəti il
   Today: Bu gün
   Clear: Təmizlə
+Restart Confirmation:
+  Title: 'OpenTubeX yenidən başladılsın?'
+  Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'

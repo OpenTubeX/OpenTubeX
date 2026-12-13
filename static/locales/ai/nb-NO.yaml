@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Er du sikker på at du vil avslutte OpenTubeX?
   Quit: Avslutt
   Never Ask Again: Ikke spør igjen
+  Running Downloads Message: 'En nedlasting pågår fortsatt. Er du sikker på at du vil avslutte OpenTubeX? | Nedlastinger som fortsatt pågår: {count}. Er du sikker på at du vil avslutte OpenTubeX?'
+  Downloads Continue Later: 'Nedlastinger fortsetter der de stoppet når OpenTubeX åpnes igjen. Direkteopptak stopper og beholder det de har tatt opp.'
 Close Window Confirmation:
   Title: Lukke vinduet?
   Message: Dette vinduet inneholder {count} faner. Er du sikker på at du vil lukke det?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Flere faner lastes inn
       Unloading Tabs: Flere faner frigjøres
       Refreshing All Feeds: Mange abonnementer oppdateres
+      Quitting With Running Downloads: 'Avslutning eller omstart mens nedlastinger pågår'
     Remember Tab Navigation History: "Husk frem- og tilbakehistorikken for faner"
     New Tab Position:
       New Tab Position: Åpne nye faner
@@ -3751,3 +3754,6 @@ Date Picker:
   Next Year: Neste år
   Today: I dag
   Clear: Tøm
+Restart Confirmation:
+  Title: 'Starte OpenTubeX på nytt?'
+  Message: 'En nedlasting pågår fortsatt. Starte OpenTubeX på nytt likevel? | Nedlastinger som fortsatt pågår: {count}. Starte OpenTubeX på nytt likevel?'

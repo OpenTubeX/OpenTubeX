@@ -25,6 +25,7 @@ const IpcChannels = {
   SYSTEM_ACCENT_COLOR_UPDATED: 'system-accent-color-updated',
   APP_READY: 'app-ready',
   RELAUNCH_REQUEST: 'relaunch-request',
+  CONFIRM_RESTART: 'confirm-restart',
   SET_TITLE_BAR_OVERLAY: 'set-title-bar-overlay',
   APPLY_PROFILE_SETTINGS: 'apply-profile-settings',
   TITLE_BAR_MIDDLE_CLICK: 'title-bar-middle-click',

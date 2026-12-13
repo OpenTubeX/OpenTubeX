@@ -776,6 +776,15 @@ export default {
   },
 
   /**
+   * Asks before a restart would interrupt running downloads, so a setting
+   * that needs one can stay unchanged when the user cancels.
+   * @returns {Promise<boolean>}
+   */
+  confirmRestart: () => {
+    return ipcRenderer.invoke(IpcChannels.CONFIRM_RESTART)
+  },
+
+  /**
    * @param {import('../main/externalPlayer').ExternalPlayerPayload} payload
    * @returns {Promise<import('../main/externalPlayer').ExternalPlayerResult | null>}
    */

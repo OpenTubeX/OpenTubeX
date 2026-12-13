@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Vill du avsluta OpenTubeX?
   Quit: Avsluta
   Never Ask Again: Fråga inte igen
+  Running Downloads Message: 'En nedladdning pågår fortfarande. Är du säker på att du vill avsluta OpenTubeX? | Nedladdningar som fortfarande pågår: {count}. Är du säker på att du vill avsluta OpenTubeX?'
+  Downloads Continue Later: 'Nedladdningar fortsätter där de stoppade när OpenTubeX öppnas igen. Liveinspelningar stoppas och behåller det de har spelat in.'
 Close Window Confirmation:
   Title: Stäng fönstret?
   Message: Det här fönstret innehåller {count} flikar. Vill du stänga det?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Flera flikar läses in
       Unloading Tabs: Flera flikar frigörs
       Refreshing All Feeds: Många prenumerationer uppdateras
+      Quitting With Running Downloads: 'Avsluta eller starta om medan nedladdningar pågår'
     Remember Tab Navigation History: "Kom ihåg flikarnas bakåt- och framåthistorik"
     New Tab Position:
       New Tab Position: Öppna nya flikar
@@ -3747,3 +3750,6 @@ Date Picker:
   Next Year: Nästa år
   Today: Idag
   Clear: Rensa
+Restart Confirmation:
+  Title: 'Starta om OpenTubeX?'
+  Message: 'En nedladdning pågår fortfarande. Starta om OpenTubeX ändå? | Nedladdningar som fortfarande pågår: {count}. Starta om OpenTubeX ändå?'

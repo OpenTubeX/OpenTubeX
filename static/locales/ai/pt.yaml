@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Tem a certeza de que pretende sair do OpenTubeX?
   Quit: Sair
   Never Ask Again: Não voltar a perguntar
+  Running Downloads Message: 'Transferências ainda a decorrer: {count}. Tem a certeza de que pretende sair do OpenTubeX? | Transferências ainda a decorrer: {count}. Tem a certeza de que pretende sair do OpenTubeX? | Transferências ainda a decorrer: {count}. Tem a certeza de que pretende sair do OpenTubeX?'
+  Downloads Continue Later: 'As transferências continuam a partir de onde pararam quando o OpenTubeX voltar a ser aberto. As gravações em direto param e mantêm o que já gravaram.'
 Close Window Confirmation:
   Title: Fechar a janela?
   Message: Esta janela contém {count} separador. Tem a certeza de que pretende fechá-la? | Esta janela contém {count} separadores. Tem a certeza de que pretende fechá-la?
@@ -664,6 +666,7 @@ Settings:
       Loading Tabs: Carregar vários separadores
       Unloading Tabs: Descarregar vários separadores
       Refreshing All Feeds: Atualizar muitas subscrições
+      Quitting With Running Downloads: 'Sair ou reiniciar com transferências em curso'
     Remember Tab Navigation History: "Memorizar o histórico de recuar e avançar dos separadores"
     New Tab Position:
       New Tab Position: Abrir novos separadores
@@ -3747,3 +3750,6 @@ Date Picker:
   Next Year: Ano seguinte
   Today: Hoje
   Clear: Limpar
+Restart Confirmation:
+  Title: 'Reiniciar o OpenTubeX?'
+  Message: 'Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim?'
