@@ -207,8 +207,10 @@
             <HomeRecommendationOptions
               :exploration="recommendationExploration"
               :hide-saved="recommendationHideSaved"
+              :hide-music="recommendationHideMusic"
               @update:exploration="setRecommendationExploration"
               @update:hide-saved="setRecommendationHideSaved"
+              @update:hide-music="setRecommendationHideMusic"
               @reset="resetRecommendations"
               @disable="setRecommendationsEnabled(false)"
             />
@@ -714,6 +716,8 @@ const {
   setExploration: setRecommendationExploration,
   hideSaved: recommendationHideSaved,
   setHideSaved: setRecommendationHideSaved,
+  hideMusic: recommendationHideMusic,
+  setHideMusic: setRecommendationHideMusic,
   reset: resetRecommendations,
   feedback: recommendationFeedback,
   recordImpression: recordRecommendationImpression,

@@ -9,6 +9,7 @@ import { mergeRecommendationCandidates } from '../../src/renderer/helpers/recomm
 import { getUpcomingPremiereTimestamp } from '../../src/renderer/helpers/subscription-entries.js'
 import { isOnAiSlopList } from '../../src/renderer/helpers/aiSlopList.js'
 import { keepComputedLinked } from '../../src/renderer/helpers/keepComputedLinked.js'
+import { isMusicVideo } from '../../src/renderer/helpers/player/musicMediaType.js'
 
 const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8')
 const premiereStart = subscriptionsSource.indexOf('export function isUpcomingPremiere(')
@@ -69,6 +70,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
     mergeRecommendationCandidates,
     getUpcomingPremiereTimestamp,
     isVideoHiddenByPreferences,
+    isMusicVideo,
     buildRecommendationProfileAsync: async (...args) => { work.profiles++; return buildProfile(...args) },
     rankRecommendationCandidatesAsync: async (videos, profile, { limit, kept = [] }) => {
       work.rankings++
@@ -238,6 +240,53 @@ test('hiding saved videos keeps them as learning inputs and out of the shown and
     getters.getHideSavedRecommendations = 'off'
     await waitForRanking(() => ['candidate-0', 'candidate-1', saved].every(id => shownIds().includes(id)))
     assert.ok(learned.every(ids => ids.includes('candidate-0') && ids.includes('candidate-1')))
+  } finally {
+    stop()
+  }
+})
+
+test('hiding music keeps songs out of the feed and its learning, and reloads the feed', async () => {
+  const learned = []
+  const { feed, getters, work, stop } = createFeed({
+    settings: {
+      getHistoryCacheSorted: [
+        { videoId: 'watched', title: 'Linux desktop', timeWatched: Date.now() },
+        { videoId: 'song', title: 'Song', isMusic: true, timeWatched: Date.now() - 1 },
+        // Imported histories only know the artist channel of an audio track
+        { videoId: 'track', title: 'Track', author: 'Artist - Topic', timeWatched: Date.now() - 2 },
+      ],
+    },
+    candidates: [
+      { videoId: 'video', authorId: 'channel-1' },
+      { videoId: 'music-video', authorId: 'channel-2', isMusic: true },
+      { videoId: 'audio-track', authorId: 'channel-3', author: 'Artist - Topic' },
+    ],
+    buildProfile: async history => {
+      learned.push(history.map(video => video.videoId))
+      return { channels: [], channelWeights: new Map(), evidence: new Map() }
+    },
+  })
+  const shownIds = () => feed.recommendations.value.map(video => video.videoId)
+  async function waitForRequests(count) {
+    for (let index = 0; index < 100 && work.requests < count; index++) await new Promise(resolve => setTimeout(resolve, 1))
+    await waitForFeed(feed)
+    assert.equal(work.requests, count)
+  }
+  try {
+    await waitForFeed(feed)
+    assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
+    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track'])
+
+    getters.getHideMusicInRecommendations = true
+    assert.deepEqual(shownIds(), ['video'])
+    await waitForRequests(2)
+    assert.deepEqual(learned.at(-1), ['watched'])
+    assert.deepEqual(shownIds(), ['video'])
+
+    getters.getHideMusicInRecommendations = false
+    await waitForRequests(3)
+    assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
+    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track'])
   } finally {
     stop()
   }

@@ -50,6 +50,18 @@ export function classifyInvidiousMusicMediaType(video) {
 }
 
 /**
+ * Whether a list video or history entry is music. Lists and the watch page
+ * save YouTube's music badge or Music category as `isMusic`. Imported
+ * histories and Invidious lists have neither, but the auto-generated audio
+ * tracks there come from artist topic channels.
+ * @param {{ isMusic?: unknown, author?: unknown } | null | undefined} video
+ * @returns {boolean}
+ */
+export function isMusicVideo(video) {
+  return video?.isMusic === true || (typeof video?.author === 'string' && video.author.endsWith(ARTIST_TOPIC_SUFFIX))
+}
+
+/**
  * Removes Invidious' artist topic-channel suffix from the player label.
  * @param {string} author
  * @returns {string}

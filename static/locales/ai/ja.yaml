@@ -185,6 +185,7 @@ Home Page:
   Hide saved videos description: 保存済みの動画は引き続きおすすめに反映されます。
   Hide music: "音楽を非表示"
   Hide music description: "YouTube Music での再生履歴をもとに YouTube が提案するものも含め、曲やミュージック ビデオを非表示にします。"
+  Hide music in recommendations description: "曲やミュージック ビデオを非表示にします。視聴または保存した音楽はおすすめに反映されなくなります。"
   Related to: "{title} に関連"
   More from: "{channel} の他の動画"
   Matches interest: "{topic} への興味に一致"

@@ -173,12 +173,13 @@ test('entries added here get the YouTube entries of their videos before moving',
 })
 
 test('the YouTube watch history imports each video once, in its order, as watched', () => {
-  const watched = (videoId, lengthSeconds = 60) => ({ videoId, title: `Video ${videoId}`, author: 'Example Channel', authorId: 'UCcccccccccccccccccccccc', lengthSeconds, liveNow: false })
+  const watched = (videoId, lengthSeconds = 60, isMusic = false) => ({ videoId, title: `Video ${videoId}`, author: 'Example Channel', authorId: 'UCcccccccccccccccccccccc', lengthSeconds, liveNow: false, isMusic })
   // The history lists a video again for each time it was watched, the latest first.
-  const records = youTubeHistoryRecords([watched('a'), watched('b', ''), watched('a')], 1000)
-  assert.deepEqual(records.map(({ videoId, timeWatched, lengthSeconds, isWatched }) => ({ videoId, timeWatched, lengthSeconds, isWatched })), [
-    { videoId: 'a', timeWatched: 1000, lengthSeconds: 60, isWatched: true },
-    { videoId: 'b', timeWatched: 999, lengthSeconds: null, isWatched: true }
+  const records = youTubeHistoryRecords([watched('a'), watched('b', '', true), watched('a')], 1000)
+  assert.deepEqual(records.map(({ videoId, timeWatched, lengthSeconds, isWatched, isMusic }) => ({ videoId, timeWatched, lengthSeconds, isWatched, isMusic })), [
+    { videoId: 'a', timeWatched: 1000, lengthSeconds: 60, isWatched: true, isMusic: undefined },
+    // Only music is marked, so importing again fills the mark into saved videos without clearing one
+    { videoId: 'b', timeWatched: 999, lengthSeconds: null, isWatched: true, isMusic: true }
   ])
 })
 

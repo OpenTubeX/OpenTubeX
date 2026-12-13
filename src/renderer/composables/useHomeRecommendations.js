@@ -8,6 +8,7 @@ import { getLocalChannelVideos, getLocalSearchResults, getLocalRelatedVideos } f
 import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelatedVideos } from '../helpers/api/invidious'
 import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
+import { isMusicVideo } from '../helpers/player/musicMediaType'
 import { keepComputedLinked } from '../helpers/keepComputedLinked'
 import { useIncognitoTab, useTabContext } from '../tabs/TabContext'
 
@@ -18,8 +19,11 @@ function recommendationExploration() {
   return Math.max(0, Math.min(0.5, Number(store.getters.getRecommendationExploration) || 0))
 }
 
+// Hidden videos neither appear nor teach the profile, so hiding music also
+// keeps the songs in the history from seeding more music.
 function isVisible(video) {
   return video != null && typeof video === 'object' &&
+    !(store.getters.getHideMusicInRecommendations && isMusicVideo(video)) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,
       hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
@@ -71,6 +75,7 @@ const context = computed(() => JSON.stringify({
   instance: store.getters.getApiServerUrl,
   authorization: store.getters.getApiServerAuthorization,
   familyFriendly: store.getters.getShowFamilyFriendlyOnly,
+  hideMusic: store.getters.getHideMusicInRecommendations,
 }))
 const rankingContext = computed(() => JSON.stringify({
   exploration: recommendationExploration(),
@@ -391,6 +396,8 @@ export function useHomeRecommendations(visible) {
     else rerank()
   }
   watch(exploration, updateRanking)
+  // Hiding music changes the seeds, so the cards come from new requests.
+  watch(() => store.getters.getHideMusicInRecommendations, () => refresh())
   // Saving a shown video frees its slot, and unsaving one restores it in place.
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.
@@ -423,6 +430,8 @@ export function useHomeRecommendations(visible) {
     setExploration: value => store.dispatch('updateRecommendationExploration', Number(value)),
     hideSaved: computed(() => store.getters.getHideSavedRecommendations),
     setHideSaved: value => store.dispatch('updateHideSavedRecommendations', value),
+    hideMusic: computed(() => store.getters.getHideMusicInRecommendations),
+    setHideMusic: value => store.dispatch('updateHideMusicInRecommendations', value),
     reset: async () => { await store.dispatch('resetRecommendations'); await refresh() },
     setEnabled: value => store.dispatch('updateEnableHomeRecommendations', value),
   }
