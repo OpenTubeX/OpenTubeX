@@ -121,7 +121,7 @@ function senderSignal(sender) {
  *   requests of external media, whose headers a later session registers again when it reuses this metadata, or
  *   null when they need cookies, which stay in memory
  * @property {{ url: string, http_headers: Record<string, string> }[]} [mediaRequests] on iOS, the original requests
- *   of the HTTPS formats and captions, whose URLs point at their native registrations
+ *   of the HTTPS formats and captions, which the native registrations were made from
  */
 
 /**
