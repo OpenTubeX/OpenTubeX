@@ -4,18 +4,11 @@
     :icon="['fas', 'user-lock']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="rememberHistory"
         :title="$t('Settings.Privacy Settings.Remember History')"
         :icon="['fas', 'clock-rotate-left']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Privacy Settings.Remember History')"
-          hide-label
-          :default-value="rememberHistory"
-          setting-key="rememberHistory"
-          @change="handleRememberHistory"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="rememberHistory"
         :tooltip="$t('Settings.Privacy Settings.Watched Progress Saving Mode.Tooltip')"
@@ -29,35 +22,21 @@
           setting-key="watchedProgressSavingMode"
           :select-names="watchedProgressSavingModeNames"
           :select-values="WATCHED_PROGRESS_SAVING_MODE_VALUES"
-          @change="updateWatchedProgressSavingMode"
+          @change="watchedProgressSavingMode = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="rememberHistory"
+        setting="saveVideoHistoryWithLastViewedPlaylist"
         :title="$t('Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist')"
         :icon="['fas', 'playlist-check']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist')"
-          hide-label
-          :default-value="saveVideoHistoryWithLastViewedPlaylist"
-          setting-key="saveVideoHistoryWithLastViewedPlaylist"
-          @change="updateSaveVideoHistoryWithLastViewedPlaylist"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="rememberHistory"
+        setting="enableWatchStats"
         :title="$t('Settings.Privacy Settings.Enable Watch Statistics')"
         :icon="['fas', 'chart-line']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Privacy Settings.Enable Watch Statistics')"
-          hide-label
-          :default-value="enableWatchStats"
-          setting-key="enableWatchStats"
-          @change="store.dispatch('updateEnableWatchStats', $event)"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="rememberHistory && enableWatchStats"
         :title="$t('Settings.Privacy Settings.Week Starts On')"
@@ -73,44 +52,23 @@
           @change="store.dispatch('updateStatsWeekStartsOn', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="rememberSearchHistory"
         :title="$t('Settings.Privacy Settings.Remember Search History')"
         :icon="['fas', 'magnifying-glass']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Privacy Settings.Remember Search History')"
-          hide-label
-          :default-value="rememberSearchHistory"
-          setting-key="rememberSearchHistory"
-          @change="updateRememberSearchHistory"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="enableSearchSuggestions"
         :title="$t('Settings.General Settings.Enable Search Suggestions')"
         :icon="['fas', 'search-suggestions']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.General Settings.Enable Search Suggestions')"
-          hide-label
-          :default-value="enableSearchSuggestions"
-          setting-key="enableSearchSuggestions"
-          @change="updateEnableSearchSuggestions"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="USING_ELECTRON || IS_CAPACITOR"
+        setting="rememberTabNavigationHistory"
         :description="$t('Tooltips.General Settings.Remember Tab Navigation History')"
         :title="$t('Settings.General Settings.Remember Tab Navigation History')"
         :icon="['fas', 'tab-history']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.General Settings.Remember Tab Navigation History')"
-          hide-label
-          :default-value="rememberTabNavigationHistory"
-          setting-key="rememberTabNavigationHistory"
-          @change="updateRememberTabNavigationHistory"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         :tooltip="$t('Tooltips.General Settings.External Link Handling')"
         :title="$t('Settings.General Settings.External Link Handling.External Link Handling')"
@@ -124,22 +82,15 @@
           :select-names="externalLinkHandlingNames"
           :select-values="EXTERNAL_LINK_HANDLING_VALUES"
           :option-icons="[['fas', 'arrow-up-right-from-square'], ['fas', 'circle-question'], ['fas', 'ban']]"
-          @change="updateExternalLinkHandling"
+          @change="externalLinkHandling = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="internetConnectivityChecks"
         :description="$t('Settings.Privacy Settings.Internet Connectivity Checks Tooltip')"
         :title="$t('Settings.Privacy Settings.Internet Connectivity Checks')"
         :icon="['fas', 'wifi']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Privacy Settings.Internet Connectivity Checks')"
-          hide-label
-          :default-value="internetConnectivityChecks"
-          setting-key="internetConnectivityChecks"
-          @change="updateInternetConnectivityChecks"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <div
       v-if="rememberHistory || rememberSearchHistory"
@@ -201,7 +152,7 @@
         :step="1"
         value-extension="%"
         :tooltip="$t('Settings.Privacy Settings.Watched Percentage Threshold Tooltip')"
-        @change="updateWatchedPercentageThreshold"
+        @change="watchedPercentageThreshold = $event"
       />
     </FtFlexBox>
     <FtRelatedSettings topic="history" />
@@ -217,20 +168,16 @@ import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtTooltip from '../../FtTooltip/FtTooltip.vue'
 
 import { compactAllDatastores } from '../../../../datastores/handlers/index'
 import { normalizeRemoveWatchedVideosThreshold } from '../../../helpers/playlist-preferences-sync'
 import { showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
-
-const internetConnectivityChecks = computed(() => store.getters.getInternetConnectivityChecks)
-function updateInternetConnectivityChecks(value) {
-  store.dispatch('updateInternetConnectivityChecks', value)
-}
+import { useSetting } from '../../../composables/useSetting'
 
 const { locale, t } = useI18n()
 
@@ -256,22 +203,8 @@ const IS_CAPACITOR = process.env.IS_CAPACITOR
 /** @type {import('vue').ComputedRef<boolean>} */
 const rememberHistory = computed(() => store.getters.getRememberHistory)
 
-/**
- * @param {boolean} value
- */
-function handleRememberHistory(value) {
-  store.dispatch('updateRememberHistory', value)
-}
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const rememberSearchHistory = computed(() => store.getters.getRememberSearchHistory)
-
-/**
- * @param {boolean} value
- */
-function updateRememberSearchHistory(value) {
-  store.dispatch('updateRememberSearchHistory', value)
-}
 
 /** @type {import('vue').ComputedRef<string>} */
 const historyRetentionDays = computed(() => store.getters.getHistoryRetentionDays)
@@ -330,26 +263,6 @@ async function saveRetention(kind) {
   })
 }
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const enableSearchSuggestions = computed(() => store.getters.getEnableSearchSuggestions)
-
-/**
- * @param {boolean} value
- */
-function updateEnableSearchSuggestions(value) {
-  store.dispatch('updateEnableSearchSuggestions', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const rememberTabNavigationHistory = computed(() => store.getters.getRememberTabNavigationHistory)
-
-/**
- * @param {boolean} value
- */
-function updateRememberTabNavigationHistory(value) {
-  store.dispatch('updateRememberTabNavigationHistory', value)
-}
-
 const EXTERNAL_LINK_HANDLING_VALUES = ['', 'openLinkAfterPrompt', 'doNothing']
 
 const externalLinkHandlingNames = computed(() => [
@@ -358,25 +271,7 @@ const externalLinkHandlingNames = computed(() => [
   t('Settings.General Settings.External Link Handling.No Action')
 ])
 
-/** @type {import('vue').ComputedRef<'' | 'openLinkAfterPrompt' | 'doNothing'>} */
-const externalLinkHandling = computed(() => store.getters.getExternalLinkHandling)
-
-/**
- * @param {'' | 'openLinkAfterPrompt' | 'doNothing'} value
- */
-function updateExternalLinkHandling(value) {
-  store.dispatch('updateExternalLinkHandling', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const saveVideoHistoryWithLastViewedPlaylist = computed(() => store.getters.getSaveVideoHistoryWithLastViewedPlaylist)
-
-/**
- * @param {boolean} value
- */
-function updateSaveVideoHistoryWithLastViewedPlaylist(value) {
-  store.dispatch('updateSaveVideoHistoryWithLastViewedPlaylist', value)
-}
+const externalLinkHandling = useSetting('externalLinkHandling')
 
 const WATCHED_PROGRESS_SAVING_MODE_VALUES = ['auto', 'semi-auto', 'never']
 const watchedProgressSavingModeNames = computed(() => [
@@ -385,15 +280,7 @@ const watchedProgressSavingModeNames = computed(() => [
   t('Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Never')
 ])
 
-/** @type {import('vue').ComputedRef<'auto' | 'semi-auto' | 'never'>} */
-const watchedProgressSavingMode = computed(() => store.getters.getWatchedProgressSavingMode)
-
-/**
- * @param {'auto' | 'semi-auto' | 'never'} value
- */
-function updateWatchedProgressSavingMode(value) {
-  store.dispatch('updateWatchedProgressSavingMode', value)
-}
+const watchedProgressSavingMode = useSetting('watchedProgressSavingMode')
 
 // Playlists that remove watched videos use the threshold even without history,
 // unless they have their own
@@ -402,15 +289,7 @@ const playlistRemovesWatchedVideos = computed(() => store.getters.getAllPlaylist
   playlist.removeWatchedVideos === true && normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) === null
 )))
 
-/** @type {import('vue').ComputedRef<number>} */
-const watchedPercentageThreshold = computed(() => store.getters.getWatchedPercentageThreshold)
-
-/**
- * @param {number} value
- */
-function updateWatchedPercentageThreshold(value) {
-  store.dispatch('updateWatchedPercentageThreshold', value)
-}
+const watchedPercentageThreshold = useSetting('watchedPercentageThreshold')
 
 </script>
 

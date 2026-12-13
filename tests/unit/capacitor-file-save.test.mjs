@@ -167,6 +167,7 @@ test('Android screenshot settings offer automatic saving and persist the chosen 
   const controls = vm.runInNewContext(`${fragment}\n({ screenshotModeValues, chooseScreenshotFolder })`, {
     process: { env: { IS_CAPACITOR: true } },
     computed: callback => ({ get value() { return callback() } }),
+    useSetting: () => ({ value: undefined }),
     t: key => key,
     store: { getters: {}, dispatch: async (...args) => changes.push(args) },
     chooseAndroidDirectory: async () => 'content://documents/tree/chosen',

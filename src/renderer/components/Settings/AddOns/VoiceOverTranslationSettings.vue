@@ -4,33 +4,19 @@
     :icon="['fas', 'headphones']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="useVoiceOverTranslation"
         :description="t('Tooltips.Player Settings.Voice-over Translation')"
         :title="t('Settings.Player Settings.Voice-over Translation.Enable')"
         :icon="['fas', 'headphones']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Voice-over Translation.Enable')"
-          hide-label
-          :default-value="useVoiceOverTranslation"
-          setting-key="useVoiceOverTranslation"
-          @change="updateUseVoiceOverTranslation"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="useVoiceOverTranslation"
+        setting="voiceOverTranslationPrepareInBackground"
         :description="t('Settings.Player Settings.Voice-over Translation.Background Preparation Tooltip')"
         :title="t('Settings.Player Settings.Voice-over Translation.Prepare in Background')"
         :icon="['fas', 'downloading']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Voice-over Translation.Prepare in Background')"
-          hide-label
-          :default-value="voiceOverTranslationPrepareInBackground"
-          setting-key="voiceOverTranslationPrepareInBackground"
-          @change="updateVoiceOverTranslationPrepareInBackground"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="useVoiceOverTranslation"
         :title="t('Settings.Player Settings.Voice-over Translation.Language')"
@@ -43,7 +29,7 @@
           setting-key="voiceOverTranslationLanguage"
           :select-names="voiceOverTranslationLanguageNames"
           :select-values="VOICE_OVER_TRANSLATION_LANGUAGE_VALUES"
-          @change="updateVoiceOverTranslationLanguage"
+          @change="store.dispatch('updateVoiceOverTranslationLanguage', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -60,7 +46,7 @@
           :max-value="100"
           :step="1"
           value-extension="%"
-          @change="updateVoiceOverTranslationVolume"
+          @change="voiceOverTranslationVolume = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -77,7 +63,7 @@
           :max-value="100"
           :step="1"
           value-extension="%"
-          @change="updateVoiceOverTranslationOriginalVolume"
+          @change="voiceOverTranslationOriginalVolume = $event"
         />
       </FtSettingsRow>
     </div>
@@ -96,19 +82,16 @@ import { useI18n } from 'vue-i18n'
 
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 
 const { t } = useI18n()
 
 const useVoiceOverTranslation = computed(() => store.getters.getUseVoiceOverTranslation)
-const voiceOverTranslationPrepareInBackground = computed(() => {
-  return store.getters.getVoiceOverTranslationPrepareInBackground
-})
-
 const VOICE_OVER_TRANSLATION_LANGUAGE_VALUES = ['en', 'ru', 'kk']
 const voiceOverTranslationLanguageNames = computed(() => [
   t('Settings.Player Settings.Voice-over Translation.English'),
@@ -119,30 +102,9 @@ const voiceOverTranslationLanguage = computed(() => {
   const language = store.getters.getVoiceOverTranslationLanguage
   return VOICE_OVER_TRANSLATION_LANGUAGE_VALUES.includes(language) ? language : 'en'
 })
-const voiceOverTranslationVolume = computed(() => store.getters.getVoiceOverTranslationVolume)
-const voiceOverTranslationOriginalVolume = computed(() => {
-  return store.getters.getVoiceOverTranslationOriginalVolume
-})
+const voiceOverTranslationVolume = useSetting('voiceOverTranslationVolume')
+const voiceOverTranslationOriginalVolume = useSetting('voiceOverTranslationOriginalVolume')
 
-function updateUseVoiceOverTranslation(value) {
-  store.dispatch('updateUseVoiceOverTranslation', value)
-}
-
-function updateVoiceOverTranslationPrepareInBackground(value) {
-  store.dispatch('updateVoiceOverTranslationPrepareInBackground', value)
-}
-
-function updateVoiceOverTranslationLanguage(value) {
-  store.dispatch('updateVoiceOverTranslationLanguage', value)
-}
-
-function updateVoiceOverTranslationVolume(value) {
-  store.dispatch('updateVoiceOverTranslationVolume', value)
-}
-
-function updateVoiceOverTranslationOriginalVolume(value) {
-  store.dispatch('updateVoiceOverTranslationOriginalVolume', value)
-}
 </script>
 
 <style scoped>

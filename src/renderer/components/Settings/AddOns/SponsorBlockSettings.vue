@@ -4,19 +4,12 @@
     :icon="['fac', 'sponsorblock']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="useSponsorBlock"
         :title="$t('Settings.SponsorBlock Settings.Enable SponsorBlock')"
         :description="t('Settings.SponsorBlock Settings.Enable SponsorBlock Description')"
         :icon="['fac', 'sponsorblock']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.SponsorBlock Settings.Enable SponsorBlock')"
-          hide-label
-          :default-value="useSponsorBlock"
-          setting-key="useSponsorBlock"
-          @change="handleUpdateSponsorBlock"
-        />
-      </FtSettingsRow>
+      />
       <template v-if="useSponsorBlock">
         <FtSettingsRow
           :title="t('Settings.SponsorBlock Settings.Segment Categories')"
@@ -25,18 +18,11 @@
           subpage="sponsorblock-categories"
           @open="openCategories"
         />
-        <FtSettingsRow
+        <FtSettingSwitchRow
+          setting="sponsorBlockShowSkippedToast"
           :title="$t('Settings.SponsorBlock Settings.Notify when sponsor segment is skipped')"
           :icon="['fas', 'bell']"
-        >
-          <FtToggleSwitch
-            :label="$t('Settings.SponsorBlock Settings.Notify when sponsor segment is skipped')"
-            hide-label
-            :default-value="sponsorBlockShowSkippedToast"
-            setting-key="sponsorBlockShowSkippedToast"
-            @change="handleUpdateSponsorBlockShowSkippedToast"
-          />
-        </FtSettingsRow>
+        />
         <FtSettingsRow
           v-if="sponsorBlockShowSkippedToast"
           :title="$t('Settings.SponsorBlock Settings.Skip notification timeout')"
@@ -51,7 +37,7 @@
             :max-value="15"
             :step="1"
             value-extension="s"
-            @change="handleUpdateSponsorBlockSkippedToastDuration"
+            @change="sponsorBlockSkippedToastDuration = $event"
           />
         </FtSettingsRow>
       </template>
@@ -85,19 +71,12 @@
           v-if="useSponsorBlock"
           class="settingsRows"
         >
-          <FtSettingsRow
+          <FtSettingSwitchRow
+            setting="sponsorBlockEnableSubmission"
             :title="$t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission')"
             :description="t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission Description')"
             :icon="['fas', 'pen-to-square']"
-          >
-            <FtToggleSwitch
-              :label="$t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission')"
-              hide-label
-              :default-value="sponsorBlockEnableSubmission"
-              setting-key="sponsorBlockEnableSubmission"
-              @change="handleUpdateSponsorBlockEnableSubmission"
-            />
-          </FtSettingsRow>
+          />
         </div>
         <FtFlexBox>
           <FtInput
@@ -219,9 +198,9 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
@@ -230,6 +209,7 @@ import FtTooltip from '../../FtTooltip/FtTooltip.vue'
 import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 
 import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels.js'
 import { colorPalettes, getColorPalette, isHexColor, STANDARD_COLOR_PALETTE } from '../../../helpers/colors'
@@ -298,8 +278,7 @@ const sponsorBlockUrl = computed(() => store.getters.getSponsorBlockUrl)
 /** @type {import('vue').ComputedRef<boolean>} */
 const sponsorBlockShowSkippedToast = computed(() => store.getters.getSponsorBlockShowSkippedToast)
 
-/** @type {import('vue').ComputedRef<number>} */
-const sponsorBlockSkippedToastDuration = computed(() => store.getters.getSponsorBlockSkippedToastDuration)
+const sponsorBlockSkippedToastDuration = useSetting('sponsorBlockSkippedToastDuration')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const sponsorBlockEnableSubmission = computed(() => store.getters.getSponsorBlockEnableSubmission)
@@ -363,34 +342,6 @@ function handleSponsorBlockChannelWhitelist(value) {
     }
   }
   store.dispatch('updateSponsorBlockChannelWhitelist', value.map(tag => tag.name))
-}
-
-/**
- * @param {boolean} value
- */
-function handleUpdateSponsorBlock(value) {
-  store.dispatch('updateUseSponsorBlock', value)
-}
-
-/**
- * @param {boolean} value
- */
-function handleUpdateSponsorBlockShowSkippedToast(value) {
-  store.dispatch('updateSponsorBlockShowSkippedToast', value)
-}
-
-/**
- * @param {number} value
- */
-function handleUpdateSponsorBlockSkippedToastDuration(value) {
-  store.dispatch('updateSponsorBlockSkippedToastDuration', value)
-}
-
-/**
- * @param {boolean} value
- */
-function handleUpdateSponsorBlockEnableSubmission(value) {
-  store.dispatch('updateSponsorBlockEnableSubmission', value)
 }
 
 /**

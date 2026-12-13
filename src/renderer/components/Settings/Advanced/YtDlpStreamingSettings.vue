@@ -18,7 +18,7 @@
           :min-value="DEFAULT_SEGMENT_PREFETCH_LIMIT"
           :max-value="MAX_SEGMENT_PREFETCH_LIMIT"
           :step="1"
-          @change="updateSegmentPrefetchLimit"
+          @change="segmentPrefetchLimit = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -36,7 +36,7 @@
           :max-value="MAX_YT_DLP_PRELOAD_COUNT"
           :step="1"
           :min-value-label="t('Global.Off')"
-          @change="updateYtDlpPreloadCount"
+          @change="ytDlpPreloadCount = $event"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -52,36 +52,28 @@
           :min-value="1"
           :max-value="MAX_YT_DLP_PRELOAD_CONCURRENCY"
           :step="1"
-          @change="updateYtDlpPreloadConcurrency"
+          @change="ytDlpPreloadConcurrency = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="confirmLargePlaylistPreload"
         :title="t('Settings.Player Settings.Ask Before Preloading Large Playlists')"
         :description="t('Tooltips.Player Settings.Ask Before Preloading Large Playlists', { count: PLAYLIST_PRELOAD_CONFIRM_THRESHOLD })"
         :icon="['fas', 'list']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Ask Before Preloading Large Playlists')"
-          hide-label
-          :default-value="confirmLargePlaylistPreload"
-          setting-key="confirmLargePlaylistPreload"
-          @change="store.dispatch('updateConfirmLargePlaylistPreload', $event)"
-        />
-      </FtSettingsRow>
+      />
     </div>
   </FtSettingsSection>
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
-import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
 import { PLAYLIST_PRELOAD_CONFIRM_THRESHOLD } from '../../../../constants'
 import {
   DEFAULT_SEGMENT_PREFETCH_LIMIT,
@@ -94,20 +86,8 @@ import {
 
 const { t } = useI18n()
 
-const segmentPrefetchLimit = computed(() => store.getters.getSegmentPrefetchLimit)
-const confirmLargePlaylistPreload = computed(() => store.getters.getConfirmLargePlaylistPreload)
-const ytDlpPreloadCount = computed(() => store.getters.getYtDlpPreloadCount)
-const ytDlpPreloadConcurrency = computed(() => store.getters.getYtDlpPreloadConcurrency)
+const segmentPrefetchLimit = useSetting('segmentPrefetchLimit')
+const ytDlpPreloadCount = useSetting('ytDlpPreloadCount')
+const ytDlpPreloadConcurrency = useSetting('ytDlpPreloadConcurrency')
 
-function updateSegmentPrefetchLimit(value) {
-  store.dispatch('updateSegmentPrefetchLimit', value)
-}
-
-function updateYtDlpPreloadCount(value) {
-  store.dispatch('updateYtDlpPreloadCount', value)
-}
-
-function updateYtDlpPreloadConcurrency(value) {
-  store.dispatch('updateYtDlpPreloadConcurrency', value)
-}
 </script>

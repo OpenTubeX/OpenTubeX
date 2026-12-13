@@ -17,46 +17,26 @@
           @change="updateUseRssFeeds"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="SUPPORTS_LOCAL_API"
+        setting="fastSubscriptionRefresh"
         :tooltip="$t('Tooltips.Subscription Settings.Faster Subscription Refresh')"
         :title="$t('Settings.Subscription Settings.Faster Subscription Refresh')"
         :icon="['fas', 'gauge-high']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Faster Subscription Refresh')"
-          hide-label
-          :default-value="fastSubscriptionRefresh"
-          setting-key="fastSubscriptionRefresh"
-          @change="updateFastSubscriptionRefresh"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
+        setting="saveChannelData"
         :description="$t('Tooltips.Subscription Settings.Save Channel Data')"
         :title="$t('Settings.Subscription Settings.Save Channel Data')"
         :icon="['fas', 'floppy-disk']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Save Channel Data')"
-          hide-label
-          :default-value="saveChannelData"
-          setting-key="saveChannelData"
-          @change="updateSaveChannelData"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSwitchRow
         v-if="saveChannelData"
+        setting="indexSubscribedChannels"
         :description="$t('Tooltips.Subscription Settings.Index Subscribed Channels')"
         :title="$t('Settings.Subscription Settings.Index Subscribed Channels')"
         :icon="['fas', 'database']"
       >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Index Subscribed Channels')"
-          hide-label
-          :default-value="indexSubscribedChannels"
-          setting-key="indexSubscribedChannels"
-          @change="updateIndexSubscribedChannels"
-        />
         <template
           v-if="indexSubscribedChannels && completeIndexedChannels !== null"
           #details
@@ -68,7 +48,7 @@
             }) }}
           </p>
         </template>
-      </FtSettingsRow>
+      </FtSettingSwitchRow>
       <FtSettingsRow
         v-if="!(IS_ELECTRON || IS_CAPACITOR) || store.getters.getNotificationMode !== 'off'"
         :description="$t('Tooltips.Subscription Settings.Notify About Inactive Channels')"
@@ -142,19 +122,12 @@
           @change="updateRemovedVideoCheckIntervalHours"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSwitchRow
         v-if="IS_ELECTRON && trackRemovedVideos && store.getters.getNotificationMode !== 'off'"
+        setting="removedVideoNotifications"
         :title="$t('Settings.Subscription Settings.Notify About Removed Videos')"
         :icon="['fas', 'bell']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Subscription Settings.Notify About Removed Videos')"
-          hide-label
-          :default-value="removedVideoNotifications"
-          setting-key="removedVideoNotifications"
-          @change="updateRemovedVideoNotifications"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <FtFlexBox>
       <FtCheckboxList
@@ -176,6 +149,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
@@ -211,32 +185,10 @@ function updateUseRssFeeds(value) {
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
-const fastSubscriptionRefresh = computed(() => store.getters.getFastSubscriptionRefresh)
-
-/**
- * @param {boolean} value
- */
-function updateFastSubscriptionRefresh(value) {
-  store.dispatch('updateFastSubscriptionRefresh', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
 const saveChannelData = computed(() => store.getters.getSaveChannelData)
-
-/** @param {boolean} value */
-function updateSaveChannelData(value) {
-  store.dispatch('updateSaveChannelData', value)
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const indexSubscribedChannels = computed(() => store.getters.getIndexSubscribedChannels)
-
-/**
- * @param {boolean} value
- */
-function updateIndexSubscribedChannels(value) {
-  store.dispatch('updateIndexSubscribedChannels', value)
-}
 
 const indexedChannelIds = computed(() => indexedSubscriptionIds(store.getters.getAllRootSubscriptions))
 /** How many subscribed channels have all their videos saved, null until read */
@@ -309,16 +261,6 @@ const trackRemovedVideos = computed(() => store.getters.getTrackRemovedVideos &&
 function updateTrackRemovedVideos(value) {
   store.dispatch('updateTrackRemovedVideos', value)
   if (value && !store.getters.getEnableVideoMetadataCache) store.dispatch('updateEnableVideoMetadataCache', true)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const removedVideoNotifications = computed(() => store.getters.getRemovedVideoNotifications)
-
-/**
- * @param {boolean} value
- */
-function updateRemovedVideoNotifications(value) {
-  store.dispatch('updateRemovedVideoNotifications', value)
 }
 
 const REMOVED_VIDEO_RETENTION_VALUES = ['30', '90', '365', '0']
