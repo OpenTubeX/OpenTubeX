@@ -2302,59 +2302,26 @@ import { enableTwitchTsVideoGap } from '../../helpers/player/twitchTsVideoGap'
 import LightsOffOverlay from './LightsOffOverlay.vue'
 import LiveRegion from './opentubex/LiveRegion'
 import LiveText from './opentubex/LiveText'
-import { BooleanSettingButton } from './player-components/BooleanSettingButton'
-import { KeyboardShortcuts, PlayerIcons, ZOOM_IN_ICON_VIEWBOX } from '../../../constants'
+import { KeyboardShortcuts } from '../../../constants'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
-import { AmbientModeButton } from './player-components/AmbientModeButton'
-import {
-  AbRepeatControl,
-  setAbRepeatContext,
-} from './player-components/AbRepeatControl'
+import { setAbRepeatContext } from './player-components/AbRepeatControl'
 import { AudioTrackSelection } from './player-components/AudioTrackSelection'
-import {
-  CAPTION_BACKGROUND_OPACITY_SLIDER,
-  CAPTION_FONT_SIZE_SLIDER,
-  CaptionStyleSlider,
-} from './player-components/CaptionStyleSlider'
-import { CaptionSelection } from './player-components/CaptionSelection'
-import { CaptionStyleResetButton } from './player-components/CaptionStyleResetButton'
-import { CaptionToggleButton, CLOSED_CAPTIONS_OUTLINED } from './player-components/CaptionToggleButton'
-import { ChapterOverlayButton } from './player-components/ChapterOverlayButton'
-import { CopyVideoUrlButton, setCopyVideoUrlContext } from './player-components/CopyVideoUrlButton'
+import { CLOSED_CAPTIONS_OUTLINED } from './player-components/CaptionToggleButton'
+import { setCopyVideoUrlContext } from './player-components/CopyVideoUrlButton'
 import { FullWindowButton } from './player-components/FullWindowButton'
-import { AndroidPictureInPictureButton } from './player-components/AndroidPictureInPictureButton'
-import { PictureInPictureButton } from './player-components/PictureInPictureButton'
 import { LegacyQualitySelection } from './player-components/LegacyQualitySelection'
-import { QualitySelection } from './player-components/QualitySelection'
-import { LoopButton, setLoopButtonContext } from './player-components/LoopButton'
-import { MusicVisualizerButton } from './player-components/MusicVisualizerButton'
-import { QuickPlaybackRateBar, setQuickPlaybackRateBarContext } from './player-components/QuickPlaybackRateBar'
+import { setLoopButtonContext } from './player-components/LoopButton'
+import { setQuickPlaybackRateBarContext } from './player-components/QuickPlaybackRateBar'
 import './player-components/SeekPreviewBar'
 import { ScreenshotButton } from './player-components/ScreenshotButton'
-import { TimestampNoteButton } from './player-components/TimestampNoteButton'
-import { TimestampMarkerButton } from './player-components/TimestampMarkerButton'
-import { SkipSilenceButton } from './player-components/SkipSilenceButton'
-import { LevelSelection } from './player-components/LevelSelection'
-import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
-import { VoiceOverTranslationButton } from './player-components/VoiceOverTranslationButton'
+import { ROTATION_LABELS } from './player-components/VideoRotationSelection'
 import { supportsVoiceOverTranslation } from '../../helpers/voiceOverTranslation'
 import { createImagePreloader } from '../../helpers/videoThumbnail.js'
-import { SleepTimer } from './player-components/SleepTimer'
-import { SeekHistoryMenu } from './player-components/SeekHistoryMenu'
-import { VideoInfoButton } from './player-components/VideoInfoButton'
-import { LockControlsButton } from './player-components/LockControlsButton'
-import { SponsorBlockCancelButton } from './player-components/SponsorBlockCancelButton'
-import { SponsorBlockClearButton } from './player-components/SponsorBlockClearButton'
-import { SponsorBlockEndButton } from './player-components/SponsorBlockEndButton'
-import { SponsorBlockHighlightButton } from './player-components/SponsorBlockHighlightButton'
-import { SponsorBlockOpenMenuButton } from './player-components/SponsorBlockOpenMenuButton'
-import { SponsorBlockStartButton } from './player-components/SponsorBlockStartButton'
 import { StatsButton } from './player-components/StatsButton'
 import { TheatreModeButton } from './player-components/TheatreModeButton'
 import { AutoplayToggle } from './player-components/AutoplayToggle'
 import { SkipButton } from './player-components/SkipButton'
-import { FtPlaybackAdjustedTime } from './player-components/FtPlaybackAdjustedTime'
 import {
   deduplicateAudioTracks,
   findMostSimilarAudioBandwidth,
@@ -2431,9 +2398,9 @@ import { parseChannelPreferences, removeChannelPreference } from '../../helpers/
 import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
 import { getDashQualityFromDimensions } from '../../helpers/player/videoQuality'
-import { DEFAULT_VIDEO_ZOOM, formatVideoZoom, VIDEO_ZOOM_LEVELS, VIDEO_ZOOM_STEP } from '../../helpers/player/videoZoom'
+import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
 import { getVideoRotationFit, turnVideoRotation } from '../../helpers/player/videoRotation'
-import { DEFAULT_VOLUME_BOOST, sanitizeVolumeBoost, VOLUME_BOOST_LEVELS, VOLUME_BOOST_STEP } from '../../helpers/player/volumeBoost'
+import { DEFAULT_VOLUME_BOOST, sanitizeVolumeBoost } from '../../helpers/player/volumeBoost'
 import { getActiveAudioLoudnessDb, getLoudnessNormalizationGain } from '../../helpers/player/loudnessNormalization'
 import { shouldStartPaidPromotionTimer } from '../../helpers/player/paidPromotion'
 import { updateSponsorBlockSeekBarState } from '../../helpers/player/sponsorBlockSeekBar'
@@ -2456,6 +2423,7 @@ import {
   parseCaptionSettings,
 } from '../../helpers/player/caption-settings'
 import { AB_REPEAT_VALUE_CHANGE_ICON, useAbRepeat } from './opentubex/useAbRepeat'
+import { registerOwnElements } from './opentubex/ownElements'
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { useAmbientMode } from './opentubex/useAmbientMode'
 import { createDockedPanelMemory, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANEL_RESTORE_ORDER } from './opentubex/dockedPanels'
@@ -10184,6 +10152,125 @@ function reRegisterOwnElements() {
   }
 }
 
+/**
+ * Connects OpenTubeX's own controls to this player and registers them from
+ * the table in `opentubex/ownElements.js`. FreeTube's controls keep their own
+ * register functions in this file.
+ */
+function registerOwnControls() {
+  events.addEventListener('setChaptersOverlay', handleSetChaptersOverlay)
+  events.addEventListener('setSleepTimerDuration', (/** @type {CustomEvent} */ event) => {
+    sleepTimer.startDuration(event.detail)
+  })
+  events.addEventListener('setSleepTimerEndOfVideo', () => {
+    sleepTimer.startEndOfVideo()
+  })
+  events.addEventListener('setSleepTimerEndOfChapter', (/** @type {CustomEvent} */ event) => {
+    sleepTimer.startEndOfChapter(event.detail)
+  })
+  events.addEventListener('cancelSleepTimer', () => {
+    sleepTimer.cancel()
+  })
+  events.addEventListener('seekHistorySelect', selectSeekHistoryEntry)
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+    events.addEventListener('enterAndroidPictureInPicture', () => {
+      enterAndroidPictureInPicture(video.value).catch(error => {
+        console.error('Failed to enter Android Picture-in-Picture:', error)
+      })
+    })
+    events.addEventListener('lockTouchControls', lockTouchControls)
+  }
+  events.addEventListener('toggleVideoInfo', () => {
+    if (props.shortsPlayer) emit('toggle-shorts-metadata')
+    else if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
+    else setFullscreenMetadata(!showFullscreenMetadata.value)
+  })
+  events.addEventListener('takeTimestampNote', () => {
+    takeTimestampNote()
+  })
+  events.addEventListener('addTimestampMarker', () => {
+    addTimestampMarker()
+  })
+  events.addEventListener('startSponsorBlockSegment', () => {
+    startSponsorBlockDraft()
+  })
+  events.addEventListener('endSponsorBlockSegment', () => {
+    endSponsorBlockDraft()
+  })
+  events.addEventListener('toggleSponsorBlockSubmissionMenu', () => {
+    if (sponsorBlockSubmissionMenuOpen.value) {
+      closeSponsorBlockSubmissionMenu()
+    } else {
+      openSponsorBlockSubmissionMenu()
+    }
+  })
+  events.addEventListener('cancelSponsorBlockSegment', () => {
+    cancelCurrentSponsorBlockDraft()
+  })
+  events.addEventListener('clearSponsorBlockSegments', () => {
+    clearSponsorBlockDrafts()
+  })
+  events.addEventListener('skipToSponsorBlockHighlight', () => {
+    skipToSponsorBlockHighlight()
+  })
+
+  provideAbRepeatContexts()
+  provideCopyVideoUrlContext()
+  setUpQuickPlaybackRateBar()
+
+  registerOwnElements({
+    events,
+    props,
+    mediaTabId,
+    mediaKey,
+    isLive,
+    fullWindowEnabled,
+    isNativeFullscreenActive,
+    isPlayerFullscreenOrFullWindow,
+    findMatchingTextTrack,
+    selectCaptionTranslation,
+    isShownAsMainCaption,
+    getSecondaryCaption,
+    selectSecondaryCaption,
+    loadLocalCaption,
+    getCaptionTimingOffset: () => captionTimingOffset,
+    updateCaptionTiming,
+    resetCaptionSettings,
+    toggleCaptions,
+    currentChapterTitle,
+    chaptersAvailable,
+    showChaptersOverlay,
+    currentChapterEndSeconds,
+    ambientMode,
+    updateAmbientMode,
+    musicVisualizer,
+    updateMusicVisualizer,
+    musicMode,
+    videoZoom,
+    updateVideoZoom,
+    volumeBoost,
+    updateVolumeBoost,
+    monoAudio,
+    lightsOff,
+    hideVideo,
+    updateHideVideo,
+    mirrorVideo,
+    videoRotation,
+    setVideoRotation,
+    skipSilence,
+    updateSkipSilence,
+    voiceOverTranslation,
+    sleepTimer,
+    seekHistory,
+    seekHistoryChapters,
+    getSponsorBlockHighlightState,
+    showPlaybackRateAdjustedTimestamp,
+  }, registerOwnElement)
+
+  updateSponsorBlockSubmissionState()
+  updateSponsorBlockHighlightState()
+}
+
 function registerAudioTrackSelection() {
   /** @implements {shaka.extern.IUIElement.Factory} */
   class AudioTrackSelectionFactory {
@@ -10196,111 +10283,6 @@ function registerAudioTrackSelection() {
 
   registerOwnElement(shakaControls, 'ft_audio_tracks', audioTrackSelectionFactory)
   registerOwnElement(shakaOverflowMenu, 'ft_audio_tracks', audioTrackSelectionFactory)
-}
-
-function registerQualitySelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class QualitySelectionFactory {
-    create(rootElement, controls) {
-      return new QualitySelection(events, rootElement, controls)
-    }
-  }
-
-  const qualitySelectionFactory = new QualitySelectionFactory()
-
-  registerOwnElement(shakaControls, 'quality', qualitySelectionFactory)
-  registerOwnElement(shakaOverflowMenu, 'quality', qualitySelectionFactory)
-}
-
-function registerCaptionSelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionSelectionFactory {
-    create(rootElement, controls) {
-      // Shaka's factory registry is process-global, so this factory can be
-      // invoked briefly while another player instance is being created.
-      // Always use the player belonging to these controls instead of the
-      // component's player, which may already have been destroyed.
-      return new CaptionSelection(
-        events,
-        () => controls.getPlayer().isLive() ? [] : props.captionTranslations,
-        caption => Boolean(findMatchingTextTrack(controls.getPlayer().getTextTracks(), caption)?.active),
-        caption => selectCaptionTranslation(caption, controls.getPlayer()),
-        {
-          getOptions: () => {
-            if (controls.getPlayer().isLive()) return []
-            // The main track can't be shown a second time
-            const activeTrack = controls.getPlayer().getTextTracks().find(track => track.active)
-            return props.captions.filter(caption => !isShownAsMainCaption(caption, activeTrack))
-          },
-          isAvailable: () => {
-            if (controls.getPlayer().isLive() || props.captions.length === 0) return false
-            const activeTrack = controls.getPlayer().getTextTracks().find(track => track.active)
-            // A translated main track leaves even a video's only original track free to show as the second one,
-            // and a remembered secondary track always needs a way to turn it off
-            return getSecondaryCaption() !== null || (activeTrack
-              ? props.captions.some(caption => !isShownAsMainCaption(caption, activeTrack))
-              : props.captions.length > 1)
-          },
-          isSelected: caption => caption === getSecondaryCaption(),
-          select: caption => selectSecondaryCaption(caption),
-        },
-        {
-          // Shaka can only add text tracks to a loaded video that isn't live
-          isAvailable: () => {
-            const captionPlayer = controls.getPlayer()
-            const loadMode = captionPlayer.getLoadMode()
-            return (loadMode === shaka.Player.LoadMode.MEDIA_SOURCE || loadMode === shaka.Player.LoadMode.SRC_EQUALS) &&
-              !captionPlayer.isLive()
-          },
-          load: () => loadLocalCaption(controls.getPlayer()),
-        },
-        { getOffset: () => captionTimingOffset, setOffset: updateCaptionTiming },
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  const captionSelectionFactory = new CaptionSelectionFactory()
-
-  registerOwnElement(shakaControls, 'captions', captionSelectionFactory)
-  registerOwnElement(shakaOverflowMenu, 'captions', captionSelectionFactory)
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionStyleResetButtonFactory {
-    create(rootElement, controls) {
-      return new CaptionStyleResetButton(resetCaptionSettings, rootElement, controls)
-    }
-  }
-
-  // Shaka's reset would restore its own defaults, which don't keep the position
-  const captionStyleResetButtonFactory = new CaptionStyleResetButtonFactory()
-
-  registerOwnElement(shakaControls, 'captions-style-reset', captionStyleResetButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', captionStyleResetButtonFactory)
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionStyleSliderFactory {
-    /** @param {import('./player-components/CaptionStyleSlider').CaptionStyleSliderOptions} options */
-    constructor(options) {
-      this.options = options
-    }
-
-    create(rootElement, controls) {
-      return new CaptionStyleSlider(this.options, rootElement, controls)
-    }
-  }
-
-  // Shaka's font size and background opacity menus only offer a few fixed values
-  for (const [name, options] of [
-    ['captions-size', CAPTION_FONT_SIZE_SLIDER],
-    ['captions-background-opacity', CAPTION_BACKGROUND_OPACITY_SLIDER],
-  ]) {
-    const captionStyleSliderFactory = new CaptionStyleSliderFactory(options)
-
-    registerOwnElement(shakaControls, name, captionStyleSliderFactory)
-    registerOwnElement(shakaOverflowMenu, name, captionStyleSliderFactory)
-  }
 }
 
 /**
@@ -10747,63 +10729,30 @@ function toggleShortsFullscreen() {
   togglePlayerFullScreen()
 }
 
-function registerCaptionToggleButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionToggleButtonFactory {
-    create(rootElement, controls) {
-      return new CaptionToggleButton(toggleCaptions, events, rootElement, controls)
-    }
+/** @param {CustomEvent} event */
+function handleSetChaptersOverlay(event) {
+  if (syncingChapterOverlayButton) {
+    return
   }
 
-  registerOwnElement(shakaControls, 'ft_caption_toggle', new CaptionToggleButtonFactory())
-}
-
-function registerChapterOverlayButton() {
-  events.addEventListener('setChaptersOverlay', (/** @type {CustomEvent} */ event) => {
-    if (syncingChapterOverlayButton) {
-      return
-    }
-
-    const shouldOpen = event.detail && props.chapters.length > 0
-    if (shouldOpen && props.shortsPhonePanels) {
-      requestShortsPhonePanel('chapters')
-      return
-    }
-
-    if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
-      if (shouldOpen) ui?.getControls().hideSettingsMenus()
-      emit('chapters-overlay-change', shouldOpen)
-      return
-    }
-
-    showChaptersOverlay.value = shouldOpen
-
-    if (shouldOpen) {
-      ui?.getControls().hideSettingsMenus()
-      nextTick(() => chapterOverlay.value?.focus({ preventScroll: true }))
-    }
-  })
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class ChapterOverlayButtonFactory {
-    create(rootElement, controls) {
-      return new ChapterOverlayButton(
-        currentChapterTitle,
-        chaptersAvailable,
-        isNativeFullscreenActive() || fullWindowEnabled.value
-          ? showChaptersOverlay.value
-          : props.sidebarChaptersOpen,
-        events,
-        rootElement,
-        controls
-      )
-    }
+  const shouldOpen = event.detail && props.chapters.length > 0
+  if (shouldOpen && props.shortsPhonePanels) {
+    requestShortsPhonePanel('chapters')
+    return
   }
 
-  const chapterOverlayButtonFactory = new ChapterOverlayButtonFactory()
+  if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
+    if (shouldOpen) ui?.getControls().hideSettingsMenus()
+    emit('chapters-overlay-change', shouldOpen)
+    return
+  }
 
-  registerOwnElement(shakaControls, 'ft_chapters', chapterOverlayButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_chapters', chapterOverlayButtonFactory)
+  showChaptersOverlay.value = shouldOpen
+
+  if (shouldOpen) {
+    ui?.getControls().hideSettingsMenus()
+    nextTick(() => chapterOverlay.value?.focus({ preventScroll: true }))
+  }
 }
 
 /** @type {Map<string, { change: object, cancelled: boolean }>} */
@@ -11390,73 +11339,6 @@ function registerFullWindowButton() {
   registerOwnElement(shakaOverflowMenu, 'ft_full_window', fullWindowButtonFactory)
 }
 
-function registerAndroidPictureInPictureButton() {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return
-
-  events.addEventListener('enterAndroidPictureInPicture', () => {
-    enterAndroidPictureInPicture(video.value).catch(error => {
-      console.error('Failed to enter Android Picture-in-Picture:', error)
-    })
-  })
-
-  class AndroidPictureInPictureButtonFactory {
-    create(rootElement, controls) {
-      return new AndroidPictureInPictureButton(events, rootElement, controls)
-    }
-  }
-
-  const factory = new AndroidPictureInPictureButtonFactory()
-  registerOwnElement(shakaControls, 'ft_android_picture_in_picture', factory)
-  registerOwnElement(shakaOverflowMenu, 'ft_android_picture_in_picture', factory)
-}
-
-function registerPictureInPictureButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class PictureInPictureButtonFactory {
-    create(rootElement, controls) {
-      return new PictureInPictureButton(rootElement, controls)
-    }
-  }
-
-  const factory = new PictureInPictureButtonFactory()
-  registerOwnElement(shakaControls, 'ft_picture_in_picture', factory)
-  registerOwnElement(shakaOverflowMenu, 'ft_picture_in_picture', factory)
-}
-
-function registerVideoInfoButton() {
-  events.addEventListener('toggleVideoInfo', () => {
-    if (props.shortsPlayer) emit('toggle-shorts-metadata')
-    else if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
-    else setFullscreenMetadata(!showFullscreenMetadata.value)
-  })
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VideoInfoButtonFactory {
-    create(rootElement, controls) {
-      // Outside full screen and full window, the information is on the page.
-      return new VideoInfoButton(events, rootElement, controls,
-        () => props.shortsPlayer || isNativeFullscreenActive() || fullWindowEnabled.value)
-    }
-  }
-
-  registerOwnElement(
-    shakaOverflowMenu,
-    'ft_video_info',
-    new VideoInfoButtonFactory()
-  )
-}
-
-function registerLockControlsButton() {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return
-
-  events.addEventListener('lockTouchControls', lockTouchControls)
-  registerOwnElement(shakaOverflowMenu, 'ft_lock_controls', {
-    create(rootElement, controls) {
-      return new LockControlsButton(events, rootElement, controls, isPlayerFullscreenOrFullWindow)
-    }
-  })
-}
-
 /** Settles once the latest legacy format has loaded or failed to */
 let legacyFormatSelection = Promise.resolve()
 
@@ -11642,273 +11524,8 @@ function registerStatsButton() {
   registerOwnElement(shakaContextMenu, 'ft_stats', new StatsButtonFactory())
 }
 
-function registerAmbientModeButton() {
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class AmbientModeButtonFactory {
-    create(rootElement, controls) {
-      return new AmbientModeButton(
-        ambientMode,
-        updateAmbientMode,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_ambient_mode', new AmbientModeButtonFactory())
-}
-
-function registerMusicVisualizerButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class MusicVisualizerButtonFactory {
-    create(rootElement, controls) {
-      return new MusicVisualizerButton(
-        musicVisualizer,
-        updateMusicVisualizer,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(
-    shakaOverflowMenu,
-    'ft_music_visualizer',
-    new MusicVisualizerButtonFactory()
-  )
-}
-
-function registerVideoZoomSelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VideoZoomSelectionFactory {
-    create(rootElement, controls) {
-      return new LevelSelection(
-        {
-          value: videoZoom,
-          updateValue: updateVideoZoom,
-          levels: VIDEO_ZOOM_LEVELS,
-          step: VIDEO_ZOOM_STEP,
-          defaultLevel: DEFAULT_VIDEO_ZOOM,
-          formatLevel: zoom => zoom === DEFAULT_VIDEO_ZOOM ? t('Video.Player.Zoom.Off') : formatVideoZoom(zoom),
-          getLabel: () => t('Video.Player.Zoom.Zoom'),
-          icon: { path: PlayerIcons.ZOOM_IN_ROUNDED, viewBox: ZOOM_IN_ICON_VIEWBOX },
-          className: 'video-zoom',
-        },
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_video_zoom', new VideoZoomSelectionFactory())
-}
-
-function registerVolumeBoostSelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VolumeBoostSelectionFactory {
-    create(rootElement, controls) {
-      return new LevelSelection(
-        {
-          value: volumeBoost,
-          updateValue: updateVolumeBoost,
-          levels: VOLUME_BOOST_LEVELS,
-          step: VOLUME_BOOST_STEP,
-          defaultLevel: DEFAULT_VOLUME_BOOST,
-          formatLevel: boost => boost === DEFAULT_VOLUME_BOOST
-            ? t('Video.Player.Volume Boost.Off')
-            : `${Math.round(boost * 100)}%`,
-          getLabel: () => t('Video.Player.Volume Boost.Volume Boost'),
-          mappedIcon: 'volume-high',
-          className: 'volume-boost',
-        },
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_volume_boost', new VolumeBoostSelectionFactory())
-}
-
-function registerMonoAudioButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_mono_audio', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: monoAudio,
-        updateValue: value => store.commit('setTabMonoAudio', { tabId: mediaTabId, value }),
-        events,
-        className: 'mono-audio-button',
-        mappedIcon: 'speaker',
-        getLabel: () => t('Settings.Player Settings.Mono Audio'),
-      }, rootElement, controls)
-    }
-  })
-}
-
 function updateHideVideo(value) {
   store.commit('setTabHideVideo', { tabId: mediaTabId, value })
-}
-
-function registerHideVideoButton() {
-  const factory = {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: hideVideo,
-        updateValue: updateHideVideo,
-        events,
-        className: 'hide-video-button',
-        // Like the caption toggle, the icon shows whether the video is visible.
-        mappedIcon: 'video',
-        activeMappedIcon: 'video-slash',
-        getLabel: () => {
-          const label = t('Video.Player.Hide Video')
-          const shortcut = KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO
-          return shortcut ? addKeyboardShortcutToActionTitle(label, shortcut) : label
-        },
-      }, rootElement, controls)
-    }
-  }
-  registerOwnElement(shakaControls, 'ft_hide_video', factory)
-  registerOwnElement(shakaOverflowMenu, 'ft_hide_video', factory)
-}
-
-function registerLightsOffButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_lights_off', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: lightsOff,
-        updateValue: value => store.commit('setTabLightsOff', { tabId: mediaTabId, value }),
-        events,
-        className: 'lights-off-button',
-        mappedIcon: 'moon',
-        getLabel: () => t('Settings.Player Settings.Lights Off'),
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerMirrorVideoButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_mirror_video', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: mirrorVideo,
-        updateValue: value => store.commit('setTabMirrorVideo', { tabId: mediaTabId, videoId: mediaKey.value, value }),
-        events,
-        className: 'mirror-video-button',
-        mappedIcon: 'flip-horizontal',
-        getLabel: () => t('Settings.Player Settings.Mirror Video'),
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerRotateVideoSelection() {
-  registerOwnElement(shakaOverflowMenu, 'ft_rotate_video', {
-    create(rootElement, controls) {
-      return new VideoRotationSelection({
-        value: videoRotation,
-        updateValue: setVideoRotation,
-        events,
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerMusicModeButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_music_mode', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: musicMode,
-        updateValue: value => store.commit('setTabMusicMode', { tabId: mediaTabId, value }),
-        events,
-        className: 'music-mode-button',
-        mappedIcon: 'headphones',
-        getLabel: () => t('Video.Player.Music Mode'),
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerSkipSilenceButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class SkipSilenceButtonFactory {
-    create(rootElement, controls) {
-      return new SkipSilenceButton(
-        skipSilence,
-        updateSkipSilence,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_skip_silence', new SkipSilenceButtonFactory())
-}
-
-function registerVoiceOverTranslationButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VoiceOverTranslationButtonFactory {
-    create(rootElement, controls) {
-      return new VoiceOverTranslationButton(
-        voiceOverTranslation.state,
-        voiceOverTranslation.enabled,
-        voiceOverTranslation.toggle,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(
-    shakaOverflowMenu,
-    'ft_voice_over_translation',
-    new VoiceOverTranslationButtonFactory()
-  )
-}
-
-function registerSleepTimer() {
-  events.addEventListener('setSleepTimerDuration', (/** @type {CustomEvent} */ event) => {
-    sleepTimer.startDuration(event.detail)
-  })
-  events.addEventListener('setSleepTimerEndOfVideo', () => {
-    sleepTimer.startEndOfVideo()
-  })
-  events.addEventListener('setSleepTimerEndOfChapter', (/** @type {CustomEvent} */ event) => {
-    sleepTimer.startEndOfChapter(event.detail)
-  })
-  events.addEventListener('cancelSleepTimer', () => {
-    sleepTimer.cancel()
-  })
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class SleepTimerFactory {
-    create(rootElement, controls) {
-      return new SleepTimer(sleepTimer, !isLive.value, currentChapterEndSeconds, events, rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_sleep_timer', new SleepTimerFactory())
-}
-
-function registerSeekHistoryMenu() {
-  events.addEventListener('seekHistorySelect', selectSeekHistoryEntry)
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class SeekHistoryMenuFactory {
-    create(rootElement, controls) {
-      return new SeekHistoryMenu(seekHistory, seekHistoryChapters, events, rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_seek_history', new SeekHistoryMenuFactory())
 }
 
 /** @type {(() => void) | null} */
@@ -11916,7 +11533,8 @@ let removeAbRepeatContext = null
 /** @type {(() => void) | null} */
 let removeLoopButtonContext = null
 
-function registerAbRepeatControl() {
+/** Lets this player's A-B repeat and loop controls resolve its state, see setAbRepeatContext(). */
+function provideAbRepeatContexts() {
   const controls = ui?.getControls()
   if (controls) {
     removeAbRepeatContext?.()
@@ -11952,14 +11570,6 @@ function registerAbRepeatControl() {
       },
     })
   }
-
-  class AbRepeatControlFactory {
-    create(rootElement, controls) {
-      return new AbRepeatControl(rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_ab_repeat', new AbRepeatControlFactory())
 }
 
 /** @type {(() => void) | null} */
@@ -11968,7 +11578,7 @@ let removeCopyVideoUrlContext = null
 /** @type {(() => void) | null} */
 let removeQuickPlaybackRateBarContext = null
 
-function registerContextMenuButtons() {
+function provideCopyVideoUrlContext() {
   /**
    * @returns {number}
    */
@@ -12029,29 +11639,6 @@ function registerContextMenuButtons() {
     return `${baseLabel} (${t('Share.Include Timestamp')})`
   }
 
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class CopyVideoUrlButtonFactory {
-    /**
-     * @param {'youtube' | 'invidious'} backend
-     * @param {boolean} includeTimestamp
-     */
-    constructor(backend, includeTimestamp) {
-      this.backend = backend
-      this.includeTimestamp = includeTimestamp
-    }
-
-    create(rootElement, controls) {
-      return new CopyVideoUrlButton(
-        this.backend,
-        this.includeTimestamp,
-        rootElement,
-        controls
-      )
-    }
-  }
-
   // The button factory is registered on shaka's renderer-global element
   // registry, so it can't close over this instance's state. Expose this
   // instance's URL/label resolvers keyed by its own `Controls` object, which
@@ -12065,26 +11652,6 @@ function registerContextMenuButtons() {
       getSuccessMessage: getCopySuccessMessage
     })
   }
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class LoopButtonFactory {
-    create(rootElement, controls) {
-      return new LoopButton(rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaContextMenu, 'ft_copy_youtube_video_url', new CopyVideoUrlButtonFactory('youtube', false))
-  registerOwnElement(shakaContextMenu, 'ft_copy_youtube_video_url_at_current_time', new CopyVideoUrlButtonFactory('youtube', true))
-  registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url', new CopyVideoUrlButtonFactory('invidious', false))
-  registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url_at_current_time', new CopyVideoUrlButtonFactory('invidious', true))
-
-  const loopButtonFactory = new LoopButtonFactory()
-
-  registerOwnElement(shakaContextMenu, 'ft_loop', loopButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_loop', loopButtonFactory)
-  registerOwnElement(shakaControls, 'ft_loop', loopButtonFactory)
 }
 
 function registerScreenshotButton() {
@@ -12105,121 +11672,6 @@ function registerScreenshotButton() {
 
   registerOwnElement(shakaControls, 'ft_screenshot', screenshotButtonFactory)
   registerOwnElement(shakaOverflowMenu, 'ft_screenshot', screenshotButtonFactory)
-}
-
-function registerTimestampNoteButton() {
-  events.addEventListener('takeTimestampNote', () => {
-    takeTimestampNote()
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class TimestampNoteButtonFactory {
-    create(rootElement, controls) {
-      return new TimestampNoteButton(events, rootElement, controls)
-    }
-  }
-
-  const timestampNoteButtonFactory = new TimestampNoteButtonFactory()
-
-  registerOwnElement(shakaControls, 'ft_timestamp_note', timestampNoteButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', timestampNoteButtonFactory)
-}
-
-function registerTimestampMarkerButton() {
-  events.addEventListener('addTimestampMarker', () => {
-    addTimestampMarker()
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class TimestampMarkerButtonFactory {
-    create(rootElement, controls) {
-      return new TimestampMarkerButton(events, rootElement, controls)
-    }
-  }
-
-  const timestampMarkerButtonFactory = new TimestampMarkerButtonFactory()
-
-  registerOwnElement(shakaControls, 'ft_timestamp_marker', timestampMarkerButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', timestampMarkerButtonFactory)
-}
-
-function registerSponsorBlockSubmissionButtons() {
-  events.addEventListener('startSponsorBlockSegment', () => {
-    startSponsorBlockDraft()
-  })
-  events.addEventListener('endSponsorBlockSegment', () => {
-    endSponsorBlockDraft()
-  })
-  events.addEventListener('toggleSponsorBlockSubmissionMenu', () => {
-    if (sponsorBlockSubmissionMenuOpen.value) {
-      closeSponsorBlockSubmissionMenu()
-    } else {
-      openSponsorBlockSubmissionMenu()
-    }
-  })
-  events.addEventListener('cancelSponsorBlockSegment', () => {
-    cancelCurrentSponsorBlockDraft()
-  })
-  events.addEventListener('clearSponsorBlockSegments', () => {
-    clearSponsorBlockDrafts()
-  })
-
-  class SponsorBlockStartButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockStartButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockEndButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockEndButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockOpenMenuButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockOpenMenuButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockCancelButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockCancelButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockClearButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockClearButton(events, rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_sponsorblock_start', new SponsorBlockStartButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_end', new SponsorBlockEndButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_open_menu', new SponsorBlockOpenMenuButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_cancel', new SponsorBlockCancelButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_clear', new SponsorBlockClearButtonFactory())
-
-  updateSponsorBlockSubmissionState()
-}
-
-function registerSponsorBlockHighlightButton() {
-  events.addEventListener('skipToSponsorBlockHighlight', () => {
-    skipToSponsorBlockHighlight()
-  })
-
-  class SponsorBlockHighlightButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockHighlightButton(events, rootElement, controls, getSponsorBlockHighlightState())
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_sponsorblock_highlight', new SponsorBlockHighlightButtonFactory())
-  updateSponsorBlockHighlightState()
 }
 
 function registerSkipButtons() {
@@ -12263,23 +11715,7 @@ function registerSkipButtons() {
   registerOwnElement(shakaOverflowMenu, 'ft_skip_previous', skipPreviousButtonFactory)
 }
 
-function registerPlaybackAdjustedTime() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class PlaybackAdjustedTimeFactory {
-    create(rootElement, controls) {
-      return new FtPlaybackAdjustedTime(
-        () => showPlaybackRateAdjustedTimestamp.value,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_playback_adjusted_time', new PlaybackAdjustedTimeFactory())
-}
-
-function registerQuickPlaybackRateBar() {
+function setUpQuickPlaybackRateBar() {
   events.addEventListener('quickPlaybackRateUserSet', (/** @type {CustomEvent} */ event) => {
     const playbackRate = normalizePlaybackRate(event.detail)
 
@@ -12309,15 +11745,6 @@ function registerQuickPlaybackRateBar() {
       events
     })
   }
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class QuickPlaybackRateBarFactory {
-    create(rootElement, controls) {
-      return new QuickPlaybackRateBar(rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_quick_playback_rate_bar', new QuickPlaybackRateBarFactory())
 }
 
 /**
@@ -14290,36 +13717,12 @@ onMounted(async () => {
   videoResizeObserver.observe(videoElement)
 
   registerScreenshotButton()
-  registerTimestampNoteButton()
-  registerTimestampMarkerButton()
   registerAudioTrackSelection()
-  registerQualitySelection()
-  registerCaptionSelection()
-  registerCaptionToggleButton()
-  registerChapterOverlayButton()
   registerAutoplayToggle()
-  registerAmbientModeButton()
-  registerMusicVisualizerButton()
-  registerMusicModeButton()
-  registerVideoZoomSelection()
-  registerVolumeBoostSelection()
-  registerMonoAudioButton()
-  registerLightsOffButton()
-  registerHideVideoButton()
-  registerMirrorVideoButton()
-  registerRotateVideoSelection()
-  registerSkipSilenceButton()
-  registerVoiceOverTranslationButton()
-  registerSleepTimer()
-  registerSeekHistoryMenu()
-  registerAbRepeatControl()
+  registerOwnControls()
 
   registerTheatreModeButton()
   registerFullWindowButton()
-  registerAndroidPictureInPictureButton()
-  registerPictureInPictureButton()
-  registerVideoInfoButton()
-  registerLockControlsButton()
 
   if (
     props.autoOpenChapters &&
@@ -14331,13 +13734,8 @@ onMounted(async () => {
   }
 
   registerLegacyQualityControls()
-  registerContextMenuButtons()
   registerStatsButton()
-  registerSponsorBlockSubmissionButtons()
-  registerSponsorBlockHighlightButton()
   registerSkipButtons()
-  registerPlaybackAdjustedTime()
-  registerQuickPlaybackRateBar()
 
   registeredCustomControls = true
   liveCustomControlPlayers.add(reRegisterOwnElements)
