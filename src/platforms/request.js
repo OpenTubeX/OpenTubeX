@@ -17,11 +17,12 @@ export const PLATFORM_REQUEST_TIMEOUT_MS = 15_000
  * @returns {Promise<Response>}
  */
 export function platformFetch(fetch, url, init = {}, signal) {
+  const callerSignal = init.signal && signal ? AbortSignal.any([init.signal, signal]) : (init.signal ?? signal)
   return fetch(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     ...init,
-    signal: withRequestTimeout(signal, PLATFORM_REQUEST_TIMEOUT_MS)
+    signal: withRequestTimeout(callerSignal ?? undefined, PLATFORM_REQUEST_TIMEOUT_MS)
   })
 }
 
@@ -40,7 +41,9 @@ export async function readPlatformResponse(response, platform, { as = 'json', nu
   let data
   try {
     data = await response.json()
-  } catch {
+  } catch (error) {
+    // A cancelled or timed out body read is not malformed data
+    if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error
     data = null
   }
   if (!data || typeof data !== 'object') throw new Error(`${platform} returned no data`)

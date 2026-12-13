@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { decodeEntities, httpsUrl, removeAll, siteUrl } from '../../src/platforms/normalize.js'
+import { platformRequest } from '../../src/platforms/request.js'
 
 test('keeps https addresses without credentials, normalized', () => {
   assert.equal(httpsUrl('https://Images.Example.test/a b.jpg'), 'https://images.example.test/a%20b.jpg')
@@ -25,4 +26,19 @@ test('reads only pages of the site on its default port', () => {
 test('decodes character references and removes tags that removing others joins', () => {
   assert.equal(decodeEntities('Tom &amp; Jerry &#39;&#x1F600;&apos; &copy; & &#xD800;'), "Tom & Jerry '\u{1F600}' &copy; & &#xD800;")
   assert.equal(removeAll('<scr<script></script>ipt>alert(1)</script>ok', /<(script)\b[\s\S]*?<\/\1\s*>/gi), 'ok')
+})
+
+test('platform requests keep the cancellation of both signals and report it as cancellation', async () => {
+  const initController = new AbortController()
+  const callerController = new AbortController()
+  let requestSignal
+  const fetch = async (_url, init) => {
+    requestSignal = init.signal
+    return { ok: true, status: 200, json: () => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })) }
+  }
+  const request = platformRequest(fetch, 'https://example.com', { platform: 'Example', init: { signal: initController.signal }, signal: callerController.signal })
+  await Promise.resolve()
+  initController.abort()
+  await assert.rejects(request, { name: 'AbortError' })
+  assert.equal(requestSignal.aborted, true)
 })
