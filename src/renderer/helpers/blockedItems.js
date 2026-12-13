@@ -25,3 +25,11 @@ export function isBlurredByBlockLists(video, { useChannelsHidden = true, hideCha
  * @type {Set<string>}
  */
 export const revealedBlockedItems = reactive(new Set())
+
+// Showing a hidden video forgets its reveal, so hiding it again covers it even
+// in cards that weren't mounted to see the change.
+store.watch((_state, getters) => getters.getVideosHiddenIds, (ids, previous) => {
+  for (const videoId of previous) {
+    if (!ids.has(videoId)) revealedBlockedItems.delete(videoId)
+  }
+})
