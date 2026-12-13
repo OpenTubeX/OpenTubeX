@@ -29,22 +29,24 @@ export function attachTvRowScroll(viewport, onEnds) {
   /** @type {{ start: boolean, end: boolean } | null} */
   let ends = null
 
-  // Only changes, as every press scrolls the row and its owner would render
-  // all of its items again.
-  function reportEnds() {
+  // Scrolling reports only changes, as every press scrolls the row and its
+  // owner would render all of its items again. New items and sizes report
+  // even unchanged ends, as the owner may have more items to show at the end.
+  function reportEnds(always = false) {
     // A hidden row has no size to tell.
     if (viewport.clientWidth === 0) return
     // Right-to-left rows scroll to negative offsets.
     const offset = Math.abs(viewport.scrollLeft)
     const start = offset < 1
     const end = offset >= viewport.scrollWidth - viewport.clientWidth - 1
-    if (ends?.start === start && ends.end === end) return
-    ends = { start, end }
+    const changed = ends?.start !== start || ends.end !== end
+    if (!changed && !always) return
+    if (changed) ends = { start, end }
     onEnds?.(ends)
   }
 
   function glide() {
-    reportEnds()
+    reportEnds(false)
     const delta = viewport.scrollLeft - lastScrollLeft
     lastScrollLeft = viewport.scrollLeft
     if (delta === 0 || document.documentElement.dataset.reducedMotion === 'reduce') return
@@ -76,7 +78,7 @@ export function attachTvRowScroll(viewport, onEnds) {
 
   viewport.addEventListener('scroll', glide, { passive: true })
   viewport.addEventListener('wheel', wheel, { passive: false })
-  const resizeObserver = new ResizeObserver(reportEnds)
+  const resizeObserver = new ResizeObserver(() => reportEnds(true))
   resizeObserver.observe(viewport)
   return {
     page(direction) {
@@ -84,7 +86,7 @@ export function attachTvRowScroll(viewport, onEnds) {
       viewport.scrollLeft += direction * (rtl ? -1 : 1) * viewport.clientWidth * PAGE_FRACTION
     },
     // New items can widen the row without resizing it.
-    refresh: reportEnds,
+    refresh: () => reportEnds(true),
     dispose() {
       resizeObserver.disconnect()
       viewport.removeEventListener('scroll', glide)

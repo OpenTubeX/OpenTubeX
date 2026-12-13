@@ -36,7 +36,7 @@
     <div
       ref="shelfViewport"
       class="shelfViewport"
-      @focusin="revealMoreTvItems"
+      @focusin="revealMoreTvItems($event.target)"
     >
       <Transition
         :name="slideTransitionName"
@@ -142,10 +142,10 @@ function renderMoreTvItems() {
   if (tvItemCount.value < props.items.length) tvItemCount.value += TV_ROW_BATCH
 }
 
-/** @param {FocusEvent} event */
-function revealMoreTvItems(event) {
-  if (!tvLayout.value || !(event.target instanceof Element)) return
-  const item = event.target.closest('.shelfPage > * > *')
+/** @param {EventTarget | null} target the focused element */
+function revealMoreTvItems(target) {
+  if (!tvLayout.value || !(target instanceof Element)) return
+  const item = target.closest('.shelfPage > * > *')
   if (item === null || item.parentElement === null) return
   const index = Array.prototype.indexOf.call(item.parentElement.children, item)
   if (index >= tvItemCount.value - TV_ROW_LOOKAHEAD) renderMoreTvItems()
@@ -203,6 +203,11 @@ function updateTvRowEnds(ends) {
   if (ends.end) renderMoreTvItems()
 }
 watch([() => props.items, tvItemCount], () => tvRowScroll.value?.refresh(), { flush: 'post' })
+// Items added while the focus is near the end, such as videos queued in
+// another window, show without moving the focus first.
+watch(() => props.items, () => {
+  if (shelfViewport.value?.contains(document.activeElement)) revealMoreTvItems(document.activeElement)
+}, { flush: 'post' })
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
