@@ -146,10 +146,10 @@
   margin-inline: calc(-1 * var(--settings-row-slider-offset)) -5px;
 }
 
-/* A row's controls show only the icons of their setting. The reset
-   placeholder elsewhere keeps a dragged slider's label from reflowing; here
-   no control moves when the icon appears. */
-.settingsRowControl :deep(.changedSettingIndicatorPlaceholder) {
+/* Switches and sliders keep the reset placeholder, so the row's text doesn't
+   re-wrap when a setting leaves or returns to its default. Selects keep the
+   reset's room in the text's padding beside them, or fill their own line. */
+.settingsRowControl :deep(.selectIndicators .changedSettingIndicatorPlaceholder) {
   display: none;
 }
 
@@ -208,7 +208,7 @@
     --settings-row-icons-profile: 22px;
   }
 
-  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) .changedSettingIndicator:not(.profileSettingIndicator)) {
+  .settingsRow:has(.settingsRowControl :is(.selectIndicators, .sliderIndicators) :is(.changedSettingIndicator:not(.profileSettingIndicator), .changedSettingIndicatorPlaceholder)) {
     --settings-row-icons-reset: 22px;
   }
 
