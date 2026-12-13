@@ -37,7 +37,8 @@ const linkTarget = join(userData, 'elsewhere', 'target')
 const linkedFolder = join(userData, 'elsewhere', '.opentubex-download-linked')
 await mkdir(linkTarget)
 await mkdir(linkedFolder)
-await symlink(linkTarget, join(userData, 'link'))
+// A junction needs no extra rights on Windows
+await symlink(linkTarget, join(userData, 'link'), 'junction')
 const pausedRecord = (id, temporaryFolder) => ({
   id,
   videoId: `${id}`.repeat(11),
@@ -139,8 +140,7 @@ test('a download stopped by quitting continues from its partial files', { timeou
   assert.equal(await readFile(partialFile, 'utf8'), partial)
 })
 
-// Creating symbolic links needs extra rights on Windows
-test('cancelling a paused download deletes only its own partial files', { skip: process.platform === 'win32' }, async () => {
+test('cancelling a paused download deletes only its own partial files', async () => {
   downloads.handleYtDlpCancelDownload(event, 2)
   downloads.handleYtDlpCancelDownload(event, 3)
   downloads.handleYtDlpCancelDownload(event, 4)

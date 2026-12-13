@@ -18,8 +18,6 @@ function fakeChild() {
   const child = new EventEmitter()
   child.stdout = Object.assign(new EventEmitter(), { setEncoding: () => {} })
   child.stderr = Object.assign(new EventEmitter(), { setEncoding: () => {} })
-  // No process has this ID, so signals to its group fall back to `kill`
-  child.pid = 2 ** 22 + 1
   child.exitCode = null
   child.signalCode = null
   const signals = []
@@ -40,6 +38,13 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
   'node:child_process': { ...childProcess, spawn: () => fakeChild() },
   [sourceUrl('src/datastores/handlers/base.js')]: {
     settings: { _findOne: async key => key === 'ytDlpDownloadFolderPath' ? { value: userData } : null },
+  },
+  // Signals reach the fake process the same way on every platform
+  [sourceUrl('src/main/processTree.js')]: {
+    interruptProcess: async child => child.kill('SIGINT'),
+    killProcessTreeSync: () => {},
+    PROCESS_TREE_SPAWN_OPTIONS: {},
+    signalProcessTree: (child, signal = 'SIGTERM') => child.kill(signal),
   },
   [sourceUrl('src/main/utils.js')]: { isOpenTubeXUrl: () => true },
   [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true },
@@ -62,8 +67,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
 
 const event = { senderFrame: { url: 'app://bundle/index.html' }, sender: { isFocused: () => true } }
 
-// Windows interrupts processes through PowerShell, which cannot reach the fake one
-test('quitting during a live recording keeps what it recorded', { timeout: 10_000, skip: process.platform === 'win32' }, async () => {
+test('quitting during a live recording keeps what it recorded', { timeout: 10_000 }, async () => {
   const result = await downloads.handleYtDlpDownload(event, { videoId: 'aaaaaaaaaaa', title: 'Live stream', mode: 'video' })
   for (const deadline = Date.now() + 5000; spawned.length === 0 && Date.now() < deadline;) {
     await new Promise(resolve => setTimeout(resolve, 10))
