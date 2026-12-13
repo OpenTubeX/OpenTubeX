@@ -254,7 +254,11 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
     // A blocked channel stays blocked while its music card is hidden
     records: [{ videoId: 'blocked-song', title: 'Song', authorId: 'channel-4', isMusic: true, feedback: 'blockChannel' }],
     // A saved copy lacks the music mark its history entry has
-    playlists: [{ _id: 'favorites', videos: [{ videoId: 'song', title: 'Song' }, { videoId: 'saved', title: 'Linux' }] }],
+    playlists: [
+      { _id: 'favorites', videos: [{ videoId: 'song', title: 'Song' }, { videoId: 'saved', title: 'Linux' }] },
+      // An unmarked card of a video saved with the music mark
+      { _id: 'watchLater', videos: [{ videoId: 'saved-song', title: 'Saved song', isMusic: true }] },
+    ],
     settings: {
       getHistoryCacheById: { song },
       getHistoryCacheSorted: [
@@ -269,6 +273,7 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
       { videoId: 'music-video', authorId: 'channel-2', isMusic: true },
       { videoId: 'audio-track', authorId: 'channel-3', author: 'Artist - Topic' },
       { videoId: 'blocked-channel-video', authorId: 'channel-4' },
+      { videoId: 'saved-song', authorId: 'channel-5' },
     ],
     buildProfile: async (history, { favorites, records }) => {
       learned.push(history.map(video => video.videoId))
@@ -286,7 +291,7 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
   try {
     await waitForFeed(feed)
     assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
-    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track'])
+    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track', 'saved-song'])
 
     assert.deepEqual(savedLearned.at(-1), ['song', 'saved'])
     getters.getHideMusicInRecommendations = true
@@ -301,7 +306,7 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
     getters.getHideMusicInRecommendations = false
     await waitForRequests(3)
     assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
-    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track'])
+    assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track', 'saved-song'])
   } finally {
     stop()
   }

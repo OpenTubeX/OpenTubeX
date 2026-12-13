@@ -19,12 +19,15 @@ function recommendationExploration() {
   return Math.max(0, Math.min(0.5, Number(store.getters.getRecommendationExploration) || 0))
 }
 
-// Saved copies and cards can lack the music mark that the history entry or
-// learning record of the same video keeps.
+// Saved copies and cards can lack the music mark that the history entry,
+// learning record, or another saved copy of the same video keeps.
+const savedMusicIds = computed(() => new Set(store.getters.getAllPlaylists
+  .flatMap(playlist => playlist.videos.filter(isMusicVideo).map(video => video.videoId))))
 function isHiddenMusic(video) {
   return store.getters.getHideMusicInRecommendations && (isMusicVideo(video) ||
     isMusicVideo(store.getters.getHistoryCacheById[video.videoId]) ||
-    isMusicVideo(store.state.recommendations.recommendationRecords[video.videoId]))
+    isMusicVideo(store.state.recommendations.recommendationRecords[video.videoId]) ||
+    savedMusicIds.value.has(video.videoId))
 }
 
 // Hidden videos neither appear nor teach the profile, so hiding music also
