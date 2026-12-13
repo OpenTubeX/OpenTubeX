@@ -1835,7 +1835,16 @@ function restoreScrollPosition(position) {
   nextTick(() => {
     requestAnimationFrame(() => {
       const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
-      if (container != null) applyScrollPosition(container, position)
+      if (container == null) return
+      applyScrollPosition(container, position)
+      // Reordering the list in the other layout can leave a followed position
+      // away from the playing video, which must offer the jump back to it.
+      const row = container.querySelectorAll(':scope > .playlistItem')[playingVideoIndex.value]
+      if (followingCurrentVideo.value && row != null && isRendered(container) && container.clientHeight > 0) {
+        const rowBounds = row.getBoundingClientRect()
+        const listBounds = container.getBoundingClientRect()
+        if (rowBounds.bottom <= listBounds.top || rowBounds.top >= listBounds.bottom) stopFollowing()
+      }
     })
   })
 }
