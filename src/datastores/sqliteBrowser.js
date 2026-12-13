@@ -44,8 +44,9 @@ function workerDrivers(startWorker) {
   function start() {
     worker = startWorker()
     claimLibrary(release)
-    worker.onmessage = ({ data: { id, result, error } }) => {
-      settle(id, request => error === undefined ? request.resolve(result) : request.reject(new Error(error)))
+    worker.onmessage = ({ data: { id, result, error, code } }) => {
+      // The code tells the startup screen why the library cannot open.
+      settle(id, request => error === undefined ? request.resolve(result) : request.reject(Object.assign(new Error(error), code && { code })))
     }
     // A worker that fails to load or crashes never answers. Fail its
     // requests, and start a new worker for the next one.

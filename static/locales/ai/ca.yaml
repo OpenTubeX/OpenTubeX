@@ -4027,6 +4027,8 @@ Storage Startup Error:
   Message: "Allibereu espai al dispositiu i torneu-ho a provar. La sincronització està en pausa fins que es carreguin les dades."
   Web Message: "Si OpenTubeX està obert en una altra pestanya, tanqueu-la i torneu-ho a provar."
   Insecure Web Message: "OpenTubeX només pot desar les vostres dades quan s'obre per HTTPS o a localhost. Obriu aquesta adreça amb https://."
+  Unavailable Web Message: "El navegador no pot obrir el seu emmagatzematge per a aquest lloc. Una fallada o un tall de corrent el poden haver malmès, o potser el navegador bloqueja aquí les dades dels llocs. Esborrar les dades d'aquest lloc al navegador repara l'emmagatzematge malmès, però elimina la biblioteca desada en aquest navegador. Després, restaureu-la des d'una còpia de seguretat o mitjançant la sincronització."
+  Details: "Detalls"
   Retry: "Torna-ho a provar"
   In Use Title: "OpenTubeX està obert en una altra pestanya"
   In Use Message: "OpenTubeX només es pot utilitzar en una pestanya alhora. Si l'utilitzeu aquí, es tancarà a l'altra pestanya."

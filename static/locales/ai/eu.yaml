@@ -3381,6 +3381,8 @@ Storage Startup Error:
   Message: "Askatu biltegiratze-lekua gailuan eta saiatu berriro. Sinkronizazioa etenda dago zure datuak kargatu arte."
   Web Message: "OpenTubeX beste fitxa batean irekita badago, itxi eta saiatu berriro."
   Insecure Web Message: "OpenTubeX-ek zure datuak HTTPS bidez edo localhost-en irekitzen denean bakarrik gorde ditzake. Ireki helbide hau https:// erabiliz."
+  Unavailable Web Message: "Arakatzaileak ezin du gune honetarako biltegiratzea ireki. Huts batek edo argindar-etete batek kaltetu dezake, edo baliteke arakatzaileak hemen guneen datuak blokeatzea. Gune honen datuak arakatzailean garbitzeak kaltetutako biltegiratzea konpontzen du, baina arakatzaile honetan gordetako liburutegia ezabatzen du. Ondoren, leheneratu babeskopia batetik edo sinkronizazioaren bidez."
+  Details: "Xehetasunak"
   Retry: "Saiatu berriro"
   In Use Title: "OpenTubeX beste fitxa batean irekita dago"
   In Use Message: "OpenTubeX fitxa bakarrean erabil daiteke aldi berean. Hemen erabiltzen baduzu, beste fitxan itxiko da."

@@ -3385,6 +3385,8 @@ Storage Startup Error:
   Message: "Vapauta laitteen tallennustilaa ja yritä uudelleen. Synkronointi on keskeytetty, kunnes tietosi on ladattu."
   Web Message: "Jos OpenTubeX on auki toisessa välilehdessä, sulje se ja yritä uudelleen."
   Insecure Web Message: "OpenTubeX voi tallentaa tietosi vain, kun se avataan HTTPS-yhteydellä tai localhostissa. Avaa tämä osoite sen sijaan https://-alkuisena."
+  Unavailable Web Message: "Selaimesi ei voi avata tämän sivuston tallennustilaa. Kaatuminen tai sähkökatko on voinut vahingoittaa sitä, tai selain saattaa estää sivustojen tiedot täällä. Tämän sivuston tietojen tyhjentäminen selaimesta korjaa vahingoittuneen tallennustilan, mutta poistaa tähän selaimeen tallennetun kirjaston. Palauta se sen jälkeen varmuuskopiosta tai synkronoinnin avulla."
+  Details: "Tiedot"
   Retry: "Yritä uudelleen"
   In Use Title: "OpenTubeX on auki toisessa välilehdessä"
   In Use Message: "OpenTubeXia voi käyttää vain yhdessä välilehdessä kerrallaan. Jos käytät sitä tässä, se suljetaan toisessa välilehdessä."

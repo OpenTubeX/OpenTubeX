@@ -3372,6 +3372,8 @@ Storage Startup Error:
   Message: "Szabadítson fel tárhelyet az eszközön, majd próbálja újra. A szinkronizálás az adatok betöltéséig szünetel."
   Web Message: "Ha az OpenTubeX egy másik lapon is meg van nyitva, zárd be, és próbáld újra."
   Insecure Web Message: "Az OpenTubeX csak akkor tudja tárolni az adataidat, ha HTTPS-en keresztül vagy localhoston nyitod meg. Nyisd meg inkább ezt a címet https:// előtaggal."
+  Unavailable Web Message: "A böngésző nem tudja megnyitni a tárhelyét ehhez a webhelyhez. Egy összeomlás vagy áramszünet megrongálhatta, vagy a böngésző itt letiltja a webhelyadatokat. Ha törlöd a webhely adatait a böngészőben, a sérült tárhely helyreáll, de a böngészőben mentett könyvtár törlődik. Ezután állítsd vissza egy biztonsági mentésből vagy szinkronizálással."
+  Details: "Részletek"
   Retry: "Újrapróbálkozás"
   In Use Title: "Az OpenTubeX egy másik lapon is meg van nyitva"
   In Use Message: "Az OpenTubeX egyszerre csak egy lapon használható. Ha itt használod, a másik lapon bezárul."

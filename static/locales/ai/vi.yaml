@@ -3394,6 +3394,8 @@ Storage Startup Error:
   Message: "Giải phóng bộ nhớ thiết bị rồi thử lại. Đồng bộ hóa bị tạm dừng cho đến khi dữ liệu của bạn được tải."
   Web Message: "Nếu OpenTubeX đang mở trong một thẻ khác, hãy đóng thẻ đó rồi thử lại."
   Insecure Web Message: "OpenTubeX chỉ có thể lưu dữ liệu của bạn khi được mở qua HTTPS hoặc trên localhost. Thay vào đó, hãy mở địa chỉ này bằng https://."
+  Unavailable Web Message: "Trình duyệt không thể mở bộ nhớ của nó cho trang này. Sự cố treo hoặc mất điện có thể đã làm hỏng bộ nhớ, hoặc trình duyệt có thể đang chặn dữ liệu trang web tại đây. Xóa dữ liệu của trang này trong trình duyệt sẽ sửa bộ nhớ bị hỏng nhưng cũng xóa thư viện đã lưu trong trình duyệt này. Sau đó, hãy khôi phục thư viện từ bản sao lưu hoặc qua đồng bộ hóa."
+  Details: "Chi tiết"
   Retry: "Thử lại"
   In Use Title: "OpenTubeX đang mở trong một thẻ khác"
   In Use Message: "OpenTubeX chỉ có thể dùng trong một thẻ tại một thời điểm. Dùng ở đây sẽ đóng nó trong thẻ kia."

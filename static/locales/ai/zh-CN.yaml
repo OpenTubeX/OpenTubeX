@@ -3371,6 +3371,8 @@ Storage Startup Error:
   Message: "请释放设备存储空间后重试。在数据加载完成前，同步将暂停。"
   Web Message: "如果 OpenTubeX 已在其他标签页中打开，请关闭该标签页后重试。"
   Insecure Web Message: "只有通过 HTTPS 或在 localhost 上打开时，OpenTubeX 才能保存你的数据。请改用 https:// 打开此地址。"
+  Unavailable Web Message: "浏览器无法打开此网站的存储。崩溃或断电可能已损坏它，或者浏览器在此处阻止了网站数据。在浏览器中清除此网站的数据可以修复损坏的存储，但会删除保存在此浏览器中的资料库。之后请从备份或通过同步恢复。"
+  Details: "详细信息"
   Retry: "重试"
   In Use Title: "OpenTubeX 已在其他标签页中打开"
   In Use Message: "OpenTubeX 一次只能在一个标签页中使用。在此处使用会将其在另一个标签页中关闭。"

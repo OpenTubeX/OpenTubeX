@@ -29,6 +29,9 @@
       <p v-else-if="insecureWeb">
         {{ t('Storage Startup Error.Insecure Web Message') }}
       </p>
+      <p v-else-if="storageUnavailable">
+        {{ t('Storage Startup Error.Unavailable Web Message') }}
+      </p>
       <p v-else>
         {{ t('Storage Startup Error.Web Message') }}
       </p>
@@ -44,6 +47,13 @@
         />
         {{ t('Storage Startup Error.Retry') }}
       </button>
+      <details
+        v-if="details"
+        class="details"
+      >
+        <summary>{{ t('Storage Startup Error.Details') }}</summary>
+        <code>{{ details }}</code>
+      </details>
     </section>
   </main>
 </template>
@@ -53,9 +63,11 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import { useLibraryHere } from '../../../datastores/libraryHandover'
 
-defineProps({
+const props = defineProps({
   // The web build's library is open in another tab, which this one handed it over to.
   inUseElsewhere: { type: Boolean, default: false },
+  // Why the library could not be opened, for bug reports.
+  error: { type: Error, default: null },
 })
 
 const { t } = useI18n()
@@ -64,6 +76,9 @@ const { t } = useI18n()
 // so retrying there cannot help.
 const isCapacitor = process.env.IS_CAPACITOR
 const insecureWeb = !isCapacitor && !window.isSecureContext
+// The browser refuses this site's storage, which only clearing its data fixes.
+const storageUnavailable = props.error?.code === 'storage-unavailable'
+const details = props.error ? String(props.error.message ?? props.error) : ''
 
 // A fresh renderer also retries NeDB's failed autoload/executor queues.
 function retry() { window.location.reload() }

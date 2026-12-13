@@ -3376,6 +3376,8 @@ Storage Startup Error:
   Message: "Liberte espaço no dispositivo e tente novamente. A sincronização está em pausa até os seus dados serem carregados."
   Web Message: "Se o OpenTubeX estiver aberto noutro separador, feche-o e tente novamente."
   Insecure Web Message: "O OpenTubeX só pode guardar os seus dados quando é aberto através de HTTPS ou em localhost. Abra este endereço com https://."
+  Unavailable Web Message: "O navegador não consegue abrir o respetivo armazenamento para este site. Uma falha ou um corte de energia podem tê-lo danificado, ou o navegador pode estar a bloquear aqui os dados dos sites. Limpar os dados deste site no navegador corrige o armazenamento danificado, mas elimina a biblioteca guardada neste navegador. Depois, restaure-a a partir de uma cópia de segurança ou através da sincronização."
+  Details: "Detalhes"
   Retry: "Tentar novamente"
   In Use Title: "O OpenTubeX está aberto noutro separador"
   In Use Message: "O OpenTubeX só pode ser utilizado num separador de cada vez. Utilizá-lo aqui fecha-o no outro separador."

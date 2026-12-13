@@ -70,7 +70,7 @@ let mounted = false
 
 /**
  * Shows why the library cannot be used, without reading or writing app storage.
- * @param {{ inUseElsewhere?: boolean }} [props]
+ * @param {{ inUseElsewhere?: boolean, error?: Error }} [props]
  */
 async function showStorageScreen(props) {
   // Use the system locale. A failed locale or region request must not keep the screen hidden.
@@ -173,7 +173,7 @@ function startApp() {
         }
       } catch (error) {
         console.error('App storage is unavailable:', error)
-        await showStorageScreen()
+        await showStorageScreen({ error })
         return
       }
     }

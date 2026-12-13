@@ -36,7 +36,17 @@ async function getPool() {
     lock = null
     throw error
   })
-  pool ??= lock.then(() => sqlite3InitModule()).then(sqlite3 => sqlite3.installOpfsSAHPoolVfs({
+  pool ??= lock.then(async () => {
+    try {
+      await navigator.storage.getDirectory()
+    } catch (error) {
+      // Firefox refuses a site's storage once a crash or power loss damaged
+      // its index of the site's files, and keeps refusing it until the site's
+      // data is cleared. Retrying or closing other tabs cannot help then.
+      throw Object.assign(new Error(`Unable to open the browser's storage for this site. (${error.name}: ${error.message})`, { cause: error }), { code: 'storage-unavailable' })
+    }
+    return sqlite3InitModule()
+  }).then(sqlite3 => sqlite3.installOpfsSAHPoolVfs({
     name: 'opentubex-library',
     directory: '/opentubex-library',
     initialCapacity: 32,
@@ -45,6 +55,7 @@ async function getPool() {
     preserveOnInitFailure: true,
   })).catch(error => {
     pool = null
+    if (error.code) throw error
     // The pool keeps each file open, so a second tab cannot use it.
     throw new Error(`Unable to open the library. If OpenTubeX is open in another tab, close it and try again. (${error.message})`, { cause: error })
   })
@@ -153,6 +164,6 @@ self.onmessage = async ({ data: { id, method, args } }) => {
   try {
     self.postMessage({ id, result: await methods[method](args) })
   } catch (error) {
-    self.postMessage({ id, error: error?.message ?? String(error) })
+    self.postMessage({ id, error: error?.message ?? String(error), code: error?.code })
   }
 }
