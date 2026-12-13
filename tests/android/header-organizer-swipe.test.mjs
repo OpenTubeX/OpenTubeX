@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { expect as baseExpect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -245,14 +245,10 @@ test('Android organizer pull follows the finger, settles into its card and prese
       const card = await pointFor(`.capacitorPhoneTabTarget[data-tab-id="${target}"] .capacitorPhoneTabTitle`)
       await touch('touchEnd')
       await expect(page.locator('.capacitorPhoneTabOverlay')).not.toHaveClass(/organizerGesture/)
-      // Lift the finger 60 ms after it went down, on the input clock. Each
-      // CDP touch resolves only once the page has handled it, so a release
-      // sent after the press resolves comes as late as the settling page is
-      // slow, which turned this tap into a press longer than the 400 ms that
-      // opens the card's actions.
-      const press = touch('touchStart', card)
-      await page.waitForTimeout(60)
-      await Promise.all([press, touch('touchEnd')])
+      // A settling page is slow to handle the touches, so lift the finger
+      // 60 ms after it went down on the input clock. Otherwise this tap can
+      // become a press longer than the 400 ms that opens the card's actions.
+      await tapOnInputClock(session, card)
       try {
         await expect.poll(presented, { message: `first tap after releasing a pull must select the card at ${speed}% speed` }).toBe(target)
       } catch (error) {
