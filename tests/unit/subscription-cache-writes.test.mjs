@@ -137,8 +137,9 @@ test('duplicate and absent seen marks do not rewrite the persisted feed', async 
   const entry = { videoId: 'seen', isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [entry], new Date(1000))
   let writes = 0
-  const update = db.subscriptionCache.updateAsync.bind(db.subscriptionCache)
-  db.subscriptionCache.updateAsync = (...args) => { writes++; return update(...args) }
+  // Seen marks write the changed documents through replaceManyAsync
+  const replaceMany = db.subscriptionCache.replaceManyAsync.bind(db.subscriptionCache)
+  db.subscriptionCache.replaceManyAsync = (docs, ...args) => { writes += docs.length; return replaceMany(docs, ...args) }
   await Cache.markEntriesAsSeen('channel', 'videos', [entry])
   await Cache.markEntriesAsSeen('channel', 'videos', [{ ...entry, videoId: 'absent' }])
   assert.equal(writes, 0)
