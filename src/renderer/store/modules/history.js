@@ -9,8 +9,8 @@ import {
   migrateLegacyHistoryRecord,
 } from '../../helpers/history'
 
-// The datastore cannot index `timeWatched`, so its cleanup query reads every
-// record. Records without a watch time never match it.
+// Skips the datastore's cleanup query when nothing has expired. Records
+// without a watch time never match it.
 function hasExpiredHistory(records, cutoff) {
   return records.some(record => record.timeWatched < cutoff)
 }

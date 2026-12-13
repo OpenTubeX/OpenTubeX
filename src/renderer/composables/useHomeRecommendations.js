@@ -293,12 +293,11 @@ export function useHomeRecommendations(visible) {
     if (!learned || generation !== requestGeneration) return
     if (!learned.channels.length) learned.channels = subscriptions.value.slice(0, 3)
     const subscriptionIds = new Set(subscriptions.value)
-    const rawVideoCache = toRaw(store.state?.subscriptionCache?.videoCache ?? store.getters.getVideoCache)
-    candidates = mergeRecommendationCandidates([...candidates, ...Object.keys(rawVideoCache)
-      .filter(id => subscriptionIds.has(id))
-      .toSorted((a, b) => (learned.channelWeights.get(b) ?? 0) - (learned.channelWeights.get(a) ?? 0))
+    candidates = mergeRecommendationCandidates([...candidates, ...Object.entries(store.getters.getVideoCache)
+      .filter(([id]) => subscriptionIds.has(id))
+      .toSorted(([a], [b]) => (learned.channelWeights.get(b) ?? 0) - (learned.channelWeights.get(a) ?? 0))
       .slice(0, 12)
-      .flatMap(id => (toRaw(rawVideoCache[id]?.videos) ?? []).slice(0, 30).map(video => ({
+      .flatMap(([id, entry]) => (entry?.videos ?? []).slice(0, 30).map(video => ({
         ...video,
         recommendationSources: [{ type: 'subscription', id }],
       })))])

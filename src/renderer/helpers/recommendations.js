@@ -425,11 +425,12 @@ function * diversifyRecommendationSteps(scored, { limit = 24, exploration = 0.2,
     channelCounts.set(channel, (channelCounts.get(channel) ?? 0) + 1)
     if (item.discovery) discoveryCount++
   }
-  // Cache each candidate's maximum cosine similarity to all selected items so
-  // each pick updates it in O(P) against only the newly picked item instead of
-  // rescanning every previously selected item (O(L^2 * P) -> O(L * P)).
+  // Each candidate's highest similarity to the selection, which each pick
+  // updates with the picked item instead of comparing the whole selection again.
   const maxSim = new Float64Array(poolLength)
   const used = new Uint8Array(poolLength)
+  // Yielding every few candidates lets a cooperative run pause within a pass.
+  const YIELD_EVERY = 64
   if (kept.length > 0) {
     for (let i = 0; i < poolLength; i++) {
       let best = 0
@@ -439,8 +440,8 @@ function * diversifyRecommendationSteps(scored, { limit = 24, exploration = 0.2,
         if (sim > best) best = sim
       }
       maxSim[i] = best
+      if (i % YIELD_EVERY === YIELD_EVERY - 1) yield
     }
-    yield
   }
   while (selected.length < limit) {
     const wantsDiscovery = exploration > 0 && selected.length > 0 && discoveryCount < Math.floor((selected.length + 1) * exploration)
@@ -470,6 +471,7 @@ function * diversifyRecommendationSteps(scored, { limit = 24, exploration = 0.2,
         if (used[i]) continue
         const sim = cosine(pool[i].vector, pickedVec)
         if (sim > maxSim[i]) maxSim[i] = sim
+        if (i % YIELD_EVERY === YIELD_EVERY - 1) yield
       }
     }
     yield

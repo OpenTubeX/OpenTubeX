@@ -611,7 +611,7 @@ import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLa
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
-import { playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
+import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -873,14 +873,7 @@ const localDownloadId = computed(() => supportsYtDlp && enableDownloads.value
   ? store.getters.getLocalPlaybackDownloadIds.get(id.value)
   : undefined)
 
-// As `cardDownloadId`, without scanning the inherited download's files on
-// each of its progress updates
-const cardDownload = computed(() => {
-  if (props.downloadId && store.getters.getPlayableDownloadVideoIds.get(String(props.downloadId))?.has(id.value)) {
-    return props.downloadId
-  }
-  return localDownloadId.value !== undefined ? String(localDownloadId.value) : props.downloadId
-})
+const cardDownload = computed(() => cardDownloadId(store.getters.getYtDlpDownloads, id.value, props.downloadId, localDownloadId.value))
 // iOS plays downloads natively from the card click instead of on the watch page.
 const linkDownloadId = computed(() => process.env.IS_IOS ? props.downloadId : cardDownload.value)
 
@@ -1853,22 +1846,12 @@ function isThumbnailSwipeUndo(action) {
     (action.actionId === 'history' && isWatched.value)
 }
 
-function hasThumbnailSwipeAction(direction) {
-  const actionId = direction === 'left'
-    ? store.getters.getThumbnailLeftSwipeAction
-    : store.getters.getThumbnailRightSwipeAction
-  if (actionId === 'disabled') return false
-  if (actionId === 'download') return supportsYtDlp && enableDownloads.value
-  return true
-}
-
 const {
   enabled: thumbnailSwipeEnabled, swipe: thumbnailSwipe,
   startSwipe: startThumbnailSwipe, moveSwipe: moveThumbnailSwipe,
   finishSwipe: finishThumbnailSwipe, abortSwipe: abortThumbnailSwipe, cancelSwipe: cancelThumbnailSwipe,
 } = useThumbnailSwipe({
   getAction: getThumbnailSwipeAction,
-  hasAction: hasThumbnailSwipeAction,
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
   getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),

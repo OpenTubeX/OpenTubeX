@@ -1463,7 +1463,7 @@ function parseUserPlaylist(playlist) {
   channelId.value = ''
   infoSource.value = 'user'
 
-  playlistItems.value = toRaw(playlist.videos)
+  playlistItems.value = playlist.videos
 
   updatePageTitle()
 

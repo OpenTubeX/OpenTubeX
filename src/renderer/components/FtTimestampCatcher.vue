@@ -109,7 +109,7 @@ const displayText = computed(() => {
         }
       }).href
     }
-    const url = resolvedUrlTemplate.replace(placeholder, String(time))
+    const url = resolvedUrlTemplate.replace(/([?&]timestamp=)[^&#]*/, `$1${time}`)
 
     // Adding the URL lets the user open the video in a new window at this timestamp
     return `<a tabindex="${props.linkTabIndex}" href="${url}" data-time="${time}">${timestamp}</a>`

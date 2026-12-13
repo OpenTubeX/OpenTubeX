@@ -55,7 +55,8 @@ export function isUpcomingPremiere(video, now = Date.now()) {
  *  aiSlopChannels?: Set<string>,
  *  forbiddenTitles?: string[],
  *  membersOnlyChannelIds?: Set<string> | null,
- * }} preferences
+ *  now?: number,
+ * }} preferences `now` lets a feed filter its entries with one clock reading
  */
 export function isVideoHiddenByPreferences(video, {
   hideLiveStreams = false,

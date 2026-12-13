@@ -2114,7 +2114,11 @@ function runApp() {
     const needsBoundsSetting = !(sessionData?.bounds && typeof sessionData.bounds === 'object')
     const [systemDark, baseThemeSetting, boundsDoc, hideStartupSplashDoc, customTitleBarDoc] = await Promise.all([
       systemPrefersDark(),
-      findWindowSetting('baseTheme'),
+      // An unreadable theme falls back to the default background below
+      findWindowSetting('baseTheme').catch((error) => {
+        console.error(error)
+        return null
+      }),
       needsBoundsSetting ? findWindowSetting('bounds') : Promise.resolve(null),
       findWindowSetting('hideStartupSplash'),
       findWindowSetting('customTitleBar'),

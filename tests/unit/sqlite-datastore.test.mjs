@@ -747,6 +747,45 @@ test('large batch inserts check duplicate IDs in linear time', async (t) => {
   assert.equal(await store.countAsync({}), docs.length)
 })
 
+test('serialized documents with members match JSON.stringify of the found documents', async (t) => {
+  const store = memory(t, { childField: 'videos' })
+  await store.insertAsync([
+    // Snapshots compare this text, so the members keep their key's place
+    { _id: 'first', videos: [video('a'), video('b')], playlistName: 'First', lastUpdatedAt: 1 },
+    { _id: 'empty', playlistName: 'Empty', videos: [] },
+    { _id: 'dated', playlistName: 'Dated', createdAt: new Date(5), videos: [{ ...video('c'), addedAt: new Date(6) }] },
+    { _id: 'none', playlistName: 'No members' },
+  ])
+  const expected = (await store.findAsync({})).map(doc => JSON.stringify(doc)).sort()
+  assert.deepEqual((await store.findSerializedWithChildrenAsync()).sort(), expected)
+})
+
+test('numeric range lookups on an index match NeDB, also with drivers that read a date column', async (t) => {
+  const docs = [
+    { _id: 'low', at: 5 },
+    { _id: 'mid', at: 15 },
+    { _id: 'high', at: 25 },
+    { _id: 'members', at: [1, 30] },
+    { _id: 'text', at: '20' },
+    { _id: 'date', at: new Date(20) },
+    { _id: 'missing' },
+  ]
+  const nedb = new Datastore({ inMemoryOnly: true })
+  await nedb.insertAsync(docs)
+  const store = memory(t, { indexes: ['at'] })
+  // Android's driver reads large results with a date column added to the start of the statement
+  const execute = store.driver.execute
+  store.driver.readDateColumn = true
+  store.driver.read = async (sql, params) => (await execute([[sql, params]]))[0]
+  await store.insertAsync(docs)
+  const ids = list => list.map(doc => doc._id).sort()
+  for (const query of [{ at: { $gte: 15 } }, { at: { $gt: 5, $lt: 25 } }, { at: { $lte: 15 } }, { at: { $lt: 2 } }]) {
+    assert.deepEqual(ids(await store.findAsync(query)), ids(await nedb.findAsync(query)), JSON.stringify(query))
+  }
+  assert.equal(await store.removeAsync({ at: { $lt: 10 } }, { multi: true }), 2)
+  assert.deepEqual(ids(await store.findAsync({})), ['date', 'high', 'mid', 'missing', 'text'])
+})
+
 test('indexed lookups find string and numeric IDs exactly like NeDB', async (t) => {
   const store = memory(t, { indexes: ['videoId'] })
   await store.insertAsync([{ _id: '5', videoId: 'x' }, { _id: 5, videoId: 'y' }, { _id: 'z', videoId: ['x'] }])

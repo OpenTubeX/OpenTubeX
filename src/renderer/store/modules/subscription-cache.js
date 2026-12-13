@@ -965,7 +965,11 @@ const mutations = {
     const cachedObject = state.shortsCache[channelId]
 
     if (cachedObject?.videos?.length > 0 && entries?.length > 0) {
-      const entriesById = new Map(entries.map(short => [short.videoId, short]))
+      // The first entry for a video wins, as with the search this replaces
+      const entriesById = new Map()
+      for (const short of entries) {
+        if (!entriesById.has(short.videoId)) entriesById.set(short.videoId, short)
+      }
       const rawVideos = toRaw(cachedObject.videos)
       let changed = false
       for (let i = 0; i < rawVideos.length; i++) {

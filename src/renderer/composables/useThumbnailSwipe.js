@@ -1,11 +1,11 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 /** Touch-only thumbnail shortcuts; taps and vertical scrolling keep their normal behavior. */
-export function useThumbnailSwipe({ getAction, hasAction = dir => !!getAction(dir), cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
+export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
   const swipe = ref(null)
   let pointer = null
   let settleTimer = null
-  const enabled = computed(() => !!(hasAction('left') || hasAction('right')))
+  const enabled = computed(() => !!(getAction('left') || getAction('right')))
 
   function cancelSwipe() {
     clearTimeout(settleTimer)
@@ -53,18 +53,13 @@ export function useThumbnailSwipe({ getAction, hasAction = dir => !!getAction(di
     if (!pointer || pointer.id !== event.pointerId) return
     const distance = event.clientX - pointer.x
     const vertical = Math.abs(event.clientY - pointer.y)
-    const resolveAction = (direction) => {
-      pointer.actions ??= {}
-      if (!(direction in pointer.actions)) pointer.actions[direction] = getAction(direction)
-      return pointer.actions[direction]
-    }
     if (!pointer.locked) {
       if (vertical > 10 && vertical >= Math.abs(distance) / 1.5) {
         cancelSwipe()
         return
       }
       if (Math.abs(distance) < 10 || Math.abs(distance) < vertical * 1.5) return
-      if (!resolveAction(distance < 0 ? 'left' : 'right')) {
+      if (!getAction(distance < 0 ? 'left' : 'right')) {
         cancelSwipe()
         return
       }
@@ -75,7 +70,7 @@ export function useThumbnailSwipe({ getAction, hasAction = dir => !!getAction(di
     }
     event.stopPropagation()
     const direction = distance < 0 ? 'left' : 'right'
-    const action = resolveAction(direction)
+    const action = getAction(direction)
     swipe.value = action
       ? {
           direction,

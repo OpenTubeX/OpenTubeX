@@ -118,6 +118,9 @@ function isPrimitiveKey(value) {
   return typeof value === 'string' || Number.isFinite(value)
 }
 
+/** Marks where `findSerializedWithChildrenAsync` puts a document's members */
+const MEMBERS_PLACEHOLDER = '\u0000members\u0000'
+
 // NeDB's reviver costs more than the parse itself. Only dates need it.
 /** A stored document from its JSON text, or the document a driver's `read` already parsed. */
 function deserialize(data) {
@@ -741,8 +744,12 @@ export class SqliteDatastore {
           // the B-tree range scan strictly within numeric values.
           if (!hasLower) clauses.unshift(`${expr} >= -1.7976931348623157e+308`)
           if (!hasUpper) clauses.push(`${expr} < ''`)
-          const sql = `${SELECT_DOCS} WHERE ${clauses.join(' AND ')}
-            UNION ALL ${SELECT_DOCS} WHERE json_type(data, '$.${field}') = 'array'`
+          // One outer SELECT, as drivers that read a date column add it to its
+          // start only. NeDB also matches members of array values.
+          const sql = `${SELECT_DOCS} WHERE id IN (
+            SELECT id FROM docs WHERE ${clauses.join(' AND ')}
+            UNION ALL SELECT id FROM docs WHERE json_type(data, '$.${field}') = 'array'
+          )`
           return {
             statement: [sql, params],
             large: true,
@@ -1131,11 +1138,12 @@ export class SqliteDatastore {
           return JSON.stringify(doc)
         }
         if (!children) return data
+        // The members take the place of their stored placeholder, so the text
+        // keeps the key order that `JSON.stringify` of the document has, which
+        // `upsertIfUnchanged` compares.
         const parent = JSON.parse(data)
-        delete parent[this.childField]
-        const head = JSON.stringify(parent)
-        const members = `${fieldKey}:[${children.join(',')}]`
-        return head === '{}' ? `{${members}}` : `${head.slice(0, -1)},${members}}`
+        parent[this.childField] = MEMBERS_PLACEHOLDER
+        return JSON.stringify(parent).replace(`${fieldKey}:${JSON.stringify(MEMBERS_PLACEHOLDER)}`, () => `${fieldKey}:[${children.join(',')}]`)
       })
     }, 'concurrent-read')
   }

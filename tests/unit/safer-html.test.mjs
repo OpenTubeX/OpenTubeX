@@ -47,3 +47,15 @@ test('remote styles cannot position content, only the emoji alignment remains', 
   assert.deepEqual(link.style, {})
   assert.deepEqual(emoji.style, { verticalAlign: 'middle' })
 })
+
+test('only text without markup or entities skips the sanitizer, and stays text', () => {
+  const element = { querySelectorAll: () => [], textContent: '' }
+  const sanitized = configs.length
+  vSaferHtml.mounted(element, { value: 'A plain title', oldValue: null, modifiers: {} })
+  assert.equal(element.textContent, 'A plain title')
+  assert.equal(configs.length, sanitized)
+  for (const value of ['Tom &amp; Jerry', '<img src=x onerror=alert(1)>', 'a < b']) {
+    vSaferHtml.mounted({ querySelectorAll: () => [] }, { value, oldValue: null, modifiers: {} })
+  }
+  assert.equal(configs.length, sanitized + 3)
+})

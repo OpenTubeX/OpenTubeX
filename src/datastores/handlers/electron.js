@@ -62,8 +62,9 @@ function plainCopy(data) {
  * Payloads can contain Vue reactivity proxies (e.g. objects taken from Vuex
  * state), which Electron IPC cannot structured-clone ("An object could not be
  * cloned"). Datastore payloads are plain JSON documents, so strip reactivity
- * once here at the process boundary instead of in every caller. Plain data
- * skips the JSON round trip, which copies large payloads twice.
+ * once here at the process boundary instead of in every caller. The context
+ * bridge copies the data when it is sent right away, so plain data skips the
+ * JSON round trip, which copies large payloads twice.
  * @template T
  * @param {T} data
  * @returns {T}
@@ -72,6 +73,17 @@ function toPlain(data) {
   if (data === undefined) return undefined
   const plain = plainCopy(data)
   return /** @type {T} */ (plain === NOT_PLAIN ? JSON.parse(JSON.stringify(data)) : plain)
+}
+
+/**
+ * A copy of `data` without reactivity proxies, as {@link toPlain} returns it
+ * for data sent right away.
+ * @template T
+ * @param {T} data
+ * @returns {T}
+ */
+function toSnapshot(data) {
+  return data === undefined ? undefined : JSON.parse(JSON.stringify(data))
 }
 
 // Copying more videos than this across the context bridge blocks the window
@@ -88,7 +100,9 @@ function createOrderedSender(send) {
   let previous = Promise.resolve()
   const sender = (action, data, { inWorker = false, beforeSend, replacesState = false } = {}) => {
     const scope = getDataScope()
-    const payload = inWorker ? runBackgroundJob('stringify', { value: data }) : toPlain(data)
+    // Sent after earlier requests, so it takes a copy: callers can change the
+    // data in the meantime.
+    const payload = inWorker ? runBackgroundJob('stringify', { value: data }) : toSnapshot(data)
     const sent = Promise.all([previous, payload]).then(([, value]) => {
       beforeSend?.()
       return { response: send(action, value, scope, replacesState) }

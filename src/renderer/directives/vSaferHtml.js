@@ -123,7 +123,7 @@ function applySaferHtml(element, { value, oldValue, modifiers }) {
         if (alignMiddle) styled.style.verticalAlign = 'middle'
       }
     }
-    if (typeof value !== 'string' || /<img/i.test(value)) {
+    if (typeof value !== 'string' || /<(?:img|image)\b/i.test(value)) {
       addHtmlImagePlaceholders(element)
     } else {
       cleanupHtmlImagePlaceholders(element)
