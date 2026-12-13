@@ -2558,13 +2558,61 @@ function runApp() {
     // Renderer presentation readiness above has a bounded timeout, so the
     // window cannot remain hidden if the initial logical tab fails to mount.
 
+    // Whether the window went fullscreen for a video, so it leaves fullscreen with it
+    let windowFullscreenForVideo = false
+
     newWindow.on('enter-html-full-screen', () => {
       htmlFullscreenWindowIds.add(newWindow.id)
     })
 
     newWindow.on('leave-html-full-screen', () => {
       htmlFullscreenWindowIds.delete(newWindow.id)
+      if (windowFullscreenForVideo) {
+        windowFullscreenForVideo = false
+        newWindow.setFullScreen(false)
+      }
     })
+
+    if (process.platform === 'darwin') {
+      newWindow.on('leave-full-screen', () => {
+        windowFullscreenForVideo = false
+      })
+
+      // When a page element requests fullscreen, Electron switches the window
+      // to fullscreen and keeps the page fullscreen until macOS reports the end
+      // of that switch. macOS can fail to report it, and then nothing but the
+      // green window button exits the video's fullscreen. The player switches
+      // the window first, as View > Toggle fullscreen does, which macOS completes.
+      newWindow.webContents.ipc.handle(IpcChannels.ENTER_WINDOW_FULLSCREEN_FOR_VIDEO, (event) => {
+        if (!isTrustedSender(event)) return false
+        if (newWindow.isFullScreen() || !newWindow.isFullScreenable()) return true
+        return new Promise(resolve => {
+          const finish = () => {
+            clearTimeout(timeout)
+            newWindow.off('enter-full-screen', finish)
+            if (newWindow.isDestroyed()) return resolve(false)
+            const entered = newWindow.isFullScreen()
+            // Set once entered: an exit still animating reports leaving after this request
+            if (entered) windowFullscreenForVideo = true
+            // The video stays in the page, so the window mustn't finish entering late
+            else newWindow.setFullScreen(false)
+            resolve(entered)
+          }
+          // The video's fullscreen request needs the click's user activation,
+          // which expires after five seconds.
+          const timeout = setTimeout(finish, 4000)
+          newWindow.once('enter-full-screen', finish)
+          newWindow.setFullScreen(true)
+        })
+      })
+
+      newWindow.webContents.ipc.on(IpcChannels.LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO, (event) => {
+        if (!isTrustedSender(event) || !windowFullscreenForVideo ||
+          htmlFullscreenWindowIds.has(newWindow.id)) return
+        windowFullscreenForVideo = false
+        newWindow.setFullScreen(false)
+      })
+    }
 
     newWindow.on('close', async (event) => {
       if (!isQuitting && trayOnClose && isTrayEnabled() &&
@@ -2626,7 +2674,7 @@ function runApp() {
         maximized: newWindow.isMaximized(),
 
         // Don't save the full screen state if it was triggered by an HTML API e.g. the video player
-        fullScreen: newWindow.isFullScreen() && !htmlFullscreen
+        fullScreen: newWindow.isFullScreen() && !htmlFullscreen && !windowFullscreenForVideo
       }
 
       // The current window is still part of TabManager.getWindows() at the point the
