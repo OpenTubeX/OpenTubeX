@@ -589,6 +589,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     disabledPlatforms: [],
     twitchLiveNotifications: true,
     enableTwitchPage: true,
+    // Empty searches SepiaSearch
+    peerTubeSearchServer: '',
     rssHubInstance: '',
     showNewSubscriptionFeedIndicators: false,
     pinSubscriptionsHeader: true,

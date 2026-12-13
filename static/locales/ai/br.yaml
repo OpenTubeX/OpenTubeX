@@ -1514,6 +1514,8 @@ Settings:
       Other Platforms: Savennoù all
       Enable Twitch Page: Gweredekaat pajenn Twitch
       Notify When Live: Kemenn pa grog ar chadennoù Twitch heuliet da skignañ war-eeun
+      PeerTube Search Server: Servijer klask PeerTube
+      Invalid PeerTube Search Server: Skrivit chomlec’h un istañs PeerTube pe ur meneger klask.
       Auto Refresh Interval: Etrevez adkargañ emgefreek ar savennoù all
     Track Removed Videos: Heuliañ ar videoioù dilamet
     Notify About Removed Videos: Rebuadiñ diwar-benn ar videoioù dilamet
@@ -2973,6 +2975,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Diskouez a ra ivez ar videoioù graet gant ar chadennoù m'emaoc'h koumanantet dezho asambles gant ur chadenn all he deus o fellgaset. YouTube ne ziskouez anezho nemet war ivinell Degemer ur chadenn, setu ne wiri ur freskadenn videoioù nemet un nebeud chadennoù d'ar muiañ, ha gallout a ra ar re nevez kemer un devezh pe muioc'h evit dont war wel. N'eus kavet nemet ar c'henlabouradennoù nevesañ diskouezet eno, chadennoù zo ne ziskouezont hini ebet, ha brasjedet eo o deiziadoù embann. N'eo ket hegerz gant API Invidious."
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Enable Twitch Page: "Ouzhpennañ a ra ur bajenn Twitch d'ar merdeiñ ha d'ar paled arc'hadoù evit furchal er rummadoù hag er chadennoù war-eeun ha klask war Twitch."
+    PeerTube Search Server: An istañs PeerTube pe ar meneger klask a glask war PeerTube evidoc’h, evel an istañs a implijit. Lezit goullo evit klask gant SepiaSearch, ar meneger klask a-dreuz an istañsoù.
     Twitch Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur."
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.

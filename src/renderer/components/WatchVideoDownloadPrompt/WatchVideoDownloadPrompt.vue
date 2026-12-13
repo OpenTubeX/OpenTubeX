@@ -171,7 +171,6 @@
             <section class="optionSection">
               <FtInput
                 class="fullWidth"
-                :class="{ invalidTemplate: filenameTemplateInvalid }"
                 :icon="['fas', 'file-lines']"
                 :label="t('Downloads.File Name Template')"
                 placeholder="{title}.{ext}"

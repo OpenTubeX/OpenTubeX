@@ -1514,6 +1514,8 @@ Settings:
       Other Platforms: 其他平台
       Enable Twitch Page: 启用 Twitch 页面
       Notify When Live: 关注的 Twitch 频道开播时通知
+      PeerTube Search Server: PeerTube 搜索服务器
+      Invalid PeerTube Search Server: 请输入 PeerTube 实例或搜索索引的地址。
       Auto Refresh Interval: 其他平台自动刷新间隔
     Track Removed Videos: 跟踪已移除的视频
     Notify About Removed Videos: 已移除视频通知
@@ -2962,6 +2964,7 @@ Tooltips:
     Show Collaborations From Other Channels: "同时显示你订阅的频道与上传这些视频的其他频道合作制作的视频。YouTube 只在频道的首页标签中列出这些视频，因此每次刷新视频最多只检查少数几个频道，新的合作视频可能需要一天或更久才会出现。只能找到那里显示的最新合作视频，有些频道不显示任何合作视频，且其发布日期为大致时间。使用 Invidious API 时不可用。"
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: "在导航和命令面板中添加 Twitch 页面，用于浏览分类和直播频道以及搜索 Twitch。"
+    PeerTube Search Server: 代你搜索 PeerTube 的 PeerTube 实例或搜索索引,例如你使用的实例。留空则使用 SepiaSearch(跨实例的搜索索引)进行搜索。
     Twitch Notify When Live: "你关注的 Twitch 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。

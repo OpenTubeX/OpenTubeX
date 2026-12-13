@@ -1794,6 +1794,8 @@ Settings:
       Other Platforms: Altres plataformes
       Enable Twitch Page: Activa la pàgina de Twitch
       Notify When Live: Notifica quan els canals de Twitch seguits comencin una emissió en directe
+      PeerTube Search Server: Servidor de cerca de PeerTube
+      Invalid PeerTube Search Server: Introduïu l’adreça d’una instància de PeerTube o d’un índex de cerca.
       Auto Refresh Interval: Interval d'actualització automàtica d'altres plataformes
     Track Removed Videos: Segueix els vídeos retirats
     Notify About Removed Videos: Notifica els vídeos retirats
@@ -3537,6 +3539,7 @@ Tooltips:
     Show Collaborations From Other Channels: "També mostra els vídeos que els canals als quals esteu subscrit han fet juntament amb un altre canal que els ha penjat. YouTube només els mostra a la pestanya Inici d'un canal, de manera que una actualització de vídeos comprova com a màxim uns quants canals, i les noves poden trigar un dia o més a aparèixer. Només es troben les col·laboracions més recents que s'hi mostren, alguns canals no en mostren cap i les dates de publicació són aproximades. No disponible amb l'API d'Invidious."
     Platforms Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els canals que seguiu en altres plataformes mentre l'aplicació és oberta.
     Enable Twitch Page: "Afegeix una pàgina de Twitch a la navegació i a la paleta d'ordres per explorar categories i canals en directe i cercar a Twitch."
+    PeerTube Search Server: La instància de PeerTube o l’índex de cerca que cerca a PeerTube per vós, com ara la instància que feu servir. Deixeu-ho buit per cercar amb SepiaSearch, l’índex de cerca entre instàncies.
     Twitch Notify When Live: "Et notifica quan un canal de Twitch que segueixes comença a emetre. Ho comprova cada pocs minuts mentre és obert, i mentre és tancat si les actualitzacions en segon pla estan activades."
     Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, i comprova els més antics de tant en tant. Pots desactivar-ho per a un canal a la seva configuració de subscripció. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
     Check Older Videos: Amb quina freqüència l'OpenTubeX comprova alguns dels vídeos que ja no són entre les darreres pujades dels canals seguits, i el total de visualitzacions d'alguns canals. Quan les visualitzacions d'un canal baixen, els seus vídeos es comproven abans, però només la comprovació de cada vídeo decideix si s'ha retirat.

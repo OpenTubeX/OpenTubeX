@@ -1517,6 +1517,8 @@ Settings:
       Other Platforms: Llwyfannau Eraill
       Enable Twitch Page: Galluogi Tudalen Twitch
       Notify When Live: Hysbysu Pan Fydd Sianeli Twitch a Ddilynir yn Mynd yn Fyw
+      PeerTube Search Server: Gweinydd chwilio PeerTube
+      Invalid PeerTube Search Server: Rhowch gyfeiriad enghraifft PeerTube neu fynegai chwilio.
       Auto Refresh Interval: Cyfwng adnewyddu llwyfannau eraill yn awtomatig
     Track Removed Videos: Tracio fideos wedi'u tynnu
     Notify About Removed Videos: Hysbysu am fideos wedi'u tynnu
@@ -3000,6 +3002,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Mae hefyd yn dangos fideos a wnaeth sianeli rydych wedi tanysgrifio iddynt ar y cyd â sianel arall a'u huwchlwythodd. Dim ond ar dab Cartref sianel y mae YouTube yn eu rhestru, felly mae adnewyddiad fideos yn gwirio ychydig o sianeli ar y mwyaf, a gall rhai newydd gymryd diwrnod neu fwy i ymddangos. Dim ond y cydweithrediadau diweddaraf a ddangosir yno a geir, nid yw rhai sianeli yn dangos unrhyw rai, ac mae eu dyddiadau cyhoeddi yn fras. Ddim ar gael gydag API Invidious."
     Platforms Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu'r sianeli rydych chi'n eu dilyn ar lwyfannau eraill yn awtomatig tra bod yr ap ar agor.
     Enable Twitch Page: "Yn ychwanegu tudalen Twitch at y llywio a'r palet gorchmynion ar gyfer pori categorïau a sianeli byw a chwilio Twitch."
+    PeerTube Search Server: Yr enghraifft PeerTube neu’r mynegai chwilio sy’n chwilio PeerTube ar eich rhan, fel yr enghraifft rydych yn ei defnyddio. Gadewch yn wag i chwilio gyda SepiaSearch, y mynegai chwilio ar draws enghreifftiau.
     Twitch Notify When Live: "Yn eich hysbysu pan fydd sianel Twitch rydych yn ei dilyn yn dechrau ffrydio. Mae'n gwirio bob ychydig funudau tra bo ar agor, a thra bo ar gau os yw adnewyddu cefndirol ymlaen."
     Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, ac mae'n gwirio'r rhai hŷn o bryd i'w gilydd. Gallwch ei ddiffodd ar gyfer sianel yn ei gosodiadau tanysgrifio. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
     Check Older Videos: Pa mor aml mae OpenTubeX yn gwirio rhai o'r fideos nad ydyn nhw bellach ymhlith uwchlwythiadau diweddaraf sianeli sy'n cael eu tracio, a chyfanswm golygon rhai sianeli. Pan fydd cyfrif golygon sianel yn gostwng, caiff ei fideos eu gwirio'n gynt, ond dim ond gwiriad pob fideo sy'n penderfynu a gafodd ei dynnu.

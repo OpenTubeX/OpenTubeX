@@ -1514,6 +1514,8 @@ Settings:
       Other Platforms: 其他平台
       Enable Twitch Page: 啟用 Twitch 頁面
       Notify When Live: 追隨的 Twitch 頻道開始直播時通知
+      PeerTube Search Server: PeerTube 搜尋伺服器
+      Invalid PeerTube Search Server: 請輸入 PeerTube 執行個體或搜尋索引的位址。
       Auto Refresh Interval: 其他平台自動重新整理間隔
     Track Removed Videos: 追蹤已移除的影片
     Notify About Removed Videos: 已移除影片通知
@@ -2965,6 +2967,7 @@ Tooltips:
     Show Collaborations From Other Channels: "同時顯示你訂閱的頻道與上傳這些影片的其他頻道合作製作的影片。YouTube 只在頻道的首頁分頁中列出這些影片，因此每次重新整理影片最多只檢查少數幾個頻道，新的合作影片可能需要一天或更久才會出現。只能找到那裡顯示的最新合作影片，有些頻道不會顯示任何合作影片，且其發布日期為大略時間。使用 Invidious API 時無法使用。"
     Platforms Auto Refresh Interval: 應用程式開啟時 OpenTubeX 自動重新整理您在其他平台上追隨的頻道的頻率。
     Enable Twitch Page: "在導覽和命令選擇區中新增 Twitch 頁面，用於瀏覽分類和直播頻道以及搜尋 Twitch。"
+    PeerTube Search Server: 替你搜尋 PeerTube 的 PeerTube 執行個體或搜尋索引,例如你使用的執行個體。留空則使用 SepiaSearch(跨執行個體的搜尋索引)進行搜尋。
     Twitch Notify When Live: "你追隨的 Twitch 頻道開始直播時通知你。應用程式開啟時每隔幾分鐘檢查一次；若已開啟背景重新整理，關閉時也會檢查。"
     Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過的影片，並會不時檢查較舊的影片。你可以在頻道的訂閱設定中為該頻道關閉此功能。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
     Check Older Videos: OpenTubeX 檢查部分已不在所追蹤頻道最新上傳之列的影片，以及部分頻道總觀看次數的頻率。當某個頻道的觀看次數下降時，會更早檢查其影片，但影片是否已被移除只由對每部影片的檢查來決定。

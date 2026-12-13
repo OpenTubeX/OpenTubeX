@@ -1514,6 +1514,8 @@ Settings:
       Other Platforms: Nền tảng khác
       Enable Twitch Page: Bật trang Twitch
       Notify When Live: Thông báo khi các kênh Twitch đang theo dõi bắt đầu phát trực tiếp
+      PeerTube Search Server: Máy chủ tìm kiếm PeerTube
+      Invalid PeerTube Search Server: Nhập địa chỉ của một máy chủ PeerTube hoặc chỉ mục tìm kiếm.
       Auto Refresh Interval: Khoảng tự động làm mới nền tảng khác
     Track Removed Videos: Theo dõi video đã bị gỡ
     Notify About Removed Videos: Thông báo về video đã bị gỡ
@@ -2979,6 +2981,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Cũng hiển thị các video mà kênh bạn đăng ký đã thực hiện cùng một kênh khác đã tải chúng lên. YouTube chỉ liệt kê chúng trên thẻ Trang chủ của kênh, nên mỗi lần làm mới video chỉ kiểm tra tối đa một vài kênh và nội dung cộng tác mới có thể mất một ngày hoặc lâu hơn mới xuất hiện. Chỉ tìm thấy các nội dung cộng tác mới nhất hiển thị ở đó, một số kênh không hiển thị nội dung nào và ngày đăng của chúng chỉ là ước tính. Không khả dụng với API Invidious."
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: "Thêm trang Twitch vào thanh điều hướng và bảng lệnh để duyệt danh mục, kênh đang phát trực tiếp và tìm kiếm trên Twitch."
+    PeerTube Search Server: Máy chủ PeerTube hoặc chỉ mục tìm kiếm thay bạn tìm trên PeerTube, chẳng hạn máy chủ bạn đang dùng. Để trống để tìm bằng SepiaSearch, chỉ mục tìm kiếm trên nhiều máy chủ.
     Twitch Notify When Live: "Thông báo khi một kênh Twitch bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền."
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.

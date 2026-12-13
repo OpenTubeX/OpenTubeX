@@ -1514,6 +1514,8 @@ Settings:
       Other Platforms: Más platformok
       Enable Twitch Page: Twitch-oldal engedélyezése
       Notify When Live: Értesítés, amikor a követett Twitch-csatornák élő adást indítanak
+      PeerTube Search Server: PeerTube keresőszerver
+      Invalid PeerTube Search Server: Adja meg egy PeerTube-példány vagy keresőindex címét.
       Auto Refresh Interval: Más platformok automatikus frissítésének időköze
     Track Removed Videos: Eltávolított videók követése
     Notify About Removed Videos: Értesítés eltávolított videókról
@@ -2963,6 +2965,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Azokat a videókat is megjeleníti, amelyeket a feliratkozott csatornák egy másik, azokat feltöltő csatornával közösen készítettek. A YouTube ezeket csak a csatorna Kezdőlap lapján listázza, ezért egy videófrissítés legfeljebb néhány csatornát ellenőriz, és az újak megjelenése egy napig vagy tovább is tarthat. Csak az ott megjelenő legújabb közös videók találhatók meg, egyes csatornák egyet sem mutatnak, és a közzétételi dátumuk hozzávetőleges. Az Invidious API-val nem érhető el."
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
     Enable Twitch Page: "Twitch-oldalt ad a navigációhoz és a parancspalettához a kategóriák és élő csatornák böngészéséhez, valamint a Twitchen való kereséshez."
+    PeerTube Search Server: Az a PeerTube-példány vagy keresőindex, amely Ön helyett keres a PeerTube-on, például az Ön által használt példány. Hagyja üresen, ha a SepiaSearch-csel, a példányokon átívelő keresőindexszel szeretne keresni.
     Twitch Notify When Live: "Értesít, amikor egy követett Twitch-csatornád adást indít. Néhány percenként ellenőriz, amíg az alkalmazás nyitva van, és bezárt alkalmazásnál is, ha a háttérfrissítés be van kapcsolva."
     Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
     Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.

@@ -1463,6 +1463,8 @@ Settings:
       Other Platforms: Other platforms
       Enable Twitch Page: Enable Twitch page
       Notify When Live: Notify when followed Twitch channels go live
+      PeerTube Search Server: PeerTube search server
+      Invalid PeerTube Search Server: Enter the address of a PeerTube instance or search index.
       Auto Refresh Interval: Other platforms auto refresh interval
     Track Removed Videos: "Track removed videos"
     Notify About Removed Videos: "Notify about removed videos"
@@ -2832,6 +2834,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API."
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
     Enable Twitch Page: "Adds a Twitch page to the navigation and command palette for browsing categories and live channels and searching Twitch."
+    PeerTube Search Server: The PeerTube instance or search index that searches PeerTube for you, such as the instance you use. Leave it empty to search with SepiaSearch, the search index across instances.
     Twitch Notify When Live: "Notifies you when a followed Twitch channel goes live. Checks every few minutes while open, and while closed if background refreshes are on."
     Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
     Check Older Videos: How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed.

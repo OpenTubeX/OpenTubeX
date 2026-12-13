@@ -1514,6 +1514,8 @@ Settings:
       Other Platforms: Iné platformy
       Enable Twitch Page: Povoliť stránku Twitch
       Notify When Live: Upozorniť, keď sledované kanály na Twitchi začnú vysielať
+      PeerTube Search Server: Vyhľadávací server PeerTube
+      Invalid PeerTube Search Server: Zadajte adresu inštancie PeerTube alebo vyhľadávacieho indexu.
       Auto Refresh Interval: Interval automatického obnovenia iných platforiem
     Track Removed Videos: Sledovať odstránené videá
     Notify About Removed Videos: Oznamovať odstránené videá
@@ -2962,6 +2964,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Zobrazuje aj videá, ktoré odoberané kanály natočili spolu s iným kanálom, ktorý ich nahral. YouTube ich uvádza iba na karte Domov kanála, takže aktualizácia videí skontroluje najviac niekoľko kanálov a nové sa môžu objaviť až o deň alebo neskôr. Nájdu sa iba najnovšie spolupráce, ktoré sa tam zobrazujú, niektoré kanály žiadne nezobrazujú a ich dátumy zverejnenia sú približné. Nie je k dispozícii s rozhraním Invidious API."
     Platforms Auto Refresh Interval: Ako často OpenTubeX automaticky obnovuje kanály, ktoré sledujete na iných platformách, kým je aplikácia otvorená.
     Enable Twitch Page: "Pridá stránku Twitch do navigácie a palety príkazov na prehliadanie kategórií a kanálov naživo a vyhľadávanie na Twitchi."
+    PeerTube Search Server: Inštancia PeerTube alebo vyhľadávací index, ktorý za vás prehľadáva PeerTube, napríklad inštancia, ktorú používate. Nechajte prázdne, ak chcete hľadať pomocou SepiaSearch, vyhľadávacieho indexu naprieč inštanciami.
     Twitch Notify When Live: "Upozorní vás, keď sledovaný kanál na Twitchi začne vysielať. Kontroluje každých pár minút, kým je aplikácia otvorená, a pri zatvorenej aplikácii, ak je zapnuté obnovovanie na pozadí."
     Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, a staršie z času na čas skontroluje. Pre kanál to môžete vypnúť v jeho nastaveniach odberu. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
     Check Older Videos: Ako často OpenTubeX kontroluje časť videí, ktoré už nepatria medzi najnovší obsah sledovaných kanálov, a celkový počet zhliadnutí niektorých kanálov. Keď počet zhliadnutí kanála klesne, jeho videá sa skontrolujú skôr, ale o tom, či bolo video odstránené, rozhoduje iba kontrola každého videa.

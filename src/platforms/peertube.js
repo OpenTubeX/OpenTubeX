@@ -4,7 +4,8 @@ import { loadChannelWithPage } from './channelWithPage.js'
 /**
  * PeerTube instances and SepiaSearch, the search index across them. Channels
  * and playlists carry the instance that hosts them in their ID, as
- * `name@host`, and requests only go to `https://<host>`.
+ * `name@host`, and requests only go to `https://<host>`. Searches go to
+ * SepiaSearch, or to the instance or search index the user chose.
  *
  * @typedef {import('./types.js').Platform} Platform
  * @typedef {import('./types.js').PlatformChannel} PlatformChannel
@@ -14,11 +15,12 @@ import { loadChannelWithPage } from './channelWithPage.js'
  * @typedef {import('./types.js').PlatformPage} PlatformPage
  * @typedef {import('./types.js').PlatformPlaylist} PlatformPlaylist
  * @typedef {import('./types.js').PlatformResult} PlatformResult
+ * @typedef {import('./types.js').PlatformSearchOptions} PlatformSearchOptions
  * @typedef {import('./types.js').PlatformSearchType} PlatformSearchType
  */
 
 const PLATFORM = 'peertube'
-const SEARCH_URL = 'https://sepiasearch.org/api/v1/search'
+export const DEFAULT_SEARCH_SERVER = 'sepiasearch.org'
 const REQUEST_TIMEOUT_MS = 15_000
 const PAGE_SIZE = 20
 /** Minimum image widths. PeerTube 8 lists several sizes, up to 1920 pixels for previews and 1500 for avatars. */
@@ -429,6 +431,19 @@ export function peerTubeYtDlpUrl(url) {
 }
 
 /**
+ * The host of the search server the user entered, as a host or the address of
+ * one of its pages. Instances and search indexes such as SepiaSearch have the
+ * same search API.
+ * @param {unknown} value
+ * @returns {string | null} null for empty and invalid values
+ */
+export function peerTubeSearchServer(value) {
+  if (typeof value !== 'string') return null
+  const input = value.trim()
+  return parsePage(/^[a-z][\w+.-]*:/i.test(input) ? input : `https://${input}`)?.host ?? null
+}
+
+/**
  * @param {string} url
  * @returns {string | null}
  */
@@ -531,20 +546,22 @@ async function getLatestItems(fetch, channel, signal) {
 }
 
 /**
- * SepiaSearch results link to their own instances, which serve their images.
+ * Results link to their own instances, which serve their images.
  * @param {PlatformFetch} fetch
  * @param {string} query
  * @param {PlatformSearchType} type
  * @param {string | null} continuation
  * @param {AbortSignal} [signal]
+ * @param {PlatformSearchOptions} [options] `server` is a value for `peerTubeSearchServer`; invalid ones search SepiaSearch
  * @returns {Promise<PlatformPage>}
  */
-async function search(fetch, query, type, continuation, signal) {
+async function search(fetch, query, type, continuation, signal, options) {
   const endpoint = SEARCH_ENDPOINTS[type]
   const terms = query.trim()
   if (!endpoint || !terms) return emptyPage()
   const start = offset(continuation)
-  const data = await request(fetch, withParams(`${SEARCH_URL}/${endpoint}`, { search: terms, start, count: PAGE_SIZE, nsfw: 'false' }), signal)
+  const server = peerTubeSearchServer(options?.server) ?? DEFAULT_SEARCH_SERVER
+  const data = await request(fetch, withParams(`https://${server}/api/v1/search/${endpoint}`, { search: terms, start, count: PAGE_SIZE, nsfw: 'false' }), signal)
   return listPage(data, start, entry => {
     if (type === 'channels') return channelResult(entry, peerTubeHost(entry?.host))
     if (type === 'playlists') return playlistResult(entry, peerTubeHost(entry?.ownerAccount?.host) ?? peerTubeHost(entry?.videoChannel?.host))
