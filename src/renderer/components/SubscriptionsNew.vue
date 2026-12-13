@@ -324,15 +324,21 @@ const currentContent = useSubscriptionsNewFeedContent()
 const getCurrentContentByCategory = () => currentContent.value
 const newContentByCategory = computed(() => cachedContentDuringRefresh.value ?? getCurrentContentByCategory())
 
+const isSubscriptionRefreshOrImportActive = computed(() => (
+  store.getters.getSubscriptionFeedRefreshInProgress ||
+  store.getters.getSubscriptionFeedImportTab !== null
+))
+
 watch([
-  () => store.getters.getSubscriptionFeedRefreshInProgress,
-  () => store.getters.getSubscriptionFeedRefreshTab
+  isSubscriptionRefreshOrImportActive,
+  () => store.getters.getSubscriptionFeedRefreshTab,
+  () => store.getters.getSubscriptionFeedImportTab
 ], ([refreshing]) => {
   if (!refreshing) {
     isLargeCachedFeed = false
     // Showing the whole refreshed feed blocks the page for a moment
     afterPageGestures(() => {
-      if (!store.getters.getSubscriptionFeedRefreshInProgress) cachedContentDuringRefresh.value = null
+      if (!isSubscriptionRefreshOrImportActive.value) cachedContentDuringRefresh.value = null
     })
     return
   }
@@ -346,7 +352,7 @@ watch([
     if (cachedEntryCount > MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES) break
   }
   isLargeCachedFeed = cachedEntryCount > MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES
-  // Snapshot every refresh so incoming responses cannot each rebuild the DOM.
+  // Snapshot every refresh and closed-app import so incoming responses cannot each rebuild the DOM.
   // Small feeds publish coalesced updates; large feeds publish in batches.
   cachedContentDuringRefresh.value = getCurrentContentByCategory()
 }, { immediate: true, flush: 'sync' })

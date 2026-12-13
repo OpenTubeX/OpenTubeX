@@ -7,6 +7,7 @@ const SubscriptionRefresh = process.env.IS_CAPACITOR && !process.env.IS_IOS
   : null
 
 const startController = createSubscriptionRefreshStartController()
+const lastSentProgressByStart = new WeakMap()
 let batchNotificationsDenied = null
 
 export async function requestAndroidSubscriptionRefreshNotificationPermission() {
@@ -50,9 +51,13 @@ export function updateAndroidSubscriptionRefresh(refreshId, progress) {
   const start = startController.current(refreshId)
   if (!start) return
 
+  const rounded = Math.round(progress)
+  if (lastSentProgressByStart.get(start) === rounded) return
+  lastSentProgressByStart.set(start, rounded)
+
   start.then(token => {
     if (!startController.isCurrent(refreshId, start) || token === null) return
-    return SubscriptionRefresh.update({ token, progress: Math.round(progress) })
+    return SubscriptionRefresh.update({ token, progress: rounded })
   }).catch(error => {
     console.error('Failed to update Android subscription refresh work', error)
   })

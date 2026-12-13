@@ -516,6 +516,38 @@ test('foreground Local API parsing returns the recorded channel feed', async () 
   } finally { jobs.dispose() }
 })
 
+test('worker processSubscriptionFeed handles RSS and closed-app background payloads off the main thread', async () => {
+  const jobs = createJobs()
+  try {
+    const rss = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author>' +
+      '<entry><yt:videoId>vid1</yt:videoId><title>Video</title><published>2026-10-09T10:00:00Z</published></entry></feed>'
+    const rssResult = await jobs.run('processSubscriptionFeed', { format: 'rss', text: rss, channelId: 'UCtest' })
+    assert.equal(rssResult.name, 'Channel')
+    assert.equal(rssResult.videos.length, 1)
+    assert.equal(rssResult.videos[0].videoId, 'vid1')
+
+    const bgRss = await jobs.run('processSubscriptionFeed', {
+      format: 'backgroundPayload',
+      feedType: 'videos',
+      channelId: 'UCtest',
+      payload: { backgroundFormat: 'rss', text: rss },
+    })
+    assert.equal(bgRss.entries.length, 1)
+    assert.equal(bgRss.entries[0].videoId, 'vid1')
+
+    const bytes = await readFile(new URL('../../e2e/fixtures/innertube/channel/shows-channel-info-and-videos/browse-43cf009333cb.0.json.gz', import.meta.url))
+    const data = JSON.parse(gunzipSync(bytes))
+    const bgLocal = await jobs.run('processSubscriptionFeed', {
+      format: 'backgroundPayload',
+      feedType: 'videos',
+      channelId: 'UCtest',
+      payload: { backgroundFormat: 'local', language: 'en', data },
+    })
+    assert.equal(bgLocal.entries.length, 30)
+    assert.equal(bgLocal.entries[0].author, 'Blender')
+  } finally { jobs.dispose() }
+})
+
 test('cancelling sync during background merging prevents local and remote writes', async () => {
   const jobs = createJobs()
   const context = syncContext((...args) => jobs.run(...args))

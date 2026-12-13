@@ -21,6 +21,10 @@ export async function executeBackgroundJob(operation, input) {
     case 'readNewPipeBackup': return readNewPipeBackup(input)
     case 'stringify': return JSON.stringify(input.value)
     case 'clone': return structuredClone(input.value)
+    case 'processSubscriptionFeed': {
+      const { processSubscriptionFeed } = await import('../../subscriptionFeedProcessing.js')
+      return processSubscriptionFeed(input)
+    }
     default: throw new Error('Unknown background operation')
   }
 }

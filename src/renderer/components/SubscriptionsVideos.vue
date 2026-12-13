@@ -98,9 +98,13 @@ const isLargeCachedFeed = computed(() => {
   return false
 })
 
+const isVideosRefreshOrImportActive = computed(() => (
+  (store.getters.getSubscriptionFeedRefreshInProgress && store.getters.getSubscriptionFeedRefreshTab === 'videos') ||
+  store.getters.getSubscriptionFeedImportTab === 'videos'
+))
+
 const nextUpcomingPremiereTimestamp = computed(() => {
-  if (isTabPresented?.value === false ||
-      (store.getters.getSubscriptionFeedRefreshInProgress && isLargeCachedFeed.value)) return null
+  if (isTabPresented?.value === false || isVideosRefreshOrImportActive.value) return null
   // Cache refreshes can introduce a new upcoming premiere while this component
   // remains mounted. Read the timestamp so this scan reruns after each refresh.
   const refreshTimestamp = store.getters.getSubscriptionFeedLastRefreshTimestamp
@@ -180,7 +184,7 @@ const videoCacheForAllActiveProfileChannelsPresent = computed(() => {
   })
 })
 
-const lastVideoRefreshTimestamp = computed(() => {
+const lastVideoRefreshTimestamp = computed((previous) => {
   // A feed without channels has nothing that could be updated, even though
   // refreshing it completes
   if (activeSubscriptionList.value.length === 0) {
@@ -192,6 +196,11 @@ const lastVideoRefreshTimestamp = computed(() => {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
     const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionFeedLastRefreshTimestamp ?? 0)
     return getRelativeTimeFromDate(timestamp, true, true, now.value)
+  }
+
+  // Avoid scanning every channel's cache entry on every channel update during a refresh.
+  if (isVideosRefreshOrImportActive.value && previous !== undefined) {
+    return previous
   }
 
   if (

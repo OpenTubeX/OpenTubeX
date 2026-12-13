@@ -31,12 +31,11 @@ import {
   getLocalChannelLiveStreams,
   getLocalChannelCollaborations,
   getLocalChannelVideos,
-  getLocalPlaylist,
+  getLocalSubscriptionPlaylistVideos,
   isLocalChannelRemovedError,
   isLocalPlaylistAlertError,
   localApiFetch,
-  parseLocalChannelShorts,
-  parseLocalPlaylistVideos
+  parseLocalChannelShorts
 } from './api/local'
 import { parseInRequestLanguage } from './youtube-text'
 import {
@@ -59,7 +58,9 @@ import {
 } from './subscription-entries'
 import { mapConcurrently } from './concurrent-map'
 import { waitUnlessAborted } from './abortable'
+import { waitForPageGestures } from './pageGestures'
 import { waitForPlaybackStartup } from './playbackStartup'
+import { runBackgroundJob } from './background-jobs'
 import { includeAutomaticDownloadChannels, startAutomaticDownloadsForChannel } from './automaticDownloads'
 import { includeNotificationChannels, reportSubscriptionUploads } from './uploadNotifications'
 import { extractAssignedJsonObject } from './assigned-json'
@@ -137,7 +138,9 @@ let cancelCount = 0
 
 const SUBSCRIPTION_FETCH_BATCH_SIZE = 80
 const SUBSCRIPTION_FETCH_BATCH_DELAY_MS = 2000
-const SUBSCRIPTION_FETCH_CONCURRENCY = 8
+// Mobile WebViews deliver native HTTP responses over the UI thread; fewer
+// concurrent fetches keep touch input and tab animations smooth.
+const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_CAPACITOR ? 4 : 8
 const RSS_ENRICHMENT_CONCURRENCY = 3
 const RSS_ENRICHMENT_TIMEOUT_MS = 15_000
 const COLLABORATION_CHECK_CONCURRENCY = 2
@@ -163,7 +166,10 @@ const youTubeFeedsPausedError = new Error('YouTube feeds are paused')
 async function fetchYouTubeFeed(query, init = { signal: activeRefresh?.controller.signal }) {
   if (Date.now() < youTubeFeedsPausedUntil) return null
 
-  const response = await localApiFetch(`https://www.youtube.com/feeds/videos.xml?${query}`, init)
+  const response = await localApiFetch(
+    `https://www.youtube.com/feeds/videos.xml?${query}`,
+    process.env.IS_CAPACITOR ? { ...init, rawText: true } : init
+  )
   // Playlist feeds of tabs a channel doesn't have are missing, while every
   // channel has a channel feed.
   const outageFailure = response.status >= 500 || (response.status === 404 && query.startsWith('channel_id='))
@@ -626,6 +632,7 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
     SUBSCRIPTION_FETCH_CONCURRENCY,
     async channel => {
       await waitForPlaybackStartup(signal)
+      await waitForPageGestures(signal)
 
       // After a cancellation or failure, channels that haven't started yet are
       // skipped. After a cancellation, the ones in flight still finish and are cached.
@@ -711,7 +718,10 @@ function getChannelUploads(channelId) {
 
   const promise = (async () => {
     const response = await fetchYouTubeFeed(`channel_id=${channelId}`)
-    return response?.status === 200 ? parseSubscriptionRss(await response.text(), channelId).videos : null
+    if (response?.status !== 200) return null
+    const text = await response.text()
+    const parsed = await parseRssFeedOffThread(text, channelId)
+    return parsed.videos
   })().catch(() => null)
 
   if (shared) {
@@ -1160,6 +1170,18 @@ export function enrichSubscriptionRssEntries(entries) {
     entry.isRSS && entry.isUpcoming == null ? enrichRssVideoIfNeeded(entry) : entry)
 }
 
+async function parseRssFeedOffThread(rssString, channelId) {
+  if (process.env.IS_ELECTRON) {
+    return await window.ftElectron.subscriptionAutoRefresh.processFeed({ format: 'rss', text: rssString, channelId })
+      .catch(() => parseSubscriptionRss(rssString, channelId))
+  }
+  if (process.env.IS_CAPACITOR) {
+    return await runBackgroundJob('processSubscriptionFeed', { format: 'rss', text: rssString, channelId })
+      .catch(() => parseSubscriptionRss(rssString, channelId))
+  }
+  return parseSubscriptionRss(rssString, channelId)
+}
+
 /**
  * @param {string} rssString
  * @param {string} channelId
@@ -1171,7 +1193,10 @@ export async function parseYouTubeRSSFeed(rssString, channelId) {
   const { name: channelName, videos } = process.env.IS_ELECTRON
     ? await window.ftElectron.subscriptionAutoRefresh.processFeed({ format: 'rss', text: rssString, channelId })
         .catch(() => parseSubscriptionRss(rssString, channelId))
-    : parseSubscriptionRss(rssString, channelId)
+    : process.env.IS_CAPACITOR
+      ? await runBackgroundJob('processSubscriptionFeed', { format: 'rss', text: rssString, channelId })
+          .catch(() => parseSubscriptionRss(rssString, channelId))
+      : parseSubscriptionRss(rssString, channelId)
 
   return {
     name: channelName,
@@ -1301,6 +1326,7 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
 
       if (videos != null) {
         activeRefresh.errors.delete(channel.id)
+        await waitForPageGestures(activeRefresh.controller.signal)
         const previousCache = store.getters.getVideoCache[channel.id]
         // New entries are recognized by their position before cached ones,
         // so the collaborations that follow the uploads are left out
@@ -1406,6 +1432,7 @@ async function refreshSubscriptionShortsFromRemoteUnlocked({
 
       if (videos != null) {
         activeRefresh.errors.delete(channel.id)
+        await waitForPageGestures(activeRefresh.controller.signal)
         const previousCache = store.getters.getShortsCache[channel.id]
         videos = reconcileFetchedSubscriptionEntries(
           videos,
@@ -1509,6 +1536,7 @@ async function refreshSubscriptionLiveFromRemoteUnlocked({
 
       if (videos != null) {
         activeRefresh.errors.delete(channel.id)
+        await waitForPageGestures(activeRefresh.controller.signal)
         const previousCache = store.getters.getLiveCache[channel.id]
         videos = reconcileFetchedSubscriptionEntries(
           videos,
@@ -1615,6 +1643,7 @@ async function refreshSubscriptionPostsFromRemoteUnlocked({
 
       if (posts === null) return
       activeRefresh.errors.delete(channel.id)
+      await waitForPageGestures(activeRefresh.controller.signal)
       const previousCache = store.getters.getPostsCache[channel.id]
       posts = reconcileFetchedSubscriptionEntries(
         posts,
@@ -1931,8 +1960,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
         }
         if (!channelPage.has_shorts) return { videos: [] }
         try {
-          const playlist = await getLocalPlaylist(playlistId, activeRefresh?.controller.signal)
-          const videos = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items, channel.id))
+          const videos = await getLocalSubscriptionPlaylistVideos(playlistId, channel.id, activeRefresh?.controller.signal)
           videos.forEach(video => {
             video.isShort = true
             // Shorts playlist entries can omit the channel byline.
@@ -2034,8 +2062,7 @@ async function fillLocalShortDates(videos, channelId, newOnly = false) {
 
 async function getLocalShortThumbnailEntries(playlistId) {
   try {
-    const playlist = await getLocalPlaylist(playlistId, activeRefresh?.controller.signal)
-    return parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
+    return await getLocalSubscriptionPlaylistVideos(playlistId, undefined, activeRefresh?.controller.signal)
   } catch (error) {
     console.warn(`Failed to load selected Shorts thumbnails for ${playlistId}`, error)
     return []

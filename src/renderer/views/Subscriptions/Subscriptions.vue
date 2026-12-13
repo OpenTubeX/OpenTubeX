@@ -468,6 +468,7 @@ import {
   setPlatformFeedFilter
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
+import { holdPageGesture } from '../../helpers/pageGestures'
 
 /** The code of the feeds that load it when they first show, by tab */
 const TAB_COMPONENT_LOADERS = {
@@ -1136,15 +1137,22 @@ function changeTab(tab) {
   // Give the selected label and indicator one paint before mounting the feed.
   // The panel follows on the next painted frame instead of waiting for the
   // indicator's 200ms transition.
+  const releasePageGesture = holdPageGesture()
   nextTick(async () => {
-    await nextAnimationFrame()
-    await nextAnimationFrame()
+    try {
+      await nextAnimationFrame()
+      await nextAnimationFrame()
 
-    if (sequence !== tabChangeSequence || !isMounted) {
-      return
+      if (sequence !== tabChangeSequence || !isMounted) {
+        return
+      }
+
+      currentTab.value = target
+      await nextTick()
+      await nextAnimationFrame()
+    } finally {
+      releasePageGesture()
     }
-
-    currentTab.value = target
   })
 }
 

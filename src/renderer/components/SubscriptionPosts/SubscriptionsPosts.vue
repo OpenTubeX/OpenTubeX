@@ -115,7 +115,12 @@ const postCacheForAllActiveProfileChannelsPresent = computed(() => {
   })
 })
 
-const lastPostsRefreshTimestamp = computed(() => {
+const isPostsRefreshOrImportActive = computed(() => (
+  (store.getters.getSubscriptionFeedRefreshInProgress && store.getters.getSubscriptionFeedRefreshTab === 'posts') ||
+  store.getters.getSubscriptionFeedImportTab === 'posts'
+))
+
+const lastPostsRefreshTimestamp = computed((previous) => {
   // A feed without channels has nothing that could be updated, even though
   // refreshing it completes
   if (activeSubscriptionList.value.length === 0) {
@@ -127,6 +132,11 @@ const lastPostsRefreshTimestamp = computed(() => {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
     const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionPostsLastRefreshTimestamp ?? 0)
     return getRelativeTimeFromDate(timestamp, true, true, now.value)
+  }
+
+  // Avoid scanning every channel's cache entry on every channel update during a refresh.
+  if (isPostsRefreshOrImportActive.value && previous !== undefined) {
+    return previous
   }
 
   if (

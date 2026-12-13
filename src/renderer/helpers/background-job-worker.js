@@ -18,7 +18,8 @@ self.addEventListener('message', async ({ data }) => {
     // it only when a cold player needs parsing, without adding another copy to
     // the worker. Development and web builds bundle youtubei.js and do not emit
     // it, so the operation imports its own copy there.
-    if (process.env.IS_ELECTRON && process.env.NODE_ENV !== 'development' && data.operation === 'extractPlayer' && !self.OpenTubeXYouTube) {
+    if (process.env.IS_ELECTRON && process.env.NODE_ENV !== 'development' &&
+        (data.operation === 'extractPlayer' || data.operation === 'processSubscriptionFeed') && !self.OpenTubeXYouTube) {
       self.importScripts(new URL('./youtubei.js', self.location.href).href)
     }
     const result = await executeBackgroundJob(data.operation, input)

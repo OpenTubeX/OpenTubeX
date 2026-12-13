@@ -14,6 +14,7 @@ import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/andr
 import { markFeedNotificationsRead } from '../../helpers/notificationHistory'
 import { mergeSubscriptionCollaborations } from '../../helpers/subscriptionCollaborationChecks'
 import { saveIndexedFeedEntries } from '../../helpers/channelIndex'
+import { afterPageGestures } from '../../helpers/pageGestures'
 import { isSeenMarksState } from '../../../seenMarks'
 
 /**
@@ -248,15 +249,45 @@ async function writeVideoCache({ commit, state, rootGetters }, { channelId, vide
 
 let fullSubscriptionCacheLoadPromise = null
 let snapshotSaveTimer = null
+let snapshotSaveIdleId = null
+let snapshotSavePending = false
 // Clearing the cache holds snapshot saves, which would restore the cleared feeds.
 let snapshotSavesHeld = 0
 
+function cancelPendingSnapshotSave() {
+  if (snapshotSaveTimer !== null) {
+    clearTimeout(snapshotSaveTimer)
+    snapshotSaveTimer = null
+  }
+  if (snapshotSaveIdleId !== null) {
+    if (typeof globalThis.cancelIdleCallback === 'function') globalThis.cancelIdleCallback(snapshotSaveIdleId)
+    else clearTimeout(snapshotSaveIdleId)
+    snapshotSaveIdleId = null
+  }
+}
+
+function isSubscriptionRefreshOrImportActive(state) {
+  return state.subscriptionFeedRefreshInProgress || state.subscriptionFeedImportTab !== null
+}
+
 function scheduleStartupSnapshotSave(state) {
   if (typeof DBSubscriptionCacheHandlers.saveStartupSnapshot !== 'function' || state.subscriptionCachePartial || snapshotSavesHeld > 0) return
-  clearTimeout(snapshotSaveTimer)
-  snapshotSaveTimer = setTimeout(() => {
-    snapshotSaveTimer = null
+  // Rebuilding and serializing the full-cache startup snapshot mid-refresh
+  // stalls gestures and tab navigation; save it once the refresh/import ends.
+  if (isSubscriptionRefreshOrImportActive(state)) {
+    snapshotSavePending = true
+    cancelPendingSnapshotSave()
+    return
+  }
+  snapshotSavePending = false
+  cancelPendingSnapshotSave()
+  const runSave = () => {
+    snapshotSaveIdleId = null
     if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+    if (isSubscriptionRefreshOrImportActive(state)) {
+      snapshotSavePending = true
+      return
+    }
     const records = []
     const ids = new Set([
       ...Object.keys(toRaw(state.videoCache)),
@@ -295,6 +326,24 @@ function scheduleStartupSnapshotSave(state) {
     }
     DBSubscriptionCacheHandlers.saveStartupSnapshot(records).catch(error => {
       console.error('Failed to save subscription startup snapshot:', error)
+    })
+  }
+  snapshotSaveTimer = setTimeout(() => {
+    snapshotSaveTimer = null
+    if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+    if (isSubscriptionRefreshOrImportActive(state)) {
+      snapshotSavePending = true
+      return
+    }
+    afterPageGestures(() => {
+      if (state.subscriptionCachePartial || snapshotSavesHeld > 0) return
+      if (isSubscriptionRefreshOrImportActive(state)) {
+        snapshotSavePending = true
+        return
+      }
+      snapshotSaveIdleId = typeof globalThis.requestIdleCallback === 'function'
+        ? globalThis.requestIdleCallback(runSave, { timeout: 2000 })
+        : setTimeout(runSave, 0)
     })
   }, 1500)
 }
@@ -803,10 +852,8 @@ const actions = {
   },
 
   async clearSubscriptionsCache({ commit }) {
-    if (snapshotSaveTimer !== null) {
-      clearTimeout(snapshotSaveTimer)
-      snapshotSaveTimer = null
-    }
+    cancelPendingSnapshotSave()
+    snapshotSavePending = false
     snapshotSavesHeld++
     try {
       await forgetAndroidSubscriptionRefreshFingerprints()
@@ -956,6 +1003,9 @@ const mutations = {
   },
   setSubscriptionFeedRefreshInProgress(state, payload) {
     state.subscriptionFeedRefreshInProgress = payload
+    if (!payload && snapshotSavePending && !isSubscriptionRefreshOrImportActive(state)) {
+      scheduleStartupSnapshotSave(state)
+    }
   },
   setSubscriptionFeedRefreshTab(state, payload) {
     state.subscriptionFeedRefreshTab = payload
@@ -965,6 +1015,9 @@ const mutations = {
   },
   setSubscriptionFeedImportTab(state, payload) {
     state.subscriptionFeedImportTab = payload
+    if (payload === null && snapshotSavePending && !isSubscriptionRefreshOrImportActive(state)) {
+      scheduleStartupSnapshotSave(state)
+    }
   },
   setSubscriptionFeedLastRefreshTimestamp(state, payload) {
     state.subscriptionFeedLastRefreshTimestamp = payload

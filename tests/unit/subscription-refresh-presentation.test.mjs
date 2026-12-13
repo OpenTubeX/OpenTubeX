@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue'
 import { getSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-channels.js'
+import { holdPageGesture, waitForPageGestures } from '../../src/renderer/helpers/pageGestures.js'
 
 const source = (await readFile(new URL('../../src/renderer/composables/useSubscriptionChannelUpdates.js', import.meta.url), 'utf8'))
   .replace(/^import .*\n/gm, '').replace(/^export /gm, '')
@@ -13,6 +14,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
   const state = reactive({
     getSubscriptionFeedRefreshInProgress: true,
     getSubscriptionFeedRefreshTab: feed,
+    getSubscriptionFeedImportTab: null,
     getActiveProfile: { subscriptions: Array.from({ length: channelCount }, (_, index) => ({ id: `UC${index}` })) }
   })
   const visibility = reactive({ value: presented })
@@ -206,4 +208,58 @@ test('a tab swipe holds back publications until it has settled, then publishes t
     await app.flush()
     assert.equal(app.updates, 2)
   } finally { app.scope.stop() }
+})
+
+test('closed-app background result imports batch channel updates like large refreshes', async () => {
+  const app = setup(40)
+  try {
+    app.state.getSubscriptionFeedRefreshInProgress = false
+    app.state.getSubscriptionFeedRefreshTab = null
+    app.state.getSubscriptionFeedImportTab = 'videos'
+    await nextTick()
+
+    await app.channel()
+    assert.deepEqual(app.delays, [0])
+    await app.flush()
+    assert.equal(app.updates, 1)
+
+    app.advance(500)
+    await app.channel()
+    assert.deepEqual(app.delays, [1500])
+
+    app.state.getSubscriptionFeedImportTab = null
+    await nextTick()
+    assert.deepEqual(app.delays, [0])
+    await app.flush()
+    assert.equal(app.updates, 2)
+  } finally { app.scope.stop() }
+})
+
+test('waitForPageGestures pauses until active gestures release and respects abort signals', async () => {
+  await waitForPageGestures()
+
+  const releaseFirst = holdPageGesture()
+  const releaseSecond = holdPageGesture()
+  let settled = false
+  const waiting = waitForPageGestures().then(() => { settled = true })
+  await Promise.resolve()
+  assert.equal(settled, false)
+
+  releaseFirst()
+  await Promise.resolve()
+  assert.equal(settled, false)
+
+  const controller = new AbortController()
+  let abortedResolved = false
+  const abortedWait = waitForPageGestures(controller.signal).then(() => { abortedResolved = true })
+  await Promise.resolve()
+  assert.equal(abortedResolved, false)
+  controller.abort()
+  await abortedWait
+  assert.equal(abortedResolved, true)
+  assert.equal(settled, false)
+
+  releaseSecond()
+  await waiting
+  assert.equal(settled, true)
 })

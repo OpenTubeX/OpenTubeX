@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { createSubscriptionBackgroundScheduler } from './subscriptionBackgroundScheduler'
 import { isUnresolvedRssEntry, parseAndEnrichBackgroundFeed } from '../renderer/helpers/api/background-feed-parser'
 import { fetchBackgroundSubscriptionChannel } from '../subscriptionBackgroundRequests'
-import { processSubscriptionFeed } from './subscriptionFeedProcessing.js'
+import { processSubscriptionFeed } from '../subscriptionFeedProcessing.js'
 import { normalizeUploadEntries } from '../newUploadNotifications.js'
 import { matchesClosedAppThumbnailRule } from '../renderer/helpers/automaticDownloadRules.js'
 
