@@ -131,6 +131,7 @@ const peerTubeSearchServerInvalid = computed(() =>
 
 /** The server the latest running save writes, or null when none runs */
 let pendingPeerTubeSearchServer = null
+let peerTubeSearchServerSaves = 0
 
 // Shows a server that another window or a synced device saved. While this
 // field saves, the field already shows its server or newer text.
@@ -152,8 +153,10 @@ function savePeerTubeSearchServer() {
   // before it finishes still saves
   if (server === (pendingPeerTubeSearchServer ?? savedPeerTubeSearchServer.value)) return
   pendingPeerTubeSearchServer = server
+  // Counts saves, since a later save of the same server is still pending
+  const save = ++peerTubeSearchServerSaves
   store.dispatch('updatePeerTubeSearchServer', server).then((saved) => {
-    if (pendingPeerTubeSearchServer !== server) return
+    if (save !== peerTubeSearchServerSaves) return
     pendingPeerTubeSearchServer = null
     if (!saved && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
   })
