@@ -5948,7 +5948,8 @@ export default defineComponent({
         write = this.latestHistoryWrite
         await write?.catch(() => {})
       } while (write !== this.latestHistoryWrite)
-      if (this.isCurrentVideoLoad(loadGeneration, videoId) && this.historyEntryExists) {
+      // The trailer can replace a saved download whose history had started
+      if (this.isCurrentVideoLoad(loadGeneration, videoId) && this.historyEntryExists && !this.isPaidTrailer) {
         this.addToHistory(this.historyEntry.watchProgress)
       }
     },
@@ -6026,6 +6027,9 @@ export default defineComponent({
      * @param {number} [chosenSeconds] where the viewer seeked to
      */
     engageHistory(chosenSeconds) {
+      // A paid video's trailer stays out of its history, and a saved download
+      // that plays again afterwards engages it then
+      if (this.isPaidTrailer) return
       this.historyEngaged = true
       // A seek before the player has loaded still decides the first write
       if (chosenSeconds !== undefined) this.historyChosenSeconds = chosenSeconds
