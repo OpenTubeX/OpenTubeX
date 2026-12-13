@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { toRaw } from 'vue'
 import { ensureSubscriptionFeedEntryState, keepCachedSubscriptionCollaborations } from '../../src/renderer/helpers/subscription-entries.js'
 import { mergeSubscriptionCollaborations, selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
@@ -10,11 +9,10 @@ import * as seenData from '../../src/subscriptionSeenVideos.js'
 import * as feedState from '../../src/subscriptionFeedState.js'
 import { applySubscriptionSeenVideosToCache, applySubscriptionSeenPostsToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { DBActions } from '../../src/constants.js'
-import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 // The handlers module imports the platform datastore singleton through a bundler alias.
-// Run the actual cache class with an isolated real NeDB for each interleaving.
+// Run the actual cache class with an isolated datastore for each interleaving.
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const start = source.indexOf('class SubscriptionCache {')
 const cacheSource = source.slice(start, source.indexOf('\nclass ', start + 1))
@@ -29,7 +27,7 @@ for (const [tab, field, cacheKey, update, mark] of [
   ['posts', 'communityPosts', 'postsCache', 'updateCommunityPostsByChannelId', 'markSubscriptionPostAsSeen'],
 ]) {
   test(`marking ${tab} seen tolerates a malformed persisted feed`, async () => {
-    const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
     const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
     const idKey = tab === 'posts' ? 'postId' : 'videoId'
     for (const malformed of [{}, 'invalid', 1, true]) {
@@ -44,7 +42,7 @@ for (const [tab, field, cacheKey, update, mark] of [
   })
   for (const bulk of [false, true]) {
     test(`${bulk ? 'bulk' : 'individual'} seen action survives a concurrent ${tab} refresh and sync`, async () => {
-      const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+      const db = { subscriptionCache: memoryDatastore('subscription-cache') }
       const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...seenData, ...feedState })
       const idKey = tab === 'posts' ? 'postId' : 'videoId'
       const entriesKey = tab === 'posts' ? 'posts' : 'videos'
@@ -134,7 +132,7 @@ for (const idKey of ['videoId', 'postId']) {
 }
 
 test('duplicate and absent seen marks do not rewrite the persisted feed', async () => {
-  const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
   const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
   const entry = { videoId: 'seen', isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [entry], new Date(1000))
@@ -147,7 +145,7 @@ test('duplicate and absent seen marks do not rewrite the persisted feed', async 
 })
 
 test('a stale members-only seen action leaves a newly public upload new', async () => {
-  const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
   const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
   const privateVideo = { videoId: 'video', isMembersOnly: true, isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [privateVideo], new Date(1000))
@@ -161,7 +159,7 @@ test('a stale members-only seen action leaves a newly public upload new', async 
 
 for (const enrichmentFirst of [false, true]) {
   test(`Shorts refresh preserves new entries when enrichment starts ${enrichmentFirst ? 'first' : 'second'}`, async () => {
-    const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
     const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
     await Cache.updateShortsByChannelId('channel', [{ videoId: 'old', title: 'Old title' }], new Date(1000))
 
@@ -173,7 +171,7 @@ for (const enrichmentFirst of [false, true]) {
       { videoId: 'old', title: 'Enriched title', viewCount: 2000 },
     ])
     const first = enrichmentFirst ? enrich() : refresh()
-    // Let the first read enter NeDB's queue before starting the other writer.
+    // Let the first read enter the datastore's queue before starting the other writer.
     await Promise.resolve()
     await Promise.resolve()
     await Promise.resolve()
@@ -188,7 +186,7 @@ for (const enrichmentFirst of [false, true]) {
 
 for (const delayDatabaseReply of [false, true]) {
   test(`a premiere update cannot overwrite a full refresh when its database ${delayDatabaseReply ? 'reply' : 'write'} arrives late`, async () => {
-    const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
     const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
     const cachedVideos = [{ videoId: 'premiere', viewCount: 1000, isNewInSubscriptionFeed: false }]
     await Cache.updateVideosByChannelId('channel', cachedVideos, new Date(1000))
@@ -209,7 +207,7 @@ for (const delayDatabaseReply of [false, true]) {
             return Cache.updateVideosByChannelId(channelId, videos, timestamp)
           }
           // Model an IPC acknowledgement delayed until after a newer refresh,
-          // and the inverse order where the old write itself reaches NeDB late.
+          // and the inverse order where the old write itself reaches the datastore late.
           if (delayDatabaseReply) {
             const result = await Cache.updateVideosByChannelId(channelId, videos, timestamp)
             signalWaiting()
@@ -256,7 +254,7 @@ for (const delayDatabaseReply of [false, true]) {
 }
 
 test('a collaboration check is stored with its time, survives uploads writes from this and other windows, and stays scheduled after a reload', async () => {
-  const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
   const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
   const upload = { videoId: 'upload', isNewInSubscriptionFeed: false }
   await Cache.updateVideosByChannelId('channel', [upload], new Date(1000))
@@ -428,14 +426,15 @@ test('a failed closed-app fingerprint reset keeps the cache so clearing it can b
 })
 
 test('a refresh stores many channel feeds in one transaction and keeps their other feeds', async () => {
-  const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
   const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
   await Cache.updateShortsByChannelId('a', [{ videoId: 'short' }], new Date(1000))
   await Cache.updateVideosByChannelId('b', [{ videoId: 'newer' }], new Date(3000))
   const replaced = []
-  db.subscriptionCache.replaceManyAsync = async docs => {
+  const replaceMany = db.subscriptionCache.replaceManyAsync.bind(db.subscriptionCache)
+  db.subscriptionCache.replaceManyAsync = docs => {
     replaced.push(docs.map(doc => doc._id))
-    for (const doc of docs) await db.subscriptionCache.updateAsync({ _id: doc._id }, doc, { upsert: true })
+    return replaceMany(docs)
   }
   const applied = await Cache.updateFeeds([
     { channelId: 'a', field: 'videos', entries: [{ videoId: 'a1' }], timestamp: new Date(2000) },
@@ -519,7 +518,7 @@ test('cache requests keep their order around batched feed writes', async () => {
 })
 
 test('the cache loads from each channel\'s stored JSON text, including dates saved by older versions', async t => {
-  const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:') })
+  const store = memoryDatastore('subscription-cache')
   t.after(() => store.driver.close())
   await store.insertAsync([
     { _id: 'legacy', videos: [{ videoId: 'a', title: 'Mentions "$$date" in text' }], videosTimestamp: new Date(1000) },
@@ -542,15 +541,16 @@ test('the cache loads from each channel\'s stored JSON text, including dates sav
 })
 
 test('marking many channel feeds seen is one write', async () => {
-  const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+  const db = { subscriptionCache: memoryDatastore('subscription-cache') }
   const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
   for (const channelId of ['a', 'b', 'c']) {
     await Cache.updateVideosByChannelId(channelId, [{ videoId: `${channelId}-video`, isNewInSubscriptionFeed: true }], new Date(1000))
   }
   const replaced = []
-  db.subscriptionCache.replaceManyAsync = async docs => {
+  const replaceMany = db.subscriptionCache.replaceManyAsync.bind(db.subscriptionCache)
+  db.subscriptionCache.replaceManyAsync = docs => {
     replaced.push(docs.map(doc => doc._id))
-    for (const doc of docs) await db.subscriptionCache.updateAsync({ _id: doc._id }, doc, { upsert: true })
+    return replaceMany(docs)
   }
   await Cache.markEntriesAsSeenMany([
     { channelId: 'a', tab: 'videos', entries: [{ videoId: 'a-video', isNewInSubscriptionFeed: false }] },
@@ -564,7 +564,7 @@ test('marking many channel feeds seen is one write', async () => {
 
 for (const deletion of ['deleteAll', 'deleteMultipleChannels']) {
   test(`${deletion} during a refresh is not undone by the refresh write`, async () => {
-    const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+    const db = { subscriptionCache: memoryDatastore('subscription-cache') }
     const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
     await Cache.updateFeeds([
       { channelId: 'channel', field: 'videos', entries: [{ videoId: 'old' }], timestamp: new Date(1000) },

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { capHistoryDescription, HISTORY_DESCRIPTION_MAX_LENGTH, migrateLegacyHistoryRecord } from '../../src/history.js'
 import * as seenVideos from '../../src/subscriptionSeenVideos.js'
 import * as seenMarks from '../../src/seenMarks.js'
@@ -10,13 +9,14 @@ import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.j
 import * as secretSettings from '../../src/datastores/secretSettings.js'
 import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 
 async function fixture(marks = []) {
   const db = {
-    settings: new Datastore({ inMemoryOnly: true }),
-    history: new Datastore({ inMemoryOnly: true }),
+    settings: memoryDatastore('settings'),
+    history: memoryDatastore('history'),
   }
   await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(marks) })
   await db.history.insertAsync({ videoId: 'video', isWatched: false, watchProgress: 12, timeWatched: 1 })
@@ -46,13 +46,11 @@ for (const marks of [[], [{ videoId: 'video', seenAt: 1000, unseenAt: 1000 }]]) 
       await delay([{ update }])
       return original(query, update, options)
     }
-    // SQLite writes them in batches
-    const originalMany = db.history.updateManyAsync?.bind(db.history)
-    if (originalMany) {
-      db.history.updateManyAsync = async updates => {
-        await delay(updates)
-        return originalMany(updates)
-      }
+    // and in batches
+    const originalMany = db.history.updateManyAsync.bind(db.history)
+    db.history.updateManyAsync = async updates => {
+      await delay(updates)
+      return originalMany(updates)
     }
     const watched = History.updateSubscriptionState({
       records: [{

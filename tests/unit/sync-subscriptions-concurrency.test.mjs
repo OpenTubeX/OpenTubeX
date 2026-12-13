@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { toRaw } from 'vue'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import * as errors from '../../src/renderer/helpers/sync-server-errors.js'
 import * as profileSync from '../../src/renderer/helpers/profile-sync.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const withoutImports = source => source.replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
 const syncSource = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
@@ -24,7 +24,7 @@ const channel = id => ({ id, name: `Channel ${id}`, thumbnail: `https://yt3.goog
 
 // Runs the real profile store module on the real profile datastore handlers.
 async function fixture(subscriptions, secondSubscriptions = []) {
-  const db = { profiles: new Datastore({ inMemoryOnly: true }) }
+  const db = { profiles: memoryDatastore('profiles') }
   await db.profiles.insertAsync([
     { _id: MAIN_PROFILE_ID, name: 'All Channels', subscriptions },
     { _id: 'second', name: 'Second', subscriptions: secondSubscriptions },

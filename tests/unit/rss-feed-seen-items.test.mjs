@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
 import * as secretSettings from '../../src/datastores/secretSettings.js'
 import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import * as rssSeenItems from '../../src/renderer/helpers/rssFeedSeenItems.js'
 import * as seenMarks from '../../src/seenMarks.js'
 import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/seenMarksState.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const {
   MAX_RSS_FEED_SEEN_ITEMS,
@@ -24,7 +24,7 @@ const {
 /** The settings database handlers of the main process, shared by all windows */
 async function settingsDatabase() {
   const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-  const db = { settings: new Datastore({ inMemoryOnly: true }) }
+  const db = { settings: memoryDatastore('settings') }
   const Settings = vm.runInNewContext(source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass History {')) +
     '\nSettings', { db, ...rssSeenItems, ...seenMarks, ...secretSettings, getSecretCipher, migrateStoredSettings })
   return { db, Settings }

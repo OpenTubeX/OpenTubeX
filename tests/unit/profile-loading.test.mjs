@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 
 import { DEFAULT_PROFILE_ICON } from '../../src/renderer/helpers/profileIcons.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/profiles.js', import.meta.url), 'utf8')
 const handlers = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
@@ -18,7 +18,7 @@ const mainProfile = {
 const secondProfile = { _id: 'second', name: 'Second', icon: { type: 'initial' }, subscriptions: [] }
 
 async function fixture(main = mainProfile) {
-  const db = { profiles: new Datastore({ inMemoryOnly: true }) }
+  const db = { profiles: memoryDatastore('profiles') }
   await db.profiles.insertAsync([main, secondProfile])
   const errors = []
   const globals = {

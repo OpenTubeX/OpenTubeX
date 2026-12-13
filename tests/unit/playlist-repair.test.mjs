@@ -2,19 +2,16 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { computed, reactive } from 'vue'
 import { applyPlaylistRepairUpdate, needsPlaylistRepair, playlistRepairPatch, playlistRepairRecords } from '../../src/playlistRepair.js'
 import { repairHistory } from '../../src/historyRepair.js'
-import { DATASTORE_OPTIONS } from '../../src/datastores/datastoreOptions.js'
-import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const video = { videoId: 'abcdefghijk', title: 'Imported title', author: '', authorId: '', published: 0, lengthSeconds: 0, playlistItemId: 'first', timeAdded: 10 }
 const metadata = { videoId: video.videoId, title: 'Fetched title', author: 'Channel', authorId: 'UCchannel', published: 100, lengthSeconds: 120, isLive: false, isUpcoming: false, description: 'Details' }
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-async function fixture(playlists = new Datastore({ inMemoryOnly: true })) {
-  const db = { playlists }
+async function fixture() {
+  const db = { playlists: memoryDatastore('playlists') }
   const Playlists = vm.runInNewContext(source.slice(source.indexOf('class Playlists {'), source.indexOf('\nclass SearchHistory {')) + '\nPlaylists', { db, playlistRepairPatch, console, PlaylistVideoAddResult: {} })
   await db.playlists.insertAsync({ _id: 'selected', playlistName: 'Takeout', description: 'Keep', protected: true, lastPlayedAt: 50, createdAt: 1, lastUpdatedAt: 2, videos: [video, { ...video, playlistItemId: 'duplicate', author: 'Existing channel' }] })
   await db.playlists.insertAsync({ _id: 'unselected', videos: [video] })
@@ -69,10 +66,8 @@ test('repairs every occurrence only in selected playlists and preserves playlist
   assert.deepEqual(await db.playlists.findOneAsync({ _id: 'unselected' }), unselected)
 })
 
-test('on SQLite, repairs rewrite only the matching entries of the selected playlists', async t => {
-  const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), ...DATASTORE_OPTIONS.playlists })
-  t.after(() => store.driver.close())
-  const { db, Playlists } = await fixture(store)
+test('repairs rewrite only the matching entries of the selected playlists', async () => {
+  const { db, Playlists } = await fixture()
   const other = { videoId: 'otherVideo1', title: 'Other', author: '', authorId: '', playlistItemId: 'other' }
   await db.playlists.updateAsync({ _id: 'selected' }, { $push: { videos: other } })
   const unselected = await db.playlists.findOneAsync({ _id: 'unselected' })
@@ -89,17 +84,17 @@ test('on SQLite, repairs rewrite only the matching entries of the selected playl
   assert.equal(await db.playlists.findOneAsync({ _id: 'missing' }), null)
 })
 
-test('re-reads after concurrent removal and does not resurrect a removed entry', async () => {
+test('repairs the entries saved when it writes and does not resurrect a removed entry', async () => {
   const { db, Playlists } = await fixture()
-  const update = db.playlists.updateAsync.bind(db.playlists)
+  const patchMembers = db.playlists.patchMembersAsync.bind(db.playlists)
   let intercepted = false
-  db.playlists.updateAsync = async (query, changes, options) => {
-    if (!intercepted && query.$where) {
+  db.playlists.patchMembersAsync = async (...args) => {
+    if (!intercepted) {
       intercepted = true
-      await update({ _id: 'selected' }, { $pull: { videos: { playlistItemId: 'first' } } })
-      await update({ _id: 'selected' }, { $set: { playlistName: 'Renamed' } })
+      await db.playlists.updateAsync({ _id: 'selected' }, { $pull: { videos: { playlistItemId: 'first' } } })
+      await db.playlists.updateAsync({ _id: 'selected' }, { $set: { playlistName: 'Renamed' } })
     }
-    return update(query, changes, options)
+    return patchMembers(...args)
   }
   await Playlists.repairMetadata({ playlistIds: ['selected'], metadata: [metadata] })
   const saved = await db.playlists.findOneAsync({ _id: 'selected' })
@@ -157,10 +152,10 @@ test('replaces Takeout video-ID title placeholders even when other metadata is c
 
 test('a partial save failure counts the shared video as failed while keeping successful repairs', async () => {
   const { db, Playlists } = await fixture()
-  const update = db.playlists.updateAsync.bind(db.playlists)
-  db.playlists.updateAsync = (query, changes, options) => {
-    if (query._id === 'selected') throw new Error('Write failed')
-    return update(query, changes, options)
+  const patchMembers = db.playlists.patchMembersAsync.bind(db.playlists)
+  db.playlists.patchMembersAsync = (_id, ...args) => {
+    if (_id === 'selected') return Promise.reject(new Error('Write failed'))
+    return patchMembers(_id, ...args)
   }
   const result = await Playlists.repairMetadata({ playlistIds: ['selected', 'unselected'], metadata: [metadata] })
   assert.equal(result.repaired, 0)

@@ -5,7 +5,6 @@ import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { toRaw } from 'vue'
 import * as seenSync from '../../src/renderer/helpers/subscription-seen-videos.js'
 import * as seenData from '../../src/subscriptionSeenVideos.js'
@@ -16,6 +15,7 @@ import * as feedState from '../../src/subscriptionFeedState.js'
 import * as historyHelpers from '../../src/history.js'
 import { EncryptedSyncAdapter, createEmptySyncDocument } from '../../src/renderer/helpers/sync-server-privacy.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/subscription-cache.js', import.meta.url), 'utf8')
 const seenVideos = { ...seenSync, ...seenData, ...postData, ...seenMarks, ...seenState }
@@ -202,8 +202,8 @@ async function savedVideoMarks(db) {
 async function settingsFixture(history = []) {
   const baseSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
   const db = {
-    settings: new Datastore({ inMemoryOnly: true }),
-    history: new Datastore({ inMemoryOnly: true }),
+    settings: memoryDatastore('settings'),
+    history: memoryDatastore('history'),
   }
   if (history.length > 0) await db.history.insertAsync(history)
   const { Settings, History } = vm.runInNewContext(baseSource.slice(baseSource.indexOf('class Settings {'),

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import { createStore } from 'vuex'
 import { toRaw } from 'vue'
 import * as historyHelpers from '../../src/history.js'
@@ -17,6 +16,7 @@ import watchQueue, { persistWatchQueue } from '../../src/renderer/store/modules/
 import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
 import { trackLocalSyncDeletions } from '../../src/renderer/helpers/sync-deletions.js'
 import { scopedActions } from '../../src/renderer/helpers/dataScopeActions.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const sources = await Promise.all([
   'src/datastores/handlers/base.js',
@@ -35,7 +35,7 @@ function evaluate (source, dependencies, exports = '') {
 }
 
 function fixture () {
-  const db = Object.fromEntries(['history', 'settings', 'recommendations'].map(name => [name, new Datastore({ inMemoryOnly: true })]))
+  const db = Object.fromEntries(['history', 'settings', 'recommendations'].map(name => [name, memoryDatastore(name)]))
   const handlers = evaluate(sources[0], { db, createRecommendationStore, createSyncSnapshotStore, createIdQuery, ...historyHelpers, ...seenHelpers }, 'return { history: History, recommendations }')
   const history = evaluate(sources[1], { DBHistoryHandlers: handlers.history, toRaw, ...historyHelpers, ...externalMediaHistory, getDataScope: () => null, withDataScope: (_scope, operation) => operation() })
   const recommendations = evaluate(sources[2], { DBRecommendationHandlers: handlers.recommendations, getDataScope: () => null })

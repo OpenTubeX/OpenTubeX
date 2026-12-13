@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import * as playlistPreferences from '../../src/renderer/helpers/playlist-preferences-sync.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
 const handlers = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
@@ -21,7 +21,7 @@ function playlist(_id, playlistName, protectedValue = false) {
 }
 
 async function fixture(records, { settingsDelay = false, settingsError = null, scope, storage = new Map() } = {}) {
-  const db = { playlists: new Datastore({ inMemoryOnly: true }) }
+  const db = { playlists: memoryDatastore('playlists') }
   await db.playlists.insertAsync(records)
   const DBPlaylistHandlers = vm.runInNewContext(
     handlers.slice(handlers.indexOf('class Playlists {'), handlers.indexOf('class SearchHistory {')) + '\nPlaylists', { db }

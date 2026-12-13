@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
-import Datastore from '@seald-io/nedb'
 
 import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
 import { DEFAULT_NAVIGATION_ITEMS } from '../../src/navigationItems.js'
@@ -14,6 +13,7 @@ import {
 } from '../../src/renderer/helpers/settings-migrations.js'
 import { migrateLegacySyncedSettings } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 test('migrates an enabled legacy subscription progress notification preference', () => {
   assert.deepEqual(migrateLegacySettings({ showSubscriptionRefreshToast: true }), {
@@ -126,7 +126,7 @@ test('drops the removed per-channel enable switches and the automatic saving the
 })
 
 test('turns off stored automatic saving that a disabled per-channel switch kept inactive', async () => {
-  const settings = new Datastore()
+  const settings = memoryDatastore('settings')
   await settings.insertAsync([
     { _id: 'rememberPlaybackSpeedPerChannel', value: false },
     { _id: 'autoUpdateChannelPlaybackSpeeds', value: true },
@@ -149,7 +149,7 @@ test('turns off stored automatic saving that a disabled per-channel switch kept 
 })
 
 test('skips string migrations for stored values of another type', async () => {
-  const settings = new Datastore()
+  const settings = memoryDatastore('settings')
   await settings.insertAsync([
     { _id: 'currentLocale', value: 123 },
     { _id: 'externalPlayerCustomArgs', value: null },
@@ -380,7 +380,7 @@ test('startup persists the new sync URL and retries after a failed write without
 })
 
 test('settings migrations read every legacy key in one query', async () => {
-  const settings = new Datastore()
+  const settings = memoryDatastore('settings')
   await settings.insertAsync([
     { _id: 'currentLocale', value: 'en_GB' },
     { _id: 'externalPlayerCustomArgs', value: '--a;--b' },
@@ -397,7 +397,7 @@ test('settings migrations read every legacy key in one query', async () => {
   await migrateStoredSettings(settings)
 
   assert.equal(reads, 1)
-  settings.findAsync = Datastore.prototype.findAsync
+  delete settings.findAsync
   const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
   assert.deepEqual(stored, {
     currentLocale: 'en-GB',
@@ -414,7 +414,7 @@ test('resets saved Quick Settings that still match the former defaults', async (
     'currentLocale', 'region']
   const customized = formerDefaults.slice(0, -1)
   for (const [value, expected] of [[formerDefaults, undefined], [customized, customized]]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync({ _id: 'quickSettings', value })
 
     await migrateStoredSettings(settings)
@@ -446,7 +446,7 @@ test('migrates the stored Hide Video Description switch to the Video description
       { videoDescriptionMode: 'expanded' },
     ],
   ]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync(initial)
 
     await migrateStoredSettings(settings)
@@ -486,7 +486,7 @@ test('migrates Hold to Double Playback Speed to the Hold to Speed Up multiplier'
       { holdPlaybackRateMultiplier: 3 },
     ],
   ]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync(initial)
 
     await migrateStoredSettings(settings)
@@ -501,7 +501,7 @@ test('migrates Hold to Double Playback Speed to the Hold to Speed Up multiplier'
 })
 
 test('keeps thumbnail previews disabled across upgrades and imports without opting into video playback', async () => {
-  const settings = new Datastore()
+  const settings = memoryDatastore('settings')
   const times = { showThumbnailPreviews: 10, 'profileSettings-636172/showThumbnailPreviews': 20 }
   await settings.insertAsync([
     { _id: 'showThumbnailPreviews', value: false },
@@ -538,7 +538,7 @@ test('migrates the Data Saver Thumbnails switch to its mode select', async () =>
       { thumbnailDataSaverMode: 'metered' },
     ],
   ]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync(initial)
 
     await migrateStoredSettings(settings)
@@ -568,7 +568,7 @@ test('migrates the Compact Tab Labels switch to the Navigation Bar Labels select
       { navigationBarLabels: 'active' },
     ],
   ]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync(initial)
 
     await migrateStoredSettings(settings)
@@ -608,7 +608,7 @@ test('migrates the former scroll player settings to the Keep the Player Visible 
       { keepPlayerVisibleOnScroll: true },
     ],
   ]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync(initial)
 
     await migrateStoredSettings(settings)
@@ -649,7 +649,7 @@ test('migrates the Limit Titles to Two Lines switch to the Title Lines select', 
       { titleLineLimit: 3, syncServerSettingUpdatedAt: { limitTitlesToTwoLines: 20, titleLineLimit: 30 } },
     ],
   ]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync(initial)
 
     await migrateStoredSettings(settings)
@@ -838,7 +838,7 @@ test('startup copies Auto Load Next Page to comments with its sync edit time', a
 })
 
 test('replaces the switches that turned settings on and off in stored settings', async () => {
-  const settings = new Datastore()
+  const settings = memoryDatastore('settings')
   await settings.insertAsync([
     { _id: 'hideHome', value: true },
     { _id: 'hidePopularVideos', value: false },
@@ -875,7 +875,7 @@ test('replaces the switches that turned settings on and off in stored settings',
 })
 
 test('turns off preloading and fixed tab widths whose switch was off, and Always Use Cookies covers every use', async () => {
-  const settings = new Datastore()
+  const settings = memoryDatastore('settings')
   await settings.insertAsync([
     { _id: 'enableBlockLists', value: false },
     { _id: 'blurBlockedItems', value: true },
@@ -975,7 +975,7 @@ test('migrates the Compact Mobile Mini Player switch to the mobile mini player c
       },
     ],
   ]) {
-    const settings = new Datastore()
+    const settings = memoryDatastore('settings')
     await settings.insertAsync(initial)
 
     await migrateStoredSettings(settings)
@@ -1032,7 +1032,7 @@ test('reads synced switches from older versions until a newer value is synced', 
 })
 
 test('replaces the switch for each choice with a list of the choices that were on', async () => {
-  const settings = new Datastore()
+  const settings = memoryDatastore('settings')
   await settings.insertAsync([
     { _id: 'showChromecastButton', value: true },
     { _id: 'showFcastButton', value: false },
