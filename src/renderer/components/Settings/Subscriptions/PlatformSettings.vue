@@ -70,8 +70,8 @@
           :input-attributes="{ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }"
           :value="peerTubeSearchServerText"
           setting-key="peerTubeSearchServer"
-          @input="updatePeerTubeSearchServer"
-          @change="showSavedPeerTubeSearchServer"
+          @input="value => peerTubeSearchServerText = value"
+          @change="savePeerTubeSearchServer"
         />
       </FtFlexBox>
     </FtAdvancedSettings>
@@ -79,7 +79,7 @@
 </template>
 
 <script setup>
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
@@ -123,7 +123,8 @@ const usesPeerTube = computed(() => isPlatformEnabled('peertube'))
 /** @type {import('vue').ComputedRef<string>} */
 const savedPeerTubeSearchServer = computed(() => store.getters.getPeerTubeSearchServer)
 // The field keeps what the user types, such as a whole address, and saves its
-// host. Once they are done, it shows the host.
+// host once they are done. Saving while they type would save every prefix,
+// and a finished save would replace text typed after it.
 const peerTubeSearchServerText = ref(savedPeerTubeSearchServer.value)
 const peerTubeSearchServerInvalid = computed(() =>
   peerTubeSearchServerText.value.trim() !== '' && peerTubeSearchServer(peerTubeSearchServerText.value) === null)
@@ -134,18 +135,19 @@ watch(savedPeerTubeSearchServer, (server) => {
 })
 
 /**
- * Saves the host of a valid address, and the default for an empty field.
- * @param {string} value
+ * Saves the host of a valid address, and the default for an empty field, and
+ * shows the host.
  */
-function updatePeerTubeSearchServer(value) {
-  peerTubeSearchServerText.value = value
-  const server = value.trim() === '' ? '' : peerTubeSearchServer(value)
-  if (server !== null && server !== savedPeerTubeSearchServer.value) store.dispatch('updatePeerTubeSearchServer', server)
+function savePeerTubeSearchServer() {
+  const text = peerTubeSearchServerText.value
+  const server = text.trim() === '' ? '' : peerTubeSearchServer(text)
+  if (server === null) return
+  peerTubeSearchServerText.value = server
+  if (server !== savedPeerTubeSearchServer.value) store.dispatch('updatePeerTubeSearchServer', server)
 }
 
-function showSavedPeerTubeSearchServer() {
-  if (!peerTubeSearchServerInvalid.value) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
-}
+// Closing Settings while typing removes the field without a change event
+onBeforeUnmount(savePeerTubeSearchServer)
 
 const autoRefreshInterval = computed(() => store.getters.getPlatformFeedAutoRefreshInterval)
 const autoRefreshIntervalNames = computed(() => getAutoRefreshIntervalNames(t))
