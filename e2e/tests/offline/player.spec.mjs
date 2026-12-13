@@ -1617,6 +1617,8 @@ test.describe('scroll mini player', () => {
     await video.evaluate(element => element.play())
     await scrollBelowPlayer(player)
     await expect(player).toHaveClass(/scrollMiniPlayer/)
+    // A tap during the dock animation would aim at where the player passes by.
+    await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
     await page.mouse.move(0, 0)
     const button = player.locator('.scrollMiniPlayPause')
     await expect(button).toHaveClass(/isHidden/, { timeout: 6000 })
