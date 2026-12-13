@@ -1094,7 +1094,7 @@ const VISIONOS_STREAMS_REUSE_MS = 10 * 60 * 1000
 const VISIONOS_STREAMS_CACHE_SIZE = 8
 
 /** @type {Map<string, { request: Promise<VisionOsStreams | null>, startedAt: number }>} */
-const visionOsStreamsCache = new Map()
+let visionOsStreamsCache = new Map()
 
 /**
  * @param {string} videoId
@@ -1120,7 +1120,8 @@ function rememberVisionOsStreams(videoId, request) {
  * @returns {Promise<VisionOsStreams | null>}
  */
 function getVisionOsStreams(videoId, previewSignal) {
-  const cached = visionOsStreamsCache.get(videoId)
+  const cache = visionOsStreamsCache
+  const cached = cache.get(videoId)
   if (cached && Date.now() - cached.startedAt < VISIONOS_STREAMS_REUSE_MS && isVisionOsStreamsEnabled()) {
     return cached.request
   }
@@ -1128,7 +1129,7 @@ function getVisionOsStreams(videoId, previewSignal) {
     // A click can cancel the hover. Share only completed previews with Watch.
     const preview = requestVisionOsStreams(videoId, undefined, previewSignal)
     preview.then(streams => {
-      if (streams && !previewSignal.aborted && visionOsStreamsCache.get(videoId) === cached) {
+      if (streams && !previewSignal.aborted && cache === visionOsStreamsCache && cache.get(videoId) === cached) {
         rememberVisionOsStreams(videoId, preview)
       }
     })
@@ -1313,7 +1314,8 @@ export function prefetchLocalVideoStreams(videoId, { warmConnection = true, star
 export function forgetLocalApiIpAddressState() {
   sessionStorage.removeItem('playerHtmlHomepageFallback')
   sessionStorage.removeItem(WATCH_NEXT_REFUSED_KEY)
-  visionOsStreamsCache.clear()
+  // Pending previews and refreshes must not refill the cache for the new IP.
+  visionOsStreamsCache = new Map()
   clearMediaPrefixCache()
   spareVisitorData = null
   lastWatchPageClient = null
@@ -1689,7 +1691,9 @@ async function refreshVisionOsVideoInfo(id, cpn) {
   clearMediaPrefixCache()
   // Before the request, so a video opened meanwhile takes the intent over
   setMediaIntent(id)
+  const cache = visionOsStreamsCache
   const streams = isVisionOsStreamsEnabled() ? await requestVisionOsStreams(id) : null
+  if (cache !== visionOsStreamsCache) return null
   const refreshed = streams && new YT.VideoInfo([{ data: streams.data }], streams.session.actions, cpn)
   if (!refreshed || !(refreshed.streaming_data?.expires > new Date())) {
     // The page reload that follows must not start again with the failed or expired streams

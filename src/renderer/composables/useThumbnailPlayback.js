@@ -111,6 +111,10 @@ export function useThumbnailPlayback() {
     const stopWatching = watch([
       enabled,
       () => getters.getThumbnailPreviewMode,
+      // Stop on policy changes, even when missing metadata hides a playback block.
+      () => playVideo && getters.getDailyLimitAction,
+      () => playVideo && getters.getDailyWatchTimeLimit,
+      () => playVideo && isShort !== false && getters.getDailyShortsLimit,
       () => getters.getWellbeingPlaybackBlock(isShort)?.kind,
       () => getters.getBackendPreference,
       () => getters.getApiServerUrl,

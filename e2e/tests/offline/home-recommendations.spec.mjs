@@ -294,7 +294,7 @@ test('only streams hovered videos after opt-in and drops stale requests across H
     const videoId = new URL(route.request().url()).pathname.split('/').pop()
     requests.push(videoId)
     // Keep the shelf's request pending while moving to a recommendation.
-    if (videoId === history[0].videoId) return
+    if (videoId === history[0].videoId && requests.length === 1) return
     return route.fulfill({
       json: {
         videoId,
@@ -325,6 +325,14 @@ test('only streams hovered videos after opt-in and drops stale requests across H
   await page.mouse.move(0, 0)
   await expect(player).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => window.$store.getters.getWellbeing.day.unrecordedSeconds)).toBeGreaterThan(0)
+
+  // The history record has no Shorts classification. A synced limit takes effect mid-preview.
+  await shelf.hover()
+  await expect(shelf.locator('video')).toBeVisible()
+  await page.evaluate(() => window.$store.commit('setDailyShortsLimit', 10))
+  await renderTurn(page)
+  expect(await shelf.locator('video').count()).toBe(0)
+  await page.evaluate(() => window.$store.commit('setDailyShortsLimit', 0))
 
   // The same preference applies outside Home, including results without animated previews.
   await page.locator(sel.searchInput).fill('linux')
