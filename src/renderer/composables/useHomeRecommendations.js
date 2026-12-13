@@ -33,16 +33,22 @@ function isHiddenMusic(video) {
 // Hidden videos neither appear nor teach the profile, so hiding music also
 // keeps the songs in the history from seeding more music.
 function isVisible(video) {
+  return isVisibleUnlessHidden(video) && !isHiddenVideo(video)
+}
+function isVisibleUnlessHidden(video) {
   return video != null && typeof video === 'object' && !isHiddenMusic(video) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,
       hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
       hiddenChannelNames: store.getters.getActiveChannelsHiddenNames,
-      hiddenVideoIds: store.getters.getActiveVideosHiddenIds,
       aiSlopChannels: store.getters.getAiSlopBlockedChannels,
       forbiddenTitles: store.getters.getActiveForbiddenTitles,
       membersOnlyChannelIds: store.getters.getMembersOnlyChannelIdSet,
     })
+}
+// Videos hidden from their menu, which a shown card keeps its place for, so showing it again restores it.
+function isHiddenVideo(video) {
+  return store.getters.getActiveVideosHiddenIds?.has(video.videoId) === true
 }
 
 // The learning inputs and the contexts that identify a cached feed depend only
@@ -179,11 +185,11 @@ export function useHomeRecommendations(visible) {
   const recommendations = computed(() => enabled.value && hasHistory.value ? visibleRanked.value : [])
 
   function isShown(video) {
-    return isShownUnlessSaved(video) && !isSavedHidden(video.videoId)
+    return isShownUnlessSaved(video) && !isSavedHidden(video.videoId) && !isHiddenVideo(video)
   }
   function isShownUnlessSaved(video) {
     const record = store.state.recommendations.recommendationRecords[video.videoId]
-    return isVisible(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId) &&
+    return isVisibleUnlessHidden(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId) &&
       !isSubscribedHidden(video)
   }
   async function makeProfile(isCancelled) {
@@ -221,8 +227,8 @@ export function useHomeRecommendations(visible) {
         : record]))
     }
     // Hidden or watched cards would otherwise take slots and diversity from the new ones.
-    // Saved cards stay in place without a slot or diversity share, so removing
-    // them from the playlist restores them.
+    // Saved cards and videos hidden from their menu stay in place without a
+    // slot or diversity share, so unsaving or showing them again restores them.
     kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
     const result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
       !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
@@ -452,8 +458,8 @@ export function useHomeRecommendations(visible) {
     initialized = false
     refresh()
   })
-  // Saving a shown video frees its slot, and unsaving one restores it in place.
-  // Subscribing to a shown channel while its videos are hidden frees its slots too.
+  // Saving or hiding a shown video frees its slot, and unsaving or showing it
+  // again restores it in place. Subscribing to a shown channel while its videos are hidden frees its slots too.
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.
   async function backfill() {
@@ -466,6 +472,7 @@ export function useHomeRecommendations(visible) {
     if (scope === 'favoritesAndWatchLater') return [scope, quickSavedIds.value]
     return [scope, scope === 'allPlaylists' ? store.getters.getPlaylistVideoCounts : null]
   }, ([scope], [previousScope]) => scope === previousScope ? backfill() : updateRanking(), { deep: 2 })
+  watch(() => store.getters.getActiveVideosHiddenIds, backfill)
   watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)

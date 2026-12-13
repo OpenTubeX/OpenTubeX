@@ -319,6 +319,31 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
   }
 })
 
+test('hiding a shown video fills its slot below, and showing it again restores it in place', async () => {
+  const { feed, getters, stop } = createFeed({
+    settings: { getActiveVideosHiddenIds: new Set() },
+    candidates: Array.from({ length: 30 }, (_, index) => ({ videoId: `video-${index}`, authorId: `channel-${index}` })),
+  })
+  const shownIds = () => feed.recommendations.value.map(video => video.videoId)
+  async function waitFor(condition) {
+    for (let index = 0; index < 100 && !condition(); index++) await new Promise(resolve => setTimeout(resolve, 1))
+    assert.ok(condition())
+  }
+  try {
+    await waitForFeed(feed)
+    const original = shownIds()
+    assert.equal(original.length, 24)
+    getters.getActiveVideosHiddenIds = new Set(['video-3'])
+    await waitFor(() => shownIds().length === 24)
+    assert.deepEqual(shownIds(), [...original.filter(id => id !== 'video-3'), 'video-24'])
+    getters.getActiveVideosHiddenIds = new Set()
+    await waitFor(() => shownIds().includes('video-3'))
+    assert.deepEqual(shownIds().slice(0, 24), original)
+  } finally {
+    stop()
+  }
+})
+
 test('hiding subscribed channels leaves out their videos, uploads, and channel requests', async () => {
   const { feed, getters, work, requestedChannels, stop } = createFeed({
     settings: {
