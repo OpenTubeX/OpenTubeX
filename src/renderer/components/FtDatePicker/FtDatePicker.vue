@@ -247,11 +247,11 @@ import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
-import { getAnchoredPosition, getTopChromeBottom } from '../../helpers/anchoredPosition'
+import { getAnchoredPosition, getTopChromeBottom, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { addDays, startOfWeek, toDateKey } from '../../helpers/watchStatsPeriods'
-import { firstDayOfWeek, parseDateKey } from './calendar'
+import { firstDayOfWeek, makeDate, parseDateKey } from './calendar'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -348,7 +348,7 @@ const months = computed(() => {
   const year = viewDate.value.getFullYear()
   const today = parseDateKey(todayKey.value)
   return Array.from({ length: 12 }, (_, index) => {
-    const date = new Date(year, index, 1)
+    const date = makeDate(year, index, 1)
     return {
       index,
       name: nameFormat.format(date),
@@ -371,26 +371,33 @@ function isOutOfRange(key) {
 
 /** @param {number} year @param {number} month */
 function isMonthOutOfRange(year, month) {
-  return (maxKey.value !== null && toDateKey(new Date(year, month, 1)) > maxKey.value) ||
-    (minKey.value !== null && toDateKey(new Date(year, month + 1, 0)) < minKey.value)
+  return (maxKey.value !== null && toDateKey(makeDate(year, month, 1)) > maxKey.value) ||
+    (minKey.value !== null && toDateKey(makeDate(year, month + 1, 0)) < minKey.value)
 }
+
+// Date keys have four-digit years.
+const MIN_YEAR = 1
+const MAX_YEAR = 9999
 
 /** @param {number} direction */
 function canStep(direction) {
   const year = viewDate.value.getFullYear()
   if (view.value === 'months') {
     const nextYear = year + direction
-    return Array.from({ length: 12 }, (_, month) => month).some(month => !isMonthOutOfRange(nextYear, month))
+    return nextYear >= MIN_YEAR && nextYear <= MAX_YEAR &&
+      Array.from({ length: 12 }, (_, month) => month).some(month => !isMonthOutOfRange(nextYear, month))
   }
-  return !isMonthOutOfRange(year, viewDate.value.getMonth() + direction)
+  const next = makeDate(year, viewDate.value.getMonth() + direction, 1)
+  return next.getFullYear() >= MIN_YEAR && next.getFullYear() <= MAX_YEAR &&
+    !isMonthOutOfRange(year, viewDate.value.getMonth() + direction)
 }
 
 /** @param {number} direction */
 function step(direction) {
   const date = viewDate.value
   viewDate.value = view.value === 'months'
-    ? new Date(date.getFullYear() + direction, 0, 1)
-    : new Date(date.getFullYear(), date.getMonth() + direction, 1)
+    ? makeDate(date.getFullYear() + direction, 0, 1)
+    : makeDate(date.getFullYear(), date.getMonth() + direction, 1)
   if (view.value === 'days') focusedKey.value = clampKey(toDateKey(moveInMonth(parseDateKey(focusedKey.value), viewDate.value)))
 }
 
@@ -400,14 +407,16 @@ function step(direction) {
  * @param {Date} month
  */
 function moveInMonth(date, month) {
-  const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-  return new Date(month.getFullYear(), month.getMonth(), Math.min(date.getDate(), lastDay))
+  const lastDay = makeDate(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+  return makeDate(month.getFullYear(), month.getMonth(), Math.min(date.getDate(), lastDay))
 }
 
 /** @param {string} key */
 function clampKey(key) {
-  if (minKey.value !== null && key < minKey.value) return minKey.value
-  if (maxKey.value !== null && key > maxKey.value) return maxKey.value
+  const first = minKey.value ?? `${String(MIN_YEAR).padStart(4, '0')}-01-01`
+  const last = maxKey.value ?? `${MAX_YEAR}-12-31`
+  if (key < first) return first
+  if (key > last) return last
   return key
 }
 
@@ -418,14 +427,14 @@ function toggleView() {
     return
   }
   view.value = 'months'
-  viewDate.value = new Date(viewDate.value.getFullYear(), 0, 1)
+  viewDate.value = makeDate(viewDate.value.getFullYear(), 0, 1)
   focusMonth(month)
 }
 
 /** @param {number} month */
 function chooseMonth(month) {
   view.value = 'days'
-  const date = new Date(viewDate.value.getFullYear(), month, 1)
+  const date = makeDate(viewDate.value.getFullYear(), month, 1)
   showMonth(moveInMonth(parseDateKey(focusedKey.value), date), true)
 }
 
@@ -448,7 +457,7 @@ async function showMonth(date, moveFocus = false) {
   const shown = parseDateKey(key)
   focusedKey.value = key
   if (shown.getFullYear() !== viewDate.value.getFullYear() || shown.getMonth() !== viewDate.value.getMonth()) {
-    viewDate.value = new Date(shown.getFullYear(), shown.getMonth(), 1)
+    viewDate.value = makeDate(shown.getFullYear(), shown.getMonth(), 1)
   }
   if (!moveFocus) return
   await nextTick()
@@ -523,7 +532,7 @@ function handleGridKeydown(event) {
     next = event.key === 'Home' ? first : addDays(first, 6)
   } else if (event.key === 'PageUp' || event.key === 'PageDown') {
     const offset = (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1)
-    next = moveInMonth(date, new Date(date.getFullYear(), date.getMonth() + offset, 1))
+    next = moveInMonth(date, makeDate(date.getFullYear(), date.getMonth() + offset, 1))
   }
   if (next === null) return
   event.preventDefault()
@@ -531,18 +540,26 @@ function handleGridKeydown(event) {
 }
 
 let stopOutsidePress = null
-watch(open, shown => {
+function removeOpenListeners() {
   stopOutsidePress?.()
   stopOutsidePress = null
   window.removeEventListener('resize', updatePosition)
+  window.removeEventListener('scroll', handleScroll, true)
+}
+watch(open, shown => {
+  removeOpenListeners()
   if (!shown) return
   stopOutsidePress = listenForOutsidePress(handleOutsidePress, true)
   window.addEventListener('resize', updatePosition)
+  // Without CSS anchors the popup keeps fixed coordinates, so it follows the field itself.
+  if (!supportsAnchorPositioning) window.addEventListener('scroll', handleScroll, true)
 })
-onBeforeUnmount(() => {
-  stopOutsidePress?.()
-  window.removeEventListener('resize', updatePosition)
-})
+onBeforeUnmount(removeOpenListeners)
+
+/** @param {Event} event */
+function handleScroll(event) {
+  if (event.target instanceof Node && event.target.contains(trigger.value)) updatePosition()
+}
 
 watch(() => props.disabled, disabled => {
   if (disabled) closePicker()
