@@ -46,6 +46,7 @@
     <FtIcon
       :icon="['fas', 'angle-down']"
       class="iconSelect"
+      aria-hidden="true"
     />
     <fieldset
       class="selectOutline"
@@ -63,6 +64,7 @@
             v-if="icon !== null"
             :icon="icon"
             class="select-icon"
+            aria-hidden="true"
           />
           <span class="select-label-text">
             <span class="select-placeholder">{{ label }}</span>
@@ -88,6 +90,7 @@
         <div
           :id="`${id}-dialog`"
           ref="popup"
+          v-overlay-scrollbars="phoneLayout"
           class="datePickerPopup"
           :class="phoneLayout ? 'phoneCalendar' : 'selectDropdown'"
           :role="phoneLayout ? null : 'dialog'"
@@ -295,13 +298,21 @@ useAnchoredViewportBounds(trigger, popup, computed(() => open.value && !phoneLay
 
 const selectedDate = computed(() => parseDateKey(props.value))
 const weekStart = computed(() => firstDayOfWeek(locale.value))
-const fieldFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }))
-const titleFormat = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' }))
-const yearFormat = computed(() => new Intl.DateTimeFormat(locale.value, { year: 'numeric' }))
+/**
+ * The grid follows Gregorian months, so names and numbers must too, also in
+ * locales whose default calendar differs, such as Persian.
+ * @param {Intl.DateTimeFormatOptions} options
+ */
+function dateFormat(options) {
+  return new Intl.DateTimeFormat(locale.value, { ...options, calendar: 'gregory' })
+}
+const fieldFormat = computed(() => dateFormat({ dateStyle: 'medium' }))
+const titleFormat = computed(() => dateFormat({ month: 'long', year: 'numeric' }))
+const yearFormat = computed(() => dateFormat({ year: 'numeric' }))
 
 const weekdays = computed(() => {
-  const narrow = new Intl.DateTimeFormat(locale.value, { weekday: 'narrow' })
-  const long = new Intl.DateTimeFormat(locale.value, { weekday: 'long' })
+  const narrow = dateFormat({ weekday: 'narrow' })
+  const long = dateFormat({ weekday: 'long' })
   const first = startOfWeek(new Date(2024, 0, 10), weekStart.value)
   return Array.from({ length: 7 }, (_, index) => {
     const date = addDays(first, index)
@@ -311,8 +322,8 @@ const weekdays = computed(() => {
 
 /** Six weeks, so the grid keeps its height from month to month. */
 const weeks = computed(() => {
-  const labelFormat = new Intl.DateTimeFormat(locale.value, { dateStyle: 'full' })
-  const numberFormat = new Intl.DateTimeFormat(locale.value, { day: 'numeric' })
+  const labelFormat = dateFormat({ dateStyle: 'full' })
+  const numberFormat = dateFormat({ day: 'numeric' })
   const month = viewDate.value.getMonth()
   const first = startOfWeek(viewDate.value, weekStart.value)
   return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, weekday) => {
@@ -332,8 +343,8 @@ const weeks = computed(() => {
 })
 
 const months = computed(() => {
-  const nameFormat = new Intl.DateTimeFormat(locale.value, { month: 'short' })
-  const labelFormat = new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' })
+  const nameFormat = dateFormat({ month: 'short' })
+  const labelFormat = dateFormat({ month: 'long', year: 'numeric' })
   const year = viewDate.value.getFullYear()
   const today = parseDateKey(todayKey.value)
   return Array.from({ length: 12 }, (_, index) => {

@@ -41,9 +41,16 @@
   line-height: normal;
 }
 
+/* Days fill the width of the sheet, up to the size of a touch target. Short
+   windows, such as a phone in landscape, scroll the calendar. */
 .phoneCalendar {
-  --calendar-cell-size: min(48px, calc((100vi - 88px) / 7));
+  --calendar-cell-size: min(48px, calc((min(100vi - 40px, 400px) - 32px) / 7));
 
+  position: relative;
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   align-items: center;
   padding-block: 0 12px;
   padding-inline: 16px;
