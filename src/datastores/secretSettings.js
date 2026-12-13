@@ -133,7 +133,7 @@ const OLDER_COPY_SECRETS = `json_extract(data, '$._id') IN (SELECT value FROM js
  * Encrypts secrets saved by a version that stored them as they are, and deletes
  * the ones this device's keyring cannot decrypt. Then removes their old content from
  * the database file and from the copies kept for older versions.
- * @param {import('@seald-io/nedb').default & { vacuumAsync?: () => Promise<void>, removeOlderCopiesAsync?: (condition: string, params?: unknown[]) => Promise<void> }} datastore
+ * @param {import('@seald-io/nedb').default & { vacuumAsync: () => Promise<void>, removeOlderCopiesAsync: (condition: string, params?: unknown[]) => Promise<void> }} datastore
  * @param {Promise<SecretCipher | null>} cipherPromise
  * @param {SettingDocument[] | null} [prefetchedDocs]
  * @returns {Promise<boolean>} whether any secret document was modified or removed
@@ -170,7 +170,7 @@ export async function migrateSecretSettings(datastore, cipherPromise, prefetched
   // unencrypted. An older version then asks to sign in again.
   if (encryptedAll) {
     try {
-      await datastore.removeOlderCopiesAsync?.(OLDER_COPY_SECRETS, [JSON.stringify([...SECRET_SETTINGS])])
+      await datastore.removeOlderCopiesAsync(OLDER_COPY_SECRETS, [JSON.stringify([...SECRET_SETTINGS])])
     } catch (error) {
       console.error('Unable to remove saved credentials from older copies of the settings', error)
     }
@@ -179,7 +179,7 @@ export async function migrateSecretSettings(datastore, cipherPromise, prefetched
   // in free pages until they are reused.
   if (changed) {
     try {
-      await datastore.vacuumAsync?.()
+      await datastore.vacuumAsync()
     } catch (error) {
       console.error('Unable to compact the settings database', error)
     }

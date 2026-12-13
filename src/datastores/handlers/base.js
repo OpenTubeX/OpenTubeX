@@ -414,7 +414,7 @@ class Settings {
 }
 
 // Records are replaced by video ID. A cached or duplicate record can carry
-// another document's `_id`, which NeDB refuses to change, so keep the stored one.
+// another document's `_id`, which the datastore refuses to change, so keep the stored one.
 function historyReplacement(record) {
   const { _id, ...fields } = migrateLegacyHistoryRecord(record)
   return fields
@@ -435,18 +435,7 @@ async function updateHistoryRecords(store, updates) {
   for (let index = 0; index < updates.length; index += HISTORY_UPDATE_BATCH_SIZE) {
     const batch = updates.slice(index, index + HISTORY_UPDATE_BATCH_SIZE)
     try {
-      if (typeof store.updateManyAsync === 'function') {
-        results.push(...await store.updateManyAsync(batch))
-      } else {
-        // NeDB, used by unit tests, cannot batch them.
-        for (const { query, update, options } of batch) {
-          try {
-            results.push(await store.updateAsync(query, update, options))
-          } catch (error) {
-            results.push({ error })
-          }
-        }
-      }
+      results.push(...await store.updateManyAsync(batch))
     } catch (error) {
       results.push(...batch.map(() => ({ error })))
     }
@@ -669,14 +658,8 @@ class History {
       const retained = new Set(migratedRecords.map(record => record.videoId))
       const removed = (await this.db.history.findAsync({}, { videoId: 1 })).map(record => record.videoId).filter(id => !retained.has(id))
 
-      // SQLite replaces the history in one transaction, so an invalid imported
-      // record keeps the saved history. NeDB, used by unit tests, cannot.
-      if (typeof this.db.history.replaceAllAsync === 'function') {
-        await this.db.history.replaceAllAsync(migratedRecords)
-      } else {
-        await this.db.history.removeAsync({}, { multi: true })
-        await this.db.history.insertAsync(migratedRecords)
-      }
+      // One transaction, so an invalid imported record keeps the saved history
+      await this.db.history.replaceAllAsync(migratedRecords)
       if (removed.length) await this.recommendations.remove(removed)
     })
   }
@@ -888,14 +871,12 @@ class WatchStats {
   }
 
   /**
-   * Replaces or inserts whole documents. The desktop and mobile datastores
-   * commit them in one transaction, which costs one disk sync instead of one
-   * per day. NeDB, used by unit tests, writes them one by one.
+   * Replaces or inserts whole documents in one transaction, which costs one
+   * disk sync instead of one per day.
    * @param {object[]} docs documents with their `_id`
    */
   static async _replaceDocuments(docs) {
-    if (typeof this.db.watchStats.replaceManyAsync === 'function') return this.db.watchStats.replaceManyAsync(docs)
-    for (const doc of docs) await this.db.watchStats.updateAsync({ _id: doc._id }, doc, { upsert: true })
+    return this.db.watchStats.replaceManyAsync(docs)
   }
 
   /**
@@ -1396,10 +1377,7 @@ class Playlists {
   }
 
   static async findSerialized() {
-    if (typeof this.db.playlists.findSerializedWithChildrenAsync === 'function') {
-      return this.db.playlists.findSerializedWithChildrenAsync()
-    }
-    return (await this.find()).map(playlist => JSON.stringify(playlist))
+    return this.db.playlists.findSerializedWithChildrenAsync()
   }
 
   static upsert(playlist) {
@@ -1438,68 +1416,7 @@ class Playlists {
     const failed = new Set()
     const byId = new Map(metadata.map(info => [info.videoId, info]))
     const selectedIds = [...new Set(playlistIds)]
-    if (typeof this.db.playlists.patchMembersAsync === 'function') {
-      for (const _id of selectedIds) await this._repairMembers(_id, byId, { updates, repaired, failed }, onUpdate)
-      for (const id of failed) repaired.delete(id)
-      return { updates, repaired: repaired.size, failed: failed.size }
-    }
-    // NeDB, used by unit tests, rewrites the whole list
-    const targets = await this.db.playlists.findAsync({
-      _id: { $in: selectedIds },
-      videos: { $elemMatch: { videoId: { $in: [...byId.keys()] } } }
-    })
-    const targetsById = new Map(targets.map(playlist => [playlist._id, playlist]))
-    for (const _id of selectedIds) {
-      const target = targetsById.get(_id)
-      if (!target) continue
-      // If a later read fails, count only videos this playlist could change.
-      let pendingIds = [...new Set(target.videos
-        .filter(video => byId.has(video.videoId) && playlistRepairPatch(video, byId.get(video.videoId)))
-        .map(video => video.videoId))]
-      if (!pendingIds.length) continue
-      try {
-        // Re-read and conditionally save so edits made in another window during
-        // the lookup cannot be overwritten or resurrect deleted entries.
-        for (let attempt = 0; attempt < 3; attempt++) {
-          const current = await this.db.playlists.findOneAsync({ _id })
-          if (!current) break
-          const changed = new Set()
-          const changes = []
-          const videos = current.videos.map(video => {
-            const info = byId.get(video.videoId)
-            const patch = info && playlistRepairPatch(video, info)
-            if (!patch) return video
-            changed.add(video.videoId)
-            const fields = { ...patch }
-            delete fields.videoId
-            const previous = Object.fromEntries(Object.keys(fields).map(key => [key, video[key]]))
-            changes.push({ videoId: video.videoId, playlistItemId: video.playlistItemId, fields, previous })
-            return { ...video, ...fields }
-          })
-          pendingIds = [...changed]
-          if (!changed.size) break
-          const snapshot = JSON.stringify(current.videos)
-          const { affectedDocuments } = await this.db.playlists.updateAsync(
-            { _id, $where() { return JSON.stringify(this.videos) === snapshot } },
-            { $set: { videos } },
-            { returnUpdatedDocs: true }
-          )
-          if (affectedDocuments) {
-            // Return conditional metadata changes, never an earlier full playlist
-            // snapshot that could replace edits made while later writes await.
-            const update = { _id, changes }
-            updates.push(update)
-            onUpdate(update)
-            for (const id of changed) repaired.add(id)
-            break
-          }
-          if (attempt === 2) for (const id of changed) failed.add(id)
-        }
-      } catch (error) {
-        console.error(error)
-        for (const id of pendingIds) failed.add(id)
-      }
-    }
+    for (const _id of selectedIds) await this._repairMembers(_id, byId, { updates, repaired, failed }, onUpdate)
     // Progress counts unique videos. A video is failed if any selected occurrence
     // could not be saved, even when its other occurrences were repaired.
     for (const id of failed) repaired.delete(id)
@@ -1608,15 +1525,13 @@ class Playlists {
   static async _insertVideos(_id, lastUpdatedAt, videos, deduplicate) {
     // Retry if another window changes the playlist between reading and saving it.
     for (let attempt = 0; attempt < 5; attempt++) {
-      // Appending (and SQLite prepending) needs neither the stored entries nor
-      // more than the matching ones for the duplicate check.
-      const supportsFastPrepend = typeof this.db.playlists.prependMembersAsync === 'function'
-      let playlist = await this.db.playlists.findOneAsync({ _id }, { videos: 0 })
-      if (playlist?.addVideosToTop === true && !supportsFastPrepend) playlist = await this.db.playlists.findOneAsync({ _id })
+      // Adding needs neither the stored entries nor more than the matching ones
+      // for the duplicate check.
+      const playlist = await this.db.playlists.findOneAsync({ _id }, { videos: 0 })
       if (!playlist) return { status: PlaylistVideoAddResult.PLAYLIST_MISSING }
       let inserted = videos
       if (deduplicate) {
-        const stored = playlist.videos ?? await this.db.playlists.findMembersAsync(_id, 'videoId', [...new Set(videos.map(video => video.videoId))])
+        const stored = await this.db.playlists.findMembersAsync(_id, 'videoId', [...new Set(videos.map(video => video.videoId))])
         const present = new Set(stored.map(video => video.videoId))
         inserted = videos.filter(video => {
           if (present.has(video.videoId)) return false
@@ -1641,35 +1556,14 @@ class Playlists {
         continue
       }
 
-      if (supportsFastPrepend) {
-        const expectedLastUpdatedAt = playlist.lastUpdatedAt
-        const { numAffected } = await this.db.playlists.prependMembersAsync(
-          _id,
-          inserted,
-          doc => doc.addVideosToTop === true && doc.lastUpdatedAt === expectedLastUpdatedAt,
-          { lastUpdatedAt: updatedAt },
-          // The retry checks the duplicates again
-          deduplicate ? { uniqueField: 'videoId' } : undefined
-        )
-        if (numAffected > 0) return { status: PlaylistVideoAddResult.ADDED, videos: inserted, addVideosToTop, lastUpdatedAt: updatedAt }
-        continue
-      }
-
-      // NeDB cannot prepend atomically, so compare the whole list.
-      const { numAffected } = await this.db.playlists.updateAsync(
-        {
-          _id,
-          $where() {
-            return this.lastUpdatedAt === playlist.lastUpdatedAt && (this.addVideosToTop === true) === addVideosToTop &&
-              Playlists._sameVideoEntries(this.videos, playlist.videos)
-          }
-        },
-        {
-          $set: {
-            videos: inserted.concat(playlist.videos),
-            lastUpdatedAt: updatedAt
-          }
-        }
+      const expectedLastUpdatedAt = playlist.lastUpdatedAt
+      const { numAffected } = await this.db.playlists.prependMembersAsync(
+        _id,
+        inserted,
+        doc => doc.addVideosToTop === true && doc.lastUpdatedAt === expectedLastUpdatedAt,
+        { lastUpdatedAt: updatedAt },
+        // The retry checks the duplicates again
+        deduplicate ? { uniqueField: 'videoId' } : undefined
       )
       if (numAffected > 0) return { status: PlaylistVideoAddResult.ADDED, videos: inserted, addVideosToTop, lastUpdatedAt: updatedAt }
     }
@@ -1741,43 +1635,16 @@ class Playlists {
 
   static deleteVideoIdByPlaylistId(_id, lastUpdatedAt, videoId, playlistItemId) {
     if (playlistItemId != null) {
-      if (typeof this.db.playlists.removeMembersAsync === 'function') {
-        return this.db.playlists.removeMembersAsync(_id, 'playlistItemId', [playlistItemId], { lastUpdatedAt })
-      }
-      return this.db.playlists.updateAsync(
-        { _id },
-        {
-          $pull: { videos: { playlistItemId } },
-          $set: { lastUpdatedAt }
-        }
-      )
+      return this.db.playlists.removeMembersAsync(_id, 'playlistItemId', [playlistItemId], { lastUpdatedAt })
     } else if (videoId != null) {
-      if (typeof this.db.playlists.removeMembersAsync === 'function') {
-        return this.db.playlists.removeMembersAsync(_id, 'videoId', [videoId], { lastUpdatedAt })
-      }
-      return this.db.playlists.updateAsync(
-        { _id },
-        {
-          $pull: { videos: { videoId } },
-          $set: { lastUpdatedAt }
-        }
-      )
+      return this.db.playlists.removeMembersAsync(_id, 'videoId', [videoId], { lastUpdatedAt })
     } else {
       throw new Error(`Both videoId & playlistItemId are absent, _id: ${_id}`)
     }
   }
 
   static deleteVideoIdsByPlaylistId(_id, lastUpdatedAt, playlistItemIds) {
-    if (typeof this.db.playlists.removeMembersAsync === 'function') {
-      return this.db.playlists.removeMembersAsync(_id, 'playlistItemId', playlistItemIds, { lastUpdatedAt })
-    }
-    return this.db.playlists.updateAsync(
-      { _id },
-      {
-        $pull: { videos: createIdQuery('playlistItemId', playlistItemIds) },
-        $set: { lastUpdatedAt }
-      }
-    )
+    return this.db.playlists.removeMembersAsync(_id, 'playlistItemId', playlistItemIds, { lastUpdatedAt })
   }
 
   static deleteAllVideosByPlaylistId(_id) {
@@ -1975,15 +1842,10 @@ class SubscriptionCache {
     return new Map(docs.map(doc => [doc._id, doc]))
   }
 
-  /**
-   * The desktop datastore is SQLite, which replaces the documents in one
-   * transaction. NeDB, used by unit tests, has no transactional bulk replace,
-   * so its fallback writes the documents one by one, without atomicity.
-   */
+  /** Replaces the documents in one transaction */
   static _replaceDocuments(docs) {
     if (docs.length === 0) return Promise.resolve()
-    if (typeof db.subscriptionCache.replaceManyAsync === 'function') return db.subscriptionCache.replaceManyAsync(docs)
-    return Promise.all(docs.map(doc => db.subscriptionCache.updateAsync({ _id: doc._id }, doc, { upsert: true })))
+    return db.subscriptionCache.replaceManyAsync(docs)
   }
 
   static find() {
@@ -2117,11 +1979,7 @@ class FeedCache {
    * or insert, and the IDs of documents to remove
    */
   static async write({ docs, removed }) {
-    if (docs.length > 0) {
-      // NeDB, used by unit tests, has no bulk replace
-      if (typeof db.feedCache.replaceManyAsync === 'function') await db.feedCache.replaceManyAsync(docs)
-      else await Promise.all(docs.map(doc => db.feedCache.updateAsync({ _id: doc._id }, doc, { upsert: true })))
-    }
+    if (docs.length > 0) await db.feedCache.replaceManyAsync(docs)
     if (removed.length > 0) await db.feedCache.removeAsync({ _id: { $in: removed } }, { multi: true })
   }
 
@@ -2155,19 +2013,13 @@ class ChannelIndex {
   }
 
   /**
-   * Replaces documents and removes others in one transaction. NeDB, used by
-   * unit tests, has no bulk replace.
+   * Replaces documents and removes others in one transaction.
    * @param {Record<string, any>[]} docs
    * @param {string[]} [removedIds]
    */
   static async _replace(docs, removedIds = []) {
     if (docs.length === 0 && removedIds.length === 0) return
-    if (typeof db.channelIndex.replaceManyAsync === 'function') {
-      await db.channelIndex.replaceManyAsync(docs, removedIds)
-      return
-    }
-    await Promise.all(docs.map(doc => db.channelIndex.updateAsync({ _id: doc._id }, doc, { upsert: true })))
-    if (removedIds.length > 0) await db.channelIndex.removeAsync({ _id: { $in: removedIds } }, { multi: true })
+    await db.channelIndex.replaceManyAsync(docs, removedIds)
   }
 
   /**
@@ -2192,12 +2044,6 @@ class ChannelIndex {
    */
   static async _storedTabItems(channelId, tab) {
     const query = { channelId, kind: 'item', tab }
-    // NeDB, used by unit tests, reads whole documents
-    if (typeof db.channelIndex.findFieldsAsync !== 'function') {
-      return (await db.channelIndex.findAsync(query)).map(({ _id, itemId, rank, savedAt, published, author, item }) => ({
-        _id, itemId, rank, savedAt, published, author, item: { isUpcoming: item?.isUpcoming === true, isMembersOnly: item?.isMembersOnly === true },
-      }))
-    }
     const rows = await db.channelIndex.findFieldsAsync(query, ['_id', 'itemId', 'rank', 'savedAt', 'published', 'author', 'item.isUpcoming', 'item.isMembersOnly'])
     return rows.map(([_id, itemId, rank, savedAt, published, author, isUpcoming, isMembersOnly]) => ({
       _id, itemId, rank, savedAt, published, author, item: { isUpcoming: isUpcoming === true, isMembersOnly: isMembersOnly === true },
@@ -2435,8 +2281,6 @@ class ChannelIndex {
    */
   static async _videoItems(channelIds) {
     const query = { channelId: { $in: channelIds }, kind: 'item' }
-    // NeDB, used by unit tests, reads whole documents
-    if (typeof db.channelIndex.findFieldsAsync !== 'function') return db.channelIndex.findAsync(query)
     const rows = await db.channelIndex.findFieldsAsync(query, ['channelId', 'tab', 'itemId', 'title', 'author', 'isShort', 'published', 'item.isLive', 'item.liveNow', 'item.isUpcoming', 'item.premiereTimestamp'])
     return rows.map(([channelId, tab, itemId, title, author, isShort, published, isLive, liveNow, isUpcoming, premiereTimestamp]) => ({
       channelId, tab, itemId, title, author, isShort, published, item: { isLive, liveNow, isUpcoming, premiereTimestamp },
