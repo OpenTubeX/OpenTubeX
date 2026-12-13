@@ -433,6 +433,7 @@ History:
   All Time: Tüm zamanlar
   Custom: Özel
   History Older Than Days Removed: 1 günden eski izleme geçmişi kaldırıldı | {days} günden eski izleme geçmişi kaldırıldı
+  Any Date: Herhangi bir tarih
 Settings:
   Restart Required: 'Yeniden başlatma gerekli'
   Experimental Badge: Deneysel
@@ -3703,3 +3704,11 @@ Emote Picker:
   Search Results: 'Arama sonuçları'
 Hashtag:
   Load Error: Bu hashtag’in videoları yüklenemedi.
+Date Picker:
+  Choose Month: Ay ve yıl seç
+  Previous Month: Önceki ay
+  Next Month: Sonraki ay
+  Previous Year: Önceki yıl
+  Next Year: Sonraki yıl
+  Today: Bugün
+  Clear: Temizle

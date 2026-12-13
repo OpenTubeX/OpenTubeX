@@ -526,6 +526,7 @@ History:
   All Time: 전체 기간
   Custom: 사용자 지정
   History Older Than Days Removed: '{days}일보다 오래된 시청 기록을 제거했습니다'
+  Any Date: 모든 날짜
 Settings:
   Experimental Badge: 실험적
   YouTube Account Settings:
@@ -4158,3 +4159,11 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}티어 구독자 전용"
   Follower Emote: "{name}, 팔로워 전용"
   Search Results: '검색 결과'
+Date Picker:
+  Choose Month: 연도 및 월 선택
+  Previous Month: 이전 달
+  Next Month: 다음 달
+  Previous Year: 이전 연도
+  Next Year: 다음 연도
+  Today: 오늘
+  Clear: 지우기

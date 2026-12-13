@@ -444,6 +444,7 @@ History:
   All Time: Hele tiden
   Custom: Brugerdefineret
   History Older Than Days Removed: Visningshistorik, der er ældre end 1 dag, er blevet slettet | Visningshistorik, der er ældre end {days} dage, er blevet slettet
+  Any Date: Enhver dato
 Settings:
   Restart Required: 'Genstart påkrævet'
   Experimental Badge: Eksperimentel
@@ -3800,3 +3801,11 @@ Emote Picker:
   Search Results: 'Søgeresultater'
 Hashtag:
   Load Error: Videoerne med dette hashtag kunne ikke indlæses.
+Date Picker:
+  Choose Month: Vælg måned og år
+  Previous Month: Forrige måned
+  Next Month: Næste måned
+  Previous Year: Forrige år
+  Next Year: Næste år
+  Today: I dag
+  Clear: Ryd

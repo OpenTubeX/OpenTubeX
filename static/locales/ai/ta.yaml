@@ -446,6 +446,7 @@ History:
   All Time: எல்லா காலமும்
   Custom: தனிப்பயன்
   History Older Than Days Removed: 1 நாளுக்கு முந்தைய பார்வை வரலாறு நீக்கப்பட்டது | {days} நாட்களுக்கு முந்தைய பார்வை வரலாறு நீக்கப்பட்டது
+  Any Date: எந்தத் தேதியும்
 Settings:
   Restart Required: 'மறுதொடக்கம் தேவை'
   Experimental Badge: சோதனை நிலை
@@ -3768,3 +3769,11 @@ Emote Picker:
   Search Results: 'தேடல் முடிவுகள்'
 Hashtag:
   Load Error: இந்த ஹேஷ்டேக்கின் காணொளிகளை ஏற்ற முடியவில்லை.
+Date Picker:
+  Choose Month: மாதம் மற்றும் ஆண்டைத் தேர்ந்தெடு
+  Previous Month: முந்தைய மாதம்
+  Next Month: அடுத்த மாதம்
+  Previous Year: முந்தைய ஆண்டு
+  Next Year: அடுத்த ஆண்டு
+  Today: இன்று
+  Clear: அழி

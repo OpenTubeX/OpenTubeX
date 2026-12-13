@@ -551,6 +551,7 @@ History:
   All Time: Visas laikas
   Custom: Pasirinktinai
   History Older Than Days Removed: Pašalinti senesni nei {days} dienos žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai
+  Any Date: Bet kuri data
 Settings:
   Experimental Badge: Eksperimentinis
   YouTube Account Settings:
@@ -4204,3 +4205,11 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
   Follower Emote: "{name}, sekėjams"
   Search Results: 'Paieškos rezultatai'
+Date Picker:
+  Choose Month: Pasirinkti mėnesį ir metus
+  Previous Month: Ankstesnis mėnuo
+  Next Month: Kitas mėnuo
+  Previous Year: Ankstesni metai
+  Next Year: Kiti metai
+  Today: Šiandien
+  Clear: Išvalyti

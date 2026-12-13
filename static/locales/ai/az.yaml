@@ -445,6 +445,7 @@ History:
   All Time: Bütün zamanlar
   Custom: Fərdi
   History Older Than Days Removed: 1 gündən köhnə baxış tarixçəsi silindi | {days} gündən köhnə baxış tarixçəsi silindi
+  Any Date: İstənilən tarix
 Settings:
   Restart Required: 'Yenidən başlatma tələb olunur'
   Experimental Badge: Eksperimental
@@ -3712,3 +3713,11 @@ Emote Picker:
   Search Results: 'Axtarış nəticələri'
 Hashtag:
   Load Error: Bu heşteqin videoları yüklənə bilmədi.
+Date Picker:
+  Choose Month: Ay və ili seçin
+  Previous Month: Əvvəlki ay
+  Next Month: Növbəti ay
+  Previous Year: Əvvəlki il
+  Next Year: Növbəti il
+  Today: Bu gün
+  Clear: Təmizlə

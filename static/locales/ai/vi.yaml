@@ -433,6 +433,7 @@ History:
   All Time: Mọi lúc
   Custom: Tùy chỉnh
   History Older Than Days Removed: Đã xóa lịch sử xem cũ hơn {days} ngày
+  Any Date: Ngày bất kỳ
 Settings:
   Restart Required: 'Cần khởi động lại'
   Experimental Badge: Thử nghiệm
@@ -3721,3 +3722,11 @@ Emote Picker:
   Search Results: 'Kết quả tìm kiếm'
 Hashtag:
   Load Error: Không thể tải video của hashtag này.
+Date Picker:
+  Choose Month: Chọn tháng và năm
+  Previous Month: Tháng trước
+  Next Month: Tháng sau
+  Previous Year: Năm trước
+  Next Year: Năm sau
+  Today: Hôm nay
+  Clear: Xóa

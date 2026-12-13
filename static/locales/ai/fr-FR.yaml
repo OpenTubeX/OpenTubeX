@@ -406,6 +406,7 @@ History:
   All Time: Depuis toujours
   Custom: Personnalisé
   History Older Than Days Removed: L’historique de visionnage datant de plus de {days} jour a été supprimé | L’historique de visionnage datant de plus de {days} jours a été supprimé | L’historique de visionnage datant de plus de {days} jours a été supprimé
+  Any Date: N’importe quelle date
 Settings:
   Restart Required: 'Redémarrage requis'
   Experimental Badge: Expérimental
@@ -3672,3 +3673,11 @@ Emote Picker:
   Search Results: 'Résultats de recherche'
 Hashtag:
   Load Error: Les vidéos de ce hashtag n’ont pas pu être chargées.
+Date Picker:
+  Choose Month: Choisir le mois et l’année
+  Previous Month: Mois précédent
+  Next Month: Mois suivant
+  Previous Year: Année précédente
+  Next Year: Année suivante
+  Today: Aujourd’hui
+  Clear: Effacer

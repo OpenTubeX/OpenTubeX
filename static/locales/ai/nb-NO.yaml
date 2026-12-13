@@ -433,6 +433,7 @@ History:
   All Time: All tid
   Custom: Egendefinert
   History Older Than Days Removed: Seerlogg eldre enn 1 dag er fjernet | Seerlogg eldre enn {days} dager er fjernet
+  Any Date: Hvilken som helst dato
 Settings:
   Restart Required: 'Omstart kreves'
   Experimental Badge: Eksperimentell
@@ -3707,3 +3708,11 @@ Emote Picker:
   Search Results: 'Søkeresultater'
 Hashtag:
   Load Error: Videoene med denne emneknaggen kunne ikke lastes inn.
+Date Picker:
+  Choose Month: Velg måned og år
+  Previous Month: Forrige måned
+  Next Month: Neste måned
+  Previous Year: Forrige år
+  Next Year: Neste år
+  Today: I dag
+  Clear: Tøm

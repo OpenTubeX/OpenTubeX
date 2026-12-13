@@ -433,6 +433,7 @@ History:
   All Time: Toată perioada
   Custom: Personalizat
   History Older Than Days Removed: Istoricul vizionărilor mai vechi de 1 zi a fost șters | Istoricul vizionărilor mai vechi de {days} zile a fost șters | Istoricul vizionărilor mai vechi de {days} de zile a fost șters
+  Any Date: Orice dată
 Settings:
   Restart Required: 'Este necesară repornirea'
   Experimental Badge: Experimental
@@ -3761,3 +3762,11 @@ Emote Picker:
   Search Results: 'Rezultatele căutării'
 Hashtag:
   Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.
+Date Picker:
+  Choose Month: Alege luna și anul
+  Previous Month: Luna anterioară
+  Next Month: Luna următoare
+  Previous Year: Anul anterior
+  Next Year: Anul următor
+  Today: Astăzi
+  Clear: Șterge

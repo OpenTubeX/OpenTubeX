@@ -433,6 +433,7 @@ History:
   All Time: Celé obdobie
   Custom: Vlastné
   History Older Than Days Removed: História sledovania staršia ako 1 deň bola odstránená | História sledovania staršia ako {days} dni bola odstránená | História sledovania staršia ako {days} dní bola odstránená
+  Any Date: Ľubovoľný dátum
 Settings:
   Restart Required: 'Vyžaduje sa reštart'
   Experimental Badge: Experimentálne
@@ -3703,3 +3704,11 @@ Emote Picker:
   Search Results: 'Výsledky vyhľadávania'
 Hashtag:
   Load Error: Videá s týmto hashtagom sa nepodarilo načítať.
+Date Picker:
+  Choose Month: Vybrať mesiac a rok
+  Previous Month: Predchádzajúci mesiac
+  Next Month: Nasledujúci mesiac
+  Previous Year: Predchádzajúci rok
+  Next Year: Nasledujúci rok
+  Today: Dnes
+  Clear: Vymazať

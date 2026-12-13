@@ -14,6 +14,14 @@ Color Picker:
   Invalid Color: Enter a valid hex color
   Clipboard Unavailable: Clipboard unavailable
   Saturation and Brightness: Saturation and brightness
+Date Picker:
+  Choose Month: Choose month and year
+  Previous Month: Previous month
+  Next Month: Next month
+  Previous Year: Previous year
+  Next Year: Next year
+  Today: Today
+  Clear: Clear
 
 # Webkit Menu Bar
 File: File
@@ -770,6 +778,7 @@ Removed Videos:
 History:
   From Date: 'From'
   To Date: 'To'
+  Any Date: 'Any date'
   Channel Filter: 'Channel'
   All Channels: 'All channels'
   Clear Filters: 'Clear filters'

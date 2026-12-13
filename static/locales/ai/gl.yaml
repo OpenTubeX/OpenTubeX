@@ -438,6 +438,7 @@ History:
   All Time: Todo o tempo
   Custom: Personalizado
   History Older Than Days Removed: Eliminouse o historial de visualización de máis de 1 día | Eliminouse o historial de visualización de máis de {days} días
+  Any Date: Calquera data
 Settings:
   Restart Required: 'Cómpre reiniciar'
   Experimental Badge: Experimental
@@ -3768,3 +3769,11 @@ Emote Picker:
   Search Results: 'Resultados da busca'
 Hashtag:
   Load Error: Non se puideron cargar os vídeos deste cancelo.
+Date Picker:
+  Choose Month: Escoller mes e ano
+  Previous Month: Mes anterior
+  Next Month: Mes seguinte
+  Previous Year: Ano anterior
+  Next Year: Ano seguinte
+  Today: Hoxe
+  Clear: Borrar

@@ -147,3 +147,19 @@ export function getUntransformedRect(element) {
     rect.height / d
   )
 }
+
+/**
+ * The bottom edge of the app chrome above the page, which popups stay below.
+ * In fullscreen the chrome is not on screen.
+ * @returns {number}
+ */
+export function getTopChromeBottom() {
+  if (getFullscreenLayer() !== null) return 0
+
+  let bottom = 0
+  for (const selector of ['.topNav', '.tabBar.position-top']) {
+    const element = document.querySelector(selector)
+    if (element !== null) bottom = Math.max(bottom, element.getBoundingClientRect().bottom)
+  }
+  return bottom
+}

@@ -457,6 +457,7 @@ History:
   All Time: همه زمان‌ها
   Custom: سفارشی
   History Older Than Days Removed: تاریخچه تماشای قدیمی‌تر از {days} روز حذف شد | تاریخچه تماشای قدیمی‌تر از {days} روز حذف شد
+  Any Date: هر تاریخی
 Settings:
   Restart Required: 'راه‌اندازی مجدد لازم است'
   Experimental Badge: آزمایشی
@@ -3801,3 +3802,11 @@ Emote Picker:
   Search Results: 'نتایج جستجو'
 Hashtag:
   Load Error: ویدیوهای این هشتگ بارگیری نشدند.
+Date Picker:
+  Choose Month: انتخاب ماه و سال
+  Previous Month: ماه قبل
+  Next Month: ماه بعد
+  Previous Year: سال قبل
+  Next Year: سال بعد
+  Today: امروز
+  Clear: پاک کردن

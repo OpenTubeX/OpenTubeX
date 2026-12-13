@@ -548,6 +548,7 @@ History:
   All Time: Ves čas
   Custom: Po meri
   History Older Than Days Removed: Zgodovina ogledov, starejša od {days} dneva, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena
+  Any Date: Kateri koli datum
 Settings:
   Experimental Badge: Eksperimentalno
   YouTube Account Settings:
@@ -4281,3 +4282,11 @@ Emote Picker:
   Subscriber Emote: "{name}, za naročnike stopnje {tier}"
   Follower Emote: "{name}, za sledilce"
   Search Results: 'Rezultati iskanja'
+Date Picker:
+  Choose Month: Izberi mesec in leto
+  Previous Month: Prejšnji mesec
+  Next Month: Naslednji mesec
+  Previous Year: Prejšnje leto
+  Next Year: Naslednje leto
+  Today: Danes
+  Clear: Počisti

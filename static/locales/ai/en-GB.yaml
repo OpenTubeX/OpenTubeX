@@ -432,6 +432,7 @@ History:
   All Time: All time
   Custom: Custom
   History Older Than Days Removed: Watch history older than 1 day has been removed | Watch history older than {days} days has been removed
+  Any Date: Any date
 Settings:
   Restart Required: "Restart required"
   Experimental Badge: Experimental
@@ -3571,3 +3572,11 @@ Channels:
   Sort By:
     Last Upload Newest: Last Upload (Newest)
     Last Upload Oldest: Last Upload (Oldest)
+Date Picker:
+  Choose Month: Choose month and year
+  Previous Month: Previous month
+  Next Month: Next month
+  Previous Year: Previous year
+  Next Year: Next year
+  Today: Today
+  Clear: Clear

@@ -490,6 +490,7 @@ History:
   All Time: Ĉiam
   Custom: Laŭmenda
   History Older Than Days Removed: Spekthistorio pli malnova ol 1 tago estis forigita | Spekthistorio pli malnova ol {days} tagoj estis forigita
+  Any Date: Ajna dato
 Settings:
   Restart Required: 'Necesas restartigo'
   Experimental Badge: Eksperimenta
@@ -3702,3 +3703,11 @@ Emote Picker:
   Search Results: 'Serĉrezultoj'
 Hashtag:
   Load Error: La videoj de ĉi tiu kradvorto ne povis esti ŝargitaj.
+Date Picker:
+  Choose Month: Elekti monaton kaj jaron
+  Previous Month: Antaŭa monato
+  Next Month: Sekva monato
+  Previous Year: Antaŭa jaro
+  Next Year: Sekva jaro
+  Today: Hodiaŭ
+  Clear: Vakigi

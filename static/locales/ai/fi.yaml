@@ -433,6 +433,7 @@ History:
   All Time: Koko ajalta
   Custom: Mukautettu
   History Older Than Days Removed: Yli päivän vanha katseluhistoria on poistettu | Yli {days} päivää vanha katseluhistoria on poistettu
+  Any Date: Mikä tahansa päivä
 Settings:
   Restart Required: 'Uudelleenkäynnistys vaaditaan'
   Experimental Badge: Kokeellinen
@@ -3712,3 +3713,11 @@ Emote Picker:
   Search Results: 'Hakutulokset'
 Hashtag:
   Load Error: Tämän aihetunnisteen videoita ei voitu ladata.
+Date Picker:
+  Choose Month: Valitse kuukausi ja vuosi
+  Previous Month: Edellinen kuukausi
+  Next Month: Seuraava kuukausi
+  Previous Year: Edellinen vuosi
+  Next Year: Seuraava vuosi
+  Today: Tänään
+  Clear: Tyhjennä

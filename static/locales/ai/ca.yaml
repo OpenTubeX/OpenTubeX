@@ -581,6 +581,7 @@ History:
   All Time: Tot el temps
   Custom: Personalitzat
   History Older Than Days Removed: S'ha suprimit l'historial de reproducció anterior a 1 dia | S'ha suprimit l'historial de reproducció anterior a {days} dies | S'ha suprimit l'historial de reproducció anterior a {days} dies
+  Any Date: Qualsevol data
 Settings:
   Experimental Badge: Experimental
   YouTube Account Settings:
@@ -4348,3 +4349,11 @@ Emote Picker:
   Subscriber Emote: "{name}, per a subscriptors de nivell {tier}"
   Follower Emote: "{name}, per a seguidors"
   Search Results: 'Resultats de la cerca'
+Date Picker:
+  Choose Month: Tria el mes i l’any
+  Previous Month: Mes anterior
+  Next Month: Mes següent
+  Previous Year: Any anterior
+  Next Year: Any següent
+  Today: Avui
+  Clear: Esborra

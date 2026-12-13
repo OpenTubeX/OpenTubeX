@@ -433,6 +433,7 @@ History:
   All Time: Sempre
   Custom: Personalizzato
   History Older Than Days Removed: La cronologia di visione più vecchia di 1 giorno è stata rimossa | La cronologia di visione più vecchia di {days} giorni è stata rimossa | La cronologia di visione più vecchia di {days} giorni è stata rimossa
+  Any Date: Qualsiasi data
 Settings:
   Restart Required: 'Riavvio necessario'
   Experimental Badge: Sperimentale
@@ -3703,3 +3704,11 @@ Emote Picker:
   Search Results: 'Risultati della ricerca'
 Hashtag:
   Load Error: Impossibile caricare i video di questo hashtag.
+Date Picker:
+  Choose Month: Scegli mese e anno
+  Previous Month: Mese precedente
+  Next Month: Mese successivo
+  Previous Year: Anno precedente
+  Next Year: Anno successivo
+  Today: Oggi
+  Clear: Cancella

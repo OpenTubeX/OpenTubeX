@@ -433,6 +433,7 @@ History:
   All Time: An holl amzer
   Custom: "Personelaet"
   History Older Than Days Removed: "Dilamet eo bet an istor sellout koshoc'h eget {days} devezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} zevezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} devezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} devezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} devezh."
+  Any Date: Forzh pe zeiziad
 Settings:
   Restart Required: 'Ret eo adloc’hañ'
   Experimental Badge: Arnodel
@@ -3714,3 +3715,11 @@ Emote Picker:
   Search Results: 'Disoc''hoù an enklask'
 Hashtag:
   Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.
+Date Picker:
+  Choose Month: Dibab ar miz hag ar bloaz
+  Previous Month: Miz a-raok
+  Next Month: Miz war-lerc’h
+  Previous Year: Bloaz a-raok
+  Next Year: Bloaz war-lerc’h
+  Today: Hiziv
+  Clear: Skarzhañ

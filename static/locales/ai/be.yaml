@@ -456,6 +456,7 @@ History:
   All Time: За ўвесь час
   Custom: Уласны перыяд
   History Older Than Days Removed: Гісторыя прагляду, старэйшая за {days} дзень, выдаленая | Гісторыя прагляду, старэйшая за {days} дні, выдаленая | Гісторыя прагляду, старэйшая за {days} дзён, выдаленая
+  Any Date: Любая дата
 Settings:
   Restart Required: 'Патрабуецца перазапуск'
   Experimental Badge: Эксперыментальная
@@ -3805,3 +3806,11 @@ Emote Picker:
   Search Results: 'Вынікі пошуку'
 Hashtag:
   Load Error: Не ўдалося загрузіць відэа з гэтым хэштэгам.
+Date Picker:
+  Choose Month: Выбраць месяц і год
+  Previous Month: Папярэдні месяц
+  Next Month: Наступны месяц
+  Previous Year: Папярэдні год
+  Next Year: Наступны год
+  Today: Сёння
+  Clear: Ачысціць

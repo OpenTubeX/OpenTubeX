@@ -433,6 +433,7 @@ History:
   All Time: Sepanjang waktu
   Custom: Khusus
   History Older Than Days Removed: Riwayat tontonan yang lebih lama dari {days} hari telah dihapus
+  Any Date: Tanggal apa saja
 Settings:
   Restart Required: 'Perlu memulai ulang'
   Experimental Badge: Eksperimental
@@ -3719,3 +3720,11 @@ Emote Picker:
   Search Results: 'Hasil penelusuran'
 Hashtag:
   Load Error: Video dari tagar ini tidak dapat dimuat.
+Date Picker:
+  Choose Month: Pilih bulan dan tahun
+  Previous Month: Bulan sebelumnya
+  Next Month: Bulan berikutnya
+  Previous Year: Tahun sebelumnya
+  Next Year: Tahun berikutnya
+  Today: Hari ini
+  Clear: Hapus

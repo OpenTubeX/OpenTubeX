@@ -163,28 +163,25 @@
         <div
           class="historyFilters"
         >
-          <FtInput
+          <FtDatePicker
             class="historyDateFilter"
-            input-type="date"
             :label="t('History.From Date')"
-            :placeholder="t('History.From Date')"
+            :empty-label="t('History.Any Date')"
             :icon="['fas', 'calendar-days']"
-            :show-action-button="false"
             :value="fromDate"
+            :max="toDate || null"
             :invalid="invalidDateRange"
-            @input="fromDate = $event"
+            @change="fromDate = $event"
           />
-          <FtInput
+          <FtDatePicker
             class="historyDateFilter"
-            input-type="date"
             :label="t('History.To Date')"
-            :placeholder="t('History.To Date')"
+            :empty-label="t('History.Any Date')"
             :icon="['fas', 'calendar-days']"
-            :show-action-button="false"
             :value="toDate"
             :min="fromDate || null"
             :invalid="invalidDateRange"
-            @input="toDate = $event"
+            @change="toDate = $event"
           />
           <FtSelect
             class="historyChannelFilter"
@@ -408,6 +405,7 @@ import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrappe
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
+import FtDatePicker from '../../components/FtDatePicker/FtDatePicker.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtLibraryHeader from '../../components/FtLibraryHeader.vue'

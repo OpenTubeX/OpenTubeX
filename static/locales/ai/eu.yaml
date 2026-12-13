@@ -433,6 +433,7 @@ History:
   All Time: Denbora guztia
   Custom: Pertsonalizatua
   History Older Than Days Removed: Egun 1 baino zaharragoa den ikustaldi-historia kendu da | {days} egun baino zaharragoa den ikustaldi-historia kendu da
+  Any Date: Edozein data
 Settings:
   Restart Required: 'Berrabiarazi behar da'
   Experimental Badge: Esperimentala
@@ -3713,3 +3714,11 @@ Emote Picker:
   Search Results: 'Bilaketaren emaitzak'
 Hashtag:
   Load Error: Ezin izan dira traola honetako bideoak kargatu.
+Date Picker:
+  Choose Month: Aukeratu hilabetea eta urtea
+  Previous Month: Aurreko hilabetea
+  Next Month: Hurrengo hilabetea
+  Previous Year: Aurreko urtea
+  Next Year: Hurrengo urtea
+  Today: Gaur
+  Clear: Garbitu

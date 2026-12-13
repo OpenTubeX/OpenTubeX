@@ -365,6 +365,7 @@ History:
   All Time: Kogu aeg
   Custom: Kohandatud
   History Older Than Days Removed: Ühest päevast vanem vaatamisajalugu on eemaldatud | {days} päevast vanem vaatamisajalugu on eemaldatud
+  Any Date: Mis tahes kuupäev
 Settings:
   Restart Required: 'Vajalik on taaskäivitus'
   Experimental Badge: Eksperimentaalne
@@ -3627,3 +3628,11 @@ Emote Picker:
   Search Results: 'Otsingutulemused'
 Hashtag:
   Load Error: Selle teemaviite videoid ei õnnestunud laadida.
+Date Picker:
+  Choose Month: Vali kuu ja aasta
+  Previous Month: Eelmine kuu
+  Next Month: Järgmine kuu
+  Previous Year: Eelmine aasta
+  Next Year: Järgmine aasta
+  Today: Täna
+  Clear: Tühjenda

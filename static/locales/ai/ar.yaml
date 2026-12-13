@@ -438,6 +438,7 @@ History:
   All Time: كل الأوقات
   Custom: مخصص
   History Older Than Days Removed: 'تمت إزالة سجل المشاهدة الأقدم من {days} يوم | تمت إزالة سجل المشاهدة الأقدم من يوم واحد | تمت إزالة سجل المشاهدة الأقدم من يومين ({days}) | تمت إزالة سجل المشاهدة الأقدم من {days} أيام | تمت إزالة سجل المشاهدة الأقدم من {days} يومًا | تمت إزالة سجل المشاهدة الأقدم من {days} يوم'
+  Any Date: أي تاريخ
 Settings:
   Restart Required: 'إعادة التشغيل مطلوبة'
   Experimental Badge: تجريبي
@@ -3766,3 +3767,11 @@ Emote Picker:
   Search Results: 'نتائج البحث'
 Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.
+Date Picker:
+  Choose Month: اختر الشهر والسنة
+  Previous Month: الشهر السابق
+  Next Month: الشهر التالي
+  Previous Year: السنة السابقة
+  Next Year: السنة التالية
+  Today: اليوم
+  Clear: مسح

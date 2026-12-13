@@ -392,6 +392,7 @@ History:
   All Time: За всё время
   Custom: Другое
   History Older Than Days Removed: История просмотра старше {days} дня удалена | История просмотра старше {days} дней удалена | История просмотра старше {days} дней удалена
+  Any Date: Любая дата
 Settings:
   Restart Required: 'Требуется перезапуск'
   Experimental Badge: Экспериментальная
@@ -3688,3 +3689,11 @@ Emote Picker:
   Search Results: 'Результаты поиска'
 Hashtag:
   Load Error: Не удалось загрузить видео с этим хештегом.
+Date Picker:
+  Choose Month: Выбрать месяц и год
+  Previous Month: Предыдущий месяц
+  Next Month: Следующий месяц
+  Previous Year: Предыдущий год
+  Next Year: Следующий год
+  Today: Сегодня
+  Clear: Очистить
