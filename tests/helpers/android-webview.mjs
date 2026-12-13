@@ -95,18 +95,47 @@ export async function connectAndroidApp() {
   return { browser, page }
 }
 
+/** @type {WeakMap<import('@playwright/test').CDPSession, Promise<number>>} */
+const inputClockOffsets = new WeakMap()
+
+/**
+ * The device's clock minus this process's in milliseconds, as the page sees
+ * it, measured once per session from the quickest of three round trips.
+ * @param {import('@playwright/test').CDPSession} session
+ */
+function inputClockOffset(session) {
+  if (!inputClockOffsets.has(session)) {
+    inputClockOffsets.set(session, (async () => {
+      let best = null
+      for (let sample = 0; sample < 3; sample++) {
+        const sent = Date.now()
+        const { result } = await session.send('Runtime.evaluate', { expression: 'performance.timeOrigin + performance.now()', returnByValue: true })
+        const received = Date.now()
+        if (!best || received - sent < best.roundTrip) best = { roundTrip: received - sent, offset: result.value - (sent + received) / 2 }
+      }
+      return best.offset
+    })())
+  }
+  return inputClockOffsets.get(session)
+}
+
 /**
  * Taps a point with a touch that lasts 60 ms on the input clock. Each CDP touch
  * resolves only once the page has handled it, so a release sent after the
  * press resolved comes as late as a busy page is slow. Past Chromium's long
  * press timeout, that tap becomes a long press, which dispatches no click.
+ *
+ * CDP also stamps a touch with the time the app's busy UI thread gets to it,
+ * which can be hundreds of milliseconds after it was sent. Both touches carry
+ * their own times instead, 60 ms apart, like the hardware times of a real tap.
  * @param {import('@playwright/test').CDPSession} session
  * @param {{ x: number, y: number }} point
  */
 export async function tapOnInputClock(session, point) {
-  const press = session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  const timestamp = (Date.now() + await inputClockOffset(session)) / 1000
+  const press = session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point], timestamp })
   await new Promise(resolve => setTimeout(resolve, 60))
-  await Promise.all([press, session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })])
+  await Promise.all([press, session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: timestamp + 0.06 })])
 }
 
 /**

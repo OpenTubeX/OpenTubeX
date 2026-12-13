@@ -1482,7 +1482,23 @@ function preventHoldScroll(event) {
 
 function finishTabGesture(event) {
   if (dragSettling.value) return
-  if (drag.pointerId === event.pointerId && drag.ready) {
+  // Android can deliver a complete touch without synthesizing a click just
+  // after the header swipe. Resolve short taps in the existing gesture handler;
+  // moving, holding and cancelled pointers still follow their own paths.
+  const tappedTab = event.pointerType === 'touch' && drag.pointerId === event.pointerId && !drag.moved &&
+    event.timeStamp - drag.startTime < TAB_HOLD_DELAY &&
+    Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= TAB_MOVE_THRESHOLD &&
+    event.target.closest('.capacitorPhoneTabTarget')?.dataset.tabId === drag.tabId
+    ? drag.tabId
+    : null
+  if (tappedTab !== null && drag.ready) {
+    // A busy phone can deliver the release of a short tap after the hold
+    // timer has opened the card's actions. The release's input time still
+    // tells the tap from a hold, so close the actions and select the card.
+    // Opening them suppressed clicks, but finishTabTouch cancels this one.
+    closeTabActions()
+    swipe.suppressClick = false
+  } else if (drag.pointerId === event.pointerId && drag.ready) {
     swipe.suppressClick = true
     if (drag.moved) {
       stopDragAutoScroll()
@@ -1510,15 +1526,6 @@ function finishTabGesture(event) {
     }
     return
   }
-  // Android can deliver a complete touch without synthesizing a click just
-  // after the header swipe. Resolve short taps in the existing gesture handler;
-  // moving, holding and cancelled pointers still follow their own paths.
-  const tappedTab = event.pointerType === 'touch' && drag.pointerId === event.pointerId &&
-    event.timeStamp - drag.startTime < TAB_HOLD_DELAY &&
-    Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= TAB_MOVE_THRESHOLD &&
-    event.target.closest('.capacitorPhoneTabTarget')?.dataset.tabId === drag.tabId
-    ? drag.tabId
-    : null
   resetTabDrag()
   finishTabSwipe(event)
   if (tappedTab !== null) {
