@@ -303,7 +303,6 @@ Subscriptions:
     Rename Feed: Rename {feed}
     Feed Name: Feed name
     Feeds Removed: 1 feed removed. | {count} feeds removed.
-    Load More Feeds: Load more feeds
     Sort By:
       Latest Item Newest: Latest item (Newest)
       Latest Item Oldest: Latest item (Oldest)

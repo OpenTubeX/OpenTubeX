@@ -308,7 +308,6 @@ Subscriptions:
     Rename Feed: Преименуј {feed}
     Feed Name: Назив фида
     Feeds Removed: Уклоњен је {count} фид. | Уклоњена су {count} фида. | Уклоњено је {count} фидова.
-    Load More Feeds: Учитај још фидова
     Sort By:
       Latest Item Newest: Најновија ставка (најновија)
       Latest Item Oldest: Најновија ставка (најстарија)

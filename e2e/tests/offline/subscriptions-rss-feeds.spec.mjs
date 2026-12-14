@@ -1689,7 +1689,7 @@ test.describe('in the feed manager', () => {
   })
 })
 
-test.describe('with more followed feeds than a page of the feed manager', () => {
+test.describe('with a long list in the feed manager', () => {
   const feeds = Array.from({ length: 60 }, (_, index) => ({
     url: `https://rss.example.test/feed-${index}.xml`,
     title: `Feed ${String(index).padStart(2, '0')}`
@@ -1698,26 +1698,25 @@ test.describe('with more followed feeds than a page of the feed manager', () => 
     seed: { settings: { fetchSubscriptionsAutomatically: false, enableRssFeeds: true, followedRssFeeds: feeds } }
   })
 
-  test('renders more feeds as the list scrolls, also to keep a moved feed in view', async ({ page }) => {
+  test('renders distant feeds once they scroll near, and keeps a feed moved to the end focused', async ({ page }) => {
     await page.route(/^https?:\/\//, abortUnmockedRequest)
     const manager = await openFeedManager(page)
-    const rows = manager.locator('.feedRow')
-    await expect(rows).toHaveCount(50)
+    const items = manager.locator('.feedItem')
+    await expect(items).toHaveCount(60)
     await expect(manager.locator('.feedCount')).toHaveText('60 feeds')
+    await expect(items.last().locator('.feedRow')).toHaveCount(0)
 
-    // Moving a feed past the rendered ones renders them, so its grip keeps the focus
     const grip = manager.getByRole('button', { name: 'Feed 00: Drag or use the arrow keys to reorder' })
     await grip.focus()
     await grip.press('End')
-    await expect(rows).toHaveCount(60)
-    await expect(rows.last()).toContainText('Feed 00')
+    await expect(items.last()).toContainText('Feed 00')
     await expect(grip).toBeFocused()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedRssFeeds.at(-1).title)).toBe('Feed 00')
 
-    // A new search starts again from the first page, and scrolling loads the rest
-    await manager.getByRole('searchbox', { name: 'Search feeds' }).fill('feed')
-    await expect(rows).toHaveCount(50)
+    await manager.locator('.rssFeedsScroller').evaluate(element => { element.scrollTop = 0 })
+    await expect(items.nth(58).locator('.feedRow')).toHaveCount(0)
     await manager.locator('.rssFeedsScroller').evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect(rows).toHaveCount(60)
+    await expect(items.nth(58)).toContainText('Feed 59')
   })
 })
 
@@ -1735,7 +1734,7 @@ test.describe('with many followed feeds', () => {
     const manager = await openFeedManager(page)
     const scroller = manager.locator('.rssFeedsScroller')
     const scrollbar = scroller.locator(':scope > .os-scrollbar-vertical')
-    await expect(manager.locator('.feedRow')).toHaveCount(30)
+    await expect(manager.locator('.feedItem')).toHaveCount(30)
     await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
 
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -1744,21 +1743,20 @@ test.describe('with many followed feeds', () => {
     for (const index of [29, 28, 27, 26, 25]) {
       await manager.getByRole('button', { name: `Remove Feed ${index}` }).click()
     }
-    await expect(manager.locator('.feedRow')).toHaveCount(25)
+    await expect(manager.locator('.feedItem')).toHaveCount(25)
     await expectScrollAtRenderedEnd(scroller)
 
-    // A search starts at the top of the found feeds, and removing them all leaves no empty space
+    // Searching and removing the found feeds
     const search = manager.getByRole('searchbox', { name: 'Search feeds' })
     await search.fill('Feed 1')
-    await expect(manager.locator('.feedRow')).toHaveCount(10)
-    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
-    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect(manager.locator('.feedItem')).toHaveCount(10)
+    await expectScrollAtRenderedEnd(scroller)
     await manager.locator('.selectAll label').click()
     await manager.locator('.selectionBar').getByRole('button', { name: 'Remove' }).click()
     await expect(manager.getByText('No feeds match your search.')).toBeVisible()
     await expectScrollAtRenderedEnd(scroller)
     await search.fill('')
-    await expect(manager.locator('.feedRow')).toHaveCount(15)
+    await expect(manager.locator('.feedItem')).toHaveCount(15)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
 
     await page.evaluate(() => window.$store.dispatch('updateFollowedRssFeeds', []))

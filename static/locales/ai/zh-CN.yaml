@@ -304,7 +304,6 @@ Subscriptions:
     Rename Feed: 重命名 {feed}
     Feed Name: 订阅源名称
     Feeds Removed: 已移除 {count} 个订阅源。
-    Load More Feeds: 加载更多订阅源
     Sort By:
       Latest Item Newest: 最新内容（最新）
       Latest Item Oldest: 最新内容（最早）

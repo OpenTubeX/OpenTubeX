@@ -306,7 +306,6 @@ Subscriptions:
     Rename Feed: Preimenuj {feed}
     Feed Name: Naziv feeda
     Feeds Removed: Uklonjen je {count} feed. | Uklonjena su {count} feeda. | Uklonjeno je {count} feedova.
-    Load More Feeds: Učitaj još feedova
     Sort By:
       Latest Item Newest: Najnovija stavka (najnovija)
       Latest Item Oldest: Najnovija stavka (najstarija)

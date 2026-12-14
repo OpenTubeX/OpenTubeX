@@ -294,7 +294,6 @@ Subscriptions:
     Rename Feed: Преименуване на {feed}
     Feed Name: Име на емисията
     Feeds Removed: Премахната е 1 емисия. | Премахнати са {count} емисии.
-    Load More Feeds: Зареди още емисии
     Sort By:
       Latest Item Newest: Най-нов елемент (най-нови)
       Latest Item Oldest: Най-нов елемент (най-стари)

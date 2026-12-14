@@ -306,7 +306,6 @@ Subscriptions:
     Rename Feed: إعادة تسمية {feed}
     Feed Name: اسم الخلاصة
     Feeds Removed: لم تُزَل أي خلاصة ({count}). | أُزيلت خلاصة واحدة. | أُزيلت خلاصتان ({count}). | أُزيلت {count} خلاصات. | أُزيلت {count} خلاصةً. | أُزيلت {count} خلاصة.
-    Load More Feeds: تحميل المزيد من الخلاصات
     Sort By:
       Latest Item Newest: أحدث عنصر (الأحدث)
       Latest Item Oldest: أحدث عنصر (الأقدم)

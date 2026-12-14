@@ -323,7 +323,6 @@ Subscriptions:
     Rename Feed: تغییر نام {feed}
     Feed Name: نام خوراک
     Feeds Removed: '{count} خوراک حذف شد. | {count} خوراک حذف شد.'
-    Load More Feeds: بارگیری خوراک‌های بیشتر
     Sort By:
       Latest Item Newest: جدیدترین مورد (جدیدترین)
       Latest Item Oldest: جدیدترین مورد (قدیمی‌ترین)

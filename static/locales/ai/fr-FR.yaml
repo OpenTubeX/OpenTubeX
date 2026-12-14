@@ -277,7 +277,6 @@ Subscriptions:
     Rename Feed: Renommer {feed}
     Feed Name: Nom du flux
     Feeds Removed: '{count} flux supprimé. | {count} de flux supprimés. | {count} flux supprimés.'
-    Load More Feeds: Charger plus de flux
     Sort By:
       Latest Item Newest: Dernier élément (le plus récent)
       Latest Item Oldest: Dernier élément (le plus ancien)

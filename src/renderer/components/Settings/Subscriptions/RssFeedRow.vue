@@ -1,8 +1,7 @@
 <template>
-  <li
+  <div
     class="feedRow"
     :class="{ hasError, selected }"
-    :data-feed-url="url"
   >
     <FtCheckboxList
       class="feedCheckbox"
@@ -108,7 +107,7 @@
         aria-hidden="true"
       />
     </button>
-  </li>
+  </div>
 </template>
 
 <script setup>

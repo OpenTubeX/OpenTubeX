@@ -306,7 +306,6 @@ Subscriptions:
     Rename Feed: '{feed} hernoemen'
     Feed Name: Feednaam
     Feeds Removed: 1 feed verwijderd. | {count} feeds verwijderd.
-    Load More Feeds: Meer feeds laden
     Sort By:
       Latest Item Newest: Nieuwste item (nieuwste)
       Latest Item Oldest: Nieuwste item (oudste)

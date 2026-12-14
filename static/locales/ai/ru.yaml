@@ -261,7 +261,6 @@ Subscriptions:
     Rename Feed: Переименовать {feed}
     Feed Name: Название ленты
     Feeds Removed: Удалена {count} лента. | Удалено {count} ленты. | Удалено {count} лент.
-    Load More Feeds: Загрузить больше лент
     Sort By:
       Latest Item Newest: Последний элемент (сначала новые)
       Latest Item Oldest: Последний элемент (сначала старые)

@@ -334,7 +334,6 @@ Subscriptions:
     Rename Feed: Preimenuj {feed}
     Feed Name: Ime vira
     Feeds Removed: Odstranjen je {count} vir. | Odstranjena sta {count} vira. | Odstranjeni so {count} viri. | Odstranjenih je {count} virov.
-    Load More Feeds: Naloži več virov
     Sort By:
       Latest Item Newest: Najnovejši element (najnovejše)
       Latest Item Oldest: Najnovejši element (najstarejše)

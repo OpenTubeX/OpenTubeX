@@ -1,7 +1,4 @@
 .feedRow {
-  /* The dragged row lifts on the settings page's own surface, see helpers/gridReorder.css */
-  --reorder-row-color: var(--bg-color);
-
   align-items: center;
   border: 1px solid var(--tertiary-text-color);
   border-radius: var(--shape-corner-medium);

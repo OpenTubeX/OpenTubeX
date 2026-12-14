@@ -304,7 +304,6 @@ Subscriptions:
     Rename Feed: Přejmenovat {feed}
     Feed Name: Název kanálu
     Feeds Removed: Byl odebrán 1 kanál. | Byly odebrány {count} kanály. | Bylo odebráno {count} kanálů.
-    Load More Feeds: Načíst další kanály
     Sort By:
       Latest Item Newest: Nejnovější položka (nejnovější)
       Latest Item Oldest: Nejnovější položka (nejstarší)

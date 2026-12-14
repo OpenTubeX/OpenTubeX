@@ -64,8 +64,9 @@
   padding-inline: 0;
 }
 
-.loadMoreFeeds {
-  margin-block-end: 24px;
+/* The dragged row lifts on the settings page's own surface, see helpers/gridReorder.css */
+.feedItem {
+  --reorder-row-color: var(--bg-color);
 }
 
 .listControls {

@@ -352,7 +352,6 @@ Subscriptions:
     Rename Feed: Canvia el nom de {feed}
     Feed Name: Nom del canal
     Feeds Removed: S'ha eliminat 1 canal. | S'han eliminat {count} de canals. | S'han eliminat {count} canals.
-    Load More Feeds: Carrega més canals
     Sort By:
       Latest Item Newest: Últim element (més recent)
       Latest Item Oldest: Últim element (més antic)

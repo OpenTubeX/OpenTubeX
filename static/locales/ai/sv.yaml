@@ -304,7 +304,6 @@ Subscriptions:
     Rename Feed: Byt namn på {feed}
     Feed Name: Flödesnamn
     Feeds Removed: 1 flöde togs bort. | {count} flöden togs bort.
-    Load More Feeds: Läs in fler flöden
     Sort By:
       Latest Item Newest: Senaste objekt (nyast)
       Latest Item Oldest: Senaste objekt (äldst)

@@ -304,7 +304,6 @@ Subscriptions:
     Rename Feed: '{feed} の名前を変更'
     Feed Name: フィード名
     Feeds Removed: '{count} 件のフィードを削除しました。'
-    Load More Feeds: さらにフィードを読み込む
     Sort By:
       Latest Item Newest: 最新の項目 (新しい順)
       Latest Item Oldest: 最新の項目 (古い順)

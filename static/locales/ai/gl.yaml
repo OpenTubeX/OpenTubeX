@@ -306,7 +306,6 @@ Subscriptions:
     Rename Feed: Renomear {feed}
     Feed Name: Nome da fonte
     Feeds Removed: Quitouse 1 fonte. | Quitáronse {count} fontes.
-    Load More Feeds: Cargar máis fontes
     Sort By:
       Latest Item Newest: Último elemento (máis recente)
       Latest Item Oldest: Último elemento (máis antigo)

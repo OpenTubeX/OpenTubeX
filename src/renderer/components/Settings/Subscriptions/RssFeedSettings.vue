@@ -199,40 +199,34 @@
             :aria-label="t('Subscriptions.RSS Feeds.Followed Feeds')"
             @pointerdown.capture="startFeedDrag"
           >
-            <RssFeedRow
-              v-for="feed in displayedFeeds"
+            <!-- Distant rows keep only an empty shell of their height, so long lists open quickly -->
+            <FtWindowedListItem
+              v-for="(feed, index) in shownFeeds"
               :key="feed.url"
-              :url="feed.url"
-              :title="feed.title"
-              :avatar="feed.avatar"
-              :last-item="lastItems.get(feed.url) ?? null"
-              :selected="selectedUrls.has(feed.url)"
-              :has-error="errorFeedUrls.has(feed.url)"
-              :retrying="retryingFeedUrls.has(feed.url)"
-              :reorderable="canReorder"
-              @select="setSelected([feed], $event)"
-              @retry="retryFeed(feed)"
-              @remove="removeFeeds([feed])"
-              @rename="renameFeed(feed, $event)"
-              @move-key="moveWithKeyboard($event, feed)"
-            />
-          </ul>
-          <FtAutoLoadNextPageWrapper
-            v-if="hasMoreFeeds"
-            :key="feedPage"
-            class="loadMoreFeeds"
-            @load-next-page="feedPage++"
-          >
-            <FtFlexBox>
-              <FtButton
-                :label="t('Subscriptions.RSS Feeds.Load More Feeds')"
-                :icon="['fas', 'arrow-down']"
-                background-color="var(--primary-color)"
-                text-color="var(--text-with-main-color)"
-                @click="loadMoreFeeds"
+              tag="li"
+              class="feedItem"
+              :data-feed-url="feed.url"
+              :initially-visible="index < INITIALLY_VISIBLE_ROWS"
+              :keep-mounted="draggedUrl === feed.url"
+              :frozen="draggedUrl !== null"
+            >
+              <RssFeedRow
+                :url="feed.url"
+                :title="feed.title"
+                :avatar="feed.avatar"
+                :last-item="lastItems.get(feed.url) ?? null"
+                :selected="selectedUrls.has(feed.url)"
+                :has-error="errorFeedUrls.has(feed.url)"
+                :retrying="retryingFeedUrls.has(feed.url)"
+                :reorderable="canReorder"
+                @select="setSelected([feed], $event)"
+                @retry="retryFeed(feed)"
+                @remove="removeFeeds([feed])"
+                @rename="renameFeed(feed, $event)"
+                @move-key="moveWithKeyboard($event, feed)"
               />
-            </FtFlexBox>
-          </FtAutoLoadNextPageWrapper>
+            </FtWindowedListItem>
+          </ul>
         </div>
       </div>
     </FtSettingsSubpage>
@@ -254,7 +248,6 @@
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { Translation, useI18n } from 'vue-i18n'
 
-import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
@@ -263,6 +256,7 @@ import FtInput from '../../FtInput/FtInput.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
+import FtWindowedListItem from '../../FtWindowedListItem/FtWindowedListItem.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 import PodcastSearchPrompt from './PodcastSearchPrompt.vue'
@@ -271,7 +265,6 @@ import RssHubFeedPrompt from './RssHubFeedPrompt.vue'
 
 import store from '../../../store/index'
 import { useGridReorder } from '../../../composables/useGridReorder'
-import { useListPagination } from '../../../composables/useListPagination'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useSortMenu } from '../../../composables/useSortMenu'
 import { moveItemToRenderedOrder } from '../../../../orderedItems'
@@ -406,31 +399,14 @@ const shownFeeds = computed(() => {
     feedName(feed).toLocaleLowerCase().includes(search) || feed.url.toLocaleLowerCase().includes(search))
 })
 
-// Long lists render in pages as they scroll into view, so that the manager opens quickly
-const FEEDS_PER_PAGE = 50
-const {
-  page: feedPage,
-  displayedItems: displayedFeeds,
-  hasMore: hasMoreFeeds,
-  loadMore: loadMoreFeeds
-} = useListPagination(shownFeeds, {
-  pageSize: FEEDS_PER_PAGE,
-  append: true,
-  // A new search or order starts at the top, like the Channels page
-  resetOn: [normalizedQuery, sortBy],
-  scrollTarget: feedScroller,
-  focusItem: index => feedList.value?.children[index]?.querySelector('.feedTitleButton')?.focus()
-})
-
-/**
- * Keeps the feed at this index of the shown feeds rendered, such as after moving it to the end
- * @param {number} index
- */
-function renderFeedAt(index) {
-  feedPage.value = Math.max(feedPage.value, Math.floor(index / FEEDS_PER_PAGE))
-}
+// Rows that show right away when the manager opens, before the list measures which are near
+const INITIALLY_VISIBLE_ROWS = 20
 
 // #endregion searching and sorting
+
+function showFeedsNotSavedToast() {
+  showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
+}
 
 // #region selecting and removing
 
@@ -483,7 +459,7 @@ async function removeFeeds(removedFeeds) {
   const urls = new Set(removedFeeds.map(feed => feed.url))
   // The row after a removed one takes its Remove button's focus
   const shownUrls = shownFeeds.value.map(feed => feed.url)
-  const focusedUrl = document.activeElement?.closest('.feedRow')?.dataset.feedUrl
+  const focusedUrl = document.activeElement?.closest('.feedItem')?.dataset.feedUrl
   const nextUrl = focusedUrl && urls.has(focusedUrl)
     ? shownUrls.slice(shownUrls.indexOf(focusedUrl)).find(url => !urls.has(url)) ??
       shownUrls.slice(0, shownUrls.indexOf(focusedUrl)).findLast(url => !urls.has(url))
@@ -500,7 +476,7 @@ async function removeFeeds(removedFeeds) {
     feedList.value?.querySelector(`[data-feed-url="${CSS.escape(nextUrl)}"] .removeFeed button`)?.focus()
   }
   if (saved === false) {
-    showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
+    showFeedsNotSavedToast()
     return
   }
   if (removed.length === 0) return
@@ -513,14 +489,17 @@ async function removeFeeds(removedFeeds) {
       icon: ['fas', 'arrow-rotate-left'],
       primary: true,
       // Feeds followed again meanwhile, such as by sync, stay where they are
-      action: () => store.dispatch('updateFollowedRssFeeds', (followed) => {
-        const followedUrls = new Set(followed.map(feed => feed.url))
-        const restored = followed.slice()
-        for (const { feed, index } of removed) {
-          if (!followedUrls.has(feed.url)) restored.splice(Math.min(index, restored.length), 0, feed)
-        }
-        return restored
-      }),
+      action: async () => {
+        const restoredSaved = await store.dispatch('updateFollowedRssFeeds', (followed) => {
+          const followedUrls = new Set(followed.map(feed => feed.url))
+          const restored = followed.slice()
+          for (const { feed, index } of removed) {
+            if (!followedUrls.has(feed.url)) restored.splice(Math.min(index, restored.length), 0, feed)
+          }
+          return restored
+        })
+        if (restoredSaved === false) showFeedsNotSavedToast()
+      },
     }],
   })
 }
@@ -539,7 +518,7 @@ async function renameFeed(feed, title) {
   const saved = await store.dispatch('updateFollowedRssFeeds', followed => followed.map(item => (
     item.url === feed.url ? { ...item, title } : item
   )))
-  if (saved === false) showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
+  if (saved === false) showFeedsNotSavedToast()
 }
 
 // #endregion renaming
@@ -550,8 +529,8 @@ async function renameFeed(feed, title) {
 const canReorder = computed(() => sortBy.value === 'custom' && normalizedQuery.value === '' && feeds.value.length > 1)
 const reorderStatus = ref('')
 
-const { onPointerDown: startFeedDrag } = useGridReorder({
-  itemSelector: '.feedRow',
+const { draggedId: draggedUrl, onPointerDown: startFeedDrag } = useGridReorder({
+  itemSelector: '.feedItem',
   handleSelector: '.feedGrip',
   getId: item => item.dataset.feedUrl,
   commit: moveFeed,
@@ -571,7 +550,7 @@ async function moveFeed(url, order) {
     return result
   })
   if (saved === false) {
-    showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
+    showFeedsNotSavedToast()
     return
   }
   const position = shownFeeds.value.findIndex(feed => feed.url === url)
@@ -605,8 +584,6 @@ async function moveWithKeyboard(event, feed) {
   order.splice(index, 1)
   order.splice(target, 0, feed.url)
   const grip = /** @type {HTMLElement} */ (event.currentTarget)
-  // Keeps the moved feed rendered past the loaded pages, so its grip keeps the focus
-  renderFeedAt(target)
   moveFeed(feed.url, order)
   // Moving the row in the document drops its focus
   await nextTick()
@@ -795,7 +772,7 @@ async function importOpml() {
     return [...followed, ...added]
   })
   if (saved === false) {
-    showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
+    showFeedsNotSavedToast()
     return
   }
   const messages = [

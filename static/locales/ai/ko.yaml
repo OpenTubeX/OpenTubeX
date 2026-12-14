@@ -320,7 +320,6 @@ Subscriptions:
     Rename Feed: '{feed} 이름 바꾸기'
     Feed Name: 피드 이름
     Feeds Removed: 피드 {count}개를 삭제했습니다.
-    Load More Feeds: 피드 더 불러오기
     Sort By:
       Latest Item Newest: 최신 항목 (최신순)
       Latest Item Oldest: 최신 항목 (오래된순)

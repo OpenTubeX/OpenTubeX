@@ -304,7 +304,6 @@ Subscriptions:
     Rename Feed: Redenumește {feed}
     Feed Name: Numele fluxului
     Feeds Removed: A fost eliminat 1 flux. | Au fost eliminate {count} fluxuri. | Au fost eliminate {count} de fluxuri.
-    Load More Feeds: Încarcă mai multe fluxuri
     Sort By:
       Latest Item Newest: Cel mai nou element (cel mai nou)
       Latest Item Oldest: Cel mai nou element (cel mai vechi)

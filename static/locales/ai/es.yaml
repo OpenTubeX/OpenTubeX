@@ -245,7 +245,6 @@ Subscriptions:
     Rename Feed: Renombrar {feed}
     Feed Name: Nombre del canal
     Feeds Removed: Se quitó 1 canal. | Se quitaron {count} de canales. | Se quitaron {count} canales.
-    Load More Feeds: Cargar más canales
     Sort By:
       Latest Item Newest: Último elemento (más reciente)
       Latest Item Oldest: Último elemento (más antiguo)

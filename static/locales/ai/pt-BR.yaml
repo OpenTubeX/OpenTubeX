@@ -257,7 +257,6 @@ Subscriptions:
     Rename Feed: Renomear {feed}
     Feed Name: Nome do feed
     Feeds Removed: '{count} feed removido. | {count} de feeds removidos. | {count} feeds removidos.'
-    Load More Feeds: Carregar mais feeds
     Sort By:
       Latest Item Newest: Último item (mais recente)
       Latest Item Oldest: Último item (mais antigo)

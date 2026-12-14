@@ -338,7 +338,6 @@ Subscriptions:
     Rename Feed: Pervadinti {feed}
     Feed Name: Kanalo pavadinimas
     Feeds Removed: Pašalintas {count} kanalas. | Pašalinti {count} kanalai. | Pašalinta {count} kanalų.
-    Load More Feeds: Įkelti daugiau kanalų
     Sort By:
       Latest Item Newest: Naujausias elementas (naujausi)
       Latest Item Oldest: Naujausias elementas (seniausi)
