@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, BrowserWindow, net, Notification } from 'electron'
-import { settings } from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { TabManager } from './tabs/TabManager'
 import { IpcChannels } from '../constants'
 import { supportsNativeNotifications } from './nativeNotifications'
@@ -237,7 +237,7 @@ async function getAutomaticTemplateOptions(template) {
 
   let templates
   try {
-    templates = JSON.parse((await settings._findOne('ytDlpDownloadTemplates'))?.value || '[]')
+    templates = JSON.parse(await readSetting('ytDlpDownloadTemplates'))
   } catch {
     return null
   }
@@ -274,7 +274,7 @@ export async function authorizeAutomaticDownload(payload, discoveryPreviouslyAut
 
   let rules
   try {
-    rules = JSON.parse((await settings._findOne('ytDlpAutomaticDownloadRules'))?.value || '{}')
+    rules = JSON.parse(await readSetting('ytDlpAutomaticDownloadRules'))
   } catch {
     return null
   }

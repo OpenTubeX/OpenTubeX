@@ -21,7 +21,7 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
   ]
   const installs = []
   const context = vm.createContext({
-    settings: { _findOne: async () => ({ value: 'stable' }) },
+    readSetting: async () => 'stable',
     YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
     getYtDlpAssetName: () => 'yt-dlp_linux',
     getManagedBinaryPath: () => '/managed/yt-dlp',
@@ -64,7 +64,7 @@ globalThis.downloadManagedYtDlp = downloadManagedYtDlp`, context)
  */
 async function downloadUnusableYtDlp(binaryExists) {
   const context = vm.createContext({
-    settings: { _findOne: async () => ({ value: 'stable' }) },
+    readSetting: async () => 'stable',
     YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
     getYtDlpAssetName: () => 'yt-dlp.exe',
     getManagedBinaryPath: () => 'C:\\managed\\yt-dlp.exe',

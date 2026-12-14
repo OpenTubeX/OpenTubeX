@@ -1,0 +1,194 @@
+import { BrowserWindow, Notification } from 'electron'
+import path from 'path'
+
+import { IpcChannels } from '../constants'
+import { getCommentNotificationTarget, getCommentWebUrl } from '../commentReplyTracking'
+import { getDownloadTarget, getFeedItemNotificationTarget, isNotificationAboutRoute, parseRecordedNotification } from '../notificationHistory'
+import { handleTrusted, sendToAppWindows } from './ipc'
+import { getMainTranslator } from './mainTranslator'
+import { supportsNativeNotifications } from './nativeNotifications'
+import { createNotificationHistory, createNotifier, createSystemNotificationLinks } from './notificationHistory'
+import { loadNotificationImage, setNotificationImagesAllowed } from './notificationImage'
+import { createAppRouteUrl } from './openUrl'
+import { TabManager } from './tabs/TabManager'
+import { isOpenTubeXUrl } from './utils'
+import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
+import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlp'
+
+const NOTIFICATION_MODES = ['both', 'system', 'off']
+
+/**
+ * The notification history behind the bell, and the system notifications
+ * that the app shows, also without windows.
+ * @param {object} options
+ * @param {string} options.userDataPath
+ * @param {string} options.rootAppUrl the app page that in-app routes open in
+ * @param {(url: string) => void} options.openUrl opens a clicked system notification's link
+ */
+export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
+  const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
+  const notificationHistory = createNotificationHistory({
+    file: path.join(userDataPath, 'notification-history.json'),
+    dismissalsFile: path.join(userDataPath, 'notification-dismissals.json'),
+    onChange: entries => sendToAppWindows(IpcChannels.NOTIFICATION_HISTORY_UPDATED, entries),
+    onDismissalsChange: () => sendToAppWindows(IpcChannels.NOTIFICATION_DISMISSALS_UPDATED),
+    onStale: entries => systemNotificationLinks.close(entries)
+  })
+
+  /** @type {import('./notificationHistory').NotificationMode} */
+  let notificationMode = 'both'
+  let thumbnailPreference = ''
+  let blurThumbnails = false
+  // Notifications show thumbnails only while every window would, so a profile
+  // that hides or blurs them in one window keeps them out of notifications.
+  const notificationImagesAllowed = () => {
+    const shown = [...TabManager.getAll()]
+      .filter(manager => !manager.browserWindow.isDestroyed())
+      .map(({ profileSettings }) => profileSettings ?? {})
+    return (shown.length > 0 ? shown : [{}]).every(settings => {
+      const own = settingId => Object.hasOwn(settings, settingId)
+      return (own('thumbnailPreference') ? settings.thumbnailPreference : thumbnailPreference) !== 'hidden' &&
+        (own('blurThumbnails') ? settings.blurThumbnails : blurThumbnails) !== true
+    })
+  }
+  setNotificationImagesAllowed(notificationImagesAllowed)
+  const notify = createNotifier({
+    history: notificationHistory,
+    getMode: () => notificationMode,
+    getForegroundWindow: () => {
+      const window = BrowserWindow.getFocusedWindow()
+      return window && !window.isDestroyed() && isOpenTubeXUrl(window.webContents.getURL()) ? window : null
+    },
+    showInApp: (window, entry) => window.webContents.send(IpcChannels.NOTIFICATION_SHOW_IN_APP, entry),
+    link: systemNotificationLinks.link
+  })
+  setAutomaticDownloadNotifier(notify)
+  // The bell keeps the downloads the user started, which only the renderers' toasts announce.
+  // The entry that announced an automatic download's start is over once it ended,
+  // which can happen while no window is open.
+  setEndedDownloadListener(async id => {
+    const started = (await notificationHistory.list())
+      .filter(entry => entry.kind === 'download-started' && entry.query?.downloadId === String(id))
+    await Promise.all(started.map(entry => notificationHistory.remove(entry.id)))
+  })
+  setFinishedDownloadListener(async download => {
+    const t = await getMainTranslator()
+    // The mode can change while the translations load.
+    if (notificationMode !== 'both') return
+    const completed = download.status === 'completed'
+    const notification = parseRecordedNotification({
+      ...getDownloadTarget(completed ? 'completed' : 'failed', download.videoId, download.id, download.mode),
+      title: completed ? t('Downloads.Download Complete') : t('Downloads.Download Failed'),
+      body: completed
+        ? t('Downloads.Download Complete Template', { title: download.title })
+        : download.errorMessage === 'ENOENT'
+          ? t('Downloads.yt-dlp Not Found')
+          : t('Downloads.Download Failed Template', { title: download.title }),
+      thumbnail: notificationImagesAllowed() ? download.thumbnail : undefined
+    })
+    if (notification) await notificationHistory.record(notification)
+  })
+  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_LIST, () => notificationHistory.list(), [])
+  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_MARK_READ, (_event, id) => (
+    id === undefined || typeof id === 'string' ? notificationHistory.markRead(id) : undefined))
+  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_REMOVE, (_event, id) => (
+    typeof id === 'string' ? notificationHistory.remove(id) : undefined))
+  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_CLEAR, () => notificationHistory.clear())
+  handleTrusted(IpcChannels.NOTIFICATION_DISMISSALS_GET, () => notificationHistory.getDismissals())
+  handleTrusted(IpcChannels.NOTIFICATION_DISMISSALS_MERGE, (_event, dismissals) => notificationHistory.mergeDismissals(dismissals))
+  handleTrusted(IpcChannels.NOTIFICATION_RECORD, (_event, value) => {
+    const notification = parseRecordedNotification(value)
+    // Like system notifications, the bell only keeps them while it shows.
+    if (notification && notificationMode === 'both') return notificationHistory.record(notification)
+  })
+  handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
+    const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
+    if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
+    // Settles once the history entry is saved, so the renderer marks the reply, heart, or likes seen after it.
+    return showUrlNotification({
+      title: notification.title.slice(0, 200),
+      body: notification.body.slice(0, 500),
+      thumbnail: typeof notification.thumbnail === 'string' ? notification.thumbnail : undefined,
+      url: getCommentWebUrl(notification.videoId, notification.commentId),
+      target
+    })
+  })
+  handleTrusted(IpcChannels.NOTIFICATION_FEED_ITEM, (_event, notification) => {
+    const target = getFeedItemNotificationTarget(notification?.url)
+    if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
+    return showUrlNotification({
+      title: notification.title.slice(0, 200),
+      body: notification.body.slice(0, 500),
+      thumbnail: typeof notification.thumbnail === 'string' ? notification.thumbnail : undefined,
+      silent: notification.silent === true,
+      // Opens the item's media page, like the feed, as its link can lead anywhere
+      url: createAppRouteUrl(rootAppUrl, target.path, target.query),
+      target
+    })
+  })
+
+  /**
+   * Marks the news about what a new background tab shows read, which its page
+   * leaves for when the tab is selected.
+   * @param {{ path: string, query?: Record<string, unknown> }} route
+   */
+  async function markBackgroundTabNotificationsRead({ path, query }) {
+    try {
+      const entries = await notificationHistory.list()
+      await Promise.all(entries.filter(entry => !entry.read && isNotificationAboutRoute(entry, path, query))
+        .map(entry => notificationHistory.markRead(entry.id)))
+    } catch (error) {
+      console.error('Failed to mark the news of a background tab read', error)
+    }
+  }
+
+  /**
+   * @param {{ title: string, body: string, url: string, silent?: boolean, thumbnail?: string, createdAt?: number, target: import('../notificationHistory').NotificationHistoryTarget | null }} options
+   */
+  function showUrlNotification({ title, body, url, silent = false, thumbnail, createdAt, target }) {
+    return notify({ title, body, thumbnail, createdAt, target, showSystemNotification: () => showSystemUrlNotification({ title, body, url, silent, thumbnail }) })
+      .catch(error => console.error('Failed to show a notification', error))
+  }
+
+  const activeNotifications = new Set()
+
+  /**
+   * @param {{ title: string, body: string, url: string, silent: boolean, thumbnail?: string }} options
+   */
+  async function showSystemUrlNotification({ title, body, url, silent, thumbnail }) {
+    if (!supportsNativeNotifications(Notification)) return
+
+    const icon = await loadNotificationImage(thumbnail)
+    const notification = new Notification({ title, body, silent, ...(icon ? { icon } : {}) })
+    activeNotifications.add(notification)
+    notification.once('close', () => activeNotifications.delete(notification))
+    notification.once('click', () => {
+      activeNotifications.delete(notification)
+      openUrl(url)
+    })
+    notification.show()
+    return notification
+  }
+
+  return {
+    markBackgroundTabNotificationsRead,
+    showUrlNotification,
+    /**
+     * @param {string} id
+     * @param {unknown} value
+     */
+    applySetting(id, value) {
+      switch (id) {
+        case 'notificationMode':
+          if (NOTIFICATION_MODES.includes(value)) notificationMode = value
+          break
+        case 'thumbnailPreference':
+          thumbnailPreference = value
+          break
+        case 'blurThumbnails':
+          blurThumbnails = value === true
+          break
+      }
+    },
+  }
+}

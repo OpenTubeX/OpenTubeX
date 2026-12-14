@@ -8,6 +8,7 @@ import * as baseHandlers from '../datastores/handlers/base'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { settingSyncMessage, writeSynced } from './datastoreSync'
 import { writeNewFile } from './writeNewFile'
+import { readSetting } from './settings'
 
 /**
  * Lets the user pick a folder for an image setting and saves it.
@@ -50,7 +51,7 @@ export async function chooseImageFolder(webContents, currentPath, settingId = 's
 /** Lets windows pick the screenshot folder and save screenshots into it. */
 export function setupScreenshotFolderIpc() {
   handleTrusted(IpcChannels.CHOOSE_DEFAULT_FOLDER, async (event) => {
-    const currentPath = (await baseHandlers.settings._findOne('screenshotFolderPath'))?.value
+    const currentPath = await readSetting('screenshotFolderPath')
 
     return await chooseImageFolder(event.sender, currentPath)
   })
@@ -60,7 +61,7 @@ export function setupScreenshotFolderIpc() {
       return
     }
 
-    const folderPath = (await baseHandlers.settings._findOne('screenshotFolderPath'))?.value
+    const folderPath = await readSetting('screenshotFolderPath')
 
     let directory
     if (typeof folderPath === 'string' && folderPath.length > 0) {

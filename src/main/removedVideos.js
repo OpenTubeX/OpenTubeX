@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto'
 
 import { IpcChannels, MAIN_PROFILE_ID } from '../constants'
-import { profiles, settings, subscriptionCache, videoMetadataCache } from '../datastores'
+import { profiles, subscriptionCache, videoMetadataCache } from '../datastores'
 import { REMOVED_VIDEO_FEEDS, REMOVED_VIDEO_STATUSES, findMissingFeedEntries, isMeaningfulViewCountDrop, isViewCount } from '../removedVideos.js'
 import { normalizeSubscriptionChannelSettings } from '../renderer/helpers/subscription-channels.js'
 import { handleTrusted, sendToAppWindows } from './ipc'
+import { readSetting } from './settings'
 import { createIdQuery } from '../datastores/idQuery.js'
 import { FEED_TITLES_TYPE, enqueueVideoMetadataCacheTask as enqueue, getVideoMetadataCacheClearedAt } from './videoMetadataCache'
 import { isVideoId } from '../sharedUtils.js'
@@ -92,14 +93,10 @@ function pendingRecord({ videoId, channelId, channelName, feed, title, published
   }
 }
 
-async function readSetting(id, defaultValue) {
-  return (await settings.findOneAsync({ _id: id }))?.value ?? defaultValue
-}
-
 /** Tracking needs the metadata history, which keeps what the removed videos looked like. */
 async function isTrackingEnabled() {
-  return await readSetting('enableVideoMetadataCache', false) === true &&
-    await readSetting('trackRemovedVideos', false) === true
+  return await readSetting('enableVideoMetadataCache') === true &&
+    await readSetting('trackRemovedVideos') === true
 }
 
 /**
@@ -213,7 +210,7 @@ async function queueChannelChecks(tracked, start) {
  */
 async function scanIfDue() {
   if (!await isTrackingEnabled()) return
-  const hours = Number(await readSetting('removedVideoCheckIntervalHours', 24))
+  const hours = Number(await readSetting('removedVideoCheckIntervalHours'))
   if (!Number.isFinite(hours) || hours <= 0) return
   const queued = await enqueue(async () => {
     const now = Date.now()
@@ -235,7 +232,7 @@ let lastCleanup = 0
 async function removeExpired(now) {
   if (now - lastCleanup < CLEANUP_INTERVAL_MS) return false
   lastCleanup = now
-  const days = Number(await readSetting('removedVideoRetentionDays', 90))
+  const days = Number(await readSetting('removedVideoRetentionDays'))
   if (!Number.isFinite(days) || days <= 0) return false
   const query = {
     type: TYPE,
@@ -554,7 +551,7 @@ export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
   handleTrusted(IpcChannels.REMOVED_VIDEOS_REPORT, async (_event, claimId, results, channelResults) => {
     const confirmed = await applyResults(claimId, results, channelResults)
     await scheduleChecks()
-    if (confirmed.length === 0 || await readSetting('removedVideoNotifications', true) !== true) return
+    if (confirmed.length === 0 || await readSetting('removedVideoNotifications') !== true) return
     const t = await getTranslator()
     for (const video of confirmed) {
       const target = { kind: 'video-removed', path: '/removed-videos', query: { video: videoIdOf(video) } }

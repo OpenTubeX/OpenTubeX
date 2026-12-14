@@ -1,38 +1,72 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { readFile } from 'node:fs/promises'
-import test from 'node:test'
+import test, { after } from 'node:test'
 import vm from 'node:vm'
+
+import { IpcChannels } from '../../src/constants.js'
+import { importWithElectron } from '../helpers/main-process.mjs'
+import { sourceUrl } from '../helpers/module-stubs.mjs'
 
 const source = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
 
-// Minimal stand-in for Electron's nativeImage, covering only the surface the
-// tray image code uses. resize() records the requested size and toPNG()
-// returns it as the encoded-buffer stand-in, so the Darwin assertions check the
-// sizes the code asks for without a real PNG encoder (Electron's nativeImage is
-// unavailable in this vm fixture).
-const fakeImage = (height, extra = {}) => ({
-  height,
-  ...extra,
-  resize: ({ width, height: resized }) => fakeImage(resized, { width }),
-  toPNG: () => fakeImage(height),
+// The tray hides minimized windows with Linux's restore-before-hide workaround.
+const platform = Object.getOwnPropertyDescriptor(process, 'platform')
+Object.defineProperty(process, 'platform', { value: 'linux' })
+after(() => Object.defineProperty(process, 'platform', platform))
+
+// The fixture of the running test, which the module stand-ins below use.
+let current
+const fakeImage = height => ({ height, isEmpty: () => true, resize: ({ height: resized }) => fakeImage(resized) })
+class Tray extends EventEmitter {
+  destroyed = false
+  constructor(image) { super(); this.image = image; current.trays.push(this) }
+  setToolTip() {}
+  setIgnoreDoubleClickEvents() {}
+  setContextMenu(menu) { this.menu = menu }
+  popUpContextMenu(menu) { this.menu = menu }
+  setImage(image) { this.image = image }
+  destroy() { this.destroyed = true }
+  isDestroyed() { return this.destroyed }
+}
+const [{ setupTray }, { forwardWindowState }] = await importWithElectron([
+  sourceUrl('src/main/tray.js'),
+  sourceUrl('src/main/windowState.js'),
+], {
+  // Never ready, so the tray does not watch the system color scheme
+  app: { whenReady: () => new Promise(() => {}) },
+  BrowserWindow: { getFocusedWindow: () => current.windows[0] },
+  Menu: { buildFromTemplate: items => items },
+  nativeImage: { createFromPath: () => fakeImage(512), createEmpty: () => fakeImage(0) },
+  Tray,
+}, {
+  [sourceUrl('src/main/tabs/TabManager.js')]: { TabManager: { getWindows: () => current.windows, getFromWebContents: () => null } },
+  [sourceUrl('src/main/ipc.js')]: { handleTrusted() {}, onTrusted() {} },
+  [sourceUrl('src/main/trayColorScheme.js')]: { watchTrayColorScheme: () => () => {} },
+  [sourceUrl('src/main/trayMenuIcons.js')]: { getTrayMenuIcon: (name, pack) => `${pack}:${name}` },
+  [sourceUrl('src/main/kdeWaylandWindowState.js')]: {
+    monitorKdeWaylandWindowState: options => { current.kdeCallback = options.onMinimizedState }
+  },
 })
 
-function fixture(platform = 'linux') {
+function fixture(t) {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const windows = []
   const trays = []
-  const timers = new Map()
-  let timerId = 0
-  const mediaActions = []
   const minimizedStates = []
-  let mediaSession = null
+  const state = { mainWindow: undefined, isQuitting: false, refreshingInBackground: false }
+  current = { windows, trays, kdeCallback: null }
   class Window extends EventEmitter {
     id = windows.length + 1
     visible = true
     minimized = false
     maximized = false
     destroyed = false
-    webContents = { isDestroyed: () => false, send(channel, state) { if (channel === 'minimized') minimizedStates.push(state) } }
+    webContents = {
+      isDestroyed: () => false,
+      send(channel, value) { if (channel === IpcChannels.WINDOW_MINIMIZED_STATE) minimizedStates.push(value) }
+    }
+
     constructor() { super(); windows.push(this) }
     isVisible() { return this.visible }
     isMinimized() { return this.minimized }
@@ -45,128 +79,95 @@ function fixture(platform = 'linux') {
     maximize() { this.maximized = true; this.emit('maximize') }
     focus() { this.emit('focus') }
   }
-  class Tray extends EventEmitter {
-    destroyed = false
-    constructor(image) { super(); this.image = image; trays.push(this) }
-    setToolTip() {}
-    setIgnoreDoubleClickEvents() {}
-    setContextMenu(menu) { this.menu = menu }
-    popUpContextMenu(menu) { this.menu = menu }
-    destroy() { this.destroyed = true }
-    isDestroyed() { return this.destroyed }
-  }
-  const nativeImage = {
-    createEmpty: () => ({ representations: [], addRepresentation(options) { this.representations.push(options) } }),
-    createFromPath: () => fakeImage(512),
-  }
-  const context = vm.createContext({
-    process: { platform, env: {} },
-    path: { join: () => '/icon.png' },
-    __dirname: '/',
-    selectedTrayImage: { isEmpty: () => true },
-    nativeImage,
-    getTrayMenuIcon: (name, pack) => `${pack}:${name}`,
-    Tray,
-    BrowserWindow: { getAllWindows: () => windows, getFocusedWindow: () => windows[0] },
-    TabManager: { getWindows: () => windows },
-    Menu: { buildFromTemplate: items => items },
+  const tray = setupTray({
+    userDataPath: '/user-data',
+    defaultIconPath: '/icon.png',
+    getMainWindow: () => state.mainWindow,
+    setMainWindow: window => { state.mainWindow = window },
     createWindow: () => new Window(),
     requestQuit: () => {},
-    getMediaControlSession: () => mediaSession,
-    requestDockMediaAction: action => mediaActions.push(action),
-    IpcChannels: { WINDOW_MINIMIZED_STATE: 'minimized' },
-    monitorsKdeWaylandWindowState: true,
-    kdeWaylandWindowStateBackend: null,
-    applyKdeWindowIdentity() {},
-    releaseKdeWindowIdentity() {},
-    monitorKdeWaylandWindowState: options => { context.kdeCallback = options.onMinimizedState },
-    setTimeout: callback => { timers.set(++timerId, callback); return timerId },
-    clearTimeout: id => timers.delete(id),
+    isQuitting: () => state.isQuitting,
+    isRefreshingInBackground: () => state.refreshingInBackground,
+    isMinimizeSupported: () => true,
+    getIconPack: () => 'material',
+    createMediaMenuItems: () => [],
+    getNewWindowLabel: () => 'New Window',
   })
-  vm.runInContext(`
-    let trayMenuSignature = null;
-    let tray = null, mainWindow, useTrayIcon = true, keepRefreshingInBackground = false;
-    let trayOnClose = false, trayOnMinimize = false, isQuitting = false;
-    let trayWindows = [];
-    const trayMaximizedWindows = {};
-    const trayClosingWindowIds = new Set();
-    const trayTranslate = key => key;
-    let trayMenuIconPack = 'material';
-    const dockMediaLabels = { previous: 'Previous', play: 'Play', pause: 'Pause', next: 'Next', newWindow: 'New Window' };
-    let isTrayOnMinimizeSupported = true;
-    ${source.slice(source.indexOf('  const MAC_TRAY_ICON_HEIGHT = 18'), source.indexOf('\n  asyncFs.rm(', source.indexOf('  function ensureBackgroundTray()')))}
-    ${source.slice(source.indexOf('  function isTrayEnabled()'), source.indexOf('  /**\n   * @param {string} extension'))}
-    function configure(values) {
-      if ('enabled' in values) useTrayIcon = values.enabled;
-      if ('background' in values) keepRefreshingInBackground = values.background;
-      if ('minimize' in values) trayOnMinimize = values.minimize;
-      if ('quitting' in values) isQuitting = values.quitting;
-      updateTrayEnabled();
-    }
-    function attach(newWindow) {
-      ${source.slice(source.indexOf('    // Forward the native window minimized state'), source.indexOf('\n    if (replaceMainWindow)', source.indexOf('    // Forward the native window minimized state')))}
-    }
-    function hiddenCount() { return trayWindows.length; }
-  `, context)
   return {
-    context,
+    tray,
     windows,
     trays,
     Window,
-    mediaActions,
     minimizedStates,
-    setMedia: session => { mediaSession = session },
-    flushTimers() { for (const [id, callback] of [...timers]) { timers.delete(id); callback() } },
+    configure(values) {
+      if ('enabled' in values) tray.configure({ useTrayIcon: values.enabled })
+      if ('background' in values) state.refreshingInBackground = values.background
+      if ('minimize' in values) tray.configure({ hideToTrayOnMinimize: values.minimize })
+      if ('quitting' in values) state.isQuitting = values.quitting
+      tray.updateEnabled()
+    },
+    /** Follows a window like createWindow does */
+    attach(window) {
+      forwardWindowState(window, {
+        kdeBackend: Promise.resolve({}),
+        identity: { apply() {}, release() {} },
+        onKdeMinimized: () => tray.minimizeToTray(window)
+      })
+      tray.attachWindow(window)
+    },
+    kdeMinimized: minimized => current.kdeCallback(minimized),
+    hiddenCount: () => windows.filter(window => tray.isHidden(window)).length,
+    flushTimers: () => t.mock.timers.runAll(),
   }
 }
 
-test('tray defaults on, toggles a window, and restores it before disabling', () => {
-  const { context, Window, trays } = fixture()
+test('tray defaults on, toggles a window, and restores it before disabling', t => {
+  const { configure, hiddenCount, Window, trays } = fixture(t)
   const window = new Window()
-  context.configure({})
+  configure({})
   assert.equal(trays.length, 1)
   trays[0].emit('click')
   assert.equal(window.visible, false)
-  assert.equal(context.hiddenCount(), 1)
+  assert.equal(hiddenCount(), 1)
   trays[0].emit('click')
   assert.equal(window.visible, true)
-  assert.equal(context.hiddenCount(), 0)
+  assert.equal(hiddenCount(), 0)
   trays[0].emit('click')
-  context.configure({ enabled: false })
+  configure({ enabled: false })
   assert.equal(window.visible, true)
   assert.equal(trays[0].destroyed, true)
 })
 
-test('background refresh forces the tray without overwriting the preference', () => {
-  const { context, Window, trays } = fixture()
+test('background refresh forces the tray without overwriting the preference', t => {
+  const { configure, Window, trays } = fixture(t)
   const window = new Window()
-  context.configure({ enabled: false, background: true })
+  configure({ enabled: false, background: true })
   trays[0].emit('click')
-  context.configure({ enabled: false })
+  configure({ enabled: false })
   assert.equal(trays[0].destroyed, false)
-  context.configure({ background: false })
+  configure({ background: false })
   assert.equal(window.visible, true)
   assert.equal(trays[0].destroyed, true)
 })
 
-test('restoring an untracked window leaves other hidden windows tracked', () => {
-  const { context, Window } = fixture()
+test('restoring an untracked window leaves other hidden windows tracked', t => {
+  const { tray, hiddenCount, Window } = fixture(t)
   const hidden = new Window()
   const visible = new Window()
-  context.hideWindowToTray(hidden)
-  context.trayClick(visible)
-  assert.equal(context.hiddenCount(), 1)
-  context.showHiddenWindows()
+  tray.hideWindow(hidden)
+  tray.showWindow(visible)
+  assert.equal(hiddenCount(), 1)
+  tray.showHiddenWindows()
   assert.equal(hidden.visible, true)
 })
 
-test('tray restores minimized and maximized windows and opens a window when none remain', () => {
-  const { context, windows, trays } = fixture()
-  context.configure({})
+test('tray restores minimized and maximized windows and opens a window when none remain', t => {
+  const { tray, configure, windows, trays } = fixture(t)
+  configure({})
   trays[0].emit('click')
   assert.equal(windows.length, 1)
   windows[0].maximized = true
-  context.hideWindowToTray(windows[0])
+  tray.hideWindow(windows[0])
   windows[0].minimized = true
   windows[0].maximized = false
   trays[0].emit('click')
@@ -175,60 +176,60 @@ test('tray restores minimized and maximized windows and opens a window when none
 })
 
 for (const trigger of ['native', 'kde']) {
-  test(`${trigger} minimize uses the Linux restore-before-hide workaround`, () => {
-    const { context, Window, flushTimers } = fixture()
+  test(`${trigger} minimize uses the Linux restore-before-hide workaround`, t => {
+    const { tray, configure, attach, kdeMinimized, hiddenCount, Window, flushTimers } = fixture(t)
     const window = new Window()
-    context.attach(window)
-    context.configure({ minimize: true })
+    attach(window)
+    configure({ minimize: true })
     window.minimized = true
-    if (trigger === 'kde') context.kdeCallback(true)
+    if (trigger === 'kde') kdeMinimized(true)
     else window.emit('minimize')
     flushTimers()
     assert.equal(window.minimized, false)
     assert.equal(window.visible, false)
-    assert.equal(context.hiddenCount(), 1)
-    context.trayClick(window)
+    assert.equal(hiddenCount(), 1)
+    tray.showWindow(window)
     assert.equal(window.visible, true)
-    assert.equal(context.hiddenCount(), 0)
+    assert.equal(hiddenCount(), 0)
   })
 }
 
 for (const interruption of ['restore', 'show', 'focus', 'disable', 'quit', 'closed']) {
-  test(`pending minimize-to-tray is cancelled by ${interruption}`, () => {
-    const { context, Window, flushTimers } = fixture()
+  test(`pending minimize-to-tray is cancelled by ${interruption}`, t => {
+    const { configure, attach, Window, flushTimers } = fixture(t)
     const window = new Window()
-    context.attach(window)
-    context.configure({ minimize: true })
+    attach(window)
+    configure({ minimize: true })
     window.emit('minimize')
-    if (interruption === 'disable') context.configure({ enabled: false })
-    else if (interruption === 'quit') context.configure({ quitting: true })
+    if (interruption === 'disable') configure({ enabled: false })
+    else if (interruption === 'quit') configure({ quitting: true })
     else window.emit(interruption)
     flushTimers()
     assert.equal(window.visible, true)
   })
 }
 
-test('KWin restore polling does not clear minimized state while hidden in the tray', () => {
-  const { context, Window, flushTimers, minimizedStates } = fixture()
+test('KWin restore polling does not clear minimized state while hidden in the tray', t => {
+  const { tray, configure, attach, kdeMinimized, Window, flushTimers, minimizedStates } = fixture(t)
   const window = new Window()
-  context.attach(window)
-  context.configure({ minimize: true })
-  context.kdeCallback(true)
+  attach(window)
+  configure({ minimize: true })
+  kdeMinimized(true)
   flushTimers()
   assert.equal(window.visible, false)
-  context.kdeCallback(false)
+  kdeMinimized(false)
   assert.equal(minimizedStates.at(-1), true)
-  context.trayClick(window)
+  tray.showWindow(window)
   assert.equal(minimizedStates.at(-1), false)
 })
 
-test('a recreated tray receives a menu even when its contents are unchanged', () => {
-  const { context, Window, trays } = fixture()
+test('a recreated tray receives a menu even when its contents are unchanged', t => {
+  const { configure, Window, trays } = fixture(t)
   // eslint-disable-next-line no-new -- the constructor registers the window with the fixture
   new Window()
-  context.configure({})
-  context.configure({ enabled: false })
-  context.configure({ enabled: true })
+  configure({})
+  configure({ enabled: false })
+  configure({ enabled: true })
   assert.ok(trays[1].menu.length > 0)
 })
 
@@ -236,7 +237,7 @@ test('quit waits for pending watch queue writes', async () => {
   let finishWrite
   const queueWrite = new Promise(resolve => { finishWrite = resolve })
   const context = vm.createContext({
-    enqueueTrayIconWrite: async () => {},
+    tray: { settled: async () => {} },
     appIcon: { flush: async () => {} },
     closedWindows: { settled: async () => {} },
     clearInterval,
@@ -247,8 +248,7 @@ test('quit waits for pending watch queue writes', async () => {
     baseHandlers: { compactAllDatastores: async () => {} },
     shutdownYtDlpDownloads: async () => {},
     uploadNotifier: { settle: async () => {} },
-    closeKwinPictureInPictureBounds: Promise.resolve(null),
-    pictureInPictureBoundsStore: { settled: async () => {} },
+    pictureInPicture: { close: async () => {} },
     session: { defaultSession: { clearCache: async () => {}, clearStorageData: async () => {} } },
   })
   vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)
@@ -266,7 +266,7 @@ for (const pending of ['session write', 'closed window history']) {
     let finishWrite
     const write = new Promise(resolve => { finishWrite = resolve })
     const context = vm.createContext({
-      enqueueTrayIconWrite: async () => {},
+      tray: { settled: async () => {} },
       appIcon: { flush: async () => {} },
       closedWindows: { settled: () => pending === 'closed window history' ? write : Promise.resolve() },
       clearInterval,
@@ -277,8 +277,7 @@ for (const pending of ['session write', 'closed window history']) {
       baseHandlers: { compactAllDatastores: async () => {} },
       shutdownYtDlpDownloads: async () => {},
       uploadNotifier: { settle: async () => {} },
-      closeKwinPictureInPictureBounds: Promise.resolve(null),
-      pictureInPictureBoundsStore: { settled: async () => {} },
+      pictureInPicture: { close: async () => {} },
       session: { defaultSession: { clearCache: async () => {}, clearStorageData: async () => {} } },
     })
     vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)

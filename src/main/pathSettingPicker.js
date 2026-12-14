@@ -1,6 +1,6 @@
 import { BrowserWindow, dialog } from 'electron'
 
-import { settings } from '../datastores/handlers/base'
+import { readSetting } from './settings'
 
 /**
  * Shows a native picker and saves the chosen path to the setting. The
@@ -14,7 +14,7 @@ import { settings } from '../datastores/handlers/base'
  * @returns {Promise<string | undefined>}
  */
 export async function choosePathSetting({ webContents, settingId, fallbackPath, dialogOptions, updateSettingFromMain }) {
-  const currentPath = (await settings._findOne(settingId))?.value
+  const currentPath = await readSetting(settingId)
   const options = { ...dialogOptions, defaultPath: typeof currentPath === 'string' && currentPath !== '' ? currentPath : fallbackPath }
   const window = BrowserWindow.fromWebContents(webContents)
   const result = window

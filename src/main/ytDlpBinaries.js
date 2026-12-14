@@ -6,7 +6,7 @@ import { basename, delimiter, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { inflateRaw } from 'node:zlib'
 import { app, BrowserWindow, net } from 'electron'
-import { settings } from '../datastores/handlers/base'
+import { readSetting, readSettings } from './settings'
 import { createSerialQueue } from './serialQueue'
 import { buildProxyUrl } from './utils'
 import { sendToAppWindows } from './ipc'
@@ -109,14 +109,14 @@ function getManagedBinaryPath(binaryName) {
  */
 export async function resolveExecutable(sourceSettingId, pathSettingId, binaryName, sourceOverride) {
   /** @type {'system' | 'managed'} */
-  const source = sourceOverride ?? ((await settings._findOne(sourceSettingId))?.value === 'managed' ? 'managed' : 'system')
+  const source = sourceOverride ?? (await readSetting(sourceSettingId) === 'managed' ? 'managed' : 'system')
 
   if (source === 'managed') {
     return { source, executable: getManagedBinaryPath(binaryName) }
   }
 
   /** @type {string} */
-  const customPath = (await settings._findOne(pathSettingId))?.value || ''
+  const customPath = await readSetting(pathSettingId)
 
   return { source, executable: customPath === '' ? binaryName : customPath }
 }
@@ -155,16 +155,18 @@ export async function resolveFfprobeExecutable(sourceOverride) {
  * @returns {Promise<string | null>} null when the proxy is disabled
  */
 async function getProxyUrl() {
-  if (!(await settings._findOne('useProxy'))?.value) {
+  if (!await readSetting('useProxy')) {
     return null
   }
 
+  const settings = await readSettings(['proxyProtocol', 'proxyHostname', 'proxyPort', 'proxyUsername', 'proxyPassword'])
+
   return buildProxyUrl({
-    protocol: (await settings._findOne('proxyProtocol'))?.value,
-    hostname: (await settings._findOne('proxyHostname'))?.value,
-    port: (await settings._findOne('proxyPort'))?.value,
-    username: (await settings._findOne('proxyUsername'))?.value,
-    password: (await settings._findOne('proxyPassword'))?.value
+    protocol: settings.proxyProtocol,
+    hostname: settings.proxyHostname,
+    port: settings.proxyPort,
+    username: settings.proxyUsername,
+    password: settings.proxyPassword
   })
 }
 
@@ -718,7 +720,7 @@ export function downloadManagedYtDlp(onProgress, onDownloadStart) {
  * @returns {Promise<{ version: string, updated: boolean } | { error: string, errorCode?: string }>}
  */
 async function updateManagedYtDlp(onProgress, onDownloadStart) {
-  const configuredChannel = (await settings._findOne('ytDlpChannel'))?.value
+  const configuredChannel = await readSetting('ytDlpChannel')
   const channel = Object.hasOwn(YT_DLP_RELEASE_REPOSITORIES, configuredChannel) ? configuredChannel : 'stable'
   const assetName = getYtDlpAssetName(process.platform, process.arch)
   const repository = YT_DLP_RELEASE_REPOSITORIES[channel]
@@ -936,7 +938,7 @@ export async function downloadManagedFfmpeg(onProgress, onDownloadStart) {
  */
 async function isManagedBinaryUpdateAvailable(binary) {
   if (binary === 'yt-dlp') {
-    const configuredChannel = (await settings._findOne('ytDlpChannel'))?.value
+    const configuredChannel = await readSetting('ytDlpChannel')
     const channel = Object.hasOwn(YT_DLP_RELEASE_REPOSITORIES, configuredChannel) ? configuredChannel : 'stable'
     const assetName = getYtDlpAssetName(process.platform, process.arch)
     const source = `https://github.com/${YT_DLP_RELEASE_REPOSITORIES[channel]}/releases/latest/download/${assetName}`

@@ -3,7 +3,7 @@ import path from 'path'
 import asyncFs from 'fs/promises'
 import { randomUUID } from 'crypto'
 
-import { DEFAULT_SYSTEM_THEMES, IpcChannels } from '../constants'
+import { IpcChannels } from '../constants'
 import {
   CUSTOM_THEMES_DIRECTORY,
   customThemeIdFromValue,
@@ -12,9 +12,9 @@ import {
   normalizeCustomThemes,
 } from '../customTheme'
 import { resolveSystemTheme, resolveSystemThemeSettings } from '../appearanceSettings'
-import * as baseHandlers from '../datastores/handlers/base'
 import { createSerialQueue } from './serialQueue'
 import { handleTrusted, sendToAppWindows } from './ipc'
+import { readSettings } from './settings'
 import { writeFileAtomic } from './writeFileAtomic'
 
 /**
@@ -115,14 +115,7 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
   }
 
   async function repairSystemThemeSettingsFromMain(themes) {
-    const [systemLightTheme, systemDarkTheme] = await Promise.all([
-      baseHandlers.settings._findOne('systemLightTheme'),
-      baseHandlers.settings._findOne('systemDarkTheme')
-    ])
-    const currentSettings = {
-      systemLightTheme: systemLightTheme?.value ?? DEFAULT_SYSTEM_THEMES.light,
-      systemDarkTheme: systemDarkTheme?.value ?? DEFAULT_SYSTEM_THEMES.dark,
-    }
+    const currentSettings = await readSettings(['systemLightTheme', 'systemDarkTheme'])
     const resolvedSettings = resolveSystemThemeSettings(currentSettings, themes)
 
     await Promise.all(Object.entries(resolvedSettings).map(([key, value]) => (
@@ -157,26 +150,22 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
       const themes = await deleteCustomTheme(themeId)
       if (deletedTheme) {
         const deletedThemeValue = customThemeValue(themeId)
-        const [baseTheme, systemLightTheme, systemDarkTheme] = await Promise.all([
-          baseHandlers.settings._findOne('baseTheme'),
-          baseHandlers.settings._findOne('systemLightTheme'),
-          baseHandlers.settings._findOne('systemDarkTheme')
-        ])
-        if (systemLightTheme?.value === deletedThemeValue) {
+        const { baseTheme, systemLightTheme, systemDarkTheme } = await readSettings(['baseTheme', 'systemLightTheme', 'systemDarkTheme'])
+        if (systemLightTheme === deletedThemeValue) {
           await updateSettingFromMain(
             'systemLightTheme',
             resolveSystemTheme(deletedTheme.basedOn, 'light'),
             deletedThemeValue
           )
         }
-        if (systemDarkTheme?.value === deletedThemeValue) {
+        if (systemDarkTheme === deletedThemeValue) {
           await updateSettingFromMain(
             'systemDarkTheme',
             resolveSystemTheme(deletedTheme.basedOn, 'dark'),
             deletedThemeValue
           )
         }
-        if (baseTheme?.value === deletedThemeValue) {
+        if (baseTheme === deletedThemeValue) {
           await updateSettingFromMain('mainColor', deletedTheme.mainColor)
           await updateSettingFromMain('secColor', deletedTheme.secondaryColor)
           await updateSettingFromMain('baseTheme', deletedTheme.basedOn)

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { settings } from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import {
   DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB,
   normalizeYtDlpPlaybackCacheMaxEntrySize
@@ -546,8 +546,7 @@ export function applyYtDlpPlaybackCacheSettings() {
 }
 
 async function applySettings() {
-  const maxEntrySizeSetting = await settings._findOne('ytDlpPlaybackCacheMaxEntrySize')
-  const maxEntrySize = normalizeYtDlpPlaybackCacheMaxEntrySize(maxEntrySizeSetting?.value)
+  const maxEntrySize = normalizeYtDlpPlaybackCacheMaxEntrySize(await readSetting('ytDlpPlaybackCacheMaxEntrySize'))
 
   cacheEnabled = maxEntrySize > 0
   maxEntryLength = maxEntrySize * BYTES_PER_MEGABYTE

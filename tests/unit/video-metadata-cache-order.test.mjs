@@ -3,11 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
 import vm from 'node:vm'
+import { createDefaultSettings } from '../../src/settingsDefaults.js'
 
 const documents = []
 globalThis.__videoMetadataDocuments = documents
 const settings = {}
 globalThis.__settings = settings
+globalThis.__settingDefaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
 /** @type {Record<string, string | number>} oEmbed titles by video ID, or the HTTP status to answer with */
 const oembedTitles = {}
 const oembedRequests = []
@@ -53,7 +55,8 @@ const stubs = {
   '../datastores/sqliteNode': 'export const desktopDatastorePaths = {}',
   './castMediaServer': 'export const fetchCastMedia = null, resolveCastMediaAddresses = null',
   './utils': 'export const isNonPublicNetworkAddress = null, isOpenTubeXUrl = null',
-  './ipc': 'export const handleTrusted = null, sendToAppWindows = null'
+  './ipc': 'export const handleTrusted = null, sendToAppWindows = null',
+  './settings': 'export const readSetting = async id => id in globalThis.__settings ? globalThis.__settings[id] : globalThis.__settingDefaults[id]'
 }
 
 const hooks = registerHooks({

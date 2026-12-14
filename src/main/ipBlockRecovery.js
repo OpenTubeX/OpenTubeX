@@ -4,7 +4,7 @@ import cp from 'child_process'
 import asyncFs from 'fs/promises'
 
 import { IpcChannels } from '../constants'
-import * as baseHandlers from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { choosePathSetting } from './pathSettingPicker'
 import { PROCESS_TREE_SPAWN_OPTIONS, stopProcessTree } from './processTree'
 import { handleTrusted, sendToAppWindows } from './ipc'
@@ -20,7 +20,7 @@ let ipBlockRecoveryScriptPromise = null
  * @returns {Promise<{ exitCode: number | null, signal: NodeJS.Signals | null, stdout: string, stderr: string }>}
  */
 async function executeIpBlockRecoveryScript(scriptPath, timeoutMs = 5 * 60_000) {
-  const configuredPath = (await baseHandlers.settings._findOne('videoIpBlockScriptPath'))?.value
+  const configuredPath = await readSetting('videoIpBlockScriptPath')
   if (typeof configuredPath !== 'string' || configuredPath.trim().length === 0 ||
     path.resolve(scriptPath) !== path.resolve(configuredPath)) {
     throw new Error('Requested recovery script does not match the saved setting')
