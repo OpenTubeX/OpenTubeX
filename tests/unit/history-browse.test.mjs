@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { filterHistoryByDateAndChannel, getHistoryChannels, parseHistoryDate } from '../../src/renderer/helpers/historyBrowse.js'
-import { filterVideosWithQuery } from '../../src/renderer/helpers/historySearch.js'
+import { filterBySearch, VIDEO_SEARCH_FIELDS } from '../../src/renderer/helpers/localSearch.js'
 
 const entries = [
   { title: 'Night walk', author: 'Example', authorId: 'UC1', timeWatched: new Date(2026, 9, 13, 23, 59, 59, 999).getTime() },
@@ -65,7 +65,7 @@ test('ambiguous names never associate ID-less records with either known channel'
 
 test('date, channel and existing text search compose', () => {
   const filtered = filterHistoryByDateAndChannel(entries, { fromDate: '2026-10-12', channel: 'id:UC1' })
-  assert.deepEqual(filterVideosWithQuery(filtered, 'city walk'), [entries[2]])
+  assert.deepEqual(filterBySearch(filtered, 'city walk', VIDEO_SEARCH_FIELDS), [entries[2]])
 })
 
 test('route dates reject arrays, impossible dates and malformed values', () => {

@@ -7,17 +7,15 @@ import {
   channelIndexItemPublished,
   channelIndexItemTitle,
   channelIndexPlaylistSummary,
-  channelIndexSearchTerms,
   compareChannelIndexItems,
   compareChannelIndexSearchResults,
   countChannelIndexPlaylist,
   findUnlistedVideos,
   hasCompleteChannelIndexVideos,
   isChannelIndexId,
-  matchesChannelIndexSearch,
   splitChannelIndexTabWrite,
 } from '../../channelIndex'
-import { normalizeSearchText } from './textSearch'
+import { createLocalSearch, defineSearchFields, filterBySearch, matchesLocalSearch } from './localSearch'
 
 /**
  * Renderer access to the channel index, see `src/channelIndex.js`. Saving is
@@ -228,6 +226,14 @@ export function applyIndexedPlaylistCounts(playlists, counts, hideMembersOnly) {
   })
 }
 
+// Titles match with typos. Descriptions and posts are long enough that nearly
+// any term would match some word in them fuzzily, so they only match as typed.
+const INDEXED_DOCUMENT_SEARCH_FIELDS = defineSearchFields(['title'], { exact: [doc => doc.item.description] })
+const INDEXED_VIDEO_SEARCH_FIELDS = defineSearchFields(['title'])
+const INDEXED_ITEM_SEARCH_FIELDS = defineSearchFields(['title'], {
+  exact: [item => typeof item.title === 'string' ? null : channelIndexItemTitle(item)]
+})
+
 /**
  * The saved items of a channel that match a search, newest first.
  * @param {IndexedChannel} indexed
@@ -237,21 +243,19 @@ export function applyIndexedPlaylistCounts(playlists, counts, hideMembersOnly) {
  * @returns {Record<string, any>[]} documents, unlisted videos with the `unlisted` tab
  */
 export function searchIndexedChannel(indexed, query, locale, tabs) {
-  const normalize = text => normalizeSearchText(text, locale)
-  const terms = channelIndexSearchTerms(query, normalize)
-  if (terms.length === 0) return []
-  const matches = (title, description = '') => matchesChannelIndexSearch(terms, normalize(`${title} ${description}`))
+  const search = createLocalSearch(query, { locale })
+  if (search === null) return []
   const seen = new Set()
   const results = []
   for (const tab of tabs) {
     for (const doc of indexed.tabs[tab] ?? []) {
-      if (seen.has(doc.itemId) || !matches(doc.title, doc.item.description ?? '')) continue
+      if (seen.has(doc.itemId) || !matchesLocalSearch(search, doc, INDEXED_DOCUMENT_SEARCH_FIELDS)) continue
       seen.add(doc.itemId)
       results.push(doc)
     }
   }
   for (const video of indexed.unlisted) {
-    if (seen.has(video.videoId) || !matches(video.title ?? '')) continue
+    if (seen.has(video.videoId) || !matchesLocalSearch(search, video, INDEXED_VIDEO_SEARCH_FIELDS)) continue
     seen.add(video.videoId)
     results.push({ tab: UNLISTED_VIDEOS, itemId: video.videoId, title: video.title ?? '', published: channelIndexItemPublished(video), rank: null, item: video })
   }
@@ -267,10 +271,7 @@ export function searchIndexedChannel(indexed, query, locale, tabs) {
  * @returns {T[]}
  */
 export function filterByIndexSearch(items, query, locale) {
-  const normalize = text => normalizeSearchText(text, locale)
-  const terms = channelIndexSearchTerms(query, normalize)
-  if (terms.length === 0) return items
-  return items.filter(item => matchesChannelIndexSearch(terms, normalize(channelIndexItemTitle(item))))
+  return filterBySearch(items, query, INDEXED_ITEM_SEARCH_FIELDS, { locale })
 }
 
 /**

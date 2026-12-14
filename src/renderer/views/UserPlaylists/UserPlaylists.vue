@@ -324,6 +324,7 @@ import { getConfiguredKeyboardShortcuts } from '../../../constants'
 
 import { addKeyboardShortcutToActionTitle, debounce, showToast } from '../../helpers/utils'
 import { isValidPlaylistBookmark, playlistBookmarkToListData } from '../../helpers/playlist-bookmarks'
+import { filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../helpers/localSearch'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_BY_OPTIONS } from '../../helpers/playlists'
 import { filterPlaylistsByGroup, playlistGroupKey, UNGROUPED_PLAYLIST_GROUP_ID } from '../../helpers/playlist-groups'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
@@ -650,23 +651,36 @@ const fullData = computed(() => {
 })
 
 const appliedQuery = ref('')
+/** The playlists that match the applied search */
+const filteredPlaylists = shallowRef([])
+let playlistSearchGeneration = 0
 
-// Track only fields used by the applied search. An idle overview must not
+// Searching the videos of every playlist can take longer than a frame in large
+// libraries, so the search runs in batches between which input stays responsive.
+async function searchPlaylists() {
+  const generation = ++playlistSearchGeneration
+  if (appliedQuery.value === '') {
+    updatePlaylistResults()
+    return
+  }
+  const matches = await filterPlaylistsBySearchAsync(groupPlaylists.value, appliedQuery.value, {
+    matchVideos: doSearchPlaylistsWithMatchingVideos.value,
+    locale: locale.value
+  }, () => generation !== playlistSearchGeneration)
+  if (matches === null) return
+  filteredPlaylists.value = matches
+  updatePlaylistResults()
+}
+
+watch(fullData, updatePlaylistResults)
+// Search again when the search, its options, or a field it searches changes.
+// Only the applied search's fields are read, so an idle overview doesn't
 // deep-watch thousands of saved videos, including in background tabs.
-const filteredPlaylists = computed(() => {
-  const needle = appliedQuery.value
-  if (needle === '') return groupPlaylists.value
-  const findMatchingVideos = doSearchPlaylistsWithMatchingVideos.value
-  return groupPlaylists.value.filter(playlist => {
-    if (typeof playlist.playlistName !== 'string') return false
-    return playlist.playlistName.toLowerCase().includes(needle) ||
-      (findMatchingVideos && playlist.videos.some(video => (
-        video.author?.toLowerCase().includes(needle) || video.title.toLowerCase().includes(needle)
-      )))
-  })
-})
-
-watch([fullData, filteredPlaylists], updatePlaylistResults)
+watch(() => {
+  if (appliedQuery.value === '') return null
+  readPlaylistSearchFields(groupPlaylists.value, doSearchPlaylistsWithMatchingVideos.value)
+  return [appliedQuery.value, locale.value]
+}, searchPlaylists)
 
 /**
  * @param {'name_ascending' | 'name_descending' | 'latest_created_first' | 'earliest_created_first' | 'latest_updated_first' | 'earliest_updated_first' | 'latest_played_first' | 'earliest_played_first'} value
@@ -699,8 +713,10 @@ function increaseLimit() {
 
 function filterPlaylist() {
   filterPlaylistAsync.cancel()
-  appliedQuery.value = query.value.toLowerCase()
-  updatePlaylistResults()
+  // A changed search runs in the watcher above, and the results shown until
+  // it finishes stay. Loading more only shows more of the same results.
+  if (appliedQuery.value === query.value) updatePlaylistResults()
+  else appliedQuery.value = query.value
 }
 
 function updatePlaylistResults() {
@@ -745,6 +761,7 @@ const saveStateInRouter = useLibrarySearchRoute(
 
 onBeforeUnmount(() => {
   filterPlaylistAsync.cancel()
+  playlistSearchGeneration++
 })
 </script>
 

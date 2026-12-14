@@ -208,6 +208,7 @@ import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 import store from '../../../store/index'
 import { supportsUploadNotifications as uploadNotificationsSupported } from '../../../helpers/uploadNotifications'
 import { showToast } from '../../../helpers/utils'
+import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../../helpers/restricted-playback'
 import {
@@ -291,15 +292,7 @@ const channels = computed(() => {
   ))
 })
 
-const visibleChannels = computed(() => {
-  const query = searchQuery.value.trim().toLocaleLowerCase()
-  if (query === '') return channels.value
-
-  return channels.value.filter(channel => (
-    (channel.name || '').toLocaleLowerCase().includes(query) ||
-    channel.id.toLocaleLowerCase().includes(query)
-  ))
-})
+const visibleChannels = computed(() => filterBySearch(channels.value, searchQuery.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value }))
 
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannels, reset: resetChannelPage, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
   pageSize: channelsPerPage,

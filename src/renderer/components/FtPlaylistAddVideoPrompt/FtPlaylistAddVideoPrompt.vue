@@ -174,7 +174,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
@@ -189,6 +189,7 @@ import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
 import { useLocalSearch } from '../../composables/useLocalSearch'
+import { filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../helpers/localSearch'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 
 import {
@@ -350,30 +351,27 @@ const allPlaylists = computed(() => {
 
 const allPlaylistsLength = computed(() => allPlaylists.value.length)
 
-const processedQuery = computed(() => query.value.trim().toLowerCase())
+const processedQuery = computed(() => query.value.trim())
 
-const activePlaylists = computed(() => {
-  const processedQuery_ = processedQuery.value
+/** The playlists that match the search */
+const activePlaylists = shallowRef(allPlaylists.value)
+let playlistSearchGeneration = 0
 
-  // Very rare that a playlist name only has 1 char
-  if (processedQuery_.length === 0) { return allPlaylists.value }
-
-  return allPlaylists.value.filter((playlist) => {
-    if (typeof playlist.playlistName !== 'string') {
-      return false
-    }
-
-    if (
-      doSearchPlaylistsWithMatchingVideos.value &&
-      playlist.videos.some((v) => {
-        return v.author?.toLowerCase().includes(processedQuery_) || v.title.toLowerCase().includes(processedQuery_)
-      })
-    ) {
-      return true
-    }
-
-    return playlist.playlistName.toLowerCase().includes(processedQuery_)
-  })
+// Searching the videos of every playlist can take longer than a frame in large
+// libraries, so it runs in batches between which input stays responsive. The
+// search runs again when a field it searches changes, such as a video title.
+watch(() => {
+  const playlists = allPlaylists.value
+  if (processedQuery.value !== '') readPlaylistSearchFields(playlists, doSearchPlaylistsWithMatchingVideos.value)
+  return [playlists, processedQuery.value, doSearchPlaylistsWithMatchingVideos.value, locale.value]
+}, async ([playlists, query_, matchVideos, locale_]) => {
+  const generation = ++playlistSearchGeneration
+  if (query_ === '') {
+    activePlaylists.value = playlists
+    return
+  }
+  const matches = await filterPlaylistsBySearchAsync(playlists, query_, { matchVideos, locale: locale_ }, () => generation !== playlistSearchGeneration)
+  if (matches !== null) activePlaylists.value = matches
 })
 
 const getPlaylistIdsFiltered = (filter) => {
@@ -637,6 +635,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', releaseSearchMinHeight)
+  playlistSearchGeneration++
 })
 
 useLocalSearch(searchBar)

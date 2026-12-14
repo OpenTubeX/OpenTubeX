@@ -437,7 +437,7 @@ import { startProgressBarOperation } from '../../../helpers/progressBar'
 import { resolveChannelId } from '../../../helpers/channels'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../../helpers/speed-by-channel-import'
-import { matchesChannelQuery } from '../../../helpers/subscription-channels'
+import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 
@@ -732,15 +732,9 @@ const availableSubscriptions = computed(() => {
     .sort((a, b) => collator.value.compare(a.name, b.name))
 })
 
-const visibleAvailableSubscriptions = computed(() => {
-  const query = addChannelSearchQuery.value.trim().toLowerCase()
-
-  if (query === '') {
-    return availableSubscriptions.value
-  }
-
-  return availableSubscriptions.value.filter(channel => matchesChannelQuery(channel, query))
-})
+const visibleAvailableSubscriptions = computed(() => (
+  filterBySearch(availableSubscriptions.value, addChannelSearchQuery.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value })
+))
 
 // Mount subscriptions in batches so the picker opens quickly with thousands of them.
 const { page: addChannelPage, hasMore: hasMoreAvailableSubscriptions, displayedItems: displayedAvailableSubscriptions, reset: resetAddChannelPage, loadMore: loadMoreAvailableSubscriptions } = useListPagination(visibleAvailableSubscriptions, {
@@ -751,15 +745,9 @@ const { page: addChannelPage, hasMore: hasMoreAvailableSubscriptions, displayedI
   focusItem: index => addChannelList.value?.children[index]?.querySelector('button')?.focus()
 })
 
-const visibleChannelEntries = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-
-  if (query === '') {
-    return channelEntries.value
-  }
-
-  return channelEntries.value.filter(channel => matchesChannelQuery(channel, query))
-})
+const visibleChannelEntries = computed(() => (
+  filterBySearch(channelEntries.value, searchQuery.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value })
+))
 
 // Mount editors in batches so large saved channel lists open quickly.
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannelEntries, reset: resetChannelPage, restoreScroll: restoreChannelScroll, loadMore: loadMoreChannels } = useListPagination(visibleChannelEntries, {

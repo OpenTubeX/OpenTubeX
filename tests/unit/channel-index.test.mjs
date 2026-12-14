@@ -3,11 +3,12 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import * as channelIndex from '../../src/channelIndex.js'
+import * as localSearch from '../../src/renderer/helpers/localSearch.js'
 import { DATASTORE_OPTIONS } from '../../src/datastores/datastoreOptions.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 
-const { assignChannelIndexRanks, channelIndexSearchTerms, matchesChannelIndexSearch } = channelIndex
+const { assignChannelIndexRanks } = channelIndex
 
 // The handlers module imports the platform datastore through a bundler alias.
 // Run the actual class on an in-memory SQLite datastore.
@@ -81,6 +82,7 @@ test('open channel lists hear of a changed last upload even when a later part of
   const announced = []
   const { saveIndexedTab } = vm.runInNewContext(`${helperSource}\n({ saveIndexedTab })`, {
     ...channelIndex,
+    ...localSearch,
     console: { error() {} },
     DBChannelIndexHandlers: {
       async saveTab({ part }) {
@@ -96,14 +98,6 @@ test('open channel lists hear of a changed last upload even when a later part of
   const ids = Array.from({ length: 20_001 }, (_, index) => `v${index}`)
   assert.equal(await saveIndexedTab('UCchannel', 'videos', ids.map(id => video(id)), { order: 'newest', complete: true }), false)
   assert.deepEqual(announced, ['UCchannel'])
-})
-
-test('searches need every word and quoted phrase', () => {
-  const normalize = text => text.toLowerCase()
-  const terms = channelIndexSearchTerms('Film "director\'s cut"', normalize)
-  assert.deepEqual(terms, ['film', 'director\'s cut'])
-  assert.equal(matchesChannelIndexSearch(terms, normalize('The Film: Director\'s Cut review')), true)
-  assert.equal(matchesChannelIndexSearch(terms, normalize('Film cut by the director')), false)
 })
 
 test('saved tabs merge refreshes and pages, and a complete list removes deleted items but not hidden members-only ones', async t => {
@@ -259,6 +253,7 @@ test('the background indexer saves a tab while it loads it, so an interrupted wa
   const Index = createIndex(t)
   const { createIndexedTabWriter } = await loadModule('../../src/renderer/helpers/channelIndex.js', ['createIndexedTabWriter'], {
     ...channelIndex,
+    ...localSearch,
     DBChannelIndexHandlers: Index,
     console: { error() {} },
   })

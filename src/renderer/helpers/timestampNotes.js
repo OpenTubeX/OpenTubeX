@@ -1,3 +1,4 @@
+import { createLocalSearch, defineSearchFields, matchesLocalSearch } from './localSearch.js'
 import { appendTimestamp, getYoutubeVideoShareUrl } from './share.js'
 
 /** Longest note text, which the note prompt also enforces */
@@ -129,9 +130,12 @@ export function getTimestampNoteRoute(note) {
     : { path: '/external-media', query: { url: note.externalUrl, timestamp } }
 }
 
+const NOTE_GROUP_SEARCH_FIELDS = defineSearchFields(['title', 'channelName'])
+const NOTE_SEARCH_FIELDS = defineSearchFields(['text'])
+
 /**
  * Groups notes by video, keeping only notes of the given type whose video
- * title, channel or text contain the query.
+ * title and channel, or whose text, match the query.
  * @param {TimestampNote[]} notes
  * @param {object} [options]
  * @param {string} [options.query]
@@ -142,7 +146,7 @@ export function getTimestampNoteRoute(note) {
  * @returns {TimestampNoteGroup[]}
  */
 export function groupTimestampNotes(notes, { query = '', type = 'all', sort = 'newest', locale = undefined } = {}) {
-  const needle = query.trim().toLocaleLowerCase()
+  const search = createLocalSearch(query, { locale })
   /** @type {Map<string, TimestampNoteGroup>} */
   const groups = new Map()
   /** When the notes that gave a group its title, channel and thumbnail were taken */
@@ -187,11 +191,8 @@ export function groupTimestampNotes(notes, { query = '', type = 'all', sort = 'n
 
   const result = []
   for (const group of groups.values()) {
-    const videoMatches = needle === '' ||
-      group.title.toLocaleLowerCase().includes(needle) ||
-      group.channelName.toLocaleLowerCase().includes(needle)
-    if (!videoMatches) {
-      group.notes = group.notes.filter(note => note.text.toLocaleLowerCase().includes(needle))
+    if (search !== null && !matchesLocalSearch(search, group, NOTE_GROUP_SEARCH_FIELDS)) {
+      group.notes = group.notes.filter(note => matchesLocalSearch(search, note, NOTE_SEARCH_FIELDS))
       if (group.notes.length === 0) continue
     }
     group.notes.sort((a, b) => a.seconds - b.seconds || a.createdAt - b.createdAt)

@@ -1,3 +1,5 @@
+import { createLocalSearch, defineSearchFields, matchesLocalSearch } from './localSearch.js'
+
 export function downloadFormats(download) {
   const paths = download.destinations?.length ? download.destinations : [download.destination]
   const fileFormats = download.files?.map(file => file.extension).filter(Boolean) ?? []
@@ -5,13 +7,14 @@ export function downloadFormats(download) {
     .filter(Boolean).map(format => format.toLowerCase()))]
 }
 
-export function filterCompletedDownloads(downloads, { query, format, period, sort }, now = Date.now()) {
-  const search = query.trim().toLocaleLowerCase()
+const DOWNLOAD_SEARCH_FIELDS = defineSearchFields(['title', download => download.files?.flatMap(file => [file.title, file.author])])
+
+export function filterCompletedDownloads(downloads, { query, format, period, sort, locale }, now = Date.now()) {
+  const search = createLocalSearch(query, { locale })
   const today = new Date(now)
   const start = new Date(today.getFullYear(), period === 'year' ? 0 : today.getMonth(), period === 'week' ? today.getDate() - ((today.getDay() + 6) % 7) : 1).getTime()
   return downloads.filter(download => {
-    if (search && ![download.title, ...(download.files?.flatMap(file => [file.title, file.author]) ?? [])]
-      .some(value => value?.toLocaleLowerCase().includes(search))) return false
+    if (search !== null && !matchesLocalSearch(search, download, DOWNLOAD_SEARCH_FIELDS)) return false
     if (format && !downloadFormats(download).includes(format)) return false
     if (period && (!Number.isFinite(download.completedAt) || download.completedAt < start)) return false
     return true

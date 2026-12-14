@@ -555,8 +555,9 @@ test.describe('YouTube playlist search', () => {
     // Replacing the route keeps the playlist's tab title
     await expect(page.locator('.tab.active')).toHaveText('Pagination test playlist | Playlist channel')
 
+    // Each word of the search matches on its own: videos 25, 125, 225, and 250 to 259
     const items = playlistPage.locator('.playlistItem')
-    await expect(items).toHaveCount(11)
+    await expect(items).toHaveCount(13)
     await expect(items.first().locator('.playlistIndexBadge')).toHaveText('25')
     await expect(playlistPage.getByText('Playlist video 250', { exact: true })).toBeVisible()
     await expect(playlistPage.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)

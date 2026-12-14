@@ -227,6 +227,7 @@ import { useListPagination } from '../../composables/useListPagination'
 import { pickEmoji } from '../../helpers/strings'
 import { GROUP_ICONS, MAX_EMOJI_LENGTH, getGroupIconProp } from '../../helpers/groups'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
+import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
 import { showToast } from '../../helpers/utils'
 
 const props = defineProps({
@@ -346,11 +347,8 @@ const sortedItems = computed(() => {
   return props.items.toSorted((a, b) => Number(initialMembers.has(b.id)) - Number(initialMembers.has(a.id)))
 })
 
-const displayedItems = computed(() => {
-  const search = query.value.trim().toLowerCase()
-  if (search === '') return sortedItems.value
-  return sortedItems.value.filter(item => (item.searchText ?? item.name).toLowerCase().includes(search))
-})
+const ITEM_SEARCH_FIELDS = defineSearchFields([item => item.searchText ?? item.name])
+const displayedItems = computed(() => filterBySearch(sortedItems.value, query.value, ITEM_SEARCH_FIELDS, { locale: locale.value }))
 
 const picker = useTemplateRef('picker')
 

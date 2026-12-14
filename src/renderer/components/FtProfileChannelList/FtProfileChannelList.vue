@@ -103,7 +103,7 @@ import store from '../../store/index'
 
 import { useListPagination } from '../../composables/useListPagination'
 import { showToast } from '../../helpers/utils'
-import { matchesChannelQuery } from '../../helpers/subscription-channels'
+import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { mirrorYouTubeSubscription } from '../../helpers/youtube-sync'
 
@@ -183,11 +183,7 @@ if (typeof props.profile.subscriptions !== 'undefined') {
   loadSubscriptions()
 }
 
-const visibleSubscriptions = computed(() => {
-  const query = props.query.trim().toLowerCase()
-  if (query === '') return subscriptions.value
-  return subscriptions.value.filter(channel => matchesChannelQuery(channel, query))
-})
+const visibleSubscriptions = computed(() => filterBySearch(subscriptions.value, props.query, CHANNEL_SEARCH_FIELDS, { locale: locale.value }))
 
 const allVisibleSelected = computed(() => {
   return visibleSubscriptions.value.every(channel => selected.has(channel.id))

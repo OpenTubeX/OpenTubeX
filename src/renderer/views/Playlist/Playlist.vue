@@ -336,6 +336,7 @@ import {
 } from '../../helpers/utils'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { saveIndexedPlaylist } from '../../helpers/channelIndex'
+import { filterBySearchAsync, readSearchFields, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
 import { runRetryablePlaylistRequest } from '../../helpers/playlist-pagination'
 import { formatDate } from '../../helpers/dateFormat'
@@ -643,7 +644,7 @@ const moreVideoDataAvailable = computed(() => {
   return continuationData.value !== null
 })
 
-const processedVideoSearchQuery = computed(() => videoSearchQuery.value.trim().toLowerCase())
+const processedVideoSearchQuery = computed(() => videoSearchQuery.value.trim())
 
 const playlistInVideoSearchMode = computed(() => processedVideoSearchQuery.value !== '')
 
@@ -889,14 +890,36 @@ function filterAvailablePlaylistItems(items) {
 
 const availablePlaylistItems = computed(() => filterAvailablePlaylistItems(sortedPlaylistItems.value))
 
-const filteredPlaylistItems = computed(() => {
-  const processedVideoSearchQuery_ = processedVideoSearchQuery.value
-  if (processedVideoSearchQuery_ === '') return availablePlaylistItems.value
+/**
+ * The videos that matched the last finished search, or null before one finished
+ * @type {import('vue').ShallowRef<any[] | null>}
+ */
+const searchedPlaylistItems = shallowRef(null)
+let playlistItemSearchGeneration = 0
 
-  return availablePlaylistItems.value.filter((v) => {
-    return (typeof v.title === 'string' && v.title.toLowerCase().includes(processedVideoSearchQuery_)) ||
-      (typeof v.author === 'string' && v.author.toLowerCase().includes(processedVideoSearchQuery_))
-  })
+// Searching a long playlist can take longer than a frame, so the search runs in
+// batches between which input stays responsive. The search runs again when a
+// title or channel it searched changes, and its last results stay until then.
+watch(() => {
+  const query = processedVideoSearchQuery.value
+  if (query === '') return null
+  const items = availablePlaylistItems.value
+  readSearchFields(items, VIDEO_SEARCH_FIELDS)
+  return [items, query, locale.value]
+}, async (search) => {
+  const generation = ++playlistItemSearchGeneration
+  if (search === null) {
+    searchedPlaylistItems.value = null
+    return
+  }
+  const [items, query, locale_] = search
+  const matches = await filterBySearchAsync(items, query, VIDEO_SEARCH_FIELDS, { locale: locale_ }, () => generation !== playlistItemSearchGeneration)
+  if (matches !== null) searchedPlaylistItems.value = matches
+}, { immediate: true })
+
+const filteredPlaylistItems = computed(() => {
+  if (processedVideoSearchQuery.value === '') return availablePlaylistItems.value
+  return searchedPlaylistItems.value ?? availablePlaylistItems.value
 })
 
 const isSortOrderCustom = computed(() => sortOrder.value === SORT_BY_VALUES.Custom)
@@ -1805,6 +1828,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   playlistRequestGeneration++
+  playlistItemSearchGeneration++
   // A load scheduled just before leaving would otherwise fetch the playlist,
   // update subscription details and set the tab title for a disposed view.
   getPlaylistInfoDebounce.cancel()

@@ -918,7 +918,8 @@ test.describe('profile manager', () => {
         input.value = 'Channel 1'
         input.dispatchEvent(new Event('input', { bubbles: true }))
       })
-      await expect(channelScroller.getByRole('checkbox')).toHaveCount(11)
+      // Channel 1, 10 to 19, and 21
+      await expect(channelScroller.getByRole('checkbox')).toHaveCount(12)
       const channelScrollRangeIsValid = () => channelScroller.evaluate(element => {
         const content = [...element.children].filter(child => !child.classList.contains('os-scrollbar')).at(-1)
         const contentEnd = content.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop

@@ -98,6 +98,7 @@ import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
+import { filterPlaylistsBySearch } from '../../helpers/localSearch'
 import { getVideoThumbnailUrl, showToast } from '../../helpers/utils'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
@@ -111,7 +112,7 @@ const props = defineProps({
   }
 })
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const emit = defineEmits(['closed'])
 const compactLayout = usePhoneLayout()
 const phoneLayout = computed(() => props.forceSheet || compactLayout.value)
@@ -136,9 +137,8 @@ const docked = props.belowPlayer && inject('phonePanelPlayer', null) !== null
 const listScroller = useTemplateRef('listScroller')
 const listContent = useTemplateRef('listContent')
 useScrollClamp(listScroller, listContent)
-const processedSearch = computed(() => search.value.trim().toLocaleLowerCase())
-const filteredPlaylists = computed(() => playlists.value.filter(playlist =>
-  playlist.playlistName.toLocaleLowerCase().includes(processedSearch.value)))
+const processedSearch = computed(() => search.value.trim())
+const filteredPlaylists = computed(() => filterPlaylistsBySearch(playlists.value, search.value, locale.value))
 
 // The dropdown and bottom sheet size themselves to their rows, so keep the size they had before
 // searching instead of letting them shrink and move around while typing. The docked sheet has a

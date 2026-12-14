@@ -298,6 +298,7 @@ import {
 import { DEFAULT_DOWNLOAD_TEMPLATES } from '../../../helpers/downloadTemplates'
 import { supportsThumbnailFolder } from '../../../helpers/thumbnailSaving'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
+import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { useListPagination } from '../../../composables/useListPagination'
 
@@ -372,13 +373,7 @@ const channels = computed(() => {
     .sort((a, b) => collator.compare(a.name || a.id, b.name || b.id))
 })
 const enabledRuleCount = computed(() => channels.value.filter(channel => rules.value[channel.id] !== undefined).length)
-const visibleChannels = computed(() => {
-  const query = searchQuery.value.trim().toLocaleLowerCase()
-  if (query === '') return channels.value
-  return channels.value.filter(channel => (
-    (channel.name || '').toLocaleLowerCase().includes(query) || channel.id.toLocaleLowerCase().includes(query)
-  ))
-})
+const visibleChannels = computed(() => filterBySearch(channels.value, searchQuery.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value }))
 
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannels, reset: resetChannelPage, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
   pageSize: channelsPerPage,

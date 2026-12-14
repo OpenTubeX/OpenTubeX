@@ -430,9 +430,10 @@ test.describe('subscribed channel pagination', () => {
 
     await page.getByRole('button', { name: 'Search Channels' }).click()
     const search = page.getByRole('searchbox', { name: 'Search Channels' })
+    // Each word of the search matches on its own: Channel 011 and 110 to 119
     await search.fill('Channel 11')
-    await expect(channels).toHaveCount(10)
-    await expect(channels.first()).toContainText('Channel 110')
+    await expect(channels).toHaveCount(11)
+    await expect(channels.first()).toContainText('Channel 011')
     await search.fill('')
     await expect(channels).toHaveCount(50)
     await expect(loadMore).toBeVisible()

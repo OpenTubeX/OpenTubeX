@@ -1748,15 +1748,16 @@ test.describe('with many followed feeds', () => {
 
     // Searching and removing the found feeds
     const search = manager.getByRole('searchbox', { name: 'Search feeds' })
+    // Feed 01, 10 to 19, and 21
     await search.fill('Feed 1')
-    await expect(manager.locator('.feedItem')).toHaveCount(10)
+    await expect(manager.locator('.feedItem')).toHaveCount(12)
     await expectScrollAtRenderedEnd(scroller)
     await manager.locator('.selectAll label').click()
     await manager.locator('.selectionBar').getByRole('button', { name: 'Remove' }).click()
     await expect(manager.getByText('No feeds match your search.')).toBeVisible()
     await expectScrollAtRenderedEnd(scroller)
     await search.fill('')
-    await expect(manager.locator('.feedItem')).toHaveCount(15)
+    await expect(manager.locator('.feedItem')).toHaveCount(13)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
 
     await page.evaluate(() => window.$store.dispatch('updateFollowedRssFeeds', []))
