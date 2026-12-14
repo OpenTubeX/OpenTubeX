@@ -50,8 +50,26 @@ export async function loadNotificationImage(url) {
     }
     if (signal.aborted) return undefined
     const image = nativeImage.createFromBuffer(Buffer.concat(chunks))
-    return image.isEmpty() ? undefined : image
+    if (image.isEmpty()) return undefined
+    return process.platform === 'linux' ? cropToSquare(image) : image
   } catch {
     return undefined
   }
+}
+
+/**
+ * Linux notification servers such as Plasma's draw the image in a square
+ * icon slot and stretch it to fill, so this cuts out its center square.
+ * @param {import('electron').NativeImage} image
+ */
+function cropToSquare(image) {
+  const { width, height } = image.getSize()
+  if (width === height) return image
+  const side = Math.min(width, height)
+  return image.crop({
+    x: Math.floor((width - side) / 2),
+    y: Math.floor((height - side) / 2),
+    width: side,
+    height: side
+  })
 }
