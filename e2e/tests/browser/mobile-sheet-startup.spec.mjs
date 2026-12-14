@@ -11,8 +11,8 @@ test('restored phone panels mount their contents before they are opened', async 
     .replace(/^import .* from ['"](?!vue['"])[^'"]+['"];?\n/gm, '')
     .replaceAll('from "vue"', 'from "/vue.js"')
     .replaceAll("from 'vue'", 'from "/vue.js"')
-    .replaceAll('process.env.IS_CAPACITOR', 'false')
-    .replaceAll('process.env.IS_IOS', 'false')
+    // Every platform define is false, as in the web build.
+    .replace(/process\.env\.IS_[A-Z_]+/g, 'false')
   // The sheet's own drag scheduling runs as in the app.
   const frameWrite = (await readFile(new URL('../../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8'))
     .replace(/^export /gm, '')
