@@ -43,3 +43,24 @@ export function findAnnouncedRssFeedItems(items, previousItems, seenIds, isMarke
     .sort((a, b) => (b.published ?? 0) - (a.published ?? 0))
     .slice(0, UNMATCHED_LOAD_LIMIT)
 }
+
+/**
+ * The items the windows announced, newest first, so that windows refreshing at
+ * the same time announce each item once, and so that seen marks of items that
+ * left their feed since still read their news.
+ */
+export const ANNOUNCED_RSS_FEED_ITEMS_KEY = 'rssFeedAnnouncedItems'
+
+/**
+ * @typedef {{ key: string, url: string }} AnnouncedRssFeedItem
+ * `key` identifies the item's seen mark, `url` its news
+ */
+
+/** @returns {AnnouncedRssFeedItem[]} */
+export function readAnnouncedRssFeedItems() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ANNOUNCED_RSS_FEED_ITEMS_KEY) ?? '[]')
+    if (Array.isArray(saved)) return saved.filter(entry => typeof entry?.key === 'string' && typeof entry.url === 'string')
+  } catch { }
+  return []
+}

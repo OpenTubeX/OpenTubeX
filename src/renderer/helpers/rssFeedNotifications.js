@@ -9,14 +9,11 @@ import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getFeedItemLocalNotificationId } from './capacitorSystemNotifications'
 import { notificationThumbnailsAllowed, showInAppNotification, supportsNotificationHistory } from './notificationHistory'
 import { isNotificationQuietTime } from './notificationQuietHours'
+import { ANNOUNCED_RSS_FEED_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { toRssFeedSeenMarks } from './rssFeedSeenItems'
 
 const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
 
-/**
- * The items each window announced, newest first, so that windows refreshing
- * at the same time announce each item once.
- */
-const ANNOUNCED_STORAGE_KEY = 'rssFeedAnnouncedItems'
 const ANNOUNCED_LIMIT = 500
 const ANNOUNCE_LOCK_NAME = 'opentubex-rss-feed-notifications'
 
@@ -36,21 +33,30 @@ export function rssFeedNotificationsShown() {
  */
 async function takeUnannounced(announcements) {
   const take = () => {
-    /** @type {string[]} */
-    let announced = []
-    try {
-      const saved = JSON.parse(localStorage.getItem(ANNOUNCED_STORAGE_KEY) ?? '[]')
-      if (Array.isArray(saved)) announced = saved.filter(key => typeof key === 'string')
-    } catch { }
-    const known = new Set(announced)
+    const announced = readAnnouncedRssFeedItems()
+    const known = new Set(announced.map(({ key }) => key))
     const fresh = announcements.filter(({ key }) => !known.has(key))
     if (fresh.length > 0) {
-      localStorage.setItem(ANNOUNCED_STORAGE_KEY,
-        JSON.stringify([...fresh.map(({ key }) => key), ...announced].slice(0, ANNOUNCED_LIMIT)))
+      // A larger batch stays whole, as another window may take the same one
+      localStorage.setItem(ANNOUNCED_RSS_FEED_ITEMS_KEY, JSON.stringify([
+        ...fresh.map(({ key, item }) => ({ key, url: item.url })),
+        ...announced
+      ].slice(0, Math.max(ANNOUNCED_LIMIT, fresh.length))))
     }
     return fresh
   }
   return navigator.locks ? navigator.locks.request(ANNOUNCE_LOCK_NAME, take) : take()
+}
+
+/**
+ * Whether the item is still to be announced, as the user can turn off the
+ * feed's bell, or see the item, while the refresh saves it.
+ * @param {RssFeed} feed
+ * @param {string} key
+ */
+function isStillAnnounced(feed, key) {
+  return store.getters.getFollowedRssFeeds.some((/** @type {RssFeed} */ followed) => followed.url === feed.url && followed.notifications === true) &&
+    toRssFeedSeenMarks(store.getters.getRssFeedSeenItems).get(key) !== true
 }
 
 /**
@@ -126,7 +132,8 @@ async function announce(feed, item) {
  */
 export async function announceRssFeedItems(announcements) {
   if (announcements.length === 0 || !rssFeedNotificationsShown()) return
-  for (const { feed, item } of await takeUnannounced(announcements)) {
+  for (const { feed, item, key } of await takeUnannounced(announcements)) {
+    if (!isStillAnnounced(feed, key)) continue
     // One failed notification must not skip the others
     await announce(feed, item).catch(error => console.error('Failed to announce a new RSS feed item', error))
   }
