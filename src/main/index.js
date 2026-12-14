@@ -456,13 +456,18 @@ function runApp() {
   // manually closed while the app keeps running is forgotten).
   let isQuitting = false
   let relaunchRequested = false
-  const closedWindows = new ClosedWindowHistory()
+  // Kept across restarts, as closing one of several windows forgets its tab session
+  const closedWindows = new ClosedWindowHistory(path.join(app.getPath('userData'), 'closed-windows.json'))
 
   async function reopenClosedWindow() {
     try {
-      await closedWindows.restore(sessionData => createWindow({
+      await closedWindows.restore(({ sessionId, ...sessionData }) => createWindow({
         replaceMainWindow: false,
-        sessionData,
+        // Sync can give an open window the closed window's session. Two
+        // windows saving to one session would overwrite each other's tabs.
+        sessionData: Array.from(TabManager.getAll()).some(manager => manager.sessionId === sessionId)
+          ? sessionData
+          : { sessionId, ...sessionData },
         restoreTabLoadStateOnRestore: true,
         waitForInitialization: true
       }))
@@ -1345,7 +1350,8 @@ function runApp() {
         }
 
         const openDeepLinksInNewWindow = (await baseHandlers.settings._findOne('openDeepLinksInNewWindow'))?.value
-        if (!openDeepLinksInNewWindow) {
+        // Launching the app again without a URL is not a deep link
+        if (!openDeepLinksInNewWindow || !newStartupUrl) {
           // Just focus the main window (instead of starting a new instance)
           if (!mainWindow.isVisible() || mainWindow.isMinimized()) {
             if (trayWindows.includes(mainWindow)) {
@@ -3343,6 +3349,7 @@ function runApp() {
       await Promise.allSettled([
         enqueueTrayIconWrite(() => {}),
         appIcon.flush(),
+        closedWindows.settled(),
         // A script left in KWin would act on a later process with the same ID
         closeKwinPictureInPictureBounds.then(close => close?.())
           .finally(() => pictureInPictureBoundsStore.settled()),

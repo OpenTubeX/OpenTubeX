@@ -238,6 +238,7 @@ test('quit waits for pending watch queue writes', async () => {
   const context = vm.createContext({
     enqueueTrayIconWrite: async () => {},
     appIcon: { flush: async () => {} },
+    closedWindows: { settled: async () => {} },
     clearInterval,
     scheduledBackupTimer: undefined,
     scheduledBackups: { stop: async () => {} },
@@ -260,12 +261,15 @@ test('quit waits for pending watch queue writes', async () => {
   assert.equal(finished, true)
 })
 
-test('quit waits for the session write of a window closed just before', async () => {
+test('quit waits for the session write and closed window history of a window closed just before', async () => {
   let finishWrite
+  let finishHistoryWrite
   const sessionWrite = new Promise(resolve => { finishWrite = resolve })
+  const historyWrite = new Promise(resolve => { finishHistoryWrite = resolve })
   const context = vm.createContext({
     enqueueTrayIconWrite: async () => {},
     appIcon: { flush: async () => {} },
+    closedWindows: { settled: () => historyWrite },
     clearInterval,
     scheduledBackupTimer: undefined,
     scheduledBackups: { stop: async () => {} },
@@ -284,6 +288,9 @@ test('quit waits for the session write of a window closed just before', async ()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(finished, false)
   finishWrite()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(finished, false)
+  finishHistoryWrite()
   await cleanup
   assert.equal(finished, true)
 })
