@@ -3,11 +3,8 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { Capacitor } from '@capacitor/core'
-import { computed, nextTick, reactive, ref, shallowRef } from 'vue'
+import { nextTick, reactive, ref, shallowRef } from 'vue'
 import { createFilesystem, filesystemPluginHeader } from '../helpers/capacitor-filesystem.mjs'
-
-const integrationsSource = readFileSync(new URL('../../src/renderer/composables/useCapacitorIntegrations.js', import.meta.url), 'utf8')
-const initializePreviews = integrationsSource.match(/initializeCapacitorTabPreviews\(store, [^\n]+/)[0]
 
 // Register the plugins against a native bridge so their real proxies call our mocks.
 globalThis.androidBridge = {}
@@ -20,6 +17,7 @@ const {
   clearCapacitorTabImages,
   prepareForTabOrganizer,
   getCapacitorTabPreview,
+  initializeAppTabPreviews,
   initializeCapacitorTabPreviews,
 } = await import('../../src/renderer/tabs/capacitorTabPreviews.js')
 delete globalThis.androidBridge
@@ -101,9 +99,7 @@ function setup(t, { decodeError, videos = [], filesystem } = {}) {
   const organizerPrewarming = ref(false)
   const loadingTabs = new Set()
   const navigation = { isTabLoading: tabId => loadingTabs.has(tabId) }
-  const dispose = vm.runInNewContext(initializePreviews, {
-    initializeCapacitorTabPreviews, store, pageSwipe, organizerSwipeActive, organizerPrewarming, computed, navigation, tabsReady: Promise.resolve(),
-  })
+  const dispose = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, Promise.resolve(), navigation)
   t.after(() => {
     dispose()
     for (const restore of restoreGlobals) restore()
