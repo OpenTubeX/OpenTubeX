@@ -6,8 +6,8 @@ import { Capacitor } from '@capacitor/core'
 import { computed, nextTick, reactive, ref, shallowRef } from 'vue'
 import { createFilesystem, filesystemPluginHeader } from '../helpers/capacitor-filesystem.mjs'
 
-const appSource = readFileSync(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-const initializePreviews = appSource.match(/initializeCapacitorTabPreviews\(store, [^\n]+/)[0]
+const integrationsSource = readFileSync(new URL('../../src/renderer/composables/useCapacitorIntegrations.js', import.meta.url), 'utf8')
+const initializePreviews = integrationsSource.match(/initializeCapacitorTabPreviews\(store, [^\n]+/)[0]
 
 // Register the plugins against a native bridge so their real proxies call our mocks.
 globalThis.androidBridge = {}

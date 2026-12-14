@@ -6,9 +6,9 @@ import { getNotificationOpenUrl } from '../../src/notificationHistory.js'
 import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
 import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
 
-const app = readFileSync('src/renderer/App.vue', 'utf8')
-const start = app.indexOf('  const openUrl = async url => {', app.indexOf('async function enableCapacitorIntegrations()'))
-const fragment = app.slice(start, app.indexOf('  const backButtonHandle', start))
+const source = readFileSync('src/renderer/composables/useCapacitorIntegrations.js', 'utf8')
+const start = source.indexOf('    const openUrl = async url => {', source.indexOf('async function registerCapacitorIntegrations('))
+const fragment = source.slice(start, source.indexOf('    const backButtonHandle', start))
 
 function urlOpener(supportsYtDlp = true, platform = 'android') {
   const youtube = []

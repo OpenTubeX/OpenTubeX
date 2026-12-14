@@ -9,7 +9,7 @@ import { isVideoId } from '../../src/sharedUtils.js'
 
 const app = readFileSync('src/renderer/App.vue', 'utf8')
 const component = readFileSync('src/renderer/components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue', 'utf8')
-const handler = app.slice(app.indexOf('async function handleSharedText('), app.indexOf('async function enableCapacitorIntegrations()'))
+const handler = app.slice(app.indexOf('async function handleSharedText('), app.indexOf('// Pages without a static title publish their own'))
 const metadataSource = readFileSync('src/renderer/helpers/videoMetadata.js', 'utf8')
 const loadVideoMetadata = metadataSource.slice(metadataSource.indexOf('export async')).replace('export async', 'async')
 const actions = `${loadVideoMetadata}\n${component.slice(component.indexOf('async function addVideo('), component.indexOf('</script>'))}`

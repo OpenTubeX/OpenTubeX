@@ -47,6 +47,33 @@ export async function setTutorialAudience(audience) {
   }
 }
 
+/**
+ * Whether startup shows the tutorial. It is for new installations, which are
+ * remembered as such, so it shows again until completed once they saved data.
+ * @param {boolean | null} hasExistingInstallation null when unknown
+ * @param {string | null} lastUsedVersion
+ * @param {string | null | undefined} persistedAudience
+ * @returns {Promise<boolean>}
+ */
+export async function initializeTutorial(hasExistingInstallation, lastUsedVersion, persistedAudience) {
+  try {
+    const audience = getTutorialAudience(persistedAudience)
+    if (audience === 'completed') cacheCompletedTutorialAudience()
+    if (audience === 'completed' || audience === 'existing') return false
+    if (hasExistingInstallation === null) return false
+
+    if (audience !== 'new') {
+      if (hasExistingInstallation || lastUsedVersion !== null) return false
+      await setTutorialAudience('new')
+    }
+
+    return true
+  } catch (error) {
+    console.error('Failed to initialize tutorial', error)
+    return false
+  }
+}
+
 export async function markTutorialCompleted() {
   await setTutorialAudience('completed')
 }

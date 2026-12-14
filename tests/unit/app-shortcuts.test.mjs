@@ -30,9 +30,9 @@ test('unknown shortcut IDs cannot navigate to arbitrary routes', () => {
 })
 
 test('retained startup clicks and running-app clicks navigate and update localized shortcuts', async () => {
-  const source = await readFile(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-  const start = source.indexOf('async function enableCapacitorIntegrations() {')
-  const integration = source.slice(start, source.indexOf('\nconst windowTitle', start))
+  const source = await readFile(new URL('../../src/renderer/composables/useCapacitorIntegrations.js', import.meta.url), 'utf8')
+  const start = source.indexOf('  async function registerCapacitorIntegrations(startupTabsReady) {')
+  const integration = source.slice(start, source.indexOf('\n  }\n', start) + 4)
   const listeners = new Map()
   const paths = []
   const youtubeLinks = []
@@ -55,7 +55,6 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     window: appWindow,
     document: { getElementById: () => null },
     CustomEvent,
-    startupTabsReady: Promise.resolve(),
     whenStartupSplashHidden: callback => callback(),
     dataReady: { value: true },
     isAnyPromptOpen: { value: false },
@@ -136,8 +135,8 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     },
     handleYoutubeLink: url => { youtubeLinks.push(url) },
   }
-  const enable = vm.runInNewContext(`${integration}\nenableCapacitorIntegrations`, context)
-  const cleanup = await enable()
+  const enable = vm.runInNewContext(`${integration}\nregisterCapacitorIntegrations`, context)
+  const cleanup = await enable(Promise.resolve())
   assert.deepEqual(wakeStates, [true])
   assert.deepEqual(paths, ['/subscriptions'])
   for (const page of pages.slice(1)) {
@@ -176,19 +175,19 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   // A newer link tapped during startup stays the destination instead of the launch URL.
   newerStartupTap = 'https://youtu.be/456'
   const openedBefore = youtubeLinks.length
-  ;(await enable())()
+  ;(await enable(Promise.resolve()))()
   assert.deepEqual(youtubeLinks.slice(openedBefore), ['https://youtu.be/456'])
 
   // A sign-in callback is not a destination, so a newer tap does not replace it.
   startupLaunchUrl = 'opentubex://oidc?token=a.b.c'
-  ;(await enable())()
+  ;(await enable(Promise.resolve()))()
   assert.deepEqual(oidcCallbacks, ['opentubex://oidc?token=a.b.c'])
 
   // Nor does a sign-in callback that arrives during startup replace the launch URL.
   startupLaunchUrl = 'https://youtu.be/789'
   newerStartupTap = 'opentubex://oidc?token=d.e.f'
   const openedBeforeCallback = youtubeLinks.length
-  ;(await enable())()
+  ;(await enable(Promise.resolve()))()
   assert.deepEqual(youtubeLinks.slice(openedBeforeCallback), ['https://youtu.be/789'])
   assert.deepEqual(oidcCallbacks, ['opentubex://oidc?token=a.b.c', 'opentubex://oidc?token=d.e.f'])
 })
