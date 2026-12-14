@@ -1,15 +1,16 @@
 import { onBeforeUnmount } from 'vue'
 
+import { MENU_HOLD_DELAY, startPointerHold } from '../helpers/pointerHold'
+
 /** Share touch hold cancellation and click suppression between result cards. */
 export function useContextMenuHold(openMenu) {
-  let timer = null
-  let position = null
+  /** @type {ReturnType<typeof startPointerHold> | null} */
+  let hold = null
   let pointerType = null
 
   function cancelMenuHold() {
-    clearTimeout(timer)
-    timer = null
-    position = null
+    hold?.cancel()
+    hold = null
   }
 
   function resetMenuHold() {
@@ -42,12 +43,11 @@ export function useContextMenuHold(openMenu) {
     cancelMenuHold()
     pointerType = event.pointerType
     if (event.pointerType !== 'touch' || !event.isPrimary || event.currentTarget.contains(event.target.closest('button, .channelName, [role="dialog"], [role="menu"], .iconDropdown'))) return
-    position = { x: event.clientX, y: event.clientY }
-    timer = setTimeout(() => openMenu(event), 500)
+    hold = startPointerHold(event, { delay: MENU_HOLD_DELAY, onHold: () => openMenu(event) })
   }
 
   function moveMenuHold(event) {
-    if (position && Math.hypot(event.clientX - position.x, event.clientY - position.y) > 10) cancelMenuHold()
+    if (hold?.move(event)) hold = null
   }
 
   // Android starts dragging a held link before the hold opens the menu, and

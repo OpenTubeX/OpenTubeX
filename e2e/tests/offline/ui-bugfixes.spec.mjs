@@ -569,6 +569,11 @@ test('shows remote tab sets as tabs and confirms deletion in the phone organizer
   await expect(desktopTab).toHaveAttribute('aria-selected', 'true')
   await expect(syncedSet).toContainText('Desktop subscriptions')
   await expect(syncedSet).not.toContainText('Mobile tab 0')
+  // The chosen device survives a visit to the open tabs.
+  await organizer.getByRole('tab', { name: /open tabs?$/ }).click()
+  await organizer.getByRole('tab', { name: 'Tabs from other devices' }).click()
+  await expect(desktopTab).toHaveAttribute('aria-selected', 'true')
+  await expect(syncedSet).toContainText('Desktop subscriptions')
 
   await desktopTab.press('Home')
   await expect(mobileTab).toBeFocused()

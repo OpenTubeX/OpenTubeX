@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
 import { lightHaptic } from '../../helpers/mobileHaptics.js'
+import { AUTO_SCROLL_EDGE, createEdgeAutoScroll, edgeScrollSpeed } from '../../helpers/edgeAutoScroll'
+import { DRAG_HOLD_DELAY, startPointerHold } from '../../helpers/pointerHold'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { buildShiftedTabIds, getTabIndexShift } from './tabReorder'
 
@@ -14,19 +16,20 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
   const suppressClick = ref(false)
   const holding = computed(() => heldTabId.value !== null)
   let session = null
-  let holdTimer = null
+  /** @type {ReturnType<typeof startPointerHold> | null} */
+  let hold = null
   let dropTimer = null
   let clickTimer = null
-  let scrollFrame = null
   // The tabs follow the latest pointer position once per frame.
   const moveWrite = createFrameWrite()
 
   function reset() {
     moveWrite.cancel()
-    clearTimeout(holdTimer)
+    hold?.cancel()
+    hold = null
     clearTimeout(dropTimer)
-    cancelAnimationFrame(scrollFrame)
-    holdTimer = dropTimer = scrollFrame = null
+    dropTimer = null
+    dragAutoScroll.stop()
     const moved = session?.applied?.size > 0 ? session.elements : null
     session = null
     heldTabId.value = null
@@ -76,36 +79,40 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     suppressClick.value = false
     session = { tabId, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, currentX: event.clientX }
     const target = event.target.closest('.capacitorTabletTabTarget')
-    holdTimer = setTimeout(() => {
-      const element = viewport.value
-      const content = element.querySelector('.capacitorTabletTabs')
-      const direction = getComputedStyle(element).direction === 'rtl' ? -1 : 1
-      const pinned = new Map(tabs.value.map(tab => [tab.id, tab.isPinned === true]))
-      const elements = new Map()
-      const rects = Array.from(content.children).map(tab => {
-        const rect = tab.getBoundingClientRect()
-        const id = tab.querySelector('[data-tab-id]').dataset.tabId
-        elements.set(id, tab)
-        return { id, start: direction === 1 ? rect.left : -rect.right, size: rect.width, isPinned: pinned.get(id) }
-      })
-      Object.assign(session, {
-        rects,
-        elements,
-        applied: new Map(),
-        direction,
-        sourceIndex: rects.findIndex(rect => rect.id === tabId),
-        scrollStart: element.scrollLeft,
-        maximumScroll: Math.max(0, content.getBoundingClientRect().width - element.clientWidth),
-        gap: Number.parseFloat(getComputedStyle(content).columnGap) || 0,
-        draggedIds: new Set([tabId]),
-        targetIndex: rects.findIndex(rect => rect.id === tabId),
-      })
-      heldTabId.value = tabId
-      suppressClick.value = true
-      target.setPointerCapture(event.pointerId)
-      openActions(tabId)
-      lightHaptic()
-    }, 400)
+    // Moving further than the drag threshold resets the session, see move.
+    hold = startPointerHold(event, {
+      delay: DRAG_HOLD_DELAY,
+      onHold: () => {
+        const element = viewport.value
+        const content = element.querySelector('.capacitorTabletTabs')
+        const direction = getComputedStyle(element).direction === 'rtl' ? -1 : 1
+        const pinned = new Map(tabs.value.map(tab => [tab.id, tab.isPinned === true]))
+        const elements = new Map()
+        const rects = Array.from(content.children).map(tab => {
+          const rect = tab.getBoundingClientRect()
+          const id = tab.querySelector('[data-tab-id]').dataset.tabId
+          elements.set(id, tab)
+          return { id, start: direction === 1 ? rect.left : -rect.right, size: rect.width, isPinned: pinned.get(id) }
+        })
+        Object.assign(session, {
+          rects,
+          elements,
+          applied: new Map(),
+          direction,
+          sourceIndex: rects.findIndex(rect => rect.id === tabId),
+          scrollStart: element.scrollLeft,
+          maximumScroll: Math.max(0, content.getBoundingClientRect().width - element.clientWidth),
+          gap: Number.parseFloat(getComputedStyle(content).columnGap) || 0,
+          draggedIds: new Set([tabId]),
+          targetIndex: rects.findIndex(rect => rect.id === tabId),
+        })
+        heldTabId.value = tabId
+        suppressClick.value = true
+        target.setPointerCapture(event.pointerId)
+        openActions(tabId)
+        lightHaptic()
+      }
+    })
   }
 
   function updatePosition() {
@@ -120,26 +127,21 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     applyOffsets(computeReorderOffsets(rects, session.order, gap, draggedIds, delta))
   }
 
-  function autoScroll() {
-    if (scrollFrame !== null) return
-    let previous = performance.now()
-    const frame = (time) => {
+  const dragAutoScroll = createEdgeAutoScroll({
+    getSpeed: () => {
+      const bounds = viewport.value.getBoundingClientRect()
+      return edgeScrollSpeed(session.currentX, bounds.left, bounds.right, AUTO_SCROLL_EDGE)
+    },
+    scrollBy: distance => {
       const element = viewport.value
-      const bounds = element.getBoundingClientRect()
-      const speed = session.currentX < bounds.left + 48
-        ? -Math.min(1, (bounds.left + 48 - session.currentX) / 48)
-        : Math.max(0, Math.min(1, (session.currentX - bounds.right + 48) / 48))
       const before = element.scrollLeft
       const minimum = session.direction === 1 ? 0 : -session.maximumScroll
       const maximum = session.direction === 1 ? session.maximumScroll : 0
       // A translated tab can enlarge scrollWidth, so retain the real strip's range.
-      element.scrollLeft = Math.max(minimum, Math.min(maximum, before + speed * Math.min(time - previous, 32) * 0.6))
-      previous = time
+      element.scrollLeft = Math.max(minimum, Math.min(maximum, before + distance))
       if (element.scrollLeft !== before) updatePosition()
-      scrollFrame = requestAnimationFrame(frame)
-    }
-    scrollFrame = requestAnimationFrame(frame)
-  }
+    },
+  })
 
   function move(event) {
     if (!session || session.pointerId !== event.pointerId || settling.value) return
@@ -154,13 +156,12 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     dragging.value = true
     session.currentX = event.clientX
     moveWrite.schedule(updatePosition)
-    autoScroll()
+    dragAutoScroll.start()
   }
 
   function finish(event) {
     if (!session || session.pointerId !== event.pointerId || settling.value) return
-    cancelAnimationFrame(scrollFrame)
-    scrollFrame = null
+    dragAutoScroll.stop()
     // The drop uses the order at the last position.
     moveWrite.flush()
     if (!dragging.value) {

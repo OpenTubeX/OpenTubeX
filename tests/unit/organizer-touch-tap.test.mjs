@@ -21,12 +21,14 @@ function harness() {
     drag: {},
     swipe: {},
     tabs: { value: [{ id: 'tab' }] },
-    holdTimer: null,
+    tabHold: null,
+    DRAG_HOLD_DELAY: 400,
+    startPointerHold: () => ({ cancel() {} }),
     activatedTouchPointerId: null,
     pendingTouchTabId: null,
     window: { setTimeout: () => 1 },
     performance: { now: () => now },
-    resetTabDrag() { Object.assign(context.drag, { tabId: null, pointerId: null, ready: false, moved: false }); context.holdTimer = null },
+    resetTabDrag() { Object.assign(context.drag, { tabId: null, pointerId: null, ready: false, moved: false }); context.tabHold = null },
     resetTabSwipe() { Object.assign(context.swipe, { suppressClick: false, dragging: false }) },
     moveTabSwipe() {},
     finishTabSwipe() {},
@@ -34,7 +36,7 @@ function harness() {
     scheduleSwipeReset() {},
     activateTabAction: async id => { touchSequence.push('activate'); activated.push(id) },
   })
-  const thresholds = source.match(/const TAB_HOLD_DELAY = .*\nconst TAB_MOVE_THRESHOLD = .*/)[0]
+  const thresholds = source.match(/const TAB_MOVE_THRESHOLD = .*/)[0]
   vm.runInContext(`${thresholds}\n${functions}`, context)
   const event = (overrides = {}) => ({
     pointerId: 41,

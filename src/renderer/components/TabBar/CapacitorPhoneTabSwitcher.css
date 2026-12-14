@@ -302,7 +302,7 @@
   margin: 0;
 }
 
-.capacitorPhoneTabAvatar {
+.capacitorPhoneTabIcon .tabAvatar {
   display: block;
   inline-size: 16px;
   block-size: 16px;

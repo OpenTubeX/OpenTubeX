@@ -491,6 +491,7 @@ import FtSlider from '../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtQuickSettingControl from '../FtQuickSettingControl/FtQuickSettingControl.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../store/index'
@@ -511,7 +512,7 @@ import {
 } from '../../constants/thumbnailSize'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 import { getFirstCharacter } from '../../helpers/strings'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import {
   createQuickSettingCatalog,
   createQuickSettingSections,
@@ -559,7 +560,7 @@ const menuRef = useTemplateRef('menuRef')
 const mainScrollRef = useTemplateRef('mainScrollRef')
 const mainContentRef = useTemplateRef('mainContentRef')
 const profileScrollRef = useTemplateRef('profileScrollRef')
-let mainContentResizeObserver = null
+const clampMainContentScroll = useScrollClamp(mainScrollRef, mainContentRef, { enabled: () => props.open || props.preview })
 
 const profileList = computed(() => store.getters.getProfileList)
 const activeProfile = computed(() => store.getters.getActiveProfile)
@@ -718,7 +719,6 @@ function handleOpened() {
     focusMenuStart()
     const scrollViewport = props.profilePanelOpen ? profileScrollRef.value : mainScrollRef.value
     if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
-    if (!props.profilePanelOpen) observeMainContent()
   })
 }
 
@@ -728,34 +728,12 @@ watch(() => props.open, open => {
 
 function handleMenuAfterLeave() {
   if (!props.open) {
-    stopObservingMainContent()
     if (!phoneLayout.value) emit('closed')
   }
 }
 
 function handleSheetClosed() {
-  stopObservingMainContent()
   emit('closed')
-}
-
-function clampMainContentScroll() {
-  const scrollViewport = mainScrollRef.value
-  const content = mainContentRef.value
-  if (scrollViewport && content) clampOverlayScrollTop(scrollViewport, content)
-}
-
-function observeMainContent() {
-  stopObservingMainContent()
-  const content = mainContentRef.value
-  if (!content) return
-  mainContentResizeObserver = new ResizeObserver(clampMainContentScroll)
-  mainContentResizeObserver.observe(content)
-  clampMainContentScroll()
-}
-
-function stopObservingMainContent() {
-  mainContentResizeObserver?.disconnect()
-  mainContentResizeObserver = null
 }
 
 async function focusMenu() {
@@ -804,7 +782,6 @@ onMounted(() => {
   document.addEventListener('pointerup', handleDocumentPointerUp, true)
   document.addEventListener('pointercancel', handleDocumentPointerUp, true)
   if (props.open) handleOpened()
-  else if (props.preview) nextTick(observeMainContent)
 })
 onBeforeUnmount(() => {
   pendingPhoneAction = null
@@ -814,16 +791,13 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
   document.removeEventListener('pointerup', handleDocumentPointerUp, true)
   document.removeEventListener('pointercancel', handleDocumentPointerUp, true)
-  stopObservingMainContent()
 })
 
 watch(() => props.profilePanelOpen, async (profileOpen) => {
   if (!props.open) return
-  stopObservingMainContent()
   await nextTick()
   const scrollViewport = profileOpen ? profileScrollRef.value : mainScrollRef.value
   if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
-  if (!profileOpen) observeMainContent()
 })
 
 watch(() => props.focusRequest, () => {

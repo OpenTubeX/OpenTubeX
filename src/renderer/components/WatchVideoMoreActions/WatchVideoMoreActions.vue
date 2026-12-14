@@ -44,11 +44,11 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { inject, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { inject, ref, useTemplateRef } from 'vue'
 
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 
 defineProps({
   title: { type: String, required: true },
@@ -65,19 +65,8 @@ const sheetOpen = ref(true)
 const sheet = useTemplateRef('sheet')
 let chosen = null
 
-const list = useTemplateRef('list')
-const content = useTemplateRef('content')
 // Actions leave the open sheet when they go away or fit into the toolbar again
-const listResizeObserver = new ResizeObserver(() => {
-  if (phoneLayout.value) clampOverlayScrollTop(list.value, content.value)
-})
-
-onMounted(() => {
-  listResizeObserver.observe(list.value)
-  listResizeObserver.observe(content.value)
-})
-
-onBeforeUnmount(() => listResizeObserver.disconnect())
+useScrollClamp(useTemplateRef('list'), useTemplateRef('content'), { enabled: phoneLayout })
 
 /** @param {{ value: string, opensOverlay?: boolean }} action */
 function choose({ value, opensOverlay }) {

@@ -1,9 +1,6 @@
 import { onBeforeUnmount } from 'vue'
 
-import { suppressReleaseClick } from './useGridReorder'
-
-const HOLD_DELAY = 500
-const HOLD_SLOP = 10
+import { MENU_HOLD_DELAY, startPointerHold, suppressReleaseClick } from '../helpers/pointerHold'
 
 /**
  * Runs an action instead of the click when a pointer holds an element still.
@@ -13,7 +10,7 @@ const HOLD_SLOP = 10
  * @param {() => void} onHold
  */
 export function usePointerHold(onHold) {
-  /** @type {{ pointerId: number, pointerType: string, x: number, y: number, timer: ReturnType<typeof setTimeout> | null } | null} */
+  /** @type {{ pointerId: number, pointerType: string, fired: boolean, press: ReturnType<typeof startPointerHold> } | null} */
   let hold = null
 
   /** @param {PointerEvent} event */
@@ -23,9 +20,8 @@ export function usePointerHold(onHold) {
     hold = {
       pointerId: event.pointerId,
       pointerType: event.pointerType,
-      x: event.clientX,
-      y: event.clientY,
-      timer: setTimeout(fire, HOLD_DELAY)
+      fired: false,
+      press: startPointerHold(event, { delay: MENU_HOLD_DELAY, onHold: fire })
     }
     window.addEventListener('pointermove', move, true)
     window.addEventListener('pointerup', release, true)
@@ -39,19 +35,16 @@ export function usePointerHold(onHold) {
   }
 
   function fire() {
-    if (hold?.timer == null) return
-    clearTimeout(hold.timer)
-    hold.timer = null
-    suppressReleaseClick(hold.pointerId)
+    if (!hold || hold.fired) return
+    hold.fired = true
+    hold.press.cancel()
+    suppressReleaseClick()
     onHold()
   }
 
   /** @param {PointerEvent} event */
   function move(event) {
-    if (hold?.timer != null && event.pointerId === hold.pointerId &&
-      Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > HOLD_SLOP) {
-      stop()
-    }
+    if (hold?.press.move(event)) stop()
   }
 
   /** @param {PointerEvent} event */
@@ -82,11 +75,11 @@ export function usePointerHold(onHold) {
 
   /** Ends a hold that has not fired yet. */
   function cancel() {
-    if (hold?.timer != null) stop()
+    if (hold && !hold.fired) stop()
   }
 
   function stop() {
-    if (hold?.timer != null) clearTimeout(hold.timer)
+    hold?.press.cancel()
     hold = null
     window.removeEventListener('pointermove', move, true)
     window.removeEventListener('pointerup', release, true)

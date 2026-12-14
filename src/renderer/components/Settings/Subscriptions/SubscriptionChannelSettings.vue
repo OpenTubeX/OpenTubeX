@@ -191,7 +191,7 @@
 <script setup>
 import FtRetryImage from '../../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
@@ -199,6 +199,7 @@ import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../../helpers/subscri
 import FtButton from '../../FtButton/FtButton.vue'
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
 import { useListPagination } from '../../../composables/useListPagination'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
@@ -209,7 +210,6 @@ import store from '../../../store/index'
 import { supportsUploadNotifications as uploadNotificationsSupported } from '../../../helpers/uploadNotifications'
 import { showToast } from '../../../helpers/utils'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../../helpers/restricted-playback'
 import {
   formatSubscriptionDailyVideoLimit,
@@ -229,6 +229,7 @@ const searchQuery = ref('')
 const channelsPerPage = 24
 const channelSettingsScroller = useTemplateRef('channelSettingsScroller')
 const channelSettingsContent = useTemplateRef('channelSettingsContent')
+useScrollClamp(channelSettingsScroller, channelSettingsContent)
 const optimisticChannelSettings = shallowRef(new Map())
 const selectedChannelIds = shallowRef(new Set())
 const restrictedPlaybackConfigured = computed(() => (
@@ -239,8 +240,6 @@ const removedVideoTrackingEnabled = computed(() => (
   !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
 ))
 
-let contentResizeObserver = null
-let observationGeneration = 0
 let updateSequence = 0
 let pendingChannelSettingsUpdates = 0
 let hasFailedChannelSettingsUpdate = false
@@ -253,35 +252,9 @@ watch(() => store.getters.getSubscriptionRootProfile._id, () => {
   latestUpdateByChannel.clear()
 })
 
-watch(showManager, async (open) => {
-  const generation = ++observationGeneration
-  stopObservingContent()
-  if (!open) return
-  resetChannelPage()
-
-  await nextTick()
-  if (generation !== observationGeneration || !showManager.value) return
-
-  const scroller = channelSettingsScroller.value
-  const content = channelSettingsContent.value
-  if (!scroller || !content) return
-
-  const clampScroll = () => clampOverlayScrollTop(scroller, content)
-  contentResizeObserver = new ResizeObserver(clampScroll)
-  contentResizeObserver.observe(scroller)
-  contentResizeObserver.observe(content)
-  clampScroll()
+watch(showManager, (open) => {
+  if (open) resetChannelPage()
 })
-
-onBeforeUnmount(() => {
-  observationGeneration += 1
-  stopObservingContent()
-})
-
-function stopObservingContent() {
-  contentResizeObserver?.disconnect()
-  contentResizeObserver = null
-}
 
 const channels = computed(() => {
   const subscriptions = store.getters.getSubscriptionRootProfile?.subscriptions ?? []

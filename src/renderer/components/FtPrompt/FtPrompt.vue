@@ -54,7 +54,10 @@
               v-overlay-scrollbars="contentScrollable"
               :class="contentScrollable ? 'promptContentScroller' : 'promptManagedContent'"
             >
-              <div class="promptContent">
+              <div
+                ref="promptContent"
+                class="promptContent"
+              >
                 <slot />
               </div>
             </div>
@@ -94,9 +97,9 @@
 <script setup>
 import { inject, nextTick, useId, useTemplateRef } from 'vue'
 
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { afterModalLeave, ModalLeaveTransition } from '../../helpers/modalTransition'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { holdRootClass } from '../../helpers/rootClasses'
 import store from '../../store/index'
@@ -190,12 +193,12 @@ const teleportTarget = useFullscreenTeleportTarget(() => emit('click', null),
 
 const promptCard = useTemplateRef('promptCard')
 const promptContentScroller = useTemplateRef('promptContentScroller')
+useScrollClamp(promptContentScroller, useTemplateRef('promptContent'))
 
 defineExpose({ contentScroller: promptContentScroller })
 const prompt = useTemplateRef('prompt')
 
 let lastActiveElement = null
-let promptContentResizeObserver = null
 let scrollLocked = false
 let registered = false
 let releaseRootClass = null
@@ -225,16 +228,6 @@ function activatePrompt() {
     } else {
       focusItem(0)
     }
-
-    const scroller = promptContentScroller.value
-    const content = scroller?.firstElementChild
-    if (scroller && content && typeof ResizeObserver === 'function') {
-      const clampScroll = () => clampOverlayScrollTop(scroller, content)
-      promptContentResizeObserver = new ResizeObserver(clampScroll)
-      promptContentResizeObserver.observe(scroller)
-      promptContentResizeObserver.observe(content)
-      clampScroll()
-    }
   })
 }
 
@@ -242,8 +235,6 @@ function activatePrompt() {
  * @param {import('vue').VNode} vnode
  */
 function deactivatePrompt(vnode) {
-  promptContentResizeObserver?.disconnect()
-  promptContentResizeObserver = null
   document.removeEventListener('keydown', handleEscape, true)
   if (registered) {
     store.commit('removeOpenPrompt', id)

@@ -405,6 +405,7 @@ import { Translation, useI18n } from 'vue-i18n'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
 import { useListPagination } from '../../../composables/useListPagination'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import FtInput from '../../FtInput/FtInput.vue'
@@ -438,7 +439,6 @@ import { resolveChannelId } from '../../../helpers/channels'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../../helpers/speed-by-channel-import'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 
 const { locale, t } = useI18n()
@@ -584,31 +584,11 @@ const searchQuery = ref('')
 const channelsPerPage = 24
 const channelListContainer = useTemplateRef('channelListContainer')
 const channelListContent = useTemplateRef('channelListContent')
-let contentResizeObserver = null
+useScrollClamp(channelListContainer, channelListContent)
 
-watch(showManager, async (open, _previous, onCleanup) => {
-  let cancelled = false
-  onCleanup(() => {
-    cancelled = true
-    contentResizeObserver?.disconnect()
-    contentResizeObserver = null
-  })
-  if (!open) return
-  resetChannelPage()
-  await nextTick()
-  if (cancelled) return
-
-  const scroller = channelListContainer.value
-  const content = channelListContent.value
-  if (!scroller || !content) return
-  const clampScroll = () => clampOverlayScrollTop(scroller, content)
-  contentResizeObserver = new ResizeObserver(clampScroll)
-  contentResizeObserver.observe(scroller)
-  contentResizeObserver.observe(content)
-  clampScroll()
+watch(showManager, (open) => {
+  if (open) resetChannelPage()
 })
-
-onBeforeUnmount(() => contentResizeObserver?.disconnect())
 
 /**
  * Channels that had to be fetched, so that they can be displayed once they arrive.

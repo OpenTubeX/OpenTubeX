@@ -1,8 +1,5 @@
 <template>
-  <div
-    ref="rootRef"
-    class="controlPlacementCustomizer"
-  >
+  <div class="controlPlacementCustomizer">
     <div class="placementControls">
       <FtButton
         :label="t('KeyboardShortcutPrompt.Reset to Defaults')"
@@ -117,7 +114,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../../FtButton/FtButton.vue'
@@ -128,7 +125,6 @@ import store from '../../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../../store/modules/settings'
 import { getControlBarButtonDefinitions } from '../../../../helpers/controlBarButtons'
 import { getPlayerMenuControlDefinitions, normalizeHiddenPlayerMenuControls } from '../../../../helpers/playerMenuControls'
-import { clampOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
 
@@ -315,18 +311,6 @@ async function resetPlacement() {
     await store.dispatch('resetSettingToDefault', key)
   }
 }
-
-// Moving controls out of the last section can shorten the editor.
-const rootRef = useTemplateRef('rootRef')
-let resizeObserver = null
-watch(rootRef, (root) => {
-  resizeObserver?.disconnect()
-  const scroller = root?.closest('.customizerEditorScroll')
-  if (!scroller) return
-  resizeObserver = new ResizeObserver(() => clampOverlayScrollTop(scroller, root))
-  resizeObserver.observe(root)
-})
-onBeforeUnmount(() => resizeObserver?.disconnect())
 </script>
 
 <style scoped>

@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { registerPlugin } from '@capacitor/core'
 import { APP_ICON_PRESETS } from '../../../../appIconPresets'
@@ -75,7 +75,8 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import { restartAndroidApp } from '../../../helpers/androidUi'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 
 const AppIcon = registerPlugin('AppIcon')
 const { t, tm } = useI18n()
@@ -88,7 +89,8 @@ const failed = ref(false)
 const open = ref(false)
 const showAppliedPrompt = ref(false)
 const contentRef = useTemplateRef('contentRef')
-let resizeObserver
+const subpageScroller = () => contentRef.value?.closest('.settingsSubpageScroll')
+useScrollClamp(subpageScroller, contentRef)
 
 async function refresh() {
   const result = await AppIcon.getName()
@@ -98,17 +100,12 @@ async function refresh() {
 }
 
 watch(open, async (isOpen) => {
-  resizeObserver?.disconnect()
   if (!isOpen) return
   failed.value = false
   await nextTick()
-  const content = contentRef.value
-  if (!content) return
-  const scroller = content.closest('.settingsSubpageScroll')
+  const scroller = subpageScroller()
+  if (!scroller) return
   restoreOverlayScrollTop(scroller, 0)
-  resizeObserver = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  resizeObserver.observe(content)
-  resizeObserver.observe(scroller)
   try {
     await refresh()
   } catch (error) {
@@ -116,8 +113,6 @@ watch(open, async (isOpen) => {
     failed.value = true
   }
 })
-
-onBeforeUnmount(() => resizeObserver?.disconnect())
 
 async function select(name) {
   if (busy.value) return

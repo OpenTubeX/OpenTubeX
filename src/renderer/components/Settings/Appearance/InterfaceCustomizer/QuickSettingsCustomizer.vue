@@ -1,8 +1,5 @@
 <template>
-  <div
-    ref="quickSettingsActionsRef"
-    class="quickSettingsActions"
-  >
+  <div class="quickSettingsActions">
     <div
       ref="settingPickerAnchorRef"
       class="settingPickerAnchor"
@@ -176,7 +173,7 @@
 <script setup>
 import FtIconButton from '../../../FtIconButton/FtIconButton.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../../FtButton/FtButton.vue'
@@ -187,7 +184,6 @@ import store from '../../../../store/index'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
 import { useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
 import { useSettingsOverlay } from '../../../../composables/useSettingsOverlay'
-import { clampOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../../../helpers/outsidePress'
 import {
   createQuickSettingCatalog,
@@ -202,8 +198,6 @@ const reorderStatus = ref('')
 const settingPickerId = `quick-setting-picker-${useId().replaceAll(':', '')}`
 const settingPickerAnchorRef = useTemplateRef('settingPickerAnchorRef')
 const settingPickerRef = useTemplateRef('settingPickerRef')
-const quickSettingsActionsRef = useTemplateRef('quickSettingsActionsRef')
-let quickSettingsResizeObserver = null
 const settingsOverlayActive = useSettingsOverlay(closeSettingPicker)
 
 const catalog = computed(() => createQuickSettingCatalog(t, process.env.IS_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS))
@@ -265,29 +259,9 @@ function closeSettingPickerFromOutside(event) {
   closeSettingPicker()
 }
 
-function clampQuickSettingsScroll() {
-  const content = quickSettingsActionsRef.value?.parentElement
-  const scroller = content?.closest('.customizerEditorScroll')
-  if (scroller) clampOverlayScrollTop(scroller, content)
-}
-
-watch(quickSettingsActionsRef, (actions) => {
-  quickSettingsResizeObserver?.disconnect()
-  quickSettingsResizeObserver = null
-  if (!actions) return
-
-  quickSettingsResizeObserver = new ResizeObserver(clampQuickSettingsScroll)
-  quickSettingsResizeObserver.observe(actions.parentElement)
-  quickSettingsResizeObserver.observe(actions.closest('.customizerEditorScroll'))
-  clampQuickSettingsScroll()
-})
-
 let stopOutsidePress = null
 onMounted(() => { stopOutsidePress = listenForOutsidePress(closeSettingPickerFromOutside) })
-onBeforeUnmount(() => {
-  quickSettingsResizeObserver?.disconnect()
-  stopOutsidePress?.()
-})
+onBeforeUnmount(() => stopOutsidePress?.())
 
 async function addQuickSetting(_, { dataListIndex }) {
   const setting = availableSettings.value[dataListIndex]

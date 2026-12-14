@@ -44,7 +44,10 @@
       v-overlay-scrollbars
       class="twitchRewardDetailScroller"
     >
-      <div class="twitchRewardDetail">
+      <div
+        ref="detailContent"
+        class="twitchRewardDetail"
+      >
         <p
           v-if="selected.prompt"
           class="twitchRewardPrompt"
@@ -113,7 +116,10 @@
         v-overlay-scrollbars
         class="twitchRewardList"
       >
-        <ul class="twitchRewardItems">
+        <ul
+          ref="rewardItems"
+          class="twitchRewardItems"
+        >
           <li
             v-for="reward in rewards.rewards"
             :key="`${reward.type}:${reward.id}`"
@@ -165,6 +171,7 @@
 <script setup>
 import { computed, h, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { FtIcon } from '@opentubex/icons'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
@@ -343,7 +350,7 @@ async function showList() {
   await nextTick()
   if (!scroller.value) return
   restoreOverlayScrollTop(scroller.value, listScrollTop)
-  clampOverlayScrollTop(scroller.value, scroller.value.querySelector('.twitchRewardItems'))
+  clampOverlayScrollTop(scroller.value, rewardItems.value)
   const button = [...scroller.value.querySelectorAll('.twitchReward')].find(element => element.dataset.rewardId === id)
   button?.focus()
 }
@@ -431,24 +438,10 @@ watch(() => props.rewards, rewards => {
     focusDetail()
   }
 })
-/**
- * Keeps a scroller within its range as its content shrinks: reloads can remove
- * rewards, and deleting text shrinks the message field.
- * @param {import('vue').Ref<HTMLElement | null>} scrollerRef
- * @param {string} contentSelector
- */
-function clampWhenShrinking(scrollerRef, contentSelector) {
-  watch(scrollerRef, (element, _previous, onCleanup) => {
-    if (!element) return
-    const content = element.querySelector(contentSelector)
-    const observer = new ResizeObserver(() => clampOverlayScrollTop(element, content))
-    if (content) observer.observe(content)
-    observer.observe(element)
-    onCleanup(() => observer.disconnect())
-  }, { flush: 'post' })
-}
-clampWhenShrinking(scroller, '.twitchRewardItems')
-clampWhenShrinking(detailScroller, '.twitchRewardDetail')
+// Reloads can remove rewards, and deleting text shrinks the message field.
+const rewardItems = useTemplateRef('rewardItems')
+useScrollClamp(scroller, rewardItems)
+useScrollClamp(detailScroller, useTemplateRef('detailContent'))
 
 defineExpose({
   /** Focuses the first reward the account can redeem. Without one, the focus stays on the button that opened the rewards. */

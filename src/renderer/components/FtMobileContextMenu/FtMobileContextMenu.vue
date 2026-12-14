@@ -213,7 +213,8 @@ import { getLinkTabTitle } from '../../helpers/linkTabDetails'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { resolveMobileContextLinkCopyUrl } from '../../helpers/mobileLinkActions'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { copyToClipboard, shareLink } from '../../helpers/utils'
 
 defineProps({
@@ -326,14 +327,7 @@ const canDismissMobileContextMenu = () => mobileContextMenuStack.value.length ==
 const mobileContextSubmenu = { getElement: () => mobileLinkActionsScrollRef.value, back: backMobileContextMenu }
 const mobileLinkActionsScrollRef = useTemplateRef('mobileLinkActionsScrollRef')
 const mobileLinkActionsContentRef = useTemplateRef('mobileLinkActionsContentRef')
-watch(mobileLinkActionsContentRef, (content, _, onCleanup) => {
-  if (!content) return
-  const scroller = mobileLinkActionsScrollRef.value
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  observer.observe(content)
-  observer.observe(scroller)
-  onCleanup(() => observer.disconnect())
-})
+useScrollClamp(mobileLinkActionsScrollRef, mobileLinkActionsContentRef)
 watch([mobileContextLink, mobileContextActions, mobileContextMenuPath], async () => {
   await nextTick()
   if (mobileLinkActionsScrollRef.value) restoreOverlayScrollTop(mobileLinkActionsScrollRef.value, 0)

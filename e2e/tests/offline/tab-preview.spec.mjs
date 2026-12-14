@@ -232,7 +232,7 @@ test.describe('tab previews disabled', () => {
         }
         return {
           item: center(item),
-          icon: center(item.querySelector('.tabSwitcherTitleIcon, .tabSwitcherTitleAvatar')),
+          icon: center(item.querySelector('.tabSwitcherTitle :is(.tabPageIcon, .tabAvatar)')),
           text: center(item.querySelector('.tabSwitcherTitleText'))
         }
       })

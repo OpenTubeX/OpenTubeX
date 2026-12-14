@@ -1,17 +1,33 @@
-import { nextTick, onBeforeUnmount, watch } from 'vue'
+import { nextTick, onBeforeUnmount, toValue, watch } from 'vue'
 import { clampOverlayScrollTop } from '../helpers/overlayScrollbars'
 
-/** Clamp a themed scroller after both viewport and content reflow. */
-export function useScrollClamp(scroller, content) {
+/**
+ * Clamp a themed scroller to its rendered content end after the scroller or
+ * its content resizes. Observe a stable content wrapper rather than rows that
+ * come and go.
+ *
+ * @param {import('vue').MaybeRefOrGetter<HTMLElement | null | undefined>} scroller
+ * @param {import('vue').MaybeRefOrGetter<HTMLElement | null | undefined>} content
+ * @param {object} [options]
+ * @param {import('vue').MaybeRefOrGetter<boolean>} [options.enabled] Skips clamping while false, such as
+ *   in a layout where the element does not scroll
+ * @param {() => void} [options.onResize] Runs whenever either element resizes,
+ *   before the clamp
+ * @returns {() => void} schedules a clamp for the next frame, for changes the
+ *   observer cannot see
+ */
+export function useScrollClamp(scroller, content, { enabled = true, onResize } = {}) {
   let observer
   let frame
   const clamp = () => {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
-      if (scroller.value && content.value) clampOverlayScrollTop(scroller.value, content.value)
+      const scrollerElement = toValue(scroller)
+      const contentElement = toValue(content)
+      if (scrollerElement && contentElement && toValue(enabled)) clampOverlayScrollTop(scrollerElement, contentElement)
     })
   }
-  watch([scroller, content], async (_value, _oldValue, onCleanup) => {
+  watch([() => toValue(scroller), () => toValue(content)], async ([scrollerElement, contentElement], _oldValue, onCleanup) => {
     let cancelled = false
     onCleanup(() => {
       cancelled = true
@@ -19,10 +35,13 @@ export function useScrollClamp(scroller, content) {
     })
     observer?.disconnect()
     await nextTick()
-    if (cancelled || !scroller.value || !content.value) return
-    observer = new ResizeObserver(clamp)
-    observer.observe(scroller.value)
-    observer.observe(content.value)
+    if (cancelled || !scrollerElement || !contentElement) return
+    observer = new ResizeObserver(() => {
+      onResize?.()
+      clamp()
+    })
+    observer.observe(scrollerElement)
+    observer.observe(contentElement)
     clamp()
   }, { flush: 'post' })
   onBeforeUnmount(() => {

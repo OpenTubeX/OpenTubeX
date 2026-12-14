@@ -1044,12 +1044,12 @@ import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { getDataSaverPresets } from '../../../helpers/settingPresets'
 import { showToast } from '../../../helpers/utils'
 import { getOptionIcons, MEDIA_FORMAT_ICONS } from '../../../helpers/settingOptionIcons'
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../../../constants'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import {
   getHoldPlaybackRateMultiplierNames,
   HOLD_PLAYBACK_RATE_MULTIPLIERS,
@@ -1387,17 +1387,8 @@ const useQuickPlaybackSpeedBar = computed(() => store.getters.getUseQuickPlaybac
 /** @type {import('vue').Ref<boolean>} */
 const showQuickPlaybackSpeedBarManager = ref(false)
 
-const quickPlaybackSpeedScrollRef = useTemplateRef('quickPlaybackSpeedScrollRef')
-const quickPlaybackSpeedListRef = useTemplateRef('quickPlaybackSpeedListRef')
 // Deleting, resetting, or a taller viewport can shorten the list below the scroll offset
-watch(quickPlaybackSpeedListRef, (list, _, onCleanup) => {
-  const scroller = quickPlaybackSpeedScrollRef.value
-  if (!list || !scroller) return
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, list))
-  observer.observe(list)
-  observer.observe(scroller)
-  onCleanup(() => observer.disconnect())
-})
+useScrollClamp(useTemplateRef('quickPlaybackSpeedScrollRef'), useTemplateRef('quickPlaybackSpeedListRef'))
 
 /** @type {import('vue').Ref<string | null>} */
 const editingQuickPlaybackSpeedNameId = ref(null)

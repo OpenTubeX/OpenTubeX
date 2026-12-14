@@ -194,6 +194,7 @@ import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
 import { clampOverlayScrollLeft, clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import SortableTab from './SortableTab.vue'
+import { AUTO_SCROLL_EDGE, createEdgeAutoScroll, edgeScrollSpeed } from '../../helpers/edgeAutoScroll'
 import TabTooltip from './TabTooltip.vue'
 import TabTooltipOverlay from './TabTooltipOverlay.vue'
 import { provideTabTooltip } from './useTabTooltip'
@@ -487,10 +488,6 @@ let selectionAnchorId = null
 
 // ===== Drag and drop state =====
 const DRAG_THRESHOLD_PX = 5
-const DRAG_AUTO_SCROLL_EDGE_PX = 48
-const DRAG_AUTO_SCROLL_PX_PER_MS = 0.6
-// Follow wall-clock time on slow frames, but limit the jump after a stall.
-const DRAG_AUTO_SCROLL_MAX_FRAME_MS = 100
 const SETTLE_DURATION_MS = 180
 const REORDER_STATE_UPDATE_TIMEOUT_MS = 300
 
@@ -580,7 +577,6 @@ const groupEndTabIds = computed(() => {
 /** @type {DragSession | null} */
 let dragSession = null
 let dragAnimationFrameId = null
-let dragAutoScrollFrameId = null
 let settleTimeoutId = null
 /**
  * @typedef {object} PendingReorder
@@ -864,7 +860,7 @@ function handleDragPointerMove(event) {
   event.preventDefault()
 
   scheduleDragPositionUpdate()
-  startDragAutoScroll()
+  dragAutoScroll.start()
 }
 
 /**
@@ -872,21 +868,13 @@ function handleDragPointerMove(event) {
  * the dragged tabs can reach positions outside the visible range. The scroll
  * handler then moves the dragged tabs along with the list.
  */
-function startDragAutoScroll() {
-  if (dragAutoScrollFrameId != null || getDragAutoScrollSpeed() === 0) return
-
-  let previousTime = performance.now()
-  const scroll = (time) => {
-    const speed = getDragAutoScrollSpeed()
+const dragAutoScroll = createEdgeAutoScroll({
+  getSpeed: getDragAutoScrollSpeed,
+  // Follow wall-clock time on slow frames, but limit the jump after a stall.
+  maxFrameMs: 100,
+  scrollBy: distance => {
     const container = dropZoneRef.value
-    if (speed === 0 || !container) {
-      dragAutoScrollFrameId = null
-      return
-    }
-
-    const elapsed = Math.max(0, Math.min(time - previousTime, DRAG_AUTO_SCROLL_MAX_FRAME_MS))
-    const step = toPhysicalOffset(speed * DRAG_AUTO_SCROLL_PX_PER_MS * elapsed)
-    previousTime = time
+    const step = toPhysicalOffset(distance)
     if (vertical.value) {
       container.scrollTop += step
     } else {
@@ -894,10 +882,8 @@ function startDragAutoScroll() {
       cancelScrollAnimation()
       container.scrollLeft += step
     }
-    dragAutoScrollFrameId = requestAnimationFrame(scroll)
-  }
-  dragAutoScrollFrameId = requestAnimationFrame(scroll)
-}
+  },
+})
 
 /**
  * The new tab button after the tabs sticks to the end of the strip once they
@@ -932,23 +918,20 @@ function getDragAutoScrollSpeed() {
     rects, groupStartIndex, groupEndIndex, draggedSize
   } = dragSession
   const viewportSize = viewportEnd - viewportStart
-  const edge = Math.min(DRAG_AUTO_SCROLL_EDGE_PX, viewportSize / 4)
+  const edge = Math.min(AUTO_SCROLL_EDGE, viewportSize / 4)
   const scroll = dragScrollPosition(dragSession, container) + coveredStart
   const [listStart, listEnd] = getRectSpan(rects[0], rects[rects.length - 1])
   const [groupStart, groupEnd] = getRectSpan(rects[groupStartIndex], rects[groupEndIndex])
   // Scroll to that end of the list, past the other pin group, if the dragged
   // tabs held at their group's boundary stay in view there. Otherwise stop
   // once that boundary is visible, since they cannot move past it.
-  if (pointerCurrent < viewportStart + edge) {
+  const speed = edgeScrollSpeed(pointerCurrent, viewportStart, viewportEnd, edge)
+  if (speed < 0) {
     const target = groupStart + draggedSize <= listStart + viewportSize ? listStart : groupStart
-    return target < scroll
-      ? -Math.min(1, (viewportStart + edge - pointerCurrent) / edge)
-      : 0
+    return target < scroll ? speed : 0
   }
   const target = groupEnd - draggedSize >= listEnd - viewportSize ? listEnd : groupEnd
-  return target > scroll + viewportSize
-    ? Math.max(0, Math.min(1, (pointerCurrent - viewportEnd + edge) / edge))
-    : 0
+  return target > scroll + viewportSize ? speed : 0
 }
 
 function scheduleDragPositionUpdate() {
@@ -1334,10 +1317,7 @@ function cleanupDragListeners() {
     cancelAnimationFrame(dragAnimationFrameId)
     dragAnimationFrameId = null
   }
-  if (dragAutoScrollFrameId != null) {
-    cancelAnimationFrame(dragAutoScrollFrameId)
-    dragAutoScrollFrameId = null
-  }
+  dragAutoScroll.stop()
   window.removeEventListener('pointermove', handleDragPointerMove)
   window.removeEventListener('pointerup', handleDragPointerUp)
   window.removeEventListener('pointercancel', handleDragPointerCancel)

@@ -2023,6 +2023,7 @@ import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import SponsorBlockSegmentEditor from '../WatchVideoSponsorBlock/SponsorBlockSegmentEditor.vue'
 import shaka from 'shaka-player'
 import { getCodecPrefixes, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../helpers/player/videoCodecPreference'
@@ -2107,7 +2108,6 @@ import { isHexColor } from '../../helpers/colors'
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import {
   addOverlayScrollbars,
-  clampOverlayScrollTop,
   removeOverlayScrollbars,
   updateOverlayScrollbars,
 } from '../../helpers/overlayScrollbars'
@@ -3045,14 +3045,7 @@ watch(fullscreenActionsElement, (element, _previous, onCleanup) => {
   observer.observe(element)
   onCleanup(() => observer.disconnect())
 })
-watch(fullscreenActionsContent, (content, _previous, onCleanup) => {
-  const scroller = fullscreenActionsElement.value
-  if (!content || !scroller) return
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  observer.observe(content)
-  observer.observe(scroller)
-  onCleanup(() => observer.disconnect())
-}, { flush: 'post' })
+useScrollClamp(fullscreenActionsElement, fullscreenActionsContent)
 const endedScreenElement = useTemplateRef('endedScreenElement')
 /** @type {import('vue').Ref<{ top: number, bottom: number } | null>} */
 const endedScreenInsets = ref(null)

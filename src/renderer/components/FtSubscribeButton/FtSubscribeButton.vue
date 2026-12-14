@@ -238,10 +238,10 @@ import {
 } from '../../helpers/channel-subscriptions'
 import { getFirstCharacter } from '../../helpers/strings'
 import { translateProfileName } from '../../helpers/profileSwitching'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getAnchoredPosition, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import {
   getSubscriptionFeedTypeOptions,
@@ -440,6 +440,9 @@ const preferencesScroller = useTemplateRef('preferencesScroller')
 const preferencesContent = useTemplateRef('preferencesContent')
 const profileDropdownScroller = useTemplateRef('profileDropdownScroller')
 const profileListContent = useTemplateRef('profileListContent')
+// Both sections shrink in short windows; hiding or removing rows shortens them.
+useScrollClamp(preferencesScroller, preferencesContent)
+useScrollClamp(profileDropdownScroller, profileListContent)
 const profileDropdownStyle = ref({ left: '8px', top: '8px' })
 const profileDropdownAnchoredLeftEdge = ref(false)
 const isProfileDropdownPositioned = ref(false)
@@ -475,7 +478,6 @@ function handOffProfileSheet(openDialog) {
   }
 }
 
-let scrollAreaResizeObserver = null
 let profileListObservationGeneration = 0
 let profileDropdownPositionMutationObserver = null
 let profileDropdownPositionResizeObserver = null
@@ -483,7 +485,6 @@ let profileDropdownPositionFrame = null
 
 watch(isProfileDropdownOpen, async (open) => {
   const generation = ++profileListObservationGeneration
-  stopObservingScrollAreas()
   removeProfileDropdownPositionTracking()
   if (!open) return
 
@@ -492,29 +493,7 @@ watch(isProfileDropdownOpen, async (open) => {
     !isProfileDropdownOpen.value || profileDropdown.value === null) return
 
   if (!profileSheet.value) await trackProfileDropdownPosition(generation)
-  if (generation !== profileListObservationGeneration ||
-    !isProfileDropdownOpen.value || profileDropdown.value === null) return
-
-  observeScrollAreas()
 })
-
-function observeScrollAreas() {
-  stopObservingScrollAreas()
-  // Both sections shrink in short windows; hiding or removing rows shortens them.
-  const scrollAreas = [
-    [preferencesScroller.value, preferencesContent.value],
-    [profileDropdownScroller.value, profileListContent.value]
-  ].filter(([scroller, content]) => scroller && content)
-  const clampScroll = () => {
-    for (const [scroller, content] of scrollAreas) clampOverlayScrollTop(scroller, content)
-  }
-  scrollAreaResizeObserver = new ResizeObserver(clampScroll)
-  for (const [scroller, content] of scrollAreas) {
-    scrollAreaResizeObserver.observe(scroller)
-    scrollAreaResizeObserver.observe(content)
-  }
-  clampScroll()
-}
 
 /** @param {number} generation */
 async function trackProfileDropdownPosition(generation) {
@@ -602,16 +581,6 @@ watch(isSubscribed, (subscribed) => {
     optimisticChannelSettings.value = null
   } else if (!isOptionsToggleEnabled.value) {
     isProfileDropdownOpen.value = false
-    return
-  }
-
-  // The open options gain or lose the channel's settings, whose scroll area
-  // the observer must follow.
-  if (isProfileDropdownOpen.value) {
-    const generation = profileListObservationGeneration
-    nextTick(() => {
-      if (generation === profileListObservationGeneration && isProfileDropdownOpen.value) observeScrollAreas()
-    })
   }
 })
 
@@ -631,14 +600,8 @@ watch(rootProfileId, () => {
 onBeforeUnmount(() => {
   clearTimeout(justToggledTimeoutId)
   profileListObservationGeneration += 1
-  stopObservingScrollAreas()
   removeProfileDropdownPositionTracking()
 })
-
-function stopObservingScrollAreas() {
-  scrollAreaResizeObserver?.disconnect()
-  scrollAreaResizeObserver = null
-}
 
 function positionProfileDropdown() {
   const dropdown = profileDropdown.value

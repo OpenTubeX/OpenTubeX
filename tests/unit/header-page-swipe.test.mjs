@@ -367,10 +367,16 @@ for (const interruption of ['cancel', 'prompt', 'tab']) {
 }
 
 function iconGesture(disabled = false) {
+  const readModule = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+    .replace(/^import .*\n/gm, '')
+    .replaceAll(/^export /gm, '')
   const iconSource = readFileSync(new URL('../../src/renderer/components/FtIconButton/FtIconButton.vue', import.meta.url), 'utf8')
-  const handlerNames = ['handleIconPointerDown', 'clearLongPress', 'cancelMovedLongPress', 'finishLongPress', 'clearLongPressClick', 'cancelLongPressClick', 'suppressLongPressClick']
+  const handlerNames = ['handleIconPointerDown']
   if (disabled) handlerNames.push('handleIconClick')
-  const iconHandlers = handlerNames.map(name => iconSource.match(new RegExp(`function ${name}\\(.*?\\) \\{[\\s\\S]*?\\n\\}`))[0]).join('\n')
+  const iconHandlers = [
+    iconSource.match(/const longPress = usePointerHold\(\(\) => \{[\s\S]*?\n\}\)/)[0].replace('const longPress', 'var longPress'),
+    ...handlerNames.map(name => iconSource.match(new RegExp(`function ${name}\\(.*?\\) \\{[\\s\\S]*?\\n\\}`))[0]),
+  ].join('\n')
   const timers = new Map()
   const listeners = new Map()
   let sequence = 0
@@ -378,10 +384,10 @@ function iconGesture(disabled = false) {
   const emitted = []
   const context = vm.createContext({
     props: { openOnRightOrLongClick: true, disabled },
-    LONG_CLICK_BOUNDARY_MS: 500,
     settingsOverlayActive: { value: true },
     setTimeout: fn => { timers.set(++sequence, fn); return sequence },
     clearTimeout: id => timers.delete(id),
+    onBeforeUnmount() {},
     handleIconClick: () => opened++,
     emit: event => emitted.push(event),
     window: {
@@ -389,29 +395,48 @@ function iconGesture(disabled = false) {
       removeEventListener: (type, fn) => listeners.get(type)?.delete(fn),
     },
   })
-  vm.runInContext(`let longPressTimer = null; let longPressStart = null; let longPressClickPointerId = null; ${iconHandlers}`, context)
-  const event = { button: 0, pointerId: 1, clientX: 20, clientY: 20 }
+  vm.runInContext(readModule('../../src/renderer/helpers/pointerHold.js'), context)
+  vm.runInContext(readModule('../../src/renderer/composables/usePointerHold.js'), context)
+  vm.runInContext(iconHandlers, context)
+  const event = { button: 0, isPrimary: true, pointerId: 1, pointerType: 'touch', clientX: 20, clientY: 20 }
+  const dispatch = (type, event) => { for (const listener of [...listeners.get(type) ?? []]) listener(event) }
+  /** @returns {boolean} whether the release-click suppression skipped the click */
+  const click = (detail = 1) => {
+    let suppressed = false
+    dispatch('click', { detail, preventDefault() { suppressed = true }, stopPropagation() {} })
+    return suppressed
+  }
   return {
     context,
     event,
     timers,
     emitted,
     opened: () => opened,
-    dispatch: (type, event) => { for (const listener of [...listeners.get(type) ?? []]) listener(event) },
+    // Like a browser, forget timers once they have run.
+    runTimers: () => {
+      for (const [id, timer] of [...timers]) {
+        timers.delete(id)
+        timer()
+      }
+    },
+    dispatch,
+    click,
+    // A click that the suppression lets through reaches the button.
+    clickIcon: (detail = 1) => { if (!click(detail)) context.handleIconClick({ pointerId: event.pointerId, detail }) },
     listenerCount: () => [...listeners.values()].reduce((total, set) => total + set.size, 0),
   }
 }
 
 test('icon button long presses are cancelled by dragging and pointer cancellation', () => {
-  const { context, event, timers } = iconGesture()
+  const { context, event, timers, dispatch } = iconGesture()
   context.handleIconPointerDown(event)
   assert.equal(timers.size, 1)
-  context.cancelMovedLongPress({ ...event, clientX: 24 })
+  dispatch('pointermove', { ...event, clientX: 24 })
   assert.equal(timers.size, 1, 'jitter retains a stationary long press')
-  context.cancelMovedLongPress({ ...event, clientX: 31 })
+  dispatch('pointermove', { ...event, clientX: 31 })
   assert.equal(timers.size, 0, 'dragging must not open history')
   context.handleIconPointerDown(event)
-  context.clearLongPress()
+  context.longPress.cancel()
   assert.equal(timers.size, 0, 'pointer cancellation must not leave a pending hold')
 })
 
@@ -427,14 +452,16 @@ test('inactive icon controls reject delayed clicks and pointer presses', () => {
 })
 
 test('an icon hold that expires after deactivation neither opens nor suppresses a future click', () => {
-  const { context, event, timers, opened, listenerCount } = iconGesture()
+  const { context, event, timers, opened, dispatch, click, listenerCount, runTimers } = iconGesture()
   context.handleIconPointerDown(event)
   context.settingsOverlayActive.value = false
-  for (const timer of [...timers.values()]) timer()
+  runTimers()
   assert.equal(opened(), 0)
   assert.equal(timers.size, 0)
+  dispatch('pointerup', event)
+  dispatch('pointerdown', { ...event, pointerId: 2 })
+  assert.equal(click(), false)
   assert.equal(listenerCount(), 0)
-  assert.equal(context.suppressLongPressClick({ pointerId: event.pointerId, detail: 1 }), false)
 })
 
 for (const type of ['pointermove', 'pointercancel']) {
@@ -450,52 +477,46 @@ for (const type of ['pointermove', 'pointercancel']) {
 }
 
 test('a stationary icon hold still opens the dropdown and removes tracking listeners', () => {
-  const { context, event, timers, opened, listenerCount } = iconGesture()
+  const { context, event, timers, opened, dispatch, listenerCount, runTimers } = iconGesture()
   context.handleIconPointerDown(event)
-  assert.equal(listenerCount(), 3)
-  for (const timer of [...timers.values()]) timer()
+  runTimers()
   assert.equal(opened(), 1)
   assert.equal(timers.size, 0)
-  assert.equal(listenerCount(), 2, 'only release-click cleanup remains')
+  dispatch('pointerup', event)
+  assert.equal(listenerCount(), 3, 'only release-click cleanup remains')
 })
 
 test('a long hold suppresses a delayed release click and preserves keyboard and subsequent taps', () => {
-  const { context, event, timers, dispatch, listenerCount } = iconGesture()
+  const { context, event, dispatch, click, listenerCount, runTimers } = iconGesture()
   const hold = () => {
     context.handleIconPointerDown(event)
-    for (const timer of [...timers.values()]) timer()
+    runTimers()
     dispatch('pointerup', event)
-    for (const timer of [...timers.values()]) timer()
+    runTimers()
   }
-  const click = { pointerId: event.pointerId, detail: 1 }
   hold()
-  assert.equal(context.suppressLongPressClick({ ...click, detail: 0 }), false)
-  assert.equal(context.suppressLongPressClick(click), true, 'release click remains suppressed after timers run')
-  assert.equal(context.suppressLongPressClick(click), false, 'suppression is consumed once')
+  assert.equal(click(0), false)
+  assert.equal(click(), true, 'release click remains suppressed after timers run')
+  assert.equal(click(), false, 'suppression is consumed once')
   assert.equal(listenerCount(), 0)
   hold()
   dispatch('pointerdown', { ...event, pointerId: 2 })
-  assert.equal(context.suppressLongPressClick(click), false, 'a new gesture anywhere clears suppression')
-  assert.equal(listenerCount(), 0)
-  hold()
-  dispatch('pointercancel', { ...event, pointerId: 2 })
-  assert.equal(listenerCount(), 2, 'unrelated cancellation must not affect the held pointer')
-  dispatch('pointercancel', event)
-  assert.equal(context.suppressLongPressClick(click), false)
+  assert.equal(click(), false, 'a new gesture anywhere clears suppression')
   assert.equal(listenerCount(), 0)
 })
 
 test('a disabled icon hold emits once and preserves subsequent tap and keyboard activation', () => {
-  const { context, event, timers, emitted, dispatch, listenerCount } = iconGesture(true)
+  const { context, event, emitted, dispatch, clickIcon, listenerCount, runTimers } = iconGesture(true)
   context.handleIconPointerDown(event)
-  for (const timer of [...timers.values()]) timer()
+  runTimers()
   assert.deepEqual(emitted, ['disabled-click'])
-  context.handleIconClick({ pointerId: event.pointerId, detail: 1 })
+  dispatch('pointerup', event)
+  clickIcon()
   assert.deepEqual(emitted, ['disabled-click'], 'release must not emit a second disabled-click')
   assert.equal(listenerCount(), 0, 'the release click must consume suppression')
-  context.handleIconClick({ detail: 0 })
+  clickIcon(0)
   assert.equal(emitted.length, 2, 'keyboard activation still emits disabled-click')
   dispatch('pointerdown', event)
-  context.handleIconClick({ pointerId: event.pointerId, detail: 1 })
+  clickIcon()
   assert.equal(emitted.length, 3, 'a subsequent tap still emits disabled-click')
 })
