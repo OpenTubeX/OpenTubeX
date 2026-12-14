@@ -209,10 +209,6 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
   ])
 
   ;({ page } = await app.relaunch())
-  // The compact Channels header leaves too little room above or below the first channel at
-  // the 720px tall default viewport, so the popover would scroll its profiles and groups.
-  // The emulated size is scaled by UI Scale, which makes this 1280x960 at 125%.
-  await page.setViewportSize({ width: 1600, height: 1200 })
   await goTo(page, 'subscribedchannels')
   const alpha = page.locator('.channel', { hasText: 'Alpha Channel' })
   await alpha.getByRole('button', { name: 'Subscription settings' }).click()
