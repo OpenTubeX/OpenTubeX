@@ -288,6 +288,8 @@ export function useVideoZoom({
 
   /** @param {number} direction `1` to zoom in, `-1` to zoom out */
   function changeVideoZoom(direction) {
+    // A pan would otherwise put back its own framing when it moves or ends.
+    if (videoZoomPanStart) finishVideoZoomPan()
     const newZoom = stepVideoZoom(videoZoom.value, direction)
 
     if (newZoom !== videoZoom.value) {
@@ -620,6 +622,8 @@ export function useVideoZoom({
       return
     }
 
+    // The player's own hover tracking doesn't see the moves this stops.
+    trackVideoZoomHover(event)
     event.preventDefault()
     event.stopPropagation()
 
@@ -730,19 +734,25 @@ export function useVideoZoom({
       return false
     }
 
-    // A cancelled pointer has already lost the capture.
-    if (container.value?.hasPointerCapture(event.pointerId)) {
-      container.value.releasePointerCapture(event.pointerId)
-    }
-
-    videoZoomOffset.x = videoZoomPanStart.offset.x
-    videoZoomOffset.y = videoZoomPanStart.offset.y
-    videoZoomPanStart = null
-    videoZoomPanning.value = false
-    finishVideoZoomGestureFrames()
+    finishVideoZoomPan()
     videoZoomPanReady.value = videoZoomPointerInside && videoZoomPannable.value && event.shiftKey
 
     return true
+  }
+
+  /** Keeps the framing that a running pan has reached, and ends the pan. */
+  function finishVideoZoomPan() {
+    const { pointerId, offset } = videoZoomPanStart
+    // A cancelled pointer has already lost the capture.
+    if (container.value?.hasPointerCapture(pointerId)) {
+      container.value.releasePointerCapture(pointerId)
+    }
+
+    videoZoomOffset.x = offset.x
+    videoZoomOffset.y = offset.y
+    videoZoomPanStart = null
+    videoZoomPanning.value = false
+    finishVideoZoomGestureFrames()
   }
 
   /**
