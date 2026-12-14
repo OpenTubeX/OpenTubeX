@@ -699,7 +699,8 @@ function announce(announcements) {
     .then(() => {
       // Items seen, also through a sync, while their news was on its way
       const marks = loadRssFeedSeenMarks()
-      markNotificationsRead(announcements.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url))
+      const seenUrls = announcements.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url)
+      markNotificationsRead(seenUrls, seenUrls)
     })
     .catch(error => console.error('Failed to announce new RSS feed items', error))
     .finally(releaseBackgroundHold)
@@ -740,12 +741,22 @@ function setRssFeedItemsSeen(items, seen) {
 /**
  * Seeing items sees their news.
  * @param {string[]} urls the items' links
+ * @param {string[]} announcedUrls the links of those this device announced
  */
-function markNotificationsRead(urls) {
+function markNotificationsRead(urls, announcedUrls = []) {
   if (urls.length === 0 || !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
   import('./notificationHistory.js')
     .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(urls))
     .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && announcedUrls.length > 0) {
+    // Android adds the notifications of a hidden app to the history once it
+    // shows again, which then reads those that were seen meanwhile
+    Promise.all([import('./capacitorNotificationHistory.js'), import('../../notificationHistory')])
+      .then(([{ capacitorNotificationHistory }, { getFeedItemNotificationTarget }]) => {
+        capacitorNotificationHistory.markTargetsRead(announcedUrls.flatMap(url => getFeedItemNotificationTarget(url) ?? []))
+      })
+      .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
+  }
 }
 
 // Marks also change in other windows and with syncs
@@ -764,10 +775,11 @@ store.subscribe(({ type, payload }) => {
   const marks = loadRssFeedSeenMarks()
   const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).map(({ key }) => key).filter(key => marks.get(key) === true))
   if (seen.size === 0) return
+  const announcedUrls = readAnnouncedRssFeedItems().filter(({ key }) => seen.has(key)).map(({ url }) => url)
   markNotificationsRead([...new Set([
     ...rssFeedItems.value.filter(item => seen.has(getRssFeedItemKey(item))).map(item => item.url),
-    ...readAnnouncedRssFeedItems().filter(({ key }) => seen.has(key)).map(({ url }) => url)
-  ])])
+    ...announcedUrls
+  ])], announcedUrls)
 })
 
 /**
