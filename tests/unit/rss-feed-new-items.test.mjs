@@ -24,6 +24,8 @@ test('the first load of a feed, and a load that replaced its items, announce not
   assert.deepEqual(findAnnouncedRssFeedItems([item('y', true, null)], [item('b', false, null)], ['b'], unmarked, NOW), [])
   // A feed that loaded empty before announces its first item
   assert.deepEqual(findAnnouncedRssFeedItems([item('a')], [], [], unmarked, NOW), [item('a')])
+  // also when it had items before that
+  assert.deepEqual(findAnnouncedRssFeedItems([item('b')], [], ['a'], unmarked, NOW), [item('b')])
 })
 
 test('a load that shares no item with the previous one announces the newest few items published since', () => {

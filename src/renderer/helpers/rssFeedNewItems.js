@@ -32,8 +32,9 @@ export function findAnnouncedRssFeedItems(items, previousItems, seenIds, isMarke
   const isKnown = (/** @type {T} */ item) => previousIds.has(item.id) || seenBefore.has(item.id)
   const announced = items.filter(item => item.isNew === true && !isKnown(item) && !isMarked(item) &&
     (item.published == null || now - item.published <= MAXIMUM_AGE_MS))
-  // A feed that loaded empty before, such as a live stream feed, announces its first item
-  if (previousIds.size + seenBefore.size === 0 || items.some(isKnown)) return announced
+  // A feed that loaded empty before, such as a live stream feed, announces its
+  // first item, also when it had items before that
+  if (previousItems.length === 0 || items.some(isKnown)) return announced
 
   const newestBefore = Math.max(...previousItems.map(item => item.published ?? -Infinity))
   if (!Number.isFinite(newestBefore)) return []
