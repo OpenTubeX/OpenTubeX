@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
+import { loadPlatformFiles } from '../helpers/platform-files.mjs'
 
 const component = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
 const utils = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
@@ -21,7 +22,7 @@ function loadExport({ cancel = false, sections = ['settings', 'profiles', 'playl
     events.push('read')
     resolve([])
   }))
-  const exportBackup = vm.runInNewContext(`${writer}\n${functions.join('\n')}\nexportUnifiedBackup`, {
+  const globals = {
     process: { env: { IS_ELECTRON: electron } },
     Blob,
     window: {
@@ -70,7 +71,9 @@ function loadExport({ cancel = false, sections = ['settings', 'profiles', 'playl
     START_IN_DIRECTORY: 'downloads',
     t: key => key,
     showToast: toast => toasts.push(toast.message),
-  })
+  }
+  globals.files = loadPlatformFiles(globals)
+  const exportBackup = vm.runInNewContext(`${writer}\n${functions.join('\n')}\nexportUnifiedBackup`, globals)
   return { exportBackup, events, toasts }
 }
 

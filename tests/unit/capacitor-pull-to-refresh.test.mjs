@@ -62,6 +62,7 @@ function setup({ handled = false, fail = false, enabled = true, lifecycle } = {}
   const api = vm.runInNewContext(`${source}\n({ canPullToRefreshTarget, initializeCapacitorPullToRefresh })`, {
     Capacitor: { isPluginAvailable: () => true },
     registerPlugin: () => plugin,
+    registerPluginOnce: () => plugin,
     window,
     document,
     Date,

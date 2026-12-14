@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
+import { hasPlatformFiles, loadPlatformFiles } from '../helpers/platform-files.mjs'
 
 const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
 const saveSource = source.match(/export async function writeFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
 
 function loadPicker(saveAndroidFile, overrides = {}) {
-  return vm.runInNewContext(`${saveSource}\nwriteFileWithPicker`, {
+  const globals = {
     process: { env: { IS_CAPACITOR: true } },
     window: {},
     Blob,
@@ -16,7 +17,9 @@ function loadPicker(saveAndroidFile, overrides = {}) {
     setTimeout: callback => callback(),
     saveAndroidFile,
     ...overrides,
-  })
+  }
+  globals.files = loadPlatformFiles(globals)
+  return vm.runInNewContext(`${saveSource}\nwriteFileWithPicker`, globals)
 }
 
 test('Android screenshot saving reaches native file export with the original filename and PNG bytes', async () => {
@@ -100,8 +103,16 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
   const settings = []
   const toasts = []
   const video = { videoWidth: 1920, videoHeight: 1080, currentTime: 10, paused: false, pauseCalls: 0, pause() { this.paused = true; this.pauseCalls++ }, play() { this.paused = false } }
+  const store = {
+    getters: { getScreenshotFolderPath: directory },
+    dispatch: async (action, value) => {
+      if (action === 'parseScreenshotCustomFileName') return 'frame'
+      settings.push([action, value])
+    },
+  }
+  const chooseAndroidDirectory = async () => chosenDirectory
   const takeScreenshot = vm.runInNewContext(`${screenshotSource}\ntakeScreenshot`, {
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true } },
     video: { value: video },
     timestampNote: { value: null },
     capturePlayerFrame: async source => source,
@@ -110,14 +121,9 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
     screenshotFormat: { value: 'png' },
     screenshotQuality: { value: 95 },
     props: { videoId: 'video' },
-    store: {
-      getters: { getScreenshotFolderPath: directory },
-      dispatch: async (action, value) => {
-        if (action === 'parseScreenshotCustomFileName') return 'frame'
-        settings.push([action, value])
-      },
-    },
-    chooseAndroidDirectory: async () => chosenDirectory,
+    store,
+    chooseAndroidDirectory,
+    platformFiles: loadPlatformFiles({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
     writeFileWithPicker: async (...args) => { saved.push(args); return true },
     copyToClipboard: async content => copied.push(content),
     showToast: toast => toasts.push(toast.message),
@@ -164,13 +170,16 @@ test('Android screenshot settings offer automatic saving and persist the chosen 
   const source = await readFile(new URL('../../src/renderer/components/Settings/Playback/PlayerSettings.vue', import.meta.url), 'utf8')
   const fragment = source.slice(source.indexOf('const screenshotModeNames'), source.indexOf('const screenshotFilenamePattern'))
   const changes = []
+  const store = { getters: {}, dispatch: async (...args) => changes.push(args) }
+  const chooseAndroidDirectory = async () => 'content://documents/tree/chosen'
   const controls = vm.runInNewContext(`${fragment}\n({ screenshotModeValues, chooseScreenshotFolder })`, {
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_NATIVE: true } },
     computed: callback => ({ get value() { return callback() } }),
     useSetting: () => ({ value: undefined }),
     t: key => key,
-    store: { getters: {}, dispatch: async (...args) => changes.push(args) },
-    chooseAndroidDirectory: async () => 'content://documents/tree/chosen',
+    store,
+    chooseAndroidDirectory,
+    files: loadPlatformFiles({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
     showToast: () => assert.fail('Selecting a valid folder should succeed'),
   })
   assert.ok(controls.screenshotModeValues.value.includes('default_folder'))
@@ -194,17 +203,26 @@ test('desktop save dialogs still write and close their file stream', async () =>
   assert.deepEqual(writes, ['{}', 'closed'])
 })
 
-const pickSource = [
-  source.match(/^const UNTYPED_PICKER_EXTENSIONS = .*$/m)[0],
-  ...['pickFilesWithPicker', 'pickFileWithPicker']
-    .map(name => source.match(new RegExp(`export async function ${name}\\([\\s\\S]*?^\\}`, 'm'))[0].replace('export ', ''))
-].join('\n')
 const readSource = source.match(/export async function readFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
+
+/** Older sources keep the pickers in utils.js, newer ones in the platform files module. */
+function loadPickers(globals) {
+  if (hasPlatformFiles) {
+    const files = loadPlatformFiles(globals)
+    return vm.runInNewContext(`${readSource}\n({ readFileWithPicker, pickFileWithPicker: (description, acceptedTypes) => files.pickFile({ description, acceptedTypes }) })`, { ...globals, files })
+  }
+  const pickSource = [
+    source.match(/^const UNTYPED_PICKER_EXTENSIONS = .*$/m)[0],
+    ...['pickFilesWithPicker', 'pickFileWithPicker']
+      .map(name => source.match(new RegExp(`export async function ${name}\\([\\s\\S]*?^\\}`, 'm'))[0].replace('export ', ''))
+  ].join('\n')
+  return vm.runInNewContext(`${pickSource}\n${readSource}\n({ readFileWithPicker, pickFileWithPicker })`, globals)
+}
 
 test('iOS can select exported database files whose extension WebKit does not recognize', async () => {
   const file = { name: 'history.db', text: async () => '{"videoId":"fixture"}\n' }
   let accept
-  const read = vm.runInNewContext(`${pickSource}\n${readSource}\nreadFileWithPicker`, {
+  const { readFileWithPicker: read } = loadPickers({
     process: { env: { IS_CAPACITOR: true, IS_IOS: true } },
     window: { addEventListener() {} },
     document: {
@@ -222,7 +240,7 @@ test('iOS can select exported database files whose extension WebKit does not rec
 
 test('Android can select files whose extensions it has no MIME types for', async () => {
   const accepts = []
-  const pick = vm.runInNewContext(`${pickSource}\npickFileWithPicker`, {
+  const { pickFileWithPicker: pick } = loadPickers({
     process: { env: { IS_CAPACITOR: true } },
     window: { addEventListener() {} },
     document: {

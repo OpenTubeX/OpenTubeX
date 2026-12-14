@@ -44,9 +44,9 @@ test('queues available playlist files in order and keeps their playlist context'
 })
 
 test('checks platform eligibility before exposing external downloads', t => {
-  const previous = { capacitor: process.env.IS_CAPACITOR, ios: process.env.IS_IOS }
+  const previous = { capacitor: process.env.IS_CAPACITOR, ios: process.env.IS_IOS, android: process.env.IS_ANDROID }
   t.after(() => {
-    for (const [key, value] of [['IS_CAPACITOR', previous.capacitor], ['IS_IOS', previous.ios]]) {
+    for (const [key, value] of [['IS_CAPACITOR', previous.capacitor], ['IS_IOS', previous.ios], ['IS_ANDROID', previous.android]]) {
       if (value === undefined) delete process.env[key]
       else process.env[key] = value
     }
@@ -54,10 +54,12 @@ test('checks platform eligibility before exposing external downloads', t => {
   const download = { status: 'completed', mode: 'video', retryPayload: { externalUrl: 'https://vimeo.com/123' } }
   assert.equal(isDownloadPlaybackSupported(download), false)
   process.env.IS_CAPACITOR = 'true'
+  process.env.IS_ANDROID = 'true'
   assert.equal(isDownloadPlaybackSupported(download), false)
+  delete process.env.IS_ANDROID
   process.env.IS_IOS = 'true'
   assert.equal(Boolean(isDownloadPlaybackSupported(download)), true)
-  assert.equal(isDownloadPlaybackSupported({ ...download, status: 'failed' }), false)
+  assert.equal(Boolean(isDownloadPlaybackSupported({ ...download, status: 'failed' })), false)
 })
 
 test('refreshes selected file availability and preserves its current playlist route', async () => {

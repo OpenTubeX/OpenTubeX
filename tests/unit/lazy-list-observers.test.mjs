@@ -91,7 +91,7 @@ test('Electron list cards wait for their first sighting on the shared observer',
   const mounted = []
   const windowed = []
   const Wrapper = await compileComponent('FtListLazyWrapper/FtListLazyWrapper.vue', {
-    process: { env: { IS_ELECTRON: true } },
+    process: { env: { IS_ELECTRON: true, IS_NATIVE: true } },
     store: {
       getters: {
         getHideLiveStreams: false,

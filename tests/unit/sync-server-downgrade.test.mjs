@@ -166,7 +166,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     },
     connectionEvents,
     ...(browser ? { window: new EventTarget(), document: new EventTarget(), isAppHidden: () => false } : {}),
-    ...(desktopTabs ? { getCapacitorTabService: () => desktopTabs, window: { ftElectron: { tabs: desktopTabs } }, localStorage: receiptStorage ?? { getItem: key => storedReceipts.get(key) ?? null, setItem: (key, value) => storedReceipts.set(key, value) } } : {}),
+    ...(desktopTabs ? { getCapacitorTabService: () => desktopTabs, platformTabs: desktopTabs, window: { ftElectron: { tabs: desktopTabs } }, localStorage: receiptStorage ?? { getItem: key => storedReceipts.get(key) ?? null, setItem: (key, value) => storedReceipts.set(key, value) } } : {}),
     crypto,
     Date,
     URL,
@@ -188,7 +188,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     structuredClone,
     TextEncoder,
     TextDecoder,
-    process: { env: { IS_ELECTRON: !capacitor && Boolean(reminderService || desktopTabs), IS_CAPACITOR: capacitor } },
+    process: { env: { IS_ELECTRON: !capacitor && Boolean(reminderService || desktopTabs), IS_CAPACITOR: capacitor, IS_ANDROID: capacitor, IS_NATIVE: capacitor || Boolean(reminderService || desktopTabs) } },
     packageDetails: { version: 'test' },
     MAIN_PROFILE_ID: 'main',
     isValidSeparateProfileId,
@@ -3209,7 +3209,7 @@ for (const rememberHistory of [false, true]) {
       const startPlaybackHistory = vm.runInNewContext(`(function ${watchSource.slice(
       watchSource.indexOf('    startPlaybackHistory() {') + '    '.length,
       watchSource.indexOf('\n\n    keepHistoryEntryAlive(currentSeconds) {')
-    ).trim().replace(/,$/, '')})`, { process: { env: { IS_CAPACITOR: true, IS_ELECTRON: false } } })
+    ).trim().replace(/,$/, '')})`, { process: { env: { IS_CAPACITOR: true, IS_ELECTRON: false, IS_ANDROID: true, IS_NATIVE: true } } })
       const savedPositions = []
       Object.assign(watch, {
         preparingVideoLoadGeneration: null,

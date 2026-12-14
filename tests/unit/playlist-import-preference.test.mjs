@@ -7,6 +7,9 @@ import * as playlistPreferences from '../../src/renderer/helpers/playlist-prefer
 import { isRecord } from '../../src/sharedUtils.js'
 import { normalizeImportedPlaylistVideos } from '../../src/renderer/helpers/externalMediaHistory.js'
 
+// Older sources pick through utils.js, newer ones through the platform files module.
+const pickers = pick => ({ pickFilesWithPicker: pick, platformFiles: { pickFiles: pick } })
+
 const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
 const importSource = source.slice(source.indexOf('async function importPlaylists()'), source.indexOf('async function exportPlaylists()'))
 // Imports stop after a profile switch, which these tests do not make.
@@ -27,7 +30,7 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
       ...playlistPreferences,
       ...importScope,
       allPlaylists: { value: existing ? [current] : [] },
-      pickFilesWithPicker: async () => [{ name: 'playlist.db', text: async () => JSON.stringify(imported) }],
+      ...pickers(async () => [{ name: 'playlist.db', text: async () => JSON.stringify(imported) }]),
       IMPORT_DIRECTORY_ID: 'import',
       START_IN_DIRECTORY: 'documents',
       parseImportedLineDelimitedJson: data => [JSON.parse(data)],
@@ -88,7 +91,7 @@ test('playlist import applies each picked database file to the previous file\'s 
     ...playlistPreferences,
     ...importScope,
     allPlaylists: playlists,
-    pickFilesWithPicker: async () => [file('first'), file('second')],
+    ...pickers(async () => [file('first'), file('second')]),
     IMPORT_DIRECTORY_ID: 'import',
     START_IN_DIRECTORY: 'documents',
     parseImportedLineDelimitedJson: data => [JSON.parse(data)],
@@ -123,10 +126,10 @@ test('playlist import reports a malformed database file and continues with the n
     ...playlistPreferences,
     ...importScope,
     allPlaylists: { value: [] },
-    pickFilesWithPicker: async () => [
+    ...pickers(async () => [
       { name: 'broken.db', text: async () => '[not json]' },
       { name: 'valid.db', text: async () => JSON.stringify({ playlistName: 'Valid', videos: [] }) },
-    ],
+    ]),
     IMPORT_DIRECTORY_ID: 'import',
     START_IN_DIRECTORY: 'documents',
     parseImportedLineDelimitedJson: data => [JSON.parse(data)],
@@ -157,7 +160,7 @@ test('playlist import stops without writing when the profile changes while thumb
     store: { getters: { getActiveDataScope: null }, dispatch: async (action, payload) => writes.push({ action, payload }) },
     dataScopeLoading: () => null,
     allPlaylists: { value: [] },
-    pickFilesWithPicker: async () => [{ name: 'playlist.db', text: async () => JSON.stringify({ playlistName: 'New', videos: [], customThumbnail: 'data:' }) }],
+    ...pickers(async () => [{ name: 'playlist.db', text: async () => JSON.stringify({ playlistName: 'New', videos: [], customThumbnail: 'data:' }) }]),
     IMPORT_DIRECTORY_ID: 'import',
     START_IN_DIRECTORY: 'documents',
     parseImportedLineDelimitedJson: data => [JSON.parse(data)],

@@ -13,7 +13,7 @@ test('mobile thumbnail actions retain availability, state, and handlers', () => 
   const calls = []
   const context = {
     computed,
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true } },
     store: { getters: reactive({ getTabsEnabled: true }) },
     extraThumbnailActionButton: ref(null),
     showPlaylists: ref(true),

@@ -111,7 +111,8 @@ test('Android video menus share a public video URL and omit private playlist IDs
       playlistSharable: { value: publicPlaylist },
       playlistIdFinal: { value: publicPlaylist ? 'PL-public' : 'private-id' },
       getYoutubeVideoShareUrl,
-      shareLink: url => shared.push(url)
+      shareLink: url => shared.push(url),
+      share: { isSupported: true, shareLink: url => shared.push(url) }
     }
     vm.runInNewContext(menuSource + '\nvideoContextMenuItems.value.find(item => item.label === "Share.Share Link").run()', context)
     assert.deepEqual(shared, [publicPlaylist ? 'https://youtu.be/video-id?list=PL-public' : 'https://youtu.be/video-id'])

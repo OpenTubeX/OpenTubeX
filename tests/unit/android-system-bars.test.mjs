@@ -37,9 +37,10 @@ test('native inset colors expand short hex and skip platforms without AndroidUi'
   const calls = []
   let platform = 'android'
   const update = vm.runInNewContext(`${source}\nsetAndroidSystemBarsBackground`, {
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     Capacitor: { getPlatform: () => platform },
-    registerPlugin: () => ({ setSystemBarsBackground: options => { calls.push([options.color, options.followSystem]); return Promise.resolve() } })
+    registerPlugin: () => ({ setSystemBarsBackground: options => { calls.push([options.color, options.followSystem]); return Promise.resolve() } }),
+    registerPluginOnce: () => ({ setSystemBarsBackground: options => { calls.push([options.color, options.followSystem]); return Promise.resolve() } })
   })
   await update('#000', false)
   await update('#f1f1f1', true)

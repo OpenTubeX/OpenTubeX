@@ -6,10 +6,11 @@ import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDi
 
 const source = await readFile(new URL('../../src/renderer/helpers/androidLocalNetwork.js', import.meta.url), 'utf8')
 
-function fixture (native, env = { IS_CAPACITOR: true }, message = 'Nearby devices permission was denied', hiddenRenderer = false) {
+function fixture (native, env = { IS_CAPACITOR: true, IS_ANDROID: true }, message = 'Nearby devices permission was denied', hiddenRenderer = false) {
   const context = vm.createContext({
     process: { env },
     registerPlugin: () => native,
+    registerPluginOnce: () => native,
     i18n: { global: { t: () => message } },
     isAndroidBackgroundRenderer: hiddenRenderer,
   })
@@ -67,7 +68,7 @@ test('localized permission denials never enter network recovery', async () => {
   const access = fixture({
     checkAccess: async () => ({ required: true }),
     requestPermissions: async () => ({ localNetwork: 'denied' }),
-  }, { IS_CAPACITOR: true }, 'Local network permission was denied')
+  }, { IS_CAPACITOR: true, IS_ANDROID: true }, 'Local network permission was denied')
   await assert.rejects(access(), error => {
     assert.equal(error.code, 'LOCAL_ACCESS_DENIED')
     assert.equal(error.message, 'Local network permission was denied')
@@ -110,8 +111,9 @@ test('background permission checks do not open another system prompt after denia
 test('saving an enabled LAN proxy does not depend on access permission', async () => {
   const calls = []
   const context = vm.createContext({
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     registerPlugin: () => ({ configure: async options => { calls.push(['configure', options.enabled]) } }),
+    registerPluginOnce: () => ({ configure: async options => { calls.push(['configure', options.enabled]) } }),
   })
   const proxySource = await readFile(new URL('../../src/renderer/helpers/androidProxy.js', import.meta.url), 'utf8')
   vm.runInContext(proxySource.replace(/^import .*\n/gm, '').replace(/^export /gm, ''), context)
