@@ -134,4 +134,6 @@ test('find bar matches keep their offsets in text whose lowercase is longer', ()
   const text = 'İx İX'
   assert.deepEqual(findTextMatches(text, 'x'), [[1, 2], [4, 5]])
   assert.deepEqual(findTextMatches(text, 'İX').map(([start, end]) => text.slice(start, end)), ['İx', 'İX'])
+  // Lowercasing keeps its context in such text: a final 'Σ' still becomes 'ς'
+  assert.deepEqual(findTextMatches('ΟΣ İ', 'ος'), [[0, 2]])
 })
