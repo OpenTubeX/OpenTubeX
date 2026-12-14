@@ -141,6 +141,9 @@ test('reads Podcasting 2.0 chapter files, whatever they contain', () => {
   // Large files are cut to the most chapters a player lists
   const chapters = parsePodcastChapters({ chapters: Array.from({ length: 5000 }, (_, index) => ({ startTime: index, title: 'Chapter' })) })
   assert.equal(chapters.length, 500)
+  // Chapters that only change the artwork don't push the listed ones out
+  const artwork = Array.from({ length: 1000 }, (_, index) => ({ startTime: index, toc: false }))
+  assert.deepEqual(parsePodcastChapters({ chapters: [...artwork, { startTime: 5, title: 'Listed' }] }).map(chapter => chapter.title), ['Listed'])
 })
 
 test('ends each chapter where the next one starts or the media ends', () => {

@@ -103,7 +103,9 @@ export function chapterTitle(title, index) {
 export function parsePodcastChapters(json) {
   const chapters = /** @type {{ chapters?: unknown }} */ (json)?.chapters
   if (!Array.isArray(chapters)) throw new Error('Not a podcast chapters file')
-  return orderChapters(chapters.slice(0, MAX_PODCAST_CHAPTERS * 2).flatMap((chapter, index) => {
+  // The response's size limit bounds the entries, and the cap applies to the
+  // listed ones, so entries only meant for the artwork don't push them out
+  return orderChapters(chapters.flatMap((chapter, index) => {
     if (chapter === null || typeof chapter !== 'object' || chapter.toc === false) return []
     const startSeconds = chapter.startTime
     if (typeof startSeconds !== 'number' || !Number.isFinite(startSeconds) || startSeconds < 0) return []

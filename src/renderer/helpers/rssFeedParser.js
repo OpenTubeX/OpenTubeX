@@ -1,6 +1,6 @@
 // @ts-check
 
-import { chapterTitle, normalizePlainText, orderChapters, parseNormalPlayTime, parsePodcastDuration, truncatePlainText, MAX_PODCAST_CHAPTERS } from './podcasts.js'
+import { chapterTitle, normalizePlainText, orderChapters, parseNormalPlayTime, parsePodcastDuration, truncatePlainText } from './podcasts.js'
 
 /**
  * Feeds come from any server, so everything read from them is untrusted:
@@ -245,7 +245,7 @@ function itemDescription(item) {
 function itemInlineChapters(item, base) {
   const container = childElements(item, ['chapters']).find(element => childElements(element, ['chapter']).length > 0)
   if (!container) return []
-  return orderChapters(childElements(container, ['chapter']).slice(0, MAX_PODCAST_CHAPTERS * 2).flatMap((chapter, index) => {
+  return orderChapters(childElements(container, ['chapter']).flatMap((chapter, index) => {
     const startSeconds = parseNormalPlayTime(chapter.getAttribute('start') ?? '')
     if (startSeconds === undefined) return []
     const image = normalizeHttpUrl(chapter.getAttribute('image'), base)
