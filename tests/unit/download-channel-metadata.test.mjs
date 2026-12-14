@@ -14,7 +14,7 @@ const helper = source.slice(helperStart, source.indexOf('\n}\n', helperStart) + 
 const liveConstants = ['LIVE_PREFIX', 'FFMPEG_PROGRESS_REGEX', 'STOP_UNANSWERED_MS', 'FFMPEG_PROGRESS_LINE_REGEX', 'PROGRESS_REGEX']
   .map(name => new RegExp(`^const ${name} = .+$`, 'm').exec(source)[0]).join('\n')
 
-function createHandler(status) {
+function createHandler(status, { isExternalMedia = false, payload = {} } = {}) {
   return vm.runInNewContext(`${liveConstants}\n${helper}\n${source.slice(start, end)} }\n(line => handleStdoutLine({}, line))`, {
     status,
     metadataByVideoId: new Map(),
@@ -23,6 +23,8 @@ function createHandler(status) {
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     isVideoId,
+    isExternalMedia,
+    payload,
     truncatesLongTitles: false,
     sendStatus() {},
     Buffer,
@@ -57,4 +59,16 @@ test('download files outside the download folders are not recorded', () => {
   assert.deepEqual(status.destinations, [])
   handle('__OPENTUBEX_FILE__:abcdefghijk\t120\t1920\t1080\t/downloads/Channel/video.mp4')
   assert.deepEqual(status.destinations, ['/downloads/Channel/video.mp4'])
+})
+
+test('downloads of other sites record their file and keep the title and image of the feed that started them', () => {
+  const status = { videoId: '', title: 'Episode 12: A title', thumbnail: 'https://images.example.test/cover.jpg', files: [], destinations: [] }
+  const handle = createHandler(status, { isExternalMedia: true, payload: { title: 'Episode 12: A title' } })
+  // yt-dlp names media files after their file and finds no image
+  handle('__OPENTUBEX_METADATA__:"episode-12"\t"episode-12"\tnull\tnull\tnull')
+  handle('__OPENTUBEX_FILE__:episode-12\t1800\tNA\tNA\t/downloads/episode-12.mp3')
+  assert.equal(status.title, 'Episode 12: A title')
+  assert.equal(status.thumbnail, 'https://images.example.test/cover.jpg')
+  assert.deepEqual(status.files.map(({ videoId, path, duration }) => ({ videoId, path, duration })),
+    [{ videoId: 'episode-12', path: '/downloads/episode-12.mp3', duration: 1800 }])
 })

@@ -511,6 +511,25 @@ export function findRssFeedMediaItem(url) {
 }
 
 /**
+ * Marks the download of a feed's media file, such as a podcast episode, with
+ * the feed. Its record keeps telling that it is an episode after the item
+ * leaves the feed, see `isRssEpisodeDownload`.
+ * @param {string | undefined} externalUrl
+ * @returns {Promise<{ rssFeedUrl?: string }>}
+ */
+export async function getRssEpisodeDownloadFields(externalUrl) {
+  if (!externalUrl || !store.getters.getEnableRssFeeds) return {}
+  try {
+    await rssFeedCacheLoaded
+  } catch (error) {
+    console.error('Failed to read the cached feeds', error)
+    return {}
+  }
+  const match = findRssFeedMediaItem(externalUrl)
+  return match ? { rssFeedUrl: match.item.feedUrl } : {}
+}
+
+/**
  * Creator avatars of RSSHub feeds come from the creator's platform, other
  * feeds can supply their own image.
  * @param {string} feedUrl

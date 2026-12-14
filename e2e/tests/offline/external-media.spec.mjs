@@ -1303,7 +1303,7 @@ test('opens the template menu from the Download button on external media pages',
   await expect.poll(() => readFile(argsFile, 'utf8').catch(() => '')).toContain(mediaUrl)
 })
 
-test('offers in-app playback for YouTube URL downloads only', async ({ page }) => {
+test('offers in-app playback for downloads of YouTube and other sites', async ({ page }) => {
   await page.evaluate(() => {
     const store = window.$store
     for (const [id, title, externalUrl, videoId] of [
@@ -1323,7 +1323,7 @@ test('offers in-app playback for YouTube URL downloads only', async ({ page }) =
   })
   await goTo(page, 'downloads')
   await expect(page.locator('.downloadRow').filter({ hasText: 'YouTube URL download' }).getByRole('button', { name: 'Play download' })).toBeVisible()
-  await expect(page.locator('.downloadRow').filter({ hasText: 'Other site download' }).getByRole('button', { name: 'Play download' })).toHaveCount(0)
+  await expect(page.locator('.downloadRow').filter({ hasText: 'Other site download' }).getByRole('button', { name: 'Play download' })).toBeVisible()
 })
 
 for (const thumbnail of ['https://static-cdn.jtvnw.net/cf_vods/thumbnail.svg', null]) {

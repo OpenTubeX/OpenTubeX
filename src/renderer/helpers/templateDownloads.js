@@ -10,6 +10,16 @@ import {
   parseCustomDownloadTemplates
 } from './downloadTemplates'
 
+/**
+ * @param {string} externalUrl
+ * @returns {Promise<{ rssFeedUrl?: string }>}
+ */
+export async function getRssEpisodeDownloadFields(externalUrl) {
+  // Only loaded for the media of other sites, which RSS feeds link to
+  const rssFeeds = await import('./rssFeeds.js')
+  return rssFeeds.getRssEpisodeDownloadFields(externalUrl)
+}
+
 const ACTIVE_DOWNLOAD_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
 
 /**
@@ -154,7 +164,7 @@ export async function downloadWithTemplate(templateValue, target, locale, { reme
     result = await ytDlp.ytDlpDownload({
       ...options,
       videoId: target.videoId ?? '',
-      ...(target.externalUrl ? { externalUrl: target.externalUrl } : {}),
+      ...(target.externalUrl ? { externalUrl: target.externalUrl, ...await getRssEpisodeDownloadFields(target.externalUrl) } : {}),
       videoIds: [...(target.videoIds ?? [])],
       playlistId: target.playlistId ?? '',
       playlistKey: target.playlistKey ?? '',

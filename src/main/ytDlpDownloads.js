@@ -1453,7 +1453,10 @@ async function startYtDlpDownload(
           status.titleTruncated ||= truncatesLongTitles &&
             Buffer.byteLength(title, 'utf8') > DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT
         }
-        if (videoId === status.videoId || (isExternalMedia && status.videoId === '')) {
+        // yt-dlp names media files, such as podcast episodes, after their file,
+        // while the feed or page that started the download knows their title and image
+        const keepsPayloadMetadata = isExternalMedia && typeof payload.title === 'string' && payload.title !== ''
+        if (!keepsPayloadMetadata && (videoId === status.videoId || (isExternalMedia && status.videoId === ''))) {
           if (typeof title === 'string' && title !== '') {
             status.title = title.slice(0, 255)
           }
@@ -1478,14 +1481,15 @@ async function startYtDlpDownload(
       if (status.destination !== '' && !status.destinations.includes(status.destination)) {
         status.destinations.push(status.destination)
       }
-      if (isVideoId(videoId) && status.destination !== '' &&
-        !status.files.some(file => file.videoId === videoId && file.path === status.destination)) {
+      // Other sites have their own IDs, which only identify the file within its download
+      if ((isVideoId(videoId) || (isExternalMedia && typeof videoId === 'string')) && status.destination !== '' &&
+        !status.files.some(file => file.path === status.destination)) {
         const duration = hasMediaMetadata ? Number(rawDuration) : NaN
         const width = hasMediaMetadata ? Number(rawWidth) : NaN
         const height = hasMediaMetadata ? Number(rawHeight) : NaN
         status.files.push({
           ...metadataByVideoId.get(videoId),
-          videoId,
+          videoId: videoId.slice(0, 256),
           path: status.destination,
           ...(Number.isFinite(duration) && duration > 0 ? { duration } : {}),
           ...(Number.isInteger(width) && width > 0 ? { width } : {}),
@@ -2245,11 +2249,19 @@ export async function handleYtDlpListDownloads(event) {
  * @param {YtDlpDownloadStatus} record
  */
 function getDownloadFiles(record) {
+  // The files of other sites have the extractor's IDs
+  const external = typeof record.retryPayload?.externalUrl === 'string'
   if (Array.isArray(record.files) && record.files.length > 0) {
-    return record.files.filter(file => isVideoId(file?.videoId) && typeof file.path === 'string')
+    return record.files.filter(file => (external ? typeof file?.videoId === 'string' : isVideoId(file?.videoId)) &&
+      typeof file.path === 'string')
   }
   if (['video', 'audio'].includes(record.mode) && isVideoId(record.videoId) && typeof record.destination === 'string') {
     return [{ videoId: record.videoId, path: record.destination }]
+  }
+  // Earlier versions recorded no files for the downloads of other sites, which download a single file
+  if (['video', 'audio'].includes(record.mode) && external && record.destinations?.length === 1 &&
+    typeof record.destination === 'string') {
+    return [{ videoId: '', path: record.destination }]
   }
   return []
 }
@@ -2262,11 +2274,14 @@ function getDownloadFiles(record) {
  * @param {string | null} [filePath] an exact path from this download's recorded files
  */
 export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
-  if (!Number.isInteger(id) || !isVideoId(videoId) || (filePath !== null && typeof filePath !== 'string')) return null
+  if (!Number.isInteger(id) || typeof videoId !== 'string' || (filePath !== null && typeof filePath !== 'string')) return null
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
   if (record?.status !== 'completed' || !['video', 'audio'].includes(record.mode)) return null
-  const file = getDownloadFiles(record).find(file => file.videoId === videoId &&
+  // The files of other sites are named by their path, as their IDs are the extractor's
+  const external = typeof record.retryPayload?.externalUrl === 'string'
+  if (external ? filePath === null : !isVideoId(videoId)) return null
+  const file = getDownloadFiles(record).find(file => (external || file.videoId === videoId) &&
     (filePath === null || file.path === filePath) && existsSync(file.path))
   return file === undefined ? null : { path: file.path, mode: record.mode }
 }

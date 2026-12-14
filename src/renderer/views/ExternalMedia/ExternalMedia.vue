@@ -135,6 +135,8 @@
                 :transcript-open="transcriptShown"
                 :transcript-available="transcriptAvailable"
                 :download-available="downloadAvailable"
+                :local-file-playback="source.localFile === true"
+                :downloaded="source.localFile === true"
                 :external-url="mediaUrl"
                 :live-chat-available="chatAvailable"
                 :theatre-possible="theatreTogglePossible"
@@ -582,6 +584,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Capacitor } from '@capacitor/core'
 import { FtIcon } from '@opentubex/icons'
 import ExternalMediaLiveUptime from './ExternalMediaLiveUptime.vue'
 
@@ -654,7 +657,8 @@ import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
-import { watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
@@ -711,6 +715,8 @@ provide('phonePanelInlinePlayer', () => player.value?.scrollMiniPlayerActive
   ? player.value.$refs.scrollMiniPlaceholder
   : player.value?.$refs.container)
 const mediaUrl = ref('')
+/** Media whose downloaded file failed to play, which streams until it opens again */
+let streamedUrl = null
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
@@ -1138,7 +1144,8 @@ const chapters = computed(() => store.getters.getHideChapters
 const loopedChapterIndex = ref(null)
 const chapterThumbnails = shallowRef([])
 const autoOpenChapters = computed(() => !process.env.IS_CAPACITOR && store.getters.getAutoOpenChapters)
-const downloadAvailable = computed(() => enableDownloads.value && Boolean(source.value) && !source.value.twitchSubOnlyVod)
+const downloadAvailable = computed(() => enableDownloads.value && Boolean(source.value) && !source.value.twitchSubOnlyVod &&
+  !source.value.localFile)
 const currentChapterIndex = computed(() => chapters.value.findLastIndex(chapter => currentTime.value >= chapter.startSeconds))
 const chaptersSrc = computed(() => chapters.value.some(chapter => chapter.endSeconds !== null)
   ? `data:text/vtt,${encodeURIComponent(buildChaptersVttFile(chapters.value.filter(chapter => chapter.endSeconds !== null)))}`
@@ -1281,6 +1288,7 @@ const statusBadges = computed(() => {
   if (info.value?.liveStatus === 'is_upcoming') badges.push(t('Video.Upcoming'))
   if (metadata.value.availability === 'unlisted') badges.push(t('Video.Unlisted'))
   if (metadata.value.ageLimit > 0) badges.push(t('Video.Age Restricted Badge'))
+  if (source.value?.localFile) badges.push(t('Downloads.Local File'))
   return badges
 })
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
@@ -1942,6 +1950,14 @@ function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seco
 
 function handlePlayerError(error) {
   if (loading.value || !source.value) return
+  // A download that was moved or deleted meanwhile streams instead
+  if (source.value.localFile) {
+    console.warn('The downloaded file could not play, streaming it instead', error)
+    streamedUrl = mediaUrl.value
+    failedPlayback = player.value?.hasPlaybackPosition ? { position: getPlaybackPosition(), timestamp: appliedQueryTimestamp ?? null } : null
+    loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback)
+    return
+  }
   // Also without a saved position, such as with the history turned off. Media
   // that failed before it had a position, such as during a reload, keeps where
   // it started. Separate tracks restore their start themselves, once both have loaded.
@@ -2026,6 +2042,88 @@ function loadFeedChapters(url, generation) {
   }, error => {
     if (!controller.signal.aborted) console.warn('Could not load the chapters of the episode', error)
   })
+}
+
+/**
+ * Plays the downloaded file of the media, such as a podcast episode for
+ * listening offline, with what its feed, the history and the download know
+ * about it.
+ * @param {string} url
+ * @returns {{ info: import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo, source: object, downloadId: number } | null}
+ */
+function getDownloadedPlayback(url) {
+  // iOS plays downloads in its own player, from the Downloads page
+  if (process.env.IS_IOS || !enableDownloads.value || streamedUrl === url) return null
+  const local = findExternalMediaDownload(store.getters.getYtDlpDownloads, url, {
+    downloadId: route.query.downloadId,
+    filePath: route.query.downloadFilePath
+  })
+  if (!local) return null
+  const { download, file } = local
+  const mimeType = downloadedFileMimeType(download, file)
+  const fileUrl = process.env.IS_CAPACITOR
+    ? Capacitor.convertFileSrc(file.path)
+    : `downloadmedia://file/${download.id}/media?path=${encodeURIComponent(file.path)}`
+  const duration = Number.isFinite(file.duration) && file.duration > 0 ? file.duration : null
+  const audioOnly = download.mode === 'audio' || mimeType.startsWith('audio/')
+  const hasDimensions = Number.isInteger(file.width) && Number.isInteger(file.height)
+  return {
+    downloadId: download.id,
+    info: {
+      version: null,
+      rateLimitFallback: false,
+      // The feed or the history name the media, see withMediaFileMetadataFor
+      title: null,
+      description: null,
+      uploader: null,
+      uploaderUrl: null,
+      uploaderThumbnail: null,
+      channel: file.author || null,
+      channelUrl: null,
+      channelThumbnail: null,
+      thumbnail: download.thumbnail || null,
+      webpageUrl: url,
+      viewCount: null,
+      uploadDate: null,
+      isLive: false,
+      liveStatus: 'not_live',
+      duration,
+      externalMetadata: mapExternalPlaybackMetadata({ duration }),
+      hlsManifestUrl: null,
+      storyboardVtt: null,
+      captions: [],
+      captionTranslations: [],
+      formats: [],
+      incomplete: false,
+      noFormatsReason: null,
+      downloadTitle: downloadFileTitle(download, file)
+    },
+    source: {
+      ...(audioOnly
+        ? { manifestSrc: fileUrl, manifestMimeType: mimeType, legacyFormats: [], audioOnly: true }
+        : {
+            manifestSrc: null,
+            manifestMimeType: mimeType,
+            legacyFormats: [{
+              itag: 0,
+              qualityLabel: hasDimensions ? `${file.width}×${file.height} • ${t('Downloads.Local File')}` : t('Downloads.Local File'),
+              fps: null,
+              bitrate: 0,
+              mimeType,
+              height: file.height ?? 0,
+              width: file.width ?? 0,
+              localFile: true,
+              localFileLabel: t('Downloads.Local File'),
+              url: fileUrl
+            }]
+          }),
+      captions: [],
+      captionTranslations: [],
+      storyboardSrc: null,
+      isLive: false,
+      localFile: true
+    }
+  }
 }
 
 /**
@@ -2119,7 +2217,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
       console.error('Failed to read the cached feeds', error)
     })
-    const result = await getExternalYtDlpPlaybackSource(url, useCookies, {
+    const downloaded = getDownloadedPlayback(url)
+    const result = downloaded ?? await getExternalYtDlpPlaybackSource(url, useCookies, {
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
       refresh: refreshCache
@@ -2129,7 +2228,13 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       releaseTwitchVodRegistration(result.source)
       return
     }
-    info.value = withMediaFileMetadataFor(url, result.info)
+    if (downloaded) {
+      const { downloadTitle, ...downloadedInfo } = downloaded.info
+      const fileInfo = withMediaFileMetadataFor(url, downloadedInfo)
+      info.value = fileInfo.title ? fileInfo : { ...fileInfo, title: downloadTitle }
+    } else {
+      info.value = withMediaFileMetadataFor(url, result.info)
+    }
     loadFeedChapters(url, generation)
     applyChannelPreferences()
     if (!result.source?.isLive) {
@@ -2165,6 +2270,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
 const queuedAutoplay = ref(false)
 watch(() => route.query.url, url => {
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
+  streamedUrl = null
   loadMedia(url)
 }, { immediate: true })
 // A timestamp link for the loaded media seeks instead of reloading it. While

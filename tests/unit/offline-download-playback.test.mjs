@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm'
 import { isVideoId } from '../../src/sharedUtils.js'
 import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
+import { downloadedFileMimeType } from '../../src/renderer/helpers/downloadPlayback.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function method(name, next) {
@@ -27,7 +28,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
     })`, {
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => path.replace('content:/', 'https://localhost/_capacitor_content_') },
-      DOWNLOADED_MEDIA_MIME_TYPES: { mp4: 'video/mp4' },
+      downloadedFileMimeType,
       applySource,
       getConnectionState: () => 'offline',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(false) }),
@@ -295,7 +296,7 @@ for (const android of [false]) {
     const methods = runInNewContext(`({ ${method('applyDownloadedPlaybackSource', 'cacheOnlinePlaybackSource')} })`, {
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => `native:${path}` },
-      DOWNLOADED_MEDIA_MIME_TYPES: { webm: 'video/webm' },
+      downloadedFileMimeType,
       applySource,
     })
     const files = [
@@ -349,7 +350,11 @@ test('Electron protocol lookup accepts only the requested file recorded in the d
   const lookup = runInNewContext(`${mainSource.slice(start, mainSource.indexOf('\n/**', start)).replace('export ', '')}\ngetYtDlpDownloadFile`, {
     isVideoId,
     loadDownloadRecords: async () => {},
-    downloadRecords: new Map([[43, { status: 'completed', mode: 'video', files }]]),
+    downloadRecords: new Map([
+      [43, { status: 'completed', mode: 'video', files }],
+      // Media of other sites, whose files have the extractor's IDs
+      [44, { status: 'completed', mode: 'audio', retryPayload: { externalUrl: 'https://cdn.example.test/episode.mp3' }, files: [{ videoId: 'episode', path: '/downloads/episode.mp3' }] }],
+    ]),
     getDownloadFiles: record => record.files,
     existsSync: path => existing.has(path),
   })
@@ -358,6 +363,12 @@ test('Electron protocol lookup accepts only the requested file recorded in the d
   assert.equal(await lookup(43, 'dupevideo01', '/private/unrecorded.webm'), null)
   existing.delete(files[1].path)
   assert.equal(await lookup(43, 'dupevideo01', files[1].path), null, 'A deleted selected file must not fall back to the first copy')
+  existing.add('/downloads/episode.mp3')
+  assert.equal((await lookup(44, 'media', '/downloads/episode.mp3')).path, '/downloads/episode.mp3')
+  // Only the recorded path of the media's download, which the request must name
+  assert.equal(await lookup(44, 'media', '/private/unrecorded.webm'), null)
+  assert.equal(await lookup(44, 'media'), null)
+  assert.equal(await lookup(43, 'media', files[0].path), null)
 })
 
 test('a video opened without this device\'s download plays it until the online video is chosen', () => {

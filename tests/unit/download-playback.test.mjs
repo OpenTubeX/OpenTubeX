@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { cardDownloadId, downloadQueueVideos, isDownloadPlaybackSupported, localPlaybackDownloadIds, playDownloadedFile, refreshDownloadRecords } from '../../src/renderer/helpers/downloadPlayback.js'
+import {
+  cardDownloadId,
+  downloadQueueVideos,
+  findExternalMediaDownload,
+  isDownloadPlaybackSupported,
+  isExternalMediaDownload,
+  isRssEpisodeDownload,
+  localPlaybackDownloadIds,
+  playDownloadedFile,
+  refreshDownloadRecords
+} from '../../src/renderer/helpers/downloadPlayback.js'
 
 test('queues a downloaded video with its saved-file route and metadata', () => {
   const [video] = downloadQueueVideos({
@@ -43,21 +53,76 @@ test('queues available playlist files in order and keeps their playlist context'
   assert.deepEqual(downloadQueueVideos({ files: [{ videoId: 'missing', available: false }] }), [])
 })
 
-test('checks platform eligibility before exposing external downloads', t => {
-  const previous = { capacitor: process.env.IS_CAPACITOR, ios: process.env.IS_IOS }
-  t.after(() => {
-    for (const [key, value] of [['IS_CAPACITOR', previous.capacitor], ['IS_IOS', previous.ios]]) {
-      if (value === undefined) delete process.env[key]
-      else process.env[key] = value
-    }
+test('plays downloaded episodes on their media page under the episode address', async () => {
+  const episodeUrl = 'https://cdn.example.test/episode.mp3'
+  const download = {
+    id: 9,
+    status: 'completed',
+    mode: 'audio',
+    title: 'Episode title',
+    thumbnail: 'https://images.example.test/cover.jpg',
+    retryPayload: { externalUrl: episodeUrl, rssFeedUrl: 'https://podcast.example.test/feed.xml' },
+    // yt-dlp names the file and its ID after the media file
+    files: [{ videoId: 'episode', path: '/downloads/episode.mp3', title: 'episode', duration: 1800, available: true }],
+  }
+  assert.equal(isDownloadPlaybackSupported(download), true)
+  assert.equal(isExternalMediaDownload(download), true)
+  assert.equal(isRssEpisodeDownload(download), true)
+  assert.equal(isRssEpisodeDownload({ ...download, retryPayload: { externalUrl: episodeUrl } }), false)
+  // A YouTube address plays on the watch page like other YouTube downloads
+  assert.equal(isExternalMediaDownload({ ...download, retryPayload: { externalUrl: 'https://www.youtube.com/watch?v=abcdefghijk' } }), false)
+  // Extractor IDs of other sites never stand for YouTube videos
+  assert.equal(localPlaybackDownloadIds({ 9: { ...download, files: [{ ...download.files[0], videoId: 'abcdefghijk' }] } }).size, 0)
+
+  const route = { path: '/external-media', query: { url: episodeUrl, downloadId: '9', downloadFilePath: '/downloads/episode.mp3' } }
+  assert.deepEqual(downloadQueueVideos(download), [{
+    videoId: episodeUrl,
+    title: 'Episode title',
+    author: '',
+    authorId: '',
+    thumbnail: 'https://images.example.test/cover.jpg',
+    lengthSeconds: 1800,
+    route,
+  }])
+  const navigations = []
+  await playDownloadedFile(9, null, {
+    refreshDownloads: async () => [download],
+    navigate: route => navigations.push(route),
+    playNative: async () => { throw new Error('Desktop playback must use the media page') },
+    fileNotFound: () => { throw new Error('The file exists') },
   })
-  const download = { status: 'completed', mode: 'video', retryPayload: { externalUrl: 'https://vimeo.com/123' } }
-  assert.equal(isDownloadPlaybackSupported(download), false)
-  process.env.IS_CAPACITOR = 'true'
-  assert.equal(isDownloadPlaybackSupported(download), false)
-  process.env.IS_IOS = 'true'
-  assert.equal(Boolean(isDownloadPlaybackSupported(download)), true)
-  assert.equal(isDownloadPlaybackSupported({ ...download, status: 'failed' }), false)
+  assert.deepEqual(navigations, [{ ...route, state: { tabTitle: 'Episode title' } }])
+})
+
+test('finds the download that plays external media offline', () => {
+  const episodeUrl = 'https://cdn.example.test/episode.mp3'
+  const episode = (id, overrides = {}) => ({
+    id,
+    status: 'completed',
+    mode: 'audio',
+    retryPayload: { externalUrl: episodeUrl, rssFeedUrl: 'https://podcast.example.test/feed.xml' },
+    files: [{ videoId: 'episode', path: `/downloads/${id}.mp3`, available: true }],
+    ...overrides,
+  })
+  const downloads = {
+    1: episode(1),
+    2: episode(2),
+    3: episode(3, { files: [{ videoId: 'episode', path: '/downloads/3.mp3', available: false }] }),
+    4: episode(4, { status: 'downloading' }),
+    5: episode(5, { files: [{ videoId: 'episode', path: '/downloads/5.mkv-part', available: true }] }),
+    6: episode(6, { retryPayload: { externalUrl: 'https://video.example.test/watch/1' } }),
+  }
+  // The newest download of the episode that can play
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl)?.download.id, 2)
+  // The route's download, also of media that isn't an RSS episode
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '1', filePath: '/downloads/1.mp3' })?.download.id, 1)
+  assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1', { downloadId: '6' })?.download.id, 6)
+  assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1'), null)
+  // A download of other media or a missing file falls back to the episode's other downloads
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '6' })?.download.id, 2)
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '3' })?.download.id, 2)
+  assert.equal(findExternalMediaDownload({ 3: downloads[3], 4: downloads[4], 5: downloads[5] }, episodeUrl), null)
+  assert.equal(findExternalMediaDownload(downloads, 'file:///downloads/1.mp3'), null)
 })
 
 test('refreshes selected file availability and preserves its current playlist route', async () => {

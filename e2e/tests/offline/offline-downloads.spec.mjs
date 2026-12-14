@@ -521,3 +521,101 @@ test.describe('mobile downloaded audio mini player', { tag: '@scale' }, () => {
     }
   })
 })
+
+test.describe('downloaded podcast episode', () => {
+  const FEED_URL = 'https://podcast.example.test/feed.xml'
+  const EPISODE_URL = 'https://cdn.example.test/episode-1.mp3'
+  const audioPath = path.join(repoRoot, 'e2e/fixtures/media/demo-audio.mp3')
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:psc="http://podlove.org/simple-chapters">
+  <channel>
+    <title>Example podcast</title>
+    <item>
+      <title>Episode 1</title>
+      <guid isPermaLink="false">episode-1</guid>
+      <pubDate>${new Date(Date.now() - 3600000).toUTCString()}</pubDate>
+      <enclosure url="${EPISODE_URL}" type="audio/mpeg" length="1"/>
+      <content:encoded><![CDATA[<p>Show notes of the <b>first</b> episode.</p><p>Second paragraph.</p>]]></content:encoded>
+      <psc:chapters version="1.2">
+        <psc:chapter start="00:00:00" title="Welcome"/>
+        <psc:chapter start="00:00:02" title="Main topic"/>
+      </psc:chapters>
+    </item>
+  </channel>
+</rss>`
+  const seed = () => ({
+    settings: {
+      enableDownloads: true,
+      enableRssFeeds: true,
+      fetchSubscriptionsAutomatically: false,
+      followedRssFeeds: [{ url: FEED_URL, title: 'Example podcast' }],
+      // Leaving the page closes the episode, which a mini player would otherwise keep open
+      keepPlayingOnNavigation: false,
+    },
+    downloads: [{
+      id: 5,
+      videoId: '',
+      title: 'Episode 1',
+      status: 'completed',
+      mode: 'audio',
+      percent: 100,
+      destination: audioPath,
+      destinations: [audioPath],
+      retryPayload: { externalUrl: EPISODE_URL, rssFeedUrl: FEED_URL, mode: 'audio', title: 'Episode 1' },
+      // yt-dlp names media files after their file
+      files: [{ videoId: 'episode-1', path: audioPath, extension: 'mp3', title: 'episode-1' }],
+    }],
+  })
+
+  /** Loads the feed, then the network goes away */
+  async function loadFeedOffline(page) {
+    await page.context().route(/^https?:/, route => route.request().url() === FEED_URL
+      ? route.fulfill({ contentType: 'application/rss+xml', body: feed })
+      : route.abort('internetdisconnected'))
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+    return page.locator('#subscriptionsPanel .ft-list-item').filter({ hasText: 'Episode 1' })
+  }
+
+  async function playFromDownloads(page) {
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Episode 1' }).getByRole('button', { name: 'Play download', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => {
+      const { path, query } = window.$router.currentRoute.value
+      return { path, url: query.url, downloadId: query.downloadId }
+    })).toEqual({ path: '/external-media', url: EPISODE_URL, downloadId: '5' })
+    const media = page.locator(`${activeTab} .externalMedia video`).first()
+    await expect.poll(() => media.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/5\//)
+    return media
+  }
+
+  test.describe('kept after listening', () => {
+    test.use({ seed: seed() })
+
+    test('shows the feed\'s chapters and show notes, and plays the episode from Downloads under its address', async ({ page }) => {
+      const card = await loadFeedOffline(page)
+      await expect(card.locator('.chaptersButton .chapterCount')).toHaveText('2')
+      // Resting the pointer on the card shows the show notes
+      await card.locator('.videoThumbnail').hover()
+      const popover = page.locator('.cardHoverPopover')
+      await expect(popover).toBeVisible()
+      await expect(popover.locator('.popoverParagraph')).toHaveText('Show notes of the first episode.\nSecond paragraph.')
+      await page.mouse.move(0, 0)
+      await expect(popover).toBeHidden()
+
+      const media = await playFromDownloads(page)
+      const externalMedia = page.locator(`${activeTab} .externalMedia`)
+      await expect(externalMedia.locator('h1.videoTitle')).toHaveText('Episode 1')
+      await expect(externalMedia.locator('.externalMediaBadge')).toHaveText('Local file')
+      await expect(externalMedia.locator('.externalMediaDescription')).toContainText('Show notes of the first episode.')
+      await media.evaluate(element => element.play())
+      await expect.poll(() => media.evaluate(element => element.currentTime)).toBeGreaterThan(0)
+      await media.evaluate(element => element.pause())
+
+      const player = externalMedia.locator('.videoPlayer')
+      await player.hover()
+      await player.locator('.shaka-controls-button-panel .ft-chapters-button').click()
+      await expect(externalMedia.locator('.sidebarArea .watchVideoChaptersPanel .chapterTitle')).toHaveText(['Welcome', 'Main topic'])
+    })
+  })
+})

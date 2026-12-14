@@ -523,7 +523,7 @@ import {
 import { estimateDownloadSize } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { findActiveDownload } from '../../helpers/templateDownloads'
+import { findActiveDownload, getRssEpisodeDownloadFields } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
@@ -823,7 +823,7 @@ async function startDownload() {
   const result = await ytDlp.ytDlpDownload({
     ...normalizeOptions(options),
     videoId: props.videoId,
-    ...(props.externalUrl ? { externalUrl: props.externalUrl } : {}),
+    ...(props.externalUrl ? { externalUrl: props.externalUrl, ...await getRssEpisodeDownloadFields(props.externalUrl) } : {}),
     // A selection keeps the playlist ID, which plays the downloaded videos in the playlist
     videoIds: selection ? selection.map(video => video.videoId) : [...props.videoIds],
     ...(selection ? { playlistIndexes: selection.map(video => video.position) } : {}),

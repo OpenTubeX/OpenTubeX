@@ -83,10 +83,9 @@ import { markVideoNotificationsRead, removeDownloadNotifications, withThumbnail 
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
 import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
-import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../../constants'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
-import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
@@ -823,7 +822,8 @@ export default defineComponent({
     localPlaybackDownloads: function (_vm, previous) {
       const downloads = Object.values(this.$store.getters.getYtDlpDownloads)
         .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode))
-        .filter(download => download.files?.some(file => (
+        // Files of other sites have their extractor's IDs, which aren't YouTube's
+        .filter(download => !isExternalMediaDownload(download) && download.files?.some(file => (
           file.videoId === this.videoId && file.available !== false
         )))
         .toSorted((a, b) => b.id - a.id)
@@ -849,7 +849,9 @@ export default defineComponent({
     offlineDownloadSuggestions: function () {
       const seen = new Set([this.videoId])
       return Object.values(this.$store.getters.getYtDlpDownloads)
-        .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode))
+        // Media of other sites plays on its own page, not among YouTube videos
+        .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode) &&
+          !isExternalMediaDownload(download))
         .toSorted((a, b) => b.id - a.id)
         .flatMap(download => (download.files ?? []).filter(isPlayableDownloadFile).map(file => ({
           videoId: file.videoId,
@@ -3318,12 +3320,7 @@ export default defineComponent({
         : null
       if (!file) return false
 
-      const extension = file.extension ?? file.path.split('.').at(-1)?.toLowerCase() ?? ''
-      const mimeType = download.mode === 'audio' && extension === 'webm'
-        ? 'audio/webm'
-        : download.mode === 'audio' && extension === 'mp4'
-          ? 'audio/mp4'
-          : DOWNLOADED_MEDIA_MIME_TYPES[extension]
+      const mimeType = downloadedFileMimeType(download, file)
       if (mimeType === undefined) return false
 
       this.cacheOnlinePlaybackSource()
