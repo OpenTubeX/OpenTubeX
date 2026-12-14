@@ -4,6 +4,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { isVideoId } from '../../src/sharedUtils.js'
 import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function method(name, next) {
@@ -142,14 +143,16 @@ for (const backend of ['Local', 'Invidious']) {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(true) }),
       getLocalVideoInfo: pendingMetadata,
       invidiousGetVideoInformation: pendingMetadata,
-      process: { env: { SUPPORTS_LOCAL_API: true } },
-      usesInvidiousApi: () => backend === 'Invidious',
-      console: { error() {} },
     })
     let localLoads = 0
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
       ...methods,
+      ...loadVideoInfoLoadMethods({
+        process: { env: { SUPPORTS_LOCAL_API: true } },
+        usesInvidiousApi: () => backend === 'Invidious',
+        console: { error() {} },
+      }),
       firstLoad: true,
       isLoading: true,
       videoLoadGeneration: 1,

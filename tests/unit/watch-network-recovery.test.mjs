@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 
 const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const start = source.indexOf('    getVideoInformationLocal: async function (')
@@ -29,13 +30,15 @@ for (const backend of ['local', 'invidious']) {
         getConnectionState: () => recovery.state,
         getLocalVideoInfo: request,
         invidiousGetVideoInformation: request,
-        process: { env: { SUPPORTS_LOCAL_API: true } },
-        usesInvidiousApi,
-        console: { error() {} },
       })
       const watch = {
         getAfterPlaybackStarts: () => async () => {},
         ...methods,
+        ...loadVideoInfoLoadMethods({
+          process: { env: { SUPPORTS_LOCAL_API: true } },
+          usesInvidiousApi,
+          console: { error() {} },
+        }),
         firstLoad: true,
         isLoading: true,
         videoLoadGeneration: 1,

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 
 const readSource = path => readFileSync(new URL(`../../src/renderer/${path}`, import.meta.url), 'utf8')
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
@@ -15,17 +16,18 @@ for (const metadataOnly of [false, true]) {
     const end = source.indexOf('\n    async runIpBlockRecoveryScriptAndReload()', start)
     const events = []
     const methods = vm.runInNewContext(`({${source.slice(start, end)}})`, {
-      process: { env: { SUPPORTS_LOCAL_API: true } },
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       invidiousGetVideoInformation: async () => { throw new Error('Invidious failed') },
-      showInvidiousFallbackToast: backend => events.push(backend === 'yattee' ? 'yattee warning' : 'warning'),
-      usesInvidiousApi,
-      showApiErrorToast() {},
-      console: { error() {} },
     })
     const watch = {
       ...methods,
+      ...loadVideoInfoLoadMethods({
+        process: { env: { SUPPORTS_LOCAL_API: true } },
+        showInvidiousFallbackToast: backend => events.push(backend === 'yattee' ? 'yattee warning' : 'warning'),
+        usesInvidiousApi,
+        console: { error() {} },
+      }),
       tabRoute: { params: { id: 'video' } },
       backendPreference: 'invidious',
       backendFallback: true,

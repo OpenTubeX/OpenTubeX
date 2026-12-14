@@ -15,6 +15,7 @@ import { getVideoPopularity } from '../../src/renderer/helpers/player/videoPopul
 import { getAudioFormatLoudness } from '../../src/renderer/helpers/player/loudnessNormalization.js'
 import { MUSIC_MEDIA_TYPE } from '../../src/renderer/helpers/player/musicMediaType.js'
 import { withTimeoutFallback } from '../../src/sharedUtils.js'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 
 const { parseLocalSubscriberCount, parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -83,7 +84,10 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
   }
   const load = compileFunction(`return ({${source.slice(start, end)}\n} }).getVideoInformationLocal`, Object.keys(dependencies))(...Object.values(dependencies))
   let completed = false
-  const watch = Object.assign(options.watch ?? {}, {
+  const watch = Object.assign(options.watch ?? {}, loadVideoInfoLoadMethods({
+    getPlayabilitySubreason,
+    console: dependencies.console,
+  }), {
     getAfterPlaybackStarts: () => async () => {},
     restrictedPlaybackError: null,
     createLocalDashManifest: options.createLocalDashManifest ?? (async () => 'manifest'),

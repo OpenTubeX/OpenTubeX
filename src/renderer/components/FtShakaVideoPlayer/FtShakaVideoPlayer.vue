@@ -2043,7 +2043,7 @@ import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/pl
 import { createCachedMediaTransport } from '../../helpers/player/mediaPrefixCache'
 import { registerIOSMedia } from '../../helpers/ytDlp'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
-import { retryWaitingRequests, withoutNetworkRecovery } from '../../helpers/networkRecovery'
+import { retryWaitingRequestsVisibly, withoutNetworkRecovery } from '../../helpers/networkRecovery'
 import { holdForPlaybackStartup } from '../../helpers/playbackStartup'
 import { useI18n } from 'vue-i18n'
 import { createPopularityPath, isMostReplayed } from '../../helpers/player/videoPopularity'
@@ -12869,8 +12869,7 @@ async function retryConnection() {
   if (retryingConnection.value) return
   retryingConnection.value = true
   try {
-    // A failure can come back at once, so keep the spinner long enough to notice
-    await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, 1000))])
+    await retryWaitingRequestsVisibly()
   } finally {
     retryingConnection.value = false
   }
