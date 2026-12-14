@@ -263,11 +263,36 @@ export function useVideoZoom({
     })
   }
 
+  /**
+   * Frames the video so that the content under the point stays there at the
+   * new zoom, as far as the crop allows.
+   * @param {number} zoom
+   * @param {{ x: number, y: number }} point in client coordinates
+   */
+  function frameVideoZoomAt(zoom, point) {
+    const geometry = getVideoZoomGestureGeometry()
+    if (!geometry) return
+    const focal = { x: point.x - geometry.center.x, y: point.y - geometry.center.y }
+    const { offset } = resolveVideoZoomPinch({
+      startZoom: geometry.zoom,
+      startOffset: geometry.offset,
+      startFocal: focal,
+      focal,
+      scale: zoom / geometry.zoom,
+      size: geometry.size,
+      maximumZoom: zoom,
+    })
+    videoZoomOffset.x = offset.x
+    videoZoomOffset.y = offset.y
+  }
+
   /** @param {number} direction `1` to zoom in, `-1` to zoom out */
   function changeVideoZoom(direction) {
     const newZoom = stepVideoZoom(videoZoom.value, direction)
 
     if (newZoom !== videoZoom.value) {
+      // The shortcuts zoom into the mouse when it is over the player.
+      if (videoZoomHoverPoint) frameVideoZoomAt(newZoom, videoZoomHoverPoint)
       updateVideoZoom(newZoom)
     }
 
@@ -292,6 +317,8 @@ export function useVideoZoom({
   /** @type {{ pointerId: number, x: number, y: number, offsetX: number, offsetY: number, maxX: number, maxY: number, offset: { x: number, y: number } } | null} */
   let videoZoomPanStart = null
   let videoZoomPointerInside = false
+  /** @type {{ x: number, y: number } | null} where the mouse hovers over the player */
+  let videoZoomHoverPoint = null
   let videoZoomSuppressClick = false
   let videoZoomSuppressClickTimer = null
   /** @type {Map<number, { x: number, y: number, startX: number, startY: number }>} */
@@ -303,10 +330,24 @@ export function useVideoZoom({
   function handleVideoZoomPointerEnter(event) {
     videoZoomPointerInside = true
     videoZoomPanReady.value = videoZoomPannable.value && event.shiftKey
+    trackVideoZoomHover(event)
+  }
+
+  /** @param {PointerEvent} event */
+  function trackVideoZoomHover(event) {
+    if (event.pointerType === 'touch') {
+      videoZoomHoverPoint = null
+    } else if (videoZoomHoverPoint) {
+      videoZoomHoverPoint.x = event.clientX
+      videoZoomHoverPoint.y = event.clientY
+    } else {
+      videoZoomHoverPoint = { x: event.clientX, y: event.clientY }
+    }
   }
 
   function handleVideoZoomPointerLeave() {
     videoZoomPointerInside = false
+    videoZoomHoverPoint = null
 
     if (!videoZoomPanStart) {
       videoZoomPanReady.value = false
@@ -755,6 +796,7 @@ export function useVideoZoom({
     settleVideoRotation,
     startVideoZoomGesture,
     suppressVideoZoomClick,
+    trackVideoZoomHover,
     updateVideoZoom,
     videoZoom,
     videoZoomPanReady,
