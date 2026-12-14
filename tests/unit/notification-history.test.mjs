@@ -151,10 +151,16 @@ test('RSS feed item notifications open the item\'s media page, for plain web lin
   // and not as their link, which the app would open as is
   assert.equal(getNotificationOpenUrl('opentubex://notification?feedItem=https%3A%2F%2Fexample.com%2Fepisode.mp3'), null)
   for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'opentubex://notification?url=x', 'https://user:secret@example.com/a.mp3',
-    `https://example.com/${'a'.repeat(2000)}`, undefined]) {
+    `https://example.com/${'a'.repeat(2048)}`, `https://example.com/${'é'.repeat(300)}`, undefined]) {
     assert.equal(getFeedItemNotificationTarget(url), null, url)
     assert.equal(getUploadTarget('rss', url), null, url)
   }
+  // Reading the news of the longest links that qualify syncs, which caps the keys of dismissals
+  const longest = [1990, 2000].map(length => getFeedItemNotificationTarget(`https://example.com/${'a'.repeat(length)}`))
+  assert.equal(longest[1], null)
+  const key = getNotificationKey(longest[0])
+  assert.equal(key.length, 2048)
+  assert.deepEqual(normalizeNotificationDismissals({ dismissals: [{ key, at: 1 }] }).dismissals, [{ key, at: 1 }])
   assert.equal(getNotificationOpenFeedItem('opentubex://notification?feedItem=file%3A%2F%2F%2Fetc%2Fpasswd'), null)
   // Opening the item sees its news, but not that of other items or Twitch streams
   const entry = { ...target, id: '1', title: 'New episode', body: 'Episode', createdAt: 1, read: false }

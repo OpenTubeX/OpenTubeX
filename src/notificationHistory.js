@@ -164,8 +164,8 @@ export function removeNotificationHistoryEntry(entries, id) {
 // News about something to watch, which the user has seen once it opens.
 const WATCH_KINDS = ['video', 'short', 'live', 'live-reminder']
 
-/** Longer links don't fit the dismissal keys that sync shares, see `normalizeNotificationDismissals`. */
-const MAX_FEED_ITEM_URL_LENGTH = 1900
+/** The longest key of a dismissal that sync shares, see `normalizeNotificationDismissals` */
+const MAX_NOTIFICATION_KEY_LENGTH = 2048
 
 /**
  * Where the notification about a new item of a followed RSS feed, such as a
@@ -175,10 +175,14 @@ const MAX_FEED_ITEM_URL_LENGTH = 1900
  * @returns {{ kind: 'feed-item', path: '/external-media', query: { url: string } } | null}
  */
 export function getFeedItemNotificationTarget(url) {
-  if (typeof url !== 'string' || url.length > MAX_FEED_ITEM_URL_LENGTH) return null
+  if (typeof url !== 'string' || url.length > MAX_NOTIFICATION_KEY_LENGTH) return null
   const parsed = URL.parse(url)
   if (!parsed || !['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) return null
-  return { kind: 'feed-item', path: '/external-media', query: { url: parsed.href } }
+  /** @type {{ kind: 'feed-item', path: '/external-media', query: { url: string } }} */
+  const target = { kind: 'feed-item', path: '/external-media', query: { url: parsed.href } }
+  // Reading or removing the news of longer links couldn't sync, and Android
+  // couldn't leave it out once read elsewhere
+  return /** @type {string} */ (getNotificationKey(target)).length <= MAX_NOTIFICATION_KEY_LENGTH ? target : null
 }
 
 /**
@@ -387,7 +391,7 @@ export function normalizeNotificationDismissals(value) {
   /** @type {Map<string, NotificationDismissal>} */
   const byKey = new Map()
   for (const dismissal of Array.isArray(value?.dismissals) ? value.dismissals : []) {
-    if (typeof dismissal?.key !== 'string' || dismissal.key.length > 2048) continue
+    if (typeof dismissal?.key !== 'string' || dismissal.key.length > MAX_NOTIFICATION_KEY_LENGTH) continue
     const removedAt = Math.max(timestamp(dismissal.removedAt), byKey.get(dismissal.key)?.removedAt ?? 0)
     const at = Math.max(timestamp(dismissal.at), removedAt, byKey.get(dismissal.key)?.at ?? 0)
     if (!at) continue
