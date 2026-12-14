@@ -286,16 +286,46 @@ export function useVideoZoom({
     videoZoomOffset.y = offset.y
   }
 
+  /**
+   * Continues a running pan from the new zoom's framing, so that it doesn't
+   * put back the framing it had before.
+   * @param {number} zoom
+   */
+  function restartVideoZoomPan(zoom) {
+    const pan = videoZoomPanStart
+    finishVideoZoomGestureFrames()
+    Object.assign(pan, {
+      x: videoZoomHoverPoint?.x ?? pan.x,
+      y: videoZoomHoverPoint?.y ?? pan.y,
+      offsetX: videoZoomOffset.x,
+      offsetY: videoZoomOffset.y,
+      ...getVideoZoomPanLimits(zoom),
+      offset: { x: videoZoomOffset.x, y: videoZoomOffset.y },
+    })
+  }
+
   /** @param {number} direction `1` to zoom in, `-1` to zoom out */
   function changeVideoZoom(direction) {
-    // A pan would otherwise put back its own framing when it moves or ends.
-    if (videoZoomPanStart) finishVideoZoomPan()
     const newZoom = stepVideoZoom(videoZoom.value, direction)
 
     if (newZoom !== videoZoom.value) {
-      // The shortcuts zoom into the mouse when it is over the player.
-      if (videoZoomHoverPoint) frameVideoZoomAt(newZoom, videoZoomHoverPoint)
+      // A running pan's framing is on screen, but not yet in the offset.
+      if (videoZoomPanStart) {
+        videoZoomOffset.x = videoZoomPanStart.offset.x
+        videoZoomOffset.y = videoZoomPanStart.offset.y
+      }
+      // The shortcuts zoom into the mouse when it is over the player. A pan
+      // keeps reporting the mouse after it leaves the player.
+      const bounds = videoZoomHoverPoint && container.value?.getBoundingClientRect()
+      if (
+        bounds &&
+        videoZoomHoverPoint.x >= bounds.left && videoZoomHoverPoint.x <= bounds.right &&
+        videoZoomHoverPoint.y >= bounds.top && videoZoomHoverPoint.y <= bounds.bottom
+      ) {
+        frameVideoZoomAt(newZoom, videoZoomHoverPoint)
+      }
       updateVideoZoom(newZoom)
+      if (videoZoomPanStart) restartVideoZoomPan(newZoom)
     }
 
     showValueChange(formatVideoZoom(newZoom), 'magnifying-glass')
@@ -476,6 +506,21 @@ export function useVideoZoom({
   }
 
   /**
+   * How far a pan can move the video at the zoom, in pixels from the center.
+   * @param {number} zoom
+   */
+  function getVideoZoomPanLimits(zoom) {
+    const videoElement = video.value
+    if (!videoElement) return null
+    // `offsetWidth`/`offsetHeight` are the layout size, which the zoom
+    // transform does not change, so this is the overflow the crop hides. A
+    // quarter turn swaps the sides of the layout box on screen.
+    const width = (quarterTurned.value ? videoElement.offsetHeight : videoElement.offsetWidth) * rotationFit.value
+    const height = (quarterTurned.value ? videoElement.offsetWidth : videoElement.offsetHeight) * rotationFit.value
+    return { maxX: width * (zoom - 1) / 2, maxY: height * (zoom - 1) / 2 }
+  }
+
+  /**
    * Starts a pinch once a second finger touches the video, or a pan for a shift-drag.
    * @param {PointerEvent} event
    */
@@ -517,21 +562,15 @@ export function useVideoZoom({
     event.preventDefault()
     event.stopPropagation()
 
-    const videoElement = video.value
-    if (!videoElement) return
-    // `offsetWidth`/`offsetHeight` are the layout size, which the zoom
-    // transform does not change, so this is the overflow the crop hides. A
-    // quarter turn swaps the sides of the layout box on screen.
-    const width = (quarterTurned.value ? videoElement.offsetHeight : videoElement.offsetWidth) * rotationFit.value
-    const height = (quarterTurned.value ? videoElement.offsetWidth : videoElement.offsetHeight) * rotationFit.value
+    const limits = getVideoZoomPanLimits(videoZoom.value)
+    if (!limits) return
     videoZoomPanStart = {
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       offsetX: videoZoomOffset.x,
       offsetY: videoZoomOffset.y,
-      maxX: width * (videoZoom.value - 1) / 2,
-      maxY: height * (videoZoom.value - 1) / 2,
+      ...limits,
       offset: { x: videoZoomOffset.x, y: videoZoomOffset.y },
     }
     videoZoomPanning.value = true
@@ -734,25 +773,19 @@ export function useVideoZoom({
       return false
     }
 
-    finishVideoZoomPan()
-    videoZoomPanReady.value = videoZoomPointerInside && videoZoomPannable.value && event.shiftKey
-
-    return true
-  }
-
-  /** Keeps the framing that a running pan has reached, and ends the pan. */
-  function finishVideoZoomPan() {
-    const { pointerId, offset } = videoZoomPanStart
     // A cancelled pointer has already lost the capture.
-    if (container.value?.hasPointerCapture(pointerId)) {
-      container.value.releasePointerCapture(pointerId)
+    if (container.value?.hasPointerCapture(event.pointerId)) {
+      container.value.releasePointerCapture(event.pointerId)
     }
 
-    videoZoomOffset.x = offset.x
-    videoZoomOffset.y = offset.y
+    videoZoomOffset.x = videoZoomPanStart.offset.x
+    videoZoomOffset.y = videoZoomPanStart.offset.y
     videoZoomPanStart = null
     videoZoomPanning.value = false
     finishVideoZoomGestureFrames()
+    videoZoomPanReady.value = videoZoomPointerInside && videoZoomPannable.value && event.shiftKey
+
+    return true
   }
 
   /**
