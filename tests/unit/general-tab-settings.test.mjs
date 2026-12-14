@@ -22,6 +22,7 @@ for (const [platform, USING_ELECTRON, IS_CAPACITOR] of [
       IS_CAPACITOR,
       tab: 'browsing',
       t: key => key,
+      getLocalizedShortcut: key => key,
       store: { getters: { getTabsEnabled: true }, dispatch: () => {} },
       defaultPageNames: [],
       defaultPageValues: [],

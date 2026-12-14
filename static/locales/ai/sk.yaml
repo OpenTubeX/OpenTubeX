@@ -2889,7 +2889,7 @@ Tooltips:
       Automatický režim prehráva väčšinu videí cez klienta visionOS od YouTube, ktorý sa spúšťa rýchlejšie a podporuje automatickú kvalitu. Živé prenosy a videá, ktoré nedokáže prehrať, používajú SABR.
       Iba SABR vždy používa webového klienta YouTube, ktorý sa spúšťa pomalšie a nemá automatickú kvalitu.
     Title Lines: "Skracuje názvy videí a playlistov v zoznamoch a mriežkach na zvolený počet riadkov s trojbodkou, aby karty pôsobili jednotnejšie. Celý názov zobrazíte prejdením kurzorom."
-    Switch to New Tabs: "„Otvoriť na novej karte“ prepne na novú kartu namiesto toho, aby ju otvorilo na pozadí. Kliknutie stredným tlačidlom na odkaz ho stále otvorí na pozadí."
+    Switch to New Tabs: "„Otvoriť na novej karte“ a {modifier}+kliknutie na odkaz prepnú na novú kartu namiesto toho, aby ju otvorili na pozadí. Kliknutie stredným tlačidlom na odkaz ho stále otvorí na pozadí."
     Close Window With Last Tab: 'Keď je vypnuté, zatvorenie poslednej karty namiesto toho otvorí novú kartu, takže okno zostane otvorené, kým ho nezatvoríte.'
     Preferred Video Codec: |
       Automatický režim uprednostňuje kodeky, ktoré vaše zariadenie dokáže dekódovať hardvérovo.

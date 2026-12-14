@@ -127,13 +127,20 @@ test.describe('unloaded YouTube video tabs', () => {
   })
 })
 
-test('Ctrl or Cmd-clicking an internal link opens it in an active tab', async ({ page }) => {
+test('Ctrl or Cmd-clicking an internal link opens it in a background tab unless new tabs switch', async ({ page }) => {
   const linkLabel = await historyLinkLabel(page)
 
   await linkLabel.click({ modifiers: [shortcutModifier] })
 
   await expect(page.locator(sel.tabs)).toHaveCount(2)
-  await expect(page.locator(sel.tabs).nth(1)).toHaveClass(/active/)
+  await expect(page.locator(sel.tabs).first()).toHaveClass(/active/)
+  await expect(page).toHaveURL(/#\/subscriptions$/)
+
+  await page.evaluate(() => window.$store.dispatch('updateSwitchToNewTabs', true))
+  await linkLabel.click({ modifiers: [shortcutModifier] })
+
+  await expect(page.locator(sel.tabs)).toHaveCount(3)
+  await expect(page.locator(sel.tabs).first()).not.toHaveClass(/active/)
   await expect(page).toHaveURL(/#\/history$/)
 })
 
@@ -241,9 +248,17 @@ test('middle and Ctrl clicks open watched comments in new tabs', async ({ page }
   // The list stays open for more background tabs.
   await expect(entries).toHaveCount(2)
 
+  // Ctrl or Cmd+click opens a background tab too, unless new tabs switch.
   await entries.nth(0).click({ modifiers: [shortcutModifier] })
   await expect(page.locator(sel.tabs)).toHaveCount(3)
-  await expect(page.locator(sel.tabs).nth(2)).toHaveClass(/active/)
+  await expect(page.locator(sel.tabs).first()).toHaveClass(/active/)
+  expect(page.url()).toBe(startUrl)
+  await expect(entries).toHaveCount(2)
+
+  await page.evaluate(() => window.$store.dispatch('updateSwitchToNewTabs', true))
+  await entries.nth(0).click({ modifiers: [shortcutModifier] })
+  await expect(page.locator(sel.tabs)).toHaveCount(4)
+  await expect(page.locator(sel.tabs).first()).not.toHaveClass(/active/)
   await expect(page).toHaveURL(/#\/watch\/aaaaaaaaaaa\?commentId=UgThread0$/)
   await expect(page.locator('.settingsWindow')).toBeHidden()
 })

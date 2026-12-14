@@ -1099,9 +1099,11 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     (process.platform === 'darwin' && event.metaKey))
   const isMiddleClick = event?.type === 'auxclick' && event.button === 1
   const doCreateNewTab = (ctrlOrCmdPressed || isMiddleClick) && !doCreateNewWindow
-  const makeActive = !isMiddleClick
+  // Ctrl/Cmd+Enter switches to the new tab, but clicks open it like links do
+  const background = isMiddleClick || (event?.type === 'click' && store.getters.getOpenNewTabsInBackground)
+  const makeActive = !background
 
-  if (!isMiddleClick) {
+  if (!background) {
     if (phoneLayout.value) {
       searchInput.value?.blur()
       showSearchContainer.value = false

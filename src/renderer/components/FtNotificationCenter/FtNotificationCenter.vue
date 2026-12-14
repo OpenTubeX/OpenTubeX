@@ -231,12 +231,12 @@ function openEntry(entry) {
 }
 
 /**
- * Background tabs from middle clicks leave the list open for more.
+ * Background tabs leave the list open for more.
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
- * @param {MouseEvent} event
+ * @param {boolean} background
  */
-function openedInTab(entry, event) {
-  if (event.type === 'click') button.value?.hideDropdown()
+function openedInTab(entry, background) {
+  if (!background) button.value?.hideDropdown()
   if (!entry.read) notificationHistory.markRead(entry.id)
 }
 

@@ -3737,7 +3737,7 @@ export default defineComponent({
         avatar,
         doCreateNewWindow: event.shiftKey,
         doCreateNewTab: !event.shiftKey,
-        makeActive: !isMiddleClick,
+        makeActive: !isMiddleClick && !this.$store.getters.getOpenNewTabsInBackground,
         lazyLoad: isUnloadedBackgroundTabClick(event),
         morphFrom: event.currentTarget
       })

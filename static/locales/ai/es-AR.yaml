@@ -3336,7 +3336,7 @@ Tooltips:
       Automático reproduce la mayoría de los videos con el cliente visionOS de YouTube, que empieza más rápido y admite la calidad automática. Las transmisiones en vivo y los videos que no puede reproducir usan SABR.
       Solo SABR usa siempre el cliente web de YouTube, que empieza más lento y no tiene calidad automática.
     Title Lines: "Acorta los títulos de videos y listas de reproducción en listas y cuadrículas a la cantidad de líneas elegida con puntos suspensivos, para que las tarjetas sean más uniformes. Pasá el cursor sobre un título para verlo completo."
-    Switch to New Tabs: "«Abrir en una pestaña nueva» cambia a la pestaña nueva en lugar de abrirla en segundo plano. Hacer clic con el botón del medio en un enlace lo sigue abriendo en segundo plano."
+    Switch to New Tabs: "«Abrir en una pestaña nueva» y {modifier}+clic en un enlace cambian a la pestaña nueva en lugar de abrirla en segundo plano. Hacer clic con el botón del medio en un enlace lo sigue abriendo en segundo plano."
     Close Window With Last Tab: 'Si está desactivado, al cerrar la última pestaña se abre una nueva y la ventana queda abierta hasta que la cierres.'
     Preferred Video Codec: |
       El modo automático prefiere los códecs que tu dispositivo puede decodificar por hardware.
@@ -3399,7 +3399,7 @@ Tooltips:
     Proxy Videos Through Invidious: Se conectará a Invidious para obtener videos en lugar de conectar directamente con YouTube.
     Default Media Format: Seleccioná el formato usado para reproducir videos. El formato DASH puede reproducir resoluciones más altas. El formato Legacy está limitado a 360p, pero requiere menos ancho de banda. El formato del audio se limita al reproducir solo audio.
     Use Quick Playback Speed Bar: Muestra una barra rápida de velocidad de reproducción en los controles situados a la derecha del reproductor. Si está activado el guardado manual de la velocidad por canal, la barra también incluye un botón para guardar la velocidad del canal actual.
-    Scroll Playback Rate Over Video Player: Cuando el cursor esté sobre el video, presiona y mantén la tecla Control (Comando en Mac) y desplaza la rueda del mouse hacia arriba o abajo para cambiar la velocidad de reproducción. Presiona y mantén la tecla Control (Comando en Mac) y haz clic izquierdo para volver a la velocidad de reproducción por defecto (1x o la que hayas configurado en ajustes).
+    Scroll Playback Rate Over Video Player: Cuando el cursor esté sobre el video, presiona y mantén la tecla {modifier} y desplaza la rueda del mouse hacia arriba o abajo para cambiar la velocidad de reproducción. Presiona y mantén la tecla {modifier} y haz clic izquierdo para volver a la velocidad de reproducción por defecto (1x o la que hayas configurado en ajustes).
     Skip by Scrolling Over Video Player: Usá la rueda del mouse sobre el reproductor para desplazarte por el video, al estilo de MPV.
     Multiply Seek Interval by Playback Rate: Al activarlo, los intervalos de avance (teclas de flecha y J/L) se multiplican por la velocidad de reproducción actual. Si se desactiva, los intervalos permanecen constantes independientemente de la velocidad.
     Show Playback Rate Adjusted Timestamp: Al activarlo, si la velocidad de reproducción es distinta de 1x, el reproductor muestra entre paréntesis las marcas de tiempo ajustadas a la velocidad después de las normales.

@@ -3439,7 +3439,7 @@ Tooltips:
       Automàtic reprodueix la majoria de vídeos amb el client visionOS de YouTube, que comença més ràpid i admet la qualitat automàtica. Les emissions en directe i els vídeos que no pot reproduir fan servir SABR.
       Només SABR sempre fa servir el client web de YouTube, que comença més lentament i no té qualitat automàtica.
     Title Lines: "Escurça els títols de vídeos i llistes de reproducció de les llistes i quadrícules al nombre de línies triat amb punts suspensius, perquè les targetes siguin més uniformes. Passeu el cursor per sobre d'un títol per veure'l sencer."
-    Switch to New Tabs: "«Obre en una pestanya nova» canvia a la pestanya nova en lloc d’obrir-la en segon pla. Fer clic amb el botó del mig en un enllaç encara l’obre en segon pla."
+    Switch to New Tabs: "«Obre en una pestanya nova» i {modifier}+clic en un enllaç canvien a la pestanya nova en lloc d’obrir-la en segon pla. Fer clic amb el botó del mig en un enllaç encara l’obre en segon pla."
     Close Window With Last Tab: 'Si està desactivat, en tancar l’última pestanya se n’obre una de nova i la finestra continua oberta fins que la tanquis.'
     Preferred Video Codec: |
       El mode automàtic prefereix els còdecs que el dispositiu pot descodificar per maquinari.
@@ -3502,7 +3502,7 @@ Tooltips:
     Proxy Videos Through Invidious: Es connecta a Invidious per servir els vídeos en lloc de connectar-se directament a YouTube.
     Default Media Format: Defineix els formats utilitzats en reproduir un vídeo. Els formats DASH poden reproduir qualitats més altes. Els formats antics estan limitats a 360p com a màxim, però utilitzen menys amplada de banda. Els formats d'àudio només contenen fluxos d'àudio.
     Use Quick Playback Speed Bar: Mostra una barra ràpida de velocitat de reproducció als controls de la dreta del reproductor. Si està activat el desament manual de la velocitat per canal, la barra també inclou el botó per desar la velocitat del canal actual.
-    Scroll Playback Rate Over Video Player: Amb el cursor sobre el vídeo, manteniu premuda la tecla Control (Ordre al Mac) i gireu la roda del ratolí endavant o enrere per controlar la velocitat de reproducció. Manteniu premuda la tecla Control (Ordre al Mac) i feu clic amb el botó esquerre per tornar ràpidament a la velocitat predeterminada (1x, tret que s'hagi canviat a la configuració).
+    Scroll Playback Rate Over Video Player: Amb el cursor sobre el vídeo, manteniu premuda la tecla {modifier} i gireu la roda del ratolí endavant o enrere per controlar la velocitat de reproducció. Manteniu premuda la tecla {modifier} i feu clic amb el botó esquerre per tornar ràpidament a la velocitat predeterminada (1x, tret que s'hagi canviat a la configuració).
     Skip by Scrolling Over Video Player: Utilitzeu la roda de desplaçament per saltar pel vídeo, a l'estil de MPV.
     Multiply Seek Interval by Playback Rate: Si s'activa, els intervals de salt (tecles de fletxa i J/L) es multipliquen per la velocitat de reproducció actual. Si es desactiva, els intervals es mantenen constants independentment de la velocitat.
     Show Playback Rate Adjusted Timestamp: Si s'activa i la velocitat de reproducció és diferent d'1x, el reproductor mostra entre parèntesis les marques de temps ajustades a la velocitat després de les normals.

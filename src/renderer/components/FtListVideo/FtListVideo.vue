@@ -2475,13 +2475,14 @@ async function handleWatchPageLinkClick(event) {
     return
   }
 
-  const opensActiveTab = process.env.IS_ELECTRON &&
+  const opensTab = process.env.IS_ELECTRON &&
     event?.button === 0 &&
     (event.ctrlKey || event.metaKey) &&
     !event.shiftKey &&
     !event.altKey
 
-  if (opensActiveTab) {
+  // Like in browsers, Ctrl/Cmd+click opens a background tab, as middle-click does, unless the user chose to switch to new tabs
+  if (opensTab && !store.getters.getOpenNewTabsInBackground) {
     event.preventDefault()
     requestWatchPageViewTransition(event.currentTarget, {
       isShort: props.data.isShort === true && store.getters.getUseCustomShortsPlayer,
@@ -2497,7 +2498,7 @@ async function handleWatchPageLinkClick(event) {
     return
   }
 
-  if (process.env.IS_ELECTRON && event?.button === 1) {
+  if (process.env.IS_ELECTRON && (event?.button === 1 || opensTab)) {
     event.preventDefault()
 
     try {

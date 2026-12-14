@@ -158,8 +158,10 @@ function open(thread, event) {
   const ctrlOrCmdPressed = process.platform === 'darwin' ? event.metaKey : event.ctrlKey
   const opensElsewhere = opensTabs && ctrlOrCmdPressed && !event.altKey
   const doCreateNewWindow = opensElsewhere && event.shiftKey
-  // A new window leaves this one's settings open.
-  if (!doCreateNewWindow) {
+  const doCreateNewTab = opensElsewhere && !event.shiftKey
+  const makeActive = !doCreateNewTab || !store.getters.getOpenNewTabsInBackground
+  // A new window or background tab leaves this one's settings open.
+  if (!doCreateNewWindow && makeActive) {
     emit('close')
     store.dispatch('hideSettingsWindow')
   }
@@ -167,7 +169,8 @@ function open(thread, event) {
     ...getWatchedCommentTarget(thread),
     title: thread.videoTitle || undefined,
     doCreateNewWindow,
-    doCreateNewTab: opensElsewhere && !event.shiftKey,
+    doCreateNewTab,
+    makeActive,
     morphFrom: event.currentTarget
   })
 }
