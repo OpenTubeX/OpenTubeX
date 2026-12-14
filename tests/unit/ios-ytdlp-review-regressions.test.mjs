@@ -122,6 +122,7 @@ test('iOS does not select an HLS manifest rejected by every probe', async () => 
     },
     getTwitchVodId: () => null,
     parseTwitchChannelLogin: () => null,
+    hasNoVideo: () => false,
     isAudioFormat: () => false,
     isVideoFormat: () => true,
     isExternalProgressiveVideoFormat: () => false,

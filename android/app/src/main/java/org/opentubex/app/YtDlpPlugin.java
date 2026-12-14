@@ -274,7 +274,11 @@ public final class YtDlpPlugin extends Plugin {
                         break;
                     }
                     JSONArray mediaFormats = info.optJSONArray("formats");
-                    if (mediaFormats != null) {
+                    // Like parseYtDlpPlaybackInfo, use the media itself when the extractor lists no formats
+                    JSONObject singleFormat = info.optJSONObject("single_format");
+                    if ((mediaFormats == null || mediaFormats.length() == 0) && singleFormat != null && singleFormat.opt("url") instanceof String) {
+                        requests.put(singleFormat);
+                    } else if (mediaFormats != null) {
                         for (int index = 0; index < mediaFormats.length(); index++) {
                             requests.put(mediaFormats.get(index));
                         }
