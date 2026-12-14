@@ -1,9 +1,10 @@
-import { ref, watch } from 'vue'
+import { onScopeDispose, ref, watch } from 'vue'
 
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { getVideoThumbnailUrl, showToast } from '../helpers/utils'
 import { isHistoryEntryWatched } from '../helpers/history'
+import { flushBeforeDataScopeSwitch, holdDataScope } from '../helpers/dataScopeActions'
 
 const UNDO_TIMEOUT_MS = 5000
 
@@ -119,6 +120,9 @@ export function usePlaylistItemEditing({
       if (orderSave === save) orderSave = null
     })
     orderSave = save
+    // Its request is made once the earlier ones finish, which must still be in
+    // the profile the move was made in.
+    holdDataScope(save)
     return save
   }
 
@@ -271,7 +275,11 @@ export function usePlaylistItemEditing({
    */
   async function removeVideo(videoId, playlistItemId) {
     try {
-      await store.dispatch('removeVideo', { _id: playlistId(), videoId, playlistItemId })
+      const removed = await store.dispatch('removeVideo', { _id: playlistId(), videoId, playlistItemId })
+      if (!removed) {
+        showRemovalFailedToast()
+        return
+      }
       showToast({
         message: t('User Playlists.SinglePlaylistView.Toast.Video has been removed'),
         image: videoThumbnail(videoId),
@@ -291,6 +299,7 @@ export function usePlaylistItemEditing({
   /** @type {AbortController | null} */
   let undoToastAbortController = null
   let removePendingVideosAfterDrag = false
+  let removePendingVideosAfterLoad = false
   /** The playlist the pending removals belong to, which may be left before they run */
   let pendingRemovalPlaylistId = null
   let pendingRemovalTimeout = null
@@ -344,14 +353,22 @@ export function usePlaylistItemEditing({
     }
   }
 
-  /** Saves the pending removals, unless the playlist shown now is loading. */
-  async function removePendingVideos() {
+  /**
+   * Saves the pending removals, or once the playlist shown now has loaded or
+   * the drag has ended.
+   * @param {boolean} [now] also while it loads or a video is dragged
+   */
+  async function removePendingVideos(now = false) {
     const removalPlaylistId = pendingRemovalPlaylistId
-    if (isLoading() && removalPlaylistId === playlistId()) { return }
-    if (isDragging.value) {
+    if (!now && isLoading() && removalPlaylistId === playlistId()) {
+      removePendingVideosAfterLoad = true
+      return
+    }
+    if (!now && isDragging.value) {
       removePendingVideosAfterDrag = true
       return
     }
+    removePendingVideosAfterLoad = false
 
     // Create new non-reactive arrays to avoid Electron erroring about Proxy objects not being clonable
     const playlistItemIds = []
@@ -401,6 +418,13 @@ export function usePlaylistItemEditing({
     removePendingVideosAfterDrag = false
     await removePendingVideos()
   })
+
+  watch(isLoading, loading => {
+    if (!loading && removePendingVideosAfterLoad) removePendingVideos()
+  })
+
+  // Removals that can still be undone belong to the profile they were made in.
+  onScopeDispose(flushBeforeDataScopeSwitch(() => removePendingVideos(true)))
 
   return {
     isSavingOrder,

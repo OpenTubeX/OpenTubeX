@@ -4,6 +4,8 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { ref, watch } from 'vue'
 
+import { flushBeforeDataScopeSwitch, holdDataScope, settleScopedActions } from '../../src/renderer/helpers/dataScopeActions.js'
+
 const source = readFileSync(new URL('../../src/renderer/composables/usePlaylistItemEditing.js', import.meta.url), 'utf8')
   .replace(/^import .+\n/gm, '').replace(/^export /gm, '')
 
@@ -12,27 +14,39 @@ const settle = async () => { for (let tick = 0; tick < 10; tick++) await Promise
 
 const video = id => ({ videoId: `video-${id}`, playlistItemId: id })
 
-function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed = false } = {}) {
+function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed = false, loading = false, removed = true } = {}) {
   const saves = []
+  const removals = []
   const toasts = []
+  const timers = []
   let reloads = 0
   const items = ref(ids.map(video))
+  const isLoading = ref(loading)
   const store = {
     getters: {},
     dispatch(action, payload) {
-      assert.equal(action, 'reorderPlaylistVideos')
-      return new Promise(resolve => saves.push({ playlistItemIds: payload.playlistItemIds, resolve }))
+      if (action === 'reorderPlaylistVideos') {
+        return new Promise(resolve => saves.push({ playlistItemIds: payload.playlistItemIds, resolve }))
+      }
+      removals.push(JSON.parse(JSON.stringify({ action, ...payload })))
+      return Promise.resolve(action === 'removeVideo' ? removed : undefined)
     },
   }
   const editing = vm.runInNewContext(`${source}\nusePlaylistItemEditing(options)`, {
     ref,
     watch,
+    onScopeDispose() {},
+    holdDataScope,
+    flushBeforeDataScopeSwitch,
     store,
     i18n: { global: { t: key => key } },
     showToast: toast => toasts.push(toast.message),
     getVideoThumbnailUrl: () => '',
     isHistoryEntryWatched: () => false,
     console: { error() {} },
+    setTimeout: callback => timers.push(callback),
+    clearTimeout() {},
+    AbortController,
     Promise,
     Map,
     Set,
@@ -42,14 +56,21 @@ function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed
       shownItems: () => shown == null ? items.value : items.value.filter(item => shown.includes(item.playlistItemId)),
       toSavedOrder: entries => reversed ? entries.toReversed() : entries,
       reload: () => { reloads++ },
+      isLoading: () => isLoading.value,
     },
   })
   return {
     editing,
     saves,
+    removals,
     toasts,
+    isLoading,
     shownIds: () => items.value.map(item => item.playlistItemId),
     reloads: () => reloads,
+    async expireUndo() {
+      timers.shift()()
+      await settle()
+    },
     async finishSave(saved = true) {
       const save = saves.find(save => !save.finished)
       save.finished = true
@@ -96,5 +117,42 @@ test('moves up and down past hidden videos and saves a reversed playlist in its 
   // The hidden b keeps its place.
   assert.deepEqual(harness.shownIds(), ['c', 'b', 'a', 'd', 'e'])
   await settle()
-  assert.deepEqual(harness.saves[0].playlistItemIds, ['e', 'd', 'a', 'b', 'c'])
+  assert.deepEqual(harness.saves[0].playlistItemIds, ['e', 'd', 'a', 'b', 'c'])  // Profile switches wait for every queued save
+  await harness.finishSave()
+})
+
+test('removes videos whose undo expired while the playlist loaded once it has loaded', async () => {
+  const harness = createHarness({ loading: true })
+  harness.editing.removeVideoWithUndo('video-b', 'b')
+  await harness.expireUndo()
+  assert.deepEqual(harness.removals, [])
+  harness.isLoading.value = false
+  await settle()
+  assert.deepEqual(harness.removals, [{ action: 'removeVideos', _id: 'playlist', playlistItemIds: ['b'], videoIds: ['video-b'] }])
+  assert.equal(harness.editing.toBeDeletedPlaylistItemIds.value.length, 0)
+})
+
+test('reports a removal that failed to save', async () => {
+  const harness = createHarness({ removed: false })
+  await harness.editing.removeVideo('video-b', 'b')
+  assert.deepEqual(harness.toasts, ['User Playlists.SinglePlaylistView.Toast.There was a problem with removing this video'])
+})
+
+test('saves queued moves and removals in the profile they were made in before switching profiles', async () => {
+  const harness = createHarness()
+  harness.editing.moveVideoToTheTop('video-c', 'c')
+  harness.editing.moveVideoToTheTop('video-e', 'e')
+  harness.editing.removeVideoWithUndo('video-b', 'b')
+  let switched = false
+  const switching = settleScopedActions(() => { switched = true })
+  // The removal would otherwise wait for its undo toast, after the switch.
+  assert.deepEqual(harness.removals.map(removal => removal.playlistItemIds), [['b']])
+  await settle()
+  await harness.finishSave()
+  // The next save starts before the switch, so it reaches the playlist it was made in.
+  assert.equal(harness.saves.length, 2)
+  assert.equal(switched, false)
+  await harness.finishSave()
+  await switching
+  assert.equal(switched, true)
 })
