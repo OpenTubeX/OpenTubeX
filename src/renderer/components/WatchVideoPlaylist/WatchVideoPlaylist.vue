@@ -332,7 +332,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
-import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
+import { useGridReorder } from '../../composables/useGridReorder'
 import { removeWatchedVideos, usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 import { isRendered } from '../../helpers/rendered'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
@@ -654,9 +654,7 @@ const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useG
   itemSelector: '[data-playlist-drag-item]',
   handleSelector: '.videoIndexArea',
   getId: item => item.dataset.playlistItemId,
-  commit: (playlistItemId, order) => {
-    moveVideoToIndex(playlistItemId, droppedIndex(playlistItems.value.map(item => item.playlistItemId), playlistItemId, order))
-  }
+  commit: (playlistItemId, order) => moveDroppedVideo(playlistItemId, order)
 })
 
 const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
@@ -667,7 +665,7 @@ const {
   moveVideoDown,
   moveVideoToTheTop,
   moveVideoToTheBottom,
-  moveVideoToIndex,
+  moveDroppedVideo,
   removeVideo,
 } = usePlaylistItemEditing({
   playlistId: () => props.playlistId,

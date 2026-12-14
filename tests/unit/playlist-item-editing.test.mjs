@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { ref, watch } from 'vue'
 
-import { applyEntryOrder } from '../../src/orderedItems.js'
+import { applyEntryOrder, droppedIndex } from '../../src/orderedItems.js'
 import { flushBeforeDataScopeSwitch, holdDataScope, scopedActions, settleScopedActions } from '../../src/renderer/helpers/dataScopeActions.js'
 
 const source = readFileSync(new URL('../../src/renderer/composables/usePlaylistItemEditing.js', import.meta.url), 'utf8')
@@ -51,6 +51,7 @@ function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed
     holdDataScope,
     flushBeforeDataScopeSwitch,
     applyEntryOrder,
+    droppedIndex,
     store,
     i18n: { global: { t: key => key } },
     showToast: toast => toasts.push(toast.message),
@@ -113,7 +114,7 @@ test('saves quick moves one after another and keeps showing the latest order unt
   assert.equal(harness.saves.length, 2)
   assert.deepEqual(harness.saves[1].playlistItemIds, ['e', 'c', 'a', 'b', 'd'])
 
-  harness.editing.moveVideoToIndex('d', 1)
+  harness.editing.moveDroppedVideo('d', ['e', 'd', 'c', 'a', 'b'])
   await harness.finishSave()
   assert.equal(harness.reloads(), 0)
   assert.deepEqual(harness.saves[2].playlistItemIds, ['e', 'd', 'c', 'a', 'b'])
@@ -133,6 +134,16 @@ test('moves up and down past hidden videos and saves a reversed playlist in its 
   await settle()
   assert.deepEqual(harness.saves[0].playlistItemIds, ['e', 'd', 'a', 'b', 'c'])
   // Profile switches wait for every queued save
+  await harness.finishSave()
+})
+
+test('drops a video among the shown ones, keeping the places of the others', async () => {
+  // b can still be restored with undo
+  const harness = createHarness({ ids: ['a', 'b', 'c', 'd'], shown: ['a', 'c', 'd'] })
+  harness.editing.moveDroppedVideo('d', ['d', 'a', 'c'])
+  assert.deepEqual(harness.shownIds(), ['d', 'b', 'a', 'c'])
+  await settle()
+  assert.deepEqual(Array.from(harness.saves[0].playlistItemIds), ['d', 'b', 'a', 'c'])
   await harness.finishSave()
 })
 

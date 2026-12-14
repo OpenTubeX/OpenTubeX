@@ -5,7 +5,7 @@ import i18n from '../i18n/index'
 import { getVideoThumbnailUrl, showToast } from '../helpers/utils'
 import { isHistoryEntryWatched } from '../helpers/history'
 import { flushBeforeDataScopeSwitch, holdDataScope } from '../helpers/dataScopeActions'
-import { applyEntryOrder } from '../../orderedItems'
+import { applyEntryOrder, droppedIndex } from '../../orderedItems'
 
 const UNDO_TIMEOUT_MS = 5000
 
@@ -264,14 +264,19 @@ export function usePlaylistItemEditing({
   }
 
   /**
-   * Moves a video to a position among every loaded entry, such as where it was dropped.
+   * Moves a video to where it was dropped among the videos shown. Entries that
+   * are not shown, such as removals that can still be undone, keep their places.
    * @param {string} playlistItemId
-   * @param {number} targetIndex
+   * @param {string[]} order the shown videos' new order, as rendered
    */
-  function moveVideoToIndex(playlistItemId, targetIndex) {
-    const index = items.value.findIndex(video => video.playlistItemId === playlistItemId)
-    if (index === -1 || targetIndex === index || targetIndex < 0 || targetIndex >= items.value.length) return
-    moveEntry(index, targetIndex)
+  function moveDroppedVideo(playlistItemId, order) {
+    const shown = shownItems().slice()
+    const ids = shown.map(video => video.playlistItemId)
+    const from = ids.indexOf(playlistItemId)
+    const index = droppedIndex(ids, playlistItemId, order)
+    if (from === -1 || index === -1 || from === index) return
+    shown.splice(index, 0, ...shown.splice(from, 1))
+    showAndSaveOrder(applyEntryOrder(items.value, shown.map(video => video.playlistItemId)))
   }
 
   /**
@@ -439,7 +444,7 @@ export function usePlaylistItemEditing({
     moveVideoDown,
     moveVideoToTheTop,
     moveVideoToTheBottom,
-    moveVideoToIndex,
+    moveDroppedVideo,
     removeVideo,
     toBeDeletedPlaylistItemIds,
     pendingDeletionRemovalInProgress,

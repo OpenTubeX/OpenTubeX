@@ -360,7 +360,7 @@ import { MOBILE_WIDTH_THRESHOLD, PLAYLIST_HEIGHT_COMPACT_THRESHOLD, PLAYLIST_PRE
 import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { keepTabLoaded } from '../../tabs/TabResidency'
 import { useTabToast } from '../../composables/useTabToast'
-import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
+import { useGridReorder } from '../../composables/useGridReorder'
 import { usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 
 provide(thumbnailSizeSettingKey, 'playlistThumbnailSize')
@@ -462,7 +462,8 @@ const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useG
   itemSelector: '[data-playlist-drag-item]',
   handleSelector: '.grabBar:not(.grabBarDisabled), .videoIndexArea',
   getId: item => item.dataset.playlistItemId,
-  commit: moveDraggedVideo
+  // The grid leaves out videos hidden by preferences or removed with undo, which keep their places.
+  commit: (playlistItemId, order) => moveDroppedVideo(playlistItemId, order)
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -474,7 +475,7 @@ const {
   moveVideoDown,
   moveVideoToTheTop,
   moveVideoToTheBottom,
-  moveVideoToIndex,
+  moveDroppedVideo,
   toBeDeletedPlaylistItemIds,
   pendingDeletionRemovalInProgress,
   removeVideoWithUndo: removeVideoFromPlaylist,
@@ -1720,15 +1721,6 @@ const canMoveVideos = computed(() => {
 const videoDraggingPossible = computed(() => {
   return canMoveVideos.value && shownPlaylistItems.value.length >= 2
 })
-
-/**
- * @param {string} playlistItemId
- * @param {string[]} order
- */
-function moveDraggedVideo(playlistItemId, order) {
-  // The grid leaves out videos hidden by preferences or removed with undo, which keep their places.
-  moveVideoToIndex(playlistItemId, droppedIndex(playlistItems.value.map(video => video.playlistItemId), playlistItemId, order))
-}
 
 function updatePageTitle() {
   const playlistTitle_ = playlistTitle.value
