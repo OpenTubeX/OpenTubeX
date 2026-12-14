@@ -3762,6 +3762,40 @@ Twitch Chat:
   Sent In: "Sendt i chatten til {name}"
   Message Deleted: "Melding slettet av en moderator"
   Chat Cleared: "En moderator har tømt chatten."
+  Notices:
+    Subscribed: "{name} abonnerte på nivå {tier}."
+    Subscribed With Prime: "{name} abonnerte med Prime."
+    Subscription Months: "Har abonnert i {count} måneder."
+    Gifted Subscription: "{name} ga et abonnement på nivå {tier} til {recipient}."
+    Gifting Subscriptions: "{name} gir bort {count} abonnement på nivå {tier} til fellesskapet. | {name} gir bort {count} abonnementer på nivå {tier} til fellesskapet."
+    Raid: "{name} raider med {count} seer. | {name} raider med {count} seere."
+    New Chatter: "{name} er ny her. Si hei!"
+    Watch Streak: "{name} har sett {count} sending på rad. | {name} har sett {count} sendinger på rad."
+    Bits Badge: "{name} har fått et nytt {count} Bits-merke!"
+    Announcement: "Kunngjøring"
+    Anonymous Gifter: "En anonym seer"
+    Timed Out: "{name} fikk timeout i {duration}."
+    Banned: "{name} ble utestengt."
+  First Message: "Første melding"
+  Highlighted Message: "Uthevet melding"
+  Redeemed Reward: "Løste inn {reward}"
+  Redeemed A Reward: "Løste inn en belønning"
+  Close User Card: "Lukk profil"
+  Account Created: "Konto opprettet {date}"
+  Following Since: "Følger siden {date}"
+  Subscribed Months: "Abonnert i {count} måned | Abonnert i {count} måneder"
+  Mention: "Nevn"
+  Open Channel: "Åpne kanal"
+  Messages In This Chat: "Meldinger i denne chatten"
+  No Messages In This Chat: "{name} har ikke skrevet i denne chatten siden du åpnet den."
+  Emote Suggestions: "Forslag til emotes"
+  Command Suggestions: "Forslag til kommandoer"
+  Commands:
+    Me: "Send meldingen i fargen til navnet ditt"
+    Color: "Endre fargen på navnet ditt, for eksempel /color HotPink eller /color #1E90FF"
+  Color Changed: "Navnet ditt har nå fargen {color}."
+  Color Failed: "Kunne ikke endre fargen på navnet ditt: {error}"
+  Characters Left: "{count} tegn igjen | {count} tegn igjen"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes
@@ -3769,6 +3803,7 @@ Emote Picker:
   Subscriber Emote: "{name}, for abonnenter på nivå {tier}"
   Follower Emote: "{name}, for følgere"
   Search Results: 'Søkeresultater'
+  Frequently Used: "Ofte brukt"
 Hashtag:
   Load Error: Videoene med denne emneknaggen kunne ikke lastes inn.
 Date Picker:

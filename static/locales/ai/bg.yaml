@@ -3781,6 +3781,40 @@ Twitch Chat:
   Sent In: "Изпратено в чата на {name}"
   Message Deleted: "Съобщението е изтрито от модератор"
   Chat Cleared: "Модератор изчисти чата."
+  Notices:
+    Subscribed: '{name} се абонира на ниво {tier}.'
+    Subscribed With Prime: '{name} се абонира с Prime.'
+    Subscription Months: 'Абонамент от {count} месеца.'
+    Gifted Subscription: '{name} подари абонамент от ниво {tier} на {recipient}.'
+    Gifting Subscriptions: '{name} подарява {count} абонамент от ниво {tier} на общността. | {name} подарява {count} абонамента от ниво {tier} на общността.'
+    Raid: '{name} прави рейд с {count} зрител. | {name} прави рейд с {count} зрители.'
+    New Chatter: '{name} е тук за първи път. Поздравете!'
+    Watch Streak: '{name} изгледа {count} излъчване подред. | {name} изгледа {count} излъчвания подред.'
+    Bits Badge: '{name} получи нова значка за {count} Bits!'
+    Announcement: 'Съобщение'
+    Anonymous Gifter: 'Анонимен зрител'
+    Timed Out: '{name} получи таймаут за {duration}.'
+    Banned: '{name} беше блокиран.'
+  First Message: 'Първо съобщение'
+  Highlighted Message: 'Акцентирано съобщение'
+  Redeemed Reward: 'Осребрено: {reward}'
+  Redeemed A Reward: 'Осребрена награда'
+  Close User Card: 'Затваряне на профила'
+  Account Created: 'Профилът е създаден на {date}'
+  Following Since: 'Следва от {date}'
+  Subscribed Months: 'Абонамент от {count} месец | Абонамент от {count} месеца'
+  Mention: 'Споменаване'
+  Open Channel: 'Отваряне на канала'
+  Messages In This Chat: 'Съобщения в този чат'
+  No Messages In This Chat: '{name} не е писал в този чат, откакто сте го отворили.'
+  Emote Suggestions: 'Предложения за емоути'
+  Command Suggestions: 'Предложения за команди'
+  Commands:
+    Me: 'Изпращане на съобщението в цвета на името ви'
+    Color: 'Промяна на цвета на името ви, например /color HotPink или /color #1E90FF'
+  Color Changed: 'Цветът на името ви вече е {color}.'
+  Color Failed: 'Цветът на името ви не можа да бъде променен: {error}'
+  Characters Left: 'Остава {count} знак | Остават {count} знака'
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Търсене на емоути
@@ -3788,6 +3822,7 @@ Emote Picker:
   Subscriber Emote: "{name}, за абонати от ниво {tier}"
   Follower Emote: "{name}, за последователи"
   Search Results: 'Резултати от търсенето'
+  Frequently Used: 'Често използвани'
 Hashtag:
   Load Error: Видеоклиповете с този хаштаг не можаха да бъдат заредени.
 Date Picker:

@@ -16,9 +16,25 @@
   overflow-wrap: break-word;
 }
 
-.channelName {
-  color: var(--tertiary-text-color);
+/* Names open the card of the viewer they name, so they are buttons that look like text. */
+.chatName,
+.chatMentionPart {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-weight: bold;
+  cursor: pointer;
+  text-align: start;
+}
+
+.chatName:is(:hover, :focus-visible),
+.chatMentionPart:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.channelName {
   /* stylelint-disable-next-line liberty/use-logical-spec */
   padding-right: 5px;
 }
@@ -188,4 +204,103 @@
 
 .chatReplyParentText.deleted {
   font-style: italic;
+}
+
+/* Like on Twitch, `/me` messages show in the color of the name. */
+.chatMessage.action {
+  font-style: italic;
+}
+
+.chatLink {
+  color: var(--accent-color);
+  overflow-wrap: anywhere;
+}
+
+.chatCheer {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* Like the emotes, cheermotes reach into the spacing between lines. */
+.chatCheerImage {
+  block-size: 28px;
+  inline-size: auto;
+  margin-block: -6px;
+  vertical-align: middle;
+}
+
+/* The emote that a viewer made bigger with Bits */
+.chatEmote.giant .chatEmoteImage {
+  block-size: 112px;
+}
+
+/* Like on Twitch, events, announcements, and highlighted messages have a bar on their side. */
+.comment.accented {
+  margin-block: 4px;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-inline-start: 3px solid var(--chat-accent);
+  border-radius: var(--shape-corner-extra-small);
+  background-color: color-mix(in srgb, var(--chat-accent) 12%, transparent);
+}
+
+.comment.accent-primary,
+.comment.highlighted {
+  --chat-accent: var(--accent-color);
+}
+
+.comment.accent-blue {
+  --chat-accent: #00a8e8;
+}
+
+.comment.accent-green {
+  --chat-accent: #00b36b;
+}
+
+.comment.accent-orange {
+  --chat-accent: #f08c00;
+}
+
+.comment.accent-purple {
+  --chat-accent: #9146ff;
+}
+
+/* Moderators' timeouts and bans are quieter than the events viewers celebrate. */
+.comment.accent-muted {
+  padding-block: 0;
+  border: 0;
+  background: none;
+}
+
+.chatNotice,
+.chatLabel {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin-block: 5px 2px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chatNotice {
+  font-weight: 600;
+}
+
+.accent-muted .chatNotice {
+  color: var(--secondary-text-color);
+  font-style: italic;
+  font-weight: normal;
+}
+
+.chatLabel {
+  color: var(--secondary-text-color);
+  font-size: 11px;
+}
+
+.chatNoticeIcon {
+  flex: none;
+}
+
+.chatNoticeText {
+  min-inline-size: 0;
 }

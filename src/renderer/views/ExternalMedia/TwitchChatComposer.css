@@ -54,10 +54,12 @@
   overflow-wrap: anywhere;
 }
 
-/* The field draws the focus ring around the icon and the button too. */
+/* The field draws the focus ring around the icon and the button too,
+   instead of the global keyboard-focus box. */
 /* stylelint-disable-next-line a11y/no-outline-none */
 .twitchComposerEditor:focus {
   outline: none;
+  box-shadow: none;
 }
 
 .twitchComposerPlaceholder {

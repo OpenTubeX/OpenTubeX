@@ -1,8 +1,42 @@
 <template>
   <div
     class="comment"
-    :class="{ mention: item.mention, deleted: item.deleted }"
+    :class="[{ mention: item.mention, deleted: item.deleted, highlighted: item.highlighted, accented: Boolean(item.accent) || item.highlighted }, item.accent ? `accent-${item.accent}` : null]"
   >
+    <!-- Like on Twitch, subscriptions, raids, and other events say what happened above what the viewer added. -->
+    <p
+      v-if="item.notice"
+      class="chatNotice"
+    >
+      <span
+        v-if="item.timestamp && !item.showContent"
+        class="liveChatTimestamp"
+      >{{ item.timestamp }}</span>
+      <FtIcon
+        class="chatNoticeIcon"
+        :icon="['fas', item.notice.icon]"
+        aria-hidden="true"
+      />
+      <span class="chatNoticeText">{{ item.notice.before }}<button
+        v-if="item.notice.target"
+        type="button"
+        class="chatName"
+        :style="{ color: item.notice.target.color }"
+        dir="auto"
+        @click="openUser(item.notice.target, $event)"
+      >{{ item.notice.target.name }}</button>{{ item.notice.after }}</span>
+    </p>
+    <p
+      v-if="item.label"
+      class="chatLabel"
+    >
+      <FtIcon
+        class="chatNoticeIcon"
+        :icon="['fas', item.label.icon]"
+        aria-hidden="true"
+      />
+      {{ item.label.text }}
+    </p>
     <!-- Like on Twitch, a reply shows the message it answers, which opens their
          thread. In the thread, only the replies to other replies show it. -->
     <component
@@ -25,7 +59,10 @@
         :class="{ deleted: item.message.reply.deleted }"
       >{{ item.message.reply.deleted ? t('Twitch Chat.Message Deleted') : item.message.reply.text }}</bdi>
     </component>
-    <p class="chatContent">
+    <p
+      v-if="item.showContent"
+      class="chatContent"
+    >
       <span
         v-if="item.timestamp"
         class="liveChatTimestamp"
@@ -51,11 +88,16 @@
         referrerpolicy="no-referrer"
         decoding="async"
       >
-      <span
-        class="channelName"
-        :style="item.nameStyle"
+      <!-- The name opens the card of who wrote it. Spaces around it would show underlined. -->
+      <!-- eslint-disable vue/multiline-html-element-content-newline -->
+      <button
+        type="button"
+        class="chatName channelName"
+        :style="{ color: item.nameColor }"
         dir="auto"
-      >{{ item.message.name }}</span>
+        @click="openUser({ login: item.message.login, name: item.message.name, color: item.nameColor }, $event)"
+      >{{ item.message.name }}</button>
+      <!-- eslint-enable vue/multiline-html-element-content-newline -->
       <button
         v-if="item.deleted && !revealed"
         type="button"
@@ -68,16 +110,21 @@
       <bdi
         v-else-if="item.parts === null"
         class="chatMessage"
+        :class="{ action: item.action }"
+        :style="item.action ? { color: item.nameColor } : null"
       >{{ item.text }}</bdi>
       <bdi
         v-else
         class="chatMessage"
+        :class="{ action: item.action }"
+        :style="item.action ? { color: item.nameColor } : null"
       ><template
         v-for="(part, index) in item.parts"
         :key="index"
       ><span
         v-if="part.type === 'emote'"
         class="chatEmote"
+        :class="{ giant: part.giant }"
         :title="part.title"
       ><img
         v-for="(emote, layer) in part.layers"
@@ -88,7 +135,31 @@
         :alt="emote.name"
         referrerpolicy="no-referrer"
         decoding="async"
-      ></span><template v-else>{{ part.text }}</template></template></bdi>
+      ></span><a
+        v-else-if="part.type === 'link'"
+        class="chatLink"
+        :href="part.href"
+        target="_blank"
+        rel="noopener noreferrer"
+      >{{ part.text }}</a><button
+        v-else-if="part.type === 'mention'"
+        type="button"
+        class="chatMentionPart"
+        @click="openUser({ login: part.login, name: part.text.slice(1), color: '' }, $event)"
+      >{{ part.text }}</button><span
+        v-else-if="part.type === 'cheer'"
+        class="chatCheer"
+        :style="{ color: part.color }"
+        :title="part.text"
+      ><img
+        v-if="part.image"
+        class="chatCheerImage"
+        :src="part.image.src"
+        :srcset="part.image.srcset"
+        :alt="part.text"
+        referrerpolicy="no-referrer"
+        decoding="async"
+      >{{ part.image ? part.bits : part.text }}</span><template v-else>{{ part.text }}</template></template></bdi>
     </p>
     <button
       v-if="canReply"
@@ -118,10 +189,18 @@ defineProps({
   /** The thread that shows the message, null in the chat */
   threadId: { type: String, default: null }
 })
-const emit = defineEmits(['reply', 'open-thread'])
+const emit = defineEmits(['reply', 'open-thread', 'open-user'])
 const { t } = useI18n()
 /** A deleted message shows what it said once clicked. */
 const revealed = ref(false)
+
+/**
+ * @param {{ login: string, name: string, color: string }} user
+ * @param {MouseEvent} event
+ */
+function openUser(user, event) {
+  if (user.login) emit('open-user', user, event.currentTarget)
+}
 </script>
 
 <style scoped src="./TwitchChatMessage.css" />

@@ -3758,6 +3758,40 @@ Twitch Chat:
   Sent In: "Skickat i {name}s chatt"
   Message Deleted: "Meddelandet raderades av en moderator"
   Chat Cleared: "En moderator har rensat chatten."
+  Notices:
+    Subscribed: '{name} prenumererar på nivå {tier}.'
+    Subscribed With Prime: '{name} prenumererar med Prime.'
+    Subscription Months: 'Har prenumererat i {count} månader.'
+    Gifted Subscription: '{name} gav bort en prenumeration på nivå {tier} till {recipient}.'
+    Gifting Subscriptions: '{name} ger bort {count} prenumeration på nivå {tier} till communityn. | {name} ger bort {count} prenumerationer på nivå {tier} till communityn.'
+    Raid: '{name} gör en räd med {count} tittare. | {name} gör en räd med {count} tittare.'
+    New Chatter: '{name} är ny här. Säg hej!'
+    Watch Streak: '{name} har tittat på {count} stream i rad. | {name} har tittat på {count} streamar i rad.'
+    Bits Badge: '{name} fick ett nytt märke för {count} Bits!'
+    Announcement: 'Meddelande'
+    Anonymous Gifter: 'En anonym tittare'
+    Timed Out: '{name} fick timeout i {duration}.'
+    Banned: '{name} blev bannlyst.'
+  First Message: 'Första meddelandet'
+  Highlighted Message: 'Markerat meddelande'
+  Redeemed Reward: 'Löste in {reward}'
+  Redeemed A Reward: 'Löste in en belöning'
+  Close User Card: 'Stäng profil'
+  Account Created: 'Kontot skapades {date}'
+  Following Since: 'Följer sedan {date}'
+  Subscribed Months: 'Har prenumererat i {count} månad | Har prenumererat i {count} månader'
+  Mention: 'Nämn'
+  Open Channel: 'Öppna kanal'
+  Messages In This Chat: 'Meddelanden i den här chatten'
+  No Messages In This Chat: '{name} har inte skrivit i den här chatten sedan du öppnade den.'
+  Emote Suggestions: 'Förslag på emotes'
+  Command Suggestions: 'Förslag på kommandon'
+  Commands:
+    Me: 'Skicka meddelandet i samma färg som ditt namn'
+    Color: 'Ändra färgen på ditt namn, till exempel /color HotPink eller /color #1E90FF'
+  Color Changed: 'Ditt namn har nu färgen {color}.'
+  Color Failed: 'Det gick inte att ändra färgen på ditt namn: {error}'
+  Characters Left: '{count} tecken kvar | {count} tecken kvar'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes
@@ -3765,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}, för prenumeranter på nivå {tier}"
   Follower Emote: "{name}, för följare"
   Search Results: 'Sökresultat'
+  Frequently Used: 'Ofta använda'
 Hashtag:
   Load Error: Videorna med den här hashtaggen kunde inte läsas in.
 Date Picker:

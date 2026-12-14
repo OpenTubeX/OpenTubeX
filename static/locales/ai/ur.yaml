@@ -3829,6 +3829,40 @@ Twitch Chat:
   Sent In: "{name} کی چیٹ میں بھیجا گیا"
   Message Deleted: "پیغام ایک ماڈریٹر نے حذف کیا"
   Chat Cleared: "ایک ماڈریٹر نے چیٹ صاف کر دی۔"
+  Notices:
+    Subscribed: '{name} نے درجہ {tier} پر سبسکرائب کیا۔'
+    Subscribed With Prime: '{name} نے Prime کے ساتھ سبسکرائب کیا۔'
+    Subscription Months: 'وہ {count} مہینوں سے سبسکرائبر ہیں۔'
+    Gifted Subscription: '{name} نے {recipient} کو درجہ {tier} کی سبسکرپشن تحفے میں دی۔'
+    Gifting Subscriptions: '{name} کمیونٹی کو درجہ {tier} کی {count} سبسکرپشن تحفے میں دے رہے ہیں۔ | {name} کمیونٹی کو درجہ {tier} کی {count} سبسکرپشنز تحفے میں دے رہے ہیں۔'
+    Raid: '{name} {count} ناظر کے ساتھ ریڈ کر رہے ہیں۔ | {name} {count} ناظرین کے ساتھ ریڈ کر رہے ہیں۔'
+    New Chatter: '{name} یہاں نئے ہیں۔ ہیلو کہیں!'
+    Watch Streak: '{name} نے لگاتار {count} اسٹریم دیکھی۔ | {name} نے لگاتار {count} اسٹریمز دیکھیں۔'
+    Bits Badge: '{name} نے {count} Bits کا نیا بیج حاصل کیا!'
+    Announcement: 'اعلان'
+    Anonymous Gifter: 'ایک گمنام ناظر'
+    Timed Out: '{name} کو {duration} کے لیے ٹائم آؤٹ کیا گیا۔'
+    Banned: '{name} پر پابندی لگا دی گئی۔'
+  First Message: 'پہلا پیغام'
+  Highlighted Message: 'نمایاں پیغام'
+  Redeemed Reward: '{reward} حاصل کیا'
+  Redeemed A Reward: 'ایک انعام حاصل کیا'
+  Close User Card: 'پروفائل بند کریں'
+  Account Created: 'اکاؤنٹ {date} کو بنایا گیا'
+  Following Since: '{date} سے فالو کر رہے ہیں'
+  Subscribed Months: '{count} مہینے سے سبسکرائبر | {count} مہینوں سے سبسکرائبر'
+  Mention: 'ذکر کریں'
+  Open Channel: 'چینل کھولیں'
+  Messages In This Chat: 'اس چیٹ میں پیغامات'
+  No Messages In This Chat: 'آپ کے یہ چیٹ کھولنے کے بعد سے {name} نے یہاں کچھ نہیں لکھا۔'
+  Emote Suggestions: 'ایموٹ کی تجاویز'
+  Command Suggestions: 'کمانڈ کی تجاویز'
+  Commands:
+    Me: 'اپنا پیغام اپنے نام کے رنگ میں بھیجیں'
+    Color: 'اپنے نام کا رنگ تبدیل کریں، مثلاً /color HotPink یا /color #1E90FF'
+  Color Changed: 'آپ کے نام کا رنگ اب {color} ہے۔'
+  Color Failed: 'آپ کے نام کا رنگ تبدیل نہیں ہو سکا: {error}'
+  Characters Left: '{count} حرف باقی | {count} حروف باقی'
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں
@@ -3836,6 +3870,7 @@ Emote Picker:
   Subscriber Emote: "{name}، درجہ {tier} کے سبسکرائبرز کے لیے"
   Follower Emote: "{name}، فالوورز کے لیے"
   Search Results: 'تلاش کے نتائج'
+  Frequently Used: 'اکثر استعمال شدہ'
 Hashtag:
   Load Error: اس ہیش ٹیگ کی ویڈیوز لوڈ نہیں ہو سکیں۔
 Date Picker:

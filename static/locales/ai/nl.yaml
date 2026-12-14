@@ -3831,6 +3831,40 @@ Twitch Chat:
   Sent In: "Verzonden in de chat van {name}"
   Message Deleted: "Bericht verwijderd door een moderator"
   Chat Cleared: "Een moderator heeft de chat gewist."
+  Notices:
+    Subscribed: "{name} heeft een abonnement van niveau {tier} genomen."
+    Subscribed With Prime: "{name} heeft zich met Prime geabonneerd."
+    Subscription Months: "Al {count} maanden geabonneerd."
+    Gifted Subscription: "{name} heeft {recipient} een abonnement van niveau {tier} cadeau gedaan."
+    Gifting Subscriptions: "{name} geeft {count} abonnement van niveau {tier} weg aan de community. | {name} geeft {count} abonnementen van niveau {tier} weg aan de community."
+    Raid: "{name} raidt met {count} kijker. | {name} raidt met {count} kijkers."
+    New Chatter: "{name} is hier nieuw. Zeg hallo!"
+    Watch Streak: "{name} heeft {count} stream op rij gekeken. | {name} heeft {count} streams op rij gekeken."
+    Bits Badge: "{name} heeft een nieuwe badge voor {count} Bits verdiend!"
+    Announcement: "Aankondiging"
+    Anonymous Gifter: "Een anonieme kijker"
+    Timed Out: "{name} heeft een time-out van {duration} gekregen."
+    Banned: "{name} is verbannen."
+  First Message: "Eerste bericht"
+  Highlighted Message: "Gemarkeerd bericht"
+  Redeemed Reward: "{reward} ingewisseld"
+  Redeemed A Reward: "Beloning ingewisseld"
+  Close User Card: "Profiel sluiten"
+  Account Created: "Account aangemaakt op {date}"
+  Following Since: "Volgt sinds {date}"
+  Subscribed Months: "{count} maand geabonneerd | {count} maanden geabonneerd"
+  Mention: "Vermelden"
+  Open Channel: "Kanaal openen"
+  Messages In This Chat: "Berichten in deze chat"
+  No Messages In This Chat: "{name} heeft niets in deze chat geschreven sinds je hem hebt geopend."
+  Emote Suggestions: "Emote-suggesties"
+  Command Suggestions: "Opdrachtsuggesties"
+  Commands:
+    Me: "Je bericht verzenden in de kleur van je naam"
+    Color: "De kleur van je naam wijzigen, bijvoorbeeld /color HotPink of /color #1E90FF"
+  Color Changed: "Je naam heeft nu de kleur {color}."
+  Color Failed: "Kan de kleur van je naam niet wijzigen: {error}"
+  Characters Left: "Nog {count} teken | Nog {count} tekens"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken
@@ -3838,6 +3872,7 @@ Emote Picker:
   Subscriber Emote: "{name}, voor abonnees van niveau {tier}"
   Follower Emote: "{name}, voor volgers"
   Search Results: 'Zoekresultaten'
+  Frequently Used: "Vaak gebruikt"
 Hashtag:
   Load Error: De video’s van deze hashtag kunnen niet worden geladen.
 Date Picker:

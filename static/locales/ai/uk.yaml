@@ -3760,6 +3760,40 @@ Twitch Chat:
   Sent In: "Надіслано в чаті {name}"
   Message Deleted: "Повідомлення видалено модератором"
   Chat Cleared: "Модератор очистив чат."
+  Notices:
+    Subscribed: '{name} оформлює підписку рівня {tier}.'
+    Subscribed With Prime: '{name} оформлює підписку з Prime.'
+    Subscription Months: 'Підписка оформлена вже {count} місяць. | Підписка оформлена вже {count} місяці. | Підписка оформлена вже {count} місяців.'
+    Gifted Subscription: '{name} дарує підписку рівня {tier} користувачу {recipient}.'
+    Gifting Subscriptions: '{name} дарує спільноті {count} підписку рівня {tier}. | {name} дарує спільноті {count} підписки рівня {tier}. | {name} дарує спільноті {count} підписок рівня {tier}.'
+    Raid: '{name} влаштовує рейд із {count} глядачем. | {name} влаштовує рейд із {count} глядачами. | {name} влаштовує рейд із {count} глядачами.'
+    New Chatter: '{name} тут уперше. Привітайтеся!'
+    Watch Streak: '{name} дивиться вже {count} трансляцію поспіль. | {name} дивиться вже {count} трансляції поспіль. | {name} дивиться вже {count} трансляцій поспіль.'
+    Bits Badge: '{name} отримує новий значок {count} Bits!'
+    Announcement: 'Оголошення'
+    Anonymous Gifter: 'Анонімний глядач'
+    Timed Out: 'Користувач {name} отримує тайм-аут на {duration}.'
+    Banned: 'Користувача {name} заблоковано.'
+  First Message: 'Перше повідомлення'
+  Highlighted Message: 'Виділене повідомлення'
+  Redeemed Reward: 'Активовано нагороду «{reward}»'
+  Redeemed A Reward: 'Активовано нагороду'
+  Close User Card: 'Закрити профіль'
+  Account Created: 'Обліковий запис створено {date}'
+  Following Since: 'Відстежує з {date}'
+  Subscribed Months: 'Підписка: {count} місяць | Підписка: {count} місяці | Підписка: {count} місяців'
+  Mention: 'Згадати'
+  Open Channel: 'Відкрити канал'
+  Messages In This Chat: 'Повідомлення в цьому чаті'
+  No Messages In This Chat: 'Відколи ви відкрили чат, від {name} не було повідомлень.'
+  Emote Suggestions: 'Пропозиції емоутів'
+  Command Suggestions: 'Пропозиції команд'
+  Commands:
+    Me: 'Надіслати повідомлення кольором вашого імені'
+    Color: 'Змінити колір вашого імені, наприклад /color HotPink або /color #1E90FF'
+  Color Changed: 'Колір вашого імені тепер {color}.'
+  Color Failed: 'Не вдалося змінити колір імені: {error}'
+  Characters Left: 'Залишився {count} символ | Залишилося {count} символи | Залишилося {count} символів'
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Пошук емоутів
@@ -3767,6 +3801,7 @@ Emote Picker:
   Subscriber Emote: "{name}, для підписників рівня {tier}"
   Follower Emote: "{name}, для фоловерів"
   Search Results: 'Результати пошуку'
+  Frequently Used: 'Часто використовувані'
 Hashtag:
   Load Error: Не вдалося завантажити відео з цим хештегом.
 Date Picker:

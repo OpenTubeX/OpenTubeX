@@ -3761,6 +3761,40 @@ Twitch Chat:
   Sent In: "發送於 {name} 的聊天室"
   Message Deleted: "訊息已被管理員刪除"
   Chat Cleared: "管理員已清除聊天室。"
+  Notices:
+    Subscribed: '{name} 訂閱了 {tier} 級。'
+    Subscribed With Prime: '{name} 透過 Prime 訂閱了。'
+    Subscription Months: '已累計訂閱 {count} 個月。'
+    Gifted Subscription: '{name} 贈送了一份 {tier} 級訂閱給 {recipient}。'
+    Gifting Subscriptions: '{name} 正在贈送 {count} 份 {tier} 級訂閱給社群。'
+    Raid: '{name} 正帶著 {count} 名觀眾發起突襲。'
+    New Chatter: '{name} 是新來的，打個招呼吧！'
+    Watch Streak: '{name} 已連續觀看 {count} 場直播。'
+    Bits Badge: '{name} 獲得了新的 {count} Bits 徽章！'
+    Announcement: '公告'
+    Anonymous Gifter: '一位匿名觀眾'
+    Timed Out: '{name} 已被禁言 {duration}。'
+    Banned: '{name} 已被封鎖。'
+  First Message: '第一則訊息'
+  Highlighted Message: '醒目訊息'
+  Redeemed Reward: '已兌換 {reward}'
+  Redeemed A Reward: '已兌換獎勵'
+  Close User Card: '關閉個人檔案'
+  Account Created: '帳號建立於 {date}'
+  Following Since: '自 {date} 起追隨'
+  Subscribed Months: '已訂閱 {count} 個月'
+  Mention: '提及'
+  Open Channel: '開啟頻道'
+  Messages In This Chat: '此聊天室中的訊息'
+  No Messages In This Chat: '自你開啟此聊天室以來，{name} 尚未在此發言。'
+  Emote Suggestions: '表情符號建議'
+  Command Suggestions: '指令建議'
+  Commands:
+    Me: '以你的名稱顏色傳送訊息'
+    Color: '變更你的名稱顏色，例如 /color HotPink 或 /color #1E90FF'
+  Color Changed: '你的名稱顏色現在是 {color}。'
+  Color Failed: '無法變更你的名稱顏色：{error}'
+  Characters Left: '還剩 {count} 個字元'
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號
@@ -3768,6 +3802,7 @@ Emote Picker:
   Subscriber Emote: "{name}，{tier} 級訂閱者專用"
   Follower Emote: "{name}，追隨者專用"
   Search Results: '搜尋結果'
+  Frequently Used: '常用'
 Hashtag:
   Load Error: 無法載入此主題標籤的影片。
 Date Picker:

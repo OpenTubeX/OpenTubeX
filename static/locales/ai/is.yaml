@@ -3774,6 +3774,40 @@ Twitch Chat:
   Sent In: "Sent í spjalli {name}"
   Message Deleted: "Stjórnandi eyddi skilaboðunum"
   Chat Cleared: "Stjórnandi hreinsaði spjallið."
+  Notices:
+    Subscribed: "{name} gerðist áskrifandi á stigi {tier}."
+    Subscribed With Prime: "{name} gerðist áskrifandi með Prime."
+    Subscription Months: "Hefur verið áskrifandi í {count} mánuð. | Hefur verið áskrifandi í {count} mánuði."
+    Gifted Subscription: "{name} gaf {recipient} áskrift á stigi {tier}."
+    Gifting Subscriptions: "{name} gefur samfélaginu {count} áskrift á stigi {tier}. | {name} gefur samfélaginu {count} áskriftir á stigi {tier}."
+    Raid: "{name} gerir árás með {count} áhorfanda. | {name} gerir árás með {count} áhorfendum."
+    New Chatter: "{name} spjallar hér í fyrsta sinn. Segðu hæ!"
+    Watch Streak: "{name} horfði á {count} streymi í röð. | {name} horfði á {count} streymi í röð."
+    Bits Badge: "{name} vann sér inn nýtt {count} Bits-merki!"
+    Announcement: "Tilkynning"
+    Anonymous Gifter: "Nafnlaus áhorfandi"
+    Timed Out: "{name} fékk tímabundið bann í {duration}."
+    Banned: "{name} fékk bann."
+  First Message: "Fyrstu skilaboð"
+  Highlighted Message: "Auðkennd skilaboð"
+  Redeemed Reward: "Innleysti {reward}"
+  Redeemed A Reward: "Innleysti verðlaun"
+  Close User Card: "Loka prófíl"
+  Account Created: "Aðgangur stofnaður {date}"
+  Following Since: "Fylgir síðan {date}"
+  Subscribed Months: "Áskrifandi í {count} mánuð | Áskrifandi í {count} mánuði"
+  Mention: "Nefna"
+  Open Channel: "Opna rás"
+  Messages In This Chat: "Skilaboð í þessu spjalli"
+  No Messages In This Chat: "{name} hefur ekki skrifað í þetta spjall síðan þú opnaðir það."
+  Emote Suggestions: "Tillögur að tjáknmyndum"
+  Command Suggestions: "Tillögur að skipunum"
+  Commands:
+    Me: "Senda skilaboðin í lit nafnsins þíns"
+    Color: "Breyta lit nafnsins þíns, t.d. /color HotPink eða /color #1E90FF"
+  Color Changed: "Nafnið þitt er nú í litnum {color}."
+  Color Failed: "Ekki tókst að breyta lit nafnsins þíns: {error}"
+  Characters Left: "{count} stafur eftir | {count} stafir eftir"
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum
@@ -3781,6 +3815,7 @@ Emote Picker:
   Subscriber Emote: "{name}, fyrir áskrifendur á stigi {tier}"
   Follower Emote: "{name}, fyrir fylgjendur"
   Search Results: 'Leitarniðurstöður'
+  Frequently Used: "Oft notaðar"
 Hashtag:
   Load Error: Ekki tókst að hlaða inn myndskeiðum þessa myllumerkis.
 Date Picker:

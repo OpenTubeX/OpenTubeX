@@ -3743,6 +3743,40 @@ Twitch Chat:
   Sent In: "Отправлено в чате {name}"
   Message Deleted: "Сообщение удалено модератором"
   Chat Cleared: "Модератор очистил чат."
+  Notices:
+    Subscribed: '{name} оформляет подписку уровня {tier}.'
+    Subscribed With Prime: '{name} оформляет подписку с Prime.'
+    Subscription Months: 'Подписка оформлена уже {count} месяц. | Подписка оформлена уже {count} месяца. | Подписка оформлена уже {count} месяцев.'
+    Gifted Subscription: '{name} дарит подписку уровня {tier} пользователю {recipient}.'
+    Gifting Subscriptions: '{name} дарит сообществу {count} подписку уровня {tier}. | {name} дарит сообществу {count} подписки уровня {tier}. | {name} дарит сообществу {count} подписок уровня {tier}.'
+    Raid: '{name} устраивает рейд с {count} зрителем. | {name} устраивает рейд с {count} зрителями. | {name} устраивает рейд с {count} зрителями.'
+    New Chatter: '{name} здесь впервые. Поздоровайтесь!'
+    Watch Streak: '{name} смотрит уже {count} трансляцию подряд. | {name} смотрит уже {count} трансляции подряд. | {name} смотрит уже {count} трансляций подряд.'
+    Bits Badge: '{name} получает новый значок {count} Bits!'
+    Announcement: 'Объявление'
+    Anonymous Gifter: 'Анонимный зритель'
+    Timed Out: 'Пользователь {name} получает тайм-аут на {duration}.'
+    Banned: 'Пользователь {name} заблокирован.'
+  First Message: 'Первое сообщение'
+  Highlighted Message: 'Выделенное сообщение'
+  Redeemed Reward: 'Активирована награда «{reward}»'
+  Redeemed A Reward: 'Активирована награда'
+  Close User Card: 'Закрыть профиль'
+  Account Created: 'Аккаунт создан {date}'
+  Following Since: 'Отслеживает с {date}'
+  Subscribed Months: 'Подписка: {count} месяц | Подписка: {count} месяца | Подписка: {count} месяцев'
+  Mention: 'Упомянуть'
+  Open Channel: 'Открыть канал'
+  Messages In This Chat: 'Сообщения в этом чате'
+  No Messages In This Chat: 'С тех пор как вы открыли чат, от {name} не было сообщений.'
+  Emote Suggestions: 'Варианты эмоутов'
+  Command Suggestions: 'Варианты команд'
+  Commands:
+    Me: 'Отправить сообщение цветом вашего имени'
+    Color: 'Изменить цвет вашего имени, например /color HotPink или /color #1E90FF'
+  Color Changed: 'Цвет вашего имени теперь {color}.'
+  Color Failed: 'Не удалось изменить цвет имени: {error}'
+  Characters Left: 'Остался {count} символ | Осталось {count} символа | Осталось {count} символов'
 Emote Picker:
   Emotes: Эмоуты
   Search Emotes: Поиск эмоутов
@@ -3750,6 +3784,7 @@ Emote Picker:
   Subscriber Emote: "{name}, для подписчиков уровня {tier}"
   Follower Emote: "{name}, для фолловеров"
   Search Results: 'Результаты поиска'
+  Frequently Used: 'Часто используемые'
 Hashtag:
   Load Error: Не удалось загрузить видео с этим хештегом.
 Date Picker:

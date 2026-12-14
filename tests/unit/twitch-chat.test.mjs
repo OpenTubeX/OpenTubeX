@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatRemoval, parseTwitchChatUser, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage, parseTwitchUserNotice } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { parseTwitchCheermotes, splitTwitchMessageText } from '../../src/renderer/views/ExternalMedia/twitchMessageParts.js'
 import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
 import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
@@ -15,7 +16,7 @@ test('detects only Twitch live channels and VODs', () => {
 
 test('parses tagged IRC chat without interpreting message text as markup', () => {
   const message = parseTwitchIrcMessage('@badge-info=subscriber/14;badges=moderator/1,subscriber/12,final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1;display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
-  assert.deepEqual(message, { id: 'abc', login: 'viewer', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234, emotes: [], badges: ['moderator/1', 'subscriber/12', 'final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1'] })
+  assert.deepEqual(message, { id: 'abc', login: 'viewer', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234, emotes: [], badges: ['moderator/1', 'subscriber/12', 'final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1'], subscriberMonths: 14 })
   assert.deepEqual(parseTwitchIrcMessage('@badges=;id=abc :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hello').badges, [])
   assert.equal(parseTwitchIrcMessage('PING :tmi.twitch.tv'), null)
 })
@@ -126,7 +127,9 @@ test('parses shared chat messages with the badges of the channel they were sent 
 
 test('parses the messages moderators remove', () => {
   assert.deepEqual(parseTwitchChatRemoval('@login=viewer;room-id=;target-msg-id=abc-123;tmi-sent-ts=1 :tmi.twitch.tv CLEARMSG #example :what was said'), { type: 'message', id: 'abc-123' })
-  assert.deepEqual(parseTwitchChatRemoval('@ban-duration=600;room-id=111;target-user-id=333;tmi-sent-ts=1 :tmi.twitch.tv CLEARCHAT #example :Viewer_1'), { type: 'user', login: 'viewer_1' })
+  assert.deepEqual(parseTwitchChatRemoval('@ban-duration=600;room-id=111;target-user-id=333;tmi-sent-ts=1 :tmi.twitch.tv CLEARCHAT #example :Viewer_1'), { type: 'user', login: 'viewer_1', duration: 600, timestamp: 1 })
+  // Bans have no duration.
+  assert.deepEqual(parseTwitchChatRemoval('@room-id=111;target-user-id=333;tmi-sent-ts=2 :tmi.twitch.tv CLEARCHAT #example :Viewer_1'), { type: 'user', login: 'viewer_1', duration: null, timestamp: 2 })
   assert.deepEqual(parseTwitchChatRemoval('@room-id=111;tmi-sent-ts=1 :tmi.twitch.tv CLEARCHAT #example'), { type: 'all' })
   // Only Twitch's own commands remove messages, not chat text that looks like them.
   assert.equal(parseTwitchChatRemoval('@id=m1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :CLEARCHAT #example'), null)
@@ -214,4 +217,113 @@ test('limits replay responses even when their content length is missing', async 
   await assert.rejects(readTwitchReplayResponse(oversized), /too large/)
   const valid = new Response(JSON.stringify([{ data: { video: null } }]))
   assert.deepEqual(await readTwitchReplayResponse(valid), { data: { video: null } })
+})
+
+test('parses /me messages, whose emotes count from their text, and how viewers made their messages stand out', () => {
+  const action = parseTwitchIrcMessage('@emotes=25:6-10;id=a1;tmi-sent-ts=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :\u0001ACTION waves Kappa\u0001')
+  assert.equal(action.text, 'waves Kappa')
+  assert.equal(action.action, true)
+  assert.deepEqual(action.emotes, [{ id: '25', start: 6, end: 10 }])
+  assert.equal('action' in parseTwitchIrcMessage('@id=a2 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :ACTION is a word'), false)
+  assert.deepEqual(parseTwitchAction('/me waves'), { text: 'waves', action: true })
+  assert.deepEqual(parseTwitchAction('/medium'), { text: '/medium', action: false })
+
+  const special = parseTwitchIrcMessage('@bits=100;custom-reward-id=0f3a-reward;first-msg=1;id=a3;msg-id=highlighted-message :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :Cheer100 hi')
+  assert.equal(special.bits, 100)
+  assert.equal(special.first, true)
+  assert.equal(special.highlighted, true)
+  assert.equal(special.rewardId, '0f3a-reward')
+  assert.equal(parseTwitchIrcMessage('@id=a4;msg-id=gigantified-emote-message :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :Kappa').gigantified, true)
+})
+
+test('parses subscription, gift, raid, and announcement notices with what the viewer added', () => {
+  const notice = tags => parseTwitchUserNotice(`@${tags} :tmi.twitch.tv USERNOTICE #example`)
+  const resub = parseTwitchUserNotice('@badges=subscriber/6;color=#FF0000;display-name=Fan;emotes=25:6-10;id=n1;login=fan;msg-id=resub;msg-param-cumulative-months=7;msg-param-sub-plan=2000;room-id=111;system-msg=Fan\\ssubscribed\\sat\\sTier\\s2.;tmi-sent-ts=5 :tmi.twitch.tv USERNOTICE #example :great Kappa')
+  assert.deepEqual(resub, {
+    id: 'n1',
+    login: 'fan',
+    name: 'Fan',
+    text: 'great Kappa',
+    color: '#FF0000',
+    timestamp: 5,
+    emotes: [{ id: '25', start: 6, end: 10 }],
+    badges: ['subscriber/6'],
+    notice: { type: 'sub', tier: '2', months: 7, system: 'Fan subscribed at Tier 2.' }
+  })
+  assert.deepEqual(notice('display-name=Gifter;id=n2;login=gifter;msg-id=subgift;msg-param-community-gift-id=42;msg-param-recipient-display-name=Lucky;msg-param-sub-plan=1000').notice,
+    { type: 'subgift', tier: '1', recipient: 'Lucky', giftId: '42', system: '' })
+  assert.deepEqual(notice('id=n3;login=gifter;msg-id=submysterygift;msg-param-community-gift-id=42;msg-param-mass-gift-count=5;msg-param-sub-plan=3000').notice,
+    { type: 'submysterygift', tier: '3', count: 5, giftId: '42', system: '' })
+  assert.deepEqual(notice('id=n4;login=raider;msg-id=raid;msg-param-viewerCount=1234').notice, { type: 'raid', viewers: 1234, system: '' })
+  assert.deepEqual(notice('id=n5;login=sub;msg-id=sub;msg-param-cumulative-months=1;msg-param-sub-plan=Prime').notice, { type: 'sub', tier: 'prime', months: 1, system: '' })
+  assert.deepEqual(notice('id=n6;login=new;msg-id=ritual;msg-param-ritual-name=new_chatter').notice, { type: 'newchatter', system: '' })
+  assert.deepEqual(notice('id=n7;login=fan;msg-id=viewermilestone;msg-param-category=watch-streak;msg-param-value=10').notice, { type: 'watchstreak', count: 10, system: '' })
+  // Events the app doesn't name keep Twitch's words.
+  assert.deepEqual(notice('id=n8;login=fan;msg-id=charitydonation;system-msg=Fan\\sdonated').notice, { type: 'other', system: 'Fan donated' })
+  const announcement = parseTwitchUserNotice('@id=n9;login=mod;msg-id=announcement;msg-param-color=GREEN :tmi.twitch.tv USERNOTICE #example :Be nice')
+  assert.equal(announcement.text, 'Be nice')
+  assert.deepEqual(announcement.notice, { type: 'announcement', color: 'green', system: '' })
+  assert.equal(notice('id=n10;login=mod;msg-id=announcement;msg-param-color=<script>').notice.color, 'primary')
+  // In a shared chat, the other channels' notices name their event and badges separately.
+  const shared = notice('badges=;id=n11;login=fan;msg-id=sharedchatnotice;room-id=111;source-badges=vip/1;source-id=o11;source-msg-id=raid;source-room-id=222;msg-param-viewerCount=9')
+  assert.deepEqual(shared.notice, { type: 'raid', viewers: 9, system: '' })
+  assert.equal(shared.sourceRoomId, '222')
+  assert.equal(shared.sourceId, 'o11')
+  assert.deepEqual(shared.badges, ['vip/1'])
+  // Chat text that only reads like a notice is none.
+  assert.equal(parseTwitchUserNotice('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :USERNOTICE #example'), null)
+})
+
+test('finds the links, mentions, and cheers in chat messages', () => {
+  const cheermotes = parseTwitchCheermotes({
+    data: {
+      cheerConfig: { groups: [{ templateURL: 'https://d3aqoihi2n8ty8.cloudfront.net/actions/PREFIX/BACKGROUND/ANIMATION/TIER/SCALE.EXTENSION', nodes: [{ prefix: 'Cheer', tiers: [{ bits: 1 }, { bits: 100 }, { bits: 1000 }] }] }] },
+      // Images only load from Twitch.
+      user: { cheer: { cheerGroups: [{ templateURL: 'https://tracker.example/PREFIX', nodes: [{ prefix: 'Tracker', tiers: [{ bits: 1 }] }] }] } }
+    }
+  })
+  assert.deepEqual([...cheermotes.keys()], ['cheer'])
+  const parts = splitTwitchMessageText(null, 'see twitch.tv/example, @Friend_1 Cheer150 Tracker5 javascript:alert(1)', { cheermotes, images: true, dark: true })
+  assert.deepEqual(parts, [
+    { type: 'text', text: 'see ' },
+    { type: 'link', text: 'twitch.tv/example', href: 'https://twitch.tv/example' },
+    { type: 'text', text: ', ' },
+    { type: 'mention', text: '@Friend_1', login: 'friend_1' },
+    { type: 'text', text: ' ' },
+    {
+      type: 'cheer',
+      text: 'Cheer150',
+      bits: 150,
+      color: '#9c3ee8',
+      image: {
+        src: 'https://d3aqoihi2n8ty8.cloudfront.net/actions/cheer/dark/animated/100/1.gif',
+        srcset: 'https://d3aqoihi2n8ty8.cloudfront.net/actions/cheer/dark/animated/100/2.gif 2x, https://d3aqoihi2n8ty8.cloudfront.net/actions/cheer/dark/animated/100/4.gif 4x'
+      }
+    },
+    { type: 'text', text: ' Tracker5 javascript:alert(1)' }
+  ])
+  // Without Bits, words like cheers are text, and a message that is only text stays so.
+  assert.equal(splitTwitchMessageText(null, 'Cheer100 e.g. this', null), null)
+  // Other schemes stay text instead of turning into web links.
+  assert.equal(splitTwitchMessageText(null, 'get ftp://example.com/file', null), null)
+  // The text between emotes splits too, and emails mention no one.
+  const emote = { type: 'emote', emote: { name: 'Kappa', src: '', srcset: '' }, overlays: [] }
+  assert.deepEqual(splitTwitchMessageText([emote, { type: 'text', text: ' hi @you a@b.c' }], 'Kappa hi @you a@b.c', null), [
+    emote,
+    { type: 'text', text: ' hi ' },
+    { type: 'mention', text: '@you', login: 'you' },
+    { type: 'text', text: ' a@b.c' }
+  ])
+})
+
+test('reads the profile a chat user card shows, and the colors /color takes', () => {
+  assert.deepEqual(parseTwitchChatUser({
+    data: { user: { id: '123', login: 'Viewer', displayName: 'Viewer', createdAt: '2020-01-02T03:04:05Z', profileImageURL: 'https://tracker.example/a.png', follow: { followedAt: '2024-05-06T00:00:00Z' } } }
+  }), { id: '123', login: 'viewer', name: 'Viewer', avatar: null, createdAt: Date.parse('2020-01-02T03:04:05Z'), followedAt: Date.parse('2024-05-06T00:00:00Z') })
+  assert.equal(parseTwitchChatUser({ data: { user: null } }), null)
+  assert.throws(() => parseTwitchChatUser({ errors: [{ message: 'failed' }] }))
+  assert.equal(parseTwitchChatColor('HotPink'), '#FF69B4')
+  assert.equal(parseTwitchChatColor('1e90ff'), '#1E90FF')
+  assert.equal(parseTwitchChatColor('#12345'), null)
+  assert.equal(parseTwitchChatColor('rainbow'), null)
 })

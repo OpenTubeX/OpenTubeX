@@ -3757,6 +3757,40 @@ Twitch Chat:
   Sent In: "Sendita en la babilejo de {name}"
   Message Deleted: "Mesaĝo forigita de moderiganto"
   Chat Cleared: "Moderiganto malplenigis la babilejon."
+  Notices:
+    Subscribed: '{name} abonis je nivelo {tier}.'
+    Subscribed With Prime: '{name} abonis per Prime.'
+    Subscription Months: 'Abonas jam de {count} monatoj.'
+    Gifted Subscription: '{name} donacis abonon de nivelo {tier} al {recipient}.'
+    Gifting Subscriptions: '{name} donacas {count} abonon de nivelo {tier} al la komunumo. | {name} donacas {count} abonojn de nivelo {tier} al la komunumo.'
+    Raid: '{name} faras rajdon kun {count} spektanto. | {name} faras rajdon kun {count} spektantoj.'
+    New Chatter: '{name} estas nova ĉi tie. Salutu!'
+    Watch Streak: '{name} spektis {count} elsendon sinsekve. | {name} spektis {count} elsendojn sinsekve.'
+    Bits Badge: '{name} gajnis novan insignon de {count} Bits!'
+    Announcement: 'Anonco'
+    Anonymous Gifter: 'Anonima spektanto'
+    Timed Out: '{name} estis provizore silentigita por {duration}.'
+    Banned: '{name} estis forbarita.'
+  First Message: 'Unua mesaĝo'
+  Highlighted Message: 'Elstarigita mesaĝo'
+  Redeemed Reward: 'Elaĉetis {reward}'
+  Redeemed A Reward: 'Elaĉetis rekompencon'
+  Close User Card: 'Fermi profilon'
+  Account Created: 'Konto kreita je {date}'
+  Following Since: 'Sekvas ekde {date}'
+  Subscribed Months: 'Abonas de {count} monato | Abonas de {count} monatoj'
+  Mention: 'Mencii'
+  Open Channel: 'Malfermi kanalon'
+  Messages In This Chat: 'Mesaĝoj en ĉi tiu babilejo'
+  No Messages In This Chat: '{name} ne skribis en ĉi tiu babilejo ekde kiam vi malfermis ĝin.'
+  Emote Suggestions: 'Proponoj de emociaĵoj'
+  Command Suggestions: 'Proponoj de komandoj'
+  Commands:
+    Me: 'Sendi vian mesaĝon en la koloro de via nomo'
+    Color: 'Ŝanĝi la koloron de via nomo, ekzemple /color HotPink aŭ /color #1E90FF'
+  Color Changed: 'Via nomkoloro nun estas {color}.'
+  Color Failed: 'Ne eblis ŝanĝi vian nomkoloron: {error}'
+  Characters Left: 'Restas {count} signo | Restas {count} signoj'
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn
@@ -3764,6 +3798,7 @@ Emote Picker:
   Subscriber Emote: "{name}, por abonantoj de nivelo {tier}"
   Follower Emote: "{name}, por sekvantoj"
   Search Results: 'Serĉrezultoj'
+  Frequently Used: 'Ofte uzataj'
 Hashtag:
   Load Error: La videoj de ĉi tiu kradvorto ne povis esti ŝargitaj.
 Date Picker:

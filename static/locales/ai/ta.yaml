@@ -3823,6 +3823,40 @@ Twitch Chat:
   Sent In: "{name} அரட்டையில் அனுப்பப்பட்டது"
   Message Deleted: "மதிப்பீட்டாளர் ஒருவர் செய்தியை நீக்கினார்"
   Chat Cleared: "மதிப்பீட்டாளர் ஒருவர் அரட்டையை அழித்தார்."
+  Notices:
+    Subscribed: '{name} நிலை {tier} சந்தாவைப் பெற்றார்.'
+    Subscribed With Prime: '{name} Prime மூலம் சந்தா பெற்றார்.'
+    Subscription Months: '{count} மாதங்களாகச் சந்தாதாரராக உள்ளார்.'
+    Gifted Subscription: '{name} நிலை {tier} சந்தாவை {recipient}-க்குப் பரிசளித்தார்.'
+    Gifting Subscriptions: '{name} சமூகத்திற்கு {count} நிலை {tier} சந்தாவைப் பரிசளிக்கிறார். | {name} சமூகத்திற்கு {count} நிலை {tier} சந்தாக்களைப் பரிசளிக்கிறார்.'
+    Raid: '{name} {count} பார்வையாளருடன் ரெய்டு செய்கிறார். | {name} {count} பார்வையாளர்களுடன் ரெய்டு செய்கிறார்.'
+    New Chatter: '{name} இங்கே புதியவர். வணக்கம் சொல்லுங்கள்!'
+    Watch Streak: '{name} தொடர்ந்து {count} நேரலையைப் பார்த்துள்ளார். | {name} தொடர்ந்து {count} நேரலைகளைப் பார்த்துள்ளார்.'
+    Bits Badge: '{name} புதிய {count} Bits பதக்கத்தைப் பெற்றார்!'
+    Announcement: 'அறிவிப்பு'
+    Anonymous Gifter: 'அநாமதேயப் பார்வையாளர் ஒருவர்'
+    Timed Out: '{name} {duration} நேரத்திற்கு இடைநிறுத்தப்பட்டார்.'
+    Banned: '{name} தடை செய்யப்பட்டார்.'
+  First Message: 'முதல் செய்தி'
+  Highlighted Message: 'சிறப்பிக்கப்பட்ட செய்தி'
+  Redeemed Reward: '{reward} பெறப்பட்டது'
+  Redeemed A Reward: 'ஒரு வெகுமதி பெறப்பட்டது'
+  Close User Card: 'சுயவிவரத்தை மூடு'
+  Account Created: 'கணக்கு உருவாக்கப்பட்டது: {date}'
+  Following Since: '{date} முதல் பின்தொடர்கிறார்'
+  Subscribed Months: '{count} மாதம் சந்தா | {count} மாதங்கள் சந்தா'
+  Mention: 'குறிப்பிடு'
+  Open Channel: 'சேனலைத் திற'
+  Messages In This Chat: 'இந்த அரட்டையில் உள்ள செய்திகள்'
+  No Messages In This Chat: 'நீங்கள் இந்த அரட்டையைத் திறந்ததிலிருந்து {name} இங்கு எதுவும் எழுதவில்லை.'
+  Emote Suggestions: 'உணர்ச்சிப்படப் பரிந்துரைகள்'
+  Command Suggestions: 'கட்டளைப் பரிந்துரைகள்'
+  Commands:
+    Me: 'உங்கள் பெயரின் நிறத்தில் செய்தியை அனுப்பு'
+    Color: 'உங்கள் பெயரின் நிறத்தை மாற்று, எ.கா. /color HotPink அல்லது /color #1E90FF'
+  Color Changed: 'உங்கள் பெயரின் நிறம் இப்போது {color}.'
+  Color Failed: 'உங்கள் பெயரின் நிறத்தை மாற்ற முடியவில்லை: {error}'
+  Characters Left: '{count} எழுத்து மீதமுள்ளது | {count} எழுத்துகள் மீதமுள்ளன'
 Emote Picker:
   Emotes: உணர்ச்சிப்படங்கள்
   Search Emotes: உணர்ச்சிப்படங்களைத் தேடு
@@ -3830,6 +3864,7 @@ Emote Picker:
   Subscriber Emote: "{name}, நிலை {tier} சந்தாதாரர்களுக்கு"
   Follower Emote: "{name}, பின்தொடர்பவர்களுக்கு"
   Search Results: 'தேடல் முடிவுகள்'
+  Frequently Used: 'அடிக்கடி பயன்படுத்தியவை'
 Hashtag:
   Load Error: இந்த ஹேஷ்டேக்கின் காணொளிகளை ஏற்ற முடியவில்லை.
 Date Picker:

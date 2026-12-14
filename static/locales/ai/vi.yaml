@@ -3776,6 +3776,40 @@ Twitch Chat:
   Sent In: "Đã gửi trong trò chuyện của {name}"
   Message Deleted: "Tin nhắn đã bị người kiểm duyệt xóa"
   Chat Cleared: "Một người kiểm duyệt đã xóa trò chuyện."
+  Notices:
+    Subscribed: '{name} đã đăng ký bậc {tier}.'
+    Subscribed With Prime: '{name} đã đăng ký bằng Prime.'
+    Subscription Months: 'Đã đăng ký được {count} tháng.'
+    Gifted Subscription: '{name} đã tặng một gói đăng ký bậc {tier} cho {recipient}.'
+    Gifting Subscriptions: '{name} đang tặng {count} gói đăng ký bậc {tier} cho cộng đồng.'
+    Raid: '{name} đang raid cùng {count} người xem.'
+    New Chatter: '{name} mới đến đây. Hãy chào nhé!'
+    Watch Streak: '{name} đã xem {count} buổi phát trực tiếp liên tiếp.'
+    Bits Badge: '{name} đã nhận huy hiệu {count} Bits mới!'
+    Announcement: 'Thông báo'
+    Anonymous Gifter: 'Một người xem ẩn danh'
+    Timed Out: '{name} đã bị tạm cấm chat trong {duration}.'
+    Banned: '{name} đã bị cấm.'
+  First Message: 'Tin nhắn đầu tiên'
+  Highlighted Message: 'Tin nhắn được làm nổi bật'
+  Redeemed Reward: 'Đã đổi {reward}'
+  Redeemed A Reward: 'Đã đổi một phần thưởng'
+  Close User Card: 'Đóng hồ sơ'
+  Account Created: 'Tạo tài khoản vào {date}'
+  Following Since: 'Theo dõi từ {date}'
+  Subscribed Months: 'Đã đăng ký {count} tháng'
+  Mention: 'Nhắc đến'
+  Open Channel: 'Mở kênh'
+  Messages In This Chat: 'Tin nhắn trong cuộc trò chuyện này'
+  No Messages In This Chat: '{name} chưa nhắn gì trong cuộc trò chuyện này kể từ khi bạn mở nó.'
+  Emote Suggestions: 'Gợi ý biểu tượng cảm xúc'
+  Command Suggestions: 'Gợi ý lệnh'
+  Commands:
+    Me: 'Gửi tin nhắn bằng màu tên của bạn'
+    Color: 'Đổi màu tên của bạn, ví dụ /color HotPink hoặc /color #1E90FF'
+  Color Changed: 'Màu tên của bạn giờ là {color}.'
+  Color Failed: 'Không thể đổi màu tên của bạn: {error}'
+  Characters Left: 'Còn {count} ký tự'
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc
@@ -3783,6 +3817,7 @@ Emote Picker:
   Subscriber Emote: "{name}, dành cho người đăng ký bậc {tier}"
   Follower Emote: "{name}, dành cho người theo dõi"
   Search Results: 'Kết quả tìm kiếm'
+  Frequently Used: 'Thường dùng'
 Hashtag:
   Load Error: Không thể tải video của hashtag này.
 Date Picker:

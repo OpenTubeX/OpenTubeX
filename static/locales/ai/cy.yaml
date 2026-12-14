@@ -3797,6 +3797,40 @@ Twitch Chat:
   Sent In: "Anfonwyd yn sgwrs {name}"
   Message Deleted: "Neges wedi'i dileu gan gymedrolwr"
   Chat Cleared: "Mae cymedrolwr wedi clirio'r sgwrs."
+  Notices:
+    Subscribed: 'Tanysgrifiodd {name} ar haen {tier}.'
+    Subscribed With Prime: 'Tanysgrifiodd {name} gyda Prime.'
+    Subscription Months: 'Wedi tanysgrifio ers {count} mis. | Wedi tanysgrifio ers {count} mis. | Wedi tanysgrifio ers {count} mis. | Wedi tanysgrifio ers {count} mis.'
+    Gifted Subscription: 'Rhoddodd {name} danysgrifiad haen {tier} i {recipient}.'
+    Gifting Subscriptions: 'Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned.'
+    Raid: 'Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr.'
+    New Chatter: 'Mae {name} yn newydd yma. Dywedwch helo!'
+    Watch Streak: 'Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol.'
+    Bits Badge: 'Enillodd {name} fathodyn {count} Bits newydd!'
+    Announcement: 'Cyhoeddiad'
+    Anonymous Gifter: 'Gwyliwr dienw'
+    Timed Out: 'Ataliwyd {name} am {duration}.'
+    Banned: 'Gwaharddwyd {name}.'
+  First Message: 'Neges gyntaf'
+  Highlighted Message: 'Neges wedi''i hamlygu'
+  Redeemed Reward: 'Wedi hawlio {reward}'
+  Redeemed A Reward: 'Wedi hawlio gwobr'
+  Close User Card: 'Cau''r proffil'
+  Account Created: 'Crëwyd y cyfrif ar {date}'
+  Following Since: 'Yn dilyn ers {date}'
+  Subscribed Months: 'Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis'
+  Mention: 'Crybwyll'
+  Open Channel: 'Agor y sianel'
+  Messages In This Chat: 'Negeseuon yn y sgwrs hon'
+  No Messages In This Chat: 'Nid yw {name} wedi ysgrifennu yn y sgwrs hon ers i chi ei hagor.'
+  Emote Suggestions: 'Awgrymiadau emotes'
+  Command Suggestions: 'Awgrymiadau gorchmynion'
+  Commands:
+    Me: 'Anfon eich neges yn lliw eich enw'
+    Color: 'Newid lliw eich enw, er enghraifft /color HotPink neu /color #1E90FF'
+  Color Changed: 'Lliw eich enw nawr yw {color}.'
+  Color Failed: 'Methu newid lliw eich enw: {error}'
+  Characters Left: '{count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes
@@ -3804,6 +3838,7 @@ Emote Picker:
   Subscriber Emote: "{name}, ar gyfer tanysgrifwyr haen {tier}"
   Follower Emote: "{name}, ar gyfer dilynwyr"
   Search Results: 'Canlyniadau chwilio'
+  Frequently Used: 'Defnyddir yn aml'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.
 Date Picker:

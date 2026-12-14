@@ -4215,6 +4215,40 @@ Twitch Chat:
   Sent In: "{name} 채팅에서 보냄"
   Message Deleted: "관리자가 삭제한 메시지"
   Chat Cleared: "관리자가 채팅을 지웠습니다."
+  Notices:
+    Subscribed: "{name}님이 {tier}티어 구독을 시작했습니다."
+    Subscribed With Prime: "{name}님이 Prime으로 구독했습니다."
+    Subscription Months: "{count}개월째 구독 중입니다."
+    Gifted Subscription: "{name}님이 {recipient}님에게 {tier}티어 구독을 선물했습니다."
+    Gifting Subscriptions: "{name}님이 커뮤니티에 {tier}티어 구독 {count}개를 선물하고 있습니다."
+    Raid: "{name}님이 시청자 {count}명과 함께 레이드 중입니다."
+    New Chatter: "{name}님이 처음으로 채팅했습니다. 인사해 보세요!"
+    Watch Streak: "{name}님이 방송을 {count}회 연속 시청했습니다."
+    Bits Badge: "{name}님이 새로운 {count} Bits 배지를 획득했습니다!"
+    Announcement: "공지"
+    Anonymous Gifter: "익명의 시청자"
+    Timed Out: "{name}님이 {duration} 동안 타임아웃되었습니다."
+    Banned: "{name}님이 차단되었습니다."
+  First Message: "첫 메시지"
+  Highlighted Message: "강조된 메시지"
+  Redeemed Reward: "{reward} 교환함"
+  Redeemed A Reward: "보상 교환함"
+  Close User Card: "프로필 닫기"
+  Account Created: "계정 생성일: {date}"
+  Following Since: "팔로우 시작일: {date}"
+  Subscribed Months: "{count}개월 구독"
+  Mention: "멘션"
+  Open Channel: "채널 열기"
+  Messages In This Chat: "이 채팅의 메시지"
+  No Messages In This Chat: "채팅을 연 후 {name}님이 이 채팅에 작성한 메시지가 없습니다."
+  Emote Suggestions: "이모트 제안"
+  Command Suggestions: "명령어 제안"
+  Commands:
+    Me: "이름 색상으로 메시지 보내기"
+    Color: "이름 색상 변경(예: /color HotPink 또는 /color #1E90FF)"
+  Color Changed: "이름 색상이 {color}(으)로 변경되었습니다."
+  Color Failed: "이름 색상을 변경할 수 없습니다: {error}"
+  Characters Left: "{count}자 남음"
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색
@@ -4222,6 +4256,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}티어 구독자 전용"
   Follower Emote: "{name}, 팔로워 전용"
   Search Results: '검색 결과'
+  Frequently Used: "자주 사용함"
 Date Picker:
   Choose Month: 연도 및 월 선택
   Previous Month: 이전 달

@@ -3793,6 +3793,40 @@ Twitch Chat:
   Sent In: "Poslano u chatu kanala {name}"
   Message Deleted: "Poruku je izbrisao moderator"
   Chat Cleared: "Moderator je očistio chat."
+  Notices:
+    Subscribed: '{name} se pretplatio na razini {tier}.'
+    Subscribed With Prime: '{name} se pretplatio putem Primea.'
+    Subscription Months: 'Pretplata traje {count} mjesec. | Pretplata traje {count} mjeseca. | Pretplata traje {count} mjeseci.'
+    Gifted Subscription: '{name} je poklonio pretplatu razine {tier} korisniku {recipient}.'
+    Gifting Subscriptions: '{name} poklanja zajednici {count} pretplatu razine {tier}. | {name} poklanja zajednici {count} pretplate razine {tier}. | {name} poklanja zajednici {count} pretplata razine {tier}.'
+    Raid: '{name} pokreće raid s {count} gledateljem. | {name} pokreće raid s {count} gledatelja. | {name} pokreće raid s {count} gledatelja.'
+    New Chatter: '{name} je prvi put ovdje. Pozdravite!'
+    Watch Streak: '{name} je pogledao {count} stream zaredom. | {name} je pogledao {count} streama zaredom. | {name} je pogledao {count} streamova zaredom.'
+    Bits Badge: '{name} je osvojio novu značku za {count} Bits!'
+    Announcement: 'Obavijest'
+    Anonymous Gifter: 'Anonimni gledatelj'
+    Timed Out: '{name} je privremeno isključen na {duration}.'
+    Banned: '{name} je trajno isključen.'
+  First Message: 'Prva poruka'
+  Highlighted Message: 'Istaknuta poruka'
+  Redeemed Reward: 'Iskorištena nagrada: {reward}'
+  Redeemed A Reward: 'Iskorištena nagrada'
+  Close User Card: 'Zatvori profil'
+  Account Created: 'Račun stvoren {date}'
+  Following Since: 'Prati od {date}'
+  Subscribed Months: 'Pretplata {count} mjesec | Pretplata {count} mjeseca | Pretplata {count} mjeseci'
+  Mention: 'Spomeni'
+  Open Channel: 'Otvori kanal'
+  Messages In This Chat: 'Poruke u ovom chatu'
+  No Messages In This Chat: '{name} nije pisao u ovom chatu otkako ste ga otvorili.'
+  Emote Suggestions: 'Prijedlozi emotikona'
+  Command Suggestions: 'Prijedlozi naredbi'
+  Commands:
+    Me: 'Pošaljite poruku u boji svojeg imena'
+    Color: 'Promijenite boju svojeg imena, npr. /color HotPink ili /color #1E90FF'
+  Color Changed: 'Boja vašeg imena sada je {color}.'
+  Color Failed: 'Nije moguće promijeniti boju vašeg imena: {error}'
+  Characters Left: 'Preostao je {count} znak | Preostala su {count} znaka | Preostalo je {count} znakova'
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Pretraži emotikone
@@ -3800,6 +3834,7 @@ Emote Picker:
   Subscriber Emote: "{name}, za pretplatnike razine {tier}"
   Follower Emote: "{name}, za pratitelje"
   Search Results: 'Rezultati pretraživanja'
+  Frequently Used: 'Često korišteno'
 Hashtag:
   Load Error: Videozapisi s ovim hashtagom nisu se mogli učitati.
 Date Picker:

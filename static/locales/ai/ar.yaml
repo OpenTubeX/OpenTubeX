@@ -3821,6 +3821,40 @@ Twitch Chat:
   Sent In: "أُرسلت في دردشة {name}"
   Message Deleted: "حذف مشرف هذه الرسالة"
   Chat Cleared: "مسح أحد المشرفين الدردشة."
+  Notices:
+    Subscribed: '{name} اشترك في المستوى {tier}.'
+    Subscribed With Prime: '{name} اشترك باستخدام Prime.'
+    Subscription Months: 'مشترك منذ {count} شهرين. | مشترك منذ {count} أشهر. | مشترك منذ {count} شهرًا. | مشترك منذ {count} شهر.'
+    Gifted Subscription: '{name} أهدى اشتراكًا من المستوى {tier} إلى {recipient}.'
+    Gifting Subscriptions: '{name} يهدي {count} اشتراك من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراك من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراكين من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراكات من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراكًا من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراك من المستوى {tier} إلى المجتمع.'
+    Raid: '{name} يشنّ غارة مع {count} مشاهد. | {name} يشنّ غارة مع {count} مشاهد. | {name} يشنّ غارة مع {count} مشاهدَين. | {name} يشنّ غارة مع {count} مشاهدين. | {name} يشنّ غارة مع {count} مشاهدًا. | {name} يشنّ غارة مع {count} مشاهد.'
+    New Chatter: '{name} جديد هنا. ألقِ التحية!'
+    Watch Streak: '{name} شاهد {count} بث متتالي. | {name} شاهد {count} بث متتالي. | {name} شاهد {count} بثين متتاليين. | {name} شاهد {count} بثوث متتالية. | {name} شاهد {count} بثًا متتاليًا. | {name} شاهد {count} بث متتالي.'
+    Bits Badge: '{name} حصل على شارة {count} Bits جديدة!'
+    Announcement: 'إعلان'
+    Anonymous Gifter: 'مشاهد مجهول'
+    Timed Out: 'تم إيقاف {name} مؤقتًا لمدة {duration}.'
+    Banned: 'تم حظر {name}.'
+  First Message: 'أول رسالة'
+  Highlighted Message: 'رسالة مميزة'
+  Redeemed Reward: 'استبدل {reward}'
+  Redeemed A Reward: 'استبدل مكافأة'
+  Close User Card: 'إغلاق الملف الشخصي'
+  Account Created: 'تم إنشاء الحساب في {date}'
+  Following Since: 'متابع منذ {date}'
+  Subscribed Months: 'مشترك منذ {count} شهر | مشترك منذ {count} شهر | مشترك منذ {count} شهرين | مشترك منذ {count} أشهر | مشترك منذ {count} شهرًا | مشترك منذ {count} شهر'
+  Mention: 'إشارة'
+  Open Channel: 'فتح القناة'
+  Messages In This Chat: 'الرسائل في هذه الدردشة'
+  No Messages In This Chat: 'لم يكتب {name} في هذه الدردشة منذ أن فتحتها.'
+  Emote Suggestions: 'اقتراحات الرموز التعبيرية'
+  Command Suggestions: 'اقتراحات الأوامر'
+  Commands:
+    Me: 'أرسل رسالتك بلون اسمك'
+    Color: 'غيّر لون اسمك، مثل /color HotPink أو /color #1E90FF'
+  Color Changed: 'أصبح لون اسمك الآن {color}.'
+  Color Failed: 'تعذر تغيير لون اسمك: {error}'
+  Characters Left: 'الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count}'
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية
@@ -3828,6 +3862,7 @@ Emote Picker:
   Subscriber Emote: "{name}، لمشتركي المستوى {tier}"
   Follower Emote: "{name}، للمتابعين"
   Search Results: 'نتائج البحث'
+  Frequently Used: 'الأكثر استخدامًا'
 Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.
 Date Picker:

@@ -3767,6 +3767,40 @@ Twitch Chat:
   Sent In: "{name} söhbətində göndərilib"
   Message Deleted: "Mesaj moderator tərəfindən silinib"
   Chat Cleared: "Moderator söhbəti təmizlədi."
+  Notices:
+    Subscribed: '{name} {tier}-ci səviyyədə abunə oldu.'
+    Subscribed With Prime: '{name} Prime ilə abunə oldu.'
+    Subscription Months: '{count} aydır abunədir.'
+    Gifted Subscription: '{name} {recipient} üçün {tier}-ci səviyyə abunəlik hədiyyə etdi.'
+    Gifting Subscriptions: '{name} icmaya {count} ədəd {tier}-ci səviyyə abunəlik hədiyyə edir. | {name} icmaya {count} ədəd {tier}-ci səviyyə abunəlik hədiyyə edir.'
+    Raid: '{name} {count} izləyici ilə reyd edir. | {name} {count} izləyici ilə reyd edir.'
+    New Chatter: '{name} burada yenidir. Salam deyin!'
+    Watch Streak: '{name} ardıcıl {count} yayım izlədi. | {name} ardıcıl {count} yayım izlədi.'
+    Bits Badge: '{name} yeni {count} Bits nişanı qazandı!'
+    Announcement: 'Elan'
+    Anonymous Gifter: 'Anonim izləyici'
+    Timed Out: '{name} {duration} müddətinə susduruldu.'
+    Banned: '{name} qadağan edildi.'
+  First Message: 'İlk mesaj'
+  Highlighted Message: 'Seçilmiş mesaj'
+  Redeemed Reward: 'Alındı: {reward}'
+  Redeemed A Reward: 'Mükafat alındı'
+  Close User Card: 'Profili bağla'
+  Account Created: 'Hesab yaradılıb: {date}'
+  Following Since: 'İzləyir: {date}'
+  Subscribed Months: '{count} aydır abunədir | {count} aydır abunədir'
+  Mention: 'Qeyd et'
+  Open Channel: 'Kanalı aç'
+  Messages In This Chat: 'Bu söhbətdəki mesajlar'
+  No Messages In This Chat: 'Siz bu söhbəti açandan bəri {name} burada yazmayıb.'
+  Emote Suggestions: 'Emout təklifləri'
+  Command Suggestions: 'Əmr təklifləri'
+  Commands:
+    Me: 'Mesajınızı adınızın rəngində göndərin'
+    Color: 'Adınızın rəngini dəyişin, məsələn /color HotPink və ya /color #1E90FF'
+  Color Changed: 'Adınızın rəngi indi {color}.'
+  Color Failed: 'Adınızın rəngini dəyişmək mümkün olmadı: {error}'
+  Characters Left: '{count} simvol qalıb | {count} simvol qalıb'
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar
@@ -3774,6 +3808,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}-ci səviyyə abunəçiləri üçün"
   Follower Emote: "{name}, izləyicilər üçün"
   Search Results: 'Axtarış nəticələri'
+  Frequently Used: 'Tez-tez istifadə olunan'
 Hashtag:
   Load Error: Bu heşteqin videoları yüklənə bilmədi.
 Date Picker:

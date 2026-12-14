@@ -142,23 +142,23 @@ function parseReply(tags) {
   }
 }
 
-export function parseTwitchIrcMessage(line) {
-  const match = /^(?:@([^ ]+) )?:([^ ]+) PRIVMSG #[^ ]+ :(.*)$/.exec(line)
-  if (!match) return null
-  const tags = parseTags(match[1])
-  const login = match[2].split('!')[0].toLowerCase()
+/**
+ * What chat messages and notices tell about their sender and where they were sent.
+ * @param {Record<string, string>} tags
+ * @param {string} login
+ * @param {string} text the sender's message, whose emotes the tags name
+ */
+function parseSender(tags, login, text) {
   const name = unescapeTwitchTag(tags['display-name']) || login
-  const reply = parseReply(tags)
   // In a shared chat, every message names the channel it was sent in, which
   // can be one of the other channels that share the chat.
   const sourceRoomId = ROOM_ID.test(tags['source-room-id'] ?? '') ? tags['source-room-id'] : null
   const foreign = sourceRoomId !== null && sourceRoomId !== tags['room-id']
+  const months = /(?:^|,)(?:subscriber|founder)\/(\d{1,4})(?:,|$)/.exec(foreign ? tags['source-badge-info'] ?? '' : tags['badge-info'] ?? '')
   return {
-    id: tags.id || `${tags['tmi-sent-ts']}-${name}-${match[3]}`,
+    id: tags.id || `${tags['tmi-sent-ts']}-${name}-${text}`,
     login,
     name,
-    text: match[3],
-    ...(reply ? { reply } : {}),
     ...(sourceRoomId === null ? {} : { sourceRoomId }),
     // Copies of a message in the other channels have IDs of their own, unlike the original.
     ...(foreign && tags['source-id'] ? { sourceId: tags['source-id'] } : {}),
@@ -166,16 +166,157 @@ export function parseTwitchIrcMessage(line) {
     timestamp: Number(tags['tmi-sent-ts']) || Date.now(),
     emotes: parseTwitchEmotesTag(tags.emotes),
     // Like on Twitch, the badges are those of the channel the message was sent in.
-    badges: parseTwitchBadgesTag(foreign ? tags['source-badges'] : tags.badges)
+    badges: parseTwitchBadgesTag(foreign ? tags['source-badges'] : tags.badges),
+    ...(months ? { subscriberMonths: Number(months[1]) } : {})
+  }
+}
+
+/** `/me` messages, which IRC sends as CTCP actions, between two \u0001 */
+// eslint-disable-next-line no-control-regex
+const ACTION = /^\u0001ACTION (.*?)\u0001?$/
+
+/**
+ * @param {string} text what was typed, such as `/me waves`
+ * @returns {{ text: string, action: boolean }} the text Twitch shows, and whether it is an action
+ */
+export function parseTwitchAction(text) {
+  const match = /^\/me (.*)$/.exec(text)
+  return match ? { text: match[1], action: true } : { text, action: false }
+}
+
+export function parseTwitchIrcMessage(line) {
+  const match = /^(?:@([^ ]+) )?:([^ ]+) PRIVMSG #[^ ]+ :(.*)$/.exec(line)
+  if (!match) return null
+  const tags = parseTags(match[1])
+  const login = match[2].split('!')[0].toLowerCase()
+  const action = ACTION.exec(match[3])
+  // The emote positions of an action count from its text.
+  const text = action ? action[1] : match[3]
+  const reply = parseReply(tags)
+  const bits = /^\d{1,9}$/.test(tags.bits ?? '') ? Number(tags.bits) : 0
+  const effect = tags['msg-id']
+  const rewardId = /^[\w-]{1,64}$/.test(tags['custom-reward-id'] ?? '') ? tags['custom-reward-id'] : null
+  const { id, name, ...sender } = parseSender(tags, login, text)
+  return {
+    id,
+    login,
+    name,
+    text,
+    ...(action ? { action: true } : {}),
+    ...(reply ? { reply } : {}),
+    ...sender,
+    // Like on Twitch, a viewer's first message in the channel, and the messages they made stand out.
+    ...(tags['first-msg'] === '1' ? { first: true } : {}),
+    ...(effect === 'highlighted-message' ? { highlighted: true } : {}),
+    ...(effect === 'gigantified-emote-message' ? { gigantified: true } : {}),
+    ...(rewardId === null ? {} : { rewardId }),
+    ...(bits > 0 ? { bits } : {})
+  }
+}
+
+/**
+ * @typedef {'1' | '2' | '3' | 'prime'} TwitchSubTier
+ * @typedef {{ type: 'sub', tier: TwitchSubTier, months: number }
+ *   | { type: 'subgift', tier: TwitchSubTier, recipient: string, giftId: string }
+ *   | { type: 'submysterygift', tier: TwitchSubTier, count: number, giftId: string }
+ *   | { type: 'raid', viewers: number }
+ *   | { type: 'announcement', color: string }
+ *   | { type: 'newchatter' }
+ *   | { type: 'watchstreak', count: number }
+ *   | { type: 'bitsbadge', bits: number }
+ *   | { type: 'other' }} TwitchNoticeEvent
+ * @typedef {TwitchNoticeEvent & { system: string }} TwitchNotice
+ * What happened, and what Twitch's own chat says about it in English, for the events this doesn't name.
+ */
+
+/**
+ * @param {string | undefined} plan `Prime`, `1000`, `2000`, or `3000`
+ * @returns {TwitchSubTier}
+ */
+function parseSubTier(plan) {
+  if (plan === 'Prime') return 'prime'
+  return plan === '2000' ? '2' : plan === '3000' ? '3' : '1'
+}
+
+/**
+ * @param {string | undefined} value
+ */
+function parseNoticeCount(value) {
+  return /^\d{1,9}$/.test(value ?? '') ? Number(value) : 0
+}
+
+const ANNOUNCEMENT_COLORS = new Set(['PRIMARY', 'BLUE', 'GREEN', 'ORANGE', 'PURPLE'])
+
+/**
+ * @param {string} type the notice's `msg-id`
+ * @param {Record<string, string>} tags
+ * @returns {TwitchNoticeEvent}
+ */
+function parseNoticeEvent(type, tags) {
+  const tier = parseSubTier(tags['msg-param-sub-plan'])
+  switch (type) {
+    case 'sub':
+    case 'resub':
+      return { type: 'sub', tier, months: parseNoticeCount(tags['msg-param-cumulative-months']) }
+    case 'subgift':
+    case 'anonsubgift':
+      return {
+        type: 'subgift',
+        tier,
+        recipient: unescapeTwitchTag(tags['msg-param-recipient-display-name']) || tags['msg-param-recipient-user-name'] || '',
+        giftId: tags['msg-param-community-gift-id'] ?? ''
+      }
+    case 'submysterygift':
+    case 'anonsubmysterygift':
+      return { type: 'submysterygift', tier, count: parseNoticeCount(tags['msg-param-mass-gift-count']), giftId: tags['msg-param-community-gift-id'] ?? '' }
+    case 'raid':
+      return { type: 'raid', viewers: parseNoticeCount(tags['msg-param-viewerCount']) }
+    case 'announcement': {
+      const color = tags['msg-param-color']
+      return { type: 'announcement', color: ANNOUNCEMENT_COLORS.has(color) ? color.toLowerCase() : 'primary' }
+    }
+    case 'ritual':
+      return tags['msg-param-ritual-name'] === 'new_chatter' ? { type: 'newchatter' } : { type: 'other' }
+    case 'viewermilestone':
+      return tags['msg-param-category'] === 'watch-streak' ? { type: 'watchstreak', count: parseNoticeCount(tags['msg-param-value']) } : { type: 'other' }
+    case 'bitsbadgetier':
+      return { type: 'bitsbadge', bits: parseNoticeCount(tags['msg-param-threshold']) }
+    default:
+      return { type: 'other' }
+  }
+}
+
+/**
+ * Twitch's notices of subscriptions, gifts, raids, announcements, and other
+ * events, with the message the viewer added, if any. In a shared chat, the
+ * notices of the other channels come as `sharedchatnotice`, which names the
+ * event in `source-msg-id`.
+ * @param {string} line
+ */
+export function parseTwitchUserNotice(line) {
+  const match = /^@([^ ]+) :[^ ]+ USERNOTICE #[^ ]+(?: :(.*))?$/.exec(line)
+  if (!match) return null
+  const tags = parseTags(match[1])
+  const type = tags['msg-id'] === 'sharedchatnotice' ? tags['source-msg-id'] : tags['msg-id']
+  if (!type) return null
+  const login = (tags.login ?? '').toLowerCase()
+  const action = ACTION.exec(match[2] ?? '')
+  const text = action ? action[1] : match[2] ?? ''
+  const event = parseNoticeEvent(type, tags)
+  return {
+    ...parseSender(tags, login, text),
+    text,
+    ...(action ? { action: true } : {}),
+    notice: { ...event, system: unescapeTwitchTag(tags['system-msg']) }
   }
 }
 
 const ROOM_ID = /^\d{1,20}$/
 
 /**
- * @typedef {{ type: 'message', id: string } | { type: 'user', login: string } | { type: 'all' }} TwitchChatRemoval
+ * @typedef {{ type: 'message', id: string } | { type: 'user', login: string, duration: number | null, timestamp: number } | { type: 'all' }} TwitchChatRemoval
  * A message a moderator deleted, the messages of a user they banned or timed
- * out, or the whole chat they cleared.
+ * out for `duration` seconds, or the whole chat they cleared.
  */
 
 /**
@@ -188,9 +329,17 @@ export function parseTwitchChatRemoval(line) {
     const id = parseTags(deleted[1])['target-msg-id']
     return id ? { type: 'message', id } : null
   }
-  const cleared = /^(?:@[^ ]+ )?:[^ ]+ CLEARCHAT #[^ ]+(?: :(\w+))?$/.exec(line)
+  const cleared = /^(?:@([^ ]+) )?:[^ ]+ CLEARCHAT #[^ ]+(?: :(\w+))?$/.exec(line)
   if (!cleared) return null
-  return cleared[1] ? { type: 'user', login: cleared[1].toLowerCase() } : { type: 'all' }
+  if (!cleared[2]) return { type: 'all' }
+  const tags = parseTags(cleared[1])
+  return {
+    type: 'user',
+    login: cleared[2].toLowerCase(),
+    // A ban has no end.
+    duration: /^\d{1,9}$/.test(tags['ban-duration'] ?? '') ? Number(tags['ban-duration']) : null,
+    timestamp: Number(tags['tmi-sent-ts']) || Date.now()
+  }
 }
 
 /**
@@ -370,4 +519,102 @@ export function parseTwitchRecentMessages(body) {
       badges: getTwitchReplayBadges(node.sender.displayBadges)
     }]
   }).sort((a, b) => a.timestamp - b.timestamp)
+}
+
+/**
+ * @typedef {object} TwitchChatUser
+ * @property {string} id
+ * @property {string} login
+ * @property {string} name
+ * @property {string | null} avatar
+ * @property {number | null} createdAt
+ * @property {number | null} followedAt when they followed the channel, null when they don't, or Twitch doesn't tell
+ */
+
+const CHAT_USER_FIELDS = 'id login displayName createdAt profileImageURL(width: 70)'
+
+/**
+ * What the card of someone in the chat shows about them.
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ * @param {string | null} accessToken
+ * @param {string} login
+ * @param {string | null} channelId the Twitch user ID of the channel whose follow it tells, null while it is unknown
+ * @param {AbortSignal} [signal]
+ */
+export async function fetchTwitchChatUser(fetcher, accessToken, login, channelId, signal) {
+  const query = channelId === null
+    ? `query($login: String!) { user(login: $login) { ${CHAT_USER_FIELDS} } }`
+    : `query($login: String!, $channel: ID!) { user(login: $login) { ${CHAT_USER_FIELDS} follow(targetID: $channel) { followedAt } } }`
+  return parseTwitchChatUser(await postGql(fetcher, accessToken, query, channelId === null ? { login } : { login, channel: channelId }, signal))
+}
+
+/**
+ * @param {any} body Twitch's answer to the chat user query
+ * @returns {TwitchChatUser | null} null for accounts that no longer exist
+ */
+export function parseTwitchChatUser(body) {
+  if (body?.errors?.length || !body?.data) throw new Error('Twitch returned no user')
+  const user = body.data.user
+  if (!user || !ROOM_ID.test(user.id ?? '') || typeof user.login !== 'string' || !/^\w{1,25}$/.test(user.login)) return null
+  const time = value => {
+    const parsed = typeof value === 'string' ? Date.parse(value) : Number.NaN
+    return Number.isFinite(parsed) ? parsed : null
+  }
+  const avatar = typeof user.profileImageURL === 'string' && user.profileImageURL.startsWith('https://static-cdn.jtvnw.net/') ? user.profileImageURL : null
+  return {
+    id: user.id,
+    login: user.login.toLowerCase(),
+    name: typeof user.displayName === 'string' && user.displayName ? user.displayName : user.login,
+    avatar,
+    createdAt: time(user.createdAt),
+    followedAt: time(user.follow?.followedAt)
+  }
+}
+
+/**
+ * The logins of the accounts the signed-in account blocked, whose messages
+ * don't show, like on Twitch.
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ * @param {string} accessToken
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<Set<string>>}
+ */
+export async function fetchTwitchBlockedUsers(fetcher, accessToken, signal) {
+  const body = await postGql(fetcher, accessToken, 'query { currentUser { blockedUsers { login } } }', {}, signal)
+  const users = body?.data?.currentUser?.blockedUsers
+  if (body?.errors?.length || !Array.isArray(users)) throw new Error('Twitch returned no blocked users')
+  return new Set(users.flatMap(user => typeof user?.login === 'string' && user.login ? [user.login.toLowerCase()] : []))
+}
+
+/** The colors Twitch names, which viewers can also choose by name */
+export const TWITCH_NAMED_COLORS = new Map([
+  ['blue', '#0000FF'], ['blueviolet', '#8A2BE2'], ['cadetblue', '#5F9EA0'], ['chocolate', '#D2691E'], ['coral', '#FF7F50'],
+  ['dodgerblue', '#1E90FF'], ['firebrick', '#B22222'], ['goldenrod', '#DAA520'], ['green', '#008000'], ['hotpink', '#FF69B4'],
+  ['orangered', '#FF4500'], ['red', '#FF0000'], ['seagreen', '#2E8B57'], ['springgreen', '#00FF7F'], ['yellowgreen', '#9ACD32']
+])
+
+/**
+ * @param {string} value a color Twitch names, or `#RRGGBB`
+ * @returns {string | null} the color as `#RRGGBB`, null when it is none
+ */
+export function parseTwitchChatColor(value) {
+  const named = TWITCH_NAMED_COLORS.get(value.toLowerCase())
+  if (named) return named
+  const hex = /^#?([\da-f]{6})$/i.exec(value)
+  return hex ? `#${hex[1].toUpperCase()}` : null
+}
+
+/**
+ * Changes the color of the account's name in chat, as the `/color` command
+ * did before Twitch stopped taking commands in chat.
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ * @param {string} accessToken
+ * @param {string} color `#RRGGBB`
+ * @returns {Promise<string>} the new color
+ */
+export async function setTwitchChatColor(fetcher, accessToken, color) {
+  const body = await postGql(fetcher, accessToken, 'mutation($color: String!) { updateChatColor(input: { color: $color }) { user { chatColor } } }', { color })
+  const updated = body?.data?.updateChatColor?.user?.chatColor
+  if (body?.errors?.length || typeof updated !== 'string') throw new Error(body?.errors?.[0]?.message || 'Twitch did not change the color')
+  return updated
 }

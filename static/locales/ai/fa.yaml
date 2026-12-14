@@ -3856,6 +3856,40 @@ Twitch Chat:
   Sent In: "ارسال‌شده در گفتگوی {name}"
   Message Deleted: "پیام توسط یک ناظر حذف شد"
   Chat Cleared: "یک ناظر گفتگو را پاک کرد."
+  Notices:
+    Subscribed: '{name} اشتراک سطح {tier} گرفت.'
+    Subscribed With Prime: '{name} با Prime مشترک شد.'
+    Subscription Months: '{count} ماه است که مشترک است.'
+    Gifted Subscription: '{name} یک اشتراک سطح {tier} به {recipient} هدیه داد.'
+    Gifting Subscriptions: '{name} در حال هدیه دادن {count} اشتراک سطح {tier} به جامعه است. | {name} در حال هدیه دادن {count} اشتراک سطح {tier} به جامعه است.'
+    Raid: '{name} با {count} بیننده رید می‌کند. | {name} با {count} بیننده رید می‌کند.'
+    New Chatter: '{name} تازه به اینجا آمده است. سلام کنید!'
+    Watch Streak: '{name} {count} پخش زنده را پشت سر هم تماشا کرده است. | {name} {count} پخش زنده را پشت سر هم تماشا کرده است.'
+    Bits Badge: '{name} نشان جدید {count} Bits را به دست آورد!'
+    Announcement: 'اطلاعیه'
+    Anonymous Gifter: 'یک بینندهٔ ناشناس'
+    Timed Out: '{name} به مدت {duration} موقتاً محروم شد.'
+    Banned: '{name} مسدود شد.'
+  First Message: 'اولین پیام'
+  Highlighted Message: 'پیام برجسته'
+  Redeemed Reward: '{reward} را بازخرید کرد'
+  Redeemed A Reward: 'یک جایزه را بازخرید کرد'
+  Close User Card: 'بستن نمایه'
+  Account Created: 'تاریخ ساخت حساب: {date}'
+  Following Since: 'دنبال‌کننده از {date}'
+  Subscribed Months: '{count} ماه اشتراک | {count} ماه اشتراک'
+  Mention: 'اشاره'
+  Open Channel: 'باز کردن کانال'
+  Messages In This Chat: 'پیام‌ها در این گفتگو'
+  No Messages In This Chat: '{name} از زمانی که این گفتگو را باز کرده‌اید چیزی در آن ننوشته است.'
+  Emote Suggestions: 'پیشنهادهای شکلک'
+  Command Suggestions: 'پیشنهادهای فرمان'
+  Commands:
+    Me: 'ارسال پیام با رنگ نام شما'
+    Color: 'تغییر رنگ نام شما، مانند /color HotPink یا /color #1E90FF'
+  Color Changed: 'رنگ نام شما اکنون {color} است.'
+  Color Failed: 'تغییر رنگ نام شما ممکن نشد: {error}'
+  Characters Left: '{count} نویسه باقی مانده | {count} نویسه باقی مانده'
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها
@@ -3863,6 +3897,7 @@ Emote Picker:
   Subscriber Emote: "{name}، برای مشترکان سطح {tier}"
   Follower Emote: "{name}، برای دنبال‌کنندگان"
   Search Results: 'نتایج جستجو'
+  Frequently Used: 'پرکاربرد'
 Hashtag:
   Load Error: ویدیوهای این هشتگ بارگیری نشدند.
 Date Picker:
