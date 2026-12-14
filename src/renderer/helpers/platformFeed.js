@@ -14,7 +14,7 @@ import { isAppHidden } from './appVisibility'
 import { afterPageGestures } from './pageGestures'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
-import { markFeedNotificationsRead, notificationThumbnailsAllowed, openNotificationEntry, showInAppNotification } from './notificationHistory'
+import { markFeedNotificationsRead, notificationThumbnailsAllowed, showInAppNotification } from './notificationHistory'
 import { getNotificationQuietHours, isNotificationQuietTime } from './notificationQuietHours'
 import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
@@ -1028,7 +1028,6 @@ export function startTwitchLiveNotifications() {
   }, { immediate: true })
 
   let removeLiveListener = null
-  let removeTapListener = null
   let stopBackgroundChecks = null
   if (isAndroid) {
     stopBackgroundChecks = store.watch(checksWhileClosed, enabled => setPeriodicBackgroundTask('twitchLive', enabled), { immediate: true })
@@ -1043,18 +1042,8 @@ export function startTwitchLiveNotifications() {
   if (process.env.IS_ELECTRON) {
     removeLiveListener = window.ftElectron.onTwitchLiveUpdated(applyTwitchLiveStreams)
   } else if (process.env.IS_CAPACITOR) {
+    // useCapacitorIntegrations opens the iOS notifications; Android shows them like uploads
     document.addEventListener('visibilitychange', checkWhenVisible)
-    // iOS notifications; Android shows them like uploads
-    LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
-      const target = notification?.extra?.twitchLiveTarget
-      const checked = getTwitchLiveNotificationTarget(parseTwitchChannelLogin(target?.query?.url), target?.query?.stream)
-      if (!checked) return
-      capacitorNotificationHistory.markTargetsRead([checked])
-      if (actionId !== 'dismiss') openNotificationEntry({ ...checked, read: true })
-    }).then(handle => {
-      if (stopped) handle.remove()
-      else removeTapListener = () => handle.remove()
-    })
   }
 
   return () => {
@@ -1063,7 +1052,6 @@ export function startTwitchLiveNotifications() {
     stopConfiguring()
     stopBackgroundChecks?.()
     removeLiveListener?.()
-    removeTapListener?.()
     document.removeEventListener('visibilitychange', checkWhenVisible)
   }
 }

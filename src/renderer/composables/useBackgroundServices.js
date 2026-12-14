@@ -63,7 +63,6 @@ export function useBackgroundServices({ store, dataReady, t }) {
   let platformFeedAutoRefreshScope = null
   // Starts once the followed channels and the notification settings have loaded
   let stopTwitchLiveNotifications = null
-  let stopRssFeedNotificationTaps = null
   let stopCommentReplyNotifications = null
   let commentReplyNotificationsLoading = false
   let stopAndroidNotificationSuppressions = null
@@ -111,15 +110,6 @@ export function useBackgroundServices({ store, dataReady, t }) {
         })
         .catch(error => console.error('Failed to start Twitch live notifications', error))
     }
-    if (process.env.IS_IOS && stopRssFeedNotificationTaps === null) {
-      // iOS shows the notifications about new RSS feed items that the app announces
-      stopRssFeedNotificationTaps = () => {}
-      import('../helpers/rssFeedNotifications')
-        .then(({ handleRssFeedNotificationTaps }) => {
-          if (!disposed) stopRssFeedNotificationTaps = handleRssFeedNotificationTaps()
-        })
-        .catch(error => console.error('Failed to handle RSS feed notifications', error))
-    }
     if (stopChannelIndexCrawler === null) {
       // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
       stopChannelIndexCrawler = () => {}
@@ -164,7 +154,6 @@ export function useBackgroundServices({ store, dataReady, t }) {
     platformFeedAutoRefresh?.stop()
     platformFeedAutoRefreshScope?.stop()
     stopTwitchLiveNotifications?.()
-    stopRssFeedNotificationTaps?.()
     stopRemovedVideoChecks?.()
     stopChannelIndexCrawler?.()
     stopInactiveChannelNotifications?.()

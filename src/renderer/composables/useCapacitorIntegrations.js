@@ -14,13 +14,14 @@ import {
 import { isAndroidLauncherReturnInProgress } from '../helpers/androidUi'
 import { setAndroidAppActive, setAndroidAppVisible } from '../helpers/appVisibility.js'
 import { createAppShortcuts, getAppShortcutPath } from '../helpers/appShortcuts'
+import { capacitorNotificationHistory } from '../helpers/capacitorNotificationHistory'
 import { initializeCapacitorPullToRefresh } from '../helpers/capacitorPullToRefresh'
 import { shouldOpenExternalMediaUrl } from '../helpers/externalMediaUrlChecks'
 import { getHomeWidgetPage } from '../helpers/homeWidgetData'
 import { syncHomeWidgets } from '../helpers/homeWidgets'
 import { initializeCapacitorLiveReminderActions } from '../helpers/liveReminders'
 import { initializeHapticFeedback } from '../helpers/mobileHaptics'
-import { showInAppNotification } from '../helpers/notificationHistory'
+import { openNotificationEntry, showInAppNotification } from '../helpers/notificationHistory'
 import { playbackScreenWake } from '../helpers/playbackScreenWake'
 import { requestSubscriptionFeedRefresh } from '../helpers/subscriptionFeedRefreshRequest'
 import { isSyncServerOidcCallbackUrl } from '../helpers/sync-server-oidc'
@@ -28,7 +29,7 @@ import { whenStartupSplashHidden } from '../helpers/startupSplash'
 import { openInternalPath, showToast } from '../helpers/utils'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
-import { getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../notificationHistory'
+import { getLocalNotificationTarget, getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../notificationHistory'
 
 /**
  * The mobile apps' native integrations: opened app URLs, notification and home
@@ -248,7 +249,15 @@ export function useCapacitorIntegrations({
       initializeCapacitorLiveReminderActions(async (videoId) => {
         await startupTabsReady
         handleYoutubeLink(`https://www.youtube.com/watch?v=${videoId}`, { doCreateNewTab: true })
-      }, showInAppNotification),
+      }, showInAppNotification, async ({ actionId, notification }) => {
+        // The notifications that iOS shows for Twitch broadcasts, comments, and RSS feed items
+        const target = getLocalNotificationTarget(notification?.extra)
+        if (!target) return
+        capacitorNotificationHistory.markTargetsRead([target])
+        if (actionId === 'dismiss') return
+        await startupTabsReady
+        openNotificationEntry({ ...target, read: true })
+      }),
       addAndroidMediaSessionActionListener(({ action, ...details }) => {
         tabMediaCoordinator.dispatchAction(action, details)
       }),

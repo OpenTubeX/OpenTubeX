@@ -401,8 +401,11 @@ export const liveReminder = process.env.IS_ELECTRON
  * @param {(videoId: string) => void} openVideo
  * @param {(entry: import('../../notificationHistory').NotificationHistoryEntry) => void} showInApp
  *   shows a reminder that arrives while the app is in use
+ * @param {(action: import('@capacitor/local-notifications').ActionPerformed) => void} onOtherAction
+ *   handles the actions on the app's other notifications. The system holds the
+ *   actions from before the app started for the first listener only, this one.
  */
-export async function initializeCapacitorLiveReminderActions(openVideo, showInApp) {
+export async function initializeCapacitorLiveReminderActions(openVideo, showInApp, onOtherAction) {
   if (!process.env.IS_CAPACITOR) return () => {}
 
   await LocalNotifications.registerActionTypes({ types: [{ id: ACTION_TYPE_ID, actions: [], iosCustomDismissAction: true }] })
@@ -410,9 +413,13 @@ export async function initializeCapacitorLiveReminderActions(openVideo, showInAp
   // Taps and dismissals, including the ones from before the app started.
   const actionHandle = await LocalNotifications.addListener(
     'localNotificationActionPerformed',
-    ({ actionId, notification }) => {
+    (action) => {
+      const { actionId, notification } = action
       const videoId = notification?.extra?.videoId
-      if (typeof videoId !== 'string') return
+      if (typeof videoId !== 'string') {
+        onOtherAction(action)
+        return
+      }
       // The action can arrive before the app moved the reminder to the history.
       readCapacitorReminders()
       capacitorNotificationHistory.markTargetsRead([getLiveReminderTarget(videoId)])

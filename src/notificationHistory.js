@@ -1,6 +1,6 @@
 // @ts-check
 import { getCommentNotificationTarget } from './commentReplyTracking.js'
-import { parseTwitchChannelLogin, parseTwitchNotificationId } from './twitchFollows.js'
+import { getTwitchLiveNotificationTarget, parseTwitchChannelLogin, parseTwitchNotificationId } from './twitchFollows.js'
 
 /** Older entries are dropped once the history holds this many. */
 export const NOTIFICATION_HISTORY_LIMIT = 100
@@ -259,6 +259,25 @@ export function getNotificationOpenUrl(url) {
   if (!/^opentubex(?:-nightly)?:\/\/notification\?/.test(url)) return null
   const target = new URL(url).searchParams.get('url')
   return target?.startsWith('https://') ? target : null
+}
+
+/**
+ * Where a notification that iOS shows for the app leads: one about a Twitch
+ * broadcast, a reply, heart, or like on a comment, or a new RSS feed item.
+ * Checked, as the notification keeps its target in `extra`.
+ * @param {any} extra the notification's extra data
+ * @returns {NotificationHistoryTarget | null}
+ */
+export function getLocalNotificationTarget(extra) {
+  const twitch = extra?.twitchLiveTarget
+  if (twitch) return getTwitchLiveNotificationTarget(parseTwitchChannelLogin(twitch.query?.url), twitch.query?.stream)
+  const comment = extra?.commentReplyTarget
+  if (comment) {
+    return getCommentNotificationTarget(comment.kind, typeof comment.path === 'string' ? comment.path.split('/')[2] : undefined,
+      comment.query?.commentId, comment.query?.likes)
+  }
+  if (extra?.feedItemTarget) return getFeedItemNotificationTarget(extra.feedItemTarget.query?.url)
+  return null
 }
 
 /**

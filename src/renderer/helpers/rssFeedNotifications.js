@@ -7,12 +7,7 @@ import { deliverAndroidNotification } from './androidBackgroundSync.js'
 import { isAppHidden } from './appVisibility'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getFeedItemLocalNotificationId } from './capacitorSystemNotifications'
-import {
-  notificationThumbnailsAllowed,
-  openNotificationEntry,
-  showInAppNotification,
-  supportsNotificationHistory
-} from './notificationHistory'
+import { notificationThumbnailsAllowed, showInAppNotification, supportsNotificationHistory } from './notificationHistory'
 import { isNotificationQuietTime } from './notificationQuietHours'
 
 const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
@@ -133,29 +128,5 @@ export async function announceRssFeedItems(announcements) {
   for (const { feed, item } of await takeUnannounced(announcements)) {
     // One failed notification must not skip the others
     await announce(feed, item).catch(error => console.error('Failed to announce a new RSS feed item', error))
-  }
-}
-
-/**
- * Opens the items of the notifications iOS showed. Android shows them like
- * uploads, and the desktop app in its main process.
- * @returns {() => void} stops handling them
- */
-export function handleRssFeedNotificationTaps() {
-  if (!process.env.IS_IOS) return () => {}
-  let stopped = false
-  let remove = null
-  LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
-    const checked = getFeedItemNotificationTarget(notification?.extra?.feedItemTarget?.query?.url)
-    if (!checked) return
-    capacitorNotificationHistory.markTargetsRead([checked])
-    if (actionId !== 'dismiss') openNotificationEntry({ ...checked, read: true })
-  }).then(handle => {
-    if (stopped) handle.remove()
-    else remove = () => handle.remove()
-  })
-  return () => {
-    stopped = true
-    remove?.()
   }
 }
