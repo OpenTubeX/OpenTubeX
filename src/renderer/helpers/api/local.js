@@ -42,6 +42,7 @@ import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlay
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
+import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
 import { limitQualityOnMeteredNetwork } from '../player/meteredNetworkQuality.js'
@@ -1016,7 +1017,9 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
  * @returns {Promise<{ data: any, session: import('youtubei.js').Session }>}
  */
 async function requestVisionOsPlayer(videoId, visitor, signal, previewSignal) {
-  const [visitorData, session] = await Promise.all([visitor, getVisionOsActionsSession()])
+  const [visitorData, session] = await Promise.all([waitUnlessAborted(visitor, signal), getVisionOsActionsSession()])
+  // The pooled visitor request keeps running for the next video
+  signal.throwIfAborted()
   // Build the request like youtubei.js does for `client: 'VISIONOS'`, but on a
   // copy, so the shared session never carries a video's visitor data.
   const visionOs = Constants.CLIENTS.VISIONOS
