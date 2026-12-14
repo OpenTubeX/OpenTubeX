@@ -52,13 +52,7 @@ export function flushBeforeDataScopeSwitch(flush) {
   return () => { flushes.delete(flush) }
 }
 
-/**
- * Resolves once no wrapped action runs, including ones started meanwhile.
- * @template T
- * @param {() => T} [then] Runs as soon as none runs, before another can start
- * @returns {Promise<T | undefined>}
- */
-export async function settleScopedActions(then) {
+function runFlushes() {
   for (const flush of flushes) {
     try {
       flush()
@@ -66,6 +60,16 @@ export async function settleScopedActions(then) {
       console.error(error)
     }
   }
-  while (running.size > 0) await Promise.allSettled([...running])
+}
+
+/**
+ * Resolves once no wrapped action runs, including ones started meanwhile.
+ * @template T
+ * @param {() => T} [then] Runs as soon as none runs, before another can start
+ * @returns {Promise<T | undefined>}
+ */
+export async function settleScopedActions(then) {
+  // Writes the flushes start, also ones made while earlier writes finish, come first.
+  for (runFlushes(); running.size > 0; runFlushes()) await Promise.allSettled([...running])
   return then?.()
 }

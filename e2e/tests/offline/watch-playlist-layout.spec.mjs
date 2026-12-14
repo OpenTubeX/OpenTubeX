@@ -497,6 +497,12 @@ test('quick watch playlist moves keep their order while earlier ones save, and a
   await expect(titles.first()).toHaveText('Playlist video 3')
   await moveToTop('Playlist video 5')
   await expect(titles.first()).toHaveText('Playlist video 5')
+  // A video removed meanwhile goes away right away, so it can't play next
+  const removedRow = page.locator('.watchVideoPlaylist .playlistItem').filter({ has: page.getByRole('heading', { name: 'Playlist video 4', exact: true }) })
+  await removedRow.locator('.playlistItemMenu button').click()
+  await page.getByRole('menuitem', { name: /^Remove from playlist$/i }).click()
+  await expect(removedRow).toHaveCount(0)
+  await expect(titles.first()).toHaveText('Playlist video 5')
   // Saving the first move must not show its order over the second one, which a next move would build on.
   await page.evaluate(() => window.releaseReorder())
   await expect.poll(savedOrder).toEqual(['Playlist video 3', 'Playlist video 1', 'Playlist video 2'])

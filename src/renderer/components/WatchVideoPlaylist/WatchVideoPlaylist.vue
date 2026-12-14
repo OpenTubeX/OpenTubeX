@@ -662,7 +662,7 @@ const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useG
 const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
 
 const {
-  isSavingOrder,
+  withPendingOrder,
   moveVideoUp,
   moveVideoDown,
   moveVideoToTheTop,
@@ -712,15 +712,12 @@ watch(userPlaylistsReady, () => {
   getPlaylistInfoWithDelay()
 })
 
-// Re-fetch from local store when current user playlist updated. A queued move
-// would be undone; the last save shows the saved playlist.
-watch([selectedUserPlaylistVideoCount, selectedUserPlaylistLastUpdatedAt], () => {
-  if (!isSavingOrder()) showSavedUserPlaylist()
-})
+watch([selectedUserPlaylistVideoCount, selectedUserPlaylistLastUpdatedAt], showSavedUserPlaylist)
 
 function showSavedUserPlaylist() {
   // The playlist was deleted, or the profile changed to one without it
   if (selectedUserPlaylist.value == null) return
+  // Re-fetch from local store when current user playlist updated
   parseUserPlaylist(selectedUserPlaylist.value)
   // A new order when videos were added or removed, also when as many were added as removed
   if (shuffleEnabled.value && !haveSamePlaylistItems(randomizedPlaylistItems.value, playlistItems.value)) shufflePlaylistItems()
@@ -1469,7 +1466,8 @@ function parseUserPlaylist(playlist) {
     prevVideoBeforeDeletion.value = targetVideoIndex >= 0 ? playlistItems.value[targetVideoIndex] : null
   }
 
-  playlistItems.value = sortPlaylistItemsForDisplay(playlist.videos, appliedSortOrder.value)
+  // Without undoing moves that are still being saved
+  playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(playlist._id, playlist.videos), appliedSortOrder.value)
 
   isLoading.value = false
 }

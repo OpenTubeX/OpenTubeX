@@ -5,6 +5,7 @@ import i18n from '../i18n/index'
 import { getVideoThumbnailUrl, showToast } from '../helpers/utils'
 import { isHistoryEntryWatched } from '../helpers/history'
 import { flushBeforeDataScopeSwitch, holdDataScope } from '../helpers/dataScopeActions'
+import { applyEntryOrder } from '../../orderedItems'
 
 const UNDO_TIMEOUT_MS = 5000
 
@@ -76,8 +77,8 @@ export async function removeWatchedVideos(playlist) {
  * @param {() => object[]} [options.shownItems] the entries the user can see, which moves up and down skip to
  * @param {(items: object[]) => object[]} [options.toSavedOrder] the entries shown, in the order they are saved in
  * @param {() => void} options.reload shows the saved playlist again, after the last
- *   queued order of the playlist shown now is saved. Until then, views keep the
- *   order they show, see `isSavingOrder`.
+ *   queued order of the playlist shown now is saved or failed to save. Views show
+ *   the saved playlist through `withPendingOrder` until then.
  * @param {() => boolean} [options.isLoading] whether the playlist shown now is loading
  * @param {import('vue').Ref<boolean>} [options.isDragging] whether a video is being dragged
  */
@@ -94,12 +95,21 @@ export function usePlaylistItemEditing({
 
   /** @type {Promise<void> | null} the last queued order save */
   let orderSave = null
-  /** @type {Map<string, number>} the number of queued order saves of each playlist */
+  /** @type {Map<string, { count: number, playlistItemIds: string[] }>} the queued order saves of each playlist, and the order of the last one */
   const queuedOrderSaves = new Map()
 
-  /** @param {string} [id] */
-  function isSavingOrder(id = playlistId()) {
-    return queuedOrderSaves.has(id)
+  /**
+   * Shows saved entries of a playlist in the order its queued saves will save,
+   * so a view that shows the saved playlist while they run doesn't undo a move.
+   * Entries other windows added or removed meanwhile stay that way.
+   * @template {{ playlistItemId: string }} T
+   * @param {string} id
+   * @param {T[]} videos the saved entries, in their saved order
+   * @returns {T[]}
+   */
+  function withPendingOrder(id, videos) {
+    const queued = queuedOrderSaves.get(id)
+    return queued ? applyEntryOrder(videos, queued.playlistItemIds) : videos
   }
 
   /** Resolves once every queued order is saved, including ones queued meanwhile. */
@@ -115,7 +125,7 @@ export function usePlaylistItemEditing({
   function queueOrderSave(entries) {
     const id = playlistId()
     const playlistItemIds = toSavedOrder(entries).map(video => video.playlistItemId)
-    queuedOrderSaves.set(id, (queuedOrderSaves.get(id) ?? 0) + 1)
+    queuedOrderSaves.set(id, { count: (queuedOrderSaves.get(id)?.count ?? 0) + 1, playlistItemIds })
     const save = (orderSave ?? Promise.resolve()).then(() => saveOrder(id, playlistItemIds)).finally(() => {
       if (orderSave === save) orderSave = null
     })
@@ -140,14 +150,10 @@ export function usePlaylistItemEditing({
       showUpdateFailedToast()
       console.error(error)
     } finally {
-      const left = queuedOrderSaves.get(id) - 1
-      if (left > 0) {
-        queuedOrderSaves.set(id, left)
-      } else {
+      const queued = queuedOrderSaves.get(id)
+      if (--queued.count === 0) {
         queuedOrderSaves.delete(id)
-        // Show the saved playlist, which drops an order that failed to save and
-        // brings in changes from other windows. Until then, a later move builds
-        // on the order shown now.
+        // Show the saved playlist, which drops an order that failed to save.
         if (playlistId() === id) reload()
       }
     }
@@ -427,7 +433,7 @@ export function usePlaylistItemEditing({
   onScopeDispose(flushBeforeDataScopeSwitch(() => removePendingVideos(true)))
 
   return {
-    isSavingOrder,
+    withPendingOrder,
     queueOrderSave,
     moveVideoUp,
     moveVideoDown,

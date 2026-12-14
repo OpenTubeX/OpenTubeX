@@ -425,8 +425,6 @@ const showUnavailableVideosAlert = ref(false)
 // Always replaced, never changed in place, so sorting and searching large
 // playlists reads the videos without a reactive proxy for each
 const playlistItems = shallowRef([])
-/** @type {import('vue').ComputedRef<any[] | null>} */
-const tempShownPlaylistItems = shallowRef(null)
 const userPlaylistVisibleLimit = ref(100)
 /** @type {import('vue').ShallowRef<import('youtubei.js').YT.Playlist | null>} */
 const continuationData = shallowRef(null)
@@ -471,12 +469,12 @@ const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useG
 const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
 
 const {
-  isSavingOrder,
-  queueOrderSave,
+  withPendingOrder,
   moveVideoUp,
   moveVideoDown,
   moveVideoToTheTop,
   moveVideoToTheBottom,
+  moveVideoToIndex,
   toBeDeletedPlaylistItemIds,
   pendingDeletionRemovalInProgress,
   removeVideoWithUndo: removeVideoFromPlaylist,
@@ -564,16 +562,12 @@ const pendingDeletionIds = computed(() => new Set(toBeDeletedPlaylistItemIds.val
  * @param {object[]} items
  */
 function withoutPendingDeletions(items) {
-  if (tempShownPlaylistItems.value != null || noPlaylistItemsPendingDeletion.value) return items
+  if (noPlaylistItemsPendingDeletion.value) return items
   const ids = pendingDeletionIds.value
   return items.filter((v) => !ids.has(v.playlistItemId))
 }
 
-// Including the videos whose removal is pending, so the sorted list does not
-// sort again for each removal and its undo.
-const shownPlaylistItemsWithPendingDeletions = computed(() => tempShownPlaylistItems.value ?? playlistItems.value)
-
-const shownPlaylistItems = computed(() => withoutPendingDeletions(shownPlaylistItemsWithPendingDeletions.value))
+const shownPlaylistItems = computed(() => withoutPendingDeletions(playlistItems.value))
 
 const hasPublishedDates = computed(() =>
   shownPlaylistItems.value.some(video => typeof video.published === 'number' && !isNaN(video.published) && video.published !== 0)
@@ -909,11 +903,13 @@ const isSortOrderCustom = computed(() => sortOrder.value === SORT_BY_VALUES.Cust
 /** The list as last shown, kept while a sort order waits for the remaining pages */
 let lastSortedPlaylistItems = []
 
+// Including the videos whose removal is pending, so the list does not sort
+// again for each removal and its undo.
 const sortedPlaylistItemsWithPendingDeletions = computed(() => {
   if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) {
-    return shownPlaylistItemsWithPendingDeletions.value
+    return playlistItems.value
   }
-  const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : shownPlaylistItemsWithPendingDeletions.value
+  const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : playlistItems.value
   return isUserPlaylistRequested.value
     ? getSortedPlaylistItems(videos, sortOrder.value, locale.value)
     : getSortedRemotePlaylistItems(playlistId.value, videos, sortOrder.value, locale.value)
@@ -1474,7 +1470,8 @@ function parseUserPlaylist(playlist) {
   channelId.value = ''
   infoSource.value = 'user'
 
-  playlistItems.value = playlist.videos
+  // Without undoing moves that are still being saved
+  playlistItems.value = withPendingOrder(playlist._id, playlist.videos)
 
   updatePageTitle()
 
@@ -1543,21 +1540,20 @@ watch([playlistId, userPlaylistsReady], () => {
 
 // Fetch from local store when current user playlist changed
 watch(selectedUserPlaylist, () => {
-  // A queued move or drag would be undone; the last save reloads the playlist
-  if (!isUserPlaylistRequested.value || isSavingOrder()) { return }
+  if (!isUserPlaylistRequested.value) { return }
 
   getPlaylistInfoDebounce()
 })
 
 // Re-fetch from local store when current user playlist updated
 watch(selectedUserPlaylistLastUpdatedAt, () => {
-  if (!isUserPlaylistRequested.value || isSavingOrder()) { return }
+  if (!isUserPlaylistRequested.value) { return }
 
   getPlaylistInfoDebounce()
 })
 
 watch(selectedUserPlaylistVideoCount, async () => {
-  if (!isUserPlaylistRequested.value || isSavingOrder()) { return }
+  if (!isUserPlaylistRequested.value) { return }
 
   // Monitoring `selectedUserPlaylistVideos` makes this function called
   // Even when the same array object is returned
@@ -1575,7 +1571,7 @@ const historyCacheById = computed(() => store.getters.getHistoryCacheById)
 function getPlaylistItemsWithDuration() {
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const { items, anyVideoMissingDuration } = fillMissingPlaylistVideoDurations(
-    shownPlaylistItemsWithPendingDeletions.value,
+    playlistItems.value,
     toRaw(historyCacheById.value)
   )
 
@@ -1730,19 +1726,8 @@ const videoDraggingPossible = computed(() => {
  * @param {string[]} order
  */
 function moveDraggedVideo(playlistItemId, order) {
-  const items = shownPlaylistItems.value.slice()
-  const from = items.findIndex(video => video.playlistItemId === playlistItemId)
-  // The grid leaves out videos hidden by preferences, which keep their places.
-  const index = droppedIndex(items.map(video => video.playlistItemId), playlistItemId, order)
-  if (from === -1 || index === -1 || from === index) return
-  items.splice(index, 0, ...items.splice(from, 1))
-  // Show the new order right away, while the saved one is updated.
-  tempShownPlaylistItems.value = items
-  // A later drag can start before this save finishes, so save in order.
-  queueOrderSave(items).then(() => {
-    // The ref holds a reactive copy, so compare the original array.
-    if (toRaw(tempShownPlaylistItems.value) === items) tempShownPlaylistItems.value = null
-  })
+  // The grid leaves out videos hidden by preferences or removed with undo, which keep their places.
+  moveVideoToIndex(playlistItemId, droppedIndex(playlistItems.value.map(video => video.playlistItemId), playlistItemId, order))
 }
 
 function updatePageTitle() {

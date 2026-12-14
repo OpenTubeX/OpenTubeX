@@ -4,7 +4,8 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { ref, watch } from 'vue'
 
-import { flushBeforeDataScopeSwitch, holdDataScope, settleScopedActions } from '../../src/renderer/helpers/dataScopeActions.js'
+import { applyEntryOrder } from '../../src/orderedItems.js'
+import { flushBeforeDataScopeSwitch, holdDataScope, scopedActions, settleScopedActions } from '../../src/renderer/helpers/dataScopeActions.js'
 
 const source = readFileSync(new URL('../../src/renderer/composables/usePlaylistItemEditing.js', import.meta.url), 'utf8')
   .replace(/^import .+\n/gm, '').replace(/^export /gm, '')
@@ -14,9 +15,10 @@ const settle = async () => { for (let tick = 0; tick < 10; tick++) await Promise
 
 const video = id => ({ videoId: `video-${id}`, playlistItemId: id })
 
-function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed = false, loading = false, removed = true } = {}) {
+function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed = false, loading = false, removed = true, holdRemovals = false } = {}) {
   const saves = []
   const removals = []
+  const heldRemovals = []
   const toasts = []
   const timers = []
   let reloads = 0
@@ -28,16 +30,27 @@ function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed
       if (action === 'reorderPlaylistVideos') {
         return new Promise(resolve => saves.push({ playlistItemIds: payload.playlistItemIds, resolve }))
       }
-      removals.push(JSON.parse(JSON.stringify({ action, ...payload })))
-      return Promise.resolve(action === 'removeVideo' ? removed : undefined)
+      return removalActions[action]({ commit() {} }, payload)
     },
   }
+  // Profile switches wait for these, as for the store's actions
+  const removalActions = scopedActions({
+    removeVideo: (_, payload) => {
+      removals.push(JSON.parse(JSON.stringify({ action: 'removeVideo', ...payload })))
+      return removed
+    },
+    removeVideos: (_, payload) => {
+      removals.push(JSON.parse(JSON.stringify({ action: 'removeVideos', ...payload })))
+      return holdRemovals ? new Promise(resolve => heldRemovals.push(resolve)) : undefined
+    },
+  })
   const editing = vm.runInNewContext(`${source}\nusePlaylistItemEditing(options)`, {
     ref,
     watch,
     onScopeDispose() {},
     holdDataScope,
     flushBeforeDataScopeSwitch,
+    applyEntryOrder,
     store,
     i18n: { global: { t: key => key } },
     showToast: toast => toasts.push(toast.message),
@@ -71,6 +84,10 @@ function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, reversed
       timers.shift()()
       await settle()
     },
+    async finishRemoval() {
+      heldRemovals.shift()()
+      await settle()
+    },
     async finishSave(saved = true) {
       const save = saves.find(save => !save.finished)
       save.finished = true
@@ -89,12 +106,10 @@ test('saves quick moves one after another and keeps showing the latest order unt
   // An earlier save finishing after a later one would save the older order.
   assert.equal(harness.saves.length, 1)
   assert.deepEqual(harness.saves[0].playlistItemIds, ['c', 'a', 'b', 'd', 'e'])
-  assert.equal(harness.editing.isSavingOrder(), true)
 
   await harness.finishSave()
-  // Showing the saved playlist now would show the first order, which a next move would build on.
+  // The saved playlist shows again once the last queued order is saved.
   assert.equal(harness.reloads(), 0)
-  assert.equal(harness.editing.isSavingOrder(), true)
   assert.equal(harness.saves.length, 2)
   assert.deepEqual(harness.saves[1].playlistItemIds, ['e', 'c', 'a', 'b', 'd'])
 
@@ -106,7 +121,6 @@ test('saves quick moves one after another and keeps showing the latest order unt
   // The saved playlist replaces an order that failed to save.
   assert.deepEqual(harness.toasts, ['User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'])
   assert.equal(harness.reloads(), 1)
-  assert.equal(harness.editing.isSavingOrder(), false)
 })
 
 test('moves up and down past hidden videos and saves a reversed playlist in its saved order', async () => {
@@ -117,7 +131,8 @@ test('moves up and down past hidden videos and saves a reversed playlist in its 
   // The hidden b keeps its place.
   assert.deepEqual(harness.shownIds(), ['c', 'b', 'a', 'd', 'e'])
   await settle()
-  assert.deepEqual(harness.saves[0].playlistItemIds, ['e', 'd', 'a', 'b', 'c'])  // Profile switches wait for every queued save
+  assert.deepEqual(harness.saves[0].playlistItemIds, ['e', 'd', 'a', 'b', 'c'])
+  // Profile switches wait for every queued save
   await harness.finishSave()
 })
 
@@ -139,7 +154,7 @@ test('reports a removal that failed to save', async () => {
 })
 
 test('saves queued moves and removals in the profile they were made in before switching profiles', async () => {
-  const harness = createHarness()
+  const harness = createHarness({ holdRemovals: true })
   harness.editing.moveVideoToTheTop('video-c', 'c')
   harness.editing.moveVideoToTheTop('video-e', 'e')
   harness.editing.removeVideoWithUndo('video-b', 'b')
@@ -153,6 +168,34 @@ test('saves queued moves and removals in the profile they were made in before sw
   assert.equal(harness.saves.length, 2)
   assert.equal(switched, false)
   await harness.finishSave()
+  assert.equal(switched, false)
+  await harness.finishRemoval()
   await switching
   assert.equal(switched, true)
+})
+
+test('saves removals made while a profile switch waits for earlier saves before it', async () => {
+  const harness = createHarness({ holdRemovals: true })
+  harness.editing.moveVideoToTheTop('video-c', 'c')
+  let switched = false
+  const switching = settleScopedActions(() => { switched = true })
+  await settle()
+  harness.editing.removeVideoWithUndo('video-b', 'b')
+  await harness.finishSave()
+  assert.deepEqual(harness.removals.map(removal => removal.playlistItemIds), [['b']])
+  assert.equal(switched, false)
+  await harness.finishRemoval()
+  await switching
+  assert.equal(switched, true)
+})
+
+test('shows the saved playlist in the order of a move that is still saving', async () => {
+  const harness = createHarness()
+  harness.editing.moveVideoToTheTop('video-c', 'c')
+  await settle()
+  // Another window removed b and added f meanwhile
+  const saved = ['a', 'c', 'd', 'e', 'f'].map(video)
+  assert.deepEqual(Array.from(harness.editing.withPendingOrder('playlist', saved), item => item.playlistItemId), ['c', 'a', 'd', 'e', 'f'])
+  await harness.finishSave()
+  assert.equal(harness.editing.withPendingOrder('playlist', saved), saved)
 })

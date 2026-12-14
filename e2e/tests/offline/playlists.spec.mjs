@@ -1667,6 +1667,48 @@ test.describe('custom playlist order', () => {
     await expect(titles.first()).toHaveText('Custom playlist video 1')
   })
 
+  test('a keyboard move right after a drag builds on the dragged order', async ({ page }) => {
+    await dispatchStoreAction(page, 'updatePlaylistViewType', 'list')
+    await goTo(page, 'userplaylists')
+    await page.getByText('Large custom playlist').click()
+    const titles = page.locator('.playlistItemsCard [data-playlist-drag-item] .h3Title')
+    await expect(titles.first()).toHaveText('Custom playlist video 1')
+    await waitForPlaylistItemsToSettle(page)
+    // Hold the saves, so the keyboard move happens before the drag is saved
+    await page.evaluate(() => {
+      const actions = window.$store._actions.reorderPlaylistVideos
+      const save = actions[0]
+      window.heldReorders = []
+      actions[0] = async payload => {
+        await new Promise(resolve => window.heldReorders.push(resolve))
+        return save(payload)
+      }
+    })
+
+    const rows = page.locator('.playlistItemsCard [data-playlist-drag-item]')
+    const handle = await rows.first().locator('.videoIndexArea').boundingBox()
+    const first = await rows.first().boundingBox()
+    const second = await rows.nth(1).boundingBox()
+    const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.mouse.move(start.x, start.y + second.y - first.y, { steps: 6 })
+    await expect(page.locator('.reorderDragged')).toHaveCount(1)
+    await page.mouse.up()
+    await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
+    await expect(titles.first()).toHaveText('Custom playlist video 2')
+
+    await rows.filter({ has: page.getByText('Custom playlist video 3', { exact: true }) }).locator('.videoIndexArea').press('ArrowDown')
+    const expected = ['Custom playlist video 2', 'Custom playlist video 1', 'Custom playlist video 4', 'Custom playlist video 3']
+    await expect(titles.nth(3)).toHaveText('Custom playlist video 3')
+    // Release each save, including the ones queued behind it
+    await expect.poll(() => page.evaluate(() => {
+      window.heldReorders.splice(0).forEach(resolve => resolve())
+      return window.$store.getters.getPlaylist('large-custom-playlist').videos.slice(0, 4).map(video => video.title)
+    })).toEqual(expected)
+    await expect.poll(async () => (await titles.allTextContents()).slice(0, 4).map(title => title.trim())).toEqual(expected)
+  })
+
   test('a drag continues while the next page of videos loads', { tag: '@scale' }, async ({ page }) => {
     await dispatchStoreAction(page, 'updatePlaylistViewType', 'list')
     await goTo(page, 'userplaylists')
