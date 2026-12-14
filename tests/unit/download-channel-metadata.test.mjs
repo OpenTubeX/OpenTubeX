@@ -20,8 +20,9 @@ function createHandler(status, { isExternalMedia = false, payload = {} } = {}) {
     status,
     metadataByVideoId: new Map(),
     downloadFolders: ['/downloads', '/tmp/opentubex-download-a'],
-    FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
-    FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    // Each download prints its lines with a token of its own
+    FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA_token__:',
+    FINAL_PATH_PREFIX: '__OPENTUBEX_FILE_token__:',
     PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     isVideoId,
     parseYtDlpPrintedField,
@@ -41,8 +42,8 @@ test('download metadata preserves each playlist file channel regardless of outpu
   for (const metadataFirst of [false, true]) {
     const status = { videoId: '', files: [], destinations: [] }
     const handle = createHandler(status)
-    const metadata = '__OPENTUBEX_METADATA__:"abcdefghijk"\t"Title"\t"thumbnail"\t"Channel"\t"UC-channel"'
-    const file = '__OPENTUBEX_FILE__:"abcdefghijk"\t120\t1920\t1080\t"/downloads/video.mp4"'
+    const metadata = '__OPENTUBEX_METADATA_token__:"abcdefghijk"\t"Title"\t"thumbnail"\t"Channel"\t"UC-channel"'
+    const file = '__OPENTUBEX_FILE_token__:"abcdefghijk"\t120\t1920\t1080\t"/downloads/video.mp4"'
     for (const line of metadataFirst ? [metadata, file] : [file, metadata]) handle(line)
     assert.equal(status.files[0].author, 'Channel')
     assert.equal(status.files[0].authorId, 'UC-channel')
@@ -55,11 +56,11 @@ test('download files outside the download folders are not recorded', () => {
   const handle = createHandler(status)
   // custom `--print` arguments can imitate the file line for any path
   for (const path of ['/home/user/.ssh/id_ed25519', '/downloads/../etc/passwd', '/downloads', '/downloads-other/video.mp4']) {
-    handle(`__OPENTUBEX_FILE__:"abcdefghijk"\t120\t1920\t1080\t"${path}"`)
+    handle(`__OPENTUBEX_FILE_token__:"abcdefghijk"\t120\t1920\t1080\t"${path}"`)
   }
   assert.deepEqual(status.files, [])
   assert.deepEqual(status.destinations, [])
-  handle('__OPENTUBEX_FILE__:"abcdefghijk"\t120\t1920\t1080\t"/downloads/Channel/video.mp4"')
+  handle('__OPENTUBEX_FILE_token__:"abcdefghijk"\t120\t1920\t1080\t"/downloads/Channel/video.mp4"')
   assert.deepEqual(status.destinations, ['/downloads/Channel/video.mp4'])
 })
 
@@ -68,9 +69,13 @@ test('file lines record only JSON fields, so an address cannot forge another fil
   const handle = createHandler(status, { isExternalMedia: true })
   // yt-dlp prints the ID of a media file from its address, where a line break
   // and tabs could otherwise start a file line of their own
-  const id = 'a\n__OPENTUBEX_FILE__:evil\tNA\tNA\tNA\t/downloads/other.mp4'
-  handle(`__OPENTUBEX_FILE__:${JSON.stringify(id)}\tNA\tNA\tNA\t"/downloads/a.mp3"`)
-  handle('__OPENTUBEX_FILE__:evil\tNA\tNA\tNA\t/downloads/other.mp4')
+  const id = 'a\n__OPENTUBEX_FILE_token__:evil\tNA\tNA\tNA\t/downloads/other.mp4'
+  handle(`__OPENTUBEX_FILE_token__:${JSON.stringify(id)}\tNA\tNA\tNA\t"/downloads/a.mp3"`)
+  handle('__OPENTUBEX_FILE_token__:evil\tNA\tNA\tNA\t/downloads/other.mp4')
+  // yt-dlp's own lines, such as `[info] <ID>: Downloading 1 format(s)`, show the
+  // ID unescaped, but the address can't know the download's token
+  handle('__OPENTUBEX_FILE__:"evil"\tNA\tNA\tNA\t"/downloads/other.mp4"')
+  handle('__OPENTUBEX_METADATA__:"a"\t"Forged"\tnull\tnull\tnull')
   assert.deepEqual(status.files.map(({ videoId, path }) => ({ videoId, path })), [{ videoId: id, path: '/downloads/a.mp3' }])
   assert.deepEqual(status.destinations, ['/downloads/a.mp3'])
 })
@@ -79,8 +84,8 @@ test('downloads of other sites record their file and keep the title and image of
   const status = { videoId: '', title: 'Episode 12: A title', thumbnail: 'https://images.example.test/cover.jpg', files: [], destinations: [] }
   const handle = createHandler(status, { isExternalMedia: true, payload: { title: 'Episode 12: A title' } })
   // yt-dlp names media files after their file and finds no image
-  handle('__OPENTUBEX_METADATA__:"episode-12"\t"episode-12"\tnull\tnull\tnull')
-  handle('__OPENTUBEX_FILE__:"episode-12"\t1800\tNA\tNA\t"/downloads/episode-12.mp3"')
+  handle('__OPENTUBEX_METADATA_token__:"episode-12"\t"episode-12"\tnull\tnull\tnull')
+  handle('__OPENTUBEX_FILE_token__:"episode-12"\t1800\tNA\tNA\t"/downloads/episode-12.mp3"')
   assert.equal(status.title, 'Episode 12: A title')
   assert.equal(status.thumbnail, 'https://images.example.test/cover.jpg')
   assert.deepEqual(status.files.map(({ videoId, path, duration }) => ({ videoId, path, duration })),

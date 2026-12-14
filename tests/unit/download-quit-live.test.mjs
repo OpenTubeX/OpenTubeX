@@ -14,7 +14,7 @@ test.after(() => rm(userData, { recursive: true, force: true }))
 /** @type {{ child: EventEmitter, signals: (string | undefined)[] }[]} */
 const spawned = []
 
-function fakeChild() {
+function fakeChild(args) {
   const child = new EventEmitter()
   child.stdout = Object.assign(new EventEmitter(), { setEncoding: () => {} })
   child.stderr = Object.assign(new EventEmitter(), { setEncoding: () => {} })
@@ -25,7 +25,7 @@ function fakeChild() {
     signals.push(signal)
     return true
   }
-  spawned.push({ child, signals })
+  spawned.push({ child, signals, args })
   return child
 }
 
@@ -35,7 +35,7 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
     powerMonitor: { isOnBatteryPower: () => false, on: () => {} },
     shell: {},
   },
-  'node:child_process': { ...childProcess, spawn: () => fakeChild() },
+  'node:child_process': { ...childProcess, spawn: (_command, args) => fakeChild(args) },
   [sourceUrl('src/datastores/handlers/base.js')]: {
     settings: { _findOne: async key => key === 'ytDlpDownloadFolderPath' ? { value: userData } : null },
   },
@@ -71,7 +71,7 @@ test('quitting during a live recording keeps what it recorded', { timeout: 10_00
   for (const deadline = Date.now() + 5000; spawned.length === 0 && Date.now() < deadline;) {
     await new Promise(resolve => setTimeout(resolve, 10))
   }
-  const [{ child, signals }] = spawned
+  const [{ child, signals, args }] = spawned
   child.stdout.emit('data', '__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t\t\t"Live stream"\n__OPENTUBEX_LIVE__:True\nprogress=continue\n')
   assert.equal(downloads.getRunningYtDlpDownloadCount(), 1)
 
@@ -83,7 +83,9 @@ test('quitting during a live recording keeps what it recorded', { timeout: 10_00
   // yt-dlp finishes the file with what it recorded
   const recording = join(userData, 'Live stream [aaaaaaaaaaa].mp4')
   await writeFile(recording, 'recorded')
-  child.stdout.emit('data', `__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"${recording}"\n`)
+  // The prefix carries the download's token
+  const filePrefix = /__OPENTUBEX_FILE_\w+__:/.exec(args.find(arg => arg.includes('__OPENTUBEX_FILE_')))[0]
+  child.stdout.emit('data', `${filePrefix}"aaaaaaaaaaa"\tNA\tNA\tNA\t"${recording}"\n`)
   child.exitCode = 0
   child.emit('close', 0)
   await shutdown

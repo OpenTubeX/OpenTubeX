@@ -6,6 +6,7 @@ import {
   parseYtDlpPrintedField
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { lstat, mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile } from 'node:fs/promises'
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -148,8 +149,6 @@ const PROGRESS_REGEX = /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.
 const POSTPROCESSING_START_REGEX = /^\[(?:ExtractAudio\] Destination|Merger\] Merging formats into) /
 // yt-dlp doesn't include subtitle files in its `after_move:%(filepath)s` output
 const SUBTITLE_DESTINATION_REGEX = /^\[info\] Writing video subtitles to: (.+)$/
-const FINAL_PATH_PREFIX = '__OPENTUBEX_FILE__:'
-const FINAL_METADATA_PREFIX = '__OPENTUBEX_METADATA__:'
 const LIVE_PREFIX = '__OPENTUBEX_LIVE__:'
 // The keys of FFmpeg's `-progress` output used for live recordings and FFmpeg-backed downloads
 const FFMPEG_PROGRESS_REGEX = /^(out_time_us|total_size|speed|progress)=\s*(\S+)$/
@@ -840,6 +839,13 @@ async function startYtDlpDownload(
     return { skipped: 'already-downloaded' }
   }
 
+  // yt-dlp's own lines show IDs unescaped, and those of a media file come from
+  // its address, such as a feed's enclosure, where an encoded line break could
+  // start a line of its own. Only the lines with this download's token record
+  // files and their metadata.
+  const lineToken = randomBytes(16).toString('hex')
+  const FINAL_PATH_PREFIX = `__OPENTUBEX_FILE_${lineToken}__:`
+  const FINAL_METADATA_PREFIX = `__OPENTUBEX_METADATA_${lineToken}__:`
   // yt-dlp would otherwise load a yt-dlp.conf from the download folder, which
   // anything that saves there can write, and run its `--exec` commands.
   const args = [
@@ -848,8 +854,7 @@ async function startYtDlpDownload(
     '--newline',
     '--progress',
     '--print',
-    // As JSON, so IDs and paths that come from the media's address, such as a
-    // feed's enclosure, cannot add fields or lines of their own
+    // As JSON, so that the fields cannot add fields or lines of their own
     `after_move:${FINAL_PATH_PREFIX}%(id)j\t%(duration)j\t%(width)j\t%(height)j\t%(filepath)j`,
     '--print',
     `${subtitlesOnly ? 'video' : 'after_move'}:${FINAL_METADATA_PREFIX}%(id)j\t%(title)j\t%(thumbnail|null)j\t%(channel,uploader|null)j\t%(channel_id|null)j`,

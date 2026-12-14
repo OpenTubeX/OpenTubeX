@@ -12,6 +12,7 @@ import {
   setWindowSize
 } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
+import { READ_YT_DLP_LINE_PREFIXES } from '../../helpers/fake-yt-dlp.mjs'
 
 const ALPHA_CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const BETA_CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -350,6 +351,7 @@ test.describe('automatic download authorization', () => {
     await writeFile(executable, [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+      ...READ_YT_DLP_LINE_PREFIXES,
       'for argument in "$@"; do',
       '  if [ "$argument" = "--dump-single-json" ]; then',
       `    printf '%s\\n' metadata >> ${metadataLookupsFile}`,
@@ -363,7 +365,7 @@ test.describe('automatic download authorization', () => {
       'done',
       `printf '%s\\n' "$@" > ${argumentsFile}`,
       `while [ ! -f "${releaseDownloadFile}" ]; do sleep 0.05; done`,
-      `printf '__OPENTUBEX_FILE__:"ccccccccccc"\\t120\\t640\\t360\\t"%s"\\n' '${downloadedFile}'`
+      `printf '%s"ccccccccccc"\\t120\\t640\\t360\\t"%s"\\n' "$file_prefix" '${downloadedFile}'`
     ].join('\n'))
     await chmod(executable, 0o755)
     await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
