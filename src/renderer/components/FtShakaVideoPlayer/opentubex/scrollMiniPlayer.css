@@ -1019,6 +1019,12 @@
   transition: width var(--motion-fast-spatial), opacity var(--motion-fast-effects), margin var(--motion-fast-spatial);
 }
 
+/* The collapsed slider still spans its full width and would catch the pointer
+   over play/pause in the smallest player, so only the icon opens it. */
+.scrollMiniVolume:not(.isExpanded) .scrollMiniVolumeTrack {
+  pointer-events: none;
+}
+
 .scrollMiniVolume.isExpanded .scrollMiniVolumeTrack {
   width: 88px;
   opacity: 1;

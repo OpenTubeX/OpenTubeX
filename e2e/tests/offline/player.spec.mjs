@@ -1644,6 +1644,40 @@ test.describe('scroll mini player', () => {
     await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
   })
 
+  test('keeps play/pause clickable beside the collapsed volume control in the smallest mini player', async ({ app, page }) => {
+    const video = await openDemoVideo({ app, page })
+    await video.evaluate(element => element.pause())
+    const player = page.locator('.ftVideoPlayer')
+    await scrollBelowPlayer(player)
+    await expect(player).toHaveClass(/scrollMiniPlayer/)
+    await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
+
+    // Dragging the resize handle across the player shrinks it to its minimum width.
+    const handle = await player.locator('.scrollMiniResizeHandle').boundingBox()
+    const bounds = await player.boundingBox()
+    const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
+    const towardCenter = {
+      x: Math.sign(bounds.x + bounds.width / 2 - start.x),
+      y: Math.sign(bounds.y + bounds.height / 2 - start.y)
+    }
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.mouse.move(start.x + towardCenter.x * bounds.width, start.y + towardCenter.y * bounds.height, { steps: 5 })
+    await page.mouse.up()
+    await expect.poll(async () => Math.round((await player.boundingBox()).width)).toBe(240)
+
+    const volume = await video.evaluate(element => element.volume)
+    const playPause = player.locator('.scrollMiniPlayPause')
+    await expect(playPause).not.toHaveClass(/isHidden/)
+    // The edge facing the volume control, where its hidden slider used to reach.
+    const button = await playPause.boundingBox()
+    await page.mouse.click(button.x + 6, button.y + button.height / 2)
+
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+    await expect(player.locator('.scrollMiniVolume')).not.toHaveClass(/isExpanded/)
+    expect(await video.evaluate(element => element.volume)).toBe(volume)
+  })
+
   test('keeps a phone mini player above the bottom navigation', async ({ app, page }) => {
     const video = await openDemoVideo({ app, page })
     await video.evaluate(element => element.pause())
