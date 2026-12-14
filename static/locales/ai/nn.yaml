@@ -421,6 +421,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Ser etter utilgjengelege videoar i {playlistName} ({checked}/{total})'
   Synced with YouTube: "Synkronisert med YouTube"
   Delete YouTube Playlist Confirmation: "Vil du slette denne spelelista her og på YouTube? Dette kan ikkje angrast."
+  YouTube Playlists Only Take YouTube Videos: YouTube-spelelister tek berre YouTube-videoar
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er ei YouTube-speleliste, som berre tek YouTube-videoar"
 History:
   From Date: 'Frå'
   To Date: 'Til'

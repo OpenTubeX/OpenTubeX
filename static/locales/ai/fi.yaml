@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Poistetaanko tämä soittolista täältä ja YouTubesta? Toimintoa ei voi perua."
   CreatePlaylistPrompt:
     Create on YouTube: "Luo myös YouTubeen"
+  YouTube Playlists Only Take YouTube Videos: YouTube-soittolistoihin voi tallentaa vain YouTube-videoita
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube-soittolista, johon voi tallentaa vain YouTube-videoita"
 History:
   From Date: 'Alkaen'
   To Date: 'Asti'

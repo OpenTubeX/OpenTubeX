@@ -424,6 +424,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Bu pleylist burada və YouTube-da silinsin? Bu geri alına bilməz."
   CreatePlaylistPrompt:
     Create on YouTube: "YouTube-da da yarat"
+  YouTube Playlists Only Take YouTube Videos: YouTube pleylistləri yalnız YouTube videolarını qəbul edir
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTube pleylistidir və yalnız YouTube videolarını qəbul edir"
 History:
   From Date: 'Başlanğıc'
   To Date: 'Son'

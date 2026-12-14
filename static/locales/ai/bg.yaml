@@ -403,6 +403,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Да се изтрие ли този плейлист тук и в YouTube? Това не може да бъде отменено."
   CreatePlaylistPrompt:
     Create on YouTube: "Създаване и в YouTube"
+  YouTube Playlists Only Take YouTube Videos: Плейлистите в YouTube приемат само видеоклипове от YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} е плейлист в YouTube, който приема само видеоклипове от YouTube"
 History:
   From Date: 'От'
   To Date: 'До'

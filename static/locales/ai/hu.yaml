@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Törli ezt a lejátszási listát itt és a YouTube-on is? Ez a művelet nem vonható vissza."
   CreatePlaylistPrompt:
     Create on YouTube: "Létrehozás a YouTube-on is"
+  YouTube Playlists Only Take YouTube Videos: A YouTube-lejátszási listák csak YouTube-videókat fogadnak
+  Only YouTube Videos Can Be Saved In {playlistName}: A(z) {playlistName} YouTube-lejátszási lista, amely csak YouTube-videókat fogad
 History:
   From Date: 'Kezdő dátum'
   To Date: 'Záró dátum'

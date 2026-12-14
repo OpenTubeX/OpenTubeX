@@ -433,6 +433,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Выдаліць гэты плэй-ліст тут і на YouTube? Гэта дзеянне нельга адмяніць."
   CreatePlaylistPrompt:
     Create on YouTube: "Стварыць таксама на YouTube"
+  YouTube Playlists Only Take YouTube Videos: Плэй-лісты YouTube прымаюць толькі відэа з YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} — плэй-ліст YouTube, які прымае толькі відэа з YouTube"
 History:
   From Date: 'Ад'
   To Date: 'Да'

@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Erreprodukzio-zerrenda hau hemen eta YouTube-n ezabatu? Hau ezin da desegin."
   CreatePlaylistPrompt:
     Create on YouTube: "Sortu YouTube-n ere"
+  YouTube Playlists Only Take YouTube Videos: YouTubeko erreprodukzio-zerrendek YouTubeko bideoak soilik onartzen dituzte
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTubeko erreprodukzio-zerrenda bat da, eta YouTubeko bideoak soilik onartzen ditu"
 History:
   From Date: 'Hasiera'
   To Date: 'Amaiera'

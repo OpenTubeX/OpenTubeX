@@ -97,3 +97,72 @@ test('swipes save podcast episodes to playlists on phones and undo the bookmark'
     await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('favorites').videos.map(video => video.videoId))).toEqual([EPISODE.videoId])
   } finally { await session.detach() }
 })
+
+test.describe('playlists synced with YouTube', () => {
+  // Sync removes them with everything saved in them when the sign-in ends,
+  // and backups and the sync server skip them.
+  test.use({
+    seed: {
+      history: [EPISODE],
+      settings: {
+        youTubeAccount: {
+          credentials: {
+            access_token: 'test-access-token',
+            refresh_token: 'test-refresh-token',
+            expiry_date: '2999-01-01T00:00:00.000Z',
+            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' },
+          },
+          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
+          pageId: null,
+          channelId: 'UCtestchannel000000000000',
+          signInId: 'test-sign-in',
+        },
+        // Without playlist sync, the synced playlist would be removed on launch.
+        youTubeAccountSyncPlaylists: true,
+      },
+      playlists: [{
+        _id: 'synced-watch-later',
+        playlistName: 'Synced Watch later',
+        protected: false,
+        description: '',
+        videos: [],
+        youTube: { playlistId: 'WL', accountKey: 'test-sign-in\n', title: 'Watch later', signature: null },
+        createdAt: 1000,
+        lastUpdatedAt: 1000,
+      }, {
+        _id: 'listen-later',
+        playlistName: 'Listen later',
+        protected: false,
+        description: '',
+        videos: [],
+        createdAt: 1000,
+        lastUpdatedAt: 2000,
+      }],
+    },
+  })
+
+  test('do not take podcast episodes', async ({ page, attachScreenshot }) => {
+    // The sync on launch fails without removing anything.
+    await page.route('https://www.youtube.com/youtubei/v1/**', route => route.abort())
+    await page.route('https://podcast.example.test/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+    await page.evaluate(() => window.$store.dispatch('updateQuickBookmarkTargetPlaylistId', 'synced-watch-later'))
+    await goTo(page, 'history')
+    const card = page.locator('.ft-list-video', { hasText: EPISODE.title })
+    await card.locator('.thumbnailLink').hover()
+    // The bookmark shortcut saves in the synced playlist, so the episode has none.
+    await expect(card.getByRole('button', { name: /^Add to playlist$/i })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Add to Synced Watch later', exact: true })).toHaveCount(0)
+
+    await card.getByRole('button', { name: /^Add to playlist$/i }).click()
+    const synced = page.getByRole('option', { name: /Synced Watch later/ })
+    await expect(synced).toHaveAttribute('aria-disabled', 'true')
+    await expect(synced).toContainText('YouTube playlists only take YouTube videos')
+    await attachScreenshot('synced playlist refuses episode')
+    // The keyboard still reaches it, and saves nothing.
+    await synced.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('option', { name: /Listen later/ })).toHaveAttribute('aria-disabled', 'false')
+    expect(await page.evaluate(id => window.$store.dispatch('addVideo', { _id: 'synced-watch-later', videoData: { videoId: id, title: 'Episode' } }), EPISODE.videoId)).toBe(false)
+    expect(await page.evaluate(() => window.$store.getters.getPlaylist('synced-watch-later').videos.length)).toBe(0)
+  })
+})

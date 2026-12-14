@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Eyða þessum spilunarlista hér og á YouTube? Aðgerðin er ekki afturkallanleg."
   CreatePlaylistPrompt:
     Create on YouTube: "Búa einnig til á YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-spilunarlistar taka aðeins við YouTube-myndskeiðum
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er YouTube-spilunarlisti sem tekur aðeins við YouTube-myndskeiðum"
 History:
   From Date: 'Frá'
   To Date: 'Til'

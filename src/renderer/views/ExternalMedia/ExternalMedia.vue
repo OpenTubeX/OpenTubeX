@@ -383,7 +383,7 @@
                     class="quickBookmarkVideoIcon"
                     :class="{ bookmarked: mediaPlaylistSaving.isQuickBookmarked.value }"
                     :theme="mediaPlaylistSaving.isQuickBookmarked.value ? 'base-no-default favorite' : 'base-no-default'"
-                    @click="mediaPlaylistSaving.toggleQuickBookmark()"
+                    @click="toolbarActions.quickBookmark.run()"
                   />
                   <WatchChannelSettingsButton
                     v-if="source"
@@ -1032,10 +1032,13 @@ const mediaPlaylistEntry = computed(() => {
 const mediaPlaylistSaving = useMediaPlaylistSaving(() => mediaPlaylistEntry.value, () => thumbnail.value || null)
 const toolbarActions = computed(() => ({
   quickBookmark: {
-    visible: mediaPlaylistSaving.quickBookmarkEnabled.value,
+    // A bookmark playlist synced with YouTube explains why it doesn't take the media.
+    visible: mediaPlaylistSaving.quickBookmarkEnabled.value || mediaPlaylistSaving.quickBookmarkRefused.value,
     label: mediaPlaylistSaving.quickBookmarkLabel.value,
     icon: mediaPlaylistSaving.quickBookmarkIcon.value,
-    run: () => mediaPlaylistSaving.toggleQuickBookmark()
+    run: () => mediaPlaylistSaving.quickBookmarkRefused.value
+      ? showToast({ message: mediaPlaylistSaving.quickBookmarkLabel.value, icon: ['fas', 'circle-exclamation'] })
+      : mediaPlaylistSaving.toggleQuickBookmark()
   },
   externalPlayer: {
     visible: process.env.IS_ELECTRON && externalPlayer.value !== '',

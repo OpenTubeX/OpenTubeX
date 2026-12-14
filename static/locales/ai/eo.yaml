@@ -470,6 +470,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Ĉu forigi ĉi tiun ludliston ĉi tie kaj ĉe YouTube? Tio ne malfareblas."
   CreatePlaylistPrompt:
     Create on YouTube: "Krei ankaŭ ĉe YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-ludlistoj akceptas nur YouTube-videojn
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} estas YouTube-ludlisto, kiu akceptas nur YouTube-videojn"
 History:
   From Date: De
   To Date: Ĝis

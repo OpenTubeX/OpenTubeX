@@ -342,6 +342,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Kas kustutada see esitusloend siin ja YouTube'is? Seda tegevust ei saa tagasi pöörata."
   CreatePlaylistPrompt:
     Create on YouTube: "Loo ka YouTube'is"
+  YouTube Playlists Only Take YouTube Videos: YouTube'i esitusloendid võtavad vastu ainult YouTube'i videoid
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube'i esitusloend, mis võtab vastu ainult YouTube'i videoid"
 History:
   From Date: 'Alates'
   To Date: 'Kuni'

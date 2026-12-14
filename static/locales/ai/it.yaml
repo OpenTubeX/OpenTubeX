@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Eliminare questa playlist qui e su YouTube? Questa operazione non può essere annullata."
   CreatePlaylistPrompt:
     Create on YouTube: "Crea anche su YouTube"
+  YouTube Playlists Only Take YouTube Videos: Le playlist di YouTube accettano solo video di YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} è una playlist di YouTube, che accetta solo video di YouTube"
 History:
   From Date: 'Dal'
   To Date: 'Al'

@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: '{playlistName} listesinden videolar yükleniyor'
     Adding missing videos to {playlistName}: 'Eksik videolar {playlistName} listesine ekleniyor'
     Checking {playlistName} for unavailable videos: '{playlistName} listesinde kullanılamayan videolar denetleniyor ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube oynatma listeleri yalnızca YouTube videolarını kabul eder
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} bir YouTube oynatma listesidir ve yalnızca YouTube videolarını kabul eder"
 History:
   From Date: 'Başlangıç'
   To Date: 'Bitiş'

@@ -414,6 +414,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Izbrisati ovu zbirku ovdje i na YouTubeu? To se ne može poništiti."
   CreatePlaylistPrompt:
     Create on YouTube: "Stvori i na YouTubeu"
+  YouTube Playlists Only Take YouTube Videos: YouTube popisi za reprodukciju primaju samo YouTube videozapise
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je YouTube popis za reprodukciju koji prima samo YouTube videozapise"
 History:
   From Date: 'Od'
   To Date: 'Do'

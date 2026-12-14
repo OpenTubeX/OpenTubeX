@@ -3,7 +3,6 @@ import { toRaw } from 'vue'
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { MAIN_PROFILE_ID } from '../../constants'
-import { isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { deepCopy, ERROR_TOAST_ICON, showToast } from './utils'
 import { recordNotification } from './notificationHistory'
 import { generateRandomUniqueId, getPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES, YOUTUBE_PLAYLIST_ORDERS } from './playlists'
@@ -22,8 +21,7 @@ import {
   resolveYouTubeSetVideoIds,
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
-  youTubeHistoryRecords,
-  youTubePlaylistChange
+  youTubeHistoryRecords
 } from './youtube-sync-merge'
 import {
   createYouTubePlaylist,
@@ -698,7 +696,7 @@ async function pushPlaylistChange(change, playlistId, localId, account) {
       // moves them there.
       const current = store.getters.getPlaylist(localId)
       if (current?.addVideosToTop === true) {
-        await pushReorder(youTubePlaylistChange({ type: 'reorder', playlist: deepCopy(toRaw(current)), previous: [] }), account)
+        await pushReorder({ type: 'reorder', playlist: deepCopy(toRaw(current)), previous: [] }, account)
       }
       // A playlist sorted on YouTube shows them where YouTube sorts them in.
       const sortOrder = getPlaylistSortOrder(current, store.getters.getUserPlaylistSortOrder)
@@ -737,11 +735,8 @@ async function pushPlaylistChange(change, playlistId, localId, account) {
   return false
 }
 
-/** @param {YouTubePlaylistChange} edit */
-function handlePlaylistChange(edit) {
-  // Media from other sites saved in the playlist stays here.
-  const change = youTubePlaylistChange(edit)
-  if (!change) return
+/** @param {YouTubePlaylistChange} change */
+function handlePlaylistChange(change) {
   // Taken now, as the playlist can change before the edit goes out.
   const playlist = 'playlist' in change ? change.playlist : store.getters.getPlaylist(change.localId)
   const account = getSyncAccount()
@@ -793,8 +788,7 @@ export async function createYouTubePlaylistWithVideos(playlist) {
   const account = getSyncAccount()
   if (!account) throw new Error('Not signed in to a YouTube account')
   const result = await withSyncLock(async () => {
-    // YouTube only takes its own videos, and the copy here keeps the others.
-    const playlistId = await createYouTubePlaylist(playlist.playlistName, playlist.videos.map(video => video.videoId).filter(videoId => !isExternalMediaHistoryId(videoId)), account)
+    const playlistId = await createYouTubePlaylist(playlist.playlistName, playlist.videos.map(video => video.videoId), account)
     try {
       // A description YouTube refuses, as one copied from another playlist can be, stays here only.
       const description = playlist.description && !isRejectedByYouTube(playlist.description) ? playlist.description : ''

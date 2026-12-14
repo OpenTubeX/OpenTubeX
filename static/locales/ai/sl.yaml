@@ -524,6 +524,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Nalaganje videoposnetkov iz {playlistName}'
     Adding missing videos to {playlistName}: 'Dodajanje manjkajočih videoposnetkov v {playlistName}'
     Checking {playlistName} for unavailable videos: 'Preverjanje nedostopnih videoposnetkov v {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Seznami predvajanja YouTube sprejemajo samo videoposnetke YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je seznam predvajanja YouTube, ki sprejema samo videoposnetke YouTube"
 History:
   From Date: 'Od'
   To Date: 'Do'

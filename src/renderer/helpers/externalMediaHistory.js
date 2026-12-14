@@ -29,6 +29,18 @@ export function isExternalMediaHistoryId(videoId) {
 }
 
 /**
+ * Whether a playlist can save a video. Playlists synced with a YouTube account
+ * only take YouTube videos: they leave this device with everything saved in
+ * them when the sign-in, its channel or playlist sync changes, or YouTube
+ * deletes them, and backups, exports and the sync server skip them.
+ * @param {{ youTube?: unknown } | null | undefined} playlist
+ * @param {unknown} videoId
+ */
+export function playlistTakesVideo(playlist, videoId) {
+  return !playlist?.youTube || !isExternalMediaHistoryId(videoId)
+}
+
+/**
  * Whether saved data, such as an imported playlist entry, keys media from
  * another site by a plain web address in the form the history saves.
  * @param {unknown} videoId

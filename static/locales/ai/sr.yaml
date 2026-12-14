@@ -422,6 +422,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Учитавање видео-снимака са {playlistName}'
     Adding missing videos to {playlistName}: 'Додавање недостајућих видео-снимака у {playlistName}'
     Checking {playlistName} for unavailable videos: 'Провера недоступних видео-снимака у {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube плејлисте примају само YouTube видео снимке
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} је YouTube плејлиста, која прима само YouTube видео снимке"
 History:
   From Date: 'Од'
   To Date: 'До'

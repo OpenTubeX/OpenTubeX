@@ -2,8 +2,6 @@
 // How YouTube sync compares the account with the saved data, without the
 // store or network requests.
 
-import { isExternalMediaHistoryId } from './externalMediaHistory.js'
-
 /**
  * @typedef {import('./api/youtube-account-parsers.js').YouTubePlaylistVideo} YouTubePlaylistVideo
  * @typedef {{ videoId: string, playlistItemId: string, youTubeSetVideoId?: string | null, [key: string]: unknown }} SavedPlaylistVideo
@@ -56,7 +54,6 @@ export function mergeYouTubePlaylistVideos(saved, remote, { now, newestFirst, cr
   /** @type {Map<string, SavedPlaylistVideo[]>} */
   const unconfirmed = new Map()
   for (const video of saved) {
-    if (isExternalMediaHistoryId(video.videoId)) continue
     if (video.youTubeSetVideoId) {
       bySetVideoId.set(video.youTubeSetVideoId, video)
     } else {
@@ -64,7 +61,7 @@ export function mergeYouTubePlaylistVideos(saved, remote, { now, newestFirst, cr
     }
   }
 
-  return keepEntriesOnlySavedHere(saved, remote.map((video, index) => {
+  return remote.map((video, index) => {
     const match = (video.setVideoId ? bySetVideoId.get(video.setVideoId) : undefined) ??
       unconfirmed.get(video.videoId)?.shift()
     return {
@@ -82,56 +79,7 @@ export function mergeYouTubePlaylistVideos(saved, remote, { now, newestFirst, cr
       playlistItemId: match?.playlistItemId ?? createId(),
       youTubeSetVideoId: video.setVideoId
     }
-  }))
-}
-
-/**
- * YouTube playlists only take YouTube videos, so a synced playlist keeps the
- * media from other sites saved in it here, after the entry it followed.
- * @param {SavedPlaylistVideo[]} saved
- * @param {SavedPlaylistVideo[]} merged YouTube's entries
- * @returns {SavedPlaylistVideo[]}
- */
-function keepEntriesOnlySavedHere(saved, merged) {
-  const kept = new Set(merged.map(video => video.playlistItemId))
-  /** @type {Map<string | null, SavedPlaylistVideo[]>} */
-  const following = new Map()
-  /** @type {string | null} */
-  let previous = null
-  for (const video of saved) {
-    if (isExternalMediaHistoryId(video.videoId)) {
-      following.set(previous, [...following.get(previous) ?? [], video])
-    } else if (kept.has(video.playlistItemId)) {
-      previous = video.playlistItemId
-    }
-  }
-  if (following.size === 0) return merged
-  return [...following.get(null) ?? [], ...merged.flatMap(video => [video, ...following.get(video.playlistItemId) ?? []])]
-}
-
-/**
- * The part of a playlist edit that YouTube takes, which leaves out media from
- * other sites, or null when nothing of it goes to YouTube.
- * @param {import('./youtube-playlist-changes.js').YouTubePlaylistChange} change
- * @returns {import('./youtube-playlist-changes.js').YouTubePlaylistChange | null}
- */
-export function youTubePlaylistChange(change) {
-  /** @param {{ videoId: string }} video */
-  const isYouTubeVideo = video => !isExternalMediaHistoryId(video.videoId)
-  switch (change.type) {
-    case 'add': {
-      const videoIds = change.videoIds.filter(videoId => !isExternalMediaHistoryId(videoId))
-      return videoIds.length > 0 ? { ...change, videoIds } : null
-    }
-    case 'remove': {
-      const videos = change.videos.filter(isYouTubeVideo)
-      return videos.length > 0 ? { ...change, playlist: { ...change.playlist, videos: change.playlist.videos.filter(isYouTubeVideo) }, videos } : null
-    }
-    case 'reorder':
-      return { ...change, playlist: { ...change.playlist, videos: change.playlist.videos.filter(isYouTubeVideo) }, previous: change.previous.filter(isYouTubeVideo) }
-    default:
-      return change
-  }
+  })
 }
 
 /**
@@ -187,13 +135,11 @@ export function resolveYouTubeSetVideoIds(saved, remote) {
  * entries in order and the counts add up, as when videos were only added to
  * the start, which is where Liked videos adds them.
  * @param {YouTubePlaylistVideo[]} read the videos read so far
- * @param {SavedPlaylistVideo[]} allSaved
+ * @param {SavedPlaylistVideo[]} saved
  * @param {number | null} videoCount the count the playlist list shows
  * @returns {YouTubePlaylistVideo[] | null} all videos, or null to keep reading
  */
-export function completeYouTubePlaylistVideos(read, allSaved, videoCount) {
-  // YouTube doesn't count the media from other sites saved here.
-  const saved = allSaved.filter(video => !isExternalMediaHistoryId(video.videoId))
+export function completeYouTubePlaylistVideos(read, saved, videoCount) {
   const lastSetVideoId = read.at(-1)?.setVideoId
   if (videoCount === null || !lastSetVideoId) return null
   const index = saved.findIndex(video => video.youTubeSetVideoId === lastSetVideoId)

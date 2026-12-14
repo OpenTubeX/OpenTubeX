@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Đang tải video từ {playlistName}'
     Adding missing videos to {playlistName}: 'Đang thêm video còn thiếu vào {playlistName}'
     Checking {playlistName} for unavailable videos: 'Đang kiểm tra video không khả dụng trong {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Danh sách phát YouTube chỉ nhận video YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} là danh sách phát YouTube, chỉ nhận video YouTube"
 History:
   From Date: 'Từ'
   To Date: 'Đến'

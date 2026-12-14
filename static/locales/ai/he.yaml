@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "למחוק את רשימת הנגינה הזו כאן וגם ב־YouTube? זאת פעולה בלתי הפיכה."
   CreatePlaylistPrompt:
     Create on YouTube: "ליצור גם ב־YouTube"
+  YouTube Playlists Only Take YouTube Videos: פלייליסטים של YouTube מקבלים רק סרטונים מ-YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} הוא פלייליסט של YouTube, שמקבל רק סרטונים מ-YouTube"
 History:
   From Date: 'מתאריך'
   To Date: 'עד תאריך'

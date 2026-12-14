@@ -425,6 +425,8 @@ User Playlists:
     Loading videos from {playlistName}: '{playlistName} இலிருந்து காணொளிகள் ஏற்றப்படுகின்றன'
     Adding missing videos to {playlistName}: 'விடுபட்ட காணொளிகள் {playlistName} இல் சேர்க்கப்படுகின்றன'
     Checking {playlistName} for unavailable videos: '{playlistName} இல் கிடைக்காத காணொளிகள் சரிபார்க்கப்படுகின்றன ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube பிளேலிஸ்ட்கள் YouTube வீடியோக்களை மட்டுமே ஏற்கும்
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ஒரு YouTube பிளேலிஸ்ட், இது YouTube வீடியோக்களை மட்டுமே ஏற்கும்"
 History:
   From Date: 'தொடக்க தேதி'
   To Date: 'முடிவு தேதி'

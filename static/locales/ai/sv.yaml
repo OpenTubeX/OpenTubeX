@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Läser in videor från {playlistName}'
     Adding missing videos to {playlistName}: 'Lägger till saknade videor i {playlistName}'
     Checking {playlistName} for unavailable videos: 'Söker efter otillgängliga videor i {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube-spellistor tar bara YouTube-videor
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} är en YouTube-spellista, som bara tar YouTube-videor"
 History:
   From Date: 'Från'
   To Date: 'Till'

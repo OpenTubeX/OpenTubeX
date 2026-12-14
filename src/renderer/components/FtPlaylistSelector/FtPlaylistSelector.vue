@@ -48,6 +48,12 @@
         {{ titleForDisplay }}
       </div>
       <div
+        v-if="refusesSomeVideos"
+        class="videoPresenceCount"
+      >
+        {{ t('User Playlists.YouTube Playlists Only Take YouTube Videos') }}
+      </div>
+      <div
         v-if="videoPresenceCountInPlaylistTextVisible"
         class="videoPresenceCount"
       >
@@ -66,6 +72,7 @@ import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
 import store from '../../store/index'
 import FtRetryImage from '../FtRetryImage.vue'
 import { getSavedVideoThumbnailUrl } from '../../helpers/utils'
+import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
@@ -107,6 +114,10 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 
 /** @type {import('vue').ComputedRef<object[]>} */
 const toBeAddedToPlaylistVideoList = computed(() => store.getters.getToBeAddedToPlaylistVideoList)
+
+// Playlists synced with YouTube leave out media from other sites.
+const refusesSomeVideos = computed(() => props.playlist.youTube != null &&
+  toBeAddedToPlaylistVideoList.value.some(video => !playlistTakesVideo(props.playlist, video.videoId)))
 
 const titleForDisplay = computed(() => {
   const title = props.playlist.playlistName

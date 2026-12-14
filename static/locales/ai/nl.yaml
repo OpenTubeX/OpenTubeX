@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Deze afspeellijst hier en op YouTube verwijderen? Dit kan niet ongedaan worden gemaakt."
   CreatePlaylistPrompt:
     Create on YouTube: "Ook op YouTube aanmaken"
+  YouTube Playlists Only Take YouTube Videos: YouTube-afspeellijsten nemen alleen YouTube-video's op
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is een YouTube-afspeellijst, die alleen YouTube-video's opneemt"
 History:
   From Date: 'Van'
   To Date: 'Tot'

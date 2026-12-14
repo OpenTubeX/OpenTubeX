@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
+import { playlistTakesVideo } from '../helpers/externalMediaHistory'
 import { showToast } from '../helpers/utils'
 
 /**
@@ -18,12 +19,17 @@ export function useMediaPlaylistSaving(getEntry, getThumbnail) {
   const canSave = computed(() => entry.value !== null && !store.getters.getHidePlaylists)
   const isInAnyPlaylist = computed(() => canSave.value && store.getters.getPlaylistVideoCounts.has(entry.value.videoId))
   const quickBookmarkPlaylist = computed(() => store.getters.getQuickBookmarkPlaylist)
-  const quickBookmarkEnabled = computed(() => canSave.value && quickBookmarkPlaylist.value != null)
-  const isQuickBookmarked = computed(() => quickBookmarkEnabled.value && store.getters.getQuickBookmarkVideoIds.has(entry.value.videoId))
+  const hasQuickBookmarkPlaylist = computed(() => canSave.value && quickBookmarkPlaylist.value != null)
+  const isQuickBookmarked = computed(() => hasQuickBookmarkPlaylist.value && store.getters.getQuickBookmarkVideoIds.has(entry.value.videoId))
+  // A playlist synced with YouTube only takes YouTube videos.
+  const quickBookmarkEnabled = computed(() => hasQuickBookmarkPlaylist.value &&
+    (isQuickBookmarked.value || playlistTakesVideo(quickBookmarkPlaylist.value, entry.value.videoId)))
+  const quickBookmarkRefused = computed(() => hasQuickBookmarkPlaylist.value && !quickBookmarkEnabled.value)
   const quickBookmarkIcon = computed(() => store.getters.getQuickBookmarkIcon)
   const quickBookmarkLabel = computed(() => {
-    if (!quickBookmarkEnabled.value) return ''
+    if (!hasQuickBookmarkPlaylist.value) return ''
     const properties = { playlistName: quickBookmarkPlaylist.value.playlistName }
+    if (quickBookmarkRefused.value) return t('User Playlists.Only YouTube Videos Can Be Saved In {playlistName}', properties)
     return isQuickBookmarked.value
       ? t('User Playlists.Remove from Favorites', properties)
       : t('User Playlists.Add to Favorites', properties)
@@ -69,6 +75,7 @@ export function useMediaPlaylistSaving(getEntry, getThumbnail) {
     isInAnyPlaylist,
     addToPlaylistIcon,
     quickBookmarkEnabled,
+    quickBookmarkRefused,
     quickBookmarkPlaylist,
     isQuickBookmarked,
     quickBookmarkIcon,

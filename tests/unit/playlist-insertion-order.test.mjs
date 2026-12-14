@@ -6,6 +6,7 @@ import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { DBActions, IpcChannels, PlaylistVideoAddResult, SyncEvents } from '../../src/constants.js'
 import { incrementPlaylistVideoCounts } from '../../src/renderer/helpers/playlist-video-counts.js'
+import { playlistTakesVideo } from '../../src/renderer/helpers/externalMediaHistory.js'
 import { toRaw } from 'vue'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
@@ -25,6 +26,7 @@ const promptSaveSource = promptSource.slice(promptSource.search(/(?:async )?func
 function promptSave({ allPlaylists, store, ...context }) {
   return vm.runInNewContext(promptSaveSource + '\naddSelectedToPlaylists', {
     pendingVideos: { value: null },
+    playlistTakesVideo,
     ...context,
     store: { ...store, getters: { getPlaylist: id => allPlaylists.value.find(playlist => playlist._id === id) } },
   })
@@ -41,6 +43,7 @@ function storeActions(handlers) {
     processToBeAddedPlaylistVideo: () => {},
     removeUndesiredVideoAttributes: () => {},
     reportYouTubePlaylistChange: () => {},
+    playlistTakesVideo,
     console,
   })
 }
@@ -172,7 +175,7 @@ for (const preference of [false, true]) {
       store: {
         getters: { getPlaylist: () => playlist },
         dispatch: async (action, payload) => {
-          const saved = await actions[action]({ commit: (name, data) => mutations[name](state, data) }, payload)
+          const saved = await actions[action]({ state, commit: (name, data) => mutations[name](state, data) }, payload)
           if (preference && firstSave) {
             firstSave = false
             await db.playlists.updateAsync({ _id: 'custom' }, { $set: { addVideosToTop: false } })
@@ -254,11 +257,47 @@ test('bulk store action never commits additions rejected by the datastore', asyn
     whenPlaylistsWritable: async () => {},
     generateRandomUniqueId: () => 'new-item',
     removeUndesiredVideoAttributes: () => {},
+    playlistTakesVideo,
     console,
   })
-  const saved = await action({ commit: (...args) => commits.push(args) }, { _id: 'custom', videos: [{ videoId: 'missing' }] })
+  const saved = await action({ state: { playlists: [] }, commit: (...args) => commits.push(args) }, { _id: 'custom', videos: [{ videoId: 'missing' }] })
   assert.equal(saved, false)
   assert.equal(commits.length, 0)
+})
+
+test('playlists synced with YouTube refuse media from other sites, which sync would remove with them', async () => {
+  const { db, Playlists, state } = await fixture(false)
+  const linked = { _id: 'linked', playlistName: 'Watch later', youTube: { playlistId: 'WL', accountKey: 'key' }, videos: [] }
+  await db.playlists.insertAsync(linked)
+  state.playlists.push(linked)
+  const actions = storeActions(Playlists)
+  const context = { state, commit: (name, payload) => mutations[name](state, payload) }
+  const episode = { videoId: 'https://podcast.example.test/episodes/1.mp3', title: 'Episode' }
+  const savedIds = async id => Array.from((await db.playlists.findOneAsync({ _id: id })).videos, video => video.videoId)
+
+  assert.equal(await actions.addVideo(context, { _id: 'linked', videoData: { ...episode } }), false)
+  assert.equal(await actions.addVideos(context, { _id: 'linked', videos: [episode] }), false)
+  assert.equal(await actions.addVideos(context, { _id: 'linked', videos: [{ videoId: 'abcdefghijk' }, episode] }), true)
+  assert.deepEqual(await savedIds('linked'), ['abcdefghijk'])
+  assert.deepEqual(Array.from(state.playlists[1].videos, video => video.videoId), ['abcdefghijk'])
+  // Playlists kept on this device take it.
+  assert.equal(await actions.addVideo(context, { _id: 'custom', videoData: { ...episode } }), true)
+  assert.deepEqual(await savedIds('custom'), ['first', 'second', episode.videoId])
+
+  // The multi-video prompt leaves it out of the synced playlist, too.
+  const writes = []
+  await promptSave({
+    saving: { value: false },
+    selectedPlaylistIdList: { value: ['linked'] },
+    allPlaylists: { value: [{ ...linked, videos: [] }] },
+    toBeAddedToPlaylistVideoList: { value: [episode, { videoId: 'lmnopqrstuv' }] },
+    addingDuplicateVideosEnabled: { value: false },
+    store: { dispatch: async (_action, payload) => { writes.push(payload); return true } },
+    showToast: () => {},
+    t: value => value,
+    hide: () => {},
+  })()
+  assert.deepEqual(writes.map(payload => payload.videos.map(video => video.videoId)), [['lmnopqrstuv']])
 })
 
 test('the bulk prompt waits for writes and reports failure without a success toast', async () => {
@@ -300,7 +339,7 @@ test('renderer insertion uses the committed direction when the preference change
       return result
     },
   })
-  await actions.addVideo({ commit: (name, payload) => mutations[name](state, payload) }, { _id: 'custom', videoData: { videoId: 'new' } })
+  await actions.addVideo({ state, commit: (name, payload) => mutations[name](state, payload) }, { _id: 'custom', videoData: { videoId: 'new' } })
   assert.deepEqual(Array.from(state.playlists[0].videos, video => video.videoId), Array.from((await db.playlists.findOneAsync({ _id: 'custom' })).videos, video => video.videoId))
 })
 

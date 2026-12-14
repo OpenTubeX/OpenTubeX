@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Dilemel ar roll-videoioù-mañ amañ ha war YouTube ? Ne vo ket moaien da nullañ war-lerc'h."
   CreatePlaylistPrompt:
     Create on YouTube: "Krouiñ war YouTube ivez"
+  YouTube Playlists Only Take YouTube Videos: Ne zegemer ar rolloù-lenn YouTube nemet videoioù YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} a zo ur roll-lenn YouTube, ha ne zegemer nemet videoioù YouTube"
 History:
   From Date: 'Adalek'
   To Date: 'Betek'

@@ -557,6 +557,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'S''està comprovant si hi ha vídeos no disponibles a {playlistName} ({checked}/{total})'
   Synced with YouTube: "Sincronitzada amb YouTube"
   Delete YouTube Playlist Confirmation: "Vols suprimir aquesta llista de reproducció aquí i a YouTube? Aquesta acció no es pot desfer."
+  YouTube Playlists Only Take YouTube Videos: Les llistes de reproducció de YouTube només accepten vídeos de YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} és una llista de reproducció de YouTube, que només accepta vídeos de YouTube"
 History:
   From Date: 'Des de'
   To Date: 'Fins a'

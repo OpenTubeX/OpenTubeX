@@ -502,6 +502,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '{playlistName}에서 사용할 수 없는 동영상을 확인하는 중 ({checked}/{total})'
   Synced with YouTube: "YouTube와 동기화됨"
   Delete YouTube Playlist Confirmation: "이 재생 목록을 여기와 YouTube에서 모두 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
+  YouTube Playlists Only Take YouTube Videos: YouTube 재생목록에는 YouTube 동영상만 저장할 수 있습니다
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName}은(는) YouTube 재생목록이므로 YouTube 동영상만 저장할 수 있습니다"
 History:
   From Date: '시작일'
   To Date: '종료일'

@@ -436,6 +436,8 @@ User Playlists:
   Remove: Entfernen
   Add to Favorites: Hinzufügen zu {playlistName}
   Remove from Favorites: Löschen aus {playlistName}
+  YouTube Playlists Only Take YouTube Videos: YouTube-Playlists nehmen nur YouTube-Videos auf
+  Only YouTube Videos Can Be Saved In {playlistName}: '{playlistName} ist eine YouTube-Playlist und nimmt nur YouTube-Videos auf'
   Enable Quick Bookmark With This Playlist: Schnelle Lesezeichen für diese Playlist aktivieren
   Playlists with Matching Videos: Playlists mit passenden Videos
   Quick Bookmark Enabled: Schnelle Lesezeichen aktiviert

@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Načítavajú sa videá z {playlistName}'
     Adding missing videos to {playlistName}: 'Pridávajú sa chýbajúce videá do {playlistName}'
     Checking {playlistName} for unavailable videos: 'Kontrolujú sa nedostupné videá v {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Playlisty YouTube prijímajú iba videá z YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, ktorý prijíma iba videá z YouTube"
 History:
   From Date: 'Od'
   To Date: 'Do'

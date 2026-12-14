@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Queres eliminar esta lista de reprodución aquí e en YouTube? Isto non se pode desfacer."
   CreatePlaylistPrompt:
     Create on YouTube: "Crear tamén en YouTube"
+  YouTube Playlists Only Take YouTube Videos: As listas de reprodución de YouTube só admiten vídeos de YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é unha lista de reprodución de YouTube, que só admite vídeos de YouTube"
 History:
   From Date: 'Desde'
   To Date: 'Ata'

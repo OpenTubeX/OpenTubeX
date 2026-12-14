@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: '正在从 {playlistName} 加载视频'
     Adding missing videos to {playlistName}: '正在将缺失的视频添加到 {playlistName}'
     Checking {playlistName} for unavailable videos: '正在检查 {playlistName} 中不可用的视频 ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube 播放列表只能保存 YouTube 视频
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放列表，只能保存 YouTube 视频"
 History:
   From Date: '开始日期'
   To Date: '结束日期'
