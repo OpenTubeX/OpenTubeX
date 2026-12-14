@@ -665,7 +665,6 @@
 
 .fullscreenTranscriptTarget :deep(.transcriptControls .ft-input) {
   color: var(--primary-text-color);
-  background-color: rgb(255 255 255 / 8%);
 }
 
 .fullscreenTranscriptTarget :deep(.transcriptControls .ft-input::placeholder) {
