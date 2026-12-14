@@ -3,7 +3,7 @@
     <div class="headingRow">
       <slot name="title" />
       <div
-        v-if="canSearch || (count > 0 && $slots.filters)"
+        v-if="canSearch || $slots.filters"
         v-overlay-scrollbars
         class="libraryControls"
       >

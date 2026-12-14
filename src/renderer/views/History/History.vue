@@ -26,9 +26,11 @@
             {{ t('History.History') }}
           </h2>
         </template>
-        <template #filters>
+        <template
+          v-if="historyCacheSorted.length > 0"
+          #filters
+        >
           <FtButton
-            v-if="historyCacheSorted.length > 0"
             :aria-label="t('Search Filters.Search Filters')"
             :title="t('Search Filters.Search Filters')"
             :icon="['fas', 'filter']"
