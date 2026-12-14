@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Skjul abonnerte kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler du abonnerer på, så nye kanaler får mer plass.
 Subscriptions:
+  New episode from {feed}: 'Ny episode fra {feed}'
+  New in {feed}: 'Nytt i {feed}'
   Refresh Cancel Failed: "Oppdateringen kunne ikke avbrytes. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikke oppdateres. | {count} kanaler kunne ikke oppdateres."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} valgt | {count} valgt'
     Select Feed: Velg {feed}
     Rename Feed: Gi {feed} nytt navn
+    Notify About New Items: 'Varsle om nye elementer fra {feed}'
+    Item Notifications On: 'Du blir varslet om nye elementer fra {feed} når RSS-feedene dine oppdateres'
+    Item Notifications Off: 'Du blir ikke lenger varslet om nye elementer fra {feed}'
     Feed Name: Feednavn
     Feeds Removed: 1 feed fjernet. | {count} feeder fjernet.
     Sort By:
@@ -3008,7 +3013,7 @@ Tooltips:
     Hide Videos: Videoer du skjuler fra menyen deres, vises ikke i søkeresultater, På vei opp, Mest populære og anbefalinger. Historikk, spillelistene dine og kanalsider viser dem fortsatt.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanene og gruppene på Abonnementer-siden øverst mens du ruller. På telefoner skjules de når du ruller ned."
-    Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres de andre avkryssede rett etterpå. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
+    Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres også de andre avkryssede: YouTube-strømmer én etter én, RSS-strømmer og andre plattformer samtidig. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
     Show in New Content Feed: "Fanen Nytt og delen Nytt siden forrige besøk på startsiden viser bare de avkryssede innholdstypene."
     Fetch Feed on Startup: Når dette er slått på, henter OpenTubeX automatisk abonnementsstrømmen ved oppstart og når et nytt vindu åpnes.
     Show New Content Feed: Viser en Ny-fane med elementer i abonnementsstrømmen som ikke var med forrige gang den ble hentet.

@@ -180,9 +180,7 @@ jobs:
     # tests encode and analyze media.
     - name: Install ffmpeg for the WebView script tests
       if: ${{ !cancelled() && github.event_name != 'push' && steps.instrumentation.outcome == 'success' }}
-      run: |
-        bash _scripts/github/apt-update.sh
-        sudo apt-get install -y --no-install-recommends ffmpeg
+      run: bash _scripts/github/install-ffmpeg.sh
 
     # The scripts in tests/android drive the app's WebView over DevTools. They
     # run at night, after the shard's instrumentation tests passed, since a

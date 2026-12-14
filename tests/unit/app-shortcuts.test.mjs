@@ -9,7 +9,7 @@ import {
   takeSubscriptionFeedRefreshRequest,
 } from '../../src/renderer/helpers/subscriptionFeedRefreshRequest.js'
 import { getHomeWidgetPage } from '../../src/renderer/helpers/homeWidgetData.js'
-import { getNotificationOpenUrl } from '../../src/notificationHistory.js'
+import { getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../src/notificationHistory.js'
 import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
 import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
 import { getTabShareLink } from '../../src/renderer/helpers/share.js'
@@ -60,6 +60,7 @@ test('retained startup clicks and running-app clicks navigate and update localiz
     isAnyPromptOpen: { value: false },
     getHomeWidgetPage,
     getNotificationOpenUrl,
+    getNotificationOpenFeedItem,
     shouldOpenExternalMediaUrl,
     isSyncServerOidcCallbackUrl,
     syncHomeWidgets: () => () => { widgetSyncStopped = true },

@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
+  New episode from {feed}: 'פרק חדש מ־{feed}'
+  New in {feed}: 'חדש ב־{feed}'
   Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
@@ -304,6 +306,9 @@ Subscriptions:
     Selected Count: נבחר {count} | נבחרו {count} | נבחרו {count}
     Select Feed: בחירת {feed}
     Rename Feed: שינוי שם של {feed}
+    Notify About New Items: 'להודיע על פריטים חדשים מ־{feed}'
+    Item Notifications On: 'תקבלו הודעה על פריטים חדשים מ־{feed} כשעדכוני ה־RSS שלכם מתרעננים'
+    Item Notifications Off: 'לא תקבלו עוד הודעות על פריטים חדשים מ־{feed}'
     Feed Name: שם הפיד
     Feeds Removed: פיד אחד הוסר. | {count} פידים הוסרו. | {count} פידים הוסרו.
     Sort By:
@@ -3062,7 +3067,7 @@ Tooltips:
     Hide Videos: סרטונים שהסתרת מהתפריט שלהם לא מופיעים בתוצאות החיפוש, בסרטונים החמים, ב„הכי פופולרי” ובהמלצות. ההיסטוריה, רשימות ההשמעה שלך ודפי הערוצים עדיין מציגים אותם.
   Subscription Settings:
     Pin Header While Scrolling: "שומר את הלשוניות והקבוצות של עמוד המינויים בראש המסך בזמן הגלילה. בטלפונים, הן מוסתרות בגלילה למטה."
-    Refresh These Feeds Together: "כשמרעננים אחד מהפידים המסומנים, שאר הפידים המסומנים מתרעננים מיד אחריו. רענונים אוטומטיים עדיין פועלים לפי המרווח של כל פיד."
+    Refresh These Feeds Together: "כשמרעננים אחד מהפידים המסומנים, גם שאר הפידים המסומנים מתרעננים: פידים של YouTube בזה אחר זה, ופידי RSS ופלטפורמות אחרות בו־זמנית. רענונים אוטומטיים עדיין פועלים לפי המרווח של כל פיד."
     Show in New Content Feed: "הלשונית „חדש” והמקטע „חדש מאז הביקור האחרון” בדף הבית מציגים רק את סוגי התוכן המסומנים."
     Fetch Feed on Startup: כשהאפשרות מופעלת, OpenTubeX תטען אוטומטית את פיד המינויים עם ההפעלה ובפתיחת חלון חדש.
     Show New Content Feed: מציג לשונית בשם חדש ובה פריטים מפיד המינויים שלא היו בטעינה הקודמת.

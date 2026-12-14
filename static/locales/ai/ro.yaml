@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Ascunde canalele la care ești abonat
   Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:
+  New episode from {feed}: 'Episod nou de la {feed}'
+  New in {feed}: 'Nou în {feed}'
   Refresh Cancel Failed: "Reîmprospătarea nu a putut fi anulată. Încercați din nou."
   Channel Errors:
     Summary: "1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} selectat | {count} selectate | {count} de selectate'
     Select Feed: Selectează {feed}
     Rename Feed: Redenumește {feed}
+    Notify About New Items: 'Notifică despre elemente noi de la {feed}'
+    Item Notifications On: 'Vei primi notificări despre elemente noi de la {feed} când fluxurile tale RSS se reîmprospătează'
+    Item Notifications Off: 'Nu vei mai primi notificări despre elemente noi de la {feed}'
     Feed Name: Numele fluxului
     Feeds Removed: A fost eliminat 1 flux. | Au fost eliminate {count} fluxuri. | Au fost eliminate {count} de fluxuri.
     Sort By:
@@ -3009,7 +3014,7 @@ Tooltips:
     Hide Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare și recomandări. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
   Subscription Settings:
     Pin Header While Scrolling: "Păstrează filele și grupurile paginii Abonamente în partea de sus în timp ce derulați. Pe telefoane, se ascund când derulați în jos."
-    Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
+    Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, se reîmprospătează și celelalte fluxuri bifate: fluxurile YouTube unul după altul, iar fluxurile RSS și celelalte platforme în același timp. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
     Show in New Content Feed: "Fila Nou și secțiunea Nou de la ultima vizită de pe pagina principală afișează doar tipurile de conținut bifate."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.
     Show New Content Feed: Afișează o filă Nou cu elementele din fluxul de abonamente care nu existau la preluarea anterioară.

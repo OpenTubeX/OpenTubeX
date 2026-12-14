@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: 隐藏已订阅的频道
   Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
+  New episode from {feed}: '{feed} 的新单集'
+  New in {feed}: '{feed} 有新内容'
   Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
     Summary: "{count} 个频道无法刷新。"
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: 已选择 {count} 个
     Select Feed: 选择 {feed}
     Rename Feed: 重命名 {feed}
+    Notify About New Items: '{feed} 有新内容时通知我'
+    Item Notifications On: 'RSS 订阅源刷新时，你将收到 {feed} 新内容的通知'
+    Item Notifications Off: '你将不再收到 {feed} 新内容的通知'
     Feed Name: 订阅源名称
     Feeds Removed: 已移除 {count} 个订阅源。
     Sort By:
@@ -3003,7 +3008,7 @@ Tooltips:
     Hide Videos: 通过菜单隐藏的视频不会出现在搜索结果、热门、最流行和推荐中。历史记录、你的播放列表和频道页面仍会显示它们。
   Subscription Settings:
     Pin Header While Scrolling: "滚动时将订阅页面的标签页和分组保持在顶部。在手机上，向下滚动时会隐藏。"
-    Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
+    Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源也会刷新：YouTube 订阅源依次刷新，RSS 订阅源和其他平台同时刷新。自动刷新仍按各订阅源自己的间隔进行。"
     Show in New Content Feed: "“新内容”标签页和首页的“自上次访问以来的新内容”部分只显示勾选的内容类型。"
     Fetch Feed on Startup: 启用后，OpenTubeX 会在启动时和打开新窗口时自动获取订阅动态。
     Show New Content Feed: 显示“新内容”标签页，其中包含上次获取时尚未出现的订阅动态项目。

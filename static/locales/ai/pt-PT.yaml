@@ -169,6 +169,8 @@ Home Page:
   Hide subscribed channels: Ocultar canais subscritos
   Hide subscribed channels description: Oculta os vídeos dos canais que subscreve, para que os canais novos tenham mais espaço.
 Subscriptions:
+  New episode from {feed}: 'Novo episódio de {feed}'
+  New in {feed}: 'Novidade em {feed}'
   Refresh Cancel Failed: "Não foi possível cancelar a atualização. Tente novamente."
   Channel Errors:
     Summary: "Não foi possível atualizar 1 canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais."
@@ -254,6 +256,9 @@ Subscriptions:
     Selected Count: '{count} selecionado | {count} de selecionados | {count} selecionados'
     Select Feed: Selecionar {feed}
     Rename Feed: Mudar o nome de {feed}
+    Notify About New Items: 'Notificar sobre novos itens de {feed}'
+    Item Notifications On: 'Será notificado sobre novos itens de {feed} quando os seus feeds RSS forem atualizados'
+    Item Notifications Off: 'Já não será notificado sobre novos itens de {feed}'
     Feed Name: Nome do feed
     Feeds Removed: 1 feed removido. | {count} de feeds removidos. | {count} feeds removidos.
     Sort By:
@@ -3002,7 +3007,7 @@ Tooltips:
     Hide Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Tendências, em Mais populares nem nas recomendações. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
   Subscription Settings:
     Pin Header While Scrolling: "Mantém os separadores e os grupos da página Subscrições no topo enquanto desloca. Nos telemóveis, ocultam-se quando desloca para baixo."
-    Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados são atualizados logo a seguir. As atualizações automáticas continuam a seguir o intervalo de cada feed."
+    Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados também são atualizados: os do YouTube um após o outro, e os feeds RSS e as outras plataformas ao mesmo tempo. As atualizações automáticas continuam a seguir o intervalo de cada feed."
     Show in New Content Feed: "O separador Novo e a secção Novo desde a última visita no Início mostram apenas os tipos de conteúdo assinalados."
     Fetch Feed on Startup: Quando esta opção está ativada, o OpenTubeX obtém automaticamente o feed de subscrições ao iniciar e ao abrir uma nova janela.
     Show New Content Feed: Mostra um separador Novos com os elementos do feed de subscrições que não estavam presentes na obtenção anterior.

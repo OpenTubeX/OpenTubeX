@@ -96,6 +96,7 @@ test('announces each broadcast once, starting from the streams live at the first
     body: 'Streamer stream',
     url: 'https://www.twitch.tv/streamer',
     thumbnail: 'https://cdn.example.test/live.jpg',
+    silent: false,
     target: { kind: 'live', path: '/external-media', query: { url: 'https://www.twitch.tv/streamer', stream: 's2' } }
   }])
   // Nor again after another restart

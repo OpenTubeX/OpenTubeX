@@ -292,6 +292,7 @@ test('dismissing a reminder notification marks its entry read without opening th
   const listeners = {}
   const read = []
   const opened = []
+  const others = []
   const loaded = await loadCapacitorReminder({
     registerActionTypes: async () => {},
     addListener: async (name, listener) => { listeners[name] = listener; return { remove() {} } },
@@ -299,12 +300,16 @@ test('dismissing a reminder notification marks its entry read without opening th
     document: { visibilityState: 'hidden', addEventListener() {}, removeEventListener() {} },
     capacitorNotificationHistory: { markTargetsRead: targets => read.push(...targets.map(({ path }) => path)) },
   })
-  await loaded.initializeCapacitorLiveReminderActions(videoId => opened.push(videoId), () => {})
+  await loaded.initializeCapacitorLiveReminderActions(videoId => opened.push(videoId), () => {}, action => others.push(action))
 
   listeners.localNotificationActionPerformed({ actionId: 'dismiss', notification: { id: 7, extra: { videoId: 'premiere00a' } } })
   listeners.localNotificationActionPerformed({ actionId: 'tap', notification: { id: 8, extra: { videoId: 'premiere00b' } } })
   assert.deepEqual(read, ['/watch/premiere00a', '/watch/premiere00b'])
   assert.deepEqual(opened, ['premiere00b'])
+  // The only listener that receives the taps from before the app started passes on those of other notifications
+  const other = { actionId: 'tap', notification: { id: 9, extra: { feedItemTarget: {} } } }
+  listeners.localNotificationActionPerformed(other)
+  assert.deepEqual(others, [other])
 })
 
 test('a reminder the app cannot record keeps its system notification', async () => {

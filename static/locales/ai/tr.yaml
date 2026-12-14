@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Abone olunan kanalları gizle
   Hide subscribed channels description: Abone olduğunuz kanalların videolarını gizler, böylece yeni kanallara daha fazla yer kalır.
 Subscriptions:
+  New episode from {feed}: '{feed} kaynağından yeni bölüm'
+  New in {feed}: '{feed} kaynağında yeni'
   Refresh Cancel Failed: "Yenileme iptal edilemedi. Tekrar deneyin."
   Channel Errors:
     Summary: "1 kanal yenilenemedi. | {count} kanal yenilenemedi."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} seçildi | {count} seçildi'
     Select Feed: '{feed} öğesini seç'
     Rename Feed: '{feed} öğesini yeniden adlandır'
+    Notify About New Items: '{feed} kaynağındaki yeni öğeleri bildir'
+    Item Notifications On: 'RSS akışlarınız yenilendiğinde {feed} kaynağındaki yeni öğeler size bildirilecek'
+    Item Notifications Off: '{feed} kaynağındaki yeni öğeler artık size bildirilmeyecek'
     Feed Name: Akış adı
     Feeds Removed: 1 akış kaldırıldı. | {count} akış kaldırıldı.
     Sort By:
@@ -3003,7 +3008,7 @@ Tooltips:
     Hide Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da ve önerilerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
   Subscription Settings:
     Pin Header While Scrolling: "Kaydırırken Abonelikler sayfasının sekmelerini ve gruplarını üstte tutar. Telefonlarda aşağı kaydırırken gizlenirler."
-    Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar hemen ardından yenilenir. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
+    Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar da yenilenir: YouTube akışları birbiri ardına, RSS akışları ve diğer platformlar aynı anda. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
     Show in New Content Feed: "Yeni sekmesi ve Ana sayfadaki Son ziyaretten beri yeni bölümü yalnızca işaretli içerik türlerini gösterir."
     Fetch Feed on Startup: Etkinleştirildiğinde OpenTubeX, başlangıçta ve yeni pencere açıldığında abonelik akışınızı otomatik olarak getirir.
     Show New Content Feed: Önceki getirme sırasında bulunmayan abonelik akışı öğelerini içeren Yeni sekmesini gösterir.

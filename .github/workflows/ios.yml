@@ -14,6 +14,7 @@ on:
       - '_scripts/ios/**'
       - '_scripts/rspack/ios.config.js'
       - '_scripts/github/redactProxyAddress.mjs'
+      - '_scripts/github/install-ffmpeg.sh'
       - 'tests/ios_*'
   schedule:
     - cron: '45 3 * * *'
@@ -50,7 +51,7 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.14'
-    - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+    - run: bash _scripts/github/install-ffmpeg.sh
     - run: bash _scripts/ios/setupYtDlp.sh
       env:
         GH_TOKEN: ${{ github.token }}
@@ -59,8 +60,9 @@ jobs:
   simulator:
     if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
     # Hosted macOS arm64 runners are rarely available, so the suite runs on
-    # Intel, which has the same Xcode.
-    runs-on: macos-15-intel
+    # Intel, which has the same Xcode. macOS 26 Intel runners are acquired
+    # more reliably than macOS 15 ones.
+    runs-on: macos-26-intel
     # The Tailscale action builds Tailscale from source on macOS, which takes up
     # to 20 minutes on Intel, and caches it for the next playback run. Nothing
     # else in this job uses the cache.
@@ -108,11 +110,14 @@ jobs:
       run: |
         python3 - <<'PY'
         import json, os, subprocess
+        # Runner images also ship newer runtimes than the selected Xcode can run.
+        sdk = subprocess.check_output(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], text=True).strip()
+        runtime = '.iOS-' + '-'.join(sdk.split('.')[:2])
         data = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '--json']))
-        devices = [device for runtime, group in data['devices'].items() if '.iOS-' in runtime
+        devices = [device for name, group in data['devices'].items() if name.endswith(runtime)
                    for device in group if device['name'].startswith(os.environ['DEVICE_FAMILY'])]
         if not devices:
-            raise SystemExit('No matching iOS simulator installed')
+            raise SystemExit(f'No {os.environ["DEVICE_FAMILY"]} simulator installed for iOS {sdk}')
         device = devices[-1]
         # bootstatus -b boots if needed and also waits for an ongoing boot.
         subprocess.run(['xcrun', 'simctl', 'bootstatus', device['udid'], '-b'], check=True, timeout=420)

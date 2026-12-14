@@ -243,6 +243,8 @@ Home Page:
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
+  New episode from {feed}: 'Nova epizoda iz {feed}'
+  New in {feed}: 'Novo v {feed}'
   Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
     Summary: "{count} kanala ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti."
@@ -332,6 +334,9 @@ Subscriptions:
     Selected Count: '{count} izbran | {count} izbrana | {count} izbrani | {count} izbranih'
     Select Feed: Izberi {feed}
     Rename Feed: Preimenuj {feed}
+    Notify About New Items: 'Obveščaj o novih elementih iz {feed}'
+    Item Notifications On: 'Prejemali boste obvestila o novih elementih iz {feed}, ko se vaši viri RSS osvežijo'
+    Item Notifications Off: 'Ne boste več prejemali obvestil o novih elementih iz {feed}'
     Feed Name: Ime vira
     Feeds Removed: Odstranjen je {count} vir. | Odstranjena sta {count} vira. | Odstranjeni so {count} viri. | Odstranjenih je {count} virov.
     Sort By:
@@ -3512,7 +3517,7 @@ Tooltips:
     Hide Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih in priporočilih. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
   Subscription Settings:
     Pin Header While Scrolling: "Med drsenjem ohranja zavihke in skupine strani Naročnine na vrhu. Na telefonih se med drsenjem navzdol skrijejo."
-    Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
+    Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se osvežijo tudi drugi označeni viri: viri YouTube eden za drugim, viri RSS in druge platforme hkrati. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
     Show in New Content Feed: "Zavihek Novo in razdelek Novo od zadnjega obiska na domači strani prikazujeta samo označene vrste vsebine."
     Fetch Feed on Startup: Ko je možnost omogočena, OpenTubeX samodejno pridobi vir naročnin ob zagonu in odprtju novega okna.
     Show New Content Feed: Prikaže zavihek Novo z elementi vira naročnin, ki ob prejšnjem pridobivanju še niso bili prisotni.

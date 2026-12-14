@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Sakrij pretplaćene kanale
   Hide subscribed channels description: Skriva videozapise s kanala na koje ste pretplaćeni kako bi novi kanali dobili više prostora.
 Subscriptions:
+  New episode from {feed}: 'Nova epizoda od {feed}'
+  New in {feed}: 'Novo u {feed}'
   Refresh Cancel Failed: "Osvježavanje nije bilo moguće otkazati. Pokušajte ponovno."
   Channel Errors:
     Summary: "{count} kanal nije moguće osvježiti. | {count} kanala nije moguće osvježiti. | {count} kanala nije moguće osvježiti."
@@ -304,6 +306,9 @@ Subscriptions:
     Selected Count: '{count} odabran | {count} odabrana | {count} odabranih'
     Select Feed: Odaberi {feed}
     Rename Feed: Preimenuj {feed}
+    Notify About New Items: 'Obavijesti o novim stavkama od {feed}'
+    Item Notifications On: 'Primat ćete obavijesti o novim stavkama od {feed} kad se vaši RSS kanali osvježe'
+    Item Notifications Off: 'Više nećete primati obavijesti o novim stavkama od {feed}'
     Feed Name: Naziv feeda
     Feeds Removed: Uklonjen je {count} feed. | Uklonjena su {count} feeda. | Uklonjeno je {count} feedova.
     Sort By:
@@ -3037,7 +3042,7 @@ Tooltips:
     Hide Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima ni preporukama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
   Subscription Settings:
     Pin Header While Scrolling: "Drži kartice i grupe stranice Pretplate na vrhu dok se pomičete. Na telefonima se skrivaju kada se pomičete prema dolje."
-    Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
+    Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, osvježavaju se i ostali označeni sažeci: sažeci YouTubea jedan za drugim, a RSS sažeci i ostale platforme istodobno. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
     Show in New Content Feed: "Kartica Novo i odjeljak Novo od zadnjeg posjeta na početnoj stranici prikazuju samo označene vrste sadržaja."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.
     Show New Content Feed: Prikazuje karticu Novo sa stavkama sažetka pretplata kojih nije bilo pri prethodnom dohvaćanju.

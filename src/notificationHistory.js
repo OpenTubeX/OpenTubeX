@@ -1,6 +1,6 @@
 // @ts-check
 import { getCommentNotificationTarget } from './commentReplyTracking.js'
-import { parseTwitchChannelLogin, parseTwitchNotificationId } from './twitchFollows.js'
+import { getTwitchLiveNotificationTarget, parseTwitchChannelLogin, parseTwitchNotificationId } from './twitchFollows.js'
 
 /** Older entries are dropped once the history holds this many. */
 export const NOTIFICATION_HISTORY_LIMIT = 100
@@ -15,6 +15,7 @@ export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'comment-reply',
   'comment-heart',
   'comment-like',
+  'feed-item',
   'download-started',
   'download-completed',
   'download-failed',
@@ -163,6 +164,27 @@ export function removeNotificationHistoryEntry(entries, id) {
 // News about something to watch, which the user has seen once it opens.
 const WATCH_KINDS = ['video', 'short', 'live', 'live-reminder']
 
+/** The longest key of a dismissal that sync shares, see `normalizeNotificationDismissals` */
+const MAX_NOTIFICATION_KEY_LENGTH = 2048
+
+/**
+ * Where the notification about a new item of a followed RSS feed, such as a
+ * podcast episode, leads: the media page that plays or shows it, like the
+ * feed's items. Only plain web links without credentials qualify.
+ * @param {unknown} url
+ * @returns {{ kind: 'feed-item', path: '/external-media', query: { url: string } } | null}
+ */
+export function getFeedItemNotificationTarget(url) {
+  if (typeof url !== 'string' || url.length > MAX_NOTIFICATION_KEY_LENGTH) return null
+  const parsed = URL.parse(url)
+  if (!parsed || !['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) return null
+  /** @type {{ kind: 'feed-item', path: '/external-media', query: { url: string } }} */
+  const target = { kind: 'feed-item', path: '/external-media', query: { url: parsed.href } }
+  // Reading or removing the news of longer links couldn't sync, and Android
+  // couldn't leave it out once read elsewhere
+  return /** @type {string} */ (getNotificationKey(target)).length <= MAX_NOTIFICATION_KEY_LENGTH ? target : null
+}
+
 /**
  * The Twitch channel whose live stream a URL shows: only the channel's own
  * address does, unlike its clips and videos.
@@ -186,6 +208,7 @@ function getTwitchLiveLogin(url) {
 export function isNotificationAboutRoute(entry, path, query) {
   if (path.startsWith('/watch/')) return WATCH_KINDS.includes(entry.kind) && entry.path === path
   if (path.startsWith('/post/')) return entry.kind === 'post' && entry.path === path
+  if (path === '/external-media' && entry.kind === 'feed-item') return entry.query?.url === query?.url
   const login = path === '/external-media' ? getTwitchLiveLogin(query?.url) : null
   return login !== null && entry.kind === 'live' && entry.path === '/external-media' &&
     parseTwitchChannelLogin(entry.query?.url) === login
@@ -210,6 +233,8 @@ export function getLiveReminderTarget(videoId) {
 export function getUploadTarget(feedType, id, live = false) {
   // Android announces Twitch streams like uploads
   if (feedType === 'twitch') return parseTwitchNotificationId(id)
+  // and new items of RSS feeds, whose ID is their link
+  if (feedType === 'rss') return getFeedItemNotificationTarget(id)
   // and replies to watched comments and hearts on the account's, whose ID is `videoId/commentId`,
   // and its like milestones, whose ID is `videoId/commentId/likes`
   if (feedType === 'comment-reply' || feedType === 'comment-heart' || feedType === 'comment-like') {
@@ -234,6 +259,38 @@ export function getNotificationOpenUrl(url) {
   if (!/^opentubex(?:-nightly)?:\/\/notification\?/.test(url)) return null
   const target = new URL(url).searchParams.get('url')
   return target?.startsWith('https://') ? target : null
+}
+
+/**
+ * Where a notification that iOS shows for the app leads: one about a Twitch
+ * broadcast, a reply, heart, or like on a comment, or a new RSS feed item.
+ * Checked, as the notification keeps its target in `extra`.
+ * @param {any} extra the notification's extra data
+ * @returns {NotificationHistoryTarget | null}
+ */
+export function getLocalNotificationTarget(extra) {
+  const twitch = extra?.twitchLiveTarget
+  if (twitch) return getTwitchLiveNotificationTarget(parseTwitchChannelLogin(twitch.query?.url), twitch.query?.stream)
+  const comment = extra?.commentReplyTarget
+  if (comment) {
+    return getCommentNotificationTarget(comment.kind, typeof comment.path === 'string' ? comment.path.split('/')[2] : undefined,
+      comment.query?.commentId, comment.query?.likes)
+  }
+  if (extra?.feedItemTarget) return getFeedItemNotificationTarget(extra.feedItemTarget.query?.url)
+  return null
+}
+
+/**
+ * The page an Android notification about a new RSS feed item opens, wrapped as
+ * `opentubex://notification?feedItem=…` with the item's link, which can be
+ * any web link, so the app opens its media page rather than the link itself.
+ * Mirrored by UploadNotifications.java.
+ * @param {string} url
+ * @returns {ReturnType<typeof getFeedItemNotificationTarget>}
+ */
+export function getNotificationOpenFeedItem(url) {
+  if (!/^opentubex(?:-nightly)?:\/\/notification\?/.test(url)) return null
+  return getFeedItemNotificationTarget(new URL(url).searchParams.get('feedItem'))
 }
 
 /**
@@ -353,7 +410,7 @@ export function normalizeNotificationDismissals(value) {
   /** @type {Map<string, NotificationDismissal>} */
   const byKey = new Map()
   for (const dismissal of Array.isArray(value?.dismissals) ? value.dismissals : []) {
-    if (typeof dismissal?.key !== 'string' || dismissal.key.length > 2048) continue
+    if (typeof dismissal?.key !== 'string' || dismissal.key.length > MAX_NOTIFICATION_KEY_LENGTH) continue
     const removedAt = Math.max(timestamp(dismissal.removedAt), byKey.get(dismissal.key)?.removedAt ?? 0)
     const at = Math.max(timestamp(dismissal.at), removedAt, byKey.get(dismissal.key)?.at ?? 0)
     if (!at) continue

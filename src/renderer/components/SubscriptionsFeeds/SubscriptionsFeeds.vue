@@ -106,6 +106,7 @@ import { useFollowedRssFeedItems } from '../../composables/useFollowedRssFeedIte
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { formatShortDateTime } from '../../helpers/dateFormat'
+import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import {
   activeRssFeedFilter,
   getRssFeedItemKey,
@@ -197,7 +198,7 @@ const shownNewItems = computed(() => items.value.filter(item => item.isNew === t
 const hasNewContent = computed(() => shownNewItems.value.length > 0)
 
 function refresh() {
-  return refreshRssFeeds(feeds.value)
+  return refreshFeedTogether('feeds', () => refreshRssFeeds(feeds.value))
 }
 
 useFeedRefreshShortcut(() => feeds.value.length > 0 && !isLoading.value, refresh)

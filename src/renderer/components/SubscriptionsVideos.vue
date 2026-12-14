@@ -293,8 +293,8 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
 
   let refreshedVideos = null
   try {
-    const { refreshSubscriptionFeed } = await import('../helpers/subscriptionFeedRefresh')
-    refreshedVideos = await refreshSubscriptionFeed('videos', {
+    const { refreshSubscriptionFeedTogether } = await import('../helpers/feedsRefreshedTogether')
+    refreshedVideos = await refreshSubscriptionFeedTogether('videos', {
       t,
       automatic
     })

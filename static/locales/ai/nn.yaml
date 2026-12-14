@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Gøym abonnerte kanalar
   Hide subscribed channels description: Gøymer videoar frå kanalar du abonnerer på, så nye kanalar får meir plass.
 Subscriptions:
+  New episode from {feed}: 'Ny episode frå {feed}'
+  New in {feed}: 'Nytt i {feed}'
   Refresh Cancel Failed: "Oppdateringa kunne ikkje avbrytast. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikkje oppdaterast. | {count} kanalar kunne ikkje oppdaterast."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} vald | {count} valde'
     Select Feed: Vel {feed}
     Rename Feed: Gi {feed} nytt namn
+    Notify About New Items: 'Varsle om nye element frå {feed}'
+    Item Notifications On: 'Du blir varsla om nye element frå {feed} når RSS-straumane dine blir oppdaterte'
+    Item Notifications Off: 'Du blir ikkje lenger varsla om nye element frå {feed}'
     Feed Name: Feednamn
     Feeds Removed: 1 feed fjerna. | {count} feedar fjerna.
     Sort By:
@@ -3319,7 +3324,7 @@ Tooltips:
     Hide Videos: Videoar du gøymer frå menyen deira, blir ikkje viste i søkjeresultat, På veg opp, Mest populært og tilrådingar. Historikk, spelelistene dine og kanalsider viser dei framleis.
   Subscription Settings:
     Pin Header While Scrolling: "Held fanene og gruppene på Abonnement-sida øvst medan du rullar. På telefonar blir dei skjulte når du rullar ned."
-    Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane oppdaterte rett etterpå. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."
+    Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane òg oppdaterte: YouTube-straumar éin etter éin, RSS-straumar og andre plattformer samtidig. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."
     Show in New Content Feed: "Fana Nytt og delen Nytt sidan førre besøk på startsida viser berre dei avkryssa innhaldstypane."
     Fetch Feed on Startup: Når dette er slått på, hentar OpenTubeX automatisk abonnementsstraumen ved oppstart og når eit nytt vindauge vert opna.
     Show New Content Feed: Viser fana Ny med element frå abonnementsstraumen som ikkje fanst ved førre henting.

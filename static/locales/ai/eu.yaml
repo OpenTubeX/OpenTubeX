@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Ezkutatu harpidetutako kanalak
   Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
+  New episode from {feed}: 'Atal berria: {feed}'
+  New in {feed}: 'Berria hemen: {feed}'
   Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
     Summary: "Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} hautatuta | {count} hautatuta'
     Select Feed: Hautatu {feed}
     Rename Feed: Aldatu {feed} izena
+    Notify About New Items: 'Jakinarazi {feed} jarioko elementu berriei buruz'
+    Item Notifications On: '{feed} jarioko elementu berrien jakinarazpenak jasoko dituzu zure RSS jarioak freskatzen direnean'
+    Item Notifications Off: 'Ez duzu gehiago {feed} jarioko elementu berrien jakinarazpenik jasoko'
     Feed Name: Jarioaren izena
     Feeds Removed: Jario 1 kendu da. | {count} jario kendu dira.
     Sort By:
@@ -3013,7 +3018,7 @@ Tooltips:
     Hide Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan eta gomendioetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
   Subscription Settings:
     Pin Header While Scrolling: "Harpidetzak orriaren fitxak eta taldeak goialdean mantentzen ditu korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen dira."
-    Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
+    Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak ere freskatzen dira: YouTube-ko jarioak bata bestearen atzetik, eta RSS jarioak eta beste plataformak aldi berean. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
     Show in New Content Feed: "Berria fitxak eta hasierako Azken bisitatik berria atalak markatutako eduki motak soilik erakusten dituzte."
     Fetch Feed on Startup: Gaituta dagoenean, OpenTubeX aplikazioak harpidetza-jarioa automatikoki eskuratuko du abioan eta leiho berri bat irekitzean.
     Show New Content Feed: Berria fitxa erakusten du, aurreko eskuratzean ez zeuden harpidetza-jarioko elementuekin.

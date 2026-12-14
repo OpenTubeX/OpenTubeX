@@ -25,6 +25,7 @@ export const NOTIFICATION_KIND_ICONS = {
   'comment-reply': ['fas', 'reply'],
   'comment-heart': ['fas', 'heart'],
   'comment-like': ['fas', 'thumbs-up'],
+  'feed-item': ['fas', 'rss'],
   'download-started': ['fas', 'download'],
   'download-completed': ['fas', 'download'],
   'download-failed': ['fas', 'circle-exclamation'],
@@ -70,7 +71,7 @@ export function withThumbnail(videoId) {
 }
 
 // These notifications show the title of what they lead to as their body.
-const BODY_IS_TITLE_KINDS = new Set(['video', 'short', 'live'])
+const BODY_IS_TITLE_KINDS = new Set(['video', 'short', 'live', 'feed-item'])
 
 /**
  * The title for a tab opened from the entry, which keeps it while unloaded.
@@ -138,6 +139,16 @@ export function markPostNotificationsRead(postId) {
 export function markTwitchLiveNotificationsRead(login) {
   return markSeenNotificationsRead(entry => entry.kind === 'live' && entry.path === '/external-media' &&
     parseTwitchChannelLogin(entry.query?.url) === login)
+}
+
+/**
+ * Opening or marking items of RSS feeds as seen sees their news.
+ * @param {string[]} urls the items' links
+ */
+export function markFeedItemNotificationsRead(urls) {
+  const shown = new Set(urls)
+  if (shown.size === 0) return Promise.resolve()
+  return markSeenNotificationsRead(entry => entry.kind === 'feed-item' && shown.has(entry.query?.url ?? ''))
 }
 
 /**

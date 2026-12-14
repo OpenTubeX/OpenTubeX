@@ -160,6 +160,8 @@ Home Page:
   Hide subscribed channels: Ocultar canales suscritos
   Hide subscribed channels description: Oculta los vídeos de los canales a los que estás suscrito para que los canales nuevos tengan más espacio.
 Subscriptions:
+  New episode from {feed}: 'Nuevo episodio de {feed}'
+  New in {feed}: 'Novedad en {feed}'
   Refresh Cancel Failed: "No se ha podido cancelar la actualización. Inténtalo de nuevo."
   Channel Errors:
     Summary: "No se ha podido actualizar 1 canal. | No se han podido actualizar {count} canales. | No se han podido actualizar {count} canales."
@@ -243,6 +245,9 @@ Subscriptions:
     Selected Count: '{count} seleccionado | {count} de seleccionados | {count} seleccionados'
     Select Feed: Seleccionar {feed}
     Rename Feed: Renombrar {feed}
+    Notify About New Items: 'Notificar sobre nuevos elementos de {feed}'
+    Item Notifications On: 'Recibirás notificaciones sobre nuevos elementos de {feed} cuando se actualicen tus fuentes RSS'
+    Item Notifications Off: 'Ya no recibirás notificaciones sobre nuevos elementos de {feed}'
     Feed Name: Nombre del canal
     Feeds Removed: Se quitó 1 canal. | Se quitaron {count} de canales. | Se quitaron {count} canales.
     Sort By:
@@ -2962,7 +2967,7 @@ Tooltips:
     Hide Videos: Los vídeos que ocultas desde su menú no aparecen en los resultados de búsqueda, Tendencias, Más populares ni en las recomendaciones. El historial, tus listas de reproducción y las páginas de canales siguen mostrándolos.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazas. En los teléfonos, se ocultan al desplazarte hacia abajo."
-    Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
+    Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas también se actualizan: las de YouTube una tras otra, y las fuentes RSS y las otras plataformas a la vez. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
     Show in New Content Feed: "La pestaña Nuevo y la sección Nuevo desde tu última visita en Inicio solo muestran los tipos de contenido marcados."
     Fetch Feed on Startup: Al activarlo, OpenTubeX obtiene automáticamente la fuente de suscripciones al iniciarse y al abrir una ventana nueva.
     Show New Content Feed: Muestra una pestaña Nuevo con los elementos de la fuente de suscripciones que no estaban presentes en la obtención anterior.

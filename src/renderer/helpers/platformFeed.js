@@ -14,7 +14,8 @@ import { isAppHidden } from './appVisibility'
 import { afterPageGestures } from './pageGestures'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
-import { markFeedNotificationsRead, notificationThumbnailsAllowed, openNotificationEntry, showInAppNotification } from './notificationHistory'
+import { markFeedNotificationsRead, notificationThumbnailsAllowed, showInAppNotification } from './notificationHistory'
+import { getNotificationQuietHours, isNotificationQuietTime } from './notificationQuietHours'
 import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
@@ -44,7 +45,7 @@ import { mirrorTwitchFollow, syncTwitchFollowsBeforeRefresh } from './twitchFoll
  * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string }} FollowedChannel
  * @typedef {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[], channelKeys: string[] }} PlatformFeedCache
  * the items, and the channels they were loaded for
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string }} TwitchLiveConfiguration
+ * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string, quietHours?: { start: number, end: number } }} TwitchLiveConfiguration
  */
 
 const LAST_REFRESH_STORAGE_KEY = 'platformFeedLastRefresh'
@@ -444,9 +445,6 @@ function setPlatformItemsSeen(items, seen) {
   const changed = [...live, ...videos].filter(item => (!seen || item.isNew === true) && keys.has(getPlatformItemKey(item)))
   if (changed.length === 0) return
   const changedKeys = changed.map(getPlatformItemKey)
-  if (seen) {
-    markFeedNotificationsRead({ twitchStreamIds: changed.filter(item => item.platform === 'twitch' && item.isLive === true).map(item => item.id) })
-  }
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen platform items', error)
   })
@@ -460,6 +458,20 @@ export const platformSeenMarks = { markSeen: markPlatformItemsAsSeen, markUnseen
 store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
   const feed = applySeenMarks(platformFeed.value, toRssFeedSeenMarks(value))
   if (feed !== platformFeed.value) setFeed(feed)
+})
+
+// Seeing Twitch streams sees their news, also when a device without it saw
+// them. Marks from this window, other windows, and syncs all arrive as
+// changes, whose keys name the streams, which may have ended since.
+store.subscribe(({ type, payload }) => {
+  if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems') return
+  // By the marks that win, as an older change can arrive after a newer one
+  const marks = toRssFeedSeenMarks(store.getters.getRssFeedSeenItems)
+  markFeedNotificationsRead({
+    twitchStreamIds: parseRssFeedSeenItems(payload.changes?.upserts)
+      .filter(({ key }) => key.startsWith('twitch:') && marks.get(key) === true)
+      .map(({ key }) => key.slice(key.indexOf('\n') + 1))
+  })
 })
 
 /**
@@ -845,10 +857,13 @@ function getLiveConfiguration() {
     const login = platform === 'twitch' ? parseTwitchChannelLogin(url) : null
     return login ? [{ id, login, name }] : []
   })
+  const quietHours = getNotificationQuietHours()
   return {
     enabled: store.getters.getTwitchLiveNotifications && store.getters.getNotificationMode !== 'off' && channels.length > 0,
     channels,
-    title: i18n.global.t('Subscriptions.{channel} is live', { channel: '{channel}' })
+    title: i18n.global.t('Subscriptions.{channel} is live', { channel: '{channel}' }),
+    // For the desktop app, which announces streams in its main process
+    ...(quietHours ? { quietHours } : {})
   }
 }
 
@@ -875,6 +890,7 @@ async function announceStream(configuration, stream) {
       id: getTwitchNotificationId(channel.login, stream.id),
       live: true,
       ...notification,
+      silent: isNotificationQuietTime,
       history: store.getters.getNotificationMode === 'both'
     })
     return
@@ -892,6 +908,8 @@ async function announceStream(configuration, stream) {
     }
   }
   if (!granted) return
+  // After the checks, during which quiet time can begin
+  const silent = isNotificationQuietTime()
   await LocalNotifications.schedule({
     notifications: [{
       id: getTwitchLocalNotificationId(stream.id),
@@ -899,6 +917,9 @@ async function announceStream(configuration, stream) {
       body: notification.body,
       // Shown right away, so it needs no exact alarm, which the system would ask the user to allow
       isExactNotification: false,
+      // iOS plays no sound for notifications that name none, and during quiet
+      // hours adds them to the list without lighting up the screen
+      ...(silent ? { interruptionLevel: /** @type {const} */ ('passive') } : {}),
       extra: { twitchLiveTarget: target }
     }]
   })
@@ -1010,7 +1031,6 @@ export function startTwitchLiveNotifications() {
   }, { immediate: true })
 
   let removeLiveListener = null
-  let removeTapListener = null
   let stopBackgroundChecks = null
   if (isAndroid) {
     stopBackgroundChecks = store.watch(checksWhileClosed, enabled => setPeriodicBackgroundTask('twitchLive', enabled), { immediate: true })
@@ -1025,18 +1045,8 @@ export function startTwitchLiveNotifications() {
   if (process.env.IS_ELECTRON) {
     removeLiveListener = window.ftElectron.onTwitchLiveUpdated(applyTwitchLiveStreams)
   } else if (process.env.IS_CAPACITOR) {
+    // useCapacitorIntegrations opens the iOS notifications; Android shows them like uploads
     document.addEventListener('visibilitychange', checkWhenVisible)
-    // iOS notifications; Android shows them like uploads
-    LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
-      const target = notification?.extra?.twitchLiveTarget
-      const checked = getTwitchLiveNotificationTarget(parseTwitchChannelLogin(target?.query?.url), target?.query?.stream)
-      if (!checked) return
-      capacitorNotificationHistory.markTargetsRead([checked])
-      if (actionId !== 'dismiss') openNotificationEntry({ ...checked, read: true })
-    }).then(handle => {
-      if (stopped) handle.remove()
-      else removeTapListener = () => handle.remove()
-    })
   }
 
   return () => {
@@ -1045,7 +1055,6 @@ export function startTwitchLiveNotifications() {
     stopConfiguring()
     stopBackgroundChecks?.()
     removeLiveListener?.()
-    removeTapListener?.()
     document.removeEventListener('visibilitychange', checkWhenVisible)
   }
 }

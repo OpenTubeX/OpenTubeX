@@ -62,6 +62,7 @@ const IpcChannels = {
   NOTIFICATION_DISMISSALS_UPDATED: 'notification-dismissals-updated',
   NOTIFICATION_SHOW_IN_APP: 'notification-show-in-app',
   NOTIFICATION_COMMENT: 'notification-comment',
+  NOTIFICATION_FEED_ITEM: 'notification-feed-item',
   NOTIFICATION_RECORD: 'notification-record',
   VIDEO_METADATA_CACHE_UPDATE: 'video-metadata-cache-update',
   VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES: 'video-metadata-cache-record-original-titles',

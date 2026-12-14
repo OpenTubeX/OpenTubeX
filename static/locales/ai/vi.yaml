@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Ẩn các kênh đã đăng ký
   Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
+  New episode from {feed}: 'Tập mới từ {feed}'
+  New in {feed}: 'Mới trong {feed}'
   Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: Đã chọn {count}
     Select Feed: Chọn {feed}
     Rename Feed: Đổi tên {feed}
+    Notify About New Items: 'Thông báo về mục mới từ {feed}'
+    Item Notifications On: 'Bạn sẽ được thông báo về các mục mới từ {feed} khi nguồn cấp RSS của bạn được làm mới'
+    Item Notifications Off: 'Bạn sẽ không còn được thông báo về các mục mới từ {feed}'
     Feed Name: Tên nguồn cấp
     Feeds Removed: Đã xóa {count} nguồn cấp.
     Sort By:
@@ -3020,7 +3025,7 @@ Tooltips:
     Hide Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất và đề xuất. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
   Subscription Settings:
     Pin Header While Scrolling: "Giữ các thẻ và nhóm của trang Đăng ký ở trên cùng khi bạn cuộn. Trên điện thoại, chúng ẩn đi khi bạn cuộn xuống."
-    Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
+    Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác cũng được làm mới: các bảng tin YouTube lần lượt từng cái, còn bảng tin RSS và các nền tảng khác cùng lúc. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
     Show in New Content Feed: "Thẻ Mới và mục Mới kể từ lần truy cập trước trên Trang chủ chỉ hiển thị các loại nội dung đã chọn."
     Fetch Feed on Startup: Khi bật, OpenTubeX sẽ tự động tải bảng tin đăng ký lúc khởi động và khi mở cửa sổ mới.
     Show New Content Feed: Hiện thẻ Mới chứa các mục trong bảng tin đăng ký chưa có ở lần tải trước.

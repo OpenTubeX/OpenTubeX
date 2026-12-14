@@ -254,6 +254,13 @@ public class UploadNotificationsTest {
         assertEquals(Arrays.asList("s"), ids(UploadNotifications.takeNewUploads(state, "UC2", "shorts", Arrays.asList(entry("s", NOW)), NOW)));
     }
 
+    @Test
+    public void feedItemsLinkingToAnUploadKeepTheUploadsNotification() {
+        // Uploads use the hash of their link, which Uri.encode builds on a device only
+        String link = "https://www.youtube.com/watch?v=abc";
+        assertTrue(UploadNotifications.notificationId(UploadNotifications.FEED_ITEM_FEED_TYPE, link) != link.hashCode());
+    }
+
     @Test(timeout = 2000)
     public void stripsTagsInLinearTimeAndKeepsUnclosedText() {
         assertEquals("a b<c", UploadNotifications.htmlToText("<p>a</p> <<i>b</i><c"));

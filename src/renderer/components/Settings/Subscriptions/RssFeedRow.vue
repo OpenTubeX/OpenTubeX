@@ -84,6 +84,18 @@
       @click="emit('retry')"
     />
     <FtIconButton
+      v-if="showBell"
+      class="feedBell"
+      :class="{ on: notifications }"
+      :title="t('Subscriptions.RSS Feeds.Notify About New Items', { feed: name })"
+      :icon="['fas', notifications ? 'bell' : 'bell-slash']"
+      :aria-pressed="notifications"
+      theme="base-no-default"
+      :size="16"
+      :padding="8"
+      @click="emit('toggle-notifications', !notifications)"
+    />
+    <FtIconButton
       class="removeFeed"
       :title="t('Subscriptions.RSS Feeds.Remove Feed', { feed: name })"
       :icon="['fas', 'trash']"
@@ -157,10 +169,19 @@ const props = defineProps({
   reorderable: {
     type: Boolean,
     default: false
+  },
+  /** Whether the app shows notifications, which the bell turns on for the feed */
+  showBell: {
+    type: Boolean,
+    default: false
+  },
+  notifications: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['select', 'retry', 'remove', 'rename', 'move-key'])
+const emit = defineEmits(['select', 'retry', 'remove', 'rename', 'move-key', 'toggle-notifications'])
 
 const { t } = useI18n()
 

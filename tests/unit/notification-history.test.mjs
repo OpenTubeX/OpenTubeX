@@ -16,8 +16,11 @@ import {
   normalizeNotificationDismissals,
   recordNotificationDismissals,
   getDownloadTarget,
+  getFeedItemNotificationTarget,
+  getNotificationOpenFeedItem,
   getNotificationOpenUrl,
   getUploadTarget,
+  isNotificationAboutRoute,
   parseRecordedNotification,
   isThumbnailUrl,
   markNotificationHistoryRead,
@@ -138,6 +141,32 @@ test('Android notification links open their web link', () => {
   assert.equal(getNotificationOpenUrl('opentubex://open/subscriptions'), null)
   // Other links the app handles specially, such as sign-in callbacks, cannot be wrapped.
   assert.equal(getNotificationOpenUrl('opentubex://notification?url=opentubex%3A%2F%2Fsync-callback'), null)
+})
+
+test('RSS feed item notifications open the item\'s media page, for plain web links only', () => {
+  const target = { kind: 'feed-item', path: '/external-media', query: { url: 'http://example.com/episode.mp3?id=1' } }
+  // Android announces them like uploads, by their link
+  assert.deepEqual(getUploadTarget('rss', 'http://example.com/episode.mp3?id=1'), target)
+  assert.deepEqual(getNotificationOpenFeedItem('opentubex://notification?feedItem=http%3A%2F%2Fexample.com%2Fepisode.mp3%3Fid%3D1'), target)
+  // and not as their link, which the app would open as is
+  assert.equal(getNotificationOpenUrl('opentubex://notification?feedItem=https%3A%2F%2Fexample.com%2Fepisode.mp3'), null)
+  for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'opentubex://notification?url=x', 'https://user:secret@example.com/a.mp3',
+    `https://example.com/${'a'.repeat(2048)}`, `https://example.com/${'é'.repeat(300)}`, undefined]) {
+    assert.equal(getFeedItemNotificationTarget(url), null, url)
+    assert.equal(getUploadTarget('rss', url), null, url)
+  }
+  // Reading the news of the longest links that qualify syncs, which caps the keys of dismissals
+  const longest = [1990, 2000].map(length => getFeedItemNotificationTarget(`https://example.com/${'a'.repeat(length)}`))
+  assert.equal(longest[1], null)
+  const key = getNotificationKey(longest[0])
+  assert.equal(key.length, 2048)
+  assert.deepEqual(normalizeNotificationDismissals({ dismissals: [{ key, at: 1 }] }).dismissals, [{ key, at: 1 }])
+  assert.equal(getNotificationOpenFeedItem('opentubex://notification?feedItem=file%3A%2F%2F%2Fetc%2Fpasswd'), null)
+  // Opening the item sees its news, but not that of other items or Twitch streams
+  const entry = { ...target, id: '1', title: 'New episode', body: 'Episode', createdAt: 1, read: false }
+  assert.equal(isNotificationAboutRoute(entry, '/external-media', { url: 'http://example.com/episode.mp3?id=1' }), true)
+  assert.equal(isNotificationAboutRoute(entry, '/external-media', { url: 'http://example.com/other.mp3' }), false)
+  assert.equal(isNotificationAboutRoute({ ...entry, kind: 'live' }, '/external-media', { url: 'http://example.com/episode.mp3?id=1' }), false)
 })
 
 test('the desktop history persists changes and reports each one', async () => {
@@ -370,7 +399,8 @@ test('dismissals match notifications about the same item on every device, except
   assert.equal(getNotificationKey({ kind: 'download-failed', path: '/downloads' }), null)
   assert.equal(getNotificationKey({ kind: 'sync-blocked', path: '/settings', query: { section: 'sync' } }), null)
   // Android leaves out notifications by the targets that synced dismissals name.
-  for (const target of [getUploadTarget('comment-reply', 'abcdefghijk/Ugxthread.reply'), getUploadTarget('twitch', 'some_login/123')]) {
+  for (const target of [getUploadTarget('comment-reply', 'abcdefghijk/Ugxthread.reply'), getUploadTarget('twitch', 'some_login/123'),
+    getUploadTarget('rss', 'https://example.com/feed?item=1&b=2')]) {
     assert.deepEqual(parseNotificationKey(getNotificationKey(target)), target)
   }
 })

@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
+  New episode from {feed}: 'Nýr þáttur frá {feed}'
+  New in {feed}: 'Nýtt í {feed}'
   Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} valinn | {count} valdir'
     Select Feed: Velja {feed}
     Rename Feed: Endurnefna {feed}
+    Notify About New Items: 'Láta vita af nýjum færslum frá {feed}'
+    Item Notifications On: 'Þú færð tilkynningar um nýjar færslur frá {feed} þegar RSS-straumarnir þínir uppfærast'
+    Item Notifications Off: 'Þú færð ekki lengur tilkynningar um nýjar færslur frá {feed}'
     Feed Name: Heiti straums
     Feeds Removed: '{count} straumur fjarlægður. | {count} straumar fjarlægðir.'
     Sort By:
@@ -3019,7 +3024,7 @@ Tooltips:
     Hide Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast og meðmælum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
   Subscription Settings:
     Pin Header While Scrolling: "Heldur flipum og hópum Áskriftasíðunnar efst á meðan þú skrunar. Í símum hverfa þeir þegar þú skrunar niður."
-    Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
+    Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar líka uppfærðar: YouTube-veitur hver á eftir annarri, RSS-veitur og aðrir vettvangar samtímis. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
     Show in New Content Feed: "Flipinn Nýtt og hlutinn Nýtt frá síðustu heimsókn á upphafssíðunni sýna aðeins merktar tegundir efnis."
     Fetch Feed on Startup: Þegar þetta er virkt sækir OpenTubeX áskriftarstreymið sjálfkrafa við ræsingu og þegar nýr gluggi er opnaður.
     Show New Content Feed: Sýnir flipann Nýtt með færslum í áskriftarstreymi sem voru ekki til staðar þegar það var síðast sótt.
