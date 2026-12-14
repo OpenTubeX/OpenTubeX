@@ -313,6 +313,7 @@
               v-else-if="activeView === 'synced'"
               v-slot="panel"
               v-model:prompt-open="syncedSessionPromptOpen"
+              v-model:selected-key="selectedSyncedSessionKey"
               :sessions="otherDeviceSessions"
               prompt-class="capacitorTabsPrompt"
               @opened="closeSwitcher"
@@ -646,6 +647,7 @@ const skipDialogTransition = ref(false)
 const activeView = ref('open')
 const promptId = useId()
 const syncedSessionPromptOpen = ref(false)
+const selectedSyncedSessionKey = ref(null)
 const triggerRef = useTemplateRef('triggerRef')
 const dialogRef = useTemplateRef('dialogRef')
 const openTabsScrollRef = useTemplateRef('openTabsScrollRef')

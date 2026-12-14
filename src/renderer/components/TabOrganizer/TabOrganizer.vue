@@ -434,6 +434,7 @@
                 v-if="showSyncedTabs && (normalizedQuery.length === 0 || visibleOtherDeviceSessions.length > 0)"
                 v-slot="panel"
                 v-model:prompt-open="syncedSessionPromptOpen"
+                v-model:selected-key="selectedSyncedSessionKey"
                 :sessions="visibleOtherDeviceSessions"
               >
                 <section class="syncedTabsSection">
@@ -686,6 +687,7 @@ const editingNameGroupId = ref(null)
 const editingGroupName = ref('')
 const editingIconGroupId = ref(null)
 const syncedSessionPromptOpen = ref(false)
+const selectedSyncedSessionKey = ref(null)
 const dialogRef = useTemplateRef('dialogRef')
 const searchRef = useTemplateRef('searchRef')
 const scrollRef = useTemplateRef('scrollRef')

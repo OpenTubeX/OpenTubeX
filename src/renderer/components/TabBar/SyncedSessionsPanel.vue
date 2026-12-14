@@ -69,11 +69,16 @@ const props = defineProps({
 })
 /** Whether a confirmation shows, which the organizer has to stay inert for */
 const promptOpen = defineModel('promptOpen', { type: Boolean, default: false })
+/**
+ * The chosen device's session, as `syncDeviceId:sessionId`. The organizer
+ * keeps it, since the panel goes away while a search hides every synced tab
+ * or the open tabs show instead.
+ */
+const selectedKey = defineModel('selectedKey', { type: String, default: null })
 
 const { t } = useI18n()
 const idPrefix = `synced-session-${useId().replaceAll(':', '')}`
 const panelId = `${idPrefix}-panel`
-const selectedKey = ref(null)
 const sessionToOpen = ref(null)
 const sessionToDelete = ref(null)
 const isOpeningSession = ref(false)
