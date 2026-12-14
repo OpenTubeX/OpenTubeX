@@ -11,11 +11,11 @@ const barSource = readFileSync(new URL('../../src/renderer/components/FtShakaVid
 /**
  * @param {boolean} music whether the video is detected as music
  * @param {boolean} controllerReady whether Shaka's rate controller already exists
- * @param {{ musicMode?: boolean, sabrReloadState?: object, queueInitialRate?: boolean }} [options]
+ * @param {{ musicMode?: boolean, playerHandoffState?: object, queueInitialRate?: boolean }} [options]
  */
-function fixture(music, controllerReady = false, { musicMode = false, sabrReloadState, queueInitialRate = true } = {}) {
+function fixture(music, controllerReady = false, { musicMode = false, playerHandoffState, queueInitialRate = true } = {}) {
   const video = { playbackRate: 1, defaultPlaybackRate: 1 }
-  const props = reactive({ currentPlaybackRate: 1, videoIsMusic: music, sabrReloadState })
+  const props = reactive({ currentPlaybackRate: 1, videoIsMusic: music, playerHandoffState })
   const hasLoaded = ref(false)
   const calls = []
   let context
@@ -107,7 +107,7 @@ test('a music default does not overwrite an explicit quick speed during loading'
 test('music mode starts unclassified videos at normal speed despite saved defaults or recovery state', () => {
   const { props, hasLoaded, api, video } = fixture(false, false, { musicMode: true, queueInitialRate: false })
   props.currentPlaybackRate = 2
-  props.sabrReloadState = { playbackRate: 2 }
+  props.playerHandoffState = { playbackRate: 2 }
   assert.equal(api.getInitialPlaybackRate(), 1)
   hasLoaded.value = true
   api.restorePendingPlaybackRate()
@@ -125,7 +125,7 @@ test('music mode preserves a manual speed selected while loading', async () => {
 })
 
 test('a speed restored after SABR recovery does not overwrite a newer selection', async () => {
-  const { api, select, selected } = fixture(false, false, { sabrReloadState: { playbackRate: 1.25 } })
+  const { api, select, selected } = fixture(false, false, { playerHandoffState: { playbackRate: 1.25 } })
   assert.equal(api.getPlaybackRateToRestore(), 1.25, 'SABR recovery queues its speed as a user choice')
   select(1.5)
   await nextTick()

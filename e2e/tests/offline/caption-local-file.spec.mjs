@@ -244,7 +244,7 @@ test.describe('local subtitle files', () => {
 
       // Recovering playback with a new player
       await watchView.evaluate((view) => {
-        view.setPlayerReloadState(view.$refs.player.getSabrReloadState())
+        view.setPlayerHandoffState(view.$refs.player.getPlayerHandoffState())
         view.playerLoadGeneration++
       })
       await expect.poll(() => oldVideo.evaluate(element => element.isConnected)).toBe(false)

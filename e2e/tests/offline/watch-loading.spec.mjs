@@ -691,7 +691,7 @@ test.describe('local player request concurrency', () => {
     await expect.poll(() => mediaRequests.includes('1')).toBe(true)
     await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
     expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw'])
-    expect(await watch.evaluate(view => view.streamErrorReloadAttemptedForCurrentVideo)).toBe(false)
+    expect(await watch.evaluate(view => view.playbackRecovery.streamErrorReload.available)).toBe(true)
     // Unlike after expired streams, the WEB legacy formats are still valid
     expect(await watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
     // Later videos keep using the visionOS streams
@@ -726,7 +726,7 @@ test.describe('local player request concurrency', () => {
     await expect.poll(() => video.evaluate(element => element.paused && element.readyState >= 2)).toBe(true)
     expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw'])
     expect(await watch.evaluate(view => view.activeFormat)).toBe('dash')
-    expect(await watch.evaluate(view => view.streamErrorReloadAttemptedForCurrentVideo)).toBe(false)
+    expect(await watch.evaluate(view => view.playbackRecovery.streamErrorReload.available)).toBe(true)
     expect(await watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
     expect(await page.evaluate(() => sessionStorage.getItem('visionOsStreamsFallback'))).toBeNull()
   })
@@ -749,7 +749,7 @@ test.describe('local player request concurrency', () => {
     // and plays the WEB streams, whose mock only has the progressive format
     await expect.poll(() => visionOsRequests.length).toBe(3)
     await expect.poll(() => watch.evaluate(view => !view.isLoading && view.refreshVisionOsStreams === null)).toBe(true)
-    expect(await watch.evaluate(view => view.streamErrorReloadAttemptedForCurrentVideo)).toBe(true)
+    expect(await watch.evaluate(view => view.playbackRecovery.streamErrorReload.available)).toBe(false)
     await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
   })
 
@@ -1187,7 +1187,7 @@ test.describe('local player request concurrency', () => {
       expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw'])
       // The new source loads the captions again, from their fresh URL
       await expect.poll(() => captionRequests.at(-1)).toBe('1 srt')
-      expect(await watch.evaluate(view => view.streamErrorReloadAttemptedForCurrentVideo)).toBe(false)
+      expect(await watch.evaluate(view => view.playbackRecovery.streamErrorReload.available)).toBe(true)
       expect(await watch.evaluate(view => view.legacyFormatAvailable)).toBe(false)
     })
   })

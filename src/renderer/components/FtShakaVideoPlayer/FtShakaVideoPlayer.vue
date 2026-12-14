@@ -2605,7 +2605,7 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  sabrReloadState: {
+  playerHandoffState: {
     type: Object,
     default: null
   },
@@ -3475,7 +3475,7 @@ const captionSources = new WeakMap()
  * Subtitle files the user loaded for this video, added again whenever the player reloads it.
  * @type {import('vue').ShallowRef<{ url: string, label: string, language: string, mimeType: string }[]>}
  */
-const localCaptions = shallowRef(props.sabrReloadState?.localCaptions ?? [])
+const localCaptions = shallowRef(props.playerHandoffState?.localCaptions ?? [])
 
 function findMatchingTextTrack(textTracks, caption) {
   if (!caption) {
@@ -3569,7 +3569,7 @@ function getSavedChannelSubtitlesState() {
 }
 
 /** @type {number|null} */
-let restoreCaptionIndex = props.sabrReloadState?.captionIndex ?? null
+let restoreCaptionIndex = props.playerHandoffState?.captionIndex ?? null
 // An auto-translation picked in the menu, which isn't in props.captions and has to be added again
 let restoreCaptionTranslation = null
 
@@ -3853,7 +3853,7 @@ const captionStyle = computed(() => getCaptionStyle(captionSettings.value))
 const captionsUseAppFont = computed(() => captionSettings.value.fontFamily === 'DEFAULT')
 const secondaryCaptionPosition = computed(() => getSecondaryCaptionPosition(captionSettings.value.positionArea))
 // Timing belongs to the current video, rather than the saved appearance settings.
-let captionTimingOffset = props.sabrReloadState?.captionTimingOffset ?? 0
+let captionTimingOffset = props.playerHandoffState?.captionTimingOffset ?? 0
 
 const twitchLiveRewind = useTwitchLiveRewind({
   getControls: () => ui?.getControls() ?? null,
@@ -3999,8 +3999,8 @@ const unlimitedVideoQuality = computed(() => {
  * The metered network limit leaves their choice alone until the network changes.
  * A reload keeps it, unless the network became metered again in the meantime.
  */
-const meteredQualityLimitOverridden = ref(props.sabrReloadState?.meteredQualityLimitOverridden === true &&
-  props.sabrReloadState.meteredConnection === getMeteredConnection())
+const meteredQualityLimitOverridden = ref(props.playerHandoffState?.meteredQualityLimitOverridden === true &&
+  props.playerHandoffState.meteredConnection === getMeteredConnection())
 
 /** @type {import('vue').ComputedRef<number>} */
 const preferredVideoQuality = computed(() => {
@@ -5314,15 +5314,15 @@ function syncRepeatStatsMode() {
 
 watch([abRepeatStart, abRepeatEnd, abRepeatEnabled, isLive], syncRepeatStatsMode)
 onMounted(() => {
-  if (typeof props.sabrReloadState?.loopEnabled === 'boolean') {
-    video.value.loop = props.sabrReloadState.loopEnabled
+  if (typeof props.playerHandoffState?.loopEnabled === 'boolean') {
+    video.value.loop = props.playerHandoffState.loopEnabled
   }
-  const restoredAbRepeat = props.sabrReloadState?.abRepeat
+  const restoredAbRepeat = props.playerHandoffState?.abRepeat
   abRepeatStart.value = Number.isFinite(restoredAbRepeat?.start) ? restoredAbRepeat.start : null
   abRepeatEnd.value = Number.isFinite(restoredAbRepeat?.end) ? restoredAbRepeat.end : null
   abRepeatEnabled.value = restoredAbRepeat?.enabled === true
   repeatStatsTracker = createRepeatStatsTracker(video.value, stats => Object.assign(repeatStats, stats))
-  repeatStatsTracker.restore(props.sabrReloadState?.repeatStats)
+  repeatStatsTracker.restore(props.playerHandoffState?.repeatStats)
   repeatStatsLoopObserver = new MutationObserver(syncRepeatStatsMode)
   repeatStatsLoopObserver.observe(video.value, { attributes: true, attributeFilter: ['loop'] })
   syncRepeatStatsMode()
@@ -9072,11 +9072,11 @@ function ensureSabrStream() {
       suspendedShortsSabrReload = { reloadPlaybackContext, mediaWithheld }
       return
     }
-    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext, mediaWithheld })
+    emit('player-reload-requested', { ...getPlayerHandoffState(), reloadPlaybackContext, mediaWithheld })
   })
   sabrStream.onAttestationFailed(() => {
     // A suspended Short meets the withheld media once it plays again
-    if (!shortsNavigationSuspended.value) emit('sabr-attestation-failed', getSabrReloadState())
+    if (!shortsNavigationSuspended.value) emit('sabr-attestation-failed', getPlayerHandoffState())
   })
 }
 
@@ -14328,7 +14328,7 @@ onActivated(() => {
     suspendedShortsSabrReload = null
     // An error from the aborted transport is part of this same recovery.
     suspendedShortsError = null
-    emit('player-reload-requested', { ...getSabrReloadState(), ...reloadContext, wasPlaying: resume })
+    emit('player-reload-requested', { ...getPlayerHandoffState(), ...reloadContext, wasPlaying: resume })
     return
   }
   // Fullscreen may have ended while suspended, so restore the bars and docks first.
@@ -14503,7 +14503,8 @@ function getSabrUrl() {
   return sabrStream?.getUrl() ?? null
 }
 
-function getSabrReloadState() {
+/** The player's state for the player that replaces it after a reload or engine switch */
+function getPlayerHandoffState() {
   // A failed initial load has not emitted playing yet. Preserve its pending
   // autoplay through recovery unless the user canceled it.
   const pendingAutoplay = video.value?.autoplay === true &&
@@ -14691,7 +14692,7 @@ defineExpose({
   isRepeating,
   getCurrentPlaybackRate,
   setCurrentTime,
-  getSabrReloadState,
+  getPlayerHandoffState,
   getSabrUrl,
   deferErrorUntilActivated,
   getActiveCaption,

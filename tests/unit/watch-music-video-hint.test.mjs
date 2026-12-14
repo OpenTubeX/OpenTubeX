@@ -24,7 +24,7 @@ test('starts music videos at normal speed', () => {
     musicMode: false,
     channelId: 'channel',
     isMusicVideo: true,
-    sabrReloadState: null,
+    playerHandoffState: null,
     $store: { getters: { getDefaultPlayback: 2, getChannelPlaybackSpeeds: '{"channel":2.5}', getEnableChannelSettings: true } },
   }
   initializePlaybackRate.call(watch)

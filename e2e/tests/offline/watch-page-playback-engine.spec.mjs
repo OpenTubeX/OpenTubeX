@@ -951,7 +951,7 @@ test.describe('watch page', () => {
     const watchView = await watchViewHandle(page)
     await watchView.evaluate(async (view) => {
       view.ipBlockDetectedInCurrentChain = true
-      view.playbackEngineFallbackAttemptedForCurrentVideo = true
+      view.playbackRecovery.engineFallback.tryConsume()
       view.playbackEngineFallbackTarget = 'yt-dlp'
       view.runIpBlockRecoveryScriptAndReload = async () => false
       await view.applyYtDlpPlaybackSource(view.videoLoadGeneration, view.videoId)
@@ -960,7 +960,7 @@ test.describe('watch page', () => {
     await expect.poll(() => app.electronApp.evaluate(() => globalThis.__ytDlpIpBlockFallbackCalls)).toBe(2)
     expect(await watchView.evaluate((view) => ({
       ipBlockDetected: view.ipBlockDetectedInCurrentChain,
-      fallbackAttempted: view.playbackEngineFallbackAttemptedForCurrentVideo,
+      fallbackAttempted: !view.playbackRecovery.engineFallback.available,
       fallbackTarget: view.playbackEngineFallbackTarget
     }))).toEqual({
       ipBlockDetected: true,
