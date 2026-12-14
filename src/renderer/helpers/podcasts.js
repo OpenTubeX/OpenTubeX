@@ -27,7 +27,7 @@ export function parsePodcastDuration(text) {
   const parts = text.trim().split(':')
   if (parts.length > 3 || !parts.every(part => /^\d+(?:\.\d+)?$/.test(part))) return undefined
   const seconds = Math.round(parts.reduce((total, part) => total * 60 + Number(part), 0))
-  return seconds > 0 ? seconds : undefined
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : undefined
 }
 
 /**

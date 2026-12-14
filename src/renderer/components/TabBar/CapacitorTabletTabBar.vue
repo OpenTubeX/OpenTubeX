@@ -51,24 +51,10 @@
               v-if="tab.isLoading || (showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab)))"
               class="capacitorTabletTabIcon"
             >
-              <span
-                v-if="tab.isLoading"
-                class="tabLoadingDot"
-                aria-hidden="true"
-              />
-              <FtRetryImage
-                v-else-if="getTabAvatarUrl(tab)"
-                :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
-                :src="getTabAvatarUrl(tab)"
-                class="capacitorTabletTabAvatar"
-                alt=""
-                draggable="false"
-                loading="lazy"
-              />
-              <FtIcon
-                v-else-if="getTabPageIcon(tab)"
-                :icon="getTabPageIcon(tab)"
-                aria-hidden="true"
+              <TabIcon
+                :tab="tab"
+                :loading="tab.isLoading"
+                lazy
               />
             </span>
             <FtIcon
@@ -178,6 +164,7 @@
       :aria-description="t('Tab Organizer.Recently Closed Hint')"
       :title="t('KeyboardShortcutPrompt.Reopen Closed Tab')"
       @pointerdown="reopenHold.start"
+      @pointermove="reopenHold.move"
       @pointerup="reopenHold.cancel"
       @pointercancel="reopenHold.cancel"
       @pointerleave="reopenHold.cancel"
@@ -229,13 +216,13 @@ import { fixedTabWidthStyle } from '../../constants/tabWidth'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
 import store from '../../store/index'
 import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
-import FtRetryImage from '../FtRetryImage.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import CapacitorTabSelectionControls from './CapacitorTabSelectionControls.vue'
 import CapacitorTabActionsMenu from './CapacitorTabActionsMenu.vue'
 import CapacitorClosedTabsMenu from './CapacitorClosedTabsMenu.vue'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { useHoldAction } from './useHoldAction'
+import TabIcon from './TabIcon.vue'
 import { useCapacitorTabActions } from './useCapacitorTabActions'
 import { useTabletTabReorder } from './useTabletTabReorder'
 
@@ -429,5 +416,3 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped src="./CapacitorTabletTabBar.css" />
-
-<style scoped src="./TabLoadingDot.css" />

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 const source = await readFile(new URL('../../src/renderer/composables/useScrollClamp.js', import.meta.url), 'utf8')
-const watcherSource = source.slice(source.indexOf('watch([scroller, content]'), source.indexOf('onBeforeUnmount(()'))
+const watcherSource = source.slice(source.indexOf('watch([() => toValue(scroller), () => toValue(content)]'), source.indexOf('onBeforeUnmount(()'))
 
 test('a superseded scroll-clamp watcher cannot install a stale observer', async () => {
   let watcher
@@ -14,19 +14,17 @@ test('a superseded scroll-clamp watcher cannot install a stale observer', async 
     observe() {}
     disconnect() {}
   }
-  new Function('watch', 'scroller', 'content', 'nextTick', 'ResizeObserver', 'clamp', `let observer\n${watcherSource}`)(
-    (_refs, callback) => { watcher = callback },
-    { value: {} },
-    { value: {} },
+  new Function('watch', 'nextTick', 'ResizeObserver', 'clamp', `let observer\n${watcherSource}`)(
+    (_source, callback) => { watcher = callback },
     () => new Promise(resolve => updates.push(resolve)),
     ResizeObserver,
     () => {}
   )
 
   let cleanup
-  const stale = watcher(null, null, callback => { cleanup = callback })
+  const stale = watcher([{}, {}], null, callback => { cleanup = callback })
   cleanup()
-  const current = watcher(null, null, () => {})
+  const current = watcher([{}, {}], null, () => {})
   updates.shift()()
   await stale
   assert.equal(observers.length, 0)

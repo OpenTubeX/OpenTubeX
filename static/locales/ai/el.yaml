@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Να διαγραφεί αυτή η λίστα αναπαραγωγής εδώ και στο YouTube; Αυτό δεν μπορεί να αναιρεθεί."
   CreatePlaylistPrompt:
     Create on YouTube: "Δημιουργία και στο YouTube"
+  YouTube Playlists Only Take YouTube Videos: Οι λίστες αναπαραγωγής του YouTube δέχονται μόνο βίντεο του YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: Η {playlistName} είναι λίστα αναπαραγωγής του YouTube και δέχεται μόνο βίντεο του YouTube
 History:
   From Date: 'Από'
   To Date: 'Έως'
@@ -2675,6 +2677,7 @@ Share:
   Share Link: "Κοινοποίηση συνδέσμου"
   Share failed: "Δεν ήταν δυνατή η κοινοποίηση του συνδέσμου"
   Timestamp Link Copied: Ο σύνδεσμος χρονικής ένδειξης αντιγράφηκε στο πρόχειρο
+  No Media Link: Το κοινόχρηστο κείμενο δεν περιέχει σύνδεσμο προς βίντεο ή επεισόδιο που μπορεί να αποθηκευτεί.
 Context Menu:
   Opened in a Background Tab: "Άνοιξε σε καρτέλα στο παρασκήνιο"
   Open in a Background Tab: "Άνοιγμα σε καρτέλα στο παρασκήνιο"

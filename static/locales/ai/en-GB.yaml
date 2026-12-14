@@ -411,6 +411,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Delete this playlist here and on YouTube? This cannot be undone."
   CreatePlaylistPrompt:
     Create on YouTube: "Also create on YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube playlists only take YouTube videos
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is a YouTube playlist, which only takes YouTube videos"
 History:
   From Date: 'From'
   To Date: 'To'
@@ -2536,6 +2538,7 @@ Share:
   Share Link: "Share Link"
   Share failed: "Could not share the link"
   Timestamp Link Copied: Timestamp link copied to clipboard
+  No Media Link: The shared text does not contain a link to a video or episode that can be saved.
 Context Menu:
   Opened in a Background Tab: "Opened in a background tab"
   Open in a Background Tab: "Open in a Background Tab"

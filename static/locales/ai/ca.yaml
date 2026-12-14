@@ -557,6 +557,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'S''està comprovant si hi ha vídeos no disponibles a {playlistName} ({checked}/{total})'
   Synced with YouTube: "Sincronitzada amb YouTube"
   Delete YouTube Playlist Confirmation: "Vols suprimir aquesta llista de reproducció aquí i a YouTube? Aquesta acció no es pot desfer."
+  YouTube Playlists Only Take YouTube Videos: Les llistes de reproducció de YouTube només accepten vídeos de YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} és una llista de reproducció de YouTube, que només accepta vídeos de YouTube"
 History:
   From Date: 'Des de'
   To Date: 'Fins a'
@@ -3181,6 +3183,7 @@ Share:
   Share Channel: Comparteix el canal
   YouTube Channel URL copied to clipboard: S'ha copiat al porta-retalls l'URL del canal de YouTube
   Timestamp Link Copied: S'ha copiat al porta-retalls l'enllaç amb la marca de temps
+  No Media Link: El text compartit no conté cap enllaç a un vídeo o episodi que es pugui desar.
 Clipboard:
   Copy failed: No s'ha pogut copiar al porta-retalls
   Cannot access clipboard without a secure connection: No es pot accedir al porta-retalls sense una connexió segura

@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "この再生リストをここと YouTube の両方から削除しますか？この操作は元に戻せません。"
   CreatePlaylistPrompt:
     Create on YouTube: "YouTube にも作成する"
+  YouTube Playlists Only Take YouTube Videos: YouTube の再生リストには YouTube の動画のみ保存できます
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} は YouTube の再生リストのため、YouTube の動画のみ保存できます"
 History:
   From Date: '開始日'
   To Date: '終了日'
@@ -2659,6 +2661,7 @@ Share:
   Share Link: "リンクを共有"
   Share failed: "リンクを共有できませんでした"
   Timestamp Link Copied: 再生時刻付きリンクをクリップボードにコピーしました
+  No Media Link: 共有されたテキストに、保存できる動画やエピソードへのリンクが含まれていません。
 Context Menu:
   Opened in a Background Tab: "バックグラウンドのタブで開きました"
   Open in a Background Tab: "バックグラウンドのタブで開く"

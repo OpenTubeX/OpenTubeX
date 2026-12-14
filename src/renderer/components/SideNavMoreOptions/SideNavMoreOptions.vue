@@ -159,7 +159,7 @@ import NavLabel from '../SideNav/NavLabel.vue'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePointerHold } from '../../composables/usePointerHold'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 
 const props = defineProps({
@@ -195,16 +195,7 @@ const { cancel: cancelSubscriptionsHold, onPointerDown: startSubscriptionsHold }
 const promptId = useId()
 const bottomSheetRef = useTemplateRef('bottomSheetRef')
 const sheetRef = computed(() => bottomSheetRef.value?.sheet ?? null)
-const scrollRef = useTemplateRef('scrollRef')
-const contentRef = useTemplateRef('contentRef')
-watch(contentRef, (content, _, onCleanup) => {
-  if (!content) return
-  const scroller = scrollRef.value
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  observer.observe(content)
-  observer.observe(scroller)
-  onCleanup(() => observer.disconnect())
-})
+useScrollClamp(useTemplateRef('scrollRef'), useTemplateRef('contentRef'))
 let locked = false
 let previousFocus = null
 watch(openMoreOptions, async (open) => {

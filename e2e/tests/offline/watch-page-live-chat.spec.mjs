@@ -564,7 +564,7 @@ test.describe('watch page', () => {
     // real wheel scroll. A separate step lets the pending scroll event from the
     // jump to the bottom run in between and re-enable live-edge following.
     await liveChatComments.evaluate((element) => {
-      element.dispatchEvent(new WheelEvent('wheel'))
+      element.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }))
       const anchor = Array.from(element.querySelectorAll('.comment'))
         .find(comment => comment.querySelector('.chatMessage')?.textContent === 'Mock live chat message 30')
       element.scrollTop = anchor.offsetTop

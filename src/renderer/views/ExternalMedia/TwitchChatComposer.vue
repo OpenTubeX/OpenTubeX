@@ -60,9 +60,9 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { ref, useTemplateRef, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -462,16 +462,7 @@ watch(() => props.emotes, () => {
 })
 
 // Content that gets shorter, such as after deleting or sending, leaves no offset past its end.
-/** @type {ResizeObserver | null} */
-let resizeObserver = null
-onMounted(() => {
-  resizeObserver = new ResizeObserver(() => {
-    if (scroller.value && editor.value) clampOverlayScrollTop(scroller.value, editor.value)
-  })
-  resizeObserver.observe(editor.value)
-  resizeObserver.observe(scroller.value)
-})
-onBeforeUnmount(() => resizeObserver?.disconnect())
+useScrollClamp(scroller, editor)
 
 function send() {
   const text = readText()

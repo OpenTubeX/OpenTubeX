@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Deze afspeellijst hier en op YouTube verwijderen? Dit kan niet ongedaan worden gemaakt."
   CreatePlaylistPrompt:
     Create on YouTube: "Ook op YouTube aanmaken"
+  YouTube Playlists Only Take YouTube Videos: YouTube-afspeellijsten nemen alleen YouTube-video's op
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is een YouTube-afspeellijst, die alleen YouTube-video's opneemt"
 History:
   From Date: 'Van'
   To Date: 'Tot'
@@ -2726,6 +2728,7 @@ Share:
   Share Link: "Link delen"
   Share failed: "Kan de link niet delen"
   Timestamp Link Copied: Link met tijdsaanduiding naar klembord gekopieerd
+  No Media Link: De gedeelde tekst bevat geen link naar een video of aflevering die kan worden opgeslagen.
 Context Menu:
   Opened in a Background Tab: "Geopend in een tabblad op de achtergrond"
   Open in a Background Tab: "Openen in een tabblad op de achtergrond"

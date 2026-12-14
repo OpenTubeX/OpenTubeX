@@ -445,6 +445,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "¿Eliminar esta lista de reproducción aquí y en YouTube? Esto no se puede deshacer."
   CreatePlaylistPrompt:
     Create on YouTube: "Crear también en YouTube"
+  YouTube Playlists Only Take YouTube Videos: Las listas de reproducción de YouTube solo admiten videos de YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} es una lista de reproducción de YouTube, que solo admite videos de YouTube"
 History:
   From Date: 'Desde'
   To Date: 'Hasta'
@@ -3002,6 +3004,7 @@ Share:
   Share Post: Compartir Publicación
   Share Channel: Compartir el canal
   Timestamp Link Copied: Enlace con marca de tiempo copiado al portapapeles
+  No Media Link: El texto compartido no contiene un enlace a un video o episodio que se pueda guardar.
 Clipboard:
   Copy failed: Error al copiar al portapapeles
   Cannot access clipboard without a secure connection: No se puede acceder al portapapeles sin una conexión segura

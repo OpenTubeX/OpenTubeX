@@ -72,22 +72,11 @@
           </span>
         </span>
         <span class="tabSwitcherTitle">
-          <FtRetryImage
-            v-if="showTabIcons && getUsableTabSwitcherAvatarUrl(tab)"
-            :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
-            :src="getUsableTabSwitcherAvatarUrl(tab)"
-            class="tabSwitcherTitleAvatar"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-            @error="handleTabSwitcherAvatarError(tab)"
-          />
-          <FtIcon
-            v-else-if="showTabIcons && getTabPageIcon(tab)"
-            :icon="getTabPageIcon(tab)"
-            class="tabSwitcherTitleIcon"
-            aria-hidden="true"
+          <TabIcon
+            v-if="showTabIcons"
+            :tab="tab"
+            :fallback-icon="null"
+            lazy
           />
           <span class="tabSwitcherTitleText">
             {{ tab.title }}
@@ -108,6 +97,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtRetryImage from '../FtRetryImage.vue'
+import TabIcon from './TabIcon.vue'
 import store from '../../store/index'
 import { getTabAccentColor } from '../../constants/tabColors'
 import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'

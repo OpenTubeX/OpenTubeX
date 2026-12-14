@@ -8,6 +8,8 @@ const calls = []
 let playlists = []
 let settings = {}
 let loadMetadata = async () => video
+const episode = { videoId: 'https://podcast.example.test/episodes/1.mp3', title: 'Episode 1', author: 'Example podcast', authorId: '', lengthSeconds: 600, published: 100, type: 'video' }
+let loadMediaEntry = async () => episode
 let download = async () => ({ result: { id: 1 }, options: {} })
 let nativeDownloads = []
 let profiles = []
@@ -56,6 +58,7 @@ const [{ runShareAction, shareActionScope }] = await importWithStubs([sourceUrl(
   // As in the hidden renderer, whose store has no downloads
   [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: true },
   [sourceUrl('src/renderer/helpers/ytDlp.js')]: { ytDlp: { ytDlpListDownloads: async () => nativeDownloads } },
+  [sourceUrl('src/renderer/helpers/sharedMediaEntry.js')]: { loadSharedMediaEntry: (...args) => loadMediaEntry(...args) },
 })
 
 const signal = new AbortController().signal
@@ -97,8 +100,9 @@ test('shared links without a video and unavailable videos save nothing', async (
   playlists = [favorites, watchLater]
   calls.length = 0
   for (const text of ['Just a title', 'https://www.youtube.com/@channel', 'https://youtu.be/short']) {
-    assert.deepEqual(await runShareAction('favorites', text, signal), { ok: false, message: 'Share.No YouTube Video' })
+    assert.deepEqual(await runShareAction('favorites', text, signal), { ok: false, message: 'Share.No Media Link' })
   }
+  assert.deepEqual(await runShareAction('download', 'Just a title', signal), { ok: false, message: 'Share.No YouTube Video' })
   const error = console.error
   console.error = () => {}
   loadMetadata = async () => { throw new Error('Unavailable') }
@@ -109,6 +113,36 @@ test('shared links without a video and unavailable videos save nothing', async (
     loadMetadata = async () => video
   }
   assert.deepEqual(calls, [])
+})
+
+test('shared podcast episodes are saved and queued, but not in playlists synced with YouTube', async () => {
+  const synced = { _id: 'synced', playlistName: 'Synced', youTube: { playlistId: 'WL', accountKey: 'key' }, videos: [] }
+  playlists = [favorites, watchLater, synced]
+  settings = { sharePlaylistId: 'synced' }
+  calls.length = 0
+  const text = `Listen to this\n${episode.videoId}`
+  assert.equal((await runShareAction('favorites', text, signal)).ok, true)
+  assert.equal((await runShareAction('queue', text, signal)).ok, true)
+  assert.deepEqual(await runShareAction('playlist', text, signal), {
+    ok: false,
+    message: 'User Playlists.Only YouTube Videos Can Be Saved In {playlistName} {"playlistName":"Synced"}',
+  })
+  assert.deepEqual(calls, [
+    ['addVideo', { _id: 'favorites', videoData: episode }],
+    ['addVideoToWatchQueue', { video: { ...episode, route: { path: '/external-media', query: { url: episode.videoId } } } }],
+  ])
+  // An action interrupted while the entry loads stays queued.
+  calls.length = 0
+  await assert.rejects(runShareAction('favorites', text, AbortSignal.abort()), { name: 'AbortError' })
+  assert.deepEqual(calls, [])
+  // Live streams play from their channel's address, so nothing saves them.
+  loadMediaEntry = async () => null
+  try {
+    assert.deepEqual(await runShareAction('favorites', text, signal), { ok: false, message: 'Share.No Media Link' })
+  } finally {
+    loadMediaEntry = async () => episode
+  }
+  settings = {}
 })
 
 test('shared videos are queued and downloaded with the last used template without asking', async () => {

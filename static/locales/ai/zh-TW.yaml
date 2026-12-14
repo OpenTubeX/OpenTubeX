@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: '正在從 {playlistName} 載入影片'
     Adding missing videos to {playlistName}: '正在將缺少的影片加入 {playlistName}'
     Checking {playlistName} for unavailable videos: '正在檢查 {playlistName} 中無法使用的影片 ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube 播放清單只能儲存 YouTube 影片
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放清單，只能儲存 YouTube 影片"
 History:
   From Date: '開始日期'
   To Date: '結束日期'
@@ -2662,6 +2664,7 @@ Share:
   Share Link: "分享連結"
   Share failed: "無法分享連結"
   Timestamp Link Copied: 已將時間戳記連結複製到剪貼簿
+  No Media Link: 分享的文字中沒有可儲存的影片或單集連結。
 Context Menu:
   Opened in a Background Tab: "已在背景分頁中開啟"
   Open in a Background Tab: "在背景分頁中開啟"

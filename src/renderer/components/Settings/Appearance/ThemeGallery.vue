@@ -258,7 +258,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
@@ -281,7 +281,8 @@ import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEE
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES } from '../../../../signalTheme.js'
 import { colors } from '../../../helpers/colors'
 import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
 import { useSystemDarkMode } from '../../../composables/useSystemDarkMode'
@@ -453,26 +454,19 @@ function resetThemeSettings() {
   }
 }
 
-let resizeObserver
+const subpageScroller = () => contentRef.value?.closest('.settingsSubpageScroll')
+useScrollClamp(subpageScroller, contentRef, {
+  // Hidden under theme discovery or the theme editor, which use the same viewport.
+  enabled: () => contentRef.value?.getClientRects().length > 0
+})
 watch(open, async (isOpen) => {
-  resizeObserver?.disconnect()
   if (!isOpen) return
   // Start with the theme the app currently shows.
   if (mode.value === 'system') editing.value = systemDark.value ? 'dark' : 'light'
   await nextTick()
-  const content = contentRef.value
-  if (!content) return
-  const scroller = content.closest('.settingsSubpageScroll')
-  restoreOverlayScrollTop(scroller, 0)
-  resizeObserver = new ResizeObserver(() => {
-    // Hidden under theme discovery or the theme editor, which use the same viewport.
-    if (content.getClientRects().length > 0) clampOverlayScrollTop(scroller, content)
-  })
-  resizeObserver.observe(content)
-  resizeObserver.observe(scroller)
+  const scroller = subpageScroller()
+  if (scroller) restoreOverlayScrollTop(scroller, 0)
 })
-
-onBeforeUnmount(() => resizeObserver?.disconnect())
 </script>
 
 <style scoped src="./themeSelectRow.css" />

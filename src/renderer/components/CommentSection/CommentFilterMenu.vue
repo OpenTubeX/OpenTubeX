@@ -150,12 +150,12 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
 
 import FtRetryImage from '../FtRetryImage.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 
 const props = defineProps({
   open: {
@@ -213,19 +213,7 @@ const emit = defineEmits([
 ])
 
 // Short phone layouts scroll the filters; keep the offset valid when the sheet grows
-const menuResizeObserver = new ResizeObserver(() => {
-  if (phoneLayout.value) clampOverlayScrollTop(menu.value, menuContent.value)
-})
-
-watch(menu, (element) => {
-  menuResizeObserver.disconnect()
-  if (element) {
-    menuResizeObserver.observe(element)
-    menuResizeObserver.observe(menuContent.value)
-  }
-})
-
-onBeforeUnmount(() => menuResizeObserver.disconnect())
+useScrollClamp(menu, menuContent, { enabled: phoneLayout })
 
 watch(() => props.open, (open) => {
   if (open) {

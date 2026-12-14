@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "هل تريد حذف قائمة التشغيل هذه هنا وعلى YouTube؟ لا يمكن التراجع عن هذا الإجراء."
   CreatePlaylistPrompt:
     Create on YouTube: "إنشاؤها على YouTube أيضًا"
+  YouTube Playlists Only Take YouTube Videos: قوائم تشغيل YouTube تقبل فيديوهات YouTube فقط
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} قائمة تشغيل على YouTube تقبل فيديوهات YouTube فقط"
 History:
   From Date: 'من'
   To Date: 'إلى'
@@ -2711,6 +2713,7 @@ Share:
   Share Link: "مشاركة الرابط"
   Share failed: "تعذرت مشاركة الرابط"
   Timestamp Link Copied: تم نسخ رابط الطابع الزمني إلى الحافظة
+  No Media Link: لا يحتوي النص المشترك على رابط لفيديو أو حلقة يمكن حفظها.
 Context Menu:
   Opened in a Background Tab: "تم الفتح في علامة تبويب في الخلفية"
   Open in a Background Tab: "فتح في علامة تبويب في الخلفية"

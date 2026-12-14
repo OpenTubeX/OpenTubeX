@@ -298,14 +298,14 @@
 </template>
 
 <script setup>
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SponsorBlockSegmentEditor from './SponsorBlockSegmentEditor.vue'
 import { isSponsorBlockFullVideoSegment } from '../../helpers/player/sponsorBlockFullVideo'
 import { SPONSORBLOCK_SUBMISSION_CATEGORIES } from '../../helpers/player/sponsorBlockCategories'
 import { formatNumber } from '../../helpers/utils'
 import { formatWholeMinutes } from '../../helpers/digitalWellbeing'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 
 const props = defineProps({
   autoSkipDisabled: Boolean,
@@ -341,29 +341,9 @@ const selectedUuid = ref(null)
 const editingUuid = ref(null)
 const { t } = useI18n()
 const phonePanelHeader = inject('phonePanelHeader', null)
-const contentScroller = useTemplateRef('contentScroller')
-const contentEnd = useTemplateRef('contentEnd')
-let clampFrame = null
-let contentResizeObserver = null
-
-function scheduleScrollClamp() {
-  nextTick(() => {
-    clampFrame ??= requestAnimationFrame(() => {
-      clampFrame = null
-      if (contentScroller.value && contentEnd.value) {
-        clampOverlayScrollTop(contentScroller.value, contentEnd.value)
-      }
-    })
-  })
-}
-
-onMounted(() => {
-  scheduleScrollClamp()
-  if (contentScroller.value) {
-    contentResizeObserver = new ResizeObserver(scheduleScrollClamp)
-    contentResizeObserver.observe(contentScroller.value)
-  }
-})
+// The sections above the footer have no shared wrapper, so their changes
+// schedule a clamp themselves.
+const scheduleScrollClamp = useScrollClamp(useTemplateRef('contentScroller'), useTemplateRef('contentEnd'))
 
 watch(
   () => [
@@ -379,14 +359,6 @@ watch(
   ],
   scheduleScrollClamp
 )
-
-onBeforeUnmount(() => {
-  contentResizeObserver?.disconnect()
-  contentResizeObserver = null
-  if (clampFrame !== null) {
-    cancelAnimationFrame(clampFrame)
-  }
-})
 
 function formatMinutesSaved(minutes) {
   const safeMinutes = Number.isFinite(minutes) ? Math.max(minutes, 0) : 0

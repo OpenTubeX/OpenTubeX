@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Načítavajú sa videá z {playlistName}'
     Adding missing videos to {playlistName}: 'Pridávajú sa chýbajúce videá do {playlistName}'
     Checking {playlistName} for unavailable videos: 'Kontrolujú sa nedostupné videá v {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Playlisty YouTube prijímajú iba videá z YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, ktorý prijíma iba videá z YouTube"
 History:
   From Date: 'Od'
   To Date: 'Do'
@@ -2659,6 +2661,7 @@ Share:
   Share Link: "Zdieľať odkaz"
   Share failed: "Odkaz sa nepodarilo zdieľať"
   Timestamp Link Copied: Odkaz s časovým údajom bol skopírovaný do schránky
+  No Media Link: Zdieľaný text neobsahuje odkaz na video ani epizódu, ktorú možno uložiť.
 Context Menu:
   Opened in a Background Tab: "Otvorené na karte na pozadí"
   Open in a Background Tab: "Otvoriť na karte na pozadí"

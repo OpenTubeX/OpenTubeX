@@ -38,6 +38,8 @@
       <FtToggleSwitch
         :label="$t('User Playlists.CreatePlaylistPrompt.Create on YouTube')"
         :default-value="createOnYouTube"
+        :disabled="youTubeRefusesVideos"
+        :tooltip="youTubeRefusesVideos ? $t('User Playlists.YouTube Playlists Only Take YouTube Videos') : ''"
         compact
         @change="createOnYouTube = $event"
       />
@@ -74,6 +76,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 
 import { showToast } from '../../helpers/utils'
 import {
@@ -118,7 +121,13 @@ const playlistNameInput = useTemplateRef('playlistNameInput')
 
 // With playlist sync on, new playlists go to YouTube unless turned off here.
 const youTubeAvailable = canCreateYouTubePlaylists()
-const createOnYouTube = ref(youTubeAvailable)
+// Playlists synced with YouTube only take YouTube videos, so media from other
+// sites that the new playlist is for keeps it here.
+const youTubeRefusesVideos = youTubeAvailable && [
+  ...(store.getters.getNewPlaylistVideoObject.videos ?? []),
+  ...(store.getters.getShowAddToPlaylistPrompt ? store.getters.getToBeAddedToPlaylistVideoList : []),
+].some(video => isExternalMediaHistoryId(video.videoId))
+const createOnYouTube = ref(youTubeAvailable && !youTubeRefusesVideos)
 const playlistNameRejectedByYouTube = computed(() => youTubeAvailable && createOnYouTube.value && isRejectedByYouTube(playlistName.value))
 const creating = ref(false)
 

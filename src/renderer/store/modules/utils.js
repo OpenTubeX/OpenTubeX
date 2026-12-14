@@ -131,6 +131,18 @@ const state = {
   },
   trendingCacheRegion: null,
   cachedPlaylists: {},
+  /**
+   * How each tab plays the playlist it plays, which the watch page and the
+   * media page share as entries of a user playlist play on either of them.
+   * @type {Record<string, { key: string, shuffle: boolean, shuffleFromDefault: boolean, loop: boolean, order: string[] | null }>}
+   */
+  playlistSessionsByTabId: {},
+  /**
+   * Where each tab continues the playlist that the watch queue interrupted,
+   * once the queue has played.
+   * @type {Record<string, { route: object, queuedPath: string, video: object | null }>}
+   */
+  playlistAfterQueueByTabId: {},
   deArrowCache: {},
   // Seed the in-memory fallback once so upgraded sessions can migrate unloaded
   // tabs to image files without opening every tab first.
@@ -226,6 +238,10 @@ const getters = {
   getCachedPlaylist: (state) => (tabId = 'web') => {
     return state.cachedPlaylists[tabId] ?? null
   },
+
+  getPlaylistSession: (state) => (tabId = 'web') => state.playlistSessionsByTabId[tabId] ?? null,
+
+  getPlaylistAfterQueue: (state) => (tabId = 'web') => state.playlistAfterQueueByTabId[tabId] ?? null,
 
   getSearchSettings: (state) => (tabId = 'web') => {
     return state.searchSettingsByTabId[tabId] ?? {
@@ -1185,7 +1201,7 @@ const mutations = {
 
   // Drops the caches of tabs that no longer exist.
   pruneTabCaches(state, tabIds) {
-    for (const cache of [state.cachedPlaylists, state.searchSettingsByTabId, state.searchFilterValueChangedByTabId, state.searchTextByTabId]) {
+    for (const cache of [state.cachedPlaylists, state.playlistSessionsByTabId, state.playlistAfterQueueByTabId, state.searchSettingsByTabId, state.searchFilterValueChangedByTabId, state.searchTextByTabId]) {
       for (const tabId of Object.keys(cache)) {
         if (tabId !== 'web' && !tabIds.has(tabId)) {
           delete cache[tabId]
@@ -1199,6 +1215,22 @@ const mutations = {
       delete state.cachedPlaylists[tabId]
     } else {
       state.cachedPlaylists[tabId] = value
+    }
+  },
+
+  setPlaylistSession(state, { tabId = 'web', value }) {
+    if (value == null) {
+      delete state.playlistSessionsByTabId[tabId]
+    } else {
+      state.playlistSessionsByTabId[tabId] = value
+    }
+  },
+
+  setPlaylistAfterQueue(state, { tabId = 'web', value }) {
+    if (value == null) {
+      delete state.playlistAfterQueueByTabId[tabId]
+    } else {
+      state.playlistAfterQueueByTabId[tabId] = value
     }
   },
 

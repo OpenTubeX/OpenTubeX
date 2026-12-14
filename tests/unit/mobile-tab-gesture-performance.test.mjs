@@ -14,12 +14,15 @@ function sourceBetween(start, end) {
   assert.ok(endIndex > startIndex, `Gesture fixture end marker is missing after ${start}: ${end}`)
   return component.slice(startIndex, endIndex)
 }
-const declarations = sourceBetween('const TAB_HOLD_DELAY', 'const {\n  selecting,')
+const declarations = sourceBetween('const TAB_MOVE_THRESHOLD', 'const {\n  selecting,')
 const handlers = sourceBetween('function applyDragOffsets', 'function focusActiveTab')
 const rowClassMatch = component.match(/class="capacitorPhoneTabRow"\s+:class="(\{[^]*?\})"/)
 assert.ok(rowClassMatch, 'Gesture fixture tab row class binding is missing')
 const rowClasses = rowClassMatch[1]
 const teardown = sourceBetween('onBeforeUnmount(() => {', '</script>')
+// The shared gesture helpers run with the fixture's timers, frames and clock.
+const helpers = ['pointerHold', 'edgeAutoScroll'].map(name => readFileSync(new URL(`../../src/renderer/helpers/${name}.js`, import.meta.url), 'utf8')
+  .replaceAll(/^export /gm, '')).join('\n')
 
 function fixture({ reducedMotion = false, close = null, pinned = false } = {}) {
   let now = 0
@@ -43,7 +46,7 @@ function fixture({ reducedMotion = false, close = null, pinned = false } = {}) {
     querySelector() { return { dataset: { tabId: `tab-${index}` } } }
   })
   const rows = tabs.value.map(row)
-  const api = vm.runInNewContext(`${declarations}\n${handlers}\n${teardown}\n;({
+  const api = vm.runInNewContext(`${helpers}\n${declarations}\n${handlers}\n${teardown}\n;({
     startTabGesture, moveTabGesture, finishTabGesture, cancelTabGesture, resetTabSwipe,
     pendingSwipeCloses,
     settledCloses: () => swipeCloseQueue,
@@ -76,6 +79,8 @@ function fixture({ reducedMotion = false, close = null, pinned = false } = {}) {
       setTimeout(callback, delay) { timers.set(++nextId, { callback, at: now + delay }); return nextId },
       clearTimeout(id) { timers.delete(id) }
     },
+    setTimeout(callback, delay) { timers.set(++nextId, { callback, at: now + delay }); return nextId },
+    clearTimeout(id) { timers.delete(id) },
     closeTab: async id => { closed.push(id); if (close) await close(id) },
     getCapacitorTabService: () => ({ moveTab(tabId, index) { moved.push({ tabId, index }); return true } }),
     openTabsContentRef: ref({ querySelectorAll: () => rows, getBoundingClientRect: () => ({ bottom: 12025 }) }),

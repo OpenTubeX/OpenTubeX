@@ -436,6 +436,8 @@ User Playlists:
   Remove: Entfernen
   Add to Favorites: Hinzufügen zu {playlistName}
   Remove from Favorites: Löschen aus {playlistName}
+  YouTube Playlists Only Take YouTube Videos: YouTube-Playlists nehmen nur YouTube-Videos auf
+  Only YouTube Videos Can Be Saved In {playlistName}: '{playlistName} ist eine YouTube-Playlist und nimmt nur YouTube-Videos auf'
   Enable Quick Bookmark With This Playlist: Schnelle Lesezeichen für diese Playlist aktivieren
   Playlists with Matching Videos: Playlists mit passenden Videos
   Quick Bookmark Enabled: Schnelle Lesezeichen aktiviert
@@ -3436,6 +3438,7 @@ Share:
   Loading Video Information: "Videoinformationen werden geladen…"
   Video Information Failed: "Videoinformationen konnten nicht geladen werden. Versuche es erneut oder öffne den Link."
   No YouTube Video: "Der geteilte Text enthält keinen Link zu einem YouTube-Video."
+  No Media Link: "Der geteilte Text enthält keinen Link zu einem Video oder einer Folge, die gespeichert werden kann."
   Playlist Not Found: "Erstelle eine Playlist, in der geteilte Videos gespeichert werden."
   Share Link: "Link teilen"
   Share failed: "Link konnte nicht geteilt werden"

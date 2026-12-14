@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Se încarcă videoclipurile din {playlistName}'
     Adding missing videos to {playlistName}: 'Se adaugă videoclipurile lipsă în {playlistName}'
     Checking {playlistName} for unavailable videos: 'Se caută videoclipuri indisponibile în {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Listele de redare YouTube acceptă doar videoclipuri YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} este o listă de redare YouTube, care acceptă doar videoclipuri YouTube"
 History:
   From Date: 'De la'
   To Date: 'Până la'
@@ -2664,6 +2666,7 @@ Share:
   Share Link: "Distribuie linkul"
   Share failed: "Linkul nu a putut fi distribuit"
   Timestamp Link Copied: Linkul cu marcaj temporal a fost copiat în clipboard
+  No Media Link: Textul partajat nu conține un link către un videoclip sau un episod care poate fi salvat.
 Context Menu:
   Opened in a Background Tab: "Deschis într-o filă în fundal"
   Open in a Background Tab: "Deschide într-o filă în fundal"

@@ -121,7 +121,10 @@
           v-overlay-scrollbars
           class="customizerEditorScroll"
         >
-          <div class="customizerEditor">
+          <div
+            ref="editorContentRef"
+            class="customizerEditor"
+          >
             <NavigationCustomizer
               v-if="activeTabId === 'navigation'"
               :layout="activePreviewMode"
@@ -201,6 +204,7 @@ import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { supportsPlatformFollows } from '../../../../helpers/platformFeed'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../../../composables/useScrollClamp'
 import { useVisibleSubscriptionTabs } from '../../../../composables/useVisibleSubscriptionTabs'
 
 const { t } = useI18n()
@@ -314,6 +318,9 @@ const activeSyncKey = computed(() => {
 })
 
 const editorScrollRef = useTemplateRef('editorScrollRef')
+const editorContentRef = useTemplateRef('editorContentRef')
+// Editing a tab, such as removing an item, can shorten the editor.
+useScrollClamp(editorScrollRef, editorContentRef)
 // Each tab returns to the editor position it was left at.
 const editorScrollTops = {}
 
@@ -326,7 +333,7 @@ async function selectTab(tabId) {
   if (!scroller) return
   restoreOverlayScrollTop(scroller, editorScrollTops[tabId] ?? 0)
   // The tab's content may have become shorter while it was hidden.
-  clampOverlayScrollTop(scroller, scroller.querySelector('.customizerEditor'))
+  clampOverlayScrollTop(scroller, editorContentRef.value)
 }
 
 function selectPreviewMode(modeId) {

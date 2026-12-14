@@ -6,7 +6,9 @@ import { createStore } from 'vuex'
 import { computed, ref } from 'vue'
 import downloads from '../../src/renderer/store/modules/downloads.js'
 import { watchRouteForVideo } from '../../src/renderer/helpers/downloadPlayback.js'
-import { requestQueuedPlayback } from '../../src/renderer/helpers/queuedPlayback.js'
+import { requestQueuedPlayback, takeQueuedPlayback } from '../../src/renderer/helpers/queuedPlayback.js'
+import { queuedRoutePath as getQueuedRoutePath } from '../../src/renderer/helpers/playlistSession.js'
+import { isExternalMediaHistoryId } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 import watchQueue, {
   createWatchQueueState,
@@ -210,7 +212,7 @@ function watchMethods(source, names) {
     const start = source.indexOf(`    ${name}:`)
     const end = source.indexOf('\n    },', start)
     return source.slice(start, end) + '\n}'
-  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback })
+  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, isExternalMediaHistoryId })
 }
 
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
@@ -279,6 +281,16 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   assert.equal(watch.queuedPlaybackVideoId, 'next', 'autoplay starts the playlist video')
   assert.equal(watch.returnToPlaylistAfterQueue(), false, 'the playlist continues only once')
   assert.equal(pushes.length, 2)
+
+  // An episode of the playlist plays on the media page, which the request starts.
+  const episode = { path: '/external-media', query: { url: 'https://media.example.test/episode', playlistId: 'playlist', playlistItemId: 'episode' } }
+  watch.tabId = 'tab'
+  watch.tabRouter.resolve = next => ({ fullPath: `${next.path}?${new URLSearchParams(next.query)}` })
+  watch.queuedPlaybackVideoId = null
+  watch.playlistAfterQueue = { route: episode, queuedPath: '/watch/queued' }
+  assert.equal(watch.returnToPlaylistAfterQueue(), true)
+  assert.equal(watch.queuedPlaybackVideoId, null)
+  assert.equal(takeQueuedPlayback('tab', watch.tabRouter.resolve(episode).fullPath), true)
 })
 
 test('a queued video from another playlist keeps the interrupted playlist to continue with', async () => {

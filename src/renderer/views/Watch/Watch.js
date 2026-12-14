@@ -87,6 +87,7 @@ import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
 import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
+import { queuedRoutePath as getQueuedRoutePath } from '../../helpers/playlistSession'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
@@ -198,6 +199,7 @@ import { getLoadedIconData } from '../../icons/registerMappedIcons'
 import { resolveIconifyId } from '../../icons/resolveIconifyId'
 import { holdForPlaybackStartup, waitForBackgroundPlaybackTurn } from '../../helpers/playbackStartup'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
 
 /**
  * @typedef {{
@@ -645,12 +647,6 @@ export default defineComponent({
       // The video whose queued copy was last looked for when it started playing
       queueCheckedVideoId: null,
       openedFromQueue: false,
-      /**
-       * The playlist video to continue with once the watch queue, which interrupted
-       * the playlist, has played its videos
-       * @type {{ route: object, queuedPath: string } | null}
-       */
-      playlistAfterQueue: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -1408,6 +1404,20 @@ export default defineComponent({
       return this.watchingPlaylist || this.returnsToPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
     },
     /**
+     * The playlist video to continue with once the watch queue, which interrupted
+     * the playlist, has played its videos. The tab keeps it, as the queue can play
+     * media from other sites on its own page.
+     * @type {{ route: object, queuedPath: string, video: object | null } | null}
+     */
+    playlistAfterQueue: {
+      get: function () {
+        return this.$store.getters.getPlaylistAfterQueue(this.tabId ?? 'web')
+      },
+      set: function (value) {
+        this.$store.commit('setPlaylistAfterQueue', { tabId: this.tabId ?? 'web', value })
+      }
+    },
+    /**
      * Whether a queued video plays that interrupted a playlist, which continues after it,
      * even when the queued video opened with a playlist of its own
      */
@@ -1588,7 +1598,9 @@ export default defineComponent({
       const currentEntry = playingItem == null
         ? playlist.isRoutedEntry(nextVideo)
         : playlist.isSameEntry(nextVideo, playingItem)
-      return currentEntry ? null : nextVideo
+      if (currentEntry) return null
+      // Media from other sites opens its own page, which the prompt checks for.
+      return isExternalMediaHistoryId(nextVideo.videoId) ? { ...nextVideo, route: savedVideoRoute(nextVideo.videoId) } : nextVideo
     },
     canSkipToPreviousVideo: function () {
       // see `handleSkipToPrev`
@@ -3427,9 +3439,7 @@ export default defineComponent({
 
     /** The route of a queued video, which a reload at its playback position keeps */
     queuedRoutePath: function (fullPath) {
-      const url = new URL(this.watchRouteWithoutTimestamp(fullPath), 'https://opentubex.invalid')
-      url.searchParams.delete('oneTimeTimestamp')
-      return `${url.pathname}${url.search}${url.hash}`
+      return getQueuedRoutePath(fullPath)
     },
 
     replacePlaybackSourceRoute: async function (downloadId = null) {
@@ -4046,8 +4056,9 @@ export default defineComponent({
         const nextVideo = this.watchingPlaylist ? this.$refs.watchVideoPlaylist?.nextVideo : this.nextRecommendedVideo
         nextVideoId = nextVideo?.videoId
       }
-      // Recommendations that arrive later can still provide the next video
-      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId) return
+      // Recommendations that arrive later can still provide the next video. Playlist
+      // entries of media from other sites play on their own page.
+      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId || isExternalMediaHistoryId(nextVideoId)) return
       this.nextVideoStreamsPreloaded = true
       // It only plays after the countdown, so its connection would close before then
       prefetchLocalVideoStreams(nextVideoId, { warmConnection: false })
@@ -6852,7 +6863,8 @@ export default defineComponent({
       if (nextVideoInterval > 0) {
         const autoplayVideo = { ...nextVideo }
 
-        if (this.$store.getters.getAvoidTranslation === 'entire_app') {
+        // Media from other sites has no YouTube title
+        if (this.$store.getters.getAvoidTranslation === 'entire_app' && !isExternalMediaHistoryId(nextVideo.videoId)) {
           const cachedTitle = getCachedPreferredVideoTitle(nextVideo.videoId, nextVideo.title)
           if (cachedTitle !== null) {
             autoplayVideo.title = cachedTitle
@@ -6999,8 +7011,14 @@ export default defineComponent({
         } else if (this.watchingPlaylist) {
           const playlist = this.$refs.watchVideoPlaylist
           const playlistRoute = playlist?.getNextVideoRoute() ?? null
-          // The video lets the Up Next card offer the playlist's return.
-          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath, video: playlist.nextVideo }
+          const video = playlist?.nextVideo ?? null
+          // The video lets the Up Next card offer the playlist's return. Media
+          // from other sites opens its own page, which the card checks for.
+          this.playlistAfterQueue = playlistRoute && {
+            route: playlistRoute,
+            queuedPath,
+            video: video && isExternalMediaHistoryId(video.videoId) ? { ...video, route: playlistRoute } : video
+          }
         }
         this.queuedPlaybackVideoId = nextVideo.videoId
         // Other media plays on its own page.
@@ -7021,7 +7039,11 @@ export default defineComponent({
       if (!this.returnsToPlaylist) return false
       const { route } = this.playlistAfterQueue
       this.playlistAfterQueue = null
-      if (autoplay) this.queuedPlaybackVideoId = route.path.slice('/watch/'.length)
+      if (autoplay) {
+        // Media from other sites plays on its own page, which starts it.
+        if (route.path.startsWith('/watch/')) this.queuedPlaybackVideoId = route.path.slice('/watch/'.length)
+        else requestQueuedPlayback(this.tabId, this.tabRouter.resolve(route).fullPath)
+      }
       this.tabRouter.push(route)
       showToast({ message: this.t('Playing Next Video'), icon: ['fas', 'forward-step'] })
       return true
@@ -7065,7 +7087,7 @@ export default defineComponent({
     handleSkipToPrev: function () {
       const keepPlaying = this.skipKeepsPlaying()
       if (this.watchingPlaylist) {
-        const previousVideoId = this.$refs.watchVideoPlaylist?.playPreviousVideo() ?? null
+        const previousVideoId = this.$refs.watchVideoPlaylist?.playPreviousVideo({ autoplay: keepPlaying }) ?? null
         if (keepPlaying && previousVideoId !== null) this.queuedPlaybackVideoId = previousVideoId
       } else if (this.previousTabVideoRoute) {
         if (keepPlaying) {

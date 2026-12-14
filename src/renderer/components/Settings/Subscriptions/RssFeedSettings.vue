@@ -246,7 +246,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { Translation, useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
@@ -267,11 +267,11 @@ import RssHubFeedPrompt from './RssHubFeedPrompt.vue'
 import store from '../../../store/index'
 import { useGridReorder } from '../../../composables/useGridReorder'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useSortMenu } from '../../../composables/useSortMenu'
 import { mergeRememberedOrder, moveItemToRenderedOrder } from '../../../../orderedItems'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { defineSearchFields, filterBySearch } from '../../../helpers/localSearch'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import {
   addLoadedRssFeed,
   fetchRssFeed,
@@ -624,36 +624,7 @@ async function moveWithKeyboard(event, feed) {
 // #endregion reordering
 
 // Removing feeds shortens the list, which can leave the viewport past its end
-let contentResizeObserver = null
-let observationGeneration = 0
-
-watch(showManager, async (open) => {
-  const generation = ++observationGeneration
-  stopObservingContent()
-  if (!open) return
-
-  await nextTick()
-  if (generation !== observationGeneration || !showManager.value) return
-  const scroller = feedScroller.value
-  const content = feedContent.value
-  if (!scroller || !content) return
-
-  const clampScroll = () => clampOverlayScrollTop(scroller, content)
-  contentResizeObserver = new ResizeObserver(clampScroll)
-  contentResizeObserver.observe(scroller)
-  contentResizeObserver.observe(content)
-  clampScroll()
-})
-
-onBeforeUnmount(() => {
-  observationGeneration += 1
-  stopObservingContent()
-})
-
-function stopObservingContent() {
-  contentResizeObserver?.disconnect()
-  contentResizeObserver = null
-}
+useScrollClamp(feedScroller, feedContent)
 
 /**
  * @param {string} text

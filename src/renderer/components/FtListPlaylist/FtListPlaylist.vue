@@ -139,12 +139,12 @@
       v-if="enableDownloads && showDownloadPrompt"
       :playlist-id="isUserPlaylist ? '' : playlistMetadata.playlistId"
       :playlist-key="playlistMetadata.playlistId"
-      :video-ids="isUserPlaylist ? data.videos.map(video => video.videoId) : []"
+      :video-ids="isUserPlaylist ? downloadableVideos.map(video => video.videoId) : []"
       :is-playlist="true"
-      :video-count="playlistMetadata.videoCount"
+      :video-count="downloadVideoCount"
       :title="playlistMetadata.title"
       :thumbnail="downloadThumbnail"
-      :videos="isUserPlaylist ? data.videos : downloadVideos"
+      :videos="isUserPlaylist ? downloadableVideos : downloadVideos"
       :more-videos-available="!isUserPlaylist && moreDownloadVideosAvailable"
       :videos-loading="!isUserPlaylist && downloadVideosLoading"
       @select-videos="loadRemainingDownloadVideos"
@@ -175,7 +175,8 @@ import { getDataScope } from '../../../datastores/handlers/index'
 
 import { useResultChannelAvatar } from '../../composables/useResultChannelAvatar'
 import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
-import { copyToClipboard, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
+import { copyToClipboard, getSavedVideoThumbnailUrl, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
+import { isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { getGroupIconProp } from '../../helpers/groups'
 import { playlistGroupKey } from '../../helpers/playlist-groups'
@@ -277,15 +278,15 @@ const playlistMenuItems = computed(() => {
       run: handleExternalPlayer,
     })
   }
-  if (supportsYtDlp && enableDownloads.value && playlistMetadata.value.videoCount > 0) {
+  if (supportsYtDlp && enableDownloads.value && downloadVideoCount.value > 0) {
     items.push(downloadMenuItem({
       label: t('Downloads.Download Playlist'),
       target: () => ({
         playlistId: isUserPlaylist.value ? '' : playlistMetadata.value.playlistId,
         playlistKey: playlistMetadata.value.playlistId,
-        videoIds: isUserPlaylist.value ? props.data.videos.map(video => video.videoId) : [],
+        videoIds: isUserPlaylist.value ? downloadableVideos.value.map(video => video.videoId) : [],
         isPlaylist: true,
-        videoCount: playlistMetadata.value.videoCount,
+        videoCount: downloadVideoCount.value,
         title: playlistMetadata.value.title,
         thumbnail: downloadThumbnail.value
       }),
@@ -399,6 +400,9 @@ const backendPreference = computed(() => store.getters.getBackendPreference)
 const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)
 
 const isUserPlaylist = computed(() => props.data._id != null)
+// Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
+const downloadableVideos = computed(() => isUserPlaylist.value ? props.data.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : [])
+const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : playlistMetadata.value.videoCount)
 const isPlaylistBookmark = computed(() => props.data.isPlaylistBookmark === true)
 const playlistTypeIcon = computed(() => {
   if (!isUserPlaylist.value) {
@@ -413,10 +417,8 @@ const playlistMetadata = computed(() => {
   if (isUserPlaylist.value) {
     let thumbnailUrl = thumbnailPlaceholder
     if (props.data.videos.length > 0) {
-      const origin = backendPreference.value === 'invidious'
-        ? currentInvidiousInstanceUrl.value
-        : 'https://i.ytimg.com'
-      thumbnailUrl = `${origin}/vi/${props.data.videos[0].videoId}/maxresdefault.jpg`
+      // Media from other sites keeps the thumbnail saved with it.
+      thumbnailUrl = getSavedVideoThumbnailUrl(props.data.videos[0], backendPreference.value, currentInvidiousInstanceUrl.value) ?? thumbnailPlaceholder
     }
 
     return {

@@ -421,6 +421,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Ser etter utilgjengelege videoar i {playlistName} ({checked}/{total})'
   Synced with YouTube: "Synkronisert med YouTube"
   Delete YouTube Playlist Confirmation: "Vil du slette denne spelelista her og på YouTube? Dette kan ikkje angrast."
+  YouTube Playlists Only Take YouTube Videos: YouTube-spelelister tek berre YouTube-videoar
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er ei YouTube-speleliste, som berre tek YouTube-videoar"
 History:
   From Date: 'Frå'
   To Date: 'Til'
@@ -2960,6 +2962,7 @@ Share:
   Share failed: "Klarte ikkje å dele lenkja"
   Share Post: Del innlegget
   Timestamp Link Copied: Lenkja med tidsstempel er kopiert til utklippstavla
+  No Media Link: Den delte teksten inneheld ingen lenkje til ein video eller episode som kan lagrast.
 Context Menu:
   Opened in a Background Tab: "Opna i ei bakgrunnsfane"
   Open in a Background Tab: "Opne i ei fane i bakgrunnen"

@@ -585,6 +585,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Kontroleer {playlistName} vir onbeskikbare video''s ({checked}/{total})'
   Synced with YouTube: "Met YouTube gesinkroniseer"
   Delete YouTube Playlist Confirmation: "Skrap hierdie afspeellys hier en op YouTube? Dit kan nie ontdoen word nie."
+  YouTube Playlists Only Take YouTube Videos: YouTube-snitlyste neem slegs YouTube-video's
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is 'n YouTube-snitlys wat slegs YouTube-video's neem"
 History:
   From Date: Van
   To Date: Tot
@@ -2935,6 +2937,7 @@ Share:
   Share Link: Deel skakel
   Share failed: Kon nie die skakel deel nie
   Timestamp Link Copied: Tydstempelskakel na knipbord gekopieer
+  No Media Link: Die gedeelde teks bevat nie 'n skakel na 'n video of episode wat gestoor kan word nie.
 Context Menu:
   Opened in a Background Tab: In ’n agtergrondoortjie oopgemaak
   Open in a Background Tab: Maak oop in ’n agtergrondoortjie
