@@ -1468,13 +1468,15 @@ async function startYtDlpDownload(
         }
         // yt-dlp names media files, such as podcast episodes, after their file,
         // while the feed or page that started the download knows their title and image
-        const keepsPayloadMetadata = isExternalMedia && typeof payload.title === 'string' && payload.title !== ''
-        if (!keepsPayloadMetadata && (videoId === status.videoId || (isExternalMedia && status.videoId === ''))) {
-          if (typeof title === 'string' && title !== '') {
+        const keepsPayload = field => isExternalMedia && typeof payload[field] === 'string' && payload[field] !== ''
+        if (videoId === status.videoId || (isExternalMedia && status.videoId === '')) {
+          if (!keepsPayload('title') && typeof title === 'string' && title !== '') {
             status.title = title.slice(0, 255)
           }
-          if (typeof thumbnail === 'string') status.thumbnail = thumbnail.slice(0, 2048)
-          else if (thumbnail === null) status.thumbnail = ''
+          if (!keepsPayload('thumbnail')) {
+            if (typeof thumbnail === 'string') status.thumbnail = thumbnail.slice(0, 2048)
+            else if (thumbnail === null) status.thumbnail = ''
+          }
         }
         sendStatus(true)
       } catch {

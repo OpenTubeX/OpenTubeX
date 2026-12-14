@@ -83,7 +83,7 @@ test('file lines record only JSON fields, so an address cannot forge another fil
 
 test('downloads of other sites record their file and keep the title and image of the feed that started them', () => {
   const status = { videoId: '', title: 'Episode 12: A title', thumbnail: 'https://images.example.test/cover.jpg', files: [], destinations: [] }
-  const handle = createHandler(status, { isExternalMedia: true, payload: { title: 'Episode 12: A title' } })
+  const handle = createHandler(status, { isExternalMedia: true, payload: { title: 'Episode 12: A title', thumbnail: 'https://images.example.test/cover.jpg' } })
   // yt-dlp names media files after their file and finds no image
   handle('__OPENTUBEX_METADATA_token__:"episode-12"\t"episode-12"\tnull\tnull\tnull')
   handle('__OPENTUBEX_FILE_token__:"episode-12"\t1800\tNA\tNA\t"/downloads/episode-12.mp3"')
@@ -91,4 +91,11 @@ test('downloads of other sites record their file and keep the title and image of
   assert.equal(status.thumbnail, 'https://images.example.test/cover.jpg')
   assert.deepEqual(status.files.map(({ videoId, path, duration }) => ({ videoId, path, duration })),
     [{ videoId: 'episode-12', path: '/downloads/episode-12.mp3', duration: 1800 }])
+
+  // An episode without artwork in its feed takes the image yt-dlp finds
+  const withoutArtwork = { videoId: '', title: 'Episode 13: A title', thumbnail: '', files: [], destinations: [] }
+  createHandler(withoutArtwork, { isExternalMedia: true, payload: { title: 'Episode 13: A title', thumbnail: '' } })(
+    '__OPENTUBEX_METADATA_token__:"episode-13"\t"episode-13"\t"https://images.example.test/episode-13.jpg"\tnull\tnull')
+  assert.equal(withoutArtwork.title, 'Episode 13: A title')
+  assert.equal(withoutArtwork.thumbnail, 'https://images.example.test/episode-13.jpg')
 })
