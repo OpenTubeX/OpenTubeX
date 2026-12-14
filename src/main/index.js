@@ -89,7 +89,7 @@ import { setupThemeSource } from './themeSource'
 import { createAppIconManager } from './appIcon'
 import { createLinuxDesktopEntry } from './linuxDesktopEntry'
 import { setupVideoFullscreen } from './videoFullscreen'
-import { createKdeWindowIdentity, forwardWindowState, reloadCrashedRenderer } from './windowState'
+import { createKdeWindowIdentity, reloadCrashedRenderer } from './windowState'
 import { readStartupColorScheme, systemPrefersDark } from './startupColorScheme'
 import { setDiagnosticLogging, setupDiagnosticLogIpc } from './diagnosticLog'
 import { getMainTranslator, resetMainTranslator } from './mainTranslator'
@@ -1575,12 +1575,10 @@ function runApp() {
       title => newWindow.setTitle(kdeWindowIdentity.formatTitle(title))
     )
 
-    forwardWindowState(newWindow, {
+    tray.followWindow(newWindow, {
       kdeBackend: monitorsKdeWaylandWindowState ? kdeWaylandWindowStateBackend : null,
-      identity: kdeWindowIdentity,
-      onKdeMinimized: () => tray.minimizeToTray(newWindow)
+      identity: kdeWindowIdentity
     })
-    tray.attachWindow(newWindow)
     newWindow.on('focus', () => { mainWindow = newWindow })
 
     if (replaceMainWindow) {

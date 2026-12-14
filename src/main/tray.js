@@ -8,6 +8,7 @@ import { createSerialQueue } from './serialQueue'
 import { TabManager } from './tabs/TabManager'
 import { watchTrayColorScheme } from './trayColorScheme'
 import { getTrayMenuIcon } from './trayMenuIcons'
+import { forwardWindowState } from './windowState'
 import { writeFileAtomic } from './writeFileAtomic'
 
 const MAC_TRAY_ICON_HEIGHT = 18
@@ -373,6 +374,17 @@ export function setupTray({
   }
 
   /**
+   * Forwards a new window's minimized state to its renderer and follows it in
+   * the tray, so KWin's minimize also hides it to the tray.
+   * @param {BrowserWindow} window
+   * @param {Omit<Parameters<typeof forwardWindowState>[1], 'onKdeMinimized'>} windowState
+   */
+  function followWindow(window, windowState) {
+    forwardWindowState(window, { ...windowState, onKdeMinimized: () => minimizeToTray(window) })
+    attachWindow(window)
+  }
+
+  /**
    * Hides a window that the user closes instead, when they chose that. An
    * explicit tray Close or closing the last tab still closes it.
    * @param {BrowserWindow} window
@@ -401,6 +413,7 @@ export function setupTray({
     showHiddenWindows,
     refreshMenu,
     attachWindow,
+    followWindow,
     minimizeToTray,
     hideOnCloseIfEnabled,
     /** @param {BrowserWindow} window */

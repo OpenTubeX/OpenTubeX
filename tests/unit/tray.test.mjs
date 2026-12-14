@@ -29,9 +29,8 @@ class Tray extends EventEmitter {
   destroy() { this.destroyed = true }
   isDestroyed() { return this.destroyed }
 }
-const [{ setupTray }, { forwardWindowState }] = await importWithElectron([
+const [{ setupTray }] = await importWithElectron([
   sourceUrl('src/main/tray.js'),
-  sourceUrl('src/main/windowState.js'),
 ], {
   // Never ready, so the tray does not watch the system color scheme
   app: { whenReady: () => new Promise(() => {}) },
@@ -108,12 +107,7 @@ function fixture(t) {
     },
     /** Follows a window like createWindow does */
     attach(window) {
-      forwardWindowState(window, {
-        kdeBackend: Promise.resolve({}),
-        identity: { apply() {}, release() {} },
-        onKdeMinimized: () => tray.minimizeToTray(window)
-      })
-      tray.attachWindow(window)
+      tray.followWindow(window, { kdeBackend: Promise.resolve({}), identity: { apply() {}, release() {} } })
     },
     kdeMinimized: minimized => current.kdeCallback(minimized),
     hiddenCount: () => windows.filter(window => tray.isHidden(window)).length,
