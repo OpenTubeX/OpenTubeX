@@ -338,7 +338,8 @@ function feedName(feed) {
 
 const query = ref('')
 const normalizedQuery = computed(() => query.value.trim())
-const FEED_SEARCH_FIELDS = defineSearchFields([feedName], { identifiers: ['url'] })
+// Untitled feeds show their address, which only matches a query it contains
+const FEED_SEARCH_FIELDS = defineSearchFields(['title'], { identifiers: ['url'] })
 // A search stays removable however few feeds it leaves
 const showListControls = computed(() => feeds.value.length > 1 || query.value !== '')
 

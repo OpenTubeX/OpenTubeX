@@ -736,8 +736,12 @@ if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
 const tabs = computed(() => store.getters.getTabs)
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const normalizedSearchQuery = computed(() => searchQuery.value.trim())
-// Titles match with typos, while addresses match a query they contain
-const TAB_SEARCH_FIELDS = defineSearchFields([tab => tabTitle(tab)], { identifiers: [tab => tab.route.fullPath] })
+// Titles match with typos, while addresses match a query they contain. Untitled
+// tabs show their address as their title, which is no title.
+const TAB_SEARCH_FIELDS = defineSearchFields([tab => {
+  const title = tabTitle(tab)
+  return title === tab.route.fullPath ? null : title
+}], { identifiers: [tab => tab.route.fullPath] })
 const visibleTabs = computed(() => filterBySearch(tabs.value, searchQuery.value, TAB_SEARCH_FIELDS, { locale: locale.value }))
 const closedTabs = computed(() => store.getters.getClosedTabs)
 const activeTabId = computed(() => store.getters.getActiveTabId)

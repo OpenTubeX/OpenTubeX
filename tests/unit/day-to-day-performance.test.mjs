@@ -34,8 +34,13 @@ function playlistStore(playlists) {
   return store
 }
 
-// The search runs in batches, which finish once queued tasks have run
-const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+// The search runs in batches that can wait for other tasks, so wait until the
+// shown playlists match, giving up after a bounded number of tasks
+async function settle(isDone) {
+  for (let tasks = 0; tasks < 1000 && !isDone(); tasks++) {
+    await new Promise(resolve => setTimeout(resolve, 0))
+  }
+}
 
 function overview(store, query = {}) {
   const route = reactive({ path: '/userplaylists', query })
@@ -202,10 +207,10 @@ test('playlist search stays debounced and reacts to matching video edits outside
   try {
     await nextTick()
     harness.flushSearch()
-    await settle()
+    await settle(() => harness.api.activeData.value.length === 105)
     assert.equal(harness.api.activeData.value.length, 105, 'restoring the search keeps the loaded pages')
     harness.route.query = {}
-    await settle()
+    await settle(() => harness.api.activeData.value.length === 100)
     assert.equal(harness.api.query.value, '')
     assert.equal(harness.api.doSearchPlaylistsWithMatchingVideos.value, false)
     assert.equal(harness.api.activeData.value.length, 100)
@@ -214,17 +219,17 @@ test('playlist search stays debounced and reacts to matching video edits outside
     await nextTick()
     assert.equal(harness.api.activeData.value.length, 100, 'typing retains results until debounce fires')
     harness.flushSearch()
-    await settle()
+    await settle(() => harness.api.activeData.value.length === 0)
     assert.equal(harness.api.activeData.value.length, 0)
     store.state.playlists[104].videos[0].title = 'Contains needle'
     await nextTick()
     harness.flushSearch()
-    await settle()
+    await settle(() => harness.api.activeData.value.length === 1)
     assert.deepEqual(Array.from(harness.api.activeData.value, playlist => playlist._id), ['playlist-104'])
     store.state.playlists[104].videos[0].title = 'No match'
     await nextTick()
     harness.flushSearch()
-    await settle()
+    await settle(() => harness.api.activeData.value.length === 0)
     assert.equal(harness.api.activeData.value.length, 0)
   } finally {
     harness.stop()

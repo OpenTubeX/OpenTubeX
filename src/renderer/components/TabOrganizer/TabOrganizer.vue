@@ -809,8 +809,9 @@ const windowSelectValues = computed(() => [
   ...moveTargets.value.map(target => String(target.windowId))
 ])
 const normalizedQuery = computed(() => query.value.trim().toLocaleLowerCase(locale.value))
-// Titles match with typos, while addresses and route details match a query they contain
-const TAB_SEARCH_FIELDS = defineSearchFields(['title'], {
+// Titles match with typos, while addresses and route details match a query they
+// contain. Untitled tabs have their address as their title, which is no title.
+const TAB_SEARCH_FIELDS = defineSearchFields([tab => tab.title === tab.route?.fullPath ? null : tab.title], {
   identifiers: [
     'url',
     tab => tab.route?.fullPath,
