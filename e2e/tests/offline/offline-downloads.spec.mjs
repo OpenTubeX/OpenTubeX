@@ -661,6 +661,33 @@ test.describe('downloaded podcast episode', () => {
       expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloads[5])).toBeUndefined()
     })
 
+    test('retries a removal that failed while the window was in the background once it is focused', async ({ app, page }) => {
+      await app.electronApp.evaluate(({ ipcMain }, channel) => {
+        globalThis.removedDownloads = []
+        globalThis.focusedWindow = false
+        ipcMain.removeHandler(channel)
+        // The app only removes downloads for a focused window
+        ipcMain.handle(channel, (_event, id, permanent) => {
+          if (!globalThis.focusedWindow) return false
+          globalThis.removedDownloads.push([id, permanent])
+          return true
+        })
+      }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
+      const removed = () => app.electronApp.evaluate(() => globalThis.removedDownloads)
+      await loadFeedOffline(page)
+      const media = await playFromDownloads(page)
+      await media.evaluate(element => element.play())
+      await media.evaluate(element => { element.currentTime = element.duration - 0.2 })
+      await expect.poll(() => page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched, EPISODE_URL)).toBe(true)
+      await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[5]?.status)).toBe('completed')
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('listenedEpisodeCleanupPending'))).toBe('[5]')
+      expect(await removed()).toEqual([])
+      await app.electronApp.evaluate(() => { globalThis.focusedWindow = true })
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+      await expect.poll(removed).toEqual([[5, false]])
+    })
+
     test('keeps the download of an episode that streams until its page is left, also when it completes meanwhile', async ({ app, page }) => {
       const removed = await recordRemovals(app)
       await loadFeedOffline(page)

@@ -154,4 +154,12 @@ export function startListenedEpisodeCleanup(store, i18n) {
   store.watch((_, getters) => isListenedEpisodeCleanupEnabled(getters), enabled => {
     if (enabled) readPending().forEach(removeWhenUnused)
   }, { immediate: true })
+
+  if (process.env.IS_ELECTRON) {
+    // The desktop app only removes downloads for a focused window, so those
+    // that completed while it was in the background are removed once it is back
+    window.addEventListener('focus', () => {
+      if (isListenedEpisodeCleanupEnabled(store.getters)) readPending().forEach(removeWhenUnused)
+    })
+  }
 }
