@@ -12,12 +12,17 @@ test('a video without caption tracks gets no translations', () => {
   assert.deepEqual(buildCaptionList({ tracks: [], translations, rememberedLocale: 'fr', preferredLocale: 'de' }), [])
 })
 
-test('the remembered translation is added even when a track is in the preferred locale', () => {
+test('the remembered translation is added even when a track is in the preferred locale, and selected only in its language', () => {
   const german = { language: 'de', label: 'Deutsch' }
-  assert.deepEqual(
-    buildCaptionList({ tracks: [english, german], translations, rememberedLocale: 'fr', preferredLocale: 'de' }),
-    [english, german, { ...translation('fr'), isPreferredTranslation: true }]
-  )
+  const captions = buildCaptionList({ tracks: [english, german], translations, rememberedLocale: 'fr', preferredLocale: 'de' })
+  assert.deepEqual(captions, [english, german, { ...translation('fr'), isPreferredTranslation: true }])
+  assert.equal(getPreferredCaption(captions, 'de', true), german)
+
+  // The same language under another code
+  const norwegian = { language: 'no', label: 'Norsk' }
+  const remembered = buildCaptionList({ tracks: [english, norwegian], translations: [translation('no')], rememberedLocale: 'no', preferredLocale: 'nb-NO' })
+  assert.deepEqual(remembered, [english, norwegian, { ...translation('no'), isPreferredTranslation: true }])
+  assert.equal(getPreferredCaption(remembered, 'nb-NO', true), remembered[2])
 })
 
 test('the remembered translation is skipped when the translated track is in its language', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getCaptionTranslationSource, getPreferredCaption } from '../../src/captionLanguages.js'
+import { getCaptionTranslationSource, getPreferredCaption, isDubbedCaptionLanguage } from '../../src/captionLanguages.js'
 import { getOriginalAudioLanguage, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
 
 // YouTube lists an auto-generated track for every AI-dubbed audio track
@@ -21,6 +21,11 @@ test('caption translations use the track in the original audio language', () => 
 
   // Without dubs the original audio language is unknown
   assert.equal(getCaptionTranslationSource(dubbedVideoTracks, null).language_code, 'bn')
+
+  // The original audio can name its language with another code than the captions
+  const hebrew = { vss_id: 'a.iw', kind: 'asr', language_code: 'iw', is_translatable: true }
+  assert.equal(getCaptionTranslationSource([...dubbedVideoTracks, hebrew], 'he'), hebrew)
+  assert.equal(isDubbedCaptionLanguage('iw', 'he', ['en', 'iw']), false)
 })
 
 test('default captions skip transcripts of dubbed audio', () => {
@@ -90,6 +95,15 @@ test('yt-dlp captions flag dubbed transcripts and translate from the original la
   // A mismatching language without original language captions is not evidence of dubs
   const single = mapPlaybackCaptions({ de: requested['de-orig'] }, null, false, 'en')
   assert.equal(single.captions[0].isDubbed, false)
+
+  // The original audio can name its language with another code than the captions
+  const hebrew = mapPlaybackCaptions({
+    'iw-orig': { ext: 'vtt', url: timedText('iw'), name: 'Hebrew (Original)' },
+    'de-orig': requested['de-orig'],
+    fr: { ext: 'vtt', url: timedText('de', 'fr'), name: 'French' }
+  }, null, false, 'he')
+  assert.deepEqual(hebrew.captions.map(caption => [caption.language, !!caption.isDubbed, !!caption.isOriginalLanguage]), [['iw', false, true], ['de', true, false]])
+  assert.equal(hebrew.captionTranslations[0].originalLanguage, 'iw')
 })
 
 test('yt-dlp formats reveal the original audio language of dubbed videos', () => {

@@ -23,8 +23,8 @@ export function isSameBaseLanguage(languageA, languageB) {
  */
 export function isDubbedCaptionLanguage(language, originalLanguage, captionLanguages) {
   // Without original language captions, a mismatch is more likely wrong metadata than a dub
-  return !!originalLanguage && !isSameBaseLanguage(language, originalLanguage) &&
-    captionLanguages.some(other => isSameBaseLanguage(other, originalLanguage))
+  return !!originalLanguage && !isSameLanguage(language, originalLanguage) &&
+    captionLanguages.some(other => isSameLanguage(other, originalLanguage))
 }
 
 // YouTube still uses the older code "iw" for Hebrew, and "no", the macro
@@ -51,6 +51,15 @@ export function getLocaleLanguages(locale) {
 }
 
 /**
+ * Whether two language tags name the same language, also under another code.
+ * @param {string} languageA
+ * @param {string} languageB
+ */
+export function isSameLanguage(languageA, languageB) {
+  return getLocaleLanguages(languageA).has(getBaseLanguage(languageB))
+}
+
+/**
  * Finds the caption that most closely matches the preferred locale: the
  * locale itself, then another variant of its language, then the language
  * under another code.
@@ -61,11 +70,10 @@ export function getLocaleLanguages(locale) {
  */
 export function findCaptionByLocale(captions, preferredLocale) {
   const normalizedLocale = preferredLocale.replace('_', '-').toLowerCase()
-  const languages = getLocaleLanguages(normalizedLocale)
 
   return findExactCaption(captions, normalizedLocale) ??
     captions.find(caption => isSameBaseLanguage(caption.language, normalizedLocale)) ??
-    captions.find(caption => languages.has(getBaseLanguage(caption.language))) ??
+    captions.find(caption => isSameLanguage(caption.language, normalizedLocale)) ??
     null
 }
 
@@ -98,7 +106,7 @@ export function getPreferredCaption(captions, preferredLocale, enableCaptionTran
   // The remembered translation only replaces original captions in its own language,
   // not original captions in a different preferred language
   if (rememberedTranslation && (
-    isSameBaseLanguage(rememberedTranslation.language, preferredLocale) ||
+    isSameLanguage(rememberedTranslation.language, preferredLocale) ||
     !findCaptionByLocale(captions.filter(caption => !caption.isDubbed && !caption.isAutotranslated), preferredLocale)
   )) {
     return rememberedTranslation
@@ -124,7 +132,7 @@ export function getPreferredCaption(captions, preferredLocale, enableCaptionTran
 export function getCaptionTranslationSource(captionTracks, originalLanguage) {
   // Dubbed videos have an auto-generated track per audio track, so prefer the original speech
   if (originalLanguage) {
-    const originalTracks = captionTracks.filter(track => isSameBaseLanguage(track.language_code, originalLanguage))
+    const originalTracks = captionTracks.filter(track => isSameLanguage(track.language_code, originalLanguage))
     const originalTrack = originalTracks.find(track => track.kind !== 'asr' && track.is_translatable) ??
       originalTracks.find(track => track.kind === 'asr')
     if (originalTrack) return originalTrack
