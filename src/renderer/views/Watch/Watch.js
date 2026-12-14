@@ -1402,10 +1402,6 @@ export default defineComponent({
       return this.watchingPlaylist || this.returnsToPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
     },
     /**
-     * Whether a queued video plays that interrupted a playlist, which continues after it,
-     * even when the queued video opened with a playlist of its own
-     */
-    /**
      * The playlist video to continue with once the watch queue, which interrupted
      * the playlist, has played its videos. The tab keeps it, as the queue can play
      * media from other sites on its own page.
@@ -1419,6 +1415,10 @@ export default defineComponent({
         this.$store.commit('setPlaylistAfterQueue', { tabId: this.tabId ?? 'web', value })
       }
     },
+    /**
+     * Whether a queued video plays that interrupted a playlist, which continues after it,
+     * even when the queued video opened with a playlist of its own
+     */
     returnsToPlaylist: function () {
       return this.playlistAfterQueue !== null
     },
