@@ -75,6 +75,9 @@ export async function setupTabsIPC(options = {}) {
       remaining.delete(first.sessionId)
     }
 
+    // Claim every session before the first replacement awaits, so a window
+    // that opens meanwhile, such as a reopened closed window, takes none of them.
+    for (const [liveManager, session] of assignments) liveManager.sessionId = session.sessionId
     for (const [liveManager, session] of assignments) {
       await liveManager.replaceFromSyncData(session)
     }

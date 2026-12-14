@@ -617,6 +617,13 @@ test('clearing a session cancels pending writes instead of resurrecting it', asy
   assert.equal(saves.mock.callCount(), 0)
 })
 
+test('a synced session is claimed before its replacement awaits, so a window opening meanwhile cannot take it too', async t => {
+  const manager = createManager(t, 'local')
+  const replaced = manager.replaceFromSyncData({ ...session(1), sessionId: 'remote' })
+  assert.equal(manager.sessionId, 'remote')
+  await replaced
+})
+
 for (const initialization of ['creation', 'restore', 'sync replacement']) {
   test(`local session metadata preserves synchronized timestamps after ${initialization}`, async t => {
     t.mock.timers.enable({ apis: ['setTimeout'] })

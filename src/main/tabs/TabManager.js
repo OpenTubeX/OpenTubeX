@@ -2730,6 +2730,9 @@ export class TabManager {
     clearTimeout(this._sessionSaveTimer)
     this._sessionSaveTimer = null
     this._lastSessionSaveContent = null
+    // Claim the session before awaiting, so a window that opens meanwhile,
+    // such as a reopened closed window, does not take the same one.
+    if (typeof sessionData.sessionId === 'string') this.sessionId = sessionData.sessionId
 
     this._sessionPersistenceDisabled = true
     try {
