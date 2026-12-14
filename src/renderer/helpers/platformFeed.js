@@ -465,10 +465,12 @@ store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
 // changes, whose keys name the streams, which may have ended since.
 store.subscribe(({ type, payload }) => {
   if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems') return
+  // By the marks that win, as an older change can arrive after a newer one
+  const marks = toRssFeedSeenMarks(store.getters.getRssFeedSeenItems)
   markFeedNotificationsRead({
     twitchStreamIds: parseRssFeedSeenItems(payload.changes?.upserts)
-      .filter(entry => entry.key.startsWith('twitch:') && isRssFeedItemSeen(entry))
-      .map(entry => entry.key.slice(entry.key.indexOf('\n') + 1))
+      .filter(({ key }) => key.startsWith('twitch:') && marks.get(key) === true)
+      .map(({ key }) => key.slice(key.indexOf('\n') + 1))
   })
 })
 

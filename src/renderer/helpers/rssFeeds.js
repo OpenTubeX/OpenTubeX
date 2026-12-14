@@ -760,7 +760,9 @@ store.watch((_, getters) => getters.getRssFeedSeenItems, () => {
 store.subscribe(({ type, payload }) => {
   if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems' ||
     !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
-  const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).filter(isRssFeedItemSeen).map(({ key }) => key))
+  // By the marks that win, as an older change can arrive after a newer one
+  const marks = loadRssFeedSeenMarks()
+  const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).map(({ key }) => key).filter(key => marks.get(key) === true))
   if (seen.size === 0) return
   markNotificationsRead([...new Set([
     ...rssFeedItems.value.filter(item => seen.has(getRssFeedItemKey(item))).map(item => item.url),
