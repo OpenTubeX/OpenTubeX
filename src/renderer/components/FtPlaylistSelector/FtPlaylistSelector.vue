@@ -116,8 +116,11 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 const toBeAddedToPlaylistVideoList = computed(() => store.getters.getToBeAddedToPlaylistVideoList)
 
 // Playlists synced with YouTube leave out media from other sites.
-const refusesSomeVideos = computed(() => props.playlist.youTube != null &&
-  toBeAddedToPlaylistVideoList.value.some(video => !playlistTakesVideo(props.playlist, video.videoId)))
+/** @type {import('vue').ComputedRef<object[]>} */
+const takenVideoList = computed(() => props.playlist.youTube == null
+  ? toBeAddedToPlaylistVideoList.value
+  : toBeAddedToPlaylistVideoList.value.filter(video => playlistTakesVideo(props.playlist, video.videoId)))
+const refusesSomeVideos = computed(() => takenVideoList.value.length < toBeAddedToPlaylistVideoList.value.length)
 
 const titleForDisplay = computed(() => {
   const title = props.playlist.playlistName
@@ -160,7 +163,7 @@ const multiVideoPresenceCountInPlaylist = computed(() => {
 
   // Count of to be added videos already present in this playlist
   const presentIds = new Set(props.playlist.videos.map(video => video.videoId))
-  return toBeAddedToPlaylistVideoList.value.reduce((accumulator, toBeAddedToVideo) => {
+  return takenVideoList.value.reduce((accumulator, toBeAddedToVideo) => {
     return presentIds.has(toBeAddedToVideo.videoId)
       ? accumulator + 1
       : accumulator
@@ -172,7 +175,7 @@ const multiVideoPresenceCountInPlaylistText = computed(() => {
 
   if (
     props.addingDuplicateVideosEnabled ||
-    toBeAddedToPlaylistVideoList.value.length === multiVideoPresenceCountInPlaylist.value
+    takenVideoList.value.length === multiVideoPresenceCountInPlaylist.value
   ) {
     return t('User Playlists.AddVideoPrompt.{videoCount}/{totalVideoCount} Videos Already Added', {
       videoCount: multiVideoPresenceCountInPlaylist.value,
@@ -180,7 +183,7 @@ const multiVideoPresenceCountInPlaylistText = computed(() => {
     })
   } else {
     return t('User Playlists.AddVideoPrompt.{videoCount}/{totalVideoCount} Videos Will Be Added', {
-      videoCount: toBeAddedToPlaylistVideoList.value.length - multiVideoPresenceCountInPlaylist.value,
+      videoCount: takenVideoList.value.length - multiVideoPresenceCountInPlaylist.value,
       totalVideoCount: toBeAddedToPlaylistVideoList.value.length,
     })
   }
