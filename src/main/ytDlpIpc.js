@@ -74,7 +74,7 @@ export async function handleDownloadMediaRequest(request) {
     ? 'audio/webm'
     : file.mode === 'audio' && extension === '.mp4'
       ? 'audio/mp4'
-      : DOWNLOADED_MEDIA_MIME_TYPES[extension.slice(1)] ?? 'application/octet-stream'
+      : (Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension.slice(1)) ? DOWNLOADED_MEDIA_MIME_TYPES[extension.slice(1)] : 'application/octet-stream')
   const headers = {
     'Accept-Ranges': 'bytes',
     'Content-Type': mimeType

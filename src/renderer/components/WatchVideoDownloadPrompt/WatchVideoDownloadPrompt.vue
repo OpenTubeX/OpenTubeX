@@ -820,11 +820,13 @@ async function chooseDownloadFolder() {
 }
 async function startDownload() {
   if (!videoSelectionValid.value) return
+  // Before the rest, which the prompt can change meanwhile
+  const episodeFields = props.externalUrl ? await getRssEpisodeDownloadFields(props.externalUrl) : {}
   const selection = partialVideoSelection.value ? selectedVideos.value : null
   const result = await ytDlp.ytDlpDownload({
     ...normalizeOptions(options),
     videoId: props.videoId,
-    ...(props.externalUrl ? { externalUrl: props.externalUrl, ...await getRssEpisodeDownloadFields(props.externalUrl) } : {}),
+    ...(props.externalUrl ? { externalUrl: props.externalUrl, ...episodeFields } : {}),
     // A selection keeps the playlist ID, which plays the downloaded videos in the playlist
     videoIds: selection ? selection.map(video => video.videoId) : [...props.videoIds],
     ...(selection ? { playlistIndexes: selection.map(video => video.position) } : {}),

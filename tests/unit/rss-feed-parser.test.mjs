@@ -116,6 +116,12 @@ test('reads Atom summaries by their type', () => {
     <summary type="">Text without a type</summary>
   </entry>
   <entry>
+    <id>xhtml-media-type</id>
+    <title>XHTML media type</title>
+    <link href="https://atom.example.test/xhtml-media-type"/>
+    <content type="application/xhtml+xml"><div xmlns="http://www.w3.org/1999/xhtml"><script>hidden()</script><p>Episode notes</p></div></content>
+  </entry>
+  <entry>
     <id>html-charset</id>
     <title>HTML with a charset</title>
     <link href="https://atom.example.test/html-charset"/>
@@ -137,6 +143,7 @@ test('reads Atom summaries by their type', () => {
     binary: 'Summary of the media',
     'empty-type': 'Text without a type',
     'html-charset': 'Marked up',
+    'xhtml-media-type': 'Episode notes',
     'xml-dtd': '<!ELEMENT note (#PCDATA)>',
   })
 })

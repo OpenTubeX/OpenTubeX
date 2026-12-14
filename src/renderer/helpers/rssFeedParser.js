@@ -230,7 +230,7 @@ function itemDescription(item) {
       if (element.hasAttribute('src') || element.hasAttribute('url')) continue
       // Atom encodes content of other types than text and XML with Base64
       if (!['text', 'html', 'xhtml'].includes(type) && !type.startsWith('text/') && !/[+/]xml(-dtd|-external-parsed-entity)?(;|$)/.test(type)) continue
-      const text = type === 'xhtml'
+      const text = type === 'xhtml' || type === 'application/xhtml+xml'
         ? htmlToPlainText(element.innerHTML)
         : type === 'html' || type === 'text/html' ? htmlToPlainText(element.textContent ?? '') : normalizePlainText(element.textContent ?? '')
       if (text) return truncatePlainText(text, MAX_RSS_DESCRIPTION_LENGTH)

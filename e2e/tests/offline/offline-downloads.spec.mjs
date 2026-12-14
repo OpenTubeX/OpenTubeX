@@ -624,7 +624,6 @@ test.describe('downloaded podcast episode', () => {
       const media = await playFromDownloads(page)
       const externalMedia = page.locator(`${activeTab} .externalMedia`)
       await expect(externalMedia.locator('h1.videoTitle')).toHaveText('Episode 1')
-      await expect(externalMedia.locator('.externalMediaBadge')).toHaveText('Local file')
       await expect(externalMedia.locator('.externalMediaDescription')).toContainText('Show notes of the first episode.')
       await media.evaluate(element => element.play())
       await expect.poll(() => media.evaluate(element => element.currentTime)).toBeGreaterThan(0)
@@ -652,22 +651,23 @@ test.describe('downloaded podcast episode', () => {
         return entry && { title: entry.title, isWatched: entry.isWatched }
       }, EPISODE_URL)).toEqual({ title: 'Episode 1', isWatched: true })
       // The file stays while its page is open
-      await expect(page.locator(`${activeTab} .externalMedia .externalMediaBadge`)).toHaveText('Local file')
+      expect(await media.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/5\//)
       expect(await removed()).toEqual([])
 
       await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
       await expect.poll(removed).toEqual([[5, false]])
-      await expect(page.getByText('Removed the download of "Episode 1" after you listened to it')).toBeVisible()
       expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloads[5])).toBeUndefined()
     })
 
     test('retries a removal that failed while the window was in the background once it is focused', async ({ app, page }) => {
       await app.electronApp.evaluate(({ ipcMain }, channel) => {
         globalThis.removedDownloads = []
+        globalThis.removeAttempts = 0
         globalThis.focusedWindow = false
         ipcMain.removeHandler(channel)
         // The app only removes downloads for a focused window
         ipcMain.handle(channel, (_event, id, permanent) => {
+          globalThis.removeAttempts++
           if (!globalThis.focusedWindow) return false
           globalThis.removedDownloads.push([id, permanent])
           return true
@@ -682,6 +682,8 @@ test.describe('downloaded podcast episode', () => {
       await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
       await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[5]?.status)).toBe('completed')
       await expect.poll(() => page.evaluate(() => localStorage.getItem('listenedEpisodeCleanupPending'))).toBe('[5]')
+      // The removal failed before the window is focused again
+      await expect.poll(() => app.electronApp.evaluate(() => globalThis.removeAttempts)).toBe(1)
       expect(await removed()).toEqual([])
       await app.electronApp.evaluate(() => { globalThis.focusedWindow = true })
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))

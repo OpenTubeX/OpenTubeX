@@ -36,7 +36,8 @@ export function downloadedFileMimeType(download, file) {
   const extension = (file.extension ?? file.path?.split('.').at(-1) ?? '').toLowerCase()
   if (download.mode === 'audio' && extension === 'webm') return 'audio/webm'
   if (download.mode === 'audio' && extension === 'mp4') return 'audio/mp4'
-  return DOWNLOADED_MEDIA_MIME_TYPES[extension]
+  // Not the inherited properties of the map, which a file name can end in
+  return Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension) ? DOWNLOADED_MEDIA_MIME_TYPES[extension] : undefined
 }
 
 /**
@@ -124,7 +125,7 @@ export function localPlaybackDownloadIds(downloads) {
     for (const file of download.files ?? []) {
       const extension = file.extension ?? file.path?.split('.').at(-1)?.toLowerCase() ?? ''
       // The watch page only plays formats it has a MIME type for.
-      if (!file.videoId || !isPlayableDownloadFile(file) || !DOWNLOADED_MEDIA_MIME_TYPES[extension]) continue
+      if (!file.videoId || !isPlayableDownloadFile(file) || !Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension)) continue
       const current = best.get(file.videoId)
       if (current === undefined || (download.mode === 'video') > (current.mode === 'video') ||
         (download.mode === current.mode && download.id > current.id)) {

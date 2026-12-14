@@ -59,6 +59,8 @@ export function startListenedEpisodeCleanup(store, i18n) {
   const waiting = new Set()
   /** @type {Set<number>} the downloads of listened episodes that still download */
   const downloading = new Set()
+  /** @type {Set<number>} the downloads to try again once this window's attempt finished */
+  const retries = new Set()
 
   /** @param {number} id */
   async function removeWhenUnused(id) {
@@ -92,7 +94,10 @@ export function startListenedEpisodeCleanup(store, i18n) {
       })
     }
 
-    if (waiting.has(id)) return
+    if (waiting.has(id)) {
+      retries.add(id)
+      return
+    }
     waiting.add(id)
     try {
       // Pages hold the episode while they show it, also while it streams
@@ -109,6 +114,8 @@ export function startListenedEpisodeCleanup(store, i18n) {
     }
     // It may have completed while this window read its history entry
     if (store.getters.getYtDlpDownloads[id]?.status === 'completed' && downloading.delete(id)) removeWhenUnused(id)
+    // Or the window was focused again while its removal failed
+    else if (retries.delete(id) && readPending().includes(id)) removeWhenUnused(id)
   }
 
   /** @param {number[]} ids */
