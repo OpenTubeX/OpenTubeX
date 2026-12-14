@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Du følger allerede alle feedene i denne filen.
     YouTube Channels Skipped: YouTube-kanaler ble hoppet over. Importer filen under Data og lagring for å abonnere på dem.
     Feeds Exported: RSS-feedene dine er eksportert.
+    Search Feeds: Søk i feeder
+    No Matching Feeds: Ingen feeder samsvarer med søket ditt.
+    Feed Count: 1 feed | {count} feeder
+    Selected Count: '{count} valgt | {count} valgt'
+    Select Feed: Velg {feed}
+    Rename Feed: Gi {feed} nytt navn
+    Feed Name: Feednavn
+    Feeds Removed: 1 feed fjernet. | {count} feeder fjernet.
+    Load More Feeds: Last inn flere feeder
+    Sort By:
+      Latest Item Newest: Nyeste element (nyeste)
+      Latest Item Oldest: Nyeste element (eldste)
     Podcasts:
       Open: Søk etter podkaster
       Title: Finn en podkast

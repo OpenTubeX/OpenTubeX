@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Heuliañ a rit dija an holl lanvoù er restr-mañ.
     YouTube Channels Skipped: Lammet eo bet ar chadennoù YouTube. Evit koumanantiñ dezho, enporzhiit ar restr e Roadennoù ha kadaviñ.
     Feeds Exported: Ezporzhiet eo bet ho lanvoù RSS.
+    Search Feeds: Klask lanvoù
+    No Matching Feeds: Lanv ebet ne glot gant ho klask.
+    Feed Count: '{count} lanv | {count} lanv | {count} lanv | {count} a lanvoù | {count} lanv'
+    Selected Count: '{count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet'
+    Select Feed: Diuzañ {feed}
+    Rename Feed: Adenvel {feed}
+    Feed Name: Anv al lanv
+    Feeds Removed: '{count} lanv dilamet. | {count} lanv dilamet. | {count} lanv dilamet. | {count} a lanvoù dilamet. | {count} lanv dilamet.'
+    Load More Feeds: Kargañ muioc'h a lanvoù
+    Sort By:
+      Latest Item Newest: Elfenn nevesañ (Nevesañ)
+      Latest Item Oldest: Elfenn nevesañ (Koshañ)
     Podcasts:
       Open: Klask podkastoù
       Title: Kavout ur podkast

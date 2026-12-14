@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Ακολουθείτε ήδη όλες τις ροές αυτού του αρχείου.
     YouTube Channels Skipped: Τα κανάλια YouTube παραλείφθηκαν. Για να εγγραφείτε σε αυτά, εισαγάγετε το αρχείο στην ενότητα «Δεδομένα και αποθηκευτικός χώρος».
     Feeds Exported: Οι ροές RSS σας εξήχθησαν.
+    Search Feeds: Αναζήτηση ροών
+    No Matching Feeds: Καμία ροή δεν ταιριάζει με την αναζήτησή σας.
+    Feed Count: 1 ροή | {count} ροές
+    Selected Count: '{count} επιλεγμένη | {count} επιλεγμένες'
+    Select Feed: Επιλογή {feed}
+    Rename Feed: Μετονομασία {feed}
+    Feed Name: Όνομα ροής
+    Feeds Removed: Αφαιρέθηκε 1 ροή. | Αφαιρέθηκαν {count} ροές.
+    Load More Feeds: Φόρτωση περισσότερων ροών
+    Sort By:
+      Latest Item Newest: Πιο πρόσφατο στοιχείο (Νεότερο)
+      Latest Item Oldest: Πιο πρόσφατο στοιχείο (Παλαιότερο)
     Podcasts:
       Open: Αναζήτηση podcast
       Title: Εύρεση podcast

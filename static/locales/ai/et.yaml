@@ -226,6 +226,18 @@ Subscriptions:
     All Feeds Already Followed: Sa jälgid juba kõiki selle faili vooge.
     YouTube Channels Skipped: YouTube'i kanalid jäeti vahele. Nende tellimiseks impordi fail jaotises Andmed ja salvestusruum.
     Feeds Exported: Sinu RSS-vood on eksporditud.
+    Search Feeds: Otsi voogusid
+    No Matching Feeds: Ükski voog ei vasta sinu otsingule.
+    Feed Count: 1 voog | {count} voogu
+    Selected Count: '{count} valitud | {count} valitud'
+    Select Feed: Vali {feed}
+    Rename Feed: Nimeta {feed} ümber
+    Feed Name: Voo nimi
+    Feeds Removed: 1 voog eemaldati. | {count} voogu eemaldati.
+    Load More Feeds: Laadi rohkem voogusid
+    Sort By:
+      Latest Item Newest: Uusim kirje (uusimad)
+      Latest Item Oldest: Uusim kirje (vanimad)
     Podcasts:
       Open: Otsi taskuhäälingusaateid
       Title: Leia taskuhäälingusaade

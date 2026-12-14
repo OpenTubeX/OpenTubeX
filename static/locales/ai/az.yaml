@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Bu fayldakı bütün lentləri artıq izləyirsiniz.
     YouTube Channels Skipped: YouTube kanalları ötürüldü. Onlara abunə olmaq üçün faylı Məlumat və yaddaş bölməsində idxal edin.
     Feeds Exported: RSS lentləriniz ixrac edildi.
+    Search Feeds: Lentləri axtar
+    No Matching Feeds: Axtarışınıza uyğun lent yoxdur.
+    Feed Count: 1 lent | {count} lent
+    Selected Count: '{count} seçildi | {count} seçildi'
+    Select Feed: '{feed} seç'
+    Rename Feed: '{feed} adını dəyiş'
+    Feed Name: Lent adı
+    Feeds Removed: 1 lent silindi. | {count} lent silindi.
+    Load More Feeds: Daha çox lent yüklə
+    Sort By:
+      Latest Item Newest: Ən son element (Ən yeni)
+      Latest Item Oldest: Ən son element (Ən köhnə)
     Podcasts:
       Open: Podkastları axtar
       Title: Podkast tap

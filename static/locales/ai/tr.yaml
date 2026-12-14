@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Bu dosyadaki tüm akışları zaten takip ediyorsunuz.
     YouTube Channels Skipped: YouTube kanalları atlandı. Onlara abone olmak için dosyayı Veri ve Depolama bölümünde içe aktarın.
     Feeds Exported: RSS akışlarınız dışa aktarıldı.
+    Search Feeds: Akışlarda ara
+    No Matching Feeds: Aramanızla eşleşen akış yok.
+    Feed Count: 1 akış | {count} akış
+    Selected Count: '{count} seçildi | {count} seçildi'
+    Select Feed: '{feed} öğesini seç'
+    Rename Feed: '{feed} öğesini yeniden adlandır'
+    Feed Name: Akış adı
+    Feeds Removed: 1 akış kaldırıldı. | {count} akış kaldırıldı.
+    Load More Feeds: Daha fazla akış yükle
+    Sort By:
+      Latest Item Newest: En son öğe (En Yeni)
+      Latest Item Oldest: En son öğe (En Eski)
     Podcasts:
       Open: Podcast ara
       Title: Podcast bul

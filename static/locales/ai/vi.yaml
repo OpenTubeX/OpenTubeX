@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Bạn đã theo dõi mọi nguồn cấp trong tệp này.
     YouTube Channels Skipped: Đã bỏ qua các kênh YouTube. Để đăng ký các kênh đó, hãy nhập tệp trong Dữ liệu và bộ nhớ.
     Feeds Exported: Đã xuất nguồn cấp RSS của bạn.
+    Search Feeds: Tìm nguồn cấp
+    No Matching Feeds: Không có nguồn cấp nào khớp với tìm kiếm của bạn.
+    Feed Count: '{count} nguồn cấp'
+    Selected Count: Đã chọn {count}
+    Select Feed: Chọn {feed}
+    Rename Feed: Đổi tên {feed}
+    Feed Name: Tên nguồn cấp
+    Feeds Removed: Đã xóa {count} nguồn cấp.
+    Load More Feeds: Tải thêm nguồn cấp
+    Sort By:
+      Latest Item Newest: Mục mới nhất (Mới nhất)
+      Latest Item Oldest: Mục mới nhất (Cũ nhất)
     Podcasts:
       Open: Tìm podcast
       Title: Tìm một podcast

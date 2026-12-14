@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Ви вже стежите за всіма стрічками з цього файлу.
     YouTube Channels Skipped: Канали YouTube пропущено. Щоб підписатися на них, імпортуйте файл у розділі «Дані та сховище».
     Feeds Exported: Ваші RSS-стрічки експортовано.
+    Search Feeds: Пошук стрічок
+    No Matching Feeds: Немає стрічок, що відповідають вашому пошуку.
+    Feed Count: '{count} стрічка | {count} стрічки | {count} стрічок'
+    Selected Count: Вибрано {count} | Вибрано {count} | Вибрано {count}
+    Select Feed: Вибрати {feed}
+    Rename Feed: Перейменувати {feed}
+    Feed Name: Назва стрічки
+    Feeds Removed: Вилучено {count} стрічку. | Вилучено {count} стрічки. | Вилучено {count} стрічок.
+    Load More Feeds: Завантажити більше стрічок
+    Sort By:
+      Latest Item Newest: Останній елемент (спочатку нові)
+      Latest Item Oldest: Останній елемент (спочатку старі)
     Podcasts:
       Open: Шукати подкасти
       Title: Знайти подкаст

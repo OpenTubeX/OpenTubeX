@@ -137,6 +137,18 @@ Subscriptions:
     All Feeds Already Followed: Obserwujesz już wszystkie kanały z tego pliku.
     YouTube Channels Skipped: Pominięto kanały YouTube. Aby je subskrybować, zaimportuj plik w sekcji Dane i pamięć.
     Feeds Exported: Twoje kanały RSS zostały wyeksportowane.
+    Search Feeds: Szukaj kanałów
+    No Matching Feeds: Żaden kanał nie pasuje do wyszukiwania.
+    Feed Count: 1 kanał | {count} kanały | {count} kanałów
+    Selected Count: Wybrano {count} | Wybrano {count} | Wybrano {count}
+    Select Feed: Wybierz {feed}
+    Rename Feed: Zmień nazwę {feed}
+    Feed Name: Nazwa kanału
+    Feeds Removed: Usunięto 1 kanał. | Usunięto {count} kanały. | Usunięto {count} kanałów.
+    Load More Feeds: Wczytaj więcej kanałów
+    Sort By:
+      Latest Item Newest: Najnowszy element (najnowsze)
+      Latest Item Oldest: Najnowszy element (najstarsze)
     Podcasts:
       Open: Szukaj podcastów
       Title: Znajdź podcast

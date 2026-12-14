@@ -1569,6 +1569,158 @@ test.describe('when RSS feeds are the only enabled feeds', () => {
   })
 })
 
+test.describe('in the feed manager', () => {
+  const FEEDS = [
+    { url: 'https://rss.example.test/beta.xml', title: 'Beta podcast' },
+    { url: 'https://rss.example.test/alpha.xml', title: 'Alpha news' },
+    { url: 'https://rss.example.test/gamma.xml', title: 'Gamma videos' },
+  ]
+  test.use({
+    seed: { settings: { fetchSubscriptionsAutomatically: false, enableRssFeeds: true, followedRssFeeds: FEEDS } }
+  })
+
+  /** @param {import('@playwright/test').Page} page */
+  function savedTitles(page) {
+    return page.evaluate(() => window.$store.getters.getFollowedRssFeeds.map(feed => feed.title))
+  }
+
+  test('renames and reorders feeds, and finds them by searching and sorting', async ({ page }) => {
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
+    const manager = await openFeedManager(page)
+    const rows = manager.locator('.feedRow')
+    await expect(manager.locator('.feedCount')).toHaveText('3 feeds')
+    await expect(rows).toHaveText([/Beta podcast/, /Alpha news/, /Gamma videos/])
+
+    // Escape and an empty name keep the old name, without closing the settings
+    const name = manager.getByRole('textbox', { name: 'Feed name' })
+    await manager.getByRole('button', { name: 'Rename Beta podcast' }).click()
+    await expect(name).toBeFocused()
+    await name.fill('Discarded')
+    await name.press('Escape')
+    await expect(manager.getByRole('button', { name: 'Rename Beta podcast' })).toBeFocused()
+    await manager.getByRole('button', { name: 'Rename Beta podcast' }).click()
+    await name.fill('  ')
+    await name.press('Enter')
+    await expect(manager.getByRole('button', { name: 'Rename Beta podcast' })).toBeFocused()
+    await manager.getByRole('button', { name: 'Rename Beta podcast' }).click()
+    await name.fill('Zeta podcast')
+    await name.press('Enter')
+    await expect(manager.getByRole('button', { name: 'Rename Zeta podcast' })).toBeFocused()
+    await expect.poll(() => savedTitles(page)).toEqual(['Zeta podcast', 'Alpha news', 'Gamma videos'])
+
+    // The grips move feeds in the custom order, with the keyboard and by dragging
+    const grip = feed => manager.getByRole('button', { name: `${feed}: Drag or use the arrow keys to reorder` })
+    await grip('Zeta podcast').focus()
+    await grip('Zeta podcast').press('End')
+    await expect(rows).toHaveText([/Alpha news/, /Gamma videos/, /Zeta podcast/])
+    await expect(grip('Zeta podcast')).toBeFocused()
+    await expect(manager.getByRole('status').filter({ hasText: 'moved' })).toHaveText('Zeta podcast moved to position 3 of 3.')
+    await grip('Zeta podcast').press('ArrowUp')
+    await expect(rows).toHaveText([/Alpha news/, /Zeta podcast/, /Gamma videos/])
+
+    const from = await grip('Gamma videos').boundingBox()
+    const to = await rows.first().boundingBox()
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 8 })
+    await page.mouse.up()
+    await expect(rows).toHaveText([/Gamma videos/, /Alpha news/, /Zeta podcast/])
+    await expect.poll(() => savedTitles(page)).toEqual(['Gamma videos', 'Alpha news', 'Zeta podcast'])
+
+    // Other orders and searches show only part of the custom order, so they can't reorder it
+    await manager.getByRole('combobox', { name: 'Sort By' }).click()
+    await page.getByRole('option', { name: 'Z-A' }).click()
+    await expect(rows).toHaveText([/Zeta podcast/, /Gamma videos/, /Alpha news/])
+    await expect(manager.locator('.feedGrip')).toHaveCount(0)
+    expect(await page.evaluate(() => window.$store.getters.getRssFeedsSortBy)).toBe('name_descending')
+    await expect.poll(() => savedTitles(page)).toEqual(['Gamma videos', 'Alpha news', 'Zeta podcast'])
+
+    const search = manager.getByRole('searchbox', { name: 'Search feeds' })
+    await manager.getByRole('combobox', { name: 'Sort By' }).click()
+    await page.getByRole('option', { name: 'Custom' }).click()
+    await search.fill('ZETA')
+    await expect(rows).toHaveText([/Zeta podcast/])
+    await expect(manager.locator('.feedGrip')).toHaveCount(0)
+    // Addresses match too
+    await search.fill('alpha.xml')
+    await expect(rows).toHaveText([/Alpha news/])
+    await search.fill('nothing')
+    await expect(rows).toHaveCount(0)
+    await expect(manager.getByText('No feeds match your search.')).toBeVisible()
+    await search.fill('')
+    await expect(rows).toHaveText([/Gamma videos/, /Alpha news/, /Zeta podcast/])
+  })
+
+  test('removes the selected feeds and brings them back to their places', async ({ page }) => {
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
+    const manager = await openFeedManager(page)
+    const rows = manager.locator('.feedRow')
+    const remove = manager.locator('.selectionBar').getByRole('button', { name: 'Remove' })
+    await expect(remove).toBeDisabled()
+
+    await rows.nth(0).locator('.feedCheckbox label').click()
+    await rows.nth(2).locator('.feedCheckbox label').click()
+    await expect(manager.locator('.feedCount')).toHaveText('2 selected')
+    // Only the feeds a search shows stay selected
+    await manager.getByRole('searchbox', { name: 'Search feeds' }).fill('gamma')
+    await expect(manager.locator('.feedCount')).toHaveText('1 selected')
+    await manager.getByRole('searchbox', { name: 'Search feeds' }).fill('')
+    await expect(manager.locator('.feedCount')).toHaveText('2 selected')
+
+    await remove.click()
+    await expect(rows).toHaveText([/Alpha news/])
+    await expect(manager.locator('.feedCount')).toHaveText('1 feed')
+    await expect(manager.getByRole('checkbox', { name: 'Select all' })).toBeFocused()
+    await expect.poll(() => savedTitles(page)).toEqual(['Alpha news'])
+
+    await page.locator('.toast-holder').getByText('2 feeds removed.').waitFor()
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(rows).toHaveText([/Beta podcast/, /Alpha news/, /Gamma videos/])
+    await expect.poll(() => savedTitles(page)).toEqual(['Beta podcast', 'Alpha news', 'Gamma videos'])
+
+    // Select all selects every shown feed, and removing a single feed moves the focus to the next one
+    await manager.locator('.selectAll label').click()
+    await expect(manager.locator('.feedCount')).toHaveText('3 selected')
+    await manager.locator('.selectAll label').click()
+    await expect(manager.locator('.feedCount')).toHaveText('3 feeds')
+    await manager.getByRole('button', { name: 'Remove Alpha news' }).click()
+    await expect(rows).toHaveText([/Beta podcast/, /Gamma videos/])
+    await expect(manager.getByRole('button', { name: 'Remove Gamma videos' })).toBeFocused()
+  })
+})
+
+test.describe('with more followed feeds than a page of the feed manager', () => {
+  const feeds = Array.from({ length: 60 }, (_, index) => ({
+    url: `https://rss.example.test/feed-${index}.xml`,
+    title: `Feed ${String(index).padStart(2, '0')}`
+  }))
+  test.use({
+    seed: { settings: { fetchSubscriptionsAutomatically: false, enableRssFeeds: true, followedRssFeeds: feeds } }
+  })
+
+  test('renders more feeds as the list scrolls, also to keep a moved feed in view', async ({ page }) => {
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
+    const manager = await openFeedManager(page)
+    const rows = manager.locator('.feedRow')
+    await expect(rows).toHaveCount(50)
+    await expect(manager.locator('.feedCount')).toHaveText('60 feeds')
+
+    // Moving a feed past the rendered ones renders them, so its grip keeps the focus
+    const grip = manager.getByRole('button', { name: 'Feed 00: Drag or use the arrow keys to reorder' })
+    await grip.focus()
+    await grip.press('End')
+    await expect(rows).toHaveCount(60)
+    await expect(rows.last()).toContainText('Feed 00')
+    await expect(grip).toBeFocused()
+
+    // A new search starts again from the first page, and scrolling loads the rest
+    await manager.getByRole('searchbox', { name: 'Search feeds' }).fill('feed')
+    await expect(rows).toHaveCount(50)
+    await manager.locator('.rssFeedsScroller').evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect(rows).toHaveCount(60)
+  })
+})
+
 test.describe('with many followed feeds', () => {
   const feeds = Array.from({ length: 30 }, (_, index) => ({
     url: `https://rss.example.test/feed-${index}.xml`,
@@ -1594,6 +1746,20 @@ test.describe('with many followed feeds', () => {
     }
     await expect(manager.locator('.feedRow')).toHaveCount(25)
     await expectScrollAtRenderedEnd(scroller)
+
+    // A search starts at the top of the found feeds, and removing them all leaves no empty space
+    const search = manager.getByRole('searchbox', { name: 'Search feeds' })
+    await search.fill('Feed 1')
+    await expect(manager.locator('.feedRow')).toHaveCount(10)
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await manager.locator('.selectAll label').click()
+    await manager.locator('.selectionBar').getByRole('button', { name: 'Remove' }).click()
+    await expect(manager.getByText('No feeds match your search.')).toBeVisible()
+    await expectScrollAtRenderedEnd(scroller)
+    await search.fill('')
+    await expect(manager.locator('.feedRow')).toHaveCount(15)
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
 
     await page.evaluate(() => window.$store.dispatch('updateFollowedRssFeeds', []))
     await expect(manager.getByText("You don't follow any RSS feeds yet.")).toBeVisible()
@@ -1815,8 +1981,9 @@ test.describe('without followed feeds', () => {
     await page.route('https://rss.example.test/**', route => {
       const url = route.request().url()
       if (url.endsWith('.jpg')) return route.fulfill({ path: THUMBNAIL_PATH })
-      if (url === 'https://rss.example.test/show.xml') {
-        return route.fulfill({ contentType: 'application/rss+xml', body: '<?xml version="1.0"?><rss version="2.0"><channel><title>Example Show</title></channel></rss>' })
+      const title = { 'https://rss.example.test/show.xml': 'Example Show', 'https://rss.example.test/other.xml': 'Other Show' }[url]
+      if (title) {
+        return route.fulfill({ contentType: 'application/rss+xml', body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title></channel></rss>` })
       }
       return route.fulfill({ contentType: 'application/rss+xml', body: rssFeed })
     })
@@ -1837,17 +2004,18 @@ test.describe('without followed feeds', () => {
     await expect(results.first()).toContainText('Example Host')
     await results.first().getByRole('button', { name: 'Follow Example Show' }).click()
 
-    await expect(dialog).toHaveCount(0)
-    await expect(manager.locator('.feedRow').last()).toContainText('Example Show')
-    expect(await page.evaluate(() => window.$store.getters.getFollowedRssFeeds.map(feed => feed.url))).toEqual(['https://rss.example.test/show.xml'])
-
-    // Followed podcasts can't be followed again
-    await manager.getByRole('button', { name: 'Search Podcasts' }).click()
-    await search.fill('example')
-    await search.press('Enter')
+    // The search stays open to follow more podcasts, and followed ones can't be followed again
     await expect(results.first().getByRole('button', { name: 'Following' })).toBeDisabled()
-    await expect(results.last().getByRole('button', { name: 'Follow Other Show' })).toBeEnabled()
-    expect(searches).toEqual(['nothing', 'example', 'example'])
+    await expect(search).toBeFocused()
+    await results.last().getByRole('button', { name: 'Follow Other Show' }).click()
+    await expect(results.last().getByRole('button', { name: 'Following' })).toBeDisabled()
+    expect(await page.evaluate(() => window.$store.getters.getFollowedRssFeeds.map(feed => feed.url)))
+      .toEqual(['https://rss.example.test/show.xml', 'https://rss.example.test/other.xml'])
+
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(manager.locator('.feedRow')).toHaveText([/Example Show/, /Other Show/])
+    expect(searches).toEqual(['nothing', 'example'])
   })
 
   test('plays podcast episodes and streams from their enclosure with the metadata of their feed', async ({ app, page }) => {

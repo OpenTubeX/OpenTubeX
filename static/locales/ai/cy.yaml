@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Rydych chi eisoes yn dilyn pob ffrwd yn y ffeil hon.
     YouTube Channels Skipped: Cafodd sianeli YouTube eu hepgor. I danysgrifio iddyn nhw, mewnforiwch y ffeil o dan Data a storfa.
     Feeds Exported: Mae eich ffrydiau RSS wedi'u hallforio.
+    Search Feeds: Chwilio ffrydiau
+    No Matching Feeds: Does dim ffrydiau'n cyfateb i'ch chwiliad.
+    Feed Count: '{count} o ffrydiau | 1 ffrwd | {count} ffrwd | {count} ffrwd | {count} ffrwd | {count} o ffrydiau'
+    Selected Count: '{count} wedi''u dewis | {count} wedi''i ddewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis'
+    Select Feed: Dewis {feed}
+    Rename Feed: Ailenwi {feed}
+    Feed Name: Enw'r ffrwd
+    Feeds Removed: Dilëwyd {count} o ffrydiau. | Dilëwyd 1 ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} o ffrydiau.
+    Load More Feeds: Llwytho mwy o ffrydiau
+    Sort By:
+      Latest Item Newest: Eitem ddiweddaraf (Mwyaf Newydd)
+      Latest Item Oldest: Eitem ddiweddaraf (Hynaf)
     Podcasts:
       Open: Chwilio podlediadau
       Title: Dod o hyd i bodlediad

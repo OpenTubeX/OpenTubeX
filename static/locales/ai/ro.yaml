@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Urmărești deja toate fluxurile din acest fișier.
     YouTube Channels Skipped: Canalele YouTube au fost omise. Pentru a te abona la ele, importă fișierul în Date și spațiu de stocare.
     Feeds Exported: Fluxurile tale RSS au fost exportate.
+    Search Feeds: Caută fluxuri
+    No Matching Feeds: Niciun flux nu corespunde căutării tale.
+    Feed Count: 1 flux | {count} fluxuri | {count} de fluxuri
+    Selected Count: '{count} selectat | {count} selectate | {count} de selectate'
+    Select Feed: Selectează {feed}
+    Rename Feed: Redenumește {feed}
+    Feed Name: Numele fluxului
+    Feeds Removed: A fost eliminat 1 flux. | Au fost eliminate {count} fluxuri. | Au fost eliminate {count} de fluxuri.
+    Load More Feeds: Încarcă mai multe fluxuri
+    Sort By:
+      Latest Item Newest: Cel mai nou element (cel mai nou)
+      Latest Item Oldest: Cel mai nou element (cel mai vechi)
     Podcasts:
       Open: Caută podcasturi
       Title: Găsește un podcast

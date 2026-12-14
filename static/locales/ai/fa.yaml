@@ -315,6 +315,18 @@ Subscriptions:
     All Feeds Already Followed: شما همه خوراک‌های این پرونده را از قبل دنبال می‌کنید.
     YouTube Channels Skipped: کانال‌های YouTube نادیده گرفته شدند. برای اشتراک در آن‌ها، پرونده را در «داده و فضای ذخیره‌سازی» درون‌ریزی کنید.
     Feeds Exported: خوراک‌های RSS شما برون‌بری شدند.
+    Search Feeds: جستجوی خوراک‌ها
+    No Matching Feeds: هیچ خوراکی با جستجوی شما مطابقت ندارد.
+    Feed Count: '{count} خوراک | {count} خوراک'
+    Selected Count: '{count} مورد انتخاب شد | {count} مورد انتخاب شد'
+    Select Feed: انتخاب {feed}
+    Rename Feed: تغییر نام {feed}
+    Feed Name: نام خوراک
+    Feeds Removed: '{count} خوراک حذف شد. | {count} خوراک حذف شد.'
+    Load More Feeds: بارگیری خوراک‌های بیشتر
+    Sort By:
+      Latest Item Newest: جدیدترین مورد (جدیدترین)
+      Latest Item Oldest: جدیدترین مورد (قدیمی‌ترین)
     Podcasts:
       Open: جست‌وجوی پادکست‌ها
       Title: یافتن پادکست

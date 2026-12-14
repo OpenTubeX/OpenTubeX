@@ -330,6 +330,18 @@ Subscriptions:
     All Feeds Already Followed: Jau sekate visus šio failo kanalus.
     YouTube Channels Skipped: „YouTube“ kanalai praleisti. Norėdami juos prenumeruoti, importuokite failą skiltyje „Duomenys ir saugykla“.
     Feeds Exported: Jūsų RSS kanalai eksportuoti.
+    Search Feeds: Ieškoti kanalų
+    No Matching Feeds: Nė vienas kanalas neatitinka jūsų paieškos.
+    Feed Count: '{count} kanalas | {count} kanalai | {count} kanalų'
+    Selected Count: Pasirinktas {count} | Pasirinkti {count} | Pasirinkta {count}
+    Select Feed: Pasirinkti {feed}
+    Rename Feed: Pervadinti {feed}
+    Feed Name: Kanalo pavadinimas
+    Feeds Removed: Pašalintas {count} kanalas. | Pašalinti {count} kanalai. | Pašalinta {count} kanalų.
+    Load More Feeds: Įkelti daugiau kanalų
+    Sort By:
+      Latest Item Newest: Naujausias elementas (naujausi)
+      Latest Item Oldest: Naujausias elementas (seniausi)
     Podcasts:
       Open: Ieškoti tinklalaidžių
       Title: Rasti tinklalaidę

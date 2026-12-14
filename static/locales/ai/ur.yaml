@@ -334,6 +334,18 @@ Subscriptions:
     All Feeds Already Followed: آپ اس فائل کی تمام فیڈز پہلے ہی فالو کر رہے ہیں۔
     YouTube Channels Skipped: YouTube چینلز چھوڑ دیے گئے۔ انہیں سبسکرائب کرنے کے لیے فائل کو ڈیٹا اور اسٹوریج میں درآمد کریں۔
     Feeds Exported: آپ کی RSS فیڈز برآمد کر دی گئیں۔
+    Search Feeds: فیڈز تلاش کریں
+    No Matching Feeds: آپ کی تلاش سے کوئی فیڈ مطابقت نہیں رکھتی۔
+    Feed Count: 1 فیڈ | {count} فیڈز
+    Selected Count: '{count} منتخب | {count} منتخب'
+    Select Feed: '{feed} منتخب کریں'
+    Rename Feed: '{feed} کا نام تبدیل کریں'
+    Feed Name: فیڈ کا نام
+    Feeds Removed: 1 فیڈ ہٹا دی گئی۔ | {count} فیڈز ہٹا دی گئیں۔
+    Load More Feeds: مزید فیڈز لوڈ کریں
+    Sort By:
+      Latest Item Newest: تازہ ترین آئٹم (جدید ترین)
+      Latest Item Oldest: تازہ ترین آئٹم (قدیم ترین)
     Podcasts:
       Open: پوڈکاسٹ تلاش کریں
       Title: پوڈکاسٹ ڈھونڈیں

@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Všetky kanály v tomto súbore už sledujete.
     YouTube Channels Skipped: Kanály YouTube sa preskočili. Ak ich chcete odoberať, importujte súbor v sekcii Údaje a úložisko.
     Feeds Exported: Vaše kanály RSS sa exportovali.
+    Search Feeds: Hľadať kanály
+    No Matching Feeds: Vášmu hľadaniu nezodpovedajú žiadne kanály.
+    Feed Count: 1 kanál | {count} kanály | {count} kanálov
+    Selected Count: '{count} vybraný | {count} vybrané | {count} vybraných'
+    Select Feed: Vybrať {feed}
+    Rename Feed: Premenovať {feed}
+    Feed Name: Názov kanála
+    Feeds Removed: Odstránil sa 1 kanál. | Odstránili sa {count} kanály. | Odstránilo sa {count} kanálov.
+    Load More Feeds: Načítať ďalšie kanály
+    Sort By:
+      Latest Item Newest: Najnovšia položka (najnovšie)
+      Latest Item Oldest: Najnovšia položka (najstaršie)
     Podcasts:
       Open: Hľadať podcasty
       Title: Nájsť podcast

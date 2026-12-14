@@ -272,6 +272,18 @@ Subscriptions:
     All Feeds Already Followed: Du hast bereits alle Feeds in dieser Datei abonniert.
     YouTube Channels Skipped: YouTube-Kanäle wurden übersprungen. Um sie zu abonnieren, importiere die Datei unter Daten & Speicher.
     Feeds Exported: Deine RSS-Feeds wurden exportiert.
+    Search Feeds: Feeds durchsuchen
+    No Matching Feeds: Keine Feeds entsprechen deiner Suche.
+    Feed Count: 1 Feed | {count} Feeds
+    Selected Count: '{count} ausgewählt | {count} ausgewählt'
+    Select Feed: '{feed} auswählen'
+    Rename Feed: '{feed} umbenennen'
+    Feed Name: Name des Feeds
+    Feeds Removed: 1 Feed entfernt. | {count} Feeds entfernt.
+    Load More Feeds: Weitere Feeds laden
+    Sort By:
+      Latest Item Newest: Letzter Eintrag (Neueste)
+      Latest Item Oldest: Letzter Eintrag (Älteste)
     Podcasts:
       Open: Podcasts suchen
       Title: Podcast finden

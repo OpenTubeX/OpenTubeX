@@ -298,6 +298,18 @@ Subscriptions:
     All Feeds Already Followed: Je volgt alle feeds in dit bestand al.
     YouTube Channels Skipped: YouTube-kanalen zijn overgeslagen. Importeer het bestand onder Gegevens en opslag om je erop te abonneren.
     Feeds Exported: Je RSS-feeds zijn geëxporteerd.
+    Search Feeds: Feeds zoeken
+    No Matching Feeds: Geen feeds komen overeen met je zoekopdracht.
+    Feed Count: 1 feed | {count} feeds
+    Selected Count: '{count} geselecteerd | {count} geselecteerd'
+    Select Feed: '{feed} selecteren'
+    Rename Feed: '{feed} hernoemen'
+    Feed Name: Feednaam
+    Feeds Removed: 1 feed verwijderd. | {count} feeds verwijderd.
+    Load More Feeds: Meer feeds laden
+    Sort By:
+      Latest Item Newest: Nieuwste item (nieuwste)
+      Latest Item Oldest: Nieuwste item (oudste)
     Podcasts:
       Open: Podcasts zoeken
       Title: Een podcast vinden

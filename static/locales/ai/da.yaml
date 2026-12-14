@@ -300,6 +300,18 @@ Subscriptions:
     All Feeds Already Followed: Du følger allerede alle feeds i denne fil.
     YouTube Channels Skipped: YouTube-kanaler blev sprunget over. Importér filen under Data og lager for at abonnere på dem.
     Feeds Exported: Dine RSS-feeds er blevet eksporteret.
+    Search Feeds: Søg i feeds
+    No Matching Feeds: Ingen feeds matcher din søgning.
+    Feed Count: 1 feed | {count} feeds
+    Selected Count: '{count} valgt | {count} valgt'
+    Select Feed: Vælg {feed}
+    Rename Feed: Omdøb {feed}
+    Feed Name: Feednavn
+    Feeds Removed: 1 feed fjernet. | {count} feeds fjernet.
+    Load More Feeds: Indlæs flere feeds
+    Sort By:
+      Latest Item Newest: Seneste element (nyeste)
+      Latest Item Oldest: Seneste element (ældste)
     Podcasts:
       Open: Søg efter podcasts
       Title: Find en podcast

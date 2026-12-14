@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: このファイルのフィードはすべてフォロー済みです。
     YouTube Channels Skipped: YouTube チャンネルはスキップされました。登録するには、「データとストレージ」でファイルをインポートしてください。
     Feeds Exported: RSS フィードをエクスポートしました。
+    Search Feeds: フィードを検索
+    No Matching Feeds: 検索に一致するフィードはありません。
+    Feed Count: '{count} 件のフィード'
+    Selected Count: '{count} 件を選択中'
+    Select Feed: '{feed} を選択'
+    Rename Feed: '{feed} の名前を変更'
+    Feed Name: フィード名
+    Feeds Removed: '{count} 件のフィードを削除しました。'
+    Load More Feeds: さらにフィードを読み込む
+    Sort By:
+      Latest Item Newest: 最新の項目 (新しい順)
+      Latest Item Oldest: 最新の項目 (古い順)
     Podcasts:
       Open: ポッドキャストを検索
       Title: ポッドキャストを探す

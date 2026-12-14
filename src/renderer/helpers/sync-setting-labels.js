@@ -312,6 +312,10 @@ export const SYNC_SETTING_LABELS = {
   returnYouTubeDislikesUrl: 'Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url',
   rotateFullscreenToLandscape: 'Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen',
   rssFeedsAutoRefreshInterval: 'Settings.Subscription Settings.RSS Feeds Auto Refresh Interval',
+  rssFeedsSortBy: [
+    'Settings.Subscription Settings.RSS Feeds',
+    'Global.Sort By'
+  ],
   rssHubInstance: 'Subscriptions.RSS Feeds.RSSHub.Instance',
   saveVideoHistoryWithLastViewedPlaylist: 'Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist',
   screenshotFilenamePattern: 'Settings.Player Settings.Screenshot.File Name Label',

@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: 你已关注此文件中的所有订阅源。
     YouTube Channels Skipped: 已跳过 YouTube 频道。如需订阅这些频道，请在“数据和存储”中导入此文件。
     Feeds Exported: 你的 RSS 订阅源已导出。
+    Search Feeds: 搜索订阅源
+    No Matching Feeds: 没有与搜索匹配的订阅源。
+    Feed Count: '{count} 个订阅源'
+    Selected Count: 已选择 {count} 个
+    Select Feed: 选择 {feed}
+    Rename Feed: 重命名 {feed}
+    Feed Name: 订阅源名称
+    Feeds Removed: 已移除 {count} 个订阅源。
+    Load More Feeds: 加载更多订阅源
+    Sort By:
+      Latest Item Newest: 最新内容（最新）
+      Latest Item Oldest: 最新内容（最早）
     Podcasts:
       Open: 搜索播客
       Title: 查找播客

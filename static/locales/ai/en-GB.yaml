@@ -295,6 +295,18 @@ Subscriptions:
     All Feeds Already Followed: You already follow every feed in this file.
     YouTube Channels Skipped: "YouTube channels were skipped. To subscribe to them, import the file under Data & storage."
     Feeds Exported: Your RSS feeds have been exported.
+    Search Feeds: Search feeds
+    No Matching Feeds: No feeds match your search.
+    Feed Count: 1 feed | {count} feeds
+    Selected Count: '{count} selected | {count} selected'
+    Select Feed: Select {feed}
+    Rename Feed: Rename {feed}
+    Feed Name: Feed name
+    Feeds Removed: 1 feed removed. | {count} feeds removed.
+    Load More Feeds: Load more feeds
+    Sort By:
+      Latest Item Newest: Latest item (Newest)
+      Latest Item Oldest: Latest item (Oldest)
     Podcasts:
       Open: Search Podcasts
       Title: Find a podcast

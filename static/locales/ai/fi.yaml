@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Seuraat jo kaikkia tämän tiedoston syötteitä.
     YouTube Channels Skipped: YouTube-kanavat ohitettiin. Tilaa ne tuomalla tiedosto kohdassa Tiedot ja tallennustila.
     Feeds Exported: RSS-syötteesi on viety.
+    Search Feeds: Hae syötteitä
+    No Matching Feeds: Mikään syöte ei vastaa hakuasi.
+    Feed Count: 1 syöte | {count} syötettä
+    Selected Count: '{count} valittu | {count} valittua'
+    Select Feed: Valitse {feed}
+    Rename Feed: Nimeä {feed} uudelleen
+    Feed Name: Syötteen nimi
+    Feeds Removed: 1 syöte poistettiin. | {count} syötettä poistettiin.
+    Load More Feeds: Lataa lisää syötteitä
+    Sort By:
+      Latest Item Newest: Uusin kohde (uusin)
+      Latest Item Oldest: Uusin kohde (vanhin)
     Podcasts:
       Open: Hae podcasteja
       Title: Etsi podcast

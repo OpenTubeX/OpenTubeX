@@ -296,6 +296,18 @@ Subscriptions:
     All Feeds Already Followed: Du följer redan alla flöden i den här filen.
     YouTube Channels Skipped: YouTube-kanaler hoppades över. Importera filen under Data och lagring för att prenumerera på dem.
     Feeds Exported: Dina RSS-flöden har exporterats.
+    Search Feeds: Sök bland flöden
+    No Matching Feeds: Inga flöden matchar din sökning.
+    Feed Count: 1 flöde | {count} flöden
+    Selected Count: '{count} vald | {count} valda'
+    Select Feed: Välj {feed}
+    Rename Feed: Byt namn på {feed}
+    Feed Name: Flödesnamn
+    Feeds Removed: 1 flöde togs bort. | {count} flöden togs bort.
+    Load More Feeds: Läs in fler flöden
+    Sort By:
+      Latest Item Newest: Senaste objekt (nyast)
+      Latest Item Oldest: Senaste objekt (äldst)
     Podcasts:
       Open: Sök efter poddar
       Title: Hitta en podd

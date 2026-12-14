@@ -344,6 +344,18 @@ Subscriptions:
     All Feeds Already Followed: Ja segueixes tots els canals d'aquest fitxer.
     YouTube Channels Skipped: S'han omès els canals de YouTube. Per subscriure-t'hi, importa el fitxer a Dades i emmagatzematge.
     Feeds Exported: S'han exportat els teus canals RSS.
+    Search Feeds: Cerca canals
+    No Matching Feeds: Cap canal coincideix amb la teva cerca.
+    Feed Count: 1 canal | {count} de canals | {count} canals
+    Selected Count: '{count} seleccionat | {count} de seleccionats | {count} seleccionats'
+    Select Feed: Selecciona {feed}
+    Rename Feed: Canvia el nom de {feed}
+    Feed Name: Nom del canal
+    Feeds Removed: S'ha eliminat 1 canal. | S'han eliminat {count} de canals. | S'han eliminat {count} canals.
+    Load More Feeds: Carrega més canals
+    Sort By:
+      Latest Item Newest: Últim element (més recent)
+      Latest Item Oldest: Últim element (més antic)
     Podcasts:
       Open: Cerca pòdcasts
       Title: Troba un pòdcast
