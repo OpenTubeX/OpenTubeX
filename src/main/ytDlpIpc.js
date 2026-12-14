@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron'
+import { app } from 'electron'
 import path from 'path'
 import asyncFs from 'fs/promises'
 import { createReadStream } from 'node:fs'
@@ -8,7 +8,7 @@ import { DOWNLOADED_MEDIA_MIME_TYPES, IpcChannels } from '../constants'
 import { choosePathSetting } from './pathSettingPicker'
 import { EXECUTABLE_PATH_SETTINGS } from './settingWriteGuard'
 import { getSubscriptionAutoRefreshOwner } from './subscriptionAutoRefresh'
-import { isTrustedSender } from './ipc'
+import { handleTrusted, onTrusted } from './ipc'
 import {
   getYtDlpDownloadFile,
   handleYtDlpCancelDownload,
@@ -130,44 +130,51 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
     return choosePathSetting({ webContents: event.sender, settingId, fallbackPath, dialogOptions, updateSettingFromMain })
   }
 
-  ipcMain.handle(IpcChannels.YT_DLP_DOWNLOAD, (event, payload, retryDownloadId) => {
+  handleTrusted(IpcChannels.YT_DLP_DOWNLOAD, (event, payload, retryDownloadId) => {
     const subscriptionAutoRefreshOwner = getSubscriptionAutoRefreshOwner()
     const automaticDownloadAuthorized = subscriptionAutoRefreshOwner?.webContents.id === event.sender.id &&
       payload?.refreshOwnerTabId === subscriptionAutoRefreshOwner.tabId
     return handleYtDlpDownload(event, payload, retryDownloadId, automaticDownloadAuthorized)
-  })
+  }, null)
 
-  ipcMain.on(IpcChannels.YT_DLP_CANCEL_DOWNLOAD, handleYtDlpCancelDownload)
-  ipcMain.handle(IpcChannels.YT_DLP_CONTROL_DOWNLOAD, handleYtDlpControlDownload)
-  ipcMain.handle(IpcChannels.YT_DLP_QUEUE_ACTION, handleYtDlpQueueAction)
-  ipcMain.handle(IpcChannels.YT_DLP_LIST_DOWNLOADS, handleYtDlpListDownloads)
-  ipcMain.handle(IpcChannels.YT_DLP_CLEAR_DOWNLOADS, handleYtDlpClearDownloads)
-  ipcMain.handle(IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, handleYtDlpGetDownloadLog)
-  ipcMain.handle(IpcChannels.YT_DLP_OPEN_DOWNLOAD, handleYtDlpOpenDownload)
-  ipcMain.handle(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, handleYtDlpRemoveDownload)
+  onTrusted(IpcChannels.YT_DLP_CANCEL_DOWNLOAD, handleYtDlpCancelDownload)
 
-  ipcMain.handle(IpcChannels.YT_DLP_GET_INFO, handleYtDlpGetInfo)
+  // Channel, handler, what other senders receive, and whether only a focused
+  // window may call it
+  for (const [channel, handler, untrustedResult, requireFocus] of [
+    [IpcChannels.YT_DLP_CONTROL_DOWNLOAD, handleYtDlpControlDownload, false, true],
+    [IpcChannels.YT_DLP_QUEUE_ACTION, handleYtDlpQueueAction, false, true],
+    [IpcChannels.YT_DLP_LIST_DOWNLOADS, handleYtDlpListDownloads, []],
+    [IpcChannels.YT_DLP_CLEAR_DOWNLOADS, handleYtDlpClearDownloads, false, true],
+    [IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, handleYtDlpGetDownloadLog, null],
+    [IpcChannels.YT_DLP_OPEN_DOWNLOAD, handleYtDlpOpenDownload, false, true],
+    [IpcChannels.YT_DLP_REMOVE_DOWNLOAD, handleYtDlpRemoveDownload, false, true],
 
-  ipcMain.handle(IpcChannels.YT_DLP_GET_SUBTITLE, handleYtDlpGetSubtitle)
-  ipcMain.handle(IpcChannels.YT_DLP_CANCEL_HISTORY_REPAIR, handleYtDlpCancelHistoryRepair)
-  ipcMain.handle(IpcChannels.YT_DLP_GET_HISTORY_METADATA, handleYtDlpGetHistoryMetadata)
-  ipcMain.handle(IpcChannels.YT_DLP_GET_PLAYBACK_INFO, handleYtDlpGetPlaybackInfo)
-  ipcMain.handle(IpcChannels.YT_DLP_REGISTER_STREAM_REQUESTS, handleYtDlpRegisterStreamRequests)
-  ipcMain.handle(IpcChannels.YT_DLP_GET_RECOMMENDATIONS, handleYtDlpGetRecommendations)
-  ipcMain.handle(IpcChannels.YT_DLP_SEARCH, handleYtDlpSearch)
-  ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_GET, handleYtDlpPlaybackCacheGet)
-  ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_SET, handleYtDlpPlaybackCacheSet)
-  ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_USABLE_UNTIL, handleYtDlpPlaybackCacheUsableUntil)
-  ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_DELETE, handleYtDlpPlaybackCacheDelete)
-  ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_CLEAR, handleYtDlpPlaybackCacheClear)
+    [IpcChannels.YT_DLP_GET_INFO, handleYtDlpGetInfo, null],
 
-  ipcMain.handle(IpcChannels.YT_DLP_CHECK_BINARY_UPDATE, handleYtDlpCheckBinaryUpdate)
-  ipcMain.handle(IpcChannels.YT_DLP_DOWNLOAD_BINARY, handleYtDlpDownloadBinary)
+    [IpcChannels.YT_DLP_GET_SUBTITLE, handleYtDlpGetSubtitle, null],
+    [IpcChannels.YT_DLP_CANCEL_HISTORY_REPAIR, handleYtDlpCancelHistoryRepair, undefined],
+    [IpcChannels.YT_DLP_GET_HISTORY_METADATA, handleYtDlpGetHistoryMetadata, null],
+    [IpcChannels.YT_DLP_GET_PLAYBACK_INFO, handleYtDlpGetPlaybackInfo, null],
+    [IpcChannels.YT_DLP_REGISTER_STREAM_REQUESTS, handleYtDlpRegisterStreamRequests, false],
+    [IpcChannels.YT_DLP_GET_RECOMMENDATIONS, handleYtDlpGetRecommendations, null],
+    [IpcChannels.YT_DLP_SEARCH, handleYtDlpSearch, null],
+    [IpcChannels.YT_DLP_PLAYBACK_CACHE_GET, handleYtDlpPlaybackCacheGet, null],
+    [IpcChannels.YT_DLP_PLAYBACK_CACHE_SET, handleYtDlpPlaybackCacheSet, false],
+    [IpcChannels.YT_DLP_PLAYBACK_CACHE_USABLE_UNTIL, handleYtDlpPlaybackCacheUsableUntil, null],
+    [IpcChannels.YT_DLP_PLAYBACK_CACHE_DELETE, handleYtDlpPlaybackCacheDelete, false],
+    [IpcChannels.YT_DLP_PLAYBACK_CACHE_CLEAR, handleYtDlpPlaybackCacheClear, false],
+
+    [IpcChannels.YT_DLP_CHECK_BINARY_UPDATE, handleYtDlpCheckBinaryUpdate, null],
+    [IpcChannels.YT_DLP_DOWNLOAD_BINARY, handleYtDlpDownloadBinary, null],
+  ]) {
+    handleTrusted(channel, handler, untrustedResult, { requireFocus })
+  }
 
   // Picked paths are saved here instead of by the renderer, which may only
   // reset them (see settingWriteGuard.js).
-  ipcMain.handle(IpcChannels.CHOOSE_EXECUTABLE, async (event, settingId) => {
-    if (!isTrustedSender(event) || !EXECUTABLE_PATH_SETTINGS.includes(settingId)) {
+  handleTrusted(IpcChannels.CHOOSE_EXECUTABLE, async (event, settingId) => {
+    if (!EXECUTABLE_PATH_SETTINGS.includes(settingId)) {
       return
     }
 
@@ -183,11 +190,7 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
   })
 
   // yt-dlp saves the cookie jar back to this file, so it is a write path.
-  ipcMain.handle(IpcChannels.YT_DLP_CHOOSE_COOKIES, async (event) => {
-    if (!isTrustedSender(event)) {
-      return
-    }
-
+  handleTrusted(IpcChannels.YT_DLP_CHOOSE_COOKIES, async (event) => {
     return await choose(event, 'ytDlpPlaybackCookiesPath', app.getPath('home'), {
       properties: ['openFile'],
       filters: [
@@ -197,19 +200,11 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
     })
   })
 
-  ipcMain.handle(IpcChannels.YT_DLP_CHOOSE_BROWSER_PROFILE, async (event) => {
-    if (!isTrustedSender(event)) {
-      return
-    }
-
+  handleTrusted(IpcChannels.YT_DLP_CHOOSE_BROWSER_PROFILE, async (event) => {
     return await choose(event, 'ytDlpPlaybackCookiesBrowserProfile', app.getPath('home'), { properties: ['openDirectory'] })
   })
 
-  ipcMain.handle(IpcChannels.YT_DLP_CHOOSE_DOWNLOAD_FOLDER, async (event) => {
-    if (!isTrustedSender(event)) {
-      return
-    }
-
+  handleTrusted(IpcChannels.YT_DLP_CHOOSE_DOWNLOAD_FOLDER, async (event) => {
     return await choose(event, 'ytDlpDownloadFolderPath', app.getPath('downloads'), { properties: ['openDirectory'] })
   })
 }

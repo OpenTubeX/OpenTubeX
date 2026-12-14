@@ -1,17 +1,10 @@
 // @ts-check
 import { ipcRenderer } from 'electron/renderer'
 import { IpcChannels } from '../constants.js'
+import { sharedSubscription, subscribe } from './ipcSubscriptions.js'
 
-/** @type {Set<{ handler: (tabId: string) => void, tabId?: string }>} */
-const tabsExitFullscreenListeners = new Set()
-
-ipcRenderer.on(IpcChannels.TABS_EXIT_FULLSCREEN, (_, targetTabId) => {
-  for (const { handler, tabId } of tabsExitFullscreenListeners) {
-    if (tabId == null || targetTabId === tabId) {
-      handler(targetTabId)
-    }
-  }
-})
+// Every player subscribes to this
+const subscribeToExitFullscreen = sharedSubscription(IpcChannels.TABS_EXIT_FULLSCREEN)
 
 // Tab management API
 export const tabs = {
@@ -270,11 +263,7 @@ export const tabs = {
    * @param {(request: { requestId: string, count: number, action: 'close' | 'load' | 'unload' }) => void} handler
    * @returns {() => void}
    */
-  onConfirmMultipleAction: (handler) => {
-    const listener = (_event, request) => handler(request)
-    ipcRenderer.on(IpcChannels.TABS_CONFIRM_MULTIPLE_ACTION, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TABS_CONFIRM_MULTIPLE_ACTION, listener)
-  },
+  onConfirmMultipleAction: handler => subscribe(IpcChannels.TABS_CONFIRM_MULTIPLE_ACTION, handler),
 
   /**
    * Answer a bulk tab action confirmation request from main.
@@ -290,11 +279,7 @@ export const tabs = {
    * @param {(tabId: string) => void} handler
    * @returns {() => void}
    */
-  onRequestReload: (handler) => {
-    const listener = (_event, tabId) => handler(tabId)
-    ipcRenderer.on(IpcChannels.TABS_REQUEST_RELOAD, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TABS_REQUEST_RELOAD, listener)
-  },
+  onRequestReload: handler => subscribe(IpcChannels.TABS_REQUEST_RELOAD, handler),
 
   /**
    * Set playback state for a logical tab.
@@ -318,11 +303,7 @@ export const tabs = {
    * @param {(action: string, details?: { seekOffset?: number }) => void} handler
    * @returns {() => void}
    */
-  onMediaSessionAction: (handler) => {
-    const listener = (_event, action, details) => handler(action, details)
-    ipcRenderer.on(IpcChannels.TABS_REQUEST_MEDIA_SESSION_ACTION, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TABS_REQUEST_MEDIA_SESSION_ACTION, listener)
-  },
+  onMediaSessionAction: handler => subscribe(IpcChannels.TABS_REQUEST_MEDIA_SESSION_ACTION, handler),
 
   /**
    * Set silence skipping for a logical tab.
@@ -421,22 +402,14 @@ export const tabs = {
    * @param {(state: {tabs: Array, activeTabId: string|null}) => void} handler
    * @returns {() => void}
    */
-  onStateUpdated: (handler) => {
-    const listener = (_event, state) => handler(state)
-    ipcRenderer.on(IpcChannels.TABS_STATE_UPDATED, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TABS_STATE_UPDATED, listener)
-  },
+  onStateUpdated: handler => subscribe(IpcChannels.TABS_STATE_UPDATED, handler),
 
   /**
    * Listen for requests to open the tab organizer from native UI.
    * @param {() => void} handler
    * @returns {() => void}
    */
-  onOpenOrganizer: (handler) => {
-    const listener = () => handler()
-    ipcRenderer.on(IpcChannels.TABS_OPEN_ORGANIZER, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TABS_OPEN_ORGANIZER, listener)
-  },
+  onOpenOrganizer: handler => subscribe(IpcChannels.TABS_OPEN_ORGANIZER, handler),
 
   /**
    * Listen for exit fullscreen notification for a logical tab.
@@ -444,11 +417,9 @@ export const tabs = {
    * @param {string} [tabId]
    * @returns {() => void}
    */
-  onExitFullscreen: (handler, tabId) => {
-    const subscription = { handler, tabId }
-    tabsExitFullscreenListeners.add(subscription)
-    return () => tabsExitFullscreenListeners.delete(subscription)
-  },
+  onExitFullscreen: (handler, tabId) => subscribeToExitFullscreen(targetTabId => {
+    if (tabId == null || targetTabId === tabId) handler(targetTabId)
+  }),
 
   /**
    * Listen for selected-tab changes.
@@ -456,22 +427,14 @@ export const tabs = {
    * @param {string} [tabId]
    * @returns {() => void}
    */
-  onActiveChanged: (handler, tabId) => {
-    const listener = (_event, activeTabId, revision) => {
-      handler(tabId == null ? true : activeTabId === tabId, activeTabId, revision)
-    }
-    ipcRenderer.on(IpcChannels.TABS_ACTIVE_CHANGED, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TABS_ACTIVE_CHANGED, listener)
-  },
+  onActiveChanged: (handler, tabId) => subscribe(IpcChannels.TABS_ACTIVE_CHANGED, (activeTabId, revision) => {
+    handler(tabId == null ? true : activeTabId === tabId, activeTabId, revision)
+  }),
 
   /**
    * Listen for native Back/Forward commands.
    * @param {(payload: {tabId: string, offset: number}) => void} handler
    * @returns {() => void}
    */
-  onGoHistory: (handler) => {
-    const listener = (_event, payload) => handler(payload)
-    ipcRenderer.on(IpcChannels.TABS_GO_HISTORY, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TABS_GO_HISTORY, listener)
-  }
+  onGoHistory: handler => subscribe(IpcChannels.TABS_GO_HISTORY, handler)
 }

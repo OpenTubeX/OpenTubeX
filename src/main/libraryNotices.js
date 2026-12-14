@@ -1,9 +1,9 @@
 // @ts-check
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow } from 'electron'
 
 import { IpcChannels } from '../constants'
 import { onLegacyDatastoreChanges, onLegacyDatastoreImported } from '../datastores'
-import { isTrustedSender } from './ipc'
+import { handleTrusted, onTrusted } from './ipc'
 import { TabManager } from './tabs/TabManager'
 
 /** @typedef {'olderVersionChanges' | 'libraryFormatChanged'} LibraryNotice */
@@ -41,12 +41,12 @@ export function setupLibraryNotices() {
   }
 
   /** @param {import('electron').IpcMainEvent | import('electron').IpcMainInvokeEvent} event */
-  const isAppWindow = event => isTrustedSender(event) && !!TabManager.getFromWebContents(event.sender)
+  const isAppWindow = event => !!TabManager.getFromWebContents(event.sender)
 
-  ipcMain.handle(IpcChannels.GET_LIBRARY_NOTICES, event => isAppWindow(event) ? pendingNotices : [])
+  handleTrusted(IpcChannels.GET_LIBRARY_NOTICES, event => isAppWindow(event) ? pendingNotices : [], [])
 
-  ipcMain.on(IpcChannels.DISMISS_LIBRARY_NOTICE, (event, key) => {
-    if (!isAppWindow(event) || !pendingNotices.includes(key)) return
+  onTrusted(IpcChannels.DISMISS_LIBRARY_NOTICE, (event, key) => {
+    if (!isAppWindow(event) || !pendingNotices.includes(/** @type {LibraryNotice} */ (key))) return
     pendingNotices = pendingNotices.filter(notice => notice !== key)
     sendNoticesChanged()
   })

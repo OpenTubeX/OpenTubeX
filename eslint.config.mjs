@@ -32,6 +32,8 @@ const nodeOnlyGlobals = Object.fromEntries(
 const browserOnlyGlobals = Object.fromEntries(
   Object.keys(globals.browser).filter(name => !(name in globals.node)).map(name => [name, 'off'])
 )
+// The methods of ipcMain and webContents.ipc that register handlers
+const IPC_REGISTRATION_METHODS = ['handle', 'handleOnce', 'on', 'once', 'addListener', 'prependListener', 'prependOnceListener']
 
 export default defineConfig([
   {
@@ -550,6 +552,44 @@ export default defineConfig([
     files: ['src/main/**/*.js'],
     languageOptions: {
       globals: browserOnlyGlobals,
+    },
+  },
+  {
+    // Every IPC handler must reject senders other than OpenTubeX pages, so they
+    // register through handleTrusted and onTrusted, which check them.
+    name: 'trusted-ipc',
+    files: ['src/main/**/*.js'],
+    ignores: ['src/main/ipc.js'],
+    rules: {
+      'no-restricted-properties': ['error', ...IPC_REGISTRATION_METHODS.map(property => ({
+        object: 'ipcMain',
+        property,
+        message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
+      }))],
+      // Importing ipcMain anywhere else would allow aliases (`ipcMain as ipc`)
+      // that the property rule below can't see.
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'electron',
+          importNames: ['ipcMain'],
+          message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
+        }],
+      }],
+      'no-restricted-syntax': ['error', {
+        selector: `MemberExpression[object.property.name='ipc'][property.name=/^(${IPC_REGISTRATION_METHODS.join('|')})$/]`,
+        message: 'Register IPC handlers with handleTrusted or onTrusted and their `ipc` option.',
+      }, {
+        selector: `MemberExpression[object.name='ipc'][property.name=/^(${IPC_REGISTRATION_METHODS.join('|')})$/]`,
+        message: 'Register IPC handlers with handleTrusted or onTrusted and their `ipc` option.',
+      }, {
+        selector: [
+          'MemberExpression[property.name="ipcMain"]',
+          'MemberExpression[computed=true][object.name="ipcMain"]',
+          'MemberExpression[computed=true][object.property.name="ipc"]',
+          'MemberExpression[computed=true][object.name="ipc"]',
+        ].join(', '),
+        message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
+      }],
     },
   },
   {

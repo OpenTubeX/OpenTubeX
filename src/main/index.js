@@ -4,7 +4,7 @@ import { createSerialQueue } from './serialQueue.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 import { fetchRumblePage, passRumbleChallenge } from './rumblePages.js'
 import {
-  app, BrowserWindow, Menu, dialog, ipcMain,
+  app, BrowserWindow, Menu, dialog,
   powerSaveBlocker, screen, session,
   nativeTheme, net, protocol, clipboard, ClipboardItem,
   shell, Tray, Notification, ShareMenu, nativeImage,
@@ -2456,12 +2456,9 @@ function runApp() {
       }
       newWindow.once('closed', onWindowButtonLayoutChanged(sendWindowControlsState))
 
-      newWindow.webContents.ipc.handle(IpcChannels.WINDOW_CONTROLS_GET, (event) => {
-        if (!isTrustedSender(event)) return null
-        return getWindowControlsState()
-      })
-      newWindow.webContents.ipc.on(IpcChannels.WINDOW_CONTROL_ACTION, (event, action) => {
-        if (!isTrustedSender(event) || newWindow.isDestroyed()) return
+      handleTrusted(IpcChannels.WINDOW_CONTROLS_GET, () => getWindowControlsState(), null, { ipc: newWindow.webContents.ipc })
+      onTrusted(IpcChannels.WINDOW_CONTROL_ACTION, (_event, action) => {
+        if (newWindow.isDestroyed()) return
         if (action === 'minimize') {
           newWindow.minimize()
         } else if (action === 'maximize') {
@@ -2473,12 +2470,12 @@ function runApp() {
         } else if (action === 'close') {
           newWindow.close()
         }
-      })
+      }, { ipc: newWindow.webContents.ipc })
     } else if (customTitleBar) {
       // The renderer reports the colors and height of the bar under the
       // window controls whenever its theme, layout or UI scale changes.
-      newWindow.webContents.ipc.on(IpcChannels.SET_TITLE_BAR_OVERLAY, (event, overlay) => {
-        if (!isTrustedSender(event) || newWindow.isDestroyed()) return
+      onTrusted(IpcChannels.SET_TITLE_BAR_OVERLAY, (_event, overlay) => {
+        if (newWindow.isDestroyed()) return
         const { color, symbolColor, height } = overlay ?? {}
         if (typeof color !== 'string' || typeof symbolColor !== 'string' ||
           !Number.isFinite(height) || height <= 0) return
@@ -2490,7 +2487,7 @@ function runApp() {
         } else {
           newWindow.setTitleBarOverlay({ color, symbolColor, height: Math.round(height) })
         }
-      })
+      }, { ipc: newWindow.webContents.ipc })
 
       if (process.platform === 'win32') {
         // Windows treats drag regions as the title bar, so their mouse buttons
@@ -2511,7 +2508,10 @@ function runApp() {
     }
 
     newWindow.once('ready-to-show', showWindow)
-    newWindow.webContents.ipc.once(IpcChannels.STARTUP_SPLASH_READY, showWindow)
+    const stopWaitingForSplash = onTrusted(IpcChannels.STARTUP_SPLASH_READY, () => {
+      stopWaitingForSplash()
+      showWindow()
+    }, { ipc: newWindow.webContents.ipc })
 
     // Initialize tabs - try to restore session or create initial tab
     const createInitialTabs = async () => {
@@ -2594,8 +2594,7 @@ function runApp() {
       // of that switch. macOS can fail to report it, and then nothing but the
       // green window button exits the video's fullscreen. The player switches
       // the window first, as View > Toggle fullscreen does, which macOS completes.
-      newWindow.webContents.ipc.handle(IpcChannels.ENTER_WINDOW_FULLSCREEN_FOR_VIDEO, (event) => {
-        if (!isTrustedSender(event)) return false
+      handleTrusted(IpcChannels.ENTER_WINDOW_FULLSCREEN_FOR_VIDEO, () => {
         if (newWindow.isFullScreen() || !newWindow.isFullScreenable()) return true
         return new Promise(resolve => {
           const finish = () => {
@@ -2615,14 +2614,13 @@ function runApp() {
           newWindow.once('enter-full-screen', finish)
           newWindow.setFullScreen(true)
         })
-      })
+      }, false, { ipc: newWindow.webContents.ipc })
 
-      newWindow.webContents.ipc.on(IpcChannels.LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO, (event) => {
-        if (!isTrustedSender(event) || !windowFullscreenForVideo ||
-          htmlFullscreenWindowIds.has(newWindow.id)) return
+      onTrusted(IpcChannels.LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO, () => {
+        if (!windowFullscreenForVideo || htmlFullscreenWindowIds.has(newWindow.id)) return
         windowFullscreenForVideo = false
         newWindow.setFullScreen(false)
-      })
+      }, { ipc: newWindow.webContents.ipc })
     }
 
     newWindow.on('close', async (event) => {
@@ -2803,13 +2801,13 @@ function runApp() {
     return response === 1
   }
 
-  ipcMain.handle(IpcChannels.SHARE_LINK, createDesktopShareHandler({
+  handleTrusted(IpcChannels.SHARE_LINK, createDesktopShareHandler({
     platform: process.platform,
     isTrustedSender: event => event.senderFrame === event.sender.mainFrame && isTrustedSender(event),
     getWindow: event => BrowserWindow.fromWebContents(event.sender),
     ShareMenu,
     loadWindowsShare: () => loadWindowsShare(__dirname, process.env.NODE_ENV === 'development')
-  }))
+  }), new Error('Invalid share request'))
 
   const openExternalInBackground = createBackgroundExternalLinkOpener({
     platform: process.platform,
@@ -3032,14 +3030,14 @@ function runApp() {
     })
   })
 
-  ipcMain.handle(IpcChannels.OPEN_IN_EXTERNAL_PLAYER, async (event, payload) => {
+  handleTrusted(IpcChannels.OPEN_IN_EXTERNAL_PLAYER, async (event, payload) => {
     try {
       return await handleOpenInExternalPlayer(event, payload)
     } catch (error) {
       console.error('Could not open the external player', error)
       return null
     }
-  })
+  }, null, { requireFocus: true })
   /** The API server the user configured, which may run on a private network */
   async function getConfiguredApiServerUrl() {
     if ((await baseHandlers.settings._findOne('backendPreference'))?.value === 'yattee') {
@@ -3049,10 +3047,10 @@ function runApp() {
   }
 
   setupYtDlpIpc({ updateSettingFromMain })
-  ipcMain.handle(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, handleTwitchChatReplayPage)
-  ipcMain.handle(IpcChannels.TWITCH_SUB_ONLY_VOD, handleTwitchSubOnlyVod)
-  ipcMain.handle(IpcChannels.TWITCH_LIVE_VOD, handleTwitchLiveVod)
-  ipcMain.handle(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, handleTwitchAdFreeLivePlaylist)
+  handleTrusted(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, handleTwitchChatReplayPage, null)
+  handleTrusted(IpcChannels.TWITCH_SUB_ONLY_VOD, handleTwitchSubOnlyVod, null)
+  handleTrusted(IpcChannels.TWITCH_LIVE_VOD, handleTwitchLiveVod, null)
+  handleTrusted(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, handleTwitchAdFreeLivePlaylist, null)
 
   handleTrusted(IpcChannels.GET_REPLACE_HTTP_CACHE, () => replaceHttpCache)
 

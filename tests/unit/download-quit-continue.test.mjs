@@ -98,11 +98,10 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
     settings: { _findOne: async key => key === 'ytDlpDownloadFolderPath' ? { value: userData } : null },
   },
   [sourceUrl('src/main/utils.js')]: { isOpenTubeXUrl: () => true },
-  [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true },
+  [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true, sendToAppWindows: () => {} },
   [sourceUrl('src/main/trashPlatform.js')]: { shouldUseGioTrash: () => false },
   [sourceUrl('src/main/ytDlpCookieFile.js')]: { checkOutYtDlpCookies: args => ({ args, release: () => {} }) },
   [sourceUrl('src/main/ytDlpBinaries.js')]: {
-    broadcastToRenderers: () => {},
     prependJsRuntimeArgument: async () => {},
     pushProxyArgument: async () => {},
     resolveExecutable: async sourceKey => ({ source: 'system', executable: sourceKey === 'ytDlpSource' ? 'yt-dlp' : 'ffmpeg' }),

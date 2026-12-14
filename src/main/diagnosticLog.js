@@ -1,5 +1,3 @@
-import { ipcMain } from 'electron'
-
 import { IpcChannels } from '../constants'
 import {
   captureConsole,
@@ -8,7 +6,7 @@ import {
   DIAGNOSTIC_ENTRY_MAX_LENGTH,
   DIAGNOSTIC_LOG_LEVELS,
 } from '../diagnosticLog'
-import { isTrustedSender } from './ipc'
+import { handleTrusted, onTrusted } from './ipc'
 
 // One log for the main process and every tab, so a report from any tab
 // includes the yt-dlp and PO token failures that only the main process sees.
@@ -37,10 +35,9 @@ export function setDiagnosticLogging(enabled) {
 }
 
 export function setupDiagnosticLogIpc() {
-  ipcMain.on(IpcChannels.DIAGNOSTIC_LOG_ADD, (event, entry) => {
+  onTrusted(IpcChannels.DIAGNOSTIC_LOG_ADD, (event, entry) => {
     if (
       restoreConsole === null ||
-      !isTrustedSender(event) ||
       !DIAGNOSTIC_LOG_LEVELS.includes(entry?.level) ||
       typeof entry.message !== 'string'
     ) return
@@ -53,11 +50,9 @@ export function setupDiagnosticLogIpc() {
     })
   })
 
-  ipcMain.handle(IpcChannels.DIAGNOSTIC_LOG_GET, (event) => {
-    return isTrustedSender(event) ? diagnosticLog.entries() : []
-  })
+  handleTrusted(IpcChannels.DIAGNOSTIC_LOG_GET, () => diagnosticLog.entries(), [])
 
-  ipcMain.handle(IpcChannels.DIAGNOSTIC_LOG_CLEAR, (event) => {
-    if (isTrustedSender(event)) diagnosticLog.clear()
+  handleTrusted(IpcChannels.DIAGNOSTIC_LOG_CLEAR, () => {
+    diagnosticLog.clear()
   })
 }

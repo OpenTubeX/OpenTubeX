@@ -9,6 +9,25 @@ import { applyTwitchPlaylistOrigin } from '../../src/twitchPlaylistOrigin.js'
 import { isInvidiousInstanceUrl } from '../../src/main/invidiousAuthorization.js'
 import { normalizeYatteeServerUrl } from '../../src/apiBackends.js'
 
+/**
+ * handleTrusted and onTrusted from src/main/ipc.js, registering into `handlers`
+ * and `listeners`, for the OpenTubeX page at app://opentubex/index.html
+ * @param {Map<string, Function>} handlers
+ * @param {Map<string, Function>} listeners
+ */
+function trustedIpc(handlers, listeners) {
+  const isAccepted = (event, requireFocus) => event.senderFrame?.url === 'app://opentubex/index.html' &&
+    (!requireFocus || event.sender.isFocused())
+  return {
+    isTrustedSender: event => isAccepted(event, false),
+    handleTrusted: (channel, handler, untrustedResult, { requireFocus = false } = {}) => handlers.set(channel,
+      (event, ...args) => isAccepted(event, requireFocus) ? handler(event, ...args) : untrustedResult),
+    onTrusted: (channel, listener) => listeners.set(channel, (event, ...args) => {
+      if (isAccepted(event, false)) listener(event, ...args)
+    }),
+  }
+}
+
 async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {}) {
   const main = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
   const castIpc = await readFile(new URL('../../src/main/castIpc.js', import.meta.url), 'utf8')
@@ -33,7 +52,7 @@ async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {
     URL,
     randomUUID,
     IpcChannels: { CAST_START: 'start', CAST_PREPARE: 'prepare', CAST_CANCEL_PREPARATION: 'cancel', CAST_PROGRESS: 'progress' },
-    ipcMain: { handle: (channel, handler) => handlers.set(channel, handler), on: (channel, handler) => listeners.set(channel, handler) },
+    ...trustedIpc(handlers, listeners),
     ipcRenderer,
     navigator: { userActivation },
     document: { body: { dataset: {} } },
@@ -41,7 +60,6 @@ async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {
     process: { argv: [], env: {}, versions: {} },
     console,
     isOpenTubeXUrl: url => url === 'app://opentubex/index.html',
-    isTrustedSender: event => event.senderFrame?.url === 'app://opentubex/index.html',
     baseHandlers: { settings: { _findOne: async id => ({ value: id in settings ? settings[id] : defaultInstance }) } },
     normalizeYatteeServerUrl,
     invidiousAuthorizations: new Map(),
@@ -66,9 +84,11 @@ async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {
     }
   })
   vm.runInContext(main.match(/ {2}async function getConfiguredApiServerUrl\(\) \{[\s\S]*?\n {2}\}/)[0], context)
-  vm.runInContext(castIpc.slice(castIpc.indexOf('  const createMediaAddressResolver ='), castIpc.indexOf('  ipcMain.handle(IpcChannels.DLNA_DISCOVER')), context)
-  vm.runInContext(castIpc.slice(castIpc.indexOf('  const castOwners ='), castIpc.indexOf('  ipcMain.handle(IpcChannels.CAST_STATUS')), context)
-  const preloadTabs = (await readFile(new URL('../../src/preload/tabs.js', import.meta.url), 'utf8'))
+  vm.runInContext(castIpc.slice(castIpc.indexOf('  const createMediaAddressResolver ='), castIpc.indexOf('  handleTrusted(IpcChannels.DLNA_DISCOVER')), context)
+  vm.runInContext(castIpc.slice(castIpc.indexOf('  const castOwners ='), castIpc.indexOf('  handleTrusted(IpcChannels.CAST_STATUS')), context)
+  const preloadSubscriptions = (await readFile(new URL('../../src/preload/ipcSubscriptions.js', import.meta.url), 'utf8'))
+    .replace(/^import .*$/gm, '').replaceAll('export function', 'function')
+  const preloadTabs = preloadSubscriptions + (await readFile(new URL('../../src/preload/tabs.js', import.meta.url), 'utf8'))
     .replace(/^import .*$/gm, '').replace('export const tabs =', 'const tabs =')
   const preload = preloadTabs + (await readFile(new URL('../../src/preload/interface.js', import.meta.url), 'utf8'))
     .replace(/^import .*$/gm, '').replace('export default {', 'globalThis.preloadInterface = {')

@@ -5,7 +5,6 @@ import { BrowserWindow, dialog } from 'electron'
 import { settings } from '../datastores/handlers/base'
 import { getMainTranslator } from './mainTranslator'
 import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
-import { isTrustedSender } from './ipc'
 import { UnsupportedPlayerActions } from '../constants'
 import { isYtDlpMediaUrl } from '../ytDlpArguments'
 import { isVideoId } from '../sharedUtils'
@@ -57,10 +56,6 @@ const externalPlayerCmdArgs = new Map()
  *   from a window in the background or without an external player
  */
 export async function handleOpenInExternalPlayer(event, payload) {
-  if (!isTrustedSender(event) || !event.sender.isFocused()) {
-    return null
-  }
-
   /** @type {string} */
   const externalPlayer = (await settings._findOne('externalPlayer'))?.value || ''
 

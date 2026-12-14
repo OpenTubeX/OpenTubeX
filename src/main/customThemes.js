@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app } from 'electron'
 import path from 'path'
 import asyncFs from 'fs/promises'
 import { randomUUID } from 'crypto'
@@ -14,8 +14,7 @@ import {
 import { resolveSystemTheme, resolveSystemThemeSettings } from '../appearanceSettings'
 import * as baseHandlers from '../datastores/handlers/base'
 import { createSerialQueue } from './serialQueue'
-import { isOpenTubeXUrl } from './utils'
-import { isTrustedSender } from './ipc'
+import { handleTrusted, sendToAppWindows } from './ipc'
 import { writeFileAtomic } from './writeFileAtomic'
 
 /**
@@ -106,11 +105,7 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
 
   async function publishCustomThemes(themes) {
     await refreshThemeSource().catch(error => console.error('Failed to apply the custom theme source', error))
-    BrowserWindow.getAllWindows().forEach((window) => {
-      if (isOpenTubeXUrl(window.webContents.getURL())) {
-        window.webContents.send(IpcChannels.CUSTOM_THEME_UPDATED, themes)
-      }
-    })
+    sendToAppWindows(IpcChannels.CUSTOM_THEME_UPDATED, themes)
   }
 
   async function getSelectedCustomTheme(value) {
@@ -135,14 +130,9 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
     )))
   }
 
-  ipcMain.handle(IpcChannels.CUSTOM_THEME_LOAD, async (event) => {
-    if (!isTrustedSender(event)) return
-    return await loadCustomThemes()
-  })
+  handleTrusted(IpcChannels.CUSTOM_THEME_LOAD, () => loadCustomThemes())
 
-  ipcMain.handle(IpcChannels.CUSTOM_THEME_SAVE, async (event, theme) => {
-    if (!isTrustedSender(event)) return
-
+  handleTrusted(IpcChannels.CUSTOM_THEME_SAVE, async (_event, theme) => {
     return runThemeChange(async () => {
       const themes = await saveCustomTheme(theme)
       await repairSystemThemeSettingsFromMain(themes)
@@ -151,9 +141,7 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
     })
   })
 
-  ipcMain.handle(IpcChannels.CUSTOM_THEME_REPLACE, async (event, themes, expected) => {
-    if (!isTrustedSender(event)) return
-
+  handleTrusted(IpcChannels.CUSTOM_THEME_REPLACE, async (_event, themes, expected) => {
     return runThemeChange(async () => {
       const normalizedThemes = await replaceCustomThemes(themes, expected)
       if (normalizedThemes === null) return null
@@ -163,9 +151,7 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
     })
   })
 
-  ipcMain.handle(IpcChannels.CUSTOM_THEME_DELETE, async (event, themeId) => {
-    if (!isTrustedSender(event)) return
-
+  handleTrusted(IpcChannels.CUSTOM_THEME_DELETE, async (_event, themeId) => {
     return runThemeChange(async () => {
       const deletedTheme = (await loadCustomThemes()).find(({ id }) => id === themeId)
       const themes = await deleteCustomTheme(themeId)

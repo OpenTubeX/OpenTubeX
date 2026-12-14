@@ -1,4 +1,4 @@
-import { app, ipcMain, session } from 'electron'
+import { app, session } from 'electron'
 import path from 'path'
 import cp from 'child_process'
 import asyncFs from 'fs/promises'
@@ -7,10 +7,9 @@ import { IpcChannels } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
 import { choosePathSetting } from './pathSettingPicker'
 import { PROCESS_TREE_SPAWN_OPTIONS, stopProcessTree } from './processTree'
-import { isTrustedSender } from './ipc'
+import { handleTrusted, sendToAppWindows } from './ipc'
 import { discardPoTokenAttestation } from './poTokenGenerator'
 import { clearYtDlpPlaybackCacheOfEarlierExtractions } from './ytDlpPlaybackCache'
-import { broadcastToRenderers } from './ytDlpBinaries'
 
 /** @type {Promise<{ exitCode: number | null, signal: NodeJS.Signals | null, stdout: string, stderr: string }> | null} */
 let ipBlockRecoveryScriptPromise = null
@@ -146,7 +145,7 @@ async function forgetPreviousIpAddress() {
   }
   // The window that ran the script resets its own state before it reloads,
   // as this message can arrive after the run's result.
-  broadcastToRenderers(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
+  sendToAppWindows(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
 }
 
 /**
@@ -174,14 +173,11 @@ function startIpBlockRecoveryScript(scriptPath) {
 }
 
 /**
- * @param {import('electron').IpcMainInvokeEvent} event
  * @param {unknown} scriptPath
  * @returns {scriptPath is string}
  */
-function isValidIpBlockRecoveryRequest(event, scriptPath) {
-  return isTrustedSender(event) &&
-    typeof scriptPath === 'string' &&
-    scriptPath.trim().length > 0
+function isValidIpBlockRecoveryScriptPath(scriptPath) {
+  return typeof scriptPath === 'string' && scriptPath.trim().length > 0
 }
 
 /**
@@ -199,11 +195,7 @@ export function getIpBlockRecoveryScriptRun() {
  * @param {(settingKey: string, value: unknown) => Promise<unknown>} options.updateSettingFromMain
  */
 export function setupIpBlockRecoveryIpc({ updateSettingFromMain }) {
-  ipcMain.handle(IpcChannels.CHOOSE_IP_BLOCK_RECOVERY_SCRIPT, async (event) => {
-    if (!isTrustedSender(event)) {
-      return
-    }
-
+  handleTrusted(IpcChannels.CHOOSE_IP_BLOCK_RECOVERY_SCRIPT, async (event) => {
     /** @type {import('electron').FileFilter[]} */
     const filters = process.platform === 'win32'
       ? [
@@ -224,18 +216,16 @@ export function setupIpBlockRecoveryIpc({ updateSettingFromMain }) {
     })
   })
 
-  ipcMain.handle(IpcChannels.START_IP_BLOCK_RECOVERY_SCRIPT, (event, scriptPath) => {
-    if (!isValidIpBlockRecoveryRequest(event, scriptPath)) {
+  handleTrusted(IpcChannels.START_IP_BLOCK_RECOVERY_SCRIPT, (_event, scriptPath) => {
+    if (!isValidIpBlockRecoveryScriptPath(scriptPath)) {
       return false
     }
 
     return startIpBlockRecoveryScript(scriptPath)
-  })
+  }, false)
 
-  ipcMain.handle(IpcChannels.EXECUTE_IP_BLOCK_RECOVERY_SCRIPT, async (event, scriptPath) => {
-    if (
-      !isValidIpBlockRecoveryRequest(event, scriptPath)
-    ) {
+  handleTrusted(IpcChannels.EXECUTE_IP_BLOCK_RECOVERY_SCRIPT, async (_event, scriptPath) => {
+    if (!isValidIpBlockRecoveryScriptPath(scriptPath)) {
       return
     }
 
@@ -249,11 +239,7 @@ export function setupIpBlockRecoveryIpc({ updateSettingFromMain }) {
     }
   })
 
-  ipcMain.handle(IpcChannels.WAIT_FOR_IP_BLOCK_RECOVERY_SCRIPT, async (event) => {
-    if (!isTrustedSender(event)) {
-      return
-    }
-
+  handleTrusted(IpcChannels.WAIT_FOR_IP_BLOCK_RECOVERY_SCRIPT, async () => {
     try {
       await ipBlockRecoveryScriptPromise
     } catch {

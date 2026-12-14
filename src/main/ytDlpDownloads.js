@@ -11,7 +11,7 @@ import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
 import { settings } from '../datastores/handlers/base'
-import { isTrustedSender } from './ipc'
+import { isTrustedSender, sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
 import { createSerialQueue } from './serialQueue'
 import { readJsonState } from './readJsonState'
@@ -30,7 +30,6 @@ import {
   updatePendingDownloadStatuses,
 } from './downloadQueue'
 import {
-  broadcastToRenderers,
   downloadManagedFfmpeg,
   downloadManagedYtDlp,
   prependJsRuntimeArgument,
@@ -453,7 +452,7 @@ function appendDownloadLog(id, line) {
  * @returns {string[] | null} null when this session has not run the download
  */
 export function handleYtDlpGetDownloadLog(event, id) {
-  if (!isTrustedSender(event) || !Number.isInteger(id)) return null
+  if (!Number.isInteger(id)) return null
   const log = downloadLogs.get(id)
   return log ? [...log] : null
 }
@@ -467,7 +466,7 @@ function sharedRecord(record) {
 }
 
 function broadcastDownloadStatus(record) {
-  broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOAD_STATUS, sharedRecord(record))
+  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOAD_STATUS, sharedRecord(record))
   if (['completed', 'failed', 'cancelled', 'skipped'].includes(record.status) && endedDownloadListener) {
     Promise.resolve(endedDownloadListener(record.id))
       .catch(error => console.error('Failed to handle an ended download', error))
@@ -767,6 +766,8 @@ async function startYtDlpDownload(
   previouslyAccepted = false,
   restartedRecord
 ) {
+  // Retries get here after awaiting other work, during which the frame can
+  // navigate away, so the sender is checked again.
   if ((!previouslyAccepted && !(event && isTrustedSender(event))) ||
     typeof incomingPayload !== 'object' || incomingPayload === null) {
     return null
@@ -1847,6 +1848,8 @@ export async function handleYtDlpDownload(event, payload, retryDownloadId, autom
     return queueYtDlpDownload(event, payload, automaticDownloadAuthorized)
   }
 
+  // Retrying all failed downloads calls this for each one, after the earlier
+  // ones were awaited, so the sender is checked again.
   if (!isTrustedSender(event) || !event.sender.isFocused() ||
     !Number.isInteger(retryDownloadId)) {
     return null
@@ -1867,7 +1870,7 @@ export async function handleYtDlpDownload(event, payload, retryDownloadId, autom
     const result = await queueYtDlpDownload(event, retryPayload, true, retryRecord.automatic === true)
     if (result && 'id' in result) {
       downloadRecords.delete(retryDownloadId)
-      broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [retryDownloadId])
+      sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [retryDownloadId])
       await saveDownloadRecords()
         .catch(error => console.warn('Could not save download history', error))
     }
@@ -1882,10 +1885,6 @@ export async function handleYtDlpDownload(event, payload, retryDownloadId, autom
  * @param {number} id
  */
 export function handleYtDlpCancelDownload(event, id) {
-  if (!isTrustedSender(event)) {
-    return
-  }
-
   const entry = activeDownloads.get(id)
   if (entry) {
     entry.cancelled = true
@@ -1923,7 +1922,7 @@ function clearQueuePauseAfterLastIndividualResume() {
  * @param {number} [value]
  */
 export async function handleYtDlpControlDownload(event, id, action, value) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id)) return false
+  if (!Number.isInteger(id)) return false
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
   if (!record) return false
@@ -2029,7 +2028,6 @@ export async function handleYtDlpControlDownload(event, id, action, value) {
  * @param {'pause-all' | 'resume-all' | 'retry-all' | 'refresh'} action
  */
 export async function handleYtDlpQueueAction(event, action) {
-  if (!isTrustedSender(event) || !event.sender.isFocused()) return false
   await loadDownloadRecords()
   if (action === 'refresh') {
     await requestDownloadQueueDrain()
@@ -2124,7 +2122,7 @@ async function moveToTrash(destination) {
  * @param {number} id
  */
 export async function handleYtDlpOpenDownload(event, id) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id)) {
+  if (!Number.isInteger(id)) {
     return false
   }
 
@@ -2150,7 +2148,7 @@ export async function handleYtDlpOpenDownload(event, id) {
  * @param {boolean} [permanent]
  */
 export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id) || typeof permanent !== 'boolean') {
+  if (!Number.isInteger(id) || typeof permanent !== 'boolean') {
     return false
   }
 
@@ -2177,7 +2175,7 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
 
   downloadRecords.delete(id)
   await saveDownloadRecords()
-  broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [id])
+  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [id])
   return true
 }
 
@@ -2185,7 +2183,6 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
  * @param {import('electron').IpcMainInvokeEvent} event
  */
 export async function handleYtDlpListDownloads(event) {
-  if (!isTrustedSender(event)) return []
   await loadDownloadRecords()
   // Restarting every queued download takes a while. The list shows them
   // meanwhile, and their controls reach them throughout.
@@ -2280,8 +2277,7 @@ export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
  * @param {number[]} ids
  */
 export async function handleYtDlpClearDownloads(event, ids) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() ||
-    !Array.isArray(ids) || ids.some(id => !Number.isInteger(id))) {
+  if (!Array.isArray(ids) || ids.some(id => !Number.isInteger(id))) {
     return false
   }
   await loadDownloadRecords()
@@ -2296,6 +2292,6 @@ export async function handleYtDlpClearDownloads(event, ids) {
     }
   }
   await saveDownloadRecords()
-  if (removedIds.length > 0) broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)
+  if (removedIds.length > 0) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)
   return true
 }

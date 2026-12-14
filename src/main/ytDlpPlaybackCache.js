@@ -11,7 +11,6 @@ import {
 } from '../ytDlpPlaybackCacheSettings'
 import { createSerialQueue } from './serialQueue'
 import { TabManager } from './tabs/TabManager'
-import { isTrustedSender } from './ipc'
 import { writeFileAtomic } from './writeFileAtomic'
 import { isVideoId } from '../sharedUtils'
 
@@ -315,7 +314,6 @@ async function deleteRecord(record) {
 
 export async function handleYtDlpPlaybackCacheGet(event, videoId, cacheKey) {
   if (
-    !isTrustedSender(event) ||
     !isValidEntryId(videoId) ||
     !isValidCacheKey(cacheKey)
   ) return null
@@ -365,7 +363,6 @@ export async function handleYtDlpPlaybackCacheGet(event, videoId, cacheKey) {
 
 export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expiryTime, source, extractionStartedAt) {
   if (
-    !isTrustedSender(event) ||
     !isValidEntryId(videoId) ||
     !isValidCacheKey(cacheKey)
   ) return false
@@ -476,7 +473,6 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
  */
 export async function handleYtDlpPlaybackCacheUsableUntil(event, videoIds, cacheKey, requireSubtitles) {
   if (
-    !isTrustedSender(event) ||
     !Array.isArray(videoIds) ||
     videoIds.length === 0 ||
     !isValidCacheKey(cacheKey)
@@ -503,7 +499,7 @@ export async function handleYtDlpPlaybackCacheUsableUntil(event, videoIds, cache
 }
 
 export async function handleYtDlpPlaybackCacheDelete(event, videoId) {
-  if (!isTrustedSender(event) || !isValidEntryId(videoId)) return false
+  if (!isValidEntryId(videoId)) return false
 
   await loadEntries()
   const record = records.get(videoId)
@@ -512,8 +508,6 @@ export async function handleYtDlpPlaybackCacheDelete(event, videoId) {
 }
 
 export async function handleYtDlpPlaybackCacheClear(event) {
-  if (!isTrustedSender(event)) return false
-
   await clearYtDlpPlaybackCache()
   return true
 }

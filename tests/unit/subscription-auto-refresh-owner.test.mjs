@@ -52,7 +52,7 @@ function createWindow() {
     getURL: () => 'app://bundle/index.html',
     send: (channel, payload) => webContents.sent.push([channel, payload]),
   })
-  windows.push({ webContents })
+  windows.push({ isDestroyed: () => false, webContents })
   return webContents
 }
 

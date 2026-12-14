@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, net, session } from 'electron'
+import { app, net, session } from 'electron'
 import { stat } from 'node:fs/promises'
 import * as http from 'node:http'
 import * as https from 'node:https'
@@ -10,8 +10,8 @@ import { desktopDatastorePaths } from '../datastores/sqliteNode'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
 import { createSerialQueue } from './serialQueue'
-import { isNonPublicNetworkAddress, isOpenTubeXUrl } from './utils'
-import { isTrustedSender } from './ipc'
+import { isNonPublicNetworkAddress } from './utils'
+import { handleTrusted, sendToAppWindows } from './ipc'
 import { isVideoId } from '../sharedUtils'
 const MAX_TITLE_LENGTH = 10_000
 const MAX_DESCRIPTION_LENGTH = 1_000_000
@@ -745,8 +745,8 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
     }
   }
 
-  ipcMain.handle(IpcChannels.VIDEO_METADATA_CACHE_UPDATE, async (event, metadata) => {
-    if (!isTrustedSender(event) || !isVideoId(metadata?.videoId)) {
+  handleTrusted(IpcChannels.VIDEO_METADATA_CACHE_UPDATE, async (_event, metadata) => {
+    if (!isVideoId(metadata?.videoId)) {
       return null
     }
 
@@ -755,28 +755,19 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
     if (generation !== videoMetadataCacheGeneration) return null
 
     return updateVideoMetadataCache({ ...metadata, thumbnail })
-  })
+  }, null)
 
-  ipcMain.handle(IpcChannels.VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES, async (event, titles) => {
-    if (!isTrustedSender(event) || !Array.isArray(titles)) return
+  handleTrusted(IpcChannels.VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES, async (_event, titles) => {
+    if (!Array.isArray(titles)) return
     await recordOriginalFeedTitles(titles)
   })
 
-  ipcMain.handle(IpcChannels.VIDEO_METADATA_CACHE_CLEAR, async (event) => {
-    if (!isTrustedSender(event)) return false
-
+  handleTrusted(IpcChannels.VIDEO_METADATA_CACHE_CLEAR, async () => {
     videoMetadataCacheGeneration += 1
     await clearVideoMetadataCache()
-    for (const window of BrowserWindow.getAllWindows()) {
-      if (!window.webContents.isDestroyed() && isOpenTubeXUrl(window.webContents.getURL())) {
-        window.webContents.send(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
-      }
-    }
+    sendToAppWindows(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
     return true
-  })
+  }, false)
 
-  ipcMain.handle(IpcChannels.VIDEO_METADATA_CACHE_GET_SIZE, async (event) => {
-    if (!isTrustedSender(event)) return 0
-    return getVideoMetadataCacheSize()
-  })
+  handleTrusted(IpcChannels.VIDEO_METADATA_CACHE_GET_SIZE, () => getVideoMetadataCacheSize(), 0)
 }
