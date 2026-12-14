@@ -51,3 +51,23 @@ test('macOS requests element fullscreen only after the window finished switching
   assert.equal(controls.toggleFullScreen, original)
   assert.equal(controls.compiledToggle, original)
 })
+
+test('a failing settle step does not keep later fullscreen entries pending', async () => {
+  const { bindGuardedFullscreenToggle } = await import('../../src/renderer/helpers/player/fullscreenToggle.js')
+  let entries = 0
+  const original = async () => { entries++ }
+  const controls = Object.create({ toggleFullScreen: original, compiledToggle: original })
+  controls.isFullScreenEnabled = () => false
+  let failAfter = true
+  bindGuardedFullscreenToggle(controls, {
+    before: async () => true,
+    after: () => {
+      if (failAfter) throw new Error('settle failed')
+    },
+  })
+
+  await assert.rejects(controls.toggleFullScreen(), /settle failed/)
+  failAfter = false
+  await controls.toggleFullScreen()
+  assert.equal(entries, 2)
+})

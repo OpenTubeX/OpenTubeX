@@ -27,8 +27,12 @@ export function bindGuardedFullscreenToggle(controls, { isActive = () => true, b
         try {
           if (await before() && !disposed && isActive()) await toggle()
         } finally {
-          after(disposed)
-          pending = null
+          try {
+            after(disposed)
+          } finally {
+            // A failing `after` must not keep every later entry pending
+            pending = null
+          }
         }
       })()
       return pending
