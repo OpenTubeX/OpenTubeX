@@ -400,7 +400,7 @@
               v-if="section.full && recommendations.length > 0"
               :key="recommendationAutoLoadRevision"
               :loading="recommendationsLoading"
-              :paused="!recommendationsHaveSeeds || recommendationsError || recommendationsExhausted"
+              :paused="!recommendationsHaveSeeds || recommendationsPaused"
               @load-next-page="loadMoreRecommendations"
             >
               <FtButton
@@ -909,16 +909,29 @@ const {
 } = useHomeRecommendations(computed(() => visibleSections.value.some(section => section.id === 'recommendations')))
 
 // A page that adds no cards leaves the end of the feed in view, so automatic
-// loading waits for the button instead of requesting the sources in a loop.
-const recommendationsExhausted = ref(false)
-watch(recommendationFeedVersion, () => { recommendationsExhausted.value = false })
+// loading tries the next few, which ask other sources, and then waits for the
+// button instead of requesting the sources in a loop. A page that some sources
+// failed to add to still continues.
+const MAX_EMPTY_RECOMMENDATION_PAGES = 3
+const recommendationsPaused = ref(false)
+watch(recommendationFeedVersion, () => { recommendationsPaused.value = false })
 async function loadMoreRecommendations() {
-  const count = recommendations.value.length
   const feed = recommendationFeedVersion.value
-  // A page cancelled by leaving the app tab adds nothing but isn't the end.
-  if (await loadMoreRecommendationPage() && feed === recommendationFeedVersion.value) {
-    recommendationsExhausted.value = recommendations.value.length <= count
+  for (let page = 0; page < MAX_EMPTY_RECOMMENDATION_PAGES; page++) {
+    const count = recommendations.value.length
+    const published = await loadMoreRecommendationPage()
+    if (feed !== recommendationFeedVersion.value) return
+    // A page cancelled by leaving the app tab adds nothing but isn't the end.
+    if (!published) {
+      recommendationsPaused.value = recommendationsError.value
+      return
+    }
+    if (recommendations.value.length > count) {
+      recommendationsPaused.value = false
+      return
+    }
   }
+  recommendationsPaused.value = true
 }
 const recommendationAutoLoadRevision = useAutoLoadRevision(() => recommendations.value.length)
 

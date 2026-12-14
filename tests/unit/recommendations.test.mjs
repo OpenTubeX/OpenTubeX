@@ -62,6 +62,12 @@ test('appended recommendations count the shown feed toward channel caps and dupl
   ]
   assert.deepEqual(ids(await rank(candidates, history, { kept, limit: 24 })).sort(), ['second0', 'second1'])
   assert.equal((await rank(candidates, history, { kept, limit: kept.length + 1 })).length, 1)
+  // Each page of 24 lets a channel add up to three more, so loading more does
+  // not run dry once the first page used up the channels the sources return.
+  const firstPage = Array.from({ length: 24 }, (_, i) => video(`page${i}`, { title: '', authorId: `channel${i % 8}` }))
+  const nextPage = Array.from({ length: 32 }, (_, i) => video(`next${i}`, { title: '', authorId: `channel${i % 8}` }))
+  const channelHistory = Array.from({ length: 8 }, (_, i) => watched(`seed${i}`, { authorId: `channel${i}` }))
+  assert.equal((await rank(nextPage, channelHistory, { kept: firstPage, limit: 48 })).length, 24)
 })
 test('subscriptions provide a cold-start feed without inventing unrelated interests', async () => {
   assert.deepEqual(ids(await rank([video('sub', { authorId: 'subscribed' }), video('other')], [], { subscriptions: [{ id: 'subscribed' }] })), ['sub'])
