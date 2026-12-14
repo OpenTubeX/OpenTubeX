@@ -7,6 +7,11 @@ const MAX_REMEMBERED = 60
 /** @type {Map<string, { count: number, last: number }> | null} */
 let uses = null
 
+// Other windows record what they send, so this one reads the uses again.
+globalThis.addEventListener?.('storage', event => {
+  if (event.key === STORAGE_KEY || event.key === null) uses = null
+})
+
 function read() {
   if (uses !== null) return uses
   uses = new Map()
@@ -38,14 +43,18 @@ function byUse([, a], [, b]) {
  */
 export function recordTwitchEmoteUses(names) {
   if (names.length === 0) return
+  // Another window may have recorded uses since they were read.
+  uses = null
   const current = read()
   const now = Date.now()
-  for (const name of new Set(names)) {
+  const sent = new Set(names)
+  for (const name of sent) {
     const entry = current.get(name)
     current.set(name, { count: (entry?.count ?? 0) + 1, last: now })
   }
-  // The least used go, except the ones just sent.
-  const kept = [...current].sort(byUse).slice(0, MAX_REMEMBERED)
+  // The least used go, but not the ones just sent, which could otherwise never count up.
+  const others = [...current].filter(([name]) => !sent.has(name)).sort(byUse)
+  const kept = [...[...current].filter(([name]) => sent.has(name)), ...others].slice(0, MAX_REMEMBERED).sort(byUse)
   uses = new Map(kept)
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(kept.map(([name, { count, last }]) => [name, count, last])))

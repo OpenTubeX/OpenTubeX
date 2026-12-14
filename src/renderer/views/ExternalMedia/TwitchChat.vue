@@ -1415,8 +1415,8 @@ const threadView = computed(() => {
     .filter(message => message.reply?.threadId === id)
     .sort((a, b) => a.timestamp - b.timestamp)
   let start = threadMessages.get(id) ?? messages.value.find(message => message.id === id)
-  // The replies to the start tell what it said, without its emotes and badges.
-  const answer = start ? undefined : replies.find(message => message.reply.id === id)
+  // The replies to the start tell what it said, without its emotes and badges, unless it is of a blocked account.
+  const answer = start ? undefined : replies.find(message => message.reply.id === id && !message.reply.hidden)
   if (answer) {
     start = {
       id,
@@ -1932,7 +1932,7 @@ async function loadRecentMessages() {
   try {
     let recent = await withTwitchAccount(current => fetchTwitchRecentMessages(appFetch, current.accessToken, props.target.id), signedIn)
     if (generation !== recentMessagesGeneration || stopped) return
-    recent = recent.filter(message => !blockedUsers.has(message.login))
+    recent = recent.flatMap(message => withoutBlocked(message, blockedUsers) ?? [])
     for (const removal of removals) recent = recent.map(getRemovalMark(removal))
     recentMessageIds = new Set(recent.map(message => message.id))
     // The chat may have received some of them already, so they merge in time order.
@@ -2126,20 +2126,36 @@ async function loadBlockedUsers() {
     if (generation !== blockedUsersGeneration || stopped) return
     blockedUsers = blocked
     if (blocked.size === 0) return
-    // The messages that arrived meanwhile go too.
-    const keep = message => !blocked.has(message.login)
-    if (!messages.value.every(keep)) messages.value = messages.value.filter(keep)
-    pendingLiveMessages = pendingLiveMessages.filter(keep)
+    // The messages that arrived meanwhile go too, and what they quote of the blocked accounts.
+    const hide = list => list.flatMap(message => withoutBlocked(message, blocked) ?? [])
+    const shown = hide(messages.value)
+    if (shown.length !== messages.value.length || shown.some((message, index) => message !== messages.value[index])) messages.value = shown
+    pendingLiveMessages = hide(pendingLiveMessages)
     let threadChanged = false
     for (const [id, message] of threadMessages) {
-      if (keep(message)) continue
-      threadMessages.delete(id)
+      const next = withoutBlocked(message, blocked)
+      if (next === message) continue
+      if (next === null) threadMessages.delete(id)
+      else threadMessages.set(id, next)
       threadChanged = true
     }
     if (threadChanged) threadVersion.value++
   } catch (error) {
     if (generation === blockedUsersGeneration && !stopped) console.warn('Could not load the blocked Twitch users', error)
   }
+}
+
+/**
+ * Like on Twitch, the messages of blocked accounts don't show, nor what
+ * the replies to them quote.
+ * @param {any} message
+ * @param {Set<string>} blocked
+ * @returns {any} the message, a copy without the quote, or null when it doesn't show
+ */
+function withoutBlocked(message, blocked) {
+  if (blocked.has(message.login)) return null
+  if (!message.reply || message.reply.hidden || !blocked.has(message.reply.login)) return message
+  return { ...message, reply: { ...message.reply, text: '', hidden: true } }
 }
 
 /**
@@ -2247,10 +2263,11 @@ function connect() {
         continue
       }
       if (message) {
-        if (blockedUsers.has(message.login)) continue
-        queueLiveMessage(message)
-        noteSharedChatMessage(message)
-        loadCheermotesFor(message)
+        const shown = withoutBlocked(message, blockedUsers)
+        if (shown === null) continue
+        queueLiveMessage(shown)
+        noteSharedChatMessage(shown)
+        loadCheermotesFor(shown)
         // Writing shows they are back.
         presenceChanged = chatLeft.delete(message.login) || presenceChanged
         continue

@@ -213,7 +213,11 @@ const channelLink = computed(() => {
     : { tag: 'a', attributes: { href: getTwitchChannelUrl(props.login), target: '_blank', rel: 'noopener noreferrer' } }
 })
 
-// The card opens at their latest messages.
+// The card opens at their latest messages, also when it shows someone else.
+watch(() => props.login, () => {
+  const viewport = scrollport.value
+  if (viewport) scrollOverlayToEnd(viewport, viewport.querySelector('.twitchUserCardContent'))
+}, { flush: 'post' })
 watch(scrollport, (viewport, _previous, onCleanup) => {
   if (!viewport) return
   const content = viewport.querySelector('.twitchUserCardContent')

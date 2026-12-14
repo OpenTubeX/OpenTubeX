@@ -1,8 +1,9 @@
 ---
 category: feature
+platforms: [android, ios, desktop]
 ---
 
-Twitch chat now shows subscriptions, gifts, raids, announcements, cheers, and timeouts, with clickable links. Click a name to see that viewer's profile and messages. The message box suggests emotes after `:` and commands such as `/me` after `/`.
+Twitch chat now shows subscriptions, gifts, raids, announcements, cheers, and timeouts, with clickable links. Names open a viewer's profile and messages, and the message box suggests emotes after `:` and commands such as `/me` after `/`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/063cec9a-8031-42eb-ae78-6f2556dc0215">

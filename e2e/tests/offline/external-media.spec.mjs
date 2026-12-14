@@ -4717,6 +4717,8 @@ test.describe('with a Twitch account', () => {
         `@color=#8A2BE2;display-name=Fan;id=m1;room-id=999;tmi-sent-ts=${ts + 5} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :\u0001ACTION waves at everyone\u0001`,
         `@badge-info=subscriber/7;bits=100;display-name=Fan;first-msg=1;id=m2;room-id=999;tmi-sent-ts=${ts + 6} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :Cheer100 see twitch.tv/example @Raider`,
         `@display-name=BlockedUser;id=m3;reply-parent-display-name=Fan;reply-parent-msg-body=waves;reply-parent-msg-id=m1;reply-parent-user-login=fan;tmi-sent-ts=${ts + 7} :blockeduser!blockeduser@blockeduser.tmi.twitch.tv PRIVMSG #example :You should not see this`,
+        // A reply to a blocked account doesn't quote it.
+        `@display-name=Lurker;id=m8;reply-parent-display-name=BlockedUser;reply-parent-msg-body=You\\sshould\\snot\\ssee\\sthis;reply-parent-msg-id=m3;reply-parent-user-login=blockeduser;tmi-sent-ts=${ts + 7} :lurker!lurker@lurker.tmi.twitch.tv PRIVMSG #example :what?`,
         `@display-name=Raider;id=m5;reply-parent-display-name=Fan;reply-parent-msg-body=waves;reply-parent-msg-id=m1;reply-parent-user-login=fan;tmi-sent-ts=${ts + 7} :raider!raider@raider.tmi.twitch.tv PRIVMSG #example :Raider waves back`,
         `@display-name=Troll;id=m4;tmi-sent-ts=${ts + 8} :troll!troll@troll.tmi.twitch.tv PRIVMSG #example :spam spam`,
         `@ban-duration=600;room-id=999;target-user-id=666;tmi-sent-ts=${ts + 9} :tmi.twitch.tv CLEARCHAT #example :troll`
@@ -4737,9 +4739,10 @@ test.describe('with a Twitch account', () => {
       await expect(messages.filter({ hasText: 'spam spam' })).toHaveCount(0)
       await expectImagesLoaded(chat.locator('.liveChatBody .chatEmoteImage, .liveChatBody .chatCheerImage'))
       // Once the blocked accounts load, their messages go, also from the threads.
-      await expect(messages.filter({ hasText: 'You should not see this' })).toHaveCount(1)
+      await expect(messages.filter({ hasText: 'You should not see this' })).toHaveCount(2)
       releaseBlocked()
       await expect(chat.getByText('You should not see this')).toHaveCount(0)
+      await expect(messages.filter({ hasText: 'what?' })).toHaveCount(1)
       await messages.filter({ hasText: 'Raider waves back' }).getByRole('button', { name: /Replying to @Fan/ }).click()
       const thread = chat.getByRole('region', { name: 'Thread' })
       await expect(thread.locator('.chatMessage')).toHaveText(['waves at everyone', 'Raider waves back'])
@@ -4826,11 +4829,12 @@ test.describe('with a Twitch account', () => {
       await expect(chat.locator('.twitchChatCounter')).toHaveText('40')
 
       // A wider chat wraps the card's messages into fewer lines, which shortens its scroll range.
-      socket.send(Array.from({ length: 15 }, (_, index) =>
-        `@display-name=Fan;id=long-${index};room-id=999;tmi-sent-ts=${ts + 100 + index} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :${'A long message that wraps across several lines of the card. '.repeat(3)}`
-      ).join('\r\n') + '\r\n')
-      await expect(messages.filter({ hasText: 'A long message' })).toHaveCount(15)
-      await messages.last().getByRole('button', { name: 'Fan', exact: true }).click()
+      socket.send(Array.from({ length: 30 }, (_, index) => {
+        const [login, name] = index % 2 === 0 ? ['fan', 'Fan'] : ['raider', 'Raider']
+        return `@display-name=${name};id=long-${index};room-id=999;tmi-sent-ts=${ts + 100 + index} :${login}!${login}@${login}.tmi.twitch.tv PRIVMSG #example :${'A long message that wraps across several lines of the card. '.repeat(3)}`
+      }).join('\r\n') + '\r\n')
+      await expect(messages.filter({ hasText: 'A long message' })).toHaveCount(30)
+      await messages.filter({ hasText: 'A long message' }).nth(-2).getByRole('button', { name: 'Fan', exact: true }).click()
       const cardScroller = card.locator('.twitchUserCardScroller')
       await expect.poll(() => cardScroller.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
       const cardContent = card.locator('.twitchUserCardContent')
@@ -4838,6 +4842,13 @@ test.describe('with a Twitch account', () => {
       await setWindowSize(app, page, { width: 1800, height: 1000 })
       await expect.poll(() => cardContent.evaluate(element => element.offsetHeight)).toBeLessThan(narrowHeight)
       await expectOverlayScrollRange(cardScroller)
+      // Another person's card opens at their latest messages too, wherever the last one was scrolled.
+      await cardScroller.evaluate(element => { element.scrollTop = 0 })
+      await card.getByRole('button', { name: '@Raider' }).click()
+      const raiderCard = chat.getByRole('region', { name: 'Raider', exact: true })
+      await expect(raiderCard.locator('.chatMessage').last()).toContainText('A long message')
+      await expect.poll(() => raiderCard.locator('.twitchUserCardScroller').evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
+      await expectOverlayScrollRange(raiderCard.locator('.twitchUserCardScroller'))
     })
   })
 
