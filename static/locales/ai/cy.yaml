@@ -418,6 +418,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Dileu'r rhestr chwarae hon yma ac ar YouTube? Nid oes modd dadwneud hyn."
   CreatePlaylistPrompt:
     Create on YouTube: "Creu ar YouTube hefyd"
+  YouTube Playlists Only Take YouTube Videos: Dim ond fideos YouTube y mae rhestrau chwarae YouTube yn eu derbyn
+  Only YouTube Videos Can Be Saved In {playlistName}: Mae {playlistName} yn rhestr chwarae YouTube, sydd ond yn derbyn fideos YouTube
 History:
   From Date: 'O'
   To Date: 'Hyd at'
@@ -2700,6 +2702,7 @@ Share:
   Share Link: "Rhannu dolen"
   Share failed: "Methu rhannu’r ddolen"
   Timestamp Link Copied: Wedi copïo dolen y stamp amser i'r clipfwrdd
+  No Media Link: Nid yw'r testun a rannwyd yn cynnwys dolen i fideo neu bennod y gellir ei chadw.
 Context Menu:
   Opened in a Background Tab: "Agorwyd mewn tab cefndir"
   Open in a Background Tab: "Agor mewn tab yn y cefndir"

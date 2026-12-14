@@ -109,7 +109,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     },
     generateContentPoToken: () => { requests.push('token'); return token },
     prewarmPlayerScriptEvaluator: () => {},
-    process: { env: { IS_ELECTRON: true } },
+    process: { env: { IS_ELECTRON: true, IS_NATIVE: true } },
     getPaidPromotionDurationMs,
     normalizeVideoPopularityResponse,
     getLocalPremiereState,

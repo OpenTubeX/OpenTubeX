@@ -134,7 +134,7 @@
 
 <script setup>
 
-import { computed, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onDeactivated, ref, useTemplateRef } from 'vue'
 import {
   DefaultKeyboardShortcuts,
   getConfiguredKeyboardShortcuts,
@@ -150,7 +150,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import store from '../../store/index'
 import { useI18n } from 'vue-i18n'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../helpers/localSearch'
 import FtInput from '../FtInput/FtInput.vue'
 import FtButton from '../FtButton/FtButton.vue'
@@ -165,19 +165,8 @@ const pendingShortcutConflict = ref(null)
 const searchQuery = ref('')
 const shortcutScroller = useTemplateRef('shortcutScroller')
 const shortcutContent = useTemplateRef('shortcutContent')
-let contentResizeObserver = null
-
-onMounted(() => {
-  contentResizeObserver = new ResizeObserver(() => {
-    if (shortcutScroller.value?.clientHeight > 0) {
-      clampOverlayScrollTop(shortcutScroller.value, shortcutContent.value)
-    }
-  })
-  contentResizeObserver.observe(shortcutScroller.value)
-  contentResizeObserver.observe(shortcutContent.value)
-})
-
-onBeforeUnmount(() => contentResizeObserver?.disconnect())
+// A hidden prompt has no height to clamp against.
+useScrollClamp(shortcutScroller, shortcutContent, { enabled: () => shortcutScroller.value?.clientHeight > 0 })
 
 onDeactivated(() => {
   if (store.getters.getSettingsWindowMinimized) return

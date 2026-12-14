@@ -417,6 +417,8 @@ User Playlists:
     Loading videos from {playlistName}: '{playlistName} listesinden videolar yükleniyor'
     Adding missing videos to {playlistName}: 'Eksik videolar {playlistName} listesine ekleniyor'
     Checking {playlistName} for unavailable videos: '{playlistName} listesinde kullanılamayan videolar denetleniyor ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube oynatma listeleri yalnızca YouTube videolarını kabul eder
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} bir YouTube oynatma listesidir ve yalnızca YouTube videolarını kabul eder"
 History:
   From Date: 'Başlangıç'
   To Date: 'Bitiş'
@@ -2663,6 +2665,7 @@ Share:
   Share Link: "Bağlantıyı paylaş"
   Share failed: "Bağlantı paylaşılamadı"
   Timestamp Link Copied: Zaman damgası bağlantısı panoya kopyalandı
+  No Media Link: Paylaşılan metin, kaydedilebilecek bir video veya bölüm bağlantısı içermiyor.
 Context Menu:
   Opened in a Background Tab: "Arka plan sekmesinde açıldı"
   Open in a Background Tab: "Arka plan sekmesinde aç"

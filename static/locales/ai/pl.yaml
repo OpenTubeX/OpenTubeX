@@ -250,6 +250,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Wczytywanie filmów z {playlistName}'
     Adding missing videos to {playlistName}: 'Dodawanie brakujących filmów do {playlistName}'
     Checking {playlistName} for unavailable videos: 'Sprawdzanie niedostępnych filmów w {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Playlisty YouTube przyjmują tylko filmy z YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} to playlista YouTube, która przyjmuje tylko filmy z YouTube"
 Settings:
   Restart Required: 'Wymagane ponowne uruchomienie'
   Experimental Badge: Eksperymentalne
@@ -2473,6 +2475,7 @@ Share:
   Playlist Not Found: Utwórz playlistę, na której będą zapisywane udostępnione filmy.
   Share Link: "Udostępnij link"
   Share failed: "Nie udało się udostępnić linku"
+  No Media Link: Udostępniony tekst nie zawiera linku do filmu ani odcinka, który można zapisać.
 Theme Discovery:
   Discover Themes: "Odkryj motywy"
   Refresh: "Odśwież"

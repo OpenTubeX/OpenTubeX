@@ -291,7 +291,7 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     // Logical tabs restore their own viewport after presenting the target.
     // A delayed router reset would move a restored floating player back inline.
-    if (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) {
+    if (process.env.IS_NATIVE) {
       return false
     }
 

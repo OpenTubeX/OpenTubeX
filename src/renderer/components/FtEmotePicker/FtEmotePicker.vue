@@ -99,7 +99,7 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtInput from '../FtInput/FtInput.vue'
 import { isComposingKey } from '../../helpers/imeComposition'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 
 /**
  * @typedef {object} PickerEmote
@@ -156,16 +156,7 @@ watch(visibleSections, sections => {
 }, { immediate: true })
 
 // Fewer emotes, or more of them per row, shorten the scroll range.
-function clampScroll() {
-  if (scroller.value) clampOverlayScrollTop(scroller.value, content.value)
-}
-watch(visibleSections, clampScroll, { flush: 'post' })
-watch(content, (element, _previous, onCleanup) => {
-  if (!element) return
-  const observer = new ResizeObserver(clampScroll)
-  observer.observe(element)
-  onCleanup(() => observer.disconnect())
-}, { flush: 'post' })
+useScrollClamp(scroller, content)
 
 /**
  * @param {PickerEmote} emote

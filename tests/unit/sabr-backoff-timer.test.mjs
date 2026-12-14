@@ -87,6 +87,7 @@ for (const sought of [false, true]) {
   test(`Android starts its playback service before SABR loading${sought ? ' after a startup seek' : ''}`, async () => {
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = true
+    f.context.process.env.IS_ANDROID = true
     f.video.value.autoplay = true
     f.video.value.paused = true
     f.context.hasPlaybackPosition.value = sought
@@ -100,6 +101,7 @@ for (const sought of [false, true]) {
 test('Android defers an already-hidden SABR autoplay load until it can establish foreground protection', async () => {
   const f = fixture()
   f.context.process.env.IS_CAPACITOR = true
+  f.context.process.env.IS_ANDROID = true
   let hidden = true
   f.context.isAppHidden = () => hidden
   const visible = Promise.withResolvers()
@@ -119,6 +121,7 @@ test('Android defers an already-hidden SABR autoplay load until it can establish
 test('Android loads the next SABR video while hidden when the ended video still holds its playback service', async () => {
   const f = fixture()
   f.context.process.env.IS_CAPACITOR = true
+  f.context.process.env.IS_ANDROID = true
   f.context.isAppHidden = () => true
   f.context.tabMediaCoordinator.holdsEndedPlayback = () => true
   f.context.waitForAndroidAppState = () => assert.fail('a locked screen must not wait for the app')
@@ -132,6 +135,7 @@ test('Android loads the next SABR video while hidden when the ended video still 
 test('Android switches the format of SABR playback while hidden without waiting for the app', async () => {
   const f = fixture()
   f.context.process.env.IS_CAPACITOR = true
+  f.context.process.env.IS_ANDROID = true
   f.context.isAppHidden = () => true
   f.context.pendingFormatSwitchState = { wasPaused: false, awaitingAutoplay: false }
   f.context.waitForAndroidAppState = () => assert.fail('playback that keeps its service must not wait for the app')
@@ -146,6 +150,7 @@ test('Android switches the format of SABR playback while hidden without waiting 
 test('Android defers SABR autoplay during the visibility grace period', async () => {
   const f = fixture()
   f.context.process.env.IS_CAPACITOR = true
+  f.context.process.env.IS_ANDROID = true
   let active = false
   f.context.getAndroidAppActive = () => active
   assert.equal(f.context.isAppHidden(), false, 'the UI remains visible during the grace period')
@@ -167,6 +172,7 @@ for (const grace of [false, true]) {
   test(`Android cancels disabled background autoplay${grace ? ' during the visibility grace period' : ' when loading starts hidden'}`, async () => {
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = true
+    f.context.process.env.IS_ANDROID = true
     f.context.isAppHidden = () => !grace
     f.context.getAndroidAppActive = () => false
     f.context.store.getters.getContinuePlaybackWhenScreenIsLocked = false
@@ -184,6 +190,7 @@ for (const continuePlayback of [true, false]) {
   test(`an unknown Android startup state preserves foreground autoplay with background playback ${continuePlayback ? 'enabled' : 'disabled'}`, async () => {
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = true
+    f.context.process.env.IS_ANDROID = true
     f.context.store.getters.getContinuePlaybackWhenScreenIsLocked = continuePlayback
     let active = null
     f.context.getAndroidAppActive = () => active
@@ -207,6 +214,7 @@ for (const cancellation of ['abort', 'source replacement', 'player replacement',
   test(`a deferred Android load respects ${cancellation}`, async () => {
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = true
+    f.context.process.env.IS_ANDROID = true
     let hidden = true
     f.context.isAppHidden = () => hidden
     const visible = Promise.withResolvers()
@@ -234,6 +242,7 @@ for (const cancellation of ['abort', 'source replacement', 'player replacement',
 test('pending SABR loading protects enabled playback before a late background backoff', async () => {
   const f = fixture()
   f.context.process.env.IS_CAPACITOR = true
+  f.context.process.env.IS_ANDROID = true
   f.video.value.autoplay = true
   f.video.value.paused = true
   let finishLoad
@@ -251,6 +260,7 @@ for (const sought of [false, true]) {
   test(`pausing pending SABR autoplay${sought ? ' after a startup seek' : ''} updates the session even without a native pause event`, async () => {
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = true
+    f.context.process.env.IS_ANDROID = true
     f.video.value.autoplay = true
     f.video.value.paused = true
     await f.loadPlaybackSource('fixture', null, 'sabr')
@@ -267,6 +277,7 @@ for (const sought of [false, true]) {
   test(`stopping pending SABR autoplay${sought ? ' after a startup seek' : ''} clears the session and prevents a later backoff from restarting it`, async () => {
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = true
+    f.context.process.env.IS_ANDROID = true
     f.video.value.autoplay = true
     f.video.value.paused = true
     await f.loadPlaybackSource('fixture', null, 'sabr')
@@ -285,6 +296,7 @@ for (const reason of ['autoplay disabled', 'autoplay canceled', 'background tab'
     const f = fixture()
     f.context.process.env.IS_CAPACITOR = reason !== 'desktop'
     f.context.process.env.IS_IOS = reason === 'iOS'
+    f.context.process.env.IS_ANDROID = reason !== 'desktop' && reason !== 'iOS'
     f.context.initialAutoplayCanceled = reason === 'autoplay canceled'
     f.context.isActiveTab.value = reason !== 'background tab'
     f.context.hasPlaybackPosition.value = reason === 'already playing'

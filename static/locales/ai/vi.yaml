@@ -417,6 +417,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Đang tải video từ {playlistName}'
     Adding missing videos to {playlistName}: 'Đang thêm video còn thiếu vào {playlistName}'
     Checking {playlistName} for unavailable videos: 'Đang kiểm tra video không khả dụng trong {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Danh sách phát YouTube chỉ nhận video YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} là danh sách phát YouTube, chỉ nhận video YouTube"
 History:
   From Date: 'Từ'
   To Date: 'Đến'
@@ -2679,6 +2681,7 @@ Share:
   Share Link: "Chia sẻ liên kết"
   Share failed: "Không thể chia sẻ liên kết"
   Timestamp Link Copied: Đã sao chép liên kết có mốc thời gian vào bảng nhớ tạm
+  No Media Link: Văn bản được chia sẻ không chứa liên kết tới video hoặc tập có thể lưu.
 Context Menu:
   Opened in a Background Tab: "Đã mở trong thẻ nền"
   Open in a Background Tab: "Mở trong thẻ nền"

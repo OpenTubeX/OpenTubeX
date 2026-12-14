@@ -12,6 +12,7 @@ import { getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
 import { stampPlaylistPreferenceEdits } from '../../helpers/playlist-preferences-sync'
 import { deepCopy } from '../../helpers/utils'
 import { reportYouTubePlaylistChange } from '../../helpers/youtube-playlist-changes'
+import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 function generateRandomPlaylistId() {
   return `ft-playlist--${generateRandomUniqueId()}`
@@ -255,9 +256,22 @@ const getters = {
   }
 }
 
+/**
+ * Leaves out the videos a playlist synced with a YouTube account doesn't take,
+ * see `playlistTakesVideo`, so no write can save them there.
+ * @param {{ videos?: { videoId: string }[] }} playlist changed in place
+ * @param {{ youTube?: unknown } | null | undefined} linkedTo the saved playlist, or the new one
+ */
+function keepVideosPlaylistTakes(playlist, linkedTo) {
+  if (!linkedTo?.youTube || !Array.isArray(playlist.videos)) return
+  if (playlist.videos.every(video => playlistTakesVideo(linkedTo, video.videoId))) return
+  playlist.videos = playlist.videos.filter(video => playlistTakesVideo(linkedTo, video.videoId))
+}
+
 /** Adds a playlist, see the `addPlaylist` action, which first waits for the deferred load */
 async function addPlaylistNow({ state, commit, getters, dispatch }, payload) {
   processNewPlayist(payload)
+  keepVideosPlaylistTakes(payload, payload)
 
   try {
     const scope = getDataScope()
@@ -295,6 +309,7 @@ const actions = {
   async importPlaylist({ commit, dispatch, state }, playlist) {
     await whenPlaylistsWritable({ dispatch, state })
     processNewPlayist(playlist)
+    keepVideosPlaylistTakes(playlist, playlist.youTube ? playlist : state.playlists.find(item => item._id === playlist._id))
     await DBPlaylistHandlers.upsert(playlist)
     commit('upsertPlaylistToList', playlist)
   },
@@ -322,6 +337,7 @@ const actions = {
 
   async addPlaylists({ state, commit, getters, dispatch }, payload) {
     payload.forEach(processNewPlayist)
+    payload.forEach(playlist => keepVideosPlaylistTakes(playlist, playlist))
 
     // Read the scope before waiting, which ends any `withDataScope` call.
     const scope = getDataScope()
@@ -349,6 +365,7 @@ const actions = {
     await whenPlaylistsWritable({ dispatch, state })
     const current = state.playlists.find(item => item._id === playlist._id)
     const previousDetails = current?.youTube ? { playlistName: current.playlistName, description: current.description ?? '' } : null
+    keepVideosPlaylistTakes(playlist, playlist.youTube ? playlist : current)
     // Sync merges these per playlist by their edit time
     if (current) stampPlaylistPreferenceEdits(playlist, current)
     // Ensure playlist name trimmed
@@ -416,6 +433,7 @@ const actions = {
   async updatePlaylistFromSync({ state, commit, dispatch }, { playlist, previous, keepLastUpdatedAt = false }) {
     await whenPlaylistsWritable({ dispatch, state })
     if (!keepLastUpdatedAt) playlist.lastUpdatedAt = Date.now()
+    keepVideosPlaylistTakes(playlist, playlist)
     const saved = await DBPlaylistHandlers.upsertIfUnchanged(playlist, previous)
     if (!saved) return false
     const current = state.playlists.find(item => item._id === playlist._id)
@@ -483,6 +501,8 @@ const actions = {
     const promise = (async () => {
       try {
         await whenPlaylistsWritable({ dispatch, state })
+        // Playlists synced with YouTube only take YouTube videos.
+        if (!playlistTakesVideo(state.playlists.find(playlist => playlist._id === _id), videoData.videoId)) return false
         processToBeAddedPlaylistVideo(videoData)
         removeUndesiredVideoAttributes(videoData)
 
@@ -521,7 +541,11 @@ const actions = {
     // Since this action will ensure uniqueness of `playlistItemId` of added video entries
     try {
       await whenPlaylistsWritable({ dispatch, state })
-      const { _id, videos, deduplicate = false } = payload
+      const { _id, deduplicate = false } = payload
+      // Playlists synced with YouTube only take YouTube videos.
+      const playlist = state.playlists.find(item => item._id === _id)
+      const videos = payload.videos.filter(video => playlistTakesVideo(playlist, video.videoId))
+      if (videos.length === 0 && payload.videos.length > 0) return false
 
       const currentTime = Date.now()
 

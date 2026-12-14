@@ -12,17 +12,19 @@ async function helper(name, exports, ios = true) {
   const source = (await readFile(new URL(`../../src/renderer/helpers/${name}.js`, import.meta.url), 'utf8'))
     .replace(/^import .*\n/gm, '')
     .replace(/export /g, '')
+  const register = name => {
+    registrations.push(name)
+    return new Proxy({}, {
+      get: (_, method) => async options => {
+        calls.push({ name, method, options })
+        return { remove() {}, attached: true }
+      }
+    })
+  }
   const context = vm.createContext({
-    process: { env: { IS_CAPACITOR: true, IS_IOS: ios } },
-    registerPlugin: name => {
-      registrations.push(name)
-      return new Proxy({}, {
-        get: (_, method) => async options => {
-          calls.push({ name, method, options })
-          return { remove() {}, attached: true }
-        }
-      })
-    },
+    process: { env: { IS_CAPACITOR: true, IS_IOS: ios, IS_ANDROID: !ios } },
+    registerPlugin: name => register(name),
+    registerPluginOnce: name => register(name),
     ref: value => ({ value }),
     shallowRef: value => ({ value }),
     normalizeSystemAccentColor,
@@ -145,7 +147,7 @@ test('iOS rotation fullscreen stays off during PiP and background transitions', 
     const visible = ref(true)
     let enabled
     const context = vm.createContext({
-      process: { env: { IS_IOS: platform === 'ios', IS_CAPACITOR: platform !== 'desktop' } },
+      process: { env: { IS_IOS: platform === 'ios', IS_CAPACITOR: platform !== 'desktop', IS_ANDROID: platform === 'android' } },
       enterFullscreenOnDisplayRotate: preference,
       pictureInPictureActive: pip,
       mobileAdjustmentsVisible: visible,

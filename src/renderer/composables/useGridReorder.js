@@ -1,7 +1,9 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue'
 
+import { createEdgeAutoScroll, edgeScrollSpeed } from '../helpers/edgeAutoScroll'
 import { lightHaptic } from '../helpers/mobileHaptics.js'
 import { createFrameWrite } from '../helpers/frameWrite'
+import { DRAG_HOLD_DELAY, startPointerHold, suppressReleaseClick } from '../helpers/pointerHold'
 import { computeReorderOffsets } from '../helpers/reorderOffsets'
 import { getViewportHeight } from '../helpers/viewport'
 
@@ -9,11 +11,11 @@ export { droppedIndex } from '../../orderedItems'
 
 const DRAG_THRESHOLD = 4
 // Touch picks up clickable handles after a still hold, like the tablet tab strip.
-const TOUCH_HOLD_DELAY = 400
 const TOUCH_SLOP = 8
+// Cards are taller than tabs, so the edge zones are wider than the tab strips'.
 const SCROLL_EDGE = 64
-// CSS pixels per second with the pointer at the scroller's edge.
-const SCROLL_SPEED = 900
+// CSS pixels per millisecond with the pointer at the scroller's edge.
+const SCROLL_SPEED = 0.9
 
 /**
  * Reorders the cards of a grid, or of a single-column list, by dragging their
@@ -39,10 +41,20 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   /** @type {import('vue').Ref<string | null>} Set while a card is dragged or settles */
   const draggedId = ref(null)
   let session = null
-  let scrollFrame = null
   // The cards follow the latest pointer position once per frame.
   const moveWrite = createFrameWrite()
-  let lastScrollTime = null
+  const autoScroll = createEdgeAutoScroll({
+    pixelsPerMs: SCROLL_SPEED,
+    getSpeed: () => {
+      if (!session?.started || session.dropping) return 0
+      const { scroller, y } = session
+      const view = scroller === document.scrollingElement
+        ? { top: 0, bottom: getViewportHeight() }
+        : scroller.getBoundingClientRect()
+      return edgeScrollSpeed(y, view.top, view.bottom, Math.min(SCROLL_EDGE, (view.bottom - view.top) / 4))
+    },
+    scrollBy: distance => session.scroller.scrollBy({ top: distance, behavior: 'instant' }),
+  })
 
   /** @param {PointerEvent} event */
   function onPointerDown(event) {
@@ -83,10 +95,14 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     // An uncaptured press can be released in another window.
     window.addEventListener('blur', cancel)
     if (session.touch) {
-      session.holdTimer = setTimeout(() => {
-        begin()
-        if (session?.started) lightHaptic()
-      }, TOUCH_HOLD_DELAY)
+      // Moving further than TOUCH_SLOP cancels the session, see onPointerMove.
+      session.hold = startPointerHold(event, {
+        delay: DRAG_HOLD_DELAY,
+        onHold: () => {
+          begin()
+          if (session?.started) lightHaptic()
+        },
+      })
     }
   }
 
@@ -110,7 +126,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     Object.assign(session, { started: true, items, ids, indexById: new Map(ids.map((id, index) => [id, index])), sourceIndex })
     if (clickableHandles) {
       list.setPointerCapture(session.pointerId)
-      suppressReleaseClick(session.pointerId)
+      suppressReleaseClick()
     }
     measure()
     const { origin } = session
@@ -200,7 +216,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
       if (!session) return
     }
     moveWrite.schedule(update)
-    if (scrollFrame === null) scrollFrame = requestAnimationFrame(autoScroll)
+    autoScroll.start()
   }
 
   // Measuring the list on every move would also recalculate the styles the
@@ -278,27 +294,6 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     })
   }
 
-  function autoScroll(time) {
-    scrollFrame = null
-    if (!session?.started || session.dropping) return
-    const { scroller, y } = session
-    const view = scroller === document.scrollingElement
-      ? { top: 0, bottom: getViewportHeight() }
-      : scroller.getBoundingClientRect()
-    const edge = Math.min(SCROLL_EDGE, (view.bottom - view.top) / 4)
-    const speed = y < view.top + edge
-      ? -Math.min(1, (view.top + edge - y) / edge)
-      : Math.min(1, Math.max(0, (y - view.bottom + edge) / edge))
-    if (speed === 0) {
-      lastScrollTime = null
-      return
-    }
-    const elapsed = lastScrollTime === null ? 16 : Math.min(time - lastScrollTime, 32)
-    lastScrollTime = time
-    scroller.scrollBy({ top: speed * SCROLL_SPEED * elapsed / 1000, behavior: 'instant' })
-    scrollFrame = requestAnimationFrame(autoScroll)
-  }
-
   /** @param {PointerEvent} event */
   function onPointerUp(event) {
     if (event.pointerId !== session?.pointerId) return
@@ -372,11 +367,9 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     events.removeEventListener('pointercancel', onPointerCancel)
     events.removeEventListener('lostpointercapture', onPointerCancel)
     if (list.hasPointerCapture(pointerId)) list.releasePointerCapture(pointerId)
-    clearTimeout(session.holdTimer)
+    session.hold?.cancel()
     moveWrite.cancel()
-    cancelAnimationFrame(scrollFrame)
-    scrollFrame = null
-    lastScrollTime = null
+    autoScroll.stop()
   }
 
   function finish() {
@@ -419,37 +412,6 @@ function currentTranslation(element) {
   // Covers a move transition that is still running from an earlier reorder.
   const matrix = style.transform === 'none' ? null : new DOMMatrixReadOnly(style.transform)
   return [x + (matrix?.m41 ?? 0), y + (matrix?.m42 ?? 0)]
-}
-
-/**
- * Releasing a drag, even a cancelled one, would otherwise click the handle it started on.
- * @param {number} pointerId
- */
-export function suppressReleaseClick(pointerId) {
-  const suppress = event => {
-    // Keyboard activations are never the release's click.
-    if (event.detail === 0) return
-    event.preventDefault()
-    event.stopPropagation()
-  }
-  const stop = () => {
-    window.removeEventListener('click', suppress, true)
-    window.removeEventListener('blur', stop)
-    window.removeEventListener('pointerdown', stop, true)
-    window.removeEventListener('pointerup', release, true)
-    window.removeEventListener('pointercancel', release, true)
-  }
-  const release = event => {
-    if (event.pointerId !== pointerId) return
-    // The click follows the pointerup in the same task.
-    setTimeout(stop)
-  }
-  window.addEventListener('click', suppress, true)
-  // The release can go to another window, which a later press or losing focus reveals.
-  window.addEventListener('blur', stop)
-  window.addEventListener('pointerdown', stop, true)
-  window.addEventListener('pointerup', release, true)
-  window.addEventListener('pointercancel', release, true)
 }
 
 /** @param {Event} event */

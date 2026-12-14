@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Dilemel ar roll-videoioù-mañ amañ ha war YouTube ? Ne vo ket moaien da nullañ war-lerc'h."
   CreatePlaylistPrompt:
     Create on YouTube: "Krouiñ war YouTube ivez"
+  YouTube Playlists Only Take YouTube Videos: Ne zegemer ar rolloù-lenn YouTube nemet videoioù YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} a zo ur roll-lenn YouTube, ha ne zegemer nemet videoioù YouTube"
 History:
   From Date: 'Adalek'
   To Date: 'Betek'
@@ -2674,6 +2676,7 @@ Share:
   Share Link: "Rannañ al liamm"
   Share failed: "N’eus ket bet gallet rannañ al liamm"
   Timestamp Link Copied: "Eilet eo bet al liamm gant ar mare er golver"
+  No Media Link: N'eus ere ebet ouzh ur video pe ur rann a c'haller enrollañ en destenn rannet.
 Context Menu:
   Opened in a Background Tab: "Digoret en un ivinell en drekleur"
   Open in a Background Tab: "Digeriñ en un ivinell en drekleur"

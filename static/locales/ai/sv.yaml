@@ -417,6 +417,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Läser in videor från {playlistName}'
     Adding missing videos to {playlistName}: 'Lägger till saknade videor i {playlistName}'
     Checking {playlistName} for unavailable videos: 'Söker efter otillgängliga videor i {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube-spellistor tar bara YouTube-videor
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} är en YouTube-spellista, som bara tar YouTube-videor"
 History:
   From Date: 'Från'
   To Date: 'Till'
@@ -2664,6 +2666,7 @@ Share:
   Share Link: "Dela länk"
   Share failed: "Kunde inte dela länken"
   Timestamp Link Copied: Länken med tidsstämpeln har kopierats till urklipp
+  No Media Link: Den delade texten innehåller ingen länk till en video eller ett avsnitt som kan sparas.
 Context Menu:
   Opened in a Background Tab: "Öppnat i en bakgrundsflik"
   Open in a Background Tab: "Öppna i en flik i bakgrunden"

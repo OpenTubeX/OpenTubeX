@@ -374,6 +374,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Загрузка видео из {playlistName}'
     Adding missing videos to {playlistName}: 'Добавление недостающих видео в {playlistName}'
     Checking {playlistName} for unavailable videos: 'Проверка {playlistName} на недоступные видео ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Плейлисты YouTube принимают только видео с YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} — плейлист YouTube, который принимает только видео с YouTube"
 History:
   From Date: 'С'
   To Date: 'По'
@@ -2629,6 +2631,7 @@ Share:
   Share Link: "Поделиться ссылкой"
   Share failed: "Не удалось поделиться ссылкой"
   Timestamp Link Copied: Ссылка на момент времени скопирована в буфер обмена
+  No Media Link: Общий текст не содержит ссылки на видео или выпуск, который можно сохранить.
 Context Menu:
   Opened in a Background Tab: "Открыто в фоновой вкладке"
   Open in a Background Tab: "Открыть в фоновой вкладке"

@@ -31,7 +31,7 @@ function mountBrowsingTitle(t, store, navigation, fullPath = '/channel/UC-test')
     watch,
     inject: key => key === 'tabRoute' ? route : key.description === 'logical-tab-id' ? 'tab' : null,
     onBeforeUnmount: callback => unmount.push(callback),
-    process: { env: { IS_ELECTRON: true } },
+    process: { env: { IS_ELECTRON: true, IS_NATIVE: true } },
     store,
     getTabNavigationService: () => navigation,
   }))

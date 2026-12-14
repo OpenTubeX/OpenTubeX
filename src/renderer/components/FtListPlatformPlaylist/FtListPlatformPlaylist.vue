@@ -113,7 +113,8 @@ import { followsItemChannel } from '../../helpers/platformFeed'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
-import { copyToClipboard, openExternalLink, openInternalPath, shareLink } from '../../helpers/utils'
+import { copyToClipboard, openExternalLink, openInternalPath } from '../../helpers/utils'
+import { share } from '../../platform/share'
 import { getPlatform, getPlatformChannelRoute, getPlatformPlaylistRoute, PLATFORM_ICONS } from '../../../platforms/index'
 
 const props = defineProps({
@@ -185,7 +186,7 @@ const menuItems = computed(() => {
     run: () => openExternalLink(props.playlist.url)
   })
   if (process.env.IS_CAPACITOR) {
-    items.push({ label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => shareLink(props.playlist.url) })
+    items.push({ label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(props.playlist.url) })
   }
   return items.map(item => item.type === 'separator' ? item : { enabled: true, ...item })
 })

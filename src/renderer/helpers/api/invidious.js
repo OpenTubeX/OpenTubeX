@@ -125,7 +125,7 @@ export async function invidiousFetch(url, signal) {
     })
   }
 
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+  if (process.env.IS_ANDROID) {
     if (signal?.aborted) throw createAbortError()
     await waitForRequest(ensureAndroidLocalNetworkAccess({ url: requestUrl }), signal)
   }
@@ -164,7 +164,7 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
         const formatted = formatApiFetchError(error, {
           instanceUrl,
           isYattee,
-          isWeb: !process.env.IS_ELECTRON && !process.env.IS_CAPACITOR,
+          isWeb: !process.env.IS_NATIVE,
           t: i18n.global.t
         })
         if (formatted !== error && !isRecoverableNetworkError(error)) {

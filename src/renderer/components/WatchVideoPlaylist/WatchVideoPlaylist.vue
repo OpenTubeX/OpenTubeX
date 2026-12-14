@@ -329,6 +329,9 @@ import { invidiousGetPlaylistInfo } from '../../helpers/api/invidious'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
 import { navigationDownloadId } from '../../helpers/downloadPlayback'
 import { isHistoryEntryWatched } from '../../helpers/history'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
+import { requestQueuedPlayback } from '../../helpers/queuedPlayback'
+import { itemsInOrder, playlistSessionKey, shuffleItems } from '../../helpers/playlistSession'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
@@ -372,6 +375,11 @@ const props = defineProps({
     required: true,
   },
   autoSkipUnavailable: {
+    type: Boolean,
+    default: false,
+  },
+  /** Whether the entry that an unavailable video skips to starts, as that video was to */
+  autoplaySkippedUnavailable: {
     type: Boolean,
     default: false,
   },
@@ -693,8 +701,11 @@ const previewVideoThumbnail = computed(() => {
   const index = playlistArrayIndex(previewVideoIndex.value - 1)
 
   if (index >= 0 && index < playlistItems.value.length) {
-    const videoId = playlistItems.value[index].videoId
+    const item = playlistItems.value[index]
+    const videoId = item.videoId
 
+    // Media from other sites keeps the thumbnail saved with it.
+    if (isExternalMediaHistoryId(videoId)) return item.thumbnail || null
     if (videoId) {
       const baseUrl = backendPreference.value === 'invidious'
         ? currentInvidiousInstanceUrl.value
@@ -825,7 +836,7 @@ watch(() => props.playlistId, () => {
     ? props.playlistSortOrder
     : SORT_BY_VALUES.Custom
   reversePlaylist.value = storedReversePlaylist.value
-  applyShuffleByDefault()
+  applyPlaylistSession()
 
   // A reused watch view must also use the playlist cached by the page that opened it.
   const cachedPlaylist = store.getters.getCachedPlaylist(playlistCacheTabId)
@@ -834,7 +845,7 @@ watch(() => props.playlistId, () => {
     loadCachedPlaylistInformation(cachedPlaylist)
   } else if (selectedUserPlaylist.value != null) {
     parseUserPlaylist(selectedUserPlaylist.value)
-    if (shuffleEnabled.value) shufflePlaylistItems()
+    if (shuffleEnabled.value) shuffleUserPlaylistItems()
   } else if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
     getPlaylistInformationInvidious()
   } else {
@@ -859,7 +870,7 @@ onMounted(() => {
   const cachedPlaylist = store.getters.getCachedPlaylist(playlistCacheTabId)
 
   if (cachedPlaylist?.id === props.playlistId) {
-    applyShuffleByDefault()
+    applyPlaylistSession()
     loadCachedPlaylistInformation(cachedPlaylist)
   } else {
     getPlaylistInfoWithDelay()
@@ -907,9 +918,9 @@ function getPlaylistInfoWithDelay() {
   getPlaylistInfoRun = true
 
   if (selectedUserPlaylist.value != null) {
-    applyShuffleByDefault()
+    applyPlaylistSession()
     parseUserPlaylist(selectedUserPlaylist.value)
-    if (shuffleEnabled.value) shufflePlaylistItems()
+    if (shuffleEnabled.value) shuffleUserPlaylistItems()
   } else if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
     getPlaylistInformationInvidious()
   } else {
@@ -921,6 +932,58 @@ function getPlaylistInfoWithDelay() {
 // Shuffle the user turned on stays on across playlists, but a playlist's default
 // does not carry over to the next playlist.
 let shuffleFromDefault = false
+
+/**
+ * The shuffled order this tab played the playlist in, from the session that
+ * the media page also continues, see `applyPlaylistSession`.
+ * @type {string[] | null}
+ */
+let sessionOrder = null
+const sessionKey = computed(() => props.playlistId ? playlistSessionKey(props.playlistType, props.playlistId) : null)
+
+/**
+ * Entries of media from other sites play on the media page, which unmounts
+ * this list, so the tab keeps playing the playlist as it did: shuffled, in
+ * the same order, and looping. Other playlists start with their defaults.
+ */
+function applyPlaylistSession() {
+  const session = store.getters.getPlaylistSession(playlistCacheTabId)
+  sessionOrder = null
+  if (session === null || session.key !== sessionKey.value) {
+    applyShuffleByDefault()
+    return
+  }
+  shuffleEnabled.value = session.shuffle
+  shuffleFromDefault = session.shuffleFromDefault
+  loopEnabled.value = session.loop
+  sessionOrder = session.order
+}
+
+/** Shuffles a user playlist, keeping the order of its session if it still lists exactly its entries */
+function shuffleUserPlaylistItems() {
+  const ordered = sessionOrder && itemsInOrder(playlistItems.value, sessionOrder)
+  sessionOrder = null
+  if (ordered) {
+    randomizedPlaylistItems.value = ordered
+  } else {
+    shufflePlaylistItems()
+  }
+}
+
+watch([sessionKey, shuffleEnabled, loopEnabled, randomizedPlaylistItems], ([key, shuffle, loop, order]) => {
+  if (key == null) return
+  store.commit('setPlaylistSession', {
+    tabId: playlistCacheTabId,
+    value: {
+      key,
+      shuffle,
+      shuffleFromDefault,
+      loop,
+      // The media page plays entries of user playlists, which have IDs.
+      order: shuffle && isUserPlaylist.value && order.length > 0 ? order.map(item => item.playlistItemId) : null,
+    },
+  })
+})
 
 function applyShuffleByDefault() {
   if (selectedUserPlaylist.value?.shuffleByDefault === true) {
@@ -1042,7 +1105,16 @@ function playNextVideo({ autoplay = false } = {}) {
 
   const routerPushPayload = playlistItemRoute(targetPlaylistItem)
   const staysOnRoute = staysOnCurrentRoute(routerPushPayload)
-  const navigate = () => staysOnRoute ? emit('restart-current-video', autoplay) : router.push(routerPushPayload)
+  const navigate = () => {
+    if (staysOnRoute) {
+      emit('restart-current-video', autoplay)
+      return
+    }
+    // Like queued media, the media page of an entry from another site starts it,
+    // where the watch page starts the next video itself.
+    if (autoplay && routerPushPayload.path === '/external-media') requestQueuedPlayback(tabId, router.resolve(routerPushPayload).fullPath)
+    router.push(routerPushPayload)
+  }
 
   if (shuffleEnabled.value) {
     let doShufflePlaylistItems = false
@@ -1079,6 +1151,13 @@ function playNextVideo({ autoplay = false } = {}) {
 
 /** @param {{ videoId: string, playlistItemId?: string }} item */
 function playlistItemRoute(item) {
+  // Media from other sites plays on its media page, which continues the playlist.
+  if (isExternalMediaHistoryId(item.videoId)) {
+    return {
+      ...savedVideoRoute(item.videoId, { playlistId: props.playlistId, playlistType: props.playlistType, playlistItemId: item.playlistItemId }),
+      ...(item.title ? { state: { tabTitle: item.title } } : {})
+    }
+  }
   const downloadId = navigationDownloadId(store.getters, item.videoId, props.downloadId)
   return {
     path: `/watch/${item.videoId}`,
@@ -1113,8 +1192,11 @@ function staysOnCurrentRoute(route) {
   return withoutTimestamp(router.resolve(route)) === withoutTimestamp(router.currentRoute.value)
 }
 
-/** @returns {string|null} the video ID it navigated to, or null when it did not navigate */
-function playPreviousVideo() {
+/**
+ * @param {{ autoplay?: boolean }} [options] whether to start the previous entry, which manual skips only do while one plays
+ * @returns {string|null} the video ID it navigated to, or null when it did not navigate
+ */
+function playPreviousVideo({ autoplay = false } = {}) {
   if (currentVideoMayBeUnloaded.value) return null
   // At the start of the playlist there is nothing to go back to, unless loop wraps us around
   if (!canPlayPreviousVideo.value) {
@@ -1138,11 +1220,14 @@ function playPreviousVideo() {
   showToast({ message: t('Playing Previous Video'), icon: ['fas', 'backward-step'] })
 
   const route = playlistItemRoute(targetPlaylistItem)
-  // Like a manual Next, restarting keeps the play state
+  // Like Next, restarting plays only when asked to, and else keeps the play state
   if (staysOnCurrentRoute(route)) {
-    emit('restart-current-video', false)
+    emit('restart-current-video', autoplay)
     return null
   }
+  // Like queued media, the media page of an entry from another site starts it,
+  // where the watch page starts the previous video itself.
+  if (autoplay && route.path === '/external-media') requestQueuedPlayback(tabId, router.resolve(route).fullPath)
   router.push(route)
   return targetPlaylistItem.videoId
 }
@@ -1354,8 +1439,12 @@ function loadCachedPlaylistInformation(cachedPlaylist) {
   playlistItems.value = isUserPlaylist.value
     ? sortPlaylistItemsForDisplay(videos, appliedSortOrder.value)
     : showFirstRemotePlaylistVideos(videos)
-  // Shuffle stays enabled across playlists, so rebuild the order from this one.
-  if (shuffleEnabled.value) shufflePlaylistItems()
+  // Shuffle stays enabled across playlists, so rebuild the order from this one,
+  // or keep the tab's order of a user playlist.
+  if (shuffleEnabled.value) {
+    if (isUserPlaylist.value) shuffleUserPlaylistItems()
+    else shufflePlaylistItems()
+  }
   isLoading.value = false
 
   return continueLoadingPlaylistPages()
@@ -1468,18 +1557,6 @@ function parseUserPlaylist(playlist) {
   playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(playlist._id, playlist.videos), appliedSortOrder.value)
 
   isLoading.value = false
-}
-
-/** @param {VideoData[]} items */
-function shuffleItems(items) {
-  for (let i = items.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-
-    const temp = items[i]
-    items[i] = items[j]
-    items[j] = temp
-  }
-  return items
 }
 
 function shufflePlaylistItems() {
@@ -1990,7 +2067,8 @@ watch(
 
     skippedUnavailableItems.add(currentKey)
     expectedAutoSkipItem = nextKey
-    const nextVideoId = playNextVideo()
+    // An entry from another site starts on its media page, which needs to know.
+    const nextVideoId = playNextVideo({ autoplay: props.autoplaySkippedUnavailable })
     if (nextVideoId) emit('unavailable-video-skipped', nextVideoId)
   },
   { flush: 'post' }

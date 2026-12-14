@@ -107,6 +107,7 @@ test('Takeout selection opens before decoding and previews only selected categor
     shallowRef: value => ({ value }),
     computed: getter => ({ get value() { return getter() } }),
     pickFileWithPicker: async () => file,
+    platformFiles: { pickFile: async () => file },
     listYouTubeTakeoutZipEntries: async () => entries,
     readImportState: async (categories, scope) => { reads.push({ categories, scope }); return {} },
     // Takeout imports into a separate profile compare with its data.

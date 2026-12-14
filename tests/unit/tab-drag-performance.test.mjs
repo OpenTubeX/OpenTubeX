@@ -12,6 +12,9 @@ const source = component.slice(
   component.indexOf('// ===== Vertical tab bar resizing =====')
 )
 const scrollHandler = component.match(/function handleScroll\(\) \{[\s\S]*?\n\}/)[0]
+// Runs with the harness's frames and clock.
+const edgeAutoScroll = readFileSync(new URL('../../src/renderer/helpers/edgeAutoScroll.js', import.meta.url), 'utf8')
+  .replaceAll(/^export /gm, '')
 
 function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedCount = 0, sourceIndex = 0, groupSize = 0 } = {}) {
   const frames = new Map()
@@ -51,7 +54,7 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     querySelectorAll: () => elements,
     getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000 })
   }
-  const api = vm.runInNewContext(`${source}\n${scrollHandler}\n({
+  const api = vm.runInNewContext(`${edgeAutoScroll}\n${source}\n${scrollHandler}\n({
     handleTabContainerPointerDown, handleDragPointerMove, handleDragPointerUp,
     handleDragPointerCancel, handleScroll, cleanupDragListeners, tabOffsets,
     getSession: () => dragSession, getPendingOrder: () => pendingSettleReorder
@@ -128,7 +131,8 @@ test('coalesces pointer and scroll bursts into one drag update per frame', () =>
     harness.api.handleScroll()
   }
   assert.equal(harness.calls.transforms, 0, 'input handlers defer visual work until the frame')
-  assert.equal(harness.frames.size, 1)
+  // One frame moves the tabs, and one checks the edges for auto-scrolling.
+  assert.equal(harness.frames.size, 2)
   harness.flushFrame()
   assert.equal(harness.calls.transforms, 1)
   assert.equal(harness.elements[0].style.transform, 'translate3d(83.25px, 0, 0)', 'uses the latest pointer and scroll positions')

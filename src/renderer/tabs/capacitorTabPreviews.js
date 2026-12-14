@@ -1,4 +1,5 @@
-import { Capacitor, registerPlugin } from '@capacitor/core'
+import { Capacitor } from '@capacitor/core'
+import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
 import { computed, shallowReactive, watch } from 'vue'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { getCapacitorTabPreviewRegion } from '../helpers/capacitorTabPreviewRegion.js'
@@ -14,7 +15,7 @@ import {
   writeStoredTabImage
 } from './capacitorTabImageStorage.js'
 
-const Screenshot = registerPlugin('Screenshot')
+const Screenshot = registerPluginOnce('Screenshot')
 const PREVIEW_PREFIX = 'preview-'
 const cache = createCapacitorPreviewCache(capturePage, shallowReactive(new Map()), 24, {
   write: (id, entry) => writeStoredTabImage(PREVIEW_PREFIX + id, entry),

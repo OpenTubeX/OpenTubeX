@@ -26,7 +26,7 @@ const { getPlatformFetch } = await import(sourceUrl('src/renderer/helpers/platfo
 
 test('stops waiting for a mobile Rumble page once its request aborts', async (t) => {
   const env = process.env
-  process.env = { ...env, IS_CAPACITOR: 'true' }
+  process.env = { ...env, IS_CAPACITOR: 'true', IS_NATIVE: 'true' }
   t.after(() => { process.env = env })
   const fetch = getPlatformFetch('rumble')
   const url = 'https://rumble.com/c/Example'

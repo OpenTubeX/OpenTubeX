@@ -6,6 +6,7 @@ import { nextTick } from 'vue'
 import store from '../renderer/store/index'
 import i18n from '../renderer/i18n/index'
 import { MAIN_PROFILE_ID } from '../constants'
+import { isExternalMediaHistoryId } from '../renderer/helpers/externalMediaHistory.js'
 import { setDataScope } from '../datastores/handlers/dataScope.js'
 import { dataScopeLoading } from '../renderer/helpers/sync-data-scope.js'
 import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRefresh.js'
@@ -202,14 +203,23 @@ export async function feed({ refresh = false }) {
   }
 }
 
+/**
+ * This app plays YouTube videos, so it leaves out the media from other sites
+ * that the history and playlists also keep.
+ * @param {{ videoId: string }} entry
+ */
+function isYouTubeVideo(entry) {
+  return !isExternalMediaHistoryId(entry.videoId)
+}
+
 /** The watch history, newest first. */
 export function history() {
-  return store.getters.getHistoryCacheSorted.slice(0, 300).map(entry => ({ ...toVideo(entry), watched: isHistoryEntryWatched(entry) }))
+  return store.getters.getHistoryCacheSorted.filter(isYouTubeVideo).slice(0, 300).map(entry => ({ ...toVideo(entry), watched: isHistoryEntryWatched(entry) }))
 }
 
 /** Videos started and not finished, as in the Continue watching section. */
 export function continueWatching() {
-  return store.getters.getContinueWatchingHistory().slice(0, 50).map(toVideo)
+  return store.getters.getContinueWatchingHistory().filter(isYouTubeVideo).slice(0, 50).map(toVideo)
 }
 
 /**
@@ -255,11 +265,12 @@ export async function removeFromHistory({ id }) {
 /** The profile's own playlists. */
 export function playlists() {
   return store.getters.getAllPlaylists.map(playlist => {
-    const first = playlist.videos.at(0)
+    const videos = playlist.videos.filter(isYouTubeVideo)
+    const first = videos.at(0)
     return {
       id: playlist._id,
       title: playlist.playlistName,
-      videoCount: playlist.videos.length,
+      videoCount: videos.length,
       thumbnail: first ? thumbnailOf(first.videoId) : undefined,
       isUserPlaylist: true,
     }
@@ -271,7 +282,7 @@ export function userPlaylist({ id }) {
   const playlist = store.getters.getPlaylist(id)
   if (!playlist) throw new Error('This playlist does not exist')
   const [summary] = playlists().filter(item => item.id === id)
-  return { playlist: summary, videos: { items: playlist.videos.map(toVideo), continuation: null } }
+  return { playlist: summary, videos: { items: playlist.videos.filter(isYouTubeVideo).map(toVideo), continuation: null } }
 }
 
 /**

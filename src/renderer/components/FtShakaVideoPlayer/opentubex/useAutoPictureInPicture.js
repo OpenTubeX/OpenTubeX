@@ -127,7 +127,7 @@ export function useAutoPictureInPicture({
   function updateAutoPip() {
     // UIKit initiates iOS PiP before WebKit's visibility events arrive.
     if (process.env.IS_IOS) return
-    if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+    if (process.env.IS_ANDROID) {
       const videoElement = video.value
       const isPresented = isAndroidPictureInPictureTarget.value
       const enabled = resolveAndroidAutoPictureInPictureUpdate(

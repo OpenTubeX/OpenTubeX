@@ -537,6 +537,7 @@ import Downloads from '../Downloads/Downloads.vue'
 
 import store from '../../store/index'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { settingsSubpageKey } from '../../components/FtSettingsSubpage/settingsSubpage'
 import {
@@ -714,15 +715,12 @@ function restoreParentSubpageScroll() {
 }
 let settingsResizeObserver = null
 let settingsSectionResizeObserver = null
-let profileManagerResizeObserver = null
-let standaloneContentResizeObserver = null
 let observationScheduled = false
 let boundsSaveTimer = null
 let boundsAnimation = null
 let searchHighlightTimer = null
 /** @type {Element | null} */
 let searchHighlightTarget = null
-let standaloneClampFrame = null
 let pendingContentScrollTop = null
 /** Scroll offset of the settings section that opened a view Back returns from */
 let settingsReturnScrollTop = 0
@@ -1229,7 +1227,7 @@ onUpdated(() => {
 let removeAndroidBackView = null
 onMounted(() => {
   handleMounted()
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && settingsWindowRef.value) {
+  if (process.env.IS_ANDROID && settingsWindowRef.value) {
     removeAndroidBackView = registerAndroidBackView(settingsWindowRef.value, options => createAndroidBackSlidePreview({
       ...options,
       getTarget: getAndroidBackTarget
@@ -1267,7 +1265,6 @@ onBeforeUnmount(() => {
   if (searchHighlightTimer !== null) {
     clearTimeout(searchHighlightTimer)
   }
-  cancelStandaloneScrollClamp()
 })
 
 // A reduced-motion morph removes the window without a leave transition, so deactivation is too late
@@ -1276,18 +1273,12 @@ watch(settingsWindowMorphing, (morphing) => {
 })
 
 watch(isProfileManagerOpen, (open) => {
-  if (!open) {
-    stopObservingProfileManager()
-    setInitialSection()
-  } else {
-    nextTick(observeProfileManager)
-  }
+  if (!open) setInitialSection()
 })
 watch(() => store.getters.getSettingsWindowView, async (view, previousView) => {
   if (['about', 'downloads'].includes(view) && !['about', 'downloads'].includes(previousView)) {
     preserveScrollPositions(false)
   }
-  stopObservingStandaloneContent()
   if (['downloads', 'profile'].includes(view) && returnsToSettingsSection.value) {
     settingsReturnScrollTop = settingsContentRef.value?.scrollTop ?? 0
   }
@@ -1299,7 +1290,6 @@ watch(() => store.getters.getSettingsWindowView, async (view, previousView) => {
   }
   const scrollViewport = standaloneScrollRef.value
   if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
-  observeStandaloneContent()
 })
 watch(activeSection, (section) => {
   clearPendingContentScrollTop()
@@ -1349,8 +1339,6 @@ function handleMounted() {
   updateNarrowLayout()
   handleResize(settingsWindowRef.value?.clientWidth ?? windowBounds.value.width)
   setInitialSection()
-  nextTick(observeProfileManager)
-  nextTick(observeStandaloneContent)
   nextTick(() => {
     if (!unlocked.value) {
       passwordDialogRef.value?.focus()
@@ -1403,50 +1391,20 @@ function stopObserving() {
   observationScheduled = false
   settingsResizeObserver?.disconnect()
   settingsResizeObserver = null
-  cancelStandaloneScrollClamp()
   clearPendingContentScrollTop()
   settingsSectionResizeObserver?.disconnect()
   settingsSectionResizeObserver = null
-  stopObservingProfileManager()
-  stopObservingStandaloneContent()
   window.removeEventListener('resize', handleViewportResize)
 }
 
-function observeProfileManager() {
-  stopObservingProfileManager()
-  const content = profileManagerScrollRef.value
-  const profileManager = content?.firstElementChild
-  if (!content || !(profileManager instanceof HTMLElement)) return
-
-  profileManagerResizeObserver = new ResizeObserver(() => {
-    if (resizeSession === null) clampOverlayScrollTop(content, profileManager)
-  })
-  profileManagerResizeObserver.observe(profileManager)
-  clampOverlayScrollTop(content, profileManager)
-}
-
-function stopObservingProfileManager() {
-  profileManagerResizeObserver?.disconnect()
-  profileManagerResizeObserver = null
-}
-
-function observeStandaloneContent() {
-  stopObservingStandaloneContent()
-  const scrollViewport = standaloneScrollRef.value
-  const content = scrollViewport?.firstElementChild
-  if (!scrollViewport || !(content instanceof HTMLElement)) return
-
-  standaloneContentResizeObserver = new ResizeObserver(() => {
-    if (resizeSession === null) scheduleStandaloneScrollClamp()
-  })
-  standaloneContentResizeObserver.observe(content)
-  scheduleStandaloneScrollClamp()
-}
-
-function stopObservingStandaloneContent() {
-  standaloneContentResizeObserver?.disconnect()
-  standaloneContentResizeObserver = null
-}
+// A closed window does no work, and stopResizing clamps both views once a
+// resize gesture ends.
+useScrollClamp(profileManagerScrollRef, () => profileManagerScrollRef.value?.firstElementChild, {
+  enabled: () => windowActive.value && protectedSettingsVisible.value && resizeSession === null
+})
+const scheduleStandaloneScrollClamp = useScrollClamp(standaloneScrollRef, () => standaloneScrollRef.value?.firstElementChild, {
+  enabled: () => windowActive.value && resizeSession === null
+})
 
 /**
  * Clamping reads layout after the scrollbars restyled for the new size, which
@@ -1512,24 +1470,6 @@ function clampSettingsContentScroll(event) {
   if (!contentEnd) return
   if (isOverlayScrollTopOutOfBounds(content, contentEnd)) {
     clampOverlayScrollTop(content, contentEnd)
-  }
-}
-
-function scheduleStandaloneScrollClamp() {
-  cancelStandaloneScrollClamp()
-  standaloneClampFrame = requestAnimationFrame(() => {
-    standaloneClampFrame = null
-    const scrollViewport = standaloneScrollRef.value
-    if (scrollViewport) {
-      clampOverlayScrollTop(scrollViewport, scrollViewport.firstElementChild)
-    }
-  })
-}
-
-function cancelStandaloneScrollClamp() {
-  if (standaloneClampFrame !== null) {
-    cancelAnimationFrame(standaloneClampFrame)
-    standaloneClampFrame = null
   }
 }
 

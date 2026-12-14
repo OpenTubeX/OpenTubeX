@@ -2,7 +2,7 @@ import store from '../store/index'
 import { isPlayerRoutePath } from '../tabs/playerDockDestination'
 import { getTabNavigationService } from '../tabs/TabNavigationService'
 
-const usesLogicalTabs = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
+const usesLogicalTabs = process.env.IS_NATIVE
 let leaving = false
 
 /**

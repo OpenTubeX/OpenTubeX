@@ -426,6 +426,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Vil du slette denne playliste her og på YouTube? Det kan ikke fortrydes."
   CreatePlaylistPrompt:
     Create on YouTube: "Opret også på YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-playlister tager kun YouTube-videoer
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er en YouTube-playliste, som kun tager YouTube-videoer"
 History:
   From Date: 'Fra'
   To Date: 'Til'
@@ -2748,6 +2750,7 @@ Share:
   Share failed: "Linket kunne ikke deles"
   Share Post: Del opslag
   Timestamp Link Copied: Linket med tidsstempel er kopieret til udklipsholderen
+  No Media Link: Den delte tekst indeholder ikke et link til en video eller episode, der kan gemmes.
 Context Menu:
   Opened in a Background Tab: "Åbnet i en baggrundsfane"
   Open in a Background Tab: "Åbn i en fane i baggrunden"

@@ -173,7 +173,7 @@
             {{ t('Share.Copy Link') }}
           </button>
           <button
-            v-if="mobileContextLinkCopyUrl"
+            v-if="canShare && mobileContextLinkCopyUrl"
             type="button"
             role="menuitem"
             @click="shareMobileContextLink"
@@ -213,8 +213,10 @@ import { getLinkTabTitle } from '../../helpers/linkTabDetails'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { resolveMobileContextLinkCopyUrl } from '../../helpers/mobileLinkActions'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { copyToClipboard, shareLink } from '../../helpers/utils'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
+import { copyToClipboard } from '../../helpers/utils'
+import { share } from '../../platform/share'
 
 defineProps({
   /** The fullscreen element while there is one, so the sheet shows above it */
@@ -230,6 +232,7 @@ const { locale, t } = useI18n()
 const route = useRoute()
 const television = computed(() => store.getters.getTelevision)
 
+const canShare = share.isSupported
 const mobileContextLink = ref(null)
 const mobileContextLinkPlatformChannel = shallowRef(null)
 const mobileContextActions = shallowRef(null)
@@ -326,14 +329,7 @@ const canDismissMobileContextMenu = () => mobileContextMenuStack.value.length ==
 const mobileContextSubmenu = { getElement: () => mobileLinkActionsScrollRef.value, back: backMobileContextMenu }
 const mobileLinkActionsScrollRef = useTemplateRef('mobileLinkActionsScrollRef')
 const mobileLinkActionsContentRef = useTemplateRef('mobileLinkActionsContentRef')
-watch(mobileLinkActionsContentRef, (content, _, onCleanup) => {
-  if (!content) return
-  const scroller = mobileLinkActionsScrollRef.value
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  observer.observe(content)
-  observer.observe(scroller)
-  onCleanup(() => observer.disconnect())
-})
+useScrollClamp(mobileLinkActionsScrollRef, mobileLinkActionsContentRef)
 watch([mobileContextLink, mobileContextActions, mobileContextMenuPath], async () => {
   await nextTick()
   if (mobileLinkActionsScrollRef.value) restoreOverlayScrollTop(mobileLinkActionsScrollRef.value, 0)
@@ -554,7 +550,7 @@ async function shareMobileContextLink() {
   if (!url) return
 
   closeMobileLinkActions()
-  await shareLink(url)
+  await share.shareLink(url)
 }
 
 /** @param {boolean} newTab */

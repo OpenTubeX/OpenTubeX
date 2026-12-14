@@ -10,8 +10,9 @@ async function loadHelpers(native, logger = console, notifications = { checkPerm
   const source = await readFile(new URL('../../src/renderer/helpers/androidSubscriptionRefresh.js', import.meta.url), 'utf8')
   return vm.runInNewContext(`${source.replace(/^import .*$/gm, '').replaceAll('export ', '')}
     ({ startAndroidSubscriptionRefresh, finishAndroidSubscriptionRefresh, withAndroidSubscriptionRefreshBatch, forgetAndroidSubscriptionRefreshFingerprints })`, {
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     registerPlugin: () => native,
+    registerPluginOnce: () => native,
     LocalNotifications: notifications,
     createSubscriptionRefreshStartController,
     console: logger,

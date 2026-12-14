@@ -59,7 +59,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
 import { APP_ICON_PRESETS } from '../../../../appIconPresets'
@@ -67,7 +67,8 @@ import defaultIcon from '../../../../../_icons/iconColor.png'
 import maskUrl from '../../../assets/img/tray-icon-mask.svg'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { MONOCHROME_TRAY_ICON_PRESET } from '../../../helpers/desktopIcons'
 import { updatesDesktopEntryIcon } from '../../../helpers/platform'
 
@@ -110,20 +111,14 @@ function select(presetId) {
 
 const open = ref(false)
 const contentRef = useTemplateRef('contentRef')
-let resizeObserver
+const subpageScroller = () => contentRef.value?.closest('.settingsSubpageScroll')
+useScrollClamp(subpageScroller, contentRef)
 watch(open, async (isOpen) => {
-  resizeObserver?.disconnect()
   if (!isOpen) return
   await nextTick()
-  const content = contentRef.value
-  if (!content) return
-  const scroller = content.closest('.settingsSubpageScroll')
-  restoreOverlayScrollTop(scroller, 0)
-  resizeObserver = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  resizeObserver.observe(content)
-  resizeObserver.observe(scroller)
+  const scroller = subpageScroller()
+  if (scroller) restoreOverlayScrollTop(scroller, 0)
 })
-onBeforeUnmount(() => resizeObserver?.disconnect())
 </script>
 
 <style scoped src="./AppIconSettings.css" />

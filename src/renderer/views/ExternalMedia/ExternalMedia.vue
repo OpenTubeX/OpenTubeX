@@ -177,7 +177,7 @@
                 @looped-chapter-change="loopedChapterIndex = $event"
                 @toggle-transcript="toggleTranscript"
                 @open-download="showDownloadPrompt = true"
-                @skip-to-next="playNextQueuedItem"
+                @skip-to-next="skipToNext"
                 @up-next-play="playNextQueuedItem"
               />
               <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
@@ -365,6 +365,26 @@
                 :overflow-order="TOOLBAR_OVERFLOW_ORDER"
               >
                 <template #primary="{ inToolbar }">
+                  <!-- Like on the watch page, media can be saved in playlists -->
+                  <FtIconButton
+                    v-if="mediaPlaylistSaving.canSave.value"
+                    :title="t('User Playlists.Add to Playlist')"
+                    :icon="mediaPlaylistSaving.addToPlaylistIcon.value"
+                    theme="base-no-default"
+                    force-dropdown
+                    mobile-sheet
+                  >
+                    <FtAddToPlaylistDropdown :video-data="mediaPlaylistEntry" />
+                  </FtIconButton>
+                  <FtIconButton
+                    v-if="inToolbar('quickBookmark')"
+                    :title="toolbarActions.quickBookmark.label"
+                    :icon="toolbarActions.quickBookmark.icon"
+                    class="quickBookmarkVideoIcon"
+                    :class="{ bookmarked: mediaPlaylistSaving.isQuickBookmarked.value }"
+                    :theme="mediaPlaylistSaving.isQuickBookmarked.value ? 'base-no-default favorite' : 'base-no-default'"
+                    @click="toolbarActions.quickBookmark.run()"
+                  />
                   <WatchChannelSettingsButton
                     v-if="source"
                     :channel-id="channelPreferenceKey"
@@ -457,9 +477,9 @@
             @open="mobilePanel = 'description'"
           />
           <PhoneQueueButton
-            v-if="phonePanelsEnabled && nextQueuedItem"
+            v-if="phonePanelsEnabled && nextInQueue"
             class="watchVideo"
-            :next-title="nextQueuedItem.title"
+            :next-title="nextInQueue.title"
             @open="mobilePanel = 'queue'"
           />
           <FtPhonePanel
@@ -590,6 +610,7 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackground.vue'
 import FtInlineMetadata from '../../components/FtInlineMetadata/FtInlineMetadata.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
+import FtAddToPlaylistDropdown from '../../components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtShareButton from '../../components/FtShareButton/FtShareButton.vue'
@@ -640,6 +661,9 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
+import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
+import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem, markRssFeedItemsAsSeen, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import {
@@ -752,6 +776,14 @@ let historyEngaged = false
 let watchedMarkPending = null
 const historyId = computed(() => getExternalMediaHistoryId(mediaUrl.value))
 const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCacheById[historyId.value] : undefined)
+// Media opened from a user playlist continues with its next entry.
+const mediaPlaylist = useMediaPagePlaylist({
+  route,
+  tabId,
+  getHistoryId: () => historyId.value,
+  isIncognito: () => isIncognitoTab.value,
+  getThumbnail: () => thumbnail.value || null,
+})
 const showChapters = ref(false)
 const showDownloadPrompt = ref(false)
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -911,7 +943,11 @@ const preferredTranscriptCaptionIndex = computed(() => {
   return caption ? captions.indexOf(caption) : 0
 })
 const queueAvailable = computed(() => store.getters.getWatchQueueLength > 0)
-const nextQueuedItem = computed(() => store.getters.getNextQueuedVideo)
+const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
+// Like on the watch page, the queue plays before the rest of the playlist the
+// media is from, or the playlist the queue interrupted.
+const nextQueuedItem = computed(() => nextInQueue.value ?? mediaPlaylist.returnItem.value ?? mediaPlaylist.nextItem.value)
+const autoplayInterruption = useAutoplayInterruption()
 const sidebarPanelsOpen = computed(() => Boolean(chatAvailable.value && chatOpen.value) || chaptersPanelOpen.value ||
   transcriptPanelOpen.value || queueAvailable.value)
 // Phones show the panels as sheets instead.
@@ -975,9 +1011,39 @@ const descriptionHtml = computed(() => escapeHTML(info.value?.description ?? '')
 const hasDescription = computed(() => Boolean(info.value?.description || metadata.value.tags?.length || metadata.value.license))
 
 // The order in which actions move to the More menu
-const TOOLBAR_OVERFLOW_ORDER = ['externalPlayer', 'transcript', 'liveChat']
+const TOOLBAR_OVERFLOW_ORDER = ['externalPlayer', 'transcript', 'liveChat', 'quickBookmark']
 const externalPlayer = computed(() => store.getters.getExternalPlayer)
+// Saved like the history record of the media. Live streams play from their
+// channel's address, so playlists don't take them.
+const mediaPlaylistEntry = computed(() => {
+  if (!info.value || !source.value || source.value.isLive || historyId.value === null) return null
+  const entry = historyEntry.value
+  const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
+  const duration = info.value.duration
+  return {
+    videoId: historyId.value,
+    title: info.value.title || entry?.title || historyId.value,
+    author: creatorName.value || entry?.author || '',
+    authorId: creatorChannel.value ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id) : (entry?.authorId ?? ''),
+    ...(creatorAvatarUrl.value ? { authorThumbnail: creatorAvatarUrl.value } : {}),
+    ...(thumbnail.value || entry?.thumbnail ? { thumbnail: thumbnail.value || entry.thumbnail } : {}),
+    lengthSeconds: Number.isFinite(duration) && duration > 0 ? duration : (entry?.lengthSeconds ?? 0),
+    published: Number.isFinite(published) && published > 0 ? published : (entry?.published ?? 0),
+    ...(Number.isFinite(info.value.viewCount) ? { viewCount: info.value.viewCount } : {}),
+    type: 'video',
+  }
+})
+const mediaPlaylistSaving = useMediaPlaylistSaving(() => mediaPlaylistEntry.value, () => thumbnail.value || null)
 const toolbarActions = computed(() => ({
+  quickBookmark: {
+    // A bookmark playlist synced with YouTube explains why it doesn't take the media.
+    visible: mediaPlaylistSaving.quickBookmarkEnabled.value || mediaPlaylistSaving.quickBookmarkRefused.value,
+    label: mediaPlaylistSaving.quickBookmarkLabel.value,
+    icon: mediaPlaylistSaving.quickBookmarkIcon.value,
+    run: () => mediaPlaylistSaving.quickBookmarkRefused.value
+      ? showToast({ message: mediaPlaylistSaving.quickBookmarkLabel.value, icon: ['fas', 'circle-exclamation'] })
+      : mediaPlaylistSaving.toggleQuickBookmark()
+  },
   externalPlayer: {
     visible: process.env.IS_ELECTRON && externalPlayer.value !== '',
     label: t('Video.External Player.OpenInTemplate', { externalPlayer: externalPlayer.value }),
@@ -1105,7 +1171,7 @@ onMounted(() => {
   window.addEventListener('beforeunload', savePositionOnExit)
   document.addEventListener('visibilitychange', savePositionWhenAppHides)
   // Recents keeps the app visible until a swipe there ends it.
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) window.addEventListener('opentubex:android-window-blur', savePositionOnExit)
+  if (process.env.IS_ANDROID) window.addEventListener('opentubex:android-window-blur', savePositionOnExit)
   // The native scene event can arrive after WebKit's visibilitychange.
   if (process.env.IS_IOS) window.addEventListener('opentubex:enter-background', savePositionWhenAppHides)
   addAppExitTask(savePositionBeforeAppExit)
@@ -1541,6 +1607,11 @@ function addToHistoryOnce(chosenSeconds) {
  */
 function markAsWatchedIfFinished(seconds, isFinished = false) {
   markWatchTimeCompleted(seconds, isFinished)
+  // Until both tracks' lengths are known, the threshold would use the shorter video.
+  if (source.value && !source.value.isLive &&
+    (isFinished || !source.value.separateAudioUrl || hasCompanionMetadata())) {
+    mediaPlaylist.removeIfWatched(seconds, getMediaDuration(), { finished: isFinished, playing: player.value?.isPaused() === false })
+  }
   // Media that ends within the first seconds of playback still counts as played
   if (isFinished && historyPlaybackSeconds > 0) engageHistory()
   if (!hasBeenPresented || !savesHistory.value || source.value?.isLive ||
@@ -1870,38 +1941,79 @@ function showWellbeingPromptAtEnd() {
   return Boolean(wellbeingBlock)
 }
 
-/** @returns {boolean} whether the next queued item starts */
+/** @returns {boolean} whether the next queued item, or the playlist's next entry, starts */
 function continueWithQueue() {
   wellbeingFinishing = false
   // A digital wellbeing limit that blocks playback keeps the queue for later.
   if (showWellbeingPromptAtEnd()) return false
   // Like on the watch page, only media the user can see or hear moves on.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
-  return playNextQueuedItem()
+  // Queued items were chosen by the user, unlike autoplay, so bedtime and the
+  // autoplay settings wait until the queue has finished.
+  if (nextInQueue.value) return playNextQueuedItem()
+  return playlistAutoplays() && playNextQueuedItem()
 }
 
 /**
- * Plays the first queued item, a YouTube video or other media, and removes it from the queue.
+ * Whether the playlist continues by itself, which follows the same rules as on the watch page.
+ * @returns {boolean}
+ */
+function playlistAutoplays() {
+  const getters = store.getters
+  // A bedtime reminder that waited for this media replaces whatever plays next.
+  if (getters.getWellbeingBedtimeWaiting) {
+    store.commit('showWellbeingPrompt', 'bedtime')
+    return false
+  }
+  if (getters.getWellbeingStopsAutoplay || !getters.getAutoplayPlaylists || nextQueuedItem.value === null) return false
+  return !autoplayInterruption.stopsAutoplay()
+}
+
+/**
+ * Like on the watch page, a skip to the playlist's next entry keeps the play
+ * state, while queued items, which the user chose to play, always start.
+ */
+function skipToNext() {
+  return playNextQueuedItem({ autoplay: player.value?.isPlaybackIntended() === true || player.value?.isPaused() === false })
+}
+
+/**
+ * Plays the first queued item, a YouTube video or other media, and removes it
+ * from the queue, or else continues the playlist.
+ * @param {{ autoplay?: boolean }} [options] whether the playlist's entry starts
  * @returns {boolean} whether there was one, also when a limit blocks it
  */
-function playNextQueuedItem() {
+function playNextQueuedItem({ autoplay = true } = {}) {
   const item = nextQueuedItem.value
   if (!item?.videoId) return false
   // The queued item doesn't inherit the permission to finish the current one.
   wellbeingFinishing = false
   const location = item.route ? withTabTitle(item.route, item.title) : watchRouteForVideo(store.getters, item)
-  const fullPath = router.resolve(location).fullPath
-  const restartsCurrentMedia = withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)
+  const resolved = router.resolve(location)
+  const fullPath = resolved.fullPath
+  // Another entry or queued copy of the playing media, as when a playlist
+  // lists it twice in a row, plays it again, as the page keeps it loaded.
+  const restartsCurrentMedia = resolved.path === route.path && resolved.query.url === route.query.url
   // Restarting playing media fires no play event to check the limit, and
   // a limit that blocks playback keeps the queue for later.
   if (restartsCurrentMedia && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return true
-  store.commit('removeVideoFromWatchQueue', item.queueItemId)
+  // The playlist's entries aren't queued.
+  const queued = item.queueItemId !== undefined
+  if (queued) {
+    store.commit('removeVideoFromWatchQueue', item.queueItemId)
+    // Like on the watch page, the playlist continues after the queue.
+    mediaPlaylist.interruptForQueue(fullPath)
+  } else if (item === mediaPlaylist.returnItem.value) {
+    mediaPlaylist.takeReturnItem()
+  }
+  const plays = queued || autoplay
   if (restartsCurrentMedia) {
+    if (withoutTimestamp(fullPath) !== withoutTimestamp(route.fullPath)) router.push(location)
     seekTo(0)
-    player.value?.play()
+    if (plays) player.value?.play()
   } else {
-    if (fullPath.startsWith('/watch/')) store.commit('setPlayedQueueVideoId', item.videoId)
-    requestQueuedPlayback(tabId, fullPath)
+    if (queued && fullPath.startsWith('/watch/')) store.commit('setPlayedQueueVideoId', item.videoId)
+    if (plays) requestQueuedPlayback(tabId, fullPath)
     router.push(location)
   }
   showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
@@ -1917,7 +2029,7 @@ function withoutTimestamp(fullPath) {
 
 // The operating system's media controls offer the same skip as the player.
 watch(() => nextQueuedItem.value !== null, available => {
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', available ? { nexttrack: playNextQueuedItem } : {})
+  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', available ? { nexttrack: skipToNext } : {})
 }, { immediate: true })
 
 function handlePlaybackStopped() {

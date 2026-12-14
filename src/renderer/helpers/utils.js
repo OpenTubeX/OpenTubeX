@@ -1,7 +1,4 @@
 import { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX } from './feed-metadata'
-import { Browser } from '@capacitor/browser'
-import { Clipboard } from '@capawesome/capacitor-clipboard'
-import { Share } from '@capacitor/share'
 import i18n from '../i18n/index'
 import router from '../router/index'
 import { getCapacitorTabService } from '../tabs/CapacitorTabService'
@@ -11,9 +8,11 @@ import { UnsupportedPlayerActions } from '../../constants'
 import { getSearchHistoryEntryKey } from '../../search-history'
 import { getPreferredShortThumbnailUrl } from './player/shorts'
 import { isRoundedNumber } from './viewCounts'
-import { blobToDataUrl } from './fileData'
-import { saveAndroidFile } from './androidStorage'
 import { morphIntoNewTab } from './viewTransitions'
+import { isExternalMediaHistoryId } from './externalMediaHistory'
+import { clipboard } from '../platform/clipboard'
+import { externalLinks } from '../platform/externalLinks'
+import { files } from '../platform/files'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
 
 // allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
@@ -191,6 +190,22 @@ export function getVideoThumbnailUrl(videoId, backendPreference, currentInvidiou
 }
 
 /**
+ * The thumbnail of a saved video, such as a playlist entry. Media from other
+ * sites, keyed by its address, keeps the one saved with it, if any.
+ * @param {{ videoId: string, thumbnail?: string }} video
+ * @param {'local' | 'invidious' | 'yattee'} backendPreference
+ * @param {string} currentInvidiousInstanceUrl
+ * @param {'' | 'hidden' | 'start' | 'middle' | 'end'} [thumbnailPreference]
+ * @returns {string | null}
+ */
+export function getSavedVideoThumbnailUrl(video, backendPreference, currentInvidiousInstanceUrl, thumbnailPreference = '') {
+  if (isExternalMediaHistoryId(video.videoId)) {
+    return thumbnailPreference !== 'hidden' && typeof video.thumbnail === 'string' && /^https?:\/\//i.test(video.thumbnail) ? video.thumbnail : null
+  }
+  return getVideoThumbnailUrl(video.videoId, backendPreference, currentInvidiousInstanceUrl, thumbnailPreference)
+}
+
+/**
  * The 320x180 thumbnail of a video, following the thumbnail settings, for
  * lists, widgets and notifications. Some videos lack the default maximum
  * resolution image, and the medium one is large enough for them.
@@ -363,26 +378,6 @@ export function showToastOnAllTabs(message, time = null, icon = null, buttonActi
   }
 }
 
-/** @returns {Promise<string>} */
-export async function readClipboard() {
-  if (process.env.IS_ELECTRON) return window.ftElectron.readClipboard()
-  if (process.env.IS_CAPACITOR) {
-    try {
-      const { type, value } = await Clipboard.read()
-      if (type === 'HTML') {
-        const template = document.createElement('template')
-        template.innerHTML = value
-        return template.content.textContent ?? ''
-      }
-      return type === 'TEXT' || type === 'URL' ? value : ''
-    } catch (error) {
-      if (error.code === 'EMPTY_CLIPBOARD') return ''
-      throw error
-    }
-  }
-  return navigator.clipboard.readText()
-}
-
 /**
  * This writes to the clipboard. If an error occurs during the copy,
  * a toast with the error is shown. If the copy is successful and
@@ -395,24 +390,12 @@ export async function readClipboard() {
  * @returns {Promise<boolean>} whether the content was copied
  */
 export async function copyToClipboard(content, { messageOnSuccess = null, messageOnError = null, sensitive = false } = {}) {
-  const useCapacitorClipboard = process.env.IS_CAPACITOR
-  if (useCapacitorClipboard || (navigator.clipboard !== undefined && window.isSecureContext)) {
+  if (clipboard.isAvailable()) {
     try {
-      if (useCapacitorClipboard) {
-        if (content instanceof Blob) {
-          await Clipboard.write({ image: await blobToDataUrl(content), label: 'OpenTubeX' })
-        } else {
-          // The native bridge serializes options as JSON, which turns non-string values such as errors into {}
-          await Clipboard.write({ text: String(content), label: 'OpenTubeX' })
-        }
-      } else if (content instanceof Blob) {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            [content.type]: content
-          })
-        ])
+      if (content instanceof Blob) {
+        await clipboard.writeImage(content)
       } else {
-        await navigator.clipboard.writeText(content)
+        await clipboard.writeText(String(content))
       }
 
       if (messageOnSuccess !== null) {
@@ -476,33 +459,8 @@ export function showApiErrorToast(message, error, show = showToast) {
  * @param {object} [options]
  * @param {boolean} [options.background] keep the app in front of the browser (desktop middle-click)
  */
-export async function openExternalLink(url, { background = false } = {}) {
-  if (process.env.IS_CAPACITOR) {
-    await Browser.open({ url })
-    return
-  }
-
-  if (process.env.IS_ELECTRON && background) {
-    await window.ftElectron.openExternalLinkInBackground(url)
-    return
-  }
-
-  window.open(url, '_blank', 'noreferrer')
-}
-
-/**
- * Opens the platform's native share picker for a public link.
- * @param {string} url the URL to share
- */
-export async function shareLink(url) {
-  try {
-    if (process.env.IS_ELECTRON) await window.ftElectron.shareLink(url)
-    else await Share.share({ url })
-  } catch (error) {
-    // The Android plugin rejects when the user dismisses the picker.
-    if (error.message === 'Share canceled') return
-    showApiErrorToast(i18n.global.t('Share.Share failed'), error)
-  }
+export async function openExternalLink(url, options) {
+  await externalLinks.open(url, options)
 }
 
 /** Ctrl+Alt+middle-click opens an internal link without loading its tab. */
@@ -641,106 +599,6 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   }
 }
 
-/** Extensions that mobile pickers cannot match, so they let the user select any file */
-const UNTYPED_PICKER_EXTENSIONS = new Set(['.db', '.opml', '.srt', '.vtt'])
-
-/**
- * @param {string} fileTypeDescription
- * @param {{[key: string]: string | string[]}} acceptedTypes
- * @param {string} [rememberDirectoryId]
- * @param {'desktop' | 'documents' | 'downloads' | 'music' | 'pictures' | 'videos'} [startInDirectory]
- * @param {boolean} [multiple]
- * @returns {Promise<File[]>} No files when the picker was canceled.
- */
-export async function pickFilesWithPicker(
-  fileTypeDescription,
-  acceptedTypes,
-  rememberDirectoryId,
-  startInDirectory,
-  multiple = true
-) {
-  let files
-
-  // Only supported in Electron and desktop Chromium browsers
-  // https://developer.mozilla.org/en-US/docs/Web/API/Window/showOpenFilePicker#browser_compatibility
-  // As we know it is supported in Electron, adding the build flag means we can skip the runtime check in Electron
-  // and allow the minifier to remove the unused else block
-  if (process.env.IS_ELECTRON || 'showOpenFilePicker' in window) {
-    try {
-      /** @type {FileSystemFileHandle[]} */
-      const handles = await window.showOpenFilePicker({
-        excludeAcceptAllOption: true,
-        multiple,
-        id: rememberDirectoryId,
-        startIn: startInDirectory,
-        types: [{
-          description: fileTypeDescription,
-          accept: Object.fromEntries(Object.entries(acceptedTypes).map(([type, extensions]) => [
-            type,
-            Array.isArray(extensions) ? extensions : [extensions]
-          ]))
-        }],
-      })
-
-      files = await Promise.all(handles.map(handle => handle.getFile()))
-    } catch (error) {
-      // user pressed cancel in the file picker
-      if (error.name === 'AbortError') {
-        return []
-      }
-
-      throw error
-    }
-  } else {
-    /** @type {File[]} */
-    files = await new Promise((resolve) => {
-      const extensions = Object.values(acceptedTypes).flat()
-
-      const fileInput = document.createElement('input')
-      fileInput.type = 'file'
-      fileInput.multiple = multiple
-      // WebKit's native picker cannot identify our line-delimited JSON .db files, and Android has
-      // no MIME types for .db and .opml files, such as AntennaPod's OPML exports, or, on Android 8,
-      // for subtitle files, so its picker greys them out. Let them select any file; importers still
-      // validate the filename and contents.
-      fileInput.accept = process.env.IS_CAPACITOR && extensions.some(extension => UNTYPED_PICKER_EXTENSIONS.has(extension))
-        ? ''
-        : extensions.join(',')
-      fileInput.onchange = () => {
-        resolve(Array.from(fileInput.files))
-        fileInput.onchange = null
-      }
-
-      const listenForEnd = () => {
-        // 1 second timeout on the response from the file picker to prevent awaiting forever
-        setTimeout(() => {
-          if (fileInput.files.length === 0 && typeof fileInput.onchange === 'function') {
-            // if there are no files and the onchange has not been triggered, the file-picker was canceled
-            resolve([])
-            fileInput.onchange = null
-          }
-        }, 1000)
-      }
-      window.addEventListener('focus', listenForEnd, { once: true })
-      fileInput.click()
-    })
-  }
-
-  return files
-}
-
-/**
- * @param {string} fileTypeDescription
- * @param {{[key: string]: string | string[]}} acceptedTypes
- * @param {string} [rememberDirectoryId]
- * @param {'desktop' | 'documents' | 'downloads' | 'music' | 'pictures' | 'videos'} [startInDirectory]
- * @returns {Promise<File | null>}
- */
-export async function pickFileWithPicker(fileTypeDescription, acceptedTypes, rememberDirectoryId, startInDirectory) {
-  const [file] = await pickFilesWithPicker(fileTypeDescription, acceptedTypes, rememberDirectoryId, startInDirectory, false)
-  return file ?? null
-}
-
 /**
  * @param {string} fileTypeDescription
  * @param {{[key: string]: string | string[]}} acceptedTypes
@@ -749,7 +607,7 @@ export async function pickFileWithPicker(fileTypeDescription, acceptedTypes, rem
  * @returns {Promise<{ content: string, filename: string } | null>}
  */
 export async function readFileWithPicker(fileTypeDescription, acceptedTypes, rememberDirectoryId, startInDirectory) {
-  const file = await pickFileWithPicker(fileTypeDescription, acceptedTypes, rememberDirectoryId, startInDirectory)
+  const file = await files.pickFile({ description: fileTypeDescription, acceptedTypes, rememberDirectoryId, startIn: startInDirectory })
   return file === null ? null : { content: await file.text(), filename: file.name }
 }
 
@@ -774,70 +632,16 @@ export async function writeFileWithPicker(
   startInDirectory,
   defaultDirectory
 ) {
-  if (process.env.IS_CAPACITOR) {
-    return saveAndroidFile(fileName, typeof content === 'function' ? await content() : content, mimeType, defaultDirectory)
-  }
-  // Only supported in Electron and desktop Chromium browsers
-  // https://developer.mozilla.org/en-US/docs/Web/API/Window/showOpenFilePicker#browser_compatibility
-  // As we know it is supported in Electron, adding the build flag means we can skip the runtime check in Electron
-  // and allow the minifier to remove the unused else block
-  if (process.env.IS_ELECTRON || 'showSaveFilePicker' in window) {
-    let writableFileStream
-
-    try {
-      /** @type {FileSystemFileHandle} */
-      const handle = await window.showSaveFilePicker({
-        suggestedName: fileName,
-        excludeAcceptAllOption: true,
-        multiple: false,
-        id: rememberDirectoryId,
-        startIn: startInDirectory,
-        types: [{
-          description: fileTypeDescription,
-          accept: {
-            [mimeType]: [fileExtension]
-          }
-        }],
-      })
-
-      // Prepare expensive exports only after the picker has consumed the click gesture.
-      if (typeof content === 'function') content = await content()
-      writableFileStream = await handle.createWritable()
-      await writableFileStream.write(content)
-    } catch (error) {
-      // user pressed cancel in the file picker
-      if (error.name === 'AbortError') {
-        return false
-      }
-
-      throw error
-    } finally {
-      if (writableFileStream) {
-        await writableFileStream.close()
-      }
-    }
-
-    return true
-  } else {
-    if (typeof content === 'function') content = await content()
-    if (typeof content === 'string') {
-      content = new Blob([content], { type: mimeType })
-    }
-
-    const url = URL.createObjectURL(content)
-
-    const downloadLink = document.createElement('a')
-    downloadLink.download = encodeURIComponent(fileName)
-    downloadLink.href = url
-    downloadLink.click()
-
-    // Small timeout to give the browser time to react to the click on the link
-    setTimeout(() => {
-      URL.revokeObjectURL(url)
-    }, 1000)
-
-    return true
-  }
+  return await files.saveFile({
+    fileName,
+    content,
+    description: fileTypeDescription,
+    mimeType,
+    extension: fileExtension,
+    rememberDirectoryId,
+    startIn: startInDirectory,
+    directory: defaultDirectory,
+  })
 }
 
 /**

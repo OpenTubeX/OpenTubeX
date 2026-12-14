@@ -219,7 +219,7 @@ export const tabMediaCoordinator = {
   endPlayback(tabId) {
     const entry = mediaByTabId.get(tabId)
     // Repeated reports of the same end keep the original deadline.
-    if (process.env.IS_CAPACITOR && !process.env.IS_IOS && entry && ownerTabId === tabId &&
+    if (process.env.IS_ANDROID && entry && ownerTabId === tabId &&
       entry.playbackState !== 'none' && endedHandoff?.tabId !== tabId) {
       const state = { playbackState: 'paused', metadata: entry.metadata, positionState: entry.positionState, actionHandlers: {} }
       releaseEndedHandoff()

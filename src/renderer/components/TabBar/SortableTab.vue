@@ -39,10 +39,10 @@
             class="pinIcon"
             aria-hidden="true"
           />
-          <span
+          <TabIcon
             v-if="showLoadingDot"
-            class="tabLoadingDot"
-            aria-hidden="true"
+            :tab="tab"
+            loading
           />
           <component
             :is="canTogglePlayback ? 'button' : 'span'"
@@ -51,20 +51,9 @@
             :class="{ tabPlaybackToggle: canTogglePlayback }"
             v-bind="playbackToggleAttributes"
           >
-            <FtRetryImage
-              v-if="usableTabAvatarUrl"
-              :fallback-icon="tabPageIcon || ['fas', 'display']"
-              :src="tabAvatarUrl"
-              class="tabAvatar"
-              alt=""
-              draggable="false"
-              @error="handleAvatarError"
-            />
-            <FtIcon
-              v-else
-              :icon="tabPageIcon"
-              class="tabPageIcon"
-              aria-hidden="true"
+            <TabIcon
+              :tab="tab"
+              :fallback-icon="null"
             />
             <FtIcon
               v-if="playbackIndicatorIcon"
@@ -136,15 +125,15 @@
 </template>
 
 <script setup>
-import FtRetryImage from '../FtRetryImage.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { getTabAccentColor } from '../../constants/tabColors'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl } from '../../tabs/tabPreview'
+import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
+import TabIcon from './TabIcon.vue'
 import TabTooltip from './TabTooltip.vue'
 
 const props = defineProps({
@@ -213,8 +202,6 @@ const props = defineProps({
 
 const emit = defineEmits(['activate', 'press', 'close', 'middleClick'])
 
-const failedAvatarUrl = ref(null)
-
 const tabColor = computed(() => getTabAccentColor(props.tab.color))
 const groupColor = computed(() => getTabAccentColor(props.group?.color))
 const showLoadingIndicator = computed(() => (
@@ -264,17 +251,8 @@ const accessibleTitle = computed(() => [
   ...(props.tab.automaticallyUnloaded ? [t('Automatically unloaded to free memory')] : [])
 ].join(' — '))
 
-// When a tab points at a channel page and no screenshot has been captured yet,
-// fall back to the channel's profile picture (cached by the Channel view).
-const tabAvatarUrl = computed(() => getTabAvatarUrl(props.tab))
-const previewFallbackUrl = computed(() => getTabPreviewFallbackUrl(props.tab))
-const usableTabAvatarUrl = computed(() => {
-  const avatarUrl = tabAvatarUrl.value || previewFallbackUrl.value
-  return avatarUrl !== failedAvatarUrl.value ? avatarUrl : null
-})
-const tabPageIcon = computed(() => getTabPageIcon(props.tab))
 const showIconContainer = computed(() => (
-  !showLoadingDot.value && props.showIcon && !!(usableTabAvatarUrl.value || tabPageIcon.value)
+  !showLoadingDot.value && props.showIcon && !!(getTabAvatarUrl(props.tab) || getTabPageIcon(props.tab))
 ))
 
 // Opt-in: clicking the icon of a tab with a playing or paused video pauses or
@@ -324,10 +302,6 @@ function stopActivationKeys(event) {
   if (event.key === ' ' || event.key === 'Enter') event.stopPropagation()
 }
 
-function handleAvatarError() {
-  failedAvatarUrl.value = usableTabAvatarUrl.value
-}
-
 /**
  * Like browsers, mouse presses switch tabs right away instead of waiting for
  * the release, which kept every switch a press slower than Ctrl+1..9. Touch
@@ -356,15 +330,7 @@ function handleAuxClick(event) {
     emit('middleClick', event, props.tab.id)
   }
 }
-
-watch(tabAvatarUrl, (avatarUrl) => {
-  if (avatarUrl !== failedAvatarUrl.value) {
-    failedAvatarUrl.value = null
-  }
-})
 </script>
-
-<style scoped src="./TabLoadingDot.css" />
 
 <style scoped>
 .tab {

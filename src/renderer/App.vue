@@ -887,7 +887,7 @@ function scheduleIdleStartupWork() {
         cleanup?.()
       }
     }
-    removeGamepadNavigation = process.env.IS_CAPACITOR && !process.env.IS_IOS
+    removeGamepadNavigation = process.env.IS_ANDROID
       ? whileAndroidGamepadConnected(startGamepadNavigation)
       : startGamepadNavigation()
   }

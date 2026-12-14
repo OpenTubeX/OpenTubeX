@@ -249,7 +249,7 @@ import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from 
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels'
 
 const { t } = useI18n()
-const SHOWS_STARTUP_SPLASH = !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+const SHOWS_STARTUP_SPLASH = !!process.env.IS_NATIVE
 const VISIBILITY_MODES = ['hide', 'collapsed', 'expanded']
 
 const channelHiderDisabled = ref(false)

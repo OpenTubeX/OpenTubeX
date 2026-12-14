@@ -3398,6 +3398,16 @@ test.describe('tab organizer', () => {
     await expect(syncedSet).not.toContainText('Desktop synced tab')
     await expect(syncedSet.locator('small')).toHaveText(['/watch/synced-video?timestamp=42#details', '/history'])
 
+    // A search without synced results hides the section, which keeps the chosen device.
+    await desktopTab.click()
+    const search = organizer.getByRole('searchbox', { name: 'Search tabs' })
+    await search.fill('no tab matches this')
+    await expect(syncedSection).toHaveCount(0)
+    await search.fill('')
+    await expect(desktopTab).toHaveAttribute('aria-selected', 'true')
+    await expect(syncedSet).toContainText('Desktop synced tab')
+    await mobileTab.click()
+
     encryptedPhoneInfo = await encryptSyncServerDeviceInfo(
       { ...phoneDeviceInfo, name: 'Stale phone' },
       privacyKey,

@@ -99,7 +99,7 @@ const { t } = i18n.global
  * @property {(ctx: OwnElementContext, rootElement: HTMLElement, controls: shaka.ui.Controls) => shaka.extern.IUIElement} create
  */
 
-const isAndroid = () => process.env.IS_CAPACITOR && !process.env.IS_IOS
+const isAndroid = () => process.env.IS_ANDROID
 
 /**
  * @param {string} name

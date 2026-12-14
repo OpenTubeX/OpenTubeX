@@ -422,6 +422,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "למחוק את רשימת הנגינה הזו כאן וגם ב־YouTube? זאת פעולה בלתי הפיכה."
   CreatePlaylistPrompt:
     Create on YouTube: "ליצור גם ב־YouTube"
+  YouTube Playlists Only Take YouTube Videos: פלייליסטים של YouTube מקבלים רק סרטונים מ-YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} הוא פלייליסט של YouTube, שמקבל רק סרטונים מ-YouTube"
 History:
   From Date: 'מתאריך'
   To Date: 'עד תאריך'
@@ -2721,6 +2723,7 @@ Share:
   Share Link: "שיתוף קישור"
   Share failed: "לא ניתן לשתף את הקישור"
   Timestamp Link Copied: הקישור לנקודת הזמן הועתק ללוח
+  No Media Link: הטקסט המשותף אינו מכיל קישור לסרטון או לפרק שניתן לשמור.
 Context Menu:
   Opened in a Background Tab: "נפתח בלשונית ברקע"
   Open in a Background Tab: "פתיחה בלשונית ברקע"

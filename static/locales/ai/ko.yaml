@@ -507,6 +507,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '{playlistName}에서 사용할 수 없는 동영상을 확인하는 중 ({checked}/{total})'
   Synced with YouTube: "YouTube와 동기화됨"
   Delete YouTube Playlist Confirmation: "이 재생 목록을 여기와 YouTube에서 모두 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
+  YouTube Playlists Only Take YouTube Videos: YouTube 재생목록에는 YouTube 동영상만 저장할 수 있습니다
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName}은(는) YouTube 재생목록이므로 YouTube 동영상만 저장할 수 있습니다"
 History:
   From Date: '시작일'
   To Date: '종료일'
@@ -3040,6 +3042,7 @@ Share:
   Share failed: "링크를 공유할 수 없습니다"
   Share Post: 게시물 공유
   Timestamp Link Copied: 타임스탬프 링크를 클립보드에 복사했습니다
+  No Media Link: 공유된 텍스트에 저장할 수 있는 동영상이나 에피소드 링크가 없습니다.
 Context Menu:
   Opened in a Background Tab: "백그라운드 탭에서 열었습니다"
   Open in a Background Tab: "백그라운드 탭에서 열기"

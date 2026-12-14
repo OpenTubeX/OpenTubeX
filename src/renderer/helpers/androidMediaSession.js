@@ -1,4 +1,4 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 
 export const ANDROID_MEDIA_SESSION_ACTIONS = [
   'play',
@@ -15,8 +15,9 @@ export const ANDROID_MEDIA_SESSION_ACTIONS = [
 
 const SUPPORTED_ACTIONS = new Set(ANDROID_MEDIA_SESSION_ACTIONS)
 
+// Despite the file's name, iOS registers its own plugin with the same methods.
 const AndroidMediaSession = process.env.IS_CAPACITOR
-  ? registerPlugin(process.env.IS_IOS ? 'IOSMediaSession' : 'AndroidMediaSession')
+  ? registerPluginOnce(process.env.IS_IOS ? 'IOSMediaSession' : 'AndroidMediaSession')
   : null
 let lastSentPayload = null
 let lastSentAt = 0

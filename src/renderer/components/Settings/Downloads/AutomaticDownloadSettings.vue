@@ -275,7 +275,7 @@
 <script setup>
 import FtRetryImage from '../../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
@@ -299,15 +299,15 @@ import { DEFAULT_DOWNLOAD_TEMPLATES } from '../../../helpers/downloadTemplates'
 import { supportsThumbnailFolder } from '../../../helpers/thumbnailSaving'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { useListPagination } from '../../../composables/useListPagination'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 
 const { locale, t } = useI18n()
 // Rules can save thumbnails without downloading media, and the other way around.
 const mediaDownloadsEnabled = computed(() => supportsYtDlp && store.getters.getEnableDownloads)
 const thumbnailSavingEnabled = computed(() => supportsThumbnailFolder && store.getters.getEnableThumbnailSaving)
 // Electron cannot detect metered connections; Android exposes both states.
-const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const isAndroid = process.env.IS_ANDROID
 /** @type {import('vue').ComputedRef<string[]>} */
 const conditions = computed(() => {
   const value = store.getters.getYtDlpAutomaticDownloadConditions
@@ -331,38 +331,11 @@ const searchQuery = ref('')
 const channelsPerPage = 24
 const automaticDownloadsScroller = useTemplateRef('automaticDownloadsScroller')
 const automaticDownloadsContent = useTemplateRef('automaticDownloadsContent')
+useScrollClamp(automaticDownloadsScroller, automaticDownloadsContent)
 
-let contentResizeObserver = null
-let observationGeneration = 0
-
-watch(showManager, async (open) => {
-  const generation = ++observationGeneration
-  stopObservingContent()
-  if (!open) return
-  resetChannelPage()
-
-  await nextTick()
-  if (generation !== observationGeneration || !showManager.value) return
-  const scroller = automaticDownloadsScroller.value
-  const content = automaticDownloadsContent.value
-  if (!scroller || !content) return
-
-  const clampScroll = () => clampOverlayScrollTop(scroller, content)
-  contentResizeObserver = new ResizeObserver(clampScroll)
-  contentResizeObserver.observe(scroller)
-  contentResizeObserver.observe(content)
-  clampScroll()
+watch(showManager, (open) => {
+  if (open) resetChannelPage()
 })
-
-onBeforeUnmount(() => {
-  observationGeneration += 1
-  stopObservingContent()
-})
-
-function stopObservingContent() {
-  contentResizeObserver?.disconnect()
-  contentResizeObserver = null
-}
 
 const pendingRules = ref(null)
 let ruleUpdateSequence = 0

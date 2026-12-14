@@ -9,7 +9,7 @@ import i18n from '../i18n/index'
 import store from '../store/index'
 
 /** Only the desktop and mobile apps show system notifications. */
-export const supportsNotificationHistory = !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+export const supportsNotificationHistory = !!process.env.IS_NATIVE
 
 export const notificationHistory = process.env.IS_ELECTRON
   ? window.ftElectron.notificationHistory

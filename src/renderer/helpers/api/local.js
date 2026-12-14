@@ -1284,7 +1284,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     return
   }
 
-  if (!process.env.IS_ELECTRON && !(process.env.IS_CAPACITOR && !process.env.IS_IOS)) return
+  if (!process.env.IS_ELECTRON && !process.env.IS_ANDROID) return
   const url = (formats.find(format => format.mimeType?.startsWith('audio/')) ?? formats[0])?.url
   if (typeof url !== 'string') return
   // The player will request the backup server instead when the user always wants it
@@ -2074,7 +2074,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     let mintPoToken = null
     if (direct) {
       player.po_token = contentPoToken
-    } else if (!pageAccount && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
+    } else if (!pageAccount && process.env.IS_NATIVE &&
         !watchPageIpBlocked && shouldGeneratePoToken()) {
       const requestToken = () => generateContentPoToken(
         id,
@@ -3068,7 +3068,7 @@ async function processForegroundSubscriptionResponse(input) {
   }
 }
 
-const offloadsSubscriptionFeedParsing = !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+const offloadsSubscriptionFeedParsing = !!process.env.IS_NATIVE
 
 /**
  * Fetches an Innertube `/browse` payload as raw JSON text so off-thread feed

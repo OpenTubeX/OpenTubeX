@@ -29,6 +29,9 @@ const config = createRendererConfig({
     'process.env.IS_ELECTRON': false,
     'process.env.IS_CAPACITOR': isCapacitor,
     'process.env.IS_IOS': isIos,
+    'process.env.IS_ANDROID': isCapacitor && !isIos,
+    // Electron or Capacitor, as opposed to the browser build
+    'process.env.IS_NATIVE': isCapacitor,
     // Matches the scheme _scripts/ios/prepare.mjs registers.
     'process.env.APP_URL_SCHEME': JSON.stringify(
       isIos && /-nightly-\d+$/.test(require('../../package.json').version)

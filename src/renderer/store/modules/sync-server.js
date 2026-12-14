@@ -2,6 +2,7 @@ import { runBackgroundJob } from '../../helpers/background-jobs.js'
 import { SyncLiveConnectionState, SyncCollectionCache, createSyncActivity, validateDeviceRequest, watchSyncChanges } from '../../helpers/sync-server-live'
 import i18n from '../../i18n/index'
 import { openExternalLink, showToast, showToastOnAllTabs } from '../../helpers/utils'
+import { tabs as platformTabs } from '../../platform/tabs'
 import { isAppHidden } from '../../helpers/appVisibility.js'
 import { afterPageGestures } from '../../helpers/pageGestures'
 import {
@@ -60,7 +61,7 @@ import {
   loadSyncServerDevices,
 } from '../../helpers/sync-server-sessions'
 import { mergePlaylistBookmarkConflict } from '../../helpers/playlist-bookmarks'
-import { getPreviousSyncSessions, getSyncTabRoute, removeSyncDeviceSessions, removeSyncSession } from '../../helpers/sync-sessions'
+import { getPreviousSyncSessions, removeSyncDeviceSessions, removeSyncSession } from '../../helpers/sync-sessions'
 import {
   AUTO_SYNC_INTERVAL_MS,
   dispatchRemoteSyncAction,
@@ -482,7 +483,7 @@ function isSameSyncAccount(settings, account) {
   return getSyncAccount(settings).every((value, index) => value === account[index])
 }
 
-const syncsNotifications = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
+const syncsNotifications = process.env.IS_NATIVE
 // The renderer that syncs while the Android app is closed leaves out live
 // reminders, because the notification plugin that schedules them belongs to
 // the app's renderer.
@@ -677,7 +678,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       : []),
     ...(settings.syncServerSyncProfiles ? ['profiles'] : []),
     ...(encrypted && settings.syncServerSyncProfiles ? ['separateProfiles'] : []),
-    ...((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
+    ...(process.env.IS_NATIVE &&
       encrypted &&
       settings.syncServerSyncSessions
       ? ['sessionsV2']
@@ -917,8 +918,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           store,
           baseline(collection),
           // Takeout only supplies video IDs. Encrypted sync can carry unknown
-          // uploaders; the legacy server requires real channel metadata.
-          { allowDataLoss, deletions: mergeDeletions, allowMissingUploader: encrypted, onRetryBaseline }
+          // uploaders; the legacy server requires real channel metadata. Like
+          // the history, media from other sites only syncs with encryption.
+          { allowDataLoss, deletions: mergeDeletions, allowMissingUploader: encrypted, allowExternalMedia: encrypted, onRetryBaseline }
         )
         result.playlists = Object.keys(next.playlists).length
         break
@@ -1541,11 +1543,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
  * @param {{ dispatch: Function, rootState: any }} context
  */
 function installSyncServerListeners({ dispatch, rootState }) {
-  if (!reminderSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
+  if (!reminderSyncListenerStarted && process.env.IS_NATIVE) {
     reminderSyncListenerStarted = true
     liveReminder.onUpdated(() => dispatch('scheduleSyncServer', 'liveReminders'))
   }
-  if (!notificationSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
+  if (!notificationSyncListenerStarted && process.env.IS_NATIVE) {
     notificationSyncListenerStarted = true
     notificationHistory.onDismissed(() => dispatch('scheduleSyncServer', 'notificationDismissals'))
   }
@@ -1765,7 +1767,7 @@ const actions = {
             }
           }
         } else if (event.recipient === settings.syncServerDeviceId &&
-            (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
+            process.env.IS_NATIVE &&
             !(process.env.IS_CAPACITOR && (isAppHidden() || rootState.settings.enableMobileTabs === false))) {
           const receiptKey = `sync-received:${JSON.stringify([settings.syncServerUrl, settings.syncServerUsername, settings.syncServerDeviceId])}`
           let receipts = []
@@ -1781,12 +1783,7 @@ const actions = {
             localStorage.setItem(receiptKey, JSON.stringify([...receipts, [requestId, value.expiresAt]]))
             let opened
             try {
-              if (process.env.IS_CAPACITOR) {
-                const { getCapacitorTabService } = await import('../../tabs/CapacitorTabService')
-                opened = await getCapacitorTabService().createTab(route, value.title, false)
-              } else {
-                opened = await window.ftElectron.tabs.create({ route, title: value.title, makeActive: false })
-              }
+              opened = await platformTabs.create({ route, title: value.title, makeActive: false })
             } finally {
               if (!opened) localStorage.setItem(receiptKey, JSON.stringify(receipts))
             }
@@ -1857,20 +1854,7 @@ const actions = {
   async openSyncServerSession(_context, session) {
     if (!Array.isArray(session?.tabs) || session.tabs.length === 0) return false
 
-    if (process.env.IS_CAPACITOR) {
-      const { getCapacitorTabService } = await import('../../tabs/CapacitorTabService')
-      return getCapacitorTabService().openSyncedSession(session)
-    }
-    if (!process.env.IS_ELECTRON) return false
-
-    for (const [index, tab] of session.tabs.entries()) {
-      await window.ftElectron.tabs.create({
-        route: getSyncTabRoute(tab.url),
-        title: tab.title ?? '',
-        makeActive: index === session.tabs.length - 1,
-      })
-    }
-    return true
+    return await platformTabs.openSyncedSession(session)
   },
 
   deleteSyncServerSession({ dispatch }, session) {

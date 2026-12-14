@@ -607,8 +607,9 @@ export default {
     ipcRenderer.send(IpcChannels.OPEN_PROFILE_DIRECTORY)
   },
 
+  /** @returns {Promise<string | undefined>} the chosen folder */
   chooseDefaultFolder: () => {
-    ipcRenderer.send(IpcChannels.CHOOSE_DEFAULT_FOLDER)
+    return ipcRenderer.invoke(IpcChannels.CHOOSE_DEFAULT_FOLDER)
   },
 
   /**

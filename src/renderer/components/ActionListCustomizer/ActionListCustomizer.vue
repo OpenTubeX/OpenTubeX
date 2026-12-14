@@ -1,8 +1,5 @@
 <template>
-  <div
-    ref="actionListRef"
-    class="actionListControls"
-  >
+  <div class="actionListControls">
     <div
       v-if="!reorderOnly"
       ref="itemPickerAnchorRef"
@@ -158,7 +155,7 @@
 <script setup>
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -167,6 +164,7 @@ import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 
@@ -226,10 +224,8 @@ const itemPickerId = `action-picker-${useId().replaceAll(':', '')}`
 const itemPickerAnchorRef = useTemplateRef('itemPickerAnchorRef')
 const itemPickerListRef = useTemplateRef('itemPickerListRef')
 const itemPickerContentRef = useTemplateRef('itemPickerContentRef')
-const actionListRef = useTemplateRef('actionListRef')
-let itemPickerResizeObserver = null
-let actionResizeObserver = null
 const settingsOverlayActive = useSettingsOverlay(closeItemPicker)
+useScrollClamp(itemPickerListRef, itemPickerContentRef, { enabled: settingsOverlayActive })
 
 const catalog = computed(() => props.definitions
   .map(item => ({
@@ -291,48 +287,9 @@ function clampItemPickerScroll() {
   }
 }
 
-function stopObservingItemPicker() {
-  itemPickerResizeObserver?.disconnect()
-  itemPickerResizeObserver = null
-}
-
-function clampActionScroll() {
-  const content = actionListRef.value?.parentElement
-  const scroller = content?.closest('.customizerEditorScroll')
-  if (scroller) clampOverlayScrollTop(scroller, content)
-}
-
-watch(actionListRef, (options) => {
-  actionResizeObserver?.disconnect()
-  actionResizeObserver = null
-  if (!options) return
-
-  actionResizeObserver = new ResizeObserver(clampActionScroll)
-  actionResizeObserver.observe(options.parentElement)
-  actionResizeObserver.observe(options.closest('.customizerEditorScroll'))
-  clampActionScroll()
-})
-
-watch(itemPickerOpen, async (isOpen) => {
-  stopObservingItemPicker()
-  if (!isOpen) return
-
-  await nextTick()
-  if (!settingsOverlayActive.value || !itemPickerOpen.value || itemPickerListRef.value === null || itemPickerContentRef.value === null) return
-
-  itemPickerResizeObserver = new ResizeObserver(clampItemPickerScroll)
-  itemPickerResizeObserver.observe(itemPickerListRef.value)
-  itemPickerResizeObserver.observe(itemPickerContentRef.value)
-  clampItemPickerScroll()
-})
-
 let stopOutsidePress = null
 onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside) })
-onBeforeUnmount(() => {
-  stopObservingItemPicker()
-  actionResizeObserver?.disconnect()
-  stopOutsidePress?.()
-})
+onBeforeUnmount(() => stopOutsidePress?.())
 
 async function addItem(itemId) {
   if (!availableItems.value.some(item => item.id === itemId)) return

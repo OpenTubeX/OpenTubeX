@@ -15,6 +15,7 @@ globalThis.Capacitor.nativePromise = (plugin, method, options) => {
   return Promise.resolve()
 }
 process.env.IS_CAPACITOR = '1'
+process.env.IS_ANDROID = '1'
 const { tabMediaCoordinator } = await import('../../src/renderer/tabs/TabMediaCoordinator.js')
 
 test('Android keeps the playback service from a video end until the next video plays', async t => {

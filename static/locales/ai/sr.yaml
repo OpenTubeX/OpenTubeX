@@ -427,6 +427,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Учитавање видео-снимака са {playlistName}'
     Adding missing videos to {playlistName}: 'Додавање недостајућих видео-снимака у {playlistName}'
     Checking {playlistName} for unavailable videos: 'Провера недоступних видео-снимака у {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube плејлисте примају само YouTube видео снимке
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} је YouTube плејлиста, која прима само YouTube видео снимке"
 History:
   From Date: 'Од'
   To Date: 'До'
@@ -2743,6 +2745,7 @@ Share:
   Share failed: "Није могуће поделити везу"
   Share Post: Подели објаву
   Timestamp Link Copied: Веза до временске ознаке је копирана у привремену меморију
+  No Media Link: Дељени текст не садржи везу ка видео снимку или епизоди која се може сачувати.
 Context Menu:
   Opened in a Background Tab: "Отворено у позадинској картици"
   Open in a Background Tab: "Отвори у картици у позадини"

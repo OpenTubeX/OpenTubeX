@@ -4,8 +4,11 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
-const readSource = source.match(/export async function readClipboard\(\) \{[\s\S]*?^\}/m)[0]
 const writeSource = source.match(/export async function copyToClipboard\([\s\S]*?^\}/m)[0]
+// The platform layer reads and writes the clipboard; older sources kept readClipboard in utils.js.
+const readSource = source.match(/export async function readClipboard\(\) \{[\s\S]*?^\}/m)?.[0] ??
+  (await readFile(new URL('../../src/renderer/platform/clipboard.js', import.meta.url), 'utf8'))
+    .replace(/^import .*\n/gm, '') + '\nconst readClipboard = () => clipboard.readText()'
 
 function loadClipboard(clipboard, toasts = [], overrides = {}) {
   return vm.runInNewContext(`${readSource}\n${writeSource}\n({ readClipboard, copyToClipboard })`.replace(/^export /gm, ''), {

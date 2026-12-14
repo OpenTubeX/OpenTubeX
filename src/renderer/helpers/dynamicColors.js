@@ -1,5 +1,5 @@
 import { ref, shallowRef } from 'vue'
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 import { MATERIAL_COLOR_ROLES, MATERIAL_SYSTEM_SEED, materialColorProperty, materialStateColor, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
 import { CUSTOM_THEME_COLORS, hexColorToRgbComponents } from '../../customTheme.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
@@ -34,7 +34,7 @@ export function isMaterialThemeLoaded() {
   return materialThemeModule.value !== null
 }
 
-const AndroidDynamicColors = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPlugin('AndroidDynamicColors') : null
+const AndroidDynamicColors = process.env.IS_ANDROID ? registerPluginOnce('AndroidDynamicColors') : null
 
 export function getAndroidDynamicColors() {
   return AndroidDynamicColors?.getColors() ?? Promise.resolve({ supported: false })

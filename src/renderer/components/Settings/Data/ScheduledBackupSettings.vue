@@ -63,6 +63,7 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { formatShortDateTime } from '../../../helpers/dateFormat'
 import { showToast } from '../../../helpers/utils'
+import { folders } from '../../../platform/folders'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
@@ -96,7 +97,7 @@ async function update(key, value) {
 async function chooseFolder() {
   choosingFolder.value = true
   try {
-    await window.ftElectron.chooseScheduledBackupFolder()
+    await folders.choose('scheduledBackupFolderPath')
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to write file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
   } finally {

@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Hapus daftar putar ini di sini dan di YouTube? Tindakan ini tidak dapat dibatalkan."
   CreatePlaylistPrompt:
     Create on YouTube: "Buat juga di YouTube"
+  YouTube Playlists Only Take YouTube Videos: Playlist YouTube hanya menerima video YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} adalah playlist YouTube, yang hanya menerima video YouTube"
 History:
   From Date: 'Dari'
   To Date: 'Sampai'
@@ -2679,6 +2681,7 @@ Share:
   Share Link: "Bagikan tautan"
   Share failed: "Tidak dapat membagikan tautan"
   Timestamp Link Copied: Tautan stempel waktu disalin ke papan klip
+  No Media Link: Teks yang dibagikan tidak berisi tautan ke video atau episode yang dapat disimpan.
 Context Menu:
   Opened in a Background Tab: "Dibuka di tab latar belakang"
   Open in a Background Tab: "Buka di tab latar belakang"

@@ -47,7 +47,7 @@
             aria-modal="true"
             aria-labelledby="capacitor-phone-tab-dialog-title"
             :data-android-back-nested="activeView === 'history' || activeView === 'closed' || selecting || searchOpen || undefined"
-            :inert="organizerGesture || sessionToDelete !== null || sessionToOpen !== null || multipleTabsActionPromptOpen"
+            :inert="organizerGesture || syncedSessionPromptOpen || multipleTabsActionPromptOpen"
             @pointerdown.capture="blockClosingInteraction"
             @click.capture="blockClosingInteraction"
             @contextmenu.capture="blockClosingInteraction"
@@ -248,24 +248,10 @@
                         v-if="tab.isLoading || (showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab)))"
                         class="capacitorPhoneTabIcon"
                       >
-                        <span
-                          v-if="tab.isLoading"
-                          class="tabLoadingDot"
-                          aria-hidden="true"
-                        />
-                        <FtRetryImage
-                          v-else-if="getTabAvatarUrl(tab)"
-                          :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
-                          :src="getTabAvatarUrl(tab)"
-                          class="capacitorPhoneTabAvatar"
-                          alt=""
-                          loading="lazy"
-                          draggable="false"
-                        />
-                        <FtIcon
-                          v-else-if="getTabPageIcon(tab)"
-                          :icon="getTabPageIcon(tab)"
-                          aria-hidden="true"
+                        <TabIcon
+                          :tab="tab"
+                          :loading="tab.isLoading"
+                          lazy
                         />
                       </span>
                       <FtIcon
@@ -323,126 +309,115 @@
                 </div>
               </div>
             </div>
-            <div
+            <SyncedSessionsPanel
               v-else-if="activeView === 'synced'"
-              id="capacitor-phone-synced-tabs-panel"
-              class="capacitorPhoneSyncedView"
-              role="tabpanel"
-              aria-labelledby="capacitor-phone-synced-tabs-tab"
+              v-slot="panel"
+              v-model:prompt-open="syncedSessionPromptOpen"
+              v-model:selected-key="selectedSyncedSessionKey"
+              :sessions="otherDeviceSessions"
+              prompt-class="capacitorTabsPrompt"
+              @opened="closeSwitcher"
+              @deleted="focusAfterSessionDeleted"
             >
               <div
-                v-overlay-scrollbars
-                class="capacitorPhoneSyncedSessionTabs"
-              >
-                <FtTabs
-                  class="capacitorPhoneSyncedSessionTabsInner"
-                  role="tablist"
-                  :aria-label="t('Settings.Sync Settings.Tabs From Other Devices')"
-                >
-                  <button
-                    v-for="(session, index) in otherDeviceSessions"
-                    :id="syncedSessionTabId(index)"
-                    :key="`${session.syncDeviceId}:${session.sessionId}`"
-                    type="button"
-                    class="capacitorPhoneSyncedSessionTab"
-                    role="tab"
-                    :aria-controls="syncedSessionPanelId"
-                    :aria-selected="activeOtherDeviceSessionKey === otherDeviceSessionKey(session)"
-                    :tabindex="activeOtherDeviceSessionKey === otherDeviceSessionKey(session) ? 0 : -1"
-                    @click="selectOtherDeviceSession(session)"
-                    @keydown.left.prevent="selectOtherDeviceSessionAt(index - 1, true)"
-                    @keydown.right.prevent="selectOtherDeviceSessionAt(index + 1, true)"
-                    @keydown.home.prevent="selectOtherDeviceSessionAt(0, true)"
-                    @keydown.end.prevent="selectOtherDeviceSessionAt(otherDeviceSessions.length - 1, true)"
-                  >
-                    <FtIcon
-                      :icon="session.syncPlatform === 'mobile' ? ['fas', 'smartphone'] : ['fas', 'display']"
-                      aria-hidden="true"
-                    />
-                    <strong>{{ formatDeviceSessionLabel(session, t) }}</strong>
-                  </button>
-                </FtTabs>
-              </div>
-              <div
-                ref="syncedTabsScrollRef"
-                v-overlay-scrollbars
-                class="capacitorPhoneSyncedTabs"
+                id="capacitor-phone-synced-tabs-panel"
+                class="capacitorPhoneSyncedView"
+                role="tabpanel"
+                aria-labelledby="capacitor-phone-synced-tabs-tab"
               >
                 <div
-                  ref="syncedTabsContentRef"
-                  class="capacitorPhoneSyncedTabsContent"
+                  v-overlay-scrollbars
+                  class="capacitorPhoneSyncedSessionTabs"
                 >
-                  <article
-                    v-if="activeOtherDeviceSession"
-                    :id="syncedSessionPanelId"
-                    :key="activeOtherDeviceSessionKey"
-                    class="capacitorPhoneSyncedSession"
-                    role="tabpanel"
-                    :aria-labelledby="activeOtherDeviceSessionTabId"
+                  <FtTabs
+                    class="capacitorPhoneSyncedSessionTabsInner"
+                    role="tablist"
+                    :aria-label="t('Settings.Sync Settings.Tabs From Other Devices')"
                   >
-                    <header class="capacitorPhoneSyncedSessionHeader">
-                      <button
-                        type="button"
-                        class="capacitorPhoneSyncedTabButton capacitorPhoneSyncedOpenAll"
-                        @click="sessionToOpen = activeOtherDeviceSession"
-                      >
-                        <FtIcon
-                          :icon="['fas', 'folder-open']"
-                          aria-hidden="true"
-                        />
-                        {{ t('Settings.Sync Settings.Open All Tabs') }}
-                      </button>
-                      <button
-                        type="button"
-                        class="capacitorPhoneSyncedTabButton capacitorPhoneSyncedDelete dangerButton"
-                        :aria-label="`${t('Delete')}: ${formatDeviceSessionLabel(activeOtherDeviceSession, t)}`"
-                        :title="t('Delete')"
-                        @click="sessionToDelete = activeOtherDeviceSession"
-                      >
-                        <FtIcon
-                          :icon="['fas', 'trash']"
-                          aria-hidden="true"
-                        />
-                        {{ t('Delete') }}
-                      </button>
-                    </header>
-                    <div class="capacitorPhoneSyncedTabList">
-                      <button
-                        v-for="tab in activeOtherDeviceTabs"
-                        :key="tab.id"
-                        type="button"
-                        class="capacitorPhoneSyncedTabButton capacitorPhoneSyncedTabTarget"
-                        @click="openOtherDeviceSession({ ...activeOtherDeviceSession, tabs: [tab] })"
-                      >
-                        <CapacitorTabPreview :tab="tab" />
-                        <span class="capacitorPhoneSyncedTabTitle">
-                          <span
-                            v-if="showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab))"
-                            class="capacitorPhoneTabIcon"
-                          >
-                            <FtRetryImage
-                              v-if="getTabAvatarUrl(tab)"
-                              :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
-                              :src="getTabAvatarUrl(tab)"
-                              class="capacitorPhoneTabAvatar"
-                              alt=""
-                              loading="lazy"
-                              draggable="false"
-                            />
-                            <FtIcon
-                              v-else-if="getTabPageIcon(tab)"
-                              :icon="getTabPageIcon(tab)"
-                              aria-hidden="true"
-                            />
+                    <button
+                      v-for="(session, index) in otherDeviceSessions"
+                      :key="`${session.syncDeviceId}:${session.sessionId}`"
+                      type="button"
+                      class="capacitorPhoneSyncedSessionTab"
+                      v-bind="panel.deviceTabAttributes(session, index)"
+                    >
+                      <FtIcon
+                        :icon="session.syncPlatform === 'mobile' ? ['fas', 'smartphone'] : ['fas', 'display']"
+                        aria-hidden="true"
+                      />
+                      <strong>{{ formatDeviceSessionLabel(session, t) }}</strong>
+                    </button>
+                  </FtTabs>
+                </div>
+                <div
+                  ref="syncedTabsScrollRef"
+                  v-overlay-scrollbars
+                  class="capacitorPhoneSyncedTabs"
+                >
+                  <div
+                    ref="syncedTabsContentRef"
+                    class="capacitorPhoneSyncedTabsContent"
+                  >
+                    <article
+                      v-if="panel.activeSession"
+                      :key="`${panel.activeSession.syncDeviceId}:${panel.activeSession.sessionId}`"
+                      class="capacitorPhoneSyncedSession"
+                      v-bind="panel.panelAttributes"
+                    >
+                      <header class="capacitorPhoneSyncedSessionHeader">
+                        <button
+                          type="button"
+                          class="capacitorPhoneSyncedTabButton capacitorPhoneSyncedOpenAll"
+                          @click="panel.confirmOpenAll"
+                        >
+                          <FtIcon
+                            :icon="['fas', 'folder-open']"
+                            aria-hidden="true"
+                          />
+                          {{ t('Settings.Sync Settings.Open All Tabs') }}
+                        </button>
+                        <button
+                          type="button"
+                          class="capacitorPhoneSyncedTabButton capacitorPhoneSyncedDelete dangerButton"
+                          :aria-label="panel.deleteLabel"
+                          :title="t('Delete')"
+                          @click="panel.confirmDelete"
+                        >
+                          <FtIcon
+                            :icon="['fas', 'trash']"
+                            aria-hidden="true"
+                          />
+                          {{ t('Delete') }}
+                        </button>
+                      </header>
+                      <div class="capacitorPhoneSyncedTabList">
+                        <button
+                          v-for="tab in panel.activeTabs"
+                          :key="tab.id"
+                          type="button"
+                          class="capacitorPhoneSyncedTabButton capacitorPhoneSyncedTabTarget"
+                          @click="panel.openTab(tab)"
+                        >
+                          <CapacitorTabPreview :tab="tab" />
+                          <span class="capacitorPhoneSyncedTabTitle">
+                            <span
+                              v-if="showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab))"
+                              class="capacitorPhoneTabIcon"
+                            >
+                              <TabIcon
+                                :tab="tab"
+                                lazy
+                              />
+                            </span>
+                            <span dir="auto">{{ tab.title || tab.url }}</span>
                           </span>
-                          <span dir="auto">{{ tab.title || tab.url }}</span>
-                        </span>
-                      </button>
-                    </div>
-                  </article>
+                        </button>
+                      </div>
+                    </article>
+                  </div>
                 </div>
               </div>
-            </div>
+            </SyncedSessionsPanel>
             <div
               v-else-if="activeView === 'closed'"
               ref="closedScrollRef"
@@ -474,9 +449,9 @@
                   :aria-label="`${t('Restore')}: ${tab.title || tab.route.fullPath}`"
                   @click="restoreClosedTab(tab.id)"
                 >
-                  <FtIcon
-                    :icon="getTabPageIcon(tab) || ['fas', 'display']"
-                    aria-hidden="true"
+                  <TabIcon
+                    :tab="tab"
+                    :avatar="false"
                   />
                   <span
                     class="historyEntryLabel"
@@ -565,6 +540,7 @@
                 :aria-description="t('Tab Organizer.Recently Closed Hint')"
                 :title="t('KeyboardShortcutPrompt.Reopen Closed Tab')"
                 @pointerdown="reopenHold.start"
+                @pointermove="reopenHold.move"
                 @pointerup="reopenHold.cancel"
                 @pointercancel="reopenHold.cancel"
                 @pointerleave="reopenHold.cancel"
@@ -613,36 +589,13 @@
         </div>
       </Transition>
     </Teleport>
-    <FtPrompt
-      v-if="sessionToOpen"
-      :busy="isOpeningSession"
-      card-class="capacitorTabsPrompt"
-      :label="t('Settings.Sync Settings.Open All Tabs Confirmation')"
-      :extra-labels="[formatDeviceSessionLabel(sessionToOpen, t)]"
-      :option-names="[t('Settings.Sync Settings.Open All Tabs'), t('Cancel')]"
-      :option-values="['open', 'cancel']"
-      :option-icons="[['fas', 'folder-open'], ['fas', 'xmark']]"
-      autosize
-      @click="handleOpenSessionPrompt"
-    />
-    <FtPrompt
-      v-if="sessionToDelete"
-      card-class="capacitorTabsPrompt"
-      :label="t('Delete')"
-      :extra-labels="[formatDeviceSessionLabel(sessionToDelete, t)]"
-      :option-names="[t('Delete'), t('Cancel')]"
-      :option-values="['delete', 'cancel']"
-      :option-icons="[['fas', 'trash'], ['fas', 'xmark']]"
-      is-first-option-destructive
-      autosize
-      @click="handleDeleteSessionPrompt"
-    />
   </div>
 </template>
 
 <script setup>
 import FtTabs from '../FtTabs/FtTabs.vue'
 import { useChannelTabAvatars } from '../../composables/useChannelTabAvatars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onBeforeUnmount, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -657,19 +610,20 @@ import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/ov
 import { registerAndroidBackView } from '../../helpers/androidBackGesture'
 import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { formatDeviceSessionLabel, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
-import { showToast } from '../../helpers/utils'
 import { getViewportHeight } from '../../helpers/viewport'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
-import { getSyncedTabPreview, getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
-import FtPrompt from '../FtPrompt/FtPrompt.vue'
-import FtRetryImage from '../FtRetryImage.vue'
+import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import { prepareForTabOrganizer } from '../../tabs/capacitorTabPreviews'
 import CapacitorTabPreview from './CapacitorTabPreview.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import CapacitorTabSelectionControls from './CapacitorTabSelectionControls.vue'
 import CapacitorTabActionsMenu from './CapacitorTabActionsMenu.vue'
+import SyncedSessionsPanel from './SyncedSessionsPanel.vue'
+import TabIcon from './TabIcon.vue'
 import { useCapacitorTabActions } from './useCapacitorTabActions'
 import { useHoldAction } from './useHoldAction'
+import { AUTO_SCROLL_EDGE, createEdgeAutoScroll, edgeScrollSpeed } from '../../helpers/edgeAutoScroll'
+import { DRAG_HOLD_DELAY, startPointerHold } from '../../helpers/pointerHold'
 import { getTabGridReorder } from './tabGridReorder'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
@@ -692,12 +646,8 @@ const organizerGesture = ref(false)
 const skipDialogTransition = ref(false)
 const activeView = ref('open')
 const promptId = useId()
-const syncedSessionIdPrefix = `capacitor-phone-synced-session-${useId().replaceAll(':', '')}`
-const syncedSessionPanelId = `${syncedSessionIdPrefix}-panel`
-const selectedOtherDeviceSessionKey = ref(null)
-const sessionToDelete = ref(null)
-const sessionToOpen = ref(null)
-const isOpeningSession = ref(false)
+const syncedSessionPromptOpen = ref(false)
+const selectedSyncedSessionKey = ref(null)
 const triggerRef = useTemplateRef('triggerRef')
 const dialogRef = useTemplateRef('dialogRef')
 const openTabsScrollRef = useTemplateRef('openTabsScrollRef')
@@ -712,7 +662,7 @@ const searchInputRef = useTemplateRef('searchInputRef')
 const searchOpen = ref(false)
 const searchQuery = ref('')
 
-if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+if (process.env.IS_ANDROID) {
   // Back from tab history slides it off toward the open tabs, which come in behind it.
   watch(dialogRef, (dialog, _previous, onCleanup) => {
     if (!dialog) return
@@ -762,27 +712,9 @@ const syncConnected = computed(() => store.getters.getSyncServerToken !== '')
 const syncSessionsEnabled = computed(() => store.getters.getSyncServerSyncSessions)
 const sharedTabsEnabled = computed(() => store.getters.getSyncServerSharedTabs)
 const otherDeviceSessions = computed(() => store.getters.getSyncServerOtherDeviceSessions)
-const activeOtherDeviceSession = computed(() => (
-  otherDeviceSessions.value.find(session => (
-    otherDeviceSessionKey(session) === selectedOtherDeviceSessionKey.value
-  )) ?? otherDeviceSessions.value[0] ?? null
-))
-const activeOtherDeviceTabs = computed(() => (
-  activeOtherDeviceSession.value?.tabs.map(getSyncedTabPreview) ?? []
-))
-useChannelTabAvatars(computed(() => open.value
-  ? activeView.value === 'synced' ? activeOtherDeviceTabs.value : tabs.value
-  : []))
+// The synced sessions panel loads the avatars of the tabs it shows.
+useChannelTabAvatars(computed(() => open.value && activeView.value !== 'synced' ? tabs.value : []))
 
-const activeOtherDeviceSessionKey = computed(() => (
-  activeOtherDeviceSession.value ? otherDeviceSessionKey(activeOtherDeviceSession.value) : null
-))
-const activeOtherDeviceSessionTabId = computed(() => {
-  const activeIndex = otherDeviceSessions.value.findIndex(session => (
-    otherDeviceSessionKey(session) === activeOtherDeviceSessionKey.value
-  ))
-  return syncedSessionTabId(Math.max(0, activeIndex))
-})
 const showSyncedTabsView = computed(() => shouldShowOtherDeviceSessions({
   syncEnabled: syncEnabled.value,
   syncConnected: syncConnected.value,
@@ -796,19 +728,18 @@ const triggerLabel = computed(() => `${t('Tab Organizer.Title')}: ${t(
   { count: tabs.value.length },
   tabs.value.length
 )}`)
-const TAB_HOLD_DELAY = 400
 const TAB_MOVE_THRESHOLD = 8
 let swipeResetTimer = null
 let swipeFrame = null
 let swipeElement = null
 const pendingSwipeCloses = new Map()
 let swipeCloseQueue = Promise.resolve()
-let holdTimer = null
+/** @type {ReturnType<typeof startPointerHold> | null} */
+let tabHold = null
 let holdFrame = null
 let activatedTouchPointerId = null
 let pendingTouchTabId = null
 let dropTimer = null
-let dragFrame = null
 let dragDirty = false
 let dragRects = []
 let dragScrollStart = 0
@@ -821,7 +752,6 @@ let dragRows = new Map()
 /** @type {Map<string, string>} */
 const dragTransforms = new Map()
 const dragSettling = ref(false)
-let contentResizeObserver = null
 const viewScrollTop = { open: 0, synced: 0, history: 0, closed: 0 }
 // Pointer samples are transient: updating them must not render the entire grid.
 const swipe = {
@@ -1158,12 +1088,10 @@ async function selectView(view, focus = false) {
   const previousView = activeView.value
   const outgoingScroll = activeScrollRef()
   if (outgoingScroll) viewScrollTop[activeView.value] = outgoingScroll.scrollTop
-  stopObservingContent()
   activeView.value = view
   await nextTick()
   const incomingScroll = activeScrollRef()
   if (incomingScroll) restoreOverlayScrollTop(incomingScroll, viewScrollTop[view])
-  observeActiveContent()
   if (!focus) return
 
   if (view === 'open' && (previousView === 'history' || previousView === 'closed' || !showSyncedTabsView.value)) {
@@ -1235,27 +1163,12 @@ async function jumpToHistory(offset) {
   closeSwitcher()
 }
 
-function clampActiveContentScroll() {
-  if (drag.ready) cancelTabGesture()
-  const scroll = activeScrollRef()
-  const content = activeContentRef()
-  if (scroll && content) clampOverlayScrollTop(scroll, content)
-}
-
-function observeActiveContent() {
-  stopObservingContent()
-  const content = activeContentRef()
-  if (!content) return
-
-  contentResizeObserver = new ResizeObserver(clampActiveContentScroll)
-  contentResizeObserver.observe(content)
-  clampActiveContentScroll()
-}
-
-function stopObservingContent() {
-  contentResizeObserver?.disconnect()
-  contentResizeObserver = null
-}
+useScrollClamp(activeScrollRef, activeContentRef, {
+  // The drag measured the cards and the scroll range before the resize.
+  onResize: () => {
+    if (drag.ready) cancelTabGesture()
+  },
+})
 
 function closeSwitcher() {
   organizerSwipe.cancel()
@@ -1298,79 +1211,16 @@ async function activateTab(tabId, event) {
   await activateTabAction(tabId)
 }
 
-function otherDeviceSessionKey(session) {
-  return `${session.syncDeviceId}:${session.sessionId}`
-}
-
-function syncedSessionTabId(index) {
-  return `${syncedSessionIdPrefix}-tab-${index}`
-}
-
-async function selectOtherDeviceSession(session, focus = false) {
-  selectedOtherDeviceSessionKey.value = otherDeviceSessionKey(session)
+// Deleting the shown device's tabs selects the next device, or leaves the
+// view once none is left.
+async function focusAfterSessionDeleted() {
   await nextTick()
-  clampActiveContentScroll()
-  if (!focus) return
-
-  const index = otherDeviceSessions.value.findIndex(candidate => (
-    otherDeviceSessionKey(candidate) === selectedOtherDeviceSessionKey.value
-  ))
-  dialogRef.value?.querySelector(`#${syncedSessionTabId(index)}`)?.focus({ preventScroll: true })
-}
-
-function selectOtherDeviceSessionAt(index, focus = false) {
-  const sessions = otherDeviceSessions.value
-  if (sessions.length === 0) return
-  const wrappedIndex = (index + sessions.length) % sessions.length
-  selectOtherDeviceSession(sessions[wrappedIndex], focus)
-}
-
-async function openOtherDeviceSession(session) {
-  if (await store.dispatch('openSyncServerSession', session)) closeSwitcher()
-}
-
-async function handleOpenSessionPrompt(option) {
-  if (isOpeningSession.value) return
-  const session = sessionToOpen.value
-  if (option !== 'open' || !session) {
-    sessionToOpen.value = null
-    return
-  }
-
-  isOpeningSession.value = true
-  try {
-    await openOtherDeviceSession(session)
-  } catch (error) {
-    showToast({
-      message: t('Settings.Sync Settings.Sync failed', { error: error.message }),
-      icon: ['fas', 'circle-exclamation'],
-    })
-  } finally {
-    sessionToOpen.value = null
-    isOpeningSession.value = false
-  }
-}
-
-async function handleDeleteSessionPrompt(option) {
-  const session = sessionToDelete.value
-  sessionToDelete.value = null
-  if (option !== 'delete' || !session) return
-
-  try {
-    if (!await store.dispatch('deleteSyncServerSession', session)) return
-    await nextTick()
-    if (activeView.value === 'synced') {
-      dialogRef.value
-        ?.querySelector(`#${activeOtherDeviceSessionTabId.value}`)
-        ?.focus({ preventScroll: true })
-    } else {
-      focusActiveTab()
-    }
-  } catch (error) {
-    showToast({
-      message: t('Settings.Sync Settings.Sync failed', { error: error.message }),
-      icon: ['fas', 'circle-exclamation'],
-    })
+  if (activeView.value === 'synced') {
+    dialogRef.value
+      ?.querySelector('.capacitorPhoneSyncedSessionTab[aria-selected="true"]')
+      ?.focus({ preventScroll: true })
+  } else {
+    focusActiveTab()
   }
 }
 
@@ -1434,17 +1284,20 @@ function startTabGesture(event, tabId) {
   drag.currentX = event.clientX
   drag.currentY = event.clientY
   const target = event.target.closest('.capacitorPhoneTabTarget')
-  holdTimer = window.setTimeout(() => {
-    // A busy page, such as one still settling the organizer's opening, can
-    // run this timer before a release that came well before it. The page
-    // handles waiting input before its next frame, so hold only if the
-    // touch is still down then.
-    holdTimer = null
-    holdFrame = requestAnimationFrame(() => {
-      holdFrame = null
-      holdTab(tabId, target, event.pointerId)
-    })
-  }, TAB_HOLD_DELAY)
+  tabHold = startPointerHold(event, {
+    // Moving further than TAB_MOVE_THRESHOLD resets the drag, see moveTabGesture.
+    delay: DRAG_HOLD_DELAY,
+    onHold: () => {
+      // A busy page, such as one still settling the organizer's opening, can
+      // run this timer before a release that came well before it. The page
+      // handles waiting input before its next frame, so hold only if the
+      // touch is still down then.
+      holdFrame = requestAnimationFrame(() => {
+        holdFrame = null
+        holdTab(tabId, target, event.pointerId)
+      })
+    },
+  })
 
   const tab = tabs.value.find(candidate => candidate.id === tabId)
   if (tab?.isPinned) return
@@ -1470,7 +1323,7 @@ function moveTabGesture(event) {
         drag.currentX = event.clientX
         drag.currentY = event.clientY
         dragDirty = true
-        startDragAutoScroll()
+        dragAutoScroll.start()
       }
       return
     }
@@ -1491,7 +1344,7 @@ function finishTabGesture(event) {
   // after the header swipe. Resolve short taps in the existing gesture handler;
   // moving, holding and cancelled pointers still follow their own paths.
   const tappedTab = event.pointerType === 'touch' && drag.pointerId === event.pointerId && !drag.moved &&
-    event.timeStamp - drag.startTime < TAB_HOLD_DELAY &&
+    event.timeStamp - drag.startTime < DRAG_HOLD_DELAY &&
     Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= TAB_MOVE_THRESHOLD &&
     event.target.closest('.capacitorPhoneTabTarget')?.dataset.tabId === drag.tabId
     ? drag.tabId
@@ -1506,7 +1359,7 @@ function finishTabGesture(event) {
   } else if (drag.pointerId === event.pointerId && drag.ready) {
     swipe.suppressClick = true
     if (drag.moved) {
-      stopDragAutoScroll()
+      dragAutoScroll.stop()
       if (dragDirty) updateTabDrag()
       const tabId = drag.tabId
       const targetIndex = dragLayout.targetIndex
@@ -1577,32 +1430,22 @@ function updateTabDrag() {
   applyDragOffsets(dragLayout.offsets)
 }
 
-function startDragAutoScroll() {
-  if (dragFrame !== null) return
-  let previousTime = performance.now()
-  const scroll = (time) => {
+// Also moves the cards with the latest pointer position once per frame.
+const dragAutoScroll = createEdgeAutoScroll({
+  keepRunning: true,
+  getSpeed: () => {
+    const bounds = openTabsScrollRef.value.getBoundingClientRect()
+    return edgeScrollSpeed(drag.currentY, bounds.top, bounds.bottom, AUTO_SCROLL_EDGE)
+  },
+  scrollBy: distance => {
     const viewport = openTabsScrollRef.value
-    const bounds = viewport.getBoundingClientRect()
-    const edge = 48
-    const speed = drag.currentY < bounds.top + edge
-      ? -Math.min(1, (bounds.top + edge - drag.currentY) / edge)
-      : Math.max(0, Math.min(1, (drag.currentY - bounds.bottom + edge) / edge))
     const before = viewport.scrollTop
     // Transforms can extend scrollHeight. Bound scrolling by the real grid,
     // otherwise the floating card continuously creates room beneath itself.
-    viewport.scrollTop = Math.max(0, Math.min(dragMaximumScrollTop,
-      before + speed * Math.min(time - previousTime, 32) * 0.6))
-    previousTime = time
+    viewport.scrollTop = Math.max(0, Math.min(dragMaximumScrollTop, before + distance))
     if (dragDirty || viewport.scrollTop !== before) updateTabDrag()
-    dragFrame = requestAnimationFrame(scroll)
-  }
-  dragFrame = requestAnimationFrame(scroll)
-}
-
-function stopDragAutoScroll() {
-  cancelAnimationFrame(dragFrame)
-  dragFrame = null
-}
+  },
+})
 
 function resetTabDrag() {
   const hadOffsets = dragTransforms.size > 0
@@ -1618,15 +1461,15 @@ function resetTabDrag() {
   }
   dragTransforms.clear()
   dragRows = new Map()
-  stopDragAutoScroll()
+  dragAutoScroll.stop()
   window.clearTimeout(dropTimer)
   dropTimer = null
   dragSettling.value = false
   dragRects = []
   dragLayout = null
   dragDirty = false
-  window.clearTimeout(holdTimer)
-  holdTimer = null
+  tabHold?.cancel()
+  tabHold = null
   cancelAnimationFrame(holdFrame)
   holdFrame = null
   drag.tabId = null
@@ -1807,7 +1650,6 @@ watch(open, async (isOpen) => {
     await nextTick()
     const scroll = activeScrollRef()
     if (scroll) restoreOverlayScrollTop(scroll, viewScrollTop[activeView.value])
-    observeActiveContent()
     if (!organizerGesture.value) focusActiveTab()
   } else {
     // Runs before the organizer and its prompts leave the DOM. Focus can be in a
@@ -1815,7 +1657,6 @@ watch(open, async (isOpen) => {
     organizerFocusVisible = document.activeElement?.matches(':focus-visible') === true
     const scroll = activeScrollRef()
     if (scroll) viewScrollTop[activeView.value] = scroll.scrollTop
-    stopObservingContent()
   }
 })
 
@@ -1859,7 +1700,6 @@ watch(normalizedSearchQuery, async () => {
   if (drag.ready) cancelTabGesture()
   await nextTick()
   if (openTabsScrollRef.value) restoreOverlayScrollTop(openTabsScrollRef.value, 0)
-  clampActiveContentScroll()
 })
 
 watch(showSyncedTabsView, (visible) => {
@@ -1869,14 +1709,6 @@ watch(showSyncedTabsView, (visible) => {
 watch(() => tabs.value.map(tab => `${tab.id}:${tab.isPinned}`).join(','), () => {
   if (drag.ready) cancelTabGesture()
 })
-
-watch(
-  () => [visibleTabs.value.length, closedTabs.value.length, tabHistoryEntries.value.length, ...otherDeviceSessions.value.map(session => session.tabs.length)],
-  async () => {
-    await nextTick()
-    clampActiveContentScroll()
-  }
-)
 
 watch(() => closedTabs.value.length, length => {
   if (length === 0 && activeView.value === 'closed') selectView('open', true)
@@ -1893,7 +1725,6 @@ onBeforeUnmount(() => {
   organizerSwipe.cancel()
   resetTabSwipe()
   resetTabDrag()
-  stopObservingContent()
   releaseModalLock()
 })
 </script>
@@ -1901,5 +1732,3 @@ onBeforeUnmount(() => {
 <style scoped src="./CapacitorPhoneTabSwitcherButton.css" />
 
 <style scoped src="./CapacitorPhoneTabSwitcher.css" />
-
-<style scoped src="./TabLoadingDot.css" />

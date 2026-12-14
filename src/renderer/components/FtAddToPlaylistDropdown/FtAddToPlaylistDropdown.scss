@@ -46,6 +46,19 @@
     color: var(--primary-text-color);
     border-radius: var(--shape-corner-extra-small);
   }
+
+  // Playlists synced with YouTube don't take media from other sites
+  &.refused {
+    cursor: not-allowed;
+    opacity: 0.6;
+
+    &:hover,
+    &:active {
+      background-color: transparent;
+      border-radius: var(--shape-corner-medium);
+      color: inherit;
+    }
+  }
 }
 
 .playlistThumbnail {

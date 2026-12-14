@@ -46,7 +46,7 @@ for (const [name, url, expectedQuery] of [
 ]) {
   test(`${name} URLs use the search filters of the tab that opened them`, async () => {
     const originalEnv = process.env
-    process.env = { IS_ELECTRON: 'true' }
+    process.env = { IS_ELECTRON: 'true', IS_NATIVE: 'true' }
     try {
       const context = createContext({
         'tab-2': { prioritize: 'upload_date', time: 'week', type: 'video', duration: 'short', features: ['hd'] },
@@ -80,7 +80,7 @@ test('search URLs fall back to the default filters when the tab has none', async
 
 test('search URLs opened in a specific tab use that tab\'s filters instead of the presented one', async () => {
   const originalEnv = process.env
-  process.env = { IS_ELECTRON: 'true' }
+  process.env = { IS_ELECTRON: 'true', IS_NATIVE: 'true' }
   try {
     const context = createContext({
       'tab-2': { prioritize: 'upload_date', time: 'week', type: 'video', duration: 'short', features: ['hd'] },

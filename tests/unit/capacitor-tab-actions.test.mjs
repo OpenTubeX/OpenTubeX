@@ -380,15 +380,17 @@ test('closing the bulk action menu restores focus after Escape and while an acti
 })
 
 test('the reopen button taps from the keyboard after its list was opened, but not after a touch hold', async () => {
-  const holdSource = (await readFile(new URL('../../src/renderer/components/TabBar/useHoldAction.js', import.meta.url), 'utf8'))
+  const readSource = async path => (await readFile(new URL(path, import.meta.url), 'utf8'))
     .replace(/^import .*\n/gm, '')
-    .replace('export function', 'function')
+    .replaceAll(/^export /gm, '')
   const timers = []
   const context = vm.createContext({
     lightHaptic() {},
-    window: { setTimeout: callback => timers.push(callback), clearTimeout() {} },
+    setTimeout: callback => timers.push(callback),
+    clearTimeout() {},
   })
-  vm.runInContext(holdSource, context)
+  vm.runInContext(await readSource('../../src/renderer/helpers/pointerHold.js'), context)
+  vm.runInContext(await readSource('../../src/renderer/components/TabBar/useHoldAction.js'), context)
   const calls = []
   const hold = context.useHoldAction(() => calls.push('hold'))
   const tap = () => calls.push('tap')
@@ -398,7 +400,7 @@ test('the reopen button taps from the keyboard after its list was opened, but no
   assert.deepEqual(calls, ['hold', 'tap'])
 
   calls.length = 0
-  hold.start({ button: 0 })
+  hold.start({ button: 0, pointerId: 1, clientX: 0, clientY: 0 })
   timers.pop()()
   hold.click({ detail: 1 }, tap)
   hold.click({ detail: 1 }, tap)

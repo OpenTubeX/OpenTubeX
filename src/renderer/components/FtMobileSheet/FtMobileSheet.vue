@@ -306,7 +306,7 @@ function handoff(openDestination, { waitUntilCovered } = {}) {
 defineExpose({ handoff })
 
 watch(dialog, (element, _previous, onCleanup) => {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS || !element) return
+  if (!process.env.IS_ANDROID || !element) return
   const unregister = registerAndroidBackSheet(element, {
     begin() {
       // A sheet's nested Back action changes its view instead of dismissing it.

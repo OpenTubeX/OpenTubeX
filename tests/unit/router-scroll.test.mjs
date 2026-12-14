@@ -11,7 +11,7 @@ for (const platform of ['IS_CAPACITOR']) {
   test(`${platform} leaves saved scroll restoration to the tab navigation service`, () => {
     const timers = []
     const scroll = vm.runInNewContext(`({${behavior}}).scrollBehavior`, {
-      process: { env: { [platform]: true } },
+      process: { env: { [platform]: true, IS_NATIVE: true } },
       setTimeout: callback => timers.push(callback)
     })
     assert.equal(scroll({}, {}, null), false, 'A delayed router reset would overwrite the restored tab position')

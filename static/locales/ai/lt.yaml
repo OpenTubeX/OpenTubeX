@@ -532,6 +532,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Tikrinama, ar {playlistName} yra nepasiekiamų vaizdo įrašų ({checked}/{total})'
   Synced with YouTube: "Sinchronizuota su YouTube"
   Delete YouTube Playlist Confirmation: "Ištrinti šį grojaraštį čia ir YouTube? Šio veiksmo anuliuoti negalima."
+  YouTube Playlists Only Take YouTube Videos: YouTube grojaraščiai priima tik YouTube vaizdo įrašus
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} yra YouTube grojaraštis, priimantis tik YouTube vaizdo įrašus"
 History:
   From Date: 'Nuo'
   To Date: 'Iki'
@@ -3074,6 +3076,7 @@ Share:
   Share failed: "Nepavyko bendrinti nuorodos"
   Share Post: Bendrinti įrašą
   Timestamp Link Copied: Nuoroda su laiko žyma nukopijuota į iškarpinę
+  No Media Link: Bendrinamame tekste nėra nuorodos į vaizdo įrašą ar epizodą, kurį galima išsaugoti.
 Context Menu:
   Opened in a Background Tab: "Atverta foninėje kortelėje"
   Open in a Background Tab: "Atverti kortelėje fone"

@@ -9,15 +9,12 @@
     >
       <router-link
         v-if="firstVideoIdExists"
-        :to="{
-          path: `/watch/${startVideo.videoId}`,
-          query: {
-            playlistId: id,
-            playlistType: videoPlaylistType,
-            playlistItemId: startVideo.playlistItemId,
-            ...(!isUserPlaylist && sortOrder !== SORT_BY_VALUES.Custom ? { playlistSortOrder: sortOrder } : {}),
-          },
-        }"
+        :to="savedVideoRoute(startVideo.videoId, {
+          playlistId: id,
+          playlistType: videoPlaylistType,
+          playlistItemId: startVideo.playlistItemId,
+          ...(!isUserPlaylist && sortOrder !== SORT_BY_VALUES.Custom ? { playlistSortOrder: sortOrder } : {}),
+        })"
         :data-tab-title="startVideoTitle"
         tabindex="-1"
         @click="pickShuffledStartVideo"
@@ -398,12 +395,12 @@
         v-if="enableDownloads && showDownloadPrompt"
         :playlist-id="isUserPlaylist ? '' : id"
         :playlist-key="id"
-        :video-ids="isUserPlaylist ? videos.map(video => video.videoId) : []"
+        :video-ids="isUserPlaylist ? downloadableVideos.map(video => video.videoId) : []"
         :is-playlist="true"
-        :video-count="videoCount"
+        :video-count="downloadVideoCount"
         :title="title"
         :thumbnail="downloadThumbnail"
-        :videos="listsSeason ? showDownloadVideos : videos"
+        :videos="listsSeason ? showDownloadVideos : downloadableVideos"
         :more-videos-available="listsSeason ? moreShowDownloadVideosAvailable : !isUserPlaylist && moreVideoDataAvailable"
         :videos-loading="listsSeason ? showDownloadVideosLoading : downloadVideosLoading"
         @select-videos="selectDownloadVideos"
@@ -463,6 +460,7 @@ import {
   getTodayDateStrLocalTimezone,
   writeFileWithPicker,
   deepCopy,
+  getSavedVideoThumbnailUrl,
 } from '../../helpers/utils'
 import { addingMissingVideos, addMissingPlaylistVideos, loadPlaylistVideos, scanPlaylistForUnavailableVideos, unavailableVideoScans } from '../../helpers/playlistTasks'
 import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, SORT_BY_VALUES } from '../../helpers/playlists'
@@ -482,6 +480,7 @@ import { useFittedButtonLabels } from '../../composables/useFittedButtonLabels'
 import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
 import { removeWatchedVideos } from '../../composables/usePlaylistItemEditing'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
 
 const props = defineProps({
   id: {
@@ -716,6 +715,10 @@ const defaultThumbnail = computed(() => {
   if (!firstVideoIdExists.value) {
     return thumbnailPlaceholder
   }
+  // Media from other sites keeps the thumbnail saved with it.
+  if (isExternalMediaHistoryId(props.firstVideoId)) {
+    return getSavedVideoThumbnailUrl(props.videos.find(video => video.videoId === props.firstVideoId) ?? { videoId: props.firstVideoId }, backendPreference.value, currentInvidiousInstanceUrl.value) ?? thumbnailPlaceholder
+  }
 
   let baseUrl = 'https://i.ytimg.com'
   if (backendPreference.value === 'invidious') {
@@ -827,6 +830,9 @@ function togglePinnedToNavigation() {
   store.dispatch('updatePinnedPlaylistIds', ids => [...ids.filter(id => id !== playlistId), ...pin ? [playlistId] : []])
 }
 
+// Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
+const downloadableVideos = computed(() => isUserPlaylist.value ? props.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : props.videos)
+const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : props.videoCount)
 const downloadThumbnail = computed(() => isUserPlaylist.value && thumbnailPreference.value !== 'hidden' ? defaultThumbnail.value : thumbnail.value)
 
 /** The download menus start downloads of the prompt's playlist with a template. */
@@ -834,9 +840,9 @@ const downloadMenu = {
   target: () => ({
     playlistId: isUserPlaylist.value ? '' : props.id,
     playlistKey: props.id,
-    videoIds: isUserPlaylist.value ? props.videos.map(video => video.videoId) : [],
+    videoIds: isUserPlaylist.value ? downloadableVideos.value.map(video => video.videoId) : [],
     isPlaylist: true,
-    videoCount: props.videoCount,
+    videoCount: downloadVideoCount.value,
     title: props.title,
     thumbnail: downloadThumbnail.value
   }),
@@ -873,7 +879,7 @@ const rowActions = computed(() => ({
     run: addPlaylistToQueue,
   },
   download: {
-    visible: supportsYtDlp && enableDownloads.value && props.videoCount > 0,
+    visible: supportsYtDlp && enableDownloads.value && downloadVideoCount.value > 0,
     ...downloadMenuItem({
       label: t('Downloads.Download Playlist'),
       ...downloadMenu,
@@ -1156,7 +1162,10 @@ async function addPlaylistToQueue() {
   }
   if (videos.length === 0) return
 
-  store.commit('addVideosToWatchQueue', { videos: deepCopy(videos) })
+  // Media from other sites plays on its media page, like from its feed.
+  store.commit('addVideosToWatchQueue', {
+    videos: deepCopy(videos).map(video => isExternalMediaHistoryId(video.videoId) ? { ...video, route: savedVideoRoute(video.videoId) } : video)
+  })
   showToast({ message: t('Playlist.Playlist Added to Queue'), icon: ['fas', 'queue'] })
 }
 
@@ -1297,7 +1306,8 @@ async function exportAsFreeTubeDatabase() {
 async function exportAsYouTubeCsv() {
   const exportFileName = getExportFilename(props.title, 'csv')
 
-  const videoData = props.sortedVideos.map((video) => {
+  // YouTube only takes its own videos
+  const videoData = props.sortedVideos.filter(video => !isExternalMediaHistoryId(video.videoId)).map((video) => {
     // Remove milliseconds and replace "Z" with +00:00 to match YouTube's exports
     const timestamp = new Date(video.timeAdded).toISOString().slice(0, -5) + '+00:00'
 
@@ -1336,7 +1346,8 @@ async function exportAsListOfUrls() {
   const exportFileName = getExportFilename(props.title, 'txt')
 
   const data = props.sortedVideos.map((video) => {
-    return `https://www.youtube.com/watch?v=${video.videoId}`
+    // Media from other sites is saved by its address
+    return isExternalMediaHistoryId(video.videoId) ? video.videoId : `https://www.youtube.com/watch?v=${video.videoId}`
   }).join('\n') + '\n'
 
   // See DataSettings.vue `promptAndWriteToFile`

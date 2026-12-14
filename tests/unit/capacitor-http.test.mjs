@@ -308,9 +308,10 @@ async function loadNativeHttp(request, ios = null, entryPoint = 'capacitorHttpFe
     .replace(/^export /gm, '')
   const context = vm.createContext({
     CapacitorHttp: { request },
-    process: { env: { IS_IOS: ios !== null, IS_CAPACITOR: !!preflight } },
+    process: { env: { IS_IOS: ios !== null, IS_CAPACITOR: !!preflight, IS_ANDROID: !!preflight && ios === null } },
     ensureAndroidLocalNetworkAccess: preflight,
     registerPlugin: name => name === 'IOSHttp' ? ios : android,
+    registerPluginOnce: name => name === 'IOSHttp' ? ios : android,
     crypto: globalThis.crypto,
     withNetworkRecovery: (input, init, task) => task(init?.signal ?? (input instanceof Request ? input.signal : undefined)),
     isReadOnlyRequest,

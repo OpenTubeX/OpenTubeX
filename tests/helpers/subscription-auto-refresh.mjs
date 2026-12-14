@@ -93,7 +93,13 @@ let variant = 0
  * @returns {Promise<typeof import('../../src/renderer/composables/useSubscriptionAutoRefresh.js')>}
  */
 export async function loadSubscriptionAutoRefresh(env) {
-  for (const name of ['IS_ELECTRON', 'IS_CAPACITOR', 'IS_IOS']) {
+  // The builds derive IS_ANDROID and IS_NATIVE from the others.
+  env = {
+    ...env,
+    IS_ANDROID: env.IS_CAPACITOR && !env.IS_IOS ? 'true' : undefined,
+    IS_NATIVE: env.IS_ELECTRON || env.IS_CAPACITOR ? 'true' : undefined,
+  }
+  for (const name of ['IS_ELECTRON', 'IS_CAPACITOR', 'IS_IOS', 'IS_ANDROID', 'IS_NATIVE']) {
     if (env[name]) process.env[name] = env[name]
     else delete process.env[name]
   }

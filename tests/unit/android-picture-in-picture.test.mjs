@@ -66,8 +66,9 @@ function renderer({ fit = 'contain', rect = { x: 12, y: 60, width: 400, height: 
     window,
     console,
     Event,
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     registerPlugin: () => plugin,
+    registerPluginOnce: () => plugin,
     getComputedStyle: () => ({ objectFit: fit }),
     ResizeObserver: class {
       constructor(callback) { resized = callback }

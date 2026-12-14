@@ -41,7 +41,35 @@
           :title="t('Downloads.Available Offline')"
         />
       </p>
+      <!-- Media from other sites plays on its media page, like in the history -->
+      <FtListFeedItem
+        v-if="externalMediaItem"
+        ref="listVideo"
+        :data="externalMediaItem"
+        layout="list"
+        :thumbnail-index="videoIndex"
+        :appearance="appearance"
+        :avatar="data.authorThumbnail ?? null"
+        :seen-actions="false"
+        :playlist-id="playlistId"
+        :playlist-type="playlistType"
+        :playlist-item-id="playlistItemId"
+        :always-show-add-to-playlist-button="alwaysShowAddToPlaylistButton"
+        :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
+        :playlist-row-menu="playlistRowMenu"
+        :row-menu-items="playlistItemContextMenuItems"
+        :can-move-video-up="canMoveVideoUp"
+        :can-move-video-down="canMoveVideoDown"
+        :can-remove-from-playlist="canRemoveFromPlaylist"
+        @pause-player="pausePlayer"
+        @move-video-up="moveVideoUp"
+        @move-video-down="moveVideoDown"
+        @move-video-to-the-top="moveVideoToTheTop"
+        @move-video-to-the-bottom="moveVideoToTheBottom"
+        @remove-from-playlist="removeFromPlaylist"
+      />
       <FtListVideo
+        v-else
         ref="listVideo"
         :data="data"
         :playlist-id="playlistId"
@@ -102,6 +130,8 @@ import { getThumbnailListSizes } from '../../constants/thumbnailSize'
 import { thumbnailSizesKey } from '../../helpers/videoThumbnail.js'
 
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
+import FtListFeedItem from '../FtListFeedItem/FtListFeedItem.vue'
+import { externalMediaHistoryItem, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 
 const props = defineProps({
@@ -211,6 +241,7 @@ const downloadAvailable = computed(() => {
   return download?.files?.some(file => file.videoId === props.data.videoId && file.available !== false) ?? false
 })
 
+const externalMediaItem = computed(() => isExternalMediaHistoryId(props.data.videoId) ? externalMediaHistoryItem(props.data) : null)
 const inUserPlaylist = props.playlistType === 'user'
 // Watch page rows keep their actions in a row menu instead of more thumbnail shortcuts.
 const playlistRowMenu = inUserPlaylist && props.appearance === 'watchPlaylistItem'
@@ -260,7 +291,7 @@ if (!props.initialVisibleState) {
 
 // Long playlists release distant rows to measured shells. Mounted rows would
 // otherwise accumulate while scrolling and slow down every style update.
-const windowed = process.env.IS_CAPACITOR || process.env.IS_ELECTRON
+const windowed = process.env.IS_NATIVE
 const row = useTemplateRef('row')
 const shellHeight = ref(0)
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')

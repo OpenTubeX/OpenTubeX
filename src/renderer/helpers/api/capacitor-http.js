@@ -1,4 +1,5 @@
-import { CapacitorHttp, registerPlugin } from '@capacitor/core'
+import { CapacitorHttp } from '@capacitor/core'
+import { registerPluginOnce } from '../capacitorPlugins.js'
 
 import { isReadOnlyRequest, withNetworkRecovery } from '../networkRecovery.js'
 import { createAbortError } from './requestErrors.js'
@@ -27,8 +28,8 @@ const DEFAULT_NATIVE_TIMEOUT_MS = 30_000
 // Capacitor's HTTP plugin cannot cancel requests, so both platforms use
 // plugins that close the native connection when a request is aborted.
 const AbortableHttp = process.env.IS_IOS
-  ? registerPlugin('IOSHttp')
-  : process.env.IS_CAPACITOR ? registerPlugin('AndroidHttp') : null
+  ? registerPluginOnce('IOSHttp')
+  : process.env.IS_CAPACITOR ? registerPluginOnce('AndroidHttp') : null
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
 function waitForRetry(delay, signal) {
@@ -132,7 +133,7 @@ async function nativeHttpFetch(input, init) {
   }
 
   const redirect = init?.redirect ?? inputRequest?.redirect ?? 'follow'
-  const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
+  const isAndroid = process.env.IS_ANDROID
   const options = {
     url: url.toString(),
     method: init?.method ?? inputRequest?.method ?? 'GET',

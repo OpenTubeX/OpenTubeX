@@ -1,6 +1,8 @@
 import store from '../store/index'
 import i18n from '../i18n/index'
-import { extractSharedYoutubeLink } from './sharedYoutubeLink'
+import { extractSharedMediaLink, extractSharedYoutubeLink } from './sharedYoutubeLink'
+import { playlistTakesVideo, savedVideoRoute } from './externalMediaHistory'
+import { loadSharedMediaEntry } from './sharedMediaEntry'
 import { loadVideoMetadata } from './videoMetadata'
 import { claimDownloadStart, downloadWithTemplate, findActiveDownload } from './templateDownloads'
 import { downloadStartFailedMessage } from './downloadErrors'
@@ -56,7 +58,12 @@ export async function runShareAction(action, text, signal, canWrite = () => true
     console.error('Unable to resolve the shared YouTube link', error)
   }
   if (info?.urlType !== 'video' || !isVideoId(info.videoId)) {
-    return { ok: false, message: t('Share.No YouTube Video') }
+    // Like on its page, media from other sites can be saved in playlists and queued.
+    const mediaUrl = !url && action !== 'download' && supportsYtDlp
+      ? extractSharedMediaLink(text, store.getters.getCurrentInvidiousInstanceUrl)
+      : null
+    if (mediaUrl) return runExternalMediaShareAction(action, mediaUrl, signal, canWrite)
+    return { ok: false, message: action !== 'download' && supportsYtDlp ? t('Share.No Media Link') : t('Share.No YouTube Video') }
   }
 
   if (action === 'download' && (!supportsYtDlp || !store.getters.getEnableDownloads)) {
@@ -83,26 +90,69 @@ export async function runShareAction(action, text, signal, canWrite = () => true
     return startShareDownload(video, t, locale.value)
   }
 
+  return saveSharedVideo(action, {
+    videoId: video.videoId,
+    title: video.title,
+    author: video.author,
+    authorId: video.authorId,
+    lengthSeconds: video.lengthSeconds,
+    published: video.published,
+    ...(video.viewCount != null ? { viewCount: video.viewCount } : {}),
+  })
+}
+
+/**
+ * Saves a shared video, or other media, in Favorites or the share menu's playlist.
+ * @param {'favorites' | 'playlist'} action
+ * @param {{ videoId: string }} videoData
+ * @returns {Promise<{ ok: boolean, message: string }>}
+ */
+async function saveSharedVideo(action, videoData) {
+  const { t } = i18n.global
   const playlist = store.getters.getPlaylist(action === 'favorites' ? 'favorites' : getSharePlaylistId())
   if (!playlist) {
     return { ok: false, message: t('Share.Playlist Not Found') }
   }
   const { playlistName } = playlist
-  const saved = await store.dispatch('addVideo', {
-    _id: playlist._id,
-    videoData: {
-      videoId: video.videoId,
-      title: video.title,
-      author: video.author,
-      authorId: video.authorId,
-      lengthSeconds: video.lengthSeconds,
-      published: video.published,
-      ...(video.viewCount != null ? { viewCount: video.viewCount } : {}),
-    },
-  })
+  // Playlists synced with YouTube only take YouTube videos.
+  if (!playlistTakesVideo(playlist, videoData.videoId)) {
+    return { ok: false, message: t('User Playlists.Only YouTube Videos Can Be Saved In {playlistName}', { playlistName }) }
+  }
+  const saved = await store.dispatch('addVideo', { _id: playlist._id, videoData })
   return saved
     ? { ok: true, message: t('Video.Video has been saved to {playlistName}', { playlistName }) }
     : { ok: false, message: t('Video.There was a problem saving the video to {playlistName}', { playlistName }) }
+}
+
+/**
+ * Saves or queues media from another site, which plays on the media page.
+ * @param {'favorites' | 'playlist' | 'queue'} action
+ * @param {string} url
+ * @param {AbortSignal} signal
+ * @param {() => boolean} canWrite
+ * @returns {Promise<{ ok: boolean, message: string }>}
+ */
+async function runExternalMediaShareAction(action, url, signal, canWrite) {
+  const { t } = i18n.global
+  let entry
+  try {
+    entry = await loadSharedMediaEntry(url, signal)
+  } catch (error) {
+    signal.throwIfAborted()
+    console.error('Unable to load the shared media', error)
+    return { ok: false, message: t('Share.Video Information Failed') }
+  }
+  // The entry can come from the feeds or the history after the action was interrupted.
+  signal.throwIfAborted()
+  // Live streams play from their channel's address, so playlists don't take them.
+  if (entry === null) return { ok: false, message: t('Share.No Media Link') }
+  if (!canWrite()) throw new DOMException('The profile changed', 'AbortError')
+
+  if (action === 'queue') {
+    store.commit('addVideoToWatchQueue', { video: { ...entry, route: savedVideoRoute(entry.videoId) } })
+    return { ok: true, message: t('Video.Added to Queue') }
+  }
+  return saveSharedVideo(action, entry)
 }
 
 /**

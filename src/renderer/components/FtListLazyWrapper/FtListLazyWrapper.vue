@@ -30,8 +30,24 @@
           :layout="layout"
           :avatar="displayedData.authorThumbnail ?? null"
           :seen-actions="false"
-          :show-watched-style="showWatchedStyleInHistory"
-          exact-dates
+          :show-watched-style="playlistId ? true : showWatchedStyleInHistory"
+          :exact-dates="!playlistId"
+          :appearance="appearance"
+          :playlist-id="playlistId"
+          :playlist-type="playlistType"
+          :playlist-item-id="playlistItemId ?? displayedData.playlistItemId ?? null"
+          :always-show-add-to-playlist-button="alwaysShowAddToPlaylistButton"
+          :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
+          :can-move-video-up="canMoveVideoUp"
+          :can-move-video-down="canMoveVideoDown"
+          :can-remove-from-playlist="canRemoveFromPlaylist"
+          :show-grab-bar="showGrabBar && layout === 'grid'"
+          :grab-bar-enabled="isDraggable && layout === 'grid'"
+          @move-video-up="moveVideoUp"
+          @move-video-down="moveVideoDown"
+          @move-video-to-the-top="moveVideoToTheTop"
+          @move-video-to-the-bottom="moveVideoToTheBottom"
+          @remove-from-playlist="removeFromPlaylist"
         />
         <FtListVideo
           v-else-if="finalDataType === 'video' || finalDataType === 'shortVideo'"
@@ -389,7 +405,7 @@ const externalMediaItem = computed(() => finalDataType.value === 'video' && isEx
   ? externalMediaHistoryItem(displayedData.value)
   : null)
 // Community cards contain expandable text/media whose local state must survive scrolling.
-const windowed = (process.env.IS_CAPACITOR || process.env.IS_ELECTRON) && finalDataType.value !== 'community'
+const windowed = process.env.IS_NATIVE && finalDataType.value !== 'community'
 const deferWindowing = process.env.IS_ELECTRON
 const shell = useTemplateRef('shell')
 // Lists key their rows so a row rendered on an earlier visit keeps its height.

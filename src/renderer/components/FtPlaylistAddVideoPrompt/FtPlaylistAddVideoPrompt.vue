@@ -196,8 +196,9 @@ import {
   debounce,
   showToast,
   getIconForSortPreference,
-  getVideoThumbnailUrl
+  getSavedVideoThumbnailUrl
 } from '../../helpers/utils'
+import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 // Startup reads the playlists after the first paint, so the list may still be empty.
 store.dispatch('ensurePlaylistsLoaded').catch(console.error)
@@ -296,7 +297,7 @@ const previewVideos = computed(() => {
   return videos.slice(0, maxPreviewVideos.value).map((video) => ({
     title: video.title,
     author: video.author,
-    thumbnail: getVideoThumbnailUrl(video.videoId, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference.value),
+    thumbnail: getSavedVideoThumbnailUrl(video, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference.value),
   }))
 })
 
@@ -384,8 +385,10 @@ const getPlaylistIdsFiltered = (filter) => {
 
   allPlaylists.value.forEach((playlist) => {
     const playlistVideoIdSet = playlist.videos.reduce((s, v) => s.add(v.videoId), new Set())
+    // Playlists synced with YouTube leave out media from other sites.
+    const videoIds = playlist.youTube ? toBeAddedToPlaylistVideoIdList_.filter(videoId => playlistTakesVideo(playlist, videoId)) : toBeAddedToPlaylistVideoIdList_
 
-    if (filter(toBeAddedToPlaylistVideoIdList_, playlistVideoIdSet)) {
+    if (filter(videoIds, playlistVideoIdSet)) {
       ids.add(playlist._id)
     }
   })
@@ -489,14 +492,8 @@ watch(showingCreatePlaylistPrompt, (val) => {
 })
 
 // Videos that finish loading can disable playlists selected in the meantime
-watch([addingDuplicateVideosEnabled, toBeAddedToPlaylistVideoList], ([val]) => {
-  if (!val) {
-    // Only care when addingDuplicateVideosEnabled disabled
-    // Remove disabled playlists
-    selectedPlaylistIdList.value = selectedPlaylistIdList.value.filter(playlistId => {
-      return !playlistIdsContainingAllVideosToBeAdded.value.has(playlistId)
-    })
-  }
+watch([addingDuplicateVideosEnabled, toBeAddedToPlaylistVideoList], () => {
+  selectedPlaylistIdList.value = selectedPlaylistIdList.value.filter(playlistId => !playlistDisabled(playlistId))
 })
 
 function hide() {
@@ -568,14 +565,12 @@ async function addVideosToPlaylists(playlistIds, videos, allowDuplicates) {
       continue
     }
 
-    let videosToBeAdded
+    // Playlists synced with YouTube only take YouTube videos.
+    let videosToBeAdded = videos.filter(video => playlistTakesVideo(playlist, video.videoId))
 
     if (!allowDuplicates) {
       const playlistVideoIds = new Set(playlist.videos.map((v) => v.videoId))
-      videosToBeAdded = videos.filter((v) => !playlistVideoIds.has(v.videoId))
-    } else {
-      // Use slice() to avoid `do not mutate vuex store state outside mutation handlers`
-      videosToBeAdded = videos.slice()
+      videosToBeAdded = videosToBeAdded.filter((v) => !playlistVideoIds.has(v.videoId))
     }
 
     if (videosToBeAdded.length === 0) continue
@@ -595,7 +590,7 @@ async function addVideosToPlaylists(playlistIds, videos, allowDuplicates) {
       }, addedPlaylistIds.size),
       // Show the thumbnail when a single video was added
       image: videos.length === 1
-        ? getVideoThumbnailUrl(videos[0].videoId, store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
+        ? getSavedVideoThumbnailUrl(videos[0], store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
         : null,
       icon: ['fac', 'playlist-check'],
     })
@@ -644,6 +639,13 @@ useLocalSearch(searchBar)
  * @param {string} playlistId
  */
 function playlistDisabled(playlistId) {
+  // Playlists synced with YouTube only take YouTube videos.
+  const playlist = store.getters.getPlaylist(playlistId)
+  const videos = toBeAddedToPlaylistVideoList.value
+  if (videos.length > 0 && videos.every(video => !playlistTakesVideo(playlist, video.videoId))) {
+    return true
+  }
+
   if (addingDuplicateVideosEnabled.value) {
     return false
   }

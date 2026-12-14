@@ -241,7 +241,9 @@ import { getAnchoredPosition, getAnchoredViewportCorrection, supportsAnchorPosit
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { softwareKeyboardOpen } from '../../helpers/phoneViewport'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
+import { clipboard } from '../../platform/clipboard'
 
 const props = defineProps({
   modelValue: {
@@ -278,6 +280,7 @@ const colorSourceListRef = useTemplateRef('colorSourceListRef')
 const colorSourceContentRef = useTemplateRef('colorSourceContentRef')
 const open = ref(false)
 const settingsOverlayActive = useSettingsOverlay(() => closePicker(false, false))
+useScrollClamp(colorSourceListRef, colorSourceContentRef, { enabled: settingsOverlayActive })
 useAnchoredViewportBounds(triggerRef, popoverRef, open)
 const hue = ref(0)
 const saturation = ref(0)
@@ -300,7 +303,6 @@ let saturationValueFrame = null
 let statusTimeout = null
 let copiedTimeout = null
 let lastEmittedColor = null
-let colorSourcesResizeObserver = null
 let popoverResizeObserver = null
 
 const opaqueHex = computed(() => formatHex(hsvToRgb(hue.value, saturation.value, value.value), 255))
@@ -339,7 +341,6 @@ watch(open, async value => {
 })
 // The list's placement depends on whether the body scrolls, so a resize can change it.
 watch([showColorSources, constrained], async ([value]) => {
-  stopObservingColorSources()
   if (!value) {
     // Closing the list ends the range it extended without resizing the observed content.
     await nextTick()
@@ -358,7 +359,6 @@ watch([showColorSources, constrained], async ([value]) => {
   } else {
     placeColorSources()
   }
-  observeColorSources()
 })
 function placeColorSources() {
   const button = copyFromButtonRef.value
@@ -517,7 +517,7 @@ function commitHexInput() {
 
 async function copyColor() {
   try {
-    await navigator.clipboard.writeText(hexInput.value)
+    await clipboard.writeText(hexInput.value)
     copied.value = true
     if (copiedTimeout !== null) clearTimeout(copiedTimeout)
     copiedTimeout = setTimeout(() => {
@@ -567,27 +567,6 @@ function copyFromColor(color) {
 function toggleColorSources() {
   if (!settingsOverlayActive.value || !open.value) return
   showColorSources.value = !showColorSources.value
-}
-
-function clampColorSourcesScroll() {
-  if (colorSourceListRef.value !== null && colorSourceContentRef.value !== null) {
-    clampOverlayScrollTop(colorSourceListRef.value, colorSourceContentRef.value)
-  }
-}
-
-function observeColorSources() {
-  stopObservingColorSources()
-  if (colorSourceListRef.value === null || colorSourceContentRef.value === null) return
-
-  colorSourcesResizeObserver = new ResizeObserver(clampColorSourcesScroll)
-  colorSourcesResizeObserver.observe(colorSourceListRef.value)
-  colorSourcesResizeObserver.observe(colorSourceContentRef.value)
-  clampColorSourcesScroll()
-}
-
-function stopObservingColorSources() {
-  colorSourcesResizeObserver?.disconnect()
-  colorSourcesResizeObserver = null
 }
 
 function showStatus(message) {
@@ -723,7 +702,6 @@ defineExpose({ close: closePicker })
 
 onBeforeUnmount(() => {
   removeOpenListeners()
-  stopObservingColorSources()
   cancelSaturationValue()
   if (statusTimeout !== null) clearTimeout(statusTimeout)
   if (copiedTimeout !== null) clearTimeout(copiedTimeout)

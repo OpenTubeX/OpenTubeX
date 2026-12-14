@@ -600,7 +600,7 @@ const {
 })
 watch([() => props.download.id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
 
-const windowed = props.windowed && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+const windowed = props.windowed && process.env.IS_NATIVE
 const contentShown = ref(!windowed || props.firstScreen)
 const shellHeight = ref(0)
 if (windowed) {

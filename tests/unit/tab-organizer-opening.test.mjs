@@ -23,6 +23,7 @@ function createOrganizer () {
     isAppHidden: () => false,
     Capacitor: { isPluginAvailable: () => true },
     registerPlugin: () => ({ take: () => { captures++; return frame } }),
+    registerPluginOnce: () => ({ take: () => { captures++; return frame } }),
     shallowReactive: value => value,
     clearCapacitorTabAvatars () {},
     tabPreviewFilter: { value: '' },

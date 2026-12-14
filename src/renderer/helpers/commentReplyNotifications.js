@@ -45,7 +45,7 @@ const CHECK_INTERVAL_MS = 15 * 60 * 1000
 // Reply pages hold 10 replies each.
 const MAX_REPLY_PAGES = 10
 const CHANNEL_ID = 'comment-replies'
-const isAndroid = !!process.env.IS_CAPACITOR && !process.env.IS_IOS
+const isAndroid = !!process.env.IS_ANDROID
 
 /** @typedef {import('../../commentReplyTracking.js').TrackedCommentThread} TrackedCommentThread */
 /** @typedef {import('./api/youtube-account-parsers.js').YouTubeCommentTarget} YouTubeCommentTarget */

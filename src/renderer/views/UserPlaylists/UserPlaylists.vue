@@ -582,7 +582,7 @@ const selectedRepairPlaylists = computed(() => repairPlaylists.value.filter(play
 
 const repairUseCookies = computed(() => repairCookiesConfigured.value && repairOptions.value.includes('cookies'))
 const showRepairCookieHint = computed(() => {
-  if (!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) || repairUseCookies.value) return false
+  if (!process.env.IS_NATIVE || repairUseCookies.value) return false
   // Counts what `playlistRepairRecords` returns, without listing more videos
   // than the hint needs. Repairs edit the videos in place, which this tracks.
   const videoIds = new Set()

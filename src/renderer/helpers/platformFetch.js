@@ -37,7 +37,7 @@ async function fetchRumblePage(url, init) {
  * @returns {error is PlatformBrowserCheckError}
  */
 export function canPassBrowserCheck(error) {
-  return !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
+  return !!process.env.IS_NATIVE &&
     error instanceof PlatformBrowserCheckError && error.platform === 'rumble'
 }
 
@@ -83,7 +83,7 @@ export function passBrowserCheck(error) {
  * @returns {import('../../platforms/types').PlatformFetch}
  */
 export function getPlatformFetch(platform) {
-  return platform === 'rumble' && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+  return platform === 'rumble' && process.env.IS_NATIVE
     ? fetchRumblePage
     : appFetch
 }
