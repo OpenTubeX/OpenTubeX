@@ -4356,7 +4356,10 @@ test.describe('with a playlist of podcast episodes', () => {
     await expect.poll(entries).toEqual(['item-2'])
     await playsToTheEnd()
     await expect.poll(entries).toEqual([])
-    // The last entry ends the playlist.
+    // The last entry ends the playlist. The entry goes at the watched
+    // threshold, before the media ends and could continue elsewhere.
+    await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     expect((await currentRoute()).url).toBe(EPISODES[1])
   })
 })
