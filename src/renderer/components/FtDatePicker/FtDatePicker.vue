@@ -249,6 +249,7 @@ import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewport
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { getAnchoredPosition, getTopChromeBottom, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
+import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { addDays, startOfWeek, toDateKey } from '../../helpers/watchStatsPeriods'
 import { firstDayOfWeek, makeDate, parseDateKey } from './calendar'
@@ -601,15 +602,7 @@ function handleFocusOut(event) {
  * @param {KeyboardEvent} event
  */
 function handlePopupKeydown(event) {
-  if (event.key !== 'Tab' || phoneLayout.value) return
-  const focusable = [...popup.value.querySelectorAll('button:not(:disabled)')]
-    .filter(button => button.tabIndex >= 0)
-  const first = focusable[0]
-  const last = focusable.at(-1)
-  if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
-    event.preventDefault()
-    ;(event.shiftKey ? last : first)?.focus()
-  }
+  if (!phoneLayout.value) trapTabKey(event, popup.value)
 }
 
 function updatePosition() {

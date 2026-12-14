@@ -191,6 +191,20 @@ export function getVideoThumbnailUrl(videoId, backendPreference, currentInvidiou
 }
 
 /**
+ * The 320x180 thumbnail of a video, following the thumbnail settings, for
+ * lists, widgets and notifications. Some videos lack the default maximum
+ * resolution image, and the medium one is large enough for them.
+ * @param {string} videoId
+ * @param {{ getBackendPreference: 'local' | 'invidious' | 'yattee', getCurrentInvidiousInstanceUrl: string, getThumbnailPreference: '' | 'hidden' | 'start' | 'middle' | 'end' }} getters
+ * @returns {string | null}
+ */
+export function getMediumVideoThumbnailUrl(videoId, getters) {
+  return getVideoThumbnailUrl(videoId, getters.getBackendPreference,
+    getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference)
+    ?.replace(/\/maxresdefault\.jpg$/, '/mqdefault.jpg') ?? null
+}
+
+/**
  * Resolves a Shorts thumbnail consistently for cards, navigation previews, and
  * the player poster. YouTube's selected portrait image wins for the default
  * preference; explicit frame preferences still use their generated URLs.

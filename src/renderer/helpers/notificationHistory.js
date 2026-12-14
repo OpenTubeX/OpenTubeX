@@ -4,7 +4,7 @@ import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { collectFiredCapacitorReminders } from './liveReminders'
-import { getVideoThumbnailUrl, openInternalPath, showToast } from './utils'
+import { getMediumVideoThumbnailUrl, openInternalPath, showToast } from './utils'
 import i18n from '../i18n/index'
 import store from '../store/index'
 
@@ -57,9 +57,7 @@ export function notificationThumbnailsAllowed() {
  */
 export function getNotificationThumbnailUrl(videoId) {
   if (!notificationThumbnailsAllowed()) return null
-  const url = getVideoThumbnailUrl(videoId, store.getters.getBackendPreference,
-    store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
-  return url?.replace(/\/maxresdefault\.jpg$/, '/mqdefault.jpg') ?? null
+  return getMediumVideoThumbnailUrl(videoId, store.getters)
 }
 
 /**

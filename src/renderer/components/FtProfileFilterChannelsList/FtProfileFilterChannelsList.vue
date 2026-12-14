@@ -99,8 +99,8 @@ import store from '../../store/index'
 import { useListPagination } from '../../composables/useListPagination'
 import { deepCopy, showToast } from '../../helpers/utils'
 import { matchesChannelQuery } from '../../helpers/subscription-channels'
+import { translateProfileName } from '../../helpers/profileSwitching'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
-import { MAIN_PROFILE_ID } from '../../../constants'
 
 /**
  * @typedef {object} Profile
@@ -260,14 +260,7 @@ function fillProfileList() {
   const profiles = profileList.value.filter((profile) => profile._id !== props.profile._id && profile.separate !== true)
 
   profileIdList.value = profiles.map((profile) => profile._id)
-  profileNameList.value = profiles.map(translateProfileName)
-}
-
-/**
- * @param {Profile} profile
- */
-function translateProfileName(profile) {
-  return profile._id === MAIN_PROFILE_ID ? t('Profile.All Channels') : profile.name
+  profileNameList.value = profiles.map(profile => translateProfileName(profile, t))
 }
 
 /**

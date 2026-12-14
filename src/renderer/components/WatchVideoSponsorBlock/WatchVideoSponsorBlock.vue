@@ -304,6 +304,7 @@ import SponsorBlockSegmentEditor from './SponsorBlockSegmentEditor.vue'
 import { isSponsorBlockFullVideoSegment } from '../../helpers/player/sponsorBlockFullVideo'
 import { SPONSORBLOCK_SUBMISSION_CATEGORIES } from '../../helpers/player/sponsorBlockCategories'
 import { formatNumber } from '../../helpers/utils'
+import { formatWholeMinutes } from '../../helpers/digitalWellbeing'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 
 const props = defineProps({
@@ -393,17 +394,7 @@ function formatMinutesSaved(minutes) {
   if (safeMinutes > 0 && totalMinutes === 0) {
     return t('Stats.Less than a minute')
   }
-
-  const hours = Math.floor(totalMinutes / 60)
-  const remainingMinutes = totalMinutes % 60
-  if (hours === 0) {
-    return t('Stats.Minutes', { minutes: remainingMinutes })
-  }
-  if (remainingMinutes === 0) {
-    return t('Stats.Hours', { hours })
-  }
-
-  return t('Stats.Hours and minutes', { hours, minutes: remainingMinutes })
+  return formatWholeMinutes(t, totalMinutes)
 }
 
 function selectSegment(uuid) {

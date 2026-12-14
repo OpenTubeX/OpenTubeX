@@ -2,7 +2,7 @@ import { registerPlugin } from '@capacitor/core'
 
 import { createContinueWatchingWidgetVideos, createDownloadWidgetItems, createWatchTimeWidgetDays, isYouTubeThumbnailUrl } from './homeWidgetData'
 import { limitWatchSecondsByDate } from './sync-watch-stats'
-import { getVideoThumbnailUrl } from './utils'
+import { getMediumVideoThumbnailUrl } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
 
 const HomeWidgets = process.env.IS_CAPACITOR ? registerPlugin('HomeWidgets') : null
@@ -20,9 +20,7 @@ export function syncHomeWidgets(store, watch) {
   const { getters } = store
   const videoThumbnail = videoId => {
     if (getters.getBlurThumbnails) return null
-    // Widgets show small images; maxresdefault is large and often missing.
-    return getVideoThumbnailUrl(videoId, getters.getBackendPreference,
-      getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference)?.replace(/\/maxresdefault\.jpg$/, '/mqdefault.jpg')
+    return getMediumVideoThumbnailUrl(videoId, getters)
   }
   // Native downloads send this only to the instance's own origin.
   const authorization = () => getters.getBackendPreference === 'invidious' && getters.getCurrentInvidiousInstanceAuthorization

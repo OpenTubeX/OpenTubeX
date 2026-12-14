@@ -712,6 +712,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
+import { trapTabKey } from '../../helpers/focusTrap'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
@@ -1269,30 +1270,11 @@ function handleDialogKeydown(event) {
     close()
     return
   }
-  trapDialogFocus(event, dialogRef.value)
+  trapTabKey(event, dialogRef.value)
 }
 
 function handleCreateGroupKeydown(event) {
-  trapDialogFocus(event, newGroupNameInput.value?.$el.closest('[role="dialog"]'))
-}
-
-function trapDialogFocus(event, dialog) {
-  if (event.key !== 'Tab') return
-
-  const focusTargets = Array.from(dialog?.querySelectorAll(
-    'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'
-  ) ?? []).filter(element => element.offsetParent !== null)
-  if (focusTargets.length === 0) return
-
-  const first = focusTargets[0]
-  const last = focusTargets.at(-1)
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
+  trapTabKey(event, newGroupNameInput.value?.$el.closest('[role="dialog"]'))
 }
 </script>
 

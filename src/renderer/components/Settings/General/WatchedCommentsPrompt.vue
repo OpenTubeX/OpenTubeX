@@ -108,7 +108,7 @@ import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 import store from '../../../store/index'
 import { getWatchedComments, unwatchComment, watchedComments } from '../../../helpers/commentReplyNotifications'
 import { NOTIFICATION_KIND_ICONS } from '../../../helpers/notificationHistory'
-import { getRelativeTimeFromDate, getVideoThumbnailUrl, openInternalPath } from '../../../helpers/utils'
+import { getMediumVideoThumbnailUrl, getRelativeTimeFromDate, openInternalPath } from '../../../helpers/utils'
 import { getWatchedCommentTarget, isOwnWatchedComment, isPostWatchedComment } from '../../../../commentReplyTracking.js'
 
 const emit = defineEmits(['close'])
@@ -137,10 +137,7 @@ onMounted(async () => {
 
 /** @param {string} videoId */
 function thumbnailUrl(videoId) {
-  // Some videos lack the default maximum resolution image; the medium one fits the list.
-  return getVideoThumbnailUrl(videoId, store.getters.getBackendPreference,
-    store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
-    ?.replace(/\/maxresdefault\.jpg$/, '/mqdefault.jpg') ?? ''
+  return getMediumVideoThumbnailUrl(videoId, store.getters) ?? ''
 }
 
 /** @param {import('../../../../commentReplyTracking.js').TrackedCommentThread} thread */

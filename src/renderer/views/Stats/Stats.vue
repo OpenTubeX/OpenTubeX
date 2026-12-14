@@ -389,9 +389,9 @@ import store from '../../store'
 import { showToast } from '../../helpers/utils'
 import { formatDate } from '../../helpers/dateFormat'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
-import { WATCH_STATS_RANGES, fromDateKey, startOfDay, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
+import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfDay, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
-import { formatWholeMinutes as formatMinutes } from '../../helpers/digitalWellbeing'
+import { formatWatchDuration, formatWholeMinutes as formatMinutes } from '../../helpers/digitalWellbeing'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 
 const { locale, t } = useI18n()
@@ -619,10 +619,7 @@ function startOfWeek(date) {
 }
 
 function formatDuration(seconds) {
-  if (seconds <= 0) { return t('Stats.Minutes', { minutes: 0 }) }
-  if (seconds < 60) { return t('Stats.Less than a minute') }
-
-  return formatWholeMinutes(Math.round(seconds / 60))
+  return formatWatchDuration(t, seconds)
 }
 
 function formatWholeMinutes(totalMinutes) {
@@ -644,14 +641,7 @@ const totalSeconds = computed(() => {
 
 const todaySeconds = computed(() => watchSecondsByDate.value[toDateKey(new Date())] ?? 0)
 
-const currentWeekSeconds = computed(() => {
-  const weekStartKey = toDateKey(startOfWeek(new Date()))
-  let total = 0
-  for (const [date, seconds] of Object.entries(watchSecondsByDate.value)) {
-    if (date >= weekStartKey) total += seconds
-  }
-  return total
-})
+const currentWeekSeconds = computed(() => currentWeekWatchSeconds(watchSecondsByDate.value, statsWeekStartsOn.value))
 
 const dailyAverageSeconds = computed(() => {
   let firstDate = null
