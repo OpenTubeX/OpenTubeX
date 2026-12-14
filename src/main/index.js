@@ -2105,7 +2105,9 @@ function runApp() {
       restoreTabLoadStateOnRestore = false,
       loadLandingPageOnRestore = false,
       waitForInitialization = false,
-      startupSettings = null
+      startupSettings = null,
+      // For tabs that move here from another window
+      withoutTabs = false
     } = { }) {
     // Don't wait for a running background refresh to stop. The renderer's own
     // refresh waits for that before it starts.
@@ -2515,6 +2517,7 @@ function runApp() {
 
     // Initialize tabs - try to restore session or create initial tab
     const createInitialTabs = async () => {
+      if (withoutTabs) return
       // Restore tabs from the pre-loaded session data if one was passed in
       // (the startup flow loads every window's session up-front so that each
       // window gets its own data).

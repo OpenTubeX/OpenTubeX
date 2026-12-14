@@ -30,6 +30,29 @@ test('new windows move from the app header to the tab bar context menu', async (
   await expect(page).not.toHaveURL(/#\/history/)
 })
 
+test('moves a tab from its context menu to a new window', async ({ app, page }) => {
+  const tabIds = async target => (await target.evaluate(() => window.ftElectron.tabs.getState())).tabs.map(tab => tab.id)
+  const moved = await page.evaluate(() => window.ftElectron.tabs.create({
+    route: '/history', makeActive: false, lazyLoad: true
+  }))
+  await page.evaluate(id => window.ftElectron.tabs.setColor(id, 'purple'), moved.id)
+  const [remainingTabId] = (await tabIds(page)).filter(id => id !== moved.id)
+
+  await expectTabStripSettled(page)
+  await page.locator(`.tab[data-tab-id="${moved.id}"]`).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Move Tab to Window', exact: true }).click()
+  const newWindowPromise = app.electronApp.waitForEvent('window')
+  await page.getByRole('menuitem', { name: /^New [Ww]indow$/ }).click()
+  const newWindow = await newWindowPromise
+  await waitForAppReady(newWindow)
+
+  // The new window holds only the moved tab, which keeps its metadata.
+  await expect.poll(() => tabIds(newWindow)).toEqual([moved.id])
+  await expect(newWindow).toHaveURL(/#\/history/)
+  expect((await newWindow.evaluate(() => window.ftElectron.tabs.getState())).tabs[0].color).toBe('purple')
+  await expect.poll(() => tabIds(page)).toEqual([remainingTabId])
+})
+
 async function openSecondWindowWithTwoTabs(app, page) {
   const existingWindowIds = await app.electronApp.evaluate(({ BrowserWindow }) => (
     BrowserWindow.getAllWindows().map(window => window.id)

@@ -426,7 +426,8 @@ function getItemIcon(item, parentLabel = '') {
   if (/^Duplicate \d+ Tabs$/.test(item.label)) return ['fas', 'clone']
   if (/^Search /.test(item.label)) return ['fas', 'magnifying-glass']
   if (/is too long for search/.test(item.label)) return ['fas', 'circle-exclamation']
-  if (parentLabel === 'Move Tab to Window' || parentLabel === 'Move Tabs to Window') return ['fas', 'display']
+  // The other windows are labeled with their titles
+  if ((parentLabel === 'Move Tab to Window' || parentLabel === 'Move Tabs to Window') && item.labelKey == null) return ['fas', 'display']
   if (parentLabel === 'Move Tab to Group' || parentLabel === 'Move Tabs to Group') {
     if (item.label === 'Manage Tab Groups…') return ['fas', 'pen-to-square']
     if (item.label === 'Ungrouped') return ['fas', 'link-slash']
