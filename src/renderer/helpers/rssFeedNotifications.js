@@ -68,11 +68,10 @@ async function announce(feed, item) {
     : i18n.global.t('Subscriptions.New in {feed}', { feed: name })
   const body = item.title
   const thumbnail = item.thumbnail && notificationThumbnailsAllowed() ? item.thumbnail : undefined
-  const silent = isNotificationQuietTime()
   const mode = store.getters.getNotificationMode
 
   if (process.env.IS_ELECTRON) {
-    await window.ftElectron.notificationHistory.notifyFeedItem({ url: target.query.url, title, body, thumbnail, silent })
+    await window.ftElectron.notificationHistory.notifyFeedItem({ url: target.query.url, title, body, thumbnail, silent: isNotificationQuietTime() })
     return
   }
   if (isAndroid) {
@@ -84,7 +83,7 @@ async function announce(feed, item) {
       title,
       body,
       thumbnail,
-      silent,
+      silent: isNotificationQuietTime,
       history: mode === 'both'
     })
     return
@@ -102,6 +101,8 @@ async function announce(feed, item) {
     }
   }
   if (!granted || !rssFeedNotificationsShown()) return
+  // After the checks, during which quiet time can begin
+  const silent = isNotificationQuietTime()
   await LocalNotifications.schedule({
     notifications: [{
       id: getFeedItemLocalNotificationId(target.query.url),

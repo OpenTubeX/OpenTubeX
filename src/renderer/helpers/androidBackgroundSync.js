@@ -148,14 +148,15 @@ export function syncBeforeAndroidNotifications() {
  *   body: string,
  *   thumbnail?: string | null,
  *   live?: boolean,
- *   silent?: boolean,
+ *   silent?: () => boolean,
  *   history: boolean
- * }} notification `silent` during quiet hours
+ * }} notification `silent` tells whether it is quiet time, which can begin
+ * during the sync, when it is shown
  */
-export async function deliverAndroidNotification(notification) {
+export async function deliverAndroidNotification({ silent, ...notification }) {
   // The visible app is kept current by the live sync.
   if (isAndroidBackgroundRenderer || isAppHidden()) await syncBeforeAndroidNotifications()
-  await BackgroundSync.deliverNotification(notification)
+  await BackgroundSync.deliverNotification({ ...notification, silent: silent?.() === true })
 }
 
 /**

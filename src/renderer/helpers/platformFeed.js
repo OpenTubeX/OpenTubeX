@@ -880,7 +880,6 @@ async function announceStream(configuration, stream) {
     ...(stream.thumbnail && notificationThumbnailsAllowed() ? { thumbnail: stream.thumbnail } : {})
   }
   if (store.getters.getNotificationMode === 'off') return
-  const silent = isNotificationQuietTime()
   if (isAndroid) {
     // Android shows it like an upload, or leaves it to the visible app, which
     // adds it to the history.
@@ -889,7 +888,7 @@ async function announceStream(configuration, stream) {
       id: getTwitchNotificationId(channel.login, stream.id),
       live: true,
       ...notification,
-      silent,
+      silent: isNotificationQuietTime,
       history: store.getters.getNotificationMode === 'both'
     })
     return
@@ -907,6 +906,8 @@ async function announceStream(configuration, stream) {
     }
   }
   if (!granted) return
+  // After the checks, during which quiet time can begin
+  const silent = isNotificationQuietTime()
   await LocalNotifications.schedule({
     notifications: [{
       id: getTwitchLocalNotificationId(stream.id),
