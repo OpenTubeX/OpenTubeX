@@ -21,7 +21,7 @@ for (const [index, mode] of [[0, 'hide'], [1, 'collapsed'], [1, 'expanded']]) {
       setup: () => ({
         clampShortsAuxPanelScroll() {},
         customShortsPlayerActive: false,
-        fullscreenMetadataOpen: false,
+        fullscreenDocks: { metadata: { open: false } },
         shortsMetadataOpen: true,
         isLoading: false,
         aiVideoSummaryMode: mode,

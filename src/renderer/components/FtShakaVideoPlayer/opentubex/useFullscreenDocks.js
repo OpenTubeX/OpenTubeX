@@ -7,6 +7,7 @@ import {
   toggleFullscreenDockCollapsed,
 } from '../../../helpers/fullscreenDocks'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
+import { CHAPTERS_DOCK, DOCKED_PANELS } from './dockedPanels'
 
 const FULLSCREEN_DOCK_PREFERRED_MIN_HEIGHT = 360
 const FULLSCREEN_DOCK_COMPACT_MIN_HEIGHT = 96
@@ -14,27 +15,10 @@ const FULLSCREEN_DOCK_COMPACT_MIN_HEIGHT = 96
 const FULLSCREEN_DOCK_MIN_WIDTH = 260
 // Share of the player the dock column may take, so the video stays watchable.
 const FULLSCREEN_DOCK_MAX_WIDTH_SHARE = 0.7
-export const FULLSCREEN_DOCK_HEADER_SELECTOR = [
-  '.chapterOverlayHeader',
-  '.fullscreenMetadataHeader',
-  '.transcriptHeader',
-  '.sponsorBlockHeader',
-  '.liveChatDockHeader',
-  '.fullscreenCommentHeader',
-  '.playlistDockHeader',
-  '.queueHeader',
-  '.recommendationsDockHeader',
-].join(', ')
+export const FULLSCREEN_DOCK_HEADER_SELECTOR = [CHAPTERS_DOCK, ...Object.values(DOCKED_PANELS)].map(dock => dock.header).join(', ')
 const FULLSCREEN_DOCK_SELECTORS = {
-  metadata: '.fullscreenMetadataOverlay',
-  transcript: '.fullscreenTranscriptOverlay',
-  sponsorBlock: '.fullscreenSponsorBlockOverlay',
-  liveChat: '.fullscreenLiveChatOverlay',
-  comments: '.fullscreenCommentsOverlay',
-  queue: '.fullscreenQueueOverlay',
-  playlist: '.fullscreenPlaylistOverlay',
-  recommendations: '.fullscreenRecommendationsOverlay',
-  chapters: '.chapterOverlay',
+  ...Object.fromEntries(Object.entries(DOCKED_PANELS).map(([panel, { className }]) => [panel, `.${className}Overlay`])),
+  chapters: CHAPTERS_DOCK.overlay,
 }
 
 /**

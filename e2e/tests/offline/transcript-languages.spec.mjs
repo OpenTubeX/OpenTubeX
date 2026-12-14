@@ -125,7 +125,7 @@ test('fullscreen transcript header stays one row with its menus inside the dock'
   const player = page.locator('.ftVideoPlayer')
   await page.locator('body').press('s')
   await expect(player).toHaveClass(/fullWindow/)
-  await watch.evaluate(vm => vm.$refs.player.setFullscreenTranscript(true))
+  await watch.evaluate(vm => vm.$refs.player.setDockedPanel('transcript', true))
   const dock = player.locator('.fullscreenTranscriptOverlay.open')
   await expect(dock.locator('.transcriptSegment').first()).toBeVisible()
   await expect.poll(() => readTranscriptDockHeader(dock)).toEqual({

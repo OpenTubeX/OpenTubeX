@@ -31,7 +31,7 @@ export async function measureFullscreenDockToggle(watch, open) {
       return animation
     }
     try {
-      component.proxy.$refs.player.setFullscreenMetadata(open)
+      component.proxy.$refs.player.setDockedPanel('metadata', open)
       await new Promise(resolve => {
         const sample = now => {
           widths.push(video.clientWidth)

@@ -79,7 +79,7 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
       }))])
       return saved
     })
-    await watch.evaluate(component => component.proxy.$refs.player.setFullscreenQueue(true))
+    await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
     const sheet = player.locator('.fullscreenDockSheet[open]')
     await expect(sheet).toBeVisible()
     await expect.poll(() => sheet.evaluate(element => {
@@ -105,7 +105,7 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
     await expect(sheet).toHaveCount(0)
     assert.equal(await page.evaluate(() => !!document.fullscreenElement), true)
     if (process.env.ANDROID_SERIAL) {
-      await watch.evaluate(component => component.proxy.$refs.player.setFullscreenQueue(true))
+      await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
       await expect(sheet).toBeVisible()
       execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', 'input', 'keyevent', '4'])
       await expect(sheet).toHaveCount(0)

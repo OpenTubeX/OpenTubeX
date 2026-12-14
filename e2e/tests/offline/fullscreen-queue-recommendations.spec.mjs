@@ -519,7 +519,7 @@ test.describe('fullscreen queue header', () => {
     await expect(player).toHaveClass(/fullWindow/)
     const watch = await page.evaluateHandle(findWatchComponent)
     try {
-      await watch.evaluate(component => component.proxy.$refs.player.setFullscreenQueue(true))
+      await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
       const queue = player.locator('.fullscreenQueueOverlay.open')
       await expect(queue).toBeVisible()
       await expect.poll(() => readQueueHeader(queue)).toEqual({

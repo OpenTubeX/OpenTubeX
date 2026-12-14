@@ -107,8 +107,8 @@ test('stacked docks move without laying out their content every frame', { tag: '
   const watch = await page.evaluateHandle(findWatchComponent)
   try {
     await watch.evaluate(component => {
-      component.proxy.$refs.player.setFullscreenMetadata(true)
-      component.proxy.$refs.player.setFullscreenRecommendations(true)
+      component.proxy.$refs.player.setDockedPanel('metadata', true)
+      component.proxy.$refs.player.setDockedPanel('recommendations', true)
     })
     const metadata = player.locator('.fullscreenMetadataOverlay.open')
     await expect(player.locator('.fullscreenRecommendationsOverlay.open')).toBeVisible()
@@ -129,7 +129,7 @@ test('stacked docks move without laying out their content every frame', { tag: '
         return animation
       }
       try {
-        component.proxy.$refs.player.setFullscreenRecommendations(false)
+        component.proxy.$refs.player.setDockedPanel('recommendations', false)
         const start = performance.now()
         await new Promise(resolve => {
           const sample = now => {
@@ -224,7 +224,7 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
         }
       }
       const before = geometry()
-      component.proxy.$refs.player.setFullscreenMetadata(true)
+      component.proxy.$refs.player.setDockedPanel('metadata', true)
       await component.proxy.$nextTick()
       await component.proxy.$nextTick()
       const animation = video.getAnimations().find(animation => animation.effect.getKeyframes().some(frame => frame.scale != null))
@@ -314,11 +314,11 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
     // Reverse in-flight movement, including a pending delayed close.
     await watch.evaluate(async component => {
       const player = component.proxy.$refs.player
-      player.setFullscreenMetadata(false)
+      player.setDockedPanel('metadata', false)
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      player.setFullscreenMetadata(true)
+      player.setDockedPanel('metadata', true)
       await new Promise(resolve => requestAnimationFrame(resolve))
-      player.setFullscreenMetadata(false)
+      player.setDockedPanel('metadata', false)
     })
     await expect(player).not.toHaveClass(/fullscreenDockLayoutOpen/)
     await expect.poll(() => video.evaluate(element => element.getAnimations().length)).toBe(0)
