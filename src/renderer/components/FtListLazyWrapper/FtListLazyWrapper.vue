@@ -41,6 +41,8 @@
           :can-move-video-up="canMoveVideoUp"
           :can-move-video-down="canMoveVideoDown"
           :can-remove-from-playlist="canRemoveFromPlaylist"
+          :show-grab-bar="showGrabBar && layout === 'grid'"
+          :grab-bar-enabled="isDraggable && layout === 'grid'"
           @move-video-up="moveVideoUp"
           @move-video-down="moveVideoDown"
           @move-video-to-the-top="moveVideoToTheTop"

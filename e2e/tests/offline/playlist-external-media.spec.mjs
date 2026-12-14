@@ -125,7 +125,7 @@ test.describe('playlists synced with YouTube', () => {
         playlistName: 'Synced Watch later',
         protected: false,
         description: '',
-        videos: [],
+        videos: [{ videoId: 'abcdefghijk', title: 'Saved video', author: 'Channel', authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa', lengthSeconds: 60, published: 1, timeAdded: 1, playlistItemId: 'synced-video', type: 'video' }],
         youTube: { playlistId: 'WL', accountKey: 'test-sign-in\n', title: 'Watch later', signature: null },
         createdAt: 1000,
         lastUpdatedAt: 1000,
@@ -163,6 +163,46 @@ test.describe('playlists synced with YouTube', () => {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('option', { name: /Listen later/ })).toHaveAttribute('aria-disabled', 'false')
     expect(await page.evaluate(id => window.$store.dispatch('addVideo', { _id: 'synced-watch-later', videoData: { videoId: id, title: 'Episode' } }), EPISODE.videoId)).toBe(false)
-    expect(await page.evaluate(() => window.$store.getters.getPlaylist('synced-watch-later').videos.length)).toBe(0)
+    expect(await page.evaluate(() => window.$store.getters.getPlaylist('synced-watch-later').videos.map(video => video.videoId))).toEqual(['abcdefghijk'])
+    await page.keyboard.press('Escape')
+
+    // With the episode left out, the synced playlist already has the rest of the videos.
+    await page.evaluate(episode => window.$store.dispatch('showAddToPlaylistPromptForManyVideos', {
+      videos: [{ videoId: 'abcdefghijk', title: 'Saved video', author: 'Channel', authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa', lengthSeconds: 60, published: 1, type: 'video' }, episode],
+    }), { ...EPISODE, _id: undefined })
+    const prompt = page.getByRole('dialog')
+    await expect(prompt.locator('.ft-playlist-selector', { hasText: 'Synced Watch later' })).toHaveAttribute('aria-disabled', 'true')
+    await expect(prompt.locator('.ft-playlist-selector', { hasText: 'Listen later' })).toHaveAttribute('aria-disabled', 'false')
+  })
+})
+
+test.describe('grid playlists with episodes', () => {
+  const video = { videoId: 'abcdefghijk', title: 'Saved video', author: 'Channel', authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa', lengthSeconds: 60, published: 1, timeAdded: 1, playlistItemId: 'item-video', type: 'video' }
+  test.use({
+    seed: {
+      history: [EPISODE],
+      settings: { userPlaylistSortOrder: 'custom', playlistViewType: 'grid' },
+      playlists: [{
+        _id: 'mixed',
+        playlistName: 'Mixed',
+        protected: false,
+        description: '',
+        videos: [video, { ...EPISODE, _id: undefined, timeAdded: 2, playlistItemId: 'item-episode' }],
+        createdAt: 1000,
+        lastUpdatedAt: 1000,
+      }],
+    },
+  })
+
+  test('reorder episodes with their grab bar', async ({ page }) => {
+    await page.route('https://podcast.example.test/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+    await goTo(page, 'userplaylists')
+    await page.getByText('Mixed', { exact: true }).click()
+    const entry = page.locator('.playlistItemsCard [data-playlist-drag-item]', { hasText: EPISODE.title })
+    const handle = entry.getByRole('button', { name: 'Drag or use the arrow keys to reorder' })
+    await handle.focus()
+    await page.keyboard.press('Home')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('mixed').videos.map(video => video.playlistItemId))).toEqual(['item-episode', 'item-video'])
+    await expect(handle).toBeFocused()
   })
 })

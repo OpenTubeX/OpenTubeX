@@ -42,6 +42,23 @@
       @pointercancel="cancelMenuHold"
       @dragstart="handleMenuHoldDragStart"
     >
+      <!-- Like on YouTube videos, grid cards of user playlists reorder with their grab bar -->
+      <div
+        v-if="showGrabBar"
+        class="grabBar"
+        :class="{
+          grabBarDisabled: !grabBarEnabled,
+        }"
+        :role="grabBarEnabled ? 'button' : null"
+        :tabindex="grabBarEnabled ? 0 : null"
+        :aria-label="grabBarEnabled ? t('User Playlists.Reorder Hint') : null"
+        :title="grabBarEnabled ? t('User Playlists.Reorder Hint') : null"
+        :aria-keyshortcuts="grabBarEnabled ? 'ArrowUp ArrowDown Home End' : null"
+      >
+        <FtIcon
+          :icon="['fas', 'bars']"
+        />
+      </div>
       <div class="videoThumbnail">
         <RouterLink
           class="thumbnailLink"
@@ -529,6 +546,14 @@ const props = defineProps({
     default: false
   },
   canRemoveFromPlaylist: {
+    type: Boolean,
+    default: false
+  },
+  showGrabBar: {
+    type: Boolean,
+    default: false
+  },
+  grabBarEnabled: {
     type: Boolean,
     default: false
   },

@@ -385,8 +385,10 @@ const getPlaylistIdsFiltered = (filter) => {
 
   allPlaylists.value.forEach((playlist) => {
     const playlistVideoIdSet = playlist.videos.reduce((s, v) => s.add(v.videoId), new Set())
+    // Playlists synced with YouTube leave out media from other sites.
+    const videoIds = playlist.youTube ? toBeAddedToPlaylistVideoIdList_.filter(videoId => playlistTakesVideo(playlist, videoId)) : toBeAddedToPlaylistVideoIdList_
 
-    if (filter(toBeAddedToPlaylistVideoIdList_, playlistVideoIdSet)) {
+    if (filter(videoIds, playlistVideoIdSet)) {
       ids.add(playlist._id)
     }
   })
