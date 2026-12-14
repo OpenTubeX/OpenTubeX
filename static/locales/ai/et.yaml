@@ -149,6 +149,8 @@ Home Page:
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
+  New episode from {feed}: 'Uus osa voost {feed}'
+  New in {feed}: 'Uus voos {feed}'
   Refresh Cancel Failed: "Värskendamist ei õnnestunud tühistada. Proovige uuesti."
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
@@ -232,6 +234,9 @@ Subscriptions:
     Selected Count: '{count} valitud | {count} valitud'
     Select Feed: Vali {feed}
     Rename Feed: Nimeta {feed} ümber
+    Notify About New Items: 'Teavita uutest üksustest voost {feed}'
+    Item Notifications On: 'Sind teavitatakse uutest üksustest voost {feed}, kui sinu RSS-vood värskenduvad'
+    Item Notifications Off: 'Sind ei teavitata enam uutest üksustest voost {feed}'
     Feed Name: Voo nimi
     Feeds Removed: 1 voog eemaldati. | {count} voogu eemaldati.
     Sort By:
@@ -2932,7 +2937,7 @@ Tooltips:
     Hide Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates ega soovitustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
   Subscription Settings:
     Pin Header While Scrolling: "Hoiab lehe Tellimused vahekaardid ja rühmad kerimise ajal üleval. Telefonides peituvad need allapoole kerimisel."
-    Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse teisi märgitud vooge kohe pärast seda. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
+    Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse ka teisi märgitud vooge: YouTube'i vooge üksteise järel, RSS-vooge ja teisi platvorme samal ajal. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
     Show in New Content Feed: "Vahekaart Uus ja avalehe jaotis Uus pärast viimast külastust näitavad ainult märgitud sisutüüpe."
     Fetch Feed on Startup: Kui see on lubatud, hangib OpenTubeX tellimuste voo automaatselt käivitumisel ja uue akna avamisel.
     Show New Content Feed: Kuvab vahelehe Uus, mis sisaldab tellimuste voo üksusi, mida eelmise hankimise ajal polnud.

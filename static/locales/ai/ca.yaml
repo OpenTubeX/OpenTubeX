@@ -259,6 +259,8 @@ Home Page:
   Hide subscribed channels: Oculta els canals subscrits
   Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
+  New episode from {feed}: 'Episodi nou de {feed}'
+  New in {feed}: 'Novetat a {feed}'
   Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
     Summary: "No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals."
@@ -350,6 +352,9 @@ Subscriptions:
     Selected Count: '{count} seleccionat | {count} de seleccionats | {count} seleccionats'
     Select Feed: Selecciona {feed}
     Rename Feed: Canvia el nom de {feed}
+    Notify About New Items: 'Notifica sobre elements nous de {feed}'
+    Item Notifications On: 'Rebràs notificacions sobre elements nous de {feed} quan s''actualitzin els teus canals RSS'
+    Item Notifications Off: 'Ja no rebràs notificacions sobre elements nous de {feed}'
     Feed Name: Nom del canal
     Feeds Removed: S'ha eliminat 1 canal. | S'han eliminat {count} de canals. | S'han eliminat {count} canals.
     Sort By:
@@ -3574,7 +3579,7 @@ Tooltips:
     Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
   Subscription Settings:
     Pin Header While Scrolling: "Manté les pestanyes i els grups de la pàgina de Subscripcions a la part superior mentre et desplaces. Als telèfons, s'amaguen quan et desplaces cap avall."
-    Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
+    Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats també s'actualitzen: els de YouTube un rere l'altre, i els canals RSS i les altres plataformes alhora. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
     Show in New Content Feed: "La pestanya Nou i la secció Nou des de l'última visita de l'inici només mostren els tipus de contingut marcats."
     Fetch Feeds from RSS: Si s'activa, l'OpenTubeX utilitza RSS en lloc del mètode predeterminat per obtenir el canal de subscripcions. RSS és més ràpid i evita els bloqueigs d'IP, però no proporciona algunes dades, com ara la durada dels vídeos, l'estat en directe o les publicacions
     Fetch Feed on Startup: Si s'activa, l'OpenTubeX obté automàticament el canal de subscripcions en iniciar-se i en obrir una finestra nova.

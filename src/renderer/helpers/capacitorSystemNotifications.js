@@ -27,6 +27,20 @@ export function getTwitchLocalNotificationId(streamId) {
 }
 
 /**
+ * The ID of the system notification for a new item of an RSS feed on iOS,
+ * where the app announces the items itself.
+ * @param {string} url the item's link
+ */
+export function getFeedItemLocalNotificationId(url) {
+  let hash = 0x811c9dc5
+  for (const character of `feed-item:${url}`) {
+    hash ^= character.codePointAt(0)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return hash >>> 1
+}
+
+/**
  * The ID of the system notification for a reply to a watched comment, or a
  * heart or like milestone on the account's.
  * @param {'comment-reply' | 'comment-heart' | 'comment-like'} kind
@@ -66,7 +80,8 @@ async function closeReminders(dueTimes) {
 
 /**
  * The notification Android shows for a target, which announces uploads,
- * Twitch broadcasts, replies, hearts, and likes alike, or null for other news.
+ * Twitch broadcasts, replies, hearts, likes, and RSS feed items alike, or null
+ * for other news.
  * @param {{ kind: string, path: string, query?: Record<string, string> }} target
  * @returns {{ feedType: string, id: string } | null}
  */
@@ -76,6 +91,7 @@ function getAndroidNotification({ kind, path, query }) {
   if (commentId) return { feedType: kind, id: kind === 'comment-like' ? `${id}/${commentId}/${query?.likes}` : `${id}/${commentId}` }
   const twitchLogin = path === '/external-media' ? parseTwitchChannelLogin(query?.url) : null
   if (twitchLogin && query?.stream) return { feedType: 'twitch', id: getTwitchNotificationId(twitchLogin, query.stream) }
+  if (kind === 'feed-item' && query?.url) return { feedType: 'rss', id: query.url }
   return kind in UPLOAD_FEED_TYPES ? { feedType: UPLOAD_FEED_TYPES[kind], id } : null
 }
 
@@ -143,7 +159,7 @@ export async function closeCapacitorSystemNotifications(entries) {
   /** @type {Map<string, number>} */
   const reminders = new Map()
   const uploads = []
-  /** @type {number[]} replies, hearts, likes, and Twitch broadcasts that iOS announced itself */
+  /** @type {number[]} replies, hearts, likes, Twitch broadcasts, and feed items that iOS announced itself */
   const localIds = []
   for (const entry of entries) {
     const { kind, path, query, createdAt } = entry
@@ -152,6 +168,7 @@ export async function closeCapacitorSystemNotifications(entries) {
     if (kind === 'live-reminder') reminders.set(path.split('/').at(-1), createdAt)
     else if (commentId && process.env.IS_IOS) localIds.push(getCommentLocalNotificationId(kind, commentId, query?.likes))
     else if (twitchLogin && query?.stream && process.env.IS_IOS) localIds.push(getTwitchLocalNotificationId(query.stream))
+    else if (kind === 'feed-item' && query?.url && process.env.IS_IOS) localIds.push(getFeedItemLocalNotificationId(query.url))
     else {
       const notification = getAndroidNotification(entry)
       if (notification) uploads.push(notification)

@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Geabonneerde kanalen verbergen
   Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:
+  New episode from {feed}: 'Nieuwe aflevering van {feed}'
+  New in {feed}: 'Nieuw in {feed}'
   Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
     Summary: "1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd."
@@ -304,6 +306,9 @@ Subscriptions:
     Selected Count: '{count} geselecteerd | {count} geselecteerd'
     Select Feed: '{feed} selecteren'
     Rename Feed: '{feed} hernoemen'
+    Notify About New Items: 'Melden bij nieuwe items van {feed}'
+    Item Notifications On: 'Je krijgt een melding over nieuwe items van {feed} wanneer je RSS-feeds worden vernieuwd'
+    Item Notifications Off: 'Je krijgt geen meldingen meer over nieuwe items van {feed}'
     Feed Name: Feednaam
     Feeds Removed: 1 feed verwijderd. | {count} feeds verwijderd.
     Sort By:
@@ -3068,7 +3073,7 @@ Tooltips:
     Hide Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste en aanbevelingen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
   Subscription Settings:
     Pin Header While Scrolling: "Houdt de tabbladen en groepen van de pagina Abonnementen bovenaan terwijl je scrolt. Op telefoons verdwijnen ze als je omlaag scrolt."
-    Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
+    Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds ook vernieuwd: YouTube-feeds na elkaar, RSS-feeds en andere platforms tegelijk. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
     Show in New Content Feed: "Het tabblad Nieuw en het onderdeel Nieuw sinds je laatste bezoek op de startpagina tonen alleen de aangevinkte soorten inhoud."
     Fetch Feed on Startup: Als dit is ingeschakeld, haalt OpenTubeX je abonnementsfeed automatisch op bij het opstarten en wanneer een nieuw venster wordt geopend.
     Show New Content Feed: Toont een tabblad Nieuw met items uit de abonnementsfeed die bij de vorige ophaalactie nog niet aanwezig waren.

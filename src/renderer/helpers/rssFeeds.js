@@ -16,11 +16,13 @@ import { parsePodcastDuration } from './podcasts.js'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
+import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 
 /**
- * @typedef {{ url: string, title: string, avatar?: string }} RssFeed
+ * @typedef {{ url: string, title: string, avatar?: string, notifications?: boolean }} RssFeed
+ * `notifications` announces the feed's new items, off when missing
  * @typedef {{
  *   id: string,
  *   url: string,
@@ -662,6 +664,49 @@ function reconcileNewItems(feedUrl, items, previousItems) {
 }
 
 /**
+ * @typedef {{ feed: RssFeed, item: RssFeedItem, key: string }} RssFeedAnnouncement
+ */
+
+/**
+ * The new items of a freshly loaded feed to announce, if the user turned on
+ * its notifications. Runs before the load updates the seen history.
+ * @param {string} feedUrl
+ * @param {RssFeedItem[]} items the loaded items, after `reconcileNewItems`
+ * @param {RssFeedItem[]} previousItems the cached items of the same feed
+ * @returns {RssFeedAnnouncement[]}
+ */
+function getAnnouncements(feedUrl, items, previousItems) {
+  if (!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) || store.getters.getNotificationMode === 'off') return []
+  // The current feeds, as the bell can change during a refresh
+  /** @type {RssFeed | undefined} */
+  const feed = store.getters.getFollowedRssFeeds.find(followed => followed.url === feedUrl)
+  if (feed?.notifications !== true) return []
+  const marks = loadRssFeedSeenMarks()
+  return findAnnouncedRssFeedItems(items, previousItems, seenHistory.get(feedUrl), item => marks.get(getRssFeedItemKey(item)) !== undefined)
+    .map(item => ({ feed, item, key: getRssFeedItemKey(item) }))
+}
+
+/**
+ * Announces new items without holding up the refresh, but keeps a hidden
+ * Android app running until they are announced.
+ * @param {RssFeedAnnouncement[]} announcements
+ */
+function announce(announcements) {
+  if (announcements.length === 0) return
+  const releaseBackgroundHold = holdAndroidBackgroundWork()
+  import('./rssFeedNotifications.js')
+    .then(({ announceRssFeedItems }) => announceRssFeedItems(announcements))
+    .then((announced) => {
+      // Items seen, also through a sync, while their news was on its way
+      const marks = loadRssFeedSeenMarks()
+      const seenUrls = announced.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url)
+      markNotificationsRead(seenUrls, seenUrls)
+    })
+    .catch(error => console.error('Failed to announce new RSS feed items', error))
+    .finally(releaseBackgroundHold)
+}
+
+/**
  * @param {RssFeedItem[]} items
  */
 export function markRssFeedItemsAsSeen(items) {
@@ -693,10 +738,48 @@ function setRssFeedItemsSeen(items, seen) {
   setRssFeedItems(applySeenMarks(rssFeedItems.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
+/**
+ * Seeing items sees their news.
+ * @param {string[]} urls the items' links
+ * @param {string[]} announcedUrls the links of those this device announced
+ */
+function markNotificationsRead(urls, announcedUrls = []) {
+  if (urls.length === 0 || !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
+  import('./notificationHistory.js')
+    .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(urls))
+    .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && announcedUrls.length > 0) {
+    // Android adds the notifications of a hidden app to the history once it
+    // shows again, which then reads those that were seen meanwhile
+    Promise.all([import('./capacitorNotificationHistory.js'), import('../../notificationHistory')])
+      .then(([{ capacitorNotificationHistory }, { getFeedItemNotificationTarget }]) => {
+        capacitorNotificationHistory.markTargetsRead(announcedUrls.flatMap(url => getFeedItemNotificationTarget(url) ?? []))
+      })
+      .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
+  }
+}
+
 // Marks also change in other windows and with syncs
 store.watch((_, getters) => getters.getRssFeedSeenItems, () => {
   const items = applySeenMarks(rssFeedItems.value, loadRssFeedSeenMarks())
   if (items !== rssFeedItems.value) setRssFeedItems(items)
+})
+
+// Seeing items sees their news, also when a device without it saw them, and
+// after they left their feed. Marks from this window, other windows, and syncs
+// all arrive as changes.
+store.subscribe(({ type, payload }) => {
+  if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems' ||
+    !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
+  // By the marks that win, as an older change can arrive after a newer one
+  const marks = loadRssFeedSeenMarks()
+  const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).map(({ key }) => key).filter(key => marks.get(key) === true))
+  if (seen.size === 0) return
+  const announcedUrls = readAnnouncedRssFeedItems().filter(({ key }) => seen.has(key)).map(({ url }) => url)
+  markNotificationsRead([...new Set([
+    ...rssFeedItems.value.filter(item => seen.has(getRssFeedItemKey(item))).map(item => item.url),
+    ...announcedUrls
+  ])], announcedUrls)
 })
 
 /**
@@ -797,6 +880,7 @@ export async function addLoadedRssFeed(feed, result) {
   await rssFeedCacheLoaded
   const previousItems = rssFeedItems.value.filter(item => item.feedUrl === feed.url)
   const items = reconcileNewItems(feed.url, result.items, previousItems)
+  const announcements = getAnnouncements(feed.url, items, previousItems)
   setRssFeedItems([...rssFeedItems.value.filter(item => item.feedUrl !== feed.url), ...items].sort(compareFeedItems))
   const history = new Map(seenHistory)
   recordSeenHistory(history, feed.url, items, previousItems)
@@ -805,6 +889,7 @@ export async function addLoadedRssFeed(feed, result) {
   loadedDuringRefresh.add(feed.url)
   setRssFeedErrors(rssFeedErrors.value.filter(url => url !== feed.url))
   await saved
+  announce(announcements)
 }
 
 /**
@@ -892,6 +977,9 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
         ? [[fetchedFeeds[index].url, reconcileNewItems(fetchedFeeds[index].url, result.value.items, previousItems.filter(item => item.feedUrl === fetchedFeeds[index].url))]]
         : []
     )))
+    const announcements = [...refreshedItems].flatMap(([url, items]) => (
+      getAnnouncements(url, items, previousItems.filter(item => item.feedUrl === url))
+    ))
     setRssFeedItems([
       ...rssFeedItems.value.filter(item => cachedFeedUrls.has(item.feedUrl) || loadedUrls.has(item.feedUrl) || failedUrls.has(item.feedUrl)),
       ...[...refreshedItems.values()].flat()
@@ -920,6 +1008,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     }))
     // A hidden Android app keeps running until the items are written
     await saved
+    announce(announcements)
   } finally {
     releaseBackgroundHold()
     finish()

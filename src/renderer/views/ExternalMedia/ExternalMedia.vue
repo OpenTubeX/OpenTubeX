@@ -634,7 +634,7 @@ import WatchChannelSettingsButton from '../../components/WatchChannelSettingsBut
 import { getTwitchChatTarget } from './twitchChat'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
-import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
+import { markFeedItemNotificationsRead, markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
 import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchFollows'
 import { appFetch } from '../../helpers/rssHub'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
@@ -665,7 +665,7 @@ import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -1714,18 +1714,34 @@ function handleCompanionAudioEnded() {
 }
 
 /**
- * Marks the live stream's notification seen once the user can see the stream,
- * except in incognito tabs, which leave no trace.
+ * Marks the live stream's or the RSS feed item's notification seen once the
+ * user can see the media, except in incognito tabs, which leave no trace.
  */
-function markLiveNotificationsRead() {
+function markMediaNotificationsRead() {
   // Like on the watch page, a background tab's brief autoplay attempt is not watching.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
-  const login = source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
-  if (login && !isIncognitoTab.value) markTwitchLiveNotificationsRead(login)
+  if (isIncognitoTab.value || !source.value) return
+  const login = source.value.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
+  if (login) markTwitchLiveNotificationsRead(login)
+  // An RSS item can link to a live stream too
+  if (mediaUrl.value) markFeedItemNotificationsRead([mediaUrl.value])
 }
 
 // Opening the stream shows it, even before it plays.
-watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
+watch(() => [source.value, isTabPresented?.value], () => markMediaNotificationsRead())
+
+// Like on the watch page, opening an RSS feed item marks it as seen in its
+// feed however it was opened, such as from its notification, even before it plays.
+watch(mediaUrl, (url) => {
+  if (!url || isIncognitoTab.value) return
+  Promise.resolve(rssFeedCacheLoaded).then(() => {
+    if (mediaUrl.value !== url || isIncognitoTab.value) return
+    // Feeds save their addresses normalized, while typed and shared links keep their spelling
+    const href = normalizeHttpUrl(url)
+    const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
+    if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
+  }, error => console.error('Failed to read the RSS feed items', error))
+}, { immediate: true })
 
 /**
  * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
@@ -1747,7 +1763,7 @@ function handlePlay() {
   mediaStarted = true
   store.commit('markWellbeingPlay', Date.now())
   // Also when it plays on in the mini player. Each play catches news that arrived since opening.
-  markLiveNotificationsRead()
+  markMediaNotificationsRead()
   playCompanionAudio()
 }
 

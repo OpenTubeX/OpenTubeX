@@ -235,7 +235,7 @@ test.describe('with followed feeds', () => {
 
     const section = await goToSettingsSection(page, 'subscriptions')
     await expect(section.getByRole('heading', { name: 'Subscription', exact: true })).toBeVisible()
-    await expect(section.getByRole('heading', { name: 'RSS feeds' })).toBeVisible()
+    await expect(section.getByRole('heading', { name: 'RSS feeds', exact: true })).toBeVisible()
 
     const manager = await openFeedManager(page)
     await expect(manager.getByRole('link', { name: 'RSSHub', exact: true }))
@@ -1468,6 +1468,78 @@ test.describe('with new items', () => {
       await page.evaluate(feed => window.$store.dispatch('updateFollowedRssFeeds', [feed]), RSS_FEED)
       await expect(filter).toHaveCount(0)
       await expect(titles).toHaveText(['Brand new VOD', 'Second new VOD', 'Newest VOD', 'Older VOD'])
+    })
+  })
+
+  test.describe('with notifications for the feed', () => {
+    test.use({
+      seed: {
+        settings: {
+          fetchSubscriptionsAutomatically: false,
+          enableRssFeeds: true,
+          followedRssFeeds: [{ ...RSS_FEED, notifications: true }],
+          showNewSubscriptionFeedIndicators: true,
+          notificationMode: 'both'
+        }
+      }
+    })
+
+    test('announces the items that later refreshes find once, and seeing them reads the news', async ({ page }) => {
+      // By title, as both arrive at almost the same time
+      const history = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .map(({ kind, title, body, query, read }) => ({ kind, title, body, url: query?.url, read }))
+        .sort((a, b) => a.body.localeCompare(b.body)))
+      const entry = (body, url) => ({ kind: 'feed-item', title: "New in Streamer's Twitch videos", body, url, read: false })
+      // The first load announces nothing, the refresh the two items it found
+      await loadNewItems(page)
+      await expect.poll(history).toEqual([
+        entry('Brand new VOD', 'https://www.twitch.tv/videos/4'),
+        entry('Second new VOD', 'https://www.twitch.tv/videos/5')
+      ])
+
+      // Another refresh doesn't announce them again
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+      await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toHaveCount(0)
+      expect(await history()).toHaveLength(2)
+
+      // Marking an item as seen reads its news
+      const panel = page.locator('#subscriptionsPanel')
+      await panel.locator('.ft-list-item', { hasText: 'Second new VOD' }).locator('.title').click({ button: 'right' })
+      await page.locator('.contextMenu').getByRole('menuitem', { name: 'Mark As Seen' }).click()
+      await expect.poll(async () => (await history()).filter(({ read }) => !read).map(({ body }) => body)).toEqual(['Brand new VOD'])
+
+      // and the news opens the item in a new tab
+      await page.getByRole('button', { name: 'Notifications (1 unread)', exact: true }).click()
+      await page.locator('.notificationCenterDropdown').getByRole('link', { name: /Brand new VOD/ }).click()
+      await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.query.url)).toBe('https://www.twitch.tv/videos/4')
+      await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.path)).toBe('/external-media')
+      await expect.poll(async () => (await history()).every(({ read }) => read)).toBe(true)
+
+      // Opening it also sees the item in its feed, like opening a video does
+      await page.evaluate(() => window.$router.push('/subscriptions'))
+      const openedItem = panel.locator('.ft-list-item', { hasText: 'Brand new VOD' })
+      await expect(openedItem.first()).toBeAttached()
+      await expect(openedItem.locator('.newContentDot')).toHaveCount(0)
+    })
+
+    test('items seen on another device read their news', async ({ page }) => {
+      const unread = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .filter(({ read }) => !read).map(({ body }) => body).sort())
+      await loadNewItems(page)
+      await expect.poll(unread).toEqual(['Brand new VOD', 'Second new VOD'])
+
+      // As a sync merges the marks of a device without the notification
+      const merge = key => page.evaluate(key => window.$store.dispatch('mergeRssFeedSeenItems', [{ key, seenAt: Date.now() }]), key)
+      await merge(`${RSS_URL}\nvod-5`)
+      await expect(page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Second new VOD' }).locator('.newContentDot')).toHaveCount(0)
+      await expect.poll(unread).toEqual(['Brand new VOD'])
+
+      // also once the item left its feed
+      await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: rssFeed }))
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+      await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+      await merge(`${RSS_URL}\nvod-4`)
+      await expect.poll(unread).toEqual([])
     })
   })
 })

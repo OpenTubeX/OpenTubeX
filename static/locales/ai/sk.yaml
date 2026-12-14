@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Skryť odoberané kanály
   Hide subscribed channels description: Skryje videá z kanálov, ktoré odoberáte, aby nové kanály dostali viac priestoru.
 Subscriptions:
+  New episode from {feed}: 'Nová epizóda z {feed}'
+  New in {feed}: 'Novinka v {feed}'
   Refresh Cancel Failed: "Obnovenie sa nepodarilo zrušiť. Skúste to znova."
   Channel Errors:
     Summary: "1 kanál sa nepodarilo obnoviť. | {count} kanály sa nepodarilo obnoviť. | {count} kanálov sa nepodarilo obnoviť."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} vybraný | {count} vybrané | {count} vybraných'
     Select Feed: Vybrať {feed}
     Rename Feed: Premenovať {feed}
+    Notify About New Items: 'Upozorňovať na nové položky z {feed}'
+    Item Notifications On: 'Budete upozornení na nové položky z {feed}, keď sa vaše RSS kanály obnovia'
+    Item Notifications Off: 'Už nebudete upozorňovaní na nové položky z {feed}'
     Feed Name: Názov kanála
     Feeds Removed: Odstránil sa 1 kanál. | Odstránili sa {count} kanály. | Odstránilo sa {count} kanálov.
     Sort By:
@@ -3000,7 +3005,7 @@ Tooltips:
     Hide Videos: Videá, ktoré skryjete z ich ponuky, sa nezobrazujú vo výsledkoch vyhľadávania, trendoch, najpopulárnejších ani odporúčaniach. História, vaše playlisty a stránky kanálov ich zobrazujú aj naďalej.
   Subscription Settings:
     Pin Header While Scrolling: "Pri posúvaní drží karty a skupiny stránky Odbery hore. Na telefónoch sa pri posúvaní nadol skryjú."
-    Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, ostatné zaškrtnuté kanály sa obnovia hneď po ňom. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."
+    Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, obnovia sa aj ostatné zaškrtnuté kanály: kanály YouTube jeden po druhom, kanály RSS a ostatné platformy súčasne. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."
     Show in New Content Feed: "Karta Nové a sekcia Nové od poslednej návštevy na domovskej stránke zobrazujú len začiarknuté typy obsahu."
     Fetch Feed on Startup: Po zapnutí OpenTubeX automaticky načíta kanál odberov pri spustení a otvorení nového okna.
     Show New Content Feed: Zobrazí kartu Nové s položkami kanála odberov, ktoré pri predchádzajúcom načítaní neboli prítomné.

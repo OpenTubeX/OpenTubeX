@@ -1,4 +1,4 @@
-import { abortUnmockedRequest, test, expect, goTo, sel } from '../../helpers/app.mjs'
+import { abortUnmockedRequest, test, expect, goTo, openNewWindowFromTabBar, sel, waitForAppReady } from '../../helpers/app.mjs'
 import { largeSubscriptionsSeed } from '../../performance/subscriptions.mjs'
 
 const HOUR = 3_600_000
@@ -312,6 +312,66 @@ test.describe('subscription refresh with many tabs', () => {
     await page.getByRole('button', { name: 'Cancel refresh' }).click()
     await expect(page.getByRole('button', { name: 'Cancel refresh' })).toHaveCount(0)
     await expect(page.getByText('Fresh video 0', { exact: true })).toBeVisible()
+  })
+})
+
+test.describe('with RSS feeds refreshed together with the videos', () => {
+  const RSS_URL = 'https://rss.example.test/feed.xml'
+  const RSS_BODY = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Example feed</title>
+  <item><title>Example item</title><link>https://rss.example.test/item</link><guid>item</guid></item>
+</channel></rss>`
+
+  test.use({
+    seed: {
+      settings: {
+        ...commonSettings,
+        enableRssFeeds: true,
+        followedRssFeeds: [{ url: RSS_URL, title: 'Example feed' }],
+        subscriptionFeedsRefreshedTogether: ['videos', 'feeds']
+      },
+      profiles: [profileWith(1)],
+      subscriptionCache: [cachedChannel(0)]
+    }
+  })
+
+  test('canceling on the RSS tab also stops the refresh of the videos it started', async ({ page }) => {
+    await routeFeeds(page, () => 60_000)
+    await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: RSS_BODY }))
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+    await expect(page.locator('#subscriptionsPanel').getByText('Example item')).toBeVisible()
+
+    await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+    // The RSS feed refreshes at once, while the videos still load
+    const videosRefreshing = page.locator('[data-subscription-feed-tab="videos"] .tabLoadingIndicator')
+    await expect(videosRefreshing).toBeVisible()
+    await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toHaveCount(0)
+    const cancelRefresh = page.getByRole('button', { name: 'Cancel refresh', exact: true })
+    await cancelRefresh.click()
+    await expect(videosRefreshing).toHaveCount(0)
+    await expect(cancelRefresh).toHaveCount(0)
+    expect(await page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(false)
+  })
+
+  test('canceling the RSS refresh in another window also stops the videos refresh started with it', async ({ app, page }) => {
+    await routeFeeds(page, () => 60_000)
+    // Holds the refresh after the first load, so that the other window can cancel it
+    let rssLoads = 0
+    await page.route(RSS_URL, route => rssLoads++ === 0 ? route.fulfill({ contentType: 'application/rss+xml', body: RSS_BODY }) : undefined)
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+    await expect(page.locator('#subscriptionsPanel').getByText('Example item')).toBeVisible()
+    await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+    await expect(page.locator('[data-subscription-feed-tab="videos"] .tabLoadingIndicator')).toBeVisible()
+
+    const otherWindow = await openNewWindowFromTabBar(app, page)
+    await waitForAppReady(otherWindow)
+    await goTo(otherWindow, 'subscriptions')
+    await otherWindow.locator('[data-rss-feeds-tab]').click()
+    await otherWindow.getByRole('button', { name: 'Cancel refresh', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(false)
+    await expect(page.getByRole('button', { name: 'Cancel refresh', exact: true })).toHaveCount(0)
   })
 })
 

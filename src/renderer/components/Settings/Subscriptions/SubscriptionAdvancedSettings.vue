@@ -136,7 +136,7 @@
         :title="$t('Settings.Subscription Settings.Refresh These Feeds Together')"
         :tooltip="$t('Tooltips.Subscription Settings.Refresh These Feeds Together')"
         :labels="feedNames"
-        :values="SUBSCRIPTION_FEED_CATEGORIES"
+        :values="feedValues"
         :disabled-values="hiddenFeeds"
         setting-key="subscriptionFeedsRefreshedTogether"
       />
@@ -159,6 +159,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 
 import store from '../../../store/index'
 import { SUBSCRIPTION_FEED_CATEGORIES, getHiddenSubscriptionFeeds } from '../../../helpers/newSubscriptionFeed'
+import { OTHER_FEEDS_REFRESHED_TOGETHER, getUnavailableOtherFeeds } from '../../../helpers/feedsRefreshedTogether'
 import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
 import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelSaved } from '../../../helpers/channelIndex'
 import { indexedSubscriptionIds } from '../../../helpers/channelIndexCrawler'
@@ -307,8 +308,16 @@ function hideSettingsWindow() {
   store.dispatch('hideSettingsWindow')
 }
 
-const feedNames = computed(() => [t('Global.Videos'), t('Global.Shorts'), t('Global.Live'), t('Global.Posts')])
-const hiddenFeeds = computed(() => getHiddenSubscriptionFeeds(store.getters))
+const feedValues = [...SUBSCRIPTION_FEED_CATEGORIES, ...OTHER_FEEDS_REFRESHED_TOGETHER]
+const feedNames = computed(() => [
+  t('Global.Videos'),
+  t('Global.Shorts'),
+  t('Global.Live'),
+  t('Global.Posts'),
+  ...OTHER_FEEDS_REFRESHED_TOGETHER.map(feed => feed === 'platforms' ? t('Subscriptions.Platforms.Tab') : t('Subscriptions.RSS Feeds.Tab'))
+])
+// Like hidden feeds, RSS and platform feeds without followed feeds or channels, or turned off, don't refresh
+const hiddenFeeds = computed(() => [...getHiddenSubscriptionFeeds(store.getters), ...getUnavailableOtherFeeds()])
 
 const subscriptionFeedsRefreshedTogether = computed({
   get: () => store.getters.getSubscriptionFeedsRefreshedTogether,

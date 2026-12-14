@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Kuzhat ar chadennoù koumanantet
   Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
+  New episode from {feed}: 'Pennad nevez eus {feed}'
+  New in {feed}: 'Nevez e {feed}'
   Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
     Summary: "N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} a chadennoù. | N'eus ket bet gallet adkargañ {count} chadenn."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet'
     Select Feed: Diuzañ {feed}
     Rename Feed: Adenvel {feed}
+    Notify About New Items: 'Kemenn diwar-benn elfennoù nevez eus {feed}'
+    Item Notifications On: 'Kemennet e voc''h diwar-benn elfennoù nevez eus {feed} pa vez freskaet ho lanvoù RSS'
+    Item Notifications Off: 'Ne vo ket kemennet ac''hanoc''h ken diwar-benn elfennoù nevez eus {feed}'
     Feed Name: Anv al lanv
     Feeds Removed: '{count} lanv dilamet. | {count} lanv dilamet. | {count} lanv dilamet. | {count} a lanvoù dilamet. | {count} lanv dilamet.'
     Sort By:
@@ -3011,7 +3016,7 @@ Tooltips:
     Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
   Subscription Settings:
     Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
-    Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
+    Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all ivez: gwazhioù YouTube an eil war-lerc'h egile, ar gwazhioù RSS hag ar savelennoù all war un dro. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
     Show in New Content Feed: "An ivinell Nevez hag ar rann Nevez abaoe ar weladenn ziwezhañ war an degemer a ziskouez nemet ar seurtoù danvez merket."
     Fetch Feed on Startup: "Pa vez gweredekaet e adtap OpenTubeX gwazh ho koumanantoù ent emgefreek el loc'hañ ha pa vez digoret ur prenestr nevez."
     Show New Content Feed: "Diskouez un ivinell Nevez gant elfennoù eus gwazh ar c'houmanantoù na oant ket aze en adtapout kent."

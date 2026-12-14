@@ -4,6 +4,7 @@ import { rm } from 'node:fs/promises'
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 import { fetchTwitchChannels, getTwitchLiveNotificationTarget, takeNewTwitchStreams } from '../twitchFollows.js'
+import { isWithinQuietHours } from '../newUploadNotifications.js'
 
 const CHECK_INTERVAL_MS = 3 * 60_000
 /** Windows configure the checks one after another when they open */
@@ -13,7 +14,12 @@ const LOGIN_PATTERN = /^[a-z0-9_]{1,25}$/
 const MAX_CHANNELS = 2000
 
 /**
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string }} TwitchLiveConfiguration
+ * @typedef {{
+ *   enabled: boolean,
+ *   channels: { id: string, login: string, name: string }[],
+ *   title: string,
+ *   quietHours?: { start: number, end: number }
+ * }} TwitchLiveConfiguration `quietHours` silences the notifications, in minutes of the day
  * @typedef {import('../twitchFollows.js').TwitchFeedItem} TwitchFeedItem
  */
 
@@ -31,7 +37,11 @@ export function normalizeTwitchLiveConfiguration(value) {
       ))
     : []
   const title = typeof value?.title === 'string' && value.title.includes('{channel}') ? value.title.slice(0, 200) : '{channel}'
-  return { enabled: value?.enabled === true && channels.length > 0, channels, title }
+  const isMinute = (/** @type {unknown} */ minute) => Number.isInteger(minute) && Number(minute) >= 0 && Number(minute) < 24 * 60
+  const quietHours = isMinute(value?.quietHours?.start) && isMinute(value?.quietHours?.end)
+    ? { start: value.quietHours.start, end: value.quietHours.end }
+    : null
+  return { enabled: value?.enabled === true && channels.length > 0, channels, title, ...(quietHours ? { quietHours } : {}) }
 }
 
 /**
@@ -49,7 +59,7 @@ function hasKnownStreams(value) {
  * @param {{
  *   file: string,
  *   fetch: (url: string, options: RequestInit) => Promise<Response>,
- *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, target: import('../notificationHistory.js').NotificationHistoryTarget }) => Promise<unknown> | unknown,
+ *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget }) => Promise<unknown> | unknown,
  *   onLive?: (live: TwitchFeedItem[]) => void,
  *   intervalMs?: number,
  *   configureDelayMs?: number,
@@ -132,6 +142,7 @@ export function createTwitchLiveNotifier({
             body: stream.title,
             url: target.query.url,
             ...(stream.thumbnail ? { thumbnail: stream.thumbnail } : {}),
+            silent: isWithinQuietHours(current.quietHours),
             target
           })
         } catch (error) {

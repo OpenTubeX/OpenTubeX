@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
+  New episode from {feed}: '{feed} の新しいエピソード'
+  New in {feed}: '{feed} の新着'
   Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} 件を選択中'
     Select Feed: '{feed} を選択'
     Rename Feed: '{feed} の名前を変更'
+    Notify About New Items: '{feed} の新しいアイテムを通知'
+    Item Notifications On: 'RSS フィードの更新時に {feed} の新しいアイテムが通知されます'
+    Item Notifications Off: '{feed} の新しいアイテムは通知されなくなります'
     Feed Name: フィード名
     Feeds Removed: '{count} 件のフィードを削除しました。'
     Sort By:
@@ -3000,7 +3005,7 @@ Tooltips:
     Hide Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
   Subscription Settings:
     Pin Header While Scrolling: "スクロール中も、登録チャンネルページのタブとグループを上部に表示したままにします。スマートフォンでは、下にスクロールすると隠れます。"
-    Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードもその直後に更新されます。自動更新は引き続き各フィードの間隔に従います。"
+    Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードも更新されます。YouTube のフィードは順番に、RSS フィードと他のプラットフォームは同時に更新されます。自動更新は引き続き各フィードの間隔に従います。"
     Show in New Content Feed: "新着タブとホームの「前回の訪問以降の新着」セクションには、チェックした種類のコンテンツだけが表示されます。"
     Fetch Feed on Startup: 有効にすると、OpenTubeXの起動時と新しいウィンドウを開いたときに登録チャンネルのフィードを自動取得します。
     Show New Content Feed: 前回の取得時にはなかった登録チャンネルのフィード項目を「新着」タブに表示します。

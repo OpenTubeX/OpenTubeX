@@ -221,6 +221,8 @@ Home Page:
   Hide subscribed channels: Skjul abonnerede kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler, du abonnerer på, så nye kanaler får mere plads.
 Subscriptions:
+  New episode from {feed}: 'Nyt afsnit fra {feed}'
+  New in {feed}: 'Nyt i {feed}'
   Refresh Cancel Failed: "Opdateringen kunne ikke annulleres. Prøv igen."
   Channel Errors:
     Summary: "1 kanal kunne ikke opdateres. | {count} kanaler kunne ikke opdateres."
@@ -306,6 +308,9 @@ Subscriptions:
     Selected Count: '{count} valgt | {count} valgt'
     Select Feed: Vælg {feed}
     Rename Feed: Omdøb {feed}
+    Notify About New Items: 'Giv besked om nye elementer fra {feed}'
+    Item Notifications On: 'Du får besked om nye elementer fra {feed}, når dine RSS-feeds opdateres'
+    Item Notifications Off: 'Du får ikke længere besked om nye elementer fra {feed}'
     Feed Name: Feednavn
     Feeds Removed: 1 feed fjernet. | {count} feeds fjernet.
     Sort By:
@@ -3090,7 +3095,7 @@ Tooltips:
     Hide Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære og anbefalinger. Historik, dine playlister og kanalsider viser dem stadig.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanerne og grupperne på siden Abonnementer øverst, mens du ruller. På telefoner skjules de, når du ruller ned."
-    Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
+    Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds også: YouTube-feeds et ad gangen, RSS-feeds og andre platforme samtidig. Automatiske opdateringer følger stadig hvert feeds eget interval."
     Show in New Content Feed: "Fanen Nyt og sektionen Nyt siden sidste besøg på startsiden viser kun de markerede indholdstyper."
     Fetch Feed on Startup: Når funktionen er slået til, henter OpenTubeX automatisk dit abonnementsfeed ved opstart, og når et nyt vindue åbnes.
     Show New Content Feed: Viser fanen Ny med elementer fra abonnementsfeedet, som ikke var til stede ved den forrige hentning.

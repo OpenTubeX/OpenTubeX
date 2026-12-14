@@ -442,7 +442,6 @@ import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   activeRssFeedFilter,
-  cancelRssFeedsRefresh,
   getRssFeedsAutoRefreshInterval,
   markRssFeedItemsAsSeen,
   openRssFeedManager,
@@ -454,8 +453,13 @@ import {
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import {
+  cancelFeedRefreshes,
+  feedRefreshesTogether,
+  refreshFeedTogether,
+  refreshSubscriptionFeedTogether
+} from '../../helpers/feedsRefreshedTogether'
+import {
   activePlatformFeedFilter,
-  cancelPlatformFeedRefresh,
   followedPlatforms,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
@@ -575,21 +579,21 @@ function handleFeedContextMenu(event) {
   // RSS feeds and other platforms refresh separately, and refreshing all feeds refreshes them too
   const newFeedHasRss = feedTab === 'all' && enableRssFeeds.value && followedRssFeeds.value.length > 0
   const newFeedHasPlatforms = feedTab === 'all' && followedChannels.value.length > 0
-  const cancelsRss = (feedTab === 'feeds' || newFeedHasRss) && rssFeedsRefreshing.value
-  const cancelsPlatforms = (feedTab === 'platforms' || newFeedHasPlatforms) && platformFeedRefreshing.value
-  const cancelsSubscriptions = feedTab !== 'feeds' && feedTab !== 'platforms' && subscriptionFeedRefreshInProgress.value
-  const cancels = cancelsRss || cancelsPlatforms || cancelsSubscriptions
+  /** @type {import('../../helpers/feedsRefreshedTogether').FeedRefreshedTogether[]} */
+  const canceledFeeds = [
+    ...((feedTab === 'feeds' || newFeedHasRss) && rssFeedsRefreshing.value ? ['feeds'] : []),
+    ...((feedTab === 'platforms' || newFeedHasPlatforms) && platformFeedRefreshing.value ? ['platforms'] : []),
+    ...(feedTab !== 'feeds' && feedTab !== 'platforms' && subscriptionFeedRefreshInProgress.value ? ['subscriptions'] : [])
+  ]
+  // The tab's feed may have finished while the others it refreshed together run
+  const tabFeed = feedTab === 'feeds' || feedTab === 'platforms' ? feedTab : feedTab === 'all' ? null : 'subscriptions'
+  if (tabFeed && canceledFeeds.length === 0 && feedRefreshesTogether.value.has(tabFeed)) canceledFeeds.push(tabFeed)
+  const cancels = canceledFeeds.length > 0
   const actions = [{
     label: cancels ? t('Context Menu.Cancel Refresh') : reloadLabels[feedTab],
     icon: cancels ? ['fas', 'xmark'] : ['fas', 'arrows-rotate'],
     run: cancels
-      ? () => {
-          if (cancelsRss) cancelRssFeedsRefresh()
-          if (cancelsPlatforms) cancelPlatformFeedRefresh()
-          if (cancelsSubscriptions) {
-            cancelSubscriptionRefresh()
-          }
-        }
+      ? () => cancelFeedRefreshes(canceledFeeds, cancelSubscriptionRefresh)
       : () => handleFeedReloadRequest({ tabId, feedTab })
   }]
   if (tab.dataset.hasNewContent === 'true' && (tab.dataset.newFeedTab || feedTab === 'feeds' || feedTab === 'platforms')) {
@@ -817,8 +821,25 @@ const currentTabRefreshing = computed(() => {
   return refreshingFeedTab.value !== null && refreshingFeedTab.value === currentFeedTab
 })
 
-// Includes the RSS refresh where the current tab shows its items
+/**
+ * The feeds whose refreshes the current tab shows.
+ * @type {import('vue').ComputedRef<import('../../helpers/feedsRefreshedTogether').FeedRefreshedTogether[]>}
+ */
+const currentTabFeeds = computed(() => {
+  if (currentTab.value === 'feeds' || currentTab.value === 'platforms') return [currentTab.value]
+  return [
+    'subscriptions',
+    ...(currentNewFeedRssTab.value || newFeedRefreshesRssFeeds.value ? ['feeds'] : []),
+    ...(currentPlatformsView.value || newFeedRefreshesPlatforms.value ? ['platforms'] : [])
+  ]
+})
+
+// Includes the RSS refresh where the current tab shows its items, and the
+// refreshes the current tab's feeds started together with them
 const currentTabRefreshInProgress = computed(() => {
+  if (currentTabFeeds.value.some(feed => feedRefreshesTogether.value.has(feed))) {
+    return true
+  }
   if (currentTab.value === 'platforms') {
     return platformFeedRefreshing.value
   }
@@ -1618,16 +1639,7 @@ watchEffect(() => {
 })
 
 function cancelRefresh() {
-  const rssTab = currentTab.value === 'feeds' || currentNewFeedRssTab.value
-  if (rssTab || newFeedRefreshesRssFeeds.value) {
-    cancelRssFeedsRefresh()
-  }
-  if (currentPlatformsView.value || newFeedRefreshesPlatforms.value) {
-    cancelPlatformFeedRefresh()
-  }
-  if (currentTab.value !== 'feeds' && currentTab.value !== 'platforms') {
-    cancelSubscriptionRefresh()
-  }
+  cancelFeedRefreshes(currentTabFeeds.value, cancelSubscriptionRefresh)
 }
 
 /** The refresh may be owned by another window, so it is canceled everywhere. */
@@ -1646,11 +1658,11 @@ function cancelSubscriptionRefresh() {
  */
 async function handleFeedReloadRequest(payload) {
   if (payload?.tabId === tabId && payload.feedTab === 'feeds') {
-    refreshRssFeeds(followedRssFeeds.value)
+    refreshFeedTogether('feeds', () => refreshRssFeeds(followedRssFeeds.value))
     return
   }
   if (payload?.tabId === tabId && payload.feedTab === 'platforms') {
-    refreshPlatformFeed()
+    refreshFeedTogether('platforms', refreshPlatformFeed)
     return
   }
   if (payload?.tabId !== tabId || subscriptionFeedRefreshInProgress.value) {
@@ -1671,8 +1683,7 @@ async function handleFeedReloadRequest(payload) {
     return
   }
 
-  const { refreshSubscriptionFeed } = await import('../../helpers/subscriptionFeedRefresh')
-  await refreshSubscriptionFeed(payload.feedTab, { t })
+  await refreshSubscriptionFeedTogether(payload.feedTab, { t })
 }
 
 // ===== Single row header =====

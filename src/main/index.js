@@ -92,7 +92,7 @@ import { createUploadNotifier } from './uploadNotifications'
 import { createNotificationHistory, createNotifier, createSystemNotificationLinks } from './notificationHistory'
 import { loadNotificationImage, setNotificationImagesAllowed } from './notificationImage'
 import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
-import { getDownloadTarget, getLiveReminderTarget, isNotificationAboutRoute, parseRecordedNotification } from '../notificationHistory'
+import { getDownloadTarget, getFeedItemNotificationTarget, getLiveReminderTarget, isNotificationAboutRoute, parseRecordedNotification } from '../notificationHistory'
 import { getCommentNotificationTarget, getCommentWebUrl } from '../commentReplyTracking'
 import { supportsNativeNotifications } from './nativeNotifications'
 import { getTrayMenuIcon } from './trayMenuIcons'
@@ -886,6 +886,19 @@ function runApp() {
       body: notification.body.slice(0, 500),
       thumbnail: typeof notification.thumbnail === 'string' ? notification.thumbnail : undefined,
       url: getCommentWebUrl(notification.videoId, notification.commentId),
+      target
+    })
+  })
+  handleTrusted(IpcChannels.NOTIFICATION_FEED_ITEM, (_event, notification) => {
+    const target = getFeedItemNotificationTarget(notification?.url)
+    if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
+    return showUrlNotification({
+      title: notification.title.slice(0, 200),
+      body: notification.body.slice(0, 500),
+      thumbnail: typeof notification.thumbnail === 'string' ? notification.thumbnail : undefined,
+      silent: notification.silent === true,
+      // Opens the item's media page, like the feed, as its link can lead anywhere
+      url: createAppRouteUrl(ROOT_APP_URL, target.path, target.query),
       target
     })
   })

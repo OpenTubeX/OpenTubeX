@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
   Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
+  New episode from {feed}: 'Pennod newydd gan {feed}'
+  New in {feed}: 'Newydd yn {feed}'
   Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} wedi''u dewis | {count} wedi''i ddewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis'
     Select Feed: Dewis {feed}
     Rename Feed: Ailenwi {feed}
+    Notify About New Items: 'Hysbysu am eitemau newydd gan {feed}'
+    Item Notifications On: 'Byddwch yn cael eich hysbysu am eitemau newydd gan {feed} pan fydd eich ffrydiau RSS yn adnewyddu'
+    Item Notifications Off: 'Ni fyddwch yn cael eich hysbysu am eitemau newydd gan {feed} mwyach'
     Feed Name: Enw'r ffrwd
     Feeds Removed: Dilëwyd {count} o ffrydiau. | Dilëwyd 1 ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} o ffrydiau.
     Sort By:
@@ -3038,7 +3043,7 @@ Tooltips:
     Hide Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd nac argymhellion. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
   Subscription Settings:
     Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
-    Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
+    Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu hefyd: ffrydiau YouTube un ar ôl y llall, a ffrydiau RSS a llwyfannau eraill ar yr un pryd. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
     Show in New Content Feed: "Mae'r tab Newydd a'r adran Newydd ers yr ymweliad diwethaf ar yr hafan yn dangos y mathau o gynnwys sydd wedi'u ticio yn unig."
     Fetch Feed on Startup: Pan fydd wedi'i alluogi, bydd OpenTubeX yn cyrchu eich ffrwd tanysgrifiadau'n awtomatig wrth gychwyn a phan agorir ffenestr newydd.
     Show New Content Feed: Mae'n dangos tab Newydd sy'n cynnwys eitemau o'r ffrwd tanysgrifiadau nad oeddent yn bresennol yn ystod y cyrchiad blaenorol.

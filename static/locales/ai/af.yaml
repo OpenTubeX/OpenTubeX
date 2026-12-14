@@ -257,6 +257,8 @@ Home Page:
   Hide subscribed channels: Versteek ingetekende kanale
   Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
+  New episode from {feed}: 'Nuwe episode van {feed}'
+  New in {feed}: 'Nuut in {feed}'
   Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
@@ -351,6 +353,9 @@ Subscriptions:
     Selected Count: '{count} gekies | {count} gekies'
     Select Feed: Kies {feed}
     Rename Feed: Hernoem {feed}
+    Notify About New Items: 'Stel in kennis oor nuwe items van {feed}'
+    Item Notifications On: 'Jy sal in kennis gestel word van nuwe items van {feed} wanneer jou RSS-feeds verfris'
+    Item Notifications Off: 'Jy sal nie meer in kennis gestel word van nuwe items van {feed} nie'
     Feed Name: Voernaam
     Feeds Removed: 1 voer verwyder. | {count} voere verwyder.
     Sort By:
@@ -3276,7 +3281,7 @@ Tooltips:
     Hide Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste en aanbevelings nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
   Subscription Settings:
     Pin Header While Scrolling: "Hou die oortjies en groepe van die Intekeninge-bladsy bo-aan terwyl jy blaai. Op fone verdwyn hulle wanneer jy afblaai."
-    Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere direk daarna verfris. Outomatiese verfrissings volg steeds elke voer se eie interval."
+    Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere ook verfris: YouTube-voere een na die ander, RSS-voere en ander platforms terselfdertyd. Outomatiese verfrissings volg steeds elke voer se eie interval."
     Show in New Content Feed: "Die Nuut-oortjie en die afdeling Nuut sedert laaste besoek op die tuisblad wys slegs die gemerkte soorte inhoud."
     Fetch Feed on Startup: Wanneer geaktiveer, sal OpenTubeX u intekeningvoer outomaties by opstart ophaal en wanneer ’n nuwe venster oopgemaak word.
     Show New Content Feed: Wys ’n Nuut-oortjie met intekeningvoeritems wat nie tydens die vorige ophaal teenwoordig was nie.

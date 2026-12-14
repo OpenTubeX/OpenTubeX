@@ -246,6 +246,8 @@ Home Page:
   Hide subscribed channels: Kaŝi abonitajn kanalojn
   Hide subscribed channels description: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, por ke novaj kanaloj ricevu pli da spaco.
 Subscriptions:
+  New episode from {feed}: 'Nova epizodo de {feed}'
+  New in {feed}: 'Nova en {feed}'
   Refresh Cancel Failed: "La aktualigo ne povis esti nuligita. Reprovu."
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
@@ -329,6 +331,9 @@ Subscriptions:
     Selected Count: '{count} elektita | {count} elektitaj'
     Select Feed: Elekti {feed}
     Rename Feed: Alinomi {feed}
+    Notify About New Items: 'Sciigi pri novaj eroj de {feed}'
+    Item Notifications On: 'Vi estos sciigita pri novaj eroj de {feed} kiam viaj RSS-fluoj refreŝiĝas'
+    Item Notifications Off: 'Vi ne plu estos sciigita pri novaj eroj de {feed}'
     Feed Name: Nomo de fluo
     Feeds Removed: 1 fluo forigita. | {count} fluoj forigitaj.
     Sort By:
@@ -3068,7 +3073,7 @@ Tooltips:
     Hide Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj kaj rekomendoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
   Subscription Settings:
     Pin Header While Scrolling: "Tenas la langetojn kaj grupojn de la paĝo Abonoj ĉe la supro dum vi rulumas. Ĉe telefonoj ili kaŝiĝas kiam vi rulumas malsupren."
-    Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
+    Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, ankaŭ la aliaj markitaj fluoj refreŝiĝas: la fluoj de YouTube unu post la alia, la RSS-fluoj kaj aliaj platformoj samtempe. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
     Show in New Content Feed: "La langeto Nova kaj la sekcio Nova ekde la lasta vizito en la hejmpaĝo montras nur la markitajn specojn de enhavo."
     Fetch Feed on Startup: Kiam ŝaltita, OpenTubeX aŭtomate venigos vian abonfluon je startigo kaj kiam nova fenestro malfermiĝas.
     Show New Content Feed: Montras langeton "Nova" kun eroj de la abonfluo, kiuj ne ĉeestis dum la antaŭa venigo.
