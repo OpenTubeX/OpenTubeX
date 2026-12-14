@@ -1514,6 +1514,12 @@ test.describe('with new items', () => {
       await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.query.url)).toBe('https://www.twitch.tv/videos/4')
       await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.path)).toBe('/external-media')
       await expect.poll(async () => (await history()).every(({ read }) => read)).toBe(true)
+
+      // Opening it also sees the item in its feed, like opening a video does
+      await page.evaluate(() => window.$router.push('/subscriptions'))
+      const openedItem = panel.locator('.ft-list-item', { hasText: 'Brand new VOD' })
+      await expect(openedItem.first()).toBeAttached()
+      await expect(openedItem.locator('.newContentDot')).toHaveCount(0)
     })
   })
 })

@@ -641,7 +641,7 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, markRssFeedItemsAsSeen, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -1657,6 +1657,17 @@ function markMediaNotificationsRead() {
 
 // Opening the stream shows it, even before it plays.
 watch(() => [source.value, isTabPresented?.value], () => markMediaNotificationsRead())
+
+// Like on the watch page, opening an RSS feed item marks it as seen in its
+// feed however it was opened, such as from its notification, even before it plays.
+watch(mediaUrl, (url) => {
+  if (!url || isIncognitoTab.value) return
+  Promise.resolve(rssFeedCacheLoaded).then(() => {
+    if (mediaUrl.value !== url || isIncognitoTab.value) return
+    const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === url)
+    if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
+  }, error => console.error('Failed to read the RSS feed items', error))
+}, { immediate: true })
 
 /**
  * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
