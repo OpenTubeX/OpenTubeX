@@ -574,6 +574,7 @@ const emit = defineEmits([
   'move-video-to-the-bottom',
   'move-video-to-the-top',
   'move-video-up',
+  'pause-player',
   'remove-from-playlist',
 ])
 
@@ -692,6 +693,8 @@ const externalPlayerItem = computed(() => ({
  * @param {number} [startTime] where a chapter starts, instead of the saved position
  */
 async function openInExternalPlayer(startTime) {
+  // Like for YouTube videos, the playing video stops for the external player.
+  emit('pause-player')
   const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   const opened = await openExternalPlayer({
     url: props.data.url,
