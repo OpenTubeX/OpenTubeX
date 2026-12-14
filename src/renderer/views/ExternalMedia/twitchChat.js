@@ -531,19 +531,21 @@ export function parseTwitchRecentMessages(body) {
  * @property {number | null} followedAt when they followed the channel, null when they don't, or Twitch doesn't tell
  */
 
-const CHAT_USER_QUERY = 'query($login: String!, $channel: String!) { user(login: $login) { id login displayName createdAt ' +
-  'profileImageURL(width: 70) follow(targetLogin: $channel) { followedAt } } }'
+const CHAT_USER_FIELDS = 'id login displayName createdAt profileImageURL(width: 70)'
 
 /**
  * What the card of someone in the chat shows about them.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string | null} accessToken
  * @param {string} login
- * @param {string} channel the channel's login
+ * @param {string | null} channelId the Twitch user ID of the channel whose follow it tells, null while it is unknown
  * @param {AbortSignal} [signal]
  */
-export async function fetchTwitchChatUser(fetcher, accessToken, login, channel, signal) {
-  return parseTwitchChatUser(await postGql(fetcher, accessToken, CHAT_USER_QUERY, { login, channel }, signal))
+export async function fetchTwitchChatUser(fetcher, accessToken, login, channelId, signal) {
+  const query = channelId === null
+    ? `query($login: String!) { user(login: $login) { ${CHAT_USER_FIELDS} } }`
+    : `query($login: String!, $channel: ID!) { user(login: $login) { ${CHAT_USER_FIELDS} follow(targetID: $channel) { followedAt } } }`
+  return parseTwitchChatUser(await postGql(fetcher, accessToken, query, channelId === null ? { login } : { login, channel: channelId }, signal))
 }
 
 /**

@@ -4665,12 +4665,18 @@ test.describe('with a Twitch account', () => {
         })
       })
       const gqlQueries = []
-      await page.route('https://gql.twitch.tv/gql', route => {
+      // The blocked accounts load after some of their messages arrived.
+      let releaseBlocked
+      const blockedHeld = new Promise(resolve => { releaseBlocked = resolve })
+      await page.route('https://gql.twitch.tv/gql', async route => {
         const { query, variables } = route.request().postDataJSON()
         gqlQueries.push({ query, variables })
-        if (query.includes('blockedUsers')) return route.fulfill({ json: { data: { currentUser: { blockedUsers: [{ login: 'blockeduser' }] } } } })
+        if (query.includes('blockedUsers')) {
+          await blockedHeld
+          return route.fulfill({ json: { data: { currentUser: { blockedUsers: [{ login: 'blockeduser' }] } } } })
+        }
         if (query.includes('updateChatColor')) return route.fulfill({ json: { data: { updateChatColor: { user: { chatColor: variables.color } } } } })
-        if (query.includes('follow(targetLogin')) {
+        if (query.includes('follow(targetID')) {
           return route.fulfill({
             json: { data: { user: { id: '555', login: variables.login, displayName: variables.login[0].toUpperCase() + variables.login.slice(1), createdAt: '2019-03-04T05:06:07Z', profileImageURL: 'https://static-cdn.jtvnw.net/jtv_user_pictures/fan-profile_image-70x70.png', follow: { followedAt: '2024-01-02T00:00:00Z' } } } }
           })
@@ -4710,7 +4716,8 @@ test.describe('with a Twitch account', () => {
         `@display-name=Mod;id=n5;login=mod;msg-id=announcement;msg-param-color=GREEN;room-id=999;tmi-sent-ts=${ts + 4} :tmi.twitch.tv USERNOTICE #example :Be nice in chat`,
         `@color=#8A2BE2;display-name=Fan;id=m1;room-id=999;tmi-sent-ts=${ts + 5} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :\u0001ACTION waves at everyone\u0001`,
         `@badge-info=subscriber/7;bits=100;display-name=Fan;first-msg=1;id=m2;room-id=999;tmi-sent-ts=${ts + 6} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :Cheer100 see twitch.tv/example @Raider`,
-        `@display-name=BlockedUser;id=m3;tmi-sent-ts=${ts + 7} :blockeduser!blockeduser@blockeduser.tmi.twitch.tv PRIVMSG #example :You should not see this`,
+        `@display-name=BlockedUser;id=m3;reply-parent-display-name=Fan;reply-parent-msg-body=waves;reply-parent-msg-id=m1;reply-parent-user-login=fan;tmi-sent-ts=${ts + 7} :blockeduser!blockeduser@blockeduser.tmi.twitch.tv PRIVMSG #example :You should not see this`,
+        `@display-name=Raider;id=m5;reply-parent-display-name=Fan;reply-parent-msg-body=waves;reply-parent-msg-id=m1;reply-parent-user-login=fan;tmi-sent-ts=${ts + 7} :raider!raider@raider.tmi.twitch.tv PRIVMSG #example :Raider waves back`,
         `@display-name=Troll;id=m4;tmi-sent-ts=${ts + 8} :troll!troll@troll.tmi.twitch.tv PRIVMSG #example :spam spam`,
         `@ban-duration=600;room-id=999;target-user-id=666;tmi-sent-ts=${ts + 9} :tmi.twitch.tv CLEARCHAT #example :troll`
       ].join('\r\n') + '\r\n')
@@ -4727,9 +4734,22 @@ test.describe('with a Twitch account', () => {
       await expect(cheer.locator('.chatLabel')).toHaveText('First message')
       await expect(cheer.locator('.chatCheer')).toHaveText('100')
       await expect(cheer.getByRole('link', { name: 'twitch.tv/example' })).toHaveAttribute('href', 'https://twitch.tv/example')
-      await expect(chat.getByText('You should not see this')).toHaveCount(0)
       await expect(messages.filter({ hasText: 'spam spam' })).toHaveCount(0)
       await expectImagesLoaded(chat.locator('.liveChatBody .chatEmoteImage, .liveChatBody .chatCheerImage'))
+      // Once the blocked accounts load, their messages go, also from the threads.
+      await expect(messages.filter({ hasText: 'You should not see this' })).toHaveCount(1)
+      releaseBlocked()
+      await expect(chat.getByText('You should not see this')).toHaveCount(0)
+      await messages.filter({ hasText: 'Raider waves back' }).getByRole('button', { name: /Replying to @Fan/ }).click()
+      const thread = chat.getByRole('region', { name: 'Thread' })
+      await expect(thread.locator('.chatMessage')).toHaveText(['waves at everyone', 'Raider waves back'])
+      await thread.getByRole('button', { name: 'Close thread' }).click()
+      await expect(thread).toHaveCount(0)
+
+      // In a shared chat, a cheer shows the cheermotes of the channel it was sent in.
+      socket.send(`@badges=;bits=1;display-name=Visitor;id=m7;room-id=999;source-badges=;source-id=o7;source-room-id=888;tmi-sent-ts=${ts + 10} :visitor!visitor@visitor.tmi.twitch.tv PRIVMSG #example :Cheer1 from afar\r\n`)
+      await expect(messages.filter({ hasText: 'from afar' }).locator('.chatCheer')).toHaveText('1')
+      expect(gqlQueries.filter(({ query }) => query.includes('cheerConfig')).map(({ variables }) => variables.id).sort()).toEqual(['888', '999'])
 
       // A name opens the card of whoever it names, with their messages in the chat.
       await messages.filter({ hasText: 'waves at everyone' }).getByRole('button', { name: 'Fan', exact: true }).click()
@@ -4740,6 +4760,12 @@ test.describe('with a Twitch account', () => {
       await expect(card).toContainText('Subscribed for 7 months')
       await expect(card.locator('.chatMessage')).toHaveText(['Seven months', 'waves at everyone', '100 see twitch.tv/example @Raider'])
       await expect(card.getByRole('button', { name: 'Close profile' })).toBeFocused()
+      // The card asks for the follow of the channel by its ID, which replays know too.
+      expect(gqlQueries.find(({ query }) => query.includes('follow(targetID')).variables).toEqual({ login: 'fan', channel: '999' })
+      // The messages behind the card don't show, and the card takes new ones.
+      await expect(messages.first()).toBeHidden()
+      socket.send(`@display-name=Fan;id=m6;room-id=999;tmi-sent-ts=${ts + 11} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :still here\r\n`)
+      await expect(card.locator('.chatMessage')).toHaveText(['Seven months', 'waves at everyone', '100 see twitch.tv/example @Raider', 'still here'])
       await expectImagesLoaded(card.locator('img.twitchUserCardAvatar'))
       await card.getByRole('button', { name: 'Mention' }).click()
       await expect(card).toHaveCount(0)

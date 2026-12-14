@@ -68,7 +68,10 @@
         </div>
       </div>
     </header>
-    <div class="twitchChatInner relative">
+    <div
+      ref="chatInner"
+      class="twitchChatInner relative"
+    >
       <!-- A phone sheet shows the header in its own title bar, like the watch page's chat. -->
       <Teleport
         v-if="!fullscreenOverlay"
@@ -214,7 +217,7 @@
         @reload="loadRewards"
         @redeemed="handleRedeemed"
       />
-      <!-- Hidden rather than removed while the rewards show, so the messages keep their scroll position -->
+      <!-- Hidden rather than removed while the rewards, a thread, or a card show, so the messages keep their scroll position -->
       <FtStatusMessage
         v-if="errorMessage"
         v-show="!rewardsOpen && !threadView && !userCard"
@@ -238,8 +241,8 @@
       />
       <div
         v-else
-        v-show="!rewardsOpen && !threadView && !userCard"
         class="liveChatBody"
+        :class="{ chatViewConcealed: chatConcealed }"
       >
         <div
           ref="scrollport"
@@ -269,8 +272,8 @@
       <!-- Like the rewards, a thread shows in place of the messages, which keep their scroll position. -->
       <section
         v-if="threadView"
-        v-show="!userCard"
         class="twitchChatThread"
+        :class="{ chatViewConcealed: userCard !== null }"
         :aria-labelledby="threadTitleId"
         @keydown.esc="closeThread"
       >
@@ -328,7 +331,7 @@
         :login="userCard.login"
         :name="userCardMessages.at(-1)?.name || userCard.name"
         :color="userCardItems.at(-1)?.nameColor || userCard.color || getTwitchNameColor('', userCard.login, darkTheme)"
-        :channel="props.target.id"
+        :channel-id="channelId"
         :items="userCardItems"
         :badges="userCardItems.at(-1)?.badges ?? []"
         :subscriber-months="userCardMessages.at(-1)?.subscriberMonths ?? null"
@@ -609,6 +612,9 @@ function closeSettingsMenu(event) {
 }
 const showScrollToBottom = ref(false)
 const scrollport = useTemplateRef('scrollport')
+const chatInner = useTemplateRef('chatInner')
+/** The messages hide behind the rewards, a thread, or a card. */
+const chatConcealed = computed(() => rewardsOpen.value || threadView.value !== null || userCard.value !== null)
 // Replays recompute this every second of playback, which mostly shows the
 // same messages, so the list keeps its array until they change.
 const visibleMessages = computed(previous => {
@@ -971,24 +977,27 @@ const NO_ASSETS = new Map()
 let partsCache = { key: '', emotes: null, ownEmotes: null, badges: null, otherEmotes: null, otherBadges: null, shared: null, cheermotes: null, rewardTitles: null, rendered: new WeakMap() }
 
 /**
- * The channel's cheermotes, which load with the first cheer
- * @type {import('vue').ShallowRef<Map<string, import('./twitchMessageParts').Cheermote> | null>}
+ * The cheermotes of the channels whose chat this is, by channel ID, which load
+ * with each channel's first cheer. In a shared chat, a cheer shows those of the
+ * channel it was sent in.
+ * @type {import('vue').ShallowRef<Map<string, Map<string, import('./twitchMessageParts').Cheermote>>>}
  */
-const cheermotes = shallowRef(null)
-let cheermotesChannel = null
+const cheermotes = shallowRef(new Map())
+/** The channels whose cheermotes load or loaded */
+const cheermoteChannels = new Set()
 
 /**
- * @param {{ bits?: number }} message
+ * @param {{ bits?: number, sourceRoomId?: string }} message
  */
 function loadCheermotesFor(message) {
-  const id = channelId.value
-  if (!message.bits || id === null || cheermotesChannel === id) return
-  cheermotesChannel = id
+  const id = message.sourceRoomId ?? channelId.value
+  if (!message.bits || id === null || cheermoteChannels.has(id)) return
+  cheermoteChannels.add(id)
   loadTwitchCheermotes(appFetch, id).then(loaded => {
-    if (!stopped && channelId.value === id) cheermotes.value = loaded
+    if (!stopped) cheermotes.value = new Map(cheermotes.value).set(id, loaded)
   }, error => {
     // The next cheer asks again.
-    if (cheermotesChannel === id) cheermotesChannel = null
+    cheermoteChannels.delete(id)
     console.warn('Could not load the Twitch cheermotes', error)
   })
 }
@@ -1099,8 +1108,6 @@ function getMessageRenderer() {
     partsCache = { key: cacheKey, emotes: thirdParty, ownEmotes: own, badges, otherEmotes, otherBadges, shared, cheermotes: channelCheermotes, rewardTitles: titles, rendered: new WeakMap() }
   }
   const cache = partsCache.rendered
-  // Cheermotes are Twitch's images, which show like its emotes.
-  const cheerImages = channelCheermotes === null ? null : { cheermotes: channelCheermotes, images: twitch, dark }
   return message => {
     let rendered = cache.get(message)
     if (rendered !== undefined) return rendered
@@ -1130,7 +1137,9 @@ function getMessageRenderer() {
           }
         })
     const text = message.text.slice(mentionLength)
-    const parts = splitTwitchMessageText(emoteParts, text, message.bits ? cheerImages : null)
+    const messageCheermotes = message.bits ? channelCheermotes.get(message.sourceRoomId ?? ownRoom) : undefined
+    // Cheermotes are Twitch's images, which show like its emotes.
+    const parts = splitTwitchMessageText(emoteParts, text, messageCheermotes ? { cheermotes: messageCheermotes, images: twitch, dark } : null)
     // A viewer can make the last emote of a message bigger with Bits.
     if (message.gigantified && parts !== null) {
       const index = parts.findLastIndex(part => part.type === 'emote')
@@ -1851,8 +1860,9 @@ let liveMessageFrame = null
 let liveMessageTimer = null
 let lastLiveFlushAt = 0
 
+/** Whether the chat itself is hidden, as in a background tab, rather than its messages behind a thread or a card, which still take new ones */
 function isChatHidden() {
-  return scrollport.value !== null && (!isRendered(scrollport.value) || isAppHidden())
+  return chatInner.value !== null && (!isRendered(chatInner.value) || isAppHidden())
 }
 
 function flushPendingLiveMessages() {
@@ -2120,6 +2130,13 @@ async function loadBlockedUsers() {
     const keep = message => !blocked.has(message.login)
     if (!messages.value.every(keep)) messages.value = messages.value.filter(keep)
     pendingLiveMessages = pendingLiveMessages.filter(keep)
+    let threadChanged = false
+    for (const [id, message] of threadMessages) {
+      if (keep(message)) continue
+      threadMessages.delete(id)
+      threadChanged = true
+    }
+    if (threadChanged) threadVersion.value++
   } catch (error) {
     if (generation === blockedUsersGeneration && !stopped) console.warn('Could not load the blocked Twitch users', error)
   }
@@ -2481,6 +2498,8 @@ function resetReplay() {
 watch(replaySecond, () => { if (props.target.type === 'replay') fetchReplay() })
 watch(() => [visibleMessages.value[0]?.id, visibleMessages.value.at(-1)?.id, visibleMessages.value.length], scheduleScrollSync, { flush: 'post' })
 watch([showLiveChatTimestamps, badgeMap, () => props.fullscreenOverlay], scheduleScrollSync, { flush: 'post' })
+// The messages that arrived behind the rewards, a thread, or a card show at the end once they show again.
+watch(chatConcealed, concealed => { if (!concealed) scheduleScrollSync() }, { flush: 'post' })
 watch(scrollport, (viewport, _previous, onCleanup) => {
   if (!viewport) return
   const content = viewport.querySelector('.liveChatCommentList')

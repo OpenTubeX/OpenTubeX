@@ -150,8 +150,8 @@ const props = defineProps({
   /** The name the chat knows, until the profile loads */
   name: { type: String, default: '' },
   color: { type: String, default: '' },
-  /** The channel's login, which the follow is of */
-  channel: { type: String, required: true },
+  /** The Twitch user ID of the channel, which the follow is of, null while it is unknown */
+  channelId: { type: String, default: null },
   /** Their messages in the chat, as TwitchChat renders them */
   items: { type: Array, default: () => [] },
   badges: { type: Array, default: () => [] },
@@ -179,15 +179,16 @@ async function loadProfile() {
   try {
     // Signed in, Twitch can tell when they followed the channel.
     const loaded = signedIn
-      ? await withTwitchAccount(account => fetchTwitchChatUser(appFetch, account.accessToken, props.login, props.channel, signal), signedIn)
-      : await fetchTwitchChatUser(appFetch, null, props.login, props.channel, signal)
+      ? await withTwitchAccount(account => fetchTwitchChatUser(appFetch, account.accessToken, props.login, props.channelId, signal), signedIn)
+      : await fetchTwitchChatUser(appFetch, null, props.login, props.channelId, signal)
     if (current === generation) profile.value = loaded
   } catch (error) {
     // The card still shows what the chat knows.
     if (current === generation && !signal.aborted) console.warn('Could not load the Twitch user', error)
   }
 }
-watch(() => props.login, loadProfile, { immediate: true })
+// The channel's ID can arrive after the card opened.
+watch(() => [props.login, props.channelId], loadProfile, { immediate: true })
 onBeforeUnmount(() => controller?.abort())
 
 const displayName = computed(() => profile.value?.name || props.name || props.login)

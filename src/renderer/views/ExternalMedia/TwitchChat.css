@@ -387,3 +387,25 @@
   color: var(--accent-color);
   font-weight: bold;
 }
+
+/* The messages behind the rewards, a thread, or a card keep their style,
+   layout, and scroll position without rendering them, like a background tab.
+   Below the view in front and transparent, their own box neither paints nor
+   takes input, and like display: none, their content can't be focused or
+   read by assistive technology. */
+@supports (content-visibility: hidden) and selector(:has(*)) and (not (font: -apple-system-body)) {
+  .chatViewConcealed {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    content-visibility: hidden;
+  }
+}
+
+/* WebKit could keep showing what it hid this way, see TabContent. */
+@supports not ((content-visibility: hidden) and selector(:has(*)) and (not (font: -apple-system-body))) {
+  .chatViewConcealed {
+    display: none;
+  }
+}
