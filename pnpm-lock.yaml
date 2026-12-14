@@ -365,8 +365,8 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0(vue@3.5.47)
       whatwg-url:
-        specifier: ^17.3.0
-        version: 17.3.0(@noble/hashes@2.4.0)
+        specifier: ^17.3.1
+        version: 17.3.1(@noble/hashes@2.4.0)
       youtubei.js:
         specifier: ^18.3.0
         version: 18.3.0(patch_hash=70b1127f176a5c7eba76db7216acad8e0bd5b0d6fb579dd4997c6e27cdbbd816)
@@ -4510,8 +4510,8 @@ packages:
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
-  whatwg-url@17.3.0:
-    resolution: {integrity: sha512-KwOAJrpf+GTgBvcBQJcP38sMF0DsQKdwtG+TxM2pW44P6E5k0hDbWrDmyuJDIF0Uef0aQq0ZoJs+5oI+k8ddhg==}
+  whatwg-url@17.3.1:
+    resolution: {integrity: sha512-PjZzw+QY5MEyuQkR+i/QYIEUk7/27xBTibgmox/azhKrvn/UzcZrIIE3JvLl7KHCD3LmIvUmkbvdLlSbyLRbLw==}
     engines: {node: ^22.14.0 || >=24.0.0}
 
   which-module@2.0.1:
@@ -8973,7 +8973,7 @@ snapshots:
 
   webpack-virtual-modules@0.6.2: {}
 
-  whatwg-url@17.3.0(@noble/hashes@2.4.0):
+  whatwg-url@17.3.1(@noble/hashes@2.4.0):
     dependencies:
       '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
       tr46: 7.0.0
