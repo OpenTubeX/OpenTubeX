@@ -799,7 +799,7 @@ function videoToRemote(video, options) {
  */
 function externalMediaThumbnail(video) {
   const thumbnail = video.thumbnail_url
-  return isExternalMediaHistoryId(video.id) && typeof thumbnail === 'string' && /^https?:\/\//.test(thumbnail) &&
+  return isExternalMediaHistoryId(video.id) && typeof thumbnail === 'string' && /^https?:\/\//i.test(thumbnail) &&
     thumbnail !== `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`
     ? thumbnail
     : null

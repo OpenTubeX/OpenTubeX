@@ -738,7 +738,10 @@ export function getCachedRssFeedUrls() {
  * @returns {{ item: RssFeedItem, feed: RssFeed | null } | null}
  */
 export function findRssFeedMediaItem(url) {
-  const item = rssFeedItems.value.find(candidate => candidate.enclosure === true && candidate.url === url)
+  // Feeds save their addresses normalized, while shared links keep their spelling.
+  const href = normalizeHttpUrl(url)
+  if (href === null) return null
+  const item = rssFeedItems.value.find(candidate => candidate.enclosure === true && candidate.url === href)
   if (!item) return null
   /** @type {RssFeed[]} */
   const feeds = store.getters.getFollowedRssFeeds

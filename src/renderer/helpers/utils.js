@@ -202,7 +202,7 @@ export function getVideoThumbnailUrl(videoId, backendPreference, currentInvidiou
  */
 export function getSavedVideoThumbnailUrl(video, backendPreference, currentInvidiousInstanceUrl, thumbnailPreference = '') {
   if (isExternalMediaHistoryId(video.videoId)) {
-    return thumbnailPreference !== 'hidden' && typeof video.thumbnail === 'string' && /^https?:\/\//.test(video.thumbnail) ? video.thumbnail : null
+    return thumbnailPreference !== 'hidden' && typeof video.thumbnail === 'string' && /^https?:\/\//i.test(video.thumbnail) ? video.thumbnail : null
   }
   return getVideoThumbnailUrl(video.videoId, backendPreference, currentInvidiousInstanceUrl, thumbnailPreference)
 }
