@@ -621,6 +621,7 @@ import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchF
 import { appFetch } from '../../helpers/rssHub'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
+import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { useRootClass } from '../../helpers/rootClasses'
@@ -2055,7 +2056,8 @@ function loadFeedChapters(url, generation) {
  * @returns {Promise<void>}
  */
 function downloadRecordsLoaded() {
-  if (process.env.IS_IOS || !enableDownloads.value || store.state.downloads?.ytDlpDownloadsLoaded) return Promise.resolve()
+  // Builds without yt-dlp never read any
+  if (process.env.IS_IOS || !supportsYtDlp || !enableDownloads.value || store.state.downloads?.ytDlpDownloadsLoaded) return Promise.resolve()
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer)
