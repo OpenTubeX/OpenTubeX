@@ -273,9 +273,11 @@ export function useVideoZoom({
     const geometry = getVideoZoomGestureGeometry()
     if (!geometry) return
     const focal = { x: point.x - geometry.center.x, y: point.y - geometry.center.y }
+    // Starts from the framing the player has set, which an earlier step's
+    // transition or a pan's next frame may not show yet.
     const { offset } = resolveVideoZoomPinch({
-      startZoom: geometry.zoom,
-      startOffset: geometry.offset,
+      startZoom: videoZoom.value,
+      startOffset: { x: videoZoomOffset.x, y: videoZoomOffset.y },
       startFocal: focal,
       focal,
       scale: zoom / geometry.zoom,
@@ -295,8 +297,8 @@ export function useVideoZoom({
     const pan = videoZoomPanStart
     finishVideoZoomGestureFrames()
     Object.assign(pan, {
-      x: videoZoomHoverPoint?.x ?? pan.x,
-      y: videoZoomHoverPoint?.y ?? pan.y,
+      x: pan.lastX,
+      y: pan.lastY,
       offsetX: videoZoomOffset.x,
       offsetY: videoZoomOffset.y,
       ...getVideoZoomPanLimits(zoom),
@@ -346,7 +348,7 @@ export function useVideoZoom({
 
   // #region video zoom panning
 
-  /** @type {{ pointerId: number, x: number, y: number, offsetX: number, offsetY: number, maxX: number, maxY: number, offset: { x: number, y: number } } | null} */
+  /** @type {{ pointerId: number, x: number, y: number, lastX: number, lastY: number, offsetX: number, offsetY: number, maxX: number, maxY: number, offset: { x: number, y: number } } | null} */
   let videoZoomPanStart = null
   let videoZoomPointerInside = false
   /** @type {{ x: number, y: number } | null} where the mouse hovers over the player */
@@ -568,6 +570,8 @@ export function useVideoZoom({
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
       offsetX: videoZoomOffset.x,
       offsetY: videoZoomOffset.y,
       ...limits,
@@ -661,6 +665,8 @@ export function useVideoZoom({
       return
     }
 
+    videoZoomPanStart.lastX = event.clientX
+    videoZoomPanStart.lastY = event.clientY
     // The player's own hover tracking doesn't see the moves this stops.
     trackVideoZoomHover(event)
     event.preventDefault()
