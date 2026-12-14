@@ -332,8 +332,6 @@ import {
   extractNumberFromString,
   formatNumber,
   getIconForSortPreference,
-  getVideoThumbnailUrl,
-  showToast,
   showInvidiousFallbackToast,
 } from '../../helpers/utils'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
@@ -363,6 +361,7 @@ import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '..
 import { keepTabLoaded } from '../../tabs/TabResidency'
 import { useTabToast } from '../../composables/useTabToast'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
+import { usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 
 provide(thumbnailSizeSettingKey, 'playlistThumbnailSize')
 const playlistPage = useTemplateRef('playlistPage')
@@ -453,11 +452,6 @@ let fetchedLocalPlaylistItemCount = 0
 let playlistRequestGeneration = 0
 const videoSearchQuery = ref('')
 const promptOpen = ref(false)
-/** @type {import('vue').Ref<string[]>} */
-const toBeDeletedPlaylistItemIds = ref([])
-/** @type {import('vue').Ref<string[]>} */
-const videosWithPlaylistToUnset = ref([])
-const pendingDeletionRemovalInProgress = ref(false)
 const playlistBookmarkPending = ref(false)
 const playlistPreloadPending = ref(false)
 const playlistPreloadComplete = ref(false)
@@ -465,14 +459,36 @@ let playlistPreloadExpiryTimer = null
 // Discards disk cache checks that a newer refresh replaced.
 let playlistPreloadCompleteGeneration = 0
 let playlistPreloadRun = null
-/** @type {AbortController | null} */
-let undoToastAbortController = null
-let removePendingVideosAfterDrag = false
-/** The playlist the pending removals belong to, which may be left before they run */
-let pendingRemovalPlaylistId = null
-let pendingRemovalTimeout = null
-/** @type {Set<string>} Pending removals that are being saved */
-const savingPlaylistItemIds = new Set()
+
+const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useGridReorder({
+  itemSelector: '[data-playlist-drag-item]',
+  handleSelector: '.grabBar:not(.grabBarDisabled), .videoIndexArea',
+  getId: item => item.dataset.playlistItemId,
+  commit: moveDraggedVideo
+})
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
+
+const {
+  isSavingOrder,
+  queueOrderSave,
+  moveVideoUp,
+  moveVideoDown,
+  moveVideoToTheTop,
+  moveVideoToTheBottom,
+  toBeDeletedPlaylistItemIds,
+  pendingDeletionRemovalInProgress,
+  removeVideoWithUndo: removeVideoFromPlaylist,
+  removePendingVideos: removeToBeDeletedVideosSometimes,
+} = usePlaylistItemEditing({
+  playlistId: () => playlistId.value,
+  items: playlistItems,
+  shownItems: () => shownPlaylistItems.value,
+  reload: () => getPlaylistInfo(),
+  isLoading: () => isLoading.value,
+  isDragging: isVideoDragging,
+})
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -538,11 +554,6 @@ async function refreshPlaylistPreloadComplete() {
 const removePlaybackSourceCacheChangeListener = onYtDlpPlaybackSourceCacheChange(() => {
   refreshPlaylistPreloadComplete()
 })
-
-/** @type {import('vue').ComputedRef<string>} */
-const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)
-
-const thumbnailPreference = computed(() => store.getters.getThumbnailPreference)
 
 const noPlaylistItemsPendingDeletion = computed(() => toBeDeletedPlaylistItemIds.value.length === 0)
 
@@ -1533,20 +1544,20 @@ watch([playlistId, userPlaylistsReady], () => {
 // Fetch from local store when current user playlist changed
 watch(selectedUserPlaylist, () => {
   // A queued move or drag would be undone; the last save reloads the playlist
-  if (!isUserPlaylistRequested.value || draggedOrderSave) { return }
+  if (!isUserPlaylistRequested.value || isSavingOrder()) { return }
 
   getPlaylistInfoDebounce()
 })
 
 // Re-fetch from local store when current user playlist updated
 watch(selectedUserPlaylistLastUpdatedAt, () => {
-  if (!isUserPlaylistRequested.value || draggedOrderSave) { return }
+  if (!isUserPlaylistRequested.value || isSavingOrder()) { return }
 
   getPlaylistInfoDebounce()
 })
 
 watch(selectedUserPlaylistVideoCount, async () => {
-  if (!isUserPlaylistRequested.value || draggedOrderSave) { return }
+  if (!isUserPlaylistRequested.value || isSavingOrder()) { return }
 
   // Monitoring `selectedUserPlaylistVideos` makes this function called
   // Even when the same array object is returned
@@ -1715,145 +1726,6 @@ const videoDraggingPossible = computed(() => {
 })
 
 /**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoUp(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-  const shownIndex = shownPlaylistItems.value.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (shownIndex === -1) {
-    return
-  }
-
-  if (shownIndex === 0) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved up."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    return
-  }
-
-  const previousPlaylistItemId = shownPlaylistItems.value[shownIndex - 1].playlistItemId
-  const index = playlistItems_.findIndex(video => video.playlistItemId === playlistItemId)
-  const previousIndex = playlistItems_.findIndex(video => video.playlistItemId === previousPlaylistItemId)
-  const video = playlistItems_[index]
-
-  playlistItems_[index] = playlistItems_[previousIndex]
-  playlistItems_[previousIndex] = video
-
-  saveMovedVideos(playlistItems_)
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoDown(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-  const shownIndex = shownPlaylistItems.value.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (shownIndex === -1) {
-    return
-  }
-
-  if (shownIndex + 1 >= shownPlaylistItems.value.length) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved down."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    return
-  }
-
-  const nextPlaylistItemId = shownPlaylistItems.value[shownIndex + 1].playlistItemId
-  const index = playlistItems_.findIndex(video => video.playlistItemId === playlistItemId)
-  const nextIndex = playlistItems_.findIndex(video => video.playlistItemId === nextPlaylistItemId)
-  const video = playlistItems_[index]
-
-  playlistItems_[index] = playlistItems_[nextIndex]
-  playlistItems_[nextIndex] = video
-
-  saveMovedVideos(playlistItems_)
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoToTheTop(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-
-  const index = playlistItems_.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (index === -1) {
-    return
-  }
-
-  if (index === 0) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved up."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    return
-  }
-
-  const videoObject = playlistItems_[index]
-  playlistItems_.splice(index, 1)
-  playlistItems_.unshift(videoObject)
-
-  saveMovedVideos(playlistItems_)
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoToTheBottom(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-
-  const index = playlistItems_.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (index === -1) {
-    return
-  }
-
-  if (index === playlistItems_.length - 1) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved down."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    return
-  }
-
-  const videoObject = playlistItems_[index]
-  playlistItems_.splice(index, 1)
-  playlistItems_.push(videoObject)
-
-  saveMovedVideos(playlistItems_)
-}
-
-const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useGridReorder({
-  itemSelector: '[data-playlist-drag-item]',
-  handleSelector: '.grabBar:not(.grabBarDisabled), .videoIndexArea',
-  getId: item => item.dataset.playlistItemId,
-  commit: moveDraggedVideo
-})
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
-
-/** @type {Promise<void> | null} */
-let draggedOrderSave = null
-
-/**
  * @param {string} playlistItemId
  * @param {string[]} order
  */
@@ -1867,170 +1739,10 @@ function moveDraggedVideo(playlistItemId, order) {
   // Show the new order right away, while the saved one is updated.
   tempShownPlaylistItems.value = items
   // A later drag can start before this save finishes, so save in order.
-  queueOrderSave(items)
-}
-
-/**
- * Shows the order from a move button right away and saves it after earlier moves and drags.
- * @param {any[]} items
- */
-function saveMovedVideos(items) {
-  playlistItems.value = items
-  queueOrderSave(items)
-}
-
-/**
- * Saves an order after the earlier moves and drags, in the playlist open now.
- * @param {any[]} items
- */
-function queueOrderSave(items) {
-  const id = playlistId.value
-  const save = (draggedOrderSave ?? Promise.resolve()).then(() => saveDraggedOrder(id, items, () => draggedOrderSave === save)).finally(() => {
-    if (draggedOrderSave === save) draggedOrderSave = null
-  })
-  draggedOrderSave = save
-}
-
-/**
- * @param {string} id The playlist the drag or move happened in, which may no longer be the open one
- * @param {any[]} items
- * @param {() => boolean} isLatest whether no later move or drag waits to be saved
- */
-async function saveDraggedOrder(id, items, isLatest) {
-  try {
-    // Apply the shown order to the saved entries, so videos another window
-    // added or removed in the meantime stay that way.
-    const saved = await store.dispatch('reorderPlaylistVideos', {
-      _id: id,
-      playlistItemIds: items.map(video => video.playlistItemId),
-    })
-    if (!saved) throw new Error('Could not update playlist')
-  } catch (e) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    console.error(e)
-  } finally {
-    // Show the saved playlist, which drops an order that failed to save and
-    // brings in changes from other windows. Until then, a later move builds on
-    // the order shown now.
-    if (playlistId.value === id && isLatest()) getPlaylistInfo()
+  queueOrderSave(items).then(() => {
     // The ref holds a reactive copy, so compare the original array.
     if (toRaw(tempShownPlaylistItems.value) === items) tempShownPlaylistItems.value = null
-  }
-}
-
-// Videos removed during a drag wait until it ends and every order it saves is saved.
-watch(isVideoDragging, async dragging => {
-  if (dragging || !removePendingVideosAfterDrag) return
-  for (let save = draggedOrderSave; save; save = draggedOrderSave) await save
-  // A later drag can start meanwhile and handle the removal once it ends.
-  if (isVideoDragging.value || !removePendingVideosAfterDrag) return
-  removePendingVideosAfterDrag = false
-  await removeToBeDeletedVideosSometimes()
-})
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function removeVideoFromPlaylist(videoId, playlistItemId) {
-  try {
-    const foundVideo = playlistItems.value.some((video) => {
-      return video.videoId === videoId && video.playlistItemId === playlistItemId
-    })
-
-    if (foundVideo) {
-      pendingRemovalPlaylistId = playlistId.value
-      toBeDeletedPlaylistItemIds.value.push(playlistItemId)
-      videosWithPlaylistToUnset.value.push(videoId)
-
-      // Only show toast when no existing toast shown
-      if (undoToastAbortController == null) {
-        undoToastAbortController = new AbortController()
-
-        const timeoutMs = 5000
-        pendingRemovalTimeout = setTimeout(() => {
-          pendingRemovalTimeout = null
-          removeToBeDeletedVideosSometimes()
-        }, timeoutMs)
-
-        showToast({
-          message: t('User Playlists.SinglePlaylistView.Toast["Video has been removed. Click here to undo."]'),
-          time: timeoutMs,
-          action: () => {
-            clearTimeout(pendingRemovalTimeout)
-            pendingRemovalTimeout = null
-            // Removals an earlier toast already saves stay hidden
-            const saving = toBeDeletedPlaylistItemIds.value.map(id => savingPlaylistItemIds.has(id))
-            toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter((_, index) => saving[index])
-            videosWithPlaylistToUnset.value = videosWithPlaylistToUnset.value.filter((_, index) => saving[index])
-            undoToastAbortController = null
-          },
-          abortSignal: undoToastAbortController.signal,
-          image: getVideoThumbnailUrl(videoId, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference.value),
-          icon: ['fas', 'trash'],
-        })
-      }
-    }
-  } catch (e) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast.There was a problem with removing this video'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    console.error(e)
-  }
-}
-
-async function removeToBeDeletedVideosSometimes() {
-  const removalPlaylistId = pendingRemovalPlaylistId
-  if (isLoading.value && removalPlaylistId === playlistId.value) { return }
-  if (isVideoDragging.value) {
-    removePendingVideosAfterDrag = true
-    return
-  }
-
-  // Create new non-reactive arrays to avoid Electron erroring about Proxy objects not being clonable
-  const playlistItemIds = []
-  const videoIds = []
-  toBeDeletedPlaylistItemIds.value.forEach((playlistItemId, index) => {
-    if (savingPlaylistItemIds.has(playlistItemId)) return
-    playlistItemIds.push(playlistItemId)
-    videoIds.push(videosWithPlaylistToUnset.value[index])
   })
-
-  if (playlistItemIds.length > 0) {
-    for (const id of playlistItemIds) savingPlaylistItemIds.add(id)
-    // Videos removed while this batch saves get their own undo toast
-    clearTimeout(pendingRemovalTimeout)
-    pendingRemovalTimeout = null
-    undoToastAbortController?.abort()
-    undoToastAbortController = null
-    pendingDeletionRemovalInProgress.value = true
-
-    try {
-      await store.dispatch('removeVideos', {
-        _id: removalPlaylistId,
-        playlistItemIds,
-        videoIds,
-      })
-    } catch (e) {
-      showToast({
-        message: t('User Playlists.SinglePlaylistView.Toast.There was a problem with removing this video'),
-        icon: ['fas', 'circle-exclamation'],
-      })
-      console.error(e)
-    } finally {
-      for (const id of playlistItemIds) savingPlaylistItemIds.delete(id)
-      pendingDeletionRemovalInProgress.value = savingPlaylistItemIds.size > 0
-      // Both lists hold one entry per removed item, in the same order
-      const saved = new Set(playlistItemIds)
-      const pending = toBeDeletedPlaylistItemIds.value.map(id => !saved.has(id))
-      toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter((_, index) => pending[index])
-      videosWithPlaylistToUnset.value = videosWithPlaylistToUnset.value.filter((_, index) => pending[index])
-    }
-  }
 }
 
 function updatePageTitle() {

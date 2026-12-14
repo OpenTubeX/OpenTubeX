@@ -480,6 +480,7 @@ import { isRejectedByYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../..
 import { useLocalSearch } from '../../composables/useLocalSearch'
 import { useFittedButtonLabels } from '../../composables/useFittedButtonLabels'
 import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
+import { removeWatchedVideos } from '../../composables/usePlaylistItemEditing'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -1478,46 +1479,11 @@ async function handleRemoveDuplicateVideosPromptAnswer(option) {
 /**
  * @param {'delete' | 'cancel' | null} option
  */
-async function handleRemoveVideosOnWatchPromptAnswer(option) {
+function handleRemoveVideosOnWatchPromptAnswer(option) {
   showRemoveVideosOnWatchPrompt.value = false
   if (option !== 'delete') { return }
 
-  const historyCacheById_ = historyCacheById.value
-  const videosToWatch = selectedUserPlaylist.value.videos.filter((video) => {
-    return !isHistoryEntryWatched(historyCacheById_[video.videoId])
-  })
-
-  const removedVideosCount = selectedUserPlaylist.value.videos.length - videosToWatch.length
-
-  if (removedVideosCount === 0) {
-    showNoVideosToRemoveToast()
-    return
-  }
-
-  // Remove the entries instead of saving the rest, so videos another window
-  // added in the meantime stay
-  const kept = new Set(videosToWatch)
-  const removed = selectedUserPlaylist.value.videos.filter(video => !kept.has(video))
-  const removal = {
-    _id: selectedUserPlaylist.value._id,
-    playlistItemIds: removed.map(video => video.playlistItemId),
-    videoIds: removed.map(video => video.videoId),
-  }
-  try {
-    await store.dispatch('removeVideos', removal)
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast.{videoCount} video(s) have been removed', {
-        videoCount: removedVideosCount
-      }, removedVideosCount),
-      icon: ['fas', 'trash'],
-    })
-  } catch (e) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    console.error(e)
-  }
+  removeWatchedVideos(selectedUserPlaylist.value)
 }
 
 const router = useRouter()
