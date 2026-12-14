@@ -76,7 +76,19 @@ jobs:
             '+refs/heads/*:refs/heads/*' \
             '+refs/tags/*:refs/tags/*'
 
-          git -C "${mirror_dir}/repository.git" push \
+          # gitlab.com sometimes refuses connections for a few minutes. The
+          # push and ls-remote are idempotent, so retry them.
+          retry() {
+            local attempt
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              (( attempt < 3 )) || return 1
+              echo "::warning::GitLab request failed (attempt ${attempt}); retrying."
+              sleep $(( attempt * 30 ))
+            done
+          }
+
+          retry git -C "${mirror_dir}/repository.git" push \
             --prune \
             --force \
             "${TARGET_URL}" \
@@ -94,8 +106,8 @@ jobs:
 
           # ls-remote reports an extra '^{}' line per annotated tag, which
           # for-each-ref does not, so drop the peeled entries on both sides.
-          git ls-remote --heads --tags "${TARGET_URL}" \
-            | sed '/\^{}$/d' \
+          retry git ls-remote --heads --tags "${TARGET_URL}" > "${mirror_dir}/target-ls-remote.txt"
+          sed '/\^{}$/d' "${mirror_dir}/target-ls-remote.txt" \
             | awk '{ print $1, $2 }' \
             | LC_ALL=C sort > "${mirror_dir}/target-refs.txt"
 
