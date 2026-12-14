@@ -3,14 +3,10 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 
-import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
+import { migrateLegacySettings, migrateStoredSettings, splitOutSettingValues } from '../../src/datastores/settingsMigrations.js'
 import { DEFAULT_NAVIGATION_ITEMS } from '../../src/navigationItems.js'
 import { DEFAULT_QUICK_SETTINGS } from '../../src/renderer/helpers/quickSettings.js'
-import {
-  migrateLegacySettings,
-  migrateStoredAiVideoSummarySetting,
-  migrateSyncServerUrl,
-} from '../../src/renderer/helpers/settings-migrations.js'
+import { migrateSyncServerUrl } from '../../src/renderer/helpers/settings-migrations.js'
 import { migrateLegacySyncedSettings } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
@@ -208,76 +204,20 @@ for (const failure of [null, 'hash', 'write']) {
   })
 }
 
-const { createDefaultSettings } = await import('../../src/settingsDefaults.js')
-const summaryDefault = createDefaultSettings({ supportsLocalApi: true, isElectron: true }).aiVideoSummaryMode
-const summaryEntriesStart = settingsSource.indexOf('      const legacyHideAiVideoSummariesEntry')
-const summaryEntriesEnd = settingsSource.indexOf('      const legacyPlaybackSpeedSyncEntry', summaryEntriesStart)
-const summaryStartupStart = settingsSource.indexOf('      if (legacyHideAiVideoSummariesEntry)')
-const summaryStartupEnd = settingsSource.indexOf('      // Migrate the legacy auto Picture-in-Picture', summaryStartupStart)
+test('keeps a stored former setting when saving its replacement fails', async () => {
+  const settings = memoryDatastore('settings')
+  await settings.insertAsync({ _id: 'hideAiVideoSummaries', value: false })
+  const updateAsync = settings.updateAsync.bind(settings)
+  settings.updateAsync = async () => { throw new Error('write failed') }
 
-for (const [name, initialSettings, expectedMode] of [
-  ['installations without a saved summary preference', {}, 'hide'],
-  ['legacy hidden summaries', { hideAiVideoSummaries: true }, 'hide'],
-  ['legacy visible summaries', { hideAiVideoSummaries: false }, 'collapsed'],
-  ...['hide', 'collapsed', 'expanded'].map(mode => [
-    `explicit ${mode} summaries`, { aiVideoSummaryMode: mode }, mode,
-  ]),
-]) {
-  test(`startup preserves AI summary mode for ${name} across restarts`, async () => {
-    const stored = { ...initialSettings }
-    for (let startup = 0; startup < 2; startup++) {
-      const state = { aiVideoSummaryMode: stored.aiVideoSummaryMode ?? summaryDefault }
-      await vm.runInNewContext(`(async () => {
-        ${settingsSource.slice(summaryEntriesStart, summaryEntriesEnd)}
-        ${settingsSource.slice(summaryStartupStart, summaryStartupEnd)}
-      })()`, {
-        state,
-        userSettings: Object.entries(stored).map(([_id, value]) => ({ _id, value })),
-        DBSettingHandlers: {
-          upsert: async (key, value) => { stored[key] = value },
-          delete: async key => { delete stored[key] },
-        },
-        commit: (key, value) => {
-          assert.equal(key, 'setAiVideoSummaryMode')
-          state.aiVideoSummaryMode = value
-        },
-        saveSettingEdit: (commit, id, save) => save(),
-        migrateStoredAiVideoSummarySetting,
-        console,
-      })
-      assert.equal(state.aiVideoSummaryMode, expectedMode)
-      assert.equal(stored.aiVideoSummaryMode ?? summaryDefault, expectedMode)
-      assert.equal(Object.hasOwn(stored, 'hideAiVideoSummaries'), false)
-    }
-  })
-}
+  await assert.rejects(migrateStoredSettings(settings), /write failed/)
+  assert.deepEqual(await settings.findOneAsync({ _id: 'hideAiVideoSummaries' }), { _id: 'hideAiVideoSummaries', value: false })
 
-test('keeps the stored legacy AI summary preference when replacement persistence fails', async () => {
-  let deletedLegacySetting = false
-
-  await assert.rejects(migrateStoredAiVideoSummarySetting({
-    legacyValue: false,
-    hasCurrentSetting: false,
-    saveCurrentSetting: async () => { throw new Error('write failed') },
-    deleteLegacySetting: async () => { deletedLegacySetting = true },
-  }), /write failed/)
-
-  assert.equal(deletedLegacySetting, false)
-})
-
-test('removes the stored legacy AI summary preference after replacement persistence', async () => {
-  let savedMode = null
-  let deletedLegacySetting = false
-
-  await migrateStoredAiVideoSummarySetting({
-    legacyValue: false,
-    hasCurrentSetting: false,
-    saveCurrentSetting: async mode => { savedMode = mode },
-    deleteLegacySetting: async () => { deletedLegacySetting = true },
-  })
-
-  assert.equal(savedMode, 'collapsed')
-  assert.equal(deletedLegacySetting, true)
+  // The next start migrates it.
+  settings.updateAsync = updateAsync
+  await migrateStoredSettings(settings)
+  const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+  assert.deepEqual(stored, { aiVideoSummaryMode: 'collapsed' })
 })
 
 test('migrates navigation visibility switches to an ordered list', () => {
@@ -336,7 +276,7 @@ test('migrates only the old public sync server URL', () => {
 test('startup persists the new sync URL and retries after a failed write without clearing the session', async () => {
   const source = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
   const start = source.indexOf('      for (const { _id, value } of userSettings)')
-  const end = source.indexOf('      const hasNavigationItems', start)
+  const end = source.indexOf('      // Settings split out of one that is still a setting', start)
   assert.ok(start >= 0 && end > start)
   const stored = {
     syncServerUrl: 'https://sync.d3sox.me',
@@ -404,7 +344,7 @@ test('settings migrations read every legacy key in one query', async () => {
     externalPlayerCustomArgs: '["--a","--b"]',
     defaultViewingMode: 'theatre',
     watchedProgressSavingMode: 'never',
-    screenshotMode: 'prompt_folder',
+    // The screenshot mode keeps its default, which asks for the folder.
   })
 })
 
@@ -601,11 +541,11 @@ test('migrates the former scroll player settings to the Keep the Player Visible 
       { keepPlayerVisibleOnScroll: false, quickSettings: ['keepPlayerVisibleOnScroll', 'hideComments'] },
     ],
     [[{ _id: 'scrollMiniPlayerEnabled', value: false }], { keepPlayerVisibleOnScroll: false }],
-    // Startup maps the older Picture-in-Picture mode only while the switch is not saved.
-    [[{ _id: 'scrollPlayerMode', value: 'mini' }], { keepPlayerVisibleOnScroll: true }],
+    // Keeping the player visible is the default.
+    [[{ _id: 'scrollPlayerMode', value: 'mini' }], {}],
     [
       [{ _id: 'scrollMiniPlayerEnabled', value: false }, { _id: 'scrollPlayerMode', value: 'pin' }],
-      { keepPlayerVisibleOnScroll: true },
+      {},
     ],
   ]) {
     const settings = memoryDatastore('settings')
@@ -639,7 +579,8 @@ test('migrates the Limit Titles to Two Lines switch to the Title Lines select', 
         syncServerSettingUpdatedAt: { limitTitlesToTwoLines: 20, titleLineLimit: 20 },
       },
     ],
-    [[{ _id: 'limitTitlesToTwoLines', value: true }], { titleLineLimit: 2 }],
+    // Two lines is the default.
+    [[{ _id: 'limitTitlesToTwoLines', value: true }], {}],
     [
       [
         { _id: 'limitTitlesToTwoLines', value: false },
@@ -731,7 +672,7 @@ test('a failed control bar migration retries on the next launch', async () => {
 
 const migrateNavigation = startupMigration(
   '// Navigation lists saved before a page joined',
-  '// Playlists inherited the global size',
+  'const preferredCaptionLocaleEntry = userSettings.find(',
   'navigationItems',
   {
     NAVIGATION_TWITCH_MIGRATION_SETTING: 'navigationTwitchMigration',
@@ -770,8 +711,8 @@ test('saved navigation lists gain the Twitch and Notes pages once', async () => 
   assert.deepEqual([...failing.navigationItems], ['home', 'twitch', 'notes'])
 })
 
-const autoLoadCommentsMigrationStart = settingsSource.indexOf('      // Auto Load Next Page used to control comments too')
-const autoLoadCommentsMigrationEnd = settingsSource.indexOf('      if (legacyHideAiVideoSummariesEntry)', autoLoadCommentsMigrationStart)
+const splitOutSettingsStart = settingsSource.indexOf('      // Settings split out of one that is still a setting')
+const splitOutSettingsEnd = settingsSource.indexOf('      // Navigation lists saved before a page joined', splitOutSettingsStart)
 
 const syncTimestampWriterStart = settingsSource.indexOf('function updateSettingSyncTimestamp(')
 const syncTimestampWriterEnd = settingsSource.indexOf('const settingWrites =', syncTimestampWriterStart)
@@ -779,10 +720,11 @@ const lockedSettingUpdateStart = settingsSource.indexOf('/** @type {Map<string, 
 const lockedSettingUpdateEnd = settingsSource.indexOf('/**\n * Applies `update` to the saved bookmarks', lockedSettingUpdateStart)
 
 /**
+ * Runs the startup step that saves settings split out of one that is still a setting.
  * @param {Record<string, unknown>} stored
  * @param {Record<string, number>} [startupEditTimes] edit times saved earlier in startup
  */
-async function migrateAutoLoadComments(stored, startupEditTimes) {
+async function saveSplitOutSettings(stored, startupEditTimes) {
   const userSettings = Object.entries(stored).map(([_id, value]) => ({ _id, value }))
   // Earlier startup steps save edit times after reading the settings.
   if (startupEditTimes) stored.syncServerSettingUpdatedAt = startupEditTimes
@@ -790,9 +732,12 @@ async function migrateAutoLoadComments(stored, startupEditTimes) {
   await vm.runInNewContext(`(async () => {
     ${settingsSource.slice(syncTimestampWriterStart, syncTimestampWriterEnd)}
     ${settingsSource.slice(lockedSettingUpdateStart, lockedSettingUpdateEnd)}
-    ${settingsSource.slice(autoLoadCommentsMigrationStart, autoLoadCommentsMigrationEnd)}
+    ${settingsSource.slice(splitOutSettingsStart, splitOutSettingsEnd)}
   })()`, {
     userSettings,
+    settingsById: new Map(userSettings.map(entry => [entry._id, entry])),
+    splitOutSettingValues,
+    defaultMutationId: key => `set${key[0].toUpperCase()}${key.slice(1)}`,
     commit: (mutation, value) => { commits[mutation] = value },
     DBSettingHandlers: {
       findValue: async key => stored[key],
@@ -806,13 +751,22 @@ async function migrateAutoLoadComments(stored, startupEditTimes) {
   return JSON.parse(JSON.stringify({ stored, commits }))
 }
 
-test('startup copies Auto Load Next Page to comments with its sync edit time', async () => {
+test('startup saves settings split out of one that is still a setting once, with its sync edit time', async () => {
+  const splitOut = {
+    navigationItems: DEFAULT_NAVIGATION_ITEMS,
+    hideLiveChatReplay: false,
+    autoLoadComments: true,
+    playlistThumbnailSize: 100,
+  }
+  const { autoLoadComments, ...withoutComments } = splitOut
   const editTimes = { generalAutoLoadMorePaginatedItemsEnabled: 20, keyboardShortcuts: 30 }
-  assert.deepEqual(await migrateAutoLoadComments({
+  assert.deepEqual(await saveSplitOutSettings({
+    ...withoutComments,
     generalAutoLoadMorePaginatedItemsEnabled: false,
     syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20 },
   }, { generalAutoLoadMorePaginatedItemsEnabled: 20, keyboardShortcuts: 30 }), {
     stored: {
+      ...splitOut,
       generalAutoLoadMorePaginatedItemsEnabled: false,
       autoLoadComments: false,
       // Keeps the edit time an earlier startup migration saved.
@@ -821,18 +775,44 @@ test('startup copies Auto Load Next Page to comments with its sync edit time', a
     commits: { setAutoLoadComments: false, setSyncServerSettingUpdatedAt: { ...editTimes, autoLoadComments: 20 } },
   })
 
-  // Without a recorded edit, the copy is not an edit either.
-  assert.deepEqual(await migrateAutoLoadComments({}), {
-    stored: { autoLoadComments: true },
-    commits: { setAutoLoadComments: true },
+  // Without a recorded edit, the copy is not an edit either. Fresh
+  // installations save them too, so a later change of the setting they came
+  // from is not copied on the next start.
+  assert.deepEqual(await saveSplitOutSettings({}), {
+    stored: splitOut,
+    commits: {
+      setNavigationItems: DEFAULT_NAVIGATION_ITEMS,
+      setHideLiveChatReplay: false,
+      setAutoLoadComments: true,
+      setPlaylistThumbnailSize: 100,
+    },
+  })
+  assert.equal(autoLoadComments, true)
+  assert.deepEqual(await saveSplitOutSettings({ hidePlaylists: true, hideLiveChat: true, thumbnailSize: 3 }), {
+    stored: {
+      hidePlaylists: true,
+      hideLiveChat: true,
+      thumbnailSize: 3,
+      navigationItems: DEFAULT_NAVIGATION_ITEMS.filter(id => id !== 'userplaylists'),
+      hideLiveChatReplay: true,
+      autoLoadComments: true,
+      playlistThumbnailSize: 3,
+    },
+    commits: {
+      setNavigationItems: DEFAULT_NAVIGATION_ITEMS.filter(id => id !== 'userplaylists'),
+      setHideLiveChatReplay: true,
+      setAutoLoadComments: true,
+      setPlaylistThumbnailSize: 3,
+    },
   })
 
   // A saved choice is never replaced.
-  assert.deepEqual(await migrateAutoLoadComments({
+  assert.deepEqual(await saveSplitOutSettings({
+    ...splitOut,
     generalAutoLoadMorePaginatedItemsEnabled: false,
-    autoLoadComments: true,
+    hideLiveChat: true,
   }), {
-    stored: { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: true },
+    stored: { ...splitOut, generalAutoLoadMorePaginatedItemsEnabled: false, hideLiveChat: true },
     commits: {},
   })
 })
@@ -1049,7 +1029,6 @@ test('replaces the switch for each choice with a list of the choices that were o
   const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
   assert.deepEqual(stored, {
     castProtocols: ['fcast'],
-    ytDlpAutomaticDownloadConditions: [],
     syncServerSettingUpdatedAt: { showChromecastButton: 10, showDlnaCastButton: 30, castProtocols: 30 },
   })
 
@@ -1068,3 +1047,146 @@ test('replaces the switch for each choice with a list of the choices that were o
   const current = { key: 'castProtocols', value: ['dlna'], updatedAt: 5 }
   assert.equal(migrateLegacySyncedSettings({ ...migrated, castProtocols: current }).castProtocols, current)
 })
+
+const { createDefaultSettings } = await import('../../src/settingsDefaults.js')
+const { NON_TRANSFERABLE_SETTINGS } = await import('../../src/nonTransferableSettings.js')
+const { DEVICE_LOCAL_SETTING_KEYS } = await import('../../src/renderer/helpers/platformSettings.js')
+const SETTING_DEFAULTS = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
+const FORMER_DEFAULT_QUICK_SETTINGS = ['baseTheme', 'mainColor', 'uiScale', 'thumbnailSize', 'defaultQuality', 'playNextVideo',
+  'enableSubtitlesByDefault', 'listType', 'playlistViewType', 'hideRecommendedVideos', 'hideComments', 'currentLocale', 'region']
+
+/**
+ * Saved, imported or synced settings from older versions, and the settings the
+ * app shows for them afterwards. Synced entries get edit time 10, except the
+ * current settings that they also hold, which get 20 unless `times` says
+ * otherwise. Settings that stay on each device don't sync.
+ * @type {Array<[Record<string, unknown>, Record<string, unknown>, { sync?: false, times?: Record<string, number> }?]>}
+ */
+const LEGACY_SETTING_CASES = [
+  [{ currentLocale: 'en_GB' }, { currentLocale: 'en-GB' }],
+  [{ externalPlayerCustomArgs: '--a;--b' }, { externalPlayerCustomArgs: '["--a","--b"]' }],
+  [{ externalPlayerCustomArgs: '' }, { externalPlayerCustomArgs: '[]' }],
+  [{ defaultTheatreMode: true }, { defaultViewingMode: 'theatre' }],
+  [{ saveWatchedProgress: false }, { watchedProgressSavingMode: 'never' }],
+  [{ screenshotAskPath: false }, { screenshotMode: 'default_folder' }],
+  [{ landingPage: 'settings' }, { landingPage: 'subscriptions' }],
+  [
+    { rememberPlaybackSpeedPerChannel: false, autoUpdateChannelPlaybackSpeeds: true },
+    { autoUpdateChannelPlaybackSpeeds: false },
+    { times: { autoUpdateChannelPlaybackSpeeds: 5 } },
+  ],
+  [{ rememberVolumePerChannel: true, autoUpdateChannelVolumes: true }, { autoUpdateChannelVolumes: true }],
+  [{ hideVideoDescription: true }, { videoDescriptionMode: 'hide' }],
+  [{ limitTitlesToTwoLines: false }, { titleLineLimit: 0 }],
+  [{ holdToDoublePlaybackSpeed: false }, { holdPlaybackRateMultiplier: 0 }],
+  [{ showThumbnailPreviews: false }, { thumbnailPreviewMode: 'off' }],
+  [{ thumbnailDataSaver: true }, { thumbnailDataSaverMode: 'always' }],
+  [{ compactNavigationLabels: true }, { navigationBarLabels: 'none' }],
+  [{ scrollPlayerMode: 'off', scrollMiniPlayerEnabled: true }, { keepPlayerVisibleOnScroll: false }],
+  [{ autoPictureInPictureMode: 'never' }, { keepPlayerVisibleOnScroll: false, autoPictureInPictureTriggers: [] }],
+  [{ autoPictureInPictureMode: 'both' }, { keepPlayerVisibleOnScroll: true, autoPictureInPictureTriggers: ['tab', 'minimize'] }],
+  [
+    { autoPictureInPictureOnTabChange: true, autoPictureInPictureMode: 'never', scrollMiniPlayerEnabled: true },
+    { autoPictureInPictureTriggers: ['tab', 'minimize'], keepPlayerVisibleOnScroll: true },
+  ],
+  [
+    { hideHome: true, hidePlaylists: true },
+    { navigationItems: DEFAULT_NAVIGATION_ITEMS.filter(id => id !== 'home' && id !== 'userplaylists'), hidePlaylists: true },
+    { sync: false },
+  ],
+  [{ enableBlockLists: true, blurBlockedItems: true }, { blockedItemsMode: 'blur' }],
+  [{ compactMobileMiniPlayer: true }, { phoneMiniPlayerControls: ['title', 'playPause'] }],
+  [{ useFixedTabWidth: true }, { fixedTabWidth: 180 }],
+  [{ ytDlpPreloadEnabled: true, ytDlpPreloadCount: 4 }, { ytDlpPreloadCount: 4 }],
+  [{ ytDlpSubtitleUseCookies: true }, { ytDlpCookieUses: ['downloads', 'subtitles'] }],
+  [{ showFcastButton: true, showDlnaCastButton: false }, { castProtocols: ['fcast'] }],
+  [{ ytDlpAutomaticDownloadsRequireCharging: true }, { ytDlpAutomaticDownloadConditions: ['charging'] }],
+  [{ updateRelativeTimestamps: false, monoAudio: true, scrollMiniPlayerOnAllTabs: true }, {}],
+  [{ showSubscriptionRefreshToast: false }, { showProgressBarToast: false }],
+  [{ hideLiveChat: true }, { hideLiveChat: true, hideLiveChatReplay: true }, { sync: false }],
+  [{ generalAutoLoadMorePaginatedItemsEnabled: false }, { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: false }],
+  [{ useVerticalTabBar: true }, { tabBarPosition: 'left' }],
+  [{ thumbnailSize: 150 }, { thumbnailSize: 150, playlistThumbnailSize: 150 }, { sync: false }],
+  [{ moveDownloadsToQuickSettings: false }, { moveDownloadsToAppHeader: true }],
+  [{ hideAiVideoSummaries: false }, { aiVideoSummaryMode: 'collapsed' }],
+  [{ quickSettings: ['hideComments', 'compactMobileMiniPlayer'] }, { quickSettings: ['hideComments', 'phoneMiniPlayerControls'] }],
+  // Synced lists only change their IDs.
+  [{ quickSettings: FORMER_DEFAULT_QUICK_SETTINGS }, { quickSettings: DEFAULT_QUICK_SETTINGS }, { sync: false }],
+  [{ syncServerSettingsExcluded: ['limitTitlesToTwoLines'] }, { syncServerSettingsExcluded: ['titleLineLimit'] }],
+
+  // A saved replacement wins over the former setting.
+  [{ saveWatchedProgress: false, watchedProgressSavingMode: 'always' }, { watchedProgressSavingMode: 'always' }],
+  [{ hideVideoDescription: true, videoDescriptionMode: 'expanded' }, { videoDescriptionMode: 'expanded' }],
+  [{ limitTitlesToTwoLines: false, titleLineLimit: 3 }, { titleLineLimit: 3 }],
+  [{ holdToDoublePlaybackSpeed: false, holdPlaybackRateMultiplier: 3 }, { holdPlaybackRateMultiplier: 3 }],
+  [{ showThumbnailPreviews: false, thumbnailPreviewMode: 'video' }, { thumbnailPreviewMode: 'video' }],
+  [{ thumbnailDataSaver: true, thumbnailDataSaverMode: 'metered' }, { thumbnailDataSaverMode: 'metered' }],
+  [{ compactNavigationLabels: true, navigationBarLabels: 'active' }, { navigationBarLabels: 'active' }],
+  [{ scrollPlayerMode: 'off', keepPlayerVisibleOnScroll: true }, { keepPlayerVisibleOnScroll: true }],
+  [
+    { autoPictureInPictureMode: 'both', autoPictureInPictureTriggers: ['blur'], keepPlayerVisibleOnScroll: false },
+    { autoPictureInPictureTriggers: ['blur'], keepPlayerVisibleOnScroll: false },
+  ],
+  [{ hideHome: true, navigationItems: ['history'] }, { navigationItems: ['history'] }, { sync: false }],
+  [{ enableBlockLists: false, blockedItemsMode: 'blur' }, { blockedItemsMode: 'blur' }],
+  [{ compactMobileMiniPlayer: true, phoneMiniPlayerControls: ['next', 'playPause'] }, { phoneMiniPlayerControls: ['next', 'playPause'] }],
+  [{ ytDlpPlaybackAlwaysUseCookies: true, ytDlpCookieUses: ['subtitles'] }, { ytDlpCookieUses: ['subtitles'] }],
+  [{ showFcastButton: true, castProtocols: ['dlna'] }, { castProtocols: ['dlna'] }],
+  [{ showSubscriptionRefreshToast: false, showProgressBarToast: true }, { showProgressBarToast: true }],
+  [{ hideLiveChat: true, hideLiveChatReplay: false }, { hideLiveChat: true, hideLiveChatReplay: false }, { sync: false }],
+  [
+    { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: true },
+    { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: true },
+  ],
+  [{ useVerticalTabBar: true, tabBarPosition: 'right' }, { tabBarPosition: 'right' }],
+  [{ thumbnailSize: 150, playlistThumbnailSize: 120 }, { thumbnailSize: 150, playlistThumbnailSize: 120 }, { sync: false }],
+  [{ moveDownloadsToQuickSettings: false, moveDownloadsToAppHeader: false }, { moveDownloadsToAppHeader: false }],
+  [{ hideAiVideoSummaries: false, aiVideoSummaryMode: 'expanded' }, { aiVideoSummaryMode: 'expanded' }],
+  // These former settings decide even over a saved replacement.
+  [{ defaultTheatreMode: true, defaultViewingMode: 'fullscreen' }, { defaultViewingMode: 'theatre' }, { times: { defaultViewingMode: 5 } }],
+  [{ screenshotAskPath: false, screenshotMode: 'prompt_folder' }, { screenshotMode: 'default_folder' }, { times: { screenshotMode: 5 } }],
+  [{ useFixedTabWidth: false, fixedTabWidth: 200 }, { fixedTabWidth: 0 }, { times: { fixedTabWidth: 5 } }],
+  [{ ytDlpPreloadEnabled: false, ytDlpPreloadCount: 4 }, { ytDlpPreloadCount: 0 }, { times: { ytDlpPreloadCount: 5 } }],
+]
+
+/**
+ * The given settings as the app shows them: saved values, or their defaults.
+ * @param {Record<string, unknown>} values
+ * @param {string[]} keys
+ */
+const shownSettings = (values, keys) => Object.fromEntries(keys.map(key => [key, Object.hasOwn(values, key) ? values[key] : SETTING_DEFAULTS[key]]))
+
+for (const [legacy, expected, { sync = true, times = {} } = {}] of LEGACY_SETTING_CASES) {
+  test(`${JSON.stringify(legacy)} migrates the same way when saved, imported and synced`, async () => {
+    const keys = Object.keys(expected)
+    // Former settings that are no longer settings
+    const removed = Object.keys(legacy).filter(key => !Object.hasOwn(expected, key))
+
+    const imported = migrateLegacySettings(legacy)
+    assert.deepEqual(shownSettings(imported, keys), expected, 'imported')
+    for (const key of removed) assert.equal(Object.hasOwn(imported, key), false, `imported ${key}`)
+
+    // Saved settings migrate before the settings load, and startup saves the
+    // settings split out of others once they loaded.
+    const settings = memoryDatastore('settings')
+    await settings.insertAsync(Object.entries(legacy).map(([_id, value]) => ({ _id, value })))
+    await migrateStoredSettings(settings)
+    const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+    for (const { setting, value } of splitOutSettingValues(new Map(Object.entries(stored)))) stored[setting] = value
+    assert.deepEqual(shownSettings(stored, keys), expected, 'saved')
+    for (const key of removed) assert.equal(Object.hasOwn(stored, key), false, `saved ${key}`)
+
+    const syncedKeys = keys.filter(key => !DEVICE_LOCAL_SETTING_KEYS.has(key) && !NON_TRANSFERABLE_SETTINGS.has(key))
+    if (sync && syncedKeys.length > 0) {
+      const entries = Object.fromEntries(Object.entries(legacy).map(([key, value]) => [key, {
+        key, value, updatedAt: times[key] ?? (Object.hasOwn(expected, key) ? 20 : 10),
+      }]))
+      const synced = migrateLegacySyncedSettings(entries)
+      const syncedValues = Object.fromEntries(Object.entries(synced).map(([key, entry]) => [key, entry.value]))
+      assert.deepEqual(shownSettings(syncedValues, syncedKeys), shownSettings(expected, syncedKeys), 'synced')
+      for (const key of keys.filter(key => !syncedKeys.includes(key))) {
+        assert.equal(synced[key], entries[key], `synced ${key} stays on each device`)
+      }
+    }
+  })
+}

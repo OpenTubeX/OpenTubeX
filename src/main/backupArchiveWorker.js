@@ -9,7 +9,7 @@ import { getTransferableSettings } from '../nonTransferableSettings.js'
 import { collectProfileSettings } from '../profileSettings.js'
 import { createDefaultSettings, resolveDefaultLandingPage } from '../settingsDefaults.js'
 import { BACKUP_SECTIONS, PROFILE_DATA_SECTIONS, createUnifiedBackup } from '../renderer/helpers/unifiedBackup.js'
-import { migrateLegacySettings } from '../renderer/helpers/settings-migrations.js'
+import { migrateLegacySettings } from '../datastores/settingsMigrations.js'
 
 const { profileDirectory, sections = BACKUP_SECTIONS, settings: currentSettings } = workerData
 
