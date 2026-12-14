@@ -696,10 +696,10 @@ function announce(announcements) {
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   import('./rssFeedNotifications.js')
     .then(({ announceRssFeedItems }) => announceRssFeedItems(announcements))
-    .then(() => {
+    .then((announced) => {
       // Items seen, also through a sync, while their news was on its way
       const marks = loadRssFeedSeenMarks()
-      const seenUrls = announcements.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url)
+      const seenUrls = announced.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url)
       markNotificationsRead(seenUrls, seenUrls)
     })
     .catch(error => console.error('Failed to announce new RSS feed items', error))

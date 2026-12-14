@@ -129,12 +129,17 @@ async function announce(feed, item) {
  * another window announced already are left out.
  * @param {{ feed: RssFeed, item: RssFeedItem, key: string }[]} announcements
  * `key` identifies the item across windows
+ * @returns {Promise<{ feed: RssFeed, item: RssFeedItem, key: string }[]>} the announcements it notified about
  */
 export async function announceRssFeedItems(announcements) {
-  if (announcements.length === 0 || !rssFeedNotificationsShown()) return
-  for (const { feed, item, key } of await takeUnannounced(announcements)) {
-    if (!isStillAnnounced(feed, key)) continue
+  /** @type {typeof announcements} */
+  const announced = []
+  if (announcements.length === 0 || !rssFeedNotificationsShown()) return announced
+  for (const announcement of await takeUnannounced(announcements)) {
+    if (!isStillAnnounced(announcement.feed, announcement.key)) continue
     // One failed notification must not skip the others
-    await announce(feed, item).catch(error => console.error('Failed to announce a new RSS feed item', error))
+    await announce(announcement.feed, announcement.item)
+      .then(() => announced.push(announcement), error => console.error('Failed to announce a new RSS feed item', error))
   }
+  return announced
 }
