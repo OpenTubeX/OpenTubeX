@@ -78,7 +78,7 @@
         <FtSettingSwitchRow
           v-if="store.getters.getTabsEnabled"
           setting="switchToNewTabs"
-          :description="t('Tooltips.General Settings.Switch to New Tabs')"
+          :description="t('Tooltips.General Settings.Switch to New Tabs', { modifier: getLocalizedShortcut('ctrl') })"
           :title="t('Settings.General Settings.Switch to New Tabs')"
           :icon="['fas', 'arrow-up-right-from-square']"
         />
@@ -431,6 +431,7 @@ import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
 import { enabledPlatforms, setEnabledPlatforms } from '../../../helpers/enabledPlatforms'
+import { getLocalizedShortcut } from '../../../helpers/utils'
 import { PLATFORM_ICONS, PLATFORMS } from '../../../../platforms/index'
 import {
   DATE_FORMAT_OPTIONS,

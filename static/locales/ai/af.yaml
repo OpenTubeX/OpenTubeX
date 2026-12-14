@@ -3198,7 +3198,7 @@ Tooltips:
       Laai voorheen gelaaide oortjies herlaai die oortjies wat gelaai was toe OpenTubeX gesluit het en hou die ander ontlaai.
       Laai laaste aktiewe oortjie herstel die vorige sessie met die ander oortjies oop maar ontlaai; hulle laai wanneer u daarop klik.
       Begin met ’n leë sessie slaan die gestoorde oortjies oor en maak ’n nuwe venster oop.
-    Switch to New Tabs: "“Maak oop in ’n nuwe oortjie” skakel na die nuwe oortjie in plaas daarvan om dit in die agtergrond oop te maak. ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop."
+    Switch to New Tabs: "“Maak oop in ’n nuwe oortjie” en {modifier}+klik op ’n skakel skakel na die nuwe oortjie in plaas daarvan om dit in die agtergrond oop te maak. ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop."
     Close Window With Last Tab: Wanneer af, maak die sluiting van die laaste oortjie eerder ’n nuwe oortjie oop, sodat die venster oop bly totdat u dit sluit.
     Remember Tab Navigation History: Elke oortjie se terug- en vorentoe-navigasiegeskiedenis word gestoor en herstel wanneer OpenTubeX herbegin.
     Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Af versteek ook die kennisgewingopsies.

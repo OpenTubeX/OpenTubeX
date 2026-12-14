@@ -202,3 +202,15 @@ test.describe('a long search history', () => {
     await expect(page).toHaveURL(/#\/search\/long%20search%20100/)
   })
 })
+
+test('picking a saved search on phones closes the search and opens the results', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 375, height: 700 })
+  await page.locator('.navSearchButton').click()
+  const container = page.locator('.topNav .searchContainer')
+  await expect(container).toBeVisible()
+  await page.locator(sel.searchInput).fill('search 01')
+  await page.locator('.topNav .search .list li').first().click()
+
+  await expect(page).toHaveURL(/#\/search\/search%2001/)
+  await expect(container).toBeHidden()
+})

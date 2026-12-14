@@ -697,7 +697,7 @@
         <FtSettingSwitchRow
           setting="videoPlaybackRateMouseScroll"
           :title="t('Settings.Player Settings.Scroll Playback Rate Over Video Player')"
-          :tooltip="t('Tooltips.Player Settings.Scroll Playback Rate Over Video Player')"
+          :tooltip="t('Tooltips.Player Settings.Scroll Playback Rate Over Video Player', { modifier: getLocalizedShortcut('ctrl') })"
           :icon="['fas', 'gauge']"
         />
         <FtSettingSwitchRow
@@ -1048,7 +1048,7 @@ import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { getDataSaverPresets } from '../../../helpers/settingPresets'
-import { showToast } from '../../../helpers/utils'
+import { getLocalizedShortcut, showToast } from '../../../helpers/utils'
 import { getOptionIcons, MEDIA_FORMAT_ICONS } from '../../../helpers/settingOptionIcons'
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../../../constants'
 import {

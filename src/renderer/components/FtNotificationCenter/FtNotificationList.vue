@@ -301,10 +301,12 @@ function handleClick(entry, event) {
   const ctrlOrCmdPressed = process.platform === 'darwin' ? event.metaKey : event.ctrlKey
   if (opensTab(entry) && ctrlOrCmdPressed && !event.altKey) {
     event.preventDefault()
-    // Like plain clicks, but a new window leaves this one's settings open.
-    if (!event.shiftKey) store.dispatch('hideSettingsWindow')
-    openInternalPath({ path: entry.path, query: entry.query, title: getNotificationTabTitle(entry), doCreateNewWindow: event.shiftKey, doCreateNewTab: !event.shiftKey, morphFrom: event.currentTarget })
-    emit('opened-in-tab', entry, event)
+    // Like in browsers, Ctrl/Cmd+click opens a background tab unless the user chose to switch to new tabs
+    const background = !event.shiftKey && store.getters.getOpenNewTabsInBackground
+    // Like plain clicks, but a new window or background tab leaves this one's settings open.
+    if (!event.shiftKey && !background) store.dispatch('hideSettingsWindow')
+    openInternalPath({ path: entry.path, query: entry.query, title: getNotificationTabTitle(entry), doCreateNewWindow: event.shiftKey, doCreateNewTab: !event.shiftKey, makeActive: !background, morphFrom: event.currentTarget })
+    emit('opened-in-tab', entry, background)
     return
   }
   event.preventDefault()
@@ -316,7 +318,7 @@ function handleClick(entry, event) {
  * @param {MouseEvent} event
  */
 function handleAuxClick(entry, event) {
-  if (opensTab(entry) && event.button === 1) emit('opened-in-tab', entry, event)
+  if (opensTab(entry) && event.button === 1) emit('opened-in-tab', entry, true)
 }
 </script>
 

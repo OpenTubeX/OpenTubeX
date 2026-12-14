@@ -1146,7 +1146,7 @@ function handleChannelLinkClick(event) {
     avatar: props.channelThumbnail || null,
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
-    makeActive: !isMiddleClick,
+    makeActive: !isMiddleClick && !store.getters.getOpenNewTabsInBackground,
     lazyLoad: isUnloadedBackgroundTabClick(event),
     morphFrom: event.currentTarget
   })

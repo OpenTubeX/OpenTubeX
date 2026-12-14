@@ -3381,7 +3381,7 @@ Tooltips:
       Samodejni način predvaja večino videoposnetkov prek YouTubovega odjemalca visionOS, ki se zažene hitreje in podpira samodejno kakovost. Prenosi v živo in videoposnetki, ki jih ne more predvajati, uporabljajo SABR.
       Samo SABR vedno uporablja YouTubov spletni odjemalec, ki se zažene počasneje in nima samodejne kakovosti.
     Title Lines: "Skrajša naslove videoposnetkov in seznamov predvajanja na seznamih in v mrežah na izbrano število vrstic s tropičjem, za enotnejše kartice. Premaknite kazalec nad naslov, da ga vidite v celoti."
-    Switch to New Tabs: "»Odpri v novem zavihku« preklopi na novi zavihek, namesto da bi ga odprlo v ozadju. Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju."
+    Switch to New Tabs: "»Odpri v novem zavihku« in {modifier}+klik na povezavo preklopita na novi zavihek, namesto da bi ga odprla v ozadju. Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju."
     Close Window With Last Tab: 'Ko je izklopljeno, zaprtje zadnjega zavihka namesto tega odpre nov zavihek, zato okno ostane odprto, dokler ga ne zaprete.'
     Preferred Video Codec: |
       Samodejni način daje prednost kodekom, ki jih vaša naprava lahko dekodira strojno.
@@ -3443,7 +3443,7 @@ Tooltips:
     Proxy Videos Through Invidious: Za posredovanje videoposnetkov se poveže z Invidiousom namesto neposredno z YouTubom.
     Default Media Format: Nastavite oblike zapisa za predvajanje videoposnetkov. Oblike DASH omogočajo višjo kakovost. Starejše oblike so omejene na največ 360p, vendar porabijo manj pasovne širine. Zvočne oblike vsebujejo le zvočni pretok.
     Use Quick Playback Speed Bar: Na desni strani kontrolnikov predvajalnika prikaže vrstico za hitro spreminjanje hitrosti predvajanja. Če je omogočeno ročno shranjevanje hitrosti predvajanja za posamezne kanale, vrstica vsebuje tudi gumb za shranjevanje hitrosti trenutnega kanala.
-    Scroll Playback Rate Over Video Player: Ko je kazalec nad videoposnetkom, pridržite tipko Control (tipko Command v računalnikih Mac) in zavrtite miškin kolešček naprej ali nazaj, da spremenite hitrost predvajanja. Za hitro vrnitev na privzeto hitrost predvajanja pridržite tipko Control (tipko Command v računalnikih Mac) in kliknite levi miškin gumb (1x, razen če je bila hitrost spremenjena v nastavitvah).
+    Scroll Playback Rate Over Video Player: Ko je kazalec nad videoposnetkom, pridržite tipko {modifier} in zavrtite miškin kolešček naprej ali nazaj, da spremenite hitrost predvajanja. Za hitro vrnitev na privzeto hitrost predvajanja pridržite tipko {modifier} in kliknite levi miškin gumb (1x, razen če je bila hitrost spremenjena v nastavitvah).
     Multiply Seek Interval by Playback Rate: Ko je možnost omogočena, se presledki preskakovanja (smerne tipke in J/L) pomnožijo s trenutno hitrostjo predvajanja. Ko je onemogočena, ostanejo enaki ne glede na hitrost predvajanja.
     Show Playback Rate Adjusted Timestamp: Ko je možnost omogočena in hitrost predvajanja ni 1x, predvajalnik za običajnim prikazom časovnega žiga v oklepaju prikaže časovni žig, prilagojen hitrosti predvajanja.
     Use YouTube-style Shorts: Videoposnetke Shorts prikaže v pokončni mreži na straneh naročnin in kanalov ter uporabi predvajalnik Shorts v slogu YouTuba.

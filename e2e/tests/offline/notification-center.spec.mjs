@@ -189,12 +189,20 @@ test('middle and Ctrl clicks open notifications in new tabs', async ({ app, page
       return { action: 'deny' }
     })
   })
+  // Ctrl or Cmd+click opens a background tab too, unless new tabs switch.
   await entries.nth(0).click({ modifiers: [shortcutModifier] })
   await expect(page.locator(sel.tabs)).toHaveCount(3)
   expect(await app.electronApp.evaluate(() => globalThis.windowOpenRequests)).toBe(0)
+  await expect(page.locator(sel.tabs).first()).toHaveClass(/active/)
+  expect(page.url()).toBe(startUrl)
+  await expect(entries).toHaveCount(2)
+  await expect(bell).not.toHaveAttribute('data-unread-count')
+
+  await page.evaluate(() => window.$store.dispatch('updateSwitchToNewTabs', true))
+  await entries.nth(0).click({ modifiers: [shortcutModifier] })
+  await expect(page.locator(sel.tabs)).toHaveCount(4)
   await expect(page).toHaveURL(new RegExp(`#/watch/${second}$`))
   await expect(dropdown).toHaveCount(0)
-  await expect(bell).not.toHaveAttribute('data-unread-count')
 })
 
 test('the list stays open behind the context menu of a notification', async ({ app, page }) => {
