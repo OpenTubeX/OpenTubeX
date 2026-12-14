@@ -308,7 +308,7 @@ test.describe('video downloads', () => {
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
       `printf '%s\\n' "$@" > '${capturedArgs}'`,
       `printf '%s\\n' '${metadataLine}'`,
-      `printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t1\\t640\\t360\\t${downloadedFile}\\n'`
+      `printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\t1\\t640\\t360\\t"${downloadedFile}"\\n'`
     ].join('\n'))
     await chmod(executable, 0o755)
     await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
@@ -340,7 +340,7 @@ test.describe('video downloads', () => {
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
       `printf '%s\\n' "$@" > '${capturedArgs}'`,
-      `printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t1\\t0\\t0\\t${downloadedFile}\\n'`
+      `printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\t1\\t0\\t0\\t"${downloadedFile}"\\n'`
     ].join('\n'))
     await chmod(executable, 0o755)
     await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
@@ -743,7 +743,7 @@ test.describe('video downloads', () => {
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
       `printf '%s\\n' '${metadataLine}'`,
-      `printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t1\\t640\\t360\\t${downloadedFile}\\n'`
+      `printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\t1\\t640\\t360\\t"${downloadedFile}"\\n'`
     ].join('\n'))
     await chmod(executable, 0o755)
     await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
@@ -786,9 +786,9 @@ test.describe('video downloads', () => {
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
       `printf '%s\\n' "$@" >> '${argumentsFile}'`,
       'if printf \'%s\\n\' "$@" | grep -q -- \'--extract-audio\'; then',
-      `  printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t2\\tNA\\tNA\\t${downloadedAudioFile}\\n'`,
+      `  printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\t2\\tNA\\tNA\\t"${downloadedAudioFile}"\\n'`,
       'else',
-      `  printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t30\\t640\\t360\\t${downloadedFile}\\n'`,
+      `  printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\t30\\t640\\t360\\t"${downloadedFile}"\\n'`,
       'fi'
     ].join('\n'))
     await chmod(executable, 0o755)
@@ -1004,7 +1004,7 @@ test.describe('video downloads', () => {
     await writeFile(executable, [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-      `printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t${duration}\\tNA\\tNA\\t${downloadedFile}\\n'`
+      `printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\t${duration}\\tNA\\tNA\\t"${downloadedFile}"\\n'`
     ].join('\n'))
     await chmod(executable, 0o755)
     await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
@@ -1040,7 +1040,7 @@ test.describe('video downloads', () => {
     await writeFile(executable, [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-      `printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t1\\tNA\\tNA\\t${downloadedDirectory}\\n'`
+      `printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\t1\\tNA\\tNA\\t"${downloadedDirectory}"\\n'`
     ].join('\n'))
     await chmod(executable, 0o755)
     await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
@@ -1067,8 +1067,8 @@ test.describe('video downloads', () => {
     await writeFile(executable, [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
-      `printf '__OPENTUBEX_FILE__:eeeeeeeeeee\\t${availableFile}\\n'`,
-      `printf '__OPENTUBEX_FILE__:fffffffffff\\t${missingFile}\\n'`
+      `printf '__OPENTUBEX_FILE__:"eeeeeeeeeee"\\tNA\\tNA\\tNA\\t"${availableFile}"\\n'`,
+      `printf '__OPENTUBEX_FILE__:"fffffffffff"\\tNA\\tNA\\tNA\\t"${missingFile}"\\n'`
     ].join('\n'))
     await chmod(executable, 0o755)
     await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })

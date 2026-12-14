@@ -83,7 +83,7 @@ test('quitting during a live recording keeps what it recorded', { timeout: 10_00
   // yt-dlp finishes the file with what it recorded
   const recording = join(userData, 'Live stream [aaaaaaaaaaa].mp4')
   await writeFile(recording, 'recorded')
-  child.stdout.emit('data', `__OPENTUBEX_FILE__:aaaaaaaaaaa\t${recording}\n`)
+  child.stdout.emit('data', `__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"${recording}"\n`)
   child.exitCode = 0
   child.emit('close', 0)
   await shutdown

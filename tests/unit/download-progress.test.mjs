@@ -5,7 +5,7 @@ import vm from 'node:vm'
 
 import { downloadErrorMessage } from '../../src/renderer/helpers/downloadErrors.js'
 import { downloadActivityText } from '../../src/renderer/helpers/downloadActivity.js'
-import { expectedDownloadDuration } from '../../src/ytDlpArguments.js'
+import { expectedDownloadDuration, parseYtDlpPrintedField } from '../../src/ytDlpArguments.js'
 import { cleanOutputLine, downloadedStream, formatDownloadEta } from '../../src/main/downloadQueue.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
@@ -43,6 +43,7 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
     POSTPROCESSING_START_REGEX: /^never$/,
     subtitlesOnly: false,
     isVideoId,
+    parseYtDlpPrintedField,
     downloadFolders: ['/downloads'],
     isPathInsideFolders: () => true,
     ...overrides,
@@ -259,7 +260,7 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
   assert.equal(lines.length, 1)
   listeners['stderr:data']('LOAD__:finished\t97.3%\t2MiB/s\t00:00\r\n__OPENTUBEX_PROCESSING__\n')
   // only `--print` on stdout may report the files that get served and trashed
-  listeners['stderr:data']('__OPENTUBEX_FILE__:aaaaaaaaaaa\t/home/user/.ssh/id_ed25519\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n')
+  listeners['stderr:data']('__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"/home/user/.ssh/id_ed25519"\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n')
   assert.deepEqual(lines, [
     '__OPENTUBEX_PREPARING__:aaaaaaaaaaa',
     '__OPENTUBEX_DOWNLOAD__:finished\t97.3%\t2MiB/s\t00:00',

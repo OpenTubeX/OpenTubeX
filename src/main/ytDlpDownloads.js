@@ -3,6 +3,7 @@ import {
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX,
+  parseYtDlpPrintedField
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -846,7 +847,9 @@ async function startYtDlpDownload(
     '--newline',
     '--progress',
     '--print',
-    `after_move:${FINAL_PATH_PREFIX}%(id)s\t%(duration)s\t%(width)s\t%(height)s\t%(filepath)s`,
+    // As JSON, so IDs and paths that come from the media's address, such as a
+    // feed's enclosure, cannot add fields or lines of their own
+    `after_move:${FINAL_PATH_PREFIX}%(id)j\t%(duration)j\t%(width)j\t%(height)j\t%(filepath)j`,
     '--print',
     `${subtitlesOnly ? 'video' : 'after_move'}:${FINAL_METADATA_PREFIX}%(id)j\t%(title)j\t%(thumbnail|null)j\t%(channel,uploader|null)j\t%(channel_id|null)j`,
     // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
@@ -1472,21 +1475,16 @@ async function startYtDlpDownload(
 
     if (line.startsWith(FINAL_PATH_PREFIX)) {
       const fields = line.slice(FINAL_PATH_PREFIX.length).split('\t')
-      const hasMediaMetadata = fields.length >= 5
-      const [videoId, rawDuration, rawWidth, rawHeight] = fields
-      const pathParts = fields.slice(hasMediaMetadata ? 4 : fields.length > 1 ? 1 : 0)
-      const destination = pathParts.join('\t')
-      if (!isPathInsideFolders(destination, downloadFolders)) return
+      if (fields.length !== 5) return
+      const [videoId, duration, width, height, destination] = fields.map(parseYtDlpPrintedField)
+      if (typeof destination !== 'string' || !isPathInsideFolders(destination, downloadFolders)) return
       status.destination = destination
       if (status.destination !== '' && !status.destinations.includes(status.destination)) {
         status.destinations.push(status.destination)
       }
       // Other sites have their own IDs, which only identify the file within its download
-      if ((isVideoId(videoId) || (isExternalMedia && typeof videoId === 'string')) && status.destination !== '' &&
+      if (typeof videoId === 'string' && (isVideoId(videoId) || isExternalMedia) && status.destination !== '' &&
         !status.files.some(file => file.path === status.destination)) {
-        const duration = hasMediaMetadata ? Number(rawDuration) : NaN
-        const width = hasMediaMetadata ? Number(rawWidth) : NaN
-        const height = hasMediaMetadata ? Number(rawHeight) : NaN
         status.files.push({
           ...metadataByVideoId.get(videoId),
           videoId: videoId.slice(0, 256),

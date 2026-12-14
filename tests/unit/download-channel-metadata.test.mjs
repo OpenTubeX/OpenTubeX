@@ -5,6 +5,7 @@ import vm from 'node:vm'
 import test from 'node:test'
 
 import { isVideoId } from '../../src/sharedUtils.js'
+import { parseYtDlpPrintedField } from '../../src/ytDlpArguments.js'
 
 const source = await readFile(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
 const start = source.indexOf('  function handleStdoutLine(part, line)')
@@ -23,6 +24,7 @@ function createHandler(status, { isExternalMedia = false, payload = {} } = {}) {
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     isVideoId,
+    parseYtDlpPrintedField,
     isExternalMedia,
     payload,
     truncatesLongTitles: false,
@@ -40,7 +42,7 @@ test('download metadata preserves each playlist file channel regardless of outpu
     const status = { videoId: '', files: [], destinations: [] }
     const handle = createHandler(status)
     const metadata = '__OPENTUBEX_METADATA__:"abcdefghijk"\t"Title"\t"thumbnail"\t"Channel"\t"UC-channel"'
-    const file = '__OPENTUBEX_FILE__:abcdefghijk\t120\t1920\t1080\t/downloads/video.mp4'
+    const file = '__OPENTUBEX_FILE__:"abcdefghijk"\t120\t1920\t1080\t"/downloads/video.mp4"'
     for (const line of metadataFirst ? [metadata, file] : [file, metadata]) handle(line)
     assert.equal(status.files[0].author, 'Channel')
     assert.equal(status.files[0].authorId, 'UC-channel')
@@ -53,12 +55,24 @@ test('download files outside the download folders are not recorded', () => {
   const handle = createHandler(status)
   // custom `--print` arguments can imitate the file line for any path
   for (const path of ['/home/user/.ssh/id_ed25519', '/downloads/../etc/passwd', '/downloads', '/downloads-other/video.mp4']) {
-    handle(`__OPENTUBEX_FILE__:abcdefghijk\t120\t1920\t1080\t${path}`)
+    handle(`__OPENTUBEX_FILE__:"abcdefghijk"\t120\t1920\t1080\t"${path}"`)
   }
   assert.deepEqual(status.files, [])
   assert.deepEqual(status.destinations, [])
-  handle('__OPENTUBEX_FILE__:abcdefghijk\t120\t1920\t1080\t/downloads/Channel/video.mp4')
+  handle('__OPENTUBEX_FILE__:"abcdefghijk"\t120\t1920\t1080\t"/downloads/Channel/video.mp4"')
   assert.deepEqual(status.destinations, ['/downloads/Channel/video.mp4'])
+})
+
+test('file lines record only JSON fields, so an address cannot forge another file', () => {
+  const status = { videoId: '', files: [], destinations: [] }
+  const handle = createHandler(status, { isExternalMedia: true })
+  // yt-dlp prints the ID of a media file from its address, where a line break
+  // and tabs could otherwise start a file line of their own
+  const id = 'a\n__OPENTUBEX_FILE__:evil\tNA\tNA\tNA\t/downloads/other.mp4'
+  handle(`__OPENTUBEX_FILE__:${JSON.stringify(id)}\tNA\tNA\tNA\t"/downloads/a.mp3"`)
+  handle('__OPENTUBEX_FILE__:evil\tNA\tNA\tNA\t/downloads/other.mp4')
+  assert.deepEqual(status.files.map(({ videoId, path }) => ({ videoId, path })), [{ videoId: id, path: '/downloads/a.mp3' }])
+  assert.deepEqual(status.destinations, ['/downloads/a.mp3'])
 })
 
 test('downloads of other sites record their file and keep the title and image of the feed that started them', () => {
@@ -66,7 +80,7 @@ test('downloads of other sites record their file and keep the title and image of
   const handle = createHandler(status, { isExternalMedia: true, payload: { title: 'Episode 12: A title' } })
   // yt-dlp names media files after their file and finds no image
   handle('__OPENTUBEX_METADATA__:"episode-12"\t"episode-12"\tnull\tnull\tnull')
-  handle('__OPENTUBEX_FILE__:episode-12\t1800\tNA\tNA\t/downloads/episode-12.mp3')
+  handle('__OPENTUBEX_FILE__:"episode-12"\t1800\tNA\tNA\t"/downloads/episode-12.mp3"')
   assert.equal(status.title, 'Episode 12: A title')
   assert.equal(status.thumbnail, 'https://images.example.test/cover.jpg')
   assert.deepEqual(status.files.map(({ videoId, path, duration }) => ({ videoId, path, duration })),
