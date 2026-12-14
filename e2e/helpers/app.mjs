@@ -836,7 +836,14 @@ const failureAttachments = new WeakMap()
  * @param {(testInfo: import('@playwright/test').TestInfo) => Promise<void>} attach
  */
 export function attachOnFailure(attach) {
-  const testInfo = base.info()
+  let testInfo
+  try {
+    testInfo = base.info()
+  } catch {
+    // The Android WebView scripts in tests/android reuse these helpers under
+    // node:test, outside a Playwright test.
+    return
+  }
   failureAttachments.set(testInfo, [...failureAttachments.get(testInfo) ?? [], attach])
 }
 
