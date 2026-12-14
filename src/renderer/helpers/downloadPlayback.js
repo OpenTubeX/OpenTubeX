@@ -56,7 +56,7 @@ export function findExternalMediaDownload(downloads, url, { downloadId, filePath
   const playableFile = (download, routed = false) => download &&
     (routed ? isDownloadPlaybackSupported(download) : download.status === 'completed' && ['video', 'audio'].includes(download.mode)) &&
     isExternalMediaDownload(download) && getExternalMediaHistoryId(download.retryPayload.externalUrl) === historyId
-    ? download.files?.find(file => isPlayableDownloadFile(file) && downloadedFileMimeType(download, file) !== undefined &&
+    ? download.files?.find(file => playsDownloadFile(download, file) &&
       (typeof filePath !== 'string' || file.path === filePath))
     : undefined
   const routeId = Number(downloadId)
@@ -80,7 +80,7 @@ export async function refreshDownloadRecords(api, store) {
 export async function playDownloadedFile(downloadId, selectedFile, { refreshDownloads, playNative, navigate, fileNotFound }) {
   const download = (await refreshDownloads()).find(record => record.id === downloadId)
   const file = download && isDownloadPlaybackSupported(download)
-    ? download.files?.find(file => file.available && isPlayableDownloadFile(file) && (
+    ? download.files?.find(file => file.available && playsDownloadFile(download, file) && (
         !selectedFile || (selectedFile.path ? file.path === selectedFile.path : file.videoId === selectedFile.videoId)
       ))
     : null
@@ -100,6 +100,15 @@ export async function playDownloadedFile(downloadId, selectedFile, { refreshDown
 export function isPlayableDownloadFile(file) {
   return file.available !== false &&
     (!process.env.IS_IOS || IOS_PLAYABLE_EXTENSIONS.has(file.extension?.toLowerCase()))
+}
+
+/**
+ * Whether the page of the download plays the file: the media page of another
+ * site's download only plays files with a type, not its subtitles or images.
+ */
+export function playsDownloadFile(download, file) {
+  return isPlayableDownloadFile(file) &&
+    (!isExternalMediaDownload(download) || downloadedFileMimeType(download, file) !== undefined)
 }
 
 /**
@@ -217,7 +226,7 @@ export function downloadQueueVideos(download) {
   const externalId = external ? getExternalMediaHistoryId(download.retryPayload.externalUrl) : null
   if (external && externalId === null) return []
   return (download.files ?? [])
-    .filter(file => (external || file.videoId) && isPlayableDownloadFile(file))
+    .filter(file => (external || file.videoId) && playsDownloadFile(download, file))
     // The media page plays one file of its address
     .slice(0, external ? 1 : undefined)
     .map(file => ({

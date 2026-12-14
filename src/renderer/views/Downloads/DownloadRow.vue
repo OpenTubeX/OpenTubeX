@@ -444,7 +444,7 @@ import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { isDownloadPlaybackSupported, isPlayableDownloadFile, downloadQueueVideos } from '../../helpers/downloadPlayback'
+import { isDownloadPlaybackSupported, downloadQueueVideos, playsDownloadFile } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog } from '../../helpers/downloadActivity'
@@ -676,7 +676,7 @@ const canAccessFiles = computed(() => (
 const canPlay = computed(() => (
   isDownloadPlaybackSupported(props.download) &&
   Array.isArray(props.download.files) &&
-  props.download.files.some(isPlayableDownloadFile)
+  props.download.files.some(file => playsDownloadFile(props.download, file))
 ))
 const modeLabel = computed(() => {
   switch (props.download.mode) {

@@ -84,6 +84,8 @@ test('plays downloaded episodes on their media page under the episode address', 
     lengthSeconds: 1800,
     route,
   }])
+  // The media page streams files of a type it doesn't know instead, so they aren't queued
+  assert.deepEqual(downloadQueueVideos({ ...download, files: [{ ...download.files[0], path: '/downloads/episode.m4b' }] }), [])
   const navigations = []
   await playDownloadedFile(9, null, {
     refreshDownloads: async () => [download],
