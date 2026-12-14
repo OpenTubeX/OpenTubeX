@@ -55,10 +55,13 @@ export const feedRefreshesTogether = shallowRef(/** @type {ReadonlyMap<FeedRefre
  * @param {Promise<unknown>} refresh settles when the feed's refresh does, and doesn't reject
  */
 function track(feed, refresh) {
-  feedRefreshesTogether.value = new Map(feedRefreshesTogether.value).set(feed, refresh)
-  refresh.then(() => {
+  // The feed refreshes again while others it refreshed together still run, which it keeps
+  const earlier = feedRefreshesTogether.value.get(feed)
+  const tracked = earlier ? Promise.allSettled([earlier, refresh]) : refresh
+  feedRefreshesTogether.value = new Map(feedRefreshesTogether.value).set(feed, tracked)
+  tracked.then(() => {
     // A later refresh of the same feed replaced it
-    if (feedRefreshesTogether.value.get(feed) !== refresh) return
+    if (feedRefreshesTogether.value.get(feed) !== tracked) return
     const refreshes = new Map(feedRefreshesTogether.value)
     refreshes.delete(feed)
     feedRefreshesTogether.value = refreshes
