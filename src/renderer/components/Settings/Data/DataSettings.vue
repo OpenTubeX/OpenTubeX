@@ -248,7 +248,7 @@ import ScheduledBackupSettings from './ScheduledBackupSettings.vue'
 
 import store from '../../../store/index'
 import { defaultUpdaterId, NON_TRANSFERABLE_SETTINGS, withSharedSettings } from '../../../store/modules/settings'
-import { migrateLegacySettings } from '../../../helpers/settings-migrations'
+import { migrateLegacySettings } from '../../../../datastores/settingsMigrations.js'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 

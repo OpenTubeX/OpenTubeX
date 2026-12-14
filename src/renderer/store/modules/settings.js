@@ -48,8 +48,9 @@ import { SEEN_VIDEO_MARKS } from '../../../subscriptionSeenVideos.js'
 import { SEEN_POST_MARKS } from '../../../subscriptionSeenPosts.js'
 import { RSS_FEED_SEEN_ITEM_MARKS } from '../../helpers/rssFeedSeenItems.js'
 import { filterAvailableNavigationItems } from '../../../navigationAvailability.js'
-import { navigationItemsFromLegacySettings, normalizeNavigationItems } from '../../../navigationItems.js'
-import { migrateStoredAiVideoSummarySetting, migrateSyncServerUrl } from '../../helpers/settings-migrations.js'
+import { normalizeNavigationItems } from '../../../navigationItems.js'
+import { splitOutSettingValues } from '../../../datastores/settingsMigrations.js'
+import { migrateSyncServerUrl } from '../../helpers/settings-migrations.js'
 import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
 import { setAlwaysUseGoogleVideoBackupServer } from '../../helpers/player/googleVideoFallback.js'
 import { networkMetered } from '../../helpers/player/meteredNetworkQuality.js'
@@ -1976,11 +1977,22 @@ const customActions = {
         }
       }
 
-      const hasNavigationItems = userSettings.some(entry => entry._id === 'navigationItems')
-      if (!hasNavigationItems && userSettings.length > 0) {
-        await dispatch('updateNavigationItems', navigationItemsFromLegacySettings(
-          Object.fromEntries(userSettings.map(({ _id, value }) => [_id, value]))
-        ))
+      // Settings split out of one that is still a setting, such as Auto Load
+      // Comments from Auto Load Next Page, keep the value it gave them. Saving
+      // it settles the choice, so a later change of that setting is not
+      // copied. For sync, the copy keeps the edit time of that setting instead
+      // of counting as a new edit, so a newer choice from another device wins.
+      const savedEditTimes = settingsById.get('syncServerSettingUpdatedAt')?.value
+      for (const { setting, value, from } of splitOutSettingValues(new Map(userSettings.map(({ _id, value }) => [_id, value])))) {
+        const editedAt = Math.max(...from.map(id => savedEditTimes?.[id]).filter(time => typeof time === 'number'))
+        const save = () => DBSettingHandlers.upsert(setting, value)
+        commit(defaultMutationId(setting), value)
+        try {
+          // A failed save of the value or its edit time saves neither, so the next start retries.
+          await (Number.isFinite(editedAt) ? saveSettingEdit(commit, setting, save, editedAt) : save())
+        } catch (error) {
+          console.error(`Failed to save ${setting}`, error)
+        }
       }
 
       // Navigation lists saved before a page joined the default items lack
@@ -2007,13 +2019,6 @@ const customActions = {
         }
       }
 
-      const hasPlaylistThumbnailSize = userSettings.some(entry => entry._id === 'playlistThumbnailSize')
-      // Playlists inherited the global size before their preference was split out.
-      // Persist even the default so later global changes stay independent on restart.
-      if (!hasPlaylistThumbnailSize) {
-        await dispatch('updatePlaylistThumbnailSize', state.thumbnailSize)
-      }
-
       const preferredCaptionLocaleEntry = userSettings.find(
         entry => entry._id === 'preferredCaptionLocale'
       )
@@ -2022,16 +2027,6 @@ const customActions = {
         preferredCaptionLocaleEntry.value !== state.preferredCaptionLocale
       ) {
         await dispatch('updatePreferredCaptionLocale', preferredCaptionLocaleEntry.value)
-      }
-
-      const hasTabBarPosition = userSettings.some(entry => entry._id === 'tabBarPosition')
-      const legacyVerticalTabBar = userSettings.find(entry => entry._id === 'useVerticalTabBar')
-      if (!hasTabBarPosition && legacyVerticalTabBar?.value === true) {
-        await dispatch('updateTabBarPosition', 'left')
-      }
-
-      if (state.landingPage === 'settings') {
-        await dispatch('updateLandingPage', 'subscriptions')
       }
 
       const hasLandingPage = userSettings.some(entry => entry._id === 'landingPage')
@@ -2053,39 +2048,12 @@ const customActions = {
         }
       }
 
-      const legacyAutoPipModeEntry = userSettings.find(entry => entry._id === 'autoPictureInPictureMode')
-      const legacyAutoPipTabEntry = userSettings.find(entry => entry._id === 'autoPictureInPictureOnTabChange')
-      const legacyDownloadsPlacementEntry = userSettings.find(
-        entry => entry._id === 'moveDownloadsToQuickSettings'
-      )
-      const hasDownloadsHeaderPlacementSetting = userSettings.some(
-        entry => entry._id === 'moveDownloadsToAppHeader'
-      )
-      const hasPipTriggersSetting = userSettings.some(entry => entry._id === 'autoPictureInPictureTriggers')
-      const hasKeepPlayerVisibleSetting = userSettings.some(entry => entry._id === 'keepPlayerVisibleOnScroll')
-      const legacyProgressToastEntry = userSettings.find(entry => entry._id === 'showSubscriptionRefreshToast')
-      const hasProgressToastSetting = userSettings.some(entry => entry._id === 'showProgressBarToast')
-      const legacyHideLiveChatEntry = userSettings.find(entry => entry._id === 'hideLiveChat')
-      const hasHideLiveChatReplaySetting = userSettings.some(entry => entry._id === 'hideLiveChatReplay')
-      const legacyHideAiVideoSummariesEntry = userSettings.find(
-        entry => entry._id === 'hideAiVideoSummaries'
-      )
-      const hasAiVideoSummaryModeSetting = userSettings.some(
-        entry => entry._id === 'aiVideoSummaryMode'
-      )
       const legacyPlaybackSpeedSyncEntry = userSettings.find(
         entry => entry._id === 'syncServerSyncPlaybackSpeeds'
       )
       const hasMigratedChannelSettingsSync = userSettings.some(
         entry => entry._id === CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING
       )
-
-      if (legacyDownloadsPlacementEntry && !hasDownloadsHeaderPlacementSetting) {
-        await dispatch(
-          'updateMoveDownloadsToAppHeader',
-          legacyDownloadsPlacementEntry.value !== true
-        )
-      }
 
       if (!hasMigratedChannelSettingsSync) {
         try {
@@ -2102,72 +2070,6 @@ const customActions = {
         } catch (error) {
           console.error('Failed to migrate saved channel settings sync', error)
         }
-      }
-
-      if (legacyProgressToastEntry && !hasProgressToastSetting) {
-        await dispatch('updateShowProgressBarToast', legacyProgressToastEntry.value === true)
-      }
-
-      // Hide Live Chat covered both active chats and replays before the replay
-      // preference was split out. Preserve that choice for existing profiles.
-      if (legacyHideLiveChatEntry && !hasHideLiveChatReplaySetting) {
-        await dispatch('updateHideLiveChatReplay', legacyHideLiveChatEntry.value === true)
-      }
-
-      // Auto Load Next Page used to control comments too, so they keep its value.
-      // Saving it settles the choice, so a later change to Auto Load Next Page is
-      // not copied. For sync, the copy keeps the edit time of Auto Load Next Page
-      // instead of counting as a new edit, so a newer choice from another device wins.
-      if (!userSettings.some(entry => entry._id === 'autoLoadComments')) {
-        const autoLoadComments = userSettings.find(
-          entry => entry._id === 'generalAutoLoadMorePaginatedItemsEnabled'
-        )?.value !== false
-        commit('setAutoLoadComments', autoLoadComments)
-        await DBSettingHandlers.upsert('autoLoadComments', autoLoadComments)
-        const editedAt = userSettings.find(entry => entry._id === 'syncServerSettingUpdatedAt')
-          ?.value?.generalAutoLoadMorePaginatedItemsEnabled
-        if (typeof editedAt === 'number') {
-          await updateSettingSyncTimestamp(commit, 'autoLoadComments', () => editedAt)
-        }
-      }
-
-      if (legacyHideAiVideoSummariesEntry) {
-        if (!hasAiVideoSummaryModeSetting) {
-          commit('setAiVideoSummaryMode', legacyHideAiVideoSummariesEntry.value === true ? 'hide' : 'collapsed')
-        }
-        try {
-          await migrateStoredAiVideoSummarySetting({
-            legacyValue: legacyHideAiVideoSummariesEntry.value,
-            hasCurrentSetting: hasAiVideoSummaryModeSetting,
-            saveCurrentSetting: async (value) => {
-              await saveSettingEdit(commit, 'aiVideoSummaryMode', () => DBSettingHandlers.upsert('aiVideoSummaryMode', value))
-              commit('setAiVideoSummaryMode', value)
-            },
-            deleteLegacySetting: () => DBSettingHandlers.delete('hideAiVideoSummaries'),
-          })
-        } catch (error) {
-          console.error('Failed to migrate AI video summary visibility', error)
-        }
-      }
-
-      // Migrate the legacy auto Picture-in-Picture setting to the combinable triggers array.
-      // The old behavior fired on both in-app tab changes and window minimize, so preserve both.
-      if (!hasPipTriggersSetting) {
-        let tabChangeEnabled = null
-
-        if (legacyAutoPipTabEntry) {
-          tabChangeEnabled = legacyAutoPipTabEntry.value === true
-        } else if (legacyAutoPipModeEntry) {
-          tabChangeEnabled = legacyAutoPipModeEntry.value === 'tab' || legacyAutoPipModeEntry.value === 'both'
-        }
-
-        if (tabChangeEnabled !== null) {
-          await dispatch('updateAutoPictureInPictureTriggers', tabChangeEnabled ? ['tab', 'minimize'] : [])
-        }
-      }
-
-      if (legacyAutoPipModeEntry && !hasKeepPlayerVisibleSetting) {
-        await dispatch('updateKeepPlayerVisibleOnScroll', legacyAutoPipModeEntry.value !== 'never')
       }
 
       // The chapters and screenshot buttons used to sit on the control bar
