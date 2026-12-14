@@ -1301,6 +1301,7 @@ Settings:
       Download Automatically Only: Deskargatu automatikoki soilik
       On Unmetered Networks: Neurtu gabeko sareetan
       While Charging: Kargatzen ari denean
+    Remove Listened Episodes: Kendu atalen deskargak entzun ondoren
   Thumbnail Saving:
     Thumbnail Saving: Miniaturak
     Enable: Gaitu miniaturak gordetzea
@@ -2976,6 +2977,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
     Concurrent Downloads: Aldi berean exekuta daitezkeen yt-dlp lanen gehieneko kopurua.
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
+    Remove Listened Episodes: RSS edo podcast atal baten deskarga ezabatzen du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den atala ezabatu egiten da hura uzten duzunean. Beste deskargak mantentzen dira.
+    Remove Listened Episodes To Trash: RSS edo podcast atal baten deskarga zakarrontzira eramaten du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den atala hura uzten duzunean eramaten da. Beste deskargak mantentzen dira.
   External Software Settings:
     yt-dlp Source: OpenTubeX aplikazioak sisteman instalatutako yt-dlp erabil dezake, edo yt-dlp-ren berezko kopia deskargatu eta kudeatu. Kopia hori erabiltzaile-datuen direktorioan gordetzen da.
     yt-dlp Channel: Hautatu OpenTubeX aplikazioak deskargatu eta kudeatuko duen yt-dlp argitalpen-kanala. Stable kanala gomendatzen da erabiltzaile gehienentzat.
@@ -3292,6 +3295,7 @@ Downloads:
   Waiting for Unmetered Network: "Neurtu gabeko sare baten zain"
   Waiting for Charging: "Kargagailu baten zain"
   Remove File Failed: Ezin izan da deskargatutako fitxategia kendu.
+  Removed Listened Episode: '"{title}" atalaren deskarga kendu da entzun ondoren'
 Channels:
   Load More Channels: "Kargatu kanal gehiago"
   Activity: Jarduera

@@ -1481,6 +1481,7 @@ Settings:
       Download Automatically Only: 다음 경우에만 자동 다운로드
       On Unmetered Networks: 종량제가 아닌 네트워크
       While Charging: 충전 중
+    Remove Listened Episodes: 들은 에피소드 다운로드 삭제
   Thumbnail Saving:
     Thumbnail Saving: 썸네일
     Enable: 썸네일 저장 사용
@@ -3355,6 +3356,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 모든 다운로드에서 yt-dlp에 전달할 추가 명령줄 인수입니다. 예를 들면 --cookies-from-browser firefox입니다.
     Concurrent Downloads: 동시에 실행할 수 있는 yt-dlp 작업의 최대 개수입니다.
     Bandwidth Limit: 이 제한을 동시 작업 간에 나누어 대기열의 총 전송 속도를 제한합니다. 제한하지 않으려면 0을 입력하세요.
+    Remove Listened Episodes: RSS 또는 팟캐스트 에피소드가 시청한 것으로 간주되면, 즉 시청 기준에 도달하거나 시청함으로 표시하면 다운로드를 삭제합니다. 재생 중인 에피소드는 나갈 때 삭제됩니다. 다른 다운로드는 유지됩니다.
+    Remove Listened Episodes To Trash: RSS 또는 팟캐스트 에피소드가 시청한 것으로 간주되면, 즉 시청 기준에 도달하거나 시청함으로 표시하면 다운로드를 휴지통으로 이동합니다. 재생 중인 에피소드는 나갈 때 이동됩니다. 다른 다운로드는 유지됩니다.
   External Software Settings:
     yt-dlp Source: OpenTubeX는 시스템에 설치된 yt-dlp를 사용하거나 자체 yt-dlp 사본을 다운로드하여 관리할 수 있습니다. 자체 사본은 사용자 데이터 디렉터리에 저장됩니다.
     yt-dlp Channel: OpenTubeX에서 다운로드하고 관리할 yt-dlp 릴리스 채널을 선택하세요. 대부분의 사용자에게 안정 버전을 권장합니다.
@@ -3747,6 +3750,7 @@ Downloads:
   Waiting for Unmetered Network: "종량제가 아닌 네트워크를 기다리는 중"
   Waiting for Charging: "충전기를 기다리는 중"
   Remove File Failed: 다운로드한 파일을 제거할 수 없습니다.
+  Removed Listened Episode: '"{title}"을(를) 들은 후 다운로드를 삭제했습니다'
 Channels:
   Load More Channels: "채널 더 불러오기"
   Activity: 활동

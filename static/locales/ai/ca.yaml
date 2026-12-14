@@ -1564,6 +1564,7 @@ Settings:
       Download Automatically Only: Baixa automàticament només
       On Unmetered Networks: En xarxes sense límit de dades
       While Charging: Mentre es carrega
+    Remove Listened Episodes: Elimina les baixades d'episodis després d'escoltar-los
   Thumbnail Saving:
     Thumbnail Saving: Miniatures
     Enable: Activa el desament de miniatures
@@ -3536,6 +3537,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
+    Remove Listened Episodes: Suprimeix la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint se suprimeix quan en surts. Les altres baixades es mantenen.
+    Remove Listened Episodes To Trash: Mou a la paperera la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint es mou quan en surts. Les altres baixades es mantenen.
   External Software Settings:
     yt-dlp Source: L'OpenTubeX pot utilitzar el yt-dlp instal·lat al sistema o baixar i gestionar-ne una còpia pròpia, que es desa al directori de dades de l'usuari.
     yt-dlp Channel: Seleccioneu quin canal de versions de yt-dlp baixa i gestiona l'OpenTubeX. Es recomana Estable per a la majoria d'usuaris.
@@ -3959,6 +3962,7 @@ Downloads:
   Waiting for Unmetered Network: "S'està esperant una xarxa sense límit de dades"
   Waiting for Charging: "S'està esperant un carregador"
   Remove File Failed: No s’ha pogut eliminar el fitxer baixat.
+  Removed Listened Episode: S'ha eliminat la baixada de «{title}» després d'escoltar-lo
 Theme Discovery:
   Discover Themes: "Descobreix temes"
   Refresh: "Actualitza"

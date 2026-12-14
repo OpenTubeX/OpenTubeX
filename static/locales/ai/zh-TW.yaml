@@ -1301,6 +1301,7 @@ Settings:
       Download Automatically Only: 僅在以下情況自動下載
       On Unmetered Networks: 非計量付費網路
       While Charging: 充電時
+    Remove Listened Episodes: 收聽後移除單集下載
   Thumbnail Saving:
     Thumbnail Saving: 縮圖
     Enable: 啟用縮圖儲存
@@ -2969,6 +2970,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
+    Remove Listened Episodes: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的單集會在你離開後刪除。其他下載會保留。
+    Remove Listened Episodes To Trash: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的單集會在你離開後移動。其他下載會保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可使用系統中安裝的 yt-dlp，也可下載並管理自己的 yt-dlp 副本。該副本會儲存在使用者資料目錄中。
     yt-dlp Channel: 選擇 OpenTubeX 要下載及管理的 yt-dlp 發行頻道。建議大多數使用者選用 Stable。
@@ -3285,6 +3288,7 @@ Downloads:
   Waiting for Unmetered Network: "正在等待非計量付費網路"
   Waiting for Charging: "正在等待充電器"
   Remove File Failed: 無法移除已下載的檔案。
+  Removed Listened Episode: 已在收聽後移除「{title}」的下載
 Channels:
   Load More Channels: "載入更多頻道"
   Activity: 活動

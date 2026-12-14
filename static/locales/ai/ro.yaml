@@ -1301,6 +1301,7 @@ Settings:
       Download Automatically Only: Descarcă automat doar
       On Unmetered Networks: În rețele necontorizate
       While Charging: În timpul încărcării
+    Remove Listened Episodes: Elimină descărcările episoadelor după ascultare
   Thumbnail Saving:
     Thumbnail Saving: Miniaturi
     Enable: Activează salvarea miniaturilor
@@ -2972,6 +2973,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
+    Remove Listened Episodes: Șterge descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este șters când îl părăsești. Celelalte descărcări rămân.
+    Remove Listened Episodes To Trash: Mută în coșul de gunoi descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este mutat când îl părăsești. Celelalte descărcări rămân.
   External Software Settings:
     yt-dlp Source: OpenTubeX poate folosi yt-dlp instalat în sistem sau poate descărca și gestiona propria copie yt-dlp, stocată în directorul cu datele utilizatorului.
     yt-dlp Channel: Selectați canalul de lansare yt-dlp pe care OpenTubeX îl descarcă și îl gestionează. Canalul stabil este recomandat pentru majoritatea utilizatorilor.
@@ -3288,6 +3291,7 @@ Downloads:
   Waiting for Unmetered Network: "Se așteaptă o rețea necontorizată"
   Waiting for Charging: "Se așteaptă un încărcător"
   Remove File Failed: Fișierul descărcat nu a putut fi eliminat.
+  Removed Listened Episode: Descărcarea „{title}” a fost eliminată după ce l-ai ascultat
 Channels:
   Load More Channels: "Încarcă mai multe canale"
   Activity: Activitate

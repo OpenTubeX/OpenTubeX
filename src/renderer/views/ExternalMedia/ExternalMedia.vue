@@ -658,6 +658,7 @@ import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { holdDownloadFile } from '../../helpers/listenedEpisodeDownloads'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -717,6 +718,8 @@ provide('phonePanelInlinePlayer', () => player.value?.scrollMiniPlayerActive
 const mediaUrl = ref('')
 /** Media whose downloaded file failed to play, which streams until it opens again */
 let streamedUrl = null
+/** Ends the hold on the downloaded file that plays, which keeps the episode cleanup from deleting it */
+let releaseDownloadHold = null
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
@@ -2143,6 +2146,8 @@ function retryMedia(url, useCookies) {
 async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  releaseDownloadHold?.()
+  releaseDownloadHold = null
   feedChaptersController?.abort()
   feedChaptersController = null
   feedChapters.value = []
@@ -2229,6 +2234,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       return
     }
     if (downloaded) {
+      // The file stays while it plays, see listenedEpisodeCleanup
+      releaseDownloadHold = holdDownloadFile(downloaded.downloadId)
       const { downloadTitle, ...downloadedInfo } = downloaded.info
       const fileInfo = withMediaFileMetadataFor(url, downloadedInfo)
       info.value = fileInfo.title ? fileInfo : { ...fileInfo, title: downloadTitle }
@@ -2303,6 +2310,7 @@ onBeforeUnmount(() => {
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  releaseDownloadHold?.()
   feedChaptersController?.abort()
   layoutAnimator.cancel()
   loadGeneration++

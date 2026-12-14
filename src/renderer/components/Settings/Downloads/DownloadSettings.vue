@@ -38,6 +38,19 @@
         @clear="store.dispatch('updateYtDlpDownloadFolderPath', '')"
       />
     </div>
+    <div
+      v-if="enableDownloads && enableRssFeeds"
+      class="settingsRows"
+    >
+      <FtSettingSwitchRow
+        setting="deleteListenedEpisodeDownloads"
+        :title="t('Settings.Download Settings.Remove Listened Episodes')"
+        :description="isCapacitor
+          ? t('Tooltips.Download Settings.Remove Listened Episodes')
+          : t('Tooltips.Download Settings.Remove Listened Episodes To Trash')"
+        :icon="['fas', 'podcast']"
+      />
+    </div>
     <FtAdvancedSettings v-if="enableDownloads">
       <div class="downloadFieldGrid">
         <FtInput
@@ -92,6 +105,7 @@ import FtPathPicker from '../../FtPathPicker/FtPathPicker.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import AutomaticDownloadSettings from './AutomaticDownloadSettings.vue'
 import DownloadTemplateSettings from './DownloadTemplateSettings.vue'
@@ -104,6 +118,8 @@ const isIos = process.env.IS_IOS
 const { t } = useI18n()
 
 const enableDownloads = useSetting('enableDownloads')
+// Only RSS feeds have episodes
+const enableRssFeeds = computed(() => store.getters.getEnableRssFeeds)
 
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpDownloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)

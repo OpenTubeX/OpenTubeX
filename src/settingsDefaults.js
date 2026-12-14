@@ -227,6 +227,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     ytDlpDownloadCustomArgs: '',
     ytDlpMaxConcurrentDownloads: 2,
     ytDlpDownloadBandwidthLimit: '0',
+    // Removes the downloads of RSS and podcast episodes once they were listened to
+    deleteListenedEpisodeDownloads: false,
     ytDlpDownloadTemplates: '[]',
     ytDlpSelectedTemplate: 'video:best',
     ytDlpAutomaticDownloadRules: '{}',

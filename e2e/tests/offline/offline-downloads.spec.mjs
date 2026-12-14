@@ -2,6 +2,7 @@ import path from 'node:path'
 
 import { test, expect, abortUnmockedRequest, goTo, repoRoot, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { IpcChannels } from '../../../src/constants.js'
 import { activeTab, openMockedVideo, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 
 const downloadSource = (id, videoId, filePath) => `downloadmedia://file/${id}/${videoId}?path=${encodeURIComponent(filePath)}`
@@ -543,12 +544,13 @@ test.describe('downloaded podcast episode', () => {
     </item>
   </channel>
 </rss>`
-  const seed = () => ({
+  const seed = deleteListened => ({
     settings: {
       enableDownloads: true,
       enableRssFeeds: true,
       fetchSubscriptionsAutomatically: false,
       followedRssFeeds: [{ url: FEED_URL, title: 'Example podcast' }],
+      deleteListenedEpisodeDownloads: deleteListened,
       // Leaving the page closes the episode, which a mini player would otherwise keep open
       keepPlayingOnNavigation: false,
     },
@@ -590,7 +592,7 @@ test.describe('downloaded podcast episode', () => {
   }
 
   test.describe('kept after listening', () => {
-    test.use({ seed: seed() })
+    test.use({ seed: seed(false) })
 
     test('shows the feed\'s chapters and show notes, and plays the episode from Downloads under its address', async ({ page }) => {
       const card = await loadFeedOffline(page)
@@ -616,6 +618,39 @@ test.describe('downloaded podcast episode', () => {
       await player.hover()
       await player.locator('.shaka-controls-button-panel .ft-chapters-button').click()
       await expect(externalMedia.locator('.sidebarArea .watchVideoChaptersPanel .chapterTitle')).toHaveText(['Welcome', 'Main topic'])
+    })
+  })
+
+  test.describe('removed after listening', () => {
+    test.use({ seed: seed(true) })
+
+    test('removes the download once the episode that played it to the end is left', async ({ app, page }) => {
+      await app.electronApp.evaluate(({ ipcMain }, channel) => {
+        globalThis.removedDownloads = []
+        ipcMain.removeHandler(channel)
+        ipcMain.handle(channel, (_event, id, permanent) => {
+          globalThis.removedDownloads.push([id, permanent])
+          return true
+        })
+      }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
+      const removed = () => app.electronApp.evaluate(() => globalThis.removedDownloads)
+      await loadFeedOffline(page)
+      const media = await playFromDownloads(page)
+      await media.evaluate(element => element.play())
+      await media.evaluate(element => { element.currentTime = element.duration - 0.2 })
+      // Saved under the episode's address, like when it streams from its feed
+      await expect.poll(() => page.evaluate(url => {
+        const entry = window.$store.getters.getHistoryCacheById[url]
+        return entry && { title: entry.title, isWatched: entry.isWatched }
+      }, EPISODE_URL)).toEqual({ title: 'Episode 1', isWatched: true })
+      // The file stays while its page is open
+      await expect(page.locator(`${activeTab} .externalMedia .externalMediaBadge`)).toHaveText('Local file')
+      expect(await removed()).toEqual([])
+
+      await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
+      await expect.poll(removed).toEqual([[5, false]])
+      await expect(page.getByText('Removed the download of "Episode 1" after you listened to it')).toBeVisible()
+      expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloads[5])).toBeUndefined()
     })
   })
 })

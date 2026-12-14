@@ -1502,6 +1502,7 @@ Settings:
       Download Automatically Only: Automatiškai atsisiųsti tik
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
+    Remove Listened Episodes: Pašalinti epizodų atsisiuntimus po klausymo
   Thumbnail Saving:
     Thumbnail Saving: Miniatiūros
     Enable: Įgalinti miniatiūrų išsaugojimą
@@ -3392,6 +3393,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
+    Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas ištrinamas, kai jį paliekate. Kiti atsisiuntimai lieka.
+    Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas perkeliamas, kai jį paliekate. Kiti atsisiuntimai lieka.
   External Software Settings:
     yt-dlp Source: OpenTubeX gali naudoti sistemoje įdiegtą yt-dlp arba atsisiųsti ir tvarkyti savo yt-dlp kopiją, saugomą naudotojo duomenų kataloge.
     yt-dlp Channel: Pasirinkite, kurį yt-dlp leidimų kanalą OpenTubeX atsisiųs ir tvarkys. Daugumai naudotojų rekomenduojamas stabilus kanalas.
@@ -3793,6 +3796,7 @@ Downloads:
   Waiting for Unmetered Network: "Laukiama nematuojamo tinklo"
   Waiting for Charging: "Laukiama įkroviklio"
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
+  Removed Listened Episode: „{title}“ atsisiuntimas pašalintas jums jį išklausius
 Channels:
   Load More Channels: "Įkelti daugiau kanalų"
   Activity: Aktyvumas

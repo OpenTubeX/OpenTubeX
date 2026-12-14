@@ -1304,6 +1304,7 @@ Settings:
       Download Automatically Only: Lawrlwytho'n awtomatig dim ond
       On Unmetered Networks: Ar rwydweithiau heb fesurydd
       While Charging: Wrth wefru
+    Remove Listened Episodes: Tynnu llwythiadau penodau ar ôl gwrando
   Thumbnail Saving:
     Thumbnail Saving: Mân-luniau
     Enable: Galluogi Cadw Mân-luniau
@@ -3004,6 +3005,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
+    Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei dileu pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
+    Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei symud pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
   External Software Settings:
     yt-dlp Source: Gall OpenTubeX ddefnyddio'r yt-dlp sydd wedi'i osod ar eich system neu lawrlwytho a rheoli ei gopi ei hun o yt-dlp, a gaiff ei storio yng nghyfeiriadur data'r defnyddiwr.
     yt-dlp Channel: Dewiswch pa sianel ryddhau yt-dlp y mae OpenTubeX yn ei lawrlwytho a'i rheoli. Argymhellir Sefydlog ar gyfer y rhan fwyaf o ddefnyddwyr.
@@ -3322,6 +3325,7 @@ Downloads:
   Waiting for Unmetered Network: "Yn aros am rwydwaith heb fesurydd"
   Waiting for Charging: "Yn aros am wefrydd"
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
+  Removed Listened Episode: Wedi tynnu llwythiad "{title}" ar ôl i chi wrando arno
 Channels:
   Load More Channels: "Llwytho mwy o sianeli"
   Activity: Gweithgarwch

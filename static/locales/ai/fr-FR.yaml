@@ -1274,6 +1274,7 @@ Settings:
       Download Automatically Only: Télécharger automatiquement uniquement
       On Unmetered Networks: Sur les réseaux non limités
       While Charging: Pendant la charge
+    Remove Listened Episodes: Supprimer les épisodes téléchargés après écoute
   Thumbnail Saving:
     Thumbnail Saving: Miniatures
     Enable: Activer l’enregistrement des miniatures
@@ -2937,6 +2938,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Arguments de ligne de commande supplémentaires transmis à yt-dlp pour chaque téléchargement, par exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre maximal de tâches yt-dlp pouvant s’exécuter simultanément.
     Bandwidth Limit: Limite le débit de transfert total de la file d’attente en répartissant cette valeur entre les tâches simultanées. Saisissez 0 pour ne définir aucune limite.
+    Remove Listened Episodes: Supprime le téléchargement d'un épisode RSS ou de podcast dès qu'il compte comme vu, lorsque vous atteignez le seuil de visionnage ou le marquez comme vu. Un épisode en cours de lecture est supprimé lorsque vous le quittez. Les autres téléchargements sont conservés.
+    Remove Listened Episodes To Trash: Déplace le téléchargement d'un épisode RSS ou de podcast vers la corbeille dès qu'il compte comme vu, lorsque vous atteignez le seuil de visionnage ou le marquez comme vu. Un épisode en cours de lecture est déplacé lorsque vous le quittez. Les autres téléchargements sont conservés.
   External Software Settings:
     yt-dlp Source: OpenTubeX peut utiliser le programme yt-dlp installé sur votre système ou télécharger et gérer sa propre copie, stockée dans le dossier des données utilisateur.
     yt-dlp Channel: Sélectionnez le canal de publication de yt-dlp qu’OpenTubeX doit télécharger et gérer. Le canal Stable est recommandé pour la plupart des utilisateurs.
@@ -3253,6 +3256,7 @@ Downloads:
   Waiting for Unmetered Network: "En attente d'un réseau non limité"
   Waiting for Charging: "En attente d'un chargeur"
   Remove File Failed: Impossible de supprimer le fichier téléchargé.
+  Removed Listened Episode: Téléchargement de « {title} » supprimé après l'écoute
 Channels:
   Load More Channels: "Charger plus de chaînes"
   Activity: Activité

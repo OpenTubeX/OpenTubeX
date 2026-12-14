@@ -1303,6 +1303,7 @@ Settings:
       Download Automatically Only: Automatski preuzimaj samo
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
+    Remove Listened Episodes: Ukloni preuzete epizode nakon slušanja
   Thumbnail Saving:
     Thumbnail Saving: Minijature
     Enable: Aktiviraj spremanje minijatura
@@ -3000,6 +3001,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
+    Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira briše se kad je napustite. Ostala preuzimanja ostaju.
+    Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira premješta se kad je napustite. Ostala preuzimanja ostaju.
   External Software Settings:
     yt-dlp Source: OpenTubeX može upotrebljavati yt-dlp instaliran na sustavu ili preuzeti vlastitu kopiju alata yt-dlp, upravljati njome i pohraniti je u mapu korisničkih podataka.
     yt-dlp Channel: Odaberite kanal izdanja alata yt-dlp koji OpenTubeX preuzima i kojim upravlja. Stabilni kanal preporučuje se većini korisnika.
@@ -3318,6 +3321,7 @@ Downloads:
   Waiting for Unmetered Network: "Čeka se mreža bez ograničenja podataka"
   Waiting for Charging: "Čeka se punjač"
   Remove File Failed: Nije moguće ukloniti preuzetu datoteku.
+  Removed Listened Episode: Preuzimanje „{title}” uklonjeno je nakon slušanja
 Channels:
   Load More Channels: "Učitaj više kanala"
   Activity: Aktivnost

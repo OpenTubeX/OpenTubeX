@@ -1301,6 +1301,7 @@ Settings:
       Download Automatically Only: Automatikus letöltés csak
       On Unmetered Networks: Nem forgalomkorlátos hálózaton
       While Charging: Töltés közben
+    Remove Listened Episodes: Epizódletöltések eltávolítása meghallgatás után
   Thumbnail Saving:
     Thumbnail Saving: Bélyegképek
     Enable: Bélyegképmentés engedélyezése
@@ -2967,6 +2968,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
+    Remove Listened Episodes: Törli egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor törlődik, amikor elhagyja. A többi letöltés megmarad.
+    Remove Listened Episodes To Trash: A Lomtárba helyezi egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor kerül át, amikor elhagyja. A többi letöltés megmarad.
   External Software Settings:
     yt-dlp Source: Az OpenTubeX használhatja a rendszerre telepített yt-dlp-t, vagy letöltheti és kezelheti a saját, a felhasználói adatok mappájában tárolt példányát.
     yt-dlp Channel: Válassza ki, melyik yt-dlp kiadási csatornát töltse le és kezelje az OpenTubeX. A legtöbb felhasználónak a Stable ajánlott.
@@ -3283,6 +3286,7 @@ Downloads:
   Waiting for Unmetered Network: "Várakozás nem forgalomkorlátos hálózatra"
   Waiting for Charging: "Várakozás töltőre"
   Remove File Failed: A letöltött fájl nem távolítható el.
+  Removed Listened Episode: „{title}” letöltése meghallgatás után eltávolítva
 Channels:
   Load More Channels: "További csatornák betöltése"
   Activity: Aktivitás

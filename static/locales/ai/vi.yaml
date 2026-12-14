@@ -1301,6 +1301,7 @@ Settings:
       Download Automatically Only: Chỉ tự động tải xuống
       On Unmetered Networks: Trên mạng không đo lưu lượng
       While Charging: Khi đang sạc
+    Remove Listened Episodes: Xóa bản tải xuống của tập sau khi nghe
   Thumbnail Saving:
     Thumbnail Saving: Hình thu nhỏ
     Enable: Bật lưu hình thu nhỏ
@@ -2983,6 +2984,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
+    Remove Listened Episodes: Xóa bản tải xuống của một tập RSS hoặc podcast khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ bị xóa khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
+    Remove Listened Episodes To Trash: Chuyển bản tải xuống của một tập RSS hoặc podcast vào thùng rác khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ được chuyển khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
   External Software Settings:
     yt-dlp Source: OpenTubeX có thể dùng yt-dlp đã cài trên hệ thống hoặc tải và quản lý bản yt-dlp riêng trong thư mục dữ liệu người dùng.
     yt-dlp Channel: Chọn kênh phát hành yt-dlp mà OpenTubeX sẽ tải và quản lý. Kênh ổn định phù hợp với hầu hết người dùng.
@@ -3301,6 +3304,7 @@ Downloads:
   Waiting for Unmetered Network: "Đang chờ mạng không đo lưu lượng"
   Waiting for Charging: "Đang chờ bộ sạc"
   Remove File Failed: Không thể xóa tệp đã tải xuống.
+  Removed Listened Episode: Đã xóa bản tải xuống của "{title}" sau khi bạn nghe
 Channels:
   Load More Channels: "Tải thêm kênh"
   Activity: Hoạt động

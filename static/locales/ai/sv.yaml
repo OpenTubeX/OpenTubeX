@@ -1301,6 +1301,7 @@ Settings:
       Download Automatically Only: Ladda ner automatiskt endast
       On Unmetered Networks: På obegränsade nätverk
       While Charging: Under laddning
+    Remove Listened Episodes: Ta bort avsnittsnedladdningar efter lyssning
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilder
     Enable: Aktivera sparande av miniatyrbilder
@@ -2967,6 +2968,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Extra kommandoradsargument som skickas till yt-dlp vid varje nedladdning, exempelvis --cookies-from-browser firefox.
     Concurrent Downloads: Det högsta antalet yt-dlp-jobb som får köras samtidigt.
     Bandwidth Limit: Begränsar köns sammanlagda överföringshastighet genom att dela gränsen mellan samtidiga jobb. Ange 0 för obegränsad hastighet.
+    Remove Listened Episodes: Raderar nedladdningen av ett RSS- eller poddavsnitt när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas raderas när du lämnar det. Andra nedladdningar finns kvar.
+    Remove Listened Episodes To Trash: Flyttar nedladdningen av ett RSS- eller poddavsnitt till papperskorgen när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas flyttas när du lämnar det. Andra nedladdningar finns kvar.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan antingen använda yt-dlp som är installerat på systemet eller ladda ned och hantera en egen kopia som lagras i mappen för användardata.
     yt-dlp Channel: Välj vilken utgivningskanal för yt-dlp som OpenTubeX ska ladda ned och hantera. Stabil rekommenderas för de flesta användare.
@@ -3283,6 +3286,7 @@ Downloads:
   Waiting for Unmetered Network: "Väntar på ett obegränsat nätverk"
   Waiting for Charging: "Väntar på en laddare"
   Remove File Failed: Det gick inte att ta bort den nedladdade filen.
+  Removed Listened Episode: Nedladdningen av ”{title}” togs bort efter att du lyssnat på det
 Channels:
   Load More Channels: "Läs in fler kanaler"
   Activity: Aktivitet
