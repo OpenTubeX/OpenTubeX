@@ -3,7 +3,7 @@
     <div class="headingRow">
       <slot name="title" />
       <div
-        v-if="canSearch || (count > 0 && $slots.filters)"
+        v-if="canSearch || $slots.filters"
         v-overlay-scrollbars
         class="libraryControls"
       >
@@ -56,28 +56,33 @@
       class="librarySearch"
       @keydown.esc="handleEscape"
     >
-      <FtInput
-        ref="searchBar"
-        input-type="search"
-        variant="rounded"
-        :label="searchLabel"
-        :placeholder="searchLabel"
-        :icon="['fas', 'magnifying-glass']"
-        :value="query"
-        :maxlength="maxlength"
-        :show-action-button="false"
-        @input="emit('input', $event)"
-      />
+      <div class="librarySearchField">
+        <FtInput
+          ref="searchBar"
+          input-type="search"
+          variant="rounded"
+          :label="searchLabel"
+          :placeholder="searchLabel"
+          :icon="['fas', 'magnifying-glass']"
+          :value="query"
+          :maxlength="maxlength"
+          :show-action-button="false"
+          v-bind="searchInputProps"
+          @input="emit('input', $event)"
+          @click="emit('submit', $event)"
+        />
+        <slot name="searchStatus" />
+      </div>
       <slot name="searchOptions" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
-import store from '../store'
+import { computed, nextTick, useId, useTemplateRef, watch } from 'vue'
 import { useLocalSearch } from '../composables/useLocalSearch'
 import { useSortMenu } from '../composables/useSortMenu'
+import { useSwappedSelectFocus } from '../composables/useSwappedSelectFocus'
 import { getIconForSortPreference } from '../helpers/utils'
 import FtButton from './FtButton/FtButton.vue'
 import FtIconButton from './FtIconButton/FtIconButton.vue'
@@ -89,11 +94,15 @@ const props = defineProps({
   searchLabel: { type: String, required: true },
   query: { type: String, required: true },
   maxlength: { type: Number, default: null },
+  // Offers search however few items there are, such as when it also adds them
+  searchable: { type: Boolean, default: false },
+  // More FtInput props, such as an action button for what search can't find
+  searchInputProps: { type: Object, default: () => ({}) },
   sortBy: { type: String, required: true },
   sortNames: { type: Array, required: true },
   sortValues: { type: Array, required: true }
 })
-const emit = defineEmits(['input', 'sort'])
+const emit = defineEmits(['input', 'sort', 'submit'])
 const sortIcon = computed(() => getIconForSortPreference(props.sortBy))
 const { options, mobileActions } = useSortMenu(
   () => props.sortValues, () => props.sortNames, () => props.sortBy, value => emit('sort', value)
@@ -101,50 +110,18 @@ const { options, mobileActions } = useSortMenu(
 
 const sortControl = useTemplateRef('sortControl')
 const sortButton = useTemplateRef('sortButton')
-
-// A container query can hide the focused trigger without moving focus elsewhere.
-function restoreSortFocus(event) {
-  if (event.relatedTarget || event.target.getClientRects().length) return
-  const replacement = event.target.matches('[role="combobox"]') ? '.iconButton' : '[role="combobox"]'
-  sortControl.value?.querySelector(replacement)?.focus({ preventScroll: true })
-}
-
-// The portaled menu and the phone sheet own focus outside the header.
-// Hiding their trigger won't blur them, so watch it while either is open.
-let focusAfterSheet = false
-watch([() => sortButton.value?.dropdownShown, () => store.getters.isAnyPromptOpen], ([menuOpen, promptOpen], _, onCleanup) => {
-  const control = sortControl.value
-  if (focusAfterSheet && !promptOpen) {
-    focusAfterSheet = false
-    if (document.activeElement === document.body) {
-      control?.querySelector('[role="combobox"]')?.focus({ preventScroll: true })
-    }
-  }
-  if (!menuOpen && !promptOpen) return
-  const trigger = control?.querySelector('.iconButton[aria-expanded="true"]')
-  if (!trigger) return
-  const observer = new ResizeObserver(([entry]) => {
-    if (entry.contentRect.width || !trigger.matches('[aria-expanded="true"]')) return
-    const select = control.querySelector('[role="combobox"]')
-    if (!select.getClientRects().length) return
-    // The sheet keeps the page inert until its exit transition finishes.
-    focusAfterSheet = !menuOpen
-    if (document.activeElement?.closest('.librarySortMenu')) select.focus({ preventScroll: true })
-    sortButton.value.hideDropdown()
-  })
-  observer.observe(trigger)
-  onCleanup(() => observer.disconnect())
-}, { flush: 'post' })
+const restoreSortFocus = useSwappedSelectFocus(sortControl, sortButton, 'librarySortMenu')
 
 const searchId = useId()
 const searchButton = useTemplateRef('searchButton')
 const searchBar = useTemplateRef('searchBar')
-const expanded = ref(props.query !== '')
+const expanded = defineModel('expanded', { type: Boolean, default: false })
+const offersSearch = computed(() => props.count > 1 || props.searchable)
 // A restored search must remain visible and clearable even if the list shrinks.
-const canSearch = computed(() => props.count > 1 || expanded.value)
+const canSearch = computed(() => offersSearch.value || expanded.value)
 watch(() => props.query, query => {
   if (query !== '') expanded.value = true
-})
+}, { immediate: true })
 
 function openSearch() {
   expanded.value = true
@@ -155,7 +132,7 @@ function closeSearch() {
   expanded.value = false
   if (props.query !== '') emit('input', '')
   const button = searchButton.value.$el
-  const target = props.count > 1 ? button : button.closest('.headingRow').querySelector('.pageTitle')
+  const target = offersSearch.value ? button : button.closest('.headingRow').querySelector('.pageTitle')
   target.focus({ preventScroll: true })
 }
 
@@ -166,7 +143,8 @@ function handleEscape(event) {
   closeSearch()
 }
 
-useLocalSearch(searchButton, openSearch)
+// Find in page stays available while the field is disabled
+useLocalSearch(computed(() => props.searchInputProps.disabled ? null : searchButton.value), openSearch)
 </script>
 
 <style scoped src="./FtSelect/headerSelect.css" />
@@ -271,7 +249,8 @@ useLocalSearch(searchButton, openSearch)
   margin-block-start: 16px;
 }
 
-.librarySearch .ft-input-component {
+.librarySearchField {
+  position: relative;
   flex: 1 1 280px;
   min-inline-size: 0;
 }

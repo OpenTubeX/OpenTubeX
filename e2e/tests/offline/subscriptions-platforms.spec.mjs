@@ -242,6 +242,7 @@ test.describe('Channels on other platforms', () => {
       await expect(rows.first()).toContainText('Twitch')
 
       // One bar searches the list and follows channels by their address
+      await page.getByRole('button', { name: 'Search Channels' }).click()
       const input = page.getByRole('searchbox', { name: 'Search Channels' })
       // Names alone don't say which platform they are on, so they only search
       await input.fill('Other')
@@ -933,6 +934,7 @@ test.describe('Channels on other platforms', () => {
       await page.getByRole('option', { name: 'Twitch' }).click()
       const rows = page.locator('#subscribedChannelsList .channel')
       await expect(rows).toHaveCount(1)
+      await page.getByRole('button', { name: 'Search Channels' }).click()
       const input = page.getByRole('searchbox', { name: 'Search Channels' })
       await input.fill('https://peertube.example.test/c/makers/videos')
       await input.press('Enter')
@@ -997,6 +999,7 @@ test.describe('Channels on other platforms', () => {
       await expect(page.getByRole('option', { name: 'Twitch' })).toHaveCount(0)
       await page.keyboard.press('Escape')
       // Its channels can't be added either, and the hint names the platforms in use
+      await page.getByRole('button', { name: 'Search Channels' }).click()
       await input.fill('https://www.twitch.tv/Other')
       await input.press('Enter')
       const hint = page.locator('.toast', { hasText: 'PeerTube' })

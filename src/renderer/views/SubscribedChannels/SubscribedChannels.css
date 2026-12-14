@@ -1,8 +1,4 @@
 .card {
-  /* Match the search spacing below the History and Playlists headings. */
-  --channels-heading-gap: calc(3px + var(--page-title-offset));
-  --channels-field-label-outset: 7px;
-
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: 92dvi;
@@ -10,60 +6,63 @@
   margin-inline: auto;
 }
 
-.heading {
+.headingActions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 20px;
-  margin-block-end: 12px;
-  padding-block-start: var(--page-title-offset);
-}
-
-.heading:has(+ .controls) {
-  margin-block-end: 0;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: calc(16px + var(--channels-field-label-outset)) 16px;
-
-  /* The outlined labels sit above the fields. */
-  margin-block-start: calc(var(--channels-heading-gap) + var(--channels-field-label-outset));
-}
-
-.channelSearch {
-  --input-bottom-spacing: 0;
-
-  position: relative;
-  flex: 1;
+  gap: 8px;
   min-inline-size: 0;
-}
-
-/* Selects fill the width below 800px elsewhere, but fit beside the fields
-   here, wide enough for the last upload sorts and inactivity periods */
-.controlSelect {
-  flex: none;
-  inline-size: 250px;
-  margin-block: 0;
-}
-
-/* At the end of the heading, before the platform select */
-.newGroupButton {
-  flex: none;
   margin-inline-start: auto;
 }
 
+.newGroupButton,
+.platformButton {
+  flex: none;
+}
+
+.newGroupButton :deep(.iconButton),
+.platformButton :deep(.iconButton) {
+  inline-size: var(--library-touch-target, 40px);
+  block-size: var(--library-touch-target, 40px);
+}
+
+.platformControl {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* The platform names and icons explain the select, so its label is only for
+   screen readers, as in the Subscriptions header */
 .platformSelect {
   flex: 0 1 auto;
-  inline-size: 200px;
+  inline-size: 190px;
   min-inline-size: 0;
+  margin-block: 0;
+}
 
-  /* Room for the label, which sits on the top border, as on the search page */
-  margin-block: 8px 0;
+.platformSelect :deep(.select-label) {
+  block-size: 1px;
+  inline-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.platformSelect :deep(.select-text) {
+  padding-inline-start: 12px;
+}
+
+.platformButton {
+  display: none;
+}
+
+/* Beside the other header controls on phones, rather than on a row of its own */
+@container route (inline-size <= 520px) {
+  .platformSelect {
+    display: none;
+  }
+
+  .platformButton {
+    display: block;
+  }
 }
 
 .countBadge {
@@ -92,11 +91,11 @@
   white-space: nowrap;
 }
 
-/* Runs along the inside of the field's bottom border, clear of its rounded corners */
+/* Runs along the inside of the field's bottom edge, clear of its rounded corners */
 .addChannelProgress {
   position: absolute;
   inset-block-end: 1px;
-  inset-inline: calc(4px * var(--ui-roundness));
+  inset-inline: var(--shape-corner-extra-large);
   block-size: 2px;
   overflow: hidden;
   background-color: color-mix(in srgb, var(--primary-color) 25%, transparent);
@@ -300,39 +299,9 @@
   color: var(--primary-color);
 }
 
-@media (any-pointer: coarse), (width <= 680px) {
-  .card {
-    --channels-field-label-outset: 9px;
-  }
-}
-
 @media only screen and (width <= 680px) {
   .card {
     inline-size: 100%;
-  }
-
-  /* The sort and activity menus sit beside the search */
-  .controls {
-    flex-wrap: nowrap;
-    gap: calc(20px + var(--channels-field-label-outset)) 8px;
-  }
-
-  .channelSearch {
-    flex: 1 1 0;
-  }
-
-  .controlButton {
-    flex: none;
-  }
-
-  .controlButton :deep(.iconButton) {
-    inline-size: var(--phone-touch-target, 48px);
-    block-size: var(--phone-touch-target, 48px);
-  }
-
-  .platformSelect {
-    flex: 1 1 100%;
-    min-inline-size: 0;
   }
 
   .channels {
