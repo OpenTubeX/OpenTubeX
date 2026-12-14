@@ -77,9 +77,14 @@ export class ClosedWindowHistory {
     })
   }
 
-  /** Resolves once every change so far is saved. */
-  settled() {
-    return this.enqueueWrite(() => {})
+  /**
+   * Resolves once every change so far is saved, including the removal of
+   * windows that are reopening, so quitting meanwhile cannot leave them in
+   * the history to reopen a second time.
+   */
+  async settled() {
+    await this.enqueueRestore(() => {})
+    await this.enqueueWrite(() => {})
   }
 
   _save() {

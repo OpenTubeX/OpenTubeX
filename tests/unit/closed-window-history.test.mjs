@@ -72,3 +72,29 @@ test('windows closed before a restart can still be reopened after it, once each'
   assert.equal(await reopen(afterSecondRestart), null)
   await afterSecondRestart.settled()
 })
+
+test('quitting while a window reopens waits until it leaves the saved history', async t => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'closed-window-history-'))
+  t.after(() => rm(folder, { recursive: true, force: true }))
+  const file = path.join(folder, 'closed-windows.json')
+  const history = new ClosedWindowHistory(file)
+  history.remember({ tabs: [{ id: 'tab', url: 'app://bundle/index.html#/history' }] })
+  let finishCreating
+  let creating
+  const created = new Promise(resolve => { creating = resolve })
+  const restored = history.restore(() => new Promise(resolve => {
+    finishCreating = resolve
+    creating()
+  }))
+  await created
+  let settled = false
+  const quit = history.settled().then(() => { settled = true })
+  await new Promise(setImmediate)
+  assert.equal(settled, false)
+  finishCreating()
+  await Promise.all([restored, quit])
+
+  let reopened = false
+  await new ClosedWindowHistory(file).restore(async () => { reopened = true })
+  assert.equal(reopened, false)
+})
