@@ -97,6 +97,8 @@ function driveWatchView(page, script, options = {}) {
     watchView.manifestMimeType = 'application/sabr+json'
     watchView.manifestSrc = 'sabr://test'
     watchView.legacyFormats = legacyFormats
+    // The replayed time updates below stand for a playing video
+    watchView.isPlaybackPaused = () => false
 
     const reloads = []
     watchView.performSabrReload = async (_payload, message) => {
@@ -137,6 +139,8 @@ function driveWatchView(page, script, options = {}) {
         await watchView.onPlayerReloadRequested({ wasPlaying: true })
       } else if (step.seekTo !== undefined) {
         position = step.seekTo
+        // As the player's seeking event does
+        watchView.skipNextPlaybackTick = true
         watchView.handleTimeUpdate(position)
       } else {
         for (let played = 0; played < step.playFor; played += TICK_SECONDS) {

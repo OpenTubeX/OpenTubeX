@@ -57,7 +57,7 @@ test('SABR reloads settle from the reload position and ignore seeks', () => {
   let settled = false
   const advance = seconds => {
     position += seconds
-    settled ||= recovery.onTimeUpdate(position)
+    settled ||= recovery.onTimeUpdate(position, true)
   }
   advance(-30)
   advance(10)
@@ -66,7 +66,19 @@ test('SABR reloads settle from the reload position and ignore seeks', () => {
   advance(0.25)
   assert.equal(settled, true)
   assert.equal(recovery.canReloadSabr(), true)
-  assert.equal(recovery.onTimeUpdate(position + 0.25), false, 'a settled budget stops counting until the next reload')
+  assert.equal(recovery.onTimeUpdate(position + 0.25, true), false, 'a settled budget stops counting until the next reload')
+})
+
+test('paused and seek time updates do not settle SABR reloads but move their position', () => {
+  const recovery = createPlaybackRecovery()
+  recovery.tryConsumeSabrReload(0)
+  // Seeking forward a second at a time while paused, as the seek shortcuts can
+  let position = 0
+  for (; position < RELOAD_SETTLE_SECONDS * 2; position += 1) assert.equal(recovery.onTimeUpdate(position + 1, false), false)
+  assert.equal(recovery.sabrReload.playedSeconds, 0)
+  // The next natural tick measures from where the seeks left the stream
+  recovery.onTimeUpdate(position + 0.25, true)
+  assert.equal(recovery.sabrReload.playedSeconds, 0.25)
 })
 
 test('the per-video caps stop reloads that keep failing just after they settle', () => {
@@ -74,7 +86,7 @@ test('the per-video caps stop reloads that keep failing just after they settle',
   for (let reload = 0; reload < MAX_RELOADS_PER_VIDEO; reload++) {
     assert.equal(recovery.tryConsumeSabrReload(0), true)
     assert.equal(recovery.tryConsumePlayerReload(), true)
-    for (let position = 0.25; position <= RELOAD_SETTLE_SECONDS; position += 0.25) recovery.onTimeUpdate(position)
+    for (let position = 0.25; position <= RELOAD_SETTLE_SECONDS; position += 0.25) recovery.onTimeUpdate(position, true)
     play(recovery, RELOAD_SETTLE_SECONDS)
   }
   assert.equal(recovery.sabrReload.available, true)

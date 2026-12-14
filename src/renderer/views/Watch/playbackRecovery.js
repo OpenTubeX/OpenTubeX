@@ -136,16 +136,17 @@ export function createPlaybackRecovery() {
 
     /**
      * Counts the SABR stream's playback since its last reload. Unlike the
-     * other budgets, it measures from the reload position, also while paused,
-     * and skips seeks by their size.
+     * other budgets, it measures from the reload position, which every time
+     * update moves, so a jump larger than a tick does not count either.
      * @param {number} currentSeconds
+     * @param {boolean} natural whether the update is natural playback, not a seek or a paused player's
      * @returns {boolean} whether the SABR reload budget settled
      */
-    onTimeUpdate(currentSeconds) {
+    onTimeUpdate(currentSeconds, natural) {
       if (sabrReloadPosition === null) return false
       const elapsed = currentSeconds - sabrReloadPosition
       sabrReloadPosition = currentSeconds
-      if (!(elapsed > 0 && elapsed <= MAX_PLAYBACK_TICK_SECONDS) || !budgets.sabrReload.onPlaybackTick(elapsed)) return false
+      if (!natural || !(elapsed > 0 && elapsed <= MAX_PLAYBACK_TICK_SECONDS) || !budgets.sabrReload.onPlaybackTick(elapsed)) return false
       sabrReloadPosition = null
       return true
     },

@@ -5733,7 +5733,7 @@ export default defineComponent({
       // failure gets its own refetch instead of dropping straight to legacy
       // 360p. Only natural playback ticks count towards that, so seeking around
       // a stream that never plays can't keep the budget topped up.
-      if (this.playbackRecovery.onTimeUpdate(currentSeconds)) {
+      if (this.playbackRecovery.onTimeUpdate(currentSeconds, !this.skipNextPlaybackTick && !this.isPlaybackPaused())) {
         console.warn(`SABR stream for ${this.videoId} settled after playing ${RELOAD_SETTLE_SECONDS}s since its last reload`)
       }
 
