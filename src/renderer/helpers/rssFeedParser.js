@@ -195,7 +195,7 @@ function feedImage(channel, base) {
   return null
 }
 
-/** Elements whose end starts a new line in the text of a description */
+/** Elements on lines of their own in the text of a description */
 const BLOCK_ELEMENTS = 'address, article, aside, blockquote, dd, div, dl, dt, figcaption, figure, footer, h1, h2, h3, h4, h5, h6, header, hr, li, ol, p, pre, section, table, tr, ul'
 
 /**
@@ -209,7 +209,12 @@ export function htmlToPlainText(html) {
   for (const element of body.querySelectorAll('script, style, template, noscript, iframe, object, svg, math')) element.remove()
   for (const br of body.querySelectorAll('br')) br.replaceWith('\n')
   for (const item of body.querySelectorAll('li')) item.prepend('• ')
-  for (const block of body.querySelectorAll(BLOCK_ELEMENTS)) block.append('\n')
+  for (const block of body.querySelectorAll(BLOCK_ELEMENTS)) {
+    // Text before the block, such as an introduction, ends its line, while the end of a block already did
+    const previous = block.previousSibling
+    if (previous && !(previous.nodeType === 1 && /** @type {Element} */ (previous).matches(BLOCK_ELEMENTS)) && previous.textContent?.trim()) block.before('\n')
+    block.append('\n')
+  }
   return normalizePlainText(body.textContent ?? '')
 }
 

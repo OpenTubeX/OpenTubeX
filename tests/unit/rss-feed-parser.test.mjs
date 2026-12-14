@@ -164,11 +164,13 @@ test('keeps the cached details of feeds with long back catalogs small', () => {
   assert.equal(items[0].title, 'Episode 0')
   assert.ok(items[0].description.length <= MAX_RSS_DESCRIPTION_LENGTH)
   assert.ok(items[0].description.endsWith('word…'))
-  const detailed = items.filter(item => item.description !== undefined || item.chapters !== undefined)
-  assert.deepEqual(detailed.map(item => item.title), items.slice(0, MAX_DETAILED_RSS_ITEMS).map(item => item.title))
+  const recent = items.slice(0, MAX_DETAILED_RSS_ITEMS).map(item => item.title)
+  assert.deepEqual(items.filter(item => item.description !== undefined).map(item => item.title), recent)
+  assert.deepEqual(items.filter(item => item.chapters !== undefined).map(item => item.title), recent)
 })
 
 test('turns HTML into lines of text without running or loading anything', () => {
   assert.equal(htmlToPlainText('<h2>Title</h2><div>Body<br/>text</div><iframe src="https://example.test">frame</iframe>'), 'Title\nBody\ntext')
+  assert.equal(htmlToPlainText('Introduction <em>here</em><p>First topic</p>Last <b>words</b>'), 'Introduction here\nFirst topic\nLast words')
   assert.equal(htmlToPlainText('Zero​width\u0007 control'), 'Zerowidth control')
 })
