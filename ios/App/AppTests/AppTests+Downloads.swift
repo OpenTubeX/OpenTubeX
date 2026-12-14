@@ -8,6 +8,27 @@ import AVKit
 @testable import App
 
 extension AppTests {
+    /// Configures downloads for a test. Once the startup splash is gone, the app sends
+    /// the configuration from its settings, in the step that also starts listening for
+    /// yt-dlp updates. Waiting for that step keeps the settings from replacing the
+    /// test's configuration while the test runs.
+    private func configureYtDlp(_ configuration: [String: Any]) async throws {
+        let bridge = try XCTUnwrap((rootController as? OpenTubeXViewController)?.bridge as? CapacitorBridge)
+        let plugin = try XCTUnwrap(bridge.plugin(withName: "YtDlp"))
+        var listening = false
+        for _ in 0..<240 {
+            // The bridge queue registers listeners and starts plugin calls in the order the page sent them.
+            listening = await withCheckedContinuation { continuation in
+                bridge.dispatchQueue.async { continuation.resume(returning: plugin.hasListeners("binaryUpdated")) }
+            }
+            if listening { break }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTAssertTrue(listening, "The app did not set up yt-dlp after its startup splash")
+        _ = try await webView.callPageScript(
+            "await Capacitor.Plugins.YtDlp.configure({configuration})", arguments: ["configuration": configuration])
+    }
+
     func testYtDlpExportRemainsResponsiveAndRollsBackCancellation() async throws {
         try await verifyExportInterruption("cancel")
     }
@@ -38,7 +59,7 @@ extension AppTests {
         let oldDelegate = FileManager.default.delegate
         FileManager.default.delegate = observer
         defer { release.signal(); FileManager.default.delegate = oldDelegate }
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration:{enabled:true,folder,concurrency:1}})", arguments: ["folder": reference])
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let response = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.download({args:['--no-playlist','--output','Playlist/Subfolder/fixture.%(ext)s',url],payload:{mode:'video',externalUrl:url,title:'Export cancellation regression'}})", arguments: ["url": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"]) as? [String: Any]
         let id = try XCTUnwrap(response?["id"] as? Int)
         // Every step below goes through the WebView and the main thread, which stalled
@@ -116,8 +137,7 @@ extension AppTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload:{mode:'video',externalUrl:url,title:'Palette native fixture'},args:['--no-playlist',url]})",
@@ -226,8 +246,7 @@ extension AppTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.m4a"
         let response = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.download({payload:{mode:'audio',externalUrl:url},args:['--no-playlist','--extract-audio','--audio-format','mp3','--embed-metadata','--output','Playlist/Converted with spaces.%(ext)s',url]})",
             arguments: ["url": url]) as? [String: Any]
@@ -269,8 +288,7 @@ extension AppTests {
         try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
         let bookmark = try target.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": target.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self)]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self)])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/source.opus"
         for (format, extensionName) in [("", "m4a"), ("opus", "opus")] {
             let response = try await webView.callPageScript("""
@@ -627,9 +645,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/blocked.mp4"
         var ids: [Int] = []
         for index in 1...3 {
@@ -717,9 +733,7 @@ extension AppTests {
 
     func testYtDlpRejectsUnsafeDownloadURL() async throws {
         try await openApplication()
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration: {enabled: true}})",
-            arguments: [:])
+        try await configureYtDlp(["enabled": true])
         for url in ["file:///etc/passwd", "ftp://example.org/video", "http://user:pass@example.org/video",
                     "https://example.org/" + String(repeating: "a", count: 8192)] {
             let result = try await webView.callPageScript(
@@ -787,9 +801,7 @@ extension AppTests {
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
         let configuration: [String: Any] = ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": configuration])
+        try await configureYtDlp(configuration)
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Fixture'}})",
             arguments: ["url": url]) as? [String: Any]
@@ -935,9 +947,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let payload: [String: Any] = ["mode": "video", "externalUrl": url, "title": "Slow fixture"]
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl]})",
@@ -1148,9 +1158,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.mp4"
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Concurrent fixture'}})",
@@ -1217,9 +1225,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         _ = try await webView.callPageScript(
             "window.iosProcessingEvents = []; window.iosProcessingListener = await Capacitor.Plugins.YtDlp.addListener('downloadStatus', record => { if (record.status === 'processing') iosProcessingEvents.push(record) })",
             arguments: [:])
@@ -1307,9 +1313,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Persistence fixture'}})",
             arguments: ["url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"]) as? [String: Any]
