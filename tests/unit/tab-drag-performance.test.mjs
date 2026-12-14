@@ -131,7 +131,8 @@ test('coalesces pointer and scroll bursts into one drag update per frame', () =>
     harness.api.handleScroll()
   }
   assert.equal(harness.calls.transforms, 0, 'input handlers defer visual work until the frame')
-  assert.equal(harness.frames.size, 1)
+  // One frame moves the tabs, and one checks the edges for auto-scrolling.
+  assert.equal(harness.frames.size, 2)
   harness.flushFrame()
   assert.equal(harness.calls.transforms, 1)
   assert.equal(harness.elements[0].style.transform, 'translate3d(83.25px, 0, 0)', 'uses the latest pointer and scroll positions')

@@ -26,8 +26,8 @@ export function edgeScrollSpeed(pointer, start, end, edge) {
  * @param {number} [options.pixelsPerMs] at full speed
  * @param {number} [options.maxFrameMs] limits the jump after a stalled frame
  * @param {boolean} [options.keepRunning] runs every frame until stopped, even
- *   at speed 0, for callers that also update the drag from it. Otherwise it
- *   stops at speed 0 and the next pointer move starts it again.
+ *   at speed 0, for callers that also update the drag from it. Otherwise a
+ *   frame at speed 0 stops it, and the next pointer move starts it again.
  */
 export function createEdgeAutoScroll({ getSpeed, scrollBy, pixelsPerMs = 0.6, maxFrameMs = 32, keepRunning = false }) {
   let frame = null
@@ -47,8 +47,12 @@ export function createEdgeAutoScroll({ getSpeed, scrollBy, pixelsPerMs = 0.6, ma
   }
 
   return {
+    /**
+     * Call on every pointer move. It only schedules the next frame, which
+     * reads the speed, so pointer events read no layout.
+     */
     start() {
-      if (frame !== null || (!keepRunning && getSpeed() === 0)) return
+      if (frame !== null) return
       previousTime = performance.now()
       frame = requestAnimationFrame(step)
     },
