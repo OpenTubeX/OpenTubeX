@@ -660,7 +660,7 @@ import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
-import { holdDownloadFile } from '../../helpers/listenedEpisodeDownloads'
+import { holdEpisode } from '../../helpers/listenedEpisodeDownloads'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -720,8 +720,12 @@ provide('phonePanelInlinePlayer', () => player.value?.scrollMiniPlayerActive
 const mediaUrl = ref('')
 /** Media whose downloaded file failed to play, which streams until it opens again */
 let streamedUrl = null
-/** Ends the hold on the downloaded file that plays, which keeps the episode cleanup from deleting it */
-let releaseDownloadHold = null
+/**
+ * The hold on the episode the page shows, which keeps the episode cleanup from
+ * deleting its download until the page leaves it, also while it streams
+ * @type {(import('../../helpers/listenedEpisodeDownloads').EpisodeHold & { historyId: string }) | null}
+ */
+let episodeHold = null
 /** How long media waits for the download records before it streams */
 const DOWNLOAD_RECORDS_WAIT_MS = 5000
 /** @type {AbortController | null} */
@@ -2179,8 +2183,6 @@ function retryMedia(url, useCookies) {
 async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
-  releaseDownloadHold?.()
-  releaseDownloadHold = null
   feedChaptersController?.abort()
   feedChaptersController = null
   feedChapters.value = []
@@ -2238,6 +2240,11 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   for (const panel of ['liveChat', 'transcript']) Object.assign(fullscreenDocks[panel], { open: false, target: null })
   setTabTitle(hostname.value || 'Watch', { placeholder: true })
 
+  // Reloads of the episode, such as when its file fails and it streams, keep it held
+  if (episodeHold?.historyId !== historyId.value) {
+    episodeHold?.release()
+    episodeHold = historyId.value === null ? null : Object.assign(holdEpisode(historyId.value), { historyId: historyId.value })
+  }
   if (!isExternalMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
     loading.value = false
@@ -2258,10 +2265,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     // offline from its file instead of failing to stream
     await downloadRecordsLoaded()
     if (generation !== loadGeneration) return
-    const downloaded = getDownloadedPlayback(url)
-    // Held right away, so that the cleanup doesn't remove the file while it loads
-    const releaseHold = downloaded ? holdDownloadFile(downloaded.downloadId) : null
-    if (releaseHold) releaseDownloadHold = releaseHold
+    // The cleanup may be removing the file, so it streams instead
+    await episodeHold?.ready
+    if (generation !== loadGeneration) return
+    const downloaded = episodeHold?.held !== false ? getDownloadedPlayback(url) : null
     const result = downloaded ?? await getExternalYtDlpPlaybackSource(url, useCookies, {
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
@@ -2349,7 +2356,7 @@ onBeforeUnmount(() => {
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
-  releaseDownloadHold?.()
+  episodeHold?.release()
   feedChaptersController?.abort()
   layoutAnimator.cancel()
   loadGeneration++

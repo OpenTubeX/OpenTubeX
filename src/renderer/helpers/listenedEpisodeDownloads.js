@@ -5,25 +5,51 @@ import { isRssEpisodeDownload } from './downloadPlayback.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
 
 /**
- * Windows hold a shared lock on each downloaded file they play. The episode
- * cleanup waits for the exclusive lock, so it never removes a file while it
- * plays. Removing a download from Downloads doesn't wait.
+ * Pages hold a shared lock on each episode they show, playing its file or
+ * streaming it. The episode cleanup waits for the exclusive lock, so it never
+ * removes a download while its episode plays. Removing a download from
+ * Downloads doesn't wait.
  */
-export const DOWNLOAD_FILE_LOCK_PREFIX = 'opentubex-download-file:'
+export const EPISODE_LOCK_PREFIX = 'opentubex-episode:'
 
 /**
- * Keeps the episode cleanup from deleting a downloaded file while it plays.
- * @param {number} downloadId
- * @returns {() => void} ends the hold
+ * @typedef {object} EpisodeHold
+ * @property {boolean} held false while the cleanup holds or waits for the
+ *   episode, which is about to remove its download
+ * @property {Promise<void>} ready resolves once `held` tells whether the page
+ *   could hold the episode right away
+ * @property {() => void} release
  */
-export function holdDownloadFile(downloadId) {
-  if (typeof navigator === 'undefined' || !navigator.locks) return () => {}
+
+/**
+ * Keeps the episode cleanup from deleting the downloads of an episode while a
+ * page shows it.
+ * @param {string} historyId
+ * @returns {EpisodeHold}
+ */
+export function holdEpisode(historyId) {
+  /** @type {EpisodeHold} */
+  const hold = { held: true, ready: Promise.resolve(), release: () => {} }
+  if (typeof navigator === 'undefined' || !navigator.locks) return hold
+  const name = `${EPISODE_LOCK_PREFIX}${historyId}`
+  const released = new Promise(resolve => { hold.release = () => resolve(undefined) })
   /** @type {() => void} */
-  let release = () => {}
-  const released = new Promise(resolve => { release = () => resolve(undefined) })
-  navigator.locks.request(`${DOWNLOAD_FILE_LOCK_PREFIX}${downloadId}`, { mode: 'shared' }, () => released)
-    .catch(error => console.warn('Could not hold the downloaded file', error))
-  return release
+  let ready = () => {}
+  hold.held = false
+  hold.ready = new Promise(resolve => { ready = () => resolve(undefined) })
+  const holdUntilReleased = () => {
+    hold.held = true
+    return released
+  }
+  navigator.locks.request(name, { mode: 'shared', ifAvailable: true }, lock => {
+    ready()
+    // Held once the cleanup is done
+    return lock ? holdUntilReleased() : navigator.locks.request(name, { mode: 'shared' }, holdUntilReleased)
+  }).catch(error => {
+    ready()
+    console.warn('Could not hold the episode', error)
+  })
+  return hold
 }
 
 /**

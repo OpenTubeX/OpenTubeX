@@ -3,7 +3,7 @@ import { toRaw } from 'vue'
 import { refreshDownloadRecords } from '../helpers/downloadPlayback'
 import { getExternalMediaHistoryId } from '../helpers/externalMediaHistory'
 import {
-  DOWNLOAD_FILE_LOCK_PREFIX,
+  EPISODE_LOCK_PREFIX,
   findEpisodeDownloadIds,
   isListenedEpisodeCleanupEnabled,
   listenedEpisodeAction,
@@ -13,9 +13,9 @@ import { showToast } from '../helpers/utils'
 import { ytDlp } from '../helpers/ytDlp'
 
 /**
- * Downloads waiting to be removed, kept across restarts, as a file that
- * plays or still downloads when the app quits, or that failed to be removed,
- * is only removed on a later start
+ * Downloads waiting to be removed, kept across restarts, as the download of an
+ * episode that plays or still downloads when the app quits, or that failed to
+ * be removed, is only removed on a later start
  */
 const PENDING_STORAGE_KEY = 'listenedEpisodeCleanupPending'
 
@@ -46,8 +46,8 @@ let started = false
  * Removes the downloads of RSS episodes once they were listened to, when the
  * setting is on. Only the window whose write marked the episode as watched
  * removes them, so other windows and synced devices don't remove a download
- * the viewer kept for later. Downloads that play wait until they stop, and
- * those that still download until they complete.
+ * the viewer kept for later. Downloads of episodes that a page shows wait until
+ * it leaves them, and those that still download until they complete.
  * @param {import('vuex').Store} store
  * @param {{ global: { t: (key: string, params?: Record<string, unknown>) => string } }} i18n
  */
@@ -95,8 +95,12 @@ export function startListenedEpisodeCleanup(store, i18n) {
     if (waiting.has(id)) return
     waiting.add(id)
     try {
-      await (navigator.locks
-        ? navigator.locks.request(`${DOWNLOAD_FILE_LOCK_PREFIX}${id}`, { mode: 'exclusive' }, remove)
+      // Pages hold the episode while they show it, also while it streams
+      const record = store.getters.getYtDlpDownloads[id] ??
+        (await refreshDownloadRecords(ytDlp, store)).find(download => download.id === id)
+      const episode = getExternalMediaHistoryId(record?.retryPayload?.externalUrl)
+      await (navigator.locks && episode !== null
+        ? navigator.locks.request(`${EPISODE_LOCK_PREFIX}${episode}`, { mode: 'exclusive' }, remove)
         : remove())
     } catch (error) {
       console.error(`Failed to remove the listened episode download ${id}`, error)
