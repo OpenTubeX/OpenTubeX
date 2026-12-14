@@ -106,7 +106,7 @@ test('video cards show YouTube AI summaries from the context menu and on hover',
   await expect(prompt).toHaveCount(0)
 
   // The first lookup is cached, so hovering requests nothing more
-  const popover = page.locator('.videoSummaryPopover')
+  const popover = page.locator('.cardHoverPopover')
   await summarized.locator('.videoThumbnail').hover()
   await expect(popover).toBeVisible()
   await expect(popover.locator('.popoverParagraph')).toHaveText(PARAGRAPHS)

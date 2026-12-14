@@ -41,7 +41,17 @@
       @pointerup="cancelMenuHold"
       @pointercancel="cancelMenuHold"
       @dragstart="handleMenuHoldDragStart"
+      @pointerenter="mountDescriptionPopover"
     >
+      <FtCardHoverPopover
+        v-if="descriptionPopoverMounted && descriptionShown"
+        :target="card"
+        :content-key="data.url"
+        :load="loadDescription"
+        :heading="t('Description.Title')"
+        :icon="['fas', 'align-left']"
+        preformatted
+      />
       <div class="videoThumbnail">
         <RouterLink
           class="thumbnailLink"
@@ -285,7 +295,7 @@
 </template>
 
 <script setup>
-import { computed, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
@@ -589,6 +599,8 @@ const chaptersButton = useTemplateRef('chaptersButton')
 // They open the video where the chapter starts.
 const chapterMenuItems = computed(() => {
   const chapters = store.getters.getHideChapters || props.data.isLive ? [] : props.data.chapters ?? []
+  // Twitch chapters name games, the chapters of podcast episodes name topics
+  const chapterIcon = platform.value ? ['fas', 'gamepad'] : ['fas', 'list-ol']
   return chapters.map((chapter, index) => {
     const end = chapters[index + 1]?.startSeconds ?? props.data.duration
     const start = formatDurationAsTimestamp(chapter.startSeconds)
@@ -596,8 +608,8 @@ const chapterMenuItems = computed(() => {
       label: chapter.title,
       detail: end > chapter.startSeconds ? `${start} – ${formatDurationAsTimestamp(end)}` : start,
       // The Hidden thumbnail preference doesn't fetch box art either
-      icon: chapter.image && store.getters.getThumbnailPreference !== 'hidden' ? chapter.image : ['fas', 'gamepad'],
-      fallbackIcon: ['fas', 'gamepad'],
+      icon: chapter.image && store.getters.getThumbnailPreference !== 'hidden' ? chapter.image : chapterIcon,
+      fallbackIcon: chapterIcon,
       enabled: true,
       run: () => openChapter(chapter.startSeconds)
     }
@@ -621,6 +633,20 @@ function openChaptersMenu() {
 onBeforeUnmount(() => {
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: chapterMenuItems }))
 })
+
+// Like the AI summaries of videos, resting the pointer on an item shows its
+// description, such as the show notes of an episode. Mounted on the first
+// hover, so long feeds add nothing for it.
+const FtCardHoverPopover = defineAsyncComponent(() => import('../FtCardHoverPopover/FtCardHoverPopover.vue'))
+const descriptionShown = computed(() => typeof props.data.description === 'string' && props.data.description !== '' &&
+  store.getters.getVideoDescriptionMode !== 'hide')
+const descriptionPopoverMounted = ref(false)
+const loadDescription = () => [props.data.description]
+
+/** @param {PointerEvent} event */
+function mountDescriptionPopover(event) {
+  if (event.pointerType !== 'touch' && descriptionShown.value) descriptionPopoverMounted.value = true
+}
 
 const showDownloadPrompt = ref(false)
 const canDownload = computed(() => supportsYtDlp && store.getters.getEnableDownloads)

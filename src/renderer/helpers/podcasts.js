@@ -6,9 +6,15 @@ import { withRequestTimeout } from '../../sharedUtils.js'
 const SEARCH_URL = 'https://itunes.apple.com/search'
 const SEARCH_LIMIT = 25
 const FETCH_TIMEOUT_MS = 15_000
+const CHAPTERS_FETCH_TIMEOUT_MS = 10_000
+/** Chapter files list a few kilobytes of text, so anything this large is not one */
+export const MAX_PODCAST_CHAPTERS_BYTES = 1_000_000
+export const MAX_PODCAST_CHAPTERS = 500
+const MAX_CHAPTER_TITLE_LENGTH = 200
 
 /**
  * @typedef {{ feedUrl: string, title: string, author: string, artwork: string | null }} PodcastSearchResult
+ * @typedef {{ startSeconds: number, endSeconds?: number, title: string, image?: string }} PodcastChapter
  */
 
 /**
@@ -22,6 +28,170 @@ export function parsePodcastDuration(text) {
   if (parts.length > 3 || !parts.every(part => /^\d+(?:\.\d+)?$/.test(part))) return undefined
   const seconds = Math.round(parts.reduce((total, part) => total * 60 + Number(part), 0))
   return seconds > 0 ? seconds : undefined
+}
+
+/**
+ * A Normal Play Time, such as `01:02:03.500`, `2:03` or `123.5`, which
+ * Podlove Simple Chapters start at.
+ * @param {string} text
+ * @returns {number | undefined} seconds
+ */
+export function parseNormalPlayTime(text) {
+  const parts = text.trim().split(':')
+  if (parts.length > 3 || !parts.every((part, index) => (index === parts.length - 1 ? /^\d+(?:\.\d+)?$/ : /^\d+$/).test(part))) {
+    return undefined
+  }
+  const seconds = parts.reduce((total, part) => total * 60 + Number(part), 0)
+  return Number.isFinite(seconds) ? seconds : undefined
+}
+
+/**
+ * @param {string} text
+ */
+export function normalizePlainText(text) {
+  return text
+    // Control characters other than tabs and line breaks, and invisible zero-width ones
+    // eslint-disable-next-line no-control-regex
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\uFEFF]/g, '')
+    .replaceAll(/\r\n?/g, '\n')
+    .split('\n')
+    .map(line => line.replaceAll(/\s+/g, ' ').trim())
+    .join('\n')
+    .replaceAll(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/**
+ * Cuts long text after the last whole word that fits.
+ * @param {string} text
+ * @param {number} length
+ */
+export function truncatePlainText(text, length) {
+  if (text.length <= length) return text
+  const cut = text.slice(0, length - 1)
+  const wordEnd = cut.search(/\s+\S*$/)
+  return `${(wordEnd > length / 2 ? cut.slice(0, wordEnd) : cut).trimEnd()}…`
+}
+
+/**
+ * Sorts chapters by their start and drops repeated starts.
+ * @template {{ startSeconds: number }} T
+ * @param {T[]} chapters
+ * @returns {T[]}
+ */
+export function orderChapters(chapters) {
+  const ordered = chapters.toSorted((a, b) => a.startSeconds - b.startSeconds)
+  return ordered.filter((chapter, index) => index === 0 || chapter.startSeconds !== ordered[index - 1].startSeconds)
+    .slice(0, MAX_PODCAST_CHAPTERS)
+}
+
+/**
+ * @param {string | null | undefined} title
+ * @param {number} index
+ */
+export function chapterTitle(title, index) {
+  return truncatePlainText(normalizePlainText(title ?? '').replaceAll(/\n+/g, ' '), MAX_CHAPTER_TITLE_LENGTH) || String(index + 1)
+}
+
+/**
+ * Reads a Podcasting 2.0 JSON chapters file. Chapters that are only meant for
+ * the artwork or the links of a part, not for the table of contents, are left
+ * out.
+ * @param {unknown} json
+ * @returns {PodcastChapter[]}
+ */
+export function parsePodcastChapters(json) {
+  const chapters = /** @type {{ chapters?: unknown }} */ (json)?.chapters
+  if (!Array.isArray(chapters)) throw new Error('Not a podcast chapters file')
+  return orderChapters(chapters.slice(0, MAX_PODCAST_CHAPTERS * 2).flatMap((chapter, index) => {
+    if (chapter === null || typeof chapter !== 'object' || chapter.toc === false) return []
+    const startSeconds = chapter.startTime
+    if (typeof startSeconds !== 'number' || !Number.isFinite(startSeconds) || startSeconds < 0) return []
+    const endSeconds = typeof chapter.endTime === 'number' && Number.isFinite(chapter.endTime) && chapter.endTime > startSeconds
+      ? chapter.endTime
+      : undefined
+    const image = webUrl(chapter.img)
+    return [{
+      startSeconds,
+      ...(endSeconds === undefined ? {} : { endSeconds }),
+      title: chapterTitle(typeof chapter.title === 'string' ? chapter.title : '', index),
+      ...(image ? { image } : {})
+    }]
+  }))
+}
+
+/**
+ * Reads at most `limit` bytes of a response.
+ * @param {Response} response
+ * @param {number} limit
+ */
+async function readLimitedText(response, limit) {
+  if (Number(response.headers.get('content-length')) > limit) throw new Error('Response too large')
+  const reader = response.body?.getReader()
+  if (!reader) {
+    const text = await response.text()
+    if (text.length > limit) throw new Error('Response too large')
+    return text
+  }
+  /** @type {Uint8Array[]} */
+  const chunks = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > limit) {
+      reader.cancel().catch(() => {})
+      throw new Error('Response too large')
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return new TextDecoder().decode(bytes)
+}
+
+/**
+ * Loads the Podcasting 2.0 chapters of an episode from the address its feed gave.
+ * @param {string} url
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<PodcastChapter[]>}
+ */
+export async function fetchPodcastChapters(url, signal) {
+  const chaptersUrl = webUrl(url)
+  if (!chaptersUrl) throw new Error('Not a web address')
+  const response = await appFetch(chaptersUrl, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal: withRequestTimeout(signal, CHAPTERS_FETCH_TIMEOUT_MS)
+  })
+  if (!response.ok) throw new Error(`Podcast chapters returned HTTP ${response.status}`)
+  return parsePodcastChapters(JSON.parse(await readLimitedText(response, MAX_PODCAST_CHAPTERS_BYTES)))
+}
+
+/**
+ * The chapters of the media page, which end where the next one starts.
+ * @param {PodcastChapter[]} chapters
+ * @param {number | null | undefined} duration
+ * @returns {{ startSeconds: number, endSeconds: number | null, title: string }[]}
+ */
+export function toMediaChapters(chapters, duration) {
+  const length = typeof duration === 'number' && duration > 0 ? duration : null
+  return chapters.flatMap((chapter, index) => {
+    if (length !== null && chapter.startSeconds >= length) return []
+    const next = chapters[index + 1]?.startSeconds ?? null
+    const ends = [chapter.endSeconds ?? next ?? length, next, length].filter(end => typeof end === 'number')
+    const endSeconds = ends.length > 0 ? Math.min(...ends) : null
+    return [{
+      startSeconds: chapter.startSeconds,
+      endSeconds: endSeconds !== null && endSeconds > chapter.startSeconds ? endSeconds : null,
+      title: chapter.title
+    }]
+  })
 }
 
 /**
@@ -104,10 +274,13 @@ export function isMediaFileTitle(title, url) {
  * earlier visit knew about it.
  * @param {import('../../main/ytDlpPlayback').YtDlpPlaybackInfo} info
  * @param {{ title: string, creator: string, creatorAvatar: string | null, thumbnail: string, published: number | null,
- *   duration: number | null }} metadata `published` in milliseconds
+ *   duration: number | null, description?: string, chapters?: PodcastChapter[] }} metadata `published` in milliseconds.
+ *   The feed's description and chapters only fill in what the media file lacks.
  * @returns {import('../../main/ytDlpPlayback').YtDlpPlaybackInfo}
  */
 export function withMediaFileMetadata(info, metadata) {
+  const duration = info.duration ?? metadata.duration
+  const fileChapters = info.externalMetadata?.chapters ?? []
   return {
     ...info,
     title: metadata.title || info.title,
@@ -116,9 +289,12 @@ export function withMediaFileMetadata(info, metadata) {
     channelUrl: metadata.creator ? null : info.channelUrl,
     channelThumbnail: metadata.creatorAvatar || info.channelThumbnail,
     thumbnail: metadata.thumbnail || info.thumbnail,
-    duration: info.duration ?? metadata.duration,
+    duration,
+    description: info.description || metadata.description || null,
     externalMetadata: {
       ...info.externalMetadata,
+      // Chapters that the file has embedded describe it best
+      chapters: fileChapters.length > 0 ? fileChapters : toMediaChapters(metadata.chapters ?? [], duration),
       // For a media file, yt-dlp only knows when the server last modified it
       timestamp: metadata.published ? Math.floor(metadata.published / 1000) : info.externalMetadata?.timestamp ?? null
     }

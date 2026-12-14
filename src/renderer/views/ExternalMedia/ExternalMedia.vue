@@ -640,7 +640,7 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
+import { fetchPodcastChapters, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
@@ -711,6 +711,8 @@ provide('phonePanelInlinePlayer', () => player.value?.scrollMiniPlayerActive
   ? player.value.$refs.scrollMiniPlaceholder
   : player.value?.$refs.container)
 const mediaUrl = ref('')
+/** @type {AbortController | null} */
+let feedChaptersController = null
 const currentTime = ref(0)
 const startTime = ref(null)
 /** @type {number | null} where a timestamp link starts the media, instead of the saved position */
@@ -1120,9 +1122,15 @@ function safeWebUrl(value) {
 }
 const thumbnail = computed(() => safeWebUrl(info.value?.thumbnail))
 const metadata = computed(() => info.value?.externalMetadata ?? {})
+/**
+ * The chapters of a podcast episode that its feed links to, which load after
+ * the media. Chapters of the media itself win.
+ * @type {import('vue').ShallowRef<{ startSeconds: number, endSeconds: number | null, title: string }[]>}
+ */
+const feedChapters = shallowRef([])
 const chapters = computed(() => store.getters.getHideChapters
   ? []
-  : (metadata.value.chapters ?? []).map(chapter => ({
+  : (metadata.value.chapters?.length ? metadata.value.chapters : feedChapters.value).map(chapter => ({
       ...chapter,
       timestamp: formatDurationAsTimestamp(Math.floor(chapter.startSeconds))
     })))
@@ -1980,7 +1988,9 @@ function withMediaFileMetadataFor(url, mediaInfo) {
       creatorAvatar: feed?.avatar ?? null,
       thumbnail: item.thumbnail,
       published: item.published,
-      duration: item.duration ?? null
+      duration: item.duration ?? null,
+      description: item.description,
+      chapters: item.chapters
     })
   }
   const entry = historyEntry.value
@@ -1993,7 +2003,28 @@ function withMediaFileMetadataFor(url, mediaInfo) {
     creatorAvatar: entry.authorThumbnail ?? null,
     thumbnail: entry.thumbnail,
     published: entry.published || null,
-    duration: entry.lengthSeconds || null
+    duration: entry.lengthSeconds || null,
+    // The history keeps the show notes of an episode that left its feed
+    description: typeof entry.description === 'string' ? entry.description : undefined
+  })
+}
+
+/**
+ * Loads the chapters file that the feed of a podcast episode links to, when
+ * neither the media nor the feed list its chapters.
+ * @param {string} url
+ * @param {number} generation
+ */
+function loadFeedChapters(url, generation) {
+  const chaptersUrl = findRssFeedMediaItem(url)?.item.chaptersUrl
+  if (!chaptersUrl || store.getters.getHideChapters || metadata.value.chapters?.length) return
+  const controller = new AbortController()
+  feedChaptersController = controller
+  fetchPodcastChapters(chaptersUrl, controller.signal).then(result => {
+    if (generation !== loadGeneration || controller.signal.aborted) return
+    feedChapters.value = toMediaChapters(result, info.value?.duration)
+  }, error => {
+    if (!controller.signal.aborted) console.warn('Could not load the chapters of the episode', error)
   })
 }
 
@@ -2014,6 +2045,9 @@ function retryMedia(url, useCookies) {
 async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  feedChaptersController?.abort()
+  feedChaptersController = null
+  feedChapters.value = []
   showDownloadPrompt.value = false
   if (seekTimer !== null) clearTimeout(seekTimer)
   seekTimer = null
@@ -2096,6 +2130,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       return
     }
     info.value = withMediaFileMetadataFor(url, result.info)
+    loadFeedChapters(url, generation)
     applyChannelPreferences()
     if (!result.source?.isLive) {
       // A timestamp link opened since playback failed replaces the position
@@ -2162,6 +2197,7 @@ onBeforeUnmount(() => {
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  feedChaptersController?.abort()
   layoutAnimator.cancel()
   loadGeneration++
   if (seekTimer !== null) clearTimeout(seekTimer)

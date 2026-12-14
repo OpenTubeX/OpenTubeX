@@ -1,0 +1,344 @@
+// @ts-check
+
+import { chapterTitle, normalizePlainText, orderChapters, parseNormalPlayTime, parsePodcastDuration, truncatePlainText, MAX_PODCAST_CHAPTERS } from './podcasts.js'
+
+/**
+ * Feeds come from any server, so everything read from them is untrusted:
+ * links must be web URLs, and HTML is only ever read as text.
+ */
+
+/** The longest description an item keeps, in characters */
+export const MAX_RSS_DESCRIPTION_LENGTH = 1500
+/**
+ * Only the newest items of each feed keep their description and chapters,
+ * which keeps the cached items of feeds with long back catalogs small.
+ */
+export const MAX_DETAILED_RSS_ITEMS = 100
+const ATOM_NAMESPACE = 'http://www.w3.org/2005/Atom'
+
+/** @typedef {import('./rssFeeds.js').RssFeedItem} RssFeedItem */
+
+/**
+ * Feed items and images load from the user's own servers. Only plain web URLs
+ * without embedded credentials are accepted.
+ * @param {unknown} value
+ * @param {string} [base]
+ * @returns {string | null}
+ */
+export function normalizeHttpUrl(value, base) {
+  if (typeof value !== 'string' || value.trim() === '') return null
+  try {
+    const url = new URL(value.trim(), base)
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
+    return url.href
+  } catch {
+    return null
+  }
+}
+
+/**
+ * @param {Element} parent
+ * @param {string[]} names
+ */
+function childElements(parent, names) {
+  return Array.from(parent.children).filter(child => names.includes(child.localName))
+}
+
+/**
+ * @param {Element} parent
+ * @param {string[]} names
+ */
+function childText(parent, names) {
+  for (const child of childElements(parent, names)) {
+    const text = child.textContent?.trim()
+    if (text) return text
+  }
+  return ''
+}
+
+/**
+ * Atom text constructs can contain HTML. Only the text of the inert parsed
+ * document is kept, so supplied markup never renders.
+ * @param {Element} parent
+ * @param {string[]} names
+ */
+function childPlainText(parent, names) {
+  const element = childElements(parent, names).find(child => child.textContent?.trim())
+  const text = element?.textContent?.trim() ?? ''
+  return element?.getAttribute('type') === 'html'
+    ? new DOMParser().parseFromString(text, 'text/html').body.textContent?.trim() ?? ''
+    : text
+}
+
+/** Audio and video files, and the HLS and DASH playlists of streams */
+const MEDIA_TYPE = /^(?:audio|video)\/|^application\/(?:x-mpegurl|vnd\.apple\.mpegurl|dash\+xml)$/i
+
+/**
+ * Podcast episodes play from their media, their page often only has show notes.
+ * @param {Element} item
+ * @param {string} base
+ * @returns {string | null}
+ */
+function itemMedia(item, base) {
+  // Types can carry parameters, such as the profiles of a DASH playlist
+  const media = [
+    ...childElements(item, ['enclosure']).map(element => [element.getAttribute('url'), element.getAttribute('type')]),
+    ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
+      .map(link => [link.getAttribute('href'), link.getAttribute('type')])
+  ].find(([url, type]) => MEDIA_TYPE.test(type?.split(';')[0].trim() ?? '') && normalizeHttpUrl(url, base))
+  return media ? normalizeHttpUrl(media[0], base) : null
+}
+
+/**
+ * The page of an item
+ * @param {Element} item
+ * @param {string} base
+ * @returns {string | null}
+ */
+function itemLink(item, base) {
+  const links = childElements(item, ['link'])
+
+  // Atom links carry their target in `href`, preferring the alternate page
+  const atomLink = links.find(link => link.hasAttribute('href') && (link.getAttribute('rel') ?? 'alternate') === 'alternate')
+  const link = normalizeHttpUrl(atomLink?.getAttribute('href') ?? links.find(link => !link.hasAttribute('href'))?.textContent, base)
+  if (link) return link
+
+  const guid = childElements(item, ['guid'])[0]
+  if (guid && guid.getAttribute('isPermaLink') !== 'false') {
+    const permalink = normalizeHttpUrl(guid.textContent, base)
+    if (permalink) return permalink
+  }
+  return null
+}
+
+/**
+ * Podcast episodes link their audio as an enclosure.
+ * @param {Element} item
+ */
+function isPodcastEpisode(item) {
+  return [
+    ...childElements(item, ['enclosure']),
+    ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
+  ].some(element => element.getAttribute('type')?.startsWith('audio/'))
+}
+
+/**
+ * @param {Element} item
+ * @param {string} base
+ */
+function itemThumbnail(item, base) {
+  const descendants = Array.from(item.getElementsByTagName('*'))
+  const candidates = [
+    ...descendants.filter(element => element.localName === 'thumbnail').map(element => element.getAttribute('url')),
+    ...descendants.filter(element => element.localName === 'content' &&
+      (element.getAttribute('medium') === 'image' || element.getAttribute('type')?.startsWith('image/')))
+      .map(element => element.getAttribute('url')),
+    ...childElements(item, ['enclosure']).filter(element => element.getAttribute('type')?.startsWith('image/'))
+      .map(element => element.getAttribute('url')),
+    ...childElements(item, ['image']).map(element => element.getAttribute('href'))
+  ]
+  for (const candidate of candidates) {
+    const url = normalizeHttpUrl(candidate, base)
+    if (url) return url
+  }
+
+  // Feeds such as RSSHub put the thumbnail into the HTML description. The
+  // parsed document is inert, so its images don't load.
+  for (const html of childElements(item, ['encoded', 'content', 'description', 'summary'])) {
+    const source = html.getAttribute('type') === 'xhtml' ? html.innerHTML : html.textContent
+    if (!source?.includes('<img')) continue
+    const image = new DOMParser().parseFromString(source, 'text/html').querySelector('img[src]')
+    const url = normalizeHttpUrl(image?.getAttribute('src'), base)
+    if (url) return url
+  }
+  return ''
+}
+
+/**
+ * @param {Element} item
+ */
+function itemAuthor(item) {
+  const atomAuthor = childElements(item, ['author']).find(author => author.children.length > 0)
+  if (atomAuthor) return childText(atomAuthor, ['name'])
+  // RSS 2.0 authors are email addresses, usually followed by the name
+  const author = childText(item, ['creator', 'author'])
+  return author.match(/^\S+@\S+\s+\((.+)\)$/)?.[1] ?? author
+}
+
+/**
+ * @param {Element} item
+ */
+function itemPublished(item) {
+  // Publication dates win over update dates, whatever their order in the feed
+  for (const name of ['published', 'pubDate', 'issued', 'date', 'updated']) {
+    const published = Date.parse(childText(item, [name]))
+    if (!Number.isNaN(published)) return published
+  }
+  return null
+}
+
+/**
+ * The feed's own image, for example a podcast cover or a channel avatar.
+ * @param {Element} channel
+ * @param {string} base
+ */
+function feedImage(channel, base) {
+  const candidates = [
+    ...childElements(channel, ['image']).flatMap(image => [image.getAttribute('href'), childText(image, ['url'])]),
+    childText(channel, ['icon']),
+    childText(channel, ['logo'])
+  ]
+  for (const candidate of candidates) {
+    const url = normalizeHttpUrl(candidate, base)
+    if (url) return url
+  }
+  return null
+}
+
+/** Elements whose end starts a new line in the text of a description */
+const BLOCK_ELEMENTS = 'address, article, aside, blockquote, dd, div, dl, dt, figcaption, figure, footer, h1, h2, h3, h4, h5, h6, header, hr, li, ol, p, pre, section, table, tr, ul'
+
+/**
+ * The text of an HTML fragment, with its paragraphs, line breaks and list
+ * items on lines of their own. The parsed document is inert, so its scripts
+ * don't run and its images don't load, and only its text is kept.
+ * @param {string} html
+ */
+export function htmlToPlainText(html) {
+  const body = new DOMParser().parseFromString(html, 'text/html').body
+  for (const element of body.querySelectorAll('script, style, template, noscript, iframe, object, svg, math')) element.remove()
+  for (const br of body.querySelectorAll('br')) br.replaceWith('\n')
+  for (const item of body.querySelectorAll('li')) item.prepend('• ')
+  for (const block of body.querySelectorAll(BLOCK_ELEMENTS)) block.append('\n')
+  return normalizePlainText(body.textContent ?? '')
+}
+
+/**
+ * The show notes of an episode or the summary of an item, as plain text.
+ * Podcasts put their full show notes into `content:encoded`, Atom feeds into
+ * `content`, and the other elements usually repeat them shorter.
+ * @param {Element} item
+ */
+function itemDescription(item) {
+  for (const name of ['encoded', 'content', 'description', 'summary']) {
+    for (const element of childElements(item, [name])) {
+      // Atom marks HTML, other feeds use HTML in all of them
+      const atom = element.namespaceURI === ATOM_NAMESPACE
+      const type = atom ? element.getAttribute('type') ?? 'text' : 'html'
+      // Atom content can also link to its text elsewhere, and Media RSS content is media
+      if (element.hasAttribute('src') || element.hasAttribute('url')) continue
+      const text = type === 'xhtml'
+        ? htmlToPlainText(element.innerHTML)
+        : type === 'html' || type === 'text/html' ? htmlToPlainText(element.textContent ?? '') : normalizePlainText(element.textContent ?? '')
+      if (text) return truncatePlainText(text, MAX_RSS_DESCRIPTION_LENGTH)
+    }
+  }
+  return ''
+}
+
+/**
+ * The chapters that Podlove Simple Chapters list in the item.
+ * @param {Element} item
+ * @param {string} base
+ * @returns {{ startSeconds: number, title: string, image?: string }[]}
+ */
+function itemInlineChapters(item, base) {
+  const container = childElements(item, ['chapters']).find(element => childElements(element, ['chapter']).length > 0)
+  if (!container) return []
+  return orderChapters(childElements(container, ['chapter']).slice(0, MAX_PODCAST_CHAPTERS * 2).flatMap((chapter, index) => {
+    const startSeconds = parseNormalPlayTime(chapter.getAttribute('start') ?? '')
+    if (startSeconds === undefined) return []
+    const image = normalizeHttpUrl(chapter.getAttribute('image'), base)
+    return [{ startSeconds, title: chapterTitle(chapter.getAttribute('title'), index), ...(image ? { image } : {}) }]
+  }))
+}
+
+/**
+ * The JSON chapters file of the Podcasting 2.0 namespace, which loads once the
+ * episode opens.
+ * @param {Element} item
+ * @param {string} base
+ */
+function itemChaptersUrl(item, base) {
+  const element = childElements(item, ['chapters']).find(element => element.hasAttribute('url') &&
+    /^application\/json(?:\+chapters)?$/i.test(element.getAttribute('type')?.split(';')[0].trim() ?? 'application/json+chapters'))
+  return normalizeHttpUrl(element?.getAttribute('url'), base)
+}
+
+/**
+ * Reads RSS 2.0, RSS 1.0 (RDF) and Atom feeds.
+ * @param {string} source
+ * @param {string} feedUrl the followed address, which identifies the feed's items
+ * @param {string} [baseUrl] the address after redirects, for relative links
+ * @returns {{ title: string, items: RssFeedItem[], image: string | null, isRssHub: boolean }}
+ */
+export function parseRssFeed(source, feedUrl, baseUrl = feedUrl) {
+  const document = new DOMParser().parseFromString(source, 'application/xml')
+  const root = document.documentElement
+  if (document.getElementsByTagName('parsererror').length > 0 || !['rss', 'RDF', 'feed'].includes(root.localName)) {
+    throw new Error('Not an RSS or Atom feed')
+  }
+
+  const channel = root.localName === 'feed' ? root : childElements(root, ['channel'])[0]
+  if (!channel) throw new Error('Not an RSS or Atom feed')
+
+  const title = childPlainText(channel, ['title']) || new URL(feedUrl).hostname
+  const image = feedImage(channel, baseUrl)
+  const entries = root.localName === 'feed'
+    ? childElements(root, ['entry'])
+    : childElements(root.localName === 'RDF' ? root : channel, ['item'])
+
+  const parsed = entries.flatMap(entry => {
+    // Podcast feeds without a page link still point to their media
+    const media = itemMedia(entry, baseUrl) ??
+      (itemLink(entry, baseUrl) ? null : normalizeHttpUrl(childElements(entry, ['enclosure'])[0]?.getAttribute('url'), baseUrl))
+    const url = media ?? itemLink(entry, baseUrl)
+    if (!url) return []
+    const podcastEpisode = isPodcastEpisode(entry)
+    const duration = podcastEpisode ? parsePodcastDuration(childText(entry, ['duration'])) : undefined
+    const chaptersUrl = itemChaptersUrl(entry, baseUrl)
+    /** @type {RssFeedItem} */
+    const item = {
+      id: childText(entry, ['id', 'guid']) || url,
+      url,
+      title: childPlainText(entry, ['title']) || url,
+      author: itemAuthor(entry) || title,
+      // Episodes without their own image show the podcast's cover
+      thumbnail: itemThumbnail(entry, baseUrl) || (podcastEpisode ? image ?? '' : ''),
+      published: itemPublished(entry),
+      feedUrl,
+      ...(duration === undefined ? {} : { duration }),
+      // Media files carry no title or cover of their own, so the item supplies them
+      ...(media === null ? {} : { enclosure: true }),
+      ...(chaptersUrl === null ? {} : { chaptersUrl })
+    }
+    return [{ item, entry }]
+  })
+  parsed.sort((a, b) => compareFeedItems(a.item, b.item))
+  // Reading the HTML of every item would take long for feeds with many items
+  const items = parsed.map(({ item, entry }, index) => {
+    if (index >= MAX_DETAILED_RSS_ITEMS) return item
+    const description = itemDescription(entry)
+    const chapters = itemInlineChapters(entry, baseUrl)
+    return {
+      ...item,
+      ...(description ? { description } : {}),
+      ...(chapters.length > 0 ? { chapters } : {})
+    }
+  })
+  return {
+    title,
+    items,
+    image,
+    isRssHub: childText(channel, ['generator']).startsWith('RSSHub')
+  }
+}
+
+/**
+ * Newest first, undated items last.
+ * @param {RssFeedItem} a
+ * @param {RssFeedItem} b
+ */
+export function compareFeedItems(a, b) {
+  return (b.published ?? -Infinity) - (a.published ?? -Infinity)
+}
