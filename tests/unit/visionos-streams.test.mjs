@@ -11,6 +11,7 @@ import {
   isVisionOsStreamsEnabled,
   recordVisionOsStreamsRefusal
 } from '../../src/renderer/helpers/api/visionos-streams.js'
+import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
 
 const playable = {
   playabilityStatus: { status: 'OK' },
@@ -71,7 +72,7 @@ const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.j
 const refreshStart = watchSource.indexOf('    refreshVisionOsPlaybackStreams: async function')
 const refreshVisionOsPlaybackStreams = vm.runInNewContext(
   `({${watchSource.slice(refreshStart, watchSource.indexOf('\n    /**', refreshStart))}}).refreshVisionOsPlaybackStreams`,
-  { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, console: { warn () {} } }
+  { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, applySource, console: { warn () {} } }
 )
 
 function createRefreshView(refreshedCaptionTracks) {

@@ -18,7 +18,7 @@ test('portrait fullscreen docks use bottom panels and return to side docks in la
   const screenshot = async () => Buffer.from(await app.electronApp.evaluate(async ({ BrowserWindow }) =>
     (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')), 'base64')
   try {
-    await watch.evaluate(component => component.proxy.$refs.player.setFullscreenMetadata(true))
+    await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('metadata', true))
     const sheet = player.locator('.fullscreenDockSheet[open]')
     await expect(sheet).toBeVisible()
     await expect.poll(() => sheet.evaluate(element => {
@@ -34,7 +34,7 @@ test('portrait fullscreen docks use bottom panels and return to side docks in la
         })
       }
     })
-    await watch.evaluate(component => component.proxy.$refs.player.setFullscreenQueue(true))
+    await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
     const queue = sheet.locator('.fullscreenQueueOverlay.open')
     await expect(queue).toBeVisible()
     await expect(player.locator('.fullscreenMetadataOverlay.open')).toHaveCount(0)

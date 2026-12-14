@@ -28,6 +28,8 @@ import { Utils, YTNodes } from 'youtubei.js'
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchCast from '../../components/WatchCast/WatchCast.vue'
 import { selectCastSource } from '../../helpers/player/castSource'
+import { applySource, isSourceUsable, snapshotSource } from '../../helpers/player/playbackSource'
+import { DOCKED_PANELS } from '../../components/FtShakaVideoPlayer/opentubex/dockedPanels'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { supportsCasting } from '../../helpers/player/chromecast'
@@ -253,6 +255,86 @@ const DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS = 3000
 // Loading the language detector takes about 0.2 seconds, so this only stops a stalled one from delaying playback
 const LANGUAGE_DETECTION_TIMEOUT_MS = 1000
 let nextSabrSchemeId = 0
+
+/**
+ * The player's docks that this page teleports panels into. A dock's `target`
+ * is the element the panel goes into while the dock is open, and `null`
+ * otherwise, so a panel with another place to go, such as the Shorts comments,
+ * never teleports into a closed dock.
+ * @returns {Record<import('../../components/FtShakaVideoPlayer/opentubex/dockedPanels').PageDockedPanel, { open: boolean, target: HTMLElement | null }>}
+ */
+function createFullscreenDocks() {
+  return /** @type {any} */ (Object.fromEntries(Object.keys(DOCKED_PANELS).map(panel => [panel, { open: false, target: null }])))
+}
+
+/**
+ * What a dock change also does on the page, called with the page as `this`.
+ * `beforeChange` runs in the panel's previous place and `afterChange` once the
+ * dock's state is stored. The lists keep a scroll position for the sidebar and
+ * one for the dock, which they restore when they move.
+ */
+const FULLSCREEN_DOCK_HOOKS = {
+  metadata: {
+    afterChange({ wasOpen, open, target, presentationActive }) {
+      if (this.customShortsPlayerActive && presentationActive) {
+        this.shortsMetadataOpen = open
+        this.clampShortsAuxPanelScroll()
+      }
+
+      if (!open) return
+      this.$nextTick(() => {
+        if (!wasOpen) restoreOverlayScrollTop(target, 0)
+        // Portrait fullscreen presents one bottom sheet at a time.
+        if (this.portraitLayout) return
+        if (this.showTranscript && !this.fullscreenDocks.transcript.open) {
+          this.$refs.player?.setDockedPanel('transcript', true)
+        }
+        if (this.showSidebarSponsorBlock && !this.fullscreenDocks.sponsorBlock.open) {
+          this.$refs.player?.setDockedPanel('sponsorBlock', true)
+        }
+      })
+    },
+  },
+  liveChat: {
+    afterChange({ open }) {
+      if (open) this.liveChatOpen = true
+    },
+  },
+  queue: {
+    beforeChange(wasOpen) {
+      this.queueScrollPositions[wasOpen ? 'fullscreen' : 'sidebar'] = this.$refs.watchVideoQueue?.getScrollTop() ?? 0
+    },
+    afterChange({ open }) {
+      const queue = this.$refs.watchVideoQueue
+      this.$nextTick(() => queue?.restoreScrollTop(this.queueScrollPositions[open ? 'fullscreen' : 'sidebar']))
+    },
+  },
+  recommendations: {
+    beforeChange(wasOpen) {
+      if (wasOpen) this.recommendationsScrollTop = this.$refs.watchVideoRecommendations?.getScrollTop() ?? 0
+    },
+    afterChange({ open }) {
+      const recommendations = this.$refs.watchVideoRecommendations
+      if (open) this.$nextTick(() => recommendations?.restoreScrollTop(this.recommendationsScrollTop))
+    },
+  },
+  playlist: {
+    beforeChange(wasOpen) {
+      this.playlistScrollPositions[wasOpen ? 'fullscreen' : 'sidebar'] = this.$refs.watchVideoPlaylist?.getScrollPosition() ?? null
+    },
+    afterChange({ open }) {
+      const playlist = this.$refs.watchVideoPlaylist
+      this.$nextTick(() => {
+        const position = this.playlistScrollPositions[open ? 'fullscreen' : 'sidebar']
+        if (position == null) {
+          playlist?.centerCurrentVideo()
+        } else {
+          playlist?.restoreScrollPosition(position)
+        }
+      })
+    },
+  },
+}
 
 export default defineComponent({
   name: 'Watch',
@@ -507,17 +589,10 @@ export default defineComponent({
       /**
        * The online streams stay cached while a downloaded file is selected so
        * changing playback sources does not have to reload the watch page.
-       * @type {{
-       *   manifestSrc: string | null,
-       *   manifestMimeType: MANIFEST_TYPE_DASH | MANIFEST_TYPE_HLS | MANIFEST_TYPE_SABR,
-       *   sabrData: SabrData | null,
-       *   legacyFormats: object[],
-       *   streamingDataExpiryDate: Date | null,
+       * @type {(import('../../helpers/player/playbackSource').PlaybackSource & {
        *   activeFormat: 'dash' | 'audio' | 'legacy',
-       *   activePlaybackEngine: 'built-in' | 'yt-dlp',
-       *   activePlaybackEngineVersion: string | null,
        *   hasBeenLoaded: boolean
-       * } | null}
+       * }) | null}
        */
       onlinePlaybackSource: null,
       playbackSourceKey: 0,
@@ -526,13 +601,9 @@ export default defineComponent({
       // Whether the user switched this video to its online stream.
       onlinePlaybackChosen: false,
       sabrPlaybackLoaded: false,
-      /** @type {{
-       *   manifestSrc: string | null,
-       *   manifestMimeType: MANIFEST_TYPE_DASH | MANIFEST_TYPE_HLS | MANIFEST_TYPE_SABR,
-       *   sabrData: SabrData | null,
-       *   legacyFormats: object[],
-       *   streamingDataExpiryDate: Date | null
-       * } | null}
+      /**
+       * The built-in streams, kept while yt-dlp's play so it can fall back to them.
+       * @type {import('../../helpers/player/playbackSource').PlaybackSource | null}
        */
       builtInPlaybackSource: null,
       playbackEngineFallbackAttemptedForCurrentVideo: false,
@@ -566,35 +637,12 @@ export default defineComponent({
       videoChapterThumbnails: [],
       /** @type {number | null} */
       videoLoopedChapterIndex: null,
-      fullscreenMetadataOpen: false,
       shortsMetadataOpen: false,
       shortsCommentsOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenMetadataTarget: null,
-      fullscreenTranscriptOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenTranscriptTarget: null,
-      fullscreenSponsorBlockOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenSponsorBlockTarget: null,
-      fullscreenCommentsOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenCommentsTarget: null,
-      fullscreenLiveChatOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenLiveChatTarget: null,
+      fullscreenDocks: createFullscreenDocks(),
       showDownloadPrompt: false,
-      fullscreenQueueOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenQueueTarget: null,
       queueScrollPositions: { sidebar: 0, fullscreen: 0 },
-      fullscreenRecommendationsOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenRecommendationsTarget: null,
       recommendationsScrollTop: 0,
-      fullscreenPlaylistOpen: false,
-      /** @type {HTMLElement|null} */
-      fullscreenPlaylistTarget: null,
       playlistScrollPositions: {
         sidebar: null,
         fullscreen: null,
@@ -767,8 +815,9 @@ export default defineComponent({
       return this.chromecastActive || this.dlnaCastActive
     },
     phonePanelsEnabled() {
-      return this.phoneLayout && !this.customShortsPlayerActive && !this.fullscreenMetadataOpen &&
-        !this.fullscreenCommentsOpen && !this.fullscreenTranscriptOpen && !this.fullscreenLiveChatOpen
+      const { metadata, comments, transcript, liveChat } = this.fullscreenDocks
+      return this.phoneLayout && !this.customShortsPlayerActive && !metadata.open &&
+        !comments.open && !transcript.open && !liveChat.open
     },
     shortsPhonePanelsEnabled() {
       return this.phoneLayout && this.portraitLayout && this.customShortsPlayerActive
@@ -1243,7 +1292,7 @@ export default defineComponent({
       ) ?? ''
     },
     shortsCommentsPanelOpen: function () {
-      return this.shortsCommentsOpen && !this.fullscreenCommentsOpen && !this.shortsPhonePanelsEnabled
+      return this.shortsCommentsOpen && !this.fullscreenDocks.comments.open && !this.shortsPhonePanelsEnabled
     },
     shortsCommentsText: function () {
       return this.shortsCommentsOpen
@@ -1261,12 +1310,7 @@ export default defineComponent({
       return this.customShortsPlayerActive && (
         this.shortsCommentsOpen ||
         this.shortsAuxPanelOpen ||
-        this.fullscreenMetadataOpen ||
-        this.fullscreenTranscriptOpen ||
-        this.fullscreenSponsorBlockOpen ||
-        this.fullscreenCommentsOpen ||
-        this.fullscreenLiveChatOpen ||
-        this.fullscreenPlaylistOpen || this.fullscreenQueueOpen || this.fullscreenRecommendationsOpen
+        Object.values(this.fullscreenDocks).some(dock => dock.open)
       )
     },
     shortsActionSkeletonCount: function () {
@@ -2628,73 +2672,22 @@ export default defineComponent({
       // A shorter error can leave the offset past the end of its content.
       clampOverlayScrollTop(container, content)
     },
-    /** @param {{ panel: import('../../components/FtShakaVideoPlayer/opentubex/dockedPanels').DockedPanel, open: boolean, target: HTMLElement | null, presentationActive?: boolean }} change */
-    handleDockPanelChange({ panel, ...change }) {
+    /** @param {import('../../components/FtShakaVideoPlayer/opentubex/useDockedPanels').DockPanelChange} change */
+    handleDockPanelChange({ panel, open, target, presentationActive }) {
+      const dock = this.fullscreenDocks[panel]
       // A dock reports its close once it has slid out, which can be after a
       // retained Short was swiped away and the next one opened the same dock.
-      const currentTarget = this[`fullscreen${panel[0].toUpperCase()}${panel.slice(1)}Target`]
-      if (!change.open && change.target && currentTarget && change.target !== currentTarget) return
+      if (!open && target && dock.target && target !== dock.target) return
 
-      const handlers = {
-        metadata: this.handleFullscreenMetadataChange,
-        transcript: this.handleFullscreenTranscriptChange,
-        sponsorBlock: this.handleFullscreenSponsorBlockChange,
-        comments: this.handleFullscreenCommentsChange,
-        liveChat: this.handleFullscreenLiveChatChange,
-        playlist: this.handleFullscreenPlaylistChange,
-        queue: this.handleFullscreenQueueChange,
-        recommendations: this.handleFullscreenRecommendationsChange,
-      }
-      handlers[panel]?.(change)
-    },
-    handleFullscreenMetadataChange({ open, target, presentationActive = false }) {
-      const wasOpen = this.fullscreenMetadataOpen
-      this.fullscreenMetadataTarget = target
-      this.fullscreenMetadataOpen = open && target !== null
-
-      if (this.customShortsPlayerActive && presentationActive) {
-        this.shortsMetadataOpen = this.fullscreenMetadataOpen
-        this.clampShortsAuxPanelScroll()
-      }
-
-      if (this.fullscreenMetadataOpen) {
-        this.$nextTick(() => {
-          if (!wasOpen) restoreOverlayScrollTop(target, 0)
-          // Portrait fullscreen presents one bottom sheet at a time.
-          if (this.portraitLayout) return
-          if (this.showTranscript && !this.fullscreenTranscriptOpen) {
-            this.$refs.player?.setFullscreenTranscript(true)
-          }
-          if (this.showSidebarSponsorBlock && !this.fullscreenSponsorBlockOpen) {
-            this.$refs.player?.setFullscreenSponsorBlock(true)
-          }
-        })
-      }
-    },
-    toggleFullscreenMetadata() {
-      this.$refs.player?.setFullscreenMetadata(!this.fullscreenMetadataOpen)
-    },
-    handleFullscreenTranscriptChange({ open, target }) {
-      this.fullscreenTranscriptTarget = target
-      this.fullscreenTranscriptOpen = open && target !== null
-    },
-    handleFullscreenSponsorBlockChange({ open, target }) {
-      this.fullscreenSponsorBlockTarget = target
-      this.fullscreenSponsorBlockOpen = open && target !== null
-    },
-    handleFullscreenCommentsChange({ open, target }) {
-      this.fullscreenCommentsTarget = open ? target : null
-      this.fullscreenCommentsOpen = open && target !== null
-    },
-    handleFullscreenLiveChatChange({ open, target }) {
-      this.fullscreenLiveChatTarget = open ? target : null
-      this.fullscreenLiveChatOpen = open && target !== null
-      if (this.fullscreenLiveChatOpen) {
-        this.liveChatOpen = true
-      }
+      const wasOpen = dock.open
+      const hooks = FULLSCREEN_DOCK_HOOKS[panel]
+      hooks?.beforeChange?.call(this, wasOpen)
+      dock.open = open && target !== null
+      dock.target = dock.open ? target : null
+      hooks?.afterChange?.call(this, { wasOpen, open: dock.open, target, presentationActive })
     },
     closeFullscreenLiveChat() {
-      this.$refs.player?.closeFullscreenLiveChat()
+      this.$refs.player?.setDockedPanel('liveChat', false)
     },
     closeLiveChat() {
       this.mobilePanel = null
@@ -2714,8 +2707,8 @@ export default defineComponent({
     },
     closeFullscreenComments() {
       this.mobilePanel = null
-      if (this.fullscreenCommentsOpen) {
-        this.$refs.player?.closeFullscreenComments()
+      if (this.fullscreenDocks.comments.open) {
+        this.$refs.player?.setDockedPanel('comments', false)
         return
       }
       this.shortsCommentsOpen = false
@@ -2723,46 +2716,11 @@ export default defineComponent({
     openVideoDownloadPrompt() {
       if (this.downloadAvailable) this.showDownloadPrompt = true
     },
-    handleFullscreenQueueChange({ open, target }) {
-      const queue = this.$refs.watchVideoQueue
-      const sourceLayout = this.fullscreenQueueOpen ? 'fullscreen' : 'sidebar'
-      const destinationLayout = open && target !== null ? 'fullscreen' : 'sidebar'
-      this.queueScrollPositions[sourceLayout] = queue?.getScrollTop() ?? 0
-      this.fullscreenQueueTarget = target
-      this.fullscreenQueueOpen = open && target !== null
-      this.$nextTick(() => queue?.restoreScrollTop(this.queueScrollPositions[destinationLayout]))
-    },
     closeFullscreenQueue() {
-      this.$refs.player?.closeFullscreenQueue()
-    },
-    handleFullscreenRecommendationsChange({ open, target }) {
-      const recommendations = this.$refs.watchVideoRecommendations
-      if (this.fullscreenRecommendationsOpen) this.recommendationsScrollTop = recommendations?.getScrollTop() ?? 0
-      this.fullscreenRecommendationsTarget = target
-      this.fullscreenRecommendationsOpen = open && target !== null
-      if (this.fullscreenRecommendationsOpen) {
-        this.$nextTick(() => recommendations?.restoreScrollTop(this.recommendationsScrollTop))
-      }
+      this.$refs.player?.setDockedPanel('queue', false)
     },
     closeFullscreenRecommendations() {
-      this.$refs.player?.closeFullscreenRecommendations()
-    },
-    handleFullscreenPlaylistChange({ open, target }) {
-      const playlist = this.$refs.watchVideoPlaylist
-      const sourceLayout = this.fullscreenPlaylistOpen ? 'fullscreen' : 'sidebar'
-      const destinationLayout = open && target !== null ? 'fullscreen' : 'sidebar'
-
-      this.playlistScrollPositions[sourceLayout] = playlist?.getScrollPosition() ?? null
-      this.fullscreenPlaylistTarget = target
-      this.fullscreenPlaylistOpen = open && target !== null
-      this.$nextTick(() => {
-        const position = this.playlistScrollPositions[destinationLayout]
-        if (position == null) {
-          playlist?.centerCurrentVideo()
-        } else {
-          playlist?.restoreScrollPosition(position)
-        }
-      })
+      this.$refs.player?.setDockedPanel('recommendations', false)
     },
     async toggleCurrentVideoQuickBookmarked() {
       if (!this.isQuickBookmarkEnabled) { return }
@@ -2832,10 +2790,10 @@ export default defineComponent({
         this.clampShortsAuxPanelScroll()
       }
 
-      if (open && this.fullscreenMetadataOpen && !this.fullscreenSponsorBlockOpen) {
-        this.$nextTick(() => this.$refs.player?.setFullscreenSponsorBlock(true))
-      } else if (!open && this.fullscreenSponsorBlockOpen) {
-        this.$refs.player?.closeFullscreenSponsorBlock()
+      if (open && this.fullscreenDocks.metadata.open && !this.fullscreenDocks.sponsorBlock.open) {
+        this.$nextTick(() => this.$refs.player?.setDockedPanel('sponsorBlock', true))
+      } else if (!open && this.fullscreenDocks.sponsorBlock.open) {
+        this.$refs.player?.setDockedPanel('sponsorBlock', false)
       }
     },
     closeSidebarSponsorBlock() {
@@ -2885,8 +2843,8 @@ export default defineComponent({
         this.closeShortsComments()
       }
       this.showTranscript = !this.showTranscript
-      if (this.showTranscript && this.fullscreenMetadataOpen) {
-        this.$nextTick(() => this.$refs.player?.setFullscreenTranscript(true))
+      if (this.showTranscript && this.fullscreenDocks.metadata.open) {
+        this.$nextTick(() => this.$refs.player?.setDockedPanel('transcript', true))
       } else if (!this.showTranscript) {
         this.$refs.player?.dismissFullscreenTranscript()
         this.clampShortsAuxPanelScroll()
@@ -2950,7 +2908,7 @@ export default defineComponent({
     },
     closeFullscreenPlaylist() {
       if (this.mobilePanel === 'playlist') this.mobilePanel = null
-      this.$refs.player?.closeFullscreenPlaylist()
+      this.$refs.player?.setDockedPanel('playlist', false)
     },
     refreshSponsorBlockInfo() {
       this.$refs.player?.refreshSponsorBlockInfo()
@@ -3433,19 +3391,23 @@ export default defineComponent({
       if (mimeType === undefined) return false
 
       this.cacheOnlinePlaybackSource()
-      this.sabrData = null
       const url = process.env.IS_CAPACITOR
         ? Capacitor.convertFileSrc(file.path)
         : `downloadmedia://file/${downloadId}/${this.videoId}${filePath === null ? '' : `?path=${encodeURIComponent(file.path)}`}`
+      const source = {
+        sabrData: null,
+        streamingDataExpiryDate: null,
+        activePlaybackEngine: 'built-in',
+        activePlaybackEngineVersion: null,
+      }
       if (download.mode === 'audio') {
-        this.manifestSrc = url
-        this.manifestMimeType = mimeType
-        this.legacyFormats = []
+        Object.assign(source, { manifestSrc: url, manifestMimeType: mimeType, legacyFormats: [] })
         this.activeFormat = 'audio'
       } else {
         const hasDimensions = Number.isInteger(file.width) && Number.isInteger(file.height)
-        this.manifestSrc = null
-        this.legacyFormats = [{
+        // A video file plays as a legacy format, which keeps the manifest type
+        source.manifestSrc = null
+        source.legacyFormats = [{
           itag: 0,
           qualityLabel: hasDimensions
             ? `${file.width}×${file.height} • ${this.t('Downloads.Local File')}`
@@ -3461,6 +3423,7 @@ export default defineComponent({
         }]
         this.activeFormat = 'legacy'
       }
+      applySource(this, source)
       if (Number.isFinite(file.duration) && file.duration > 0) {
         this.videoLengthSeconds = file.duration
       }
@@ -3480,9 +3443,6 @@ export default defineComponent({
         this.isLoading = false
         this.updateTitle()
       }
-      this.streamingDataExpiryDate = null
-      this.activePlaybackEngine = 'built-in'
-      this.activePlaybackEngineVersion = null
       this.localFilePlayback = true
       this.localPlaybackDownloadId = downloadId
       this.localPlaybackFilePath = filePath
@@ -3497,40 +3457,21 @@ export default defineComponent({
       ) return
 
       this.onlinePlaybackSource = {
-        manifestSrc: this.manifestSrc,
-        manifestMimeType: this.manifestMimeType,
-        sabrData: this.sabrData,
-        legacyFormats: this.legacyFormats,
-        streamingDataExpiryDate: this.streamingDataExpiryDate,
+        ...snapshotSource(this),
         activeFormat: this.activeFormat,
-        activePlaybackEngine: this.activePlaybackEngine,
-        activePlaybackEngineVersion: this.activePlaybackEngineVersion,
         hasBeenLoaded: this.sabrPlaybackLoaded
       }
     },
 
     restoreOnlinePlaybackSource: function () {
       const source = this.onlinePlaybackSource
-      if (
-        source === null ||
-        (source.manifestSrc === null && source.legacyFormats.length === 0) ||
-        (
-          source.streamingDataExpiryDate !== null &&
-          new Date() > source.streamingDataExpiryDate
-        )
-      ) return false
+      if (!isSourceUsable(source)) return false
 
-      this.manifestSrc = source.manifestSrc
-      this.manifestMimeType = source.manifestMimeType
-      this.sabrData = source.sabrData
-      this.legacyFormats = source.legacyFormats
-      this.streamingDataExpiryDate = source.streamingDataExpiryDate
+      applySource(this, source)
       this.activeFormat = source.manifestMimeType === MANIFEST_TYPE_SABR &&
         !source.hasBeenLoaded && source.legacyFormats.length > 0
         ? 'legacy'
         : source.activeFormat
-      this.activePlaybackEngine = source.activePlaybackEngine
-      this.activePlaybackEngineVersion = source.activePlaybackEngineVersion
       this.localFilePlayback = false
       this.localPlaybackDownloadId = null
       this.localPlaybackFilePath = null
@@ -6915,26 +6856,12 @@ export default defineComponent({
       }
 
       const source = this.builtInPlaybackSource
-      if (
-        source === null ||
-        (source.manifestSrc === null && source.legacyFormats.length === 0) ||
-        (
-          source.streamingDataExpiryDate !== null &&
-          new Date() > source.streamingDataExpiryDate
-        )
-      ) {
+      if (!isSourceUsable(source)) {
         await this.reloadView({ preserveTitle: true })
         return
       }
 
-      this.manifestSrc = source.manifestSrc
-      this.manifestMimeType = source.manifestMimeType
-      this.sabrData = source.sabrData
-      this.legacyFormats = source.legacyFormats
-      this.streamingDataExpiryDate = source.streamingDataExpiryDate
-      this.vrProjection = source.vrProjection
-      this.activePlaybackEngine = 'built-in'
-      this.activePlaybackEngineVersion = null
+      applySource(this, { ...source, activePlaybackEngine: 'built-in', activePlaybackEngineVersion: null })
       this.errorMessage = null
       this.alignActiveFormatWithAvailableSources()
       this.ytDlpStreamsPending = false
@@ -7540,16 +7467,17 @@ export default defineComponent({
         this.captionTranslations = captionTranslations
 
         this.showStreamRecoveryNotice(`${this.t('Video.Reloading video after streaming URL error')}: ${errorLabel}`)
-        this.manifestSrc = manifestSrc
+        const source = { manifestSrc }
         // The WEB legacy formats expired with the old streams, and the new expiry would hide that.
         // Unexpired ones keep their expiry, which their own recovery checks.
         if (expired) {
-          this.streamingDataExpiryDate = videoInfo.streaming_data.expires
+          source.streamingDataExpiryDate = videoInfo.streaming_data.expires
           if (this.loadWebLegacyFormats !== null) {
             this.loadWebLegacyFormats = null
-            this.legacyFormats = []
+            source.legacyFormats = []
           }
         }
+        applySource(this, source)
         this.$refs.player?.prepareRecoverySourceSwitch()
         this.playbackSourceKey++
         console.warn(`Loaded fresh visionOS streams for ${videoId} after ${reason}: ${errorLabel}`)
@@ -8049,14 +7977,7 @@ export default defineComponent({
 
       if (this.activePlaybackEngine === 'yt-dlp') {
         const source = this.builtInPlaybackSource
-        if (
-          source === null ||
-          (source.manifestSrc === null && source.legacyFormats.length === 0) ||
-          (
-            source.streamingDataExpiryDate !== null &&
-            new Date() > source.streamingDataExpiryDate
-          )
-        ) {
+        if (!isSourceUsable(source)) {
           return false
         }
 
@@ -8079,15 +8000,7 @@ export default defineComponent({
           return true
         }
 
-        this.manifestSrc = source.manifestSrc
-        this.manifestMimeType = source.manifestMimeType
-        this.sabrData = source.sabrData
-        this.legacyFormats = source.legacyFormats
-        this.streamingDataExpiryDate = source.streamingDataExpiryDate
-        this.vrProjection = source.vrProjection
-        this.activePlaybackEngine = 'built-in'
-        this.activePlaybackEngineVersion = null
-
+        applySource(this, { ...source, activePlaybackEngine: 'built-in', activePlaybackEngineVersion: null })
         this.alignActiveFormatWithAvailableSources()
 
         this.showStreamRecoveryNotice(this.t('Change Format.yt-dlp Fallback Template', { error: reason }))
@@ -8379,14 +8292,7 @@ export default defineComponent({
       if (this.playbackEngineFallbackTarget === 'built-in' && !cachedOnly) { return false }
 
       if (this.activePlaybackEngine !== 'yt-dlp') {
-        this.builtInPlaybackSource = {
-          manifestSrc: this.manifestSrc,
-          manifestMimeType: this.manifestMimeType,
-          sabrData: this.sabrData,
-          legacyFormats: this.legacyFormats,
-          streamingDataExpiryDate: this.streamingDataExpiryDate,
-          vrProjection: this.vrProjection
-        }
+        this.builtInPlaybackSource = snapshotSource(this)
       }
 
       if (source.rateLimitFallback && !this.rateLimitFallbackNoticeShownForCurrentVideo) {
@@ -8398,13 +8304,23 @@ export default defineComponent({
         })
       }
 
-      this.manifestSrc = source.manifestSrc
-      this.manifestMimeType = source.manifestMimeType
-      this.legacyFormats = source.legacyFormats
       // yt-dlp only provides VR180 videos' flat view. A mesh video's HLS source
       // without a projection is that flat view too.
       const flatView = vr180 || (preferVrHls && source.manifestMimeType === MANIFEST_TYPE_HLS && !source.vrProjection)
-      this.vrProjection = source.vrProjection ?? (flatView ? null : this.vrProjection)
+      applySource(this, {
+        manifestSrc: source.manifestSrc,
+        manifestMimeType: source.manifestMimeType,
+        legacyFormats: source.legacyFormats,
+        vrProjection: source.vrProjection ?? (flatView ? null : this.vrProjection),
+        // HLS manifests refresh themselves, so they don't expire the way the stream URLs do.
+        // Keeping the backend's date stops playback errors from being blamed on an
+        // expired session, which is what a missing date would compare as.
+        ...(source.expiryDate !== null && { streamingDataExpiryDate: source.expiryDate }),
+        // SABR specific state, which no longer applies now that the streams come from yt-dlp
+        sabrData: null,
+        activePlaybackEngine: 'yt-dlp',
+        activePlaybackEngineVersion: source.version,
+      })
       if (source.vrProjection === 'EQUIRECTANGULAR') {
         this.activeFormat = 'dash'
       }
@@ -8466,16 +8382,6 @@ export default defineComponent({
           }
         }
       }
-      // HLS manifests refresh themselves, so they don't expire the way the stream URLs do.
-      // Keeping the backend's date stops playback errors from being blamed on an
-      // expired session, which is what a missing date would compare as.
-      if (source.expiryDate !== null) {
-        this.streamingDataExpiryDate = source.expiryDate
-      }
-      // SABR specific state, which no longer applies now that the streams come from yt-dlp
-      this.sabrData = null
-      this.activePlaybackEngine = 'yt-dlp'
-      this.activePlaybackEngineVersion = source.version
       this.errorMessage = null
       // A video that yt-dlp plays wasn't removed, so its comments can load
       if (this.playabilityStatus === 'ERROR') this.playabilityStatus = ''

@@ -13,9 +13,13 @@
       @close="emit('close', $event)"
     >
       <!-- The page's layout styles define the transition classes. -->
-      <Transition :name="transition">
+      <Transition
+        v-if="transition"
+        :name="transition"
+      >
         <slot />
       </Transition>
+      <slot v-else />
     </FtPhonePanel>
   </Teleport>
 </template>
@@ -31,6 +35,7 @@ defineProps({
   phoneEnabled: { type: Boolean, default: false },
   phoneOpen: { type: Boolean, default: false },
   customHeader: { type: Boolean, default: false },
+  /** The panel's enter and leave transition, if it has one. */
   transition: { type: String, default: 'sidebar-panel' }
 })
 const emit = defineEmits(['close'])

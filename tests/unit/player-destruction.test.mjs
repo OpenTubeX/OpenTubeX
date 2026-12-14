@@ -63,7 +63,7 @@ function createPlayer() {
     hasPlaybackPosition: ref(true),
     showPoster: ref(false),
     fullWindowEnabled: ref(false),
-    DOCKED_PANEL_RESTORE_ORDER: [],
+    getDockedPanelsForNextVideo: () => [],
     clearSabrBackoffTimer() {},
     applyCaptionTiming() {},
     cancelPendingVolumeUserSet() {},

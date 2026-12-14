@@ -107,7 +107,6 @@ test('disconnecting preserves loaded panels and cancels network autoplay', () =>
     showLiveChat: true,
     liveChatOpen: true,
     showSidebarSponsorBlock: true,
-    fullscreenCommentsOpen: true,
     closeTranscript() { closed.push('transcript') },
     closeLiveChat() { closed.push('chat') },
     closeSidebarSponsorBlock() { closed.push('sponsorblock') },

@@ -1518,7 +1518,7 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
   await expect(player).toHaveClass(/fullWindow/)
   const surface = player.locator('.shaka-controls-container')
   const watch = await page.evaluateHandle(findWatchComponent)
-  await watch.evaluate(component => component.proxy.$refs.player.setFullscreenQueue(true))
+  await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
   await expect(player.locator('.fullscreenQueueOverlay.open')).toBeVisible()
   await expect.poll(() => player.evaluate(element => (
     element.querySelector('.shaka-controls-container').getBoundingClientRect().right -
@@ -1597,7 +1597,7 @@ test('handles mobile title taps before Shaka can toggle fullscreen in tablet lay
   await expect.poll(() => player.evaluate(element => document.fullscreenElement === element)).toBe(true)
 
   const watchComponent = await page.evaluateHandle(findWatchComponent)
-  await watchComponent.evaluate(component => component.proxy.$refs.player.setFullscreenMetadata(false))
+  await watchComponent.evaluate(component => component.proxy.$refs.player.setDockedPanel('metadata', false))
   await expect(player).not.toHaveClass(/fullscreenMetadataOpen/)
 
   expect(await tapAt(clientX, clientY, '.playerFullscreenTitleOverlay')).toBe(true)

@@ -157,7 +157,7 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       await expect(controls).toHaveAttribute('shown', 'true')
       await page.locator('.fullscreenCommentsToggle').click()
       await expect(page.locator('.fullscreenCommentCard .comment').first()).toBeVisible()
-      await watch.evaluate(component => component.proxy.$refs.player.setFullscreenMetadata(true))
+      await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('metadata', true))
       await expect(page.locator('.fullscreenMetadataTarget .videoDescription')).toBeVisible()
       assert.deepEqual(errors, [])
     } finally {

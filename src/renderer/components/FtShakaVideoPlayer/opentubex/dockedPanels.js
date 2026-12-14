@@ -7,6 +7,86 @@
  * the panels to reopen in `startWithDockedPanels`.
  */
 
+/** @typedef {Exclude<DockedPanel, 'chapters'>} PageDockedPanel a panel whose content the page teleports into its dock */
+
+/**
+ * @typedef {object} DockedPanelDescriptor
+ * @property {string} className prefix of the classes of the panel's dock
+ *   (`…Overlay`), the element its content goes into (`…Target`) and the
+ *   player while it is open (`…Open`)
+ * @property {string} header the header that drags the dock to reorder it
+ * @property {(t: (key: string) => string) => string} title the panel's name
+ * @property {(props: Record<string, any>) => boolean} available whether the
+ *   player has content for the panel. An open panel closes when it has none.
+ * @property {boolean} [forgetWhenUnavailable] whether the panel also stays
+ *   closed when the player next enters fullscreen once it has no content
+ */
+
+/**
+ * The panels whose content the page provides, in the order of their docks'
+ * markup. The comments go straight into their dock, which has no target.
+ * @type {Record<PageDockedPanel, DockedPanelDescriptor>}
+ */
+export const DOCKED_PANELS = {
+  metadata: {
+    className: 'fullscreenMetadata',
+    header: '.fullscreenMetadataHeader',
+    title: t => t('Video.Metadata'),
+    available: props => !props.externalUrl,
+  },
+  transcript: {
+    className: 'fullscreenTranscript',
+    header: '.transcriptHeader',
+    title: t => t('Video.Transcript.Title'),
+    available: props => props.captions.length > 0,
+    forgetWhenUnavailable: true,
+  },
+  sponsorBlock: {
+    className: 'fullscreenSponsorBlock',
+    header: '.sponsorBlockHeader',
+    title: t => t('Settings.SponsorBlock Settings.SponsorBlock Settings'),
+    available: () => true,
+  },
+  liveChat: {
+    className: 'fullscreenLiveChat',
+    header: '.liveChatDockHeader',
+    title: t => t('Video.Live Chat'),
+    available: props => props.liveChatAvailable,
+  },
+  comments: {
+    className: 'fullscreenComments',
+    header: '.fullscreenCommentHeader',
+    title: t => t('Comments.Comments'),
+    available: props => props.commentsAvailable,
+  },
+  playlist: {
+    className: 'fullscreenPlaylist',
+    header: '.playlistDockHeader',
+    title: t => t('Playlist.Playlist'),
+    available: props => props.watchingPlaylist,
+  },
+  queue: {
+    className: 'fullscreenQueue',
+    header: '.queueHeader',
+    title: t => t('Video.Queue'),
+    available: props => props.queueAvailable,
+    forgetWhenUnavailable: true,
+  },
+  recommendations: {
+    className: 'fullscreenRecommendations',
+    header: '.recommendationsDockHeader',
+    title: t => t('Settings.Fullscreen Actions.Recommended Videos'),
+    available: props => props.recommendationsAvailable,
+  },
+}
+
+/** The chapters dock, whose content the player renders itself. */
+export const CHAPTERS_DOCK = {
+  overlay: '.chapterOverlay',
+  header: '.chapterOverlayHeader',
+  title: (/** @type {(key: string) => string} */ t) => t('Chapters.Chapters'),
+}
+
 /**
  * The order in which panels reopen when the player enters fullscreen or
  * full-window mode. Chapters only reopen after a video change.
@@ -15,10 +95,11 @@
 export const DOCKED_PANEL_RESTORE_ORDER = ['chapters', 'comments', 'liveChat', 'metadata', 'transcript', 'sponsorBlock', 'queue', 'recommendations', 'playlist']
 
 /**
- * The order in which panels close when fullscreen and full-window mode end.
- * @type {Exclude<DockedPanel, 'chapters'>[]}
+ * The order in which panels close when fullscreen and full-window mode end,
+ * which is the order of their docks' markup.
+ * @type {PageDockedPanel[]}
  */
-export const DOCKED_PANEL_CLOSE_ORDER = ['metadata', 'transcript', 'sponsorBlock', 'liveChat', 'comments', 'playlist', 'queue', 'recommendations']
+export const DOCKED_PANEL_CLOSE_ORDER = /** @type {PageDockedPanel[]} */ (Object.keys(DOCKED_PANELS))
 
 /**
  * Remembers which docked panels to reopen the next time the player enters

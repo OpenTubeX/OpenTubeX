@@ -73,7 +73,7 @@
       :data-submenu-opened="isSubMenuOpened"
       :inert="scrollMiniPlayerDismissed"
       :aria-hidden="scrollMiniPlayerDismissed ? 'true' : undefined"
-      :class="{
+      :class="[dockedPanelClasses, {
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
@@ -92,14 +92,6 @@
         scrollMiniPlayerStashedRight: scrollMiniPlayerStashedSide === 'right',
         scrollMiniPlayerAnimating,
         scrollMiniPlayerDismissed,
-        fullscreenMetadataOpen: showFullscreenMetadata,
-        fullscreenTranscriptOpen: showFullscreenTranscript,
-        fullscreenSponsorBlockOpen: showFullscreenSponsorBlock,
-        fullscreenCommentsOpen: showFullscreenComments,
-        fullscreenLiveChatOpen: showFullscreenLiveChat,
-        fullscreenPlaylistOpen: showFullscreenPlaylist,
-        fullscreenQueueOpen: showFullscreenQueue,
-        fullscreenRecommendationsOpen: showFullscreenRecommendations,
         chaptersOverlayOpen: showChaptersOverlay && chapters.length > 0,
         endedScreenVisible,
         fullscreenDockLayoutOpen,
@@ -130,7 +122,7 @@
         hideFullscreenVideoTitle,
         hideFullscreenActionsWhenPaused: !showFullscreenActionsWhenPaused,
         captionsUseAppFont
-      }"
+      }]"
       :style="[
         captionPlayerVariables,
         fullscreenDockWidthStyle,
@@ -676,11 +668,11 @@
               v-if="action === 'queue'"
               type="button"
               class="fullscreenAction fullscreenQueueToggle"
-              :class="{ open: showFullscreenQueue }"
+              :class="{ open: dockedPanels.queue.shown }"
               :aria-label="$t('Video.Queue')"
               :title="$t('Video.Queue')"
-              :aria-expanded="String(showFullscreenQueue)"
-              @click="setFullscreenQueue(!showFullscreenQueue)"
+              :aria-expanded="String(dockedPanels.queue.shown)"
+              @click="toggleDockedPanel('queue')"
             >
               <FtIcon :icon="['fas', 'queue']" />
             </button>
@@ -688,11 +680,11 @@
               v-else-if="action === 'recommendations'"
               type="button"
               class="fullscreenAction fullscreenRecommendationsToggle"
-              :class="{ open: showFullscreenRecommendations }"
+              :class="{ open: dockedPanels.recommendations.shown }"
               :aria-label="$t('Settings.Fullscreen Actions.Recommended Videos')"
               :title="$t('Settings.Fullscreen Actions.Recommended Videos')"
-              :aria-expanded="String(showFullscreenRecommendations)"
-              @click="setFullscreenRecommendations(!showFullscreenRecommendations)"
+              :aria-expanded="String(dockedPanels.recommendations.shown)"
+              @click="toggleDockedPanel('recommendations')"
             >
               <FtIcon :icon="['fas', 'circle-play']" />
             </button>
@@ -710,11 +702,11 @@
               v-else-if="action === 'playlist'"
               type="button"
               class="fullscreenAction fullscreenPlaylistToggle"
-              :class="{ open: showFullscreenPlaylist }"
+              :class="{ open: dockedPanels.playlist.shown }"
               :aria-label="$t('Playlist.Playlist')"
               :title="$t('Playlist.Playlist')"
-              :aria-expanded="String(showFullscreenPlaylist)"
-              @click="shortsPhonePanels ? requestShortsPhonePanel('playlist') : setFullscreenPlaylist(!showFullscreenPlaylist)"
+              :aria-expanded="String(dockedPanels.playlist.shown)"
+              @click="shortsPhonePanels ? requestShortsPhonePanel('playlist') : toggleDockedPanel('playlist')"
             >
               <FtIcon :icon="['fas', 'list']" />
             </button>
@@ -722,11 +714,11 @@
               v-else-if="action === 'liveChat'"
               type="button"
               class="fullscreenAction fullscreenLiveChatToggle"
-              :class="{ open: showFullscreenLiveChat }"
+              :class="{ open: dockedPanels.liveChat.shown }"
               :aria-label="$t('Video.Live Chat')"
               :title="$t('Video.Live Chat')"
-              :aria-expanded="String(showFullscreenLiveChat)"
-              @click="shortsPhonePanels ? requestShortsPhonePanel('chat') : setFullscreenLiveChat(!showFullscreenLiveChat)"
+              :aria-expanded="String(dockedPanels.liveChat.shown)"
+              @click="shortsPhonePanels ? requestShortsPhonePanel('chat') : toggleDockedPanel('liveChat')"
             >
               <FtIcon :icon="['fas', 'message']" />
             </button>
@@ -734,11 +726,11 @@
               v-else-if="action === 'comments'"
               type="button"
               class="fullscreenAction fullscreenCommentsToggle"
-              :class="{ open: showFullscreenComments }"
+              :class="{ open: dockedPanels.comments.shown }"
               :aria-label="$t('Comments.Comments')"
               :title="$t('Comments.Comments')"
-              :aria-expanded="String(showFullscreenComments)"
-              @click="shortsPhonePanels ? requestShortsPhonePanel('comments') : setFullscreenComments(!showFullscreenComments)"
+              :aria-expanded="String(dockedPanels.comments.shown)"
+              @click="shortsPhonePanels ? requestShortsPhonePanel('comments') : toggleDockedPanel('comments')"
             >
               <FtIcon :icon="['fas', 'comment']" />
             </button>
@@ -746,14 +738,14 @@
               v-else-if="action === 'sponsorBlock'"
               type="button"
               class="fullscreenAction fullscreenSponsorBlockToggle"
-              :class="{ open: showFullscreenSponsorBlock }"
-              :aria-label="showFullscreenSponsorBlock
+              :class="{ open: dockedPanels.sponsorBlock.shown }"
+              :aria-label="dockedPanels.sponsorBlock.shown
                 ? $t('Video.Player.SponsorBlock.CloseInfoPanel')
                 : $t('Video.Player.SponsorBlock.OpenInfoPanel')"
-              :title="showFullscreenSponsorBlock
+              :title="dockedPanels.sponsorBlock.shown
                 ? $t('Video.Player.SponsorBlock.CloseInfoPanel')
                 : $t('Video.Player.SponsorBlock.OpenInfoPanel')"
-              :aria-expanded="String(showFullscreenSponsorBlock)"
+              :aria-expanded="String(dockedPanels.sponsorBlock.shown)"
               @click="toggleFullscreenSponsorBlock"
             >
               <FtIcon :icon="['fas', 'shield-halved']" />
@@ -762,14 +754,14 @@
               v-else-if="action === 'transcript'"
               type="button"
               class="fullscreenAction fullscreenTranscriptToggle"
-              :class="{ open: showFullscreenTranscript }"
-              :aria-label="showFullscreenTranscript
+              :class="{ open: dockedPanels.transcript.shown }"
+              :aria-label="dockedPanels.transcript.shown
                 ? $t('Video.Transcript.Hide')
                 : $t('Video.Transcript.Show')"
-              :title="showFullscreenTranscript
+              :title="dockedPanels.transcript.shown
                 ? $t('Video.Transcript.Hide')
                 : $t('Video.Transcript.Show')"
-              :aria-expanded="String(showFullscreenTranscript)"
+              :aria-expanded="String(dockedPanels.transcript.shown)"
               @click="toggleFullscreenTranscript"
             >
               <FtIcon :icon="['fas', 'file-lines']" />
@@ -941,306 +933,68 @@
           </aside>
         </Transition>
         <aside
-          ref="fullscreenMetadataOverlay"
-          class="fullscreenMetadataOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenMetadata,
-            fullscreenDockReorderable: fullscreenDockCanReorder('metadata')
-          }"
-          :style="fullscreenDockStyle('metadata')"
+          v-for="(panel, name) in dockedPanels"
+          :key="name"
+          :ref="name === 'comments' ? dockedPanelTargetRefs.comments : undefined"
+          class="fullscreenDockTheme shaka-no-propagation"
+          :class="[`${DOCKED_PANELS[name].className}Overlay`, {
+            open: panel.shown,
+            fullscreenDockReorderable: fullscreenDockCanReorder(name)
+          }]"
+          :style="fullscreenDockStyle(name)"
           tabindex="-1"
           :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Metadata', 'Video information')"
-          :aria-hidden="String(!showFullscreenMetadata)"
-          :inert="!showFullscreenMetadata"
+          :aria-label="DOCKED_PANELS[name].title($t)"
+          :aria-hidden="String(!panel.shown)"
+          :inert="!panel.shown"
           @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'metadata')"
+          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, name)"
           @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'metadata')"
+          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, name)"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenMetadata)"
+          @keydown.esc.stop="closeOnEscape($event, () => closeDockedPanel(name))"
         >
           <button
-            v-if="fullscreenDockCanResize('metadata')"
+            v-if="fullscreenDockCanResize(name)"
             type="button"
             class="fullscreenDockResizeHandle"
             :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
             :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'metadata')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'metadata')"
+            @pointerdown="handleFullscreenDockResizePointerDown($event, name)"
+            @keydown="handleFullscreenDockResizeKeydown($event, name)"
             @dblclick.stop.prevent="resetFullscreenDockHeights"
           />
-          <header class="fullscreenMetadataHeader">
-            <h2 class="fullscreenDockHeading">
-              <FtIcon
-                class="fullscreenDockHeadingIcon"
-                :icon="['fas', 'circle-info']"
-              />
-              {{ $t('Video.Metadata', 'Video information') }}
-            </h2>
-            <button
-              type="button"
-              class="fullscreenMetadataClose"
-              :aria-label="$t('Video.Close Metadata', 'Close video information')"
-              :title="$t('Video.Close Metadata', 'Close video information')"
-              @click="closeFullscreenMetadata"
-            >
-              <FtIcon :icon="['fas', 'xmark']" />
-            </button>
-          </header>
+          <template v-if="name === 'metadata'">
+            <header class="fullscreenMetadataHeader">
+              <h2 class="fullscreenDockHeading">
+                <FtIcon
+                  class="fullscreenDockHeadingIcon"
+                  :icon="['fas', 'circle-info']"
+                />
+                {{ $t('Video.Metadata', 'Video information') }}
+              </h2>
+              <button
+                type="button"
+                class="fullscreenMetadataClose"
+                :aria-label="$t('Video.Close Metadata', 'Close video information')"
+                :title="$t('Video.Close Metadata', 'Close video information')"
+                @click="closeDockedPanel('metadata')"
+              >
+                <FtIcon :icon="['fas', 'xmark']" />
+              </button>
+            </header>
+            <div
+              :ref="dockedPanelTargetRefs.metadata"
+              v-overlay-scrollbars
+              class="fullscreenMetadataTarget"
+            />
+          </template>
+          <!-- The page teleports the comments into the dock itself. -->
           <div
-            ref="fullscreenMetadataTarget"
-            v-overlay-scrollbars
-            class="fullscreenMetadataTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenTranscriptOverlay"
-          class="fullscreenTranscriptOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenTranscript,
-            fullscreenDockReorderable: fullscreenDockCanReorder('transcript')
-          }"
-          :style="fullscreenDockStyle('transcript')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Transcript.Title')"
-          :aria-hidden="String(!showFullscreenTranscript)"
-          :inert="!showFullscreenTranscript"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'transcript')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'transcript')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenTranscript)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('transcript')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'transcript')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'transcript')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenTranscriptTarget"
-            class="fullscreenTranscriptTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenSponsorBlockOverlay"
-          class="fullscreenSponsorBlockOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenSponsorBlock,
-            fullscreenDockReorderable: fullscreenDockCanReorder('sponsorBlock')
-          }"
-          :style="fullscreenDockStyle('sponsorBlock')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Settings.SponsorBlock Settings.SponsorBlock Settings')"
-          :aria-hidden="String(!showFullscreenSponsorBlock)"
-          :inert="!showFullscreenSponsorBlock"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'sponsorBlock')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'sponsorBlock')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenSponsorBlock)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('sponsorBlock')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'sponsorBlock')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'sponsorBlock')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenSponsorBlockTarget"
-            class="fullscreenSponsorBlockTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenLiveChatOverlay"
-          class="fullscreenLiveChatOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenLiveChat,
-            fullscreenDockReorderable: fullscreenDockCanReorder('liveChat')
-          }"
-          :style="fullscreenDockStyle('liveChat')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Live Chat')"
-          :aria-hidden="String(!showFullscreenLiveChat)"
-          :inert="!showFullscreenLiveChat"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'liveChat')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'liveChat')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenLiveChat)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('liveChat')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'liveChat')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'liveChat')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenLiveChatTarget"
-            class="fullscreenLiveChatTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenCommentsOverlay"
-          class="fullscreenCommentsOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenComments,
-            fullscreenDockReorderable: fullscreenDockCanReorder('comments')
-          }"
-          :style="fullscreenDockStyle('comments')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Comments.Comments')"
-          :aria-hidden="String(!showFullscreenComments)"
-          :inert="!showFullscreenComments"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'comments')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'comments')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenComments)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('comments')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'comments')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'comments')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-        </aside>
-        <aside
-          ref="fullscreenPlaylistOverlay"
-          class="fullscreenPlaylistOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenPlaylist,
-            fullscreenDockReorderable: fullscreenDockCanReorder('playlist')
-          }"
-          :style="fullscreenDockStyle('playlist')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Playlist.Playlist')"
-          :aria-hidden="String(!showFullscreenPlaylist)"
-          :inert="!showFullscreenPlaylist"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'playlist')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'playlist')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenPlaylist)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('playlist')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'playlist')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'playlist')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenPlaylistTarget"
-            class="fullscreenPlaylistTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenQueueOverlay"
-          class="fullscreenQueueOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenQueue,
-            fullscreenDockReorderable: fullscreenDockCanReorder('queue')
-          }"
-          :style="fullscreenDockStyle('queue')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Queue')"
-          :aria-hidden="String(!showFullscreenQueue)"
-          :inert="!showFullscreenQueue"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'queue')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'queue')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenQueue)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('queue')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'queue')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'queue')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenQueueTarget"
-            class="fullscreenQueueTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenRecommendationsOverlay"
-          class="fullscreenRecommendationsOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenRecommendations,
-            fullscreenDockReorderable: fullscreenDockCanReorder('recommendations')
-          }"
-          :style="fullscreenDockStyle('recommendations')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Settings.Fullscreen Actions.Recommended Videos')"
-          :aria-hidden="String(!showFullscreenRecommendations)"
-          :inert="!showFullscreenRecommendations"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'recommendations')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'recommendations')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenRecommendations)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('recommendations')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'recommendations')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'recommendations')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenRecommendationsTarget"
-            class="fullscreenRecommendationsTarget"
+            v-else-if="name !== 'comments'"
+            :ref="dockedPanelTargetRefs[name]"
+            :class="`${DOCKED_PANELS[name].className}Target`"
           />
         </aside>
       </FtMobileSheet>
@@ -2426,7 +2180,8 @@ import { AB_REPEAT_VALUE_CHANGE_ICON, useAbRepeat } from './opentubex/useAbRepea
 import { registerOwnElements } from './opentubex/ownElements'
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { useAmbientMode } from './opentubex/useAmbientMode'
-import { createDockedPanelMemory, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANEL_RESTORE_ORDER } from './opentubex/dockedPanels'
+import { CHAPTERS_DOCK, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANELS } from './opentubex/dockedPanels'
+import { useDockedPanels } from './opentubex/useDockedPanels'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
@@ -3401,36 +3156,35 @@ function suppressPanelTransitions(duration) {
     presentationModeChanging.value = false
   }, duration)
 }
-const fullscreenMetadataOverlay = useTemplateRef('fullscreenMetadataOverlay')
-const fullscreenMetadataTarget = useTemplateRef('fullscreenMetadataTarget')
-const showFullscreenMetadata = ref(false)
-const fullscreenTranscriptOverlay = useTemplateRef('fullscreenTranscriptOverlay')
-const fullscreenTranscriptTarget = useTemplateRef('fullscreenTranscriptTarget')
-const showFullscreenTranscript = ref(false)
-const fullscreenSponsorBlockOverlay = useTemplateRef('fullscreenSponsorBlockOverlay')
-const fullscreenSponsorBlockTarget = useTemplateRef('fullscreenSponsorBlockTarget')
-const showFullscreenSponsorBlock = ref(false)
-const fullscreenCommentsOverlay = useTemplateRef('fullscreenCommentsOverlay')
-const showFullscreenComments = ref(false)
-const fullscreenLiveChatOverlay = useTemplateRef('fullscreenLiveChatOverlay')
-const fullscreenLiveChatTarget = useTemplateRef('fullscreenLiveChatTarget')
-const showFullscreenLiveChat = ref(false)
-const fullscreenPlaylistOverlay = useTemplateRef('fullscreenPlaylistOverlay')
-const fullscreenPlaylistTarget = useTemplateRef('fullscreenPlaylistTarget')
-const showFullscreenPlaylist = ref(false)
-const fullscreenQueueOverlay = useTemplateRef('fullscreenQueueOverlay')
-const fullscreenQueueTarget = useTemplateRef('fullscreenQueueTarget')
-const showFullscreenQueue = ref(false)
-const fullscreenRecommendationsOverlay = useTemplateRef('fullscreenRecommendationsOverlay')
-const fullscreenRecommendationsTarget = useTemplateRef('fullscreenRecommendationsTarget')
-const showFullscreenRecommendations = ref(false)
-const fullscreenDockOpen = computed(() => {
-  return showFullscreenMetadata.value || showFullscreenTranscript.value ||
-    showFullscreenSponsorBlock.value || showFullscreenComments.value ||
-    showFullscreenLiveChat.value || showFullscreenPlaylist.value ||
-    showFullscreenQueue.value || showFullscreenRecommendations.value ||
-    (showChaptersOverlay.value && props.chapters.length > 0)
+const {
+  closeAllDockedPanels,
+  closeDockedPanel,
+  dismissFullscreenTranscript,
+  dockedPanelMemory,
+  dockedPanels,
+  dockedPanelTargetRefs,
+  getDockedPanelsForNextVideo,
+  rememberAndCloseDockedPanels,
+  reopenClosingDockPanel,
+  restoreDockedPanels,
+  setDockedPanel,
+} = useDockedPanels({
+  props,
+  emit,
+  isPresentationActive: () => isNativeFullscreenActive() || fullWindowEnabled.value,
+  presentationModeChanging,
+  chapters: {
+    shown: () => showChaptersOverlay.value,
+    set: open => events.dispatchEvent(new CustomEvent('setChaptersOverlay', {
+      detail: open && props.chapters.length > 0
+    })),
+  },
+  expandDock: panel => expandCollapsedFullscreenDock(panel),
 })
+const dockedPanelClasses = computed(() => Object.fromEntries(Object.entries(dockedPanels)
+  .map(([panel, { shown }]) => [`${DOCKED_PANELS[panel].className}Open`, shown])))
+const fullscreenDockOpen = computed(() => Object.values(dockedPanels).some(panel => panel.shown) ||
+  isFullscreenDockOpen('chapters'))
 const {
   expandCollapsedFullscreenDock,
   fullscreenDockCanReorder,
@@ -3512,18 +3266,9 @@ const visibleFullscreenActions = computed(() => getAvailableFullscreenActions(st
 const isInAnyPlaylist = computed(() => store.getters.getPlaylistVideoCounts.has(props.videoId))
 
 function isFullscreenDockOpen(dock) {
-  switch (dock) {
-    case 'metadata': return showFullscreenMetadata.value
-    case 'transcript': return showFullscreenTranscript.value
-    case 'sponsorBlock': return showFullscreenSponsorBlock.value
-    case 'comments': return showFullscreenComments.value
-    case 'liveChat': return showFullscreenLiveChat.value
-    case 'queue': return showFullscreenQueue.value
-    case 'recommendations': return showFullscreenRecommendations.value
-    case 'playlist': return showFullscreenPlaylist.value
-    case 'chapters': return showChaptersOverlay.value && props.chapters.length > 0
-    default: return false
-  }
+  return dock === 'chapters'
+    ? showChaptersOverlay.value && props.chapters.length > 0
+    : dockedPanels[dock]?.shown ?? false
 }
 
 function getShareTimestamp() {
@@ -3759,41 +3504,26 @@ const showTvUpNext = computed(() => store.getters.getTvLayout && fullWindowEnabl
   !fullscreenDockOpen.value)
 const portraitLayout = usePhoneLayout('(orientation: portrait)')
 const portraitFullscreenDocks = computed(() => portraitLayout.value && (isFullscreen.value || fullWindowEnabled.value))
-const fullscreenDockTitles = computed(() => ({
-  metadata: t('Video.Metadata'),
-  transcript: t('Video.Transcript.Title'),
-  sponsorBlock: t('Settings.SponsorBlock Settings.SponsorBlock Settings'),
-  liveChat: t('Video.Live Chat'),
-  comments: t('Comments.Comments'),
-  queue: t('Video.Queue'),
-  playlist: t('Playlist.Playlist'),
-  recommendations: t('Settings.Fullscreen Actions.Recommended Videos'),
-  chapters: t('Chapters.Chapters'),
-}))
 const activePortraitDock = ref(null)
-const fullscreenDockTitle = computed(() => activePortraitDock.value
-  ? fullscreenDockTitles.value[activePortraitDock.value]
-  : '')
-const fullscreenDockClosers = {
-  metadata: closeFullscreenMetadata,
-  transcript: closeFullscreenTranscript,
-  sponsorBlock: closeFullscreenSponsorBlock,
-  liveChat: closeFullscreenLiveChat,
-  comments: closeFullscreenComments,
-  queue: closeFullscreenQueue,
-  playlist: closeFullscreenPlaylist,
-  recommendations: closeFullscreenRecommendations,
-  chapters: closeChaptersOverlay,
+const fullscreenDockTitle = computed(() => {
+  const dock = activePortraitDock.value
+  if (!dock) return ''
+  return (dock === 'chapters' ? CHAPTERS_DOCK : DOCKED_PANELS[dock]).title(t)
+})
+/** @param {import('./opentubex/dockedPanels').DockedPanel} dock */
+function closeFullscreenDock(dock) {
+  if (dock === 'chapters') closeChaptersOverlay()
+  else closeDockedPanel(dock)
 }
 function closePortraitFullscreenDock() {
-  if (activePortraitDock.value) fullscreenDockClosers[activePortraitDock.value]()
+  if (activePortraitDock.value) closeFullscreenDock(activePortraitDock.value)
 }
 watch(() => [portraitFullscreenDocks.value, ...fullscreenDockOrder.filter(isFullscreenDockOpen)], ([portrait, ...open], previous = []) => {
   if (!portrait) return
   const newlyOpened = open.find(dock => !previous.slice(1).includes(dock))
   activePortraitDock.value = newlyOpened ?? (open.includes(activePortraitDock.value) ? activePortraitDock.value : open[0]) ?? null
   for (const dock of open) {
-    if (dock !== activePortraitDock.value) fullscreenDockClosers[dock]()
+    if (dock !== activePortraitDock.value) closeFullscreenDock(dock)
   }
 })
 watch(activePortraitDock, async dock => {
@@ -3825,7 +3555,6 @@ let startInPip = props.startInPip
 // The next video restores the Picture-in-Picture window of the previous
 // one, also while its Watch page is hidden.
 const pictureInPictureStartPending = ref(startInPip)
-const dockedPanelMemory = createDockedPanelMemory(props.startWithDockedPanels)
 let exitFullscreenCleanup = null
 let syncingChapterOverlayButton = false
 
@@ -6473,7 +6202,7 @@ const {
   commitPendingSeek,
   showAllControls,
   isFullscreenActive: () => isNativeFullscreenActive() || androidRotationFullscreen,
-  isFullscreenMetadataShown: () => showFullscreenMetadata.value,
+  isFullscreenMetadataShown: () => dockedPanels.metadata.shown,
   isFullscreenSwipeEnabled: () => enableMobileFullscreenSwipe.value,
   isSeekSwipeEnabled: () => store.getters.getEnableMobileFullscreenSeek,
   isPlaybackEnded: () => video.value?.ended === true,
@@ -6513,7 +6242,7 @@ const {
     restore: () => restoreScrollMiniPlayerFromTap(),
     cancel: () => cancelScrollMiniPlayerDrag(),
   },
-  setFullscreenMetadata,
+  setFullscreenMetadata: open => setDockedPanel('metadata', open),
   setShowUiOnPaused,
   showOverlayControls,
   togglePlayerFullScreen: () => {
@@ -7115,7 +6844,7 @@ function addUICustomizations() {
     fullscreenTitleOverlay.role = 'button'
     fullscreenTitleOverlay.tabIndex = 0
     fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${props.title}`
-    fullscreenTitleOverlay.ariaExpanded = String(showFullscreenMetadata.value)
+    fullscreenTitleOverlay.ariaExpanded = String(dockedPanels.metadata.shown)
 
     const toggleFullscreenMetadata = (event) => {
       event.stopPropagation()
@@ -7127,7 +6856,7 @@ function addUICustomizations() {
         rememberFullscreenTitleClick(event)
       }
       if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
-      else setFullscreenMetadata(!showFullscreenMetadata.value)
+      else setDockedPanel('metadata', !dockedPanels.metadata.shown)
     }
     fullscreenTitleOverlay.addEventListener('click', toggleFullscreenMetadata)
     fullscreenTitleOverlay.addEventListener('keydown', (event) => {
@@ -10147,7 +9876,7 @@ function registerOwnControls() {
   events.addEventListener('toggleVideoInfo', () => {
     if (props.shortsPlayer) emit('toggle-shorts-metadata')
     else if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
-    else setFullscreenMetadata(!showFullscreenMetadata.value)
+    else setDockedPanel('metadata', !dockedPanels.metadata.shown)
   })
   events.addEventListener('takeTimestampNote', () => {
     takeTimestampNote()
@@ -10719,82 +10448,10 @@ function handleSetChaptersOverlay(event) {
   }
 }
 
-/** @type {Map<string, { change: object, cancelled: boolean }>} */
-const pendingDockPanelCloses = new Map()
-let unmountingDockPanels = false
-
-/**
- * Reports a dock change to the page, which teleports the dock's content. A
- * closing dock reports only after it has slid out, so its content leaves with
- * it instead of emptying the panel at the start of the slide.
- * @param {{ panel: string, open: boolean, target: HTMLElement | null, presentationActive?: boolean }} change
- */
-async function emitDockPanelChange(change) {
-  const pending = pendingDockPanelCloses.get(change.panel)
-  if (pending) {
-    pending.cancelled = true
-    pendingDockPanelCloses.delete(change.panel)
-  }
-
-  if (change.open || !change.target || presentationModeChanging.value || unmountingDockPanels ||
-    (!isNativeFullscreenActive() && !fullWindowEnabled.value)) {
-    emit('dock-panel-change', change)
-    return
-  }
-
-  const close = { change, cancelled: false }
-  pendingDockPanelCloses.set(change.panel, close)
-  await nextTick()
-  const slides = change.target.closest('aside')?.getAnimations()
-    .filter(animation => animation instanceof CSSTransition && animation.transitionProperty === 'transform') ?? []
-  await Promise.allSettled(slides.map(animation => animation.finished))
-  if (close.cancelled) return
-  pendingDockPanelCloses.delete(change.panel)
-  emit('dock-panel-change', change)
-}
-
-// Registered before the teardown below, so the docks it closes report at once
-// instead of after a slide that outlives the player.
-onBeforeUnmount(() => {
-  unmountingDockPanels = true
-  for (const close of pendingDockPanelCloses.values()) {
-    close.cancelled = true
-    emit('dock-panel-change', close.change)
-  }
-  pendingDockPanelCloses.clear()
-})
-
-function setFullscreenComments(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.commentsAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenComments.value = open
-  events.dispatchEvent(new CustomEvent('setFullscreenComments', { detail: open }))
-  emitDockPanelChange({
-    panel: 'comments',
-    open,
-    target: fullscreenCommentsOverlay.value
-  })
-}
-
 function requestShortsPhonePanel(panel) {
   if (isNativeFullscreenActive()) ui?.getControls().toggleFullScreen()
   if (fullWindowEnabled.value) events.dispatchEvent(new CustomEvent('setFullWindow', { detail: false }))
   emit('open-phone-panel', panel)
-}
-
-function setFullscreenLiveChat(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.liveChatAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenLiveChat.value = open
-  emitDockPanelChange({
-    panel: 'liveChat',
-    open,
-    target: fullscreenLiveChatTarget.value
-  })
 }
 
 /**
@@ -10809,84 +10466,27 @@ function closeOnEscape(event, close) {
   close()
 }
 
-function closeFullscreenLiveChat() {
-  setFullscreenLiveChat(false)
+/** @param {import('./opentubex/dockedPanels').PageDockedPanel} panel */
+function toggleDockedPanel(panel) {
+  setDockedPanel(panel, !dockedPanels[panel].shown)
 }
 
-function closeFullscreenComments() {
-  setFullscreenComments(false)
-}
-
-function setFullscreenMetadata(shouldOpen) {
-  const presentationActive = isNativeFullscreenActive() || fullWindowEnabled.value
-  const open = Boolean(
-    shouldOpen && !props.externalUrl && presentationActive
-  )
-  showFullscreenMetadata.value = open
-  if (fullscreenTitleOverlay) {
-    fullscreenTitleOverlay.ariaExpanded = String(open)
-  }
-  emitDockPanelChange({
-    panel: 'metadata',
-    open,
-    target: fullscreenMetadataTarget.value,
-    presentationActive
-  })
-}
-
-function closeFullscreenMetadata() {
-  setFullscreenMetadata(false)
-}
-
-function setFullscreenTranscript(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.captions.length > 0 &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenTranscript.value = open
-  emitDockPanelChange({
-    panel: 'transcript',
-    open,
-    target: fullscreenTranscriptTarget.value
-  })
-}
-
-function closeFullscreenTranscript() {
-  setFullscreenTranscript(false)
-}
-
-function dismissFullscreenTranscript() {
-  dockedPanelMemory.set('transcript', false)
-  closeFullscreenTranscript()
-}
+// The title shows whether it opened the video information.
+watch(() => dockedPanels.metadata.shown, open => {
+  if (fullscreenTitleOverlay) fullscreenTitleOverlay.ariaExpanded = String(open)
+}, { flush: 'sync' })
 
 function toggleFullscreenTranscript() {
   if (props.shortsPhonePanels) {
     requestShortsPhonePanel('transcript')
     return
   }
-  const shouldOpen = !showFullscreenTranscript.value
+  const shouldOpen = !dockedPanels.transcript.shown
 
   if (shouldOpen !== props.transcriptOpen) {
     emit('toggle-transcript')
   }
-  setFullscreenTranscript(shouldOpen)
-}
-
-function setFullscreenSponsorBlock(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenSponsorBlock.value = open
-  emitDockPanelChange({
-    panel: 'sponsorBlock',
-    open,
-    target: fullscreenSponsorBlockTarget.value
-  })
-}
-
-function closeFullscreenSponsorBlock() {
-  setFullscreenSponsorBlock(false)
+  setDockedPanel('transcript', shouldOpen)
 }
 
 function toggleFullscreenSponsorBlock() {
@@ -10894,135 +10494,13 @@ function toggleFullscreenSponsorBlock() {
     requestShortsPhonePanel('sponsorBlock')
     return
   }
-  const shouldOpen = !showFullscreenSponsorBlock.value
+  const shouldOpen = !dockedPanels.sponsorBlock.shown
 
   if (shouldOpen !== sponsorBlockInfoOpen.value) {
     toggleSponsorBlockInfo()
   }
-  setFullscreenSponsorBlock(shouldOpen)
+  setDockedPanel('sponsorBlock', shouldOpen)
 }
-
-function setFullscreenPlaylist(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.watchingPlaylist &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenPlaylist.value = open
-  emitDockPanelChange({
-    panel: 'playlist',
-    open,
-    target: fullscreenPlaylistTarget.value
-  })
-}
-
-function closeFullscreenPlaylist() {
-  setFullscreenPlaylist(false)
-}
-
-function setFullscreenQueue(shouldOpen) {
-  const open = Boolean(shouldOpen && props.queueAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value))
-  showFullscreenQueue.value = open
-  emitDockPanelChange({ panel: 'queue', open, target: fullscreenQueueTarget.value })
-}
-
-function closeFullscreenQueue() {
-  setFullscreenQueue(false)
-}
-
-function setFullscreenRecommendations(shouldOpen) {
-  const open = Boolean(shouldOpen && props.recommendationsAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value))
-  showFullscreenRecommendations.value = open
-  emitDockPanelChange({ panel: 'recommendations', open, target: fullscreenRecommendationsTarget.value })
-}
-
-function closeFullscreenRecommendations() {
-  setFullscreenRecommendations(false)
-}
-
-/** @type {Record<import('./opentubex/dockedPanels').DockedPanel, { shown: import('vue').Ref<boolean>, set: (open: boolean) => void }>} */
-const dockedPanels = {
-  chapters: {
-    shown: showChaptersOverlay,
-    set: open => events.dispatchEvent(new CustomEvent('setChaptersOverlay', {
-      detail: open && props.chapters.length > 0
-    }))
-  },
-  comments: { shown: showFullscreenComments, set: setFullscreenComments },
-  liveChat: { shown: showFullscreenLiveChat, set: setFullscreenLiveChat },
-  metadata: { shown: showFullscreenMetadata, set: setFullscreenMetadata },
-  transcript: { shown: showFullscreenTranscript, set: setFullscreenTranscript },
-  sponsorBlock: { shown: showFullscreenSponsorBlock, set: setFullscreenSponsorBlock },
-  queue: { shown: showFullscreenQueue, set: setFullscreenQueue },
-  recommendations: { shown: showFullscreenRecommendations, set: setFullscreenRecommendations },
-  playlist: { shown: showFullscreenPlaylist, set: setFullscreenPlaylist },
-}
-
-/**
- * Reopens a dock that is still sliding out, which the page still reports as
- * open, so a toggle on the page reopens it instead of closing it again.
- * @param {Exclude<import('./opentubex/dockedPanels').DockedPanel, 'chapters'>} panel
- * @returns {boolean} whether the dock was closing
- */
-function reopenClosingDockPanel(panel) {
-  if (!pendingDockPanelCloses.has(panel)) return false
-  expandCollapsedFullscreenDock(panel)
-  dockedPanels[panel].set(true)
-  return true
-}
-
-function rememberAndCloseDockedPanels() {
-  for (const panel of DOCKED_PANEL_CLOSE_ORDER) {
-    dockedPanelMemory.set(panel, dockedPanels[panel].shown.value)
-  }
-  for (const panel of DOCKED_PANEL_CLOSE_ORDER) {
-    dockedPanels[panel].set(false)
-  }
-}
-
-function restoreDockedPanels() {
-  if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
-    return
-  }
-
-  for (const panel of DOCKED_PANEL_RESTORE_ORDER) {
-    if (dockedPanelMemory.take(panel)) dockedPanels[panel].set(true)
-  }
-}
-
-watch(() => props.commentsAvailable, available => {
-  if (!available && showFullscreenComments.value) {
-    closeFullscreenComments()
-  }
-})
-
-watch(() => props.liveChatAvailable, available => {
-  if (!available && showFullscreenLiveChat.value) closeFullscreenLiveChat()
-})
-
-watch(() => props.captions.length, captionCount => {
-  if (captionCount === 0 && showFullscreenTranscript.value) {
-    dismissFullscreenTranscript()
-  }
-})
-
-watch(() => props.queueAvailable, available => {
-  if (!available) {
-    dockedPanelMemory.set('queue', false)
-    if (showFullscreenQueue.value) closeFullscreenQueue()
-  }
-})
-
-watch(() => props.recommendationsAvailable, available => {
-  if (!available && showFullscreenRecommendations.value) closeFullscreenRecommendations()
-})
-
-watch(() => props.watchingPlaylist, watching => {
-  if (!watching && showFullscreenPlaylist.value) {
-    closeFullscreenPlaylist()
-  }
-})
 
 watch(() => props.shortsMetadataOpen, open => {
   if (!props.shortsPlayer || props.shortsPhonePanels) {
@@ -11031,7 +10509,7 @@ watch(() => props.shortsMetadataOpen, open => {
 
   if (isNativeFullscreenActive() || fullWindowEnabled.value) {
     if (open) expandCollapsedFullscreenDock('metadata')
-    setFullscreenMetadata(open)
+    setDockedPanel('metadata', open)
   } else {
     dockedPanelMemory.set('metadata', open)
   }
@@ -12421,7 +11899,7 @@ async function keyboardShortcutHandler(event) {
         event.preventDefault()
         // Panels beside the video, such as the comments, close first.
         if (fullscreenDockOpen.value) {
-          for (const panel of DOCKED_PANEL_RESTORE_ORDER) dockedPanels[panel]?.set(false)
+          closeAllDockedPanels()
           container.value?.focus({ focusVisible: true })
           break
         }
@@ -14633,14 +14111,7 @@ onBeforeUnmount(() => {
   resumeAutoplayAfterSeek = false
   initialAutoplayCanceled = false
   if (!shortsNavigationSuspended.value) {
-    closeFullscreenMetadata()
-    closeFullscreenTranscript()
-    closeFullscreenSponsorBlock()
-    closeFullscreenLiveChat()
-    closeFullscreenComments()
-    closeFullscreenPlaylist()
-    closeFullscreenQueue()
-    closeFullscreenRecommendations()
+    for (const panel of DOCKED_PANEL_CLOSE_ORDER) closeDockedPanel(panel)
     if (document.body.dataset.playerFullWindowOwner === mediaTabId) {
       delete document.body.dataset.playerFullWindowOwner
       document.body.classList.remove('playerFullWindow')
@@ -15162,9 +14633,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
         autoPictureInPictureState: isCurrentPlayerInPip
           ? getAutoPictureInPictureState()
           : null,
-        // The transcript and SponsorBlock panels stay closed for the next video.
-        dockedPanels: DOCKED_PANEL_RESTORE_ORDER.filter(panel =>
-          panel !== 'transcript' && panel !== 'sponsorBlock' && dockedPanels[panel].shown.value)
+        dockedPanels: getDockedPanelsForNextVideo()
       }
     }
 
@@ -15226,21 +14695,9 @@ defineExpose({
   getActiveCaption,
   retryStreaming,
   prepareRecoverySourceSwitch,
-  setFullscreenMetadata,
-  closeFullscreenMetadata,
+  setDockedPanel,
   reopenClosingDockPanel,
-  setFullscreenTranscript,
-  closeFullscreenTranscript,
   dismissFullscreenTranscript,
-  setFullscreenSponsorBlock,
-  closeFullscreenSponsorBlock,
-  closeFullscreenComments,
-  closeFullscreenLiveChat,
-  closeFullscreenPlaylist,
-  setFullscreenQueue,
-  closeFullscreenQueue,
-  setFullscreenRecommendations,
-  closeFullscreenRecommendations,
   closeChaptersOverlay,
   toggleSponsorBlockInfo,
   closeSponsorBlockInfo,

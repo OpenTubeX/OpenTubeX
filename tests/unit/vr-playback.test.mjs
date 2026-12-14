@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { captureLoad } from '../helpers/watch-capture-load.mjs'
+import { applySource, snapshotSource } from '../../src/renderer/helpers/player/playbackSource.js'
 
 const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')
 const loaderCode = code.slice(code.indexOf('async function loadYtDlpPlaybackSource('))
@@ -167,8 +168,8 @@ const extractionStart = watchCode.indexOf('    extractYtDlpPlaybackSource: async
 const extractionEnd = watchCode.indexOf('\n    /**', watchCode.indexOf('    setYtDlpPlaybackSource: function ('))
 /** Compiles yt-dlp's extraction, which fetches and sets the source, as a method of the view it is called on */
 function compileExtraction (getYtDlpPlaybackSource) {
-  const methods = compileFunction(`return ({${watchCode.slice(extractionStart, extractionEnd)}})`, ['getYtDlpPlaybackSource', 'MANIFEST_TYPE_HLS'])(
-    getYtDlpPlaybackSource, 'application/x-mpegurl'
+  const methods = compileFunction(`return ({${watchCode.slice(extractionStart, extractionEnd)}})`, ['getYtDlpPlaybackSource', 'MANIFEST_TYPE_HLS', 'applySource', 'snapshotSource'])(
+    getYtDlpPlaybackSource, 'application/x-mpegurl', applySource, snapshotSource
   )
   return function (...args) {
     Object.assign(this, methods)

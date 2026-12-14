@@ -235,7 +235,7 @@ test.describe('watch page', () => {
     await expect(overflowMenu).toBeHidden()
 
     await watchComponent.evaluate(component => {
-      component.proxy.$refs.player.setFullscreenTranscript(true)
+      component.proxy.$refs.player.setDockedPanel('transcript', true)
     })
     const fullscreenTranscript = player.locator('.fullscreenTranscriptOverlay.open')
     await expect(fullscreenTranscript).toBeVisible()
@@ -245,13 +245,13 @@ test.describe('watch page', () => {
     await expect.poll(async () => (await fullscreenMetadata.boundingBox()).height)
       .toBeLessThan(100)
     await watchComponent.evaluate(component => {
-      component.proxy.$refs.player.setFullscreenTranscript(false)
+      component.proxy.$refs.player.setDockedPanel('transcript', false)
     })
     await expect(fullscreenTranscript).toHaveCount(0)
     await fullscreenMetadata.getByRole('button', { name: 'Close video information' }).click()
     await player.locator('.shortsFullscreenTitleButton').click()
     await watchComponent.evaluate(component => {
-      component.proxy.$refs.player.setFullscreenTranscript(true)
+      component.proxy.$refs.player.setDockedPanel('transcript', true)
     })
     await expect.poll(async () => (await fullscreenMetadata.boundingBox()).height)
       .toBeGreaterThan(150)

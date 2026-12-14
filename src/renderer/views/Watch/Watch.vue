@@ -352,7 +352,7 @@
                       class="shortsFullscreenTitleButton"
                       dir="auto"
                       :aria-label="`${$t('Video.Metadata')}: ${videoTitle}`"
-                      :aria-expanded="fullscreenMetadataOpen"
+                      :aria-expanded="fullscreenDocks.metadata.open"
                       @click="toggleShortsMetadata"
                     >
                       {{ videoTitle }}
@@ -978,11 +978,11 @@
         class="watchVideo"
       />
       <Teleport
-        :to="fullscreenMetadataTarget || 'body'"
-        :disabled="!fullscreenMetadataOpen"
+        :to="fullscreenDocks.metadata.target || 'body'"
+        :disabled="!fullscreenDocks.metadata.open"
       >
         <watch-video-info
-          v-if="!isLoading && !isPrivateVideo && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+          v-if="!isLoading && !isPrivateVideo && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
           :id="videoId"
           :title="videoTitle"
           :channel-id="channelId"
@@ -1038,9 +1038,9 @@
           :live-chat-available="liveChatAvailable"
           :live-chat-open="phonePanelsEnabled ? mobilePanel === 'chat' : showLiveChat"
           :live-chat-replay="liveChatIsReplay"
-          :hide-share-button="fullscreenMetadataOpen"
-          :hide-playlist-actions="fullscreenMetadataOpen"
-          :hide-fullscreen-dock-actions="fullscreenMetadataOpen"
+          :hide-share-button="fullscreenDocks.metadata.open"
+          :hide-playlist-actions="fullscreenDocks.metadata.open"
+          :hide-fullscreen-dock-actions="fullscreenDocks.metadata.open"
           class="watchVideo"
           :class="{ theatreWatchVideo: useTheatreMode }"
           @change-format="handleFormatChange"
@@ -1083,7 +1083,7 @@
           </template>
         </watch-video-info>
         <WatchVideoInfoPanels
-          v-if="!isLoading && !isPrivateVideo && infoPanels && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+          v-if="!isLoading && !isPrivateVideo && infoPanels && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
           :panels="infoPanels"
           class="watchVideo"
         />
@@ -1146,7 +1146,7 @@
           @close="mobilePanel = null"
         >
           <watch-video-description
-            v-if="!isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+            v-if="!isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
             :description="videoDescription"
             :description-html="videoDescriptionHtml"
             :tags="videoTags"
@@ -1155,7 +1155,7 @@
             :games="videoGames"
             :sections="videoDescriptionSections"
             :music-tracks="videoMusicTracks"
-            :always-expanded="fullscreenMetadataOpen || phonePanelsEnabled"
+            :always-expanded="fullscreenDocks.metadata.open || phonePanelsEnabled"
             :expanded="videoDescriptionMode === 'expanded'"
             class="watchVideo"
             :class="{ theatreWatchVideo: useTheatreMode }"
@@ -1163,7 +1163,7 @@
           />
         </FtPhonePanel>
         <WatchVideoSummary
-          v-if="!isLoading && aiVideoSummaryMode !== 'hide' && videoSummary.length && (!customShortsPlayerActive || fullscreenMetadataOpen)"
+          v-if="!isLoading && aiVideoSummaryMode !== 'hide' && videoSummary.length && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
           :key="videoId"
           :paragraphs="videoSummary"
           :expanded="aiVideoSummaryMode === 'expanded'"
@@ -1250,15 +1250,15 @@
         />
       </WatchSidebarPanel>
       <WatchSidebarPanel
-        :dock-target="fullscreenSponsorBlockOpen && !shortsPhonePanelsEnabled ? fullscreenSponsorBlockTarget : null"
-        :phone-enabled="(phonePanelsEnabled && !fullscreenSponsorBlockOpen) || shortsPhonePanelsEnabled"
+        :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.sponsorBlock.target"
+        :phone-enabled="(phonePanelsEnabled && !fullscreenDocks.sponsorBlock.open) || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'sponsorBlock'"
         :title="$t('Settings.SponsorBlock Settings.SponsorBlock Settings')"
         custom-header
-        @close="fullscreenSponsorBlockOpen ? mobilePanel = null : closeSidebarSponsorBlock()"
+        @close="fullscreenDocks.sponsorBlock.open ? mobilePanel = null : closeSidebarSponsorBlock()"
       >
         <watch-video-sponsor-block
-          v-if="showSidebarSponsorBlock && !isLoading && (!customShortsPlayerActive || fullscreenSponsorBlockOpen || shortsPhonePanelsEnabled)"
+          v-if="showSidebarSponsorBlock && !isLoading && (!customShortsPlayerActive || fullscreenDocks.sponsorBlock.open || shortsPhonePanelsEnabled)"
           class="watchVideoSideBar watchVideoSponsorBlock"
           :offline="isOffline"
           :loading="sponsorBlockInfoLoading"
@@ -1284,7 +1284,7 @@
         />
       </WatchSidebarPanel>
       <WatchSidebarPanel
-        :dock-target="fullscreenTranscriptOpen && !shortsPhonePanelsEnabled ? fullscreenTranscriptTarget : null"
+        :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.transcript.target"
         :phone-enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'transcript'"
         :title="$t('Video.Transcript.Title')"
@@ -1292,14 +1292,14 @@
         @close="closeTranscript"
       >
         <watch-video-transcript
-          v-if="(showTranscript || (isOffline && transcriptLoaded)) && transcriptAvailable && !isLoading && !isLive && !isUpcoming && (!customShortsPlayerActive || fullscreenTranscriptOpen || shortsPhonePanelsEnabled)"
+          v-if="(showTranscript || (isOffline && transcriptLoaded)) && transcriptAvailable && !isLoading && !isLive && !isUpcoming && (!customShortsPlayerActive || fullscreenDocks.transcript.open || shortsPhonePanelsEnabled)"
           v-show="showTranscript"
           :captions="captions"
           :offline="isOffline"
           :current-time="showTranscript ? getCurrentTime : getLiveChatCurrentTime"
           :preferred-caption-index="preferredTranscriptCaptionIndex"
           :video-title="videoTitle"
-          :fullscreen-overlay="fullscreenTranscriptOpen"
+          :fullscreen-overlay="fullscreenDocks.transcript.open"
           class="watchVideoSideBar watchVideoTranscript"
           @loaded="transcriptLoaded = $event"
           @close="closeTranscript"
@@ -1307,7 +1307,7 @@
         />
       </WatchSidebarPanel>
       <WatchSidebarPanel
-        :dock-target="fullscreenLiveChatOpen && !shortsPhonePanelsEnabled ? fullscreenLiveChatTarget : null"
+        :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.liveChat.target"
         :phone-enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'chat'"
         :title="liveChatIsReplay ? $t('Video.Live Chat Replay') : $t('Video.Live Chat')"
@@ -1323,81 +1323,73 @@
           :channel-id="channelId"
           :current-time="getLiveChatCurrentTime"
           :seek-request="liveChatSeekRequest"
-          :fullscreen-overlay="fullscreenLiveChatOpen"
+          :fullscreen-overlay="fullscreenDocks.liveChat.open"
           class="watchVideoSideBar watchVideoPlaylist phoneLiveChat"
           :class="{ theatrePlaylist: useTheatreMode }"
           @loaded="liveChatLoaded = $event"
           @close="closeLiveChat"
         />
       </WatchSidebarPanel>
-      <Teleport
-        :to="fullscreenQueueTarget || 'body'"
-        :disabled="!fullscreenQueueOpen"
+      <WatchSidebarPanel
+        :dock-target="fullscreenDocks.queue.target"
+        :phone-enabled="phonePanelsEnabled && !fullscreenDocks.queue.open"
+        :phone-open="mobilePanel === 'queue'"
+        :title="$t('Video.Queue')"
+        custom-header
+        :transition="null"
+        @close="mobilePanel = null"
       >
-        <FtPhonePanel
-          :enabled="phonePanelsEnabled && !fullscreenQueueOpen"
-          :open="mobilePanel === 'queue'"
-          custom-header
-          fill
-          :title="$t('Video.Queue')"
-          @close="mobilePanel = null"
-        >
-          <watch-video-queue
-            v-if="$store.getters.getWatchQueueLength > 0"
-            ref="watchVideoQueue"
-            :fullscreen-overlay="fullscreenQueueOpen"
-            :current-video-id="videoId"
-            class="watchVideoSideBar watchVideoQueue"
-            @close="closeFullscreenQueue"
-            @pause-player="pausePlayer"
-          />
-        </FtPhonePanel>
-      </Teleport>
-      <Teleport
-        :to="fullscreenPlaylistTarget || 'body'"
-        :disabled="!fullscreenPlaylistOpen || shortsPhonePanelsEnabled"
+        <watch-video-queue
+          v-if="$store.getters.getWatchQueueLength > 0"
+          ref="watchVideoQueue"
+          :fullscreen-overlay="fullscreenDocks.queue.open"
+          :current-video-id="videoId"
+          class="watchVideoSideBar watchVideoQueue"
+          @close="closeFullscreenQueue"
+          @pause-player="pausePlayer"
+        />
+      </WatchSidebarPanel>
+      <WatchSidebarPanel
+        :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.playlist.target"
+        :phone-enabled="(phonePanelsEnabled && !fullscreenDocks.playlist.open) || shortsPhonePanelsEnabled"
+        :phone-open="mobilePanel === 'playlist'"
+        :title="$t('Playlist.Playlist')"
+        custom-header
+        :transition="null"
+        @close="closeShortsPhonePanel"
       >
-        <FtPhonePanel
-          :enabled="(phonePanelsEnabled && !fullscreenPlaylistOpen) || shortsPhonePanelsEnabled"
-          :open="mobilePanel === 'playlist'"
-          :title="$t('Playlist.Playlist')"
-          custom-header
-          fill
-          @close="closeShortsPhonePanel"
-        >
-          <watch-video-playlist
-            v-if="watchingPlaylist"
-            ref="watchVideoPlaylist"
-            :watch-view-loading="isLoading"
-            :auto-skip-unavailable="skipUnavailablePlaylistVideo && $store.getters.getSkipUnavailablePlaylistVideos"
-            :playlist-id="playlistId"
-            :playlist-type="playlistType"
-            :playlist-sort-order="playlistSortOrder"
-            :video-id="videoId"
-            :playlist-item-id="playlistItemId"
-            :playlist-item-index="playlistItemIndex"
-            :download-id="preferredDownload ? String(preferredDownload.id) : ''"
-            :fullscreen-overlay="fullscreenPlaylistOpen"
-            :phone-panel="(phonePanelsEnabled && !fullscreenPlaylistOpen) || shortsPhonePanelsEnabled"
-            class="watchVideoSideBar watchVideoPlaylist resizablePlaylist"
-            :class="{ theatrePlaylist: useTheatreMode, watchViewLoadingHidden: isLoading }"
-            @close="closeFullscreenPlaylist"
-            @pause-player="pausePlayer"
-            @restart-current-video="restartCurrentVideo"
-            @skip-availability-change="handlePlaylistSkipAvailabilityChange"
-            @unavailable-video-skipped="handleUnavailablePlaylistVideoSkipped"
-            @upcoming-videos-change="handleUpcomingPlaylistVideosChange"
-          />
-        </FtPhonePanel>
-      </Teleport>
+        <watch-video-playlist
+          v-if="watchingPlaylist"
+          ref="watchVideoPlaylist"
+          :watch-view-loading="isLoading"
+          :auto-skip-unavailable="skipUnavailablePlaylistVideo && $store.getters.getSkipUnavailablePlaylistVideos"
+          :playlist-id="playlistId"
+          :playlist-type="playlistType"
+          :playlist-sort-order="playlistSortOrder"
+          :video-id="videoId"
+          :playlist-item-id="playlistItemId"
+          :playlist-item-index="playlistItemIndex"
+          :download-id="preferredDownload ? String(preferredDownload.id) : ''"
+          :fullscreen-overlay="fullscreenDocks.playlist.open"
+          :phone-panel="(phonePanelsEnabled && !fullscreenDocks.playlist.open) || shortsPhonePanelsEnabled"
+          class="watchVideoSideBar watchVideoPlaylist resizablePlaylist"
+          :class="{ theatrePlaylist: useTheatreMode, watchViewLoadingHidden: isLoading }"
+          @close="closeFullscreenPlaylist"
+          @pause-player="pausePlayer"
+          @restart-current-video="restartCurrentVideo"
+          @skip-availability-change="handlePlaylistSkipAvailabilityChange"
+          @unavailable-video-skipped="handleUnavailablePlaylistVideoSkipped"
+          @upcoming-videos-change="handleUpcomingPlaylistVideosChange"
+        />
+      </WatchSidebarPanel>
       <Teleport
-        :to="fullscreenRecommendationsTarget || 'body'"
-        :disabled="!fullscreenRecommendationsOpen"
+        :to="fullscreenDocks.recommendations.target || 'body'"
+        :disabled="!fullscreenDocks.recommendations.open"
       >
         <watch-video-recommendations
           v-if="!isLoading && secondaryContentReady && !hideRecommendedVideos && displayedRecommendations.length > 0"
           ref="watchVideoRecommendations"
-          :fullscreen-overlay="fullscreenRecommendationsOpen"
+          :fullscreen-overlay="fullscreenDocks.recommendations.open"
           :data="displayedRecommendations"
           :offline="isOffline"
           class="watchVideoSideBar watchVideoRecommendations"
@@ -1416,8 +1408,8 @@
       class="commentsArea"
     >
       <Teleport
-        :to="fullscreenCommentsTarget || (shortsCommentsOpen ? $refs.shortsCommentsTarget : null) || 'body'"
-        :disabled="shortsPhonePanelsEnabled || (!fullscreenCommentsOpen && !shortsCommentsOpen)"
+        :to="fullscreenDocks.comments.target || (shortsCommentsOpen ? $refs.shortsCommentsTarget : null) || 'body'"
+        :disabled="shortsPhonePanelsEnabled || (!fullscreenDocks.comments.open && !shortsCommentsOpen)"
       >
         <FtPhonePanel
           :enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
@@ -1457,7 +1449,7 @@
             :channel-name="channelName"
             :offline="isOffline"
             :comments-disabled="commentsDisabled"
-            :fullscreen-overlay="fullscreenCommentsOpen || (shortsCommentsOpen && !shortsPhonePanelsEnabled)"
+            :fullscreen-overlay="fullscreenDocks.comments.open || (shortsCommentsOpen && !shortsPhonePanelsEnabled)"
             :highlighted-comment-id="tabRoute.query.commentId"
             :current-time="isLive || isUpcoming ? null : getLiveChatCurrentTime"
             @loaded="commentsLoaded = $event"
