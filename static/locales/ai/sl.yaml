@@ -1513,6 +1513,7 @@ Settings:
       Download Automatically Only: Samodejno prenesi samo
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
+    Remove Listened Episodes: Odstrani prenose epizod po poslušanju
   Thumbnail Saving:
     Thumbnail Saving: Sličice
     Enable: Omogoči shranjevanje sličic
@@ -3479,6 +3480,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
+    Remove Listened Episodes: Izbriše prenos epizode RSS ali podkasta, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se izbriše, ko jo zapustite. Drugi prenosi ostanejo.
+    Remove Listened Episodes To Trash: Premakne prenos epizode RSS ali podkasta v koš, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se premakne, ko jo zapustite. Drugi prenosi ostanejo.
   External Software Settings:
     yt-dlp Source: OpenTubeX lahko uporabi yt-dlp, nameščen v sistemu, ali prenese in upravlja svojo kopijo yt-dlp, shranjeno v mapi z uporabniškimi podatki.
     yt-dlp Channel: Izberite kanal izdaj yt-dlp, ki ga OpenTubeX prenaša in upravlja. Za večino uporabnikov je priporočljiv stabilni kanal.
@@ -3890,6 +3893,7 @@ Downloads:
   Waiting for Unmetered Network: "Čakanje na omrežje brez omejitve prenosa"
   Waiting for Charging: "Čakanje na polnilnik"
   Remove File Failed: Prenesene datoteke ni bilo mogoče odstraniti.
+  Removed Listened Episode: Prenos »{title}« je bil odstranjen, ko ste ga poslušali
 Channels:
   Load More Channels: "Naloži več kanalov"
   Activity: Dejavnost

@@ -1308,6 +1308,7 @@ Settings:
       Download Automatically Only: Automaticky stahovat pouze
       On Unmetered Networks: V neměřených sítích
       While Charging: Během nabíjení
+    Remove Listened Episodes: Odebrat stažené epizody po poslechu
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Povolit ukládání miniatur
@@ -2974,6 +2975,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
+    Remove Listened Episodes: Smaže stažení epizody RSS nebo podcastu, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se smaže, jakmile ji opustíte. Ostatní stažení zůstanou.
+    Remove Listened Episodes To Trash: Přesune stažení epizody RSS nebo podcastu do koše, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se přesune, jakmile ji opustíte. Ostatní stažení zůstanou.
   External Software Settings:
     yt-dlp Source: OpenTubeX může použít nástroj yt-dlp nainstalovaný v systému nebo stáhnout a spravovat vlastní kopii uloženou ve složce uživatelských dat.
     yt-dlp Channel: Vyberte kanál vydání yt-dlp, který má OpenTubeX stahovat a spravovat. Pro většinu uživatelů se doporučuje stabilní kanál.
@@ -3290,6 +3293,7 @@ Downloads:
   Waiting for Unmetered Network: "Čeká se na neměřenou síť"
   Waiting for Charging: "Čeká se na nabíječku"
   Remove File Failed: Stažený soubor se nepodařilo odstranit.
+  Removed Listened Episode: Stažení „{title}“ bylo po poslechu odebráno
 Channels:
   Load More Channels: "Načíst další kanály"
   Activity: Aktivita

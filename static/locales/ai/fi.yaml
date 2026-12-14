@@ -1308,6 +1308,7 @@ Settings:
       Download Automatically Only: Lataa automaattisesti vain
       On Unmetered Networks: Rajoittamattomissa verkoissa
       While Charging: Latauksen aikana
+    Remove Listened Episodes: Poista jaksojen lataukset kuuntelun jälkeen
   Thumbnail Saving:
     Thumbnail Saving: Pikkukuvat
     Enable: Ota pikkukuvien tallennus käyttöön
@@ -2983,6 +2984,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
+    Remove Listened Episodes: Poistaa RSS- tai podcast-jakson latauksen, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso poistetaan, kun poistut siitä. Muut lataukset säilyvät.
+    Remove Listened Episodes To Trash: Siirtää RSS- tai podcast-jakson latauksen roskakoriin, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso siirretään, kun poistut siitä. Muut lataukset säilyvät.
   External Software Settings:
     yt-dlp Source: OpenTubeX voi käyttää järjestelmään asennettua yt-dlp:tä tai ladata ja ylläpitää omaa yt-dlp-kopiotaan, joka tallennetaan käyttäjätietokansioon.
     yt-dlp Channel: Valitse OpenTubeX:n lataaman ja ylläpitämän yt-dlp-julkaisun kanava. Stable sopii useimmille käyttäjille.
@@ -3299,6 +3302,7 @@ Downloads:
   Waiting for Unmetered Network: "Odotetaan rajoittamatonta verkkoa"
   Waiting for Charging: "Odotetaan laturia"
   Remove File Failed: Ladattua tiedostoa ei voitu poistaa.
+  Removed Listened Episode: Jakson ”{title}” lataus poistettiin kuuntelun jälkeen
 Channels:
   Load More Channels: "Lataa lisää kanavia"
   Activity: Aktiivisuus

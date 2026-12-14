@@ -1308,6 +1308,7 @@ Settings:
       Download Automatically Only: Yalnızca şu durumlarda otomatik indir
       On Unmetered Networks: Sınırsız ağlarda
       While Charging: Şarj olurken
+    Remove Listened Episodes: Dinledikten sonra bölüm indirmelerini kaldır
   Thumbnail Saving:
     Thumbnail Saving: Küçük Resimler
     Enable: Küçük Resim Kaydetmeyi Etkinleştir
@@ -2974,6 +2975,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Her indirmede yt-dlp'ye iletilen ek komut satırı argümanları, örneğin --cookies-from-browser firefox.
     Concurrent Downloads: Aynı anda çalışabilecek en fazla yt-dlp işi sayısı.
     Bandwidth Limit: Bu sınırı eş zamanlı işler arasında bölerek kuyruğun toplam aktarım hızını sınırlar. Sınır koymamak için 0 girin.
+    Remove Listened Episodes: Bir RSS veya podcast bölümünün indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde siler. Oynatılan bir bölüm, ondan ayrıldığınızda silinir. Diğer indirmeler kalır.
+    Remove Listened Episodes To Trash: Bir RSS veya podcast bölümünün indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde çöp kutusuna taşır. Oynatılan bir bölüm, ondan ayrıldığınızda taşınır. Diğer indirmeler kalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizde yüklü yt-dlp'yi kullanabilir veya kullanıcı verileri dizininde saklanan kendi yt-dlp kopyasını indirip yönetebilir.
     yt-dlp Channel: OpenTubeX'in indirip yöneteceği yt-dlp yayın kanalını seçin. Çoğu kullanıcı için Kararlı önerilir.
@@ -3290,6 +3293,7 @@ Downloads:
   Waiting for Unmetered Network: "Sınırsız bir ağ bekleniyor"
   Waiting for Charging: "Şarj cihazı bekleniyor"
   Remove File Failed: İndirilen dosya kaldırılamadı.
+  Removed Listened Episode: '"{title}" dinlendikten sonra indirmesi kaldırıldı'
 Channels:
   Load More Channels: "Daha fazla kanal yükle"
   Activity: Etkinlik

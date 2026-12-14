@@ -12,7 +12,7 @@ import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
-import { parsePodcastDuration } from './podcasts.js'
+import { compareFeedItems, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
@@ -33,186 +33,14 @@ const FETCH_TIMEOUT_MS = 15_000
  *   feedUrl: string,
  *   duration?: number,
  *   enclosure?: boolean,
- *   isNew?: boolean
+ *   isNew?: boolean,
+ *   description?: string,
+ *   chapters?: { startSeconds: number, title: string, image?: string }[],
+ *   chaptersUrl?: string
  * }} RssFeedItem
  */
 
-/**
- * Feed items and images load from the user's own servers. Only plain web URLs
- * without embedded credentials are accepted.
- * @param {unknown} value
- * @param {string} [base]
- * @returns {string | null}
- */
-export function normalizeHttpUrl(value, base) {
-  if (typeof value !== 'string' || value.trim() === '') return null
-  try {
-    const url = new URL(value.trim(), base)
-    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
-    return url.href
-  } catch {
-    return null
-  }
-}
-
-/**
- * @param {Element} parent
- * @param {string[]} names
- */
-function childElements(parent, names) {
-  return Array.from(parent.children).filter(child => names.includes(child.localName))
-}
-
-/**
- * @param {Element} parent
- * @param {string[]} names
- */
-function childText(parent, names) {
-  for (const child of childElements(parent, names)) {
-    const text = child.textContent?.trim()
-    if (text) return text
-  }
-  return ''
-}
-
-/**
- * Atom text constructs can contain HTML. Only the text of the inert parsed
- * document is kept, so supplied markup never renders.
- * @param {Element} parent
- * @param {string[]} names
- */
-function childPlainText(parent, names) {
-  const element = childElements(parent, names).find(child => child.textContent?.trim())
-  const text = element?.textContent?.trim() ?? ''
-  return element?.getAttribute('type') === 'html'
-    ? new DOMParser().parseFromString(text, 'text/html').body.textContent?.trim() ?? ''
-    : text
-}
-
-/** Audio and video files, and the HLS and DASH playlists of streams */
-const MEDIA_TYPE = /^(?:audio|video)\/|^application\/(?:x-mpegurl|vnd\.apple\.mpegurl|dash\+xml)$/i
-
-/**
- * Podcast episodes play from their media, their page often only has show notes.
- * @param {Element} item
- * @param {string} base
- * @returns {string | null}
- */
-function itemMedia(item, base) {
-  // Types can carry parameters, such as the profiles of a DASH playlist
-  const media = [
-    ...childElements(item, ['enclosure']).map(element => [element.getAttribute('url'), element.getAttribute('type')]),
-    ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
-      .map(link => [link.getAttribute('href'), link.getAttribute('type')])
-  ].find(([url, type]) => MEDIA_TYPE.test(type?.split(';')[0].trim() ?? '') && normalizeHttpUrl(url, base))
-  return media ? normalizeHttpUrl(media[0], base) : null
-}
-
-/**
- * The page of an item
- * @param {Element} item
- * @param {string} base
- * @returns {string | null}
- */
-function itemLink(item, base) {
-  const links = childElements(item, ['link'])
-
-  // Atom links carry their target in `href`, preferring the alternate page
-  const atomLink = links.find(link => link.hasAttribute('href') && (link.getAttribute('rel') ?? 'alternate') === 'alternate')
-  const link = normalizeHttpUrl(atomLink?.getAttribute('href') ?? links.find(link => !link.hasAttribute('href'))?.textContent, base)
-  if (link) return link
-
-  const guid = childElements(item, ['guid'])[0]
-  if (guid && guid.getAttribute('isPermaLink') !== 'false') {
-    const permalink = normalizeHttpUrl(guid.textContent, base)
-    if (permalink) return permalink
-  }
-  return null
-}
-
-/**
- * Podcast episodes link their audio as an enclosure.
- * @param {Element} item
- */
-function isPodcastEpisode(item) {
-  return [
-    ...childElements(item, ['enclosure']),
-    ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
-  ].some(element => element.getAttribute('type')?.startsWith('audio/'))
-}
-
-/**
- * @param {Element} item
- * @param {string} base
- */
-function itemThumbnail(item, base) {
-  const descendants = Array.from(item.getElementsByTagName('*'))
-  const candidates = [
-    ...descendants.filter(element => element.localName === 'thumbnail').map(element => element.getAttribute('url')),
-    ...descendants.filter(element => element.localName === 'content' &&
-      (element.getAttribute('medium') === 'image' || element.getAttribute('type')?.startsWith('image/')))
-      .map(element => element.getAttribute('url')),
-    ...childElements(item, ['enclosure']).filter(element => element.getAttribute('type')?.startsWith('image/'))
-      .map(element => element.getAttribute('url')),
-    ...childElements(item, ['image']).map(element => element.getAttribute('href'))
-  ]
-  for (const candidate of candidates) {
-    const url = normalizeHttpUrl(candidate, base)
-    if (url) return url
-  }
-
-  // Feeds such as RSSHub put the thumbnail into the HTML description. The
-  // parsed document is inert, so its images don't load.
-  for (const html of childElements(item, ['encoded', 'content', 'description', 'summary'])) {
-    const source = html.getAttribute('type') === 'xhtml' ? html.innerHTML : html.textContent
-    if (!source?.includes('<img')) continue
-    const image = new DOMParser().parseFromString(source, 'text/html').querySelector('img[src]')
-    const url = normalizeHttpUrl(image?.getAttribute('src'), base)
-    if (url) return url
-  }
-  return ''
-}
-
-/**
- * @param {Element} item
- */
-function itemAuthor(item) {
-  const atomAuthor = childElements(item, ['author']).find(author => author.children.length > 0)
-  if (atomAuthor) return childText(atomAuthor, ['name'])
-  // RSS 2.0 authors are email addresses, usually followed by the name
-  const author = childText(item, ['creator', 'author'])
-  return author.match(/^\S+@\S+\s+\((.+)\)$/)?.[1] ?? author
-}
-
-/**
- * @param {Element} item
- */
-function itemPublished(item) {
-  // Publication dates win over update dates, whatever their order in the feed
-  for (const name of ['published', 'pubDate', 'issued', 'date', 'updated']) {
-    const published = Date.parse(childText(item, [name]))
-    if (!Number.isNaN(published)) return published
-  }
-  return null
-}
-
-/**
- * The feed's own image, for example a podcast cover or a channel avatar.
- * @param {Element} channel
- * @param {string} base
- */
-function feedImage(channel, base) {
-  const candidates = [
-    ...childElements(channel, ['image']).flatMap(image => [image.getAttribute('href'), childText(image, ['url'])]),
-    childText(channel, ['icon']),
-    childText(channel, ['logo'])
-  ]
-  for (const candidate of candidates) {
-    const url = normalizeHttpUrl(candidate, base)
-    if (url) return url
-  }
-  return null
-}
+export { normalizeHttpUrl, parseRssFeed }
 
 /**
  * RSSHub routes that belong to a single creator. RSSHub instances run on any
@@ -240,69 +68,6 @@ export function getRssHubCreator(feedUrl) {
     }
   } catch { }
   return null
-}
-
-/**
- * Reads RSS 2.0, RSS 1.0 (RDF) and Atom feeds.
- * @param {string} source
- * @param {string} feedUrl the followed address, which identifies the feed's items
- * @param {string} [baseUrl] the address after redirects, for relative links
- * @returns {{ title: string, items: RssFeedItem[], image: string | null, isRssHub: boolean }}
- */
-export function parseRssFeed(source, feedUrl, baseUrl = feedUrl) {
-  const document = new DOMParser().parseFromString(source, 'application/xml')
-  const root = document.documentElement
-  if (document.getElementsByTagName('parsererror').length > 0 || !['rss', 'RDF', 'feed'].includes(root.localName)) {
-    throw new Error('Not an RSS or Atom feed')
-  }
-
-  const channel = root.localName === 'feed' ? root : childElements(root, ['channel'])[0]
-  if (!channel) throw new Error('Not an RSS or Atom feed')
-
-  const title = childPlainText(channel, ['title']) || new URL(feedUrl).hostname
-  const image = feedImage(channel, baseUrl)
-  const entries = root.localName === 'feed'
-    ? childElements(root, ['entry'])
-    : childElements(root.localName === 'RDF' ? root : channel, ['item'])
-
-  const items = entries.flatMap(entry => {
-    // Podcast feeds without a page link still point to their media
-    const media = itemMedia(entry, baseUrl) ??
-      (itemLink(entry, baseUrl) ? null : normalizeHttpUrl(childElements(entry, ['enclosure'])[0]?.getAttribute('url'), baseUrl))
-    const url = media ?? itemLink(entry, baseUrl)
-    if (!url) return []
-    const podcastEpisode = isPodcastEpisode(entry)
-    const duration = podcastEpisode ? parsePodcastDuration(childText(entry, ['duration'])) : undefined
-    return [{
-      id: childText(entry, ['id', 'guid']) || url,
-      url,
-      title: childPlainText(entry, ['title']) || url,
-      author: itemAuthor(entry) || title,
-      // Episodes without their own image show the podcast's cover
-      thumbnail: itemThumbnail(entry, baseUrl) || (podcastEpisode ? image ?? '' : ''),
-      published: itemPublished(entry),
-      feedUrl,
-      ...(duration === undefined ? {} : { duration }),
-      // Media files carry no title or cover of their own, so the item supplies them
-      ...(media === null ? {} : { enclosure: true })
-    }]
-  })
-  items.sort(compareFeedItems)
-  return {
-    title,
-    items,
-    image,
-    isRssHub: childText(channel, ['generator']).startsWith('RSSHub')
-  }
-}
-
-/**
- * Newest first, undated items last.
- * @param {RssFeedItem} a
- * @param {RssFeedItem} b
- */
-function compareFeedItems(a, b) {
-  return (b.published ?? -Infinity) - (a.published ?? -Infinity)
 }
 
 /** The site only lets browsers through after a check, such as a Cloudflare challenge */
@@ -829,6 +594,25 @@ export function findRssFeedMediaItem(url) {
   /** @type {RssFeed[]} */
   const feeds = store.getters.getFollowedRssFeeds
   return { item, feed: feeds.find(feed => feed.url === item.feedUrl) ?? null }
+}
+
+/**
+ * Marks the download of a feed's media file, such as a podcast episode, with
+ * the feed. Its record keeps telling that it is an episode after the item
+ * leaves the feed, see `isRssEpisodeDownload`.
+ * @param {string | undefined} externalUrl
+ * @returns {Promise<{ rssFeedUrl?: string }>}
+ */
+export async function getRssEpisodeDownloadFields(externalUrl) {
+  if (!externalUrl || !store.getters.getEnableRssFeeds) return {}
+  try {
+    await rssFeedCacheLoaded
+  } catch (error) {
+    console.error('Failed to read the cached feeds', error)
+    return {}
+  }
+  const match = findRssFeedMediaItem(externalUrl)
+  return match ? { rssFeedUrl: match.item.feedUrl } : {}
 }
 
 /**

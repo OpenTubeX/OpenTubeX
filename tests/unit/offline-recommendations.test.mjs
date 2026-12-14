@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { downloadWatchRoute, isPlayableDownloadFile } from '../../src/renderer/helpers/downloadPlayback.js'
+import { downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile } from '../../src/renderer/helpers/downloadPlayback.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const computed = runInNewContext(`({${source.slice(source.indexOf('    offlineDownloadSuggestions:'), source.indexOf('    hasScheduledPremiereStarted:'))}})`, {
-  downloadWatchRoute, isPlayableDownloadFile, isVideoHiddenByPreferences: () => false,
+  downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isVideoHiddenByPreferences: () => false,
 })
 
-test('offline recommendations retain saved thumbnails and exclude unavailable files and the current video', () => {
+test('offline recommendations retain saved thumbnails and exclude unavailable files, other sites and the current video', () => {
   const watch = {
     videoId: 'current',
     $store: {
@@ -27,6 +27,16 @@ test('offline recommendations retain saved thumbnails and exclude unavailable fi
               { videoId: 'current', path: '/current.mp3', extension: 'mp3' },
               { videoId: 'missing', path: '/missing.mp3', extension: 'mp3', available: false },
             ]
+          },
+          // Plays on its own media page, and its extractor's ID is no YouTube video
+          2: {
+            id: 2,
+            status: 'completed',
+            mode: 'audio',
+            videoId: '',
+            title: 'Episode',
+            retryPayload: { externalUrl: 'https://cdn.example.test/episode.mp3' },
+            files: [{ videoId: 'abcdefghijk', path: '/episode.mp3', extension: 'mp3' }]
           },
         }
       }

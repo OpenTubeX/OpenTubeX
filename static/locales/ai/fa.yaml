@@ -1345,6 +1345,7 @@ Settings:
       Download Automatically Only: بارگیری خودکار فقط
       On Unmetered Networks: در شبکه‌های بدون محدودیت
       While Charging: هنگام شارژ
+    Remove Listened Episodes: حذف دانلود قسمت‌ها پس از گوش دادن
   Thumbnail Saving:
     Thumbnail Saving: تصاویر بندانگشتی
     Enable: فعال‌سازی ذخیره تصاویر بندانگشتی
@@ -3076,6 +3077,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: آرگومان‌های اضافی خط فرمان که برای هر بارگیری به yt-dlp فرستاده می‌شوند؛ برای مثال --cookies-from-browser firefox.
     Concurrent Downloads: بیشترین تعداد کارهای yt-dlp که می‌توانند هم‌زمان اجرا شوند.
     Bandwidth Limit: با تقسیم این حد میان کارهای هم‌زمان، نرخ انتقال مجموع صف را محدود می‌کند. برای نامحدودبودن، 0 وارد کنید.
+    Remove Listened Episodes: دانلود یک قسمت RSS یا پادکست را وقتی تماشاشده به حساب بیاید حذف می‌کند، یعنی وقتی به آستانهٔ تماشا برسید یا آن را تماشاشده علامت بزنید. قسمتی که در حال پخش است وقتی آن را ترک کنید حذف می‌شود. دانلودهای دیگر باقی می‌مانند.
+    Remove Listened Episodes To Trash: دانلود یک قسمت RSS یا پادکست را وقتی تماشاشده به حساب بیاید به سطل زباله منتقل می‌کند، یعنی وقتی به آستانهٔ تماشا برسید یا آن را تماشاشده علامت بزنید. قسمتی که در حال پخش است وقتی آن را ترک کنید منتقل می‌شود. دانلودهای دیگر باقی می‌مانند.
   External Software Settings:
     yt-dlp Source: OpenTubeX می‌تواند از yt-dlp نصب‌شده روی سیستم استفاده کند یا نسخه خودش را بارگیری و مدیریت کند که در پوشه داده‌های کاربر نگهداری می‌شود.
     yt-dlp Channel: کانال انتشار yt-dlp را که OpenTubeX بارگیری و مدیریت می‌کند انتخاب کنید. کانال Stable برای بیشتر کاربران پیشنهاد می‌شود.
@@ -3396,6 +3399,7 @@ Downloads:
   Waiting for Unmetered Network: "در انتظار شبکهٔ بدون محدودیت"
   Waiting for Charging: "در انتظار شارژر"
   Remove File Failed: حذف فایل بارگیری‌شده ممکن نشد.
+  Removed Listened Episode: دانلود «{title}» پس از گوش دادن به آن حذف شد
 Channels:
   Load More Channels: "بارگیری کانال‌های بیشتر"
   Activity: فعالیت

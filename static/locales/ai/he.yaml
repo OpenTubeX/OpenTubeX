@@ -1323,6 +1323,7 @@ Settings:
       Download Automatically Only: הורדה אוטומטית רק
       On Unmetered Networks: ברשתות ללא הגבלת נתונים
       While Charging: בזמן טעינה
+    Remove Listened Episodes: הסרת הורדות של פרקים לאחר האזנה
   Thumbnail Saving:
     Thumbnail Saving: תמונות ממוזערות
     Enable: הפעלת שמירת תמונות ממוזערות
@@ -3033,6 +3034,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: ארגומנטים נוספים לשורת הפקודה שיועברו אל yt-dlp בכל הורדה, לדוגמה --cookies-from-browser firefox.
     Concurrent Downloads: המספר המרבי של משימות yt-dlp שיכולות לפעול במקביל.
     Bandwidth Limit: מגביל את קצב ההעברה הכולל של התור ומחלק את המכסה בין משימות מקבילות. הזינו 0 ללא הגבלה.
+    Remove Listened Episodes: מוחק את ההורדה של פרק RSS או פודקאסט ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. פרק שמתנגן נמחק כשעוזבים אותו. הורדות אחרות נשארות.
+    Remove Listened Episodes To Trash: מעביר את ההורדה של פרק RSS או פודקאסט לאשפה ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. פרק שמתנגן מועבר כשעוזבים אותו. הורדות אחרות נשארות.
   External Software Settings:
     yt-dlp Source: OpenTubeX יכולה להשתמש ב-yt-dlp המותקן במערכת, או להוריד ולנהל עותק משלה בתיקיית נתוני המשתמש.
     yt-dlp Channel: בחרו איזה ערוץ הפצה של yt-dlp יורד וינוהל בידי OpenTubeX. הערוץ היציב מומלץ לרוב המשתמשים.
@@ -3353,6 +3356,7 @@ Downloads:
   Waiting for Unmetered Network: "ממתין לרשת ללא הגבלת נתונים"
   Waiting for Charging: "ממתין למטען"
   Remove File Failed: לא ניתן להסיר את הקובץ שהורד.
+  Removed Listened Episode: ההורדה של "{title}" הוסרה לאחר שהאזנת לו
 Channels:
   Load More Channels: "טעינת ערוצים נוספים"
   Activity: פעילות

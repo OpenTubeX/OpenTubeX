@@ -1308,6 +1308,7 @@ Settings:
       Download Automatically Only: Unduh otomatis hanya
       On Unmetered Networks: Di jaringan tidak terukur
       While Charging: Saat mengisi daya
+    Remove Listened Episodes: Hapus unduhan episode setelah didengarkan
   Thumbnail Saving:
     Thumbnail Saving: Thumbnail
     Enable: Aktifkan Penyimpanan Thumbnail
@@ -2990,6 +2991,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
+    Remove Listened Episodes: Menghapus unduhan episode RSS atau podcast setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dihapus setelah Anda meninggalkannya. Unduhan lain tetap ada.
+    Remove Listened Episodes To Trash: Memindahkan unduhan episode RSS atau podcast ke tempat sampah setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dipindahkan setelah Anda meninggalkannya. Unduhan lain tetap ada.
   External Software Settings:
     yt-dlp Source: OpenTubeX dapat menggunakan yt-dlp yang terpasang di sistem atau mengunduh dan mengelola salinan yt-dlp sendiri yang disimpan di direktori data pengguna.
     yt-dlp Channel: Pilih kanal rilis yt-dlp yang akan diunduh dan dikelola OpenTubeX. Stabil disarankan untuk sebagian besar pengguna.
@@ -3306,6 +3309,7 @@ Downloads:
   Waiting for Unmetered Network: "Menunggu jaringan tidak terukur"
   Waiting for Charging: "Menunggu pengisi daya"
   Remove File Failed: Tidak dapat menghapus file yang diunduh.
+  Removed Listened Episode: Unduhan "{title}" dihapus setelah Anda mendengarkannya
 Channels:
   Load More Channels: "Muat lebih banyak channel"
   Activity: Aktivitas

@@ -102,6 +102,7 @@ export const SYNC_SETTING_LABELS = {
   autoTranslateDescriptions: 'Settings.General Settings.Comment Translation.Auto-translate Descriptions',
   autoTranslatePosts: 'Settings.General Settings.Comment Translation.Auto-translate Posts',
   enableDownloads: 'Settings.Download Settings.Enable Downloads',
+  deleteListenedEpisodeDownloads: 'Settings.Download Settings.Remove Listened Episodes',
   enableHomeRecommendations: 'Home Page.Enable recommendations',
   enableMobileFullscreenSwipe: 'Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen',
   enablePullToRefresh: 'Settings.General Settings.Swipe to refresh',

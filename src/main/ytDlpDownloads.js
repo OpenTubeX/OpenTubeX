@@ -3,8 +3,10 @@ import {
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX,
+  parseYtDlpPrintedField
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { lstat, mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile } from 'node:fs/promises'
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -43,6 +45,7 @@ import { checkOutYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { authorizeAutomaticDownload, showAutomaticDownloadNotification } from './ytDlpAutomaticDownloads'
 import { isVideoId } from '../sharedUtils'
+import { isYouTubeHostname } from '../youTubeHostname'
 
 const execFileAsync = promisify(execFile)
 
@@ -146,8 +149,6 @@ const PROGRESS_REGEX = /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.
 const POSTPROCESSING_START_REGEX = /^\[(?:ExtractAudio\] Destination|Merger\] Merging formats into) /
 // yt-dlp doesn't include subtitle files in its `after_move:%(filepath)s` output
 const SUBTITLE_DESTINATION_REGEX = /^\[info\] Writing video subtitles to: (.+)$/
-const FINAL_PATH_PREFIX = '__OPENTUBEX_FILE__:'
-const FINAL_METADATA_PREFIX = '__OPENTUBEX_METADATA__:'
 const LIVE_PREFIX = '__OPENTUBEX_LIVE__:'
 // The keys of FFmpeg's `-progress` output used for live recordings and FFmpeg-backed downloads
 const FFMPEG_PROGRESS_REGEX = /^(out_time_us|total_size|speed|progress)=\s*(\S+)$/
@@ -838,6 +839,14 @@ async function startYtDlpDownload(
     return { skipped: 'already-downloaded' }
   }
 
+  // yt-dlp's own lines show IDs unescaped, and those of a media file come from
+  // its address, such as a feed's enclosure, where an encoded line break could
+  // start a line of its own. Only the lines with this download's token record
+  // files and their metadata, or mark the download live.
+  const lineToken = randomBytes(16).toString('hex')
+  const FINAL_PATH_PREFIX = `__OPENTUBEX_FILE_${lineToken}__:`
+  const FINAL_METADATA_PREFIX = `__OPENTUBEX_METADATA_${lineToken}__:`
+  const LIVE_LINE_PREFIX = `__OPENTUBEX_LIVE_${lineToken}__:`
   // yt-dlp would otherwise load a yt-dlp.conf from the download folder, which
   // anything that saves there can write, and run its `--exec` commands.
   const args = [
@@ -846,7 +855,8 @@ async function startYtDlpDownload(
     '--newline',
     '--progress',
     '--print',
-    `after_move:${FINAL_PATH_PREFIX}%(id)s\t%(duration)s\t%(width)s\t%(height)s\t%(filepath)s`,
+    // As JSON, so that the fields cannot add fields or lines of their own
+    `after_move:${FINAL_PATH_PREFIX}%(id)j\t%(duration)j\t%(width)j\t%(height)j\t%(filepath)j`,
     '--print',
     `${subtitlesOnly ? 'video' : 'after_move'}:${FINAL_METADATA_PREFIX}%(id)j\t%(title)j\t%(thumbnail|null)j\t%(channel,uploader|null)j\t%(channel_id|null)j`,
     // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
@@ -889,8 +899,11 @@ async function startYtDlpDownload(
   /** @type {string} */
   const downloadFolder = await getDownloadFolder()
   // The global custom arguments lead these, so they can keep a playlist in one process.
-  const { args: commandArgs, truncatesLongTitles, directoryFields } =
+  const { args: builtArgs, truncatesLongTitles, directoryFields } =
     buildYtDlpDownloadArguments(payload, typeof globalCustomArgsSetting === 'string' ? globalCustomArgsSetting : '')
+  const commandArgs = builtArgs.map(arg => arg === `video:${LIVE_PREFIX}%(is_live)s\t%(duration|)s`
+    ? `video:${LIVE_LINE_PREFIX}%(is_live)s\t%(duration|)s`
+    : arg)
   // Custom arguments follow the destination, so an option missing its value
   // cannot take `--paths` as its value. Each process appends its own URLs.
   args.push('--paths', downloadFolder, ...splitDownloadArguments(payload, commandArgs, 1).shared)
@@ -1335,8 +1348,8 @@ async function startYtDlpDownload(
       delete part.recordedBytes
       delete part.stopRequestedAt
     }
-    if (line.startsWith(LIVE_PREFIX)) {
-      const [rawLive, rawDuration] = line.slice(LIVE_PREFIX.length).split('\t')
+    if (line.startsWith(LIVE_LINE_PREFIX)) {
+      const [rawLive, rawDuration] = line.slice(LIVE_LINE_PREFIX.length).split('\t')
       part.live = rawLive === 'True'
       const duration = Number(rawDuration)
       part.videoDuration = Number.isFinite(duration) && duration > 0 ? duration : null
@@ -1453,12 +1466,17 @@ async function startYtDlpDownload(
           status.titleTruncated ||= truncatesLongTitles &&
             Buffer.byteLength(title, 'utf8') > DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT
         }
+        // yt-dlp names media files, such as podcast episodes, after their file,
+        // while the feed or page that started the download knows their title and image
+        const keepsPayload = field => isExternalMedia && typeof payload[field] === 'string' && payload[field] !== ''
         if (videoId === status.videoId || (isExternalMedia && status.videoId === '')) {
-          if (typeof title === 'string' && title !== '') {
+          if (!keepsPayload('title') && typeof title === 'string' && title !== '') {
             status.title = title.slice(0, 255)
           }
-          if (typeof thumbnail === 'string') status.thumbnail = thumbnail.slice(0, 2048)
-          else if (thumbnail === null) status.thumbnail = ''
+          if (!keepsPayload('thumbnail')) {
+            if (typeof thumbnail === 'string') status.thumbnail = thumbnail.slice(0, 2048)
+            else if (thumbnail === null) status.thumbnail = ''
+          }
         }
         sendStatus(true)
       } catch {
@@ -1469,23 +1487,19 @@ async function startYtDlpDownload(
 
     if (line.startsWith(FINAL_PATH_PREFIX)) {
       const fields = line.slice(FINAL_PATH_PREFIX.length).split('\t')
-      const hasMediaMetadata = fields.length >= 5
-      const [videoId, rawDuration, rawWidth, rawHeight] = fields
-      const pathParts = fields.slice(hasMediaMetadata ? 4 : fields.length > 1 ? 1 : 0)
-      const destination = pathParts.join('\t')
-      if (!isPathInsideFolders(destination, downloadFolders)) return
+      if (fields.length !== 5) return
+      const [videoId, duration, width, height, destination] = fields.map(parseYtDlpPrintedField)
+      if (typeof destination !== 'string' || !isPathInsideFolders(destination, downloadFolders)) return
       status.destination = destination
       if (status.destination !== '' && !status.destinations.includes(status.destination)) {
         status.destinations.push(status.destination)
       }
-      if (isVideoId(videoId) && status.destination !== '' &&
-        !status.files.some(file => file.videoId === videoId && file.path === status.destination)) {
-        const duration = hasMediaMetadata ? Number(rawDuration) : NaN
-        const width = hasMediaMetadata ? Number(rawWidth) : NaN
-        const height = hasMediaMetadata ? Number(rawHeight) : NaN
+      // Other sites have their own IDs, which only identify the file within its download
+      if (typeof videoId === 'string' && (isVideoId(videoId) || isExternalMedia) && status.destination !== '' &&
+        !status.files.some(file => file.path === status.destination)) {
         status.files.push({
           ...metadataByVideoId.get(videoId),
-          videoId,
+          videoId: videoId.slice(0, 256),
           path: status.destination,
           ...(Number.isFinite(duration) && duration > 0 ? { duration } : {}),
           ...(Number.isInteger(width) && width > 0 ? { width } : {}),
@@ -2245,11 +2259,19 @@ export async function handleYtDlpListDownloads(event) {
  * @param {YtDlpDownloadStatus} record
  */
 function getDownloadFiles(record) {
+  // The files of other sites have the extractor's IDs
+  const external = typeof record.retryPayload?.externalUrl === 'string'
   if (Array.isArray(record.files) && record.files.length > 0) {
-    return record.files.filter(file => isVideoId(file?.videoId) && typeof file.path === 'string')
+    return record.files.filter(file => (external ? typeof file?.videoId === 'string' : isVideoId(file?.videoId)) &&
+      typeof file.path === 'string')
   }
   if (['video', 'audio'].includes(record.mode) && isVideoId(record.videoId) && typeof record.destination === 'string') {
     return [{ videoId: record.videoId, path: record.destination }]
+  }
+  // Earlier versions recorded no files for the downloads of other sites, which download a single file
+  if (['video', 'audio'].includes(record.mode) && external && record.destinations?.length === 1 &&
+    typeof record.destination === 'string') {
+    return [{ videoId: '', path: record.destination }]
   }
   return []
 }
@@ -2262,11 +2284,16 @@ function getDownloadFiles(record) {
  * @param {string | null} [filePath] an exact path from this download's recorded files
  */
 export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
-  if (!Number.isInteger(id) || !isVideoId(videoId) || (filePath !== null && typeof filePath !== 'string')) return null
+  if (!Number.isInteger(id) || typeof videoId !== 'string' || (filePath !== null && typeof filePath !== 'string')) return null
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
   if (record?.status !== 'completed' || !['video', 'audio'].includes(record.mode)) return null
-  const file = getDownloadFiles(record).find(file => file.videoId === videoId &&
+  // The files of other sites are named by their path, as their IDs are the
+  // extractor's. YouTube addresses that a feed links to download YouTube videos.
+  const externalUrl = record.retryPayload?.externalUrl
+  const external = isYtDlpMediaUrl(externalUrl) && !isYouTubeHostname(new URL(externalUrl).hostname)
+  if (external ? filePath === null : !isVideoId(videoId)) return null
+  const file = getDownloadFiles(record).find(file => (external || file.videoId === videoId) &&
     (filePath === null || file.path === filePath) && existsSync(file.path))
   return file === undefined ? null : { path: file.path, mode: record.mode }
 }

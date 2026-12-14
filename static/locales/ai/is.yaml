@@ -1310,6 +1310,7 @@ Settings:
       Download Automatically Only: Sækja sjálfkrafa aðeins
       On Unmetered Networks: Á ómældum netum
       While Charging: Meðan verið er að hlaða
+    Remove Listened Episodes: Fjarlægja niðurhal þátta eftir hlustun
   Thumbnail Saving:
     Thumbnail Saving: Smámyndir
     Enable: Virkja vistun smámynda
@@ -2990,6 +2991,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
+    Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er eytt þegar þú yfirgefur hann. Önnur niðurhöl haldast.
+    Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er færður þegar þú yfirgefur hann. Önnur niðurhöl haldast.
   External Software Settings:
     yt-dlp Source: OpenTubeX getur annaðhvort notað yt-dlp sem er uppsett á kerfinu eða sótt eigið eintak af yt-dlp, haldið því við og geymt það í notandagagnamöppunni.
     yt-dlp Channel: Veldu hvaða útgáfurás yt-dlp OpenTubeX notar við niðurhal og viðhald. Stöðug útgáfa hentar flestum notendum.
@@ -3306,6 +3309,7 @@ Downloads:
   Waiting for Unmetered Network: "Bíður eftir ómældu neti"
   Waiting for Charging: "Bíður eftir hleðslutæki"
   Remove File Failed: Ekki tókst að fjarlægja sóttu skrána.
+  Removed Listened Episode: Niðurhal „{title}“ var fjarlægt eftir að þú hlustaðir á það
 Channels:
   Load More Channels: "Hlaða fleiri rásum"
   Activity: Virkni

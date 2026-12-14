@@ -157,19 +157,27 @@ test('offers downloaded files only once local playback accepts their status', ()
   }
 })
 
-test('does not offer external downloads as YouTube watch-page results on desktop', () => {
-  const { commands } = registry({
+test('offers external downloads under their address, which plays them on their media page', () => {
+  const { commands, playedDownloads } = registry({
     downloads: {
       42: {
         id: 42,
         status: 'completed',
         mode: 'video',
         retryPayload: { externalUrl: 'https://vimeo.com/123456' },
-        files: [{ videoId: '123456', title: 'External video', extension: 'mp4', path: '/downloads/external.mp4' }],
+        files: [
+          { videoId: '123456', title: 'External video', extension: 'mp4', path: '/downloads/external.mp4' },
+          // Its media page plays no subtitles
+          { videoId: '123456', title: 'External video', extension: 'vtt', path: '/downloads/external.en.vtt' },
+        ],
       }
     }
   })
-  assert.deepEqual(commands, [])
+  assert.deepEqual(commands.map(command => command.label), ['External video'])
+  // Not as the YouTube video with the extractor's ID
+  assert.ok(commands[0].aliases.some(alias => alias === 'https://vimeo.com/123456'))
+  commands[0].run()
+  assert.equal(playedDownloads[0].file.path, '/downloads/external.mp4')
 })
 
 test('respects the existing iOS playable-file filter', () => {
@@ -196,7 +204,7 @@ test('respects the existing iOS playable-file filter', () => {
   }
 })
 
-test('iOS native downloads without YouTube IDs remain searchable by their file titles', () => {
+test('iOS native downloads without YouTube IDs remain searchable by their titles', () => {
   const previous = process.env.IS_IOS
   process.env.IS_IOS = 'true'
   try {
@@ -213,7 +221,8 @@ test('iOS native downloads without YouTube IDs remain searchable by their file t
         }
       }
     })
-    assert.equal(commands[0].label, 'Native file')
+    // The title of the media, as yt-dlp names media files after their file
+    assert.equal(commands[0].label, 'Aggregate title')
     commands[0].run()
     assert.equal(playedDownloads[0].file.path, '/downloads/Native file.mp4')
   } finally {

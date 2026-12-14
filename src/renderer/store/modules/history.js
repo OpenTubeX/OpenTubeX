@@ -349,7 +349,8 @@ const actions = {
         .filter(record => record.isWatched !== true && canMarkHistoryEntryAsWatched(record))
         .map(record => ({ ...record, isWatched: true }))
       if (records.length === 0) return 0
-      return await dispatch('updateSubscriptionHistory', { records })
+      // Tells the listened episode cleanup that this isn't listening
+      return await dispatch('updateSubscriptionHistory', { records, bulk: true })
     } catch (errMessage) {
       console.error(errMessage)
       return 0

@@ -22,6 +22,21 @@ export const SUBTITLE_FORMATS = ['srt', 'vtt', 'ass', 'lrc']
 export const YT_DLP_UTF8_OUTPUT_ARGUMENTS = Object.freeze(['--encoding', 'utf-8'])
 
 /**
+ * A field that a `--print` template formats with `j`, which yt-dlp prints as
+ * JSON, or as `NA` when the media lacks it.
+ * @param {string} field
+ * @returns {unknown} undefined when it is neither
+ */
+export function parseYtDlpPrintedField(field) {
+  if (field === 'NA') return null
+  try {
+    return JSON.parse(field)
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * What yt-dlp extracts for a validated web media URL: the URL itself, or a
  * form that its extractor for the site takes on more hosts.
  * @param {string} url

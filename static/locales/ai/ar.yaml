@@ -1319,6 +1319,7 @@ Settings:
       Download Automatically Only: التنزيل التلقائي فقط
       On Unmetered Networks: على الشبكات غير المحدودة
       While Charging: أثناء الشحن
+    Remove Listened Episodes: إزالة تنزيلات الحلقات بعد الاستماع
   Thumbnail Saving:
     Thumbnail Saving: الصور المصغرة
     Enable: تفعيل حفظ الصور المصغرة
@@ -3034,6 +3035,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: يتم تمرير وسيطات سطر الأوامر الإضافية إلى yt-dlp لكل عملية تنزيل، على سبيل المثال --cookies-from-browser Firefox.
     Concurrent Downloads: الحد الأقصى لعدد مهام yt-dlp التي يمكن تشغيلها مرة واحدة.
     Bandwidth Limit: يحدد معدل النقل المدمج لقائمة الانتظار عن طريق تقسيم هذا الحد بين المهام المتزامنة. أدخل 0 بلا حدود.
+    Remove Listened Episodes: يحذف تنزيل حلقة RSS أو بودكاست عندما تُعدّ مشاهَدة، أي عند بلوغ حد المشاهدة أو وضع علامة مشاهَدة عليها. تُحذف الحلقة قيد التشغيل عند مغادرتها. تبقى التنزيلات الأخرى.
+    Remove Listened Episodes To Trash: ينقل تنزيل حلقة RSS أو بودكاست إلى سلة المهملات عندما تُعدّ مشاهَدة، أي عند بلوغ حد المشاهدة أو وضع علامة مشاهَدة عليها. تُنقل الحلقة قيد التشغيل عند مغادرتها. تبقى التنزيلات الأخرى.
   External Software Settings:
     yt-dlp Source: يمكن لـ OpenTubeX إما استخدام yt-dlp المثبت على نظامك أو تنزيل نسخته الخاصة من yt-dlp وإدارتها، والمخزنة في دليل بيانات المستخدم.
     yt-dlp Channel: حدد قناة إصدار yt-dlp التي يقوم OpenTubeX بتنزيلها وإدارتها. يوصى بالاستقرار لمعظم المستخدمين.
@@ -3352,6 +3355,7 @@ Downloads:
   Waiting for Unmetered Network: "في انتظار شبكة غير محدودة"
   Waiting for Charging: "في انتظار الشاحن"
   Remove File Failed: تعذّرت إزالة الملف الذي تم تنزيله.
+  Removed Listened Episode: أُزيل تنزيل "{title}" بعد أن استمعت إليه
 Channels:
   Load More Channels: "تحميل المزيد من القنوات"
   Activity: النشاط

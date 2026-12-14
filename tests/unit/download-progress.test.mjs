@@ -5,7 +5,7 @@ import vm from 'node:vm'
 
 import { downloadErrorMessage } from '../../src/renderer/helpers/downloadErrors.js'
 import { downloadActivityText } from '../../src/renderer/helpers/downloadActivity.js'
-import { expectedDownloadDuration } from '../../src/ytDlpArguments.js'
+import { expectedDownloadDuration, parseYtDlpPrintedField } from '../../src/ytDlpArguments.js'
 import { cleanOutputLine, downloadedStream, formatDownloadEta } from '../../src/main/downloadQueue.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
@@ -38,11 +38,13 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
     sendStatus: force => updates.push({ ...status, force }),
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     SUBTITLE_DESTINATION_REGEX: /^never$/,
     PROGRESS_REGEX: /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.*?\bETA\s+(\S+))?/,
     POSTPROCESSING_START_REGEX: /^never$/,
     subtitlesOnly: false,
     isVideoId,
+    parseYtDlpPrintedField,
     downloadFolders: ['/downloads'],
     isPathInsideFolders: () => true,
     ...overrides,
@@ -115,6 +117,14 @@ test('unknown transfer measurements do not leak yt-dlp placeholders', () => {
   assert.equal(status.percent, 0)
   assert.equal(status.speed, null)
   assert.equal(status.eta, null)
+})
+
+test('only live lines with the download\'s token mark it live, so a media address cannot forge one', () => {
+  const { status } = replay([
+    '__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t\t\t"Episode"',
+    '__OPENTUBEX_LIVE__:True',
+  ], 'preparing', { LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE_token__:' })
+  assert.notEqual(status.live, true)
 })
 
 test('live recordings show the recorded length and size that FFmpeg reports', () => {
@@ -253,13 +263,14 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
     errorLines: [],
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
   })
   listeners['stdout:data']('__OPENTUBEX_PREPARING__:aaaaaaaaaaa\n')
   listeners['stderr:data']('__OPENTUBEX_DOWN')
   assert.equal(lines.length, 1)
   listeners['stderr:data']('LOAD__:finished\t97.3%\t2MiB/s\t00:00\r\n__OPENTUBEX_PROCESSING__\n')
   // only `--print` on stdout may report the files that get served and trashed
-  listeners['stderr:data']('__OPENTUBEX_FILE__:aaaaaaaaaaa\t/home/user/.ssh/id_ed25519\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n')
+  listeners['stderr:data']('__OPENTUBEX_FILE__:"aaaaaaaaaaa"\tNA\tNA\tNA\t"/home/user/.ssh/id_ed25519"\n__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\n')
   assert.deepEqual(lines, [
     '__OPENTUBEX_PREPARING__:aaaaaaaaaaa',
     '__OPENTUBEX_DOWNLOAD__:finished\t97.3%\t2MiB/s\t00:00',
@@ -320,6 +331,7 @@ function finishDownload({ code, payload, destinations, stderr, subtitleFormat = 
     showAutomaticDownloadNotification: (_, state) => notifications.push(state),
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     DOWNLOAD_STOPPED_ERROR,
     Date,
   })

@@ -444,7 +444,7 @@ import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { isDownloadPlaybackSupported, isPlayableDownloadFile, downloadQueueVideos } from '../../helpers/downloadPlayback'
+import { isDownloadPlaybackSupported, downloadQueueVideos, playsDownloadFile } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog } from '../../helpers/downloadActivity'
@@ -527,10 +527,11 @@ function getThumbnailSwipeAction(direction) {
   // A file's own duration, kept apart from the history's, which can change before the swipe runs
   const fileDurations = new Map()
   const entries = videos.map(video => {
-    const file = props.download.files.find(file => file.videoId === video.videoId)
-    if (file.duration != null) fileDurations.set(video.videoId, file.duration)
+    // Media of other sites is known by its address, and its file by its extractor's ID
+    const duration = video.lengthSeconds ?? props.download.files.find(file => file.videoId === video.videoId)?.duration
+    if (duration != null) fileDurations.set(video.videoId, duration)
     const history = store.getters.getHistoryCacheById[video.videoId]
-    const entry = { ...video, ...history, lengthSeconds: file.duration ?? history?.lengthSeconds }
+    const entry = { ...video, ...history, lengthSeconds: duration ?? history?.lengthSeconds }
     delete entry.route
     return entry
   })
@@ -676,7 +677,7 @@ const canAccessFiles = computed(() => (
 const canPlay = computed(() => (
   isDownloadPlaybackSupported(props.download) &&
   Array.isArray(props.download.files) &&
-  props.download.files.some(isPlayableDownloadFile)
+  props.download.files.some(file => playsDownloadFile(props.download, file))
 ))
 const modeLabel = computed(() => {
   switch (props.download.mode) {

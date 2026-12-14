@@ -1362,6 +1362,7 @@ Settings:
     Title Includes: Titolo enhavas
     Title Excludes: Titolo ne enhavas
     Title Filter Hint: Apartigu plurajn titolajn terminojn per komoj. Videaĵo devas kongrui kun almenaŭ unu inkluzivita termino kaj kun neniu ekskluzivita termino.
+    Remove Listened Episodes: Forigi elŝutitajn epizodojn post aŭskultado
   Thumbnail Saving:
     Thumbnail Saving: Bildetoj
     Enable: Ebligi konservadon de bildetoj
@@ -3042,6 +3043,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
+    Remove Listened Episodes: Forigas la elŝuton de RSS- aŭ podkasta epizodo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo foriĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
+    Remove Listened Episodes To Trash: Movas la elŝuton de RSS- aŭ podkasta epizodo al la rubujo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo moviĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
   External Software Settings:
     yt-dlp Source: OpenTubeX povas aŭ uzi la yt-dlp instalitan en via sistemo aŭ elŝuti kaj administri sian propran kopion de yt-dlp, kiu estas konservata en la dosierujo de uzantaj datumoj.
     yt-dlp Channel: Elektu kiun eldonkanalon de yt-dlp OpenTubeX elŝutas kaj administras. Stabila estas rekomendata por plej multaj uzantoj.
@@ -3371,6 +3374,7 @@ Downloads:
     Audio Format: Sono - {format}
     Subtitles Format: Subtekstoj - {format}
   Remove File Failed: Ne eblis forigi la elŝutitan dosieron.
+  Removed Listened Episode: La elŝuto de "{title}" estis forigita post kiam vi aŭskultis ĝin
 Theme Discovery:
   Discover Themes: Malkovri etosojn
   Refresh: Aktualigi

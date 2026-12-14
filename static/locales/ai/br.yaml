@@ -1308,6 +1308,7 @@ Settings:
       Download Automatically Only: Pellgargañ emgefreek hepken
       On Unmetered Networks: War ar rouedadoù hep muzuliañ
       While Charging: E-pad ar c'hargañ
+    Remove Listened Episodes: Dilemel pellgargadurioù ar rannoù goude bezañ selaouet
   Thumbnail Saving:
     Thumbnail Saving: Skeudennoùigoù
     Enable: Gweredekaat enrolladur ar skeudennoùigoù
@@ -2985,6 +2986,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
+    Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
+    Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez kaset kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
   External Software Settings:
     yt-dlp Source: "Gallout a ra OpenTubeX implijout yt-dlp staliet war ho reizhiad, pe bellgargañ ha merañ e eiladenn dezhañ e-unan. Kadavet e vez e teuliad roadennoù an implijer."
     yt-dlp Channel: "Dibabit kanol stummoù yt-dlp pellgarget ha meret gant OpenTubeX. Ar ganol stabil zo erbedet evit an darn vrasañ eus an implijerien."
@@ -3301,6 +3304,7 @@ Downloads:
   Waiting for Unmetered Network: "O c'hortoz ur rouedad hep muzuliañ"
   Waiting for Charging: "O c'hortoz ur garger"
   Remove File Failed: N’eus ket bet gallet dilemel ar restr pellgarget.
+  Removed Listened Episode: Dilamet eo bet pellgargadur "{title}" goude ma ho peus selaouet outañ
 Channels:
   Load More Channels: "Kargañ muioc'h a chadennoù"
   Activity: Oberiantiz

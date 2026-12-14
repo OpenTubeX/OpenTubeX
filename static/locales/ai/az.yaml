@@ -1320,6 +1320,7 @@ Settings:
       Download Automatically Only: Yalnız bu hallarda avtomatik endir
       On Unmetered Networks: Limitsiz şəbəkələrdə
       While Charging: Şarj olunarkən
+    Remove Listened Episodes: Dinlədikdən sonra epizod yükləmələrini sil
   Thumbnail Saving:
     Thumbnail Saving: Miniatürlər
     Enable: Miniatür Saxlamanı Aktivləşdir
@@ -2996,6 +2997,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
+    Remove Listened Episodes: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə silir. Oxudulan epizod ondan çıxdıqda silinir. Digər yükləmələr qalır.
+    Remove Listened Episodes To Trash: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Oxudulan epizod ondan çıxdıqda köçürülür. Digər yükləmələr qalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizdə quraşdırılmış yt-dlp-dən istifadə edə və ya istifadəçi məlumatları qovluğunda saxlanacaq öz yt-dlp nüsxəsini endirib idarə edə bilər.
     yt-dlp Channel: OpenTubeX-in endirib idarə edəcəyi yt-dlp buraxılış kanalını seçin. Əksər istifadəçilərə sabit kanal tövsiyə olunur.
@@ -3312,6 +3315,7 @@ Downloads:
   Waiting for Unmetered Network: "Limitsiz şəbəkə gözlənilir"
   Waiting for Charging: "Şarj cihazı gözlənilir"
   Remove File Failed: Endirilmiş fayl silinə bilmədi.
+  Removed Listened Episode: '"{title}" dinlənildikdən sonra yükləməsi silindi'
 Theme Discovery:
   Discover Themes: Mövzuları kəşf et
   Refresh: Yenilə

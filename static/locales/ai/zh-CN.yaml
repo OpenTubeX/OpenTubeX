@@ -1308,6 +1308,7 @@ Settings:
       Download Automatically Only: 仅在以下情况自动下载
       On Unmetered Networks: 不按流量计费的网络
       While Charging: 充电时
+    Remove Listened Episodes: 收听后移除单集下载
   Thumbnail Saving:
     Thumbnail Saving: 缩略图
     Enable: 启用缩略图保存
@@ -2974,6 +2975,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同时运行的 yt-dlp 任务数上限。
     Bandwidth Limit: 限制队列的总传输速率，此限制会在并发任务之间分配。输入 0 表示不限制。
+    Remove Listened Episodes: 当 RSS 或播客单集计为已观看时（达到已观看阈值或将其标记为已观看），删除其下载。正在播放的单集会在你离开后删除。其他下载会保留。
+    Remove Listened Episodes To Trash: 当 RSS 或播客单集计为已观看时（达到已观看阈值或将其标记为已观看），将其下载移到回收站。正在播放的单集会在你离开后移动。其他下载会保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可以使用系统中安装的 yt-dlp，也可以下载并管理自己的 yt-dlp 副本，该副本存储在用户数据目录中。
     yt-dlp Channel: 选择 OpenTubeX 下载并管理的 yt-dlp 发布渠道。建议大多数用户选择 Stable。
@@ -3290,6 +3293,7 @@ Downloads:
   Waiting for Unmetered Network: "正在等待不按流量计费的网络"
   Waiting for Charging: "正在等待充电器"
   Remove File Failed: 无法删除已下载的文件。
+  Removed Listened Episode: 已在收听后移除“{title}”的下载
 Channels:
   Load More Channels: "加载更多频道"
   Activity: 活动

@@ -1,6 +1,6 @@
 /* Material 3 rich tooltip: a tonal surface at elevation level 2 that only
    shows information, so the pointer passes through it. */
-.videoSummaryPopover {
+.cardHoverPopover {
   position: fixed;
   inset: auto;
   box-sizing: border-box;
@@ -39,7 +39,7 @@
 
 /* WebViews before Chrome 114 drop a whole rule that names :popover-open, even
    inside :is(), so the popover polyfill's class gets a rule of its own. */
-.videoSummaryPopover:popover-open {
+.cardHoverPopover:popover-open {
   opacity: 1;
   transform: none;
   transition:
@@ -49,21 +49,21 @@
     overlay var(--motion-fast-effects) allow-discrete;
 }
 
-.videoSummaryPopover.\:popover-open {
+.cardHoverPopover.\:popover-open {
   opacity: 1;
   transform: none;
 }
 
-.videoSummaryPopover[data-placement='left'] {
+.cardHoverPopover[data-placement='left'] {
   transform-origin: right top;
 }
 
-.videoSummaryPopover[data-placement='above'] {
+.cardHoverPopover[data-placement='above'] {
   transform-origin: left bottom;
 }
 
 @starting-style {
-  .videoSummaryPopover:popover-open {
+  .cardHoverPopover:popover-open {
     opacity: 0;
     transform: scale(0.9);
   }
@@ -86,4 +86,15 @@
   color: var(--secondary-text-color);
   font-size: 12px;
   line-height: 16px;
+}
+
+/* Long show notes end after a few paragraphs, which keeps the box on screen. */
+.popoverText {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 24;
+  line-clamp: 24;
+  white-space: pre-line;
 }
