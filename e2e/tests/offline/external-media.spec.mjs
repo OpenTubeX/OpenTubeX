@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import path from 'node:path'
 
 import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test } from '../../helpers/app.mjs'
-import { activeTab, openMockedVideo, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
+import { activeTab, openMockedVideo, playWhenLoaded, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -4395,6 +4395,9 @@ test.describe('with a playlist that lists an episode twice', () => {
       await video().evaluate(element => { element.currentTime = element.duration - 0.1 })
     }
 
+    // Media that loaded before its tab showed stays paused, like on the watch page
+    await expect(video()).toHaveCount(1)
+    await playWhenLoaded(video())
     // The second entry of the same episode plays it again.
     await playToTheEnd()
     await expect.poll(playItemId).toBe('item-again')
