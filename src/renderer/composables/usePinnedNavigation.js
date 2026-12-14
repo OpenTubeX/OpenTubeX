@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import store from '../store/index'
 
 import { youtubeImageUrlToInvidious } from '../helpers/api/invidious-image-url'
-import { getVideoThumbnailUrl } from '../helpers/utils'
+import { getSavedVideoThumbnailUrl } from '../helpers/utils'
 import { isPlatformEnabled } from '../helpers/platformEnabled'
 import { getPlatformChannelRoute } from '../../platforms/routes'
 
@@ -35,14 +35,16 @@ export function usePinnedNavigation() {
     return pinnedIds.map(id => playlists.get(id)).filter(playlist => playlist != null)
   })
 
-  /** @param {{ customThumbnail?: string, videos: { videoId: string }[] }} playlist */
+  /** @param {{ customThumbnail?: string, videos: { videoId: string, thumbnail?: string }[] }} playlist */
   function pinnedPlaylistThumbnail(playlist) {
     const thumbnailPreference = store.getters.getThumbnailPreference
     if (thumbnailPreference === 'hidden') return null
     if (playlist.customThumbnail) return playlist.customThumbnail
-    const videoId = playlist.videos[0]?.videoId
-    if (videoId == null) return null
-    return getVideoThumbnailUrl(videoId, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference)
+    const video = playlist.videos[0]
+    if (video?.videoId == null) return null
+    // Media from other sites keeps the thumbnail saved with it, so its address
+    // doesn't go to YouTube or Invidious.
+    return getSavedVideoThumbnailUrl(video, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference)
   }
 
   return { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail }
