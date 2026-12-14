@@ -27,6 +27,19 @@ test('keeps external playback metadata when no storyboard is available', () => {
   assert.deepEqual(parseYtDlpPlaybackInfo(`${JSON.stringify(info)}\n`), info)
 })
 
+test('uses the media itself as its format when the extractor lists no formats', () => {
+  const singleFormat = { format_id: 'mp3', url: 'https://example.com/episode.mp3', protocol: 'https', ext: 'mp3', vcodec: null, acodec: 'mp3' }
+
+  const single = parseYtDlpPlaybackInfo(`${JSON.stringify({ title: 'Episode', formats: [], single_format: singleFormat })}\n`)
+  assert.deepEqual(single, { title: 'Episode', formats: [singleFormat] })
+
+  // A merged selection has no URL of its own, and listed formats take precedence.
+  const merged = { format_id: '1+2', url: null, protocol: 'https+https' }
+  assert.deepEqual(parseYtDlpPlaybackInfo(`${JSON.stringify({ title: 'Video', formats: [], single_format: merged })}\n`).formats, [])
+  const listed = [{ format_id: '1', url: 'https://example.com/1.mp4' }]
+  assert.deepEqual(parseYtDlpPlaybackInfo(`${JSON.stringify({ title: 'Video', formats: listed, single_format: singleFormat })}\n`).formats, listed)
+})
+
 test('rejects partial playback metadata after a yt-dlp request timeout', () => {
   const partial = { title: 'Video', formats: [{ protocol: 'https', height: 360 }] }
   const stderr = 'WARNING: [youtube] abc123: Unable to download web client API page: The read operation timed out'

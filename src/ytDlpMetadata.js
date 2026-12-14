@@ -86,6 +86,9 @@ function playbackInfoOutputTemplate(formatFields, external = false, storyboardFi
     ',"requested_subtitles":%(requested_subtitles|null)j',
     ...(external ? [EXTERNAL_INFO_FIELDS] : []),
   `,"formats":%(formats.:.{${formatFields}})j`,
+  // yt-dlp lists formats only when the extractor returns several. A single
+  // media file, such as a Spreaker episode, is its own format.
+  ...(external ? [`,"single_format":%(.{${formatFields}})j`] : []),
   // Project the selected storyboard only, avoiding the much larger media
   // fragment arrays that can occur in the full formats list.
   `,"storyboard":%(.{${storyboardFields}})j}`
@@ -112,6 +115,11 @@ export function parseYtDlpPlaybackInfo(stdout, stderr = '') {
   const timeoutWarnings = stderr.match(/^WARNING:.*(?:timed?\s*out|time-?out).*$/gmi) ?? []
   if (timeoutWarnings.some(warning => !/\bRetrying \(\d+\/\d+\)/i.test(warning))) {
     media.incomplete = true
+  }
+  const singleFormat = media.single_format
+  delete media.single_format
+  if ((!Array.isArray(media.formats) || media.formats.length === 0) && typeof singleFormat?.url === 'string') {
+    media.formats = [singleFormat]
   }
   const noFormatsReason = getNoFormatsReason(stderr)
   if (noFormatsReason) media.noFormatsReason = noFormatsReason
