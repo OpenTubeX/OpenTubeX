@@ -665,7 +665,7 @@ import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, markRssFeedItemsAsSeen, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -1723,7 +1723,8 @@ function markMediaNotificationsRead() {
   if (isIncognitoTab.value || !source.value) return
   const login = source.value.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
   if (login) markTwitchLiveNotificationsRead(login)
-  else if (mediaUrl.value) markFeedItemNotificationsRead([mediaUrl.value])
+  // An RSS item can link to a live stream too
+  if (mediaUrl.value) markFeedItemNotificationsRead([mediaUrl.value])
 }
 
 // Opening the stream shows it, even before it plays.
@@ -1735,7 +1736,9 @@ watch(mediaUrl, (url) => {
   if (!url || isIncognitoTab.value) return
   Promise.resolve(rssFeedCacheLoaded).then(() => {
     if (mediaUrl.value !== url || isIncognitoTab.value) return
-    const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === url)
+    // Feeds save their addresses normalized, while typed and shared links keep their spelling
+    const href = normalizeHttpUrl(url)
+    const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
     if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
   }, error => console.error('Failed to read the RSS feed items', error))
 }, { immediate: true })

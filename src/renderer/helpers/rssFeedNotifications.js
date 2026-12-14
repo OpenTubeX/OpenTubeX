@@ -35,7 +35,8 @@ async function takeUnannounced(announcements) {
   const take = () => {
     const announced = readAnnouncedRssFeedItems()
     const known = new Set(announced.map(({ key }) => key))
-    const fresh = announcements.filter(({ key }) => !known.has(key))
+    // A feed can list an item twice
+    const fresh = announcements.filter(({ key }) => !known.has(key) && known.add(key))
     if (fresh.length > 0) {
       // A larger batch stays whole, as another window may take the same one
       localStorage.setItem(ANNOUNCED_RSS_FEED_ITEMS_KEY, JSON.stringify([
