@@ -84,6 +84,28 @@ export function isVisionOsStreamUrl(url) {
 }
 
 /**
+ * The YouTube experiment (`fexp`) whose direct streams googlevideo refuses with
+ * HTTP 403 past about their first minute, as they lack a PO token. YouTube
+ * assigns it per visitor data, so another visitor usually gets streams without
+ * it. Their HLS manifest plays in full.
+ */
+const STREAMS_TOKEN_EXPERIMENT = '52227522'
+
+/** Why a response in that experiment cannot provide the streams */
+export const STREAMS_TOKEN_EXPERIMENT_REASON = 'streams that stop after about a minute without a PO token'
+
+/**
+ * @param {any} format an adaptive format of a /player response
+ */
+function isInStreamsTokenExperiment(format) {
+  try {
+    return new URL(format.url).searchParams.get('fexp')?.split(',').includes(STREAMS_TOKEN_EXPERIMENT) ?? false
+  } catch {
+    return false
+  }
+}
+
+/**
  * Returns why a visionOS /player response cannot provide a video's streams.
  * @param {any} playerResponse the raw /player response
  * @param {string} videoId
@@ -102,5 +124,6 @@ export function getVisionOsStreamsFallbackReason(playerResponse, videoId) {
   if (!Array.isArray(formats) || formats.length === 0) return 'no adaptive formats'
   if (formats.some(format => typeof format.url !== 'string')) return 'formats without a direct URL'
   if (formats.some(format => format.drmFamilies)) return 'DRM protected formats'
+  if (formats.some(isInStreamsTokenExperiment)) return STREAMS_TOKEN_EXPERIMENT_REASON
   return null
 }

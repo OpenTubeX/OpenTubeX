@@ -15,7 +15,8 @@ import { applySource } from '../../src/renderer/helpers/player/playbackSource.js
 const playable = {
   playabilityStatus: { status: 'OK' },
   videoDetails: { videoId: 'testVideo01' },
-  streamingData: { adaptiveFormats: [{ itag: 137, url: 'https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS' }] },
+  // The control group of the experiment below plays in full
+  streamingData: { adaptiveFormats: [{ itag: 137, url: 'https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS&fexp=51565115%2C52227521' }] },
 }
 
 test('a playable visionOS response provides the streams', () => {
@@ -31,6 +32,7 @@ for (const [name, response, videoId = 'testVideo01'] of [
   ['formats that need deciphering', { ...playable, streamingData: { adaptiveFormats: [{ itag: 137, signatureCipher: 's=a&url=b' }] } }],
   ['DRM protected formats', { ...playable, streamingData: { adaptiveFormats: [{ ...playable.streamingData.adaptiveFormats[0], drmFamilies: ['WIDEVINE'] }] } }],
   ['missing formats', { ...playable, streamingData: {} }],
+  ['streams that googlevideo stops after a minute without a PO token', { ...playable, streamingData: { adaptiveFormats: [{ itag: 137, url: 'https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS&fexp=51565115%2C52227522' }] } }],
 ]) {
   test(`${name} keeps the WEB streams`, () => {
     assert.equal(typeof getVisionOsStreamsFallbackReason(response, videoId), 'string')
