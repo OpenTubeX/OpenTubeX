@@ -102,12 +102,21 @@ test('reads Atom summaries by their type', () => {
     <link href="https://atom.example.test/xhtml"/>
     <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>XHTML</p><p>content</p></div></content>
   </entry>
+  <entry>
+    <id>binary</id>
+    <title>Binary content</title>
+    <link href="https://atom.example.test/binary"/>
+    <content type="application/octet-stream">AAEC</content>
+    <summary>Summary of the media</summary>
+  </entry>
 </feed>`, 'https://atom.example.test/feed.atom')
 
   assert.deepEqual(Object.fromEntries(items.map(item => [item.id, item.description])), {
     text: 'Plain <b>text</b> stays as written',
     html: 'Full content',
     xhtml: 'XHTML\ncontent',
+    // Atom encodes content of other types with Base64
+    binary: 'Summary of the media',
   })
 })
 
