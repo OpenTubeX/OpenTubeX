@@ -3993,6 +3993,49 @@ test('plays both streams when an external clip has separate audio and codec-free
   expect([null, 'AbortError']).toContain(await video.evaluate(element => element.playResult))
 })
 
+test.describe('with a playlist that removes watched entries', () => {
+  const MEDIA_URL = 'https://clips.example.test/clip'
+  test.use({
+    seed: {
+      playlists: [{
+        _id: 'watch-later',
+        playlistName: 'Watch later',
+        protected: false,
+        removeWatchedVideos: true,
+        removeWatchedVideosThreshold: 50,
+        videos: [{ videoId: MEDIA_URL, title: 'Clip', author: 'Example', authorId: '', lengthSeconds: 0, published: 1, timeAdded: 1, playlistItemId: 'item-1', type: 'video' }],
+      }],
+    },
+  })
+
+  test('the media page keeps an entry until the longer soundtrack\'s length is known', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    let releaseAudio
+    const audioReady = new Promise(resolve => { releaseAudio = resolve })
+    await prepareCompanionAudioYtDlp(app, page, () => audioReady)
+    const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'watch-later', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), MEDIA_URL)
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    const video = page.locator(`${activeTab} .videoPlayer video`)
+    const audio = page.locator(`${activeTab} .externalMediaCompanionAudio`)
+    await expect.poll(() => video.evaluate(element => element.readyState).catch(() => 0)).toBeGreaterThanOrEqual(2)
+    // Past half of the shorter video, which is only a small part of the soundtrack.
+    await video.evaluate(element => { element.currentTime = element.duration * 0.55 })
+    await video.evaluate(element => new Promise(resolve => {
+      const onUpdate = () => {
+        if (element.paused || element.currentTime <= element.duration * 0.55) return
+        element.removeEventListener('timeupdate', onUpdate)
+        element.pause()
+        resolve()
+      }
+      element.addEventListener('timeupdate', onUpdate)
+      element.play()
+    }))
+    expect(await audio.evaluate(element => Number.isFinite(element.duration))).toBe(false)
+    expect(await page.evaluate(() => window.$store.getters.getPlaylist('watch-later').videos.map(video => video.playlistItemId))).toEqual(['item-1'])
+    releaseAudio()
+  })
+})
+
 test('uses companion audio only for a selected video-only legacy format', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
 
