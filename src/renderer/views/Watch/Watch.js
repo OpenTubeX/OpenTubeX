@@ -2129,7 +2129,7 @@ export default defineComponent({
     window.addEventListener('resize', this.updateShortsViewportHeight)
     window.addEventListener('resize', this.updateTheatreLayoutAvailability)
     document.addEventListener('visibilitychange', this.handleAppVisibilityChange)
-    if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+    if (process.env.IS_ANDROID) {
       // Recents keeps the app visible until a swipe there ends it.
       window.addEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
     }
@@ -5145,7 +5145,7 @@ export default defineComponent({
           this.videoChapters = chapters
           this.videoChaptersKind = 'chapters'
 
-          if (isYattee && !metadataOnly && process.env.IS_CAPACITOR && !process.env.IS_IOS && !isYatteeServerPlayableOnAndroid(this.apiServerUrl)) {
+          if (isYattee && !metadataOnly && process.env.IS_ANDROID && !isYatteeServerPlayableOnAndroid(this.apiServerUrl)) {
             throw new Error(this.t('Yattee Server.Errors.HTTPS required'))
           }
 
@@ -5818,7 +5818,7 @@ export default defineComponent({
 
       // Restoring or reloading the tab later resumes from the history instead.
       // Until then, reloading the player keeps starting at the timestamp.
-      if ((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && this.timestamp !== null) {
+      if (process.env.IS_NATIVE && this.timestamp !== null) {
         this.consumeTimestamp()
       }
     },

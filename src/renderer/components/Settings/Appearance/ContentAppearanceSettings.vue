@@ -289,7 +289,7 @@ const THUMBNAIL_PREVIEW_MODE_VALUES = Object.keys(THUMBNAIL_PREVIEW_LABELS)
 const thumbnailPreviewModeNames = computed(() => Object.values(THUMBNAIL_PREVIEW_LABELS).map(key => t(key)))
 
 // Only Android reports metered networks, elsewhere the switch toggles Always.
-const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_ANDROID
 
 const THUMBNAIL_DATA_SAVER_MODE_VALUES = ['off', 'metered', 'always']
 const thumbnailDataSaverModeNames = computed(() => [

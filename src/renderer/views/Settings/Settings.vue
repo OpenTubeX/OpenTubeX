@@ -1227,7 +1227,7 @@ onUpdated(() => {
 let removeAndroidBackView = null
 onMounted(() => {
   handleMounted()
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && settingsWindowRef.value) {
+  if (process.env.IS_ANDROID && settingsWindowRef.value) {
     removeAndroidBackView = registerAndroidBackView(settingsWindowRef.value, options => createAndroidBackSlidePreview({
       ...options,
       getTarget: getAndroidBackTarget

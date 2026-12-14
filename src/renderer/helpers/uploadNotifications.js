@@ -4,7 +4,7 @@ import { configureAndroidUploadNotifications, observeAndroidUploads } from './an
 import { collectNotificationHistory } from './notificationHistory'
 
 /** The desktop main process or the Android background worker shows the notifications. */
-export const supportsUploadNotifications = !!(process.env.IS_ELECTRON || (process.env.IS_CAPACITOR && !process.env.IS_IOS))
+export const supportsUploadNotifications = !!(process.env.IS_ELECTRON || process.env.IS_ANDROID)
 /** @type {ReturnType<typeof import('../../newUploadNotifications').createUploadNotificationConfiguration> | null} */
 let configuration = null
 

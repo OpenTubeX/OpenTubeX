@@ -35,6 +35,8 @@ const config = createRendererConfig({
     'process.env.IS_ELECTRON': true,
     'process.env.IS_CAPACITOR': false,
     'process.env.IS_IOS': false,
+    'process.env.IS_ANDROID': false,
+    'process.env.IS_NATIVE': true,
     'process.env.APP_URL_SCHEME': JSON.stringify('opentubex'),
     'process.env.SUPPORTS_LOCAL_API': true,
     'process.env.IS_SELF_HOSTED': false,

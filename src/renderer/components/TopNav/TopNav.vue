@@ -339,7 +339,7 @@ const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
 ).APP.GENERAL)
 const router = useRouter()
 const route = useRoute()
-const usesLogicalTabs = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
+const usesLogicalTabs = process.env.IS_NATIVE
 const navigation = usesLogicalTabs ? getTabNavigationService() : null
 
 const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')

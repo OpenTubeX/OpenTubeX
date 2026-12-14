@@ -11,5 +11,5 @@ import AppLockSettings from './AppLockSettings.vue'
 import PasswordSettings from './PasswordSettings.vue'
 import PrivacySettings from './PrivacySettings.vue'
 
-const IS_ANDROID = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const IS_ANDROID = process.env.IS_ANDROID
 </script>

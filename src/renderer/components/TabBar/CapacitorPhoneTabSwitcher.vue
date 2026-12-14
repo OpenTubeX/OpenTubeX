@@ -662,7 +662,7 @@ const searchInputRef = useTemplateRef('searchInputRef')
 const searchOpen = ref(false)
 const searchQuery = ref('')
 
-if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+if (process.env.IS_ANDROID) {
   // Back from tab history slides it off toward the open tabs, which come in behind it.
   watch(dialogRef, (dialog, _previous, onCleanup) => {
     if (!dialog) return

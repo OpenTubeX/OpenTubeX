@@ -494,7 +494,7 @@ const ASYNC_TAB_COMPONENTS = {
 }
 
 const isElectron = process.env.IS_ELECTRON
-const usesLogicalTabs = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
+const usesLogicalTabs = process.env.IS_NATIVE
 const openMobileContextActions = inject('openMobileContextActions')
 const FEED_TAB_SELECTOR = '[data-subscription-feed-tab], [data-new-feed-tab], [data-rss-feeds-tab], [data-new-feed-rss-tab], ' +
   '[data-platforms-tab], [data-new-feed-platforms-tab]'

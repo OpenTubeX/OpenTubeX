@@ -1,11 +1,11 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 import { isAppHidden } from './appVisibility.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
 
 // Android freezes a hidden app. While a hold is active, the native side keeps
 // the app and its WebView running so a sync or RSS refresh can finish out of view.
-const BackgroundSync = process.env.IS_CAPACITOR && !process.env.IS_IOS
-  ? registerPlugin('BackgroundSync')
+const BackgroundSync = process.env.IS_ANDROID
+  ? registerPluginOnce('BackgroundSync')
   : null
 
 /** @typedef {'sync' | 'commentReplies' | 'twitchLive'} PeriodicBackgroundTask */

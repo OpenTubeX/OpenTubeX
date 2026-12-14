@@ -5,7 +5,7 @@ import path from 'node:path'
 
 import { IpcChannels } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
-import { handleTrusted, onTrusted, sendToAppWindows } from './ipc'
+import { handleTrusted, sendToAppWindows } from './ipc'
 import { settingSyncMessage, writeSynced } from './datastoreSync'
 import { writeNewFile } from './writeNewFile'
 
@@ -49,10 +49,10 @@ export async function chooseImageFolder(webContents, currentPath, settingId = 's
 
 /** Lets windows pick the screenshot folder and save screenshots into it. */
 export function setupScreenshotFolderIpc() {
-  onTrusted(IpcChannels.CHOOSE_DEFAULT_FOLDER, async (event) => {
+  handleTrusted(IpcChannels.CHOOSE_DEFAULT_FOLDER, async (event) => {
     const currentPath = (await baseHandlers.settings._findOne('screenshotFolderPath'))?.value
 
-    await chooseImageFolder(event.sender, currentPath)
+    return await chooseImageFolder(event.sender, currentPath)
   })
 
   handleTrusted(IpcChannels.WRITE_TO_DEFAULT_FOLDER, async (event, filename, arrayBuffer) => {

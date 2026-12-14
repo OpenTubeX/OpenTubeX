@@ -1,9 +1,9 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { createSubscriptionRefreshStartController } from './androidSubscriptionRefreshStart.js'
 
-const SubscriptionRefresh = process.env.IS_CAPACITOR && !process.env.IS_IOS
-  ? registerPlugin('SubscriptionRefresh')
+const SubscriptionRefresh = process.env.IS_ANDROID
+  ? registerPluginOnce('SubscriptionRefresh')
   : null
 
 const startController = createSubscriptionRefreshStartController()

@@ -214,7 +214,7 @@ export function sortSearchHistoryByLastUpdatedAt(historyItems) {
  * @returns {string}
  */
 export function getSearchFilterTabId(presentedTabId) {
-  return (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) ? (presentedTabId ?? 'web') : 'web'
+  return process.env.IS_NATIVE ? (presentedTabId ?? 'web') : 'web'
 }
 
 /**

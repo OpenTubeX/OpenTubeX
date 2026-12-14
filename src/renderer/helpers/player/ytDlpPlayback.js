@@ -515,7 +515,7 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
  * @returns {Promise<string | null>}
  */
 async function registerTwitchVod(playlist) {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return null
+  if (!process.env.IS_ANDROID) return null
   const registration = await ytDlp.ytDlpRegisterTwitchVod(playlist.split('\n').filter(line => line.startsWith('https://')))
   return registration.id
 }

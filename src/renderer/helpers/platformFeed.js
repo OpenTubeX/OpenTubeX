@@ -62,7 +62,7 @@ const LIVE_CHECK_INTERVAL_MS = 3 * 60_000
  */
 const CHANNEL_CONCURRENCY = 4
 const PLATFORM_CONCURRENCY = 12
-const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const isAndroid = process.env.IS_ANDROID
 
 /**
  * @param {string} key

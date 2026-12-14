@@ -1,4 +1,5 @@
-import { Capacitor, registerPlugin } from '@capacitor/core'
+import { Capacitor } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 import { nextTick } from 'vue'
 import store from '../store/index'
 import { getCapacitorTabService } from '../tabs/CapacitorTabService'
@@ -6,7 +7,7 @@ import { tabLifecycleService } from '../tabs/TabLifecycleService'
 import { tabRuntimeRegistry } from '../tabs/TabRuntimeRegistry'
 import { resolveColorProperty } from './colors'
 
-const PullToRefresh = registerPlugin('PullToRefresh')
+const PullToRefresh = registerPluginOnce('PullToRefresh')
 const EXCLUDED_TARGETS = '[data-playlist-drag-item] .grabBar, [data-playlist-drag-item] .videoIndexArea, button, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="dialog"], dialog[open], [role="menu"], video, audio, .shaka-video-container'
 const EXCLUDED_ROUTES = new Set(['stats'])
 

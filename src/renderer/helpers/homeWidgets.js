@@ -1,11 +1,11 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 
 import { createContinueWatchingWidgetVideos, createDownloadWidgetItems, createWatchTimeWidgetDays, isYouTubeThumbnailUrl } from './homeWidgetData'
 import { limitWatchSecondsByDate } from './sync-watch-stats'
 import { getMediumVideoThumbnailUrl } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
 
-const HomeWidgets = process.env.IS_CAPACITOR ? registerPlugin('HomeWidgets') : null
+const HomeWidgets = process.env.IS_CAPACITOR ? registerPluginOnce('HomeWidgets') : null
 
 /**
  * Keeps the native widget caches in sync with Continue watching, downloads and

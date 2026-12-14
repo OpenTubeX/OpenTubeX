@@ -460,7 +460,7 @@ const repairOptions = ref([])
 
 const repairUseCookies = computed(() => repairCookiesConfigured.value && repairOptions.value.includes('cookies'))
 const showRepairCookieHint = computed(() => {
-  if (!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) || repairUseCookies.value) return false
+  if (!process.env.IS_NATIVE || repairUseCookies.value) return false
   let count = 0
   for (const record of rawHistory.value.records) {
     if (needsHistoryRepair(record) && ++count > 500) return true

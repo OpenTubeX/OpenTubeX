@@ -11,14 +11,13 @@ import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCre
 import { appFetch } from './rssHub'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
-import { chooseAndroidDirectory } from './androidStorage'
 import { isLiteBuild } from './ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
 import { removeDownloadNotifications } from './notificationHistory'
-import { registerPluginOnce as registerPlugin } from './capacitorPlugins'
+import { registerPluginOnce } from './capacitorPlugins'
 import { isVideoId } from '../../sharedUtils'
 
-const native = process.env.IS_CAPACITOR ? registerPlugin('YtDlp') : null
+const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
 
 function configuration() {
   const rules = {}
@@ -150,12 +149,6 @@ const capacitor = {
   ytDlpRemoveDownload: id => native.remove({ id }).then(result => result.ok),
   handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
   handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),
-  // Saves the folder like the desktop picker, which writes it in the main process.
-  async ytDlpChooseDownloadFolder() {
-    const path = await chooseAndroidDirectory()
-    if (path) await store.dispatch('updateYtDlpDownloadFolderPath', path)
-    return path
-  },
   async ytDlpChooseCookies() {
     const { path } = await native.chooseCookies()
     if (path) await store.dispatch('updateYtDlpPlaybackCookiesPath', path)

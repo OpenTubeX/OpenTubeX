@@ -501,7 +501,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       if (process.env.IS_ELECTRON) {
         state = await window.ftElectron.subscriptionAutoRefresh.isInProgress()
         if (holdsSubscriptionRefreshLock()) return
-      } else if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+      } else if (process.env.IS_ANDROID) {
         state = await getAndroidSubscriptionRefreshState()
         if (version !== androidSubscriptionRefreshStateVersion) return
         // This renderer already publishes its own start/progress/finish events.
@@ -559,7 +559,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       applySubscriptionAutoRefreshState(state)
     } catch {
       // Live start/finish events still keep the common path synchronized.
-      if (process.env.IS_CAPACITOR && !process.env.IS_IOS && version === androidSubscriptionRefreshStateVersion && !isAppHidden()) {
+      if (process.env.IS_ANDROID && version === androidSubscriptionRefreshStateVersion && !isAppHidden()) {
         androidSubscriptionRefreshStateTimer = setTimeout(synchronizeSubscriptionRefreshInProgress, 1000)
       }
     }
@@ -823,7 +823,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       // A reopened Android renderer has no local refresh promise to reschedule the
       // cancelled feed. Other overdue feeds wait in the queue or for the refresh lock,
       // and would start as soon as this one stops, as if the cancellation had failed.
-      const cancelsFeed = feed === tab && process.env.IS_CAPACITOR && !process.env.IS_IOS
+      const cancelsFeed = feed === tab && process.env.IS_ANDROID
       if (!cancelsFeed && (storedTimestamp === null || storedTimestamp > now)) continue
       const timestamp = !isSubscriptionTabAutoRefreshEnabled(feed)
         ? null
@@ -1260,7 +1260,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
 
     if (!process.env.IS_ELECTRON && event.key === SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY) {
-      if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+      if (process.env.IS_ANDROID) {
         synchronizeSubscriptionRefreshInProgress()
         return
       }

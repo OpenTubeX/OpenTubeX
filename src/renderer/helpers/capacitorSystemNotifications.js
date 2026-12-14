@@ -85,7 +85,7 @@ function getAndroidNotification({ kind, path, query }) {
  * @param {import('../../notificationHistory').NotificationDismissals} dismissals
  */
 export function suppressDismissedAndroidNotifications({ readThrough, clearedThrough, dismissals }) {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return
+  if (!process.env.IS_ANDROID) return
   const dismissed = dismissals.flatMap(({ key }) => {
     const target = parseNotificationKey(key)
     return (target && getAndroidNotification(target)) ?? []
