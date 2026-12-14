@@ -641,10 +641,12 @@ Settings:
     Blur Thumbnails: Niwlio mân-luniau
     Navigation:
       Always Show Navigation Bar: Dangos y bar llywio bob amser pan fydd ar y gwaelod
+      Hide Navigation Bar On Scroll: "Cuddio'r bar llywio gwaelod wrth sgrolio i lawr"
       Navigation Bar Labels: Labeli'r bar llywio pan fydd ar y gwaelod
       All Labels: Dangos y cyfan
       Current Page Label: Y dudalen gyfredol yn unig
       No Labels: Cuddio (bar cryno)
+      Floating Navigation Bar: Bar llywio gwaelod arnofiol
       Show Active Subscriptions: Dangos tanysgrifiadau gweithredol yn y bar ochr
       Navigation: Llywio
       Customize Navigation: Addasu'r llywio

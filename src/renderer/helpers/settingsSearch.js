@@ -117,7 +117,7 @@ function isDependentSettingShown(key, getters) {
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.
  * @param {object} options
- * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string}>>}
+ * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string}>>}
  */
 export function createSettingsSearchIndex(options) {
   const {
@@ -158,6 +158,7 @@ export function createSettingsSearchIndex(options) {
           ...(source.tab === undefined ? {} : { tab: source.tab }),
           ...(source.subpage === undefined ? {} : { subpage: source.subpage }),
           ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),
+          ...(source.subpagePreviewModes?.[path[0]] === undefined ? {} : { subpagePreviewMode: source.subpagePreviewModes[path[0]] }),
           ...(settingKeys.has(label) ? { settingKey: settingKeys.get(label) } : {})
         }))
       }),
@@ -277,6 +278,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     usingElectron,
     isCapacitor = false,
     phoneLayout = false,
+    capacitorTabletLayout = false,
     isIos = false,
     supportsLocalApi,
     isLinuxWayland,
@@ -383,6 +385,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
 
   if (sectionType === 'general' && group === 'Yattee Server') {
     return store.getters.getBackendPreference === 'yattee'
+  }
+
+  // Like NavigationCustomizer, only the phone layout offers the history buttons.
+  if (sectionType === 'navigation' && group === 'Phone History Buttons') {
+    return isCapacitor && !capacitorTabletLayout && !store.getters.getTvLayout
   }
 
   if (sectionType === 'general') {
@@ -836,5 +843,12 @@ export function findSettingsSearchTarget(index, labels, settingKey) {
       return { section, match: settingKey ? { ...match, settingKey } : match }
     }
   }
-  return null
+  // A label that names the stored value rather than the control, such as
+  // sync's label for an inverted switch, still finds the control by its setting.
+  const targets = settingKey
+    ? [...index].flatMap(([section, matches]) =>
+        matches.filter(match => match.settingKey === settingKey).map(match => ({ section, match }))
+      )
+    : []
+  return targets.length === 1 ? targets[0] : null
 }

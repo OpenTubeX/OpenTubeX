@@ -9,6 +9,7 @@
       isSideNavOpen: isSideNavOpen,
       hideLabelsSideBar: hideLabelsSideBar && !isSideNavOpen,
       compactNavigation: compactNavigationLabels,
+      floatingNavigation: floatingNavigation,
       capacitorTabs: isCapacitor,
       capacitorPhoneLayout: isCapacitor && !capacitorTabletLayout && !tvLayout,
       capacitorTabletLayout: capacitorTabletLayout && !tvLayout,
@@ -482,6 +483,7 @@ const isSideNavOpen = computed(() => store.getters.getIsSideNavOpen)
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
 const compactNavigationLabels = computed(() => store.getters.getNavigationBarLabels === 'none')
+const floatingNavigation = computed(() => store.getters.getFloatingNavigationBar)
 
 const tabBarPosition = computed(() => isElectron
   ? normalizeTabBarPosition(store.getters.getTabBarPosition)
@@ -1615,6 +1617,7 @@ const {
   showTutorial,
   isAnyPromptOpen,
   phoneLayout,
+  capacitorTabletLayout,
   hardwareKeyboardAttached,
   openSettingsSection,
   openSettingsSearchResult,

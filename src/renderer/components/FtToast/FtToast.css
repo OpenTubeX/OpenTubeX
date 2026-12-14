@@ -896,7 +896,7 @@
 
 @media (width <= 680px) {
   :root body {
-    --connection-navigation-inset: var(--mobile-nav-content-height, 60px);
+    --connection-navigation-inset: calc(var(--mobile-nav-content-height, 60px) + var(--mobile-nav-float-gap, 0px));
     --mobile-toast-inset: calc(var(--connection-navigation-inset) - 17px);
   }
 

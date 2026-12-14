@@ -765,10 +765,12 @@ Settings:
     General Settings: Allgemein
     Navigation:
       Always Show Navigation Bar: Navigationsleiste immer anzeigen, wenn sie unten ist
+      Hide Navigation Bar On Scroll: Untere Navigationsleiste beim Herunterscrollen ausblenden
       Navigation Bar Labels: Beschriftungen der unteren Navigationsleiste
       All Labels: Alle anzeigen
       Current Page Label: Nur aktuelle Seite
       No Labels: Ausblenden (kompakte Leiste)
+      Floating Navigation Bar: Schwebende untere Navigationsleiste
       Phone History Buttons:
         Phone History Buttons: Zurück- und Vorwärtspfeile
         Hidden: Ausgeblendet

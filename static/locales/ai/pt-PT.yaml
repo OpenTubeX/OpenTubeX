@@ -595,10 +595,12 @@ Settings:
     Blur Thumbnails: Desfocar miniaturas
     Navigation:
       Always Show Navigation Bar: Mostrar sempre a barra de navegação quando está na parte inferior
+      Hide Navigation Bar On Scroll: Ocultar a barra de navegação inferior ao deslocar para baixo
       Navigation Bar Labels: Etiquetas da barra de navegação quando está na parte inferior
       All Labels: Mostrar todas
       Current Page Label: Apenas a página atual
       No Labels: Ocultar (barra compacta)
+      Floating Navigation Bar: Barra de navegação inferior flutuante
       Show Active Subscriptions: Mostrar subscrições ativas na barra lateral
       Navigation: Navegação
       Customize Navigation: Personalizar navegação

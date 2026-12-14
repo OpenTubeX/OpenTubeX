@@ -324,6 +324,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     uiDensity: 'default',
     alwaysShowNavigationBar: false,
     navigationBarLabels: 'all',
+    floatingNavigationBar: false,
     phoneHistoryButtons: 'none',
     hideChapters: false,
     hidePopularityGraph: false,

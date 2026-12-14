@@ -570,10 +570,12 @@ Settings:
     Blur Thumbnails: Hägusta pisipildid
     Navigation:
       Always Show Navigation Bar: Kuva navigeerimisriba alati, kui see on allosas
+      Hide Navigation Bar On Scroll: Peida alumine navigeerimisriba allapoole kerimisel
       Navigation Bar Labels: Navigeerimisriba sildid, kui see on allosas
       All Labels: Kuva kõik
       Current Page Label: Ainult praegune leht
       No Labels: Peida (kompaktne riba)
+      Floating Navigation Bar: Hõljuv alumine navigeerimisriba
       Show Active Subscriptions: Näita aktiivseid tellimusi külgribal
       Navigation: Navigeerimine
       Customize Navigation: Kohanda navigeerimist

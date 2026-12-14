@@ -689,10 +689,12 @@ Settings:
     Blur Thumbnails: Nebuligi bildetojn
     Navigation:
       Always Show Navigation Bar: Ĉiam montri la navigobreton kiam ĝi estas malsupre
+      Hide Navigation Bar On Scroll: Kaŝi la malsupran navigadan breton dum rulumado malsupren
       Navigation Bar Labels: Etikedoj de la navigobreto kiam ĝi estas malsupre
       All Labels: Montri ĉiujn
       Current Page Label: Nur la nuna paĝo
       No Labels: Kaŝi (kompakta breto)
+      Floating Navigation Bar: Ŝvebanta malsupra navigada breto
       Show Active Subscriptions: Montri aktivajn abonojn en la flankobreto
       Navigation: Navigado
       Customize Navigation: Personecigi navigadon

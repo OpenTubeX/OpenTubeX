@@ -642,10 +642,12 @@ Settings:
     Blur Thumbnails: Zamuti minijature
     Navigation:
       Always Show Navigation Bar: Uvijek prikaži navigacijsku traku kada je na dnu
+      Hide Navigation Bar On Scroll: Sakrij donju navigacijsku traku pri pomicanju prema dolje
       Navigation Bar Labels: Oznake navigacijske trake kada je na dnu
       All Labels: Prikaži sve
       Current Page Label: Samo trenutačna stranica
       No Labels: Sakrij (kompaktna traka)
+      Floating Navigation Bar: Plutajuća donja navigacijska traka
       Show Active Subscriptions: Prikaži aktivne pretplate u bočnoj traci
       Navigation: Navigacija
       Customize Navigation: Prilagodi navigaciju

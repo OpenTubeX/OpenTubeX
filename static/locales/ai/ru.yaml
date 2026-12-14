@@ -597,10 +597,12 @@ Settings:
     Blur Thumbnails: Размывать миниатюры
     Navigation:
       Always Show Navigation Bar: Всегда показывать панель навигации, когда она внизу
+      Hide Navigation Bar On Scroll: Скрывать нижнюю панель навигации при прокрутке вниз
       Navigation Bar Labels: Подписи панели навигации, когда она внизу
       All Labels: Показывать все
       Current Page Label: Только текущая страница
       No Labels: Скрывать (компактная панель)
+      Floating Navigation Bar: Плавающая нижняя панель навигации
       Show Active Subscriptions: Показывать активные подписки в боковой панели
       Navigation: Навигация
       Customize Navigation: Настроить навигацию

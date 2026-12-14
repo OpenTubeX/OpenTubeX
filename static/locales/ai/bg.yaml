@@ -631,10 +631,12 @@ Settings:
     Blur Thumbnails: Замъгляване на миниатюрите
     Navigation:
       Always Show Navigation Bar: Винаги показвай навигационната лента, когато е отдолу
+      Hide Navigation Bar On Scroll: Скриване на долната навигационна лента при превъртане надолу
       Navigation Bar Labels: Етикети на навигационната лента, когато е отдолу
       All Labels: Показване на всички
       Current Page Label: Само текущата страница
       No Labels: Скриване (компактна лента)
+      Floating Navigation Bar: Плаваща долна навигационна лента
       Show Active Subscriptions: Показване на активните абонаменти в страничната лента
       Navigation: Навигация
       Customize Navigation: Персонализиране на навигацията

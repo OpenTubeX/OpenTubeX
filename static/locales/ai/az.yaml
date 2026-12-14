@@ -652,10 +652,12 @@ Settings:
     Blur Thumbnails: Miniatürləri bulanıqlaşdır
     Navigation:
       Always Show Navigation Bar: Naviqasiya paneli aşağıda olduqda onu həmişə göstər
+      Hide Navigation Bar On Scroll: Aşağı sürüşdürərkən aşağı naviqasiya panelini gizlət
       Navigation Bar Labels: Naviqasiya paneli aşağıda olduqda etiketlər
       All Labels: Hamısını göstər
       Current Page Label: Yalnız cari səhifə
       No Labels: Gizlət (yığcam panel)
+      Floating Navigation Bar: Üzən aşağı naviqasiya paneli
       Show Active Subscriptions: Aktiv abunəlikləri yan paneldə göstər
       Navigation: Naviqasiya
       Customize Navigation: Naviqasiyanı fərdiləşdir

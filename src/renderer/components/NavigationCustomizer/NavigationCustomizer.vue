@@ -137,35 +137,45 @@
     ref="fixedNavigationOptionsRef"
     class="fixedNavigationOptions"
   >
+    <template v-if="props.layout === 'mobile'">
+      <FtToggleSwitch
+        :label="t('Settings.General Settings.Navigation.Hide Navigation Bar On Scroll')"
+        :compact="true"
+        :default-value="!alwaysShowNavigationBar"
+        setting-key="alwaysShowNavigationBar"
+        @change="store.dispatch('updateAlwaysShowNavigationBar', !$event)"
+      />
+      <FtToggleSwitch
+        :label="t('Settings.General Settings.Navigation.Floating Navigation Bar')"
+        :compact="true"
+        :default-value="floatingNavigationBar"
+        setting-key="floatingNavigationBar"
+        @change="store.dispatch('updateFloatingNavigationBar', $event)"
+      />
+      <FtSelect
+        class="navigationBarLabelsSelect"
+        :placeholder="t('Settings.General Settings.Navigation.Navigation Bar Labels')"
+        :value="navigationBarLabels"
+        :select-names="navigationBarLabelNames"
+        :select-values="NAVIGATION_BAR_LABEL_VALUES"
+        :icon="['fas', 'font']"
+        setting-key="navigationBarLabels"
+        @change="store.dispatch('updateNavigationBarLabels', $event)"
+      />
+      <FtSelect
+        v-if="showPhoneHistoryButtons"
+        class="phoneHistoryButtonsSelect"
+        :placeholder="t('Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons')"
+        :value="phoneHistoryButtons"
+        :select-names="phoneHistoryButtonNames"
+        :select-values="PHONE_HISTORY_BUTTON_VALUES"
+        :icon="['fas', 'arrow-right']"
+        setting-key="phoneHistoryButtons"
+        @change="store.dispatch('updatePhoneHistoryButtons', $event)"
+      />
+    </template>
     <FtToggleSwitch
-      :label="t('Settings.General Settings.Navigation.Always Show Navigation Bar')"
-      :compact="true"
-      :default-value="alwaysShowNavigationBar"
-      setting-key="alwaysShowNavigationBar"
-      @change="store.dispatch('updateAlwaysShowNavigationBar', $event)"
-    />
-    <FtSelect
-      class="navigationBarLabelsSelect"
-      :placeholder="t('Settings.General Settings.Navigation.Navigation Bar Labels')"
-      :value="navigationBarLabels"
-      :select-names="navigationBarLabelNames"
-      :select-values="NAVIGATION_BAR_LABEL_VALUES"
-      :icon="['fas', 'font']"
-      setting-key="navigationBarLabels"
-      @change="store.dispatch('updateNavigationBarLabels', $event)"
-    />
-    <FtSelect
-      v-if="showPhoneHistoryButtons"
-      class="phoneHistoryButtonsSelect"
-      :placeholder="t('Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons')"
-      :value="phoneHistoryButtons"
-      :select-names="phoneHistoryButtonNames"
-      :select-values="PHONE_HISTORY_BUTTON_VALUES"
-      :icon="['fas', 'arrow-right']"
-      setting-key="phoneHistoryButtons"
-      @change="store.dispatch('updatePhoneHistoryButtons', $event)"
-    />
-    <FtToggleSwitch
+      v-else
       :label="t('Settings.General Settings.Navigation.Show Active Subscriptions')"
       :compact="true"
       :default-value="!hideActiveSubscriptions"
@@ -199,6 +209,15 @@ import {
   DEFAULT_NAVIGATION_ITEMS,
   NAVIGATION_ITEM_DEFINITIONS,
 } from '../../../navigationItems'
+
+const props = defineProps({
+  // The navigation the preview shows, whose options are listed.
+  layout: {
+    type: String,
+    default: 'desktop',
+    validator: value => ['desktop', 'mobile'].includes(value)
+  }
+})
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -235,6 +254,7 @@ const navigationBarLabelNames = computed(() => [
   t('Settings.General Settings.Navigation.Current Page Label'),
   t('Settings.General Settings.Navigation.No Labels'),
 ])
+const floatingNavigationBar = computed(() => store.getters.getFloatingNavigationBar)
 // The phone layout hides the history arrows to save space, since the system
 // Back gesture goes back. Tablets and desktop windows always show them, so
 // only the phone layout offers the choice.

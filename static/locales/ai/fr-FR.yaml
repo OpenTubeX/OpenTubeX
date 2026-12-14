@@ -613,10 +613,12 @@ Settings:
     Blur Thumbnails: Flouter les miniatures
     Navigation:
       Always Show Navigation Bar: Toujours afficher la barre de navigation lorsqu’elle est en bas
+      Hide Navigation Bar On Scroll: Masquer la barre de navigation inférieure lors du défilement vers le bas
       Navigation Bar Labels: Libellés de la barre de navigation lorsqu’elle est en bas
       All Labels: Tout afficher
       Current Page Label: Page actuelle uniquement
       No Labels: Masquer (barre compacte)
+      Floating Navigation Bar: Barre de navigation inférieure flottante
       Show Active Subscriptions: Afficher les abonnements actifs dans la barre latérale
       Navigation: Navigation
       Customize Navigation: Personnaliser la navigation

@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Θόλωση μικρογραφιών
     Navigation:
       Always Show Navigation Bar: Να εμφανίζεται πάντα η γραμμή πλοήγησης όταν βρίσκεται στο κάτω μέρος
+      Hide Navigation Bar On Scroll: Απόκρυψη της κάτω γραμμής πλοήγησης κατά την κύλιση προς τα κάτω
       Navigation Bar Labels: Ετικέτες γραμμής πλοήγησης όταν βρίσκεται στο κάτω μέρος
       All Labels: Εμφάνιση όλων
       Current Page Label: Μόνο η τρέχουσα σελίδα
       No Labels: Απόκρυψη (συμπαγής γραμμή)
+      Floating Navigation Bar: Αιωρούμενη κάτω γραμμή πλοήγησης
       Show Active Subscriptions: Εμφάνιση ενεργών συνδρομών στην πλαϊνή γραμμή
       Navigation: Πλοήγηση
       Customize Navigation: Προσαρμογή πλοήγησης

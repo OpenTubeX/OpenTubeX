@@ -537,6 +537,7 @@ import Downloads from '../Downloads/Downloads.vue'
 
 import store from '../../store/index'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { settingsSubpageKey } from '../../components/FtSettingsSubpage/settingsSubpage'
 import {
   clampOverlayScrollTop,
@@ -566,6 +567,7 @@ const USING_ELECTRON = !!process.env.IS_ELECTRON
 const SETTINGS_SEARCH_RESULT_PAGE_SIZE = 50
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const phoneLayout = usePhoneLayout()
+const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 const IS_MAC = process.platform === 'darwin'
 const SETTINGS_DESKTOP_WIDTH_THRESHOLD = 760
@@ -1034,6 +1036,7 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   usingElectron: USING_ELECTRON,
   isCapacitor: IS_CAPACITOR,
   phoneLayout: phoneLayout.value,
+  capacitorTabletLayout: usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, automaticTabletViewport.value),
   isIos: !!process.env.IS_IOS,
   supportsLocalApi: SUPPORTS_LOCAL_API,
   isMac: IS_MAC,
@@ -1719,6 +1722,10 @@ async function openSearchResult(sectionType, match) {
     await nextTick()
     if (match.subpageTab) {
       settingsSubpageContentRef.value?.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)?.click()
+      await nextTick()
+    }
+    if (match.subpagePreviewMode) {
+      settingsSubpageContentRef.value?.querySelector(`[data-preview-mode="${match.subpagePreviewMode}"]`)?.click()
       await nextTick()
     }
   }

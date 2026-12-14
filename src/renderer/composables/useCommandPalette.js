@@ -24,6 +24,7 @@ import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
  * @param {import('vue').Ref<boolean>} options.showTutorial
  * @param {import('vue').Ref<boolean>} options.isAnyPromptOpen
  * @param {import('vue').Ref<boolean>} options.phoneLayout
+ * @param {import('vue').Ref<boolean>} options.capacitorTabletLayout
  * @param {import('vue').Ref<boolean>} options.hardwareKeyboardAttached
  * @param {(section: string) => void} options.openSettingsSection
  * @param {(section: string, match: object) => void} options.openSettingsSearchResult
@@ -45,6 +46,7 @@ export function useCommandPalette({
   showTutorial,
   isAnyPromptOpen,
   phoneLayout,
+  capacitorTabletLayout,
   hardwareKeyboardAttached,
   openSettingsSection,
   openSettingsSearchResult,
@@ -105,6 +107,7 @@ export function useCommandPalette({
       isElectron,
       isCapacitor,
       phoneLayout: phoneLayout.value,
+      capacitorTabletLayout: capacitorTabletLayout.value,
       hardwareKeyboardAttached: hardwareKeyboardAttached.value,
       navigate: navigateFromCommandPalette,
       openSettingsSection,

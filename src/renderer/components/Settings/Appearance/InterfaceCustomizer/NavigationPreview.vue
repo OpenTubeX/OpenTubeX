@@ -1,7 +1,7 @@
 <template>
   <div
     class="navigationPreview"
-    :class="[layout, { compactLabels: navigationBarLabels === 'none', activeLabelOnly: navigationBarLabels === 'active', hiddenLabels: layout === 'desktop' && hideLabelsSideBar }]"
+    :class="[layout, { compactLabels: navigationBarLabels === 'none', activeLabelOnly: navigationBarLabels === 'active', floatingBar: floatingNavigationBar, hiddenLabels: layout === 'desktop' && hideLabelsSideBar }]"
   >
     <div class="previewWindow">
       <header class="previewTopBar">
@@ -172,6 +172,7 @@ const profileInitial = computed(() => activeProfile.value?.name
   ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
   : '')
 const navigationBarLabels = computed(() => store.getters.getNavigationBarLabels)
+const floatingNavigationBar = computed(() => store.getters.getFloatingNavigationBar)
 const hideActiveSubscriptions = computed(() => store.getters.getHideActiveSubscriptions)
 const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
 const phoneHistoryButtons = computed(() => store.getters.getPhoneHistoryButtons)

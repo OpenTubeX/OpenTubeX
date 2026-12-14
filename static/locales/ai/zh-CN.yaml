@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: 模糊缩略图
     Navigation:
       Always Show Navigation Bar: 导航栏位于底部时始终显示
+      Hide Navigation Bar On Scroll: 向下滚动时隐藏底部导航栏
       Navigation Bar Labels: 导航栏位于底部时的标签
       All Labels: 全部显示
       Current Page Label: 仅当前页面
       No Labels: 隐藏（紧凑布局）
+      Floating Navigation Bar: 悬浮底部导航栏
       Show Active Subscriptions: 在侧边栏显示活跃订阅
       Navigation: 导航
       Customize Navigation: 自定义导航

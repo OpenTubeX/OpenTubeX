@@ -703,10 +703,12 @@ Settings:
     Blur Thumbnails: تھمب نیلز دھندلے کریں
     Navigation:
       Always Show Navigation Bar: نیویگیشن بار نیچے ہونے پر اسے ہمیشہ دکھائیں
+      Hide Navigation Bar On Scroll: نیچے اسکرول کرتے وقت نیچے والی نیویگیشن بار چھپائیں
       Navigation Bar Labels: نیویگیشن بار نیچے ہونے پر اس کے لیبل
       All Labels: سب دکھائیں
       Current Page Label: صرف موجودہ صفحہ
       No Labels: چھپائیں (مختصر بار)
+      Floating Navigation Bar: تیرتی ہوئی نیچے والی نیویگیشن بار
       Show Active Subscriptions: سائیڈ بار میں فعال سبسکرپشنز دکھائیں
       Navigation: نیویگیشن
       Customize Navigation: نیویگیشن کو حسب ضرورت بنائیں

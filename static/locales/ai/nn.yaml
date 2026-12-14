@@ -653,10 +653,12 @@ Settings:
     Blur Thumbnails: Gjer miniatyrbilete uskarpe
     Navigation:
       Always Show Navigation Bar: Vis alltid navigasjonslinja når ho er nedst
+      Hide Navigation Bar On Scroll: Skjul nedste navigasjonslinje ved rulling nedover
       Navigation Bar Labels: Etikettar i navigasjonslinja når ho er nedst
       All Labels: Vis alle
       Current Page Label: Berre gjeldande side
       No Labels: Skjul (kompakt linje)
+      Floating Navigation Bar: Flytande nedste navigasjonslinje
       Show Active Subscriptions: Vis aktive abonnement i sidepanelet
       Navigation: Navigasjon
       Customize Navigation: Tilpass navigasjon

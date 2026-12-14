@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Gör miniatyrbilder suddiga
     Navigation:
       Always Show Navigation Bar: Visa alltid navigeringsfältet när det är längst ned
+      Hide Navigation Bar On Scroll: Dölj nedre navigeringsfältet vid rullning nedåt
       Navigation Bar Labels: Etiketter i navigeringsfältet när det är längst ned
       All Labels: Visa alla
       Current Page Label: Endast aktuell sida
       No Labels: Dölj (kompakt fält)
+      Floating Navigation Bar: Flytande nedre navigeringsfält
       Show Active Subscriptions: Visa aktiva prenumerationer i sidofältet
       Navigation: Navigering
       Customize Navigation: Anpassa navigeringen

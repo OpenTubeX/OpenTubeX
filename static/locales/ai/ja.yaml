@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: サムネイルをぼかす
     Navigation:
       Always Show Navigation Bar: ナビゲーションバーが下部にあるときは常に表示
+      Hide Navigation Bar On Scroll: 下にスクロールしたときに下部ナビゲーションバーを隠す
       Navigation Bar Labels: ナビゲーションバーが下部にあるときのラベル
       All Labels: すべて表示
       Current Page Label: 現在のページのみ
       No Labels: 非表示（コンパクト表示）
+      Floating Navigation Bar: フローティング下部ナビゲーションバー
       Show Active Subscriptions: サイドバーにアクティブな登録チャンネルを表示
       Navigation: ナビゲーション
       Customize Navigation: ナビゲーションをカスタマイズ

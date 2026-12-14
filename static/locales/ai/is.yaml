@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Þoka smámyndir
     Navigation:
       Always Show Navigation Bar: Sýna alltaf leiðsögustikuna þegar hún er neðst
+      Hide Navigation Bar On Scroll: Fela neðri leiðsagnarstikuna þegar skrunað er niður
       Navigation Bar Labels: Merkingar leiðsögustiku þegar hún er neðst
       All Labels: Sýna allar
       Current Page Label: Aðeins núverandi síða
       No Labels: Fela (þétt stika)
+      Floating Navigation Bar: Fljótandi neðri leiðsagnarstika
       Show Active Subscriptions: Sýna virkar áskriftir í hliðarstikunni
       Navigation: Leiðsögn
       Customize Navigation: Sérsníða leiðsögn

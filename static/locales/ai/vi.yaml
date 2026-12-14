@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Làm mờ hình thu nhỏ
     Navigation:
       Always Show Navigation Bar: Luôn hiển thị thanh điều hướng khi nó ở phía dưới
+      Hide Navigation Bar On Scroll: Ẩn thanh điều hướng dưới cùng khi cuộn xuống
       Navigation Bar Labels: Nhãn của thanh điều hướng khi nó ở phía dưới
       All Labels: Hiện tất cả
       Current Page Label: Chỉ trang hiện tại
       No Labels: Ẩn (thanh thu gọn)
+      Floating Navigation Bar: Thanh điều hướng dưới cùng dạng nổi
       Show Active Subscriptions: Hiển thị các kênh đăng ký đang hoạt động trong thanh bên
       Navigation: Điều hướng
       Customize Navigation: Tùy chỉnh điều hướng

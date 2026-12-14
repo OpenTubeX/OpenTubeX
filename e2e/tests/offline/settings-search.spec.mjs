@@ -70,7 +70,8 @@ test.describe('settings search highlights', () => {
   test.describe('subpage search', () => {
     test.use({ seed: { settings: { currentLocale: 'en-US', useQuickPlaybackSpeedBar: true } } })
 
-    for (const label of ['Show active subscriptions in sidebar', 'Add playback speed']) {
+    // The floating bar's switch only shows in the phone preview of the desktop window.
+    for (const label of ['Show active subscriptions in sidebar', 'Floating bottom navigation bar', 'Add playback speed']) {
       test(`opens and highlights ${label} inside its subpage`, async ({ page }) => {
         await goTo(page, 'settings')
         await page.getByRole('searchbox', { name: 'Search settings' }).fill(label)

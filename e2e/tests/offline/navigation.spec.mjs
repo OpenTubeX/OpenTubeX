@@ -21,6 +21,8 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
     await goToSettingsSection(page, 'layout')
     await page.getByRole('button', { name: 'Maximize', exact: true }).click()
     await openInterfaceCustomizer(page, 'navigation')
+    // Keep the phone options, which the width checks below wrap.
+    await page.locator('[data-preview-mode="mobile"]').click()
     await resize(350)
     const scroller = page.locator('.customizerEditorScroll:visible')
     const content = scroller.locator('.customizerEditor')
@@ -87,11 +89,19 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
       await window.$store.dispatch('updateCurrentLocale', 'en-US')
     })
     await expectShorter(germanHeight, germanThumb)
+    // The desktop preview lists fewer options than the phone one.
+    await scrollToEnd()
+    const mobileHeight = await content.evaluate(element => element.getBoundingClientRect().height)
+    const mobileThumb = await thumb.evaluate(element => element.getBoundingClientRect().height)
+    await page.locator('[data-preview-mode="desktop"]').click()
+    await expect(page.locator('.fixedNavigationOptions').getByRole('checkbox')).toHaveCount(1)
+    await expectShorter(mobileHeight, mobileThumb)
   })
 
   test('encloses all options at desktop and narrow widths', async ({ app, page }, testInfo) => {
     await setWindowSize(app, page, { width: 900, height: 650 })
     await openInterfaceCustomizer(page, 'navigation')
+    await page.locator('[data-preview-mode="mobile"]').click()
     const group = page.locator('.fixedNavigationOptions')
     await expect(group.getByRole('checkbox')).toHaveCount(2)
     await expect(group.getByRole('combobox')).toHaveCount(1)
@@ -140,12 +150,15 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
 })
 
 test('navigation visibility and bar labels are saved through their settings controls', async ({ app, page }) => {
-  const name = "Always show navigation bar when it's at the bottom"
+  const name = 'Hide bottom navigation bar when scrolling down'
   await openInterfaceCustomizer(page, 'navigation')
+  await page.locator('[data-preview-mode="mobile"]').click()
   const toggle = page.getByRole('checkbox', { name: new RegExp(`^${name}`) })
-  await expect(toggle).not.toBeChecked()
-  await page.locator('label.switch-label').filter({ hasText: name }).click()
   await expect(toggle).toBeChecked()
+  await page.locator('label.switch-label').filter({ hasText: name }).click()
+  await expect(toggle).not.toBeChecked()
+  // The switch shows the inverse of the saved setting.
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getAlwaysShowNavigationBar)).toBe(true)
   const labels = page.getByRole('combobox', { name: /^Bottom navigation bar labels/ })
   await expect(labels).toHaveText('Show all')
   await labels.click()
@@ -153,7 +166,8 @@ test('navigation visibility and bar labels are saved through their settings cont
   await expect(labels).toHaveText('Current page only')
   ;({ page } = await app.relaunch())
   await openInterfaceCustomizer(page, 'navigation')
-  await expect(page.getByRole('checkbox', { name: new RegExp(`^${name}`) })).toBeChecked()
+  await page.locator('[data-preview-mode="mobile"]').click()
+  await expect(page.getByRole('checkbox', { name: new RegExp(`^${name}`) })).not.toBeChecked()
   await expect(page.getByRole('combobox', { name: /^Bottom navigation bar labels/ })).toHaveText('Current page only')
 })
 
@@ -299,6 +313,32 @@ test.describe('compact navigation labels', () => {
       })).toBeLessThanOrEqual(1)
       await page.keyboard.press('Escape')
     }
+
+    // The floating bar keeps the page's last content and the progress bar
+    // clear of it, and lets taps beside it reach the page.
+    await page.evaluate(() => window.$store.commit('setFloatingNavigationBar', true))
+    await expectHeight(page.locator('.sideNav'), 48 + 12 + 24)
+    await expectHeight(page.locator('.sideNav > .inner'), 48)
+    await expect(page.locator('.tabContent[aria-hidden="false"] > .routerView')).toHaveCSS('padding-bottom', `${48 + 12 + 24 + 10}px`)
+    await expect.poll(() => page.evaluate(() => {
+      const nav = document.querySelector('.sideNav').getBoundingClientRect()
+      const pill = document.querySelector('.sideNav > .inner').getBoundingClientRect()
+      const progress = document.querySelector('.progressBar').getBoundingClientRect()
+      const besidePill = document.elementFromPoint(nav.left + 4, pill.top + pill.height / 2)
+      return {
+        progressOnBar: Math.abs(nav.top - progress.bottom) <= 1,
+        pillAboveSafeArea: Math.abs(innerHeight - pill.bottom - 12 - 24) <= 1,
+        centered: Math.abs(pill.left - nav.left - (nav.right - pill.right)) <= 1,
+        narrower: pill.width < nav.width - 24,
+        tapsReachPage: besidePill !== null && !besidePill.closest('.sideNav'),
+      }
+    })).toEqual({ progressOnBar: true, pillAboveSafeArea: true, centered: true, narrower: true, tapsReachPage: true })
+    await page.locator('.moreOptionNav').click()
+    await expect.poll(() => page.evaluate(() => {
+      const menu = document.querySelector('.moreOptionContainer').getBoundingClientRect()
+      return Math.abs(menu.bottom - innerHeight)
+    })).toBeLessThanOrEqual(1)
+    await page.keyboard.press('Escape')
   })
 })
 

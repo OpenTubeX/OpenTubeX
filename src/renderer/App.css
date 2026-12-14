@@ -105,7 +105,11 @@
   /* The page's scrollbars, children of the body, stay between the header and a
      bottom tab bar. Android starts its native one there too; iOS draws its own. */
   --page-header-block-end: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--top-nav-height));
-  --mobile-nav-height: calc(var(--mobile-nav-content-height) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  --mobile-nav-height: calc(var(--mobile-nav-content-height) + var(--mobile-nav-float-gap) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+
+  /* The space below the floating navigation bar. */
+  /* stylelint-disable-next-line length-zero-no-unit */
+  --mobile-nav-float-gap: 0px;
 
   /* Keep a length so the empty space can be added inside calc(). */
   /* stylelint-disable-next-line length-zero-no-unit */
@@ -689,6 +693,13 @@
     --mobile-nav-content-height: 48px;
   }
 
+  :global(:root.appFloatingNavigation) {
+    --mobile-nav-float-gap: 12px;
+
+    /* The video bar floats above the bar, as wide as the window less this gap. */
+    --mobile-mini-bar-float-gap: 8px;
+  }
+
   :global(:root.appProgressBar) {
     --mobile-progress-bar-space: var(--progress-bar-height);
   }
@@ -709,7 +720,7 @@
   }
 
   .routerView {
-    margin-block: 68px calc(var(--mobile-nav-content-height) + 8px + var(--mobile-progress-bar-space));
+    margin-block: 68px calc(var(--mobile-nav-content-height) + var(--mobile-nav-float-gap) + 8px + var(--mobile-progress-bar-space));
     margin-inline: 8px;
   }
 

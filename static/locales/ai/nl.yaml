@@ -645,10 +645,12 @@ Settings:
     Blur Thumbnails: Miniaturen vervagen
     Navigation:
       Always Show Navigation Bar: Navigatiebalk altijd tonen wanneer deze onderaan staat
+      Hide Navigation Bar On Scroll: Onderste navigatiebalk verbergen bij omlaag scrollen
       Navigation Bar Labels: Labels van de navigatiebalk wanneer deze onderaan staat
       All Labels: Alle tonen
       Current Page Label: Alleen huidige pagina
       No Labels: Verbergen (compacte balk)
+      Floating Navigation Bar: Zwevende onderste navigatiebalk
       Show Active Subscriptions: Actieve abonnementen in de zijbalk tonen
       Navigation: Navigatie
       Customize Navigation: Navigatie aanpassen

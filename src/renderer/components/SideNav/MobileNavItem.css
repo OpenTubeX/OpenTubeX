@@ -6,6 +6,13 @@
     min-inline-size: 0;
   }
 
+  /* The floating bar fits its destinations, which shrink only when it would
+     not fit the window. */
+  .sideNav.floating > .inner > :is(.mobileNavItem, .sideNavMoreOptions) {
+    flex: 0 1 auto;
+    inline-size: 64px;
+  }
+
   .sideNav .mobileNavItem {
     box-sizing: border-box;
     inline-size: 100%;

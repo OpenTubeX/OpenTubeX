@@ -645,10 +645,12 @@ Settings:
     Blur Thumbnails: טשטוש תמונות ממוזערות
     Navigation:
       Always Show Navigation Bar: הצגת סרגל הניווט תמיד כשהוא בתחתית
+      Hide Navigation Bar On Scroll: הסתרת סרגל הניווט התחתון בעת גלילה למטה
       Navigation Bar Labels: תוויות סרגל הניווט כשהוא בתחתית
       All Labels: הצגת הכול
       Current Page Label: הדף הנוכחי בלבד
       No Labels: הסתרה (סרגל קומפקטי)
+      Floating Navigation Bar: סרגל ניווט תחתון צף
       Show Active Subscriptions: הצגת מינויים פעילים בסרגל הצד
       Navigation: ניווט
       Customize Navigation: התאמה אישית של הניווט
