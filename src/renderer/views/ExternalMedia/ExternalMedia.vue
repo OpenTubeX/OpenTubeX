@@ -663,6 +663,7 @@ import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
+import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
 import {
@@ -778,6 +779,7 @@ const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCa
 // Media opened from a user playlist continues with its next entry.
 const mediaPlaylist = useMediaPagePlaylist({
   route,
+  tabId,
   getHistoryId: () => historyId.value,
   isIncognito: () => isIncognitoTab.value,
   getThumbnail: () => thumbnail.value || null,
@@ -942,8 +944,10 @@ const preferredTranscriptCaptionIndex = computed(() => {
 })
 const queueAvailable = computed(() => store.getters.getWatchQueueLength > 0)
 const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
-// Like on the watch page, the queue plays before the rest of the playlist the media is from.
-const nextQueuedItem = computed(() => nextInQueue.value ?? mediaPlaylist.nextItem.value)
+// Like on the watch page, the queue plays before the rest of the playlist the
+// media is from, or the playlist the queue interrupted.
+const nextQueuedItem = computed(() => nextInQueue.value ?? mediaPlaylist.returnItem.value ?? mediaPlaylist.nextItem.value)
+const autoplayInterruption = useAutoplayInterruption()
 const sidebarPanelsOpen = computed(() => Boolean(chatAvailable.value && chatOpen.value) || chaptersPanelOpen.value ||
   transcriptPanelOpen.value || queueAvailable.value)
 // Phones show the panels as sheets instead.
@@ -1922,18 +1926,37 @@ function showWellbeingPromptAtEnd() {
   return Boolean(wellbeingBlock)
 }
 
-/** @returns {boolean} whether the next queued item starts */
+/** @returns {boolean} whether the next queued item, or the playlist's next entry, starts */
 function continueWithQueue() {
   wellbeingFinishing = false
   // A digital wellbeing limit that blocks playback keeps the queue for later.
   if (showWellbeingPromptAtEnd()) return false
   // Like on the watch page, only media the user can see or hear moves on.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
-  return playNextQueuedItem()
+  // Queued items were chosen by the user, unlike autoplay, so bedtime and the
+  // autoplay settings wait until the queue has finished.
+  if (nextInQueue.value) return playNextQueuedItem()
+  return playlistAutoplays() && playNextQueuedItem()
 }
 
 /**
- * Plays the first queued item, a YouTube video or other media, and removes it from the queue.
+ * Whether the playlist continues by itself, which follows the same rules as on the watch page.
+ * @returns {boolean}
+ */
+function playlistAutoplays() {
+  const getters = store.getters
+  // A bedtime reminder that waited for this media replaces whatever plays next.
+  if (getters.getWellbeingBedtimeWaiting) {
+    store.commit('showWellbeingPrompt', 'bedtime')
+    return false
+  }
+  if (getters.getWellbeingStopsAutoplay || !getters.getAutoplayPlaylists || nextQueuedItem.value === null) return false
+  return !autoplayInterruption.stopsAutoplay()
+}
+
+/**
+ * Plays the first queued item, a YouTube video or other media, and removes it
+ * from the queue, or else continues the playlist.
  * @returns {boolean} whether there was one, also when a limit blocks it
  */
 function playNextQueuedItem() {
@@ -1942,15 +1965,25 @@ function playNextQueuedItem() {
   // The queued item doesn't inherit the permission to finish the current one.
   wellbeingFinishing = false
   const location = item.route ? withTabTitle(item.route, item.title) : watchRouteForVideo(store.getters, item)
-  const fullPath = router.resolve(location).fullPath
-  const restartsCurrentMedia = withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)
+  const resolved = router.resolve(location)
+  const fullPath = resolved.fullPath
+  // Another entry or queued copy of the playing media, as when a playlist
+  // lists it twice in a row, plays it again, as the page keeps it loaded.
+  const restartsCurrentMedia = resolved.path === route.path && resolved.query.url === route.query.url
   // Restarting playing media fires no play event to check the limit, and
   // a limit that blocks playback keeps the queue for later.
   if (restartsCurrentMedia && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return true
-  // The next entry of the playlist isn't queued.
+  // The playlist's entries aren't queued.
   const queued = item.queueItemId !== undefined
-  if (queued) store.commit('removeVideoFromWatchQueue', item.queueItemId)
+  if (queued) {
+    store.commit('removeVideoFromWatchQueue', item.queueItemId)
+    // Like on the watch page, the playlist continues after the queue.
+    mediaPlaylist.interruptForQueue(fullPath)
+  } else if (item === mediaPlaylist.returnItem.value) {
+    mediaPlaylist.takeReturnItem()
+  }
   if (restartsCurrentMedia) {
+    if (withoutTimestamp(fullPath) !== withoutTimestamp(route.fullPath)) router.push(location)
     seekTo(0)
     player.value?.play()
   } else {

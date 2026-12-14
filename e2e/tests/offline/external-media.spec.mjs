@@ -5,7 +5,7 @@ import path from 'node:path'
 
 import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { DBActions, IpcChannels } from '../../../src/constants.js'
@@ -4315,6 +4315,114 @@ test.describe('with a playlist of podcast episodes', () => {
     await expect.poll(entries).toEqual([])
     // The last entry ends the playlist.
     expect((await currentRoute()).url).toBe(EPISODES[1])
+  })
+})
+
+test.describe('with a playlist that mixes episodes and videos', () => {
+  const EPISODES = ['https://media.example.test/episode-1', 'https://media.example.test/episode-2', 'https://media.example.test/episode-3']
+  const entry = (videoId, playlistItemId, title) => ({ videoId, title, author: 'Example podcast', authorId: '', lengthSeconds: 30, published: 1, timeAdded: 1, playlistItemId, type: 'video' })
+  const VIDEO = { ...entry('jNQXAC9IVRw', 'item-video', 'Me at the zoo'), author: 'jawed', authorId: 'UC4QobU6STFB0P71PMvOGN5A', lengthSeconds: 19 }
+  // Media opened by a skip or the playlist still starts, unlike media the user opens.
+  test.use({ seed: { settings: { autoplayVideos: false }, playlists: [{ _id: 'mixed', playlistName: 'Mixed', protected: false, videos: [entry(EPISODES[0], 'item-1', 'Episode 1'), VIDEO, entry(EPISODES[1], 'item-2', 'Episode 2')] }] } })
+
+  /** @param {import('@playwright/test').Page} page */
+  function currentRoute(page) {
+    return page.evaluate(() => {
+      const { path, query } = window.$router.currentRoute.value
+      return { path, ...query }
+    })
+  }
+
+  /** @param {import('@playwright/test').Page} page */
+  async function expectPlaying(page) {
+    await expect.poll(() => page.locator(`${activeTab} video`).evaluate(element => element.paused === false && element.readyState > 0).catch(() => false)).toBe(true)
+  }
+
+  /** @param {import('@playwright/test').Page} page */
+  async function playToTheEnd(page) {
+    await expectPlaying(page)
+    await page.locator(`${activeTab} video`).evaluate(element => { element.currentTime = element.duration - 0.1 })
+  }
+
+  test('skips back to episodes and returns to the playlist after the queue on either page', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await mockPlayableWatchPage(app, page)
+    await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
+    const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw?playlistId=mixed&playlistType=user&playlistItemId=item-video', makeActive: false }))
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    await expect(page.locator(`${activeTab} video`)).toHaveCount(1)
+    await page.locator(`${activeTab} video`).evaluate(element => element.play())
+    await expectPlaying(page)
+
+    // Skipping back while the video plays starts the episode before it on its own page.
+    await (await watchViewHandle(page, tab.id)).evaluate(view => view.handleSkipToPrev())
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[0], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-1' })
+    await expectPlaying(page)
+
+    // A video queued on the media page plays first, then the watch page continues the playlist.
+    await page.evaluate(() => window.$store.commit('addVideoToWatchQueue', { video: { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19 } }))
+    await playToTheEnd(page)
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw' })
+    await playToTheEnd(page)
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw', playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
+
+    // An episode queued on the watch page plays first, then the media page continues the playlist.
+    await page.evaluate(url => window.$store.commit('addVideoToWatchQueue', { video: { videoId: url, title: 'Episode 3', author: 'Example podcast', route: { path: '/external-media', query: { url } } } }), EPISODES[2])
+    await playToTheEnd(page)
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[2] })
+    await playToTheEnd(page)
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
+    await expectPlaying(page)
+  })
+})
+
+test.describe('with a playlist that lists an episode twice', () => {
+  const EPISODE = 'https://media.example.test/episode-1'
+  const entry = (videoId, playlistItemId) => ({ videoId, title: 'Episode 1', author: 'Example podcast', authorId: '', lengthSeconds: 30, published: 1, timeAdded: 1, playlistItemId, type: 'video' })
+  const VIDEO = { ...entry('jNQXAC9IVRw', 'item-video'), title: 'Me at the zoo', author: 'jawed', authorId: 'UC4QobU6STFB0P71PMvOGN5A', lengthSeconds: 19 }
+  test.use({ seed: { playlists: [{ _id: 'repeats', playlistName: 'Repeats', protected: false, videos: [entry(EPISODE, 'item-1'), entry(EPISODE, 'item-again'), VIDEO] }] } })
+
+  test('the media page follows the autoplay setting and the tab\'s shuffle and loop', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await mockPlayableWatchPage(app, page)
+    await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
+    const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'repeats', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), EPISODE)
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    const video = () => page.locator(`${activeTab} video`)
+    const playItemId = () => page.evaluate(() => window.$router.currentRoute.value.query.playlistItemId)
+    const playToTheEnd = async () => {
+      await expect.poll(() => video().evaluate(element => element.paused === false && element.readyState > 0).catch(() => false)).toBe(true)
+      await video().evaluate(element => { element.currentTime = element.duration - 0.1 })
+    }
+
+    // The second entry of the same episode plays it again.
+    await playToTheEnd()
+    await expect.poll(playItemId).toBe('item-again')
+    await expect.poll(() => video().evaluate(element => element.paused === false && element.currentTime < 5)).toBe(true)
+
+    // Without Autoplay Playlists, the playlist waits once the media ends.
+    await page.evaluate(() => window.$store.dispatch('updateAutoplayPlaylists', false))
+    await playToTheEnd()
+    await expect.poll(() => video().evaluate(element => element.ended)).toBe(true)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    expect(await playItemId()).toBe('item-again')
+    await page.evaluate(() => window.$store.dispatch('updateAutoplayPlaylists', true))
+
+    // The tab plays the playlist shuffled and looping, as the watch page's playlist left it.
+    await page.evaluate(tabId => window.$store.commit('setPlaylistSession', {
+      tabId,
+      value: { key: 'user:repeats', shuffle: true, shuffleFromDefault: false, loop: true, order: ['item-video', 'item-again', 'item-1'] },
+    }), tab.id)
+    await video().evaluate(element => { element.currentTime = 0; return element.play() })
+    await playToTheEnd()
+    await expect.poll(playItemId).toBe('item-1')
+    // Looping wraps around to the start of the shuffled order, on the watch page.
+    await playToTheEnd()
+    await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.path)).toBe('/watch/jNQXAC9IVRw')
+    const watchPage = page.locator(activeTab)
+    await expect(watchPage.getByRole('button', { name: 'Shuffle Playlist', exact: true }).first()).toHaveAttribute('aria-pressed', 'true')
+    await expect(watchPage.getByRole('button', { name: 'Loop Playlist', exact: true }).first()).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(async () => (await watchViewHandle(page, tab.id)).evaluate(view => view.$refs.watchVideoPlaylist?.nextVideo?.playlistItemId)).toBe('item-again')
   })
 })
 

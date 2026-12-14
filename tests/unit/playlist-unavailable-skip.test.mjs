@@ -8,14 +8,17 @@ import { isExternalMediaHistoryId, savedVideoRoute } from '../../src/renderer/he
 
 const source = readFileSync(new URL('../../src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue', import.meta.url), 'utf8')
 const playlistsSource = readFileSync(new URL('../../src/renderer/helpers/playlists.js', import.meta.url), 'utf8')
+const playlistSessionSource = readFileSync(new URL('../../src/renderer/helpers/playlistSession.js', import.meta.url), 'utf8')
 const slice = (text, start, end) => text.slice(text.indexOf(start), text.indexOf(end, text.indexOf(start)))
 const component = [
   'const skippedUnavailableItems = new Set(); let expectedAutoSkipItem = null',
   slice(playlistsSource, 'export function getPlaylistSkipAvailability(', 'export function videoDurationPresent(').replace('export function', 'function'),
   slice(source, 'function findIndexOfCurrentVideoInPlaylist(', 'function getPlaylistInfoWithDelay('),
   slice(source, 'const currentVideoIndexZeroBased =', 'const upcomingVideos ='),
-  slice(source, 'function shuffleItems(', 'const playlistItemsWrapper ='),
-  slice(source, 'function playNextVideo(', 'function playPreviousVideo() {'),
+  // Shuffled with the context's random numbers
+  slice(playlistSessionSource, 'export function shuffleItems(', '/**\n * Brings a saved').replace('export function', 'function'),
+  slice(source, 'function shufflePlaylistItems(', 'const playlistItemsWrapper ='),
+  slice(source, 'function playNextVideo(', '/**\n * @param {{ autoplay?: boolean }} [options] whether to start the previous entry'),
   slice(source, 'const currentItemKey = computed(', 'watch(() => props.playlistItemId,'),
   slice(source, 'watch(\n  [() => props.autoSkipUnavailable,', '// The watch view owns the skip actions'),
   'globalThis.actions = { playNextVideo, resetUnavailableSkipChain }',
