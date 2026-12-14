@@ -110,7 +110,10 @@ export function useCapacitorIntegrations({
       if (feedItem) {
         if (!supportsYtDlp) return
         await store.dispatch('hideSettingsWindow')
-        return openInternalPath({ path: feedItem.path, query: feedItem.query, doCreateNewTab: true })
+        // A cold start presents the new tab only after this setup returns, so do not wait for it
+        Promise.resolve(openInternalPath({ path: feedItem.path, query: feedItem.query, doCreateNewTab: true }))
+          .catch(error => console.error('Failed to open a notification link', error))
+        return
       }
       // Android notifications wrap their link, so it opens in a new tab like the notification list's.
       const notificationUrl = getNotificationOpenUrl(url)

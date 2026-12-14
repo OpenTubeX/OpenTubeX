@@ -27,7 +27,11 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
     getHomeWidgetPage: () => null,
     getNotificationOpenUrl,
     getNotificationOpenFeedItem,
-    openInternalPath: (route) => { internalPaths.push(route) },
+    openInternalPath: (route) => {
+      internalPaths.push(route)
+      // On a cold start, a new tab is presented only after the app's setup, which awaits the launch link.
+      if (route.doCreateNewTab) return new Promise(() => {})
+    },
     handleYoutubeLink: (url, { doCreateNewTab } = {}) => {
       youtube.push(url)
       if (doCreateNewTab) newTabs.push(url)
@@ -89,7 +93,11 @@ test('Android notification links open in a new tab, and other links in the curre
 
 test('Android notifications about RSS feed items open the item\'s media page in a new tab, whatever its link', async () => {
   const { openUrl, youtube, externalMedia, internalPaths } = urlOpener()
-  await openUrl('opentubex://notification?feedItem=http%3A%2F%2Fpodcast.example%2Fepisode.mp3')
+  // Settles without waiting for the new tab
+  let settled = false
+  openUrl('opentubex://notification?feedItem=http%3A%2F%2Fpodcast.example%2Fepisode.mp3').then(() => { settled = true })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(settled, true)
   // Its route was created in the fragment's context
   assert.deepEqual(JSON.parse(JSON.stringify(internalPaths)), [{ path: '/external-media', query: { url: 'http://podcast.example/episode.mp3' }, doCreateNewTab: true }])
   assert.deepEqual([...youtube, ...externalMedia], [])
