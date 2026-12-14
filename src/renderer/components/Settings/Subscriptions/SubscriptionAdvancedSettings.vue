@@ -316,7 +316,7 @@ const feedNames = computed(() => [
   t('Global.Posts'),
   ...OTHER_FEEDS_REFRESHED_TOGETHER.map(feed => feed === 'platforms' ? t('Subscriptions.Platforms.Tab') : t('Subscriptions.RSS Feeds.Tab'))
 ])
-// Like hidden feeds, disabled RSS feeds and platforms without followed channels don't refresh
+// Like hidden feeds, RSS and platform feeds without followed feeds or channels, or turned off, don't refresh
 const hiddenFeeds = computed(() => [...getHiddenSubscriptionFeeds(store.getters), ...getUnavailableOtherFeeds()])
 
 const subscriptionFeedsRefreshedTogether = computed({

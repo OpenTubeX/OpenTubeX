@@ -3,8 +3,14 @@ import { shallowRef } from 'vue'
 import i18n from '../i18n/index'
 import store from '../store/index'
 import { getEnabledSubscriptionFeedSources } from './newSubscriptionFeed'
-import { refreshRssFeeds, rssFeedsRefreshing } from './rssFeeds'
-import { getFollowedChannels, platformFeedRefreshing, refreshPlatformFeed, supportsPlatformFollows } from './platformFeed'
+import { cancelRssFeedsRefresh, refreshRssFeeds, rssFeedsRefreshing } from './rssFeeds'
+import {
+  cancelPlatformFeedRefresh,
+  getFollowedChannels,
+  platformFeedRefreshing,
+  refreshPlatformFeed,
+  supportsPlatformFollows
+} from './platformFeed'
 import { supportsYtDlp } from './ytDlpCapabilities'
 
 /**
@@ -28,9 +34,7 @@ function getRefreshedRssFeeds() {
  * @returns {OtherFeedRefreshedTogether[]}
  */
 export function getUnavailableOtherFeeds() {
-  return OTHER_FEEDS_REFRESHED_TOGETHER.filter(feed => feed === 'feeds'
-    ? !store.getters.getEnableRssFeeds
-    : getFollowedChannels().length === 0)
+  return OTHER_FEEDS_REFRESHED_TOGETHER.filter(feed => (feed === 'feeds' ? getRefreshedRssFeeds() : getFollowedChannels()).length === 0)
 }
 
 /**
@@ -73,6 +77,51 @@ export function getFeedsCanceledTogether(feeds) {
   return new Set(feeds.some(feed => together.has(feed)) ? [...feeds, ...together.keys()] : feeds)
 }
 
+/**
+ * Counts the canceled refreshes of the subscription feeds, so that one that
+ * still loads its module when it is canceled doesn't start afterwards.
+ */
+let subscriptionCancellations = 0
+
+/**
+ * @param {Set<FeedRefreshedTogether>} feeds
+ * @param {() => void} cancelSubscriptionRefresh cancels the refresh of the subscription feeds in every window
+ */
+function cancelRefreshes(feeds, cancelSubscriptionRefresh) {
+  if (feeds.has('feeds')) cancelRssFeedsRefresh()
+  if (feeds.has('platforms')) cancelPlatformFeedRefresh()
+  if (feeds.has('subscriptions')) {
+    subscriptionCancellations++
+    cancelSubscriptionRefresh()
+  }
+}
+
+/** Tells the other windows which feeds one canceled, as each knows only the feeds it refreshed together */
+const cancelChannel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('opentubex-feeds-refreshed-together')
+cancelChannel?.addEventListener('message', ({ data }) => {
+  if (!Array.isArray(data) || !data.some(feed => feedRefreshesTogether.value.has(feed))) return
+  // The other window canceled the RSS and subscription refreshes of every window already
+  if (data.includes('subscriptions')) subscriptionCancellations++
+  const canceled = new Set([...getFeedsCanceledTogether(data)].filter(feed => feed === 'platforms' || !data.includes(feed)))
+  cancelRefreshes(canceled, () => {
+    import('./subscriptions')
+      .then(({ requestSubscriptionRefreshCancellation }) => requestSubscriptionRefreshCancellation())
+      .catch(error => console.error('Failed to cancel the subscription refresh', error))
+  })
+})
+
+/**
+ * Cancels the refreshes of the feeds, and of the others the user started
+ * together with them, also in other windows.
+ * @param {FeedRefreshedTogether[]} feeds
+ * @param {() => void} cancelSubscriptionRefresh cancels the refresh of the subscription feeds in every window
+ */
+export function cancelFeedRefreshes(feeds, cancelSubscriptionRefresh) {
+  const canceled = getFeedsCanceledTogether(feeds)
+  cancelRefreshes(canceled, cancelSubscriptionRefresh)
+  cancelChannel?.postMessage([...canceled])
+}
+
 /** @param {unknown} error */
 function logError(error) {
   console.error('Failed to refresh a feed refreshed together with another', error)
@@ -102,9 +151,13 @@ function startOtherFeedRefreshes(together, feed) {
       .filter(category => together.includes(category))
     if (categories.length > 0 && !store.getters.getSubscriptionFeedRefreshInProgress &&
       store.getters.getActiveProfile.subscriptions.length > 0) {
+      const cancellationsAtStart = subscriptionCancellations
       // Loaded on first use, like the subscription page's refreshes
       started.push(track('subscriptions', import('./subscriptionFeedRefresh')
-        .then(({ refreshSubscriptionFeeds }) => refreshSubscriptionFeeds(categories, { t: i18n.global.t }))
+        .then(({ refreshSubscriptionFeeds }) => {
+          // Canceled while loading
+          if (subscriptionCancellations === cancellationsAtStart) return refreshSubscriptionFeeds(categories, { t: i18n.global.t })
+        })
         .catch(logError)))
     }
   }

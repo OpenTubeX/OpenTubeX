@@ -442,7 +442,6 @@ import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   activeRssFeedFilter,
-  cancelRssFeedsRefresh,
   getRssFeedsAutoRefreshInterval,
   markRssFeedItemsAsSeen,
   openRssFeedManager,
@@ -454,14 +453,13 @@ import {
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import {
+  cancelFeedRefreshes,
   feedRefreshesTogether,
-  getFeedsCanceledTogether,
   refreshFeedTogether,
   refreshSubscriptionFeedTogether
 } from '../../helpers/feedsRefreshedTogether'
 import {
   activePlatformFeedFilter,
-  cancelPlatformFeedRefresh,
   followedPlatforms,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
@@ -595,7 +593,7 @@ function handleFeedContextMenu(event) {
     label: cancels ? t('Context Menu.Cancel Refresh') : reloadLabels[feedTab],
     icon: cancels ? ['fas', 'xmark'] : ['fas', 'arrows-rotate'],
     run: cancels
-      ? () => cancelFeedRefreshes(canceledFeeds)
+      ? () => cancelFeedRefreshes(canceledFeeds, cancelSubscriptionRefresh)
       : () => handleFeedReloadRequest({ tabId, feedTab })
   }]
   if (tab.dataset.hasNewContent === 'true' && (tab.dataset.newFeedTab || feedTab === 'feeds' || feedTab === 'platforms')) {
@@ -1641,18 +1639,7 @@ watchEffect(() => {
 })
 
 function cancelRefresh() {
-  cancelFeedRefreshes(currentTabFeeds.value)
-}
-
-/**
- * Cancels the refreshes of the feeds, and of the others started together with them.
- * @param {import('../../helpers/feedsRefreshedTogether').FeedRefreshedTogether[]} feeds
- */
-function cancelFeedRefreshes(feeds) {
-  const canceled = getFeedsCanceledTogether(feeds)
-  if (canceled.has('feeds')) cancelRssFeedsRefresh()
-  if (canceled.has('platforms')) cancelPlatformFeedRefresh()
-  if (canceled.has('subscriptions')) cancelSubscriptionRefresh()
+  cancelFeedRefreshes(currentTabFeeds.value, cancelSubscriptionRefresh)
 }
 
 /** The refresh may be owned by another window, so it is canceled everywhere. */
