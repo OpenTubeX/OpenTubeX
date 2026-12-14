@@ -323,6 +323,17 @@ Subscriptions:
     All Feeds Already Followed: Vi jam sekvas ĉiujn fluojn en ĉi tiu dosiero.
     YouTube Channels Skipped: YouTube-kanaloj estis preterlasitaj. Por aboni ilin, importu la dosieron en Datumoj kaj konservejo.
     Feeds Exported: Viaj RSS-fluoj estis eksportitaj.
+    Search Feeds: Serĉi fluojn
+    No Matching Feeds: Neniu fluo kongruas kun via serĉo.
+    Feed Count: 1 fluo | {count} fluoj
+    Selected Count: '{count} elektita | {count} elektitaj'
+    Select Feed: Elekti {feed}
+    Rename Feed: Alinomi {feed}
+    Feed Name: Nomo de fluo
+    Feeds Removed: 1 fluo forigita. | {count} fluoj forigitaj.
+    Sort By:
+      Latest Item Newest: Plej nova ero (plej nova)
+      Latest Item Oldest: Plej nova ero (plej malnova)
     Podcasts:
       Open: Serĉi podkastojn
       Title: Trovi podkaston

@@ -296,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Þú fylgir nú þegar öllum straumum í þessari skrá.
     YouTube Channels Skipped: YouTube-rásum var sleppt. Til að gerast áskrifandi að þeim skaltu flytja skrána inn undir Gögn og geymsla.
     Feeds Exported: RSS-straumarnir þínir hafa verið fluttir út.
+    Search Feeds: Leita í straumum
+    No Matching Feeds: Engir straumar passa við leitina þína.
+    Feed Count: '{count} straumur | {count} straumar'
+    Selected Count: '{count} valinn | {count} valdir'
+    Select Feed: Velja {feed}
+    Rename Feed: Endurnefna {feed}
+    Feed Name: Heiti straums
+    Feeds Removed: '{count} straumur fjarlægður. | {count} straumar fjarlægðir.'
+    Sort By:
+      Latest Item Newest: Nýjasta atriði (nýjast)
+      Latest Item Oldest: Nýjasta atriði (elst)
     Podcasts:
       Open: Leita að hlaðvörpum
       Title: Finna hlaðvarp

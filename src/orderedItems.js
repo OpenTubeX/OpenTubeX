@@ -77,3 +77,36 @@ export function applyEntryOrder(entries, playlistItemIds) {
   let next = 0
   return entries.map(entry => order.has(entry.playlistItemId) ? moved[next++] : entry)
 }
+
+/**
+ * Puts items that are missing from a list back where a remembered order had
+ * them: each right after the closest item before it in the remembered order
+ * that the result holds, or first. A remembered order that keeps removed
+ * items lets several removals be undone in any order.
+ * @param {string[]} ids The list's order
+ * @param {string[]} rememberedIds An earlier order, which can hold items the list lacks
+ * @param {(id: string) => boolean} [include] Which missing items to put back; all by default
+ * @returns {string[]}
+ */
+export function mergeRememberedOrder(ids, rememberedIds, include = () => true) {
+  const present = new Set(ids)
+  const START = Symbol('start')
+  /** @type {Map<string | symbol, string[]>} */
+  const insertions = new Map()
+  let anchor = START
+  for (const id of rememberedIds) {
+    if (present.has(id)) {
+      anchor = id
+    } else if (include(id)) {
+      present.add(id)
+      const group = insertions.get(anchor)
+      if (group) group.push(id)
+      else insertions.set(anchor, [id])
+    }
+  }
+  if (insertions.size === 0) return ids
+  return [
+    ...insertions.get(START) ?? [],
+    ...ids.flatMap(id => [id, ...insertions.get(id) ?? []])
+  ]
+}

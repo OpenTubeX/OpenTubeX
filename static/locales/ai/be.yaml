@@ -311,6 +311,17 @@ Subscriptions:
     All Feeds Already Followed: Вы ўжо падпісаны на ўсе стужкі з гэтага файла.
     YouTube Channels Skipped: Каналы YouTube прапушчаны. Каб падпісацца на іх, імпартуйце файл у раздзеле «Даныя і сховішча».
     Feeds Exported: Вашы RSS-стужкі экспартаваны.
+    Search Feeds: Пошук стужак
+    No Matching Feeds: Няма стужак, якія адпавядаюць вашаму пошуку.
+    Feed Count: '{count} стужка | {count} стужкі | {count} стужак'
+    Selected Count: Выбрана {count} | Выбрана {count} | Выбрана {count}
+    Select Feed: Выбраць {feed}
+    Rename Feed: Перайменаваць {feed}
+    Feed Name: Назва стужкі
+    Feeds Removed: Выдалена {count} стужка. | Выдалена {count} стужкі. | Выдалена {count} стужак.
+    Sort By:
+      Latest Item Newest: Апошні элемент (з навейшых)
+      Latest Item Oldest: Апошні элемент (са старэйшых)
     Podcasts:
       Open: Шукаць падкасты
       Title: Знайсці падкаст

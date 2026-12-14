@@ -296,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: 你已追蹤此檔案中的所有訂閱源。
     YouTube Channels Skipped: 已略過 YouTube 頻道。如要訂閱這些頻道，請在「資料與儲存空間」中匯入此檔案。
     Feeds Exported: 你的 RSS 訂閱源已匯出。
+    Search Feeds: 搜尋訂閱源
+    No Matching Feeds: 沒有符合搜尋的訂閱源。
+    Feed Count: '{count} 個訂閱源'
+    Selected Count: 已選取 {count} 個
+    Select Feed: 選取 {feed}
+    Rename Feed: 重新命名 {feed}
+    Feed Name: 訂閱源名稱
+    Feeds Removed: 已移除 {count} 個訂閱源。
+    Sort By:
+      Latest Item Newest: 最新項目（最新）
+      Latest Item Oldest: 最新項目（最舊）
     Podcasts:
       Open: 搜尋 Podcast
       Title: 尋找 Podcast

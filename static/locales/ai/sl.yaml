@@ -326,6 +326,17 @@ Subscriptions:
     All Feeds Already Followed: Vse vire v tej datoteki že spremljate.
     YouTube Channels Skipped: Kanali YouTube so bili preskočeni. Če se želite nanje naročiti, uvozite datoteko v razdelku Podatki in shramba.
     Feeds Exported: Vaši viri RSS so bili izvoženi.
+    Search Feeds: Išči po virih
+    No Matching Feeds: Nobeden vir ne ustreza vašemu iskanju.
+    Feed Count: '{count} vir | {count} vira | {count} viri | {count} virov'
+    Selected Count: '{count} izbran | {count} izbrana | {count} izbrani | {count} izbranih'
+    Select Feed: Izberi {feed}
+    Rename Feed: Preimenuj {feed}
+    Feed Name: Ime vira
+    Feeds Removed: Odstranjen je {count} vir. | Odstranjena sta {count} vira. | Odstranjeni so {count} viri. | Odstranjenih je {count} virov.
+    Sort By:
+      Latest Item Newest: Najnovejši element (najnovejše)
+      Latest Item Oldest: Najnovejši element (najstarejše)
     Podcasts:
       Open: Iskanje podkastov
       Title: Poišči podkast

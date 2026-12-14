@@ -296,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Dagoeneko fitxategi honetako jario guztiak jarraitzen dituzu.
     YouTube Channels Skipped: YouTube kanalak saltatu egin dira. Haietara harpidetzeko, inportatu fitxategia Datuak eta biltegiratzea atalean.
     Feeds Exported: Zure RSS jarioak esportatu dira.
+    Search Feeds: Bilatu jarioak
+    No Matching Feeds: Ez dago zure bilaketarekin bat datorren jariorik.
+    Feed Count: Jario 1 | {count} jario
+    Selected Count: '{count} hautatuta | {count} hautatuta'
+    Select Feed: Hautatu {feed}
+    Rename Feed: Aldatu {feed} izena
+    Feed Name: Jarioaren izena
+    Feeds Removed: Jario 1 kendu da. | {count} jario kendu dira.
+    Sort By:
+      Latest Item Newest: Elementu berriena (berriena)
+      Latest Item Oldest: Elementu berriena (zaharrena)
     Podcasts:
       Open: Bilatu podcastak
       Title: Aurkitu podcast bat

@@ -88,6 +88,11 @@
   margin: 0;
 }
 
+/* Following a podcast keeps its button focused, see PodcastSearchPrompt.vue */
+.followButton.pending {
+  cursor: progress;
+}
+
 @media only screen and (width <= 680px) {
   .podcastSearchForm {
     inline-size: 100%;

@@ -253,6 +253,17 @@ Subscriptions:
     All Feeds Already Followed: Вы уже подписаны на все ленты из этого файла.
     YouTube Channels Skipped: Каналы YouTube пропущены. Чтобы подписаться на них, импортируйте файл в разделе «Данные и хранилище».
     Feeds Exported: Ваши RSS-ленты экспортированы.
+    Search Feeds: Поиск лент
+    No Matching Feeds: Нет лент, соответствующих вашему запросу.
+    Feed Count: '{count} лента | {count} ленты | {count} лент'
+    Selected Count: Выбрано {count} | Выбрано {count} | Выбрано {count}
+    Select Feed: Выбрать {feed}
+    Rename Feed: Переименовать {feed}
+    Feed Name: Название ленты
+    Feeds Removed: Удалена {count} лента. | Удалено {count} ленты. | Удалено {count} лент.
+    Sort By:
+      Latest Item Newest: Последний элемент (сначала новые)
+      Latest Item Oldest: Последний элемент (сначала старые)
     Podcasts:
       Open: Искать подкасты
       Title: Найти подкаст

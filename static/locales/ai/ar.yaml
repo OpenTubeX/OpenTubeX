@@ -298,6 +298,17 @@ Subscriptions:
     All Feeds Already Followed: أنت تتابع بالفعل كل خلاصات هذا الملف.
     YouTube Channels Skipped: تم تخطي قنوات YouTube. للاشتراك فيها، استورد الملف من البيانات والتخزين.
     Feeds Exported: تم تصدير خلاصات RSS.
+    Search Feeds: البحث في الخلاصات
+    No Matching Feeds: لا توجد خلاصات تطابق بحثك.
+    Feed Count: لا توجد خلاصات ({count}) | خلاصة واحدة | خلاصتان ({count}) | {count} خلاصات | {count} خلاصةً | {count} خلاصة
+    Selected Count: لم تُحدَّد أي خلاصة ({count}) | تم تحديد خلاصة واحدة ({count}) | تم تحديد خلاصتين ({count}) | تم تحديد {count} خلاصات | تم تحديد {count} خلاصةً | تم تحديد {count} خلاصة
+    Select Feed: تحديد {feed}
+    Rename Feed: إعادة تسمية {feed}
+    Feed Name: اسم الخلاصة
+    Feeds Removed: لم تُزَل أي خلاصة ({count}). | أُزيلت خلاصة واحدة. | أُزيلت خلاصتان ({count}). | أُزيلت {count} خلاصات. | أُزيلت {count} خلاصةً. | أُزيلت {count} خلاصة.
+    Sort By:
+      Latest Item Newest: أحدث عنصر (الأحدث)
+      Latest Item Oldest: أحدث عنصر (الأقدم)
     Podcasts:
       Open: البحث عن بودكاست
       Title: العثور على بودكاست

@@ -296,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Már követi a fájl összes hírcsatornáját.
     YouTube Channels Skipped: A YouTube-csatornák kimaradtak. Ha fel szeretne iratkozni rájuk, importálja a fájlt a(z) Adatok és tárhely részben.
     Feeds Exported: Az RSS-csatornái exportálva.
+    Search Feeds: Hírcsatornák keresése
+    No Matching Feeds: Nincs a keresésnek megfelelő hírcsatorna.
+    Feed Count: 1 hírcsatorna | {count} hírcsatorna
+    Selected Count: '{count} kiválasztva | {count} kiválasztva'
+    Select Feed: '{feed} kiválasztása'
+    Rename Feed: '{feed} átnevezése'
+    Feed Name: Hírcsatorna neve
+    Feeds Removed: 1 hírcsatorna eltávolítva. | {count} hírcsatorna eltávolítva.
+    Sort By:
+      Latest Item Newest: Legújabb elem (legújabb)
+      Latest Item Oldest: Legújabb elem (legrégebbi)
     Podcasts:
       Open: Podcastok keresése
       Title: Podcast keresése

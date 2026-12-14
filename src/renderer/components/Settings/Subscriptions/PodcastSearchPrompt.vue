@@ -84,14 +84,28 @@
             :icon="['fas', 'check']"
             :disabled="true"
           />
+          <!-- Stays focusable while the feed loads, so the focus doesn't drop out of the dialog -->
           <FtButton
             v-else
             class="followButton"
-            :label="t('Subscriptions.Platforms.Follow')"
-            :icon="['fas', 'plus']"
+            :class="{ pending: addingUrls.has(result.feedUrl) }"
             :aria-label="t('Subscriptions.RSS Feeds.Podcasts.Follow Podcast', { podcast: result.title })"
-            @click="emit('add', result.feedUrl)"
-          />
+            :aria-disabled="addingUrls.has(result.feedUrl) ? 'true' : null"
+            @click="addingUrls.has(result.feedUrl) || emit('add', result.feedUrl)"
+          >
+            <FtLoader
+              v-if="addingUrls.has(result.feedUrl)"
+              inline
+              size="16px"
+              :tab-loading-indicator="false"
+            />
+            <FtIcon
+              v-else
+              :icon="['fas', 'plus']"
+              aria-hidden="true"
+            />
+            {{ t('Subscriptions.Platforms.Follow') }}
+          </FtButton>
         </li>
       </ul>
     </div>
@@ -110,7 +124,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -123,6 +137,14 @@ import FtRetryImage from '../../FtRetryImage.vue'
 
 import store from '../../../store/index'
 import { searchPodcasts } from '../../../helpers/podcasts'
+
+defineProps({
+  /** The feeds of found podcasts that are being followed */
+  addingUrls: {
+    type: Set,
+    default: () => new Set()
+  }
+})
 
 const emit = defineEmits(['add', 'close'])
 
@@ -147,6 +169,13 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => activeSearch?.abort())
+
+// The dialog stays open to follow more podcasts, but the disabled Following
+// button that replaces a followed podcast's Follow button can't keep the focus
+watch(followedUrls, async () => {
+  await nextTick()
+  if (document.activeElement === document.body) searchInput.value?.focus()
+})
 
 /**
  * @param {string} text

@@ -298,6 +298,17 @@ Subscriptions:
     All Feeds Already Followed: Xa segues todas as fontes deste ficheiro.
     YouTube Channels Skipped: Omitíronse as canles de YouTube. Para subscribirte a elas, importa o ficheiro en Datos e almacenamento.
     Feeds Exported: Exportáronse as túas fontes RSS.
+    Search Feeds: Buscar fontes
+    No Matching Feeds: Ningunha fonte coincide coa túa busca.
+    Feed Count: 1 fonte | {count} fontes
+    Selected Count: '{count} seleccionada | {count} seleccionadas'
+    Select Feed: Seleccionar {feed}
+    Rename Feed: Renomear {feed}
+    Feed Name: Nome da fonte
+    Feeds Removed: Quitouse 1 fonte. | Quitáronse {count} fontes.
+    Sort By:
+      Latest Item Newest: Último elemento (máis recente)
+      Latest Item Oldest: Último elemento (máis antigo)
     Podcasts:
       Open: Buscar podcasts
       Title: Atopar un podcast

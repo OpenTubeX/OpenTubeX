@@ -613,6 +613,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     subscriptionPostsAutoRefreshInterval: '0',
     subscriptionFeedsRefreshedTogether: [],
     rssFeedsAutoRefreshInterval: '0',
+    rssFeedsSortBy: 'custom',
     platformFeedAutoRefreshInterval: '0',
     platformFeedView: 'tabbed',
     enableClosedAppSubscriptionRefresh: !isElectron,

@@ -1,0 +1,176 @@
+.feedRow {
+  align-items: center;
+  border: 1px solid var(--tertiary-text-color);
+  border-radius: var(--shape-corner-medium);
+  display: flex;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+}
+
+.feedRow.selected {
+  border-color: var(--primary-color);
+}
+
+/* The row names the feed, so only its checkbox shows. It picks feeds instead
+   of holding a setting, so it reserves no gutter for changed-setting markers. */
+.feedRow .feedCheckbox {
+  border-inline-start: 0;
+  flex: none;
+  padding-inline-start: 0;
+}
+
+.feedCheckbox :deep(label) {
+  inline-size: 18px;
+  padding-inline-start: 18px;
+}
+
+.feedCheckbox :deep(.checkboxLabelText) {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  white-space: nowrap;
+}
+
+.feedIcon {
+  display: flex;
+  flex: none;
+  inline-size: 32px;
+  justify-content: center;
+}
+
+.feedRow.hasError .feedIcon {
+  color: var(--destructive-color);
+}
+
+.feedText {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.feedTitle,
+.feedUrl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pads the title by 8px, so it pulls back in line with the address */
+.feedTitleButton {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: calc(16px * var(--ui-roundness));
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 8px;
+  justify-self: start;
+  margin-inline: -8px 0;
+  max-inline-size: calc(100% + 8px);
+  min-block-size: 28px;
+  min-inline-size: 0;
+  padding-block: 2px;
+  padding-inline: 8px;
+  text-align: start;
+}
+
+.feedTitleButton:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+}
+
+.feedTitleButton:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.feedTitleButton .ft-icon {
+  color: var(--secondary-text-color);
+  flex: none;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity var(--motion-fast-effects);
+}
+
+.feedTitleButton:is(:hover, :focus-visible) .ft-icon {
+  opacity: 1;
+}
+
+/* Touch screens can't hover, so they always show that the name is editable */
+@media (hover: none) {
+  .feedTitleButton .ft-icon {
+    opacity: 1;
+  }
+}
+
+.feedNameInput {
+  background-color: color-mix(in srgb, var(--primary-text-color) 4%, var(--search-bar-color));
+  block-size: 28px;
+  border: 0;
+  border-radius: var(--shape-corner-small);
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  inline-size: calc(100% + 8px);
+  margin-inline: -8px 0;
+  min-inline-size: 0;
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+  padding-inline: 8px;
+}
+
+.feedGrip {
+  align-items: center;
+  background: transparent;
+  block-size: 32px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--secondary-text-color);
+  cursor: grab;
+  display: flex;
+  flex: none;
+  font-size: 16px;
+  inline-size: 32px;
+  justify-content: center;
+
+  /* The page scrolls past the grip, which a touch picks up instead */
+  touch-action: none;
+}
+
+.feedGrip:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+}
+
+.feedGrip:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.feedUrl,
+.feedLastItem {
+  color: var(--tertiary-text-color);
+  font-size: 0.85em;
+}
+
+.feedAvatar {
+  block-size: 32px;
+  border-radius: 50%;
+  inline-size: 32px;
+  object-fit: cover;
+}
+
+/* Matches the phone breakpoint of RssFeedSettings.vue */
+@media only screen and (width <= 680px) {
+  .feedRow {
+    gap: 8px;
+  }
+
+  /* Phones remove feeds through their checkboxes, which leaves the names more room */
+  .removeFeed {
+    display: none;
+  }
+}

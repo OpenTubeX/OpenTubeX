@@ -298,6 +298,17 @@ Subscriptions:
     All Feeds Already Followed: את/ה כבר עוקב/ת אחר כל הפידים בקובץ הזה.
     YouTube Channels Skipped: ערוצי YouTube דולגו. כדי להירשם אליהם, יש לייבא את הקובץ תחת נתונים ואחסון.
     Feeds Exported: פידי ה־RSS שלך יוצאו.
+    Search Feeds: חיפוש פידים
+    No Matching Feeds: אין פידים שתואמים לחיפוש שלך.
+    Feed Count: פיד אחד | {count} פידים | {count} פידים
+    Selected Count: נבחר {count} | נבחרו {count} | נבחרו {count}
+    Select Feed: בחירת {feed}
+    Rename Feed: שינוי שם של {feed}
+    Feed Name: שם הפיד
+    Feeds Removed: פיד אחד הוסר. | {count} פידים הוסרו. | {count} פידים הוסרו.
+    Sort By:
+      Latest Item Newest: הפריט האחרון (החדש ביותר)
+      Latest Item Oldest: הפריט האחרון (הישן ביותר)
     Podcasts:
       Open: חיפוש פודקאסטים
       Title: מציאת פודקאסט

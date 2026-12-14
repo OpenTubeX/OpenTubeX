@@ -15,6 +15,7 @@
 .rssFeedsHeader {
   --input-bottom-spacing: 0;
 
+  position: relative;
   display: grid;
   flex: none;
   gap: 16px;
@@ -29,6 +30,16 @@
 .rssFeedsHeader :deep(.ft-input-component) {
   inline-size: 100%;
   margin-block: 0;
+}
+
+/* The manager's fields and checkboxes add and pick feeds instead of holding
+   settings, so they reserve no gutter for changed-setting markers, which would
+   push them out of line with the list. */
+.rssFeedsHeader :deep(:is(.ft-input-component, .select, .pure-checkbox)) {
+  --select-outline-inline-start: 0;
+
+  border-inline-start: 0;
+  padding-inline-start: 0;
 }
 
 .rssFeedsScroller {
@@ -53,44 +64,70 @@
   padding-inline: 0;
 }
 
-.feedRow {
+/* The dragged row lifts on the settings page's own surface, see helpers/gridReorder.css */
+.feedItem {
+  --reorder-row-color: var(--bg-color);
+}
+
+/* Rows that never mounted estimate a row with a name and an address; released rows keep their measured height. */
+.feedItem.windowedListShell {
+  block-size: 64px;
+}
+
+.listControls {
   align-items: center;
-  border: 1px solid var(--tertiary-text-color);
-  border-radius: var(--shape-corner-medium);
   display: flex;
-  gap: 12px;
-  padding-block: 8px;
-  padding-inline: 16px 8px;
+  gap: 8px 12px;
 }
 
-.feedIcon {
-  display: flex;
-  flex: none;
-  inline-size: 32px;
-  justify-content: center;
-}
-
-.feedRow.hasError .feedIcon {
-  color: var(--destructive-color);
-}
-
-.feedText {
-  display: grid;
+.feedSearch {
   flex: 1;
   min-inline-size: 0;
 }
 
-.feedTitle,
-.feedUrl {
+.listControls :deep(.select) {
+  margin: 0;
+}
+
+.selectionBar {
+  align-items: center;
+  display: flex;
+  gap: 4px 12px;
+  margin-block-start: -8px;
+
+  /* Lines the checkbox up with the rows' checkboxes */
+  padding-inline-start: 9px;
+}
+
+.selectAll {
+  flex-shrink: 0;
+}
+
+.feedCount {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.feedUrl,
-.feedLastItem {
-  color: var(--tertiary-text-color);
-  font-size: 0.85em;
+.removeSelected {
+  --button-text-color: var(--destructive-color);
+
+  color: var(--destructive-color);
+  flex-shrink: 0;
+  margin-block: 0;
+  margin-inline: auto 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  white-space: nowrap;
 }
 
 /* The button leads the row on wide screens. Reversed, the description comes
@@ -110,20 +147,16 @@
 
 .feedSourceButtons {
   display: flex;
-  flex: none;
+
+  /* Shrinks below its buttons' width on phones, so they wrap instead of overflowing */
+  flex: 0 1 auto;
   flex-wrap: wrap;
+  min-inline-size: 0;
   gap: 8px;
 }
 
 .feedSourceButtons .btn {
   margin: 0;
-}
-
-.feedAvatar {
-  block-size: 32px;
-  border-radius: 50%;
-  inline-size: 32px;
-  object-fit: cover;
 }
 
 .feedInput {

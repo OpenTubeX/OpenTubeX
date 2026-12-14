@@ -296,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Anda sudah mengikuti semua feed dalam file ini.
     YouTube Channels Skipped: Saluran YouTube dilewati. Untuk berlangganan, impor file di Data & Penyimpanan.
     Feeds Exported: Feed RSS Anda telah diekspor.
+    Search Feeds: Cari feed
+    No Matching Feeds: Tidak ada feed yang cocok dengan pencarian Anda.
+    Feed Count: '{count} feed'
+    Selected Count: '{count} dipilih'
+    Select Feed: Pilih {feed}
+    Rename Feed: Ganti nama {feed}
+    Feed Name: Nama feed
+    Feeds Removed: '{count} feed dihapus.'
+    Sort By:
+      Latest Item Newest: Item terbaru (Terbaru)
+      Latest Item Oldest: Item terbaru (Terlama)
     Podcasts:
       Open: Cari podcast
       Title: Temukan podcast

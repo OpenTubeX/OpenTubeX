@@ -102,6 +102,73 @@
             :aria-label="t('Subscriptions.RSS Feeds.Add Feed')"
           />
         </div>
+        <div
+          v-if="showListControls"
+          class="listControls"
+        >
+          <FtInput
+            class="feedSearch"
+            input-type="search"
+            :label="t('Subscriptions.RSS Feeds.Search Feeds')"
+            :icon="['fas', 'magnifying-glass']"
+            :placeholder="t('Subscriptions.RSS Feeds.Search Feeds')"
+            :show-action-button="false"
+            :value="query"
+            @input="query = $event"
+          />
+          <!-- Phones sort through a menu beside the search, so the list keeps its room -->
+          <FtIconButton
+            v-if="phoneControls"
+            :title="t('Global.Sort By')"
+            :icon="sortByIcon"
+            theme="secondary"
+            :dropdown-options="sortByOptions"
+            :mobile-actions="sortByMobileActions"
+            @click="updateSortBy"
+          />
+          <FtSelect
+            v-else
+            size-to-content
+            :placeholder="t('Global.Sort By')"
+            :value="sortBy"
+            :select-names="sortByNames"
+            :select-values="SORT_BY_VALUES"
+            :icon="sortByIcon"
+            @change="updateSortBy"
+          />
+        </div>
+        <div
+          v-if="feeds.length > 0"
+          class="selectionBar"
+        >
+          <FtCheckboxList
+            ref="selectAllCheckbox"
+            class="selectAll"
+            :model-value="allSelected ? ['all'] : []"
+            :labels="[t('Select all')]"
+            :values="['all']"
+            :disabled-values="shownFeeds.length === 0 ? ['all'] : []"
+            :indeterminate-values="selectedFeeds.length > 0 && !allSelected ? ['all'] : []"
+            @update:model-value="setSelected(shownFeeds, $event.length > 0)"
+          />
+          <span
+            class="feedCount"
+            aria-live="polite"
+          >{{ countText }}</span>
+          <FtButton
+            class="removeSelected"
+            :label="t('User Playlists.Remove')"
+            :icon="['fas', 'trash']"
+            :disabled="selectedFeeds.length === 0"
+            variant="text"
+            @click="removeSelectedFeeds"
+          />
+        </div>
+        <!-- Outside the list's scroller, so it doesn't add to its scroll range -->
+        <span
+          class="visuallyHidden"
+          role="status"
+        >{{ reorderStatus }}</span>
       </div>
       <div
         ref="feedScroller"
@@ -117,72 +184,49 @@
             :icon="['fas', 'rss']"
             :message="t('Subscriptions.RSS Feeds.No Feeds')"
           />
+          <FtStatusMessage
+            v-else-if="shownFeeds.length === 0"
+            class="emptyState"
+            compact
+            tone="neutral"
+            :icon="['fas', 'magnifying-glass']"
+            :message="t('Subscriptions.RSS Feeds.No Matching Feeds')"
+          />
           <ul
             v-else
+            ref="feedList"
             class="feedList"
             :aria-label="t('Subscriptions.RSS Feeds.Followed Feeds')"
+            @pointerdown.capture="startFeedDrag"
           >
-            <li
-              v-for="feed in feeds"
+            <!-- Distant rows keep only an empty shell of their height, so long lists open quickly. Rows
+                 keep mounting while a feed is dragged, so the rows it passes show; the drag measures
+                 rows again when their size changes. -->
+            <FtWindowedListItem
+              v-for="(feed, index) in shownFeeds"
               :key="feed.url"
-              class="feedRow"
-              :class="{ hasError: errorFeedUrls.has(feed.url) }"
+              tag="li"
+              class="feedItem"
+              :data-feed-url="feed.url"
+              :initially-visible="index < INITIALLY_VISIBLE_ROWS"
+              :keep-mounted="draggedUrl === feed.url"
             >
-              <FtLoader
-                v-if="retryingFeedUrls.has(feed.url)"
-                class="feedIcon"
-                inline
-                :label="t('Subscriptions.RSS Feeds.Reloading Feed', { feed: feed.title || feed.url })"
-                :tab-loading-indicator="false"
+              <RssFeedRow
+                :url="feed.url"
+                :title="feed.title"
+                :avatar="feed.avatar"
+                :last-item="lastItems.get(feed.url) ?? null"
+                :selected="selectedUrls.has(feed.url)"
+                :has-error="errorFeedUrls.has(feed.url)"
+                :retrying="retryingFeedUrls.has(feed.url)"
+                :reorderable="canReorder"
+                @select="setSelected([feed], $event)"
+                @retry="retryFeed(feed)"
+                @remove="removeFeeds([feed])"
+                @rename="renameFeed(feed, $event)"
+                @move-key="moveWithKeyboard($event, feed)"
               />
-              <FtIcon
-                v-else-if="errorFeedUrls.has(feed.url)"
-                class="feedIcon"
-                :icon="['fas', 'circle-exclamation']"
-                aria-hidden="true"
-              />
-              <FtRetryImage
-                v-else-if="feed.avatar"
-                class="feedIcon feedAvatar"
-                :src="feed.avatar"
-                :fallback-icon="['fas', 'rss']"
-                alt=""
-              />
-              <FtIcon
-                v-else
-                class="feedIcon"
-                :icon="['fas', 'rss']"
-                aria-hidden="true"
-              />
-              <div class="feedText">
-                <bdi class="feedTitle">{{ feed.title || feed.url }}</bdi>
-                <span class="feedUrl">{{ feed.url }}</span>
-                <span
-                  v-if="lastItems.has(feed.url)"
-                  class="feedLastItem"
-                >
-                  {{ t('Subscriptions.RSS Feeds.Latest Item', { time: getRelativeTimeFromDate(lastItems.get(feed.url), true) }) }}
-                </span>
-              </div>
-              <FtIconButton
-                v-if="errorFeedUrls.has(feed.url)"
-                :title="t('Subscriptions.RSS Feeds.Retry Feed', { feed: feed.title || feed.url })"
-                :icon="['fas', 'arrows-rotate']"
-                theme="base-no-default"
-                :size="16"
-                :padding="8"
-                :disabled="retryingFeedUrls.has(feed.url)"
-                @click="retryFeed(feed)"
-              />
-              <FtIconButton
-                :title="t('Subscriptions.RSS Feeds.Remove Feed', { feed: feed.title || feed.url })"
-                :icon="['fas', 'trash']"
-                theme="base-no-default"
-                :size="16"
-                :padding="8"
-                @click="removeFeed(feed)"
-              />
-            </li>
+            </FtWindowedListItem>
           </ul>
         </div>
       </div>
@@ -194,7 +238,8 @@
     />
     <PodcastSearchPrompt
       v-if="showManager && showPodcastPrompt"
-      @add="addFeedFromPrompt"
+      :adding-urls="addingPodcastUrls"
+      @add="followPodcast"
       @close="showPodcastPrompt = false"
     />
   </FtSettingsSection>
@@ -203,23 +248,27 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { Translation, useI18n } from 'vue-i18n'
-import { FtIcon } from '@opentubex/icons'
 
 import FtButton from '../../FtButton/FtButton.vue'
+import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import FtInput from '../../FtInput/FtInput.vue'
-import FtLoader from '../../FtLoader/FtLoader.vue'
-import FtRetryImage from '../../FtRetryImage.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
+import FtWindowedListItem from '../../FtWindowedListItem/FtWindowedListItem.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 import PodcastSearchPrompt from './PodcastSearchPrompt.vue'
+import RssFeedRow from './RssFeedRow.vue'
 import RssHubFeedPrompt from './RssHubFeedPrompt.vue'
 
 import store from '../../../store/index'
+import { useGridReorder } from '../../../composables/useGridReorder'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
+import { useSortMenu } from '../../../composables/useSortMenu'
+import { mergeRememberedOrder, moveItemToRenderedOrder } from '../../../../orderedItems'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import {
@@ -234,7 +283,13 @@ import {
   rssFeedErrors,
   updateMissingRssFeedAvatars
 } from '../../../helpers/rssFeeds'
-import { getRelativeTimeFromDate, getTodayDateStrLocalTimezone, readFileWithPicker, showToast, writeFileWithPicker } from '../../../helpers/utils'
+import {
+  getIconForSortPreference,
+  getTodayDateStrLocalTimezone,
+  readFileWithPicker,
+  showToast,
+  writeFileWithPicker
+} from '../../../helpers/utils'
 import { getRssFeedLastItems } from '../../../helpers/lastUploads'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
 import { holdAndroidBackgroundWork } from '../../../helpers/androidBackgroundSync.js'
@@ -242,7 +297,7 @@ import { holdAndroidBackgroundWork } from '../../../helpers/androidBackgroundSyn
 const RSSHUB_NAME = 'RSSHub'
 const RSSHUB_URL = 'https://github.com/DIYgod/RSSHub'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // The refresh select repeats another section's label, so it names its section.
 const titleId = useId()
@@ -264,10 +319,309 @@ const isAdding = ref(false)
 const feedInput = useTemplateRef('feedInput')
 const feedScroller = useTemplateRef('feedScroller')
 const feedContent = useTemplateRef('feedContent')
+const feedList = useTemplateRef('feedList')
+const selectAllCheckbox = useTemplateRef('selectAllCheckbox')
 
 watch(enableRssFeeds, enabled => {
   if (!enabled) showManager.value = false
 })
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed} feed
+ */
+function feedName(feed) {
+  return feed.title || feed.url
+}
+
+// #region searching and sorting
+
+const query = ref('')
+const normalizedQuery = computed(() => query.value.trim().toLocaleLowerCase())
+// A search stays removable however few feeds it leaves
+const showListControls = computed(() => feeds.value.length > 1 || query.value !== '')
+
+// The custom order is the order of the followed feeds, which new feeds join at the end
+const SORT_BY_VALUES = ['custom', 'name_ascending', 'name_descending', 'last_upload_descending', 'last_upload_ascending']
+const sortByNames = computed(() => [
+  t('Playlist.Sort By.Custom'),
+  t('User Playlists.Sort By.NameAscending'),
+  t('User Playlists.Sort By.NameDescending'),
+  t('Subscriptions.RSS Feeds.Sort By.Latest Item Newest'),
+  t('Subscriptions.RSS Feeds.Sort By.Latest Item Oldest'),
+])
+const sortBy = computed(() => {
+  const value = store.getters.getRssFeedsSortBy
+  return SORT_BY_VALUES.includes(value) ? value : 'custom'
+})
+const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
+
+/** @param {string} value */
+function updateSortBy(value) {
+  store.dispatch('updateRssFeedsSortBy', value)
+}
+
+// Matches the phone breakpoint of RssFeedSettings.css
+const phoneControls = usePhoneLayout('(max-width: 680px)')
+const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(SORT_BY_VALUES, sortByNames, sortBy, updateSortBy)
+
+const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true }))
+
+/** @type {import('vue').ComputedRef<import('../../../helpers/rssFeeds').RssFeed[]>} */
+const sortedFeeds = computed(() => {
+  const compareNames = (a, b) => collator.value.compare(feedName(a), feedName(b))
+  switch (sortBy.value) {
+    case 'name_ascending':
+      return feeds.value.toSorted(compareNames)
+    case 'name_descending':
+      return feeds.value.toSorted((a, b) => compareNames(b, a))
+    case 'last_upload_descending':
+    case 'last_upload_ascending': {
+      const direction = sortBy.value === 'last_upload_descending' ? -1 : 1
+      // Feeds without items come last either way
+      return feeds.value.toSorted((a, b) => {
+        const first = lastItems.value.get(a.url) ?? null
+        const second = lastItems.value.get(b.url) ?? null
+        if (first === null || second === null) {
+          return (first === null) - (second === null) || compareNames(a, b)
+        }
+        return (first - second) * direction || compareNames(a, b)
+      })
+    }
+    default:
+      return feeds.value
+  }
+})
+
+/** The feeds that match the search, in the chosen order */
+const shownFeeds = computed(() => {
+  const search = normalizedQuery.value
+  if (search === '') return sortedFeeds.value
+  return sortedFeeds.value.filter(feed =>
+    feedName(feed).toLocaleLowerCase().includes(search) || feed.url.toLocaleLowerCase().includes(search))
+})
+
+// Rows that show right away when the manager opens, before the list measures which are near
+const INITIALLY_VISIBLE_ROWS = 20
+
+// #endregion searching and sorting
+
+function showFeedsNotSavedToast() {
+  showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
+}
+
+// #region selecting and removing
+
+/** @type {import('vue').ShallowRef<Set<string>>} */
+const selectedUrls = shallowRef(new Set())
+// Only shown feeds can be selected, so a search narrows what Remove applies to
+const selectedFeeds = computed(() => shownFeeds.value.filter(feed => selectedUrls.value.has(feed.url)))
+const allSelected = computed(() => shownFeeds.value.length > 0 && selectedFeeds.value.length === shownFeeds.value.length)
+
+const countText = computed(() => {
+  const selected = selectedFeeds.value.length
+  if (selected > 0) return t('Subscriptions.RSS Feeds.Selected Count', { count: selected }, selected)
+  const count = new Intl.NumberFormat([locale.value, 'en']).format(feeds.value.length)
+  return t('Subscriptions.RSS Feeds.Feed Count', { count }, feeds.value.length)
+})
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed[]} changed
+ * @param {boolean} selected
+ */
+function setSelected(changed, selected) {
+  const urls = new Set(selectedUrls.value)
+  for (const feed of changed) {
+    if (selected) urls.add(feed.url)
+    else urls.delete(feed.url)
+  }
+  selectedUrls.value = urls
+}
+
+// Removed feeds leave the selection, also when another device or window removed them
+watch(feeds, (current) => {
+  const urls = new Set(current.map(feed => feed.url))
+  if ([...selectedUrls.value].some(url => !urls.has(url))) {
+    selectedUrls.value = new Set([...selectedUrls.value].filter(url => urls.has(url)))
+  }
+})
+
+async function removeSelectedFeeds() {
+  if (selectedFeeds.value.length === 0) return
+  await removeFeeds(selectedFeeds.value)
+  // The disabled Remove button can't keep the focus
+  await nextTick()
+  if (document.activeElement === document.body) selectAllCheckbox.value?.$el.querySelector('input')?.focus()
+}
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed[]} removedFeeds
+ */
+async function removeFeeds(removedFeeds) {
+  const urls = new Set(removedFeeds.map(feed => feed.url))
+  // The row after a removed one takes its Remove button's focus
+  const shownUrls = shownFeeds.value.map(feed => feed.url)
+  const focusedUrl = document.activeElement?.closest('.feedItem')?.dataset.feedUrl
+  const nextUrl = focusedUrl && urls.has(focusedUrl)
+    ? shownUrls.slice(shownUrls.indexOf(focusedUrl)).find(url => !urls.has(url)) ??
+      shownUrls.slice(0, shownUrls.indexOf(focusedUrl)).findLast(url => !urls.has(url))
+    : undefined
+
+  // Undo restores the feeds as they were saved
+  /** @type {import('../../../helpers/rssFeeds').RssFeed[]} */
+  let removed = []
+  const saved = await store.dispatch('updateFollowedRssFeeds', (followed) => {
+    removed = followed.filter(feed => urls.has(feed.url))
+    if (removed.length === 0) return followed
+    rememberedOrder = mergeRememberedOrder(followed.map(feed => feed.url), rememberedOrder)
+    return followed.filter(feed => !urls.has(feed.url))
+  })
+  if (nextUrl !== undefined && document.activeElement === document.body) {
+    feedList.value?.querySelector(`[data-feed-url="${CSS.escape(nextUrl)}"] .removeFeed button`)?.focus()
+  }
+  if (saved === false) {
+    showFeedsNotSavedToast()
+    return
+  }
+  if (removed.length === 0) return
+
+  showToast({
+    message: t('Subscriptions.RSS Feeds.Feeds Removed', { count: removed.length }, removed.length),
+    icon: ['fas', 'trash'],
+    buttons: [undoRemovalButton(removed)],
+  })
+}
+
+/**
+ * The order of the followed feeds when feeds were last removed, which keeps the
+ * removed ones, so that undoing several removals in any order puts every feed
+ * back between the same neighbors
+ * @type {string[]}
+ */
+let rememberedOrder = []
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed[]} removed
+ */
+function undoRemovalButton(removed) {
+  return {
+    label: t('Undo'),
+    icon: ['fas', 'arrow-rotate-left'],
+    primary: true,
+    action: () => undoRemoval(removed),
+  }
+}
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed[]} removed
+ */
+async function undoRemoval(removed) {
+  const removedFeeds = new Map(removed.map(feed => [feed.url, feed]))
+  const saved = await store.dispatch('updateFollowedRssFeeds', (followed) => {
+    const followedFeeds = new Map(followed.map(feed => [feed.url, feed]))
+    // Feeds followed again meanwhile, such as by sync, stay where they are
+    const order = mergeRememberedOrder(followed.map(feed => feed.url), rememberedOrder, url => removedFeeds.has(url))
+    // Feeds that no remembered order holds, such as after reopening the settings, go last
+    const restored = order.map(url => followedFeeds.get(url) ?? removedFeeds.get(url))
+    const ordered = new Set(order)
+    const missing = removed.filter(feed => !ordered.has(feed.url))
+    return restored.length === followed.length && missing.length === 0 ? followed : [...restored, ...missing]
+  })
+  if (saved !== false) return
+  // The toast that offered Undo has closed, so the error offers it again
+  showToast({
+    message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'),
+    icon: ['fas', 'circle-exclamation'],
+    buttons: [undoRemovalButton(removed)],
+  })
+}
+
+// #endregion selecting and removing
+
+// #region renaming
+
+/**
+ * Names the feed in the app. Feeds keep the name they were followed with, so
+ * refreshes don't change it back.
+ * @param {import('../../../helpers/rssFeeds').RssFeed} feed
+ * @param {string} title
+ */
+async function renameFeed(feed, title) {
+  const saved = await store.dispatch('updateFollowedRssFeeds', followed => followed.map(item => (
+    item.url === feed.url ? { ...item, title } : item
+  )))
+  if (saved === false) showFeedsNotSavedToast()
+}
+
+// #endregion renaming
+
+// #region reordering
+
+// A search or another order shows only part of the custom order
+const canReorder = computed(() => sortBy.value === 'custom' && normalizedQuery.value === '' && feeds.value.length > 1)
+const reorderStatus = ref('')
+
+const { draggedId: draggedUrl, onPointerDown: startFeedDrag } = useGridReorder({
+  itemSelector: '.feedItem',
+  handleSelector: '.feedGrip',
+  getId: item => item.dataset.feedUrl,
+  commit: moveFeed,
+})
+
+/**
+ * Moves the feed next to its new rendered neighbors in the followed feeds
+ * @param {string} url
+ * @param {string[]} order
+ */
+async function moveFeed(url, order) {
+  // The edit runs again on the saved feeds, where another window's edit can reject the move
+  let moved = false
+  const saved = await store.dispatch('updateFollowedRssFeeds', (followed) => {
+    const result = moveItemToRenderedOrder(followed, feed => feed.url, url, order)
+    moved = result !== followed
+    return result
+  })
+  if (saved === false) {
+    showFeedsNotSavedToast()
+    return
+  }
+  const position = shownFeeds.value.findIndex(feed => feed.url === url)
+  if (!moved || position === -1) return
+  reorderStatus.value = t('Home Page.Section moved', {
+    section: feedName(shownFeeds.value[position]),
+    position: position + 1,
+    total: shownFeeds.value.length,
+  })
+}
+
+const KEYBOARD_MOVES = {
+  ArrowUp: (index) => index - 1,
+  ArrowDown: (index) => index + 1,
+  Home: () => 0,
+  End: (_index, lastIndex) => lastIndex,
+}
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {import('../../../helpers/rssFeeds').RssFeed} feed
+ */
+async function moveWithKeyboard(event, feed) {
+  const move = KEYBOARD_MOVES[event.key]
+  if (!move || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  event.preventDefault()
+  const order = shownFeeds.value.map(item => item.url)
+  const index = order.indexOf(feed.url)
+  const target = move(index, order.length - 1)
+  if (index === -1 || target === index || target < 0 || target >= order.length) return
+  order.splice(index, 1)
+  order.splice(target, 0, feed.url)
+  const grip = /** @type {HTMLElement} */ (event.currentTarget)
+  moveFeed(feed.url, order)
+  // Moving the row in the document drops its focus
+  await nextTick()
+  if (grip.isConnected && document.activeElement !== grip) grip.focus()
+}
+
+// #endregion reordering
 
 // Removing feeds shortens the list, which can leave the viewport past its end
 let contentResizeObserver = null
@@ -305,17 +659,39 @@ function stopObservingContent() {
  * @param {string} text
  */
 async function addFeedFromInput(text) {
-  if (await addFeed(text)) feedInput.value?.clear()
+  if (isAdding.value) return
+  isAdding.value = true
+  try {
+    if (await addFeed(text)) feedInput.value?.clear()
+  } finally {
+    isAdding.value = false
+  }
+}
+
+/** The podcasts that the podcast search is following */
+const addingPodcastUrls = shallowRef(new Set())
+
+/**
+ * Follows a podcast while its search stays open, so that several can be followed in a row
+ * @param {string} url
+ */
+async function followPodcast(url) {
+  if (addingPodcastUrls.value.has(url)) return
+  addingPodcastUrls.value = new Set([...addingPodcastUrls.value, url])
+  try {
+    await addFeed(url)
+  } finally {
+    addingPodcastUrls.value = new Set([...addingPodcastUrls.value].filter(adding => adding !== url))
+  }
 }
 
 /**
- * Closes the dialog right away and adds the feed through the URL box, which shows the progress
- * and keeps the address for another try if it fails
+ * Closes the RSSHub dialog right away and adds the feed through the URL box, which shows the
+ * progress and keeps the address for another try if it fails
  * @param {string} url
  */
 async function addFeedFromPrompt(url) {
   showRssHubPrompt.value = false
-  showPodcastPrompt.value = false
   feedInput.value?.setText(url)
   await addFeedFromInput(url)
   // The dialog couldn't return focus to the button that opened it, which is disabled while the feed loads
@@ -328,8 +704,6 @@ async function addFeedFromPrompt(url) {
  * @returns {Promise<boolean>} whether the feed is followed now
  */
 async function addFeed(text) {
-  if (isAdding.value) return false
-
   const url = normalizeHttpUrl(text)
   if (url === null) {
     showToast({ message: t('Subscriptions.RSS Feeds.Invalid Feed URL'), icon: ['fas', 'circle-exclamation'] })
@@ -340,7 +714,6 @@ async function addFeed(text) {
     return false
   }
 
-  isAdding.value = true
   // Lets the feed load and save in a hidden Android app
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   try {
@@ -360,7 +733,6 @@ async function addFeed(text) {
     return false
   } finally {
     releaseBackgroundHold()
-    isAdding.value = false
   }
 }
 
@@ -431,7 +803,7 @@ async function importOpml() {
     return [...followed, ...added]
   })
   if (saved === false) {
-    showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
+    showFeedsNotSavedToast()
     return
   }
   const messages = [
@@ -457,7 +829,7 @@ async function exportOpml() {
   try {
     const written = await writeFileWithPicker(
       `rss-feeds-${getTodayDateStrLocalTimezone()}.opml`,
-      buildOpml('RSS Feeds', feeds.value.map(feed => ({ xmlUrl: feed.url, title: feed.title || feed.url }))),
+      buildOpml('RSS Feeds', feeds.value.map(feed => ({ xmlUrl: feed.url, title: feedName(feed) }))),
       t('Subscriptions.RSS Feeds.OPML File'),
       'application/xml',
       '.opml',
@@ -470,12 +842,6 @@ async function exportOpml() {
   }
 }
 
-/**
- * @param {import('../../../helpers/rssFeeds').RssFeed} feed
- */
-function removeFeed(feed) {
-  store.dispatch('updateFollowedRssFeeds', followed => followed.filter(({ url }) => url !== feed.url))
-}
 </script>
 
 <style scoped src="./RssFeedSettings.css" />

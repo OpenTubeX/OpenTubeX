@@ -300,6 +300,17 @@ Subscriptions:
     All Feeds Already Followed: Већ пратите све фидове из ове датотеке.
     YouTube Channels Skipped: YouTube канали су прескочени. Да бисте се претплатили на њих, увезите датотеку у одељку Подаци и складиште.
     Feeds Exported: Ваши RSS фидови су извезени.
+    Search Feeds: Претражи фидове
+    No Matching Feeds: Ниједан фид не одговара вашој претрази.
+    Feed Count: '{count} фид | {count} фида | {count} фидова'
+    Selected Count: '{count} изабран | {count} изабрана | {count} изабраних'
+    Select Feed: Изабери {feed}
+    Rename Feed: Преименуј {feed}
+    Feed Name: Назив фида
+    Feeds Removed: Уклоњен је {count} фид. | Уклоњена су {count} фида. | Уклоњено је {count} фидова.
+    Sort By:
+      Latest Item Newest: Најновија ставка (најновија)
+      Latest Item Oldest: Најновија ставка (најстарија)
     Podcasts:
       Open: Претражи подкасте
       Title: Пронађи подкаст

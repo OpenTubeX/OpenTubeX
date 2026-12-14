@@ -345,6 +345,17 @@ Subscriptions:
     All Feeds Already Followed: Jy volg reeds elke voer in hierdie lêer.
     YouTube Channels Skipped: YouTube-kanale is oorgeslaan. Voer die lêer onder Data en berging in om op hulle in te teken.
     Feeds Exported: Jou RSS-voere is uitgevoer.
+    Search Feeds: Soek voere
+    No Matching Feeds: Geen voere pas by jou soektog nie.
+    Feed Count: 1 voer | {count} voere
+    Selected Count: '{count} gekies | {count} gekies'
+    Select Feed: Kies {feed}
+    Rename Feed: Hernoem {feed}
+    Feed Name: Voernaam
+    Feeds Removed: 1 voer verwyder. | {count} voere verwyder.
+    Sort By:
+      Latest Item Newest: Nuutste item (nuutste)
+      Latest Item Oldest: Nuutste item (oudste)
     Podcasts:
       Open: Soek podsendings
       Title: Vind ’n podsending
