@@ -318,7 +318,17 @@ export function getFollowedChannels() {
   return disabled.length === 0 ? followed : followed.filter(channel => !disabled.includes(channel.platform))
 }
 
-const followedChannelKeys = computed(() => new Set(getFollowedChannels().map(getPlatformChannelKey)))
+/**
+ * PeerTube finds channel names regardless of case, so a channel followed by
+ * its address can differ in case from the name in search results.
+ * @param {string} platform
+ * @param {string} id
+ */
+function followLookupKey(platform, id) {
+  return getPlatformChannelKey({ platform, id: platform === 'peertube' ? id.toLowerCase() : id })
+}
+
+const followedChannelKeys = computed(() => new Set(getFollowedChannels().map(channel => followLookupKey(channel.platform, channel.id))))
 
 /**
  * Whether the user follows an item's channel, without scanning the followed
@@ -326,7 +336,7 @@ const followedChannelKeys = computed(() => new Set(getFollowedChannels().map(get
  * @param {{ platform: string, channelId?: string }} item
  */
 export function followsItemChannel(item) {
-  return !!item.channelId && followedChannelKeys.value.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
+  return !!item.channelId && followedChannelKeys.value.has(followLookupKey(item.platform, item.channelId))
 }
 
 /**
