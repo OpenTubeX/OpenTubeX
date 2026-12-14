@@ -255,7 +255,10 @@
           @pointerdown="handlePointerDown"
           @keydown="handleScrollKeydown"
         >
-          <div class="liveChatCommentList">
+          <div
+            ref="commentList"
+            class="liveChatCommentList"
+          >
             <TwitchChatMessage
               v-for="item in renderedMessages"
               :key="item.message.id"
@@ -305,7 +308,10 @@
           class="liveChatComments"
           tabindex="0"
         >
-          <div class="liveChatCommentList">
+          <div
+            ref="threadContent"
+            class="liveChatCommentList"
+          >
             <p
               v-if="threadView.missingStart"
               class="twitchChatThreadNote"
@@ -562,8 +568,9 @@ import TwitchChatMessage from './TwitchChatMessage.vue'
 import TwitchChatComposer from './TwitchChatComposer.vue'
 import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
-import { isRendered } from '../../helpers/rendered'
 import { isAppHidden } from '../../helpers/appVisibility'
+import { MAX_LIVE_CHAT_ROWS, useLiveChatList } from '../../composables/useLiveChatList'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { tabPresentedKey } from '../../tabs/TabContext'
 import { getPlatformChannelRoute } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
@@ -610,9 +617,18 @@ function closeSettingsMenu(event) {
   event.preventDefault()
   settingsMenuOpen.value = false
 }
-const showScrollToBottom = ref(false)
 const scrollport = useTemplateRef('scrollport')
 const chatInner = useTemplateRef('chatInner')
+const commentList = useTemplateRef('commentList')
+const liveChatList = useLiveChatList({
+  scroller: scrollport,
+  content: commentList,
+  // The messages still take new ones behind a thread or a card, which hide only them.
+  visibilityElement: chatInner,
+  deliver: addMessages,
+  trimToLiveEdge: trimLiveMessagesToLiveEdge
+})
+const { showScrollToBottom, handleScroll, handleWheel, handlePointerDown, handleScrollKeydown, scheduleScrollSync } = liveChatList
 /** The messages hide behind the rewards, a thread, or a card. */
 const chatConcealed = computed(() => rewardsOpen.value || threadView.value !== null || userCard.value !== null)
 // Replays recompute this every second of playback, which mostly shows the
@@ -789,17 +805,7 @@ let nextOffset = null
 let fetchedUntil = 0
 let fetching = false
 let exhausted = false
-let stayAtEnd = true
-/** Keep the live edge light while retaining a larger, bounded read-back window. */
-const MAX_LIVE_MESSAGES = 150
-const MAX_READBACK_MESSAGES = 500
 const MAX_REPLAY_BUFFER_MESSAGES = 1000
-/** Coalesce busy chat bursts into ~8 DOM updates/sec while keeping quiet chats next-frame instant. */
-const LIVE_CHAT_BATCH_INTERVAL_MS = 120
-/** Pace offscreen read-back updates more gently while the user reads older messages. */
-const LIVE_CHAT_READBACK_BATCH_INTERVAL_MS = 500
-/** @type {{ viewport: HTMLElement, contentElement: HTMLElement, previousScrollTop: number, anchorElement: HTMLElement | null, anchorOffset: number } | null} */
-let pendingReadbackTrimRestore = null
 
 /** Each emote service is opt-in, as it learns the channel and the user's IP address. */
 const emoteSettings = computed(() => [
@@ -1380,6 +1386,7 @@ const threadVersion = ref(0)
 const openThreadId = ref(null)
 const threadTitleId = useId()
 const threadScrollport = useTemplateRef('threadScrollport')
+const threadContent = useTemplateRef('threadContent')
 const threadCloseButton = useTemplateRef('threadCloseButton')
 
 /**
@@ -1397,7 +1404,7 @@ function keepThreadMessage(message) {
 function trackThread(message) {
   if (!message.reply) return
   if (!threadMessages.has(message.reply.id)) {
-    const parent = pendingLiveMessages.findLast(candidate => candidate.id === message.reply.id) ??
+    const parent = liveChatList.pending.findLast(candidate => candidate.id === message.reply.id) ??
       messages.value.findLast(candidate => candidate.id === message.reply.id)
     if (parent) keepThreadMessage(parent)
   }
@@ -1455,7 +1462,7 @@ async function openThread(message) {
     if (start) startReply(start)
   }
   await nextTick()
-  if (threadScrollport.value) scrollOverlayToEnd(threadScrollport.value, threadScrollport.value.querySelector('.liveChatCommentList'))
+  if (threadScrollport.value) scrollOverlayToEnd(threadScrollport.value, threadContent.value)
   if (!canReply.value) threadCloseButton.value?.focus()
 }
 
@@ -1537,14 +1544,7 @@ function mentionUser(user) {
 }
 
 // A wider chat wraps fewer lines, which shortens the thread's scroll range.
-watch(threadScrollport, (viewport, _previous, onCleanup) => {
-  if (!viewport) return
-  const content = viewport.querySelector('.liveChatCommentList')
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(viewport, content))
-  observer.observe(viewport)
-  if (content) observer.observe(content)
-  onCleanup(() => observer.disconnect())
-}, { flush: 'post' })
+useScrollClamp(threadScrollport, threadContent)
 
 // New replies show at the end of the open thread while it is scrolled there.
 watch(() => threadView.value?.items.length, async () => {
@@ -1552,7 +1552,7 @@ watch(() => threadView.value?.items.length, async () => {
   if (!viewport) return
   const atEnd = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 1
   await nextTick()
-  if (atEnd) scrollOverlayToEnd(viewport, viewport.querySelector('.liveChatCommentList'))
+  if (atEnd) scrollOverlayToEnd(viewport, threadContent.value)
 })
 
 // Like on Twitch, typing @ suggests the people in the chat.
@@ -1793,43 +1793,6 @@ function formatMessageTime(message) {
   return message.timestamp == null ? '' : formatTime(message.timestamp, locale.value, timeFormat.value, { timeStyle: 'short' })
 }
 
-function captureReadbackTrimRestore(viewport, contentElement, removeCount) {
-  let restore = pendingReadbackTrimRestore
-  if (restore === null || restore.viewport !== viewport) {
-    const anchorElement = /** @type {HTMLElement | null} */ (contentElement.children[removeCount] ?? null)
-    restore = {
-      viewport,
-      contentElement,
-      previousScrollTop: viewport.scrollTop,
-      anchorElement,
-      anchorOffset: anchorElement?.offsetTop ?? 0
-    }
-    pendingReadbackTrimRestore = restore
-    return true
-  }
-
-  const currentIndex = restore.anchorElement
-    ? Array.prototype.indexOf.call(contentElement.children, restore.anchorElement)
-    : -1
-  const nextAnchor = /** @type {HTMLElement | null} */ (
-    currentIndex >= 0 ? contentElement.children[currentIndex + removeCount] ?? null : null
-  )
-  restore.previousScrollTop = viewport.scrollTop
-  restore.anchorElement = nextAnchor
-  restore.anchorOffset = nextAnchor?.offsetTop ?? 0
-  return false
-}
-
-function applyReadbackTrimRestore() {
-  const restore = pendingReadbackTrimRestore
-  pendingReadbackTrimRestore = null
-  if (restore === null || stopped || scrollport.value !== restore.viewport) return
-  const nextScrollTop = restore.anchorElement === null || !restore.anchorElement.isConnected
-    ? restore.previousScrollTop
-    : restore.previousScrollTop + restore.anchorElement.offsetTop - restore.anchorOffset
-  restoreOverlayScrollTop(restore.viewport, Math.max(0, nextScrollTop), restore.contentElement)
-}
-
 function addMessages(incoming) {
   if (incoming.length === 0) return
   let added = incoming
@@ -1841,84 +1804,27 @@ function addMessages(incoming) {
       return true
     })
   }
-  const limit = props.target.type === 'replay'
-    ? MAX_REPLAY_BUFFER_MESSAGES
-    : (stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES)
+  const limit = props.target.type === 'replay' ? MAX_REPLAY_BUFFER_MESSAGES : liveChatList.limit
   const total = messages.value.length + added.length
   const removeCount = total > limit ? total - limit : 0
-  let needsRestore = false
-  if (removeCount > 0 && props.target.type === 'live' && !stayAtEnd) {
-    const viewport = scrollport.value
-    const contentElement = viewport?.querySelector('.liveChatCommentList') ?? null
-    if (viewport && contentElement) {
-      needsRestore = captureReadbackTrimRestore(viewport, contentElement, removeCount)
-    }
-  }
   const combined = [...messages.value, ...added]
-  messages.value = removeCount > 0 ? combined.slice(-limit) : combined
-  if (needsRestore) {
-    nextTick(applyReadbackTrimRestore)
-  }
-}
-
-// Busy channels send many messages per second; coalesce bursts into paced batches
-// while keeping quiet chats and the user's own messages next-frame instant.
-let pendingLiveMessages = []
-let liveMessageFrame = null
-let liveMessageTimer = null
-let lastLiveFlushAt = 0
-
-/** Whether the chat itself is hidden, as in a background tab, rather than its messages behind a thread or a card, which still take new ones */
-function isChatHidden() {
-  return chatInner.value !== null && (!isRendered(chatInner.value) || isAppHidden())
-}
-
-function flushPendingLiveMessages() {
-  liveMessageFrame = null
-  if (stopped || pendingLiveMessages.length === 0 || isChatHidden()) return
-  lastLiveFlushAt = performance.now()
-  const batch = pendingLiveMessages
-  pendingLiveMessages = []
-  addMessages(batch)
-}
-
-function scheduleLiveMessageFlush(immediate = false) {
-  if (stopped || pendingLiveMessages.length === 0 || isChatHidden()) return
-  if (immediate && liveMessageTimer !== null) {
-    clearTimeout(liveMessageTimer)
-    liveMessageTimer = null
-  }
-  if (liveMessageFrame !== null || liveMessageTimer !== null) return
-  const interval = stayAtEnd ? LIVE_CHAT_BATCH_INTERVAL_MS : LIVE_CHAT_READBACK_BATCH_INTERVAL_MS
-  const remaining = immediate ? 0 : interval - (performance.now() - lastLiveFlushAt)
-  if (remaining <= 0) {
-    liveMessageFrame = requestAnimationFrame(flushPendingLiveMessages)
-  } else {
-    liveMessageTimer = setTimeout(() => {
-      liveMessageTimer = null
-      if (!stopped && liveMessageFrame === null && pendingLiveMessages.length > 0 && !isChatHidden()) {
-        liveMessageFrame = requestAnimationFrame(flushPendingLiveMessages)
-      }
-    }, remaining)
-  }
+  const update = () => { messages.value = removeCount > 0 ? combined.slice(-limit) : combined }
+  // A replay renders only the messages the player reached, so its rows don't match the list.
+  if (props.target.type === 'live') liveChatList.keepScrollAnchor(removeCount, update)
+  else update()
 }
 
 function handleVisibilityChange() {
-  if (!isAppHidden() && pendingLiveMessages.length > 0) {
-    scheduleLiveMessageFlush()
-  }
   if (rewardsRefreshSkipped && rewardsOpen.value) refreshRewards()
   if (sharedChatRefreshSkipped && !isAppHidden()) loadSharedChat()
 }
 
+// Busy channels send many messages per second; coalesce bursts into paced batches
+// while keeping quiet chats and the user's own messages next-frame instant.
 function queueLiveMessage(message) {
   if (recentMessageIds.has(message.id) || recentMessageIds.has(message.sourceId)) return
   trackThread(message)
-  pendingLiveMessages.push(message)
-  // Frames stop while hidden, so drop what the list would drop.
-  const cap = stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES
-  if (pendingLiveMessages.length > 2 * cap) pendingLiveMessages = pendingLiveMessages.slice(-cap)
-  scheduleLiveMessageFlush(Boolean(message.own))
+  liveChatList.queue(message, Boolean(message.own))
 }
 
 let recentMessagesGeneration = 0
@@ -1945,12 +1851,12 @@ async function loadRecentMessages() {
     recentMessageIds = new Set(recent.map(message => message.id))
     // The chat may have received some of them already, so they merge in time order.
     // A shared chat's recent messages are the originals, which the live copies name.
-    const known = new Set([...messages.value, ...pendingLiveMessages].flatMap(message => message.sourceId ? [message.id, message.sourceId] : [message.id]))
+    const known = new Set([...messages.value, ...liveChatList.pending].flatMap(message => message.sourceId ? [message.id, message.sourceId] : [message.id]))
     const earlier = recent.filter(message => !known.has(message.id))
     if (earlier.length === 0) return
-    const merged = [...earlier, ...messages.value, ...pendingLiveMessages].sort((a, b) => a.timestamp - b.timestamp)
-    pendingLiveMessages = []
-    messages.value = merged.slice(-(stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES))
+    const merged = [...earlier, ...messages.value, ...liveChatList.pending].sort((a, b) => a.timestamp - b.timestamp)
+    liveChatList.pending = []
+    messages.value = merged.slice(-liveChatList.limit)
     for (const message of earlier) trackThread(message)
   } catch (error) {
     if (generation === recentMessagesGeneration && !stopped) console.warn('Could not load the recent messages of the Twitch chat', error)
@@ -1960,100 +1866,16 @@ async function loadRecentMessages() {
 }
 
 function trimLiveMessagesToLiveEdge() {
-  if (props.target.type === 'live' && messages.value.length > MAX_LIVE_MESSAGES) {
-    messages.value = messages.value.slice(-MAX_LIVE_MESSAGES)
+  if (props.target.type === 'live' && messages.value.length > MAX_LIVE_CHAT_ROWS) {
+    messages.value = messages.value.slice(-MAX_LIVE_CHAT_ROWS)
   }
-}
-
-function handleScroll() {
-  const viewport = scrollport.value
-  if (!viewport) return
-  const atEnd = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 1
-  if (atEnd) {
-    const returningToLiveEdge = !stayAtEnd
-    stayAtEnd = true
-    if (returningToLiveEdge) {
-      if (pendingLiveMessages.length > 0) scheduleLiveMessageFlush(true)
-      else trimLiveMessagesToLiveEdge()
-    }
-  }
-  showScrollToBottom.value = !stayAtEnd
-}
-
-function handleWheel(event) {
-  if (event.deltaY < 0) stayAtEnd = false
-}
-
-function handlePointerDown(event) {
-  const clickedScrollbar = event.target instanceof Element && event.target.closest('.os-scrollbar-vertical') !== null
-  if (event.button === 1 || clickedScrollbar) {
-    stayAtEnd = false
-    return
-  }
-  if (event.pointerType !== 'touch') return
-
-  const element = event.currentTarget
-  const pointerId = event.pointerId
-  const startX = event.clientX
-  const startY = event.clientY
-  const finish = finishEvent => {
-    if (finishEvent.pointerId !== pointerId) return
-    element.removeEventListener('pointermove', handlePointerMove)
-    element.removeEventListener('pointerup', finish)
-    element.removeEventListener('pointercancel', finish)
-  }
-  const handlePointerMove = moveEvent => {
-    if (moveEvent.pointerId !== pointerId || Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 6) return
-    stayAtEnd = false
-    finish(moveEvent)
-  }
-  element.addEventListener('pointermove', handlePointerMove, { passive: true })
-  element.addEventListener('pointerup', finish, { passive: true })
-  element.addEventListener('pointercancel', finish, { passive: true })
-}
-
-function handleScrollKeydown(event) {
-  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) stayAtEnd = false
 }
 
 function scrollToBottom() {
   const viewport = scrollport.value
   if (!viewport) return
-  const returningToLiveEdge = !stayAtEnd
-  stayAtEnd = true
-  showScrollToBottom.value = false
-  if (returningToLiveEdge) {
-    if (pendingLiveMessages.length > 0) scheduleLiveMessageFlush(true)
-    else trimLiveMessagesToLiveEdge()
-  }
-  scrollOverlayToEnd(viewport, viewport.querySelector('.liveChatCommentList'))
-}
-
-let scrollSyncFrame = null
-function scheduleScrollSync() {
-  if (scrollSyncFrame !== null) return
-  scrollSyncFrame = requestAnimationFrame(() => {
-    scrollSyncFrame = null
-    if (!stopped) syncScrollPosition()
-  })
-}
-
-function syncScrollPosition() {
-  if (scrollSyncFrame !== null) {
-    cancelAnimationFrame(scrollSyncFrame)
-    scrollSyncFrame = null
-  }
-  const viewport = scrollport.value
-  // A background tab keeps its layout without rendering it, and measuring it
-  // would lay out the hidden tab. The messages report their new size once it
-  // shows again.
-  if (!viewport || !isRendered(viewport)) return
-  const content = viewport.querySelector('.liveChatCommentList')
-  if (stayAtEnd) {
-    scrollOverlayToEnd(viewport, content)
-  } else {
-    clampOverlayScrollTop(viewport, content)
-  }
+  liveChatList.returnToLiveEdge()
+  scrollOverlayToEnd(viewport, commentList.value)
 }
 
 /** @returns {OutgoingMessage | null} the message that was on its way */
@@ -2090,7 +1912,7 @@ function getRemovalMark(removal) {
 function removeMessages(removal) {
   if (removal.type === 'all') {
     messages.value = []
-    pendingLiveMessages = []
+    liveChatList.clear()
     // The recent messages on their way are from before the clear.
     recentMessagesGeneration++
     threadMessages.clear()
@@ -2104,7 +1926,7 @@ function removeMessages(removal) {
   const mark = getRemovalMark(removal)
   const marked = messages.value.map(mark)
   if (marked.some((message, index) => message !== messages.value[index])) messages.value = marked
-  pendingLiveMessages = pendingLiveMessages.map(mark)
+  liveChatList.pending = liveChatList.pending.map(mark)
   let threadChanged = false
   for (const [id, message] of threadMessages) {
     const next = mark(message)
@@ -2138,7 +1960,7 @@ async function loadBlockedUsers() {
     const hide = list => list.flatMap(message => withoutBlocked(message, blocked) ?? [])
     const shown = hide(messages.value)
     if (shown.length !== messages.value.length || shown.some((message, index) => message !== messages.value[index])) messages.value = shown
-    pendingLiveMessages = hide(pendingLiveMessages)
+    liveChatList.pending = hide(liveChatList.pending)
     let threadChanged = false
     for (const [id, message] of threadMessages) {
       const next = withoutBlocked(message, blocked)
@@ -2192,7 +2014,7 @@ function showsNotice(notice) {
  * @param {import('./twitchChat').TwitchChatRemoval & { type: 'user' }} removal
  */
 function getModerationNotice(removal) {
-  const last = pendingLiveMessages.findLast(message => message.login === removal.login) ??
+  const last = liveChatList.pending.findLast(message => message.login === removal.login) ??
     messages.value.findLast(message => message.login === removal.login)
   return {
     id: `moderation-${removal.login}-${removal.timestamp}`,
@@ -2439,7 +2261,7 @@ function sendMessage(text, queued = false, reply = replyTarget.value) {
   recordTwitchEmoteUses(body.split(' ').filter(word => composerEmotes.value.has(word)))
   frequentEmotesVersion.value++
   // Shows the message once Twitch confirms it.
-  stayAtEnd = true
+  liveChatList.stayAtEnd = true
 }
 
 /**
@@ -2507,12 +2329,11 @@ function resetReplay() {
   retryTimer = null
   replayGeneration++
   messages.value = []
-  stayAtEnd = true
-  showScrollToBottom.value = false
+  liveChatList.returnToLiveEdge()
   nextTick(() => {
     if (!scrollport.value) return
     restoreOverlayScrollTop(scrollport.value, 0)
-    clampOverlayScrollTop(scrollport.value, scrollport.value.querySelector('.liveChatCommentList'))
+    clampOverlayScrollTop(scrollport.value, commentList.value)
   })
   nextOffset = null
   fetchedUntil = 0
@@ -2525,36 +2346,12 @@ watch(() => [visibleMessages.value[0]?.id, visibleMessages.value.at(-1)?.id, vis
 watch([showLiveChatTimestamps, badgeMap, () => props.fullscreenOverlay], scheduleScrollSync, { flush: 'post' })
 // The messages that arrived behind the rewards, a thread, or a card show at the end once they show again.
 watch(chatConcealed, concealed => { if (!concealed) scheduleScrollSync() }, { flush: 'post' })
-watch(scrollport, (viewport, _previous, onCleanup) => {
-  if (!viewport) return
-  const content = viewport.querySelector('.liveChatCommentList')
-  let resizeTimer = null
-  const viewportObserver = new ResizeObserver(() => {
-    if (pendingLiveMessages.length > 0 && isRendered(viewport) && !isAppHidden()) {
-      scheduleLiveMessageFlush()
-    }
-    if (resizeTimer !== null) clearTimeout(resizeTimer)
-    resizeTimer = setTimeout(syncScrollPosition, 50)
-  })
-  const contentObserver = new ResizeObserver(syncScrollPosition)
-  viewportObserver.observe(viewport)
-  if (content) contentObserver.observe(content)
-  onCleanup(() => {
-    viewportObserver.disconnect()
-    contentObserver.disconnect()
-    if (resizeTimer !== null) clearTimeout(resizeTimer)
-  })
-}, { flush: 'post' })
 watch(rewardsOpen, open => {
-  if (!open && pendingLiveMessages.length > 0) scheduleLiveMessageFlush(true)
+  if (!open) liveChatList.scheduleFlush(true)
 }, { flush: 'post' })
-// Switching back from a background tab or restoring a retained player keeps the
-// same box size under content-visibility:hidden, so ResizeObserver does not fire.
+// The messages that waited show through useLiveChatList.
 if (isTabPresented !== null) {
   watch(isTabPresented, presented => {
-    if (presented && pendingLiveMessages.length > 0) {
-      scheduleLiveMessageFlush(true)
-    }
     if (presented && rewardsRefreshSkipped && rewardsOpen.value) refreshRewards()
     if (presented && sharedChatRefreshSkipped) loadSharedChat()
   }, { flush: 'post' })
@@ -2581,7 +2378,6 @@ if (props.target.type === 'live') {
 
 onBeforeUnmount(() => {
   stopped = true
-  pendingReadbackTrimRestore = null
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   window.removeEventListener('storage', handleStorage)
   themeObserver.disconnect()
@@ -2590,9 +2386,6 @@ onBeforeUnmount(() => {
   clearInterval(rewardsTimer)
   clearTimeout(sharedChatTimer)
   if (pendingTimer !== null) clearTimeout(pendingTimer)
-  if (liveMessageFrame !== null) cancelAnimationFrame(liveMessageFrame)
-  if (liveMessageTimer !== null) clearTimeout(liveMessageTimer)
-  if (scrollSyncFrame !== null) cancelAnimationFrame(scrollSyncFrame)
   socket?.close()
 })
 </script>

@@ -289,11 +289,11 @@
           tabindex="0"
           @pointerdown="handleLiveChatPointerDown"
           @scroll.passive="onScroll"
-          @scrollend="onScrollEnd"
           @keydown="handleLiveChatScrollKeydown"
-          @wheel.passive="stopScrollingToBottom"
+          @wheel.passive="handleLiveChatWheel"
         >
           <div
+            ref="commentListRef"
             class="liveChatCommentList"
           >
             <div
@@ -474,8 +474,9 @@ import { formatTime } from '../../helpers/dateFormat'
 import { getRandomColorClass } from '../../helpers/colors'
 import { getLocalVideoInfo, parseLocalTextRuns } from '../../helpers/api/local'
 import { isRecoverableNetworkError } from '../../helpers/networkRecovery'
-import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
+import { scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { MAX_LIVE_CHAT_ROWS, useLiveChatList } from '../../composables/useLiveChatList'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import {
   createCoalescingPoller,
@@ -483,14 +484,10 @@ import {
   shouldPrefetchReplay,
   takeDueReplayComments
 } from './liveChatReplay.js'
-import { isRendered } from '../../helpers/rendered'
 import { getLiveChatRemoval, removesLiveChatComment } from './liveChatRemoval.js'
-import { isAppHidden } from '../../helpers/appVisibility'
-import { tabPresentedKey } from '../../tabs/TabContext'
 
 const autolinker = new Autolinker()
 const router = useRouter()
-const isTabPresented = inject(tabPresentedKey, null)
 
 const phonePanelHeader = inject('phonePanelHeader', null)
 const props = defineProps({
@@ -534,46 +531,16 @@ const timeFormat = computed(() => store.getters.getTimeFormat)
 let liveChatInstance = null
 let hasEnded = false
 let isUnmounted = false
-let stayAtBottom = true
-let isScrollingToBottom = false
 /** Incremented by user scroll input so pending live-edge jumps can yield to it. */
 let userScrollGeneration = 0
-/** @type {number | null} */
-let liveEdgeScrollFrame = null
-/**
- * @typedef {object} ReadbackTrimRestore
- * @property {HTMLElement} viewport
- * @property {HTMLElement} contentElement
- * @property {number} previousScrollTop
- * @property {HTMLElement|null} anchorElement
- * @property {number} anchorOffset
- */
-/** @type {ReadbackTrimRestore|null} */
-let pendingReadbackTrimRestore = null
-/** @type {any[]} */
-let pendingLiveComments = []
-/** @type {number | null} */
-let liveCommentFrame = null
-/** @type {ReturnType<typeof setTimeout> | null} */
-let liveCommentTimer = null
-let lastLiveFlushAt = 0
 /** @type {number | null} */
 let startLiveChatFrame = null
 /** @type {ReturnType<typeof setTimeout> | null} */
 let finishLoadingTimer = null
 let skeletonShownAt = 0
 
-/** Coalesce busy chat bursts into ~8 DOM updates/sec while keeping quiet chats next-frame instant. */
-const LIVE_CHAT_BATCH_INTERVAL_MS = 120
-/** Pace offscreen read-back updates more gently while the user reads older messages. */
-const LIVE_CHAT_READBACK_BATCH_INTERVAL_MS = 500
 /** Avoid replacing a fast-loading skeleton before it can be perceived. */
 const MINIMUM_SKELETON_DURATION_MS = 1000
-/** Coalesce the repeated viewport resizes produced by stacked dock transitions. */
-const VIEWPORT_RESIZE_SETTLE_MS = 50
-/** Keep the live edge light while retaining a larger, bounded read-back window. */
-const MAX_LIVE_CHAT_COMMENTS = 150
-const MAX_LIVE_CHAT_READBACK_COMMENTS = 500
 
 /**
  * Replay messages, and their removals, that were fetched but that the player hasn't reached yet.
@@ -614,7 +581,6 @@ const showEnableChat = ref(false)
 const chatFailed = ref(false)
 const errorMessage = ref('')
 const showSuperChat = ref(false)
-const showScrollToBottom = ref(false)
 // Fade the top edge only once messages have scrolled under it.
 const liveChatFadeTop = ref(false)
 const settingsMenuOpen = ref(false)
@@ -683,13 +649,6 @@ const formattedWatchingCount = computed(() => {
 onBeforeUnmount(() => {
   emit('loaded', false)
   isUnmounted = true
-  pendingReadbackTrimRestore = null
-  clearPendingLiveComments()
-  document.removeEventListener('visibilitychange', handleVisibilityChange)
-  if (liveEdgeScrollFrame !== null) {
-    cancelAnimationFrame(liveEdgeScrollFrame)
-    liveEdgeScrollFrame = null
-  }
   stopOutsidePress?.()
   if (startLiveChatFrame !== null) {
     cancelAnimationFrame(startLiveChatFrame)
@@ -707,7 +666,6 @@ onMounted(() => {
   // Fullscreen docks stop pointer events from bubbling into the player. Capture
   // the event first so clicking another dock can still dismiss this menu.
   stopOutsidePress = listenForOutsidePress(handleChatSettingsClickOutside, true)
-  document.addEventListener('visibilitychange', handleVisibilityChange)
 
   // Setup can finish after a cached continuation has already returned. Starting
   // on the next frame guarantees the loading skeleton is painted before chat
@@ -831,32 +789,32 @@ function startLiveChatLocal() {
 }
 
 const commentsRef = useTemplateRef('commentsRef')
+const commentListRef = useTemplateRef('commentListRef')
+
+const liveChatList = useLiveChatList({
+  scroller: commentsRef,
+  content: commentListRef,
+  deliver: pushComments,
+  trimToLiveEdge: () => {
+    if (comments.length > MAX_LIVE_CHAT_ROWS) comments.splice(0, comments.length - MAX_LIVE_CHAT_ROWS)
+  },
+  onUserScroll: () => { userScrollGeneration++ }
+})
+const {
+  showScrollToBottom,
+  handleWheel: handleLiveChatWheel,
+  handlePointerDown: handleLiveChatPointerDown,
+  handleScrollKeydown: handleLiveChatScrollKeydown
+} = liveChatList
 
 watch(() => props.fullscreenOverlay, () => {
   // Entering and leaving the dock both change the viewport height, so the
   // previous end offset no longer marks the live edge.
-  if (stayAtBottom) {
+  if (liveChatList.stayAtEnd) {
     scrollToLiveAfterLayout()
   }
 })
 
-// Switching back from a background tab or restoring a retained player keeps the
-// same box size under content-visibility:hidden, so ResizeObserver does not fire.
-if (isTabPresented !== null) {
-  watch(isTabPresented, presented => {
-    if (presented && pendingLiveComments.length > 0) {
-      scheduleLiveCommentFlush(true)
-    }
-  }, { flush: 'post' })
-}
-
-/**
- * Keep the live edge glued across dock open/close animations and height shares.
- * Content changes are synchronized immediately, while viewport changes settle
- * first so a dock transition does not force scrollbar layout on every frame.
- * A stale scrollTop past the content end would otherwise leave an empty view
- * until the user scrolls up (same failure mode as the comments dock).
- */
 watch(commentsRef, (element, _previous, onCleanup) => {
   // A new viewport starts at the top without a scroll event.
   liveChatFadeTop.value = false
@@ -864,46 +822,8 @@ watch(commentsRef, (element, _previous, onCleanup) => {
     return
   }
 
-  const contentElement = element.querySelector('.liveChatCommentList')
-  let viewportResizeTimer = null
-  const syncScrollPosition = () => {
-    if (stayAtBottom) {
-      if (liveEdgeScrollFrame !== null) {
-        cancelAnimationFrame(liveEdgeScrollFrame)
-        liveEdgeScrollFrame = null
-      }
-      scrollOverlayToEnd(element, contentElement)
-    } else {
-      clampOverlayScrollTop(element, contentElement)
-    }
-  }
-  const viewportResizeObserver = new ResizeObserver(() => {
-    if (pendingLiveComments.length > 0 && isRendered(element) && !isAppHidden()) {
-      scheduleLiveCommentFlush()
-    }
-    if (viewportResizeTimer !== null) {
-      clearTimeout(viewportResizeTimer)
-    }
-    viewportResizeTimer = setTimeout(() => {
-      viewportResizeTimer = null
-      syncScrollPosition()
-    }, VIEWPORT_RESIZE_SETTLE_MS)
-  })
-  const contentResizeObserver = new ResizeObserver(syncScrollPosition)
-
   element.addEventListener('click', handleChannelLinkClick)
-  viewportResizeObserver.observe(element)
-  if (contentElement !== null) {
-    contentResizeObserver.observe(contentElement)
-  }
-  onCleanup(() => {
-    element.removeEventListener('click', handleChannelLinkClick)
-    viewportResizeObserver.disconnect()
-    contentResizeObserver.disconnect()
-    if (viewportResizeTimer !== null) {
-      clearTimeout(viewportResizeTimer)
-    }
-  })
+  onCleanup(() => element.removeEventListener('click', handleChannelLinkClick))
 }, { flush: 'post' })
 
 /**
@@ -1059,7 +979,7 @@ function removeComments(removal, batch) {
   }
   // Replays apply removals once the player reaches them, which leaves the
   // replay messages that are still to come.
-  pendingLiveComments = pendingLiveComments.flatMap(comment => update(comment) ?? [])
+  liveChatList.pending = liveChatList.pending.flatMap(comment => update(comment) ?? [])
   // A removed Super Chat leaves the ticker too.
   for (const comment of superChatComments.filter(comment => removesLiveChatComment(removal, comment))) {
     removeFromSuperChat(comment)
@@ -1081,8 +1001,7 @@ function revealComment(comment) {
  * video or to a different view of the chat leaves behind.
  */
 function clearChat() {
-  pendingReadbackTrimRestore = null
-  clearPendingLiveComments()
+  liveChatList.clear()
   comments.splice(0, comments.length)
   superChatComments.splice(0, superChatComments.length)
   clearSuperChatTimers()
@@ -1284,66 +1203,6 @@ function parseLiveChatMessage(message) {
   return mightHaveLink ? autolinker.link(html) : html
 }
 
-function clearPendingLiveComments() {
-  pendingLiveComments = []
-  if (liveCommentFrame !== null) {
-    cancelAnimationFrame(liveCommentFrame)
-    liveCommentFrame = null
-  }
-  if (liveCommentTimer !== null) {
-    clearTimeout(liveCommentTimer)
-    liveCommentTimer = null
-  }
-}
-
-function isChatHidden() {
-  return commentsRef.value !== null && (!isRendered(commentsRef.value) || isAppHidden())
-}
-
-function handleVisibilityChange() {
-  if (!isAppHidden() && pendingLiveComments.length > 0) {
-    scheduleLiveCommentFlush()
-  }
-}
-
-function scheduleLiveCommentFlush(immediate = false) {
-  if (isUnmounted || pendingLiveComments.length === 0 || isChatHidden()) {
-    return
-  }
-  if (immediate && liveCommentTimer !== null) {
-    clearTimeout(liveCommentTimer)
-    liveCommentTimer = null
-  }
-  if (liveCommentFrame !== null || liveCommentTimer !== null) {
-    return
-  }
-
-  const interval = stayAtBottom ? LIVE_CHAT_BATCH_INTERVAL_MS : LIVE_CHAT_READBACK_BATCH_INTERVAL_MS
-  const remaining = immediate ? 0 : interval - (performance.now() - lastLiveFlushAt)
-  if (remaining <= 0) {
-    liveCommentFrame = requestAnimationFrame(flushPendingLiveComments)
-  } else {
-    liveCommentTimer = setTimeout(() => {
-      liveCommentTimer = null
-      if (!isUnmounted && liveCommentFrame === null && pendingLiveComments.length > 0 && !isChatHidden()) {
-        liveCommentFrame = requestAnimationFrame(flushPendingLiveComments)
-      }
-    }, remaining)
-  }
-}
-
-function flushPendingLiveComments() {
-  liveCommentFrame = null
-  if (isUnmounted || pendingLiveComments.length === 0 || isChatHidden()) {
-    return
-  }
-
-  lastLiveFlushAt = performance.now()
-  const batch = pendingLiveComments
-  pendingLiveComments = []
-  deliverComments(batch, { recordSuperChats: false })
-}
-
 /**
  * Adds a Super Chat to the top ticker immediately so its presence and expiry
  * track real time instead of ordinary message batching or background-tab pauses.
@@ -1370,12 +1229,7 @@ function recordSuperChat(comment) {
  */
 function queueLiveComment(comment) {
   recordSuperChat(comment)
-  pendingLiveComments.push(comment)
-  const cap = stayAtBottom ? MAX_LIVE_CHAT_COMMENTS : MAX_LIVE_CHAT_READBACK_COMMENTS
-  if (pendingLiveComments.length > 2 * cap) {
-    pendingLiveComments = pendingLiveComments.slice(-cap)
-  }
-  scheduleLiveCommentFlush()
+  liveChatList.queue(comment)
 }
 
 /**
@@ -1398,98 +1252,25 @@ function deliverComments(batch, { recordSuperChats = true } = {}) {
 }
 
 /**
+ * Adds messages and bounds chat memory even when the user reads older messages.
  * @param {any[]} batch
  */
 function pushComments(batch) {
-  const shouldStayAtBottom = stayAtBottom
+  const stayAtEnd = liveChatList.stayAtEnd
   comments.push(...batch)
 
   // Trim before re-anchoring so the anchored scrollTop cannot point past
   // messages that were just removed from the top.
-  const commentLimit = shouldStayAtBottom
-    ? MAX_LIVE_CHAT_COMMENTS
-    : MAX_LIVE_CHAT_READBACK_COMMENTS
-  if (comments.length > commentLimit) {
-    trimLiveChatComments(commentLimit, !shouldStayAtBottom)
+  const removeCount = comments.length - liveChatList.limit
+  if (removeCount > 0) {
+    liveChatList.keepScrollAnchor(removeCount, () => comments.splice(0, removeCount))
   }
 
-  if (!isLoading.value && shouldStayAtBottom) {
-    scheduleLiveEdgeScroll()
+  // Replay batches and live flushes coalesce into one scroll correction per
+  // frame, after Vue renders the batch.
+  if (!isLoading.value && stayAtEnd) {
+    liveChatList.scheduleScrollSync()
   }
-}
-
-/**
- * Bounds chat memory even when the user reads older messages. When trimming a
- * read-back viewport, retain the first surviving DOM node as a scroll anchor so
- * removing its predecessors does not make the visible conversation jump.
- * @param {number} limit
- * @param {boolean} preserveScrollAnchor
- */
-function trimLiveChatComments(limit, preserveScrollAnchor) {
-  const removeCount = comments.length - limit
-  const viewport = commentsRef.value
-  /** @type {HTMLElement|null} */
-  const contentElement = viewport?.querySelector('.liveChatCommentList') ?? null
-
-  const needsRestore = preserveScrollAnchor && viewport && contentElement
-    ? captureReadbackTrimRestore(viewport, contentElement, removeCount)
-    : false
-
-  comments.splice(0, removeCount)
-
-  if (needsRestore) {
-    nextTick(applyReadbackTrimRestore)
-  }
-}
-
-/**
- * Records the first surviving message's position before Vue removes trimmed
- * nodes. Returns true when the caller should schedule `applyReadbackTrimRestore`
- * after mutating `comments`.
- * @param {HTMLElement} viewport
- * @param {HTMLElement} contentElement
- * @param {number} removeCount
- * @returns {boolean}
- */
-function captureReadbackTrimRestore(viewport, contentElement, removeCount) {
-  let restore = pendingReadbackTrimRestore
-
-  if (restore == null || restore.viewport !== viewport) {
-    const anchorElement = /** @type {HTMLElement|null} */ (contentElement.children[removeCount] ?? null)
-    restore = {
-      viewport,
-      contentElement,
-      previousScrollTop: viewport.scrollTop,
-      anchorElement,
-      anchorOffset: anchorElement?.offsetTop ?? 0
-    }
-    pendingReadbackTrimRestore = restore
-    return true
-  }
-
-  const currentIndex = restore.anchorElement
-    ? Array.prototype.indexOf.call(contentElement.children, restore.anchorElement)
-    : -1
-  const nextAnchor = /** @type {HTMLElement|null} */ (
-    currentIndex >= 0 ? contentElement.children[currentIndex + removeCount] ?? null : null
-  )
-  restore.previousScrollTop = viewport.scrollTop
-  restore.anchorElement = nextAnchor
-  restore.anchorOffset = nextAnchor?.offsetTop ?? 0
-  return false
-}
-
-function applyReadbackTrimRestore() {
-  const restore = pendingReadbackTrimRestore
-  pendingReadbackTrimRestore = null
-  if (restore == null || isUnmounted || commentsRef.value !== restore.viewport) {
-    return
-  }
-
-  const nextScrollTop = restore.anchorElement == null || !restore.anchorElement.isConnected
-    ? restore.previousScrollTop
-    : restore.previousScrollTop + restore.anchorElement.offsetTop - restore.anchorOffset
-  restoreOverlayScrollTop(restore.viewport, Math.max(0, nextScrollTop), restore.contentElement)
 }
 
 /**
@@ -1571,122 +1352,14 @@ function updateLiveChatFilter(value) {
 
 function onScroll() {
   const liveChatComments = commentsRef.value
-  if (liveChatComments === null || liveChatComments.clientHeight === 0) {
-    return
+  if (liveChatComments !== null && liveChatComments.clientHeight !== 0) {
+    liveChatFadeTop.value = liveChatComments.scrollTop > 1
   }
-
-  liveChatFadeTop.value = liveChatComments.scrollTop > 1
-  const isAtBottom = liveChatComments.scrollHeight - liveChatComments.scrollTop - liveChatComments.clientHeight <= 1
-
-  if (isAtBottom) {
-    const returningToLiveEdge = !stayAtBottom
-    stayAtBottom = true
-    isScrollingToBottom = false
-    showScrollToBottom.value = false
-    if (returningToLiveEdge && pendingLiveComments.length > 0) {
-      scheduleLiveCommentFlush(true)
-    }
-  } else if (!isScrollingToBottom) {
-    // Scroll events are also emitted while a replay seek replaces the list and
-    // while dock animations reflow it. Only explicit user input should cancel
-    // live-edge following; stopScrollingToBottom handles wheel, pointer, and
-    // keyboard input before the resulting scroll event arrives.
-    showScrollToBottom.value = !stayAtBottom && liveChatComments.scrollHeight > liveChatComments.clientHeight
-  }
-}
-
-function onScrollEnd() {
-  isScrollingToBottom = false
-  onScroll()
-}
-
-function stopScrollingToBottom() {
-  isScrollingToBottom = false
-  stayAtBottom = false
-  userScrollGeneration++
-}
-
-/**
- * Clicking links or selecting text in chat must not disable auto-follow. Pointer
- * input only expresses scroll intent when it pans the viewport or uses its
- * scrollbar; wheel and keyboard scrolling have their own handlers.
- * @param {PointerEvent} event
- */
-function handleLiveChatPointerDown(event) {
-  const clickedScrollbar = event.target instanceof Element && event.target.closest('.os-scrollbar-vertical') !== null
-  if (event.button === 1 || clickedScrollbar) {
-    stopScrollingToBottom()
-    return
-  }
-
-  if (event.pointerType !== 'touch') {
-    return
-  }
-
-  const element = event.currentTarget
-  const pointerId = event.pointerId
-  const startX = event.clientX
-  const startY = event.clientY
-
-  const finish = (finishEvent) => {
-    if (finishEvent.pointerId !== pointerId) {
-      return
-    }
-
-    element.removeEventListener('pointermove', handlePointerMove)
-    element.removeEventListener('pointerup', finish)
-    element.removeEventListener('pointercancel', finish)
-  }
-
-  const handlePointerMove = (moveEvent) => {
-    if (moveEvent.pointerId !== pointerId || Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 6) {
-      return
-    }
-
-    stopScrollingToBottom()
-    finish(moveEvent)
-  }
-
-  element.addEventListener('pointermove', handlePointerMove, { passive: true })
-  element.addEventListener('pointerup', finish, { passive: true })
-  element.addEventListener('pointercancel', finish, { passive: true })
-}
-
-/**
- * Keyboard scrolling does not emit pointer or wheel events. Cancel the
- * auto-follow hold before the browser moves the viewport so it is not snapped
- * back to the live edge on a busy chat.
- * @param {KeyboardEvent} event
- */
-function handleLiveChatScrollKeydown(event) {
-  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
-    stopScrollingToBottom()
-  }
+  liveChatList.handleScroll()
 }
 
 function hideSuperChat() {
   showSuperChat.value = false
-}
-
-/**
- * Replay batches and live flushes coalesce into one scroll correction per frame,
- * after Vue renders the batch.
- */
-function scheduleLiveEdgeScroll() {
-  if (liveEdgeScrollFrame !== null || !stayAtBottom) {
-    return
-  }
-
-  liveEdgeScrollFrame = requestAnimationFrame(() => {
-    liveEdgeScrollFrame = null
-    // Wheel/keyboard input or unmounting may have happened since scheduling.
-    // A background tab keeps its layout without rendering it, and measuring
-    // it would lay out the hidden tab. The comments report their new size
-    // once it shows again, which scrolls them to the live edge.
-    if (stayAtBottom && !isUnmounted && (commentsRef.value == null || isRendered(commentsRef.value))) {
-      scrollToBottom('instant')
-    }
-  })
 }
 
 /**
@@ -1698,23 +1371,14 @@ function scrollToBottom(behavior = scrollingBehaviour.value) {
     return
   }
 
-  const returningToLiveEdge = !stayAtBottom
-  stayAtBottom = true
-  showScrollToBottom.value = false
-  if (returningToLiveEdge && pendingLiveComments.length > 0) {
-    scheduleLiveCommentFlush(true)
-  }
-
-  const contentElement = liveChatComments.querySelector('.liveChatCommentList')
+  liveChatList.returnToLiveEdge()
 
   if (behavior === 'instant' || behavior === 'auto') {
-    isScrollingToBottom = false
     // Jump straight to the rendered comments end and update the scrollbar once.
-    scrollOverlayToEnd(liveChatComments, contentElement)
+    scrollOverlayToEnd(liveChatComments, commentListRef.value)
     return
   }
 
-  isScrollingToBottom = true
   liveChatComments.scrollTo({
     top: liveChatComments.scrollHeight,
     behavior
