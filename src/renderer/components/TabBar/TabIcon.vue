@@ -27,7 +27,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, getCurrentInstance, ref } from 'vue'
+import { computed, getCurrentInstance, ref, watch } from 'vue'
 
 import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import FtRetryImage from '../FtRetryImage.vue'
@@ -57,11 +57,15 @@ const parentScopeId = getCurrentInstance().vnode.scopeId
 const parentScope = parentScopeId ? { [parentScopeId]: '' } : {}
 
 const failedAvatarUrl = ref(null)
-const avatarUrl = computed(() => {
-  if (!props.avatar) return null
-  const url = getTabAvatarUrl(props.tab)
-  return url !== failedAvatarUrl.value ? url : null
+const sourceAvatarUrl = computed(() => props.avatar ? getTabAvatarUrl(props.tab) : null)
+// Lists keep the icon of a tab that navigates, so its next avatar, or a
+// return to one that failed for a moment, gets another try.
+watch(sourceAvatarUrl, () => {
+  failedAvatarUrl.value = null
 })
+const avatarUrl = computed(() => (
+  sourceAvatarUrl.value !== failedAvatarUrl.value ? sourceAvatarUrl.value : null
+))
 const pageIcon = computed(() => getTabPageIcon(props.tab))
 const icon = computed(() => pageIcon.value || props.fallbackIcon)
 </script>
