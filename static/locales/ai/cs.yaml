@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Odstranit tento playlist zde i na YouTube? Tato akce je nevratná."
   CreatePlaylistPrompt:
     Create on YouTube: "Vytvořit také na YouTube"
+  YouTube Playlists Only Take YouTube Videos: Playlisty YouTube přijímají jen videa z YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, který přijímá jen videa z YouTube"
 History:
   From Date: 'Od'
   To Date: 'Do'
@@ -2658,6 +2660,7 @@ Share:
   Share Link: "Sdílet odkaz"
   Share failed: "Odkaz se nepodařilo sdílet"
   Timestamp Link Copied: Odkaz s časovým údajem byl zkopírován do schránky
+  No Media Link: Sdílený text neobsahuje odkaz na video ani epizodu, kterou lze uložit.
 Context Menu:
   Opened in a Background Tab: "Otevřeno na kartě na pozadí"
   Open in a Background Tab: "Otevřít na kartě na pozadí"

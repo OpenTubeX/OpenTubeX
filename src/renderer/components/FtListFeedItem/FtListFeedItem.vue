@@ -23,7 +23,7 @@
       :class="{
         thumbnailSwipeReady: thumbnailSwipe.progress === 1,
         thumbnailSwipeLeft: thumbnailSwipe.direction === 'left',
-        thumbnailSwipeUndo: thumbnailSwipe.action.undo === true,
+        thumbnailSwipeUndo: thumbnailSwipe.action.undo === true || thumbnailSwipe.action.pressed === true,
       }"
       :title="thumbnailSwipe.action.label"
       aria-hidden="true"
@@ -32,8 +32,8 @@
     </div>
     <div
       ref="card"
-      class="ft-list-video ft-list-item result"
-      :class="{ grid: layout === 'grid', list: layout === 'list', watched: showWatchedStyle && watchProgress?.watched }"
+      class="ft-list-video ft-list-item"
+      :class="{ [appearance]: true, grid: layout === 'grid', list: layout === 'list', watched: showWatchedStyle && watchProgress?.watched }"
       @contextmenu="openContextMenu"
       @keydown="handleTileKeydown"
       @pointerdown="startMenuHold"
@@ -42,6 +42,23 @@
       @pointercancel="cancelMenuHold"
       @dragstart="handleMenuHoldDragStart"
     >
+      <!-- Like on YouTube videos, grid cards of user playlists reorder with their grab bar -->
+      <div
+        v-if="showGrabBar"
+        class="grabBar"
+        :class="{
+          grabBarDisabled: !grabBarEnabled,
+        }"
+        :role="grabBarEnabled ? 'button' : null"
+        :tabindex="grabBarEnabled ? 0 : null"
+        :aria-label="grabBarEnabled ? t('User Playlists.Reorder Hint') : null"
+        :title="grabBarEnabled ? t('User Playlists.Reorder Hint') : null"
+        :aria-keyshortcuts="grabBarEnabled ? 'ArrowUp ArrowDown Home End' : null"
+      >
+        <FtIcon
+          :icon="['fas', 'bars']"
+        />
+      </div>
       <div class="videoThumbnail">
         <RouterLink
           class="thumbnailLink"
@@ -94,6 +111,12 @@
           />
         </RouterLink>
         <div
+          v-if="thumbnailIndex !== null"
+          class="playlistIndexBadge"
+        >
+          {{ thumbnailIndex + 1 }}
+        </div>
+        <div
           v-if="data.isLive || durationText"
           class="videoDuration"
           :class="{ live: data.isLive }"
@@ -116,6 +139,79 @@
           :size="16"
           @click="openInExternalPlayer()"
         />
+        <!-- Like on YouTube videos, phones show these in the menu instead -->
+        <span
+          v-if="!useMobileThumbnailActions && (extraThumbnailActionButton || playlistSaving.canSave.value || inUserPlaylist)"
+          class="playlistIcons"
+        >
+          <FtIconButton
+            v-if="extraThumbnailActionButton"
+            :title="extraThumbnailActionButton.label"
+            :icon="extraThumbnailActionButton.icon"
+            class="extraThumbnailActionIcon"
+            theme="base"
+            :padding="playlistIconPadding"
+            :size="playlistIconSize"
+            @click="extraThumbnailActionButton.run()"
+          />
+          <FtIconButton
+            v-if="playlistSaving.canSave.value && !showQuickRemoveButton"
+            :title="t('User Playlists.Add to Playlist')"
+            :icon="playlistSaving.addToPlaylistIcon.value"
+            class="addToPlaylistIcon"
+            :class="{ alwaysVisible: alwaysShowAddToPlaylistButton }"
+            :padding="playlistIconPadding"
+            :size="playlistIconSize"
+            force-dropdown
+            mobile-sheet
+            dropdown-position-x="left"
+            :dropdown-portal="appearance === 'watchPlaylistItem'"
+            :dropdown-position-y="appearance === 'watchPlaylistItem' ? 'top' : 'bottom'"
+          >
+            <FtAddToPlaylistDropdown :video-data="playlistEntry" />
+          </FtIconButton>
+          <FtIconButton
+            v-if="showQuickBookmarkButton"
+            :title="playlistSaving.quickBookmarkLabel.value"
+            :icon="playlistSaving.quickBookmarkIcon.value"
+            class="quickBookmarkVideoIcon"
+            :class="{
+              bookmarked: playlistSaving.isQuickBookmarked.value,
+              alwaysVisible: alwaysShowAddToPlaylistButton,
+            }"
+            :theme="playlistSaving.isQuickBookmarked.value ? 'base favorite' : 'base'"
+            :padding="playlistIconPadding"
+            :size="playlistIconSize"
+            @click="playlistSaving.toggleQuickBookmark()"
+          />
+          <FtIconButton
+            v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoUp"
+            :title="t('User Playlists.Move Video Up')"
+            :icon="verticalMoveControls ? ['fas', 'arrow-up'] : ['fas', 'arrow-left']"
+            class="upArrowIcon"
+            :padding="playlistIconPadding"
+            :size="playlistIconSize"
+            @click="emitPlaylistEvent('move-video-up')"
+          />
+          <FtIconButton
+            v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoDown"
+            :title="t('User Playlists.Move Video Down')"
+            :icon="verticalMoveControls ? ['fas', 'arrow-down'] : ['fas', 'arrow-right']"
+            class="downArrowIcon"
+            :padding="playlistIconPadding"
+            :size="playlistIconSize"
+            @click="emitPlaylistEvent('move-video-down')"
+          />
+          <FtIconButton
+            v-if="inUserPlaylist && canRemoveFromPlaylist"
+            :title="t('User Playlists.Remove from Playlist')"
+            :icon="['fas', 'trash']"
+            class="trashIcon"
+            :padding="playlistIconPadding"
+            :size="playlistIconSize"
+            @click="emitPlaylistEvent('remove-from-playlist')"
+          />
+        </span>
       </div>
       <div class="info">
         <RouterLink
@@ -280,12 +376,23 @@
         :thumbnail="thumbnail"
         @close="showDownloadPrompt = false"
       />
+      <FtAddToPlaylistDropdown
+        v-if="mobilePlaylistPickerOpen && playlistEntry"
+        :video-data="playlistEntry"
+        force-sheet
+        @closed="mobilePlaylistPickerOpen = false"
+      />
+      <DownloadRemovePrompt
+        v-if="pendingSwipeRemoval"
+        :download="pendingSwipeRemoval"
+        @close="pendingSwipeRemoval = null"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
@@ -299,6 +406,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtRetryImage from '../FtRetryImage.vue'
+import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 
 import store from '../../store/index'
 import { followsItemChannel } from '../../helpers/platformFeed'
@@ -310,13 +418,16 @@ import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useWatchDate } from '../../composables/useWatchDate'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { formatDate } from '../../helpers/dateFormat.js'
-import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { markRssFeedItemsAsSeen, markRssFeedItemsAsUnseen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
-import { queueSwipeAction } from '../../helpers/videoSwipeActions'
+import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../helpers/videoSwipeActions'
+import { ytDlp } from '../../helpers/ytDlp'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import {
   copyToClipboard,
   formatDurationAsTimestamp,
@@ -394,8 +505,78 @@ const props = defineProps({
   showCategory: {
     type: Boolean,
     default: true
+  },
+  /** Like YouTube videos, `watchPlaylistItem` shows the compact rows of the watch page's playlist */
+  appearance: {
+    type: String,
+    default: 'result'
+  },
+  // Like on YouTube videos, entries of user playlists open with their playlist and offer its row actions.
+  playlistId: {
+    type: String,
+    default: null
+  },
+  playlistType: {
+    type: String,
+    default: null
+  },
+  playlistItemId: {
+    type: String,
+    default: null
+  },
+  alwaysShowAddToPlaylistButton: {
+    type: Boolean,
+    default: false
+  },
+  quickBookmarkButtonEnabled: {
+    type: Boolean,
+    default: true
+  },
+  // The row reorders through its own menu, so the thumbnail keeps only removal.
+  playlistRowMenu: {
+    type: Boolean,
+    default: false
+  },
+  canMoveVideoUp: {
+    type: Boolean,
+    default: false
+  },
+  canMoveVideoDown: {
+    type: Boolean,
+    default: false
+  },
+  canRemoveFromPlaylist: {
+    type: Boolean,
+    default: false
+  },
+  showGrabBar: {
+    type: Boolean,
+    default: false
+  },
+  grabBarEnabled: {
+    type: Boolean,
+    default: false
+  },
+  /** Like YouTube videos, playlist rows number their thumbnails */
+  thumbnailIndex: {
+    type: Number,
+    default: null
+  },
+  // Actions of the list that holds the item, such as the queue, which lead its menu.
+  rowMenuItems: {
+    type: Array,
+    default: () => []
   }
 })
+
+const emit = defineEmits([
+  'move-video-down',
+  'move-video-to-the-bottom',
+  'move-video-to-the-top',
+  'move-video-up',
+  'pause-player',
+  'remove-from-playlist',
+])
 
 const { t, locale } = useI18n()
 
@@ -420,7 +601,17 @@ const position = computed(() => {
 })
 const watchProgress = computed(() => position.value?.progress > 0 ? position.value : null)
 const watchDateText = useWatchDate(() => position.value?.watched ? historyEntry.value : null)
-const to = computed(() => ({ path: '/external-media', query: { url: props.data.url } }))
+const inUserPlaylist = computed(() => props.playlistType === 'user' && Boolean(props.playlistId))
+// Entries of a user playlist continue with the playlist, like YouTube videos in it
+const to = computed(() => ({
+  path: '/external-media',
+  query: {
+    url: props.data.url,
+    ...(inUserPlaylist.value
+      ? { playlistId: props.playlistId, playlistType: 'user', ...(props.playlistItemId ? { playlistItemId: props.playlistItemId } : {}) }
+      : {})
+  }
+}))
 // Items from other platforms link to the page of their channel
 const platform = computed(() => getPlatform(props.data.platform))
 const platformIcon = computed(() => platform.value ? PLATFORM_ICONS[platform.value.id] : null)
@@ -502,6 +693,8 @@ const externalPlayerItem = computed(() => ({
  * @param {number} [startTime] where a chapter starts, instead of the saved position
  */
 async function openInExternalPlayer(startTime) {
+  // Like for YouTube videos, the playing video stops for the external player.
+  emit('pause-player')
   const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   const opened = await openExternalPlayer({
     url: props.data.url,
@@ -623,6 +816,8 @@ onBeforeUnmount(() => {
 })
 
 const showDownloadPrompt = ref(false)
+const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
+const pendingSwipeRemoval = ref(null)
 const canDownload = computed(() => supportsYtDlp && store.getters.getEnableDownloads)
 watch(canDownload, (enabled) => {
   if (!enabled) showDownloadPrompt.value = false
@@ -745,7 +940,7 @@ const queueVideo = computed(() => ({
   ...(props.data.duration > 0 ? { lengthSeconds: props.data.duration } : {}),
   // Like on the media page, live streams start live and stay out of the history in the external player.
   ...(props.data.isLive ? { isLive: true } : {}),
-  route: to.value
+  route: { path: '/external-media', query: { url: props.data.url } }
 }))
 // The media page only exists where yt-dlp plays the item.
 const canQueue = computed(() => supportsYtDlp && historyId.value !== null)
@@ -769,9 +964,134 @@ const downloadItem = computed(() => canDownload.value
     })
   : null)
 
+// Like YouTube videos, media that plays on the media page can be saved in playlists.
+const playlistEntry = computed(() => {
+  if (!supportsYtDlp) return null
+  const entry = externalMediaPlaylistEntry(props.data)
+  const avatar = channelAvatar.value
+  return entry && typeof avatar === 'string' && /^https?:\/\//.test(avatar) ? { ...entry, authorThumbnail: avatar } : entry
+})
+const playlistSaving = useMediaPlaylistSaving(() => playlistEntry.value, () => thumbnail.value)
+const showQuickBookmarkButton = computed(() => playlistSaving.quickBookmarkEnabled.value && props.quickBookmarkButtonEnabled)
+const showQuickRemoveButton = computed(() => props.playlistRowMenu && inUserPlaylist.value && props.canRemoveFromPlaylist)
+const phoneLayout = usePhoneLayout()
+const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value)
+const mobilePlaylistPickerOpen = ref(false)
+const verticalMoveControls = computed(() => props.layout === 'list')
+const playlistIconPadding = computed(() => props.appearance === 'watchPlaylistItem' ? 5 : 6)
+const playlistIconSize = computed(() => props.appearance === 'watchPlaylistItem' ? 14 : 18)
+
+/** Like on YouTube videos, phones pick the playlists in a sheet below the player */
+function openAddToPlaylistPrompt() {
+  addToPlaylistItem.value?.run()
+}
+
+defineExpose({ openAddToPlaylistPrompt })
+
+/** @param {'move-video-up' | 'move-video-down' | 'move-video-to-the-top' | 'move-video-to-the-bottom' | 'remove-from-playlist'} event */
+function emitPlaylistEvent(event) {
+  // The playlist saves the entry by the same address as the history.
+  const args = [historyId.value, props.playlistItemId]
+  switch (event) {
+    case 'move-video-up': emit('move-video-up', ...args); break
+    case 'move-video-down': emit('move-video-down', ...args); break
+    case 'move-video-to-the-top': emit('move-video-to-the-top', ...args); break
+    case 'move-video-to-the-bottom': emit('move-video-to-the-bottom', ...args); break
+    case 'remove-from-playlist': emit('remove-from-playlist', ...args); break
+  }
+}
+
+const addToPlaylistItem = computed(() => playlistSaving.canSave.value
+  ? {
+      label: t('User Playlists.Add to Playlist'),
+      shortLabel: t('User Playlists.Save'),
+      actionId: 'addToPlaylist',
+      icon: playlistSaving.addToPlaylistIcon.value,
+      enabled: true,
+      run: () => {
+        if (useMobileThumbnailActions.value) {
+          mobilePlaylistPickerOpen.value = true
+        } else {
+          playlistSaving.openAddToPlaylistPrompt()
+        }
+      }
+    }
+  : null)
+const quickBookmarkItem = computed(() => showQuickBookmarkButton.value
+  ? {
+      label: playlistSaving.quickBookmarkLabel.value,
+      shortLabel: playlistSaving.quickBookmarkPlaylist.value.playlistName,
+      actionId: 'quickBookmark',
+      icon: playlistSaving.quickBookmarkIcon.value,
+      pressed: playlistSaving.isQuickBookmarked.value,
+      enabled: true,
+      run: () => playlistSaving.toggleQuickBookmark()
+    }
+  : null)
+const removeFromPlaylistItem = computed(() => inUserPlaylist.value && props.canRemoveFromPlaylist
+  ? {
+      label: t('User Playlists.Remove from Playlist'),
+      shortLabel: t('User Playlists.Remove'),
+      actionId: 'removeFromPlaylist',
+      icon: ['fas', 'trash'],
+      undo: true,
+      enabled: true,
+      run: () => emitPlaylistEvent('remove-from-playlist')
+    }
+  : null)
+const canMarkAsFullyWatched = computed(() => position.value?.seconds > 0 &&
+  position.value.seconds < (historyEntry.value.lengthSeconds || Infinity) - 2)
+const openWebsiteItem = computed(() => ({
+  // Feeds that aren't from a supported platform link to any website
+  label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
+  icon: platformIcon.value ?? ['fas', 'up-right-from-square'],
+  enabled: true,
+  run: () => openExternalLink(props.data.url)
+}))
+
+// The extra thumbnail button of the settings, like on YouTube videos, with
+// this item's counterparts of the YouTube link actions.
+const extraThumbnailActionButton = computed(() => {
+  const watched = position.value?.watched === true
+  switch (store.getters.getExtraThumbnailAction) {
+    case 'history':
+      return props.data.isLive
+        ? null
+        : { label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'), icon: ['fas', watched ? 'eye-slash' : 'eye'], run: () => setWatched(!watched) }
+    case 'markAsFullySeen':
+      return canMarkAsFullyWatched.value
+        ? { label: t('Video.Mark As Fully Watched'), icon: ['fas', 'flag-checkered'], run: () => setWatched(true, true) }
+        : null
+    case 'markAsSeen':
+      if (showMarkAsSeen.value) return { label: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'], run: () => markAsSeen() }
+      return showMarkAsUnseen.value ? { label: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: markAsUnseen } : null
+    case 'playNext':
+    case 'addToQueue':
+      return canQueue.value
+        ? queueSwipeAction(store.getters.getExtraThumbnailAction, [queueVideo.value], store.getters.getWatchQueue, { t, commit: store.commit, add: addToWatchQueue })
+        : null
+    case 'openBackgroundTab':
+      return process.env.IS_ELECTRON && store.getters.getTabsEnabled
+        ? { label: t('Context Menu.Open in a Background Tab'), icon: ['fas', 'clone'], run: () => openElsewhere({ background: true }) }
+        : null
+    case 'copyYoutube':
+      return copyLinkItem.value
+    case 'openYoutube':
+      return openWebsiteItem.value
+    case 'download':
+      return downloadItem.value
+    default:
+      return null
+  }
+})
+
 const menuItems = computed(() => {
   const watched = position.value?.watched === true
-  const items = []
+  // The bottom sheet leads with the thumbnail actions, so it leaves out list
+  // actions that repeat them, such as moving the item in a user playlist.
+  const thumbnailLabels = new Set(useMobileThumbnailActions.value ? thumbnailActions.value.map(action => action.label) : [])
+  const items = props.rowMenuItems.filter(item => !thumbnailLabels.has(item.label))
+  if (items.length > 0) items.push({ type: 'separator' })
   if (store.getters.getTabsEnabled) {
     items.push({
       label: t('Context Menu.Open in a New Tab'),
@@ -813,6 +1133,12 @@ const menuItems = computed(() => {
       run: () => addToWatchQueue(false)
     }, { type: 'separator' })
   }
+  // Phones lead the menu with these, like the thumbnail buttons elsewhere
+  if (!useMobileThumbnailActions.value) {
+    if (addToPlaylistItem.value) items.push(addToPlaylistItem.value)
+    if (quickBookmarkItem.value) items.push(quickBookmarkItem.value)
+    if (addToPlaylistItem.value) items.push({ type: 'separator' })
+  }
   if (!props.data.isLive) {
     items.push({
       label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
@@ -821,7 +1147,7 @@ const menuItems = computed(() => {
     })
   }
   // Without a saved position, marking it as watched already starts it over next time
-  if (position.value?.seconds > 0 && position.value.seconds < (historyEntry.value.lengthSeconds || Infinity) - 2) {
+  if (canMarkAsFullyWatched.value) {
     items.push({
       label: t('Video.Mark As Fully Watched'),
       icon: ['fas', 'flag-checkered'],
@@ -850,30 +1176,61 @@ const menuItems = computed(() => {
     })
   }
   if (downloadItem.value) items.push(downloadItem.value)
+  if (inUserPlaylist.value && (props.canMoveVideoUp || props.canMoveVideoDown)) {
+    if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
+    if (props.canMoveVideoUp) {
+      items.push({ label: t('User Playlists.Move Video to the Top'), icon: ['fas', 'arrow-up'], run: () => emitPlaylistEvent('move-video-to-the-top') })
+    }
+    if (props.canMoveVideoDown) {
+      items.push({ label: t('User Playlists.Move Video to the Bottom'), icon: ['fas', 'arrow-down'], run: () => emitPlaylistEvent('move-video-to-the-bottom') })
+    }
+  }
   // The queue group ends with a separator, which live items may not follow with any actions.
   if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
-  items.push(copyLinkItem.value, {
-    // Feeds that aren't from a supported platform link to any website
-    label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
-    icon: platformIcon.value ?? ['fas', 'up-right-from-square'],
-    run: () => openExternalLink(props.data.url)
-  })
+  items.push(copyLinkItem.value, openWebsiteItem.value)
   if (shareLinkItem.value) items.push(shareLinkItem.value)
   return items.map(item => item.type === 'separator' ? item : { enabled: true, ...item })
 })
 
-// Like on YouTube videos, phones can open the item without leaving the page,
-// unless "Open in a New Tab" opens tabs in the background already.
-const thumbnailActions = computed(() => (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
-  !store.getters.getOpenNewTabsInBackground && store.getters.getTabsEnabled
-  ? [{
+// Like on YouTube videos, phones lead the menu with the thumbnail buttons and
+// can open the item without leaving the page, unless "Open in a New Tab"
+// opens tabs in the background already.
+const thumbnailActions = computed(() => {
+  const actions = []
+  if ((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && !store.getters.getOpenNewTabsInBackground && store.getters.getTabsEnabled) {
+    actions.push({
       label: t('Context Menu.Open in a Background Tab'),
       shortLabel: t('Context Menu.Background Tab'),
       icon: ['fas', 'clone'],
       enabled: true,
       run: () => openElsewhere({ background: true })
-    }]
-  : [])
+    })
+  }
+  if (useMobileThumbnailActions.value) {
+    if (addToPlaylistItem.value) actions.push(addToPlaylistItem.value)
+    if (quickBookmarkItem.value) actions.push(quickBookmarkItem.value)
+    if (inUserPlaylist.value && props.canMoveVideoUp) {
+      actions.push({
+        label: t('User Playlists.Move Video Up'),
+        shortLabel: t('User Playlists.Move Up'),
+        icon: verticalMoveControls.value ? ['fas', 'arrow-up'] : ['fas', 'arrow-left'],
+        enabled: true,
+        run: () => emitPlaylistEvent('move-video-up')
+      })
+    }
+    if (inUserPlaylist.value && props.canMoveVideoDown) {
+      actions.push({
+        label: t('User Playlists.Move Video Down'),
+        shortLabel: t('User Playlists.Move Down'),
+        icon: verticalMoveControls.value ? ['fas', 'arrow-down'] : ['fas', 'arrow-right'],
+        enabled: true,
+        run: () => emitPlaylistEvent('move-video-down')
+      })
+    }
+    if (removeFromPlaylistItem.value) actions.push(removeFromPlaylistItem.value)
+  }
+  return actions
+})
 
 const menuButton = useTemplateRef('menuButton')
 const card = useTemplateRef('card')
@@ -887,8 +1244,8 @@ function openOptionsMenu() {
 }
 
 /**
- * The swipe actions from the settings that apply to items from other
- * platforms. Playlists and bookmarks only take YouTube videos.
+ * The swipe actions from the settings, like on YouTube videos. Live streams
+ * play from their channel's address, so playlists don't take them.
  * @param {'left' | 'right'} direction
  */
 function getThumbnailSwipeAction(direction) {
@@ -897,6 +1254,13 @@ function getThumbnailSwipeAction(direction) {
     : store.getters.getThumbnailRightSwipeAction
   const watched = position.value?.watched === true
   switch (actionId) {
+    case 'addToPlaylist':
+    case 'quickBookmark':
+      // In a user playlist, these remove the swiped entry, and in the bookmark
+      // playlist, so does the bookmark shortcut.
+      if (removeFromPlaylistItem.value && (actionId === 'addToPlaylist' ||
+        props.playlistId === playlistSaving.quickBookmarkPlaylist.value?._id)) return removeFromPlaylistItem.value
+      return actionId === 'addToPlaylist' ? addToPlaylistItem.value : quickBookmarkItem.value
     case 'history':
     case 'markAsFullySeen':
       if (props.data.isLive) return null
@@ -915,7 +1279,12 @@ function getThumbnailSwipeAction(direction) {
     case 'share':
       return shareLinkItem.value
     case 'download':
-      return downloadItem.value
+      // Like on YouTube videos, a download of the item is canceled or its file removed instead
+      return (canDownload.value && downloadSwipeAction(findSwipeDownload(store.getters.getYtDlpDownloads, '', props.data.url), {
+        t,
+        cancel: download => ytDlp.ytDlpCancelDownload(download.id),
+        remove: download => { pendingSwipeRemoval.value = download },
+      })) || downloadItem.value
     case 'addToQueue':
     case 'playNext':
       return canQueue.value

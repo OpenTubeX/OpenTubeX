@@ -484,6 +484,8 @@ User Playlists:
     Loading videos from {playlistName}: '{playlistName} سے ویڈیوز لوڈ ہو رہی ہیں'
     Adding missing videos to {playlistName}: 'غائب ویڈیوز {playlistName} میں شامل کی جا رہی ہیں'
     Checking {playlistName} for unavailable videos: '{playlistName} میں دستیاب نہ ہونے والی ویڈیوز کی جانچ ہو رہی ہے ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube پلے لسٹس صرف YouTube ویڈیوز قبول کرتی ہیں
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ایک YouTube پلے لسٹ ہے، جو صرف YouTube ویڈیوز قبول کرتی ہے"
 History:
   From Date: سے
   To Date: تک
@@ -2793,6 +2795,7 @@ Share:
   Share Link: لنک شیئر کریں
   Share failed: لنک شیئر نہیں ہو سکا
   Timestamp Link Copied: ٹائم اسٹیمپ لنک کلپ بورڈ پر کاپی ہو گیا
+  No Media Link: شیئر کردہ متن میں کسی ایسی ویڈیو یا قسط کا لنک نہیں ہے جسے محفوظ کیا جا سکے۔
 Context Menu:
   Opened in a Background Tab: پس منظر کے ٹیب میں کھولا گیا
   Open in a Background Tab: پس منظر کے ٹیب میں کھولیں

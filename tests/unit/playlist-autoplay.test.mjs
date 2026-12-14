@@ -13,6 +13,8 @@ import {
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
 import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../src/renderer/helpers/externalMediaHistory.js'
+import { shuffleItems } from '../../src/renderer/helpers/playlistSession.js'
 
 const playlistSource = readFileSync(new URL('../../src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue', import.meta.url), 'utf8')
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
@@ -64,6 +66,8 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     locale: ref('en-US'),
     SORT_BY_VALUES,
     isPlaylistSortOrder,
+    isExternalMediaHistoryId,
+    savedVideoRoute,
     isDurationSortOrder,
     getSortedRemotePlaylistItems,
     fillMissingPlaylistVideoDurations,
@@ -95,6 +99,7 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
       return null
     },
     expectedAutoSkipItem: null,
+    shuffleItems,
     router,
     showToast: toast => toasts.push(toast),
     showApiErrorToast: (_message, error) => errors.push(error),
@@ -102,11 +107,11 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     console: { error: error => errors.push(error) },
   }
   const load = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'function appendPlaylistVideos(', '\nasync function getPlaylistInformationLocal(')}\nloadCachedPlaylistInformation`, context)
-  const shuffle = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'function shuffleItems(', '\nconst playlistItemsWrapper =')}\nshufflePlaylistItems`, context)
+  const shuffle = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'function shufflePlaylistItems(', '\nconst playlistItemsWrapper =')}\nshufflePlaylistItems`, context)
   const state = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'const currentVideoIndexZeroBased =', '\nwatch(')}\n;({ nextVideo, upcomingVideos, playlistUnavailableVideoCount, isWaitingForNextVideo })`, context)
 
   const shouldStop = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'const videoIsLastInInPlaylistItems =', '\n/**\n * Index that')}\nshouldStopDueToPlaylistEnd`, context)
-  const playNext = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'function playNextVideo(', '\nfunction playPreviousVideo() {')}\nplayNextVideo`, context)
+  const playNext = vm.runInNewContext(`${extractSourceBetweenMarkers(playlistSource, 'function playNextVideo(', '\n/**\n * @param {{ autoplay?: boolean }} [options] whether to start the previous entry')}\nplayNextVideo`, context)
   const watch = {
     isCurrentlyPresented: () => true,
     isPlaybackPresented: () => true,

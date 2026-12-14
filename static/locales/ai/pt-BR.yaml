@@ -365,6 +365,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Carregando vídeos de {playlistName}'
     Adding missing videos to {playlistName}: 'Adicionando vídeos ausentes a {playlistName}'
     Checking {playlistName} for unavailable videos: 'Procurando vídeos indisponíveis em {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Playlists do YouTube só aceitam vídeos do YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é uma playlist do YouTube, que só aceita vídeos do YouTube"
 History:
   From Date: 'De'
   To Date: 'Até'
@@ -2612,6 +2614,7 @@ Share:
   Share Link: "Compartilhar link"
   Share failed: "Não foi possível compartilhar o link"
   Timestamp Link Copied: Link com marca temporal copiada para a área de download
+  No Media Link: O texto compartilhado não contém um link para um vídeo ou episódio que possa ser salvo.
 Context Menu:
   Opened in a Background Tab: "Aberto em uma aba em segundo plano"
   Open in a Background Tab: "Abrir em uma aba em segundo plano"

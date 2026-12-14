@@ -470,6 +470,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Ĉu forigi ĉi tiun ludliston ĉi tie kaj ĉe YouTube? Tio ne malfareblas."
   CreatePlaylistPrompt:
     Create on YouTube: "Krei ankaŭ ĉe YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-ludlistoj akceptas nur YouTube-videojn
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} estas YouTube-ludlisto, kiu akceptas nur YouTube-videojn"
 History:
   From Date: De
   To Date: Ĝis
@@ -2726,6 +2728,7 @@ Share:
   Share Link: Kunhavigi ligilon
   Share failed: Ne eblis kunhavigi la ligilon
   Timestamp Link Copied: Ligilo kun tempindiko kopiita al la tondujo
+  No Media Link: La kunhavigita teksto ne enhavas ligilon al video aŭ epizodo konservebla.
 Context Menu:
   Opened in a Background Tab: Malfermita en fona langeto
   Open in a Background Tab: Malfermi en fona langeto

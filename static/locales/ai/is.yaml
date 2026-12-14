@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Eyða þessum spilunarlista hér og á YouTube? Aðgerðin er ekki afturkallanleg."
   CreatePlaylistPrompt:
     Create on YouTube: "Búa einnig til á YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-spilunarlistar taka aðeins við YouTube-myndskeiðum
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er YouTube-spilunarlisti sem tekur aðeins við YouTube-myndskeiðum"
 History:
   From Date: 'Frá'
   To Date: 'Til'
@@ -2674,6 +2676,7 @@ Share:
   Share Link: "Deila tengli"
   Share failed: "Ekki tókst að deila tenglinum"
   Timestamp Link Copied: Tengill með tímamerki afritaður á klippispjald
+  No Media Link: Deildi textinn inniheldur ekki tengil á myndskeið eða þátt sem hægt er að vista.
 Context Menu:
   Opened in a Background Tab: "Opnað í bakgrunnsflipa"
   Open in a Background Tab: "Opna í flipa í bakgrunni"

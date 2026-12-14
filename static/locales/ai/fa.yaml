@@ -436,6 +436,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "این لیست پخش هم اینجا و هم در YouTube حذف شود؟ این کار قابل واگرد نیست."
   CreatePlaylistPrompt:
     Create on YouTube: "در YouTube هم ایجاد شود"
+  YouTube Playlists Only Take YouTube Videos: فهرست‌های پخش YouTube فقط ویدیوهای YouTube را می‌پذیرند
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} یک فهرست پخش YouTube است که فقط ویدیوهای YouTube را می‌پذیرد"
 History:
   From Date: 'از'
   To Date: 'تا'
@@ -2756,6 +2758,7 @@ Share:
   Share failed: "اشتراک‌گذاری پیوند ممکن نشد"
   Share Post: هم‌رسانی پست
   Timestamp Link Copied: پیوند زمان‌دار در بریده‌دان کپی شد
+  No Media Link: متن هم‌رسانی‌شده پیوندی به ویدیو یا قسمتی که بتوان ذخیره کرد ندارد.
 Context Menu:
   Opened in a Background Tab: "در یک زبانه در پس‌زمینه باز شد"
   Open in a Background Tab: "باز کردن در زبانه‌ای در پس‌زمینه"

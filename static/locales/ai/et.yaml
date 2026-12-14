@@ -342,6 +342,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Kas kustutada see esitusloend siin ja YouTube'is? Seda tegevust ei saa tagasi pöörata."
   CreatePlaylistPrompt:
     Create on YouTube: "Loo ka YouTube'is"
+  YouTube Playlists Only Take YouTube Videos: YouTube'i esitusloendid võtavad vastu ainult YouTube'i videoid
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube'i esitusloend, mis võtab vastu ainult YouTube'i videoid"
 History:
   From Date: 'Alates'
   To Date: 'Kuni'
@@ -2589,6 +2591,7 @@ Share:
   Share Link: "Jaga linki"
   Share failed: "Linki ei õnnestunud jagada"
   Timestamp Link Copied: Ajatempliga link kopeeriti lõikelauale
+  No Media Link: Jagatud tekst ei sisalda linki videole ega osale, mida saaks salvestada.
 Context Menu:
   Opened in a Background Tab: "Avatud taustal oleval vahelehel"
   Open in a Background Tab: "Ava taustal uuel vahelehel"

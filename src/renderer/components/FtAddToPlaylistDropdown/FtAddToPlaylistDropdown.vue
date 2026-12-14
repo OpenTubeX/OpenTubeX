@@ -46,8 +46,10 @@
             v-for="playlist in filteredPlaylists"
             :key="playlist._id"
             class="playlistRow"
+            :class="{ refused: refusesVideo(playlist) }"
             role="option"
             :aria-selected="containedIds.has(playlist._id)"
+            :aria-disabled="refusesVideo(playlist)"
             tabindex="0"
             @click="togglePlaylist(playlist)"
             @keydown.enter.prevent="togglePlaylist(playlist)"
@@ -62,7 +64,14 @@
             />
             <span class="playlistDetails">
               <span class="playlistName">{{ playlist.playlistName }}</span>
-              <span class="videoCount">{{ t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length) }}</span>
+              <span
+                v-if="refusesVideo(playlist)"
+                class="videoCount"
+              >{{ t('User Playlists.YouTube Playlists Only Take YouTube Videos') }}</span>
+              <span
+                v-else
+                class="videoCount"
+              >{{ t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length) }}</span>
             </span>
             <FtIcon
               class="stateIcon"
@@ -99,7 +108,8 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
 import { filterPlaylistsBySearch } from '../../helpers/localSearch'
-import { getVideoThumbnailUrl, showToast } from '../../helpers/utils'
+import { getSavedVideoThumbnailUrl, showToast } from '../../helpers/utils'
+import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
@@ -202,8 +212,8 @@ const playlists = computed(() => {
 })
 
 const videoThumbnail = computed(() => {
-  return getVideoThumbnailUrl(
-    props.videoData.videoId,
+  return getSavedVideoThumbnailUrl(
+    props.videoData,
     store.getters.getBackendPreference,
     store.getters.getCurrentInvidiousInstanceUrl,
     store.getters.getThumbnailPreference
@@ -231,13 +241,23 @@ function playlistThumbnail(playlist) {
     return thumbnailPlaceholder
   }
 
-  return getVideoThumbnailUrl(playlist.videos[0].videoId, store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl)
+  return getSavedVideoThumbnailUrl(playlist.videos[0], store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl) ?? thumbnailPlaceholder
+}
+
+/**
+ * Playlists synced with YouTube only take YouTube videos. A copy saved there
+ * already can still be removed.
+ * @param {object} playlist
+ */
+function refusesVideo(playlist) {
+  return !containedIds.value.has(playlist._id) && !playlistTakesVideo(playlist, props.videoData.videoId)
 }
 
 /**
  * @param {object} playlist
  */
 async function togglePlaylist(playlist) {
+  if (refusesVideo(playlist)) return
   const playlistName = playlist.playlistName
 
   if (containedIds.value.has(playlist._id)) {

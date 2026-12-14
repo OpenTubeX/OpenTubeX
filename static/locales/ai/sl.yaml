@@ -524,6 +524,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Nalaganje videoposnetkov iz {playlistName}'
     Adding missing videos to {playlistName}: 'Dodajanje manjkajočih videoposnetkov v {playlistName}'
     Checking {playlistName} for unavailable videos: 'Preverjanje nedostopnih videoposnetkov v {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Seznami predvajanja YouTube sprejemajo samo videoposnetke YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je seznam predvajanja YouTube, ki sprejema samo videoposnetke YouTube"
 History:
   From Date: 'Od'
   To Date: 'Do'
@@ -3130,6 +3132,7 @@ Share:
   Share failed: "Povezave ni bilo mogoče deliti"
   Share Post: Deli objavo
   Timestamp Link Copied: Povezava s časovnim žigom je kopirana v odložišče
+  No Media Link: Deljeno besedilo ne vsebuje povezave do videoposnetka ali epizode, ki bi jo bilo mogoče shraniti.
 Clipboard:
   Copy failed: Kopiranje v odložišče ni uspelo
   Cannot access clipboard without a secure connection: Brez varne povezave dostop do odložišča ni mogoč

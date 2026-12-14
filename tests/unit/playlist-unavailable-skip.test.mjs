@@ -4,17 +4,21 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { computed, effectScope, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 import { SORT_BY_VALUES } from '../../src/renderer/helpers/playlists.js'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 const source = readFileSync(new URL('../../src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue', import.meta.url), 'utf8')
 const playlistsSource = readFileSync(new URL('../../src/renderer/helpers/playlists.js', import.meta.url), 'utf8')
+const playlistSessionSource = readFileSync(new URL('../../src/renderer/helpers/playlistSession.js', import.meta.url), 'utf8')
 const slice = (text, start, end) => text.slice(text.indexOf(start), text.indexOf(end, text.indexOf(start)))
 const component = [
   'const skippedUnavailableItems = new Set(); let expectedAutoSkipItem = null',
   slice(playlistsSource, 'export function getPlaylistSkipAvailability(', 'export function videoDurationPresent(').replace('export function', 'function'),
   slice(source, 'function findIndexOfCurrentVideoInPlaylist(', 'function getPlaylistInfoWithDelay('),
   slice(source, 'const currentVideoIndexZeroBased =', 'const upcomingVideos ='),
-  slice(source, 'function shuffleItems(', 'const playlistItemsWrapper ='),
-  slice(source, 'function playNextVideo(', 'function playPreviousVideo() {'),
+  // Shuffled with the context's random numbers
+  slice(playlistSessionSource, 'export function shuffleItems(', '/**\n * Brings a saved').replace('export function', 'function'),
+  slice(source, 'function shufflePlaylistItems(', 'const playlistItemsWrapper ='),
+  slice(source, 'function playNextVideo(', '/**\n * @param {{ autoplay?: boolean }} [options] whether to start the previous entry'),
   slice(source, 'const currentItemKey = computed(', 'watch(() => props.playlistItemId,'),
   slice(source, 'watch(\n  [() => props.autoSkipUnavailable,', '// The watch view owns the skip actions'),
   'globalThis.actions = { playNextVideo, resetUnavailableSkipChain }',
@@ -33,6 +37,7 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
     playlistId: 'playlist',
     playlistType: 'user',
     autoSkipUnavailable: false,
+    autoplaySkippedUnavailable: false,
     watchViewLoading: false,
   })
   const playlistItems = shallowRef(items)
@@ -40,6 +45,7 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
   const navigations = []
   const skippedTo = []
   const restarts = []
+  const queuedPlayback = []
   const context = vm.createContext({
     props,
     playlistItems,
@@ -57,6 +63,8 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
     isUserPlaylist: computed(() => props.playlistType === 'user'),
     remotePlaylistSortOrder: ref(SORT_BY_VALUES.Custom),
     SORT_BY_VALUES,
+    isExternalMediaHistoryId,
+    savedVideoRoute,
     canPlayNextVideo: ref(true),
     router: {
       push(payload) { navigations.push(payload) },
@@ -71,6 +79,8 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
       if (name === 'restart-current-video') restarts.push({ autoplay: videoId })
     },
     store: { getters: {} },
+    tabId: 'tab',
+    requestQueuedPlayback: (_tabId, fullPath) => queuedPlayback.push(fullPath),
     navigationDownloadId: () => downloadId,
     Math: Object.assign(Object.create(Math), { random: () => 0 }),
     showToast() {},
@@ -97,7 +107,7 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
     await nextTick()
   }
 
-  return { props, navigations, skippedTo, restarts, randomizedPlaylistItems, failCurrentVideo, finishNavigation, actions: context.actions }
+  return { props, navigations, skippedTo, restarts, queuedPlayback, randomizedPlaylistItems, failCurrentVideo, finishNavigation, actions: context.actions }
 }
 
 test('looping shuffled playback skips consecutive unavailable videos and reaches a playable item', async t => {
@@ -156,6 +166,20 @@ test('reports automatic skips so the watch view can keep a pending autoplay', as
   await playlist.finishNavigation()
   await playlist.failCurrentVideo()
   assert.deepEqual(playlist.skippedTo, [playlist.navigations[0].path.slice('/watch/'.length)])
+})
+
+test('an unavailable video that was to play starts the episode it skips to', async t => {
+  const episode = { videoId: 'https://podcast.example.test/episode.mp3', playlistItemId: 'episode' }
+  const idle = setup(t, [episode, { videoId: 'B', playlistItemId: 'B' }])
+  await idle.failCurrentVideo()
+  assert.equal(idle.navigations[0].path, '/external-media')
+  assert.deepEqual(idle.queuedPlayback, [], 'a video opened without playing leaves the episode paused')
+
+  const playing = setup(t, [episode, { videoId: 'B', playlistItemId: 'B' }])
+  playing.props.autoplaySkippedUnavailable = true
+  await playing.failCurrentVideo()
+  assert.deepEqual(playing.skippedTo, [episode.videoId])
+  assert.deepEqual(playing.queuedPlayback, [resolveRoute(playing.navigations[0]).fullPath])
 })
 
 test('reports a single-item playlist loop as a navigation only when the route changes', async t => {

@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Queres eliminar esta lista de reprodución aquí e en YouTube? Isto non se pode desfacer."
   CreatePlaylistPrompt:
     Create on YouTube: "Crear tamén en YouTube"
+  YouTube Playlists Only Take YouTube Videos: As listas de reprodución de YouTube só admiten vídeos de YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é unha lista de reprodución de YouTube, que só admite vídeos de YouTube"
 History:
   From Date: 'Desde'
   To Date: 'Ata'
@@ -2719,6 +2721,7 @@ Share:
   Share Link: "Compartir ligazón"
   Share failed: "Non se puido compartir a ligazón"
   Timestamp Link Copied: Copiouse no portapapeis a ligazón coa marca de tempo
+  No Media Link: O texto compartido non contén unha ligazón a un vídeo ou episodio que se poida gardar.
 Context Menu:
   Opened in a Background Tab: "Aberto nunha lapela en segundo plano"
   Open in a Background Tab: "Abrir nunha lapela en segundo plano"

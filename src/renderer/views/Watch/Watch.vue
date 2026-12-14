@@ -1363,6 +1363,7 @@
           ref="watchVideoPlaylist"
           :watch-view-loading="isLoading"
           :auto-skip-unavailable="skipUnavailablePlaylistVideo && $store.getters.getSkipUnavailablePlaylistVideos"
+          :autoplay-skipped-unavailable="queuedPlaybackVideoId === videoId"
           :playlist-id="playlistId"
           :playlist-type="playlistType"
           :playlist-sort-order="playlistSortOrder"

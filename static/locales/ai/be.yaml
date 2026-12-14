@@ -433,6 +433,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Выдаліць гэты плэй-ліст тут і на YouTube? Гэта дзеянне нельга адмяніць."
   CreatePlaylistPrompt:
     Create on YouTube: "Стварыць таксама на YouTube"
+  YouTube Playlists Only Take YouTube Videos: Плэй-лісты YouTube прымаюць толькі відэа з YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} — плэй-ліст YouTube, які прымае толькі відэа з YouTube"
 History:
   From Date: 'Ад'
   To Date: 'Да'
@@ -2757,6 +2759,7 @@ Share:
   Share failed: "Не ўдалося падзяліцца спасылкай"
   Share Post: Абагуліць допіс
   Timestamp Link Copied: Спасылка на гэты момант скапіявана ў буфер абмену
+  No Media Link: Абагулены тэкст не змяшчае спасылкі на відэа ці эпізод, які можна захаваць.
 Context Menu:
   Opened in a Background Tab: "Адкрыта ў фонавай укладцы"
   Open in a Background Tab: "Адкрыць у фонавай укладцы"

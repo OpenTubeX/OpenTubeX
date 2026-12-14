@@ -414,6 +414,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Izbrisati ovu zbirku ovdje i na YouTubeu? To se ne može poništiti."
   CreatePlaylistPrompt:
     Create on YouTube: "Stvori i na YouTubeu"
+  YouTube Playlists Only Take YouTube Videos: YouTube popisi za reprodukciju primaju samo YouTube videozapise
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je YouTube popis za reprodukciju koji prima samo YouTube videozapise"
 History:
   From Date: 'Od'
   To Date: 'Do'
@@ -2691,6 +2693,7 @@ Share:
   Share Link: "Podijeli poveznicu"
   Share failed: "Poveznicu nije moguće podijeliti"
   Timestamp Link Copied: Poveznica s vremenskom oznakom kopirana je u međuspremnik
+  No Media Link: Dijeljeni tekst ne sadrži poveznicu na videozapis ili epizodu koju je moguće spremiti.
 Context Menu:
   Opened in a Background Tab: "Otvoreno u pozadinskoj kartici"
   Open in a Background Tab: "Otvori u kartici u pozadini"

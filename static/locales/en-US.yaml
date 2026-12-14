@@ -602,6 +602,8 @@ User Playlists:
   Save to: Save to…
   Add to Favorites: Add to {playlistName}
   Remove from Favorites: Remove from {playlistName}
+  YouTube Playlists Only Take YouTube Videos: YouTube playlists only take YouTube videos
+  Only YouTube Videos Can Be Saved In {playlistName}: '{playlistName} is a YouTube playlist, which only takes YouTube videos'
 
   Move Video Up: Move Video Up
   Move Video Down: Move Video Down
@@ -3775,6 +3777,7 @@ Share:
   Loading Video Information: "Loading video information…"
   Video Information Failed: "Could not load video information. Try again or open the link."
   No YouTube Video: "The shared text does not contain a YouTube video link."
+  No Media Link: "The shared text does not contain a link to a video or episode that can be saved."
   Playlist Not Found: "Create a playlist to save shared videos to."
   Share Link: "Share Link"
   Share failed: "Could not share the link"

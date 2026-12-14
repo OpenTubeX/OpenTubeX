@@ -385,6 +385,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Supprimer cette playlist ici et sur YouTube ? Cette opération ne peut pas être annulée."
   CreatePlaylistPrompt:
     Create on YouTube: "Créer aussi sur YouTube"
+  YouTube Playlists Only Take YouTube Videos: Les playlists YouTube n’acceptent que des vidéos YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} est une playlist YouTube, qui n’accepte que des vidéos YouTube"
 History:
   From Date: 'Du'
   To Date: 'Au'
@@ -2630,6 +2632,7 @@ Share:
   Share Link: "Partager le lien"
   Share failed: "Impossible de partager le lien"
   Timestamp Link Copied: Lien horodaté copié dans le presse-papiers
+  No Media Link: Le texte partagé ne contient aucun lien vers une vidéo ou un épisode pouvant être enregistré.
 Context Menu:
   Opened in a Background Tab: "Ouvert dans un onglet en arrière-plan"
   Open in a Background Tab: "Ouvrir dans un onglet en arrière-plan"

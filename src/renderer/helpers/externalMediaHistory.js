@@ -25,7 +25,82 @@ export function getExternalMediaHistoryId(url) {
  * @returns {videoId is string}
  */
 export function isExternalMediaHistoryId(videoId) {
-  return typeof videoId === 'string' && /^https?:\/\//.test(videoId)
+  // Schemes are case-insensitive, and imports can have any case.
+  return typeof videoId === 'string' && /^https?:\/\//i.test(videoId)
+}
+
+/**
+ * Whether a playlist can save a video. Playlists synced with a YouTube account
+ * only take YouTube videos: they leave this device with everything saved in
+ * them when the sign-in, its channel or playlist sync changes, or YouTube
+ * deletes them, and backups, exports and the sync server skip them.
+ * @param {{ youTube?: unknown } | null | undefined} playlist
+ * @param {unknown} videoId
+ */
+export function playlistTakesVideo(playlist, videoId) {
+  return !playlist?.youTube || !isExternalMediaHistoryId(videoId)
+}
+
+/**
+ * Whether saved data, such as an imported playlist entry, keys media from
+ * another site by a plain web address in the form the history saves.
+ * @param {unknown} videoId
+ * @returns {videoId is string}
+ */
+export function isValidExternalMediaId(videoId) {
+  return isExternalMediaHistoryId(videoId) && getExternalMediaHistoryId(videoId) === videoId
+}
+
+/**
+ * Imported playlist entries of media from other sites, keyed by their address
+ * in the form the history saves. Entries with other addresses, such as ones
+ * with credentials, are left out. YouTube videos stay as they are.
+ * @template {{ videoId?: unknown }} T
+ * @param {T[]} videos
+ * @returns {T[]}
+ */
+export function normalizeImportedPlaylistVideos(videos) {
+  return videos.flatMap(video => {
+    if (!isExternalMediaHistoryId(video.videoId)) return [video]
+    const videoId = getExternalMediaHistoryId(video.videoId)
+    if (videoId === null) return []
+    return [videoId === video.videoId ? video : { ...video, videoId }]
+  })
+}
+
+/**
+ * Where a saved video, such as a playlist entry, opens: the watch page, or the
+ * media page for media from other sites. Both take the playlist's query.
+ * @param {string} videoId
+ * @param {Record<string, string | undefined>} [query]
+ */
+export function savedVideoRoute(videoId, query = {}) {
+  return isExternalMediaHistoryId(videoId)
+    ? { path: '/external-media', query: { url: videoId, ...query } }
+    : { path: `/watch/${videoId}`, query }
+}
+
+/**
+ * The entry that saves a feed item in a playlist, like the history record of
+ * the media page: keyed by its address, with the details lists show for it.
+ * Live streams play from their channel's address, so they have none.
+ * @param {{ url: string, title?: string, author?: string, platform?: string | null, channelId?: string | null, thumbnail?: string, published?: number | null, duration?: number, viewCount?: number, isLive?: boolean }} item
+ * @returns {object | null}
+ */
+export function externalMediaPlaylistEntry(item) {
+  const videoId = getExternalMediaHistoryId(item.url)
+  if (videoId === null || item.isLive) return null
+  return {
+    videoId,
+    title: item.title || videoId,
+    author: item.author ?? '',
+    authorId: getExternalMediaAuthorId(item.platform, item.channelId),
+    ...(item.thumbnail ? { thumbnail: item.thumbnail } : {}),
+    lengthSeconds: Number.isFinite(item.duration) && item.duration > 0 ? item.duration : 0,
+    published: Number.isFinite(item.published) && item.published > 0 ? item.published : 0,
+    ...(Number.isFinite(item.viewCount) ? { viewCount: item.viewCount } : {}),
+    type: 'video',
+  }
 }
 
 /**

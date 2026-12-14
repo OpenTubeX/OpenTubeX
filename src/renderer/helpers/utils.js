@@ -14,6 +14,7 @@ import { isRoundedNumber } from './viewCounts'
 import { blobToDataUrl } from './fileData'
 import { saveAndroidFile } from './androidStorage'
 import { morphIntoNewTab } from './viewTransitions'
+import { isExternalMediaHistoryId } from './externalMediaHistory'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
 
 // allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
@@ -188,6 +189,22 @@ export function getVideoThumbnailUrl(videoId, backendPreference, currentInvidiou
     default:
       return `${baseUrl}/vi/${videoId}/${portrait ? 'oardefault' : 'maxresdefault'}.jpg`
   }
+}
+
+/**
+ * The thumbnail of a saved video, such as a playlist entry. Media from other
+ * sites, keyed by its address, keeps the one saved with it, if any.
+ * @param {{ videoId: string, thumbnail?: string }} video
+ * @param {'local' | 'invidious' | 'yattee'} backendPreference
+ * @param {string} currentInvidiousInstanceUrl
+ * @param {'' | 'hidden' | 'start' | 'middle' | 'end'} [thumbnailPreference]
+ * @returns {string | null}
+ */
+export function getSavedVideoThumbnailUrl(video, backendPreference, currentInvidiousInstanceUrl, thumbnailPreference = '') {
+  if (isExternalMediaHistoryId(video.videoId)) {
+    return thumbnailPreference !== 'hidden' && typeof video.thumbnail === 'string' && /^https?:\/\//i.test(video.thumbnail) ? video.thumbnail : null
+  }
+  return getVideoThumbnailUrl(video.videoId, backendPreference, currentInvidiousInstanceUrl, thumbnailPreference)
 }
 
 /**

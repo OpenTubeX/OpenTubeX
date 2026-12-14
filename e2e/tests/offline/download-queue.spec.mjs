@@ -140,9 +140,21 @@ test.describe('playlist video selection', () => {
         protected: false,
         createdAt: 1700000000000,
         lastUpdatedAt: 1700000000000,
-        videos: ['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc'].map((videoId, index) => ({
-          videoId, playlistItemId: `selection-${index}`, title: `Video ${index + 1}`, author: 'Channel', lengthSeconds: 60, type: 'video'
-        }))
+        videos: [
+          ...['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc'].map((videoId, index) => ({
+            videoId, playlistItemId: `selection-${index}`, title: `Video ${index + 1}`, author: 'Channel', lengthSeconds: 60, type: 'video'
+          })),
+          // Playlist downloads leave out media from other sites.
+          { videoId: 'https://podcast.example.test/episode.mp3', playlistItemId: 'selection-episode', title: 'Episode', author: 'Podcast', lengthSeconds: 60, type: 'video' },
+        ]
+      }, {
+        _id: 'episodes-playlist',
+        playlistName: 'Episodes playlist',
+        description: '',
+        protected: false,
+        createdAt: 1700000000000,
+        lastUpdatedAt: 1700000000000,
+        videos: [{ videoId: 'https://podcast.example.test/episode.mp3', playlistItemId: 'episode', title: 'Episode', author: 'Podcast', lengthSeconds: 60, type: 'video' }]
       }]
     }
   })
@@ -157,6 +169,15 @@ test.describe('playlist video selection', () => {
         return null
       })
     })
+    await goTo(page, 'userplaylists')
+    // Nothing in a playlist of episodes downloads with it.
+    await page.getByRole('link', { name: 'Episodes playlist', exact: true }).click({ button: 'right' })
+    await expect(page.getByRole('menuitem', { name: 'Open in a New Tab', exact: true })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Download Playlist', exact: true })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await page.getByRole('link', { name: 'Episodes playlist', exact: true }).click()
+    await expect(page.locator('.playlistInfo')).toContainText('Episodes playlist')
+    await expect(page.getByTitle('Download Playlist')).toHaveCount(0)
     await goTo(page, 'userplaylists')
     const prompt = page.locator('.downloadPromptCard')
     const download = prompt.getByRole('button', { name: 'Download', exact: true })
