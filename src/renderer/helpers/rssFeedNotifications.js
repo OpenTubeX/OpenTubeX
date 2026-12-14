@@ -3,18 +3,17 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import i18n from '../i18n/index'
 import store from '../store/index'
 import { getFeedItemNotificationTarget } from '../../notificationHistory'
-import { isWithinQuietHours } from '../../newUploadNotifications'
 import { deliverAndroidNotification } from './androidBackgroundSync.js'
 import { isAppHidden } from './appVisibility'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getFeedItemLocalNotificationId } from './capacitorSystemNotifications'
-import { parseTimeOfDay } from './digitalWellbeing'
 import {
   notificationThumbnailsAllowed,
   openNotificationEntry,
   showInAppNotification,
   supportsNotificationHistory
 } from './notificationHistory'
+import { isNotificationQuietTime } from './notificationQuietHours'
 
 const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
 
@@ -60,17 +59,6 @@ async function takeUnannounced(announcements) {
 }
 
 /**
- * The quiet hours of the digital wellbeing settings, during which
- * notifications make no sound
- */
-function isQuiet() {
-  return store.getters.getBedtimeSilenceNotifications && isWithinQuietHours({
-    start: parseTimeOfDay(store.getters.getBedtimeStart),
-    end: parseTimeOfDay(store.getters.getBedtimeEnd)
-  })
-}
-
-/**
  * Shows a notification about a new item, and adds it to the history, as the
  * notification mode says.
  * @param {RssFeed} feed
@@ -85,7 +73,7 @@ async function announce(feed, item) {
     : i18n.global.t('Subscriptions.New in {feed}', { feed: name })
   const body = item.title
   const thumbnail = item.thumbnail && notificationThumbnailsAllowed() ? item.thumbnail : undefined
-  const silent = isQuiet()
+  const silent = isNotificationQuietTime()
   const mode = store.getters.getNotificationMode
 
   if (process.env.IS_ELECTRON) {
@@ -126,6 +114,9 @@ async function announce(feed, item) {
       body,
       // Shown right away, so it needs no exact alarm, which the system would ask the user to allow
       isExactNotification: false,
+      // iOS plays no sound for notifications that name none, and during quiet
+      // hours adds them to the list without lighting up the screen
+      ...(silent ? { interruptionLevel: /** @type {const} */ ('passive') } : {}),
       extra: { feedItemTarget: target }
     }]
   })

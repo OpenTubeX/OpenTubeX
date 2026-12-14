@@ -15,6 +15,7 @@ import { afterPageGestures } from './pageGestures'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
 import { markFeedNotificationsRead, notificationThumbnailsAllowed, openNotificationEntry, showInAppNotification } from './notificationHistory'
+import { getNotificationQuietHours, isNotificationQuietTime } from './notificationQuietHours'
 import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
@@ -44,7 +45,7 @@ import { mirrorTwitchFollow, syncTwitchFollowsBeforeRefresh } from './twitchFoll
  * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string }} FollowedChannel
  * @typedef {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[], channelKeys: string[] }} PlatformFeedCache
  * the items, and the channels they were loaded for
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string }} TwitchLiveConfiguration
+ * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string, quietHours?: { start: number, end: number } }} TwitchLiveConfiguration
  */
 
 const LAST_REFRESH_STORAGE_KEY = 'platformFeedLastRefresh'
@@ -845,10 +846,13 @@ function getLiveConfiguration() {
     const login = platform === 'twitch' ? parseTwitchChannelLogin(url) : null
     return login ? [{ id, login, name }] : []
   })
+  const quietHours = getNotificationQuietHours()
   return {
     enabled: store.getters.getTwitchLiveNotifications && store.getters.getNotificationMode !== 'off' && channels.length > 0,
     channels,
-    title: i18n.global.t('Subscriptions.{channel} is live', { channel: '{channel}' })
+    title: i18n.global.t('Subscriptions.{channel} is live', { channel: '{channel}' }),
+    // For the desktop app, which announces streams in its main process
+    ...(quietHours ? { quietHours } : {})
   }
 }
 
@@ -867,6 +871,7 @@ async function announceStream(configuration, stream) {
     ...(stream.thumbnail && notificationThumbnailsAllowed() ? { thumbnail: stream.thumbnail } : {})
   }
   if (store.getters.getNotificationMode === 'off') return
+  const silent = isNotificationQuietTime()
   if (isAndroid) {
     // Android shows it like an upload, or leaves it to the visible app, which
     // adds it to the history.
@@ -875,6 +880,7 @@ async function announceStream(configuration, stream) {
       id: getTwitchNotificationId(channel.login, stream.id),
       live: true,
       ...notification,
+      silent,
       history: store.getters.getNotificationMode === 'both'
     })
     return
@@ -899,6 +905,9 @@ async function announceStream(configuration, stream) {
       body: notification.body,
       // Shown right away, so it needs no exact alarm, which the system would ask the user to allow
       isExactNotification: false,
+      // iOS plays no sound for notifications that name none, and during quiet
+      // hours adds them to the list without lighting up the screen
+      ...(silent ? { interruptionLevel: /** @type {const} */ ('passive') } : {}),
       extra: { twitchLiveTarget: target }
     }]
   })
