@@ -46,6 +46,7 @@ import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.j
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
 import { limitQualityOnMeteredNetwork } from '../player/meteredNetworkQuality.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
+import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
@@ -1249,14 +1250,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     const startTime = options.startTime === undefined ? historyStartTime : Number(options.startTime)
     const saveData = store.getters.getBufferAhead <= 15 || Boolean(globalThis.navigator?.connection?.saveData)
     // Start with the quality the player will, as in the watch view's initializeVideoQuality
-    let quality = String(store.getters.getDefaultQuality)
-    const channelId = data?.videoDetails?.channelId
-    if (channelId && store.getters.getEnableChannelSettings) {
-      try {
-        const channelQuality = JSON.parse(store.getters.getChannelVideoQualities || '{}')[channelId]
-        if (channelQuality != null) quality = String(channelQuality)
-      } catch {}
-    }
+    const quality = String(getSavedChannelPreference(store, data?.videoDetails?.channelId, 'videoQuality') ?? store.getters.getDefaultQuality)
     prefetchVisionOsMedia(videoId, data, {
       kind,
       startTime,

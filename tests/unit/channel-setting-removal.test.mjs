@@ -2,12 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-
-const preferences = readFileSync(new URL('../../src/renderer/helpers/channel-preferences.js', import.meta.url), 'utf8')
-const preferenceApi = vm.runInNewContext(
-  preferences.slice(preferences.indexOf('export const CHANNEL_PREFERENCE_TYPES'), preferences.indexOf('/**\n * @typedef {{ name:'))
-    .replaceAll('export ', '') + '\n({ removeChannelPreference, saveChannelPreference, CHANNEL_PREFERENCE_TYPES })'
-)
+import { channelPreferences as preferenceApi } from '../helpers/channel-preferences.mjs'
 
 test('removes each channel override, including false and zero, while preserving other channels', async () => {
   for (const [index, { type, valuesKey }] of preferenceApi.CHANNEL_PREFERENCE_TYPES.entries()) {
@@ -26,6 +21,31 @@ test('removes each channel override, including false and zero, while preserving 
     await preferenceApi.removeChannelPreference(store, 'current', 'invalid')
     assert.equal(calls.length, 1)
   }
+})
+
+test('reads and saves a channel setting automatically only while channel settings and its auto-save are on', async () => {
+  let saved = '{"channel":"720"}'
+  const store = {
+    getters: { getEnableChannelSettings: true, getAutoUpdateChannelVideoQualities: false, get getChannelVideoQualities() { return saved } },
+    dispatch: async (action, edit) => { saved = edit(saved) }
+  }
+  assert.equal(preferenceApi.getSavedChannelPreference(store, 'channel', 'videoQuality'), '720')
+  assert.equal(preferenceApi.getSavedChannelPreference(store, 'other', 'videoQuality'), undefined)
+
+  // Only manual saves while auto-save is off
+  preferenceApi.autoSaveChannelPreference(store, 'channel', 'videoQuality', '1080')
+  await Promise.resolve()
+  assert.equal(saved, '{"channel":"720"}')
+  store.getters.getAutoUpdateChannelVideoQualities = true
+  preferenceApi.autoSaveChannelPreference(store, 'channel', 'videoQuality', '1080')
+  await Promise.resolve()
+  assert.equal(saved, '{"channel":"1080"}')
+
+  store.getters.getEnableChannelSettings = false
+  assert.equal(preferenceApi.getSavedChannelPreference(store, 'channel', 'videoQuality'), undefined)
+  preferenceApi.autoSaveChannelPreference(store, 'channel', 'videoQuality', '360')
+  await Promise.resolve()
+  assert.equal(saved, '{"channel":"1080"}')
 })
 
 const barSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js', import.meta.url), 'utf8')

@@ -167,7 +167,7 @@ test('ignores saved channel settings while channel playback settings are off', a
   const view = await watchViewHandle(page)
   await expect.poll(() => view.evaluate(view => view.currentSubtitlesState)).toBe(false)
   expect(await view.evaluate(view => view.currentVideoQuality === view.getDefaultVideoQuality())).toBe(true)
-  await view.evaluate(view => view.handlePlaybackRateUserSet(2))
+  await view.evaluate(view => view.handleChannelPreferenceUserSet('playbackSpeed', 2))
   expect((await savedValues(page))[0]).toEqual(JSON.parse(forChannels(1.5)))
 
   await page.evaluate(() => window.$store.dispatch('updateEnableChannelSettings', true))

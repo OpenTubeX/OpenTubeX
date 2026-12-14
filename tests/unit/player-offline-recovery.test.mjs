@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { isRecoverableNetworkError } from '../../src/renderer/helpers/networkRecovery.js'
 import { getGoogleVideoProbeUrl } from '../../src/renderer/helpers/player/googleVideoFallback.js'
+import { captureLoad } from '../helpers/watch-capture-load.mjs'
 
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const start = watchSource.indexOf('    handlePlayerError: async function (error) {')
@@ -80,6 +81,7 @@ function createUnreachableStreamView() {
     videoLoadGeneration: 0,
     preparingVideoLoadGeneration: null,
     tabRoute: { params: { id: 'video' } },
+    captureLoad,
     isCurrentVideoLoad (loadGeneration, videoId) {
       return loadGeneration === this.videoLoadGeneration && videoId === this.tabRoute.params.id
     },
@@ -305,6 +307,7 @@ function createNonSabrDashView({ visionOs = true } = {}) {
     videoLoadGeneration: 0,
     preparingVideoLoadGeneration: null,
     tabRoute: { params: { id: 'video' } },
+    captureLoad,
     isCurrentVideoLoad (loadGeneration, videoId) {
       return loadGeneration === this.videoLoadGeneration && videoId === this.tabRoute.params.id
     },

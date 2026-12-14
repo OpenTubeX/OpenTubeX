@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { captureLoad } from '../helpers/watch-capture-load.mjs'
 import {
   VISIONOS_STREAMS_RETRY_DELAY_MS,
   getVisionOsStreamsFallbackReason,
@@ -89,6 +90,7 @@ function createRefreshView(refreshedCaptionTracks) {
     $refs: { player },
     captions: [{ id: '.en', language: 'en', url: 'https://www.youtube.com/api/timedtext?lang=en&expire=1' }],
     captionTranslations: [],
+    captureLoad,
     isCurrentVideoLoad (generation, videoId) { return generation === this.videoLoadGeneration && videoId === this.videoId },
     createLocalDashManifest: async () => 'fresh-manifest',
     showStreamRecoveryNotice () {},
