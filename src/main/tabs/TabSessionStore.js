@@ -5,6 +5,8 @@
  * per-window session id, so that launching with multiple windows open
  * (e.g. Ctrl+Q on a multi-window session) restores every window.
  */
+import { randomUUID } from 'node:crypto'
+
 import * as baseHandlers from '../../datastores/handlers/base.js'
 
 /**
@@ -98,5 +100,28 @@ export async function replaceAllTabSessions(sessions) {
   } catch (err) {
     console.error('Failed to replace tab sessions:', err)
     return false
+  }
+}
+
+/**
+ * Copies a session under new tab ids and without its session id, for a window
+ * whose session another open window already has. Tab ids must be unique across
+ * windows, as moving a tab finds its window by the tab id.
+ * @template {{ sessionId?: string, tabs: Array<{ id?: string, placementOpenerTabId?: string | null }>, activeTabId?: string }} T
+ * @param {T} session
+ * @returns {Omit<T, 'sessionId'>}
+ */
+export function copyTabSessionWithNewIds({ sessionId: _sessionId, ...session }) {
+  const ids = new Map(session.tabs.map(tab => [tab.id, randomUUID()]))
+  return {
+    ...session,
+    tabs: session.tabs.map(tab => ({
+      ...tab,
+      id: ids.get(tab.id),
+      ...(typeof tab.placementOpenerTabId === 'string' && {
+        placementOpenerTabId: ids.get(tab.placementOpenerTabId) ?? null
+      })
+    })),
+    ...(typeof session.activeTabId === 'string' && { activeTabId: ids.get(session.activeTabId) })
   }
 }

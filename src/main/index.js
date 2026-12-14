@@ -65,7 +65,7 @@ import { TabManager } from './tabs/TabManager'
 import { tabPreviewStorage } from './tabs/TabPreviewStorage'
 import { setupTabsIPC } from './tabs/tabIpc'
 import { getStoredSwitchToNewTabs } from './tabs/tabPreferences.js'
-import { clearAllTabSessions, loadAllTabSessions } from './tabs/TabSessionStore'
+import { clearAllTabSessions, copyTabSessionWithNewIds, loadAllTabSessions } from './tabs/TabSessionStore'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from '../renderer/helpers/share'
 import { DEFAULT_SEARCH_ENGINES_SETTING } from '../searchEngines'
 import { LiveReminderManager } from './LiveReminderManager'
@@ -461,13 +461,9 @@ function runApp() {
 
   async function reopenClosedWindow() {
     try {
-      await closedWindows.restore(({ sessionId, ...sessionData }) => createWindow({
+      await closedWindows.restore(sessionData => createWindow({
         replaceMainWindow: false,
-        // Sync can give an open window the closed window's session. Two
-        // windows saving to one session would overwrite each other's tabs.
-        sessionData: Array.from(TabManager.getAll()).some(manager => manager.sessionId === sessionId)
-          ? sessionData
-          : { sessionId, ...sessionData },
+        sessionData,
         restoreTabLoadStateOnRestore: true,
         waitForInitialization: true
       }))
@@ -2296,6 +2292,14 @@ function runApp() {
     const preloadPath = process.env.NODE_ENV === 'development'
       ? path.resolve(__dirname, '../../dist/preload.js')
       : path.resolve(__dirname, 'preload.js')
+
+    // Sync can give an open window a closed window's session, also while this
+    // window awaited its settings. Two windows saving to one session would
+    // overwrite each other's tabs, so check right before registering this one.
+    if (sessionData?.sessionId != null &&
+      Array.from(TabManager.getAll()).some(manager => manager.sessionId === sessionData.sessionId)) {
+      sessionData = copyTabSessionWithNewIds(sessionData)
+    }
 
     const tabManager = new TabManager(
       newWindow,
