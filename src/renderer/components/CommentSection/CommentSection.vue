@@ -2023,11 +2023,7 @@ watch(() => props.initialCommentCount, (value) => {
 })
 
 /** @type {import('vue').ComputedRef<Set<string>>} */
-const subscribedChannelIds = computed(() => {
-  return store.getters.getActiveProfile.subscriptions.reduce((set, channel) => {
-    return set.add(channel.id)
-  }, new Set())
-})
+const subscribedChannelIds = computed(() => store.getters.getActiveSubscribedChannelIdSet)
 
 provide(commentThreadKey, {
   channelName: computed(() => props.channelName),

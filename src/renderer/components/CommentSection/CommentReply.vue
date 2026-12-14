@@ -108,7 +108,7 @@
         />
         <FtIcon
           v-if="subscribedChannelIds.has(reply.authorId)"
-          :icon="['fas', 'user-check']"
+          :icon="['fas', 'user-check-filled']"
           class="commentSubscribedIcon"
           role="img"
           :title="$t('Comments.Subscribed')"

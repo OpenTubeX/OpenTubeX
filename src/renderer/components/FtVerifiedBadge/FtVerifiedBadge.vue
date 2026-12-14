@@ -1,14 +1,22 @@
 <template>
   {{ nameParts.head }}<span
-    v-if="verified || artist"
+    v-if="hasBadge"
     class="verifiedBadgeGlue"
   >{{ nameParts.tail }}<FtIcon
+    v-if="verified || artist"
     v-bind="$attrs"
     :icon="['fas', artist ? 'verified-artist' : 'verified']"
     class="verifiedBadge"
     role="img"
     :aria-label="label"
     :title="label"
+  /><FtIcon
+    v-if="subscribed"
+    :icon="['fas', 'user-check-filled']"
+    class="subscribedBadge"
+    role="img"
+    :aria-label="subscribedText"
+    :title="subscribedText"
   /></span>
 </template>
 
@@ -29,7 +37,17 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  /** Name the badge follows inline. Its last character wraps together with the badge. */
+  /** Whether the user subscribes to or follows the channel */
+  subscribed: {
+    type: Boolean,
+    default: false
+  },
+  /** Replaces "Subscribed", such as with "Following" for channels on other platforms */
+  subscribedLabel: {
+    type: String,
+    default: ''
+  },
+  /** Name the badges follow inline. Its last character wraps together with them. */
   name: {
     type: String,
     default: ''
@@ -39,10 +57,13 @@ const props = defineProps({
 const { t } = useI18n()
 
 const label = computed(() => props.artist ? t('Channel.Official Artist Channel') : t('Channel.Verified'))
+const subscribedText = computed(() => props.subscribedLabel || t('Comments.Subscribed'))
+
+const hasBadge = computed(() => props.verified || props.artist || props.subscribed)
 
 const nameParts = computed(() => {
   const name = props.name ?? ''
-  if (!props.verified && !props.artist) {
+  if (!hasBadge.value) {
     return { head: name, tail: '' }
   }
   const tail = getLastCharacter(name)
@@ -59,7 +80,8 @@ const nameParts = computed(() => {
   white-space: nowrap;
 }
 
-.verifiedBadge {
+.verifiedBadge,
+.subscribedBadge {
   margin-inline-start: 0.4em;
 
   /* The scaled glyph fills 1em, so the badge spans from the baseline to the

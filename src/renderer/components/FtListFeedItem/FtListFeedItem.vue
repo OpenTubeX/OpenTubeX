@@ -147,7 +147,11 @@
               v-if="showChannelAvatar"
               :thumbnail="channelAvatar"
             />
-            <span class="channelNameText">{{ data.author || t('Platforms.Anonymous') }}</span>
+            <span class="channelNameText"><FtVerifiedBadge
+              :name="data.author || t('Platforms.Anonymous')"
+              :subscribed="channelFollowed"
+              :subscribed-label="t('Subscriptions.Platforms.Following')"
+            /></span>
             <FtIcon
               v-if="platform"
               class="platformIcon"
@@ -289,6 +293,7 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
+import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
@@ -296,6 +301,8 @@ import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 
 import store from '../../store/index'
+import { followsItemChannel } from '../../helpers/platformFeed'
+import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
@@ -417,6 +424,8 @@ const to = computed(() => ({ path: '/external-media', query: { url: props.data.u
 // Items from other platforms link to the page of their channel
 const platform = computed(() => getPlatform(props.data.platform))
 const platformIcon = computed(() => platform.value ? PLATFORM_ICONS[platform.value.id] : null)
+const showSubscribedBadge = inject(subscribedBadgesKey, false)
+const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel(props.data))
 const channelRoute = computed(() => platform.value && props.data.channelId
   ? getPlatformChannelRoute(platform.value.id, props.data.channelId)
   : null)
