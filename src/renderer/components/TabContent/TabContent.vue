@@ -156,7 +156,7 @@ function getSwipeViewportClip(scrollTop) {
 }
 
 const pageSwipeStyle = computed(() => {
-  // App.vue moves the swiping tabs with a transform, which needs no render.
+  // usePageSwipe moves the swiping tabs with a transform, which needs no render.
   if (isSwipeFrom.value) {
     return { clipPath: getSwipeViewportClip(props.pageSwipe.scrollTop) }
   }

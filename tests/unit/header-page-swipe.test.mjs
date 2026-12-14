@@ -4,8 +4,10 @@ import { test } from 'node:test'
 import vm from 'node:vm'
 import { findSwipeTab, shouldFinishPageSwipe } from '../../src/renderer/helpers/capacitorPageSwipe.js'
 
-const source = readFileSync(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-const handlers = source.slice(source.indexOf('const pageSwipe ='), source.indexOf('/** @type', source.indexOf('const pageSwipe =')))
+const source = readFileSync(new URL('../../src/renderer/composables/usePageSwipe.js', import.meta.url), 'utf8')
+// The frame write helper runs in the context, so it uses the test's animation frames.
+const frameWrite = readFileSync(new URL('../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8').replace(/^export /gm, '')
+const handlers = source.slice(source.indexOf('const pageSwipe ='), source.indexOf('\n  return {', source.indexOf('const pageSwipe =')))
 
 function headerGesture(targetSelector = 'button') {
   const captures = []
@@ -31,11 +33,12 @@ function headerGesture(targetSelector = 'button') {
     getFixedBackgroundContainment: () => [],
     applyAnimationSpeed: animation => animation,
     requestAnimationFrame: callback => callback(),
+    cancelAnimationFrame() {},
     capacitorTabService: { activateTab: async id => activations.push(id) },
     window: { scrollY: 640, setTimeout: fn => { timers.set(++sequence, fn); return sequence }, clearTimeout: id => timers.delete(id) },
     document: { documentElement: { dataset: { reducedMotion: 'reduce' } }, querySelector: () => ({ getBoundingClientRect: () => ({ width: 375, top: 56 }) }) },
   })
-  vm.runInContext(handlers, context)
+  vm.runInContext(`${frameWrite}\n${handlers}`, context)
   const event = {
     pointerType: 'touch',
     pointerId: 1,
@@ -191,6 +194,71 @@ for (const opensDuringSettlement of [false, true]) {
     assert.equal(swipe(), null, 'the interrupted preview must be removed')
   })
 }
+
+/** Queues animation frames, so a test decides when the next one runs. */
+function queueFrames(context) {
+  const frames = []
+  context.requestAnimationFrame = callback => frames.push(callback)
+  context.cancelAnimationFrame = id => { if (id) frames[id - 1] = null }
+  return () => {
+    const pending = frames.splice(0).filter(Boolean)
+    for (const callback of pending) callback()
+    return pending.length
+  }
+}
+
+test('header swipes write the latest position once per frame and settle from the release position', async () => {
+  const { context, event } = headerGesture()
+  const runFrame = queueFrames(context)
+  const writes = { first: [], second: [] }
+  context.HTMLElement = class {
+    constructor(id) {
+      this.style = { setProperty: (name, value) => { if (name === 'transform') writes[id].push(value) }, removeProperty() {} }
+    }
+  }
+  const tabs = { first: new context.HTMLElement('first'), second: new context.HTMLElement('second') }
+  const area = { getBoundingClientRect: () => ({ width: 375, top: 56 }) }
+  context.document.querySelector = selector => tabs[selector.match(/data-tab-id="(\w+)"/)?.[1]] ?? area
+  context.startPageSwipe(event)
+  for (const clientX of [200, 180, 150]) context.movePageSwipe({ ...event, clientX })
+  assert.deepEqual(writes, { first: [], second: [] }, 'moves wait for the next frame')
+  assert.equal(runFrame(), 1, 'moves within a frame share one write')
+  assert.deepEqual(writes, { first: ['translate3d(-100px, 0, 0)'], second: ['translate3d(275px, 0, 0)'] })
+  context.movePageSwipe({ ...event, clientX: 140 })
+  await context.finishPageSwipe({ ...event, clientX: 130, timeStamp: 1000 })
+  assert.deepEqual(writes.first.slice(0, 2), ['translate3d(-100px, 0, 0)', 'translate3d(-120px, 0, 0)'], 'release writes where the finger lifted before settling')
+  assert.equal(writes.first.length, 3, 'release settles after that one write')
+  assert.equal(runFrame(), 0, 'release leaves no frame to write a stale position')
+})
+
+test('the organizer pull follows the latest position once per frame and finishes from the release position', async () => {
+  const { context, event } = headerGesture()
+  const runFrame = queueFrames(context)
+  const calls = []
+  context.topNav.value = {
+    organizerSwipe: {
+      begin: () => true,
+      update: distance => calls.push(distance),
+      finish: async () => { calls.push('finish') },
+      cancel: () => calls.push('cancel'),
+    }
+  }
+  context.startPageSwipe(event)
+  for (const clientY of [60, 80, 100]) context.movePageSwipe({ ...event, clientY })
+  assert.deepEqual(calls, [], 'moves wait for the next frame')
+  assert.equal(runFrame(), 1, 'moves within a frame share one update')
+  assert.deepEqual(calls, [70])
+  context.movePageSwipe({ ...event, clientY: 120 })
+  await context.finishPageSwipe({ ...event, clientY: 130, timeStamp: 1000 })
+  assert.deepEqual(calls, [70, 100, 'finish'], 'release updates to where the finger lifted before finishing')
+  assert.equal(runFrame(), 0)
+
+  context.startPageSwipe(event)
+  context.movePageSwipe({ ...event, clientY: 60 })
+  context.cancelPageSwipe()
+  assert.equal(runFrame(), 0, 'cancellation drops the pending update')
+  assert.deepEqual(calls.slice(3), ['cancel'])
+})
 
 test('an uninterrupted swipe still activates the neighboring tab on release', async () => {
   const { context, event, activations, swipe } = headerGesture()

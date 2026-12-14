@@ -1058,6 +1058,7 @@ import {
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
+import { createFrameWrite } from '../../../helpers/frameWrite'
 
 defineProps({
   // Which tab of the Playback settings to show
@@ -1418,6 +1419,8 @@ let quickPlaybackSpeedSettleTimeoutId = null
 
 /** @type {null | {id: string, sourceIndex: number, targetIndex: number, pointerStartY: number, rects: Array<{id: string, top: number, height: number}>, gap: number, started: boolean, moved: boolean, draggedOffset: number}} */
 let quickPlaybackSpeedDragSession = null
+// The speeds follow the latest drag position once per frame.
+const quickPlaybackSpeedDragWrite = createFrameWrite()
 
 /** @type {import('vue').ComputedRef<string>} */
 const quickPlaybackSpeedBarOptions = computed(() => store.getters.getQuickPlaybackSpeedBarOptions)
@@ -1741,13 +1744,15 @@ function handleQuickPlaybackSpeedDragMove(event) {
 
   quickPlaybackSpeedDragSession.targetIndex = targetIndex
   quickPlaybackSpeedDragSession.draggedOffset = draggedOffset
-  quickPlaybackSpeedDragOffsets.value = computeQuickPlaybackSpeedDragOffsets(
-    rects,
-    sourceIndex,
-    targetIndex,
-    gap,
-    draggedOffset
-  )
+  quickPlaybackSpeedDragWrite.schedule(() => {
+    quickPlaybackSpeedDragOffsets.value = computeQuickPlaybackSpeedDragOffsets(
+      rects,
+      sourceIndex,
+      targetIndex,
+      gap,
+      draggedOffset
+    )
+  })
 }
 
 /**
@@ -1850,6 +1855,7 @@ function stopQuickPlaybackSpeedDrag() {
 }
 
 function cleanupQuickPlaybackSpeedDragListeners() {
+  quickPlaybackSpeedDragWrite.cancel()
   window.removeEventListener('pointermove', handleQuickPlaybackSpeedDragMove)
   window.removeEventListener('pointerup', stopQuickPlaybackSpeedDrag)
   window.removeEventListener('pointercancel', stopQuickPlaybackSpeedDrag)
@@ -1896,6 +1902,8 @@ function finishQuickPlaybackSpeedDragSettle(immediate = false) {
     suppressQuickPlaybackSpeedDragTransitions.value = true
   }
 
+  // A drag that another handle replaces can still have a write queued.
+  quickPlaybackSpeedDragWrite.cancel()
   quickPlaybackSpeedDragOffsets.value = {}
   draggedQuickPlaybackSpeedId.value = null
   isQuickPlaybackSpeedDragSettling.value = false

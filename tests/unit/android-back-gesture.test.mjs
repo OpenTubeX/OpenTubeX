@@ -5,13 +5,13 @@ import vm from 'node:vm'
 import { nextTick } from 'vue'
 import { combineAndroidBackPreviews, createAndroidBackGestureHandler, getAndroidBackPlayer, registerAndroidBackPlayer, settleAndroidBackAnimation } from '../../src/renderer/helpers/androidBackGesture.js'
 
-const appSource = readFileSync(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
+const backSource = readFileSync(new URL('../../src/renderer/composables/useAndroidBack.js', import.meta.url), 'utf8')
 const dialogSource = readFileSync(new URL('../../src/renderer/helpers/androidBackDialog.js', import.meta.url), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')
 
-/** Evaluates App.vue's preview selection, including its helpers, with test globals. */
+/** Evaluates useAndroidBack's preview selection, including its helpers, with test globals. */
 function loadPreviewSelection(context) {
-  const start = appSource.indexOf('function isSideNavShown()')
+  const start = backSource.indexOf('function isSideNavShown()')
   const createAndroidBackDialogPreview = vm.runInNewContext(`${dialogSource}; createAndroidBackDialogPreview`, {
     nextTick,
     settleAndroidBackAnimation,
@@ -20,7 +20,7 @@ function loadPreviewSelection(context) {
     requestAnimationFrame: context.requestAnimationFrame,
     getComputedStyle: () => ({ inlineSize: '200px' }),
   })
-  return vm.runInNewContext(`${appSource.slice(start, appSource.indexOf('\nfunction handleAndroidPictureInPictureChange', start))}\ngetAndroidBackPreview`, {
+  return vm.runInNewContext(`${backSource.slice(start, backSource.indexOf('\n  return {', start))}\ngetAndroidBackPreview`, {
     mobileContextMenuOpen: { value: false },
     createAndroidBackDialogPreview,
     combineAndroidBackPreviews,
@@ -151,7 +151,7 @@ test('retained players are selected by tab and an old unmount cannot remove a re
 })
 
 test('root allows the system preview only when no confirmation, history, fullscreen or layer consumes Back', () => {
-  const source = appSource
+  const source = backSource
   const start = source.indexOf('function shouldInterceptAndroidBack()')
   const getters = { getConfirmCloseApp: false, getTabHistoryState: () => ({ canGoBack: false }) }
   let wide = true
@@ -159,7 +159,7 @@ test('root allows the system preview only when no confirmation, history, fullscr
   let layerVisible = false
   const refs = Object.fromEntries(['isSideNavOpen', 'settingsWindowOpen', 'isAnyPromptOpen', 'mobileContextMenuOpen']
     .map(name => [name, { value: null }]))
-  const shouldIntercept = vm.runInNewContext(`${source.slice(start, source.indexOf('\n/** @param {Element} target */', start))}\nshouldInterceptAndroidBack`, {
+  const shouldIntercept = vm.runInNewContext(`${source.slice(start, source.indexOf('\n  /** @param {Element} target */', start))}\nshouldInterceptAndroidBack`, {
     store: { getters },
     presentedTabId: { value: 'one' },
     document,

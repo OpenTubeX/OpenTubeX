@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = await readFile(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
+const source = await readFile(new URL('../../src/renderer/composables/useAppTheme.js', import.meta.url), 'utf8')
 const start = source.indexOf('function updateSystemBarsStyle() {')
-const updateSource = source.slice(start, source.indexOf('\nfunction updateAppFont', start))
+const updateSource = source.slice(start, source.indexOf('\n\n  /**\n   * Replaces theme settings', start))
 
 test('status bar contrast uses the theme color while native video makes the WebView transparent', () => {
   const calls = []

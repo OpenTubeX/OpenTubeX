@@ -91,6 +91,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { isAppHidden } from '../../helpers/appVisibility'
 import { getViewportHeight } from '../../helpers/viewport'
 import { holdPageGesture } from '../../helpers/pageGestures'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { motionTiming } from '../../helpers/motionTiming'
@@ -197,6 +198,8 @@ const sheetStyle = computed(() => {
 let resize
 let observedInlinePlayer = null
 let drag = null
+// The sheet follows the latest drag position once per frame.
+const dragWrite = createFrameWrite()
 let suppressDragClick = false
 let animation
 let closing = false
@@ -554,10 +557,13 @@ function moveDrag(event) {
   drag.top = Math.max(drag.minTop, drag.startTop + drag.distance)
   // Pulled above its layout, the sheet fills the window, which lays it out once.
   if (drag.top < motionLayoutTop) holdLayout('0px', 0)
-  element.style.transform = `translateY(${drag.top - motionLayoutTop}px)`
+  const position = `translateY(${drag.top - motionLayoutTop}px)`
+  dragWrite.schedule(() => { element.style.transform = position })
 }
 function endDrag(event) {
   if (drag?.id !== event.pointerId) return
+  // Closing and settling start from the last position.
+  dragWrite.flush()
   const { distance, start, active, top: from } = drag
   clearDrag()
   if (!active) return
@@ -588,6 +594,7 @@ function endDrag(event) {
   }, () => {})
 }
 function clearDrag() {
+  dragWrite.cancel()
   drag = null
   window.removeEventListener('pointermove', moveDrag, true)
   window.removeEventListener('pointerup', endDrag, true)
@@ -601,6 +608,7 @@ function cancelDrag(event) {
 }
 // Returns a moved sheet to its resting layout without a transform.
 function resetMotion() {
+  dragWrite.cancel()
   releaseDragGesture()
   motionTop.value = null
   if (dialog.value) dialog.value.style.transform = ''

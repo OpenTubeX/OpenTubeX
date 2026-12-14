@@ -4,6 +4,18 @@ import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import { useThumbnailSwipe } from '../../src/renderer/composables/useThumbnailSwipe.js'
 
+const frames = new Map()
+let nextFrame = 1
+globalThis.requestAnimationFrame = callback => { frames.set(nextFrame, callback); return nextFrame++ }
+globalThis.cancelAnimationFrame = id => frames.delete(id)
+/** Runs the pending animation frames and returns how many ran. */
+function runFrame() {
+  const pending = [...frames.values()]
+  frames.clear()
+  for (const callback of pending) callback()
+  return pending.length
+}
+
 function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } }, duration = 0) {
   const calls = []
   const swipe = useThumbnailSwipe({
@@ -36,6 +48,7 @@ test('left swipe commits once on release and suppresses navigation', () => {
   const { swipe, calls, event } = gesture()
   swipe.startSwipe(event(0))
   swipe.moveSwipe(event(-80))
+  runFrame()
   assert.equal(swipe.swipe.value.direction, 'left')
   assert.equal(swipe.swipe.value.progress, 1)
   assert.equal(swipe.swipe.value.offset, -80)
@@ -46,6 +59,20 @@ test('left swipe commits once on release and suppresses navigation', () => {
   assert.ok(calls.includes('cancelHold'))
   assert.ok(calls.includes('suppressClick'))
   assert.equal(swipe.swipe.value, null)
+})
+
+test('moves within a frame render once, and release uses where the finger lifted', () => {
+  const { swipe, calls, event } = gesture()
+  swipe.startSwipe(event(0))
+  for (const x of [-10, -20, -30]) swipe.moveSwipe(event(x))
+  assert.equal(swipe.swipe.value, null, 'moves wait for the next frame')
+  assert.equal(runFrame(), 1, 'moves within a frame share one update')
+  assert.equal(swipe.swipe.value.offset, -30)
+  // Both moves stay below the 60px threshold, so only the lift can commit.
+  swipe.moveSwipe(event(-40))
+  swipe.finishSwipe(event(-100))
+  assert.ok(calls.includes('Left'), 'the release position commits the action')
+  assert.equal(runFrame(), 0, 'release leaves no stale update')
 })
 
 for (const [name, positions, finish] of [
