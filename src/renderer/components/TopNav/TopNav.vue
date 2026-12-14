@@ -1100,7 +1100,7 @@ async function goToSearch(queryText, { event, dataListProperty }) {
   const isMiddleClick = event?.type === 'auxclick' && event.button === 1
   const doCreateNewTab = (ctrlOrCmdPressed || isMiddleClick) && !doCreateNewWindow
   // Ctrl/Cmd+Enter switches to the new tab, but clicks open it like links do
-  const background = isMiddleClick || (event?.type === 'click' && store.getters.getOpenNewTabsInBackground)
+  const background = isMiddleClick || (doCreateNewTab && event?.type === 'click' && store.getters.getOpenNewTabsInBackground)
   const makeActive = !background
 
   if (!background) {

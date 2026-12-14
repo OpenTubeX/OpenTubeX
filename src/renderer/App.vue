@@ -2546,7 +2546,7 @@ async function handleLinkClick(event, link) {
   const doCreateNewWindow = event.shiftKey
   const doCreateNewTab = (ctrlOrCmdPressed || isMiddleClick) && !doCreateNewWindow
   // Like in browsers, only Ctrl/Cmd+click can switch to the new tab, and only when the user chose to
-  const background = isMiddleClick || store.getters.getOpenNewTabsInBackground
+  const background = isMiddleClick || (doCreateNewTab && store.getters.getOpenNewTabsInBackground)
   const lazyLoad = isUnloadedBackgroundTabClick(event)
 
   if (isYoutubeLink) {
