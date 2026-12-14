@@ -731,6 +731,8 @@ test('mobile speed holds pass through hidden center buttons and restore playback
 
 test('keeps video zoom within its tab', async ({ app, page, attachScreenshot }) => {
   const video = await openDemoVideo({ app, page })
+  // The shortcuts zoom into the mouse when it is over the player.
+  await page.mouse.move(1, 1)
 
   await page.locator('body').press('z')
   await expect(video).toHaveCSS('transform', 'matrix(1.25, 0, 0, 1.25, 0, 0)')
@@ -773,6 +775,8 @@ test('pinch zoom starts over the paused player controls without toggling playbac
   await expect.poll(() => page.evaluate(() => window.devicePixelRatio)).toBeCloseTo(0.95, 2)
   await page.locator('.app').evaluate(element => element.classList.add('capacitorTabs'))
 
+  // Zooms around the center, which the shortcuts do away from the mouse.
+  await page.mouse.move(1, 1)
   for (let step = 0; step < 4; step++) await page.locator('body').press('z')
   await expect(video).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)

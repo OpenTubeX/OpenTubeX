@@ -149,6 +149,7 @@
       @mouseleave="handlePlayerMouseLeave"
       @pointerenter="handleVideoZoomPointerEnter"
       @pointerleave="handleVideoZoomPointerLeave"
+      @pointermove.passive="trackVideoZoomHover"
       @pointerdown.capture="handleVideoZoomPointerDown"
       @touchmove.capture="handleMobilePlayerTouchMove"
       @touchend.capture="handlePlayerTouchEnd"
@@ -5399,6 +5400,7 @@ const {
   settleVideoRotation,
   startVideoZoomGesture,
   suppressVideoZoomClick,
+  trackVideoZoomHover,
   updateVideoZoom,
   videoZoom,
   videoZoomPanReady,
