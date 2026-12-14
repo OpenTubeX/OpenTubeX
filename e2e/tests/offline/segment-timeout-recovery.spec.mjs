@@ -124,7 +124,7 @@ test('the legacy fallback keeps the position of a stream that failed before play
   }, MANIFEST_URL)
   await expect.poll(() => watch.evaluate(component => component.proxy.activeFormat)).toBe('legacy')
   expect(manifestRequests).toBe(2)
-  expect(await watch.evaluate(component => component.proxy.streamErrorReloadAttemptedForCurrentVideo)).toBe(false)
+  expect(await watch.evaluate(component => component.proxy.playbackRecovery.streamErrorReload.available)).toBe(true)
   await expect.poll(() => page.locator(`${activeTab} video`).evaluate(element =>
     element.readyState > 0 && !element.seeking && { paused: element.paused, currentTime: element.currentTime }
   )).toEqual({ paused: true, currentTime: 4 })

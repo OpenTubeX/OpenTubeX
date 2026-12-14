@@ -124,7 +124,6 @@ test('late time updates from the outgoing video cannot restore its handoff posit
     tabId: 'first',
     videoId: 'jNQXAC9IVRw',
     tabRoute: { params: { id: 'aqz-KE-bpKQ' } },
-    sabrErrorRecoveryLastSeconds: null,
     currentTime: 125,
     rememberHistory: false,
     updateCurrentTime() {},

@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
+import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
+import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
 
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const start = watchSource.indexOf('    isSabrVideoStream() {')
-const end = watchSource.indexOf('    setPlayerReloadState(payload) {', start)
+const end = watchSource.indexOf('\n    /**', watchSource.indexOf('    isSabrAudioStream() {'))
 const MANIFEST_TYPE_SABR = 'application/sabr+json'
 const RELOAD_ERROR = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream'
 
@@ -14,13 +16,10 @@ const RELOAD_ERROR = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video st
  * @param {{ format?: 'dash' | 'audio', legacyFormats?: object[], engineFallback?: boolean }} [options]
  */
 function createView({ format = 'dash', legacyFormats = [], engineFallback = false } = {}) {
-  const methods = vm.runInNewContext(`({${watchSource.slice(start, end)}})`, {
-    MANIFEST_TYPE_SABR,
-    MAX_SABR_ERROR_RECOVERIES: 3,
-    MAX_SABR_ERROR_RECOVERIES_PER_VIDEO: 8,
-    console: { warn () {}, error () {} },
-  })
+  const streamTypes = vm.runInNewContext(`({${watchSource.slice(start, end)}})`, { MANIFEST_TYPE_SABR })
+  const methods = loadPlayerErrorRecoveryMethods({ console: { warn () {}, error () {} } })
   return {
+    ...streamTypes,
     ...methods,
     videoId: 'video',
     isLoading: false,
@@ -30,15 +29,14 @@ function createView({ format = 'dash', legacyFormats = [], engineFallback = fals
     activePlaybackEngine: 'built-in',
     legacyFormats,
     errorMessage: '',
-    sabrErrorRecoveryAttempts: 0,
-    sabrErrorRecoveriesForCurrentVideo: 0,
-    sabrMediaWithheldForCurrentVideo: false,
+    playbackRecovery: createPlaybackRecovery(),
     reloads: [],
     t: key => key,
     getTimestamp: () => 0,
     showStreamRecoveryNotice () {},
     handleWatchProgressAutoSaveWhenProgressEnabled () {},
-    setPlayerReloadState () {},
+    setPlayerHandoffState () {},
+    forgetPlayerHandoffState () {},
     enableLegacyFormat () { this.activeFormat = 'legacy' },
     async performSabrReload (_payload, message) { this.reloads.push(message) },
     async tryPlaybackEngineFallback () {

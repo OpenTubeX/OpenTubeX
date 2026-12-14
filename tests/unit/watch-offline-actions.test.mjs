@@ -40,6 +40,7 @@ test('changing videos clears the previous video SponsorBlock segments', async ()
     playlistScrollPositions: {},
     tabRoute: { query: {} },
     clearLiveReminderStartTimer() {},
+    forgetPlayerHandoffState() {},
     updateTitle() {},
   }
   reset.call(watch)

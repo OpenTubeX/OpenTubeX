@@ -37,7 +37,7 @@ for (const position of [0, 5]) {
       // and let the next metadata request load that same playable demo source.
       view.isSabrVideoStream = () => true
       view.getTimestamp = () => position
-      await view.onPlayerReloadRequested({ ...view.$refs.player.getSabrReloadState(), reloadPlaybackContext })
+      await view.onPlayerReloadRequested({ ...view.$refs.player.getPlayerHandoffState(), reloadPlaybackContext })
     }, { position, reloadPlaybackContext })
     await expect.poll(() => playerRequests.length).toBe(1)
     expect(playerRequests[0].playbackContext.reloadPlaybackContext).toEqual(reloadPlaybackContext)
@@ -97,6 +97,8 @@ function driveWatchView(page, script, options = {}) {
     watchView.manifestMimeType = 'application/sabr+json'
     watchView.manifestSrc = 'sabr://test'
     watchView.legacyFormats = legacyFormats
+    // The replayed time updates below stand for a playing video
+    watchView.isPlaybackPaused = () => false
 
     const reloads = []
     watchView.performSabrReload = async (_payload, message) => {
@@ -137,6 +139,8 @@ function driveWatchView(page, script, options = {}) {
         await watchView.onPlayerReloadRequested({ wasPlaying: true })
       } else if (step.seekTo !== undefined) {
         position = step.seekTo
+        // As the player's seeking event does
+        watchView.skipNextPlaybackTick = true
         watchView.handleTimeUpdate(position)
       } else {
         for (let played = 0; played < step.playFor; played += TICK_SECONDS) {
@@ -152,7 +156,7 @@ function driveWatchView(page, script, options = {}) {
       formats,
       finalFormat: watchView.activeFormat,
       activePlaybackEngine: watchView.activePlaybackEngine,
-      playbackEngineFallbackAttempted: watchView.playbackEngineFallbackAttemptedForCurrentVideo,
+      playbackEngineFallbackAttempted: !watchView.playbackRecovery.engineFallback.available,
       errorMessage: watchView.errorMessage
     }
   }, {
@@ -375,7 +379,7 @@ test('a stream whose server is unreachable keeps the player and offers Retry now
 
   const retry = player.locator('.streamRecoveryNotice').getByRole('button', { name: 'Retry now' })
   await expect(retry).toBeVisible()
-  expect(await watchView.evaluate(view => ({ loading: view.isLoading, budget: view.sabrErrorRecoveryAttempts })))
+  expect(await watchView.evaluate(view => ({ loading: view.isLoading, budget: view.playbackRecovery.sabrReload.attempts })))
     .toEqual({ loading: false, budget: 0 })
   await retry.evaluate(button => {
     window.__retryClicks = 0
@@ -550,8 +554,8 @@ test('yt-dlp playback refreshes once then prefers built-in SABR over legacy', as
     watchView.activeFormat = 'dash'
     watchView.activePlaybackEngine = 'yt-dlp'
     watchView.activePlaybackEngineVersion = 'test'
-    watchView.streamErrorReloadAttemptedForCurrentVideo = false
-    watchView.playbackEngineFallbackAttemptedForCurrentVideo = false
+    watchView.playbackRecovery.streamErrorReload.reset()
+    watchView.playbackRecovery.engineFallback.reset()
     watchView.playbackEngineFallbackTarget = null
     watchView.manifestSrc = 'data:application/dash+xml,yt-dlp'
     watchView.manifestMimeType = 'application/dash+xml'
@@ -586,7 +590,7 @@ test('yt-dlp playback refreshes once then prefers built-in SABR over legacy', as
 
     watchView.activeFormat = 'dash'
     watchView.activePlaybackEngine = 'yt-dlp'
-    watchView.playbackEngineFallbackAttemptedForCurrentVideo = false
+    watchView.playbackRecovery.engineFallback.reset()
     watchView.playbackEngineFallbackTarget = null
     watchView.manifestSrc = 'data:application/dash+xml,yt-dlp'
     watchView.manifestMimeType = 'application/dash+xml'
@@ -673,8 +677,8 @@ test('yt-dlp player reload reuses cache unless the timed-out URL is rejected', a
     view.activeFormat = 'dash'
     view.activePlaybackEngine = 'yt-dlp'
     view.activePlaybackEngineVersion = 'test'
-    view.streamErrorReloadAttemptedForCurrentVideo = false
-    view.playbackEngineFallbackAttemptedForCurrentVideo = false
+    view.playbackRecovery.streamErrorReload.reset()
+    view.playbackRecovery.engineFallback.reset()
     view.playbackEngineFallbackTarget = 'yt-dlp'
     view.manifestSrc = 'data:application/dash+xml,yt-dlp'
     view.manifestMimeType = 'application/dash+xml'
@@ -736,7 +740,7 @@ test('yt-dlp player reload reuses cache unless the timed-out URL is rejected', a
     )) {
       throw new Error('Unable to restore the yt-dlp playback cache')
     }
-    view.streamErrorReloadAttemptedForCurrentVideo = false
+    view.playbackRecovery.streamErrorReload.reset()
     await view.handlePlayerError({ code: TIMEOUT, data: ['https://example.invalid/rejected-yt-dlp-stream'] })
     await waitForCacheLookup(2)
 
@@ -970,13 +974,13 @@ test('yt-dlp recovery remounts only the player and preserves playback state', as
   const playerBeforeReload = await player.elementHandle()
   const watchView = await watchViewHandle(page)
   const activeVideoQualityBeforeReload = await watchView.evaluate(view => {
-    const getSabrReloadState = view.$refs.player.getSabrReloadState.bind(view.$refs.player)
-    view.$refs.player.getSabrReloadState = () => ({
-      ...getSabrReloadState(),
+    const getPlayerHandoffState = view.$refs.player.getPlayerHandoffState.bind(view.$refs.player)
+    view.$refs.player.getPlayerHandoffState = () => ({
+      ...getPlayerHandoffState(),
       videoQuality: '360'
     })
     view.currentVideoQuality = 'auto'
-    return view.$refs.player.getSabrReloadState().videoQuality
+    return view.$refs.player.getPlayerHandoffState().videoQuality
   })
   const stateBeforeReload = await watchView.evaluate(view => ({
     videoLoadGeneration: view.videoLoadGeneration,
@@ -988,7 +992,7 @@ test('yt-dlp recovery remounts only the player and preserves playback state', as
 
   await watchView.evaluate(async (view) => {
     view.activePlaybackEngine = 'yt-dlp'
-    view.streamErrorReloadAttemptedForCurrentVideo = false
+    view.playbackRecovery.streamErrorReload.reset()
     view.extractYtDlpPlaybackSource = async () => true
     await view.handlePlayerError({ code: 1003, data: [] })
   })
@@ -1139,7 +1143,7 @@ test('Pause on Stream Recovery pauses a reload behind a persistent notice until 
   const watchView = await watchViewHandle(page)
   const forbidden = { severity: 2, category: 1, code: 1001, data: ['https://example.invalid/videoplayback', 403] }
   // Only interrupted playback pauses; a failure before any progress keeps autoplay.
-  await expect.poll(() => watchView.evaluate(view => view.playbackProgressedForCurrentVideo)).toBe(true)
+  await expect.poll(() => watchView.evaluate(view => view.playbackRecovery.playbackProgressed)).toBe(true)
 
   await watchView.evaluate(async (view, error) => {
     await view.$store.dispatch('updatePauseOnStreamRecovery', true)
@@ -1173,7 +1177,7 @@ test('Pause on Stream Recovery pauses a reload behind a persistent notice until 
   // A later recovery pauses the playing stream in place; Dismiss hides it.
   await watchView.evaluate(async (view, error) => {
     view.reloadView = async () => {}
-    view.streamErrorReloadAttemptedForCurrentVideo = false
+    view.playbackRecovery.streamErrorReload.reset()
     await view.handlePlayerError(error)
   }, forbidden)
   await expect(notice).toBeVisible()
@@ -1188,7 +1192,7 @@ test('Pause on Stream Recovery pauses a reload behind a persistent notice until 
     view.showStreamRecoveryNotice('Seek check')
     view.handlePlayerSeeking()
     view.handleTimeUpdate(view.currentTime + 1)
-    return view.streamRecoveryPlayedSeconds
+    return view.playbackRecovery.notice.playedSeconds
   })
   expect(playedAfterSeek).toBe(0)
 
@@ -1308,7 +1312,7 @@ test('a SABR-requested replacement keeps an active A-B repeat session', async ({
     view.activeFormat = 'dash'
     view.manifestMimeType = 'application/sabr+json'
 
-    await view.onPlayerReloadRequested(view.$refs.player.getSabrReloadState())
+    await view.onPlayerReloadRequested(view.$refs.player.getPlayerHandoffState())
   })
 
   const replacementVideo = page.locator('.tabContent[aria-hidden="false"] video')
@@ -1320,12 +1324,12 @@ test('a SABR-requested replacement keeps an active A-B repeat session', async ({
   await expect(stats).toContainText('0:06')
   await expect(stats.locator('.repeatStatsCount')).toHaveText('1')
 
-  expect(await watchView.evaluate(view => view.$refs.player.getSabrReloadState().abRepeat)).toEqual({
+  expect(await watchView.evaluate(view => view.$refs.player.getPlayerHandoffState().abRepeat)).toEqual({
     start: 5,
     end: 6,
     enabled: true
   })
-  expect(await watchView.evaluate(view => view.sabrReloadState)).toBeNull()
+  expect(await watchView.evaluate(view => view.playerHandoffState)).toBeNull()
 })
 
 test('a second SABR failure after successful playback refetches instead of dropping to legacy', async ({ app, page }) => {
@@ -1418,7 +1422,7 @@ test('a rejected SABR playback-engine fallback reports the terminal error', asyn
   await watchView.evaluate(async (view, maxRecoveries) => {
     view.errorMessage = ''
     view.isSabrVideoStream = () => true
-    view.sabrErrorRecoveryAttempts = maxRecoveries
+    for (let reload = 0; reload < maxRecoveries; reload++) view.playbackRecovery.sabrReload.tryConsume()
     view.legacyFormats = []
     view.tryPlaybackEngineFallback = async () => {
       throw new Error('Synthetic playback-engine teardown failure')
@@ -1449,14 +1453,14 @@ for (const wasPlaying of [false, true]) {
     const outgoingPlayer = await page.locator('.ftVideoPlayer').elementHandle()
 
     await watchView.evaluate(async (view, maxRecoveries) => {
-      const payload = view.$refs.player.getSabrReloadState()
+      const payload = view.$refs.player.getPlayerHandoffState()
       const timestamp = view.getTimestamp()
       const legacyFormats = view.legacyFormats
       // The local demo uses progressive media. Replay only the SABR recovery
       // boundary, then serve that same local media through the engine fallback.
       view.isSabrVideoStream = () => true
       view.getTimestamp = () => timestamp
-      view.sabrErrorRecoveryAttempts = maxRecoveries
+      for (let reload = 0; reload < maxRecoveries; reload++) view.playbackRecovery.sabrReload.tryConsume()
       view.legacyFormats = []
       view.fetchYtDlpPlaybackSource = async () => ({})
       view.setYtDlpPlaybackSource = () => {
@@ -1509,7 +1513,7 @@ test('the playback-engine fallback keeps the current session playing while yt-dl
     // YouTube refused to attest, which has no other formats to switch to.
     view.isSabrVideoStream = () => false
     view.isSabrAudioStream = () => true
-    window.__attestationFallback = view.onSabrAttestationFailed(view.$refs.player.getSabrReloadState())
+    window.__attestationFallback = view.onSabrAttestationFailed(view.$refs.player.getPlayerHandoffState())
     // Another recovery path asking for the switch meanwhile waits for the same extraction
     window.__laterFallback = view.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
   })
@@ -1529,7 +1533,7 @@ test('the playback-engine fallback keeps the current session playing while yt-dl
       laterFallback: await window.__laterFallback,
       activePlaybackEngine: view.activePlaybackEngine,
       fallbackTarget: view.playbackEngineFallbackTarget,
-      reloadState: view.sabrReloadState,
+      reloadState: view.playerHandoffState,
       errorMessage: view.errorMessage
     }
   })
@@ -1651,7 +1655,7 @@ test('a loaded event from the outgoing player is ignored while the view reloads'
     view.isUpcoming = false
     view.rememberHistory = true
     view.oneTimeTimestamp = 73
-    view.sabrReloadState = { captionIndex: 2, playbackRate: 1.5 }
+    view.playerHandoffState = { captionIndex: 2, playbackRate: 1.5 }
     view.addToHistory = () => { historyCalls++ }
     view.handlePlaylistPersisting = () => { playlistCalls++ }
     view.updateLocalPlaylistLastPlayedAtSometimes = () => { localPlaylistCalls++ }
@@ -1662,7 +1666,7 @@ test('a loaded event from the outgoing player is ignored while the view reloads'
       await view.handleVideoLoaded({})
       stateDuringPreparation = {
         oneTimeTimestamp: view.oneTimeTimestamp,
-        sabrReloadState: view.sabrReloadState,
+        playerHandoffState: view.playerHandoffState,
         videoPlayerLoaded: view.videoPlayerLoaded,
         historyCalls,
         playlistCalls,
@@ -1677,7 +1681,7 @@ test('a loaded event from the outgoing player is ignored while the view reloads'
 
   expect(result).toEqual({
     oneTimeTimestamp: 73,
-    sabrReloadState: { captionIndex: 2, playbackRate: 1.5 },
+    playerHandoffState: { captionIndex: 2, playbackRate: 1.5 },
     videoPlayerLoaded: false,
     historyCalls: 0,
     playlistCalls: 0,

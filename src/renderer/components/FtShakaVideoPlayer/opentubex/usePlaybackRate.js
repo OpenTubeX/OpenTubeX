@@ -26,7 +26,7 @@ export function normalizePlaybackRate(rate) {
  *   musicMode: import('vue').Ref<boolean>,
  *   hasSponsorBlockMusicOfftopicSegment: import('vue').Ref<boolean>,
  *   shortsNavigationSuspended: import('vue').Ref<boolean>,
- *   props: { currentPlaybackRate: unknown, sabrReloadState?: { playbackRate?: unknown } | null, videoIsMusic: boolean },
+ *   props: { currentPlaybackRate: unknown, playerHandoffState?: { playbackRate?: unknown } | null, videoIsMusic: boolean },
  *   defaultPlaybackRate: import('vue').Ref<number>,
  *   maxVideoPlaybackRate: import('vue').Ref<number>,
  *   videoPlaybackRateInterval: import('vue').Ref<number>,
@@ -67,7 +67,7 @@ export function usePlaybackRate({
   /** @type {number | null} */
   let pendingPlaybackRateRestore = null
 
-  let playbackRateUserSet = normalizePlaybackRate(props.sabrReloadState?.playbackRate) !== null
+  let playbackRateUserSet = normalizePlaybackRate(props.playerHandoffState?.playbackRate) !== null
   let musicPlaybackRateToastShown = false
   let pendingMusicPlaybackRateToast = false
 
@@ -108,9 +108,9 @@ export function usePlaybackRate({
 
     if (musicMode.value) return NORMAL_PLAYBACK_RATE
 
-    const sabrReloadPlaybackRate = normalizePlaybackRate(props.sabrReloadState?.playbackRate)
-    if (sabrReloadPlaybackRate !== null) {
-      return sabrReloadPlaybackRate
+    const handoffPlaybackRate = normalizePlaybackRate(props.playerHandoffState?.playbackRate)
+    if (handoffPlaybackRate !== null) {
+      return handoffPlaybackRate
     }
 
     if (!playbackRateUserSet && shouldUseNormalPlaybackRateByDefault.value) {

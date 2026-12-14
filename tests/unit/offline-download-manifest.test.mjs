@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const connectionHandler = source.slice(source.indexOf('    handleDownloadConnectionChange('), source.indexOf('    handleUpcomingPlaylistVideosChange('))
@@ -129,7 +130,7 @@ test('finishing an IP recovery script cannot reload a superseded offline downloa
   })
   const watch = {
     ipBlockDetectedInCurrentChain: true,
-    ipBlockRecoveryAttemptedForCurrentVideo: false,
+    playbackRecovery: createPlaybackRecovery(),
     videoIpBlockScriptPath: '/recovery-script',
     videoLoadGeneration: 1,
     videoId: 'downloaded1',

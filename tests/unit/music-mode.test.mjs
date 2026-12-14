@@ -77,13 +77,13 @@ test('music mode overrides global, channel, and recovery speeds without changing
     musicMode: true,
     channelId: 'channel',
     isMusicVideo: false,
-    sabrReloadState: { playbackRate: 3 },
+    playerHandoffState: { playbackRate: 3 },
     $store: { getters: settings },
   }
   initializePlaybackRate.call(watch)
   assert.equal(watch.currentPlaybackRate, 1)
   watch.musicMode = false
-  watch.sabrReloadState = null
+  watch.playerHandoffState = null
   initializePlaybackRate.call(watch)
   assert.equal(watch.currentPlaybackRate, 2.5)
   settings.getEnableChannelSettings = false

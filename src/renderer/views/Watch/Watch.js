@@ -9,8 +9,7 @@ import { useOwnRoute } from '../../composables/useOwnRoute'
 import { isVerticalTabBarPosition } from '../../constants/tabBarPosition'
 import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar'
 import { holdRootClass } from '../../helpers/rootClasses'
-import { connectionEvents, initializeNetworkRecovery, getConnectionState, getWaitingOrigins, isRecoverableNetworkError, retryWaitingRequests, waitUntilReachable } from '../../helpers/networkRecovery'
-import { getGoogleVideoProbeUrl } from '../../helpers/player/googleVideoFallback'
+import { connectionEvents, initializeNetworkRecovery, getConnectionState, getWaitingOrigins, retryWaitingRequests } from '../../helpers/networkRecovery'
 import { ytDlp } from '../../helpers/ytDlp'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
@@ -23,7 +22,6 @@ import { useRoute, useRouter } from 'vue-router'
 import store from '../../store/index'
 import { setWatchTimestamp } from '../../store/modules/tabs'
 import { mapActions } from 'vuex'
-import shaka from 'shaka-player'
 import { Utils, YTNodes } from 'youtubei.js'
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchCast from '../../components/WatchCast/WatchCast.vue'
@@ -64,6 +62,8 @@ import FtButton from '../../components/FtButton/FtButton.vue'
 import { calculateColorLuminance } from '../../helpers/colors'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { createShortsFeedNavigation } from './shortsFeedNavigation'
+import { createPlaybackRecovery, MAX_PLAYBACK_TICK_SECONDS, RELOAD_SETTLE_SECONDS } from './playbackRecovery'
+import { playerErrorRecoveryMethods } from './playerErrorRecovery'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
@@ -126,8 +126,6 @@ import {
   prefetchLocalVideoStreams
 } from '../../helpers/api/local'
 import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
-import { clearMediaPrefixCache } from '../../helpers/player/mediaPrefixCache'
-import { isVisionOsStreamUrl, recordVisionOsStreamsRefusal } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
 import {
   getCachedPreferredVideoTitle,
@@ -158,11 +156,7 @@ import {
   isDubbedCaptionLanguage,
   isSameBaseLanguage
 } from '../../../captionLanguages'
-import {
-  checkYtDlpPlaybackUrl,
-  getYtDlpPlaybackSource,
-  invalidateYtDlpPlaybackSource
-} from '../../helpers/player/ytDlpPlayback'
+import { getYtDlpPlaybackSource } from '../../helpers/player/ytDlpPlayback'
 import {
   buildYtDlpPlaybackCacheKey,
   preloadYtDlpPlaybackSources,
@@ -225,30 +219,10 @@ import { withTimeoutFallback } from '../../../sharedUtils.js'
  */
 
 const MAX_TIMEOUT_DELAY = 2_147_483_647
-// A SABR session can go stale more than once during a long video, so the
-// refetch budget is per incident rather than per video: it refills once the
-// refreshed stream has played this many seconds, and only bounds reload loops
-// where the refreshed stream fails again before it ever settles.
-const MAX_SABR_ERROR_RECOVERIES = 3
-const SABR_ERROR_RECOVERY_SETTLE_SECONDS = 30
-// timeupdate fires about four times a second, so a natural tick stays well
-// under a second even at the fastest playback rate, while the smallest seek
-// shortcut jumps 5s. Anything above this is a seek and must not count as played
-// content, otherwise seeking around a broken stream would keep handing it fresh
-// recovery attempts.
-const SABR_ERROR_RECOVERY_MAX_TICK_SECONDS = 2
-// Natural playback after which a recovered stream counts as healthy again.
-const STREAM_RECOVERY_NOTICE_SETTLE_SECONDS = 10
-// The refill above deliberately has no time limit, so a video that breaks every
-// time it has played just past the settle threshold could otherwise reload for
-// ever. This is the hard stop for a whole video: once it is spent the format
-// fallback runs and the video settles on something that plays.
-const MAX_SABR_ERROR_RECOVERIES_PER_VIDEO = 8
 // Comments and recommendations wait for the player's first media, or this long
 const SECONDARY_CONTENT_MAX_DELAY_MS = 2500
 // The streams of the video that autoplays next load this long before the current one ends
 const NEXT_VIDEO_STREAMS_PRELOAD_SECONDS = 30
-const ANDROID_HTTP_ERROR_RETRY_DELAY_MS = 750
 // Network recovery retries unreachable YouTube metadata indefinitely while the
 // internet check succeeds, so a completed download stops waiting for it.
 const DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS = 3000
@@ -606,7 +580,6 @@ export default defineComponent({
        * @type {import('../../helpers/player/playbackSource').PlaybackSource | null}
        */
       builtInPlaybackSource: null,
-      playbackEngineFallbackAttemptedForCurrentVideo: false,
       /** @type {'built-in' | 'yt-dlp' | null} */
       playbackEngineFallbackTarget: null,
       playbackEngineSwitchGeneration: 0,
@@ -720,11 +693,6 @@ export default defineComponent({
       /** @type {(() => Promise<import('youtubei.js').YT.VideoInfo | null>) | null} */
       refreshVisionOsStreams: null,
       visionOsStreamsRefreshPending: false,
-      visionOsRefusalRefreshAttemptedForCurrentVideo: false,
-      // A player reloaded after a stream error must play for a while before it may reload again
-      streamErrorReloadPending: false,
-      streamErrorReloadPlayedSeconds: 0,
-      streamErrorReloadsForCurrentVideo: 0,
       /** @type {(() => Promise<import('youtubei.js').Misc.Format[]>) | null} */
       loadWebLegacyFormats: null,
       formatSelectionGeneration: 0,
@@ -743,22 +711,19 @@ export default defineComponent({
       // When true, the new player after a SABR reload must ignore the normal autoplay setting.
       suppressAutoplayAfterSabrReload: false,
       playerTeardownInProgress: false,
-      sabrReloadState: null,
+      /**
+       * The outgoing player's state for the player that replaces it, see setPlayerHandoffState
+       * @type {object | null}
+       */
+      playerHandoffState: null,
       preserveTitleOnNextReload: false,
       ipBlockDetectedInCurrentChain: false,
-      ipBlockRecoveryAttemptedForCurrentVideo: false,
       /** @type {string|null} the video the user asked to play with the YouTube account */
       youTubeAccountPlaybackVideoId: null,
-      androidHttpErrorRecoveryAttemptedForCurrentVideo: false,
-      streamErrorReloadAttemptedForCurrentVideo: false,
-      // Several recovery paths can apply the same yt-dlp source to one video
-      rateLimitFallbackNoticeShownForCurrentVideo: false,
       /** @type {string|null} the googlevideo origin the failed stream waits for */
       playbackNetworkWaitOrigin: null,
-      // The stream was retried in place after its server became reachable,
-      // but hasn't played long enough since to prove the retry worked.
-      playbackNetworkRetryPending: false,
-      playbackNetworkRetryPlayedSeconds: 0,
+      // Bounds each way of recovering from stream failures, see playbackRecovery.js
+      playbackRecovery: markRaw(createPlaybackRecovery()),
       /**
        * Persistent explanation of the last automatic stream-failure recovery.
        * @type {string|null}
@@ -766,17 +731,8 @@ export default defineComponent({
       streamRecoveryNotice: null,
       // Recovery pauses only interrupted playback, not a failed initial load.
       streamRecoveryPausesPlayback: false,
-      streamRecoveryPlayedSeconds: 0,
-      playbackProgressedForCurrentVideo: false,
       // The first time update after a seek is a jump, not natural playback.
       skipNextPlaybackTick: false,
-      sabrErrorRecoveryAttempts: 0,
-      sabrErrorRecoveriesForCurrentVideo: 0,
-      /** @type {number|null} */
-      sabrErrorRecoveryLastSeconds: null,
-      sabrErrorRecoveryPlayedSeconds: 0,
-      // YouTube withheld media pending attestation from a SABR session of this video
-      sabrMediaWithheldForCurrentVideo: false,
       recommendationPlaybackSample: null,
       // Holds the phone comment preview still, since redrawing it costs power
       // on top of the video frames.
@@ -3140,26 +3096,11 @@ export default defineComponent({
           this.takePlayedQueueVideo()
           this.watchedPlaylistVideoRemoval = null
           this.useCustomShortsPlayerForCurrentVideo = this.$store.getters.getUseCustomShortsPlayer
-          this.ipBlockRecoveryAttemptedForCurrentVideo = false
           this.youTubeAccountPlaybackVideoId = null
-          this.androidHttpErrorRecoveryAttemptedForCurrentVideo = false
-          this.streamErrorReloadAttemptedForCurrentVideo = false
-          this.rateLimitFallbackNoticeShownForCurrentVideo = false
-          this.visionOsRefusalRefreshAttemptedForCurrentVideo = false
-          this.streamErrorReloadPending = false
-          this.streamErrorReloadPlayedSeconds = 0
-          this.streamErrorReloadsForCurrentVideo = 0
-          this.playbackNetworkRetryPending = false
+          this.playbackRecovery.resetForVideo()
           this.streamRecoveryNotice = null
-          this.playbackProgressedForCurrentVideo = false
           this.nextVideoStreamsPreloaded = false
-          this.playbackEngineFallbackAttemptedForCurrentVideo = false
           this.playbackEngineFallbackTarget = null
-          this.sabrErrorRecoveryAttempts = 0
-          this.sabrErrorRecoveriesForCurrentVideo = 0
-          this.sabrErrorRecoveryLastSeconds = null
-          this.sabrErrorRecoveryPlayedSeconds = 0
-          this.sabrMediaWithheldForCurrentVideo = false
         }
         this.ipBlockDetectedInCurrentChain = false
         const preserveShortsPanels = videoIdChanged &&
@@ -3361,9 +3302,7 @@ export default defineComponent({
       this.currentSubtitlesState = null
       this.currentVolume = null
       if (!preserveTitle) {
-        this.resumePlaybackAfterSabrReload = false
-        this.suppressAutoplayAfterSabrReload = false
-        this.sabrReloadState = null
+        this.forgetPlayerHandoffState()
         this.updateTitle()
       }
     },
@@ -4251,7 +4190,7 @@ export default defineComponent({
 
           if (process.env.IS_ELECTRON && this.videoPlaybackEngine === 'built-in' &&
             this.$store.getters.getPlaybackEngineFallback) {
-            this.playbackEngineFallbackAttemptedForCurrentVideo = true
+            this.playbackRecovery.engineFallback.tryConsume()
             this.playbackEngineFallbackTarget = 'yt-dlp'
             this.showTabToast({
               message: this.t('Change Format.Built-in Fallback Template', { error: this.t('Video.IP block') }),
@@ -5512,7 +5451,7 @@ export default defineComponent({
     async runIpBlockRecoveryScriptAndReload() {
       if (
         !this.ipBlockDetectedInCurrentChain ||
-        this.ipBlockRecoveryAttemptedForCurrentVideo ||
+        !this.playbackRecovery.ipBlockRecovery.available ||
         !process.env.IS_ELECTRON
       ) {
         return false
@@ -5529,7 +5468,7 @@ export default defineComponent({
 
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
-      this.ipBlockRecoveryAttemptedForCurrentVideo = true
+      this.playbackRecovery.ipBlockRecovery.tryConsume()
       const longToastDurationMs = 10000
       const startedRecovery = await window.ftElectron.startIpBlockRecoveryScript(scriptPath)
       if (startedRecovery) {
@@ -5794,20 +5733,8 @@ export default defineComponent({
       // failure gets its own refetch instead of dropping straight to legacy
       // 360p. Only natural playback ticks count towards that, so seeking around
       // a stream that never plays can't keep the budget topped up.
-      if (this.sabrErrorRecoveryLastSeconds !== null) {
-        const elapsed = currentSeconds - this.sabrErrorRecoveryLastSeconds
-        this.sabrErrorRecoveryLastSeconds = currentSeconds
-
-        if (elapsed > 0 && elapsed <= SABR_ERROR_RECOVERY_MAX_TICK_SECONDS) {
-          this.sabrErrorRecoveryPlayedSeconds += elapsed
-
-          if (this.sabrErrorRecoveryPlayedSeconds >= SABR_ERROR_RECOVERY_SETTLE_SECONDS) {
-            console.warn(`SABR stream for ${this.videoId} settled after playing ${SABR_ERROR_RECOVERY_SETTLE_SECONDS}s since its last reload`)
-            this.sabrErrorRecoveryAttempts = 0
-            this.sabrErrorRecoveryLastSeconds = null
-            this.sabrErrorRecoveryPlayedSeconds = 0
-          }
-        }
+      if (this.playbackRecovery.onTimeUpdate(currentSeconds, !this.skipNextPlaybackTick && !this.isPlaybackPaused())) {
+        console.warn(`SABR stream for ${this.videoId} settled after playing ${RELOAD_SETTLE_SECONDS}s since its last reload`)
       }
 
       // Looping or A-B repeat turned on while a reached limit lets the video finish would never end
@@ -5833,7 +5760,7 @@ export default defineComponent({
 
       // Faster playback moves further between time updates
       if (!this.skipNextPlaybackTick && !this.historyEngaged && this.videoPlayerLoaded && elapsedSeconds > 0 &&
-        elapsedSeconds <= SABR_ERROR_RECOVERY_MAX_TICK_SECONDS * Math.max(1, this.currentPlaybackRate ?? 1) &&
+        elapsedSeconds <= MAX_PLAYBACK_TICK_SECONDS * Math.max(1, this.currentPlaybackRate ?? 1) &&
         !this.isPlaybackPaused()) {
         this.historyPlaybackSeconds += elapsedSeconds
         if (this.historyPlaybackSeconds >= HISTORY_MIN_PLAYBACK_SECONDS) this.engageHistory()
@@ -5843,32 +5770,18 @@ export default defineComponent({
         this.skipNextPlaybackTick = false
       } else if (
         elapsedSeconds > 0 &&
-        elapsedSeconds <= SABR_ERROR_RECOVERY_MAX_TICK_SECONDS &&
+        elapsedSeconds <= MAX_PLAYBACK_TICK_SECONDS &&
         !this.isPlaybackPaused()
       ) {
-        this.playbackProgressedForCurrentVideo = true
         // While a reload prepares or loads, the outgoing player still reports its time
         if (!this.isLoading && this.preparingVideoLoadGeneration === null) this.playbackStartGate?.open()
-        if (this.playbackNetworkRetryPending) {
-          this.playbackNetworkRetryPlayedSeconds += elapsedSeconds
-          if (this.playbackNetworkRetryPlayedSeconds >= SABR_ERROR_RECOVERY_SETTLE_SECONDS) {
-            this.playbackNetworkRetryPending = false
-          }
-        }
-        // The outgoing player of a reload can still play, which says nothing about the new streams
-        if (this.streamErrorReloadPending && !this.visionOsStreamsRefreshPending && this.preparingVideoLoadGeneration === null) {
-          this.streamErrorReloadPlayedSeconds += elapsedSeconds
-          if (this.streamErrorReloadPlayedSeconds >= SABR_ERROR_RECOVERY_SETTLE_SECONDS) {
-            this.streamErrorReloadPending = false
-          }
-        }
+        const noticeSettled = this.playbackRecovery.onNaturalPlayback(elapsedSeconds, {
+          // The outgoing player of a reload can still play, which says nothing about the new streams
+          playerReloadMaySettle: !this.visionOsStreamsRefreshPending && this.preparingVideoLoadGeneration === null,
+          noticeShown: this.streamRecoveryNotice !== null,
+        })
         // The recovered stream has proven itself after a stretch of natural playback.
-        if (this.streamRecoveryNotice !== null) {
-          this.streamRecoveryPlayedSeconds += elapsedSeconds
-          if (this.streamRecoveryPlayedSeconds >= STREAM_RECOVERY_NOTICE_SETTLE_SECONDS) {
-            this.streamRecoveryNotice = null
-          }
-        }
+        if (noticeSettled) this.streamRecoveryNotice = null
       }
 
       // A looping media element does not fire `ended`. Persist the completed
@@ -6607,7 +6520,7 @@ export default defineComponent({
 
       // Only used one time = remove after use
       this.oneTimeTimestamp = null
-      this.sabrReloadState = null
+      this.playerHandoffState = null
       this.queuedPlaybackVideoId = null
 
       if (
@@ -6804,7 +6717,7 @@ export default defineComponent({
         this.oneTimeTimestamp = playbackPosition
       }
 
-      this.playbackEngineFallbackAttemptedForCurrentVideo = false
+      this.playbackRecovery.engineFallback.reset()
       this.playbackEngineFallbackTarget = playbackEngine
       this.errorMessage = null
       // A manual engine switch replaces the recovered stream the notice describes.
@@ -7363,735 +7276,11 @@ export default defineComponent({
     },
 
     /**
-     * Explains an automatic stream-failure recovery until the user dismisses
-     * it or the recovered stream plays on. With the setting disabled, playback
-     * continues and the explanation is a transient toast.
-     * @param {string} message
-     */
-    showStreamRecoveryNotice: function (message) {
-      if (!this.$store.getters.getPauseOnStreamRecovery) {
-        this.showTabToast({ message, icon: ['fas', 'arrows-rotate'] })
-        return
-      }
-
-      this.streamRecoveryNotice = message
-      this.streamRecoveryPausesPlayback = this.playbackProgressedForCurrentVideo
-      this.streamRecoveryPlayedSeconds = 0
-    },
-
-    /**
-     * Starts the one stream-error recovery allowed for the current video.
-     * @param {string} specificError
-     * @returns {boolean} whether recovery started
-     */
-    beginStreamErrorRecoveryOnce: function (specificError) {
-      if (this.streamErrorReloadAttemptedForCurrentVideo) {
-        return false
-      }
-
-      this.streamErrorReloadAttemptedForCurrentVideo = true
-      this.handleWatchProgressAutoSaveWhenProgressEnabled()
-      this.showStreamRecoveryNotice(`${this.t('Video.Reloading video after streaming URL error')}: ${specificError}`)
-      return true
-    },
-
-    /**
-     * Reload once for a playback error that may be fixed by fetching fresh
-     * streaming data.
-     * @param {string} specificError
-     * @returns {Promise<boolean>} whether a reload was started
-     */
-    reloadAfterStreamErrorOnce: async function (specificError) {
-      if (!this.beginStreamErrorRecoveryOnce(specificError)) {
-        return false
-      }
-
-      const sameVideo = this.videoId === this.tabRoute.params.id
-      if (sameVideo) {
-        this.setPlayerReloadState(this.$refs.player?.getSabrReloadState())
-        await this.reloadViewAtPlaybackPosition()
-      } else {
-        await this.reloadView()
-      }
-      return true
-    },
-
-    /**
-     * Replaces the visionOS streams of the current player after a stream error.
-     * Unlike the WEB streams, they need neither a token nor the watch page, so
-     * the page stays.
-     * @param {string} errorLabel why the streams are being refreshed, for the notice
-     * @param {string} [reason] short log description of the trigger
-     * @returns {Promise<boolean>} whether the error was handled
-     */
-    refreshVisionOsPlaybackStreams: async function (errorLabel, reason = 'googlevideo refused them') {
-      const refresh = this.refreshVisionOsStreams
-      if (refresh === null || this.manifestMimeType !== MANIFEST_TYPE_DASH || this.activeFormat === 'legacy') {
-        return false
-      }
-
-      const loadGeneration = this.videoLoadGeneration
-      const videoId = this.videoId
-      // Picking a downloaded file also replaces the source while the request runs, and a format
-      // the user picks meanwhile, such as Legacy, which loads without changing the source yet, wins
-      const load = this.captureLoad({ player: true, source: true, format: true })
-      const isCurrent = () => load.isCurrent() && !this.isLoading && this.activeFormat !== 'legacy'
-      const expired = new Date() > this.streamingDataExpiryDate
-      this.visionOsStreamsRefreshPending = true
-      try {
-        const videoInfo = await refresh()
-        if (!isCurrent()) return true
-        // Streams that expire again right away would refresh in a loop
-        if (!videoInfo?.streaming_data || !(videoInfo.streaming_data.expires > new Date())) return false
-
-        const manifestSrc = await this.createLocalDashManifest(videoInfo)
-        if (!isCurrent()) return true
-
-        // Caption URLs expire with the streams. The player loads them again with the new source.
-        const freshCaptionUrls = new Map(videoInfo.captions?.caption_tracks?.map(track => [track.vss_id, track.base_url]) ?? [])
-        const refreshCaptionUrl = caption => {
-          const sourceId = caption.isAutotranslated ? caption.id.slice(0, -(caption.language.length + 1)) : caption.id
-          if (!freshCaptionUrls.has(sourceId)) return null
-          const url = new URL(freshCaptionUrls.get(sourceId))
-          const previous = new URL(caption.url)
-          for (const param of ['fmt', 'tlang']) {
-            if (previous.searchParams.has(param)) url.searchParams.set(param, previous.searchParams.get(param))
-          }
-          return { ...caption, url: url.toString() }
-        }
-        const captions = this.captions.map(refreshCaptionUrl)
-        const captionTranslations = this.captionTranslations.map(refreshCaptionUrl)
-        // The page reload loads every caption again, instead of keeping expired URLs
-        if (captions.includes(null) || captionTranslations.includes(null)) return false
-        this.captions = captions
-        this.captionTranslations = captionTranslations
-
-        this.showStreamRecoveryNotice(`${this.t('Video.Reloading video after streaming URL error')}: ${errorLabel}`)
-        const source = { manifestSrc }
-        // The WEB legacy formats expired with the old streams, and the new expiry would hide that.
-        // Unexpired ones keep their expiry, which their own recovery checks.
-        if (expired) {
-          source.streamingDataExpiryDate = videoInfo.streaming_data.expires
-          if (this.loadWebLegacyFormats !== null) {
-            this.loadWebLegacyFormats = null
-            source.legacyFormats = []
-          }
-        }
-        applySource(this, source)
-        this.$refs.player?.prepareRecoverySourceSwitch()
-        this.playbackSourceKey++
-        console.warn(`Loaded fresh visionOS streams for ${videoId} after ${reason}: ${errorLabel}`)
-        return true
-      } catch (error) {
-        console.warn(`Could not refresh the visionOS streams of ${videoId} after ${reason}`, error)
-        // An error for a replaced source must not change the current one
-        return !isCurrent()
-      } finally {
-        // A later video's load resets the flag and may have its own refresh pending
-        if (this.isCurrentVideoLoad(loadGeneration, videoId)) this.visionOsStreamsRefreshPending = false
-      }
-    },
-
-    /**
-     * Keeps the player and page while the stream's server is unreachable,
-     * then retries the same stream. Reloading would also need YouTube, and
-     * would spend the SABR recovery budget on an outage.
-     * @param {import('shaka-player/dist/shaka-player.ui').default.util.Error} error
-     * @param {boolean} [onlyIfUnreachable] leave a server that answers at once to the normal recovery
-     * @returns {Promise<boolean>} whether the error was handled
-     */
-    async retryStreamWhenReachable(error, onlyIfUnreachable = false) {
-      // A stream that fails again soon after its retry needs fresh streaming data
-      if (this.playbackNetworkRetryPending) return false
-      const probeUrl = getGoogleVideoProbeUrl(this.isSabrVideoStream() ? this.$refs.player?.getSabrUrl() : error.data?.[0])
-      if (probeUrl === null) return false
-
-      const player = this.$refs.player
-      const loadGeneration = this.videoLoadGeneration
-      const routeVideoId = this.tabRoute.params.id
-      this.cancelPlaybackNetworkWait()
-      const controller = new AbortController()
-      this.playbackNetworkWaitController = controller
-      this.playbackNetworkWaitError = error
-      this.playbackNetworkWaitOrigin = new URL(probeUrl).origin
-      console.warn(`Waiting for ${this.playbackNetworkWaitOrigin} to answer before retrying the stream of ${this.videoId}`)
-      let unreachable
-      try {
-        unreachable = await waitUntilReachable(probeUrl, controller.signal)
-      } catch {
-        // A cancelled wait belongs to a replaced player. Anything else still
-        // needs the normal recovery.
-        return controller.signal.aborted
-      } finally {
-        if (this.playbackNetworkWaitController === controller) {
-          this.playbackNetworkWaitController = null
-          this.playbackNetworkWaitError = null
-          this.playbackNetworkWaitOrigin = null
-        }
-      }
-      if (player !== this.$refs.player || this.isLoading) return true
-      // Navigation starts a new load before it replaces the player. Keep the
-      // error pending, so a retained Short recovers when it returns.
-      if (!this.isCurrentVideoLoad(loadGeneration, routeVideoId)) {
-        if (!this.playbackNetworkWaitController) this.playbackNetworkWaitError = error
-        return true
-      }
-      if (onlyIfUnreachable && !unreachable) return false
-      // Whether or not the retry starts, a further failure needs fresh streaming data
-      this.playbackNetworkRetryPending = true
-      this.playbackNetworkRetryPlayedSeconds = 0
-      if (player?.retryStreaming() !== true) return false
-
-      console.warn(`Retrying the stream of ${this.videoId} after its server answered again`)
-      return true
-    },
-
-    cancelPlaybackNetworkWait() {
-      this.playbackNetworkWaitController?.abort()
-      this.playbackNetworkWaitController = null
-      this.playbackNetworkWaitError = null
-      this.playbackNetworkWaitOrigin = null
-    },
-
-    resetPlaybackNetworkRecovery() {
-      this.cancelPlaybackNetworkWait()
-      this.playbackNetworkRetryPending = false
-    },
-
-    isAndroidTransientHttpRecoveryEnabled() {
-      return process.env.IS_CAPACITOR
-    },
-
-    async retryAndroidTransientHttpError() {
-      if (this.androidHttpErrorRecoveryAttemptedForCurrentVideo) return false
-
-      this.androidHttpErrorRecoveryAttemptedForCurrentVideo = true
-      const videoId = this.videoId
-      await new Promise(resolve => setTimeout(resolve, ANDROID_HTTP_ERROR_RETRY_DELAY_MS))
-      if (videoId !== this.videoId || this.isLoading) return true
-      return this.$refs.player?.retryStreaming() === true
-    },
-
-    /**
-     * Refreshes yt-dlp's streams and recreates only the player. The watch-page
-     * metadata and the built-in fallback source stay loaded.
-     * @param {string} specificError
-     * @param {unknown} [playbackUrl] exact URL to verify after a timeout
-     * @returns {Promise<boolean>} whether recovery handled the error
-     */
-    reloadYtDlpPlayerAfterStreamErrorOnce: async function (specificError, playbackUrl) {
-      if (!this.beginStreamErrorRecoveryOnce(specificError)) {
-        return false
-      }
-
-      const loadGeneration = this.videoLoadGeneration
-      const videoId = this.videoId
-      const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
-      const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
-      this.setPlayerReloadState(this.$refs.player?.getSabrReloadState())
-      this.initializeVideoQuality()
-      this.keepPlaybackPositionForNextPlayer()
-
-      if (this.$refs.player) {
-        await this.destroyPlayer()
-      }
-
-      if (!load.isCurrent()) {
-        return true
-      }
-
-      const playbackUrlStatus = playbackUrl === undefined
-        ? 'inconclusive'
-        : await checkYtDlpPlaybackUrl(playbackUrl)
-
-      if (!load.isCurrent()) {
-        return true
-      }
-
-      if (playbackUrlStatus === 'rejected') {
-        invalidateYtDlpPlaybackSource(videoId)
-      }
-
-      this.ytDlpStreamsPending = true
-      await this.$nextTick()
-
-      try {
-        return await this.extractYtDlpPlaybackSource(
-          loadGeneration,
-          videoId,
-          playbackEngineSwitchGeneration
-        )
-      } finally {
-        if (load.isCurrent()) {
-          this.finishYtDlpStreams()
-        }
-      }
-    },
-
-    /**
-     * Reloads only the player of a non-SABR built-in stream after a network
-     * error, so a stuck request does not drop DASH playback to the legacy
-     * formats. The watch page stays loaded.
-     * @param {{ code: number }} error
-     * @param {string} errorLabel
-     * @returns {Promise<boolean>} whether recovery handled the error
-     */
-    recoverBuiltInStreamAfterNetworkError: async function (error, errorLabel) {
-      const { Code } = shaka.util.Error
-      if (
-        this.activePlaybackEngine === 'yt-dlp' ||
-        this.localFilePlayback ||
-        this.manifestMimeType === MANIFEST_TYPE_SABR ||
-        this.activeFormat === 'legacy' ||
-        // The error belongs to the outgoing player of a reload, and a guard set
-        // now would block recovery of the streams that reload loads.
-        this.preparingVideoLoadGeneration !== null ||
-        (error.code !== Code.TIMEOUT && error.code !== Code.HTTP_ERROR && error.code !== Code.BAD_HTTP_STATUS)
-      ) {
-        return false
-      }
-
-      const visionOsStreams = this.refreshVisionOsStreams !== null && this.manifestMimeType === MANIFEST_TYPE_DASH
-      // Audio and video segments can both fail before the new streams load
-      if (visionOsStreams && this.visionOsStreamsRefreshPending) return true
-      // A reloaded stream that fails again before it settles would keep failing
-      if (this.streamErrorReloadPending || this.streamErrorReloadsForCurrentVideo >= MAX_SABR_ERROR_RECOVERIES_PER_VIDEO) {
-        return false
-      }
-
-      this.streamErrorReloadPending = true
-      this.streamErrorReloadPlayedSeconds = 0
-      this.streamErrorReloadsForCurrentVideo++
-
-      if (!visionOsStreams) {
-        // Other sources have no way to refresh their streams without the watch
-        // page. A new player reconnects to the same ones, which are still valid.
-        this.resetPlaybackNetworkRecovery()
-        this.showStreamRecoveryNotice(`${this.t('Video.Reloading video after streaming URL error')}: ${errorLabel}`)
-        this.$refs.player?.prepareRecoverySourceSwitch()
-        this.playbackSourceKey++
-        console.warn(`Reloaded the player of ${this.videoId} with its current streams after a stream error: ${errorLabel}`)
-        return true
-      }
-
-      const loadGeneration = this.videoLoadGeneration
-      const videoId = this.videoId
-      if (await this.refreshVisionOsPlaybackStreams(errorLabel, 'a stream error')) {
-        return true
-      }
-      // Without fresh visionOS streams, the page reload loads new streams instead of the legacy formats.
-      // Those must settle too, so a further error falls back to legacy.
-      if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return true
-      // A cached Short would reload with the failed streams, which only the Local API provides
-      this.shortsPlaybackCache.delete(this.getShortsExtractionKey(videoId, 'local'))
-      return await this.reloadAfterStreamErrorOnce(errorLabel)
-    },
-
-    /**
      * @param {import('shaka-player/dist/shaka-player.ui').default.util.Error} error
      */
     handlePlayerError: async function (error) {
       // the error is logged to the console inside the player so we don't have to do it here
-
-      // The player is only rendered while loading is false. An error received
-      // after loading starts belongs to the outgoing player during its unmount
-      // tick and must not change the new player's format or trigger a reload.
-      if (this.isLoading) {
-        return
-      }
-
-      // The video won't play, so its held requests needn't wait for it. Before
-      // loading starts, a reload's preparation gets errors of the outgoing player.
-      if (this.preparingVideoLoadGeneration === null) this.playbackStartGate?.open()
-
-      const { Code } = shaka.util.Error
-      const errorLabel = `[PLAYER_ERROR: ${error.code === Code.BAD_HTTP_STATUS ? error.data[1] : error.code}]`
-
-      if (error.code === Code.HTTP_ERROR) {
-        if (!navigator.onLine) {
-          // WebKit and native transports use different error messages. Keep
-          // the current stream: Shaka retries it on the window online event.
-          return
-        }
-
-        // YouTube can be unreachable while other hosts and the internet
-        // check answer, so the app doesn't count as offline.
-        if (
-          this.activePlaybackEngine !== 'yt-dlp' &&
-          isRecoverableNetworkError(error.data?.[1]) &&
-          await this.retryStreamWhenReachable(error)
-        ) {
-          return
-        }
-
-        // A stream that already failed its in-place retry needs fresh streaming data
-        if (
-          !this.playbackNetworkRetryPending &&
-          this.isAndroidTransientHttpRecoveryEnabled() &&
-          await this.retryAndroidTransientHttpError()
-        ) {
-          return
-        }
-      }
-
-      // A request that hangs until its timeout can also mean a lost
-      // connection, such as a network that drops packets. A server that
-      // answers at once has a stuck stream instead, which needs a reload.
-      if (
-        error.code === Code.TIMEOUT &&
-        this.activePlaybackEngine !== 'yt-dlp' &&
-        await this.retryStreamWhenReachable(error, true)
-      ) {
-        return
-      }
-
-      // A terminal player error can still come from a transiently bad yt-dlp
-      // URL or extraction. Refresh those streams once before changing format or
-      // restoring the cached built-in source (which may use SABR).
-      if (this.activePlaybackEngine === 'yt-dlp') {
-        if (error.code !== Code.TIMEOUT) {
-          invalidateYtDlpPlaybackSource(this.videoId)
-        }
-        const status = error.code === Code.BAD_HTTP_STATUS ? error.data[1] : error.code
-        const playbackUrl = error.code === Code.TIMEOUT ? error.data?.[0] : undefined
-        if (await this.reloadYtDlpPlayerAfterStreamErrorOnce(`[PLAYER_ERROR: ${status}]`, playbackUrl)) {
-          return
-        }
-      }
-
-      if (error.code === Code.BAD_HTTP_STATUS) {
-        switch (error.data[1]) {
-          case 429:
-            this.handleWatchProgressAutoSaveWhenProgressEnabled()
-
-            if (await this.tryPlaybackEngineFallback(error)) {
-              return
-            }
-
-            this.errorMessage = '[BAD_HTTP_STATUS: 429] Ratelimited'
-            return
-          case 403:
-            this.handleWatchProgressAutoSaveWhenProgressEnabled()
-
-            // Streaming URLs are bound to the IP they were issued to, so they also
-            // start returning 403 when our own IP changes (reconnect, prefix rotation,
-            // VPN switch). An expired watch session likewise needs a fresh fetch.
-            // Reload once before escalating — to the IP block recovery script, or to
-            // the session-expired error — so the genuine failure paths are unchanged
-            // apart from the extra reload before them.
-            {
-              const sessionExpired = new Date() > this.streamingDataExpiryDate
-              const specificError = sessionExpired
-                ? '[BAD_HTTP_STATUS: 403] YouTube watch session expired. Please reopen this video.'
-                : this.isMusicVideo
-                  ? '[BAD_HTTP_STATUS: 403] Potential causes: IP block, streaming URL deciphering failed or music video geo-block'
-                  : '[BAD_HTTP_STATUS: 403] Potential causes: IP block or streaming URL deciphering failed'
-
-              if (this.activePlaybackEngine !== 'yt-dlp' && isVisionOsStreamUrl(error.data[0])) {
-                // Audio and video segments can both fail before the new streams load
-                if (this.visionOsStreamsRefreshPending) return
-                // The page's expiry can be an older one, which the WEB legacy formats keep
-                const streamsExpired = new Date() > this.extractExpiryDateFromStreamingUrl(error.data[0])
-                if (streamsExpired && await this.refreshVisionOsPlaybackStreams('[BAD_HTTP_STATUS: 403] YouTube watch session expired')) return
-
-                // googlevideo can refuse a stream once, such as around a network or VPN
-                // change, and still serve fresh visionOS streams, so those get a try first.
-                if (!streamsExpired && !this.visionOsRefusalRefreshAttemptedForCurrentVideo) {
-                  this.visionOsRefusalRefreshAttemptedForCurrentVideo = true
-                  if (await this.refreshVisionOsPlaybackStreams(specificError)) return
-                }
-
-                // YouTube can stop serving these streams without a token, as it did
-                // for other clients, so the reload below uses the WEB streams.
-                // Expired streams say nothing about that, so they reload from visionOS.
-                if (!streamsExpired) {
-                  if (recordVisionOsStreamsRefusal(this.videoId, 'googlevideo refused fresh visionOS streams with HTTP 403')) {
-                    clearMediaPrefixCache()
-                    // Cached Shorts would reload with the same streams
-                    this.shortsPlaybackCache.clearEntries()
-                  } else {
-                    this.shortsPlaybackCache.delete(this.getShortsExtractionKey(this.videoId, 'local'))
-                  }
-                }
-              }
-
-              if (await this.reloadAfterStreamErrorOnce(specificError)) {
-                return
-              }
-
-              if (await this.tryPlaybackEngineFallback(error)) {
-                return
-              }
-
-              if (sessionExpired) {
-                this.errorMessage = specificError
-                this.customErrorIcon = ['fas', 'clock']
-                return
-              }
-
-              this.errorMessage = specificError
-              this.ipBlockDetectedInCurrentChain = true
-              await this.runIpBlockRecoveryScriptAndReload()
-              return
-            }
-        }
-      } else if (error.code === Code.VIDEO_ERROR) {
-        if (this.activeFormat === 'legacy') {
-          if (new Date() > this.streamingDataExpiryDate) {
-            this.handleWatchProgressAutoSaveWhenProgressEnabled()
-
-            const specificError = '[VIDEO_ERROR] YouTube watch session expired. Please reopen this video.'
-
-            if (await this.reloadAfterStreamErrorOnce(specificError)) {
-              return
-            }
-
-            if (await this.tryPlaybackEngineFallback(error)) {
-              return
-            }
-
-            this.errorMessage = specificError
-            this.customErrorIcon = ['fas', 'clock']
-            return
-          }
-        }
-      }
-
-      if (
-        await this.reloadSabrStream(
-          this.$refs.player?.getSabrReloadState(),
-          `Refreshing SABR stream after playback error: ${errorLabel}`,
-          true
-        )
-      ) { return }
-
-      if (await this.recoverBuiltInStreamAfterNetworkError(error, errorLabel)) { return }
-
-      // yt-dlp legacy formats come from the same extraction as its DASH
-      // formats. Prefer the independent built-in source after the one-shot
-      // yt-dlp refresh above, and keep legacy as the last resort when no
-      // built-in source is available.
-      if (
-        this.activePlaybackEngine === 'yt-dlp' &&
-        await this.tryPlaybackEngineFallback(error)
-      ) {
-        return
-      }
-
-      const stopPlaybackRecovery = async () => {
-        if (await this.tryPlaybackEngineFallback(error)) {
-          return
-        }
-
-        this.handleWatchProgressAutoSaveWhenProgressEnabled()
-        this.errorMessage = `${errorLabel} Unable to recover the video stream. Please reload this video.`
-      }
-
-      if (
-        this.activeFormat === 'dash' &&
-        this.manifestMimeType === MANIFEST_TYPE_SABR &&
-        !this.isLive &&
-        !this.isPostLiveDvr &&
-        this.legacyFormats.length === 0
-      ) {
-        // Audio is an explicit playback mode, not a degraded video fallback.
-        // Keep the bounded refresh behavior above, then stop with the actual
-        // error instead of briefly replacing the video player with audio.
-        await stopPlaybackRecovery()
-        return
-      }
-
-      if (this.isLive || this.isPostLiveDvr) {
-        if (this.activeFormat === 'dash') {
-          await stopPlaybackRecovery()
-        } else {
-          console.error('Unable to play audio formats. Reverting to DASH formats...')
-          this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.DASH Fallback', { error: errorLabel }))
-          this.enableDashFormat()
-        }
-      } else {
-        // Audio remains available when explicitly selected, but a broken video
-        // stream must never silently turn into audio-only playback.
-
-        switch (this.activeFormat) {
-          case 'dash': {
-            const load = this.captureLoad({ player: true, source: true, format: true })
-            const legacyFormatsReady = await this.prepareLegacyFormats()
-            // A source or format picked meanwhile, such as yt-dlp, a downloaded file or DASH again, replaces the failed one
-            if (!load.isCurrent() || this.activeFormat !== 'dash') return
-
-            if (legacyFormatsReady) {
-              console.error('Unable to play DASH formats. Reverting to legacy formats...')
-              this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.Legacy Fallback', { error: errorLabel }))
-              this.enableLegacyFormat()
-            } else {
-              await stopPlaybackRecovery()
-            }
-            break
-          }
-          case 'legacy':
-            await stopPlaybackRecovery()
-            break
-          case 'audio':
-            console.error('Unable to play audio formats. Reverting to DASH formats...')
-            this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.DASH Fallback', { error: errorLabel }))
-            this.enableDashFormat()
-            break
-        }
-      }
-    },
-
-    /**
-     * Tries the other playback engine once after the selected engine exhausts
-     * its own stream recovery options.
-     * @param {{ code: number | string, data?: unknown[] }} error
-     * @returns {Promise<boolean>}
-     */
-    tryPlaybackEngineFallback: async function (error) {
-      if (
-        !supportsYtDlp ||
-        !this.$store.getters.getPlaybackEngineFallback ||
-        this.isUpcoming ||
-        this.isPaidTrailer
-      ) {
-        return false
-      }
-
-      if (this.playbackEngineFallbackAttemptedForCurrentVideo) {
-        // Another recovery path started the switch, whose outcome this error shares
-        const pending = this.pendingPlaybackEngineFallback
-        return pending !== null && pending.loadGeneration === this.videoLoadGeneration && pending.videoId === this.videoId &&
-          pending.playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
-          ? pending.promise
-          : false
-      }
-
-      const status = error.code === shaka.util.Error.Code.BAD_HTTP_STATUS
-        ? error.data[1]
-        : error.code
-      const reason = `[PLAYER_ERROR: ${status}]`
-      const loadGeneration = this.videoLoadGeneration
-      const videoId = this.videoId
-      const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
-      const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
-
-      if (this.activePlaybackEngine === 'yt-dlp') {
-        const source = this.builtInPlaybackSource
-        if (!isSourceUsable(source)) {
-          return false
-        }
-
-        this.playbackEngineFallbackAttemptedForCurrentVideo = true
-        this.playbackEngineFallbackTarget = 'built-in'
-        console.warn(`Switching stream extraction to built-in for ${videoId} after ${reason}`)
-        this.keepPlaybackPositionForNextPlayer()
-
-        if (this.$refs.player) {
-          await this.destroyPlayer()
-        }
-
-        if (!load.isCurrent()) {
-          return true
-        }
-
-        this.ytDlpStreamsPending = true
-        await this.$nextTick()
-        if (!load.isCurrent()) {
-          return true
-        }
-
-        applySource(this, { ...source, activePlaybackEngine: 'built-in', activePlaybackEngineVersion: null })
-        this.alignActiveFormatWithAvailableSources()
-
-        this.showStreamRecoveryNotice(this.t('Change Format.yt-dlp Fallback Template', { error: reason }))
-        this.ytDlpStreamsPending = false
-        return true
-      }
-
-      this.playbackEngineFallbackAttemptedForCurrentVideo = true
-      console.warn(`Switching stream extraction to yt-dlp for ${videoId} after ${reason}`)
-      const pending = {
-        loadGeneration,
-        videoId,
-        playbackEngineSwitchGeneration,
-        promise: this.switchToYtDlpPlaybackSource(loadGeneration, videoId, playbackEngineSwitchGeneration, reason)
-      }
-      this.pendingPlaybackEngineFallback = pending
-      try {
-        return await pending.promise
-      } finally {
-        if (this.pendingPlaybackEngineFallback === pending) this.pendingPlaybackEngineFallback = null
-      }
-    },
-
-    /**
-     * Gets yt-dlp's streams while the current player plays what it still has,
-     * and only replaces the player once they are known. Without them, the
-     * current session plays on.
-     * @param {number} loadGeneration
-     * @param {string} videoId
-     * @param {number} playbackEngineSwitchGeneration
-     * @param {string} reason
-     * @returns {Promise<boolean>} whether the switch handled the error
-     */
-    switchToYtDlpPlaybackSource: async function (loadGeneration, videoId, playbackEngineSwitchGeneration, reason) {
-      const isCurrentSwitch = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration }).isCurrent
-      // The replacement continues as this player is now. Pausing or resuming
-      // it meanwhile updates that, see handleVideoPause and handleVideoPlay.
-      const ownReloadState = this.sabrReloadState === null && !!this.$refs.player
-      if (ownReloadState) {
-        this.setPlayerReloadState(this.$refs.player.getSabrReloadState())
-      }
-      const forgetOwnReloadState = () => {
-        if (!ownReloadState || !isCurrentSwitch()) return
-        this.resumePlaybackAfterSabrReload = false
-        this.suppressAutoplayAfterSabrReload = false
-        this.sabrReloadState = null
-      }
-
-      let fetched
-      try {
-        fetched = await this.fetchYtDlpPlaybackSource(
-          loadGeneration,
-          videoId,
-          playbackEngineSwitchGeneration,
-          this.alwaysUseYtDlpPlaybackCookies,
-          false
-        )
-      } catch (fallbackError) {
-        if (!isCurrentSwitch()) return true
-        console.error('Falling back to yt-dlp playback failed', fallbackError)
-        forgetOwnReloadState()
-        return false
-      }
-
-      // A newer load or engine switch replaced the stream that failed
-      if (!isCurrentSwitch()) return true
-      if (fetched === null) {
-        forgetOwnReloadState()
-        return false
-      }
-
-      this.playbackEngineFallbackTarget = 'yt-dlp'
-      this.keepPlaybackPositionForNextPlayer()
-      if (this.$refs.player) {
-        // Settings changed meanwhile, such as loop or speed, carry over too.
-        // Whether to play stays as the snapshot and the user's pauses and resumes left it.
-        if (this.sabrReloadState !== null) {
-          this.setPlayerReloadState({ ...this.$refs.player.getSabrReloadState(), wasPlaying: this.resumePlaybackAfterSabrReload })
-        }
-        await this.destroyPlayer()
-      }
-      if (!isCurrentSwitch()) return true
-
-      this.ytDlpStreamsPending = true
-      await this.$nextTick()
-      if (!isCurrentSwitch()) return true
-
-      this.setYtDlpPlaybackSource(fetched)
-      this.showStreamRecoveryNotice(this.t('Change Format.Built-in Fallback Template', { error: reason }))
-      this.finishYtDlpStreams()
-      return true
+      await this.recoverFromPlayerError(error)
     },
 
     /** Stops waiting for the yt-dlp streams, also when they failed, with a format the sources left can play */
@@ -8295,8 +7484,7 @@ export default defineComponent({
         this.builtInPlaybackSource = snapshotSource(this)
       }
 
-      if (source.rateLimitFallback && !this.rateLimitFallbackNoticeShownForCurrentVideo) {
-        this.rateLimitFallbackNoticeShownForCurrentVideo = true
+      if (source.rateLimitFallback && this.playbackRecovery.rateLimitNotice.tryConsume()) {
         this.showTabToast({
           message: this.t('Video.yt-dlp Rate Limit Fallback'),
           time: 7000,
@@ -8889,8 +8077,8 @@ export default defineComponent({
         return
       }
 
-      if (this.sabrReloadState?.playbackRate !== undefined) {
-        this.currentPlaybackRate = this.sabrReloadState.playbackRate
+      if (this.playerHandoffState?.playbackRate !== undefined) {
+        this.currentPlaybackRate = this.playerHandoffState.playbackRate
         return
       }
 
@@ -8904,8 +8092,8 @@ export default defineComponent({
     },
 
     initializeVideoQuality() {
-      if (this.sabrReloadState?.videoQuality) {
-        this.currentVideoQuality = this.sabrReloadState.videoQuality
+      if (this.playerHandoffState?.videoQuality) {
+        this.currentVideoQuality = this.playerHandoffState.videoQuality
         return
       }
 
@@ -8945,135 +8133,12 @@ export default defineComponent({
         !this.isPostLiveDvr
     },
 
-    canReloadSabrStream() {
-      return this.isSabrVideoStream() &&
-        !this.isLoading &&
-        this.sabrErrorRecoveryAttempts < MAX_SABR_ERROR_RECOVERIES &&
-        this.sabrErrorRecoveriesForCurrentVideo < MAX_SABR_ERROR_RECOVERIES_PER_VIDEO
-    },
-
     /**
-     * @param {object} payload
-     * @param {string} message
-     * @param {boolean} [failure] whether a stream failure caused the reload
+     * Keeps the state of the outgoing player, such as its captions, speed and
+     * loops, for the player that replaces it after a reload or engine switch.
+     * @param {object} [payload] the player's `getPlayerHandoffState()`
      */
-    async reloadSabrStream(payload, message, failure = false) {
-      if (!this.canReloadSabrStream()) {
-        if (this.isSabrVideoStream() && !this.isLoading) {
-          console.warn(
-            `Not reloading the SABR stream for ${this.videoId} after ${this.sabrErrorRecoveryAttempts} reloads ` +
-            `since playback last settled and ${this.sabrErrorRecoveriesForCurrentVideo} for this video`
-          )
-        }
-        return false
-      }
-
-      // Both critical Shaka errors and SABR's own reload policy mean the
-      // current playback session is no longer reusable. Keep them on the same
-      // budget so a succession of freshly fetched sessions cannot reload the
-      // tab forever without making playback progress.
-      this.sabrErrorRecoveryAttempts++
-      this.sabrErrorRecoveriesForCurrentVideo++
-      this.sabrErrorRecoveryLastSeconds = this.getTimestamp()
-      this.sabrErrorRecoveryPlayedSeconds = 0
-      console.warn(
-        `${message} for ${this.videoId} at ${this.sabrErrorRecoveryLastSeconds}s and ` +
-        `${payload?.playbackRate ?? this.currentPlaybackRate}x speed. Reload ${this.sabrErrorRecoveryAttempts} of ` +
-        `${MAX_SABR_ERROR_RECOVERIES} since playback last settled, ${this.sabrErrorRecoveriesForCurrentVideo} of ` +
-        `${MAX_SABR_ERROR_RECOVERIES_PER_VIDEO} for this video`
-      )
-      try {
-        await this.performSabrReload(payload, message, failure)
-      } catch (error) {
-        console.error('SABR reload failed', error)
-        return false
-      }
-      return true
-    },
-
-    async onPlayerReloadRequested(payload) {
-      if (payload?.mediaWithheld && this.isSabrAudioStream() && !this.isLoading) {
-        // Audio formats don't reload SABR streams, so YouTube would stop the
-        // audio. Another engine can still play it, unlike the video formats.
-        this.handleWatchProgressAutoSaveWhenProgressEnabled()
-        this.setPlayerReloadState(payload)
-        let fallbackStarted = false
-        try {
-          fallbackStarted = await this.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
-        } catch (error) {
-          console.error('SABR playback-engine fallback failed', error)
-        }
-        if (!fallbackStarted) {
-          this.errorMessage = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream. Please reload this video.'
-        }
-        return
-      }
-      // A request from a player that is already being replaced must not spend
-      // the new player's budget or change a format the user selected meanwhile.
-      if (!this.isSabrVideoStream() || this.isLoading) { return }
-
-      // An unattested session only gets media up to the same point in the
-      // video, so once a reload was withheld too, further reloads only stall
-      if (payload?.mediaWithheld && this.sabrMediaWithheldForCurrentVideo) {
-        console.warn(`Not reloading the SABR stream for ${this.videoId}: YouTube withheld media from the reloaded session too, pending attestation`)
-      } else {
-        this.sabrMediaWithheldForCurrentVideo ||= payload?.mediaWithheld === true
-        if (await this.reloadSabrStream(payload, 'Reloading player according to SABR request')) { return }
-      }
-
-      this.handleWatchProgressAutoSaveWhenProgressEnabled()
-      if (this.legacyFormats.length > 0) {
-        console.error('Unable to recover the SABR stream. Reverting to legacy formats...')
-        this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.Legacy Fallback', { error: '[PLAYER_ERROR: SABR_RELOAD]' }))
-        this.enableLegacyFormat()
-      } else {
-        this.setPlayerReloadState(payload)
-        let fallbackStarted = false
-        try {
-          fallbackStarted = await this.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
-        } catch (error) {
-          console.error('SABR playback-engine fallback failed', error)
-        }
-        if (!fallbackStarted) {
-          this.errorMessage = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream. Please reload this video.'
-        }
-      }
-    },
-
-    /**
-     * YouTube will withhold the media after about a minute, since no newly
-     * minted token got the SABR session attested. Switch to other streams
-     * while it still plays. Without any, keep playing what it still sends.
-     * @param {object} payload the player's state
-     */
-    async onSabrAttestationFailed(payload) {
-      if (this.isLoading || !(this.isSabrVideoStream() || this.isSabrAudioStream())) { return }
-
-      if (this.isSabrVideoStream() && this.legacyFormats.length > 0) {
-        console.warn(`Switching ${this.videoId} to legacy formats: no new PO token got the SABR session attested`)
-        this.handleWatchProgressAutoSaveWhenProgressEnabled()
-        this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.Legacy Fallback', { error: '[PLAYER_ERROR: SABR_ATTESTATION]' }))
-        this.enableLegacyFormat()
-        return
-      }
-
-      this.setPlayerReloadState(payload)
-      let switched = false
-      try {
-        // The SABR session plays on while yt-dlp extracts, and also when it fails
-        switched = await this.tryPlaybackEngineFallback({ code: 'SABR_ATTESTATION' })
-      } catch (error) {
-        console.error('SABR playback-engine fallback failed', error)
-      }
-      // No player replaces this one, so a later reload must not restore its state from now
-      if (!switched) {
-        this.resumePlaybackAfterSabrReload = false
-        this.suppressAutoplayAfterSabrReload = false
-        this.sabrReloadState = null
-      }
-    },
-
-    setPlayerReloadState(payload) {
+    setPlayerHandoffState(payload) {
       const wasPlaying = payload?.wasPlaying === true
       this.resumePlaybackAfterSabrReload = wasPlaying
       this.suppressAutoplayAfterSabrReload = !wasPlaying
@@ -9081,7 +8146,7 @@ export default defineComponent({
       const restoredPlaybackRate = Number.isFinite(playbackRate) && playbackRate > 0.07
         ? playbackRate
         : this.currentPlaybackRate
-      this.sabrReloadState = {
+      this.playerHandoffState = {
         captionIndex: Number.isInteger(payload?.captionIndex) ? payload.captionIndex : null,
         captionTimingOffset: Number.isFinite(payload?.captionTimingOffset) ? payload.captionTimingOffset : 0,
         localCaptions: Array.isArray(payload?.localCaptions) ? payload.localCaptions : [],
@@ -9098,20 +8163,6 @@ export default defineComponent({
         },
         repeatStats: payload?.repeatStats ?? null
       }
-    },
-
-    async performSabrReload(payload, message, failure = false) {
-      this.pendingSabrReloadContext = payload?.reloadPlaybackContext
-        ? { videoId: this.videoId, context: payload.reloadPlaybackContext }
-        : null
-      this.setPlayerReloadState(payload)
-      if (failure) {
-        this.showStreamRecoveryNotice(message)
-      } else {
-        this.showTabToast({ message, icon: ['fas', 'arrows-rotate'] })
-      }
-
-      await this.reloadViewAtPlaybackPosition()
     },
 
     /** Reloads the current video where it is playing, also without saved progress */
@@ -9135,10 +8186,19 @@ export default defineComponent({
       await this.reloadView({ preserveTitle: true })
     },
 
+    /** No player replaces the current one, so a later reload must not restore its state from now */
+    forgetPlayerHandoffState() {
+      this.resumePlaybackAfterSabrReload = false
+      this.suppressAutoplayAfterSabrReload = false
+      this.playerHandoffState = null
+    },
+
     onResumePlaybackAfterSabrReloadDone() {
       this.resumePlaybackAfterSabrReload = false
       this.suppressAutoplayAfterSabrReload = false
     },
+
+    ...playerErrorRecoveryMethods,
 
     ...mapActions([
       'updateHistory',

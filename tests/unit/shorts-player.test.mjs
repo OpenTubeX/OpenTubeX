@@ -354,7 +354,7 @@ for (const wasPlaying of [false, true]) {
         onBackoffRequested() {}, onReloadOnce(callback) { requestReload = callback }, onAttestationFailed() {},
       }),
       clearSabrBackoffTimer() {},
-      getSabrReloadState: () => ({ wasPlaying: !media.paused, playbackRate: 2, videoQuality: '144' }),
+      getPlayerHandoffState: () => ({ wasPlaying: !media.paused, playbackRate: 2, videoQuality: '144' }),
       emit: (...args) => emitted.push(args),
       registerMediaSessionHandlers() {},
       sleepTimer: { pauseCountdown() {} },

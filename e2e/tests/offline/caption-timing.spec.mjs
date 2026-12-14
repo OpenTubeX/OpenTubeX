@@ -115,7 +115,7 @@ test.describe('caption timing in grid menus', () => {
     const scroller = menu.locator('.ft-caption-timing-controls')
     const input = menu.getByRole('spinbutton', { name: 'Offset (seconds)' })
     const timingWatch = await page.evaluateHandle(findWatchComponent)
-    const offset = () => timingWatch.evaluate(component => component.proxy.$refs.player.getSabrReloadState().captionTimingOffset)
+    const offset = () => timingWatch.evaluate(component => component.proxy.$refs.player.getPlayerHandoffState().captionTimingOffset)
     await expect(input).toHaveValue('0')
     const header = menu.locator(':scope > .shaka-back-to-overflow-button')
     await expect(header.locator('.shaka-ui-icon')).toHaveCount(1)
@@ -191,10 +191,10 @@ test.describe('caption timing in grid menus', () => {
     const watch = await page.evaluateHandle(findWatchComponent)
     let oldVideo
     try {
-      const state = await watch.evaluate(component => component.proxy.$refs.player.getSabrReloadState())
+      const state = await watch.evaluate(component => component.proxy.$refs.player.getPlayerHandoffState())
       expect(state.captionTimingOffset).toBe(1.5)
-      await watch.evaluate((component, value) => component.proxy.setPlayerReloadState(value), state)
-      expect(await watch.evaluate(component => component.proxy.sabrReloadState.captionTimingOffset)).toBe(1.5)
+      await watch.evaluate((component, value) => component.proxy.setPlayerHandoffState(value), state)
+      expect(await watch.evaluate(component => component.proxy.playerHandoffState.captionTimingOffset)).toBe(1.5)
       oldVideo = await video.elementHandle()
       await watch.evaluate(component => { component.proxy.playerLoadGeneration++ })
       await expect.poll(() => oldVideo.evaluate(element => element.isConnected)).toBe(false)
@@ -366,7 +366,7 @@ test.describe('native caption timing', () => {
     await player.getByRole('button', { name: 'Adjust timing…', exact: true }).click()
     await player.getByRole('spinbutton', { name: 'Offset (seconds)' }).fill('1.5')
     const watch = await page.evaluateHandle(findWatchComponent)
-    const offset = () => watch.evaluate(component => component.proxy.$refs.player?.getSabrReloadState().captionTimingOffset)
+    const offset = () => watch.evaluate(component => component.proxy.$refs.player?.getPlayerHandoffState().captionTimingOffset)
     await expect.poll(offset).toBe(1.5)
     const oldVideo = await video.elementHandle()
     try {

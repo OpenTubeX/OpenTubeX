@@ -241,7 +241,7 @@
               :paid-promotion-duration-ms="paidPromotionDurationMs"
               :resume-playback-after-sabr-reload="resumePlaybackAfterSabrReload"
               :suppress-autoplay-after-sabr-reload="suppressAutoplayAfterSabrReload"
-              :sabr-reload-state="sabrReloadState"
+              :player-handoff-state="playerHandoffState"
               :stream-recovery-notice="streamRecoveryNotice"
               :waiting-for-connection="waitingForPlaybackConnection"
               :pause-for-stream-recovery="streamRecoveryNotice !== null && streamRecoveryPausesPlayback"

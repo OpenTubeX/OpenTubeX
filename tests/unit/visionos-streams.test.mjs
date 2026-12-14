@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
 import { captureLoad } from '../helpers/watch-capture-load.mjs'
+import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
 import {
   VISIONOS_STREAMS_RETRY_DELAY_MS,
   getVisionOsStreamsFallbackReason,
@@ -68,10 +67,7 @@ test('a refused video only plays itself through the WEB streams, until a second 
   assert.equal(isVisionOsStreamsEnabled('otherVideo1'), true)
 })
 
-const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const refreshStart = watchSource.indexOf('    refreshVisionOsPlaybackStreams: async function')
-const refreshVisionOsPlaybackStreams = vm.runInNewContext(
-  `({${watchSource.slice(refreshStart, watchSource.indexOf('\n    /**', refreshStart))}}).refreshVisionOsPlaybackStreams`,
+const { refreshVisionOsPlaybackStreams } = loadPlayerErrorRecoveryMethods(
   { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, applySource, console: { warn () {} } }
 )
 
