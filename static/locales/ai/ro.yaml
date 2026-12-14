@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Ascunde canalele la care ești abonat
   Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:
+  New episode from {feed}: 'Episod nou de la {feed}'
+  New in {feed}: 'Nou în {feed}'
   Refresh Cancel Failed: "Reîmprospătarea nu a putut fi anulată. Încercați din nou."
   Channel Errors:
     Summary: "1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} selectat | {count} selectate | {count} de selectate'
     Select Feed: Selectează {feed}
     Rename Feed: Redenumește {feed}
+    Notify About New Items: 'Notifică despre elemente noi de la {feed}'
+    Item Notifications On: 'Vei primi notificări despre elemente noi de la {feed} când fluxurile tale RSS se reîmprospătează'
+    Item Notifications Off: 'Nu vei mai primi notificări despre elemente noi de la {feed}'
     Feed Name: Numele fluxului
     Feeds Removed: A fost eliminat 1 flux. | Au fost eliminate {count} fluxuri. | Au fost eliminate {count} de fluxuri.
     Sort By:

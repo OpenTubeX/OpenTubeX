@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Geabonneerde kanalen verbergen
   Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:
+  New episode from {feed}: 'Nieuwe aflevering van {feed}'
+  New in {feed}: 'Nieuw in {feed}'
   Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
     Summary: "1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd."
@@ -304,6 +306,9 @@ Subscriptions:
     Selected Count: '{count} geselecteerd | {count} geselecteerd'
     Select Feed: '{feed} selecteren'
     Rename Feed: '{feed} hernoemen'
+    Notify About New Items: 'Melden bij nieuwe items van {feed}'
+    Item Notifications On: 'Je krijgt een melding over nieuwe items van {feed} wanneer je RSS-feeds worden vernieuwd'
+    Item Notifications Off: 'Je krijgt geen meldingen meer over nieuwe items van {feed}'
     Feed Name: Feednaam
     Feeds Removed: 1 feed verwijderd. | {count} feeds verwijderd.
     Sort By:

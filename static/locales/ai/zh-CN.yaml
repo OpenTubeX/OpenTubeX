@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: 隐藏已订阅的频道
   Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
+  New episode from {feed}: '{feed} 的新单集'
+  New in {feed}: '{feed} 有新内容'
   Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
     Summary: "{count} 个频道无法刷新。"
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: 已选择 {count} 个
     Select Feed: 选择 {feed}
     Rename Feed: 重命名 {feed}
+    Notify About New Items: '{feed} 有新内容时通知我'
+    Item Notifications On: 'RSS 订阅源刷新时，你将收到 {feed} 新内容的通知'
+    Item Notifications Off: '你将不再收到 {feed} 新内容的通知'
     Feed Name: 订阅源名称
     Feeds Removed: 已移除 {count} 个订阅源。
     Sort By:

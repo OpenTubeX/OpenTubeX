@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Приховувати канали з підписок
   Hide subscribed channels description: Приховує відео з каналів, на які ви підписані, щоб новим каналам діставалося більше місця.
 Subscriptions:
+  New episode from {feed}: 'Новий епізод із {feed}'
+  New in {feed}: 'Нове в {feed}'
   Refresh Cancel Failed: "Не вдалося скасувати оновлення. Спробуйте ще раз."
   Channel Errors:
     Summary: "Не вдалося оновити {count} канал. | Не вдалося оновити {count} канали. | Не вдалося оновити {count} каналів."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: Вибрано {count} | Вибрано {count} | Вибрано {count}
     Select Feed: Вибрати {feed}
     Rename Feed: Перейменувати {feed}
+    Notify About New Items: 'Сповіщати про нові елементи з {feed}'
+    Item Notifications On: 'Ви отримуватимете сповіщення про нові елементи з {feed}, коли ваші RSS-стрічки оновлюються'
+    Item Notifications Off: 'Ви більше не отримуватимете сповіщень про нові елементи з {feed}'
     Feed Name: Назва стрічки
     Feeds Removed: Вилучено {count} стрічку. | Вилучено {count} стрічки. | Вилучено {count} стрічок.
     Sort By:

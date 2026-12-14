@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
+  New episode from {feed}: '{feed} の新しいエピソード'
+  New in {feed}: '{feed} の新着'
   Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} 件を選択中'
     Select Feed: '{feed} を選択'
     Rename Feed: '{feed} の名前を変更'
+    Notify About New Items: '{feed} の新しいアイテムを通知'
+    Item Notifications On: 'RSS フィードの更新時に {feed} の新しいアイテムが通知されます'
+    Item Notifications Off: '{feed} の新しいアイテムは通知されなくなります'
     Feed Name: フィード名
     Feeds Removed: '{count} 件のフィードを削除しました。'
     Sort By:

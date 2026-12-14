@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Ẩn các kênh đã đăng ký
   Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
+  New episode from {feed}: 'Tập mới từ {feed}'
+  New in {feed}: 'Mới trong {feed}'
   Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: Đã chọn {count}
     Select Feed: Chọn {feed}
     Rename Feed: Đổi tên {feed}
+    Notify About New Items: 'Thông báo về mục mới từ {feed}'
+    Item Notifications On: 'Bạn sẽ được thông báo về các mục mới từ {feed} khi nguồn cấp RSS của bạn được làm mới'
+    Item Notifications Off: 'Bạn sẽ không còn được thông báo về các mục mới từ {feed}'
     Feed Name: Tên nguồn cấp
     Feeds Removed: Đã xóa {count} nguồn cấp.
     Sort By:

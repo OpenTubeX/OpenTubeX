@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
+  New episode from {feed}: 'Nýr þáttur frá {feed}'
+  New in {feed}: 'Nýtt í {feed}'
   Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} valinn | {count} valdir'
     Select Feed: Velja {feed}
     Rename Feed: Endurnefna {feed}
+    Notify About New Items: 'Láta vita af nýjum færslum frá {feed}'
+    Item Notifications On: 'Þú færð tilkynningar um nýjar færslur frá {feed} þegar RSS-straumarnir þínir uppfærast'
+    Item Notifications Off: 'Þú færð ekki lengur tilkynningar um nýjar færslur frá {feed}'
     Feed Name: Heiti straums
     Feeds Removed: '{count} straumur fjarlægður. | {count} straumar fjarlægðir.'
     Sort By:

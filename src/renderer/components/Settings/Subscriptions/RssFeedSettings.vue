@@ -220,10 +220,13 @@
                 :has-error="errorFeedUrls.has(feed.url)"
                 :retrying="retryingFeedUrls.has(feed.url)"
                 :reorderable="canReorder"
+                :show-bell="showBells"
+                :notifications="feed.notifications === true"
                 @select="setSelected([feed], $event)"
                 @retry="retryFeed(feed)"
                 @remove="removeFeeds([feed])"
                 @rename="renameFeed(feed, $event)"
+                @toggle-notifications="setFeedNotifications(feed, $event)"
                 @move-key="moveWithKeyboard($event, feed)"
               />
             </FtWindowedListItem>
@@ -553,6 +556,42 @@ async function renameFeed(feed, title) {
 }
 
 // #endregion renaming
+
+// #region notifications
+
+// Like the bells of subscriptions, only where the app shows notifications
+const showBells = computed(() => !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && store.getters.getNotificationMode !== 'off')
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed} feed
+ * @param {boolean} enabled
+ */
+async function setFeedNotifications(feed, enabled) {
+  const saved = await store.dispatch('updateFollowedRssFeeds', followed => followed.map((item) => {
+    if (item.url !== feed.url) return item
+    // Feeds without the flag have notifications off, like those followed before it existed
+    const { notifications: _, ...rest } = item
+    return enabled ? { ...rest, notifications: true } : rest
+  }))
+  if (saved === false) {
+    showFeedsNotSavedToast()
+    return
+  }
+  // The bell only changes its icon, so confirm what it did
+  showToast({
+    message: enabled
+      ? t('Subscriptions.RSS Feeds.Item Notifications On', { feed: feedName(feed) })
+      : t('Subscriptions.RSS Feeds.Item Notifications Off', { feed: feedName(feed) }),
+    icon: ['fas', enabled ? 'bell' : 'bell-slash']
+  })
+  if (enabled && process.env.IS_CAPACITOR) {
+    import('../../../helpers/platformFeed')
+      .then(({ requestCapacitorNotificationPermission }) => requestCapacitorNotificationPermission())
+      .catch(error => console.error(error))
+  }
+}
+
+// #endregion notifications
 
 // #region reordering
 

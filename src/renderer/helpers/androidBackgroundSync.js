@@ -142,14 +142,15 @@ export function syncBeforeAndroidNotifications() {
  * Shows a notification that a check found, or leaves it to the visible app.
  * With `history`, the app adds it to its notification history.
  * @param {{
- *   feedType: 'twitch' | 'comment-reply' | 'comment-heart' | 'comment-like',
+ *   feedType: 'twitch' | 'comment-reply' | 'comment-heart' | 'comment-like' | 'rss',
  *   id: string,
  *   title: string,
  *   body: string,
  *   thumbnail?: string | null,
  *   live?: boolean,
+ *   silent?: boolean,
  *   history: boolean
- * }} notification
+ * }} notification `silent` during quiet hours
  */
 export async function deliverAndroidNotification(notification) {
   // The visible app is kept current by the live sync.

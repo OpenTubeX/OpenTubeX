@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
+  New episode from {feed}: 'פרק חדש מ־{feed}'
+  New in {feed}: 'חדש ב־{feed}'
   Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
@@ -304,6 +306,9 @@ Subscriptions:
     Selected Count: נבחר {count} | נבחרו {count} | נבחרו {count}
     Select Feed: בחירת {feed}
     Rename Feed: שינוי שם של {feed}
+    Notify About New Items: 'להודיע על פריטים חדשים מ־{feed}'
+    Item Notifications On: 'תקבלו הודעה על פריטים חדשים מ־{feed} כשעדכוני ה־RSS שלכם מתרעננים'
+    Item Notifications Off: 'לא תקבלו עוד הודעות על פריטים חדשים מ־{feed}'
     Feed Name: שם הפיד
     Feeds Removed: פיד אחד הוסר. | {count} פידים הוסרו. | {count} פידים הוסרו.
     Sort By:

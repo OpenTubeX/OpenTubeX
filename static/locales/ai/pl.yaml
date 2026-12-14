@@ -73,6 +73,8 @@ Home Page:
   Hide subscribed channels: Ukryj subskrybowane kanały
   Hide subscribed channels description: Ukrywa filmy z kanałów, które subskrybujesz, aby nowe kanały miały więcej miejsca.
 Subscriptions:
+  New episode from {feed}: 'Nowy odcinek z {feed}'
+  New in {feed}: 'Nowość w {feed}'
   Refresh Cancel Failed: "Nie udało się anulować odświeżania. Spróbuj ponownie."
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
@@ -143,6 +145,9 @@ Subscriptions:
     Selected Count: Wybrano {count} | Wybrano {count} | Wybrano {count}
     Select Feed: Wybierz {feed}
     Rename Feed: Zmień nazwę {feed}
+    Notify About New Items: 'Powiadamiaj o nowych elementach z {feed}'
+    Item Notifications On: 'Otrzymasz powiadomienia o nowych elementach z {feed} podczas odświeżania kanałów RSS'
+    Item Notifications Off: 'Nie będziesz już otrzymywać powiadomień o nowych elementach z {feed}'
     Feed Name: Nazwa kanału
     Feeds Removed: Usunięto 1 kanał. | Usunięto {count} kanały. | Usunięto {count} kanałów.
     Sort By:

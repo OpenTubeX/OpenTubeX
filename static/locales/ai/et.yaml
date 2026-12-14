@@ -149,6 +149,8 @@ Home Page:
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
+  New episode from {feed}: 'Uus osa voost {feed}'
+  New in {feed}: 'Uus voos {feed}'
   Refresh Cancel Failed: "Värskendamist ei õnnestunud tühistada. Proovige uuesti."
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
@@ -232,6 +234,9 @@ Subscriptions:
     Selected Count: '{count} valitud | {count} valitud'
     Select Feed: Vali {feed}
     Rename Feed: Nimeta {feed} ümber
+    Notify About New Items: 'Teavita uutest üksustest voost {feed}'
+    Item Notifications On: 'Sind teavitatakse uutest üksustest voost {feed}, kui sinu RSS-vood värskenduvad'
+    Item Notifications Off: 'Sind ei teavitata enam uutest üksustest voost {feed}'
     Feed Name: Voo nimi
     Feeds Removed: 1 voog eemaldati. | {count} voogu eemaldati.
     Sort By:

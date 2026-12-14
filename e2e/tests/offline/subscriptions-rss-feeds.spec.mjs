@@ -1470,6 +1470,52 @@ test.describe('with new items', () => {
       await expect(titles).toHaveText(['Brand new VOD', 'Second new VOD', 'Newest VOD', 'Older VOD'])
     })
   })
+
+  test.describe('with notifications for the feed', () => {
+    test.use({
+      seed: {
+        settings: {
+          fetchSubscriptionsAutomatically: false,
+          enableRssFeeds: true,
+          followedRssFeeds: [{ ...RSS_FEED, notifications: true }],
+          showNewSubscriptionFeedIndicators: true,
+          notificationMode: 'both'
+        }
+      }
+    })
+
+    test('announces the items that later refreshes find once, and seeing them reads the news', async ({ page }) => {
+      // By title, as both arrive at almost the same time
+      const history = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .map(({ kind, title, body, query, read }) => ({ kind, title, body, url: query?.url, read }))
+        .sort((a, b) => a.body.localeCompare(b.body)))
+      const entry = (body, url) => ({ kind: 'feed-item', title: "New in Streamer's Twitch videos", body, url, read: false })
+      // The first load announces nothing, the refresh the two items it found
+      await loadNewItems(page)
+      await expect.poll(history).toEqual([
+        entry('Brand new VOD', 'https://www.twitch.tv/videos/4'),
+        entry('Second new VOD', 'https://www.twitch.tv/videos/5')
+      ])
+
+      // Another refresh doesn't announce them again
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+      await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toHaveCount(0)
+      expect(await history()).toHaveLength(2)
+
+      // Marking an item as seen reads its news
+      const panel = page.locator('#subscriptionsPanel')
+      await panel.locator('.ft-list-item', { hasText: 'Second new VOD' }).locator('.title').click({ button: 'right' })
+      await page.locator('.contextMenu').getByRole('menuitem', { name: 'Mark As Seen' }).click()
+      await expect.poll(async () => (await history()).filter(({ read }) => !read).map(({ body }) => body)).toEqual(['Brand new VOD'])
+
+      // and the news opens the item in a new tab
+      await page.getByRole('button', { name: 'Notifications (1 unread)', exact: true }).click()
+      await page.locator('.notificationCenterDropdown').getByRole('link', { name: /Brand new VOD/ }).click()
+      await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.query.url)).toBe('https://www.twitch.tv/videos/4')
+      await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.path)).toBe('/external-media')
+      await expect.poll(async () => (await history()).every(({ read }) => read)).toBe(true)
+    })
+  })
 })
 
 for (const fetchOnStartup of [false, true]) {

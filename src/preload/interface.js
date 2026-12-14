@@ -1256,6 +1256,13 @@ export default {
     notifyComment: (notification) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_COMMENT, notification),
 
     /**
+     * Announces a new item of a followed RSS feed, such as a podcast episode.
+     * @param {{ url: string, title: string, body: string, thumbnail?: string, silent?: boolean }} notification
+     *   `url` is the item's link, and `silent` is set during quiet hours
+     */
+    notifyFeedItem: (notification) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_FEED_ITEM, notification),
+
+    /**
      * Keeps news the app showed only as a toast, without a system notification.
      * @param {import('../notificationHistory').NotificationHistoryInput} notification
      */

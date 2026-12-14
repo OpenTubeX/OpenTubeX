@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Kuzhat ar chadennoù koumanantet
   Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
+  New episode from {feed}: 'Pennad nevez eus {feed}'
+  New in {feed}: 'Nevez e {feed}'
   Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
     Summary: "N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} a chadennoù. | N'eus ket bet gallet adkargañ {count} chadenn."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet'
     Select Feed: Diuzañ {feed}
     Rename Feed: Adenvel {feed}
+    Notify About New Items: 'Kemenn diwar-benn elfennoù nevez eus {feed}'
+    Item Notifications On: 'Kemennet e voc''h diwar-benn elfennoù nevez eus {feed} pa vez freskaet ho lanvoù RSS'
+    Item Notifications Off: 'Ne vo ket kemennet ac''hanoc''h ken diwar-benn elfennoù nevez eus {feed}'
     Feed Name: Anv al lanv
     Feeds Removed: '{count} lanv dilamet. | {count} lanv dilamet. | {count} lanv dilamet. | {count} a lanvoù dilamet. | {count} lanv dilamet.'
     Sort By:

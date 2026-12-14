@@ -192,6 +192,8 @@ Home Page:
   Hide subscribed channels: Masquer les chaînes abonnées
   Hide subscribed channels description: Masque les vidéos des chaînes auxquelles vous êtes abonné, pour laisser plus de place aux nouvelles chaînes.
 Subscriptions:
+  New episode from {feed}: 'Nouvel épisode de {feed}'
+  New in {feed}: 'Nouveau dans {feed}'
   Refresh Cancel Failed: "L’actualisation n’a pas pu être annulée. Réessayez."
   Channel Errors:
     Summary: "{count} chaîne n’a pas pu être actualisée. | {count} chaînes n’ont pas pu être actualisées. | {count} chaînes n’ont pas pu être actualisées."
@@ -275,6 +277,9 @@ Subscriptions:
     Selected Count: '{count} sélectionné | {count} de sélectionnés | {count} sélectionnés'
     Select Feed: Sélectionner {feed}
     Rename Feed: Renommer {feed}
+    Notify About New Items: 'Être notifié des nouveaux éléments de {feed}'
+    Item Notifications On: 'Vous serez notifié des nouveaux éléments de {feed} lors de l''actualisation de vos flux RSS'
+    Item Notifications Off: 'Vous ne serez plus notifié des nouveaux éléments de {feed}'
     Feed Name: Nom du flux
     Feeds Removed: '{count} flux supprimé. | {count} de flux supprimés. | {count} flux supprimés.'
     Sort By:

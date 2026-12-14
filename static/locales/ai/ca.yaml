@@ -259,6 +259,8 @@ Home Page:
   Hide subscribed channels: Oculta els canals subscrits
   Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
+  New episode from {feed}: 'Episodi nou de {feed}'
+  New in {feed}: 'Novetat a {feed}'
   Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
     Summary: "No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals."
@@ -350,6 +352,9 @@ Subscriptions:
     Selected Count: '{count} seleccionat | {count} de seleccionats | {count} seleccionats'
     Select Feed: Selecciona {feed}
     Rename Feed: Canvia el nom de {feed}
+    Notify About New Items: 'Notifica sobre elements nous de {feed}'
+    Item Notifications On: 'Rebràs notificacions sobre elements nous de {feed} quan s''actualitzin els teus canals RSS'
+    Item Notifications Off: 'Ja no rebràs notificacions sobre elements nous de {feed}'
     Feed Name: Nom del canal
     Feeds Removed: S'ha eliminat 1 canal. | S'han eliminat {count} de canals. | S'han eliminat {count} canals.
     Sort By:

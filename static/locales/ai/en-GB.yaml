@@ -218,6 +218,8 @@ Home Page:
   Hide subscribed channels: Hide subscribed channels
   Hide subscribed channels description: Hides videos from channels you subscribe to, so new channels get more room.
 Subscriptions:
+  New episode from {feed}: 'New episode from {feed}'
+  New in {feed}: 'New in {feed}'
   Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
     Summary: "1 channel could not be refreshed. | {count} channels could not be refreshed."
@@ -301,6 +303,9 @@ Subscriptions:
     Selected Count: '{count} selected | {count} selected'
     Select Feed: Select {feed}
     Rename Feed: Rename {feed}
+    Notify About New Items: 'Notify about new items from {feed}'
+    Item Notifications On: 'You''ll be notified about new items from {feed} when your RSS feeds refresh'
+    Item Notifications Off: 'You won''t be notified about new items from {feed}'
     Feed Name: Feed name
     Feeds Removed: 1 feed removed. | {count} feeds removed.
     Sort By:

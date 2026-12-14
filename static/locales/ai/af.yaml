@@ -257,6 +257,8 @@ Home Page:
   Hide subscribed channels: Versteek ingetekende kanale
   Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
+  New episode from {feed}: 'Nuwe episode van {feed}'
+  New in {feed}: 'Nuut in {feed}'
   Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
@@ -351,6 +353,9 @@ Subscriptions:
     Selected Count: '{count} gekies | {count} gekies'
     Select Feed: Kies {feed}
     Rename Feed: Hernoem {feed}
+    Notify About New Items: 'Stel in kennis oor nuwe items van {feed}'
+    Item Notifications On: 'Jy sal in kennis gestel word van nuwe items van {feed} wanneer jou RSS-feeds verfris'
+    Item Notifications Off: 'Jy sal nie meer in kennis gestel word van nuwe items van {feed} nie'
     Feed Name: Voernaam
     Feeds Removed: 1 voer verwyder. | {count} voere verwyder.
     Sort By:

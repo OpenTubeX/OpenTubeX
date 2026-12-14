@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Agochar as canles subscritas
   Hide subscribed channels description: Agocha os vídeos das canles ás que estás subscrito, para que as canles novas teñan máis espazo.
 Subscriptions:
+  New episode from {feed}: 'Novo episodio de {feed}'
+  New in {feed}: 'Novidade en {feed}'
   Refresh Cancel Failed: "Non se puido cancelar a actualización. Téntao de novo."
   Channel Errors:
     Summary: "Non se puido actualizar 1 canle. | Non se puideron actualizar {count} canles."
@@ -304,6 +306,9 @@ Subscriptions:
     Selected Count: '{count} seleccionada | {count} seleccionadas'
     Select Feed: Seleccionar {feed}
     Rename Feed: Renomear {feed}
+    Notify About New Items: 'Notificar sobre novos elementos de {feed}'
+    Item Notifications On: 'Recibirás notificacións sobre novos elementos de {feed} cando se actualicen as túas fontes RSS'
+    Item Notifications Off: 'Xa non recibirás notificacións sobre novos elementos de {feed}'
     Feed Name: Nome da fonte
     Feeds Removed: Quitouse 1 fonte. | Quitáronse {count} fontes.
     Sort By:

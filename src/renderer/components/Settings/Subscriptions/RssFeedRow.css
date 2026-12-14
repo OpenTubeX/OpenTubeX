@@ -150,6 +150,11 @@
   outline-offset: 2px;
 }
 
+/* Like the bell of a subscription, it stands out while it is on */
+.feedBell:not(.on) {
+  color: var(--secondary-text-color);
+}
+
 .feedUrl,
 .feedLastItem {
   color: var(--tertiary-text-color);

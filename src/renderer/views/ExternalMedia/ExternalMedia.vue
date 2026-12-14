@@ -613,7 +613,7 @@ import WatchChannelSettingsButton from '../../components/WatchChannelSettingsBut
 import { getTwitchChatTarget } from './twitchChat'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
-import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
+import { markFeedItemNotificationsRead, markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
 import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchFollows'
 import { appFetch } from '../../helpers/rssHub'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
@@ -1643,18 +1643,20 @@ function handleCompanionAudioEnded() {
 }
 
 /**
- * Marks the live stream's notification seen once the user can see the stream,
- * except in incognito tabs, which leave no trace.
+ * Marks the live stream's or the RSS feed item's notification seen once the
+ * user can see the media, except in incognito tabs, which leave no trace.
  */
-function markLiveNotificationsRead() {
+function markMediaNotificationsRead() {
   // Like on the watch page, a background tab's brief autoplay attempt is not watching.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
-  const login = source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
-  if (login && !isIncognitoTab.value) markTwitchLiveNotificationsRead(login)
+  if (isIncognitoTab.value || !source.value) return
+  const login = source.value.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
+  if (login) markTwitchLiveNotificationsRead(login)
+  else if (mediaUrl.value) markFeedItemNotificationsRead([mediaUrl.value])
 }
 
 // Opening the stream shows it, even before it plays.
-watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
+watch(() => [source.value, isTabPresented?.value], () => markMediaNotificationsRead())
 
 /**
  * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
@@ -1676,7 +1678,7 @@ function handlePlay() {
   mediaStarted = true
   store.commit('markWellbeingPlay', Date.now())
   // Also when it plays on in the mini player. Each play catches news that arrived since opening.
-  markLiveNotificationsRead()
+  markMediaNotificationsRead()
   playCompanionAudio()
 }
 

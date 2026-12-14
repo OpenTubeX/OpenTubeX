@@ -55,6 +55,8 @@ final class UploadNotifications {
     static final String REPLY_FEED_TYPE = "comment-reply";
     static final String HEART_FEED_TYPE = "comment-heart";
     static final String LIKE_FEED_TYPE = "comment-like";
+    /** New items of RSS feeds, such as podcast episodes, whose ID is their link */
+    static final String FEED_ITEM_FEED_TYPE = "rss";
     // Matches the in-app notification history limit.
     private static final int SHOWN_LIMIT = 100;
     private static final long[] THUMBNAIL_RETRY_DELAYS_MILLIS = { 2000, 5000 };
@@ -177,7 +179,8 @@ final class UploadNotifications {
      * and for comment replies and hearts, whose `feedType` is `comment-reply` or
      * `comment-heart` and whose ID is `videoId/commentId`, or `postId/commentId`,
      * and like milestones, whose `feedType` is `comment-like` and whose ID is
-     * `videoId/commentId/count`, where `count` is the milestone, such as 10.
+     * `videoId/commentId/count`, where `count` is the milestone, such as 10,
+     * and new items of RSS feeds, whose `feedType` is `rss` and whose ID is their link.
      */
     static synchronized void deliver(Context context, String feedType, String id, boolean live, String title,
         String body, String thumbnail, boolean history, boolean silent) {
@@ -640,6 +643,8 @@ final class UploadNotifications {
     }
 
     static String url(String feedType, String id) {
+        // RSS feed items lead to their own link
+        if (feedType.equals(FEED_ITEM_FEED_TYPE)) return id;
         // Twitch notifications lead to the live stream of the channel
         if (feedType.equals("twitch")) return "https://www.twitch.tv/" + Uri.encode(id.substring(0, Math.max(0, id.indexOf('/'))));
         // Replies and hearts lead to their video or post with the comment highlighted, and their ID is
@@ -673,10 +678,7 @@ final class UploadNotifications {
                 ? OpenTubeXNotificationChannels.COMMENT_REPLIES_ID
                 : OpenTubeXNotificationChannels.NEW_UPLOADS_ID)
             : new Notification.Builder(context);
-        // MainActivity forwards links to the renderer, including on cold start. The
-        // wrapper makes it open them in a new tab, mirrored by getNotificationOpenUrl.
-        Uri openUri = new Uri.Builder().scheme("opentubex").authority("notification")
-            .appendQueryParameter("url", url).build();
+        Uri openUri = openUri(feedType, url);
         Intent open = new Intent(Intent.ACTION_VIEW, openUri, context, MainActivity.class);
         if (history) putUpload(open, feedType, id, live);
         PendingIntent contentIntent = PendingIntent.getActivity(
@@ -732,6 +734,17 @@ final class UploadNotifications {
                 }
             }
         });
+    }
+
+    /**
+     * MainActivity forwards links to the renderer, including on cold start. The
+     * wrapper makes it open them in a new tab, mirrored by getNotificationOpenUrl.
+     * RSS feed items open their media page, mirrored by getNotificationOpenFeedItem,
+     * as their link can lead anywhere.
+     */
+    static Uri openUri(String feedType, String url) {
+        return new Uri.Builder().scheme("opentubex").authority("notification")
+            .appendQueryParameter(feedType.equals(FEED_ITEM_FEED_TYPE) ? "feedItem" : "url", url).build();
     }
 
     private static Intent putUpload(Intent intent, String feedType, String id, boolean live) {

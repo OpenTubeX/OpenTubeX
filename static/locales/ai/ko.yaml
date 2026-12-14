@@ -233,6 +233,8 @@ Home Page:
   Hide subscribed channels: 구독 채널 숨기기
   Hide subscribed channels description: 구독한 채널의 동영상을 숨겨 새 채널에 더 많은 자리를 줍니다.
 Subscriptions:
+  New episode from {feed}: '{feed}의 새 에피소드'
+  New in {feed}: '{feed}의 새 항목'
   Refresh Cancel Failed: "새로 고침을 취소하지 못했습니다. 다시 시도하세요."
   Channel Errors:
     Summary: "채널 {count}개를 새로고침할 수 없습니다."
@@ -318,6 +320,9 @@ Subscriptions:
     Selected Count: '{count}개 선택됨'
     Select Feed: '{feed} 선택'
     Rename Feed: '{feed} 이름 바꾸기'
+    Notify About New Items: '{feed}의 새 항목 알림 받기'
+    Item Notifications On: 'RSS 피드를 새로 고칠 때 {feed}의 새 항목에 대한 알림을 받습니다'
+    Item Notifications Off: '더 이상 {feed}의 새 항목에 대한 알림을 받지 않습니다'
     Feed Name: 피드 이름
     Feeds Removed: 피드 {count}개를 삭제했습니다.
     Sort By:

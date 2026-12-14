@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Feliratkozott csatornák elrejtése
   Hide subscribed channels description: Elrejti azoknak a csatornáknak a videóit, amelyekre feliratkozott, így az új csatornák több helyet kapnak.
 Subscriptions:
+  New episode from {feed}: 'Új epizód: {feed}'
+  New in {feed}: 'Újdonság: {feed}'
   Refresh Cancel Failed: "A frissítést nem sikerült megszakítani. Próbáld újra."
   Channel Errors:
     Summary: "1 csatornát nem sikerült frissíteni. | {count} csatornát nem sikerült frissíteni."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} kiválasztva | {count} kiválasztva'
     Select Feed: '{feed} kiválasztása'
     Rename Feed: '{feed} átnevezése'
+    Notify About New Items: 'Értesítés a(z) {feed} új elemeiről'
+    Item Notifications On: 'Értesítést kapsz a(z) {feed} új elemeiről, amikor az RSS-hírcsatornáid frissülnek'
+    Item Notifications Off: 'Többé nem kapsz értesítést a(z) {feed} új elemeiről'
     Feed Name: Hírcsatorna neve
     Feeds Removed: 1 hírcsatorna eltávolítva. | {count} hírcsatorna eltávolítva.
     Sort By:

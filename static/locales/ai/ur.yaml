@@ -255,6 +255,8 @@ Home Page:
   Hide subscribed channels: سبسکرائب کیے گئے چینلز چھپائیں
   Hide subscribed channels description: ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، تاکہ نئے چینلز کو زیادہ جگہ ملے۔
 Subscriptions:
+  New episode from {feed}: '{feed} سے نئی قسط'
+  New in {feed}: '{feed} میں نیا'
   Refresh Cancel Failed: "ریفریش منسوخ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   Channel Errors:
     Summary: "1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔"
@@ -340,6 +342,9 @@ Subscriptions:
     Selected Count: '{count} منتخب | {count} منتخب'
     Select Feed: '{feed} منتخب کریں'
     Rename Feed: '{feed} کا نام تبدیل کریں'
+    Notify About New Items: '{feed} سے نئے آئٹمز کی اطلاع دیں'
+    Item Notifications On: 'جب آپ کی RSS فیڈز ریفریش ہوں گی تو آپ کو {feed} سے نئے آئٹمز کی اطلاع دی جائے گی'
+    Item Notifications Off: 'آپ کو اب {feed} سے نئے آئٹمز کی اطلاع نہیں دی جائے گی'
     Feed Name: فیڈ کا نام
     Feeds Removed: 1 فیڈ ہٹا دی گئی۔ | {count} فیڈز ہٹا دی گئیں۔
     Sort By:

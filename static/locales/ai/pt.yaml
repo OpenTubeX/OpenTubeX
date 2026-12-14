@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Ocultar canais inscritos
   Hide subscribed channels description: Oculta os vídeos dos canais em que está inscrito, para que os canais novos tenham mais espaço.
 Subscriptions:
+  New episode from {feed}: 'Novo episódio de {feed}'
+  New in {feed}: 'Novidade em {feed}'
   Refresh Cancel Failed: "Não foi possível cancelar a atualização. Tente novamente."
   Channel Errors:
     Summary: "Não foi possível atualizar {count} canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} selecionado | {count} de selecionados | {count} selecionados'
     Select Feed: Selecionar {feed}
     Rename Feed: Renomear {feed}
+    Notify About New Items: 'Notificar sobre novos itens de {feed}'
+    Item Notifications On: 'Será notificado sobre novos itens de {feed} quando os seus feeds RSS forem atualizados'
+    Item Notifications Off: 'Já não será notificado sobre novos itens de {feed}'
     Feed Name: Nome do feed
     Feeds Removed: '{count} feed removido. | {count} de feeds removidos. | {count} feeds removidos.'
     Sort By:

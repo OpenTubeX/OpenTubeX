@@ -15,7 +15,7 @@ import java.util.Set;
 public class BackgroundSyncPlugin extends Plugin {
     private static final Set<String> NOTIFICATION_FEED_TYPES =
         Set.of("twitch", UploadNotifications.REPLY_FEED_TYPE, UploadNotifications.HEART_FEED_TYPE,
-            UploadNotifications.LIKE_FEED_TYPE);
+            UploadNotifications.LIKE_FEED_TYPE, UploadNotifications.FEED_ITEM_FEED_TYPE);
     private static WeakReference<BackgroundSyncPlugin> active = new WeakReference<>(null);
     // The renderer that syncs while the app is closed, which is not the app's.
     private static WeakReference<BackgroundSyncPlugin> hidden = new WeakReference<>(null);
@@ -81,7 +81,7 @@ public class BackgroundSyncPlugin extends Plugin {
         String thumbnail = call.getString("thumbnail");
         UploadNotifications.deliver(getContext(), feedType, id, Boolean.TRUE.equals(call.getBoolean("live", false)), title,
             call.getString("body", ""), thumbnail != null && thumbnail.startsWith("https://") ? thumbnail : null,
-            Boolean.TRUE.equals(call.getBoolean("history", false)), false);
+            Boolean.TRUE.equals(call.getBoolean("history", false)), Boolean.TRUE.equals(call.getBoolean("silent", false)));
         call.resolve();
     }
 

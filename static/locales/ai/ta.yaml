@@ -229,6 +229,8 @@ Home Page:
   Hide subscribed channels: குழுசேர்ந்த சேனல்களை மறை
   Hide subscribed channels description: நீங்கள் குழுசேர்ந்த சேனல்களின் வீடியோக்களை மறைக்கிறது, இதனால் புதிய சேனல்களுக்கு அதிக இடம் கிடைக்கும்.
 Subscriptions:
+  New episode from {feed}: '{feed} இலிருந்து புதிய எபிசோடு'
+  New in {feed}: '{feed} இல் புதியது'
   Refresh Cancel Failed: "புதுப்பித்தலை ரத்துசெய்ய முடியவில்லை. மீண்டும் முயலவும்."
   Channel Errors:
     Summary: "1 அலைவரிசையைப் புதுப்பிக்க முடியவில்லை. | {count} அலைவரிசைகளைப் புதுப்பிக்க முடியவில்லை."
@@ -314,6 +316,9 @@ Subscriptions:
     Selected Count: '{count} தேர்ந்தெடுக்கப்பட்டது | {count} தேர்ந்தெடுக்கப்பட்டன'
     Select Feed: '{feed} ஐத் தேர்ந்தெடு'
     Rename Feed: '{feed} ஐ மறுபெயரிடு'
+    Notify About New Items: '{feed} இலிருந்து புதிய உருப்படிகள் பற்றி அறிவி'
+    Item Notifications On: 'உங்கள் RSS ஊட்டங்கள் புதுப்பிக்கப்படும்போது {feed} இலிருந்து புதிய உருப்படிகள் பற்றி உங்களுக்கு அறிவிக்கப்படும்'
+    Item Notifications Off: '{feed} இலிருந்து புதிய உருப்படிகள் பற்றி இனி உங்களுக்கு அறிவிக்கப்படாது'
     Feed Name: ஊட்டத்தின் பெயர்
     Feeds Removed: 1 ஊட்டம் அகற்றப்பட்டது. | {count} ஊட்டங்கள் அகற்றப்பட்டன.
     Sort By:

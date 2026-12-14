@@ -221,6 +221,8 @@ Home Page:
   Hide subscribed channels: Skjul abonnerede kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler, du abonnerer på, så nye kanaler får mere plads.
 Subscriptions:
+  New episode from {feed}: 'Nyt afsnit fra {feed}'
+  New in {feed}: 'Nyt i {feed}'
   Refresh Cancel Failed: "Opdateringen kunne ikke annulleres. Prøv igen."
   Channel Errors:
     Summary: "1 kanal kunne ikke opdateres. | {count} kanaler kunne ikke opdateres."
@@ -306,6 +308,9 @@ Subscriptions:
     Selected Count: '{count} valgt | {count} valgt'
     Select Feed: Vælg {feed}
     Rename Feed: Omdøb {feed}
+    Notify About New Items: 'Giv besked om nye elementer fra {feed}'
+    Item Notifications On: 'Du får besked om nye elementer fra {feed}, når dine RSS-feeds opdateres'
+    Item Notifications Off: 'Du får ikke længere besked om nye elementer fra {feed}'
     Feed Name: Feednavn
     Feeds Removed: 1 feed fjernet. | {count} feeds fjernet.
     Sort By:

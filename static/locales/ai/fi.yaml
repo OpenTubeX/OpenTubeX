@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Piilota tilatut kanavat
   Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:
+  New episode from {feed}: 'Uusi jakso syötteestä {feed}'
+  New in {feed}: 'Uutta syötteessä {feed}'
   Refresh Cancel Failed: "Päivitystä ei voitu peruuttaa. Yritä uudelleen."
   Channel Errors:
     Summary: "1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} valittu | {count} valittua'
     Select Feed: Valitse {feed}
     Rename Feed: Nimeä {feed} uudelleen
+    Notify About New Items: 'Ilmoita uusista kohteista syötteestä {feed}'
+    Item Notifications On: 'Saat ilmoituksen uusista kohteista syötteestä {feed}, kun RSS-syötteesi päivittyvät'
+    Item Notifications Off: 'Et saa enää ilmoituksia uusista kohteista syötteestä {feed}'
     Feed Name: Syötteen nimi
     Feeds Removed: 1 syöte poistettiin. | {count} syötettä poistettiin.
     Sort By:

@@ -185,6 +185,8 @@ Subscriptions:
   New short from {channel}: Neuer Short von {channel}
   '{channel} is live': '{channel} ist live'
   New post from {channel}: Neuer Beitrag von {channel}
+  New episode from {feed}: Neue Folge von {feed}
+  New in {feed}: Neu in {feed}
   Mark As Unseen: Als ungesehen markieren
   Copy Error Details: "Technische Details kopieren"
   Channel Errors:
@@ -279,6 +281,9 @@ Subscriptions:
     Select Feed: '{feed} auswählen'
     Rename Feed: '{feed} umbenennen'
     Feed Name: Name des Feeds
+    Notify About New Items: Über neue Einträge von {feed} benachrichtigen
+    Item Notifications On: Du wirst über neue Einträge von {feed} benachrichtigt, wenn deine RSS-Feeds aktualisiert werden
+    Item Notifications Off: Du wirst nicht mehr über neue Einträge von {feed} benachrichtigt
     Feeds Removed: 1 Feed entfernt. | {count} Feeds entfernt.
     Sort By:
       Latest Item Newest: Letzter Eintrag (Neueste)

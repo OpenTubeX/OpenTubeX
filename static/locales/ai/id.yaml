@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Sembunyikan saluran yang dilanggan
   Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
+  New episode from {feed}: 'Episode baru dari {feed}'
+  New in {feed}: 'Baru di {feed}'
   Refresh Cancel Failed: "Penyegaran tidak dapat dibatalkan. Coba lagi."
   Channel Errors:
     Summary: "{count} saluran tidak dapat dimuat ulang."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} dipilih'
     Select Feed: Pilih {feed}
     Rename Feed: Ganti nama {feed}
+    Notify About New Items: 'Beri tahu tentang item baru dari {feed}'
+    Item Notifications On: 'Anda akan diberi tahu tentang item baru dari {feed} saat feed RSS Anda dimuat ulang'
+    Item Notifications Off: 'Anda tidak akan diberi tahu lagi tentang item baru dari {feed}'
     Feed Name: Nama feed
     Feeds Removed: '{count} feed dihapus.'
     Sort By:

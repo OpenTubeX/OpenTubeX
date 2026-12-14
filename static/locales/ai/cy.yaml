@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
   Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
+  New episode from {feed}: 'Pennod newydd gan {feed}'
+  New in {feed}: 'Newydd yn {feed}'
   Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} wedi''u dewis | {count} wedi''i ddewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis'
     Select Feed: Dewis {feed}
     Rename Feed: Ailenwi {feed}
+    Notify About New Items: 'Hysbysu am eitemau newydd gan {feed}'
+    Item Notifications On: 'Byddwch yn cael eich hysbysu am eitemau newydd gan {feed} pan fydd eich ffrydiau RSS yn adnewyddu'
+    Item Notifications Off: 'Ni fyddwch yn cael eich hysbysu am eitemau newydd gan {feed} mwyach'
     Feed Name: Enw'r ffrwd
     Feeds Removed: Dilëwyd {count} o ffrydiau. | Dilëwyd 1 ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} o ffrydiau.
     Sort By:

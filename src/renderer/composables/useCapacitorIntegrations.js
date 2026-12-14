@@ -28,7 +28,7 @@ import { whenStartupSplashHidden } from '../helpers/startupSplash'
 import { openInternalPath, showToast } from '../helpers/utils'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
-import { getNotificationOpenUrl } from '../../notificationHistory'
+import { getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../notificationHistory'
 
 /**
  * The mobile apps' native integrations: opened app URLs, notification and home
@@ -104,6 +104,13 @@ export function useCapacitorIntegrations({
     const openUrl = async url => {
       if (!url) return
       await startupTabsReady
+      // RSS feed items open their media page, like in the feed
+      const feedItem = getNotificationOpenFeedItem(url)
+      if (feedItem) {
+        if (!supportsYtDlp) return
+        await store.dispatch('hideSettingsWindow')
+        return openInternalPath({ path: feedItem.path, query: feedItem.query, doCreateNewTab: true })
+      }
       // Android notifications wrap their link, so it opens in a new tab like the notification list's.
       const notificationUrl = getNotificationOpenUrl(url)
       const doCreateNewTab = notificationUrl != null

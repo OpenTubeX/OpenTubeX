@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: إخفاء القنوات المشترك فيها
   Hide subscribed channels description: يخفي الفيديوهات من القنوات التي اشتركت فيها، لتحصل القنوات الجديدة على مساحة أكبر.
 Subscriptions:
+  New episode from {feed}: 'حلقة جديدة من {feed}'
+  New in {feed}: 'جديد في {feed}'
   Refresh Cancel Failed: "تعذّر إلغاء التحديث. حاول مرة أخرى."
   Channel Errors:
     Summary: "تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة."
@@ -304,6 +306,9 @@ Subscriptions:
     Selected Count: لم تُحدَّد أي خلاصة ({count}) | تم تحديد خلاصة واحدة ({count}) | تم تحديد خلاصتين ({count}) | تم تحديد {count} خلاصات | تم تحديد {count} خلاصةً | تم تحديد {count} خلاصة
     Select Feed: تحديد {feed}
     Rename Feed: إعادة تسمية {feed}
+    Notify About New Items: 'الإشعار بالعناصر الجديدة من {feed}'
+    Item Notifications On: 'سيتم إشعارك بالعناصر الجديدة من {feed} عند تحديث خلاصات RSS'
+    Item Notifications Off: 'لن يتم إشعارك بالعناصر الجديدة من {feed}'
     Feed Name: اسم الخلاصة
     Feeds Removed: لم تُزَل أي خلاصة ({count}). | أُزيلت خلاصة واحدة. | أُزيلت خلاصتان ({count}). | أُزيلت {count} خلاصات. | أُزيلت {count} خلاصةً. | أُزيلت {count} خلاصة.
     Sort By:

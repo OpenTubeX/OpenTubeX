@@ -243,6 +243,8 @@ Home Page:
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
+  New episode from {feed}: 'Nova epizoda iz {feed}'
+  New in {feed}: 'Novo v {feed}'
   Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
     Summary: "{count} kanala ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti."
@@ -332,6 +334,9 @@ Subscriptions:
     Selected Count: '{count} izbran | {count} izbrana | {count} izbrani | {count} izbranih'
     Select Feed: Izberi {feed}
     Rename Feed: Preimenuj {feed}
+    Notify About New Items: 'Obveščaj o novih elementih iz {feed}'
+    Item Notifications On: 'Prejemali boste obvestila o novih elementih iz {feed}, ko se vaši viri RSS osvežijo'
+    Item Notifications Off: 'Ne boste več prejemali obvestil o novih elementih iz {feed}'
     Feed Name: Ime vira
     Feeds Removed: Odstranjen je {count} vir. | Odstranjena sta {count} vira. | Odstranjeni so {count} viri. | Odstranjenih je {count} virov.
     Sort By:

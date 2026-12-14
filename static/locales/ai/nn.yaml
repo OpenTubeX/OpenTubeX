@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Gøym abonnerte kanalar
   Hide subscribed channels description: Gøymer videoar frå kanalar du abonnerer på, så nye kanalar får meir plass.
 Subscriptions:
+  New episode from {feed}: 'Ny episode frå {feed}'
+  New in {feed}: 'Nytt i {feed}'
   Refresh Cancel Failed: "Oppdateringa kunne ikkje avbrytast. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikkje oppdaterast. | {count} kanalar kunne ikkje oppdaterast."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} vald | {count} valde'
     Select Feed: Vel {feed}
     Rename Feed: Gi {feed} nytt namn
+    Notify About New Items: 'Varsle om nye element frå {feed}'
+    Item Notifications On: 'Du blir varsla om nye element frå {feed} når RSS-straumane dine blir oppdaterte'
+    Item Notifications Off: 'Du blir ikkje lenger varsla om nye element frå {feed}'
     Feed Name: Feednamn
     Feeds Removed: 1 feed fjerna. | {count} feedar fjerna.
     Sort By:

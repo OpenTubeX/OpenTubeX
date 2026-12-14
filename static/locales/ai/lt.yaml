@@ -248,6 +248,8 @@ Home Page:
   Hide subscribed channels: Slėpti prenumeruojamus kanalus
   Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
+  New episode from {feed}: 'Nauja serija iš {feed}'
+  New in {feed}: 'Nauja sraute {feed}'
   Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
     Summary: "Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų."
@@ -336,6 +338,9 @@ Subscriptions:
     Selected Count: Pasirinktas {count} | Pasirinkti {count} | Pasirinkta {count}
     Select Feed: Pasirinkti {feed}
     Rename Feed: Pervadinti {feed}
+    Notify About New Items: 'Pranešti apie naujus elementus iš {feed}'
+    Item Notifications On: 'Gausite pranešimus apie naujus elementus iš {feed}, kai bus atnaujinami jūsų RSS srautai'
+    Item Notifications Off: 'Nebegausite pranešimų apie naujus elementus iš {feed}'
     Feed Name: Kanalo pavadinimas
     Feeds Removed: Pašalintas {count} kanalas. | Pašalinti {count} kanalai. | Pašalinta {count} kanalų.
     Sort By:

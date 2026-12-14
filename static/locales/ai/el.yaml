@@ -219,6 +219,8 @@ Home Page:
   Hide subscribed channels: Απόκρυψη καναλιών συνδρομών
   Hide subscribed channels description: Αποκρύπτει βίντεο από κανάλια στα οποία είστε εγγεγραμμένοι, ώστε τα νέα κανάλια να έχουν περισσότερο χώρο.
 Subscriptions:
+  New episode from {feed}: 'Νέο επεισόδιο από {feed}'
+  New in {feed}: 'Νέο στο {feed}'
   Refresh Cancel Failed: "Δεν ήταν δυνατή η ακύρωση της ανανέωσης. Δοκιμάστε ξανά."
   Channel Errors:
     Summary: "Δεν ήταν δυνατή η ανανέωση 1 καναλιού. | Δεν ήταν δυνατή η ανανέωση {count} καναλιών."
@@ -302,6 +304,9 @@ Subscriptions:
     Selected Count: '{count} επιλεγμένη | {count} επιλεγμένες'
     Select Feed: Επιλογή {feed}
     Rename Feed: Μετονομασία {feed}
+    Notify About New Items: 'Ειδοποίηση για νέα στοιχεία από {feed}'
+    Item Notifications On: 'Θα ειδοποιείστε για νέα στοιχεία από {feed} όταν ανανεώνονται οι ροές RSS σας'
+    Item Notifications Off: 'Δεν θα ειδοποιείστε πλέον για νέα στοιχεία από {feed}'
     Feed Name: Όνομα ροής
     Feeds Removed: Αφαιρέθηκε 1 ροή. | Αφαιρέθηκαν {count} ροές.
     Sort By:

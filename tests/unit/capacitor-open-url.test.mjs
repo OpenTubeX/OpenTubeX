@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { getNotificationOpenUrl } from '../../src/notificationHistory.js'
+import { getNotificationOpenFeedItem, getNotificationOpenUrl } from '../../src/notificationHistory.js'
 import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
 import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
 
@@ -17,6 +17,7 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
   const dispatched = []
   const browserClosed = []
   const newTabs = []
+  const internalPaths = []
   const openUrl = vm.runInNewContext(`${fragment}\nopenUrl`, {
     URL,
     startupTabsReady: Promise.resolve(),
@@ -25,6 +26,8 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
     Browser: { close: async () => { browserClosed.push(true) } },
     getHomeWidgetPage: () => null,
     getNotificationOpenUrl,
+    getNotificationOpenFeedItem,
+    openInternalPath: (route) => { internalPaths.push(route) },
     handleYoutubeLink: (url, { doCreateNewTab } = {}) => {
       youtube.push(url)
       if (doCreateNewTab) newTabs.push(url)
@@ -44,7 +47,7 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
       getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' },
     }
   })
-  return { openUrl, youtube, externalMedia, externalLinks, dispatched, browserClosed, newTabs }
+  return { openUrl, youtube, externalMedia, externalLinks, dispatched, browserClosed, newTabs, internalPaths }
 }
 
 for (const platform of ['android', 'ios']) {
@@ -82,6 +85,14 @@ test('Android notification links open in a new tab, and other links in the curre
   assert.deepEqual(youtube, ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/watch?v=bcdefghijkl'])
   assert.deepEqual(externalMedia, ['https://www.twitch.tv/streamer'])
   assert.deepEqual(newTabs, ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.twitch.tv/streamer'])
+})
+
+test('Android notifications about RSS feed items open the item\'s media page in a new tab, whatever its link', async () => {
+  const { openUrl, youtube, externalMedia, internalPaths } = urlOpener()
+  await openUrl('opentubex://notification?feedItem=http%3A%2F%2Fpodcast.example%2Fepisode.mp3')
+  // Its route was created in the fragment's context
+  assert.deepEqual(JSON.parse(JSON.stringify(internalPaths)), [{ path: '/external-media', query: { url: 'http://podcast.example/episode.mp3' }, doCreateNewTab: true }])
+  assert.deepEqual([...youtube, ...externalMedia], [])
 })
 
 test('Capacitor opens links from other sites with yt-dlp', async () => {
