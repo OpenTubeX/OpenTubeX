@@ -116,6 +116,12 @@ test('reads Atom summaries by their type', () => {
     <summary type="">Text without a type</summary>
   </entry>
   <entry>
+    <id>html-charset</id>
+    <title>HTML with a charset</title>
+    <link href="https://atom.example.test/html-charset"/>
+    <summary type="text/html; charset=utf-8">&lt;p&gt;Marked &lt;em&gt;up&lt;/em&gt;&lt;/p&gt;</summary>
+  </entry>
+  <entry>
     <id>xml-dtd</id>
     <title>XML DTD content</title>
     <link href="https://atom.example.test/xml-dtd"/>
@@ -130,6 +136,7 @@ test('reads Atom summaries by their type', () => {
     // Atom encodes content of other types with Base64
     binary: 'Summary of the media',
     'empty-type': 'Text without a type',
+    'html-charset': 'Marked up',
     'xml-dtd': '<!ELEMENT note (#PCDATA)>',
   })
 })

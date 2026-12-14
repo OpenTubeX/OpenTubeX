@@ -224,7 +224,8 @@ function itemDescription(item) {
     for (const element of childElements(item, [name])) {
       // Atom marks HTML, other feeds use HTML in all of them
       const atom = element.namespaceURI === ATOM_NAMESPACE
-      const type = atom ? (element.getAttribute('type')?.trim().toLowerCase() || 'text') : 'html'
+      // Without the parameters of MIME types, such as the charset
+      const type = atom ? (element.getAttribute('type')?.split(';')[0].trim().toLowerCase() || 'text') : 'html'
       // Atom content can also link to its text elsewhere, and Media RSS content is media
       if (element.hasAttribute('src') || element.hasAttribute('url')) continue
       // Atom encodes content of other types than text and XML with Base64
