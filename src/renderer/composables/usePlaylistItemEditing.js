@@ -25,11 +25,14 @@ function showRemovalFailedToast() {
 
 /**
  * @param {string} videoId
+ * @param {string | null | undefined} playlistItemId the entry, as entries of the same media can have different thumbnails
  * @param {string} [playlistId] whose entry of media from another site keeps its thumbnail
  */
-function videoThumbnail(videoId, playlistId) {
+function videoThumbnail(videoId, playlistItemId, playlistId) {
   const { getters } = store
-  const video = (playlistId && getters.getPlaylist(playlistId)?.videos.find(entry => entry.videoId === videoId)) || { videoId }
+  const video = (playlistId && getters.getPlaylist(playlistId)?.videos.find(entry => playlistItemId != null
+    ? entry.playlistItemId === playlistItemId
+    : entry.videoId === videoId)) || { videoId }
   return getSavedVideoThumbnailUrl(video, getters.getBackendPreference, getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference)
 }
 
@@ -291,7 +294,7 @@ export function usePlaylistItemEditing({
   async function removeVideo(videoId, playlistItemId) {
     try {
       // Read before the entry is gone
-      const image = videoThumbnail(videoId, playlistId())
+      const image = videoThumbnail(videoId, playlistItemId, playlistId())
       const removed = await store.dispatch('removeVideo', { _id: playlistId(), videoId, playlistItemId })
       if (!removed) {
         showRemovalFailedToast()
@@ -360,7 +363,7 @@ export function usePlaylistItemEditing({
             undoToastAbortController = null
           },
           abortSignal: undoToastAbortController.signal,
-          image: videoThumbnail(videoId, pendingRemovalPlaylistId),
+          image: videoThumbnail(videoId, playlistItemId, pendingRemovalPlaylistId),
           icon: ['fas', 'trash'],
         })
       }
