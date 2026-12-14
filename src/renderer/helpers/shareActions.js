@@ -142,6 +142,8 @@ async function runExternalMediaShareAction(action, url, signal, canWrite) {
     console.error('Unable to load the shared media', error)
     return { ok: false, message: t('Share.Video Information Failed') }
   }
+  // The entry can come from the feeds or the history after the action was interrupted.
+  signal.throwIfAborted()
   // Live streams play from their channel's address, so playlists don't take them.
   if (entry === null) return { ok: false, message: t('Share.No Media Link') }
   if (!canWrite()) throw new DOMException('The profile changed', 'AbortError')

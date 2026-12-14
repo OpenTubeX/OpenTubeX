@@ -1,6 +1,6 @@
 import store from '../store/index'
 import { findPlatformChannel } from '../../platforms/index.js'
-import { externalMediaPlaylistEntry, getExternalMediaHistoryId } from './externalMediaHistory'
+import { externalMediaPlaylistEntry, getExternalMediaHistoryId, parseExternalMediaAuthorId } from './externalMediaHistory'
 import { ytDlp } from './ytDlp'
 
 /** @param {unknown} value */
@@ -51,14 +51,19 @@ export async function loadSharedMediaEntry(url, signal) {
 
   await store.dispatch('ensureHistoryEntries', [videoId]).catch(error => console.error('Failed to read the watch history', error))
   const record = store.getters.getHistoryCacheById[videoId]
-  if (record?.title && !record.isLive) {
+  // Records of positions saved before the history had them take the address as their title.
+  if (record?.title && record.title !== videoId && !record.isLive) {
+    const creator = parseExternalMediaAuthorId(record.authorId)
     return externalMediaPlaylistEntry({
       url,
       title: record.title,
       author: record.author,
+      platform: creator?.platform ?? null,
+      channelId: creator?.id ?? null,
       thumbnail: webUrl(record.thumbnail),
       published: record.published,
       duration: record.lengthSeconds,
+      viewCount: record.viewCount,
     })
   }
 

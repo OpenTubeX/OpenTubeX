@@ -131,6 +131,10 @@ test('shared podcast episodes are saved and queued, but not in playlists synced 
     ['addVideo', { _id: 'favorites', videoData: episode }],
     ['addVideoToWatchQueue', { video: { ...episode, route: { path: '/external-media', query: { url: episode.videoId } } } }],
   ])
+  // An action interrupted while the entry loads stays queued.
+  calls.length = 0
+  await assert.rejects(runShareAction('favorites', text, AbortSignal.abort()), { name: 'AbortError' })
+  assert.deepEqual(calls, [])
   // Live streams play from their channel's address, so nothing saves them.
   loadMediaEntry = async () => null
   try {
