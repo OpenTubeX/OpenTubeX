@@ -133,7 +133,7 @@ const pageCount = computed(() => Math.max(1, Math.ceil(props.items.length / layo
 // Sorted, so the pages keep their DOM order when the companion becomes current.
 const renderedPages = computed(() => {
   const companion = companionPage.value
-  if (companion === null || companion >= pageCount.value) return [pageIndex.value]
+  if (companion === null || companion === pageIndex.value || companion >= pageCount.value) return [pageIndex.value]
   return companion < pageIndex.value ? [companion, pageIndex.value] : [pageIndex.value, companion]
 })
 // A TV row renders its items in batches as the focus or a pointer nears its
@@ -163,13 +163,25 @@ function revealMoreTvItems(target) {
   if (index >= tvItemCount.value - TV_ROW_LOOKAHEAD) renderMoreTvItems()
 }
 
-// Page numbers mean other items once the page size changes.
-watch(() => layout.value.pageSize, () => {
+/** Stops a swipe or slide and puts the pages back in place. */
+function resetPaging() {
   cancelSwipe()
   endSlide()
-})
+  // A slide leaves its outgoing page offscreen, and that page can become current again.
+  for (const element of shelfViewport.value?.children ?? []) {
+    if (element instanceof HTMLElement) element.style.removeProperty('transform')
+  }
+}
+
+// Page numbers mean other items once the page size changes.
+watch(() => layout.value.pageSize, resetPaging)
+// Removed items, such as videos taken out of the queue in another window, can
+// remove the current page or the one a swipe or slide moves to.
 watch([pageCount, () => props.items], () => {
-  pageIndex.value = Math.min(pageIndex.value, pageCount.value - 1)
+  const page = Math.min(pageIndex.value, pageCount.value - 1)
+  if (page === pageIndex.value && (companionPage.value ?? 0) < pageCount.value) return
+  resetPaging()
+  pageIndex.value = page
 })
 
 /** @param {number} page */
