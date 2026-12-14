@@ -356,11 +356,12 @@ for (const shared of [false, true]) {
 test('Google Cast and FCast dispatch use Android or Electron and safely handle iOS and web', async () => {
   const source = await readFile(new URL('../../src/renderer/helpers/player/chromecast.js', import.meta.url), 'utf8')
   const dispatch = source.slice(source.indexOf('/** @param {\'chromecast\' | \'fcast\'} name */')).replaceAll('export const ', 'const ')
-  const adapter = compileFunction(`${dispatch}\nreturn { chromecast, fcast }`, ['process', 'window', 'createMobileChromecast', 'createMobileFcast', 'registerPlugin'])
+  const compiled = compileFunction(`${dispatch}\nreturn { chromecast, fcast }`, ['process', 'window', 'createMobileChromecast', 'createMobileFcast', 'registerPlugin', 'registerPluginOnce'])
+  const adapter = (process, window, chromecast, fcast, register) => compiled(process, window, chromecast, fcast, register, register)
   const native = {}
   const registrations = []
   const mobile = { chromecast: {}, fcast: {} }
-  const android = adapter({ env: { IS_CAPACITOR: true, IS_IOS: false, IS_ELECTRON: false } }, undefined,
+  const android = adapter({ env: { IS_CAPACITOR: true, IS_IOS: false, IS_ANDROID: true, IS_ELECTRON: false } }, undefined,
     plugin => { assert.equal(plugin, native); return mobile.chromecast },
     plugin => { assert.equal(plugin, native); return mobile.fcast },
     name => { registrations.push(name); return native })
@@ -369,12 +370,12 @@ test('Google Cast and FCast dispatch use Android or Electron and safely handle i
   for (const protocol of ['chromecast', 'fcast']) {
     const calls = []
     const electron = Object.fromEntries(['discover', 'start', 'status', 'control', 'stop'].map(method => [method, (...args) => { calls.push([method, ...args]); return method }]))
-    const desktop = adapter({ env: { IS_CAPACITOR: false, IS_IOS: false, IS_ELECTRON: true } }, { ftElectron: { [protocol]: electron } })[protocol]
+    const desktop = adapter({ env: { IS_CAPACITOR: false, IS_IOS: false, IS_ANDROID: false, IS_ELECTRON: true } }, { ftElectron: { [protocol]: electron } })[protocol]
     for (const method of Object.keys(electron)) assert.equal(await desktop[method]('id', 'seek', 12), method)
     assert.deepEqual(calls, [['discover'], ['start', 'id', 'seek'], ['status', 'id'], ['control', 'id', 'seek', 12], ['stop', 'id']])
   }
   for (const ios of [true, false]) {
-    for (const unsupported of Object.values(adapter({ env: { IS_CAPACITOR: ios, IS_IOS: ios, IS_ELECTRON: false } }, undefined))) {
+    for (const unsupported of Object.values(adapter({ env: { IS_CAPACITOR: ios, IS_IOS: ios, IS_ANDROID: false, IS_ELECTRON: false } }, undefined))) {
       assert.deepEqual(await unsupported.discover(), [])
       assert.deepEqual(await unsupported.status('id'), { connected: false })
       assert.deepEqual(await unsupported.stop('id'), { connected: false })

@@ -23,7 +23,7 @@ function fixture ({ env = {}, authorization = null, getters = { getApiServerAuth
 }
 
 test('mobile Yattee requests use native HTTP because the server rejects CORS preflights', async () => {
-  for (const env of [{ IS_CAPACITOR: true }, { IS_CAPACITOR: true, IS_IOS: true }]) {
+  for (const env of [{ IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true }, { IS_CAPACITOR: true, IS_IOS: true, IS_NATIVE: true }]) {
     const calls = []
     const signal = new AbortController().signal
     const fetch = fixture({
@@ -60,7 +60,7 @@ test('Android Invidious waits for LAN consent before its WebView request', async
   let fetched = false
   const permission = new Promise(resolve => { allow = resolve })
   const fetch = fixture({
-    env: { IS_CAPACITOR: true },
+    env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: async ({ url }) => { assert.equal(url, 'http://192.168.1.2/api/v1/stats'); await permission },
     request: async () => { fetched = true; return 'response' },
   })
@@ -73,7 +73,7 @@ test('Android Invidious waits for LAN consent before its WebView request', async
 test('Android Invidious never fetches a LAN instance after permission denial', async () => {
   let fetched = false
   const fetch = fixture({
-    env: { IS_CAPACITOR: true },
+    env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: async () => { throw Object.assign(new Error('Permission denied'), { code: 'LOCAL_ACCESS_DENIED' }) },
     request: async () => { fetched = true },
   })
@@ -87,7 +87,7 @@ test('pending consent keeps the request URL and its original credentials togethe
   const getters = { getApiServerAuthorization: 'first-account' }
   const url = new URL('https://first.example/api/v1/stats')
   const fetch = fixture({
-    env: { IS_CAPACITOR: true },
+    env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     getters,
     permission: () => permission,
     request: async (requestUrl, options) => {
@@ -108,7 +108,7 @@ test('cancelling Invidious preflight rejects before shared consent settles', { t
   const permission = new Promise(resolve => { allow = resolve })
   const controller = new AbortController()
   const fetch = fixture({
-    env: { IS_CAPACITOR: true },
+    env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: () => permission,
     request: async () => { fetched = true },
   })

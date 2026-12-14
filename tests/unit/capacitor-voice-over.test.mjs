@@ -9,6 +9,7 @@ const source = (await readFile(new URL('../../src/renderer/helpers/api/capacitor
 function nativeFetch(request) {
   return vm.runInNewContext(`${source}\ncapacitorVoiceOverFetch`, {
     registerPlugin: () => ({ request }),
+    registerPluginOnce: () => ({ request }),
     createVoiceOverTranslationClient: () => {},
     Request,
     Response,

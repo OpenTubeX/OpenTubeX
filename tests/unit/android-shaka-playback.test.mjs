@@ -289,7 +289,7 @@ test('Android selects physical sensing only for the opt-in and releases subscrip
     handleAndroidRotation: () => {},
     observeAndroidDisplayRotation: subscribe('display'),
     observeAndroidDeviceRotation: subscribe('device'),
-    process: { env: { IS_CAPACITOR: true, IS_IOS: false } },
+    process: { env: { IS_CAPACITOR: true, IS_IOS: false, IS_ANDROID: true } },
   })
   change([true, true, false])
   change([true, true, true])

@@ -31,8 +31,8 @@ test('Android search offers the cookie retry with a saved session', () => {
 })
 
 function adapter(settings, extract) {
-  return new Function('process', 'registerPlugin', 'store', 'buildYtDlpSearchArguments', 'normalizeYtDlpSearchResults', 'completeYtDlpSearchPlaylists', 'chooseAndroidDirectory', `${adapterSource}\nreturn ytDlp`)(
-    { env: { IS_CAPACITOR: true } }, () => ({ extract }), { getters: settings }, buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists, () => {})
+  return new Function('process', 'registerPlugin', 'registerPluginOnce', 'store', 'buildYtDlpSearchArguments', 'normalizeYtDlpSearchResults', 'completeYtDlpSearchPlaylists', 'chooseAndroidDirectory', `${adapterSource}\nreturn ytDlp`)(
+    { env: { IS_CAPACITOR: true, IS_ANDROID: true } }, () => ({ extract }), () => ({ extract }), { getters: settings }, buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists, () => {})
 }
 
 test('Android cookie search uses the saved session, filters and requested page', async () => {

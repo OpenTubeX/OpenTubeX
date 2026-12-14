@@ -93,7 +93,7 @@ function mountSheet(t, { reducedMotion = false } = {}) {
     holdPageGesture: () => () => {},
     isAppHidden: () => !!document.hidden,
     isReducedMotionEnabled: () => reducedMotion,
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     registerAndroidBackSheet,
     settleAndroidBackAnimation,
     defineProps: () => props,

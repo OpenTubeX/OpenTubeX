@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 process.env.IS_CAPACITOR = 'true'
+process.env.IS_ANDROID = 'true'
 const { isComposingKey } = await import('../../src/renderer/helpers/imeComposition.js')
 
 test('the Android keyboard action key submits a word that is still composing', () => {

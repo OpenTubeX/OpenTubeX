@@ -42,7 +42,7 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
     onBeforeUnmount: callback => unmounting.push(callback),
     window,
     clearTimeout,
-    process: { env: { IS_CAPACITOR: android } },
+    process: { env: { IS_CAPACITOR: android, IS_ANDROID: android } },
     document: { querySelector: () => null, body: { classList: { remove() {}, contains: name => classes.has(name) } } },
     store: { getters: reactive({ getAutoPictureInPictureTriggers: [], getKeepPlayingOnNavigation: keepPlaying, getPhoneMiniPlayerControls: DEFAULT_PHONE_MINI_PLAYER_CONTROLS }) },
     phoneMiniPlayerFitsOneRow,

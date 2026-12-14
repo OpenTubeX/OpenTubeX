@@ -76,7 +76,7 @@ function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
   const useBottomSheetDismiss = vm.runInNewContext(`${frameWriteSource}\n${sheetSource}; useBottomSheetDismiss`, {
     requestAnimationFrame: callback => setImmediate(callback),
     cancelAnimationFrame: clearImmediate,
-    process: { env: { IS_CAPACITOR: true } },
+    process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
     watch,
     nextTick,
     onBeforeUnmount() {},

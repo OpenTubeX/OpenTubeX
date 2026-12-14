@@ -14,6 +14,20 @@ import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.j
 import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
 
 async function loadClient(env, version, requests, nativeRequest, browserRequest, serverUrl = 'https://sync.example', localNetworkAccess = async () => {}) {
+  // Android requests use the cancellable AndroidHttp plugin.
+  const registerPlugin = () => ({
+    request: async options => {
+      requests.push(options)
+      if (nativeRequest) return nativeRequest(options)
+      return { status: 200, data: '{}', headers: {} }
+    },
+    abort: async () => {},
+  })
+  env = {
+    ...env,
+    IS_ANDROID: !!env.IS_CAPACITOR && !env.IS_IOS,
+    IS_NATIVE: !!(env.IS_ELECTRON || env.IS_CAPACITOR),
+  }
   const context = vm.createContext({
     runBackgroundJob,
     ...errors,
@@ -40,15 +54,8 @@ async function loadClient(env, version, requests, nativeRequest, browserRequest,
       const timeout = setTimeout(callback, ms)
       return () => clearTimeout(timeout)
     },
-    // Android requests use the cancellable AndroidHttp plugin.
-    registerPlugin: () => ({
-      request: async options => {
-        requests.push(options)
-        if (nativeRequest) return nativeRequest(options)
-        return { status: 200, data: '{}', headers: {} }
-      },
-      abort: async () => {},
-    }),
+    registerPlugin,
+    registerPluginOnce: registerPlugin,
     crypto: globalThis.crypto,
     fetch: async (url, options) => {
       requests.push({ url, ...options })

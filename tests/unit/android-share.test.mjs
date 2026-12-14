@@ -32,6 +32,7 @@ function createShareActions(props = {}, userPlaylist = null) {
     getInvidiousVideoUrl,
     getYoutubeVideoShareUrl,
     shareLink: url => { calls.push(url) },
+    platformShare: { isSupported: true, shareLink: url => { calls.push(url) } },
     process: { env: { IS_CAPACITOR: true } },
   }
   const actions = new Function(...Object.keys(bindings), `${setup}\nreturn { shareYoutube, shareInvidious, updateIncludeTimestamp }`)(...Object.values(bindings))
@@ -82,10 +83,12 @@ test('long-press sharing captures the public URL before dismissing the menu', as
   const handler = menu.match(/async function shareMobileContextLink\(\) \{[\s\S]*?\n\}/)[0]
   const calls = []
   const url = ref('https://youtu.be/video123?t=42')
-  const run = new Function('mobileContextLinkCopyUrl', 'closeMobileLinkActions', 'shareLink', `${handler}\nreturn shareMobileContextLink`)(
+  const shareLink = async link => { calls.push(link) }
+  const run = new Function('mobileContextLinkCopyUrl', 'closeMobileLinkActions', 'shareLink', 'share', `${handler}\nreturn shareMobileContextLink`)(
     url,
     () => { calls.push('close'); url.value = null },
-    async link => { calls.push(link) }
+    shareLink,
+    { isSupported: true, shareLink }
   )
   await run()
   await run()

@@ -63,6 +63,7 @@ const modules = {
     }),
   },
 }
+modules['../renderer/helpers/capacitorPlugins.js'] = { registerPluginOnce: name => modules['@capacitor/core'].registerPlugin(name) }
 process.env.IS_CAPACITOR = 'true'
 globalThis.require = name => modules[name]
 const { createBrowserDatastore } = await import('../../src/datastores/sqliteBrowser.js')

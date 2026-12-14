@@ -174,7 +174,7 @@ test('incoming video requests wait while mobile tabs are disabled', async () => 
         event: { recipient: 'device' },
         settings: { syncServerDeviceId: 'device' },
         rootState: { settings: { enableMobileTabs: enabled } },
-        process: { env: { IS_CAPACITOR: mobile, IS_ELECTRON: !mobile } },
+        process: { env: { IS_CAPACITOR: mobile, IS_ELECTRON: !mobile, IS_NATIVE: true } },
         isAppHidden: () => false
       })
       assert.equal(acceptsRequest, !mobile || enabled)
