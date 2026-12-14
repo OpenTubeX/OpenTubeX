@@ -204,20 +204,61 @@ for (const failure of [null, 'hash', 'write']) {
   })
 }
 
-test('keeps a stored former setting when saving its replacement fails', async () => {
+/**
+ * The settings datastore with writes that touch `failingIds` failing, until `failing.ids` is emptied.
+ * @param {Record<string, unknown>} initial
+ * @param {string[]} failingIds
+ */
+async function settingsWithFailingWrites(initial, failingIds) {
   const settings = memoryDatastore('settings')
-  await settings.insertAsync({ _id: 'hideAiVideoSummaries', value: false })
-  const updateAsync = settings.updateAsync.bind(settings)
-  settings.updateAsync = async () => { throw new Error('write failed') }
+  await settings.insertAsync(Object.entries(initial).map(([_id, value]) => ({ _id, value })))
+  const failing = { ids: failingIds }
+  const idsOf = query => [query?._id?.$in ?? query?._id].flat()
+  const check = ids => {
+    const id = ids.find(id => failing.ids.includes(id))
+    if (id !== undefined) throw new Error(`Failed to write ${id}`)
+  }
+  for (const [method, ids] of [
+    ['updateAsync', query => idsOf(query)],
+    ['removeAsync', query => idsOf(query)],
+    ['replaceManyAsync', (docs, removedIds = []) => [...docs.map(doc => doc._id), ...removedIds]],
+  ]) {
+    const original = settings[method].bind(settings)
+    settings[method] = async (...args) => {
+      check(ids(...args))
+      return original(...args)
+    }
+  }
+  const read = async () => Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+  return { settings, failing, read }
+}
 
-  await assert.rejects(migrateStoredSettings(settings), /write failed/)
-  assert.deepEqual(await settings.findOneAsync({ _id: 'hideAiVideoSummaries' }), { _id: 'hideAiVideoSummaries', value: false })
+test('a failed write keeps the former settings for the next start without failing the others', async () => {
+  for (const failingId of ['aiVideoSummaryMode', 'syncServerSettingUpdatedAt', 'hideAiVideoSummaries', 'scrollMiniPlayerEnabled']) {
+    const initial = {
+      hideAiVideoSummaries: false,
+      scrollPlayerMode: 'mini',
+      scrollMiniPlayerEnabled: false,
+      syncServerSettingUpdatedAt: { hideAiVideoSummaries: 20 },
+    }
+    const { settings, failing, read } = await settingsWithFailingWrites(initial, [failingId])
 
-  // The next start migrates it.
-  settings.updateAsync = updateAsync
-  await migrateStoredSettings(settings)
-  const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
-  assert.deepEqual(stored, { aiVideoSummaryMode: 'collapsed' })
+    // The settings still load.
+    await migrateStoredSettings(settings)
+    assert.deepEqual(await read(), initial, `failed ${failingId}`)
+
+    // The next start migrates them, with the edit time of the former setting.
+    failing.ids = []
+    await migrateStoredSettings(settings)
+    const migrated = await read()
+    assert.equal(migrated.aiVideoSummaryMode, 'collapsed', `retried after ${failingId}`)
+    assert.equal(migrated.syncServerSettingUpdatedAt.aiVideoSummaryMode, 20, `retried after ${failingId}`)
+    // Keeping the player visible came from the newer When Scrolling Down select.
+    assert.notEqual(migrated.keepPlayerVisibleOnScroll, false, `retried after ${failingId}`)
+    for (const key of ['hideAiVideoSummaries', 'scrollPlayerMode', 'scrollMiniPlayerEnabled']) {
+      assert.equal(Object.hasOwn(migrated, key), false, `retried after ${failingId}: ${key}`)
+    }
+  }
 })
 
 test('migrates navigation visibility switches to an ordered list', () => {
@@ -723,6 +764,7 @@ const lockedSettingUpdateEnd = settingsSource.indexOf('/**\n * Applies `update` 
  * Runs the startup step that saves settings split out of one that is still a setting.
  * @param {Record<string, unknown>} stored
  * @param {Record<string, number>} [startupEditTimes] edit times saved earlier in startup
+ * @param {string[] | ((key: string) => boolean)} [failingWrites] the settings whose saves fail
  */
 async function saveSplitOutSettings(stored, startupEditTimes, failingWrites = []) {
   const userSettings = Object.entries(stored).map(([_id, value]) => ({ _id, value }))
@@ -742,7 +784,9 @@ async function saveSplitOutSettings(stored, startupEditTimes, failingWrites = []
     DBSettingHandlers: {
       findValue: async key => stored[key],
       upsert: async (key, value) => {
-        if (failingWrites.includes(key)) throw new Error(`Failed to save ${key}`)
+        if (typeof failingWrites === 'function' ? failingWrites(key) : failingWrites.includes(key)) {
+          throw new Error(`Failed to save ${key}`)
+        }
         stored[key] = value
       },
     },
@@ -761,7 +805,7 @@ test('startup saves settings split out of one that is still a setting once, with
     autoLoadComments: true,
     playlistThumbnailSize: 100,
   }
-  const { autoLoadComments, ...withoutComments } = splitOut
+  const { autoLoadComments: _autoLoadComments, ...withoutComments } = splitOut
   const editTimes = { generalAutoLoadMorePaginatedItemsEnabled: 20, keyboardShortcuts: 30 }
   assert.deepEqual(await saveSplitOutSettings({
     ...withoutComments,
@@ -790,7 +834,6 @@ test('startup saves settings split out of one that is still a setting once, with
       setPlaylistThumbnailSize: 100,
     },
   })
-  assert.equal(autoLoadComments, true)
   assert.deepEqual(await saveSplitOutSettings({ hidePlaylists: true, hideLiveChat: true, thumbnailSize: 3 }), {
     stored: {
       hidePlaylists: true,
@@ -829,6 +872,27 @@ test('startup saves settings split out of one that is still a setting once, with
       syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20, autoLoadComments: 20 },
     }, `retried after ${failing}`)
   }
+
+  // When restoring the previous edit time fails too, the next start saves the
+  // value with the same edit time.
+  const stored = {
+    ...withoutComments,
+    generalAutoLoadMorePaginatedItemsEnabled: false,
+    syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20 },
+  }
+  let editTimeWrites = 0
+  const failsAfterEditTime = key => key === 'autoLoadComments' || (key === 'syncServerSettingUpdatedAt' && ++editTimeWrites > 1)
+  assert.deepEqual((await saveSplitOutSettings(stored, undefined, failsAfterEditTime)).stored, {
+    ...withoutComments,
+    generalAutoLoadMorePaginatedItemsEnabled: false,
+    syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20, autoLoadComments: 20 },
+  })
+  assert.deepEqual((await saveSplitOutSettings(stored)).stored, {
+    ...splitOut,
+    generalAutoLoadMorePaginatedItemsEnabled: false,
+    autoLoadComments: false,
+    syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20, autoLoadComments: 20 },
+  })
 
   // A saved choice is never replaced.
   assert.deepEqual(await saveSplitOutSettings({
@@ -1035,6 +1099,14 @@ test('reads synced switches from older versions until a newer value is synced', 
   }).blockedItemsMode, current)
 })
 
+test('a synced setting read from the first of several former settings keeps that one\'s edit time', () => {
+  const migrated = migrateLegacySyncedSettings({
+    scrollPlayerMode: { key: 'scrollPlayerMode', value: 'off', updatedAt: 10 },
+    scrollMiniPlayerEnabled: { key: 'scrollMiniPlayerEnabled', value: true, updatedAt: 30 },
+  })
+  assert.deepEqual(migrated.keepPlayerVisibleOnScroll, { key: 'keepPlayerVisibleOnScroll', value: false, updatedAt: 10 })
+})
+
 test('replaces the switch for each choice with a list of the choices that were on', async () => {
   const settings = memoryDatastore('settings')
   await settings.insertAsync([
@@ -1209,7 +1281,7 @@ for (const [legacy, expected, { sync = true, times = {} } = {}] of LEGACY_SETTIN
     }
 
     const syncedKeys = keys.filter(key => !DEVICE_LOCAL_SETTING_KEYS.has(key) && !NON_TRANSFERABLE_SETTINGS.has(key))
-    if (sync && syncedKeys.length > 0) {
+    if (sync) {
       const entries = Object.fromEntries(Object.entries(legacy).map(([key, value]) => [key, {
         key, value, updatedAt: times[key] ?? (Object.hasOwn(expected, key) ? 20 : 10),
       }]))

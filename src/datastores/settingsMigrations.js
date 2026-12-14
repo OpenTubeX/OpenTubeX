@@ -142,6 +142,8 @@ const DEFAULT_VALUE = Symbol('default value')
  * The value of `to` from the former settings, of which `legacy` holds those
  * that are saved, and from the saved value of `to`. Returns undefined to leave
  * `to` as it is, or `DEFAULT_VALUE` to make it follow its default.
+ * @property {boolean} [firstSaved] Only the first saved former setting in
+ * `from` decides, so `legacy` holds only that one.
  * @property {boolean} [override] Converts even when `to` is saved. Otherwise a
  * saved `to` wins. In sync, the former setting then wins unless `to` was edited
  * after it.
@@ -262,11 +264,10 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     from: ['scrollPlayerMode', 'scrollMiniPlayerEnabled', 'autoPictureInPictureMode'],
     to: 'keepPlayerVisibleOnScroll',
     renamesId: true,
-    convert: legacy => {
-      const scrollPlayer = ['scrollPlayerMode', 'scrollMiniPlayerEnabled'].find(key => Object.hasOwn(legacy, key))
-      return scrollPlayer
-        ? keepPlayerVisibleOnScrollFromLegacy(legacy[scrollPlayer])
-        : legacy.autoPictureInPictureMode !== 'never'
+    firstSaved: true,
+    convert: ({ scrollPlayerMode, scrollMiniPlayerEnabled, autoPictureInPictureMode }) => {
+      if (autoPictureInPictureMode !== undefined) return autoPictureInPictureMode !== 'never'
+      return keepPlayerVisibleOnScrollFromLegacy(scrollPlayerMode ?? scrollMiniPlayerEnabled)
     },
   },
   // The automatic Picture-in-Picture mode became combinable triggers. It
@@ -274,10 +275,11 @@ export const LEGACY_SETTING_RULES = Object.freeze([
   {
     from: ['autoPictureInPictureOnTabChange', 'autoPictureInPictureMode'],
     to: 'autoPictureInPictureTriggers',
-    convert: legacy => {
-      const enabled = Object.hasOwn(legacy, 'autoPictureInPictureOnTabChange')
-        ? legacy.autoPictureInPictureOnTabChange === true
-        : ['tab', 'both'].includes(legacy.autoPictureInPictureMode)
+    firstSaved: true,
+    convert: ({ autoPictureInPictureOnTabChange, autoPictureInPictureMode }) => {
+      const enabled = autoPictureInPictureMode === undefined
+        ? autoPictureInPictureOnTabChange === true
+        : ['tab', 'both'].includes(autoPictureInPictureMode)
       return enabled ? ['tab', 'minimize'] : []
     },
   },
@@ -415,6 +417,18 @@ const convertsInPlace = rule => rule.from.includes(rule.to)
 const removedSettingsOf = rule => rule.from.filter(key => key !== rule.to && !rule.keep?.includes(key))
 
 /**
+ * The saved former settings that a rule reads: all of them, or for
+ * `firstSaved` rules only the first one.
+ * @param {LegacySettingRule} rule
+ * @param {(key: string) => boolean} isSaved
+ * @param {(key: string) => unknown} valueOf
+ */
+function legacyValuesOf(rule, isSaved, valueOf) {
+  const saved = rule.from.filter(isSaved)
+  return Object.fromEntries((rule.firstSaved ? saved.slice(0, 1) : saved).map(key => [key, valueOf(key)]))
+}
+
+/**
  * Switches that can also appear in a profile's own settings.
  * @type {Array<[string, string, (value: unknown) => unknown]>}
  */
@@ -459,7 +473,7 @@ export function migrateLegacySettings(settings) {
     for (const key of removedSettingsOf(rule)) removed.add(key)
     if (rule.to === null) continue
     if (!convertsInPlace(rule) && !rule.override && Object.hasOwn(settings, rule.to)) continue
-    const value = rule.convert(Object.fromEntries(saved.map(key => [key, settings[key]])), settings[rule.to])
+    const value = rule.convert(legacyValuesOf(rule, key => Object.hasOwn(settings, key), key => settings[key]), settings[rule.to])
     if (value === DEFAULT_VALUE) {
       migrated[rule.to] = structuredClone(SETTING_DEFAULTS[rule.to])
     } else if (value !== undefined) {
@@ -486,7 +500,7 @@ export function migrateLegacySyncedSettings(remote) {
       DEVICE_LOCAL_SETTING_KEYS.has(rule.to) || NON_TRANSFERABLE_SETTINGS.has(rule.to)) continue
     const synced = rule.from.filter(key => remote[key])
     if (synced.length === 0) continue
-    const legacy = Object.fromEntries(synced.map(key => [key, remote[key].value]))
+    const legacy = legacyValuesOf(rule, key => Boolean(remote[key]), key => remote[key].value)
     const current = remote[rule.to]
     if (convertsInPlace(rule)) {
       const value = rule.convert(legacy, current.value)
@@ -497,8 +511,9 @@ export function migrateLegacySyncedSettings(remote) {
       }
       continue
     }
-    // Several former settings can merge into one, which keeps the latest edit.
-    const updatedAt = Math.max(...synced.map(key => remote[key].updatedAt))
+    // Several former settings can merge into one, which keeps the latest edit
+    // of those it read.
+    const updatedAt = Math.max(...Object.keys(legacy).map(key => remote[key].updatedAt))
     if (rule.override || rule.byEditTime) {
       // Older versions keep syncing the former setting, so it decides unless
       // the setting that replaced it was edited after it.
@@ -548,53 +563,41 @@ const STORED_MIGRATION_KEYS = [...new Set([
  * @returns {Promise<boolean>} whether any setting was written or removed
  */
 export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
-  let mutated = false
-  const save = (key, value) => {
-    mutated = true
-    return datastore.updateAsync({ _id: key }, { _id: key, value }, { upsert: true })
-  }
-  const remove = key => {
-    mutated = true
-    return datastore.removeAsync({ _id: key })
-  }
   // Read every legacy key in one query: each lookup is a native round trip on mobile.
   const docs = prefetchedDocs ?? await datastore.findAsync({ _id: { $in: STORED_MIGRATION_KEYS } })
   const stored = new Map(docs.map(setting => [setting._id, setting.value]))
+  /** @type {Map<string, unknown>} */
+  const saved = new Map()
+  const removed = new Set()
 
   // The rules that decided the value of their setting
   const decided = []
-  const removed = new Set()
   for (const rule of LEGACY_SETTING_RULES) {
     // Settings that are still settings are saved once at startup instead.
-    const saved = rule.from.filter(key => stored.has(key) && !rule.keep?.includes(key))
-    if (saved.length === 0) continue
+    if (!rule.from.some(key => stored.has(key) && !rule.keep?.includes(key))) continue
     for (const key of removedSettingsOf(rule)) {
       if (stored.has(key)) removed.add(key)
     }
     if (rule.to === null) continue
     const hasCurrent = stored.has(rule.to)
     if (!convertsInPlace(rule) && !rule.override && hasCurrent) continue
-    const legacy = Object.fromEntries(rule.from.filter(key => stored.has(key)).map(key => [key, stored.get(key)]))
-    const value = rule.convert(legacy, stored.get(rule.to))
+    const value = rule.convert(legacyValuesOf(rule, key => stored.has(key), key => stored.get(key)), stored.get(rule.to))
     if (value === undefined) continue
     decided.push(rule)
     if (value === DEFAULT_VALUE) {
-      if (hasCurrent) await remove(rule.to)
+      if (hasCurrent) removed.add(rule.to)
     } else if (!areJsonValuesEqual(value, hasCurrent ? stored.get(rule.to) : SETTING_DEFAULTS[rule.to])) {
-      await save(rule.to, value)
+      saved.set(rule.to, value)
     }
   }
-  // Former settings go only once their replacements are saved, so a failed
-  // write keeps them for the next start.
-  for (const key of removed) await remove(key)
 
   // Older versions saved an Invidious instance's credentials in its URL, which
   // exports and sync include. They are a secret setting now, which
   // migrateSecretSettings encrypts next.
   const { instance, credentials } = splitInvidiousInstanceCredentials(stored.get('defaultInvidiousInstance'))
   if (credentials) {
-    await save('invidiousInstanceCredentials', credentials)
-    await save('defaultInvidiousInstance', instance)
+    saved.set('invidiousInstanceCredentials', credentials)
+    saved.set('defaultInvidiousInstance', instance)
   }
   // Settings derived from a former one keep its sync edit time, so a newer choice
   // from another device still wins over an edit made here before the upgrade.
@@ -609,7 +612,8 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
     }
     for (const rule of decided) {
       if (convertsInPlace(rule)) continue
-      const editedAt = Math.max(...rule.from.filter(key => Object.hasOwn(updatedAt, key)).map(key => updatedAt[key]))
+      const sources = Object.keys(legacyValuesOf(rule, key => stored.has(key), () => undefined))
+      const editedAt = Math.max(...sources.filter(key => Object.hasOwn(updatedAt, key)).map(key => updatedAt[key]))
       if (!Number.isFinite(editedAt)) continue
       // A former setting that decides over its replacement in sync, edited
       // after the replacement, keeps its newer edit time for the value it decided.
@@ -628,8 +632,20 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
       }
     }
     if (Object.keys(carried).length > 0) {
-      await save('syncServerSettingUpdatedAt', { ...updatedAt, ...carried })
+      saved.set('syncServerSettingUpdatedAt', { ...updatedAt, ...carried })
     }
   }
-  return mutated
+
+  if (saved.size === 0 && removed.size === 0) return false
+  try {
+    // One transaction saves the replacements with their edit times and removes
+    // the former settings, so a failure keeps every former setting for the
+    // next start.
+    await datastore.replaceManyAsync([...saved].map(([_id, value]) => ({ _id, value })), [...removed])
+  } catch (error) {
+    // The settings still load, with the former settings unconverted until then.
+    console.error('Unable to migrate settings from older versions', error)
+    return false
+  }
+  return true
 }
