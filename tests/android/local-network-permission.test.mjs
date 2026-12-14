@@ -41,16 +41,23 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
     let dumpError
     try {
       await expect.poll(async () => {
+        let xml
         try {
-          await adb('shell', 'uiautomator', 'dump', '/sdcard/opentubex-permission.xml')
-        } catch (error) {
-          // Android 17's uiautomator can crash with SIGKILL (exit 137) after
+          // Dump to stdout, not to a file: uiautomator returns without writing
+          // when the screen isn't idle or has no active window yet, such as
+          // while the dialog opens, and a file would still hold the earlier
+          // dialog's dump, whose button bounds would then be tapped in the
+          // app before this dialog appears. exec-out also ignores the SIGKILL
+          // (exit 137) with which Android 17's uiautomator can stop after
           // writing its dump, when an accessibility event from the opening
-          // dialog reaches it while it shuts down. Dump again.
+          // dialog reaches it while it shuts down.
+          xml = (await run('adb', ['-s', serial, 'exec-out', 'uiautomator', 'dump', '/dev/tty'], {
+            timeout: 20000, maxBuffer: 8 * 1024 * 1024,
+          })).stdout
+        } catch (error) {
           dumpError = error
           return false
         }
-        const xml = await adb('shell', 'cat', '/sdcard/opentubex-permission.xml')
         bounds = xml.match(new RegExp(`resource-id="com.android.permissioncontroller:id/permission_${button}_button"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))
         return !!bounds
       }, { timeout: 30000 }).toBe(true)
@@ -67,6 +74,10 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
     await adb('shell', 'input', 'tap',
       String((Number(bounds[1]) + Number(bounds[3])) / 2),
       String((Number(bounds[2]) + Number(bounds[4])) / 2))
+    // Wait for the dialog to close, so that the next answer cannot find this
+    // dialog's buttons while it animates out.
+    await expect.poll(async () => (await adb('shell', 'dumpsys', 'window')).match(/mCurrentFocus=([^\n]*)/)?.[1],
+      { message: 'the permission dialog closes after the tap', timeout: 10000 }).not.toContain('permissioncontroller')
   }
   try {
     await new Promise((resolve, reject) => server.once('error', reject).listen(0, '0.0.0.0', resolve))
@@ -119,7 +130,6 @@ test('Android 17 denies LAN sync until consent and retries successfully after a 
     } finally {
       server.closeAllConnections()
       const cleanup = await Promise.allSettled([
-        adb('shell', 'rm', '-f', '/sdcard/opentubex-permission.xml'),
         browser?.close(),
         new Promise(resolve => server.close(resolve)),
       ])

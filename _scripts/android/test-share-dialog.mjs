@@ -59,15 +59,16 @@ async function chooseSelf() {
   await expect.poll(async () => {
     const error = await page.evaluate(() => window.shareDialogTestResult?.error)
     assert.equal(error, undefined, 'The native share picker must remain available after cancelling a self-share')
-    try {
-      adb('shell', 'uiautomator', 'dump', '/data/local/tmp/opentubex-share-dialog.xml')
-    } catch {
-      // uiautomator can crash with SIGKILL (exit 137) after writing its dump,
-      // when an accessibility event from the opening picker reaches it while
-      // it shuts down. Dump again.
-      return false
-    }
-    const xml = adb('shell', 'cat', '/data/local/tmp/opentubex-share-dialog.xml')
+    // Dump to stdout, not to a file: uiautomator returns without writing when
+    // the screen isn't idle, such as while the picker opens, and a file would
+    // still hold the previous picker's dump, whose bounds would then be tapped
+    // in the app before this picker appears. exec-out also ignores the SIGKILL
+    // (exit 137) with which uiautomator can stop after writing its dump, when
+    // an accessibility event from the opening picker reaches it while it
+    // shuts down.
+    const xml = execFileSync('adb', ['-s', serial, 'exec-out', 'uiautomator', 'dump', '/dev/tty'], {
+      encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+    })
     bounds = xml.match(/<node\b[^>]*text="OpenTubeX Dev"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
     return !!bounds
   }, { message: 'The native share picker offers OpenTubeX Dev', timeout: 10000 }).toBe(true)

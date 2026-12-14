@@ -98,9 +98,14 @@ async function clearShade(text) {
     await expect.poll(() => {
       let window
       try {
-        window = adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml') && adb('shell', 'cat', '/sdcard/window.xml')
+        // Dump to stdout, not to a file: uiautomator returns without writing
+        // while the shade is still moving, and a file would still hold an
+        // earlier dump, whose Clear all bounds would then be tapped before
+        // the shade opens.
+        window = execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'exec-out', 'uiautomator', 'dump', '/dev/tty'], {
+          encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+        })
       } catch {
-        // Dumping fails while the shade is still moving.
         return false
       }
       clearAll = window.match(/resource-id="com\.android\.systemui:id\/dismiss_text"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number)
