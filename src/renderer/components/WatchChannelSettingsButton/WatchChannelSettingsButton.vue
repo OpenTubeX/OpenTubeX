@@ -52,7 +52,7 @@ import store from '../../store'
 import {
   CHANNEL_PREFERENCE_TYPES,
   formatChannelPreferenceValue,
-  parseChannelPreferences,
+  getSavedChannelPreference,
   removeChannelPreference
 } from '../../helpers/channel-preferences'
 
@@ -116,9 +116,9 @@ const actions = computed(() => {
     .filter(({ type, autoUpdateKey }) => props.types.includes(type) &&
       !store.getters[`get${autoUpdateKey[0].toUpperCase()}${autoUpdateKey.slice(1)}`] &&
       (type !== 'volume' || !process.env.IS_CAPACITOR))
-    .map(({ type, valuesKey }) => {
+    .map(({ type }) => {
       const { label, settingLabel, icon, current } = actionDetails.value[type]
-      const savedValue = parseChannelPreferences(store.state.settings[valuesKey], valuesKey)[props.channelId]
+      const savedValue = getSavedChannelPreference(store, props.channelId, type)
       const saved = savedValue !== undefined
       // Player-driven values (especially volume) stay null until initialization finishes;
       // keep the action disabled so the parent handler cannot silently no-op.

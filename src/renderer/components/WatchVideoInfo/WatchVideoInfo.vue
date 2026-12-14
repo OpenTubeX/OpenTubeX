@@ -277,7 +277,7 @@
             :current-subtitles-state="currentSubtitlesState"
             :current-volume="currentVolume"
             :dropdown-portal="channelSettingDropdownPortal"
-            @save="saveChannelSetting"
+            @save="setting => emit('save-channel-preference', setting)"
           />
           <FtIconButton
             v-if="inToolbar('sponsorBlock')"
@@ -684,10 +684,7 @@ const emit = defineEmits([
   'use-online-source',
   'pause-player',
   'save-watched-progress',
-  'save-channel-playback-speed',
-  'save-channel-video-quality',
-  'save-channel-subtitles-state',
-  'save-channel-volume',
+  'save-channel-preference',
   'toggle-sponsorblock-info',
   'toggle-transcript',
   'toggle-live-chat',
@@ -973,26 +970,6 @@ const watchedProgressSavingInSemiAutoMode = computed(() => {
 
 function saveWatchedProgressManually() {
   emit('save-watched-progress')
-}
-
-/**
- * @param {'playbackSpeed'|'videoQuality'|'subtitlesState'|'volume'} setting
- */
-function saveChannelSetting(setting) {
-  switch (setting) {
-    case 'playbackSpeed':
-      emit('save-channel-playback-speed')
-      break
-    case 'videoQuality':
-      emit('save-channel-video-quality')
-      break
-    case 'subtitlesState':
-      emit('save-channel-subtitles-state')
-      break
-    case 'volume':
-      emit('save-channel-volume')
-      break
-  }
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

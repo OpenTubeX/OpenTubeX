@@ -2394,7 +2394,7 @@ import {
 import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../helpers/player/volume-storage'
 import { createPauseWhenMutedController } from '../../helpers/player/pauseWhenMuted'
 import { getDeviceMediaVolume, watchDeviceMediaVolumeMuted } from '../../helpers/androidMediaSession'
-import { parseChannelPreferences, removeChannelPreference } from '../../helpers/channel-preferences'
+import { getSavedChannelPreference, removeChannelPreference } from '../../helpers/channel-preferences'
 import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
 import { getDashQualityFromDimensions } from '../../helpers/player/videoQuality'
@@ -3834,15 +3834,7 @@ let syncingChapterOverlayButton = false
  * @returns {boolean | null}
  */
 function getSavedChannelSubtitlesState() {
-  if (!store.getters.getEnableChannelSettings || props.channelId === '') {
-    return null
-  }
-
-  const value = parseChannelPreferences(
-    store.getters.getChannelSubtitlesStates,
-    'channelSubtitlesStates'
-  )[props.channelId]
-
+  const value = getSavedChannelPreference(store, props.channelId, 'subtitlesState')
   return typeof value === 'boolean' ? value : null
 }
 
@@ -4408,12 +4400,7 @@ const enableChannelSettings = computed(() => {
  * @type {import('vue').ComputedRef<number | null>}
  */
 const savedChannelVolume = computed(() => {
-  if (!enableChannelSettings.value || props.channelId === '') {
-    return null
-  }
-
-  const value = parseChannelPreferences(store.getters.getChannelVolumes, 'channelVolumes')[props.channelId]
-
+  const value = getSavedChannelPreference(store, props.channelId, 'volume')
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : null
 })
 
@@ -4434,11 +4421,6 @@ watch(defaultPlaybackRate, (newValue) => {
 
 const maxVideoPlaybackRate = computed(() => {
   return parseInt(store.getters.getMaxVideoPlaybackRate)
-})
-
-/** @type {import('vue').ComputedRef<string>} */
-const channelPlaybackSpeeds = computed(() => {
-  return store.getters.getChannelPlaybackSpeeds
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -4476,27 +4458,9 @@ const quickPlaybackSpeedBarOptions = computed(() => {
 
 /** @type {import('vue').ComputedRef<number | null>} */
 const savedChannelPlaybackRate = computed(() => {
-  if (!enableChannelSettings.value || props.channelId === '') {
-    return null
-  }
-
-  try {
-    const channelSpeeds = JSON.parse(channelPlaybackSpeeds.value || '{}')
-    const value = channelSpeeds[props.channelId]
-
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      return value
-    }
-
-    if (typeof value === 'string') {
-      const parsedValue = Number.parseFloat(value)
-      return Number.isFinite(parsedValue) ? parsedValue : null
-    }
-  } catch (error) {
-    console.error('Failed to parse channel playback speeds for quick playback speed bar:', error)
-  }
-
-  return null
+  const value = getSavedChannelPreference(store, props.channelId, 'playbackSpeed')
+  const rate = typeof value === 'string' ? Number.parseFloat(value) : value
+  return typeof rate === 'number' && Number.isFinite(rate) ? rate : null
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */

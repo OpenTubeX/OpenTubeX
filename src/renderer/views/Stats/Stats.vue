@@ -387,6 +387,7 @@ import StatsBreakdown from './StatsBreakdown.vue'
 import StatsDeviceRepair from './StatsDeviceRepair.vue'
 import store from '../../store'
 import { showToast } from '../../helpers/utils'
+import { parseChannelPreferences } from '../../helpers/channel-preferences'
 import { formatDate } from '../../helpers/dateFormat'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
 import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfDay, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
@@ -586,16 +587,9 @@ function openHistoricalAdjustment() {
 
 async function applyHistoricalAdjustment() {
   if (!isLocalDeviceSelected.value) return
-  let parsedChannelSpeeds = {}
-  try {
-    parsedChannelSpeeds = JSON.parse(channelPlaybackSpeeds.value || '{}')
-  } catch (error) {
-    console.error('Failed to parse channel playback speeds:', error)
-  }
-
   const adjusted = await store.dispatch('adjustHistoricalWatchTime', {
     defaultSpeed: Number(selectedPlaybackSpeed.value),
-    channelPlaybackSpeeds: parsedChannelSpeeds,
+    channelPlaybackSpeeds: parseChannelPreferences(channelPlaybackSpeeds.value, 'channelPlaybackSpeeds'),
   })
   if (!adjusted) { return }
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
+import { channelPreferences } from '../helpers/channel-preferences.mjs'
 
 const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function watchMethod(name, globals = {}) {
@@ -10,7 +11,7 @@ function watchMethod(name, globals = {}) {
   return vm.runInNewContext(`({ ${source.slice(start, end)}\n} })`, globals)
 }
 const { startTimeSeconds } = watchMethod('startTimeSeconds:')
-const { initializePlaybackRate } = watchMethod('initializePlaybackRate()')
+const { initializePlaybackRate } = watchMethod('initializePlaybackRate()', { getSavedChannelPreference: channelPreferences.getSavedChannelPreference })
 const view = {
   isLoading: false,
   isLive: false,

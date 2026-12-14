@@ -627,10 +627,10 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
+  autoSaveChannelPreference,
   CHANNEL_PREFERENCE_TYPES,
   getPlatformChannelPreferenceKey,
-  parseChannelPreferences,
-  saveChannelPreference,
+  getSavedChannelPreference,
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
 import { formatDate } from '../../helpers/dateFormat'
@@ -1712,23 +1712,13 @@ function updateVolume(volume) {
   if (companionAudio.value) companionAudio.value.volume = volume
 }
 
-/**
- * @param {string} type
- * @returns {unknown} undefined without a saved value
- */
-function getSavedChannelPreference(type) {
-  if (!store.getters.getEnableChannelSettings || !channelPreferenceKey.value) return undefined
-  const { valuesKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
-  return parseChannelPreferences(store.state.settings[valuesKey], valuesKey)[channelPreferenceKey.value]
-}
-
 /** The player applies the channel's subtitles state and volume on its own. */
 function applyChannelPreferences() {
   if (channelPreferencesApplied) return
   channelPreferencesApplied = true
-  const speed = Number.parseFloat(String(getSavedChannelPreference('playbackSpeed')))
+  const speed = Number.parseFloat(String(getSavedChannelPreference(store, channelPreferenceKey.value, 'playbackSpeed')))
   currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
-  const quality = getSavedChannelPreference('videoQuality') ?? store.getters.getDefaultQuality
+  const quality = getSavedChannelPreference(store, channelPreferenceKey.value, 'videoQuality') ?? store.getters.getDefaultQuality
   // The player lowers it on metered networks, and raises it again when the network changes
   currentVideoQuality.value = String(quality)
 }
@@ -1739,10 +1729,7 @@ function applyChannelPreferences() {
  * @param {unknown} value
  */
 function handleChannelPreferenceUserSet(type, value) {
-  const { autoUpdateKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
-  if (store.getters.getEnableChannelSettings && store.getters[`get${autoUpdateKey[0].toUpperCase()}${autoUpdateKey.slice(1)}`]) {
-    saveChannelPreference(store, channelPreferenceKey.value, type, value)
-  }
+  autoSaveChannelPreference(store, channelPreferenceKey.value, type, value)
 }
 
 /** @param {boolean} enabled */

@@ -93,7 +93,7 @@ import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
-import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
+import { autoSaveChannelPreference, getSavedChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
 import {
   showInvidiousFallbackToast,
   buildChaptersVttFile,
@@ -3896,6 +3896,41 @@ export default defineComponent({
         videoId === this.tabRoute.params.id
     },
 
+    /**
+     * Captures what async work depends on, so it can check that nothing replaced it meanwhile.
+     * The video load always counts, the other dimensions only when asked for.
+     * @param {{
+     *   loadGeneration?: number,
+     *   videoId?: string,
+     *   engine?: boolean | number,
+     *   player?: boolean,
+     *   source?: boolean,
+     *   format?: boolean
+     * }} [dimensions] `engine` is the playback engine switch generation, or `true` for the current one.
+     *   `player` is the player instance, `source` the playback source key and `format` the format selection.
+     * @returns {{ isCurrent: () => boolean }}
+     */
+    captureLoad: function ({
+      loadGeneration = this.videoLoadGeneration,
+      videoId = this.videoId,
+      engine = false,
+      player = false,
+      source = false,
+      format = false
+    } = {}) {
+      const engineGeneration = engine === true ? this.playbackEngineSwitchGeneration : engine
+      const currentPlayer = player ? this.$refs.player : null
+      const sourceKey = this.playbackSourceKey
+      const formatSelectionGeneration = this.formatSelectionGeneration
+      return {
+        isCurrent: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
+          (engineGeneration === false || engineGeneration === this.playbackEngineSwitchGeneration) &&
+          (!player || currentPlayer === this.$refs.player) &&
+          (!source || sourceKey === this.playbackSourceKey) &&
+          (!format || formatSelectionGeneration === this.formatSelectionGeneration)
+      }
+    },
+
     isYtDlpPlaybackRequested: function () {
       return supportsYtDlp &&
         this.playbackEngineFallbackTarget !== 'built-in' &&
@@ -4004,6 +4039,7 @@ export default defineComponent({
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
       const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
+      const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
       const previousFallbackTarget = this.playbackEngineFallbackTarget
 
       const sourceApplied = await this.extractYtDlpPlaybackSource(
@@ -4014,9 +4050,7 @@ export default defineComponent({
         true
       )
 
-      if (!this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration ||
-        this.restrictedPlaybackError !== restrictedPlaybackError) {
+      if (!load.isCurrent() || this.restrictedPlaybackError !== restrictedPlaybackError) {
         return
       }
 
@@ -4038,6 +4072,7 @@ export default defineComponent({
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
       const playbackEngineSwitchGeneration = ++this.playbackEngineSwitchGeneration
+      const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
       this.errorMessage = null
       this.customErrorIcon = null
       this.playbackEngineFallbackTarget = 'yt-dlp'
@@ -4051,8 +4086,7 @@ export default defineComponent({
           true
         )
 
-        if (!this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration) {
+        if (!load.isCurrent()) {
           return
         }
 
@@ -4066,8 +4100,7 @@ export default defineComponent({
           this.setRestrictedPlaybackError(restrictedPlaybackError)
         }
       } catch (error) {
-        if (this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration) {
+        if (load.isCurrent()) {
           console.error(`Authenticated yt-dlp playback failed for ${videoId}`, error)
           this.setRestrictedPlaybackError(restrictedPlaybackError)
           this.showTabToast({
@@ -4079,8 +4112,7 @@ export default defineComponent({
           })
         }
       } finally {
-        if (this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration) {
+        if (load.isCurrent()) {
           this.finishYtDlpStreams()
         }
       }
@@ -4920,17 +4952,17 @@ export default defineComponent({
               this.vrStreamsPending = true
               this.isLoading = false
               this.updateTitle()
-              const switchGeneration = this.playbackEngineSwitchGeneration
+              const engineSwitch = this.captureLoad({ loadGeneration, videoId, engine: true })
               let url = result.streaming_data.hls_manifest_url
               let playable = url && await probeHlsManifest(url)
               if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
-              if (!playable && switchGeneration === this.playbackEngineSwitchGeneration && !this.isYtDlpPlaybackRequested()) {
+              if (!playable && engineSwitch.isCurrent() && !this.isYtDlpPlaybackRequested()) {
                 url = await videoInfo.getVrHlsManifest?.()
                 if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
                 playable = url && await probeHlsManifest(url)
                 if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
               }
-              if (playable && switchGeneration === this.playbackEngineSwitchGeneration && !this.isYtDlpPlaybackRequested()) {
+              if (playable && engineSwitch.isCurrent() && !this.isYtDlpPlaybackRequested()) {
                 vrHlsManifestUrl = url
                 this.vrProjection = 'EQUIRECTANGULAR'
               }
@@ -5414,7 +5446,7 @@ export default defineComponent({
             if (!metadataOnly) {
               let vrHlsManifestUrl = null
               if (this.vrProjection === 'MESH' && result.hlsUrl && !this.isYtDlpPlaybackRequested()) {
-                const switchGeneration = this.playbackEngineSwitchGeneration
+                const engineSwitch = this.captureLoad({ loadGeneration, videoId, engine: true })
                 let url = result.hlsUrl
                 // Invidious only: Yattee relays its own signed URLs
                 if (!isYattee) {
@@ -5427,7 +5459,7 @@ export default defineComponent({
                 // Invidious doesn't say whether a mesh video is VR180, but its HLS rendition shows it
                 const hlsKind = await probeVrHlsManifest(url)
                 if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
-                if (hlsKind !== null && switchGeneration === this.playbackEngineSwitchGeneration && !this.isYtDlpPlaybackRequested()) {
+                if (hlsKind !== null && engineSwitch.isCurrent() && !this.isYtDlpPlaybackRequested()) {
                   if (hlsKind === 'flat') {
                     this.vrProjection = 'VR180'
                   } else {
@@ -6264,23 +6296,23 @@ export default defineComponent({
       this._saveWatchProgress()
       showToast({ message: this.t('Video.Watched Progress Saved'), icon: ['fas', 'floppy-disk'] })
     },
-    // Called by manual actions, which check the settings in the UI
-    handleChannelPlaybackSpeedManualSave() {
-      saveChannelPreferenceWithToast(this.$store, this.channelId, 'playbackSpeed', this.currentPlaybackRate, this.t)
-    },
-    handleChannelVideoQualityManualSave() {
-      const quality = this.normalizeVideoQuality(this.currentVideoQuality)
-      if (quality.length === 0) {
+    /**
+     * Called by manual actions, which check the settings in the UI
+     * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+     */
+    saveChannelPreferenceManually(type) {
+      const value = {
+        playbackSpeed: this.currentPlaybackRate,
+        videoQuality: this.normalizeVideoQuality(this.currentVideoQuality),
+        subtitlesState: this.currentSubtitlesState,
+        volume: this.currentVolume
+      }[type]
+      // Without a quality to save
+      if (value === '') {
         return
       }
 
-      saveChannelPreferenceWithToast(this.$store, this.channelId, 'videoQuality', quality, this.t)
-    },
-    handleChannelSubtitlesStateManualSave() {
-      saveChannelPreferenceWithToast(this.$store, this.channelId, 'subtitlesState', this.currentSubtitlesState, this.t)
-    },
-    handleChannelVolumeManualSave() {
-      saveChannelPreferenceWithToast(this.$store, this.channelId, 'volume', this.currentVolume, this.t)
+      saveChannelPreferenceWithToast(this.$store, this.channelId, type, value, this.t)
     },
     handleWatchProgressAutoSave() {
       if (!this.rememberHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
@@ -6825,6 +6857,7 @@ export default defineComponent({
       const playbackEngineSwitchGeneration = ++this.playbackEngineSwitchGeneration
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
+      const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
       const playbackPosition = this.getTimestamp()
       if (playbackPosition > 0) {
         this.oneTimeTimestamp = playbackPosition
@@ -6852,22 +6885,14 @@ export default defineComponent({
         await this.destroyPlayer()
       }
 
-      if (
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration ||
-        this.playbackEngineFallbackTarget !== playbackEngine
-      ) {
+      if (!load.isCurrent() || this.playbackEngineFallbackTarget !== playbackEngine) {
         return
       }
 
       this.ytDlpStreamsPending = true
       await this.$nextTick()
 
-      if (
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration ||
-        this.playbackEngineFallbackTarget !== playbackEngine
-      ) {
+      if (!load.isCurrent() || this.playbackEngineFallbackTarget !== playbackEngine) {
         return
       }
 
@@ -6878,20 +6903,11 @@ export default defineComponent({
             videoId,
             playbackEngineSwitchGeneration
           )
-          if (
-            !sourceApplied &&
-            this.isCurrentVideoLoad(loadGeneration, videoId) &&
-            playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration &&
-            this.manifestSrc === null &&
-            this.legacyFormats.length === 0
-          ) {
+          if (!sourceApplied && load.isCurrent() && this.manifestSrc === null && this.legacyFormats.length === 0) {
             this.errorMessage = this.t('This video is unavailable because of missing formats. This can happen due to country unavailability.')
           }
         } finally {
-          if (
-            this.isCurrentVideoLoad(loadGeneration, videoId) &&
-            playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
-          ) {
+          if (load.isCurrent()) {
             this.finishYtDlpStreams()
           }
         }
@@ -6981,15 +6997,11 @@ export default defineComponent({
         return
       }
 
-      const loadGeneration = this.videoLoadGeneration
-      const videoId = this.videoId
+      const load = this.captureLoad({ source: true, format: true })
       const activeFormat = this.activeFormat
-      const formatSelectionGeneration = this.formatSelectionGeneration
-      const sourceKey = this.playbackSourceKey
       const legacyFormatsReady = this.legacyFormatAvailable && await this.prepareLegacyFormats()
       // Another video, format or source was chosen while the legacy formats loaded
-      if (!this.isCurrentVideoLoad(loadGeneration, videoId) || this.activeFormat !== activeFormat ||
-        this.formatSelectionGeneration !== formatSelectionGeneration || sourceKey !== this.playbackSourceKey) return
+      if (!load.isCurrent() || this.activeFormat !== activeFormat) return
 
       if (!legacyFormatsReady) {
         showToast({
@@ -7493,14 +7505,10 @@ export default defineComponent({
 
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
-      const player = this.$refs.player
-      // Picking a downloaded file also replaces the source while the request runs
-      const sourceKey = this.playbackSourceKey
-      // A format the user picks meanwhile, such as Legacy, which loads without changing the source yet, wins
-      const formatSelectionGeneration = this.formatSelectionGeneration
-      const isCurrent = () => this.isCurrentVideoLoad(loadGeneration, videoId) && player === this.$refs.player &&
-        !this.isLoading && sourceKey === this.playbackSourceKey && this.activeFormat !== 'legacy' &&
-        formatSelectionGeneration === this.formatSelectionGeneration
+      // Picking a downloaded file also replaces the source while the request runs, and a format
+      // the user picks meanwhile, such as Legacy, which loads without changing the source yet, wins
+      const load = this.captureLoad({ player: true, source: true, format: true })
+      const isCurrent = () => load.isCurrent() && !this.isLoading && this.activeFormat !== 'legacy'
       const expired = new Date() > this.streamingDataExpiryDate
       this.visionOsStreamsRefreshPending = true
       try {
@@ -7651,6 +7659,7 @@ export default defineComponent({
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
       const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
+      const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
       this.setPlayerReloadState(this.$refs.player?.getSabrReloadState())
       this.initializeVideoQuality()
       this.keepPlaybackPositionForNextPlayer()
@@ -7659,10 +7668,7 @@ export default defineComponent({
         await this.destroyPlayer()
       }
 
-      if (
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-      ) {
+      if (!load.isCurrent()) {
         return true
       }
 
@@ -7670,10 +7676,7 @@ export default defineComponent({
         ? 'inconclusive'
         : await checkYtDlpPlaybackUrl(playbackUrl)
 
-      if (
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-      ) {
+      if (!load.isCurrent()) {
         return true
       }
 
@@ -7691,10 +7694,7 @@ export default defineComponent({
           playbackEngineSwitchGeneration
         )
       } finally {
-        if (
-          this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
-        ) {
+        if (load.isCurrent()) {
           this.finishYtDlpStreams()
         }
       }
@@ -7987,16 +7987,10 @@ export default defineComponent({
 
         switch (this.activeFormat) {
           case 'dash': {
-            const loadGeneration = this.videoLoadGeneration
-            const videoId = this.videoId
-            const player = this.$refs.player
-            const sourceKey = this.playbackSourceKey
-            const formatSelectionGeneration = this.formatSelectionGeneration
+            const load = this.captureLoad({ player: true, source: true, format: true })
             const legacyFormatsReady = await this.prepareLegacyFormats()
             // A source or format picked meanwhile, such as yt-dlp, a downloaded file or DASH again, replaces the failed one
-            if (!this.isCurrentVideoLoad(loadGeneration, videoId) || this.activeFormat !== 'dash' ||
-              player !== this.$refs.player || sourceKey !== this.playbackSourceKey ||
-              formatSelectionGeneration !== this.formatSelectionGeneration) return
+            if (!load.isCurrent() || this.activeFormat !== 'dash') return
 
             if (legacyFormatsReady) {
               console.error('Unable to play DASH formats. Reverting to legacy formats...')
@@ -8051,6 +8045,7 @@ export default defineComponent({
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
       const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
+      const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
 
       if (this.activePlaybackEngine === 'yt-dlp') {
         const source = this.builtInPlaybackSource
@@ -8074,19 +8069,13 @@ export default defineComponent({
           await this.destroyPlayer()
         }
 
-        if (
-          !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) {
+        if (!load.isCurrent()) {
           return true
         }
 
         this.ytDlpStreamsPending = true
         await this.$nextTick()
-        if (
-          !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) {
+        if (!load.isCurrent()) {
           return true
         }
 
@@ -8133,8 +8122,7 @@ export default defineComponent({
      * @returns {Promise<boolean>} whether the switch handled the error
      */
     switchToYtDlpPlaybackSource: async function (loadGeneration, videoId, playbackEngineSwitchGeneration, reason) {
-      const isCurrentSwitch = () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
-        playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
+      const isCurrentSwitch = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration }).isCurrent
       // The replacement continues as this player is now. Pausing or resuming
       // it meanwhile updates that, see handleVideoPause and handleVideoPlay.
       const ownReloadState = this.sabrReloadState === null && !!this.$refs.player
@@ -8226,6 +8214,7 @@ export default defineComponent({
      */
     applyYtDlpPlaybackSource: async function (loadGeneration, videoId) {
       const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
+      const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
       const liveSourceMissing =
         (this.isLive || this.isPostLiveDvr) &&
         this.manifestSrc === null &&
@@ -8265,16 +8254,11 @@ export default defineComponent({
           playbackEngineSwitchGeneration
         )
 
-        if (playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration) {
+        if (!load.isCurrent()) {
           return
         }
 
-        if (
-          !sourceApplied &&
-          this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          this.playbackEngineFallbackTarget === 'yt-dlp' &&
-          this.ipBlockDetectedInCurrentChain
-        ) {
+        if (!sourceApplied && this.playbackEngineFallbackTarget === 'yt-dlp' && this.ipBlockDetectedInCurrentChain) {
           this.playbackEngineFallbackTarget = null
           const didReload = await this.runIpBlockRecoveryScriptAndReload()
           if (!this.isCurrentVideoLoad(loadGeneration, videoId) || didReload) {
@@ -8284,33 +8268,19 @@ export default defineComponent({
           return
         }
 
-        if (
-          !sourceApplied &&
-          this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration &&
-          this.manifestSrc === null &&
-          this.legacyFormats.length === 0
-        ) {
+        if (!sourceApplied && this.manifestSrc === null && this.legacyFormats.length === 0) {
           this.errorMessage = this.t('This video is unavailable because of missing formats. This can happen due to country unavailability.')
         }
       } catch (error) {
         // The callers don't await this, so nothing else can handle it.
         console.error('Applying the yt-dlp playback source failed', error)
-        if (
-          this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration &&
-          this.manifestSrc === null &&
-          this.legacyFormats.length === 0
-        ) {
+        if (load.isCurrent() && this.manifestSrc === null && this.legacyFormats.length === 0) {
           this.errorMessage = this.t('This video is unavailable because of missing formats. This can happen due to country unavailability.')
         }
       } finally {
         // A stale load has already had its state reset (and may have started its own
         // extraction), so it must not clear the flag of the load that replaced it.
-        if (
-          this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
-        ) {
+        if (load.isCurrent()) {
           if (!sourceApplied && !this.$store.getters.getPlaybackEngineFallback &&
             this.isYtDlpPlaybackRequested()) {
             this.playbackEngineFallbackTarget = 'yt-dlp'
@@ -8366,6 +8336,7 @@ export default defineComponent({
       useAuthentication,
       cachedOnly
     ) {
+      const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
       let source
       const backendSources = [this, this.activePlaybackEngine === 'yt-dlp' ? this.builtInPlaybackSource : null]
       const preferVrHls = backendSources.some(source => source?.vrProjection === 'MESH' ||
@@ -8374,10 +8345,7 @@ export default defineComponent({
       try {
         source = await getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey, useAuthentication, cachedOnly, this.captions.length === 0, preferVrHls, vr180, !this.isIncognitoTab)
       } catch (error) {
-        if (
-          !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) { return null }
+        if (!load.isCurrent()) { return null }
 
         console.error(`yt-dlp could not provide streams for ${videoId}`, error)
         const message = useAuthentication
@@ -8396,11 +8364,7 @@ export default defineComponent({
         return null
       }
 
-      if (
-        source === null ||
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-      ) { return null }
+      if (source === null || !load.isCurrent()) { return null }
 
       return { source, preferVrHls, vr180 }
     },
@@ -8943,23 +8907,23 @@ export default defineComponent({
       this.currentVideoQuality = this.normalizeVideoQuality(newQuality)
     },
 
-    handlePlaybackRateUserSet(newRate) {
-      if (!this.$store.getters.getEnableChannelSettings || !this.$store.getters.getAutoUpdateChannelPlaybackSpeeds || !this.channelId) {
-        return
-      }
-
-      this.saveChannelPlaybackSpeed(newRate)
+    /**
+     * Saves a setting the user changed for the video's channel, when that setting saves automatically.
+     * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+     * @param {unknown} value
+     */
+    handleChannelPreferenceUserSet(type, value) {
+      autoSaveChannelPreference(this.$store, this.channelId, type, value)
     },
 
     /**
      * @param {string} newQuality
      */
     handleVideoQualityUserSet(newQuality) {
-      if (!this.$store.getters.getEnableChannelSettings || !this.$store.getters.getAutoUpdateChannelVideoQualities || !this.channelId) {
-        return
+      const quality = this.normalizeVideoQuality(newQuality)
+      if (quality.length > 0) {
+        this.handleChannelPreferenceUserSet('videoQuality', quality)
       }
-
-      this.saveChannelVideoQuality(newQuality)
     },
 
     /**
@@ -8967,12 +8931,7 @@ export default defineComponent({
      */
     handleSubtitlesStateUserSet(enabled) {
       this.currentSubtitlesState = enabled
-
-      if (!this.$store.getters.getEnableChannelSettings || !this.$store.getters.getAutoUpdateChannelSubtitlesStates || !this.channelId) {
-        return
-      }
-
-      this.saveChannelSubtitlesState(enabled)
+      this.handleChannelPreferenceUserSet('subtitlesState', enabled)
     },
 
     /**
@@ -8987,12 +8946,7 @@ export default defineComponent({
      */
     handleVolumeUserSet(volume) {
       this.currentVolume = volume
-
-      if (!this.$store.getters.getEnableChannelSettings || !this.$store.getters.getAutoUpdateChannelVolumes || !this.channelId) {
-        return
-      }
-
-      this.saveChannelVolume(volume)
+      this.handleChannelPreferenceUserSet('volume', volume)
     },
 
     /**
@@ -9000,20 +8954,6 @@ export default defineComponent({
      */
     updateVolume(volume) {
       this.currentVolume = volume
-    },
-
-    /**
-     * @param {boolean} enabled
-     */
-    saveChannelSubtitlesState(enabled) {
-      saveChannelPreference(this.$store, this.channelId, 'subtitlesState', enabled)
-    },
-
-    /**
-     * @param {number} volume
-     */
-    saveChannelVolume(volume) {
-      saveChannelPreference(this.$store, this.channelId, 'volume', volume)
     },
 
     /**
@@ -9037,20 +8977,6 @@ export default defineComponent({
       return this.normalizeVideoQuality(this.$store.getters.getDefaultQuality)
     },
 
-    saveChannelPlaybackSpeed(rate) {
-      saveChannelPreference(this.$store, this.channelId, 'playbackSpeed', rate)
-    },
-
-    /**
-     * @param {string | number | null | undefined} quality
-     */
-    saveChannelVideoQuality(quality) {
-      const normalizedQuality = this.normalizeVideoQuality(quality)
-      if (normalizedQuality.length > 0) {
-        saveChannelPreference(this.$store, this.channelId, 'videoQuality', normalizedQuality)
-      }
-    },
-
     initializePlaybackRate() {
       if (this.musicMode) {
         this.currentPlaybackRate = 1
@@ -9067,18 +8993,8 @@ export default defineComponent({
         return
       }
 
-      if (this.channelId && this.$store.getters.getEnableChannelSettings) {
-        try {
-          const channelSpeeds = JSON.parse(this.$store.getters.getChannelPlaybackSpeeds || '{}')
-          if (channelSpeeds[this.channelId] !== undefined) {
-            this.currentPlaybackRate = channelSpeeds[this.channelId]
-            return
-          }
-        } catch (e) {
-          console.error('Failed to parse channel playback speeds:', e)
-        }
-      }
-      this.currentPlaybackRate = this.$store.getters.getDefaultPlayback
+      const savedRate = getSavedChannelPreference(this.$store, this.channelId, 'playbackSpeed')
+      this.currentPlaybackRate = savedRate === undefined ? this.$store.getters.getDefaultPlayback : savedRate
     },
 
     initializeVideoQuality() {
@@ -9087,20 +9003,11 @@ export default defineComponent({
         return
       }
 
-      let quality = this.getDefaultVideoQuality()
-      if (this.channelId && this.$store.getters.getEnableChannelSettings) {
-        try {
-          const channelQualities = JSON.parse(this.$store.getters.getChannelVideoQualities || '{}')
-          if (channelQualities[this.channelId] !== undefined) {
-            quality = this.normalizeVideoQuality(channelQualities[this.channelId])
-          }
-        } catch (e) {
-          console.error('Failed to parse channel video qualities:', e)
-        }
-      }
-
+      const savedQuality = getSavedChannelPreference(this.$store, this.channelId, 'videoQuality')
       // The player lowers it on metered networks, and raises it again when the network changes
-      this.currentVideoQuality = quality
+      this.currentVideoQuality = savedQuality === undefined
+        ? this.getDefaultVideoQuality()
+        : this.normalizeVideoQuality(savedQuality)
     },
 
     destroyPlayer: async function(player = this.$refs.player, options = undefined) {

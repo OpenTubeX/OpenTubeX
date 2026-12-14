@@ -253,7 +253,7 @@ test.describe('desktop quick playback speed bar', () => {
         await setWindowSize(app, page, { width: 1350, height: 900 })
       } else if (change === 'save label') {
         await expect(bar.locator('.ft-quick-playback-rate-save')).toHaveAttribute('data-remove', 'false')
-        await view.evaluate(view => view.saveChannelPlaybackSpeed(view.currentPlaybackRate))
+        await view.evaluate(view => view.saveChannelPreferenceManually('playbackSpeed'))
         await expect(bar.locator('.ft-quick-playback-rate-save')).toHaveAttribute('data-remove', 'true')
       } else {
         await page.evaluate(async ({ change, presets }) => {

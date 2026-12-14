@@ -58,6 +58,39 @@ export function parseChannelPreferences(value, settingKey) {
 }
 
 /**
+ * @param {string} key a setting key, such as `channelPlaybackSpeeds`
+ * @returns {string} the name of the store getter that reads it
+ */
+const getterName = key => `get${key[0].toUpperCase()}${key.slice(1)}`
+
+/**
+ * The value saved for a channel, while channel settings are enabled.
+ * @param {import('vuex').Store} store
+ * @param {string} channelKey see `CHANNEL_PREFERENCE_TYPES`
+ * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @returns {unknown} `undefined` without a saved value
+ */
+export function getSavedChannelPreference(store, channelKey, type) {
+  if (!store.getters.getEnableChannelSettings || !channelKey) return undefined
+  const { valuesKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
+  return parseChannelPreferences(store.getters[getterName(valuesKey)], valuesKey)[channelKey]
+}
+
+/**
+ * Saves a setting the user changed for a channel, when that setting saves automatically.
+ * @param {import('vuex').Store} store
+ * @param {string} channelKey see `CHANNEL_PREFERENCE_TYPES`
+ * @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type
+ * @param {unknown} value
+ */
+export function autoSaveChannelPreference(store, channelKey, type, value) {
+  const { autoUpdateKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
+  if (store.getters.getEnableChannelSettings && store.getters[getterName(autoUpdateKey)]) {
+    saveChannelPreference(store, channelKey, type, value)
+  }
+}
+
+/**
  * The key that remembers the settings of a channel on another platform. Its
  * ID comes from the channel's address, which is all that media pages know
  * about their creator without another request.

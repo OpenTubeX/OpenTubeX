@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
+import { captureLoad } from '../helpers/watch-capture-load.mjs'
 
 const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')
 const loaderCode = code.slice(code.indexOf('async function loadYtDlpPlaybackSource('))
@@ -194,6 +195,7 @@ test('a rejected supplied panorama retries the built-in VR client', async () => 
   const watch = {
     vrProjection: 'MESH',
     playbackEngineSwitchGeneration: 1,
+    captureLoad,
     isCurrentVideoLoad: () => true,
     isYtDlpPlaybackRequested: () => false,
     updateTitle: () => {},
@@ -223,6 +225,7 @@ test('built-in VR180 playback keeps the mesh streams instead of the flat panoram
   const watch = {
     vrProjection: 'MESH',
     playbackEngineSwitchGeneration: 1,
+    captureLoad,
     isCurrentVideoLoad: () => true,
     isYtDlpPlaybackRequested: () => false,
     updateTitle: () => {},
@@ -247,6 +250,7 @@ test('yt-dlp replaces built-in VR180 playback with its flat view', async () => {
     captions: [],
     videoStoryboardSrc: '',
     hasResolvedVideoTitle: true,
+    captureLoad,
     isCurrentVideoLoad: () => true,
     alignActiveFormatWithAvailableSources: () => {},
   }
@@ -271,6 +275,7 @@ test('yt-dlp replaces an unidentified mesh video with the flat HLS view it found
     captions: [],
     videoStoryboardSrc: '',
     hasResolvedVideoTitle: true,
+    captureLoad,
     isCurrentVideoLoad: () => true,
     alignActiveFormatWithAvailableSources: () => {},
   }
@@ -300,6 +305,7 @@ test('Invidious VR180 playback keeps the mesh streams instead of the flat panora
     playbackEngineSwitchGeneration: 1,
     proxyVideos: false,
     currentInvidiousInstanceUrl: 'https://invidious.test',
+    captureLoad,
     isCurrentVideoLoad: () => true,
     isYtDlpPlaybackRequested: () => false,
   }
@@ -333,6 +339,7 @@ for (const savedPanorama of [false, true]) {
       captions: [],
       videoStoryboardSrc: '',
       hasResolvedVideoTitle: true,
+      captureLoad,
       isCurrentVideoLoad: () => true,
       alignActiveFormatWithAvailableSources: () => {},
     }
@@ -360,6 +367,7 @@ for (const savedPanorama of [false, true]) {
         captions: [],
         videoStoryboardSrc: '',
         hasResolvedVideoTitle: true,
+        captureLoad,
         isCurrentVideoLoad: () => true,
         alignActiveFormatWithAvailableSources: () => {},
       }
@@ -447,6 +455,7 @@ for (const backend of ['Local', 'Invidious']) {
         vrProjection: 'MESH',
         playbackEngineSwitchGeneration: 1,
         proxyVideos: false,
+        captureLoad,
         isCurrentVideoLoad: () => current,
         isYtDlpPlaybackRequested: () => false,
         updateTitle: () => {},
