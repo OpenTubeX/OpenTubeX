@@ -15,8 +15,13 @@ package_version="${pins[*]} $(shasum -a 256 "$webkit_patch" | cut -d' ' -f1)"
 
 if [[ ! -d "$runtime" || "$(cat "$runtime_stamp" 2>/dev/null || true)" != "$release_tag" ]]; then
   archive="Python-${release_tag%-*}-iOS-support.${release_tag#*-}.tar.gz"
-  gh release download "$release_tag" --repo beeware/Python-Apple-support \
-    --pattern "$archive" --dir "$scratch"
+  # CI runners sometimes fail to connect to api.github.com for a moment.
+  for attempt in 1 2 3; do
+    gh release download "$release_tag" --repo beeware/Python-Apple-support \
+      --pattern "$archive" --dir "$scratch" --clobber && break
+    (( attempt < 3 )) || exit 1
+    sleep $(( attempt * 10 ))
+  done
   tar -xzf "$scratch/$archive" -C "$scratch"
   rm -rf "$runtime"
   mv "$scratch/Python.xcframework" "$runtime"
