@@ -270,6 +270,7 @@ import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useSortMenu } from '../../../composables/useSortMenu'
 import { mergeRememberedOrder, moveItemToRenderedOrder } from '../../../../orderedItems'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
+import { defineSearchFields, filterBySearch } from '../../../helpers/localSearch'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import {
   addLoadedRssFeed,
@@ -336,7 +337,9 @@ function feedName(feed) {
 // #region searching and sorting
 
 const query = ref('')
-const normalizedQuery = computed(() => query.value.trim().toLocaleLowerCase())
+const normalizedQuery = computed(() => query.value.trim())
+// Untitled feeds show their address, which only matches a query it contains
+const FEED_SEARCH_FIELDS = defineSearchFields(['title'], { identifiers: ['url'] })
 // A search stays removable however few feeds it leaves
 const showListControls = computed(() => feeds.value.length > 1 || query.value !== '')
 
@@ -394,10 +397,7 @@ const sortedFeeds = computed(() => {
 
 /** The feeds that match the search, in the chosen order */
 const shownFeeds = computed(() => {
-  const search = normalizedQuery.value
-  if (search === '') return sortedFeeds.value
-  return sortedFeeds.value.filter(feed =>
-    feedName(feed).toLocaleLowerCase().includes(search) || feed.url.toLocaleLowerCase().includes(search))
+  return filterBySearch(sortedFeeds.value, query.value, FEED_SEARCH_FIELDS, { locale: locale.value })
 })
 
 // Rows that show right away when the manager opens, before the list measures which are near

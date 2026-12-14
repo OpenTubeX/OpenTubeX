@@ -7,9 +7,25 @@ import { datastoreHandlers, playlistStore, repositoryRoot } from '../../tests/he
 
 const roots = [process.argv[2], process.argv[3]].map(root => path.resolve(root ?? repositoryRoot))
 const output = process.argv[4]
-const searchModules = new Map(await Promise.all(roots.map(async root => [
-  root, await import(pathToFileURL(path.join(root, 'src/renderer/helpers/historySearch.js'))),
-])))
+/**
+ * The history search of `root`. Checkouts from before the shared library search
+ * have it in `historySearch.js`.
+ * @param {string} root
+ * @returns {Promise<(entries: object[], query: string) => object[]>}
+ */
+async function loadHistorySearch(root) {
+  const helpers = path.join(root, 'src/renderer/helpers')
+  try {
+    const { filterBySearch, VIDEO_SEARCH_FIELDS } = await import(pathToFileURL(path.join(helpers, 'localSearch.js')))
+    return (entries, query) => filterBySearch(entries, query, VIDEO_SEARCH_FIELDS)
+  } catch (error) {
+    if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    const { filterVideosWithQuery } = await import(pathToFileURL(path.join(helpers, 'historySearch.js')))
+    return (entries, query) => filterVideosWithQuery(entries, query)
+  }
+}
+
+const historySearches = new Map(await Promise.all(roots.map(async root => [root, await loadHistorySearch(root)])))
 const size = 20000
 const videos = Array.from({ length: size }, (_, index) => ({
   videoId: `video-${index}`,
@@ -135,7 +151,7 @@ results.push(await measure('Bulk history update (1,000 of 20,000 entries)', asyn
   assert.equal(await handlers.db.history.countAsync({}), size)
 }))
 results.push(await measure('Fuzzy history search (20,000 entries)', () => historyVideos,
-  (entries, root) => searchModules.get(root).filterVideosWithQuery(entries, 'troubleshootnig'), (_fixture, matches) => {
+  (entries, root) => historySearches.get(root)(entries, 'troubleshootnig'), (_fixture, matches) => {
     assert.equal(matches.length, size)
   }))
 

@@ -672,6 +672,7 @@ import { useCapacitorTabActions } from './useCapacitorTabActions'
 import { useHoldAction } from './useHoldAction'
 import { getTabGridReorder } from './tabGridReorder'
 import { trapTabKey } from '../../helpers/focusTrap'
+import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { multipleTabsActionConfirmationKey } from '../../tabs/multipleTabsActionConfirmation'
 
@@ -734,15 +735,14 @@ if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
 }
 const tabs = computed(() => store.getters.getTabs)
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
-const normalizedSearchQuery = computed(() => searchQuery.value.trim().toLocaleLowerCase(locale.value))
-const visibleTabs = computed(() => {
-  const needle = normalizedSearchQuery.value
-  if (needle.length === 0) return tabs.value
-  return tabs.value.filter(tab => [tabTitle(tab), tab.route.fullPath]
-    .join(' ')
-    .toLocaleLowerCase(locale.value)
-    .includes(needle))
-})
+const normalizedSearchQuery = computed(() => searchQuery.value.trim())
+// Titles match with typos, while addresses match a query they contain. Untitled
+// tabs show their address as their title, which is no title.
+const TAB_SEARCH_FIELDS = defineSearchFields([tab => {
+  const title = tabTitle(tab)
+  return title === tab.route.fullPath ? null : title
+}], { identifiers: [tab => tab.route.fullPath] })
+const visibleTabs = computed(() => filterBySearch(tabs.value, searchQuery.value, TAB_SEARCH_FIELDS, { locale: locale.value }))
 const closedTabs = computed(() => store.getters.getClosedTabs)
 const activeTabId = computed(() => store.getters.getActiveTabId)
 // The keyboard reaches the tabs through the active one, or the first result when a search hides it.

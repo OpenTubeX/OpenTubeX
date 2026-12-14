@@ -701,6 +701,7 @@ import { TAB_GROUP_ICONS, normalizeTabGroupIcon } from '../../../tabGroupIcons'
 import { getTabAccentColor } from '../../constants/tabColors'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../helpers/localSearch'
 import { formatDeviceSessionLabel, getSyncTabRoute, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
 import { showToast } from '../../helpers/utils'
@@ -808,6 +809,18 @@ const windowSelectValues = computed(() => [
   ...moveTargets.value.map(target => String(target.windowId))
 ])
 const normalizedQuery = computed(() => query.value.trim().toLocaleLowerCase(locale.value))
+// Titles match with typos, while addresses and route details match a query they
+// contain. Untitled tabs have their address as their title, which is no title.
+const TAB_SEARCH_FIELDS = defineSearchFields([tab => tab.title === tab.route?.fullPath ? null : tab.title], {
+  identifiers: [
+    'url',
+    tab => tab.route?.fullPath,
+    tab => JSON.stringify(tab.route?.params),
+    tab => JSON.stringify(tab.route?.query)
+  ]
+})
+const tabSearch = computed(() => createLocalSearch(query.value, { locale: locale.value }))
+
 const visibleTabs = computed(() => tabs.value.filter(matchesSearch))
 const visibleClosedTabs = computed(() => closedTabs.value.filter(matchesSearch))
 const otherDeviceSessions = computed(() => store.getters.getSyncServerOtherDeviceSessions)
@@ -908,13 +921,8 @@ watch([normalizedQuery, groups, tabs, closedTabs, otherDeviceSessions], async ([
 })
 
 function matchesSearch(tab) {
-  const needle = normalizedQuery.value
-  if (needle.length === 0) return true
-  const haystack = [tab.title, tab.url, tab.route?.fullPath, JSON.stringify(tab.route?.params), JSON.stringify(tab.route?.query)]
-    .filter(Boolean)
-    .join(' ')
-    .toLocaleLowerCase(locale.value)
-  return haystack.includes(needle)
+  const search = tabSearch.value
+  return search === null || matchesLocalSearch(search, tab, TAB_SEARCH_FIELDS)
 }
 
 function usableTabAvatarUrl(tab) {

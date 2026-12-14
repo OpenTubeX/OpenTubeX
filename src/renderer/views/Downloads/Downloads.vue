@@ -280,7 +280,7 @@ import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 // ones mount as they come near the viewport.
 const FIRST_SCREEN_ROWS = 20
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const router = useRouter()
 const pendingRemoval = ref(null)
 const showUrlPrompt = ref(false)
@@ -333,7 +333,8 @@ const visibleCompletedDownloads = computed(() => filterCompletedDownloads(comple
   query: downloadQuery.value,
   format: formatFilter.value,
   period: dateFilter.value,
-  sort: sortOrder.value
+  sort: sortOrder.value,
+  locale: locale.value
 }))
 const visibleFinishedDownloads = computed(() => [...visibleCompletedDownloads.value, ...otherFinishedDownloads.value])
 watch(() => completedDownloads.value.length, count => {

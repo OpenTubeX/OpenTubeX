@@ -44,7 +44,8 @@ test.describe('large subscribed channel picker', { tag: '@scale' }, () => {
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect(options).toHaveCount(100)
 
-    await search.fill('Channel 9')
+    // A quoted phrase only matches as typed: Channel 900 to 937
+    await search.fill('"Channel 9"')
     await expect(options).toHaveCount(38)
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })

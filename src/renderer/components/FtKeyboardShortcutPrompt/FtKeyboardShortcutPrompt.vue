@@ -151,7 +151,7 @@ import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettin
 import store from '../../store/index'
 import { useI18n } from 'vue-i18n'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { normalizeSearchText } from '../../helpers/textSearch'
+import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../helpers/localSearch'
 import FtInput from '../FtInput/FtInput.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
@@ -367,10 +367,12 @@ const shortcutColumns = computed(() => [
     }
   ]
 ])
+// Labels match with typos, while key names only match as typed
+const SHORTCUT_SEARCH_FIELDS = defineSearchFields(['sectionTitle', 'label'], { exact: ['keys'] })
+
 const filteredShortcutColumns = computed(() => {
-  const normalize = text => normalizeSearchText(text, locale.value)
-  const query = normalize(searchQuery.value)
-  if (!query) {
+  const search = createLocalSearch(searchQuery.value, { locale: locale.value })
+  if (search === null) {
     return shortcutColumns.value
       .map(column => column.filter(section => section.shortcutDictionary.length > 0))
       .filter(column => column.length > 0)
@@ -378,12 +380,13 @@ const filteredShortcutColumns = computed(() => {
 
   return shortcutColumns.value.map(column => column.map(section => ({
     ...section,
-    shortcutDictionary: section.shortcutDictionary.filter(shortcut =>
-      [section.title, shortcut.label, ...shortcut.bindings.flatMap(binding => binding.shortcut
+    shortcutDictionary: section.shortcutDictionary.filter(shortcut => matchesLocalSearch(search, {
+      sectionTitle: section.title,
+      label: shortcut.label,
+      keys: shortcut.bindings.flatMap(binding => binding.shortcut
         ? [binding.shortcut, getLocalizedShortcut(binding.shortcut)]
-        : [t('KeyboardShortcutPrompt.Unassigned')])]
-        .some(text => normalize(text).includes(query))
-    )
+        : [t('KeyboardShortcutPrompt.Unassigned')])
+    }, SHORTCUT_SEARCH_FIELDS))
   })).filter(section => section.shortcutDictionary.length > 0))
     .filter(column => column.length > 0)
 })

@@ -300,6 +300,7 @@ import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { onLastUploadChange } from '../../helpers/channelIndex'
+import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
 import {
   followChannelByUrl,
   getFollowedChannels,
@@ -720,11 +721,7 @@ const channelList = computed(() => {
     return entries
   }
 
-  const escapedQuery = query.value.replaceAll(/[$()*+.?[\\\]^{|}]/g, '\\$&')
-  const re = new RegExp(escapedQuery, 'i')
-  return entries.filter(entry => {
-    return re.test(entry.name) || (entry.handle !== null && re.test(entry.handle))
-  })
+  return filterBySearch(entries, query.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value })
 })
 
 const formattedCount = computed(() => new Intl.NumberFormat([locale.value, 'en']).format(channelList.value.length))

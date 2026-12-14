@@ -302,30 +302,6 @@ export function compareChannelIndexSearchResults(first, second) {
 }
 
 /**
- * The words and quoted phrases of a search, normalized like the text they match.
- * @param {string} query
- * @param {(text: string) => string} normalize
- * @returns {string[]}
- */
-export function channelIndexSearchTerms(query, normalize) {
-  const terms = []
-  for (const match of query.matchAll(/"([^"]*)"|(\S+)/g)) {
-    const term = normalize(match[1] ?? match[2])
-    if (term !== '') terms.push(term)
-  }
-  return terms
-}
-
-/**
- * Whether `text` contains every term.
- * @param {string[]} terms see `channelIndexSearchTerms`
- * @param {string} text normalized like the terms
- */
-export function matchesChannelIndexSearch(terms, text) {
-  return terms.length > 0 && terms.every(term => text.includes(term))
-}
-
-/**
  * Whether a channel's saved video tabs hold every video, so that videos only
  * its playlists list are unlisted
  * @param {Record<string, any> | null | undefined} channel its saved details

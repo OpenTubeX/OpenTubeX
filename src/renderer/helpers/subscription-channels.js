@@ -4,14 +4,6 @@ const CHANNEL_SETTING_KEYS = ['feedTypes', 'notificationFeedTypes', 'dailyVideoL
 const BOOLEAN_CHANNEL_SETTING_KEYS = ['showMembersOnly', 'showRefreshErrors', 'trackRemovedVideos']
 
 /**
- * @param {{ id: string, name?: string, handle?: string | null }} channel
- * @param {string} query lowercase
- */
-export function matchesChannelQuery({ id, name, handle }, query) {
-  return !!name?.toLowerCase().includes(query) || id.toLowerCase().includes(query) || !!handle?.toLowerCase().includes(query)
-}
-
-/**
  * @param {(key: string) => string} t
  */
 export function getSubscriptionFeedTypeOptions(t) {
