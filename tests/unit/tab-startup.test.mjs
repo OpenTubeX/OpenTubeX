@@ -630,6 +630,21 @@ test('a claimed synced session holds the window\'s pending save of its current t
   assert.equal(saves.mock.callCount(), 0)
   await manager.replaceFromSyncData({ ...session(1), sessionId: 'remote' })
   assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.url), ['app://bundle/index.html#/history'])
+  manager.releaseSyncSessionClaim()
+  assert.equal(manager.sessionId, 'remote')
+})
+
+test('a window whose synced replacement never ran gets its own session back, or a new one if it was taken', async t => {
+  const manager = createManager(t, 'local')
+  manager.claimSyncSession('remote')
+  manager.releaseSyncSessionClaim()
+  assert.equal(manager.sessionId, 'local')
+
+  manager.claimSyncSession('remote')
+  createManager(t, 'local', 2)
+  manager.releaseSyncSessionClaim()
+  assert.notEqual(manager.sessionId, 'local')
+  assert.notEqual(manager.sessionId, 'remote')
 })
 
 for (const initialization of ['creation', 'restore', 'sync replacement']) {
