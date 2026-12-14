@@ -469,6 +469,61 @@ test('keyboard moves watch playlist videos to the top and bottom', async ({ app,
   await watch.dispose()
 })
 
+test('quick watch playlist moves keep their order while earlier ones save, and a failed one is undone', async ({ app, page }) => {
+  const watch = await openPlaylist(app, page)
+  const titles = page.locator('.watchVideoPlaylist .playlistItem .h3Title')
+  const moveToTop = async title => {
+    await page.locator('.watchVideoPlaylist .playlistItem')
+      .filter({ has: page.getByText(title, { exact: true }) })
+      .getByRole('button', { name: 'Drag or use the arrow keys to reorder' })
+      .focus()
+    await page.keyboard.press('Home')
+  }
+  const savedOrder = () => page.evaluate(() => window.$store.getters.getPlaylist('layout-playlist').videos.slice(0, 3).map(video => video.title))
+  // Hold each save until the test releases it, as a slow disk would, and let the test fail saves
+  await page.evaluate(() => {
+    const actions = window.$store._actions.reorderPlaylistVideos
+    const save = actions[0]
+    window.heldReorders = []
+    window.holdReorders = true
+    window.releaseReorder = () => window.heldReorders.shift()?.()
+    actions[0] = async payload => {
+      if (window.holdReorders) await new Promise(resolve => window.heldReorders.push(resolve))
+      return window.failReorder ? false : save(payload)
+    }
+  })
+
+  await moveToTop('Playlist video 3')
+  await expect(titles.first()).toHaveText('Playlist video 3')
+  await moveToTop('Playlist video 5')
+  await expect(titles.first()).toHaveText('Playlist video 5')
+  // A video removed meanwhile goes away right away, so it can't play next
+  const removedRow = page.locator('.watchVideoPlaylist .playlistItem').filter({ has: page.getByRole('heading', { name: 'Playlist video 4', exact: true }) })
+  await removedRow.locator('.playlistItemMenu button').click()
+  await page.getByRole('menuitem', { name: /^Remove from playlist$/i }).click()
+  await expect(removedRow).toHaveCount(0)
+  await expect(titles.first()).toHaveText('Playlist video 5')
+  // Saving the first move must not show its order over the second one, which a next move would build on.
+  await page.evaluate(() => window.releaseReorder())
+  await expect.poll(savedOrder).toEqual(['Playlist video 3', 'Playlist video 1', 'Playlist video 2'])
+  await expect(titles.first()).toHaveText('Playlist video 5')
+  await moveToTop('Playlist video 7')
+  await expect(titles.nth(1)).toHaveText('Playlist video 5')
+  await page.evaluate(() => {
+    window.holdReorders = false
+    while (window.heldReorders.length > 0) window.releaseReorder()
+  })
+  await expect.poll(savedOrder).toEqual(['Playlist video 7', 'Playlist video 5', 'Playlist video 3'])
+  await expect(titles.nth(2)).toHaveText('Playlist video 3')
+
+  await page.evaluate(() => { window.failReorder = true })
+  await moveToTop('Playlist video 9')
+  await expect(page.locator('.toast').filter({ hasText: 'There was an issue with updating this playlist.' })).toBeVisible()
+  await expect(titles.first()).toHaveText('Playlist video 7')
+  expect(await savedOrder()).toEqual(['Playlist video 7', 'Playlist video 5', 'Playlist video 3'])
+  await watch.dispose()
+})
+
 test('scrolls the watch playlist while a dragged video nears its edge', { tag: '@scale' }, async ({ app, page, uiScale }) => {
   // Keep the playlist beside the video at every UI scale, so the page itself does not scroll.
   if (uiScale !== 100) await setWindowSize(app, page, { width: Math.round(1600 * uiScale / 100), height: Math.round(900 * uiScale / 100) })

@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import * as playlistPreferences from '../../src/renderer/helpers/playlist-preferences-sync.js'
+import { applyEntryOrder } from '../../src/orderedItems.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
@@ -24,7 +25,7 @@ async function fixture(records, { settingsDelay = false, settingsError = null, s
   const db = { playlists: memoryDatastore('playlists') }
   await db.playlists.insertAsync(records)
   const DBPlaylistHandlers = vm.runInNewContext(
-    handlers.slice(handlers.indexOf('class Playlists {'), handlers.indexOf('class SearchHistory {')) + '\nPlaylists', { db }
+    handlers.slice(handlers.indexOf('class Playlists {'), handlers.indexOf('class SearchHistory {')) + '\nPlaylists', { db, applyEntryOrder }
   )
   const errors = []
   // Observe detached writes too, so the test reports their errors as assertions.

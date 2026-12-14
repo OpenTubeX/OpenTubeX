@@ -263,9 +263,9 @@
               :initial-visible-state="Math.abs(index - currentVideoIndexZeroBased) < 4 || (progressBarTargetIndex >= 0 && Math.abs(index - progressBarTargetIndex) < 4)"
               @move-video-up="moveVideoUp"
               @move-video-down="moveVideoDown"
-              @move-video-to-the-top="(videoId, playlistItemId) => moveVideo(videoId, playlistItemId, () => 0)"
-              @move-video-to-the-bottom="(videoId, playlistItemId) => moveVideo(videoId, playlistItemId, (index, lastIndex) => lastIndex)"
-              @remove-from-playlist="removeVideoFromPlaylist"
+              @move-video-to-the-top="moveVideoToTheTop"
+              @move-video-to-the-bottom="moveVideoToTheBottom"
+              @remove-from-playlist="removeVideo"
               @pause-player="pausePlayer"
             />
           </component>
@@ -316,7 +316,7 @@ import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { usesInvidiousApi } from '../../../apiBackends'
 
-import { getInvidiousApiErrorMessage, showInvidiousFallbackToast, extractNumberFromString, getVideoThumbnailUrl, showApiErrorToast, showToast } from '../../helpers/utils'
+import { getInvidiousApiErrorMessage, showInvidiousFallbackToast, extractNumberFromString, showApiErrorToast, showToast } from '../../helpers/utils'
 import {
   getLocalCachedFeedContinuation,
   getLocalPlaylist,
@@ -332,7 +332,8 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
-import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
+import { useGridReorder } from '../../composables/useGridReorder'
+import { removeWatchedVideos, usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 import { isRendered } from '../../helpers/rendered'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 
@@ -447,8 +448,6 @@ const backendFallback = computed(() => store.getters.getBackendFallback)
 
 /** @type {import('vue').ComputedRef<string>} */
 const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)
-
-const thumbnailPreference = computed(() => store.getters.getThumbnailPreference)
 
 const isUserPlaylist = computed(() => props.playlistType === 'user')
 
@@ -655,13 +654,26 @@ const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useG
   itemSelector: '[data-playlist-drag-item]',
   handleSelector: '.videoIndexArea',
   getId: item => item.dataset.playlistItemId,
-  commit: (playlistItemId, order) => {
-    const video = playlistItems.value.find(item => item.playlistItemId === playlistItemId)
-    if (video) moveVideo(video.videoId, playlistItemId, () => droppedIndex(playlistItems.value.map(item => item.playlistItemId), playlistItemId, order))
-  }
+  commit: (playlistItemId, order) => moveDroppedVideo(playlistItemId, order)
 })
 
 const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
+
+const {
+  withPendingOrder,
+  moveVideoUp,
+  moveVideoDown,
+  moveVideoToTheTop,
+  moveVideoToTheBottom,
+  moveDroppedVideo,
+  removeVideo,
+} = usePlaylistItemEditing({
+  playlistId: () => props.playlistId,
+  items: playlistItems,
+  // Reversing only changes the order shown
+  toSavedOrder: items => reversePlaylist.value ? items.toReversed() : items,
+  reload: showSavedUserPlaylist,
+})
 
 const previewStyle = computed(() => ({
   left: `${previewPositionPixels.value}px`,
@@ -698,14 +710,16 @@ watch(userPlaylistsReady, () => {
   getPlaylistInfoWithDelay()
 })
 
-watch([selectedUserPlaylistVideoCount, selectedUserPlaylistLastUpdatedAt], () => {
+watch([selectedUserPlaylistVideoCount, selectedUserPlaylistLastUpdatedAt], showSavedUserPlaylist)
+
+function showSavedUserPlaylist() {
   // The playlist was deleted, or the profile changed to one without it
   if (selectedUserPlaylist.value == null) return
   // Re-fetch from local store when current user playlist updated
   parseUserPlaylist(selectedUserPlaylist.value)
   // A new order when videos were added or removed, also when as many were added as removed
   if (shuffleEnabled.value && !haveSamePlaylistItems(randomizedPlaylistItems.value, playlistItems.value)) shufflePlaylistItems()
-})
+}
 
 /**
  * @param {object[]} first
@@ -1003,120 +1017,10 @@ function applyReversePlaylistState(items) {
   return reversePlaylist.value ? items.toReversed() : items
 }
 
-/**
- * @param {any[]} items
- */
-async function persistPlaylistOrder(items) {
-  const selectedPlaylist = selectedUserPlaylist.value
-  if (selectedPlaylist == null) { return }
-
-  const videos = reversePlaylist.value ? items.toReversed() : items
-  try {
-    // Apply the order to the saved entries, so videos another window added
-    // or removed in the meantime stay that way.
-    const saved = await store.dispatch('reorderPlaylistVideos', {
-      _id: selectedPlaylist._id,
-      playlistItemIds: videos.map(video => video.playlistItemId),
-    })
-    if (!saved) throw new Error('Could not update playlist')
-  } catch (error) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    console.error(error)
-  }
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- * @param {(index: number, lastIndex: number) => number} getTargetIndex
- */
-function moveVideo(videoId, playlistItemId, getTargetIndex) {
-  const items = playlistItems.value.slice()
-  const index = items.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-  const targetIndex = getTargetIndex(index, items.length - 1)
-
-  if (index === -1 || targetIndex === index || targetIndex < 0 || targetIndex >= items.length) { return }
-
-  items.splice(targetIndex, 0, ...items.splice(index, 1))
-  playlistItems.value = items
-  persistPlaylistOrder(items)
-}
-
-function moveVideoUp(videoId, playlistItemId) {
-  moveVideo(videoId, playlistItemId, index => index - 1)
-}
-
-function moveVideoDown(videoId, playlistItemId) {
-  moveVideo(videoId, playlistItemId, index => index + 1)
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-async function removeVideoFromPlaylist(videoId, playlistItemId) {
-  try {
-    await store.dispatch('removeVideo', {
-      _id: props.playlistId,
-      videoId,
-      playlistItemId,
-    })
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast.Video has been removed'),
-      image: getVideoThumbnailUrl(videoId, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference.value),
-      icon: ['fas', 'trash'],
-    })
-  } catch (error) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast.There was a problem with removing this video'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    console.error(error)
-  }
-}
-
 /** @param {'delete' | 'cancel' | null} option */
-async function handleRemoveWatchedVideosPromptAnswer(option) {
+function handleRemoveWatchedVideosPromptAnswer(option) {
   showRemoveWatchedVideosPrompt.value = false
-  if (option !== 'delete' || selectedUserPlaylist.value == null) { return }
-
-  const historyCacheById = store.getters.getHistoryCacheById
-  const watchedVideos = selectedUserPlaylist.value.videos
-    .filter((video) => isHistoryEntryWatched(historyCacheById[video.videoId]))
-  const playlistItemIds = watchedVideos.map((video) => video.playlistItemId)
-
-  if (playlistItemIds.length === 0) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["There were no videos to remove."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    return
-  }
-
-  try {
-    await store.dispatch('removeVideos', {
-      _id: props.playlistId,
-      playlistItemIds,
-      videoIds: watchedVideos.map((video) => video.videoId),
-    })
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast.{videoCount} video(s) have been removed', {
-        videoCount: playlistItemIds.length
-      }, playlistItemIds.length),
-      icon: ['fas', 'trash'],
-    })
-  } catch (error) {
-    showToast({
-      message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-    console.error(error)
-  }
+  if (option === 'delete' && selectedUserPlaylist.value != null) removeWatchedVideos(selectedUserPlaylist.value)
 }
 
 /**
@@ -1560,7 +1464,8 @@ function parseUserPlaylist(playlist) {
     prevVideoBeforeDeletion.value = targetVideoIndex >= 0 ? playlistItems.value[targetVideoIndex] : null
   }
 
-  playlistItems.value = sortPlaylistItemsForDisplay(playlist.videos, appliedSortOrder.value)
+  // Without undoing moves that are still being saved
+  playlistItems.value = sortPlaylistItemsForDisplay(withPendingOrder(playlist._id, playlist.videos), appliedSortOrder.value)
 
   isLoading.value = false
 }

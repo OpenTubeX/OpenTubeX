@@ -1,5 +1,6 @@
 import { uid } from '@seald-io/nedb/lib/customUtils.js'
 import { playlistRepairPatch } from '../../playlistRepair'
+import { applyEntryOrder } from '../../orderedItems'
 import * as db from '../index'
 import { isValidSeparateProfileId } from '../profileDatastoreNames.js'
 import { SCOPED_SEEN_MARK_SETTINGS, seenMarksSettingId } from '../../subscriptionSeenMarkSettings.js'
@@ -1580,15 +1581,11 @@ class Playlists {
    * @returns {Promise<object[] | null>} the saved videos, or null when the playlist is gone
    */
   static async reorderVideos(_id, lastUpdatedAt, playlistItemIds) {
-    const order = new Map(playlistItemIds.map((id, index) => [id, index]))
     // Retry if another window changes the playlist between reading and saving it.
     for (let attempt = 0; attempt < 5; attempt++) {
       const playlist = await this.db.playlists.findOneAsync({ _id })
       if (!playlist) return null
-      const moved = playlist.videos.filter(video => order.has(video.playlistItemId))
-        .sort((a, b) => order.get(a.playlistItemId) - order.get(b.playlistItemId))
-      let next = 0
-      const videos = playlist.videos.map(video => order.has(video.playlistItemId) ? moved[next++] : video)
+      const videos = applyEntryOrder(playlist.videos, playlistItemIds)
       const { numAffected } = await this.db.playlists.updateAsync(
         { _id, $where() { return Playlists._sameVideoEntries(this.videos, playlist.videos) } },
         { $set: { videos, lastUpdatedAt } }

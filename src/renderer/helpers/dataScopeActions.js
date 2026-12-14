@@ -27,6 +27,41 @@ export function scopedActions(actions) {
   }]))
 }
 
+/** @type {Set<() => void>} */
+const flushes = new Set()
+
+/**
+ * Makes profile switches wait for `work`, such as writes queued behind others,
+ * whose later requests must reach the data scope active now.
+ * @param {Promise<unknown>} work
+ */
+export function holdDataScope(work) {
+  running.add(work)
+  work.finally(() => running.delete(work)).catch(() => {})
+}
+
+/**
+ * Runs `flush` before each profile switch, to start writes that would otherwise
+ * wait until after it, such as removals that can still be undone. The writes it
+ * starts with wrapped actions or `holdDataScope` finish before the switch.
+ * @param {() => void} flush
+ * @returns {() => void} unregisters it
+ */
+export function flushBeforeDataScopeSwitch(flush) {
+  flushes.add(flush)
+  return () => { flushes.delete(flush) }
+}
+
+function runFlushes() {
+  for (const flush of flushes) {
+    try {
+      flush()
+    } catch (error) {
+      console.error(error)
+    }
+  }
+}
+
 /**
  * Resolves once no wrapped action runs, including ones started meanwhile.
  * @template T
@@ -34,6 +69,7 @@ export function scopedActions(actions) {
  * @returns {Promise<T | undefined>}
  */
 export async function settleScopedActions(then) {
-  while (running.size > 0) await Promise.allSettled([...running])
+  // Writes the flushes start, also ones made while earlier writes finish, come first.
+  for (runFlushes(); running.size > 0; runFlushes()) await Promise.allSettled([...running])
   return then?.()
 }

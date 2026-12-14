@@ -59,3 +59,21 @@ export function moveItemToRenderedOrder(items, getId, id, order) {
   moved.splice(to, 0, items[from])
   return moved
 }
+
+/**
+ * Puts playlist entries into the given order, in the positions they hold now.
+ * Entries that the order leaves out, such as ones added since it was taken,
+ * keep their positions. The playlist datastore saves orders this way, and views
+ * show orders that are still being saved the same way.
+ * @template {{ playlistItemId: string }} T
+ * @param {T[]} entries
+ * @param {string[]} playlistItemIds
+ * @returns {T[]}
+ */
+export function applyEntryOrder(entries, playlistItemIds) {
+  const order = new Map(playlistItemIds.map((id, index) => [id, index]))
+  const moved = entries.filter(entry => order.has(entry.playlistItemId))
+    .sort((a, b) => order.get(a.playlistItemId) - order.get(b.playlistItemId))
+  let next = 0
+  return entries.map(entry => order.has(entry.playlistItemId) ? moved[next++] : entry)
+}
