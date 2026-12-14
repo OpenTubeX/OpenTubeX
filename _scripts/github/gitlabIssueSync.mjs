@@ -43,9 +43,10 @@ class HttpError extends SyncError {
 }
 const transient = status => status === 429 || status >= 500
 
-// GitLab.com intermittently drops connections or times out, so idempotent
-// requests are retried. Network errors only report their kind, never content.
-async function gitlab(retryDelay, label, request) {
+// GitLab.com intermittently drops connections or times out, and GitHub
+// sometimes answers with 5xx, so idempotent requests are retried. Network
+// errors only report their kind, never content.
+async function retrying(retryDelay, label, request) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await request()
@@ -409,13 +410,17 @@ export function createClient(token, mediaToken, retryDelay = 2000) {
       }))
     } catch (error) {
       const status = error.stderr?.toString().match(/HTTP (\d{3})/)?.[1]
-      throw new SyncError(`GitHub ${args[3]} ${args[1]} failed${status ? `: HTTP ${status}` : ''}`)
+      const message = `GitHub ${args[3]} ${args[1]} failed${status ? `: HTTP ${status}` : ''}`
+      throw status ? new HttpError(message, { status: Number(status) }) : new SyncError(message)
     }
   }
+  // POST is not idempotent: a lost response may still have created a comment or asset.
+  const ghRetrying = (args, input, env) =>
+    retrying(args[3] !== 'POST' && retryDelay, `GitHub ${args[3]} ${args[1]}`, async () => gh(args, input, env))
   return {
     gl(path, method = 'GET', body) {
       // POST is not idempotent: a lost response may still have created a note.
-      return gitlab(method !== 'POST' && retryDelay, `GitLab ${method} ${path}`, async () => {
+      return retrying(method !== 'POST' && retryDelay, `GitLab ${method} ${path}`, async () => {
         const response = await fetch(`https://gitlab.com/api/v4/${path}`, {
           method,
           headers: { 'Content-Type': 'application/json', 'PRIVATE-TOKEN': token },
@@ -430,24 +435,24 @@ export function createClient(token, mediaToken, retryDelay = 2000) {
     async gh(path, method = 'GET', body) {
       // Space mutations to stay below GitHub's secondary content-creation limits.
       if (method !== 'GET') await timers.setTimeout(1100)
-      return gh(['api', path, '--method', method, ...body ? ['--input', '-'] : []], body && JSON.stringify(body))
+      return ghRetrying(['api', path, '--method', method, ...body ? ['--input', '-'] : []], body && JSON.stringify(body))
     },
     // GITHUB_TOKEN cannot write to the media repository.
     async media(path, method = 'GET', body, type) {
       const args = ['api', path, '--method', method]
       const env = { GH_TOKEN: mediaToken }
-      if (!Buffer.isBuffer(body)) return gh([...args, ...body ? ['--input', '-'] : []], body && JSON.stringify(body), env)
+      if (!Buffer.isBuffer(body)) return ghRetrying([...args, ...body ? ['--input', '-'] : []], body && JSON.stringify(body), env)
       // Asset uploads need a Content-Length, which gh only sends for file input.
       const directory = mkdtempSync(join(tmpdir(), 'gitlab-upload-'))
       try {
         writeFileSync(join(directory, 'asset'), body)
-        return gh([...args, '--input', join(directory, 'asset'), '-H', `Content-Type: ${type}`], undefined, env)
+        return await ghRetrying([...args, '--input', join(directory, 'asset'), '-H', `Content-Type: ${type}`], undefined, env)
       } finally {
         rmSync(directory, { recursive: true, force: true })
       }
     },
     download(path) {
-      return gitlab(retryDelay, 'GitLab upload download', async () => {
+      return retrying(retryDelay, 'GitLab upload download', async () => {
         const response = await fetch(uploadsUrl + path.slice('/uploads/'.length), { redirect: 'error', signal: AbortSignal.timeout(30000) })
         if (transient(response.status)) throw new HttpError(`GitLab upload download: HTTP ${response.status}`, response)
         return {
