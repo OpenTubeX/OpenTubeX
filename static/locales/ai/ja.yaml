@@ -3758,6 +3758,40 @@ Twitch Chat:
   Sent In: "{name} のチャットで送信"
   Message Deleted: "モデレーターがメッセージを削除しました"
   Chat Cleared: "モデレーターがチャットを消去しました。"
+  Notices:
+    Subscribed: "{name} がティア{tier}でサブスクしました。"
+    Subscribed With Prime: "{name} がPrimeでサブスクしました。"
+    Subscription Months: "{count}か月間サブスクしています。"
+    Gifted Subscription: "{name} が {recipient} にティア{tier}のサブスクをギフトしました。"
+    Gifting Subscriptions: "{name} がコミュニティにティア{tier}のサブスクを{count}件ギフトしています。"
+    Raid: "{name} が{count}人の視聴者とレイドしています。"
+    New Chatter: "{name} は初めてのチャットです。あいさつしましょう！"
+    Watch Streak: "{name} が{count}回連続で配信を視聴しました。"
+    Bits Badge: "{name} が新しい{count} Bitsバッジを獲得しました！"
+    Announcement: "お知らせ"
+    Anonymous Gifter: "匿名の視聴者"
+    Timed Out: "{name} は{duration}のタイムアウトになりました。"
+    Banned: "{name} はBANされました。"
+  First Message: "初めてのメッセージ"
+  Highlighted Message: "ハイライトされたメッセージ"
+  Redeemed Reward: "{reward}を引き換えました"
+  Redeemed A Reward: "特典を引き換えました"
+  Close User Card: "プロフィールを閉じる"
+  Account Created: "アカウント作成日: {date}"
+  Following Since: "フォロー開始日: {date}"
+  Subscribed Months: "{count}か月間サブスク中"
+  Mention: "メンション"
+  Open Channel: "チャンネルを開く"
+  Messages In This Chat: "このチャットでのメッセージ"
+  No Messages In This Chat: "チャットを開いてから、{name} はこのチャットに書き込んでいません。"
+  Emote Suggestions: "エモートの候補"
+  Command Suggestions: "コマンドの候補"
+  Commands:
+    Me: "名前の色でメッセージを送信"
+    Color: "名前の色を変更（例: /color HotPink、/color #1E90FF）"
+  Color Changed: "名前の色を{color}に変更しました。"
+  Color Failed: "名前の色を変更できませんでした: {error}"
+  Characters Left: "残り{count}文字"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索
@@ -3765,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
   Follower Emote: "{name}（フォロワー向け）"
   Search Results: '検索結果'
+  Frequently Used: "よく使うエモート"
 Hashtag:
   Load Error: このハッシュタグの動画を読み込めませんでした。
 Date Picker:

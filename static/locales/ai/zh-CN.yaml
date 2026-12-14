@@ -3758,6 +3758,40 @@ Twitch Chat:
   Sent In: "发送于 {name} 的聊天"
   Message Deleted: "消息已被管理员删除"
   Chat Cleared: "管理员清空了聊天。"
+  Notices:
+    Subscribed: '{name} 订阅了 {tier} 级。'
+    Subscribed With Prime: '{name} 使用 Prime 订阅了。'
+    Subscription Months: '已累计订阅 {count} 个月。'
+    Gifted Subscription: '{name} 向 {recipient} 赠送了一份 {tier} 级订阅。'
+    Gifting Subscriptions: '{name} 正在向社区赠送 {count} 份 {tier} 级订阅。'
+    Raid: '{name} 正带着 {count} 名观众发起突袭。'
+    New Chatter: '{name} 是新来的，快打个招呼吧！'
+    Watch Streak: '{name} 已连续观看 {count} 场直播。'
+    Bits Badge: '{name} 获得了新的 {count} Bits 徽章！'
+    Announcement: '公告'
+    Anonymous Gifter: '一位匿名观众'
+    Timed Out: '{name} 已被禁言 {duration}。'
+    Banned: '{name} 已被封禁。'
+  First Message: '首条消息'
+  Highlighted Message: '突出显示的消息'
+  Redeemed Reward: '已兑换 {reward}'
+  Redeemed A Reward: '已兑换奖励'
+  Close User Card: '关闭个人资料'
+  Account Created: '账号创建于 {date}'
+  Following Since: '自 {date} 起关注'
+  Subscribed Months: '已订阅 {count} 个月'
+  Mention: '提及'
+  Open Channel: '打开频道'
+  Messages In This Chat: '此聊天中的消息'
+  No Messages In This Chat: '自你打开此聊天以来，{name} 尚未在此发言。'
+  Emote Suggestions: '表情建议'
+  Command Suggestions: '命令建议'
+  Commands:
+    Me: '以你的名字颜色发送消息'
+    Color: '更改你的名字颜色，例如 /color HotPink 或 /color #1E90FF'
+  Color Changed: '你的名字颜色现在是 {color}。'
+  Color Failed: '无法更改你的名字颜色：{error}'
+  Characters Left: '还剩 {count} 个字符'
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情
@@ -3765,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}，{tier} 级订阅者专用"
   Follower Emote: "{name}，关注者专用"
   Search Results: '搜索结果'
+  Frequently Used: '常用'
 Hashtag:
   Load Error: 无法加载此话题标签的视频。
 Date Picker:

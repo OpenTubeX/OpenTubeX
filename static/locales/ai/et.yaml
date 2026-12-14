@@ -3680,6 +3680,40 @@ Twitch Chat:
   Sent In: "Saadetud kanali {name} vestluses"
   Message Deleted: "Moderaator kustutas sõnumi"
   Chat Cleared: "Moderaator tühjendas vestluse."
+  Notices:
+    Subscribed: '{name} tellis {tier}. taseme tellimuse.'
+    Subscribed With Prime: '{name} tellis Prime''iga.'
+    Subscription Months: 'Tellinud {count} kuud.'
+    Gifted Subscription: '{name} kinkis kasutajale {recipient} {tier}. taseme tellimuse.'
+    Gifting Subscriptions: '{name} kingib kogukonnale {count} {tier}. taseme tellimuse. | {name} kingib kogukonnale {count} {tier}. taseme tellimust.'
+    Raid: '{name} reidib {count} vaatajaga. | {name} reidib {count} vaatajaga.'
+    New Chatter: '{name} on siin uus. Ütle tere!'
+    Watch Streak: '{name} vaatas {count} striimi järjest. | {name} vaatas {count} striimi järjest.'
+    Bits Badge: '{name} teenis uue {count} Bitsi märgi!'
+    Announcement: 'Teadaanne'
+    Anonymous Gifter: 'Anonüümne vaataja'
+    Timed Out: '{name} eemaldati vestlusest ajaks {duration}.'
+    Banned: '{name} keelustati.'
+  First Message: 'Esimene sõnum'
+  Highlighted Message: 'Esiletõstetud sõnum'
+  Redeemed Reward: 'Lunastas preemia {reward}'
+  Redeemed A Reward: 'Lunastas preemia'
+  Close User Card: 'Sulge profiil'
+  Account Created: 'Konto loodud {date}'
+  Following Since: 'Jälgib alates {date}'
+  Subscribed Months: 'Tellinud {count} kuu | Tellinud {count} kuud'
+  Mention: 'Maini'
+  Open Channel: 'Ava kanal'
+  Messages In This Chat: 'Sõnumid selles vestluses'
+  No Messages In This Chat: '{name} pole selles vestluses kirjutanud pärast seda, kui selle avasid.'
+  Emote Suggestions: 'Emotikonide soovitused'
+  Command Suggestions: 'Käskude soovitused'
+  Commands:
+    Me: 'Saada sõnum oma nime värviga'
+    Color: 'Muuda oma nime värvi, näiteks /color HotPink või /color #1E90FF'
+  Color Changed: 'Sinu nime värv on nüüd {color}.'
+  Color Failed: 'Nime värvi ei õnnestunud muuta: {error}'
+  Characters Left: 'Alles {count} märk | Alles {count} märki'
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone
@@ -3687,6 +3721,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}. taseme tellijatele"
   Follower Emote: "{name}, jälgijatele"
   Search Results: 'Otsingutulemused'
+  Frequently Used: 'Sageli kasutatud'
 Hashtag:
   Load Error: Selle teemaviite videoid ei õnnestunud laadida.
 Date Picker:

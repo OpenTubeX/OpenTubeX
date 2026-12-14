@@ -3758,6 +3758,40 @@ Twitch Chat:
   Sent In: "Odoslané v chate kanála {name}"
   Message Deleted: "Správu odstránil moderátor"
   Chat Cleared: "Moderátor vymazal chat."
+  Notices:
+    Subscribed: '{name} odoberá na úrovni {tier}.'
+    Subscribed With Prime: '{name} odoberá s Prime.'
+    Subscription Months: 'Odoberá už {count} mesiace. | Odoberá už {count} mesiacov.'
+    Gifted Subscription: '{name} daruje odber úrovne {tier} používateľovi {recipient}.'
+    Gifting Subscriptions: '{name} daruje komunite {count} odber úrovne {tier}. | {name} daruje komunite {count} odbery úrovne {tier}. | {name} daruje komunite {count} odberov úrovne {tier}.'
+    Raid: '{name} podniká nájazd s {count} divákom. | {name} podniká nájazd s {count} divákmi. | {name} podniká nájazd s {count} divákmi.'
+    New Chatter: '{name} je tu prvýkrát. Pozdravte!'
+    Watch Streak: '{name} sleduje už {count} stream za sebou. | {name} sleduje už {count} streamy za sebou. | {name} sleduje už {count} streamov za sebou.'
+    Bits Badge: '{name} získava nový odznak {count} Bits!'
+    Announcement: 'Oznámenie'
+    Anonymous Gifter: 'Anonymný divák'
+    Timed Out: 'Používateľ {name} je dočasne zablokovaný na {duration}.'
+    Banned: 'Používateľ {name} je zablokovaný.'
+  First Message: 'Prvá správa'
+  Highlighted Message: 'Zvýraznená správa'
+  Redeemed Reward: 'Uplatnená odmena: {reward}'
+  Redeemed A Reward: 'Uplatnená odmena'
+  Close User Card: 'Zavrieť profil'
+  Account Created: 'Účet vytvorený {date}'
+  Following Since: 'Sleduje od {date}'
+  Subscribed Months: 'Odoberá {count} mesiac | Odoberá {count} mesiace | Odoberá {count} mesiacov'
+  Mention: 'Zmieniť'
+  Open Channel: 'Otvoriť kanál'
+  Messages In This Chat: 'Správy v tomto chate'
+  No Messages In This Chat: 'Od otvorenia tohto chatu tu od používateľa {name} nie sú žiadne správy.'
+  Emote Suggestions: 'Návrhy emotov'
+  Command Suggestions: 'Návrhy príkazov'
+  Commands:
+    Me: 'Odoslať správu vo farbe vášho mena'
+    Color: 'Zmeniť farbu vášho mena, napríklad /color HotPink alebo /color #1E90FF'
+  Color Changed: 'Farba vášho mena je teraz {color}.'
+  Color Failed: 'Farbu mena sa nepodarilo zmeniť: {error}'
+  Characters Left: 'Zostáva {count} znak | Zostávajú {count} znaky | Zostáva {count} znakov'
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hľadať emoty
@@ -3765,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}, pre odberateľov úrovne {tier}"
   Follower Emote: "{name}, pre sledujúcich"
   Search Results: 'Výsledky vyhľadávania'
+  Frequently Used: 'Často používané'
 Hashtag:
   Load Error: Videá s týmto hashtagom sa nepodarilo načítať.
 Date Picker:

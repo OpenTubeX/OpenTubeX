@@ -3029,6 +3029,40 @@ Twitch Chat:
   Sent In: "Wysłano na czacie kanału {name}"
   Message Deleted: "Wiadomość usunięta przez moderatora"
   Chat Cleared: "Moderator wyczyścił czat."
+  Notices:
+    Subscribed: "Użytkownik {name} wykupił subskrypcję poziomu {tier}."
+    Subscribed With Prime: "Użytkownik {name} wykupił subskrypcję z Prime."
+    Subscription Months: "Subskrybuje już {count} miesiące. | Subskrybuje już {count} miesięcy."
+    Gifted Subscription: "Użytkownik {name} podarował subskrypcję poziomu {tier} użytkownikowi {recipient}."
+    Gifting Subscriptions: "{name} rozdaje społeczności {count} subskrypcję poziomu {tier}. | {name} rozdaje społeczności {count} subskrypcje poziomu {tier}. | {name} rozdaje społeczności {count} subskrypcji poziomu {tier}."
+    Raid: "{name} robi rajd z {count} widzem. | {name} robi rajd z {count} widzami. | {name} robi rajd z {count} widzami."
+    New Chatter: "{name} pisze tu po raz pierwszy. Przywitaj się!"
+    Watch Streak: "Użytkownik {name} obejrzał {count} transmisję z rzędu. | Użytkownik {name} obejrzał {count} transmisje z rzędu. | Użytkownik {name} obejrzał {count} transmisji z rzędu."
+    Bits Badge: "Użytkownik {name} zdobył nową odznakę za {count} Bits!"
+    Announcement: "Ogłoszenie"
+    Anonymous Gifter: "Anonimowy widz"
+    Timed Out: "Użytkownik {name} otrzymał timeout na {duration}."
+    Banned: "Użytkownik {name} został zbanowany."
+  First Message: "Pierwsza wiadomość"
+  Highlighted Message: "Wyróżniona wiadomość"
+  Redeemed Reward: "Odebrano: {reward}"
+  Redeemed A Reward: "Odebrano nagrodę"
+  Close User Card: "Zamknij profil"
+  Account Created: "Konto utworzone {date}"
+  Following Since: "Obserwuje od {date}"
+  Subscribed Months: "Subskrybuje od {count} miesiąca | Subskrybuje od {count} miesięcy | Subskrybuje od {count} miesięcy"
+  Mention: "Wspomnij"
+  Open Channel: "Otwórz kanał"
+  Messages In This Chat: "Wiadomości na tym czacie"
+  No Messages In This Chat: "Brak wiadomości od {name} na tym czacie od czasu jego otwarcia."
+  Emote Suggestions: "Sugestie emotek"
+  Command Suggestions: "Sugestie poleceń"
+  Commands:
+    Me: "Wyślij wiadomość w kolorze swojej nazwy"
+    Color: "Zmień kolor swojej nazwy, np. /color HotPink lub /color #1E90FF"
+  Color Changed: "Twoja nazwa ma teraz kolor {color}."
+  Color Failed: "Nie udało się zmienić koloru nazwy: {error}"
+  Characters Left: "Pozostał {count} znak | Pozostały {count} znaki | Pozostało {count} znaków"
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek
@@ -3036,6 +3070,7 @@ Emote Picker:
   Subscriber Emote: "{name}, dla subskrybentów poziomu {tier}"
   Follower Emote: "{name}, dla obserwujących"
   Search Results: 'Wyniki wyszukiwania'
+  Frequently Used: "Często używane"
 Hashtag:
   Load Error: Nie udało się wczytać filmów z tym hashtagiem.
 Date Picker:

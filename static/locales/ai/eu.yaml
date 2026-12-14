@@ -3768,6 +3768,40 @@ Twitch Chat:
   Sent In: "{name} kanalaren txatean bidalia"
   Message Deleted: "Moderatzaile batek ezabatutako mezua"
   Chat Cleared: "Moderatzaile batek txata garbitu du."
+  Notices:
+    Subscribed: '{name}(e)k {tier}. mailako harpidetza egin du.'
+    Subscribed With Prime: '{name}(e)k Primerekin harpidetza egin du.'
+    Subscription Months: '{count} hilabete daramatza harpidetuta.'
+    Gifted Subscription: '{name}(e)k {tier}. mailako harpidetza bat oparitu dio {recipient}(r)i.'
+    Gifting Subscriptions: '{name}(e)k {tier}. mailako {count} harpidetza oparitzen dio komunitateari. | {name}(e)k {tier}. mailako {count} harpidetza oparitzen dizkio komunitateari.'
+    Raid: '{name}(e)k raid bat egiten du {count} ikuslerekin. | {name}(e)k raid bat egiten du {count} ikuslerekin.'
+    New Chatter: '{name} berria da hemen. Agurtu!'
+    Watch Streak: '{name}(e)k {count} zuzeneko ikusi du jarraian. | {name}(e)k {count} zuzeneko ikusi ditu jarraian.'
+    Bits Badge: '{name}(e)k {count} Bitseko intsignia berri bat lortu du!'
+    Announcement: 'Iragarpena'
+    Anonymous Gifter: 'Ikusle anonimo bat'
+    Timed Out: '{name} aldi baterako kanporatu dute ({duration}).'
+    Banned: '{name} debekatu dute.'
+  First Message: 'Lehen mezua'
+  Highlighted Message: 'Nabarmendutako mezua'
+  Redeemed Reward: '{reward} trukatu du'
+  Redeemed A Reward: 'Sari bat trukatu du'
+  Close User Card: 'Itxi profila'
+  Account Created: 'Kontua sortua: {date}'
+  Following Since: 'Jarraitzen {date} geroztik'
+  Subscribed Months: '{count} hilabetez harpidetuta | {count} hilabetez harpidetuta'
+  Mention: 'Aipatu'
+  Open Channel: 'Ireki kanala'
+  Messages In This Chat: 'Txat honetako mezuak'
+  No Messages In This Chat: '{name}(e)k ez du ezer idatzi txat honetan ireki zenuenetik.'
+  Emote Suggestions: 'Emote-iradokizunak'
+  Command Suggestions: 'Komando-iradokizunak'
+  Commands:
+    Me: 'Bidali mezua zure izenaren kolorean'
+    Color: 'Aldatu zure izenaren kolorea, adibidez /color HotPink edo /color #1E90FF'
+  Color Changed: 'Zure izenaren kolorea {color} da orain.'
+  Color Failed: 'Ezin izan da zure izenaren kolorea aldatu: {error}'
+  Characters Left: '{count} karaktere geratzen da | {count} karaktere geratzen dira'
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak
@@ -3775,6 +3809,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}. mailako harpidedunentzat"
   Follower Emote: "{name}, jarraitzaileentzat"
   Search Results: 'Bilaketaren emaitzak'
+  Frequently Used: 'Maiz erabiliak'
 Hashtag:
   Load Error: Ezin izan dira traola honetako bideoak kargatu.
 Date Picker:

@@ -3763,6 +3763,40 @@ Twitch Chat:
   Sent In: "Trimis în chatul lui {name}"
   Message Deleted: "Mesaj șters de un moderator"
   Chat Cleared: "Un moderator a golit chatul."
+  Notices:
+    Subscribed: "{name} s-a abonat la nivelul {tier}."
+    Subscribed With Prime: "{name} s-a abonat cu Prime."
+    Subscription Months: "Abonament activ de {count} luni. | Abonament activ de {count} de luni."
+    Gifted Subscription: "{name} i-a oferit lui {recipient} un abonament de nivel {tier}."
+    Gifting Subscriptions: "{name} oferă comunității {count} abonament de nivel {tier}. | {name} oferă comunității {count} abonamente de nivel {tier}. | {name} oferă comunității {count} de abonamente de nivel {tier}."
+    Raid: "{name} face un raid cu {count} spectator. | {name} face un raid cu {count} spectatori. | {name} face un raid cu {count} de spectatori."
+    New Chatter: "{name} scrie pentru prima dată în chat. Salută!"
+    Watch Streak: "{name} a urmărit {count} transmisiune la rând. | {name} a urmărit {count} transmisiuni la rând. | {name} a urmărit {count} de transmisiuni la rând."
+    Bits Badge: "{name} a obținut o nouă insignă de {count} Bits!"
+    Announcement: "Anunț"
+    Anonymous Gifter: "Un spectator anonim"
+    Timed Out: "{name} a primit timeout pentru {duration}."
+    Banned: "{name} a primit ban."
+  First Message: "Primul mesaj"
+  Highlighted Message: "Mesaj evidențiat"
+  Redeemed Reward: "A revendicat {reward}"
+  Redeemed A Reward: "A revendicat o recompensă"
+  Close User Card: "Închide profilul"
+  Account Created: "Cont creat pe {date}"
+  Following Since: "Urmărește din {date}"
+  Subscribed Months: "Abonat de {count} lună | Abonat de {count} luni | Abonat de {count} de luni"
+  Mention: "Menționează"
+  Open Channel: "Deschide canalul"
+  Messages In This Chat: "Mesaje în acest chat"
+  No Messages In This Chat: "{name} nu a scris în acest chat de când l-ai deschis."
+  Emote Suggestions: "Sugestii de emoticoane"
+  Command Suggestions: "Sugestii de comenzi"
+  Commands:
+    Me: "Trimite mesajul în culoarea numelui tău"
+    Color: "Schimbă culoarea numelui tău, de exemplu /color HotPink sau /color #1E90FF"
+  Color Changed: "Numele tău are acum culoarea {color}."
+  Color Failed: "Nu s-a putut schimba culoarea numelui tău: {error}"
+  Characters Left: "{count} caracter rămas | {count} caractere rămase | {count} de caractere rămase"
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane
@@ -3770,6 +3804,7 @@ Emote Picker:
   Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
   Follower Emote: "{name}, pentru urmăritori"
   Search Results: 'Rezultatele căutării'
+  Frequently Used: "Folosite frecvent"
 Hashtag:
   Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.
 Date Picker:

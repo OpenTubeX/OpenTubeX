@@ -3758,6 +3758,40 @@ Twitch Chat:
   Sent In: "{name} sohbetinde gönderildi"
   Message Deleted: "Mesaj bir moderatör tarafından silindi"
   Chat Cleared: "Bir moderatör sohbeti temizledi."
+  Notices:
+    Subscribed: '{name}, {tier}. seviyede abone oldu.'
+    Subscribed With Prime: '{name}, Prime ile abone oldu.'
+    Subscription Months: '{count} aydır abone.'
+    Gifted Subscription: '{name}, {recipient} kullanıcısına {tier}. seviye abonelik hediye etti.'
+    Gifting Subscriptions: '{name}, topluluğa {count} adet {tier}. seviye abonelik hediye ediyor. | {name}, topluluğa {count} adet {tier}. seviye abonelik hediye ediyor.'
+    Raid: '{name}, {count} izleyiciyle baskın yapıyor. | {name}, {count} izleyiciyle baskın yapıyor.'
+    New Chatter: '{name} burada yeni. Merhaba deyin!'
+    Watch Streak: '{name} üst üste {count} yayın izledi. | {name} üst üste {count} yayın izledi.'
+    Bits Badge: '{name} yeni bir {count} Bits rozeti kazandı!'
+    Announcement: 'Duyuru'
+    Anonymous Gifter: 'Anonim bir izleyici'
+    Timed Out: '{name}, {duration} süreyle uzaklaştırıldı.'
+    Banned: '{name} yasaklandı.'
+  First Message: 'İlk mesaj'
+  Highlighted Message: 'Vurgulanan mesaj'
+  Redeemed Reward: '{reward} kullanıldı'
+  Redeemed A Reward: 'Bir ödül kullanıldı'
+  Close User Card: 'Profili kapat'
+  Account Created: 'Hesap oluşturma tarihi: {date}'
+  Following Since: 'Takip başlangıcı: {date}'
+  Subscribed Months: '{count} aydır abone | {count} aydır abone'
+  Mention: 'Bahset'
+  Open Channel: 'Kanalı aç'
+  Messages In This Chat: 'Bu sohbetteki mesajlar'
+  No Messages In This Chat: '{name}, siz sohbeti açtığınızdan beri burada bir şey yazmadı.'
+  Emote Suggestions: 'Emote önerileri'
+  Command Suggestions: 'Komut önerileri'
+  Commands:
+    Me: 'Mesajınızı adınızın renginde gönderin'
+    Color: 'Adınızın rengini değiştirin, örneğin /color HotPink veya /color #1E90FF'
+  Color Changed: 'Adınızın rengi artık {color}.'
+  Color Failed: 'Adınızın rengi değiştirilemedi: {error}'
+  Characters Left: '{count} karakter kaldı | {count} karakter kaldı'
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara
@@ -3765,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}. seviye aboneler için"
   Follower Emote: "{name}, takipçiler için"
   Search Results: 'Arama sonuçları'
+  Frequently Used: 'Sık kullanılanlar'
 Hashtag:
   Load Error: Bu hashtag’in videoları yüklenemedi.
 Date Picker:

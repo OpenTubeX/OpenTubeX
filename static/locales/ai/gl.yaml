@@ -3823,6 +3823,40 @@ Twitch Chat:
   Sent In: "Enviado no chat de {name}"
   Message Deleted: "Mensaxe eliminada por un moderador"
   Chat Cleared: "Un moderador baleirou o chat."
+  Notices:
+    Subscribed: '{name} subscribiuse co nivel {tier}.'
+    Subscribed With Prime: '{name} subscribiuse con Prime.'
+    Subscription Months: 'Leva {count} meses de subscrición.'
+    Gifted Subscription: '{name} regaloulle unha subscrición de nivel {tier} a {recipient}.'
+    Gifting Subscriptions: '{name} regala {count} subscrición de nivel {tier} á comunidade. | {name} regala {count} subscricións de nivel {tier} á comunidade.'
+    Raid: '{name} fai unha raid con {count} espectador. | {name} fai unha raid con {count} espectadores.'
+    New Chatter: '{name} escribe por primeira vez. Saúda!'
+    Watch Streak: '{name} viu {count} emisión seguida. | {name} viu {count} emisións seguidas.'
+    Bits Badge: '{name} conseguiu unha nova insignia de {count} Bits!'
+    Announcement: 'Anuncio'
+    Anonymous Gifter: 'Un espectador anónimo'
+    Timed Out: 'Expulsouse temporalmente a {name} durante {duration}.'
+    Banned: 'Expulsouse a {name}.'
+  First Message: 'Primeira mensaxe'
+  Highlighted Message: 'Mensaxe destacada'
+  Redeemed Reward: 'Trocou {reward}'
+  Redeemed A Reward: 'Trocou unha recompensa'
+  Close User Card: 'Pechar perfil'
+  Account Created: 'Conta creada o {date}'
+  Following Since: 'Segue dende o {date}'
+  Subscribed Months: '{count} mes de subscrición | {count} meses de subscrición'
+  Mention: 'Mencionar'
+  Open Channel: 'Abrir canle'
+  Messages In This Chat: 'Mensaxes neste chat'
+  No Messages In This Chat: '{name} non escribiu neste chat dende que o abriches.'
+  Emote Suggestions: 'Suxestións de emotes'
+  Command Suggestions: 'Suxestións de comandos'
+  Commands:
+    Me: 'Enviar a mensaxe na cor do teu nome'
+    Color: 'Cambiar a cor do teu nome, por exemplo /color HotPink ou /color #1E90FF'
+  Color Changed: 'A cor do teu nome agora é {color}.'
+  Color Failed: 'Non se puido cambiar a cor do teu nome: {error}'
+  Characters Left: 'Queda {count} carácter | Quedan {count} caracteres'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes
@@ -3830,6 +3864,7 @@ Emote Picker:
   Subscriber Emote: "{name}, para subscritores de nivel {tier}"
   Follower Emote: "{name}, para seguidores"
   Search Results: 'Resultados da busca'
+  Frequently Used: 'Usados con frecuencia'
 Hashtag:
   Load Error: Non se puideron cargar os vídeos deste cancelo.
 Date Picker:

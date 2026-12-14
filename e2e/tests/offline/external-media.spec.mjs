@@ -4647,6 +4647,172 @@ test.describe('with a Twitch account', () => {
       await expect(sent.locator('img.chatEmoteImage')).toHaveCount(3)
       await expect(sent.locator('img.chatEmoteImage').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\/default\/(dark|light)\/1\.0$/)
     })
+
+    test('Twitch chat shows events, actions, links, and chatters\' cards, and completes emotes and commands', { tag: '@scale' }, async ({ app, page }) => {
+      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+      const ircLines = []
+      let socket = null
+      const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
+      await setWindowSize(app, page, { width: 1500, height: 980 })
+      await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
+        socket = ws
+        ws.onMessage(message => {
+          for (const line of String(message).split('\r\n').filter(Boolean)) {
+            ircLines.push(line)
+            if (line.startsWith('JOIN ')) ws.send(userState(null))
+            else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000001${String(ircLines.length).padStart(2, '0')}`))
+          }
+        })
+      })
+      const gqlQueries = []
+      await page.route('https://gql.twitch.tv/gql', route => {
+        const { query, variables } = route.request().postDataJSON()
+        gqlQueries.push({ query, variables })
+        if (query.includes('blockedUsers')) return route.fulfill({ json: { data: { currentUser: { blockedUsers: [{ login: 'blockeduser' }] } } } })
+        if (query.includes('updateChatColor')) return route.fulfill({ json: { data: { updateChatColor: { user: { chatColor: variables.color } } } } })
+        if (query.includes('follow(targetLogin')) {
+          return route.fulfill({
+            json: { data: { user: { id: '555', login: variables.login, displayName: variables.login[0].toUpperCase() + variables.login.slice(1), createdAt: '2019-03-04T05:06:07Z', profileImageURL: 'https://static-cdn.jtvnw.net/jtv_user_pictures/fan-profile_image-70x70.png', follow: { followedAt: '2024-01-02T00:00:00Z' } } } }
+          })
+        }
+        if (query.includes('cheerConfig')) {
+          return route.fulfill({
+            json: { data: { cheerConfig: { groups: [{ templateURL: 'https://d3aqoihi2n8ty8.cloudfront.net/actions/PREFIX/BACKGROUND/ANIMATION/TIER/SCALE.EXTENSION', nodes: [{ prefix: 'Cheer', tiers: [{ bits: 1 }, { bits: 100 }] }] }] }, user: null } }
+          })
+        }
+        return route.fallback()
+      })
+      await page.route('https://api.betterttv.net/3/cached/**', route => route.fulfill({
+        json: route.request().url().endsWith('/emotes/global') ? [{ id: 'aaaaaaaaaaaaaaaaaaaaaaaa', code: 'PogTest' }, { id: 'bbbbbbbbbbbbbbbbbbbbbbbb', code: 'PopcornTest' }] : { channelEmotes: [], sharedEmotes: [] }
+      }))
+      // Emotes, cheermotes, and avatars show as simple images.
+      const emoteImage = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#f5c400"/><circle cx="9" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M8 18q6 6 12 0" stroke="#000" stroke-width="2" fill="none"/></svg>'
+      await page.route(/^https:\/\/(cdn\.betterttv\.net|d3aqoihi2n8ty8\.cloudfront\.net)\//, route => route.fulfill({ contentType: 'image/svg+xml', body: emoteImage }))
+      await page.route('https://static-cdn.jtvnw.net/jtv_user_pictures/**', route => fulfillVisualFixture(route, 'avatar'))
+
+      const mediaUrl = 'https://www.twitch.tv/example'
+      await prepareTwitchYtDlp(app, page, mediaUrl, true)
+      await openLiveStream(page, mediaUrl)
+      await waitForPlayback(page)
+      const chat = page.locator(`${activeTab} .twitchChat`)
+      const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
+      await expect(composer).toBeEnabled()
+      // The blocked accounts load with the chat.
+      await expect.poll(() => gqlQueries.some(({ query }) => query.includes('blockedUsers'))).toBe(true)
+
+      const ts = 1700000000000
+      socket.send([
+        `@badge-info=subscriber/7;badges=;color=#0000FF;display-name=Fan;emotes=;id=n1;login=fan;msg-id=resub;msg-param-cumulative-months=7;msg-param-sub-plan=1000;room-id=999;tmi-sent-ts=${ts} :tmi.twitch.tv USERNOTICE #example :Seven months PogTest`,
+        `@display-name=Gifter;id=n2;login=gifter;msg-id=submysterygift;msg-param-community-gift-id=77;msg-param-mass-gift-count=2;msg-param-sub-plan=1000;room-id=999;tmi-sent-ts=${ts + 1} :tmi.twitch.tv USERNOTICE #example`,
+        // The single gifts of the gift above count in it already.
+        `@display-name=Gifter;id=n3;login=gifter;msg-id=subgift;msg-param-community-gift-id=77;msg-param-recipient-display-name=Lucky;msg-param-sub-plan=1000;room-id=999;tmi-sent-ts=${ts + 2} :tmi.twitch.tv USERNOTICE #example`,
+        `@display-name=Raider;id=n4;login=raider;msg-id=raid;msg-param-viewerCount=1234;room-id=999;tmi-sent-ts=${ts + 3} :tmi.twitch.tv USERNOTICE #example`,
+        `@display-name=Mod;id=n5;login=mod;msg-id=announcement;msg-param-color=GREEN;room-id=999;tmi-sent-ts=${ts + 4} :tmi.twitch.tv USERNOTICE #example :Be nice in chat`,
+        `@color=#8A2BE2;display-name=Fan;id=m1;room-id=999;tmi-sent-ts=${ts + 5} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :\u0001ACTION waves at everyone\u0001`,
+        `@badge-info=subscriber/7;bits=100;display-name=Fan;first-msg=1;id=m2;room-id=999;tmi-sent-ts=${ts + 6} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :Cheer100 see twitch.tv/example @Raider`,
+        `@display-name=BlockedUser;id=m3;tmi-sent-ts=${ts + 7} :blockeduser!blockeduser@blockeduser.tmi.twitch.tv PRIVMSG #example :You should not see this`,
+        `@display-name=Troll;id=m4;tmi-sent-ts=${ts + 8} :troll!troll@troll.tmi.twitch.tv PRIVMSG #example :spam spam`,
+        `@ban-duration=600;room-id=999;target-user-id=666;tmi-sent-ts=${ts + 9} :tmi.twitch.tv CLEARCHAT #example :troll`
+      ].join('\r\n') + '\r\n')
+      const messages = chat.locator('.liveChatBody .comment')
+      await expect(messages.locator('.chatNotice')).toHaveText([
+        'Fan subscribed at Tier 1. They\'ve subscribed for 7 months.',
+        'Gifter is gifting 2 Tier 1 subs to the community.',
+        'Raider is raiding with 1,234 viewers.',
+        'Troll was timed out for 10 minutes.'
+      ])
+      await expect(messages.filter({ hasText: 'Be nice in chat' }).locator('.chatLabel')).toHaveText('Announcement')
+      await expect(messages.locator('.chatMessage.action')).toHaveText('waves at everyone')
+      const cheer = messages.filter({ hasText: 'see twitch.tv/example' })
+      await expect(cheer.locator('.chatLabel')).toHaveText('First message')
+      await expect(cheer.locator('.chatCheer')).toHaveText('100')
+      await expect(cheer.getByRole('link', { name: 'twitch.tv/example' })).toHaveAttribute('href', 'https://twitch.tv/example')
+      await expect(chat.getByText('You should not see this')).toHaveCount(0)
+      await expect(messages.filter({ hasText: 'spam spam' })).toHaveCount(0)
+      await expectImagesLoaded(chat.locator('.liveChatBody .chatEmoteImage, .liveChatBody .chatCheerImage'))
+
+      // A name opens the card of whoever it names, with their messages in the chat.
+      await messages.filter({ hasText: 'waves at everyone' }).getByRole('button', { name: 'Fan', exact: true }).click()
+      const card = chat.getByRole('region', { name: 'Fan', exact: true })
+      // The dates follow the app's locale and date format.
+      await expect(card).toContainText(/Account created on .*2019/)
+      await expect(card).toContainText(/Following since .*2024/)
+      await expect(card).toContainText('Subscribed for 7 months')
+      await expect(card.locator('.chatMessage')).toHaveText(['Seven months', 'waves at everyone', '100 see twitch.tv/example @Raider'])
+      await expect(card.getByRole('button', { name: 'Close profile' })).toBeFocused()
+      await expectImagesLoaded(card.locator('img.twitchUserCardAvatar'))
+      await card.getByRole('button', { name: 'Mention' }).click()
+      await expect(card).toHaveCount(0)
+      await expectComposerText(composer, '@Fan ')
+      // Mentions open cards too.
+      await cheer.getByRole('button', { name: '@Raider' }).click()
+      await expect(chat.getByRole('region', { name: 'Raider', exact: true })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(chat.getByRole('region', { name: 'Raider', exact: true })).toHaveCount(0)
+      await expect(cheer.getByRole('button', { name: '@Raider' })).toBeFocused()
+
+      // : suggests emotes.
+      await composer.click()
+      await page.keyboard.press('End')
+      await composer.pressSequentially(':pog')
+      const emoteSuggestions = page.getByRole('listbox', { name: 'Emote suggestions' })
+      await expect(emoteSuggestions.getByRole('option')).toHaveText(['PogTest'])
+      await composer.press('Tab')
+      await expectComposerText(composer, '@Fan PogTest ')
+      await composer.press('Enter')
+      await expect.poll(() => ircLines).toContain('PRIVMSG #example :@Fan PogTest')
+      await expectComposerText(composer, '')
+
+      // / suggests commands, and /me sends an action.
+      await composer.pressSequentially('/')
+      const commandSuggestions = page.getByRole('listbox', { name: 'Command suggestions' })
+      await expect(commandSuggestions.getByRole('option')).toHaveText([/^\/me/, /^\/color/])
+      await composer.press('Enter')
+      await expectComposerText(composer, '/me ')
+      await composer.pressSequentially('dances')
+      await composer.press('Enter')
+      await expect.poll(() => ircLines).toContain('PRIVMSG #example :\u0001ACTION dances\u0001')
+      await expect(messages.last().locator('.chatMessage.action')).toHaveText('dances')
+      // /color changes the name's color with Twitch's API.
+      await composer.pressSequentially('/color HotPink')
+      await composer.press('Enter')
+      await expect(chat.getByRole('status')).toHaveText('Your name color is now #FF69B4.')
+      expect(gqlQueries.find(({ query }) => query.includes('updateChatColor')).variables).toEqual({ color: '#FF69B4' })
+      expect(ircLines.some(line => line.includes('/color'))).toBe(false)
+
+      // The arrow keys bring back what was sent.
+      await composer.press('ArrowUp')
+      await expectComposerText(composer, '/color HotPink')
+      await composer.press('ArrowUp')
+      await expectComposerText(composer, '/me dances')
+      await composer.press('ArrowDown')
+      await composer.press('ArrowDown')
+      await expectComposerText(composer, '')
+
+      // The emotes sent come first in the picker.
+      await chat.getByRole('button', { name: 'Emotes' }).click()
+      const picker = chat.locator('.twitchEmotePicker')
+      await expect(picker.locator('.emotePickerSectionTitle').first()).toHaveText('Frequently used')
+
+      // The last characters a message has room for count down.
+      await composer.click()
+      await composer.fill('x'.repeat(460))
+      await expect(chat.locator('.twitchChatCounter')).toHaveText('40')
+
+      // A wider chat wraps the card's messages into fewer lines, which shortens its scroll range.
+      socket.send(Array.from({ length: 15 }, (_, index) =>
+        `@display-name=Fan;id=long-${index};room-id=999;tmi-sent-ts=${ts + 100 + index} :fan!fan@fan.tmi.twitch.tv PRIVMSG #example :${'A long message that wraps across several lines of the card. '.repeat(3)}`
+      ).join('\r\n') + '\r\n')
+      await expect(messages.filter({ hasText: 'A long message' })).toHaveCount(15)
+      await messages.last().getByRole('button', { name: 'Fan', exact: true }).click()
+      const cardScroller = card.locator('.twitchUserCardScroller')
+      await expect.poll(() => cardScroller.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
+      const cardContent = card.locator('.twitchUserCardContent')
+      const narrowHeight = await cardContent.evaluate(element => element.offsetHeight)
+      await setWindowSize(app, page, { width: 1800, height: 1000 })
+      await expect.poll(() => cardContent.evaluate(element => element.offsetHeight)).toBeLessThan(narrowHeight)
+      await expectOverlayScrollRange(cardScroller)
+    })
   })
 
   test('spends channel points on the rewards of a Twitch livestream from its chat', { tag: '@scale' }, async ({ app, page }) => {

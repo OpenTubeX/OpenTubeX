@@ -3822,6 +3822,40 @@ Twitch Chat:
   Sent In: "נשלח בצ'אט של {name}"
   Message Deleted: "ההודעה נמחקה על ידי מנהל"
   Chat Cleared: "מנהל ניקה את הצ'אט."
+  Notices:
+    Subscribed: 'מינוי חדש בדרגה {tier} מאת {name}.'
+    Subscribed With Prime: 'מינוי חדש עם Prime מאת {name}.'
+    Subscription Months: 'מנוי כבר {count} חודשים. | מנוי כבר {count} חודשים.'
+    Gifted Subscription: '{name} העניק מינוי בדרגה {tier} ל־{recipient}.'
+    Gifting Subscriptions: '{name} מעניק לקהילה {count} מינוי בדרגה {tier}. | {name} מעניק לקהילה {count} מינויים בדרגה {tier}. | {name} מעניק לקהילה {count} מינויים בדרגה {tier}.'
+    Raid: '{name} עושה ריד עם {count} צופה. | {name} עושה ריד עם {count} צופים. | {name} עושה ריד עם {count} צופים.'
+    New Chatter: '{name} חדש כאן. תגידו שלום!'
+    Watch Streak: '{name} צפה ב־{count} שידור ברצף. | {name} צפה ב־{count} שידורים ברצף. | {name} צפה ב־{count} שידורים ברצף.'
+    Bits Badge: '{name} קיבל תג חדש של {count} Bits!'
+    Announcement: 'הכרזה'
+    Anonymous Gifter: 'צופה אנונימי'
+    Timed Out: '{name} קיבל השעיה זמנית למשך {duration}.'
+    Banned: '{name} נחסם.'
+  First Message: 'הודעה ראשונה'
+  Highlighted Message: 'הודעה מודגשת'
+  Redeemed Reward: 'מימש את {reward}'
+  Redeemed A Reward: 'מימש פרס'
+  Close User Card: 'סגירת הפרופיל'
+  Account Created: 'החשבון נוצר ב־{date}'
+  Following Since: 'עוקב מאז {date}'
+  Subscribed Months: 'מנוי {count} חודש | מנוי {count} חודשים | מנוי {count} חודשים'
+  Mention: 'אזכור'
+  Open Channel: 'פתיחת הערוץ'
+  Messages In This Chat: 'הודעות בצ׳אט הזה'
+  No Messages In This Chat: '{name} לא כתב בצ׳אט הזה מאז שפתחת אותו.'
+  Emote Suggestions: 'הצעות לאימוטים'
+  Command Suggestions: 'הצעות לפקודות'
+  Commands:
+    Me: 'שליחת ההודעה בצבע השם שלך'
+    Color: 'שינוי צבע השם שלך, למשל /color HotPink או /color #1E90FF'
+  Color Changed: 'צבע השם שלך הוא עכשיו {color}.'
+  Color Failed: 'לא ניתן לשנות את צבע השם שלך: {error}'
+  Characters Left: 'נותר {count} תו | נותרו {count} תווים | נותרו {count} תווים'
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים
@@ -3829,6 +3863,7 @@ Emote Picker:
   Subscriber Emote: "{name}, למנויים בדרגה {tier}"
   Follower Emote: "{name}, לעוקבים"
   Search Results: 'תוצאות חיפוש'
+  Frequently Used: 'בשימוש תדיר'
 Hashtag:
   Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.
 Date Picker:

@@ -23,7 +23,8 @@ export const MULTIPLE_ONLY_PLURAL_PATHS = [
   'Unload Multiple Tabs Confirmation.Message',
   'Unload Multiple Tabs Confirmation.Unload Tabs',
   'Context Menu.Close Multiple Tabs',
-  'Context Menu.Duplicate Multiple Tabs'
+  'Context Menu.Duplicate Multiple Tabs',
+  'Twitch Chat.Notices.Subscription Months'
 ]
 
 // Categories are collected by sampling instead of using

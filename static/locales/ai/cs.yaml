@@ -3758,6 +3758,40 @@ Twitch Chat:
   Sent In: "Odesláno v chatu kanálu {name}"
   Message Deleted: "Zprávu smazal moderátor"
   Chat Cleared: "Moderátor vymazal chat."
+  Notices:
+    Subscribed: '{name} začíná odebírat na úrovni {tier}.'
+    Subscribed With Prime: '{name} začíná odebírat s Prime.'
+    Subscription Months: 'Odebírá už {count} měsíce. | Odebírá už {count} měsíců.'
+    Gifted Subscription: '{recipient} dostává od {name} odběr úrovně {tier}.'
+    Gifting Subscriptions: '{name} daruje komunitě {count} odběr úrovně {tier}. | {name} daruje komunitě {count} odběry úrovně {tier}. | {name} daruje komunitě {count} odběrů úrovně {tier}.'
+    Raid: '{name} raiduje s {count} divákem. | {name} raiduje s {count} diváky. | {name} raiduje s {count} diváky.'
+    New Chatter: '{name} je tu poprvé. Pozdravte!'
+    Watch Streak: '{name} sleduje {count} stream v řadě. | {name} sleduje {count} streamy v řadě. | {name} sleduje {count} streamů v řadě.'
+    Bits Badge: '{name} získává nový odznak za {count} Bits!'
+    Announcement: 'Oznámení'
+    Anonymous Gifter: 'Anonymní divák'
+    Timed Out: '{name} dostává timeout na {duration}.'
+    Banned: '{name} dostává ban.'
+  First Message: 'První zpráva'
+  Highlighted Message: 'Zvýrazněná zpráva'
+  Redeemed Reward: 'Uplatněno: {reward}'
+  Redeemed A Reward: 'Uplatněna odměna'
+  Close User Card: 'Zavřít profil'
+  Account Created: 'Účet vytvořen {date}'
+  Following Since: 'Sleduje od {date}'
+  Subscribed Months: 'Odebírá {count} měsíc | Odebírá {count} měsíce | Odebírá {count} měsíců'
+  Mention: 'Zmínit'
+  Open Channel: 'Otevřít kanál'
+  Messages In This Chat: 'Zprávy v tomto chatu'
+  No Messages In This Chat: 'Od otevření tohoto chatu tu od {name} nejsou žádné zprávy.'
+  Emote Suggestions: 'Návrhy emotů'
+  Command Suggestions: 'Návrhy příkazů'
+  Commands:
+    Me: 'Odeslat zprávu v barvě vašeho jména'
+    Color: 'Změnit barvu vašeho jména, například /color HotPink nebo /color #1E90FF'
+  Color Changed: 'Vaše jméno má nyní barvu {color}.'
+  Color Failed: 'Barvu vašeho jména se nepodařilo změnit: {error}'
+  Characters Left: 'Zbývá {count} znak | Zbývají {count} znaky | Zbývá {count} znaků'
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty
@@ -3765,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}, pro odběratele úrovně {tier}"
   Follower Emote: "{name}, pro sledující"
   Search Results: 'Výsledky hledání'
+  Frequently Used: 'Často používané'
 Hashtag:
   Load Error: Videa s tímto hashtagem se nepodařilo načíst.
 Date Picker:

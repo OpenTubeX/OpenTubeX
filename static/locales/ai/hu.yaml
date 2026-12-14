@@ -3759,6 +3759,40 @@ Twitch Chat:
   Sent In: "{name} csevegésében küldve"
   Message Deleted: "Egy moderátor törölte az üzenetet"
   Chat Cleared: "Egy moderátor kiürítette a csevegést."
+  Notices:
+    Subscribed: '{name} feliratkozott {tier}. szinten.'
+    Subscribed With Prime: '{name} Prime-mal iratkozott fel.'
+    Subscription Months: 'Már {count} hónapja feliratkozó.'
+    Gifted Subscription: '{name} {tier}. szintű feliratkozást ajándékozott neki: {recipient}.'
+    Gifting Subscriptions: '{name} {count} {tier}. szintű feliratkozást ajándékoz a közösségnek. | {name} {count} {tier}. szintű feliratkozást ajándékoz a közösségnek.'
+    Raid: '{name} {count} nézővel raidel. | {name} {count} nézővel raidel.'
+    New Chatter: '{name} új itt. Köszönj neki!'
+    Watch Streak: '{name} {count} streamet nézett meg egymás után. | {name} {count} streamet nézett meg egymás után.'
+    Bits Badge: '{name} új {count} Bits jelvényt szerzett!'
+    Announcement: 'Közlemény'
+    Anonymous Gifter: 'Egy névtelen néző'
+    Timed Out: '{name} ideiglenes kitiltást kapott: {duration}.'
+    Banned: '{name} ki lett tiltva.'
+  First Message: 'Első üzenet'
+  Highlighted Message: 'Kiemelt üzenet'
+  Redeemed Reward: 'Beváltotta: {reward}'
+  Redeemed A Reward: 'Beváltott egy jutalmat'
+  Close User Card: 'Profil bezárása'
+  Account Created: 'Fiók létrehozva: {date}'
+  Following Since: 'Követés kezdete: {date}'
+  Subscribed Months: '{count} hónapja feliratkozó | {count} hónapja feliratkozó'
+  Mention: 'Megemlítés'
+  Open Channel: 'Csatorna megnyitása'
+  Messages In This Chat: 'Üzenetek ebben a csevegésben'
+  No Messages In This Chat: '{name} nem írt ebbe a csevegésbe, mióta megnyitottad.'
+  Emote Suggestions: 'Emote-javaslatok'
+  Command Suggestions: 'Parancsjavaslatok'
+  Commands:
+    Me: 'Üzenet küldése a neved színével'
+    Color: 'A neved színének módosítása, például /color HotPink vagy /color #1E90FF'
+  Color Changed: 'A neved színe mostantól: {color}.'
+  Color Failed: 'Nem sikerült módosítani a neved színét: {error}'
+  Characters Left: '{count} karakter maradt | {count} karakter maradt'
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése
@@ -3766,6 +3800,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}. szintű feliratkozóknak"
   Follower Emote: "{name}, követőknek"
   Search Results: 'Keresési találatok'
+  Frequently Used: 'Gyakran használt'
 Hashtag:
   Load Error: A hashtag videóit nem sikerült betölteni.
 Date Picker:

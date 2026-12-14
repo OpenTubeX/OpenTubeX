@@ -3767,6 +3767,40 @@ Twitch Chat:
   Sent In: "Lähetetty kanavan {name} chatissa"
   Message Deleted: "Moderaattori poisti viestin"
   Chat Cleared: "Moderaattori tyhjensi chatin."
+  Notices:
+    Subscribed: '{name} tilasi tason {tier} tilauksen.'
+    Subscribed With Prime: '{name} tilasi Primella.'
+    Subscription Months: 'Tilannut {count} kuukautta.'
+    Gifted Subscription: '{name} lahjoitti tason {tier} tilauksen käyttäjälle {recipient}.'
+    Gifting Subscriptions: '{name} lahjoittaa {count} tason {tier} tilauksen yhteisölle. | {name} lahjoittaa {count} tason {tier} tilausta yhteisölle.'
+    Raid: '{name} raidaa {count} katsojan kanssa. | {name} raidaa {count} katsojan kanssa.'
+    New Chatter: '{name} on uusi täällä. Sano hei!'
+    Watch Streak: '{name} katsoi {count} striimin putkeen. | {name} katsoi {count} striimiä putkeen.'
+    Bits Badge: '{name} ansaitsi uuden {count} Bitsin merkin!'
+    Announcement: 'Ilmoitus'
+    Anonymous Gifter: 'Anonyymi katsoja'
+    Timed Out: '{name} sai jäähyn ajaksi {duration}.'
+    Banned: '{name} sai porttikiellon.'
+  First Message: 'Ensimmäinen viesti'
+  Highlighted Message: 'Korostettu viesti'
+  Redeemed Reward: 'Lunasti palkinnon {reward}'
+  Redeemed A Reward: 'Lunasti palkinnon'
+  Close User Card: 'Sulje profiili'
+  Account Created: 'Tili luotu {date}'
+  Following Since: 'Seurannut {date} alkaen'
+  Subscribed Months: 'Tilannut {count} kuukauden | Tilannut {count} kuukautta'
+  Mention: 'Mainitse'
+  Open Channel: 'Avaa kanava'
+  Messages In This Chat: 'Viestit tässä chatissa'
+  No Messages In This Chat: '{name} ei ole kirjoittanut tähän chattiin sen jälkeen, kun avasit sen.'
+  Emote Suggestions: 'Hymiöehdotukset'
+  Command Suggestions: 'Komentoehdotukset'
+  Commands:
+    Me: 'Lähetä viesti nimesi värillä'
+    Color: 'Vaihda nimesi väriä, esimerkiksi /color HotPink tai /color #1E90FF'
+  Color Changed: 'Nimesi väri on nyt {color}.'
+  Color Failed: 'Nimesi värin vaihtaminen epäonnistui: {error}'
+  Characters Left: '{count} merkki jäljellä | {count} merkkiä jäljellä'
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä
@@ -3774,6 +3808,7 @@ Emote Picker:
   Subscriber Emote: "{name}, tason {tier} tilaajille"
   Follower Emote: "{name}, seuraajille"
   Search Results: 'Hakutulokset'
+  Frequently Used: 'Usein käytetyt'
 Hashtag:
   Load Error: Tämän aihetunnisteen videoita ei voitu ladata.
 Date Picker:

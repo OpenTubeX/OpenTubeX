@@ -3769,6 +3769,40 @@ Twitch Chat:
   Sent In: "Kaset e flap {name}"
   Message Deleted: "Kemennadenn dilamet gant ur c'hemedour"
   Chat Cleared: "Ur c'hemedour en deus skarzhet ar flap."
+  Notices:
+    Subscribed: '{name} a goumanant e live {tier}.'
+    Subscribed With Prime: '{name} a goumanant gant Prime.'
+    Subscription Months: 'Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz.'
+    Gifted Subscription: '{name} a ro ur c''houmanant live {tier} da {recipient}.'
+    Gifting Subscriptions: '{name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh.'
+    Raid: '{name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester.'
+    New Chatter: 'Nevez eo {name} amañ. Lavarit demat!'
+    Watch Streak: '{name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk.'
+    Bits Badge: 'Ur badj {count} Bits nevez evit {name}!'
+    Announcement: 'Kemenn'
+    Anonymous Gifter: 'Un arvester dizanv'
+    Timed Out: '{name} zo bet ehanet e-pad {duration}.'
+    Banned: '{name} zo bet forbannet.'
+  First Message: 'Kentañ kemennadenn'
+  Highlighted Message: 'Kemennadenn lakaet war wel'
+  Redeemed Reward: 'Eskemmet: {reward}'
+  Redeemed A Reward: 'Ur gopr eskemmet'
+  Close User Card: 'Serriñ ar profil'
+  Account Created: 'Kont krouet: {date}'
+  Following Since: 'O heuliañ abaoe {date}'
+  Subscribed Months: 'Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz'
+  Mention: 'Menegiñ'
+  Open Channel: 'Digeriñ ar chadenn'
+  Messages In This Chat: 'Kemennadennoù er flap-mañ'
+  No Messages In This Chat: 'N''eus bet skrivet netra gant {name} er flap-mañ abaoe m''ho peus e zigoret.'
+  Emote Suggestions: 'Kinnigoù emojioù'
+  Command Suggestions: 'Kinnigoù urzhioù'
+  Commands:
+    Me: 'Kas ho kemennadenn e liv hoc''h anv'
+    Color: 'Cheñch liv hoc''h anv, evel /color HotPink pe /color #1E90FF'
+  Color Changed: 'Liv hoc''h anv zo {color} bremañ.'
+  Color Failed: 'N''eus ket bet gallet cheñch liv hoc''h anv: {error}'
+  Characters Left: '{count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom'
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù
@@ -3776,6 +3810,7 @@ Emote Picker:
   Subscriber Emote: "{name}, evit ar goumananterien live {tier}"
   Follower Emote: "{name}, evit an heulierien"
   Search Results: 'Disoc''hoù an enklask'
+  Frequently Used: 'Implijet alies'
 Hashtag:
   Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.
 Date Picker:

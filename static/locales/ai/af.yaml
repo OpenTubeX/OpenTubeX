@@ -3969,6 +3969,40 @@ Twitch Chat:
   Sent In: "Gestuur in {name} se klets"
   Message Deleted: "Boodskap deur 'n moderator uitgevee"
   Chat Cleared: "'n Moderator het die klets skoongemaak."
+  Notices:
+    Subscribed: '{name} het op vlak {tier} ingeteken.'
+    Subscribed With Prime: '{name} het met Prime ingeteken.'
+    Subscription Months: 'Al {count} maande ingeteken.'
+    Gifted Subscription: '{name} het ’n vlak {tier}-intekening aan {recipient} geskenk.'
+    Gifting Subscriptions: '{name} skenk {count} vlak {tier}-intekening aan die gemeenskap. | {name} skenk {count} vlak {tier}-intekeninge aan die gemeenskap.'
+    Raid: '{name} raid met {count} kyker. | {name} raid met {count} kykers.'
+    New Chatter: '{name} is nuut hier. Sê hallo!'
+    Watch Streak: '{name} het {count} stroom agtereenvolgens gekyk. | {name} het {count} strome agtereenvolgens gekyk.'
+    Bits Badge: '{name} het ’n nuwe {count} Bits-kenteken verdien!'
+    Announcement: 'Aankondiging'
+    Anonymous Gifter: '’n Anonieme kyker'
+    Timed Out: '{name} het ’n time-out van {duration} gekry.'
+    Banned: '{name} is verban.'
+  First Message: 'Eerste boodskap'
+  Highlighted Message: 'Uitgeligte boodskap'
+  Redeemed Reward: '{reward} ingewissel'
+  Redeemed A Reward: '’n Beloning ingewissel'
+  Close User Card: 'Sluit profiel'
+  Account Created: 'Rekening geskep op {date}'
+  Following Since: 'Volg sedert {date}'
+  Subscribed Months: '{count} maand ingeteken | {count} maande ingeteken'
+  Mention: 'Noem'
+  Open Channel: 'Maak kanaal oop'
+  Messages In This Chat: 'Boodskappe in hierdie klets'
+  No Messages In This Chat: '{name} het nie in hierdie klets geskryf sedert jy dit oopgemaak het nie.'
+  Emote Suggestions: 'Emote-voorstelle'
+  Command Suggestions: 'Opdragvoorstelle'
+  Commands:
+    Me: 'Stuur jou boodskap in die kleur van jou naam'
+    Color: 'Verander die kleur van jou naam, soos /color HotPink of /color #1E90FF'
+  Color Changed: 'Jou naamkleur is nou {color}.'
+  Color Failed: 'Kon nie jou naamkleur verander nie: {error}'
+  Characters Left: '{count} karakter oor | {count} karakters oor'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes
@@ -3976,6 +4010,7 @@ Emote Picker:
   Subscriber Emote: "{name}, vir vlak {tier}-intekenaars"
   Follower Emote: "{name}, vir volgers"
   Search Results: 'Soekresultate'
+  Frequently Used: 'Gereeld gebruik'
 Hashtag:
   Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.
 Date Picker:

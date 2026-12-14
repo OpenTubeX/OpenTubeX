@@ -4261,6 +4261,40 @@ Twitch Chat:
   Sent In: "Išsiųsta {name} pokalbyje"
   Message Deleted: "Žinutę ištrynė moderatorius"
   Chat Cleared: "Moderatorius išvalė pokalbį."
+  Notices:
+    Subscribed: "{name} užsiprenumeravo {tier} lygio prenumeratą."
+    Subscribed With Prime: "{name} užsiprenumeravo su Prime."
+    Subscription Months: "Prenumeruoja jau {count} mėnesį. | Prenumeruoja jau {count} mėnesius. | Prenumeruoja jau {count} mėnesių."
+    Gifted Subscription: "{name} padovanojo {tier} lygio prenumeratą {recipient}."
+    Gifting Subscriptions: "{name} dovanoja bendruomenei {count} prenumeratą ({tier} lygio). | {name} dovanoja bendruomenei {count} prenumeratas ({tier} lygio). | {name} dovanoja bendruomenei {count} prenumeratų ({tier} lygio)."
+    Raid: "{name} rengia reidą su {count} žiūrovu. | {name} rengia reidą su {count} žiūrovais. | {name} rengia reidą su {count} žiūrovų."
+    New Chatter: "{name} rašo pirmą kartą. Pasisveikinkite!"
+    Watch Streak: "{name} žiūrėjo {count} transliaciją iš eilės. | {name} žiūrėjo {count} transliacijas iš eilės. | {name} žiūrėjo {count} transliacijų iš eilės."
+    Bits Badge: "{name} gavo naują {count} Bits ženklelį!"
+    Announcement: "Skelbimas"
+    Anonymous Gifter: "Anoniminis žiūrovas"
+    Timed Out: "{name} gavo laikiną draudimą: {duration}."
+    Banned: "{name} gavo draudimą."
+  First Message: "Pirmoji žinutė"
+  Highlighted Message: "Paryškinta žinutė"
+  Redeemed Reward: "Iškeista: {reward}"
+  Redeemed A Reward: "Iškeistas apdovanojimas"
+  Close User Card: "Uždaryti profilį"
+  Account Created: "Paskyra sukurta {date}"
+  Following Since: "Seka nuo {date}"
+  Subscribed Months: "Prenumeruoja {count} mėnesį | Prenumeruoja {count} mėnesius | Prenumeruoja {count} mėnesių"
+  Mention: "Paminėti"
+  Open Channel: "Atidaryti kanalą"
+  Messages In This Chat: "Žinutės šiame pokalbyje"
+  No Messages In This Chat: "{name} nieko nerašė šiame pokalbyje nuo tada, kai jį atidarėte."
+  Emote Suggestions: "Jaustukų pasiūlymai"
+  Command Suggestions: "Komandų pasiūlymai"
+  Commands:
+    Me: "Siųsti žinutę jūsų vardo spalva"
+    Color: "Pakeisti jūsų vardo spalvą, pavyzdžiui, /color HotPink arba /color #1E90FF"
+  Color Changed: "Jūsų vardo spalva dabar {color}."
+  Color Failed: "Nepavyko pakeisti jūsų vardo spalvos: {error}"
+  Characters Left: "Liko {count} simbolis | Liko {count} simboliai | Liko {count} simbolių"
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų
@@ -4268,6 +4302,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
   Follower Emote: "{name}, sekėjams"
   Search Results: 'Paieškos rezultatai'
+  Frequently Used: "Dažnai naudojami"
 Date Picker:
   Choose Month: Pasirinkti mėnesį ir metus
   Previous Month: Ankstesnis mėnuo

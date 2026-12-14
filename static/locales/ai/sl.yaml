@@ -4338,6 +4338,40 @@ Twitch Chat:
   Sent In: "Poslano v klepetu kanala {name}"
   Message Deleted: "Sporočilo je izbrisal moderator"
   Chat Cleared: "Moderator je počistil klepet."
+  Notices:
+    Subscribed: '{name} sklene naročnino stopnje {tier}.'
+    Subscribed With Prime: '{name} sklene naročnino s Prime.'
+    Subscription Months: 'Naročnina traja že {count} mesec. | Naročnina traja že {count} meseca. | Naročnina traja že {count} mesece. | Naročnina traja že {count} mesecev.'
+    Gifted Subscription: '{name} podari naročnino stopnje {tier} uporabniku {recipient}.'
+    Gifting Subscriptions: '{name} podarja skupnosti {count} naročnino stopnje {tier}. | {name} podarja skupnosti {count} naročnini stopnje {tier}. | {name} podarja skupnosti {count} naročnine stopnje {tier}. | {name} podarja skupnosti {count} naročnin stopnje {tier}.'
+    Raid: '{name} izvaja raid z {count} gledalcem. | {name} izvaja raid z {count} gledalcema. | {name} izvaja raid z {count} gledalci. | {name} izvaja raid z {count} gledalci.'
+    New Chatter: '{name} je tu prvič. Pozdravite!'
+    Watch Streak: '{name} gleda že {count} prenos zapored. | {name} gleda že {count} prenosa zapored. | {name} gleda že {count} prenose zapored. | {name} gleda že {count} prenosov zapored.'
+    Bits Badge: '{name} prejme novo značko {count} Bits!'
+    Announcement: 'Obvestilo'
+    Anonymous Gifter: 'Anonimni gledalec'
+    Timed Out: 'Uporabnik {name} je začasno utišan za {duration}.'
+    Banned: 'Uporabnik {name} je blokiran.'
+  First Message: 'Prvo sporočilo'
+  Highlighted Message: 'Poudarjeno sporočilo'
+  Redeemed Reward: 'Unovčena nagrada: {reward}'
+  Redeemed A Reward: 'Unovčena nagrada'
+  Close User Card: 'Zapri profil'
+  Account Created: 'Račun ustvarjen {date}'
+  Following Since: 'Sledi od {date}'
+  Subscribed Months: 'Naročnina: {count} mesec | Naročnina: {count} meseca | Naročnina: {count} mesece | Naročnina: {count} mesecev'
+  Mention: 'Omeni'
+  Open Channel: 'Odpri kanal'
+  Messages In This Chat: 'Sporočila v tem klepetu'
+  No Messages In This Chat: 'Odkar ste odprli ta klepet, od uporabnika {name} ni sporočil.'
+  Emote Suggestions: 'Predlogi emotikonov'
+  Command Suggestions: 'Predlogi ukazov'
+  Commands:
+    Me: 'Pošlji sporočilo v barvi svojega imena'
+    Color: 'Spremeni barvo svojega imena, na primer /color HotPink ali /color #1E90FF'
+  Color Changed: 'Barva vašega imena je zdaj {color}.'
+  Color Failed: 'Barve imena ni bilo mogoče spremeniti: {error}'
+  Characters Left: 'Še {count} znak | Še {count} znaka | Še {count} znaki | Še {count} znakov'
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov
@@ -4345,6 +4379,7 @@ Emote Picker:
   Subscriber Emote: "{name}, za naročnike stopnje {tier}"
   Follower Emote: "{name}, za sledilce"
   Search Results: 'Rezultati iskanja'
+  Frequently Used: 'Pogosto uporabljeni'
 Date Picker:
   Choose Month: Izberi mesec in leto
   Previous Month: Prejšnji mesec

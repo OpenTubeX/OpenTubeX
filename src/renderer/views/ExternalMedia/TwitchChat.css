@@ -229,7 +229,10 @@
   color: var(--dropdown-item-hover-text-color);
 }
 
+/* The name keeps its room, so what follows it gives way. */
 .twitchChatSuggestionName {
+  flex: none;
+  max-inline-size: 100%;
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -237,6 +240,18 @@
 }
 
 .twitchChatSuggestionLogin {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A command's description wraps beside its name. */
+.twitchChatSuggestionDescription {
+  flex: 1 1 auto;
+  min-inline-size: 0;
   color: var(--secondary-text-color);
   font-size: 0.75rem;
 }
@@ -344,4 +359,31 @@
   align-items: center;
   margin-inline-start: auto;
   color: var(--secondary-text-color);
+}
+
+.twitchChatSuggestion:has(> .twitchChatSuggestionEmote) {
+  align-items: center;
+}
+
+.twitchChatSuggestionEmote {
+  flex: none;
+  block-size: 24px;
+  inline-size: auto;
+  max-inline-size: 48px;
+  object-fit: contain;
+}
+
+/* Counts down the last characters a message has room for, beside the message box. */
+.twitchChatCounter {
+  flex: none;
+  min-inline-size: 2ch;
+  color: var(--secondary-text-color);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.twitchChatCounter.full {
+  color: var(--accent-color);
+  font-weight: bold;
 }

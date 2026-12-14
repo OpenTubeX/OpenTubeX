@@ -1214,5 +1214,17 @@
   "seek-bar-marker": {
     "ri": "git-commit-line",
     "material": "linear-scale-rounded"
+  },
+  "star": {
+    "ri": "star-line",
+    "material": "star-outline"
+  },
+  "gift": {
+    "ri": "gift-line",
+    "material": "featured-seasonal-and-gifts-outline"
+  },
+  "gem": {
+    "ri": "vip-diamond-line",
+    "material": "diamond-outline"
   }
 }

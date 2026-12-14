@@ -3773,6 +3773,40 @@ Twitch Chat:
   Sent In: "Στάλθηκε στη συνομιλία του {name}"
   Message Deleted: "Το μήνυμα διαγράφηκε από συντονιστή"
   Chat Cleared: "Ένας συντονιστής εκκαθάρισε τη συνομιλία."
+  Notices:
+    Subscribed: '{name} έκανε συνδρομή επιπέδου {tier}.'
+    Subscribed With Prime: '{name} έκανε συνδρομή με Prime.'
+    Subscription Months: 'Έχει συνδρομή εδώ και {count} μήνες.'
+    Gifted Subscription: '{name} χάρισε μια συνδρομή επιπέδου {tier} σε {recipient}.'
+    Gifting Subscriptions: '{name} χαρίζει {count} συνδρομή επιπέδου {tier} στην κοινότητα. | {name} χαρίζει {count} συνδρομές επιπέδου {tier} στην κοινότητα.'
+    Raid: '{name} κάνει raid με {count} θεατή. | {name} κάνει raid με {count} θεατές.'
+    New Chatter: 'Πρώτη φορά εδώ για {name}. Πείτε γεια!'
+    Watch Streak: '{name} παρακολούθησε {count} μετάδοση στη σειρά. | {name} παρακολούθησε {count} μεταδόσεις στη σειρά.'
+    Bits Badge: '{name} κέρδισε νέο σήμα {count} Bits!'
+    Announcement: 'Ανακοίνωση'
+    Anonymous Gifter: 'Ένας ανώνυμος θεατής'
+    Timed Out: '{name} έλαβε χρονικό αποκλεισμό για {duration}.'
+    Banned: '{name} αποκλείστηκε.'
+  First Message: 'Πρώτο μήνυμα'
+  Highlighted Message: 'Επισημασμένο μήνυμα'
+  Redeemed Reward: 'Εξαργύρωσε: {reward}'
+  Redeemed A Reward: 'Εξαργύρωσε μια ανταμοιβή'
+  Close User Card: 'Κλείσιμο προφίλ'
+  Account Created: 'Ο λογαριασμός δημιουργήθηκε στις {date}'
+  Following Since: 'Ακολουθεί από {date}'
+  Subscribed Months: 'Συνδρομή για {count} μήνα | Συνδρομή για {count} μήνες'
+  Mention: 'Αναφορά'
+  Open Channel: 'Άνοιγμα καναλιού'
+  Messages In This Chat: 'Μηνύματα σε αυτήν τη συνομιλία'
+  No Messages In This Chat: '{name} δεν έχει γράψει σε αυτήν τη συνομιλία από τότε που την ανοίξατε.'
+  Emote Suggestions: 'Προτάσεις emotes'
+  Command Suggestions: 'Προτάσεις εντολών'
+  Commands:
+    Me: 'Αποστολή μηνύματος στο χρώμα του ονόματός σας'
+    Color: 'Αλλαγή του χρώματος του ονόματός σας, π.χ. /color HotPink ή /color #1E90FF'
+  Color Changed: 'Το χρώμα του ονόματός σας είναι πλέον {color}.'
+  Color Failed: 'Δεν ήταν δυνατή η αλλαγή του χρώματος του ονόματός σας: {error}'
+  Characters Left: 'Απομένει {count} χαρακτήρας | Απομένουν {count} χαρακτήρες'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Αναζήτηση emotes
@@ -3780,6 +3814,7 @@ Emote Picker:
   Subscriber Emote: "{name}, για συνδρομητές επιπέδου {tier}"
   Follower Emote: "{name}, για ακολούθους"
   Search Results: 'Αποτελέσματα αναζήτησης'
+  Frequently Used: 'Συχνά χρησιμοποιούμενα'
 Hashtag:
   Load Error: Δεν ήταν δυνατή η φόρτωση των βίντεο αυτού του hashtag.
 Date Picker:

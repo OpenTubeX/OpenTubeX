@@ -4405,6 +4405,40 @@ Twitch Chat:
   Sent In: "Enviat al xat de {name}"
   Message Deleted: "Missatge eliminat per un moderador"
   Chat Cleared: "Un moderador ha buidat el xat."
+  Notices:
+    Subscribed: '{name} s''ha subscrit amb el nivell {tier}.'
+    Subscribed With Prime: '{name} s''ha subscrit amb Prime.'
+    Subscription Months: 'Porta {count} de mesos de subscripció. | Porta {count} mesos de subscripció.'
+    Gifted Subscription: '{name} ha regalat una subscripció de nivell {tier} a {recipient}.'
+    Gifting Subscriptions: '{name} regala {count} subscripció de nivell {tier} a la comunitat. | {name} regala {count} de subscripcions de nivell {tier} a la comunitat. | {name} regala {count} subscripcions de nivell {tier} a la comunitat.'
+    Raid: '{name} fa un raid amb {count} espectador. | {name} fa un raid amb {count} d''espectadors. | {name} fa un raid amb {count} espectadors.'
+    New Chatter: 'És el primer cop de {name} per aquí. Saluda!'
+    Watch Streak: '{name} ha vist {count} directe seguit. | {name} ha vist {count} de directes seguits. | {name} ha vist {count} directes seguits.'
+    Bits Badge: '{name} ha aconseguit una nova insígnia de {count} Bits!'
+    Announcement: 'Anunci'
+    Anonymous Gifter: 'Un espectador anònim'
+    Timed Out: 'S''ha expulsat temporalment {name} durant {duration}.'
+    Banned: 'S''ha bandejat {name}.'
+  First Message: 'Primer missatge'
+  Highlighted Message: 'Missatge destacat'
+  Redeemed Reward: 'Ha bescanviat {reward}'
+  Redeemed A Reward: 'Ha bescanviat una recompensa'
+  Close User Card: 'Tanca el perfil'
+  Account Created: 'Compte creat el {date}'
+  Following Since: 'Segueix des del {date}'
+  Subscribed Months: 'Subscripció de {count} mes | Subscripció de {count} de mesos | Subscripció de {count} mesos'
+  Mention: 'Menciona'
+  Open Channel: 'Obre el canal'
+  Messages In This Chat: 'Missatges en aquest xat'
+  No Messages In This Chat: '{name} no ha escrit en aquest xat des que l''has obert.'
+  Emote Suggestions: 'Suggeriments d''emotes'
+  Command Suggestions: 'Suggeriments d''ordres'
+  Commands:
+    Me: 'Envia el missatge amb el color del teu nom'
+    Color: 'Canvia el color del teu nom, per exemple /color HotPink o /color #1E90FF'
+  Color Changed: 'El color del teu nom ara és {color}.'
+  Color Failed: 'No s''ha pogut canviar el color del teu nom: {error}'
+  Characters Left: 'Queda {count} caràcter | Queden {count} de caràcters | Queden {count} caràcters'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes
@@ -4412,6 +4446,7 @@ Emote Picker:
   Subscriber Emote: "{name}, per a subscriptors de nivell {tier}"
   Follower Emote: "{name}, per a seguidors"
   Search Results: 'Resultats de la cerca'
+  Frequently Used: 'Usats sovint'
 Date Picker:
   Choose Month: Tria el mes i l’any
   Previous Month: Mes anterior
