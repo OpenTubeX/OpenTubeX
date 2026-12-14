@@ -10,7 +10,7 @@ import { lstat, mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile 
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
-import { settings } from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { isTrustedSender, sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
 import { createSerialQueue } from './serialQueue'
@@ -224,8 +224,9 @@ async function removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders) 
   }
 }
 
-function getDownloadFolder() {
-  return settings._findOne('ytDlpDownloadFolderPath').then(setting => setting?.value || app.getPath('downloads'))
+/** The download folder setting, which is empty while downloads go to the system's downloads folder */
+async function getDownloadFolder() {
+  return await readSetting('ytDlpDownloadFolderPath') || app.getPath('downloads')
 }
 
 /**
@@ -494,9 +495,8 @@ function setPendingDownloadStatus(status) {
 }
 
 async function getDownloadQueueSettings() {
-  const concurrency = await settings._findOne('ytDlpMaxConcurrentDownloads')
   return {
-    concurrency: normalizeDownloadConcurrency(concurrency?.value),
+    concurrency: normalizeDownloadConcurrency(await readSetting('ytDlpMaxConcurrentDownloads')),
   }
 }
 
@@ -506,7 +506,7 @@ async function getDownloadQueueSettings() {
  * @returns {Promise<'charging' | null>}
  */
 async function getAutomaticDownloadWaitingFor() {
-  const conditions = (await settings._findOne('ytDlpAutomaticDownloadConditions'))?.value
+  const conditions = await readSetting('ytDlpAutomaticDownloadConditions')
   return Array.isArray(conditions) && conditions.includes('charging') && powerMonitor.isOnBatteryPower() ? 'charging' : null
 }
 
@@ -782,7 +782,7 @@ async function startYtDlpDownload(
     return null
   }
 
-  if ((await settings._findOne('enableDownloads'))?.value === false) {
+  if (await readSetting('enableDownloads') === false) {
     return { error: 'downloads-disabled' }
   }
 
@@ -795,7 +795,7 @@ async function startYtDlpDownload(
     ? payload.subtitleFormat
     : ''
 
-  const globalCustomArgsSetting = (await settings._findOne('ytDlpDownloadCustomArgs'))?.value
+  const globalCustomArgsSetting = await readSetting('ytDlpDownloadCustomArgs')
   const globalCustomArgs = typeof globalCustomArgsSetting === 'string' && globalCustomArgsSetting.trim() !== ''
     ? splitArguments(globalCustomArgsSetting)
     : []
@@ -887,7 +887,7 @@ async function startYtDlpDownload(
   }
 
   /** @type {string} */
-  const downloadFolder = (await settings._findOne('ytDlpDownloadFolderPath'))?.value || app.getPath('downloads')
+  const downloadFolder = await getDownloadFolder()
   // The global custom arguments lead these, so they can keep a playlist in one process.
   const { args: commandArgs, truncatesLongTitles, directoryFields } =
     buildYtDlpDownloadArguments(payload, typeof globalCustomArgsSetting === 'string' ? globalCustomArgsSetting : '')
@@ -895,8 +895,8 @@ async function startYtDlpDownload(
   // cannot take `--paths` as its value. Each process appends its own URLs.
   args.push('--paths', downloadFolder, ...splitDownloadArguments(payload, commandArgs, 1).shared)
 
-  if (!isExternalMedia && usesYtDlpCookiesFor((await settings._findOne('ytDlpCookieUses'))?.value, 'downloads') &&
-    ((await settings._findOne('ytDlpPlaybackAuthMode'))?.value ?? 'none') !== 'none') {
+  if (!isExternalMedia && usesYtDlpCookiesFor(await readSetting('ytDlpCookieUses'), 'downloads') &&
+    await readSetting('ytDlpPlaybackAuthMode') !== 'none') {
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
     if (authenticationError !== null) return { error: authenticationError }
   }
@@ -1140,7 +1140,7 @@ async function startYtDlpDownload(
   try {
     await prependJsRuntimeArgument(executable, args)
     const bandwidthLimit = normalizeDownloadBandwidth(
-      (await settings._findOne('ytDlpDownloadBandwidthLimit'))?.value
+      await readSetting('ytDlpDownloadBandwidthLimit')
     )
     if (bandwidthLimit > 0) {
       const bandwidthShare = Math.max(1, Math.floor(

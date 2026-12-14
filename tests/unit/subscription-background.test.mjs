@@ -486,14 +486,13 @@ test('closing the last window leaves process shutdown to Quit, including macOS r
     const closed = vm.runInNewContext(`(${source.slice(start, end)})`, {
       process: { platform },
       mainWindow: {},
-      trayWindows: [],
       keepRefreshingInBackground: enabled,
       isQuitting: quitting,
       backgroundSubscriptions: {
         stop: () => calls.push('stop'),
         setBackground: async value => { assert.equal(value, true); calls.push('background') }
       },
-      ensureBackgroundTray: () => calls.push('tray'),
+      tray: { forgetHiddenWindows() {}, ensure: () => calls.push('tray') },
       handleQuit: () => calls.push('cleanup'),
     })
     closed()

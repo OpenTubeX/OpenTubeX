@@ -4,7 +4,7 @@ import asyncFs from 'node:fs/promises'
 import path from 'node:path'
 
 import { IpcChannels } from '../constants'
-import * as baseHandlers from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { handleTrusted } from './ipc'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
 import {
@@ -33,7 +33,7 @@ const recordThumbnail = records.record
 
 /** @returns {Promise<string | undefined>} */
 async function getWritableFolder() {
-  const folderPath = (await baseHandlers.settings._findOne('thumbnailFolderPath'))?.value
+  const folderPath = await readSetting('thumbnailFolderPath')
   if (typeof folderPath !== 'string' || folderPath.length === 0) return
 
   try {
@@ -45,7 +45,7 @@ async function getWritableFolder() {
 /** Lets windows pick the thumbnail folder and save thumbnails into it. */
 export function setupThumbnailSavingIpc() {
   handleTrusted(IpcChannels.CHOOSE_THUMBNAIL_FOLDER, async (event) => {
-    const currentPath = (await baseHandlers.settings._findOne('thumbnailFolderPath'))?.value
+    const currentPath = await readSetting('thumbnailFolderPath')
     return await chooseImageFolder(event.sender, currentPath, 'thumbnailFolderPath')
   })
 

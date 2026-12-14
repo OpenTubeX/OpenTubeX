@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, BrowserWindow, net, Notification } from 'electron'
-import { settings } from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { TabManager } from './tabs/TabManager'
 import { IpcChannels } from '../constants'
 import { supportsNativeNotifications } from './nativeNotifications'
@@ -66,7 +66,7 @@ export function showAutomaticDownloadNotification(payload, phase, downloadId = n
   }
 
   const thumbnail = isThumbnailUrl(payload.notification?.thumbnail) ? payload.notification.thumbnail : undefined
-  const showSystemNotification = () => showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail)
+  const showSystemNotification = (isWanted = () => true) => showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail, isWanted)
   if (notify) {
     notify({ title, body, thumbnail, target: getDownloadTarget(phase, payload.videoId, downloadId), showSystemNotification })
       .catch(error => console.error('Failed to show an automatic download notification', error))
@@ -75,10 +75,12 @@ export function showAutomaticDownloadNotification(payload, phase, downloadId = n
   }
 }
 
-async function showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail) {
+async function showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail, isWanted) {
   if (!supportsNativeNotifications(Notification)) return
 
   const icon = await loadNotificationImage(thumbnail)
+  // The notification mode may have changed while the thumbnail loaded.
+  if (!isWanted()) return
   const notification = new Notification({ title, body, ...(icon ? { icon } : {}) })
   activeAutomaticDownloadNotifications.add(notification)
   notification.once('close', () => activeAutomaticDownloadNotifications.delete(notification))
@@ -237,7 +239,7 @@ async function getAutomaticTemplateOptions(template) {
 
   let templates
   try {
-    templates = JSON.parse((await settings._findOne('ytDlpDownloadTemplates'))?.value || '[]')
+    templates = JSON.parse(await readSetting('ytDlpDownloadTemplates') || '[]')
   } catch {
     return null
   }
@@ -274,7 +276,7 @@ export async function authorizeAutomaticDownload(payload, discoveryPreviouslyAut
 
   let rules
   try {
-    rules = JSON.parse((await settings._findOne('ytDlpAutomaticDownloadRules'))?.value || '{}')
+    rules = JSON.parse(await readSetting('ytDlpAutomaticDownloadRules') || '{}')
   } catch {
     return null
   }

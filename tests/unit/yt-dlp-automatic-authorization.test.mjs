@@ -26,7 +26,7 @@ function authorize (templateOptions, rule = {}) {
     AUTOMATIC_TITLE_TERM_LIMIT: 20,
     AUTOMATIC_TITLE_TERM_LENGTH_LIMIT: 100,
     BUILT_IN_AUTOMATIC_TEMPLATE_OPTIONS: new Map(),
-    settings: { _findOne: async key => ({ value: settingValues[key] }) },
+    readSetting: async key => settingValues[key],
     structuredClone
   })
   vm.runInContext(`${source.slice(start).replaceAll('export async function', 'async function')}\nglobalThis.authorizeAutomaticDownload = authorizeAutomaticDownload`, context)

@@ -48,7 +48,8 @@ export async function loadNotificationImage(url) {
     } finally {
       signal.removeEventListener('abort', stop)
     }
-    if (signal.aborted) return undefined
+    // The thumbnail settings may have changed while the image loaded.
+    if (signal.aborted || !imagesAllowed()) return undefined
     const image = nativeImage.createFromBuffer(Buffer.concat(chunks))
     if (image.isEmpty()) return undefined
     return process.platform === 'linux' ? cropToSquare(image) : image

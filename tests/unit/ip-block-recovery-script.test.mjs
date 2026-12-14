@@ -27,13 +27,9 @@ function loadRunner(platform, spawn, fileStat = async () => ({ isFile: () => tru
     setTimeout,
     clearTimeout,
     asyncFs: { stat: fileStat },
-    baseHandlers: {
-      settings: {
-        _findOne: async (key) => {
-          assert.equal(key, 'videoIpBlockScriptPath')
-          return { value: savedPath }
-        }
-      }
+    readSetting: async (key) => {
+      assert.equal(key, 'videoIpBlockScriptPath')
+      return savedPath
     }
   })
   return (scriptPath, configuredPath = scriptPath, timeoutMs = undefined) => {

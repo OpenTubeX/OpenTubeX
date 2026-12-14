@@ -4,7 +4,6 @@ import { isIP } from 'node:net'
 import { clipboard, net, session, shell } from 'electron'
 
 import { IpcChannels } from '../constants'
-import * as baseHandlers from '../datastores/handlers/base'
 import { getTabShareLink } from '../renderer/helpers/share'
 import {
   buildSearchUrl,
@@ -22,6 +21,7 @@ import {
 } from './subscriptionAutoRefresh'
 import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
+import { readSetting } from './settings'
 
 // Page titles are short; this only bounds what a renderer can hand to new tabs
 const MAX_LINK_TITLE_LENGTH = 1000
@@ -218,9 +218,9 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
   const faviconPromises = new Map()
   let configuredSearchEngines = parseSearchEngines(DEFAULT_SEARCH_ENGINES_SETTING)
   // Menus must not queue a settings read behind unrelated writes on slow storage.
-  const configuredSearchEnginesReady = baseHandlers.settings._findOne('contextMenuSearchEngines')
-    .then(setting => {
-      configuredSearchEngines = parseSearchEngines(setting?.value ?? DEFAULT_SEARCH_ENGINES_SETTING)
+  const configuredSearchEnginesReady = readSetting('contextMenuSearchEngines')
+    .then(value => {
+      configuredSearchEngines = parseSearchEngines(value)
     })
     .catch(error => {
       console.warn('Failed to load context-menu search engines:', error)

@@ -8,7 +8,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, net } from 'electron'
-import { settings } from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { buildYtDlpStoryboardVtt } from './ytDlpStoryboard'
 import { downloadYtDlpSubtitle } from './ytDlpSubtitle'
 import { isYouTubeSubtitleUrl } from '../youtubeSubtitle'
@@ -149,12 +149,12 @@ const PLAYBACK_INFO_TIMEOUT = 60_000
  * @returns {Promise<string | null>} an error message, or null when configured
  */
 export async function pushYtDlpPlaybackAuthenticationArguments(args) {
-  const authenticationMode = (await settings._findOne('ytDlpPlaybackAuthMode'))?.value
-  const browserProfile = (await settings._findOne('ytDlpPlaybackCookiesBrowserProfile'))?.value
+  const authenticationMode = await readSetting('ytDlpPlaybackAuthMode')
+  const browserProfile = await readSetting('ytDlpPlaybackCookiesBrowserProfile')
   const authenticationValue = authenticationMode === 'file'
-    ? (await settings._findOne('ytDlpPlaybackCookiesPath'))?.value
+    ? await readSetting('ytDlpPlaybackCookiesPath')
     : authenticationMode === 'browser'
-      ? (await settings._findOne('ytDlpPlaybackCookiesBrowser'))?.value
+      ? await readSetting('ytDlpPlaybackCookiesBrowser')
       : ''
 
   if (typeof authenticationValue !== 'string' || authenticationValue.trim() === '') {
@@ -185,7 +185,7 @@ const subtitleRequests = new Map()
 export async function handleYtDlpGetSubtitle(event, url) {
   if (!isYouTubeSubtitleUrl(url)) return null
 
-  if (!usesYtDlpCookiesFor((await settings._findOne('ytDlpCookieUses'))?.value, 'subtitles')) return null
+  if (!usesYtDlpCookiesFor(await readSetting('ytDlpCookieUses'), 'subtitles')) return null
 
   const args = []
   if (await pushYtDlpPlaybackAuthenticationArguments(args) !== null) return null

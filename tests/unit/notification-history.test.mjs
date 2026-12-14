@@ -330,6 +330,19 @@ test('turning notifications off while the bell saves shows no system notificatio
     showSystemNotification: () => { systemShown++ }
   })
   assert.equal(systemShown, 0)
+
+  // Also while the system notification loads its thumbnail
+  mode = 'system'
+  await notify({
+    title: 'Title',
+    body: 'Body',
+    target: { kind: 'video', path: '/watch/abc' },
+    showSystemNotification: async isWanted => {
+      mode = 'off'
+      if (isWanted()) systemShown++
+    }
+  })
+  assert.equal(systemShown, 0)
 })
 
 test('entries keep web thumbnails, and uploads get theirs from the configured template', () => {

@@ -29,7 +29,7 @@ function trustedIpc(handlers, listeners) {
 }
 
 async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {}) {
-  const main = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
+  const mainSettings = await readFile(new URL('../../src/main/settings.js', import.meta.url), 'utf8')
   const castIpc = await readFile(new URL('../../src/main/castIpc.js', import.meta.url), 'utf8')
   const handlers = new Map()
   const listeners = new Map()
@@ -60,7 +60,7 @@ async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {
     process: { argv: [], env: {}, versions: {} },
     console,
     isOpenTubeXUrl: url => url === 'app://opentubex/index.html',
-    baseHandlers: { settings: { _findOne: async id => ({ value: id in settings ? settings[id] : defaultInstance }) } },
+    readSetting: async id => id in settings ? settings[id] : defaultInstance,
     normalizeYatteeServerUrl,
     invidiousAuthorizations: new Map(),
     resolveCastMediaAddresses,
@@ -83,7 +83,7 @@ async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {
       }
     }
   })
-  vm.runInContext(main.match(/ {2}async function getConfiguredApiServerUrl\(\) \{[\s\S]*?\n {2}\}/)[0], context)
+  vm.runInContext(mainSettings.match(/^export async function getConfiguredApiServerUrl\(\) \{[\s\S]*?\n\}/m)[0].replace('export ', ''), context)
   vm.runInContext(castIpc.slice(castIpc.indexOf('  const createMediaAddressResolver ='), castIpc.indexOf('  handleTrusted(IpcChannels.DLNA_DISCOVER')), context)
   vm.runInContext(castIpc.slice(castIpc.indexOf('  const castOwners ='), castIpc.indexOf('  handleTrusted(IpcChannels.CAST_STATUS')), context)
   const preloadSubscriptions = (await readFile(new URL('../../src/preload/ipcSubscriptions.js', import.meta.url), 'utf8'))

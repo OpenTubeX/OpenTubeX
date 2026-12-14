@@ -5,7 +5,7 @@ import { promisify } from 'util'
 import { brotliDecompress } from 'zlib'
 import { load as loadYaml } from 'js-yaml'
 
-import * as baseHandlers from '../datastores/handlers/base'
+import { readSettings } from './settings'
 import { composeLocaleMessages } from '../localeComposition'
 import { resolveSystemLocale } from '../systemLocale'
 import { expandMultipleOnlyPluralMessages, selectPluralForm } from '../renderer/i18n/plurals'
@@ -53,11 +53,9 @@ async function loadLocaleMessages(locale, source = 'human') {
  */
 export async function createMainTranslator() {
   const fallbackLocale = 'en-US'
-  const storedLocale = (await baseHandlers.settings._findOne('currentLocale'))?.value
-  const storedAITranslationPreference = (await baseHandlers.settings._findOne('useAITranslationCompletions'))?.value
-  const useAITranslationCompletions = storedAITranslationPreference == null
-    ? true
-    : storedAITranslationPreference === true
+  const { currentLocale: storedLocale, useAITranslationCompletions: storedAITranslationPreference } =
+    await readSettings(['currentLocale', 'useAITranslationCompletions'])
+  const useAITranslationCompletions = storedAITranslationPreference === true
   // Match the renderer, which resolves "system" from the same system locale.
   const currentLocale = typeof storedLocale === 'string' && storedLocale !== 'system'
     ? storedLocale

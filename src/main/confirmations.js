@@ -1,49 +1,37 @@
 import { dialog } from 'electron'
 
 import { IpcChannels, MULTIPLE_TABS_CONFIRM_THRESHOLD } from '../constants'
-import * as baseHandlers from '../datastores/handlers/base'
 import { getMainTranslator } from './mainTranslator'
 import { isOpenTubeXUrl } from './utils'
 import { onTrusted } from './ipc'
+import { readSetting, settingDefault } from './settings'
 
-const DEFAULT_CONFIRM_CLOSE_APP = true
-const DEFAULT_CONFIRM_CLOSE_WINDOW_WITH_MULTIPLE_TABS = true
-const DEFAULT_CONFIRM_QUIT_WITH_RUNNING_DOWNLOADS = true
 const MULTIPLE_TABS_CONFIRMATION_SETTING_KEYS = {
   close: 'confirmCloseMultipleTabs',
   load: 'confirmLoadMultipleTabs',
   unload: 'confirmUnloadMultipleTabs'
 }
 
-async function getConfirmCloseApp() {
+/**
+ * @param {string} settingKey
+ * @param {string} description
+ * @returns {Promise<boolean>}
+ */
+async function readConfirmationSetting(settingKey, description) {
   try {
-    const value = (await baseHandlers.settings._findOne('confirmCloseApp'))?.value
-    return typeof value === 'boolean' ? value : DEFAULT_CONFIRM_CLOSE_APP
+    const value = await readSetting(settingKey)
+    return typeof value === 'boolean' ? value : settingDefault(settingKey)
   } catch (error) {
-    console.error('Failed to load close confirmation preference:', error)
-    return DEFAULT_CONFIRM_CLOSE_APP
+    console.error(`Failed to load ${description}:`, error)
+    return settingDefault(settingKey)
   }
 }
 
-async function getConfirmQuitWithRunningDownloads() {
-  try {
-    const value = (await baseHandlers.settings._findOne('confirmQuitWithRunningDownloads'))?.value
-    return typeof value === 'boolean' ? value : DEFAULT_CONFIRM_QUIT_WITH_RUNNING_DOWNLOADS
-  } catch (error) {
-    console.error('Failed to load running downloads quit confirmation preference:', error)
-    return DEFAULT_CONFIRM_QUIT_WITH_RUNNING_DOWNLOADS
-  }
-}
-
-async function getConfirmCloseWindowWithMultipleTabs() {
-  try {
-    const value = (await baseHandlers.settings._findOne('confirmCloseWindowWithMultipleTabs'))?.value
-    return typeof value === 'boolean' ? value : DEFAULT_CONFIRM_CLOSE_WINDOW_WITH_MULTIPLE_TABS
-  } catch (error) {
-    console.error('Failed to load window close confirmation preference:', error)
-    return DEFAULT_CONFIRM_CLOSE_WINDOW_WITH_MULTIPLE_TABS
-  }
-}
+const getConfirmCloseApp = () => readConfirmationSetting('confirmCloseApp', 'close confirmation preference')
+const getConfirmQuitWithRunningDownloads = () =>
+  readConfirmationSetting('confirmQuitWithRunningDownloads', 'running downloads quit confirmation preference')
+const getConfirmCloseWindowWithMultipleTabs = () =>
+  readConfirmationSetting('confirmCloseWindowWithMultipleTabs', 'window close confirmation preference')
 
 /**
  * @param {'close' | 'load' | 'unload'} action
@@ -56,11 +44,11 @@ async function getConfirmMultipleTabsAction(action, profileSettings) {
   try {
     const value = profileSettings && Object.hasOwn(profileSettings, settingKey)
       ? profileSettings[settingKey]
-      : (await baseHandlers.settings._findOne(settingKey))?.value
-    return typeof value === 'boolean' ? value : true
+      : await readSetting(settingKey)
+    return typeof value === 'boolean' ? value : settingDefault(settingKey)
   } catch (error) {
     console.error(`Failed to load ${action} tabs confirmation preference:`, error)
-    return true
+    return settingDefault(settingKey)
   }
 }
 

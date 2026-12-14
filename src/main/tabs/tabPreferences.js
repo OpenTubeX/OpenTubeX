@@ -13,6 +13,7 @@ import * as baseHandlers from '../../datastores/handlers/base.js'
 import { canHaveOwnSettings, profileSettingsId } from '../../profileSettings.js'
 import { isPlainObject } from '../../sharedUtils.js'
 import { normalizeRoutePath } from './tabRoutes.js'
+import { readSetting, readSettings, settingValue } from '../settings.js'
 
 export const DEFAULT_NEW_TAB_POSITION = 'afterCurrentInOrder'
 const VALID_NEW_TAB_POSITIONS = new Set(['end', 'afterCurrent', 'afterCurrentInOrder'])
@@ -65,7 +66,7 @@ export function getTabCloseFocus() {
  */
 export async function refreshStoredTabCloseFocus() {
   try {
-    setTabCloseFocus((await baseHandlers.settings._findOne('tabCloseFocus'))?.value)
+    setTabCloseFocus(await readSetting('tabCloseFocus'))
   } catch (error) {
     console.error('Failed to load tab close focus preference:', error)
   }
@@ -97,12 +98,9 @@ export function getNewTabSkipSilence() {
  */
 export async function refreshStoredSkipSilenceSettings() {
   try {
-    const [showButtonSetting, defaultSetting] = await Promise.all([
-      baseHandlers.settings._findOne('showSkipSilenceButton'),
-      baseHandlers.settings._findOne('enableSkipSilenceByDefault')
-    ])
-    setShowSkipSilenceButton(showButtonSetting?.value)
-    setEnableSkipSilenceByDefault(defaultSetting?.value)
+    const settings = await readSettings(['showSkipSilenceButton', 'enableSkipSilenceByDefault'])
+    setShowSkipSilenceButton(settings.showSkipSilenceButton)
+    setEnableSkipSilenceByDefault(settings.enableSkipSilenceByDefault)
   } catch (error) {
     console.error('Failed to load skip silence preferences:', error)
   }
@@ -113,8 +111,7 @@ export async function refreshStoredSkipSilenceSettings() {
  */
 export async function getStoredNewTabPosition() {
   try {
-    const value = (await baseHandlers.settings._findOne('newTabPosition'))?.value
-    return normalizeNewTabPosition(value)
+    return normalizeNewTabPosition(await readSetting('newTabPosition'))
   } catch (error) {
     console.error('Failed to load new tab position preference:', error)
     return DEFAULT_NEW_TAB_POSITION
@@ -128,7 +125,7 @@ export async function getStoredNewTabPosition() {
  */
 export async function getStoredStartupProfileSettings() {
   try {
-    const defaultProfile = (await baseHandlers.settings._findOne('defaultProfile'))?.value
+    const defaultProfile = await readSetting('defaultProfile')
     if (!canHaveOwnSettings(defaultProfile)) return {}
     const settings = (await baseHandlers.settings._findOne(profileSettingsId(defaultProfile)))?.value
     return isPlainObject(settings) ? settings : {}
@@ -192,10 +189,10 @@ export async function getStoredLandingRoute(profileSettings = {}) {
     const supportsLocalApi = !!process.env.SUPPORTS_LOCAL_API
     const availablePages = filterAvailableNavigationItems(configuredPages, {
       supportsLocalApi,
-      backendPreference: backendPreferenceSetting?.value ?? (supportsLocalApi ? 'local' : 'invidious'),
-      backendFallback: backendFallbackSetting?.value === true,
-      showWatchStats: (rememberHistorySetting?.value ?? true) &&
-        (enableWatchStatsSetting?.value ?? true),
+      backendPreference: settingValue('backendPreference', backendPreferenceSetting),
+      backendFallback: settingValue('backendFallback', backendFallbackSetting) === true,
+      showWatchStats: settingValue('rememberHistory', rememberHistorySetting) &&
+        settingValue('enableWatchStats', enableWatchStatsSetting),
       // Electron always has yt-dlp
       supportsYtDlp: true,
       enableTwitchPage: isTwitchPageEnabled(enableTwitchPageSetting?.value, disabledPlatformsSetting?.value),
@@ -214,7 +211,7 @@ export async function getStoredLandingRoute(profileSettings = {}) {
  */
 export async function getStoredCloseWindowWithLastTab() {
   try {
-    return (await baseHandlers.settings._findOne('closeWindowWithLastTab'))?.value !== false
+    return await readSetting('closeWindowWithLastTab') !== false
   } catch (error) {
     console.error('Failed to load last tab close preference:', error)
     return true
@@ -226,7 +223,7 @@ export async function getStoredCloseWindowWithLastTab() {
  */
 export async function getStoredSwitchToNewTabs() {
   try {
-    return (await baseHandlers.settings._findOne('switchToNewTabs'))?.value === true
+    return await readSetting('switchToNewTabs') === true
   } catch (error) {
     console.error('Failed to load new tab switch preference:', error)
     return false
@@ -238,7 +235,7 @@ export async function getStoredSwitchToNewTabs() {
  */
 export async function getStoredRememberTabNavigationHistory() {
   try {
-    return (await baseHandlers.settings._findOne('rememberTabNavigationHistory'))?.value === true
+    return await readSetting('rememberTabNavigationHistory') === true
   } catch (error) {
     console.error('Failed to load tab navigation history preference:', error)
     return false

@@ -2,7 +2,7 @@
 import { app, BrowserWindow, dialog } from 'electron'
 
 import { IpcChannels } from '../constants'
-import * as baseHandlers from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { handleTrusted } from './ipc'
 
 /**
@@ -21,7 +21,7 @@ export function setupBackupIpc({ createBackupArchive, updateSettingFromMain, che
   }, null)
 
   handleTrusted(IpcChannels.CHOOSE_SCHEDULED_BACKUP_FOLDER, async (event) => {
-    const currentPath = (await baseHandlers.settings._findOne('scheduledBackupFolderPath'))?.value
+    const currentPath = await readSetting('scheduledBackupFolderPath')
     /** @type {import('electron').OpenDialogOptions} */
     const options = { defaultPath: currentPath || app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] }
     const window = BrowserWindow.fromWebContents(event.sender)

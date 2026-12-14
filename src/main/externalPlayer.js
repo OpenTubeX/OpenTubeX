@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { BrowserWindow, dialog } from 'electron'
 import { settings } from '../datastores/handlers/base'
+import { readSetting } from './settings'
 import { getMainTranslator } from './mainTranslator'
 import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { UnsupportedPlayerActions } from '../constants'
@@ -57,7 +58,7 @@ const externalPlayerCmdArgs = new Map()
  */
 export async function handleOpenInExternalPlayer(event, payload) {
   /** @type {string} */
-  const externalPlayer = (await settings._findOne('externalPlayer'))?.value || ''
+  const externalPlayer = await readSetting('externalPlayer') || ''
 
   // External player setting not set or set to "none"
   if (externalPlayer === '') {
@@ -96,12 +97,12 @@ export async function handleOpenInExternalPlayer(event, payload) {
   const unsupportedActions = []
 
   /** @type {boolean} */
-  const ignoreWarnings = (await settings._findOne('externalPlayerIgnoreWarnings'))?.value || false
+  const ignoreWarnings = await readSetting('externalPlayerIgnoreWarnings')
 
   /** @type {boolean} */
-  const ignoreDefaultArgs = (await settings._findOne('externalPlayerIgnoreDefaultArgs'))?.value || false
+  const ignoreDefaultArgs = await readSetting('externalPlayerIgnoreDefaultArgs')
 
-  const customArgs = parseCustomArguments((await settings._findOne('externalPlayerCustomArgs'))?.value)
+  const customArgs = parseCustomArguments(await readSetting('externalPlayerCustomArgs'))
   if (customArgs === null) {
     console.error('Invalid external player arguments')
     return refused
@@ -203,7 +204,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
   }
 
   /** @type {string} */
-  const externalPlayerExecutable = (await settings._findOne('externalPlayerExecutable'))?.value || ''
+  const externalPlayerExecutable = await readSetting('externalPlayerExecutable') || ''
 
   const executable = externalPlayerExecutable.length > 0 ? externalPlayerExecutable : cmdArgs.defaultExecutable
 
@@ -265,7 +266,7 @@ async function confirmCustomArguments(webContents, externalPlayer, executable, c
   if (customArgs.length === 0) return true
 
   const approvalKey = customArgumentsApprovalKey(externalPlayer, executable, customArgs)
-  if ((await settings._findOne(EXTERNAL_PLAYER_APPROVED_ARGS_SETTING))?.value === approvalKey) return true
+  if (await readSetting(EXTERNAL_PLAYER_APPROVED_ARGS_SETTING) === approvalKey) return true
 
   const t = await getMainTranslator()
   const window = webContents.isDestroyed() ? null : BrowserWindow.fromWebContents(webContents)

@@ -5,13 +5,14 @@ import * as https from 'node:https'
 
 import { getApiOrder } from '../apiBackends'
 import { IpcChannels } from '../constants'
-import { settings, videoMetadataCache } from '../datastores'
+import { videoMetadataCache } from '../datastores'
 import { desktopDatastorePaths } from '../datastores/sqliteNode'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
 import { createSerialQueue } from './serialQueue'
 import { isNonPublicNetworkAddress } from './utils'
 import { handleTrusted, sendToAppWindows } from './ipc'
+import { readSetting } from './settings'
 import { isVideoId } from '../sharedUtils'
 const MAX_TITLE_LENGTH = 10_000
 const MAX_DESCRIPTION_LENGTH = 1_000_000
@@ -536,14 +537,13 @@ export function recordOriginalFeedTitles(titles) {
  */
 export async function recordSubscriptionFeedTitles(updates) {
   try {
-    const setting = async (id, defaultValue) => (await settings.findOneAsync({ _id: id }))?.value ?? defaultValue
-    if (await setting('enableVideoMetadataCache', false) !== true) return
+    if (await readSetting('enableVideoMetadataCache') !== true) return
     // Users who only allow an Invidious-compatible backend keep the feed's own
     // titles, as the lookups would contact YouTube.
-    const contactsYouTube = getApiOrder(await setting('backendPreference', 'local'), await setting('backendFallback', false), true)
+    const contactsYouTube = getApiOrder(await readSetting('backendPreference'), await readSetting('backendFallback'), true)
       .includes('local')
     // Feed cards then look up the original titles, and report them.
-    const cardsLookUpTitles = contactsYouTube && await setting('avoidTranslation', 'disabled') === 'entire_app'
+    const cardsLookUpTitles = contactsYouTube && await readSetting('avoidTranslation') === 'entire_app'
 
     await recordFeedVideoTitles(updates
       .filter(({ field, entries }) => VIDEO_FEED_FIELDS.has(field) && Array.isArray(entries))

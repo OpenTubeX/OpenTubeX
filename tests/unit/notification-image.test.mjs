@@ -34,6 +34,10 @@ test('notification images stay off while the thumbnail settings hide or blur thu
 
   allowed = true
   assert.equal((await loadNotificationImage('https://i.ytimg.com/vi/abc/mqdefault.jpg')).size, 3)
+
+  // Hiding thumbnails while one loads keeps it out of the notification.
+  respond = async () => { allowed = false; return new Response(new Uint8Array([1, 2, 3])) }
+  assert.equal(await loadNotificationImage('https://i.ytimg.com/vi/abc/mqdefault.jpg'), undefined)
 })
 
 test('notification images give up on a body that stalls past the timeout', { timeout: 5000 }, async t => {

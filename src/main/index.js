@@ -1,13 +1,11 @@
 import { ClosedWindowHistory } from './tabs/ClosedWindowHistory.js'
 import { createScopedFileWatchQueues } from './watchQueue.js'
-import { createSerialQueue } from './serialQueue.js'
-import { writeFileAtomic } from './writeFileAtomic.js'
 import { fetchRumblePage, passRumbleChallenge } from './rumblePages.js'
 import {
   app, BrowserWindow, Menu, dialog,
   powerSaveBlocker, screen, session,
   nativeTheme, net, protocol, clipboard, ClipboardItem,
-  shell, Tray, Notification, ShareMenu, nativeImage,
+  shell, ShareMenu,
   webContents as electronWebContents
 } from 'electron'
 import './applicationDataBootstrap'
@@ -21,15 +19,11 @@ import {
   getConfiguredKeyboardShortcuts,
   getElectronAccelerator,
   SEARCH_CHAR_LIMIT,
-  BASE_THEME_BACKGROUND_COLORS,
   LIGHT_BASE_THEMES,
   DARK_BASE_THEMES,
-  DEFAULT_SYSTEM_THEMES,
   UI_SCALE,
 } from '../constants'
 import { isCustomThemeValue } from '../customTheme'
-import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, materialColorScheme, materialSeedPalette, materialThemeMode } from '../materialTheme.js'
-import { resolveSystemTheme } from '../appearanceSettings'
 import { SHARED_ONLY_SETTINGS, profileSettingsOf } from '../profileSettings.js'
 import { applySyncServerUserAgent } from '../syncServerUserAgent'
 import { applyYouTubeUserAgent } from '../youTubeUserAgent'
@@ -49,7 +43,7 @@ import { FcastManager } from './fcast'
 import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
 import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
 import { createTwitchLiveNotifier } from './twitchLiveNotifications'
-import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, setEndedDownloadListener, setFinishedDownloadListener, shutdownYtDlpDownloads } from './ytDlp'
+import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -58,7 +52,7 @@ import { getObsidianAppendUri } from './obsidian'
 import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isExternalBrowserUrl, isOpenTubeXUrl } from './utils'
 import { createBackgroundExternalLinkOpener } from './backgroundExternalLink'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
-import { normalizeYatteeServerUrl, usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
+import { usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
 import { RendererCors } from './rendererCors'
 import { RequestErrors } from './requestErrors'
 import { TabManager } from './tabs/TabManager'
@@ -72,41 +66,30 @@ import { LiveReminderManager } from './LiveReminderManager'
 import { requestVoiceOverTranslation } from './voiceOverTranslation'
 import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
 import { setupRemovedVideosIpc } from './removedVideos'
-import { shouldAdvanceDockMediaSequence } from './dockMediaSession'
+import { setupDockMedia } from './dockMedia'
 import { setupStorageIpc } from './storage'
 import {
   createKdeWaylandWindowStateBackend,
-  isKdePlasmaDesktop,
   isWaylandPlatform as detectWaylandPlatform,
-  monitorKdeWaylandWindowState,
   shouldMonitorKdeWaylandWindowState,
 } from './kdeWaylandWindowState'
 import { createSubscriptionBackgroundService } from './subscriptionBackground'
-import {
-  createNativePictureInPictureBounds,
-  createPictureInPictureBoundsStore,
-  loadMacosNative
-} from './pictureInPictureBounds'
-import { startKwinPictureInPictureBounds } from './kwinPictureInPictureBounds'
+import { setupPictureInPicture } from './pictureInPicture'
 import { createUploadNotifier } from './uploadNotifications'
-import { createNotificationHistory, createNotifier, createSystemNotificationLinks } from './notificationHistory'
-import { loadNotificationImage, setNotificationImagesAllowed } from './notificationImage'
-import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
-import { getDownloadTarget, getFeedItemNotificationTarget, getLiveReminderTarget, isNotificationAboutRoute, parseRecordedNotification } from '../notificationHistory'
-import { getCommentNotificationTarget, getCommentWebUrl } from '../commentReplyTracking'
-import { supportsNativeNotifications } from './nativeNotifications'
-import { getTrayMenuIcon } from './trayMenuIcons'
+import { setupNotifications } from './notifications'
+import { getLiveReminderTarget } from '../notificationHistory'
+import { setupTray } from './tray'
 import { createScheduledBackups } from './scheduledBackups'
 import { createBackupArchiveFactory } from './backupArchive'
 import { createDatastoreRequestTracker } from './datastoreRequests'
 import { resolveScope, setupDatastoreIpc } from './datastoreIpc'
 import { settingSyncMessage, writeSynced } from './datastoreSync'
-import { getWindowButtonLayout, onWindowButtonLayoutChanged } from './windowButtonLayout'
-import { watchTrayColorScheme } from './trayColorScheme'
+import { customTitleBarWindowOptions, setupCustomTitleBar } from './customTitleBar'
+import { setupThemeSource } from './themeSource'
 import { createAppIconManager } from './appIcon'
 import { createLinuxDesktopEntry } from './linuxDesktopEntry'
-import { createPictureInPictureIcon } from './pictureInPictureIcon'
-import { findX11PictureInPictureWindow, setX11WindowIcon } from './x11Windows'
+import { setupVideoFullscreen } from './videoFullscreen'
+import { createKdeWindowIdentity, reloadCrashedRenderer } from './windowState'
 import { readStartupColorScheme, systemPrefersDark } from './startupColorScheme'
 import { setDiagnosticLogging, setupDiagnosticLogIpc } from './diagnosticLog'
 import { getMainTranslator, resetMainTranslator } from './mainTranslator'
@@ -131,6 +114,8 @@ import { getSystemAccentColor, setupSystemInfoIpc } from './systemInfoIpc'
 import { setupToastIpc } from './toastIpc'
 import { setupWatchQueueIpc } from './watchQueueIpc'
 import { handleDownloadMediaRequest, setupYtDlpIpc } from './ytDlpIpc'
+import { getLinkUrl, getNormalizedLinkArg, registerProtocolClient } from './deepLinks'
+import { getConfiguredApiServerUrl, readSetting, readSettings, settingDefault, settingValue } from './settings'
 import { isSyncServerOidcCallbackUrl } from '../renderer/helpers/sync-server-oidc'
 
 const castSenderPath = path.resolve(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/opentubex-cast' : 'opentubex-cast') + (process.platform === 'win32' ? '.exe' : '')
@@ -215,164 +200,9 @@ function runApp() {
   const devServerPort = process.env.OPENTUBEX_DEV_SERVER_PORT ?? '9080'
   const ROOT_APP_URL = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle/index.html'
 
-  const dockMediaSessions = new Map()
-  const dockMediaTrackedWindowIds = new Set()
-  let dockMediaPlaySequence = 0
-  let dockMediaLabels = {
-    previous: 'Previous',
-    play: 'Play',
-    pause: 'Pause',
-    next: 'Next',
-    rewind: 'Rewind 10 seconds',
-    forward: 'Forward 10 seconds',
-    newWindow: 'New Window'
-  }
-
-  function getDockMediaSession() {
-    const sessions = Array.from(dockMediaSessions.values())
-      .filter(({ manager }) => !manager.browserWindow.isDestroyed())
-    const playingSessions = sessions.filter(({ playbackState }) => playbackState === 'playing')
-
-    if (playingSessions.length > 0) {
-      return playingSessions.reduce((latest, session) => (
-        session.lastPlayedAt > latest.lastPlayedAt ? session : latest
-      ))
-    }
-
-    const focusedSession = sessions.find(({ manager, hasMetadata }) => (
-      hasMetadata && manager.browserWindow.isFocused()
-    ))
-    if (focusedSession) {
-      return focusedSession
-    }
-
-    return sessions
-      .filter(({ hasMetadata }) => hasMetadata)
-      .sort((left, right) => right.updatedAt - left.updatedAt)[0] ?? null
-  }
-
-  /** @param {number} [windowId] Control this window's media instead of the app's current media. */
-  function getMediaControlSession(windowId) {
-    return windowId === undefined ? getDockMediaSession() : dockMediaSessions.get(windowId) ?? null
-  }
-
-  function requestDockMediaAction(action, windowId, details) {
-    const session = getMediaControlSession(windowId)
-    if (!session || !session.actions.has(action)) {
-      return
-    }
-    session.manager.bridge.send(IpcChannels.TABS_REQUEST_MEDIA_SESSION_ACTION, action, details)
-  }
-
-  const thumbarSignatures = new Map()
-  let showTaskbarMediaButtons = true
-
-  // The thumbnail toolbar in the Windows taskbar controls the media of its own window.
-  function updateThumbarButtons() {
-    if (process.platform !== 'win32') return
-    for (const [windowId, { manager, actions }] of dockMediaSessions) {
-      const window = manager.browserWindow
-      if (window.isDestroyed()) continue
-      const iconFor = name => getTrayMenuIcon(name, trayMenuIconPack)
-      // Like the mobile mini player, skip 10 seconds instead of the player's seek interval.
-      const seekItem = (action, label, icon) => ({
-        label,
-        icon: iconFor(icon),
-        enabled: actions.has(action),
-        click: () => requestDockMediaAction(action, windowId, { seekOffset: 10 })
-      })
-      const items = []
-      // Without items, the buttons that a window already shows are removed.
-      if (showTaskbarMediaButtons && (actions.has('play') || actions.has('pause'))) {
-        const [previous, toggle, next] = createMediaMenuItems(iconFor, windowId)
-        items.push(
-          previous,
-          seekItem('seekbackward', dockMediaLabels.rewind, 'rewind-10'),
-          toggle,
-          seekItem('seekforward', dockMediaLabels.forward, 'forward-10'),
-          next
-        )
-      }
-      const signature = JSON.stringify([trayMenuIconPack, items.map(({ label, enabled }) => [label, enabled])])
-      if (signature === thumbarSignatures.get(windowId)) continue
-      if (items.length === 0 && !thumbarSignatures.has(windowId)) continue
-      if (window.setThumbarButtons(items.map(({ label, icon, enabled, click }) => ({
-        tooltip: label,
-        icon,
-        // Electron rejects the documented 'enabled' flag.
-        flags: enabled ? [] : ['disabled'],
-        click
-      })))) {
-        thumbarSignatures.set(windowId, signature)
-      }
-    }
-  }
-
-  let dockMenuSignature = null
-
-  function updateDockMenu() {
-    createTrayContextMenu()
-    updateThumbarButtons()
-    if (process.platform !== 'darwin' || !app.dock) {
-      return
-    }
-
-    const mediaItems = createMediaMenuItems()
-    // Media sessions update with every state change of the player and window
-    // focus, which mostly leave the menu unchanged.
-    const signature = JSON.stringify([dockMediaLabels.newWindow, mediaItems.map(({ label, enabled }) => [label, enabled])])
-    if (signature === dockMenuSignature) return
-    dockMenuSignature = signature
-    const dockMenu = Menu.buildFromTemplate([
-      ...mediaItems,
-      { type: 'separator' },
-      {
-        label: dockMediaLabels.newWindow,
-        click: () => {
-          createWindow({ replaceMainWindow: false })
-        }
-      }
-    ])
-    app.dock.setMenu(dockMenu)
-  }
-
-  function updateDockMediaSession(manager, state) {
-    const windowId = manager.browserWindow.id
-    const previous = dockMediaSessions.get(windowId)
-    const playbackState = ['playing', 'paused', 'none'].includes(state.playbackState)
-      ? state.playbackState
-      : 'none'
-    const shouldAdvanceSequence = shouldAdvanceDockMediaSequence(
-      playbackState,
-      state.playbackStarted
-    )
-    dockMediaSessions.set(windowId, {
-      manager,
-      playbackState,
-      hasMetadata: state.hasMetadata === true,
-      actions: new Set(Array.isArray(state.actions) ? state.actions : []),
-      lastPlayedAt: shouldAdvanceSequence
-        ? ++dockMediaPlaySequence
-        : previous?.lastPlayedAt ?? 0,
-      updatedAt: Date.now()
-    })
-
-    if (!dockMediaTrackedWindowIds.has(windowId)) {
-      dockMediaTrackedWindowIds.add(windowId)
-      manager.browserWindow.on('focus', updateDockMenu)
-      manager.browserWindow.once('closed', () => {
-        dockMediaSessions.delete(windowId)
-        dockMediaTrackedWindowIds.delete(windowId)
-        thumbarSignatures.delete(windowId)
-        updateDockMenu()
-      })
-    }
-    updateDockMenu()
-  }
-
-  let backendPreference = 'local'
-  let backendFallback = true
-  const DEFAULT_STARTUP_BEHAVIOR = 'loadLastActiveTab'
+  let backendPreference = settingDefault('backendPreference')
+  let backendFallback = settingDefault('backendFallback')
+  const DEFAULT_STARTUP_BEHAVIOR = settingDefault('startupBehavior')
   const VALID_STARTUP_BEHAVIORS = new Set([
     'loadAllTabs',
     'restoreTabLoadState',
@@ -414,7 +244,7 @@ function runApp() {
     isQuitting: () => isQuitting,
     isQuitConfirmed: () => isQuitConfirmed,
     confirmQuit: () => { isQuitConfirmed = true },
-    hideWindowToTray,
+    hideWindowToTray: window => tray.hideWindow(window),
     updateSettingFromMain,
     getRunningDownloadCount: getRunningYtDlpDownloadCount
   })
@@ -720,17 +550,8 @@ function runApp() {
 
   let mainWindow
   let startupUrl
-  let trayMenuSignature = null
-  let tray = null
-  let useTrayIcon = true
-  let trayOnClose = false
-  let trayOnMinimize = false
-  let trayTranslate = key => key
-  let trayMenuIconPack = 'material'
-  const trayClosingWindowIds = new Set()
-  let trayWindows = []
-  const trayMaximizedWindows = {}
-  const activeNotifications = new Set()
+  // The icon pack of the tray menu and the taskbar's media buttons
+  let menuIconPack = settingDefault('iconPack')
   const ozonePlatform = app.commandLine.getSwitchValue('ozone-platform')
   const isWaylandPlatform = detectWaylandPlatform({
     platform: process.platform,
@@ -755,153 +576,52 @@ function runApp() {
   supportsAutoPictureInPictureMinimize.then(supported => { isTrayOnMinimizeSupported = supported })
 
   const userDataPath = app.getPath('userData')
-  const pictureInPictureBoundsStore = createPictureInPictureBoundsStore(path.join(userDataPath, 'picture-in-picture-bounds.json'))
-  const usesKwinPictureInPictureBounds = process.platform === 'linux' && isKdePlasmaDesktop(process.env)
-  const closeKwinPictureInPictureBounds = usesKwinPictureInPictureBounds
-    ? startKwinPictureInPictureBounds({ store: pictureInPictureBoundsStore })
-    : Promise.resolve(null)
-  if (!usesKwinPictureInPictureBounds) {
-    try {
-      const development = process.env.NODE_ENV === 'development'
-      const native = process.platform === 'win32'
-        ? loadWindowsShare(__dirname, development)
-        : process.platform === 'darwin' ? loadMacosNative(__dirname, development) : null
-      if (native !== null) {
-        const pictureInPictureBounds = createNativePictureInPictureBounds({
-          native,
-          store: pictureInPictureBoundsStore,
-          getWorkAreas: () => screen.getAllDisplays().map(display => display.workArea),
-          getExcludedHandles: () => BrowserWindow.getAllWindows().map(window => window.getNativeWindowHandle()),
-          // Windows reports physical pixels
-          ...(process.platform === 'win32' && {
-            toNative: rect => screen.dipToScreenRect(null, rect),
-            fromNative: rect => screen.screenToDipRect(null, rect)
-          })
-        })
-        onTrusted(IpcChannels.PICTURE_IN_PICTURE_SHOWN, event => {
-          pictureInPictureBounds.shown(event.sender).catch(error => {
-            console.error('Failed to restore the Picture-in-Picture bounds', error)
-          })
-        })
-        onTrusted(IpcChannels.PICTURE_IN_PICTURE_HIDDEN, event => pictureInPictureBounds.hidden(event.sender))
-      }
-    } catch (error) {
-      console.error('Failed to load the Picture-in-Picture window integration', error)
+  const appLogoPath = process.env.NODE_ENV === 'development'
+    ? path.join(__dirname, '../../_icons/iconColor.png')
+    : path.join(__dirname, '../_icons/iconColor.png')
+  const dockMedia = setupDockMedia({
+    createWindow,
+    getIconPack: () => menuIconPack,
+    refreshTrayMenu: () => tray.refreshMenu()
+  })
+  const tray = setupTray({
+    userDataPath,
+    defaultIconPath: appLogoPath,
+    getMainWindow: () => mainWindow,
+    setMainWindow: window => { mainWindow = window },
+    createWindow,
+    requestQuit,
+    isQuitting: () => isQuitting,
+    isRefreshingInBackground: () => keepRefreshingInBackground,
+    isMinimizeSupported: () => isTrayOnMinimizeSupported,
+    getIconPack: () => menuIconPack,
+    createMediaMenuItems: dockMedia.createMediaMenuItems,
+    getNewWindowLabel: dockMedia.getNewWindowLabel,
+  })
+  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl })
+  const { markBackgroundTabNotificationsRead, showUrlNotification } = notifications
+
+  /** @param {string} url */
+  function openNotificationUrl(url) {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      createWindowForOpenUrl(url, {
+        reuseEmptyRootTab: true
+      }).catch(error => {
+        console.error('Failed to open notification URL', error)
+      })
+      return
     }
-  }
-  const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
-  const notificationHistory = createNotificationHistory({
-    file: path.join(userDataPath, 'notification-history.json'),
-    dismissalsFile: path.join(userDataPath, 'notification-dismissals.json'),
-    onChange: entries => sendToAppWindows(IpcChannels.NOTIFICATION_HISTORY_UPDATED, entries),
-    onDismissalsChange: () => sendToAppWindows(IpcChannels.NOTIFICATION_DISMISSALS_UPDATED),
-    onStale: entries => systemNotificationLinks.close(entries)
-  })
-  /**
-   * Marks the news about what a new background tab shows read, which its page
-   * leaves for when the tab is selected.
-   * @param {{ path: string, query?: Record<string, unknown> }} route
-   */
-  async function markBackgroundTabNotificationsRead({ path, query }) {
-    try {
-      const entries = await notificationHistory.list()
-      await Promise.all(entries.filter(entry => !entry.read && isNotificationAboutRoute(entry, path, query))
-        .map(entry => notificationHistory.markRead(entry.id)))
-    } catch (error) {
-      console.error('Failed to mark the news of a background tab read', error)
+
+    if (tray.isHidden(mainWindow)) {
+      tray.showWindow(mainWindow)
+    } else if (mainWindow.isMinimized()) {
+      mainWindow.restore()
+    } else if (!mainWindow.isVisible()) {
+      mainWindow.show()
     }
+    mainWindow.focus()
+    openUrlInWindow(mainWindow, url)
   }
-  /** @type {import('./notificationHistory').NotificationMode} */
-  let notificationMode = 'both'
-  let thumbnailPreference = ''
-  let blurThumbnails = false
-  // Notifications show thumbnails only while every window would, so a profile
-  // that hides or blurs them in one window keeps them out of notifications.
-  const notificationImagesAllowed = () => {
-    const shown = [...TabManager.getAll()]
-      .filter(manager => !manager.browserWindow.isDestroyed())
-      .map(({ profileSettings }) => profileSettings ?? {})
-    return (shown.length > 0 ? shown : [{}]).every(settings => {
-      const own = settingId => Object.hasOwn(settings, settingId)
-      return (own('thumbnailPreference') ? settings.thumbnailPreference : thumbnailPreference) !== 'hidden' &&
-        (own('blurThumbnails') ? settings.blurThumbnails : blurThumbnails) !== true
-    })
-  }
-  setNotificationImagesAllowed(notificationImagesAllowed)
-  const notify = createNotifier({
-    history: notificationHistory,
-    getMode: () => notificationMode,
-    getForegroundWindow: () => {
-      const window = BrowserWindow.getFocusedWindow()
-      return window && !window.isDestroyed() && isOpenTubeXUrl(window.webContents.getURL()) ? window : null
-    },
-    showInApp: (window, entry) => window.webContents.send(IpcChannels.NOTIFICATION_SHOW_IN_APP, entry),
-    link: systemNotificationLinks.link
-  })
-  setAutomaticDownloadNotifier(notify)
-  // The bell keeps the downloads the user started, which only the renderers' toasts announce.
-  // The entry that announced an automatic download's start is over once it ended,
-  // which can happen while no window is open.
-  setEndedDownloadListener(async id => {
-    const started = (await notificationHistory.list())
-      .filter(entry => entry.kind === 'download-started' && entry.query?.downloadId === String(id))
-    await Promise.all(started.map(entry => notificationHistory.remove(entry.id)))
-  })
-  setFinishedDownloadListener(async download => {
-    const t = await getMainTranslator()
-    // The mode can change while the translations load.
-    if (notificationMode !== 'both') return
-    const completed = download.status === 'completed'
-    const notification = parseRecordedNotification({
-      ...getDownloadTarget(completed ? 'completed' : 'failed', download.videoId, download.id, download.mode),
-      title: completed ? t('Downloads.Download Complete') : t('Downloads.Download Failed'),
-      body: completed
-        ? t('Downloads.Download Complete Template', { title: download.title })
-        : download.errorMessage === 'ENOENT'
-          ? t('Downloads.yt-dlp Not Found')
-          : t('Downloads.Download Failed Template', { title: download.title }),
-      thumbnail: notificationImagesAllowed() ? download.thumbnail : undefined
-    })
-    if (notification) await notificationHistory.record(notification)
-  })
-  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_LIST, () => notificationHistory.list(), [])
-  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_MARK_READ, (_event, id) => (
-    id === undefined || typeof id === 'string' ? notificationHistory.markRead(id) : undefined))
-  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_REMOVE, (_event, id) => (
-    typeof id === 'string' ? notificationHistory.remove(id) : undefined))
-  handleTrusted(IpcChannels.NOTIFICATION_HISTORY_CLEAR, () => notificationHistory.clear())
-  handleTrusted(IpcChannels.NOTIFICATION_DISMISSALS_GET, () => notificationHistory.getDismissals())
-  handleTrusted(IpcChannels.NOTIFICATION_DISMISSALS_MERGE, (_event, dismissals) => notificationHistory.mergeDismissals(dismissals))
-  handleTrusted(IpcChannels.NOTIFICATION_RECORD, (_event, value) => {
-    const notification = parseRecordedNotification(value)
-    // Like system notifications, the bell only keeps them while it shows.
-    if (notification && notificationMode === 'both') return notificationHistory.record(notification)
-  })
-  handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
-    const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
-    if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
-    // Settles once the history entry is saved, so the renderer marks the reply, heart, or likes seen after it.
-    return showUrlNotification({
-      title: notification.title.slice(0, 200),
-      body: notification.body.slice(0, 500),
-      thumbnail: typeof notification.thumbnail === 'string' ? notification.thumbnail : undefined,
-      url: getCommentWebUrl(notification.videoId, notification.commentId),
-      target
-    })
-  })
-  handleTrusted(IpcChannels.NOTIFICATION_FEED_ITEM, (_event, notification) => {
-    const target = getFeedItemNotificationTarget(notification?.url)
-    if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
-    return showUrlNotification({
-      title: notification.title.slice(0, 200),
-      body: notification.body.slice(0, 500),
-      thumbnail: typeof notification.thumbnail === 'string' ? notification.thumbnail : undefined,
-      silent: notification.silent === true,
-      // Opens the item's media page, like the feed, as its link can lead anywhere
-      url: createAppRouteUrl(ROOT_APP_URL, target.path, target.query),
-      target
-    })
-  })
   // Runs without windows too, for example while the app refreshes subscriptions from the tray.
   const twitchLiveNotifier = createTwitchLiveNotifier({
     file: path.join(userDataPath, 'twitch-live-notifications.json'),
@@ -943,9 +663,14 @@ function runApp() {
     })
   const scheduledBackups = createScheduledBackups({
     async readConfiguration() {
-      const keys = ['scheduledBackupEnabled', 'scheduledBackupFolderPath', 'scheduledBackupInterval', 'scheduledBackupKeepCount', 'scheduledBackupStatus']
-      const [enabled, directory, interval, keepCount, status] = await Promise.all(keys.map(async key => (await baseHandlers.settings._findOne(key))?.value))
-      return { enabled, directory, interval: interval ?? 7, keepCount: keepCount ?? 5, status }
+      const settings = await readSettings(['scheduledBackupEnabled', 'scheduledBackupFolderPath', 'scheduledBackupInterval', 'scheduledBackupKeepCount', 'scheduledBackupStatus'])
+      return {
+        enabled: settings.scheduledBackupEnabled,
+        directory: settings.scheduledBackupFolderPath,
+        interval: settings.scheduledBackupInterval,
+        keepCount: settings.scheduledBackupKeepCount,
+        status: settings.scheduledBackupStatus
+      }
     },
     createArchive: () => createBackupArchive(),
     saveStatus: status => updateSettingFromMain('scheduledBackupStatus', status),
@@ -963,7 +688,7 @@ function runApp() {
       case 'configure':
         keepRefreshingInBackground = value.enabled === true
         await backgroundSubscriptions.configure(value)
-        updateTrayEnabled()
+        tray.updateEnabled()
         return
       case 'next':
         await backgroundSubscriptions.setBackground(false)
@@ -988,84 +713,18 @@ function runApp() {
     backgroundSubscriptions.setBackground(hidden && !isSubscriptionAutoRefreshInProgress()).catch(console.error)
   }
 
-  const trayIconCachePath = path.join(userDataPath, 'tray-icon.png')
-  // The suffix also makes macOS load the cached monochrome icon as a template image.
-  const monochromeTrayIconCachePath = path.join(userDataPath, 'tray-iconTemplate.png')
-  let selectedTrayImage = nativeImage.createFromPath(trayIconCachePath)
-  let isTrayIconMonochrome = false
-  if (selectedTrayImage.isEmpty()) {
-    selectedTrayImage = nativeImage.createFromPath(monochromeTrayIconCachePath)
-    isTrayIconMonochrome = !selectedTrayImage.isEmpty()
-  }
-  let isTrayDark = true
-  /** @type {(() => void) | null} */
-  let stopWatchingTrayColorScheme = null
-  function updateTrayColorSchemeWatcher() {
-    if (isTrayIconMonochrome && process.platform !== 'darwin') {
-      stopWatchingTrayColorScheme ??= watchTrayColorScheme(dark => {
-        if (dark === isTrayDark) return
-        isTrayDark = dark
-        if (tray) tray.setImage(getTrayImage())
-      })
-    } else {
-      stopWatchingTrayColorScheme?.()
-      stopWatchingTrayColorScheme = null
-    }
-  }
-  app.whenReady().then(updateTrayColorSchemeWatcher)
   // Electron sets CHROME_DESKTOP to package.json's desktopName.
   const desktopEntry = process.platform === 'linux' && process.env.CHROME_DESKTOP
     ? createLinuxDesktopEntry({ desktopName: process.env.CHROME_DESKTOP, executablePath: process.execPath, appPath: app.getAppPath() })
     : null
   const appIcon = createAppIconManager({
     userDataPath,
-    defaultIconPath: process.env.NODE_ENV === 'development'
-      ? path.join(__dirname, '../../_icons/iconColor.png')
-      : path.join(__dirname, '../_icons/iconColor.png'),
+    defaultIconPath: appLogoPath,
     executablePath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath,
     desktopEntry,
   })
   app.whenReady().then(() => appIcon.restore())
-  const getAppWindowHandles = () => BrowserWindow.getAllWindows().map(window => window.getNativeWindowHandle())
-  let pictureInPictureIcon = null
-  try {
-    if (process.platform === 'win32') {
-      const native = loadWindowsShare(__dirname, process.env.NODE_ENV === 'development')
-      pictureInPictureIcon = createPictureInPictureIcon({
-        findWindow: () => native.findPictureInPictureWindow(getAppWindowHandles()),
-        setIcon: handle => {
-          if (!native.setWindowIcon(handle, appIcon.getIcoPath() ?? process.execPath)) {
-            throw new Error('Windows did not accept the icon')
-          }
-        }
-      })
-    } else if (process.platform === 'linux' && !isWaylandPlatform) {
-      // Wayland offers no way to set another client's icon. Taskbars show the
-      // desktop entry's icon there, which follows the app icon.
-      pictureInPictureIcon = createPictureInPictureIcon({
-        findWindow: () => findX11PictureInPictureWindow(getAppWindowHandles().map(handle => handle.readUInt32LE(0))),
-        setIcon: handle => setX11WindowIcon(handle, appIcon.getImage())
-      })
-    }
-  } catch (error) {
-    console.error('Failed to load the Picture-in-Picture window icon integration', error)
-  }
-  if (pictureInPictureIcon !== null) {
-    const { shown, hidden, refresh } = pictureInPictureIcon
-    const watchedSenders = new WeakSet()
-    onTrusted(IpcChannels.PICTURE_IN_PICTURE_SHOWN, event => {
-      const sender = event.sender
-      // A crashed or closed page never reports that its window hid.
-      if (!watchedSenders.has(sender)) {
-        watchedSenders.add(sender)
-        sender.once('destroyed', () => hidden(sender))
-        sender.on('render-process-gone', () => hidden(sender))
-      }
-      shown(sender)
-    })
-    onTrusted(IpcChannels.PICTURE_IN_PICTURE_HIDDEN, event => hidden(event.sender))
-    appIcon.onChange(refresh)
-  }
+  const pictureInPicture = setupPictureInPicture({ userDataPath, appIcon, isWaylandPlatform })
   handleTrusted(IpcChannels.UPDATES_DESKTOP_ENTRY_ICON, async () => {
     return desktopEntry !== null && await desktopEntry.isAvailable()
   })
@@ -1073,98 +732,6 @@ function runApp() {
     if (!TabManager.getFromWebContents(event.sender)) return
     await appIcon.set(dataUrl)
   })
-  const enqueueTrayIconWrite = createSerialQueue()
-  handleTrusted(IpcChannels.SET_TRAY_ICON, async (event, dataUrl, monochrome) => {
-    if (!TabManager.getFromWebContents(event.sender)) return
-    if (dataUrl !== null && (typeof dataUrl !== 'string' || dataUrl.length > 65536 || !dataUrl.startsWith('data:image/png;base64,'))) return
-    if (typeof monochrome !== 'boolean') return
-    const image = dataUrl === null ? nativeImage.createEmpty() : nativeImage.createFromDataURL(dataUrl)
-    if (dataUrl !== null && (image.isEmpty() || image.getSize().width !== 64 || image.getSize().height !== 64)) return
-    selectedTrayImage = image
-    isTrayIconMonochrome = dataUrl !== null && monochrome
-    updateTrayColorSchemeWatcher()
-    if (tray) tray.setImage(getTrayImage())
-    const cachePath = isTrayIconMonochrome ? monochromeTrayIconCachePath : trayIconCachePath
-    const otherCachePath = isTrayIconMonochrome ? trayIconCachePath : monochromeTrayIconCachePath
-    // Serialize writes so rapid palette changes also preserve the latest icon on restart.
-    await enqueueTrayIconWrite(async () => {
-      await asyncFs.rm(otherCachePath, { force: true })
-      await (dataUrl === null
-        ? asyncFs.rm(cachePath, { force: true })
-        : writeFileAtomic(cachePath, image.toPNG()))
-    })
-  })
-
-  /**
-   * Monochrome tray icons arrive as a black glyph. Bitmaps use premultiplied
-   * alpha, so white keeps each pixel's alpha in its color channels.
-   * @param {Electron.NativeImage} image
-   * @returns {Electron.NativeImage}
-   */
-  function createWhiteTrayImage(image) {
-    const bitmap = image.toBitmap()
-    for (let i = 0; i < bitmap.length; i += 4) {
-      bitmap[i] = bitmap[i + 1] = bitmap[i + 2] = bitmap[i + 3]
-    }
-    return nativeImage.createFromBitmap(bitmap, image.getSize())
-  }
-
-  const MAC_TRAY_ICON_HEIGHT = 18
-
-  /**
-   * macOS status items draw an image at its point size, so the full-size app
-   * logo would fill the menu bar. Supply 1x and 2x representations at the
-   * standard menu bar height instead.
-   * @param {Electron.NativeImage} image
-   * @returns {Electron.NativeImage}
-   */
-  function createMacTrayImage(image) {
-    const resized = nativeImage.createEmpty()
-    resized.addRepresentation({
-      scaleFactor: 1,
-      buffer: image.resize({ height: MAC_TRAY_ICON_HEIGHT }).toPNG()
-    })
-    resized.addRepresentation({
-      scaleFactor: 2,
-      buffer: image.resize({ height: MAC_TRAY_ICON_HEIGHT * 2 }).toPNG()
-    })
-    return resized
-  }
-
-  function getTrayImage() {
-    if (!selectedTrayImage.isEmpty()) {
-      if (process.platform === 'darwin') {
-        const image = createMacTrayImage(selectedTrayImage)
-        // macOS recolors template images to match the menu bar.
-        image.setTemplateImage(isTrayIconMonochrome)
-        return image
-      }
-      return isTrayIconMonochrome && isTrayDark ? createWhiteTrayImage(selectedTrayImage) : selectedTrayImage
-    }
-    const defaultTrayIconPath = process.env.NODE_ENV === 'development'
-      ? path.join(__dirname, '..', '..', '_icons', 'iconColor.png')
-      : path.join(__dirname, '..', '_icons', 'iconColor.png')
-    const image = nativeImage.createFromPath(defaultTrayIconPath)
-    // Chromium keeps several copies of the tray bitmap, so the 512px logo
-    // would cost ~55 MB. Match the 64px size of the selectable tray icons.
-    return process.platform === 'darwin'
-      ? createMacTrayImage(image)
-      : image.resize({ width: 64, height: 64, quality: 'best' })
-  }
-
-  function ensureBackgroundTray() {
-    if (!tray) {
-      tray = new Tray(getTrayImage())
-      trayMenuSignature = null
-      tray.setToolTip('OpenTubeX')
-      tray.on('click', toggleTrayWindow)
-      if (process.platform === 'darwin') {
-        tray.setIgnoreDoubleClickEvents(true)
-        tray.on('right-click', () => tray.popUpContextMenu(Menu.buildFromTemplate(defaultTrayMenu())))
-      }
-    }
-    createTrayContextMenu()
-  }
 
   asyncFs.rm(path.join(userDataPath, 'voice_over_translation_cache'), {
     force: true,
@@ -1187,51 +754,6 @@ function runApp() {
       createdAt: reminder.startTimestamp,
       target: getLiveReminderTarget(reminder.videoId)
     })
-  }
-
-  /**
-   * @param {{ title: string, body: string, url: string, silent?: boolean, thumbnail?: string, createdAt?: number, target: import('../notificationHistory').NotificationHistoryTarget | null }} options
-   */
-  function showUrlNotification({ title, body, url, silent = false, thumbnail, createdAt, target }) {
-    return notify({ title, body, thumbnail, createdAt, target, showSystemNotification: () => showSystemUrlNotification({ title, body, url, silent, thumbnail }) })
-      .catch(error => console.error('Failed to show a notification', error))
-  }
-
-  /**
-   * @param {{ title: string, body: string, url: string, silent: boolean, thumbnail?: string }} options
-   */
-  async function showSystemUrlNotification({ title, body, url, silent, thumbnail }) {
-    if (!supportsNativeNotifications(Notification)) return
-
-    const icon = await loadNotificationImage(thumbnail)
-    const notification = new Notification({ title, body, silent, ...(icon ? { icon } : {}) })
-    activeNotifications.add(notification)
-    notification.once('close', () => activeNotifications.delete(notification))
-    notification.once('click', () => {
-      activeNotifications.delete(notification)
-
-      if (!mainWindow || mainWindow.isDestroyed()) {
-        createWindowForOpenUrl(url, {
-          reuseEmptyRootTab: true
-        }).catch(error => {
-          console.error('Failed to open notification URL', error)
-        })
-        return
-      }
-
-      const isHiddenInTray = trayWindows.some(window => window.id === mainWindow.id)
-      if (isHiddenInTray) {
-        trayClick(mainWindow)
-      } else if (mainWindow.isMinimized()) {
-        mainWindow.restore()
-      } else if (!mainWindow.isVisible()) {
-        mainWindow.show()
-      }
-      mainWindow.focus()
-      openUrlInWindow(mainWindow, url)
-    })
-    notification.show()
-    return notification
   }
 
   const liveReminderManager = new LiveReminderManager({
@@ -1289,27 +811,6 @@ function runApp() {
 
   const PLAYER_CACHE_PATH = `${userDataPath}/player_cache`
 
-  // Registering asks the desktop and blocks this process until it has answered,
-  // so it waits until the first window has shown its content.
-  let protocolClientRegistered = false
-  function registerProtocolClient() {
-    if (protocolClientRegistered || isPortableBuild()) return
-    protocolClientRegistered = true
-
-    // See: https://stackoverflow.com/questions/45570589/electron-protocol-handler-not-working-on-windows
-    // remove so we can register each time as we run the app.
-    app.removeAsDefaultProtocolClient('opentubex')
-
-    // If we are running a non-packaged version of the app && on windows
-    if (process.env.NODE_ENV === 'development' && process.platform === 'win32') {
-      // Set the path of electron.exe and your app.
-      // These two additional parameters are only available on windows.
-      app.setAsDefaultProtocolClient('opentubex', process.execPath, [path.resolve(process.argv[1])])
-    } else {
-      app.setAsDefaultProtocolClient('opentubex')
-    }
-  }
-
   if (process.env.NODE_ENV !== 'development') {
     app.on('second-instance', async (_, commandLine, __) => {
       // Keep the profile locked until cleanup finishes. Opening a window now
@@ -1358,13 +859,13 @@ function runApp() {
           return
         }
 
-        const openDeepLinksInNewWindow = (await baseHandlers.settings._findOne('openDeepLinksInNewWindow'))?.value
+        const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
         // Launching the app again without a URL is not a deep link
         if (!openDeepLinksInNewWindow || !newStartupUrl) {
           // Just focus the main window (instead of starting a new instance)
           if (!mainWindow.isVisible() || mainWindow.isMinimized()) {
-            if (trayWindows.includes(mainWindow)) {
-              trayClick(mainWindow)
+            if (tray.isHidden(mainWindow)) {
+              tray.showWindow(mainWindow)
             } else {
               mainWindow.restore()
             }
@@ -1543,35 +1044,22 @@ function runApp() {
           case 'backendPreference':
             backendPreference = doc.value
             break
-          case 'useTrayIcon':
-            useTrayIcon = doc.value
-            break
-          case 'hideToTrayOnClose':
-            trayOnClose = doc.value
-            break
-          case 'hideToTrayOnMinimize':
-            trayOnMinimize = doc.value
-            break
-          case 'iconPack':
-            trayMenuIconPack = doc.value
-            break
-          case 'showTaskbarMediaButtons':
-            showTaskbarMediaButtons = doc.value !== false
-            break
-          case 'notificationMode':
-            if (['both', 'system', 'off'].includes(doc.value)) notificationMode = doc.value
-            break
-          case 'thumbnailPreference':
-            thumbnailPreference = doc.value
-            break
-          case 'blurThumbnails':
-            blurThumbnails = doc.value === true
-            break
         }
       })
     }
 
-    updateTrayEnabled()
+    const startupSetting = key => settingValue(key, startupSettings.get(key))
+    tray.configure({
+      useTrayIcon: startupSetting('useTrayIcon'),
+      hideToTrayOnClose: startupSetting('hideToTrayOnClose'),
+      hideToTrayOnMinimize: startupSetting('hideToTrayOnMinimize'),
+    })
+    menuIconPack = startupSetting('iconPack')
+    dockMedia.setShowTaskbarMediaButtons(startupSetting('showTaskbarMediaButtons'))
+    for (const key of ['notificationMode', 'thumbnailPreference', 'blurThumbnails']) {
+      notifications.applySetting(key, startupSetting(key))
+    }
+    tray.updateEnabled()
 
     if (disableSmoothScrolling) {
       app.commandLine.appendSwitch('disable-smooth-scrolling')
@@ -1813,7 +1301,7 @@ function runApp() {
           closeConfirmedWindowIds.add(browserWindow.id)
         }
       },
-      mediaSessionStateChanged: updateDockMediaSession
+      mediaSessionStateChanged: dockMedia.updateMediaSession
     })
 
     // Reminder initialization is ordered with later reminder operations by the
@@ -1896,183 +1384,15 @@ function runApp() {
     if (!authInfo.isProxy) return
     // The settings are read asynchronously, so take over the challenge and cancel it with an empty callback when it is not ours.
     event.preventDefault()
-    const setting = async id => (await baseHandlers.settings._findOne(id))?.value
-    const [useProxy, hostname, port] = await Promise.all([setting('useProxy'), setting('proxyHostname'), setting('proxyPort')])
+    const { useProxy, proxyHostname: hostname, proxyPort: port } = await readSettings(['useProxy', 'proxyHostname', 'proxyPort'])
     if (!isConfiguredProxyChallenge(authInfo, { useProxy, hostname, port })) {
       callback()
       return
     }
-    callback(await setting('proxyUsername'), await setting('proxyPassword'))
+    // Without saved credentials, the challenge is cancelled instead of answered with empty ones.
+    const credential = async id => (await baseHandlers.settings._findOne(id))?.value
+    callback(await credential('proxyUsername'), await credential('proxyPassword'))
   })
-
-  function isTrayEnabled() {
-    return useTrayIcon || keepRefreshingInBackground
-  }
-
-  function updateTrayEnabled() {
-    if (isTrayEnabled()) {
-      ensureBackgroundTray()
-    } else {
-      // Restore every hidden window before removing its way back into the app.
-      showHiddenWindows()
-      destroyTray()
-    }
-  }
-
-  function hideWindowToTray(window) {
-    if (!isTrayEnabled() || isQuitting || window.isDestroyed()) return
-    ensureBackgroundTray()
-    if (!trayWindows.includes(window)) {
-      trayWindows.push(window)
-      if (window.isMaximized()) trayMaximizedWindows[window.id] = true
-    }
-    window.hide()
-    createTrayContextMenu()
-  }
-
-  function toggleTrayWindow() {
-    const window = mainWindow && !mainWindow.isDestroyed()
-      ? mainWindow
-      : TabManager.getWindows()[0]
-    if (!window) {
-      createWindow()
-    } else if (window.isVisible() && !window.isMinimized() && !trayWindows.includes(window)) {
-      hideWindowToTray(window)
-    } else {
-      trayClick(window)
-    }
-  }
-
-  function trayClick(window) {
-    if (window.isDestroyed()) return
-    trayWindows = trayWindows.filter(item => item.id !== window.id)
-    if (window.isMinimized()) window.restore()
-    window.show()
-    if (window.id in trayMaximizedWindows) window.maximize()
-    delete trayMaximizedWindows[window.id]
-    window.focus()
-    mainWindow = window
-    createTrayContextMenu()
-  }
-
-  function createTrayContextMenu() {
-    if (!tray || tray.isDestroyed()) return
-    // macOS opens an attached context menu on left click; show it explicitly
-    // on right click so left click can toggle the window on every platform.
-    if (process.platform !== 'darwin') {
-      const template = defaultTrayMenu()
-      // Media position updates do not change menu items. Replacing an identical
-      // menu interrupts the open StatusNotifier menu on Plasma.
-      const signature = JSON.stringify([trayMenuIconPack, template])
-      if (signature === trayMenuSignature) return
-      tray.setContextMenu(Menu.buildFromTemplate(template))
-      trayMenuSignature = signature
-    }
-  }
-
-  function createMediaMenuItems(iconFor = () => undefined, windowId = undefined) {
-    const session = getMediaControlSession(windowId)
-    const actions = session?.actions ?? new Set()
-    const toggleAction = session?.playbackState === 'playing' ? 'pause' : 'play'
-    return [
-      {
-        label: dockMediaLabels.previous,
-        icon: iconFor('backward-step'),
-        enabled: actions.has('previoustrack'),
-        click: () => requestDockMediaAction('previoustrack', windowId)
-      },
-      {
-        label: toggleAction === 'pause' ? dockMediaLabels.pause : dockMediaLabels.play,
-        icon: iconFor(toggleAction),
-        enabled: actions.has(toggleAction),
-        // Like the tab's play button, resume the video even when its tab is in the background.
-        click: () => requestDockMediaAction(toggleAction, windowId, toggleAction === 'play' ? { allowBackground: true } : undefined)
-      },
-      {
-        label: dockMediaLabels.next,
-        icon: iconFor('forward-step'),
-        enabled: actions.has('nexttrack'),
-        click: () => requestDockMediaAction('nexttrack', windowId)
-      }
-    ]
-  }
-
-  function defaultTrayMenu() {
-    const windows = TabManager.getWindows()
-    const iconFor = name => getTrayMenuIcon(name, trayMenuIconPack)
-    const isShown = window => window.isVisible() && !window.isMinimized() && !trayWindows.includes(window)
-    return [
-      ...windows.map(window => ({
-        id: `window-${window.id}`,
-        icon: iconFor('display'),
-        label: window.getTitle().replace(/\u2063[\u200b\u200c]+$/, '').replace(/ - OpenTubeX$/, ''),
-        submenu: [
-          {
-            label: trayTranslate(isShown(window) ? 'Video.Player.Hide' : 'Video.Player.Show'),
-            icon: iconFor(isShown(window) ? 'eye-slash' : 'eye'),
-            click: () => isShown(window) ? hideWindowToTray(window) : trayClick(window)
-          },
-          {
-            label: trayTranslate('Close'),
-            icon: iconFor('xmark'),
-            click: () => {
-              trayClick(window)
-              trayClosingWindowIds.add(window.id)
-              window.close()
-            }
-          }
-        ]
-      })),
-      { type: 'separator' },
-      ...createMediaMenuItems(iconFor),
-      { type: 'separator' },
-      {
-        label: dockMediaLabels.newWindow,
-        icon: iconFor('clone'),
-        click: () => createWindow({
-          replaceMainWindow: !mainWindow || mainWindow.isDestroyed() || trayWindows.includes(mainWindow)
-        })
-      },
-      ...(windows.some(window => !isShown(window))
-        ? [{
-            label: trayTranslate('Tray.Show All Windows'),
-            icon: iconFor('eye'),
-            click: () => {
-              for (const window of TabManager.getWindows()) {
-                if (!isShown(window)) trayClick(window)
-              }
-            }
-          }]
-        : []),
-      ...(windows.some(isShown)
-        ? [{
-            label: trayTranslate('Tray.Hide All Windows'),
-            icon: iconFor('eye-slash'),
-            click: () => {
-              for (const window of TabManager.getWindows()) {
-                if (isShown(window)) hideWindowToTray(window)
-              }
-            }
-          }]
-        : []),
-      {
-        label: trayTranslate('Quit'),
-        icon: iconFor('power-off'),
-        click: () => requestQuit(BrowserWindow.getFocusedWindow() ?? mainWindow)
-      }
-    ]
-  }
-
-  function destroyTray() {
-    if (!tray || isTrayEnabled()) return
-    tray.destroy()
-    tray = null
-    trayMenuSignature = null
-  }
-
-  function showHiddenWindows() {
-    for (const window of [...trayWindows]) trayClick(window)
-  }
 
   /**
    * @param {string} extension
@@ -2143,37 +1463,7 @@ function runApp() {
       findWindowSetting('customTitleBar'),
     ])
     // Syncing new window background to theme choice.
-    const defaultBackground = () =>
-      BASE_THEME_BACKGROUND_COLORS[DEFAULT_SYSTEM_THEMES[systemDark ? 'dark' : 'light']]
-    const windowBackground = await Promise.resolve(baseThemeSetting).then(async (setting) => {
-      let theme = setting?.value ?? 'system'
-      if (theme === 'system') {
-        const classification = systemDark ? 'dark' : 'light'
-        const selected = await findWindowSetting(
-          classification === 'dark' ? 'systemDarkTheme' : 'systemLightTheme'
-        )
-        const customThemes = isCustomThemeValue(selected?.value) ? await loadCustomThemes() : []
-        theme = resolveSystemTheme(selected?.value, classification, customThemes)
-      }
-
-      // Determine window color to be shown (shown most prominently during initial app load)
-      // Uses the --bg-color for each corresponding theme
-      if (isCustomThemeValue(theme)) {
-        return (await getSelectedCustomTheme(theme))?.colors.background ?? defaultBackground()
-      }
-      if (MATERIAL_THEME_VALUES.includes(theme)) {
-        const mode = materialThemeMode(theme, systemDark)
-        if (mode === 'black') return '#000000'
-        const seed = await findWindowSetting('materialSeedColor')
-        const color = theme === 'dynamic' || seed?.value === MATERIAL_SYSTEM_SEED ? getSystemAccentColor() ?? seed?.value : seed?.value
-        return materialColorScheme(materialSeedPalette(color), mode === 'dark').surface
-      }
-      return BASE_THEME_BACKGROUND_COLORS[theme] ?? defaultBackground()
-    }).catch((error) => {
-      console.error(error)
-      // Default to nativeTheme settings if nothing is found.
-      return defaultBackground()
-    })
+    const windowBackground = await themeSource.getWindowBackground(findWindowSetting, systemDark, baseThemeSetting)
 
     let savedBounds, savedMaximized
 
@@ -2208,10 +1498,8 @@ function runApp() {
       savedMaximized = maximized
     }
 
-    const hideStartupSplash = hideStartupSplashDoc?.value === true
-    // The renderer draws its tab bar or top navigation where the system title
-    // bar would be, leaving only the window controls overlay.
-    const customTitleBar = customTitleBarDoc?.value === true
+    const hideStartupSplash = settingValue('hideStartupSplash', hideStartupSplashDoc) === true
+    const customTitleBar = settingValue('customTitleBar', customTitleBarDoc) === true
 
     const newWindow = new BrowserWindow({
       // The initial HTML paints a splash before the shared renderer boots.
@@ -2219,24 +1507,7 @@ function runApp() {
       backgroundColor: windowBackground,
       icon: appIcon.getWindowIcon(),
       autoHideMenuBar: true,
-      ...customTitleBar
-        ? {
-            titleBarStyle: 'hidden',
-            // Linux draws the controls in the renderer to match the desktop's
-            // decorations, which the overlay's generic buttons don't follow.
-            ...process.platform === 'linux'
-              ? {}
-              : {
-                  titleBarOverlay: process.platform === 'darwin'
-                    ? true
-                    : {
-                        color: windowBackground,
-                        symbolColor: systemDark ? '#ffffff' : '#000000',
-                        height: 32
-                      }
-                }
-          }
-        : {},
+      ...customTitleBar ? customTitleBarWindowOptions(windowBackground, systemDark) : {},
       // useContentSize: true,
       webPreferences: {
         backgroundThrottling: false,
@@ -2278,25 +1549,7 @@ function runApp() {
       // Give the native splash its first frame before parsing the larger stores.
       setImmediate(() => { baseHandlers.loadDeferredDatastores() })
     })
-    const kdeWindowIdentity = monitorsKdeWaylandWindowState
-      ? `\u2063${newWindow.id.toString(2).replaceAll('0', '\u200b').replaceAll('1', '\u200c')}`
-      : ''
-    let kdeWindowIdentityReleased = false
-    const formatKdeWindowTitle = title => (
-      kdeWindowIdentityReleased || kdeWindowIdentity === '' || title.endsWith(kdeWindowIdentity)
-        ? title
-        : `${title}${kdeWindowIdentity}`
-    )
-    const applyKdeWindowIdentity = () => {
-      const title = formatKdeWindowTitle(newWindow.getTitle())
-      if (title !== newWindow.getTitle()) newWindow.setTitle(title)
-    }
-    const releaseKdeWindowIdentity = () => {
-      kdeWindowIdentityReleased = true
-      if (kdeWindowIdentity !== '' && !newWindow.isDestroyed() && newWindow.getTitle().endsWith(kdeWindowIdentity)) {
-        newWindow.setTitle(newWindow.getTitle().slice(0, -kdeWindowIdentity.length))
-      }
-    }
+    const kdeWindowIdentity = createKdeWindowIdentity(newWindow, monitorsKdeWaylandWindowState)
 
     // The single BrowserWindow renderer owns window.open handling through its
     // TabManager; logical tabs do not create child webContents.
@@ -2319,113 +1572,20 @@ function runApp() {
       ROOT_APP_URL,
       preloadPath,
       sessionData?.sessionId,
-      title => newWindow.setTitle(formatKdeWindowTitle(title))
+      title => newWindow.setTitle(kdeWindowIdentity.formatTitle(title))
     )
 
-    // Forward the native window minimized state to the renderer. The renderer can't
-    // reliably detect minimize on its own (`document.hidden` doesn't fire on Wayland),
-    // so the auto Picture-in-Picture feature relies on these events instead.
-    const sendMinimizedState = (minimized) => {
-      if (!newWindow.isDestroyed() && !newWindow.webContents.isDestroyed()) {
-        newWindow.webContents.send(IpcChannels.WINDOW_MINIMIZED_STATE, minimized)
-      }
-    }
-    newWindow.on('minimize', () => sendMinimizedState(true))
-    newWindow.on('restore', () => sendMinimizedState(false))
-    // Cover minimize-to-tray (and app hide), where the window is hidden rather than minimized.
-    newWindow.on('hide', () => sendMinimizedState(true))
-    newWindow.on('show', () => sendMinimizedState(false))
-
-    // Renderer focus events can be skipped on Windows when focus returns after
-    // another application's window is closed. Forward the native state so
-    // blur-triggered auto PiP can still re-embed the video. KDE Wayland checks
-    // KWin first because desktop popups blur the Wayland surface without
-    // switching away from the app's top-level window.
-    const sendFocusedState = (focused) => {
-      if (!newWindow.isDestroyed() && !newWindow.webContents.isDestroyed()) {
-        newWindow.webContents.send(IpcChannels.WINDOW_FOCUSED_STATE, focused)
-      }
-    }
-    if (monitorsKdeWaylandWindowState) {
-      monitorKdeWaylandWindowState({
-        browserWindow: newWindow,
-        backend: kdeWaylandWindowStateBackend,
-        applyWindowIdentity: applyKdeWindowIdentity,
-        onFocusedState: sendFocusedState,
-        onMinimizedState: minimized => {
-          // KWin can report restored after restore-before-hide; the window
-          // still counts as minimized for auto PiP while it remains hidden.
-          sendMinimizedState(minimized || !newWindow.isVisible())
-          if (minimized) minimizeToTray()
-        },
-        releaseWindowIdentity: releaseKdeWindowIdentity,
-      })
-    } else {
-      newWindow.on('focus', () => sendFocusedState(true))
-      newWindow.on('blur', () => sendFocusedState(false))
-    }
-
-    let minimizeToTrayTimer = null
-    const minimizeToTray = () => {
-      if (!isTrayOnMinimizeSupported || !trayOnMinimize || !isTrayEnabled() ||
-          isQuitting || newWindow.isDestroyed() || trayWindows.includes(newWindow)) return
-      if (minimizeToTrayTimer !== null) return
-      // Restore before hiding on Linux to avoid Electron's stuck minimized state.
-      if (process.platform === 'linux') {
-        minimizeToTrayTimer = setTimeout(() => {
-          minimizeToTrayTimer = null
-          if (newWindow.isDestroyed() || isQuitting || !trayOnMinimize || !isTrayEnabled()) return
-          newWindow.restore()
-          hideWindowToTray(newWindow)
-        }, 100)
-      } else {
-        hideWindowToTray(newWindow)
-      }
-    }
-    newWindow.on('minimize', minimizeToTray)
-    newWindow.on('maximize', () => { trayMaximizedWindows[newWindow.id] = true })
-    newWindow.on('unmaximize', () => {
-      if (!trayWindows.includes(newWindow)) delete trayMaximizedWindows[newWindow.id]
-    })
-    const cancelMinimizeToTray = () => {
-      clearTimeout(minimizeToTrayTimer)
-      minimizeToTrayTimer = null
-    }
-    newWindow.on('restore', cancelMinimizeToTray)
-    newWindow.on('focus', cancelMinimizeToTray)
-    newWindow.on('show', () => {
-      cancelMinimizeToTray()
-      trayWindows = trayWindows.filter(window => window !== newWindow)
-      createTrayContextMenu()
+    tray.followWindow(newWindow, {
+      kdeBackend: monitorsKdeWaylandWindowState ? kdeWaylandWindowStateBackend : null,
+      identity: kdeWindowIdentity
     })
     newWindow.on('focus', () => { mainWindow = newWindow })
-    newWindow.on('page-title-updated', createTrayContextMenu)
-    newWindow.once('closed', () => {
-      clearTimeout(minimizeToTrayTimer)
-      trayWindows = trayWindows.filter(window => window !== newWindow)
-      delete trayMaximizedWindows[newWindow.id]
-      trayClosingWindowIds.delete(newWindow.id)
-      createTrayContextMenu()
-    })
 
     if (replaceMainWindow) {
       mainWindow = newWindow
     }
 
-    // A dead renderer (e.g. V8 out of memory) otherwise leaves a frozen window
-    // until the app is restarted. Stop after repeated crashes to avoid a loop.
-    let lastRendererCrash = 0
-    newWindow.webContents.on('render-process-gone', async (_event, { reason, exitCode }) => {
-      if (reason === 'clean-exit') return
-      console.error(`Renderer process gone (${reason}, exit code ${exitCode})`)
-      const now = Date.now()
-      if (now - lastRendererCrash < 60_000) return
-      lastRendererCrash = now
-      await TabManager.getFromWebContents(newWindow.webContents)?.unloadBackgroundTabs().catch(error => {
-        console.error('Failed to unload background tabs after a renderer crash:', error)
-      })
-      if (!newWindow.isDestroyed()) newWindow.webContents.reload()
-    })
+    reloadCrashedRenderer(newWindow)
 
     if (savedMaximized) {
       newWindow.maximize()
@@ -2451,10 +1611,10 @@ function runApp() {
         return
       }
 
-      if (isTrayOnMinimizeSupported && trayOnMinimize && trayWindows.length > 0) {
-        trayClick(newWindow)
+      if (tray.showsNewWindowsFromTray()) {
+        tray.showWindow(newWindow)
       } else {
-        applyKdeWindowIdentity()
+        kdeWindowIdentity.apply()
         newWindow.show()
         newWindow.focus()
       }
@@ -2464,72 +1624,8 @@ function runApp() {
       }
     }
 
-    if (customTitleBar && process.platform === 'linux') {
-      const getWindowControlsState = async () => ({
-        layout: await getWindowButtonLayout(),
-        maximized: newWindow.isMaximized(),
-        fullScreen: newWindow.isFullScreen()
-      })
-      const sendWindowControlsState = async () => {
-        const state = await getWindowControlsState()
-        if (!newWindow.isDestroyed() && !newWindow.webContents.isDestroyed()) {
-          newWindow.webContents.send(IpcChannels.WINDOW_CONTROLS_STATE, state)
-        }
-      }
-      for (const event of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) {
-        newWindow.on(event, sendWindowControlsState)
-      }
-      newWindow.once('closed', onWindowButtonLayoutChanged(sendWindowControlsState))
-
-      handleTrusted(IpcChannels.WINDOW_CONTROLS_GET, () => getWindowControlsState(), null, { ipc: newWindow.webContents.ipc })
-      onTrusted(IpcChannels.WINDOW_CONTROL_ACTION, (_event, action) => {
-        if (newWindow.isDestroyed()) return
-        if (action === 'minimize') {
-          newWindow.minimize()
-        } else if (action === 'maximize') {
-          if (newWindow.isMaximized()) {
-            newWindow.unmaximize()
-          } else {
-            newWindow.maximize()
-          }
-        } else if (action === 'close') {
-          newWindow.close()
-        }
-      }, { ipc: newWindow.webContents.ipc })
-    } else if (customTitleBar) {
-      // The renderer reports the colors and height of the bar under the
-      // window controls whenever its theme, layout or UI scale changes.
-      onTrusted(IpcChannels.SET_TITLE_BAR_OVERLAY, (_event, overlay) => {
-        if (newWindow.isDestroyed()) return
-        const { color, symbolColor, height } = overlay ?? {}
-        if (typeof color !== 'string' || typeof symbolColor !== 'string' ||
-          !Number.isFinite(height) || height <= 0) return
-        if (process.platform === 'darwin') {
-          // The overlay spans the traffic lights' 16 px tall frames and their
-          // margins, so equal margins center them in the bar at its scaled
-          // height. 7 px is the system's horizontal margin.
-          newWindow.setWindowButtonPosition({ x: 7, y: Math.max(0, Math.round((height - 16) / 2)) })
-        } else {
-          newWindow.setTitleBarOverlay({ color, symbolColor, height: Math.round(height) })
-        }
-      }, { ipc: newWindow.webContents.ipc })
-
-      if (process.platform === 'win32') {
-        // Windows treats drag regions as the title bar, so their mouse buttons
-        // never reach the page. Forward middle clicks so the empty tab strip
-        // still opens tabs.
-        const WM_NCMBUTTONUP = 0x00A8
-        const HTCAPTION = 2
-        newWindow.hookWindowMessage(WM_NCMBUTTONUP, (wParam, lParam) => {
-          if (wParam.readUInt32LE(0) !== HTCAPTION || newWindow.webContents.isDestroyed()) return
-          const point = screen.screenToDipPoint({ x: lParam.readInt16LE(0), y: lParam.readInt16LE(2) })
-          const bounds = newWindow.getContentBounds()
-          newWindow.webContents.send(IpcChannels.TITLE_BAR_MIDDLE_CLICK, {
-            x: point.x - bounds.x,
-            y: point.y - bounds.y
-          })
-        })
-      }
+    if (customTitleBar) {
+      setupCustomTitleBar(newWindow)
     }
 
     newWindow.once('ready-to-show', showWindow)
@@ -2595,65 +1691,19 @@ function runApp() {
     // Renderer presentation readiness above has a bounded timeout, so the
     // window cannot remain hidden if the initial logical tab fails to mount.
 
-    // Whether the window went fullscreen for a video, so it leaves fullscreen with it
-    let windowFullscreenForVideo = false
-
     newWindow.on('enter-html-full-screen', () => {
       htmlFullscreenWindowIds.add(newWindow.id)
     })
 
     newWindow.on('leave-html-full-screen', () => {
       htmlFullscreenWindowIds.delete(newWindow.id)
-      if (windowFullscreenForVideo) {
-        windowFullscreenForVideo = false
-        newWindow.setFullScreen(false)
-      }
     })
 
-    if (process.platform === 'darwin') {
-      newWindow.on('leave-full-screen', () => {
-        windowFullscreenForVideo = false
-      })
-
-      // When a page element requests fullscreen, Electron switches the window
-      // to fullscreen and keeps the page fullscreen until macOS reports the end
-      // of that switch. macOS can fail to report it, and then nothing but the
-      // green window button exits the video's fullscreen. The player switches
-      // the window first, as View > Toggle fullscreen does, which macOS completes.
-      handleTrusted(IpcChannels.ENTER_WINDOW_FULLSCREEN_FOR_VIDEO, () => {
-        if (newWindow.isFullScreen() || !newWindow.isFullScreenable()) return true
-        return new Promise(resolve => {
-          const finish = () => {
-            clearTimeout(timeout)
-            newWindow.off('enter-full-screen', finish)
-            if (newWindow.isDestroyed()) return resolve(false)
-            const entered = newWindow.isFullScreen()
-            // Set once entered: an exit still animating reports leaving after this request
-            if (entered) windowFullscreenForVideo = true
-            // The video stays in the page, so the window mustn't finish entering late
-            else newWindow.setFullScreen(false)
-            resolve(entered)
-          }
-          // The video's fullscreen request needs the click's user activation,
-          // which expires after five seconds.
-          const timeout = setTimeout(finish, 4000)
-          newWindow.once('enter-full-screen', finish)
-          newWindow.setFullScreen(true)
-        })
-      }, false, { ipc: newWindow.webContents.ipc })
-
-      onTrusted(IpcChannels.LEAVE_WINDOW_FULLSCREEN_FOR_VIDEO, () => {
-        if (!windowFullscreenForVideo || htmlFullscreenWindowIds.has(newWindow.id)) return
-        windowFullscreenForVideo = false
-        newWindow.setFullScreen(false)
-      }, { ipc: newWindow.webContents.ipc })
-    }
+    const videoFullscreen = setupVideoFullscreen(newWindow, htmlFullscreenWindowIds)
 
     newWindow.on('close', async (event) => {
-      if (!isQuitting && trayOnClose && isTrayEnabled() &&
-          !trayClosingWindowIds.has(newWindow.id) && tabManager.tabs.size > 0) {
+      if (tray.hideOnCloseIfEnabled(newWindow, tabManager.tabs.size > 0)) {
         event.preventDefault()
-        hideWindowToTray(newWindow)
         return
       }
 
@@ -2665,7 +1715,7 @@ function runApp() {
 
         // An explicit tray Close or closing the last tab still quits instead of hiding the window.
         const hideWithoutPrompt = keepRefreshingInBackground &&
-          !trayClosingWindowIds.has(newWindow.id) && tabManager.tabs.size > 0
+          !tray.isClosingFromTray(newWindow.id) && tabManager.tabs.size > 0
         let quitsApp = wasLastWindow
         let confirmed = quitsApp
           ? await confirmCloseApp(newWindow, keepRefreshingInBackground, hideWithoutPrompt)
@@ -2683,7 +1733,7 @@ function runApp() {
           closeConfirmedWindowIds.add(newWindow.id)
           newWindow.close()
         } else {
-          trayClosingWindowIds.delete(newWindow.id)
+          tray.cancelClosing(newWindow.id)
         }
 
         return
@@ -2709,7 +1759,7 @@ function runApp() {
         maximized: newWindow.isMaximized(),
 
         // Don't save the full screen state if it was triggered by an HTML API e.g. the video player
-        fullScreen: newWindow.isFullScreen() && !htmlFullscreen && !windowFullscreenForVideo
+        fullScreen: newWindow.isFullScreen() && !htmlFullscreen && !videoFullscreen.isFullscreenForVideo()
       }
 
       // The current window is still part of TabManager.getWindows() at the point the
@@ -2767,7 +1817,7 @@ function runApp() {
       updateBackgroundSubscriptionVisibility()
       // The base theme it showed no longer counts for the native theme.
       if (allWindows.length !== 0) {
-        applyShownBaseThemes().catch(error => console.error('Failed to apply the base themes of the open windows', error))
+        themeSource.applyShownBaseThemes().catch(error => console.error('Failed to apply the base themes of the open windows', error))
       }
       // Closing the last tabs confirmed the quit before closing their window.
       // Auxiliary windows, such as GPU Internals, would keep window-all-closed from firing.
@@ -2966,8 +2016,8 @@ function runApp() {
 
   setupSystemInfoIpc()
   setupDiagnosticLogIpc()
-  baseHandlers.settings._findOne('diagnosticLogging').then((setting) => {
-    setDiagnosticLogging(setting?.value === true)
+  readSetting('diagnosticLogging').then((value) => {
+    setDiagnosticLogging(value === true)
   }).catch(error => console.error('Failed to read the diagnostic logging setting', error))
 
   // we should switch to getPreferredSystemLanguages at some point and iterate through until we find a supported locale
@@ -3064,13 +2114,6 @@ function runApp() {
       return null
     }
   }, null, { requireFocus: true })
-  /** The API server the user configured, which may run on a private network */
-  async function getConfiguredApiServerUrl() {
-    if ((await baseHandlers.settings._findOne('backendPreference'))?.value === 'yattee') {
-      return normalizeYatteeServerUrl((await baseHandlers.settings._findOne('yatteeServerUrl'))?.value)
-    }
-    return (await baseHandlers.settings._findOne('defaultInvidiousInstance'))?.value
-  }
 
   setupYtDlpIpc({ updateSettingFromMain })
   handleTrusted(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, handleTwitchChatReplayPage, null)
@@ -3138,7 +2181,8 @@ function runApp() {
 
   handleTrusted(IpcChannels.READ_CLIPBOARD, () => clipboard.readText())
 
-  const { loadCustomThemes, getSelectedCustomTheme } = setupCustomThemes({ updateSettingFromMain, refreshThemeSource: () => applyShownBaseThemes() })
+  const { loadCustomThemes, getSelectedCustomTheme } = setupCustomThemes({ updateSettingFromMain, refreshThemeSource: () => themeSource.applyShownBaseThemes() })
+  const themeSource = setupThemeSource({ loadCustomThemes, getSelectedCustomTheme })
   setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getConfiguredApiServerUrl })
 
   setupDatastoreIpc({
@@ -3149,42 +2193,6 @@ function runApp() {
     }
   })
 
-  let baseThemeRequest = 0
-
-  /**
-   * @param {unknown} baseTheme
-   * @returns {Promise<'light' | 'dark' | 'system'>}
-   */
-  async function themeSourceOf(baseTheme) {
-    if (typeof baseTheme !== 'string') return 'system'
-    if (isCustomThemeValue(baseTheme)) return (await getSelectedCustomTheme(baseTheme))?.isDark ? 'dark' : 'light'
-    return LIGHT_BASE_THEMES.includes(baseTheme) ? 'light' : DARK_BASE_THEMES.includes(baseTheme) ? 'dark' : 'system'
-  }
-
-  /**
-   * Sets the native theme source, which native controls and the system color
-   * scheme of every window follow, from the base theme each window shows: the
-   * own one of its active profile, or the saved one. Windows that show
-   * different ones keep following the system, so the System theme still
-   * detects it.
-   * @param {unknown} savedBaseTheme
-   */
-  async function applyBaseTheme(savedBaseTheme) {
-    if (typeof savedBaseTheme !== 'string') return
-    const request = ++baseThemeRequest
-    const shown = [...TabManager.getAll()]
-      .filter(manager => !manager.browserWindow.isDestroyed())
-      .map(({ profileSettings }) => profileSettings && Object.hasOwn(profileSettings, 'baseTheme') ? profileSettings.baseTheme : savedBaseTheme)
-    const sources = new Set(await Promise.all((shown.length > 0 ? shown : [savedBaseTheme]).map(themeSourceOf)))
-    // A newer theme can have been applied while a custom one loaded.
-    if (request === baseThemeRequest) nativeTheme.themeSource = sources.size === 1 ? [...sources][0] : 'system'
-  }
-
-  async function applyShownBaseThemes() {
-    // Without a saved one, the native theme follows the system.
-    await applyBaseTheme((await baseHandlers.settings._findOne('baseTheme'))?.value ?? 'system')
-  }
-
   // A window's active profile can show its own settings instead of the saved
   // ones: its tabs open its landing page, and the native theme follows its
   // base theme.
@@ -3192,7 +2200,7 @@ function runApp() {
     const tabManager = TabManager.getFromWebContents(event.sender)
     if (!tabManager) return
     tabManager.profileSettings = profileSettingsOf(profileSettings, settingId => !SHARED_ONLY_SETTINGS.has(settingId))
-    applyShownBaseThemes().catch(error => console.error('Failed to apply the profile base theme', error))
+    themeSource.applyShownBaseThemes().catch(error => console.error('Failed to apply the profile base theme', error))
   })
 
   /** @param {{ _id: string, value: any }} data */
@@ -3236,34 +2244,28 @@ function runApp() {
         TabManager.setEnableSkipSilenceByDefault(data.value)
         break
       case 'useTrayIcon':
-        useTrayIcon = data.value
-        updateTrayEnabled()
+        tray.configure({ useTrayIcon: data.value })
+        tray.updateEnabled()
         break
       case 'hideToTrayOnClose':
-        trayOnClose = data.value
-        break
       case 'hideToTrayOnMinimize':
-        trayOnMinimize = data.value
+        tray.configure({ [data._id]: data.value })
         break
       case 'iconPack':
-        trayMenuIconPack = data.value
-        updateDockMenu()
+        menuIconPack = data.value
+        dockMedia.updateMenus()
         break
       case 'showTaskbarMediaButtons':
-        showTaskbarMediaButtons = data.value !== false
-        updateThumbarButtons()
+        dockMedia.setShowTaskbarMediaButtons(data.value)
+        dockMedia.updateThumbarButtons()
         break
       case 'notificationMode':
-        if (['both', 'system', 'off'].includes(data.value)) notificationMode = data.value
-        break
       case 'thumbnailPreference':
-        thumbnailPreference = data.value
-        break
       case 'blurThumbnails':
-        blurThumbnails = data.value === true
+        notifications.applySetting(data._id, data.value)
         break
       case 'baseTheme':
-        await applyBaseTheme(data.value)
+        await themeSource.applyBaseTheme(data.value)
         break
       case 'ytDlpMaxConcurrentDownloads':
       case 'ytDlpDownloadBandwidthLimit':
@@ -3304,14 +2306,14 @@ function runApp() {
     fcast.stop().catch(error => console.error('Failed to stop FCast', error))
     backgroundSubscriptions.stop()
     twitchLiveNotifier.stop()
-    if (tray) { tray.destroy(); tray = null }
+    tray.remove()
   })
 
   app.on('window-all-closed', () => {
     mainWindow = null
-    trayWindows = []
+    tray.forgetHiddenWindows()
     if (keepRefreshingInBackground && !isQuitting) {
-      ensureBackgroundTray()
+      tray.ensure()
       backgroundSubscriptions.setBackground(true).catch(error => console.error(error))
       return
     }
@@ -3364,12 +2366,10 @@ function runApp() {
       await Promise.all(windowSessionWrites)
 
       await Promise.allSettled([
-        enqueueTrayIconWrite(() => {}),
+        tray.settled(),
         appIcon.flush(),
         closedWindows.settled(),
-        // A script left in KWin would act on a later process with the same ID
-        closeKwinPictureInPictureBounds.then(close => close?.())
-          .finally(() => pictureInPictureBoundsStore.settled()),
+        pictureInPicture.close(),
         watchQueues.settled(),
         baseHandlers.compactAllDatastores(),
         shutdownYtDlpDownloads(),
@@ -3403,7 +2403,7 @@ function runApp() {
       createWindow()
     } else if (!hasVisibleWindows) {
       // Windows hidden to the tray or kept for background refreshes come back from the Dock.
-      showHiddenWindows()
+      tray.showHiddenWindows()
     }
   })
 
@@ -3428,7 +2428,7 @@ function runApp() {
       return
     }
 
-    const openDeepLinksInNewWindow = (await baseHandlers.settings._findOne('openDeepLinksInNewWindow'))?.value
+    const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
     if (!openDeepLinksInNewWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore()
       mainWindow.focus()
@@ -3511,57 +2511,14 @@ function runApp() {
       }
     }
     if (mainWindow && !mainWindow.isDestroyed()) {
-      if (trayWindows.includes(mainWindow)) {
-        trayClick(mainWindow)
+      if (tray.isHidden(mainWindow)) {
+        tray.showWindow(mainWindow)
       } else if (mainWindow.isMinimized()) {
         mainWindow.restore()
       }
       mainWindow.focus()
     }
     return true
-  }
-
-  function baseUrl(arg) {
-    let newArg = arg.replace(/^(?:opentubex|freetube):\/\//, '')
-    // add support for authority free url
-      .replace(/^(?:opentubex|freetube):/, '')
-
-    // fix for Qt URL, like `opentubex://https//www.youtube.com/watch?v=...`
-    // For details see https://github.com/FreeTubeApp/FreeTube/pull/3119
-    if (newArg.startsWith('https') && newArg.charAt(5) !== ':') {
-      newArg = 'https:' + newArg.substring(5)
-    }
-    return newArg
-  }
-
-  /**
-   * @param {string} arg
-   * @returns {string | null}
-   */
-  function getNormalizedLinkArg(arg) {
-    if (typeof arg !== 'string' || arg.trim().length === 0 || arg.startsWith('-')) {
-      return null
-    }
-
-    const url = baseUrl(arg.trim())
-    const parsed = URL.parse(url)
-
-    if (parsed?.protocol === 'http:' || parsed?.protocol === 'https:') {
-      return url
-    }
-
-    return null
-  }
-
-  function getLinkUrl(argv) {
-    for (let i = argv.length - 1; i > 0; i--) {
-      const url = getNormalizedLinkArg(argv[i])
-      if (url) {
-        return url
-      }
-    }
-
-    return null
   }
 
   /*
@@ -3607,17 +2564,8 @@ function runApp() {
 
   async function translateTrayAndDock() {
     const t = await getMainTranslator()
-    trayTranslate = t
-    dockMediaLabels = {
-      previous: t('Video.Previous'),
-      play: t('Video.Player.Scroll Mini Player.Play'),
-      pause: t('Video.Player.Scroll Mini Player.Pause'),
-      next: t('Video.Next'),
-      rewind: t('Video.Player.Scroll Mini Player.Rewind 10 seconds'),
-      forward: t('Video.Player.Scroll Mini Player.Forward 10 seconds'),
-      newWindow: t('New Window')
-    }
-    updateDockMenu()
+    tray.setTranslator(t)
+    dockMedia.translate(t)
   }
 
   // Zoom steps build on each other, so presses in quick succession all count.
@@ -3639,8 +2587,8 @@ function runApp() {
     }
 
     zoomUpdate = zoomUpdate.then(async () => {
-      const saved = (await baseHandlers.settings._findOne('uiScale'))?.value
-      const currentPercent = typeof saved === 'number' ? saved : 100
+      const saved = await readSetting('uiScale')
+      const currentPercent = typeof saved === 'number' ? saved : settingDefault('uiScale')
 
       let percent
       switch (action) {
@@ -3663,11 +2611,11 @@ function runApp() {
   async function setMenu() {
     const t = await getMainTranslator()
     // The app has no other menu to fall back on, so a failed read uses the default shortcuts.
-    const keyboardShortcutsSetting = await baseHandlers.settings._findOne('keyboardShortcuts').catch((error) => {
+    const keyboardShortcutsSetting = await readSetting('keyboardShortcuts').catch((error) => {
       console.error('Could not read the keyboard shortcuts for the menu', error)
-      return null
+      return undefined
     })
-    const keyboardShortcuts = getConfiguredKeyboardShortcuts(keyboardShortcutsSetting?.value)
+    const keyboardShortcuts = getConfiguredKeyboardShortcuts(keyboardShortcutsSetting)
     const reloadTabs = (_menuItem, browserWindow) => {
       if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
         const tabManager = TabManager.getForWindow(browserWindow.id)

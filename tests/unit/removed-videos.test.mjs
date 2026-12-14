@@ -9,6 +9,7 @@ import {
   parseChannelViewCount
 } from '../../src/removedVideos.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { createDefaultSettings } from '../../src/settingsDefaults.js'
 
 const video = (letter, fields = {}) => ({ videoId: letter.repeat(11), ...fields })
 
@@ -120,10 +121,12 @@ async function loadMainModule() {
     videoMetadataCache: memoryDatastore('video-metadata-cache')
   }
   globalThis.__removedVideoHandlers = new Map()
+  globalThis.__removedVideoSettingDefaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
   globalThis.__removedVideoBroadcasts = []
   const stubs = {
     '../datastores': 'export const { settings, profiles, subscriptionCache, videoMetadataCache } = globalThis.__removedVideoStores',
     './ipc': 'export const handleTrusted = (channel, handler) => globalThis.__removedVideoHandlers.set(channel, handler); export const sendToAppWindows = channel => globalThis.__removedVideoBroadcasts.push(channel)',
+    './settings': 'export const readSetting = async id => (await globalThis.__removedVideoStores.settings.findOneAsync({ _id: id }))?.value ?? globalThis.__removedVideoSettingDefaults[id]',
     './videoMetadataCache': "let queue = Promise.resolve(); export const FEED_TITLES_TYPE = 'feed-titles'; export const enqueueVideoMetadataCacheTask = operation => (queue = queue.then(operation)); export const getVideoMetadataCacheClearedAt = () => 0"
   }
   const hooks = registerHooks({
