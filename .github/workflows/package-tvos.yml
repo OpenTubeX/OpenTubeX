@@ -24,8 +24,9 @@ jobs:
   archive:
     name: Build unsigned Apple TV IPA
     # Hosted macOS arm64 runners are rarely available, so this builds on
-    # Intel, which has the same Xcode.
-    runs-on: macos-15-intel
+    # Intel, which has the same Xcode. macOS 26 Intel runners are acquired
+    # more reliably than macOS 15 ones.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
