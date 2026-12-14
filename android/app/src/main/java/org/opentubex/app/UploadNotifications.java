@@ -636,10 +636,11 @@ final class UploadNotifications {
      * Each upload and each Twitch broadcast has its own notification, although
      * the broadcasts of a channel share its address.
      */
-    private static int notificationId(String feedType, String id) {
-        // A heart, a reply, and like milestones could lead to the same comment.
-        return (feedType.equals("twitch") || feedType.equals(HEART_FEED_TYPE) || feedType.equals(LIKE_FEED_TYPE)
-            ? feedType + ":" + id : url(feedType, id)).hashCode();
+    static int notificationId(String feedType, String id) {
+        // A heart, a reply, and like milestones could lead to the same comment,
+        // and an RSS feed item to an upload.
+        return (feedType.equals("twitch") || feedType.equals(HEART_FEED_TYPE) || feedType.equals(LIKE_FEED_TYPE) ||
+            feedType.equals(FEED_ITEM_FEED_TYPE) ? feedType + ":" + id : url(feedType, id)).hashCode();
     }
 
     static String url(String feedType, String id) {
