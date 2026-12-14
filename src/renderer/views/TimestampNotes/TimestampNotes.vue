@@ -328,7 +328,7 @@ import {
 import {
   copyToClipboard,
   formatDurationAsTimestamp,
-  getVideoThumbnailUrl,
+  getMediumVideoThumbnailUrl,
   showToast,
   writeFileWithPicker,
 } from '../../helpers/utils'
@@ -462,9 +462,7 @@ function noteRoute(note) {
 function thumbnailSource(group) {
   if (store.getters.getThumbnailPreference === 'hidden') return null
   if (group.externalUrl !== '') return group.thumbnail || null
-  return getVideoThumbnailUrl(group.videoId, store.getters.getBackendPreference,
-    store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
-    ?.replace(/\/maxresdefault\.jpg$/, '/mqdefault.jpg')
+  return getMediumVideoThumbnailUrl(group.videoId, store.getters)
 }
 
 // #endregion videos

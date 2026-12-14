@@ -1,4 +1,5 @@
 // @ts-check
+import { toDateKey } from './watchStatsPeriods.js'
 
 /** Remaining time at which a limit warns before it is reached. */
 export const LIMIT_WARNING_SECONDS = 5 * 60
@@ -18,12 +19,7 @@ export const BREAK_INTERVAL_MINUTES = [0, 15, 30, 45, 60, 90, 120, 180]
  * @param {number} time
  */
 export function localDateKey(time) {
-  const date = new Date(time)
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
+  return toDateKey(new Date(time))
 }
 
 /**
@@ -97,4 +93,16 @@ export function formatWholeMinutes(t, totalMinutes) {
   if (hours === 0) return t('Stats.Minutes', { minutes })
   if (minutes === 0) return t('Stats.Hours', { hours })
   return t('Stats.Hours and minutes', { hours, minutes })
+}
+
+/**
+ * Formats watch time in seconds with the Stats duration strings, rounded to
+ * whole minutes.
+ * @param {(key: string, values?: Record<string, number>) => string} t
+ * @param {number} seconds
+ */
+export function formatWatchDuration(t, seconds) {
+  if (seconds <= 0) return t('Stats.Minutes', { minutes: 0 })
+  if (seconds < 60) return t('Stats.Less than a minute')
+  return formatWholeMinutes(t, Math.round(seconds / 60))
 }

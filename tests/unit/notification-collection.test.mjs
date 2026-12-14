@@ -36,7 +36,7 @@ const [{ collectNotificationHistory, openNotificationEntry }] = await importWith
     }
   },
   [sourceUrl('src/renderer/helpers/liveReminders.js')]: { collectFiredCapacitorReminders: () => {} },
-  [sourceUrl('src/renderer/helpers/utils.js')]: { getVideoThumbnailUrl: () => null, openInternalPath: options => { opened.push(options.path) }, showToast: (...args) => { toasts.push(args) } },
+  [sourceUrl('src/renderer/helpers/utils.js')]: { getMediumVideoThumbnailUrl: () => null, openInternalPath: options => { opened.push(options.path) }, showToast: (...args) => { toasts.push(args) } },
   [sourceUrl('src/renderer/i18n/index.js')]: { default: { global: { t: key => key } } },
   [sourceUrl('src/renderer/store/index.js')]: { default: { getters, commit: (...args) => { committed.push(args) }, dispatch: action => { dispatched.push(action) } } }
 })

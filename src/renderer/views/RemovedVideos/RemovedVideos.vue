@@ -211,7 +211,7 @@ import store from '../../store/index'
 import { getKnownResultChannelThumbnail } from '../../composables/useResultChannelAvatar'
 import { formatDate } from '../../helpers/dateFormat'
 import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
-import { formatDurationAsTimestamp, getVideoThumbnailUrl } from '../../helpers/utils'
+import { formatDurationAsTimestamp, getMediumVideoThumbnailUrl } from '../../helpers/utils'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -296,9 +296,7 @@ const filteredVideos = computed(() => {
  */
 function thumbnailSource(video) {
   if (store.getters.getThumbnailPreference === 'hidden') return null
-  return video.thumbnail ?? getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
-    store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
-    ?.replace(/\/maxresdefault\.jpg$/, '/mqdefault.jpg')
+  return video.thumbnail ?? getMediumVideoThumbnailUrl(video.videoId, store.getters)
 }
 
 function formatDay(timestamp) {

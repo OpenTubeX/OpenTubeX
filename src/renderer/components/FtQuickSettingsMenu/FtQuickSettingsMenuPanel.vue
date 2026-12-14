@@ -96,8 +96,8 @@
                   <span
                     class="profileOptionText"
                     dir="auto"
-                    :title="translateProfileName(profile)"
-                  >{{ translateProfileName(profile) }}</span>
+                    :title="translateProfileName(profile, t)"
+                  >{{ translateProfileName(profile, t) }}</span>
                   <FtIcon
                     v-if="profile.separate === true"
                     class="separateProfileIcon"
@@ -141,7 +141,7 @@
                 :fallback="activeProfileInitial"
               />
               <span class="profileSummaryText">
-                <strong dir="auto">{{ translateProfileName(activeProfile) }}</strong>
+                <strong dir="auto">{{ translateProfileName(activeProfile, t) }}</strong>
                 <template v-if="!store.getters.getOpenProfileListFirst && !gamepadInputLast">
                   <small v-if="store.getters.getTelevision">{{ t('Settings.Quick Settings.Profile Selector Remote Hint') }}</small>
                   <small v-else>{{ IS_CAPACITOR ? t('Settings.Quick Settings.Profile Selector Touch Hint') : t('Settings.Quick Settings.Profile Selector Hint') }}</small>
@@ -520,7 +520,7 @@ import {
 import { defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
 import { gamepadInputLast } from '../../helpers/gamepadInput'
-import { switchActiveProfile, translateProfileName as getTranslatedProfileName } from '../../helpers/profileSwitching'
+import { switchActiveProfile, translateProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
 
 const quickHeaderActions = useTemplateRef('quickHeaderActions')
@@ -565,11 +565,11 @@ const profileList = computed(() => store.getters.getProfileList)
 const activeProfile = computed(() => store.getters.getActiveProfile)
 
 const activeProfileInitial = computed(() => activeProfile.value?.name
-  ? getFirstCharacter(translateProfileName(activeProfile.value), locale.value)
+  ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
   : '')
 const profileInitials = computed(() => profileList.value.reduce((initials, profile) => {
   initials[profile._id] = profile?.name
-    ? getFirstCharacter(translateProfileName(profile), locale.value)
+    ? getFirstCharacter(translateProfileName(profile, t), locale.value)
     : ''
   return initials
 }, {}))
@@ -996,10 +996,6 @@ function runPhoneAction(open, { keepBehind = false } = {}) {
 
 function openOverlayFromOverflow(open) {
   runPhoneAction(open, { keepBehind: true })
-}
-
-function translateProfileName(profile) {
-  return getTranslatedProfileName(profile, t)
 }
 
 function setActiveProfile(profile) {

@@ -47,6 +47,21 @@ export function startOfWeek(date, weekStartsOn) {
   return result
 }
 
+/**
+ * The watch time of the current week, up to today.
+ * @param {Record<string, number>} secondsByDate watch time by date key
+ * @param {number} weekStartsOn the first day of the week, 0 for Sunday
+ * @param {Date} [now]
+ */
+export function currentWeekWatchSeconds(secondsByDate, weekStartsOn, now = new Date()) {
+  const weekStartKey = toDateKey(startOfWeek(now, weekStartsOn))
+  let total = 0
+  for (const [date, seconds] of Object.entries(secondsByDate)) {
+    if (date >= weekStartKey) total += seconds
+  }
+  return total
+}
+
 /** Calendar days from `start` to `end`, counting both. */
 function daysBetween(start, end) {
   const startUtc = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
