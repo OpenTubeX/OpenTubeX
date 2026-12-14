@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Sumenna pikkukuvat
     Navigation:
       Always Show Navigation Bar: Näytä navigointipalkki aina, kun se on alareunassa
+      Hide Navigation Bar On Scroll: Piilota alanavigointipalkki alaspäin vieritettäessä
       Navigation Bar Labels: Navigointipalkin nimet, kun se on alareunassa
       All Labels: Näytä kaikki
       Current Page Label: Vain nykyinen sivu
       No Labels: Piilota (tiivis palkki)
+      Floating Navigation Bar: Kelluva alanavigointipalkki
       Show Active Subscriptions: Näytä aktiiviset tilaukset sivupalkissa
       Navigation: Navigointi
       Customize Navigation: Mukauta navigointia

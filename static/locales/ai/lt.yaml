@@ -755,10 +755,12 @@ Settings:
     Blur Thumbnails: Sulieti miniatiūras
     Navigation:
       Always Show Navigation Bar: Visada rodyti naršymo juostą, kai ji yra apačioje
+      Hide Navigation Bar On Scroll: Slėpti apatinę naršymo juostą slenkant žemyn
       Navigation Bar Labels: Naršymo juostos etiketės, kai ji yra apačioje
       All Labels: Rodyti visas
       Current Page Label: Tik dabartinis puslapis
       No Labels: Slėpti (kompaktiška juosta)
+      Floating Navigation Bar: Slankioji apatinė naršymo juosta
       Show Active Subscriptions: Rodyti aktyvias prenumeratas šoninėje juostoje
       Navigation: Naršymas
       Customize Navigation: Tinkinti naršymą

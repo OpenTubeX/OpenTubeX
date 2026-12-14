@@ -308,3 +308,29 @@
 .activeLabelOnly.mobile .previewNavItem:not(.active) .previewNavLabel {
   display: none;
 }
+
+/* Like the app, the page shows around the floating bar. */
+.floatingBar.mobile .previewWindow {
+  position: relative;
+}
+
+.floatingBar .previewBottomBar {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 0;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 24px);
+  margin-inline: auto;
+  padding-inline: 8px;
+  border-radius: calc(30px * var(--ui-roundness));
+  box-shadow: 0 4px 16px rgb(0 0 0 / 24%), 0 1px 3px rgb(0 0 0 / 16%);
+}
+
+.floatingBar.compactLabels .previewBottomBar {
+  border-radius: calc(24px * var(--ui-roundness));
+}
+
+.floatingBar.mobile .previewBottomBar .previewNavItem {
+  flex: 0 1 auto;
+  inline-size: 64px;
+}

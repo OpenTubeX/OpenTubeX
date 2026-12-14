@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Gjør miniatyrbilder uskarpe
     Navigation:
       Always Show Navigation Bar: Vis alltid navigasjonslinjen når den er nederst
+      Hide Navigation Bar On Scroll: Skjul nederste navigasjonslinje ved rulling nedover
       Navigation Bar Labels: Etiketter i navigasjonslinjen når den er nederst
       All Labels: Vis alle
       Current Page Label: Bare gjeldende side
       No Labels: Skjul (kompakt linje)
+      Floating Navigation Bar: Flytende nederste navigasjonslinje
       Show Active Subscriptions: Vis aktive abonnementer i sidepanelet
       Navigation: Navigasjon
       Customize Navigation: Tilpass navigasjon

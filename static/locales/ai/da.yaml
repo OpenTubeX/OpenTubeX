@@ -651,10 +651,12 @@ Settings:
     Blur Thumbnails: Slør miniaturebilleder
     Navigation:
       Always Show Navigation Bar: Vis altid navigationslinjen, når den er nederst
+      Hide Navigation Bar On Scroll: Skjul nederste navigationslinje ved rulning nedad
       Navigation Bar Labels: Navigationslinjens etiketter, når den er nederst
       All Labels: Vis alle
       Current Page Label: Kun aktuel side
       No Labels: Skjul (kompakt linje)
+      Floating Navigation Bar: Svævende nederste navigationslinje
       Show Active Subscriptions: Vis aktive abonnementer i sidepanelet
       Navigation: Navigation
       Customize Navigation: Tilpas navigation

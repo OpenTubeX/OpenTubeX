@@ -645,10 +645,12 @@ Settings:
     Blur Thumbnails: Desenfocar miniaturas
     Navigation:
       Always Show Navigation Bar: Amosar sempre a barra de navegación cando está na parte inferior
+      Hide Navigation Bar On Scroll: Agochar a barra de navegación inferior ao desprazarse cara abaixo
       Navigation Bar Labels: Etiquetas da barra de navegación cando está na parte inferior
       All Labels: Amosar todas
       Current Page Label: Só a páxina actual
       No Labels: Agochar (barra compacta)
+      Floating Navigation Bar: Barra de navegación inferior flotante
       Show Active Subscriptions: Amosar as subscricións activas na barra lateral
       Navigation: Navegación
       Customize Navigation: Personalizar a navegación

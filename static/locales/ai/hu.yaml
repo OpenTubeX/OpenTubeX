@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Bélyegképek elhomályosítása
     Navigation:
       Always Show Navigation Bar: Navigációs sáv megjelenítése mindig, amikor alul van
+      Hide Navigation Bar On Scroll: Az alsó navigációs sáv elrejtése lefelé görgetéskor
       Navigation Bar Labels: Navigációs sáv feliratai, amikor alul van
       All Labels: Összes megjelenítése
       Current Page Label: Csak az aktuális oldal
       No Labels: Elrejtés (kompakt sáv)
+      Floating Navigation Bar: Lebegő alsó navigációs sáv
       Show Active Subscriptions: Aktív feliratkozások megjelenítése az oldalsávban
       Navigation: Navigáció
       Customize Navigation: Navigáció testreszabása

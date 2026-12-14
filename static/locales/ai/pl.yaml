@@ -420,10 +420,12 @@ Settings:
     Blur Thumbnails: Rozmyj miniatury
     Navigation:
       Always Show Navigation Bar: Zawsze pokazuj pasek nawigacji, gdy jest na dole
+      Hide Navigation Bar On Scroll: Ukrywaj dolny pasek nawigacji podczas przewijania w dół
       Navigation Bar Labels: Etykiety paska nawigacji, gdy jest na dole
       All Labels: Pokazuj wszystkie
       Current Page Label: Tylko bieżąca strona
       No Labels: Ukryj (kompaktowy pasek)
+      Floating Navigation Bar: Pływający dolny pasek nawigacji
       Show Active Subscriptions: Pokaż aktywne subskrypcje na pasku bocznym
       Navigation: Nawigacja
       Customize Navigation: Dostosuj nawigację

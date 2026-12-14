@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: 模糊縮圖
     Navigation:
       Always Show Navigation Bar: 導覽列位於底部時一律顯示
+      Hide Navigation Bar On Scroll: 向下捲動時隱藏底部導覽列
       Navigation Bar Labels: 導覽列位於底部時的標籤
       All Labels: 全部顯示
       Current Page Label: 僅目前頁面
       No Labels: 隱藏（精簡配置）
+      Floating Navigation Bar: 懸浮底部導覽列
       Show Active Subscriptions: 在側邊欄顯示活躍訂閱
       Navigation: 導覽
       Customize Navigation: 自訂導覽

@@ -663,10 +663,12 @@ Settings:
     Blur Thumbnails: Размываць мініяцюры
     Navigation:
       Always Show Navigation Bar: Заўсёды паказваць панэль навігацыі, калі яна ўнізе
+      Hide Navigation Bar On Scroll: Хаваць ніжнюю панэль навігацыі пры пракрутцы ўніз
       Navigation Bar Labels: Подпісы панэлі навігацыі, калі яна ўнізе
       All Labels: Паказваць усе
       Current Page Label: Толькі бягучая старонка
       No Labels: Хаваць (кампактная панэль)
+      Floating Navigation Bar: Плаваючая ніжняя панэль навігацыі
       Show Active Subscriptions: Паказваць актыўныя падпіскі ў бакавой панэлі
       Navigation: Навігацыя
       Customize Navigation: Наладзіць навігацыю

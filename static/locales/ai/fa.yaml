@@ -664,10 +664,12 @@ Settings:
     Blur Thumbnails: تار کردن تصاویر بندانگشتی
     Navigation:
       Always Show Navigation Bar: همیشه نوار پیمایش را وقتی در پایین است نمایش بده
+      Hide Navigation Bar On Scroll: پنهان کردن نوار پیمایش پایین هنگام پیمایش به پایین
       Navigation Bar Labels: برچسب‌های نوار پیمایش وقتی در پایین است
       All Labels: نمایش همه
       Current Page Label: فقط صفحهٔ فعلی
       No Labels: پنهان (نوار فشرده)
+      Floating Navigation Bar: نوار پیمایش پایین شناور
       Show Active Subscriptions: نمایش اشتراک‌های فعال در نوار کناری
       Navigation: پیمایش
       Customize Navigation: سفارشی‌سازی پیمایش

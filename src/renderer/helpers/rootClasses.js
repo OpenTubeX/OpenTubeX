@@ -50,6 +50,7 @@ const APP_CLASSES = {
   capacitorPhoneLayout: 'appPhoneLayout',
   capacitorTabletLayout: 'appTabletLayout',
   compactNavigation: 'appCompactNavigation',
+  floatingNavigation: 'appFloatingNavigation',
   topTabs: 'appTopTabs',
   bottomTabs: 'appBottomTabs',
 }

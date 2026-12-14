@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Rozmazat miniatury
     Navigation:
       Always Show Navigation Bar: Vždy zobrazovat navigační lištu, když je dole
+      Hide Navigation Bar On Scroll: Skrýt spodní navigační lištu při posouvání dolů
       Navigation Bar Labels: Popisky navigační lišty, když je dole
       All Labels: Zobrazit všechny
       Current Page Label: Pouze aktuální stránka
       No Labels: Skrýt (kompaktní lišta)
+      Floating Navigation Bar: Plovoucí spodní navigační lišta
       Show Active Subscriptions: Zobrazit aktivní odběry v postranním panelu
       Navigation: Navigace
       Customize Navigation: Přizpůsobit navigaci

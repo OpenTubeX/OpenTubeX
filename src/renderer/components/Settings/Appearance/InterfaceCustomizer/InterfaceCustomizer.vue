@@ -122,7 +122,10 @@
           class="customizerEditorScroll"
         >
           <div class="customizerEditor">
-            <NavigationCustomizer v-if="activeTabId === 'navigation'" />
+            <NavigationCustomizer
+              v-if="activeTabId === 'navigation'"
+              :layout="activePreviewMode"
+            />
             <QuickSettingsCustomizer v-else-if="activeTabId === 'quickSettings'" />
             <template v-else-if="activeTabId === 'subscriptionTabs'">
               <p class="customizerHint">

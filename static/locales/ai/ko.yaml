@@ -734,10 +734,12 @@ Settings:
     Blur Thumbnails: 썸네일 흐리게 표시
     Navigation:
       Always Show Navigation Bar: 탐색 막대가 하단에 있을 때 항상 표시
+      Hide Navigation Bar On Scroll: 아래로 스크롤할 때 하단 탐색 바 숨기기
       Navigation Bar Labels: 탐색 막대가 하단에 있을 때의 라벨
       All Labels: 모두 표시
       Current Page Label: 현재 페이지만
       No Labels: 숨기기(간소화된 막대)
+      Floating Navigation Bar: 플로팅 하단 탐색 바
       Show Active Subscriptions: 사이드바에 활성 구독 표시
       Navigation: 탐색
       Customize Navigation: 탐색 맞춤 설정

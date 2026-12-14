@@ -815,10 +815,12 @@ Settings:
     General Settings: Algemeen
     Navigation:
       Always Show Navigation Bar: Wys altyd die navigasiebalk wanneer dit onderaan is
+      Hide Navigation Bar On Scroll: Versteek die onderste navigasiebalk wanneer jy afrol
       Navigation Bar Labels: Navigasiebalk-etikette wanneer dit onderaan is
       All Labels: Wys almal
       Current Page Label: Slegs huidige bladsy
       No Labels: Versteek (kompakte balk)
+      Floating Navigation Bar: Swewende onderste navigasiebalk
       Show Active Subscriptions: Wys aktiewe intekeninge in systaaf
       Navigation: Navigasie
       Customize Navigation: Pas navigasie aan

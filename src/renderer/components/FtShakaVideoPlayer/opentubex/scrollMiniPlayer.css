@@ -209,6 +209,22 @@
     box-shadow: 0 -4px 18px rgb(0 0 0 / 20%), 0 1px var(--card-bg-color);
   }
 
+  /* Floats with the navigation bar, where its inset keeps it clear of the
+     window edges (see useScrollMiniPlayer). */
+  :global(:root.appFloatingNavigation .app.capacitorPhoneLayout .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
+    bottom: calc(
+      var(--mobile-nav-height) +
+      var(--mobile-mini-bar-float-gap) +
+      var(--connection-progress-inset, 0px) +
+      var(--connection-status-height, 0px)
+    );
+    border-radius: var(--shape-corner-large);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 24%), 0 1px 3px rgb(0 0 0 / 16%);
+
+    /* Keep the progress line off the rounded corners. */
+    --mobile-mini-bar-progress-inset: var(--shape-corner-large);
+  }
+
   /* stylelint-disable-next-line selector-max-compound-selectors */
   :global(.app.capacitorPhoneLayout > .sideNav.scrollHidden:not(:has(:focus-visible)) ~ * .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
     translate: 0 var(--mobile-nav-height);
@@ -219,17 +235,17 @@
      floating where the keyboard was after it closes. */
   /* stylelint-disable-next-line selector-max-compound-selectors */
   :global(.app.capacitorPhoneLayout > .sideNav.scrollHidden.keyboardHidden ~ * .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
-    translate: 0 calc(100% + var(--mobile-nav-height) + var(--connection-progress-inset, 0px) + var(--connection-status-height, 0px));
+    translate: 0 calc(100% + var(--mobile-nav-height) + var(--mobile-mini-bar-float-gap, 0px) + var(--connection-progress-inset, 0px) + var(--connection-status-height, 0px));
     transition: none;
   }
 }
 
 :global(:root.appMiniBar .app.capacitorTabs > .routerView) {
-  padding-block-end: calc(108px + var(--connection-status-space, 0px));
+  padding-block-end: calc(108px + var(--mobile-mini-bar-float-gap, 0px) + var(--connection-status-space, 0px));
 }
 
 :global(:root.appMiniBarSingleRow .app.capacitorTabs > .routerView) {
-  padding-block-end: calc(64px + var(--connection-status-space, 0px));
+  padding-block-end: calc(64px + var(--mobile-mini-bar-float-gap, 0px) + var(--connection-status-space, 0px));
 }
 
 .ftVideoPlayer.mobileMiniBar > :not(.player, .countdownPoster, .musicAudioSurface, .mobileMiniBarOverlay) {
@@ -245,7 +261,7 @@
 .mobileMiniBarProgress {
   position: absolute;
   z-index: 3;
-  inset: 0 0 auto;
+  inset: 0 var(--mobile-mini-bar-progress-inset, 0) auto;
   block-size: 16px;
 }
 

@@ -58,6 +58,7 @@ export const SYNC_SETTING_LABELS = {
   closeWindowWithLastTab: 'Settings.General Settings.Close Window With Last Tab',
   commentTranslationIgnoredLanguages: 'Settings.General Settings.Comment Translation.Never Translate',
   navigationBarLabels: 'Settings.General Settings.Navigation.Navigation Bar Labels',
+  floatingNavigationBar: 'Settings.General Settings.Navigation.Floating Navigation Bar',
   phoneHistoryButtons: 'Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons',
   confirmCloseApp: 'Settings.General Settings.Confirmation Options.Closing App',
   confirmCloseMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Tabs',

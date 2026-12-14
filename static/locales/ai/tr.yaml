@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Küçük resimleri bulanıklaştır
     Navigation:
       Always Show Navigation Bar: Gezinme çubuğu alttayken her zaman göster
+      Hide Navigation Bar On Scroll: Aşağı kaydırırken alt gezinme çubuğunu gizle
       Navigation Bar Labels: Gezinme çubuğu alttayken etiketler
       All Labels: Tümünü göster
       Current Page Label: Yalnızca geçerli sayfa
       No Labels: Gizle (kompakt çubuk)
+      Floating Navigation Bar: Yüzen alt gezinme çubuğu
       Show Active Subscriptions: Etkin abonelikleri kenar çubuğunda göster
       Navigation: Gezinme
       Customize Navigation: Gezinmeyi özelleştir

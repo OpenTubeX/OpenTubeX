@@ -645,10 +645,12 @@ Settings:
     Blur Thumbnails: تمويه الصور المصغرة
     Navigation:
       Always Show Navigation Bar: إظهار شريط التنقل دائمًا عندما يكون في الأسفل
+      Hide Navigation Bar On Scroll: إخفاء شريط التنقل السفلي عند التمرير لأسفل
       Navigation Bar Labels: تسميات شريط التنقل عندما يكون في الأسفل
       All Labels: إظهار الكل
       Current Page Label: الصفحة الحالية فقط
       No Labels: إخفاء (شريط مضغوط)
+      Floating Navigation Bar: شريط تنقل سفلي عائم
       Show Active Subscriptions: إظهار الاشتراكات النشطة في الشريط الجانبي
       Navigation: التنقل
       Customize Navigation: تخصيص التنقل

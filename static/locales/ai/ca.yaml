@@ -785,10 +785,12 @@ Settings:
     Blur Thumbnails: Difumina les miniatures
     Navigation:
       Always Show Navigation Bar: Mostra sempre la barra de navegació quan és a la part inferior
+      Hide Navigation Bar On Scroll: Amaga la barra de navegació inferior en desplaçar-se cap avall
       Navigation Bar Labels: Etiquetes de la barra de navegació quan és a la part inferior
       All Labels: Mostra-les totes
       Current Page Label: Només la pàgina actual
       No Labels: Amaga-les (barra compacta)
+      Floating Navigation Bar: Barra de navegació inferior flotant
       Show Active Subscriptions: Mostra les subscripcions actives a la barra lateral
       Navigation: Navegació
       Customize Navigation: Personalitza la navegació

@@ -752,10 +752,12 @@ Settings:
     Blur Thumbnails: Zamegli sličice
     Navigation:
       Always Show Navigation Bar: Vedno prikaži navigacijsko vrstico, ko je na dnu
+      Hide Navigation Bar On Scroll: Skrij spodnjo vrstico za krmarjenje med pomikanjem navzdol
       Navigation Bar Labels: Oznake navigacijske vrstice, ko je na dnu
       All Labels: Prikaži vse
       Current Page Label: Samo trenutna stran
       No Labels: Skrij (strnjena vrstica)
+      Floating Navigation Bar: Lebdeča spodnja vrstica za krmarjenje
       Show Active Subscriptions: Prikaži aktivne naročnine v stranski vrstici
       Navigation: Krmarjenje
       Customize Navigation: Prilagodi krmarjenje

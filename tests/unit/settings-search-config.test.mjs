@@ -118,6 +118,16 @@ test('shared settings search index includes only settings available on this plat
   assert.ok(mobileValues.some(({ label }) => label === mobileSearchLabel))
   assert.ok(!desktopValues.some(({ label }) => label === mobileSearchLabel))
   assert.ok(!webValues.some(({ label }) => label === mobileSearchLabel))
+  const historyButtonsLabel = locale.Settings['General Settings'].Navigation['Phone History Buttons']['Phone History Buttons']
+  const mobileTabletValues = createSettingsSearchIndex({
+    ...options,
+    usingElectron: false,
+    isCapacitor: true,
+    capacitorTabletLayout: true,
+  }).get('appearance')
+  assert.ok(mobileValues.some(({ label }) => label === historyButtonsLabel))
+  assert.ok(!mobileTabletValues.some(({ label }) => label === historyButtonsLabel))
+  assert.ok(!desktopValues.some(({ label }) => label === historyButtonsLabel))
 })
 
 test('settings search results retain their source tab', () => {
@@ -241,7 +251,7 @@ test('settings search retains the subpage containing each control', () => {
   })
   for (const [section, label, subpage, subpageTab] of [
     ['appearance', 'Show active subscriptions in sidebar', 'customize-interface', 'navigation'],
-    ['appearance', "Always show navigation bar when it's at the bottom", 'customize-interface', 'navigation'],
+    ['appearance', 'Hide bottom navigation bar when scrolling down', 'customize-interface', 'navigation'],
     ['appearance', 'Bottom navigation bar labels', 'customize-interface', 'navigation'],
     ['appearance', 'Add item', 'customize-interface', 'navigation'],
     ['appearance', 'Customize navigation', 'customize-interface', 'navigation'],

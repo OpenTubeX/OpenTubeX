@@ -1123,10 +1123,12 @@ Settings:
     General Settings: General
     Navigation:
       Always Show Navigation Bar: Always show navigation bar when it's at the bottom
+      Hide Navigation Bar On Scroll: Hide bottom navigation bar when scrolling down
       Navigation Bar Labels: Bottom navigation bar labels
       All Labels: Show all
       Current Page Label: Current page only
       No Labels: Hide (compact bar)
+      Floating Navigation Bar: Floating bottom navigation bar
       Phone History Buttons:
         Phone History Buttons: Back and forward buttons
         Hidden: Hidden

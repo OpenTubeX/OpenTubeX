@@ -640,10 +640,12 @@ Settings:
     Blur Thumbnails: Estompează miniaturile
     Navigation:
       Always Show Navigation Bar: Afișează întotdeauna bara de navigare când este în partea de jos
+      Hide Navigation Bar On Scroll: Ascunde bara de navigare de jos la derularea în jos
       Navigation Bar Labels: Etichetele barei de navigare când este în partea de jos
       All Labels: Afișează toate
       Current Page Label: Doar pagina curentă
       No Labels: Ascunde (bară compactă)
+      Floating Navigation Bar: Bară de navigare de jos plutitoare
       Show Active Subscriptions: Afișează abonamentele active în bara laterală
       Navigation: Navigare
       Customize Navigation: Personalizează navigarea

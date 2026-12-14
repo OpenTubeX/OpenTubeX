@@ -262,6 +262,38 @@
     transition: none;
   }
 
+  /* The bar keeps the box of the full-width bar, so everything placed above
+     it stays where it is, and its inner list becomes a pill floating above
+     the page, which shows around it. */
+  .sideNav.floating {
+    justify-content: center;
+    padding-inline: max(12px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))) max(12px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
+    padding-block-end: calc(var(--mobile-nav-float-gap) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    overflow: visible;
+    background-color: transparent;
+    pointer-events: none;
+  }
+
+  /* Also move the pill's shadow out of view. */
+  .sideNav.floating.scrollHidden:not(:has(:focus-visible)) {
+    transform: translateY(calc(100% + 24px));
+  }
+
+  .sideNav.floating > .inner {
+    display: flex;
+    gap: 4px;
+    box-sizing: border-box;
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: var(--mobile-nav-content-height);
+    padding-inline: 8px;
+    overflow: hidden;
+    border-radius: calc(var(--mobile-nav-content-height) / 2 * var(--ui-roundness));
+    background-color: var(--side-nav-color);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 24%), 0 1px 3px rgb(0 0 0 / 16%);
+    pointer-events: auto;
+  }
+
   .topNavOption {
     margin-block-start: 0;
     padding-inline: 10px;
