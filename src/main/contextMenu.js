@@ -1,7 +1,7 @@
 import * as http from 'node:http'
 import * as https from 'node:https'
 import { isIP } from 'node:net'
-import { clipboard, ipcMain, net, session, shell } from 'electron'
+import { clipboard, net, session, shell } from 'electron'
 
 import { IpcChannels } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
@@ -15,7 +15,7 @@ import {
 import { releaseForegroundLock } from './backgroundExternalLink'
 import { fetchCastMedia } from './castMediaServer'
 import { requestWithoutRedirects, resolveSearchEngineIcon } from './favicon'
-import { handleTrusted, isTrustedSender } from './ipc'
+import { handleTrusted } from './ipc'
 import {
   isSubscriptionAutoRefreshInProgress,
   requestSubscriptionAutoRefreshCancellation
@@ -901,15 +901,15 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
     return typeof result?.id === 'string' ? { tabId: result.id } : null
   })
 
-  ipcMain.handle(IpcChannels.RESOLVE_FAVICON, async (event, url) => {
-    if (!isTrustedSender(event) || typeof url !== 'string') return ''
+  handleTrusted(IpcChannels.RESOLVE_FAVICON, async (_event, url) => {
+    if (typeof url !== 'string') return ''
 
     if (!(await getConfiguredSearchEngines()).some(engine => engine.enabled && engine.url === url)) {
       return ''
     }
 
     return resolveSearchEngineFavicon(url)
-  })
+  }, '')
 
   return {
     createTabItems,

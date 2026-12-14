@@ -1,9 +1,10 @@
-import { dialog, ipcMain } from 'electron'
+import { dialog } from 'electron'
 
 import { IpcChannels, MULTIPLE_TABS_CONFIRM_THRESHOLD } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
 import { getMainTranslator } from './mainTranslator'
 import { isOpenTubeXUrl } from './utils'
+import { onTrusted } from './ipc'
 
 const DEFAULT_CONFIRM_CLOSE_APP = true
 const DEFAULT_CONFIRM_CLOSE_WINDOW_WITH_MULTIPLE_TABS = true
@@ -300,14 +301,14 @@ export function createConfirmations({ isQuitting, isQuitConfirmed, confirmQuit, 
        * @param {boolean} confirmed
        */
       function finish(confirmed) {
-        ipcMain.removeListener(IpcChannels.TABS_CONFIRM_MULTIPLE_ACTION_RESPONSE, listener)
+        removeResponseListener()
         browserWindow.removeListener('closed', handleWindowClosed)
         webContents.removeListener('render-process-gone', handleRendererGone)
         webContents.removeListener('did-start-navigation', handleNavigation)
         resolve(confirmed)
       }
 
-      ipcMain.on(IpcChannels.TABS_CONFIRM_MULTIPLE_ACTION_RESPONSE, listener)
+      const removeResponseListener = onTrusted(IpcChannels.TABS_CONFIRM_MULTIPLE_ACTION_RESPONSE, listener)
       browserWindow.once('closed', handleWindowClosed)
       webContents.once('render-process-gone', handleRendererGone)
       webContents.on('did-start-navigation', handleNavigation)

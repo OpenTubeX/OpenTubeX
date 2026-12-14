@@ -4,7 +4,6 @@ import { IpcChannels } from '../constants'
 import { isYouTubeHostname } from '../youTubeHostname'
 import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
-import { isTrustedSender } from './ipc'
 
 /**
  * Maps an app or YouTube URL to the app URL that opens it directly, or
@@ -353,10 +352,6 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
    * @param {import('electron').IpcMainEvent} event
    */
   function openPendingUrlForReadyWebContents(event) {
-    if (!isTrustedSender(event)) {
-      return
-    }
-
     openUrlReadyWebContentsIds.add(event.sender.id)
 
     const pendingOpenUrls = pendingOpenUrlsByWebContentsId.get(event.sender.id)

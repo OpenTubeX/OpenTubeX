@@ -44,7 +44,7 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
     },
     getYtDlpVersion: async () => '2026.10.21',
     writeDownloadValidators: async (path, validators) => { installed = { ...validators } },
-    broadcastToRenderers: () => {},
+    sendToAppWindows: () => {},
     IpcChannels: {},
     process: { platform: 'linux', arch: 'x64' },
     setTimeout,
@@ -78,7 +78,7 @@ async function downloadUnusableYtDlp(binaryExists) {
     getYtDlpVersion: async () => null,
     existsSync: () => binaryExists,
     writeDownloadValidators: async () => {},
-    broadcastToRenderers: () => {},
+    sendToAppWindows: () => {},
     IpcChannels: {},
     process: { platform: 'win32', arch: 'x64' },
     enqueueManagedYtDlpUpdate: createSerialQueue()

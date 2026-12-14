@@ -1,6 +1,7 @@
 // @ts-check
 import { ipcRenderer, webFrame } from 'electron/renderer'
 import { DBActions, IpcChannels, SyncEvents } from '../constants.js'
+import { sharedSubscription, subscribe } from './ipcSubscriptions.js'
 import { tabs } from './tabs.js'
 
 /**
@@ -118,9 +119,8 @@ function requestDatastore(channel, action, data, scope = null, replacesState = f
 }
 
 let currentUpdateSearchInputTextListener
-let currentYtDlpBinaryDownloadProgressListener
-const ytDlpBinaryDownloadProgressListeners = new Set()
-const ytDlpBinaryUpdatedListeners = new Set()
+/** @type {(() => void) | undefined} */
+let removeCurrentYtDlpBinaryDownloadProgressListener
 const castProgressListeners = new Map()
 
 /**
@@ -192,58 +192,15 @@ function createCastInterface(protocol) {
   }
 }
 
-ipcRenderer.on(IpcChannels.YT_DLP_BINARY_DOWNLOAD_PROGRESS, (_, progress) => {
-  for (const listener of ytDlpBinaryDownloadProgressListeners) {
-    listener(progress)
-  }
-})
-
-ipcRenderer.on(IpcChannels.YT_DLP_BINARY_UPDATED, () => {
-  for (const listener of ytDlpBinaryUpdatedListeners) {
-    listener()
-  }
-})
-
-/** @type {Set<{ handler: (videoId: string, scheduled: boolean) => void }>} */
-const liveReminderUpdatedListeners = new Set()
-const videoMetadataCacheClearedListeners = new Set()
-const ipBlockRecoveryScriptFinishedListeners = new Set()
-/** @type {Set<{ handler: (minimized: boolean) => void }>} */
-const windowMinimizedStateListeners = new Set()
-/** @type {Set<{ handler: (focused: boolean) => void }>} */
-const windowFocusedStateListeners = new Set()
-
-// Video lists subscribe once per row, which would exceed Node's listener
-// warning threshold on this channel, so they share a single IPC listener.
-ipcRenderer.on(IpcChannels.LIVE_REMINDER_UPDATED, (_, videoId, scheduled) => {
-  for (const { handler } of liveReminderUpdatedListeners) {
-    handler(videoId, scheduled)
-  }
-})
-
-ipcRenderer.on(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED, () => {
-  for (const listener of ipBlockRecoveryScriptFinishedListeners) {
-    listener()
-  }
-})
-
-ipcRenderer.on(IpcChannels.VIDEO_METADATA_CACHE_CLEARED, () => {
-  for (const listener of videoMetadataCacheClearedListeners) {
-    listener()
-  }
-})
-
-ipcRenderer.on(IpcChannels.WINDOW_MINIMIZED_STATE, (_, minimized) => {
-  for (const { handler } of windowMinimizedStateListeners) {
-    handler(minimized)
-  }
-})
-
-ipcRenderer.on(IpcChannels.WINDOW_FOCUSED_STATE, (_, focused) => {
-  for (const { handler } of windowFocusedStateListeners) {
-    handler(focused)
-  }
-})
+const subscribeToYtDlpBinaryDownloadProgress = sharedSubscription(IpcChannels.YT_DLP_BINARY_DOWNLOAD_PROGRESS)
+const subscribeToYtDlpBinaryUpdated = sharedSubscription(IpcChannels.YT_DLP_BINARY_UPDATED)
+// Video lists subscribe once per row
+const subscribeToLiveReminderUpdated = sharedSubscription(IpcChannels.LIVE_REMINDER_UPDATED)
+const subscribeToIpBlockRecoveryScriptFinished = sharedSubscription(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
+const subscribeToVideoMetadataCacheCleared = sharedSubscription(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
+// Every player subscribes to these
+const subscribeToWindowMinimizedState = sharedSubscription(IpcChannels.WINDOW_MINIMIZED_STATE)
+const subscribeToWindowFocusedState = sharedSubscription(IpcChannels.WINDOW_FOCUSED_STATE)
 
 export default {
   /**
@@ -260,11 +217,7 @@ export default {
       if (snapshot.error) throw new Error(snapshot.error)
       return snapshot
     },
-    onUpdated: handler => {
-      const listener = (_event, snapshot) => handler(snapshot)
-      ipcRenderer.on(IpcChannels.WATCH_QUEUE_UPDATED, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.WATCH_QUEUE_UPDATED, listener)
-    }
+    onUpdated: handler => subscribe(IpcChannels.WATCH_QUEUE_UPDATED, handler)
   },
   libraryNotices: {
     /**
@@ -280,11 +233,7 @@ export default {
      * @param {() => void} handler
      * @returns {() => void}
      */
-    onChanged: handler => {
-      const listener = () => handler()
-      ipcRenderer.on(IpcChannels.LIBRARY_NOTICES_CHANGED, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.LIBRARY_NOTICES_CHANGED, listener)
-    }
+    onChanged: handler => subscribe(IpcChannels.LIBRARY_NOTICES_CHANGED, handler)
   },
   setTrayIcon: (image, monochrome) => ipcRenderer.invoke(IpcChannels.SET_TRAY_ICON, image, monochrome),
   setAppIcon: image => ipcRenderer.invoke(IpcChannels.SET_APP_ICON, image),
@@ -336,14 +285,10 @@ export default {
    * @param {(point: { x: number, y: number }) => void} handler point in CSS pixels
    * @returns {() => void} unsubscribe
    */
-  onTitleBarMiddleClick: handler => {
-    const listener = (_event, { x, y }) => {
-      const zoomFactor = webFrame.getZoomFactor()
-      handler({ x: x / zoomFactor, y: y / zoomFactor })
-    }
-    ipcRenderer.on(IpcChannels.TITLE_BAR_MIDDLE_CLICK, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TITLE_BAR_MIDDLE_CLICK, listener)
-  },
+  onTitleBarMiddleClick: handler => subscribe(IpcChannels.TITLE_BAR_MIDDLE_CLICK, ({ x, y }) => {
+    const zoomFactor = webFrame.getZoomFactor()
+    handler({ x: x / zoomFactor, y: y / zoomFactor })
+  }),
   /** Window controls the renderer draws with the custom title bar on Linux. */
   windowControls: {
     /** Plasma's Breeze decoration, or Adwaita for GNOME and other desktops */
@@ -356,11 +301,7 @@ export default {
      * @param {(state: { layout: string, maximized: boolean, fullScreen: boolean }) => void} handler
      * @returns {() => void} unsubscribe
      */
-    onState: handler => {
-      const listener = (_event, state) => handler(state)
-      ipcRenderer.on(IpcChannels.WINDOW_CONTROLS_STATE, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.WINDOW_CONTROLS_STATE, listener)
-    },
+    onState: handler => subscribe(IpcChannels.WINDOW_CONTROLS_STATE, handler),
     /**
      * @param {'minimize' | 'maximize' | 'close'} action
      */
@@ -444,11 +385,7 @@ export default {
    * @param {(color: string | null) => void} handler
    * @returns {() => void}
    */
-  handleSystemAccentColorUpdated: (handler) => {
-    const listener = (_, color) => handler(color)
-    ipcRenderer.on(IpcChannels.SYSTEM_ACCENT_COLOR_UPDATED, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.SYSTEM_ACCENT_COLOR_UPDATED, listener)
-  },
+  handleSystemAccentColorUpdated: handler => subscribe(IpcChannels.SYSTEM_ACCENT_COLOR_UPDATED, handler),
 
   /**
    * @returns {Promise<string>}
@@ -473,11 +410,7 @@ export default {
     return ipcRenderer.invoke(IpcChannels.CUSTOM_THEME_REPLACE, themes, expected)
   },
 
-  handleCustomThemeUpdated: (handler) => {
-    const listener = (_, theme) => handler(theme)
-    ipcRenderer.on(IpcChannels.CUSTOM_THEME_UPDATED, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.CUSTOM_THEME_UPDATED, listener)
-  },
+  handleCustomThemeUpdated: handler => subscribe(IpcChannels.CUSTOM_THEME_UPDATED, handler),
 
   /**
    * @returns {Promise<boolean>}
@@ -616,11 +549,7 @@ export default {
    * @param {(minimized: boolean) => void} handler
    * @returns {() => void} unsubscribe
    */
-  handleWindowMinimizedState: (handler) => {
-    const subscription = { handler }
-    windowMinimizedStateListeners.add(subscription)
-    return () => windowMinimizedStateListeners.delete(subscription)
-  },
+  handleWindowMinimizedState: subscribeToWindowMinimizedState,
 
   /**
    * Listen for native window focus changes, which are more reliable than DOM
@@ -628,11 +557,7 @@ export default {
    * @param {(focused: boolean) => void} handler
    * @returns {() => void} unsubscribe
    */
-  handleWindowFocusedState: (handler) => {
-    const subscription = { handler }
-    windowFocusedStateListeners.add(subscription)
-    return () => windowFocusedStateListeners.delete(subscription)
-  },
+  handleWindowFocusedState: subscribeToWindowFocusedState,
 
   /**
    * @param {string} key
@@ -766,10 +691,7 @@ export default {
    * @param {() => void} handler
    * @returns {() => void}
    */
-  onIpBlockRecoveryScriptFinished: (handler) => {
-    ipBlockRecoveryScriptFinishedListeners.add(handler)
-    return () => ipBlockRecoveryScriptFinishedListeners.delete(handler)
-  },
+  onIpBlockRecoveryScriptFinished: subscribeToIpBlockRecoveryScriptFinished,
 
   relaunch: () => {
     ipcRenderer.send(IpcChannels.RELAUNCH_REQUEST)
@@ -884,21 +806,15 @@ export default {
 
   /**
    * @param {(status: import('../main/ytDlp').YtDlpDownloadStatus) => void} handler
+   * @returns {() => void}
    */
-  handleYtDlpDownloadStatus: (handler) => {
-    ipcRenderer.on(IpcChannels.YT_DLP_DOWNLOAD_STATUS, (event, status) => {
-      handler(status)
-    })
-  },
+  handleYtDlpDownloadStatus: handler => subscribe(IpcChannels.YT_DLP_DOWNLOAD_STATUS, handler),
 
   /**
    * @param {(ids: number[]) => void} handler
+   * @returns {() => void}
    */
-  handleYtDlpDownloadsRemoved: (handler) => {
-    ipcRenderer.on(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, (event, ids) => {
-      handler(ids)
-    })
-  },
+  handleYtDlpDownloadsRemoved: handler => subscribe(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, handler),
 
   /**
    * Picks and saves the download folder.
@@ -1002,11 +918,7 @@ export default {
    * @param {(live: import('../twitchFollows').TwitchFeedItem[]) => void} handler
    * @returns {() => void} removes the listener
    */
-  onTwitchLiveUpdated: (handler) => {
-    const listener = (_event, live) => handler(live)
-    ipcRenderer.on(IpcChannels.TWITCH_LIVE_UPDATED, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.TWITCH_LIVE_UPDATED, listener)
-  },
+  onTwitchLiveUpdated: handler => subscribe(IpcChannels.TWITCH_LIVE_UPDATED, handler),
 
   /**
    * @param {string} currentVideoId
@@ -1083,15 +995,10 @@ export default {
    * @param {((progress: { binary: 'yt-dlp' | 'ffmpeg', percent: number | null, inProgress: boolean }) => void) | null} handler
    */
   setYtDlpBinaryDownloadProgressListener: (handler) => {
-    if (currentYtDlpBinaryDownloadProgressListener) {
-      ytDlpBinaryDownloadProgressListeners.delete(currentYtDlpBinaryDownloadProgressListener)
-      currentYtDlpBinaryDownloadProgressListener = undefined
-    }
-
-    if (handler) {
-      currentYtDlpBinaryDownloadProgressListener = handler
-      ytDlpBinaryDownloadProgressListeners.add(handler)
-    }
+    removeCurrentYtDlpBinaryDownloadProgressListener?.()
+    removeCurrentYtDlpBinaryDownloadProgressListener = handler
+      ? subscribeToYtDlpBinaryDownloadProgress(handler)
+      : undefined
   },
 
   /**
@@ -1099,19 +1006,13 @@ export default {
    * @param {(progress: { binary: 'yt-dlp' | 'ffmpeg', percent: number | null, inProgress: boolean }) => void} handler
    * @returns {() => void}
    */
-  addYtDlpBinaryDownloadProgressListener: (handler) => {
-    ytDlpBinaryDownloadProgressListeners.add(handler)
-    return () => ytDlpBinaryDownloadProgressListeners.delete(handler)
-  },
+  addYtDlpBinaryDownloadProgressListener: subscribeToYtDlpBinaryDownloadProgress,
 
   /**
    * @param {() => void} handler
    * @returns {() => void}
    */
-  addYtDlpBinaryUpdatedListener: (handler) => {
-    ytDlpBinaryUpdatedListeners.add(handler)
-    return () => ytDlpBinaryUpdatedListeners.delete(handler)
-  },
+  addYtDlpBinaryUpdatedListener: subscribeToYtDlpBinaryUpdated,
 
   /**
    * @param {number} factor
@@ -1183,9 +1084,7 @@ export default {
     ipcRenderer.invoke(IpcChannels.DB_RECOMMENDATIONS, scope === null ? { action, data } : { action, data, scope })
   ),
 
-  handleSyncRecommendations: handler => {
-    ipcRenderer.on(IpcChannels.SYNC_RECOMMENDATIONS, (_, data) => handler(data))
-  },
+  handleSyncRecommendations: handler => subscribe(IpcChannels.SYNC_RECOMMENDATIONS, handler),
 
   /**
    * @param {number} action
@@ -1243,55 +1142,42 @@ export default {
    * @param {(route: string, tabId?: string) => void} handler
    * @returns {() => void}
    */
-  handleChangeView: (handler) => {
-    const listener = (_event, payload) => {
-      if (typeof payload === 'string') {
-        handler(payload)
-      } else {
-        handler(payload?.route, payload?.tabId)
-      }
+  handleChangeView: handler => subscribe(IpcChannels.CHANGE_VIEW, payload => {
+    if (typeof payload === 'string') {
+      handler(payload)
+    } else {
+      handler(payload?.route, payload?.tabId)
     }
-    ipcRenderer.on(IpcChannels.CHANGE_VIEW, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.CHANGE_VIEW, listener)
-  },
+  }),
 
   /**
    * @param {(view: 'downloads' | 'profile' | null, toggle: boolean) => void} handler
    * @returns {() => void}
    */
-  handleShowSettingsWindow: (handler) => {
-    const listener = (_event, payload) => {
-      handler(payload?.view ?? null, payload?.toggle === true)
-    }
-    ipcRenderer.on(IpcChannels.SHOW_SETTINGS_WINDOW, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.SHOW_SETTINGS_WINDOW, listener)
-  },
+  handleShowSettingsWindow: handler => subscribe(IpcChannels.SHOW_SETTINGS_WINDOW, payload => {
+    handler(payload?.view ?? null, payload?.toggle === true)
+  }),
 
   /**
    * @param {(url: string) => void} handler
    * @returns {() => void}
    */
-  handleSyncServerOidcCallback: (handler) => {
-    const listener = (_event, url) => handler(url)
-    ipcRenderer.on(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, listener)
-    return () => ipcRenderer.removeListener(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, listener)
-  },
+  handleSyncServerOidcCallback: handler => subscribe(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, handler),
 
   /**
    * @param {(url: string, tabId?: string) => void} handler
    * @returns {() => void}
    */
   handleOpenUrl: (handler) => {
-    const listener = (_event, payload) => {
+    const unsubscribe = subscribe(IpcChannels.OPEN_URL, payload => {
       if (typeof payload === 'string') {
         handler(payload)
       } else {
         handler(payload?.url, payload?.tabId)
       }
-    }
-    ipcRenderer.on(IpcChannels.OPEN_URL, listener)
+    })
     ipcRenderer.send(IpcChannels.APP_READY)
-    return () => ipcRenderer.removeListener(IpcChannels.OPEN_URL, listener)
+    return unsubscribe
   },
 
   /**
@@ -1336,11 +1222,7 @@ export default {
      * @param {(videoId: string, scheduled: boolean) => void} handler
      * @returns {() => void}
      */
-    onUpdated: (handler) => {
-      const subscription = { handler }
-      liveReminderUpdatedListeners.add(subscription)
-      return () => liveReminderUpdatedListeners.delete(subscription)
-    }
+    onUpdated: subscribeToLiveReminderUpdated
   },
 
   notificationHistory: {
@@ -1384,32 +1266,20 @@ export default {
      * @param {() => void} handler
      * @returns {() => void}
      */
-    onDismissed: (handler) => {
-      const listener = () => handler()
-      ipcRenderer.on(IpcChannels.NOTIFICATION_DISMISSALS_UPDATED, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.NOTIFICATION_DISMISSALS_UPDATED, listener)
-    },
+    onDismissed: handler => subscribe(IpcChannels.NOTIFICATION_DISMISSALS_UPDATED, handler),
 
     /**
      * @param {(entries: import('../notificationHistory').NotificationHistoryEntry[]) => void} handler
      * @returns {() => void}
      */
-    onUpdated: (handler) => {
-      const listener = (_event, entries) => handler(entries)
-      ipcRenderer.on(IpcChannels.NOTIFICATION_HISTORY_UPDATED, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.NOTIFICATION_HISTORY_UPDATED, listener)
-    },
+    onUpdated: handler => subscribe(IpcChannels.NOTIFICATION_HISTORY_UPDATED, handler),
 
     /**
      * Notifications that arrive while this window is focused, shown in the app instead of the system.
      * @param {(entry: import('../notificationHistory').NotificationHistoryEntry) => void} handler
      * @returns {() => void}
      */
-    onShowInApp: (handler) => {
-      const listener = (_event, entry) => handler(entry)
-      ipcRenderer.on(IpcChannels.NOTIFICATION_SHOW_IN_APP, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.NOTIFICATION_SHOW_IN_APP, listener)
-    }
+    onShowInApp: handler => subscribe(IpcChannels.NOTIFICATION_SHOW_IN_APP, handler)
   },
 
   videoMetadataCache: {
@@ -1436,10 +1306,7 @@ export default {
      * @param {() => void} handler
      * @returns {() => void}
      */
-    onCleared: (handler) => {
-      videoMetadataCacheClearedListeners.add(handler)
-      return () => videoMetadataCacheClearedListeners.delete(handler)
-    }
+    onCleared: subscribeToVideoMetadataCacheCleared
   },
 
   removedVideos: {
@@ -1480,21 +1347,13 @@ export default {
      * @param {() => void} handler called when videos are due for a check
      * @returns {() => void}
      */
-    onPending: (handler) => {
-      const listener = () => handler()
-      ipcRenderer.on(IpcChannels.REMOVED_VIDEOS_PENDING, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.REMOVED_VIDEOS_PENDING, listener)
-    },
+    onPending: handler => subscribe(IpcChannels.REMOVED_VIDEOS_PENDING, handler),
 
     /**
      * @param {() => void} handler called when the list changed
      * @returns {() => void}
      */
-    onUpdated: (handler) => {
-      const listener = () => handler()
-      ipcRenderer.on(IpcChannels.REMOVED_VIDEOS_UPDATED, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.REMOVED_VIDEOS_UPDATED, listener)
-    }
+    onUpdated: handler => subscribe(IpcChannels.REMOVED_VIDEOS_UPDATED, handler)
   },
 
   storage: {
@@ -1513,11 +1372,7 @@ export default {
 
   subscriptionAutoRefresh: {
     processFeed: value => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'processFeed', value),
-    onBackgroundResultsAvailable: handler => {
-      const listener = () => handler()
-      ipcRenderer.on(IpcChannels.SUBSCRIPTION_BACKGROUND, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.SUBSCRIPTION_BACKGROUND, listener)
-    },
+    onBackgroundResultsAvailable: handler => subscribe(IpcChannels.SUBSCRIPTION_BACKGROUND, handler),
     configureBackground: configuration => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'configure', configuration),
     nextBackgroundResult: feedType => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'next', feedType),
     acknowledgeBackgroundResult: id => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'acknowledge', id),
@@ -1546,15 +1401,7 @@ export default {
      * @param {() => void} handler
      * @returns {() => void}
      */
-    onCancelRequested: (handler) => {
-      const listener = () => {
-        handler()
-      }
-      ipcRenderer.on(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_CANCEL, listener)
-      return () => {
-        ipcRenderer.removeListener(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_CANCEL, listener)
-      }
-    },
+    onCancelRequested: handler => subscribe(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_CANCEL, handler),
 
     /**
      * Check whether a renderer currently owns the subscription refresh.
@@ -1587,15 +1434,7 @@ export default {
      * @param {(state: {inProgress: boolean, percentage: number, tab: string | null}) => void} handler
      * @returns {() => void}
      */
-    onStateChanged: (handler) => {
-      const listener = (_event, state) => {
-        handler(state)
-      }
-      ipcRenderer.on(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_STATE_CHANGED, listener)
-      return () => {
-        ipcRenderer.removeListener(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_STATE_CHANGED, listener)
-      }
-    }
+    onStateChanged: handler => subscribe(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_STATE_CHANGED, handler)
   },
 
   subscriptionFeeds: {
@@ -1604,22 +1443,14 @@ export default {
      * @param {(payload: {tabId: string, feedTab: 'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'}) => void} handler
      * @returns {() => void}
      */
-    onRequestMarkSeen: (handler) => {
-      const listener = (_event, payload) => handler(payload)
-      ipcRenderer.on(IpcChannels.SUBSCRIPTION_FEED_REQUEST_MARK_SEEN, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.SUBSCRIPTION_FEED_REQUEST_MARK_SEEN, listener)
-    },
+    onRequestMarkSeen: handler => subscribe(IpcChannels.SUBSCRIPTION_FEED_REQUEST_MARK_SEEN, handler),
 
     /**
      * Listen for a reload requested from a subscription feed tab's context menu.
      * @param {(payload: {tabId: string, feedTab: 'videos' | 'shorts' | 'live' | 'posts' | 'all' | 'feeds' | 'platforms'}) => void} handler
      * @returns {() => void}
      */
-    onRequestReload: (handler) => {
-      const listener = (_event, payload) => handler(payload)
-      ipcRenderer.on(IpcChannels.SUBSCRIPTION_FEED_REQUEST_RELOAD, listener)
-      return () => ipcRenderer.removeListener(IpcChannels.SUBSCRIPTION_FEED_REQUEST_RELOAD, listener)
-    }
+    onRequestReload: handler => subscribe(IpcChannels.SUBSCRIPTION_FEED_REQUEST_RELOAD, handler)
   },
 
   contextMenu: {
@@ -1647,16 +1478,7 @@ export default {
    * @param {(message: string, time: number | null, icon: [string, string] | null, buttonAction: 'open-sync-settings' | null) => void} handler
    * @returns {() => void}
    */
-  handleShowToast: (handler) => {
-    const listener = (_, message, time, icon, buttonAction) => {
-      handler(message, time, icon, buttonAction)
-    }
-
-    ipcRenderer.on(IpcChannels.SHOW_TOAST, listener)
-    return () => {
-      ipcRenderer.removeListener(IpcChannels.SHOW_TOAST, listener)
-    }
-  },
+  handleShowToast: handler => subscribe(IpcChannels.SHOW_TOAST, handler),
 
   /**
    * Pass `null` to clear the handler
@@ -1697,11 +1519,9 @@ export default {
   /**
    * @param {(event: number, data: any, scope: string | null) => void} handler
    */
-  handleSyncWatchStats: (handler) => {
-    ipcRenderer.on(IpcChannels.SYNC_WATCH_STATS, (_, { event, data, scope }) => {
-      handler(event, data, scope ?? null)
-    })
-  },
+  handleSyncWatchStats: handler => subscribe(IpcChannels.SYNC_WATCH_STATS, ({ event, data, scope }) => {
+    handler(event, data, scope ?? null)
+  }),
 
   /**
    * @param {(event: number, data: any, scope: string | null) => void} handler

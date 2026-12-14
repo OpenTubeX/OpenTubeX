@@ -15,30 +15,59 @@ export function isTrustedSender(event) {
 }
 
 /**
- * Registers an invoke handler that only OpenTubeX pages may call.
- * Arguments come from the renderer, so handlers must validate them.
+ * @typedef {object} TrustedIpcOptions
+ * @property {boolean} [requireFocus] Also reject senders whose window isn't
+ *   focused, for actions the user starts in the window
+ * @property {Pick<import('electron').IpcMain, 'handle' | 'on' | 'removeListener'>} [ipc]
+ *   Where to register, such as one window's `webContents.ipc`; `ipcMain` by default
+ */
+
+/**
+ * @param {import('electron').IpcMainEvent | import('electron').IpcMainInvokeEvent} event
+ * @param {TrustedIpcOptions} options
+ */
+function isAccepted(event, { requireFocus = false }) {
+  return isTrustedSender(event) && (!requireFocus || event.sender.isFocused())
+}
+
+/**
+ * Registers an invoke handler that only OpenTubeX pages may call. This and
+ * `onTrusted` are the only ways to register main-process IPC handlers, which
+ * ESLint enforces. Arguments come from the renderer, so handlers must
+ * validate them.
  * @template Result
  * @template [Untrusted=undefined]
  * @param {string} channel
- * @param {(event: import('electron').IpcMainInvokeEvent, ...args: unknown[]) => Result} handler
- * @param {Untrusted} [untrustedResult] What other senders receive
+ * @param {(event: import('electron').IpcMainInvokeEvent, ...args: any[]) => Result} handler
+ * @param {Untrusted} [untrustedResult] What other senders receive. An `Error`
+ *   is thrown to them instead.
+ * @param {TrustedIpcOptions} [options]
  */
-export function handleTrusted(channel, handler, untrustedResult) {
-  ipcMain.handle(channel, (event, ...args) => isTrustedSender(event)
-    ? handler(event, ...args)
-    : untrustedResult)
+export function handleTrusted(channel, handler, untrustedResult, options = {}) {
+  const { ipc = ipcMain } = options
+  ipc.handle(channel, (event, ...args) => {
+    if (isAccepted(event, options)) return handler(event, ...args)
+    if (untrustedResult instanceof Error) throw untrustedResult
+    return untrustedResult
+  })
 }
 
 /**
  * Registers a listener for messages that only OpenTubeX pages may send.
  * Arguments come from the renderer, so listeners must validate them.
  * @param {string} channel
- * @param {(event: import('electron').IpcMainEvent, ...args: unknown[]) => void} listener
+ * @param {(event: import('electron').IpcMainEvent, ...args: any[]) => void} listener
+ * @param {TrustedIpcOptions} [options]
+ * @returns {() => void} removes the listener
  */
-export function onTrusted(channel, listener) {
-  ipcMain.on(channel, (event, ...args) => {
-    if (isTrustedSender(event)) listener(event, ...args)
-  })
+export function onTrusted(channel, listener, options = {}) {
+  const { ipc = ipcMain } = options
+  /** @param {import('electron').IpcMainEvent} event @param {...any} args */
+  const trustedListener = (event, ...args) => {
+    if (isAccepted(event, options)) listener(event, ...args)
+  }
+  ipc.on(channel, trustedListener)
+  return () => { ipc.removeListener(channel, trustedListener) }
 }
 
 /**

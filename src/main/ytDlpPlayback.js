@@ -9,7 +9,6 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, net } from 'electron'
 import { settings } from '../datastores/handlers/base'
-import { isTrustedSender } from './ipc'
 import { buildYtDlpStoryboardVtt } from './ytDlpStoryboard'
 import { downloadYtDlpSubtitle } from './ytDlpSubtitle'
 import { isYouTubeSubtitleUrl } from '../youtubeSubtitle'
@@ -184,7 +183,7 @@ const subtitleRequests = new Map()
  * @returns {Promise<string | { error: string } | null>}
  */
 export async function handleYtDlpGetSubtitle(event, url) {
-  if (!isTrustedSender(event) || !isYouTubeSubtitleUrl(url)) return null
+  if (!isYouTubeSubtitleUrl(url)) return null
 
   if (!usesYtDlpCookiesFor((await settings._findOne('ytDlpCookieUses'))?.value, 'subtitles')) return null
 
@@ -233,9 +232,6 @@ export async function handleYtDlpGetPlaybackInfo(
   liveFromStart = false,
   preferHls = false
 ) {
-  if (!isTrustedSender(event)) {
-    return null
-  }
   // Taken before any setup awaits, which the renderer can exit during.
   const signal = senderSignal(event.sender)
 
@@ -483,7 +479,6 @@ function isOptionalString(value) {
  */
 export function handleYtDlpRegisterStreamRequests(event, requests) {
   if (
-    !isTrustedSender(event) ||
     !Array.isArray(requests) ||
     requests.length > MAX_STREAM_REQUESTS ||
     !requests.every(request => request !== null && typeof request === 'object' &&
@@ -502,12 +497,11 @@ export function handleYtDlpRegisterStreamRequests(event, requests) {
 const historyMetadataRequests = new Map()
 
 export function handleYtDlpCancelHistoryRepair(event) {
-  if (!isTrustedSender(event)) return
   for (const controller of historyMetadataRequests.get(event.sender.id) ?? []) controller.abort()
 }
 
 export async function handleYtDlpGetHistoryMetadata(event, videoId) {
-  if (!isTrustedSender(event) || !isVideoId(videoId)) return null
+  if (!isVideoId(videoId)) return null
   const closed = senderSignal(event.sender)
   const senderId = event.sender.id
   const controller = new AbortController()
@@ -542,7 +536,6 @@ export async function handleYtDlpGetHistoryMetadata(event, videoId) {
 }
 
 export async function handleYtDlpSearch(event, query, params, page) {
-  if (!isTrustedSender(event)) return null
   const closed = senderSignal(event.sender)
   try {
     const args = buildYtDlpSearchArguments(query, params, page)
@@ -593,10 +586,6 @@ export async function handleYtDlpSearch(event, query, params, page) {
  * @returns {Promise<YtDlpRecommendation[] | { error: string } | null>}
  */
 export async function handleYtDlpGetRecommendations(event, currentVideoId) {
-  if (!isTrustedSender(event)) {
-    return null
-  }
-
   if (!isVideoId(currentVideoId)) {
     return null
   }

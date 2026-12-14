@@ -155,7 +155,7 @@ function loadRunStarter(execute, { closeAllConnections = async () => {}, clearYt
     session: { defaultSession: { closeAllConnections: async () => { await closeAllConnections(); resets.push('connections') } } },
     discardPoTokenAttestation: record('attestation'),
     clearYtDlpPlaybackCacheOfEarlierExtractions: async () => { await clearYtDlpPlaybackCache(); resets.push('yt-dlp cache') },
-    broadcastToRenderers: channel => resets.push(channel),
+    sendToAppWindows: channel => resets.push(channel),
     IpcChannels: { IP_BLOCK_RECOVERY_SCRIPT_FINISHED: 'finished' },
     console: { error() {} },
     // The cooldown must not keep the test process alive

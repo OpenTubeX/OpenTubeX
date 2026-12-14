@@ -8,8 +8,8 @@ import { inflateRaw } from 'node:zlib'
 import { app, BrowserWindow, net } from 'electron'
 import { settings } from '../datastores/handlers/base'
 import { createSerialQueue } from './serialQueue'
-import { buildProxyUrl, isOpenTubeXUrl } from './utils'
-import { isTrustedSender } from './ipc'
+import { buildProxyUrl } from './utils'
+import { sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
 import { getMatchingDownloadValidators, getYtDlpAssetName } from './ytDlpAsset'
 import { verifyYtDlpReleaseAsset } from './ytDlpSignature'
@@ -46,14 +46,6 @@ function takeGetInfoAbortSignal(key) {
   const controller = new AbortController()
   getInfoAbortControllers.set(key, controller)
   return controller.signal
-}
-
-export function broadcastToRenderers(channel, payload) {
-  for (const browserWindow of BrowserWindow.getAllWindows()) {
-    if (!browserWindow.webContents.isDestroyed() && isOpenTubeXUrl(browserWindow.webContents.getURL())) {
-      browserWindow.webContents.send(channel, payload)
-    }
-  }
 }
 
 const windowsShownOnce = new WeakSet()
@@ -777,7 +769,7 @@ async function updateManagedYtDlp(onProgress, onDownloadStart) {
     } catch (error) {
       console.warn('Could not save yt-dlp download metadata', error)
     }
-    broadcastToRenderers(IpcChannels.YT_DLP_BINARY_UPDATED)
+    sendToAppWindows(IpcChannels.YT_DLP_BINARY_UPDATED)
   }
 
   return { version, updated: download.data !== null }
@@ -1032,10 +1024,6 @@ function getInfoProbeKey(options) {
  * @returns {Promise<{ ytDlp: YtDlpInfo, ffmpeg: YtDlpBinaryInfo, ffprobe: YtDlpBinaryInfo } | null>}
  */
 export async function handleYtDlpGetInfo(event, options) {
-  if (!isTrustedSender(event)) {
-    return null
-  }
-
   // The startup check (called without options) downloads the managed binaries
   // when they are missing, which would hit the network and show the download
   // progress bar during E2E runs.
@@ -1100,7 +1088,7 @@ export async function handleYtDlpGetInfo(event, options) {
  * @returns {Promise<{ available: boolean } | { error: string } | null>}
  */
 export async function handleYtDlpCheckBinaryUpdate(event, binary) {
-  if (!isTrustedSender(event) || (binary !== 'yt-dlp' && binary !== 'ffmpeg')) {
+  if (binary !== 'yt-dlp' && binary !== 'ffmpeg') {
     return null
   }
 
@@ -1117,10 +1105,6 @@ export async function handleYtDlpCheckBinaryUpdate(event, binary) {
  * @returns {Promise<{ version: string, updated: boolean } | { error: string, errorCode?: string } | null>}
  */
 export async function handleYtDlpDownloadBinary(event, binary) {
-  if (!isTrustedSender(event)) {
-    return null
-  }
-
   if (binary !== 'yt-dlp' && binary !== 'ffmpeg') {
     return null
   }

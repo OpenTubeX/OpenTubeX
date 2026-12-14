@@ -64,11 +64,10 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
     },
   },
   [sourceUrl('src/main/utils.js')]: { isOpenTubeXUrl: () => true },
-  [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true },
+  [sourceUrl('src/main/ipc.js')]: { isTrustedSender: () => true, sendToAppWindows: () => {} },
   [sourceUrl('src/main/trashPlatform.js')]: { shouldUseGioTrash: () => false },
   [sourceUrl('src/main/ytDlpCookieFile.js')]: { checkOutYtDlpCookies: () => ({ args: [], release: () => {} }) },
   [sourceUrl('src/main/ytDlpBinaries.js')]: {
-    broadcastToRenderers: () => {},
     prependJsRuntimeArgument: async () => {},
     pushProxyArgument: async () => {},
     resolveExecutable: async (sourceKey) => {

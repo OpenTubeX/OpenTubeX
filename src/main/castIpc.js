@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, ipcMain, powerSaveBlocker, session } from 'electron'
+import { BrowserWindow, dialog, powerSaveBlocker, session } from 'electron'
 import * as http from 'node:http'
 import * as https from 'node:https'
 import { randomUUID } from 'crypto'
@@ -9,7 +9,7 @@ import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { discoverDlnaDevices, startDlnaCast, stopDlnaCast, hasDlnaCastFailed, getDlnaCastPosition, isActiveDlnaCast } from './dlnaCast'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
 import { getMainTranslator } from './mainTranslator'
-import { isTrustedSender } from './ipc'
+import { handleTrusted, isTrustedSender, onTrusted } from './ipc'
 import { getDlnaFfmpegExecutable, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders } from './ytDlp'
 
 /**
@@ -61,10 +61,7 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
       hostname => session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' }))
     return { privateInstance, resolveAddresses }
   }
-  ipcMain.handle(IpcChannels.DLNA_DISCOVER, event => {
-    if (!isTrustedSender(event) || !event.sender.isFocused()) return []
-    return discoverDlnaDevices()
-  })
+  handleTrusted(IpcChannels.DLNA_DISCOVER, () => discoverDlnaDevices(), [], { requireFocus: true })
   const dlnaOwners = new WeakSet()
   // This machine relays the stream, so it must stay awake like it does for Google Cast and FCast
   let dlnaPowerSaveBlocker = null
@@ -79,6 +76,8 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
     return stopped
   }
   const startDlnaForWindow = async (event, payload) => {
+    // Recovering and the fallback without muxing call this after awaiting
+    // other work, during which the frame can navigate away.
     if (!isTrustedSender(event)) {
       return { error: 'Casting requires an active OpenTubeX window' }
     }
@@ -135,8 +134,7 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
     }
     return result
   }
-  ipcMain.handle(IpcChannels.DLNA_START, async (event, payload) => {
-    if (!event.sender.isFocused()) return { error: 'Casting requires an active OpenTubeX window' }
+  handleTrusted(IpcChannels.DLNA_START, async (event, payload) => {
     const result = await startDlnaForWindow(event, payload)
     if (result.muxUnavailable && payload?.audioUrl && typeof payload.fallbackMediaUrl === 'string') {
       // Validation can outlast activation and focus. Retry within the same
@@ -152,37 +150,36 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
       }
     }
     return result
-  })
-  ipcMain.handle(IpcChannels.DLNA_RECOVER, async (event, castId, payload) => {
-    if (!isTrustedSender(event) || typeof castId !== 'string' ||
+  }, { error: 'Casting requires an active OpenTubeX window' }, { requireFocus: true })
+  const noFailedCast = { error: 'No failed cast is available to recover' }
+  handleTrusted(IpcChannels.DLNA_RECOVER, async (event, castId, payload) => {
+    if (typeof castId !== 'string' ||
         payload?.audioUrl !== undefined || !hasDlnaCastFailed(event.sender.id, castId)) {
-      return { error: 'No failed cast is available to recover' }
+      return noFailedCast
     }
     const position = await getDlnaCastPosition(event.sender.id, castId)
     await stopDlna(event.sender.id, castId)
     return startDlnaForWindow(event, {
       ...payload, startSeconds: (Number.isFinite(payload?.startSeconds) ? payload.startSeconds : 0) + (position ?? 0)
     })
-  })
-  ipcMain.handle(IpcChannels.DLNA_HAS_FAILED, (event, castId) => {
-    if (!isTrustedSender(event) || typeof castId !== 'string') return false
+  }, noFailedCast)
+  handleTrusted(IpcChannels.DLNA_HAS_FAILED, (event, castId) => {
+    if (typeof castId !== 'string') return false
     return hasDlnaCastFailed(event.sender.id, castId)
-  })
-  ipcMain.handle(IpcChannels.DLNA_STOP, (event, castId) => {
-    if (!isTrustedSender(event) || typeof castId !== 'string') return false
+  }, false)
+  handleTrusted(IpcChannels.DLNA_STOP, (event, castId) => {
+    if (typeof castId !== 'string') return false
     return stopDlna(event.sender.id, castId)
-  })
+  }, false)
 
   // Google Cast and FCast share the casting IPC, selected by `protocol`.
   const castManager = protocol => protocol === 'fcast' ? fcast : chromecast
-  ipcMain.handle(IpcChannels.CAST_DISCOVER, async (event, protocol) => {
-    if (!isTrustedSender(event) || !event.sender.isFocused()) return []
+  handleTrusted(IpcChannels.CAST_DISCOVER, async (_event, protocol) => {
     try { return await castManager(protocol).discover() } catch (error) { return { error: error.message, ...(error.code ? { errorCode: error.code } : {}) } }
-  })
+  }, [], { requireFocus: true })
   const castOwners = new WeakSet()
   const castPreparations = new Map()
-  ipcMain.handle(IpcChannels.CAST_PREPARE, event => {
-    if (!isTrustedSender(event) || !event.sender.isFocused()) return { error: 'Casting requires an active OpenTubeX window', errorCode: 'CAST_NOT_AUTHORIZED' }
+  handleTrusted(IpcChannels.CAST_PREPARE, event => {
     const ownerId = event.sender.id
     const preparationId = randomUUID()
     castPreparations.set(ownerId, { preparationId, frameId: event.senderFrame?.routingId, frameUrl: event.senderFrame?.url })
@@ -196,18 +193,19 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
       })
     }
     return { preparationId }
-  })
-  ipcMain.on(IpcChannels.CAST_CANCEL_PREPARATION, (event, preparationId) => {
-    if (isTrustedSender(event) && castPreparations.get(event.sender.id)?.preparationId === preparationId) {
+  }, { error: 'Casting requires an active OpenTubeX window', errorCode: 'CAST_NOT_AUTHORIZED' }, { requireFocus: true })
+  onTrusted(IpcChannels.CAST_CANCEL_PREPARATION, (event, preparationId) => {
+    if (castPreparations.get(event.sender.id)?.preparationId === preparationId) {
       castPreparations.delete(event.sender.id)
     }
   })
-  ipcMain.handle(IpcChannels.CAST_START, async (event, payload, preparationId, protocol) => {
+  const castStartNotAuthorized = { error: 'Cast start is not authorized', errorCode: 'CAST_NOT_AUTHORIZED' }
+  handleTrusted(IpcChannels.CAST_START, async (event, payload, preparationId, protocol) => {
     const ownerId = event.sender.id
     const preparation = castPreparations.get(ownerId)
-    if (!isTrustedSender(event) || !preparation || preparation.preparationId !== preparationId ||
+    if (!preparation || preparation.preparationId !== preparationId ||
         preparation.frameId !== event.senderFrame?.routingId || preparation.frameUrl !== event.senderFrame?.url) {
-      return { error: 'Cast start is not authorized', errorCode: 'CAST_NOT_AUTHORIZED' }
+      return castStartNotAuthorized
     }
     // Consume the focused-window grant once, preserving it across subtitle work.
     castPreparations.delete(ownerId)
@@ -251,19 +249,18 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
       if (event.sender.isDestroyed()) await manager.stop(ownerId, result.castId)
     }
     return result
-  })
-  ipcMain.handle(IpcChannels.CAST_STATUS, (event, castId, protocol) => {
-    if (!isTrustedSender(event) || typeof castId !== 'string') return { connected: false }
+  }, castStartNotAuthorized)
+  handleTrusted(IpcChannels.CAST_STATUS, (event, castId, protocol) => {
+    if (typeof castId !== 'string') return { connected: false }
     return castManager(protocol).status(event.sender.id, castId)
-  })
-  ipcMain.handle(IpcChannels.CAST_CONTROL, (event, castId, action, value, protocol) => {
-    if (!isTrustedSender(event) || !event.sender.isFocused() || typeof castId !== 'string') {
-      return { error: 'Casting requires an active OpenTubeX window', errorCode: 'CAST_NOT_AUTHORIZED' }
-    }
+  }, { connected: false })
+  const castNotAuthorized = { error: 'Casting requires an active OpenTubeX window', errorCode: 'CAST_NOT_AUTHORIZED' }
+  handleTrusted(IpcChannels.CAST_CONTROL, (event, castId, action, value, protocol) => {
+    if (typeof castId !== 'string') return castNotAuthorized
     return castManager(protocol).control(event.sender.id, castId, action, value)
-  })
-  ipcMain.handle(IpcChannels.CAST_STOP, (event, castId, protocol) => {
-    if (!isTrustedSender(event) || typeof castId !== 'string') return { connected: false }
+  }, castNotAuthorized, { requireFocus: true })
+  handleTrusted(IpcChannels.CAST_STOP, (event, castId, protocol) => {
+    if (typeof castId !== 'string') return { connected: false }
     return castManager(protocol).stop(event.sender.id, castId)
-  })
+  }, { connected: false })
 }

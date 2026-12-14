@@ -1,11 +1,9 @@
-import { BrowserWindow, ipcMain } from 'electron'
-
 import { IpcChannels } from '../constants'
 import { getIpBlockRecoveryScriptRun } from './ipBlockRecovery'
 import { TabManager } from './tabs/TabManager'
 import { createSerialQueue } from './serialQueue'
 import { isOpenTubeXUrl } from './utils'
-import { isTrustedSender } from './ipc'
+import { handleTrusted, isTrustedSender, onTrusted, sendToAppWindows } from './ipc'
 
 /** @type {{ webContents: import('electron').WebContents, tabId: string } | null} */
 let subscriptionAutoRefreshOwner = null
@@ -36,17 +34,11 @@ export function getSubscriptionAutoRefreshOwner() {
 }
 
 function broadcastSubscriptionAutoRefreshState() {
-  const state = {
+  sendToAppWindows(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_STATE_CHANGED, {
     inProgress: isSubscriptionAutoRefreshInProgress(),
     percentage: subscriptionAutoRefreshProgress,
     tab: subscriptionAutoRefreshOwner?.feedTab ?? null
-  }
-
-  for (const window of BrowserWindow.getAllWindows()) {
-    if (!window.webContents.isDestroyed() && isOpenTubeXUrl(window.webContents.getURL())) {
-      window.webContents.send(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_STATE_CHANGED, state)
-    }
-  }
+  })
 }
 
 /**
@@ -87,12 +79,12 @@ export function setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updat
   // A failed acquisition restores the background work, so a concurrent one
   // must not leave the background before that
   const enqueueAcquisition = createSerialQueue()
-  ipcMain.handle(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_ACQUIRE, (event, tabId, feedTab) => {
+  handleTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_ACQUIRE, (event, tabId, feedTab) => {
     // The renderer that asked can reload or crash while this waits
     trackRendererLifecycle(event.sender)
     const generation = rendererGenerations.get(event.sender)
     return enqueueAcquisition(() => acquire(event, generation, tabId, feedTab))
-  })
+  }, false)
 
   /**
    * @param {import('electron').IpcMainInvokeEvent} event
@@ -108,6 +100,7 @@ export function setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updat
         typeof tabId === 'string' &&
         manager.activeTabId === tabId &&
         !event.sender.isDestroyed() &&
+        // Checked again after each wait, during which the frame can navigate away
         isTrustedSender(event)
     }
 
@@ -148,19 +141,13 @@ export function setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updat
     return true
   }
 
-  ipcMain.handle(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_GET_STATE, (event) => {
-    if (!isTrustedSender(event)) {
-      return { inProgress: false, percentage: 0, tab: null }
-    }
+  handleTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_GET_STATE, () => ({
+    inProgress: isSubscriptionAutoRefreshInProgress(),
+    percentage: subscriptionAutoRefreshProgress,
+    tab: subscriptionAutoRefreshOwner?.feedTab ?? null
+  }), { inProgress: false, percentage: 0, tab: null })
 
-    return {
-      inProgress: isSubscriptionAutoRefreshInProgress(),
-      percentage: subscriptionAutoRefreshProgress,
-      tab: subscriptionAutoRefreshOwner?.feedTab ?? null
-    }
-  })
-
-  ipcMain.on(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_SET_PROGRESS, (event, tabId, percentage) => {
+  onTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_SET_PROGRESS, (event, tabId, percentage) => {
     if (
       subscriptionAutoRefreshOwner?.webContents.id !== event.sender.id ||
       subscriptionAutoRefreshOwner?.tabId !== tabId ||
@@ -173,15 +160,9 @@ export function setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updat
     broadcastSubscriptionAutoRefreshState()
   })
 
-  ipcMain.on(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_CANCEL, (event) => {
-    if (!isTrustedSender(event)) {
-      return
-    }
+  onTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_CANCEL, requestSubscriptionAutoRefreshCancellation)
 
-    requestSubscriptionAutoRefreshCancellation()
-  })
-
-  ipcMain.handle(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_RELEASE, (event, tabId) => {
+  handleTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_RELEASE, (event, tabId) => {
     if (subscriptionAutoRefreshOwner?.tabId === tabId && releaseOwner(event.sender)) {
       updateBackgroundSubscriptionVisibility()
     }

@@ -247,7 +247,6 @@ export async function compactStorageDatabases() {
 export function setupStorageIpc() {
   handleTrusted(IpcChannels.STORAGE_GET_USAGE, () => getStorageUsage(), {})
   // Only the focused window may clear data, after the user confirmed it there.
-  handleTrusted(IpcChannels.STORAGE_CLEAR, (event, category) =>
-    event.sender.isFocused() ? clearStorage(category) : false, false)
+  handleTrusted(IpcChannels.STORAGE_CLEAR, (_event, category) => clearStorage(category), false, { requireFocus: true })
   handleTrusted(IpcChannels.STORAGE_COMPACT_DATABASES, () => compactStorageDatabases(), false)
 }

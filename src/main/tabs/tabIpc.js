@@ -1,7 +1,6 @@
 // @ts-check
-import { ipcMain } from 'electron'
 import { IpcChannels } from '../../constants.js'
-import { isTrustedSender } from '../ipc.js'
+import { handleTrusted, onTrusted } from '../ipc.js'
 import { TabManager } from './TabManager.js'
 import { replaceAllTabSessions } from './TabSessionStore.js'
 import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
@@ -27,24 +26,25 @@ export async function setupTabsIPC(options = {}) {
     TabManager.refreshStoredSkipSilenceSettings()
   ])
 
-  // Only OpenTubeX pages may control tabs, not a frame or document that navigated elsewhere
-  const getManager = event => isTrustedSender(event) ? TabManager.getFromWebContents(event.sender) : undefined
+  // handleTrusted and onTrusted keep frames and documents that navigated
+  // elsewhere from controlling tabs. Each window controls only its own.
+  const getManager = event => TabManager.getFromWebContents(event.sender)
 
-  ipcMain.on(IpcChannels.TABS_RENDERER_READY, (event) => {
+  onTrusted(IpcChannels.TABS_RENDERER_READY, (event) => {
     getManager(event)?.markRendererReady()
   })
 
-  ipcMain.handle(IpcChannels.TABS_GET_STATE, (event) => {
+  handleTrusted(IpcChannels.TABS_GET_STATE, (event) => {
     return getManager(event)?.getState() ?? null
-  })
+  }, null)
 
   // Every window's tab URLs, so only app windows may read them
-  ipcMain.handle(IpcChannels.TABS_GET_SYNC_SESSIONS, (event) => {
+  handleTrusted(IpcChannels.TABS_GET_SYNC_SESSIONS, (event) => {
     if (!getManager(event)) return []
     return Array.from(TabManager.getAll(), manager => manager.getSyncSession())
-  })
+  }, [])
 
-  ipcMain.handle(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions) => {
+  handleTrusted(IpcChannels.TABS_APPLY_SYNC_SESSIONS, async (event, sessions) => {
     const manager = getManager(event)
     if (!manager || !Array.isArray(sessions) || sessions.length === 0) return false
 
@@ -87,9 +87,9 @@ export async function setupTabsIPC(options = {}) {
         bounds: localBounds.get(session.sessionId)
       })
     })))
-  })
+  }, false)
 
-  ipcMain.handle(IpcChannels.TABS_CREATE, async (event, options) => {
+  handleTrusted(IpcChannels.TABS_CREATE, async (event, options) => {
     const manager = getManager(event)
     if (!manager) return null
 
@@ -121,16 +121,16 @@ export async function setupTabsIPC(options = {}) {
       isIncognito: tab.isIncognito,
       color: tab.color
     }
-  })
+  }, null)
 
-  ipcMain.on(IpcChannels.TABS_ACTIVATE, (event, tabId) => {
+  onTrusted(IpcChannels.TABS_ACTIVATE, (event, tabId) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string') {
       manager.activateTab(tabId)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_SELECTED, (event, tabIds) => {
+  onTrusted(IpcChannels.TABS_SET_SELECTED, (event, tabIds) => {
     const manager = getManager(event)
     if (!manager) return
 
@@ -141,13 +141,13 @@ export async function setupTabsIPC(options = {}) {
       : []
   })
 
-  ipcMain.handle(IpcChannels.TABS_IS_ACTIVE, (event, tabId) => {
+  handleTrusted(IpcChannels.TABS_IS_ACTIVE, (event, tabId) => {
     const manager = getManager(event)
     if (!manager) return false
     return typeof tabId === 'string' ? manager.activeTabId === tabId : manager.activeTabId != null
-  })
+  }, false)
 
-  ipcMain.handle(IpcChannels.TABS_CLOSE, async (event, tabId) => {
+  handleTrusted(IpcChannels.TABS_CLOSE, async (event, tabId) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string') {
       if (await manager.closingTabsClosesWindow(1) && !await confirmCloseWindow(manager.browserWindow)) {
@@ -162,9 +162,9 @@ export async function setupTabsIPC(options = {}) {
       return { hasRemainingTabs }
     }
     return { hasRemainingTabs: false }
-  })
+  }, { hasRemainingTabs: false })
 
-  ipcMain.handle(IpcChannels.TABS_CLOSE_MULTIPLE, async (event, tabIds) => {
+  handleTrusted(IpcChannels.TABS_CLOSE_MULTIPLE, async (event, tabIds) => {
     const manager = getManager(event)
     if (!manager || !Array.isArray(tabIds)) {
       return { hasRemainingTabs: false }
@@ -196,24 +196,24 @@ export async function setupTabsIPC(options = {}) {
       manager.browserWindow.close()
     }
     return { hasRemainingTabs }
-  })
+  }, { hasRemainingTabs: false })
 
-  ipcMain.handle(IpcChannels.TABS_DUPLICATE, (event, tabId) => {
+  handleTrusted(IpcChannels.TABS_DUPLICATE, (event, tabId) => {
     const manager = getManager(event)
     const tab = manager && typeof tabId === 'string' ? manager.duplicateTab(tabId) : null
     return tab
       ? { id: tab.id, url: tab.url, route: structuredClone(tab.route), title: tab.title, isPinned: tab.isPinned, color: tab.color }
       : null
-  })
+  }, null)
 
-  ipcMain.on(IpcChannels.TABS_MOVE, (event, tabId, toIndex) => {
+  onTrusted(IpcChannels.TABS_MOVE, (event, tabId, toIndex) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string' && typeof toIndex === 'number') {
       manager.moveTab(tabId, toIndex)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_REORDER, (event, tabIds, requestId, groupChanges = null) => {
+  onTrusted(IpcChannels.TABS_REORDER, (event, tabIds, requestId, groupChanges = null) => {
     const manager = getManager(event)
     const normalizedTabIds = Array.isArray(tabIds) ? Array.from(tabIds) : null
     const normalizedGroupChanges = groupChanges != null && typeof groupChanges === 'object' && !Array.isArray(groupChanges)
@@ -232,51 +232,51 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_PINNED, (event, tabId, isPinned) => {
+  onTrusted(IpcChannels.TABS_SET_PINNED, (event, tabId, isPinned) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string') {
       manager.setTabPinned(tabId, isPinned === true)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_COLOR, (event, tabId, color) => {
+  onTrusted(IpcChannels.TABS_SET_COLOR, (event, tabId, color) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string') {
       manager.setTabColor(tabId, color)
     }
   })
 
-  ipcMain.handle(IpcChannels.TABS_CREATE_GROUP, (event, group) => {
+  handleTrusted(IpcChannels.TABS_CREATE_GROUP, (event, group) => {
     return getManager(event)?.createTabGroup(group) ?? null
-  })
+  }, null)
 
-  ipcMain.handle(IpcChannels.TABS_UPDATE_GROUP, (event, groupId, changes) => {
+  handleTrusted(IpcChannels.TABS_UPDATE_GROUP, (event, groupId, changes) => {
     const manager = getManager(event)
     return manager != null && typeof groupId === 'string'
       ? manager.updateTabGroup(groupId, changes)
       : false
-  })
+  }, false)
 
-  ipcMain.handle(IpcChannels.TABS_DELETE_GROUP, (event, groupId) => {
+  handleTrusted(IpcChannels.TABS_DELETE_GROUP, (event, groupId) => {
     const manager = getManager(event)
     return manager != null && typeof groupId === 'string'
       ? manager.deleteTabGroup(groupId)
       : false
-  })
+  }, false)
 
-  ipcMain.handle(IpcChannels.TABS_SET_GROUP, (event, tabIds, groupId) => {
+  handleTrusted(IpcChannels.TABS_SET_GROUP, (event, tabIds, groupId) => {
     const manager = getManager(event)
     if (!manager || !Array.isArray(tabIds) || (groupId !== null && typeof groupId !== 'string')) {
       return 0
     }
     return manager.setTabsGroup(tabIds.filter(tabId => typeof tabId === 'string'), groupId)
-  })
+  }, 0)
 
-  ipcMain.handle(IpcChannels.TABS_UNLOAD_LEAST_RECENTLY_USED, async (event, percentage, keptTabIds) => {
+  handleTrusted(IpcChannels.TABS_UNLOAD_LEAST_RECENTLY_USED, async (event, percentage, keptTabIds) => {
     return await getManager(event)?.unloadLeastRecentlyUsedTabs(percentage, keptTabIds) ?? 0
-  })
+  }, 0)
 
-  ipcMain.handle(IpcChannels.TABS_RUN_ORGANIZER_ACTION, async (event, action, tabIds) => {
+  handleTrusted(IpcChannels.TABS_RUN_ORGANIZER_ACTION, async (event, action, tabIds) => {
     const manager = getManager(event)
     if (!manager || !['close', 'load', 'unload'].includes(action) || !Array.isArray(tabIds)) {
       return { success: false, hasRemainingTabs: (manager?.tabs.size ?? 0) > 0 }
@@ -320,14 +320,14 @@ export async function setupTabsIPC(options = {}) {
       manager.browserWindow.close()
     }
     return { success: true, hasRemainingTabs }
-  })
+  }, { success: false, hasRemainingTabs: false })
 
-  ipcMain.handle(IpcChannels.TABS_GET_MOVE_TARGETS, (event) => {
+  handleTrusted(IpcChannels.TABS_GET_MOVE_TARGETS, (event) => {
     const manager = getManager(event)
     return manager ? TabManager.listMoveTargets(manager.browserWindow.id) : []
-  })
+  }, [])
 
-  ipcMain.handle(IpcChannels.TABS_MOVE_TO_WINDOW, async (event, tabIds, targetWindowId) => {
+  handleTrusted(IpcChannels.TABS_MOVE_TO_WINDOW, async (event, tabIds, targetWindowId) => {
     const manager = getManager(event)
     if (!manager || !Array.isArray(tabIds) || !Number.isInteger(targetWindowId)) return 0
 
@@ -338,14 +338,14 @@ export async function setupTabsIPC(options = {}) {
       }
     }
     return moved
-  })
+  }, 0)
 
-  ipcMain.handle(IpcChannels.TABS_CAPTURE_PREVIEW, (event, tabId) => {
+  handleTrusted(IpcChannels.TABS_CAPTURE_PREVIEW, (event, tabId) => {
     const manager = getManager(event)
     return manager && typeof tabId === 'string' ? manager.captureTabPreview(tabId) : null
-  })
+  }, null)
 
-  ipcMain.handle(IpcChannels.TABS_GET_CACHED_PREVIEWS, (event, tabIds) => {
+  handleTrusted(IpcChannels.TABS_GET_CACHED_PREVIEWS, (event, tabIds) => {
     const manager = getManager(event)
     if (!manager) {
       return {}
@@ -355,25 +355,25 @@ export async function setupTabsIPC(options = {}) {
       ? tabIds.filter(tabId => typeof tabId === 'string' && manager.tabs.has(tabId))
       : []
     return manager.getCachedTabPreviews(validTabIds)
-  })
+  }, {})
 
-  ipcMain.on(IpcChannels.TABS_SET_PREVIEWS_ENABLED, (event, enabled) => {
+  onTrusted(IpcChannels.TABS_SET_PREVIEWS_ENABLED, (event, enabled) => {
     const manager = getManager(event)
     manager?.setTabPreviewsEnabled(enabled === true).catch(error => {
       console.error('Failed to update tab previews:', error)
     })
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_PREVIEW_FILTER, (event, filter) => {
+  onTrusted(IpcChannels.TABS_SET_PREVIEW_FILTER, (event, filter) => {
     getManager(event)?.previews.setPreviewFilter(filter)
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_PREVIEW_CAPTURE_PAUSED, (event, paused) => {
+  onTrusted(IpcChannels.TABS_SET_PREVIEW_CAPTURE_PAUSED, (event, paused) => {
     const manager = getManager(event)
     manager?.setPreviewCapturePaused(paused === true)
   })
 
-  ipcMain.on(IpcChannels.TABS_REQUEST_PREVIEW_REFRESH, (event, options = {}) => {
+  onTrusted(IpcChannels.TABS_REQUEST_PREVIEW_REFRESH, (event, options = {}) => {
     const manager = getManager(event)
     const tabId = typeof options?.tabId === 'string' ? options.tabId : null
     const tab = tabId ? manager?.tabs.get(tabId) : null
@@ -387,26 +387,26 @@ export async function setupTabsIPC(options = {}) {
     manager.previews.scheduleRefresh(tab, delayMs)
   })
 
-  ipcMain.handle(IpcChannels.TABS_RESTORE_CLOSED, async (event, closedTabId = null) => {
+  handleTrusted(IpcChannels.TABS_RESTORE_CLOSED, async (event, closedTabId = null) => {
     const manager = getManager(event)
     const tab = await manager?.restoreClosedTab(typeof closedTabId === 'string' ? closedTabId : null)
     return tab
       ? { id: tab.id, url: tab.url, route: structuredClone(tab.route), title: tab.title, isPinned: tab.isPinned, color: tab.color }
       : null
-  })
+  }, null)
 
-  ipcMain.handle(IpcChannels.TABS_CLEAR_CLOSED, (event) => {
+  handleTrusted(IpcChannels.TABS_CLEAR_CLOSED, (event) => {
     return getManager(event)?.clearClosedTabs() ?? false
-  })
+  }, false)
 
-  ipcMain.on(IpcChannels.TABS_RELOAD, (event, tabId) => {
+  onTrusted(IpcChannels.TABS_RELOAD, (event, tabId) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string') {
       manager.reloadTab(tabId)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_UPDATE_TITLE, (event, title, tabId) => {
+  onTrusted(IpcChannels.TABS_UPDATE_TITLE, (event, title, tabId) => {
     const manager = getManager(event)
     const tab = typeof tabId === 'string' ? manager?.tabs.get(tabId) : null
     if (manager && tab && typeof title === 'string') {
@@ -414,23 +414,23 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.handle(IpcChannels.TABS_UPDATE_AVATAR, async (event, avatarBytes, tabId, routePath, sourceUrl) => {
+  handleTrusted(IpcChannels.TABS_UPDATE_AVATAR, async (event, avatarBytes, tabId, routePath, sourceUrl) => {
     const manager = getManager(event)
     const tab = typeof tabId === 'string' ? manager?.tabs.get(tabId) : null
     if (manager && tab && typeof routePath === 'string') {
       return await manager.applyTabAvatar(tab, avatarBytes, routePath, sourceUrl)
     }
     return false
-  })
+  }, false)
 
-  ipcMain.on(IpcChannels.TABS_SET_AVATARS_ENABLED, (event, enabled) => {
+  onTrusted(IpcChannels.TABS_SET_AVATARS_ENABLED, (event, enabled) => {
     const manager = getManager(event)
     manager?.setTabAvatarsEnabled(enabled === true).catch(error => {
       console.error('Failed to update tab avatar caching:', error)
     })
   })
 
-  ipcMain.on(IpcChannels.TABS_UPDATE_ROUTE, (event, payload) => {
+  onTrusted(IpcChannels.TABS_UPDATE_ROUTE, (event, payload) => {
     const manager = getManager(event)
     if (
       manager &&
@@ -442,7 +442,7 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_UPDATE_NAV_HISTORY, (event, payload) => {
+  onTrusted(IpcChannels.TABS_UPDATE_NAV_HISTORY, (event, payload) => {
     const manager = getManager(event)
     if (manager && typeof payload?.tabId === 'string') {
       manager.updateTabNavigationHistory(
@@ -454,14 +454,14 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_TAB_BAR_SCROLL, (event, position) => {
+  onTrusted(IpcChannels.TABS_SET_TAB_BAR_SCROLL, (event, position) => {
     const manager = getManager(event)
     if (manager && typeof position === 'number') {
       manager.tabBarScrollPosition = position
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_CONTEXT_MENU_TAB, (event, payload) => {
+  onTrusted(IpcChannels.TABS_SET_CONTEXT_MENU_TAB, (event, payload) => {
     const manager = getManager(event)
     if (!manager) return
 
@@ -502,7 +502,7 @@ export async function setupTabsIPC(options = {}) {
     manager.contextMenuTabBarVertical = payload?.verticalLayout === true
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_PLAYBACK_STATE, (event, playbackState, tabId) => {
+  onTrusted(IpcChannels.TABS_SET_PLAYBACK_STATE, (event, playbackState, tabId) => {
     const manager = getManager(event)
     const tab = typeof tabId === 'string' ? manager?.tabs.get(tabId) : null
     if (manager && tab && typeof playbackState === 'string') {
@@ -510,14 +510,14 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_MEDIA_SESSION_STATE, (event, state) => {
+  onTrusted(IpcChannels.TABS_SET_MEDIA_SESSION_STATE, (event, state) => {
     const manager = getManager(event)
     if (manager && state && typeof state === 'object') {
       mediaSessionStateChanged(manager, state)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_SKIP_SILENCE, (event, enabled, tabId) => {
+  onTrusted(IpcChannels.TABS_SET_SKIP_SILENCE, (event, enabled, tabId) => {
     const manager = getManager(event)
     const tab = typeof tabId === 'string' ? manager?.tabs.get(tabId) : null
     const skipSilence = enabled === true
@@ -528,35 +528,35 @@ export async function setupTabsIPC(options = {}) {
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_SET_LOADING, (event, isLoading, tabId) => {
+  onTrusted(IpcChannels.TABS_SET_LOADING, (event, isLoading, tabId) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string') {
       manager.setTabLoading(tabId, isLoading === true)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_MOUNT_READY, (event, payload) => {
+  onTrusted(IpcChannels.TABS_MOUNT_READY, (event, payload) => {
     const manager = getManager(event)
     if (manager && typeof payload?.tabId === 'string' && Number.isInteger(payload?.mountRevision)) {
       manager.markTabMounted(payload.tabId, payload.mountRevision)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_MOUNT_FAILED, (event, payload) => {
+  onTrusted(IpcChannels.TABS_MOUNT_FAILED, (event, payload) => {
     const manager = getManager(event)
     if (manager && typeof payload?.tabId === 'string' && Number.isInteger(payload?.mountRevision)) {
       manager.markTabMountFailed(payload.tabId, payload.mountRevision)
     }
   })
 
-  ipcMain.on(IpcChannels.TABS_PRESENTED, (event, payload) => {
+  onTrusted(IpcChannels.TABS_PRESENTED, (event, payload) => {
     const manager = getManager(event)
     if (manager && typeof payload?.tabId === 'string' && Number.isInteger(payload?.selectionRevision)) {
       manager.markTabPresented(payload.tabId, payload.selectionRevision)
     }
   })
 
-  ipcMain.handle(IpcChannels.TABS_REQUEST_PICTURE_IN_PICTURE, async (event, tabId, enabled) => {
+  handleTrusted(IpcChannels.TABS_REQUEST_PICTURE_IN_PICTURE, async (event, tabId, enabled) => {
     const manager = getManager(event)
     if (
       !manager ||
@@ -592,9 +592,9 @@ export async function setupTabsIPC(options = {}) {
         return true
       })()
     `, true)
-  })
+  }, false)
 
-  ipcMain.handle(IpcChannels.TABS_REQUEST_FULLSCREEN, (event, tabId) => {
+  handleTrusted(IpcChannels.TABS_REQUEST_FULLSCREEN, (event, tabId) => {
     const manager = getManager(event)
     if (!manager || typeof tabId !== 'string' || !manager.tabs.has(tabId)) {
       return false
@@ -606,5 +606,5 @@ export async function setupTabsIPC(options = {}) {
         ?.querySelector('video.player')
         ?.ui?.getControls?.().toggleFullScreen()
     `, true)
-  })
+  }, false)
 }

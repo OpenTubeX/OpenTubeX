@@ -17,8 +17,10 @@ async function fixture() {
   }
   const context = vm.createContext({
     IpcChannels: { DLNA_START: 'start' },
-    ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) },
     isTrustedSender: sender => sender.senderFrame?.url === event.senderFrame.url,
+    // handleTrusted from src/main/ipc.js
+    handleTrusted: (channel, handler, untrustedResult, { requireFocus = false } = {}) => handlers.set(channel, (sender, ...args) =>
+      context.isTrustedSender(sender) && (!requireFocus || sender.sender.isFocused()) ? handler(sender, ...args) : untrustedResult),
     invidiousAuthorizations: new Map(),
     getYtDlpExternalStreamHeaders: () => ({}),
     getYtDlpExternalStreamCookieHeader: () => null,
@@ -37,7 +39,7 @@ async function fixture() {
     navigator: { userActivation: { isActive: true } },
     ipcRenderer: { invoke: (channel, payload) => { invocations.push(payload); return handlers.get(channel)(event, payload) } }
   })
-  vm.runInContext(castIpc.slice(castIpc.indexOf('  const dlnaOwners ='), castIpc.indexOf('  ipcMain.handle(IpcChannels.DLNA_RECOVER')), context)
+  vm.runInContext(castIpc.slice(castIpc.indexOf('  const dlnaOwners ='), castIpc.indexOf('  const noFailedCast =')), context)
   const dlnaStart = preload.indexOf('  dlna: {')
   const dlna = vm.runInContext(`({${preload.slice(dlnaStart, preload.indexOf('\n  },\n', dlnaStart) + 4)}}).dlna`, context)
   return {

@@ -53,7 +53,7 @@ const stubs = {
   '../datastores/sqliteNode': 'export const desktopDatastorePaths = {}',
   './castMediaServer': 'export const fetchCastMedia = null, resolveCastMediaAddresses = null',
   './utils': 'export const isNonPublicNetworkAddress = null, isOpenTubeXUrl = null',
-  './ipc': 'export const isTrustedSender = null'
+  './ipc': 'export const handleTrusted = null, sendToAppWindows = null'
 }
 
 const hooks = registerHooks({
