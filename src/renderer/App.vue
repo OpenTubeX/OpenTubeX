@@ -300,360 +300,28 @@
       v-if="showCreatePlaylistPrompt"
     />
     <FtContextMenu v-if="contextMenuMounted" />
-    <Teleport :to="mobileContextMenuTarget">
-      <FtBottomSheet
-        ref="mobileContextSheetRef"
-        :open="!!(mobileContextLink || mobileContextActions)"
-        layer-class="mobileLinkActionsBackdrop"
-        class="mobileLinkActions"
-        :class="{ fullscreenDockTheme: mobileContextDockTheme }"
-        role="menu"
-        :aria-label="mobileContextMenuTitle"
-        :can-dismiss-on-back="canDismissMobileContextMenu"
-        :submenu="mobileContextSubmenu"
-        @dismiss="closeMobileLinkActions"
-        @closed="releaseMobileContextSheet"
-        @keydown="handleMobileContextKeydown"
-        @keydown.space.stop
-      >
-        <div class="mobileLinkActionsHeader">
-          <button
-            v-if="mobileContextMenuStack.length > 1"
-            type="button"
-            class="mobileLinkActionsBack"
-            @click="backMobileContextMenu"
-          >
-            <FtIcon
-              :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
-            />
-            {{ t('Back') }}
-          </button>
-          <strong
-            v-if="mobileContextMenuStack.length === 1"
-            dir="auto"
-          >{{ mobileContextMenuTitle }}</strong>
-        </div>
-        <div
-          ref="mobileLinkActionsScrollRef"
-          v-overlay-scrollbars
-          class="mobileLinkActionsScroll"
-        >
-          <div
-            ref="mobileLinkActionsContentRef"
-            class="mobileLinkActionsContent"
-          >
-            <div
-              v-if="mobileContextQuickActionGroups.length"
-              class="mobileLinkQuickActionGroups"
-            >
-              <div
-                v-for="group in mobileContextQuickActionGroups"
-                :key="group.className"
-                class="mobileLinkQuickActions"
-                :class="group.className"
-              >
-                <div
-                  v-for="(row, rowIndex) in group.rows"
-                  :key="rowIndex"
-                  class="mobileLinkQuickActionRow"
-                >
-                  <button
-                    v-for="action in row"
-                    :key="action.label"
-                    type="button"
-                    :role="action.pressed === undefined ? 'menuitem' : 'menuitemcheckbox'"
-                    :aria-label="quickActionAccessibleName(action)"
-                    :aria-checked="action.pressed"
-                    :disabled="action.enabled === false"
-                    @click="runMobileContextAction(action)"
-                  >
-                    <FtIcon
-                      class="mobileLinkQuickActionIcon"
-                      :icon="action.icon"
-                      aria-hidden="true"
-                    />
-                    <span class="mobileLinkQuickActionLabel">{{ action.shortLabel ?? action.label }}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-            <template
-              v-for="(action, index) in mobileContextMenuRows"
-              :key="`${index}:${action.label}`"
-            >
-              <div
-                v-if="action.type === 'separator'"
-                class="mobileLinkActionsSeparator"
-                role="separator"
-              />
-              <button
-                v-else
-                type="button"
-                :role="action.checked === undefined ? 'menuitem' : action.type === 'radio' ? 'menuitemradio' : 'menuitemcheckbox'"
-                :aria-checked="action.checked"
-                :aria-label="action.detail ? `${action.label} ${action.detail}` : action.label"
-                :data-label="action.label"
-                :disabled="action.enabled === false"
-                :aria-haspopup="action.submenu ? 'menu' : undefined"
-                @click="runMobileContextAction(action)"
-              >
-                <FtRetryImage
-                  v-if="typeof action.icon === 'string'"
-                  :src="action.icon"
-                  :fallback-icon="action.fallbackIcon ?? ['fas', 'circle']"
-                  class="mobileLinkActionImage"
-                  :class="{ roundImageIcon: action.roundIcon }"
-                  alt=""
-                  referrerpolicy="no-referrer"
-                />
-                <FtIcon
-                  v-else-if="action.icon"
-                  :icon="action.icon"
-                  aria-hidden="true"
-                />
-                <span
-                  v-else
-                  aria-hidden="true"
-                />
-                <span>
-                  {{ action.label }}
-                  <span
-                    v-if="action.detail"
-                    class="mobileLinkActionDetail"
-                  >{{ action.detail }}</span>
-                </span>
-                <span
-                  v-if="action.submenu"
-                  class="mobileLinkSubmenuArrow"
-                  aria-hidden="true"
-                />
-                <!-- For rows whose icon does not already turn into the check mark, such as images. -->
-                <FtIcon
-                  v-else-if="action.checked && action.icon?.[1] !== 'check'"
-                  class="mobileLinkActionCheck"
-                  :icon="['fas', 'check']"
-                  aria-hidden="true"
-                />
-              </button>
-            </template>
-            <button
-              v-if="mobileContextLink"
-              type="button"
-              role="menuitem"
-              @click="openMobileContextLink(false)"
-            >
-              <FtIcon :icon="['fas', 'link']" />
-              {{ t('Share.Open Link') }}
-            </button>
-            <button
-              v-if="mobileContextLinkCanOpenInTab"
-              type="button"
-              role="menuitem"
-              @click="openMobileContextLink(true)"
-            >
-              <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
-              {{ t('Context Menu.Open in a New Tab') }}
-            </button>
-            <button
-              v-if="mobileContextLinkCopyUrl"
-              type="button"
-              role="menuitem"
-              @click="copyMobileContextLink"
-            >
-              <FtIcon :icon="['fas', 'copy']" />
-              {{ t('Share.Copy Link') }}
-            </button>
-            <button
-              v-if="mobileContextLinkCopyUrl"
-              type="button"
-              role="menuitem"
-              @click="shareMobileContextLink"
-            >
-              <FtIcon
-                :icon="['fas', 'share-nodes']"
-                aria-hidden="true"
-              />
-              {{ t('Share.Share Link') }}
-            </button>
-          </div>
-        </div>
-      </FtBottomSheet>
-    </Teleport>
+    <FtMobileContextMenu
+      ref="mobileContextMenu"
+      :target="mobileContextMenuTarget"
+      @open-link="openMobileContextLink"
+    />
     <FtToast v-if="toastMounted" />
     <FtProgressBar
       v-if="showProgressBar"
       :progress="getDisplayedProgressBarPercentage"
     />
-    <div
-      v-if="findbarVisible"
-      class="findbar"
-      role="search"
-      @keydown.stop="handleFindbarNavigationShortcut"
-    >
-      <FtIcon
-        :icon="['fas', 'magnifying-glass']"
-        class="findbarIcon"
-        aria-hidden="true"
-      />
-      <input
-        ref="findbarInputRef"
-        v-model="findbarQuery"
-        class="findbarInput"
-        type="search"
-        :placeholder="t('Find in page')"
-        :aria-label="t('Find in page')"
-        @input="findInPage"
-        @keydown.enter.prevent="findInPage($event.shiftKey)"
-        @keydown.esc.prevent="closeFindbar"
-      >
-      <span
-        class="findbarStatus"
-        aria-live="polite"
-      >
-        {{ findbarStatus }}
-      </span>
-      <button
-        type="button"
-        class="findbarButton"
-        :aria-label="t('Previous match')"
-        :title="t('Previous match')"
-        @click="findInPage(true)"
-      >
-        <FtIcon
-          :icon="['fas', 'angle-up']"
-          aria-hidden="true"
-        />
-      </button>
-      <button
-        type="button"
-        class="findbarButton"
-        :aria-label="t('Next match')"
-        :title="t('Next match')"
-        @click="findInPage(false)"
-      >
-        <FtIcon
-          :icon="['fas', 'angle-down']"
-          aria-hidden="true"
-        />
-      </button>
-      <button
-        type="button"
-        class="findbarButton"
-        :aria-label="t('Close find bar')"
-        :title="t('Close')"
-        @click="closeFindbar"
-      >
-        <FtIcon
-          :icon="['fas', 'xmark']"
-          aria-hidden="true"
-        />
-      </button>
-    </div>
-    <div
-      v-if="tabSwitcherVisible"
-      class="tabSwitcherOverlay"
-      data-tab-preview-overlay
-      data-tab-preview-preserve-visibility
-      @mousedown.prevent
-      @wheel.prevent="handleTabSwitcherWheel"
-    >
-      <div
-        ref="tabSwitcherRef"
-        v-overlay-scrollbars
-        class="tabSwitcher"
-        :class="{
-          pointerActive: tabSwitcherPointerActive,
-          noPreviews: !showTabPreviews
-        }"
-        role="listbox"
-        :aria-label="t('KeyboardShortcutPrompt.Tab Switcher')"
-        :aria-activedescendant="tabSwitcherSelectedTabId"
-        @pointermove="activateTabSwitcherPointer"
-        @pointerleave="clearTabSwitcherSelection"
-      >
-        <button
-          v-for="(tab, index) in tabSwitcherTabs"
-          :id="`tab-switcher-option-${tab.id}`"
-          :key="tab.id"
-          type="button"
-          class="tabSwitcherItem"
-          :class="{ selected: index === tabSwitcherSelectedIndex }"
-          :style="getTabSwitcherItemStyle(tab)"
-          role="option"
-          :aria-selected="index === tabSwitcherSelectedIndex"
-          @pointermove="setTabSwitcherSelectedIndex(index)"
-          @focus="setTabSwitcherSelectedIndex(index)"
-          @click="commitTabSwitcherSelection(index)"
-        >
-          <span
-            v-if="showTabPreviews"
-            class="tabSwitcherPreview"
-          >
-            <FtRetryImage
-              v-if="getUsableTabSwitcherPreviewUrl(tab)"
-              :src="tabSwitcherPreviewUrls[tab.id]"
-              :alt="`${tab.title} preview`"
-              :class="{ tabPageCapture: isPageCapture(tabSwitcherPreviewUrls[tab.id]) }"
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-              @error="handleTabSwitcherPreviewError(tab)"
-            />
-            <FtRetryImage
-              v-else-if="!tabSwitcherPreviewPending[tab.id] && getUsableTabSwitcherAvatarUrl(tab)"
-              :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
-              :src="getUsableTabSwitcherAvatarUrl(tab)"
-              :alt="`${tab.title} preview`"
-              class="tabSwitcherPreviewAvatar"
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-              @error="handleTabSwitcherAvatarError(tab)"
-            />
-            <span
-              v-else-if="!tabSwitcherPreviewPending[tab.id]"
-              class="tabSwitcherPreviewFallback"
-              aria-hidden="true"
-            >
-              <FtIcon
-                :icon="getTabPageIcon(tab) || ['fas', 'display']"
-                class="tabSwitcherFallbackIcon"
-              />
-            </span>
-          </span>
-          <span class="tabSwitcherTitle">
-            <FtRetryImage
-              v-if="showTabIcons && getUsableTabSwitcherAvatarUrl(tab)"
-              :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
-              :src="getUsableTabSwitcherAvatarUrl(tab)"
-              class="tabSwitcherTitleAvatar"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-              @error="handleTabSwitcherAvatarError(tab)"
-            />
-            <FtIcon
-              v-else-if="showTabIcons && getTabPageIcon(tab)"
-              :icon="getTabPageIcon(tab)"
-              class="tabSwitcherTitleIcon"
-              aria-hidden="true"
-            />
-            <span class="tabSwitcherTitleText">
-              {{ tab.title }}
-            </span>
-          </span>
-        </button>
-      </div>
-    </div>
+    <FtFindBar ref="findBar" />
+    <TabSwitcherOverlay
+      v-if="isElectron"
+      ref="tabSwitcher"
+    />
   </div>
 </template>
 
 <script setup>
 import { OPEN_MOBILE_CONTEXT_MENU_EVENT } from './helpers/buttonMenu'
 import { installIosContextMenu } from './helpers/iosContextMenu'
-import { getFullscreenLayer, isInFullscreenDock, onFullscreenLayerChange } from './helpers/fullscreenLayer'
+import { getFullscreenLayer, onFullscreenLayerChange } from './helpers/fullscreenLayer'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/google-sans'
 import '@fontsource-variable/figtree'
@@ -662,7 +330,6 @@ import '@fontsource-variable/ibm-plex-sans'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/plus-jakarta-sans'
-import FtRetryImage from './components/FtRetryImage.vue'
 import { managedToolErrorMessage } from './helpers/managedToolErrors'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../ytDlpVersion'
@@ -674,12 +341,10 @@ import { getHomeWidgetPage } from './helpers/homeWidgetData'
 import { syncHomeWidgets } from './helpers/homeWidgets'
 import { AppShortcuts } from '@capawesome/capacitor-app-shortcuts'
 import { playbackScreenWake } from './helpers/playbackScreenWake'
-import { FtIcon } from '@opentubex/icons'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from './helpers/overlayScrollbars'
-import { computed, defineAsyncComponent, effectScope, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, unref, useId, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, effectScope, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useScrollClamp } from './composables/useScrollClamp'
 import { usePhoneLayout } from './composables/usePhoneLayout'
 import { useTitleBarOverlay } from './composables/useTitleBarOverlay'
@@ -698,10 +363,11 @@ import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import { isExternalMediaHistoryId } from './helpers/externalMediaHistory'
 import { openExternalMediaInExternalPlayer } from './helpers/externalMediaPlayer'
 import FtButton from './components/FtButton/FtButton.vue'
-import FtBottomSheet from './components/FtBottomSheet/FtBottomSheet.vue'
+import FtMobileContextMenu from './components/FtMobileContextMenu/FtMobileContextMenu.vue'
+import FtFindBar from './components/FtFindBar/FtFindBar.vue'
+import TabSwitcherOverlay from './components/TabBar/TabSwitcherOverlay.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
-import { lockBodyScroll, unlockBodyScroll } from './components/FtPrompt/scrollLock'
 import { getLoadedIconData } from './icons/registerMappedIcons.js'
 import { resolveIconifyId } from './icons/resolveIconifyId.js'
 
@@ -749,10 +415,7 @@ import {
 import { createAndroidBackDialogPreview } from './helpers/androidBackDialog'
 import { getSettingsWindowIconButton, getUtilityWindowCloseKeyframes, getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
-import {
-  resolveExternalLinkAction,
-  resolveMobileContextLinkCopyUrl,
-} from './helpers/mobileLinkActions'
+import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
 import { startProgressBarOperation } from './helpers/progressBar'
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from './helpers/platform'
 import { cacheStartupAppearance, revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
@@ -764,7 +427,7 @@ import {
   shouldUseProgressToast,
 } from './helpers/progressPresentation'
 import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from './helpers/releaseUpdates'
-import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInExternalPlayer, openInternalPath, shareLink, showToast, ToastEventBus } from './helpers/utils'
+import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInExternalPlayer, openInternalPath, showToast, ToastEventBus } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
 import { channelUnsubscribeConfirmation, videoLinkDownloadPrompt } from './helpers/contextMenuPrompts'
 import { initializeCapacitorLiveReminderActions } from './helpers/liveReminders'
@@ -795,7 +458,6 @@ import { setupPhoneViewport } from './helpers/phoneViewport'
 import { createCapacitorUiScale } from './helpers/capacitorUiScale'
 import { usesCapacitorTabletLayout } from './helpers/capacitorLayout'
 import { findSwipeTab, shouldFinishPageSwipe } from './helpers/capacitorPageSwipe'
-import { getTabAccentColor } from './constants/tabColors'
 import { getThumbnailListStyles } from './constants/thumbnailSize'
 import { getUiDensityScale } from './constants/uiDensity'
 import {
@@ -817,9 +479,6 @@ import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
 import { tabMediaCoordinator } from './tabs/TabMediaCoordinator'
-import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from './tabs/tabPreview'
-import { tabPreviewFilter } from './tabs/tabPreviewFilter'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
@@ -827,9 +486,8 @@ import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
 import { installFocusClearance } from './helpers/focusClearance'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { initializeCapacitorPullToRefresh } from './helpers/capacitorPullToRefresh'
-import { initializeHapticFeedback, lightHaptic } from './helpers/mobileHaptics'
+import { initializeHapticFeedback } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
-import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
 import { holdPageGesture } from './helpers/pageGestures'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
@@ -1376,19 +1034,9 @@ watch([appRoot, useVerticalTabBar, () => store.getters.getVerticalTabBarWidth], 
 useTitleBarOverlay(() => [dataReady.value, tabBarPosition.value])
 const tutorialStep = computed(() => store.getters.getTutorialStep)
 const showTutorial = computed(() => tutorialStep.value !== null)
-const findbarVisible = ref(false)
-const findbarQuery = ref('')
-const findbarMatchIndex = ref(0)
-const findbarMatchCount = ref(0)
-const findbarInputRef = useTemplateRef('findbarInputRef')
-const tabSwitcherVisible = ref(false)
-const tabSwitcherSelectedIndex = ref(-1)
-const tabSwitcherPreviewUrls = ref({})
-const tabSwitcherPreviewPending = ref({})
-const tabSwitcherFailedAvatarUrls = ref({})
-const tabSwitcherFailedPreviewUrls = ref({})
-const tabSwitcherPointerActive = ref(false)
-const tabSwitcherRef = useTemplateRef('tabSwitcherRef')
+const findBar = useTemplateRef('findBar')
+const findbarVisible = computed(() => findBar.value?.visible ?? false)
+const tabSwitcher = useTemplateRef('tabSwitcher')
 const FtContextMenu = defineAsyncComponent(() => import('./components/FtContextMenu/FtContextMenu.vue'))
 const contextMenuMounted = ref(false)
 const FtToast = defineAsyncComponent(() => import('./components/FtToast/FtToast.vue'))
@@ -1425,9 +1073,8 @@ const commandPaletteOpen = ref(false)
 const createCommandPaletteRegistryRef = shallowRef(null)
 const hardwareKeyboardAttached = ref(!isCapacitor)
 provide('hardwareKeyboardAttached', hardwareKeyboardAttached)
-const mobileContextLink = ref(null)
-const mobileContextLinkPlatformChannel = shallowRef(null)
-const mobileContextActions = shallowRef(null)
+const mobileContextMenu = useTemplateRef('mobileContextMenu')
+const mobileContextMenuOpen = computed(() => mobileContextMenu.value?.isOpen ?? false)
 const mobileContextMenuTarget = shallowRef(getFullscreenLayer() ?? document.body)
 // Android's rotation fullscreen is a popover in the watch layout, which, unlike
 // a fullscreen element, stays inert with the route. It covers the route anyway.
@@ -1439,177 +1086,12 @@ function updateFullscreenLayer() {
 }
 updateFullscreenLayer()
 onBeforeUnmount(onFullscreenLayerChange(updateFullscreenLayer))
-const mobileContextMenuPath = ref([])
-const mobileContextMenuStack = computed(() => {
-  const stack = [{ label: mobileContextLinkLabel.value, items: unref(mobileContextActions.value?.actions) ?? [] }]
-  for (const label of mobileContextMenuPath.value) {
-    const action = stack.at(-1).items.find(item => item.label === label)
-    if (!action?.submenu) break
-    stack.push({ label: action.label, items: action.submenu })
-  }
-  return stack
-})
-const mobileContextMenuItems = computed(() => mobileContextMenuStack.value.at(-1).items)
-const mobileContextQuickActions = computed(() => mobileContextMenuItems.value.filter(action => action.quickAction))
-const mobileContextThumbnailActions = computed(() => mobileContextMenuStack.value.length === 1
-  ? unref(mobileContextActions.value?.thumbnailActions) ?? []
-  : [])
-// The accessible name keeps the full action and must contain the visible label so voice control can target it.
-function quickActionAccessibleName(action) {
-  return !action.shortLabel || action.label.toLocaleLowerCase().includes(action.shortLabel.toLocaleLowerCase())
-    ? action.label
-    : `${action.shortLabel}, ${action.label}`
-}
-const MOBILE_QUICK_ACTION_COLUMNS = 4
-function balanceQuickActionRows(actions) {
-  const columns = Math.ceil(actions.length / Math.ceil(actions.length / MOBILE_QUICK_ACTION_COLUMNS))
-  return Array.from({ length: Math.ceil(actions.length / columns) }, (_, row) => actions.slice(row * columns, (row + 1) * columns))
-}
-const mobileContextQuickActionGroups = computed(() => [
-  { className: 'mobileLinkShortcutRow', actions: mobileContextQuickActions.value },
-  { className: 'mobileThumbnailActionRow', actions: mobileContextThumbnailActions.value }
-].filter(group => group.actions.length).map(group => ({ className: group.className, rows: balanceQuickActionRows(group.actions) })))
-const mobileContextMenuRows = computed(() => {
-  const rows = mobileContextMenuItems.value.filter(action => !action.quickAction)
-  return collapseSeparators(rows)
-})
-const mobileContextMenuTitle = computed(() => mobileContextMenuStack.value.at(-1).label)
-// The button that opened the sheet gets focus back when it closes.
-let mobileContextTrigger = null
-// Sheets opened from a fullscreen dock take its dark glass, see themes.css.
-const mobileContextDockTheme = ref(false)
-let mobileContextReturnFocus = null
-/**
- * Menu buttons bind `aria-expanded` to their own popover, which the sheet
- * replaces, so report the sheet's state on them while it is open.
- * @param {HTMLElement | null} trigger
- * @param {boolean} expanded
- */
-function setMobileContextTriggerExpanded(trigger, expanded) {
-  if (trigger?.matches('[aria-expanded], [aria-haspopup]')) trigger.setAttribute('aria-expanded', String(expanded))
-}
-/** Counts link menu requests, so one that loaded after another menu opened is dropped */
-let mobileLinkContextRequest = 0
-async function openMobileContextActions(menu) {
-  // A link menu still loading would replace this one.
-  mobileLinkContextRequest++
-  if (!mobileContextActions.value) {
-    mobileContextDockTheme.value = isInFullscreenDock(menu.source ?? menu.trigger ?? document.activeElement)
-    mobileContextTrigger = menu.trigger ?? null
-    setMobileContextTriggerExpanded(mobileContextTrigger, true)
-    rememberMobileContextFocus()
-  }
-  mobileContextMenuPath.value = []
-  mobileContextLink.value = null
-  mobileContextLinkPlatformChannel.value = null
-  mobileContextActions.value = menu
-  await nextTick()
-  focusMobileLinkActions()
-}
+/** @param {object} menu See `openMobileContextMenu` */
+const openMobileContextActions = menu => mobileContextMenu.value?.openActions(menu)
 provide('openMobileContextActions', openMobileContextActions)
-
-/**
- * A menu opened from a control's context menu, such as by a keyboard or a TV
- * remote, returns the focus to that control when it closes.
- */
-function rememberMobileContextFocus() {
-  const focused = document.activeElement
-  if (mobileContextTrigger === null && focused instanceof HTMLElement && focused !== document.body &&
-    !mobileLinkActionsRef.value?.contains(focused)) {
-    mobileContextReturnFocus = focused
-  }
-}
-
-/** A TV remote starts on the first action, as it has no other way to point at one. */
-function focusMobileLinkActions() {
-  const sheet = mobileLinkActionsRef.value
-  const target = (television.value && sheet?.querySelector('button:enabled:not(.bottomSheetHandle)')) || sheet
-  target?.focus({ preventScroll: true })
-}
 /** @param {CustomEvent} event */
 function handleOpenMobileContextMenu(event) {
   openMobileContextActions(event.detail)
-}
-const mobileLinkActionsPromptId = useId()
-const mobileContextSheetRef = useTemplateRef('mobileContextSheetRef')
-const mobileLinkActionsRef = computed(() => mobileContextSheetRef.value?.sheet ?? null)
-const canDismissMobileContextMenu = () => mobileContextMenuStack.value.length === 1
-const mobileContextSubmenu = { getElement: () => mobileLinkActionsScrollRef.value, back: backMobileContextMenu }
-const mobileLinkActionsScrollRef = useTemplateRef('mobileLinkActionsScrollRef')
-const mobileLinkActionsContentRef = useTemplateRef('mobileLinkActionsContentRef')
-watch(mobileLinkActionsContentRef, (content, _, onCleanup) => {
-  if (!content) return
-  const scroller = mobileLinkActionsScrollRef.value
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  observer.observe(content)
-  observer.observe(scroller)
-  onCleanup(() => observer.disconnect())
-})
-watch([mobileContextLink, mobileContextActions, mobileContextMenuPath], async () => {
-  await nextTick()
-  if (mobileLinkActionsScrollRef.value) restoreOverlayScrollTop(mobileLinkActionsScrollRef.value, 0)
-})
-let mobileLinkActionsLocked = false
-const mobileContextLinkLabel = computed(() => {
-  if (mobileContextActions.value) return mobileContextActions.value.title
-  const link = mobileContextLink.value
-  if (!link) return ''
-
-  const itemTitle = link.closest('.ft-list-item')?.querySelector('.h3Title, .playlistTitle')?.textContent
-  return link.dataset.tabTitle?.trim() ||
-    link.getAttribute('aria-label')?.trim() ||
-    link.textContent?.trim() ||
-    itemTitle?.trim() ||
-    link.href
-})
-watch(() => mobileContextMenuStack.value.length, (depth) => {
-  if (mobileContextMenuPath.value.length >= depth) {
-    mobileContextMenuPath.value = mobileContextMenuPath.value.slice(0, depth - 1)
-  }
-})
-const mobileContextLinkCanOpenInTab = computed(() => {
-  if (!store.getters.getTabsEnabled) return false
-  const href = mobileContextLink.value?.href ?? ''
-  return href.startsWith(`${window.location.href.split('#')[0]}#`) ||
-    /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\//.test(href) ||
-    mobileContextLinkPlatformChannel.value !== null
-})
-const mobileContextLinkCopyUrl = computed(() => {
-  const href = mobileContextLink.value?.href
-  return href
-    ? resolveMobileContextLinkCopyUrl(href, window.location.href.split('#')[0])
-    : null
-})
-/**
- * A hold opens the sheet under the finger, and the platform's own hold then
- * selects text there: an action label, or text of the inert page behind it.
- * @param {Event} event
- */
-function preventMobileContextSelection(event) {
-  event.preventDefault()
-}
-watch(() => mobileContextLink.value !== null || mobileContextActions.value !== null, (isOpen) => {
-  if (isOpen && !mobileLinkActionsLocked) {
-    lockBodyScroll()
-    store.commit('addOpenPrompt', mobileLinkActionsPromptId)
-    document.addEventListener('selectstart', preventMobileContextSelection, true)
-    mobileLinkActionsLocked = true
-  }
-})
-function releaseMobileContextSheet() {
-  if (mobileContextLink.value || mobileContextActions.value || !mobileLinkActionsLocked) return
-  store.commit('removeOpenPrompt', mobileLinkActionsPromptId)
-  unlockBodyScroll()
-  document.removeEventListener('selectstart', preventMobileContextSelection, true)
-  mobileLinkActionsLocked = false
-  const trigger = mobileContextReturnFocus
-  mobileContextReturnFocus = null
-  // The app stays inert until the prompt is removed. Skip it when an action already moved focus, like into a dialog.
-  nextTick(() => {
-    if (trigger instanceof HTMLElement && trigger.isConnected && (!document.activeElement || document.activeElement === document.body)) {
-      trigger.focus({ preventScroll: true })
-    }
-  })
 }
 const tabOrganizerOpen = ref(false)
 const showAndroidExitPrompt = ref(false)
@@ -1772,31 +1254,6 @@ function cancelIdleStartupWork() {
   }
   idleStartupWorkId = null
 }
-let tabSwitcherPreviewRequestId = 0
-let tabSwitcherOpenTimer = null
-let tabSwitcherScrollPending = false
-const TAB_SWITCHER_HOLD_DELAY_MS = 150
-let findbarMatches = []
-const findbarStateByTabId = new Map()
-
-const tabSwitcherTabs = computed(() => store.getters.getTabs)
-const showTabIcons = computed(() => store.getters.getShowTabIcons)
-const showTabPreviews = computed(() => store.getters.getShowTabPreviews)
-const findbarStatus = computed(() => {
-  if (findbarQuery.value.trim().length === 0) {
-    return ''
-  }
-
-  if (findbarMatchCount.value === 0) {
-    return t('No matches')
-  }
-
-  return `${findbarMatchIndex.value}/${findbarMatchCount.value}`
-})
-const tabSwitcherSelectedTabId = computed(() => {
-  const tab = tabSwitcherTabs.value[tabSwitcherSelectedIndex.value]
-  return tab ? `tab-switcher-option-${tab.id}` : undefined
-})
 
 // When each managed tool last downloaded or updated fine, kept across restarts.
 const MANAGED_TOOL_UPDATES_KEY = 'managedToolUpdatedAt'
@@ -2761,12 +2218,6 @@ onBeforeUnmount(() => {
   cancelPageSwipe()
   removeShimmerVisibility?.()
   removeInternetConnectivitySettingsListener?.()
-  if (mobileLinkActionsLocked) {
-    store.commit('removeOpenPrompt', mobileLinkActionsPromptId)
-    unlockBodyScroll()
-    document.removeEventListener('selectstart', preventMobileContextSelection, true)
-    mobileLinkActionsLocked = false
-  }
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
   releasePageSwipeGesture?.()
   capacitorTabService?.dispose()
@@ -2888,46 +2339,6 @@ watch([
     revealStartupSplash()
   }
 }, { flush: 'post' })
-
-watch(presentedTabId, async (tabId, previousTabId) => {
-  if (!isElectron || tabId === previousTabId) {
-    return
-  }
-
-  if (previousTabId) {
-    if (findbarVisible.value || findbarQuery.value !== '') {
-      findbarStateByTabId.set(previousTabId, {
-        visible: findbarVisible.value,
-        query: findbarQuery.value,
-        matchIndex: Math.max(0, findbarMatchIndex.value - 1)
-      })
-    } else {
-      findbarStateByTabId.delete(previousTabId)
-    }
-  }
-  // Closed tabs never show their find bar again.
-  const openTabIds = new Set(tabSwitcherTabs.value.map(tab => tab.id))
-  for (const id of findbarStateByTabId.keys()) {
-    if (!openTabIds.has(id)) findbarStateByTabId.delete(id)
-  }
-
-  clearFindbarHighlights()
-  const state = findbarStateByTabId.get(tabId) ?? {
-    visible: false,
-    query: '',
-    matchIndex: 0
-  }
-  findbarVisible.value = state.visible
-  findbarQuery.value = state.query
-  findbarMatchIndex.value = 0
-  findbarMatchCount.value = 0
-
-  if (state.visible && state.query.trim().length > 0) {
-    await nextTick()
-    highlightFindbarMatches(state.query.trim())
-    selectFindbarMatch(state.matchIndex)
-  }
-})
 
 watch(historyRetentionDays, days => {
   clearInterval(historyCleanupTimer)
@@ -3928,8 +3339,8 @@ function getAndroidBackTarget() {
 async function handleAndroidBack() {
   // A remote's Back releases a slider before it closes the view around it.
   if (deactivateActiveRangeInput()) return
-  if (mobileContextLink.value !== null || mobileContextActions.value !== null) {
-    backMobileContextMenu()
+  if (mobileContextMenuOpen.value) {
+    mobileContextMenu.value.back()
     return
   }
 
@@ -3969,7 +3380,7 @@ function shouldInterceptAndroidBack() {
   return Boolean(store.getters.getConfirmCloseApp ||
     (tabId && store.getters.getTabHistoryState(tabId).canGoBack) ||
     isSideNavShown() || settingsWindowOpen.value || isAnyPromptOpen.value ||
-    mobileContextLink.value || mobileContextActions.value ||
+    mobileContextMenuOpen.value ||
     document.fullscreenElement || document.querySelector('.ftVideoPlayer.fullWindow, dialog[open], .topNav.phoneSearchOpen, .iconDropdown, [data-gamepad-active]') ||
     hasVisibleGamepadLayer())
 }
@@ -3982,7 +3393,7 @@ function isSideNavShown() {
 /** Back closes the side nav only when no layer is open above it. */
 function isSideNavBackTarget() {
   return isSideNavShown() && !isAnyPromptOpen.value && !settingsWindowOpen.value &&
-    !mobileContextLink.value && !mobileContextActions.value && !document.querySelector('dialog[open]') &&
+    !mobileContextMenuOpen.value && !document.querySelector('dialog[open]') &&
     !getAndroidBackPopup(document.activeElement ?? document.body)
 }
 
@@ -3997,8 +3408,9 @@ function getAndroidBackPopup(target) {
 }
 
 function getAndroidBackPreview() {
-  if (mobileContextLink.value || mobileContextActions.value) {
-    return mobileLinkActionsRef.value ? getAndroidBackSheet(mobileLinkActionsRef.value) : null
+  if (mobileContextMenuOpen.value) {
+    const sheet = mobileContextMenu.value.sheet
+    return sheet ? getAndroidBackSheet(sheet) : null
   }
   if (isSideNavBackTarget()) {
     const drawer = document.querySelector('.sideNav')
@@ -4181,9 +3593,9 @@ function handleGamepadBack() {
 function handleKeyboardShortcuts(event) {
   if (showTutorial.value) return
 
-  if (event.key === 'Escape' && (mobileContextLink.value || mobileContextActions.value)) {
+  if (event.key === 'Escape' && mobileContextMenuOpen.value) {
     event.preventDefault()
-    backMobileContextMenu()
+    mobileContextMenu.value.back()
     return
   }
 
@@ -4250,11 +3662,11 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (findbarVisible.value && handleFindbarNavigationShortcut(event)) {
+  if (findbarVisible.value && findBar.value.handleNavigationShortcut(event)) {
     return
   }
 
-  if (event.key === 'Escape' && isTabSwitcherActive()) {
+  if (event.key === 'Escape' && tabSwitcher.value?.isActive()) {
     event.preventDefault()
     cancelTabSwitcher()
     return
@@ -4262,13 +3674,13 @@ function handleKeyboardShortcuts(event) {
 
   if (findbarVisible.value && event.key === 'Escape') {
     event.preventDefault()
-    closeFindbar()
+    findBar.value.close()
     return
   }
 
   if (findbarVisible.value && event.key === 'Enter' && !isTypingTarget(event.target)) {
     event.preventDefault()
-    findInPage(event.shiftKey)
+    findBar.value.findInPage(event.shiftKey)
     return
   }
 
@@ -4348,7 +3760,7 @@ function handleKeyboardShortcuts(event) {
     if (matchesKeyboardShortcut(event, shortcuts.NEXT_TAB)) {
       event.preventDefault()
       if (isCapacitor) store.dispatch('nextTab')
-      else cycleTabSwitcher(1)
+      else tabSwitcher.value?.cycle(1)
       return
     }
 
@@ -4356,7 +3768,7 @@ function handleKeyboardShortcuts(event) {
     if (matchesKeyboardShortcut(event, shortcuts.PREV_TAB)) {
       event.preventDefault()
       if (isCapacitor) store.dispatch('prevTab')
-      else cycleTabSwitcher(-1)
+      else tabSwitcher.value?.cycle(-1)
       return
     }
 
@@ -4401,445 +3813,17 @@ function isTypingTarget(target) {
   )
 }
 
-/**
- * @param {KeyboardEvent} event
- * @returns {boolean}
- */
-function handleFindbarNavigationShortcut(event) {
-  const shortcuts = KeyboardShortcuts.APP.GENERAL
-  const isNextShortcut = [
-    shortcuts.FIND_NEXT,
-    shortcuts.FIND_NEXT_ALT,
-  ].some(shortcut => matchesKeyboardShortcut(event, shortcut))
-  const isPreviousShortcut = [
-    shortcuts.FIND_PREVIOUS,
-    shortcuts.FIND_PREVIOUS_ALT,
-  ].some(shortcut => matchesKeyboardShortcut(event, shortcut))
-
-  if (!isNextShortcut && !isPreviousShortcut) {
-    return false
-  }
-
-  event.preventDefault()
-  findInPage(isPreviousShortcut)
-  return true
-}
-
 function openFindbar() {
-  findbarVisible.value = true
-
-  const selection = window.getSelection()?.toString().trim()
-  if (selection) {
-    findbarQuery.value = selection
-  }
-
-  nextTick(() => {
-    findbarInputRef.value?.focus()
-    findbarInputRef.value?.select()
-    findInPage()
-  })
+  findBar.value?.open()
 }
 
-function closeFindbar() {
-  findbarVisible.value = false
-  findbarMatchIndex.value = 0
-  findbarMatchCount.value = 0
-  clearFindbarHighlights()
-}
-
-/**
- * @param {boolean | Event} [backwards]
- */
-function findInPage(backwards = null) {
-  const query = findbarQuery.value.trim()
-  if (query.length === 0) {
-    findbarMatchIndex.value = 0
-    findbarMatchCount.value = 0
-    clearFindbarHighlights()
-    return
-  }
-
-  const input = findbarInputRef.value
-  const selectionStart = input?.selectionStart ?? query.length
-  const selectionEnd = input?.selectionEnd ?? query.length
-  const isNavigation = typeof backwards === 'boolean'
-  const direction = backwards === true ? -1 : 1
-
-  if (!isNavigation || findbarMatches.length === 0) {
-    highlightFindbarMatches(query)
-  } else {
-    selectFindbarMatch(findbarMatchIndex.value - 1 + direction)
-  }
-
-  requestAnimationFrame(() => {
-    input?.focus()
-    input?.setSelectionRange(selectionStart, selectionEnd)
-  })
-}
-
-/**
- * @param {string} query
- */
-function highlightFindbarMatches(query) {
-  clearFindbarHighlights()
-
-  const walker = document.createTreeWalker(
-    tabRuntimeRegistry.getRoot(presentedTabId.value) ?? document.body,
-    NodeFilter.SHOW_TEXT,
-    {
-      acceptNode: (node) => {
-        if (
-          isFindbarTextNode(node) ||
-          isNonSearchableTextNode(node) ||
-          isHiddenTextNode(node)
-        ) {
-          return NodeFilter.FILTER_REJECT
-        }
-
-        return NodeFilter.FILTER_ACCEPT
-      }
-    }
-  )
-  const normalizedQuery = query.toLocaleLowerCase()
-  const ranges = []
-
-  while (walker.nextNode()) {
-    const node = walker.currentNode
-    const text = node.textContent ?? ''
-    const normalizedText = text.toLocaleLowerCase()
-    let index = normalizedText.indexOf(normalizedQuery)
-
-    while (index !== -1) {
-      ranges.push({
-        node,
-        start: index,
-        end: index + normalizedQuery.length
-      })
-      index = normalizedText.indexOf(normalizedQuery, index + normalizedQuery.length)
-    }
-  }
-
-  const matches = ranges.map((rangeInfo) => {
-    const range = document.createRange()
-    range.setStart(rangeInfo.node, rangeInfo.start)
-    range.setEnd(rangeInfo.node, rangeInfo.end)
-    return range
-  })
-
-  findbarMatches = matches
-  findbarMatchCount.value = matches.length
-  paintFindbarHighlights()
-  selectFindbarMatch(matches.length > 0 ? 0 : -1)
-}
-
-function clearFindbarHighlights() {
-  window.CSS.highlights.delete('findbarmatch')
-  window.CSS.highlights.delete('findbarmatchcurrent')
-  findbarMatches = []
-}
-
-function paintFindbarHighlights() {
-  const highlight = new window.Highlight(...findbarMatches)
-  highlight.priority = 0
-  window.CSS.highlights.set('findbarmatch', highlight)
-}
-
-/**
- * @param {number} index
- */
-function selectFindbarMatch(index) {
-  const matches = findbarMatches
-  if (matches.length === 0) {
-    findbarMatchIndex.value = 0
-    findbarMatchCount.value = 0
-    return
-  }
-
-  const nextIndex = (index + matches.length) % matches.length
-  const currentMatch = matches[nextIndex]
-  const currentHighlight = new window.Highlight(currentMatch)
-  currentHighlight.priority = 1
-
-  window.CSS.highlights.set('findbarmatchcurrent', currentHighlight)
-  scrollFindbarMatchIntoView(currentMatch)
-
-  findbarMatchIndex.value = nextIndex + 1
-  findbarMatchCount.value = matches.length
-}
-
-/**
- * @param {Range} match
- */
-function scrollFindbarMatchIntoView(match) {
-  const rect = match.getBoundingClientRect()
-  if (rect.width === 0 && rect.height === 0) {
-    return
-  }
-
-  const targetBlockCenter = rect.top + rect.height / 2
-  const viewportBlockCenter = window.innerHeight / 2
-  window.scrollBy({
-    top: targetBlockCenter - viewportBlockCenter,
-    behavior: 'smooth'
-  })
-}
-
-/**
- * @param {Node} node
- * @returns {boolean}
- */
-function isFindbarTextNode(node) {
-  return node.parentElement?.closest('.findbar') != null
-}
-
-/**
- * @param {Node} node
- * @returns {boolean}
- */
-function isNonSearchableTextNode(node) {
-  return node.parentElement?.closest('datalist, input, option, optgroup, script, select, style, template, textarea') != null
-}
-
-/**
- * @param {Node} node
- * @returns {boolean}
- */
-function isHiddenTextNode(node) {
-  const element = node.parentElement
-  if (element == null) {
-    return true
-  }
-
-  const style = window.getComputedStyle(element)
-  return style.display === 'none' ||
-    style.visibility === 'hidden' ||
-    element.closest('[aria-hidden="true"]') != null
-}
-
-/**
- * @param {KeyboardEvent} event
- */
+/** @param {KeyboardEvent} event */
 function handleKeyboardShortcutKeyup(event) {
-  if (!isTabSwitcherActive()) {
-    return
-  }
-
-  if (event.key === 'Control' || !event.ctrlKey) {
-    event.preventDefault()
-    commitTabSwitcherSelection()
-  }
-}
-
-/**
- * @param {number} direction
- */
-function cycleTabSwitcher(direction) {
-  const tabs = tabSwitcherTabs.value
-  if (tabs.length <= 1) {
-    return
-  }
-
-  if (!isTabSwitcherActive()) {
-    const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === store.getters.getActiveTabId))
-    tabSwitcherSelectedIndex.value = wrapTabSwitcherIndex(activeIndex + direction, tabs.length)
-    // A quick release commits the selection without mounting the menu,
-    // measuring its scrollbar, or requesting/decoding previews.
-    tabSwitcherOpenTimer = setTimeout(() => {
-      tabSwitcherOpenTimer = null
-      if (showTabPreviews.value) {
-        window.ftElectron.tabs.setPreviewCapturePaused(true)
-      }
-      tabSwitcherVisible.value = true
-      scrollTabSwitcherSelectionIntoView()
-      loadTabSwitcherPreviews()
-    }, TAB_SWITCHER_HOLD_DELAY_MS)
-    return
-  }
-
-  tabSwitcherSelectedIndex.value = wrapTabSwitcherIndex(
-    tabSwitcherSelectedIndex.value + direction,
-    tabs.length
-  )
-  scrollTabSwitcherSelectionIntoView()
-}
-
-/**
- * @param {number} index
- * @param {number} length
- * @returns {number}
- */
-function wrapTabSwitcherIndex(index, length) {
-  return (index + length) % length
-}
-
-function isTabSwitcherActive() {
-  return tabSwitcherOpenTimer != null || tabSwitcherVisible.value
-}
-
-function loadTabSwitcherPreviews() {
-  if (
-    !showTabPreviews.value ||
-    !process.env.IS_ELECTRON ||
-    typeof window.ftElectron?.tabs?.getCachedPreviews !== 'function'
-  ) {
-    return
-  }
-
-  const requestId = ++tabSwitcherPreviewRequestId
-  const tabIds = tabSwitcherTabs.value.map(tab => tab.id)
-  tabSwitcherPreviewPending.value = Object.fromEntries(tabIds.map(tabId => [tabId, true]))
-
-  window.ftElectron.tabs.getCachedPreviews(tabIds).then((previews) => {
-    if (requestId !== tabSwitcherPreviewRequestId || !tabSwitcherVisible.value) {
-      return
-    }
-
-    tabSwitcherPreviewUrls.value = Object.fromEntries(tabSwitcherTabs.value
-      .map(tab => {
-        const dataUrl = previews[tab.id]
-        return [tab.id, typeof dataUrl === 'string' && dataUrl.length > 0 ? dataUrl : getTabVideoThumbnailUrl(tab)]
-      })
-      .filter(([, url]) => url !== null))
-  }).catch(() => {}).finally(() => {
-    if (requestId === tabSwitcherPreviewRequestId && tabSwitcherVisible.value) {
-      tabSwitcherPreviewPending.value = {}
-    }
-  })
-}
-
-// Captures only match the grayscale filter they were taken with.
-watch(tabPreviewFilter, () => {
-  if (!tabSwitcherVisible.value) return
-  tabSwitcherPreviewUrls.value = {}
-  loadTabSwitcherPreviews()
-})
-
-function getUsableTabSwitcherAvatarUrl(tab) {
-  const avatarUrl = getTabAvatarUrl(tab) || getTabPreviewFallbackUrl(tab)
-  return avatarUrl !== tabSwitcherFailedAvatarUrls.value[tab.id] ? avatarUrl : null
-}
-
-function getUsableTabSwitcherPreviewUrl(tab) {
-  const previewUrl = tabSwitcherPreviewUrls.value[tab.id]
-  return previewUrl !== tabSwitcherFailedPreviewUrls.value[tab.id] ? previewUrl : null
-}
-
-function handleTabSwitcherAvatarError(tab) {
-  tabSwitcherFailedAvatarUrls.value = {
-    ...tabSwitcherFailedAvatarUrls.value,
-    [tab.id]: getUsableTabSwitcherAvatarUrl(tab)
-  }
-}
-
-function handleTabSwitcherPreviewError(tab) {
-  tabSwitcherFailedPreviewUrls.value = {
-    ...tabSwitcherFailedPreviewUrls.value,
-    [tab.id]: getUsableTabSwitcherPreviewUrl(tab)
-  }
-}
-
-/**
- * @param {number} index
- */
-function setTabSwitcherSelectedIndex(index) {
-  tabSwitcherSelectedIndex.value = index
-}
-
-function activateTabSwitcherPointer() {
-  tabSwitcherPointerActive.value = true
-}
-
-function clearTabSwitcherSelection() {
-  tabSwitcherSelectedIndex.value = -1
-  tabSwitcherPointerActive.value = false
-}
-
-/**
- * @param {WheelEvent} event
- */
-function handleTabSwitcherWheel(event) {
-  const switcher = tabSwitcherRef.value
-  if (!(switcher instanceof HTMLElement)) {
-    return
-  }
-
-  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
-    ? event.deltaX
-    : event.deltaY
-
-  if (delta === 0) {
-    return
-  }
-
-  // Prefer vertical scrolling when the switcher wraps into multiple rows;
-  // fall back to horizontal when that is the only overflow axis.
-  if (switcher.scrollHeight > switcher.clientHeight) {
-    switcher.scrollTop += delta
-  } else {
-    switcher.scrollLeft += delta
-  }
-}
-
-function scrollTabSwitcherSelectionIntoView() {
-  if (!tabSwitcherVisible.value || tabSwitcherScrollPending) return
-  tabSwitcherScrollPending = true
-  nextTick(() => {
-    tabSwitcherScrollPending = false
-    if (!tabSwitcherVisible.value) return
-    const selectedTabId = tabSwitcherSelectedTabId.value
-    if (selectedTabId == null) {
-      return
-    }
-
-    document.getElementById(selectedTabId)?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest'
-    })
-  })
-}
-
-/**
- * @param {number} [index]
- */
-function commitTabSwitcherSelection(index) {
-  if (typeof index === 'number') {
-    tabSwitcherSelectedIndex.value = index
-  }
-
-  const selectedTab = tabSwitcherTabs.value[tabSwitcherSelectedIndex.value]
-  cancelTabSwitcher()
-
-  if (selectedTab && selectedTab.id !== store.getters.getActiveTabId) {
-    store.dispatch('activateTab', selectedTab.id)
-  }
+  tabSwitcher.value?.handleKeyup(event)
 }
 
 function cancelTabSwitcher() {
-  clearTimeout(tabSwitcherOpenTimer)
-  tabSwitcherOpenTimer = null
-  tabSwitcherSelectedIndex.value = -1
-  if (!tabSwitcherVisible.value) {
-    return
-  }
-
-  tabSwitcherVisible.value = false
-  tabSwitcherPreviewUrls.value = {}
-  tabSwitcherPreviewPending.value = {}
-  tabSwitcherFailedAvatarUrls.value = {}
-  tabSwitcherFailedPreviewUrls.value = {}
-  tabSwitcherPointerActive.value = false
-  tabSwitcherPreviewRequestId++
-  window.ftElectron.tabs.setPreviewCapturePaused(false)
-}
-
-/**
- * @param {{color?: string | null}} tab
- * @returns {Record<string, string | undefined>}
- */
-function getTabSwitcherItemStyle(tab) {
-  return {
-    '--tab-switcher-accent-color': getTabAccentColor(tab.color) || undefined
-  }
+  tabSwitcher.value?.cancel()
 }
 
 async function prepareAndReloadTab(tabId = activeTabId.value) {
@@ -5258,52 +4242,15 @@ function handleClick(event) {
   }
 }
 
-/** Ends a link menu request whose helpers are still loading, see `handleMobileLinkContextMenu` */
-
-async function handleMobileLinkContextMenu(event) {
+/** @param {MouseEvent} event */
+function handleMobileLinkContextMenu(event) {
   if (event.target instanceof Element && event.target.closest('.ft-list-video') && !event.target.closest('.channelName')) return
   const link = getEventLink(event)
   if (!link) return
 
   event.preventDefault()
   event.stopPropagation()
-  const request = ++mobileLinkContextRequest
-  const [
-    { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems },
-    { getChannelLinkDetails, getChannelLinkMenuItems },
-    { findEnabledPlatformChannel }
-  ] = await Promise.all([
-    import('./helpers/youtube-link-context-menu'),
-    import('./helpers/channel-context-menu'),
-    import('./helpers/enabledPlatforms')
-  ])
-  // Navigating, closing, or another menu request while they loaded ends this one.
-  if (request !== mobileLinkContextRequest) return
-  const video = getVideoLinkDetails(link)
-  if (video) {
-    // The video's commands include opening, copying and sharing its link
-    openMobileContextActions({
-      title: video.title || link.textContent?.trim() || link.href,
-      actions: getVideoLinkMenuItems(video, { t, locale }),
-      source: link
-    })
-    lightHaptic()
-    return
-  }
-
-  if (!mobileContextActions.value && !mobileContextLink.value) {
-    mobileContextDockTheme.value = isInFullscreenDock(link)
-    rememberMobileContextFocus()
-  }
-  const channel = getChannelLinkDetails(link, getAppLinkUrl(link.href))
-  mobileContextActions.value = channel
-    // The sheet copies the address of links to other sites itself
-    ? { title: channel.name, actions: getChannelLinkMenuItems(channel, t, { copyLink: !channel.url }) }
-    : null
-  mobileContextLink.value = link
-  mobileContextLinkPlatformChannel.value = findEnabledPlatformChannel(link.href, { anyHost: false })
-  await nextTick()
-  focusMobileLinkActions()
+  mobileContextMenu.value?.openLinkMenu(link)
 }
 
 function closeVideoLinkDownloadPrompt() {
@@ -5316,113 +4263,17 @@ function answerChannelUnsubscribeConfirmation(answer) {
   channelUnsubscribeConfirmation.value = null
 }
 
+/** @param {CustomEvent} event */
 function closeOwnedMobileContextMenu(event) {
-  if (mobileContextActions.value?.actions === event.detail) closeMobileLinkActions()
-}
-
-watch(() => route.fullPath, closeMobileLinkActions)
-
-function closeMobileLinkActions() {
-  mobileLinkContextRequest++
-  setMobileContextTriggerExpanded(mobileContextTrigger, false)
-  mobileContextReturnFocus = mobileContextTrigger ?? mobileContextReturnFocus
-  mobileContextTrigger = null
-  mobileContextMenuPath.value = []
-  mobileContextLink.value = null
-  mobileContextLinkPlatformChannel.value = null
-  mobileContextActions.value = null
+  mobileContextMenu.value?.closeOwned(event.detail)
 }
 
 /**
- * Up and Down move through the sheet's items, Left and Right through a quick
- * action row, and the inline-end arrow opens a submenu that the other leaves.
- * @param {KeyboardEvent} event
+ * Opens the link that FtMobileContextMenu picked.
+ * @param {{ link: HTMLAnchorElement, title: string | undefined, newTab: boolean }} options
  */
-function handleMobileContextKeydown(event) {
-  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-  const sheet = mobileLinkActionsRef.value
-  if (!sheet) return
-  event.preventDefault()
-  // Like Tab, so a sheet opened by touch shows where focus moves.
-  store.dispatch('showOutlines')
-  const focused = document.activeElement instanceof HTMLElement && sheet.contains(document.activeElement)
-    ? document.activeElement
-    : null
-  const rtl = document.body.dir === 'rtl'
-  const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
-  const backward = event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')
-  const row = focused?.closest('.mobileLinkQuickActionRow')
-  if ((forward || backward) && !row) {
-    if (forward && focused?.getAttribute('aria-haspopup') === 'menu') {
-      const action = mobileContextMenuRows.value.find(item => item.label === focused.dataset.label)
-      if (action) runMobileContextAction(action, { focusFirstItem: true })
-    } else if (backward && mobileContextMenuStack.value.length > 1) {
-      backMobileContextMenu()
-    }
-    return
-  }
-  const buttons = [...((forward || backward) ? row : sheet).querySelectorAll('button:enabled:not(.bottomSheetHandle)')]
-  const index = focused ? buttons.indexOf(focused) : -1
-  const step = event.key === 'ArrowUp' || backward ? -1 : 1
-  const nextIndex = event.key === 'Home'
-    ? 0
-    : event.key === 'End'
-      ? buttons.length - 1
-      : index < 0 ? (step > 0 ? 0 : buttons.length - 1) : (index + step + buttons.length) % buttons.length
-  buttons[nextIndex]?.focus()
-}
-
-async function backMobileContextMenu() {
-  if (mobileContextMenuStack.value.length === 1) {
-    closeMobileLinkActions()
-    return
-  }
-  const triggerLabel = mobileContextMenuStack.value.at(-1).label
-  mobileContextMenuPath.value = mobileContextMenuPath.value.slice(0, mobileContextMenuStack.value.length - 2)
-  await nextTick()
-  mobileLinkActionsRef.value?.querySelector(`[role="menuitem"][data-label="${CSS.escape(triggerLabel)}"]:not(:disabled)`)?.focus({ preventScroll: true })
-}
-
-async function runMobileContextAction(action, { focusFirstItem = false } = {}) {
-  if (action.enabled === false) return
-  if (action.submenu) {
-    mobileContextMenuPath.value = [...mobileContextMenuStack.value.slice(1).map(level => level.label), action.label]
-    await nextTick()
-    const sheet = mobileLinkActionsRef.value
-    const target = (focusFirstItem && sheet?.querySelector('.mobileLinkActionsContent button:enabled')) ||
-      sheet?.querySelector('.mobileLinkActionsBack')
-    target?.focus({ preventScroll: true })
-    return
-  }
-  closeMobileLinkActions()
-  return action.run()
-}
-
-async function copyMobileContextLink() {
-  const url = mobileContextLinkCopyUrl.value
-  if (!url) return
-
-  closeMobileLinkActions()
-  await copyToClipboard(url)
-}
-
-async function shareMobileContextLink() {
-  const url = mobileContextLinkCopyUrl.value
-  if (!url) return
-
-  closeMobileLinkActions()
-  await shareLink(url)
-}
-
-async function openMobileContextLink(newTab) {
-  const link = mobileContextLink.value
-  if (!link) return
-
+async function openMobileContextLink({ link, title, newTab }) {
   const href = link.href
-  // The channel name the sheet found for a link that doesn't name its page
-  const channelName = mobileContextActions.value?.title
-  const title = getLinkTabTitle(link) ?? channelName ?? undefined
-  closeMobileLinkActions()
   const internalPrefix = `${window.location.href.split('#')[0]}#`
   if (href.startsWith(internalPrefix)) {
     const destination = router.resolve(new URL(href).hash.slice(1))

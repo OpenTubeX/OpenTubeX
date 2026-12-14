@@ -21,8 +21,7 @@ function loadPreviewSelection(context) {
     getComputedStyle: () => ({ inlineSize: '200px' }),
   })
   return vm.runInNewContext(`${appSource.slice(start, appSource.indexOf('\nfunction handleAndroidPictureInPictureChange', start))}\ngetAndroidBackPreview`, {
-    mobileContextLink: { value: null },
-    mobileContextActions: { value: null },
+    mobileContextMenuOpen: { value: false },
     createAndroidBackDialogPreview,
     combineAndroidBackPreviews,
     getAndroidBackView: () => null,
@@ -158,7 +157,7 @@ test('root allows the system preview only when no confirmation, history, fullscr
   let wide = true
   const document = { fullscreenElement: null, querySelector: () => null }
   let layerVisible = false
-  const refs = Object.fromEntries(['isSideNavOpen', 'settingsWindowOpen', 'isAnyPromptOpen', 'mobileContextLink', 'mobileContextActions']
+  const refs = Object.fromEntries(['isSideNavOpen', 'settingsWindowOpen', 'isAnyPromptOpen', 'mobileContextMenuOpen']
     .map(name => [name, { value: null }]))
   const shouldIntercept = vm.runInNewContext(`${source.slice(start, source.indexOf('\n/** @param {Element} target */', start))}\nshouldInterceptAndroidBack`, {
     store: { getters },
