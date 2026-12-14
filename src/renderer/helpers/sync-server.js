@@ -208,7 +208,7 @@ export class SyncServerClient {
       hasBody: options.body != null,
       headers: options.headers,
       token: this.token,
-      version: process.env.IS_ELECTRON || process.env.IS_CAPACITOR ? packageDetails.version : '',
+      version: process.env.IS_NATIVE ? packageDetails.version : '',
     })
 
     try {

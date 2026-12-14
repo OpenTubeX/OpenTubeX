@@ -1,5 +1,6 @@
 import store from '../store/index'
 import { ytDlp } from './ytDlp'
+import { folders } from '../platform/folders'
 import { showToast } from './utils'
 import { downloadStartFailedMessage } from './downloadErrors'
 import {
@@ -119,7 +120,7 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
   if (folderRequired) {
     let folder = null
     try {
-      folder = await ytDlp.ytDlpChooseDownloadFolder()
+      folder = await folders.choose('ytDlpDownloadFolderPath')
     } catch (error) {
       showToast({ message: error?.message || t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
     }

@@ -53,7 +53,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => stopImpressions?.())
 
-const windowed = process.env.IS_CAPACITOR || process.env.IS_ELECTRON
+const windowed = process.env.IS_NATIVE
 if (windowed) {
   let windowItem = null
   const isSuspended = useBrowsingSuspension({

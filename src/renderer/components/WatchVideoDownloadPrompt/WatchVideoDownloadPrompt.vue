@@ -490,6 +490,7 @@
 <script setup>
 import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
+import { folders } from '../../platform/folders'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -808,7 +809,7 @@ const downloadFolderDisplay = computed(() => displayAndroidPath(downloadFolderPa
 
 async function chooseDownloadFolder() {
   try {
-    return await ytDlp.ytDlpChooseDownloadFolder()
+    return await folders.choose('ytDlpDownloadFolderPath')
   } catch (error) {
     showToast({
       message: error?.message || t('Settings.Data Settings.Unable to write file'),

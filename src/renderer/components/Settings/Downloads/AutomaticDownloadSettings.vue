@@ -307,7 +307,7 @@ const { locale, t } = useI18n()
 const mediaDownloadsEnabled = computed(() => supportsYtDlp && store.getters.getEnableDownloads)
 const thumbnailSavingEnabled = computed(() => supportsThumbnailFolder && store.getters.getEnableThumbnailSaving)
 // Electron cannot detect metered connections; Android exposes both states.
-const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const isAndroid = process.env.IS_ANDROID
 /** @type {import('vue').ComputedRef<string[]>} */
 const conditions = computed(() => {
   const value = store.getters.getYtDlpAutomaticDownloadConditions

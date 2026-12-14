@@ -472,7 +472,7 @@ export function installNetworkFetch({ corsDisabled = false, getRequestError, che
   initializeNetworkRecovery({
     checkInternet: checkInternet
       ? async signal => {
-        if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+        if (process.env.IS_ANDROID) {
           try {
             await waitForRequest(ensureAndroidLocalNetworkAccess({ url: INTERNET_CHECK_URL, requestPermission: requestLocalPermission }), signal)
           } catch (error) {

@@ -74,7 +74,8 @@ import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import AutomaticDownloadSettings from './AutomaticDownloadSettings.vue'
 
 import store from '../../../store/index'
-import { chooseAndroidDirectory, displayAndroidPath } from '../../../helpers/androidStorage'
+import { displayAndroidPath } from '../../../helpers/androidStorage'
+import { folders } from '../../../platform/folders'
 import { DEFAULT_THUMBNAIL_FILENAME_PATTERN, parseThumbnailFileName } from '../../../helpers/thumbnailFileName'
 import { supportsThumbnailFolder } from '../../../helpers/thumbnailSaving'
 import { showToast } from '../../../helpers/utils'
@@ -91,12 +92,7 @@ const showAutomaticManager = supportsThumbnailFolder
 
 async function chooseThumbnailFolder() {
   try {
-    if (process.env.IS_ELECTRON) {
-      await window.ftElectron.chooseThumbnailFolder()
-    } else {
-      const path = await chooseAndroidDirectory()
-      if (path) await store.dispatch('updateThumbnailFolderPath', path)
-    }
+    await folders.choose('thumbnailFolderPath')
   } catch (error) {
     showToast({ message: t('Thumbnail Save Failed', { error: error?.message ?? error }), icon: ['fas', 'circle-exclamation'] })
   }

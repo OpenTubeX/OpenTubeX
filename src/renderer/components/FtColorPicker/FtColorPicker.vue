@@ -243,6 +243,7 @@ import { softwareKeyboardOpen } from '../../helpers/phoneViewport'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
+import { clipboard } from '../../platform/clipboard'
 
 const props = defineProps({
   modelValue: {
@@ -516,7 +517,7 @@ function commitHexInput() {
 
 async function copyColor() {
   try {
-    await navigator.clipboard.writeText(hexInput.value)
+    await clipboard.writeText(hexInput.value)
     copied.value = true
     if (copiedTimeout !== null) clearTimeout(copiedTimeout)
     copiedTimeout = setTimeout(() => {

@@ -81,7 +81,7 @@ export function useTabTitle() {
       return
     }
 
-    const targetTabId = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
+    const targetTabId = process.env.IS_NATIVE
       ? tabId ?? store.getters.getActiveTabId
       : null
 

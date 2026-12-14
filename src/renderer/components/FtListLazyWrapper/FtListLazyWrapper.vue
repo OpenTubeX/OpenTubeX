@@ -405,7 +405,7 @@ const externalMediaItem = computed(() => finalDataType.value === 'video' && isEx
   ? externalMediaHistoryItem(displayedData.value)
   : null)
 // Community cards contain expandable text/media whose local state must survive scrolling.
-const windowed = (process.env.IS_CAPACITOR || process.env.IS_ELECTRON) && finalDataType.value !== 'community'
+const windowed = process.env.IS_NATIVE && finalDataType.value !== 'community'
 const deferWindowing = process.env.IS_ELECTRON
 const shell = useTemplateRef('shell')
 // Lists key their rows so a row rendered on an earlier visit keeps its height.

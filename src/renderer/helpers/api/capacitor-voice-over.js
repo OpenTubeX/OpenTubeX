@@ -1,7 +1,7 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from '../capacitorPlugins.js'
 import { createVoiceOverTranslationClient } from '../../../voiceOverTranslation.js'
 
-const VoiceOverHttp = registerPlugin('VoiceOverHttp')
+const VoiceOverHttp = registerPluginOnce('VoiceOverHttp')
 
 /**
  * VOT exchanges small protobuf messages. Keep their bytes intact across the

@@ -6,6 +6,7 @@ import { collapseSeparators } from './menuSeparators'
 import { truncateSelectionForLabel } from './selectionLabel'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from './share'
 import { copyToClipboard } from './utils'
+import { clipboard } from '../platform/clipboard'
 import { getAppLinkUrl } from './youtube-link-context-menu'
 
 // Email and number inputs hide their selection from scripts, so they keep the browser's menu
@@ -138,7 +139,7 @@ export function getWebContextMenuItems(target, { ignoreLinks = false } = {}) {
     (isEditable || hasSelection) && menuItem('Copy', 'Copy', () => copyToClipboard(selectionText), { enabled: hasSelection }),
     isEditable && menuItem('Paste', 'Paste', async () => {
       try {
-        const text = await navigator.clipboard.readText()
+        const text = await clipboard.readText()
         editable.focus()
         document.execCommand('insertText', false, text)
       } catch (error) {

@@ -4,7 +4,7 @@ import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
 import { sanitizeVideoRotation } from '../../helpers/player/videoRotation'
 import { DEFAULT_VOLUME_BOOST } from '../../helpers/player/volumeBoost'
 import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
-import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
+import { tabs as platformTabs } from '../../platform/tabs'
 import { cloneRoute, normalizeRoute } from '../../tabs/routes'
 
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
@@ -68,7 +68,7 @@ const getters = {
   // Like in browsers, desktop opens tabs from "Open in a New Tab" behind the
   // current one unless the user chose to switch to them.
   getOpenNewTabsInBackground: (_state, getters) => !!process.env.IS_ELECTRON && !getters.getSwitchToNewTabs,
-  getIncognitoTabsEnabled: (_state, getters) => (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && getters.getTabsEnabled,
+  getIncognitoTabsEnabled: (_state, getters) => process.env.IS_NATIVE && getters.getTabsEnabled,
   getTabLightsOff: (state) => (tabId) => state.lightsOffByTabId[tabId] ?? false,
   getTabHideVideo: (state) => (tabId) => state.hideVideoByTabId[tabId] ?? false,
   getTabMirrorVideo: (state) => (tabId, videoId) => {
@@ -398,15 +398,13 @@ const mutations = {
 
 const actions = {
   async initializeTabs({ commit, state }) {
-    if (!process.env.IS_ELECTRON) return () => {}
-
     const applyState = (tabState) => {
       commit('setTabsState', tabState)
       // Caches kept by other modules for closed tabs are no longer reachable.
       commit('pruneTabCaches', new Set(state.tabs.map(tab => tab.id)))
     }
-    const removeStateListener = window.ftElectron.tabs.onStateUpdated(applyState)
-    const tabState = await window.ftElectron.tabs.getState()
+    const removeStateListener = platformTabs.onStateUpdated(applyState)
+    const tabState = await platformTabs.getState()
     if (tabState) {
       applyState(tabState)
     }
@@ -418,66 +416,36 @@ const actions = {
 
   updateTabSkipSilence({ commit }, { tabId, value }) {
     commit('setTabSkipSilence', { tabId, value })
-    window.ftElectron?.tabs?.setSkipSilence?.(value, tabId)
+    platformTabs.setSkipSilence(value, tabId)
   },
 
   clearTabSkipSilence({ commit, state }) {
     commit('clearTabSkipSilence')
     for (const tab of state.tabs) {
-      window.ftElectron?.tabs?.setSkipSilence?.(false, tab.id)
+      platformTabs.setSkipSilence(false, tab.id)
     }
   },
 
   async createTab({ rootGetters }, options = {}) {
-    if (process.env.IS_CAPACITOR) {
-      return await getCapacitorTabService().createTab(options.route, '', options.makeActive !== false, {
-        incognito: options.isIncognito === true,
-      })
-    }
-    if (!process.env.IS_ELECTRON) return null
-
-    const tabOptions = options.route || options.url
+    return await platformTabs.create(options.route || options.url
       ? options
-      : { ...options, route: '/' + rootGetters.getLandingPage }
-
-    return await window.ftElectron.tabs.create(tabOptions)
+      : { ...options, route: '/' + rootGetters.getLandingPage })
   },
 
   activateTab(_context, tabId) {
-    if (process.env.IS_CAPACITOR) {
-      getCapacitorTabService().activateTab(tabId)
-      return
-    }
-    if (!process.env.IS_ELECTRON) return
-    window.ftElectron.tabs.activate(tabId)
+    platformTabs.activate(tabId)
   },
 
   setTabSelection({ commit }, tabIds) {
-    if (!process.env.IS_ELECTRON) return
-    commit('setSelectedTabIds', tabIds)
-    window.ftElectron.tabs.setSelected(tabIds)
+    if (platformTabs.setSelected(tabIds)) commit('setSelectedTabIds', tabIds)
   },
 
   async closeTab(_context, tabId) {
-    if (process.env.IS_CAPACITOR) {
-      // Closing the last tab replaces it with a landing tab
-      await getCapacitorTabService().closeTab(tabId)
-      return true
-    }
-    if (!process.env.IS_ELECTRON) return false
-    const result = await window.ftElectron.tabs.close(tabId)
-    return result?.hasRemainingTabs ?? false
+    return await platformTabs.close(tabId)
   },
 
   async closeTabs(_context, tabIds) {
-    if (!process.env.IS_ELECTRON) return false
-    try {
-      const result = await window.ftElectron.tabs.closeMultiple(tabIds)
-      return result?.hasRemainingTabs ?? false
-    } catch (error) {
-      console.error('Failed to close tabs:', error)
-      return true
-    }
+    return await platformTabs.closeMultiple(tabIds)
   },
 
   async closeActiveTab({ state, dispatch }) {
@@ -485,14 +453,11 @@ const actions = {
   },
 
   async duplicateTab(_context, tabId) {
-    if (!process.env.IS_ELECTRON) return null
-    return await window.ftElectron.tabs.duplicate(tabId)
+    return await platformTabs.duplicate(tabId)
   },
 
   moveTab(_context, { tabId, toIndex }) {
-    if (process.env.IS_ELECTRON) {
-      window.ftElectron.tabs.move(tabId, toIndex)
-    }
+    platformTabs.move(tabId, toIndex)
   },
 
   /**
@@ -501,71 +466,49 @@ const actions = {
    * @param {{tabIds: string[], groupChanges?: Record<string, string | null> | null}} payload
    */
   reorderTabs({ commit }, { tabIds, groupChanges = null }) {
-    if (process.env.IS_ELECTRON) {
-      const requestId = window.crypto.randomUUID()
-      commit('reorderTabsOptimistically', { tabIds, requestId, groupChanges })
-      window.ftElectron.tabs.reorder(tabIds, requestId, groupChanges)
-    }
+    // The platform confirms the request only after this synchronous commit.
+    const requestId = platformTabs.reorder(tabIds, groupChanges)
+    if (requestId) commit('reorderTabsOptimistically', { tabIds, requestId, groupChanges })
   },
 
   setTabPinned(_context, { tabId, isPinned }) {
-    if (process.env.IS_ELECTRON) {
-      window.ftElectron.tabs.setPinned(tabId, isPinned)
-    }
+    platformTabs.setPinned(tabId, isPinned)
   },
 
   setTabColor(_context, { tabId, color }) {
-    if (process.env.IS_ELECTRON) {
-      window.ftElectron.tabs.setColor(tabId, color)
-    }
+    platformTabs.setColor(tabId, color)
   },
 
   async restoreClosedTab(_context, closedTabId = null) {
-    if (process.env.IS_CAPACITOR) {
-      return await getCapacitorTabService().restoreClosedTab(closedTabId)
-    }
-    if (!process.env.IS_ELECTRON) return null
-    return await window.ftElectron.tabs.restoreClosed(closedTabId)
+    return await platformTabs.restoreClosed(closedTabId)
   },
 
   async clearClosedTabs() {
-    if (process.env.IS_CAPACITOR) return getCapacitorTabService().clearClosedTabs()
-    if (!process.env.IS_ELECTRON) return false
-    return await window.ftElectron.tabs.clearClosed()
+    return await platformTabs.clearClosed()
   },
 
   async createTabGroup(_context, group) {
-    if (!process.env.IS_ELECTRON) return null
-    return await window.ftElectron.tabs.createGroup(group)
+    return await platformTabs.createGroup(group)
   },
 
   async updateTabGroup(_context, { groupId, changes }) {
-    if (!process.env.IS_ELECTRON) return false
-    return await window.ftElectron.tabs.updateGroup(groupId, changes)
+    return await platformTabs.updateGroup(groupId, changes)
   },
 
   async deleteTabGroup(_context, groupId) {
-    if (!process.env.IS_ELECTRON) return false
-    return await window.ftElectron.tabs.deleteGroup(groupId)
+    return await platformTabs.deleteGroup(groupId)
   },
 
   async setTabsGroup(_context, { tabIds, groupId }) {
-    if (!process.env.IS_ELECTRON) return 0
-    return await window.ftElectron.tabs.setGroup(tabIds, groupId)
+    return await platformTabs.setGroup(tabIds, groupId)
   },
 
   async runTabOrganizerAction(_context, { action, tabIds }) {
-    if (!process.env.IS_ELECTRON) return { success: false, hasRemainingTabs: true }
-    return await window.ftElectron.tabs.runOrganizerAction(action, tabIds)
+    return await platformTabs.runOrganizerAction(action, tabIds)
   },
 
   reloadTab(_context, tabId) {
-    if (process.env.IS_CAPACITOR && tabId) {
-      return getCapacitorTabService().reloadTab(tabId)
-    }
-    if (process.env.IS_ELECTRON && tabId) {
-      window.ftElectron.tabs.reload(tabId)
-    }
+    if (tabId) return platformTabs.reload(tabId)
   },
 
   reloadActiveTab({ state, dispatch }) {

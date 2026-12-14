@@ -1,8 +1,8 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync.js'
 
-const AndroidLocalNetwork = process.env.IS_CAPACITOR && !process.env.IS_IOS
-  ? registerPlugin('AndroidLocalNetwork')
+const AndroidLocalNetwork = process.env.IS_ANDROID
+  ? registerPluginOnce('AndroidLocalNetwork')
   : null
 let pendingPermission
 /** @type {Promise<boolean> | undefined} */

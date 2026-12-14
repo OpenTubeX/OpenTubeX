@@ -97,8 +97,9 @@ function workerDrivers(startWorker) {
 
 /** @returns {{ createDriver: (name: string) => import('./sqlite.js').SqliteDriver, preinspectAll?: (names: string[]) => void }} */
 function nativeDrivers() {
-  const { Capacitor, registerPlugin } = require('@capacitor/core')
-  const plugin = registerPlugin('LibraryDatabase')
+  const { Capacitor } = require('@capacitor/core')
+  const { registerPluginOnce } = require('../renderer/helpers/capacitorPlugins.js')
+  const plugin = registerPluginOnce('LibraryDatabase')
   /** @type {Map<string, Promise<any>>} */
   const preinspected = new Map()
   const preinspectAll = process.env.IS_IOS || typeof plugin.inspectAll !== 'function'

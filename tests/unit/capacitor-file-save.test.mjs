@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import { hasPlatformFiles, loadPlatformFiles } from '../helpers/platform-files.mjs'
+import { loadPlatformFiles, loadPlatformFolders } from '../helpers/platform-files.mjs'
 
 const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
 const saveSource = source.match(/export async function writeFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
@@ -122,8 +122,7 @@ function loadScreenshot({ directory = 'content://documents/tree/screenshots', ch
     screenshotQuality: { value: 95 },
     props: { videoId: 'video' },
     store,
-    chooseAndroidDirectory,
-    platformFiles: loadPlatformFiles({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
+    folders: loadPlatformFolders({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
     writeFileWithPicker: async (...args) => { saved.push(args); return true },
     copyToClipboard: async content => copied.push(content),
     showToast: toast => toasts.push(toast.message),
@@ -178,8 +177,7 @@ test('Android screenshot settings offer automatic saving and persist the chosen 
     useSetting: () => ({ value: undefined }),
     t: key => key,
     store,
-    chooseAndroidDirectory,
-    files: loadPlatformFiles({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
+    folders: loadPlatformFolders({ process: { env: { IS_CAPACITOR: true } }, store, chooseAndroidDirectory }),
     showToast: () => assert.fail('Selecting a valid folder should succeed'),
   })
   assert.ok(controls.screenshotModeValues.value.includes('default_folder'))
@@ -205,18 +203,9 @@ test('desktop save dialogs still write and close their file stream', async () =>
 
 const readSource = source.match(/export async function readFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
 
-/** Older sources keep the pickers in utils.js, newer ones in the platform files module. */
 function loadPickers(globals) {
-  if (hasPlatformFiles) {
-    const files = loadPlatformFiles(globals)
-    return vm.runInNewContext(`${readSource}\n({ readFileWithPicker, pickFileWithPicker: (description, acceptedTypes) => files.pickFile({ description, acceptedTypes }) })`, { ...globals, files })
-  }
-  const pickSource = [
-    source.match(/^const UNTYPED_PICKER_EXTENSIONS = .*$/m)[0],
-    ...['pickFilesWithPicker', 'pickFileWithPicker']
-      .map(name => source.match(new RegExp(`export async function ${name}\\([\\s\\S]*?^\\}`, 'm'))[0].replace('export ', ''))
-  ].join('\n')
-  return vm.runInNewContext(`${pickSource}\n${readSource}\n({ readFileWithPicker, pickFileWithPicker })`, globals)
+  const files = loadPlatformFiles(globals)
+  return vm.runInNewContext(`${readSource}\n({ readFileWithPicker, pickFileWithPicker: (description, acceptedTypes) => files.pickFile({ description, acceptedTypes }) })`, { ...globals, files })
 }
 
 test('iOS can select exported database files whose extension WebKit does not recognize', async () => {

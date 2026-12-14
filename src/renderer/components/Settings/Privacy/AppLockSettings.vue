@@ -36,7 +36,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from '../../../helpers/capacitorPlugins.js'
 
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
@@ -45,7 +45,7 @@ import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
 import { ERROR_TOAST_ICON, showToast } from '../../../helpers/utils'
 
-const AppLock = registerPlugin('AppLock')
+const AppLock = registerPluginOnce('AppLock')
 const { t } = useI18n()
 
 const TIMEOUT_VALUES = [0, 60, 300, 900, 3600]

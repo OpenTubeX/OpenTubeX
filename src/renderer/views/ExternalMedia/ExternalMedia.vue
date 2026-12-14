@@ -1193,7 +1193,7 @@ onMounted(() => {
   window.addEventListener('beforeunload', savePositionOnExit)
   document.addEventListener('visibilitychange', savePositionWhenAppHides)
   // Recents keeps the app visible until a swipe there ends it.
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) window.addEventListener('opentubex:android-window-blur', savePositionOnExit)
+  if (process.env.IS_ANDROID) window.addEventListener('opentubex:android-window-blur', savePositionOnExit)
   // The native scene event can arrive after WebKit's visibilitychange.
   if (process.env.IS_IOS) window.addEventListener('opentubex:enter-background', savePositionWhenAppHides)
   addAppExitTask(savePositionBeforeAppExit)

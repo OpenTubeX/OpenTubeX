@@ -53,7 +53,7 @@ export async function suppressWatchedAndroidNotifications() {
  * @returns {() => void} stops following the watch history
  */
 export function startAndroidNotificationSuppressions() {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return () => {}
+  if (!process.env.IS_ANDROID) return () => {}
   capacitorNotificationHistory.getDismissals().then(suppressDismissedAndroidNotifications)
   closeDeferredReminders()
   let update = Promise.resolve()

@@ -106,7 +106,7 @@ const TAB_LOADER_LOADING_SOURCE = 'loader'
 const TAB_LOADER_SETTLE_DELAY_MS = 100
 // Android keeps the page a tab leaves mounted, so Back can show it behind the
 // predictive back gesture and return to it without reloading.
-const RETAINS_PAGES = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const RETAINS_PAGES = process.env.IS_ANDROID
 const RETAINED_PAGE_LIMIT = 1
 // Engines that hide content that isn't shown with content-visibility: hidden,
 // which keeps its style and layout and keeps it from being focused or read by

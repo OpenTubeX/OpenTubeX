@@ -76,7 +76,7 @@ export function getSecretCipher() {
   if (process.env.IS_ELECTRON_MAIN) {
     cipher = createSafeStorageCipher(require('electron'))
   } else if (process.env.IS_CAPACITOR) {
-    cipher = Promise.resolve(createNativeCipher(require('@capacitor/core').registerPlugin('SecretStorage')))
+    cipher = Promise.resolve(createNativeCipher(require('../renderer/helpers/capacitorPlugins.js').registerPluginOnce('SecretStorage')))
   } else {
     cipher = Promise.resolve(null)
   }

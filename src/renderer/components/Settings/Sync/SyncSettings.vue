@@ -902,7 +902,7 @@ const accountSessionsSupported = computed(() => (
 ))
 const settingsSupported = computed(() => privacyMode.value === 'enhanced')
 const sessionsSupported = computed(() => (
-  (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && privacyMode.value === 'enhanced'
+  process.env.IS_NATIVE && privacyMode.value === 'enhanced'
 ))
 // `id` names the store action, `reason` the sync it schedules when turned on.
 const syncCollections = computed(() => [
@@ -961,7 +961,7 @@ watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [pr
         client.getCapabilities(),
         client.getPrivacyPolicyUrl(),
         // Only the login form offers OIDC. The browser cannot return to the web build.
-        !isConnected && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) ? client.getOidcLogin() : null,
+        !isConnected && process.env.IS_NATIVE ? client.getOidcLogin() : null,
       ])
       if (sequence !== serverCheckSequence) return
       privacyPolicyUrl.value = policyUrl

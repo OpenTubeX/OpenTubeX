@@ -1,9 +1,11 @@
-import { Capacitor, registerPlugin, SystemBarType, SystemBars } from '@capacitor/core'
+import { Capacitor, SystemBarType, SystemBars } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 import { ScreenOrientation } from '@capawesome/capacitor-screen-orientation'
 import { runAppExitTasks } from './appExit.js'
 
-const AndroidUi = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPlugin('AndroidUi') : null
-const IOSUi = process.env.IS_CAPACITOR && process.env.IS_IOS ? registerPlugin('IOSUi') : null
+// Mostly Android, but observeIosReduceTransparency uses iOS's own plugin.
+const AndroidUi = process.env.IS_ANDROID ? registerPluginOnce('AndroidUi') : null
+const IOSUi = process.env.IS_IOS ? registerPluginOnce('IOSUi') : null
 const ANDROID_PICTURE_IN_PICTURE_TARGET_ATTRIBUTE = 'data-android-picture-in-picture-target'
 let pictureInPictureVideo = null
 let stopPictureInPictureBounds = null

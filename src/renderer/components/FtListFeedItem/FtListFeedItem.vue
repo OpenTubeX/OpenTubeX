@@ -447,10 +447,10 @@ import {
   openExternalLink,
   openInExternalPlayer as openExternalPlayer,
   openInternalPath,
-  shareLink,
   showToast,
   ERROR_TOAST_ICON
 } from '../../helpers/utils'
+import { share } from '../../platform/share'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
@@ -954,7 +954,7 @@ const copyLinkItem = computed(() => ({
   run: () => copyToClipboard(props.data.url)
 }))
 const shareLinkItem = computed(() => process.env.IS_CAPACITOR
-  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => shareLink(props.data.url) }
+  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(props.data.url) }
   : null)
 // The queue opens the item's media page, like the item itself.
 const queueVideo = computed(() => ({
@@ -1223,7 +1223,7 @@ const menuItems = computed(() => {
 // opens tabs in the background already.
 const thumbnailActions = computed(() => {
   const actions = []
-  if ((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && !store.getters.getOpenNewTabsInBackground && store.getters.getTabsEnabled) {
+  if (process.env.IS_NATIVE && !store.getters.getOpenNewTabsInBackground && store.getters.getTabsEnabled) {
     actions.push({
       label: t('Context Menu.Open in a Background Tab'),
       shortLabel: t('Context Menu.Background Tab'),
