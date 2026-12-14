@@ -1,18 +1,12 @@
-import { LocalNotifications } from '@capacitor/local-notifications'
-
 import i18n from '../i18n/index'
 import store from '../store/index'
 import { getFeedItemNotificationTarget } from '../../notificationHistory'
-import { deliverAndroidNotification } from './androidBackgroundSync.js'
-import { isAppHidden } from './appVisibility'
-import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getFeedItemLocalNotificationId } from './capacitorSystemNotifications'
-import { notificationThumbnailsAllowed, showInAppNotification, supportsNotificationHistory } from './notificationHistory'
+import { deliverMobileFeedNotification } from './mobileFeedNotifications'
+import { notificationThumbnailsAllowed, supportsNotificationHistory } from './notificationHistory'
 import { isNotificationQuietTime } from './notificationQuietHours'
 import { ANNOUNCED_RSS_FEED_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 import { toRssFeedSeenMarks } from './rssFeedSeenItems'
-
-const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
 
 const ANNOUNCED_LIMIT = 500
 const ANNOUNCE_LOCK_NAME = 'opentubex-rss-feed-notifications'
@@ -75,53 +69,17 @@ async function announce(feed, item) {
     : i18n.global.t('Subscriptions.New in {feed}', { feed: name })
   const body = item.title
   const thumbnail = item.thumbnail && notificationThumbnailsAllowed() ? item.thumbnail : undefined
-  const mode = store.getters.getNotificationMode
 
   if (process.env.IS_ELECTRON) {
     await window.ftElectron.notificationHistory.notifyFeedItem({ url: target.query.url, title, body, thumbnail, silent: isNotificationQuietTime() })
     return
   }
-  if (isAndroid) {
-    // Android shows it like an upload, or leaves it to the visible app, which
-    // adds it to the history.
-    await deliverAndroidNotification({
-      feedType: 'rss',
-      id: target.query.url,
-      title,
-      body,
-      thumbnail,
-      silent: isNotificationQuietTime,
-      history: mode === 'both'
-    })
-    return
-  }
-  // Checked first, as the system suspends hidden apps, also during the check,
-  // so the app may be visible again once it returns
-  const granted = (await LocalNotifications.checkPermissions()).display === 'granted'
-  if (mode === 'both') {
-    const [entry] = capacitorNotificationHistory.add([{ title, body, ...(thumbnail ? { thumbnail } : {}), ...target }])
-    // Read on another device already
-    if (!entry || entry.read) return
-    if (!isAppHidden()) {
-      showInAppNotification(entry)
-      return
-    }
-  }
-  if (!granted || !rssFeedNotificationsShown()) return
-  // After the checks, during which quiet time can begin
-  const silent = isNotificationQuietTime()
-  await LocalNotifications.schedule({
-    notifications: [{
-      id: getFeedItemLocalNotificationId(target.query.url),
-      title,
-      body,
-      // Shown right away, so it needs no exact alarm, which the system would ask the user to allow
-      isExactNotification: false,
-      // iOS plays no sound for notifications that name none, and during quiet
-      // hours adds them to the list without lighting up the screen
-      ...(silent ? { interruptionLevel: /** @type {const} */ ('passive') } : {}),
-      extra: { feedItemTarget: target }
-    }]
+  await deliverMobileFeedNotification({
+    content: { title, body, ...(thumbnail ? { thumbnail } : {}) },
+    target,
+    android: { feedType: 'rss', id: target.query.url },
+    ios: { id: getFeedItemLocalNotificationId(target.query.url), extra: { feedItemTarget: target } },
+    isWanted: rssFeedNotificationsShown
   })
 }
 

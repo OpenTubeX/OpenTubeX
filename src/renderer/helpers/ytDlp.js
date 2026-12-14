@@ -80,6 +80,14 @@ function listen(event, callback) {
 
 let removeSettingsProgressListener = null
 
+/** The lookup of creator avatars, which loads the modules of the platforms it asks */
+function loadCreatorAvatarLookup() {
+  return import('../../main/ytDlpCreatorAvatar')
+}
+
+/** The lookup for YouTube media, whose creators other platforms don't know */
+const NO_CREATOR_LOOKUP = { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }
+
 const capacitor = {
   isBundledIosRuntime: !!process.env.IS_IOS,
   ytDlpRegisterTwitchVod: urls => native.registerTwitchVod({ urls }),
@@ -282,9 +290,10 @@ const capacitor = {
         ? null
         : toReusableStreamRequests(getExternalStreamRequests(info))
       // Like on desktop, creators of other sites get their profile link and
-      // avatar, which load the modules of the platforms that look them up
-      const { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = await loadCreatorAvatarLookup()
-      const creatorAvatarUrl = isYouTubeVideo ? null : await resolveYtDlpCreatorAvatarUrl(info, appFetch)
+      // avatar, which load the modules of the platforms that look them up.
+      // YouTube's metadata links its channels already.
+      const { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
+      const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch)
       return {
         version: binaries.ytDlp.version,
         rateLimitFallback,
@@ -375,11 +384,6 @@ export function initializeCapacitorYtDlp() {
   return store.watch(() => JSON.stringify(configuration()), value => {
     native.configure({ configuration: JSON.parse(value) }).catch(error => console.error('Could not configure mobile downloads', error))
   }, { immediate: true })
-}
-
-/** The lookup of creator avatars, which loads the modules of the platforms it asks */
-function loadCreatorAvatarLookup() {
-  return import('../../main/ytDlpCreatorAvatar')
 }
 
 export const ytDlp = process.env.IS_CAPACITOR ? capacitor : window.ftElectron

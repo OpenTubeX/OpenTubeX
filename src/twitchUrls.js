@@ -77,7 +77,9 @@ export function getTwitchChatTarget(value, isLive) {
   const videoId = parseTwitchVodId(value)
   if (videoId) return { type: 'replay', id: videoId }
   const parts = siteUrl(value, TWITCH_HOSTS)?.pathname.split('/').filter(Boolean) ?? []
-  return isLive && parts.length === 1 && isTwitchLogin(parts[0]) ? { type: 'live', id: parts[0].toLowerCase() } : null
+  return isLive && parts.length === 1 && isTwitchLogin(parts[0]) && !RESERVED_PATHS.has(parts[0].toLowerCase())
+    ? { type: 'live', id: parts[0].toLowerCase() }
+    : null
 }
 
 /**

@@ -61,20 +61,50 @@ export async function platformRequest(fetch, url, { platform, init, signal, as, 
   return readPlatformResponse(await platformFetch(fetch, url, init, signal), platform, { as, nullOn404 })
 }
 
+/** Thrown for responses larger than their reader takes */
+export class ResponseTooLargeError extends Error {
+  constructor() {
+    super('The response is too large')
+    this.name = 'ResponseTooLargeError'
+  }
+}
+
 /**
  * Reads the text of a response, up to a size. Responses that declare or turn
  * out to be larger are cancelled.
  * @param {Response} response
  * @param {number} maxBytes
  * @returns {Promise<string>}
- * @throws once the response is larger
+ * @throws {ResponseTooLargeError} once the response is larger
  */
 export async function readLimitedText(response, maxBytes) {
   if (Number(response.headers.get('content-length')) > maxBytes) {
     await response.body?.cancel()
-    throw new Error('The response is too large')
+    throw new ResponseTooLargeError()
   }
-  if (response.body === null) return ''
+  const { text, complete } = await readUpTo(response, maxBytes)
+  if (!complete) throw new ResponseTooLargeError()
+  return text
+}
+
+/**
+ * Reads the start of a response's text, and cancels the rest.
+ * @param {Response} response
+ * @param {number} maxBytes about how much it reads, rounded up to whole chunks of the body
+ * @returns {Promise<string>}
+ */
+export async function readTextPrefix(response, maxBytes) {
+  return (await readUpTo(response, maxBytes)).text
+}
+
+/**
+ * @param {Response} response
+ * @param {number} maxBytes
+ * @returns {Promise<{ text: string, complete: boolean }>} `complete` is false once
+ *   the body turned out larger, which is then cancelled
+ */
+async function readUpTo(response, maxBytes) {
+  if (response.body === null) return { text: '', complete: true }
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let text = ''
@@ -82,15 +112,14 @@ export async function readLimitedText(response, maxBytes) {
   try {
     for (;;) {
       const { done, value } = await reader.read()
-      if (done) break
+      if (done) return { text: text + decoder.decode(), complete: true }
       bytes += value.byteLength
+      text += decoder.decode(value, { stream: true })
       if (bytes > maxBytes) {
         await reader.cancel()
-        throw new Error('The response is too large')
+        return { text, complete: false }
       }
-      text += decoder.decode(value, { stream: true })
     }
-    return text + decoder.decode()
   } finally {
     reader.releaseLock()
   }

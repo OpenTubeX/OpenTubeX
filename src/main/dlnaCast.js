@@ -3,6 +3,7 @@ import { isIP } from 'node:net'
 import { randomBytes } from 'node:crypto'
 import { createMediaServer } from './dlnaMediaServer.js'
 import { createMuxedMediaServer } from './dlnaMux.js'
+import { readLimitedText, ResponseTooLargeError } from '../platforms/request.js'
 import { createAvTransportBody, createDlnaMetadata, parseDlnaPosition, parseDlnaDevice, parseSsdpLocation, seekDlnaStart, serializeDlnaActions } from '../dlnaProtocol.js'
 
 export { createMediaServer } from './dlnaMediaServer.js'
@@ -56,7 +57,7 @@ export async function discoverDlnaDevices() {
     try {
       const response = await fetch(location, { signal: AbortSignal.timeout(3000), redirect: 'error' })
       if (!response.ok) return null
-      const description = await readLimitedText(response)
+      const description = await readDeviceResponse(response)
       return description === null ? null : parseDlnaDevice(description, location, address)
     } catch {
       return null
@@ -74,26 +75,13 @@ export async function discoverDlnaDevices() {
  * @param {Response} response
  * @returns {Promise<string | null>} null when the response is too large
  */
-async function readLimitedText(response) {
-  if (Number(response.headers.get('content-length')) > MAX_RESPONSE_BYTES) {
-    await response.body?.cancel()
-    return null
+async function readDeviceResponse(response) {
+  try {
+    return await readLimitedText(response, MAX_RESPONSE_BYTES)
+  } catch (error) {
+    if (error instanceof ResponseTooLargeError) return null
+    throw error
   }
-  if (!response.body) return ''
-  const reader = response.body.getReader()
-  const chunks = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > MAX_RESPONSE_BYTES) {
-      await reader.cancel()
-      return null
-    }
-    chunks.push(value)
-  }
-  return Buffer.concat(chunks).toString('utf8')
 }
 
 export async function sendAvTransport(device, action, fields) {
@@ -110,7 +98,7 @@ export async function sendAvTransport(device, action, fields) {
   })
   if (!response.ok) throw new Error(`${action} failed with HTTP ${response.status}`)
   if (action === 'GetPositionInfo') {
-    const text = await readLimitedText(response)
+    const text = await readDeviceResponse(response)
     if (text === null) throw new Error('DLNA response is too large')
     return text
   }

@@ -360,7 +360,8 @@ async function resolveChannelInfo(channelId, backendOptions) {
  */
 async function resolvePlatformChannelInfo(key, { platform, id }) {
   try {
-    // Lists look up the avatars of their items' channels without loading every platform's module first
+    // The platform registry, with every platform's scraper, loads on the first lookup, so the lists
+    // that look up their items' channels don't load it before they need it
     const { getPlatform } = await import('../../platforms/index')
     const channel = await getPlatform(platform).getChannel(getPlatformFetch(platform), id)
 

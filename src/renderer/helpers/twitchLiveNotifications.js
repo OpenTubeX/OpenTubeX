@@ -1,18 +1,12 @@
-import { LocalNotifications } from '@capacitor/local-notifications'
-
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { getPlatformFetch } from './platformFetch'
-import {
-  deliverAndroidNotification,
-  onPeriodicBackgroundTask,
-  setPeriodicBackgroundTask
-} from './androidBackgroundSync.js'
+import { onPeriodicBackgroundTask, setPeriodicBackgroundTask } from './androidBackgroundSync.js'
 import { isAppHidden } from './appVisibility'
-import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
-import { notificationThumbnailsAllowed, showInAppNotification } from './notificationHistory'
-import { getNotificationQuietHours, isNotificationQuietTime } from './notificationQuietHours'
+import { deliverMobileFeedNotification } from './mobileFeedNotifications'
+import { notificationThumbnailsAllowed } from './notificationHistory'
+import { getNotificationQuietHours } from './notificationQuietHours'
 import { applyPlatformLiveStreams, getFollowedChannels, supportsPlatformFollows } from './platformFeed'
 import {
   fetchTwitchChannels,
@@ -78,47 +72,12 @@ async function announceStream(configuration, stream) {
     body: stream.title,
     ...(stream.thumbnail && notificationThumbnailsAllowed() ? { thumbnail: stream.thumbnail } : {})
   }
-  if (store.getters.getNotificationMode === 'off') return
-  if (isAndroid) {
-    // Android shows it like an upload, or leaves it to the visible app, which
-    // adds it to the history.
-    await deliverAndroidNotification({
-      feedType: 'twitch',
-      id: getTwitchNotificationId(channel.login, stream.id),
-      live: true,
-      ...notification,
-      silent: isNotificationQuietTime,
-      history: store.getters.getNotificationMode === 'both'
-    })
-    return
-  }
-  // Checked first, as the system suspends hidden apps, also during the check,
-  // so the app may be visible again once it returns
-  const granted = (await LocalNotifications.checkPermissions()).display === 'granted'
-  if (store.getters.getNotificationMode === 'both') {
-    const [entry] = capacitorNotificationHistory.add([{ ...notification, ...target }])
-    // Read on another device already
-    if (!entry || entry.read) return
-    if (!isAppHidden()) {
-      showInAppNotification(entry)
-      return
-    }
-  }
-  if (!granted) return
-  // After the checks, during which quiet time can begin
-  const silent = isNotificationQuietTime()
-  await LocalNotifications.schedule({
-    notifications: [{
-      id: getTwitchLocalNotificationId(stream.id),
-      title: notification.title,
-      body: notification.body,
-      // Shown right away, so it needs no exact alarm, which the system would ask the user to allow
-      isExactNotification: false,
-      // iOS plays no sound for notifications that name none, and during quiet
-      // hours adds them to the list without lighting up the screen
-      ...(silent ? { interruptionLevel: /** @type {const} */ ('passive') } : {}),
-      extra: { twitchLiveTarget: target }
-    }]
+  await deliverMobileFeedNotification({
+    content: notification,
+    target,
+    android: { feedType: 'twitch', id: getTwitchNotificationId(channel.login, stream.id), live: true },
+    ios: { id: getTwitchLocalNotificationId(stream.id), extra: { twitchLiveTarget: target } },
+    isWanted: () => store.getters.getNotificationMode !== 'off'
   })
 }
 
@@ -207,7 +166,8 @@ export function startTwitchLiveNotifications() {
       } while (checkAgain)
     })().finally(() => { running = null })
     await running
-    if (!stopped) timer = setTimeout(check, LIVE_CHECK_INTERVAL_MS)
+    // Turning notifications on again checks right away, see the watcher below
+    if (!stopped && getLiveConfiguration().enabled) timer = setTimeout(check, LIVE_CHECK_INTERVAL_MS)
   }
   // The checks pause while the app is hidden, and catch up when it returns
   const checkWhenVisible = () => {
@@ -220,6 +180,8 @@ export function startTwitchLiveNotifications() {
       window.ftElectron.configureTwitchLiveNotifications(configuration)
         .catch(error => console.error('Failed to configure the Twitch live checks', error))
     } else if (!configuration.enabled) {
+      clearTimeout(timer)
+      timer = null
       // Turning notifications on again starts from the streams that are live then
       knownStreamsGeneration++
       localStorage.removeItem(KNOWN_STREAMS_STORAGE_KEY)
