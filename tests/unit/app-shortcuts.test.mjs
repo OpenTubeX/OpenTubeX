@@ -190,6 +190,17 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   ;(await enable(Promise.resolve()))()
   assert.deepEqual(youtubeLinks.slice(openedBeforeCallback), ['https://youtu.be/789'])
   assert.deepEqual(oidcCallbacks, ['opentubex://oidc?token=a.b.c', 'opentubex://oidc?token=d.e.f'])
+
+  // A launch link that cannot open, such as a widget download whose lookup
+  // fails, is reported and does not hold up startup.
+  startupLaunchUrl = 'opentubex://open/download/7'
+  newerStartupTap = null
+  const linkErrors = []
+  context.console = { error: (...args) => linkErrors.push(args) }
+  context.playDownloadFromHomeWidget = async () => { throw new Error('Could not list downloads') }
+  ;(await enable(Promise.resolve()))()
+  assert.equal(linkErrors.length, 1)
+  assert.equal(linkErrors[0][1].message, 'Could not list downloads')
 })
 
 test('a feed refresh request runs once, after the page has loaded', () => {

@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, watch } from 'vue'
+import { nextTick, onBeforeUnmount, watch } from 'vue'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import { Capacitor } from '@capacitor/core'
@@ -86,10 +86,17 @@ export function useCapacitorIntegrations({
       import('../helpers/downloadPlayback')
     ])
     return playDownloadedFile(id, null, {
-      refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
+      // A download that cannot be looked up is reported like a missing one.
+      refreshDownloads: () => refreshDownloadRecords(ytDlp, store).catch(error => {
+        console.error('Failed to read the downloads', error)
+        return []
+      }),
       playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
       navigate: ({ state, ...route }) => openInternalPath({ ...route, title: state?.tabTitle }),
-      fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
+      // A widget link that launched the app would otherwise show it behind the startup splash.
+      fileNotFound: () => whenStartupSplashHidden(() => {
+        showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
+      }),
     })
   }
 
@@ -191,7 +198,7 @@ export function useCapacitorIntegrations({
         // the launch URL nor get replaced.
         if (!isSyncServerOidcCallbackUrl(url) && !isSyncServerOidcCallbackUrl(launchUrl)) launchUrl = null
         retainedLaunchUrl = null
-        openUrl(url)
+        openUrl(url).catch(error => console.error('Failed to open an app link', error))
       })
     })
 
@@ -305,7 +312,8 @@ export function useCapacitorIntegrations({
       setAndroidAppVisible(appState.isActive)
     }
     retainedLaunchUrl = null
-    if (launchUrl) await openUrl(launchUrl)
+    // Startup waits for the launch link, so a link that cannot open must not keep the app from showing.
+    if (launchUrl) await openUrl(launchUrl).catch(error => console.error('Failed to open the launch link', error))
 
     return () => {
       disposed = true
@@ -348,9 +356,9 @@ export function useCapacitorIntegrations({
     Promise.all([
       import('../tabs/capacitorTabPreviews'),
       import('../tabs/capacitorTabAvatars')
-    ]).then(([{ initializeCapacitorTabPreviews }, { initializeCapacitorTabAvatars }]) => {
+    ]).then(([{ initializeAppTabPreviews }, { initializeCapacitorTabAvatars }]) => {
       if (disposed) return
-      removeCapacitorTabPreviews = initializeCapacitorTabPreviews(store, computed(() => pageSwipe.value || organizerSwipeActive.value || organizerPrewarming.value), tabsReady, tabId => navigation.isTabLoading(tabId))
+      removeCapacitorTabPreviews = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation)
       removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady)
     }).catch(error => console.error('Failed to initialize mobile tab previews', error))
     initializeHapticFeedback(store)
