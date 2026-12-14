@@ -1,4 +1,5 @@
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
+import { parseDownloadTimestamp } from '../../ytDlpArguments.js'
 import { isYouTubeMediaUrl } from './externalMediaUrlChecks.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
 import { withTabTitle } from './tabTitles.js'
@@ -26,7 +27,8 @@ export function isRssEpisodeDownload(download) {
  */
 export function isSectionDownload(download) {
   const { startTime, endTime } = download?.retryPayload ?? {}
-  return (typeof startTime === 'string' && startTime !== '') || (typeof endTime === 'string' && endTime !== '')
+  // Like the download, which ignores times it can't read
+  return parseDownloadTimestamp(startTime) !== null || parseDownloadTimestamp(endTime) !== null
 }
 
 /** Platform and status gates shared by download actions; files are checked separately. */

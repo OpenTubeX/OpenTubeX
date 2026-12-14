@@ -807,6 +807,13 @@ test.describe('downloaded podcast episode', () => {
       const removed = await recordRemovals(app)
       await loadFeedOffline(page)
       const media = await playFromDownloads(page)
+      // The history writes the page starts, which persist only later
+      await page.evaluate(() => {
+        window.historyWrites = []
+        window.$store.subscribeAction(({ type }) => {
+          if (['updateHistory', 'updateWatchProgress', 'updatePlaybackWatchProgress'].includes(type)) window.historyWrites.push(type)
+        })
+      })
       await media.evaluate(element => element.play())
       await media.evaluate(element => { element.currentTime = element.duration - 0.2 })
       await expect.poll(() => media.evaluate(element => element.ended)).toBe(true)
@@ -814,6 +821,7 @@ test.describe('downloaded podcast episode', () => {
       // The page left the episode, which the cleanup would now remove
       await expect.poll(() => page.evaluate(name => navigator.locks.query()
         .then(locks => locks.held.some(lock => lock.name === name)), `opentubex-episode:${EPISODE_URL}`)).toBe(false)
+      expect(await page.evaluate(() => window.historyWrites)).toEqual([])
       expect(await page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched ?? false, EPISODE_URL)).toBe(false)
       expect(await pendingRemovals(page)).toEqual([])
       expect(await removed()).toEqual([])

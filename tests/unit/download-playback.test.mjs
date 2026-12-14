@@ -118,6 +118,9 @@ test('finds the download that plays external media offline', () => {
   // The newest download of the whole episode that can play, not of its first seconds
   assert.equal(findExternalMediaDownload(downloads, episodeUrl)?.download.id, 2)
   assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '7' })?.download.id, 7)
+  // A time the download ignored, as it isn't one, saved the whole episode
+  const ignoredTime = { 8: episode(8, { retryPayload: { ...episode(8).retryPayload, startTime: '5' } }) }
+  assert.equal(findExternalMediaDownload(ignoredTime, episodeUrl)?.download.id, 8)
   // The route's download, also of media that isn't an RSS episode
   assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '1', filePath: '/downloads/1.mp3' })?.download.id, 1)
   assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1', { downloadId: '6' })?.download.id, 6)
