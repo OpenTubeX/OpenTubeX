@@ -171,7 +171,7 @@ test('offers external downloads under their address, which plays them on their m
   })
   assert.deepEqual(commands.map(command => command.label), ['External video'])
   // Not as the YouTube video with the extractor's ID
-  assert.ok(commands[0].aliases.includes('https://vimeo.com/123456'))
+  assert.ok(commands[0].aliases.some(alias => alias === 'https://vimeo.com/123456'))
   commands[0].run()
   assert.equal(playedDownloads[0].file.path, '/downloads/external.mp4')
 })
