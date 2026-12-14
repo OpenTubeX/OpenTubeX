@@ -42,7 +42,7 @@ import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectSco
 import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
 import { useSubscriptionFeedStatus } from '../../composables/useSubscriptionFeedStatus'
 import { afterPageGestures } from '../../helpers/pageGestures'
-import { refreshSubscriptionFeed } from '../../helpers/subscriptionFeedRefresh'
+import { refreshSubscriptionFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 
 const { t } = useI18n()
@@ -230,7 +230,7 @@ async function loadPostsForSubscriptionsFromRemote(automatic = false) {
 
   let refreshedPosts = null
   try {
-    refreshedPosts = await refreshSubscriptionFeed('posts', {
+    refreshedPosts = await refreshSubscriptionFeedTogether('posts', {
       t,
       automatic
     })

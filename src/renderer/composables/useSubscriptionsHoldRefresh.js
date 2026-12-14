@@ -1,10 +1,9 @@
 import i18n from '../i18n/index'
 import store from '../store/index'
-import { refreshSubscriptionFeed } from '../helpers/subscriptionFeedRefresh'
 import { refreshRssFeeds, rssFeedsRefreshing } from '../helpers/rssFeeds'
 import { getFollowedChannels, platformFeedRefreshing, refreshPlatformFeed } from '../helpers/platformFeed'
 import { SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../helpers/subscriptionTabs'
-import { refreshFeedTogether } from '../helpers/feedsRefreshedTogether'
+import { refreshFeedTogether, refreshSubscriptionFeedTogether } from '../helpers/feedsRefreshedTogether'
 import { useRefreshAllSubscriptionFeeds } from './useRefreshAllSubscriptionFeeds'
 import { useVisibleSubscriptionTabs } from './useVisibleSubscriptionTabs'
 
@@ -41,7 +40,7 @@ export function useSubscriptionsHoldRefresh() {
       !store.getters.getSubscriptionFeedRefreshInProgress &&
       store.getters.getActiveProfile.subscriptions.length > 0
     ) {
-      refreshSubscriptionFeed(TAB_FEEDS[tab], { t: i18n.global.t }).catch(logRefreshError)
+      refreshSubscriptionFeedTogether(TAB_FEEDS[tab], { t: i18n.global.t }).catch(logRefreshError)
     }
   }
 

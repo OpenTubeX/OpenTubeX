@@ -315,6 +315,48 @@ test.describe('subscription refresh with many tabs', () => {
   })
 })
 
+test.describe('with RSS feeds refreshed together with the videos', () => {
+  const RSS_URL = 'https://rss.example.test/feed.xml'
+
+  test.use({
+    seed: {
+      settings: {
+        ...commonSettings,
+        enableRssFeeds: true,
+        followedRssFeeds: [{ url: RSS_URL, title: 'Example feed' }],
+        subscriptionFeedsRefreshedTogether: ['videos', 'feeds']
+      },
+      profiles: [profileWith(1)],
+      subscriptionCache: [cachedChannel(0)]
+    }
+  })
+
+  test('canceling on the RSS tab also stops the refresh of the videos it started', async ({ page }) => {
+    await routeFeeds(page, () => 60_000)
+    await page.route(RSS_URL, route => route.fulfill({
+      contentType: 'application/rss+xml',
+      body: `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Example feed</title>
+  <item><title>Example item</title><link>https://rss.example.test/item</link><guid>item</guid></item>
+</channel></rss>`
+    }))
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-rss-feeds-tab]').click()
+    await expect(page.locator('#subscriptionsPanel').getByText('Example item')).toBeVisible()
+
+    await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+    // The RSS feed refreshes at once, while the videos still load
+    const videosRefreshing = page.locator('[data-subscription-feed-tab="videos"] .tabLoadingIndicator')
+    await expect(videosRefreshing).toBeVisible()
+    await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toHaveCount(0)
+    const cancelRefresh = page.getByRole('button', { name: 'Cancel refresh', exact: true })
+    await cancelRefresh.click()
+    await expect(videosRefreshing).toHaveCount(0)
+    await expect(cancelRefresh).toHaveCount(0)
+    expect(await page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(false)
+  })
+})
+
 test.describe('subscription feed refresh controls', () => {
   const cachedShort = {
     videoId: 'cached-short',
