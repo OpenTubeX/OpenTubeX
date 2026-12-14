@@ -23,7 +23,7 @@ const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/re
     syncsOnlyBeforeAndroidNotifications: false,
   },
   [sourceUrl('src/renderer/helpers/commentReplyNotifications.js')]: { checkCommentRepliesInBackground: () => checkReplies() },
-  [sourceUrl('src/renderer/helpers/platformFeed.js')]: { checkTwitchLiveInBackground: async () => calls.push('twitch') },
+  [sourceUrl('src/renderer/helpers/twitchLiveNotifications.js')]: { checkTwitchLiveInBackground: async () => calls.push('twitch') },
   [sourceUrl('src/renderer/helpers/androidStorage.js')]: { handleRestoredAndroidAppData: async () => calls.push('restore check') },
   [sourceUrl('src/renderer/helpers/androidNotificationSuppressions.js')]: {
     suppressWatchedAndroidNotifications: async () => calls.push('suppress watched'),

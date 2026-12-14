@@ -173,8 +173,9 @@ async function mockFeeds(page) {
     return route.abort()
   })
   await page.route('https://gql.twitch.tv/gql', route => {
-    state.twitchLogins.push(route.request().postDataJSON().variables.login)
-    return route.fulfill({ json: { data: { user: { profileImageURL: TWITCH_AVATAR } } } })
+    const { login } = route.request().postDataJSON().variables
+    state.twitchLogins.push(login)
+    return route.fulfill({ json: { data: { user: { id: '1001', login, displayName: 'Streamer', profileImageURL: TWITCH_AVATAR } } } })
   })
   return state
 }

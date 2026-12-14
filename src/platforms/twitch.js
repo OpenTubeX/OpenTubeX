@@ -1,16 +1,17 @@
 // @ts-check
 import {
   fetchTwitchChannels,
-  getTwitchChannelUrl,
   parseChannel,
-  parseTwitchChannelLogin,
   parseTwitchClip,
   parseTwitchUser,
   parseTwitchVideo,
-  requestTwitch,
+  STREAM_FIELDS,
   VIDEO_DETAIL_FIELDS
 } from '../twitchFollows.js'
+import { twitchGqlData } from '../twitchGql.js'
+import { getTwitchChannelUrl, parseTwitchChannelLogin, TWITCH_CATEGORY_PATTERN, TWITCH_ID_PATTERN } from '../twitchUrls.js'
 import { emptyPage, httpsUrl } from './normalize.js'
+import { getPlatformMetadata } from './routes.js'
 
 /**
  * @typedef {import('./types.js').Platform} Platform
@@ -29,11 +30,9 @@ const PAGE_SIZE = 20
 // Twitch requires a browser integrity token for later pages of videos and
 // clips, so channel pages load as many as one request allows
 const CHANNEL_PAGE_SIZE = 100
-const ID_PATTERN = /^\d{1,20}$/
 /** Clip and video pages name their channel, but aren't its pages */
 const CONTENT_PAGE_PATTERN = /^https?:\/\/[^/?#]+\/[^/?#]+\/(?:clip|v|video)(?:[/?#]|$)/i
 const CURSOR_PATTERN = /^[\w|:=+/.-]{1,300}$/
-const CATEGORY_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
 // Later pages of streams and categories need a browser integrity token too,
 // so these lists are as long as one request allows
 const CATEGORY_ITEMS = 100
@@ -42,7 +41,6 @@ const LIST_ATTEMPTS = 2
 const BROWSE_CATEGORIES = 100
 const BROWSE_STREAMS = 30
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300) bannerImageURL description followers { totalCount }'
-const STREAM_FIELDS = 'stream { id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } }'
 const VIDEO_FIELDS = `id title publishedAt createdAt lengthSeconds viewCount previewThumbnailURL(width: 640, height: 360) game { displayName } ${VIDEO_DETAIL_FIELDS}`
 const CLIP_FIELDS = 'slug title createdAt durationSeconds viewCount thumbnailURL(width: 480, height: 272) game { displayName }'
 const CATEGORY_FIELDS = 'slug displayName viewersCount boxArtURL(width: 285, height: 380)'
@@ -126,7 +124,7 @@ function withAuthorAvatar(items, { avatar }) {
  * @returns {PlatformCategory | null}
  */
 function toPlatformCategory(game) {
-  if (typeof game?.slug !== 'string' || !CATEGORY_PATTERN.test(game.slug)) return null
+  if (typeof game?.slug !== 'string' || !TWITCH_CATEGORY_PATTERN.test(game.slug)) return null
   const name = typeof game.displayName === 'string' && game.displayName.trim() ? game.displayName.trim() : game.slug
   const viewerCount = game.viewersCount
   return {
@@ -268,7 +266,7 @@ function streamItem(node) {
  * @returns {{ id: string } | { login: string } | null}
  */
 function userVariables(id) {
-  if (!id.startsWith('@') && ID_PATTERN.test(id)) return { id }
+  if (!id.startsWith('@') && TWITCH_ID_PATTERN.test(id)) return { id }
   const login = parseTwitchChannelLogin(id)
   return login ? { login } : null
 }
@@ -301,7 +299,7 @@ function tabFields(tab) {
  */
 async function requestUserWithTab(fetch, variables, tab, signal) {
   const field = tab === 'clips' ? 'clips' : 'videos'
-  const request = async () => (await requestTwitch(fetch, userQuery(tabFields(tab)), variables, signal)).user
+  const request = async () => (await twitchGqlData({ fetcher: fetch, query: userQuery(tabFields(tab)), variables, signal })).user
   const hasList = user => !user || Array.isArray(user[field]?.edges)
   let user = await request()
   /** @type {unknown} */
@@ -337,23 +335,20 @@ function tabPage(user, tab) {
 
 /** @type {Platform} */
 const twitch = {
-  id: 'twitch',
-  name: 'Twitch',
-  channelTabs: ['videos', 'clips'],
+  ...getPlatformMetadata('twitch'),
   searchTypes: ['videos', 'channels', 'categories'],
-  liveStreams: true,
 
   parseChannelUrl(url) {
     // Names alone are logins too, but here only addresses identify the platform
     const login = /^https?:\/\//i.test(url) && !CONTENT_PAGE_PATTERN.test(url) ? parseTwitchChannelLogin(url) : null
     // All-digit logins exist, and an @ keeps them apart from user IDs
-    return login && ID_PATTERN.test(login) ? `@${login}` : login
+    return login && TWITCH_ID_PATTERN.test(login) ? `@${login}` : login
   },
 
   async getChannel(fetch, id, signal) {
     const variables = userVariables(id)
     if (!variables) return null
-    const data = await requestTwitch(fetch, userQuery(''), variables, signal)
+    const data = await twitchGqlData({ fetcher: fetch, query: userQuery(''), variables, signal })
     return toPlatformChannel(data.user)
   },
 
@@ -367,7 +362,7 @@ const twitch = {
   },
 
   async getChannelPage(fetch, channel, tab, continuation, signal) {
-    if (!ID_PATTERN.test(channel.id) || continuation !== null) return emptyPage()
+    if (!TWITCH_ID_PATTERN.test(channel.id) || continuation !== null) return emptyPage()
     return (await requestUserWithTab(fetch, { id: channel.id }, tab, signal)).page
   },
 
@@ -401,9 +396,12 @@ const twitch = {
       channels: { index: 'CHANNEL', section: 'channels', fields: CHANNEL_FIELDS },
       categories: { index: 'GAME', section: 'games', fields: CATEGORY_FIELDS }
     }[type] ?? { index: 'VOD', section: 'videos', fields: `${VIDEO_FIELDS} owner { id login displayName profileImageURL(width: 70) }` }
-    const data = await requestTwitch(fetch,
-      `query($query: String!, $cursor: String) { searchFor(userQuery: $query, platform: "web", target: { index: ${index}, cursor: $cursor, limit: ${PAGE_SIZE} }) { ${section} { cursor items { ${fields} } } } }`,
-      { query: query.trim(), cursor: continuation }, signal)
+    const data = await twitchGqlData({
+      fetcher: fetch,
+      query: `query($query: String!, $cursor: String) { searchFor(userQuery: $query, platform: "web", target: { index: ${index}, cursor: $cursor, limit: ${PAGE_SIZE} }) { ${section} { cursor items { ${fields} } } } }`,
+      variables: { query: query.trim(), cursor: continuation },
+      signal
+    })
     const found = data.searchFor?.[section]
     // Twitch sends an empty list when nothing matches, and none when the field failed
     if (!Array.isArray(found?.items)) throw new Error('Twitch returned no search results')
@@ -432,13 +430,16 @@ const twitch = {
 
   async getCategory(fetch, id, tab, filters = {}, signal) {
     if (!Object.hasOwn(CATEGORY_TABS, tab)) throw new Error(`Twitch categories have no ${tab} tab`)
-    if (!CATEGORY_PATTERN.test(id)) return null
+    if (!TWITCH_CATEGORY_PATTERN.test(id)) return null
     const list = categoryList(tab, filters)
     // Failed requests throw, for the page's Retry button
     for (let attempt = 1; ; attempt++) {
-      const data = await requestTwitch(fetch,
-        `query($slug: String!, ${list.declarations}) { game(slug: $slug) { ${CATEGORY_PAGE_FIELDS} ${list.query} } }`,
-        { slug: id, ...list.variables }, signal)
+      const data = await twitchGqlData({
+        fetcher: fetch,
+        query: `query($slug: String!, ${list.declarations}) { game(slug: $slug) { ${CATEGORY_PAGE_FIELDS} ${list.query} } }`,
+        variables: { slug: id, ...list.variables },
+        signal
+      })
       const category = toCategoryPage(data.game)
       if (!category) return null
       const edges = data.game[list.field]?.edges
@@ -451,18 +452,24 @@ const twitch = {
   async searchStreamTags(fetch, query, signal) {
     const userQuery = query.trim()
     if (!userQuery || userQuery.length > MAX_TAG_LENGTH) return []
-    const data = await requestTwitch(fetch,
-      `query($query: String!) { searchFreeformTags(userQuery: $query, first: ${TAG_SUGGESTIONS}) { edges { node { tagName } } } }`,
-      { query: userQuery }, signal)
+    const data = await twitchGqlData({
+      fetcher: fetch,
+      query: `query($query: String!) { searchFreeformTags(userQuery: $query, first: ${TAG_SUGGESTIONS}) { edges { node { tagName } } } }`,
+      variables: { query: userQuery },
+      signal
+    })
     const edges = data.searchFreeformTags?.edges
     if (!Array.isArray(edges)) throw new Error('Twitch returned no tags')
     return edges.flatMap(edge => typeof edge?.node?.tagName === 'string' && edge.node.tagName ? [edge.node.tagName] : [])
   },
 
   async getTopCategories(fetch, signal) {
-    const data = await requestTwitch(fetch,
-      `query { games(first: ${BROWSE_CATEGORIES}) { edges { node { ${CATEGORY_FIELDS} } } } }`,
-      {}, signal)
+    const data = await twitchGqlData({
+      fetcher: fetch,
+      query: `query { games(first: ${BROWSE_CATEGORIES}) { edges { node { ${CATEGORY_FIELDS} } } } }`,
+      variables: {},
+      signal
+    })
     // A list fails on its own and leaves its field null, which must not look
     // like an empty list that a retry can't load again
     if (!Array.isArray(data.games?.edges)) throw new Error('Twitch returned no categories')
@@ -470,9 +477,12 @@ const twitch = {
   },
 
   async getLiveStreams(fetch, filters = {}, signal) {
-    const data = await requestTwitch(fetch,
-      `query($options: StreamOptions) { streams(first: ${BROWSE_STREAMS}, options: $options) { edges { node { ${STREAM_NODE_FIELDS} } } } }`,
-      { options: streamOptions(filters) }, signal)
+    const data = await twitchGqlData({
+      fetcher: fetch,
+      query: `query($options: StreamOptions) { streams(first: ${BROWSE_STREAMS}, options: $options) { edges { node { ${STREAM_NODE_FIELDS} } } } }`,
+      variables: { options: streamOptions(filters) },
+      signal
+    })
     if (!Array.isArray(data.streams?.edges)) throw new Error('Twitch returned no streams')
     return streamItems(data.streams)
   },

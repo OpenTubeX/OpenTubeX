@@ -424,15 +424,15 @@ import {
   CHANNEL_PREFERENCE_TYPES,
   fetchChannelInfo,
   getCachedChannelInfo,
-  getPlatformChannelPreferenceKey,
   parseChannelPreferences,
   parsePlatformChannelPreferenceKey,
   removeChannelPreference,
   saveChannelPreference,
   updateChannelPreferences
 } from '../../../helpers/channel-preferences'
+import { getPlatformChannelPreferenceKey } from '../../../helpers/platformChannelPreferenceKey'
 import { findFollowedChannel, getFollowedChannels, supportsPlatformFollows } from '../../../helpers/platformFeed'
-import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../../platforms/index'
+import { getPlatformChannelRoute, getPlatformName, PLATFORM_ICONS } from '../../../../platforms/routes'
 import { readFileWithPicker, showToast } from '../../../helpers/utils'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 import { resolveChannelId } from '../../../helpers/channels'
@@ -567,7 +567,7 @@ function getChannelRoute(channelId, platformChannel) {
 function getPlatformLabel(platformChannel) {
   if (!platformChannel) return null
   const { platform } = platformChannel
-  return { name: getPlatform(platform)?.name ?? platform, icon: PLATFORM_ICONS[platform] ?? ['fas', 'globe'] }
+  return { name: getPlatformName(platform) ?? platform, icon: PLATFORM_ICONS[platform] ?? ['fas', 'globe'] }
 }
 
 /**

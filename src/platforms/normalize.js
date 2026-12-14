@@ -114,3 +114,13 @@ export function removeAll(value, pattern) {
   }
   return content
 }
+
+/**
+ * Sorts items newest first, in place, the undated ones last.
+ * @template {{ published: number | null }} T
+ * @param {T[]} items
+ * @returns {T[]}
+ */
+export function sortNewestFirst(items) {
+  return items.sort((a, b) => (b.published ?? -Infinity) - (a.published ?? -Infinity))
+}

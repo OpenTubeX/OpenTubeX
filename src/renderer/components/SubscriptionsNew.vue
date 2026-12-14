@@ -228,7 +228,7 @@ import {
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded
 } from '../helpers/platformFeed'
-import { sortNewestFirst } from '../../twitchFollows'
+import { sortNewestFirst } from '../../platforms/normalize'
 import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/routes'
 
 defineOptions({ inheritAttrs: false })

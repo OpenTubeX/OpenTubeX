@@ -1,6 +1,6 @@
 // @ts-check
 
-import { appFetch } from './rssHub.js'
+import { appFetch, appFetchAllowingHttp } from './appFetch.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
 
 const SEARCH_URL = 'https://itunes.apple.com/search'
@@ -166,7 +166,8 @@ async function readLimitedText(response, limit) {
 export async function fetchPodcastChapters(url, signal) {
   const chaptersUrl = webUrl(url)
   if (!chaptersUrl) throw new Error('Not a web address')
-  const response = await appFetch(chaptersUrl, {
+  // Feeds can list their chapters on plain HTTP, like the feeds themselves
+  const response = await appFetchAllowingHttp(chaptersUrl, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     // The mobile apps' native client reads the whole response before the

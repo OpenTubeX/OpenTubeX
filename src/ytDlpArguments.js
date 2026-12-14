@@ -1,5 +1,6 @@
 /** Build the same yt-dlp options for desktop, Android, and iOS. */
 import { peerTubeYtDlpUrl } from './platforms/peertube.js'
+import { findPlatformByHost } from './platforms/routes.js'
 import { isYtDlpMediaUrl } from './ytDlpMediaUrl.js'
 import { isVideoId } from './sharedUtils.js'
 
@@ -44,11 +45,14 @@ export function parseYtDlpPrintedField(field) {
 export function ytDlpMediaInput(url) {
   return peerTubeYtDlpUrl(url) ?? url
 }
+/**
+ * Has yt-dlp impersonate a browser for the media of platforms that only
+ * serve browsers, see `ytDlpImpersonate`.
+ * @param {string} url
+ */
 export function playbackImpersonationArguments(url) {
-  const hostname = new URL(url).hostname.toLowerCase()
-  return hostname === 'rumble.com' || hostname.endsWith('.rumble.com')
-    ? ['--impersonate', 'chrome']
-    : []
+  const browser = findPlatformByHost(new URL(url).hostname.toLowerCase())?.ytDlpImpersonate
+  return browser ? ['--impersonate', browser] : []
 }
 /**
  * yt-dlp's default clients for signed-in sessions return no HLS manifest for

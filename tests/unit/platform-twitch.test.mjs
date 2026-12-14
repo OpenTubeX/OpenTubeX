@@ -222,12 +222,9 @@ test('loads the most watched categories and filtered live streams, and fails whe
   await assert.rejects(twitch.getLiveStreams(refused.fetcher))
 })
 
-test('lightweight platform metadata in routes.js stays in sync with full PLATFORMS', async () => {
+test('the platform modules come in the order of the metadata that routes.js has without them', async () => {
   const { PLATFORMS } = await import('../../src/platforms/index.js')
   const { getLoadedPlatform, PLATFORM_METADATA } = await import('../../src/platforms/routes.js')
-  assert.deepEqual(
-    PLATFORM_METADATA.map(p => ({ id: p.id, name: p.name, liveStreams: p.liveStreams, channelTabs: [...p.channelTabs] })),
-    PLATFORMS.map(p => ({ id: p.id, name: p.name, liveStreams: p.liveStreams, channelTabs: [...p.channelTabs] }))
-  )
+  assert.deepEqual(PLATFORMS.map(p => p.id), PLATFORM_METADATA.map(p => p.id))
   assert.equal(getLoadedPlatform('twitch'), twitch)
 })

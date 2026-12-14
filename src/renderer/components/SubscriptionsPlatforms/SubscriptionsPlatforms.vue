@@ -102,7 +102,7 @@ import {
   refreshPlatformFeedIfNeeded
 } from '../../helpers/platformFeed'
 import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../../helpers/utils'
-import { getPlatformChannelKey } from '../../../platforms/index'
+import { getPlatformChannelKey } from '../../../platforms/routes'
 
 const props = defineProps({
   /**

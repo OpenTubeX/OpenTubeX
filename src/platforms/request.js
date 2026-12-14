@@ -60,3 +60,38 @@ export async function readPlatformResponse(response, platform, { as = 'json', nu
 export async function platformRequest(fetch, url, { platform, init, signal, as, nullOn404 }) {
   return readPlatformResponse(await platformFetch(fetch, url, init, signal), platform, { as, nullOn404 })
 }
+
+/**
+ * Reads the text of a response, up to a size. Responses that declare or turn
+ * out to be larger are cancelled.
+ * @param {Response} response
+ * @param {number} maxBytes
+ * @returns {Promise<string>}
+ * @throws once the response is larger
+ */
+export async function readLimitedText(response, maxBytes) {
+  if (Number(response.headers.get('content-length')) > maxBytes) {
+    await response.body?.cancel()
+    throw new Error('The response is too large')
+  }
+  if (response.body === null) return ''
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  let bytes = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > maxBytes) {
+        await reader.cancel()
+        throw new Error('The response is too large')
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+    return text + decoder.decode()
+  } finally {
+    reader.releaseLock()
+  }
+}

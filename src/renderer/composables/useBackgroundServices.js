@@ -104,7 +104,7 @@ export function useBackgroundServices({ store, dataReady, t }) {
     }
     if (stopTwitchLiveNotifications === null) {
       stopTwitchLiveNotifications = () => {}
-      import('../helpers/platformFeed')
+      import('../helpers/twitchLiveNotifications')
         .then(({ startTwitchLiveNotifications }) => {
           if (!disposed) stopTwitchLiveNotifications = startTwitchLiveNotifications()
         })

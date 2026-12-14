@@ -2,6 +2,7 @@
 import { loadChannelWithPage } from './channelWithPage.js'
 import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
 import { platformRequest } from './request.js'
+import { getPlatformMetadata, PLATFORM_METADATA } from './routes.js'
 
 /**
  * PeerTube instances and SepiaSearch, the search index across them. Channels
@@ -43,7 +44,7 @@ const HOST_PATTERN = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+(?=[a-z\d-]*[a-z]
 /** Names that only resolve in the local network */
 const LOCAL_SUFFIXES = ['localhost', 'local', 'internal', 'home.arpa']
 /** Sites that aren't PeerTube but also have `/c/` pages */
-const OTHER_PLATFORM_HOSTS = new Set(['youtube.com', 'youtu.be', 'twitch.tv', 'rumble.com', 'odysee.com', 'soundcloud.com', 'dailymotion.com', 'media.ccc.de'])
+const OTHER_PLATFORM_HOSTS = new Set(['youtube.com', 'youtu.be', ...PLATFORM_METADATA.flatMap(platform => platform.domains ?? [])])
 
 /** @type {Partial<Record<PlatformSearchType, string>>} */
 const SEARCH_ENDPOINTS = { videos: 'videos', channels: 'video-channels', playlists: 'video-playlists' }
@@ -544,11 +545,9 @@ async function getPlaylist(fetch, id, continuation, signal) {
 
 /** @type {Platform} */
 const peertube = {
-  id: PLATFORM,
-  name: 'PeerTube',
-  channelTabs: ['videos', 'playlists'],
+  ...getPlatformMetadata(PLATFORM),
   searchTypes: ['videos', 'channels', 'playlists'],
-  liveStreams: true,
+  searchOptions: getters => ({ server: getters.getPeerTubeSearchServer }),
   parseChannelUrl,
   getChannel,
   getChannelPage,

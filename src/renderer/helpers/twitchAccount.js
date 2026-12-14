@@ -2,7 +2,7 @@ import store from '../store/index'
 import i18n from '../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 import { getSettingsNotificationTarget, recordNotification, removeOverNotifications } from './notificationHistory'
-import { appFetch } from './rssHub'
+import { appFetch } from './appFetch'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import {
   fetchTwitchAccountUser,
@@ -11,9 +11,9 @@ import {
   requestTwitchSignInCode,
   revokeTwitchToken,
   TwitchSignInError,
-  TwitchUnauthorizedError,
   validateTwitchToken
 } from '../../twitchAccount.js'
+import { TwitchUnauthorizedError } from '../../twitchGql.js'
 import { fetchTwitchChannelEmotes } from '../../twitchChannelEmotes.js'
 import { sleep } from '../../sharedUtils.js'
 

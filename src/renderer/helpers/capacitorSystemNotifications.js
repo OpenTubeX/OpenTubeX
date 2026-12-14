@@ -2,7 +2,8 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { REMINDER_EARLY_MS, parseNotificationKey } from '../../notificationHistory.js'
 import { isAndroidBackgroundRenderer, suppressAndroidNotifications } from './androidBackgroundSync.js'
 import { cancelAndroidUploadNotifications } from './androidSubscriptionRefresh.js'
-import { getTwitchNotificationId, parseTwitchChannelLogin } from '../../twitchFollows.js'
+import { getTwitchNotificationId } from '../../twitchFollows.js'
+import { parseTwitchChannelLogin } from '../../twitchUrls.js'
 
 const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post: 'posts' }
 

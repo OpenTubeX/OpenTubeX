@@ -12,7 +12,7 @@ import { suppressWatchedAndroidNotifications } from '../helpers/androidNotificat
 import { handleRestoredAndroidAppData } from '../helpers/androidStorage.js'
 import { checkCommentRepliesInBackground } from '../helpers/commentReplyNotifications.js'
 import { loadCustomThemes } from '../helpers/customTheme.js'
-import { checkTwitchLiveInBackground } from '../helpers/platformFeed.js'
+import { checkTwitchLiveInBackground } from '../helpers/twitchLiveNotifications.js'
 import { isSyncReasonEnabled } from '../helpers/sync-server-scheduling.js'
 import { drainShareActions, pendingShareActions } from '../helpers/shareActionQueue.js'
 import { runShareAction, shareActionScope } from '../helpers/shareActions.js'

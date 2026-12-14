@@ -4,7 +4,7 @@ import store from '../store/index'
 
 import { fetchChannelInfo } from '../helpers/channel-preferences'
 import { findFollowedChannel } from '../helpers/platformFeed'
-import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
+import { findPlatformMetadata, getPlatformChannelKey } from '../../platforms/routes'
 
 /**
  * Resolves the avatar of the channel of an item from another platform: the
@@ -22,7 +22,7 @@ export function usePlatformChannelAvatar(source, { enabled = () => true, inList 
 
   const channel = computed(() => {
     const { platform, channelId } = source()
-    const found = platform && channelId ? getPlatform(platform) : null
+    const found = platform && channelId ? findPlatformMetadata(platform) : null
     return found ? { platform: found.id, id: channelId, heavy: found.heavyChannels === true } : null
   })
   const known = computed(() => source().avatar ||

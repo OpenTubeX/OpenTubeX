@@ -2,6 +2,7 @@
 import { loadChannelWithPage } from './channelWithPage.js'
 import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
 import { platformFetch } from './request.js'
+import { getPlatformMetadata } from './routes.js'
 
 /**
  * @typedef {import('./types.js').Platform} Platform
@@ -516,11 +517,8 @@ async function getPlaylist(fetcher, id, continuation, signal) {
 
 /** @type {Platform} */
 export default {
-  id: PLATFORM,
-  name: 'SoundCloud',
-  channelTabs: ['tracks', 'playlists'],
+  ...getPlatformMetadata(PLATFORM),
   searchTypes: ['tracks', 'channels', 'playlists'],
-  liveStreams: false,
   parseChannelUrl,
   getChannel,
   getChannelPage,

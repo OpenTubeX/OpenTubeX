@@ -12,19 +12,57 @@ export const PLATFORM_ICONS = Object.freeze({
 })
 
 /**
- * Lightweight metadata for each platform in the usual order, used by startup
- * UI and feed tabs without loading the full platform scraper modules.
- * @type {readonly { id: string, name: string, liveStreams: boolean, channelTabs: readonly string[] }[]}
+ * What the app knows about each platform without loading its scraper module,
+ * in the usual order. Each platform module spreads its entry.
+ * @type {readonly import('./types.js').PlatformMetadata[]}
  */
-export const PLATFORM_METADATA = Object.freeze([
-  { id: 'twitch', name: 'Twitch', liveStreams: true, channelTabs: ['videos', 'clips'] },
-  { id: 'soundcloud', name: 'SoundCloud', liveStreams: false, channelTabs: ['tracks', 'playlists'] },
-  { id: 'odysee', name: 'Odysee', liveStreams: false, channelTabs: ['videos', 'playlists'] },
-  { id: 'rumble', name: 'Rumble', liveStreams: true, channelTabs: ['videos'] },
-  { id: 'dailymotion', name: 'Dailymotion', liveStreams: true, channelTabs: ['videos', 'playlists'] },
-  { id: 'mediaccc', name: 'media.ccc.de', liveStreams: false, channelTabs: ['videos'] },
-  { id: 'peertube', name: 'PeerTube', liveStreams: true, channelTabs: ['videos', 'playlists'] },
-])
+export const PLATFORM_METADATA = Object.freeze(/** @type {import('./types.js').PlatformMetadata[]} */ ([
+  { id: 'twitch', name: 'Twitch', liveStreams: true, channelTabs: ['videos', 'clips'], domains: ['twitch.tv'] },
+  { id: 'soundcloud', name: 'SoundCloud', liveStreams: false, channelTabs: ['tracks', 'playlists'], domains: ['soundcloud.com'] },
+  { id: 'odysee', name: 'Odysee', liveStreams: false, channelTabs: ['videos', 'playlists'], domains: ['odysee.com'] },
+  {
+    id: 'rumble',
+    name: 'Rumble',
+    liveStreams: true,
+    channelTabs: ['videos'],
+    domains: ['rumble.com'],
+    heavyChannels: true,
+    sessionFetch: true,
+    browserCheck: true,
+    ytDlpImpersonate: 'chrome'
+  },
+  { id: 'dailymotion', name: 'Dailymotion', liveStreams: true, channelTabs: ['videos', 'playlists'], domains: ['dailymotion.com'] },
+  { id: 'mediaccc', name: 'media.ccc.de', liveStreams: false, channelTabs: ['videos'], domains: ['media.ccc.de'] },
+  { id: 'peertube', name: 'PeerTube', liveStreams: true, channelTabs: ['videos', 'playlists'], caseInsensitiveIds: true },
+]).map(platform => Object.freeze(platform)))
+
+/**
+ * @param {string} id the ID of a platform in PLATFORM_METADATA
+ * @returns {import('./types.js').PlatformMetadata}
+ */
+export function getPlatformMetadata(id) {
+  const metadata = PLATFORM_METADATA.find(platform => platform.id === id)
+  if (!metadata) throw new Error(`Unknown platform ${id}`)
+  return metadata
+}
+
+/**
+ * @param {unknown} id
+ * @returns {import('./types.js').PlatformMetadata | null}
+ */
+export function findPlatformMetadata(id) {
+  return PLATFORM_METADATA.find(platform => platform.id === id) ?? null
+}
+
+/**
+ * The platform whose domains a host belongs to, such as `www.twitch.tv`.
+ * @param {string} hostname in lowercase
+ * @returns {import('./types.js').PlatformMetadata | null}
+ */
+export function findPlatformByHost(hostname) {
+  return PLATFORM_METADATA.find(platform =>
+    platform.domains?.some(domain => hostname === domain || hostname.endsWith(`.${domain}`))) ?? null
+}
 
 /** @type {Record<string, string>} */
 export const PLATFORM_NAMES = Object.freeze(

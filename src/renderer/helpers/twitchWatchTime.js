@@ -1,5 +1,5 @@
 import store from '../store/index'
-import { appFetch } from './rssHub'
+import { appFetch } from './appFetch'
 import { getTwitchAccount, withTwitchAccount } from './twitchAccount'
 import { claimTwitchChannelPoints, fetchTwitchWatchedBroadcast, sendTwitchMinuteWatched } from '../../twitchAccount.js'
 

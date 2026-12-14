@@ -635,12 +635,10 @@ import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
-import { getTwitchChatTarget } from './twitchChat'
+import { getTwitchChatTarget } from '../../../twitchUrls'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
-import { markFeedItemNotificationsRead, markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
-import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchFollows'
-import { appFetch } from '../../helpers/rssHub'
+import { markFeedItemNotificationsRead } from '../../helpers/notificationHistory'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -655,10 +653,10 @@ import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRe
 import {
   autoSaveChannelPreference,
   CHANNEL_PREFERENCE_TYPES,
-  getPlatformChannelPreferenceKey,
   getSavedChannelPreference,
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
+import { getPlatformChannelPreferenceKey } from '../../helpers/platformChannelPreferenceKey'
 import { formatDate } from '../../helpers/dateFormat'
 import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
@@ -677,10 +675,10 @@ import {
   hasReachedWatchedThreshold,
   isHistoryEntryWatched,
 } from '../../helpers/history'
-import { findPlatformChannel, getPlatformCategoryRoute, getPlatformChannelRoute } from '../../../platforms/index'
+import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
-import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
+import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
@@ -891,11 +889,16 @@ const watchTimeTracker = createWatchTimeTracker(
     }),
   }
 )
-// Incognito tabs leave no trace, also not on Twitch.
-const twitchWatchTime = createTwitchWatchTimeReporter(() => {
-  if (loading.value || isIncognitoTab.value || player.value?.isPaused() !== false) return null
-  return source.value?.twitchLiveLogin ?? null
+const twitchLive = useTwitchLiveInfo({
+  mediaUrl: () => mediaUrl.value,
+  isLive: () => source.value?.isLive === true,
+  isPresented: () => isTabPresented?.value ?? true,
+  // Incognito tabs leave no trace, also not on Twitch.
+  watchedLogin: () => loading.value || isIncognitoTab.value || player.value?.isPaused() !== false
+    ? null
+    : source.value?.twitchLiveLogin ?? null
 })
+const twitchWatchTime = twitchLive.watchTime
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
 watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
@@ -1273,38 +1276,8 @@ const formattedViewCount = computed(() => {
   return t('Global.Counts.View Count', { count: formatViewCount(count, store.getters.getShortenViewCounts) }, count)
 })
 
-/** The Twitch channel that streams the live media */
-const twitchLiveLogin = computed(() => source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null)
-/** @type {import('vue').ShallowRef<{ login: string, title?: string, startedAt?: number, viewerCount?: number, category?: string, categoryId?: string } | null>} */
-const twitchStreamInfo = shallowRef(null)
-const TWITCH_STREAM_INFO_REFRESH_MS = 60_000
-// The title, viewers and category of a Twitch stream change while it runs, and
-// yt-dlp knows only those from when it loaded. Background tabs keep the last.
-watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented], _previous, onCleanup) => {
-  if (login === null) {
-    twitchStreamInfo.value = null
-    return
-  }
-  if (!presented) return
-  const controller = new AbortController()
-  let timer = null
-  const load = async () => {
-    try {
-      const streamInfo = await fetchTwitchStreamInfo(appFetch, login, controller.signal)
-      // Without a stream, the last viewers and category are gone too.
-      if (!controller.signal.aborted) twitchStreamInfo.value = streamInfo ? { login, ...streamInfo } : null
-    } catch (error) {
-      if (!controller.signal.aborted) console.warn('Could not load the viewers and category of the Twitch stream', error)
-    }
-    if (!controller.signal.aborted) timer = setTimeout(load, TWITCH_STREAM_INFO_REFRESH_MS)
-  }
-  load()
-  onCleanup(() => {
-    controller.abort()
-    clearTimeout(timer)
-  })
-}, { immediate: true })
-const liveStreamInfo = computed(() => twitchStreamInfo.value?.login === twitchLiveLogin.value ? twitchStreamInfo.value : null)
+const twitchLiveLogin = twitchLive.login
+const liveStreamInfo = twitchLive.info
 watch(() => liveStreamInfo.value?.title, title => {
   if (!title || !info.value || title === info.value.title) return
   info.value = { ...info.value, title }
@@ -1324,12 +1297,7 @@ const concurrentViewCount = computed(() => {
     (twitchLiveLogin.value !== null && Number.isFinite(info.value?.viewCount) ? info.value.viewCount : null)
 })
 const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(concurrentViewCount.value ?? 0))
-const liveCategory = computed(() => {
-  const name = liveStreamInfo.value?.category
-  if (!name) return null
-  const id = liveStreamInfo.value.categoryId
-  return { name, route: id && isPlatformEnabled('twitch') ? getPlatformCategoryRoute('twitch', id) : null }
-})
+const liveCategory = twitchLive.category
 function parseYtDlpDate(value) {
   if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return ''
   const date = new Date(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)
@@ -1754,8 +1722,7 @@ function markMediaNotificationsRead() {
   // Like on the watch page, a background tab's brief autoplay attempt is not watching.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
   if (isIncognitoTab.value || !source.value) return
-  const login = source.value.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
-  if (login) markTwitchLiveNotificationsRead(login)
+  twitchLive.markNotificationsRead()
   // An RSS item can link to a live stream too
   if (mediaUrl.value) markFeedItemNotificationsRead([mediaUrl.value])
 }

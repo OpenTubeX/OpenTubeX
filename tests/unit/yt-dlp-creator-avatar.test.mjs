@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
-import { TWITCH_CHAT_CLIENT_ID } from '../../src/twitchChatReplayRequest.js'
+import { boundedPlatformFetch, getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
+import { TWITCH_WEB_CLIENT_ID } from '../../src/twitchGql.js'
+
+/** @param {string} login */
+function twitchUserResponse(login) {
+  return Response.json({ data: { user: { id: '1001', login, profileImageURL: 'https://static-cdn.jtvnw.net/profile_image-300x300.png' } } })
+}
 
 test('uses an avatar URL supplied by yt-dlp without another request', async () => {
   const url = await resolveYtDlpCreatorAvatarUrl({
@@ -16,7 +21,7 @@ test('resolves Twitch avatars when the profile page contains only the client she
     webpage_url: 'https://www.twitch.tv/videos/123456789',
     uploader_id: 'example_streamer'
   }, async url => url === 'https://gql.twitch.tv/gql'
-    ? Response.json({ data: { user: { profileImageURL: 'https://static-cdn.jtvnw.net/profile_image-300x300.png' } } })
+    ? twitchUserResponse('example_streamer')
     : new Response('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Twitch</title></head><body><script src="client.js"></script></body></html>', {
         headers: { 'content-type': 'text/html' }
       }))
@@ -33,9 +38,9 @@ test('reads the Twitch broadcaster image from profile metadata', async () => {
     assert.equal(options.method, 'POST')
     assert.equal(options.credentials, 'omit')
     assert.equal(options.redirect, 'manual')
-    assert.equal(options.headers['Client-ID'], TWITCH_CHAT_CLIENT_ID)
+    assert.equal(options.headers['Client-ID'], TWITCH_WEB_CLIENT_ID)
     assert.deepEqual(JSON.parse(options.body).variables, { login: 'creator_1' })
-    return Response.json({ data: { user: { profileImageURL: 'https://static-cdn.jtvnw.net/profile_image-300x300.png' } } })
+    return twitchUserResponse('creator_1')
   })
   assert.equal(url, 'https://static-cdn.jtvnw.net/profile_image-300x300.png')
 })
@@ -56,7 +61,7 @@ for (const webpageUrl of [
     }, async (url, options) => {
       assert.equal(url, 'https://gql.twitch.tv/gql')
       assert.deepEqual(JSON.parse(options.body).variables, { login: 'example_streamer' })
-      return Response.json({ data: { user: { profileImageURL: 'https://static-cdn.jtvnw.net/profile_image-300x300.png' } } })
+      return twitchUserResponse('example_streamer')
     })
     assert.equal(avatar, 'https://static-cdn.jtvnw.net/profile_image-300x300.png')
   })
@@ -138,4 +143,29 @@ test('links Dailymotion media to their owner by xid', () => {
   // yt-dlp falls back to the screen name, which isn't a page
   assert.equal(getCreatorUrl({ ...info, uploader_id: 'Example Owner' }), null)
   assert.equal(getCreatorUrl({ ...info, webpage_url: 'https://example.test/video/x123abc' }), null)
+})
+
+test('looks up avatars only on the platforms\' APIs, without redirects or large responses', async () => {
+  const info = { webpage_url: 'https://www.twitch.tv/example_streamer', uploader_id: 'example_streamer' }
+  const avatarResponse = () => Response.json({ data: { user: { id: '1', login: 'example_streamer', profileImageURL: 'https://static-cdn.jtvnw.net/a.png' } } })
+  // A redirect, which the lookup doesn't follow, fails it
+  assert.equal(await resolveYtDlpCreatorAvatarUrl(info, async () => new Response(null, { status: 302, headers: { Location: 'https://other.example.test/' } })), null)
+  const huge = new ReadableStream({ pull: controller => controller.enqueue(new Uint8Array(600_000)) })
+  assert.equal(await resolveYtDlpCreatorAvatarUrl(info, async () => new Response(huge, { headers: { 'content-type': 'application/json' } })), null)
+  assert.equal(await resolveYtDlpCreatorAvatarUrl(info, async () => avatarResponse()), 'https://static-cdn.jtvnw.net/a.png')
+
+  const requests = []
+  const bounded = boundedPlatformFetch(async (url, options) => { requests.push({ url, options }); return avatarResponse() }, 'gql.twitch.tv')
+  await assert.rejects(bounded('https://other.example.test/gql', {}), /may not request other\.example\.test/)
+  await bounded('https://gql.twitch.tv/gql', { redirect: 'follow', credentials: 'include' })
+  assert.deepEqual(requests.map(({ url, options }) => [url, options.redirect, options.credentials]), [['https://gql.twitch.tv/gql', 'manual', 'omit']])
+})
+
+test('looks up Dailymotion avatars on its API', async () => {
+  const avatar = await resolveYtDlpCreatorAvatarUrl({ webpage_url: 'https://www.dailymotion.com/video/x123abc', uploader_id: 'x1owner' }, async url => {
+    assert.equal(new URL(url).host, 'api.dailymotion.com')
+    assert.equal(new URL(url).pathname, '/user/x1owner')
+    return Response.json({ id: 'x1owner', username: 'owner', avatar_360_url: 'https://s1.dmcdn.net/avatar.jpg' })
+  })
+  assert.equal(avatar, 'https://s1.dmcdn.net/avatar.jpg')
 })

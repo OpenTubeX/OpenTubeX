@@ -2,6 +2,7 @@
 import { loadChannelWithPage } from './channelWithPage.js'
 import { count, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
+import { getPlatformMetadata } from './routes.js'
 
 /**
  * Dailymotion, through its public REST API. Users are the channels,
@@ -285,11 +286,8 @@ async function getChannel(fetch, id, signal) {
 
 /** @type {Platform} */
 const dailymotion = {
-  id: PLATFORM,
-  name: 'Dailymotion',
-  channelTabs: ['videos', 'playlists'],
+  ...getPlatformMetadata(PLATFORM),
   searchTypes: ['videos', 'channels'],
-  liveStreams: true,
   parseChannelUrl,
   getChannel,
 

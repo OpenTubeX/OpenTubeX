@@ -110,7 +110,7 @@ export function parseTwitchChannelEmotes(data) {
  * @param {string | null} accessToken null when signed out
  * @param {AbortSignal} [signal]
  * @returns {Promise<TwitchChannelEmotes>}
- * @throws {import('./twitchAccount.js').TwitchUnauthorizedError} once the sign-in ended
+ * @throws {import('./twitchGql.js').TwitchUnauthorizedError} once the sign-in ended
  */
 export async function fetchTwitchChannelEmotes(fetcher, channelId, accessToken, signal) {
   if (!/^\d{1,20}$/.test(channelId)) throw new Error('Invalid Twitch channel ID')

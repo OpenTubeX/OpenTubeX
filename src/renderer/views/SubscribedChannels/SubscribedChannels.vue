@@ -309,7 +309,7 @@ import {
   platformFeedCacheLoaded
 } from '../../helpers/platformFeed'
 import { enabledPlatforms } from '../../helpers/enabledPlatforms'
-import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
+import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
 import {
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS as SORT_BY_OPTIONS,
   sortSubscribedChannels
@@ -737,7 +737,7 @@ const emptyMessage = computed(() => {
 })
 
 /** Whether the user uses only some of the other platforms, which texts listing them all would name */
-const usesSomePlatforms = computed(() => enabledPlatforms.value.length < PLATFORMS.length)
+const usesSomePlatforms = computed(() => enabledPlatforms.value.length < PLATFORM_METADATA.length)
 
 /**
  * The names of the platforms the user uses, like "Twitch and SoundCloud"

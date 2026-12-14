@@ -10,7 +10,7 @@ const bridge = { calls: 0, fetch: () => new Promise(() => {}) }
 globalThis.__platformFetchBridge = bridge
 const stubs = {
   [sourceUrl('src/renderer/helpers/ytDlp.js')]: 'export const fetchMobileRumblePage = url => { globalThis.__platformFetchBridge.calls++; return globalThis.__platformFetchBridge.fetch(url) }',
-  [sourceUrl('src/renderer/helpers/rssHub.js')]: 'export const appFetch = () => { throw new Error("Unexpected request") }'
+  [sourceUrl('src/renderer/helpers/appFetch.js')]: 'export const appFetch = () => { throw new Error("Unexpected request") }'
 }
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -22,7 +22,8 @@ registerHooks({
       : resolved
   }
 })
-const { getPlatformFetch } = await import(sourceUrl('src/renderer/helpers/platformFetch.js'))
+const { canPassBrowserCheck, getPlatformFetch } = await import(sourceUrl('src/renderer/helpers/platformFetch.js'))
+const { PlatformBrowserCheckError } = await import(sourceUrl('src/platforms/browserCheck.js'))
 
 test('stops waiting for a mobile Rumble page once its request aborts', async (t) => {
   const env = process.env
@@ -55,4 +56,15 @@ test('stops waiting for a mobile Rumble page once its request aborts', async (t)
   const check = await fetch(url)
   assert.equal(check.status, 403)
   assert.equal(check.headers.get('cf-mitigated'), 'challenge')
+})
+
+test('only platforms that load pages in a session offer to pass their browser checks', (t) => {
+  const env = process.env
+  process.env = { ...env, IS_CAPACITOR: 'true', IS_NATIVE: 'true' }
+  t.after(() => { process.env = env })
+  assert.notEqual(getPlatformFetch('rumble'), getPlatformFetch('twitch'))
+  assert.equal(canPassBrowserCheck(new PlatformBrowserCheckError('rumble', 'https://rumble.com/c/Example')), true)
+  // Feeds and other platforms have no browser to pass them in
+  assert.equal(canPassBrowserCheck(new PlatformBrowserCheckError('rss', 'https://example.test/feed.xml')), false)
+  assert.equal(canPassBrowserCheck(new PlatformBrowserCheckError('twitch', 'https://www.twitch.tv/')), false)
 })

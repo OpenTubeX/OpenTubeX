@@ -10,11 +10,11 @@ import { generateAudioTrackField } from '../api/local'
 import { waitForYtDlpFormatAvailability } from './ytDlpFormatAvailability'
 import { getEarliestYtDlpFormatExpiry, getExternalYtDlpPlaybackInfoExpiry, YtDlpPlaybackSourceCache } from './ytDlpPlaybackCache'
 import { capacitorHttpFetch } from '../api/capacitor-http'
-import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodDetails, fetchTwitchVodManifestUrl, getTwitchVodId } from '../../../twitchSubOnlyVod'
+import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodDetails, fetchTwitchVodManifestUrl } from '../../../twitchSubOnlyVod'
 import { fetchTwitchAdFreeLivePlaylist } from '../../../twitchLiveAds'
-import { parseTwitchChannelLogin } from '../../../twitchFollows'
+import { parseTwitchChannelLogin, parseTwitchVodId } from '../../../twitchUrls'
 import { getTwitchAccessToken } from '../twitchAccount'
-import { appFetch } from '../rssHub'
+import { appFetch } from '../appFetch'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from './hlsManifest'
 
@@ -588,7 +588,7 @@ function withTwitchStreamTitle(info) {
  */
 export async function getExternalYtDlpPlaybackSource(url, useAuthentication = false, cache = null) {
   const twitchLogin = parseTwitchChannelLogin(url)
-  const twitchVodId = getTwitchVodId(url)
+  const twitchVodId = parseTwitchVodId(url)
   // Requested alongside yt-dlp, whose live playlist only covers the last few seconds
   const liveVodRequest = twitchLogin === null ? null : getTwitchLiveVod(twitchLogin)
   // iOS cannot play yt-dlp's playlists, which other platforms keep when every session has ads

@@ -12,7 +12,7 @@ import { isLiteBuild } from './ytDlpCapabilities.js'
 import { isSignedInToYouTube } from './youtube-account-state.js'
 import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../constants/tabBarPosition.js'
 import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sync.js'
-import { PLATFORMS } from '../../platforms/index.js'
+import { PLATFORM_METADATA } from '../../platforms/routes.js'
 import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
@@ -318,7 +318,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   if (sectionType === 'subscription' && group === 'Platforms') {
     if (!(usingElectron || isCapacitor) || isLiteBuild) return false
     const disabledPlatforms = normalizeDisabledPlatforms(store.getters.getDisabledPlatforms)
-    if (PLATFORMS.every(platform => disabledPlatforms.includes(platform.id))) return false
+    if (PLATFORM_METADATA.every(platform => disabledPlatforms.includes(platform.id))) return false
     if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
     if (item === 'Notify When Live') return !disabledPlatforms.includes('twitch') && store.getters.getNotificationMode !== 'off'
     if (item === 'PeerTube Search Server') return !disabledPlatforms.includes('peertube')

@@ -454,8 +454,8 @@ import { share } from '../../platform/share'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
-import { getPlatform, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
-import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
+import { findPlatformMetadata, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/routes'
+import { isPlatformEnabled } from '../../helpers/platformEnabled'
 import { withTabTitle } from '../../helpers/tabTitles'
 
 const props = defineProps({
@@ -623,7 +623,7 @@ const to = computed(() => ({
   }
 }))
 // Items from other platforms link to the page of their channel
-const platform = computed(() => getPlatform(props.data.platform))
+const platform = computed(() => findPlatformMetadata(props.data.platform))
 const platformIcon = computed(() => platform.value ? PLATFORM_ICONS[platform.value.id] : null)
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
 const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel(props.data))

@@ -1,18 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getReplyMentionLength, getTwitchChatTarget, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatRemoval, parseTwitchChatUser, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage, parseTwitchUserNotice } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatRemoval, parseTwitchChatUser, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage, parseTwitchUserNotice } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { parseTwitchCheermotes, splitTwitchMessageText } from '../../src/renderer/views/ExternalMedia/twitchMessageParts.js'
-import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
 import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
-
-test('detects only Twitch live channels and VODs', () => {
-  assert.deepEqual(getTwitchChatTarget('https://www.twitch.tv/Example_1', true), { type: 'live', id: 'example_1' })
-  assert.deepEqual(getTwitchChatTarget('https://www.twitch.tv/xqc', true), { type: 'live', id: 'xqc' })
-  assert.deepEqual(getTwitchChatTarget('https://www.twitch.tv/videos/12345', false), { type: 'replay', id: '12345' })
-  assert.equal(getTwitchChatTarget('https://www.twitch.tv/Example_1', false), null)
-  assert.equal(getTwitchChatTarget('https://twitch.tv.evil.test/Example_1', true), null)
-  assert.equal(getTwitchChatTarget('https://www.twitch.tv/Example_1/clip/Foo', true), null)
-})
 
 test('parses tagged IRC chat without interpreting message text as markup', () => {
   const message = parseTwitchIrcMessage('@badge-info=subscriber/14;badges=moderator/1,subscriber/12,final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1;display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
@@ -204,19 +194,6 @@ test('loads badge images only from Twitch', () => {
     { setID: 'subscriber', version: '0', title: 'Subscriber', imageURL: null }
   ])
   assert.deepEqual([...badges], [['moderator/1', { title: 'Moderator', src: `${image}/1`, srcset: `${image}/2 2x, ${image}/3 4x` }]])
-})
-
-test('limits replay responses even when their content length is missing', async () => {
-  const oversized = new Response(new ReadableStream({
-    start(controller) {
-      controller.enqueue(new Uint8Array(600_000))
-      controller.enqueue(new Uint8Array(600_000))
-      controller.close()
-    }
-  }))
-  await assert.rejects(readTwitchReplayResponse(oversized), /too large/)
-  const valid = new Response(JSON.stringify([{ data: { video: null } }]))
-  assert.deepEqual(await readTwitchReplayResponse(valid), { data: { video: null } })
 })
 
 test('parses /me messages, whose emotes count from their text, and how viewers made their messages stand out', () => {

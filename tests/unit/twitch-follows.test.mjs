@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseTwitchChannelLogin } from '../../src/twitchFollows.js'
+import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget } from '../../src/twitchFollows.js'
 
 function user(overrides = {}) {
   return {
@@ -15,19 +15,6 @@ function user(overrides = {}) {
     ...overrides
   }
 }
-
-test('reads channel logins from names and channel addresses only', () => {
-  assert.equal(parseTwitchChannelLogin(' @Streamer_1 '), 'streamer_1')
-  assert.equal(parseTwitchChannelLogin('twitch.tv/Streamer'), 'streamer')
-  assert.equal(parseTwitchChannelLogin('https://www.twitch.tv/streamer/videos?filter=archives'), 'streamer')
-  assert.equal(parseTwitchChannelLogin('https://m.twitch.tv/streamer'), 'streamer')
-  assert.equal(parseTwitchChannelLogin('https://www.twitch.tv/videos/12345'), null)
-  assert.equal(parseTwitchChannelLogin('https://www.twitch.tv/directory'), null)
-  assert.equal(parseTwitchChannelLogin('https://twitch.tv.example.test/streamer'), null)
-  assert.equal(parseTwitchChannelLogin('https://user:pass@www.twitch.tv/streamer'), null)
-  assert.equal(parseTwitchChannelLogin('twitch.tv:8443/streamer'), null)
-  assert.equal(parseTwitchChannelLogin('not a channel'), null)
-})
 
 test('lists live streams, videos and clips without the archive of the running stream', async () => {
   const requests = []

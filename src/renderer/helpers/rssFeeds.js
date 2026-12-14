@@ -5,17 +5,17 @@ import i18n from '../i18n/index'
 import { startProgressBarOperation } from './progressBar'
 import { shouldShowProgressStartToast } from './progressPresentation'
 import { showToastOnAllTabs } from './utils'
-import { appFetch } from './rssHub'
+import { appFetch, appFetchAllowingHttp } from './appFetch'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
-import { resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
 import { compareFeedItems, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
+import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 const FETCH_TIMEOUT_MS = 15_000
@@ -49,7 +49,7 @@ export { normalizeHttpUrl, parseRssFeed }
  */
 const RSSHUB_CREATOR_ROUTES = [
   {
-    pattern: /^\/twitch\/(?:video|live|schedule)\/([a-zA-Z0-9_]+)(?:\/|$)/,
+    pattern: /^\/twitch\/(?:video|live|schedule)\/([a-zA-Z0-9_]{1,25})(?:\/|$)/,
     creator: ([, login]) => ({ webpage_url: `https://www.twitch.tv/${login.toLowerCase()}`, channel: login.toLowerCase() })
   }
 ]
@@ -70,30 +70,18 @@ export function getRssHubCreator(feedUrl) {
   return null
 }
 
-/** The site only lets browsers through after a check, such as a Cloudflare challenge */
-export class RssFeedBrowserCheckError extends Error {}
-
-/**
- * @param {Response} response
- */
-async function isBrowserCheck(response) {
-  if (response.headers.get('cf-mitigated') === 'challenge') return true
-  if (!response.headers.get('content-type')?.includes('text/html')) return false
-  return /challenges\.cloudflare\.com|_cf_chl_opt|<title>Just a moment\.\.\.<\/title>/i.test(await response.text())
-}
-
 /**
  * @param {string} url
  * @param {AbortSignal} [signal]
  */
 export async function fetchRssFeed(url, signal) {
-  const response = await appFetch(url, {
+  const response = await appFetchAllowingHttp(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: withRequestTimeout(signal, FETCH_TIMEOUT_MS)
   })
   if (!response.ok) {
-    if (await isBrowserCheck(response)) throw new RssFeedBrowserCheckError(`Feed requires a browser check (HTTP ${response.status})`)
+    if (await isBrowserCheckResponse(response)) throw new PlatformBrowserCheckError('rss', url)
     throw new Error(`Feed returned HTTP ${response.status}`)
   }
   return parseRssFeed(await response.text(), url, response.url || url)
@@ -624,7 +612,8 @@ export async function getRssEpisodeDownloadFields(externalUrl) {
  */
 export async function resolveRssFeedAvatar(feedUrl, { image, isRssHub }) {
   const creator = isRssHub ? getRssHubCreator(feedUrl) : null
-  const avatar = creator ? await resolveYtDlpCreatorAvatarUrl(creator, appFetch) : null
+  // The lookup loads the modules of the platforms it asks
+  const avatar = creator ? await (await import('../../main/ytDlpCreatorAvatar')).resolveYtDlpCreatorAvatarUrl(creator, appFetch) : null
   return avatar ?? image
 }
 

@@ -4,13 +4,12 @@ import { rm } from 'node:fs/promises'
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 import { fetchTwitchChannels, getTwitchLiveNotificationTarget, takeNewTwitchStreams } from '../twitchFollows.js'
+import { isTwitchLogin, TWITCH_ID_PATTERN } from '../twitchUrls.js'
 import { isWithinQuietHours } from '../newUploadNotifications.js'
 
 const CHECK_INTERVAL_MS = 3 * 60_000
 /** Windows configure the checks one after another when they open */
 const CONFIGURE_DELAY_MS = 1000
-const ID_PATTERN = /^\d{1,20}$/
-const LOGIN_PATTERN = /^[a-z0-9_]{1,25}$/
 const MAX_CHANNELS = 2000
 
 /**
@@ -30,9 +29,8 @@ const MAX_CHANNELS = 2000
 export function normalizeTwitchLiveConfiguration(value) {
   const channels = Array.isArray(value?.channels)
     ? value.channels.slice(0, MAX_CHANNELS).flatMap(channel => (
-        typeof channel?.id === 'string' && ID_PATTERN.test(channel.id) &&
-        typeof channel.login === 'string' && LOGIN_PATTERN.test(channel.login)
-          ? [{ id: channel.id, login: channel.login, name: typeof channel.name === 'string' && channel.name ? channel.name.slice(0, 100) : channel.login }]
+        typeof channel?.id === 'string' && TWITCH_ID_PATTERN.test(channel.id) && isTwitchLogin(channel.login)
+          ? [{ id: channel.id, login: channel.login.toLowerCase(), name: typeof channel.name === 'string' && channel.name ? channel.name.slice(0, 100) : channel.login }]
           : []
       ))
     : []

@@ -3,21 +3,6 @@ import { getTwitchReplayBadges, parseTwitchBadgesTag } from './twitchBadges.js'
 import { postGql } from '../../../twitchAccount.js'
 import { parseChannel } from '../../../twitchFollows.js'
 
-export function getTwitchChatTarget(value, isLive) {
-  try {
-    const url = new URL(value)
-    if (!['twitch.tv', 'www.twitch.tv', 'm.twitch.tv'].includes(url.hostname.toLowerCase())) return null
-    const parts = url.pathname.split('/').filter(Boolean)
-    if (parts[0] === 'videos' && /^\d+$/.test(parts[1]) && parts.length === 2) {
-      return { type: 'replay', id: parts[1] }
-    }
-    if (isLive && parts.length === 1 && /^[a-z\d_]{3,25}$/i.test(parts[0])) {
-      return { type: 'live', id: parts[0].toLowerCase() }
-    }
-  } catch { /* A non-Twitch URL has no chat. */ }
-  return null
-}
-
 /**
  * Twitch's answers to the signed-in user's messages: USERSTATE confirms one
  * with its ID, and NOTICE explains one it refused, or a failed sign-in.

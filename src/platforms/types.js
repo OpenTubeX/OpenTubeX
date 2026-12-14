@@ -103,10 +103,32 @@
  * @typedef {{
  *   id: string,
  *   name: string,
- *   channelTabs: PlatformChannelTab[],
- *   searchTypes: PlatformSearchType[],
  *   liveStreams: boolean,
+ *   channelTabs: readonly PlatformChannelTab[],
+ *   domains?: readonly string[],
  *   heavyChannels?: true,
+ *   sessionFetch?: true,
+ *   browserCheck?: true,
+ *   ytDlpImpersonate?: string,
+ *   caseInsensitiveIds?: true
+ * }} PlatformMetadata What `routes.js` knows about a platform without its module.
+ * - `liveStreams` tells whether its channels stream live.
+ * - `domains` are the domains of its site, with their subdomains.
+ * - `heavyChannels` marks platforms whose channels load as whole web pages,
+ *   which lists don't load just for the avatars of their items' channels.
+ * - `sessionFetch` loads its pages outside the renderer in the native apps,
+ *   in a session that keeps the cookie of its Cloudflare front, which the
+ *   app's pages can't keep as a third-party cookie, and the stateless native
+ *   HTTP client of the mobile apps doesn't keep either. The main process and
+ *   the mobile helpers only load Rumble's pages that way.
+ * - `browserCheck` tells that users can pass the browser check it asks for,
+ *   a PlatformBrowserCheckError, in a browser of the native apps.
+ * - `ytDlpImpersonate` is the browser that yt-dlp impersonates for its media.
+ * - `caseInsensitiveIds` tells that it finds channels regardless of the case of their IDs.
+ *
+ * @typedef {PlatformMetadata & {
+ *   searchTypes: PlatformSearchType[],
+ *   searchOptions?: (getters: Record<string, any>) => PlatformSearchOptions,
  *   parseChannelUrl: (url: string) => string | null,
  *   getChannel: (fetch: PlatformFetch, id: string, signal?: AbortSignal) => Promise<PlatformChannel | null>,
  *   getChannelPage: (fetch: PlatformFetch, channel: PlatformChannel, tab: PlatformChannelTab, continuation: string | null, signal?: AbortSignal) => Promise<PlatformPage>,
@@ -123,9 +145,7 @@
  *   filterLanguages?: string[],
  *   searchStreamTags?: (fetch: PlatformFetch, query: string, signal?: AbortSignal) => Promise<string[]>
  * }} Platform
- * - `liveStreams` tells whether its channels stream live.
- * - `heavyChannels` marks platforms whose channels load as whole web pages,
- *   which lists don't load just for the avatars of their items' channels.
+ * - `searchOptions` reads the options of its searches from the store's getters.
  * - `parseChannelUrl` returns the ID of the channel a page belongs to, for
  *   pages of the channel itself, not for its videos, or null.
  * - `getChannel` takes an ID from `parseChannelUrl` or from an earlier

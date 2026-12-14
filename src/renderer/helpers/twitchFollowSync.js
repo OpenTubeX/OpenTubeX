@@ -2,12 +2,13 @@ import store from '../store/index'
 import i18n from '../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from './utils'
 import { recordNotification } from './notificationHistory'
-import { appFetch } from './rssHub'
+import { appFetch } from './appFetch'
 import { diffAccountChannels } from './youtube-sync-merge'
-import { getFollowedChannels, refreshPlatformFeed } from './platformFeed'
+import { getFollowedChannels, refreshPlatformFeed, requestCapacitorNotificationPermission } from './platformFeed'
+import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
 import { fetchTwitchFollowedChannels, setTwitchFollow } from '../../twitchAccount.js'
-import { getTwitchChannelUrl } from '../../twitchFollows.js'
+import { getTwitchChannelUrl } from '../../twitchUrls.js'
 
 // Keeps the followed Twitch channels in step with the signed-in Twitch
 // account, like the YouTube account's subscription sync. Changes on Twitch
@@ -61,7 +62,7 @@ function withSyncLock(callback, ifAvailable = false) {
  * so the sync waits until they do again and then catches up since its last run.
  */
 function isTwitchUnused() {
-  return store.getters.getDisabledPlatforms.includes('twitch')
+  return !isPlatformEnabled('twitch')
 }
 
 /** @param {TwitchAccount} account */
@@ -255,4 +256,21 @@ export function startTwitchFollowSync() {
     () => syncWithTwitch({ ifOlderThan: MIN_SYNC_INTERVAL_MS })
   )
   syncWithTwitch({ ifOlderThan: STARTUP_SYNC_INTERVAL_MS })
+}
+
+/**
+ * What the platform feed does for Twitch: it brings in the follows of the
+ * Twitch account before it refreshes, and repeats follows on it.
+ * @type {import('./platformFeed').PlatformFeedHooks}
+ */
+export const twitchPlatformFeedHooks = {
+  beforeRefresh: syncTwitchFollowsBeforeRefresh,
+  onFollow(channel) {
+    mirrorTwitchFollow(channel.id, true, channel.name)
+    // The streams of followed channels are announced
+    if (process.env.IS_CAPACITOR && store.getters.getTwitchLiveNotifications) requestCapacitorNotificationPermission()
+  },
+  onUnfollow(channel) {
+    mirrorTwitchFollow(channel.id, false, channel.name)
+  }
 }

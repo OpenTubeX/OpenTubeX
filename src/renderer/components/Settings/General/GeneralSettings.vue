@@ -432,7 +432,7 @@ import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
 import { enabledPlatforms, setEnabledPlatforms } from '../../../helpers/enabledPlatforms'
 import { getLocalizedShortcut } from '../../../helpers/utils'
-import { PLATFORM_ICONS, PLATFORMS } from '../../../../platforms/index'
+import { PLATFORM_ICONS, PLATFORM_METADATA } from '../../../../platforms/routes'
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
@@ -470,9 +470,9 @@ const sharePlaylists = computed(() => store.getters.getAllPlaylists
   .toSorted((a, b) => a.playlistName.localeCompare(b.playlistName, locale.value)))
 const sharePlaylistId = computed(() => getSharePlaylistId() ?? '')
 
-const PLATFORM_IDS = PLATFORMS.map(platform => platform.id)
-const PLATFORM_NAMES = PLATFORMS.map(platform => platform.name)
-const PLATFORM_ICON_LIST = PLATFORMS.map(platform => PLATFORM_ICONS[platform.id])
+const PLATFORM_IDS = PLATFORM_METADATA.map(platform => platform.id)
+const PLATFORM_NAMES = PLATFORM_METADATA.map(platform => platform.name)
+const PLATFORM_ICON_LIST = PLATFORM_METADATA.map(platform => PLATFORM_ICONS[platform.id])
 const usedPlatforms = computed(() => enabledPlatforms.value.map(platform => platform.id))
 
 const CONFIRMATION_OPTIONS = [

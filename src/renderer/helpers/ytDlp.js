@@ -7,8 +7,7 @@ import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './a
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
-import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
-import { appFetch } from './rssHub'
+import { appFetch } from './appFetch'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
 import { isLiteBuild } from './ytDlpCapabilities'
@@ -282,7 +281,9 @@ const capacitor = {
       const streamRequests = isYouTubeVideo || process.env.IS_IOS || info.streamCookies
         ? null
         : toReusableStreamRequests(getExternalStreamRequests(info))
-      // Like on desktop, creators of other sites get their profile link and avatar
+      // Like on desktop, creators of other sites get their profile link and
+      // avatar, which load the modules of the platforms that look them up
+      const { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = await loadCreatorAvatarLookup()
       const creatorAvatarUrl = isYouTubeVideo ? null : await resolveYtDlpCreatorAvatarUrl(info, appFetch)
       return {
         version: binaries.ytDlp.version,
@@ -374,6 +375,11 @@ export function initializeCapacitorYtDlp() {
   return store.watch(() => JSON.stringify(configuration()), value => {
     native.configure({ configuration: JSON.parse(value) }).catch(error => console.error('Could not configure mobile downloads', error))
   }, { immediate: true })
+}
+
+/** The lookup of creator avatars, which loads the modules of the platforms it asks */
+function loadCreatorAvatarLookup() {
+  return import('../../main/ytDlpCreatorAvatar')
 }
 
 export const ytDlp = process.env.IS_CAPACITOR ? capacitor : window.ftElectron
