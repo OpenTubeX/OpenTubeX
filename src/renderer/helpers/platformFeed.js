@@ -318,6 +318,17 @@ export function getFollowedChannels() {
   return disabled.length === 0 ? followed : followed.filter(channel => !disabled.includes(channel.platform))
 }
 
+const followedChannelKeys = computed(() => new Set(getFollowedChannels().map(getPlatformChannelKey)))
+
+/**
+ * Whether the user follows an item's channel, without scanning the followed
+ * channels for each item of a list.
+ * @param {{ platform: string, channelId?: string }} item
+ */
+export function followsItemChannel(item) {
+  return !!item.channelId && followedChannelKeys.value.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
+}
+
 /**
  * @param {PlatformItem} item
  */

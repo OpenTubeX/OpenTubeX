@@ -202,7 +202,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { Translation as I18nT, useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../../composables/useOwnRoute'
@@ -244,11 +244,15 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
 import { enabledPlatforms, isPlatformEnabled } from '../../helpers/enabledPlatforms'
+import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 
 const { t } = useI18n()
 const route = useRoute()
 const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
+
+// Results of subscribed and followed channels stand out among the others
+provide(subscribedBadgesKey, true)
 
 const SEARCH_PLATFORM_STORAGE_KEY = 'searchPlatform'
 // The last platform searched stays selected for later searches

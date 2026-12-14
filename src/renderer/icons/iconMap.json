@@ -755,6 +755,10 @@
     "ri": "user-follow-line",
     "material": "person-check-outline"
   },
+  "user-check-filled": {
+    "ri": "user-follow-fill",
+    "material": "person-check"
+  },
   "verified": {
     "ri": "checkbox-circle-fill",
     "material": "check-circle-rounded"

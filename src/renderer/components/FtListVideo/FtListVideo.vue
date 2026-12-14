@@ -359,7 +359,10 @@
               v-if="showChannelAvatar"
               :thumbnails="channelThumbnails"
             />
-            <span class="channelNameText">{{ channelName }}</span>
+            <span class="channelNameText"><FtVerifiedBadge
+              :name="channelName"
+              :subscribed="channelSubscribed"
+            /></span>
           </button>
           <component
             :is="disableChannelLinks ? 'span' : 'router-link'"
@@ -379,6 +382,7 @@
               :name="channelName"
               :verified="data.authorVerified"
               :artist="data.authorVerifiedArtist"
+              :subscribed="channelSubscribed"
             /></span>
           </component>
           <bdi
@@ -393,6 +397,7 @@
               :name="channelName"
               :verified="data.authorVerified"
               :artist="data.authorVerifiedArtist"
+              :subscribed="channelSubscribed"
             /></span>
           </bdi>
           <FtInlineMetadata
@@ -628,6 +633,7 @@ import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 import { isCollaborativeVideoAuthor } from '../../helpers/video-collaborators'
 
@@ -982,6 +988,15 @@ const tileKeyboardShortcuts = inject(tileKeyboardShortcutsKey, false)
 const playInBackground = inject(playInBackgroundKey, null)
 // Videos listed on a Watch page would replace the video that the page plays.
 const listedOnWatchPage = inject(watchNavigationKey, null) !== null
+const showSubscribedBadge = inject(subscribedBadgesKey, false)
+// Any subscribed channel of a collaboration marks its byline.
+const channelSubscribed = computed(() => {
+  if (!showSubscribedBadge) return false
+  /** @type {Set<string>} */
+  const subscribedChannelIds = store.getters.getActiveSubscribedChannelIdSet
+  return (channelId.value !== null && subscribedChannelIds.has(channelId.value)) ||
+    channelCollaborators.value.some(channel => subscribedChannelIds.has(channel.id))
+})
 // Full width grid cards form a single column, so moving them goes up and down.
 const verticalMoveControls = computed(() => {
   return effectiveListTypeIsList.value ||

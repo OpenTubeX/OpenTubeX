@@ -69,7 +69,11 @@
             v-if="showChannelAvatar"
             :thumbnail="channelAvatar"
           />
-          <span class="channelNameText">{{ playlist.author || t('Platforms.Anonymous') }}</span>
+          <span class="channelNameText"><FtVerifiedBadge
+            :name="playlist.author || t('Platforms.Anonymous')"
+            :subscribed="channelFollowed"
+            :subscribed-label="t('Subscriptions.Platforms.Following')"
+          /></span>
         </component>
         <FtIcon
           v-if="platform"
@@ -95,15 +99,18 @@
 </template>
 
 <script setup>
-import { computed, useTemplateRef } from 'vue'
+import { computed, inject, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
+import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 
 import store from '../../store/index'
+import { followsItemChannel } from '../../helpers/platformFeed'
+import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { copyToClipboard, openExternalLink, openInternalPath, shareLink } from '../../helpers/utils'
@@ -126,6 +133,8 @@ const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 const titleLineLimit = computed(() => store.getters.getTitleLineLimit)
 const platform = computed(() => getPlatform(props.playlist.platform))
 const route = computed(() => getPlatformPlaylistRoute(props.playlist.platform, props.playlist.id))
+const showSubscribedBadge = inject(subscribedBadgesKey, false)
+const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel(props.playlist))
 const channelRoute = computed(() => props.playlist.channelId
   ? getPlatformChannelRoute(props.playlist.platform, props.playlist.channelId)
   : null)

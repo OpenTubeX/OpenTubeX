@@ -103,6 +103,7 @@
             :name="playlistMetadata.channelName"
             :verified="data.authorVerified"
             :artist="data.authorVerifiedArtist"
+            :subscribed="channelSubscribed"
           /></span>
         </RouterLink>
         <bdi
@@ -117,6 +118,7 @@
             :name="playlistMetadata.channelName"
             :verified="data.authorVerified"
             :artist="data.authorVerifiedArtist"
+            :subscribed="channelSubscribed"
           /></span>
         </bdi>
       </div>
@@ -165,6 +167,7 @@ import { useI18n } from 'vue-i18n'
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
@@ -459,6 +462,10 @@ const playlistMetadata = computed(() => {
     videoCount: props.data.videoCount,
   }
 })
+
+const showSubscribedBadge = inject(subscribedBadgesKey, false)
+const channelSubscribed = computed(() => showSubscribedBadge && !!playlistMetadata.value.channelId &&
+  store.getters.getActiveSubscribedChannelIdSet.has(playlistMetadata.value.channelId))
 
 const titleForDisplay = computed(() => {
   const { title } = playlistMetadata.value
