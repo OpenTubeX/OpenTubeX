@@ -20,6 +20,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        // iOS mirrors the device screen to an external display scene without a
+        // window. A SceneDelegate there would start a second app instance that
+        // nobody can control.
+        guard connectingSceneSession.role == .windowApplication else {
+            return UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        }
         let config = UISceneConfiguration(name: "Default Configuration",
                                           sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
