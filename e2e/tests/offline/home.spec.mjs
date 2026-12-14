@@ -220,6 +220,36 @@ test('shows local activity and keeps Home customization after relaunch', async (
   await expect(newSinceLastVisit.locator('[aria-hidden="true"][data-home-shelf-page]')).toHaveCount(0)
   await expect(newSinceLastVisit.getByText('New Home post', { exact: true })).toBeVisible()
 
+  // Touch swipes page the shelf too, and a swipe that starts on a card does not open it.
+  const touch = await page.context().newCDPSession(page)
+  // Past a quarter of the shelf's width, so the page turns however slowly the touch moves.
+  const swipeShelf = async (direction) => {
+    const viewport = await newSinceLastVisit.locator('.shelfViewport').boundingBox()
+    const cards = newSinceLastVisit.locator('[data-home-shelf-page] a')
+    const box = await (direction < 0 ? cards.last() : cards.first()).boundingBox()
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const distance = direction * viewport.width * 0.4
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    for (let step = 1; step <= 5; step++) {
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ ...point, x: point.x + distance * step / 5 }]
+      })
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  await swipeShelf(-1)
+  await expect(newSinceLastVisit.locator('[data-home-shelf-page]:not([inert])')).toHaveAttribute('data-home-shelf-page', '2')
+  await expect(newSinceLastVisit.locator('[aria-hidden="true"][data-home-shelf-page]')).toHaveCount(0)
+  await expect(newSinceLastVisit.getByRole('status'))
+    .toHaveText(/New since last visit, page 2 of \d+\./)
+  await swipeShelf(1)
+  await expect(newSinceLastVisit.locator('[data-home-shelf-page]:not([inert])')).toHaveAttribute('data-home-shelf-page', '1')
+  await expect(newSinceLastVisit.locator('[aria-hidden="true"][data-home-shelf-page]')).toHaveCount(0)
+  await expect(newSinceLastVisit.getByText('New Home post', { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/#\/home$/)
+  await touch.detach()
+
   await page.getByRole('button', { name: 'Customize Home' }).click()
   const customizer = page.getByRole('region', { name: 'Customize Home' })
   await customizer.getByText('Recent playlists', { exact: true }).click()
@@ -417,6 +447,42 @@ test('shows a queued video without reloading the page', async ({ page }) => {
   await goTo(page, 'home')
 
   await expect(page.locator('[data-home-section="watchQueue"]')).toContainText('Partly watched video')
+})
+
+test('keeps one current shelf page when the queue shrinks during a swipe', async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 900 })
+  const commit = (type, payload) => page.evaluate(([type, payload]) => {
+    document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit(type, payload)
+  }, [type, payload])
+  await commit('addVideosToWatchQueue', {
+    videos: [1, 2, 3].map(number => ({ ...subscriptionVideo(`homequeue0${number}`, `Queued video ${number}`) })),
+    queueItemIds: ['queue-1', 'queue-2', 'queue-3']
+  })
+  await goTo(page, 'home')
+  const shelf = page.locator('[data-home-section="watchQueue"]')
+  const shelfPages = shelf.locator('[data-home-shelf-page]')
+  for (const number of ['2', '3']) {
+    await shelf.getByRole('button', { name: 'Next Watch queue page' }).click()
+    await expect(shelfPages).toHaveCount(1)
+    await expect(shelfPages).toHaveAttribute('data-home-shelf-page', number)
+  }
+
+  // Drag toward page 2, then remove page 3, so page 2 becomes current mid-swipe.
+  const touch = await page.context().newCDPSession(page)
+  const box = await shelfPages.locator('a').first().boundingBox()
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  for (let step = 1; step <= 5; step++) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 20 * step }] })
+  }
+  await expect(shelfPages).toHaveCount(2)
+  await commit('removeVideoFromWatchQueue', 'queue-1')
+  const pageStates = () => shelfPages.evaluateAll(elements => elements.map(element =>
+    `${element.dataset.homeShelfPage} ${element.inert ? 'inert' : 'current'} ${element.style.transform || 'in place'}`))
+  await expect.poll(pageStates).toEqual(['2 current in place'])
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(pageStates).toEqual(['2 current in place'])
+  await touch.detach()
 })
 
 test.describe('fresh installation', () => {
