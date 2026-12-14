@@ -1439,8 +1439,12 @@ function loadCachedPlaylistInformation(cachedPlaylist) {
   playlistItems.value = isUserPlaylist.value
     ? sortPlaylistItemsForDisplay(videos, appliedSortOrder.value)
     : showFirstRemotePlaylistVideos(videos)
-  // Shuffle stays enabled across playlists, so rebuild the order from this one.
-  if (shuffleEnabled.value) shufflePlaylistItems()
+  // Shuffle stays enabled across playlists, so rebuild the order from this one,
+  // or keep the tab's order of a user playlist.
+  if (shuffleEnabled.value) {
+    if (isUserPlaylist.value) shuffleUserPlaylistItems()
+    else shufflePlaylistItems()
+  }
   isLoading.value = false
 
   return continueLoadingPlaylistPages()
