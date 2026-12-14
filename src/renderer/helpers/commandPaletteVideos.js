@@ -1,6 +1,6 @@
 import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, createSharedTextScorer, insertMatch, normalizeCommandText, queryTokens, scoreQuery } from './commandPalette.js'
 import { runCooperatively, runSynchronously } from './cooperativeTask.js'
-import { downloadFileTitle, isDownloadPlaybackSupported, isExternalMediaDownload, isPlayableDownloadFile } from './downloadPlayback.js'
+import { downloadFileTitle, isDownloadPlaybackSupported, isExternalMediaDownload, playsDownloadFile } from './downloadPlayback.js'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { fuzzyTextScore, textCharacterMask } from './textSearch.js'
 
@@ -261,7 +261,7 @@ function * iterateLibraryVideos(context) {
   for (const download of Object.values(downloads)) {
     if (!isDownloadPlaybackSupported(download)) continue
     for (const file of download.files ?? []) {
-      if (!isPlayableDownloadFile(file)) continue
+      if (!playsDownloadFile(download, file)) continue
       // Media of other sites is known by its address, like in the history
       const videoId = isExternalMediaDownload(download)
         ? getExternalMediaHistoryId(download.retryPayload.externalUrl)

@@ -165,7 +165,11 @@ test('offers external downloads under their address, which plays them on their m
         status: 'completed',
         mode: 'video',
         retryPayload: { externalUrl: 'https://vimeo.com/123456' },
-        files: [{ videoId: '123456', title: 'External video', extension: 'mp4', path: '/downloads/external.mp4' }],
+        files: [
+          { videoId: '123456', title: 'External video', extension: 'mp4', path: '/downloads/external.mp4' },
+          // Its media page plays no subtitles
+          { videoId: '123456', title: 'External video', extension: 'vtt', path: '/downloads/external.en.vtt' },
+        ],
       }
     }
   })

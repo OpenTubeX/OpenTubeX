@@ -1,4 +1,4 @@
-import { isDownloadPlaybackSupported, isPlayableDownloadFile } from './downloadPlayback.js'
+import { isDownloadPlaybackSupported, playsDownloadFile } from './downloadPlayback.js'
 import { localDateKey } from './digitalWellbeing.js'
 import { isVideoId } from '../../sharedUtils.js'
 
@@ -72,11 +72,11 @@ export function isYouTubeThumbnailUrl(url) {
  */
 export function createDownloadWidgetItems(downloads, getThumbnailUrl) {
   return downloads
-    .filter(download => isDownloadPlaybackSupported(download) && download.files?.some(isPlayableDownloadFile))
+    .filter(download => isDownloadPlaybackSupported(download) && download.files?.some(file => playsDownloadFile(download, file)))
     .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0) || b.id - a.id)
     .slice(0, HOME_WIDGET_VIDEO_LIMIT)
     .map(download => {
-      const file = download.files.find(isPlayableDownloadFile)
+      const file = download.files.find(file => playsDownloadFile(download, file))
       return {
         id: download.id,
         title: String(download.title || file.title || ''),
