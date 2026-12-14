@@ -353,6 +353,14 @@ test('related settings links each open one setting on desktop', async () => {
       assert.notEqual(findSettingsSearchTarget(index, [label], settingKey), null, `${topic}: ${label}`)
     }
   }
+
+  // Sync names the stored value of an inverted switch, which finds the switch by its setting.
+  const { SYNC_SETTING_LABELS } = await import('../../src/renderer/helpers/sync-setting-labels.js')
+  const syncLabel = getAtPath(locale, SYNC_SETTING_LABELS.alwaysShowNavigationBar)
+  assert.equal(
+    findSettingsSearchTarget(index, [syncLabel], 'alwaysShowNavigationBar')?.match.label,
+    getAtPath(locale, 'Settings.General Settings.Navigation.Hide Navigation Bar On Scroll')
+  )
 })
 
 test('settings search finds settings by the start of words in their descriptions and keywords', () => {

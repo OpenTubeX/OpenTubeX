@@ -589,6 +589,10 @@ export const SETTINGS_SEARCH_SOURCES = {
 // Search labels, by source type, whose control shows a shorter label, mapped to the control's
 // setting key so a result can still highlight it.
 export const SETTINGS_SEARCH_SETTING_KEYS = {
+  // The switch shows the inverse of the setting, which sync names by its stored value.
+  navigation: {
+    'Settings.General Settings.Navigation.Hide Navigation Bar On Scroll': 'alwaysShowNavigationBar'
+  },
   subscription: {
     'Settings.Subscription Settings.Platforms.Auto Refresh Interval': 'platformFeedAutoRefreshInterval',
     'Settings.Subscription Settings.RSS Feeds Auto Refresh Interval': 'rssFeedsAutoRefreshInterval',

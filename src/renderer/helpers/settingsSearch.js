@@ -843,5 +843,12 @@ export function findSettingsSearchTarget(index, labels, settingKey) {
       return { section, match: settingKey ? { ...match, settingKey } : match }
     }
   }
-  return null
+  // A label that names the stored value rather than the control, such as
+  // sync's label for an inverted switch, still finds the control by its setting.
+  const targets = settingKey
+    ? [...index].flatMap(([section, matches]) =>
+        matches.filter(match => match.settingKey === settingKey).map(match => ({ section, match }))
+      )
+    : []
+  return targets.length === 1 ? targets[0] : null
 }

@@ -1617,6 +1617,7 @@ const {
   showTutorial,
   isAnyPromptOpen,
   phoneLayout,
+  capacitorTabletLayout,
   hardwareKeyboardAttached,
   openSettingsSection,
   openSettingsSearchResult,
