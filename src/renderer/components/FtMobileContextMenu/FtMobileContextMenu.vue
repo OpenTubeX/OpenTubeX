@@ -142,7 +142,10 @@
             role="menuitem"
             @click="openMobileContextLink(false)"
           >
-            <FtIcon :icon="['fas', 'link']" />
+            <FtIcon
+              :icon="['fas', 'link']"
+              aria-hidden="true"
+            />
             {{ t('Share.Open Link') }}
           </button>
           <button
@@ -151,7 +154,10 @@
             role="menuitem"
             @click="openMobileContextLink(true)"
           >
-            <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
+            <FtIcon
+              :icon="['fas', 'arrow-up-right-from-square']"
+              aria-hidden="true"
+            />
             {{ t('Context Menu.Open in a New Tab') }}
           </button>
           <button
@@ -160,7 +166,10 @@
             role="menuitem"
             @click="copyMobileContextLink"
           >
-            <FtIcon :icon="['fas', 'copy']" />
+            <FtIcon
+              :icon="['fas', 'copy']"
+              aria-hidden="true"
+            />
             {{ t('Share.Copy Link') }}
           </button>
           <button

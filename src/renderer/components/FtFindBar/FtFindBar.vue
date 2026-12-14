@@ -78,6 +78,7 @@ import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { KeyboardShortcuts } from '../../../constants'
 import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
+import { findTextMatches } from '../../helpers/textSearch'
 import { tabRuntimeRegistry } from '../../tabs/TabRuntimeRegistry'
 
 const { t } = useI18n()
@@ -242,22 +243,12 @@ function highlightFindbarMatches(query) {
       }
     }
   )
-  const normalizedQuery = query.toLocaleLowerCase()
   const ranges = []
 
   while (walker.nextNode()) {
     const node = walker.currentNode
-    const text = node.textContent ?? ''
-    const normalizedText = text.toLocaleLowerCase()
-    let index = normalizedText.indexOf(normalizedQuery)
-
-    while (index !== -1) {
-      ranges.push({
-        node,
-        start: index,
-        end: index + normalizedQuery.length
-      })
-      index = normalizedText.indexOf(normalizedQuery, index + normalizedQuery.length)
+    for (const [start, end] of findTextMatches(node.textContent ?? '', query)) {
+      ranges.push({ node, start, end })
     }
   }
 
