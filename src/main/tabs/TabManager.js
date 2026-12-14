@@ -286,7 +286,8 @@ export class TabManager {
         if (await TabManager.moveTabToWindow(tabId, browserWindow.id)) moved += 1
       }
     }
-    if (moved === 0 && !browserWindow.isDestroyed()) {
+    // A link can open in the window while the tabs move, so it may not be empty
+    if (moved === 0 && !browserWindow.isDestroyed() && (target?.tabs.size ?? 0) === 0) {
       await target?.clearSession()
       // Destroy skips the close handler, so the empty window isn't remembered
       // as a recently closed window.
