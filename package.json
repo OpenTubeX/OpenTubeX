@@ -181,7 +181,7 @@
     "mdast-util-to-hast": "^13.2.2",
     "mdast-util-to-markdown": "^2.2.6",
     "micromark-extension-gfm": "^3.0.0",
-    "node-gyp": "^13.1.0",
+    "node-gyp": "^13.2.0",
     "postcss": "^8.5.33",
     "postcss-html": "^2.0.1",
     "postcss-loader": "8.2.2",
