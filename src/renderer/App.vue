@@ -330,29 +330,22 @@ import '@fontsource-variable/ibm-plex-sans'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/plus-jakarta-sans'
-import { managedToolErrorMessage } from './helpers/managedToolErrors'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
-import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../ytDlpVersion'
-import { hasConfiguredRestrictedPlaybackAuthentication } from './helpers/restricted-playback'
-import { isAppHidden, setAndroidAppActive, setAndroidAppVisible } from './helpers/appVisibility.js'
+import { isAppHidden } from './helpers/appVisibility.js'
 import { initializeShimmerVisibility } from './helpers/shimmerVisibility.js'
-import { createAppShortcuts, getAppShortcutPath } from './helpers/appShortcuts'
-import { getHomeWidgetPage } from './helpers/homeWidgetData'
-import { syncHomeWidgets } from './helpers/homeWidgets'
-import { AppShortcuts } from '@capawesome/capacitor-app-shortcuts'
-import { playbackScreenWake } from './helpers/playbackScreenWake'
-import { App as CapacitorApp } from '@capacitor/app'
-import { Capacitor } from '@capacitor/core'
-import { Browser } from '@capacitor/browser'
-import { computed, defineAsyncComponent, effectScope, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
-import { useScrollClamp } from './composables/useScrollClamp'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { usePhoneLayout } from './composables/usePhoneLayout'
 import { useTitleBarOverlay } from './composables/useTitleBarOverlay'
 import { useAndroidBack } from './composables/useAndroidBack'
 import { useAppTheme } from './composables/useAppTheme'
 import { usePageSwipe } from './composables/usePageSwipe'
+import { useCapacitorIntegrations } from './composables/useCapacitorIntegrations'
+import { useManagedExternalSoftware } from './composables/useManagedExternalSoftware'
+import { useAppUpdates } from './composables/useAppUpdates'
+import { useCommandPalette } from './composables/useCommandPalette'
+import { useBackgroundServices } from './composables/useBackgroundServices'
 import { useI18n } from 'vue-i18n'
-import i18n, { tmWithFallback } from './i18n/index'
+import i18n from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
 
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
@@ -360,26 +353,19 @@ import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
-import { initializeAndroidIncomingShare } from './helpers/androidIncomingShare'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
 import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
-import { isExternalMediaHistoryId } from './helpers/externalMediaHistory'
-import { openExternalMediaInExternalPlayer } from './helpers/externalMediaPlayer'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtMobileContextMenu from './components/FtMobileContextMenu/FtMobileContextMenu.vue'
 import FtFindBar from './components/FtFindBar/FtFindBar.vue'
 import TabSwitcherOverlay from './components/TabBar/TabSwitcherOverlay.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
-import { getLoadedIconData } from './icons/registerMappedIcons.js'
-import { resolveIconifyId } from './icons/resolveIconifyId.js'
 
 import store from './store/index'
-import { isSyncServerOidcCallbackUrl } from './helpers/sync-server-oidc'
 import {
   getAndroidTelevision,
   getAndroidHardwareKeyboardState,
-  isAndroidLauncherReturnInProgress,
   setAndroidIncognitoKeyboard,
   setAndroidPictureInPictureDocumentState,
   whileAndroidGamepadConnected
@@ -392,46 +378,24 @@ import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, 
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
 import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
-import { initializeAndroidBack } from './helpers/androidBack'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
 import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
-import { startProgressBarOperation } from './helpers/progressBar'
-import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from './helpers/platform'
+import { initializePlatformInfo } from './helpers/platform'
 import { revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
 import { mirrorAppState, useRootClass } from './helpers/rootClasses'
 import {
   shouldShowProgressStartToast,
   shouldUseProgressToast,
 } from './helpers/progressPresentation'
-import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from './helpers/releaseUpdates'
-import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInExternalPlayer, openInternalPath, showToast, ToastEventBus } from './helpers/utils'
+import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInternalPath, showToast, ToastEventBus } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
 import { channelUnsubscribeConfirmation, videoLinkDownloadPrompt } from './helpers/contextMenuPrompts'
-import { initializeCapacitorLiveReminderActions } from './helpers/liveReminders'
-import {
-  getSettingsNotificationTarget,
-  recordNotification,
-  removeOverNotifications,
-  setUpdateNotificationHandler,
-  showInAppNotification,
-  supportsNotificationHistory
-} from './helpers/notificationHistory'
-import { getNotificationOpenUrl } from '../notificationHistory'
-import {
-  addAndroidMediaSessionActionListener,
-  setAndroidMediaButtonsIgnored,
-  shouldPauseAndroidPlaybackOnAppStateChange,
-} from './helpers/androidMediaSession'
-import { classifyRequestFailure } from './helpers/api/requestDiagnostics'
-import { requestSubscriptionFeedRefresh } from './helpers/subscriptionFeedRefreshRequest'
 import { getPlatformChannelRoute } from '../platforms/routes'
 import { getLinkTabAvatar, getLinkTabTitle, trackClickedLinks } from './helpers/linkTabDetails'
-import { startAndroidNotificationSuppressions } from './helpers/androidNotificationSuppressions'
 import { translateWindowTitle } from './helpers/strings'
 import { normalizeScrollbarThumbWidth } from './constants/scrollbar'
 import { getAppFontFamily } from './helpers/appFont'
-import { canMarkHistoryEntryAsWatched } from './helpers/history'
 import { setupPhoneViewport } from './helpers/phoneViewport'
 import { createCapacitorUiScale } from './helpers/capacitorUiScale'
 import { usesCapacitorTabletLayout } from './helpers/capacitorLayout'
@@ -443,29 +407,24 @@ import {
   normalizeTabBarPosition
 } from './constants/tabBarPosition'
 import {
-  cacheCompletedTutorialAudience,
   getLastUsedVersion,
-  getTutorialAudience,
+  initializeTutorial,
   markTutorialCompleted,
   setLastUsedVersion,
-  setTutorialAudience,
 } from './helpers/tutorialState'
-import { dismissAutoSyncNotice, shouldShowAutoSyncNotice, showAutoSyncNoticeOnce } from './helpers/sync-auto-sync-notice'
-import { dismissNotice, showNoticeOnce } from './helpers/oneTimeNotice'
+import { shouldShowAutoSyncNotice } from './helpers/sync-auto-sync-notice'
+import { showOutdatedWebViewNotice, showPreviousAutoSyncNotice } from './startup/startupNotices'
+import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
-import { tabMediaCoordinator } from './tabs/TabMediaCoordinator'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
 import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
 import { installFocusClearance } from './helpers/focusClearance'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
-import { initializeCapacitorPullToRefresh } from './helpers/capacitorPullToRefresh'
-import { initializeHapticFeedback } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
-import { supportsYouTubeAccount } from './helpers/youtube-account-state'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { isVideoId } from '../sharedUtils.js'
 
@@ -485,15 +444,12 @@ const TabOrganizer = defineAsyncComponent(() => import('./components/TabOrganize
 const SaferHtmlContent = defineAsyncComponent(() => import('./components/SaferHtmlContent.vue'))
 const DigitalWellbeing = defineAsyncComponent(() => import('./components/DigitalWellbeing/DigitalWellbeing.vue'))
 const FtPrompt = defineAsyncComponent(() => import('./components/FtPrompt/FtPrompt.vue'))
-const loadYtDlp = () => import('./helpers/ytDlp')
 const loadPlatformPageLinks = () => import('./helpers/platformPageLinks')
-let startupTabsReady = Promise.resolve()
 const OPEN_TAB_ORGANIZER_EVENT = 'opentubex:open-tab-organizer'
 const REFRESH_SUBSCRIPTIONS_EVENT = 'opentubex:refresh-subscriptions'
 
 const route = useRoute()
 const router = useRouter()
-const availableRoutePaths = new Set(router.getRoutes().map(candidate => candidate.path))
 const isElectron = process.env.IS_ELECTRON
 if (isElectron) {
   loadTabBar().catch(() => {})
@@ -773,8 +729,6 @@ const hasVisibleGamepadLayer = () => gamepadNavigationModule?.hasVisibleGamepadL
 const deactivateActiveRangeInput = () => gamepadNavigationModule?.deactivateActiveRangeInput() ?? false
 const restorePageFocus = () => gamepadNavigationModule?.restorePageFocus()
 
-const commandPaletteOpen = ref(false)
-const createCommandPaletteRegistryRef = shallowRef(null)
 const hardwareKeyboardAttached = ref(!isCapacitor)
 provide('hardwareKeyboardAttached', hardwareKeyboardAttached)
 const mobileContextMenu = useTemplateRef('mobileContextMenu')
@@ -848,15 +802,7 @@ let removeClickedLinkTracking = null
 let removeVideoPrefetchIntent = null
 let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
-let removeCapacitorIntegrationListeners = null
-let removeAndroidIncomingShare = null
-let removeShareActions = null
-let capacitorPullToRefreshSetup = null
-let removeCapacitorTabPreviews = null
-let removeCapacitorTabAvatars = null
-let removeYtDlpBinaryUpdatedListener = null
 let removeIpBlockRecoveryScriptFinishedListener = null
-let removeAndroidYtDlpSettingsListener = null
 let removeOpenTabOrganizerListener = null
 let removeGamepadNavigation = () => {}
 /** @type {number|null} */
@@ -958,391 +904,7 @@ function cancelIdleStartupWork() {
   idleStartupWorkId = null
 }
 
-// When each managed tool last downloaded or updated fine, kept across restarts.
-const MANAGED_TOOL_UPDATES_KEY = 'managedToolUpdatedAt'
-
-/**
- * Falls back to OpenTubeX-managed external software when the configured system
- * executables are unavailable. Selected managed executables are updated when
- * automatic updates are enabled or the user accepts an available update.
- * @param {('yt-dlp' | 'ffmpeg')[] | null} requestedUpdates
- */
-async function initializeManagedExternalSoftware(requestedUpdates = null) {
-  if (!supportsYtDlp) {
-    return
-  }
-  const { ytDlp } = await loadYtDlp()
-  if (ytDlp.isBundledIosRuntime) {
-    return
-  }
-
-  const recovery = initializeNetworkRecovery()
-  // Native tool downloads do not pass through the renderer fetch wrapper.
-  // Wait before displaying download progress or checking for updates.
-  await recovery.run('managed-tools', async () => {})
-
-  const info = await ytDlp.ytDlpGetInfo()
-  if (info === null) {
-    return
-  }
-
-  /** @type {('yt-dlp' | 'ffmpeg' | 'ffprobe')[]} */
-  const missingBinaries = []
-  /** @type {('yt-dlp' | 'ffmpeg')[]} */
-  const binariesToUpdate = []
-
-  if (!info.ytDlp.available) {
-    missingBinaries.push('yt-dlp')
-  }
-  if (!info.ffmpeg.available) {
-    missingBinaries.push('ffmpeg')
-  }
-  if (!info.ffprobe.available) {
-    missingBinaries.push('ffprobe')
-  }
-
-  const updateMode = store.getters.getExternalSoftwareUpdateMode
-  const automaticUpdates = updateMode === 'automatic'
-  let missingManagedBinaries = missingBinaries
-  if (!automaticUpdates && missingBinaries.length > 0) {
-    const managedInfo = await ytDlp.ytDlpGetInfo({ ytDlpSource: 'managed', ffmpegSource: 'managed' })
-    if (managedInfo !== null) {
-      missingManagedBinaries = missingBinaries.filter(binary => {
-        if (binary === 'yt-dlp') {
-          return !managedInfo.ytDlp.available
-        }
-        return binary === 'ffmpeg' ? !managedInfo.ffmpeg.available : !managedInfo.ffprobe.available
-      })
-    }
-  }
-
-  if (missingManagedBinaries.includes('yt-dlp') ||
-    ((isCapacitor || store.getters.getYtDlpSource === 'managed') &&
-      (automaticUpdates || requestedUpdates?.includes('yt-dlp')))) {
-    binariesToUpdate.push('yt-dlp')
-  }
-  if (missingManagedBinaries.includes('ffmpeg') || missingManagedBinaries.includes('ffprobe') ||
-    (!isCapacitor && store.getters.getYtDlpFfmpegSource === 'managed' &&
-      (automaticUpdates || requestedUpdates?.includes('ffmpeg')))) {
-    binariesToUpdate.push('ffmpeg')
-  }
-
-  // An update replaces an outdated managed yt-dlp below
-  const outdatedYtDlpReported = info.ytDlp.available && !binariesToUpdate.includes('yt-dlp') &&
-    notifyAboutOutdatedYtDlp(info.ytDlp.version, isCapacitor || info.ytDlp.source === 'managed')
-  // The outdated warning already offers its update
-  const notOffered = outdatedYtDlpReported ? ['yt-dlp'] : []
-
-  const settingUpdates = []
-  if (missingBinaries.includes('yt-dlp') && store.getters.getYtDlpSource !== 'managed') {
-    settingUpdates.push(store.dispatch('updateYtDlpSource', 'managed'))
-  }
-  if ((missingBinaries.includes('ffmpeg') || missingBinaries.includes('ffprobe')) &&
-    store.getters.getYtDlpFfmpegSource !== 'managed') {
-    settingUpdates.push(store.dispatch('updateYtDlpFfmpegSource', 'managed'))
-  }
-  await Promise.all(settingUpdates)
-
-  if (binariesToUpdate.length === 0) {
-    if (updateMode === 'ask' && requestedUpdates === null) {
-      await notifyAboutManagedExternalSoftwareUpdates(notOffered)
-    }
-    return
-  }
-
-  await recovery.run('managed-tools', async () => {})
-
-  let downloadStarted = missingManagedBinaries.length > 0
-  let toolProgressPercentage = 0
-  let progressOperation = null
-
-  function showToolProgress(message) {
-    const progress = {
-      icon: ['fas', 'download'],
-      message,
-      percentage: toolProgressPercentage,
-    }
-    if (progressOperation === null) {
-      progressOperation = startProgressBarOperation(store, progress)
-    } else {
-      progressOperation.update(progress)
-    }
-  }
-
-  if (downloadStarted) {
-    const tools = binariesToUpdate.join(' and ')
-    const message = t('Settings.Download Settings.Managed Tools Download Started Template', { tools })
-    if (showProgressStartToast.value) {
-      showToast({ message, icon: ['fas', 'download'] })
-    }
-    showToolProgress(message)
-  }
-
-  const progressByBinary = Object.fromEntries(
-    binariesToUpdate.map(binary => [binary, 0])
-  )
-  const removeProgressListener = ytDlp.addYtDlpBinaryDownloadProgressListener(({ binary, percent, inProgress }) => {
-    if (!binariesToUpdate.includes(binary) || !inProgress || percent === null) {
-      return
-    }
-
-    if (!downloadStarted) {
-      downloadStarted = true
-      const tools = binariesToUpdate.join(' and ')
-      const message = t('Settings.Download Settings.Managed Tools Update Started Template', { tools })
-      if (showProgressStartToast.value) {
-        showToast({ message, icon: ['fas', 'download'] })
-      }
-      showToolProgress(message)
-    }
-
-    progressByBinary[binary] = Math.max(progressByBinary[binary] ?? 0, percent)
-    const percentages = Object.values(progressByBinary)
-    const combinedPercentage = percentages.reduce((sum, value) => sum + value, 0) / percentages.length
-    toolProgressPercentage = Math.max(toolProgressPercentage, combinedPercentage)
-    progressOperation.update({ percentage: toolProgressPercentage })
-  })
-
-  try {
-    const results = await Promise.all(binariesToUpdate.map(async binary => {
-      try {
-        const result = await recovery.run('managed-tools', async () => {
-          const result = await ytDlp.ytDlpDownloadBinary(binary)
-          if (result === null || 'error' in result) {
-            throw Object.assign(new Error(result?.error ?? ''), { code: result?.errorCode })
-          }
-          return result
-        }, {
-          isNetworkError: async error => {
-            const failure = classifyRequestFailure(error)
-            return failure === 'network' || (failure === 'api' && !await recovery.checkConnection())
-          },
-        })
-        return { binary, result }
-      } catch (error) {
-        return { binary, result: { error: String(error), errorCode: error?.code } }
-      }
-    }))
-    const failures = results.filter(({ result }) => result === null || 'error' in result)
-    let updatedAt = {}
-    try { updatedAt = JSON.parse(localStorage.getItem(MANAGED_TOOL_UPDATES_KEY) ?? '{}') ?? {} } catch {}
-    for (const { binary, result } of results) {
-      if (result !== null && !('error' in result)) updatedAt[binary] = Date.now()
-    }
-    localStorage.setItem(MANAGED_TOOL_UPDATES_KEY, JSON.stringify(updatedAt))
-    // An earlier failure is over once each of its tools updated fine since,
-    // possibly in separate updates.
-    removeOverNotifications(entry => entry.kind === 'tool-update-failed' && !!entry.query?.tools &&
-      entry.query.tools.split(',').every(tool => (updatedAt[tool] ?? -Infinity) > entry.createdAt))
-    const updatedBinaries = results
-      .filter(({ result }) => result !== null && 'version' in result && result.updated)
-      .map(({ binary }) => binary)
-
-    if (failures.length === 0 && updatedBinaries.length > 0) {
-      toolProgressPercentage = 100
-      progressOperation?.update({ percentage: toolProgressPercentage })
-      const updatedTools = updatedBinaries.join(' and ')
-      showToast({
-        message: missingManagedBinaries.length > 0
-          ? t('Settings.Download Settings.Managed Tools Download Finished Template', { tools: updatedTools })
-          : t('Settings.Download Settings.Managed Tools Update Finished Template', { tools: updatedTools }),
-        icon: ['fas', 'check'],
-      })
-    } else {
-      if (failures.length > 0) {
-        const errors = failures.map(({ binary, result }) => `${binary}: ${managedToolErrorMessage(result, t)}`).join('; ')
-        const message = t('Settings.Download Settings.Managed Tools Download Error Template', { errors })
-        showToast({ message, icon: ['fas', 'circle-exclamation'] })
-        const target = getSettingsNotificationTarget('external-software')
-        recordNotification({
-          kind: 'tool-update-failed',
-          ...target,
-          // Lets a later update remove the entry once these tools work again.
-          query: { ...target.query, tools: failures.map(({ binary }) => binary).join(',') },
-          title: t('Settings.External Software Settings.External Software Settings'),
-          body: message
-        })
-      }
-    }
-  } finally {
-    removeProgressListener()
-    progressOperation?.finish()
-  }
-
-  if (updateMode === 'ask' && requestedUpdates === null) {
-    await notifyAboutManagedExternalSoftwareUpdates([...missingManagedBinaries, ...notOffered])
-  }
-}
-
-// The outdated yt-dlp version the user was last told about, with the minimum it
-// missed and its source, so each one is reported once.
-const OUTDATED_YT_DLP_NOTICE_KEY = 'outdatedYtDlpNotice'
-/** @type {AbortController | null} closes the outdated warning once it no longer applies */
-let outdatedYtDlpToast = null
-
-/**
- * Asks to update a yt-dlp older than the one playback is verified with.
- * @param {string} version
- * @param {boolean} managed whether OpenTubeX can update it
- * @returns {boolean} whether the warning was shown
- */
-function notifyAboutOutdatedYtDlp(version, managed) {
-  const signedIn = hasConfiguredRestrictedPlaybackAuthentication(store.getters)
-  if (!isOutdatedYtDlpVersion(version, signedIn)) {
-    forgetOutdatedYtDlpNotice()
-    return false
-  }
-  const minimum = minimumRecommendedYtDlpVersion(signedIn)
-  // Configuring cookies later raises the minimum, which is reported again, and
-  // switching the source changes the advice
-  const notice = `${version} ${minimum} ${managed ? 'managed' : 'system'}`
-  if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === notice) {
-    return false
-  }
-  localStorage.setItem(OUTDATED_YT_DLP_NOTICE_KEY, notice)
-  outdatedYtDlpToast?.abort()
-  outdatedYtDlpToast = new AbortController()
-
-  const message = managed
-    ? t('Settings.External Software Settings.Outdated Managed yt-dlp Template', { version, minimum })
-    : t('Settings.External Software Settings.Outdated System yt-dlp Template', { version, minimum })
-  const target = getSettingsNotificationTarget('external-software')
-  showToast({
-    message,
-    time: Infinity,
-    abortSignal: outdatedYtDlpToast.signal,
-    icon: ['fas', 'triangle-exclamation'],
-    buttons: [
-      { label: t('Cancel') },
-      managed
-        ? {
-            label: t('Settings.External Software Settings.Update yt-dlp'),
-            icon: ['fas', 'download'],
-            primary: true,
-            action: () => {
-              initializeManagedExternalSoftware(['yt-dlp'])
-                .catch(error => console.error('Failed to update yt-dlp', error))
-            }
-          }
-        : {
-            // A system yt-dlp updates through its package manager, or the source can be switched
-            label: t('Settings.Settings'),
-            icon: ['fas', 'gear'],
-            primary: true,
-            action: () => {
-              store.commit('setSettingsWindowSection', target.query.section)
-              store.dispatch('showSettingsWindow')
-            }
-          }
-    ]
-  })
-  // Replaces the entry about an earlier version or source
-  removeOverNotifications(entry => entry.kind === 'tool-outdated').then(() => recordNotification({
-    kind: 'tool-outdated',
-    ...target,
-    title: t('Settings.External Software Settings.External Software Settings'),
-    body: message
-  }))
-  return true
-}
-
-function forgetOutdatedYtDlpNotice() {
-  outdatedYtDlpToast?.abort()
-  outdatedYtDlpToast = null
-  if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === null) return
-  localStorage.removeItem(OUTDATED_YT_DLP_NOTICE_KEY)
-  removeOverNotifications(entry => entry.kind === 'tool-outdated')
-}
-
-/**
- * Checks installed managed tools and offers an explicit update action.
- * @param {('yt-dlp' | 'ffmpeg' | 'ffprobe')[]} skippedBinaries installed this run, or offered by another prompt
- */
-async function notifyAboutManagedExternalSoftwareUpdates(skippedBinaries) {
-  const { ytDlp } = await import('./helpers/ytDlp')
-  await initializeNetworkRecovery().run('managed-tools', async () => {})
-  const candidates = []
-  if ((isCapacitor || store.getters.getYtDlpSource === 'managed') && !skippedBinaries.includes('yt-dlp')) {
-    candidates.push('yt-dlp')
-  }
-  if (!isCapacitor && store.getters.getYtDlpFfmpegSource === 'managed' &&
-    !skippedBinaries.includes('ffmpeg') && !skippedBinaries.includes('ffprobe')) {
-    candidates.push('ffmpeg')
-  }
-
-  const checks = await Promise.all(candidates.map(async binary => {
-    const result = await ytDlp.ytDlpCheckBinaryUpdate(binary)
-    if (result !== null && 'error' in result) {
-      console.warn(`Checking for a managed ${binary} update failed`, result.error)
-    }
-    return result?.available === true ? binary : null
-  }))
-  const availableUpdates = checks.filter(binary => binary !== null)
-  if (availableUpdates.length === 0) {
-    return
-  }
-
-  showManagedExternalSoftwareUpdatePrompt(availableUpdates)
-}
-
-/**
- * @param {('yt-dlp' | 'ffmpeg')[]} availableUpdates
- */
-function showManagedExternalSoftwareUpdatePrompt(availableUpdates) {
-  const message = t('Settings.Download Settings.Managed Tools Update Available Template', {
-    tools: availableUpdates.join(' and ')
-  })
-  showToast({
-    // Android only updates yt-dlp, which app stores do not review.
-    message: isCapacitor ? `${message} ${t('Settings.Download Settings.Managed Tools Update Source Notice')}` : message,
-    time: Infinity,
-    icon: ['fas', 'download'],
-    buttons: [
-      { label: t('Cancel') },
-      {
-        label: t('Settings.Download Settings.Update Managed Tools'),
-        primary: true,
-        action: () => {
-          initializeManagedExternalSoftware(availableUpdates)
-            .catch(error => console.error('Failed to update managed external software', error))
-        }
-      }
-    ]
-  })
-}
-
-const MANAGED_TOOLS_UPDATE_PREVIEW_EVENT = 'opentubex:preview-managed-tools-update'
-
-/**
- * Allows the real actionable update prompt to be previewed from DevTools.
- * @param {Event} event
- */
-function previewManagedExternalSoftwareUpdatePrompt(event) {
-  const detail = event instanceof CustomEvent ? event.detail : null
-  const availableUpdates = Array.isArray(detail)
-    ? detail.filter(binary => binary === 'yt-dlp' || binary === 'ffmpeg')
-    : []
-  showManagedExternalSoftwareUpdatePrompt(availableUpdates.length > 0 ? [...new Set(availableUpdates)] : ['yt-dlp'])
-}
-
-async function initializeTutorial(hasExistingInstallation, lastUsedVersion, persistedAudience) {
-  try {
-    const audience = getTutorialAudience(persistedAudience)
-    if (audience === 'completed') cacheCompletedTutorialAudience()
-    if (audience === 'completed' || audience === 'existing') return false
-    if (hasExistingInstallation === null) return false
-
-    if (audience !== 'new') {
-      if (hasExistingInstallation || lastUsedVersion !== null) return false
-      await setTutorialAudience('new')
-    }
-
-    return true
-  } catch (error) {
-    console.error('Failed to initialize tutorial', error)
-    return false
-  }
-}
+const { startManagedExternalSoftware } = useManagedExternalSoftware({ store, t, showProgressStartToast })
 
 if (isElectron) {
   watch(showTutorial, async (blocked) => {
@@ -1413,7 +975,6 @@ onMounted(async () => {
         .then(({ forgetPreviousIpAddress }) => forgetPreviousIpAddress())
         .catch(error => console.error('Failed to forget the state of the previous IP address', error))
     })
-    window.addEventListener(MANAGED_TOOLS_UPDATE_PREVIEW_EVENT, previewManagedExternalSoftwareUpdatePrompt)
     tabsReady = store.dispatch('initializeTabs').then((removeListener) => {
       removeTabsStateListener = removeListener
       window.ftElectron.tabs.rendererReady()
@@ -1446,12 +1007,9 @@ onMounted(async () => {
   let capacitorIntegrationsReady = Promise.resolve()
   if (isCapacitor) {
     tabsReady = settingsReady.then(() => capacitorTabService.initialize(route))
-    startupTabsReady = tabsReady
     // Register native listeners and read the launch URL right away so their
     // bridge round-trips overlap with settings and tabs initialization.
-    capacitorIntegrationsReady = enableCapacitorIntegrations().then(cleanup => {
-      removeCapacitorIntegrationListeners = cleanup
-    })
+    capacitorIntegrationsReady = enableCapacitorIntegrations(tabsReady)
   }
   // A failed load is no empty catalog, so it repairs no theme selections.
   const customThemesReady = loadCustomThemes().catch((error) => {
@@ -1546,34 +1104,9 @@ onMounted(async () => {
         blocking.push(dataScopeReady.then(() => store.dispatch('grabHistory')))
       } else if (path === '/subscriptions') {
         blocking.push(Promise.all([subscriptionsReady, seenMarksReady]).then(() => {
-          // Seed historyCacheById for candidate new videos and the newest cached
-          // feed videos via the videoId index (<2ms) so watched indicators and
-          // New-feed filtering are accurate on frame 1 before full history loads.
-          const seenVideos = store.getters.getSubscriptionSeenVideos?.byId
-          const cache = toRaw(store.state.subscriptionCache.videoCache)
-          const candidateIds = new Set()
-          const recent = []
-          for (const channel of Object.values(cache)) {
-            const list = toRaw(channel?.videos)
-            if (!Array.isArray(list)) continue
-            for (let i = 0; i < list.length; i++) {
-              const video = list[i]
-              const id = video?.videoId
-              if (!id) continue
-              if (video.isNewInSubscriptionFeed === true && !seenVideos?.has(id)) {
-                candidateIds.add(id)
-              }
-              if (i < 3 && typeof video.published === 'number') {
-                recent.push([video.published, id])
-              }
-            }
-          }
-          if (recent.length > 0) {
-            recent.sort((a, b) => b[0] - a[0])
-            for (let i = 0; i < Math.min(40, recent.length); i++) candidateIds.add(recent[i][1])
-          }
-          if (candidateIds.size === 0) return true
-          return store.dispatch('grabHistoryForVideoIds', [...candidateIds])
+          const candidateIds = getStartupFeedHistoryVideoIds(store)
+          if (candidateIds.length === 0) return true
+          return store.dispatch('grabHistoryForVideoIds', candidateIds)
         }))
       }
       if (needsPlaylists) blocking.push(dataScopeReady.then(() => store.dispatch('grabAllPlaylists')))
@@ -1625,27 +1158,6 @@ onMounted(async () => {
       }
     })
   }, { immediate: true })
-
-  // Syncs with other windows, the sync server, and accounts once the library is read.
-  const startLibraryServices = () => {
-    if (appUnmounted) return
-    if (process.env.IS_ELECTRON) {
-      store.dispatch('setupListenersToSyncWindows')
-    }
-    store.dispatch('initializeSyncServer').catch(error => {
-      console.error('Initial sync server sync failed', error)
-    })
-    if (supportsYouTubeAccount) {
-      import('./helpers/youtube-sync')
-        .then(({ startYouTubeSync }) => { if (!appUnmounted) startYouTubeSync() })
-        .catch(error => console.error('Failed to start YouTube sync', error))
-    }
-    if (supportsYtDlp) {
-      import('./helpers/twitchFollowSync')
-        .then(({ startTwitchFollowSync }) => { if (!appUnmounted) startTwitchFollowSync() })
-        .catch(error => console.error('Failed to start Twitch sync', error))
-    }
-  }
 
   profilesReady.then(async (hasExistingProfiles) => {
     const hasExistingInstallation = tutorialState.hasExistingSettings === true || hasExistingProfiles === true
@@ -1714,7 +1226,7 @@ onMounted(async () => {
 
     // Hydrate the remaining library data and start background services once
     // the startup splash has uncovered the app, keeping the reveal smooth.
-    whenStartupSplashHidden(async () => {
+    whenStartupSplashHidden(() => {
       if (appUnmounted) return
       // Desktop read its whole library before the first paint.
       if (process.env.IS_ELECTRON) startSubscriptionAutoRefresh()
@@ -1739,95 +1251,20 @@ onMounted(async () => {
         startBackgroundMonitors()
       })
       scheduleIdleStartupWork()
-      initializeManagedExternalSoftware().catch(error => console.error('Failed to initialize managed external software', error))
-      if (supportsYtDlp) {
-        import('./helpers/ytDlp').then(({ initializeCapacitorYtDlp, ytDlp }) => {
-          if (appUnmounted) return
-          removeYtDlpBinaryUpdatedListener = ytDlp.addYtDlpBinaryUpdatedListener(() => {
-            // Covers updates started from the settings too. A managed yt-dlp is current after one.
-            forgetOutdatedYtDlpNotice()
-            import('./helpers/player/ytDlpPlayback')
-              .then(({ invalidateAllYtDlpPlaybackSources }) => invalidateAllYtDlpPlaybackSources())
-              .catch(error => console.error('Failed to invalidate yt-dlp playback sources', error))
-          })
-          removeAndroidYtDlpSettingsListener = initializeCapacitorYtDlp()
-        }).catch(error => console.error('Failed to initialize yt-dlp integration', error))
-      }
-      if (isCapacitor) {
-        Promise.all([
-          import('./tabs/capacitorTabPreviews'),
-          import('./tabs/capacitorTabAvatars')
-        ]).then(([{ initializeCapacitorTabPreviews }, { initializeCapacitorTabAvatars }]) => {
-          if (appUnmounted) return
-          removeCapacitorTabPreviews = initializeCapacitorTabPreviews(store, computed(() => pageSwipe.value || organizerSwipeActive.value || organizerPrewarming.value), tabsReady, tabId => navigation.isTabLoading(tabId))
-          removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady)
-        }).catch(error => console.error('Failed to initialize mobile tab previews', error))
-        initializeHapticFeedback(store)
-        capacitorPullToRefreshSetup = initializeCapacitorPullToRefresh()
-          .catch(error => console.error('Failed to initialize pull to refresh', error))
-        store.dispatch('loadAndroidProxySettings').catch(() => {
-          showToast({
-            message: t('Settings.Proxy Settings["Error getting network information. Is your proxy configured properly?"]'),
-            icon: ['fas', 'circle-exclamation'],
-          })
-        })
-        try {
-          removeAndroidIncomingShare = await initializeAndroidIncomingShare(handleSharedText)
-          // Loaded later, as it includes the link parsers and the playlist and download code.
-          const removeActions = appUnmounted
-            ? null
-            : await import('./helpers/appShareActions').then(({ initializeAppShareActions }) => initializeAppShareActions(handleSharedText))
-          if (appUnmounted) removeActions?.()
-          else removeShareActions = removeActions
-        } catch (error) {
-          console.error('Failed to initialize incoming shares', error)
-        }
-      }
+      startManagedExternalSoftware()
+      if (isCapacitor) startDeferredCapacitorIntegrations(tabsReady)
     })
 
     await nextTick()
-    if (showAutoSyncNotice) {
-      showAutoSyncNoticeOnce(release => {
-        const dismissNotice = () => {
-          dismissAutoSyncNotice()
-          release()
-        }
-        showToast({
-          message: t('Settings.Sync Settings.Previous Auto Sync Notice'),
-          time: Infinity,
-          dismissible: false,
-          icon: ['fas', 'arrows-rotate'],
-          verticalButtons: true,
-          buttons: [{
-            label: t('Dismiss'),
-            icon: ['fas', 'xmark'],
-            action: dismissNotice,
-          }, {
-            label: t('Settings.Sync Settings.Enable Automatic Sync'),
-            icon: ['fas', 'arrows-rotate'],
-            primary: true,
-            action: async () => {
-              try {
-                await store.dispatch('setSyncServerAutoSync', true)
-                dismissNotice()
-              } catch (error) {
-                showToast({ message: error.message, icon: ['fas', 'circle-exclamation'] })
-              } finally {
-                release()
-              }
-            },
-          }],
-        })
-      })
-    }
+    if (showAutoSyncNotice) showPreviousAutoSyncNotice(store, t)
     if (runningUnderArm64Translation) showArm64TranslationNotice()
-    if (outdatedWebViewVersion !== null) showOutdatedWebViewNotice()
+    showOutdatedWebViewNotice(t)
     if (tutorialPending) store.commit('setTutorialStep', 0)
 
     setTimeout(() => {
       checkForNewUpdates()
     }, 500)
-    stopUpdateChecks = scheduleUpdateChecks(checkForNewUpdates, UPDATE_CHECK_INTERVAL, document)
+    startUpdateChecks()
   })
 
   await router.isReady()
@@ -1884,8 +1321,6 @@ onBeforeUnmount(() => {
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
   releasePageSwipeGesture()
   capacitorTabService?.dispose()
-  removeCapacitorTabPreviews?.()
-  removeCapacitorTabAvatars?.()
   document.documentElement.classList.remove('hideOutlines', 'touchInput', 'limitTitleLines')
   document.documentElement.style.removeProperty('--title-line-limit')
   delete document.documentElement.dataset.linkUnderline
@@ -1900,21 +1335,8 @@ onBeforeUnmount(() => {
     window.ftElectron.tabs.setShortcutsBlocked(false).catch(() => {})
   }
   cancelWatchSideNavTransitionReset()
-  subscriptionAutoRefresh?.stop()
-  subscriptionAutoRefreshScope?.stop()
-  rssFeedAutoRefresh?.stop()
-  rssFeedAutoRefreshScope?.stop()
-  platformFeedAutoRefresh?.stop()
-  platformFeedAutoRefreshScope?.stop()
-  stopTwitchLiveNotifications?.()
-  stopRemovedVideoChecks?.()
-  stopChannelIndexCrawler?.()
-  stopInactiveChannelNotifications?.()
-  stopCommentReplyNotifications?.()
-  stopAndroidNotificationSuppressions?.()
   clearInterval(historyCleanupTimer)
   clearInterval(searchHistoryCleanupTimer)
-  stopUpdateChecks?.()
   store.dispatch('stopSyncServerAutoSync')
   document.removeEventListener('keydown', handleKeyboardShortcuts)
   window.removeEventListener('opentubex:close-context-menu', closeOwnedMobileContextMenu)
@@ -1937,7 +1359,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', handleClick)
   document.removeEventListener('auxclick', handleAuxClick)
   window.removeEventListener('blur', cancelTabSwitcher)
-  window.removeEventListener(MANAGED_TOOLS_UPDATE_PREVIEW_EVENT, previewManagedExternalSoftwareUpdatePrompt)
   removeTabsStateListener?.()
   stopMemoryPressureMonitor?.()
   removeReloadRequestListener?.()
@@ -1950,13 +1371,7 @@ onBeforeUnmount(() => {
   removeVideoPrefetchIntent?.()
   stopPlayerScriptRefresh?.()
   removeFocusClearance?.()
-  removeCapacitorIntegrationListeners?.()
-  removeAndroidIncomingShare?.()
-  removeShareActions?.()
-  capacitorPullToRefreshSetup?.then(remove => remove?.())
-  removeYtDlpBinaryUpdatedListener?.()
   removeIpBlockRecoveryScriptFinishedListener?.()
-  removeAndroidYtDlpSettingsListener?.()
   removeOpenTabOrganizerListener?.()
 })
 
@@ -2028,111 +1443,7 @@ function scheduleRetentionCleanup(action, days) {
 }
 
 let appUnmounted = false
-let subscriptionAutoRefresh = null
-let subscriptionAutoRefreshScope = null
-let subscriptionAutoRefreshPromise = null
-function startSubscriptionAutoRefresh() {
-  if (subscriptionAutoRefreshPromise || appUnmounted) return subscriptionAutoRefreshPromise
-  subscriptionAutoRefreshPromise = import('./composables/useSubscriptionAutoRefresh')
-    .then(async ({ useSubscriptionAutoRefresh }) => {
-      if (appUnmounted) return
-      subscriptionAutoRefreshScope = effectScope()
-      subscriptionAutoRefresh = subscriptionAutoRefreshScope.run(() => useSubscriptionAutoRefresh({ dataReady, t }))
-      subscriptionAutoRefresh.start()
-      if (isCapacitor) {
-        await subscriptionAutoRefresh.listenForNativeCancellation()
-      }
-    })
-    .catch(error => console.error('Failed to start subscription auto refresh', error))
-  return subscriptionAutoRefreshPromise
-}
-let rssFeedAutoRefresh = null
-let rssFeedAutoRefreshScope = null
-let platformFeedAutoRefresh = null
-let platformFeedAutoRefreshScope = null
-// Starts once the followed channels and the notification settings have loaded
-let stopTwitchLiveNotifications = null
-let stopCommentReplyNotifications = null
-let commentReplyNotificationsLoading = false
-let stopAndroidNotificationSuppressions = null
-let stopRemovedVideoChecks = null
-let stopChannelIndexCrawler = null
-let stopInactiveChannelNotifications = null
-function startBackgroundMonitors() {
-  if (appUnmounted) return
-  if (rssFeedAutoRefresh === null) {
-    rssFeedAutoRefresh = { stop: () => {} }
-    import('./composables/useRssFeedAutoRefresh')
-      .then(({ useRssFeedAutoRefresh }) => {
-        if (appUnmounted) return
-        rssFeedAutoRefreshScope = effectScope()
-        rssFeedAutoRefresh = rssFeedAutoRefreshScope.run(() => useRssFeedAutoRefresh(dataReady))
-        rssFeedAutoRefresh.start()
-      })
-      .catch(error => console.error('Failed to start RSS feed auto refresh', error))
-  }
-  if (platformFeedAutoRefresh === null) {
-    platformFeedAutoRefresh = { stop: () => {} }
-    import('./composables/usePlatformFeedAutoRefresh')
-      .then(({ usePlatformFeedAutoRefresh }) => {
-        if (appUnmounted) return
-        platformFeedAutoRefreshScope = effectScope()
-        platformFeedAutoRefresh = platformFeedAutoRefreshScope.run(() => usePlatformFeedAutoRefresh(dataReady))
-        platformFeedAutoRefresh.start()
-      })
-      .catch(error => console.error('Failed to start platform feed auto refresh', error))
-  }
-  if (stopInactiveChannelNotifications === null) {
-    // Notifies about channels that stopped uploading, see helpers/inactiveChannelNotifications.js
-    stopInactiveChannelNotifications = () => {}
-    import('./helpers/inactiveChannelNotifications')
-      .then(({ startInactiveChannelNotifications }) => {
-        if (!appUnmounted) stopInactiveChannelNotifications = startInactiveChannelNotifications()
-      })
-      .catch(error => console.error('Failed to start inactive channel notifications', error))
-  }
-  if (stopTwitchLiveNotifications === null) {
-    stopTwitchLiveNotifications = () => {}
-    import('./helpers/platformFeed')
-      .then(({ startTwitchLiveNotifications }) => {
-        if (!appUnmounted) stopTwitchLiveNotifications = startTwitchLiveNotifications()
-      })
-      .catch(error => console.error('Failed to start Twitch live notifications', error))
-  }
-  if (stopChannelIndexCrawler === null) {
-    // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
-    stopChannelIndexCrawler = () => {}
-    import('./helpers/channelIndexCrawler')
-      .then(({ startChannelIndexCrawler }) => {
-        if (!appUnmounted) stopChannelIndexCrawler = startChannelIndexCrawler(store)
-      })
-      .catch(error => console.error('Failed to start the channel indexer', error))
-  }
-  if (process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
-    // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
-    stopRemovedVideoChecks = () => {}
-    import('./helpers/removedVideos')
-      .then(({ startRemovedVideoChecks }) => {
-        if (!appUnmounted) stopRemovedVideoChecks = startRemovedVideoChecks()
-      })
-      .catch(error => console.error('Failed to start removed video checks', error))
-  }
-  if (stopAndroidNotificationSuppressions === null) {
-    stopAndroidNotificationSuppressions = startAndroidNotificationSuppressions()
-  }
-  if (supportsNotificationHistory && stopCommentReplyNotifications === null && !commentReplyNotificationsLoading) {
-    commentReplyNotificationsLoading = true
-    import('./helpers/commentReplyNotifications')
-      .then(({ startCommentReplyNotifications }) => {
-        if (appUnmounted) return
-        stopCommentReplyNotifications = startCommentReplyNotifications()
-      })
-      .catch(error => {
-        commentReplyNotificationsLoading = false
-        console.error('Failed to start comment reply notifications', error)
-      })
-  }
-}
+const { startLibraryServices, startSubscriptionAutoRefresh, startBackgroundMonitors } = useBackgroundServices({ store, dataReady, t })
 
 const capacitorUiScale = isCapacitor ? createCapacitorUiScale(window, document) : null
 watch(() => store.getters.getUiScale, value => {
@@ -2203,294 +1514,22 @@ updateFontSize()
 updateScrollbarThumbWidth()
 updateThumbnailListSize()
 
-const showReleaseNotes = ref(false)
-const changeLogTitle = ref('')
-const updateChangelog = ref('')
-// GitHub's alert icons, see the githubAlert extension in releaseNotesMarkdown
-const CHANGE_LOG_ALERT_ICONS = {
-  note: 'circle-info',
-  tip: 'lightbulb',
-  important: 'comment-exclamation',
-  warning: 'triangle-exclamation',
-  caution: 'octagon-exclamation'
-}
-// Sanitized release notes cannot mount FtIcon, so the alert titles mask
-// these glyphs of the selected pack instead.
-const changeLogAlertIconStyle = computed(() => Object.fromEntries(
-  Object.entries(CHANGE_LOG_ALERT_ICONS).flatMap(([type, name]) => {
-    const icon = getLoadedIconData(resolveIconifyId(name))
-    if (!icon) {
-      return []
-    }
-    // Iconify's default glyph size
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${icon.width ?? 16} ${icon.height ?? 16}">${icon.body}</svg>`
-    return [[`--change-log-alert-icon-${type}`, `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`]]
-  })
-))
-/** @type {import('vue').Ref<{ packageManager: string, command: string } | null>} */
-const packageManagerUpdate = ref(null)
-useScrollClamp(useTemplateRef('changeLogScroller'), useTemplateRef('changeLogContent'))
-const DISMISSED_UPDATE_VERSION_STORAGE_KEY = 'opentubex-dismissed-update-version'
-/** @type {{ tagName: string, versionNumber: string } | null} */
-let availableUpdate = null
-/** @type {AbortController | null} */
-let availableUpdateToast = null
-const UPDATE_CHECK_INTERVAL = 6 * 60 * 60 * 1000
-/** @type {(() => void) | null} */
-let stopUpdateChecks = null
-/** @type {() => string} */
-let renderUpdateChangelog = () => ''
-// Release notes can be labeled for some platforms, so the prompt hides notes for others.
-const releaseNotePlatform = process.env.IS_ELECTRON
-  ? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform] ?? null
-  : process.env.IS_CAPACITOR ? (process.env.IS_IOS ? 'ios' : 'android') : 'web'
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const checkForUpdates = computed(() => store.getters.getCheckForUpdates)
-
-function dismissAvailableUpdate() {
-  if (availableUpdate !== null) {
-    sessionStorage.setItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY, availableUpdate.tagName)
-  }
-}
-
-function showAvailableUpdateToast() {
-  const update = availableUpdate
-  if (
-    update === null ||
-    sessionStorage.getItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === update.tagName
-  ) {
-    return
-  }
-
-  // A later check can find a newer release while the older one's toast is open
-  availableUpdateToast?.abort()
-  availableUpdateToast = new AbortController()
-  showToast({
-    abortSignal: availableUpdateToast.signal,
-    message: t('Version {versionNumber} is now available.', {
-      versionNumber: update.versionNumber
-    }),
-    time: Infinity,
-    dismissible: false,
-    icon: ['fas', 'arrows-rotate'],
-    verticalButtons: true,
-    buttons: [
-      {
-        label: t('Dismiss'),
-        icon: ['fas', 'xmark'],
-        action: dismissAvailableUpdate
-      },
-      {
-        label: t('See changes and update'),
-        icon: ['fas', 'file-lines'],
-        primary: true,
-        action: openAvailableUpdate
-      }
-    ]
-  })
-}
-
-function openAvailableUpdate() {
-  updateChangelog.value = renderUpdateChangelog()
-  showReleaseNotes.value = true
-}
-
-/**
- * Opens the update a notification announces. A tab that has not found it, for
- * example because it is installed now or another tab found it, shows the
- * release on GitHub instead. A newer update's notes include older ones.
- * @param {string | undefined} tagName
- */
-function openUpdateNotification(tagName) {
-  if (availableUpdate !== null && !isOlderRelease(availableUpdate.tagName, tagName ?? '')) {
-    store.dispatch('hideSettingsWindow')
-    openAvailableUpdate()
-  } else if (typeof tagName === 'string' && /^v[\w.-]+$/.test(tagName)) {
-    handleExternalLink(`https://github.com/OpenTubeX/OpenTubeX/releases/tag/${tagName}`)
-  }
-}
-setUpdateNotificationHandler(openUpdateNotification)
-
-async function checkForNewUpdates() {
-  // An announced update is over once it is installed, also with update checks off.
-  removeOverNotifications(entry => entry.kind === 'app-update' &&
-    !isOlderRelease(packageDetails.version, entry.query?.version ?? ''))
-  // Self-hosted servers are updated by their admin
-  if (!checkForUpdates.value || process.env.IS_SELF_HOSTED) {
-    return
-  }
-
-  // Each release lists dozens of assets, so fetch small pages and stop at the installed release
-  const releasesUrl = 'https://api.github.com/repos/OpenTubeX/OpenTubeX/releases?per_page=5'
-
-  try {
-    const availableReleases = await fetchReleasePages(releasesUrl, fetch, packageDetails.version)
-    const releases = findUpdateReleases(availableReleases, packageDetails.version)
-    if (releases.length === 0) {
-      return
-    }
-
-    const release = releases[0]
-    const tagName = release.tag_name
-    const versionNumber = tagName.replace('v', '').replace('-beta', '')
-    // A newer release replaces the one announced before, also when this
-    // window announced it already and an older entry arrived late.
-    removeOverNotifications(entry => entry.kind === 'app-update' && isOlderRelease(entry.query?.version ?? '', tagName))
-    // The toast for this release is open, was dismissed, or was answered already
-    if (
-      availableUpdate?.tagName === tagName ||
-      sessionStorage.getItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === tagName
-    ) {
-      return
-    }
-
-    const changelog = formatReleaseChangelog(releases, releaseNotePlatform)
-      // Link usernames to their GitHub profiles
-      .replaceAll(/@(\S+)\b/g, '[@$1](https://github.com/$1)')
-      // Shorten pull request links to #1234
-      .replaceAll(/https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/pull\/(\d+)/g, '[#$1]($&)')
-
-    const [{ createReleaseNotesMarkdown, resolvePictureColorScheme }, packageManager] = await Promise.all([
-      import('./helpers/releaseNotesMarkdown'),
-      window.ftElectron?.getPackageManagerUpdate() ?? null
-    ])
-    // The setting can change during the request, and an open prompt keeps its changelog
-    if (!checkForUpdates.value || showReleaseNotes.value) {
-      return
-    }
-    packageManagerUpdate.value = packageManager
-    const changelogHtml = createReleaseNotesMarkdown().parse(changelog)
-    // Pick screenshots for the app theme when the prompt opens, because the
-    // theme can change after this check. The OS color scheme can differ from it.
-    renderUpdateChangelog = () => {
-      const isDark = getComputedStyle(document.body).getPropertyValue('--native-color-scheme').trim() === 'dark'
-      return resolvePictureColorScheme(changelogHtml, isDark ? 'dark' : 'light')
-    }
-    changeLogTitle.value = t('Update to {version}', { version: release.name ?? tagName })
-    availableUpdate = { tagName, versionNumber }
-    showAvailableUpdateToast()
-    recordNotification({
-      kind: 'app-update',
-      path: '/update',
-      query: { version: tagName },
-      title: changeLogTitle.value,
-      body: t('Version {versionNumber} is now available.', { versionNumber })
-    })
-  } catch (error) {
-    console.error('errored while checking for updates', releasesUrl, error)
-  }
-}
-
-function closeReleaseNotes() {
-  showReleaseNotes.value = false
-  showAvailableUpdateToast()
-}
-
-function copyPackageManagerUpdateCommand() {
-  copyToClipboard(packageManagerUpdate.value.command, { messageOnSuccess: t('Update Command Copied') })
-}
-
-const ARM64_TRANSLATION_NOTICE_STORAGE_KEY = 'opentubex.arm64-translation-notice'
-// The x64 build runs through much slower emulation on Apple silicon and Windows on Arm
-const runningUnderArm64Translation = window.ftElectron?.runningUnderArm64Translation === true
-const isWindows = process.platform === 'win32'
-// The download service path and release asset suffix of the arm64 build in the format the user installed
-const [arm64DownloadPath, arm64AssetSuffix] = !isWindows
-  ? ['macos/dmg-arm64', 'mac-arm64.dmg']
-  : window.ftElectron?.portableBuild === true
-    ? ['windows/zip-arm64', 'win-arm64-portable.zip']
-    : ['windows/exe-arm64', 'setup-arm64.exe']
-
-function getArm64DownloadLabel() {
-  return isWindows ? t('Download for Arm64') : t('Download for Apple Silicon')
-}
-
-/**
- * @param {string | null} tagName the release to download, or null for the latest stable one
- */
-function getArm64DownloadUrl(tagName) {
-  return tagName === null
-    ? `https://download.opentubex.org/${arm64DownloadPath}`
-    : `https://github.com/OpenTubeX/OpenTubeX/releases/download/${tagName}/opentubex-${tagName.replace(/^v/, '')}-${arm64AssetSuffix}`
-}
-
-function showArm64TranslationNotice() {
-  // Nightly builds offer the same nightly, as the latest stable release is older
-  const tagName = /-nightly-\d+$/.test(packageDetails.version) ? `v${packageDetails.version}` : null
-  showNoticeOnce(ARM64_TRANSLATION_NOTICE_STORAGE_KEY, release => {
-    const dismiss = () => {
-      dismissNotice(ARM64_TRANSLATION_NOTICE_STORAGE_KEY)
-      release()
-    }
-    showToast({
-      message: isWindows ? t('x64 Build on Windows on Arm') : t('Intel Build on Apple Silicon'),
-      time: Infinity,
-      dismissible: false,
-      icon: ['fas', 'gauge'],
-      verticalButtons: true,
-      buttons: [{
-        label: t('Dismiss'),
-        icon: ['fas', 'xmark'],
-        action: dismiss,
-      }, {
-        label: getArm64DownloadLabel(),
-        icon: ['fas', 'download'],
-        primary: true,
-        action: () => {
-          handleExternalLink(getArm64DownloadUrl(tagName))
-          // Show it again next time if the link was blocked or still needs confirmation
-          if (resolveExternalLinkAction(externalLinkHandling.value) === 'open') dismiss()
-          else release()
-        },
-      }],
-    })
-  })
-}
-
-// Custom ROMs often ship a WebView that the Play Store does not update. Older
-// than the build targets (_scripts/rspack/minimizers.js), its layout and colors break.
-const outdatedWebViewVersion = (() => {
-  if (!isAndroid) return null
-  const version = Number(/\bChrome\/(\d+)\./.exec(navigator.userAgent)?.[1])
-  return version > 0 && version < process.env.MIN_CHROME_VERSION ? version : null
-})()
-
-function showOutdatedWebViewNotice() {
-  // Told again after an update that is still too old
-  const storageKey = `opentubex.outdated-webview-notice.${outdatedWebViewVersion}`
-  showNoticeOnce(storageKey, release => {
-    showToast({
-      message: t('Outdated WebView', { version: outdatedWebViewVersion, minimum: process.env.MIN_CHROME_VERSION }),
-      time: Infinity,
-      dismissible: false,
-      icon: ['fas', 'triangle-exclamation'],
-      buttons: [{
-        label: t('Dismiss'),
-        icon: ['fas', 'xmark'],
-        primary: true,
-        action: () => {
-          dismissNotice(storageKey)
-          release()
-        },
-      }],
-    })
-  })
-}
-
-function openDownloadsPage() {
-  handleExternalLink(runningUnderArm64Translation
-    ? getArm64DownloadUrl(availableUpdate?.tagName ?? null)
-    : 'https://opentubex.org/downloads/')
-  // Keep the update reachable unless the link opened right away
-  if (resolveExternalLinkAction(externalLinkHandling.value) !== 'open') return
-  dismissAvailableUpdate()
-  showReleaseNotes.value = false
-}
-
-function openDonatePage() {
-  handleExternalLink('https://opentubex.org/donate/')
-}
+const {
+  showReleaseNotes,
+  changeLogTitle,
+  updateChangelog,
+  changeLogAlertIconStyle,
+  packageManagerUpdate,
+  runningUnderArm64Translation,
+  getArm64DownloadLabel,
+  checkForNewUpdates,
+  startUpdateChecks,
+  showArm64TranslationNotice,
+  closeReleaseNotes,
+  copyPackageManagerUpdateCommand,
+  openDownloadsPage,
+  openDonatePage,
+} = useAppUpdates({ store, t, handleExternalLink })
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const outlinesHidden = computed(() => store.getters.getOutlinesHidden)
@@ -2557,88 +1596,34 @@ watch(() => store.getters.getUiDensity, value => {
 }, { flush: 'sync', immediate: true })
 
 const phoneLayout = usePhoneLayout()
-const commandPaletteDownloads = computed(previous => {
-  const downloads = Object.values(store.getters.getYtDlpDownloads).map(({ id, title, status }) => ({ id, title, status }))
-  return previous?.length === downloads.length && downloads.every((download, index) => (
-    download.id === previous[index].id && download.title === previous[index].title && download.status === previous[index].status
-  ))
-    ? previous
-    : downloads
+const {
+  commandPaletteOpen,
+  commandPaletteCommands,
+  commandPaletteVideoSources,
+  openCommandPalette,
+  closeCommandPalette,
+  goHistoryFromCommandPalette,
+} = useCommandPalette({
+  store,
+  t,
+  locale,
+  route,
+  router,
+  navigation,
+  presentedTabId,
+  landingPage,
+  showTutorial,
+  isAnyPromptOpen,
+  phoneLayout,
+  hardwareKeyboardAttached,
+  openSettingsSection,
+  openSettingsSearchResult,
+  openSettingsView,
+  openFindbar,
+  closeShortcutTabs,
+  getShortcutTabIds,
+  prepareAndReloadTab,
 })
-const commandPaletteVideoSources = computed(() => ({
-  history: store.getters.getHistoryCacheSorted,
-  saveVideoHistoryWithLastViewedPlaylist: store.getters.getSaveVideoHistoryWithLastViewedPlaylist,
-  playlists: store.getters.getAllPlaylists,
-  downloads: store.getters.getYtDlpDownloads,
-  queue: store.getters.getWatchQueue,
-  group: t('CommandPalette.Groups.Local Videos'),
-  subscriptionGroup: t('Subscriptions.Subscriptions'),
-  sources: {
-    history: t('History.History'),
-    playlists: t('Playlists'),
-    downloads: t('Settings.Download Settings.Download Settings'),
-    queue: t('Video.Queue'),
-    unlisted: t('Video.Unlisted'),
-  },
-  playLibraryVideo: playLibraryVideoFromCommandPalette,
-  playDownloadedVideo: playDownloadedVideoFromCommandPalette,
-  playQueuedVideo: playQueuedVideoFromCommandPalette,
-  removeQueuedVideo: id => {
-    const videoId = store.getters.getWatchQueue.find(item => item.queueItemId === id)?.videoId
-    store.commit('removeVideoFromWatchQueue', id)
-    // The command palette removes a queued video to play it
-    if (videoId) store.commit('setPlayedQueueVideoId', videoId)
-  },
-}))
-const commandPaletteCommands = computed(() => {
-  if (!commandPaletteOpen.value || createCommandPaletteRegistryRef.value === null) return []
-  return createCommandPaletteRegistryRef.value({
-    t,
-    tm: tmWithFallback,
-    locale: locale.value,
-    routePath: route.path,
-    store,
-    downloads: commandPaletteDownloads.value,
-    isElectron,
-    isCapacitor,
-    phoneLayout: phoneLayout.value,
-    hardwareKeyboardAttached: hardwareKeyboardAttached.value,
-    navigate: navigateFromCommandPalette,
-    openSettingsSection,
-    openSettingsSearchResult,
-    openSettingsView,
-    goHistory: goHistoryFromCommandPalette,
-    openFindbar,
-    focusSearch: focusSearchFromCommandPalette,
-    showKeyboardShortcuts: () => store.dispatch('showKeyboardShortcutPrompt'),
-    createTab: () => store.dispatch('createTab', { makeActive: true }),
-    closeTabs: closeTabsFromCommandPalette,
-    reloadTabs: reloadTabsFromCommandPalette,
-    runShortcut: runShortcutFromCommandPalette,
-    createWindow: createWindowFromCommandPalette,
-    routeAvailable: path => availableRoutePaths.has(path),
-    supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
-    isMac: process.platform === 'darwin',
-    isLinuxWayland: isLinuxWayland.value,
-    supportsAutoPictureInPictureMinimize: supportsAutoPictureInPictureMinimize.value,
-  })
-})
-
-function openCommandPalette() {
-  if (showTutorial.value || (!commandPaletteOpen.value && isAnyPromptOpen.value)) return
-  if (createCommandPaletteRegistryRef.value === null) {
-    import('./helpers/commandPaletteRegistry')
-      .then(({ createCommandPaletteRegistry }) => {
-        createCommandPaletteRegistryRef.value = createCommandPaletteRegistry
-      })
-      .catch(error => console.error('Failed to load command palette registry', error))
-  }
-  commandPaletteOpen.value = true
-}
-
-function closeCommandPalette() {
-  commandPaletteOpen.value = false
-}
 
 function openTabOrganizer() {
   if (!isElectron || showTutorial.value || (!tabOrganizerOpen.value && isAnyPromptOpen.value)) return
@@ -2647,98 +1632,6 @@ function openTabOrganizer() {
 
 function closeTabOrganizer() {
   tabOrganizerOpen.value = false
-}
-
-function navigateFromCommandPalette(location) {
-  if (isElectron) {
-    return navigation.push(presentedTabId.value, location)
-  }
-  return router.push(location)
-}
-
-async function playLibraryVideoFromCommandPalette(video, location) {
-  if (!isElectron || store.getters.getExternalPlayer === '' || store.getters.getDefaultViewingMode !== 'external_player') {
-    return navigateFromCommandPalette(location)
-  }
-  // The viewer can switch tabs while the player launches
-  const incognito = store.getters.getTabIncognito(presentedTabId.value)
-  tabMediaCoordinator.dispatchAction('pause', {}, presentedTabId.value)
-  if (isExternalMediaHistoryId(video.videoId)) {
-    await openExternalMediaInExternalPlayer(video, incognito)
-    return
-  }
-  await store.dispatch('ensureHistoryEntries', [video.videoId])
-  const history = store.getters.getHistoryCacheById[video.videoId]
-  const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
-  const opened = await openInExternalPlayer({
-    videoId: video.videoId,
-    // Palette results have no position within a remote playlist.
-    playlistId: null,
-    startTime: saveProgress ? history?.watchProgress ?? 0 : 0,
-    playbackRate: store.getters.getDefaultPlayback,
-  })
-  if (opened && store.getters.getRememberHistory && !incognito &&
-    canMarkHistoryEntryAsWatched(video)) {
-    store.dispatch('updateHistory', {
-      ...video,
-      ...history,
-      watchProgress: history?.watchProgress ?? 0,
-      isWatched: true,
-      timeWatched: history?.timeWatched ?? Date.now(),
-      type: 'video',
-    })
-  }
-}
-
-function playQueuedVideoFromCommandPalette(location) {
-  const currentRoute = usesLogicalTabs ? store.getters.getTabById(presentedTabId.value)?.route : route
-  const withoutTimestamp = fullPath => {
-    const url = new URL(fullPath, 'https://opentubex.invalid')
-    url.searchParams.delete('timestamp')
-    return `${url.pathname}${url.search}${url.hash}`
-  }
-  if (currentRoute && withoutTimestamp(router.resolve(location).fullPath) === withoutTimestamp(currentRoute.fullPath)) {
-    // No Watch page loads to take the marker, and the current video was already checked.
-    store.commit('setPlayedQueueVideoId', null)
-    const mediaTabId = usesLogicalTabs ? presentedTabId.value : 'web'
-    tabMediaCoordinator.dispatchAction('seekto', { seekTime: 0 }, mediaTabId)
-    tabMediaCoordinator.dispatchAction('play', {}, mediaTabId)
-    return
-  }
-  return navigateFromCommandPalette(location)
-}
-
-async function playDownloadedVideoFromCommandPalette(id, file) {
-  const [{ ytDlp }, { playDownloadedFile, refreshDownloadRecords }] = await Promise.all([
-    import('./helpers/ytDlp'),
-    import('./helpers/downloadPlayback')
-  ])
-  return playDownloadedFile(id, file, {
-    refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
-    playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
-    navigate: navigateFromCommandPalette,
-    fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
-  })
-}
-
-async function playDownloadFromHomeWidget(id) {
-  const [{ ytDlp }, { playDownloadedFile, refreshDownloadRecords }] = await Promise.all([
-    import('./helpers/ytDlp'),
-    import('./helpers/downloadPlayback')
-  ])
-  return playDownloadedFile(id, null, {
-    refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
-    playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
-    navigate: ({ state, ...route }) => openInternalPath({ ...route, title: state?.tabTitle }),
-    fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
-  })
-}
-
-function goHistoryFromCommandPalette(offset) {
-  if (usesLogicalTabs) {
-    return navigation.go(presentedTabId.value, offset)
-  }
-  return router.go(offset)
 }
 
 function handleAndroidPictureInPictureChange(event) {
@@ -2774,39 +1667,6 @@ function clearSettingsSearchTarget(target) {
   if (settingsSearchTarget.value === target) {
     settingsSearchTarget.value = null
   }
-}
-
-function focusSearchFromCommandPalette() {
-  window.dispatchEvent(new CustomEvent('opentubex:focus-search'))
-}
-
-function createWindowFromCommandPalette() {
-  if (isElectron) {
-    openInternalPath({
-      path: landingPage.value,
-      doCreateNewWindow: true
-    })
-    return
-  }
-
-  const url = new URL(window.location.href)
-  url.hash = landingPage.value
-  window.open(url.toString(), '_blank', 'noreferrer')
-}
-
-async function closeTabsFromCommandPalette() {
-  const hasRemainingTabs = await closeShortcutTabs()
-  if (!hasRemainingTabs) window.close()
-}
-
-function reloadTabsFromCommandPalette() {
-  for (const tabId of getShortcutTabIds()) prepareAndReloadTab(tabId)
-}
-
-function runShortcutFromCommandPalette(shortcut) {
-  nextTick(() => {
-    document.dispatchEvent(new KeyboardEvent('keydown', keyboardEventInitFromShortcut(shortcut)))
-  })
 }
 
 function handleGamepadPlayPause() {
@@ -3937,240 +2797,6 @@ function openSharedYoutubeLink() {
   if (url) handleYoutubeLink(url)
 }
 
-async function enableCapacitorIntegrations() {
-  const openUrl = async url => {
-    if (!url) return
-    await startupTabsReady
-    // Android notifications wrap their link, so it opens in a new tab like the notification list's.
-    const notificationUrl = getNotificationOpenUrl(url)
-    const doCreateNewTab = notificationUrl != null
-    if (doCreateNewTab) url = notificationUrl
-    if (isSyncServerOidcCallbackUrl(url)) {
-      // The browser stays open over the app on iOS.
-      if (Capacitor.getPlatform() === 'ios') Browser.close().catch(() => {})
-      store.dispatch('receiveSyncServerOidcCallback', url)
-      return
-    }
-    // The iOS share extension opens the app to run the actions it queued,
-    // which the app reads when it becomes active, see appShareActions.
-    if (/^opentubex(?:-nightly)?:\/\/share\/?$/.test(url)) return
-    const widgetPage = getHomeWidgetPage(url)
-    if (widgetPage) {
-      if (widgetPage.route?.settings) {
-        if (supportsYtDlp) await store.dispatch('showSettingsWindow', widgetPage.route.settings)
-        return
-      }
-      await store.dispatch('hideSettingsWindow')
-      if (widgetPage.downloadId !== undefined) {
-        if (supportsYtDlp) await playDownloadFromHomeWidget(widgetPage.downloadId)
-        return
-      }
-      if (widgetPage.route) return openInternalPath(widgetPage.route)
-      const focusSearch = () => {
-        if (document.getElementById('app')?.inert) {
-          // The startup splash keeps the app inert until it is hidden.
-          document.addEventListener('startup-splash-hidden', focusSearch, { once: true })
-        } else {
-          window.dispatchEvent(new CustomEvent('opentubex:focus-search'))
-        }
-      }
-      // A cold start opens the URL before the top navigation is mounted, and
-      // open prompts make it inert, so its search cannot take focus yet.
-      const canFocusSearch = () => dataReady.value && !isAnyPromptOpen.value
-      if (canFocusSearch()) {
-        focusSearch()
-      } else {
-        const stop = watch(canFocusSearch, ready => {
-          if (!ready) return
-          stop()
-          // Let the update render and mount the top navigation first.
-          nextTick(focusSearch)
-        })
-      }
-      return
-    }
-    // iOS URL handling can remove the embedded protocol's colon.
-    const target = url.replace(/^opentubex(?:-nightly)?:(?:\/\/)?/, '').replace(/^(https?)\/\//, '$1://')
-    if (supportsYtDlp && shouldOpenExternalMediaUrl(target, store.getters.getCurrentInvidiousInstanceUrl)) {
-      const mediaUrl = new URL(target)
-      // Android intent filters cannot require Facebook's video ID query parameter.
-      if ((mediaUrl.hostname === 'facebook.com' || mediaUrl.hostname.endsWith('.facebook.com')) &&
-        /^\/watch\/?$/.test(mediaUrl.pathname) && !/^\d+$/.test(mediaUrl.searchParams.get('v') ?? '')) {
-        return handleExternalLink(target)
-      }
-      await store.dispatch('hideSettingsWindow')
-      const opening = openExternalMedia(target, doCreateNewTab)
-      if (!doCreateNewTab) return opening
-      // A new tab is presented once it mounts, and on a cold start tabs mount
-      // only after this setup returns. Like YouTube links, do not wait for it.
-      opening.catch(error => console.error('Failed to open a notification link', error))
-      return
-    }
-    return handleYoutubeLink(target, { doCreateNewTab })
-  }
-  const backButtonHandlePromise = Capacitor.getPlatform() === 'android'
-    ? CapacitorApp.addListener('backButton', handleAndroidBack)
-    : Promise.resolve(null)
-  const isAndroidPlatform = Capacitor.getPlatform() === 'android'
-  // Register independent Capacitor plugin listeners concurrently instead of
-  // serializing each bridge round-trip before the first frame renders.
-  let launchUrl = null
-  let retainedLaunchUrl = null
-  let receivedAppState = false
-  let backgroundStateTimeout = null
-  let appStateVersion = 0
-
-  // The listener also receives the launch URL, which it retains until the app
-  // subscribes. Open it once, since notification links open a new tab each time.
-  const urlHandlePromise = CapacitorApp.getLaunchUrl().then(result => {
-    launchUrl = result?.url
-    retainedLaunchUrl = launchUrl
-    return CapacitorApp.addListener('appUrlOpen', ({ url }) => {
-      if (retainedLaunchUrl && url === retainedLaunchUrl) {
-        retainedLaunchUrl = null
-        return
-      }
-      // A link tapped during the setup below replaces the launch URL it opens at
-      // its end. Sign-in callbacks are not destinations, so they neither replace
-      // the launch URL nor get replaced.
-      if (!isSyncServerOidcCallbackUrl(url) && !isSyncServerOidcCallbackUrl(launchUrl)) launchUrl = null
-      retainedLaunchUrl = null
-      openUrl(url)
-    })
-  })
-
-  const [
-    backButtonHandle,
-    removeAndroidBack,
-    urlHandle,
-    shortcutHandle,
-    removeReminderActions,
-    removeMediaActions,
-    appStateHandle,
-    appState,
-  ] = await Promise.all([
-    backButtonHandlePromise,
-    isAndroidPlatform
-      ? initializeAndroidBack({
-          back: handleAndroidBack,
-          getPreview: getAndroidBackPreview,
-          shouldIntercept: shouldInterceptAndroidBack
-        }).catch(error => {
-          console.error('Unable to enable predictive back', error)
-          return null
-        })
-      : Promise.resolve(null),
-    urlHandlePromise,
-    AppShortcuts.addListener('click', async ({ shortcutId }) => {
-      // A shortcut that launched the app arrives before the saved tabs are
-      // restored, which would replace the page it opens.
-      await startupTabsReady
-      if (shortcutId === 'downloads') {
-        await store.dispatch('showSettingsWindow', 'downloads')
-        return
-      }
-      const path = getAppShortcutPath(shortcutId)
-      if (!path) return
-      if (shortcutId === 'refreshSubscriptions') requestSubscriptionFeedRefresh()
-      await store.dispatch('hideSettingsWindow')
-      await openInternalPath({ path })
-    }),
-    initializeCapacitorLiveReminderActions(async (videoId) => {
-      await startupTabsReady
-      handleYoutubeLink(`https://www.youtube.com/watch?v=${videoId}`, { doCreateNewTab: true })
-    }, showInAppNotification),
-    addAndroidMediaSessionActionListener(({ action, ...details }) => {
-      tabMediaCoordinator.dispatchAction(action, details)
-    }),
-    CapacitorApp.addListener('appStateChange', ({ isActive }) => {
-      if (isAndroidPlatform) setAndroidAppActive(isActive)
-      receivedAppState = true
-      appStateVersion += 1
-      const version = appStateVersion
-      playbackScreenWake?.setAppActive(isActive)
-      clearTimeout(backgroundStateTimeout)
-      if (isAndroidPlatform && !isActive) {
-        // The launcher briefly stops the PiP Activity while returning to its
-        // existing task. Do not hide or pause playback for that handoff.
-        const checkBackgroundState = async () => {
-          if (await isAndroidLauncherReturnInProgress()) {
-            if (version === appStateVersion) {
-              backgroundStateTimeout = setTimeout(checkBackgroundState, 10_000)
-            }
-            return
-          }
-          const state = await CapacitorApp.getState().catch(() => ({ isActive: false }))
-          if (version !== appStateVersion || state.isActive) return
-          setAndroidAppVisible(false)
-          if (shouldPauseAndroidPlaybackOnAppStateChange(
-            false,
-            store.getters.getContinuePlaybackWhenScreenIsLocked
-          )) tabMediaCoordinator.pauseAll()
-        }
-        backgroundStateTimeout = setTimeout(checkBackgroundState, 250)
-        return
-      }
-      setAndroidAppVisible(isActive)
-      if (shouldPauseAndroidPlaybackOnAppStateChange(
-        isActive,
-        store.getters.getContinuePlaybackWhenScreenIsLocked
-      )) tabMediaCoordinator.pauseAll()
-    }),
-    urlHandlePromise.then(() => CapacitorApp.getState().catch(() => ({ isActive: true }))),
-  ])
-
-  let disposed = false
-  let stopShortcutUpdates = () => {}
-  let stopHomeWidgetUpdates = () => {}
-  let stopMediaButtonSetting = () => {}
-  whenStartupSplashHidden(() => {
-    if (disposed) return
-    stopShortcutUpdates = watch(locale, () => {
-      const shortcuts = createAppShortcuts({
-        refreshSubscriptions: t('Feed.Refresh Feed', { subscriptionName: t('Subscriptions.Subscriptions') }),
-        userplaylists: t('Playlists'),
-        history: t('History.History'),
-        downloads: t('Settings.Download Settings.Download Settings'),
-      })
-      AppShortcuts.set({ shortcuts: supportsYtDlp ? shortcuts : shortcuts.filter(shortcut => shortcut.id !== 'downloads') }).catch(error => console.error('Failed to update app shortcuts', error))
-    }, { immediate: true })
-    stopHomeWidgetUpdates = syncHomeWidgets(store, watch)
-    stopMediaButtonSetting = watch(
-      () => store.getters.getIgnoreHeadphoneControls,
-      setAndroidMediaButtonsIgnored,
-      { immediate: true }
-    )
-  })
-  const handleTaskRemoved = () => tabMediaCoordinator.pauseAll()
-  window.addEventListener('opentubex:android-task-removed', handleTaskRemoved)
-  if (!receivedAppState) {
-    if (isAndroidPlatform) setAndroidAppActive(appState.isActive)
-    playbackScreenWake?.setAppActive(appState.isActive)
-    setAndroidAppVisible(appState.isActive)
-  }
-  retainedLaunchUrl = null
-  if (launchUrl) await openUrl(launchUrl)
-
-  return () => {
-    disposed = true
-    clearTimeout(backgroundStateTimeout)
-    stopShortcutUpdates()
-    stopHomeWidgetUpdates()
-    shortcutHandle.remove()
-    backButtonHandle?.remove()
-    removeAndroidBack?.()
-    urlHandle.remove()
-    appStateHandle.remove()
-    window.removeEventListener('opentubex:android-task-removed', handleTaskRemoved)
-    playbackScreenWake?.setAppActive(false)
-    setAndroidAppActive(null)
-    setAndroidAppVisible(null)
-    removeReminderActions()
-    removeMediaActions()
-    stopMediaButtonSetting()
-  }
-}
-
 // Pages without a static title publish their own
 const windowTitle = computed(() => typeof route.meta.title === 'string'
   ? translateWindowTitle(route.meta.title)
@@ -4257,6 +2883,28 @@ const {
   hasVisibleGamepadLayer,
   deactivateActiveRangeInput,
 })
+
+// Only the mobile apps call these, so other builds leave the integrations out.
+const { enableCapacitorIntegrations, startDeferredCapacitorIntegrations } = isCapacitor
+  ? useCapacitorIntegrations({
+      store,
+      t,
+      locale,
+      dataReady,
+      isAnyPromptOpen,
+      navigation,
+      pageSwipe,
+      organizerSwipeActive,
+      organizerPrewarming,
+      handleYoutubeLink,
+      handleExternalLink,
+      openExternalMedia,
+      handleSharedText,
+      handleAndroidBack,
+      getAndroidBackPreview,
+      shouldInterceptAndroidBack,
+    })
+  : {}
 
 /** @type {import('vue').ComputedRef<string>} */
 const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)

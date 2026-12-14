@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
-import { shallowReactive, watch } from 'vue'
+import { computed, shallowReactive, watch } from 'vue'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { getCapacitorTabPreviewRegion } from '../helpers/capacitorTabPreviewRegion.js'
 import { isRendered } from '../helpers/rendered.js'
@@ -136,6 +136,27 @@ export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Pro
     document.removeEventListener('visibilitychange', schedule)
     window.removeEventListener('resize', schedule)
   }
+}
+
+/**
+ * Starts the previews of the app's tabs, which pause while the header's page
+ * swipe or the tab organizer pull runs or prewarms, and skip loading tabs.
+ * @param {import('vuex').Store} store
+ * @param {object} gestures
+ * @param {import('vue').Ref<object | null>} gestures.pageSwipe
+ * @param {import('vue').Ref<boolean>} gestures.organizerSwipeActive
+ * @param {import('vue').Ref<boolean>} gestures.organizerPrewarming
+ * @param {Promise<void>} tabsReady
+ * @param {{ isTabLoading: (tabId: string) => boolean }} navigation
+ * @returns {() => void} stops the previews
+ */
+export function initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation) {
+  return initializeCapacitorTabPreviews(
+    store,
+    computed(() => pageSwipe.value || organizerSwipeActive.value || organizerPrewarming.value),
+    tabsReady,
+    tabId => navigation.isTabLoading(tabId)
+  )
 }
 
 /**

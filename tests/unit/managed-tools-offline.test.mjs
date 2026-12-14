@@ -7,8 +7,8 @@ import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecover
 import { managedToolErrorMessage } from '../../src/renderer/helpers/managedToolErrors.js'
 import { MINIMUM_RECOMMENDED_YT_DLP_VERSION, MINIMUM_SIGNED_IN_YT_DLP_VERSION, isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../../src/ytDlpVersion.js'
 
-const source = await readFile(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-const initializeSource = source.slice(source.indexOf('async function initializeManagedExternalSoftware('), source.indexOf('/**\n * Checks installed managed tools'))
+const source = await readFile(new URL('../../src/renderer/composables/useManagedExternalSoftware.js', import.meta.url), 'utf8')
+const initializeSource = source.slice(source.indexOf('  async function initializeManagedExternalSoftware('), source.indexOf('  /**\n   * Checks installed managed tools'))
 const flush = async () => { for (let i = 0; i < 100; i++) await Promise.resolve() }
 
 function setup(t, online, checkInternet) {

@@ -106,9 +106,9 @@ test('Android background playback follows Home even when Chromium stays visible 
 
 for (const eventFirst of [false, true]) {
   test(`Android initial visibility preserves ${eventFirst ? 'a newer app-state event' : 'the initial snapshot without an event'}`, async () => {
-    const source = await readFile(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-    const start = source.indexOf('async function enableCapacitorIntegrations() {')
-    const integration = source.slice(start, source.indexOf('\nconst windowTitle', start))
+    const source = await readFile(new URL('../../src/renderer/composables/useCapacitorIntegrations.js', import.meta.url), 'utf8')
+    const start = source.indexOf('  async function registerCapacitorIntegrations(startupTabsReady) {')
+    const integration = source.slice(start, source.indexOf('\n  }\n', start) + 4)
     const initialState = Promise.withResolvers()
     const requestedState = Promise.withResolvers()
     const changes = []
@@ -127,9 +127,8 @@ for (const eventFirst of [false, true]) {
     let backPresses = 0
     let nativeAppActive = true
     let requestedInitialState = false
-    const enable = vm.runInNewContext(`${integration}\nenableCapacitorIntegrations`, {
+    const enable = vm.runInNewContext(`${integration}\nregisterCapacitorIntegrations`, {
       window,
-      startupTabsReady: Promise.resolve(),
       whenStartupSplashHidden: callback => callback(),
       Capacitor: { getPlatform: () => 'android' },
       handleAndroidBack: () => { backPresses++ },
@@ -173,7 +172,7 @@ for (const eventFirst of [false, true]) {
       setTimeout,
       clearTimeout,
     })
-    const enabling = enable()
+    const enabling = enable(Promise.resolve())
     await requestedState.promise
     if (eventFirst) listener({ isActive: false })
     initialState.resolve({ isActive: true })
