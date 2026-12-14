@@ -63,7 +63,8 @@ export function moveItemToRenderedOrder(items, getId, id, order) {
 /**
  * Puts playlist entries into the given order, in the positions they hold now.
  * Entries that the order leaves out, such as ones added since it was taken,
- * keep their positions, as `reorderVideos` of the playlist datastore saves them.
+ * keep their positions. The playlist datastore saves orders this way, and views
+ * show orders that are still being saved the same way.
  * @template {{ playlistItemId: string }} T
  * @param {T[]} entries
  * @param {string[]} playlistItemIds
