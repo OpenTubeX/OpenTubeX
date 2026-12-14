@@ -3,7 +3,6 @@
     ref="shelfElement"
     class="homeShelf"
     :class="{ hasControls: layout.showControls, tvRow: tvLayout }"
-    :style="{ '--home-shelf-transition-duration': transitionDuration }"
     data-home-shelf
     data-animation-speed-managed
   >
@@ -33,26 +32,31 @@
         <FtIcon :icon="['fas', direction < 0 ? 'angle-left' : 'angle-right']" />
       </button>
     </template>
+    <!-- A touch swipe pages the shelf too. While it, or the slide of a page
+         change, runs, the neighboring page renders beside the current one.
+         The click listener only drops the click that ends a swipe. -->
+    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
     <div
       ref="shelfViewport"
       class="shelfViewport"
       @focusin="revealMoreTvItems($event.target)"
+      @pointerdown="startSwipe"
+      @pointermove="moveSwipe"
+      @pointerup="finishSwipe"
+      @pointercancel="finishSwipe($event, true)"
+      @click.capture="suppressSwipeClick"
     >
-      <Transition
-        :name="slideTransitionName"
-        @before-enter="showPage"
-        @before-leave="hideLeavingPage"
-        @leave-cancelled="showPage"
+      <div
+        v-for="page in renderedPages"
+        :key="page"
+        class="shelfPage"
+        :style="{ '--home-shelf-columns': layout.pageSize }"
+        :data-home-shelf-page="page + 1"
+        :inert="page !== pageIndex"
+        :aria-hidden="page !== pageIndex ? 'true' : undefined"
       >
-        <div
-          :key="pageIndex"
-          class="shelfPage"
-          :style="{ '--home-shelf-columns': layout.pageSize }"
-          :data-home-shelf-page="pageIndex + 1"
-        >
-          <slot :items="pageItems" />
-        </div>
-      </Transition>
+        <slot :items="itemsForPage(page)" />
+      </div>
     </div>
 
     <FtIconButton
@@ -77,7 +81,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { isRendered } from '../../helpers/rendered'
 import { useI18n } from 'vue-i18n'
 
@@ -85,6 +89,9 @@ import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import { FtIcon } from '@opentubex/icons'
 
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
+import { shouldFinishPageSwipe } from '../../helpers/capacitorPageSwipe'
+import { createFrameWrite } from '../../helpers/frameWrite'
+import { holdPageGesture } from '../../helpers/pageGestures'
 import { getHomeShelfLayout } from '../../helpers/homeShelfPagination'
 import store from '../../store/index'
 import { attachTvRowScroll } from '../../helpers/tvRowScroll'
@@ -112,8 +119,9 @@ const { t } = useI18n()
 const shelfElement = useTemplateRef('shelfElement')
 const shelfWidth = ref(0)
 const pageIndex = ref(0)
+// The page rendered beside the current one while a swipe or slide moves both.
+const companionPage = ref(null)
 const pageAnnouncement = ref('')
-const slideDirection = ref('next')
 let resizeObserver = null
 
 // The TV layout's remote moves through the whole shelf, which scrolls along.
@@ -122,9 +130,11 @@ const layout = computed(() => tvLayout.value
   ? { pageSize: Math.max(1, props.items.length), showControls: false }
   : getHomeShelfLayout(shelfWidth.value, props.items.length, props.itemMinWidth, props.itemGap))
 const pageCount = computed(() => Math.max(1, Math.ceil(props.items.length / layout.value.pageSize)))
-const slideTransitionName = computed(() => `shelf-${slideDirection.value}`)
-const transitionDuration = computed(() => {
-  return `${240 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed)}ms`
+// Sorted, so the pages keep their DOM order when the companion becomes current.
+const renderedPages = computed(() => {
+  const companion = companionPage.value
+  if (companion === null || companion >= pageCount.value) return [pageIndex.value]
+  return companion < pageIndex.value ? [companion, pageIndex.value] : [pageIndex.value, companion]
 })
 // A TV row renders its items in batches as the focus or a pointer nears its
 // end, so long ones, such as hundreds of new videos, render only what is seen.
@@ -132,11 +142,13 @@ const TV_ROW_BATCH = 24
 // Items that the focus can reach from the last rendered one before the next batch shows.
 const TV_ROW_LOOKAHEAD = 6
 const tvItemCount = ref(TV_ROW_BATCH)
-const pageItems = computed(() => {
+
+/** @param {number} page */
+function itemsForPage(page) {
   if (tvLayout.value) return props.items.slice(0, tvItemCount.value)
-  const start = pageIndex.value * layout.value.pageSize
+  const start = page * layout.value.pageSize
   return props.items.slice(start, start + layout.value.pageSize)
-})
+}
 
 function renderMoreTvItems() {
   if (tvItemCount.value < props.items.length) tvItemCount.value += TV_ROW_BATCH
@@ -151,16 +163,40 @@ function revealMoreTvItems(target) {
   if (index >= tvItemCount.value - TV_ROW_LOOKAHEAD) renderMoreTvItems()
 }
 
+// Page numbers mean other items once the page size changes.
+watch(() => layout.value.pageSize, () => {
+  cancelSwipe()
+  endSlide()
+})
 watch([pageCount, () => props.items], () => {
   pageIndex.value = Math.min(pageIndex.value, pageCount.value - 1)
 })
 
-function changePage(offset) {
-  const targetPage = Math.min(pageCount.value - 1, Math.max(0, pageIndex.value + offset))
-  if (targetPage === pageIndex.value) { return }
+/** @param {number} page */
+function getPageElement(page) {
+  return shelfViewport.value?.querySelector(`:scope > [data-home-shelf-page="${page + 1}"]`) ?? null
+}
 
-  slideDirection.value = offset > 0 ? 'next' : 'previous'
-  pageIndex.value = targetPage
+/** @param {number} offset */
+function pageTransform(offset) {
+  return `translate3d(${offset}px, 0, 0)`
+}
+
+/**
+ * Measures the viewport once per gesture or slide.
+ * @returns {{ width: number, sign: 1 | -1 }} `sign` is the side of the screen
+ * that the next page comes from: 1 for the right, -1 for the left.
+ */
+function measureViewport() {
+  const viewport = shelfViewport.value
+  if (!viewport) return { width: 0, sign: 1 }
+  return {
+    width: viewport.getBoundingClientRect().width,
+    sign: getComputedStyle(viewport).direction === 'rtl' ? -1 : 1,
+  }
+}
+
+function announcePage() {
   pageAnnouncement.value = t('Home Page.Shelf page status', {
     section: props.label,
     page: pageIndex.value + 1,
@@ -168,14 +204,199 @@ function changePage(offset) {
   })
 }
 
-function hideLeavingPage(element) {
-  element.inert = true
-  element.setAttribute('aria-hidden', 'true')
+/**
+ * The running slide, which ends early when another page change or a swipe starts.
+ * @type {{ end: () => void } | null}
+ */
+let slide = null
+
+function endSlide() {
+  const running = slide
+  slide = null
+  running?.end()
 }
 
-function showPage(element) {
-  element.inert = false
-  element.removeAttribute('aria-hidden')
+/**
+ * Slides the page that was current from `from` to its end position, and the
+ * companion page beside it, which becomes current when `commit` is set.
+ * @param {{ from: number, side: 1 | -1, width: number, commit: boolean, release?: () => void }} options
+ * `side` is the side of the screen where the companion page is.
+ */
+async function slidePages({ from, side, width, commit, release = () => {} }) {
+  const startPage = pageIndex.value
+  const otherPage = companionPage.value
+  commit &&= otherPage !== null
+  if (commit) {
+    pageIndex.value = otherPage
+    companionPage.value = startPage
+    announcePage()
+  }
+  /** @type {Animation[]} */
+  const animations = []
+  const running = {
+    end() {
+      const startElement = getPageElement(startPage)
+      const otherElement = otherPage === null ? null : getPageElement(otherPage)
+      // Keep the page that leaves where it ended until Vue removes it.
+      const leaving = commit ? startElement : otherElement
+      if (leaving) leaving.style.transform = pageTransform(commit ? -side * width : side * width)
+      const staying = commit ? otherElement : startElement
+      staying?.style.removeProperty('transform')
+      for (const animation of animations) animation.cancel()
+      companionPage.value = null
+      release()
+    },
+  }
+  slide = running
+  // A page change renders the companion page first.
+  await nextTick()
+  if (slide !== running) return
+  const reducedMotion = document.documentElement.dataset.reducedMotion === 'reduce'
+  const duration = 240 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed)
+  const to = commit ? -side * width : 0
+  for (const [page, start] of [[startPage, 0], [otherPage, side * width]]) {
+    const element = page === null ? null : getPageElement(page)
+    if (!element) continue
+    element.style.removeProperty('transform')
+    if (reducedMotion || width <= 0) continue
+    animations.push(element.animate(
+      [{ transform: pageTransform(from + start) }, { transform: pageTransform(to + start) }],
+      { duration, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' }
+    ))
+  }
+  await Promise.all(animations.map(animation => animation.finished.catch(() => {})))
+  if (slide === running) endSlide()
+}
+
+/** @param {number} offset */
+function changePage(offset) {
+  const targetPage = Math.min(pageCount.value - 1, Math.max(0, pageIndex.value + offset))
+  if (targetPage === pageIndex.value) { return }
+
+  cancelSwipe()
+  endSlide()
+  const { width, sign } = measureViewport()
+  companionPage.value = targetPage
+  slidePages({ from: 0, side: offset > 0 ? sign : -sign, width, commit: true, release: holdPageGesture() })
+}
+
+/**
+ * The touch that may swipe the shelf, from its pointerdown on.
+ * @type {{ id: number, x: number, y: number, time: number, dragging: boolean,
+ *   width: number, sign: 1 | -1, offset: number, side: 1 | -1, target: number | null,
+ *   release: (() => void) | null } | null}
+ */
+let swipe = null
+let swipeClickPointerId = null
+let swipeClickTimeout = null
+// The latest position of the finger, which the next frame writes.
+const swipeWrite = createFrameWrite()
+
+function clearSwipeClick() {
+  clearTimeout(swipeClickTimeout)
+  swipeClickTimeout = null
+  swipeClickPointerId = null
+}
+
+/** @param {PointerEvent} event */
+function startSwipe(event) {
+  if (event.isPrimary) clearSwipeClick()
+  if (event.pointerType !== 'touch' || !event.isPrimary || !layout.value.showControls || tvLayout.value) return
+  cancelSwipe()
+  swipe = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    time: event.timeStamp,
+    dragging: false,
+    width: 0,
+    sign: 1,
+    offset: 0,
+    side: 1,
+    target: null,
+    release: null,
+  }
+}
+
+/** @param {PointerEvent} event */
+function moveSwipe(event) {
+  const pointer = swipe
+  if (!pointer || pointer.id !== event.pointerId) return
+  const distance = event.clientX - pointer.x
+  if (!pointer.dragging) {
+    const vertical = Math.abs(event.clientY - pointer.y)
+    if (Math.max(Math.abs(distance), vertical) < 10) return
+    // Vertical drags scroll the page.
+    if (vertical * 1.2 >= Math.abs(distance)) {
+      swipe = null
+      return
+    }
+    // A finger that catches a sliding page ends its slide.
+    endSlide()
+    pointer.dragging = true
+    pointer.release = holdPageGesture()
+    Object.assign(pointer, measureViewport())
+    swipeClickPointerId = event.pointerId
+    // A drag that starts with the release has nothing left to capture.
+    if (event.type !== 'pointerup') shelfViewport.value?.setPointerCapture(event.pointerId)
+  }
+
+  // Dragging toward the left reveals the page on the right.
+  const side = distance < 0 ? 1 : -1
+  const page = pageIndex.value + side * pointer.sign
+  const target = page >= 0 && page < pageCount.value ? page : null
+  if (companionPage.value !== target) companionPage.value = target
+  // Past the first and last page, the page resists the finger.
+  const offset = target === null
+    ? distance / 4
+    : Math.max(-pointer.width, Math.min(pointer.width, distance))
+  Object.assign(pointer, { offset, side, target })
+  const { width } = pointer
+  swipeWrite.schedule(() => {
+    const current = getPageElement(pageIndex.value)
+    if (current) current.style.transform = pageTransform(offset)
+    const companion = target === null ? null : getPageElement(target)
+    if (companion) companion.style.transform = pageTransform(offset + side * width)
+  })
+}
+
+/**
+ * @param {PointerEvent} event
+ * @param {boolean} [canceled]
+ */
+function finishSwipe(event, canceled = false) {
+  const pointer = swipe
+  if (!pointer || pointer.id !== event.pointerId) return
+  // A busy page can merge its last moves into the release.
+  if (!canceled) moveSwipe(event)
+  swipeWrite.cancel()
+  swipe = null
+  if (!pointer.dragging) return
+  // Keep suppressing the click that pointerup dispatches, then expire it even
+  // when none follows.
+  swipeClickTimeout = setTimeout(clearSwipeClick, 0)
+  const commit = !canceled && pointer.target !== null &&
+    shouldFinishPageSwipe(pointer.offset, pointer.width, event.timeStamp - pointer.time)
+  slidePages({ from: pointer.offset, side: pointer.side, width: pointer.width, commit, release: pointer.release ?? undefined })
+}
+
+/** Ends a swipe without moving the pages, such as when their size changes. */
+function cancelSwipe() {
+  swipeWrite.cancel()
+  const pointer = swipe
+  swipe = null
+  if (!pointer?.dragging) return
+  for (const page of renderedPages.value) getPageElement(page)?.style.removeProperty('transform')
+  companionPage.value = null
+  pointer.release?.()
+}
+
+/** @param {MouseEvent} event */
+function suppressSwipeClick(event) {
+  if (swipeClickPointerId === null || event.detail === 0) return
+  clearSwipeClick()
+  event.preventDefault()
+  event.stopPropagation()
 }
 
 onMounted(() => {
@@ -210,6 +431,9 @@ watch(() => props.items, () => {
 }, { flush: 'post' })
 
 onBeforeUnmount(() => {
+  cancelSwipe()
+  endSlide()
+  clearSwipeClick()
   resizeObserver?.disconnect()
   tvRowScroll.value?.dispose()
 })
@@ -248,32 +472,14 @@ onBeforeUnmount(() => {
   scroll-padding-inline: 64px;
 }
 
-.shelf-next-enter-active,
-.shelf-next-leave-active,
-.shelf-previous-enter-active,
-.shelf-previous-leave-active {
-  transition: transform var(--home-shelf-transition-duration) cubic-bezier(0.2, 0, 0, 1);
+/* A horizontal touch drag swipes between the pages. */
+.hasControls .shelfViewport {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Pages that a swipe or a page change can move stay promoted. */
+.hasControls .shelfPage {
   will-change: transform;
-}
-
-.shelf-next-enter-from,
-.shelf-previous-leave-to {
-  transform: translateX(100%);
-}
-
-.shelf-next-leave-to,
-.shelf-previous-enter-from {
-  transform: translateX(-100%);
-}
-
-.homeShelf:dir(rtl) .shelf-next-leave-to,
-.homeShelf:dir(rtl) .shelf-previous-enter-from {
-  transform: translateX(100%);
-}
-
-.homeShelf:dir(rtl) .shelf-next-enter-from,
-.homeShelf:dir(rtl) .shelf-previous-leave-to {
-  transform: translateX(-100%);
 }
 
 .homeShelf:dir(rtl) .shelfArrow :deep(.icon) {
@@ -333,12 +539,5 @@ onBeforeUnmount(() => {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-:root[data-reduced-motion='reduce'] .shelf-next-enter-from,
-:root[data-reduced-motion='reduce'] .shelf-next-leave-to,
-:root[data-reduced-motion='reduce'] .shelf-previous-enter-from,
-:root[data-reduced-motion='reduce'] .shelf-previous-leave-to {
-  transform: none;
 }
 </style>

@@ -220,6 +220,32 @@ test('shows local activity and keeps Home customization after relaunch', async (
   await expect(newSinceLastVisit.locator('[aria-hidden="true"][data-home-shelf-page]')).toHaveCount(0)
   await expect(newSinceLastVisit.getByText('New Home post', { exact: true })).toBeVisible()
 
+  // Touch swipes page the shelf too, and a swipe that starts on a card does not open it.
+  const touch = await page.context().newCDPSession(page)
+  const swipeShelf = async (distance) => {
+    const box = await newSinceLastVisit.locator('[data-home-shelf-page] a').first().boundingBox()
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    for (let step = 1; step <= 5; step++) {
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ ...point, x: point.x + distance * step / 5 }]
+      })
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  await swipeShelf(-160)
+  await expect(newSinceLastVisit.locator('[data-home-shelf-page]:not([inert])')).toHaveAttribute('data-home-shelf-page', '2')
+  await expect(newSinceLastVisit.locator('[aria-hidden="true"][data-home-shelf-page]')).toHaveCount(0)
+  await expect(newSinceLastVisit.getByRole('status'))
+    .toHaveText(/New since last visit, page 2 of \d+\./)
+  await swipeShelf(160)
+  await expect(newSinceLastVisit.locator('[data-home-shelf-page]:not([inert])')).toHaveAttribute('data-home-shelf-page', '1')
+  await expect(newSinceLastVisit.locator('[aria-hidden="true"][data-home-shelf-page]')).toHaveCount(0)
+  await expect(newSinceLastVisit.getByText('New Home post', { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/#\/home$/)
+  await touch.detach()
+
   await page.getByRole('button', { name: 'Customize Home' }).click()
   const customizer = page.getByRole('region', { name: 'Customize Home' })
   await customizer.getByText('Recent playlists', { exact: true }).click()
