@@ -56,7 +56,8 @@
   padding-inline: 16px;
 }
 
-.datePickerPopup button {
+/* Resets the calendar's own buttons, not the padding of the FtButton actions. */
+.datePickerPopup :where(.calendarTitle, .calendarStep, .calendarDay, .calendarMonth) {
   font: inherit;
   color: inherit;
   background: transparent;
@@ -150,9 +151,11 @@
   text-align: center;
 }
 
+/* The margin keeps the circles of neighboring days apart. */
 .datePickerPopup .calendarDay {
-  inline-size: var(--calendar-cell-size);
-  block-size: var(--calendar-cell-size);
+  inline-size: calc(var(--calendar-cell-size) - 4px);
+  block-size: calc(var(--calendar-cell-size) - 4px);
+  margin: 2px;
   border-radius: var(--shape-corner-full);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -208,8 +211,12 @@
 .calendarActions {
   display: flex;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 8px;
   align-self: stretch;
+}
+
+.calendarActions > :deep(.btn) {
+  margin: 0;
 }
 
 @media (forced-colors: active) {
