@@ -72,7 +72,9 @@ test('quitting during a live recording keeps what it recorded', { timeout: 10_00
     await new Promise(resolve => setTimeout(resolve, 10))
   }
   const [{ child, signals, args }] = spawned
-  child.stdout.emit('data', '__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t\t\t"Live stream"\n__OPENTUBEX_LIVE__:True\nprogress=continue\n')
+  // The prefixes carry the download's token
+  const prefix = name => new RegExp(`__OPENTUBEX_${name}_\\w+__:`).exec(args.find(arg => arg.includes(`__OPENTUBEX_${name}_`)))[0]
+  child.stdout.emit('data', `__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t\t\t"Live stream"\n${prefix('LIVE')}True\nprogress=continue\n`)
   assert.equal(downloads.getRunningYtDlpDownloadCount(), 1)
 
   const shutdown = downloads.shutdownYtDlpDownloads()
@@ -83,9 +85,7 @@ test('quitting during a live recording keeps what it recorded', { timeout: 10_00
   // yt-dlp finishes the file with what it recorded
   const recording = join(userData, 'Live stream [aaaaaaaaaaa].mp4')
   await writeFile(recording, 'recorded')
-  // The prefix carries the download's token
-  const filePrefix = /__OPENTUBEX_FILE_\w+__:/.exec(args.find(arg => arg.includes('__OPENTUBEX_FILE_')))[0]
-  child.stdout.emit('data', `${filePrefix}"aaaaaaaaaaa"\tNA\tNA\tNA\t"${recording}"\n`)
+  child.stdout.emit('data', `${prefix('FILE')}"aaaaaaaaaaa"\tNA\tNA\tNA\t"${recording}"\n`)
   child.exitCode = 0
   child.emit('close', 0)
   await shutdown

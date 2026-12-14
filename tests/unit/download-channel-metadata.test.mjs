@@ -23,6 +23,7 @@ function createHandler(status, { isExternalMedia = false, payload = {} } = {}) {
     // Each download prints its lines with a token of its own
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA_token__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE_token__:',
+    LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE_token__:',
     PROCESSING_PREFIX: '__OPENTUBEX_PROCESSING__:',
     isVideoId,
     parseYtDlpPrintedField,

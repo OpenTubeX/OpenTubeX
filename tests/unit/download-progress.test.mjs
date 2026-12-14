@@ -38,6 +38,7 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
     sendStatus: force => updates.push({ ...status, force }),
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     SUBTITLE_DESTINATION_REGEX: /^never$/,
     PROGRESS_REGEX: /^\[download\]\s+(\d+(?:\.\d+)?)%(?:.*?\bat\s+(\S+))?(?:.*?\bETA\s+(\S+))?/,
     POSTPROCESSING_START_REGEX: /^never$/,
@@ -116,6 +117,14 @@ test('unknown transfer measurements do not leak yt-dlp placeholders', () => {
   assert.equal(status.percent, 0)
   assert.equal(status.speed, null)
   assert.equal(status.eta, null)
+})
+
+test('only live lines with the download\'s token mark it live, so a media address cannot forge one', () => {
+  const { status } = replay([
+    '__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t\t\t"Episode"',
+    '__OPENTUBEX_LIVE__:True',
+  ], 'preparing', { LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE_token__:' })
+  assert.notEqual(status.live, true)
 })
 
 test('live recordings show the recorded length and size that FFmpeg reports', () => {
@@ -254,6 +263,7 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
     errorLines: [],
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
   })
   listeners['stdout:data']('__OPENTUBEX_PREPARING__:aaaaaaaaaaa\n')
   listeners['stderr:data']('__OPENTUBEX_DOWN')
@@ -321,6 +331,7 @@ function finishDownload({ code, payload, destinations, stderr, subtitleFormat = 
     showAutomaticDownloadNotification: (_, state) => notifications.push(state),
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
+    LIVE_LINE_PREFIX: '__OPENTUBEX_LIVE__:',
     DOWNLOAD_STOPPED_ERROR,
     Date,
   })

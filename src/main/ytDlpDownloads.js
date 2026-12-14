@@ -842,10 +842,11 @@ async function startYtDlpDownload(
   // yt-dlp's own lines show IDs unescaped, and those of a media file come from
   // its address, such as a feed's enclosure, where an encoded line break could
   // start a line of its own. Only the lines with this download's token record
-  // files and their metadata.
+  // files and their metadata, or mark the download live.
   const lineToken = randomBytes(16).toString('hex')
   const FINAL_PATH_PREFIX = `__OPENTUBEX_FILE_${lineToken}__:`
   const FINAL_METADATA_PREFIX = `__OPENTUBEX_METADATA_${lineToken}__:`
+  const LIVE_LINE_PREFIX = `__OPENTUBEX_LIVE_${lineToken}__:`
   // yt-dlp would otherwise load a yt-dlp.conf from the download folder, which
   // anything that saves there can write, and run its `--exec` commands.
   const args = [
@@ -898,8 +899,11 @@ async function startYtDlpDownload(
   /** @type {string} */
   const downloadFolder = (await settings._findOne('ytDlpDownloadFolderPath'))?.value || app.getPath('downloads')
   // The global custom arguments lead these, so they can keep a playlist in one process.
-  const { args: commandArgs, truncatesLongTitles, directoryFields } =
+  const { args: builtArgs, truncatesLongTitles, directoryFields } =
     buildYtDlpDownloadArguments(payload, typeof globalCustomArgsSetting === 'string' ? globalCustomArgsSetting : '')
+  const commandArgs = builtArgs.map(arg => arg === `video:${LIVE_PREFIX}%(is_live)s\t%(duration|)s`
+    ? `video:${LIVE_LINE_PREFIX}%(is_live)s\t%(duration|)s`
+    : arg)
   // Custom arguments follow the destination, so an option missing its value
   // cannot take `--paths` as its value. Each process appends its own URLs.
   args.push('--paths', downloadFolder, ...splitDownloadArguments(payload, commandArgs, 1).shared)
@@ -1344,8 +1348,8 @@ async function startYtDlpDownload(
       delete part.recordedBytes
       delete part.stopRequestedAt
     }
-    if (line.startsWith(LIVE_PREFIX)) {
-      const [rawLive, rawDuration] = line.slice(LIVE_PREFIX.length).split('\t')
+    if (line.startsWith(LIVE_LINE_PREFIX)) {
+      const [rawLive, rawDuration] = line.slice(LIVE_LINE_PREFIX.length).split('\t')
       part.live = rawLive === 'True'
       const duration = Number(rawDuration)
       part.videoDuration = Number.isFinite(duration) && duration > 0 ? duration : null
