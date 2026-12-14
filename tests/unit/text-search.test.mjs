@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { findSubsequenceIndexes, fuzzyTextScore, fuzzyWordScore, normalizeSearchText } from '../../src/renderer/helpers/textSearch.js'
+import { findSubsequenceIndexes, findTextMatches, fuzzyTextScore, fuzzyWordScore, normalizeSearchText } from '../../src/renderer/helpers/textSearch.js'
 
 test('fast search normalization preserves Unicode casing across locales', () => {
   const locales = ['en-US', 'de-DE', 'tr']
@@ -127,4 +127,13 @@ test('rejecting a long unrelated word does not compare every pair of characters'
   })
   assert.equal(fuzzyWordScore(query, 'y'.repeat(256)), Infinity)
   assert.ok(characterReads < 4096, `fuzzy matching read ${characterReads} characters for a 256-character word`)
+})
+
+test('find bar matches keep their offsets in text whose lowercase is longer', () => {
+  // 'İ' lowercases to 'i' and a combining dot, two code units for one.
+  const text = 'İx İX'
+  assert.deepEqual(findTextMatches(text, 'x'), [[1, 2], [4, 5]])
+  assert.deepEqual(findTextMatches(text, 'İX').map(([start, end]) => text.slice(start, end)), ['İx', 'İX'])
+  // Lowercasing keeps its context in such text: a final 'Σ' still becomes 'ς'
+  assert.deepEqual(findTextMatches('ΟΣ İ', 'ος'), [[0, 2]])
 })

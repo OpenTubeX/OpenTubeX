@@ -145,7 +145,7 @@ test('mobile appearance cache preserves colors and the visibility preference', (
 
 test('Capacitor waits for data, tab presentation, and route content before revealing', async () => {
   const source = await readFile(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-  const watcher = source.slice(source.indexOf('const STARTUP_PRELOAD_TIMEOUT_MS'), source.indexOf('watch(presentedTabId, async'))
+  const watcher = source.slice(source.indexOf('const STARTUP_PRELOAD_TIMEOUT_MS'), source.indexOf('watch(historyRetentionDays'))
   let callback
   let reveals = 0
   let releaseRoute

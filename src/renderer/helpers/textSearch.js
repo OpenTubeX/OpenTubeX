@@ -212,3 +212,47 @@ export function fuzzyTextScore(query, candidate, candidateMask) {
   const compactQuery = query.includes(' ') ? query.replaceAll(' ', '') : query
   return Math.min(bestScore, subsequenceScore(compactQuery, candidate, 0, candidate.length, true) + 4)
 }
+
+/**
+ * Finds every case-insensitive occurrence of `query` in `text`, for the find bar.
+ * @param {string} text
+ * @param {string} query
+ * @returns {[number, number][]} start and end offsets into `text`
+ */
+export function findTextMatches(text, query) {
+  const normalizedQuery = query.toLocaleLowerCase()
+  if (normalizedQuery.length === 0) return []
+  let normalizedText = text.toLocaleLowerCase()
+  // Some characters lowercase to more code units, such as 'İ' to 'i' and a
+  // combining dot, so offsets in the lowercase text map back per character.
+  // The whole text stays the text searched, as lowercasing depends on context
+  // (a final 'Σ' becomes 'ς'), and only the lengths come from each character.
+  let starts = null
+  let ends = null
+  if (normalizedText.length !== text.length) {
+    starts = []
+    ends = []
+    let perCharacter = ''
+    let offset = 0
+    for (const character of text) {
+      const lowercase = character.toLocaleLowerCase()
+      for (let i = 0; i < lowercase.length; i++) {
+        starts.push(offset)
+        ends.push(offset + character.length)
+      }
+      perCharacter += lowercase
+      offset += character.length
+    }
+    // Context never changes a lowercase length, but if it did, the offsets
+    // would only fit the text lowercased per character
+    if (perCharacter.length !== normalizedText.length) normalizedText = perCharacter
+  }
+  const matches = []
+  let index = normalizedText.indexOf(normalizedQuery)
+  while (index !== -1) {
+    const end = index + normalizedQuery.length
+    matches.push(starts ? [starts[index], ends[end - 1]] : [index, end])
+    index = normalizedText.indexOf(normalizedQuery, end)
+  }
+  return matches
+}

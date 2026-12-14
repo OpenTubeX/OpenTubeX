@@ -3,8 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-const handlers = source.slice(source.indexOf('function handleKeyboardShortcutKeyup('), source.indexOf('async function prepareAndReloadTab('))
+const source = readFileSync(new URL('../../src/renderer/components/TabBar/TabSwitcherOverlay.vue', import.meta.url), 'utf8')
 
 function createSwitcher() {
   const timers = new Map()
@@ -41,8 +40,7 @@ function createSwitcher() {
     clearTimeout: id => timers.delete(id)
   }
   const api = vm.runInNewContext(`
-    ${source.slice(source.indexOf('let tabSwitcherPreviewRequestId'), source.indexOf('let findbarMatches'))}
-    ${handlers}
+    ${source.slice(source.indexOf('let tabSwitcherPreviewRequestId'), source.indexOf('defineExpose('))}
     ;({ cycleTabSwitcher, cancelTabSwitcher, handleKeyboardShortcutKeyup })`, context)
   return {
     ...api,
