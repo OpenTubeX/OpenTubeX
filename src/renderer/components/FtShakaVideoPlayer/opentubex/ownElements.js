@@ -47,8 +47,7 @@ const { t } = i18n.global
  * @property {string} mediaTabId
  * @property {import('vue').ComputedRef<string>} mediaKey
  * @property {import('vue').Ref<boolean>} isLive
- * @property {import('vue').Ref<boolean>} fullWindowEnabled
- * @property {() => boolean} isNativeFullscreenActive
+ * @property {() => boolean} isFullscreenOrFullWindow
  * @property {() => boolean} isPlayerFullscreenOrFullWindow
  * @property {(textTracks: shaka.extern.Track[], caption: object) => shaka.extern.Track | null} findMatchingTextTrack
  * @property {(caption: object, player: shaka.Player) => Promise<boolean>} selectCaptionTranslation
@@ -233,7 +232,7 @@ export const OWN_ELEMENTS = [
     create: (ctx, rootElement, controls) => new ChapterOverlayButton(
       ctx.currentChapterTitle,
       ctx.chaptersAvailable,
-      ctx.isNativeFullscreenActive() || ctx.fullWindowEnabled.value
+      ctx.isFullscreenOrFullWindow()
         ? ctx.showChaptersOverlay.value
         : ctx.props.sidebarChaptersOpen,
       ctx.events,
@@ -450,7 +449,7 @@ export const OWN_ELEMENTS = [
     registries: ['overflow'],
     // Outside full screen and full window, the information is on the page.
     create: (ctx, rootElement, controls) => new VideoInfoButton(ctx.events, rootElement, controls,
-      () => ctx.props.shortsPlayer || ctx.isNativeFullscreenActive() || ctx.fullWindowEnabled.value),
+      () => ctx.props.shortsPlayer || ctx.isFullscreenOrFullWindow()),
   },
   {
     name: 'ft_lock_controls',

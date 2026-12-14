@@ -1,4 +1,4 @@
-import { overrideShakaMethods } from './overrideShakaMethods.js'
+import { bindGuardedFullscreenToggle } from './fullscreenToggle.js'
 
 // When a page element requests fullscreen, Electron starts the window's switch
 // to fullscreen and keeps the page fullscreen until macOS reports that the
@@ -7,29 +7,12 @@ import { overrideShakaMethods } from './overrideShakaMethods.js'
 // the window first, as View > Toggle fullscreen does, leaves the element's
 // request no window switch to wait for.
 export function bindMacFullscreen(controls, { enterWindowFullscreen, leaveWindowFullscreen }) {
-  const toggle = controls.toggleFullScreen.bind(controls)
-  let pending = null
-  let disposed = false
-  const restore = overrideShakaMethods(controls, {
-    toggleFullScreen: () => {
-      if (pending) return pending
-      if (disposed) return Promise.resolve()
-      if (controls.isFullScreenEnabled()) return toggle()
-      pending = (async () => {
-        try {
-          if (await enterWindowFullscreen() && !disposed) await toggle()
-        } finally {
-          // Leave the window fullscreen entered for a video that didn't follow,
-          // because the player closed or the element request failed.
-          if (disposed || !controls.isFullScreenEnabled()) leaveWindowFullscreen()
-          pending = null
-        }
-      })()
-      return pending
+  return bindGuardedFullscreenToggle(controls, {
+    before: enterWindowFullscreen,
+    after(disposed) {
+      // Leave the window fullscreen entered for a video that didn't follow,
+      // because the player closed or the element request failed.
+      if (disposed || !controls.isFullScreenEnabled()) leaveWindowFullscreen()
     },
   })
-  return () => {
-    disposed = true
-    restore()
-  }
 }
