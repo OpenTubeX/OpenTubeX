@@ -96,7 +96,7 @@ export function externalMediaPlaylistEntry(item) {
     author: item.author ?? '',
     authorId: getExternalMediaAuthorId(item.platform, item.channelId),
     ...(item.thumbnail ? { thumbnail: item.thumbnail } : {}),
-    lengthSeconds: item.duration > 0 ? item.duration : 0,
+    lengthSeconds: Number.isFinite(item.duration) && item.duration > 0 ? item.duration : 0,
     published: Number.isFinite(item.published) && item.published > 0 ? item.published : 0,
     ...(Number.isFinite(item.viewCount) ? { viewCount: item.viewCount } : {}),
     type: 'video',
