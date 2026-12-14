@@ -190,7 +190,12 @@ export async function openMockedVideo(page, videoId = 'jNQXAC9IVRw', { waitForPl
   } finally {
     await previousPlayer?.dispose()
   }
-  await expect(player).toBeVisible({ timeout: 30_000 })
+  await expect(player).toBeVisible({ timeout: 30_000 }).catch(async error => {
+    // A watch page that failed to load shows its error instead of the player
+    const pageErrors = await page.locator(`${activeTab} .errorMessage`).allInnerTexts().catch(() => [])
+    if (pageErrors.length) error.message += `\nThe watch page shows: ${pageErrors.join(' | ')}`
+    throw error
+  })
 
   return wait ? waitForPlayback(page) : page.locator(`${activeTab} video`)
 }

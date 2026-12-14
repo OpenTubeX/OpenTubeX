@@ -825,6 +825,32 @@ async function attachRecordedEvents(testInfo, page) {
   }
 }
 
+/** @type {WeakMap<import('@playwright/test').TestInfo, ((testInfo: import('@playwright/test').TestInfo) => Promise<void>)[]>} */
+const failureAttachments = new WeakMap()
+
+/**
+ * Runs `attach` when the current test fails, while its app is still open.
+ * Helpers use it for state only a failure needs, such as what their mocks
+ * served. Like attachScreenshot, it never fails the test.
+ *
+ * @param {(testInfo: import('@playwright/test').TestInfo) => Promise<void>} attach
+ */
+export function attachOnFailure(attach) {
+  const testInfo = base.info()
+  failureAttachments.set(testInfo, [...failureAttachments.get(testInfo) ?? [], attach])
+}
+
+/** @param {import('@playwright/test').TestInfo} testInfo */
+async function runFailureAttachments(testInfo) {
+  for (const attach of failureAttachments.get(testInfo) ?? []) {
+    try {
+      await withTimeout(attach(testInfo), 10_000)
+    } catch {
+      // ignored on purpose, see above
+    }
+  }
+}
+
 /**
  * Rejects when the promise has not settled within the timeout.
  * @template T
@@ -1316,6 +1342,7 @@ export const test = base.extend({
       if (appHandle && failed && await isRendererResponsive(appHandle.page)) {
         await attachScreenshot(testInfo, appHandle.page, 'failure')
         await attachRecordedEvents(testInfo, appHandle.page)
+        await runFailureAttachments(testInfo)
       } else if (appHandle && failed) {
         testInfo.annotations.push({ type: 'warning', description: 'The renderer stopped responding or crashed, so no failure screenshot was taken' })
         await attachUnresponsiveRendererReport(testInfo, appHandle).catch(() => {})

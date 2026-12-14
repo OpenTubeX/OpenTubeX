@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 
 import { expect } from '@playwright/test'
 
-import { abortUnmockedRequest, repoRoot } from './app.mjs'
+import { abortUnmockedRequest, attachOnFailure, repoRoot } from './app.mjs'
 import { commentTranslationResponse, decodeCommentTranslationAction, fixtureKey, SHARED_PLAYER_SCRIPT } from './innertube.mjs'
 import { DEMO_MEDIA_DURATION_SECONDS, demoPlayerResponse, routeDemoMedia, routeIframeApi, routeWatchPageHtml, stubPoToken } from './media.mjs'
 
@@ -189,6 +189,46 @@ function addCommentImages(body, attachments) {
 }
 
 /**
+ * Serves mocked Innertube responses and, when the test fails, attaches what
+ * each one sent next to what the page received. A `/player` response once
+ * reached the app without its body although the mock had sent it, which only
+ * the trace's network log showed.
+ */
+function recordServedInnertubeResponses() {
+  const startedAt = Date.now()
+  /** @type {{ atMs: number, endpoint: string, client?: string, status: number, sentBytes: number, request: import('@playwright/test').Request }[]} */
+  const entries = []
+  attachOnFailure(async testInfo => {
+    const rows = await Promise.all(entries.map(async ({ request, ...entry }) => {
+      const response = await request.response().catch(() => null)
+      return {
+        ...entry,
+        contentLength: response?.headers()['content-length'],
+        receivedBytes: await response?.body().then(body => body.length, error => error.message),
+        failure: request.failure()?.errorText
+      }
+    }))
+    await testInfo.attach('mocked innertube responses', { body: JSON.stringify(rows, null, 2), contentType: 'application/json' })
+  })
+  return {
+    /**
+     * @param {import('@playwright/test').Route} route
+     * @param {number} status
+     * @param {string | Buffer} body
+     */
+    fulfill(route, status, body) {
+      const request = route.request()
+      let client
+      try {
+        client = JSON.parse(request.postData() ?? '{}').context?.client?.clientName
+      } catch {}
+      entries.push({ atMs: Date.now() - startedAt, endpoint: new URL(request.url()).pathname, client, status, sentBytes: Buffer.byteLength(body), request })
+      return route.fulfill({ status, contentType: 'application/json', body })
+    }
+  }
+}
+
+/**
  * Serves the watch page for `jNQXAC9IVRw` from the committed Innertube
  * fixtures, without any network access.
  *
@@ -248,6 +288,7 @@ export async function mockWatchPage(app, page, {
   originalTexts
 } = {}) {
   const counters = new Map()
+  const served = recordServedInnertubeResponses()
   const includeCaptions = captionTranslations || captionCueSettings !== '' ||
     captionText !== 'Original caption' || captionVideoIds !== null || extraCaptionTracks.length > 0
 
@@ -369,7 +410,7 @@ export async function mockWatchPage(app, page, {
         json.microformat.playerMicroformatRenderer.hasYpcMetadata = true
       }
 
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) })
+      return served.fulfill(route, 200, JSON.stringify(json))
     }
 
     if (url.includes('/youtubei/v1/')) {
@@ -485,10 +526,10 @@ export async function mockWatchPage(app, page, {
           }))
           body = Buffer.from(JSON.stringify(json))
         }
-        return route.fulfill({ status: 200, contentType: 'application/json', body })
+        return served.fulfill(route, 200, body)
       }
       console.warn(`[e2e] Missing watch page fixture: ${key}`)
-      return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
+      return served.fulfill(route, 404, '{}')
     }
 
     return route.fallback()
