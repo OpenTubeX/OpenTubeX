@@ -1,5 +1,6 @@
 import store from '../store/index'
 import { MAIN_PROFILE_ID } from '../../constants'
+import { channelGroupPrompt } from './contextMenuPrompts'
 import { normalizeChannelHandle } from './feed-metadata'
 import { normalizeSubscriptionChannelSettings } from './subscription-channels'
 import { showToast } from './utils'
@@ -48,15 +49,18 @@ function showSaveFailedToast(t) {
  * @param {{ _id: string, separate?: boolean, subscriptions: { id: string }[] }} profile
  * @param {{ id: string, name: string, thumbnail?: string | null, handle?: string | null }} channel
  * @param {(key: string, ...args: unknown[]) => string} t
- * @param {ReturnType<typeof normalizeSubscriptionChannelSettings>} [settings]
+ * @param {object} [options]
+ * @param {ReturnType<typeof normalizeSubscriptionChannelSettings>} [options.settings]
+ * @param {boolean} [options.offerGroups] whether the confirmation offers to
+ *   add the channel to a group, for callers that don't show the groups themselves
  * @returns {Promise<boolean>} whether the subscription was saved
  */
-export function subscribeToChannel(profile, channel, t, settings) {
-  return queueChange(() => saveSubscription(profile, channel, t, settings))
+export function subscribeToChannel(profile, channel, t, options) {
+  return queueChange(() => saveSubscription(profile, channel, t, options))
 }
 
 /** @type {typeof subscribeToChannel} */
-async function saveSubscription(profile, { id, name, thumbnail = null, handle = null }, t, settings) {
+async function saveSubscription(profile, { id, name, thumbnail = null, handle = null }, t, { settings, offerGroups = false } = {}) {
   const root = profilesSharingWith(profile)[0]
   const profileIds = [profile._id]
   if (profile._id !== root._id && !isProfileSubscribed(root, id)) profileIds.push(root._id)
@@ -87,7 +91,21 @@ async function saveSubscription(profile, { id, name, thumbnail = null, handle = 
     store.dispatch('updateSubscriptionDetails', { channelId: id, channelHandle })
   }
 
-  showToast({ message: t('Channel.Added channel to your subscriptions'), icon: ['fas', 'subscriptions'] })
+  // Without groups the button would only lead to creating one, which the subscription settings offer.
+  const addToGroup = offerGroups && store.getters.getSubscriptionGroupList.length > 0
+  showToast({
+    message: t('Channel.Added channel to your subscriptions'),
+    icon: ['fas', 'subscriptions'],
+    ...addToGroup && {
+      time: 5000,
+      buttons: [{
+        label: t('Subscription Groups.Add to Group'),
+        icon: ['fas', 'layer-group'],
+        primary: true,
+        action: () => { channelGroupPrompt.value = { channelId: id, channelName: name } }
+      }]
+    }
+  })
   // Only the first profile to subscribe adds the channel to All Channels.
   if (profileIds.includes(MAIN_PROFILE_ID)) mirrorYouTubeSubscription(id, true)
   return true

@@ -1,0 +1,77 @@
+<template>
+  <FtPrompt
+    v-if="!groupEditorOpen"
+    :label="t('Subscription Groups.Add to Group')"
+    autosize
+    @click="emit('close')"
+  >
+    <p
+      class="channelName"
+      dir="auto"
+    >
+      {{ channelName }}
+    </p>
+    <FtSubscriptionGroupChips
+      role="group"
+      :aria-label="t('Subscription Groups.Groups')"
+      class="groupChips"
+      :channel-id="channelId"
+      @new-group="groupEditorOpen = true"
+    />
+    <FtFlexBox>
+      <FtButton
+        :label="t('Close')"
+        :icon="['fas', 'xmark']"
+        @click="emit('close')"
+      />
+    </FtFlexBox>
+  </FtPrompt>
+  <!-- Replaces the prompt right away, so the editor doesn't wait for its exit animation -->
+  <FtSubscriptionGroupEditor
+    v-else
+    :initial-channel-ids="[channelId]"
+    @close="emit('close')"
+  />
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import FtButton from '../FtButton/FtButton.vue'
+import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
+import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import FtSubscriptionGroupChips from '../FtSubscriptionGroupChips/FtSubscriptionGroupChips.vue'
+import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
+
+defineProps({
+  channelId: {
+    type: String,
+    required: true
+  },
+  channelName: {
+    type: String,
+    required: true
+  }
+})
+
+const emit = defineEmits(['close'])
+
+const { t } = useI18n()
+
+const groupEditorOpen = ref(false)
+</script>
+
+<style scoped>
+.channelName {
+  margin-block: 0 16px;
+  color: var(--secondary-text-color);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.groupChips {
+  justify-content: center;
+  margin-block-end: 16px;
+}
+</style>

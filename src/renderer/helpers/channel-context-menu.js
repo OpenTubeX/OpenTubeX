@@ -1,5 +1,5 @@
 import store from '../store/index'
-import { channelUnsubscribeConfirmation } from './contextMenuPrompts'
+import { channelGroupPrompt, channelUnsubscribeConfirmation } from './contextMenuPrompts'
 import { getPlatformFetch } from './platformFetch'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
 import { isPlatformEnabled } from './enabledPlatforms'
@@ -110,6 +110,15 @@ export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
   // The action applies to the profile the menu showed, even if it changes before the user confirms.
   const profileId = store.getters.getActiveProfile._id
   const getProfile = () => store.getters.getProfileList.find(profile => profile._id === profileId)
+  // Like the confirmation of a subscription, only offered to those who use groups
+  if (subscribed && store.getters.getSubscriptionGroupList.length > 0) {
+    items.unshift({
+      label: t('Subscription Groups.Add to Group'),
+      icon: ['fas', 'layer-group'],
+      enabled: true,
+      run: () => { channelGroupPrompt.value = { channelId: id, channelName: name } }
+    })
+  }
   return [{
     label: subscribed ? t('Channel.Unsubscribe') : t('Channel.Subscribe'),
     icon: ['fas', subscribed ? 'user-minus' : 'user-plus'],
@@ -119,7 +128,7 @@ export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
         const profile = getProfile()
         if (profile) {
           const { subscribeToChannel } = await import('./channel-subscriptions')
-          await subscribeToChannel(profile, { id, name, thumbnail }, t)
+          await subscribeToChannel(profile, { id, name, thumbnail }, t, { offerGroups: true })
         }
       } else if (await confirmUnsubscription(name)) {
         const profile = getProfile()
