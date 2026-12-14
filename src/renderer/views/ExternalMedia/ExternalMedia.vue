@@ -479,6 +479,7 @@
               :tags="metadata.tags"
               :license="metadata.license"
               :always-expanded="phonePanelsEnabled"
+              :expanded="descriptionMode === 'expanded'"
               @timestamp-event="seekTo"
             />
           </FtPhonePanel>
@@ -986,7 +987,10 @@ const chatShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value ==
 const transcriptShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'transcript' : showTranscript.value)
 // The description components take HTML, while yt-dlp returns plain text
 const descriptionHtml = computed(() => escapeHTML(info.value?.description ?? ''))
-const hasDescription = computed(() => Boolean(info.value?.description || metadata.value.tags?.length || metadata.value.license))
+const descriptionMode = computed(() => store.getters.getVideoDescriptionMode)
+// Like on the watch page, the Video Descriptions setting can hide it
+const hasDescription = computed(() => descriptionMode.value !== 'hide' &&
+  Boolean(info.value?.description || metadata.value.tags?.length || metadata.value.license))
 
 // The order in which actions move to the More menu
 const TOOLBAR_OVERFLOW_ORDER = ['externalPlayer', 'transcript', 'liveChat']
