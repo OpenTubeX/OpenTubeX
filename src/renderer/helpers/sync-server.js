@@ -805,6 +805,19 @@ function externalMediaThumbnail(video) {
     : null
 }
 
+/**
+ * A synced playlist entry of media from another site with the thumbnail saved
+ * here, when the device that synced it had none.
+ * @template {{ id: string, thumbnail_url?: unknown }} T
+ * @param {T} video
+ * @param {{ id: string, thumbnail_url?: unknown }} source
+ * @returns {T}
+ */
+function withExternalMediaThumbnail(video, source) {
+  const thumbnail = externalMediaThumbnail(video) === null ? externalMediaThumbnail(source) : null
+  return thumbnail ? { ...video, thumbnail_url: thumbnail } : video
+}
+
 function videoToLocal(video, timeAdded = Date.now()) {
   const thumbnail = externalMediaThumbnail(video)
   return {
@@ -1231,7 +1244,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       const payload = videoToRemote(video, options)
       if (!payload) continue
       const existing = localMetadataById.get(video.videoId)
-      localMetadataById.set(video.videoId, existing ? enrichSyncVideo(existing, payload) : payload)
+      localMetadataById.set(video.videoId, existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, payload), payload) : payload)
     }
     const mergedVideoIds = mergeIds(
       localVideosById.keys(),
@@ -1251,7 +1264,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       const localMetadata = localMetadataById.get(videoId)
       const existing = remoteVideosById.get(videoId)
       if (!localMetadata) continue
-      const enriched = existing ? enrichSyncVideo(existing, localMetadata) : localMetadata
+      const enriched = existing ? withExternalMediaThumbnail(enrichSyncVideo(existing, localMetadata), localMetadata) : localMetadata
       if (!metadataEquals(existing, enriched)) remoteVideosToAdd.push(enriched)
       remoteVideosById.set(videoId, enriched)
     }

@@ -736,4 +736,10 @@ test('playlist entries of media from other sites sync only with encryption and s
   await context.syncPlaylists(adapter, secondDevice, secondSnapshot, options)
   await context.syncPlaylists(adapter, firstDevice, firstSnapshot, options)
   assert.deepEqual(localVideos(firstDevice), [youTubeVideo])
+
+  // A device with the thumbnail that another one saved the episode without uploads it.
+  const { thumbnail: _thumbnail, ...withoutThumbnail } = episode
+  await context.syncPlaylists(adapter, createStore([{ _id: 'covers', playlistName: 'Covers', videos: [withoutThumbnail] }]), {}, options)
+  await context.syncPlaylists(adapter, createStore([{ _id: 'covers', playlistName: 'Covers', videos: [structuredClone(episode)] }]), {}, options)
+  assert.equal((await adapter.getPlaylist('covers')).videos[0].thumbnail_url, episode.thumbnail)
 })
