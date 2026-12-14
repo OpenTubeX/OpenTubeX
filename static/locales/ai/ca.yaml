@@ -256,6 +256,8 @@ Home Page:
   Empty description: Aquí apareixeran els vídeos que comenceu, les llistes de reproducció que utilitzeu, les baixades i els recordatoris.
   All sections hidden: Totes les seccions estan ocultes
   All sections hidden description: Personalitzeu l'inici per tornar a mostrar una secció.
+  Hide subscribed channels: Oculta els canals subscrits
+  Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
   Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
@@ -1950,6 +1952,7 @@ Settings:
       Paid Promotion Badge: Insígnia de promoció de pagament
       A-B Repeat: Repetició A-B
       Full Screen Video Title: Títol del vídeo a finestra completa i pantalla completa
+      Subscribed Channels: Vídeos de canals subscrits
     Show Watch Dates: Mostra les dates de visualització
     Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
     Level:
@@ -1959,6 +1962,8 @@ Settings:
       Light: "Lleuger"
       Strict: "Estricte"
       Custom: "Personalitzat"
+    Hide Subscribed in Up Next: Oculta els vídeos de canals subscrits a A continuació
+    Hide Videos: Vídeos ocults
   Data Settings:
     Backup separate profile data: "Aquesta còpia de seguretat també conté les dades de {count} perfil separat, que es restaura en aquest perfil. | Aquesta còpia de seguretat també conté les dades de {count} de perfils separats, que es restauren en aquests perfils. | Aquesta còpia de seguretat també conté les dades de {count} perfils separats, que es restauren en aquests perfils."
     Subscription cache file: "Aquest fitxer només desa a la memòria cau els vídeos de les teves subscripcions, no els canals. Tria profiles.db o una exportació de subscripcions."
@@ -3090,6 +3095,8 @@ Video:
   Expires: Caduca {time}
   Muted Duration: 'Silenciat: {duration}'
   Video Title Unavailable: El títol del vídeo no està disponible
+  Hide Video: Oculta el vídeo
+  Unhide Video: Mostra el vídeo
 Playlist:
   Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
@@ -3547,6 +3554,8 @@ Tooltips:
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
     Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
+    Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
+    Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
   Subscription Settings:
     Pin Header While Scrolling: "Manté les pestanyes i els grups de la pàgina de Subscripcions a la part superior mentre et desplaces. Als telèfons, s'amaguen quan et desplaces cap avall."
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
@@ -4400,3 +4409,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Voleu reiniciar OpenTubeX?'
   Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
+Video Hidden: S’ha ocultat el vídeo de la cerca i les recomanacions
+Video Unhidden: El vídeo torna a aparèixer a la cerca i les recomanacions

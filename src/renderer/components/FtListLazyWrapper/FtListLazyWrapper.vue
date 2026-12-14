@@ -47,6 +47,7 @@
           :can-move-video-up="canMoveVideoUp"
           :can-move-video-down="canMoveVideoDown"
           :can-remove-from-playlist="canRemoveFromPlaylist"
+          :can-hide-video="useChannelsHiddenPreference"
           :force-list-type="layout"
           :show-grab-bar="showGrabBar && layout === 'grid'"
           :grab-bar-enabled="isDraggable && layout === 'grid'"
@@ -254,6 +255,13 @@ const channelsHiddenNames = computed(() => {
   return store.getters.getActiveChannelsHiddenNames
 })
 
+/** Hidden videos apply where hidden channels do. @type {import('vue').ComputedRef<Set<string>>} */
+const hiddenVideoIds = computed(() => {
+  if (!props.useChannelsHiddenPreference) { return EMPTY_SET }
+
+  return store.getters.getActiveVideosHiddenIds
+})
+
 /** @type {import('vue').ComputedRef<Set<string>>} */
 const aiSlopChannels = computed(() => {
   if (!props.useChannelsHiddenPreference) { return EMPTY_SET }
@@ -270,11 +278,12 @@ const forbiddenTitles = computed(() => {
 /**
  * @param {{
  *   hiddenChannelNames: Set<string>,
+ *   hiddenVideoIds: Set<string>,
  *   forbiddenTitles: string[],
  *   otherFilters: boolean,
  * }} filters `otherFilters` adds the filters that always remove items
  */
-function isHidden({ hiddenChannelNames, forbiddenTitles, otherFilters }) {
+function isHidden({ hiddenChannelNames, hiddenVideoIds, forbiddenTitles, otherFilters }) {
   const dataType = finalDataType.value
 
   if (dataType === 'video' || dataType === 'shortVideo') {
@@ -282,6 +291,7 @@ function isHidden({ hiddenChannelNames, forbiddenTitles, otherFilters }) {
       hideLiveStreams: otherFilters && hideLiveStreams.value,
       hideUpcomingPremieres: otherFilters && hideUpcomingPremieres.value,
       hiddenChannelNames,
+      hiddenVideoIds,
       aiSlopChannels: otherFilters ? aiSlopChannels.value : EMPTY_SET,
       forbiddenTitles,
       membersOnlyChannelIds: otherFilters && props.hideMembersOnly ? store.getters.getMembersOnlyChannelIdSet : null
@@ -338,6 +348,7 @@ const showResult = computed(() => {
 
   return !isHidden({
     hiddenChannelNames: blurBlockedItems.value ? EMPTY_SET : channelsHiddenNames.value,
+    hiddenVideoIds: blurBlockedItems.value ? EMPTY_SET : hiddenVideoIds.value,
     forbiddenTitles: blurBlockedItems.value ? [] : forbiddenTitles.value,
     otherFilters: true,
   })
@@ -356,6 +367,7 @@ const blocked = computed(() => {
 
   return isHidden({
     hiddenChannelNames: channelsHiddenNames.value,
+    hiddenVideoIds: hiddenVideoIds.value,
     forbiddenTitles: forbiddenTitles.value,
     otherFilters: false,
   })

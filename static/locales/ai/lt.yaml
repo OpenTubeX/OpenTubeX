@@ -245,6 +245,8 @@ Home Page:
   Empty description: Čia bus rodomi pradėti vaizdo įrašai, naudoti grojaraščiai, atsisiuntimai ir priminimai.
   All sections hidden: Visi skyriai paslėpti
   All sections hidden description: Tinkinkite pradžios puslapį, kad vėl būtų rodomas skyrius.
+  Hide subscribed channels: Slėpti prenumeruojamus kanalus
+  Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
   Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
@@ -1872,6 +1874,7 @@ Settings:
       Paid Promotion Badge: Mokamos reklamos ženklelis
       A-B Repeat: A–B kartojimas
       Full Screen Video Title: Vaizdo įrašo pavadinimas viso lango ir viso ekrano režimu
+      Subscribed Channels: Prenumeruojamų kanalų vaizdo įrašai
     Show Watch Dates: Rodyti žiūrėjimo datas
     Minimum Views in Search Results: Mažiausias peržiūrų skaičius paieškos rezultatuose
     Level:
@@ -1881,6 +1884,8 @@ Settings:
       Light: "Lengvas"
       Strict: "Griežtas"
       Custom: "Pasirinktinai"
+    Hide Subscribed in Up Next: Slėpti prenumeruojamų kanalų vaizdo įrašus skiltyje „Sekantis“
+    Hide Videos: Paslėpti vaizdo įrašai
   Data Settings:
     Backup separate profile data: "Šioje atsarginėje kopijoje taip pat yra {count} atskiro profilio duomenys, kurie atkuriami į tą profilį. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius."
     Subscription cache file: "Šiame faile talpinami tik jūsų prenumeratų vaizdo įrašai, o ne kanalai. Vietoj jo pasirinkite profiles.db arba prenumeratų eksportą."
@@ -2982,6 +2987,8 @@ Video:
   Expires: Baigsis {time}
   Muted Duration: 'Nutildyta: {duration}'
   Video Title Unavailable: Vaizdo įrašo pavadinimas nepasiekiamas
+  Hide Video: Slėpti vaizdo įrašą
+  Unhide Video: Rodyti vaizdo įrašą
 Playlist:
   Jump to Current Video: "Pereiti prie dabartinio vaizdo įrašo"
   Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
@@ -3403,6 +3410,8 @@ Tooltips:
     Hide Videos on Watch: Prenumeratų ir kanalų puslapių kortelėse Vaizdo įrašai, Shorts ir Tiesiogiai slepia peržiūrėtus vaizdo įrašus. Tai neturi įtakos kanalų puslapių kortelei Pradžia
     Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
     Minimum Views in Search Results: "Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
+    Hide Subscribed in Up Next: Slepia prenumeruojamų kanalų vaizdo įrašus peržiūros puslapio skiltyje „Sekantis“, įskaitant pabaigos ekrano ir viso ekrano rekomendacijas. Automatinis paleidimas juos taip pat praleidžia.
+    Hide Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“ ir rekomendacijose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
   Subscription Settings:
     Pin Header While Scrolling: "Slenkant laiko Prenumeratų puslapio skirtukus ir grupes viršuje. Telefonuose jie pasislepia slenkant žemyn."
     Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, kiti pažymėti kanalai atnaujinami iškart po jo. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."
@@ -4256,3 +4265,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Paleisti OpenTubeX iš naujo?'
   Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'
+Video Hidden: Vaizdo įrašas paslėptas iš paieškos ir rekomendacijų
+Video Unhidden: Vaizdo įrašas vėl rodomas paieškoje ir rekomendacijose

@@ -304,7 +304,7 @@
                   :playlist-videos="watchingPlaylist ? upcomingPlaylistVideos : []"
                   :playlist-id="playlistId"
                   :playlist-type="playlistType"
-                  :recommendations="hideRecommendedVideos ? [] : displayedRecommendations"
+                  :recommendations="tvUpNextRecommendations"
                   @pause-player="pausePlayer"
                 />
               </template>

@@ -216,6 +216,8 @@ Home Page:
   Empty description: Videor du börjar titta på, spellistor du använder, nedladdningar och påminnelser visas här.
   All sections hidden: Alla avsnitt är dolda
   All sections hidden description: Anpassa startsidan för att visa ett avsnitt igen.
+  Hide subscribed channels: Dölj kanaler du prenumererar på
+  Hide subscribed channels description: Döljer videor från kanaler du prenumererar på, så att nya kanaler får mer utrymme.
 Subscriptions:
   Refresh Cancel Failed: "Uppdateringen kunde inte avbrytas. Försök igen."
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: Märket för betald marknadsföring
       A-B Repeat: A-B-upprepning
       Full Screen Video Title: Videotitel i helfönster och helskärm
+      Subscribed Channels: Videor från kanaler du prenumererar på
     Show Watch Dates: Visa visningsdatum
     Minimum Views in Search Results: Minsta antal visningar i sökresultat
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "Lätt"
       Strict: "Strikt"
       Custom: "Anpassat"
+    Hide Subscribed in Up Next: Dölj videor från kanaler du prenumererar på i Kommer härnäst
+    Hide Videos: Dolda videor
   Data Settings:
     Backup separate profile data: "Den här säkerhetskopian innehåller också data från {count} separat profil, som återställs till den profilen. | Den här säkerhetskopian innehåller också data från {count} separata profiler, som återställs till de profilerna."
     Subscription cache file: "Den här filen cachar bara videorna från dina prenumerationer, inte kanalerna. Välj profiles.db eller en export av prenumerationer i stället."
@@ -2586,6 +2591,8 @@ Video:
   Expires: Upphör {time}
   Muted Duration: 'Ljudlöst: {duration}'
   Video Title Unavailable: Videotiteln är inte tillgänglig
+  Hide Video: Dölj videon
+  Unhide Video: Visa videon igen
 Playlist:
   Jump to Current Video: "Gå till aktuell video"
   Sort Loading Progress: "Läser in videor för sortering: {loaded} av {total}"
@@ -2974,6 +2981,8 @@ Tooltips:
     Blocked Items: Dölj tar bort videor, spellistor och kanaler som matchar listorna nedan. Gör suddig visar dem suddiga tills du visar dem. Visa ignorerar listorna.
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
     Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
+    Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
+    Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
   Subscription Settings:
     Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
@@ -3755,3 +3764,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Starta om OpenTubeX?'
   Message: 'En nedladdning pågår fortfarande. Starta om OpenTubeX ändå? | Nedladdningar som fortfarande pågår: {count}. Starta om OpenTubeX ändå?'
+Video Hidden: Videon döljs i sökningar och rekommendationer
+Video Unhidden: Videon visas i sökningar och rekommendationer igen

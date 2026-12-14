@@ -216,6 +216,8 @@ Home Page:
   Empty description: Zde se zobrazí videa, která začnete sledovat, používané playlisty, stažené soubory a připomenutí.
   All sections hidden: Všechny sekce jsou skryté
   All sections hidden description: Přizpůsobte domovskou stránku a některou sekci znovu zobrazte.
+  Hide subscribed channels: Skrýt odebírané kanály
+  Hide subscribed channels description: Skryje videa z kanálů, které odebíráte, aby nové kanály dostaly více prostoru.
 Subscriptions:
   Refresh Cancel Failed: "Obnovení se nepodařilo zrušit. Zkuste to znovu."
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: Označení placené propagace
       A-B Repeat: Opakování A-B
       Full Screen Video Title: Název videa v režimu celého okna a celé obrazovky
+      Subscribed Channels: Videa z odebíraných kanálů
     Show Watch Dates: Zobrazovat data zhlédnutí
     Minimum Views in Search Results: Minimální počet zhlédnutí ve výsledcích hledání
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "Mírná"
       Strict: "Přísná"
       Custom: "Vlastní"
+    Hide Subscribed in Up Next: Skrýt videa z odebíraných kanálů v části Další
+    Hide Videos: Skrytá videa
   Data Settings:
     Backup separate profile data: "Tato záloha obsahuje také data {count} samostatného profilu, která se obnoví do tohoto profilu. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů."
     Subscription cache file: "Tento soubor obsahuje jen mezipaměť videí z vašich odběrů, ne samotné kanály. Vyberte místo něj profiles.db nebo export odběrů."
@@ -2585,6 +2590,8 @@ Video:
   Expires: Vyprší {time}
   Muted Duration: 'Ztlumeno: {duration}'
   Video Title Unavailable: Název videa není dostupný
+  Hide Video: Skrýt video
+  Unhide Video: Zobrazit video
 Playlist:
   Jump to Current Video: "Přejít na aktuální video"
   Sort Loading Progress: "Načítání videí k seřazení: {loaded} z {total}"
@@ -2973,6 +2980,8 @@ Tooltips:
     Blocked Items: Skrýt odstraní videa, playlisty a kanály, které odpovídají seznamům níže. Rozmazat je zobrazí rozmazané, dokud je neodkryjete. Zobrazit seznamy ignoruje.
     Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
     Minimum Views in Search Results: "Skryje z výsledků hledání videa s menším počtem zhlédnutí. Živé přenosy, nadcházející premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
+    Hide Subscribed in Up Next: Skryje videa z kanálů, které odebíráte, z části Další na stránce přehrávání, včetně doporučení na závěrečné obrazovce a na celé obrazovce. Automatické přehrávání je také přeskočí.
+    Hide Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních ani doporučeních. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
   Subscription Settings:
     Pin Header While Scrolling: "Při posouvání drží karty a skupiny stránky Odběry nahoře. Na telefonech se při posouvání dolů skryjí."
     Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, ostatní zaškrtnuté kanály se obnoví hned po něm. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
@@ -3755,3 +3764,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Restartovat OpenTubeX?'
   Message: 'Stále probíhá stahování. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX?'
+Video Hidden: Video skryto z vyhledávání a doporučení
+Video Unhidden: Video se znovu zobrazuje ve vyhledávání a doporučeních

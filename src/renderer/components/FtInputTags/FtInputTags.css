@@ -16,6 +16,12 @@
   overflow-wrap: anywhere;
 }
 
+.tagListDescription {
+  margin-block: 4px 8px;
+  color: var(--secondary-text-color);
+  font-size: 14px;
+}
+
 .disabledMsg {
   color: rgb(233 255 108);
   padding-block-end: 10px;

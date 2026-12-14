@@ -48,6 +48,7 @@
             <FtListVideo
               :data="video"
               appearance="result"
+              can-hide-video
             />
           </FtBlockedItem>
         </HomeRecommendationEntry>

@@ -216,6 +216,8 @@ Home Page:
   Empty description: Başlattığınız videolar, kullandığınız oynatma listeleri, indirmeler ve hatırlatıcılar burada görünür.
   All sections hidden: Tüm bölümler gizli
   All sections hidden description: Bir bölümü yeniden göstermek için Ana Sayfayı özelleştirin.
+  Hide subscribed channels: Abone olunan kanalları gizle
+  Hide subscribed channels description: Abone olduğunuz kanalların videolarını gizler, böylece yeni kanallara daha fazla yer kalır.
 Subscriptions:
   Refresh Cancel Failed: "Yenileme iptal edilemedi. Tekrar deneyin."
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: Ücretli tanıtım rozeti
       A-B Repeat: A-B tekrarı
       Full Screen Video Title: Tam pencerede ve tam ekranda video başlığı
+      Subscribed Channels: Abone olunan kanalların videoları
     Show Watch Dates: İzlenme Tarihlerini Göster
     Minimum Views in Search Results: Arama sonuçlarında minimum görüntüleme
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "Hafif"
       Strict: "Sıkı"
       Custom: "Özel"
+    Hide Subscribed in Up Next: Sonraki bölümünde abone olunan kanalların videolarını gizle
+    Hide Videos: Gizlenen videolar
   Data Settings:
     Backup separate profile data: "Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profile geri yüklenir. | Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profillere geri yüklenir."
     Subscription cache file: "Bu dosya yalnızca aboneliklerinizdeki videoları önbelleğe alır, kanalları değil. Bunun yerine profiles.db dosyasını veya bir abonelik dışa aktarımını seçin."
@@ -2585,6 +2590,8 @@ Video:
   Expires: '{time} sona eriyor'
   Muted Duration: 'Sessiz: {duration}'
   Video Title Unavailable: Video başlığı kullanılamıyor
+  Hide Video: Videoyu Gizle
+  Unhide Video: Videoyu Göster
 Playlist:
   Jump to Current Video: "Geçerli videoya git"
   Sort Loading Progress: "Sıralamak için videolar yükleniyor: {loaded}/{total}"
@@ -2973,6 +2980,8 @@ Tooltips:
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
+    Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
+    Hide Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da ve önerilerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
   Subscription Settings:
     Pin Header While Scrolling: "Kaydırırken Abonelikler sayfasının sekmelerini ve gruplarını üstte tutar. Telefonlarda aşağı kaydırırken gizlenirler."
     Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar hemen ardından yenilenir. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
@@ -3755,3 +3764,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX yeniden başlatılsın mı?'
   Message: 'Bir indirme hâlâ sürüyor. OpenTubeX yine de yeniden başlatılsın mı? | Hâlâ süren indirmeler: {count}. OpenTubeX yine de yeniden başlatılsın mı?'
+Video Hidden: Video aramadan ve önerilerden gizlendi
+Video Unhidden: Video aramada ve önerilerde yeniden gösteriliyor

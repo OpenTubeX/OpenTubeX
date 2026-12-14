@@ -216,6 +216,8 @@ Home Page:
   Empty description: Hasten dituzun bideoak, erabiltzen dituzun erreprodukzio-zerrendak, deskargak eta gogorarazpenak hemen agertuko dira.
   All sections hidden: Atal guztiak ezkutatuta daude
   All sections hidden description: Pertsonalizatu hasiera atal bat berriro erakusteko.
+  Hide subscribed channels: Ezkutatu harpidetutako kanalak
+  Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
   Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: Ordainpeko sustapenaren bereizgarria
       A-B Repeat: A-B errepikapena
       Full Screen Video Title: Bideoaren izenburua leiho osoan eta pantaila osoan
+      Subscribed Channels: Harpidetutako kanaletako bideoak
     Show Watch Dates: Erakutsi ikusteko datak
     Minimum Views in Search Results: Gutxieneko ikustaldiak bilaketa-emaitzetan
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "Arina"
       Strict: "Zorrotza"
       Custom: "Pertsonalizatua"
+    Hide Subscribed in Up Next: Ezkutatu harpidetutako kanaletako bideoak Hurrengoa atalean
+    Hide Videos: Ezkutatutako bideoak
   Data Settings:
     Backup separate profile data: "Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horretan leheneratzen dira. | Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horietan leheneratzen dira."
     Subscription cache file: "Fitxategi honek zure harpidetzetako bideoak soilik gordetzen ditu cachean, ez kanalak. Aukeratu profiles.db edo harpidetzen esportazio bat."
@@ -2595,6 +2600,8 @@ Video:
   Expires: '{time} iraungiko da'
   Muted Duration: 'Isilarazita: {duration}'
   Video Title Unavailable: Bideoaren izenburua ez dago erabilgarri
+  Hide Video: Ezkutatu bideoa
+  Unhide Video: Erakutsi bideoa
 Playlist:
   Jump to Current Video: "Joan uneko bideora"
   Sort Loading Progress: "Ordenatzeko bideoak kargatzen: {loaded}/{total}"
@@ -2983,6 +2990,8 @@ Tooltips:
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
+    Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
+    Hide Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan eta gomendioetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
   Subscription Settings:
     Pin Header While Scrolling: "Harpidetzak orriaren fitxak eta taldeak goialdean mantentzen ditu korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen dira."
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
@@ -3765,3 +3774,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX berrabiarazi?'
   Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'
+Video Hidden: Bideoa bilaketatik eta gomendioetatik ezkutatu da
+Video Unhidden: Bideoa berriro erakusten da bilaketan eta gomendioetan

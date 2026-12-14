@@ -148,6 +148,8 @@ Home Page:
   Hide music: "Musik ausblenden"
   Hide music description: "Blendet Songs und Musikvideos aus, auch solche, die YouTube dir wegen deines Hörverlaufs in YouTube Music vorschlägt."
   Hide music in recommendations description: "Blendet Songs und Musikvideos aus. Musik, die du angesehen oder gespeichert hast, beeinflusst deine Empfehlungen nicht mehr."
+  Hide subscribed channels: "Abonnierte Kanäle ausblenden"
+  Hide subscribed channels description: "Blendet Videos von Kanälen aus, die du abonniert hast, damit neue Kanäle mehr Platz bekommen."
   Related to: "Ähnlich wie {title}"
   More from: "Mehr von {channel}"
   Matches interest: "Passend zu deinem Interesse an {topic}"
@@ -1933,6 +1935,7 @@ Settings:
     Hide Sharing Actions: Aktionen zum Teilen ausblenden
     Hide Videos on Watch: Bereits angesehene Videos ausblenden
     Hide Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen ausblenden
+    Hide Subscribed in Up Next: Videos abonnierter Kanäle unter „Nächster Titel“ ausblenden
     Hide Chapters: Kapitel ausblenden
     Hide Popularity Graph: Beliebtheitsdiagramm ausblenden
     Disable A-B Repeat: A-B-Wiederholung deaktivieren
@@ -1944,6 +1947,7 @@ Settings:
       Show: Anzeigen
     Hide Channels: Videos aus Kanälen ausblenden
     Hide Channels Placeholder: Kanal-ID
+    Hide Videos: Ausgeblendete Videos
     Display Titles Without Excessive Capitalisation: Titel ohne übermäßige Großschreibung und Zeichensetzung anzeigen
     Hide Channel Playlists: 'Tab „Playlists“ im Kanal ausblenden'
     Hide Channel Shorts: 'Tab „Shorts“ im Kanal ausblenden'
@@ -1976,6 +1980,7 @@ Settings:
       Sharing Actions: Aktionen zum Teilen
       Watched in Subscriptions: Angesehene Videos in Abos
       Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen
+      Subscribed Channels: Videos abonnierter Kanäle
       Startup Splash: Startbildschirm
       Header Sync Indicator: "Synchronisierungsstatus"
       Featured Channels: Hervorgehobene Kanäle
@@ -2961,6 +2966,8 @@ Video:
   Upcoming: Demnächst
   'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Live-Chat ist für diesen Stream nicht verfügbar. Möglicherweise wurde er vom Uploader deaktiviert.
   Unhide Channel: Kanal anzeigen
+  Hide Video: Video ausblenden
+  Unhide Video: Video anzeigen
   Hide Channel: Kanal ausblenden
   More Options: Weitere Optionen
   Player:
@@ -3822,6 +3829,8 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Gib ein Wort, einen Teil eines Wortes oder einen Satz ein (Groß-/Kleinschreibung wird ignoriert), um alle Videos und Playlists, welche es in ihren Originaltiteln enthalten, auf ganz OpenTubeX auszublenden. Dein Verlauf, deine eigenen Playlists und Videos innerhalb Playlists sind davon nicht betroffen.
     Hide Videos on Watch: Blendet bereits angesehene Videos aus den Tabs „Videos“, „Shorts“ und „Live“ der Abo- und Kanalseiten aus. Beeinflusst nicht den „Home“-Tab der Kanalseiten
     Hide Watched in Search and Recommendations: Blendet bereits angesehene Videos in Suchergebnissen, unter „Nächster Titel“ auf der Videoseite und in den YouTube-Empfehlungen auf der Startseite aus. Die automatische Wiedergabe überspringt sie ebenfalls.
+    Hide Subscribed in Up Next: Blendet Videos von Kanälen, die du abonniert hast, unter „Nächster Titel“ auf der Videoseite aus, auch auf dem Endbildschirm und in den Vollbild-Empfehlungen. Die automatische Wiedergabe überspringt sie ebenfalls.
+    Hide Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos und Empfehlungen. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.
     Shorten View Counts: "Zeigt Zahlen, die YouTube bereits gerundet hat, gekürzt an, z. B. 1,4 Mio. statt 1.400.000. Genaue Zahlen bleiben vollständig."
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
@@ -3940,6 +3949,8 @@ Hashtag:
 Channel Hidden: '{channel} wurde zum Kanalfilter hinzugefügt'
 Go to page: Zu {page} gehen
 Channel Unhidden: '{channel} wurde aus dem Kanalfilter entfernt'
+Video Hidden: Video in Suche und Empfehlungen ausgeblendet
+Video Unhidden: Video wird in Suche und Empfehlungen wieder angezeigt
 Trimmed input must be at least N characters long: Gekürzte Eingaben müssen mindestens 1 Zeichen lang sein | Gekürzte Eingaben müssen mindestens {length} Zeichen lang sein
 Tag already exists: Das Schlagwort „{tagName}“ existiert bereits
 Close Banner: Banner schließen

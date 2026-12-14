@@ -20,6 +20,7 @@ const createRegistry = loadRegistry(false)
 test('opening the ordinary command registry does not read the video library', () => {
   const getters = {
     getChannelsHiddenParsed: [],
+    getVideosHiddenParsed: [],
     getForbiddenTitlesParsed: [],
     getTabs: [],
     getProfileList: [],
@@ -53,7 +54,7 @@ test('download and tab commands respect Android availability', () => {
     routeAvailable: () => true,
     t: key => key,
     tm: path => path.split('.').reduce((value, key) => value?.[key], messages),
-    store: { getters: { getChannelsHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getTabsEnabled: true, getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
+    store: { getters: { getChannelsHiddenParsed: [], getVideosHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getTabsEnabled: true, getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
     openSettingsSection: section => { openedSection = section },
     openSettingsSearchResult: (section, match) => { openedSearch = { section, match } },
   })
@@ -85,7 +86,7 @@ test('lite Android builds omit download commands and pages that play through yt-
     routeAvailable: () => true,
     t: key => key,
     tm: path => path.split('.').reduce((value, key) => value?.[key], messages),
-    store: { getters: { getChannelsHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
+    store: { getters: { getChannelsHiddenParsed: [], getVideosHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
   })
   assert.ok(commands.some(command => command.id === 'settings.root'))
   assert.ok(!commands.some(command => ['settings.download', 'downloads.open', 'navigate.twitch'].includes(command.id)))

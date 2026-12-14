@@ -115,6 +115,7 @@ const visibleData = computed(() => props.offline
   ? props.data
   : props.data.filter(video => !isVideoHiddenByPreferences(video, {
       hiddenChannelNames: store.getters.getChannelsHiddenNamesToRemove,
+      hiddenVideoIds: store.getters.getVideosHiddenIdsToRemove,
       aiSlopChannels: store.getters.getAiSlopBlockedChannels,
       forbiddenTitles: store.getters.getForbiddenTitlesToRemove,
       hideChannelsBasedOnText: false,

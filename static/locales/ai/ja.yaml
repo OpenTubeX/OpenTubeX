@@ -216,6 +216,8 @@ Home Page:
   Empty description: 視聴を始めた動画、使用したプレイリスト、ダウンロード、リマインダーがここに表示されます。
   All sections hidden: すべてのセクションが非表示です
   All sections hidden description: ホームをカスタマイズして、セクションを再表示してください。
+  Hide subscribed channels: 登録チャンネルを非表示
+  Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
   Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: 有料プロモーションのバッジ
       A-B Repeat: A-Bリピート
       Full Screen Video Title: 全ウィンドウ表示・全画面表示での動画タイトル
+      Subscribed Channels: 登録チャンネルの動画
     Show Watch Dates: 視聴日を表示
     Minimum Views in Search Results: 検索結果の最低視聴回数
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "弱"
       Strict: "強"
       Custom: "カスタム"
+    Hide Subscribed in Up Next: 「次の動画」で登録チャンネルの動画を非表示
+    Hide Videos: 非表示にした動画
   Data Settings:
     Backup separate profile data: "このバックアップには、独立した {count} 件のプロフィールのデータも含まれており、それぞれのプロフィールに復元されます。"
     Subscription cache file: "このファイルには登録チャンネルの動画のキャッシュだけが含まれ、チャンネル自体は含まれません。代わりに profiles.db または登録チャンネルのエクスポートを選択してください。"
@@ -2585,6 +2590,8 @@ Video:
   Expires: '{time}に期限切れ'
   Muted Duration: ミュート：{duration}
   Video Title Unavailable: 動画のタイトルを取得できません
+  Hide Video: 動画を非表示
+  Unhide Video: 動画を表示
 Playlist:
   Jump to Current Video: "再生中の動画に移動"
   Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
@@ -2973,6 +2980,8 @@ Tooltips:
     Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。「表示」はリストを無視します。
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
     Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
+    Hide Subscribed in Up Next: 再生ページの「次の動画」から、終了画面や全画面表示のおすすめも含めて、登録しているチャンネルの動画を非表示にします。自動再生でもスキップされます。
+    Hide Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
   Subscription Settings:
     Pin Header While Scrolling: "スクロール中も、登録チャンネルページのタブとグループを上部に表示したままにします。スマートフォンでは、下にスクロールすると隠れます。"
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードもその直後に更新されます。自動更新は引き続き各フィードの間隔に従います。"
@@ -3755,3 +3764,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX を再起動しますか？'
   Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'
+Video Hidden: 動画を検索とおすすめに表示しないようにしました
+Video Unhidden: 動画を検索とおすすめに再び表示するようにしました

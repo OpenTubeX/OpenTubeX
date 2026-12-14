@@ -95,6 +95,9 @@ const DEPENDENT_SETTINGS = {
   'Settings.Distraction Free Settings.Hide Comment Likes': getters => !getters.getHideComments,
   'Settings.Distraction Free Settings.Hide Profile Pictures in Comments': getters => !getters.getHideComments,
   'Settings.Distraction Free Settings.Hide End-Screen Recommendations': getters => !getters.getHideRecommendedVideos,
+  'Settings.Distraction Free Settings.Hide Subscribed in Up Next': getters => !getters.getHideRecommendedVideos,
+  // The list only shows once a video is hidden from its menu.
+  'Settings.Distraction Free Settings.Hide Videos': getters => getters.getVideosHiddenParsed.length > 0,
 }
 
 /**
@@ -574,6 +577,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'Hide Startup Splash') return usingElectron
     if (group === 'Show Added Items') {
       return store.getters.getChannelsHiddenParsed.length > 0 ||
+        store.getters.getVideosHiddenParsed.length > 0 ||
         store.getters.getForbiddenTitlesParsed.length > 0
     }
   }

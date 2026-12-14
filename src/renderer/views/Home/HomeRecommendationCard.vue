@@ -3,6 +3,7 @@
     :data="data"
     appearance="result"
     :force-list-type="forceListType"
+    can-hide-video
     @display-title-change="displayTitle = $event"
     @click.capture="recordClick"
     @auxclick.capture="recordClick"

@@ -33,6 +33,9 @@ function isHiddenMusic(video) {
 // Hidden videos neither appear nor teach the profile, so hiding music also
 // keeps the songs in the history from seeding more music.
 function isVisible(video) {
+  return isVisibleUnlessHidden(video) && !isHiddenVideo(video)
+}
+function isVisibleUnlessHidden(video) {
   return video != null && typeof video === 'object' && !isHiddenMusic(video) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,
@@ -42,6 +45,10 @@ function isVisible(video) {
       forbiddenTitles: store.getters.getActiveForbiddenTitles,
       membersOnlyChannelIds: store.getters.getMembersOnlyChannelIdSet,
     })
+}
+// Videos hidden from their menu, which a shown card keeps its place for, so showing it again restores it.
+function isHiddenVideo(video) {
+  return store.getters.getActiveVideosHiddenIds?.has(video.videoId) === true
 }
 
 // The learning inputs and the contexts that identify a cached feed depend only
@@ -76,6 +83,17 @@ function isSavedHidden(videoId) {
   }
 }
 const subscriptions = computed(() => recommendationSubscriptionIds(store.getters.getActiveProfile?.subscriptions))
+// Keeps its identity while the IDs are unchanged, so profile edits don't refill the feed.
+const subscriptionIdSet = computed(previous => {
+  const ids = new Set(subscriptions.value)
+  return previous?.size === ids.size && [...ids].every(id => previous.has(id)) ? previous : ids
+})
+// Subscribed channels stay learning inputs; this only keeps their videos off Home.
+function isSubscribedHidden(video) {
+  if (!store.getters.getHideSubscribedInRecommendations) return false
+  const ids = subscriptionIdSet.value
+  return ids.has(video.authorId) || video.collaborators?.some(({ id }) => ids.has(id)) === true
+}
 // Dismissals and channel blocks keep applying while their video is hidden.
 // Hidden music keeps only what suppression needs, so its text teaches nothing.
 const records = computed(() => store.getters.getRecommendationRecords.flatMap(record => {
@@ -103,6 +121,7 @@ const context = computed(() => JSON.stringify({
   authorization: store.getters.getApiServerAuthorization,
   familyFriendly: store.getters.getShowFamilyFriendlyOnly,
   hideMusic: store.getters.getHideMusicInRecommendations,
+  hideSubscribed: store.getters.getHideSubscribedInRecommendations,
 }))
 const rankingContext = computed(() => JSON.stringify({
   exploration: recommendationExploration(),
@@ -111,6 +130,7 @@ const rankingContext = computed(() => JSON.stringify({
   hideLiveStreams: store.getters.getHideLiveStreams,
   hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
   hiddenChannels: [...(store.getters.getActiveChannelsHiddenNames ?? [])],
+  hiddenVideos: [...(store.getters.getActiveVideosHiddenIds ?? [])],
   // The update time stands in for the list contents, which are too large to serialize
   aiSlopList: [store.getters.getUseAiSlopList, store.getters.getAiSlopListFetchedAt],
   forbiddenTitles: store.getters.getActiveForbiddenTitles,
@@ -165,11 +185,12 @@ export function useHomeRecommendations(visible) {
   const recommendations = computed(() => enabled.value && hasHistory.value ? visibleRanked.value : [])
 
   function isShown(video) {
-    return isShownUnlessSaved(video) && !isSavedHidden(video.videoId)
+    return isShownUnlessSaved(video) && !isSavedHidden(video.videoId) && !isHiddenVideo(video)
   }
   function isShownUnlessSaved(video) {
     const record = store.state.recommendations.recommendationRecords[video.videoId]
-    return isVisible(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId)
+    return isVisibleUnlessHidden(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId) &&
+      !isSubscribedHidden(video)
   }
   async function makeProfile(isCancelled) {
     // Snapshot only the bounded learning inputs. Do not track every field of
@@ -206,8 +227,8 @@ export function useHomeRecommendations(visible) {
         : record]))
     }
     // Hidden or watched cards would otherwise take slots and diversity from the new ones.
-    // Saved cards stay in place without a slot or diversity share, so removing
-    // them from the playlist restores them.
+    // Saved cards and videos hidden from their menu stay in place without a
+    // slot or diversity share, so unsaving or showing them again restores them.
     kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
     const result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
       !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
@@ -288,9 +309,12 @@ export function useHomeRecommendations(visible) {
     cachedCandidates = null
     const learned = await makeProfile(() => generation !== requestGeneration)
     if (!learned || generation !== requestGeneration) return
-    if (!learned.channels.length) learned.channels = subscriptions.value.slice(0, 3)
-    const subscriptionIds = new Set(subscriptions.value)
-    candidates = mergeRecommendationCandidates([...candidates, ...Object.entries(store.getters.getVideoCache)
+    // Without subscribed channels, their uploads would only take requests and slots.
+    const hideSubscribed = store.getters.getHideSubscribedInRecommendations
+    const subscriptionIds = subscriptionIdSet.value
+    if (hideSubscribed) learned.channels = learned.channels.filter(id => !subscriptionIds.has(id))
+    else if (!learned.channels.length) learned.channels = subscriptions.value.slice(0, 3)
+    candidates = mergeRecommendationCandidates([...candidates, ...Object.entries(hideSubscribed ? {} : store.getters.getVideoCache)
       .filter(([id]) => subscriptionIds.has(id))
       .toSorted(([a], [b]) => (learned.channelWeights.get(b) ?? 0) - (learned.channelWeights.get(a) ?? 0))
       .slice(0, 12)
@@ -427,16 +451,18 @@ export function useHomeRecommendations(visible) {
     else rerank()
   }
   watch(exploration, updateRanking)
-  // Hiding music changes the seeds, so the cards come from new requests.
+  // Hiding music changes the seeds, and hiding subscribed channels the
+  // sources, so the cards come from new requests.
   // A tab in the background reloads once it is shown again.
-  watch(() => store.getters.getHideMusicInRecommendations, () => {
+  watch([() => store.getters.getHideMusicInRecommendations, () => store.getters.getHideSubscribedInRecommendations], () => {
     initialized = false
     refresh()
   })
-  // Saving a shown video frees its slot, and unsaving one restores it in place.
+  // Saving or hiding a shown video frees its slot, and unsaving or showing it
+  // again restores it in place. Subscribing to a shown channel while its videos are hidden frees its slots too.
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.
-  async function backfillSaved() {
+  async function backfill() {
     if (!initialized || isLoading.value) return
     await rerank(null, ranked.value)
     if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
@@ -445,7 +471,9 @@ export function useHomeRecommendations(visible) {
     const scope = store.getters.getHideSavedRecommendations
     if (scope === 'favoritesAndWatchLater') return [scope, quickSavedIds.value]
     return [scope, scope === 'allPlaylists' ? store.getters.getPlaylistVideoCounts : null]
-  }, ([scope], [previousScope]) => scope === previousScope ? backfillSaved() : updateRanking(), { deep: 2 })
+  }, ([scope], [previousScope]) => scope === previousScope ? backfill() : updateRanking(), { deep: 2 })
+  watch(() => store.getters.getActiveVideosHiddenIds, backfill)
+  watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
   onBeforeUnmount(cancelRequest)
@@ -467,6 +495,8 @@ export function useHomeRecommendations(visible) {
     setHideSaved: value => store.dispatch('updateHideSavedRecommendations', value),
     hideMusic: computed(() => store.getters.getHideMusicInRecommendations),
     setHideMusic: value => store.dispatch('updateHideMusicInRecommendations', value),
+    hideSubscribed: computed(() => store.getters.getHideSubscribedInRecommendations),
+    setHideSubscribed: value => store.dispatch('updateHideSubscribedInRecommendations', value),
     reset: async () => { await store.dispatch('resetRecommendations'); await refresh() },
     setEnabled: value => store.dispatch('updateEnableHomeRecommendations', value),
   }

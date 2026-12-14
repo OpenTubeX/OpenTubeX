@@ -216,6 +216,8 @@ Home Page:
   Empty description: 您开始观看的视频、使用的播放列表、下载和提醒会显示在这里。
   All sections hidden: 所有版块均已隐藏
   All sections hidden description: 自定义首页以重新显示版块。
+  Hide subscribed channels: 隐藏已订阅的频道
+  Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
   Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
@@ -1634,6 +1636,7 @@ Settings:
       Paid Promotion Badge: 付费推广徽章
       A-B Repeat: A-B 循环
       Full Screen Video Title: 全窗口和全屏时的视频标题
+      Subscribed Channels: 已订阅频道的视频
     Show Watch Dates: 显示观看日期
     Minimum Views in Search Results: 搜索结果的最低观看次数
     Level:
@@ -1643,6 +1646,8 @@ Settings:
       Light: "轻度"
       Strict: "严格"
       Custom: "自定义"
+    Hide Subscribed in Up Next: 在“接下来播放”中隐藏已订阅频道的视频
+    Hide Videos: 已隐藏的视频
   Data Settings:
     Backup separate profile data: "此备份还包含 {count} 个独立个人资料的数据，这些数据将恢复到对应的个人资料中。"
     Subscription cache file: "此文件只缓存了你订阅中的视频，不包含频道本身。请改为选择 profiles.db 或订阅导出文件。"
@@ -2585,6 +2590,8 @@ Video:
   Expires: '{time}过期'
   Muted Duration: 静音：{duration}
   Video Title Unavailable: 视频标题不可用
+  Hide Video: 隐藏视频
+  Unhide Video: 显示视频
 Playlist:
   Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
@@ -2973,6 +2980,8 @@ Tooltips:
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
+    Hide Subscribed in Up Next: 在播放页面的“接下来播放”中隐藏你已订阅频道的视频，包括片尾画面和全屏推荐。自动播放也会跳过这些视频。
+    Hide Videos: 通过菜单隐藏的视频不会出现在搜索结果、热门、最流行和推荐中。历史记录、你的播放列表和频道页面仍会显示它们。
   Subscription Settings:
     Pin Header While Scrolling: "滚动时将订阅页面的标签页和分组保持在顶部。在手机上，向下滚动时会隐藏。"
     Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
@@ -3755,3 +3764,5 @@ Date Picker:
 Restart Confirmation:
   Title: '重启 OpenTubeX？'
   Message: '仍有 {count} 个下载正在进行。仍要重启 OpenTubeX 吗？'
+Video Hidden: 已在搜索和推荐中隐藏该视频
+Video Unhidden: 已在搜索和推荐中重新显示该视频

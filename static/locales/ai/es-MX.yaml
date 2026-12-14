@@ -229,6 +229,8 @@ Home Page:
   Empty description: Los videos que empieces, las listas que uses, las descargas y los recordatorios aparecerán aquí.
   All sections hidden: Todas las secciones están ocultas
   All sections hidden description: Personaliza Inicio para volver a mostrar una sección.
+  Hide subscribed channels: Ocultar canales suscritos
+  Hide subscribed channels description: Oculta los videos de los canales a los que estás suscrito para que los canales nuevos tengan más espacio.
 Subscriptions:
   Refresh Cancel Failed: "No se pudo cancelar la actualización. Inténtalo de nuevo."
   Channel Errors:
@@ -1792,6 +1794,7 @@ Settings:
       Paid Promotion Badge: Distintivo de promoción pagada
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título del video en ventana completa y pantalla completa
+      Subscribed Channels: Videos de canales suscritos
     Show Watch Dates: Mostrar fechas de visualización
     Minimum Views in Search Results: Visualizaciones mínimas en los resultados de búsqueda
     Level:
@@ -1801,6 +1804,8 @@ Settings:
       Light: "Ligero"
       Strict: "Estricto"
       Custom: "Personalizado"
+    Hide Subscribed in Up Next: Ocultar videos de canales suscritos en A continuación
+    Hide Videos: Videos ocultos
   Data Settings:
     Backup separate profile data: "Esta copia de seguridad también contiene los datos de {count} perfil separado, que se restaura en ese perfil. | Esta copia de seguridad también contiene los datos de {count} de perfiles separados, que se restauran en esos perfiles. | Esta copia de seguridad también contiene los datos de {count} perfiles separados, que se restauran en esos perfiles."
     Subscription cache file: "Este archivo solo guarda en caché los videos de tus suscripciones, no los canales. Elige profiles.db o una exportación de suscripciones."
@@ -2913,6 +2918,8 @@ Video:
   Expires: Caduca {time}
   Muted Duration: 'Silenciado: {duration}'
   Video Title Unavailable: Título del video no disponible
+  Hide Video: Ocultar el video
+  Unhide Video: Mostrar el video
 Playlist:
   Jump to Current Video: "Ir al video actual"
   Sort Loading Progress: "Cargando videos para ordenar: {loaded} de {total}"
@@ -3338,6 +3345,8 @@ Tooltips:
     Hide Videos on Watch: Oculta los videos vistos de las pestañas de Videos, Shorts y En directo en las páginas de Suscripciones y Canales. Esto no afecta a la pestaña de inicio en las páginas de Canales
     Show Watch Dates: Muestra debajo de los videos vistos en las listas de videos cuándo los viste por última vez.
     Minimum Views in Search Results: "Oculta de los resultados de búsqueda los videos con menos visualizaciones. Las transmisiones en vivo, los estrenos próximos y los videos sin recuento de visualizaciones siguen visibles."
+    Hide Subscribed in Up Next: Oculta los videos de los canales a los que estás suscrito en A continuación de la página de reproducción, incluidas las recomendaciones de la pantalla final y de pantalla completa. La reproducción automática también los omite.
+    Hide Videos: Los videos que ocultas desde su menú no aparecen en los resultados de búsqueda, Tendencias, Más popular ni en las recomendaciones. El historial, tus listas de reproducción y las páginas de canales siguen mostrándolos.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazas. En los celulares, se ocultan al desplazarte hacia abajo."
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
@@ -4194,3 +4203,5 @@ Date Picker:
 Restart Confirmation:
   Title: '¿Reiniciar OpenTubeX?'
   Message: 'Todavía hay una descarga en curso. ¿Reiniciar OpenTubeX de todos modos? | Descargas todavía en curso: {count}. ¿Reiniciar OpenTubeX de todos modos? | Descargas todavía en curso: {count}. ¿Reiniciar OpenTubeX de todos modos?'
+Video Hidden: Video ocultado de la búsqueda y las recomendaciones
+Video Unhidden: El video vuelve a mostrarse en la búsqueda y las recomendaciones

@@ -96,6 +96,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'defaultInvidiousInstance',
   // Data kept with the settings
   'channelsHidden',
+  'videosHidden',
   'forbiddenTitles',
   'sponsorBlockChannelWhitelist',
   'followedRssFeeds',

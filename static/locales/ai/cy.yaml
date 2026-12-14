@@ -216,6 +216,8 @@ Home Page:
   Empty description: Bydd fideos rydych chi'n eu dechrau, rhestrau chwarae rydych chi'n eu defnyddio, lawrlwythiadau a nodiadau atgoffa yn ymddangos yma.
   All sections hidden: Mae pob adran wedi'i chuddio
   All sections hidden description: Addaswch yr hafan i ddangos adran eto.
+  Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
+  Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
   Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
@@ -1638,6 +1640,7 @@ Settings:
       Paid Promotion Badge: Bathodyn hyrwyddiad taledig
       A-B Repeat: Ailadrodd A-B
       Full Screen Video Title: Teitl y fideo mewn ffenestr lawn a sgrin lawn
+      Subscribed Channels: Fideos o sianeli rydych wedi tanysgrifio iddynt
     Show Watch Dates: Dangos dyddiadau gwylio
     Minimum Views in Search Results: Isafswm golygon yng nghanlyniadau chwilio
     Level:
@@ -1647,6 +1650,8 @@ Settings:
       Light: "Ysgafn"
       Strict: "Llym"
       Custom: "Personol"
+    Hide Subscribed in Up Next: Cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf
+    Hide Videos: Fideos cudd
   Data Settings:
     Backup separate profile data: "Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffil hwnnw. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} broffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} phroffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny."
     Subscription cache file: "Mae'r ffeil hon ond yn storio fideos o'ch tanysgrifiadau, nid y sianeli. Dewiswch profiles.db neu allforiad tanysgrifiadau yn lle."
@@ -2621,6 +2626,8 @@ Video:
   Expires: Yn dod i ben {time}
   Muted Duration: 'Wedi’i dawelu: {duration}'
   Video Title Unavailable: Nid yw teitl y fideo ar gael
+  Hide Video: Cuddio Fideo
+  Unhide Video: Dangos Fideo
 Playlist:
   Jump to Current Video: "Neidio i’r fideo cyfredol"
   Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
@@ -3011,6 +3018,8 @@ Tooltips:
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
+    Hide Subscribed in Up Next: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf ar y dudalen wylio, gan gynnwys argymhellion y sgrin ddiwedd a’r sgrin lawn. Mae chwarae awtomatig yn eu hepgor hefyd.
+    Hide Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd nac argymhellion. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
   Subscription Settings:
     Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
     Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
@@ -3794,3 +3803,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Ailgychwyn OpenTubeX?'
   Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Mae llwytho i lawr yn dal i redeg. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag?'
+Video Hidden: Fideo wedi’i guddio o chwiliadau ac argymhellion
+Video Unhidden: Fideo i’w weld eto mewn chwiliadau ac argymhellion

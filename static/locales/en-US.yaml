@@ -345,6 +345,8 @@ Home Page:
   Hide music: "Hide music"
   Hide music description: "Hides songs and music videos, including those YouTube suggests because of your YouTube Music listening."
   Hide music in recommendations description: "Hides songs and music videos. Music you watched or saved no longer shapes your recommendations."
+  Hide subscribed channels: "Hide subscribed channels"
+  Hide subscribed channels description: "Hides videos from channels you subscribe to, so new channels get more room."
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
@@ -2353,6 +2355,7 @@ Settings:
       Sharing Actions: "Sharing actions"
       Watched in Subscriptions: "Watched videos in subscriptions"
       Watched in Search and Recommendations: "Watched videos in search and recommendations"
+      Subscribed Channels: "Videos from subscribed channels"
       Startup Splash: "Startup splash"
       Header Sync Indicator: "Sync status"
       Featured Channels: "Featured channels"
@@ -2391,6 +2394,7 @@ Settings:
     Hide Sharing Actions: "Hide sharing actions"
     Hide Videos on Watch: "Hide videos on watch"
     Hide Watched in Search and Recommendations: "Hide watched videos in search and recommendations"
+    Hide Subscribed in Up Next: "Hide videos from subscribed channels in Up Next"
     Hide Chapters: "Hide chapters"
     Hide Popularity Graph: "Hide popularity graph"
     Disable A-B Repeat: "Disable A-B repeat"
@@ -2409,6 +2413,7 @@ Settings:
     Hide Channels Invalid: Channel ID provided was invalid
     Hide Channels API Error: Error retrieving user with the ID provided. Please check again if the ID is correct.
     Hide Channels Already Exists: Channel ID already exists
+    Hide Videos: "Hidden videos"
     Hide Featured Channels: "Hide featured channels"
     Hide Channel Playlists: "Hide channel \"Playlists\" tab"
     Hide Channel Posts: "Hide channel \"Posts\" tab"
@@ -3291,6 +3296,8 @@ Video:
   Copy Invidious Channel Link: Copy Invidious Channel Link
   Hide Channel: Hide Channel
   Unhide Channel: Show Channel
+  Hide Video: Hide Video
+  Unhide Video: Show Video
   Views: Views
   Loop Playlist: Loop Playlist
   Shuffle Playlist: Shuffle Playlist
@@ -4201,6 +4208,8 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Enter a word, word fragment, or phrase (case insensitive) to hide all videos, playlists and channels whose original titles contain it throughout all of OpenTubeX, excluding only History, Your Playlists, and videos inside of playlists.
     Hide Videos on Watch: 'Hides watched videos from the Videos, Shorts, and Live tabs on the Subscription and Channel pages. This does not affect the Home tab on Channel pages'
     Hide Watched in Search and Recommendations: Hides watched videos from search results, Up Next on the watch page, and YouTube recommendations on Home. Autoplay skips them as well.
+    Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
+    Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.
   Subscription Settings:
     Fetch Feeds from RSS: When enabled, OpenTubeX will use RSS instead of its default
@@ -4313,6 +4322,8 @@ Automatic Thumbnail Save Failed: 'Could not save the thumbnail of "{title}"'
 Screenshot Clipboard Error: Screenshot copy to clipboard failed
 Channel Hidden: '{channel} added to channel filter'
 Channel Unhidden: '{channel} removed from channel filter'
+Video Hidden: Video hidden from search and recommendations
+Video Unhidden: Video shown in search and recommendations again
 Trimmed input must be at least N characters long: Trimmed input must be at least 1 character long | Trimmed input must be at least {length} characters long
 Tag already exists: '"{tagName}" tag already exists'
 

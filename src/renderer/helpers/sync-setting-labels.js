@@ -52,6 +52,7 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Channel Settings.Volume'
   ],
   channelsHidden: 'Settings.Distraction Free Settings.Hide Channels',
+  videosHidden: 'Settings.Distraction Free Settings.Hide Videos',
   blockedItemsMode: 'Settings.Distraction Free Settings.Blocked Items.Blocked Items',
   enableChannelSettings: 'Settings.Channel Settings.Enable Channel Playback Settings',
   closeWindowWithLastTab: 'Settings.General Settings.Close Window With Last Tab',
@@ -202,6 +203,7 @@ export const SYNC_SETTING_LABELS = {
   hideVideoViews: 'Settings.Distraction Free Settings.Hide Video Views',
   hideWatchedSubs: 'Settings.Distraction Free Settings.Hide Videos on Watch',
   hideWatchedInSearchAndRecommendations: 'Settings.Distraction Free Settings.Hide Watched in Search and Recommendations',
+  hideSubscribedInUpNext: 'Settings.Distraction Free Settings.Hide Subscribed in Up Next',
   highlightChangedSettings: 'Settings.Highlight Changed Settings',
   historyRetentionDays: ['Settings.Privacy Settings.Automatic History Deletion', 'Settings.Privacy Settings.Watch History Retention'],
   holdPlaybackRateMultiplier: 'Settings.Player Settings.Hold to Speed Up.Hold to Speed Up',
@@ -291,6 +293,8 @@ export const SYNC_SETTING_LABELS = {
   hideSavedRecommendations: 'Home Page.Hide saved videos',
   hideMusicInRecommendations: ['Home Page.Recommended for you', 'Home Page.Hide music'],
   hideMusicInYouTubeRecommendations: ['YouTube Account.Recommendations', 'Home Page.Hide music'],
+  hideSubscribedInRecommendations: ['Home Page.Recommended for you', 'Home Page.Hide subscribed channels'],
+  hideSubscribedInYouTubeRecommendations: ['YouTube Account.Recommendations', 'Home Page.Hide subscribed channels'],
   reducedMotion: 'Settings.General Settings.Reduced Motion.Reduced Motion',
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
@@ -326,6 +330,10 @@ export const SYNC_SETTING_LABELS = {
   showWatchDates: 'Settings.Distraction Free Settings.Show Watch Dates',
   showAddedChannelsHidden: [
     'Settings.Distraction Free Settings.Hide Channels',
+    'Settings.Distraction Free Settings.Show Added Items'
+  ],
+  showAddedVideosHidden: [
+    'Settings.Distraction Free Settings.Hide Videos',
     'Settings.Distraction Free Settings.Show Added Items'
   ],
   showAddedForbiddenTitles: [

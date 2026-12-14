@@ -216,6 +216,8 @@ Home Page:
   Empty description: Videozapisi koje pokrenete, popisi za reprodukciju koje koristite, preuzimanja i podsjetnici pojavit će se ovdje.
   All sections hidden: Svi su odjeljci skriveni
   All sections hidden description: Prilagodite početnu stranicu kako biste ponovno prikazali odjeljak.
+  Hide subscribed channels: Sakrij pretplaćene kanale
+  Hide subscribed channels description: Skriva videozapise s kanala na koje ste pretplaćeni kako bi novi kanali dobili više prostora.
 Subscriptions:
   Refresh Cancel Failed: "Osvježavanje nije bilo moguće otkazati. Pokušajte ponovno."
   Channel Errors:
@@ -1639,6 +1641,7 @@ Settings:
       Paid Promotion Badge: Oznaka plaćene promocije
       A-B Repeat: A-B ponavljanje
       Full Screen Video Title: Naslov videozapisa u punom prozoru i preko cijelog zaslona
+      Subscribed Channels: Videozapisi s pretplaćenih kanala
     Show Watch Dates: Prikaži datume gledanja
     Minimum Views in Search Results: Minimalni broj pregleda u rezultatima pretrage
     Level:
@@ -1648,6 +1651,8 @@ Settings:
       Light: "Blago"
       Strict: "Strogo"
       Custom: "Prilagođeno"
+    Hide Subscribed in Up Next: Sakrij videozapise s pretplaćenih kanala u odjeljku Sljedeći
+    Hide Videos: Skriveni videozapisi
   Data Settings:
     Backup separate profile data: "Ova sigurnosna kopija sadrži i podatke {count} odvojenog profila, koji se vraćaju u taj profil. | Ova sigurnosna kopija sadrži i podatke za {count} odvojena profila, koji se vraćaju u te profile. | Ova sigurnosna kopija sadrži i podatke za {count} odvojenih profila, koji se vraćaju u te profile."
     Subscription cache file: "Ova datoteka samo sprema u predmemoriju videozapise iz tvojih pretplata, ne kanale. Umjesto nje odaberi profiles.db ili izvoz pretplata."
@@ -2617,6 +2622,8 @@ Video:
   Expires: Istječe {time}
   Muted Duration: 'Utišano: {duration}'
   Video Title Unavailable: Naslov videa nije dostupan
+  Hide Video: Sakrij video
+  Unhide Video: Prikaži video
 Playlist:
   Jump to Current Video: "Skoči na trenutačni videozapis"
   Sort Loading Progress: "Učitavanje videozapisa za sortiranje: {loaded} od {total}"
@@ -3007,6 +3014,8 @@ Tooltips:
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
     Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
+    Hide Subscribed in Up Next: Skriva videozapise s kanala na koje ste pretplaćeni iz odjeljka Sljedeći na stranici gledanja, uključujući preporuke na završnom zaslonu i u cijelom zaslonu. Automatska reprodukcija ih također preskače.
+    Hide Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima ni preporukama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
   Subscription Settings:
     Pin Header While Scrolling: "Drži kartice i grupe stranice Pretplate na vrhu dok se pomičete. Na telefonima se skrivaju kada se pomičete prema dolje."
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
@@ -3790,3 +3799,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Ponovno pokrenuti OpenTubeX?'
   Message: 'Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX?'
+Video Hidden: Video je skriven iz pretraživanja i preporuka
+Video Unhidden: Video se ponovno prikazuje u pretraživanju i preporukama

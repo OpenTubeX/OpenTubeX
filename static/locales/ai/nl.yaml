@@ -216,6 +216,8 @@ Home Page:
   Empty description: Video's die je start, afspeellijsten die je gebruikt, downloads en herinneringen verschijnen hier.
   All sections hidden: Alle secties zijn verborgen
   All sections hidden description: Pas de startpagina aan om weer een sectie te tonen.
+  Hide subscribed channels: Geabonneerde kanalen verbergen
+  Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:
   Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
@@ -1652,6 +1654,7 @@ Settings:
       Paid Promotion Badge: Label voor betaalde promotie
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volledig venster en volledig scherm
+      Subscribed Channels: Video’s van geabonneerde kanalen
     Show Watch Dates: Kijkdatums weergeven
     Minimum Views in Search Results: Minimaal aantal weergaven in zoekresultaten
     Level:
@@ -1661,6 +1664,8 @@ Settings:
       Light: "Licht"
       Strict: "Streng"
       Custom: "Aangepast"
+    Hide Subscribed in Up Next: Video’s van geabonneerde kanalen verbergen bij Volgende
+    Hide Videos: Verborgen video’s
   Data Settings:
     Backup separate profile data: "Deze back-up bevat ook de gegevens van {count} apart profiel, die in dat profiel worden hersteld. | Deze back-up bevat ook de gegevens van {count} aparte profielen, die in die profielen worden hersteld."
     Subscription cache file: "Dit bestand bevat alleen een cache van de video's van je abonnementen, niet de kanalen. Kies in plaats daarvan profiles.db of een export van abonnementen."
@@ -2651,6 +2656,8 @@ Video:
   Expires: Verloopt {time}
   Muted Duration: 'Gedempt: {duration}'
   Video Title Unavailable: Videotitel niet beschikbaar
+  Hide Video: Video verbergen
+  Unhide Video: Video tonen
 Playlist:
   Jump to Current Video: "Naar huidige video springen"
   Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
@@ -3041,6 +3048,8 @@ Tooltips:
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
+    Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
+    Hide Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste en aanbevelingen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
   Subscription Settings:
     Pin Header While Scrolling: "Houdt de tabbladen en groepen van de pagina Abonnementen bovenaan terwijl je scrolt. Op telefoons verdwijnen ze als je omlaag scrolt."
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
@@ -3828,3 +3837,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX herstarten?'
   Message: 'Er loopt nog een download. OpenTubeX toch herstarten? | Downloads die nog lopen: {count}. OpenTubeX toch herstarten?'
+Video Hidden: Video verborgen in zoekresultaten en aanbevelingen
+Video Unhidden: Video weer zichtbaar in zoekresultaten en aanbevelingen

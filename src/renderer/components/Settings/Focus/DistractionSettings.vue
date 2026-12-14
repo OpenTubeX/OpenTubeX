@@ -194,6 +194,22 @@
         @toggle-show-tags="handleAddedChannelsHidden"
       />
     </FtFlexBox>
+    <FtFlexBox
+      v-if="videosHidden.length > 0"
+      class="containingTextFlexBox"
+    >
+      <FtInputTags
+        :addable="false"
+        setting-key="videosHidden"
+        :label="t('Settings.Distraction Free Settings.Hide Videos')"
+        :tag-list="videosHidden"
+        :tooltip="t('Tooltips.Distraction Free Settings.Hide Videos')"
+        :are-channel-tags="true"
+        :show-tags="showAddedVideosHidden"
+        @change="handleVideosHidden"
+        @toggle-show-tags="store.dispatch('updateShowAddedVideosHidden', !showAddedVideosHidden)"
+      />
+    </FtFlexBox>
     <FtFlexBox class="containingTextFlexBox">
       <FtInputTags
         :label="t('Settings.Distraction Free Settings.Hide Videos, Playlists and Channels Containing Text')"
@@ -348,7 +364,14 @@ const watchPageRows = computed(() => [{
   chips: [
     chip('hideRecommendedVideos', t('Settings.Distraction Free Settings.Hide Recommended Videos'), t('Up Next')),
     // Hiding Up Next hides the end-screen recommendations too.
-    ...(hideRecommendedVideos.value ? [] : [chip('hideEndScreenRecommendations', t('Settings.Distraction Free Settings.Hide End-Screen Recommendations'), t('Settings.Distraction Free Settings.Chips.End-Screen Recommendations'))]),
+    ...(hideRecommendedVideos.value
+      ? []
+      : [
+          chip('hideEndScreenRecommendations', t('Settings.Distraction Free Settings.Hide End-Screen Recommendations'), t('Settings.Distraction Free Settings.Chips.End-Screen Recommendations')),
+          chip('hideSubscribedInUpNext', t('Settings.Distraction Free Settings.Hide Subscribed in Up Next'), t('Settings.Distraction Free Settings.Chips.Subscribed Channels'), {
+            tooltip: t('Tooltips.Distraction Free Settings.Hide Subscribed in Up Next')
+          })
+        ]),
     chip('hideEndScreenAnnotations', t('Settings.Distraction Free Settings.Hide End-Screen Annotations'), t('Settings.Distraction Free Settings.Chips.End-Screen Annotations')),
     chip('hidePaidPromotion', t('Settings.Distraction Free Settings.Hide Paid Promotion Badge'), t('Settings.Distraction Free Settings.Chips.Paid Promotion Badge'))
   ]
@@ -440,6 +463,25 @@ const channelsHidden = computed(() => store.getters.getChannelsHiddenParsed)
  */
 function handleChannelsHidden(value) {
   store.dispatch('updateChannelsHidden', JSON.stringify(value))
+}
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const showAddedVideosHidden = computed(() => store.getters.getShowAddedVideosHidden)
+
+/** The hidden videos as tags named by their titles */
+const videosHidden = computed(() => store.getters.getVideosHiddenParsed.map(video => ({
+  name: video.videoId,
+  preferredName: video.title || '',
+})))
+
+/**
+ * @param {{ name: string }[]} value the videos that stay hidden
+ */
+function handleVideosHidden(value) {
+  const kept = new Set(value.map(tag => tag.name))
+  const removed = new Set(videosHidden.value.map(tag => tag.name).filter(videoId => !kept.has(videoId)))
+  // Edit the saved list, which sync or another window may have changed.
+  store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(video => !removed.has(video?.videoId))))
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

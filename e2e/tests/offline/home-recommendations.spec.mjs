@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, sel, setWindowSize, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore, sel, setWindowSize, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, fulfillDashDemoRange } from '../../helpers/media.mjs'
 import { mockWatchPage } from '../../helpers/watch.mjs'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
@@ -387,6 +387,34 @@ test('restores blocked channel and title recommendations while block lists are o
   await changeLayoutSetting(page, 'updateBlockedItemsMode', 'hide')
   await expect(blockedChannel).toHaveCount(0)
   await expect(blockedTitle).toHaveCount(0)
+})
+
+test('hides a video from its menu until Undo or its removal in Settings', async ({ app, page }) => {
+  await mockCandidates(page)
+  await goTo(page, 'home')
+  await setEnabled(page, true)
+  const section = recommendations(page)
+  const card = section.locator(RECOMMENDATION_LINKS).filter({ hasText: /Linux desktop themes/ })
+  const hideFromMenu = async () => {
+    await section.locator('.ft-list-video').filter({ hasText: 'Linux desktop themes' }).locator('.title').click({ button: 'right' })
+    await page.getByRole('menuitem', { name: /^Hide video$/i }).click()
+  }
+  await expect(card).toHaveCount(1)
+  await hideFromMenu()
+  await expect(card).toHaveCount(0)
+  await page.locator('.toast', { hasText: 'Video hidden from search and recommendations' })
+    .getByRole('button', { name: 'Undo' }).click()
+  await expect(card).toHaveCount(1)
+
+  await hideFromMenu()
+  await expect(card).toHaveCount(0)
+  await expect.poll(() => JSON.parse(latestSettings(readDatastore(app.userDataDir, 'settings')).videosHidden)
+    .map(video => [video.videoId, video.title])).toEqual([['recsrch0001', 'Linux desktop themes']])
+  const hiddenVideos = (await goToSettingsSection(page, 'distraction')).getByRole('group', { name: 'Hidden videos', exact: true })
+  await expect(hiddenVideos.getByText('Linux desktop themes', { exact: true })).toBeVisible()
+  await hiddenVideos.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getVideosHiddenParsed)).toEqual([])
+  await expect(hiddenVideos).toHaveCount(0)
 })
 
 test('reuses recommendations when revisiting Home and bypasses the cache with Refresh', async ({ page }) => {
@@ -1079,7 +1107,7 @@ test('keeps the discovery heading fixed while its constrained menu scrolls and s
   await expect.poll(async () => (await header.boundingBox()).y).toBeCloseTo(before.y, 0)
   const scroller = panel.locator('.iconDropdownContent')
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-  await setWindowSize(app, page, { width: 800, height: 700 })
+  await setWindowSize(app, page, { width: 800, height: 900 })
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
   await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
   await expect(scroller.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)

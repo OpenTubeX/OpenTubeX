@@ -100,7 +100,7 @@
             {{ t('Home Page.Hide saved videos description') }}
           </p>
         </div>
-        <div class="recommendationHideMusic">
+        <div class="recommendationToggles">
           <FtToggleSwitch
             :label="t('Home Page.Hide music')"
             :description="t('Home Page.Hide music in recommendations description')"
@@ -110,6 +110,16 @@
             trailing
             controlled
             @change="value => emit('update:hideMusic', value)"
+          />
+          <FtToggleSwitch
+            :label="t('Home Page.Hide subscribed channels')"
+            :description="t('Home Page.Hide subscribed channels description')"
+            :icon="['fas', 'subscriptions']"
+            :default-value="hideSubscribed"
+            compact
+            trailing
+            controlled
+            @change="value => emit('update:hideSubscribed', value)"
           />
         </div>
         <div class="recommendationSettingsActions">
@@ -150,8 +160,9 @@ defineProps({
   exploration: { type: Number, required: true },
   hideSaved: { type: String, required: true },
   hideMusic: { type: Boolean, required: true },
+  hideSubscribed: { type: Boolean, required: true },
 })
-const emit = defineEmits(['update:exploration', 'update:hideSaved', 'update:hideMusic', 'reset', 'disable'])
+const emit = defineEmits(['update:exploration', 'update:hideSaved', 'update:hideMusic', 'update:hideSubscribed', 'reset', 'disable'])
 const { t } = useI18n()
 const id = useId()
 const trigger = useTemplateRef('trigger')

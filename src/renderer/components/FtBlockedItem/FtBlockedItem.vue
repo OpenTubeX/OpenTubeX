@@ -33,7 +33,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { revealedBlockedItems } from '../../helpers/blockedItems'
@@ -54,6 +54,13 @@ const props = defineProps({
 const { t } = useI18n()
 const content = useTemplateRef('content')
 const revealedHere = ref(false)
+
+// An item blocked again, such as a video hidden again after showing it, is covered again.
+watch(() => props.blocked, (blocked, wasBlocked) => {
+  if (!blocked || wasBlocked) return
+  revealedHere.value = false
+  if (props.revealKey != null) revealedBlockedItems.delete(props.revealKey)
+})
 
 const covered = computed(() => {
   return !revealedHere.value && (props.revealKey == null || !revealedBlockedItems.has(props.revealKey))
