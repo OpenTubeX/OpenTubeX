@@ -820,13 +820,12 @@ async function chooseDownloadFolder() {
 }
 async function startDownload() {
   if (!videoSelectionValid.value) return
-  // Before the rest, which the prompt can change meanwhile
-  const episodeFields = props.externalUrl ? await getRssEpisodeDownloadFields(props.externalUrl) : {}
   const selection = partialVideoSelection.value ? selectedVideos.value : null
-  const result = await ytDlp.ytDlpDownload({
+  // What the prompt shows on the click, which can change while the feed is read
+  const request = {
     ...normalizeOptions(options),
     videoId: props.videoId,
-    ...(props.externalUrl ? { externalUrl: props.externalUrl, ...episodeFields } : {}),
+    ...(props.externalUrl ? { externalUrl: props.externalUrl } : {}),
     // A selection keeps the playlist ID, which plays the downloaded videos in the playlist
     videoIds: selection ? selection.map(video => video.videoId) : [...props.videoIds],
     ...(selection ? { playlistIndexes: selection.map(video => video.position) } : {}),
@@ -838,7 +837,9 @@ async function startDownload() {
     thumbnail: props.thumbnail,
     // edited options no longer describe the template they started from
     template: isDirty.value ? '' : selectedTemplate.value
-  })
+  }
+  const episodeFields = request.externalUrl ? await getRssEpisodeDownloadFields(request.externalUrl) : {}
+  const result = await ytDlp.ytDlpDownload({ ...request, ...episodeFields })
   if (result != null && 'id' in result) downloadId.value = result.id
   else if (result != null && 'error' in result) {
     showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })

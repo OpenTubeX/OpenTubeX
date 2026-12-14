@@ -15,7 +15,9 @@ const state = {
   // Progress updates arrive several times per second, so the playback index
   // only rebuilds when a download's playable files change.
   localPlaybackRevision: 0,
-  ytDlpDownloadsLoaded: false
+  ytDlpDownloadsLoaded: false,
+  /** Whether reading the download records failed, so they stay unknown in this window */
+  ytDlpDownloadsLoadFailed: false
 }
 
 const getters = {
@@ -51,6 +53,10 @@ const mutations = {
 
   setYtDlpDownloadsLoaded(state) {
     state.ytDlpDownloadsLoaded = true
+  },
+
+  setYtDlpDownloadsLoadFailed(state) {
+    state.ytDlpDownloadsLoadFailed = true
   }
 }
 

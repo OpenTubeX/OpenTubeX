@@ -15,26 +15,31 @@ import { ytDlp } from '../helpers/ytDlp'
 /**
  * Downloads waiting to be removed, kept across restarts, as the download of an
  * episode that plays or still downloads when the app quits, or that failed to
- * be removed, is only removed on a later start
+ * be removed, is only removed on a later start. Each has a key of its own, so
+ * windows that add and remove different downloads at once keep each other's.
  */
-const PENDING_STORAGE_KEY = 'listenedEpisodeCleanupPending'
+const PENDING_STORAGE_PREFIX = 'listenedEpisodeCleanupPending:'
 
 /** @returns {number[]} */
 function readPending() {
   try {
-    const ids = JSON.parse(localStorage.getItem(PENDING_STORAGE_KEY) ?? '[]')
-    return Array.isArray(ids) ? ids.filter(Number.isInteger) : []
+    return Object.keys(localStorage)
+      .filter(key => key.startsWith(PENDING_STORAGE_PREFIX))
+      .map(key => Number(key.slice(PENDING_STORAGE_PREFIX.length)))
+      .filter(Number.isInteger)
   } catch {
     return []
   }
 }
 
-/** @param {(ids: number[]) => number[]} update */
-function updatePending(update) {
+/**
+ * @param {number} id
+ * @param {boolean} pending
+ */
+function setPending(id, pending) {
   try {
-    const ids = [...new Set(update(readPending()))]
-    if (ids.length === 0) localStorage.removeItem(PENDING_STORAGE_KEY)
-    else localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(ids))
+    if (pending) localStorage.setItem(`${PENDING_STORAGE_PREFIX}${id}`, '1')
+    else localStorage.removeItem(`${PENDING_STORAGE_PREFIX}${id}`)
   } catch (error) {
     console.warn('Could not save the episode downloads to remove', error)
   }
@@ -74,18 +79,18 @@ export function startListenedEpisodeCleanup(store, i18n) {
         return
       }
       if (action === 'keep') {
-        updatePending(ids => ids.filter(pending => pending !== id))
+        setPending(id, false)
         return
       }
       // Desktop systems move the file to their trash, from where it can come back
       const removed = await ytDlp.ytDlpRemoveDownload(id, false)
       if (!removed) {
         // Tried again on a later start, unless its files are gone already
-        if (download.availability === 'missing') updatePending(ids => ids.filter(pending => pending !== id))
+        if (download.availability === 'missing') setPending(id, false)
         console.warn(`Could not remove the listened episode download ${id}`)
         return
       }
-      updatePending(ids => ids.filter(pending => pending !== id))
+      setPending(id, false)
       store.commit('removeYtDlpDownload', id)
       showToast({
         // The history names the episode like its feed
@@ -121,7 +126,7 @@ export function startListenedEpisodeCleanup(store, i18n) {
   /** @param {number[]} ids */
   function removeListened(ids) {
     if (ids.length === 0) return
-    updatePending(pending => [...pending, ...ids])
+    for (const id of ids) setPending(id, true)
     ids.forEach(removeWhenUnused)
   }
 

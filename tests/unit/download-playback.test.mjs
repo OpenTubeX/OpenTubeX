@@ -113,9 +113,11 @@ test('finds the download that plays external media offline', () => {
     4: episode(4, { status: 'downloading' }),
     5: episode(5, { files: [{ videoId: 'episode', path: '/downloads/5.mkv-part', available: true }] }),
     6: episode(6, { retryPayload: { externalUrl: 'https://video.example.test/watch/1' } }),
+    7: episode(7, { retryPayload: { ...episode(7).retryPayload, startTime: '', endTime: '0:30' } }),
   }
-  // The newest download of the episode that can play
+  // The newest download of the whole episode that can play, not of its first seconds
   assert.equal(findExternalMediaDownload(downloads, episodeUrl)?.download.id, 2)
+  assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '7' })?.download.id, 7)
   // The route's download, also of media that isn't an RSS episode
   assert.equal(findExternalMediaDownload(downloads, episodeUrl, { downloadId: '1', filePath: '/downloads/1.mp3' })?.download.id, 1)
   assert.equal(findExternalMediaDownload(downloads, 'https://video.example.test/watch/1', { downloadId: '6' })?.download.id, 6)

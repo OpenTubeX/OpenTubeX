@@ -683,7 +683,7 @@ import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
-import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { holdEpisode } from '../../helpers/listenedEpisodeDownloads'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
@@ -701,8 +701,11 @@ const setTabTitle = useTabTitle()
 const setTabAvatar = useTabAvatar()
 const { tabId, isTabPresented } = useTabContext()
 const isIncognitoTab = useIncognitoTab()
-// Incognito tabs still resume from saved progress, but save nothing
-const savesHistory = computed(() => store.getters.getRememberHistory && !isIncognitoTab.value)
+/** Whether the media plays from a download of only a section of it, whose timeline isn't the media's */
+const playsSection = ref(false)
+// Incognito tabs still resume from saved progress, but save nothing. A
+// section's end doesn't mean the whole media was watched.
+const savesHistory = computed(() => store.getters.getRememberHistory && !isIncognitoTab.value && !playsSection.value)
 
 const loading = ref(true)
 const errorMessage = ref('')
@@ -1491,7 +1494,7 @@ function restoreCompanionPosition() {
  */
 function getStartPosition(duration) {
   if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < duration)) return startTimestamp
-  if (!store.getters.getRememberHistory || store.getters.getWatchedProgressSavingMode === 'never') return null
+  if (!store.getters.getRememberHistory || playsSection.value || store.getters.getWatchedProgressSavingMode === 'never') return null
   const position = historyEntry.value?.watchProgress
   // Like on the watch page, media within two seconds of its end restarts.
   if (!(position > 0) || (Number.isFinite(duration) && position >= duration - 2)) return null
@@ -2143,6 +2146,10 @@ function keepPlaybackStateForReload() {
  * @param {import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo} mediaInfo
  */
 function withMediaFileMetadataFor(url, mediaInfo) {
+  const entry = historyEntry.value
+  // The history keeps the show notes of an episode that left its feed, or
+  // that the cached feed no longer has the details of, see MAX_DETAILED_RSS_ITEMS
+  const savedDescription = typeof entry?.description === 'string' && entry.description !== '' ? entry.description : undefined
   const feedItem = findRssFeedMediaItem(url)
   if (feedItem) {
     const { item, feed } = feedItem
@@ -2153,11 +2160,10 @@ function withMediaFileMetadataFor(url, mediaInfo) {
       thumbnail: item.thumbnail,
       published: item.published,
       duration: item.duration ?? null,
-      description: item.description,
+      description: item.description ?? savedDescription,
       chapters: item.chapters
     })
   }
-  const entry = historyEntry.value
   // Media files can redirect to a differently named file, which yt-dlp names them after
   if (!entry || !(isMediaFileTitle(mediaInfo.title, url) ||
     (mediaInfo.webpageUrl !== null && isMediaFileTitle(mediaInfo.title, mediaInfo.webpageUrl)))) return mediaInfo
@@ -2168,8 +2174,7 @@ function withMediaFileMetadataFor(url, mediaInfo) {
     thumbnail: entry.thumbnail,
     published: entry.published || null,
     duration: entry.lengthSeconds || null,
-    // The history keeps the show notes of an episode that left its feed
-    description: typeof entry.description === 'string' ? entry.description : undefined
+    description: savedDescription
   })
 }
 
@@ -2193,13 +2198,14 @@ function loadFeedChapters(url, generation) {
 }
 
 /**
- * Resolves once this window has read the download records, or after a while
- * when they fail to load, so the media streams instead.
+ * Resolves once this window has read the download records or failed to, or
+ * after a while when reading them takes long, so the media streams instead.
  * @returns {Promise<void>}
  */
 function downloadRecordsLoaded() {
+  const settled = state => state.downloads?.ytDlpDownloadsLoaded || state.downloads?.ytDlpDownloadsLoadFailed
   // Builds without yt-dlp never read any
-  if (process.env.IS_IOS || !supportsYtDlp || !enableDownloads.value || store.state.downloads?.ytDlpDownloadsLoaded) return Promise.resolve()
+  if (process.env.IS_IOS || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer)
@@ -2207,7 +2213,7 @@ function downloadRecordsLoaded() {
       resolve()
     }
     const timer = setTimeout(done, DOWNLOAD_RECORDS_WAIT_MS)
-    const stopWatching = store.watch(state => state.downloads?.ytDlpDownloadsLoaded, loaded => { if (loaded) done() })
+    const stopWatching = store.watch(settled, isSettled => { if (isSettled) done() })
   })
 }
 
@@ -2216,7 +2222,7 @@ function downloadRecordsLoaded() {
  * listening offline, with what its feed, the history and the download know
  * about it.
  * @param {string} url
- * @returns {{ info: import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo, source: object, downloadId: number } | null}
+ * @returns {{ info: import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo, source: object, downloadId: number, section: boolean } | null}
  */
 function getDownloadedPlayback(url) {
   // iOS plays downloads in its own player, from the Downloads page
@@ -2236,6 +2242,7 @@ function getDownloadedPlayback(url) {
   const hasDimensions = Number.isInteger(file.width) && Number.isInteger(file.height)
   return {
     downloadId: download.id,
+    section: isSectionDownload(download),
     info: {
       version: null,
       rateLimitFallback: false,
@@ -2338,6 +2345,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   errorMessage.value = ''
   info.value = null
   source.value = null
+  playsSection.value = false
   sourceFromCache = false
   mediaPlaying = false
   mediaStarted = false
@@ -2407,6 +2415,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       releaseTwitchVodRegistration(result.source)
       return
     }
+    playsSection.value = downloaded?.section === true
     if (downloaded) {
       const { downloadTitle, ...downloadedInfo } = downloaded.info
       const fileInfo = withMediaFileMetadataFor(url, downloadedInfo)

@@ -20,6 +20,15 @@ export function isRssEpisodeDownload(download) {
     download.retryPayload.rssFeedUrl !== ''
 }
 
+/**
+ * Whether the download saved only a section of its media, such as its first
+ * minutes, which can't stand in for the whole media.
+ */
+export function isSectionDownload(download) {
+  const { startTime, endTime } = download?.retryPayload ?? {}
+  return (typeof startTime === 'string' && startTime !== '') || (typeof endTime === 'string' && endTime !== '')
+}
+
 /** Platform and status gates shared by download actions; files are checked separately. */
 export function isDownloadPlaybackSupported(download) {
   return (download.status === 'completed' || (process.env.IS_ANDROID && download.status === 'failed')) &&
@@ -42,7 +51,7 @@ export function downloadedFileMimeType(download, file) {
 
 /**
  * The download that plays the external media at `url` from this device: the
- * one the route names, or else the newest completed download of the RSS
+ * one the route names, or else the newest completed download of the whole RSS
  * episode. Other media opened without a download streams, since its page
  * knows more than its file.
  * @param {Record<string, object>} downloads
@@ -66,7 +75,7 @@ export function findExternalMediaDownload(downloads, url, { downloadId, filePath
     if (file) return { download: downloads[routeId], file }
   }
   const episode = Object.values(downloads)
-    .filter(download => isRssEpisodeDownload(download) && playableFile(download))
+    .filter(download => isRssEpisodeDownload(download) && !isSectionDownload(download) && playableFile(download))
     .sort((a, b) => b.id - a.id)[0]
   return episode ? { download: episode, file: playableFile(episode) } : null
 }

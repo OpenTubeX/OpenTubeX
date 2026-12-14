@@ -72,6 +72,8 @@ test('checks again before removing a download that waited for its playback or do
   const watched = { videoId: EPISODE_URL, watchProgress: 3500, lengthSeconds: 3600, isWatched: true }
   assert.equal(listenedEpisodeAction(episodeDownload(1), watched, true), 'remove')
   assert.equal(listenedEpisodeAction(episodeDownload(1, { status: 'paused' }), watched, true), 'wait')
+  // The image that a feed linked instead of media
+  assert.equal(listenedEpisodeAction(episodeDownload(1, { mode: 'video', files: [{ videoId: 'cover', path: '/downloads/cover.jpg' }] }), watched, true), 'keep')
   // The setting was turned off, the episode unmarked, or the download removed or stopped meanwhile
   assert.equal(listenedEpisodeAction(episodeDownload(1), watched, false), 'keep')
   assert.equal(listenedEpisodeAction(episodeDownload(1, { status: 'downloading' }), { ...watched, isWatched: false }, true), 'keep')

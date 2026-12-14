@@ -1,7 +1,7 @@
 // @ts-check
 
 import { isHistoryEntryWatched } from '../../history.js'
-import { isRssEpisodeDownload } from './downloadPlayback.js'
+import { downloadedFileMimeType, isRssEpisodeDownload } from './downloadPlayback.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
 
 /**
@@ -111,6 +111,9 @@ export function findEpisodeDownloadIds(downloads, historyIds) {
  */
 export function listenedEpisodeAction(download, historyEntry, enabled) {
   if (!enabled || !isRssEpisodeDownload(download) || !isHistoryEntryWatched(historyEntry)) return 'keep'
-  if (download.status === 'completed') return 'remove'
+  // Feeds can also link other files than media, such as images, which no one listens to
+  if (download.status === 'completed') {
+    return download.files?.some(file => downloadedFileMimeType(download, file) !== undefined) ? 'remove' : 'keep'
+  }
   return UNFINISHED_STATUSES.has(download.status) ? 'wait' : 'keep'
 }

@@ -1,9 +1,11 @@
+import { chmod, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { test, expect, abortUnmockedRequest, goTo, repoRoot, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, choosePickerPaths, goTo, repoRoot, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { IpcChannels } from '../../../src/constants.js'
-import { activeTab, openMockedVideo, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
+import { activeTab, openMockedVideo, openPlayerOptions, playWhenLoaded, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 
 const downloadSource = (id, videoId, filePath) => `downloadmedia://file/${id}/${videoId}?path=${encodeURIComponent(filePath)}`
 const mediaPath = path.join(repoRoot, 'e2e/fixtures/media/demo.webm')
@@ -571,14 +573,19 @@ test.describe('downloaded podcast episode', () => {
   })
 
   /** Loads the feed, then the network goes away */
-  async function loadFeedOffline(page) {
+  async function loadFeedOffline(page, body = feed) {
     await page.context().route(/^https?:/, route => route.request().url() === FEED_URL
-      ? route.fulfill({ contentType: 'application/rss+xml', body: feed })
+      ? route.fulfill({ contentType: 'application/rss+xml', body })
       : route.abort('internetdisconnected'))
     await goTo(page, 'subscriptions')
     await page.locator('[data-rss-feeds-tab]').click()
     return page.locator('#subscriptionsPanel .ft-list-item').filter({ hasText: 'Episode 1' })
   }
+
+  /** The downloads that the cleanup is about to remove, also after a restart */
+  const pendingRemovals = page => page.evaluate(() => Object.keys(localStorage)
+    .filter(key => key.startsWith('listenedEpisodeCleanupPending:'))
+    .map(key => Number(key.split(':')[1])))
 
   /** Records the downloads that the cleanup removes, instead of removing them */
   async function recordRemovals(app) {
@@ -591,6 +598,26 @@ test.describe('downloaded podcast episode', () => {
       })
     }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
     return () => app.electronApp.evaluate(() => globalThis.removedDownloads)
+  }
+
+  /** Lets the episode stream, as yt-dlp finds the demo media at its address */
+  async function streamEpisode(app, page) {
+    const executable = path.join(app.userDataDir, 'episode-yt-dlp.sh')
+    const response = JSON.stringify({
+      title: 'episode-1',
+      webpage_url: EPISODE_URL,
+      duration: 30,
+      formats: [{ format_id: 'webm', url: DEMO_MEDIA_URL, protocol: 'https', ext: 'webm', vcodec: 'vp9', acodec: 'opus', width: 640, height: 360, tbr: 200 }]
+    })
+    await writeFile(executable, [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+      `printf '%s\\n' '${response}'`
+    ].join('\n'))
+    await chmod(executable, 0o755)
+    await routeDemoMedia(page)
+    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
   }
 
   async function playFromDownloads(page) {
@@ -636,6 +663,38 @@ test.describe('downloaded podcast episode', () => {
     })
   })
 
+  test.describe('with show notes in the history', () => {
+    test.use({
+      seed: seed(false, [{
+        _id: EPISODE_URL,
+        videoId: EPISODE_URL,
+        title: 'Episode 1',
+        author: 'Example podcast',
+        authorId: '',
+        published: 0,
+        description: 'Saved show notes',
+        lengthSeconds: 1800,
+        watchProgress: 0,
+        isWatched: false,
+        timeWatched: Date.now() - 60000,
+        isLive: false,
+        isUpcoming: false,
+        type: 'video',
+      }])
+    })
+
+    test('keeps the saved show notes of an episode whose cached feed item has none', async ({ page }) => {
+      // Like an episode past the items whose details the cache keeps
+      await loadFeedOffline(page, feed.replace(/<content:encoded>.*<\/content:encoded>/, ''))
+      const media = await playFromDownloads(page)
+      await expect(page.locator(`${activeTab} .externalMedia .externalMediaDescription`)).toContainText('Saved show notes')
+      await media.evaluate(element => element.play())
+      await media.evaluate(element => { element.currentTime = element.duration - 0.2 })
+      await expect.poll(() => page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched, EPISODE_URL)).toBe(true)
+      expect(await page.evaluate(url => window.$store.getters.getHistoryCacheById[url].description, EPISODE_URL)).toBe('Saved show notes')
+    })
+  })
+
   test.describe('removed after listening', () => {
     test.use({ seed: seed(true) })
 
@@ -656,7 +715,8 @@ test.describe('downloaded podcast episode', () => {
 
       await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
       await expect.poll(removed).toEqual([[5, false]])
-      expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloads[5])).toBeUndefined()
+      // Once the removal returned
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[5])).toBeUndefined()
     })
 
     test('retries a removal that failed while the window was in the background once it is focused', async ({ app, page }) => {
@@ -681,7 +741,7 @@ test.describe('downloaded podcast episode', () => {
       await expect.poll(() => page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched, EPISODE_URL)).toBe(true)
       await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
       await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[5]?.status)).toBe('completed')
-      await expect.poll(() => page.evaluate(() => localStorage.getItem('listenedEpisodeCleanupPending'))).toBe('[5]')
+      await expect.poll(() => pendingRemovals(page)).toEqual([5])
       // The removal failed, also when the window got focus events meanwhile
       await expect.poll(() => app.electronApp.evaluate(() => globalThis.removeAttempts)).toBeGreaterThan(0)
       expect(await removed()).toEqual([])
@@ -691,8 +751,10 @@ test.describe('downloaded podcast episode', () => {
     })
 
     test('keeps the download of an episode that streams until its page is left, also when it completes meanwhile', async ({ app, page }) => {
+      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
       const removed = await recordRemovals(app)
       await loadFeedOffline(page)
+      await streamEpisode(app, page)
       const [completed] = seed(true).downloads
       const downloading = { ...completed, status: 'downloading', percent: 50 }
       const listDownloads = record => app.electronApp.evaluate(({ ipcMain }, [channel, record]) => {
@@ -707,6 +769,10 @@ test.describe('downloaded podcast episode', () => {
         .then(locks => locks[state].filter(lock => lock.name === name).map(lock => lock.mode)), [state, `opentubex-episode:${EPISODE_URL}`])
       // The page holds the episode
       await expect.poll(() => episodeLocks('held')).toEqual(['shared'])
+      const media = page.locator(`${activeTab} .externalMedia video`).first()
+      await playWhenLoaded(media)
+      await expect.poll(() => media.evaluate(element => element.currentTime)).toBeGreaterThan(0)
+      expect(await media.evaluate(element => element.currentSrc)).not.toMatch(/^downloadmedia:/)
       await page.evaluate(url => window.$store.dispatch('updateHistory', {
         videoId: url,
         title: 'Episode 1',
@@ -720,7 +786,7 @@ test.describe('downloaded podcast episode', () => {
         timeWatched: Date.now(),
         type: 'video'
       }), EPISODE_URL)
-      await expect.poll(() => page.evaluate(() => localStorage.getItem('listenedEpisodeCleanupPending'))).toBe('[5]')
+      await expect.poll(() => pendingRemovals(page)).toEqual([5])
 
       await listDownloads(completed)
       await page.evaluate(record => window.$store.commit('upsertYtDlpDownload', record), completed)
@@ -729,6 +795,28 @@ test.describe('downloaded podcast episode', () => {
       expect(await removed()).toEqual([])
       await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
       await expect.poll(removed).toEqual([[5, false]])
+    })
+  })
+
+  test.describe('removed after listening, with a downloaded section', () => {
+    const sectionSeed = seed(true)
+    sectionSeed.downloads[0].retryPayload.endTime = '0:03'
+    test.use({ seed: sectionSeed })
+
+    test('leaves the episode unwatched and keeps the download when the section plays to the end', async ({ app, page }) => {
+      const removed = await recordRemovals(app)
+      await loadFeedOffline(page)
+      const media = await playFromDownloads(page)
+      await media.evaluate(element => element.play())
+      await media.evaluate(element => { element.currentTime = element.duration - 0.2 })
+      await expect.poll(() => media.evaluate(element => element.ended)).toBe(true)
+      await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
+      // The page left the episode, which the cleanup would now remove
+      await expect.poll(() => page.evaluate(name => navigator.locks.query()
+        .then(locks => locks.held.some(lock => lock.name === name)), `opentubex-episode:${EPISODE_URL}`)).toBe(false)
+      expect(await page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched ?? false, EPISODE_URL)).toBe(false)
+      expect(await pendingRemovals(page)).toEqual([])
+      expect(await removed()).toEqual([])
     })
   })
 
@@ -758,10 +846,10 @@ test.describe('downloaded podcast episode', () => {
       // The cleanup notes the downloads to remove as soon as the write finishes
       const pending = await page.evaluate(async () => {
         await window.$store.dispatch('markAllHistoryAsWatched')
-        return localStorage.getItem('listenedEpisodeCleanupPending')
+        return Object.keys(localStorage).filter(key => key.startsWith('listenedEpisodeCleanupPending:'))
       })
       expect(await page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched, EPISODE_URL)).toBe(true)
-      expect(pending).toBeNull()
+      expect(pending).toEqual([])
       expect(await app.electronApp.evaluate(() => globalThis.removedDownloads)).toEqual([])
       expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloads[5]?.status)).toBe('completed')
     })
