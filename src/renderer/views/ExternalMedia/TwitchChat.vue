@@ -548,7 +548,7 @@ import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
 import { fetchTwitchBlockedUsers, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
 import { getTwitchNameColor, loadTwitchCheermotes, splitTwitchMessageText } from './twitchMessageParts'
-import { getFrequentTwitchEmotes, recordTwitchEmoteUses } from './twitchFrequentEmotes'
+import { getFrequentTwitchEmotes, recordTwitchEmoteUses, STORAGE_KEY as FREQUENT_EMOTES_KEY } from './twitchFrequentEmotes'
 import TwitchUserCard from './TwitchUserCard.vue'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
@@ -1598,6 +1598,14 @@ const COMMANDS = computed(() => [
 
 /** Counts the emotes the user sends, which the suggestions and the picker show first */
 const frequentEmotesVersion = ref(0)
+/**
+ * Other windows record the emotes they send too.
+ * @param {StorageEvent} event
+ */
+function handleStorage(event) {
+  if (event.key === FREQUENT_EMOTES_KEY || event.key === null) frequentEmotesVersion.value++
+}
+window.addEventListener('storage', handleStorage)
 const frequentEmotes = computed(() => {
   frequentEmotesVersion.value // eslint-disable-line no-unused-expressions
   return getFrequentTwitchEmotes()
@@ -2575,6 +2583,7 @@ onBeforeUnmount(() => {
   stopped = true
   pendingReadbackTrimRestore = null
   document.removeEventListener('visibilitychange', handleVisibilityChange)
+  window.removeEventListener('storage', handleStorage)
   themeObserver.disconnect()
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)

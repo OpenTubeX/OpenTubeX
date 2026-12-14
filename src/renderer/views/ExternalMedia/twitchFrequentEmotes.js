@@ -1,7 +1,7 @@
 // @ts-check
 
 /** The emotes the user sends most, by name, which the picker and suggestions show first */
-const STORAGE_KEY = 'opentubex-twitch-frequent-emotes'
+export const STORAGE_KEY = 'opentubex-twitch-frequent-emotes'
 const MAX_REMEMBERED = 60
 
 /** @type {Map<string, { count: number, last: number }> | null} */
