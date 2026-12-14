@@ -1,119 +1,108 @@
 <template>
   <div ref="channelsContainer">
     <ft-card class="card">
-      <div class="heading">
-        <h2 class="pageTitle">
-          <FtIcon
-            :icon="['fas', 'user-check']"
-            class="headingIcon"
-          />
-          {{ $t('Channels.Title') }}
-          <span
-            v-if="activeChannelEntries.length > 0"
-            class="countBadge"
-            :title="countLabel"
-          >
-            <span aria-hidden="true">{{ formattedCount }}</span>
-            <span class="visuallyHidden">{{ countLabel }}</span>
-          </span>
-        </h2>
-        <!-- The group bar offers this once a group exists -->
-        <FtIconButton
-          v-if="selectedPlatform === 'youtube' && hasSubscriptions && !hasSubscriptionGroups"
-          ref="newGroupButton"
-          class="newGroupButton"
-          :title="t('Subscription Groups.New Group')"
-          :icon="['fas', 'layer-group']"
-          theme="secondary"
-          @click="showGroupEditor = true"
-        />
-        <!-- Beside the title, like on the search page, and below it only when it doesn't fit -->
-        <FtSelect
-          v-if="enabledPlatforms.length > 0"
-          class="platformSelect"
-          :value="selectedPlatform"
-          :select-names="platformNames"
-          :select-values="platformValues"
-          :option-icons="platformOptionIcons"
-          :placeholder="$t('Subscriptions.Platforms.Platform')"
-          :icon="['fas', 'globe']"
-          @change="changePlatform"
-        />
-      </div>
-      <div
-        v-if="showSearchAndSort || canFollowByAddress"
-        class="controls"
+      <FtLibraryHeader
+        v-model:expanded="searchOpen"
+        :count="activeChannelEntries.length"
+        :search-label="$t('Channels.Search bar placeholder')"
+        :query="query"
+        :maxlength="canFollowByAddress ? null : 255"
+        :searchable="canFollowByAddress"
+        :search-input-props="searchInputProps"
+        :sort-by="sortBy"
+        :sort-names="sortByNames"
+        :sort-values="sortByValues"
+        @sort="updateSortBy"
+        @input="handleQueryChange"
+        @submit="submitQuery"
+        @paste="markQueryPasted"
       >
-        <!-- Searches the list, and follows the channel at a pasted address -->
-        <div class="channelSearch">
-          <ft-input
-            ref="searchBarChannels"
-            input-type="search"
-            :variant="phoneControls ? 'rounded' : 'outlined'"
-            :label="$t('Channels.Search bar placeholder')"
-            :icon="['fas', 'magnifying-glass']"
-            :placeholder="canFollowByAddress
-              ? $t('Subscriptions.Platforms.Search Or Paste Channel')
-              : phoneControls ? $t('Channels.Search bar placeholder') : $t('Form Inputs.Search Text Hint')"
-            :value="query"
-            :show-action-button="canFollowByAddress && queryIsAddress"
-            :action-button-label="$t('Subscriptions.Platforms.Add Channel')"
-            :force-action-button-icon-name="['fas', 'plus']"
-            :disabled="isAdding"
-            :maxlength="canFollowByAddress ? null : 255"
-            @input="handleQueryChange"
-            @click="submitQuery"
-            @paste="markQueryPasted"
+        <template #title>
+          <h2
+            class="pageTitle"
+            tabindex="-1"
+          >
+            <FtIcon
+              :icon="['fas', 'user-check']"
+              class="headingIcon"
+            />
+            {{ $t('Channels.Title') }}
+            <span
+              v-if="activeChannelEntries.length > 0"
+              class="countBadge"
+              :title="countLabel"
+            >
+              <span aria-hidden="true">{{ formattedCount }}</span>
+              <span class="visuallyHidden">{{ countLabel }}</span>
+            </span>
+          </h2>
+        </template>
+        <!-- An activity filter, such as from a notification, stays removable however few channels it leaves -->
+        <template
+          v-if="activeChannelEntries.length > 1 || inactiveFor > 0"
+          #filters
+        >
+          <FtIconButton
+            class="activityButton"
+            :title="inactiveFor > 0 ? activityNames[activityValues.indexOf(String(inactiveFor))] : $t('Channels.Activity')"
+            :icon="['fas', 'clock']"
+            :theme="inactiveFor > 0 ? 'primary' : 'secondary'"
+            dropdown-portal
+            :dropdown-options="activityOptions"
+            :mobile-actions="activityMobileActions"
+            @click="changeInactiveFor"
           />
+        </template>
+        <template #actions>
+          <div
+            v-if="showNewGroupButton || enabledPlatforms.length > 0"
+            class="headingActions"
+            @focusout="restorePlatformFocus"
+          >
+            <!-- The group bar offers this once a group exists -->
+            <FtIconButton
+              v-if="showNewGroupButton"
+              ref="newGroupButton"
+              class="newGroupButton"
+              :title="t('Subscription Groups.New Group')"
+              :icon="['fas', 'layer-group']"
+              theme="secondary"
+              @click="showGroupEditor = true"
+            />
+            <FtSelect
+              v-if="enabledPlatforms.length > 0"
+              class="headerSortSelect platformSelect"
+              :value="selectedPlatform"
+              :select-names="platformNames"
+              :select-values="platformValues"
+              :option-icons="platformOptionIcons"
+              :placeholder="$t('Subscriptions.Platforms.Platform')"
+              :icon="['fas', 'globe']"
+              @change="changePlatform"
+            />
+            <!-- Narrow headers show the platform by its icon -->
+            <FtIconButton
+              v-if="enabledPlatforms.length > 0"
+              class="platformButton"
+              :title="$t('Subscriptions.Platforms.Platform')"
+              :icon="platformOptionIcons[platformValues.indexOf(selectedPlatform)]"
+              theme="secondary"
+              dropdown-portal
+              :dropdown-options="platformOptions"
+              :mobile-actions="platformMobileActions"
+              @click="changePlatform"
+            />
+          </div>
+        </template>
+        <template #searchStatus>
           <div
             v-if="isAdding"
             class="addChannelProgress"
             role="progressbar"
             :aria-label="$t('Subscriptions.Platforms.Add Channel')"
           />
-        </div>
-        <!-- On phones, sorting and the activity filter are menus beside the search, so the channels start right below it -->
-        <template v-if="showSearchAndSort && phoneControls">
-          <FtIconButton
-            class="controlButton"
-            :title="$t('Global.Sort By')"
-            :icon="sortByIcon"
-            theme="secondary"
-            :dropdown-options="sortByOptions"
-            :mobile-actions="sortByMobileActions"
-            @click="updateSortBy"
-          />
-          <FtIconButton
-            class="controlButton"
-            :title="inactiveFor > 0 ? activityNames[activityValues.indexOf(String(inactiveFor))] : $t('Channels.Activity')"
-            :icon="['fas', 'clock']"
-            :theme="inactiveFor > 0 ? 'primary' : 'secondary'"
-            :dropdown-options="activityOptions"
-            :mobile-actions="activityMobileActions"
-            @click="changeInactiveFor"
-          />
         </template>
-        <FtSelect
-          v-if="showSearchAndSort && !phoneControls"
-          class="controlSelect"
-          :value="sortBy"
-          :select-names="sortByNames"
-          :select-values="sortByValues"
-          :placeholder="$t('Global.Sort By')"
-          :icon="sortByIcon"
-          @change="updateSortBy"
-        />
-        <FtSelect
-          v-if="showSearchAndSort && !phoneControls"
-          class="controlSelect"
-          :value="String(inactiveFor)"
-          :select-names="activityNames"
-          :select-values="activityValues"
-          :placeholder="$t('Channels.Activity')"
-          :icon="['fas', 'clock']"
-          @change="changeInactiveFor"
-        />
-      </div>
+      </FtLibraryHeader>
       <FtSubscriptionGroupBar
         v-if="selectedPlatform === 'youtube' && hasSubscriptions && hasSubscriptionGroups"
         ref="groupBar"
@@ -288,7 +277,7 @@ import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
-import FtInput from '../../components/FtInput/FtInput.vue'
+import FtLibraryHeader from '../../components/FtLibraryHeader.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtSubscribeButton from '../../components/FtSubscribeButton/FtSubscribeButton.vue'
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
@@ -299,11 +288,9 @@ import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlT
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'
 import { mapConcurrently } from '../../helpers/concurrent-map'
 import { useListPagination } from '../../composables/useListPagination'
-import { useLocalSearch } from '../../composables/useLocalSearch'
-import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
-import { getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
+import { getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { onLastUploadChange } from '../../helpers/channelIndex'
 import {
@@ -351,8 +338,6 @@ let failedThumbnailFrame = null
 /** Refreshed channel details, saved together instead of once per channel. */
 let refreshedChannels = []
 let refreshedChannelsTimer = null
-
-const searchBarChannels = useTemplateRef('searchBarChannels')
 
 /** @type {import('vue').ComputedRef<object>} */
 const activeProfile = computed(() => {
@@ -442,6 +427,31 @@ const selectedPlatform = computed(() => {
   return platformValues.value.includes(requested) ? requested : 'youtube'
 })
 const selectedPlatformName = computed(() => platformNames.value[platformValues.value.indexOf(selectedPlatform.value)])
+const platformOptions = computed(() => platformValues.value.map((value, index) => ({
+  label: platformNames.value[index],
+  value,
+  icon: platformOptionIcons.value[index],
+  active: value === selectedPlatform.value
+})))
+const platformMobileActions = computed(() => platformOptions.value.map(({ label, value, icon, active }) => ({
+  label,
+  icon: active ? ['fas', 'check'] : icon,
+  type: 'radio',
+  checked: active,
+  enabled: true,
+  run: () => changePlatform(value)
+})))
+
+/**
+ * A container query swaps the platform select and button without moving
+ * focus, so hand it to the one that's shown.
+ * @param {FocusEvent} event
+ */
+function restorePlatformFocus(event) {
+  if (event.relatedTarget || event.target.getClientRects().length) return
+  const replacement = event.target.matches('[role="combobox"]') ? '.platformButton .iconButton' : '.platformSelect [role="combobox"]'
+  event.currentTarget.querySelector(replacement)?.focus({ preventScroll: true })
+}
 
 /**
  * @param {string} platform
@@ -480,8 +490,6 @@ const sortBy = computed(() => {
   return sortByValues.value.includes(value) ? value : SORT_BY_OPTIONS.NameAscending
 })
 
-const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
-
 function updateSortBy(value) {
   store.dispatch('updateSubscribedChannelsSortBy', value)
 }
@@ -504,9 +512,7 @@ const activityNames = computed(() => [
 ])
 
 // Matches the phone breakpoint of SubscribedChannels.css
-const phoneControls = usePhoneLayout('(max-width: 680px)')
 
-const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(sortByValues, sortByNames, sortBy, updateSortBy)
 const { options: activityOptions, mobileActions: activityMobileActions } = useSortMenu(activityValues, activityNames, () => String(inactiveFor.value), changeInactiveFor)
 
 /** @param {string} value */
@@ -679,13 +685,27 @@ const activeChannelEntries = computed(() => {
   return sortSubscribedChannels(entries, sortBy.value, [], collator.value, entry => lastUploads.value.get(entry.key) ?? null)
 })
 
-// An activity filter, such as from a notification, stays removable however few channels it leaves
-const showSearchAndSort = computed(() => activeChannelEntries.value.length > 1 || query.value !== '' || inactiveFor.value > 0)
-
 // Channels on other platforms are followed by the address of their page
 const canFollowByAddress = computed(() => selectedPlatform.value !== 'youtube')
 // Channel names never start like this, so the text isn't searched for
 const queryIsAddress = computed(() => /^https?:\/\//i.test(query.value.trim()))
+
+const isAdding = ref(false)
+const searchInputProps = computed(() => ({
+  placeholder: canFollowByAddress.value ? t('Subscriptions.Platforms.Search Or Paste Channel') : t('Channels.Search bar placeholder'),
+  showActionButton: canFollowByAddress.value && queryIsAddress.value,
+  actionButtonLabel: t('Subscriptions.Platforms.Add Channel'),
+  forceActionButtonIconName: ['fas', 'plus'],
+  disabled: isAdding.value
+}))
+
+const searchOpen = ref(false)
+// Without channels to search, the field is where they're added, so it stays in sight
+watch(() => canFollowByAddress.value && activeChannelEntries.value.length === 0, empty => {
+  if (empty) searchOpen.value = true
+}, { immediate: true })
+
+const showNewGroupButton = computed(() => selectedPlatform.value === 'youtube' && hasSubscriptions.value && !hasSubscriptionGroups.value)
 
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
 const activityFilteredChannels = computed(() => {
@@ -1016,7 +1036,6 @@ function updateThumbnail(channel) {
   thumbnailRetryTimers.add(timer)
 }
 
-const isAdding = ref(false)
 /** Set by a paste, so that the input it causes follows a pasted address */
 let queryPasted = false
 
@@ -1125,8 +1144,6 @@ async function saveStateInRouter(query) {
   })
 }
 
-useLocalSearch(searchBarChannels)
-
 watch(activeProfileId, () => {
   query.value = ''
 })
@@ -1154,4 +1171,5 @@ onBeforeUnmount(() => {
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
 </script>
+<style scoped src="../../components/FtSelect/headerSelect.css" />
 <style scoped src="./SubscribedChannels.css" />

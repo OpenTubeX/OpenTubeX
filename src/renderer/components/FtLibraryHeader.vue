@@ -56,25 +56,30 @@
       class="librarySearch"
       @keydown.esc="handleEscape"
     >
-      <FtInput
-        ref="searchBar"
-        input-type="search"
-        variant="rounded"
-        :label="searchLabel"
-        :placeholder="searchLabel"
-        :icon="['fas', 'magnifying-glass']"
-        :value="query"
-        :maxlength="maxlength"
-        :show-action-button="false"
-        @input="emit('input', $event)"
-      />
+      <div class="librarySearchField">
+        <FtInput
+          ref="searchBar"
+          input-type="search"
+          variant="rounded"
+          :label="searchLabel"
+          :placeholder="searchLabel"
+          :icon="['fas', 'magnifying-glass']"
+          :value="query"
+          :maxlength="maxlength"
+          :show-action-button="false"
+          v-bind="searchInputProps"
+          @input="emit('input', $event)"
+          @click="emit('submit', $event)"
+        />
+        <slot name="searchStatus" />
+      </div>
       <slot name="searchOptions" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, useId, useTemplateRef, watch } from 'vue'
 import store from '../store'
 import { useLocalSearch } from '../composables/useLocalSearch'
 import { useSortMenu } from '../composables/useSortMenu'
@@ -89,11 +94,15 @@ const props = defineProps({
   searchLabel: { type: String, required: true },
   query: { type: String, required: true },
   maxlength: { type: Number, default: null },
+  // Offers search however few items there are, such as when it also adds them
+  searchable: { type: Boolean, default: false },
+  // More FtInput props, such as an action button for what search can't find
+  searchInputProps: { type: Object, default: () => ({}) },
   sortBy: { type: String, required: true },
   sortNames: { type: Array, required: true },
   sortValues: { type: Array, required: true }
 })
-const emit = defineEmits(['input', 'sort'])
+const emit = defineEmits(['input', 'sort', 'submit'])
 const sortIcon = computed(() => getIconForSortPreference(props.sortBy))
 const { options, mobileActions } = useSortMenu(
   () => props.sortValues, () => props.sortNames, () => props.sortBy, value => emit('sort', value)
@@ -139,12 +148,13 @@ watch([() => sortButton.value?.dropdownShown, () => store.getters.isAnyPromptOpe
 const searchId = useId()
 const searchButton = useTemplateRef('searchButton')
 const searchBar = useTemplateRef('searchBar')
-const expanded = ref(props.query !== '')
+const expanded = defineModel('expanded', { type: Boolean, default: false })
+const offersSearch = computed(() => props.count > 1 || props.searchable)
 // A restored search must remain visible and clearable even if the list shrinks.
-const canSearch = computed(() => props.count > 1 || expanded.value)
+const canSearch = computed(() => offersSearch.value || expanded.value)
 watch(() => props.query, query => {
   if (query !== '') expanded.value = true
-})
+}, { immediate: true })
 
 function openSearch() {
   expanded.value = true
@@ -155,7 +165,7 @@ function closeSearch() {
   expanded.value = false
   if (props.query !== '') emit('input', '')
   const button = searchButton.value.$el
-  const target = props.count > 1 ? button : button.closest('.headingRow').querySelector('.pageTitle')
+  const target = offersSearch.value ? button : button.closest('.headingRow').querySelector('.pageTitle')
   target.focus({ preventScroll: true })
 }
 
@@ -166,7 +176,8 @@ function handleEscape(event) {
   closeSearch()
 }
 
-useLocalSearch(searchButton, openSearch)
+// Find in page stays available while the field is disabled
+useLocalSearch(computed(() => props.searchInputProps.disabled ? null : searchButton.value), openSearch)
 </script>
 
 <style scoped src="./FtSelect/headerSelect.css" />
@@ -271,7 +282,8 @@ useLocalSearch(searchButton, openSearch)
   margin-block-start: 16px;
 }
 
-.librarySearch .ft-input-component {
+.librarySearchField {
+  position: relative;
   flex: 1 1 280px;
   min-inline-size: 0;
 }

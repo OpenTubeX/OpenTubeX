@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, readDatastore } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
@@ -338,7 +338,8 @@ test.describe('subscribed channels', () => {
     await page.evaluate(() => window.ftElectron.tabs.create({ route: '/subscribedchannels?inactiveFor=30', makeActive: true }))
     await expect(page.getByText('No channels without uploads for 1 month')).toBeVisible()
 
-    await chooseSelectOption(page.locator('.controlSelect:visible select').nth(1), '0')
+    await page.getByRole('button', { name: 'No uploads for 1 month' }).click()
+    await page.getByRole('option', { name: 'Any activity' }).click()
     await expect(page.locator('.channel:visible', { hasText: 'Alpha Channel' })).toBeVisible()
   })
 })
@@ -386,11 +387,13 @@ test.describe('large subscribed channel lists', () => {
     })
     await expect(page.locator('.navChannel')).toHaveCount(50)
 
-    await page.getByLabel('Search Channels').fill('Channel 899')
+    await page.getByRole('button', { name: 'Search Channels' }).click()
+    const search = page.getByRole('searchbox', { name: 'Search Channels' })
+    await search.fill('Channel 899')
     await expect(page.getByText('1 channel(s) found.')).toBeVisible()
     await expect(page.locator('.channel', { hasText: 'Channel 899' })).toBeVisible()
 
-    await page.getByLabel('Search Channels').fill('')
+    await search.fill('')
     await page.getByRole('button', { name: 'Load more channels' }).click()
     await expect(page.locator('.channel')).toHaveCount(100)
   })
@@ -425,7 +428,8 @@ test.describe('subscribed channel pagination', () => {
     await expect(channels).toHaveCount(123)
     await expect(loadMore).toHaveCount(0)
 
-    const search = page.getByLabel('Search Channels')
+    await page.getByRole('button', { name: 'Search Channels' }).click()
+    const search = page.getByRole('searchbox', { name: 'Search Channels' })
     await search.fill('Channel 11')
     await expect(channels).toHaveCount(10)
     await expect(channels.first()).toContainText('Channel 110')

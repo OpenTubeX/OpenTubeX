@@ -587,6 +587,7 @@ test.describe('custom channel order', () => {
       .toEqual([BETA, ALPHA, GAMMA])
 
     // Reordering is unavailable while the list is filtered or sorted by name
+    await page.getByRole('button', { name: 'Search Channels' }).click()
     await page.getByRole('searchbox', { name: 'Search Channels' }).fill('Channel')
     await expect(page.locator('#subscribedChannelsList .grabBar')).toHaveCount(0)
     await page.getByRole('searchbox', { name: 'Search Channels' }).fill('')
