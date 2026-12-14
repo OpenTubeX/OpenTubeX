@@ -270,6 +270,32 @@ export class TabManager {
   }
 
   /**
+   * Move tabs into a window opened for them.
+   * @param {string[]} tabIds
+   * @param {() => Promise<import('electron').BrowserWindow>} openWindow Opens a window without tabs
+   * @returns {Promise<number>} The number of moved tabs
+   */
+  static async moveTabsToNewWindow(tabIds, openWindow) {
+    const browserWindow = await openWindow()
+    const target = TabManager.getForWindow(browserWindow.id)
+    let moved = 0
+    // The mount timeout of each move starts when the tab is staged, so it
+    // shouldn't also cover the new renderer's startup.
+    if (target && await withTimeoutFallback(target._rendererReadyPromise.then(() => true), TAB_TRANSFER_MOUNT_TIMEOUT_MS, false)) {
+      for (const tabId of tabIds) {
+        if (await TabManager.moveTabToWindow(tabId, browserWindow.id)) moved += 1
+      }
+    }
+    if (moved === 0 && !browserWindow.isDestroyed()) {
+      await target?.clearSession()
+      // Destroy skips the close handler, so the empty window isn't remembered
+      // as a recently closed window.
+      browserWindow.destroy()
+    }
+    return moved
+  }
+
+  /**
    * @param {string} tabId
    * @param {number} targetWindowId
    */
@@ -438,6 +464,10 @@ export class TabManager {
     this._initialPresentationPromise = new Promise(resolve => {
       this._resolveInitialPresentation = resolve
     })
+    /** Settles once the renderer has first booted its tab runtime. */
+    this._rendererReadyPromise = new Promise(resolve => {
+      this._resolveRendererReady = resolve
+    })
 
     tabManagers.set(browserWindow.id, this)
     this._installNavigationHandlers()
@@ -502,6 +532,7 @@ export class TabManager {
 
   markRendererReady() {
     this.bridge.markReady()
+    this._resolveRendererReady()
     this._broadcastStateUpdate()
   }
 
