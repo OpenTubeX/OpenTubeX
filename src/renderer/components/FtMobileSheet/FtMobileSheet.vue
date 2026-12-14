@@ -608,6 +608,7 @@ function cancelDrag(event) {
 }
 // Returns a moved sheet to its resting layout without a transform.
 function resetMotion() {
+  dragWrite.cancel()
   releaseDragGesture()
   motionTop.value = null
   if (dialog.value) dialog.value.style.transform = ''

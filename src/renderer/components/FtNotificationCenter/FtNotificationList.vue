@@ -202,6 +202,8 @@ function placeSwipedRow(row, offset, width) {
  * @param {PointerEvent} event
  */
 function startSwipe(entry, event) {
+  // A swipe this one replaces must not move its row afterward.
+  swipeWrite.cancel()
   swipedRow?.removeEventListener('click', suppressSwipeClick, true)
   swipedRow = null
   // A new primary pointer replaces a swipe that lost its row, as when the

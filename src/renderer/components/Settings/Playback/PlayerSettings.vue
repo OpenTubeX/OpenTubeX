@@ -1902,6 +1902,8 @@ function finishQuickPlaybackSpeedDragSettle(immediate = false) {
     suppressQuickPlaybackSpeedDragTransitions.value = true
   }
 
+  // A drag that another handle replaces can still have a write queued.
+  quickPlaybackSpeedDragWrite.cancel()
   quickPlaybackSpeedDragOffsets.value = {}
   draggedQuickPlaybackSpeedId.value = null
   isQuickPlaybackSpeedDragSettling.value = false
