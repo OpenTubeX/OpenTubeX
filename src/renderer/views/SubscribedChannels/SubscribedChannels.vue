@@ -57,7 +57,6 @@
           <div
             v-if="showNewGroupButton || enabledPlatforms.length > 0"
             class="headingActions"
-            @focusout="restorePlatformFocus"
           >
             <!-- The group bar offers this once a group exists -->
             <FtIconButton
@@ -69,29 +68,36 @@
               theme="secondary"
               @click="showGroupEditor = true"
             />
-            <FtSelect
+            <div
               v-if="enabledPlatforms.length > 0"
-              class="headerSortSelect platformSelect"
-              :value="selectedPlatform"
-              :select-names="platformNames"
-              :select-values="platformValues"
-              :option-icons="platformOptionIcons"
-              :placeholder="$t('Subscriptions.Platforms.Platform')"
-              :icon="['fas', 'globe']"
-              @change="changePlatform"
-            />
-            <!-- Narrow headers show the platform by its icon -->
-            <FtIconButton
-              v-if="enabledPlatforms.length > 0"
-              class="platformButton"
-              :title="$t('Subscriptions.Platforms.Platform')"
-              :icon="platformOptionIcons[platformValues.indexOf(selectedPlatform)]"
-              theme="secondary"
-              dropdown-portal
-              :dropdown-options="platformOptions"
-              :mobile-actions="platformMobileActions"
-              @click="changePlatform"
-            />
+              ref="platformControl"
+              class="platformControl"
+              @focusout="restorePlatformFocus"
+            >
+              <FtSelect
+                class="headerSortSelect platformSelect"
+                :value="selectedPlatform"
+                :select-names="platformNames"
+                :select-values="platformValues"
+                :option-icons="platformOptionIcons"
+                :placeholder="$t('Subscriptions.Platforms.Platform')"
+                :icon="['fas', 'globe']"
+                @change="changePlatform"
+              />
+              <!-- Narrow headers show the platform by its icon -->
+              <FtIconButton
+                ref="platformButton"
+                class="platformButton"
+                dropdown-class="platformMenu"
+                :title="$t('Subscriptions.Platforms.Platform')"
+                :icon="platformOptionIcons[platformValues.indexOf(selectedPlatform)]"
+                theme="secondary"
+                dropdown-portal
+                :dropdown-options="platformOptions"
+                :mobile-actions="platformMobileActions"
+                @click="changePlatform"
+              />
+            </div>
           </div>
         </template>
         <template #searchStatus>
@@ -290,6 +296,7 @@ import { mapConcurrently } from '../../helpers/concurrent-map'
 import { useListPagination } from '../../composables/useListPagination'
 import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
+import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
 import { formatInactivityPeriod, getPlatformLastUploads, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { onLastUploadChange } from '../../helpers/channelIndex'
@@ -442,16 +449,7 @@ const platformMobileActions = computed(() => platformOptions.value.map(({ label,
   run: () => changePlatform(value)
 })))
 
-/**
- * A container query swaps the platform select and button without moving
- * focus, so hand it to the one that's shown.
- * @param {FocusEvent} event
- */
-function restorePlatformFocus(event) {
-  if (event.relatedTarget || event.target.getClientRects().length) return
-  const replacement = event.target.matches('[role="combobox"]') ? '.platformButton .iconButton' : '.platformSelect [role="combobox"]'
-  event.currentTarget.querySelector(replacement)?.focus({ preventScroll: true })
-}
+const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformControl'), useTemplateRef('platformButton'), 'platformMenu')
 
 /**
  * @param {string} platform

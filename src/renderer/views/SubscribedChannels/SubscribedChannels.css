@@ -25,6 +25,11 @@
   block-size: var(--library-touch-target, 40px);
 }
 
+.platformControl {
+  display: flex;
+  min-inline-size: 0;
+}
+
 /* The platform names and icons explain the select, so its label is only for
    screen readers, as in the Subscriptions header */
 .platformSelect {

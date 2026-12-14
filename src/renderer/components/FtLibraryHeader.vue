@@ -80,9 +80,9 @@
 
 <script setup>
 import { computed, nextTick, useId, useTemplateRef, watch } from 'vue'
-import store from '../store'
 import { useLocalSearch } from '../composables/useLocalSearch'
 import { useSortMenu } from '../composables/useSortMenu'
+import { useSwappedSelectFocus } from '../composables/useSwappedSelectFocus'
 import { getIconForSortPreference } from '../helpers/utils'
 import FtButton from './FtButton/FtButton.vue'
 import FtIconButton from './FtIconButton/FtIconButton.vue'
@@ -110,40 +110,7 @@ const { options, mobileActions } = useSortMenu(
 
 const sortControl = useTemplateRef('sortControl')
 const sortButton = useTemplateRef('sortButton')
-
-// A container query can hide the focused trigger without moving focus elsewhere.
-function restoreSortFocus(event) {
-  if (event.relatedTarget || event.target.getClientRects().length) return
-  const replacement = event.target.matches('[role="combobox"]') ? '.iconButton' : '[role="combobox"]'
-  sortControl.value?.querySelector(replacement)?.focus({ preventScroll: true })
-}
-
-// The portaled menu and the phone sheet own focus outside the header.
-// Hiding their trigger won't blur them, so watch it while either is open.
-let focusAfterSheet = false
-watch([() => sortButton.value?.dropdownShown, () => store.getters.isAnyPromptOpen], ([menuOpen, promptOpen], _, onCleanup) => {
-  const control = sortControl.value
-  if (focusAfterSheet && !promptOpen) {
-    focusAfterSheet = false
-    if (document.activeElement === document.body) {
-      control?.querySelector('[role="combobox"]')?.focus({ preventScroll: true })
-    }
-  }
-  if (!menuOpen && !promptOpen) return
-  const trigger = control?.querySelector('.iconButton[aria-expanded="true"]')
-  if (!trigger) return
-  const observer = new ResizeObserver(([entry]) => {
-    if (entry.contentRect.width || !trigger.matches('[aria-expanded="true"]')) return
-    const select = control.querySelector('[role="combobox"]')
-    if (!select.getClientRects().length) return
-    // The sheet keeps the page inert until its exit transition finishes.
-    focusAfterSheet = !menuOpen
-    if (document.activeElement?.closest('.librarySortMenu')) select.focus({ preventScroll: true })
-    sortButton.value.hideDropdown()
-  })
-  observer.observe(trigger)
-  onCleanup(() => observer.disconnect())
-}, { flush: 'post' })
+const restoreSortFocus = useSwappedSelectFocus(sortControl, sortButton, 'librarySortMenu')
 
 const searchId = useId()
 const searchButton = useTemplateRef('searchButton')
