@@ -97,14 +97,16 @@ test('a feed refreshes the feeds chosen to refresh with it after itself, and onl
     async refreshSubscriptionShortsFromRemote() { calls.push('shorts') },
     async refreshSubscriptionLiveFromRemote() { calls.push('live'); await liveRefresh.promise },
     async refreshSubscriptionPostsFromRemote() { calls.push('posts') },
+    // The RSS and platform feeds start alongside, as they chose
+    refreshOtherFeedsTogether: together => calls.push(`others:${together.join()}`),
   })
   // The feed shows its own results without waiting for the other feeds
   assert.equal(await refreshSubscriptionFeed('videos', { t: value => value }), 'videos')
-  assert.deepEqual(calls, ['videos:undefined', 'live'])
+  assert.deepEqual(calls, ['others:videos,live,posts', 'videos:undefined', 'live'])
   liveRefresh.resolve()
   await batch
   // Hidden Posts and unchosen Shorts don't follow
-  assert.deepEqual(calls, ['videos:undefined', 'live'])
+  assert.deepEqual(calls, ['others:videos,live,posts', 'videos:undefined', 'live'])
 
   calls.length = 0
   assert.equal(await refreshSubscriptionFeed('videos', { t: value => value, automatic: true }), 'videos')

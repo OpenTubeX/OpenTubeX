@@ -9,6 +9,7 @@ import {
 } from './subscriptions'
 import { withAndroidSubscriptionRefreshBatch } from './androidSubscriptionRefresh'
 import { getEnabledSubscriptionFeedSources } from './newSubscriptionFeed'
+import { refreshOtherFeedsTogether } from './feedsRefreshedTogether'
 
 /** @typedef {'videos' | 'shorts' | 'live' | 'posts'} SubscriptionFeedCategory */
 
@@ -43,7 +44,8 @@ export async function refreshSubscriptionFeeds(categories, options, onRefreshed)
 
 /**
  * Refreshes a feed and, when the user started the refresh, then the other
- * visible feeds they chose to refresh together with it.
+ * visible feeds they chose to refresh together with it. The RSS and platform
+ * feeds among them refresh alongside.
  * @param {SubscriptionFeedCategory} category
  * @param {{ t: (key: string) => string, automatic?: boolean }} options
  * @returns {Promise<unknown>} The result of the feed's own refresh, null if it
@@ -58,6 +60,7 @@ export function refreshSubscriptionFeed(category, options) {
     return REFRESHERS[category](options)
   }
 
+  refreshOtherFeedsTogether(together)
   const otherFeeds = getEnabledSubscriptionFeedSources(store.getters)
     .map(feed => feed.category)
     .filter(feed => feed !== category && together.includes(feed))

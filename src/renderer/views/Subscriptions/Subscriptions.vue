@@ -453,6 +453,7 @@ import {
   setRssFeedFilter
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import {
   activePlatformFeedFilter,
   cancelPlatformFeedRefresh,
@@ -1646,11 +1647,11 @@ function cancelSubscriptionRefresh() {
  */
 async function handleFeedReloadRequest(payload) {
   if (payload?.tabId === tabId && payload.feedTab === 'feeds') {
-    refreshRssFeeds(followedRssFeeds.value)
+    refreshFeedTogether('feeds', () => refreshRssFeeds(followedRssFeeds.value))
     return
   }
   if (payload?.tabId === tabId && payload.feedTab === 'platforms') {
-    refreshPlatformFeed()
+    refreshFeedTogether('platforms', refreshPlatformFeed)
     return
   }
   if (payload?.tabId !== tabId || subscriptionFeedRefreshInProgress.value) {

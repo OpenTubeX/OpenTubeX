@@ -87,6 +87,7 @@ import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { formatShortDateTime } from '../../helpers/dateFormat'
+import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import {
   activePlatformFeedFilter,
   getFollowedChannels,
@@ -198,7 +199,7 @@ const nextAutoRefreshTooltip = computed(() => {
 })
 
 function refresh() {
-  return refreshPlatformFeed()
+  return refreshFeedTogether('platforms', refreshPlatformFeed)
 }
 
 // Also for channels followed on another device
