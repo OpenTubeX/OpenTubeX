@@ -4359,6 +4359,18 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[0], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-1' })
     await expectPlaying(page)
 
+    // Like on the watch page, skipping on from a paused episode leaves the next entry paused.
+    await page.locator(`${activeTab} video`).evaluate(element => element.pause())
+    await page.keyboard.press('Shift+N')
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw', playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
+    await expect.poll(() => page.locator(`${activeTab} video`).evaluate(element => element.readyState).catch(() => 0)).toBeGreaterThanOrEqual(2)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    expect(await page.locator(`${activeTab} video`).evaluate(element => element.paused)).toBe(true)
+    await (await watchViewHandle(page, tab.id)).evaluate(view => view.handleSkipToPrev())
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[0], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-1' })
+    await playWhenLoaded(page.locator(`${activeTab} video`))
+    await expectPlaying(page)
+
     // A video queued on the media page plays first, then the watch page continues the playlist.
     await page.evaluate(() => window.$store.commit('addVideoToWatchQueue', { video: { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19 } }))
     await playToTheEnd(page)

@@ -177,7 +177,7 @@
                 @looped-chapter-change="loopedChapterIndex = $event"
                 @toggle-transcript="toggleTranscript"
                 @open-download="showDownloadPrompt = true"
-                @skip-to-next="playNextQueuedItem"
+                @skip-to-next="skipToNext"
                 @up-next-play="playNextQueuedItem"
               />
               <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
@@ -1955,11 +1955,20 @@ function playlistAutoplays() {
 }
 
 /**
+ * Like on the watch page, a skip to the playlist's next entry keeps the play
+ * state, while queued items, which the user chose to play, always start.
+ */
+function skipToNext() {
+  return playNextQueuedItem({ autoplay: player.value?.isPlaybackIntended() === true || player.value?.isPaused() === false })
+}
+
+/**
  * Plays the first queued item, a YouTube video or other media, and removes it
  * from the queue, or else continues the playlist.
+ * @param {{ autoplay?: boolean }} [options] whether the playlist's entry starts
  * @returns {boolean} whether there was one, also when a limit blocks it
  */
-function playNextQueuedItem() {
+function playNextQueuedItem({ autoplay = true } = {}) {
   const item = nextQueuedItem.value
   if (!item?.videoId) return false
   // The queued item doesn't inherit the permission to finish the current one.
@@ -1982,13 +1991,14 @@ function playNextQueuedItem() {
   } else if (item === mediaPlaylist.returnItem.value) {
     mediaPlaylist.takeReturnItem()
   }
+  const plays = queued || autoplay
   if (restartsCurrentMedia) {
     if (withoutTimestamp(fullPath) !== withoutTimestamp(route.fullPath)) router.push(location)
     seekTo(0)
-    player.value?.play()
+    if (plays) player.value?.play()
   } else {
     if (queued && fullPath.startsWith('/watch/')) store.commit('setPlayedQueueVideoId', item.videoId)
-    requestQueuedPlayback(tabId, fullPath)
+    if (plays) requestQueuedPlayback(tabId, fullPath)
     router.push(location)
   }
   showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
@@ -2004,7 +2014,7 @@ function withoutTimestamp(fullPath) {
 
 // The operating system's media controls offer the same skip as the player.
 watch(() => nextQueuedItem.value !== null, available => {
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', available ? { nexttrack: playNextQueuedItem } : {})
+  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', available ? { nexttrack: skipToNext } : {})
 }, { immediate: true })
 
 function handlePlaybackStopped() {
