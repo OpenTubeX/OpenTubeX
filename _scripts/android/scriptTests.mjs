@@ -207,6 +207,43 @@ function saveFailureLogcat(file, since, attempt) {
   writeFileSync(join(directory, `${name}-${attempt}-logcat.txt`), result.stdout || result.stderr)
 }
 
+/**
+ * Prints the app's crashes since `since` from the device's crash buffer. A
+ * crashed app fails its test only with "Target page, context or browser has
+ * been closed", and the crash may lie in WebView code rather than the app's,
+ * such as an exception WebView's native code rethrows on the main thread.
+ * Also runs for passing files, which shows how often crashes go unnoticed.
+ * @param {string} file
+ * @param {string} since
+ */
+function reportAppCrashes(file, since) {
+  const result = spawnSync('adb', ['-s', serial, 'logcat', '-d', '-v', 'threadtime', '-b', 'crash', '-T', since],
+    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+  const crashes = []
+  let crash = null
+  for (const line of (result.stdout ?? '').split('\n')) {
+    // threadtime: date time pid tid level tag: message
+    const message = line.match(/^\S+ \S+\s+\d+\s+\d+ [A-Z] [^:]+: (.*)$/)?.[1]
+    if (message === undefined) continue
+    if (/^FATAL EXCEPTION:|^\*\*\* \*\*\* \*\*\*/.test(message)) {
+      crash = { lines: [], app: false, next: false }
+      crashes.push(crash)
+      continue
+    }
+    if (!crash) continue
+    if (message.startsWith(`Process: ${applicationId},`) || message.includes(`>>> ${applicationId} <<<`)) crash.app = true
+    // The exception and each cause with its first frame, or a native crash's
+    // signal and abort message.
+    const text = message.trim()
+    if (crash.next && text.startsWith('at ')) crash.lines.push(text)
+    crash.next = /^Caused by: |^\S+(Exception|Error)\b/.test(text)
+    if (crash.next || /^signal \d+|^Abort message:/.test(text)) crash.lines.push(text)
+  }
+  for (const { lines } of crashes.filter(crash => crash.app)) {
+    console.log(`The app crashed during ${relative(process.cwd(), file)}:\n  ${lines.join('\n  ')}`)
+  }
+}
+
 /** Starts the app from scratch and points the tests at its WebView. */
 async function startApp() {
   // A file stopped for hanging skipped its cleanup, which may have left the
@@ -328,6 +365,7 @@ async function main() {
     const started = Date.now()
     const since = deviceTime()
     const result = await runTests(file)
+    reportAppCrashes(file, since)
     if (result.failed.length > 0) saveFailureLogcat(file, since, 'first-attempt')
     failed.push(...result.failed)
     console.log(`${relative(process.cwd(), file)} took ${Math.round((Date.now() - started) / 1000)} s`)
@@ -344,6 +382,7 @@ async function main() {
     // A hung file runs again in full, and passes when all its tests do.
     const hung = tests.find(test => test.hung)
     const result = await runTests(file, hung ? undefined : tests.map(test => new RegExp(`^${escape(test.name)}$`)))
+    reportAppCrashes(file, since)
     if (result.failed.length > 0) saveFailureLogcat(file, since, 'retry')
     if (hung && result.failed.length === 0) result.passed.add(`${file}\0${hung.name}`)
     retry.failed.push(...result.failed)
