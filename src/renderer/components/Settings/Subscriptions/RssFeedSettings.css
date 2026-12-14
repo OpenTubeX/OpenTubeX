@@ -69,6 +69,11 @@
   --reorder-row-color: var(--bg-color);
 }
 
+/* Rows that never mounted estimate a row with a name and an address; released rows keep their measured height. */
+.feedItem.windowedListShell {
+  block-size: 64px;
+}
+
 .listControls {
   align-items: center;
   display: flex;

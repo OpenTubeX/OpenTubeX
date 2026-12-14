@@ -199,7 +199,9 @@
             :aria-label="t('Subscriptions.RSS Feeds.Followed Feeds')"
             @pointerdown.capture="startFeedDrag"
           >
-            <!-- Distant rows keep only an empty shell of their height, so long lists open quickly -->
+            <!-- Distant rows keep only an empty shell of their height, so long lists open quickly. Rows
+                 keep mounting while a feed is dragged, so the rows it passes show; the drag measures
+                 rows again when their size changes. -->
             <FtWindowedListItem
               v-for="(feed, index) in shownFeeds"
               :key="feed.url"
@@ -208,7 +210,6 @@
               :data-feed-url="feed.url"
               :initially-visible="index < INITIALLY_VISIBLE_ROWS"
               :keep-mounted="draggedUrl === feed.url"
-              :frozen="draggedUrl !== null"
             >
               <RssFeedRow
                 :url="feed.url"
