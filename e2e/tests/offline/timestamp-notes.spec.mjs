@@ -269,7 +269,8 @@ test.describe('Notes page scroll range', () => {
     // Searching expands the matches, so a search with fewer results shortens the page
     await setField(search, 'Note')
     await expect(notesPage.locator('.note')).toHaveCount(20)
-    await shrinkFromEnd(() => setField(search, 'Note 7'))
+    // Each word matches on its own, so only the note of video 12 has both
+    await shrinkFromEnd(() => setField(search, 'Note 12'))
     await expect(groups).toHaveCount(1)
 
     // Filtering out the markers removes a row from every video
