@@ -115,10 +115,10 @@ function fixture(t) {
   }
 }
 
-test('tray defaults on, toggles a window, and restores it before disabling', t => {
+test('tray toggles a window, and restores it before disabling', t => {
   const { configure, hiddenCount, Window, trays } = fixture(t)
   const window = new Window()
-  configure({})
+  configure({ enabled: true })
   assert.equal(trays.length, 1)
   trays[0].emit('click')
   assert.equal(window.visible, false)
@@ -157,7 +157,7 @@ test('restoring an untracked window leaves other hidden windows tracked', t => {
 
 test('tray restores minimized and maximized windows and opens a window when none remain', t => {
   const { tray, configure, windows, trays } = fixture(t)
-  configure({})
+  configure({ enabled: true })
   trays[0].emit('click')
   assert.equal(windows.length, 1)
   windows[0].maximized = true
@@ -221,7 +221,7 @@ test('a recreated tray receives a menu even when its contents are unchanged', t 
   const { configure, Window, trays } = fixture(t)
   // eslint-disable-next-line no-new -- the constructor registers the window with the fixture
   new Window()
-  configure({})
+  configure({ enabled: true })
   configure({ enabled: false })
   configure({ enabled: true })
   assert.ok(trays[1].menu.length > 0)

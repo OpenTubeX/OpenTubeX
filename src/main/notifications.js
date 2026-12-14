@@ -146,7 +146,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
    * @param {{ title: string, body: string, url: string, silent?: boolean, thumbnail?: string, createdAt?: number, target: import('../notificationHistory').NotificationHistoryTarget | null }} options
    */
   function showUrlNotification({ title, body, url, silent = false, thumbnail, createdAt, target }) {
-    return notify({ title, body, thumbnail, createdAt, target, showSystemNotification: () => showSystemUrlNotification({ title, body, url, silent, thumbnail }) })
+    return notify({ title, body, thumbnail, createdAt, target, showSystemNotification: isWanted => showSystemUrlNotification({ title, body, url, silent, thumbnail }, isWanted) })
       .catch(error => console.error('Failed to show a notification', error))
   }
 
@@ -154,11 +154,13 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl }) {
 
   /**
    * @param {{ title: string, body: string, url: string, silent: boolean, thumbnail?: string }} options
+   * @param {() => boolean} isWanted whether notifications still show once the thumbnail loaded
    */
-  async function showSystemUrlNotification({ title, body, url, silent, thumbnail }) {
+  async function showSystemUrlNotification({ title, body, url, silent, thumbnail }, isWanted) {
     if (!supportsNativeNotifications(Notification)) return
 
     const icon = await loadNotificationImage(thumbnail)
+    if (!isWanted()) return
     const notification = new Notification({ title, body, silent, ...(icon ? { icon } : {}) })
     activeNotifications.add(notification)
     notification.once('close', () => activeNotifications.delete(notification))

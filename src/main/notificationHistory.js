@@ -227,7 +227,7 @@ export function createSystemNotificationLinks(markRead, platform = process.platf
  */
 export function createNotifier({ history, getMode, getForegroundWindow, showInApp, link }) {
   /**
-   * @param {{ title: string, body: string, thumbnail?: string, createdAt?: number, target: import('../notificationHistory.js').NotificationHistoryTarget | null, showSystemNotification: () => void | SystemNotification | Promise<void | SystemNotification> }} notification
+   * @param {{ title: string, body: string, thumbnail?: string, createdAt?: number, target: import('../notificationHistory.js').NotificationHistoryTarget | null, showSystemNotification: (isWanted: () => boolean) => void | SystemNotification | Promise<void | SystemNotification> }} notification
    */
   return async function notify({ title, body, thumbnail, createdAt, target, showSystemNotification }) {
     const mode = getMode()
@@ -246,7 +246,8 @@ export function createNotifier({ history, getMode, getForegroundWindow, showInAp
         return
       }
     }
-    const notification = await showSystemNotification()
+    // Called again once a thumbnail loaded, as the mode may have changed meanwhile
+    const notification = await showSystemNotification(() => getMode() !== 'off')
     if (!entry || !notification || !link) return
     // The entry may have been read or removed while its thumbnail loaded.
     const current = (await history.list()).find(item => item.id === entry.id)
