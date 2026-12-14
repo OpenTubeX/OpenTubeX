@@ -13,7 +13,11 @@ test('restored phone panels mount their contents before they are opened', async 
     .replaceAll("from 'vue'", 'from "/vue.js"')
     .replaceAll('process.env.IS_CAPACITOR', 'false')
     .replaceAll('process.env.IS_IOS', 'false')
+  // The sheet's own drag scheduling runs as in the app.
+  const frameWrite = (await readFile(new URL('../../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8'))
+    .replace(/^export /gm, '')
   const services = `
+    ${frameWrite}
     const FtIcon = { render: () => null }
     const usePhoneLayout = () => ref(false)
     const isAppHidden = () => false
