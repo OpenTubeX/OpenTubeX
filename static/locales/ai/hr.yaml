@@ -2693,6 +2693,7 @@ Share:
   Share Link: "Podijeli poveznicu"
   Share failed: "Poveznicu nije moguće podijeliti"
   Timestamp Link Copied: Poveznica s vremenskom oznakom kopirana je u međuspremnik
+  No Media Link: Dijeljeni tekst ne sadrži poveznicu na videozapis ili epizodu koju je moguće spremiti.
 Context Menu:
   Opened in a Background Tab: "Otvoreno u pozadinskoj kartici"
   Open in a Background Tab: "Otvori u kartici u pozadini"

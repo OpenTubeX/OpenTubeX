@@ -2660,6 +2660,7 @@ Share:
   Share Link: "分享链接"
   Share failed: "无法分享链接"
   Timestamp Link Copied: 已将带时间戳的链接复制到剪贴板
+  No Media Link: 分享的文本中没有可保存的视频或节目链接。
 Context Menu:
   Opened in a Background Tab: "已在后台标签页中打开"
   Open in a Background Tab: "在后台标签页中打开"

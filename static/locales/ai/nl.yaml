@@ -2727,6 +2727,7 @@ Share:
   Share Link: "Link delen"
   Share failed: "Kan de link niet delen"
   Timestamp Link Copied: Link met tijdsaanduiding naar klembord gekopieerd
+  No Media Link: De gedeelde tekst bevat geen link naar een video of aflevering die kan worden opgeslagen.
 Context Menu:
   Opened in a Background Tab: "Geopend in een tabblad op de achtergrond"
   Open in a Background Tab: "Openen in een tabblad op de achtergrond"

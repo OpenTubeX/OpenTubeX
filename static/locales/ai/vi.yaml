@@ -2676,6 +2676,7 @@ Share:
   Share Link: "Chia sẻ liên kết"
   Share failed: "Không thể chia sẻ liên kết"
   Timestamp Link Copied: Đã sao chép liên kết có mốc thời gian vào bảng nhớ tạm
+  No Media Link: Văn bản được chia sẻ không chứa liên kết tới video hoặc tập có thể lưu.
 Context Menu:
   Opened in a Background Tab: "Đã mở trong thẻ nền"
   Open in a Background Tab: "Mở trong thẻ nền"

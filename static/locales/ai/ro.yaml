@@ -2665,6 +2665,7 @@ Share:
   Share Link: "Distribuie linkul"
   Share failed: "Linkul nu a putut fi distribuit"
   Timestamp Link Copied: Linkul cu marcaj temporal a fost copiat în clipboard
+  No Media Link: Textul partajat nu conține un link către un videoclip sau un episod care poate fi salvat.
 Context Menu:
   Opened in a Background Tab: "Deschis într-o filă în fundal"
   Open in a Background Tab: "Deschide într-o filă în fundal"

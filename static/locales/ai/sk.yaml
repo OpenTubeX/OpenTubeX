@@ -2660,6 +2660,7 @@ Share:
   Share Link: "Zdieľať odkaz"
   Share failed: "Odkaz sa nepodarilo zdieľať"
   Timestamp Link Copied: Odkaz s časovým údajom bol skopírovaný do schránky
+  No Media Link: Zdieľaný text neobsahuje odkaz na video ani epizódu, ktorú možno uložiť.
 Context Menu:
   Opened in a Background Tab: "Otvorené na karte na pozadí"
   Open in a Background Tab: "Otvoriť na karte na pozadí"

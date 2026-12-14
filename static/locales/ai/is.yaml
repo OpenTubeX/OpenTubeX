@@ -2676,6 +2676,7 @@ Share:
   Share Link: "Deila tengli"
   Share failed: "Ekki tókst að deila tenglinum"
   Timestamp Link Copied: Tengill með tímamerki afritaður á klippispjald
+  No Media Link: Deildi textinn inniheldur ekki tengil á myndskeið eða þátt sem hægt er að vista.
 Context Menu:
   Opened in a Background Tab: "Opnað í bakgrunnsflipa"
   Open in a Background Tab: "Opna í flipa í bakgrunni"

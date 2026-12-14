@@ -2660,6 +2660,7 @@ Share:
   Share Link: "Hivatkozás megosztása"
   Share failed: "Nem sikerült megosztani a hivatkozást"
   Timestamp Link Copied: Időbélyeges hivatkozás a vágólapra másolva
+  No Media Link: A megosztott szöveg nem tartalmaz menthető videóra vagy epizódra mutató hivatkozást.
 Context Menu:
   Opened in a Background Tab: "Megnyitva egy háttérben lévő lapon"
   Open in a Background Tab: "Megnyitás háttérlapon"

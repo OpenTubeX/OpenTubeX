@@ -3037,6 +3037,7 @@ Share:
   Share failed: "링크를 공유할 수 없습니다"
   Share Post: 게시물 공유
   Timestamp Link Copied: 타임스탬프 링크를 클립보드에 복사했습니다
+  No Media Link: 공유된 텍스트에 저장할 수 있는 동영상이나 에피소드 링크가 없습니다.
 Context Menu:
   Opened in a Background Tab: "백그라운드 탭에서 열었습니다"
   Open in a Background Tab: "백그라운드 탭에서 열기"

@@ -2663,6 +2663,7 @@ Share:
   Share Link: "Поділитися посиланням"
   Share failed: "Не вдалося поділитися посиланням"
   Timestamp Link Copied: Посилання з позначкою часу скопійовано до буфера обміну
+  No Media Link: Поширений текст не містить посилання на відео чи випуск, який можна зберегти.
 Context Menu:
   Opened in a Background Tab: "Відкрито у фоновій вкладці"
   Open in a Background Tab: "Відкрити у фоновій вкладці"

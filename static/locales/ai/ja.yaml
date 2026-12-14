@@ -2660,6 +2660,7 @@ Share:
   Share Link: "リンクを共有"
   Share failed: "リンクを共有できませんでした"
   Timestamp Link Copied: 再生時刻付きリンクをクリップボードにコピーしました
+  No Media Link: 共有されたテキストに、保存できる動画やエピソードへのリンクが含まれていません。
 Context Menu:
   Opened in a Background Tab: "バックグラウンドのタブで開きました"
   Open in a Background Tab: "バックグラウンドのタブで開く"

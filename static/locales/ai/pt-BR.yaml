@@ -2614,6 +2614,7 @@ Share:
   Share Link: "Compartilhar link"
   Share failed: "Não foi possível compartilhar o link"
   Timestamp Link Copied: Link com marca temporal copiada para a área de download
+  No Media Link: O texto compartilhado não contém um link para um vídeo ou episódio que possa ser salvo.
 Context Menu:
   Opened in a Background Tab: "Aberto em uma aba em segundo plano"
   Open in a Background Tab: "Abrir em uma aba em segundo plano"

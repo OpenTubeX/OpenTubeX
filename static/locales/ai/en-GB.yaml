@@ -2537,6 +2537,7 @@ Share:
   Share Link: "Share Link"
   Share failed: "Could not share the link"
   Timestamp Link Copied: Timestamp link copied to clipboard
+  No Media Link: The shared text does not contain a link to a video or episode that can be saved.
 Context Menu:
   Opened in a Background Tab: "Opened in a background tab"
   Open in a Background Tab: "Open in a Background Tab"

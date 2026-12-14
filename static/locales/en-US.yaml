@@ -3777,6 +3777,7 @@ Share:
   Loading Video Information: "Loading video information…"
   Video Information Failed: "Could not load video information. Try again or open the link."
   No YouTube Video: "The shared text does not contain a YouTube video link."
+  No Media Link: "The shared text does not contain a link to a video or episode that can be saved."
   Playlist Not Found: "Create a playlist to save shared videos to."
   Share Link: "Share Link"
   Share failed: "Could not share the link"

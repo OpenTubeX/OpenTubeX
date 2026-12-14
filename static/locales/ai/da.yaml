@@ -2745,6 +2745,7 @@ Share:
   Share failed: "Linket kunne ikke deles"
   Share Post: Del opslag
   Timestamp Link Copied: Linket med tidsstempel er kopieret til udklipsholderen
+  No Media Link: Den delte tekst indeholder ikke et link til en video eller episode, der kan gemmes.
 Context Menu:
   Opened in a Background Tab: "Åbnet i en baggrundsfane"
   Open in a Background Tab: "Åbn i en fane i baggrunden"

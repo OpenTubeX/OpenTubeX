@@ -2660,6 +2660,7 @@ Share:
   Share Link: "Bağlantıyı paylaş"
   Share failed: "Bağlantı paylaşılamadı"
   Timestamp Link Copied: Zaman damgası bağlantısı panoya kopyalandı
+  No Media Link: Paylaşılan metin, kaydedilebilecek bir video veya bölüm bağlantısı içermiyor.
 Context Menu:
   Opened in a Background Tab: "Arka plan sekmesinde açıldı"
   Open in a Background Tab: "Arka plan sekmesinde aç"

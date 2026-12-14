@@ -3132,6 +3132,7 @@ Share:
   Share failed: "Povezave ni bilo mogoče deliti"
   Share Post: Deli objavo
   Timestamp Link Copied: Povezava s časovnim žigom je kopirana v odložišče
+  No Media Link: Deljeno besedilo ne vsebuje povezave do videoposnetka ali epizode, ki bi jo bilo mogoče shraniti.
 Clipboard:
   Copy failed: Kopiranje v odložišče ni uspelo
   Cannot access clipboard without a secure connection: Brez varne povezave dostop do odložišča ni mogoč

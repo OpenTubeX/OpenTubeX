@@ -2661,6 +2661,7 @@ Share:
   Share Link: "Dela länk"
   Share failed: "Kunde inte dela länken"
   Timestamp Link Copied: Länken med tidsstämpeln har kopierats till urklipp
+  No Media Link: Den delade texten innehåller ingen länk till en video eller ett avsnitt som kan sparas.
 Context Menu:
   Opened in a Background Tab: "Öppnat i en bakgrundsflik"
   Open in a Background Tab: "Öppna i en flik i bakgrunden"

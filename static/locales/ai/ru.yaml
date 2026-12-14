@@ -2626,6 +2626,7 @@ Share:
   Share Link: "Поделиться ссылкой"
   Share failed: "Не удалось поделиться ссылкой"
   Timestamp Link Copied: Ссылка на момент времени скопирована в буфер обмена
+  No Media Link: Общий текст не содержит ссылки на видео или выпуск, который можно сохранить.
 Context Menu:
   Opened in a Background Tab: "Открыто в фоновой вкладке"
   Open in a Background Tab: "Открыть в фоновой вкладке"
