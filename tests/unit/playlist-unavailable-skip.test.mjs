@@ -37,6 +37,7 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
     playlistId: 'playlist',
     playlistType: 'user',
     autoSkipUnavailable: false,
+    autoplaySkippedUnavailable: false,
     watchViewLoading: false,
   })
   const playlistItems = shallowRef(items)
@@ -44,6 +45,7 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
   const navigations = []
   const skippedTo = []
   const restarts = []
+  const queuedPlayback = []
   const context = vm.createContext({
     props,
     playlistItems,
@@ -77,6 +79,8 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
       if (name === 'restart-current-video') restarts.push({ autoplay: videoId })
     },
     store: { getters: {} },
+    tabId: 'tab',
+    requestQueuedPlayback: (_tabId, fullPath) => queuedPlayback.push(fullPath),
     navigationDownloadId: () => downloadId,
     Math: Object.assign(Object.create(Math), { random: () => 0 }),
     showToast() {},
@@ -103,7 +107,7 @@ function setup(t, items = ['A', 'B', 'C'].map(id => ({ videoId: id, playlistItem
     await nextTick()
   }
 
-  return { props, navigations, skippedTo, restarts, randomizedPlaylistItems, failCurrentVideo, finishNavigation, actions: context.actions }
+  return { props, navigations, skippedTo, restarts, queuedPlayback, randomizedPlaylistItems, failCurrentVideo, finishNavigation, actions: context.actions }
 }
 
 test('looping shuffled playback skips consecutive unavailable videos and reaches a playable item', async t => {
@@ -162,6 +166,20 @@ test('reports automatic skips so the watch view can keep a pending autoplay', as
   await playlist.finishNavigation()
   await playlist.failCurrentVideo()
   assert.deepEqual(playlist.skippedTo, [playlist.navigations[0].path.slice('/watch/'.length)])
+})
+
+test('an unavailable video that was to play starts the episode it skips to', async t => {
+  const episode = { videoId: 'https://podcast.example.test/episode.mp3', playlistItemId: 'episode' }
+  const idle = setup(t, [episode, { videoId: 'B', playlistItemId: 'B' }])
+  await idle.failCurrentVideo()
+  assert.equal(idle.navigations[0].path, '/external-media')
+  assert.deepEqual(idle.queuedPlayback, [], 'a video opened without playing leaves the episode paused')
+
+  const playing = setup(t, [episode, { videoId: 'B', playlistItemId: 'B' }])
+  playing.props.autoplaySkippedUnavailable = true
+  await playing.failCurrentVideo()
+  assert.deepEqual(playing.skippedTo, [episode.videoId])
+  assert.deepEqual(playing.queuedPlayback, [resolveRoute(playing.navigations[0]).fullPath])
 })
 
 test('reports a single-item playlist loop as a navigation only when the route changes', async t => {

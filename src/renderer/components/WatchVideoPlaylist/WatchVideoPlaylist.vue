@@ -378,6 +378,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  /** Whether the entry that an unavailable video skips to starts, as that video was to */
+  autoplaySkippedUnavailable: {
+    type: Boolean,
+    default: false,
+  },
   fullscreenOverlay: {
     type: Boolean,
     default: false,
@@ -1215,9 +1220,9 @@ function playPreviousVideo({ autoplay = false } = {}) {
   showToast({ message: t('Playing Previous Video'), icon: ['fas', 'backward-step'] })
 
   const route = playlistItemRoute(targetPlaylistItem)
-  // Like a manual Next, restarting keeps the play state
+  // Like Next, restarting plays only when asked to, and else keeps the play state
   if (staysOnCurrentRoute(route)) {
-    emit('restart-current-video', false)
+    emit('restart-current-video', autoplay)
     return null
   }
   // Like queued media, the media page of an entry from another site starts it,
@@ -2058,7 +2063,8 @@ watch(
 
     skippedUnavailableItems.add(currentKey)
     expectedAutoSkipItem = nextKey
-    const nextVideoId = playNextVideo()
+    // An entry from another site starts on its media page, which needs to know.
+    const nextVideoId = playNextVideo({ autoplay: props.autoplaySkippedUnavailable })
     if (nextVideoId) emit('unavailable-video-skipped', nextVideoId)
   },
   { flush: 'post' }
