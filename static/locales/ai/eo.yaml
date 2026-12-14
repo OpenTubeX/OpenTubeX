@@ -3070,7 +3070,7 @@ Tooltips:
     Hide Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj kaj rekomendoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
   Subscription Settings:
     Pin Header While Scrolling: "Tenas la langetojn kaj grupojn de la paĝo Abonoj ĉe la supro dum vi rulumas. Ĉe telefonoj ili kaŝiĝas kiam vi rulumas malsupren."
-    Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
+    Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, ankaŭ la aliaj markitaj fluoj refreŝiĝas: la fluoj de YouTube unu post la alia, la RSS-fluoj kaj aliaj platformoj samtempe. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
     Show in New Content Feed: "La langeto Nova kaj la sekcio Nova ekde la lasta vizito en la hejmpaĝo montras nur la markitajn specojn de enhavo."
     Fetch Feed on Startup: Kiam ŝaltita, OpenTubeX aŭtomate venigos vian abonfluon je startigo kaj kiam nova fenestro malfermiĝas.
     Show New Content Feed: Montras langeton "Nova" kun eroj de la abonfluo, kiuj ne ĉeestis dum la antaŭa venigo.

@@ -235,7 +235,7 @@ test.describe('with followed feeds', () => {
 
     const section = await goToSettingsSection(page, 'subscriptions')
     await expect(section.getByRole('heading', { name: 'Subscription', exact: true })).toBeVisible()
-    await expect(section.getByRole('heading', { name: 'RSS feeds' })).toBeVisible()
+    await expect(section.getByRole('heading', { name: 'RSS feeds', exact: true })).toBeVisible()
 
     const manager = await openFeedManager(page)
     await expect(manager.getByRole('link', { name: 'RSSHub', exact: true }))

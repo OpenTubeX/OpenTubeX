@@ -3018,7 +3018,7 @@ Tooltips:
     Hide Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, dan rekomendasi. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
   Subscription Settings:
     Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
-    Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
+    Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang juga disegarkan: umpan YouTube satu per satu, umpan RSS dan platform lain secara bersamaan. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
     Show in New Content Feed: "Tab Baru dan bagian Baru sejak kunjungan terakhir di Beranda hanya menampilkan jenis konten yang dicentang."
     Fetch Feed on Startup: Jika diaktifkan, OpenTubeX otomatis mengambil umpan langganan saat aplikasi dimulai dan ketika jendela baru dibuka.
     Show New Content Feed: Menampilkan tab Baru yang berisi item umpan langganan yang belum ada saat pengambilan sebelumnya.

@@ -3005,7 +3005,7 @@ Tooltips:
     Hide Videos: 透過選單隱藏的影片不會出現在搜尋結果、發燒影片、最受歡迎和推薦中。觀看記錄、你的播放清單和頻道頁面仍會顯示它們。
   Subscription Settings:
     Pin Header While Scrolling: "捲動時將訂閱頁面的分頁和群組保持在頂端。在手機上，向下捲動時會隱藏。"
-    Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息會緊接著重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
+    Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息也會重新整理：YouTube 動態消息依序重新整理，RSS 動態消息和其他平台同時重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
     Show in New Content Feed: "「新內容」分頁和首頁的「自上次造訪以來的新內容」區段只會顯示勾選的內容類型。"
     Fetch Feed on Startup: 啟用後，OpenTubeX 會在啟動及開啟新視窗時自動擷取您的訂閱動態消息。
     Show New Content Feed: 顯示「新增」分頁，其中包含上次擷取時尚未出現的訂閱動態消息項目。

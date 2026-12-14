@@ -3002,7 +3002,7 @@ Tooltips:
     Hide Videos: Videá, ktoré skryjete z ich ponuky, sa nezobrazujú vo výsledkoch vyhľadávania, trendoch, najpopulárnejších ani odporúčaniach. História, vaše playlisty a stránky kanálov ich zobrazujú aj naďalej.
   Subscription Settings:
     Pin Header While Scrolling: "Pri posúvaní drží karty a skupiny stránky Odbery hore. Na telefónoch sa pri posúvaní nadol skryjú."
-    Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, ostatné zaškrtnuté kanály sa obnovia hneď po ňom. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."
+    Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, obnovia sa aj ostatné zaškrtnuté kanály: kanály YouTube jeden po druhom, kanály RSS a ostatné platformy súčasne. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."
     Show in New Content Feed: "Karta Nové a sekcia Nové od poslednej návštevy na domovskej stránke zobrazujú len začiarknuté typy obsahu."
     Fetch Feed on Startup: Po zapnutí OpenTubeX automaticky načíta kanál odberov pri spustení a otvorení nového okna.
     Show New Content Feed: Zobrazí kartu Nové s položkami kanála odberov, ktoré pri predchádzajúcom načítaní neboli prítomné.

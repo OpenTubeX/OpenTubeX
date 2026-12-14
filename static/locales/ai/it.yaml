@@ -3002,7 +3002,7 @@ Tooltips:
     Hide Videos: I video che nascondi dal loro menu non compaiono nei risultati di ricerca, nelle tendenze, nei più popolari e nei consigli. La cronologia, le tue playlist e le pagine dei canali continuano a mostrarli.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene in alto le schede e i gruppi della pagina Iscrizioni mentre scorri. Sui telefoni si nascondono quando scorri verso il basso."
-    Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, gli altri feed selezionati vengono aggiornati subito dopo. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
+    Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, vengono aggiornati anche gli altri feed selezionati: i feed di YouTube uno dopo l'altro, i feed RSS e le altre piattaforme contemporaneamente. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
     Show in New Content Feed: "La scheda Nuovi e la sezione Novità dall'ultima visita nella Home mostrano solo i tipi di contenuto selezionati."
     Fetch Feed on Startup: Se abilitato, OpenTubeX recupera automaticamente il feed delle iscrizioni all'avvio e all'apertura di una nuova finestra.
     Show New Content Feed: Mostra una scheda Nuovi con gli elementi del feed delle iscrizioni assenti durante il recupero precedente.

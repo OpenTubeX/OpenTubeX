@@ -2875,7 +2875,7 @@ Tooltips:
     Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
   Subscription Settings:
     Pin Header While Scrolling: "Keeps the tabs and groups of the Subscriptions page at the top while you scroll. On phones, they hide while you scroll down."
-    Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
+    Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh too: YouTube feeds one after another, RSS feeds and other platforms at the same time. Automatic refreshes still follow each feed's own interval."
     Show in New Content Feed: "The New tab and the New since last visit section on Home only show the checked types of content."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.
     Enable RSS Feeds: Shows an RSS tab on the Subscriptions page with the items of RSS or Atom feeds, so you can follow creators on other platforms. Its items open with yt-dlp.

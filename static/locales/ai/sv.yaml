@@ -3003,7 +3003,7 @@ Tooltips:
     Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
   Subscription Settings:
     Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
-    Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
+    Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras även de andra markerade flödena: YouTube-flöden ett i taget, RSS-flöden och andra plattformar samtidigt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
     Show in New Content Feed: "Fliken Nytt och avsnittet Nytt sedan senaste besöket på startsidan visar bara de markerade innehållstyperna."
     Fetch Feed on Startup: När funktionen är aktiverad hämtar OpenTubeX automatiskt ditt prenumerationsflöde vid start och när ett nytt fönster öppnas.
     Show New Content Feed: Visar en flik med namnet Nytt som innehåller poster i prenumerationsflödet som inte fanns vid föregående hämtning.

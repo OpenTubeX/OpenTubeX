@@ -3040,7 +3040,7 @@ Tooltips:
     Hide Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd nac argymhellion. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
   Subscription Settings:
     Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
-    Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
+    Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu hefyd: ffrydiau YouTube un ar ôl y llall, a ffrydiau RSS a llwyfannau eraill ar yr un pryd. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
     Show in New Content Feed: "Mae'r tab Newydd a'r adran Newydd ers yr ymweliad diwethaf ar yr hafan yn dangos y mathau o gynnwys sydd wedi'u ticio yn unig."
     Fetch Feed on Startup: Pan fydd wedi'i alluogi, bydd OpenTubeX yn cyrchu eich ffrwd tanysgrifiadau'n awtomatig wrth gychwyn a phan agorir ffenestr newydd.
     Show New Content Feed: Mae'n dangos tab Newydd sy'n cynnwys eitemau o'r ffrwd tanysgrifiadau nad oeddent yn bresennol yn ystod y cyrchiad blaenorol.

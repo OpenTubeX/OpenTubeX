@@ -3472,7 +3472,7 @@ Tooltips:
     Hide Videos: Los videos que ocultás desde su menú no aparecen en los resultados de búsqueda, Tendencias, Más popular ni en las recomendaciones. El historial, tus listas de reproducción y las páginas de canales siguen mostrándolos.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene arriba las pestañas y los grupos de la página de Suscripciones mientras te desplazás. En los teléfonos, se ocultan al desplazarte hacia abajo."
-    Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
+    Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas también se actualizan: las de YouTube una tras otra, y las fuentes RSS y las otras plataformas a la vez. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
     Show in New Content Feed: "La pestaña Nuevo y la sección Nuevo desde tu última visita en Inicio solo muestran los tipos de contenido marcados."
     Fetch Feeds from RSS: Cuando se activa, OpenTubeX utiliza RSS en lugar de su método predeterminado para obtener la fuente de suscripciones. RSS es más rápido y evita el bloqueo de IP, pero no proporciona cierta información, como la duración del video, el estado en directo o los mensajes
     Fetch Feed on Startup: Al activarlo, OpenTubeX obtiene automáticamente la fuente de suscripciones al iniciarse y al abrir una ventana nueva.

@@ -2198,7 +2198,7 @@ Tooltips:
     Hide Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne ani w rekomendacjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
   Subscription Settings:
     Pin Header While Scrolling: "Utrzymuje karty i grupy strony Subskrypcje u góry podczas przewijania. Na telefonach ukrywają się podczas przewijania w dół."
-    Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, pozostałe zaznaczone kanały odświeżą się zaraz po nim. Automatyczne odświeżanie nadal działa według interwału każdego kanału."
+    Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, odświeżą się też pozostałe zaznaczone kanały: kanały YouTube po kolei, a kanały RSS i inne platformy jednocześnie. Automatyczne odświeżanie nadal działa według interwału każdego kanału."
     Show in New Content Feed: "Karta Nowe i sekcja Nowe od ostatniej wizyty na stronie głównej pokazują tylko zaznaczone typy treści."
     Show Scheduled Live Streams / Premieres First: Umieszcza nadchodzące transmisje na żywo i premiery na górze kanału subskrypcji. Po wyłączeniu pozostają na pozycji zgodnej z datą ogłoszenia aż do rozpoczęcia. Po wyłączeniu odśwież kanał subskrypcji, aby pobrać daty ogłoszenia istniejących zaplanowanych pozycji.
     Refresh Subscriptions While App Is Closed: "Odświeża kanały w tle. Na komputerze OpenTubeX pozostaje w zasobniku systemowym do zamknięcia programu; na Androidzie o czasie decyduje system."

@@ -2973,7 +2973,7 @@ Tooltips:
     Hide Videos: Les vidéos que vous masquez depuis leur menu n’apparaissent pas dans les résultats de recherche, les tendances, les plus populaires et les recommandations. L’historique, vos playlists et les pages des chaînes les affichent toujours.
   Subscription Settings:
     Pin Header While Scrolling: "Garde les onglets et les groupes de la page Abonnements en haut pendant le défilement. Sur les téléphones, ils se masquent quand vous faites défiler vers le bas."
-    Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont actualisés juste après. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."
+    Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont aussi actualisés : les flux YouTube l'un après l'autre, les flux RSS et les autres plateformes en même temps. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."
     Show in New Content Feed: "L'onglet Nouveau et la section Nouveau depuis votre dernière visite de l'accueil n'affichent que les types de contenu cochés."
     Fetch Feed on Startup: Lorsque cette option est activée, OpenTubeX récupère automatiquement votre flux d’abonnements au démarrage et à l’ouverture d’une nouvelle fenêtre.
     Show New Content Feed: Affiche un onglet Nouveau contenant les éléments du flux d’abonnements qui n’étaient pas présents lors de la récupération précédente.

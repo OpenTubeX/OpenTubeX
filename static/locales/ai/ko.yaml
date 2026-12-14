@@ -3394,7 +3394,7 @@ Tooltips:
     Hide Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
   Subscription Settings:
     Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 탭과 그룹을 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨집니다."
-    Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
+    Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 새로고침됩니다. YouTube 피드는 차례로, RSS 피드와 다른 플랫폼은 동시에 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
     Show in New Content Feed: "새 항목 탭과 홈의 지난 방문 이후 새 항목 섹션에는 선택한 콘텐츠 유형만 표시됩니다."
     Fetch Feed on Startup: 활성화하면 OpenTubeX를 시작하거나 새 창을 열 때 구독 피드를 자동으로 가져옵니다.
     Show New Content Feed: 이전에 가져올 때 없었던 구독 피드 항목이 포함된 신규 탭을 표시합니다.

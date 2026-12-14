@@ -3011,7 +3011,7 @@ Tooltips:
     Hide Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa eivätkä suosituksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
   Subscription Settings:
     Pin Header While Scrolling: "Pitää Tilaukset-sivun välilehdet ja ryhmät yläreunassa vierittäessäsi. Puhelimissa ne piiloutuvat, kun vierität alas."
-    Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
+    Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, myös muut valitut syötteet päivittyvät: YouTube-syötteet yksi kerrallaan, RSS-syötteet ja muut alustat samaan aikaan. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
     Show in New Content Feed: "Uudet-välilehti ja aloitussivun Uutta edellisen käynnin jälkeen -osio näyttävät vain valitut sisältötyypit."
     Fetch Feed on Startup: Kun asetus on käytössä, OpenTubeX hakee tilausnäkymän automaattisesti käynnistyessään ja uuden ikkunan avautuessa.
     Show New Content Feed: Näyttää Uudet-välilehden, joka sisältää tilausnäkymän kohteet, joita ei ollut edellisellä hakukerralla.

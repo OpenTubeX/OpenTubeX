@@ -3064,7 +3064,7 @@ Tooltips:
     Hide Videos: Os vídeos que agoches desde o seu menú non aparecen nos resultados da busca, en Tendencias, en Máis populares nin nas recomendacións. O historial, as túas listas de reprodución e as páxinas das canles seguen amosándoos.
   Subscription Settings:
     Pin Header While Scrolling: "Mantén arriba as lapelas e os grupos da páxina de Subscricións mentres te desprazas. Nos teléfonos, ocúltanse ao desprazarte cara abaixo."
-    Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
+    Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas tamén se actualizan: as de YouTube unha tras outra, e as fontes RSS e as outras plataformas á vez. As actualizacións automáticas seguen o intervalo propio de cada fonte."
     Show in New Content Feed: "A lapela Novo e a sección Novo desde a última visita do inicio só mostran os tipos de contido marcados."
     Fetch Feed on Startup: Cando está activado, OpenTubeX obtén automaticamente a fonte das subscricións ao iniciarse e ao abrir unha xanela nova.
     Show New Content Feed: Amosa unha lapela «Novo» cos elementos da fonte das subscricións que non estaban presentes na obtención anterior.

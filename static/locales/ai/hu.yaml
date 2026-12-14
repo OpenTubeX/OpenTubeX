@@ -3003,7 +3003,7 @@ Tooltips:
     Hide Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb és az ajánlások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
   Subscription Settings:
     Pin Header While Scrolling: "Görgetés közben felül tartja a Feliratkozások oldal lapjait és csoportjait. Telefonokon lefelé görgetéskor elrejtőznek."
-    Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam közvetlenül utána frissül. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
+    Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam is frissül: a YouTube-hírfolyamok egymás után, az RSS-hírfolyamok és a többi platform egyszerre. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
     Show in New Content Feed: "Az Új lap és a kezdőlap Új az utolsó látogatás óta szakasza csak a bejelölt tartalomtípusokat mutatja."
     Fetch Feed on Startup: Bekapcsolva az OpenTubeX automatikusan lekéri a feliratkozási hírfolyamot indításkor és új ablak megnyitásakor.
     Show New Content Feed: Egy Új lap megjelenítése azokkal a feliratkozási hírfolyamelemekkel, amelyek az előző lekéréskor még nem szerepeltek.
