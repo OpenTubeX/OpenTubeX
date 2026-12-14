@@ -566,9 +566,29 @@ export default defineConfig([
         property,
         message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
       }))],
+      // Importing ipcMain anywhere else would allow aliases (`ipcMain as ipc`)
+      // that the property rule below can't see.
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'electron',
+          importNames: ['ipcMain'],
+          message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
+        }],
+      }],
       'no-restricted-syntax': ['error', {
         selector: `MemberExpression[object.property.name='ipc'][property.name=/^(${IPC_REGISTRATION_METHODS.join('|')})$/]`,
         message: 'Register IPC handlers with handleTrusted or onTrusted and their `ipc` option.',
+      }, {
+        selector: `MemberExpression[object.name='ipc'][property.name=/^(${IPC_REGISTRATION_METHODS.join('|')})$/]`,
+        message: 'Register IPC handlers with handleTrusted or onTrusted and their `ipc` option.',
+      }, {
+        selector: [
+          'MemberExpression[property.name="ipcMain"]',
+          'MemberExpression[computed=true][object.name="ipcMain"]',
+          'MemberExpression[computed=true][object.property.name="ipc"]',
+          'MemberExpression[computed=true][object.name="ipc"]',
+        ].join(', '),
+        message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
       }],
     },
   },
