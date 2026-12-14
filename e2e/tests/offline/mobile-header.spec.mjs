@@ -355,6 +355,13 @@ test('phone tab overview exposes multi-step back and forward history without cha
     await page.keyboard.press('Tab')
     await page.keyboard.press('Shift+Tab')
     await expect(historyButton).toBeFocused()
+    // The sheet covers the overview, so Tab wraps within the sheet.
+    const lastAction = page.locator('.capacitorTabActions').getByRole('menuitem').last()
+    await lastAction.focus()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('.capacitorTabActions .bottomSheetHandle')).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(lastAction).toBeFocused()
     await historyButton.click()
     await expect(page.locator('.capacitorTabActionsBackdrop')).toBeHidden()
     await expect(page.locator('.capacitorPhoneTabHistory')).toBeVisible()

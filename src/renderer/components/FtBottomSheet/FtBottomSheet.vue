@@ -17,6 +17,7 @@
       @click.stop
       @contextmenu="keepFocus"
       @keydown.esc.prevent.stop="escape"
+      @keydown.tab="trapTabKey($event, sheet)"
     >
       <!-- Escape on the sheet closes it from the keyboard. -->
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
@@ -54,6 +55,7 @@
 <script setup>
 import { useTemplateRef } from 'vue'
 import { useBottomSheetDismiss } from '../../composables/useBottomSheetDismiss'
+import { trapTabKey } from '../../helpers/focusTrap'
 
 defineOptions({ inheritAttrs: false })
 

@@ -671,6 +671,7 @@ import CapacitorTabActionsMenu from './CapacitorTabActionsMenu.vue'
 import { useCapacitorTabActions } from './useCapacitorTabActions'
 import { useHoldAction } from './useHoldAction'
 import { getTabGridReorder } from './tabGridReorder'
+import { trapTabKey } from '../../helpers/focusTrap'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { multipleTabsActionConfirmationKey } from '../../tabs/multipleTabsActionConfirmation'
 
@@ -1798,20 +1799,7 @@ function handleDialogKeydown(event) {
     else closeSwitcher()
     return
   }
-  if (event.key !== 'Tab') return
-
-  const focusable = Array.from(dialogRef.value?.querySelectorAll('button:not(:disabled), input:not(:disabled)') ?? [])
-  if (focusable.length === 0) return
-
-  const first = focusable[0]
-  const last = focusable[focusable.length - 1]
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
+  trapTabKey(event, dialogRef.value)
 }
 
 watch(open, async (isOpen) => {
