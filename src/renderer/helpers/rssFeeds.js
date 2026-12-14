@@ -696,6 +696,11 @@ function announce(announcements) {
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   import('./rssFeedNotifications.js')
     .then(({ announceRssFeedItems }) => announceRssFeedItems(announcements))
+    .then(() => {
+      // Items seen, also through a sync, while their news was on its way
+      const marks = loadRssFeedSeenMarks()
+      markNotificationsRead(announcements.map(({ item }) => item).filter(item => marks.get(getRssFeedItemKey(item)) === true))
+    })
     .catch(error => console.error('Failed to announce new RSS feed items', error))
     .finally(releaseBackgroundHold)
 }
