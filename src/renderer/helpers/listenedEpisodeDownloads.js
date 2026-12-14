@@ -26,16 +26,29 @@ export function holdDownloadFile(downloadId) {
 }
 
 /**
+ * Whether the cleanup runs: its setting is synced, so it also needs the
+ * downloads and RSS feeds that show it on this device.
+ * @param {Record<string, any>} getters
+ */
+export function isListenedEpisodeCleanupEnabled(getters) {
+  return getters.getDeleteListenedEpisodeDownloads === true && getters.getEnableDownloads === true &&
+    getters.getEnableRssFeeds === true
+}
+
+/**
  * The history entries that a write made count as watched, by the watched
  * threshold or by marking them, and that didn't before. Rewriting an entry
  * that was watched already, such as when listening to an episode again,
- * doesn't count, and neither does unmarking it.
+ * doesn't count, and neither does unmarking it or a write of several entries.
  * @param {string[]} videoIds the entries the write saved
  * @param {Record<string, object | undefined>} before the entries before the write, by ID
  * @param {Record<string, object | undefined>} after the entries after it, by ID
  * @returns {Set<string>}
  */
 export function newlyWatchedHistoryIds(videoIds, before, after) {
+  // Writes of several entries, such as marking the whole history as watched,
+  // are bulk changes, not listening
+  if (videoIds.length !== 1) return new Set()
   return new Set(videoIds.filter(videoId => !isHistoryEntryWatched(before[videoId]) && isHistoryEntryWatched(after[videoId])))
 }
 

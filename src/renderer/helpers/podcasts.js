@@ -167,9 +167,15 @@ export async function fetchPodcastChapters(url, signal) {
   const response = await appFetch(chaptersUrl, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
+    // The mobile apps' native client reads the whole response before the
+    // limit can stop it, so servers that support ranges send one byte past it at most
+    ...(process.env.IS_CAPACITOR ? { headers: { Range: `bytes=0-${MAX_PODCAST_CHAPTERS_BYTES}` } } : {}),
     signal: withRequestTimeout(signal, CHAPTERS_FETCH_TIMEOUT_MS)
   })
   if (!response.ok) throw new Error(`Podcast chapters returned HTTP ${response.status}`)
+  // A range of a larger file
+  const total = Number(response.headers.get('content-range')?.split('/')[1])
+  if (response.status === 206 && total > MAX_PODCAST_CHAPTERS_BYTES) throw new Error('Response too large')
   return parsePodcastChapters(JSON.parse(await readLimitedText(response, MAX_PODCAST_CHAPTERS_BYTES)))
 }
 

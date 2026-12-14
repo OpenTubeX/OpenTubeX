@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   canRemoveListenedEpisode,
   findEpisodeDownloadIds,
+  isListenedEpisodeCleanupEnabled,
   newlyWatchedHistoryIds
 } from '../../src/renderer/helpers/listenedEpisodeDownloads.js'
 
@@ -35,6 +36,18 @@ test('only writes that make an episode count as listened remove its download', (
   assert.equal(newlyWatchedHistoryIds(ids, { [EPISODE_URL]: unwatched }, { [EPISODE_URL]: { ...unwatched, watchProgress: 120 } }).size, 0)
   // Live streams never count as watched
   assert.equal(newlyWatchedHistoryIds(ids, {}, { [EPISODE_URL]: { ...watched, isLive: true } }).size, 0)
+  // Marking the whole history as watched is a bulk change, not listening
+  const other = 'https://cdn.example.test/other.mp3'
+  assert.equal(newlyWatchedHistoryIds([EPISODE_URL, other], {}, { [EPISODE_URL]: watched, [other]: { ...watched, videoId: other } }).size, 0)
+})
+
+test('the cleanup only runs where its setting shows', () => {
+  const getters = { getDeleteListenedEpisodeDownloads: true, getEnableDownloads: true, getEnableRssFeeds: true }
+  assert.equal(isListenedEpisodeCleanupEnabled(getters), true)
+  // The setting is synced, also to devices that hide it
+  assert.equal(isListenedEpisodeCleanupEnabled({ ...getters, getEnableRssFeeds: false }), false)
+  assert.equal(isListenedEpisodeCleanupEnabled({ ...getters, getEnableDownloads: false }), false)
+  assert.equal(isListenedEpisodeCleanupEnabled({ ...getters, getDeleteListenedEpisodeDownloads: false }), false)
 })
 
 test('removes only completed downloads of RSS episodes', () => {

@@ -6,6 +6,7 @@ import {
   canRemoveListenedEpisode,
   DOWNLOAD_FILE_LOCK_PREFIX,
   findEpisodeDownloadIds,
+  isListenedEpisodeCleanupEnabled,
   newlyWatchedHistoryIds
 } from '../helpers/listenedEpisodeDownloads'
 import { showToast } from '../helpers/utils'
@@ -61,7 +62,7 @@ export function startListenedEpisodeCleanup(store, i18n) {
       const download = (await refreshDownloadRecords(ytDlp, store)).find(record => record.id === id)
       const historyId = download ? getExternalMediaHistoryId(download.retryPayload?.externalUrl) : null
       if (historyId !== null) await store.dispatch('ensureHistoryEntries', [historyId])
-      if (!canRemoveListenedEpisode(download, store.getters.getHistoryCacheById[historyId], store.getters.getDeleteListenedEpisodeDownloads)) {
+      if (!canRemoveListenedEpisode(download, store.getters.getHistoryCacheById[historyId], isListenedEpisodeCleanupEnabled(store.getters))) {
         updatePending(ids => ids.filter(pending => pending !== id))
         return
       }
@@ -105,7 +106,7 @@ export function startListenedEpisodeCleanup(store, i18n) {
   store.subscribeAction({
     before: (action, state) => {
       if (action.type !== 'updateSubscriptionHistory' || !Array.isArray(action.payload?.records) ||
-        !store.getters.getDeleteListenedEpisodeDownloads) return
+        action.payload.records.length !== 1 || !isListenedEpisodeCleanupEnabled(store.getters)) return
       const cache = toRaw(state.history.historyCacheById)
       historyBefore.set(action.payload, Object.fromEntries(action.payload.records.map(record => {
         const entry = cache[record.videoId]
@@ -126,7 +127,7 @@ export function startListenedEpisodeCleanup(store, i18n) {
 
   // The episodes that a window was still playing or removing when the app quit,
   // once the settings loaded
-  store.watch((_, getters) => getters.getDeleteListenedEpisodeDownloads, enabled => {
+  store.watch((_, getters) => isListenedEpisodeCleanupEnabled(getters), enabled => {
     if (enabled) readPending().forEach(removeWhenUnused)
   }, { immediate: true })
 }

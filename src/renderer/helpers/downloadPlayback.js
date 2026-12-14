@@ -40,8 +40,8 @@ export function downloadedFileMimeType(download, file) {
 }
 
 /**
- * The completed download that plays the external media at `url` from this
- * device: the one the route names, or else the newest download of the RSS
+ * The download that plays the external media at `url` from this device: the
+ * one the route names, or else the newest completed download of the RSS
  * episode. Other media opened without a download streams, since its page
  * knows more than its file.
  * @param {Record<string, object>} downloads
@@ -52,14 +52,16 @@ export function downloadedFileMimeType(download, file) {
 export function findExternalMediaDownload(downloads, url, { downloadId, filePath } = {}) {
   const historyId = getExternalMediaHistoryId(url)
   if (historyId === null) return null
-  const playableFile = download => download?.status === 'completed' && ['video', 'audio'].includes(download.mode) &&
+  // Like on the watch page, Android plays what a failed download saved when Downloads opens it
+  const playableFile = (download, routed = false) => download &&
+    (routed ? isDownloadPlaybackSupported(download) : download.status === 'completed' && ['video', 'audio'].includes(download.mode)) &&
     isExternalMediaDownload(download) && getExternalMediaHistoryId(download.retryPayload.externalUrl) === historyId
     ? download.files?.find(file => isPlayableDownloadFile(file) && downloadedFileMimeType(download, file) !== undefined &&
       (typeof filePath !== 'string' || file.path === filePath))
     : undefined
   const routeId = Number(downloadId)
   if (downloadId !== undefined && Number.isInteger(routeId)) {
-    const file = playableFile(downloads[routeId])
+    const file = playableFile(downloads[routeId], true)
     if (file) return { download: downloads[routeId], file }
   }
   const episode = Object.values(downloads)

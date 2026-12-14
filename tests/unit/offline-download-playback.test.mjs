@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { isVideoId } from '../../src/sharedUtils.js'
+import { isYtDlpMediaUrl } from '../../src/ytDlpMediaUrl.js'
+import { isYouTubeHostname } from '../../src/youTubeHostname.js'
 import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 import { downloadedFileMimeType } from '../../src/renderer/helpers/downloadPlayback.js'
@@ -349,11 +351,16 @@ test('Electron protocol lookup accepts only the requested file recorded in the d
   const existing = new Set([...files.map(file => file.path), '/private/unrecorded.webm'])
   const lookup = runInNewContext(`${mainSource.slice(start, mainSource.indexOf('\n/**', start)).replace('export ', '')}\ngetYtDlpDownloadFile`, {
     isVideoId,
+    isYtDlpMediaUrl,
+    isYouTubeHostname,
+    URL,
     loadDownloadRecords: async () => {},
     downloadRecords: new Map([
       [43, { status: 'completed', mode: 'video', files }],
       // Media of other sites, whose files have the extractor's IDs
       [44, { status: 'completed', mode: 'audio', retryPayload: { externalUrl: 'https://cdn.example.test/episode.mp3' }, files: [{ videoId: 'episode', path: '/downloads/episode.mp3' }] }],
+      // A YouTube video that a feed linked to, which the watch page plays by its ID
+      [45, { status: 'completed', mode: 'video', retryPayload: { externalUrl: 'https://www.youtube.com/watch?v=dupevideo01' }, files: [files[0]] }],
     ]),
     getDownloadFiles: record => record.files,
     existsSync: path => existing.has(path),
@@ -369,6 +376,7 @@ test('Electron protocol lookup accepts only the requested file recorded in the d
   assert.equal(await lookup(44, 'media', '/private/unrecorded.webm'), null)
   assert.equal(await lookup(44, 'media'), null)
   assert.equal(await lookup(43, 'media', files[0].path), null)
+  assert.equal((await lookup(45, 'dupevideo01')).path, files[0].path)
 })
 
 test('a video opened without this device\'s download plays it until the online video is chosen', () => {

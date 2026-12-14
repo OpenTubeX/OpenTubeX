@@ -44,6 +44,7 @@ import { checkOutYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { authorizeAutomaticDownload, showAutomaticDownloadNotification } from './ytDlpAutomaticDownloads'
 import { isVideoId } from '../sharedUtils'
+import { isYouTubeHostname } from '../youTubeHostname'
 
 const execFileAsync = promisify(execFile)
 
@@ -2276,8 +2277,10 @@ export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
   if (record?.status !== 'completed' || !['video', 'audio'].includes(record.mode)) return null
-  // The files of other sites are named by their path, as their IDs are the extractor's
-  const external = typeof record.retryPayload?.externalUrl === 'string'
+  // The files of other sites are named by their path, as their IDs are the
+  // extractor's. YouTube addresses that a feed links to download YouTube videos.
+  const externalUrl = record.retryPayload?.externalUrl
+  const external = isYtDlpMediaUrl(externalUrl) && !isYouTubeHostname(new URL(externalUrl).hostname)
   if (external ? filePath === null : !isVideoId(videoId)) return null
   const file = getDownloadFiles(record).find(file => (external || file.videoId === videoId) &&
     (filePath === null || file.path === filePath) && existsSync(file.path))

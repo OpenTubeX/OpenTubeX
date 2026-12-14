@@ -720,6 +720,8 @@ const mediaUrl = ref('')
 let streamedUrl = null
 /** Ends the hold on the downloaded file that plays, which keeps the episode cleanup from deleting it */
 let releaseDownloadHold = null
+/** How long media waits for the download records before it streams */
+const DOWNLOAD_RECORDS_WAIT_MS = 5000
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
@@ -2048,6 +2050,24 @@ function loadFeedChapters(url, generation) {
 }
 
 /**
+ * Resolves once this window has read the download records, or after a while
+ * when they fail to load, so the media streams instead.
+ * @returns {Promise<void>}
+ */
+function downloadRecordsLoaded() {
+  if (process.env.IS_IOS || !enableDownloads.value || store.state.downloads?.ytDlpDownloadsLoaded) return Promise.resolve()
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      stopWatching()
+      resolve()
+    }
+    const timer = setTimeout(done, DOWNLOAD_RECORDS_WAIT_MS)
+    const stopWatching = store.watch(state => state.downloads?.ytDlpDownloadsLoaded, loaded => { if (loaded) done() })
+  })
+}
+
+/**
  * Plays the downloaded file of the media, such as a podcast episode for
  * listening offline, with what its feed, the history and the download know
  * about it.
@@ -2222,7 +2242,14 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
       console.error('Failed to read the cached feeds', error)
     })
+    // A tab restored at startup waits for the downloads, so an episode plays
+    // offline from its file instead of failing to stream
+    await downloadRecordsLoaded()
+    if (generation !== loadGeneration) return
     const downloaded = getDownloadedPlayback(url)
+    // Held right away, so that the cleanup doesn't remove the file while it loads
+    const releaseHold = downloaded ? holdDownloadFile(downloaded.downloadId) : null
+    if (releaseHold) releaseDownloadHold = releaseHold
     const result = downloaded ?? await getExternalYtDlpPlaybackSource(url, useCookies, {
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
@@ -2234,8 +2261,6 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       return
     }
     if (downloaded) {
-      // The file stays while it plays, see listenedEpisodeCleanup
-      releaseDownloadHold = holdDownloadFile(downloaded.downloadId)
       const { downloadTitle, ...downloadedInfo } = downloaded.info
       const fileInfo = withMediaFileMetadataFor(url, downloadedInfo)
       info.value = fileInfo.title ? fileInfo : { ...fileInfo, title: downloadTitle }
@@ -2275,7 +2300,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
 
 // Media that the queue opens starts even where media doesn't start automatically.
 const queuedAutoplay = ref(false)
-watch(() => route.query.url, url => {
+// Also the downloaded file, such as when Downloads plays the media that streams here
+watch([() => route.query.url, () => route.query.downloadId, () => route.query.downloadFilePath], ([url]) => {
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
   streamedUrl = null
   loadMedia(url)
