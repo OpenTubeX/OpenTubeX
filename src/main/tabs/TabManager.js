@@ -390,6 +390,8 @@ export class TabManager {
     this._setWindowTitle = title => setTitle(formatWindowTitle(title))
     this.rootAppUrl = rootAppUrl
     this.sessionId = sessionId || randomUUID()
+    /** @type {string | null} the session before a pending sync claim, while its replacement has not started */
+    this._sessionIdBeforeSyncClaim = null
     /**
      * The own settings of the window's active profile, which its renderer
      * reports, or null until it does.
@@ -2717,6 +2719,38 @@ export class TabManager {
   }
 
   /**
+   * Takes a synced session before its tabs replace this window's, and holds
+   * this window's saves until then. Neither a window that opens meanwhile nor
+   * a pending save of this window's current tabs can then write to it.
+   * @param {unknown} sessionId
+   */
+  claimSyncSession(sessionId) {
+    clearTimeout(this._sessionSaveTimer)
+    this._sessionSaveTimer = null
+    this._lastSessionSaveContent = null
+    this._sessionPersistenceDisabled = true
+    this._sessionIdBeforeSyncClaim ??= this.sessionId
+    if (typeof sessionId === 'string') this.sessionId = sessionId
+  }
+
+  /**
+   * Lets a window that claimed a synced session save again. One whose
+   * replacement never started still has its own tabs, so it goes back to its
+   * own session, or a new one if another window has taken that meanwhile.
+   */
+  releaseSyncSessionClaim() {
+    const previousSessionId = this._sessionIdBeforeSyncClaim
+    this._sessionIdBeforeSyncClaim = null
+    if (previousSessionId != null) {
+      this.sessionId = Array.from(tabManagers.values())
+        .some(manager => manager !== this && manager.sessionId === previousSessionId)
+        ? randomUUID()
+        : previousSessionId
+    }
+    this._sessionPersistenceDisabled = false
+  }
+
+  /**
    * Reconcile this window's live tabs with a synced session.
    * Existing tab objects stay alive so their mounted renderer state is not
    * discarded when another device only adds, removes, or selects a tab.
@@ -2727,11 +2761,9 @@ export class TabManager {
     if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
       return false
     }
-    clearTimeout(this._sessionSaveTimer)
-    this._sessionSaveTimer = null
-    this._lastSessionSaveContent = null
-
-    this._sessionPersistenceDisabled = true
+    this.claimSyncSession(sessionData.sessionId)
+    // The synced tabs may replace this window's from here on, so it keeps the synced session
+    this._sessionIdBeforeSyncClaim = null
     try {
       const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
       this._restoreTabGroups(sessionData.groups)

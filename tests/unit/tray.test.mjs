@@ -238,6 +238,7 @@ test('quit waits for pending watch queue writes', async () => {
   const context = vm.createContext({
     enqueueTrayIconWrite: async () => {},
     appIcon: { flush: async () => {} },
+    closedWindows: { settled: async () => {} },
     clearInterval,
     scheduledBackupTimer: undefined,
     scheduledBackups: { stop: async () => {} },
@@ -260,30 +261,33 @@ test('quit waits for pending watch queue writes', async () => {
   assert.equal(finished, true)
 })
 
-test('quit waits for the session write of a window closed just before', async () => {
-  let finishWrite
-  const sessionWrite = new Promise(resolve => { finishWrite = resolve })
-  const context = vm.createContext({
-    enqueueTrayIconWrite: async () => {},
-    appIcon: { flush: async () => {} },
-    clearInterval,
-    scheduledBackupTimer: undefined,
-    scheduledBackups: { stop: async () => {} },
-    windowSessionWrites: new Set([sessionWrite]),
-    watchQueues: { settled: async () => {} },
-    baseHandlers: { compactAllDatastores: async () => {} },
-    shutdownYtDlpDownloads: async () => {},
-    uploadNotifier: { settle: async () => {} },
-    closeKwinPictureInPictureBounds: Promise.resolve(null),
-    pictureInPictureBoundsStore: { settled: async () => {} },
-    session: { defaultSession: { clearCache: async () => {}, clearStorageData: async () => {} } },
+for (const pending of ['session write', 'closed window history']) {
+  test(`quit waits for the ${pending} of a window closed just before`, async () => {
+    let finishWrite
+    const write = new Promise(resolve => { finishWrite = resolve })
+    const context = vm.createContext({
+      enqueueTrayIconWrite: async () => {},
+      appIcon: { flush: async () => {} },
+      closedWindows: { settled: () => pending === 'closed window history' ? write : Promise.resolve() },
+      clearInterval,
+      scheduledBackupTimer: undefined,
+      scheduledBackups: { stop: async () => {} },
+      windowSessionWrites: new Set(pending === 'session write' ? [write] : []),
+      watchQueues: { settled: async () => {} },
+      baseHandlers: { compactAllDatastores: async () => {} },
+      shutdownYtDlpDownloads: async () => {},
+      uploadNotifier: { settle: async () => {} },
+      closeKwinPictureInPictureBounds: Promise.resolve(null),
+      pictureInPictureBoundsStore: { settled: async () => {} },
+      session: { defaultSession: { clearCache: async () => {}, clearStorageData: async () => {} } },
+    })
+    vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)
+    let finished = false
+    const cleanup = context.cleanUpResources().then(() => { finished = true })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(finished, false)
+    finishWrite()
+    await cleanup
+    assert.equal(finished, true)
   })
-  vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)
-  let finished = false
-  const cleanup = context.cleanUpResources().then(() => { finished = true })
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(finished, false)
-  finishWrite()
-  await cleanup
-  assert.equal(finished, true)
-})
+}

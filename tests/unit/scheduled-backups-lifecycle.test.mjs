@@ -27,6 +27,7 @@ function lifecycle(platform) {
     windowSessionWrites: new Set(),
     enqueueTrayIconWrite: async () => {},
     appIcon: { flush: async () => {} },
+    closedWindows: { settled: async () => {} },
     watchQueues: { settled: async () => {} },
     baseHandlers: { compactAllDatastores: async () => {} },
     shutdownYtDlpDownloads: async () => {},

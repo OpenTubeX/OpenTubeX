@@ -65,7 +65,7 @@ import { TabManager } from './tabs/TabManager'
 import { tabPreviewStorage } from './tabs/TabPreviewStorage'
 import { setupTabsIPC } from './tabs/tabIpc'
 import { getStoredSwitchToNewTabs } from './tabs/tabPreferences.js'
-import { clearAllTabSessions, loadAllTabSessions } from './tabs/TabSessionStore'
+import { clearAllTabSessions, copyTabSessionWithNewIds, loadAllTabSessions } from './tabs/TabSessionStore'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from '../renderer/helpers/share'
 import { DEFAULT_SEARCH_ENGINES_SETTING } from '../searchEngines'
 import { LiveReminderManager } from './LiveReminderManager'
@@ -456,7 +456,8 @@ function runApp() {
   // manually closed while the app keeps running is forgotten).
   let isQuitting = false
   let relaunchRequested = false
-  const closedWindows = new ClosedWindowHistory()
+  // Kept across restarts, as closing one of several windows forgets its tab session
+  const closedWindows = new ClosedWindowHistory(path.join(app.getPath('userData'), 'closed-windows.json'))
 
   async function reopenClosedWindow() {
     try {
@@ -1345,7 +1346,8 @@ function runApp() {
         }
 
         const openDeepLinksInNewWindow = (await baseHandlers.settings._findOne('openDeepLinksInNewWindow'))?.value
-        if (!openDeepLinksInNewWindow) {
+        // Launching the app again without a URL is not a deep link
+        if (!openDeepLinksInNewWindow || !newStartupUrl) {
           // Just focus the main window (instead of starting a new instance)
           if (!mainWindow.isVisible() || mainWindow.isMinimized()) {
             if (trayWindows.includes(mainWindow)) {
@@ -2290,6 +2292,14 @@ function runApp() {
     const preloadPath = process.env.NODE_ENV === 'development'
       ? path.resolve(__dirname, '../../dist/preload.js')
       : path.resolve(__dirname, 'preload.js')
+
+    // Sync can give an open window a closed window's session, also while this
+    // window awaited its settings. Two windows saving to one session would
+    // overwrite each other's tabs, so check right before registering this one.
+    if (sessionData?.sessionId != null &&
+      Array.from(TabManager.getAll()).some(manager => manager.sessionId === sessionData.sessionId)) {
+      sessionData = copyTabSessionWithNewIds(sessionData)
+    }
 
     const tabManager = new TabManager(
       newWindow,
@@ -3343,6 +3353,7 @@ function runApp() {
       await Promise.allSettled([
         enqueueTrayIconWrite(() => {}),
         appIcon.flush(),
+        closedWindows.settled(),
         // A script left in KWin would act on a later process with the same ID
         closeKwinPictureInPictureBounds.then(close => close?.())
           .finally(() => pictureInPictureBoundsStore.settled()),

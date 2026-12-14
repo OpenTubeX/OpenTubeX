@@ -37,7 +37,7 @@ const USER_DATA_FILES = {
   playlists: sqliteFiles('playlists'),
   profiles: sqliteFiles('profiles'),
   settings: [...sqliteFiles('settings'), ...sqliteFiles('sync-snapshot')],
-  tabSessions: sqliteFiles('tab-session'),
+  tabSessions: [...sqliteFiles('tab-session'), 'closed-windows.json'],
   liveReminders: sqliteFiles('live-reminders'),
   // The earlier single file is removed once the cache loads.
   ytDlpPlayback: ['yt-dlp-playback-cache', 'yt-dlp-playback-cache.json']

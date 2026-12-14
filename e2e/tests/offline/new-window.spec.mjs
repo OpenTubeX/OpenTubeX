@@ -348,6 +348,27 @@ test.describe('disabled multi-tab window close confirmation', () => {
     })
   }
 
+  test('reopens a window closed before a restart', async ({ app, page }) => {
+    const { newWindow, windowId } = await openSecondWindowWithTwoTabs(app, page)
+    await newWindow.locator('.sideNav a[href="#/history"]:visible').first().click()
+    await expect(newWindow).toHaveURL(/#\/history/)
+    const closedTabUrls = (await newWindow.evaluate(() => window.ftElectron.tabs.getState())).tabs.map(tab => tab.url)
+    const closed = newWindow.waitForEvent('close')
+    await app.electronApp.evaluate(({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.close(), windowId)
+    await closed
+
+    const { electronApp, page: restartedPage } = await app.relaunch()
+    // Only the window that stayed open comes back by itself
+    await expect.poll(() => electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
+    const reopenedPromise = electronApp.waitForEvent('window')
+    await restartedPage.evaluate(() => window.ftElectron.reopenClosedWindow())
+    const reopened = await reopenedPromise
+    await waitForAppReady(reopened)
+    await expect(reopened).toHaveURL(/#\/history/)
+    expect((await reopened.evaluate(() => window.ftElectron.tabs.getState())).tabs.map(tab => tab.url))
+      .toEqual(closedTabUrls)
+  })
+
   test('reopened window keeps one session across a failed retry and restart', async ({ app, page }) => {
     const source = await openNewWindowFromTabBar(app, page)
     await waitForAppReady(source)

@@ -20,7 +20,7 @@ const hooks = registerHooks({
     return nextResolve(specifier, context)
   }
 })
-const { loadAllTabSessions, replaceAllTabSessions } = await import('../../src/main/tabs/TabSessionStore.js')
+const { copyTabSessionWithNewIds, loadAllTabSessions, replaceAllTabSessions } = await import('../../src/main/tabs/TabSessionStore.js')
 hooks.deregister()
 test.after(() => db.tabSession.driver.close())
 
@@ -65,4 +65,24 @@ test('replaceAllTabSessions reports a failed write and keeps every saved session
     'old-a': 'https://example.com/a',
     'old-b': 'https://example.com/b',
   })
+})
+
+test('a copied session keeps its tabs under new ids, so they do not clash with the open window\'s', () => {
+  const session = {
+    sessionId: 'open',
+    activeTabId: 'b',
+    tabs: [
+      { id: 'a', url: 'https://example.com/a' },
+      { id: 'b', url: 'https://example.com/b', placementOpenerTabId: 'a' },
+      { id: 'c', url: 'https://example.com/c', placementOpenerTabId: 'closed' }
+    ]
+  }
+  const copy = copyTabSessionWithNewIds(session)
+  assert.equal('sessionId' in copy, false)
+  const [a, b, c] = copy.tabs
+  assert.equal(new Set([a.id, b.id, c.id, 'a', 'b', 'c']).size, 6)
+  assert.deepEqual(copy.tabs.map(tab => tab.url), session.tabs.map(tab => tab.url))
+  assert.equal(copy.activeTabId, b.id)
+  assert.equal(b.placementOpenerTabId, a.id)
+  assert.equal(c.placementOpenerTabId, null)
 })
