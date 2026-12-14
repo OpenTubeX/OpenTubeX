@@ -1521,6 +1521,18 @@ test.describe('with new items', () => {
       await expect(openedItem.first()).toBeAttached()
       await expect(openedItem.locator('.newContentDot')).toHaveCount(0)
     })
+
+    test('items seen on another device read their news', async ({ page }) => {
+      const unread = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .filter(({ read }) => !read).map(({ body }) => body).sort())
+      await loadNewItems(page)
+      await expect.poll(unread).toEqual(['Brand new VOD', 'Second new VOD'])
+
+      // As a sync merges the marks of a device without the notification
+      await page.evaluate(key => window.$store.dispatch('mergeRssFeedSeenItems', [{ key, seenAt: Date.now() }]), `${RSS_URL}\nvod-5`)
+      await expect(page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Second new VOD' }).locator('.newContentDot')).toHaveCount(0)
+      await expect.poll(unread).toEqual(['Brand new VOD'])
+    })
   })
 })
 

@@ -445,22 +445,31 @@ function setPlatformItemsSeen(items, seen) {
   const changed = [...live, ...videos].filter(item => (!seen || item.isNew === true) && keys.has(getPlatformItemKey(item)))
   if (changed.length === 0) return
   const changedKeys = changed.map(getPlatformItemKey)
-  if (seen) {
-    markFeedNotificationsRead({ twitchStreamIds: changed.filter(item => item.platform === 'twitch' && item.isLive === true).map(item => item.id) })
-  }
+  if (seen) markNotificationsRead(changed)
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen platform items', error)
   })
   setFeed(applySeenMarks(platformFeed.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
+/**
+ * Seeing Twitch streams sees their news.
+ * @param {PlatformItem[]} items
+ */
+function markNotificationsRead(items) {
+  markFeedNotificationsRead({ twitchStreamIds: items.filter(item => item.platform === 'twitch' && item.isLive === true).map(item => item.id) })
+}
+
 /** For the cards of live streams and uploads */
 export const platformSeenMarks = { markSeen: markPlatformItemsAsSeen, markUnseen: markPlatformItemsAsUnseen }
 
-// Marks also change in other windows and with syncs
+// Marks also change in other windows and with syncs, which see the news of
+// streams seen on devices without it
 store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
   const feed = applySeenMarks(platformFeed.value, toRssFeedSeenMarks(value))
-  if (feed !== platformFeed.value) setFeed(feed)
+  if (feed === platformFeed.value) return
+  markNotificationsRead(platformFeed.value.live.filter((item, index) => item.isNew === true && feed.live[index].isNew !== true))
+  setFeed(feed)
 })
 
 /**

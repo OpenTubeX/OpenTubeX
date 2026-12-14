@@ -729,21 +729,31 @@ function setRssFeedItemsSeen(items, seen) {
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen RSS feed items', error)
   })
-  if (seen && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
-    // Seeing the items sees their news
+  if (seen) {
     const changed = new Set(changedKeys)
-    const urls = rssFeedItems.value.filter(item => changed.has(getRssFeedItemKey(item))).map(item => item.url)
-    import('./notificationHistory.js')
-      .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(urls))
-      .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
+    markNotificationsRead(rssFeedItems.value.filter(item => changed.has(getRssFeedItemKey(item))))
   }
   setRssFeedItems(applySeenMarks(rssFeedItems.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
-// Marks also change in other windows and with syncs
+/**
+ * Seeing items sees their news.
+ * @param {RssFeedItem[]} items
+ */
+function markNotificationsRead(items) {
+  if (items.length === 0 || !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
+  import('./notificationHistory.js')
+    .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(items.map(item => item.url)))
+    .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
+}
+
+// Marks also change in other windows and with syncs, which see the news of
+// items seen on devices without it
 store.watch((_, getters) => getters.getRssFeedSeenItems, () => {
   const items = applySeenMarks(rssFeedItems.value, loadRssFeedSeenMarks())
-  if (items !== rssFeedItems.value) setRssFeedItems(items)
+  if (items === rssFeedItems.value) return
+  markNotificationsRead(rssFeedItems.value.filter((item, index) => item.isNew === true && items[index].isNew !== true))
+  setRssFeedItems(items)
 })
 
 /**
