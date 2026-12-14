@@ -397,7 +397,7 @@
         :playlist-key="id"
         :video-ids="isUserPlaylist ? downloadableVideos.map(video => video.videoId) : []"
         :is-playlist="true"
-        :video-count="videoCount"
+        :video-count="downloadVideoCount"
         :title="title"
         :thumbnail="downloadThumbnail"
         :videos="listsSeason ? showDownloadVideos : downloadableVideos"
@@ -832,6 +832,7 @@ function togglePinnedToNavigation() {
 
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
 const downloadableVideos = computed(() => isUserPlaylist.value ? props.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : props.videos)
+const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : props.videoCount)
 const downloadThumbnail = computed(() => isUserPlaylist.value && thumbnailPreference.value !== 'hidden' ? defaultThumbnail.value : thumbnail.value)
 
 /** The download menus start downloads of the prompt's playlist with a template. */
@@ -841,7 +842,7 @@ const downloadMenu = {
     playlistKey: props.id,
     videoIds: isUserPlaylist.value ? downloadableVideos.value.map(video => video.videoId) : [],
     isPlaylist: true,
-    videoCount: props.videoCount,
+    videoCount: downloadVideoCount.value,
     title: props.title,
     thumbnail: downloadThumbnail.value
   }),
@@ -878,7 +879,7 @@ const rowActions = computed(() => ({
     run: addPlaylistToQueue,
   },
   download: {
-    visible: supportsYtDlp && enableDownloads.value && props.videoCount > 0,
+    visible: supportsYtDlp && enableDownloads.value && downloadVideoCount.value > 0,
     ...downloadMenuItem({
       label: t('Downloads.Download Playlist'),
       ...downloadMenu,

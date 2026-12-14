@@ -141,7 +141,7 @@
       :playlist-key="playlistMetadata.playlistId"
       :video-ids="isUserPlaylist ? downloadableVideos.map(video => video.videoId) : []"
       :is-playlist="true"
-      :video-count="playlistMetadata.videoCount"
+      :video-count="downloadVideoCount"
       :title="playlistMetadata.title"
       :thumbnail="downloadThumbnail"
       :videos="isUserPlaylist ? downloadableVideos : downloadVideos"
@@ -278,7 +278,7 @@ const playlistMenuItems = computed(() => {
       run: handleExternalPlayer,
     })
   }
-  if (supportsYtDlp && enableDownloads.value && playlistMetadata.value.videoCount > 0) {
+  if (supportsYtDlp && enableDownloads.value && downloadVideoCount.value > 0) {
     items.push(downloadMenuItem({
       label: t('Downloads.Download Playlist'),
       target: () => ({
@@ -286,7 +286,7 @@ const playlistMenuItems = computed(() => {
         playlistKey: playlistMetadata.value.playlistId,
         videoIds: isUserPlaylist.value ? downloadableVideos.value.map(video => video.videoId) : [],
         isPlaylist: true,
-        videoCount: playlistMetadata.value.videoCount,
+        videoCount: downloadVideoCount.value,
         title: playlistMetadata.value.title,
         thumbnail: downloadThumbnail.value
       }),
@@ -402,6 +402,7 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 const isUserPlaylist = computed(() => props.data._id != null)
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
 const downloadableVideos = computed(() => isUserPlaylist.value ? props.data.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : [])
+const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : playlistMetadata.value.videoCount)
 const isPlaylistBookmark = computed(() => props.data.isPlaylistBookmark === true)
 const playlistTypeIcon = computed(() => {
   if (!isUserPlaylist.value) {
