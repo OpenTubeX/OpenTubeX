@@ -227,8 +227,12 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
   expect(popoverBounds.y + popoverBounds.height).toBeLessThanOrEqual(viewport.height + 1)
   const popoverScroller = popover.locator('.profileDropdownScroller')
   await expect(popoverScroller).toHaveAttribute('data-overlayscrollbars-viewport')
-  await expect(popoverScroller.locator(':scope > .os-scrollbar-vertical'))
-    .toHaveClass(/os-scrollbar-unusable/)
+  // Whether the popover fits depends on where the channel sits, so the
+  // scrollbar only has to match the popover's own overflow.
+  await expect.poll(() => popoverScroller.evaluate(element => {
+    const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
+    return scrollbar.classList.contains('os-scrollbar-unusable') === (element.scrollHeight <= element.clientHeight)
+  })).toBe(true)
   const popoverFeed = popover.getByRole('group', { name: 'Show in subscription feed' })
   const popoverVideos = popoverFeed.getByRole('checkbox', { name: 'Videos' })
   const popoverShorts = popoverFeed.getByRole('checkbox', { name: 'Shorts' })
