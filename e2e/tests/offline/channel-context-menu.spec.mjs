@@ -5,14 +5,15 @@ import { mockWatchPage } from '../../helpers/watch.mjs'
 const channel = { id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'Example Channel', thumbnail: 'https://yt3.googleusercontent.com/example=s176' }
 const otherChannel = { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'Other Channel', thumbnail: null }
 
-test.use({
-  seed: {
+function seed(settings = {}) {
+  return {
     settings: {
       backendPreference: 'invidious',
       backendFallback: false,
       defaultInvidiousInstance: 'https://invidious.test',
       fetchSubscriptionsAutomatically: false,
-      pinnedChannels: [otherChannel]
+      pinnedChannels: [otherChannel],
+      ...settings
     },
     profiles: [{
       _id: 'allChannels',
@@ -22,7 +23,9 @@ test.use({
       subscriptions: [otherChannel]
     }]
   }
-})
+}
+
+test.use({ seed: seed() })
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://invidious.test/ggpht/**', route => fulfillVisualFixture(route, 'avatar'))
@@ -109,6 +112,49 @@ test('subscribes from a channel name context menu and unsubscribes after confirm
   await menu.getByRole('menuitem', { name: 'Unsubscribe', exact: true }).click()
   await prompt.getByRole('button', { name: 'Yes', exact: true }).click()
   await expect.poll(subscribedIds).toEqual([otherChannel.id])
+})
+
+test.describe('with subscription groups', () => {
+  test.use({ seed: seed({ subscriptionGroups: [{ id: 'music', name: 'Music', channelIds: [otherChannel.id] }] }) })
+
+  test('adds a channel subscribed from its context menu to a group', async ({ page }) => {
+    await page.locator(sel.searchInput).fill('channels')
+    await page.locator(sel.searchInput).press('Enter')
+    const title = page.locator('.ft-list-channel .title')
+    await expect(title).toHaveText(channel.name)
+    const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
+    const musicIds = async () => (await page.evaluate(() => window.$store.getters.getSubscriptionGroupList))
+      .find(group => group.id === 'music').channelIds
+
+    await title.click({ button: 'right' })
+    await expect(menu.getByRole('menuitem', { name: 'Add to Group', exact: true })).toHaveCount(0)
+    await menu.getByRole('menuitem', { name: 'Subscribe', exact: true }).click()
+    await page.getByRole('button', { name: 'Add to Group', exact: true }).click()
+
+    const prompt = page.getByRole('dialog', { name: 'Add to Group', exact: true })
+    const music = prompt.getByRole('group', { name: 'Groups' }).getByRole('checkbox', { name: 'Music' })
+    await expect(music).toHaveAttribute('aria-checked', 'false')
+    await music.click()
+    await expect(music).toHaveAttribute('aria-checked', 'true')
+    await expect.poll(musicIds).toEqual([otherChannel.id, channel.id])
+    await prompt.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(prompt).toBeHidden()
+
+    // Subscribed channels can change their groups from the menu
+    await title.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Add to Group', exact: true }).click()
+    await expect(music).toHaveAttribute('aria-checked', 'true')
+    await music.click()
+    await expect.poll(musicIds).toEqual([otherChannel.id])
+
+    // A new group starts with the channel, and the editor replaces the prompt
+    await prompt.getByRole('button', { name: 'New Group' }).click()
+    const editor = page.getByRole('dialog', { name: 'New Group' })
+    await expect(editor.getByRole('checkbox', { name: channel.name })).toHaveAttribute('aria-checked', 'true')
+    await expect(prompt).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(editor).toBeHidden()
+  })
 })
 
 test('pins an uncached watch-page channel from its name with the visible avatar', async ({ app, page }) => {

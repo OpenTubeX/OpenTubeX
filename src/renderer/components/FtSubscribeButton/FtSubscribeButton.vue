@@ -194,35 +194,10 @@
                     />
                     {{ $t('Subscription Groups.Groups') }}
                   </p>
-                  <div class="preferenceChips">
-                    <button
-                      v-for="group in subscriptionGroups"
-                      :key="group.id"
-                      type="button"
-                      class="preferenceChip"
-                      role="checkbox"
-                      :aria-checked="isInGroup(group)"
-                      @click="toggleGroup(group)"
-                    >
-                      <FtIcon
-                        v-if="isInGroup(group) || group.icon"
-                        :icon="isInGroup(group) ? ['fas', 'check'] : getGroupIconProp(group.icon)"
-                        aria-hidden="true"
-                      />
-                      <bdi>{{ group.name }}</bdi>
-                    </button>
-                    <button
-                      type="button"
-                      class="preferenceChip newGroupChip"
-                      @click="openGroupEditor"
-                    >
-                      <FtIcon
-                        :icon="['fas', 'plus']"
-                        aria-hidden="true"
-                      />
-                      <bdi>{{ $t('Subscription Groups.New Group') }}</bdi>
-                    </button>
-                  </div>
+                  <FtSubscriptionGroupChips
+                    :channel-id="channelId"
+                    @new-group="openGroupEditor"
+                  />
                 </div>
               </div>
             </div>
@@ -247,6 +222,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
+import FtSubscriptionGroupChips from '../FtSubscriptionGroupChips/FtSubscriptionGroupChips.vue'
 import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
 import FtSubscriptionPreferences from '../FtSubscriptionPreferences/FtSubscriptionPreferences.vue'
 
@@ -276,7 +252,6 @@ import {
 } from '../../helpers/subscription-channels'
 import { isRendered } from '../../helpers/rendered'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
-import { getGroupIconProp } from '../../helpers/groups'
 
 const { locale, t } = useI18n()
 
@@ -397,9 +372,6 @@ const isProfileDropdownEnabled = computed(() => {
   return !props.hideProfileDropdownToggle && profileList.value.length > 1
 })
 
-/** @type {import('vue').ComputedRef<import('../../helpers/subscription-groups').SubscriptionGroup[]>} */
-const subscriptionGroups = computed(() => store.getters.getSubscriptionGroupList)
-
 // Always listed, so that the first group can be created from here
 const isGroupListEnabled = computed(() => !props.hideProfileDropdownToggle)
 
@@ -413,23 +385,6 @@ function openGroupEditor() {
   closeProfileDropdown()
   // After the toggle has focus again, so that closing the editor returns there
   nextTick(() => { groupEditorOpen.value = true })
-}
-
-/** @param {import('../../helpers/subscription-groups').SubscriptionGroup} group */
-function isInGroup(group) {
-  return group.channelIds.includes(props.channelId)
-}
-
-/** @param {import('../../helpers/subscription-groups').SubscriptionGroup} group */
-async function toggleGroup(group) {
-  const saved = await store.dispatch('setChannelInSubscriptionGroup', {
-    groupId: group.id,
-    channelId: props.channelId,
-    included: !isInGroup(group)
-  })
-  if (!saved) {
-    showToast({ message: t('Subscription Groups.Save Failed'), icon: ['fas', 'circle-exclamation'] })
-  }
 }
 
 const isSubscriptionOptionsEnabled = computed(() => {
@@ -855,17 +810,20 @@ function handleSubscription(profile) {
       handleUnsubscription(profile)
     }
   } else {
+    const opensDropdown = isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value
     subscribeToChannel(profile, {
       id: props.channelId,
       name: props.channelName,
       thumbnail: props.channelThumbnail,
       handle: props.channelHandle
-    }, t, activeChannelSettings.value)
+    }, t, {
+      settings: activeChannelSettings.value,
+      // The open dropdown already lists the groups
+      offerGroups: !opensDropdown && !isProfileDropdownOpen.value
+    })
     emit('subscribed')
 
-    if (isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value) {
-      toggleProfileDropdown()
-    }
+    if (opensDropdown) toggleProfileDropdown()
   }
 }
 

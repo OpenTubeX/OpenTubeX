@@ -257,6 +257,13 @@
       :option-icons="[['fas', 'check'], ['fas', 'xmark']]"
       @click="answerChannelUnsubscribeConfirmation"
     />
+    <FtSubscriptionGroupPrompt
+      v-if="channelGroupPrompt"
+      :key="channelGroupPrompt.channelId"
+      :channel-id="channelGroupPrompt.channelId"
+      :channel-name="channelGroupPrompt.channelName"
+      @close="closeChannelGroupPrompt"
+    />
     <WatchVideoDownloadPrompt
       v-if="videoLinkDownloadPrompt && supportsYtDlp && store.getters.getEnableDownloads"
       :video-id="videoLinkDownloadPrompt.videoId"
@@ -391,7 +398,7 @@ import {
 } from './helpers/progressPresentation'
 import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInternalPath, showToast, ToastEventBus } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
-import { channelUnsubscribeConfirmation, videoLinkDownloadPrompt } from './helpers/contextMenuPrompts'
+import { channelGroupPrompt, channelUnsubscribeConfirmation, videoLinkDownloadPrompt } from './helpers/contextMenuPrompts'
 import { getPlatformChannelRoute } from '../platforms/routes'
 import { getLinkTabAvatar, getLinkTabTitle, trackClickedLinks } from './helpers/linkTabDetails'
 import { translateWindowTitle } from './helpers/strings'
@@ -437,6 +444,7 @@ const CapacitorTabletTabBar = defineAsyncComponent(() => import('./components/Ta
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
 const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
 const FtPlaylistAddVideoPrompt = defineAsyncComponent(() => import('./components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue'))
+const FtSubscriptionGroupPrompt = defineAsyncComponent(() => import('./components/FtSubscriptionGroupPrompt/FtSubscriptionGroupPrompt.vue'))
 const FtCreatePlaylistPrompt = defineAsyncComponent(() => import('./components/FtCreatePlaylistPrompt/FtCreatePlaylistPrompt.vue'))
 const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearchFilters/FtSearchFilters.vue'))
 const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTutorialOverlay/FtTutorialOverlay.vue'))
@@ -2374,6 +2382,10 @@ function closeVideoLinkDownloadPrompt() {
 function answerChannelUnsubscribeConfirmation(answer) {
   channelUnsubscribeConfirmation.value.resolve(answer === 'yes')
   channelUnsubscribeConfirmation.value = null
+}
+
+function closeChannelGroupPrompt() {
+  channelGroupPrompt.value = null
 }
 
 /** @param {CustomEvent} event */
