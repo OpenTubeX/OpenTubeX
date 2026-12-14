@@ -1,4 +1,4 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from '../capacitorPlugins.js'
 import { onBeforeUnmount, watch } from 'vue'
 import { isDlnaSourceUrl } from './dlnaSource.js'
 import { playbackScreenWake } from '../playbackScreenWake.js'
@@ -171,7 +171,7 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
   return cast
 }
 
-const mobileDlna = process.env.IS_CAPACITOR ? registerPlugin('Dlna') : null
+const mobileDlna = process.env.IS_CAPACITOR ? registerPluginOnce('Dlna') : null
 
 /**
  * The native media URLs that the given sources play from, including the streams of a `data:` manifest.

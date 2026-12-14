@@ -638,7 +638,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
 
   let androidPipLayoutRestored = false
   function isAndroidPipLayoutActive() {
-    return process.env.IS_CAPACITOR && !process.env.IS_IOS &&
+    return process.env.IS_ANDROID &&
       (document.body.classList.contains('androidPictureInPicture') ||
         (document.body.classList.contains('androidPictureInPictureRestoring') && !androidPipLayoutRestored))
   }
@@ -1905,7 +1905,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
       if (sideNav) miniPlayerLayoutObserver.observe(sideNav)
       if (tabBar) miniPlayerLayoutObserver.observe(tabBar)
     }
-    if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return
+    if (!process.env.IS_ANDROID) return
     window.addEventListener('opentubex:android-pip', handleAndroidPictureInPictureChange)
     window.addEventListener('opentubex:android-pip-restored', handleAndroidPictureInPictureRestored)
     if (!tabId) return

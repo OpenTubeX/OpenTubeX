@@ -1,6 +1,6 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 
-const AndroidProxy = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPlugin('AndroidProxy') : null
+const AndroidProxy = process.env.IS_ANDROID ? registerPluginOnce('AndroidProxy') : null
 
 export const ANDROID_PROXY_SETTING_KEYS = [
   'useProxy', 'proxyProtocol', 'proxyHostname', 'proxyPort', 'proxyUsername', 'proxyPassword'

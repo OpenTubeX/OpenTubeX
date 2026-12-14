@@ -81,7 +81,7 @@
 <script setup>
 import { displayAndroidPath } from '../../../helpers/androidStorage'
 import { showToast } from '../../../helpers/utils'
-import { ytDlp } from '../../../helpers/ytDlp'
+import { folders } from '../../../platform/folders'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -131,7 +131,7 @@ function updateYtDlpDownloadBandwidthLimit(value) {
 
 async function chooseDownloadFolder() {
   try {
-    await ytDlp.ytDlpChooseDownloadFolder()
+    await folders.choose('ytDlpDownloadFolderPath')
   } catch (error) {
     showToast({
       message: error?.message || t('Settings.Data Settings.Unable to write file'),

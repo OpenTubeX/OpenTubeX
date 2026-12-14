@@ -1,9 +1,9 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from './capacitorPlugins.js'
 import { App } from '@capacitor/app'
 import { watchEffect } from 'vue'
 import { createAndroidBackGestureHandler } from './androidBackGesture'
 
-const AndroidBack = process.env.IS_CAPACITOR && !process.env.IS_IOS ? registerPlugin('AndroidBack') : null
+const AndroidBack = process.env.IS_ANDROID ? registerPluginOnce('AndroidBack') : null
 
 export async function initializeAndroidBack({ getPreview, back, shouldIntercept }) {
   if (!AndroidBack) return () => {}

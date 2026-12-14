@@ -3,15 +3,15 @@
     <div class="advancedPanel">
       <template v-if="activeTab === 'providers'">
         <AlternativeProvidersSettings />
-        <ProxySettings v-if="USING_ELECTRON || IS_CAPACITOR" />
+        <ProxySettings v-if="USING_ELECTRON || IS_ANDROID" />
         <YtDlpStreamingSettings v-if="supportsYtDlp" />
       </template>
       <template v-else-if="activeTab === 'external'">
         <ExternalPlayerSettings v-if="USING_ELECTRON" />
-        <ExternalSoftwareSettings v-if="USING_ELECTRON || (IS_CAPACITOR && supportsYtDlp)" />
+        <ExternalSoftwareSettings v-if="USING_ELECTRON || (IS_ANDROID && supportsYtDlp)" />
       </template>
       <template v-else>
-        <TabUnloadingSettings v-if="USING_ELECTRON || IS_CAPACITOR" />
+        <TabUnloadingSettings v-if="USING_ELECTRON || IS_ANDROID" />
         <ExperimentalSettings v-if="USING_ELECTRON" />
         <DiagnosticsSettings />
       </template>
@@ -30,7 +30,7 @@ import ProxySettings from './ProxySettings.vue'
 import YtDlpStreamingSettings from './YtDlpStreamingSettings.vue'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 
-const IS_CAPACITOR = !!process.env.IS_CAPACITOR && !process.env.IS_IOS
+const IS_ANDROID = !!process.env.IS_ANDROID
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 
 defineProps({

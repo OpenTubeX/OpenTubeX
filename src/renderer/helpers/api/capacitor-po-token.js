@@ -1,8 +1,8 @@
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from '../capacitorPlugins.js'
 
 import { mintAttestedPoToken } from '../../../main/attestedPoToken'
 
-const PoToken = registerPlugin('PoToken')
+const PoToken = registerPluginOnce('PoToken')
 
 /**
  * Runs YouTube's BotGuard program in an isolated native WebView. Android and

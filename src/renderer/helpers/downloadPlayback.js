@@ -7,7 +7,7 @@ const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4a', 'mp3', 'mov', 'aac'])
 /** Platform and status gates shared by download actions; files are checked separately. */
 export function isDownloadPlaybackSupported(download) {
   return (process.env.IS_IOS || !download.retryPayload?.externalUrl || isYouTubeMediaUrl(download.retryPayload.externalUrl)) &&
-    (download.status === 'completed' || (process.env.IS_CAPACITOR && !process.env.IS_IOS && download.status === 'failed')) &&
+    (download.status === 'completed' || (process.env.IS_ANDROID && download.status === 'failed')) &&
     ['video', 'audio'].includes(download.mode)
 }
 

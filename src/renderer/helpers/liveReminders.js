@@ -13,7 +13,7 @@ const listeners = new Set()
 /** @type {import('../../main/notificationHistory').NotificationMode} */
 let notificationMode = 'both'
 
-export const supportsLiveReminders = Boolean(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+export const supportsLiveReminders = Boolean(process.env.IS_NATIVE)
 
 /** Every stored reminder, including those that are due. */
 function readStoredReminders() {

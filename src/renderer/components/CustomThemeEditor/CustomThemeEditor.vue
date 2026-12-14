@@ -180,7 +180,8 @@ import {
   saveCustomTheme,
 } from '../../helpers/customTheme'
 import { colors } from '../../helpers/colors'
-import { openExternalLink, readClipboard, readFileWithPicker, showToast, writeFileWithPicker } from '../../helpers/utils'
+import { openExternalLink, readFileWithPicker, showToast, writeFileWithPicker } from '../../helpers/utils'
+import { clipboard } from '../../platform/clipboard'
 
 const CUSTOM_THEME_DISCUSSION_URL = 'https://github.com/OpenTubeX/OpenTubeX/discussions/new'
 
@@ -565,7 +566,7 @@ async function importThemeFromClipboard() {
   const loadId = editorLoadId
   let content
   try {
-    content = await readClipboard()
+    content = await clipboard.readText()
   } catch (error) {
     if (!props.open || loadId !== editorLoadId) return
     showError(t('Color Picker.Clipboard Unavailable'), error)

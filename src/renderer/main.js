@@ -86,7 +86,7 @@ async function showStorageScreen(props) {
 function startApp() {
   // On Android, open the native SQLite datastores FIRST so inspectAll and the
   // initial settings/profiles/seenMarks queries lead Capacitor's bridge queue.
-  const androidDatastoresReady = process.env.IS_CAPACITOR && !process.env.IS_IOS
+  const androidDatastoresReady = process.env.IS_ANDROID
     ? import('../datastores/index').then(({ waitForDatastores }) => {
         return waitForDatastores().then(async () => {
           DBSettingHandlers.prefetchStartupSettings?.()
@@ -142,7 +142,7 @@ function startApp() {
   ]).then(async () => {
     // The web app's library lives in browser storage, which can be unavailable
     // (plain http:// addresses) or held by another tab.
-    if (process.env.IS_CAPACITOR ? !process.env.IS_IOS : !process.env.IS_ELECTRON) {
+    if (process.env.IS_ANDROID || !process.env.IS_NATIVE) {
       try {
         if (!process.env.IS_CAPACITOR) {
           // A new tab takes the library over from the tab that has it.

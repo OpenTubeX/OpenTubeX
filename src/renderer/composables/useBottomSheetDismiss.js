@@ -44,7 +44,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     backPreview = null
   }
 
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+  if (process.env.IS_ANDROID) {
     watch(sheet, (element, _previous, onCleanup) => {
       if (!element) return
       const returnPreview = submenu && createAndroidBackSlidePreview({

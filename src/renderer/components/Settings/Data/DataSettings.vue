@@ -257,12 +257,11 @@ import { calculateColorLuminance, getRandomColor } from '../../../helpers/colors
 import {
   deepCopy,
   getTodayDateStrLocalTimezone,
-  pickFilesWithPicker,
-  pickFileWithPicker,
   readFileWithPicker,
   showToast,
   writeFileWithPicker,
 } from '../../../helpers/utils'
+import { files as platformFiles } from '../../../platform/files'
 import { isPlaylistSortOrder, processToBeAddedPlaylistVideo } from '../../../helpers/playlists'
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../../../helpers/playlist-preferences-sync'
 import { normalizePlaylistThumbnail } from '../../../helpers/playlist-thumbnails'
@@ -537,7 +536,12 @@ async function selectUnifiedBackup() {
   if (backupBusy.value) return
   backupBusy.value = true
   try {
-    const file = await pickFileWithPicker(t('Settings.Data Settings.Complete backup'), { 'application/zip': '.zip' }, IMPORT_DIRECTORY_ID, START_IN_DIRECTORY)
+    const file = await platformFiles.pickFile({
+      description: t('Settings.Data Settings.Complete backup'),
+      acceptedTypes: { 'application/zip': '.zip' },
+      rememberDirectoryId: IMPORT_DIRECTORY_ID,
+      startIn: START_IN_DIRECTORY,
+    })
     if (file === null) return
     let backup
     try {
@@ -697,12 +701,12 @@ async function selectTakeoutZip() {
   if (takeoutBusy.value) return
   takeoutBusy.value = true
   try {
-    const file = await pickFileWithPicker(
-      t('Settings.Data Settings.Import YouTube Takeout ZIP'),
-      { 'application/zip': '.zip' },
-      IMPORT_DIRECTORY_ID,
-      START_IN_DIRECTORY
-    )
+    const file = await platformFiles.pickFile({
+      description: t('Settings.Data Settings.Import YouTube Takeout ZIP'),
+      acceptedTypes: { 'application/zip': '.zip' },
+      rememberDirectoryId: IMPORT_DIRECTORY_ID,
+      startIn: START_IN_DIRECTORY,
+    })
     if (file === null) { return }
     const entries = await listYouTubeTakeoutZipEntries(file)
     if (entries.length === 0) {
@@ -907,18 +911,18 @@ const dataScopeProfiles = computed(() => store.getters.getDataScopeProfiles)
 async function importSubscriptions() {
   let file
   try {
-    file = await pickFileWithPicker(
-      t('Settings.Data Settings.Subscription File'),
-      {
+    file = await platformFiles.pickFile({
+      description: t('Settings.Data Settings.Subscription File'),
+      acceptedTypes: {
         'application/x-freetube-db': '.db',
         'text/csv': '.csv',
         'application/json': '.json',
         'application/xml': ['.xml', '.opml'],
         'application/zip': '.zip',
       },
-      IMPORT_DIRECTORY_ID,
-      START_IN_DIRECTORY
-    )
+      rememberDirectoryId: IMPORT_DIRECTORY_ID,
+      startIn: START_IN_DIRECTORY,
+    })
   } catch (err) {
     const message = t('Settings.Data Settings.Unable to read file')
     showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
@@ -1516,16 +1520,16 @@ const historyCacheSorted = computed(() => {
 async function importWatchHistory() {
   let file
   try {
-    file = await pickFileWithPicker(
-      t('Settings.Data Settings.History File'),
-      {
+    file = await platformFiles.pickFile({
+      description: t('Settings.Data Settings.History File'),
+      acceptedTypes: {
         'application/x-freetube-db': '.db',
         'application/json': '.json',
         'application/zip': '.zip',
       },
-      IMPORT_DIRECTORY_ID,
-      START_IN_DIRECTORY
-    )
+      rememberDirectoryId: IMPORT_DIRECTORY_ID,
+      startIn: START_IN_DIRECTORY,
+    })
   } catch (err) {
     const message = t('Settings.Data Settings.Unable to read file')
     showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
@@ -1891,17 +1895,17 @@ async function normalizeImportedPlaylistThumbnail(playlist) {
 async function importPlaylists() {
   let files
   try {
-    files = await pickFilesWithPicker(
-      t('Settings.Data Settings.Playlist File'),
-      {
+    files = await platformFiles.pickFiles({
+      description: t('Settings.Data Settings.Playlist File'),
+      acceptedTypes: {
         'application/x-freetube-db': '.db',
         'text/csv': '.csv',
         'application/json': '.json',
         'application/zip': '.zip',
       },
-      IMPORT_DIRECTORY_ID,
-      START_IN_DIRECTORY
-    )
+      rememberDirectoryId: IMPORT_DIRECTORY_ID,
+      startIn: START_IN_DIRECTORY,
+    })
   } catch (err) {
     const message = t('Settings.Data Settings.Unable to read file')
     showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
@@ -2308,16 +2312,16 @@ const searchHistoryEntries = computed(() => {
 async function importSearchHistory() {
   let file
   try {
-    file = await pickFileWithPicker(
-      t('Settings.Data Settings.Search history file'),
-      {
+    file = await platformFiles.pickFile({
+      description: t('Settings.Data Settings.Search history file'),
+      acceptedTypes: {
         'application/x-freetube-db': '.db',
         'application/json': '.json',
         'application/zip': '.zip',
       },
-      IMPORT_DIRECTORY_ID,
-      START_IN_DIRECTORY
-    )
+      rememberDirectoryId: IMPORT_DIRECTORY_ID,
+      startIn: START_IN_DIRECTORY,
+    })
   } catch (err) {
     const message = t('Settings.Data Settings.Unable to read file')
     showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })

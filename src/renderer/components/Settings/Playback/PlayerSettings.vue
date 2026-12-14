@@ -1023,7 +1023,8 @@
 <script setup>
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
-import { displayAndroidPath, chooseAndroidDirectory } from '../../../helpers/androidStorage'
+import { displayAndroidPath } from '../../../helpers/androidStorage'
+import { folders } from '../../../platform/folders'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -1173,7 +1174,7 @@ const continuePlaybackWhenScreenIsLocked = computed(() => store.getters.getConti
 const externalPlayer = computed(() => store.getters.getExternalPlayer)
 
 // Android starts these in its rotation fullscreen, which needs no user gesture.
-const fullscreenViewingModesSupported = process.env.IS_ELECTRON || (process.env.IS_CAPACITOR && !process.env.IS_IOS)
+const fullscreenViewingModesSupported = process.env.IS_ELECTRON || process.env.IS_ANDROID
 
 const defaultViewingMode = computed(() => {
   /** @type {'default' | 'theatre' | 'fullwindow' | 'fullscreen' | 'pip' | 'external_player'} */
@@ -1934,7 +1935,7 @@ async function handleUpdateScreenshotFormat(format) {
 
 const screenshotModeNames = computed(() => [
   t('Settings.Player Settings.Screenshot.Modes.Ask Path'),
-  ...(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) ? [t('Settings.Player Settings.Screenshot.Modes.Save To Folder')] : [],
+  ...process.env.IS_NATIVE ? [t('Settings.Player Settings.Screenshot.Modes.Save To Folder')] : [],
   t('Settings.Player Settings.Screenshot.Modes.Clipboard'),
 ])
 const SCREENSHOT_MODE_ICONS = {
@@ -1944,7 +1945,7 @@ const SCREENSHOT_MODE_ICONS = {
 }
 const screenshotModeValues = computed(() => [
   'prompt_folder',
-  ...(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) ? ['default_folder'] : [],
+  ...process.env.IS_NATIVE ? ['default_folder'] : [],
   'clipboard'
 ])
 
@@ -1964,15 +1965,10 @@ const screenshotQuality = useSetting('screenshotQuality')
 const screenshotFolder = computed(() => store.getters.getScreenshotFolderPath)
 
 async function chooseScreenshotFolder() {
-  if (process.env.IS_ELECTRON) {
-    window.ftElectron.chooseDefaultFolder()
-  } else if (process.env.IS_CAPACITOR) {
-    try {
-      const path = await chooseAndroidDirectory()
-      if (path) await store.dispatch('updateScreenshotFolderPath', path)
-    } catch (error) {
-      showToast({ message: t('Screenshot Error', { error }), icon: ['fas', 'circle-exclamation'] })
-    }
+  try {
+    await folders.choose('screenshotFolderPath')
+  } catch (error) {
+    showToast({ message: t('Screenshot Error', { error }), icon: ['fas', 'circle-exclamation'] })
   }
 }
 

@@ -10,5 +10,5 @@
  */
 export function isComposingKey(event) {
   return event.isComposing &&
-    !(process.env.IS_CAPACITOR && !process.env.IS_IOS && event.key === 'Enter' && event.keyCode === 13)
+    !(process.env.IS_ANDROID && event.key === 'Enter' && event.keyCode === 13)
 }

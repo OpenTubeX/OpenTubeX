@@ -1,30 +1,33 @@
-import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 
-const url = new URL('../../src/renderer/platform/files.js', import.meta.url)
-// Older sources keep the file pickers in helpers/utils.js.
-const source = existsSync(url)
-  ? (await readFile(url, 'utf8')).replace(/^import .*\n/gm, '').replace(/^export /gm, '')
-    // The module names what it imports like the globals, so they get other names.
-      .replace("import('../store/index')", 'Promise.resolve({ default: storeGlobal })')
-      .replace("import('../store/modules/settings')", 'Promise.resolve({ defaultUpdaterId: updaterIdGlobal })')
-  : null
+async function readPlatformModule(name) {
+  const source = await readFile(new URL(`../../src/renderer/platform/${name}.js`, import.meta.url), 'utf8')
+  return source.replace(/^import .*\n/gm, '').replace(/^export /gm, '')
+}
 
-export const hasPlatformFiles = source !== null
+const filesSource = await readPlatformModule('files')
+const foldersSource = await readPlatformModule('folders')
 
 /**
  * Evaluates src/renderer/platform/files.js with the given globals, such as
- * `process`, `window`, `document`, `saveAndroidFile`, `chooseAndroidDirectory`
- * and `store`.
+ * `process`, `window`, `document` and `saveAndroidFile`.
  * @param {object} globals
- * @returns {object | undefined} the `files` object, or `undefined` for older sources
+ * @returns {object} the `files` object
  */
 export function loadPlatformFiles(globals) {
-  if (source === null) return undefined
-  return vm.runInNewContext(`${source}\nfiles`, {
-    updaterIdGlobal: settingId => `update${settingId[0].toUpperCase()}${settingId.slice(1)}`,
+  return vm.runInNewContext(`${filesSource}\nfiles`, globals)
+}
+
+/**
+ * Evaluates src/renderer/platform/folders.js with the given globals, such as
+ * `process`, `window`, `store` and `chooseAndroidDirectory`.
+ * @param {object} globals
+ * @returns {object} the `folders` object
+ */
+export function loadPlatformFolders(globals) {
+  return vm.runInNewContext(`${foldersSource}\nfolders`, {
+    defaultUpdaterId: settingId => `update${settingId[0].toUpperCase()}${settingId.slice(1)}`,
     ...globals,
-    storeGlobal: globals.store,
   })
 }

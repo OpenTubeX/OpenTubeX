@@ -291,7 +291,7 @@ if (!props.initialVisibleState) {
 
 // Long playlists release distant rows to measured shells. Mounted rows would
 // otherwise accumulate while scrolling and slow down every style update.
-const windowed = process.env.IS_CAPACITOR || process.env.IS_ELECTRON
+const windowed = process.env.IS_NATIVE
 const row = useTemplateRef('row')
 const shellHeight = ref(0)
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')

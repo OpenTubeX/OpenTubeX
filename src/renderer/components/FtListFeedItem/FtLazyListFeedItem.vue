@@ -65,7 +65,7 @@ const props = defineProps({
 })
 
 const visible = ref(props.firstScreen)
-const windowed = (process.env.IS_CAPACITOR || process.env.IS_ELECTRON)
+const windowed = process.env.IS_NATIVE
 const deferWindowing = process.env.IS_ELECTRON
 const shell = useTemplateRef('shell')
 const heightKey = () => `feed:${props.layout}:${props.itemKey}`

@@ -173,7 +173,7 @@
             {{ t('Share.Copy Link') }}
           </button>
           <button
-            v-if="mobileContextLinkCopyUrl"
+            v-if="canShare && mobileContextLinkCopyUrl"
             type="button"
             role="menuitem"
             @click="shareMobileContextLink"
@@ -215,7 +215,8 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import { resolveMobileContextLinkCopyUrl } from '../../helpers/mobileLinkActions'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
-import { copyToClipboard, shareLink } from '../../helpers/utils'
+import { copyToClipboard } from '../../helpers/utils'
+import { share } from '../../platform/share'
 
 defineProps({
   /** The fullscreen element while there is one, so the sheet shows above it */
@@ -231,6 +232,7 @@ const { locale, t } = useI18n()
 const route = useRoute()
 const television = computed(() => store.getters.getTelevision)
 
+const canShare = share.isSupported
 const mobileContextLink = ref(null)
 const mobileContextLinkPlatformChannel = shallowRef(null)
 const mobileContextActions = shallowRef(null)
@@ -548,7 +550,7 @@ async function shareMobileContextLink() {
   if (!url) return
 
   closeMobileLinkActions()
-  await shareLink(url)
+  await share.shareLink(url)
 }
 
 /** @param {boolean} newTab */

@@ -29,7 +29,7 @@ const props = defineProps({
   frozen: { type: Boolean, default: false },
 })
 
-const windowed = process.env.IS_CAPACITOR || process.env.IS_ELECTRON
+const windowed = process.env.IS_NATIVE
 const visible = ref(!windowed || props.initiallyVisible || props.keepMounted)
 const shellHeight = ref(0)
 const row = useTemplateRef('row')

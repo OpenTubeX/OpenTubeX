@@ -1,5 +1,5 @@
 /** Native HTTP and Electron can send the requests the YouTube account needs. */
-export const supportsYouTubeAccount = !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+export const supportsYouTubeAccount = !!process.env.IS_NATIVE
 
 /**
  * @param {Record<string, any>} getters

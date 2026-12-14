@@ -92,7 +92,8 @@
 
 <script setup>
 import { computed, ref, useId, useTemplateRef } from 'vue'
-import { copyToClipboard, openExternalLink, shareLink } from '../../helpers/utils'
+import { copyToClipboard, openExternalLink } from '../../helpers/utils'
+import { share as platformShare } from '../../platform/share'
 import { appendTimestamp, getInvidiousVideoUrl, getYoutubeVideoShareUrl } from '../../helpers/share'
 import { useI18n } from 'vue-i18n'
 
@@ -104,7 +105,7 @@ import store from '../../store/index'
 import { usesInvidiousInstance } from '../../../apiBackends'
 
 const { t } = useI18n()
-const canShare = process.env.IS_CAPACITOR || (process.env.IS_ELECTRON && ['darwin', 'win32'].includes(process.platform))
+const canShare = platformShare.isSupported
 
 const props = defineProps({
   shareTargetType: {
@@ -327,7 +328,7 @@ if (isVideo.value && !props.externalUrl && !props.getTimestamp) {
 
 function shareExternal() {
   iconButton.value.hideDropdown()
-  return shareLink(props.externalUrl)
+  return platformShare.shareLink(props.externalUrl)
 }
 
 function copyExternal() {
@@ -343,13 +344,13 @@ function openExternal() {
 function shareYoutube() {
   const url = getFinalUrl(youtubeShareURL.value)
   iconButton.value.hideDropdown()
-  return shareLink(url)
+  return platformShare.shareLink(url)
 }
 
 function shareInvidious() {
   const url = getFinalUrl(invidiousURL.value)
   iconButton.value.hideDropdown()
-  return shareLink(url)
+  return platformShare.shareLink(url)
 }
 
 function openInvidious() {

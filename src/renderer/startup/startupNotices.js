@@ -2,7 +2,7 @@ import { dismissAutoSyncNotice, showAutoSyncNoticeOnce } from '../helpers/sync-a
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { showToast } from '../helpers/utils'
 
-const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const isAndroid = process.env.IS_ANDROID
 
 /**
  * Asks users whose earlier version synced only on request whether to turn on

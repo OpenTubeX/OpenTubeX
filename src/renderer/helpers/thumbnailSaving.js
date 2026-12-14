@@ -1,7 +1,8 @@
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { capacitorHttpFetch } from './api/capacitor-http'
-import { chooseAndroidDirectory, hasSavedAndroidThumbnail, saveAndroidThumbnail } from './androidStorage'
+import { hasSavedAndroidThumbnail, saveAndroidThumbnail } from './androidStorage'
+import { folders } from '../platform/folders'
 import { getAutomaticThumbnailRule, matchesAutomaticThumbnailRule } from './automaticDownloadRules'
 import { showToast, showToastOnAllTabs, writeFileWithPicker } from './utils'
 import {
@@ -13,9 +14,9 @@ import {
   parseThumbnailFileName
 } from './thumbnailFileName'
 
-export const supportsThumbnailSaving = !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
+export const supportsThumbnailSaving = !!process.env.IS_NATIVE
 // iOS can only write to a folder by overwriting files of the same name, so it asks every time.
-export const supportsThumbnailFolder = !!(process.env.IS_ELECTRON || (process.env.IS_CAPACITOR && !process.env.IS_IOS))
+export const supportsThumbnailFolder = !!(process.env.IS_ELECTRON || process.env.IS_ANDROID)
 
 // Feed refreshes can overlap, so remember the videos being saved in this session.
 const pendingAutomaticVideoIds = new Set()
@@ -134,11 +135,10 @@ async function saveThumbnail(video, shownThumbnail, automatic) {
   }, i18n.global.t)
 
   let folder = store.getters.getThumbnailFolderPath
-  if (process.env.IS_CAPACITOR && supportsThumbnailFolder && !folder) {
+  if (process.env.IS_ANDROID && !folder) {
     if (automatic) return { saved: false }
-    folder = await chooseAndroidDirectory()
+    folder = await folders.choose('thumbnailFolderPath')
     if (!folder) return { saved: false }
-    await store.dispatch('updateThumbnailFolderPath', folder)
   }
 
   const { blob, mimeType, extension } = await fetchThumbnail(getThumbnailCandidates(video.videoId, shownThumbnail))
