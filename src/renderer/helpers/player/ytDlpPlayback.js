@@ -376,6 +376,17 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
   const storyboardSrc = isLive || !info.storyboardVtt
     ? null
     : `data:text/vtt;charset=utf-8,${encodeURIComponent(info.storyboardVtt)}`
+  /** @param {Partial<YtDlpPlaybackSource>} fields */
+  const makeSource = fields => ({
+    info,
+    source: /** @type {YtDlpPlaybackSource} */ ({
+      captions: info.captions ?? [],
+      captionTranslations: info.captionTranslations ?? [],
+      storyboardSrc,
+      isLive,
+      ...fields
+    })
+  })
   if (info.liveStatus === 'is_upcoming' && info.formats.length === 0) {
     return { info, source: null }
   }
@@ -383,19 +394,13 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
   const liveManifest = isLive ? await liveManifestRequest : null
   if (liveManifest) {
     const hlsFormat = info.formats.find(format => ['m3u8', 'm3u8_native'].includes(format.protocol))
-    return {
-      info,
-      source: {
-        manifestSrc: liveManifest,
-        manifestMimeType: MANIFEST_TYPE_HLS,
-        twitchLiveFallbackSrc: process.env.IS_IOS ? null : info.hlsManifestUrl ?? hlsFormat?.manifestUrl ?? hlsFormat?.url ?? null,
-        legacyFormats: [],
-        captions: info.captions ?? [],
-        captionTranslations: info.captionTranslations ?? [],
-        storyboardSrc: null,
-        isLive
-      }
-    }
+    return makeSource({
+      manifestSrc: liveManifest,
+      manifestMimeType: MANIFEST_TYPE_HLS,
+      twitchLiveFallbackSrc: process.env.IS_IOS ? null : info.hlsManifestUrl ?? hlsFormat?.manifestUrl ?? hlsFormat?.url ?? null,
+      legacyFormats: [],
+      storyboardSrc: null
+    })
   }
   const audioOnly = info.formats.length > 0 && info.formats.every(format =>
     format.vcodec === 'none' && (isAudioFormat(format) || isExternalProgressiveAudioFormat(format))
@@ -435,19 +440,12 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
   }
 
   if (hlsUrl !== null) {
-    return {
-      info,
-      source: {
-        manifestSrc: hlsUrl,
-        manifestMimeType: MANIFEST_TYPE_HLS,
-        legacyFormats,
-        captions: info.captions ?? [],
-        captionTranslations: info.captionTranslations ?? [],
-        storyboardSrc,
-        isLive,
-        audioOnly
-      }
-    }
+    return makeSource({
+      manifestSrc: hlsUrl,
+      manifestMimeType: MANIFEST_TYPE_HLS,
+      legacyFormats,
+      audioOnly
+    })
   }
 
   const dashUrl = info.formats.find(format =>
@@ -455,37 +453,23 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
     format.manifestUrl !== null
   )?.manifestUrl ?? null
   if (dashUrl !== null && await probeYtDlpUrl(dashUrl)) {
-    return {
-      info,
-      source: {
-        manifestSrc: dashUrl,
-        manifestMimeType: MANIFEST_TYPE_DASH,
-        legacyFormats,
-        captions: info.captions ?? [],
-        captionTranslations: info.captionTranslations ?? [],
-        storyboardSrc,
-        isLive,
-        audioOnly
-      }
-    }
+    return makeSource({
+      manifestSrc: dashUrl,
+      manifestMimeType: MANIFEST_TYPE_DASH,
+      legacyFormats,
+      audioOnly
+    })
   }
 
   const adaptiveFormats = preferredHttpFormats.filter(format => isVideoFormat(format) !== isAudioFormat(format))
   const localFormats = getCompatibleAdaptiveFormats(await convertAdaptiveFormats(adaptiveFormats, info.duration))
   if (localFormats.some(format => format.has_video) && localFormats.some(format => format.has_audio)) {
     const manifest = await createDashManifest({ adaptive_formats: localFormats })
-    return {
-      info,
-      source: {
-        manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
-        manifestMimeType: MANIFEST_TYPE_DASH,
-        legacyFormats,
-        captions: info.captions ?? [],
-        captionTranslations: info.captionTranslations ?? [],
-        storyboardSrc,
-        isLive
-      }
-    }
+    return makeSource({
+      manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
+      manifestMimeType: MANIFEST_TYPE_DASH,
+      legacyFormats
+    })
   }
 
   if (legacyFormats.length === 0) {
@@ -512,20 +496,13 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
         }
       }
     }
-    return {
-      info,
-      source: {
-        manifestSrc: null,
-        manifestMimeType: MANIFEST_TYPE_DASH,
-        legacyFormats,
-        separateAudioUrl,
-        captions: info.captions ?? [],
-        captionTranslations: info.captionTranslations ?? [],
-        storyboardSrc,
-        isLive,
-        audioOnly
-      }
-    }
+    return makeSource({
+      manifestSrc: null,
+      manifestMimeType: MANIFEST_TYPE_DASH,
+      legacyFormats,
+      separateAudioUrl,
+      audioOnly
+    })
   }
 
   throw new Error(info.formats.length > 0

@@ -260,6 +260,12 @@ export function checkConnection() { return appRecovery?.checkConnection() ?? Pro
 export function getWaitingOrigins() { return appRecovery?.waitingOrigins ?? [] }
 /** Resolves once the retries it started have ended, successful or not. */
 export function retryWaitingRequests() { return appRecovery?.retryNow() ?? Promise.resolve() }
+// A failure can come back at once, so a Retry button keeps its spinner long enough to notice
+const RETRY_FEEDBACK_MS = 1000
+/** Like {@link retryWaitingRequests}, but takes at least long enough for a Retry button's spinner to be noticed. */
+export async function retryWaitingRequestsVisibly() {
+  await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, RETRY_FEEDBACK_MS))])
+}
 
 /** Lets a caller with its own retries handle a request's failures outside the recovery queue. */
 export function delegateRequests(signal, options) {

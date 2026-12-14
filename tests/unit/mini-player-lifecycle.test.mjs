@@ -72,6 +72,7 @@ function mountMiniPlayer(t, { detached = false, navigatedAway = detached, keepPl
   const player = scope.run(() => create({
     container: ref(inlineVisible ? { style: { removeProperty() {} }, removeAttribute() {}, hasAttribute: () => false, querySelectorAll: () => [], getBoundingClientRect: () => ({ ...rect }) } : null),
     fullWindowEnabled: ref(false),
+    isFullscreenOrFullWindow: () => false,
     getUi: () => null,
     getSeekRange: () => seekRange,
     isActiveTab,

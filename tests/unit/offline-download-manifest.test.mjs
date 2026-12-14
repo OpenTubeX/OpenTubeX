@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const connectionHandler = source.slice(source.indexOf('    handleDownloadConnectionChange('), source.indexOf('    handleUpcomingPlaylistVideosChange('))
@@ -72,44 +73,41 @@ test('a stale failed DVR manifest does not fall back to an online source', async
   assert.equal(await pendingLoad, undefined, 'a superseded load must return before selecting a remote fallback')
 })
 
-for (const backend of ['Local', 'Invidious']) {
-  test(`late ${backend} recovery completion does not restart downloaded playback`, async () => {
-    const loaderStart = source.indexOf(`    getVideoInformation${backend}:`)
-    const loaderEnd = source.indexOf(backend === 'Local' ? '    getVideoInformationInvidious:' : '    async runIpBlockRecoveryScriptAndReload()', loaderStart)
-    const loader = source.slice(loaderStart, loaderEnd)
-    const start = loader.lastIndexOf('const didReload = await this.runIpBlockRecoveryScriptAndReload()')
-    const end = loader.indexOf('if (this.finishDownloadedPlaybackWithoutMetadata()) return', start) + 'if (this.finishDownloadedPlaybackWithoutMetadata()) return'.length
-    const { recover, handleDownloadConnectionChange } = runInNewContext(`({
-      ${connectionHandler}
-      async recover(loadGeneration, videoId) {
-        ${loader.slice(start, end)}
-      }
-    })`)
-    let resolveRecovery
-    let localLoads = 0
-    const watch = {
-      recover,
-      handleDownloadConnectionChange,
-      abortAutoplayCountdown() {},
-      videoLoadGeneration: 1,
-      isLoading: true,
-      localFilePlayback: false,
-      runIpBlockRecoveryScriptAndReload: () => new Promise(resolve => { resolveRecovery = resolve }),
-      isCurrentVideoLoad(generation) { return generation === this.videoLoadGeneration },
-      finishDownloadedPlaybackWithoutMetadata() {
-        localLoads++
-        this.localFilePlayback = true
-        this.isLoading = false
-        return true
-      },
-    }
-    const pendingRecovery = watch.recover(1, 'downloaded1')
-    watch.handleDownloadConnectionChange({ detail: 'offline' })
-    resolveRecovery(false)
-    await pendingRecovery
-    assert.equal(localLoads, 1)
+test('late recovery completion after a failed load does not restart downloaded playback', async () => {
+  // Both backends' loaders end in this when they fail
+  const { handleVideoInfoError } = loadVideoInfoLoadMethods({ console: { error() {} } })
+  const { handleDownloadConnectionChange } = runInNewContext(`({
+    ${connectionHandler}
+  })`)
+  let resolveRecovery
+  let localLoads = 0
+  const watch = {
+    handleVideoInfoError,
+    handleDownloadConnectionChange,
+    abortAutoplayCountdown() {},
+    backendPreference: 'local',
+    backendFallback: false,
+    settleDownloadedPlaybackFallback: () => false,
+    videoLoadGeneration: 1,
+    isLoading: true,
+    localFilePlayback: false,
+    runIpBlockRecoveryScriptAndReload: () => new Promise(resolve => { resolveRecovery = resolve }),
+    isCurrentVideoLoad(generation) { return generation === this.videoLoadGeneration },
+    finishDownloadedPlaybackWithoutMetadata() {
+      localLoads++
+      this.localFilePlayback = true
+      this.isLoading = false
+      return true
+    },
+  }
+  const pendingRecovery = watch.handleVideoInfoError(new Error('Video unavailable'), {
+    loadGeneration: 1, videoId: 'downloaded1', metadataOnly: false, backend: 'local'
   })
-}
+  watch.handleDownloadConnectionChange({ detail: 'offline' })
+  resolveRecovery(false)
+  await pendingRecovery
+  assert.equal(localLoads, 1)
+})
 
 test('finishing an IP recovery script cannot reload a superseded offline download', async () => {
   let resolveScript

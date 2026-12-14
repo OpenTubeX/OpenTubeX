@@ -77,7 +77,7 @@
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
-        fullWindow: fullWindowEnabled || androidFullscreenHostActive,
+        fullWindow: fullWindowLayout,
         tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
         shortsPlayer,
         shortsPaused: shortsPaused && hasLoaded,
@@ -864,7 +864,7 @@
           @leave="finishTransition"
         >
           <aside
-            v-if="showChaptersOverlay && (isFullscreen || fullWindowEnabled) && chapters.length > 0"
+            v-if="showChaptersOverlay && fullscreenOrFullWindow && chapters.length > 0"
             ref="chapterOverlay"
             class="chapterOverlay fullscreenDockTheme shaka-no-propagation"
             :class="{ fullscreenDockReorderable: fullscreenDockCanReorder('chapters') }"
@@ -2043,7 +2043,7 @@ import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/pl
 import { createCachedMediaTransport } from '../../helpers/player/mediaPrefixCache'
 import { registerIOSMedia } from '../../helpers/ytDlp'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
-import { retryWaitingRequests, withoutNetworkRecovery } from '../../helpers/networkRecovery'
+import { retryWaitingRequestsVisibly, withoutNetworkRecovery } from '../../helpers/networkRecovery'
 import { holdForPlaybackStartup } from '../../helpers/playbackStartup'
 import { useI18n } from 'vue-i18n'
 import { createPopularityPath, isMostReplayed } from '../../helpers/player/videoPopularity'
@@ -2183,6 +2183,7 @@ import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPan
 import { useAmbientMode } from './opentubex/useAmbientMode'
 import { CHAPTERS_DOCK, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANELS } from './opentubex/dockedPanels'
 import { useDockedPanels } from './opentubex/useDockedPanels'
+import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
@@ -2987,12 +2988,18 @@ const vrCanvas = useTemplateRef('vrCanvas')
 
 const chapterOverlay = useTemplateRef('chapterOverlay')
 const showChaptersOverlay = ref(false)
-// Reactive mirror of the native fullscreen state, so the template can
-// decide where the chapters render (in-player panel vs the watch sidebar).
-const isFullscreen = ref(false)
+const {
+  isFullscreen,
+  fullWindowEnabled,
+  androidFullscreenHostActive,
+  fullscreenOrFullWindow,
+  fullWindowLayout,
+  isNativeFullscreenActive,
+  isFullscreenOrFullWindow,
+  isPlayerFullscreenOrFullWindow,
+} = usePlayerPresentation({ getUi: () => ui })
 const pictureInPictureActive = ref(false)
 const mobileAdjustmentsVisible = ref(!isAppHidden())
-const androidFullscreenHostActive = ref(false)
 let androidFullscreenHost = null
 const playerPaused = ref(true)
 const pausedInterfaceRevealed = ref(false)
@@ -3092,7 +3099,7 @@ const playerControlsShown = computed(() => (
     !playerPaused.value ||
     showPlayerControlsWhenPaused.value ||
     pausedInterfaceRevealed.value ||
-    (!isFullscreen.value && !fullWindowEnabled.value)
+    !fullscreenOrFullWindow.value
   )
 ))
 const actionDockVisible = computed(() => (
@@ -3115,7 +3122,7 @@ function clearPausedInterfaceReveal() {
 }
 
 function revealPausedInterface() {
-  if (!playerPaused.value || (!isFullscreen.value && !fullWindowEnabled.value)) {
+  if (!playerPaused.value || !fullscreenOrFullWindow.value) {
     return
   }
 
@@ -3172,7 +3179,7 @@ const {
 } = useDockedPanels({
   props,
   emit,
-  isPresentationActive: () => isNativeFullscreenActive() || fullWindowEnabled.value,
+  isPresentationActive: isFullscreenOrFullWindow,
   presentationModeChanging,
   chapters: {
     shown: () => showChaptersOverlay.value,
@@ -3499,12 +3506,11 @@ const onlyUseOverFlowMenu = ref(false)
 
 const activeLegacyFormat = shallowRef(null)
 
-const fullWindowEnabled = ref(false)
 // Slots aren't reactive, so the template checks for the row's content itself.
 const showTvUpNext = computed(() => store.getters.getTvLayout && fullWindowEnabled.value && !props.shortsPlayer &&
   !fullscreenDockOpen.value)
 const portraitLayout = usePhoneLayout('(orientation: portrait)')
-const portraitFullscreenDocks = computed(() => portraitLayout.value && (isFullscreen.value || fullWindowEnabled.value))
+const portraitFullscreenDocks = computed(() => portraitLayout.value && fullscreenOrFullWindow.value)
 const activePortraitDock = ref(null)
 const fullscreenDockTitle = computed(() => {
   const dock = activePortraitDock.value
@@ -3538,7 +3544,7 @@ watch(activePortraitDock, async dock => {
   }
 })
 const annotationVideoFit = computed(() => {
-  return props.shortsPlayer && !isFullscreen.value && !fullWindowEnabled.value
+  return props.shortsPlayer && !fullscreenOrFullWindow.value
     ? 'cover'
     : 'contain'
 })
@@ -3668,10 +3674,6 @@ if (isActiveTab.value) {
   pictureInPictureStartPending.value = false
 }
 
-function isPlayerFullscreenOrFullWindow() {
-  return isNativeFullscreenActive() || fullWindowEnabled.value || androidFullscreenHostActive.value
-}
-
 const touchControlsUnlockButton = useTemplateRef('touchControlsUnlockButton')
 const {
   touchControlsLocked,
@@ -3680,7 +3682,7 @@ const {
   lockTouchControls,
   unlockTouchControls,
 } = useTouchControlsLock({
-  isAvailable: () => isActiveTab.value && (isFullscreen.value || fullWindowEnabled.value || androidFullscreenHostActive.value),
+  isAvailable: () => isActiveTab.value && (fullscreenOrFullWindow.value || androidFullscreenHostActive.value),
   getUnlockButton: () => touchControlsUnlockButton.value,
   onLock() {
     cancelMobileFullscreenGesture()
@@ -5945,7 +5947,7 @@ function closeChaptersOverlay() {
 function syncChapterOverlayButton() {
   syncingChapterOverlayButton = true
   events.dispatchEvent(new CustomEvent('setChaptersOverlay', {
-    detail: isNativeFullscreenActive() || fullWindowEnabled.value
+    detail: isFullscreenOrFullWindow()
       ? showChaptersOverlay.value
       : props.sidebarChaptersOpen
   }))
@@ -8297,7 +8299,6 @@ const {
   handleScrollMiniVolumePointerDown,
   handleScrollMiniWindowResize,
   handleScrollMiniWindowScroll,
-  isNativeFullscreenActive,
   rememberDockOrigin,
   rememberInlinePlayerLayoutHeight,
   scheduleScrollMiniPlayerUpdate,
@@ -8343,6 +8344,7 @@ const {
   container,
   mobileMiniBarOverlay,
   fullWindowEnabled,
+  isFullscreenOrFullWindow,
   inlineSixteenByNine: computed(() => audioPlayerMode.value || (!props.shortsPlayer && !videoLayoutReady.value)),
   getUi: () => ui,
   getSeekRange: () => hasLoaded.value ? player?.seekRange() : null,
@@ -9919,8 +9921,7 @@ function registerOwnControls() {
     mediaTabId,
     mediaKey,
     isLive,
-    fullWindowEnabled,
-    isNativeFullscreenActive,
+    isFullscreenOrFullWindow,
     isPlayerFullscreenOrFullWindow,
     findMatchingTextTrack,
     selectCaptionTranslation,
@@ -10436,7 +10437,7 @@ function handleSetChaptersOverlay(event) {
     return
   }
 
-  if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
+  if (!isFullscreenOrFullWindow()) {
     if (shouldOpen) ui?.getControls().hideSettingsMenus()
     emit('chapters-overlay-change', shouldOpen)
     return
@@ -10509,7 +10510,7 @@ watch(() => props.shortsMetadataOpen, open => {
     return
   }
 
-  if (isNativeFullscreenActive() || fullWindowEnabled.value) {
+  if (isFullscreenOrFullWindow()) {
     if (open) expandCollapsedFullscreenDock('metadata')
     setDockedPanel('metadata', open)
   } else {
@@ -10518,7 +10519,7 @@ watch(() => props.shortsMetadataOpen, open => {
 }, { immediate: true })
 
 watch(() => props.sidebarChaptersOpen, () => {
-  if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
+  if (!isFullscreenOrFullWindow()) {
     syncChapterOverlayButton()
   }
 })
@@ -12869,8 +12870,7 @@ async function retryConnection() {
   if (retryingConnection.value) return
   retryingConnection.value = true
   try {
-    // A failure can come back at once, so keep the spinner long enough to notice
-    await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, 1000))])
+    await retryWaitingRequestsVisibly()
   } finally {
     retryingConnection.value = false
   }

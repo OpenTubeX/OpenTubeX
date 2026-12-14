@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { captureLoad } from '../helpers/watch-capture-load.mjs'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 import { applySource, snapshotSource } from '../../src/renderer/helpers/player/playbackSource.js'
 
 const code = await readFile(new URL('../../src/renderer/helpers/player/ytDlpPlayback.js', import.meta.url), 'utf8')
@@ -164,6 +165,16 @@ test('ordinary videos keep the first playable DASH source', async () => {
 })
 
 const watchCode = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+const { resolveVrProjection } = loadVideoInfoLoadMethods()
+const LOCAL_VR_START = '            vrHlsManifestUrl = await this.resolveVrProjection({'
+const INVIDIOUS_VR_START = '              const vrHlsManifestUrl = await this.resolveVrProjection({'
+const VR_END = 'if (vrHlsManifestUrl === undefined) return'
+/** The VR projection detection of a loader, which sets `vrHlsManifestUrl` */
+function vrSelection(start) {
+  const startIndex = watchCode.indexOf(start)
+  return watchCode.slice(startIndex, watchCode.indexOf(VR_END, startIndex) + VR_END.length)
+    .replace('const vrHlsManifestUrl =', 'vrHlsManifestUrl =')
+}
 const extractionStart = watchCode.indexOf('    extractYtDlpPlaybackSource: async function (')
 const extractionEnd = watchCode.indexOf('\n    /**', watchCode.indexOf('    setYtDlpPlaybackSource: function ('))
 /** Compiles yt-dlp's extraction, which fetches and sets the source, as a method of the view it is called on */
@@ -177,8 +188,6 @@ function compileExtraction (getYtDlpPlaybackSource) {
   }
 }
 test('a rejected supplied panorama retries the built-in VR client', async () => {
-  const start = watchCode.indexOf("            if (this.vrProjection === 'MESH' && !this.isYtDlpPlaybackRequested()) {")
-  const end = watchCode.indexOf("if (this.vrProjection === 'MESH' && supportsYtDlp", start)
   const probed = []
   let lookups = 0
   const dependencies = {
@@ -190,13 +199,14 @@ test('a rejected supplied panorama retries the built-in VR client', async () => 
     let vrHlsManifestUrl = null
     const loadGeneration = 1
     const videoId = 'vjBrN18wiuE'
-    ${watchCode.slice(start, end)}
+    ${vrSelection(LOCAL_VR_START)}
     return vrHlsManifestUrl
   }`, Object.keys(dependencies))(...Object.values(dependencies))
   const watch = {
     vrProjection: 'MESH',
     playbackEngineSwitchGeneration: 1,
     captureLoad,
+    resolveVrProjection,
     isCurrentVideoLoad: () => true,
     isYtDlpPlaybackRequested: () => false,
     updateTitle: () => {},
@@ -209,7 +219,7 @@ test('a rejected supplied panorama retries the built-in VR client', async () => 
 
 test('built-in VR180 playback keeps the mesh streams instead of the flat panoramic HLS', async () => {
   const start = watchCode.indexOf("            if (this.vrProjection === 'MESH' && videoInfo.isVr180) {")
-  const end = watchCode.indexOf("if (this.vrProjection === 'MESH' && supportsYtDlp", start)
+  const end = watchCode.indexOf(VR_END, start) + VR_END.length
   let probes = 0
   const dependencies = {
     result: { streaming_data: { hls_manifest_url: 'https://media.test/flat.m3u8' } },
@@ -227,6 +237,7 @@ test('built-in VR180 playback keeps the mesh streams instead of the flat panoram
     vrProjection: 'MESH',
     playbackEngineSwitchGeneration: 1,
     captureLoad,
+    resolveVrProjection,
     isCurrentVideoLoad: () => true,
     isYtDlpPlaybackRequested: () => false,
     updateTitle: () => {},
@@ -292,13 +303,11 @@ test('failed extraction keeps a cached flat HLS view unmarked', async () => {
 })
 
 test('Invidious VR180 playback keeps the mesh streams instead of the flat panoramic HLS', async () => {
-  const start = watchCode.indexOf("              if (this.vrProjection === 'MESH' && result.hlsUrl && !this.isYtDlpPlaybackRequested()) {")
-  const end = watchCode.indexOf("if (this.vrProjection === 'MESH' && supportsYtDlp", start)
   const select = compileFunction(`return async function () {
     let vrHlsManifestUrl = null
     const loadGeneration = 1
     const videoId = 'vjBrN18wiuE'
-    ${watchCode.slice(start, end)}
+    ${vrSelection(INVIDIOUS_VR_START)}
     return vrHlsManifestUrl
   }`, ['result', 'probeVrHlsManifest', 'isYattee'])({ hlsUrl: 'https://media.test/flat.m3u8' }, async () => 'flat', false)
   const watch = {
@@ -307,6 +316,7 @@ test('Invidious VR180 playback keeps the mesh streams instead of the flat panora
     proxyVideos: false,
     currentInvidiousInstanceUrl: 'https://invidious.test',
     captureLoad,
+    resolveVrProjection,
     isCurrentVideoLoad: () => true,
     isYtDlpPlaybackRequested: () => false,
   }
@@ -432,10 +442,6 @@ test('failed panorama extraction does not reuse a flat cache that expires during
 for (const backend of ['Local', 'Invidious']) {
   for (const playable of [true, false]) {
     test(`a late ${backend} panorama probe (${playable}) cannot change a newer video`, async () => {
-      const start = watchCode.indexOf(backend === 'Local'
-        ? "            if (this.vrProjection === 'MESH' && !this.isYtDlpPlaybackRequested()) {"
-        : "              if (this.vrProjection === 'MESH' && result.hlsUrl && !this.isYtDlpPlaybackRequested()) {")
-      const end = watchCode.indexOf("if (this.vrProjection === 'MESH' && supportsYtDlp", start)
       let resolveProbe
       const probe = new Promise(resolve => { resolveProbe = resolve })
       const dependencies = {
@@ -448,7 +454,7 @@ for (const backend of ['Local', 'Invidious']) {
         let vrHlsManifestUrl = null
         const loadGeneration = 1
         const videoId = 'vjBrN18wiuE'
-        ${watchCode.slice(start, end)}
+        ${vrSelection(backend === 'Local' ? LOCAL_VR_START : INVIDIOUS_VR_START)}
         this.completed = true
       }`, Object.keys(dependencies))(...Object.values(dependencies))
       let current = true
@@ -457,6 +463,7 @@ for (const backend of ['Local', 'Invidious']) {
         playbackEngineSwitchGeneration: 1,
         proxyVideos: false,
         captureLoad,
+        resolveVrProjection,
         isCurrentVideoLoad: () => current,
         isYtDlpPlaybackRequested: () => false,
         updateTitle: () => {},

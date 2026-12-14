@@ -103,21 +103,8 @@ export class YtDlpPlaybackSourceCache {
    * @returns {import('./ytDlpPlayback').YtDlpPlaybackSource | null}
    */
   get(videoId, cacheKey) {
-    const entry = this.sources.get(videoId)
-    const expiryTime = entry?.source.expiryDate instanceof Date
-      ? entry.source.expiryDate.getTime()
-      : NaN
-
-    if (
-      entry === undefined ||
-      entry.cacheKey !== cacheKey ||
-      entry.source.incomplete ||
-      !Number.isFinite(expiryTime) ||
-      this.now() >= expiryTime - this.expiryMarginMs
-    ) {
-      this.sources.delete(videoId)
-      return null
-    }
+    const entry = this.getUsableEntry(videoId, cacheKey)
+    if (entry === null) return null
 
     // Refresh insertion order so the size limit evicts the least recently used source.
     this.sources.delete(videoId)
@@ -168,6 +155,20 @@ export class YtDlpPlaybackSourceCache {
    * @returns {number | null}
    */
   getUsableUntil(videoId, cacheKey, requireSubtitles = false) {
+    const entry = this.getUsableEntry(videoId, cacheKey)
+    if (entry === null || (requireSubtitles && !entry.source.subtitlesIncluded)) return null
+
+    return entry.source.expiryDate.getTime() - this.expiryMarginMs
+  }
+
+  /**
+   * Returns the entry while it can still be reused, without changing its LRU
+   * position, and drops it otherwise.
+   * @param {string} videoId
+   * @param {string} cacheKey
+   * @returns {{ cacheKey: string, source: import('./ytDlpPlayback').YtDlpPlaybackSource } | null}
+   */
+  getUsableEntry(videoId, cacheKey) {
     const entry = this.sources.get(videoId)
     const expiryTime = entry?.source.expiryDate instanceof Date
       ? entry.source.expiryDate.getTime()
@@ -184,9 +185,7 @@ export class YtDlpPlaybackSourceCache {
       return null
     }
 
-    if (requireSubtitles && !entry.source.subtitlesIncluded) return null
-
-    return expiryTime - this.expiryMarginMs
+    return entry
   }
 
   /**
@@ -209,9 +208,9 @@ export class YtDlpPlaybackSourceCache {
   }
 
   /**
+   * Also keeps extractions that started before from being cached, see {@link generation}
    * @returns {boolean} whether any sources were removed
    */
-  /** Also keeps extractions that started before from being cached, see {@link generation} */
   clear() {
     const changed = this.sources.size > 0
     this.sources.clear()
