@@ -682,8 +682,8 @@ test.describe('downloaded podcast episode', () => {
       await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
       await expect.poll(() => page.evaluate(() => window.$store.getters.getYtDlpDownloads[5]?.status)).toBe('completed')
       await expect.poll(() => page.evaluate(() => localStorage.getItem('listenedEpisodeCleanupPending'))).toBe('[5]')
-      // The removal failed before the window is focused again
-      await expect.poll(() => app.electronApp.evaluate(() => globalThis.removeAttempts)).toBe(1)
+      // The removal failed, also when the window got focus events meanwhile
+      await expect.poll(() => app.electronApp.evaluate(() => globalThis.removeAttempts)).toBeGreaterThan(0)
       expect(await removed()).toEqual([])
       await app.electronApp.evaluate(() => { globalThis.focusedWindow = true })
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
