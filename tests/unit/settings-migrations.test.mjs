@@ -724,7 +724,7 @@ const lockedSettingUpdateEnd = settingsSource.indexOf('/**\n * Applies `update` 
  * @param {Record<string, unknown>} stored
  * @param {Record<string, number>} [startupEditTimes] edit times saved earlier in startup
  */
-async function saveSplitOutSettings(stored, startupEditTimes) {
+async function saveSplitOutSettings(stored, startupEditTimes, failingWrites = []) {
   const userSettings = Object.entries(stored).map(([_id, value]) => ({ _id, value }))
   // Earlier startup steps save edit times after reading the settings.
   if (startupEditTimes) stored.syncServerSettingUpdatedAt = startupEditTimes
@@ -741,11 +741,14 @@ async function saveSplitOutSettings(stored, startupEditTimes) {
     commit: (mutation, value) => { commits[mutation] = value },
     DBSettingHandlers: {
       findValue: async key => stored[key],
-      upsert: async (key, value) => { stored[key] = value },
+      upsert: async (key, value) => {
+        if (failingWrites.includes(key)) throw new Error(`Failed to save ${key}`)
+        stored[key] = value
+      },
     },
     isSettingSyncable: () => true,
     CUSTOM_THEMES_SYNC_KEY: 'customThemes',
-    console,
+    console: { error() {} },
   })
   // Objects from the script's context have another realm's prototype.
   return JSON.parse(JSON.stringify({ stored, commits }))
@@ -805,6 +808,27 @@ test('startup saves settings split out of one that is still a setting once, with
       setPlaylistThumbnailSize: 3,
     },
   })
+
+  // A failed save of either the value or its edit time leaves both unsaved,
+  // so the next start saves them.
+  for (const failing of ['syncServerSettingUpdatedAt', 'autoLoadComments']) {
+    const stored = {
+      ...withoutComments,
+      generalAutoLoadMorePaginatedItemsEnabled: false,
+      syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20 },
+    }
+    assert.deepEqual((await saveSplitOutSettings(stored, undefined, [failing])).stored, {
+      ...withoutComments,
+      generalAutoLoadMorePaginatedItemsEnabled: false,
+      syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20 },
+    }, `failed ${failing}`)
+    assert.deepEqual((await saveSplitOutSettings(stored)).stored, {
+      ...splitOut,
+      generalAutoLoadMorePaginatedItemsEnabled: false,
+      autoLoadComments: false,
+      syncServerSettingUpdatedAt: { generalAutoLoadMorePaginatedItemsEnabled: 20, autoLoadComments: 20 },
+    }, `retried after ${failing}`)
+  }
 
   // A saved choice is never replaced.
   assert.deepEqual(await saveSplitOutSettings({
@@ -1059,7 +1083,8 @@ const FORMER_DEFAULT_QUICK_SETTINGS = ['baseTheme', 'mainColor', 'uiScale', 'thu
  * Saved, imported or synced settings from older versions, and the settings the
  * app shows for them afterwards. Synced entries get edit time 10, except the
  * current settings that they also hold, which get 20 unless `times` says
- * otherwise. Settings that stay on each device don't sync.
+ * otherwise. Settings that stay on each device don't sync. Saved former
+ * settings have sync edit time 10, which the settings derived from them keep.
  * @type {Array<[Record<string, unknown>, Record<string, unknown>, { sync?: false, times?: Record<string, number> }?]>}
  */
 const LEGACY_SETTING_CASES = [
@@ -1110,8 +1135,7 @@ const LEGACY_SETTING_CASES = [
   [{ moveDownloadsToQuickSettings: false }, { moveDownloadsToAppHeader: true }],
   [{ hideAiVideoSummaries: false }, { aiVideoSummaryMode: 'collapsed' }],
   [{ quickSettings: ['hideComments', 'compactMobileMiniPlayer'] }, { quickSettings: ['hideComments', 'phoneMiniPlayerControls'] }],
-  // Synced lists only change their IDs.
-  [{ quickSettings: FORMER_DEFAULT_QUICK_SETTINGS }, { quickSettings: DEFAULT_QUICK_SETTINGS }, { sync: false }],
+  [{ quickSettings: FORMER_DEFAULT_QUICK_SETTINGS }, { quickSettings: DEFAULT_QUICK_SETTINGS }],
   [{ syncServerSettingsExcluded: ['limitTitlesToTwoLines'] }, { syncServerSettingsExcluded: ['titleLineLimit'] }],
 
   // A saved replacement wins over the former setting.
@@ -1169,12 +1193,20 @@ for (const [legacy, expected, { sync = true, times = {} } = {}] of LEGACY_SETTIN
     // Saved settings migrate before the settings load, and startup saves the
     // settings split out of others once they loaded.
     const settings = memoryDatastore('settings')
-    await settings.insertAsync(Object.entries(legacy).map(([_id, value]) => ({ _id, value })))
+    await settings.insertAsync([
+      ...Object.entries(legacy).map(([_id, value]) => ({ _id, value })),
+      ...removed.length > 0 ? [{ _id: 'syncServerSettingUpdatedAt', value: Object.fromEntries(removed.map(key => [key, 10])) }] : [],
+    ])
     await migrateStoredSettings(settings)
     const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
-    for (const { setting, value } of splitOutSettingValues(new Map(Object.entries(stored)))) stored[setting] = value
+    const splitOut = splitOutSettingValues(new Map(Object.entries(stored)))
+    for (const { setting, value } of splitOut) stored[setting] = value
     assert.deepEqual(shownSettings(stored, keys), expected, 'saved')
     for (const key of removed) assert.equal(Object.hasOwn(stored, key), false, `saved ${key}`)
+    // Startup saves the edit times of settings split out of others, see its own test.
+    for (const key of keys.filter(key => !Object.hasOwn(legacy, key) && !splitOut.some(({ setting }) => setting === key))) {
+      assert.equal(stored.syncServerSettingUpdatedAt?.[key], 10, `saved ${key} keeps the edit time of the setting it replaced`)
+    }
 
     const syncedKeys = keys.filter(key => !DEVICE_LOCAL_SETTING_KEYS.has(key) && !NON_TRANSFERABLE_SETTINGS.has(key))
     if (sync && syncedKeys.length > 0) {

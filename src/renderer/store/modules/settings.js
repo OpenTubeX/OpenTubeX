@@ -1984,11 +1984,14 @@ const customActions = {
       // of counting as a new edit, so a newer choice from another device wins.
       const savedEditTimes = settingsById.get('syncServerSettingUpdatedAt')?.value
       for (const { setting, value, from } of splitOutSettingValues(new Map(userSettings.map(({ _id, value }) => [_id, value])))) {
-        commit(defaultMutationId(setting), value)
-        await DBSettingHandlers.upsert(setting, value)
         const editedAt = Math.max(...from.map(id => savedEditTimes?.[id]).filter(time => typeof time === 'number'))
-        if (Number.isFinite(editedAt)) {
-          await updateSettingSyncTimestamp(commit, setting, () => editedAt)
+        const save = () => DBSettingHandlers.upsert(setting, value)
+        commit(defaultMutationId(setting), value)
+        try {
+          // A failed save of the value or its edit time saves neither, so the next start retries.
+          await (Number.isFinite(editedAt) ? saveSettingEdit(commit, setting, save, editedAt) : save())
+        } catch (error) {
+          console.error(`Failed to save ${setting}`, error)
         }
       }
 

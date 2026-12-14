@@ -490,7 +490,11 @@ export function migrateLegacySyncedSettings(remote) {
     const current = remote[rule.to]
     if (convertsInPlace(rule)) {
       const value = rule.convert(legacy, current.value)
-      if (value !== undefined && value !== DEFAULT_VALUE) migrated[rule.to] = { ...current, value }
+      if (value === DEFAULT_VALUE) {
+        migrated[rule.to] = { ...current, value: structuredClone(SETTING_DEFAULTS[rule.to]) }
+      } else if (value !== undefined) {
+        migrated[rule.to] = { ...current, value }
+      }
       continue
     }
     // Several former settings can merge into one, which keeps the latest edit.
@@ -503,7 +507,11 @@ export function migrateLegacySyncedSettings(remote) {
       continue
     }
     const value = rule.convert(legacy, current?.value)
-    if (value !== undefined && value !== DEFAULT_VALUE) migrated[rule.to] = { key: rule.to, value, updatedAt }
+    if (value === DEFAULT_VALUE) {
+      migrated[rule.to] = { key: rule.to, value: structuredClone(SETTING_DEFAULTS[rule.to]), updatedAt }
+    } else if (value !== undefined) {
+      migrated[rule.to] = { key: rule.to, value, updatedAt }
+    }
   }
   return migrated
 }
@@ -599,12 +607,16 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
         carried[to] = Math.max(carried[to] ?? -Infinity, updatedAt[from])
       }
     }
-    // A former setting that decides over its replacement in sync, edited after
-    // the replacement, keeps its newer edit time for the value it decided.
     for (const rule of decided) {
-      if (!(rule.override || rule.byEditTime) || convertsInPlace(rule)) continue
+      if (convertsInPlace(rule)) continue
       const editedAt = Math.max(...rule.from.filter(key => Object.hasOwn(updatedAt, key)).map(key => updatedAt[key]))
-      if (editedAt > (updatedAt[rule.to] ?? -Infinity)) carried[rule.to] = editedAt
+      if (!Number.isFinite(editedAt)) continue
+      // A former setting that decides over its replacement in sync, edited
+      // after the replacement, keeps its newer edit time for the value it decided.
+      const decidesByEditTime = rule.override || rule.byEditTime
+      if (decidesByEditTime ? editedAt > (updatedAt[rule.to] ?? -Infinity) : !Object.hasOwn(updatedAt, rule.to)) {
+        carried[rule.to] = Math.max(carried[rule.to] ?? -Infinity, editedAt)
+      }
     }
     // Profiles' own settings keep their edit times under <profile settings ID>/<setting ID>.
     for (const [name, editedAt] of Object.entries(updatedAt)) {
