@@ -917,8 +917,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           store,
           baseline(collection),
           // Takeout only supplies video IDs. Encrypted sync can carry unknown
-          // uploaders; the legacy server requires real channel metadata.
-          { allowDataLoss, deletions: mergeDeletions, allowMissingUploader: encrypted, onRetryBaseline }
+          // uploaders; the legacy server requires real channel metadata. Like
+          // the history, media from other sites only syncs with encryption.
+          { allowDataLoss, deletions: mergeDeletions, allowMissingUploader: encrypted, allowExternalMedia: encrypted, onRetryBaseline }
         )
         result.playlists = Object.keys(next.playlists).length
         break

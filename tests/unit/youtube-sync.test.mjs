@@ -10,7 +10,8 @@ import {
   resolveYouTubeSetVideoIds,
   restoreAfterRefusedEdit,
   unlinkYouTubePlaylist,
-  youTubeHistoryRecords
+  youTubeHistoryRecords,
+  youTubePlaylistChange
 } from '../../src/renderer/helpers/youtube-sync-merge.js'
 
 const channel = id => ({ id, name: `Channel ${id}`, thumbnail: null })
@@ -199,4 +200,22 @@ test('a playlist kept after the YouTube sync ends keeps its videos without their
   // Only the account can open Watch later and Liked videos.
   assert.equal(unlinkYouTubePlaylist(synced('WL')).sourcePlaylistId, undefined)
   assert.equal(unlinkYouTubePlaylist(synced('LL')).sourcePlaylistId, undefined)
+})
+
+test('synced playlists keep the media from other sites saved here, and YouTube gets none of it', () => {
+  const episode = id => ({ type: 'video', videoId: `https://podcast.example.test/${id}.mp3`, title: id, playlistItemId: `item-${id}`, timeAdded: 1000 })
+  const saved = [episode('first'), savedVideo('a', 'SET1'), episode('afterA'), savedVideo('removed', 'SET2'), episode('afterRemoved'), savedVideo('b', 'SET3')]
+  const merged = mergeYouTubePlaylistVideos(saved, [remoteVideo('b', 'SET3'), remoteVideo('a', 'SET1')], { now: 5000, newestFirst: false, createId: () => 'new' })
+  // Each stays after the entry it followed, or the one before that when YouTube removed it.
+  assert.deepEqual(merged.map(video => video.playlistItemId), ['item-first', 'item-b', 'item-a', 'item-afterA', 'item-afterRemoved'])
+  // YouTube doesn't count them when a read could stop early.
+  assert.deepEqual(completeYouTubePlaylistVideos([remoteVideo('a', 'SET1')], [savedVideo('a', 'SET1'), episode('x'), savedVideo('b', 'SET3')], 2)?.map(video => video.setVideoId), ['SET1', 'SET3'])
+
+  const playlist = { _id: 'local', playlistName: 'Mixed', youTube: { playlistId: 'PL1', accountKey: 'key' }, videos: saved }
+  assert.equal(youTubePlaylistChange({ type: 'add', localId: 'local', videoIds: [episode('new').videoId] }), null)
+  assert.deepEqual(youTubePlaylistChange({ type: 'add', localId: 'local', videoIds: ['abcdefghijk', episode('new').videoId] })?.videoIds, ['abcdefghijk'])
+  assert.equal(youTubePlaylistChange({ type: 'remove', playlist, videos: [episode('first')] }), null)
+  const reorder = youTubePlaylistChange({ type: 'reorder', playlist, previous: saved })
+  assert.deepEqual(reorder.playlist.videos.map(video => video.videoId), ['a', 'removed', 'b'])
+  assert.deepEqual(reorder.previous.map(video => video.videoId), ['a', 'removed', 'b'])
 })

@@ -65,7 +65,7 @@ import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
 
 import store from '../../store/index'
 import FtRetryImage from '../FtRetryImage.vue'
-import { getVideoThumbnailUrl } from '../../helpers/utils'
+import { getSavedVideoThumbnailUrl } from '../../helpers/utils'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
@@ -188,7 +188,7 @@ const thumbnail = computed(() => {
   if (store.getters.getThumbnailPreference === 'hidden') return thumbnailPlaceholder
   if (props.playlist.customThumbnail) return props.playlist.customThumbnail
   return props.playlist.videos.length > 0
-    ? getVideoThumbnailUrl(props.playlist.videos[0].videoId, backendPreference.value, currentInvidiousInstanceUrl.value)
+    ? getSavedVideoThumbnailUrl(props.playlist.videos[0], backendPreference.value, currentInvidiousInstanceUrl.value) ?? thumbnailPlaceholder
     : thumbnailPlaceholder
 })
 

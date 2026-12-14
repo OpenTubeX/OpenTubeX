@@ -43,6 +43,7 @@ import { deepCopy } from './utils'
 import { replaceCustomThemes } from './customTheme'
 import { repairSystemThemeSettings } from './customThemeSync'
 import { generateRandomUniqueId, isPlaylistSortOrder } from './playlists'
+import { isExternalMediaHistoryId, isValidExternalMediaId } from './externalMediaHistory.js'
 import { normalizePlaylistThumbnail } from './playlist-thumbnails'
 import {
   getMergedProfileBackground,
@@ -784,14 +785,33 @@ function channelToLocal(channel) {
 }
 
 function videoToRemote(video, options) {
+  // Like the history, media from other sites only syncs with encryption, as
+  // servers without it share playlists with apps that only know YouTube videos.
+  // The entries stay here.
+  if (isExternalMediaHistoryId(video.videoId) && (!options?.allowExternalMedia || !isValidExternalMediaId(video.videoId))) return null
   return syncVideoToRemote(video, options)
 }
 
+/**
+ * The thumbnail of media from another site in a synced playlist entry. Sync
+ * fills a missing one with a YouTube address built from the ID, like for the history.
+ * @param {{ id: string, thumbnail_url?: unknown }} video
+ */
+function externalMediaThumbnail(video) {
+  const thumbnail = video.thumbnail_url
+  return isExternalMediaHistoryId(video.id) && typeof thumbnail === 'string' && /^https?:\/\//.test(thumbnail) &&
+    thumbnail !== `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`
+    ? thumbnail
+    : null
+}
+
 function videoToLocal(video, timeAdded = Date.now()) {
+  const thumbnail = externalMediaThumbnail(video)
   return {
     videoId: video.id,
     title: video.title,
     ...uploaderToLocal(video.uploader),
+    ...(thumbnail ? { thumbnail } : {}),
     lengthSeconds: video.duration,
     published: video.upload_date,
     timeAdded,
@@ -1200,7 +1220,8 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     }
 
     const localVideos = local?.videos ?? []
-    const remoteVideosById = mapBy(remote.videos, video => video.id)
+    // Media from other sites must be a plain web address, which the media page opens.
+    const remoteVideosById = mapBy(remote.videos.filter(video => !isExternalMediaHistoryId(video.id) || isValidExternalMediaId(video.id)), video => video.id)
     const localVideosById = mapBy(
       localVideos.filter(video => videoToRemote(video, options) !== null || remoteVideosById.has(video.videoId)),
       video => video.videoId
@@ -1274,6 +1295,8 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         if (payload.title !== enriched.title) result.title = enriched.title
         if (payload.uploader.name !== enriched.uploader.name) result.author = enriched.uploader.name
         if (payload.upload_date !== enriched.upload_date) result.published = enriched.upload_date
+        const thumbnail = video.thumbnail ? null : externalMediaThumbnail(remoteVideo)
+        if (thumbnail) result.thumbnail = thumbnail
         if ((!Number.isFinite(video.lengthSeconds) || video.lengthSeconds <= 0) && payload.duration !== enriched.duration) {
           result.lengthSeconds = enriched.duration
           result.isLive = false

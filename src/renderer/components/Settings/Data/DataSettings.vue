@@ -289,7 +289,7 @@ import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import { BACKUP_SECTIONS, PROFILE_DATA_SECTIONS } from '../../../helpers/unifiedBackup'
 import { runBackgroundJob } from '../../../helpers/background-jobs'
-import { isExternalMediaHistoryId } from '../../../helpers/externalMediaHistory'
+import { isExternalMediaHistoryId, normalizeImportedPlaylistVideos } from '../../../helpers/externalMediaHistory'
 import { compactAllDatastores, DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBSearchHistoryHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../../datastores/handlers/index'
 import { forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries, nameImportedPlaylists } from '../../../helpers/youtube-takeout-zip'
 import { dataScopeLoading } from '../../../helpers/sync-data-scope'
@@ -2140,11 +2140,8 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
         warn(`${t('Settings.Data Settings.Unknown data key')}: ${key}`)
       } else if (key === 'videos') {
         const videoArray = []
-        playlistData.videos.forEach((video) => {
-          if (!isRecord(video)) {
-            return
-          }
-
+        // Media from other sites must be a plain web address, which the media page opens.
+        normalizeImportedPlaylistVideos(playlistData.videos.filter(isRecord)).forEach((video) => {
           const videoPropertyKeys = Object.keys(video)
           const videoObjectHasAllRequiredKeys = requiredVideoKeys.every((k) => videoPropertyKeys.includes(k))
 

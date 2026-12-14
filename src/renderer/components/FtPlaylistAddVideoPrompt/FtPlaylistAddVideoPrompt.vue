@@ -196,7 +196,7 @@ import {
   debounce,
   showToast,
   getIconForSortPreference,
-  getVideoThumbnailUrl
+  getSavedVideoThumbnailUrl
 } from '../../helpers/utils'
 
 // Startup reads the playlists after the first paint, so the list may still be empty.
@@ -296,7 +296,7 @@ const previewVideos = computed(() => {
   return videos.slice(0, maxPreviewVideos.value).map((video) => ({
     title: video.title,
     author: video.author,
-    thumbnail: getVideoThumbnailUrl(video.videoId, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference.value),
+    thumbnail: getSavedVideoThumbnailUrl(video, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference.value),
   }))
 })
 
@@ -595,7 +595,7 @@ async function addVideosToPlaylists(playlistIds, videos, allowDuplicates) {
       }, addedPlaylistIds.size),
       // Show the thumbnail when a single video was added
       image: videos.length === 1
-        ? getVideoThumbnailUrl(videos[0].videoId, store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
+        ? getSavedVideoThumbnailUrl(videos[0], store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
         : null,
       icon: ['fac', 'playlist-check'],
     })

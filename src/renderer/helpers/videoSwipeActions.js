@@ -36,11 +36,17 @@ export function queueSwipeAction(actionId, videos, queue, { t, commit, add }) {
   }
 }
 
-export function findSwipeDownload(downloads, videoId) {
+/**
+ * @param {Record<string, object>} downloads
+ * @param {string} videoId
+ * @param {string} [externalUrl] the address of media from another site, whose downloads have no video ID
+ */
+export function findSwipeDownload(downloads, videoId, externalUrl) {
   // A playlist download owns multiple files; a feed gesture must never delete
   // the entire playlist because one of its videos happens to match.
   return Object.values(downloads)
     .filter(download => download.videoId === videoId && !download.playlistId &&
+      (externalUrl === undefined || download.retryPayload?.externalUrl === externalUrl) &&
       (ACTIVE_DOWNLOAD_STATUSES.has(download.status) ||
         (download.status === 'completed' && download.destination && download.availability !== 'missing')))
     .sort((a, b) => Number(ACTIVE_DOWNLOAD_STATUSES.has(b.status)) - Number(ACTIVE_DOWNLOAD_STATUSES.has(a.status)) || b.id - a.id)[0]

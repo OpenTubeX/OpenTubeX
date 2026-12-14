@@ -2,7 +2,7 @@ import { onScopeDispose, ref, watch } from 'vue'
 
 import store from '../store/index'
 import i18n from '../i18n/index'
-import { getVideoThumbnailUrl, showToast } from '../helpers/utils'
+import { getSavedVideoThumbnailUrl, showToast } from '../helpers/utils'
 import { isHistoryEntryWatched } from '../helpers/history'
 import { flushBeforeDataScopeSwitch, holdDataScope } from '../helpers/dataScopeActions'
 import { applyEntryOrder, droppedIndex } from '../../orderedItems'
@@ -23,10 +23,14 @@ function showRemovalFailedToast() {
   })
 }
 
-/** @param {string} videoId */
-function videoThumbnail(videoId) {
+/**
+ * @param {string} videoId
+ * @param {string} [playlistId] whose entry of media from another site keeps its thumbnail
+ */
+function videoThumbnail(videoId, playlistId) {
   const { getters } = store
-  return getVideoThumbnailUrl(videoId, getters.getBackendPreference, getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference)
+  const video = (playlistId && getters.getPlaylist(playlistId)?.videos.find(entry => entry.videoId === videoId)) || { videoId }
+  return getSavedVideoThumbnailUrl(video, getters.getBackendPreference, getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference)
 }
 
 /**
@@ -286,6 +290,8 @@ export function usePlaylistItemEditing({
    */
   async function removeVideo(videoId, playlistItemId) {
     try {
+      // Read before the entry is gone
+      const image = videoThumbnail(videoId, playlistId())
       const removed = await store.dispatch('removeVideo', { _id: playlistId(), videoId, playlistItemId })
       if (!removed) {
         showRemovalFailedToast()
@@ -293,7 +299,7 @@ export function usePlaylistItemEditing({
       }
       showToast({
         message: t('User Playlists.SinglePlaylistView.Toast.Video has been removed'),
-        image: videoThumbnail(videoId),
+        image,
         icon: ['fas', 'trash'],
       })
     } catch (error) {
@@ -354,7 +360,7 @@ export function usePlaylistItemEditing({
             undoToastAbortController = null
           },
           abortSignal: undoToastAbortController.signal,
-          image: videoThumbnail(videoId),
+          image: videoThumbnail(videoId, pendingRemovalPlaylistId),
           icon: ['fas', 'trash'],
         })
       }

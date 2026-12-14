@@ -13,6 +13,7 @@ import {
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
 import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 const playlistSource = readFileSync(new URL('../../src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue', import.meta.url), 'utf8')
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
@@ -64,6 +65,8 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     locale: ref('en-US'),
     SORT_BY_VALUES,
     isPlaylistSortOrder,
+    isExternalMediaHistoryId,
+    savedVideoRoute,
     isDurationSortOrder,
     getSortedRemotePlaylistItems,
     fillMissingPlaylistVideoDurations,

@@ -4268,6 +4268,56 @@ ${EPISODES.map((url, index) => `<item><title>Episode ${index + 1}</title><link>$
   })
 })
 
+test.describe('with a playlist of podcast episodes', () => {
+  const EPISODES = ['https://media.example.test/episode-1', 'https://media.example.test/episode-2']
+  const entry = (videoId, playlistItemId, title) => ({ videoId, title, author: 'Example podcast', authorId: '', lengthSeconds: 30, published: 1, timeAdded: 1, playlistItemId, type: 'video' })
+  test.use({
+    seed: {
+      playlists: [{
+        _id: 'listen-later',
+        playlistName: 'Listen later',
+        protected: false,
+        removeWatchedVideos: true,
+        videos: [
+          { ...entry('jNQXAC9IVRw', 'item-video', 'Me at the zoo'), author: 'jawed', authorId: 'UC4QobU6STFB0P71PMvOGN5A', lengthSeconds: 19 },
+          entry(EPISODES[0], 'item-1', 'Episode 1'),
+          entry(EPISODES[1], 'item-2', 'Episode 2'),
+        ],
+      }],
+    }
+  })
+
+  test('a playlist continues from YouTube videos through its episodes and removes them once watched', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await mockPlayableWatchPage(app, page)
+    await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
+    const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw?playlistId=listen-later&playlistType=user&playlistItemId=item-video', makeActive: false }))
+    await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+    const video = await waitForPlayback(page)
+    const currentRoute = () => page.evaluate(() => {
+      const { path, query } = window.$router.currentRoute.value
+      return { path, ...query }
+    })
+    const playsToTheEnd = async () => {
+      await expect.poll(() => video.evaluate(element => element.paused === false && element.readyState > 0).catch(() => false)).toBe(true)
+      await video.evaluate(element => { element.currentTime = element.duration - 0.1 })
+    }
+    const entries = () => page.evaluate(() => window.$store.getters.getPlaylist('listen-later').videos.map(video => video.playlistItemId))
+
+    // The watch page continues with the next entry on the media page, which starts it.
+    await playsToTheEnd()
+    await expect.poll(currentRoute).toEqual({ path: '/external-media', url: EPISODES[0], playlistId: 'listen-later', playlistType: 'user', playlistItemId: 'item-1' })
+    await playsToTheEnd()
+    await expect.poll(currentRoute).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'listen-later', playlistType: 'user', playlistItemId: 'item-2' })
+    // Like the watch page, the media page removes watched entries.
+    await expect.poll(entries).toEqual(['item-2'])
+    await playsToTheEnd()
+    await expect.poll(entries).toEqual([])
+    // The last entry ends the playlist.
+    expect((await currentRoute()).url).toBe(EPISODES[1])
+  })
+})
+
 /**
  * Twitch chat's message box shows emotes as images, which keep their names as text.
  * @param {import('@playwright/test').Locator} composer

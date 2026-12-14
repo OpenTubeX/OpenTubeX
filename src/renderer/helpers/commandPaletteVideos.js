@@ -326,7 +326,8 @@ export function hasDownloadSearchChanged(previous, next) {
 }
 
 function videoRoute(video, query = {}) {
-  if (isExternalMediaHistoryId(video.videoId)) return { path: '/external-media', query: { url: video.videoId } }
+  // Playlist entries of media from other sites continue with their playlist there too
+  if (isExternalMediaHistoryId(video.videoId)) return { path: '/external-media', query: { url: video.videoId, ...query } }
   return {
     path: `/watch/${encodeURIComponent(video.videoId)}`,
     query: {

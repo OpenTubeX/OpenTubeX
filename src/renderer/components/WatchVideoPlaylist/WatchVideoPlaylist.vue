@@ -329,6 +329,8 @@ import { invidiousGetPlaylistInfo } from '../../helpers/api/invidious'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
 import { navigationDownloadId } from '../../helpers/downloadPlayback'
 import { isHistoryEntryWatched } from '../../helpers/history'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
+import { requestQueuedPlayback } from '../../helpers/queuedPlayback'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
@@ -693,8 +695,11 @@ const previewVideoThumbnail = computed(() => {
   const index = playlistArrayIndex(previewVideoIndex.value - 1)
 
   if (index >= 0 && index < playlistItems.value.length) {
-    const videoId = playlistItems.value[index].videoId
+    const item = playlistItems.value[index]
+    const videoId = item.videoId
 
+    // Media from other sites keeps the thumbnail saved with it.
+    if (isExternalMediaHistoryId(videoId)) return item.thumbnail || null
     if (videoId) {
       const baseUrl = backendPreference.value === 'invidious'
         ? currentInvidiousInstanceUrl.value
@@ -1042,7 +1047,16 @@ function playNextVideo({ autoplay = false } = {}) {
 
   const routerPushPayload = playlistItemRoute(targetPlaylistItem)
   const staysOnRoute = staysOnCurrentRoute(routerPushPayload)
-  const navigate = () => staysOnRoute ? emit('restart-current-video', autoplay) : router.push(routerPushPayload)
+  const navigate = () => {
+    if (staysOnRoute) {
+      emit('restart-current-video', autoplay)
+      return
+    }
+    // Like queued media, the media page of an entry from another site starts it,
+    // where the watch page starts the next video itself.
+    if (autoplay && routerPushPayload.path === '/external-media') requestQueuedPlayback(tabId, router.resolve(routerPushPayload).fullPath)
+    router.push(routerPushPayload)
+  }
 
   if (shuffleEnabled.value) {
     let doShufflePlaylistItems = false
@@ -1079,6 +1093,13 @@ function playNextVideo({ autoplay = false } = {}) {
 
 /** @param {{ videoId: string, playlistItemId?: string }} item */
 function playlistItemRoute(item) {
+  // Media from other sites plays on its media page, which continues the playlist.
+  if (isExternalMediaHistoryId(item.videoId)) {
+    return {
+      ...savedVideoRoute(item.videoId, { playlistId: props.playlistId, playlistType: props.playlistType, playlistItemId: item.playlistItemId }),
+      ...(item.title ? { state: { tabTitle: item.title } } : {})
+    }
+  }
   const downloadId = navigationDownloadId(store.getters, item.videoId, props.downloadId)
   return {
     path: `/watch/${item.videoId}`,

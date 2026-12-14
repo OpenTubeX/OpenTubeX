@@ -2093,7 +2093,7 @@ import { createLocalCaption, LOCAL_CAPTION_FILE_TYPES, normalizeLocalCaptionText
 import {
   addKeyboardShortcutToActionTitle,
   formatDurationAsTimestamp,
-  getVideoThumbnailUrl,
+  getSavedVideoThumbnailUrl,
   pickFileWithPicker,
   showToast,
   writeFileWithPicker,
@@ -2847,15 +2847,19 @@ watch(() => props.autoplayCountdown?.endsAt, (endsAt) => {
   autoplayCountdownTimer = setInterval(tick, 250)
 }, { immediate: true })
 onBeforeUnmount(() => clearInterval(autoplayCountdownTimer))
-const autoplayThumbnail = computed(() => getRecommendationThumbnail(autoplayNextVideo.value?.videoId))
+const autoplayThumbnail = computed(() => getRecommendationThumbnail(autoplayNextVideo.value?.videoId, autoplayNextVideo.value))
 
-function getRecommendationThumbnail(videoId) {
+/**
+ * @param {string | undefined} videoId
+ * @param {{ thumbnail?: string } | null} [video] a playlist entry of media from another site keeps its thumbnail
+ */
+function getRecommendationThumbnail(videoId, video = null) {
   if (!videoId) {
     return thumbnailPlaceholder
   }
 
-  return getVideoThumbnailUrl(
-    videoId,
+  return getSavedVideoThumbnailUrl(
+    { videoId, thumbnail: video?.thumbnail },
     store.getters.getBackendPreference,
     store.getters.getCurrentInvidiousInstanceUrl,
     store.getters.getThumbnailPreference

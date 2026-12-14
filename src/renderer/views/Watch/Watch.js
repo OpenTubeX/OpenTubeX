@@ -199,6 +199,7 @@ import { getLoadedIconData } from '../../icons/registerMappedIcons'
 import { resolveIconifyId } from '../../icons/resolveIconifyId'
 import { holdForPlaybackStartup, waitForBackgroundPlaybackTurn } from '../../helpers/playbackStartup'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
 
 /**
  * @typedef {{
@@ -1586,7 +1587,9 @@ export default defineComponent({
       const currentEntry = playingItem == null
         ? playlist.isRoutedEntry(nextVideo)
         : playlist.isSameEntry(nextVideo, playingItem)
-      return currentEntry ? null : nextVideo
+      if (currentEntry) return null
+      // Media from other sites opens its own page, which the prompt checks for.
+      return isExternalMediaHistoryId(nextVideo.videoId) ? { ...nextVideo, route: savedVideoRoute(nextVideo.videoId) } : nextVideo
     },
     canSkipToPreviousVideo: function () {
       // see `handleSkipToPrev`
@@ -4049,8 +4052,9 @@ export default defineComponent({
         const nextVideo = this.watchingPlaylist ? this.$refs.watchVideoPlaylist?.nextVideo : this.nextRecommendedVideo
         nextVideoId = nextVideo?.videoId
       }
-      // Recommendations that arrive later can still provide the next video
-      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId) return
+      // Recommendations that arrive later can still provide the next video. Playlist
+      // entries of media from other sites play on their own page.
+      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId || isExternalMediaHistoryId(nextVideoId)) return
       this.nextVideoStreamsPreloaded = true
       // It only plays after the countdown, so its connection would close before then
       prefetchLocalVideoStreams(nextVideoId, { warmConnection: false })
@@ -6855,7 +6859,8 @@ export default defineComponent({
       if (nextVideoInterval > 0) {
         const autoplayVideo = { ...nextVideo }
 
-        if (this.$store.getters.getAvoidTranslation === 'entire_app') {
+        // Media from other sites has no YouTube title
+        if (this.$store.getters.getAvoidTranslation === 'entire_app' && !isExternalMediaHistoryId(nextVideo.videoId)) {
           const cachedTitle = getCachedPreferredVideoTitle(nextVideo.videoId, nextVideo.title)
           if (cachedTitle !== null) {
             autoplayVideo.title = cachedTitle

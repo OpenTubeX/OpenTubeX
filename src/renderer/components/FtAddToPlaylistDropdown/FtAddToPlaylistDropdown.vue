@@ -99,7 +99,7 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
 import { filterPlaylistsBySearch } from '../../helpers/localSearch'
-import { getVideoThumbnailUrl, showToast } from '../../helpers/utils'
+import { getSavedVideoThumbnailUrl, showToast } from '../../helpers/utils'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
@@ -202,8 +202,8 @@ const playlists = computed(() => {
 })
 
 const videoThumbnail = computed(() => {
-  return getVideoThumbnailUrl(
-    props.videoData.videoId,
+  return getSavedVideoThumbnailUrl(
+    props.videoData,
     store.getters.getBackendPreference,
     store.getters.getCurrentInvidiousInstanceUrl,
     store.getters.getThumbnailPreference
@@ -231,7 +231,7 @@ function playlistThumbnail(playlist) {
     return thumbnailPlaceholder
   }
 
-  return getVideoThumbnailUrl(playlist.videos[0].videoId, store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl)
+  return getSavedVideoThumbnailUrl(playlist.videos[0], store.getters.getBackendPreference, store.getters.getCurrentInvidiousInstanceUrl) ?? thumbnailPlaceholder
 }
 
 /**

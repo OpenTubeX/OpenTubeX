@@ -3,6 +3,7 @@ import { reactive } from 'vue'
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { usesInvidiousApi } from '../../apiBackends'
+import { isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { getPlaylistSnapshot } from './api/playlist-snapshot'
 import { createLocalPlaylistAvailabilityChecker } from './api/local'
 import { getInvidiousVideoAvailability } from './api/invidious'
@@ -114,7 +115,8 @@ export async function scanPlaylistForUnavailableVideos(playlistId) {
   if (!playlist || unavailableVideoScans.has(playlistId)) return
 
   const { playlistName } = playlist
-  const videos = [...playlist.videos]
+  // YouTube and Invidious only know YouTube videos. Media from other sites stays.
+  const videos = playlist.videos.filter(video => !isExternalMediaHistoryId(video.videoId))
   const controller = new AbortController()
   const { signal } = controller
   const total = new Set(videos.map(video => video.videoId)).size

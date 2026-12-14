@@ -11,6 +11,7 @@ import { createEmptySyncDocument, EncryptedSyncAdapter } from '../../src/rendere
 import { forEachSelectedTakeoutZipEntry, parseTakeoutPlaylistCsv } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 import { isPlaylistSortOrder } from '../../src/renderer/helpers/playlists.js'
 import { historyToRemote as releasedHistoryToRemote, syncPlaylists as syncReleasedPlaylists } from '../helpers/released-sync-playlists.mjs'
+import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const context = vm.createContext({
@@ -22,6 +23,8 @@ const context = vm.createContext({
   mergeSyncIds,
   syncVideoToRemote,
   isPlaylistSortOrder,
+  isExternalMediaHistoryId,
+  isValidExternalMediaId,
   generateRandomUniqueId: randomUUID,
   deepCopy: value => JSON.parse(JSON.stringify(value)),
   normalizePlaylistThumbnail: async value => {
@@ -699,4 +702,38 @@ test('history merges report whether the saved baseline changed', () => {
   assert.equal(mergeHistory({ localHistory: [local], remoteHistory: [remote], previous: ['video'] }).baselineChanged, true, 'legacy ID-only baselines gain watch state')
   assert.equal(mergeHistory({ localHistory: [{ ...local, timeWatched: 6, watchProgress: 20 }], remoteHistory: [remote], previous: first.next }).baselineChanged, true)
   assert.equal(mergeHistory({ localHistory: [], remoteHistory: [], previous: first.next, options: { allowDataLoss: true } }).baselineChanged, true)
+})
+
+test('playlist entries of media from other sites sync only with encryption and stay saved without it', async () => {
+  const youTubeVideo = { videoId: 'abcdefghijk', title: 'Video', author: 'Channel', authorId: 'UCaaaaaaaaaaaaaaaaaaaaaa', lengthSeconds: 60, published: 1, timeAdded: 1, playlistItemId: 'item-video', type: 'video' }
+  const episode = { videoId: 'https://podcast.example.test/episode-1.mp3', title: 'Episode', author: 'Streamer', authorId: 'twitch:examplestreamer', thumbnail: 'https://podcast.example.test/cover.jpg', lengthSeconds: 1800, published: 2, timeAdded: 2, playlistItemId: 'item-episode', type: 'video' }
+  const localVideos = store => Array.from(store.state.playlists.playlists[0].videos, video => structuredClone({ ...video }))
+
+  // Servers without encryption share playlists with apps that only know YouTube videos.
+  const plainAdapter = new EncryptedSyncAdapter(createEmptySyncDocument())
+  const plainOptions = { allowMissingUploader: false, allowExternalMedia: false }
+  const plainDevice = createStore([{ _id: 'mixed', playlistName: 'Mixed', videos: [structuredClone(youTubeVideo), structuredClone(episode)] }])
+  const plainSnapshot = await context.syncPlaylists(plainAdapter, plainDevice, {}, plainOptions)
+  assert.deepEqual((await plainAdapter.getPlaylist('mixed')).videos.map(video => video.id), [youTubeVideo.videoId])
+  await context.syncPlaylists(plainAdapter, plainDevice, plainSnapshot, plainOptions)
+  assert.deepEqual(localVideos(plainDevice), [youTubeVideo, episode])
+
+  const adapter = new EncryptedSyncAdapter(createEmptySyncDocument())
+  const options = { allowMissingUploader: true, allowExternalMedia: true }
+  const firstDevice = createStore([{ _id: 'mixed', playlistName: 'Mixed', videos: [structuredClone(youTubeVideo), structuredClone(episode)] }])
+  const firstSnapshot = await context.syncPlaylists(adapter, firstDevice, {}, options)
+  // Only plain web addresses play on the media page.
+  await adapter.addPlaylistVideos('mixed', [syncVideoToRemote({ videoId: 'https://user:secret@podcast.example.test/episode-2.mp3', title: 'Episode 2' }, options)])
+  const secondDevice = createStore()
+  const secondSnapshot = await context.syncPlaylists(adapter, secondDevice, {}, options)
+  const received = localVideos(secondDevice)
+  assert.deepEqual(received.map(video => video.videoId), [youTubeVideo.videoId, episode.videoId])
+  assert.equal(received[1].thumbnail, episode.thumbnail)
+  assert.equal(received[1].title, episode.title)
+
+  // A removal on one device removes the entry on the other.
+  secondDevice.state.playlists.playlists[0].videos = secondDevice.state.playlists.playlists[0].videos.filter(video => video.videoId !== episode.videoId)
+  await context.syncPlaylists(adapter, secondDevice, secondSnapshot, options)
+  await context.syncPlaylists(adapter, firstDevice, firstSnapshot, options)
+  assert.deepEqual(localVideos(firstDevice), [youTubeVideo])
 })

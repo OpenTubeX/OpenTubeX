@@ -14,6 +14,7 @@ import * as profileSync from '../../src/renderer/helpers/profile-sync.js'
 import { EncryptedSyncAdapter, createEmptySyncDocument } from '../../src/renderer/helpers/sync-server-privacy.js'
 import { isPlaylistSortOrder } from '../../src/renderer/helpers/playlists.js'
 import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
+import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const storeSource = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
@@ -31,7 +32,7 @@ function playlistBaseline(previous = {}) {
 }
 
 const historyChanges = createHistoryChangeTracker()
-const context = vm.createContext({ historyChanges, DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, runBackgroundJob, toRaw, MAIN_PROFILE_ID, deepCopy: structuredClone, generateRandomUniqueId: randomUUID, isPlaylistSortOrder, ...errors, ...bookmarks, ...profileSync })
+const context = vm.createContext({ historyChanges, DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, runBackgroundJob, toRaw, MAIN_PROFILE_ID, deepCopy: structuredClone, generateRandomUniqueId: randomUUID, isPlaylistSortOrder, isExternalMediaHistoryId, isValidExternalMediaId, ...errors, ...bookmarks, ...profileSync })
 vm.runInContext(source
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
   .replace(/^export \{[\s\S]*?\}\n/gm, '')
