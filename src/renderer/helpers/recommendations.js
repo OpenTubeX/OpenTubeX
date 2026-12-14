@@ -418,6 +418,9 @@ function * diversifyRecommendationSteps(scored, { limit = 24, exploration = 0.2,
   const pool = scored.filter(item => !keptIds.has(item.video.videoId))
   const poolLength = pool.length
   const selected = [...kept]
+  // Three cards per channel and page of 24 keep each page varied without
+  // running a longer feed dry once the sources' channels filled the first page.
+  const channelCap = 3 * Math.max(1, Math.ceil(limit / 24))
   const channelCounts = new Map()
   let discoveryCount = 0
   for (const item of kept) {
@@ -451,7 +454,7 @@ function * diversifyRecommendationSteps(scored, { limit = 24, exploration = 0.2,
       if (used[i]) continue
       const item = pool[i]
       const count = channelCounts.get(id(item.video.authorId)) ?? 0
-      if (count >= 3) continue
+      if (count >= channelCap) continue
       const similarity = maxSim[i]
       // Near-duplicate titles compete for a single place, even across channels.
       if (similarity > 0.96 && item.vector.size > 2) continue
