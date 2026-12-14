@@ -2717,6 +2717,25 @@ export class TabManager {
   }
 
   /**
+   * Takes a synced session before its tabs replace this window's, and holds
+   * this window's saves until then. Neither a window that opens meanwhile nor
+   * a pending save of this window's current tabs can then write to it.
+   * @param {unknown} sessionId
+   */
+  claimSyncSession(sessionId) {
+    clearTimeout(this._sessionSaveTimer)
+    this._sessionSaveTimer = null
+    this._lastSessionSaveContent = null
+    this._sessionPersistenceDisabled = true
+    if (typeof sessionId === 'string') this.sessionId = sessionId
+  }
+
+  /** Lets a window that claimed a synced session save again when its replacement did not run. */
+  releaseSyncSessionClaim() {
+    this._sessionPersistenceDisabled = false
+  }
+
+  /**
    * Reconcile this window's live tabs with a synced session.
    * Existing tab objects stay alive so their mounted renderer state is not
    * discarded when another device only adds, removes, or selects a tab.
@@ -2727,14 +2746,7 @@ export class TabManager {
     if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
       return false
     }
-    clearTimeout(this._sessionSaveTimer)
-    this._sessionSaveTimer = null
-    this._lastSessionSaveContent = null
-    // Claim the session before awaiting, so a window that opens meanwhile,
-    // such as a reopened closed window, does not take the same one.
-    if (typeof sessionData.sessionId === 'string') this.sessionId = sessionData.sessionId
-
-    this._sessionPersistenceDisabled = true
+    this.claimSyncSession(sessionData.sessionId)
     try {
       const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
       this._restoreTabGroups(sessionData.groups)

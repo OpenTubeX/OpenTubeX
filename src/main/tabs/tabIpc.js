@@ -76,10 +76,16 @@ export async function setupTabsIPC(options = {}) {
     }
 
     // Claim every session before the first replacement awaits, so a window
-    // that opens meanwhile, such as a reopened closed window, takes none of them.
-    for (const [liveManager, session] of assignments) liveManager.sessionId = session.sessionId
-    for (const [liveManager, session] of assignments) {
-      await liveManager.replaceFromSyncData(session)
+    // that opens meanwhile, such as a reopened closed window, takes none of
+    // them, and no window saves its current tabs to the session it now has.
+    for (const [liveManager, session] of assignments) liveManager.claimSyncSession(session.sessionId)
+    try {
+      for (const [liveManager, session] of assignments) {
+        await liveManager.replaceFromSyncData(session)
+      }
+    } finally {
+      // A failed replacement would otherwise keep holding the later windows' saves
+      for (const liveManager of assignments.keys()) liveManager.releaseSyncSessionClaim()
     }
     const localBounds = new Map(Array.from(assignments, ([liveManager, session]) => (
       [session.sessionId, liveManager._getCurrentBounds()]

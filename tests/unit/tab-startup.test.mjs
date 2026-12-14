@@ -617,11 +617,19 @@ test('clearing a session cancels pending writes instead of resurrecting it', asy
   assert.equal(saves.mock.callCount(), 0)
 })
 
-test('a synced session is claimed before its replacement awaits, so a window opening meanwhile cannot take it too', async t => {
+test('a claimed synced session holds the window\'s pending save of its current tabs', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const manager = createManager(t, 'local')
-  const replaced = manager.replaceFromSyncData({ ...session(1), sessionId: 'remote' })
+  const saves = t.mock.method(tabSession, 'save', async () => {})
+  manager.createTab({ route: '/subscriptions' })
+  // Claimed before the replacement awaits, so a window opening meanwhile cannot take it too
+  manager.claimSyncSession('remote')
   assert.equal(manager.sessionId, 'remote')
-  await replaced
+  t.mock.timers.tick(1000)
+  await Promise.resolve()
+  assert.equal(saves.mock.callCount(), 0)
+  await manager.replaceFromSyncData({ ...session(1), sessionId: 'remote' })
+  assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.url), ['app://bundle/index.html#/history'])
 })
 
 for (const initialization of ['creation', 'restore', 'sync replacement']) {
