@@ -109,6 +109,18 @@ test('reads Atom summaries by their type', () => {
     <content type="application/octet-stream">AAEC</content>
     <summary>Summary of the media</summary>
   </entry>
+  <entry>
+    <id>empty-type</id>
+    <title>Empty type</title>
+    <link href="https://atom.example.test/empty-type"/>
+    <summary type="">Text without a type</summary>
+  </entry>
+  <entry>
+    <id>xml-dtd</id>
+    <title>XML DTD content</title>
+    <link href="https://atom.example.test/xml-dtd"/>
+    <content type="application/xml-dtd">&lt;!ELEMENT note (#PCDATA)&gt;</content>
+  </entry>
 </feed>`, 'https://atom.example.test/feed.atom')
 
   assert.deepEqual(Object.fromEntries(items.map(item => [item.id, item.description])), {
@@ -117,6 +129,8 @@ test('reads Atom summaries by their type', () => {
     xhtml: 'XHTML\ncontent',
     // Atom encodes content of other types with Base64
     binary: 'Summary of the media',
+    'empty-type': 'Text without a type',
+    'xml-dtd': '<!ELEMENT note (#PCDATA)>',
   })
 })
 
