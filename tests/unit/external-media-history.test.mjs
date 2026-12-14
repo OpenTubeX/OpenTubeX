@@ -79,13 +79,19 @@ test('imported playlists keep media from other sites only by a plain web address
     youTubeVideo,
     { videoId: 'https://podcast.example.test/episode.mp3', title: 'Saved form' },
     { videoId: 'https://PODCAST.example.test', title: 'Other form' },
+    { videoId: 'HTTPS://podcast.example.test/upper.mp3', title: 'Upper-case scheme' },
     { videoId: 'https://user:secret@podcast.example.test/private.mp3', title: 'Credentials' },
+    { videoId: 'HTTPS://user:secret@podcast.example.test/private.mp3', title: 'Upper-case credentials' },
     { videoId: 'https://[broken', title: 'Invalid' },
   ]
-  const expected = ['abcdefghijk', 'https://podcast.example.test/episode.mp3', 'https://podcast.example.test/']
+  const expected = ['abcdefghijk', 'https://podcast.example.test/episode.mp3', 'https://podcast.example.test/', 'https://podcast.example.test/upper.mp3']
   assert.deepEqual(normalizeImportedPlaylistVideos(imported).map(video => video.videoId), expected)
   // Backups restore through the same check.
   assert.deepEqual(mergeBackupPlaylist(undefined, { _id: 'backup', playlistName: 'Backup', videos: imported }).videos.map(video => video.videoId), expected)
+  // Playlists synced with YouTube only take YouTube videos, also from backups.
+  const synced = { _id: 'backup', playlistName: 'Synced', videos: [], youTube: { playlistId: 'WL' } }
+  assert.deepEqual(mergeBackupPlaylist(synced, { _id: 'backup', playlistName: 'Backup', videos: imported }).videos.map(video => video.videoId), ['abcdefghijk'])
+  assert.deepEqual(mergeBackupPlaylist(undefined, { ...synced, videos: imported }).videos.map(video => video.videoId), ['abcdefghijk'])
 
   // Live streams play from their channel's address, which every broadcast shares.
   assert.equal(externalMediaPlaylistEntry({ url: 'https://twitch.example.test/channel', title: 'Live', isLive: true }), null)

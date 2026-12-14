@@ -3,7 +3,7 @@ import { PLAYLIST_PREFERENCE_TIMESTAMP_KEYS, stampPlaylistPreferenceEdits } from
 import { Unzip, UnzipInflate, zipSync, strToU8, strFromU8 } from 'fflate'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
 import { isRecord } from '../../sharedUtils.js'
-import { normalizeImportedPlaylistVideos } from './externalMediaHistory.js'
+import { normalizeImportedPlaylistVideos, playlistTakesVideo } from './externalMediaHistory.js'
 
 export const BACKUP_SECTIONS = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats']
 /** The sections a separate profile keeps for itself */
@@ -68,8 +68,10 @@ function withRestoredPreferencesTime(playlist, current) {
 }
 
 export function mergeBackupPlaylist(current, backup) {
-  // Media from other sites must be a plain web address, which the media page opens.
-  const imported = { ...backup, videos: normalizeImportedPlaylistVideos(backup.videos) }
+  // Media from other sites must be a plain web address, which the media page
+  // opens, and playlists synced with YouTube only take YouTube videos.
+  const linkedTo = { ...current, ...backup }
+  const imported = { ...backup, videos: normalizeImportedPlaylistVideos(backup.videos).filter(video => playlistTakesVideo(linkedTo, video.videoId)) }
   if (!current) return withRestoredPreferencesTime(imported)
   const videos = [...current.videos]
   // Indexed, as comparing every imported video with every saved one takes

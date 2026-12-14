@@ -25,7 +25,8 @@ export function getExternalMediaHistoryId(url) {
  * @returns {videoId is string}
  */
 export function isExternalMediaHistoryId(videoId) {
-  return typeof videoId === 'string' && /^https?:\/\//.test(videoId)
+  // Schemes are case-insensitive, and imports can have any case.
+  return typeof videoId === 'string' && /^https?:\/\//i.test(videoId)
 }
 
 /**
