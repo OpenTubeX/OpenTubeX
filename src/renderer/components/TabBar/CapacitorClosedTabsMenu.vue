@@ -29,9 +29,9 @@
           :aria-label="`${t('Restore')}: ${tab.title || tab.route.fullPath}`"
           @click="emit('restore', tab.id)"
         >
-          <FtIcon
-            :icon="getTabPageIcon(tab) || ['fas', 'display']"
-            aria-hidden="true"
+          <TabIcon
+            :tab="tab"
+            :avatar="false"
           />
           <span
             class="closedTabTitle"
@@ -61,9 +61,10 @@ import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import store from '../../store/index'
-import { getTabPageIcon } from '../../tabs/tabPageIcon'
+import TabIcon from './TabIcon.vue'
 
 const props = defineProps({
   open: {
@@ -78,6 +79,7 @@ const bottomSheetRef = useTemplateRef('bottomSheetRef')
 const sheetRef = computed(() => bottomSheetRef.value?.sheet ?? null)
 const actionList = useTemplateRef('actionList')
 const actionContent = useTemplateRef('actionContent')
+useScrollClamp(actionList, actionContent)
 let previousFocus = null
 
 function finishClose() {
@@ -98,15 +100,6 @@ watch(() => props.open, async (isOpen) => {
   sheetRef.value?.focus({ preventScroll: true })
 })
 
-watch(actionContent, (content, _previous, onCleanup) => {
-  if (!content) return
-  const observer = new ResizeObserver(() => {
-    if (actionList.value) clampOverlayScrollTop(actionList.value, content)
-  })
-  observer.observe(content)
-  observer.observe(actionList.value)
-  onCleanup(() => observer.disconnect())
-})
 </script>
 
 <style scoped src="./CapacitorTabActionsMenu.css" />

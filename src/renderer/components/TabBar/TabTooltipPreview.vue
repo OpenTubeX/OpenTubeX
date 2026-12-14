@@ -32,20 +32,10 @@
     v-if="showTitle"
     class="tabTooltipGridTitle"
   >
-    <FtRetryImage
-      v-if="showIcon && avatarUrl && avatarUrl !== failedAvatarUrl"
-      :fallback-icon="pageIcon || ['fas', 'display']"
-      :src="avatarUrl"
-      class="tabTooltipGridTitleAvatar"
-      alt=""
-      draggable="false"
-      @error="failedAvatarUrl = avatarUrl"
-    />
-    <FtIcon
-      v-else-if="showIcon && pageIcon"
-      :icon="pageIcon"
-      class="tabTooltipGridTitleIcon"
-      aria-hidden="true"
+    <TabIcon
+      v-if="showIcon"
+      :tab="tab"
+      :fallback-icon="null"
     />
     <span class="tabTooltipGridTitleText">{{ tab.title }}</span>
   </div>
@@ -57,6 +47,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
+import TabIcon from './TabIcon.vue'
 
 const props = defineProps({
   tab: { type: Object, required: true },
@@ -147,19 +138,18 @@ onBeforeUnmount(() => { requestId++ })
   text-overflow: ellipsis;
 }
 
-.tabTooltipGridTitleAvatar,
-.tabTooltipGridTitleIcon {
+.tabTooltipGridTitle :is(.tabAvatar, .tabPageIcon) {
   inline-size: 14px;
   block-size: 14px;
   flex-shrink: 0;
 }
 
-.tabTooltipGridTitleAvatar {
+.tabTooltipGridTitle .tabAvatar {
   border-radius: 50%;
   object-fit: cover;
 }
 
-.tabTooltipGridTitleIcon {
+.tabTooltipGridTitle .tabPageIcon {
   color: var(--secondary-text-color);
 }
 </style>

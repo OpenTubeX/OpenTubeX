@@ -13,7 +13,7 @@
           role="dialog"
           aria-modal="true"
           :aria-labelledby="titleId"
-          :inert="showCreateGroupPrompt || sessionToDelete !== null || sessionToOpen !== null"
+          :inert="showCreateGroupPrompt || syncedSessionPromptOpen"
           @keydown="handleDialogKeydown"
         >
           <header class="tabOrganizerHeader">
@@ -386,19 +386,7 @@
                       @update:model-value="toggleTabSelection(tab.id, $event.includes(tab.id))"
                     />
                     <span class="tabIcon">
-                      <FtRetryImage
-                        v-if="usableTabAvatarUrl(tab)"
-                        :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
-                        :src="usableTabAvatarUrl(tab)"
-                        alt=""
-                        draggable="false"
-                        @error="handleTabAvatarError(tab)"
-                      />
-                      <FtIcon
-                        v-else
-                        :icon="getTabPageIcon(tab) || ['fas', 'display']"
-                        aria-hidden="true"
-                      />
+                      <TabIcon :tab="tab" />
                     </span>
                     <button
                       type="button"
@@ -442,125 +430,107 @@
                 :message="t('Tab Organizer.No Open Results')"
               />
 
-              <section
+              <SyncedSessionsPanel
                 v-if="showSyncedTabs && (normalizedQuery.length === 0 || visibleOtherDeviceSessions.length > 0)"
-                class="syncedTabsSection"
+                v-slot="panel"
+                v-model:prompt-open="syncedSessionPromptOpen"
+                :sessions="visibleOtherDeviceSessions"
               >
-                <header class="syncedTabsHeader">
-                  <h3>
-                    <FtIcon
-                      class="sectionIcon"
-                      :icon="['fas', 'layer-group']"
-                      aria-hidden="true"
-                    />
-                    {{ t('Settings.Sync Settings.Tabs From Other Devices') }}
-                  </h3>
-                  <FtTabs
-                    class="syncedSessionTabs"
-                    role="tablist"
-                    :aria-label="t('Settings.Sync Settings.Tabs From Other Devices')"
-                  >
-                    <button
-                      v-for="(session, index) in visibleOtherDeviceSessions"
-                      :id="syncedSessionTabId(index)"
-                      :key="`${session.syncDeviceId}:${session.sessionId}`"
-                      type="button"
-                      class="syncedSessionTab"
-                      :class="{ selected: activeOtherDeviceSessionKey === otherDeviceSessionKey(session) }"
-                      role="tab"
-                      :aria-controls="syncedSessionPanelId"
-                      :aria-selected="activeOtherDeviceSessionKey === otherDeviceSessionKey(session)"
-                      :tabindex="activeOtherDeviceSessionKey === otherDeviceSessionKey(session) ? 0 : -1"
-                      @click="selectOtherDeviceSession(session)"
-                      @keydown.left.prevent="selectOtherDeviceSessionAt(index - 1, true)"
-                      @keydown.right.prevent="selectOtherDeviceSessionAt(index + 1, true)"
-                      @keydown.home.prevent="selectOtherDeviceSessionAt(0, true)"
-                      @keydown.end.prevent="selectOtherDeviceSessionAt(visibleOtherDeviceSessions.length - 1, true)"
-                    >
-                      <span class="syncedSessionIcon">
-                        <FtIcon
-                          :icon="session.syncPlatform === 'mobile' ? ['fas', 'smartphone'] : ['fas', 'display']"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <strong>{{ formatDeviceSessionLabel(session, t) }}</strong>
-                    </button>
-                  </FtTabs>
-                  <div
-                    v-if="activeOtherDeviceSession"
-                    class="syncedSessionActions"
-                  >
-                    <button
-                      type="button"
-                      class="syncedSessionActionButton"
-                      @click="sessionToOpen = activeOtherDeviceSession"
-                    >
+                <section class="syncedTabsSection">
+                  <header class="syncedTabsHeader">
+                    <h3>
                       <FtIcon
-                        :icon="['fas', 'folder-open']"
+                        class="sectionIcon"
+                        :icon="['fas', 'layer-group']"
                         aria-hidden="true"
                       />
-                      {{ t('Settings.Sync Settings.Open All Tabs') }}
-                    </button>
-                    <button
-                      type="button"
-                      class="syncedSessionActionButton dangerButton"
-                      :aria-label="`${t('Delete')}: ${formatDeviceSessionLabel(activeOtherDeviceSession, t)}`"
-                      :title="t('Delete')"
-                      @click="sessionToDelete = activeOtherDeviceSession"
-                    >
-                      <FtIcon
-                        :icon="['fas', 'trash']"
-                        aria-hidden="true"
-                      />
-                      {{ t('Delete') }}
-                    </button>
-                  </div>
-                </header>
-                <article
-                  v-if="activeOtherDeviceSession"
-                  :id="syncedSessionPanelId"
-                  :key="activeOtherDeviceSessionKey"
-                  role="tabpanel"
-                  :aria-labelledby="activeOtherDeviceSessionTabId"
-                >
-                  <ul class="syncedTabList">
-                    <li
-                      v-for="tab in activeOtherDeviceSession.visibleTabs"
-                      :key="tab.id"
+                      {{ t('Settings.Sync Settings.Tabs From Other Devices') }}
+                    </h3>
+                    <FtTabs
+                      class="syncedSessionTabs"
+                      role="tablist"
+                      :aria-label="t('Settings.Sync Settings.Tabs From Other Devices')"
                     >
                       <button
+                        v-for="(session, index) in visibleOtherDeviceSessions"
+                        :key="`${session.syncDeviceId}:${session.sessionId}`"
                         type="button"
-                        class="syncedTabTarget"
-                        @click="openOtherDeviceSession({ ...activeOtherDeviceSession, tabs: [tab] })"
+                        class="syncedSessionTab"
+                        :class="{ selected: panel.isActiveSession(session) }"
+                        v-bind="panel.deviceTabAttributes(session, index)"
                       >
-                        <span class="tabIcon">
-                          <FtRetryImage
-                            v-if="usableTabAvatarUrl(syncedTabPreview(tab))"
-                            :fallback-icon="getTabPageIcon(syncedTabPreview(tab)) || ['fas', 'display']"
-                            :src="usableTabAvatarUrl(syncedTabPreview(tab))"
-                            alt=""
-                            @error="handleTabAvatarError(syncedTabPreview(tab))"
-                          />
+                        <span class="syncedSessionIcon">
                           <FtIcon
-                            v-else
-                            :icon="getTabPageIcon(syncedTabPreview(tab)) || ['fas', 'display']"
+                            :icon="session.syncPlatform === 'mobile' ? ['fas', 'smartphone'] : ['fas', 'display']"
                             aria-hidden="true"
                           />
                         </span>
-                        <span class="syncedTabIdentity">
-                          <span dir="auto">{{ tab.title || getSyncTabRoute(tab.url) }}</span>
-                          <small>{{ getSyncTabRoute(tab.url) }}</small>
-                        </span>
+                        <strong>{{ formatDeviceSessionLabel(session, t) }}</strong>
+                      </button>
+                    </FtTabs>
+                    <div
+                      v-if="panel.activeSession"
+                      class="syncedSessionActions"
+                    >
+                      <button
+                        type="button"
+                        class="syncedSessionActionButton"
+                        @click="panel.confirmOpenAll"
+                      >
                         <FtIcon
-                          class="syncedTabOpenIcon"
-                          :icon="['fas', 'arrow-up-right-from-square']"
+                          :icon="['fas', 'folder-open']"
                           aria-hidden="true"
                         />
+                        {{ t('Settings.Sync Settings.Open All Tabs') }}
                       </button>
-                    </li>
-                  </ul>
-                </article>
-              </section>
+                      <button
+                        type="button"
+                        class="syncedSessionActionButton dangerButton"
+                        :aria-label="panel.deleteLabel"
+                        :title="t('Delete')"
+                        @click="panel.confirmDelete"
+                      >
+                        <FtIcon
+                          :icon="['fas', 'trash']"
+                          aria-hidden="true"
+                        />
+                        {{ t('Delete') }}
+                      </button>
+                    </div>
+                  </header>
+                  <article
+                    v-if="panel.activeSession"
+                    :key="`${panel.activeSession.syncDeviceId}:${panel.activeSession.sessionId}`"
+                    v-bind="panel.panelAttributes"
+                  >
+                    <ul class="syncedTabList">
+                      <li
+                        v-for="tab in panel.activeTabs"
+                        :key="tab.id"
+                      >
+                        <button
+                          type="button"
+                          class="syncedTabTarget"
+                          @click="panel.openTab(tab)"
+                        >
+                          <span class="tabIcon">
+                            <TabIcon :tab="tab" />
+                          </span>
+                          <span class="syncedTabIdentity">
+                            <span dir="auto">{{ tab.title || getSyncTabRoute(tab.url) }}</span>
+                            <small>{{ getSyncTabRoute(tab.url) }}</small>
+                          </span>
+                          <FtIcon
+                            class="syncedTabOpenIcon"
+                            :icon="['fas', 'arrow-up-right-from-square']"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </li>
+                    </ul>
+                  </article>
+                </section>
+              </SyncedSessionsPanel>
 
               <section class="recentlyClosed">
                 <header>
@@ -592,9 +562,9 @@
                     class="tabOrganizerRow closedTabRow"
                   >
                     <span class="tabIcon">
-                      <FtIcon
-                        :icon="getTabPageIcon(tab) || ['fas', 'display']"
-                        aria-hidden="true"
+                      <TabIcon
+                        :tab="tab"
+                        :avatar="false"
                       />
                     </span>
                     <div class="tabIdentity">
@@ -664,35 +634,12 @@
       </FtFlexBox>
     </template>
   </FtPrompt>
-  <FtPrompt
-    v-if="sessionToOpen"
-    :busy="isOpeningSession"
-    :label="t('Settings.Sync Settings.Open All Tabs Confirmation')"
-    :extra-labels="[formatDeviceSessionLabel(sessionToOpen, t)]"
-    :option-names="[t('Settings.Sync Settings.Open All Tabs'), t('Cancel')]"
-    :option-values="['open', 'cancel']"
-    :option-icons="[['fas', 'folder-open'], ['fas', 'xmark']]"
-    autosize
-    @click="handleOpenSessionPrompt"
-  />
-  <FtPrompt
-    v-if="sessionToDelete"
-    :label="t('Delete')"
-    :extra-labels="[formatDeviceSessionLabel(sessionToDelete, t)]"
-    :option-names="[t('Delete'), t('Cancel')]"
-    :option-values="['delete', 'cancel']"
-    :option-icons="[['fas', 'trash'], ['fas', 'xmark']]"
-    is-first-option-destructive
-    autosize
-    @click="handleDeleteSessionPrompt"
-  />
 </template>
 
 <script setup>
 import FtTabs from '../FtTabs/FtTabs.vue'
-import { useChannelTabAvatars } from '../../composables/useChannelTabAvatars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
-import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -700,13 +647,12 @@ import { useI18n } from 'vue-i18n'
 import { TAB_GROUP_ICONS, normalizeTabGroupIcon } from '../../../tabGroupIcons'
 import { getTabAccentColor } from '../../constants/tabColors'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../helpers/localSearch'
 import { formatDeviceSessionLabel, getSyncTabRoute, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
 import { showToast } from '../../helpers/utils'
 import store from '../../store/index'
-import { getSyncedTabPreview as syncedTabPreview, getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import FtButton from '../FtButton/FtButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
@@ -716,15 +662,15 @@ import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import { trapTabKey } from '../../helpers/focusTrap'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
+import SyncedSessionsPanel from '../TabBar/SyncedSessionsPanel.vue'
+import TabIcon from '../TabBar/TabIcon.vue'
 
 const emit = defineEmits(['close'])
 const { locale, t } = useI18n()
 const groupIconLabels = computed(() => getTabGroupIconLabels(t))
 const titleId = `tab-organizer-title-${useId().replaceAll(':', '')}`
 const promptId = `tab-organizer-${useId().replaceAll(':', '')}`
-const syncedSessionIdPrefix = `tab-organizer-synced-session-${useId().replaceAll(':', '')}`
-const syncedSessionPanelId = `${syncedSessionIdPrefix}-panel`
-const teleportTarget = useFullscreenTeleportTarget(close, () => showCreateGroupPrompt.value || sessionToDelete.value !== null || sessionToOpen.value !== null)
+const teleportTarget = useFullscreenTeleportTarget(close, () => showCreateGroupPrompt.value || syncedSessionPromptOpen.value)
 const query = ref('')
 const newGroupName = ref('')
 const showCreateGroupPrompt = ref(false)
@@ -739,17 +685,13 @@ const dragTargetGroupId = ref(undefined)
 const editingNameGroupId = ref(null)
 const editingGroupName = ref('')
 const editingIconGroupId = ref(null)
-const failedTabAvatarUrls = ref({})
-const sessionToDelete = ref(null)
-const sessionToOpen = ref(null)
-const isOpeningSession = ref(false)
-const selectedOtherDeviceSessionKey = ref(null)
+const syncedSessionPromptOpen = ref(false)
 const dialogRef = useTemplateRef('dialogRef')
 const searchRef = useTemplateRef('searchRef')
 const scrollRef = useTemplateRef('scrollRef')
 const scrollContentRef = useTemplateRef('scrollContentRef')
+useScrollClamp(scrollRef, scrollContentRef)
 let lastActiveElement = null
-let resizeObserver = null
 let selectionAnchorId = null
 
 const tabs = computed(() => store.getters.getTabs)
@@ -835,24 +777,6 @@ const showSyncedTabs = computed(() => shouldShowOtherDeviceSessions({
 const visibleOtherDeviceSessions = computed(() => otherDeviceSessions.value
   .map(session => ({ ...session, visibleTabs: session.tabs.filter(matchesSearch) }))
   .filter(session => session.visibleTabs.length > 0))
-const activeOtherDeviceSession = computed(() => (
-  visibleOtherDeviceSessions.value.find(session => (
-    otherDeviceSessionKey(session) === selectedOtherDeviceSessionKey.value
-  )) ?? visibleOtherDeviceSessions.value[0] ?? null
-))
-useChannelTabAvatars(computed(() => showSyncedTabs.value
-  ? activeOtherDeviceSession.value?.visibleTabs ?? []
-  : []))
-
-const activeOtherDeviceSessionKey = computed(() => (
-  activeOtherDeviceSession.value ? otherDeviceSessionKey(activeOtherDeviceSession.value) : null
-))
-const activeOtherDeviceSessionTabId = computed(() => {
-  const activeIndex = visibleOtherDeviceSessions.value.findIndex(session => (
-    otherDeviceSessionKey(session) === activeOtherDeviceSessionKey.value
-  ))
-  return syncedSessionTabId(Math.max(0, activeIndex))
-})
 
 const displayedSections = computed(() => {
   const sections = groups.value.map(group => ({
@@ -892,16 +816,9 @@ onMounted(async () => {
   })
   await nextTick()
   searchRef.value?.focus()
-
-  if (typeof ResizeObserver === 'function') {
-    resizeObserver = new ResizeObserver(clampScroll)
-    if (scrollRef.value) resizeObserver.observe(scrollRef.value)
-    if (scrollContentRef.value) resizeObserver.observe(scrollContentRef.value)
-  }
 })
 
 onBeforeUnmount(() => {
-  resizeObserver?.disconnect()
   store.commit('removeOpenPrompt', promptId)
   window.ftElectron.tabs.setShortcutsBlocked(false).catch(() => {})
   unlockBodyScroll()
@@ -910,99 +827,17 @@ onBeforeUnmount(() => {
   })
 })
 
-watch([normalizedQuery, groups, tabs, closedTabs, otherDeviceSessions], async ([search], [previousSearch]) => {
+// A new search starts at the top. Tabs that change while searching, such as
+// by loading their titles, keep the scroll position.
+watch(normalizedQuery, async (search) => {
+  if (search.length === 0) return
   await nextTick()
-  // Tabs that change while searching, such as by loading their titles, keep
-  // the scroll position
-  if (scrollRef.value && search.length > 0 && search !== previousSearch) {
-    restoreOverlayScrollTop(scrollRef.value, 0)
-  }
-  clampScroll()
+  if (scrollRef.value) restoreOverlayScrollTop(scrollRef.value, 0)
 })
 
 function matchesSearch(tab) {
   const search = tabSearch.value
   return search === null || matchesLocalSearch(search, tab, TAB_SEARCH_FIELDS)
-}
-
-function usableTabAvatarUrl(tab) {
-  const avatarUrl = getTabAvatarUrl(tab)
-  return failedTabAvatarUrls.value[tab.id] === avatarUrl ? null : avatarUrl
-}
-
-function handleTabAvatarError(tab) {
-  failedTabAvatarUrls.value = {
-    ...failedTabAvatarUrls.value,
-    [tab.id]: getTabAvatarUrl(tab)
-  }
-}
-
-function otherDeviceSessionKey(session) {
-  return `${session.syncDeviceId}:${session.sessionId}`
-}
-
-function syncedSessionTabId(index) {
-  return `${syncedSessionIdPrefix}-tab-${index}`
-}
-
-async function selectOtherDeviceSession(session, focus = false) {
-  selectedOtherDeviceSessionKey.value = otherDeviceSessionKey(session)
-  await nextTick()
-  clampScroll()
-  if (!focus) return
-
-  const index = visibleOtherDeviceSessions.value.findIndex(candidate => (
-    otherDeviceSessionKey(candidate) === selectedOtherDeviceSessionKey.value
-  ))
-  dialogRef.value?.querySelector(`#${syncedSessionTabId(index)}`)?.focus({ preventScroll: true })
-}
-
-function selectOtherDeviceSessionAt(index, focus = false) {
-  const sessions = visibleOtherDeviceSessions.value
-  if (sessions.length === 0) return
-  const wrappedIndex = (index + sessions.length) % sessions.length
-  selectOtherDeviceSession(sessions[wrappedIndex], focus)
-}
-
-async function openOtherDeviceSession(session) {
-  await store.dispatch('openSyncServerSession', session)
-}
-
-async function handleOpenSessionPrompt(option) {
-  if (isOpeningSession.value) return
-  const session = sessionToOpen.value
-  if (option !== 'open' || !session) {
-    sessionToOpen.value = null
-    return
-  }
-
-  isOpeningSession.value = true
-  try {
-    await openOtherDeviceSession(session)
-  } catch (error) {
-    showToast({
-      message: t('Settings.Sync Settings.Sync failed', { error: error.message }),
-      icon: ['fas', 'circle-exclamation'],
-    })
-  } finally {
-    sessionToOpen.value = null
-    isOpeningSession.value = false
-  }
-}
-
-async function handleDeleteSessionPrompt(option) {
-  const session = sessionToDelete.value
-  sessionToDelete.value = null
-  if (option !== 'delete' || !session) return
-
-  try {
-    await store.dispatch('deleteSyncServerSession', session)
-  } catch (error) {
-    showToast({
-      message: t('Settings.Sync Settings.Sync failed', { error: error.message }),
-      icon: ['fas', 'circle-exclamation'],
-    })
-  }
 }
 
 function close() {
@@ -1259,12 +1094,6 @@ async function dropTabsOnGroup(groupId) {
 function finishTabDrag() {
   draggedTabIds.value = []
   dragTargetGroupId.value = undefined
-}
-
-function clampScroll() {
-  if (scrollRef.value && scrollContentRef.value) {
-    clampOverlayScrollTop(scrollRef.value, scrollContentRef.value)
-  }
 }
 
 function handleBackdropEscape(event) {
