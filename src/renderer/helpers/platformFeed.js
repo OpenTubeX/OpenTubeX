@@ -445,31 +445,31 @@ function setPlatformItemsSeen(items, seen) {
   const changed = [...live, ...videos].filter(item => (!seen || item.isNew === true) && keys.has(getPlatformItemKey(item)))
   if (changed.length === 0) return
   const changedKeys = changed.map(getPlatformItemKey)
-  if (seen) markNotificationsRead(changed)
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen platform items', error)
   })
   setFeed(applySeenMarks(platformFeed.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
-/**
- * Seeing Twitch streams sees their news.
- * @param {PlatformItem[]} items
- */
-function markNotificationsRead(items) {
-  markFeedNotificationsRead({ twitchStreamIds: items.filter(item => item.platform === 'twitch' && item.isLive === true).map(item => item.id) })
-}
-
 /** For the cards of live streams and uploads */
 export const platformSeenMarks = { markSeen: markPlatformItemsAsSeen, markUnseen: markPlatformItemsAsUnseen }
 
-// Marks also change in other windows and with syncs, which see the news of
-// streams seen on devices without it
+// Marks also change in other windows and with syncs
 store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
   const feed = applySeenMarks(platformFeed.value, toRssFeedSeenMarks(value))
-  if (feed === platformFeed.value) return
-  markNotificationsRead(platformFeed.value.live.filter((item, index) => item.isNew === true && feed.live[index].isNew !== true))
-  setFeed(feed)
+  if (feed !== platformFeed.value) setFeed(feed)
+})
+
+// Seeing Twitch streams sees their news, also when a device without it saw
+// them. Marks from this window, other windows, and syncs all arrive as
+// changes, whose keys name the streams, which may have ended since.
+store.subscribe(({ type, payload }) => {
+  if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems') return
+  markFeedNotificationsRead({
+    twitchStreamIds: parseRssFeedSeenItems(payload.changes?.upserts)
+      .filter(entry => entry.key.startsWith('twitch:') && isRssFeedItemSeen(entry))
+      .map(entry => entry.key.slice(entry.key.indexOf('\n') + 1))
+  })
 })
 
 /**

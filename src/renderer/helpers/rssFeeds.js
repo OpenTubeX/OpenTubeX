@@ -16,7 +16,7 @@ import { parsePodcastDuration } from './podcasts.js'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
-import { findAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 
@@ -699,7 +699,7 @@ function announce(announcements) {
     .then(() => {
       // Items seen, also through a sync, while their news was on its way
       const marks = loadRssFeedSeenMarks()
-      markNotificationsRead(announcements.map(({ item }) => item).filter(item => marks.get(getRssFeedItemKey(item)) === true))
+      markNotificationsRead(announcements.filter(({ key }) => marks.get(key) === true).map(({ item }) => item.url))
     })
     .catch(error => console.error('Failed to announce new RSS feed items', error))
     .finally(releaseBackgroundHold)
@@ -734,31 +734,38 @@ function setRssFeedItemsSeen(items, seen) {
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen RSS feed items', error)
   })
-  if (seen) {
-    const changed = new Set(changedKeys)
-    markNotificationsRead(rssFeedItems.value.filter(item => changed.has(getRssFeedItemKey(item))))
-  }
   setRssFeedItems(applySeenMarks(rssFeedItems.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
 /**
  * Seeing items sees their news.
- * @param {RssFeedItem[]} items
+ * @param {string[]} urls the items' links
  */
-function markNotificationsRead(items) {
-  if (items.length === 0 || !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
+function markNotificationsRead(urls) {
+  if (urls.length === 0 || !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
   import('./notificationHistory.js')
-    .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(items.map(item => item.url)))
+    .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(urls))
     .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
 }
 
-// Marks also change in other windows and with syncs, which see the news of
-// items seen on devices without it
+// Marks also change in other windows and with syncs
 store.watch((_, getters) => getters.getRssFeedSeenItems, () => {
   const items = applySeenMarks(rssFeedItems.value, loadRssFeedSeenMarks())
-  if (items === rssFeedItems.value) return
-  markNotificationsRead(rssFeedItems.value.filter((item, index) => item.isNew === true && items[index].isNew !== true))
-  setRssFeedItems(items)
+  if (items !== rssFeedItems.value) setRssFeedItems(items)
+})
+
+// Seeing items sees their news, also when a device without it saw them, and
+// after they left their feed. Marks from this window, other windows, and syncs
+// all arrive as changes.
+store.subscribe(({ type, payload }) => {
+  if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems' ||
+    !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
+  const seen = new Set(parseRssFeedSeenItems(payload.changes?.upserts).filter(isRssFeedItemSeen).map(({ key }) => key))
+  if (seen.size === 0) return
+  markNotificationsRead([...new Set([
+    ...rssFeedItems.value.filter(item => seen.has(getRssFeedItemKey(item))).map(item => item.url),
+    ...readAnnouncedRssFeedItems().filter(({ key }) => seen.has(key)).map(({ url }) => url)
+  ])])
 })
 
 /**

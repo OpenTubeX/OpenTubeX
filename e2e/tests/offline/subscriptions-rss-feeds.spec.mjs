@@ -1529,9 +1529,17 @@ test.describe('with new items', () => {
       await expect.poll(unread).toEqual(['Brand new VOD', 'Second new VOD'])
 
       // As a sync merges the marks of a device without the notification
-      await page.evaluate(key => window.$store.dispatch('mergeRssFeedSeenItems', [{ key, seenAt: Date.now() }]), `${RSS_URL}\nvod-5`)
+      const merge = key => page.evaluate(key => window.$store.dispatch('mergeRssFeedSeenItems', [{ key, seenAt: Date.now() }]), key)
+      await merge(`${RSS_URL}\nvod-5`)
       await expect(page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Second new VOD' }).locator('.newContentDot')).toHaveCount(0)
       await expect.poll(unread).toEqual(['Brand new VOD'])
+
+      // also once the item left its feed
+      await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: rssFeed }))
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
+      await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+      await merge(`${RSS_URL}\nvod-4`)
+      await expect.poll(unread).toEqual([])
     })
   })
 })
