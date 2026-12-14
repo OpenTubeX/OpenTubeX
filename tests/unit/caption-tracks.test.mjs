@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { buildCaptionList } from '../../src/renderer/helpers/player/captionTracks.js'
+import { getPreferredCaption } from '../../src/captionLanguages.js'
 
 const english = { language: 'en', label: 'English' }
 const translation = language => ({ language, label: `English >> ${language}`, originalLanguage: 'en', isAutotranslated: true })
@@ -29,10 +30,14 @@ test('the remembered translation is skipped when the translated track is in its 
   assert.deepEqual(captions, [english, translation('de')])
 })
 
-test('an original track in the preferred locale, or its older code, needs no translation', () => {
+test('an original track in the preferred locale, or its older code, needs no translation and is selected', () => {
   assert.deepEqual(buildCaptionList({ tracks: [english], translations, rememberedLocale: '', preferredLocale: 'en-US' }), [english])
-  const hebrew = { language: 'iw', label: 'Hebrew' }
-  assert.deepEqual(buildCaptionList({ tracks: [hebrew], translations, rememberedLocale: '', preferredLocale: 'he' }), [hebrew])
+  for (const [preferredLocale, language] of [['he', 'iw'], ['nb-NO', 'no']]) {
+    const original = { language, label: 'Original' }
+    const captions = buildCaptionList({ tracks: [english, original], translations: [translation(preferredLocale)], rememberedLocale: '', preferredLocale })
+    assert.deepEqual(captions, [english, original])
+    assert.equal(getPreferredCaption(captions, preferredLocale, true), original)
+  }
 })
 
 test('a dubbed track does not count as one in the preferred locale', () => {
@@ -60,4 +65,14 @@ test('an unlisted preferred locale is translated when the backend can, else its 
     buildCaptionList({ tracks: [english], translations, rememberedLocale: '', preferredLocale: 'zh-CN' }),
     [english, translation('zh-Hans')]
   )
+})
+
+test('a translation into the exact preferred locale wins over one into its bare language', () => {
+  const portuguese = [translation('pt'), translation('pt-PT')]
+  for (const translate of [undefined, translation]) {
+    assert.deepEqual(
+      buildCaptionList({ tracks: [english], translations: portuguese, rememberedLocale: '', preferredLocale: 'pt-PT', translate }),
+      [english, translation('pt-PT')]
+    )
+  }
 })

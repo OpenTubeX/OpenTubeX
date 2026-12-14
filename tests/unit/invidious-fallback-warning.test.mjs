@@ -41,3 +41,44 @@ for (const metadataOnly of [false, true]) {
     assert.deepEqual(events, ['warning', 'local'])
   })
 }
+
+for (const [kind, message] of [['private', 'This video is private'], ['restricted', 'Sign in to confirm your age']]) {
+  test(`a ${kind} video error from Invidious does not replace playback that yt-dlp already started`, async () => {
+    const source = readSource('views/Watch/Watch.js')
+    const start = source.indexOf('    getVideoInformationInvidious:')
+    const end = source.indexOf('\n    async runIpBlockRecoveryScriptAndReload()', start)
+    const errors = []
+    const methods = vm.runInNewContext(`({${source.slice(start, end)}})`, {
+      initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
+      getConnectionState: () => 'online',
+      invidiousGetVideoInformation: async () => { throw new Error(message) },
+    })
+    const watch = {
+      ...methods,
+      ...loadVideoInfoLoadMethods({ usesInvidiousApi, console: { error() {} } }),
+      tabRoute: { params: { id: 'video' } },
+      backendPreference: 'invidious',
+      backendFallback: false,
+      isLoading: true,
+      // The user switched to yt-dlp while the metadata request was pending
+      activePlaybackEngine: 'yt-dlp',
+      manifestSrc: 'https://example.com/yt-dlp.m3u8',
+      legacyFormats: [],
+      isCurrentVideoLoad: () => true,
+      scheduleDownloadedPlaybackFallback() {},
+      settleDownloadedPlaybackFallback: () => false,
+      finishDownloadedPlaybackWithoutMetadata: () => false,
+      runIpBlockRecoveryScriptAndReload: async () => false,
+      getRestrictedPlaybackErrorType: message => message.includes('age') ? 'age' : null,
+      setRestrictedPlaybackError: type => errors.push(type),
+      setNonRetryablePlaybackError: type => errors.push(type),
+      getUnavailableVideoThumbnail: () => 'unavailable.png',
+      updateTitle() {},
+    }
+    await watch.getVideoInformationInvidious(1)
+    assert.deepEqual(errors, [])
+    assert.equal(watch.errorMessage, undefined)
+    assert.equal(watch.thumbnail, undefined)
+    assert.equal(watch.isLoading, false)
+  })
+}

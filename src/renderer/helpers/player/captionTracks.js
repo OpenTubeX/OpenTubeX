@@ -1,6 +1,6 @@
 // @ts-check
 
-import { findCaptionByLocale } from '../../../captionLanguages.js'
+import { findCaptionByLocale, findExactCaption, getLocaleLanguages } from '../../../captionLanguages.js'
 import { normalizeYouTubeCaptionLanguageCode } from './youtubeCaptionLanguages.js'
 
 /**
@@ -13,33 +13,6 @@ import { normalizeYouTubeCaptionLanguageCode } from './youtubeCaptionLanguages.j
  *   originalLanguage?: string,
  * }} CaptionTrack
  */
-
-/**
- * The caption languages that count as the preferred locale, including the
- * older codes YouTube still uses for some of them.
- * @param {string} preferredLocale
- * @returns {Set<string>}
- */
-function getPreferredCaptionLanguages(preferredLocale) {
-  const languages = new Set([preferredLocale, preferredLocale.split('-')[0]])
-
-  // special cases
-  switch (preferredLocale) {
-    case 'nn':
-    case 'nb-NO':
-      // according to https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
-      // "no" is the macro language for "nb" and "nn"
-      languages.add('no')
-      break
-    case 'he':
-      // according to https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
-      // "iw" is the old/original code for Hewbrew, these days it's "he"
-      languages.add('iw')
-      break
-  }
-
-  return languages
-}
 
 /**
  * Adds the auto-translation the player should offer to a video's caption
@@ -71,14 +44,15 @@ export function buildCaptionList({ tracks, translations, rememberedLocale, prefe
     return [...tracks, { ...rememberedTranslation, isPreferredTranslation: true }]
   }
 
-  const preferredLanguages = getPreferredCaptionLanguages(preferredLocale)
-  const originalTracks = tracks.filter(caption => !caption.isDubbed)
-  if (findCaptionByLocale(originalTracks, preferredLocale) ||
-    originalTracks.some(caption => preferredLanguages.has(caption.language))) {
+  if (findCaptionByLocale(tracks.filter(caption => !caption.isDubbed), preferredLocale)) {
     return [...tracks]
   }
 
-  const translation = translations.find(caption => preferredLanguages.has(caption.language)) ??
+  // The locale itself, then its language's YouTube code, before making one
+  // YouTube doesn't list, and only then another variant of its language.
+  const languages = getLocaleLanguages(preferredLocale)
+  const translation = findExactCaption(translations, preferredLocale) ??
+    translations.find(caption => languages.has(caption.language.toLowerCase())) ??
     translate?.(preferredLocale) ??
     findCaptionByLocale(translations, preferredLocale)
   return translation ? [...tracks, { ...translation, isAutotranslated: true }] : [...tracks]

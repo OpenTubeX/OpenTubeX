@@ -23,6 +23,16 @@ export const videoInfoLoadMethods = {
   },
 
   /**
+   * Whether yt-dlp already plays the video, such as after switching to it
+   * while the backend's metadata request was pending, so that a failed
+   * request must not show its error over the playback.
+   */
+  isYtDlpPlaying: function () {
+    return this.activePlaybackEngine === 'yt-dlp' &&
+      (this.manifestSrc !== null || this.legacyFormats.length > 0)
+  },
+
+  /**
    * The player cannot project the mesh of a VR video (`vrProjection`), so
    * this looks for the backend's HLS rendition of it, which is
    * equirectangular or, for VR180 videos, a flat view. Without one, yt-dlp
@@ -148,18 +158,17 @@ export const videoInfoLoadMethods = {
     if (!isLocal) {
       const message = error.message || error.toString()
       const restrictedPlaybackError = this.getRestrictedPlaybackErrorType(message)
-      if (restrictedPlaybackError !== null) {
+      const isPrivate = restrictedPlaybackError === null && /\bprivate video\b|\bvideo is private\b/i.test(message)
+      if (restrictedPlaybackError !== null || isPrivate) {
+        if (isPrivate && this.finishDownloadedPlaybackWithoutMetadata()) return
         this.isLoading = false
+        if (this.isYtDlpPlaying()) return
         this.thumbnail ||= this.getUnavailableVideoThumbnail()
-        this.setRestrictedPlaybackError(restrictedPlaybackError)
-        return
-      }
-
-      if (/\bprivate video\b|\bvideo is private\b/i.test(message)) {
-        if (this.finishDownloadedPlaybackWithoutMetadata()) return
-        this.isLoading = false
-        this.thumbnail ||= this.getUnavailableVideoThumbnail()
-        this.setNonRetryablePlaybackError('private')
+        if (isPrivate) {
+          this.setNonRetryablePlaybackError('private')
+        } else {
+          this.setRestrictedPlaybackError(restrictedPlaybackError)
+        }
         return
       }
     }
@@ -170,8 +179,7 @@ export const videoInfoLoadMethods = {
     if (this.finishDownloadedPlaybackWithoutMetadata()) return
 
     // Switching to yt-dlp during the recovery above can already play the video
-    const ytDlpPlaying = this.activePlaybackEngine === 'yt-dlp' &&
-      (this.manifestSrc !== null || this.legacyFormats.length > 0)
+    const ytDlpPlaying = this.isYtDlpPlaying()
     // youtubei.js rejects an ERROR status, such as for a removed video,
     // without YouTube's reason. YouTube has no comments for these either.
     const refusal = error.info?.status === 'ERROR' ? error.info : null

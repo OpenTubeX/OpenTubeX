@@ -27,8 +27,33 @@ export function isDubbedCaptionLanguage(language, originalLanguage, captionLangu
     captionLanguages.some(other => isSameBaseLanguage(other, originalLanguage))
 }
 
+// YouTube still uses the older code "iw" for Hebrew, and "no", the macro
+// language of Norwegian Bokmål ("nb") and Nynorsk ("nn"), for both of them.
+// According to https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
+/** @type {Record<string, string[]>} */
+const LANGUAGE_ALIASES = {
+  he: ['iw'],
+  iw: ['he'],
+  nb: ['no'],
+  nn: ['no'],
+  no: ['nb', 'nn'],
+}
+
 /**
- * Finds the caption that most closely matches the preferred locale.
+ * The base languages that count as the locale's language: its own, and the
+ * other codes of that language.
+ * @param {string} locale
+ * @returns {Set<string>}
+ */
+export function getLocaleLanguages(locale) {
+  const language = getBaseLanguage(locale)
+  return new Set([language, ...LANGUAGE_ALIASES[language] ?? []])
+}
+
+/**
+ * Finds the caption that most closely matches the preferred locale: the
+ * locale itself, then another variant of its language, then the language
+ * under another code.
  * @template {{ language: string }} T
  * @param {T[]} captions
  * @param {string} preferredLocale
@@ -36,10 +61,24 @@ export function isDubbedCaptionLanguage(language, originalLanguage, captionLangu
  */
 export function findCaptionByLocale(captions, preferredLocale) {
   const normalizedLocale = preferredLocale.replace('_', '-').toLowerCase()
+  const languages = getLocaleLanguages(normalizedLocale)
 
-  return captions.find(caption => caption.language.replace('_', '-').toLowerCase() === normalizedLocale) ??
+  return findExactCaption(captions, normalizedLocale) ??
     captions.find(caption => isSameBaseLanguage(caption.language, normalizedLocale)) ??
+    captions.find(caption => languages.has(getBaseLanguage(caption.language))) ??
     null
+}
+
+/**
+ * Finds the caption in exactly the preferred locale.
+ * @template {{ language: string }} T
+ * @param {T[]} captions
+ * @param {string} preferredLocale
+ * @returns {T | null}
+ */
+export function findExactCaption(captions, preferredLocale) {
+  const normalizedLocale = preferredLocale.replace('_', '-').toLowerCase()
+  return captions.find(caption => caption.language.replace('_', '-').toLowerCase() === normalizedLocale) ?? null
 }
 
 /**

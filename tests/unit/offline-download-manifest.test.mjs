@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const connectionHandler = source.slice(source.indexOf('    handleDownloadConnectionChange('), source.indexOf('    handleUpcomingPlaylistVideosChange('))
@@ -74,21 +75,19 @@ test('a stale failed DVR manifest does not fall back to an online source', async
 
 test('late recovery completion after a failed load does not restart downloaded playback', async () => {
   // Both backends' loaders end in this when they fail
-  const loader = await readFile(new URL('../../src/renderer/views/Watch/videoInfoLoad.js', import.meta.url), 'utf8')
-  const start = loader.lastIndexOf('const didReload = await this.runIpBlockRecoveryScriptAndReload()')
-  const end = loader.indexOf('if (this.finishDownloadedPlaybackWithoutMetadata()) return', start) + 'if (this.finishDownloadedPlaybackWithoutMetadata()) return'.length
-  const { recover, handleDownloadConnectionChange } = runInNewContext(`({
+  const { handleVideoInfoError } = loadVideoInfoLoadMethods({ console: { error() {} } })
+  const { handleDownloadConnectionChange } = runInNewContext(`({
     ${connectionHandler}
-    async recover(loadGeneration, videoId) {
-      ${loader.slice(start, end)}
-    }
   })`)
   let resolveRecovery
   let localLoads = 0
   const watch = {
-    recover,
+    handleVideoInfoError,
     handleDownloadConnectionChange,
     abortAutoplayCountdown() {},
+    backendPreference: 'local',
+    backendFallback: false,
+    settleDownloadedPlaybackFallback: () => false,
     videoLoadGeneration: 1,
     isLoading: true,
     localFilePlayback: false,
@@ -101,7 +100,9 @@ test('late recovery completion after a failed load does not restart downloaded p
       return true
     },
   }
-  const pendingRecovery = watch.recover(1, 'downloaded1')
+  const pendingRecovery = watch.handleVideoInfoError(new Error('Video unavailable'), {
+    loadGeneration: 1, videoId: 'downloaded1', metadataOnly: false, backend: 'local'
+  })
   watch.handleDownloadConnectionChange({ detail: 'offline' })
   resolveRecovery(false)
   await pendingRecovery
