@@ -7,7 +7,9 @@ const [{ loadNotificationImage, setNotificationImagesAllowed }] = await importWi
   new URL('../../src/main/notificationImage.js', import.meta.url).href,
 ], {
   net: { fetch: (...args) => respond(...args) },
-  nativeImage: { createFromBuffer: buffer => ({ isEmpty: () => buffer.length === 0, size: buffer.length }) }
+  nativeImage: {
+    createFromBuffer: buffer => ({ isEmpty: () => buffer.length === 0, getSize: () => ({ width: 1, height: 1 }), size: buffer.length })
+  }
 })
 
 test('notification images stop reading a body without a length once it exceeds the limit', async () => {
