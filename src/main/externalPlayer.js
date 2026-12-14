@@ -58,7 +58,7 @@ const externalPlayerCmdArgs = new Map()
  */
 export async function handleOpenInExternalPlayer(event, payload) {
   /** @type {string} */
-  const externalPlayer = await readSetting('externalPlayer')
+  const externalPlayer = await readSetting('externalPlayer') || ''
 
   // External player setting not set or set to "none"
   if (externalPlayer === '') {
@@ -204,7 +204,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
   }
 
   /** @type {string} */
-  const externalPlayerExecutable = await readSetting('externalPlayerExecutable')
+  const externalPlayerExecutable = await readSetting('externalPlayerExecutable') || ''
 
   const executable = externalPlayerExecutable.length > 0 ? externalPlayerExecutable : cmdArgs.defaultExecutable
 

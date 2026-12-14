@@ -237,7 +237,7 @@ async function getAutomaticTemplateOptions(template) {
 
   let templates
   try {
-    templates = JSON.parse(await readSetting('ytDlpDownloadTemplates'))
+    templates = JSON.parse(await readSetting('ytDlpDownloadTemplates') || '[]')
   } catch {
     return null
   }
@@ -274,7 +274,7 @@ export async function authorizeAutomaticDownload(payload, discoveryPreviouslyAut
 
   let rules
   try {
-    rules = JSON.parse(await readSetting('ytDlpAutomaticDownloadRules'))
+    rules = JSON.parse(await readSetting('ytDlpAutomaticDownloadRules') || '{}')
   } catch {
     return null
   }

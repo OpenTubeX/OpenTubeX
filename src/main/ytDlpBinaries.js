@@ -116,7 +116,7 @@ export async function resolveExecutable(sourceSettingId, pathSettingId, binaryNa
   }
 
   /** @type {string} */
-  const customPath = await readSetting(pathSettingId)
+  const customPath = await readSetting(pathSettingId) || ''
 
   return { source, executable: customPath === '' ? binaryName : customPath }
 }
