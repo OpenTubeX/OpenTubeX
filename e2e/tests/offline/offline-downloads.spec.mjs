@@ -544,7 +544,8 @@ test.describe('downloaded podcast episode', () => {
     </item>
   </channel>
 </rss>`
-  const seed = deleteListened => ({
+  const seed = (deleteListened, history = []) => ({
+    history,
     settings: {
       enableDownloads: true,
       enableRssFeeds: true,
@@ -651,6 +652,48 @@ test.describe('downloaded podcast episode', () => {
       await expect.poll(removed).toEqual([[5, false]])
       await expect(page.getByText('Removed the download of "Episode 1" after you listened to it')).toBeVisible()
       expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloads[5])).toBeUndefined()
+    })
+  })
+
+  test.describe('marked with the whole history', () => {
+    test.use({
+      seed: seed(true, [{
+        _id: EPISODE_URL,
+        videoId: EPISODE_URL,
+        title: 'Episode 1',
+        author: 'Example podcast',
+        authorId: '',
+        published: 0,
+        description: '',
+        lengthSeconds: 1800,
+        watchProgress: 60,
+        isWatched: false,
+        timeWatched: Date.now() - 60000,
+        isLive: false,
+        isUpcoming: false,
+        type: 'video',
+      }])
+    })
+
+    test('keeps the download of the only episode that Mark All As Watched marks', async ({ app, page }) => {
+      await app.electronApp.evaluate(({ ipcMain }, channel) => {
+        globalThis.removedDownloads = []
+        ipcMain.removeHandler(channel)
+        ipcMain.handle(channel, (_event, id, permanent) => {
+          globalThis.removedDownloads.push([id, permanent])
+          return true
+        })
+      }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
+      await expect.poll(() => page.evaluate(() => window.$store.state.downloads.ytDlpDownloadsLoaded)).toBe(true)
+      // The cleanup notes the downloads to remove as soon as the write finishes
+      const pending = await page.evaluate(async () => {
+        await window.$store.dispatch('markAllHistoryAsWatched')
+        return localStorage.getItem('listenedEpisodeCleanupPending')
+      })
+      expect(await page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.isWatched, EPISODE_URL)).toBe(true)
+      expect(pending).toBeNull()
+      expect(await app.electronApp.evaluate(() => globalThis.removedDownloads)).toEqual([])
+      expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloads[5]?.status)).toBe('completed')
     })
   })
 })

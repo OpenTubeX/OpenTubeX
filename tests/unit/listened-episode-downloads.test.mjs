@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  canRemoveListenedEpisode,
   findEpisodeDownloadIds,
   isListenedEpisodeCleanupEnabled,
+  listenedEpisodeAction,
   newlyWatchedHistoryIds
 } from '../../src/renderer/helpers/listenedEpisodeDownloads.js'
 
@@ -50,28 +50,32 @@ test('the cleanup only runs where its setting shows', () => {
   assert.equal(isListenedEpisodeCleanupEnabled({ ...getters, getDeleteListenedEpisodeDownloads: false }), false)
 })
 
-test('removes only completed downloads of RSS episodes', () => {
+test('removes only downloads of RSS episodes, also once they complete', () => {
   const downloads = {
     1: episodeDownload(1),
     // Opened from elsewhere than a feed
     2: episodeDownload(2, { retryPayload: { externalUrl: EPISODE_URL } }),
+    // Listened to while it still downloads
     3: episodeDownload(3, { status: 'downloading' }),
     4: episodeDownload(4, { retryPayload: { externalUrl: 'https://cdn.example.test/other.mp3', rssFeedUrl: FEED_URL } }),
     5: { id: 5, status: 'completed', mode: 'video', videoId: 'abcdefghijk', files: [{ videoId: 'abcdefghijk' }] },
     // A YouTube video that a feed linked to stays a YouTube download
     6: episodeDownload(6, { retryPayload: { externalUrl: 'https://www.youtube.com/watch?v=abcdefghijk', rssFeedUrl: FEED_URL } }),
     7: episodeDownload(7),
+    8: episodeDownload(8, { status: 'failed' }),
   }
-  assert.deepEqual(findEpisodeDownloadIds(downloads, new Set([EPISODE_URL, 'abcdefghijk', 'https://www.youtube.com/watch?v=abcdefghijk'])), [1, 7])
+  assert.deepEqual(findEpisodeDownloadIds(downloads, new Set([EPISODE_URL, 'abcdefghijk', 'https://www.youtube.com/watch?v=abcdefghijk'])), [1, 3, 7])
   assert.deepEqual(findEpisodeDownloadIds(downloads, new Set()), [])
 })
 
-test('checks again before removing a download that waited for its playback to end', () => {
+test('checks again before removing a download that waited for its playback or download to end', () => {
   const watched = { videoId: EPISODE_URL, watchProgress: 3500, lengthSeconds: 3600, isWatched: true }
-  assert.equal(canRemoveListenedEpisode(episodeDownload(1), watched, true), true)
-  // The setting was turned off, the episode unmarked, or the download removed meanwhile
-  assert.equal(canRemoveListenedEpisode(episodeDownload(1), watched, false), false)
-  assert.equal(canRemoveListenedEpisode(episodeDownload(1), { ...watched, isWatched: false }, true), false)
-  assert.equal(canRemoveListenedEpisode(episodeDownload(1), undefined, true), false)
-  assert.equal(canRemoveListenedEpisode(undefined, watched, true), false)
+  assert.equal(listenedEpisodeAction(episodeDownload(1), watched, true), 'remove')
+  assert.equal(listenedEpisodeAction(episodeDownload(1, { status: 'paused' }), watched, true), 'wait')
+  // The setting was turned off, the episode unmarked, or the download removed or stopped meanwhile
+  assert.equal(listenedEpisodeAction(episodeDownload(1), watched, false), 'keep')
+  assert.equal(listenedEpisodeAction(episodeDownload(1, { status: 'downloading' }), { ...watched, isWatched: false }, true), 'keep')
+  assert.equal(listenedEpisodeAction(episodeDownload(1), undefined, true), 'keep')
+  assert.equal(listenedEpisodeAction(episodeDownload(1, { status: 'cancelled' }), watched, true), 'keep')
+  assert.equal(listenedEpisodeAction(undefined, watched, true), 'keep')
 })

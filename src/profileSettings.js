@@ -78,6 +78,8 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'ytDlpDownloadBandwidthLimit',
   'ytDlpAutomaticDownloadRules',
   'ytDlpAutomaticDownloadConditions',
+  // Removes downloads from the list that all profiles share
+  'deleteListenedEpisodeDownloads',
   // Retention deletes the history and searches that other profiles may share,
   // and the video metadata history, which the main process also records, is
   // one for all profiles.

@@ -3,10 +3,10 @@ import { toRaw } from 'vue'
 import { refreshDownloadRecords } from '../helpers/downloadPlayback'
 import { getExternalMediaHistoryId } from '../helpers/externalMediaHistory'
 import {
-  canRemoveListenedEpisode,
   DOWNLOAD_FILE_LOCK_PREFIX,
   findEpisodeDownloadIds,
   isListenedEpisodeCleanupEnabled,
+  listenedEpisodeAction,
   newlyWatchedHistoryIds
 } from '../helpers/listenedEpisodeDownloads'
 import { showToast } from '../helpers/utils'
@@ -14,7 +14,8 @@ import { ytDlp } from '../helpers/ytDlp'
 
 /**
  * Downloads waiting to be removed, kept across restarts, as a file that
- * plays when the app quits is only removed on the next start
+ * plays or still downloads when the app quits, or that failed to be removed,
+ * is only removed on a later start
  */
 const PENDING_STORAGE_KEY = 'listenedEpisodeCleanupPending'
 
@@ -45,7 +46,8 @@ let started = false
  * Removes the downloads of RSS episodes once they were listened to, when the
  * setting is on. Only the window whose write marked the episode as watched
  * removes them, so other windows and synced devices don't remove a download
- * the viewer kept for later. Downloads that play wait until they stop.
+ * the viewer kept for later. Downloads that play wait until they stop, and
+ * those that still download until they complete.
  * @param {import('vuex').Store} store
  * @param {{ global: { t: (key: string, params?: Record<string, unknown>) => string } }} i18n
  */
@@ -55,6 +57,8 @@ export function startListenedEpisodeCleanup(store, i18n) {
 
   /** @type {Set<number>} the downloads this window waits to remove */
   const waiting = new Set()
+  /** @type {Set<number>} the downloads of listened episodes that still download */
+  const downloading = new Set()
 
   /** @param {number} id */
   async function removeWhenUnused(id) {
@@ -62,17 +66,24 @@ export function startListenedEpisodeCleanup(store, i18n) {
       const download = (await refreshDownloadRecords(ytDlp, store)).find(record => record.id === id)
       const historyId = download ? getExternalMediaHistoryId(download.retryPayload?.externalUrl) : null
       if (historyId !== null) await store.dispatch('ensureHistoryEntries', [historyId])
-      if (!canRemoveListenedEpisode(download, store.getters.getHistoryCacheById[historyId], isListenedEpisodeCleanupEnabled(store.getters))) {
+      const action = listenedEpisodeAction(download, store.getters.getHistoryCacheById[historyId], isListenedEpisodeCleanupEnabled(store.getters))
+      if (action === 'wait') {
+        downloading.add(id)
+        return
+      }
+      if (action === 'keep') {
         updatePending(ids => ids.filter(pending => pending !== id))
         return
       }
       // Desktop systems move the file to their trash, from where it can come back
       const removed = await ytDlp.ytDlpRemoveDownload(id, false)
-      updatePending(ids => ids.filter(pending => pending !== id))
       if (!removed) {
+        // Tried again on a later start, unless its files are gone already
+        if (download.availability === 'missing') updatePending(ids => ids.filter(pending => pending !== id))
         console.warn(`Could not remove the listened episode download ${id}`)
         return
       }
+      updatePending(ids => ids.filter(pending => pending !== id))
       store.commit('removeYtDlpDownload', id)
       showToast({
         // The history names the episode like its feed
@@ -92,6 +103,8 @@ export function startListenedEpisodeCleanup(store, i18n) {
     } finally {
       waiting.delete(id)
     }
+    // It may have completed while this window read its history entry
+    if (store.getters.getYtDlpDownloads[id]?.status === 'completed' && downloading.delete(id)) removeWhenUnused(id)
   }
 
   /** @param {number[]} ids */
@@ -105,8 +118,10 @@ export function startListenedEpisodeCleanup(store, i18n) {
   const historyBefore = new WeakMap()
   store.subscribeAction({
     before: (action, state) => {
+      // Marking the whole history as watched can write a single entry too
       if (action.type !== 'updateSubscriptionHistory' || !Array.isArray(action.payload?.records) ||
-        action.payload.records.length !== 1 || !isListenedEpisodeCleanupEnabled(store.getters)) return
+        action.payload.records.length !== 1 || action.payload.bulk === true ||
+        !isListenedEpisodeCleanupEnabled(store.getters)) return
       const cache = toRaw(state.history.historyCacheById)
       historyBefore.set(action.payload, Object.fromEntries(action.payload.records.map(record => {
         const entry = cache[record.videoId]
@@ -125,8 +140,13 @@ export function startListenedEpisodeCleanup(store, i18n) {
     }
   })
 
-  // The episodes that a window was still playing or removing when the app quit,
-  // once the settings loaded
+  store.subscribe(mutation => {
+    if (mutation.type === 'upsertYtDlpDownload' && mutation.payload.status === 'completed' &&
+      downloading.delete(mutation.payload.id)) removeWhenUnused(mutation.payload.id)
+  })
+
+  // The episodes that a window was still playing, downloading or removing when
+  // the app quit, once the settings loaded
   store.watch((_, getters) => isListenedEpisodeCleanupEnabled(getters), enabled => {
     if (enabled) readPending().forEach(removeWhenUnused)
   }, { immediate: true })
