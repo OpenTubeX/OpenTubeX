@@ -20,15 +20,13 @@ import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 import store from '../store/index'
 
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
-import { useRelativeTimeClock } from '../composables/useRelativeTimeClock'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
+import { useSubscriptionFeedStatus } from '../composables/useSubscriptionFeedStatus'
 import { afterPageGestures } from '../helpers/pageGestures'
 import { updateVideoListAfterProcessing } from '../helpers/subscriptionFilters'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
-import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../helpers/utils'
-import { formatShortDateTime } from '../helpers/dateFormat'
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const tabUi = useTemplateRef('tabUi')
 useKeepAliveEffectScope()
 
@@ -39,13 +37,9 @@ const attemptedFetch = ref(false)
 const useCustomShortsPlayer = computed(() => store.getters.getUseCustomShortsPlayer)
 /** @type {import('vue').Ref<number | null>} */
 const lastRemoteRefreshSuccessTimestamp = ref(null)
-const dateFormat = computed(() => store.getters.getDateFormat)
-const timeFormat = computed(() => store.getters.getTimeFormat)
 
 let alreadyLoadedRemotely = false
 let remoteRefreshRunning = false
-
-const now = useRelativeTimeClock()
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const subscriptionCacheReady = computed(() => store.getters.getSubscriptionCacheReady)
@@ -72,68 +66,16 @@ const cacheEntriesForAllActiveProfileChannels = computed(() => {
   return entries
 })
 
-const videoCacheForAllActiveProfileChannelsPresent = computed(() => {
-  // A group can leave no channels for this feed, which has nothing to fetch
-  if (activeSubscriptionList.value.length === 0) {
-    return true
-  }
-
-  if (cacheEntriesForAllActiveProfileChannels.value.length < activeSubscriptionList.value.length) {
-    return false
-  }
-
-  return cacheEntriesForAllActiveProfileChannels.value.every((cacheEntry) => {
-    return cacheEntry.videos != null
-  })
-})
-
-const isShortsRefreshOrImportActive = computed(() => (
-  (store.getters.getSubscriptionFeedRefreshInProgress && store.getters.getSubscriptionFeedRefreshTab === 'shorts') ||
-  store.getters.getSubscriptionFeedImportTab === 'shorts'
-))
-
-// The channels the last update label was computed for
-let lastShortRefreshTimestampList = null
-const lastShortRefreshTimestamp = computed((previous) => {
-  const channels = activeSubscriptionList.value
-  const sameChannels = channels === lastShortRefreshTimestampList
-  lastShortRefreshTimestampList = channels
-  // A feed without channels has nothing that could be updated, even though
-  // refreshing it completes
-  if (channels.length === 0) {
-    return ''
-  }
-
-  // Cache is not ready when data is just loaded from remote
-  if (lastRemoteRefreshSuccessTimestamp.value) {
-    // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
-    const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionShortsLastRefreshTimestamp ?? 0)
-    return getRelativeTimeFromDate(timestamp, true, true, now.value)
-  }
-
-  // Avoid scanning every channel's cache entry on every channel update during
-  // a refresh, unless another profile or group shows other channels.
-  if (isShortsRefreshOrImportActive.value && previous !== undefined && sameChannels) {
-    return previous
-  }
-
-  if (
-    !videoCacheForAllActiveProfileChannelsPresent.value ||
-    cacheEntriesForAllActiveProfileChannels.value.length === 0
-  ) {
-    return ''
-  }
-
-  // Closed-app refreshes skip unchanged channels, so their cache entries keep
-  // the previous fetch time while the completed refresh is newer.
-  let latestTimestamp = store.getters.getSubscriptionShortsLastRefreshTimestamp ?? 0
-  cacheEntriesForAllActiveProfileChannels.value.forEach((cacheEntry) => {
-    const timestamp = cacheEntry.timestamp.getTime()
-    // An invalid persisted date compares false instead of hiding valid ones.
-    if (timestamp > latestTimestamp) latestTimestamp = timestamp
-  })
-  if (latestTimestamp === 0) return ''
-  return getRelativeTimeFromDate(latestTimestamp, true, true, now.value)
+const {
+  cacheForAllActiveProfileChannelsPresent: videoCacheForAllActiveProfileChannelsPresent,
+  lastRefreshTimestamp,
+  nextAutoRefreshTimestamp,
+  nextAutoRefreshTooltip
+} = useSubscriptionFeedStatus({
+  feed: 'shorts',
+  activeSubscriptionList,
+  cacheEntries: cacheEntriesForAllActiveProfileChannels,
+  lastRemoteRefreshSuccessTimestamp
 })
 
 const refreshTitle = computed(() => {
@@ -141,49 +83,6 @@ const refreshTitle = computed(() => {
 })
 
 const hasNewContent = computed(() => tabUi.value?.hasNewContent === true)
-
-const nextAutoRefreshTimestamp = computed(() => {
-  const timestamp = store.getters.getSubscriptionShortsNextAutoRefreshTimestamp
-  const interval = parseInt(store.getters.getSubscriptionShortsAutoRefreshInterval, 10)
-
-  if (!timestamp || Number.isNaN(interval) || interval <= 0) {
-    return ''
-  }
-
-  return formatShortDateTime(timestamp, locale.value, dateFormat.value, timeFormat.value)
-})
-
-const nextAutoRefreshTooltip = computed(() => {
-  const timestamp = store.getters.getSubscriptionShortsNextAutoRefreshTimestamp
-  const interval = parseInt(store.getters.getSubscriptionShortsAutoRefreshInterval, 10)
-
-  if (!timestamp || Number.isNaN(interval) || interval <= 0) {
-    return ''
-  }
-
-  const relativeTime = getRelativeTimeValue(timestamp - now.value)
-
-  return getCachedRelativeTimeFormat(locale.value, 'auto').format(relativeTime.value, relativeTime.unit)
-})
-
-/**
- * @param {number} remainingMs
- */
-function getRelativeTimeValue(remainingMs) {
-  const direction = remainingMs < 0 ? -1 : 1
-  const absRemainingSeconds = Math.max(Math.round(Math.abs(remainingMs) / 1000), 0)
-
-  if (absRemainingSeconds < 60) {
-    return { value: direction * absRemainingSeconds, unit: 'second' }
-  }
-
-  const absRemainingMinutes = Math.round(absRemainingSeconds / 60)
-  if (absRemainingMinutes < 60) {
-    return { value: direction * absRemainingMinutes, unit: 'minute' }
-  }
-
-  return { value: direction * Math.round(absRemainingMinutes / 60), unit: 'hour' }
-}
 
 // Watching the channel ids instead of deep watching the subscription list,
 // avoids traversing every channel object on unrelated changes
@@ -321,7 +220,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
 defineExpose({
   refresh: loadVideosForSubscriptionsFromRemote,
   isLoading,
-  lastRefreshTimestamp: lastShortRefreshTimestamp,
+  lastRefreshTimestamp,
   nextAutoRefreshTimestamp,
   nextAutoRefreshTooltip,
   refreshTitle,
