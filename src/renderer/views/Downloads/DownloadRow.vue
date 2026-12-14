@@ -527,10 +527,11 @@ function getThumbnailSwipeAction(direction) {
   // A file's own duration, kept apart from the history's, which can change before the swipe runs
   const fileDurations = new Map()
   const entries = videos.map(video => {
-    const file = props.download.files.find(file => file.videoId === video.videoId)
-    if (file.duration != null) fileDurations.set(video.videoId, file.duration)
+    // Media of other sites is known by its address, and its file by its extractor's ID
+    const duration = video.lengthSeconds ?? props.download.files.find(file => file.videoId === video.videoId)?.duration
+    if (duration != null) fileDurations.set(video.videoId, duration)
     const history = store.getters.getHistoryCacheById[video.videoId]
-    const entry = { ...video, ...history, lengthSeconds: file.duration ?? history?.lengthSeconds }
+    const entry = { ...video, ...history, lengthSeconds: duration ?? history?.lengthSeconds }
     delete entry.route
     return entry
   })
