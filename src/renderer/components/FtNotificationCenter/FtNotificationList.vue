@@ -125,6 +125,7 @@ import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import store from '../../store/index'
 
 import { finishTransition } from '../../helpers/animationSpeed'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { getRelativeTimeFromDate, openInternalPath } from '../../helpers/utils'
 import { getNotificationTabTitle, NOTIFICATION_KIND_ICONS } from '../../helpers/notificationHistory'
 import { VIEW_NOTIFICATION_PATHS } from '../../../notificationHistory'
@@ -183,6 +184,18 @@ let swipe = null
  * @type {HTMLElement | null}
  */
 let swipedRow = null
+/** The row follows the latest swipe position once per frame. */
+const swipeWrite = createFrameWrite()
+
+/**
+ * @param {HTMLElement} row
+ * @param {number} offset
+ * @param {number} width
+ */
+function placeSwipedRow(row, offset, width) {
+  row.style.translate = `${offset}px 0`
+  row.style.opacity = String(Math.max(0.2, 1 - Math.abs(offset) / width))
+}
 
 /**
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
@@ -218,8 +231,8 @@ function moveSwipe(event) {
   }
   swipe.samples = swipe.samples.filter(sample => event.timeStamp - sample.time <= FLICK_WINDOW)
   swipe.samples.push({ time: event.timeStamp, offset })
-  row.style.translate = `${offset}px 0`
-  row.style.opacity = String(Math.max(0.2, 1 - Math.abs(offset) / swipe.width))
+  const { width } = swipe
+  swipeWrite.schedule(() => placeSwipedRow(row, offset, width))
 }
 
 /** @param {PointerEvent} event */
@@ -230,6 +243,9 @@ function finishSwipe(event) {
   swipe = null
   if (!locked) return
   const row = /** @type {HTMLElement} */ (event.currentTarget)
+  // The row leaves or settles from where the finger released it.
+  swipeWrite.cancel()
+  placeSwipedRow(row, offset, width)
   swipedRow = row
   row.addEventListener('click', suppressSwipeClick, true)
   // A finger held still before release is no longer flicking.
@@ -251,6 +267,7 @@ function cancelSwipe(event) {
   if (swipe?.id !== event.pointerId) return
   const { locked } = swipe
   swipe = null
+  swipeWrite.cancel()
   if (locked) settle(/** @type {HTMLElement} */ (event.currentTarget))
 }
 

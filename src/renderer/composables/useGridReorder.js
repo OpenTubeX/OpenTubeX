@@ -1,6 +1,7 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue'
 
 import { lightHaptic } from '../helpers/mobileHaptics.js'
+import { createFrameWrite } from '../helpers/frameWrite'
 import { computeReorderOffsets } from '../helpers/reorderOffsets'
 import { getViewportHeight } from '../helpers/viewport'
 
@@ -39,6 +40,8 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   const draggedId = ref(null)
   let session = null
   let scrollFrame = null
+  // The cards follow the latest pointer position once per frame.
+  const moveWrite = createFrameWrite()
   let lastScrollTime = null
 
   /** @param {PointerEvent} event */
@@ -196,7 +199,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
       begin()
       if (!session) return
     }
-    update()
+    moveWrite.schedule(update)
     if (scrollFrame === null) scrollFrame = requestAnimationFrame(autoScroll)
   }
 
@@ -305,6 +308,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     }
     session.x = event.clientX
     session.y = event.clientY
+    moveWrite.cancel()
     update()
     settle(true)
   }
@@ -369,6 +373,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     events.removeEventListener('lostpointercapture', onPointerCancel)
     if (list.hasPointerCapture(pointerId)) list.releasePointerCapture(pointerId)
     clearTimeout(session.holdTimer)
+    moveWrite.cancel()
     cancelAnimationFrame(scrollFrame)
     scrollFrame = null
     lastScrollTime = null

@@ -547,6 +547,7 @@ import {
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../../helpers/platform'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import {
   createSettingsSearchIndex,
   findSettingsSearchTab,
@@ -2325,11 +2326,13 @@ function dragWindow(event) {
   })
   // Updating reactive bounds here also rerenders the settings controls and their
   // scrollbar directives. Only commit the final bounds when the drag stops.
-  applyLiveBounds(false)
+  dragLiveBoundsWrite.schedule(() => applyLiveBounds(false))
 }
 
 /** @type {number | null} */
 let resizeLiveBoundsFrame = null
+// The window follows the latest drag position once per frame.
+const dragLiveBoundsWrite = createFrameWrite()
 
 function applyLiveBounds(includeSize = true) {
   if (!liveBounds || !settingsWindowRef.value) return
@@ -2347,9 +2350,12 @@ function flushResizeLiveBounds() {
 }
 
 function commitLiveBounds() {
+  // The committed bounds render only where they differ from the last ones,
+  // so the window must already show the final bounds.
+  dragLiveBoundsWrite.flush()
   if (resizeLiveBoundsFrame !== null) {
     cancelAnimationFrame(resizeLiveBoundsFrame)
-    resizeLiveBoundsFrame = null
+    flushResizeLiveBounds()
   }
   if (liveBounds === null) return
   windowBounds.value = liveBounds

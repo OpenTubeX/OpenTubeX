@@ -3,6 +3,7 @@ import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { applyAnimationSpeed } from '../helpers/animationSpeed'
 import { findSwipeTab, shouldFinishPageSwipe } from '../helpers/capacitorPageSwipe'
 import { getFixedBackgroundContainment } from '../helpers/fixedBackground'
+import { createFrameWrite } from '../helpers/frameWrite'
 import { holdPageGesture } from '../helpers/pageGestures'
 import { withTimeoutFallback } from '../../sharedUtils.js'
 
@@ -53,6 +54,8 @@ export function usePageSwipe({ store, topNav, isAnyPromptOpen, activeTabId, pres
    * @type {{ fromId: string, toId: string, from: PageSwipePart, to: PageSwipePart } | null}
    */
   let pageSwipeDom = null
+  // The latest position of the finger, which the next frame writes.
+  const pageSwipeWrite = createFrameWrite()
 
   /** @param {string} tabId @returns {PageSwipePart} */
   function createPageSwipePart(tabId) {
@@ -70,6 +73,7 @@ export function usePageSwipe({ store, topNav, isAnyPromptOpen, activeTabId, pres
   }
 
   function clearPageSwipeDom() {
+    pageSwipeWrite.cancel()
     if (!pageSwipeDom) return
     resetPageSwipePart(pageSwipeDom.from)
     resetPageSwipePart(pageSwipeDom.to)
@@ -176,7 +180,9 @@ export function usePageSwipe({ store, topNav, isAnyPromptOpen, activeTabId, pres
     event.preventDefault()
 
     if (pointer.organizer) {
-      pointer.organizer.update(event.clientY - pointer.y)
+      const { organizer } = pointer
+      const distance = event.clientY - pointer.y
+      pageSwipeWrite.schedule(() => organizer.update(distance))
       return
     }
 
@@ -204,7 +210,8 @@ export function usePageSwipe({ store, topNav, isAnyPromptOpen, activeTabId, pres
         containerTop: pointer.containerTop
       }
     }
-    applyPageSwipeTransform(pointer.fromId, target.id, direction, offset, pointer.width)
+    const { fromId, width } = pointer
+    pageSwipeWrite.schedule(() => applyPageSwipeTransform(fromId, target.id, direction, offset, width))
     if (event.type !== 'pointerup') pointer.hadMoveFrame = true
   }
 
@@ -223,6 +230,8 @@ export function usePageSwipe({ store, topNav, isAnyPromptOpen, activeTabId, pres
     // threshold, into the release, so a drag ends where the finger lifted, not
     // at the last move the page handled.
     if (!canceled) movePageSwipe(event)
+    // The settle animation starts from the release position.
+    pageSwipeWrite.flush()
     pageSwipePointer = null
     // Keep suppression for the click dispatched with pointerup, then expire it
     // even when capture release or cancellation produces no click.

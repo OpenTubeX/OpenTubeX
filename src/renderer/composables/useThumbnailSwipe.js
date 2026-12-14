@@ -1,13 +1,18 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 
+import { createFrameWrite } from '../helpers/frameWrite.js'
+
 /** Touch-only thumbnail shortcuts; taps and vertical scrolling keep their normal behavior. */
 export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
   const swipe = ref(null)
   let pointer = null
   let settleTimer = null
+  // The card renders the latest swipe position once per frame.
+  const swipeWrite = createFrameWrite()
   const enabled = computed(() => !!(getAction('left') || getAction('right')))
 
   function cancelSwipe() {
+    swipeWrite.cancel()
     clearTimeout(settleTimer)
     settleTimer = null
     pointer = null
@@ -15,6 +20,7 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
   }
 
   function settleSwipe() {
+    swipeWrite.cancel()
     pointer = null
     const duration = getSettleDuration()
     if (!swipe.value || duration === 0) {
@@ -71,7 +77,7 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
     event.stopPropagation()
     const direction = distance < 0 ? 'left' : 'right'
     const action = getAction(direction)
-    swipe.value = action
+    const next = action
       ? {
           direction,
           action,
@@ -80,12 +86,14 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
           settling: false,
         }
       : null
+    swipeWrite.schedule(() => { swipe.value = next })
   }
 
   function finishSwipe(event) {
     if (!pointer || pointer.id !== event.pointerId) return
     // Use the release position as well, including reversals since the last move.
     moveSwipe(event)
+    swipeWrite.flush()
     const finished = swipe.value
     const locked = pointer?.locked
     settleSwipe()

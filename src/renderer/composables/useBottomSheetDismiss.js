@@ -1,5 +1,6 @@
 import { nextTick, onBeforeUnmount, watch } from 'vue'
 import { applyAnimationSpeed } from '../helpers/animationSpeed'
+import { createFrameWrite } from '../helpers/frameWrite'
 import { combineAndroidBackPreviews, registerAndroidBackSheet, settleAndroidBackAnimation } from '../helpers/androidBackGesture'
 import { createAndroidBackSlidePreview } from '../helpers/androidBackSlide'
 import { holdPageGesture } from '../helpers/pageGestures'
@@ -24,6 +25,8 @@ function getSheetBackdrop(container) {
 // `submenu` slides the submenu's view off the sheet when Back returns from it.
 export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () => true, submenu = null } = {}) {
   let drag = null
+  // The sheet follows the latest drag position once per frame.
+  const dragWrite = createFrameWrite()
   let suppressClick = false
   let sheetAnimation = null
   let isLeaving = false
@@ -95,6 +98,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
   }
 
   function clearDrag() {
+    dragWrite.cancel()
     drag = null
     window.removeEventListener('pointermove', movePointer, true)
     window.removeEventListener('pointerup', endPointer, true)
@@ -142,7 +146,10 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     }
     if (event.cancelable) event.preventDefault()
     drag.offset = Math.max(0, distance)
-    sheet.value.style.transform = `translateY(${drag.originOffset + drag.offset}px)`
+    const position = `translateY(${drag.originOffset + drag.offset}px)`
+    dragWrite.schedule(() => {
+      if (sheet.value) sheet.value.style.transform = position
+    })
   }
 
   function movePointer(event) {
@@ -155,6 +162,8 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     move(touch.clientX, touch.clientY, event)
   }
   function finish() {
+    // Settling starts from where the finger lifted.
+    dragWrite.flush()
     const { active, offset, start, startOffset } = drag
     clearDrag()
     if (!active) return
@@ -224,6 +233,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     }))
   }
   function transition(container, done, leaving) {
+    dragWrite.flush()
     isLeaving = leaving
     const element = container.querySelector('[data-bottom-sheet]')
     const backdrop = getSheetBackdrop(container)

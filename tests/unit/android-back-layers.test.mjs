@@ -9,6 +9,8 @@ import { HIDDEN_MODAL_BACKDROP } from '../../src/renderer/helpers/modalBackdropH
 const backSource = readFileSync(new URL('../../src/renderer/composables/useAndroidBack.js', import.meta.url), 'utf8')
 const sheetSource = readFileSync(new URL('../../src/renderer/composables/useBottomSheetDismiss.js', import.meta.url), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')
+const frameWriteSource = readFileSync(new URL('../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8')
+  .replace(/^export /gm, '')
 
 function backFunction(name, context = {}) {
   const start = backSource.indexOf(`function ${name}(`)
@@ -71,7 +73,9 @@ function bottomSheet({ canDismissOnBack, onDismiss = () => {} } = {}) {
   backdrop.querySelector = () => element
   const sheet = ref(null)
   let dismissed = 0
-  const useBottomSheetDismiss = vm.runInNewContext(`${sheetSource}; useBottomSheetDismiss`, {
+  const useBottomSheetDismiss = vm.runInNewContext(`${frameWriteSource}\n${sheetSource}; useBottomSheetDismiss`, {
+    requestAnimationFrame: callback => setImmediate(callback),
+    cancelAnimationFrame: clearImmediate,
     process: { env: { IS_CAPACITOR: true } },
     watch,
     nextTick,

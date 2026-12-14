@@ -7,10 +7,12 @@ import { getAndroidBackSheet, registerAndroidBackSheet, settleAndroidBackAnimati
 
 const source = (await readFile(new URL('../../src/renderer/components/FtMobileSheet/FtMobileSheet.vue', import.meta.url), 'utf8'))
   .split('<script setup>')[1].split('</script>')[0].replace(/^import .*\n/gm, '')
+const frameWriteSource = (await readFile(new URL('../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8')).replace(/^export /gm, '')
 
 function mountSheet(t, { reducedMotion = false } = {}) {
   const scope = effectScope()
   const cleanup = []
+  const frames = []
   const landscape = ref(false)
   const attributes = new Set()
   const observed = []
@@ -123,9 +125,11 @@ function mountSheet(t, { reducedMotion = false } = {}) {
     unlockBodyScroll() {},
     motionTiming: (_token, duration, easing) => reducedMotion ? { duration: 0, easing: 'linear' } : { duration, easing },
     matchMedia: () => ({ matches: true }),
-    getComputedStyle: () => ({ transform: 'none', opacity: 1, getPropertyValue: () => '' })
+    getComputedStyle: () => ({ transform: 'none', opacity: 1, getPropertyValue: () => '' }),
+    requestAnimationFrame: callback => frames.push(callback),
+    cancelAnimationFrame: id => { if (id) frames[id - 1] = null },
   }
-  scope.run(() => vm.runInNewContext(source + '\nglobalThis.state = { expanded, updatePresentation, sheetStyle, startDrag, moveDrag, endDrag, cancelDrag, handleHeaderClick };\nglobalThis.RealmPromise = Promise;', context))
+  scope.run(() => vm.runInNewContext(frameWriteSource + source + '\nglobalThis.state = { expanded, updatePresentation, sheetStyle, startDrag, moveDrag, endDrag, cancelDrag, handleHeaderClick };\nglobalThis.RealmPromise = Promise;', context))
   const unmount = () => { cleanup.splice(0).forEach(callback => callback()); scope.stop() }
   t.after(unmount)
   return {
@@ -142,7 +146,13 @@ function mountSheet(t, { reducedMotion = false } = {}) {
     animations,
     unmount,
     resize() { resizeCallback?.() },
-    async settle() { await nextTick(); await nextTick(); await nextTick() }
+    async settle() { await nextTick(); await nextTick(); await nextTick() },
+    /** Runs the next animation frame and returns how many callbacks it ran. */
+    frame() {
+      const pending = frames.splice(0).filter(Boolean)
+      for (const callback of pending) callback()
+      return pending.length
+    }
   }
 }
 
@@ -238,11 +248,15 @@ test('sheet header controls allow dragging without capturing ordinary taps', asy
   assert.deepEqual(sheet.events, [])
 
   sheet.state.startDrag(event)
+  sheet.state.moveDrag({ ...event, clientY: 420 })
   sheet.state.moveDrag({ ...event, clientY: 430 })
+  assert.equal(sheet.frame(), 1, 'moves within a frame share one write')
   assert.equal(sheet.element.style.transform, 'translateY(30px)')
   assert.deepEqual(captures, [1], 'a vertical drag on a button must capture on the header')
   sheet.state.moveDrag({ ...event, clientY: 500 })
   sheet.state.endDrag(event)
+  assert.equal(sheet.element.style.transform, 'translateY(100px)', 'closing starts from the last position')
+  assert.equal(sheet.frame(), 0, 'release leaves no stale write')
   assert.deepEqual(sheet.events.map(([name]) => name), ['close'])
 })
 

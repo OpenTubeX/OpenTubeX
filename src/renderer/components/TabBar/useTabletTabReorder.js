@@ -1,5 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
 import { lightHaptic } from '../../helpers/mobileHaptics.js'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
@@ -17,8 +18,11 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
   let dropTimer = null
   let clickTimer = null
   let scrollFrame = null
+  // The tabs follow the latest pointer position once per frame.
+  const moveWrite = createFrameWrite()
 
   function reset() {
+    moveWrite.cancel()
     clearTimeout(holdTimer)
     clearTimeout(dropTimer)
     cancelAnimationFrame(scrollFrame)
@@ -149,7 +153,7 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     if (!dragging.value) closeActions()
     dragging.value = true
     session.currentX = event.clientX
-    updatePosition()
+    moveWrite.schedule(updatePosition)
     autoScroll()
   }
 
@@ -157,6 +161,8 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
     if (!session || session.pointerId !== event.pointerId || settling.value) return
     cancelAnimationFrame(scrollFrame)
     scrollFrame = null
+    // The drop uses the order at the last position.
+    moveWrite.flush()
     if (!dragging.value) {
       reset()
       releaseClickSuppression()
