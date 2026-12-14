@@ -268,7 +268,7 @@ import store from '../../../store/index'
 import { useGridReorder } from '../../../composables/useGridReorder'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useSortMenu } from '../../../composables/useSortMenu'
-import { moveItemToRenderedOrder } from '../../../../orderedItems'
+import { mergeRememberedOrder, moveItemToRenderedOrder } from '../../../../orderedItems'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import {
@@ -466,12 +466,14 @@ async function removeFeeds(removedFeeds) {
       shownUrls.slice(0, shownUrls.indexOf(focusedUrl)).findLast(url => !urls.has(url))
     : undefined
 
-  // Undo restores the feeds as they were saved, at their places in the custom order
-  /** @type {{ feed: import('../../../helpers/rssFeeds').RssFeed, index: number }[]} */
+  // Undo restores the feeds as they were saved
+  /** @type {import('../../../helpers/rssFeeds').RssFeed[]} */
   let removed = []
   const saved = await store.dispatch('updateFollowedRssFeeds', (followed) => {
-    removed = followed.flatMap((feed, index) => urls.has(feed.url) ? [{ feed, index }] : [])
-    return removed.length === 0 ? followed : followed.filter(feed => !urls.has(feed.url))
+    removed = followed.filter(feed => urls.has(feed.url))
+    if (removed.length === 0) return followed
+    rememberedOrder = mergeRememberedOrder(followed.map(feed => feed.url), rememberedOrder)
+    return followed.filter(feed => !urls.has(feed.url))
   })
   if (nextUrl !== undefined && document.activeElement === document.body) {
     feedList.value?.querySelector(`[data-feed-url="${CSS.escape(nextUrl)}"] .removeFeed button`)?.focus()
@@ -485,23 +487,51 @@ async function removeFeeds(removedFeeds) {
   showToast({
     message: t('Subscriptions.RSS Feeds.Feeds Removed', { count: removed.length }, removed.length),
     icon: ['fas', 'trash'],
-    buttons: [{
-      label: t('Undo'),
-      icon: ['fas', 'arrow-rotate-left'],
-      primary: true,
-      // Feeds followed again meanwhile, such as by sync, stay where they are
-      action: async () => {
-        const restoredSaved = await store.dispatch('updateFollowedRssFeeds', (followed) => {
-          const followedUrls = new Set(followed.map(feed => feed.url))
-          const restored = followed.slice()
-          for (const { feed, index } of removed) {
-            if (!followedUrls.has(feed.url)) restored.splice(Math.min(index, restored.length), 0, feed)
-          }
-          return restored
-        })
-        if (restoredSaved === false) showFeedsNotSavedToast()
-      },
-    }],
+    buttons: [undoRemovalButton(removed)],
+  })
+}
+
+/**
+ * The order of the followed feeds when feeds were last removed, which keeps the
+ * removed ones, so that undoing several removals in any order puts every feed
+ * back between the same neighbors
+ * @type {string[]}
+ */
+let rememberedOrder = []
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed[]} removed
+ */
+function undoRemovalButton(removed) {
+  return {
+    label: t('Undo'),
+    icon: ['fas', 'arrow-rotate-left'],
+    primary: true,
+    action: () => undoRemoval(removed),
+  }
+}
+
+/**
+ * @param {import('../../../helpers/rssFeeds').RssFeed[]} removed
+ */
+async function undoRemoval(removed) {
+  const removedFeeds = new Map(removed.map(feed => [feed.url, feed]))
+  const saved = await store.dispatch('updateFollowedRssFeeds', (followed) => {
+    const followedFeeds = new Map(followed.map(feed => [feed.url, feed]))
+    // Feeds followed again meanwhile, such as by sync, stay where they are
+    const order = mergeRememberedOrder(followed.map(feed => feed.url), rememberedOrder, url => removedFeeds.has(url))
+    // Feeds that no remembered order holds, such as after reopening the settings, go last
+    const restored = order.map(url => followedFeeds.get(url) ?? removedFeeds.get(url))
+    const ordered = new Set(order)
+    const missing = removed.filter(feed => !ordered.has(feed.url))
+    return restored.length === followed.length && missing.length === 0 ? followed : [...restored, ...missing]
+  })
+  if (saved !== false) return
+  // The toast that offered Undo has closed, so the error offers it again
+  showToast({
+    message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'),
+    icon: ['fas', 'circle-exclamation'],
+    buttons: [undoRemovalButton(removed)],
   })
 }
 
