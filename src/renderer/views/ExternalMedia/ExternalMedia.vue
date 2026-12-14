@@ -1965,6 +1965,7 @@ function handlePlayerError(error) {
     console.warn('The downloaded file could not play, streaming it instead', error)
     streamedUrl = mediaUrl.value
     failedPlayback = player.value?.hasPlaybackPosition ? { position: getPlaybackPosition(), timestamp: appliedQueryTimestamp ?? null } : null
+    keepPlaybackStateForReload()
     loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback)
     return
   }
@@ -1983,12 +1984,7 @@ function handlePlayerError(error) {
   savePosition()
   // Its stream URLs may no longer work, such as when a livestream ended, so yt-dlp runs again once
   if (sourceFromCache && error?.code !== 6001) {
-    // Media that had started continues as the viewer left it, playing or paused,
-    // also where media starts automatically or doesn't
-    if (mediaStarted) {
-      queuedAutoplay.value = mediaPlaying
-      pausedForRecovery.value = !mediaPlaying
-    }
+    keepPlaybackStateForReload()
     loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback, true)
     return
   }
@@ -1996,6 +1992,16 @@ function handlePlayerError(error) {
   errorMessage.value = drmError.value
     ? t('Video.External DRM Protected')
     : error?.message ?? String(error)
+}
+
+/**
+ * Media that had started continues as the viewer left it, playing or paused,
+ * also where media starts automatically or doesn't, once it loads again.
+ */
+function keepPlaybackStateForReload() {
+  if (!mediaStarted) return
+  queuedAutoplay.value = mediaPlaying
+  pausedForRecovery.value = !mediaPlaying
 }
 
 /**
@@ -2160,6 +2166,7 @@ function getDownloadedPlayback(url) {
  * @param {boolean} [useCookies]
  */
 function retryMedia(url, useCookies) {
+  pausedForRecovery.value = false
   loadMedia(url, useCookies, failedPlayback)
 }
 
@@ -2180,7 +2187,6 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   showDownloadPrompt.value = false
   if (seekTimer !== null) clearTimeout(seekTimer)
   seekTimer = null
-  if (!refreshCache) pausedForRecovery.value = false
   if (url !== mediaUrl.value) {
     currentPlaybackRate.value = defaultPlaybackRate.value
     currentVideoQuality.value = null
@@ -2309,6 +2315,7 @@ const queuedAutoplay = ref(false)
 // Also the downloaded file, such as when Downloads plays the media that streams here
 watch([() => route.query.url, () => route.query.downloadId, () => route.query.downloadFilePath], ([url]) => {
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
+  pausedForRecovery.value = false
   streamedUrl = null
   loadMedia(url)
 }, { immediate: true })
