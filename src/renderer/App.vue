@@ -342,12 +342,15 @@ import { syncHomeWidgets } from './helpers/homeWidgets'
 import { AppShortcuts } from '@capawesome/capacitor-app-shortcuts'
 import { playbackScreenWake } from './helpers/playbackScreenWake'
 import { App as CapacitorApp } from '@capacitor/app'
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { Capacitor } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
 import { computed, defineAsyncComponent, effectScope, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useScrollClamp } from './composables/useScrollClamp'
 import { usePhoneLayout } from './composables/usePhoneLayout'
 import { useTitleBarOverlay } from './composables/useTitleBarOverlay'
+import { useAndroidBack } from './composables/useAndroidBack'
+import { useAppTheme } from './composables/useAppTheme'
+import { usePageSwipe } from './composables/usePageSwipe'
 import { useI18n } from 'vue-i18n'
 import i18n, { tmWithFallback } from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
@@ -373,55 +376,30 @@ import { resolveIconifyId } from './icons/resolveIconifyId.js'
 
 import store from './store/index'
 import { isSyncServerOidcCallbackUrl } from './helpers/sync-server-oidc'
-import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../materialThemeConstants.js'
-import { SIGNAL_THEME_VALUES } from '../signalTheme.js'
-import { androidDynamicColors, desktopSystemAccentColor, ensureMaterialThemeLoaded, getAndroidDynamicColors, initializeAndroidDynamicColors, isMaterialThemeLoaded, onAndroidDynamicColorsChanged } from './helpers/dynamicColors'
 import {
-  exitAndroidApp,
   getAndroidTelevision,
   getAndroidHardwareKeyboardState,
   isAndroidLauncherReturnInProgress,
   setAndroidIncognitoKeyboard,
   setAndroidPictureInPictureDocumentState,
-  setAndroidSystemBarsBackground,
   whileAndroidGamepadConnected
 } from './helpers/androidUi'
-import {
-  applyThemeToDocument,
-  getThemeBackground,
-  getThemePrimaryColor,
-  handleCustomThemeUpdated,
-  loadCustomThemes,
-} from './helpers/customTheme'
-import { repairSystemThemeSettings } from './helpers/customThemeSync'
+import { loadCustomThemes } from './helpers/customTheme'
 
 import packageDetails from '../../package.json'
 import { MAIN_PROFILE_ID, MULTIPLE_TABS_CONFIRM_THRESHOLD, KeyboardShortcuts } from '../constants'
 import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, setDataScope } from '../datastores/handlers/index'
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
-import { updateAppIcon, updateTrayIcon } from './helpers/desktopIcons'
-import { resolveBaseTheme, resolveSystemThemeSettings } from '../appearanceSettings'
-import { calculateColorLuminance, resolveColor } from './helpers/colors'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
 import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { initializeAndroidBack } from './helpers/androidBack'
-import {
-  combineAndroidBackPreviews,
-  getAndroidBackPage,
-  getAndroidBackPlayer,
-  getAndroidBackSheet,
-  getAndroidBackView
-} from './helpers/androidBackGesture'
-import { createAndroidBackDialogPreview } from './helpers/androidBackDialog'
-import { getSettingsWindowIconButton, getUtilityWindowCloseKeyframes, getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
+import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
 import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
 import { startProgressBarOperation } from './helpers/progressBar'
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from './helpers/platform'
-import { cacheStartupAppearance, revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
+import { revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
 import { mirrorAppState, useRootClass } from './helpers/rootClasses'
-import { applyAnimationSpeed } from './helpers/animationSpeed'
-import { getFixedBackgroundContainment } from './helpers/fixedBackground'
 import {
   shouldShowProgressStartToast,
   shouldUseProgressToast,
@@ -457,7 +435,6 @@ import { canMarkHistoryEntryAsWatched } from './helpers/history'
 import { setupPhoneViewport } from './helpers/phoneViewport'
 import { createCapacitorUiScale } from './helpers/capacitorUiScale'
 import { usesCapacitorTabletLayout } from './helpers/capacitorLayout'
-import { findSwipeTab, shouldFinishPageSwipe } from './helpers/capacitorPageSwipe'
 import { getThumbnailListStyles } from './constants/thumbnailSize'
 import { getUiDensityScale } from './constants/uiDensity'
 import {
@@ -489,9 +466,8 @@ import { initializeCapacitorPullToRefresh } from './helpers/capacitorPullToRefre
 import { initializeHapticFeedback } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
-import { holdPageGesture } from './helpers/pageGestures'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
-import { isVideoId, withTimeoutFallback } from '../sharedUtils.js'
+import { isVideoId } from '../sharedUtils.js'
 
 const loadTabBar = () => import('./components/TabBar/TabBar.vue')
 const TabBar = defineAsyncComponent(loadTabBar)
@@ -543,294 +519,6 @@ const tabContainers = computed(() => {
 const activeTabId = computed(() => store.getters.getActiveTabId)
 const presentedTabId = computed(() => store.getters.getPresentedTabId)
 const selectionRevision = computed(() => store.state.tabs.selectionRevision)
-const pageSwipeNeighborIds = computed(() => {
-  if (!isCapacitor || activeTabId.value !== presentedTabId.value) return []
-  return [-1, 1]
-    .map(direction => findSwipeTab(store.getters.getTabs, presentedTabId.value, direction)?.id)
-    .filter(Boolean)
-})
-
-const topNav = useTemplateRef('topNav')
-const organizerSwipeActive = ref(false)
-const organizerPrewarming = ref(false)
-const pageSwipe = shallowRef(null)
-// The pages slide out of the viewport sideways, which must not evict their rows.
-let releasePageSwipeGesture = null
-watch(() => pageSwipe.value !== null, swiping => {
-  if (swiping) {
-    releasePageSwipeGesture ??= holdPageGesture()
-  } else {
-    releasePageSwipeGesture?.()
-    releasePageSwipeGesture = null
-  }
-}, { flush: 'sync' })
-let pageSwipePointer = null
-let pageSwipeClickPointerId = null
-let pageSwipeClickTimeout = null
-/**
- * The two tabs a page swipe moves. They follow the finger with a transform set
- * here, so a move neither renders them again nor lays them out.
- * @typedef {{ element: HTMLElement | null, animation: Animation | null, fields: { element: HTMLElement, name: string }[] }} PageSwipePart
- * @type {{ fromId: string, toId: string, from: PageSwipePart, to: PageSwipePart } | null}
- */
-let pageSwipeDom = null
-
-/** @param {string} tabId @returns {PageSwipePart} */
-function createPageSwipePart(tabId) {
-  const element = document.querySelector(`.tabContent[data-tab-id="${CSS.escape(tabId)}"]`)
-  return { element: element instanceof HTMLElement ? element : null, animation: null, fields: [] }
-}
-
-/** @param {PageSwipePart} part */
-function resetPageSwipePart(part) {
-  part.animation?.cancel()
-  part.animation = null
-  part.element?.style.removeProperty('transform')
-  for (const { element, name } of part.fields) element.style.removeProperty(name)
-  part.fields = []
-}
-
-function clearPageSwipeDom() {
-  if (!pageSwipeDom) return
-  resetPageSwipePart(pageSwipeDom.from)
-  resetPageSwipePart(pageSwipeDom.to)
-  pageSwipeDom = null
-}
-
-function getPageSwipeTransform(offset) {
-  return `translate3d(${offset}px, 0, 0)`
-}
-
-function applyPageSwipeTransform(fromId, toId, direction, offset, width) {
-  if (!pageSwipeDom || pageSwipeDom.fromId !== fromId || pageSwipeDom.toId !== toId) {
-    clearPageSwipeDom()
-    const dom = { fromId, toId, from: createPageSwipePart(fromId), to: createPageSwipePart(toId) }
-    pageSwipeDom = dom
-    // The transform makes each tab contain the fixed card fields of themes
-    // that paint them, see getFixedBackgroundContainment. Measure them once
-    // the render for this swipe has positioned the incoming tab.
-    nextTick(() => {
-      if (pageSwipeDom !== dom) return
-      for (const part of [dom.from, dom.to]) {
-        if (!part.element) continue
-        part.fields = getFixedBackgroundContainment(part.element)
-        for (const { element, name, value } of part.fields) element.style.setProperty(name, value)
-      }
-    })
-  }
-  pageSwipeDom.from.element?.style.setProperty('transform', getPageSwipeTransform(offset))
-  pageSwipeDom.to.element?.style.setProperty('transform', getPageSwipeTransform(offset + direction * width))
-  return pageSwipeDom
-}
-
-function clearPageSwipeClick() {
-  window.clearTimeout(pageSwipeClickTimeout)
-  pageSwipeClickTimeout = null
-  pageSwipeClickPointerId = null
-}
-
-function startPageSwipe(event) {
-  if (event.isPrimary) clearPageSwipeClick()
-  if (!isCapacitor || event.pointerType !== 'touch' || !event.isPrimary ||
-      pageSwipe.value || organizerSwipeActive.value || isAnyPromptOpen.value ||
-      activeTabId.value !== presentedTabId.value ||
-      !event.target.closest('.topNavInner') ||
-      event.target.closest('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"], .dropdownLayer, .ft-input-component .options')) return
-
-  const area = document.querySelector('.app > .routerView')?.getBoundingClientRect()
-  if (!area?.width) return
-  pageSwipePointer = {
-    id: event.pointerId,
-    fromId: presentedTabId.value,
-    x: event.clientX,
-    y: event.clientY,
-    time: event.timeStamp,
-    width: area.width,
-    scrollTop: window.scrollY,
-    // Where the tabs' container starts in the document, below the header.
-    containerTop: area.top + window.scrollY,
-    dragging: false,
-    hadMoveFrame: false,
-    canceled: false
-  }
-}
-
-function movePageSwipe(event) {
-  const pointer = pageSwipePointer
-  if (!pointer || pointer.id !== event.pointerId || pointer.canceled) return
-
-  const distance = event.clientX - pointer.x
-  const verticalDistance = Math.abs(event.clientY - pointer.y)
-  if (!pointer.dragging) {
-    if (Math.max(Math.abs(distance), verticalDistance) < 10) return
-    if (verticalDistance > Math.abs(distance) * 1.2) {
-      const organizer = topNav.value?.organizerSwipe
-      if (event.clientY <= pointer.y || !organizer?.begin()) {
-        pageSwipePointer = null
-        return
-      }
-      pointer.organizer = organizer
-      organizerSwipeActive.value = true
-    } else if (Math.abs(distance) < verticalDistance * 1.2) {
-      return
-    }
-  }
-
-  if (isAnyPromptOpen.value || activeTabId.value !== pointer.fromId || presentedTabId.value !== pointer.fromId) {
-    // Keep tracking the release so cancellation cannot turn a drag into a click.
-    pointer.canceled = true
-    clearPageSwipeDom()
-    pageSwipe.value = null
-    if (pointer.organizer) {
-      pointer.organizer.cancel()
-      organizerSwipeActive.value = false
-    }
-    return
-  }
-
-  if (!pointer.dragging) {
-    pointer.dragging = true
-    pageSwipeClickPointerId = event.pointerId
-    // A drag that starts with the release has nothing left to capture.
-    if (event.type !== 'pointerup') event.currentTarget.setPointerCapture(event.pointerId)
-  }
-  event.preventDefault()
-
-  if (pointer.organizer) {
-    pointer.organizer.update(event.clientY - pointer.y)
-    return
-  }
-
-  const direction = distance < 0 ? 1 : -1
-  const target = findSwipeTab(store.getters.getTabs, pointer.fromId, direction)
-  if (!target) {
-    clearPageSwipeDom()
-    if (pageSwipe.value !== null) pageSwipe.value = null
-    return
-  }
-  const offset = Math.max(-pointer.width, Math.min(pointer.width, distance))
-  const current = pageSwipe.value
-  if (current?.fromId === pointer.fromId && current.toId === target.id && current.direction === direction) {
-    // Update the transform imperatively on the DOM so dragging triggers no
-    // Vue re-renders, style recalculations, layouts, or repaints.
-    current.offset = offset
-  } else {
-    pageSwipe.value = {
-      fromId: pointer.fromId,
-      toId: target.id,
-      direction,
-      offset,
-      width: pointer.width,
-      scrollTop: pointer.scrollTop,
-      containerTop: pointer.containerTop
-    }
-  }
-  applyPageSwipeTransform(pointer.fromId, target.id, direction, offset, pointer.width)
-  if (event.type !== 'pointerup') pointer.hadMoveFrame = true
-}
-
-function suppressPageSwipeClick(event) {
-  if (event.detail === 0 || event.pointerId !== pageSwipeClickPointerId) return
-  clearPageSwipeClick()
-  event.preventDefault()
-  event.stopPropagation()
-}
-
-async function finishPageSwipe(event, canceled = false) {
-  const pointer = pageSwipePointer
-  if (!pointer || pointer.id !== event.pointerId) return
-  const hadMoveFrame = pointer.hadMoveFrame
-  // A busy page can merge its last moves, even the first one past the drag
-  // threshold, into the release, so a drag ends where the finger lifted, not
-  // at the last move the page handled.
-  if (!canceled) movePageSwipe(event)
-  pageSwipePointer = null
-  // Keep suppression for the click dispatched with pointerup, then expire it
-  // even when capture release or cancellation produces no click.
-  if (pointer.dragging) pageSwipeClickTimeout = window.setTimeout(clearPageSwipeClick, 0)
-  if (pointer.organizer) {
-    try {
-      await pointer.organizer.finish(event.timeStamp - pointer.time, canceled || pointer.canceled || isAnyPromptOpen.value || activeTabId.value !== pointer.fromId || presentedTabId.value !== pointer.fromId)
-    } finally {
-      organizerSwipeActive.value = false
-    }
-    return
-  }
-  const swipe = pageSwipe.value
-  if (!swipe) return
-
-  const commit = !canceled && !isAnyPromptOpen.value && shouldFinishPageSwipe(swipe.offset, swipe.width, event.timeStamp - pointer.time) &&
-    findSwipeTab(store.getters.getTabs, swipe.fromId, swipe.direction)?.id === swipe.toId
-  const targetOffset = commit ? -swipe.direction * swipe.width : 0
-  const reducedMotion = document.documentElement.dataset.reducedMotion === 'reduce'
-  if (!reducedMotion && !hadMoveFrame) {
-    // All moves merged into the release: let the incoming tab render once first.
-    await nextTick()
-    await new Promise(resolve => requestAnimationFrame(resolve))
-    if (pageSwipe.value !== swipe) return
-  }
-  const settledSwipe = { ...swipe, offset: targetOffset }
-  pageSwipe.value = settledSwipe
-  await nextTick()
-  if (pageSwipe.value !== settledSwipe) return
-  if (reducedMotion) {
-    applyPageSwipeTransform(swipe.fromId, swipe.toId, swipe.direction, targetOffset, swipe.width)
-  } else {
-    const dom = applyPageSwipeTransform(swipe.fromId, swipe.toId, swipe.direction, swipe.offset, swipe.width)
-    const timing = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' }
-    const edge = swipe.direction * swipe.width
-    const finished = [[dom.from, 0], [dom.to, edge]].map(([part, start]) => {
-      if (!part.element) return null
-      part.animation = applyAnimationSpeed(part.element.animate([
-        { transform: getPageSwipeTransform(swipe.offset + start) },
-        { transform: getPageSwipeTransform(targetOffset + start) }
-      ], timing))
-      return part.animation.finished.catch(() => {})
-    })
-    // The timeout covers the slowest 25% animation-speed setting if the page is hidden.
-    await withTimeoutFallback(Promise.all(finished), 1000)
-  }
-  if (pageSwipe.value !== settledSwipe) return
-  try {
-    if (commit && !isAnyPromptOpen.value && activeTabId.value === swipe.fromId && presentedTabId.value === swipe.fromId &&
-        findSwipeTab(store.getters.getTabs, swipe.fromId, swipe.direction)?.id === swipe.toId) {
-      // The incoming tab ended where it is laid out. Presenting it moves it and
-      // restores its scroll position, which its transform and the card field
-      // insets measured for it would no longer match.
-      if (pageSwipeDom) resetPageSwipePart(pageSwipeDom.to)
-      await capacitorTabService.activateTab(swipe.toId)
-    }
-  } finally {
-    clearPageSwipeDom()
-    pageSwipe.value = null
-  }
-}
-
-/** Lets the phone tab organizer draw once before its first opening, see its prewarm(). */
-async function prewarmTabOrganizer() {
-  const organizer = topNav.value?.organizerSwipe
-  if (!organizer || document.visibilityState !== 'visible' || pageSwipePointer || pageSwipe.value ||
-    organizerSwipeActive.value || isAnyPromptOpen.value || activeTabId.value !== presentedTabId.value) return
-  organizerPrewarming.value = true
-  try {
-    await organizer.prewarm()
-  } finally {
-    organizerPrewarming.value = false
-  }
-}
-
-function cancelPageSwipe(event) {
-  if (event) {
-    finishPageSwipe(event, true)
-    return
-  }
-  clearPageSwipeClick()
-  clearPageSwipeDom()
-  topNav.value?.organizerSwipe?.cancel()
-  organizerSwipeActive.value = false
-  pageSwipePointer = null
-  pageSwipe.value = null
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const isSideNavOpen = computed(() => store.getters.getIsSideNavOpen)
@@ -939,6 +627,22 @@ function closeSideNav() {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const isAnyPromptOpen = computed(() => store.getters.isAnyPromptOpen)
+
+const topNav = useTemplateRef('topNav')
+const {
+  pageSwipe,
+  pageSwipeNeighborIds,
+  organizerSwipeActive,
+  organizerPrewarming,
+  startPageSwipe,
+  movePageSwipe,
+  finishPageSwipe,
+  cancelPageSwipe,
+  suppressPageSwipeClick,
+  prewarmTabOrganizer,
+  releasePageSwipeGesture,
+} = usePageSwipe({ store, topNav, isAnyPromptOpen, activeTabId, presentedTabId, capacitorTabService })
+
 const sharedYoutubeLink = ref(null)
 let sharedYoutubeLinkId = 0
 
@@ -1094,7 +798,6 @@ function handleOpenMobileContextMenu(event) {
   openMobileContextActions(event.detail)
 }
 const tabOrganizerOpen = ref(false)
-const showAndroidExitPrompt = ref(false)
 const settingsSearchTarget = ref(null)
 watch(() => store.getters.getSettingsWindowSectionRequest, request => {
   if (request) settingsSearchTarget.value = null
@@ -1897,47 +1600,7 @@ onMounted(async () => {
     await store.dispatch('updateLandingPage', tutorialState.landingPageToInitialize)
   }
 
-  if (themes !== null) {
-    try {
-      store.commit('setCustomThemes', themes)
-      customThemesLoaded = true
-      if (baseTheme.value === 'custom' && themes.length > 0) {
-        await store.dispatch('repairShownSetting', { settingId: 'baseTheme', value: `custom:${themes[0].id}` })
-      }
-      await sanitizeAppearanceSettings(themes)
-    } catch (error) {
-      console.error('Failed to load custom theme:', error)
-    }
-  }
-  removeCustomThemeListener = handleCustomThemeUpdated(async (themes) => {
-    store.commit('setCustomThemes', themes)
-    customThemesLoaded = true
-    // A later update can commit newer themes while this one repairs settings.
-    await repairSystemThemeSettings(store, store.getters.getCustomThemes)
-    // Another window can have deleted a custom theme of the active profile's own settings.
-    await sanitizeAppearanceSettings(store.getters.getCustomThemes, true)
-    updateTheme()
-  })
-  appearanceSettingsReady = true
-  const initialTheme = baseTheme.value === 'system'
-    ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-    : baseTheme.value
-  const needsDynamicColors = isCapacitor && !process.env.IS_IOS && (
-    initialTheme === 'dynamic' ||
-    (MATERIAL_THEME_VALUES.includes(initialTheme) && store.getters.getMaterialSeedColor === MATERIAL_SYSTEM_SEED) ||
-    (SIGNAL_THEME_VALUES.includes(initialTheme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)
-  )
-  if (needsDynamicColors) {
-    await initializeAndroidDynamicColors().catch(error => {
-      console.error('Failed to load initial Android dynamic colors:', error)
-    })
-  }
-  if (MATERIAL_THEME_VALUES.includes(initialTheme)) {
-    await ensureMaterialThemeLoaded()
-  }
-  updateTheme({ cacheAppearance: false })
-  if (store.getters.getTrayIconPreset !== 'theme') refreshTrayIcon()
-  if (store.getters.getAppIconPreset !== 'theme') refreshAppIcon()
+  await applySavedAppearance(themes)
 
   if (defaultInvidiousInstance.value === '' || process.env.SELF_HOSTED_INVIDIOUS) {
     await store.dispatch('setRandomCurrentInvidiousInstance')
@@ -2219,7 +1882,7 @@ onBeforeUnmount(() => {
   removeShimmerVisibility?.()
   removeInternetConnectivitySettingsListener?.()
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
-  releasePageSwipeGesture?.()
+  releasePageSwipeGesture()
   capacitorTabService?.dispose()
   removeCapacitorTabPreviews?.()
   removeCapacitorTabAvatars?.()
@@ -2229,10 +1892,9 @@ onBeforeUnmount(() => {
   delete document.documentElement.dataset.modalBackdrop
   document.documentElement.style.removeProperty('--ui-density')
   removeGamepadNavigation()
-  removeCustomThemeListener()
+  disposeAppTheme()
   cancelIdleStartupWork()
   cancelTabSwitcher()
-  systemColorScheme.removeEventListener('change', handleSystemColorSchemeChange)
   if (isElectron) {
     window.ftElectron.tabs.setPreviewCapturePaused(false)
     window.ftElectron.tabs.setShortcutsBlocked(false).catch(() => {})
@@ -2472,8 +2134,6 @@ function startBackgroundMonitors() {
   }
 }
 
-/** @type {import('vue').ComputedRef<string>} */
-const baseTheme = computed(() => store.getters.getBaseTheme)
 const capacitorUiScale = isCapacitor ? createCapacitorUiScale(window, document) : null
 watch(() => store.getters.getUiScale, value => {
   capacitorUiScale?.setScale(value)
@@ -2483,98 +2143,8 @@ onBeforeUnmount(setupPhoneViewport(window, document, isCapacitor && !process.env
 onBeforeUnmount(() => capacitorUiScale?.dispose())
 
 const appFont = computed(() => store.getters.getAppFont)
-let removeCustomThemeListener = () => {}
-let customThemesLoaded = false
-const systemColorScheme = window.matchMedia('(prefers-color-scheme: dark)')
-const systemUsesDarkTheme = ref(systemColorScheme.matches)
-systemColorScheme.addEventListener('change', handleSystemColorSchemeChange)
-
-if (isCapacitor) {
-  let dynamicColorsListener
-  let disposed = false
-  const receiveColors = (colors) => {
-    if (disposed) return
-    androidDynamicColors.value = colors
-    const theme = baseTheme.value === 'system'
-      ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-      : baseTheme.value
-    if (MATERIAL_THEME_VALUES.includes(theme) ||
-      (SIGNAL_THEME_VALUES.includes(theme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)) updateTheme()
-  }
-  onMounted(() => {
-    whenStartupSplashHidden(async () => {
-      if (disposed) return
-      try {
-        dynamicColorsListener = await onAndroidDynamicColorsChanged(receiveColors)
-        if (disposed) {
-          await dynamicColorsListener?.remove()
-          return
-        }
-        receiveColors(await getAndroidDynamicColors())
-      } catch (error) {
-        console.error('Failed to load Android dynamic colors:', error)
-      }
-    })
-  })
-  onBeforeUnmount(() => {
-    disposed = true
-    dynamicColorsListener?.remove()
-  })
-}
-
-if (isElectron) {
-  let disposed = false
-  let receivedUpdate = false
-  const receiveAccent = color => {
-    if (disposed) return
-    desktopSystemAccentColor.value = normalizeSystemAccentColor(color)
-    if (baseTheme.value === 'dynamic' || [store.getters.getMaterialSeedColor, store.getters.getSignalAccentColor].includes(MATERIAL_SYSTEM_SEED)) updateTheme()
-  }
-  const removeListener = window.ftElectron.handleSystemAccentColorUpdated(color => {
-    receivedUpdate = true
-    receiveAccent(color)
-  })
-  window.ftElectron.getSystemAccentColor().then(color => {
-    if (!receivedUpdate) receiveAccent(color)
-  }).catch(error => console.error('Failed to load system accent color:', error))
-  onBeforeUnmount(() => {
-    disposed = true
-    removeListener()
-  })
-}
-
-watch(baseTheme, updateTheme)
-watch(() => store.getters.getMaterialSeedColor, updateTheme)
-watch(() => store.getters.getSignalAccentColor, updateTheme)
+const { updateTheme, cacheNextStartupAppearance, applySavedAppearance, disposeAppTheme } = useAppTheme({ store })
 watch(appFont, updateAppFont)
-watch(() => store.getters.getSystemLightTheme, updateTheme)
-watch(() => store.getters.getSystemDarkTheme, updateTheme)
-
-/** @type {import('vue').ComputedRef<string>} */
-const mainColor = computed(() => store.getters.getMainColor)
-
-watch(mainColor, updateTheme)
-watch(() => store.getters.getHideStartupSplash, cacheNextStartupAppearance)
-watch(() => store.getters.getCustomThemes, cacheNextStartupAppearance)
-// The own settings of the profile switched to, or those sync or a restore
-// gave the active profile, can name a deleted custom theme. Only the shown
-// settings repair them.
-watch(() => [
-  store.state.settings.profileSettingsState.applied,
-  store.getters.getBaseTheme,
-  store.getters.getSystemLightTheme,
-  store.getters.getSystemDarkTheme,
-  store.getters.getMainColor,
-  store.getters.getSecColor,
-], () => {
-  if (!customThemesLoaded) return
-  sanitizeAppearanceSettings(store.getters.getCustomThemes, true).catch(error => console.error(error))
-})
-
-/** @type {import('vue').ComputedRef<string>} */
-const secColor = computed(() => store.getters.getSecColor)
-
-watch(secColor, updateTheme)
 
 /** @type {import('vue').ComputedRef<number>} */
 const uiRoundness = computed(() => store.getters.getUiRoundness)
@@ -2596,131 +2166,11 @@ const thumbnailSize = computed(() => store.getters.getThumbnailSize)
 
 watch(thumbnailSize, updateThumbnailListSize)
 
-let appearanceSettingsReady = false
-watch(() => store.getters.getTrayIconPreset, refreshTrayIcon)
-watch(() => store.getters.getAppIconPreset, refreshAppIcon)
-
-function refreshTrayIcon() {
-  if (isElectron && appearanceSettingsReady) {
-    updateTrayIcon(store.getters.getTrayIconPreset).catch(error => console.error('Unable to update tray icon', error))
-  }
-}
-
-function refreshAppIcon() {
-  if (isElectron && appearanceSettingsReady) {
-    updateAppIcon(store.getters.getAppIconPreset).catch(error => console.error('Unable to update app icon', error))
-  }
-}
-
-function updateTheme({ cacheAppearance = true } = {}) {
-  // Keep Android's cached native background until the saved theme is known.
-  // Applying the store's temporary system default can otherwise flash white.
-  if (isCapacitor && Capacitor.getPlatform() === 'android' && !appearanceSettingsReady) return
-  const effectiveTheme = baseTheme.value === 'system'
-    ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-    : baseTheme.value
-  if (MATERIAL_THEME_VALUES.includes(effectiveTheme) && !isMaterialThemeLoaded()) {
-    ensureMaterialThemeLoaded().then(() => updateTheme({ cacheAppearance }))
-    return
-  }
-  applyThemeToDocument(
-    effectiveTheme, mainColor.value, secColor.value, findCustomTheme(effectiveTheme),
-    store.getters.getMaterialSeedColor, store.getters.getSignalAccentColor
-  )
-  if (cacheAppearance) cacheNextStartupAppearance()
-  if (store.getters.getTrayIconPreset === 'theme') refreshTrayIcon()
-  if (store.getters.getAppIconPreset === 'theme') refreshAppIcon()
-  updateSystemBarsStyle()
-}
-
-function findCustomTheme(theme) {
-  const customThemes = store.getters.getCustomThemes
-  return customThemes.find(({ id }) => `custom:${id}` === theme) ??
-    (theme === 'custom' ? customThemes[0] : null) ?? null
-}
-
-// The splash paints before the settings load. Electron's main process reads
-// the background from them; the primary color and Capacitor's whole
-// appearance come from this cache.
-function cacheNextStartupAppearance() {
-  if (!(isElectron || isCapacitor) || !appearanceSettingsReady) return
-  const lightTheme = baseTheme.value === 'system' ? store.getters.getSystemLightTheme : baseTheme.value
-  const darkTheme = baseTheme.value === 'system' ? store.getters.getSystemDarkTheme : baseTheme.value
-  if ((MATERIAL_THEME_VALUES.includes(lightTheme) || MATERIAL_THEME_VALUES.includes(darkTheme)) && !isMaterialThemeLoaded()) {
-    ensureMaterialThemeLoaded().then(() => cacheNextStartupAppearance())
-    return
-  }
-  const appearance = (dark) => {
-    const theme = baseTheme.value === 'system'
-      ? (dark ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-      : baseTheme.value
-    const seed = store.getters.getMaterialSeedColor
-    const background = getThemeBackground(theme, store.getters.getCustomThemes, dark, seed)
-    const primary = getThemePrimaryColor(
-      theme, mainColor.value, secColor.value, findCustomTheme(theme), seed, store.getters.getSignalAccentColor, dark
-    )
-    return { background, dark: calculateColorLuminance(background) !== '#000000', primary }
-  }
-  cacheStartupAppearance({
-    light: appearance(false),
-    dark: appearance(true),
-    hideSplash: store.getters.getHideStartupSplash
-  })
-}
-
-function updateSystemBarsStyle() {
-  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SystemBars')) return
-
-  // Native video needs a transparent WebView; use the theme backdrop behind it.
-  const bodyStyle = getComputedStyle(document.body)
-  const backgroundColor = bodyStyle.getPropertyValue('--bg-color').trim() || bodyStyle.backgroundColor
-  const usesDarkIcons = calculateColorLuminance(backgroundColor) === '#000000'
-  Promise.all([
-    setAndroidSystemBarsBackground(backgroundColor, ['system', 'dynamic'].includes(baseTheme.value)),
-    SystemBars.setStyle({
-      style: usesDarkIcons ? SystemBarsStyle.Light : SystemBarsStyle.Dark
-    })
-  ]).catch((error) => {
-    console.error('Failed to update system bar style:', error)
-  })
-}
-
 function updateAppFont() {
   document.body.style.setProperty(
     '--app-font-family',
     getAppFontFamily(appFont.value)
   )
-}
-
-/**
- * Replaces theme settings that name missing custom themes and invalid colors.
- * @param {object[]} customThemes
- * @param {boolean} [profileOnly] only those the active profile replaces with
- *   its own values. The main process repairs the shared ones.
- */
-async function sanitizeAppearanceSettings(customThemes, profileOnly = false) {
-  const replaced = store.state.settings.profileSettingsState.shared
-  const systemThemes = resolveSystemThemeSettings({
-    systemLightTheme: store.getters.getSystemLightTheme,
-    systemDarkTheme: store.getters.getSystemDarkTheme,
-  }, customThemes)
-  const settings = [
-    ['BaseTheme', resolveBaseTheme(store.getters.getBaseTheme, 'system', customThemes)],
-    ['SystemLightTheme', systemThemes.systemLightTheme],
-    ['SystemDarkTheme', systemThemes.systemDarkTheme],
-    ['MainColor', resolveColor(store.getters.getMainColor, 'Red')],
-    ['SecColor', resolveColor(store.getters.getSecColor, 'Blue')],
-  ]
-
-  await Promise.all(settings.map(([name, value]) => {
-    if (profileOnly && !Object.hasOwn(replaced, name.charAt(0).toLowerCase() + name.slice(1))) return null
-    return store.getters[`get${name}`] === value ? null : store.dispatch('repairShownSetting', { settingId: name.charAt(0).toLowerCase() + name.slice(1), value })
-  }))
-}
-
-function handleSystemColorSchemeChange(event) {
-  systemUsesDarkTheme.value = event.matches
-  if (['system', 'dynamic'].includes(baseTheme.value)) updateTheme()
 }
 
 function updateUiRoundness() {
@@ -3289,206 +2739,6 @@ function goHistoryFromCommandPalette(offset) {
     return navigation.go(presentedTabId.value, offset)
   }
   return router.go(offset)
-}
-
-const ANDROID_EXIT_PROMPT_VALUES = ['quit', 'cancel', 'neverAskAgain']
-const androidExitPromptNames = computed(() => [
-  t('Close Confirmation.Quit'),
-  t('Cancel'),
-  t('Close Confirmation.Never Ask Again')
-])
-
-async function requestAndroidAppExit() {
-  if (!store.getters.getConfirmCloseApp) {
-    await exitAndroidApp()
-    return
-  }
-
-  showAndroidExitPrompt.value = true
-}
-
-/** @param {'quit' | 'cancel' | 'neverAskAgain' | null} option */
-async function handleAndroidExitPromptAnswer(option) {
-  showAndroidExitPrompt.value = false
-  if (option === 'neverAskAgain') {
-    await store.dispatch('updateConfirmCloseApp', false)
-  }
-  if (option === 'quit' || option === 'neverAskAgain') {
-    await exitAndroidApp()
-  }
-}
-
-function getAndroidBackTarget() {
-  const modalDialog = [...document.querySelectorAll('dialog:modal')].at(-1)
-  const settingsWindow = settingsWindowOpen.value ? document.querySelector('.settingsWindow') : null
-  const openDialog = [...document.querySelectorAll('dialog[open]')].at(-1)
-  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : document
-  const prompt = [...document.querySelectorAll('.prompt:not([inert])')].at(-1)
-  const phoneSearch = document.querySelector('.topNav.phoneSearchOpen')
-  const phoneTabDialog = document.querySelector('.capacitorPhoneTabDialog')
-  const tabTarget = phoneTabDialog?.contains(focused) ? focused : phoneTabDialog
-  const searchTarget = phoneSearch?.contains(focused) ? focused : phoneSearch
-  // Color pickers in settings are teleported out of the window they belong to.
-  const colorPicker = document.querySelector('.colorPickerPopover')
-  const colorPickerTarget = colorPicker?.contains(focused) ? focused : colorPicker
-  // Focused popups inside a prompt or settings close before their window.
-  const promptTarget = prompt?.contains(focused) ? focused : prompt
-  return colorPickerTarget ?? modalDialog ?? promptTarget ?? (settingsWindow?.contains(focused) ? focused : settingsWindow) ?? openDialog ?? tabTarget ?? searchTarget ?? focused
-}
-
-async function handleAndroidBack() {
-  // A remote's Back releases a slider before it closes the view around it.
-  if (deactivateActiveRangeInput()) return
-  if (mobileContextMenuOpen.value) {
-    mobileContextMenu.value.back()
-    return
-  }
-
-  const sideNavShown = isSideNavBackTarget()
-  const hadOpenLayer = hasVisibleGamepadLayer() || sideNavShown
-  const target = getAndroidBackTarget()
-  const escapeEvent = new KeyboardEvent('keydown', {
-    key: 'Escape',
-    code: 'Escape',
-    bubbles: true,
-    cancelable: true,
-  })
-
-  if (sideNavShown) {
-    closeSideNav()
-    return
-  }
-  if (!target.dispatchEvent(escapeEvent) || hadOpenLayer) {
-    return
-  }
-  if (document.fullscreenElement !== null) {
-    await document.exitFullscreen()
-    return
-  }
-
-  const tabId = presentedTabId.value
-  if (tabId && store.getters.getTabHistoryState(tabId).canGoBack) {
-    await navigation.back(tabId)
-    return
-  }
-
-  await requestAndroidAppExit()
-}
-
-function shouldInterceptAndroidBack() {
-  const tabId = presentedTabId.value
-  return Boolean(store.getters.getConfirmCloseApp ||
-    (tabId && store.getters.getTabHistoryState(tabId).canGoBack) ||
-    isSideNavShown() || settingsWindowOpen.value || isAnyPromptOpen.value ||
-    mobileContextMenuOpen.value ||
-    document.fullscreenElement || document.querySelector('.ftVideoPlayer.fullWindow, dialog[open], .topNav.phoneSearchOpen, .iconDropdown, [data-gamepad-active]') ||
-    hasVisibleGamepadLayer())
-}
-
-/** Narrow layouts show the bottom navigation bar instead of the drawer. */
-function isSideNavShown() {
-  return isSideNavOpen.value && window.matchMedia('(width > 680px)').matches
-}
-
-/** Back closes the side nav only when no layer is open above it. */
-function isSideNavBackTarget() {
-  return isSideNavShown() && !isAnyPromptOpen.value && !settingsWindowOpen.value &&
-    !mobileContextMenuOpen.value && !document.querySelector('dialog[open]') &&
-    !getAndroidBackPopup(document.activeElement ?? document.body)
-}
-
-/** @param {Element} target */
-function getAndroidBackPopup(target) {
-  const popup = target.closest?.('[data-settings-escape-scope], .iconDropdown, .colorPickerPopover, .contextMenu')
-  if (popup) return popup
-  const id = target.closest?.('[aria-expanded="true"][aria-controls]')?.getAttribute('aria-controls')
-  const controlled = id ? document.getElementById(id) : null
-  // Disclosure buttons also control panels, which Back does not close.
-  return controlled?.matches('[role="listbox"], [role="menu"], [role="dialog"]') ? controlled : null
-}
-
-function getAndroidBackPreview() {
-  if (mobileContextMenuOpen.value) {
-    const sheet = mobileContextMenu.value.sheet
-    return sheet ? getAndroidBackSheet(sheet) : null
-  }
-  if (isSideNavBackTarget()) {
-    const drawer = document.querySelector('.sideNav')
-    if (!drawer) return null
-    const overlay = useWatchSideNavOverlay.value
-    return createAndroidBackDialogPreview(drawer, handleAndroidBack, isSideNavBackTarget, () => overlay
-      ? [
-          { transform: 'translateX(0)' },
-          { transform: `translateX(${(isLocaleRightToLeft.value ? 1 : -1) * drawer.getBoundingClientRect().width}px)` }
-        ]
-      // The rail pushes the page, so it collapses like the button does.
-      : [{ inlineSize: getComputedStyle(drawer).inlineSize }, { inlineSize: 'var(--desktop-nav-rail-width)' }])
-  }
-  const target = getAndroidBackTarget()
-  // FtMobileSheet's bottom sheets sit in a modal dialog, which is the target.
-  const bottomSheet = target.closest?.('[data-bottom-sheet]') ?? target.querySelector?.(':scope > .bottomSheetLayer > [data-bottom-sheet]')
-  const sheet = getAndroidBackSheet(bottomSheet) ?? getAndroidBackSheet(target)
-  if (sheet && !target.classList.contains('compactSheet')) return sheet
-  const popup = getAndroidBackPopup(target)
-  if (popup) {
-    return createAndroidBackDialogPreview(popup, handleAndroidBack, () =>
-      popup.isConnected && getAndroidBackPopup(getAndroidBackTarget()) === popup)
-  }
-  const dialog = target.closest?.('.settingsWindow, .prompt, dialog[open]')
-  if (dialog && !target.closest?.('[aria-expanded="true"]')) {
-    const nested = dialog.hasAttribute('data-android-back-nested')
-    const isAvailable = () =>
-      dialog.isConnected && dialog.hasAttribute('data-android-back-nested') === nested &&
-      getAndroidBackTarget().closest?.('.settingsWindow, .prompt, dialog[open]') === dialog
-    // Back returns to the dialog's previous view, which it uncovers like a page.
-    if (nested) return getAndroidBackView(dialog)?.({ back: handleAndroidBack, isAvailable }) ?? null
-    if (dialog.matches('.settingsWindow')) {
-      // An opening morph owns the window. Ordinary Back closes it once the morph ends.
-      if (store.getters.getSettingsWindowMorphing) return null
-      // The gesture plays the morph into the header button, so closing must not replay it.
-      return createAndroidBackDialogPreview(dialog, () => store.dispatch('hideSettingsWindow'), isAvailable, element =>
-        getUtilityWindowCloseKeyframes(element, getSettingsWindowIconButton(store.getters.getSettingsWindowView)))
-    }
-    return createAndroidBackDialogPreview(dialog, handleAndroidBack, isAvailable)
-  }
-  const tabOverlay = target.closest?.('.capacitorPhoneTabOverlay')
-  if (tabOverlay) {
-    const isTarget = () => tabOverlay.isConnected && getAndroidBackTarget().closest?.('.capacitorPhoneTabOverlay') === tabOverlay
-    const tabDialog = tabOverlay.querySelector('.capacitorPhoneTabDialog:not([inert]):not([data-closing-to-page])')
-    // Back returns from tab history to open tabs inside the switcher.
-    if (tabDialog?.hasAttribute('data-android-back-nested')) {
-      return getAndroidBackView(tabDialog)?.({
-        back: handleAndroidBack,
-        isAvailable: () => isTarget() && tabDialog.isConnected && tabDialog.matches('[data-android-back-nested]:not([inert]):not([data-closing-to-page])')
-      }) ?? null
-    }
-    const isClosing = () => isTarget() && !tabOverlay.querySelector('.capacitorPhoneTabDialog:is([inert], [data-android-back-nested], [data-closing-to-page])')
-    if (!isClosing()) return null
-    return createAndroidBackDialogPreview(tabOverlay, handleAndroidBack, isClosing, () => [
-      { opacity: 1, transform: 'none' },
-      { opacity: 0, transform: 'scale(0.94)' }
-    ])
-  }
-  const search = target.closest?.('.topNav.phoneSearchOpen')
-  const searchContainer = search?.querySelector('.searchContainer')
-  if (searchContainer) {
-    return createAndroidBackDialogPreview(searchContainer, handleAndroidBack, () =>
-      searchContainer.isConnected && getAndroidBackTarget().closest?.('.topNav.phoneSearchOpen') === search, () => [
-      { opacity: 1, transform: 'none' },
-      { opacity: 0, transform: `translateX(${isLocaleRightToLeft.value ? -24 : 24}px)` }
-    ])
-  }
-  const tabId = presentedTabId.value
-  // Back closes the findbar before it changes history.
-  if (!tabId || settingsWindowOpen.value || isAnyPromptOpen.value || findbarVisible.value || hasVisibleGamepadLayer() ||
-    document.fullscreenElement || document.querySelector('dialog[open], .topNav.phoneSearchOpen')) return null
-  return combineAndroidBackPreviews([
-    getAndroidBackPlayer(tabId),
-    getAndroidBackPage(tabId)?.({
-      back: handleAndroidBack,
-      isAvailable: () => presentedTabId.value === tabId && store.getters.getTabHistoryState(tabId).canGoBack
-    })
-  ])
 }
 
 function handleAndroidPictureInPictureChange(event) {
@@ -4980,6 +4230,33 @@ watch(locale, (value) => {
 
   document.body.dir = isLocaleRightToLeft.value ? 'rtl' : 'ltr'
 }, { immediate: true })
+
+const {
+  ANDROID_EXIT_PROMPT_VALUES,
+  showAndroidExitPrompt,
+  androidExitPromptNames,
+  requestAndroidAppExit,
+  handleAndroidExitPromptAnswer,
+  handleAndroidBack,
+  shouldInterceptAndroidBack,
+  getAndroidBackPreview,
+} = useAndroidBack({
+  store,
+  t,
+  navigation,
+  presentedTabId,
+  isSideNavOpen,
+  closeSideNav,
+  useWatchSideNavOverlay,
+  isLocaleRightToLeft,
+  isAnyPromptOpen,
+  settingsWindowOpen,
+  findbarVisible,
+  mobileContextMenu,
+  mobileContextMenuOpen,
+  hasVisibleGamepadLayer,
+  deactivateActiveRangeInput,
+})
 
 /** @type {import('vue').ComputedRef<string>} */
 const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)

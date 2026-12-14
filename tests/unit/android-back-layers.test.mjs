@@ -6,14 +6,14 @@ import { nextTick, ref, watch } from 'vue'
 import { combineAndroidBackPreviews, settleAndroidBackAnimation } from '../../src/renderer/helpers/androidBackGesture.js'
 import { HIDDEN_MODAL_BACKDROP } from '../../src/renderer/helpers/modalBackdropHandoff.js'
 
-const appSource = readFileSync(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
+const backSource = readFileSync(new URL('../../src/renderer/composables/useAndroidBack.js', import.meta.url), 'utf8')
 const sheetSource = readFileSync(new URL('../../src/renderer/composables/useBottomSheetDismiss.js', import.meta.url), 'utf8')
   .replace(/^import .*$/gm, '').replace(/^export /gm, '')
 
-function appFunction(name, context = {}) {
-  const start = appSource.indexOf(`function ${name}(`)
-  const end = appSource.indexOf('\n}\n', start) + 2
-  return vm.runInNewContext(`${appSource.slice(start, end)}\n${name}`, context)
+function backFunction(name, context = {}) {
+  const start = backSource.indexOf(`function ${name}(`)
+  const end = backSource.indexOf('\n  }\n', start) + 4
+  return vm.runInNewContext(`${backSource.slice(start, end)}\n${name}`, context)
 }
 
 function animation() {
@@ -53,7 +53,7 @@ test('only popups close on Back, not panels controlled by expanded disclosure bu
   })
   elements.set('menu', element('menu'))
   elements.set('panel', element('region'))
-  const getPopup = appFunction('getAndroidBackPopup', { document: { getElementById: id => elements.get(id) } })
+  const getPopup = backFunction('getAndroidBackPopup', { document: { getElementById: id => elements.get(id) } })
   assert.equal(getPopup(element(null, { controls: 'menu' })), elements.get('menu'))
   assert.equal(getPopup(element(null, { controls: 'panel' })), null)
   const scoped = { closest: selector => selector.includes('data-settings-escape-scope') ? 'picker' : null }
@@ -112,7 +112,7 @@ test('Back targets a focused popup inside a prompt before the prompt itself', ()
     querySelector: () => null,
     querySelectorAll: selector => selector.startsWith('.prompt') ? [prompt] : [],
   }
-  const getTarget = appFunction('getAndroidBackTarget', { document, settingsWindowOpen: { value: false }, HTMLElement: Object })
+  const getTarget = backFunction('getAndroidBackTarget', { document, settingsWindowOpen: { value: false }, HTMLElement: Object })
   assert.equal(getTarget(), picker)
   document.activeElement = {}
   assert.equal(getTarget(), prompt)
@@ -127,16 +127,16 @@ test('Back targets a color picker teleported out of settings before the settings
     querySelector: selector => selector === '.colorPickerPopover' ? popover : selector === '.settingsWindow' ? settingsWindow : null,
     querySelectorAll: () => [],
   }
-  const getTarget = appFunction('getAndroidBackTarget', { document, settingsWindowOpen: { value: true }, HTMLElement: Object })
+  const getTarget = backFunction('getAndroidBackTarget', { document, settingsWindowOpen: { value: true }, HTMLElement: Object })
   assert.equal(getTarget(), field)
   document.activeElement = {}
   assert.equal(getTarget(), popover, 'the picker closes even when focus stayed outside it')
-  const getPopup = appFunction('getAndroidBackPopup', { document })
+  const getPopup = backFunction('getAndroidBackPopup', { document })
   assert.equal(getPopup({ closest: selector => selector.includes('.colorPickerPopover') ? popover : null }), popover)
 })
 
 test('Back closes a focused context menu as a popup', () => {
   const menu = {}
-  const getPopup = appFunction('getAndroidBackPopup', { document: {} })
+  const getPopup = backFunction('getAndroidBackPopup', { document: {} })
   assert.equal(getPopup({ closest: selector => selector.split(', ').includes('.contextMenu') ? menu : null }), menu)
 })
