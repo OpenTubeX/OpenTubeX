@@ -50,7 +50,10 @@
       class="twitchUserCardScroller"
       tabindex="0"
     >
-      <div class="twitchUserCardContent">
+      <div
+        ref="scrollportContent"
+        class="twitchUserCardContent"
+      >
         <p
           v-if="badges.length > 0"
           class="twitchUserCardBadges"
@@ -138,7 +141,8 @@ import store from '../../store/index'
 import { appFetch } from '../../helpers/rssHub'
 import { formatDate } from '../../helpers/dateFormat'
 import { formatNumber } from '../../helpers/utils'
-import { clampOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
+import { scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { getTwitchAccount, withTwitchAccount } from '../../helpers/twitchAccount'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { getPlatformChannelRoute } from '../../../platforms/index'
@@ -163,6 +167,9 @@ const { t, locale } = useI18n()
 const titleId = useId()
 const closeButton = useTemplateRef('closeButton')
 const scrollport = useTemplateRef('scrollport')
+const scrollportContent = useTemplateRef('scrollportContent')
+// A narrower chat, or fewer messages, shortens the scroll range.
+useScrollClamp(scrollport, scrollportContent)
 
 /** @type {import('vue').Ref<import('./twitchChat').TwitchChatUser | null>} */
 const profile = ref(null)
@@ -214,19 +221,8 @@ const channelLink = computed(() => {
 })
 
 // The card opens at their latest messages, also when it shows someone else.
-watch(() => props.login, () => {
-  const viewport = scrollport.value
-  if (viewport) scrollOverlayToEnd(viewport, viewport.querySelector('.twitchUserCardContent'))
-}, { flush: 'post' })
-watch(scrollport, (viewport, _previous, onCleanup) => {
-  if (!viewport) return
-  const content = viewport.querySelector('.twitchUserCardContent')
-  scrollOverlayToEnd(viewport, content)
-  // A narrower chat, or fewer messages, shortens the scroll range.
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(viewport, content))
-  observer.observe(viewport)
-  if (content) observer.observe(content)
-  onCleanup(() => observer.disconnect())
+watch([scrollport, () => props.login], ([viewport]) => {
+  if (viewport) scrollOverlayToEnd(viewport, scrollportContent.value)
 }, { flush: 'post' })
 
 /**

@@ -133,10 +133,7 @@
   >
     {{ reorderStatus }}
   </p>
-  <div
-    ref="fixedNavigationOptionsRef"
-    class="fixedNavigationOptions"
-  >
+  <div class="fixedNavigationOptions">
     <template v-if="props.layout === 'mobile'">
       <FtToggleSwitch
         :label="t('Settings.General Settings.Navigation.Hide Navigation Bar On Scroll')"
@@ -188,7 +185,7 @@
 <script setup>
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -202,6 +199,7 @@ import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
@@ -228,10 +226,8 @@ const itemPickerId = `navigation-item-picker-${useId().replaceAll(':', '')}`
 const itemPickerAnchorRef = useTemplateRef('itemPickerAnchorRef')
 const itemPickerListRef = useTemplateRef('itemPickerListRef')
 const itemPickerContentRef = useTemplateRef('itemPickerContentRef')
-const fixedNavigationOptionsRef = useTemplateRef('fixedNavigationOptionsRef')
-let itemPickerResizeObserver = null
-let navigationResizeObserver = null
 const settingsOverlayActive = useSettingsOverlay(closeItemPicker)
+useScrollClamp(itemPickerListRef, itemPickerContentRef, { enabled: settingsOverlayActive })
 
 const catalog = computed(() => NAVIGATION_ITEM_DEFINITIONS
   .filter(item => (!item.requiresLocalApi || process.env.SUPPORTS_LOCAL_API) && (!item.requiresYtDlp || supportsYtDlp))
@@ -320,48 +316,9 @@ function clampItemPickerScroll() {
   }
 }
 
-function stopObservingItemPicker() {
-  itemPickerResizeObserver?.disconnect()
-  itemPickerResizeObserver = null
-}
-
-function clampNavigationScroll() {
-  const content = fixedNavigationOptionsRef.value?.parentElement
-  const scroller = content?.closest('.customizerEditorScroll')
-  if (scroller) clampOverlayScrollTop(scroller, content)
-}
-
-watch(fixedNavigationOptionsRef, (options) => {
-  navigationResizeObserver?.disconnect()
-  navigationResizeObserver = null
-  if (!options) return
-
-  navigationResizeObserver = new ResizeObserver(clampNavigationScroll)
-  navigationResizeObserver.observe(options.parentElement)
-  navigationResizeObserver.observe(options.closest('.customizerEditorScroll'))
-  clampNavigationScroll()
-})
-
-watch(itemPickerOpen, async (isOpen) => {
-  stopObservingItemPicker()
-  if (!isOpen) return
-
-  await nextTick()
-  if (!settingsOverlayActive.value || !itemPickerOpen.value || itemPickerListRef.value === null || itemPickerContentRef.value === null) return
-
-  itemPickerResizeObserver = new ResizeObserver(clampItemPickerScroll)
-  itemPickerResizeObserver.observe(itemPickerListRef.value)
-  itemPickerResizeObserver.observe(itemPickerContentRef.value)
-  clampItemPickerScroll()
-})
-
 let stopOutsidePress = null
 onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside) })
-onBeforeUnmount(() => {
-  stopObservingItemPicker()
-  navigationResizeObserver?.disconnect()
-  stopOutsidePress?.()
-})
+onBeforeUnmount(() => stopOutsidePress?.())
 
 async function updateItems(items) {
   const saved = await store.dispatch('updateNavigationItems', items)

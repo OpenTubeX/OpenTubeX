@@ -35,7 +35,7 @@ function setup(searchVideos = videos.searchLocalVideosAsync) {
     },
     store: { subscribe: () => () => {}, getters: { getActiveProfile: { subscriptions: [] } } },
     document: {},
-    clampOverlayScrollTop() {},
+    useScrollClamp: () => () => {},
     restoreOverlayScrollTop() {},
     getLocalizedShortcut() {},
     lockBodyScroll() {},

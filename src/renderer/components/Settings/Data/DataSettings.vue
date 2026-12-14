@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -249,7 +249,7 @@ import ScheduledBackupSettings from './ScheduledBackupSettings.vue'
 import store from '../../../store/index'
 import { defaultUpdaterId, NON_TRANSFERABLE_SETTINGS, withSharedSettings } from '../../../store/modules/settings'
 import { migrateLegacySettings } from '../../../../datastores/settingsMigrations.js'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 
 import { MAIN_PROFILE_ID } from '../../../../constants'
@@ -365,19 +365,8 @@ const dataItems = computed(() => [{
 }])
 const backupImportContent = useTemplateRef('backupImportContent')
 const takeoutImportContent = useTemplateRef('takeoutImportContent')
-let importContentObserver
-watch([backupImportContent, takeoutImportContent], ([backup, takeout]) => {
-  importContentObserver?.disconnect()
-  const content = (backup ?? takeout)?.closest('.settingsSubpageContent')
-  const viewport = content?.closest('.settingsSubpageScroll')
-  if (!content || !viewport) return
-  const clampScroll = () => clampOverlayScrollTop(viewport, content)
-  importContentObserver = new ResizeObserver(clampScroll)
-  importContentObserver.observe(content)
-  importContentObserver.observe(viewport)
-  clampScroll()
-}, { flush: 'post' })
-onBeforeUnmount(() => importContentObserver?.disconnect())
+const importSubpageContent = () => (backupImportContent.value ?? takeoutImportContent.value)?.closest('.settingsSubpageContent')
+useScrollClamp(() => importSubpageContent()?.closest('.settingsSubpageScroll'), importSubpageContent)
 
 const backupBusy = ref(false)
 const showBackupImport = ref(false)

@@ -218,6 +218,7 @@ import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/ov
 import { useI18n } from 'vue-i18n'
 import { getTabDeviceMenuItem } from '../../helpers/tab-device-menu'
 import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 
 const props = defineProps({
   relatedTabIds: {
@@ -276,6 +277,7 @@ const menuLabel = computed(() => activeMenu.value === 'close'
   : activeMenu.value === 'devices' ? t('Settings.Sync Settings.Open On Device') : props.title)
 const actionList = useTemplateRef('actionList')
 const actionContent = useTemplateRef('actionContent')
+useScrollClamp(actionList, actionContent)
 const closeMenuTrigger = useTemplateRef('closeMenuTrigger')
 const deviceMenuTrigger = useTemplateRef('deviceMenuTrigger')
 const submenuBack = useTemplateRef('submenuBack')
@@ -322,15 +324,6 @@ watch(() => props.tab?.id, async (tabId, previousTabId) => {
   if (props.tab) sheetRef.value?.focus({ preventScroll: true })
 })
 
-watch(actionContent, (content, _previous, onCleanup) => {
-  if (!content) return
-  const observer = new ResizeObserver(() => {
-    if (actionList.value) clampOverlayScrollTop(actionList.value, content)
-  })
-  observer.observe(content)
-  observer.observe(actionList.value)
-  onCleanup(() => observer.disconnect())
-})
 </script>
 
 <style scoped src="./CapacitorTabActionsMenu.css" />

@@ -263,6 +263,7 @@ import { normalizeTabBarPosition, TAB_BAR_POSITIONS } from '../../constants/tabB
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { useLandingPageOptions } from '../../composables/useLandingPageOptions'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { enabledPlatforms, setEnabledPlatforms } from '../../helpers/enabledPlatforms'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
@@ -311,7 +312,6 @@ const targetRect = ref(null)
 const cardStyle = ref({})
 let updateFrame = null
 let lastActiveElement = null
-let contentResizeObserver = null
 let targetResizeObserver = null
 let observedTarget = null
 
@@ -325,6 +325,9 @@ const showImport = ref(false)
  */
 const subpageStack = shallowRef([])
 const currentSubpage = computed(() => subpageStack.value.at(-1) ?? null)
+// Hidden subpages and the hidden step leave only the shown view in the viewport
+const shownTutorialView = () => currentSubpage.value === null ? contentRef.value : subpageRef.value
+useScrollClamp(scrollRef, shownTutorialView)
 
 provide(settingsSubpageKey, {
   isActive: computed(() => true),
@@ -541,7 +544,6 @@ onMounted(() => {
   updatePosition()
   nextTick(() => {
     focusPrimaryButton()
-    observeTutorialContent()
   })
 })
 
@@ -551,7 +553,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', schedulePositionUpdate, true)
   document.removeEventListener('keydown', handleDocumentKeydown, true)
   document.removeEventListener('startup-splash-hidden', focusPrimaryButton)
-  contentResizeObserver?.disconnect()
   targetResizeObserver?.disconnect()
   store.commit('removeOpenPrompt', promptId)
   unlockBodyScroll()
@@ -567,21 +568,10 @@ function schedulePositionUpdate() {
 }
 
 function clampTutorialScroll() {
-  // Hidden subpages and the hidden step leave only the shown view in the viewport
-  const content = currentSubpage.value === null ? contentRef.value : subpageRef.value
+  const content = shownTutorialView()
   if (scrollRef.value && content) {
     clampOverlayScrollTop(scrollRef.value, content)
   }
-}
-
-function observeTutorialContent() {
-  contentResizeObserver?.disconnect()
-  if (!contentRef.value) return
-
-  contentResizeObserver = new ResizeObserver(clampTutorialScroll)
-  contentResizeObserver.observe(contentRef.value)
-  contentResizeObserver.observe(subpageRef.value)
-  clampTutorialScroll()
 }
 
 function observeTarget(target) {

@@ -234,7 +234,8 @@ import store from '../store/index'
 import { customThemeValue } from '../../customTheme'
 import { saveCustomTheme } from '../helpers/customTheme'
 import { loadThemeFeed } from '../helpers/themeDiscovery'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../helpers/overlayScrollbars'
+import { useScrollClamp } from '../composables/useScrollClamp'
 import { openExternalLink, showToast } from '../helpers/utils'
 
 const props = defineProps({ open: Boolean })
@@ -252,6 +253,7 @@ const preview = ref(null)
 const screenshotSwiper = shallowRef(null)
 const scroller = useTemplateRef('scroller')
 const content = useTemplateRef('content')
+const clampScroll = useScrollClamp(scroller, content)
 const selectedScreenshots = reactive({})
 const failedImages = reactive(new Set())
 const autoLoad = computed(() => store.getters.getGeneralAutoLoadMorePaginatedItemsEnabled)
@@ -262,15 +264,9 @@ const autoLoadOptions = computed(() => ({
 const installedThemes = computed(() => store.getters.getCustomThemes)
 let page = 1
 let controller
-let observer
-
-function clampScroll() {
-  if (scroller.value && content.value) clampOverlayScrollTop(scroller.value, content.value)
-}
 
 watch(() => props.open, async (open) => {
   controller?.abort()
-  observer?.disconnect()
   if (!open) {
     preview.value = null
     return
@@ -279,16 +275,10 @@ watch(() => props.open, async (open) => {
   await nextTick()
   if (!props.open) return
   restoreOverlayScrollTop(scroller.value, 0)
-  observer = new ResizeObserver(clampScroll)
-  observer.observe(content.value)
-  observer.observe(scroller.value)
   await load(true)
 }, { immediate: true })
 
-onBeforeUnmount(() => {
-  controller?.abort()
-  observer?.disconnect()
-})
+onBeforeUnmount(() => controller?.abort())
 
 function loadNextIfVisible(visible) {
   if (visible && props.open && autoLoad.value && hasMore.value && !loading.value && !loadFailed.value) {

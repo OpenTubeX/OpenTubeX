@@ -198,9 +198,10 @@ import { filterCommandPaletteCommands, highlightCommandText } from '../../helper
 import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, isLocalVideoMutation, searchLocalVideosAsync } from '../../helpers/commandPaletteVideos'
 import { findIndexedVideos } from '../../helpers/channelIndex'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
-import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { getLocalizedShortcut } from '../../helpers/utils'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import store from '../../store/index'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
@@ -235,9 +236,9 @@ const resultsRef = useTemplateRef('resultsRef')
 const resultsContentRef = useTemplateRef('resultsContentRef')
 const spacerBeforeRef = useTemplateRef('spacerBeforeRef')
 const spacerAfterRef = useTemplateRef('spacerAfterRef')
+const clampResultsScroll = useScrollClamp(resultsRef, resultsContentRef, { onResize: scheduleWindowUpdate })
 const failedIconUrls = ref(new Set())
 let lastActiveElement = null
-let resultsResizeObserver = null
 const videoMatches = ref([])
 const searchPending = ref(false)
 const videoRevision = ref(0)
@@ -433,20 +434,10 @@ onMounted(() => {
   lastActiveElement = document.activeElement
   store.commit('addOpenPrompt', promptId)
   nextTick(() => inputRef.value?.focus())
-
-  if (typeof ResizeObserver === 'function') {
-    resultsResizeObserver = new ResizeObserver(() => {
-      clampResultsScroll()
-      scheduleWindowUpdate()
-    })
-    if (resultsRef.value) resultsResizeObserver.observe(resultsRef.value)
-    if (resultsContentRef.value) resultsResizeObserver.observe(resultsContentRef.value)
-  }
 })
 
 onBeforeUnmount(() => {
   unsubscribeVideos()
-  resultsResizeObserver?.disconnect()
   cancelAnimationFrame(windowFrame)
   store.commit('removeOpenPrompt', promptId)
   unlockBodyScroll()
@@ -574,12 +565,6 @@ function scrollSelectionIntoView() {
     if (!selectedCommand.value) return
     document.getElementById(optionId(selectedCommand.value))?.scrollIntoView({ block: 'nearest' })
   })
-}
-
-function clampResultsScroll() {
-  if (resultsRef.value && resultsContentRef.value) {
-    clampOverlayScrollTop(resultsRef.value, resultsContentRef.value)
-  }
 }
 
 function handleDialogKeydown(event) {
