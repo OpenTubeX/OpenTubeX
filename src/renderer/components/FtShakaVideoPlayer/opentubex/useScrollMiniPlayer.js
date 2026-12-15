@@ -62,6 +62,8 @@ const SCROLL_MINI_DRAG_HANDLE_CONTRAST_MS = 400
 // --mobile-nav-float-gap and --mobile-mini-bar-float-gap in App.css
 const FLOATING_MINI_BAR_INSET = 12
 const FLOATING_MINI_BAR_GAP = 8
+// Room for the bar's buttons, which also widens a narrower navigation pill (see SideNav.css).
+const FLOATING_MINI_BAR_MIN_WIDTH = 320
 const SCROLL_MINI_LAYOUT_ANIMATION_DURATION_MS = 300
 // A restore scroll that has not moved for this long was stopped by a touch.
 const SCROLL_MINI_RESTORE_SCROLL_STALL_MS = 300
@@ -181,17 +183,39 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     return Boolean(process.env.IS_CAPACITOR || document.querySelector('.app.capacitorTabs'))
   }
 
+  function getFloatingNavigationPill() {
+    return getWindowInnerWidth() <= 680 && store.getters.getFloatingNavigationBar
+      ? document.querySelector('.app.capacitorPhoneLayout > .sideNav.floating > .inner')
+      : null
+  }
+
   function getMobileMiniBarRect(revealSideNav = false) {
     const insets = getViewportInsets({ includeSideNav: true, revealSideNav })
     const height = mobileMiniBarHeight.value
-    // Above a floating navigation bar, the bar floats too (see App.css).
-    const floating = getWindowInnerWidth() <= 680 && store.getters.getFloatingNavigationBar
-    const left = Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.left - MARGIN)
-    const right = Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.right - MARGIN)
+    // Above a floating navigation bar, the bar floats too (see App.css), as
+    // wide as the navigation pill and centered on it.
+    const pill = getFloatingNavigationPill()
+    const floating = Boolean(pill)
+    let left = Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.left - MARGIN)
+    let end = getViewportWidth() - Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.right - MARGIN)
+    let width = Math.max(0, end - left)
+    const pillBounds = pill?.getBoundingClientRect()
+    // A hidden pill measures 0 wide, so the bar keeps the whole width.
+    if (pillBounds?.width > 0) {
+      // Stay within the navigation bar's padding, which keeps the pill clear
+      // of the safe areas, so the pill can always widen to the bar.
+      const nav = pill.parentElement
+      const navBounds = nav.getBoundingClientRect()
+      const navStyle = getComputedStyle(nav)
+      left = Math.max(left, navBounds.left + parseFloat(navStyle.paddingLeft))
+      end = Math.min(end, navBounds.right - parseFloat(navStyle.paddingRight))
+      width = Math.min(Math.max(0, end - left), Math.max(FLOATING_MINI_BAR_MIN_WIDTH, pillBounds.width))
+      left = Math.min(Math.max(left, pillBounds.left + (pillBounds.width - width) / 2), end - width)
+    }
     return {
       left,
       top: getViewportHeight() - height - Math.max(0, insets.bottom - MARGIN) - (floating ? FLOATING_MINI_BAR_GAP : 0),
-      width: Math.max(0, getViewportWidth() - left - right),
+      width,
       height,
       dock: 'left',
     }
@@ -2062,10 +2086,44 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   // Toggling or resizing the vertical tab bar changes the usable area without
   // firing a window resize, so re-dock explicitly (after the DOM updates, so the
   // rail's new bounds are measurable).
+  // Turning the floating navigation bar on or off moves the bar too.
   watch(
-    () => [store.getters.getTabBarPosition, store.getters.getVerticalTabBarWidth],
+    () => [store.getters.getTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar],
     () => { nextTick(resnapScrollMiniPlayerToEdge) }
   )
+
+  // The bar is as wide as the floating navigation pill, which changes width
+  // with its destinations.
+  let floatingPillObserver = null
+  function stopObservingFloatingPill() {
+    floatingPillObserver?.disconnect()
+    floatingPillObserver = null
+  }
+  const observeFloatingPill = computed(() => scrollMiniPlayerActive.value && mobileMiniBar.value &&
+    store.getters.getFloatingNavigationBar)
+  watch(observeFloatingPill, (observe) => {
+    stopObservingFloatingPill()
+    if (!observe) return
+    // Observe the navigation's list in any layout, so it is watched after a
+    // rotation into the phone layout too. That rotation resizes the window,
+    // which re-docks the bar already.
+    nextTick(() => {
+      const pill = observeFloatingPill.value && !floatingPillObserver && document.querySelector('.app > .sideNav > .inner')
+      if (!pill) return
+      let pillWidth = null
+      floatingPillObserver = new ResizeObserver(([entry]) => {
+        const width = entry.contentRect.width
+        // The first call reports the width the bar was placed with, and a
+        // hidden pill measures 0 wide.
+        if (width === 0 || width === pillWidth) return
+        const previous = pillWidth
+        pillWidth = width
+        if (previous !== null) resnapScrollMiniPlayerToEdge()
+      })
+      floatingPillObserver.observe(pill)
+    })
+  })
+  onBeforeUnmount(stopObservingFloatingPill)
 
   return {
     scrollMiniPlayerDragStyle,

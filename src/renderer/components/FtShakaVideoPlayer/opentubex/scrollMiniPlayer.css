@@ -209,8 +209,8 @@
     box-shadow: 0 -4px 18px rgb(0 0 0 / 20%), 0 1px var(--card-bg-color);
   }
 
-  /* Floats with the navigation bar, where its inset keeps it clear of the
-     window edges (see useScrollMiniPlayer). */
+  /* Floats with the navigation bar, as wide as its pill and centered on it
+     (see useScrollMiniPlayer). */
   :global(:root.appFloatingNavigation .app.capacitorPhoneLayout .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar) {
     bottom: calc(
       var(--mobile-nav-height) +
