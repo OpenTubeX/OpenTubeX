@@ -1,6 +1,7 @@
 // @ts-check
 import { ipcRenderer, webFrame } from 'electron/renderer'
-import { DBActions, IpcChannels, SyncEvents } from '../constants.js'
+import { DBActions, IpcChannels } from '../constants.js'
+import { SEEN_MARKS_SYNC_EVENT } from '../datastores/opentubex/protocol.js'
 import { sharedSubscription, subscribe } from './ipcSubscriptions.js'
 import { tabs } from './tabs.js'
 
@@ -103,20 +104,36 @@ function takeStartupRead(channel) {
 }
 
 /**
- * @param {string} channel
- * @param {number} action
- * @param {any} [data]
- * @param {string | null} [scope] the separate profile whose data to use, or null for the shared data
- * @param {boolean} [replacesState] whether the result of a full read replaces what the app shows
+ * @typedef {object} DatastoreRequestOptions
+ * @property {string | null} [scope] the separate profile whose data to use, or null for the shared data
+ * @property {boolean} [replacesState] whether the result of a full read replaces what the app shows
+ * @property {boolean} [serialized] whether `data` is JSON text, serialized in a worker
  */
-function requestDatastore(channel, action, data, scope = null, replacesState = false) {
+
+/**
+ * @param {string} channel
+ * @param {number | string} action
+ * @param {any} [data]
+ * @param {DatastoreRequestOptions} [options]
+ */
+function requestDatastore(channel, action, data, { scope = null, replacesState = false, serialized = false } = {}) {
   const startupRead = takeStartupRead(channel)
   // Any other request may change what the startup read would have returned,
   // which only holds the shared data.
-  if (startupRead && action === DBActions.GENERAL.FIND && !data && scope === null) return startupRead
-  const request = data ? { action, data } : { action }
-  return invokeDatastore(channel, scope === null ? request : { ...request, scope }, replacesState)
+  if (startupRead && action === DBActions.GENERAL.FIND && data === undefined && scope === null) return startupRead
+  /** @type {{ action: number | string, data?: any, scope?: string, serialized?: true }} */
+  const request = { action }
+  if (data !== undefined) request.data = data
+  if (scope !== null) request.scope = scope
+  if (serialized) request.serialized = true
+  return invokeDatastore(channel, request, replacesState)
 }
+
+/**
+ * @param {string} channel
+ * @returns {(action: number | string, data?: any, options?: DatastoreRequestOptions) => Promise<any>}
+ */
+const datastoreRequests = channel => (action, data, options) => requestDatastore(channel, action, data, options)
 
 let currentUpdateSearchInputTextListener
 /** @type {(() => void) | undefined} */
@@ -144,18 +161,24 @@ function recordSettingRevision(id, revision) {
 }
 
 /**
- * Invokes a request of a datastore that other windows change, see
- * `handleSyncedDatastoreRequests` in the main process.
+ * Invokes a datastore request, see `handleDatastoreReplies` in the main
+ * process. A failed request rejects with the error's name and message, which
+ * the datastore handlers rebuild into an error of that type: the context
+ * bridge would pass on only the message of an error.
  * @param {string} channel
- * @param {{ action: number, data?: any }} request
+ * @param {{ action: number | string, data?: any }} request
  */
 async function invokeDatastore(channel, request, replacesState = false) {
-  const { result, revision, savedSetting } = await ipcRenderer.invoke(channel, request)
+  const { result, revision, savedSetting, error } = await ipcRenderer.invoke(channel, request)
+  if (error) throw error
   if (savedSetting) recordSettingRevision(savedSetting._id, savedSetting.revision)
-  const listener = /** @type {SyncListener} */ (syncListeners.get(/** @type {string} */ (datastoreSyncChannels.get(channel))))
+  const syncChannel = datastoreSyncChannels.get(channel)
   // Reads once the app listens, such as exports, need not replace what it
   // shows. Switching to a separate profile's data does.
-  if (revision !== undefined && (!listener.handler || replacesState)) listener.readRevision = revision
+  if (syncChannel !== undefined && revision !== undefined) {
+    const listener = /** @type {SyncListener} */ (syncListeners.get(syncChannel))
+    if (!listener.handler || replacesState) listener.readRevision = revision
+  }
   return result
 }
 
@@ -1051,93 +1074,34 @@ export default {
   },
 
   /**
-   * @param {number} action
+   * @param {number | string} action
    * @param {any} [data]
+   * @param {DatastoreRequestOptions} [options]
    */
-  dbSettings: (action, data) => {
+  dbSettings: (action, data, options) => {
+    // The checks here and in the main process read the setting from `data`,
+    // which JSON text would hide from this one. No settings request needs it.
+    if (options?.serialized) return Promise.reject(new TypeError('Settings requests cannot be serialized'))
     if (action === DBActions.GENERAL.UPSERT && data?._id === 'ytDlpAutomaticDownloadRules' &&
       !navigator.userActivation.isActive) {
       return Promise.resolve(null)
     }
-    return requestDatastore(IpcChannels.DB_SETTINGS, action, data)
+    return requestDatastore(IpcChannels.DB_SETTINGS, action, data, options)
   },
 
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   * @param {string | null} [scope]
-   * @param {boolean} [replacesState]
-   */
-  dbHistory: (action, data, scope, replacesState) => {
-    return requestDatastore(IpcChannels.DB_HISTORY, action, data, scope, replacesState)
-  },
-
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   */
-  dbWatchStats: (action, data, scope = null) => {
-    const request = data ? { action, data } : { action }
-    return ipcRenderer.invoke(IpcChannels.DB_WATCH_STATS, scope === null ? request : { ...request, scope })
-  },
-
-  dbRecommendations: (action, data, scope = null) => (
-    ipcRenderer.invoke(IpcChannels.DB_RECOMMENDATIONS, scope === null ? { action, data } : { action, data, scope })
-  ),
+  // Each takes the action, the data, and the `DatastoreRequestOptions`.
+  dbHistory: datastoreRequests(IpcChannels.DB_HISTORY),
+  dbWatchStats: datastoreRequests(IpcChannels.DB_WATCH_STATS),
+  dbRecommendations: datastoreRequests(IpcChannels.DB_RECOMMENDATIONS),
 
   handleSyncRecommendations: handler => subscribe(IpcChannels.SYNC_RECOMMENDATIONS, handler),
 
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   */
-  dbProfiles: (action, data) => {
-    return requestDatastore(IpcChannels.DB_PROFILES, action, data)
-  },
-
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   * @param {string | null} [scope]
-   * @param {boolean} [replacesState]
-   */
-  dbPlaylists: (action, data, scope, replacesState) => {
-    return requestDatastore(IpcChannels.DB_PLAYLISTS, action, data, scope, replacesState)
-  },
-
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   * @param {string | null} [scope]
-   * @param {boolean} [replacesState]
-   */
-  dbSearchHistory: (action, data, scope, replacesState) => {
-    return requestDatastore(IpcChannels.DB_SEARCH_HISTORY, action, data, scope, replacesState)
-  },
-
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   */
-  dbSubscriptionCache: (action, data) => {
-    return requestDatastore(IpcChannels.DB_SUBSCRIPTION_CACHE, action, data)
-  },
-
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   */
-  dbFeedCache: (action, data) => {
-    return requestDatastore(IpcChannels.DB_FEED_CACHE, action, data)
-  },
-
-  /**
-   * @param {number} action
-   * @param {any} [data]
-   */
-  dbChannelIndex: (action, data) => (
-    ipcRenderer.invoke(IpcChannels.DB_CHANNEL_INDEX, data === undefined ? { action } : { action, data })
-  ),
+  dbProfiles: datastoreRequests(IpcChannels.DB_PROFILES),
+  dbPlaylists: datastoreRequests(IpcChannels.DB_PLAYLISTS),
+  dbSearchHistory: datastoreRequests(IpcChannels.DB_SEARCH_HISTORY),
+  dbSubscriptionCache: datastoreRequests(IpcChannels.DB_SUBSCRIPTION_CACHE),
+  dbFeedCache: datastoreRequests(IpcChannels.DB_FEED_CACHE),
+  dbChannelIndex: datastoreRequests(IpcChannels.DB_CHANNEL_INDEX),
 
   /**
    * @param {(route: string, tabId?: string) => void} handler
@@ -1513,7 +1477,7 @@ export default {
   handleSyncSettings: (handler) => {
     listenForSync(IpcChannels.SYNC_SETTINGS, ({ event, data, revision }) => {
       // Seen-mark changes apply in any order, and never replace the setting.
-      if (event === SyncEvents.SETTINGS.MERGE_SEEN_MARKS || recordSettingRevision(data._id, revision)) handler(event, data)
+      if (event === SEEN_MARKS_SYNC_EVENT || recordSettingRevision(data._id, revision)) handler(event, data)
     })
   },
 

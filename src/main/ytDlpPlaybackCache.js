@@ -9,7 +9,7 @@ import {
   DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB,
   normalizeYtDlpPlaybackCacheMaxEntrySize
 } from '../ytDlpPlaybackCacheSettings'
-import { createSerialQueue } from './serialQueue'
+import { createSerialQueue } from '../serialQueue.js'
 import { TabManager } from './tabs/TabManager'
 import { writeFileAtomic } from './writeFileAtomic'
 import { isVideoId } from '../sharedUtils'

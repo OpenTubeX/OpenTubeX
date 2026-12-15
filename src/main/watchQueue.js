@@ -1,6 +1,6 @@
 // @ts-check
 import { createWatchQueueState, watchQueueMutations, PERSISTED_MUTATIONS } from '../watchQueue.js'
-import { createSerialQueue } from './serialQueue.js'
+import { createSerialQueue } from '../serialQueue.js'
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 import { rm } from 'node:fs/promises'

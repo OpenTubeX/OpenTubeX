@@ -13,7 +13,7 @@ import {
   removeNotificationHistoryEntry
 } from '../notificationHistory.js'
 import { readJsonState } from './readJsonState.js'
-import { createSerialQueue } from './serialQueue.js'
+import { createSerialQueue } from '../serialQueue.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 
 /**

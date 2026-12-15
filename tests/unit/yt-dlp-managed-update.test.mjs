@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { createSerialQueue } from '../../src/main/serialQueue.js'
+import { createSerialQueue } from '../../src/serialQueue.js'
 import { getPinnedFfmpegBuild, verifyPinnedFfmpegArchive } from '../../src/main/ffmpegBuilds.js'
 
 const source = readFileSync(new URL('../../src/main/ytDlpBinaries.js', import.meta.url), 'utf8')

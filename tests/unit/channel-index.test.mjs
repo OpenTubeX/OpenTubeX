@@ -7,6 +7,7 @@ import * as localSearch from '../../src/renderer/helpers/localSearch.js'
 import { DATASTORE_OPTIONS } from '../../src/datastores/datastoreOptions.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const { assignChannelIndexRanks } = channelIndex
 
@@ -19,7 +20,7 @@ const classSource = source.slice(start, source.indexOf('\nclass ', start + 1))
 function createIndex(t) {
   const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:'), ...DATASTORE_OPTIONS['channel-index'] })
   t.after(() => store.driver.close())
-  return vm.runInNewContext(`${classSource}\nChannelIndex`, { db: { channelIndex: store }, Promise, ...channelIndex })
+  return vm.runInNewContext(`${classSource}\nChannelIndex`, { db: { channelIndex: store }, Promise, createSerialQueue, ...channelIndex })
 }
 
 const video = (videoId, published = null, extra = {}) => ({ type: 'video', videoId, title: `Title ${videoId}`, authorId: 'UCchannel', ...(published === null ? {} : { published }), ...extra })

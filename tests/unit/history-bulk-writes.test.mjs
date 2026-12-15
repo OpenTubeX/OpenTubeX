@@ -9,6 +9,7 @@ import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { mergeBackupHistoryRecord } from '../../src/renderer/helpers/unifiedBackup.js'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const COUNT = 1000
@@ -27,6 +28,7 @@ async function fixture(t) {
   await Promise.all([db.settings.loadDatabaseAsync(), db.history.loadDatabaseAsync()])
   const { History } = vm.runInNewContext(source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass WatchStats {')) + '\n({History})', {
     db,
+    createSerialQueue,
     ...seenVideos,
     migrateLegacyHistoryRecord,
     migrateStoredSettings,

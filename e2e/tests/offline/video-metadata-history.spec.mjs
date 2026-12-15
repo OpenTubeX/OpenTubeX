@@ -59,12 +59,12 @@ test('keeps the original title and description when the watch page shows a trans
 // RSS feeds carry original titles, so the main process saves them without
 // looking up the original on YouTube.
 async function storeFeedTitle(page, videoId, title, timestamp, channelId = 'UCfeedtitlechannel00000', isRSS = true) {
-  await page.evaluate(({ action, channelId, videoId, title, timestamp, isRSS }) => window.ftElectron.dbSubscriptionCache(action, [{
+  await page.evaluate(({ action, channelId, videoId, title, timestamp, isRSS }) => window.ftElectron.dbSubscriptionCache(action, [[{
     channelId,
     field: 'videos',
     entries: [{ type: 'video', videoId, title, isRSS, author: 'Feed channel', authorId: channelId, published: timestamp, viewCount: 1000, lengthSeconds: 120 }],
     timestamp: new Date(timestamp)
-  }]), { action: DBActions.SUBSCRIPTION_CACHE.UPDATE_FEEDS, channelId, videoId, title, timestamp, isRSS })
+  }]]), { action: 'updateFeeds', channelId, videoId, title, timestamp, isRSS })
 }
 
 function readFeedTitles(app, videoId) {

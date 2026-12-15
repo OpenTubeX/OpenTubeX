@@ -9,6 +9,7 @@ import * as seenVideos from '../../src/subscriptionSeenVideos.js'
 import * as seenMarks from '../../src/seenMarks.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
 import * as playlistCounts from '../../src/renderer/helpers/playlist-video-counts.js'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 export const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url))
 
@@ -49,14 +50,14 @@ export async function datastoreHandlers (root = repositoryRoot) {
     .replace(/^import[^\n]+\n/gm, '')
     .replace('export function ', 'function ')
   const createRecommendationStore = compileFunction(
-    `${recommendationSource}\nreturn createRecommendationStore`, ['createIdQuery']
-  )(createIdQuery)
+    `${recommendationSource}\nreturn createRecommendationStore`, ['createIdQuery', 'createSerialQueue']
+  )(createIdQuery, createSerialQueue)
   const recommendations = createRecommendationStore(db.recommendations, () => 'epoch')
   const history = await import(pathToFileURL(path.join(root, 'src/history.js')))
   const source = await readSource(root, 'src/datastores/handlers/base.js')
   const historySource = source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass WatchStats {'))
   const playlistSource = source.slice(source.indexOf('class Playlists {'), source.indexOf('\nclass SearchHistory {'))
-  const dependencies = { db, recommendations, createIdQuery, ...history, ...seenVideos, ...seenMarks, ...seenMarkSettings, HISTORY_WATCHED_STATUS_MIGRATION_ID: 'historyWatchedStatusMigrated' }
+  const dependencies = { db, recommendations, createIdQuery, createSerialQueue, ...history, ...seenVideos, ...seenMarks, ...seenMarkSettings, HISTORY_WATCHED_STATUS_MIGRATION_ID: 'historyWatchedStatusMigrated' }
   const { History, Playlists } = compileFunction(
     `${historySource}\n${playlistSource}\nreturn { History, Playlists }`,
     Object.keys(dependencies)

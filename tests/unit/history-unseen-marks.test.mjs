@@ -11,6 +11,7 @@ import * as secretSettings from '../../src/datastores/secretSettings.js'
 import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/history.js', import.meta.url), 'utf8')
 const baseSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
@@ -26,7 +27,7 @@ async function fixture(fail = false) {
   await db.settings.insertAsync({ _id: 'subscriptionSeenVideos', value: JSON.stringify(savedMarks) })
   const records = ['unseen', 'seen', 'unrelated'].map(record)
   await db.history.insertAsync(records)
-  const baseDependencies = { db, ...historyHelpers, ...seenHelpers, ...seenMarks, ...seenMarkSettings, ...secretSettings, getSecretCipher, migrateStoredSettings, console: { error() {} } }
+  const baseDependencies = { db, createSerialQueue, ...historyHelpers, ...seenHelpers, ...seenMarks, ...seenMarkSettings, ...secretSettings, getSecretCipher, migrateStoredSettings, console: { error() {} } }
   const History = compileFunction(baseSource.slice(baseSource.indexOf('class Settings {'), baseSource.indexOf('\nclass WatchStats {')) +
     '\nreturn History', Object.keys(baseDependencies))(...Object.values(baseDependencies))
   if (fail) History.updateSubscriptionState = async () => { throw new Error('history persistence failed') }

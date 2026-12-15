@@ -8,6 +8,8 @@ import i18n, { loadLocale, rememberStartupLocale, setAITranslationCompletionsEna
 import { resolveSystemLocale } from '../../../systemLocale.js'
 import { applyKeyboardShortcutOverrides, resolveLandingPage, sanitizeKeyboardShortcutOverrides, SyncEvents } from '../../../constants'
 import { DBProfileHandlers, DBSettingHandlers, getDataScope } from '../../../datastores/handlers/index'
+import * as datastoreApi from '../../../datastores/opentubex/api.js'
+import { applySyncEvent } from '../../../datastores/opentubex/protocol.js'
 import { SCOPED_SEEN_MARK_SETTINGS, seenMarksSettingId, shownSeenMarksSetting } from '../../../subscriptionSeenMarkSettings.js'
 import { hashPassword } from '../../helpers/passwords'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -536,13 +538,6 @@ export function getSyncableSettingKeys(settings) {
     // Pins and groups name playlist IDs that only exist on peers when playlists sync too.
     !(['pinnedPlaylistIds', 'userPlaylistsPinnedIds', 'playlistGroups'].includes(settingKey) && !settings.syncServerSyncPlaylists)
   ))
-}
-
-const SUBSCRIPTION_FEED_CACHE_MUTATIONS = {
-  videos: 'updateVideoCacheByChannel',
-  shorts: 'updateShortsCacheByChannel',
-  liveStreams: 'updateLiveCacheByChannel',
-  communityPosts: 'updatePostsCacheByChannel',
 }
 
 /**
@@ -2173,24 +2168,12 @@ const customActions = {
             commit('removeChannelFromProfiles', data)
             break
 
-          case SyncEvents.PROFILES.UPDATE_CHANNEL_SETTINGS:
-            commit('updateChannelSettings', data)
-            break
-
-          case SyncEvents.PROFILES.UPDATE_SUBSCRIPTION_DETAILS:
-            commit('updateSubscriptionDetails', data)
-            break
-
-          case SyncEvents.PROFILES.UPDATE_DETAILS:
-            commit('updateProfileDetails', data)
-            break
-
           case SyncEvents.GENERAL.DELETE:
             commit('removeProfileFromList', data)
             break
 
           default:
-            console.error('profiles: invalid sync event received')
+            if (!applySyncEvent(datastoreApi.profiles, event, data, commit)) console.error('profiles: invalid sync event received')
         }
       })
     }
@@ -2239,14 +2222,6 @@ const customActions = {
 
       window.ftElectron.handleSyncSettings((event, data) => {
         switch (event) {
-          case SyncEvents.SETTINGS.MERGE_SEEN_MARKS: {
-            // Other windows can show another profile's seen marks. RSS feeds
-            // are the same in every profile, so their marks are shared.
-            const setting = data._id === 'rssFeedSeenItems' ? data._id : shownSeenMarksSetting(data._id, getDataScope())
-            if (setting) commit('applySeenMarkChanges', { setting, changes: data.changes })
-            break
-          }
-
           case SyncEvents.GENERAL.UPSERT:
             // If this window is writing the setting too, either save can end
             // up last, so this window shows the saved value once its writes finish.
@@ -2257,7 +2232,7 @@ const customActions = {
             break
 
           default:
-            console.error('settings: invalid sync event received')
+            if (!applySyncEvent(datastoreApi.settings, event, data, commit)) console.error('settings: invalid sync event received')
         }
       })
 
@@ -2289,24 +2264,8 @@ const customActions = {
             commit('updateRecordLastViewedPlaylistIdInHistoryCache', data)
             break
 
-          case SyncEvents.HISTORY.APPLY_SYNC_CHANGES:
-            commit('applyHistorySyncChanges', data)
-            break
-
-          case SyncEvents.HISTORY.UNSET_PLAYLIST_FOR_VIDEOS:
-            commit('unsetRecordsLastViewedPlaylistIdInHistoryCache', data)
-            break
-
-          case SyncEvents.HISTORY.UNSET_PLAYLISTS:
-            commit('unsetRecordsLastViewedPlaylistIdsInHistoryCache', data)
-            break
-
           case SyncEvents.GENERAL.DELETE:
             commit('removeFromHistoryCacheById', data)
-            break
-
-          case SyncEvents.GENERAL.DELETE_MULTIPLE:
-            commit('removeMultipleFromHistoryCache', data)
             break
 
           case SyncEvents.GENERAL.DELETE_ALL:
@@ -2315,34 +2274,13 @@ const customActions = {
             break
 
           default:
-            console.error('history: invalid sync event received')
+            if (!applySyncEvent(datastoreApi.history, event, data, commit)) console.error('history: invalid sync event received')
         }
       })
 
       window.ftElectron.handleSyncWatchStats((event, data, scope) => {
         if (scope !== getDataScope()) return
-        switch (event) {
-          case SyncEvents.GENERAL.OVERWRITE:
-            commit('setWatchStats', data.records)
-            commit('setHasHistoricalWatchTimeEstimate', data.records.some(record => record.historyEstimateApplied === true))
-            commit('setHistoricalWatchTimePlaybackSpeed', data.adjustment?.defaultSpeed ?? null)
-            break
-          case SyncEvents.WATCH_STATS.ADD_WATCH_TIME:
-            commit('addWatchTime', data)
-            break
-
-          case SyncEvents.WATCH_STATS.ADJUST_HISTORICAL_WATCH_TIME:
-            commit('setWatchStats', data.records)
-            commit('setHistoricalWatchTimePlaybackSpeed', data.defaultSpeed)
-            break
-
-          case SyncEvents.GENERAL.DELETE_ALL:
-            commit('resetWatchStats', data)
-            break
-
-          default:
-            console.error('watch stats: invalid sync event received')
-        }
+        if (!applySyncEvent(datastoreApi.watchStats, event, data, commit)) console.error('watch stats: invalid sync event received')
       })
 
       window.ftElectron.handleSyncRecommendations(data => {
@@ -2386,20 +2324,8 @@ const customActions = {
             commit('removePlaylist', data)
             break
 
-          case SyncEvents.GENERAL.DELETE_MULTIPLE:
-            commit('removePlaylists', data)
-            break
-
-          case SyncEvents.GENERAL.DELETE_ALL:
-            commit('removeAllPlaylists')
-            break
-
           case SyncEvents.GENERAL.UPSERT:
             commit('upsertPlaylistToList', data)
-            break
-
-          case SyncEvents.PLAYLISTS.REPAIR_METADATA:
-            commit('applyPlaylistMetadataRepairs', data)
             break
 
           case SyncEvents.PLAYLISTS.UPSERT_VIDEO:
@@ -2418,31 +2344,13 @@ const customActions = {
             commit('removeVideos', data)
             break
 
-          case SyncEvents.PLAYLISTS.DELETE_ALL_VIDEOS:
-            commit('removeAllVideos', data)
-            break
-
           default:
-            console.error('playlists: invalid sync event received')
+            if (!applySyncEvent(datastoreApi.playlists, event, data, commit)) console.error('playlists: invalid sync event received')
         }
       })
 
       window.ftElectron.handleSyncSubscriptionCache((event, data) => {
         switch (event) {
-          case SyncEvents.SUBSCRIPTION_CACHE.MARK_ENTRIES_AS_SEEN:
-            commit('markSubscriptionEntriesAsSeenInCache', [data])
-            break
-
-          case SyncEvents.SUBSCRIPTION_CACHE.MARK_ENTRIES_AS_SEEN_MANY:
-            commit('markSubscriptionEntriesAsSeenInCache', data)
-            break
-
-          case SyncEvents.SUBSCRIPTION_CACHE.UPDATE_FEEDS:
-            for (const update of data) {
-              commit(SUBSCRIPTION_FEED_CACHE_MUTATIONS[update.field], update)
-            }
-            break
-
           case SyncEvents.SUBSCRIPTION_CACHE.UPDATE_VIDEOS_BY_CHANNEL:
             commit('updateVideoCacheByChannel', data)
             break
@@ -2472,7 +2380,7 @@ const customActions = {
             break
 
           default:
-            console.error('subscription-cache: invalid sync event received')
+            if (!applySyncEvent(datastoreApi.subscriptionCache, event, data, commit)) console.error('subscription-cache: invalid sync event received')
         }
       })
     }

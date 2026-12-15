@@ -22,7 +22,7 @@ test('search-engine menu snapshots follow saves and resets across windows', asyn
     )
   }
 
-  await page.evaluate(action => window.ftElectron.dbSettings(action, 'contextMenuSearchEngines'), DBActions.GENERAL.DELETE)
+  await page.evaluate(() => window.ftElectron.dbSettings('delete', ['contextMenuSearchEngines']))
   expect((await menuForSelection()).items.some(item => item.label?.startsWith('Search with'))).toBe(false)
   expect(await otherWindow.evaluate(() => window.ftElectron.resolveFavicon('https://duckduckgo.com/?q=%s'))).toBe('')
 })

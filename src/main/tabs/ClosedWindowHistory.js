@@ -1,6 +1,6 @@
 // @ts-check
 import { readJsonState } from '../readJsonState.js'
-import { createSerialQueue } from '../serialQueue.js'
+import { createSerialQueue } from '../../serialQueue.js'
 import { writeFileAtomic } from '../writeFileAtomic.js'
 
 const MAX_CLOSED_WINDOWS = 10

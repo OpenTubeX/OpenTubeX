@@ -10,6 +10,7 @@ import * as feedState from '../../src/subscriptionFeedState.js'
 import { applySubscriptionSeenVideosToCache, applySubscriptionSeenPostsToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { DBActions } from '../../src/constants.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { loadElectronDatastoreHandlers } from '../helpers/electron-datastore-handlers.mjs'
 
 // The handlers module imports the platform datastore singleton through a bundler alias.
 // Run the actual cache class with an isolated datastore for each interleaving.
@@ -454,19 +455,18 @@ test('a refresh stores many channel feeds in one transaction and keeps their oth
 })
 
 test('feed writes queued while one crosses IPC go together in the next request', async () => {
-  const bridgeSource = await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8')
-  const start = bridgeSource.indexOf('// Subscription cache requests reach the main process')
   const requests = []
   let release
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    DBActions,
-    dbSubscriptionCache: (action, data) => new Promise(resolve => {
-      requests.push({ action, data })
-      release = () => resolve(data.map(() => true))
-    }),
+  const { subscriptionCache: Cache } = loadElectronDatastoreHandlers({
+    window: {
+      ftElectron: {
+        dbSubscriptionCache: (action, [data]) => new Promise(resolve => {
+          requests.push({ action, data })
+          release = () => resolve(data.map(() => true))
+        }),
+      },
+    },
   })
-  const Cache = vm.runInContext(`${bridgeSource.slice(start, bridgeSource.indexOf('\nfunction compactAllDatastores'))}\nSubscriptionCache`, context)
   const first = Cache.updateVideosByChannelId('a', [{ videoId: 'a1' }], new Date(1000))
   await Promise.resolve()
   assert.equal(requests.length, 1)
@@ -479,7 +479,7 @@ test('feed writes queued while one crosses IPC go together in the next request',
   assert.equal(await first, true)
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(requests.length, 2)
-  assert.ok(requests.every(({ action }) => action === DBActions.SUBSCRIPTION_CACHE.UPDATE_FEEDS))
+  assert.ok(requests.every(({ action }) => action === 'updateFeeds'))
   assert.deepEqual(structuredClone(requests[0].data.map(({ channelId, field }) => [channelId, field])), [['a', 'videos']])
   assert.deepEqual(structuredClone(requests[1].data.map(({ channelId, field }) => [channelId, field])),
     [['b', 'shorts'], ['c', 'liveStreams'], ['d', 'communityPosts']])
@@ -488,19 +488,18 @@ test('feed writes queued while one crosses IPC go together in the next request',
 })
 
 test('cache requests keep their order around batched feed writes', async () => {
-  const bridgeSource = await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8')
-  const start = bridgeSource.indexOf('// Subscription cache requests reach the main process')
   const requests = []
   const pending = []
-  const context = vm.createContext({
-    saveIndexedFeedEntries() {},
-    DBActions,
-    dbSubscriptionCache: (action, data) => new Promise(resolve => {
-      requests.push(action === DBActions.SUBSCRIPTION_CACHE.UPDATE_FEEDS ? data.map(({ channelId }) => channelId) : action)
-      pending.push(() => resolve(Array.isArray(data) ? data.map(() => true) : null))
-    }),
+  const { subscriptionCache: Cache } = loadElectronDatastoreHandlers({
+    window: {
+      ftElectron: {
+        dbSubscriptionCache: (action, data) => new Promise(resolve => {
+          requests.push(action === 'updateFeeds' ? data[0].map(({ channelId }) => channelId) : action)
+          pending.push(() => resolve(action === 'updateFeeds' ? data[0].map(() => true) : null))
+        }),
+      },
+    },
   })
-  const Cache = vm.runInContext(`${bridgeSource.slice(start, bridgeSource.indexOf('\nfunction compactAllDatastores'))}\nSubscriptionCache`, context)
   const settle = () => new Promise(resolve => setImmediate(resolve))
 
   const writes = [Cache.updateVideosByChannelId('a', [], new Date(1000))]
@@ -527,12 +526,9 @@ test('the cache loads from each channel\'s stored JSON text, including dates sav
   ])
   const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db: { subscriptionCache: store }, ...feedState })
 
-  const bridgeSource = await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8')
-  const start = bridgeSource.indexOf('// Subscription cache requests reach the main process')
-  const Bridge = vm.runInNewContext(`${bridgeSource.slice(start, bridgeSource.indexOf('\nfunction compactAllDatastores'))}\nSubscriptionCache`, {
-    DBActions,
+  const { subscriptionCache: Bridge } = loadElectronDatastoreHandlers({
     // The copy across IPC.
-    dbSubscriptionCache: async () => structuredClone(await Cache._findSerialized()),
+    window: { ftElectron: { dbSubscriptionCache: async () => structuredClone(await Cache._findSerialized()) } },
   })
 
   const loaded = await Bridge.find()

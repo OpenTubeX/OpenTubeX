@@ -659,12 +659,12 @@ test('external media keeps a watched mark that is still saving when the length c
     ipcMain.removeHandler('db-history')
     ipcMain.handle('db-history', async (event, request) => {
       const reply = await original(event, request)
-      if (request.action === action && request.data?.records?.[0]?.isWatched === true && !globalThis.releaseWatchedMark) {
+      if (request.action === action && request.data?.[0]?.records?.[0]?.isWatched === true && !globalThis.releaseWatchedMark) {
         await new Promise(resolve => { globalThis.releaseWatchedMark = resolve })
       }
       return reply
     })
-  }, DBActions.HISTORY.UPDATE_SUBSCRIPTION_STATE)
+  }, 'updateSubscriptionState')
   await page.locator(sel.searchInput).fill(mediaUrl)
   await page.locator(sel.searchInput).press('Enter')
   const video = await waitForPlayback(page)

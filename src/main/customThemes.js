@@ -12,7 +12,7 @@ import {
   normalizeCustomThemes,
 } from '../customTheme'
 import { resolveSystemTheme, resolveSystemThemeSettings } from '../appearanceSettings'
-import { createSerialQueue } from './serialQueue'
+import { createSerialQueue } from '../serialQueue.js'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { readSettings } from './settings'
 import { writeFileAtomic } from './writeFileAtomic'
