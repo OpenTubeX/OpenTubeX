@@ -85,9 +85,10 @@ cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./Ap
 cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./AppDir/
 cp -v  "$extracted_deb"/usr/share/applications/opentubex.desktop  ./AppDir/
 
-# use the .deb name as reference for the name of the final appimage
-# replace .deb for .AppImage and replace _ for -
-OUTNAME=$(basename "$DEB_PATH" .deb | sed 's/_/-/g').AppImage
+# Name the AppImage after the .deb unless OUTNAME is set: replace .deb for
+# .AppImage and _ for -. Set OUTNAME to the name the AppImage is published
+# under, because its .zsync file refers to the AppImage by this name.
+OUTNAME=${OUTNAME:-$(basename "$DEB_PATH" .deb | sed 's/_/-/g').AppImage}
 
 ARCH=$(uname -m)
 export ARCH
