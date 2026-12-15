@@ -126,6 +126,9 @@ async function mockCandidates(page) {
     failures: new Set(),
     channelVideos: [channelCandidate, ...excludedCandidates],
     searchVideos: [searchCandidate, channelCandidate, ...excludedCandidates],
+    // Each search takes the next queued page before falling back to searchVideos,
+    // so pages the app loads on its own get them however quickly it asks.
+    searchPages: [],
     holdResponses(source = null) {
       let release
       heldSource = source
@@ -179,7 +182,7 @@ async function mockCandidates(page) {
         ? { recommendedVideos: backend.relatedVideos }
         : source === 'channel'
           ? { videos: backend.channelVideos, continuation: null }
-          : backend.searchVideos)
+          : backend.searchPages.shift() ?? backend.searchVideos)
     if (gate && (heldSource === null || heldSource === source)) await gate
     const wasAborted = () => /abort|cancel/i.test(route.request().failure()?.errorText ?? '')
     if (wasAborted()) return
@@ -1064,17 +1067,21 @@ test.describe('feed tab with automatic loading', () => {
 
     const moreVideo = (title, i) => video(`recmore${String(i).padStart(4, '0')}`, `Linux desktop ${title}`, `UCmore${String(i).padStart(18, '0')}`)
     const extraVideos = ['wallpapers', 'icon themes'].map(moreVideo)
-    backend.searchVideos = extraVideos
+    const laterVideos = ['cursor themes', 'fonts'].map((title, i) => moreVideo(title, i + extraVideos.length))
+    // A page too short to move the end of the feed out of view loads the next one
+    // right away, so both pages are queued before the first one loads. Later
+    // pages repeat the last one and add nothing.
+    backend.searchPages = [extraVideos, laterVideos]
+    backend.searchVideos = laterVideos
     // One failing source leaves the others to add their cards.
     backend.failures = new Set(['channel'])
     await section.getByRole('link', { name: 'View all', exact: true }).click()
     await expect(page.getByRole('tab', { name: 'Recommended for you', exact: true })).toHaveAttribute('aria-selected', 'true')
     await expect(page).toHaveURL(/#\/home\?tab=recommendations$/)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(entries).toHaveCount(gridVideos.length + extraVideos.length)
-    // The failed source doesn't stop automatic loading.
-    const laterVideos = ['cursor themes', 'fonts'].map((title, i) => moreVideo(title, i + extraVideos.length))
-    backend.searchVideos = laterVideos
+    // The failed source doesn't stop automatic loading. The next page may already
+    // have loaded on its own, before scrolling asks for it.
+    await expect.poll(() => entries.count()).toBeGreaterThanOrEqual(gridVideos.length + extraVideos.length)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await expect(entries).toHaveCount(gridVideos.length + extraVideos.length + laterVideos.length)
     await expect(section.getByRole('button', { name: 'Load more videos', exact: true })).toHaveCount(0)
