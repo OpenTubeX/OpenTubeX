@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget } from '../../src/twitchFollows.js'
+import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseTwitchCollaborations } from '../../src/twitchFollows.js'
 
 function user(overrides = {}) {
   return {
@@ -218,6 +218,24 @@ test('loads many channels in batches and only the live status when asked', async
     data: { users: variables.ids.map(id => user({ id, login: `user${id}`, stream: stream(id) })), guestStarChannelCollaboration: null }
   })), ['1'], { liveOnly: true, collaborations: true })
   assert.deepEqual(alone.feed.live.map(item => [item.channelId, 'collaborators' in item]), [['1', false]])
+})
+
+test('sums the viewers of a Stream Together session only when every stream has a count', () => {
+  const session = (hostViewers) => [{
+    id: '1',
+    session: {
+      guests: [
+        { user: { id: '1', login: 'host', stream: hostViewers === undefined ? {} : { viewersCount: hostViewers } } },
+        { user: { id: '2', login: 'guest', stream: { viewersCount: 3 } } },
+        // Without a stream of their own
+        { user: { id: '3', login: 'visitor', stream: null } }
+      ]
+    }
+  }]
+  assert.equal(parseTwitchCollaborations(session(7)).get('1').collaborationViewerCount, 10)
+  const partial = parseTwitchCollaborations(session(undefined)).get('1')
+  assert.deepEqual(partial.collaborators.map(channel => channel.id), ['2', '3'])
+  assert.equal('collaborationViewerCount' in partial, false)
 })
 
 test('fails for errors that leave no data', async () => {

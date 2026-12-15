@@ -296,8 +296,26 @@
                     class="statIcon"
                     aria-hidden="true"
                   />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
+                  <!-- With hidden view counts, the label lists the channels instead -->
+                  <button
+                    v-if="streamCollaborators.length > 0 && concurrentViewCount === null"
+                    type="button"
+                    class="streamTogetherLabel streamTogetherViewers"
+                    aria-haspopup="dialog"
+                    @click="showStreamTogether = true"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'tower-broadcast']"
+                      class="statIcon"
+                      aria-hidden="true"
+                    />{{ t('Video.Stream Together.Title') }}<FtIcon
+                      :icon="['fas', 'angle-down']"
+                      class="streamTogetherViewersChevron"
+                      aria-hidden="true"
+                    />
+                  </button>
                   <span
-                    v-if="streamCollaborators.length > 0"
+                    v-else-if="streamCollaborators.length > 0"
                     class="streamTogetherLabel"
                   ><FtIcon
                     :icon="['fas', 'tower-broadcast']"
@@ -1362,6 +1380,8 @@ watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]
 /** The other channels the Twitch stream streams together with */
 const streamCollaborators = computed(() => liveStreamInfo.value?.collaborators ?? [])
 const showStreamTogether = ref(false)
+// A session that ends closes the list, which a later one doesn't open again
+watch(() => streamCollaborators.value.length === 0, ended => { if (ended) showStreamTogether.value = false })
 const concurrentViewCount = computed(() => {
   if (store.getters.getHideVideoViews) return null
   // Like on Twitch, the viewers of all the channels that stream together

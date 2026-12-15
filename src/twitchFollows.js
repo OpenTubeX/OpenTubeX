@@ -173,9 +173,12 @@ export function parseTwitchCollaborations(sessions) {
     }
     // A session that doesn't list the channel isn't about its stream
     if (own === null || collaborators.length === 0) continue
+    // Without Twitch's total, only a sum of every channel's viewers is one.
+    // Guests without their own stream have none.
     const counts = [count(own.stream?.viewersCount), ...collaborators.map(collaborator => collaborator.viewerCount)]
-      .filter(value => value !== undefined)
-    const total = count(own.stream?.collaborationViewersCount) ?? (counts.length > 0 ? counts.reduce((sum, value) => sum + value, 0) : undefined)
+    const known = own.stream && guests.every(guest => !guest?.user?.stream || count(guest.user.stream.viewersCount) !== undefined)
+    const total = count(own.stream?.collaborationViewersCount) ??
+      (known ? counts.reduce((/** @type {number} */ sum, value) => sum + (value ?? 0), 0) : undefined)
     result.set(channelId, { collaborators, ...(total === undefined ? {} : { collaborationViewerCount: total }) })
   }
   return result
