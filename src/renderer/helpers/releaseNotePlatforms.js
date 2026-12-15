@@ -11,20 +11,34 @@ export const RELEASE_NOTE_PLATFORMS = new Map([
   ['web', 'Web'],
 ])
 
+// The Apple TV app shares little of the other apps' interface, so notes reach
+// it only when they name it.
+const APPLE_TV = 'tvos'
+
+/** The platforms of release notes that name none. */
+export const DEFAULT_RELEASE_NOTE_PLATFORMS = [...RELEASE_NOTE_PLATFORMS.keys()].filter((platform) => platform !== APPLE_TV)
+
 const DESKTOP_PLATFORMS = ['linux', 'macos', 'windows']
 const DESKTOP_LABEL = 'Desktop'
+// Marks notes for every platform including Apple TV, as unlabeled notes skip it.
+const EVERY_PLATFORM_LABEL = 'Also on Apple TV'
 const LABEL_NAMES = [...RELEASE_NOTE_PLATFORMS.values(), DESKTOP_LABEL].join('|')
 // Release notes render the label in bold, and plain-text store notes keep it without.
-const LABEL_PATTERN = new RegExp(`^(\\*\\*)?((?:${LABEL_NAMES})(?:, (?:${LABEL_NAMES}))*):\\1 `)
+const LABEL_PATTERN = new RegExp(`^(\\*\\*)?(${EVERY_PLATFORM_LABEL}|(?:${LABEL_NAMES})(?:, (?:${LABEL_NAMES}))*):\\1 `)
 
 /**
- * Formats the label that marks a release note as limited to some platforms.
- * All three desktop platforms share one "Desktop" label.
+ * Formats the label of a release note for some platforms. All three desktop
+ * platforms share one "Desktop" label, and notes for the default platforms get
+ * none.
  *
  * @param {string[]} platforms
  * @returns {string}
  */
 export function formatPlatformLabel(platforms) {
+  if (DEFAULT_RELEASE_NOTE_PLATFORMS.every((platform) => platforms.includes(platform))) {
+    return platforms.includes(APPLE_TV) ? EVERY_PLATFORM_LABEL : ''
+  }
+
   const names = []
   const isDesktop = DESKTOP_PLATFORMS.every((platform) => platforms.includes(platform))
 
@@ -43,7 +57,7 @@ export function formatPlatformLabel(platforms) {
 
 /**
  * Splits a release note item into its platforms and text. Items without a
- * label apply to every platform and return `null` platforms.
+ * label apply to the default platforms and return `null` platforms.
  *
  * @param {string} item
  * @returns {{ platforms: string[] | null, text: string }}
@@ -53,6 +67,10 @@ export function parsePlatformLabel(item) {
 
   if (match === null) {
     return { platforms: null, text: item }
+  }
+
+  if (match[2] === EVERY_PLATFORM_LABEL) {
+    return { platforms: [...RELEASE_NOTE_PLATFORMS.keys()], text: item.slice(match[0].length) }
   }
 
   const platforms = match[2].split(', ').flatMap((name) => {
@@ -74,9 +92,9 @@ export function parsePlatformLabel(item) {
  * @returns {boolean}
  */
 export function releaseNoteAppliesTo(item, platforms) {
-  const labeled = parsePlatformLabel(item).platforms
+  const labeled = parsePlatformLabel(item).platforms ?? DEFAULT_RELEASE_NOTE_PLATFORMS
 
-  return labeled === null || labeled.some((platform) => platforms.includes(platform))
+  return labeled.some((platform) => platforms.includes(platform))
 }
 
 /**
