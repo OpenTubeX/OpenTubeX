@@ -2624,6 +2624,13 @@ Video:
   Hide Video: Ẩn video này
   Unhide Video: Hiển thị video này
   Up Next Filters Hide All: Bộ lọc của bạn đang ẩn mọi video được đề xuất.
+  Stream Together:
+    Title: "Cùng phát trực tiếp"
+    Live With: "Đang phát cùng"
+    Live With Names: "Đang phát cùng {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Tổng cộng {count} người đang xem"
+    Show Viewers: "Hiện người xem của từng kênh"
 Playlist:
   Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
@@ -3800,6 +3807,11 @@ Twitch Chat:
     Anonymous Gifter: 'Một người xem ẩn danh'
     Timed Out: '{name} đã bị tạm cấm chat trong {duration}.'
     Banned: '{name} đã bị cấm.'
+    Gift Upgrade: "{name} đang tiếp tục gói đăng ký quà tặng nhận từ {gifter}."
+    Anonymous Gift Upgrade: "{name} đang tiếp tục gói đăng ký quà tặng nhận từ một người xem ẩn danh."
+    Prime Upgrade: "{name} đã nâng cấp gói đăng ký Prime lên Bậc {tier}."
+    Paying Forward: "{name} đang tặng tiếp một gói đăng ký quà tặng cho cộng đồng."
+    Paying Forward To: "{name} đang tặng tiếp một gói đăng ký quà tặng cho {recipient}."
   First Message: 'Tin nhắn đầu tiên'
   Highlighted Message: 'Tin nhắn được làm nổi bật'
   Redeemed Reward: 'Đã đổi {reward}'
@@ -3820,6 +3832,26 @@ Twitch Chat:
   Color Changed: 'Màu tên của bạn giờ là {color}.'
   Color Failed: 'Không thể đổi màu tên của bạn: {error}'
   Characters Left: 'Còn {count} ký tự'
+  Chat Notices:
+    Followers Only: "Cuộc trò chuyện này chỉ dành cho người theo dõi. Hãy theo dõi {channel} để trò chuyện."
+    Followers Only Followed: "Bạn cần theo dõi {channel} ít nhất {duration} để trò chuyện ở đây."
+    Subscribers Only: "Cuộc trò chuyện này chỉ dành cho người đăng ký. Hãy đăng ký {channel} để trò chuyện."
+    Emote Only: "Cuộc trò chuyện này đang ở chế độ chỉ biểu tượng cảm xúc, nên tin nhắn của bạn chỉ được chứa biểu tượng cảm xúc."
+    Slow Mode: "Cuộc trò chuyện này đang ở chế độ chậm. Bạn có thể gửi tin nhắn tiếp theo sau {duration}."
+    Unique Only: "Cuộc trò chuyện này chỉ cho phép tin nhắn không trùng lặp, và tin nhắn của bạn đã được gửi trước đó."
+    Duplicate: "Tin nhắn của bạn chưa được gửi vì trùng với tin nhắn bạn đã gửi chưa đầy 30 giây trước."
+    Rate Limited: "Tin nhắn của bạn chưa được gửi vì bạn đang gửi tin nhắn quá nhanh."
+    Timed Out: "Bạn đang bị tạm cấm trò chuyện thêm {duration}."
+    Banned: "Bạn đã bị cấm khỏi phòng trò chuyện của {channel}."
+    Channel Suspended: "Kênh này không tồn tại hoặc đã bị đình chỉ."
+    Verified Email: "Cuộc trò chuyện này yêu cầu địa chỉ email đã xác minh. Bạn có thể xác minh trong cài đặt bảo mật Twitch."
+    Verified Phone: "Cuộc trò chuyện này yêu cầu số điện thoại đã xác minh. Bạn có thể xác minh trong cài đặt bảo mật Twitch."
+    Held: "Người kiểm duyệt đang xem xét tin nhắn của bạn nên tin nhắn chưa được gửi."
+    Rejected: "Tin nhắn của bạn chưa được gửi do cài đặt kiểm duyệt của kênh."
+    Not In Good Standing: "Tin nhắn của bạn chưa được gửi vì tài khoản của bạn không ở trạng thái tốt trên kênh này."
+    No Permission: "Bạn không có quyền làm việc đó."
+    Bad Characters: "Tin nhắn của bạn chưa được gửi vì chứa ký tự mà Twitch không thể xử lý."
+    Unknown Command: "Twitch không nhận ra lệnh này."
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

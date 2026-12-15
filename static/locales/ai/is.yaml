@@ -2625,6 +2625,13 @@ Video:
   Hide Video: Fela myndskeið
   Unhide Video: Birta myndskeið
   Up Next Filters Hide All: Síurnar þínar fela öll ráðlögð myndskeið.
+  Stream Together:
+    Title: "Streymt saman"
+    Live With: "Í beinni með"
+    Live With Names: "Í beinni með {names}"
+    More Channels: "+{count}"
+    Total Viewers: "{count} horfir samtals | {count} horfa samtals"
+    Show Viewers: "Sýna áhorfendur hverrar rásar"
 Playlist:
   Jump to Current Video: "Fara í núverandi myndskeið"
   Sort Loading Progress: "Hleð myndskeiðum til röðunar: {loaded} af {total}"
@@ -3798,6 +3805,11 @@ Twitch Chat:
     Anonymous Gifter: "Nafnlaus áhorfandi"
     Timed Out: "{name} fékk tímabundið bann í {duration}."
     Banned: "{name} fékk bann."
+    Gift Upgrade: "{name} heldur áfram með gjafaáskriftina frá {gifter}."
+    Anonymous Gift Upgrade: "{name} heldur áfram með gjafaáskriftina frá nafnlausum áhorfanda."
+    Prime Upgrade: "{name} uppfærði Prime-áskriftina sína í þrep {tier}."
+    Paying Forward: "{name} gefur gjafaáskrift áfram til samfélagsins."
+    Paying Forward To: "{name} gefur gjafaáskrift áfram til {recipient}."
   First Message: "Fyrstu skilaboð"
   Highlighted Message: "Auðkennd skilaboð"
   Redeemed Reward: "Innleysti {reward}"
@@ -3818,6 +3830,26 @@ Twitch Chat:
   Color Changed: "Nafnið þitt er nú í litnum {color}."
   Color Failed: "Ekki tókst að breyta lit nafnsins þíns: {error}"
   Characters Left: "{count} stafur eftir | {count} stafir eftir"
+  Chat Notices:
+    Followers Only: "Þetta spjall er aðeins fyrir fylgjendur. Fylgdu {channel} til að spjalla."
+    Followers Only Followed: "Til að spjalla hér þarftu að hafa fylgt {channel} nógu lengi (lágmark: {duration})."
+    Subscribers Only: "Þetta spjall er aðeins fyrir áskrifendur. Gerstu áskrifandi að {channel} til að spjalla."
+    Emote Only: "Í þessu spjalli eru aðeins tjáningartákn leyfð, svo skilaboðin þín mega aðeins innihalda tjáningartákn."
+    Slow Mode: "Þetta spjall er í hægum ham. Tími þar til þú getur sent næstu skilaboð: {duration}."
+    Unique Only: "Þetta spjall leyfir aðeins einstök skilaboð og þín hafa verið send áður."
+    Duplicate: "Skilaboðin þín voru ekki send því þau eru eins og þau sem þú sendir fyrir innan við 30 sekúndum."
+    Rate Limited: "Skilaboðin þín voru ekki send því þú sendir skilaboð of hratt."
+    Timed Out: "Þú ert í tímabundnu banni. Tími eftir: {duration}."
+    Banned: "Þú ert í banni á spjalli {channel}."
+    Channel Suspended: "Þessi rás er ekki til eða hefur verið lokuð."
+    Verified Email: "Þetta spjall krefst staðfests netfangs. Þú getur staðfest þitt í öryggisstillingum Twitch."
+    Verified Phone: "Þetta spjall krefst staðfests símanúmers. Þú getur staðfest þitt í öryggisstillingum Twitch."
+    Held: "Umsjónarmenn eru að fara yfir skilaboðin þín, svo þau hafa ekki enn verið send."
+    Rejected: "Skilaboðin þín voru ekki send vegna umsjónarstillinga rásarinnar."
+    Not In Good Standing: "Skilaboðin þín voru ekki send því aðgangurinn þinn er ekki í góðri stöðu á þessari rás."
+    No Permission: "Þú hefur ekki heimild til að gera þetta."
+    Bad Characters: "Skilaboðin þín voru ekki send því þau innihalda stafi sem Twitch getur ekki unnið úr."
+    Unknown Command: "Twitch þekkir ekki þessa skipun."
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

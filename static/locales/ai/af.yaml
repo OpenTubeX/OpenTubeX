@@ -2886,6 +2886,13 @@ Video:
   Hide Video: Versteek video
   Unhide Video: Toon video
   Up Next Filters Hide All: Jou filters versteek elke aanbevole video.
+  Stream Together:
+    Title: "Stroom saam"
+    Live With: "Regstreeks saam met"
+    Live With Names: "Regstreeks saam met {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 kyk in totaal | {count} kyk in totaal"
+    Show Viewers: "Wys elke kanaal se kykers"
 Playlist:
   Jump to Current Video: "Spring na huidige video"
   Sort Loading Progress: "Laai video’s om te sorteer: {loaded} van {total}"
@@ -3993,6 +4000,11 @@ Twitch Chat:
     Anonymous Gifter: '’n Anonieme kyker'
     Timed Out: '{name} het ’n time-out van {duration} gekry.'
     Banned: '{name} is verban.'
+    Gift Upgrade: "{name} gaan voort met die geskenk-intekening wat hulle van {gifter} gekry het."
+    Anonymous Gift Upgrade: "{name} gaan voort met die geskenk-intekening wat hulle van 'n anonieme kyker gekry het."
+    Prime Upgrade: "{name} het hul Prime-intekening na Vlak {tier} opgegradeer."
+    Paying Forward: "{name} gee 'n geskenk-intekening verder aan die gemeenskap."
+    Paying Forward To: "{name} gee 'n geskenk-intekening verder aan {recipient}."
   First Message: 'Eerste boodskap'
   Highlighted Message: 'Uitgeligte boodskap'
   Redeemed Reward: '{reward} ingewissel'
@@ -4013,6 +4025,26 @@ Twitch Chat:
   Color Changed: 'Jou naamkleur is nou {color}.'
   Color Failed: 'Kon nie jou naamkleur verander nie: {error}'
   Characters Left: '{count} karakter oor | {count} karakters oor'
+  Chat Notices:
+    Followers Only: "Hierdie klets is slegs vir volgers. Volg {channel} om te klets."
+    Followers Only Followed: "Jy moet {channel} vir minstens {duration} volg om hier te klets."
+    Subscribers Only: "Hierdie klets is slegs vir intekenaars. Teken in op {channel} om te klets."
+    Emote Only: "Hierdie klets is in slegs-emote-modus, so jou boodskappe kan slegs emotes bevat."
+    Slow Mode: "Hierdie klets is in stadige modus. Jy kan jou volgende boodskap oor {duration} stuur."
+    Unique Only: "Hierdie klets laat slegs unieke boodskappe toe, en joune is al voorheen gestuur."
+    Duplicate: "Jou boodskap is nie gestuur nie omdat dit dieselfde is as die een wat jy minder as 30 sekondes gelede gestuur het."
+    Rate Limited: "Jou boodskap is nie gestuur nie omdat jy boodskappe te vinnig stuur."
+    Timed Out: "Jy is vir nog {duration} tydelik geblokkeer."
+    Banned: "Jy is uit {channel} se klets verban."
+    Channel Suspended: "Hierdie kanaal bestaan nie of is opgeskort."
+    Verified Email: "Hierdie klets vereis 'n geverifieerde e-posadres. Jy kan joune in jou Twitch-sekuriteitsinstellings verifieer."
+    Verified Phone: "Hierdie klets vereis 'n geverifieerde foonnommer. Jy kan joune in jou Twitch-sekuriteitsinstellings verifieer."
+    Held: "Die moderators hersien jou boodskap, so dit is nog nie gestuur nie."
+    Rejected: "Jou boodskap is nie gestuur nie weens die kanaal se moderasie-instellings."
+    Not In Good Standing: "Jou boodskap is nie gestuur nie omdat jou rekening nie in goeie aansien in hierdie kanaal is nie."
+    No Permission: "Jy het nie toestemming om dit te doen nie."
+    Bad Characters: "Jou boodskap is nie gestuur nie omdat dit karakters bevat wat Twitch nie kan verwerk nie."
+    Unknown Command: "Twitch ken nie hierdie opdrag nie."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes

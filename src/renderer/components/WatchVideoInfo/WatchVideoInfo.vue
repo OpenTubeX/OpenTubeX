@@ -195,6 +195,11 @@
                 class="channelThumbnail"
                 alt=""
               />
+              <!-- Like on Twitch, the avatar of a live channel says so -->
+              <span
+                v-if="isLive && isLiveContent"
+                class="channelLiveBadge"
+              >{{ t('Video.Live') }}</span>
             </component>
           </div>
           <div class="channelDetails">

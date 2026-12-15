@@ -27,6 +27,22 @@
   font-size: 0.85em;
 }
 
+// Like the byline of YouTube collaborations, it opens the list of the channels
+.channelName.streamTogetherButton {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: start;
+}
+
+.streamTogetherCount {
+  flex: none;
+  font-weight: 600;
+}
+
 .videoTagLine {
   container-type: inline-size;
   margin-block-start: calc(8px * var(--ui-density));

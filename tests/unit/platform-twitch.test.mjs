@@ -70,11 +70,31 @@ test('searches categories page by page, skips categories without a valid address
 
 test('loads a category with its details and live streams, nothing for unknown ones, and fails without its streams', async () => {
   const details = { description: ' A board game. ', followersCount: 300, tags: [{ localizedName: 'Strategy' }, { localizedName: ' ' }, null] }
-  const { fetcher, requests } = answer(({ variables }) => variables.slug === 'chess'
-    ? { data: { game: { ...game(), ...details, streams: { edges: [{ node: stream('11', { id: '1001', login: 'Streamer', displayName: 'Streamer', profileImageURL: 'https://cdn.example.test/streamer-70x70.png' }) }, { node: stream('12', null) }, null] } } } }
-    : variables.slug === 'refused'
-      ? { errors: [{ message: 'failed integrity check', path: ['game', 'streams'] }], data: { game: { ...game(), streams: null } } }
-      : { data: { game: null } })
+  const guest = (id, login, stream) => ({ user: { id, login, displayName: login, profileImageURL: `https://cdn.example.test/${login}.png`, stream } })
+  const { fetcher, requests } = answer(({ query, variables }) => query.includes('guestStarChannelCollaboration')
+    // Each session lists all of its channels, the host first
+    ? {
+        data: {
+          guestStarChannelCollaboration: variables.ids.map(id => ({
+            id,
+            session: {
+              guests: [
+                guest('2002', 'Host', { viewersCount: 3, collaborationViewersCount: 60 }),
+                guest('1001', 'Streamer', { viewersCount: 50, collaborationViewersCount: 61 }),
+                // Guests can take part without a stream of their own
+                guest('3003', 'Guest', null),
+                guest('2002', 'Host', { viewersCount: 3 }),
+                guest('../x', 'Broken', null)
+              ]
+            }
+          }))
+        }
+      }
+    : variables.slug === 'chess'
+      ? { data: { game: { ...game(), ...details, streams: { edges: [{ node: stream('11', { id: '1001', login: 'Streamer', displayName: 'Streamer', profileImageURL: 'https://cdn.example.test/streamer-70x70.png' }) }, { node: stream('12', null) }, null] } } } }
+      : variables.slug === 'refused'
+        ? { errors: [{ message: 'failed integrity check', path: ['game', 'streams'] }], data: { game: { ...game(), streams: null } } }
+        : { data: { game: null } })
 
   const result = await twitch.getCategory(fetcher, 'chess', 'live')
   assert.equal(result.category.name, 'Chess')
@@ -87,12 +107,29 @@ test('loads a category with its details and live streams, nothing for unknown on
   assert.deepEqual(result.items.map(item => [item.id, item.channelId, item.url, item.isLive, item.authorAvatar]), [
     ['11', '1001', 'https://www.twitch.tv/streamer', true, 'https://cdn.example.test/streamer-70x70.png']
   ])
+  // The other channels of the stream's Stream Together session, once each, with the viewers the channel counts
+  assert.deepEqual(requests[1].variables, { ids: ['1001'] })
+  assert.deepEqual(result.items[0].collaborators, [
+    { id: '2002', name: 'Host', url: 'https://www.twitch.tv/host', avatar: 'https://cdn.example.test/Host.png', viewerCount: 3 },
+    { id: '3003', name: 'Guest', url: 'https://www.twitch.tv/guest', avatar: 'https://cdn.example.test/Guest.png' }
+  ])
+  assert.equal(result.items[0].collaborationViewerCount, 61)
 
   assert.equal(await twitch.getCategory(fetcher, 'unknown', 'live'), null)
   assert.equal(await twitch.getCategory(fetcher, 'Not/A Slug', 'live'), null)
   // A failed list is asked for once more before it fails
   await assert.rejects(twitch.getCategory(fetcher, 'refused', 'live'))
-  assert.equal(requests.length, 4)
+  assert.equal(requests.length, 5)
+
+  // Streams still show when their sessions fail, and channels that stream alone have none
+  const alone = answer(({ query }) => query.includes('guestStarChannelCollaboration')
+    ? { data: { guestStarChannelCollaboration: [{ id: '1001', session: { guests: [guest('1001', 'Streamer', { viewersCount: 50 })] } }] } }
+    : { data: { game: { ...game(), streams: { edges: [{ node: stream('11') }] } } } })
+  assert.equal('collaborators' in (await twitch.getCategory(alone.fetcher, 'chess', 'live')).items[0], false)
+  const failing = answer(({ query }) => query.includes('guestStarChannelCollaboration')
+    ? { errors: [{ message: 'service error', path: ['guestStarChannelCollaboration'] }], data: { guestStarChannelCollaboration: null } }
+    : { data: { game: { ...game(), streams: { edges: [{ node: stream('11') }] } } } })
+  assert.deepEqual((await twitch.getCategory(failing.fetcher, 'chess', 'live')).items.map(item => item.id), ['11'])
 })
 
 test('filters the streams of a category, leaving out languages and tags Twitch does not take', async () => {

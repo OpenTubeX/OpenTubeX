@@ -2706,6 +2706,13 @@ Video:
   Hide Video: مخفی‌کردن ویدیو
   Unhide Video: نمایش ویدیو
   Up Next Filters Hide All: فیلترهای شما همه ویدیوهای پیشنهادی را پنهان می‌کنند.
+  Stream Together:
+    Title: "پخش مشترک"
+    Live With: "پخش زنده با"
+    Live With Names: "پخش زنده با {names}"
+    More Channels: "+{count}"
+    Total Viewers: "{count} بیننده در مجموع | {count} بیننده در مجموع"
+    Show Viewers: "نمایش بینندگان هر کانال"
 Playlist:
   Jump to Current Video: "رفتن به ویدیوی فعلی"
   Sort Loading Progress: "در حال بارگیری ویدیوها برای مرتب‌سازی: {loaded} از {total}"
@@ -3880,6 +3887,11 @@ Twitch Chat:
     Anonymous Gifter: 'یک بینندهٔ ناشناس'
     Timed Out: '{name} به مدت {duration} موقتاً محروم شد.'
     Banned: '{name} مسدود شد.'
+    Gift Upgrade: "{name} اشتراک هدیه‌ای را که از {gifter} گرفته بود ادامه می‌دهد."
+    Anonymous Gift Upgrade: "{name} اشتراک هدیه‌ای را که از یک بینندهٔ ناشناس گرفته بود ادامه می‌دهد."
+    Prime Upgrade: "{name} اشتراک Prime خود را به سطح {tier} ارتقا داد."
+    Paying Forward: "{name} در ازای اشتراک هدیه‌ای که گرفته، یک اشتراک به جامعه هدیه می‌دهد."
+    Paying Forward To: "{name} در ازای اشتراک هدیه‌ای که گرفته، یک اشتراک به {recipient} هدیه می‌دهد."
   First Message: 'اولین پیام'
   Highlighted Message: 'پیام برجسته'
   Redeemed Reward: '{reward} را بازخرید کرد'
@@ -3900,6 +3912,26 @@ Twitch Chat:
   Color Changed: 'رنگ نام شما اکنون {color} است.'
   Color Failed: 'تغییر رنگ نام شما ممکن نشد: {error}'
   Characters Left: '{count} نویسه باقی مانده | {count} نویسه باقی مانده'
+  Chat Notices:
+    Followers Only: "این چت فقط برای دنبال‌کنندگان است. برای چت کردن، {channel} را دنبال کنید."
+    Followers Only Followed: "برای چت کردن در اینجا باید دست‌کم {duration} دنبال‌کنندهٔ {channel} باشید."
+    Subscribers Only: "این چت فقط برای مشترکان است. برای چت کردن، مشترک {channel} شوید."
+    Emote Only: "این چت در حالت فقط شکلک است، پس پیام‌های شما فقط می‌توانند شامل شکلک باشند."
+    Slow Mode: "این چت در حالت آهسته است. {duration} دیگر می‌توانید پیام بعدی‌تان را بفرستید."
+    Unique Only: "این چت فقط پیام‌های غیرتکراری را می‌پذیرد و پیام شما قبلاً فرستاده شده است."
+    Duplicate: "پیام شما فرستاده نشد، چون با پیامی که کمتر از ۳۰ ثانیه پیش فرستادید یکسان است."
+    Rate Limited: "پیام شما فرستاده نشد، چون خیلی سریع پیام می‌فرستید."
+    Timed Out: "شما تا {duration} دیگر به‌طور موقت از چت محروم هستید."
+    Banned: "شما از چت {channel} محروم شده‌اید."
+    Channel Suspended: "این کانال وجود ندارد یا تعلیق شده است."
+    Verified Email: "این چت به نشانی ایمیل تأییدشده نیاز دارد. می‌توانید ایمیل خود را در تنظیمات امنیتی Twitch تأیید کنید."
+    Verified Phone: "این چت به شماره تلفن تأییدشده نیاز دارد. می‌توانید شمارهٔ خود را در تنظیمات امنیتی Twitch تأیید کنید."
+    Held: "ناظران در حال بررسی پیام شما هستند، پس هنوز فرستاده نشده است."
+    Rejected: "پیام شما به دلیل تنظیمات نظارتی کانال فرستاده نشد."
+    Not In Good Standing: "پیام شما فرستاده نشد، چون وضعیت حساب شما در این کانال مناسب نیست."
+    No Permission: "شما اجازهٔ انجام این کار را ندارید."
+    Bad Characters: "پیام شما فرستاده نشد، چون شامل نویسه‌هایی است که Twitch نمی‌تواند پردازش کند."
+    Unknown Command: "Twitch این فرمان را نمی‌شناسد."
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

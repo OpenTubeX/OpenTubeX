@@ -21,6 +21,61 @@ export function parseTwitchIrcCommand(line) {
 }
 
 /**
+ * @typedef {'followersOnly' | 'followersOnlyFollowed' | 'subscribersOnly' | 'emoteOnly' | 'slowMode' | 'uniqueOnly'
+ *   | 'duplicate' | 'rateLimited' | 'timedOut' | 'banned' | 'channelSuspended' | 'verifiedEmail' | 'verifiedPhone'
+ *   | 'held' | 'rejected' | 'notInGoodStanding' | 'noPermission' | 'badCharacters' | 'unknownCommand'} TwitchChatNoticeType
+ */
+
+/** @type {Record<string, TwitchChatNoticeType>} */
+const CHAT_NOTICE_TYPES = {
+  msg_followersonly: 'followersOnly',
+  msg_followersonly_zero: 'followersOnly',
+  msg_followersonly_followed: 'followersOnlyFollowed',
+  msg_subsonly: 'subscribersOnly',
+  msg_emoteonly: 'emoteOnly',
+  msg_slowmode: 'slowMode',
+  msg_r9k: 'uniqueOnly',
+  msg_duplicate: 'duplicate',
+  msg_ratelimit: 'rateLimited',
+  msg_timedout: 'timedOut',
+  msg_banned: 'banned',
+  msg_channel_suspended: 'channelSuspended',
+  msg_verified_email: 'verifiedEmail',
+  msg_requires_verified_phone_number: 'verifiedPhone',
+  msg_rejected: 'held',
+  msg_rejected_mandatory: 'rejected',
+  msg_channel_blocked: 'notInGoodStanding',
+  msg_suspended: 'noPermission',
+  no_permission: 'noPermission',
+  msg_bad_characters: 'badCharacters',
+  unrecognized_cmd: 'unknownCommand'
+}
+/** The notices of a changed chat mode, which the chat's modes show already */
+const MODE_CHANGE_NOTICES = new Set([
+  'emote_only_on', 'emote_only_off', 'followers_on', 'followers_on_zero', 'followers_off',
+  'slow_on', 'slow_off', 'subs_on', 'subs_off', 'r9k_on', 'r9k_off'
+])
+/** The notices that are only clear with the wait Twitch names in their English text */
+const TIMED_NOTICES = new Set(['slowMode', 'timedOut'])
+
+/**
+ * What a NOTICE of Twitch's chat says, for the chat to say it in the app's
+ * language. Twitch words them in English only.
+ * @param {string} id the notice's `msg-id`
+ * @param {string} text Twitch's English text
+ * @returns {{ type: TwitchChatNoticeType, seconds?: number } | { type: 'modeChange' } | { type: 'other' }}
+ *   `seconds` is how long the user has to wait. `other` notices show Twitch's text.
+ */
+export function parseTwitchChatNotice(id, text) {
+  if (MODE_CHANGE_NOTICES.has(id)) return { type: 'modeChange' }
+  const type = Object.hasOwn(CHAT_NOTICE_TYPES, id) ? CHAT_NOTICE_TYPES[id] : null
+  if (type === null) return { type: 'other' }
+  if (!TIMED_NOTICES.has(type)) return { type }
+  const seconds = /\b(\d{1,9}) (?:more )?seconds?\b/.exec(text)?.[1]
+  return seconds === undefined ? { type: 'other' } : { type, seconds: Number(seconds) }
+}
+
+/**
  * Who is in the chat, which Twitch tells channels with fewer than 1,000
  * chatters: the names when joining it (353), then who joins and leaves.
  * @param {string} line
@@ -209,7 +264,11 @@ export function parseTwitchIrcMessage(line) {
  *   | { type: 'newchatter' }
  *   | { type: 'watchstreak', count: number }
  *   | { type: 'bitsbadge', bits: number }
+ *   | { type: 'giftupgrade', gifter: string }
+ *   | { type: 'primeupgrade', tier: TwitchSubTier }
+ *   | { type: 'payforward', recipient: string }
  *   | { type: 'other' }} TwitchNoticeEvent
+ * `gifter` is empty for anonymous gifts, and `recipient` for gifts to the community.
  * @typedef {TwitchNoticeEvent & { system: string }} TwitchNotice
  * What happened, and what Twitch's own chat says about it in English, for the events this doesn't name.
  */
@@ -266,6 +325,16 @@ function parseNoticeEvent(type, tags) {
       return tags['msg-param-category'] === 'watch-streak' ? { type: 'watchstreak', count: parseNoticeCount(tags['msg-param-value']) } : { type: 'other' }
     case 'bitsbadgetier':
       return { type: 'bitsbadge', bits: parseNoticeCount(tags['msg-param-threshold']) }
+    case 'giftpaidupgrade':
+      return { type: 'giftupgrade', gifter: unescapeTwitchTag(tags['msg-param-sender-name']) || tags['msg-param-sender-login'] || '' }
+    case 'anongiftpaidupgrade':
+      return { type: 'giftupgrade', gifter: '' }
+    case 'primepaidupgrade':
+      return { type: 'primeupgrade', tier }
+    case 'communitypayforward':
+      return { type: 'payforward', recipient: '' }
+    case 'standardpayforward':
+      return { type: 'payforward', recipient: unescapeTwitchTag(tags['msg-param-recipient-display-name']) || tags['msg-param-recipient-user-name'] || '' }
     default:
       return { type: 'other' }
   }

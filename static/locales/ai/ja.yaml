@@ -2609,6 +2609,13 @@ Video:
   Hide Video: 動画を非表示
   Unhide Video: 動画を表示
   Up Next Filters Hide All: フィルターによって、おすすめの動画がすべて非表示になっています。
+  Stream Together:
+    Title: "一緒に配信"
+    Live With: "一緒に配信中"
+    Live With Names: "{names} と一緒に配信中"
+    More Channels: "+{count}"
+    Total Viewers: "合計 {count} 人が視聴中"
+    Show Viewers: "各チャンネルの視聴者数を表示"
 Playlist:
   Jump to Current Video: "再生中の動画に移動"
   Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
@@ -3782,6 +3789,11 @@ Twitch Chat:
     Anonymous Gifter: "匿名の視聴者"
     Timed Out: "{name} は{duration}のタイムアウトになりました。"
     Banned: "{name} はBANされました。"
+    Gift Upgrade: "{name} さんが {gifter} さんから贈られたギフトサブを継続しています。"
+    Anonymous Gift Upgrade: "{name} さんが匿名の視聴者から贈られたギフトサブを継続しています。"
+    Prime Upgrade: "{name} さんが Prime サブをティア {tier} にアップグレードしました。"
+    Paying Forward: "{name} さんがギフトサブの恩送りとしてコミュニティにサブをギフトしています。"
+    Paying Forward To: "{name} さんがギフトサブの恩送りとして {recipient} さんにサブをギフトしています。"
   First Message: "初めてのメッセージ"
   Highlighted Message: "ハイライトされたメッセージ"
   Redeemed Reward: "{reward}を引き換えました"
@@ -3802,6 +3814,26 @@ Twitch Chat:
   Color Changed: "名前の色を{color}に変更しました。"
   Color Failed: "名前の色を変更できませんでした: {error}"
   Characters Left: "残り{count}文字"
+  Chat Notices:
+    Followers Only: "このチャットはフォロワー限定です。チャットするには {channel} をフォローしてください。"
+    Followers Only Followed: "このチャットで発言するには、{channel} を {duration} 以上フォローしている必要があります。"
+    Subscribers Only: "このチャットはサブスクライバー限定です。チャットするには {channel} をサブスクライブしてください。"
+    Emote Only: "このチャットはエモート限定モードのため、メッセージにはエモートのみ使用できます。"
+    Slow Mode: "このチャットは低速モードです。次のメッセージは {duration} 後に送信できます。"
+    Unique Only: "このチャットでは重複しないメッセージのみ送信できます。このメッセージは以前に送信済みです。"
+    Duplicate: "30 秒以内に送信したメッセージと同じ内容のため、メッセージは送信されませんでした。"
+    Rate Limited: "メッセージの送信が速すぎるため、メッセージは送信されませんでした。"
+    Timed Out: "タイムアウト中です。残り時間: {duration}"
+    Banned: "{channel} のチャットから BAN されています。"
+    Channel Suspended: "このチャンネルは存在しないか、停止されています。"
+    Verified Email: "このチャットには認証済みのメールアドレスが必要です。Twitch のセキュリティ設定で認証できます。"
+    Verified Phone: "このチャットには認証済みの電話番号が必要です。Twitch のセキュリティ設定で認証できます。"
+    Held: "モデレーターがメッセージを確認しているため、まだ送信されていません。"
+    Rejected: "チャンネルのモデレーション設定により、メッセージは送信されませんでした。"
+    Not In Good Standing: "このチャンネルでのアカウントの状態に問題があるため、メッセージは送信されませんでした。"
+    No Permission: "この操作を行う権限がありません。"
+    Bad Characters: "Twitch が処理できない文字が含まれているため、メッセージは送信されませんでした。"
+    Unknown Command: "Twitch はこのコマンドを認識できません。"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

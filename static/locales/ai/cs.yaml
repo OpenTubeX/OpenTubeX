@@ -2609,6 +2609,13 @@ Video:
   Hide Video: Skrýt video
   Unhide Video: Zobrazit video
   Up Next Filters Hide All: Vaše filtry skrývají všechna doporučená videa.
+  Stream Together:
+    Title: "Společné vysílání"
+    Live With: "Živě s"
+    Live With Names: "Živě s {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Celkem sleduje 1 divák | Celkem sledují {count} diváci | Celkem sleduje {count} diváků"
+    Show Viewers: "Zobrazit diváky jednotlivých kanálů"
 Playlist:
   Jump to Current Video: "Přejít na aktuální video"
   Sort Loading Progress: "Načítání videí k seřazení: {loaded} z {total}"
@@ -3782,6 +3789,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonymní divák'
     Timed Out: '{name} dostává timeout na {duration}.'
     Banned: '{name} dostává ban.'
+    Gift Upgrade: "{name} pokračuje v dárkovém předplatném od {gifter}."
+    Anonymous Gift Upgrade: "{name} pokračuje v dárkovém předplatném od anonymního diváka."
+    Prime Upgrade: "{name} vylepšuje své předplatné Prime na úroveň {tier}."
+    Paying Forward: "{name} posílá dárkové předplatné dál komunitě."
+    Paying Forward To: "{name} posílá dárkové předplatné dál uživateli {recipient}."
   First Message: 'První zpráva'
   Highlighted Message: 'Zvýrazněná zpráva'
   Redeemed Reward: 'Uplatněno: {reward}'
@@ -3802,6 +3814,26 @@ Twitch Chat:
   Color Changed: 'Vaše jméno má nyní barvu {color}.'
   Color Failed: 'Barvu vašeho jména se nepodařilo změnit: {error}'
   Characters Left: 'Zbývá {count} znak | Zbývají {count} znaky | Zbývá {count} znaků'
+  Chat Notices:
+    Followers Only: "Tento chat je jen pro sledující. Začni sledovat kanál {channel} a můžeš chatovat."
+    Followers Only Followed: "Abys tu mohl chatovat, musíš sledovat kanál {channel} alespoň {duration}."
+    Subscribers Only: "Tento chat je jen pro odběratele. Předplať si kanál {channel} a můžeš chatovat."
+    Emote Only: "Tento chat je v režimu jen emotů, takže tvé zprávy mohou obsahovat jen emoty."
+    Slow Mode: "Tento chat je v pomalém režimu. Další zprávu můžeš poslat za {duration}."
+    Unique Only: "Tento chat povoluje jen unikátní zprávy a tvoje už byla odeslána dříve."
+    Duplicate: "Tvoje zpráva nebyla odeslána, protože je stejná jako tvoje předchozí zpráva odeslaná před méně než 30 sekundami."
+    Rate Limited: "Tvoje zpráva nebyla odeslána, protože posíláš zprávy příliš rychle."
+    Timed Out: "Máš časový zákaz ještě na {duration}."
+    Banned: "Máš zákaz v chatu kanálu {channel}."
+    Channel Suspended: "Tento kanál neexistuje nebo byl pozastaven."
+    Verified Email: "Tento chat vyžaduje ověřenou e-mailovou adresu. Svou můžeš ověřit v nastavení zabezpečení Twitch."
+    Verified Phone: "Tento chat vyžaduje ověřené telefonní číslo. Své můžeš ověřit v nastavení zabezpečení Twitch."
+    Held: "Moderátoři kontrolují tvou zprávu, proto zatím nebyla odeslána."
+    Rejected: "Tvoje zpráva nebyla odeslána kvůli nastavení moderování kanálu."
+    Not In Good Standing: "Tvoje zpráva nebyla odeslána, protože tvůj účet nemá v tomto kanálu dobrou pověst."
+    No Permission: "Na tohle nemáš oprávnění."
+    Bad Characters: "Tvoje zpráva nebyla odeslána, protože obsahuje znaky, které Twitch nedokáže zpracovat."
+    Unknown Command: "Twitch tento příkaz nezná."
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty

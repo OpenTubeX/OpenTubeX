@@ -2675,6 +2675,13 @@ Video:
   Hide Video: Video verbergen
   Unhide Video: Video tonen
   Up Next Filters Hide All: Je filters verbergen alle aanbevolen video's.
+  Stream Together:
+    Title: "Samen streamen"
+    Live With: "Live met"
+    Live With Names: "Live met {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 kijker in totaal | {count} kijkers in totaal"
+    Show Viewers: "Kijkers per kanaal tonen"
 Playlist:
   Jump to Current Video: "Naar huidige video springen"
   Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
@@ -3855,6 +3862,11 @@ Twitch Chat:
     Anonymous Gifter: "Een anonieme kijker"
     Timed Out: "{name} heeft een time-out van {duration} gekregen."
     Banned: "{name} is verbannen."
+    Gift Upgrade: "{name} zet het cadeau-abonnement van {gifter} voort."
+    Anonymous Gift Upgrade: "{name} zet het cadeau-abonnement van een anonieme kijker voort."
+    Prime Upgrade: "{name} heeft het Prime-abonnement geüpgraded naar niveau {tier}."
+    Paying Forward: "{name} geeft een cadeau-abonnement door aan de community."
+    Paying Forward To: "{name} geeft een cadeau-abonnement door aan {recipient}."
   First Message: "Eerste bericht"
   Highlighted Message: "Gemarkeerd bericht"
   Redeemed Reward: "{reward} ingewisseld"
@@ -3875,6 +3887,26 @@ Twitch Chat:
   Color Changed: "Je naam heeft nu de kleur {color}."
   Color Failed: "Kan de kleur van je naam niet wijzigen: {error}"
   Characters Left: "Nog {count} teken | Nog {count} tekens"
+  Chat Notices:
+    Followers Only: "Deze chat is alleen voor volgers. Volg {channel} om te chatten."
+    Followers Only Followed: "Je moet {channel} minstens {duration} volgen om hier te chatten."
+    Subscribers Only: "Deze chat is alleen voor abonnees. Abonneer je op {channel} om te chatten."
+    Emote Only: "Deze chat staat in emote-modus, dus je berichten mogen alleen emotes bevatten."
+    Slow Mode: "Deze chat staat in langzame modus. Je kunt je volgende bericht over {duration} sturen."
+    Unique Only: "Deze chat staat alleen unieke berichten toe, en jouw bericht is al eerder verzonden."
+    Duplicate: "Je bericht is niet verzonden omdat het hetzelfde is als het bericht dat je minder dan 30 seconden geleden stuurde."
+    Rate Limited: "Je bericht is niet verzonden omdat je te snel berichten stuurt."
+    Timed Out: "Je hebt nog {duration} een time-out."
+    Banned: "Je bent verbannen uit de chat van {channel}."
+    Channel Suspended: "Dit kanaal bestaat niet of is opgeschort."
+    Verified Email: "Deze chat vereist een geverifieerd e-mailadres. Je kunt het jouwe verifiëren in je Twitch-beveiligingsinstellingen."
+    Verified Phone: "Deze chat vereist een geverifieerd telefoonnummer. Je kunt het jouwe verifiëren in je Twitch-beveiligingsinstellingen."
+    Held: "De moderators beoordelen je bericht, dus het is nog niet verzonden."
+    Rejected: "Je bericht is niet verzonden vanwege de moderatie-instellingen van het kanaal."
+    Not In Good Standing: "Je bericht is niet verzonden omdat je account in dit kanaal geen goede status heeft."
+    No Permission: "Je hebt geen toestemming om dat te doen."
+    Bad Characters: "Je bericht is niet verzonden omdat het tekens bevat die Twitch niet kan verwerken."
+    Unknown Command: "Twitch kent deze opdracht niet."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken

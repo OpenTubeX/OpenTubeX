@@ -2619,6 +2619,13 @@ Video:
   Hide Video: Ezkutatu bideoa
   Unhide Video: Erakutsi bideoa
   Up Next Filters Hide All: Zure iragazkiek gomendatutako bideo guztiak ezkutatzen dituzte.
+  Stream Together:
+    Title: "Transmisio bateratua"
+    Live With: "Zuzenean hauekin"
+    Live With Names: "Zuzenean hauekin: {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 ikusle guztira | {count} ikusle guztira"
+    Show Viewers: "Erakutsi kanal bakoitzeko ikusleak"
 Playlist:
   Jump to Current Video: "Joan uneko bideora"
   Sort Loading Progress: "Ordenatzeko bideoak kargatzen: {loaded}/{total}"
@@ -3792,6 +3799,11 @@ Twitch Chat:
     Anonymous Gifter: 'Ikusle anonimo bat'
     Timed Out: '{name} aldi baterako kanporatu dute ({duration}).'
     Banned: '{name} debekatu dute.'
+    Gift Upgrade: "{name} erabiltzaileak {gifter} erabiltzaileak oparitu zion harpidetzarekin jarraitzen du."
+    Anonymous Gift Upgrade: "{name} erabiltzaileak ikusle anonimo batek oparitu zion harpidetzarekin jarraitzen du."
+    Prime Upgrade: "{name} erabiltzaileak bere Prime harpidetza {tier}. mailara igo du."
+    Paying Forward: "{name} erabiltzaileak jasotako oparia itzultzen du, komunitateari harpidetza bat oparituz."
+    Paying Forward To: "{name} erabiltzaileak jasotako oparia itzultzen du, {recipient} erabiltzaileari harpidetza bat oparituz."
   First Message: 'Lehen mezua'
   Highlighted Message: 'Nabarmendutako mezua'
   Redeemed Reward: '{reward} trukatu du'
@@ -3812,6 +3824,26 @@ Twitch Chat:
   Color Changed: 'Zure izenaren kolorea {color} da orain.'
   Color Failed: 'Ezin izan da zure izenaren kolorea aldatu: {error}'
   Characters Left: '{count} karaktere geratzen da | {count} karaktere geratzen dira'
+  Chat Notices:
+    Followers Only: "Txat hau jarraitzaileentzat soilik da. Jarraitu {channel} txateatzeko."
+    Followers Only Followed: "Hemen txateatzeko, {channel} jarraitzen gutxienez {duration} eman behar duzu."
+    Subscribers Only: "Txat hau harpidedunentzat soilik da. Harpidetu {channel} kanalera txateatzeko."
+    Emote Only: "Txat hau emote soileko moduan dago, beraz zure mezuek emoteak soilik izan ditzakete."
+    Slow Mode: "Txat hau modu motelean dago. Hurrengo mezua bidaltzeko {duration} itxaron behar duzu."
+    Unique Only: "Txat honek mezu bakarrak soilik onartzen ditu, eta zurea lehenago bidali da."
+    Duplicate: "Zure mezua ez da bidali, duela 30 segundo baino gutxiago bidali zenuenaren berdina delako."
+    Rate Limited: "Zure mezua ez da bidali, mezuak azkarregi bidaltzen ari zarelako."
+    Timed Out: "Aldi baterako kanporatuta zaude. Falta den denbora: {duration}."
+    Banned: "{channel} kanalaren txatetik debekatuta zaude."
+    Channel Suspended: "Kanal hau ez da existitzen edo etenda dago."
+    Verified Email: "Txat honek egiaztatutako helbide elektronikoa behar du. Zurea Twitch-eko segurtasun-ezarpenetan egiazta dezakezu."
+    Verified Phone: "Txat honek egiaztatutako telefono-zenbakia behar du. Zurea Twitch-eko segurtasun-ezarpenetan egiazta dezakezu."
+    Held: "Moderatzaileak zure mezua berrikusten ari dira, beraz oraindik ez da bidali."
+    Rejected: "Zure mezua ez da bidali kanalaren moderazio-ezarpenengatik."
+    Not In Good Standing: "Zure mezua ez da bidali, zure kontuak ez duelako egoera onik kanal honetan."
+    No Permission: "Ez duzu hori egiteko baimenik."
+    Bad Characters: "Zure mezua ez da bidali, Twitch-ek prozesatu ezin dituen karaktereak dituelako."
+    Unknown Command: "Twitch-ek ez du komando hau ezagutzen."
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak

@@ -2645,6 +2645,13 @@ Video:
   Hide Video: Cuddio Fideo
   Unhide Video: Dangos Fideo
   Up Next Filters Hide All: Mae eich hidlwyr yn cuddio pob fideo a argymhellir.
+  Stream Together:
+    Title: "Ffrydio Gyda'n Gilydd"
+    Live With: "Yn fyw gyda"
+    Live With Names: "Yn fyw gyda {names}"
+    More Channels: "+{count}"
+    Total Viewers: "{count} yn gwylio i gyd | 1 yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd"
+    Show Viewers: "Dangos gwylwyr pob sianel"
 Playlist:
   Jump to Current Video: "Neidio i’r fideo cyfredol"
   Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
@@ -3821,6 +3828,11 @@ Twitch Chat:
     Anonymous Gifter: 'Gwyliwr dienw'
     Timed Out: 'Ataliwyd {name} am {duration}.'
     Banned: 'Gwaharddwyd {name}.'
+    Gift Upgrade: "Mae {name} yn parhau â'r tanysgrifiad rhodd a gafodd gan {gifter}."
+    Anonymous Gift Upgrade: "Mae {name} yn parhau â'r tanysgrifiad rhodd a gafodd gan wyliwr dienw."
+    Prime Upgrade: "Mae {name} wedi uwchraddio tanysgrifiad Prime i Haen {tier}."
+    Paying Forward: "Mae {name} yn rhoi tanysgrifiad rhodd ymlaen i'r gymuned."
+    Paying Forward To: "Mae {name} yn rhoi tanysgrifiad rhodd ymlaen i {recipient}."
   First Message: 'Neges gyntaf'
   Highlighted Message: 'Neges wedi''i hamlygu'
   Redeemed Reward: 'Wedi hawlio {reward}'
@@ -3841,6 +3853,26 @@ Twitch Chat:
   Color Changed: 'Lliw eich enw nawr yw {color}.'
   Color Failed: 'Methu newid lliw eich enw: {error}'
   Characters Left: '{count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl'
+  Chat Notices:
+    Followers Only: "Mae'r sgwrs hon ar gyfer dilynwyr yn unig. Dilyna {channel} i sgwrsio."
+    Followers Only Followed: "Mae angen i ti ddilyn {channel} am o leiaf {duration} i sgwrsio yma."
+    Subscribers Only: "Mae'r sgwrs hon ar gyfer tanysgrifwyr yn unig. Tanysgrifia i {channel} i sgwrsio."
+    Emote Only: "Mae'r sgwrs hon yn y modd emotes yn unig, felly dim ond emotes gall dy negeseuon eu cynnwys."
+    Slow Mode: "Mae'r sgwrs hon yn y modd araf. Gelli di anfon dy neges nesaf ymhen {duration}."
+    Unique Only: "Mae'r sgwrs hon yn caniatáu negeseuon unigryw yn unig, ac mae dy un di wedi'i hanfon o'r blaen."
+    Duplicate: "Chafodd dy neges mo'i hanfon am ei bod yr un fath â'r un a anfonaist lai na 30 eiliad yn ôl."
+    Rate Limited: "Chafodd dy neges mo'i hanfon am dy fod yn anfon negeseuon yn rhy gyflym."
+    Timed Out: "Rwyt ti wedi dy atal am {duration} arall."
+    Banned: "Rwyt ti wedi dy wahardd o sgwrs {channel}."
+    Channel Suspended: "Dyw'r sianel hon ddim yn bodoli neu mae wedi'i hatal."
+    Verified Email: "Mae'r sgwrs hon angen cyfeiriad e-bost wedi'i ddilysu. Gelli di ddilysu dy un di yng ngosodiadau diogelwch Twitch."
+    Verified Phone: "Mae'r sgwrs hon angen rhif ffôn wedi'i ddilysu. Gelli di ddilysu dy un di yng ngosodiadau diogelwch Twitch."
+    Held: "Mae'r cymedrolwyr yn adolygu dy neges, felly dyw hi ddim wedi'i hanfon eto."
+    Rejected: "Chafodd dy neges mo'i hanfon oherwydd gosodiadau cymedroli'r sianel."
+    Not In Good Standing: "Chafodd dy neges mo'i hanfon am nad yw dy gyfrif mewn sefyllfa dda yn y sianel hon."
+    No Permission: "Does gen ti ddim caniatâd i wneud hynny."
+    Bad Characters: "Chafodd dy neges mo'i hanfon am ei bod yn cynnwys nodau na all Twitch eu prosesu."
+    Unknown Command: "Dyw Twitch ddim yn adnabod y gorchymyn hwn."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes

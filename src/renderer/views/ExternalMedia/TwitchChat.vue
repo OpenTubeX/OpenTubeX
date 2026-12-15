@@ -552,7 +552,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchBlockedUsers, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
+import { fetchTwitchBlockedUsers, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
 import { getTwitchNameColor, loadTwitchCheermotes, splitTwitchMessageText } from './twitchMessageParts'
 import { getFrequentTwitchEmotes, recordTwitchEmoteUses, STORAGE_KEY as FREQUENT_EMOTES_KEY } from './twitchFrequentEmotes'
 import TwitchUserCard from './TwitchUserCard.vue'
@@ -1027,6 +1027,9 @@ const NOTICE_ICONS = {
   newchatter: 'user-plus',
   watchstreak: 'fire',
   bitsbadge: 'gem',
+  giftupgrade: 'gift',
+  primeupgrade: 'star',
+  payforward: 'gift',
   other: 'circle-info',
   timeout: 'clock',
   ban: 'ban'
@@ -1071,6 +1074,19 @@ function describeNotice(notice, target) {
       break
     case 'bitsbadge':
       sentence = t('Twitch Chat.Notices.Bits Badge', { name, count: formatNumber(notice.bits) })
+      break
+    case 'giftupgrade':
+      sentence = notice.gifter
+        ? t('Twitch Chat.Notices.Gift Upgrade', { name, gifter: notice.gifter })
+        : t('Twitch Chat.Notices.Anonymous Gift Upgrade', { name })
+      break
+    case 'primeupgrade':
+      sentence = t('Twitch Chat.Notices.Prime Upgrade', { name, tier: tier === 'prime' ? '1' : tier })
+      break
+    case 'payforward':
+      sentence = notice.recipient
+        ? t('Twitch Chat.Notices.Paying Forward To', { name, recipient: notice.recipient })
+        : t('Twitch Chat.Notices.Paying Forward', { name })
       break
     case 'timeout':
       sentence = t('Twitch Chat.Notices.Timed Out', { name, duration: formatModeDuration(notice.duration) })
@@ -1522,6 +1538,9 @@ async function openUserCard(user, opener) {
   await nextTick()
   userCardPanel.value?.focus()
 }
+
+// The media page opens the cards of the channels its stream streams together with.
+defineExpose({ openUser: openUserCard })
 
 async function closeUserCard() {
   userCard.value = null
@@ -2189,11 +2208,53 @@ function handleChatCommand(command, signedIn) {
   // Twitch refused a message, for example in a followers-only chat, or a
   // command it no longer takes in chat.
   const noticeId = command.tags['msg-id'] ?? ''
-  chatNotice.value = command.text
+  const notice = parseTwitchChatNotice(noticeId, command.text)
+  // The chat's modes show the new mode already.
+  if (notice.type === 'modeChange') return
+  chatNotice.value = describeChatNotice(notice, command)
   if (noticeId.startsWith('msg_') || noticeId === 'unrecognized_cmd') {
     settlePendingMessage()
     // Sending it would hide the reason. It stays in the message box.
     queuedMessage = null
+  }
+}
+
+/**
+ * What a notice of Twitch's chat says, in the app's language where the app knows it.
+ * @param {ReturnType<typeof parseTwitchChatNotice>} notice
+ * @param {{ channel: string, text: string }} command
+ */
+function describeChatNotice(notice, command) {
+  const channel = props.channelName || command.channel.replace(/^#/, '')
+  const duration = 'seconds' in notice ? formatModeDuration(notice.seconds) : ''
+  switch (notice.type) {
+    case 'followersOnly': return t('Twitch Chat.Chat Notices.Followers Only', { channel })
+    case 'followersOnlyFollowed': {
+      // The chat's modes know how long followers have to follow.
+      const minutes = chatModes.value.followersOnlyMinutes
+      return minutes > 0
+        ? t('Twitch Chat.Chat Notices.Followers Only Followed', { channel, duration: formatModeDuration(minutes * 60) })
+        : t('Twitch Chat.Chat Notices.Followers Only', { channel })
+    }
+    case 'subscribersOnly': return t('Twitch Chat.Chat Notices.Subscribers Only', { channel })
+    case 'emoteOnly': return t('Twitch Chat.Chat Notices.Emote Only')
+    case 'slowMode': return t('Twitch Chat.Chat Notices.Slow Mode', { duration })
+    case 'uniqueOnly': return t('Twitch Chat.Chat Notices.Unique Only')
+    case 'duplicate': return t('Twitch Chat.Chat Notices.Duplicate')
+    case 'rateLimited': return t('Twitch Chat.Chat Notices.Rate Limited')
+    case 'timedOut': return t('Twitch Chat.Chat Notices.Timed Out', { duration })
+    case 'banned': return t('Twitch Chat.Chat Notices.Banned', { channel })
+    case 'channelSuspended': return t('Twitch Chat.Chat Notices.Channel Suspended')
+    case 'verifiedEmail': return t('Twitch Chat.Chat Notices.Verified Email')
+    case 'verifiedPhone': return t('Twitch Chat.Chat Notices.Verified Phone')
+    case 'held': return t('Twitch Chat.Chat Notices.Held')
+    case 'rejected': return t('Twitch Chat.Chat Notices.Rejected')
+    case 'notInGoodStanding': return t('Twitch Chat.Chat Notices.Not In Good Standing')
+    case 'noPermission': return t('Twitch Chat.Chat Notices.No Permission')
+    case 'badCharacters': return t('Twitch Chat.Chat Notices.Bad Characters')
+    case 'unknownCommand': return t('Twitch Chat.Chat Notices.Unknown Command')
+    // Twitch's own words, for the notices the app doesn't name
+    default: return command.text
   }
 }
 

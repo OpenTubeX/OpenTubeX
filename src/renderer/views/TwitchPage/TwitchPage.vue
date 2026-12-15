@@ -259,7 +259,7 @@ async function loadFollowing(signal) {
   const channels = followedChannels.value
   loadedFollowedIds = new Set(followedIds.value)
   if (channels.length === 0) return { live: [], offline: [] }
-  const { channels: current, feed } = await fetchTwitchChannels(getPlatformFetch(twitch.id), followedIds.value, { liveOnly: true, signal })
+  const { channels: current, feed } = await fetchTwitchChannels(getPlatformFetch(twitch.id), followedIds.value, { liveOnly: true, collaborations: true, signal })
   const currentById = new Map(current.map(channel => [channel.id, channel]))
   const liveIds = new Set(feed.live.map(item => item.channelId))
   // Channels that Twitch doesn't know anymore stay listed, so they can be unfollowed

@@ -2609,6 +2609,13 @@ Video:
   Hide Video: Videó elrejtése
   Unhide Video: Videó megjelenítése
   Up Next Filters Hide All: A szűrőid minden ajánlott videót elrejtenek.
+  Stream Together:
+    Title: "Közös stream"
+    Live With: "Élőben együtt"
+    Live With Names: "Élőben együtt: {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Összesen 1 néző | Összesen {count} néző"
+    Show Viewers: "Csatornánkénti nézőszám megjelenítése"
 Playlist:
   Jump to Current Video: "Ugrás az aktuális videóhoz"
   Sort Loading Progress: "Videók betöltése a rendezéshez: {loaded} / {total}"
@@ -3783,6 +3790,11 @@ Twitch Chat:
     Anonymous Gifter: 'Egy névtelen néző'
     Timed Out: '{name} ideiglenes kitiltást kapott: {duration}.'
     Banned: '{name} ki lett tiltva.'
+    Gift Upgrade: "{name} folytatja az ajándék-előfizetést, amelyet {gifter} felhasználótól kapott."
+    Anonymous Gift Upgrade: "{name} folytatja az ajándék-előfizetést, amelyet egy névtelen nézőtől kapott."
+    Prime Upgrade: "{name} {tier}. szintre frissítette Prime-előfizetését."
+    Paying Forward: "{name} továbbadja a kapott ajándékot: egy előfizetést ajándékoz a közösségnek."
+    Paying Forward To: "{name} továbbadja a kapott ajándékot: egy előfizetést ajándékoz {recipient} felhasználónak."
   First Message: 'Első üzenet'
   Highlighted Message: 'Kiemelt üzenet'
   Redeemed Reward: 'Beváltotta: {reward}'
@@ -3803,6 +3815,26 @@ Twitch Chat:
   Color Changed: 'A neved színe mostantól: {color}.'
   Color Failed: 'Nem sikerült módosítani a neved színét: {error}'
   Characters Left: '{count} karakter maradt | {count} karakter maradt'
+  Chat Notices:
+    Followers Only: "Ez a csevegés csak követőknek szól. Kövesd a(z) {channel} csatornát a csevegéshez."
+    Followers Only Followed: "Legalább {duration} óta követned kell a(z) {channel} csatornát, hogy itt csevegj."
+    Subscribers Only: "Ez a csevegés csak előfizetőknek szól. Fizess elő a(z) {channel} csatornára a csevegéshez."
+    Emote Only: "Ez a csevegés csak hangulatjel módban van, így az üzeneteid csak hangulatjeleket tartalmazhatnak."
+    Slow Mode: "Ez a csevegés lassú módban van. A következő üzenetedet {duration} múlva küldheted el."
+    Unique Only: "Ez a csevegés csak egyedi üzeneteket enged, és a tiédet már korábban elküldted."
+    Duplicate: "Az üzeneted nem lett elküldve, mert megegyezik azzal, amelyet kevesebb mint 30 másodperce küldtél."
+    Rate Limited: "Az üzeneted nem lett elküldve, mert túl gyorsan küldesz üzeneteket."
+    Timed Out: "Az ideiglenes kitiltásodból még {duration} van hátra."
+    Banned: "Ki vagy tiltva a(z) {channel} csatorna csevegéséből."
+    Channel Suspended: "Ez a csatorna nem létezik, vagy fel van függesztve."
+    Verified Email: "Ehhez a csevegéshez megerősített e-mail-cím szükséges. A sajátodat a Twitch biztonsági beállításaiban erősítheted meg."
+    Verified Phone: "Ehhez a csevegéshez megerősített telefonszám szükséges. A sajátodat a Twitch biztonsági beállításaiban erősítheted meg."
+    Held: "A moderátorok átnézik az üzenetedet, ezért még nem lett elküldve."
+    Rejected: "Az üzeneted nem lett elküldve a csatorna moderálási beállításai miatt."
+    Not In Good Standing: "Az üzeneted nem lett elküldve, mert a fiókod nincs jó állásban ezen a csatornán."
+    No Permission: "Nincs jogosultságod ehhez."
+    Bad Characters: "Az üzeneted nem lett elküldve, mert olyan karaktereket tartalmaz, amelyeket a Twitch nem tud feldolgozni."
+    Unknown Command: "A Twitch nem ismeri ezt a parancsot."
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése

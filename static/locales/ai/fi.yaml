@@ -2618,6 +2618,13 @@ Video:
   Hide Video: Piilota video
   Unhide Video: Näytä video
   Up Next Filters Hide All: Suodattimesi piilottavat kaikki suositellut videot.
+  Stream Together:
+    Title: "Yhteislähetys"
+    Live With: "Livenä yhdessä"
+    Live With Names: "Livenä yhdessä: {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 katsoja yhteensä | {count} katsojaa yhteensä"
+    Show Viewers: "Näytä kunkin kanavan katsojat"
 Playlist:
   Jump to Current Video: "Siirry nykyiseen videoon"
   Sort Loading Progress: "Ladataan videoita lajittelua varten: {loaded}/{total}"
@@ -3791,6 +3798,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonyymi katsoja'
     Timed Out: '{name} sai jäähyn ajaksi {duration}.'
     Banned: '{name} sai porttikiellon.'
+    Gift Upgrade: "{name} jatkaa tilausta, jonka hän sai lahjaksi käyttäjältä {gifter}."
+    Anonymous Gift Upgrade: "{name} jatkaa tilausta, jonka hän sai lahjaksi anonyymiltä katsojalta."
+    Prime Upgrade: "{name} päivitti Prime-tilauksensa tasolle {tier}."
+    Paying Forward: "{name} antaa saamansa lahjan eteenpäin lahjoittamalla tilauksen yhteisölle."
+    Paying Forward To: "{name} antaa saamansa lahjan eteenpäin lahjoittamalla tilauksen käyttäjälle {recipient}."
   First Message: 'Ensimmäinen viesti'
   Highlighted Message: 'Korostettu viesti'
   Redeemed Reward: 'Lunasti palkinnon {reward}'
@@ -3811,6 +3823,26 @@ Twitch Chat:
   Color Changed: 'Nimesi väri on nyt {color}.'
   Color Failed: 'Nimesi värin vaihtaminen epäonnistui: {error}'
   Characters Left: '{count} merkki jäljellä | {count} merkkiä jäljellä'
+  Chat Notices:
+    Followers Only: "Tämä chat on vain seuraajille. Seuraa kanavaa {channel}, jotta voit keskustella."
+    Followers Only Followed: "Sinun on seurattava kanavaa {channel} vähintään {duration}, jotta voit keskustella täällä."
+    Subscribers Only: "Tämä chat on vain tilaajille. Tilaa {channel}, jotta voit keskustella."
+    Emote Only: "Tämä chat on vain hymiöt -tilassa, joten viesteissäsi voi olla vain hymiöitä."
+    Slow Mode: "Tämä chat on hitaassa tilassa. Voit lähettää seuraavan viestisi, kun {duration} on kulunut."
+    Unique Only: "Tämä chat sallii vain ainutlaatuiset viestit, ja viestisi on lähetetty jo aiemmin."
+    Duplicate: "Viestiäsi ei lähetetty, koska se on sama kuin alle 30 sekuntia sitten lähettämäsi viesti."
+    Rate Limited: "Viestiäsi ei lähetetty, koska lähetät viestejä liian nopeasti."
+    Timed Out: "Olet jäähyllä vielä {duration}."
+    Banned: "Sinulla on porttikielto kanavan {channel} chattiin."
+    Channel Suspended: "Tätä kanavaa ei ole olemassa tai se on jäädytetty."
+    Verified Email: "Tämä chat vaatii vahvistetun sähköpostiosoitteen. Voit vahvistaa omasi Twitchin tietoturva-asetuksissa."
+    Verified Phone: "Tämä chat vaatii vahvistetun puhelinnumeron. Voit vahvistaa omasi Twitchin tietoturva-asetuksissa."
+    Held: "Moderaattorit tarkistavat viestiäsi, joten sitä ei ole vielä lähetetty."
+    Rejected: "Viestiäsi ei lähetetty kanavan moderointiasetusten vuoksi."
+    Not In Good Standing: "Viestiäsi ei lähetetty, koska tilisi ei ole hyvässä asemassa tällä kanavalla."
+    No Permission: "Sinulla ei ole oikeutta tehdä tuota."
+    Bad Characters: "Viestiäsi ei lähetetty, koska se sisältää merkkejä, joita Twitch ei pysty käsittelemään."
+    Unknown Command: "Twitch ei tunne tätä komentoa."
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä

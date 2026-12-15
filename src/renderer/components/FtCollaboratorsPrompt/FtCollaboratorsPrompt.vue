@@ -10,8 +10,18 @@
         :id="labelId"
         class="collaboratorsTitle"
       >
-        {{ t('Video.Collaborators') }}
+        {{ title || t('Video.Collaborators') }}
       </h2>
+      <p
+        v-if="summary"
+        class="collaboratorsSummary"
+      >
+        <FtIcon
+          :icon="['fas', 'users']"
+          aria-hidden="true"
+        />
+        {{ summary }}
+      </p>
     </template>
     <div class="collaboratorsList">
       <div
@@ -21,7 +31,7 @@
       >
         <component
           :is="enableChannelLinks ? 'RouterLink' : 'div'"
-          :to="`/channel/${collaborator.id}`"
+          :to="platform ? getPlatformChannelRoute(platform, collaborator.id) : `/channel/${collaborator.id}`"
           class="collaboratorLink"
           :class="{ initialCursor: !enableChannelLinks }"
           :data-tab-title="collaborator.name"
@@ -41,6 +51,7 @@
               {{ collaborator.name }}
             </span>
             <span
+              v-if="collaborator.subtitle"
               class="collaboratorSubtitle"
               dir="auto"
             >
@@ -48,8 +59,13 @@
             </span>
           </span>
         </component>
+        <PlatformFollowButton
+          v-if="platform && !hideUnsubscribeButton"
+          :platform="platform"
+          :channel-id="collaborator.id"
+        />
         <FtSubscribeButton
-          v-if="!hideUnsubscribeButton"
+          v-else-if="!hideUnsubscribeButton"
           :channel-id="collaborator.id"
           :channel-name="collaborator.name"
           :channel-thumbnail="collaborator.thumbnail"
@@ -64,17 +80,35 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FtIcon } from '@opentubex/icons'
 
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
+import PlatformFollowButton from '../PlatformFollowButton/PlatformFollowButton.vue'
 
 import store from '../../store'
 import { useTabContext } from '../../tabs/TabContext'
+import { getPlatformChannelRoute } from '../../../platforms/routes'
 
 defineProps({
+  /** @type {import('vue').PropType<{ id: string, name: string, thumbnail: string, subtitle?: string }[]>} */
   collaborators: {
     type: Array,
     required: true
+  },
+  /** The platform of the channels, which link to its channel pages and follow there. YouTube's otherwise. */
+  platform: {
+    type: String,
+    default: ''
+  },
+  title: {
+    type: String,
+    default: ''
+  },
+  /** A line below the title, such as the viewers of all of them */
+  summary: {
+    type: String,
+    default: ''
   }
 })
 

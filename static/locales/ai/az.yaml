@@ -2630,6 +2630,13 @@ Video:
   Hide Video: Videonu Gizlət
   Unhide Video: Videonu Göstər
   Up Next Filters Hide All: Filtrləriniz bütün tövsiyə olunan videoları gizlədir.
+  Stream Together:
+    Title: "Birgə yayım"
+    Live With: "Birgə canlı"
+    Live With Names: "{names} ilə canlı"
+    More Channels: "+{count}"
+    Total Viewers: "Cəmi 1 izləyici | Cəmi {count} izləyici"
+    Show Viewers: "Hər kanalın izləyicilərini göstər"
 Playlist:
   Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
@@ -3791,6 +3798,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonim izləyici'
     Timed Out: '{name} {duration} müddətinə susduruldu.'
     Banned: '{name} qadağan edildi.'
+    Gift Upgrade: "{name} {gifter} tərəfindən hədiyyə edilmiş abunəliyi davam etdirir."
+    Anonymous Gift Upgrade: "{name} anonim izləyici tərəfindən hədiyyə edilmiş abunəliyi davam etdirir."
+    Prime Upgrade: "{name} Prime abunəliyini Səviyyə {tier} abunəliyinə yüksəltdi."
+    Paying Forward: "{name} hədiyyə abunəliyi icmaya ötürür."
+    Paying Forward To: "{name} hədiyyə abunəliyi {recipient} adlı izləyiciyə ötürür."
   First Message: 'İlk mesaj'
   Highlighted Message: 'Seçilmiş mesaj'
   Redeemed Reward: 'Alındı: {reward}'
@@ -3811,6 +3823,26 @@ Twitch Chat:
   Color Changed: 'Adınızın rəngi indi {color}.'
   Color Failed: 'Adınızın rəngini dəyişmək mümkün olmadı: {error}'
   Characters Left: '{count} simvol qalıb | {count} simvol qalıb'
+  Chat Notices:
+    Followers Only: "Bu söhbət yalnız izləyənlər üçündür. Söhbət etmək üçün {channel} kanalını izlə."
+    Followers Only Followed: "Burada söhbət etmək üçün {channel} kanalını ən azı {duration} izləməlisən."
+    Subscribers Only: "Bu söhbət yalnız abunəçilər üçündür. Söhbət etmək üçün {channel} kanalına abunə ol."
+    Emote Only: "Bu söhbət yalnız emote rejimindədir, ona görə mesajlarında yalnız emote ola bilər."
+    Slow Mode: "Bu söhbət yavaş rejimdədir. Növbəti mesajını {duration} sonra göndərə bilərsən."
+    Unique Only: "Bu söhbət yalnız unikal mesajlara icazə verir, səninki isə əvvəl göndərilib."
+    Duplicate: "Mesajın göndərilmədi, çünki 30 saniyədən az əvvəl göndərdiyin mesajla eynidir."
+    Rate Limited: "Mesajın göndərilmədi, çünki mesajları çox tez göndərirsən."
+    Timed Out: "Daha {duration} müddətinə susdurulmusan."
+    Banned: "{channel} kanalının söhbətindən qadağan olunmusan."
+    Channel Suspended: "Bu kanal mövcud deyil və ya dayandırılıb."
+    Verified Email: "Bu söhbət təsdiqlənmiş e-poçt ünvanı tələb edir. Onu Twitch təhlükəsizlik ayarlarında təsdiqləyə bilərsən."
+    Verified Phone: "Bu söhbət təsdiqlənmiş telefon nömrəsi tələb edir. Onu Twitch təhlükəsizlik ayarlarında təsdiqləyə bilərsən."
+    Held: "Moderatorlar mesajını yoxlayır, ona görə o hələ göndərilməyib."
+    Rejected: "Kanalın moderasiya ayarlarına görə mesajın göndərilmədi."
+    Not In Good Standing: "Mesajın göndərilmədi, çünki hesabının bu kanalda vəziyyəti qənaətbəxş deyil."
+    No Permission: "Bunu etməyə icazən yoxdur."
+    Bad Characters: "Mesajın göndərilmədi, çünki Twitch-in emal edə bilmədiyi simvollar var."
+    Unknown Command: "Twitch bu əmri tanımır."
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

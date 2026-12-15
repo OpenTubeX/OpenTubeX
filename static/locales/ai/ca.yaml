@@ -3115,6 +3115,13 @@ Video:
   Hide Video: Oculta el vídeo
   Unhide Video: Mostra el vídeo
   Up Next Filters Hide All: Els teus filtres amaguen tots els vídeos recomanats.
+  Stream Together:
+    Title: "Emissió conjunta"
+    Live With: "En directe amb"
+    Live With Names: "En directe amb {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 espectador en total | {count} d'espectadors en total | {count} espectadors en total"
+    Show Viewers: "Mostra els espectadors de cada canal"
 Playlist:
   Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
@@ -4429,6 +4436,11 @@ Twitch Chat:
     Anonymous Gifter: 'Un espectador anònim'
     Timed Out: 'S''ha expulsat temporalment {name} durant {duration}.'
     Banned: 'S''ha bandejat {name}.'
+    Gift Upgrade: "{name} continua la subscripció de regal que li va fer {gifter}."
+    Anonymous Gift Upgrade: "{name} continua la subscripció de regal que li va fer un espectador anònim."
+    Prime Upgrade: "{name} ha millorat la seva subscripció Prime al nivell {tier}."
+    Paying Forward: "{name} regala una subscripció a la comunitat per tornar el favor."
+    Paying Forward To: "{name} regala una subscripció a {recipient} per tornar el favor."
   First Message: 'Primer missatge'
   Highlighted Message: 'Missatge destacat'
   Redeemed Reward: 'Ha bescanviat {reward}'
@@ -4449,6 +4461,26 @@ Twitch Chat:
   Color Changed: 'El color del teu nom ara és {color}.'
   Color Failed: 'No s''ha pogut canviar el color del teu nom: {error}'
   Characters Left: 'Queda {count} caràcter | Queden {count} de caràcters | Queden {count} caràcters'
+  Chat Notices:
+    Followers Only: "Aquest xat és només per a seguidors. Segueix {channel} per xatejar."
+    Followers Only Followed: "Has de seguir {channel} durant almenys {duration} per xatejar aquí."
+    Subscribers Only: "Aquest xat és només per a subscriptors. Subscriu-te a {channel} per xatejar."
+    Emote Only: "Aquest xat està en mode només emotes, així que els teus missatges només poden contenir emotes."
+    Slow Mode: "Aquest xat està en mode lent. Pots enviar el teu missatge següent d'aquí a {duration}."
+    Unique Only: "Aquest xat només permet missatges únics, i el teu ja s'havia enviat abans."
+    Duplicate: "El teu missatge no s'ha enviat perquè és igual que el que has enviat fa menys de 30 segons."
+    Rate Limited: "El teu missatge no s'ha enviat perquè estàs enviant missatges massa ràpid."
+    Timed Out: "Tens una expulsió temporal durant {duration} més."
+    Banned: "Tens prohibit l'accés al xat de {channel}."
+    Channel Suspended: "Aquest canal no existeix o ha estat suspès."
+    Verified Email: "Aquest xat requereix una adreça electrònica verificada. Pots verificar la teva a la configuració de seguretat de Twitch."
+    Verified Phone: "Aquest xat requereix un número de telèfon verificat. Pots verificar el teu a la configuració de seguretat de Twitch."
+    Held: "Els moderadors estan revisant el teu missatge, així que encara no s'ha enviat."
+    Rejected: "El teu missatge no s'ha enviat a causa de la configuració de moderació del canal."
+    Not In Good Standing: "El teu missatge no s'ha enviat perquè el teu compte no té una bona reputació en aquest canal."
+    No Permission: "No tens permís per fer això."
+    Bad Characters: "El teu missatge no s'ha enviat perquè conté caràcters que Twitch no pot processar."
+    Unknown Command: "Twitch no coneix aquesta ordre."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

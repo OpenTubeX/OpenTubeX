@@ -3068,6 +3068,13 @@ Video:
   Hide Video: Skrij videoposnetek
   Unhide Video: Prikaži videoposnetek
   Up Next Filters Hide All: Vaši filtri skrijejo vse priporočene videoposnetke.
+  Stream Together:
+    Title: "Skupni prenos"
+    Live With: "V živo z"
+    Live With Names: "V živo z {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Skupaj gleda {count} gledalec | Skupaj gledata {count} gledalca | Skupaj gledajo {count} gledalci | Skupaj gleda {count} gledalcev"
+    Show Viewers: "Prikaži gledalce posameznih kanalov"
 Playlist:
   Jump to Current Video: "Skoči na trenutni videoposnetek"
   Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
@@ -4362,6 +4369,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonimni gledalec'
     Timed Out: 'Uporabnik {name} je začasno utišan za {duration}.'
     Banned: 'Uporabnik {name} je blokiran.'
+    Gift Upgrade: "{name} nadaljuje podarjeno naročnino od uporabnika {gifter}."
+    Anonymous Gift Upgrade: "{name} nadaljuje podarjeno naročnino od anonimnega gledalca."
+    Prime Upgrade: "{name}: naročnina Prime nadgrajena na stopnjo {tier}."
+    Paying Forward: "{name} podarjeno naročnino podarja naprej skupnosti."
+    Paying Forward To: "{name} podarjeno naročnino podarja naprej uporabniku {recipient}."
   First Message: 'Prvo sporočilo'
   Highlighted Message: 'Poudarjeno sporočilo'
   Redeemed Reward: 'Unovčena nagrada: {reward}'
@@ -4382,6 +4394,26 @@ Twitch Chat:
   Color Changed: 'Barva vašega imena je zdaj {color}.'
   Color Failed: 'Barve imena ni bilo mogoče spremeniti: {error}'
   Characters Left: 'Še {count} znak | Še {count} znaka | Še {count} znaki | Še {count} znakov'
+  Chat Notices:
+    Followers Only: "Ta klepet je samo za sledilce. Za klepet sledi kanalu {channel}."
+    Followers Only Followed: "Za klepet tukaj moraš kanalu {channel} slediti vsaj {duration}."
+    Subscribers Only: "Ta klepet je samo za naročnike. Za klepet se naroči na {channel}."
+    Emote Only: "Ta klepet je v načinu samo z emotikoni, zato lahko tvoja sporočila vsebujejo samo emotikone."
+    Slow Mode: "Ta klepet je v počasnem načinu. Naslednje sporočilo lahko pošlješ čez {duration}."
+    Unique Only: "Ta klepet dovoljuje samo edinstvena sporočila, tvoje pa je bilo že poslano."
+    Duplicate: "Tvoje sporočilo ni bilo poslano, ker je enako tvojemu sporočilu izpred manj kot 30 sekund."
+    Rate Limited: "Tvoje sporočilo ni bilo poslano, ker pošiljaš sporočila prehitro."
+    Timed Out: "Začasno ti je onemogočeno pisanje še {duration}."
+    Banned: "V klepetu kanala {channel} imaš prepoved."
+    Channel Suspended: "Ta kanal ne obstaja ali je bil začasno ukinjen."
+    Verified Email: "Ta klepet zahteva potrjen e-poštni naslov. Potrdiš ga lahko v varnostnih nastavitvah Twitch."
+    Verified Phone: "Ta klepet zahteva potrjeno telefonsko številko. Potrdiš jo lahko v varnostnih nastavitvah Twitch."
+    Held: "Moderatorji pregledujejo tvoje sporočilo, zato še ni bilo poslano."
+    Rejected: "Tvoje sporočilo ni bilo poslano zaradi nastavitev moderiranja kanala."
+    Not In Good Standing: "Tvoje sporočilo ni bilo poslano, ker tvoj račun na tem kanalu nima dobrega statusa."
+    No Permission: "Za to nimaš dovoljenja."
+    Bad Characters: "Tvoje sporočilo ni bilo poslano, ker vsebuje znake, ki jih Twitch ne more obdelati."
+    Unknown Command: "Twitch ne pozna tega ukaza."
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov

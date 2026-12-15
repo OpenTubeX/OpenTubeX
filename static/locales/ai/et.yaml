@@ -2540,6 +2540,13 @@ Video:
   Hide Video: Peida video
   Unhide Video: Näita videot
   Up Next Filters Hide All: Sinu filtrid peidavad kõik soovitatud videod.
+  Stream Together:
+    Title: "Ühisülekanne"
+    Live With: "Otse koos"
+    Live With Names: "Otse koos: {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Kokku 1 vaataja | Kokku {count} vaatajat"
+    Show Viewers: "Näita iga kanali vaatajaid"
 Playlist:
   Jump to Current Video: "Mine praeguse video juurde"
   Sort Loading Progress: "Sortimiseks videote laadimine: {loaded}/{total}"
@@ -3704,6 +3711,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonüümne vaataja'
     Timed Out: '{name} eemaldati vestlusest ajaks {duration}.'
     Banned: '{name} keelustati.'
+    Gift Upgrade: "{name} jätkab tellimust, mille ta sai kingituseks kasutajalt {gifter}."
+    Anonymous Gift Upgrade: "{name} jätkab tellimust, mille ta sai kingituseks anonüümselt vaatajalt."
+    Prime Upgrade: "{name} uuendas oma Prime'i tellimuse tasemele {tier}."
+    Paying Forward: "{name} annab kingitud tellimuse edasi kogukonnale."
+    Paying Forward To: "{name} annab kingitud tellimuse edasi kasutajale {recipient}."
   First Message: 'Esimene sõnum'
   Highlighted Message: 'Esiletõstetud sõnum'
   Redeemed Reward: 'Lunastas preemia {reward}'
@@ -3724,6 +3736,26 @@ Twitch Chat:
   Color Changed: 'Sinu nime värv on nüüd {color}.'
   Color Failed: 'Nime värvi ei õnnestunud muuta: {error}'
   Characters Left: 'Alles {count} märk | Alles {count} märki'
+  Chat Notices:
+    Followers Only: "See vestlus on ainult jälgijatele. Vestlemiseks jälgi kanalit {channel}."
+    Followers Only Followed: "Siin vestlemiseks pead jälgima kanalit {channel} vähemalt {duration}."
+    Subscribers Only: "See vestlus on ainult tellijatele. Vestlemiseks telli kanal {channel}."
+    Emote Only: "See vestlus on ainult emotikonide režiimis, seega võivad sinu sõnumid sisaldada ainult emotikone."
+    Slow Mode: "See vestlus on aeglases režiimis. Järgmise sõnumi saad saata, kui on möödunud {duration}."
+    Unique Only: "See vestlus lubab ainult unikaalseid sõnumeid ja sinu sõnum on juba varem saadetud."
+    Duplicate: "Sinu sõnumit ei saadetud, sest see on sama mis sõnum, mille saatsid vähem kui 30 sekundit tagasi."
+    Rate Limited: "Sinu sõnumit ei saadetud, sest saadad sõnumeid liiga kiiresti."
+    Timed Out: "Sul on ajutine vestluskeeld veel {duration}."
+    Banned: "Sul on kanali {channel} vestluses keeld."
+    Channel Suspended: "Seda kanalit ei ole olemas või see on peatatud."
+    Verified Email: "See vestlus nõuab kinnitatud e-posti aadressi. Saad oma aadressi kinnitada Twitchi turvaseadetes."
+    Verified Phone: "See vestlus nõuab kinnitatud telefoninumbrit. Saad oma numbri kinnitada Twitchi turvaseadetes."
+    Held: "Moderaatorid vaatavad sinu sõnumi üle, seega pole seda veel saadetud."
+    Rejected: "Sinu sõnumit ei saadetud kanali modereerimisseadete tõttu."
+    Not In Good Standing: "Sinu sõnumit ei saadetud, sest sinu kontol on selles kanalis piirangud."
+    No Permission: "Sul pole selleks õigust."
+    Bad Characters: "Sinu sõnumit ei saadetud, sest see sisaldab märke, mida Twitch ei suuda töödelda."
+    Unknown Command: "Twitch ei tunne seda käsku."
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone

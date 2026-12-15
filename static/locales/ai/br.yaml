@@ -2620,6 +2620,13 @@ Video:
   Hide Video: Kuzhat ar video
   Unhide Video: Diskouez ar video
   Up Next Filters Hide All: Kuzhet eo an holl videoioù erbedet gant ho siloù.
+  Stream Together:
+    Title: "Skignañ asambles"
+    Live With: "War-eeun gant"
+    Live With Names: "War-eeun gant {names}"
+    More Channels: "+{count}"
+    Total Viewers: "{count} arvester en holl | {count} arvester en holl | {count} arvester en holl | {count} a arvesterien en holl | {count} arvester en holl"
+    Show Viewers: "Diskouez arvesterien pep chadenn"
 Playlist:
   Jump to Current Video: "Lammat d’ar video red"
   Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
@@ -3793,6 +3800,11 @@ Twitch Chat:
     Anonymous Gifter: 'Un arvester dizanv'
     Timed Out: '{name} zo bet ehanet e-pad {duration}.'
     Banned: '{name} zo bet forbannet.'
+    Gift Upgrade: "{name} a gendalc'h gant ar c'houmanant profet gant {gifter}."
+    Anonymous Gift Upgrade: "{name} a gendalc'h gant ar c'houmanant profet gant un arvester dizanv."
+    Prime Upgrade: "{name} a wellaas ar c'houmanant Prime betek al live {tier}."
+    Paying Forward: "{name} a dremen ur c'houmanant profet d'ar gumuniezh."
+    Paying Forward To: "{name} a dremen ur c'houmanant profet da {recipient}."
   First Message: 'Kentañ kemennadenn'
   Highlighted Message: 'Kemennadenn lakaet war wel'
   Redeemed Reward: 'Eskemmet: {reward}'
@@ -3813,6 +3825,26 @@ Twitch Chat:
   Color Changed: 'Liv hoc''h anv zo {color} bremañ.'
   Color Failed: 'N''eus ket bet gallet cheñch liv hoc''h anv: {error}'
   Characters Left: '{count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom'
+  Chat Notices:
+    Followers Only: "Ar flap-mañ a zo evit an heulierien hepken. Heul {channel} evit flapañ."
+    Followers Only Followed: "Ret eo dit heuliañ {channel} abaoe {duration} d'an nebeutañ evit flapañ amañ."
+    Subscribers Only: "Ar flap-mañ a zo evit ar goumananterien hepken. En em goumanant da {channel} evit flapañ."
+    Emote Only: "Ar flap-mañ a zo er mod emotes hepken, neuze ne c'hall bezañ nemet emotes en da gemennadennoù."
+    Slow Mode: "Ar flap-mañ a zo er mod gorrek. Gallout a ri kas da gemennadenn da-heul a-benn {duration}."
+    Unique Only: "Ar flap-mañ ne aotre nemet kemennadennoù dibar, ha kaset eo bet da hini a-raok."
+    Duplicate: "N'eo ket bet kaset da gemennadenn rak heñvel eo ouzh an hini kaset ganit nebeutoc'h eget 30 eilenn zo."
+    Rate Limited: "N'eo ket bet kaset da gemennadenn rak kas a rez kemennadennoù re vuan."
+    Timed Out: "Harzet out evit {duration} all."
+    Banned: "Forbannet out eus flap {channel}."
+    Channel Suspended: "N'eus ket eus ar chadenn-mañ pe ehanet eo bet."
+    Verified Email: "Ur chomlec'h postel gwiriet a zo ret evit ar flap-mañ. Gallout a ri gwiriañ da hini en arventennoù surentez Twitch."
+    Verified Phone: "Un niverenn bellgomz gwiriet a zo ret evit ar flap-mañ. Gallout a ri gwiriañ da hini en arventennoù surentez Twitch."
+    Held: "An habaskerien a zo o sellet ouzh da gemennadenn, setu n'eo ket bet kaset c'hoazh."
+    Rejected: "N'eo ket bet kaset da gemennadenn abalamour d'arventennoù habaskaat ar chadenn."
+    Not In Good Standing: "N'eo ket bet kaset da gemennadenn rak n'emañ ket da gont e reizh er chadenn-mañ."
+    No Permission: "N'ec'h eus ket an aotre d'ober kement-se."
+    Bad Characters: "N'eo ket bet kaset da gemennadenn rak arouezennoù na c'hall ket Twitch plediñ ganto a zo enni."
+    Unknown Command: "Ne anavez ket Twitch an urzhiad-mañ."
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù
