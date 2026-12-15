@@ -4,13 +4,14 @@ import PackageDescription
 // DO NOT MODIFY THIS FILE - managed by Capacitor CLI commands
 let package = Package(
     name: "CapApp-SPM",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS("17.4")],
     products: [
         .library(
             name: "CapApp-SPM",
             targets: ["CapApp-SPM"])
     ],
     dependencies: [
+        .package(name: "OpenTubeXFFmpeg", path: "../FFmpegKit"),
         .package(name: "capacitor-ios", path: "symlinks/capacitor-ios"),
         .package(name: "CapacitorCommunityKeepAwake", path: "../../../node_modules/.pnpm/@capacitor-community+keep-awake@8.0.1_@capacitor+core@9.2.0/node_modules/@capacitor-community/keep-awake"),
         .package(name: "CapacitorCommunityScreenBrightness", path: "../../../node_modules/.pnpm/@capacitor-community+screen-brightness@8.0.0_patch_hash=92c0cd00ac50c22d0829cec4df0b631_042a78c6beba6cbc19480874d1c34510/node_modules/@capacitor-community/screen-brightness"),
@@ -31,6 +32,7 @@ let package = Package(
         .target(
             name: "CapApp-SPM",
             dependencies: [
+                .product(name: "OpenTubeXFFmpeg", package: "OpenTubeXFFmpeg"),
                 .product(name: "Capacitor", package: "capacitor-ios"),
                 .product(name: "CapacitorCommunityKeepAwake", package: "CapacitorCommunityKeepAwake"),
                 .product(name: "CapacitorCommunityScreenBrightness", package: "CapacitorCommunityScreenBrightness"),
