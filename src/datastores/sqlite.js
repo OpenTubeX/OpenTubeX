@@ -1496,8 +1496,12 @@ export class SqliteDatastore {
         const rows = rowSets[read++]
         const byValue = new Map()
         const arrays = []
+        // A string can also match an array's JSON text, which reads the row twice
+        const seenRows = new Set()
         for (let i = 0; i < rows.length; i++) {
           const [id, data, hasChildren] = rows[i]
+          if (seenRows.has(id)) continue
+          seenRows.add(id)
           if (hasChildren === 1) withMembers.add(id)
           const doc = deserialize(data)
           const entry = { id, doc }
