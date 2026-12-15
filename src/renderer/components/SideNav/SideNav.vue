@@ -589,19 +589,21 @@ function observeNavigationLabels() {
   observedLabels = labels
 }
 
-/** @param {HTMLElement} label */
+/**
+ * The largest font sizes, up to the label's own, at which each spelling fits.
+ * @param {HTMLElement} label
+ */
 function measureNavigationLabel(label) {
   const availableWidth = label.getBoundingClientRect().width
   const fullText = label.firstElementChild
   const fullWidth = fullText.getBoundingClientRect().width
   if (availableWidth === 0 || fullWidth === 0) return null
   const maximumSize = parseFloat(getComputedStyle(label).fontSize)
-  const currentSize = parseFloat(getComputedStyle(fullText).fontSize)
-  const shortText = label.querySelector('.shortLabel')
-  const useShortLabel = shortText !== null && currentSize * (availableWidth - 0.25) / fullWidth < 10
   // Both spellings have the same font size.
-  const textWidth = useShortLabel ? shortText.getBoundingClientRect().width : fullWidth
-  return { useShortLabel, size: Math.min(maximumSize, currentSize * (availableWidth - 0.25) / textWidth) }
+  const currentSize = parseFloat(getComputedStyle(fullText).fontSize)
+  const shortWidth = label.querySelector('.shortLabel')?.getBoundingClientRect().width || fullWidth
+  const fullSize = Math.min(maximumSize, currentSize * (availableWidth - 0.25) / fullWidth)
+  return { fullSize, size: Math.min(maximumSize, currentSize * (availableWidth - 0.25) / Math.min(fullWidth, shortWidth)) }
 }
 
 function fitNavigationLabels() {
@@ -617,20 +619,25 @@ function fitNavigationLabels() {
   }
   cancelAnimationFrame(labelFitFrame)
   labelFitFrame = requestAnimationFrame(() => {
-    for (const label of labels) label.classList.toggle('useShortLabel', fits.get(label)?.useShortLabel ?? false)
-    if (!mobileLayout.matches) {
-      nav.style.removeProperty('--fitted-nav-label-size')
+    if (fits.size === 0) {
+      for (const label of labels) label.classList.remove('useShortLabel')
+      if (!mobileLayout.matches) nav.style.removeProperty('--fitted-nav-label-size')
       return
     }
-    if (fits.size === 0) return
+    // A long label takes its short spelling instead of shrinking every
+    // label, and keeps its full one when it fits the shared size.
     const smallest = Math.min(...[...fits.values()].map(fit => fit.size))
-    const fitted = Math.max(10, Math.floor(smallest * 100) / 100)
+    let fitted = Math.max(10, Math.floor(smallest * 100) / 100)
     // Text doesn't scale exactly with its font size. Measured at 11.99px, a
     // label can seem to have room for 12px and overflow there, so the labels
     // would shrink and grow again on every frame. Grow them only for a
     // visible gain.
     const current = parseFloat(nav.style.getPropertyValue('--fitted-nav-label-size'))
-    if (fitted > current && fitted - current < current * 0.01) return
+    if (fitted > current && fitted - current < current * 0.01) fitted = current
+    for (const label of labels) {
+      const fit = fits.get(label)
+      label.classList.toggle('useShortLabel', fit !== undefined && fit.fullSize < fitted)
+    }
     const size = `${fitted}px`
     if (nav.style.getPropertyValue('--fitted-nav-label-size') !== size) {
       nav.style.setProperty('--fitted-nav-label-size', size)
