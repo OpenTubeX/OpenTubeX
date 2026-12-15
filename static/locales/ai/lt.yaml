@@ -249,8 +249,6 @@ Home Page:
   Hide subscribed channels: Slėpti prenumeruojamus kanalus
   Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
-  New episode from {feed}: 'Nauja serija iš {feed}'
-  New in {feed}: 'Nauja sraute {feed}'
   Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
     Summary: "Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų."
@@ -262,10 +260,7 @@ Subscriptions:
     Hide Channel: "Slėpti kanalo {channel} klaidas"
     Channel Hidden: "Kanalo {channel} klaidos paslėptos. Jas vėl galite rodyti kanalo prenumeratos nustatymuose. Spustelėkite, kad atšauktumėte."
   Cache Load Error: Nepavyko įkelti išsaugotų prenumeratų sklaidos kanalų.
-  New video from {channel}: Naujas vaizdo įrašas iš {channel}
-  New short from {channel}: Naujas šortas iš {channel}
   '{channel} is live': "{channel} transliuoja tiesiogiai"
-  New post from {channel}: Naujas įrašas iš {channel}
   Mark As Unseen: Pažymėti kaip nematytą
   Copy Error Details: "Kopijuoti techninę informaciją"
   Never show {type} from this channel in feeds again: Daugiau niekada nerodyti šio kanalo {type} turinio srautuose

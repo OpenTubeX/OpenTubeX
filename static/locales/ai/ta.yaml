@@ -230,8 +230,6 @@ Home Page:
   Hide subscribed channels: குழுசேர்ந்த சேனல்களை மறை
   Hide subscribed channels description: நீங்கள் குழுசேர்ந்த சேனல்களின் வீடியோக்களை மறைக்கிறது, இதனால் புதிய சேனல்களுக்கு அதிக இடம் கிடைக்கும்.
 Subscriptions:
-  New episode from {feed}: '{feed} இலிருந்து புதிய எபிசோடு'
-  New in {feed}: '{feed} இல் புதியது'
   Refresh Cancel Failed: "புதுப்பித்தலை ரத்துசெய்ய முடியவில்லை. மீண்டும் முயலவும்."
   Channel Errors:
     Summary: "1 அலைவரிசையைப் புதுப்பிக்க முடியவில்லை. | {count} அலைவரிசைகளைப் புதுப்பிக்க முடியவில்லை."
@@ -243,10 +241,7 @@ Subscriptions:
     Hide Channel: "{channel} இன் பிழைகளை மறை"
     Channel Hidden: "{channel} இன் பிழைகள் மறைக்கப்பட்டன. சேனலின் சந்தா அமைப்புகளில் அவற்றை மீண்டும் காட்டலாம். செயல்தவிர்க்கக் கிளிக் செய்யவும்."
   Cache Load Error: சேமிக்கப்பட்ட உங்கள் சந்தா ஊட்டங்களை ஏற்ற முடியவில்லை.
-  New video from {channel}: "{channel} இலிருந்து புதிய வீடியோ"
-  New short from {channel}: "{channel} இலிருந்து புதிய குறுகிய வீடியோ"
   '{channel} is live': "{channel} நேரலையில் உள்ளது"
-  New post from {channel}: "{channel} இலிருந்து புதிய இடுகை"
   Mark As Unseen: பார்க்காததாகக் குறி
   Copy Error Details: "தொழில்நுட்ப விவரங்களை நகலெடு"
   Never show {type} from this channel in feeds again: இந்தச் சேனலின் {type} உள்ளடக்கத்தை ஊட்டங்களில் இனி ஒருபோதும் காட்டாதே

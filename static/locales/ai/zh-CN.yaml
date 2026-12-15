@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: 隐藏已订阅的频道
   Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
-  New episode from {feed}: '{feed} 的新单集'
-  New in {feed}: '{feed} 有新内容'
   Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
     Summary: "{count} 个频道无法刷新。"
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "隐藏 {channel} 的错误"
     Channel Hidden: "已隐藏 {channel} 的错误。你可以在该频道的订阅设置中重新显示。点击撤销。"
   Cache Load Error: 无法加载已保存的订阅源。
-  New video from {channel}: "{channel} 发布了新视频"
-  New short from {channel}: "{channel} 发布了新短视频"
   '{channel} is live': "{channel} 正在直播"
-  New post from {channel}: "{channel} 发布了新帖子"
   Mark As Unseen: 标记为未看过
   Copy Error Details: "复制技术详情"
   Never show {type} from this channel in feeds again: 不再在动态中显示此频道的{type}

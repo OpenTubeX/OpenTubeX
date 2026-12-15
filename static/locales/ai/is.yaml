@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
-  New episode from {feed}: 'Nýr þáttur frá {feed}'
-  New in {feed}: 'Nýtt í {feed}'
   Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Fela villur frá {channel}"
     Channel Hidden: "Villur frá {channel} eru faldar. Þú getur sýnt þær aftur í áskriftarstillingum rásarinnar. Smelltu til að afturkalla."
   Cache Load Error: Ekki tókst að hlaða vistuðum áskriftarstraumum þínum.
-  New video from {channel}: Nýtt myndskeið frá {channel}
-  New short from {channel}: Ný símamynd frá {channel}
   '{channel} is live': "{channel} er í beinni"
-  New post from {channel}: Ný færsla frá {channel}
   Mark As Unseen: Merkja sem óséð
   Copy Error Details: "Afrita tæknilegar upplýsingar"
   Never show {type} from this channel in feeds again: Aldrei sýna aftur efni af gerðinni {type} frá þessari rás í straumum

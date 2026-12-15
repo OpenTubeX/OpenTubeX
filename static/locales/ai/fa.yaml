@@ -237,8 +237,6 @@ Home Page:
   Hide subscribed channels: پنهان کردن کانال‌های دنبال‌شده
   Hide subscribed channels description: ویدیوهای کانال‌هایی را که دنبال می‌کنید پنهان می‌کند تا کانال‌های جدید جای بیشتری داشته باشند.
 Subscriptions:
-  New episode from {feed}: 'قسمت جدید از {feed}'
-  New in {feed}: 'جدید در {feed}'
   Refresh Cancel Failed: "لغو بازخوانی ممکن نشد. دوباره تلاش کنید."
   Channel Errors:
     Summary: "{count} کانال تازه‌سازی نشد. | {count} کانال تازه‌سازی نشد."
@@ -250,10 +248,7 @@ Subscriptions:
     Hide Channel: "پنهان کردن خطاهای {channel}"
     Channel Hidden: "خطاهای {channel} پنهان شدند. می‌توانید آن‌ها را دوباره در تنظیمات اشتراک کانال نمایش دهید. برای واگرد کلیک کنید."
   Cache Load Error: فیدهای اشتراک ذخیره‌شده شما بارگیری نشدند.
-  New video from {channel}: ویدئوی جدید از {channel}
-  New short from {channel}: ویدئوی کوتاه جدید از {channel}
   '{channel} is live': "{channel} در حال پخش زنده است"
-  New post from {channel}: پست جدید از {channel}
   Mark As Unseen: علامت‌گذاری به‌عنوان دیده‌نشده
   Copy Error Details: "کپی جزئیات فنی"
   Never show {type} from this channel in feeds again: دیگر هرگز {type} این کانال را در خوراک‌ها نشان نده

@@ -244,8 +244,6 @@ Home Page:
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
-  New episode from {feed}: 'Nova epizoda iz {feed}'
-  New in {feed}: 'Novo v {feed}'
   Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
     Summary: "{count} kanala ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti."
@@ -257,10 +255,7 @@ Subscriptions:
     Hide Channel: "Skrij napake kanala {channel}"
     Channel Hidden: "Napake kanala {channel} so skrite. Znova jih lahko prikažete v nastavitvah naročnine kanala. Kliknite za razveljavitev."
   Cache Load Error: Shranjenih virov naročnin ni bilo mogoče naložiti.
-  New video from {channel}: Nov videoposnetek kanala {channel}
-  New short from {channel}: Nov posnetek Shorts kanala {channel}
   '{channel} is live': "{channel} predvaja v živo"
-  New post from {channel}: Nova objava kanala {channel}
   Mark As Unseen: Označi kot nevideno
   Copy Error Details: "Kopiraj tehnične podrobnosti"
   Never show {type} from this channel in feeds again: Nikoli več ne prikazuj vsebine vrste {type} s tega kanala v virih

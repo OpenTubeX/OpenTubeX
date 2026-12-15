@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
-  New episode from {feed}: 'פרק חדש מ־{feed}'
-  New in {feed}: 'חדש ב־{feed}'
   Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "הסתרת שגיאות של {channel}"
     Channel Hidden: "השגיאות של {channel} מוסתרות. אפשר להציג אותן שוב בהגדרות המינוי של הערוץ. יש ללחוץ כדי לבטל."
   Cache Load Error: לא ניתן היה לטעון את פידי המינויים השמורים שלך.
-  New video from {channel}: סרטון חדש מ־{channel}
-  New short from {channel}: Short חדש מ־{channel}
   '{channel} is live': "{channel} בשידור חי"
-  New post from {channel}: פוסט חדש מ־{channel}
   Mark As Unseen: סימון כלא נצפה
   Copy Error Details: "העתקת פרטים טכניים"
   Never show {type} from this channel in feeds again: לא להציג שוב תוכן מסוג {type} מהערוץ הזה בפידים

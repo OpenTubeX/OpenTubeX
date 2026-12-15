@@ -258,8 +258,6 @@ Home Page:
   Hide subscribed channels: Versteek ingetekende kanale
   Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
-  New episode from {feed}: 'Nuwe episode van {feed}'
-  New in {feed}: 'Nuut in {feed}'
   Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
@@ -271,10 +269,7 @@ Subscriptions:
     Hide Channel: "Versteek foute van {channel}"
     Channel Hidden: "Foute van {channel} is versteek. Jy kan hulle weer in die kanaal se intekeninginstellings wys. Klik om te ontdoen."
   Cache Load Error: Jou gestoorde intekeningvoere kon nie gelaai word nie.
-  New video from {channel}: Nuwe video van {channel}
-  New short from {channel}: Nuwe kortvideo van {channel}
   '{channel} is live': '{channel} is regstreeks'
-  New post from {channel}: Nuwe plasing van {channel}
   Mark As Unseen: Merk as ongesien
   Copy Error Details: Kopieer tegniese besonderhede
   Never show {type} from this channel in feeds again: Moet nooit weer {type} van hierdie kanaal in voere wys nie

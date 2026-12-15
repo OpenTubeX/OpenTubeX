@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Ezkutatu harpidetutako kanalak
   Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
-  New episode from {feed}: 'Atal berria: {feed}'
-  New in {feed}: 'Berria hemen: {feed}'
   Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
     Summary: "Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Ezkutatu {channel} kanalaren erroreak"
     Channel Hidden: "{channel} kanalaren erroreak ezkutatu dira. Kanalaren harpidetza-ezarpenetan berriro erakuts ditzakezu. Egin klik desegiteko."
   Cache Load Error: Ezin izan dira gordetako harpidetza-jarioak kargatu.
-  New video from {channel}: "{channel} kanalaren bideo berria"
-  New short from {channel}: "{channel} kanalaren labur berria"
   '{channel} is live': "{channel} zuzenean dago"
-  New post from {channel}: "{channel} kanalaren argitalpen berria"
   Mark As Unseen: Markatu ikusi gabeko gisa
   Copy Error Details: "Kopiatu xehetasun teknikoak"
   Never show {type} from this channel in feeds again: Ez erakutsi berriro kanal honetako {type} jarioetan

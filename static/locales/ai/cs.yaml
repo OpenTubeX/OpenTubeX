@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Skrýt odebírané kanály
   Hide subscribed channels description: Skryje videa z kanálů, které odebíráte, aby nové kanály dostaly více prostoru.
 Subscriptions:
-  New episode from {feed}: 'Nová epizoda z {feed}'
-  New in {feed}: 'Novinka v {feed}'
   Refresh Cancel Failed: "Obnovení se nepodařilo zrušit. Zkuste to znovu."
   Channel Errors:
     Summary: "1 kanál se nepodařilo obnovit. | {count} kanály se nepodařilo obnovit. | {count} kanálů se nepodařilo obnovit."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Skrýt chyby kanálu {channel}"
     Channel Hidden: "Chyby kanálu {channel} jsou skryté. Znovu je můžete zobrazit v nastavení odběru kanálu. Kliknutím akci vrátíte zpět."
   Cache Load Error: Uložené kanály odběrů se nepodařilo načíst.
-  New video from {channel}: Nové video od {channel}
-  New short from {channel}: Nový Short od {channel}
   '{channel} is live': "{channel} vysílá živě"
-  New post from {channel}: Nový příspěvek od {channel}
   Mark As Unseen: Označit jako neviděné
   Copy Error Details: "Kopírovat technické podrobnosti"
   Never show {type} from this channel in feeds again: Už nikdy nezobrazovat {type} z tohoto kanálu ve feedech

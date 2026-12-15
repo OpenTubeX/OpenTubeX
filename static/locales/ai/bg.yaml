@@ -207,8 +207,6 @@ Home Page:
   Hide subscribed channels: Скриване на абонираните канали
   Hide subscribed channels description: Скрива видеата от канали, за които сте абонирани, за да има повече място за нови канали.
 Subscriptions:
-  New episode from {feed}: 'Нов епизод от {feed}'
-  New in {feed}: 'Ново в {feed}'
   Refresh Cancel Failed: "Опресняването не можа да бъде отменено. Опитайте отново."
   Channel Errors:
     Summary: "1 канал не можа да бъде обновен. | {count} канала не можаха да бъдат обновени."
@@ -220,10 +218,7 @@ Subscriptions:
     Hide Channel: "Скриване на грешките от {channel}"
     Channel Hidden: "Грешките от {channel} са скрити. Можете да ги покажете отново в настройките за абонамент на канала. Щракнете, за да отмените."
   Cache Load Error: Запазените емисии на абонаментите ви не можаха да бъдат заредени.
-  New video from {channel}: Ново видео от {channel}
-  New short from {channel}: Ново кратко видео от {channel}
   '{channel} is live': "{channel} е на живо"
-  New post from {channel}: Нова публикация от {channel}
   Mark As Unseen: Отбележи като невидяно
   Copy Error Details: "Копиране на техническите подробности"
   Never show {type} from this channel in feeds again: Никога повече да не се показват {type} от този канал в емисиите

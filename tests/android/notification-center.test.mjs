@@ -164,7 +164,7 @@ test('notifications appear in the app while it is visible and in the system othe
           enabled: true,
           mode: 'both',
           thumbnailUrl: 'https://i.ytimg.com/vi/{id}/mqdefault.jpg',
-          titles: { videos: 'New video from {channel}' },
+          titles: { live: '{channel} is live' },
           channels: { [channelId]: { name: 'Alpha Channel', feedTypes: ['videos'], membersOnly: false } }
         }
       })
@@ -184,7 +184,7 @@ test('notifications appear in the app while it is visible and in the system othe
     try {
       assert.doesNotMatch(systemNotifications(), new RegExp(`Upload ${visible}`))
       // Android tells the app, like after a background refresh that finishes while it is open.
-      await expect.poll(() => toastShown(`New video from Alpha Channel: Upload ${visible}`)).toBe(true)
+      await expect.poll(() => toastShown(`Alpha Channel: Upload ${visible}`)).toBe(true)
       await expect(page.getByRole('button', { name: 'Notifications (1 unread)', exact: true })).toBeVisible()
     } catch (error) {
       await rethrowWithNotificationState(error, page, 'visible upload')

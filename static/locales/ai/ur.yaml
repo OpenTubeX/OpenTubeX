@@ -256,8 +256,6 @@ Home Page:
   Hide subscribed channels: سبسکرائب کیے گئے چینلز چھپائیں
   Hide subscribed channels description: ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، تاکہ نئے چینلز کو زیادہ جگہ ملے۔
 Subscriptions:
-  New episode from {feed}: '{feed} سے نئی قسط'
-  New in {feed}: '{feed} میں نیا'
   Refresh Cancel Failed: "ریفریش منسوخ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   Channel Errors:
     Summary: "1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔"
@@ -269,10 +267,7 @@ Subscriptions:
     Hide Channel: "{channel} کی خرابیاں چھپائیں"
     Channel Hidden: "{channel} کی خرابیاں چھپا دی گئی ہیں۔ آپ انہیں چینل کی سبسکرپشن ترتیبات میں دوبارہ دکھا سکتے ہیں۔ کالعدم کرنے کے لیے کلک کریں۔"
   Cache Load Error: آپ کی محفوظ کردہ سبسکرپشن فیڈز لوڈ نہیں ہو سکیں۔
-  New video from {channel}: '{channel} کی نئی ویڈیو'
-  New short from {channel}: '{channel} کا نیا شارٹ'
   '{channel} is live': '{channel} لائیو ہے'
-  New post from {channel}: '{channel} کی نئی پوسٹ'
   Mark As Unseen: نہ دیکھا گیا نشان زد کریں
   Copy Error Details: تکنیکی تفصیلات کاپی کریں
   Never show {type} from this channel in feeds again: اس چینل کی {type} فیڈز میں دوبارہ کبھی نہ دکھائیں

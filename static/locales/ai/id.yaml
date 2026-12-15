@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Sembunyikan saluran yang dilanggan
   Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
-  New episode from {feed}: 'Episode baru dari {feed}'
-  New in {feed}: 'Baru di {feed}'
   Refresh Cancel Failed: "Penyegaran tidak dapat dibatalkan. Coba lagi."
   Channel Errors:
     Summary: "{count} saluran tidak dapat dimuat ulang."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Sembunyikan galat dari {channel}"
     Channel Hidden: "Galat dari {channel} disembunyikan. Anda dapat menampilkannya lagi di pengaturan langganan saluran. Klik untuk membatalkan."
   Cache Load Error: Feed langganan tersimpan Anda tidak dapat dimuat.
-  New video from {channel}: Video baru dari {channel}
-  New short from {channel}: Video singkat baru dari {channel}
   '{channel} is live': "{channel} sedang siaran langsung"
-  New post from {channel}: Postingan baru dari {channel}
   Mark As Unseen: Tandai sebagai belum dilihat
   Copy Error Details: "Salin detail teknis"
   Never show {type} from this channel in feeds again: Jangan pernah tampilkan {type} dari channel ini di feed lagi

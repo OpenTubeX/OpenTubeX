@@ -221,8 +221,6 @@ Home Page:
   Hide subscribed channels: Сакриј праћене канале
   Hide subscribed channels description: Скрива видео снимке са канала које пратите, како би нови канали добили више простора.
 Subscriptions:
-  New episode from {feed}: 'Нова епизода од {feed}'
-  New in {feed}: 'Ново у {feed}'
   Refresh Cancel Failed: "Освежавање није могло да се откаже. Покушајте поново."
   Channel Errors:
     Summary: "{count} канал није могуће освежити. | {count} канала није могуће освежити. | {count} канала није могуће освежити."
@@ -234,10 +232,7 @@ Subscriptions:
     Hide Channel: "Сакриј грешке канала {channel}"
     Channel Hidden: "Грешке канала {channel} су сакривене. Можете их поново приказати у подешавањима претплате канала. Кликните да опозовете."
   Cache Load Error: Сачувани фидови претплата нису могли да се учитају.
-  New video from {channel}: Нови видео снимак са канала {channel}
-  New short from {channel}: Нови кратки снимак са канала {channel}
   '{channel} is live': "{channel} емитује уживо"
-  New post from {channel}: Нови пост са канала {channel}
   Mark As Unseen: Означи као невиђено
   Copy Error Details: "Копирај техничке детаље"
   Never show {type} from this channel in feeds again: Никада више не приказуј {type} са овог канала у фидовима

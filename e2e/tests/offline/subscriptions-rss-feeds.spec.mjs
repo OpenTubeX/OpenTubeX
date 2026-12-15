@@ -1490,7 +1490,7 @@ test.describe('with new items', () => {
       const history = () => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
         .map(({ kind, title, body, query, read }) => ({ kind, title, body, url: query?.url, read }))
         .sort((a, b) => a.body.localeCompare(b.body)))
-      const entry = (body, url) => ({ kind: 'feed-item', title: "New in Streamer's Twitch videos", body, url, read: false })
+      const entry = (body, url) => ({ kind: 'feed-item', title: "Streamer's Twitch videos", body, url, read: false })
       // The first load announces nothing, the refresh the two items it found
       await loadNewItems(page)
       await expect.poll(history).toEqual([

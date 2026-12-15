@@ -234,8 +234,6 @@ Home Page:
   Hide subscribed channels: 구독 채널 숨기기
   Hide subscribed channels description: 구독한 채널의 동영상을 숨겨 새 채널에 더 많은 자리를 줍니다.
 Subscriptions:
-  New episode from {feed}: '{feed}의 새 에피소드'
-  New in {feed}: '{feed}의 새 항목'
   Refresh Cancel Failed: "새로 고침을 취소하지 못했습니다. 다시 시도하세요."
   Channel Errors:
     Summary: "채널 {count}개를 새로고침할 수 없습니다."
@@ -247,10 +245,7 @@ Subscriptions:
     Hide Channel: "{channel}의 오류 숨기기"
     Channel Hidden: "{channel}의 오류를 숨겼습니다. 채널의 구독 설정에서 다시 표시할 수 있습니다. 클릭하여 실행 취소하세요."
   Cache Load Error: 저장된 구독 피드를 불러올 수 없습니다.
-  New video from {channel}: "{channel}의 새 동영상"
-  New short from {channel}: "{channel}의 새 쇼츠"
   '{channel} is live': "{channel}에서 라이브 방송 중"
-  New post from {channel}: "{channel}의 새 게시물"
   Mark As Unseen: 보지 않음으로 표시
   Copy Error Details: "기술 세부 정보 복사"
   Never show {type} from this channel in feeds again: 이 채널의 {type} 콘텐츠를 피드에 다시 표시하지 않기

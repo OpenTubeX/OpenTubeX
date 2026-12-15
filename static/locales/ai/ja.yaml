@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
-  New episode from {feed}: '{feed} の新しいエピソード'
-  New in {feed}: '{feed} の新着'
   Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "{channel} のエラーを非表示"
     Channel Hidden: "{channel} のエラーを非表示にしました。チャンネルの登録設定で再表示できます。クリックすると元に戻します。"
   Cache Load Error: 保存済みの登録チャンネルのフィードを読み込めませんでした。
-  New video from {channel}: "{channel}の新しい動画"
-  New short from {channel}: "{channel}の新しいショート動画"
   '{channel} is live': "{channel}がライブ配信中"
-  New post from {channel}: "{channel}の新しい投稿"
   Mark As Unseen: 未視聴にする
   Copy Error Details: "技術的な詳細をコピー"
   Never show {type} from this channel in feeds again: このチャンネルの「{type}」をフィードに今後表示しない

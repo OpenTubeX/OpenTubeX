@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Sakrij pretplaćene kanale
   Hide subscribed channels description: Skriva videozapise s kanala na koje ste pretplaćeni kako bi novi kanali dobili više prostora.
 Subscriptions:
-  New episode from {feed}: 'Nova epizoda od {feed}'
-  New in {feed}: 'Novo u {feed}'
   Refresh Cancel Failed: "Osvježavanje nije bilo moguće otkazati. Pokušajte ponovno."
   Channel Errors:
     Summary: "{count} kanal nije moguće osvježiti. | {count} kanala nije moguće osvježiti. | {count} kanala nije moguće osvježiti."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Sakrij pogreške kanala {channel}"
     Channel Hidden: "Pogreške kanala {channel} su skrivene. Možete ih ponovno prikazati u postavkama pretplate kanala. Kliknite za poništavanje."
   Cache Load Error: Spremljeni feedovi pretplata nisu se mogli učitati.
-  New video from {channel}: Novi video s kanala {channel}
-  New short from {channel}: Novi kratki video s kanala {channel}
   '{channel} is live': "{channel} emitira uživo"
-  New post from {channel}: Nova objava s kanala {channel}
   Mark As Unseen: Označi kao neviđeno
   Copy Error Details: "Kopiraj tehničke pojedinosti"
   Never show {type} from this channel in feeds again: Nikad više ne prikazuj {type} s ovog kanala u sažecima sadržaja

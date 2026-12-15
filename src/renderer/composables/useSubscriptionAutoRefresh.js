@@ -271,11 +271,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         ? { start: parseTimeOfDay(store.getters.getBedtimeStart), end: parseTimeOfDay(store.getters.getBedtimeEnd) }
         : null,
       originalTitles: store.getters.getAvoidTranslation === 'entire_app',
+      // Other types use just the channel name, so narrow notifications don't cut it off.
       titles: {
-        videos: t('Subscriptions.New video from {channel}', { channel: '{channel}' }),
-        shorts: t('Subscriptions.New short from {channel}', { channel: '{channel}' }),
-        live: t('Subscriptions.{channel} is live', { channel: '{channel}' }),
-        posts: t('Subscriptions.New post from {channel}', { channel: '{channel}' })
+        live: t('Subscriptions.{channel} is live', { channel: '{channel}' })
       }
     })
   })

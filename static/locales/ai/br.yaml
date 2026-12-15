@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Kuzhat ar chadennoù koumanantet
   Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
-  New episode from {feed}: 'Pennad nevez eus {feed}'
-  New in {feed}: 'Nevez e {feed}'
   Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
     Summary: "N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} a chadennoù. | N'eus ket bet gallet adkargañ {count} chadenn."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Kuzhat fazioù {channel}"
     Channel Hidden: "Kuzhet eo fazioù {channel}. Gallout a rit o diskouez en-dro e arventennoù koumanant ar chadenn. Klikit evit dizober."
   Cache Load Error: 'N''eus ket bet gallet kargañ ho lanvioù koumanantoù enrollet.'
-  New video from {channel}: Video nevez gant {channel}
-  New short from {channel}: Video berr nevez gant {channel}
   '{channel} is live': "{channel} zo war-eeun"
-  New post from {channel}: Pennad nevez gant {channel}
   Mark As Unseen: Merkañ evel nann gwelet
   Copy Error Details: "Eilañ ar munudoù teknikel"
   Never show {type} from this channel in feeds again: Na ziskouez biken {type} eus ar chadenn-mañ er gwazhioù en-dro

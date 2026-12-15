@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Απόκρυψη καναλιών συνδρομών
   Hide subscribed channels description: Αποκρύπτει βίντεο από κανάλια στα οποία είστε εγγεγραμμένοι, ώστε τα νέα κανάλια να έχουν περισσότερο χώρο.
 Subscriptions:
-  New episode from {feed}: 'Νέο επεισόδιο από {feed}'
-  New in {feed}: 'Νέο στο {feed}'
   Refresh Cancel Failed: "Δεν ήταν δυνατή η ακύρωση της ανανέωσης. Δοκιμάστε ξανά."
   Channel Errors:
     Summary: "Δεν ήταν δυνατή η ανανέωση 1 καναλιού. | Δεν ήταν δυνατή η ανανέωση {count} καναλιών."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Απόκρυψη σφαλμάτων από {channel}"
     Channel Hidden: "Τα σφάλματα από {channel} αποκρύφθηκαν. Μπορείτε να τα εμφανίσετε ξανά στις ρυθμίσεις συνδρομής του καναλιού. Κάντε κλικ για αναίρεση."
   Cache Load Error: Δεν ήταν δυνατή η φόρτωση των αποθηκευμένων ροών συνδρομών σας.
-  New video from {channel}: Νέο βίντεο από {channel}
-  New short from {channel}: Νέο σύντομο βίντεο από {channel}
   '{channel} is live': Το {channel} μεταδίδει ζωντανά
-  New post from {channel}: Νέα ανάρτηση από {channel}
   Mark As Unseen: Επισήμανση ως μη προβεβλημένου
   Copy Error Details: "Αντιγραφή τεχνικών λεπτομερειών"
   Never show {type} from this channel in feeds again: Να μην εμφανίζεται ξανά περιεχόμενο τύπου {type} από αυτό το κανάλι στις ροές
