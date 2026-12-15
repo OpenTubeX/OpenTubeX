@@ -116,9 +116,9 @@ public class MobileAppearanceSettingsTest {
             try {
                 evaluate(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('showSettingsWindow')");
                 for (String target : new String[] {
-                    ".settingsMenu [data-section=appearance]",
-                    ".settingsWindow [data-settings-tab=layout]",
-                    "[data-settings-subpage=customize-interface]",
+                    ".settingsMenu [data-section=playback]",
+                    ".settingsWindow [data-settings-tab=controls]",
+                    "[data-settings-subpage=customize-player]",
                     // On phones the control bar tab previews the player menu.
                     ".interfaceCustomizer [data-settings-subpage-tab=controlBar]",
                     ".interfaceCustomizer [data-preview-mode=menu]",

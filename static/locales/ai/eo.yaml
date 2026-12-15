@@ -569,7 +569,7 @@ Settings:
     Automatic unloading help: Malŝargi la plej malnovajn fonajn langetojn por liberigi memoron. Aktivaj kaj ludantaj langetoj restas ŝargitaj.
     Memory threshold help: Procento de la memorlimo de la bildigilo, ne de la tuta sistema RAM.
   Interface Customizer:
-    Customize Interface: Personecigi interfacon
+    Customize Player: "Personecigi ludilon"
     Preview: Antaŭrigardo
     Desktop: Labortablo
     Mobile: Poŝaparato
@@ -621,13 +621,13 @@ Settings:
     Profile Selector Touch Hint: Vi ankaŭ povas longe tuŝi la profilan piktogramon por ŝanĝi profilon
     Profile Selector Remote Hint: Vi ankaŭ povas premi kaj teni la profilan piktogramon por ŝanĝi profilon
   Categories:
-    General Description: Lingvo, startigo, langetoj kaj tradukado
+    General Description: Startigo, langetoj, sciigoj kaj lingvo
     Appearance: Aspekto
     Appearance Description: Etoso, aranĝo, navigado kaj videaĵlistoj
     Content appearance: Videaĵlistoj kaj bildetoj
     Layout: Aranĝo
-    Playback Description: "Kvalito, bufrado, ludilaj regiloj, apudskribo kaj agordoj por ĉiu kanalo"
-    Subscriptions Description: Aktualigo de fluoj, sciigoj pri novaj videaĵoj kaj RSS-fluoj
+    Playback Description: "Kvalito, bufrado, regiloj, gestoj, spektoreĝimoj kaj apudskribo"
+    Subscriptions Description: Aktualigo de fluoj, aliaj platformoj, RSS-fluoj kaj agordoj por ĉiu kanalo
     Downloads Description: Elŝuta dosierujo, ŝablonoj, aŭtomataj elŝutoj kaj bildetoj
     Focus: Fokuso
     Focus Description: Kaŝita enhavo, spektolimoj, memorigiloj kaj gepatra kontrolo
@@ -642,7 +642,11 @@ Settings:
     Advanced Description: "Internaj API-oj, eksteraj iloj, prokurilo kaj diagnozo"
     Alternative providers: Provizantoj de videaĵoj kaj metadatumoj
     Providers: Provizantoj
-    System: Sistemo
+    Troubleshooting: Problemsolvado
+    Behavior: Konduto
+    Controls: Regiloj
+    Viewing: Spektado
+    Feeds: Fluoj
   Highlight Changed Settings: Emfazi agordojn ŝanĝitajn de la defaŭltoj
   Reset Setting to Default: Restarigi ĉi tiun agordon al ĝia defaŭlto
   Performance Impact:
@@ -847,10 +851,13 @@ Settings:
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
     Sections:
-      Startup and Tabs: Startigo kaj langetoj
       Language and Region: Lingvo kaj regiono
       System: Sistemo
       Browsing: Foliumado
+      Startup: Startigo
+      System Notifications: Sistemaj sciigoj
+      In-App Notifications: Sciigoj en la aplikaĵo
+      Notify About: Pri kio sciigi
     Content Language:
       Content Language: Lingvo de enhavo
       App Language: Lingvo de la aplikaĵo
@@ -880,7 +887,6 @@ Settings:
       Interface: "Fasado"
       Side Bar and Header: "Flanka breto kaj kapo"
       Tabs: "Langetoj"
-      Player: "Ludilo"
       Scrolling: "Rulumado"
       Notifications: "Sciigoj"
     Only Show Important Notifications: Montri nur gravajn sciigojn
@@ -1314,6 +1320,10 @@ Settings:
     Video Quality: Videokvalito
     Subtitles Enabled: Subtekstoj ŝaltitaj
     Volume: Laŭteco
+    Sections:
+      Playback Per Channel: Ludado laŭ kanalo
+      Feeds Per Channel: Fluoj laŭ kanalo
+      Feeds Per Channel Description: Elektu por ĉiu abonita kanalo, kiuj el ĝiaj alŝutoj aperu en viaj fluoj kaj pri kiuj vi estu sciigita.
   Download Settings:
     Download Settings: Elŝutoj
     Enable Downloads: Ŝalti elŝutojn
@@ -2065,6 +2075,7 @@ Settings:
   Highlight Changed Settings Label: Ŝanĝitaj
   Subscription Tabs:
     Title: "Abonaj langetoj"
+    Customize: "Personecigi abonajn langetojn"
     Hint: "Ŝanĝu la ordon de la langetoj en la paĝo Abonoj. Kaŝitaj langetoj konservas sian lokon por kiam vi denove montros ilin."
     Hidden: "(kaŝita)"
   Profile Setting: "Uzata nur de {profile}. Elektu por uzi la komunan valoron anstataŭe."
@@ -2086,7 +2097,6 @@ Settings:
   Advanced Options: "Altnivelaj opcioj"
   Related Settings: "Rilataj agordoj"
   Turn Off Elsewhere: "Malŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
-  Turn On Elsewhere: "Ŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamoj, sponsoroj, preterlasi sponsorojn, enkondukoj, finaĵoj, memreklamo"
@@ -2148,6 +2158,7 @@ Settings:
       Enable Sync: "aliaj aparatoj, telefono, komputilo"
     Data Settings:
       Export backup: "translokiĝi al nova aparato, savkopio, konservi datumojn"
+  Turn On Above: Ŝaltu "{setting}" supre por ŝanĝi ĉi tion.
 Tutorial:
   Skip: Preterlasi
   Next: Sekva
@@ -2946,7 +2957,7 @@ Description:
   Music: Muziko
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentoj, kiujn vi afiŝas ĉi tie, estas aŭtomate observataj por respondoj, kondiĉe ke sciigoj pri respondoj estas ŝaltitaj en la komentaj agordoj."
+    Watch Posted Comments: "Komentoj, kiujn vi afiŝas ĉi tie, estas aŭtomate observataj por respondoj, kondiĉe ke sciigoj pri respondoj estas ŝaltitaj en la sciigaj agordoj."
     Sync Subscriptions: "Tenas sinkronigitaj ambaŭdirekte “Ĉiuj kanaloj” kaj viajn YouTube-abonojn. Malaboni ĉe YouTube forigas la kanalon el ĉiuj profiloj."
     Sync Playlists: "Viaj YouTube-ludlistoj, “Spekti poste” kaj “Ŝatitaj videaĵoj” aperas en “Viaj ludlistoj”, kaj ŝanĝoj, kiujn vi faras al ili ĉi tie, fariĝas ankaŭ ĉe YouTube. Ili ne estas sinkronigataj al viaj aliaj aparatoj nek inkluzivataj, kiam vi eksportas ĉiujn ludlistojn aŭ savkopias viajn datumojn. Kiam vi malŝaltas ĉi tion aŭ elsalutas, vi povas teni ilin en ĉi tiu aparato kiel ordinarajn ludlistojn. Ĉiuokaze ili restas ĉe YouTube."
     Add to YouTube Watch History: "Aldonas la videaĵojn, kiujn vi ludas, al via YouTube-spekthistorio, por ke la rekomendoj lernu el ili, krom se ĝi estas paŭzigita ĉe YouTube."

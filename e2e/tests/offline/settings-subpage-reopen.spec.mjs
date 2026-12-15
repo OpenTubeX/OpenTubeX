@@ -58,7 +58,7 @@ for (const protectedSettings of [false, true]) {
           await passwordInput.fill(password)
           await passwordInput.press('Enter')
         }
-        await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
+        await expect(page.locator('.settingsBreadcrumb')).toContainText(label)
         await expect(picker).toHaveCount(0)
         await expect(addButton).toHaveAttribute('aria-expanded', 'false')
         await addButton.click()
@@ -792,7 +792,7 @@ test.describe('protected settings subpage reopening', () => {
     await passwordInput.fill(password)
     await passwordInput.press('Enter')
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
+    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize navigation')
     await expect(page.locator('.selectedItem').last()).toBeVisible()
     await expect.poll(async () => Math.abs(await scroller.evaluate(element => element.scrollTop) - scrollTop))
       .toBeLessThanOrEqual(1)
@@ -879,7 +879,7 @@ test.describe('settings subpage reopening', () => {
   })
 
   for (const { narrow, section, label, tab, title, content } of [
-    { narrow: false, section: 'layout', label: 'Customize interface', tab: 'fullscreenActions', content: '.selectedAction' },
+    { narrow: false, section: 'player', label: 'Customize player', tab: 'fullscreenActions', content: '.selectedAction' },
     { narrow: true, section: 'channel', label: 'Manage saved channels', title: 'Saved channel settings', content: '.channelListContainer' },
   ]) {
     test(`keeps ${label}${tab ? ` ${tab} tab` : ''} when settings is closed and reopened${narrow ? ' in a narrow window' : ''}`, async ({ app, page }) => {

@@ -8,7 +8,9 @@ import {
   SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS,
   SETTINGS_SEARCH_SOURCES,
   SETTINGS_SEARCH_SELECT_GROUP_LABELS,
+  SETTINGS_SEARCH_SUBPAGE_TITLES,
 } from '../../src/renderer/helpers/settings-search-config.js'
+import { getSettingsCategories } from '../../src/renderer/helpers/settingsCategories.js'
 import {
   createSettingsSearchIndex,
   findSettingsSearchTab,
@@ -32,7 +34,7 @@ test('settings search paths match the canonical locale structure', () => {
       assert.equal(typeof messages, 'object', `${source.key} must resolve to an object`)
 
       for (const key of [...source.include ?? [], ...source.exclude ?? []]) {
-        assert.ok(Object.hasOwn(messages, key), `${source.key}.${key} must exist`)
+        assert.notEqual(getAtPath(messages, key), undefined, `${source.key}.${key} must exist`)
       }
 
       for (const [groupPath, retainedKeys] of Object.entries(
@@ -58,6 +60,52 @@ test('settings search paths match the canonical locale structure', () => {
       }
     }
   }
+})
+
+test('settings search results open categories, tabs and subpages that exist', () => {
+  const categories = getSettingsCategories({
+    supportsDownloads: true,
+    supportsYouTubeAccount: true,
+    showTwitchAccount: true,
+    supportsExternalSoftware: true,
+    supportsTabs: true,
+  })
+  for (const [type, sources] of Object.entries(SETTINGS_SEARCH_SOURCES)) {
+    const category = categories.find(candidate => candidate.type === type)
+    assert.ok(category, `${type} must be a settings category`)
+    const tabs = category.tabs?.map(({ id }) => id) ?? []
+    for (const source of sources) {
+      if (source.tab) {
+        assert.ok(tabs.includes(source.tab), `${type} must have the ${source.tab} tab of ${source.key}`)
+      }
+      if (source.subpage) {
+        assert.ok(Object.hasOwn(SETTINGS_SEARCH_SUBPAGE_TITLES, source.subpage), `${source.subpage} must have a title`)
+      }
+    }
+  }
+})
+
+test('settings search lists notification headings only where their sections show', () => {
+  const sections = [{ type: 'general', title: 'General', description: '' }]
+  const labels = (notificationMode, platform) => createSettingsSearchIndex({
+    sections,
+    tm: path => getAtPath(locale, path),
+    store: {
+      getters: new Proxy({ getNotificationMode: notificationMode }, { get: (target, key) => target[key] ?? false })
+    },
+    supportsLocalApi: true,
+    ...platform,
+  }).get('general').map(({ label }) => label)
+  const headings = locale.Settings['General Settings'].Sections
+  const desktop = { usingElectron: true }
+  const web = { usingElectron: false, isCapacitor: false }
+
+  assert.ok(labels('system', desktop).includes(headings['System Notifications']))
+  assert.ok(labels('system', desktop).includes(headings['Notify About']))
+  assert.ok(!labels('off', desktop).includes(headings['Notify About']))
+  assert.ok(!labels('system', web).includes(headings['System Notifications']))
+  // The web app notifies about inactive channels in the app, whatever the mode.
+  assert.ok(labels('off', web).includes(headings['Notify About']))
 })
 
 test('shared settings search index includes only settings available on this platform', () => {
@@ -108,12 +156,9 @@ test('shared settings search index includes only settings available on this plat
   assert.ok(desktopValues.some(({ label }) => label === 'Interface scale'))
   assert.ok(!webValues.some(({ label }) => label === 'Interface scale'))
   assert.ok(mobileValues.some(({ label }) => label === 'Mobile layout'))
-  assert.ok(mobileValues.some(({ label }) => label === 'Tab width'))
-  assert.ok(mobileValues.some(({ label }) => label === 'Show tab icons'))
   assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings'].Font['App Font']))
   assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings']['Move Settings to App Header']))
   assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings']['UI Scale']))
-  assert.ok(!mobileValues.some(({ label }) => label === 'Show progress as notification'))
   const mobileSearchLabel = locale.Settings['Theme Settings']['Always Show Mobile Search Bar']
   assert.ok(mobileValues.some(({ label }) => label === mobileSearchLabel))
   assert.ok(!desktopValues.some(({ label }) => label === mobileSearchLabel))
@@ -128,6 +173,18 @@ test('shared settings search index includes only settings available on this plat
   assert.ok(mobileValues.some(({ label }) => label === historyButtonsLabel))
   assert.ok(!mobileTabletValues.some(({ label }) => label === historyButtonsLabel))
   assert.ok(!desktopValues.some(({ label }) => label === historyButtonsLabel))
+
+  // The tab and in-app notification settings moved from Appearance to General.
+  const mobileGeneralValues = createSettingsSearchIndex({
+    ...options,
+    sections: [{ type: 'general', title: 'General', description: '' }],
+    usingElectron: false,
+    isCapacitor: true,
+  }).get('general')
+  assert.ok(mobileGeneralValues.some(({ label, tab }) => label === 'Tab width' && tab === 'tabs'))
+  assert.ok(mobileGeneralValues.some(({ label, tab }) => label === 'Show tab icons' && tab === 'tabs'))
+  assert.ok(!mobileGeneralValues.some(({ label }) => label === 'Show progress as notification'))
+  assert.ok(!mobileValues.some(({ label }) => label === 'Tab width'))
 })
 
 test('settings search results retain their source tab', () => {
@@ -243,23 +300,24 @@ test('settings search retains the subpage containing each control', () => {
   const values = createSettingsSearchIndex({
     sections: [
       { type: 'appearance', title: 'Appearance', description: '' },
-      { type: 'playback', title: 'Playback', description: '' }
+      { type: 'playback', title: 'Playback', description: '' },
+      { type: 'subscriptions', title: 'Subscriptions', description: '' }
     ],
     tm: path => getAtPath(locale, path),
     store: { getters: { getUseQuickPlaybackSpeedBar: true, getBaseTheme: 'system', getCustomThemes: [] } },
     usingElectron: true,
   })
   for (const [section, label, subpage, subpageTab] of [
-    ['appearance', 'Show active subscriptions in sidebar', 'customize-interface', 'navigation'],
-    ['appearance', 'Hide bottom navigation bar when scrolling down', 'customize-interface', 'navigation'],
-    ['appearance', 'Bottom navigation bar labels', 'customize-interface', 'navigation'],
-    ['appearance', 'Add item', 'customize-interface', 'navigation'],
-    ['appearance', 'Customize navigation', 'customize-interface', 'navigation'],
-    ['appearance', 'Add setting', 'customize-interface', 'quickSettings'],
-    ['appearance', 'Customize control bar', 'customize-interface', 'controlBar'],
-    ['appearance', 'Add action', 'customize-interface', 'fullscreenActions'],
-    ['appearance', 'Subscription tabs', 'customize-interface', 'subscriptionTabs'],
-    ['appearance', 'Customize interface', undefined, undefined],
+    ['appearance', 'Show active subscriptions in sidebar', 'customize-navigation', undefined],
+    ['appearance', 'Hide bottom navigation bar when scrolling down', 'customize-navigation', undefined],
+    ['appearance', 'Bottom navigation bar labels', 'customize-navigation', undefined],
+    ['appearance', 'Add item', 'customize-navigation', undefined],
+    ['appearance', 'Customize navigation', 'customize-navigation', undefined],
+    ['appearance', 'Add setting', 'customize-quick-settings', undefined],
+    ['playback', 'Customize player', 'customize-player', undefined],
+    ['playback', 'Customize control bar', 'customize-player', 'controlBar'],
+    ['playback', 'Add action', 'customize-player', 'fullscreenActions'],
+    ['subscriptions', 'Subscription tabs', 'customize-subscription-tabs', undefined],
     ['appearance', 'Theme and colors', undefined, undefined],
     ['appearance', 'Light theme', 'theme', undefined],
     ['playback', 'Add playback speed', 'quick-playback-speed', undefined],
@@ -295,7 +353,7 @@ test('subscription activity resolves to its control even with a partially transl
     usingElectron: true,
   })
   assert.deepEqual(findSettingsSearchTarget(index, ['Subscription settings'], 'subscriptionChannelSettings'), {
-    section: 'subscriptions', match: { label: 'Subscription settings', settingKey: 'subscriptionChannelSettings' },
+    section: 'subscriptions', match: { label: 'Subscription settings', tab: 'channels', settingKey: 'subscriptionChannelSettings' },
   })
 })
 

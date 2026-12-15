@@ -577,13 +577,13 @@ Settings:
     Profile Selector Touch Hint: Profilləri dəyişmək üçün profil nişanına basıb saxlaya da bilərsiniz
     Profile Selector Remote Hint: Profilləri dəyişmək üçün profil nişanını basıb saxlaya da bilərsiniz
   Categories:
-    General Description: Dil, başlanğıc, tablar və tərcümə
+    General Description: Başlanğıc, tablar, bildirişlər və dil
     Appearance: Görünüş
     Appearance Description: Tema, tərtibat, naviqasiya və video siyahıları
     Content appearance: Video siyahıları və miniatürlər
     Layout: Düzülüş
-    Playback Description: "Keyfiyyət, buferləmə, oynadıcı idarəetmələri, titrlər və kanal üzrə ayarlar"
-    Subscriptions Description: Lent yeniləməsi, yeni video bildirişləri və RSS lentləri
+    Playback Description: "Keyfiyyət, buferləmə, idarəetmələr, jestlər, baxış rejimləri və titrlər"
+    Subscriptions Description: Lent yeniləməsi, digər platformalar, RSS lentləri və kanal üzrə ayarlar
     Downloads Description: Endirmə qovluğu, şablonlar, avtomatik endirmələr və miniatürlər
     Focus: Fokus
     Focus Description: Gizlədilmiş məzmun, baxış limitləri, xatırlatmalar və valideyn nəzarəti
@@ -598,7 +598,11 @@ Settings:
     Advanced Description: "Backend-lər, xarici alətlər, proksi və diaqnostika"
     Alternative providers: Video və metaməlumat təminatçıları
     Providers: Provayderlər
-    System: Sistem
+    Troubleshooting: Problemlərin həlli
+    Behavior: Davranış
+    Controls: İdarəetmə
+    Viewing: Baxış
+    Feeds: Lentlər
   Highlight Changed Settings: İlkin dəyərlərindən dəyişdirilmiş tənzimləmələri vurğula
   Reset Setting to Default: Bu tənzimləməni ilkin dəyərinə qaytar
   Performance Impact:
@@ -803,10 +807,13 @@ Settings:
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
     Sections:
-      Startup and Tabs: Başlanğıc və vərəqlər
       Language and Region: Dil və bölgə
       System: Sistem
       Browsing: Gəzinti
+      Startup: Başlanğıc
+      System Notifications: Sistem bildirişləri
+      In-App Notifications: Tətbiqdaxili bildirişlər
+      Notify About: Nə barədə bildiriş göndərilsin
     Content Language:
       Content Language: Məzmun dili
       App Language: Tətbiq dili
@@ -836,7 +843,6 @@ Settings:
       Interface: "İnterfeys"
       Side Bar and Header: "Yan panel və başlıq"
       Tabs: "Vərəqlər"
-      Player: "Oynadıcı"
       Scrolling: "Sürüşdürmə"
       Notifications: "Bildirişlər"
     Only Show Important Notifications: Yalnız vacib bildirişləri göstər
@@ -1270,6 +1276,10 @@ Settings:
     Video Quality: Video keyfiyyəti
     Subtitles Enabled: Titrlər aktivdir
     Volume: Səs səviyyəsi
+    Sections:
+      Playback Per Channel: Kanal üzrə oxutma
+      Feeds Per Channel: Kanal üzrə lentlər
+      Feeds Per Channel Description: Abunə olduğunuz hər kanal üçün onun hansı yükləmələrinin lentlərinizdə görünəcəyini və hansıları barədə bildiriş alacağınızı seçin.
   Download Settings:
     Download Settings: Endirmələr
     Enable Downloads: Endirmələri aktivləşdir
@@ -1996,7 +2006,7 @@ Settings:
     Unlocking: Kilid açılır…
   No Settings Found: Tənzimləmə tapılmadı
   Interface Customizer:
-    Customize Interface: "İnterfeysi fərdiləşdir"
+    Customize Player: "Oynadıcını fərdiləşdir"
     Preview: "Önizləmə"
     Desktop: "Masaüstü"
     Mobile: "Mobil"
@@ -2017,6 +2027,7 @@ Settings:
   Highlight Changed Settings Label: Dəyişdirilmiş
   Subscription Tabs:
     Title: "Abunəlik vərəqləri"
+    Customize: "Abunəlik vərəqlərini fərdiləşdir"
     Hint: "Abunəliklər səhifəsindəki vərəqlərin sırasını dəyişin. Gizlədilmiş vərəqlər yenidən göstərildikdə öz yerlərini saxlayır."
     Hidden: "(gizli)"
   Profile Setting: "Yalnız {profile} istifadə edir. Əvəzində ortaq dəyərdən istifadə etmək üçün seçin."
@@ -2038,7 +2049,6 @@ Settings:
   Advanced Options: "Qabaqcıl seçimlər"
   Related Settings: "Əlaqəli tənzimləmələr"
   Turn Off Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını söndürün."
-  Turn On Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını aktivləşdirin."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklam, sponsorlar, sponsoru keç, giriş, son hissə, özünü reklam"
@@ -2100,6 +2110,7 @@ Settings:
       Enable Sync: "digər cihazlar, telefon, kompüter"
     Data Settings:
       Export backup: "yeni cihaza köçür, məlumatları saxla, ehtiyat nüsxə"
+  Turn On Above: Bunu dəyişmək üçün yuxarıda «{setting}» ayarını aktivləşdirin.
 Tutorial:
   Skip: Ötür
   Next: Növbəti
@@ -2898,7 +2909,7 @@ Description:
   Music: Musiqi
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Şərh ayarlarında cavab bildirişləri aktiv olduqca, burada yazdığınız şərhlər cavablar üçün avtomatik izlənir."
+    Watch Posted Comments: "Bildiriş ayarlarında cavab bildirişləri aktiv olduqca, burada yazdığınız şərhlər cavablar üçün avtomatik izlənir."
     Sync Subscriptions: "“Bütün Kanallar” bölməsini və YouTube abunəliklərinizi hər iki istiqamətdə sinxron saxlayır. YouTube-da abunəlikdən çıxmaq kanalı bütün profillərdən silir."
     Sync Playlists: "YouTube pleylistləriniz, “Sonra baxın” və “Bəyənilən videolar” “Pleylistləriniz” bölməsində görünür və burada onlara etdiyiniz dəyişikliklər YouTube-da da edilir. Onlar digər cihazlarınızla sinxronlaşdırılmır və bütün pleylistləri ixrac etdikdə və ya məlumatlarınızın ehtiyat nüsxəsini çıxardıqda daxil edilmir. Bunu söndürdükdə və ya çıxış etdikdə onları bu cihazda adi pleylistlər kimi saxlaya bilərsiniz. Hər iki halda onlar YouTube-da qalır."
     Add to YouTube Watch History: "Oxutduğunuz videoları YouTube baxış tarixçənizə əlavə edir ki, tövsiyələr onlardan öyrənsin, əgər tarixçə YouTube-da dayandırılmayıbsa."

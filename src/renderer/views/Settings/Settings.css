@@ -342,13 +342,31 @@
   container-type: inline-size;
 }
 
-/* Three or more labels beside their icons wrap awkwardly in narrow windows. */
+/* Three or more labels beside their icons wrap awkwardly in narrow windows.
+   The icons stay in one row when a label wraps to more lines than the others.
+   The tab role and the header's class or the sibling's outweigh the tab styles of FtTabs. */
 @container (max-inline-size: 600px) {
-  .settingsSectionTab:nth-last-child(n + 3),
-  .settingsSectionTab:nth-last-child(n + 3) ~ .settingsSectionTab {
+  .settingsContentHeader .settingsSectionTab[role='tab']:nth-last-child(n + 3),
+  .settingsSectionTab:nth-last-child(n + 3) ~ .settingsSectionTab[role='tab'] {
     flex-direction: column;
     gap: 4px;
+    justify-content: flex-start;
     padding-inline: 8px;
+  }
+}
+
+/* On phones, two labels beside their icons can wrap as well, like Channel settings.
+   Four tabs leave little room, so the labels get smaller to fit words such as
+   Notifications, and longer words, as in German, break at hyphenation points. */
+@container (max-inline-size: 440px) {
+  .settingsContentHeader .settingsSectionTab[role='tab'] {
+    flex-direction: column;
+    gap: 4px;
+    justify-content: flex-start;
+    padding-inline: 4px;
+    font-size: 0.8125em;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 }
 

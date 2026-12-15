@@ -567,13 +567,13 @@ Settings:
     Profile Selector Touch Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
     Profile Selector Remote Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
   Categories:
-    General Description: Jezik, pokretanje, kartice i prijevod
+    General Description: Pokretanje, kartice, obavijesti i jezik
     Appearance: Izgled
     Appearance Description: Tema, raspored, navigacija i popisi videozapisa
     Content appearance: Popisi videozapisa i minijature
     Layout: Raspored
-    Playback Description: "Kvaliteta, međuspremanje, kontrole playera, titlovi i postavke po kanalu"
-    Subscriptions Description: Osvježavanje izvora, obavijesti o novim videozapisima i RSS izvori
+    Playback Description: "Kvaliteta, međuspremanje, kontrole, geste, načini prikaza i titlovi"
+    Subscriptions Description: Osvježavanje izvora, ostale platforme, RSS izvori i postavke po kanalu
     Downloads Description: Mapa za preuzimanja, predlošci, automatska preuzimanja i minijature
     Focus: Fokus
     Focus Description: Skriveni sadržaj, ograničenja gledanja, podsjetnici i roditeljski nadzor
@@ -588,7 +588,11 @@ Settings:
     Advanced Description: "Pozadinski servisi, vanjski alati, proxy i dijagnostika"
     Alternative providers: Pružatelji videozapisa i metapodataka
     Providers: Pružatelji
-    System: Sustav
+    Troubleshooting: Rješavanje problema
+    Behavior: Ponašanje
+    Controls: Kontrole
+    Viewing: Prikaz
+    Feeds: Izvori
   Highlight Changed Settings: Istakni postavke koje se razlikuju od zadanih
   Reset Setting to Default: Vrati ovu postavku na zadanu vrijednost
   Performance Impact:
@@ -793,10 +797,13 @@ Settings:
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Share Menu Playlist: Zbirka za dijeljene videozapise
     Sections:
-      Startup and Tabs: Pokretanje i kartice
       Language and Region: Jezik i regija
       System: Sustav
       Browsing: Pregledavanje
+      Startup: Pokretanje
+      System Notifications: Obavijesti sustava
+      In-App Notifications: Obavijesti u aplikaciji
+      Notify About: O čemu obavještavati
     Content Language:
       Content Language: Jezik sadržaja
       App Language: Jezik aplikacije
@@ -826,7 +833,6 @@ Settings:
       Interface: "Sučelje"
       Side Bar and Header: "Bočna traka i zaglavlje"
       Tabs: "Kartice"
-      Player: "Player"
       Scrolling: "Pomicanje"
       Notifications: "Obavijesti"
     Only Show Important Notifications: Prikaži samo važne obavijesti
@@ -1260,6 +1266,10 @@ Settings:
     Video Quality: Kvaliteta videozapisa
     Subtitles Enabled: Titlovi su omogućeni
     Volume: Glasnoća
+    Sections:
+      Playback Per Channel: Reprodukcija po kanalu
+      Feeds Per Channel: Izvori po kanalu
+      Feeds Per Channel Description: Odaberite za svaki pretplaćeni kanal koje se njegove objave prikazuju u vašim izvorima, a o kojima primate obavijesti.
   Download Settings:
     Download Settings: Preuzimanja
     Enable Downloads: Omogući preuzimanja
@@ -1995,7 +2005,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Onemogući hardversko ubrzanje
   Interface Customizer:
-    Customize Interface: "Prilagodi sučelje"
+    Customize Player: "Prilagodi reproduktor"
     Preview: "Pregled"
     Desktop: "Računalo"
     Mobile: "Mobitel"
@@ -2016,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: Promijenjene
   Subscription Tabs:
     Title: "Kartice pretplata"
+    Customize: "Prilagodi kartice pretplata"
     Hint: "Promijenite redoslijed kartica na stranici Pretplate. Skrivene kartice zadržavaju svoje mjesto za kada ih ponovno prikažete."
     Hidden: "(skriveno)"
   Profile Setting: "Koristi ga samo {profile}. Odaberi za korištenje zajedničke vrijednosti."
@@ -2037,7 +2048,6 @@ Settings:
   Advanced Options: "Napredne opcije"
   Related Settings: "Povezane postavke"
   Turn Off Elsewhere: "Isključite „{setting}“ u kategoriji {location} da biste ovo promijenili."
-  Turn On Elsewhere: "Uključite „{setting}“ u kategoriji {location} da biste ovo promijenili."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklame, oglasi, sponzori, preskakanje sponzora, uvod, odjava, samopromocija"
@@ -2099,6 +2109,7 @@ Settings:
       Enable Sync: "drugi uređaji, mobitel, računalo"
     Data Settings:
       Export backup: "prelazak na novi uređaj, spremanje podataka, sigurnosna kopija"
+  Turn On Above: Uključite „{setting}“ iznad da biste ovo promijenili.
 Tutorial:
   Skip: Preskoči
   Next: Dalje
@@ -2910,7 +2921,7 @@ Description:
   Music: Glazba
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentari koje ovdje objavite automatski se prate radi odgovora, sve dok su obavijesti o odgovorima uključene u postavkama komentara."
+    Watch Posted Comments: "Komentari koje ovdje objavite automatski se prate radi odgovora, sve dok su obavijesti o odgovorima uključene u postavkama obavijesti."
     Add to YouTube Watch History: "Dodaje videozapise koje pokrećeš u tvoju povijest gledanja na YouTubeu kako bi preporuke učile iz njih, osim ako je povijest pauzirana na YouTubeu."
     YouTube Watch History: "Sprema li YouTube videozapise koje gledaš s ovim kanalom, na svim uređajima. Isključivanjem ovoga pauzira se povijest gledanja na YouTubeu."
     Rate Videos: "Prikazuje gumbe Sviđa mi se i Ne sviđa mi se na videozapisima i objavama. Kako bi se prikazala tvoja ocjena, svaki videozapis koji otvoriš provjerava se na YouTubeu s tvojim računom, pa YouTube saznaje koje videozapise otvaraš, čak i kad se ne dodaju u povijest gledanja. Ocjene objava ne provjeravaju se, pa se prikazuju samo one koje daš ovdje."

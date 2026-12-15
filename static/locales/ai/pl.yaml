@@ -352,13 +352,13 @@ Settings:
     Profile Selector Touch Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
     Profile Selector Remote Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
   Categories:
-    General Description: Język, uruchamianie, karty i tłumaczenie
+    General Description: Uruchamianie, karty, powiadomienia i język
     Appearance: Wygląd
     Appearance Description: Motyw, układ, nawigacja i listy filmów
     Content appearance: Wygląd list filmów i miniatur
     Layout: Układ
-    Playback Description: "Jakość, buforowanie, sterowanie odtwarzaczem, napisy i ustawienia dla poszczególnych kanałów"
-    Subscriptions Description: Odświeżanie kanałów, powiadomienia o nowych filmach i kanały RSS
+    Playback Description: "Jakość, buforowanie, sterowanie, gesty, tryby wyświetlania i napisy"
+    Subscriptions Description: Odświeżanie źródeł, inne platformy, kanały RSS i ustawienia dla poszczególnych kanałów
     Downloads Description: Folder pobierania, szablony, automatyczne pobieranie i miniatury
     Focus: Skupienie
     Focus Description: Ukryte treści, limity oglądania, przypomnienia i kontrola rodzicielska
@@ -373,7 +373,11 @@ Settings:
     Advanced Description: "Backendy, narzędzia zewnętrzne, proxy i diagnostyka"
     Alternative providers: Dostawcy filmów i metadanych
     Providers: Dostawcy
-    System: System
+    Troubleshooting: Rozwiązywanie problemów
+    Behavior: Zachowanie
+    Controls: Sterowanie
+    Viewing: Wyświetlanie
+    Feeds: Źródła
   General Settings:
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
@@ -523,10 +527,13 @@ Settings:
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Share Menu Playlist: Playlista dla udostępnionych filmów
     Sections:
-      Startup and Tabs: Uruchamianie i karty
       Language and Region: Język i region
       System: System
       Browsing: Przeglądanie
+      Startup: Uruchamianie
+      System Notifications: Powiadomienia systemowe
+      In-App Notifications: Powiadomienia w aplikacji
+      Notify About: O czym powiadamiać
     Content Language:
       Content Language: Język treści
       App Language: Język aplikacji
@@ -549,7 +556,6 @@ Settings:
       Interface: "Interfejs"
       Side Bar and Header: "Pasek boczny i nagłówek"
       Tabs: "Karty"
-      Player: "Odtwarzacz"
       Scrolling: "Przewijanie"
       Notifications: "Powiadomienia"
     Vertical Tab Height: Wysokość pionowych kart
@@ -836,6 +842,10 @@ Settings:
     Auto Save Subtitles State: Automatycznie zapisuj zmiany stanu napisów
     Auto Save Volume: Automatycznie zapisuj zmiany głośności
     Add Subscribed Channel: Dodaj subskrybowany kanał
+    Sections:
+      Playback Per Channel: Odtwarzanie według kanału
+      Feeds Per Channel: Źródła według kanału
+      Feeds Per Channel Description: Wybierz dla każdego subskrybowanego kanału, które z jego filmów pojawiają się w Twoich źródłach, a o których otrzymujesz powiadomienia.
   Download Settings:
     Managed Tools Update Source Notice: "OpenTubeX pobiera ją bezpośrednio z GitHuba, więc F-Droid ani inne sklepy z aplikacjami jej nie sprawdzają."
     Concurrent Downloads: Jednoczesne pobieranie
@@ -1418,7 +1428,7 @@ Settings:
   Search Settings: Przeszukaj ustawienia
   No Settings Found: Nie znaleziono ustawień
   Interface Customizer:
-    Customize Interface: "Dostosuj interfejs"
+    Customize Player: "Dostosuj odtwarzacz"
     Preview: "Podgląd"
     Desktop: "Komputer"
     Mobile: "Telefon"
@@ -1441,6 +1451,7 @@ Settings:
     Label: Wydajność
   Subscription Tabs:
     Title: "Karty subskrypcji"
+    Customize: "Dostosuj karty subskrypcji"
     Hint: "Zmień kolejność kart na stronie Subskrypcje. Ukryte karty zachowują swoje miejsce na wypadek ponownego ich wyświetlenia."
     Hidden: "(ukryta)"
   Profile Setting: "Używane tylko przez {profile}. Wybierz, aby użyć wspólnej wartości."
@@ -1462,7 +1473,6 @@ Settings:
   Advanced Options: "Opcje zaawansowane"
   Related Settings: "Powiązane ustawienia"
   Turn Off Elsewhere: "Aby to zmienić, wyłącz „{setting}” w sekcji {location}."
-  Turn On Elsewhere: "Aby to zmienić, włącz „{setting}” w sekcji {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponsorzy, pomijanie sponsorów, intro, outro, autopromocja"
@@ -1526,6 +1536,7 @@ Settings:
       Export backup: "przeniesienie na nowe urządzenie, zapisanie danych, kopia zapasowa"
   Return YouTube Dislike Settings:
     Enable Return YouTube Dislike Description: "Pokazuje szacowaną liczbę łapek w dół z projektu Return YouTube Dislike."
+  Turn On Above: Aby to zmienić, włącz powyżej „{setting}”.
 Tutorial:
   Skip: Pomiń
   Next: Dalej
@@ -2096,7 +2107,7 @@ Description:
   Music: Muzyka
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentarze publikowane tutaj są automatycznie obserwowane pod kątem odpowiedzi, o ile w ustawieniach komentarzy włączone są powiadomienia o odpowiedziach."
+    Watch Posted Comments: "Komentarze publikowane tutaj są automatycznie obserwowane pod kątem odpowiedzi, o ile w ustawieniach powiadomień włączone są powiadomienia o odpowiedziach."
     Sync Subscriptions: "Synchronizuje w obu kierunkach profil „Wszystkie kanały” i Twoje subskrypcje YouTube. Anulowanie subskrypcji na YouTube usuwa kanał ze wszystkich profili."
     Sync Playlists: "Twoje playlisty z YouTube oraz „Do obejrzenia” i „Filmy, które mi się podobają” pojawiają się w sekcji „Twoje playlisty”, a zmiany, które w nich tutaj wprowadzasz, są wprowadzane także na YouTube. Nie są synchronizowane z innymi twoimi urządzeniami ani uwzględniane, gdy eksportujesz wszystkie playlisty lub tworzysz kopię zapasową danych. Gdy wyłączysz tę opcję lub się wylogujesz, możesz zachować je na tym urządzeniu jako zwykłe playlisty. W obu przypadkach pozostaną na YouTube."
     Add to YouTube Watch History: "Dodaje odtwarzane filmy do Twojej historii oglądania na YouTube, aby rekomendacje uczyły się na ich podstawie, chyba że historia jest wstrzymana na YouTube."

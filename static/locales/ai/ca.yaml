@@ -709,13 +709,13 @@ Settings:
     Profile Selector Touch Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
     Profile Selector Remote Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
   Categories:
-    General Description: Idioma, inici, pestanyes i traducció
+    General Description: Inici, pestanyes, notificacions i idioma
     Appearance: Aparança
     Appearance Description: Tema, disposició, navegació i llistes de vídeos
     Content appearance: Llistes de vídeos i miniatures
     Layout: Disposició
-    Playback Description: "Qualitat, memòria intermèdia, controls del reproductor, subtítols i configuració per canal"
-    Subscriptions Description: Actualització dels canals, notificacions de vídeos nous i canals RSS
+    Playback Description: "Qualitat, memòria intermèdia, controls, gestos, modes de visualització i subtítols"
+    Subscriptions Description: Actualització de les fonts, altres plataformes, canals RSS i configuració per canal
     Downloads Description: Carpeta de baixades, plantilles, baixades automàtiques i miniatures
     Focus: Concentració
     Focus Description: Contingut amagat, límits de visualització, recordatoris i control parental
@@ -730,7 +730,11 @@ Settings:
     Advanced Description: "Backends, eines externes, servidor intermediari i diagnòstic"
     Alternative providers: Proveïdors de vídeo i metadades
     Providers: Proveïdors
-    System: Sistema
+    Troubleshooting: Resolució de problemes
+    Behavior: Comportament
+    Controls: Controls
+    Viewing: Visualització
+    Feeds: Fonts
   Highlight Changed Settings: Ressalta la configuració diferent dels valors predeterminats
   Reset Setting to Default: Restableix el valor predeterminat d'aquesta opció
   Performance Impact:
@@ -942,10 +946,13 @@ Settings:
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
     Share Menu Playlist: Llista de reproducció per als vídeos compartits
     Sections:
-      Startup and Tabs: Inici i pestanyes
       Language and Region: Llengua i regió
       System: Sistema
       Browsing: Navegació
+      Startup: Inici
+      System Notifications: Notificacions del sistema
+      In-App Notifications: Notificacions a l'aplicació
+      Notify About: De què cal notificar
     Content Language:
       Content Language: Idioma del contingut
       App Language: Idioma de l'aplicació
@@ -975,7 +982,6 @@ Settings:
       Interface: "Interfície"
       Side Bar and Header: "Barra lateral i capçalera"
       Tabs: "Pestanyes"
-      Player: "Reproductor"
       Scrolling: "Desplaçament"
       Notifications: "Notificacions"
     Only Show Important Notifications: Mostra només les notificacions importants
@@ -1517,6 +1523,10 @@ Settings:
     Video Quality: Qualitat del vídeo
     Subtitles Enabled: Subtítols activats
     Volume: Volum
+    Sections:
+      Playback Per Channel: Reproducció per canal
+      Feeds Per Channel: Fonts per canal
+      Feeds Per Channel Description: Trieu per a cada canal subscrit quines de les seves pujades es mostren a les vostres fonts i de quines rebeu notificacions.
   External Player Settings:
     Ignore Default Arguments: Ignora els arguments predeterminats
     Players:
@@ -2359,7 +2369,7 @@ Settings:
     Set Password: Defineix la contrasenya
     Remove Password: Suprimeix la contrasenya
   Interface Customizer:
-    Customize Interface: "Personalitza la interfície"
+    Customize Player: "Personalitza el reproductor"
     Preview: "Previsualització"
     Desktop: "Escriptori"
     Mobile: "Mòbil"
@@ -2380,6 +2390,7 @@ Settings:
   Highlight Changed Settings Label: Canviats
   Subscription Tabs:
     Title: "Pestanyes de subscripcions"
+    Customize: "Personalitza les pestanyes de subscripcions"
     Hint: "Canvieu l'ordre de les pestanyes de la pàgina Subscripcions. Les pestanyes amagades conserven el seu lloc per quan les torneu a mostrar."
     Hidden: "(amagada)"
   Profile Setting: "Només l'utilitza {profile}. Selecciona per utilitzar el valor compartit."
@@ -2401,7 +2412,6 @@ Settings:
   Advanced Options: "Opcions avançades"
   Related Settings: "Configuració relacionada"
   Turn Off Elsewhere: "Desactiva «{setting}» a {location} per canviar-ho."
-  Turn On Elsewhere: "Activa «{setting}» a {location} per canviar-ho."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncis, publicitat, patrocinadors, saltar patrocinis, introduccions, finals, autopromoció"
@@ -2463,6 +2473,7 @@ Settings:
       Enable Sync: "altres dispositius, mòbil, telèfon, ordinador"
     Data Settings:
       Export backup: "passar a un dispositiu nou, desar dades, còpia de seguretat"
+  Turn On Above: Activa «{setting}» a dalt per canviar-ho.
 Tutorial:
   Skip: Omet
   Next: Següent
@@ -3427,7 +3438,7 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Els comentaris que publiquis aquí se segueixen automàticament per si reben respostes, sempre que els avisos de respostes estiguin activats a la configuració dels comentaris."
+    Watch Posted Comments: "Els comentaris que publiquis aquí se segueixen automàticament per si reben respostes, sempre que els avisos de respostes estiguin activats a la configuració de les notificacions."
     Sync Subscriptions: "Manté sincronitzats en totes dues direccions «Tots els canals» i les teves subscripcions de YouTube. Donar-se de baixa a YouTube suprimeix el canal de tots els perfils."
     Sync Playlists: "Les teves llistes de reproducció de YouTube, «Mira més tard» i «Vídeos que m'agraden» apareixen a «Les teves llistes de reproducció», i els canvis que hi facis aquí també es fan a YouTube. No se sincronitzen amb els teus altres dispositius ni s'inclouen quan exportes totes les llistes de reproducció o fas una còpia de seguretat de les teves dades. Quan desactives aquesta opció o tanques la sessió, pots conservar-les en aquest dispositiu com a llistes de reproducció normals. En qualsevol cas, es mantenen a YouTube."
     Add to YouTube Watch History: "Afegeix els vídeos que reprodueixes al teu historial de visualitzacions de YouTube, perquè les recomanacions n'aprenguin, tret que estigui en pausa a YouTube."

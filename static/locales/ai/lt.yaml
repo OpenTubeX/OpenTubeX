@@ -679,13 +679,13 @@ Settings:
     Profile Selector Touch Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
     Profile Selector Remote Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
   Categories:
-    General Description: Kalba, paleidimas, kortelės ir vertimas
+    General Description: Paleidimas, kortelės, pranešimai ir kalba
     Appearance: Išvaizda
     Appearance Description: Tema, išdėstymas, naršymas ir vaizdo įrašų sąrašai
     Content appearance: Vaizdo įrašų sąrašai ir miniatiūros
     Layout: Išdėstymas
-    Playback Description: "Kokybė, buferizavimas, grotuvo valdikliai, subtitrai ir kiekvieno kanalo nustatymai"
-    Subscriptions Description: Kanalų atnaujinimas, pranešimai apie naujus vaizdo įrašus ir RSS kanalai
+    Playback Description: "Kokybė, buferizavimas, valdikliai, gestai, peržiūros režimai ir subtitrai"
+    Subscriptions Description: Sklaidos kanalų atnaujinimas, kitos platformos, RSS sklaidos kanalai ir kiekvieno kanalo nustatymai
     Downloads Description: Atsisiuntimų aplankas, šablonai, automatiniai atsisiuntimai ir miniatiūros
     Focus: Susikaupimas
     Focus Description: Paslėptas turinys, žiūrėjimo apribojimai, priminimai ir tėvų kontrolė
@@ -700,7 +700,11 @@ Settings:
     Advanced Description: "Vidinės sistemos, išoriniai įrankiai, tarpinis serveris ir diagnostika"
     Alternative providers: Vaizdo įrašų ir metaduomenų teikėjai
     Providers: Teikėjai
-    System: Sistema
+    Troubleshooting: Trikčių šalinimas
+    Behavior: Elgsena
+    Controls: Valdikliai
+    Viewing: Peržiūra
+    Feeds: Srautai
   Highlight Changed Settings: Paryškinti nuo numatytųjų pakeistus nustatymus
   Reset Setting to Default: Atkurti numatytąją šio nustatymo reikšmę
   Performance Impact:
@@ -912,10 +916,13 @@ Settings:
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
     Sections:
-      Startup and Tabs: Paleidimas ir kortelės
       Language and Region: Kalba ir regionas
       System: Sistema
       Browsing: Naršymas
+      Startup: Paleidimas
+      System Notifications: Sistemos pranešimai
+      In-App Notifications: Pranešimai programoje
+      Notify About: Apie ką pranešti
     Content Language:
       Content Language: Turinio kalba
       App Language: Programos kalba
@@ -945,7 +952,6 @@ Settings:
       Interface: "Sąsaja"
       Side Bar and Header: "Šoninė juosta ir antraštė"
       Tabs: "Kortelės"
-      Player: "Grotuvas"
       Scrolling: "Slinkimas"
       Notifications: "Pranešimai"
     Only Show Important Notifications: Rodyti tik svarbius pranešimus
@@ -1458,6 +1464,10 @@ Settings:
     Video Quality: Vaizdo kokybė
     Subtitles Enabled: Subtitrai įjungti
     Volume: Garsumas
+    Sections:
+      Playback Per Channel: Atkūrimas pagal kanalą
+      Feeds Per Channel: Srautai pagal kanalą
+      Feeds Per Channel Description: Kiekvienam prenumeruojamam kanalui pasirinkite, kurie jo įkėlimai rodomi jūsų srautuose ir apie kuriuos jums pranešama.
   External Player Settings:
     Ignore Default Arguments: Nepaisyti numatytųjų argumentų
   Download Settings:
@@ -2262,7 +2272,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Išjungti aparatinį spartinimą
   Interface Customizer:
-    Customize Interface: "Tinkinti sąsają"
+    Customize Player: "Tinkinti leistuvą"
     Preview: "Peržiūra"
     Desktop: "Kompiuteris"
     Mobile: "Mobilusis"
@@ -2283,6 +2293,7 @@ Settings:
   Highlight Changed Settings Label: Pakeisti
   Subscription Tabs:
     Title: "Prenumeratų kortelės"
+    Customize: "Tinkinti prenumeratų korteles"
     Hint: "Pakeiskite kortelių tvarką Prenumeratų puslapyje. Paslėptos kortelės išlaiko savo vietą, kai vėl jas parodysite."
     Hidden: "(paslėpta)"
   Profile Setting: "Naudoja tik {profile}. Pasirinkite, kad būtų naudojama bendra reikšmė."
@@ -2304,7 +2315,6 @@ Settings:
   Advanced Options: "Išplėstinės parinktys"
   Related Settings: "Susiję nustatymai"
   Turn Off Elsewhere: "Kad tai pakeistumėte, išjunkite „{setting}“ skiltyje {location}."
-  Turn On Elsewhere: "Kad tai pakeistumėte, įjunkite „{setting}“ skiltyje {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamos, rėmėjai, praleisti rėmėjus, įžangos, pabaigos, savireklama"
@@ -2366,6 +2376,7 @@ Settings:
       Enable Sync: "kiti įrenginiai, telefonas, kompiuteris"
     Data Settings:
       Export backup: "perkelti į naują įrenginį, išsaugoti duomenis, atsarginė kopija"
+  Turn On Above: Kad tai pakeistumėte, aukščiau įjunkite „{setting}“.
 Tutorial:
   Skip: Praleisti
   Next: Toliau
@@ -3299,7 +3310,7 @@ Description:
   Music: Muzika
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Čia paskelbti jūsų komentarai automatiškai stebimi dėl atsakymų, jei komentarų nustatymuose įjungti pranešimai apie atsakymus."
+    Watch Posted Comments: "Čia paskelbti jūsų komentarai automatiškai stebimi dėl atsakymų, jei pranešimų nustatymuose įjungti pranešimai apie atsakymus."
     Add to YouTube Watch History: "Jūsų paleistus vaizdo įrašus įtraukia į YouTube žiūrėjimo istoriją, kad rekomendacijos iš jų mokytųsi, nebent istorija YouTube pristabdyta."
     YouTube Watch History: "Ar YouTube išsaugo vaizdo įrašus, kuriuos žiūrite su šiuo kanalu, visuose įrenginiuose. Tai išjungus, žiūrėjimo istorija YouTube pristabdoma."
     Rate Videos: "Rodo vaizdo įrašuose ir įrašuose mygtukus „Patinka“ ir „Nepatinka“. Kad būtų parodytas jūsų įvertinimas, kiekvienas atidarytas vaizdo įrašas patikrinamas „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, kokius vaizdo įrašus atidarote, net jei jie nepridedami prie žiūrėjimo istorijos. Įrašų įvertinimai netikrinami, todėl rodomi tik čia suteikti įvertinimai."

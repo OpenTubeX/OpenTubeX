@@ -576,13 +576,13 @@ Settings:
     Profile Selector Touch Hint: Du kan også trykke længe på profilikonet for at skifte profil
     Profile Selector Remote Hint: Du kan også trykke og holde på profilikonet for at skifte profil
   Categories:
-    General Description: Sprog, opstart, faner og oversættelse
+    General Description: Opstart, faner, notifikationer og sprog
     Appearance: Udseende
     Appearance Description: Tema, layout, navigation og videolister
     Content appearance: Videolister og miniaturebilleder
     Layout: Layout
-    Playback Description: "Kvalitet, buffering, afspillerkontroller, undertekster og indstillinger pr. kanal"
-    Subscriptions Description: Opdatering af feeds, notifikationer om nye videoer og RSS-feeds
+    Playback Description: "Kvalitet, buffering, betjening, bevægelser, visningstilstande og undertekster"
+    Subscriptions Description: Opdatering af feeds, andre platforme, RSS-feeds og indstillinger pr. kanal
     Downloads Description: Downloadmappe, skabeloner, automatiske downloads og miniaturebilleder
     Focus: Fokus
     Focus Description: Skjult indhold, visningsgrænser, påmindelser og forældrekontrol
@@ -597,7 +597,11 @@ Settings:
     Advanced Description: "Backends, eksterne værktøjer, proxy og diagnosticering"
     Alternative providers: Udbydere af video og metadata
     Providers: Udbydere
-    System: System
+    Troubleshooting: Fejlfinding
+    Behavior: Adfærd
+    Controls: Betjening
+    Viewing: Visning
+    Feeds: Feeds
   Highlight Changed Settings: Fremhæv indstillinger, der afviger fra standarden
   Reset Setting to Default: Nulstil denne indstilling til standardværdien
   Performance Impact:
@@ -802,10 +806,13 @@ Settings:
     Ignore System Haptics Setting: Ignorer systemets indstilling for haptisk feedback
     Share Menu Playlist: Playliste til delte videoer
     Sections:
-      Startup and Tabs: Opstart og faner
       Language and Region: Sprog og område
       System: System
       Browsing: Browsing
+      Startup: Opstart
+      System Notifications: Systemnotifikationer
+      In-App Notifications: Notifikationer i appen
+      Notify About: Hvad der skal give notifikationer
     Content Language:
       Content Language: Indholdssprog
       App Language: Appsprog
@@ -835,7 +842,6 @@ Settings:
       Interface: "Brugerflade"
       Side Bar and Header: "Sidebjælke og header"
       Tabs: "Faner"
-      Player: "Afspiller"
       Scrolling: "Rulning"
       Notifications: "Notifikationer"
     Only Show Important Notifications: Vis kun vigtige notifikationer
@@ -1282,6 +1288,10 @@ Settings:
     Video Quality: Videokvalitet
     Subtitles Enabled: Undertekster slået til
     Volume: Lydstyrke
+    Sections:
+      Playback Per Channel: Afspilning pr. kanal
+      Feeds Per Channel: Feeds pr. kanal
+      Feeds Per Channel Description: Vælg for hver kanal, du abonnerer på, hvilke af dens uploads der vises i dine feeds, og hvilke du får besked om.
   Download Settings:
     Download Settings: Downloads
     Enable Downloads: Slå downloads til
@@ -2039,7 +2049,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Deaktiver hardwareacceleration
   Interface Customizer:
-    Customize Interface: "Tilpas brugerflade"
+    Customize Player: "Tilpas afspilleren"
     Preview: "Forhåndsvisning"
     Desktop: "Computer"
     Mobile: "Mobil"
@@ -2060,6 +2070,7 @@ Settings:
   Highlight Changed Settings Label: Ændrede
   Subscription Tabs:
     Title: "Abonnementsfaner"
+    Customize: "Tilpas abonnementsfaner"
     Hint: "Skift rækkefølgen af fanerne på siden Abonnementer. Skjulte faner beholder deres plads, til du viser dem igen."
     Hidden: "(skjult)"
   Profile Setting: "Bruges kun af {profile}. Vælg for at bruge den delte værdi i stedet."
@@ -2081,7 +2092,6 @@ Settings:
   Advanced Options: "Avancerede indstillinger"
   Related Settings: "Relaterede indstillinger"
   Turn Off Elsewhere: "Slå »{setting}« fra under {location} for at ændre dette."
-  Turn On Elsewhere: "Slå »{setting}« til under {location} for at ændre dette."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamer, sponsorer, spring sponsorer over, intro, outro, selvpromovering"
@@ -2143,6 +2153,7 @@ Settings:
       Enable Sync: "andre enheder, telefon, mobil, computer"
     Data Settings:
       Export backup: "flyt til ny enhed, gem data, sikkerhedskopi, backup"
+  Turn On Above: Slå »{setting}« til ovenfor for at ændre dette.
 Tutorial:
   Skip: Spring over
   Next: Næste
@@ -2965,7 +2976,7 @@ Description:
   Music: Musik
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentarer, du skriver her, overvåges automatisk for svar, så længe svarnotifikationer er slået til i kommentarindstillingerne."
+    Watch Posted Comments: "Kommentarer, du skriver her, overvåges automatisk for svar, så længe svarnotifikationer er slået til i notifikationsindstillingerne."
     Sync Subscriptions: "Holder “Alle kanaler” og dine YouTube-abonnementer synkroniseret i begge retninger. Afmelder du et abonnement på YouTube, fjernes kanalen fra alle profiler."
     Sync Playlists: "Dine YouTube-playlister, “Se senere” og “Videoer, jeg synes godt om” vises i “Dine playlister”, og ændringer, du foretager i dem her, foretages også på YouTube. De synkroniseres ikke til dine andre enheder og medtages ikke, når du eksporterer alle playlister eller sikkerhedskopierer dine data. Når du slår dette fra eller logger ud, kan du beholde dem på denne enhed som almindelige playlister. De forbliver på YouTube uanset hvad."
     Add to YouTube Watch History: "Føjer de videoer, du afspiller, til din YouTube-visningshistorik, så anbefalingerne lærer af dem, medmindre den er sat på pause på YouTube."

@@ -284,7 +284,7 @@ test.describe('settings', () => {
   })
 
   test('disables automatic PiP on tab change while videos keep playing in the mini player', async ({ page }) => {
-    const playback = await goToSettingsSection(page, 'player')
+    const playback = await goToSettingsSection(page, 'player-viewing')
     const keepPlaying = playback.getByRole('checkbox', { name: /^Keep playing after leaving a video/ })
     const triggers = playback.getByRole('combobox', { name: 'Automatically enter Picture-in-Picture' })
     const onTabChange = page.getByRole('option', { name: 'When switching tabs', exact: true })

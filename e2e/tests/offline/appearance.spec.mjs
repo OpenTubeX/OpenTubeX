@@ -989,9 +989,12 @@ test.describe('font size', { tag: '@scale' }, () => {
     await expect(sectionTitle).toHaveCSS('font-size', '22px')
     const spacing = await page.locator('.sectionBody > :not(h3, h4, p)').first().evaluate(element => getComputedStyle(element).padding)
 
+    // The Theme tab hides its section's title, so the Layout tab shows the scaled one.
+    await goToSettingsSection(page, 'theme')
     await page.getByRole('slider', { name: /Font size/ }).fill('150')
     await expect(page.locator('body')).toHaveCSS('--font-scale', '1.5')
     await expect(page.locator('body')).toHaveCSS('font-size', '24px')
+    await goToSettingsSection(page, 'layout')
     await expect(sectionTitle).toHaveCSS('font-size', '33px')
     await expect(navLabel).toHaveCSS('font-size', '18px')
     await expect(navIcon).toHaveCSS('font-size', '24px')

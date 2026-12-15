@@ -13,21 +13,17 @@ export const RELATED_SETTINGS = {
     { key: 'Settings.Theme Settings.Visible Search Suggestions' }
   ],
   notifications: [
-    { key: 'Settings.Theme Settings.Only Show Important Notifications' },
-    { key: 'Settings.Subscription Settings.Notify About New Uploads' },
+    { key: 'Settings.Subscription Settings.Track Removed Videos' },
     { key: 'Settings.Distraction Free Settings.Digital Wellbeing.Silence Upload Notifications at Bedtime' }
   ],
-  appNotifications: [
-    { key: 'Settings.General Settings.Notifications.Notifications', settingKey: 'notificationMode' }
-  ],
   subscriptionFeed: [
-    { key: 'Settings.General Settings.Notifications.Notifications', settingKey: 'notificationMode' },
+    { key: 'Settings.Subscription Settings.Notify About New Uploads' },
     { key: 'Settings.Privacy Settings.Cache Video Metadata', settingKey: 'enableVideoMetadataCache' },
+    { key: 'Channel.Subscription settings' },
     { key: 'Settings.Channel Settings.Enable Channel Playback Settings' },
     { key: 'Settings.Download Settings.Automatic Downloads' }
   ],
-  channelPlayback: [
-    { key: 'Channel.Subscription settings' },
+  channels: [
     { key: 'Settings.Download Settings.Automatic Downloads' }
   ],
   translation: [
@@ -35,22 +31,9 @@ export const RELATED_SETTINGS = {
     { key: 'Settings.Player Settings.Caption Appearance.Auto-select Translated Captions' },
     { key: 'Settings.Player Settings.Voice-over Translation.Enable' }
   ],
-  playerAppearance: [
-    { key: 'Settings.Player Settings.Sections.Player Controls' },
-    { key: 'Settings.Control Bar.Title' }
-  ],
-  playerControls: [
-    { key: 'Settings.Control Bar.Title' },
-    { key: 'Settings.Theme Settings.Use Grid Player Menu' }
-  ],
-  tabBehavior: [
-    { key: 'Settings.Theme Settings.Tab Layout.Tab Layout' },
-    { key: 'Settings.Tab Unloading.Automatically unload tabs' }
-  ],
-  tabAppearance: [
+  tabs: [
     { key: 'Settings.General Settings.Startup Behavior.Startup Behavior' },
-    { key: 'Settings.General Settings.New Tab Position.New Tab Position' },
-    { key: 'Settings.Tab Unloading.Automatically unload tabs' }
+    { key: 'Settings.General Settings.Remember Tab Navigation History' }
   ],
   videoListDisplay: [
     { key: 'Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation' },

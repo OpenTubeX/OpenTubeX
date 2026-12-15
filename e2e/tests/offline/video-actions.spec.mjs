@@ -106,8 +106,8 @@ test('marks progress fully seen from the menu and the configurable thumbnail act
   await page.getByRole('menuitem', { name: 'Mark As Fully Watched', exact: true }).click()
   await expect.poll(persistedProgress).toEqual({ watchProgress: 60, isWatched: true })
 
-  const generalSection = await goToSettingsSection(page, 'general')
-  await generalSection.getByRole('combobox', { name: 'Extra button on thumbnails' }).click()
+  const videoListsSection = await goToSettingsSection(page, 'content-appearance')
+  await videoListsSection.getByRole('combobox', { name: 'Extra button on thumbnails' }).click()
   await page.getByRole('option', { name: 'Mark As Fully Watched', exact: true }).click()
   await page.locator('.settingsCloseButton').click()
 
@@ -596,9 +596,8 @@ test.describe('video downloads', () => {
     await expect(toggle).not.toBeChecked()
     await expect(downloadSection.getByLabel('Download folder')).toHaveCount(0)
 
-    await page.locator('.settingsMenu [data-section="general"]').click()
-    const generalSection = page.locator('.settingsContent > [data-section="general"]')
-    await expect(generalSection.getByRole('combobox', { name: 'Extra button on thumbnails' })).toHaveText('None')
+    const videoListsSection = await goToSettingsSection(page, 'content-appearance')
+    await expect(videoListsSection.getByRole('combobox', { name: 'Extra button on thumbnails' })).toHaveText('None')
     await page.locator('.settingsCloseButton').click()
 
     await expect(page.locator('.topNav .downloadsButton')).toHaveCount(0)

@@ -1,17 +1,10 @@
 <template>
   <FtSettingsSection
-    v-if="tab === 'browsing'"
-    :title="t('Settings.General Settings.Sections.Startup and Tabs')"
-    :icon="['fas', 'clone']"
+    v-if="tab === 'behavior'"
+    :title="t('Settings.General Settings.Sections.Startup')"
+    :icon="['fas', 'power-off']"
   >
     <div class="settingsRows">
-      <FtSettingSwitchRow
-        v-if="IS_CAPACITOR"
-        setting="enableMobileTabs"
-        :description="t('Tooltips.General Settings.Enable Tabs')"
-        :title="t('Settings.General Settings.Enable Tabs')"
-        :icon="['fas', 'horizontal-tabs']"
-      />
       <FtSettingsRow
         :title="t('Settings.General Settings.Default Landing Page')"
         :icon="['fas', 'location-dot']"
@@ -27,76 +20,159 @@
           @change="landingPage = $event"
         />
       </FtSettingsRow>
-      <template v-if="USING_ELECTRON || IS_CAPACITOR">
+      <FtSettingsRow
+        v-if="USING_ELECTRON || IS_CAPACITOR"
+        :tooltip="t('Tooltips.General Settings.Startup Behavior')"
+        :title="t('Settings.General Settings.Startup Behavior.Startup Behavior')"
+        :icon="['fas', 'power-off']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Startup Behavior.Startup Behavior')"
+          :value="startupBehavior"
+          setting-key="startupBehavior"
+          :select-names="startupBehaviorNames"
+          :select-values="STARTUP_BEHAVIOR_VALUES"
+          @change="startupBehavior = $event"
+        />
+      </FtSettingsRow>
+    </div>
+  </FtSettingsSection>
+  <FtSettingsSection
+    v-if="tab === 'behavior'"
+    :title="t('Settings.General Settings.Sections.Browsing')"
+    :icon="['fas', 'list']"
+  >
+    <div class="settingsRows">
+      <FtSettingSwitchRow
+        setting="generalAutoLoadMorePaginatedItemsEnabled"
+        :description="t('Settings.General Settings.Auto Load Next Page.Lists Tooltip')"
+        :title="t('Settings.General Settings.Auto Load Next Page.Label')"
+        :icon="['fas', 'arrow-down']"
+      />
+      <FtSettingSwitchRow
+        setting="autoLoadComments"
+        :description="t('Settings.General Settings.Auto Load Comments.Tooltip')"
+        :title="t('Settings.General Settings.Auto Load Comments.Label')"
+        :icon="['fas', 'comment']"
+      />
+      <FtSettingSwitchRow
+        setting="openProfileListFirst"
+        :title="t('Settings.General Settings.Open Profile List First.Label')"
+        :description="profileMenuDescription(store, t, { compact: true })"
+        :icon="['fas', 'circle-user']"
+      />
+      <!-- Other platforms play through yt-dlp. With none, only YouTube is used. -->
+      <FtSettingsRow
+        v-if="supportsYtDlp"
+        :tooltip="t('Tooltips.General Settings.Platforms You Use')"
+        :title="t('Settings.General Settings.Platforms You Use')"
+        :icon="['fas', 'globe']"
+      >
+        <FtSelect
+          hide-label
+          multiple
+          :placeholder="t('Settings.General Settings.Platforms You Use')"
+          :empty-label="t('Global.None')"
+          :value="usedPlatforms"
+          setting-key="disabledPlatforms"
+          :select-names="PLATFORM_NAMES"
+          :select-values="PLATFORM_IDS"
+          :option-icons="PLATFORM_ICON_LIST"
+          @change="setEnabledPlatforms"
+        />
+      </FtSettingsRow>
+    </div>
+    <FtFlexBox class="confirmations">
+      <FtCheckboxList
+        v-model="enabledConfirmations"
+        class="checkboxColumns"
+        :title="t('Settings.General Settings.Confirm Before')"
+        :labels="confirmationLabels"
+        :values="confirmationValues"
+        :sync-setting-keys="confirmationSettingKeys"
+        :is-changed="confirmationsChanged"
+        @reset="resetConfirmations"
+      />
+    </FtFlexBox>
+  </FtSettingsSection>
+  <FtSettingsSection
+    v-if="tab === 'behavior' && (USING_ELECTRON || IS_CAPACITOR || !IS_SELF_HOSTED)"
+    :title="t('Settings.General Settings.Sections.System')"
+    :icon="['fas', 'display']"
+  >
+    <div class="settingsRows">
+      <FtSettingsRow
+        v-if="USING_ELECTRON"
+        :title="t('Settings.General Settings.System Tray.System Tray')"
+        :description="closedAppRefresh ? t('Settings.General Settings.Tray required for background refresh') : ''"
+        :icon="['fas', 'display']"
+      >
+        <FtSelect
+          hide-label
+          multiple
+          :placeholder="t('Settings.General Settings.System Tray.System Tray')"
+          :empty-label="t('Global.Off')"
+          :value="systemTray"
+          setting-key="useTrayIcon"
+          :sync-setting-keys="TRAY_SETTING_KEYS"
+          :is-changed="systemTrayChanged"
+          :select-names="systemTrayOptions.map(({ name }) => name)"
+          :select-values="systemTrayOptions.map(({ value }) => value)"
+          :disabled-values="closedAppRefresh ? ['icon'] : []"
+          @change="updateSystemTray"
+          @reset="resetSystemTray"
+        />
+      </FtSettingsRow>
+      <FtSettingSwitchRow
+        v-if="USING_ELECTRON && IS_WINDOWS"
+        setting="showTaskbarMediaButtons"
+        :title="t('Settings.General Settings.Taskbar Media Buttons')"
+        :icon="['fas', 'circle-play']"
+      />
+      <!-- Self-hosted servers are updated by their admin -->
+      <FtSettingSwitchRow
+        v-if="!IS_SELF_HOSTED"
+        setting="checkForUpdates"
+        :title="t('Settings.General Settings.Check for Updates')"
+        :icon="['fas', 'arrows-rotate']"
+      />
+      <template v-if="IS_CAPACITOR">
+        <FtSettingSwitchRow
+          setting="hapticFeedback"
+          :title="t('Settings.General Settings.Haptic Feedback')"
+          :icon="['fas', 'smartphone']"
+        />
+        <FtSettingSwitchRow
+          v-if="!IS_IOS && store.getters.getHapticFeedback"
+          setting="hapticFeedbackIgnoresSystemSetting"
+          :description="t('Tooltips.General Settings.Ignore System Haptics Setting')"
+          :title="t('Settings.General Settings.Ignore System Haptics Setting')"
+          :icon="['fas', 'smartphone']"
+        />
+        <FtSettingSwitchRow
+          v-if="!IS_IOS"
+          setting="enablePullToRefresh"
+          :title="t('Settings.General Settings.Swipe to refresh')"
+          :icon="['fas', 'arrows-rotate']"
+        />
         <FtSettingsRow
-          :tooltip="t('Tooltips.General Settings.Startup Behavior')"
-          :title="t('Settings.General Settings.Startup Behavior.Startup Behavior')"
-          :icon="['fas', 'power-off']"
+          :description="t('Tooltips.General Settings.Share Menu Playlist')"
+          :title="t('Settings.General Settings.Share Menu Playlist')"
+          :icon="['fas', 'share-nodes']"
         >
           <FtSelect
             hide-label
-            :placeholder="t('Settings.General Settings.Startup Behavior.Startup Behavior')"
-            :value="startupBehavior"
-            setting-key="startupBehavior"
-            :select-names="startupBehaviorNames"
-            :select-values="STARTUP_BEHAVIOR_VALUES"
-            @change="startupBehavior = $event"
+            :placeholder="t('Settings.General Settings.Share Menu Playlist')"
+            :value="sharePlaylistId"
+            setting-key="sharePlaylistId"
+            :select-names="sharePlaylists.map(playlist => playlist.playlistName)"
+            :select-values="sharePlaylists.map(playlist => playlist._id)"
+            @change="store.dispatch('updateSharePlaylistId', $event)"
           />
         </FtSettingsRow>
-        <FtSettingsRow
-          v-if="store.getters.getTabsEnabled"
-          :title="t('Settings.General Settings.New Tab Position.New Tab Position')"
-          :icon="['fas', 'plus']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.New Tab Position.New Tab Position')"
-            :value="newTabPosition"
-            setting-key="newTabPosition"
-            :select-names="newTabPositionNames"
-            :select-values="NEW_TAB_POSITION_VALUES"
-            @change="newTabPosition = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
-          v-if="store.getters.getTabsEnabled"
-          :title="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
-          :icon="['fas', 'xmark']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
-            :value="tabCloseFocus"
-            setting-key="tabCloseFocus"
-            :select-names="tabCloseFocusNames"
-            :select-values="TAB_CLOSE_FOCUS_VALUES"
-            @change="tabCloseFocus = $event"
-          />
-        </FtSettingsRow>
-      </template>
-      <template v-if="USING_ELECTRON">
-        <FtSettingSwitchRow
-          v-if="store.getters.getTabsEnabled"
-          setting="switchToNewTabs"
-          :description="t('Tooltips.General Settings.Switch to New Tabs', { modifier: getLocalizedShortcut('ctrl') })"
-          :title="t('Settings.General Settings.Switch to New Tabs')"
-          :icon="['fas', 'arrow-up-right-from-square']"
-        />
-        <FtSettingSwitchRow
-          setting="openDeepLinksInNewWindow"
-          :description="t('Tooltips.General Settings.Open Deep Links In New Window')"
-          :title="t('Settings.General Settings.Open Deep Links In New Window')"
-          :icon="['fas', 'up-right-from-square']"
-        />
-        <FtSettingSwitchRow
-          setting="closeWindowWithLastTab"
-          :description="t('Tooltips.General Settings.Close Window With Last Tab')"
-          :title="t('Settings.General Settings.Close Window With Last Tab')"
-          :icon="['fas', 'rectangle-xmark']"
-        />
       </template>
     </div>
-    <FtRelatedSettings topic="tabBehavior" />
   </FtSettingsSection>
   <FtSettingsSection
     v-if="tab === 'language'"
@@ -220,189 +296,6 @@
       </FtSettingsRow>
     </div>
   </FtSettingsSection>
-  <FtSettingsSection
-    v-if="tab === 'system' && (USING_ELECTRON || IS_CAPACITOR || !IS_SELF_HOSTED)"
-    :title="t('Settings.General Settings.Sections.System')"
-    :icon="['fas', 'display']"
-  >
-    <div class="settingsRows">
-      <FtSettingsRow
-        v-if="USING_ELECTRON || IS_CAPACITOR"
-        :tooltip="t('Tooltips.General Settings.Notifications')"
-        :title="t('Settings.General Settings.Notifications.Notifications')"
-        :icon="['fas', 'bell']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Notifications.Notifications')"
-          :value="store.getters.getNotificationMode"
-          setting-key="notificationMode"
-          :select-names="notificationModeNames"
-          :select-values="NOTIFICATION_MODE_VALUES"
-          @change="store.dispatch('updateNotificationMode', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        v-if="USING_ELECTRON"
-        :title="t('Settings.General Settings.System Tray.System Tray')"
-        :description="closedAppRefresh ? t('Settings.General Settings.Tray required for background refresh') : ''"
-        :icon="['fas', 'display']"
-      >
-        <FtSelect
-          hide-label
-          multiple
-          :placeholder="t('Settings.General Settings.System Tray.System Tray')"
-          :empty-label="t('Global.Off')"
-          :value="systemTray"
-          setting-key="useTrayIcon"
-          :sync-setting-keys="TRAY_SETTING_KEYS"
-          :is-changed="systemTrayChanged"
-          :select-names="systemTrayOptions.map(({ name }) => name)"
-          :select-values="systemTrayOptions.map(({ value }) => value)"
-          :disabled-values="closedAppRefresh ? ['icon'] : []"
-          @change="updateSystemTray"
-          @reset="resetSystemTray"
-        />
-      </FtSettingsRow>
-      <FtSettingSwitchRow
-        v-if="USING_ELECTRON && IS_WINDOWS"
-        setting="showTaskbarMediaButtons"
-        :title="t('Settings.General Settings.Taskbar Media Buttons')"
-        :icon="['fas', 'circle-play']"
-      />
-      <!-- Self-hosted servers are updated by their admin -->
-      <FtSettingSwitchRow
-        v-if="!IS_SELF_HOSTED"
-        setting="checkForUpdates"
-        :title="t('Settings.General Settings.Check for Updates')"
-        :icon="['fas', 'arrows-rotate']"
-      />
-      <template v-if="IS_CAPACITOR">
-        <FtSettingSwitchRow
-          setting="hapticFeedback"
-          :title="t('Settings.General Settings.Haptic Feedback')"
-          :icon="['fas', 'smartphone']"
-        />
-        <FtSettingSwitchRow
-          v-if="!IS_IOS && store.getters.getHapticFeedback"
-          setting="hapticFeedbackIgnoresSystemSetting"
-          :description="t('Tooltips.General Settings.Ignore System Haptics Setting')"
-          :title="t('Settings.General Settings.Ignore System Haptics Setting')"
-          :icon="['fas', 'smartphone']"
-        />
-        <FtSettingSwitchRow
-          v-if="!IS_IOS"
-          setting="enablePullToRefresh"
-          :title="t('Settings.General Settings.Swipe to refresh')"
-          :icon="['fas', 'arrows-rotate']"
-        />
-        <FtSettingsRow
-          :description="t('Tooltips.General Settings.Share Menu Playlist')"
-          :title="t('Settings.General Settings.Share Menu Playlist')"
-          :icon="['fas', 'share-nodes']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Share Menu Playlist')"
-            :value="sharePlaylistId"
-            setting-key="sharePlaylistId"
-            :select-names="sharePlaylists.map(playlist => playlist.playlistName)"
-            :select-values="sharePlaylists.map(playlist => playlist._id)"
-            @change="store.dispatch('updateSharePlaylistId', $event)"
-          />
-        </FtSettingsRow>
-      </template>
-    </div>
-    <FtRelatedSettings topic="notifications" />
-  </FtSettingsSection>
-  <FtSettingsSection
-    v-if="tab === 'browsing'"
-    :title="t('Settings.General Settings.Sections.Browsing')"
-    :icon="['fas', 'list']"
-  >
-    <div class="settingsRows">
-      <FtSettingSwitchRow
-        setting="generalAutoLoadMorePaginatedItemsEnabled"
-        :description="t('Settings.General Settings.Auto Load Next Page.Lists Tooltip')"
-        :title="t('Settings.General Settings.Auto Load Next Page.Label')"
-        :icon="['fas', 'arrow-down']"
-      />
-      <FtSettingSwitchRow
-        setting="openProfileListFirst"
-        :title="t('Settings.General Settings.Open Profile List First.Label')"
-        :description="profileMenuDescription(store, t, { compact: true })"
-        :icon="['fas', 'circle-user']"
-      />
-      <FtSettingsRow
-        v-if="!IS_CAPACITOR && !phoneLayout"
-        :title="t('Settings.General Settings.Extra Thumbnail Action Button.Extra Thumbnail Action Button')"
-        :icon="['fas', 'ellipsis-vertical']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Extra Thumbnail Action Button.Extra Thumbnail Action Button')"
-          :value="effectiveExtraThumbnailAction"
-          setting-key="extraThumbnailAction"
-          :select-names="extraThumbnailActionNames"
-          :select-values="extraThumbnailActionValues"
-          :option-icons="extraThumbnailActionIcons"
-          @change="extraThumbnailAction = $event"
-        />
-      </FtSettingsRow>
-      <template v-else>
-        <FtSettingsRow
-          v-for="side in thumbnailSwipeSides"
-          :key="side.settingKey"
-          :description="t('Settings.General Settings.Thumbnail Swipe Gestures.Description')"
-          :title="side.label"
-          :icon="getThumbnailSwipeIcon(store.getters[side.getter])"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="side.label"
-            :value="getThumbnailSwipeValue(store.getters[side.getter])"
-            :setting-key="side.settingKey"
-            :select-names="thumbnailSwipeActionNames"
-            :select-values="thumbnailSwipeActionValues"
-            :option-icons="thumbnailSwipeActionIcons"
-            @change="store.dispatch(side.updater, $event)"
-          />
-        </FtSettingsRow>
-      </template>
-      <!-- Other platforms play through yt-dlp. With none, only YouTube is used. -->
-      <FtSettingsRow
-        v-if="supportsYtDlp"
-        :tooltip="t('Tooltips.General Settings.Platforms You Use')"
-        :title="t('Settings.General Settings.Platforms You Use')"
-        :icon="['fas', 'globe']"
-      >
-        <FtSelect
-          hide-label
-          multiple
-          :placeholder="t('Settings.General Settings.Platforms You Use')"
-          :empty-label="t('Global.None')"
-          :value="usedPlatforms"
-          setting-key="disabledPlatforms"
-          :select-names="PLATFORM_NAMES"
-          :select-values="PLATFORM_IDS"
-          :option-icons="PLATFORM_ICON_LIST"
-          @change="setEnabledPlatforms"
-        />
-      </FtSettingsRow>
-    </div>
-    <FtFlexBox class="confirmations">
-      <FtCheckboxList
-        v-model="enabledConfirmations"
-        class="checkboxColumns"
-        :title="t('Settings.General Settings.Confirm Before')"
-        :labels="confirmationLabels"
-        :values="confirmationValues"
-        :sync-setting-keys="confirmationSettingKeys"
-        :is-changed="confirmationsChanged"
-        @reset="resetConfirmations"
-      />
-    </FtFlexBox>
-  </FtSettingsSection>
 </template>
 
 <script setup>
@@ -410,7 +303,6 @@ import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
@@ -427,11 +319,9 @@ import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGE
 
 import allLocales from '../../../../../static/locales/activeLocales.json'
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
-import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
 import { enabledPlatforms, setEnabledPlatforms } from '../../../helpers/enabledPlatforms'
-import { getLocalizedShortcut } from '../../../helpers/utils'
 import { PLATFORM_ICONS, PLATFORM_METADATA } from '../../../../platforms/routes'
 import {
   DATE_FORMAT_OPTIONS,
@@ -447,14 +337,13 @@ const IS_SELF_HOSTED = !!process.env.IS_SELF_HOSTED
 const IS_IOS = !!process.env.IS_IOS
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_WINDOWS = process.platform === 'win32'
-const phoneLayout = usePhoneLayout()
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
 defineProps({
   tab: {
     type: String,
-    default: 'browsing',
-    validator: value => ['browsing', 'language', 'system'].includes(value)
+    default: 'behavior',
+    validator: value => ['behavior', 'language'].includes(value)
   }
 })
 
@@ -603,38 +492,6 @@ const { landingPageNames: defaultPageNames, landingPageValues: defaultPageValues
 
 const landingPage = useSetting('landingPage')
 
-const thumbnailSwipeSides = computed(() => [{
-  label: t('Settings.General Settings.Thumbnail Swipe Gestures.Left'),
-  settingKey: 'thumbnailLeftSwipeAction',
-  getter: 'getThumbnailLeftSwipeAction',
-  updater: 'updateThumbnailLeftSwipeAction'
-}, {
-  label: t('Settings.General Settings.Thumbnail Swipe Gestures.Right'),
-  settingKey: 'thumbnailRightSwipeAction',
-  getter: 'getThumbnailRightSwipeAction',
-  updater: 'updateThumbnailRightSwipeAction'
-}])
-
-const NEW_TAB_POSITION_VALUES = ['end', 'afterCurrent', 'afterCurrentInOrder']
-
-const newTabPositionNames = computed(() => [
-  t('Settings.General Settings.New Tab Position.At the end'),
-  t('Settings.General Settings.New Tab Position.After current tab'),
-  t('Settings.General Settings.New Tab Position.After current tab in opened order')
-])
-
-const newTabPosition = useSetting('newTabPosition')
-
-const TAB_CLOSE_FOCUS_VALUES = ['lastActiveTab', 'nextTab', 'previousTab']
-
-const tabCloseFocusNames = computed(() => [
-  t('Settings.General Settings.Tab Close Focus.Last active tab'),
-  t('Settings.General Settings.Tab Close Focus.Next tab in tab order'),
-  t('Settings.General Settings.Tab Close Focus.Previous tab in tab order')
-])
-
-const tabCloseFocus = useSetting('tabCloseFocus')
-
 const STARTUP_BEHAVIOR_VALUES = ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'loadLandingPage', 'emptySession']
 
 const startupBehaviorNames = computed(() => [
@@ -646,67 +503,6 @@ const startupBehaviorNames = computed(() => [
 ])
 
 const startupBehavior = useSetting('startupBehavior')
-
-const enableDownloads = computed(() => store.getters.getEnableDownloads)
-
-const extraThumbnailAction = useSetting('extraThumbnailAction')
-
-const effectiveExtraThumbnailAction = computed(() => (
-  extraThumbnailActionValues.value.includes(extraThumbnailAction.value)
-    ? extraThumbnailAction.value
-    : ''
-))
-
-const extraThumbnailActions = computed(() => [
-  ['', t('Settings.General Settings.Extra Thumbnail Action Button.None'), ['fas', 'xmark']],
-  ['history', t('Settings.General Settings.Extra Thumbnail Action Button.Mark as Watched'), ['fas', 'eye']],
-  ['markAsFullySeen', t('Video.Mark As Fully Watched'), ['fas', 'flag-checkered']],
-  ['markAsSeen', t('Subscriptions.Mark As Seen'), ['fas', 'check']],
-  ['playNext', t('Video.Play Next'), ['fas', 'play-next']],
-  ['addToQueue', t('Video.Add to Queue'), ['fas', 'add-to-queue']],
-  ...(USING_ELECTRON && store.getters.getTabsEnabled ? [['openBackgroundTab', t('Context Menu.Open in a Background Tab'), ['fas', 'clone']]] : []),
-  ['copyYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Copy YouTube Link'), ['fas', 'link']],
-  ['openYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Open in YouTube'), ['fab', 'youtube']],
-  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download'), ['fas', 'download']]] : []),
-])
-
-const extraThumbnailActionValues = computed(() => extraThumbnailActions.value.map(([value]) => value))
-const extraThumbnailActionNames = computed(() => extraThumbnailActions.value.map(([, name]) => name))
-const extraThumbnailActionIcons = computed(() => extraThumbnailActions.value.map(([, , icon]) => icon))
-
-const thumbnailSwipeActions = computed(() => [
-  ['disabled', t('Settings.Player Settings.Swipe Gestures.Disabled')],
-  ['addToPlaylist', t('User Playlists.Add to Playlist')],
-  ['history', t('Video.Mark As Watched')],
-  ['markAsFullySeen', t('Video.Mark As Fully Watched')],
-  ['quickBookmark', t('Tab Organizer.Icon Labels.Bookmark')],
-  ['addToQueue', t('Video.Add to Queue')],
-  ['playNext', t('Video.Play Next')],
-  ['copyYoutube', t('Video.Copy YouTube Link')],
-  ...(IS_CAPACITOR ? [['share', t('Share.Share Link')]] : []),
-  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download')]] : []),
-])
-function getThumbnailSwipeIcon(action) {
-  return {
-    addToPlaylist: ['fac', 'playlist-add'],
-    history: ['fas', 'eye'],
-    markAsFullySeen: ['fas', 'flag-checkered'],
-    quickBookmark: ['far', 'bookmark'],
-    addToQueue: ['fas', 'add-to-queue'],
-    playNext: ['fas', 'play-next'],
-    copyYoutube: ['fas', 'link'],
-    share: ['fas', 'share-nodes'],
-    download: ['fas', 'download'],
-  }[getThumbnailSwipeValue(action)] ?? ['fas', 'xmark']
-}
-
-const thumbnailSwipeActionValues = computed(() => thumbnailSwipeActions.value.map(([value]) => value))
-const thumbnailSwipeActionNames = computed(() => thumbnailSwipeActions.value.map(([, name]) => name))
-const thumbnailSwipeActionIcons = computed(() => thumbnailSwipeActionValues.value.map(getThumbnailSwipeIcon))
-
-function getThumbnailSwipeValue(action) {
-  return thumbnailSwipeActionValues.value.includes(action) ? action : 'disabled'
-}
 
 const LOCALE_VALUES = ['system', ...allLocales]
 
@@ -744,14 +540,6 @@ const timeFormatNames = computed(() => {
     `24h (${formatTime(example, locale.value, '24-hour', options)})`,
   ]
 })
-
-const NOTIFICATION_MODE_VALUES = ['both', 'system', 'off']
-
-const notificationModeNames = computed(() => [
-  t('Settings.General Settings.Notifications.System and In-App'),
-  t('Settings.General Settings.Notifications.System Only'),
-  t('Settings.General Settings.Notifications.Off')
-])
 
 const contentLanguage = useSetting('contentLanguage')
 

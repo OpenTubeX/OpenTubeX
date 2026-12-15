@@ -31,7 +31,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
 
   test('clamps the bottom offset and updates the scrollbar when screenshot settings shorten', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 850 })
-    await goToSettingsSection(page, 'player')
+    await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
     const update = values => page.evaluate(async values => {
       const store = window.$store
@@ -67,7 +67,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
 
   test('keeps screenshot controls inside the settings viewport on narrow screens', async ({ app, page }, testInfo) => {
     await setWindowSize(app, page, { width: 375, height: 850 })
-    await goToSettingsSection(page, 'player')
+    await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
     const mode = content.locator('.select').filter({ hasText: 'Screenshot mode' }).locator('select')
     for (const value of ['prompt_folder', 'default_folder', 'clipboard', 'prompt_folder']) {

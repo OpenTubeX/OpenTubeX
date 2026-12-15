@@ -538,13 +538,13 @@ Settings:
     Profile Selector Touch Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
     Profile Selector Remote Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
   Categories:
-    General Description: Langue, démarrage, onglets et traduction
+    General Description: Démarrage, onglets, notifications et langue
     Appearance: Apparence
     Appearance Description: Thème, disposition, navigation et listes de vidéos
     Content appearance: Listes de vidéos et miniatures
     Layout: Disposition
-    Playback Description: "Qualité, mise en mémoire tampon, commandes du lecteur, sous-titres et paramètres par chaîne"
-    Subscriptions Description: Actualisation des flux, notifications de nouvelles vidéos et flux RSS
+    Playback Description: "Qualité, mise en mémoire tampon, commandes, gestes, modes d’affichage et sous-titres"
+    Subscriptions Description: Actualisation des flux, autres plateformes, flux RSS et paramètres par chaîne
     Downloads Description: Dossier de téléchargement, modèles, téléchargements automatiques et miniatures
     Focus: Concentration
     Focus Description: Contenu masqué, limites de visionnage, rappels et contrôle parental
@@ -559,7 +559,11 @@ Settings:
     Advanced Description: "Back-ends, outils externes, proxy et diagnostics"
     Alternative providers: Fournisseurs de vidéos et de métadonnées
     Providers: Fournisseurs
-    System: Système
+    Troubleshooting: Dépannage
+    Behavior: Comportement
+    Controls: Commandes
+    Viewing: Affichage
+    Feeds: Flux
   Highlight Changed Settings: Mettre en évidence les paramètres différents des valeurs par défaut
   Reset Setting to Default: Rétablir la valeur par défaut de ce paramètre
   Performance Impact:
@@ -764,10 +768,13 @@ Settings:
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées
     Sections:
-      Startup and Tabs: Démarrage et onglets
       Language and Region: Langue et région
       System: Système
       Browsing: Navigation
+      Startup: Démarrage
+      System Notifications: Notifications système
+      In-App Notifications: Notifications dans l’application
+      Notify About: Sujets des notifications
     Content Language:
       Content Language: Langue du contenu
       App Language: Langue de l’application
@@ -797,7 +804,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Barre latérale et en-tête"
       Tabs: "Onglets"
-      Player: "Lecteur"
       Scrolling: "Défilement"
       Notifications: "Notifications"
     Only Show Important Notifications: Afficher uniquement les notifications importantes
@@ -1231,6 +1237,10 @@ Settings:
     Video Quality: Qualité vidéo
     Subtitles Enabled: Sous-titres activés
     Volume: Volume
+    Sections:
+      Playback Per Channel: Lecture par chaîne
+      Feeds Per Channel: Flux par chaîne
+      Feeds Per Channel Description: Choisissez pour chaque chaîne abonnée quelles mises en ligne apparaissent dans vos flux et lesquelles vous sont notifiées.
   Download Settings:
     Download Settings: Téléchargements
     Enable Downloads: Activer les téléchargements
@@ -1957,7 +1967,7 @@ Settings:
     Unlocking: Déverrouillage…
   No Settings Found: Aucun paramètre trouvé
   Interface Customizer:
-    Customize Interface: "Personnaliser l’interface"
+    Customize Player: "Personnaliser le lecteur"
     Preview: "Aperçu"
     Desktop: "Ordinateur"
     Mobile: "Mobile"
@@ -1978,6 +1988,7 @@ Settings:
   Highlight Changed Settings Label: Modifiés
   Subscription Tabs:
     Title: "Onglets des abonnements"
+    Customize: "Personnaliser les onglets des abonnements"
     Hint: "Modifiez l’ordre des onglets de la page Abonnements. Les onglets masqués conservent leur place pour quand vous les afficherez à nouveau."
     Hidden: "(masqué)"
   Profile Setting: "Utilisé uniquement par {profile}. Sélectionnez pour utiliser plutôt la valeur partagée."
@@ -1999,7 +2010,6 @@ Settings:
   Advanced Options: "Options avancées"
   Related Settings: "Paramètres associés"
   Turn Off Elsewhere: "Désactivez « {setting} » dans {location} pour modifier ce paramètre."
-  Turn On Elsewhere: "Activez « {setting} » dans {location} pour modifier ce paramètre."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "pubs, publicités, sponsors, passer les sponsors, intros, outros, autopromotion"
@@ -2061,6 +2071,7 @@ Settings:
       Enable Sync: "autres appareils, téléphone, portable, ordinateur"
     Data Settings:
       Export backup: "passer à un nouvel appareil, sauvegarde, enregistrer les données"
+  Turn On Above: Activez « {setting} » ci-dessus pour modifier ce paramètre.
 Tutorial:
   Skip: Ignorer
   Next: Suivant
@@ -2847,7 +2858,7 @@ Description:
   Music: Musique
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Les commentaires que vous publiez ici sont suivis automatiquement pour détecter les réponses, tant que les notifications de réponses sont activées dans les paramètres des commentaires."
+    Watch Posted Comments: "Les commentaires que vous publiez ici sont suivis automatiquement pour détecter les réponses, tant que les notifications de réponses sont activées dans les paramètres des notifications."
     Add to YouTube Watch History: "Ajoute les vidéos que vous lisez à votre historique de visionnage YouTube, afin que les recommandations en tiennent compte, sauf s’il est suspendu sur YouTube."
     YouTube Watch History: "Indique si YouTube enregistre les vidéos que vous regardez avec cette chaîne, sur tous les appareils. Désactiver cette option suspend l’historique de visionnage sur YouTube."
     Rate Videos: "Affiche les boutons J’aime et Je n’aime pas sur les vidéos et les posts. Pour afficher votre note, chaque vidéo que vous ouvrez est consultée sur YouTube avec votre compte : YouTube sait donc quelles vidéos vous ouvrez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage. Les notes des posts ne sont pas consultées : seules celles que vous donnez ici s’affichent."

@@ -920,7 +920,7 @@ Settings:
     Automatic unloading help: "Unload the oldest background tabs to free memory. Active and playing tabs stay loaded."
     Memory threshold help: "Percentage of the renderer's memory limit, not total system RAM."
   Interface Customizer:
-    Customize Interface: Customize interface
+    Customize Player: Customize player
     Preview: Preview
     Desktop: Desktop
     Mobile: Mobile
@@ -961,6 +961,7 @@ Settings:
     Mobile Mini Player: "Mobile mini player"
   Subscription Tabs:
     Title: "Subscription tabs"
+    Customize: Customize subscription tabs
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
     Hidden: "(hidden)"
   # On Settings Page
@@ -978,13 +979,13 @@ Settings:
     Profile Selector Touch Hint: You can also tap and hold the profile icon to switch profiles
     Profile Selector Remote Hint: You can also press and hold the profile icon to switch profiles
   Categories:
-    General Description: Language, startup, tabs, and translation
+    General Description: Startup, tabs, notifications, and language
     Appearance: Appearance
     Appearance Description: Theme, layout, navigation, and video lists
     Content appearance: Video lists and thumbnails
     Layout: Layout
-    Playback Description: Quality, buffering, player controls, captions, and per-channel settings
-    Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
+    Playback Description: Quality, buffering, controls, gestures, viewing modes, and captions
+    Subscriptions Description: Feed refresh, other platforms, RSS feeds, and per-channel settings
     Downloads Description: Download folder, templates, automatic downloads, and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
@@ -999,13 +1000,17 @@ Settings:
     Advanced Description: Backends, external tools, proxy, and diagnostics
     Alternative providers: Video and metadata providers
     Providers: Providers
-    System: System
+    Troubleshooting: Troubleshooting
+    Behavior: Behavior
+    Controls: Controls
+    Viewing: Viewing
+    Feeds: Feeds
   Highlight Changed Settings: Highlight settings changed from defaults
   Highlight Changed Settings Label: Changed
   Advanced Options: Advanced options
   Related Settings: Related settings
   Turn Off Elsewhere: 'Turn off "{setting}" in {location} to change this.'
-  Turn On Elsewhere: 'Turn on "{setting}" in {location} to change this.'
+  Turn On Above: 'Turn on "{setting}" above to change this.'
   # Other words people may search for, separated by commas. Use words people
   # in your language would type, rather than translating these word for word.
   Search Keywords:
@@ -1093,10 +1098,13 @@ Settings:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
     Sections:
-      Startup and Tabs: "Startup and tabs"
+      Startup: Startup
       Language and Region: "Language and region"
       System: System
       Browsing: Browsing
+      System Notifications: "System notifications"
+      In-App Notifications: "In-app notifications"
+      Notify About: "What to notify about"
     Stop Watching: "Stop watching"
     No Watched Comments: "No comments are being watched. Watch a comment with the bell button next to it."
     Your Comment: "Your comment"
@@ -1342,7 +1350,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Side bar & header"
       Tabs: "Tabs"
-      Player: "Player"
       Scrolling: "Scrolling"
       Notifications: "Notifications"
     Material Accent Color: "Material accent color"
@@ -1959,6 +1966,10 @@ Settings:
     Video Quality: "Video quality"
     Subtitles Enabled: "Subtitles enabled"
     Volume: Volume
+    Sections:
+      Playback Per Channel: Playback per channel
+      Feeds Per Channel: Feeds per channel
+      Feeds Per Channel Description: Choose for each subscribed channel which of its uploads show in your feeds and which notify you.
   External Player Settings:
     External Player Settings: "External player"
     External Player: "External player"
@@ -4051,7 +4062,7 @@ Description:
 #Tooltips
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the comment settings."
+    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the notification settings."
     Sync Subscriptions: "Keeps All Channels and your YouTube subscriptions in sync, in both directions. Unsubscribing on YouTube removes a channel from every profile."
     Sync Playlists: "Your YouTube playlists, Watch later, and Liked videos appear in Your Playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Adds the videos you play to your YouTube watch history, so recommendations learn from them, unless it's paused on YouTube."

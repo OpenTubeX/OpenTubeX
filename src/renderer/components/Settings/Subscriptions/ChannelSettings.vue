@@ -1,8 +1,7 @@
 <template>
   <FtSettingsSection
-    :title="t('Settings.Channel Settings.Channel Settings')"
-    :icon="['fas', 'users']"
-    hide-title
+    :title="t('Settings.Channel Settings.Sections.Playback Per Channel')"
+    :icon="['fas', 'circle-play']"
   >
     <p class="sectionDescription">
       {{ t('Settings.Channel Settings.Channel Settings Description') }}
@@ -391,7 +390,7 @@
         </template>
       </FtPrompt>
     </FtSettingsSubpage>
-    <FtRelatedSettings topic="channelPlayback" />
+    <FtRelatedSettings topic="channels" />
   </FtSettingsSection>
 </template>
 

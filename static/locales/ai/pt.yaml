@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Também pode manter premido o ícone de perfil para mudar de perfil
     Profile Selector Remote Hint: Também pode manter premido o ícone de perfil para mudar de perfil
   Categories:
-    General Description: Idioma, arranque, separadores e tradução
+    General Description: Arranque, separadores, notificações e idioma
     Appearance: Aspeto
     Appearance Description: Tema, esquema, navegação e listas de vídeos
     Content appearance: Listas de vídeos e miniaturas
     Layout: Disposição
-    Playback Description: "Qualidade, armazenamento em buffer, controlos do leitor, legendas e definições por canal"
-    Subscriptions Description: Atualização dos feeds, notificações de novos vídeos e feeds RSS
+    Playback Description: "Qualidade, armazenamento em buffer, controlos, gestos, modos de visualização e legendas"
+    Subscriptions Description: Atualização dos feeds, outras plataformas, feeds RSS e definições por canal
     Downloads Description: Pasta de transferências, modelos, transferências automáticas e miniaturas
     Focus: Foco
     Focus Description: Conteúdo oculto, limites de visualização, lembretes e controlo parental
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Back-ends, ferramentas externas, proxy e diagnóstico"
     Alternative providers: Fornecedores de vídeo e metadados
     Providers: Fornecedores
-    System: Sistema
+    Troubleshooting: Resolução de problemas
+    Behavior: Comportamento
+    Controls: Controlos
+    Viewing: Visualização
+    Feeds: Feeds
   Highlight Changed Settings: Destacar definições diferentes dos valores predefinidos
   Reset Setting to Default: Repor o valor predefinido desta definição
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Ignorar a definição háptica do sistema
     Share Menu Playlist: Playlist para vídeos partilhados
     Sections:
-      Startup and Tabs: Arranque e separadores
       Language and Region: Idioma e região
       System: Sistema
       Browsing: Navegação
+      Startup: Arranque
+      System Notifications: Notificações do sistema
+      In-App Notifications: Notificações na aplicação
+      Notify About: Sobre o que notificar
     Content Language:
       Content Language: Idioma do conteúdo
       App Language: Idioma da aplicação
@@ -824,7 +831,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Barra lateral e cabeçalho"
       Tabs: "Separadores"
-      Player: "Reprodutor"
       Scrolling: "Deslocamento"
       Notifications: "Notificações"
     Only Show Important Notifications: Mostrar apenas notificações importantes
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Qualidade do vídeo
     Subtitles Enabled: Legendas ativadas
     Volume: Volume
+    Sections:
+      Playback Per Channel: Reprodução por canal
+      Feeds Per Channel: Feeds por canal
+      Feeds Per Channel Description: Escolha para cada canal subscrito quais os carregamentos que aparecem nos seus feeds e quais lhe enviam notificações.
   Download Settings:
     Download Settings: Transferências
     Enable Downloads: Ativar transferências
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: A desbloquear…
   No Settings Found: Nenhuma definição encontrada
   Interface Customizer:
-    Customize Interface: "Personalizar interface"
+    Customize Player: "Personalizar reprodutor"
     Preview: "Pré-visualização"
     Desktop: "Computador"
     Mobile: "Telemóvel"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Alteradas
   Subscription Tabs:
     Title: "Guias de inscrições"
+    Customize: "Personalizar guias de inscrições"
     Hint: "Altere a ordem das guias na página Inscrições. As guias ocultas mantêm o seu lugar para quando as voltar a mostrar."
     Hidden: "(oculta)"
   Profile Setting: "Usado apenas por {profile}. Selecione para usar o valor partilhado."
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "Opções avançadas"
   Related Settings: "Definições relacionadas"
   Turn Off Elsewhere: "Desative «{setting}» em {location} para alterar isto."
-  Turn On Elsewhere: "Ative «{setting}» em {location} para alterar isto."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anúncios, publicidade, patrocinadores, saltar patrocínios, introduções, encerramentos, autopromoção"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "outros dispositivos, telemóvel, computador, sincronizar"
     Data Settings:
       Export backup: "mudar para outro dispositivo, guardar dados, cópia de segurança"
+  Turn On Above: Ative «{setting}» acima para alterar isto.
 Tutorial:
   Skip: Ignorar
   Next: Seguinte
@@ -2877,7 +2888,7 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Os comentários que publica aqui são acompanhados automaticamente para detetar novas respostas, desde que os avisos de respostas estejam ativados nas definições de comentários."
+    Watch Posted Comments: "Os comentários que publica aqui são acompanhados automaticamente para detetar novas respostas, desde que os avisos de respostas estejam ativados nas definições de notificações."
     Sync Subscriptions: "Mantém sincronizados, nos dois sentidos, Todos os canais e as suas subscrições do YouTube. Cancelar a subscrição no YouTube remove o canal de todos os perfis."
     Sync Playlists: "As suas playlists do YouTube, Ver mais tarde e Vídeos de que gostei aparecem em Suas playlists, e as alterações que lhes fizer aqui também são feitas no YouTube. Não são sincronizadas com os seus outros dispositivos nem incluídas quando exporta todas as playlists ou faz uma cópia de segurança dos seus dados. Quando desativa esta opção ou termina sessão, pode mantê-las neste dispositivo como playlists normais. Em qualquer caso, continuam no YouTube."
     Add to YouTube Watch History: "Adiciona os vídeos que reproduz ao seu histórico de visualizações do YouTube, para que as recomendações aprendam com eles, exceto se estiver em pausa no YouTube."

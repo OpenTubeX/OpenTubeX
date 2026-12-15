@@ -18,13 +18,6 @@
         :icon="['fas', 'clock-rotate-left']"
       />
       <FtSettingSwitchRow
-        v-if="((IS_CAPACITOR && !IS_IOS) || IS_ELECTRON) && store.getters.getNotificationMode !== 'off'"
-        setting="enableUploadNotifications"
-        :tooltip="$t('Tooltips.Subscription Settings.Notify About New Uploads')"
-        :title="$t('Settings.Subscription Settings.Notify About New Uploads')"
-        :icon="['fas', 'bell']"
-      />
-      <FtSettingSwitchRow
         setting="showNewSubscriptionFeed"
         :description="$t('Tooltips.Subscription Settings.Show New Content Feed')"
         :title="$t('Settings.Subscription Settings.Show New Content Feed')"
@@ -43,6 +36,12 @@
         :description="$t('Tooltips.Subscription Settings.Pin Header While Scrolling')"
         :title="$t('Settings.Subscription Settings.Pin Header While Scrolling')"
         :icon="['fas', 'thumbtack']"
+      />
+      <InterfaceCustomizer
+        subpage="customize-subscription-tabs"
+        :title="t('Settings.Subscription Tabs.Customize')"
+        :icon="['fas', 'subscriptions']"
+        :tab-ids="['subscriptionTabs']"
       />
       <FtSettingSwitchRow
         setting="showScheduledLiveStreamsFirst"
@@ -81,14 +80,13 @@
         </template>
       </FtSettingSwitchRow>
     </div>
-    <div class="subscriptionChannelSettingsManager">
-      <SubscriptionChannelSettings />
+    <FtFlexBox>
       <FtButton
         :label="$t('Settings.Subscription Settings.Open Profile Manager')"
         :icon="['fas', 'users']"
         @click="openProfileManager"
       />
-    </div>
+    </FtFlexBox>
     <div
       class="autoRefreshIntervals"
       role="group"
@@ -178,7 +176,7 @@ import FtTooltip from '../../FtTooltip/FtTooltip.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
-import SubscriptionChannelSettings from './SubscriptionChannelSettings.vue'
+import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'

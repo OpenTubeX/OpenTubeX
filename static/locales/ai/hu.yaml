@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: A profilok között a profilikon hosszú megnyomásával is válthat
     Profile Selector Remote Hint: A profilok között a profilikon nyomva tartásával is válthat
   Categories:
-    General Description: Nyelv, indítás, lapok és fordítás
+    General Description: Indítás, lapok, értesítések és nyelv
     Appearance: Megjelenés
     Appearance Description: Téma, elrendezés, navigáció és videólisták
     Content appearance: Videólisták és bélyegképek
     Layout: Elrendezés
-    Playback Description: "Minőség, pufferelés, lejátszóvezérlők, feliratok és csatornánkénti beállítások"
-    Subscriptions Description: Hírfolyam-frissítés, értesítések új videókról és RSS-hírcsatornák
+    Playback Description: "Minőség, pufferelés, vezérlők, kézmozdulatok, megtekintési módok és feliratok"
+    Subscriptions Description: Hírfolyam-frissítés, más platformok, RSS-hírcsatornák és csatornánkénti beállítások
     Downloads Description: Letöltési mappa, sablonok, automatikus letöltések és bélyegképek
     Focus: Fókusz
     Focus Description: Elrejtett tartalom, nézési korlátok, emlékeztetők és szülői felügyelet
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Háttérszolgáltatások, külső eszközök, proxy és diagnosztika"
     Alternative providers: Videó- és metaadat-szolgáltatók
     Providers: Szolgáltatók
-    System: Rendszer
+    Troubleshooting: Hibaelhárítás
+    Behavior: Viselkedés
+    Controls: Vezérlők
+    Viewing: Megtekintés
+    Feeds: Hírfolyamok
   Highlight Changed Settings: Az alapértéktől eltérő beállítások kiemelése
   Reset Setting to Default: A beállítás alapértékének visszaállítása
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
     Sections:
-      Startup and Tabs: Indítás és lapok
       Language and Region: Nyelv és régió
       System: Rendszer
       Browsing: Böngészés
+      Startup: Indítás
+      System Notifications: Rendszerértesítések
+      In-App Notifications: Alkalmazáson belüli értesítések
+      Notify About: Miről kapjon értesítést
     Content Language:
       Content Language: Tartalom nyelve
       App Language: Alkalmazás nyelve
@@ -824,7 +831,6 @@ Settings:
       Interface: "Felület"
       Side Bar and Header: "Oldalsáv és fejléc"
       Tabs: "Lapok"
-      Player: "Lejátszó"
       Scrolling: "Görgetés"
       Notifications: "Értesítések"
     Only Show Important Notifications: Csak a fontos értesítések megjelenítése
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Videóminőség
     Subtitles Enabled: Feliratok engedélyezve
     Volume: Hangerő
+    Sections:
+      Playback Per Channel: Csatornánkénti lejátszás
+      Feeds Per Channel: Csatornánkénti hírfolyamok
+      Feeds Per Channel Description: Válaszd ki minden feliratkozott csatornánál, mely feltöltései jelenjenek meg a hírfolyamaidban, és melyekről kapj értesítést.
   Download Settings:
     Download Settings: Letöltések
     Enable Downloads: Letöltések engedélyezése
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: Feloldás…
   No Settings Found: Nem találhatók beállítások
   Interface Customizer:
-    Customize Interface: "Felület testreszabása"
+    Customize Player: "Lejátszó testreszabása"
     Preview: "Előnézet"
     Desktop: "Asztali"
     Mobile: "Mobil"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Módosított
   Subscription Tabs:
     Title: "Feliratkozások lapjai"
+    Customize: "Feliratkozások lapjainak testreszabása"
     Hint: "Módosítsd a lapok sorrendjét a Feliratkozások oldalon. A rejtett lapok megtartják a helyüket arra az esetre, ha újra megjeleníted őket."
     Hidden: "(rejtett)"
   Profile Setting: "Csak {profile} használja. Válaszd ki a közös érték használatához."
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "Speciális beállítások"
   Related Settings: "Kapcsolódó beállítások"
   Turn Off Elsewhere: "A módosításhoz kapcsolja ki a(z) „{setting}” beállítást itt: {location}."
-  Turn On Elsewhere: "A módosításhoz kapcsolja be a(z) „{setting}” beállítást itt: {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklámok, szponzorok, szponzorált részek átugrása, intrók, outrók, önreklám"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "más eszközök, telefon, számítógép"
     Data Settings:
       Export backup: "átköltözés új eszközre, adatok mentése, biztonsági mentés"
+  Turn On Above: A módosításhoz kapcsolja be fent a(z) „{setting}” beállítást.
 Tutorial:
   Skip: Kihagyás
   Next: Tovább
@@ -2877,7 +2888,7 @@ Description:
   Music: Zene
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Az itt közzétett hozzászólásaidra érkező válaszokat automatikusan figyeljük, amíg a válaszértesítések be vannak kapcsolva a hozzászólások beállításaiban."
+    Watch Posted Comments: "Az itt közzétett hozzászólásaidra érkező válaszokat automatikusan figyeljük, amíg a válaszértesítések be vannak kapcsolva az értesítések beállításaiban."
     Add to YouTube Watch History: "Hozzáadja a lejátszott videókat a YouTube megtekintési előzményeihez, hogy az ajánlások tanuljanak belőlük, kivéve ha az előzmények szüneteltetve vannak a YouTube-on."
     YouTube Watch History: "Mentse-e a YouTube az ezzel a csatornával megnézett videókat minden eszközön. Ha kikapcsolja, a megtekintési előzmények szünetelnek a YouTube-on."
     Rate Videos: "Megjeleníti a videóknál és bejegyzéseknél a Tetszik és Nem tetszik gombokat. Az értékelésed megjelenítéséhez minden megnyitott videót lekérdez a YouTube-on a fiókoddal, így a YouTube megtudja, mely videókat nyitod meg, akkor is, ha nem kerülnek be a megtekintési előzményeidbe. A bejegyzések értékelését nem kérdezi le, így csak az itt adott értékelések jelennek meg."

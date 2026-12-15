@@ -556,13 +556,13 @@ Settings:
     Profile Selector Touch Hint: Можете също да докоснете и задържите иконата на профила, за да смените профила
     Profile Selector Remote Hint: Можете също да натиснете и задържите иконата на профила, за да смените профила
   Categories:
-    General Description: Език, стартиране, раздели и превод
+    General Description: Стартиране, раздели, известия и език
     Appearance: Външен вид
     Appearance Description: Тема, оформление, навигация и списъци с видеоклипове
     Content appearance: Списъци с видеоклипове и миниатюри
     Layout: Оформление
-    Playback Description: "Качество, буфериране, контроли на плейъра, субтитри и настройки за всеки канал"
-    Subscriptions Description: Обновяване на емисиите, известия за нови видеоклипове и RSS емисии
+    Playback Description: "Качество, буфериране, контроли, жестове, режими на гледане и субтитри"
+    Subscriptions Description: Обновяване на емисиите, други платформи, RSS емисии и настройки за всеки канал
     Downloads Description: Папка за изтегляне, шаблони, автоматични изтегляния и миниатюри
     Focus: Фокус
     Focus Description: Скрито съдържание, ограничения за гледане, напомняния и родителски контрол
@@ -577,7 +577,11 @@ Settings:
     Advanced Description: "Бекенди, външни инструменти, прокси и диагностика"
     Alternative providers: Доставчици на видеоклипове и метаданни
     Providers: Доставчици
-    System: Система
+    Troubleshooting: Отстраняване на проблеми
+    Behavior: Поведение
+    Controls: Контроли
+    Viewing: Гледане
+    Feeds: Емисии
   Highlight Changed Settings: Откроявай настройките, променени спрямо стандартните
   Reset Setting to Default: Възстанови стандартната стойност на тази настройка
   Performance Impact:
@@ -782,10 +786,13 @@ Settings:
     Ignore System Haptics Setting: Игнориране на системната настройка за хаптика
     Share Menu Playlist: Плейлист за споделени видеоклипове
     Sections:
-      Startup and Tabs: Стартиране и раздели
       Language and Region: Език и регион
       System: Система
       Browsing: Разглеждане
+      Startup: Стартиране
+      System Notifications: Системни известия
+      In-App Notifications: Известия в приложението
+      Notify About: За какво да се известява
     Content Language:
       Content Language: Език на съдържанието
       App Language: Език на приложението
@@ -815,7 +822,6 @@ Settings:
       Interface: "Интерфейс"
       Side Bar and Header: "Странична лента и заглавна лента"
       Tabs: "Раздели"
-      Player: "Плейър"
       Scrolling: "Превъртане"
       Notifications: "Известия"
     Only Show Important Notifications: Показване само на важни известия
@@ -1251,6 +1257,10 @@ Settings:
     Video Quality: Качество на видеоклипа
     Subtitles Enabled: Включени субтитри
     Volume: Сила на звука
+    Sections:
+      Playback Per Channel: Възпроизвеждане по канали
+      Feeds Per Channel: Емисии по канали
+      Feeds Per Channel Description: Изберете за всеки абониран канал кои от качванията му да се показват в емисиите ви и за кои да получавате известия.
   Download Settings:
     Download Settings: Изтегляния
     Enable Downloads: Включване на изтеглянията
@@ -1987,7 +1997,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Изключване на хардуерното ускорение
   Interface Customizer:
-    Customize Interface: "Персонализиране на интерфейса"
+    Customize Player: "Персонализиране на плейъра"
     Preview: "Преглед"
     Desktop: "Компютър"
     Mobile: "Мобилно"
@@ -2008,6 +2018,7 @@ Settings:
   Highlight Changed Settings Label: Променени
   Subscription Tabs:
     Title: "Раздели с абонаменти"
+    Customize: "Персонализиране на разделите с абонаменти"
     Hint: "Променете реда на разделите на страницата „Абонаменти“. Скритите раздели запазват мястото си, когато ги покажете отново."
     Hidden: "(скрит)"
   Profile Setting: "Използва се само от {profile}. Изберете, за да използвате общата стойност."
@@ -2029,7 +2040,6 @@ Settings:
   Advanced Options: "Разширени опции"
   Related Settings: "Свързани настройки"
   Turn Off Elsewhere: "Изключете „{setting}“ в {location}, за да промените това."
-  Turn On Elsewhere: "Включете „{setting}“ в {location}, за да промените това."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклами, спонсори, пропускане на спонсори, интро, аутро, самореклама"
@@ -2091,6 +2101,7 @@ Settings:
       Enable Sync: "други устройства, телефон, компютър"
     Data Settings:
       Export backup: "преместване на ново устройство, запазване на данни, резервно копие"
+  Turn On Above: Включете „{setting}“ по-горе, за да промените това.
 Tutorial:
   Skip: Пропускане
   Next: Напред
@@ -2898,7 +2909,7 @@ Description:
   Music: Музика
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Коментарите, които публикувате тук, се следят автоматично за отговори, докато известията за отговори са включени в настройките за коментари."
+    Watch Posted Comments: "Коментарите, които публикувате тук, се следят автоматично за отговори, докато известията за отговори са включени в настройките за известия."
     Sync Subscriptions: "Синхронизира „Всички канали“ и абонаментите ви в YouTube в двете посоки. Отписването в YouTube премахва канала от всички профили."
     Sync Playlists: "Вашите плейлисти в YouTube, „Гледане по-късно“ и „Харесани видеоклипове“ се показват във „Вашите плейлисти“, а промените, които правите в тях тук, се правят и в YouTube. Те не се синхронизират с другите ви устройства и не се включват, когато експортирате всички плейлисти или правите резервно копие на данните си. Когато изключите тази опция или излезете, можете да ги запазите на това устройство като обикновени плейлисти. И в двата случая те остават в YouTube."
     Add to YouTube Watch History: "Добавя пусканите видеа към историята на гледанията ви в YouTube, за да се учат препоръките от тях, освен ако историята е на пауза в YouTube."

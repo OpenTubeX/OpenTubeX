@@ -10,6 +10,7 @@ import { brotliCompressSync } from 'node:zlib'
 
 import { test as base, expect, _electron as electron } from '@playwright/test'
 import { partsFromRows, snapshotJson } from '../../src/datastores/syncSnapshotStore.js'
+import { resolveSettingsSection } from '../../src/renderer/helpers/settingsCategories.js'
 
 import { egressBlockerEnv, takeBlockedRequests } from './egressBlocker.mjs'
 import { youtubeProxyEnv } from './youtubeProxy.mjs'
@@ -1239,11 +1240,13 @@ export const test = base.extend({
   uiScale: [100, { option: true }],
   launchArgs: [[], { option: true }],
   showTutorial: [false, { option: true }],
+  /** POSIX locale such as `en_US` for captures that must not use the tests' pinned en-GB strings. */
+  systemLocale: [undefined, { option: true }],
   localeOverrides: [{}, { option: true }],
   /** Runs at each startup phase, e.g. to mock requests the app sends while starting. */
   onPhase: [undefined, { option: true }],
 
-  app: async ({ seed, uiScale, launchArgs, showTutorial, localeOverrides, onPhase: testOnPhase, trace }, use, testInfo) => {
+  app: async ({ seed, uiScale, launchArgs, showTutorial, systemLocale, localeOverrides, onPhase: testOnPhase, trace }, use, testInfo) => {
     const userDataDir = await createUserDataDir(uiScale === 100
       ? seed
       : { ...seed, settings: { uiScale, ...seed.settings } })
@@ -1293,6 +1296,7 @@ export const test = base.extend({
       const launchOptions = {
         appRoot,
         onPhase,
+        ...(systemLocale ? { env: { LANG: `${systemLocale}.UTF-8`, LANGUAGE: systemLocale, LC_ALL: `${systemLocale}.UTF-8` } } : {}),
         // Keep the trace and a screenshot of a window that never became ready.
         onStartupFailure: async page => {
           await attachScreenshot(testInfo, page, 'startup failure')
@@ -1497,65 +1501,6 @@ export async function openPlaylistMenuItem(page, name) {
   return page.getByRole('menu').getByRole('menuitem', { name })
 }
 
-const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
-  theme: 'appearance',
-  layout: 'appearance',
-  'content-appearance': 'appearance',
-  player: 'playback',
-  'caption-appearance': 'playback',
-  channel: 'playback',
-  subscription: 'subscriptions',
-  distraction: 'focus',
-  'parental-control': 'focus',
-  'sponsor-block': 'add-ons',
-  'return-youtube-dislike': 'add-ons',
-  'external-player': 'advanced',
-  'external-software': 'advanced',
-  proxy: 'advanced',
-  'tab-unloading': 'advanced',
-  diagnostics: 'advanced',
-  'context-menu-search': 'general',
-  'general-language': 'general',
-  'general-system': 'general',
-  storage: 'data',
-  experimental: 'advanced',
-  wellbeing: 'focus',
-  'youtube-account': 'sync',
-  'twitch-account': 'sync'
-}
-
-// Sections shown as tabs of their category. A tabbed category opens on its
-// first tab.
-const SETTINGS_TAB_BY_SECTION = {
-  general: 'browsing',
-  'general-language': 'language',
-  'general-system': 'system',
-  'context-menu-search': 'system',
-  appearance: 'theme',
-  theme: 'theme',
-  layout: 'layout',
-  'content-appearance': 'content',
-  playback: 'playback',
-  player: 'player',
-  'caption-appearance': 'captions',
-  channel: 'channels',
-  advanced: 'providers',
-  proxy: 'providers',
-  'external-player': 'external',
-  'external-software': 'external',
-  'tab-unloading': 'system',
-  experimental: 'system',
-  diagnostics: 'system',
-  data: 'data',
-  storage: 'storage',
-  distraction: 'distraction',
-  wellbeing: 'wellbeing',
-  'parental-control': 'parental',
-  sync: 'sync',
-  'youtube-account': 'youtube-account',
-  'twitch-account': 'twitch-account'
-}
-
 /** Opens Settings and selects one category in the two-column modal layout. */
 export async function goToSettingsSection(page, section) {
   // A window still playing its leave animation is visible but about to be
@@ -1564,13 +1509,15 @@ export async function goToSettingsSection(page, section) {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
   }
-  const category = SETTINGS_CATEGORY_BY_LEGACY_SECTION[section] ?? section
+  const { category, tab } = resolveSettingsSection(section)
   await page.locator(`.settingsMenu [data-section="${category}"]`).click()
   const content = page.locator(`.settingsContent > [data-section="${category}"]`)
   await expect(content).toBeVisible()
-  const tab = SETTINGS_TAB_BY_SECTION[section]
-  if (tab) {
-    const tabButton = page.locator(`.settingsWindow [data-settings-tab="${tab}"]`)
+  // A category opens on its first tab, not the one it showed last.
+  const tabButton = tab
+    ? page.locator(`.settingsWindow [data-settings-tab="${tab}"]`)
+    : page.locator('.settingsWindow [data-settings-tab]').first()
+  if (tab || await tabButton.count() > 0) {
     await tabButton.click()
     await expect(tabButton).toHaveAttribute('aria-selected', 'true')
   }
@@ -1677,27 +1624,35 @@ export async function chooseTheme(page, { mode, light, dark }) {
   await expect(gallery).toBeHidden()
 }
 
-const INTERFACE_CUSTOMIZER_TABS = {
-  navigation: 'navigation',
-  'quick settings': 'quickSettings',
-  'subscription tabs': 'subscriptionTabs',
-  'control bar': 'controlBar',
-  'fullscreen actions': 'fullscreenActions',
-  'mini player': 'miniPlayer'
+// Each editor opens from the settings it belongs with, and the player's
+// editors share one customizer with a tab for each.
+const INTERFACE_CUSTOMIZERS = {
+  navigation: { section: 'appearance-navigation', launcher: 'Customize navigation' },
+  'quick settings': { section: 'appearance-navigation', launcher: 'Customize quick settings' },
+  'subscription tabs': { section: 'subscriptions', launcher: 'Customize subscription tabs' },
+  'control bar': { section: 'player', launcher: 'Customize player', tab: 'controlBar' },
+  'fullscreen actions': { section: 'player', launcher: 'Customize player', tab: 'fullscreenActions' },
+  'mini player': { section: 'player', launcher: 'Customize player', tab: 'miniPlayer' }
 }
 
 /**
- * Opens Customize interface from the Appearance settings and selects one of its tabs.
+ * Opens the customizer of one of the interface editors from its settings, and
+ * selects the editor's tab when the customizer has several.
  * @param {import('@playwright/test').Page} page
- * @param {'navigation' | 'quick settings' | 'subscription tabs' | 'control bar' | 'fullscreen actions'} tab
+ * @param {keyof typeof INTERFACE_CUSTOMIZERS} editor
  */
-export async function openInterfaceCustomizer(page, tab) {
-  const appearance = await goToSettingsSection(page, 'layout')
-  await appearance.getByRole('button', { name: 'Customize interface', exact: true }).click()
-  const tabButton = page.locator(`.interfaceCustomizer [data-settings-subpage-tab="${INTERFACE_CUSTOMIZER_TABS[tab]}"]`)
-  await tabButton.click()
-  await expect(tabButton).toHaveAttribute('aria-selected', 'true')
-  return page.locator('.interfaceCustomizer')
+export async function openInterfaceCustomizer(page, editor) {
+  const { section, launcher, tab } = INTERFACE_CUSTOMIZERS[editor]
+  const content = await goToSettingsSection(page, section)
+  await content.getByRole('button', { name: launcher, exact: true }).click()
+  const customizer = page.locator('.interfaceCustomizer')
+  await expect(customizer).toBeVisible()
+  if (tab) {
+    const tabButton = customizer.locator(`[data-settings-subpage-tab="${tab}"]`)
+    await tabButton.click()
+    await expect(tabButton).toHaveAttribute('aria-selected', 'true')
+  }
+  return customizer
 }
 
 /**

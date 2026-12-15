@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Gallout a rit ivez pouezañ hir war arlun ar profil evit cheñch profil
     Profile Selector Remote Hint: Gallout a rit ivez pouezañ hag en dalc’hen war arlun ar profil evit cheñch profil
   Categories:
-    General Description: Yezh, loc'hañ, ivinelloù ha troidigezh
+    General Description: Loc'hañ, ivinelloù, kemennoù ha yezh
     Appearance: "Neuz"
     Appearance Description: Neuz, pajennaozañ, merdeiñ ha rolloù videoioù
     Content appearance: "Rolloù videoioù ha skeudennigoù"
     Layout: "Aozadur"
-    Playback Description: "Kalite, memor c'hortoz, kontrolloù al lenner, istitloù hag arventennoù evit pep chadenn"
-    Subscriptions Description: Adkargañ ar gwazhioù, kemennoù videoioù nevez ha gwazhioù RSS
+    Playback Description: "Kalite, memor c'hortoz, kontrolloù, jestroù, modoù gwelout hag istitloù"
+    Subscriptions Description: Adkargañ ar gwazhioù, savennoù all, gwazhioù RSS hag arventennoù evit pep chadenn
     Downloads Description: Teuliad pellgargañ, patromoù, pellgargadurioù emgefreek ha skeudennoùigoù
     Focus: Fokus
     Focus Description: Endalc'had kuzhet, bevennoù sellout, degasoù-soñj ha kontroll ar gerent
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Backendoù, ostilhoù diavaez, proksi ha diagnostik"
     Alternative providers: "Pourvezerien videoioù ha metaroadennoù"
     Providers: Pourchaserien
-    System: Reizhiad
+    Troubleshooting: Diskoulmañ kudennoù
+    Behavior: Emzalc'h
+    Controls: Kontrolloù
+    Viewing: Gwelout
+    Feeds: Gwazhioù
   Highlight Changed Settings: "Usskediñ an arventennoù disheñvel diouzh ar re dre ziouer"
   Reset Setting to Default: "Adlakaat an arventenn-mañ d'he gwerzh dre ziouer"
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
     Sections:
-      Startup and Tabs: Loc'hañ hag ivinelloù
       Language and Region: Yezh ha rannvro
       System: Reizhiad
       Browsing: Merdeiñ
+      Startup: Loc'hañ
+      System Notifications: Kemennoù ar reizhiad
+      In-App Notifications: Kemennoù en arload
+      Notify About: Petra kemenn
     Content Language:
       Content Language: Yezh an endalc'had
       App Language: Yezh an arload
@@ -824,7 +831,6 @@ Settings:
       Interface: "Etrefas"
       Side Bar and Header: "Barrenn gostez ha talbenn"
       Tabs: "Ivinelloù"
-      Player: "Lenner"
       Scrolling: "Dibunañ"
       Notifications: "Kemennoù"
     Only Show Important Notifications: Diskouez ar c'hemennoù pouezus hepken
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: "Perzhded ar video"
     Subtitles Enabled: "Istitloù gweredekaet"
     Volume: "Live ar son"
+    Sections:
+      Playback Per Channel: Lenn dre chadenn
+      Feeds Per Channel: Gwazhioù dre chadenn
+      Feeds Per Channel Description: Dibabit evit pep chadenn koumanantet pe embannadurioù a vez diskouezet en ho kwazhioù ha pere a gas ur rebuz deoc'h.
   Download Settings:
     Download Settings: "Pellgargadennoù"
     Enable Downloads: "Gweredekaat ar pellgargadennoù"
@@ -1986,7 +1996,7 @@ Settings:
   Search Settings: "Klask en arventennoù"
   No Settings Found: "N'eus bet kavet arventenn ebet"
   Interface Customizer:
-    Customize Interface: "Personelaat an etrefas"
+    Customize Player: "Personelaat al lenner"
     Preview: "Rakwel"
     Desktop: "Burev"
     Mobile: "Hezoug"
@@ -2007,6 +2017,7 @@ Settings:
   Highlight Changed Settings Label: Kemmet
   Subscription Tabs:
     Title: "Ivinelloù ar c'houmanantoù"
+    Customize: "Personelaat ivinelloù ar c'houmanantoù"
     Hint: "Kemmañ urzh an ivinelloù war ar bajenn Koumanantoù. An ivinelloù kuzhet a vir o lec'h evit pa vint diskouezet en-dro."
     Hidden: "(kuzhet)"
   Profile Setting: "Implijet gant {profile} hepken. Dibabit evit implijout an talvoud rannet kentoc'h."
@@ -2028,7 +2039,6 @@ Settings:
   Advanced Options: "Dibarzhioù araokaet"
   Related Settings: "Arventennoù kar"
   Turn Off Elsewhere: "Lazhit «{setting}» e {location} evit cheñch an dra-se."
-  Turn On Elsewhere: "Enaouit «{setting}» e {location} evit cheñch an dra-se."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "bruderezh, sponsor, tremen ar vruderezh, digoroadur, klozadur, emvruderezh"
@@ -2090,6 +2100,7 @@ Settings:
       Enable Sync: "trobarzhelloù all, pellgomzer, urzhiataer"
     Data Settings:
       Export backup: "dilec'hiañ war ur benveg nevez, enrollañ ar roadennoù, gwarediñ"
+  Turn On Above: Enaouit «{setting}» a-us evit cheñch an dra-se.
 Tutorial:
   Skip: "Lammat"
   Next: "War-lerc'h"
@@ -2887,7 +2898,7 @@ Description:
   Music: Sonerezh
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "An evezhiadennoù a embannit amañ a vez heuliet ent emgefreek evit ar respontoù, keit ha ma vez gweredekaet ar c'hemennoù respont e arventennoù an evezhiadennoù."
+    Watch Posted Comments: "An evezhiadennoù a embannit amañ a vez heuliet ent emgefreek evit ar respontoù, keit ha ma vez gweredekaet ar c'hemennoù respont e arventennoù ar c'hemennoù."
     Sync Subscriptions: "Goubredañ a ra « An holl chadennoù » hag ho koumanantoù YouTube, en daou du. Digoumanantiñ war YouTube a lam ar chadenn eus an holl brofiloù."
     Sync Playlists: "Ho rolloù-videoioù YouTube, « Da sellet diwezhatoc'h » ha « Videoioù a blij din » a zeu war wel en « Ho rolloù videoioù », hag ar c'hemmoù a rit dezho amañ a vez graet war YouTube ivez. N'int ket goubredet gant ho penvegoù all, ha n'int ket lakaet e-barzh pa ezporzhiit an holl rolloù-videoioù pe pa warezit ho roadennoù. Pa ziweredekait an dibarzh-mañ pe pa zigennaskit, e c'hallit o mirout war ar benveg-mañ evel rolloù-videoioù boutin. E pep doare e chomont war YouTube."
     Add to YouTube Watch History: "Ouzhpennañ a ra ar videoioù a lennit ouzh ho roll istor YouTube, evit ma c'hallfe an erbedadennoù deskiñ diouto, nemet ma vez ehanet war YouTube."

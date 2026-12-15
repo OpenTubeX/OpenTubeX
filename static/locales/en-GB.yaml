@@ -765,7 +765,7 @@ Settings:
   Return YouTube Dislike Settings:
     Enable Return YouTube Dislike Description: "Shows estimated dislike counts from the Return YouTube Dislike project."
   Categories:
-    Playback Description: "Quality, buffering, player controls, captions, and per-channel settings"
+    Playback Description: "Quality, buffering, controls, gestures, viewing modes, and captions"
     Advanced Description: "Backends, external tools, proxy, and diagnostics"
   Context Menu Search Settings:
     Context Menu Search Settings: "Search selected text"

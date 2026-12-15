@@ -570,13 +570,13 @@ Settings:
     Profile Selector Touch Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
     Profile Selector Remote Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
   Categories:
-    General Description: Idioma, inicio, lapelas e tradución
+    General Description: Inicio, lapelas, notificacións e idioma
     Appearance: Aparencia
     Appearance Description: Tema, deseño, navegación e listas de vídeos
     Content appearance: Listas de vídeos e miniaturas
     Layout: Disposición
-    Playback Description: "Calidade, búfer, controis do reprodutor, subtítulos e axustes por canle"
-    Subscriptions Description: Actualización das fontes, notificacións de vídeos novos e fontes RSS
+    Playback Description: "Calidade, búfer, controis, xestos, modos de visualización e subtítulos"
+    Subscriptions Description: Actualización das fontes, outras plataformas, fontes RSS e axustes por canle
     Downloads Description: Cartafol de descargas, modelos, descargas automáticas e miniaturas
     Focus: Concentración
     Focus Description: Contido oculto, límites de visualización, recordatorios e control parental
@@ -591,7 +591,11 @@ Settings:
     Advanced Description: "Backends, ferramentas externas, proxy e diagnóstico"
     Alternative providers: Provedores de vídeo e metadatos
     Providers: Provedores
-    System: Sistema
+    Troubleshooting: Solución de problemas
+    Behavior: Comportamento
+    Controls: Controis
+    Viewing: Visualización
+    Feeds: Fontes
   Highlight Changed Settings: Resaltar os axustes modificados respecto dos valores predeterminados
   Reset Setting to Default: Restablecer este axuste ao seu valor predeterminado
   Performance Impact:
@@ -796,10 +800,13 @@ Settings:
     Ignore System Haptics Setting: Ignorar a configuración háptica do sistema
     Share Menu Playlist: Lista de reprodución para vídeos compartidos
     Sections:
-      Startup and Tabs: Inicio e lapelas
       Language and Region: Idioma e rexión
       System: Sistema
       Browsing: Navegación
+      Startup: Inicio
+      System Notifications: Notificacións do sistema
+      In-App Notifications: Notificacións na aplicación
+      Notify About: Sobre que notificar
     Content Language:
       Content Language: Idioma do contido
       App Language: Idioma da aplicación
@@ -829,7 +836,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Barra lateral e cabeceira"
       Tabs: "Lapelas"
-      Player: "Reprodutor"
       Scrolling: "Desprazamento"
       Notifications: "Notificacións"
     Only Show Important Notifications: Mostrar só as notificacións importantes
@@ -1269,6 +1275,10 @@ Settings:
     Video Quality: Calidade do vídeo
     Subtitles Enabled: Subtítulos activados
     Volume: Volume
+    Sections:
+      Playback Per Channel: Reprodución por canle
+      Feeds Per Channel: Fontes por canle
+      Feeds Per Channel Description: Escolle para cada canle subscrita cales das súas subidas aparecen nas túas fontes e cales che notifican.
   Download Settings:
     Download Settings: Descargas
     Enable Downloads: Activar as descargas
@@ -2016,7 +2026,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Desactivar a aceleración por hardware
   Interface Customizer:
-    Customize Interface: "Personalizar a interface"
+    Customize Player: "Personalizar o reprodutor"
     Preview: "Vista previa"
     Desktop: "Escritorio"
     Mobile: "Móbil"
@@ -2037,6 +2047,7 @@ Settings:
   Highlight Changed Settings Label: Modificados
   Subscription Tabs:
     Title: "Lapelas de subscricións"
+    Customize: "Personalizar as lapelas de subscricións"
     Hint: "Cambia a orde das lapelas da páxina Subscricións. As lapelas ocultas conservan o seu lugar para cando as volvas mostrar."
     Hidden: "(oculta)"
   Profile Setting: "Só o usa {profile}. Selecciona para usar o valor compartido."
@@ -2058,7 +2069,6 @@ Settings:
   Advanced Options: "Opcións avanzadas"
   Related Settings: "Axustes relacionados"
   Turn Off Elsewhere: "Desactiva «{setting}» en {location} para cambiar isto."
-  Turn On Elsewhere: "Activa «{setting}» en {location} para cambiar isto."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncios, patrocinadores, saltar patrocinios, intros, presentacións, autopromoción"
@@ -2120,6 +2130,7 @@ Settings:
       Enable Sync: "outros dispositivos, móbil, ordenador"
     Data Settings:
       Export backup: "cambiar de dispositivo, novo dispositivo, gardar datos, copia de seguranza"
+  Turn On Above: Activa «{setting}» arriba para cambiar isto.
 Tutorial:
   Skip: Omitir
   Next: Seguinte
@@ -2938,7 +2949,7 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Os comentarios que publiques aquí séguense automaticamente por se reciben respostas, sempre que os avisos de respostas estean activados na configuración dos comentarios."
+    Watch Posted Comments: "Os comentarios que publiques aquí séguense automaticamente por se reciben respostas, sempre que os avisos de respostas estean activados na configuración das notificacións."
     Add to YouTube Watch History: "Engade os vídeos que reproduces ao teu historial de reprodución de YouTube, para que as recomendacións aprendan deles, salvo que estea en pausa en YouTube."
     YouTube Watch History: "Se YouTube garda os vídeos que ves con esta canle, en todos os dispositivos. Ao desactivar isto ponse en pausa o historial de reprodución en YouTube."
     Rate Videos: "Mostra os botóns de gústame e non me gusta nos vídeos e nas publicacións. Para mostrar a túa valoración, cada vídeo que abres consúltase en YouTube coa túa conta, así que YouTube sabe que vídeos abres, aínda que non se engadan ao teu historial de reprodución. As valoracións das publicacións non se consultan, así que só se mostran as que fas aquí."

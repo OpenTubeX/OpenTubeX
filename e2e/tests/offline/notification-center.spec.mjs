@@ -461,7 +461,7 @@ test('phone layouts show the list in a sheet', { tag: '@scale' }, async ({ app, 
 
 test('the notification setting turns the bell and the notification options off and on', async ({ app, page }) => {
   await expect(page.locator('.notificationCenter')).toBeVisible()
-  const general = await goToSettingsSection(page, 'general-system')
+  const general = await goToSettingsSection(page, 'general-notifications')
   const mode = general.locator('.select').filter({ hasText: 'Notifications' }).locator('select')
   await expect(mode).toHaveValue('both')
   await expect(mode.locator('option')).toHaveText(['System and in-app', 'System only', 'Off'])
@@ -469,12 +469,11 @@ test('the notification setting turns the bell and the notification options off a
   await chooseSelectOption(mode, 'off')
   await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).notificationMode).toBe('off')
   await expect(page.locator('.notificationCenter')).toHaveCount(0)
-  const subscriptions = await goToSettingsSection(page, 'subscription')
-  await expect(subscriptions.getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(0)
+  await expect(general.getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(0)
 
-  await chooseSelectOption((await goToSettingsSection(page, 'general-system')).locator('.select').filter({ hasText: 'Notifications' }).locator('select'), 'system')
+  await chooseSelectOption(mode, 'system')
   await expect(page.locator('.notificationCenter')).toHaveCount(0)
-  await expect((await goToSettingsSection(page, 'subscription')).getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(1)
+  await expect(general.getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(1)
 })
 
 test('system notifications and the bell stay in step', async ({ app, page }) => {

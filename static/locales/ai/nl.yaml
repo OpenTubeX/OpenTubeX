@@ -570,13 +570,13 @@ Settings:
     Profile Selector Touch Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
     Profile Selector Remote Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
   Categories:
-    General Description: Taal, opstarten, tabbladen en vertaling
+    General Description: Opstarten, tabbladen, meldingen en taal
     Appearance: Uiterlijk
     Appearance Description: Thema, indeling, navigatie en videolijsten
     Content appearance: Videolijsten en miniaturen
     Layout: Indeling
-    Playback Description: "Kwaliteit, buffering, spelerbediening, ondertiteling en instellingen per kanaal"
-    Subscriptions Description: Feeds vernieuwen, meldingen over nieuwe video's en RSS-feeds
+    Playback Description: "Kwaliteit, buffering, bediening, gebaren, weergavemodi en ondertiteling"
+    Subscriptions Description: Feeds vernieuwen, andere platforms, RSS-feeds en instellingen per kanaal
     Downloads Description: Downloadmap, sjablonen, automatische downloads en miniaturen
     Focus: Focus
     Focus Description: Verborgen inhoud, kijklimieten, herinneringen en ouderlijk toezicht
@@ -591,7 +591,11 @@ Settings:
     Advanced Description: "Back-ends, externe hulpmiddelen, proxy en diagnostiek"
     Alternative providers: Providers voor video en metadata
     Providers: Aanbieders
-    System: Systeem
+    Troubleshooting: Probleemoplossing
+    Behavior: Gedrag
+    Controls: Bediening
+    Viewing: Weergave
+    Feeds: Feeds
   Highlight Changed Settings: Instellingen markeren die afwijken van de standaardwaarden
   Reset Setting to Default: Deze instelling terugzetten op de standaardwaarde
   Performance Impact:
@@ -796,10 +800,13 @@ Settings:
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s
     Sections:
-      Startup and Tabs: Opstarten en tabbladen
       Language and Region: Taal en regio
       System: Systeem
       Browsing: Bladeren
+      Startup: Opstarten
+      System Notifications: Systeemmeldingen
+      In-App Notifications: Meldingen in de app
+      Notify About: Waarover je meldingen krijgt
     Content Language:
       Content Language: Taal van inhoud
       App Language: App-taal
@@ -829,7 +836,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Zijbalk en koptekst"
       Tabs: "Tabbladen"
-      Player: "Speler"
       Scrolling: "Scrollen"
       Notifications: "Meldingen"
     Only Show Important Notifications: Alleen belangrijke meldingen tonen
@@ -1273,6 +1279,10 @@ Settings:
     Video Quality: Videokwaliteit
     Subtitles Enabled: Ondertiteling ingeschakeld
     Volume: Volume
+    Sections:
+      Playback Per Channel: Afspelen per kanaal
+      Feeds Per Channel: Feeds per kanaal
+      Feeds Per Channel Description: Kies per geabonneerd kanaal welke uploads in je feeds verschijnen en bij welke je een melding krijgt.
   Download Settings:
     Download Settings: Downloads
     Enable Downloads: Downloads inschakelen
@@ -2020,7 +2030,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Hardwareversnelling uitschakelen
   Interface Customizer:
-    Customize Interface: "Interface aanpassen"
+    Customize Player: "Speler aanpassen"
     Preview: "Voorbeeld"
     Desktop: "Desktop"
     Mobile: "Mobiel"
@@ -2041,6 +2051,7 @@ Settings:
   Highlight Changed Settings Label: Gewijzigd
   Subscription Tabs:
     Title: "Abonnementstabbladen"
+    Customize: "Abonnementstabbladen aanpassen"
     Hint: "Wijzig de volgorde van de tabbladen op de pagina Abonnementen. Verborgen tabbladen behouden hun plek voor wanneer je ze weer toont."
     Hidden: "(verborgen)"
   Profile Setting: "Alleen gebruikt door {profile}. Selecteer om in plaats daarvan de gedeelde waarde te gebruiken."
@@ -2062,7 +2073,6 @@ Settings:
   Advanced Options: "Geavanceerde opties"
   Related Settings: "Gerelateerde instellingen"
   Turn Off Elsewhere: "Schakel ‘{setting}’ uit onder {location} om dit te wijzigen."
-  Turn On Elsewhere: "Schakel ‘{setting}’ in onder {location} om dit te wijzigen."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, advertenties, sponsors, sponsors overslaan, intro's, outro's, zelfpromotie"
@@ -2124,6 +2134,7 @@ Settings:
       Enable Sync: "andere apparaten, telefoon, computer, synchroniseren"
     Data Settings:
       Export backup: "overzetten naar nieuw apparaat, gegevens opslaan, back-up"
+  Turn On Above: Schakel ‘{setting}’ hierboven in om dit te wijzigen.
 Tutorial:
   Skip: Overslaan
   Next: Volgende
@@ -2944,7 +2955,7 @@ Description:
   Music: Muziek
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Reacties die je hier plaatst, worden automatisch gevolgd op antwoorden, zolang meldingen over antwoorden aanstaan in de instellingen bij Opmerkingen."
+    Watch Posted Comments: "Reacties die je hier plaatst, worden automatisch gevolgd op antwoorden, zolang meldingen over antwoorden aanstaan in de meldingsinstellingen."
     Add to YouTube Watch History: "Voegt de video's die je afspeelt toe aan je YouTube-kijkgeschiedenis, zodat aanbevelingen ervan leren, tenzij die op YouTube is onderbroken."
     YouTube Watch History: "Of YouTube de video's die u met dit kanaal bekijkt, op alle apparaten opslaat. Als u dit uitschakelt, wordt de kijkgeschiedenis op YouTube onderbroken."
     Rate Videos: "Toont knoppen om video's en posts leuk of niet leuk te vinden. Om je beoordeling te tonen, wordt elke video die je opent met je account op YouTube opgezocht, zodat YouTube weet welke video's je opent, ook als ze niet aan je kijkgeschiedenis worden toegevoegd. Beoordelingen van posts worden niet opgezocht, dus alleen de beoordelingen die je hier geeft worden getoond."

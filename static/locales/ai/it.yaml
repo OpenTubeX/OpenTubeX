@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Puoi anche tenere premuta l'icona del profilo per cambiare profilo
     Profile Selector Remote Hint: Puoi anche tenere premuta l'icona del profilo per cambiare profilo
   Categories:
-    General Description: Lingua, avvio, schede e traduzione
+    General Description: Avvio, schede, notifiche e lingua
     Appearance: Aspetto
     Appearance Description: Tema, layout, navigazione ed elenchi di video
     Content appearance: Elenchi di video e miniature
     Layout: Disposizione
-    Playback Description: "Qualità, buffering, controlli del lettore, sottotitoli e impostazioni per canale"
-    Subscriptions Description: Aggiornamento dei feed, notifiche dei nuovi video e feed RSS
+    Playback Description: "Qualità, buffering, controlli, gesti, modalità di visualizzazione e sottotitoli"
+    Subscriptions Description: Aggiornamento dei feed, altre piattaforme, feed RSS e impostazioni per canale
     Downloads Description: Cartella dei download, modelli, download automatici e miniature
     Focus: Concentrazione
     Focus Description: Contenuti nascosti, limiti di visione, promemoria e controllo genitori
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Backend, strumenti esterni, proxy e diagnostica"
     Alternative providers: Fornitori di video e metadati
     Providers: Fornitori
-    System: Sistema
+    Troubleshooting: Risoluzione dei problemi
+    Behavior: Comportamento
+    Controls: Controlli
+    Viewing: Visualizzazione
+    Feeds: Feed
   Highlight Changed Settings: Evidenzia impostazioni modificate rispetto ai valori predefiniti
   Reset Setting to Default: Ripristina il valore predefinito di questa impostazione
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Ignora l’impostazione aptica di sistema
     Share Menu Playlist: Playlist per i video condivisi
     Sections:
-      Startup and Tabs: Avvio e schede
       Language and Region: Lingua e regione
       System: Sistema
       Browsing: Navigazione
+      Startup: Avvio
+      System Notifications: Notifiche di sistema
+      In-App Notifications: Notifiche nell'app
+      Notify About: Di cosa ricevere notifiche
     Content Language:
       Content Language: Lingua dei contenuti
       App Language: Lingua dell'app
@@ -824,7 +831,6 @@ Settings:
       Interface: "Interfaccia"
       Side Bar and Header: "Barra laterale e intestazione"
       Tabs: "Schede"
-      Player: "Lettore"
       Scrolling: "Scorrimento"
       Notifications: "Notifiche"
     Only Show Important Notifications: Mostra solo le notifiche importanti
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Qualità video
     Subtitles Enabled: Sottotitoli abilitati
     Volume: Volume
+    Sections:
+      Playback Per Channel: Riproduzione per canale
+      Feeds Per Channel: Feed per canale
+      Feeds Per Channel Description: Scegli per ogni canale a cui sei iscritto quali dei suoi caricamenti compaiono nei tuoi feed e quali ti inviano una notifica.
   Download Settings:
     Download Settings: Download
     Enable Downloads: Abilita download
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: Sblocco in corso…
   No Settings Found: Nessuna impostazione trovata
   Interface Customizer:
-    Customize Interface: "Personalizza interfaccia"
+    Customize Player: "Personalizza il lettore"
     Preview: "Anteprima"
     Desktop: "Desktop"
     Mobile: "Dispositivo mobile"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Modificate
   Subscription Tabs:
     Title: "Schede iscrizioni"
+    Customize: "Personalizza le schede iscrizioni"
     Hint: "Cambia l'ordine delle schede nella pagina Iscrizioni. Le schede nascoste mantengono la loro posizione per quando le mostrerai di nuovo."
     Hidden: "(nascosta)"
   Profile Setting: "Usato solo da {profile}. Seleziona per usare invece il valore condiviso."
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "Opzioni avanzate"
   Related Settings: "Impostazioni correlate"
   Turn Off Elsewhere: "Per modificarla, disattiva «{setting}» in {location}."
-  Turn On Elsewhere: "Per modificarla, attiva «{setting}» in {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "pubblicità, sponsor, salta sponsor, intro, sigla finale, autopromozione"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "altri dispositivi, telefono, computer"
     Data Settings:
       Export backup: "passare a un nuovo dispositivo, salvare dati, backup"
+  Turn On Above: Per modificarla, attiva «{setting}» qui sopra.
 Tutorial:
   Skip: Salta
   Next: Avanti
@@ -2876,7 +2887,7 @@ Description:
   Music: Musica
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "I commenti che pubblichi qui vengono seguiti automaticamente per le risposte, purché le notifiche delle risposte siano attive nelle impostazioni dei commenti."
+    Watch Posted Comments: "I commenti che pubblichi qui vengono seguiti automaticamente per le risposte, purché le notifiche delle risposte siano attive nelle impostazioni delle notifiche."
     Add to YouTube Watch History: "Aggiunge i video che riproduci alla tua cronologia visualizzazioni di YouTube, così i consigli imparano da essi, a meno che non sia in pausa su YouTube."
     YouTube Watch History: "Indica se YouTube salva i video che guardi con questo canale, su tutti i dispositivi. Disattivando questa opzione la cronologia delle visualizzazioni su YouTube viene messa in pausa."
     Rate Videos: "Mostra i pulsanti Mi piace e Non mi piace su video e post. Per mostrare la tua valutazione, ogni video che apri viene cercato su YouTube con il tuo account, quindi YouTube sa quali video apri, anche quando non vengono aggiunti alla cronologia visualizzazioni. Le valutazioni dei post non vengono cercate, quindi si vedono solo quelle che dai qui."

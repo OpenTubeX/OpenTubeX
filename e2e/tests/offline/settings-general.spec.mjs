@@ -115,8 +115,8 @@ test.describe('Invidious instance credentials', () => {
 test.describe('settings', () => {
   test('the vertical tab height slider only shows with vertical tabs', { tag: '@scale' }, async ({ app, page }) => {
     await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await page.locator('.settingsMenu [data-section="general"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="tabs"]').click()
 
     const slider = page.getByRole('slider', { name: /Vertical tab height/ })
     await expect(slider).toBeHidden()
@@ -284,7 +284,7 @@ test.describe('settings', () => {
   test('a toggled setting persists across restarts', async ({ app }) => {
     let page = app.page
     await goTo(page, 'settings')
-    await page.locator('.settingsWindow [data-settings-tab="system"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="behavior"]').click()
 
     const toggle = page.getByRole('checkbox', { name: 'Check for updates' })
     await expect(toggle).not.toBeChecked()
@@ -297,7 +297,7 @@ test.describe('settings', () => {
 
     ;({ page } = await app.relaunch())
     await goTo(page, 'settings')
-    await page.locator('.settingsWindow [data-settings-tab="system"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="behavior"]').click()
     await expect(page.getByRole('checkbox', { name: 'Check for updates' })).toBeChecked()
   })
 })
@@ -356,7 +356,7 @@ test.describe('subscription settings horizontal layout', { tag: '@scale' }, () =
         return (element.scrollTop - maximum) * devicePixelRatio <= 2 &&
             Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
       })).toBe(true)
-      const controls = content.locator('.switch-ctn, .select, .pure-material-slider, .manageButton')
+      const controls = content.locator('.switch-ctn, .select, .pure-material-slider, .btn')
       expect(await controls.evaluateAll(elements => elements.every(control => {
         const bounds = control.getBoundingClientRect()
         const viewport = control.closest('.settingsContent').getBoundingClientRect()

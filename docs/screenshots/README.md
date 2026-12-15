@@ -95,7 +95,7 @@ the desktop command, and saves the full screen with `adb screencap`:
 | `OpenTubeX2-mobile-dark.png`, `OpenTubeX2-mobile-light.png` | Flying over Japan, paused at 3:41:58 |
 | `OpenTubeX3-mobile-dark.png`, `OpenTubeX3-mobile-light.png` | Settings, on the General category |
 
-The phone captures enable Appearance > Move Settings to App Header, so Settings
+The phone captures enable Appearance > Navigation > Move settings to app header, so Settings
 opens as an app page without a minimize button. Emulators report the host
 keyboard as a hardware keyboard, so the command tells the app that none is
 attached, as on a phone.

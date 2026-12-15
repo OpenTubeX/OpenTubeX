@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Þú getur einnig haldið fingri á tákni notandasniðsins til að skipta um snið
     Profile Selector Remote Hint: Þú getur einnig ýtt lengi á tákn notandasniðsins til að skipta um snið
   Categories:
-    General Description: Tungumál, ræsing, flipar og þýðingar
+    General Description: Ræsing, flipar, tilkynningar og tungumál
     Appearance: Útlit
     Appearance Description: Þema, framsetning, leiðsögn og myndskeiðalistar
     Content appearance: Myndbandalistar og smámyndir
     Layout: Framsetning
-    Playback Description: "Gæði, biðminni, stýringar spilara, skjátextar og stillingar fyrir hverja rás"
-    Subscriptions Description: Endurnýjun strauma, tilkynningar um ný myndskeið og RSS-straumar
+    Playback Description: "Gæði, biðminni, stýringar, bendingar, skoðunarhamir og skjátextar"
+    Subscriptions Description: Endurnýjun strauma, aðrar veitur, RSS-straumar og stillingar fyrir hverja rás
     Downloads Description: Niðurhalsmappa, sniðmát, sjálfvirkt niðurhal og smámyndir
     Focus: Einbeiting
     Focus Description: Falið efni, áhorfstakmörk, áminningar og foreldrastýringar
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Bakendar, ytri verkfæri, milliþjónn og greining"
     Alternative providers: Veitur myndbanda og lýsigagna
     Providers: Veitur
-    System: Kerfi
+    Troubleshooting: Úrræðaleit
+    Behavior: Hegðun
+    Controls: Stýringar
+    Viewing: Áhorf
+    Feeds: Straumar
   Highlight Changed Settings: Auðkenna stillingar sem víkja frá sjálfgefnum gildum
   Reset Setting to Default: Endurstilla á sjálfgefið gildi
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
     Sections:
-      Startup and Tabs: Ræsing og flipar
       Language and Region: Tungumál og svæði
       System: Kerfi
       Browsing: Vafur
+      Startup: Ræsing
+      System Notifications: Kerfistilkynningar
+      In-App Notifications: Tilkynningar í forritinu
+      Notify About: Um hvað á að tilkynna
     Content Language:
       Content Language: Tungumál efnis
       App Language: Tungumál forritsins
@@ -824,7 +831,6 @@ Settings:
       Interface: "Viðmót"
       Side Bar and Header: "Hliðarstika og haus"
       Tabs: "Flipar"
-      Player: "Spilari"
       Scrolling: "Skrun"
       Notifications: "Tilkynningar"
     Only Show Important Notifications: Sýna aðeins mikilvægar tilkynningar
@@ -1260,6 +1266,10 @@ Settings:
     Video Quality: Myndgæði
     Subtitles Enabled: Skjátextar virkir
     Volume: Hljóðstyrkur
+    Sections:
+      Playback Per Channel: Spilun eftir rásum
+      Feeds Per Channel: Straumar eftir rásum
+      Feeds Per Channel Description: Veldu fyrir hverja rás sem þú ert áskrifandi að hvaða upphleðslur hennar birtast í straumunum þínum og um hverjar þú færð tilkynningu.
   Download Settings:
     Download Settings: Niðurhal
     Enable Downloads: Virkja niðurhal
@@ -1990,7 +2000,7 @@ Settings:
     Unlocking: Aflæsi…
   No Settings Found: Engar stillingar fundust
   Interface Customizer:
-    Customize Interface: "Sérsníða viðmót"
+    Customize Player: "Sérsníða spilara"
     Preview: "Forskoðun"
     Desktop: "Tölva"
     Mobile: "Farsími"
@@ -2011,6 +2021,7 @@ Settings:
   Highlight Changed Settings Label: Breytt
   Subscription Tabs:
     Title: "Áskriftaflipar"
+    Customize: "Sérsníða áskriftaflipa"
     Hint: "Breyttu röð flipanna á síðunni Áskriftir. Faldir flipar halda sæti sínu þar til þú birtir þá aftur."
     Hidden: "(falið)"
   Profile Setting: "Aðeins notað af {profile}. Veldu til að nota sameiginlega gildið í staðinn."
@@ -2032,7 +2043,6 @@ Settings:
   Advanced Options: "Ítarlegri valkostir"
   Related Settings: "Tengdar stillingar"
   Turn Off Elsewhere: "Slökktu á „{setting}“ í flokknum {location} til að breyta þessu."
-  Turn On Elsewhere: "Kveiktu á „{setting}“ í flokknum {location} til að breyta þessu."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "auglýsingar, kostendur, sleppa kostun, kynningar, lokakaflar, sjálfskynning"
@@ -2094,6 +2104,7 @@ Settings:
       Enable Sync: "önnur tæki, sími, tölva"
     Data Settings:
       Export backup: "flytja í nýtt tæki, vista gögn, öryggisafrit"
+  Turn On Above: Kveiktu á „{setting}“ hér fyrir ofan til að breyta þessu.
 Tutorial:
   Skip: Sleppa
   Next: Næsta
@@ -2892,7 +2903,7 @@ Description:
   Music: Tónlist
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Athugasemdir sem þú birtir hér eru vaktaðar sjálfkrafa fyrir svör, svo lengi sem kveikt er á tilkynningum um svör í stillingum athugasemda."
+    Watch Posted Comments: "Athugasemdir sem þú birtir hér eru vaktaðar sjálfkrafa fyrir svör, svo lengi sem kveikt er á tilkynningum um svör í tilkynningastillingum."
     Add to YouTube Watch History: "Bætir myndskeiðum sem þú spilar við áhorfsferilinn þinn á YouTube, svo meðmæli læri af þeim, nema ferillinn sé í bið á YouTube."
     YouTube Watch History: "Hvort YouTube vistar myndskeiðin sem þú horfir á með þessari rás, á öllum tækjum. Ef slökkt er á þessu er gert hlé á áhorfsferlinum á YouTube."
     Rate Videos: "Sýnir hnappa til að líka við og líka ekki við myndskeið og færslur. Til að sýna einkunnina þína er hvert myndskeið sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvaða myndskeið þú opnar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn. Einkunnum færslna er ekki flett upp, svo aðeins þær sem þú gefur hér birtast."

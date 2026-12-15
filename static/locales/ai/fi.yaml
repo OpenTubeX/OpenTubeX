@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Voit vaihtaa profiilia myös painamalla profiilikuvaketta pitkään
     Profile Selector Remote Hint: Voit vaihtaa profiilia myös pitämällä profiilikuvaketta painettuna
   Categories:
-    General Description: Kieli, käynnistys, välilehdet ja kääntäminen
+    General Description: Käynnistys, välilehdet, ilmoitukset ja kieli
     Appearance: Ulkoasu
     Appearance Description: Teema, asettelu, navigointi ja videoluettelot
     Content appearance: Videoluettelot ja pikkukuvat
     Layout: Asettelu
-    Playback Description: "Laatu, puskurointi, soittimen säätimet, tekstitykset ja kanavakohtaiset asetukset"
-    Subscriptions Description: Syötteiden päivitys, ilmoitukset uusista videoista ja RSS-syötteet
+    Playback Description: "Laatu, puskurointi, säätimet, eleet, katselutilat ja tekstitykset"
+    Subscriptions Description: Syötteiden päivitys, muut alustat, RSS-syötteet ja kanavakohtaiset asetukset
     Downloads Description: Latauskansio, mallit, automaattiset lataukset ja pikkukuvat
     Focus: Keskittyminen
     Focus Description: Piilotettu sisältö, katselurajat, muistutukset ja perheasetukset
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Taustapalvelut, ulkoiset työkalut, välityspalvelin ja vianmääritys"
     Alternative providers: Video- ja metatietojen palveluntarjoajat
     Providers: Palveluntarjoajat
-    System: Järjestelmä
+    Troubleshooting: Vianmääritys
+    Behavior: Toiminta
+    Controls: Säätimet
+    Viewing: Katselu
+    Feeds: Syötteet
   Highlight Changed Settings: Korosta oletuksista poikkeavat asetukset
   Reset Setting to Default: Palauta tämä asetus oletusarvoon
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille
     Sections:
-      Startup and Tabs: Käynnistys ja välilehdet
       Language and Region: Kieli ja alue
       System: Järjestelmä
       Browsing: Selaaminen
+      Startup: Käynnistys
+      System Notifications: Järjestelmäilmoitukset
+      In-App Notifications: Sovelluksen sisäiset ilmoitukset
+      Notify About: Mistä ilmoitetaan
     Content Language:
       Content Language: Sisällön kieli
       App Language: Sovelluksen kieli
@@ -824,7 +831,6 @@ Settings:
       Interface: "Käyttöliittymä"
       Side Bar and Header: "Sivupalkki ja otsake"
       Tabs: "Välilehdet"
-      Player: "Soitin"
       Scrolling: "Vieritys"
       Notifications: "Ilmoitukset"
     Only Show Important Notifications: Näytä vain tärkeät ilmoitukset
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Videon laatu
     Subtitles Enabled: Tekstitys käytössä
     Volume: Äänenvoimakkuus
+    Sections:
+      Playback Per Channel: Toisto kanavittain
+      Feeds Per Channel: Syötteet kanavittain
+      Feeds Per Channel Description: Valitse jokaiselle tilaamallesi kanavalle, mitkä sen latauksista näkyvät syötteissäsi ja mistä saat ilmoituksen.
   Download Settings:
     Download Settings: Lataukset
     Enable Downloads: Ota lataukset käyttöön
@@ -1987,7 +1997,7 @@ Settings:
   Search Settings: Hae asetuksista
   No Settings Found: Asetuksia ei löytynyt
   Interface Customizer:
-    Customize Interface: "Mukauta käyttöliittymää"
+    Customize Player: "Mukauta soitinta"
     Preview: "Esikatselu"
     Desktop: "Tietokone"
     Mobile: "Mobiili"
@@ -2008,6 +2018,7 @@ Settings:
   Highlight Changed Settings Label: Muutetut
   Subscription Tabs:
     Title: "Tilausten välilehdet"
+    Customize: "Mukauta tilausten välilehtiä"
     Hint: "Muuta Tilaukset-sivun välilehtien järjestystä. Piilotetut välilehdet säilyttävät paikkansa, kun näytät ne uudelleen."
     Hidden: "(piilotettu)"
   Profile Setting: "Vain {profile} käyttää tätä. Valitse käyttääksesi jaettua arvoa."
@@ -2029,7 +2040,6 @@ Settings:
   Advanced Options: "Lisäasetukset"
   Related Settings: "Aiheeseen liittyvät asetukset"
   Turn Off Elsewhere: "Voit muuttaa tätä, kun poistat asetuksen ”{setting}” käytöstä kohdassa {location}."
-  Turn On Elsewhere: "Voit muuttaa tätä, kun otat asetuksen ”{setting}” käyttöön kohdassa {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "mainokset, sponsorit, ohita sponsorit, introt, outrot, itsensä mainostaminen"
@@ -2091,6 +2101,7 @@ Settings:
       Enable Sync: "muut laitteet, puhelin, tietokone"
     Data Settings:
       Export backup: "siirto uuteen laitteeseen, varmuuskopio, tallenna tiedot"
+  Turn On Above: Voit muuttaa tätä, kun otat yllä asetuksen ”{setting}” käyttöön.
 Tutorial:
   Skip: Ohita
   Next: Seuraava
@@ -2885,7 +2896,7 @@ Description:
   Music: Musiikki
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Täällä julkaisemiesi kommenttien vastauksia seurataan automaattisesti, kun vastausilmoitukset ovat käytössä kommenttiasetuksissa."
+    Watch Posted Comments: "Täällä julkaisemiesi kommenttien vastauksia seurataan automaattisesti, kun vastausilmoitukset ovat käytössä ilmoitusasetuksissa."
     Add to YouTube Watch History: "Lisää toistamasi videot YouTube-katseluhistoriaasi, jotta suositukset oppivat niistä, ellei historia ole keskeytetty YouTubessa."
     YouTube Watch History: "Tallentaako YouTube videot, joita katsot tällä kanavalla, kaikilla laitteilla. Tämän poistaminen käytöstä keskeyttää katseluhistorian YouTubessa."
     Rate Videos: "Näyttää videoissa ja julkaisuissa tykkää- ja en tykkää -painikkeet. Arviosi näyttämiseksi jokainen avaamasi video haetaan YouTubesta tililläsi, joten YouTube saa tietää, mitä videoita avaat, vaikka niitä ei lisättäisi katseluhistoriaasi. Julkaisujen arvioita ei haeta, joten vain täällä antamasi arviot näkyvät."

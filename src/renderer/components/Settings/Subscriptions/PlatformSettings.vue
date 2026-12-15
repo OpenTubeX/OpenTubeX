@@ -13,21 +13,6 @@
         :title="t('Settings.Subscription Settings.Platforms.Enable Twitch Page')"
         :icon="['fab', 'twitch']"
       />
-      <!-- Like the other upload notifications, hidden while notifications are off -->
-      <FtSettingsRow
-        v-if="usesTwitch && store.getters.getNotificationMode !== 'off'"
-        :description="t('Tooltips.Subscription Settings.Twitch Notify When Live')"
-        :title="t('Settings.Subscription Settings.Platforms.Notify When Live')"
-        :icon="['fas', 'bell']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Subscription Settings.Platforms.Notify When Live')"
-          hide-label
-          :default-value="liveNotifications"
-          setting-key="twitchLiveNotifications"
-          @change="updateLiveNotifications"
-        />
-      </FtSettingsRow>
       <FtSettingsRow
         :description="t('Tooltips.Subscription Settings.Platforms Auto Refresh Interval')"
         :title="t('Settings.Subscription Settings.Auto Refresh Interval')"
@@ -82,11 +67,9 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../../store/index'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
-import { getFollowedChannels, requestCapacitorNotificationPermission } from '../../../helpers/platformFeed'
 import { isPlatformEnabled } from '../../../helpers/enabledPlatforms'
 import { DEFAULT_SEARCH_SERVER, peerTubeSearchServer } from '../../../../platforms/peertube'
 
@@ -96,20 +79,6 @@ const usesTwitch = computed(() => isPlatformEnabled('twitch'))
 
 // The refresh select repeats another section's label, so it names its section.
 const titleId = useId()
-
-const liveNotifications = computed(() => store.getters.getTwitchLiveNotifications)
-
-/**
- * Like following a Twitch channel with notifications on, turning them on for
- * followed channels asks for the permission to show them.
- * @param {boolean} value
- */
-function updateLiveNotifications(value) {
-  store.dispatch('updateTwitchLiveNotifications', value)
-  if (process.env.IS_CAPACITOR && value && getFollowedChannels().some(channel => channel.platform === 'twitch')) {
-    requestCapacitorNotificationPermission()
-  }
-}
 
 const usesPeerTube = computed(() => isPlatformEnabled('peertube'))
 

@@ -564,12 +564,12 @@ Settings:
     Profile Selector Touch Hint: You can also tap and hold the profile icon to switch profiles
     Profile Selector Remote Hint: You can also press and hold the profile icon to switch profiles
   Categories:
-    General Description: Language, startup, tabs, and translation
+    General Description: Startup, tabs, notifications, and language
     Appearance: Appearance
     Appearance Description: Theme, layout, navigation, and video lists
     Content appearance: Video lists and thumbnails
     Layout: Layout
-    Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
+    Subscriptions Description: Feed refresh, other platforms, RSS feeds, and per-channel settings
     Downloads Description: Download folder, templates, automatic downloads and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
@@ -583,7 +583,11 @@ Settings:
     Advanced: Advanced
     Alternative providers: Video and metadata providers
     Providers: Providers
-    System: System
+    Troubleshooting: Troubleshooting
+    Behavior: Behaviour
+    Controls: Controls
+    Viewing: Viewing
+    Feeds: Feeds
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Moderate: Moderate impact
@@ -770,10 +774,13 @@ Settings:
     Ignore System Haptics Setting: Ignore system haptics setting
     Share Menu Playlist: Playlist for shared videos
     Sections:
-      Startup and Tabs: Startup and tabs
       Language and Region: Language and region
       System: System
       Browsing: Browsing
+      Startup: Startup
+      System Notifications: System notifications
+      In-App Notifications: In-app notifications
+      Notify About: What to notify about
     Platforms You Use: Platforms you use
   Context Menu Search Settings:
     Description: Choose which search engines appear when you right-click selected text. Searches open in your default browser.
@@ -799,7 +806,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Side bar & header"
       Tabs: "Tabs"
-      Player: "Player"
       Scrolling: "Scrolling"
       Notifications: "Notifications"
     Only Show Important Notifications: Only show important notifications
@@ -1215,6 +1221,10 @@ Settings:
     Video Quality: "Video quality"
     Subtitles Enabled: "Subtitles enabled"
     Volume: Volume
+    Sections:
+      Playback Per Channel: Playback per channel
+      Feeds Per Channel: Feeds per channel
+      Feeds Per Channel Description: Choose for each subscribed channel which of its uploads show in your feeds and which notify you.
   Download Settings:
     Download Settings: Downloads
     Enable Downloads: "Enable downloads"
@@ -1920,7 +1930,7 @@ Settings:
     Unlocking: Unlocking…
   No Settings Found: No settings found
   Interface Customizer:
-    Customize Interface: "Customise interface"
+    Customize Player: "Customise player"
     Preview: "Preview"
     Desktop: "Desktop"
     Mobile: "Mobile"
@@ -1940,6 +1950,7 @@ Settings:
   Highlight Changed Settings Label: Changed
   Subscription Tabs:
     Title: "Subscription tabs"
+    Customize: "Customise subscription tabs"
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
     Hidden: "(hidden)"
   Profile Setting: "Only used by {profile}. Select to use the shared value instead."
@@ -1962,6 +1973,7 @@ Settings:
     SponsorBlock Settings:
       Segment Categories: "auto skip, skip segments, segment colours, intros, outros"
       Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
+  Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip
   Next: Next
@@ -2754,7 +2766,7 @@ Description:
   Music: Music
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the comment settings."
+    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the notification settings."
     Sync Subscriptions: "Keeps All Channels and your YouTube subscriptions in sync, in both directions. Unsubscribing on YouTube removes a channel from every profile."
     Sync Playlists: "Your YouTube playlists, Watch later and Liked videos appear in Your playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Adds the videos you play to your YouTube watch history, so recommendations learn from them, unless it's paused on YouTube."

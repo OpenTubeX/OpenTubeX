@@ -691,7 +691,7 @@ Settings:
     Automatic unloading help: Ontlaai die oudste agtergrondoortjies om geheue vry te maak. Aktiewe en spelende oortjies bly gelaai.
     Memory threshold help: Persentasie van die weergeër se geheuelimiet, nie die totale stelsel-RAM nie.
   Interface Customizer:
-    Customize Interface: Pas koppelvlak aan
+    Customize Player: "Pas speler aan"
     Preview: Voorskou
     Desktop: Rekenaar
     Mobile: Selfoon
@@ -743,13 +743,13 @@ Settings:
     Profile Selector Touch Hint: U kan ook die profielikoon druk en hou om profiele te wissel
     Profile Selector Remote Hint: U kan ook die profielikoon ingedruk hou om profiele te wissel
   Categories:
-    General Description: Taal, opstart, oortjies en vertaling
+    General Description: Opstart, oortjies, kennisgewings en taal
     Appearance: Voorkoms
     Appearance Description: Tema, uitleg, navigasie en videolyste
     Content appearance: Videolyste en duimnaels
     Layout: Uitleg
-    Playback Description: "Kwaliteit, buffering, spelerkontroles, onderskrifte en instellings per kanaal"
-    Subscriptions Description: Voerverfrissing, kennisgewings oor nuwe video’s en RSS-voere
+    Playback Description: "Kwaliteit, buffering, kontroles, gebare, kykmodusse en onderskrifte"
+    Subscriptions Description: Voerverfrissing, ander platforms, RSS-voere en instellings per kanaal
     Downloads Description: Aflaaivouer, sjablone, outomatiese aflaaie en duimnaels
     Focus: Fokus
     Focus Description: Versteekte inhoud, kyklimiete, herinneringe en ouerbeheer
@@ -764,7 +764,11 @@ Settings:
     Advanced Description: "Agterente, eksterne gereedskap, instaanbediener en diagnostiek"
     Alternative providers: Video- en metadataverskaffers
     Providers: Verskaffers
-    System: Stelsel
+    Troubleshooting: Probleemoplossing
+    Behavior: Gedrag
+    Controls: Kontroles
+    Viewing: Kyk
+    Feeds: Voere
   Highlight Changed Settings: Merk instellings uit wat van die verstek verander is
   Reset Setting to Default: Stel hierdie instelling terug na die verstek
   Performance Impact:
@@ -974,10 +978,13 @@ Settings:
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s
     Sections:
-      Startup and Tabs: Opstart en oortjies
       Language and Region: Taal en streek
       System: Stelsel
       Browsing: Blaai
+      Startup: Opstart
+      System Notifications: Stelselkennisgewings
+      In-App Notifications: Kennisgewings in die app
+      Notify About: Waaroor om kennis te gee
     Content Language:
       Content Language: Inhoudtaal
       App Language: Programtaal
@@ -1007,7 +1014,6 @@ Settings:
       Interface: "Koppelvlak"
       Side Bar and Header: "Sybalk en kopstuk"
       Tabs: "Oortjies"
-      Player: "Speler"
       Scrolling: "Rollees"
       Notifications: "Kennisgewings"
     Only Show Important Notifications: Wys slegs belangrike kennisgewings
@@ -1454,6 +1460,10 @@ Settings:
     Video Quality: Videokwaliteit
     Subtitles Enabled: Onderskrifte geaktiveer
     Volume: Volume
+    Sections:
+      Playback Per Channel: Afspeel per kanaal
+      Feeds Per Channel: Voere per kanaal
+      Feeds Per Channel Description: Kies vir elke kanaal waarop u ingeteken is watter van sy oplaaie in u voere verskyn en oor watter u in kennis gestel word.
   Download Settings:
     Download Settings: Aflaaie
     Enable Downloads: Aktiveer aflaaie
@@ -2244,6 +2254,7 @@ Settings:
   Highlight Changed Settings Label: Verander
   Subscription Tabs:
     Title: "Intekeningoortjies"
+    Customize: "Pas intekeningoortjies aan"
     Hint: "Verander die volgorde van die oortjies op die Intekeninge-bladsy. Versteekte oortjies behou hul plek vir wanneer jy hulle weer wys."
     Hidden: "(versteek)"
   Profile Setting: "Word net deur {profile} gebruik. Kies om eerder die gedeelde waarde te gebruik."
@@ -2265,7 +2276,6 @@ Settings:
   Advanced Options: "Gevorderde opsies"
   Related Settings: "Verwante instellings"
   Turn Off Elsewhere: "Skakel “{setting}” in {location} af om dit te verander."
-  Turn On Elsewhere: "Skakel “{setting}” in {location} aan om dit te verander."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "advertensies, borge, slaan borge oor, inleidings, afsluitings, selfpromosie"
@@ -2327,6 +2337,7 @@ Settings:
       Enable Sync: "ander toestelle, foon, selfoon, rekenaar"
     Data Settings:
       Export backup: "skuif na nuwe toestel, rugsteun, stoor data, oordra"
+  Turn On Above: Skakel “{setting}” hierbo aan om dit te verander.
 Tutorial:
   Skip: Slaan oor
   Next: Volgende
@@ -3154,7 +3165,7 @@ Description:
   Music: Musiek
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentaar wat jy hier plaas, word outomaties vir antwoorde gevolg, solank antwoordkennisgewings in die kommentaarinstellings aangeskakel is."
+    Watch Posted Comments: "Kommentaar wat jy hier plaas, word outomaties vir antwoorde gevolg, solank antwoordkennisgewings in die kennisgewinginstellings aangeskakel is."
     Sync Subscriptions: "Hou “Alle kanale” en u YouTube-intekeninge in beide rigtings gesinchroniseer. As u op YouTube uitteken, word die kanaal uit elke profiel verwyder."
     Sync Playlists: "U YouTube-afspeellyste, “Kyk later” en “Video’s waarvan gehou is” verskyn in “U afspeellyste”, en veranderinge wat u hier daaraan aanbring, word ook op YouTube aangebring. Hulle word nie na u ander toestelle gesinkroniseer of ingesluit wanneer u alle afspeellyste uitvoer of u data rugsteun nie. As u dit afskakel of afmeld, kan u hulle as gewone afspeellyste op hierdie toestel hou. Hulle bly in elk geval op YouTube."
     Add to YouTube Watch History: "Voeg die video’s wat u speel by u YouTube-kykgeskiedenis, sodat aanbevelings daaruit leer, tensy dit op YouTube onderbreek is."

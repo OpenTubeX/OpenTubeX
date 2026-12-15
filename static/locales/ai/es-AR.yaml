@@ -589,13 +589,13 @@ Settings:
     Profile Selector Touch Hint: También podés mantener presionado el icono del perfil para cambiar de perfil
     Profile Selector Remote Hint: También podés mantener presionado el icono del perfil para cambiar de perfil
   Categories:
-    General Description: Idioma, inicio, pestañas y traducción
+    General Description: Inicio, pestañas, notificaciones e idioma
     Appearance: Apariencia
     Appearance Description: Tema, diseño, navegación y listas de videos
     Content appearance: Listas de videos y miniaturas
     Layout: Disposición
-    Playback Description: "Calidad, búfer, controles del reproductor, subtítulos y ajustes por canal"
-    Subscriptions Description: Actualización de fuentes, notificaciones de videos nuevos y fuentes RSS
+    Playback Description: "Calidad, búfer, controles, gestos, modos de visualización y subtítulos"
+    Subscriptions Description: Actualización de feeds, otras plataformas, feeds RSS y ajustes por canal
     Downloads Description: Carpeta de descargas, plantillas, descargas automáticas y miniaturas
     Focus: Concentración
     Focus Description: Contenido oculto, límites de visualización, recordatorios y control parental
@@ -610,7 +610,11 @@ Settings:
     Advanced Description: "Backends, herramientas externas, proxy y diagnóstico"
     Alternative providers: Proveedores de videos y metadatos
     Providers: Proveedores
-    System: Sistema
+    Troubleshooting: Solución de problemas
+    Behavior: Comportamiento
+    Controls: Controles
+    Viewing: Visualización
+    Feeds: Feeds
   Highlight Changed Settings: Resaltar ajustes distintos de los predeterminados
   Reset Setting to Default: Restablecer este ajuste a su valor predeterminado
   Performance Impact:
@@ -815,10 +819,13 @@ Settings:
     Ignore System Haptics Setting: Ignorar la configuración háptica del sistema
     Share Menu Playlist: Lista de reproducción para videos compartidos
     Sections:
-      Startup and Tabs: Inicio y pestañas
       Language and Region: Idioma y región
       System: Sistema
       Browsing: Navegación
+      Startup: Inicio
+      System Notifications: Notificaciones del sistema
+      In-App Notifications: Notificaciones en la app
+      Notify About: Sobre qué notificar
     Content Language:
       Content Language: Idioma del contenido
       App Language: Idioma de la aplicación
@@ -848,7 +855,6 @@ Settings:
       Interface: "Interfaz"
       Side Bar and Header: "Barra lateral y encabezado"
       Tabs: "Pestañas"
-      Player: "Reproductor"
       Scrolling: "Desplazamiento"
       Notifications: "Notificaciones"
     Only Show Important Notifications: Mostrar solo las notificaciones importantes
@@ -1345,6 +1351,10 @@ Settings:
     Video Quality: Calidad de video
     Subtitles Enabled: Subtítulos activados
     Volume: Volumen
+    Sections:
+      Playback Per Channel: Reproducción por canal
+      Feeds Per Channel: Feeds por canal
+      Feeds Per Channel Description: Elegí para cada canal suscrito cuáles de sus subidas aparecen en tus feeds y cuáles te notifican.
   Download Settings:
     Download Settings: Descargas
     Enable Downloads: Activar descargas
@@ -2119,7 +2129,7 @@ Settings:
     Set Password: Establecer contraseña
     Remove Password: Eliminar contraseña
   Interface Customizer:
-    Customize Interface: "Personalizar interfaz"
+    Customize Player: "Personalizar reproductor"
     Preview: "Vista previa"
     Desktop: "Computadora"
     Mobile: "Celular"
@@ -2140,6 +2150,7 @@ Settings:
   Highlight Changed Settings Label: Modificados
   Subscription Tabs:
     Title: "Pestañas de suscripciones"
+    Customize: "Personalizar pestañas de suscripciones"
     Hint: "Cambiá el orden de las pestañas de la página Suscripciones. Las pestañas ocultas conservan su lugar para cuando vuelvas a mostrarlas."
     Hidden: "(oculta)"
   Profile Setting: "Solo la usa {profile}. Seleccioná para usar el valor compartido."
@@ -2161,7 +2172,6 @@ Settings:
   Advanced Options: "Opciones avanzadas"
   Related Settings: "Configuraciones relacionadas"
   Turn Off Elsewhere: "Desactivá «{setting}» en {location} para cambiar esto."
-  Turn On Elsewhere: "Activá «{setting}» en {location} para cambiar esto."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncios, publicidad, patrocinadores, saltar patrocinios, intros, autopromoción"
@@ -2223,6 +2233,7 @@ Settings:
       Enable Sync: "otros dispositivos, celular, teléfono, computadora"
     Data Settings:
       Export backup: "pasar a un dispositivo nuevo, copia de seguridad, guardar datos"
+  Turn On Above: Activá «{setting}» arriba para cambiar esto.
 Tutorial:
   Skip: Omitir
   Next: Siguiente
@@ -3324,7 +3335,7 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Los comentarios que publiques acá se siguen automáticamente para ver si reciben respuestas, siempre que los avisos de respuestas estén activados en la configuración de comentarios."
+    Watch Posted Comments: "Los comentarios que publiques acá se siguen automáticamente para ver si reciben respuestas, siempre que los avisos de respuestas estén activados en la configuración de notificaciones."
     Sync Subscriptions: "Mantiene sincronizados en ambos sentidos “Todos los canales” y tus suscripciones de YouTube. Cancelar una suscripción en YouTube quita el canal de todos los perfiles."
     Sync Playlists: "Tus listas de reproducción de YouTube, “Ver más tarde” y “Videos que me gustan” aparecen en “Tus listas de reproducción”, y los cambios que les hacés acá también se hacen en YouTube. No se sincronizan con tus otros dispositivos ni se incluyen cuando exportás todas las listas de reproducción o hacés una copia de seguridad de tus datos. Cuando desactivás esta opción o cerrás sesión, podés conservarlas en este dispositivo como listas de reproducción comunes. En cualquier caso, siguen en YouTube."
     Add to YouTube Watch History: "Agrega los videos que reproducís a tu historial de reproducciones de YouTube, para que las recomendaciones aprendan de ellos, salvo que esté en pausa en YouTube."

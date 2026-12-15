@@ -67,7 +67,7 @@ test('the bell is off per channel until turned on, which selects every type', as
   await expect(popoverLive).toHaveAttribute('aria-checked', 'true')
   await page.keyboard.press('Escape')
 
-  const settings = await goToSettingsSection(page, 'subscription')
+  const settings = await goToSettingsSection(page, 'channel')
   await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   const alpha = page.getByRole('group', { name: 'Alpha Channel' })
   await expect(alpha.getByRole('group', { name: 'Notify about new uploads' }).getByRole('checkbox', { name: 'Shorts' })).toHaveAttribute('aria-checked', 'false')

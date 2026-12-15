@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
     Profile Selector Remote Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
   Categories:
-    General Description: Dil, başlangıç, sekmeler ve çeviri
+    General Description: Başlangıç, sekmeler, bildirimler ve dil
     Appearance: Görünüm
     Appearance Description: Tema, düzen, gezinme ve video listeleri
     Content appearance: Video listeleri ve küçük resimler
     Layout: Düzen
-    Playback Description: "Kalite, arabelleğe alma, oynatıcı denetimleri, altyazılar ve kanal bazında ayarlar"
-    Subscriptions Description: Akış yenileme, yeni video bildirimleri ve RSS akışları
+    Playback Description: "Kalite, arabelleğe alma, denetimler, hareketler, görüntüleme modları ve altyazılar"
+    Subscriptions Description: Akış yenileme, diğer platformlar, RSS akışları ve kanal bazında ayarlar
     Downloads Description: İndirme klasörü, şablonlar, otomatik indirmeler ve küçük resimler
     Focus: Odak
     Focus Description: Gizlenen içerik, izleme sınırları, hatırlatıcılar ve ebeveyn denetimi
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Arka uçlar, harici araçlar, vekil sunucu ve tanılama"
     Alternative providers: Video ve meta veri sağlayıcıları
     Providers: Sağlayıcılar
-    System: Sistem
+    Troubleshooting: Sorun giderme
+    Behavior: Davranış
+    Controls: Denetimler
+    Viewing: Görüntüleme
+    Feeds: Akışlar
   Highlight Changed Settings: Varsayılanlardan farklı ayarları vurgula
   Reset Setting to Default: Bu ayarı varsayılanına sıfırla
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi
     Sections:
-      Startup and Tabs: Başlangıç ve sekmeler
       Language and Region: Dil ve bölge
       System: Sistem
       Browsing: Gezinme
+      Startup: Başlangıç
+      System Notifications: Sistem bildirimleri
+      In-App Notifications: Uygulama içi bildirimler
+      Notify About: Neler için bildirim gönderilsin
     Content Language:
       Content Language: İçerik dili
       App Language: Uygulama dili
@@ -824,7 +831,6 @@ Settings:
       Interface: "Arayüz"
       Side Bar and Header: "Kenar Çubuğu ve Üst Bilgi"
       Tabs: "Sekmeler"
-      Player: "Oynatıcı"
       Scrolling: "Kaydırma"
       Notifications: "Bildirimler"
     Only Show Important Notifications: Yalnızca önemli bildirimleri göster
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Video Kalitesi
     Subtitles Enabled: Alt Yazılar Etkin
     Volume: Ses Düzeyi
+    Sections:
+      Playback Per Channel: Kanal bazında oynatma
+      Feeds Per Channel: Kanal bazında akışlar
+      Feeds Per Channel Description: Abone olduğunuz her kanal için hangi yüklemelerinin akışlarınızda görüneceğini ve hangilerinin size bildirileceğini seçin.
   Download Settings:
     Download Settings: İndirilenler
     Enable Downloads: İndirmeleri Etkinleştir
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: Kilit açılıyor…
   No Settings Found: Ayar bulunamadı
   Interface Customizer:
-    Customize Interface: "Arayüzü özelleştir"
+    Customize Player: "Oynatıcıyı özelleştir"
     Preview: "Önizleme"
     Desktop: "Masaüstü"
     Mobile: "Mobil"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Değiştirilenler
   Subscription Tabs:
     Title: "Abonelik sekmeleri"
+    Customize: "Abonelik sekmelerini özelleştir"
     Hint: "Abonelikler sayfasındaki sekmelerin sırasını değiştirin. Gizlenen sekmeler, yeniden gösterdiğinizde yerlerini korur."
     Hidden: "(gizli)"
   Profile Setting: "Yalnızca {profile} kullanır. Bunun yerine ortak değeri kullanmak için seçin."
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "Gelişmiş seçenekler"
   Related Settings: "İlgili ayarlar"
   Turn Off Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını kapatın."
-  Turn On Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını açın."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamlar, sponsorlar, sponsoru atla, giriş, kapanış, kendi reklamı, tanıtım"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "diğer cihazlar, telefon, bilgisayar"
     Data Settings:
       Export backup: "yeni cihaza taşı, verileri kaydet, yedek"
+  Turn On Above: Bunu değiştirmek için yukarıdaki “{setting}” ayarını açın.
 Tutorial:
   Skip: Atla
   Next: İleri
@@ -2876,7 +2887,7 @@ Description:
   Music: Müzik
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Yorum ayarlarında yanıt bildirimleri açık olduğu sürece, burada paylaştığınız yorumlar yanıtlar için otomatik olarak izlenir."
+    Watch Posted Comments: "Bildirim ayarlarında yanıt bildirimleri açık olduğu sürece, burada paylaştığınız yorumlar yanıtlar için otomatik olarak izlenir."
     Sync Subscriptions: "Tüm Kanallar ile YouTube aboneliklerinizi iki yönlü olarak eşitler. YouTube'da abonelikten çıkmak kanalı tüm profillerden kaldırır."
     Sync Playlists: "YouTube oynatma listeleriniz, Daha sonra izle ve Beğenilen videolar, Oynatma Listelerin bölümünde görünür ve burada bunlarda yaptığınız değişiklikler YouTube'da da yapılır. Diğer cihazlarınızla eşitlenmez ve tüm oynatma listelerini dışa aktardığınızda veya verilerinizi yedeklediğinizde dahil edilmez. Bunu kapattığınızda veya oturumu kapattığınızda onları bu cihazda normal oynatma listeleri olarak tutabilirsiniz. Her iki durumda da YouTube'da kalırlar."
     Add to YouTube Watch History: "Oynattığınız videoları YouTube izleme geçmişinize ekler, böylece öneriler bunlardan öğrenir; geçmiş YouTube'da duraklatılmışsa eklemez."

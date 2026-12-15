@@ -63,7 +63,7 @@ test.describe('synced setting indicators', () => {
   })
 
   test('shares the subscription settings sync toggle between its button and subpage', async ({ page }) => {
-    const section = await goToSettingsSection(page, 'subscription')
+    const section = await goToSettingsSection(page, 'channel')
     const manager = section.locator('.manageButton').filter({ hasText: 'Subscription settings' })
     await manager.getByRole('button', { name: 'Stop syncing this setting' }).click()
     await expect(manager.getByRole('button', { name: 'Sync this setting' })).toHaveAttribute('aria-pressed', 'false')
@@ -77,7 +77,7 @@ test.describe('synced setting indicators', () => {
       return store.state.settings.syncServerSettingsExcluded
     })).not.toContain('subscriptionChannelSettings')
     await page.reload()
-    const reloaded = await goToSettingsSection(page, 'subscription')
+    const reloaded = await goToSettingsSection(page, 'channel')
     await expect(reloaded.locator('.manageButton').filter({ hasText: 'Subscription settings' })
       .getByRole('button', { name: 'Stop syncing this setting' })).toBeVisible()
   })
@@ -102,7 +102,6 @@ test.describe('synced setting indicators', () => {
     await expect(toggle).toBeChecked()
 
     // Neither settings that never sync nor settings each device keeps for itself offer a sync toggle.
-    await page.locator('.settingsWindow [data-settings-tab="system"]').click()
     for (const localOnly of [
       page.locator('label').filter({ hasText: 'Check for updates' }),
       page.locator('.select').filter({ hasText: 'System tray' })
@@ -113,31 +112,24 @@ test.describe('synced setting indicators', () => {
   })
 
   test('allows quick settings and navigation customization to be excluded independently', async ({ page }) => {
-    const customizer = await openInterfaceCustomizer(page, 'quick settings')
     const sync = page.locator('.settingsBreadcrumb .syncedSettingIndicator')
-    const selectTab = async (tab) => {
-      await customizer.locator(`[data-settings-subpage-tab="${tab}"]`).click()
-      await expect(customizer.locator(`[data-settings-subpage-tab="${tab}"]`)).toHaveAttribute('aria-selected', 'true')
-    }
+    const excluded = () => page.evaluate(() => window.$store.state.settings.syncServerSettingsExcluded)
 
+    await openInterfaceCustomizer(page, 'quick settings')
     await sync.click()
     await expect(sync).toHaveAccessibleName('Sync this setting')
-    await selectTab('navigation')
+    await page.locator('.settingsBackButton').click()
+    await openInterfaceCustomizer(page, 'navigation')
     await expect(sync).toHaveAccessibleName('Stop syncing this setting')
 
     await sync.click()
     await expect(sync).toHaveAccessibleName('Sync this setting')
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded
-    })).toEqual(['quickSettings', 'navigationItems'])
+    await expect.poll(excluded).toEqual(['quickSettings', 'navigationItems'])
 
-    await selectTab('quickSettings')
+    await page.locator('.settingsBackButton').click()
+    await openInterfaceCustomizer(page, 'quick settings')
     await sync.click()
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded
-    })).toEqual(['navigationItems'])
+    await expect.poll(excluded).toEqual(['navigationItems'])
   })
 
   for (const { section, label, settingKey } of [

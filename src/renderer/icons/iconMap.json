@@ -1131,6 +1131,10 @@
     "ri": "code-s-slash-line",
     "material": "code-rounded"
   },
+  "compass": {
+    "ri": "compass-3-line",
+    "material": "explore-outline-rounded"
+  },
   "rocket": {
     "ri": "rocket-line",
     "material": "rocket-launch-outline"

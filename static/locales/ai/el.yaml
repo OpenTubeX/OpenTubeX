@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Μπορείτε επίσης να πατήσετε παρατεταμένα το εικονίδιο προφίλ για να αλλάξετε προφίλ
     Profile Selector Remote Hint: Μπορείτε επίσης να πατήσετε παρατεταμένα το εικονίδιο προφίλ για να αλλάξετε προφίλ
   Categories:
-    General Description: Γλώσσα, εκκίνηση, καρτέλες και μετάφραση
+    General Description: Εκκίνηση, καρτέλες, ειδοποιήσεις και γλώσσα
     Appearance: Εμφάνιση
     Appearance Description: Θέμα, διάταξη, πλοήγηση και λίστες βίντεο
     Content appearance: Λίστες βίντεο και μικρογραφίες
     Layout: Διάταξη
-    Playback Description: "Ποιότητα, προσωρινή αποθήκευση, στοιχεία ελέγχου προγράμματος αναπαραγωγής, υπότιτλοι και ρυθμίσεις ανά κανάλι"
-    Subscriptions Description: Ανανέωση ροών, ειδοποιήσεις νέων βίντεο και ροές RSS
+    Playback Description: "Ποιότητα, προσωρινή αποθήκευση, στοιχεία ελέγχου, χειρονομίες, λειτουργίες προβολής και υπότιτλοι"
+    Subscriptions Description: Ανανέωση ροών, άλλες πλατφόρμες, ροές RSS και ρυθμίσεις ανά κανάλι
     Downloads Description: Φάκελος λήψεων, πρότυπα, αυτόματες λήψεις και μικρογραφίες
     Focus: Εστίαση
     Focus Description: Κρυφό περιεχόμενο, όρια προβολής, υπενθυμίσεις και γονικός έλεγχος
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Υπηρεσίες υποστήριξης, εξωτερικά εργαλεία, διακομιστής μεσολάβησης και διαγνωστικά"
     Alternative providers: Πάροχοι βίντεο και μεταδεδομένων
     Providers: Πάροχοι
-    System: Σύστημα
+    Troubleshooting: Αντιμετώπιση προβλημάτων
+    Behavior: Συμπεριφορά
+    Controls: Στοιχεία ελέγχου
+    Viewing: Προβολή
+    Feeds: Ροές
   Highlight Changed Settings: Επισήμανση ρυθμίσεων που διαφέρουν από τις προεπιλεγμένες
   Reset Setting to Default: Επαναφορά αυτής της ρύθμισης στην προεπιλεγμένη τιμή
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Παράβλεψη ρύθμισης απτικής ανάδρασης συστήματος
     Share Menu Playlist: Λίστα αναπαραγωγής για κοινοποιημένα βίντεο
     Sections:
-      Startup and Tabs: Εκκίνηση και καρτέλες
       Language and Region: Γλώσσα και περιοχή
       System: Σύστημα
       Browsing: Περιήγηση
+      Startup: Εκκίνηση
+      System Notifications: Ειδοποιήσεις συστήματος
+      In-App Notifications: Ειδοποιήσεις εντός εφαρμογής
+      Notify About: Για τι να ειδοποιείστε
     Content Language:
       Content Language: Γλώσσα περιεχομένου
       App Language: Γλώσσα εφαρμογής
@@ -824,7 +831,6 @@ Settings:
       Interface: "Διεπαφή"
       Side Bar and Header: "Πλευρική στήλη και κεφαλίδα"
       Tabs: "Καρτέλες"
-      Player: "Πρόγραμμα αναπαραγωγής"
       Scrolling: "Κύλιση"
       Notifications: "Ειδοποιήσεις"
     Only Show Important Notifications: Εμφάνιση μόνο σημαντικών ειδοποιήσεων
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Ποιότητα βίντεο
     Subtitles Enabled: Υπότιτλοι ενεργοποιημένοι
     Volume: Ένταση ήχου
+    Sections:
+      Playback Per Channel: Αναπαραγωγή ανά κανάλι
+      Feeds Per Channel: Ροές ανά κανάλι
+      Feeds Per Channel Description: Επιλέξτε για κάθε κανάλι στο οποίο είστε συνδρομητής ποιες από τις μεταφορτώσεις του εμφανίζονται στις ροές σας και για ποιες λαμβάνετε ειδοποίηση.
   Download Settings:
     Download Settings: Λήψεις
     Enable Downloads: Ενεργοποίηση λήψεων
@@ -1994,7 +2004,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Απενεργοποίηση επιτάχυνσης υλικού
   Interface Customizer:
-    Customize Interface: "Προσαρμογή διεπαφής"
+    Customize Player: "Προσαρμογή προγράμματος αναπαραγωγής"
     Preview: "Προεπισκόπηση"
     Desktop: "Υπολογιστής"
     Mobile: "Κινητό"
@@ -2015,6 +2025,7 @@ Settings:
   Highlight Changed Settings Label: Αλλαγμένες
   Subscription Tabs:
     Title: "Καρτέλες συνδρομών"
+    Customize: "Προσαρμογή καρτελών συνδρομών"
     Hint: "Αλλάξτε τη σειρά των καρτελών στη σελίδα «Συνδρομές». Οι κρυφές καρτέλες διατηρούν τη θέση τους για όταν τις εμφανίσετε ξανά."
     Hidden: "(κρυφή)"
   Profile Setting: "Χρησιμοποιείται μόνο από το {profile}. Επιλέξτε για να χρησιμοποιήσετε την κοινή τιμή."
@@ -2036,7 +2047,6 @@ Settings:
   Advanced Options: "Επιλογές για προχωρημένους"
   Related Settings: "Σχετικές ρυθμίσεις"
   Turn Off Elsewhere: "Απενεργοποιήστε το «{setting}» στην ενότητα {location} για να το αλλάξετε."
-  Turn On Elsewhere: "Ενεργοποιήστε το «{setting}» στην ενότητα {location} για να το αλλάξετε."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "διαφημίσεις, χορηγοί, παράλειψη χορηγών, εισαγωγή, κλείσιμο, αυτοπροβολή"
@@ -2098,6 +2108,7 @@ Settings:
       Enable Sync: "άλλες συσκευές, κινητό, τηλέφωνο, υπολογιστής"
     Data Settings:
       Export backup: "μεταφορά σε νέα συσκευή, αντίγραφο ασφαλείας, αποθήκευση δεδομένων"
+  Turn On Above: Ενεργοποιήστε το «{setting}» παραπάνω για να το αλλάξετε.
 Tutorial:
   Skip: Παράλειψη
   Next: Επόμενο
@@ -2892,7 +2903,7 @@ Description:
   Music: Μουσική
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Τα σχόλια που δημοσιεύετε εδώ παρακολουθούνται αυτόματα για απαντήσεις, εφόσον οι ειδοποιήσεις απαντήσεων είναι ενεργές στις ρυθμίσεις σχολίων."
+    Watch Posted Comments: "Τα σχόλια που δημοσιεύετε εδώ παρακολουθούνται αυτόματα για απαντήσεις, εφόσον οι ειδοποιήσεις απαντήσεων είναι ενεργές στις ρυθμίσεις ειδοποιήσεων."
     Sync Subscriptions: "Συγχρονίζει τα «Όλα τα κανάλια» και τις συνδρομές σας στο YouTube και προς τις δύο κατευθύνσεις. Η κατάργηση εγγραφής στο YouTube αφαιρεί το κανάλι από κάθε προφίλ."
     Sync Playlists: "Οι λίστες αναπαραγωγής σας στο YouTube, το «Παρακολούθηση αργότερα» και τα «Βίντεο που μου αρέσουν» εμφανίζονται στις «Προσωπικές Λίστες αναπαραγωγής» και οι αλλαγές που κάνετε σε αυτές εδώ γίνονται και στο YouTube. Δεν συγχρονίζονται με τις άλλες συσκευές σας και δεν περιλαμβάνονται όταν εξάγετε όλες τις λίστες αναπαραγωγής ή δημιουργείτε αντίγραφο ασφαλείας των δεδομένων σας. Όταν το απενεργοποιείτε ή αποσυνδέεστε, μπορείτε να τις διατηρήσετε σε αυτήν τη συσκευή ως κανονικές λίστες αναπαραγωγής. Σε κάθε περίπτωση, παραμένουν στο YouTube."
     Add to YouTube Watch History: "Προσθέτει τα βίντεο που αναπαράγετε στο ιστορικό παρακολούθησης του YouTube, ώστε οι προτάσεις να μαθαίνουν από αυτά, εκτός αν είναι σε παύση στο YouTube."

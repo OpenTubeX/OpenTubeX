@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
     Profile Selector Remote Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
   Categories:
-    General Description: Ngôn ngữ, khởi động, thẻ và bản dịch
+    General Description: Khởi động, thẻ, thông báo và ngôn ngữ
     Appearance: Giao diện
     Appearance Description: Chủ đề, bố cục, điều hướng và danh sách video
     Content appearance: Danh sách video và hình thu nhỏ
     Layout: Bố cục
-    Playback Description: "Chất lượng, bộ đệm, điều khiển trình phát, phụ đề và cài đặt theo từng kênh"
-    Subscriptions Description: Làm mới bảng tin, thông báo video mới và nguồn cấp RSS
+    Playback Description: "Chất lượng, bộ đệm, điều khiển, cử chỉ, chế độ xem và phụ đề"
+    Subscriptions Description: Làm mới bảng tin, nền tảng khác, nguồn cấp RSS và cài đặt theo từng kênh
     Downloads Description: Thư mục tải xuống, mẫu, tải xuống tự động và hình thu nhỏ
     Focus: Tập trung
     Focus Description: Nội dung bị ẩn, giới hạn xem, lời nhắc và kiểm soát của phụ huynh
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Phần phụ trợ, công cụ bên ngoài, proxy và chẩn đoán"
     Alternative providers: Nhà cung cấp video và siêu dữ liệu
     Providers: Nhà cung cấp
-    System: Hệ thống
+    Troubleshooting: Khắc phục sự cố
+    Behavior: Hành vi
+    Controls: Điều khiển
+    Viewing: Xem
+    Feeds: Bảng tin
   Highlight Changed Settings: Đánh dấu cài đặt khác mặc định
   Reset Setting to Default: Đặt lại cài đặt này về mặc định
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
     Sections:
-      Startup and Tabs: Khởi động và thẻ
       Language and Region: Ngôn ngữ và khu vực
       System: Hệ thống
       Browsing: Duyệt
+      Startup: Khởi động
+      System Notifications: Thông báo hệ thống
+      In-App Notifications: Thông báo trong ứng dụng
+      Notify About: Nội dung cần thông báo
     Content Language:
       Content Language: Ngôn ngữ nội dung
       App Language: Ngôn ngữ ứng dụng
@@ -824,7 +831,6 @@ Settings:
       Interface: "Giao diện"
       Side Bar and Header: "Thanh bên và tiêu đề"
       Tabs: "Thẻ"
-      Player: "Trình phát"
       Scrolling: "Cuộn"
       Notifications: "Thông báo"
     Only Show Important Notifications: Chỉ hiển thị thông báo quan trọng
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Chất lượng video
     Subtitles Enabled: Đã bật phụ đề
     Volume: Âm lượng
+    Sections:
+      Playback Per Channel: Phát theo kênh
+      Feeds Per Channel: Bảng tin theo kênh
+      Feeds Per Channel Description: Chọn cho từng kênh đã đăng ký những video tải lên nào xuất hiện trong bảng tin của bạn và những video nào sẽ thông báo cho bạn.
   Download Settings:
     Download Settings: Tải xuống
     Enable Downloads: Bật tải xuống
@@ -1990,7 +2000,7 @@ Settings:
   Search Settings: Tìm trong cài đặt
   No Settings Found: Không tìm thấy cài đặt
   Interface Customizer:
-    Customize Interface: "Tùy chỉnh giao diện"
+    Customize Player: "Tùy chỉnh trình phát"
     Preview: "Xem trước"
     Desktop: "Máy tính"
     Mobile: "Di động"
@@ -2011,6 +2021,7 @@ Settings:
   Highlight Changed Settings Label: Đã thay đổi
   Subscription Tabs:
     Title: "Thẻ đăng ký"
+    Customize: "Tùy chỉnh thẻ đăng ký"
     Hint: "Thay đổi thứ tự các thẻ trên trang Đăng ký. Các thẻ bị ẩn vẫn giữ vị trí cho đến khi bạn hiển thị lại."
     Hidden: "(đã ẩn)"
   Profile Setting: "Chỉ {profile} sử dụng. Chọn để dùng giá trị dùng chung thay thế."
@@ -2032,7 +2043,6 @@ Settings:
   Advanced Options: "Tùy chọn nâng cao"
   Related Settings: "Cài đặt liên quan"
   Turn Off Elsewhere: "Tắt “{setting}” trong {location} để thay đổi mục này."
-  Turn On Elsewhere: "Bật “{setting}” trong {location} để thay đổi mục này."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "quảng cáo, nhà tài trợ, bỏ qua tài trợ, đoạn mở đầu, đoạn kết, tự quảng bá"
@@ -2094,6 +2104,7 @@ Settings:
       Enable Sync: "thiết bị khác, điện thoại, máy tính"
     Data Settings:
       Export backup: "chuyển sang thiết bị mới, lưu dữ liệu, sao lưu"
+  Turn On Above: Bật “{setting}” ở trên để thay đổi mục này.
 Tutorial:
   Skip: Bỏ qua
   Next: Tiếp
@@ -2893,7 +2904,7 @@ Description:
   Music: Âm nhạc
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Bình luận bạn đăng ở đây sẽ được tự động theo dõi phản hồi, miễn là thông báo phản hồi đang bật trong phần cài đặt bình luận."
+    Watch Posted Comments: "Bình luận bạn đăng ở đây sẽ được tự động theo dõi phản hồi, miễn là thông báo phản hồi đang bật trong phần cài đặt thông báo."
     Sync Subscriptions: "Đồng bộ hai chiều Tất cả kênh và các kênh đăng ký YouTube của bạn. Hủy đăng ký trên YouTube sẽ xóa kênh khỏi mọi hồ sơ."
     Sync Playlists: "Danh sách phát YouTube, Xem sau và Video đã thích của bạn sẽ xuất hiện trong Danh sách phát của bạn, và những thay đổi bạn thực hiện với chúng tại đây cũng được áp dụng trên YouTube. Chúng không được đồng bộ sang các thiết bị khác của bạn và không được bao gồm khi bạn xuất tất cả danh sách phát hoặc sao lưu dữ liệu. Khi bạn tắt tùy chọn này hoặc đăng xuất, bạn có thể giữ chúng trên thiết bị này dưới dạng danh sách phát thông thường. Dù thế nào, chúng vẫn còn trên YouTube."
     Add to YouTube Watch History: "Thêm video bạn phát vào lịch sử xem YouTube của bạn để đề xuất học hỏi từ đó, trừ khi lịch sử đang bị tạm dừng trên YouTube."

@@ -583,7 +583,7 @@ Settings:
     Automatic unloading help: میموری خالی کرنے کے لیے سب سے پرانے پس منظر کے ٹیبز ان لوڈ کریں۔ فعال اور چلنے والے ٹیبز لوڈ رہتے ہیں۔
     Memory threshold help: رینڈرر کی میموری حد کا فیصد، نہ کہ سسٹم کی کل RAM کا۔
   Interface Customizer:
-    Customize Interface: انٹرفیس کو حسب ضرورت بنائیں
+    Customize Player: "پلیئر کو حسب ضرورت بنائیں"
     Preview: پیش نظارہ
     Desktop: ڈیسک ٹاپ
     Mobile: موبائل
@@ -635,13 +635,13 @@ Settings:
     Profile Selector Touch Hint: پروفائل تبدیل کرنے کے لیے آپ پروفائل آئیکن کو دبا کر بھی رکھ سکتے ہیں
     Profile Selector Remote Hint: پروفائل تبدیل کرنے کے لیے آپ پروفائل آئیکن کو دبا کر بھی رکھ سکتے ہیں
   Categories:
-    General Description: زبان، آغاز، ٹیبز اور ترجمہ
+    General Description: آغاز، ٹیبز، اطلاعات اور زبان
     Appearance: ظاہری شکل
     Appearance Description: تھیم، لے آؤٹ، نیویگیشن اور ویڈیو فہرستیں
     Content appearance: ویڈیو فہرستیں اور تھمب نیلز
     Layout: لے آؤٹ
-    Playback Description: "کوالٹی، بفرنگ، پلیئر کنٹرولز، کیپشنز اور ہر چینل کی سیٹنگز"
-    Subscriptions Description: فیڈ ریفریش، نئی ویڈیوز کی اطلاعات اور RSS فیڈز
+    Playback Description: "کوالٹی، بفرنگ، کنٹرولز، اشارے، دیکھنے کے موڈز اور کیپشنز"
+    Subscriptions Description: فیڈ ریفریش، دیگر پلیٹ فارمز، RSS فیڈز اور ہر چینل کی سیٹنگز
     Downloads Description: ڈاؤن لوڈ فولڈر، ٹیمپلیٹس، خودکار ڈاؤن لوڈز اور تھمب نیلز
     Focus: توجہ
     Focus Description: پوشیدہ مواد، دیکھنے کی حدیں، یاد دہانیاں اور والدین کا کنٹرول
@@ -656,7 +656,11 @@ Settings:
     Advanced Description: "بیک اینڈز، بیرونی ٹولز، پراکسی اور تشخیص"
     Alternative providers: ویڈیو اور میٹا ڈیٹا فراہم کنندگان
     Providers: فراہم کنندگان
-    System: سسٹم
+    Troubleshooting: مسائل کا حل
+    Behavior: رویہ
+    Controls: کنٹرولز
+    Viewing: دیکھنا
+    Feeds: فیڈز
   Highlight Changed Settings: ڈیفالٹ سے تبدیل شدہ سیٹنگز کو نمایاں کریں
   Reset Setting to Default: اس سیٹنگ کو ڈیفالٹ پر ری سیٹ کریں
   Performance Impact:
@@ -861,10 +865,13 @@ Settings:
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
     Sections:
-      Startup and Tabs: آغاز اور ٹیبز
       Language and Region: زبان اور خطہ
       System: سسٹم
       Browsing: براؤزنگ
+      Startup: آغاز
+      System Notifications: سسٹم اطلاعات
+      In-App Notifications: ایپ کے اندر اطلاعات
+      Notify About: کن چیزوں کی اطلاع دی جائے
     Content Language:
       Content Language: مواد کی زبان
       App Language: ایپ کی زبان
@@ -894,7 +901,6 @@ Settings:
       Interface: "انٹرفیس"
       Side Bar and Header: "سائیڈ بار اور ہیڈر"
       Tabs: "ٹیبز"
-      Player: "پلیئر"
       Scrolling: "اسکرولنگ"
       Notifications: "اطلاعات"
     Only Show Important Notifications: صرف اہم اطلاعات دکھائیں
@@ -1338,6 +1344,10 @@ Settings:
     Video Quality: ویڈیو کوالٹی
     Subtitles Enabled: سب ٹائٹلز فعال
     Volume: والیوم
+    Sections:
+      Playback Per Channel: ہر چینل کا پلے بیک
+      Feeds Per Channel: ہر چینل کی فیڈز
+      Feeds Per Channel Description: ہر سبسکرائب کردہ چینل کے لیے منتخب کریں کہ اس کی کون سی اپ لوڈز آپ کی فیڈز میں دکھائی دیں اور کن کی آپ کو اطلاع دی جائے۔
   Download Settings:
     Download Settings: ڈاؤن لوڈز
     Enable Downloads: ڈاؤن لوڈز فعال کریں
@@ -2110,6 +2120,7 @@ Settings:
   Highlight Changed Settings Label: تبدیل شدہ
   Subscription Tabs:
     Title: "سبسکرپشن ٹیبز"
+    Customize: "سبسکرپشن ٹیبز کو حسب ضرورت بنائیں"
     Hint: "سبسکرپشنز صفحے پر ٹیبز کی ترتیب تبدیل کریں۔ چھپے ہوئے ٹیبز دوبارہ دکھانے کے لیے اپنی جگہ برقرار رکھتے ہیں۔"
     Hidden: "(چھپا ہوا)"
   Profile Setting: "صرف {profile} استعمال کرتا ہے۔ اس کے بجائے مشترکہ قدر استعمال کرنے کے لیے منتخب کریں۔"
@@ -2131,7 +2142,6 @@ Settings:
   Advanced Options: "ایڈوانسڈ آپشنز"
   Related Settings: "متعلقہ سیٹنگز"
   Turn Off Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” بند کریں۔"
-  Turn On Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” آن کریں۔"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "اشتہارات, سپانسرز, سپانسر چھوڑیں, انٹرو, آؤٹرو, خود تشہیر"
@@ -2193,6 +2203,7 @@ Settings:
       Enable Sync: "دوسرے آلات, فون, کمپیوٹر"
     Data Settings:
       Export backup: "نئے آلے پر منتقل کریں, ڈیٹا محفوظ کریں, بیک اپ"
+  Turn On Above: اسے بدلنے کے لیے اوپر “{setting}” آن کریں۔
 Tutorial:
   Skip: چھوڑیں
   Next: اگلا
@@ -3014,7 +3025,7 @@ Description:
   Music: موسیقی
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "یہاں پوسٹ کیے گئے آپ کے تبصرے جوابات کے لیے خود بخود زیرِ نگرانی رکھے جاتے ہیں، جب تک کمنٹس کی ترتیبات میں جوابات کی اطلاعات آن ہوں۔"
+    Watch Posted Comments: "یہاں پوسٹ کیے گئے آپ کے تبصرے جوابات کے لیے خود بخود زیرِ نگرانی رکھے جاتے ہیں، جب تک اطلاعات کی ترتیبات میں جوابات کی اطلاعات آن ہوں۔"
     Sync Subscriptions: "تمام چینلز اور آپ کی YouTube سبسکرپشنز کو دونوں سمتوں میں سنک رکھتا ہے۔ YouTube پر ان سبسکرائب کرنے سے چینل ہر پروفائل سے ہٹ جاتا ہے۔"
     Sync Playlists: "آپ کی YouTube پلے لسٹس، بعد میں دیکھیں، اور پسند کردہ ویڈیوز آپ کی پلے لسٹس میں نظر آتی ہیں، اور یہاں ان میں کی گئی تبدیلیاں YouTube پر بھی ہو جاتی ہیں۔ یہ آپ کی دوسری ڈیوائسز کے ساتھ سنک نہیں ہوتیں، اور تمام پلے لسٹس ایکسپورٹ کرنے یا اپنے ڈیٹا کا بیک اپ لینے پر شامل نہیں ہوتیں۔ اسے بند کرنے یا سائن آؤٹ کرنے پر آپ انہیں اس ڈیوائس پر عام پلے لسٹس کے طور پر رکھ سکتے ہیں۔ دونوں صورتوں میں، یہ YouTube پر موجود رہتی ہیں۔"
     Add to YouTube Watch History: "آپ جو ویڈیوز چلاتے ہیں انہیں آپ کی YouTube واچ ہسٹری میں شامل کرتا ہے تاکہ تجاویز ان سے سیکھیں، جب تک کہ YouTube پر یہ موقوف نہ ہو۔"

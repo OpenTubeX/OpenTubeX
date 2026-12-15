@@ -576,13 +576,13 @@ Settings:
     Profile Selector Touch Hint: Du kan òg trykke lenge på profilikonet for å byte profil
     Profile Selector Remote Hint: Du kan òg trykkje og halde på profilikonet for å byte profil
   Categories:
-    General Description: Språk, oppstart, faner og omsetjing
+    General Description: Oppstart, faner, varsel og språk
     Appearance: Utsjånad
     Appearance Description: Tema, oppsett, navigasjon og videolister
     Content appearance: Videolister og miniatyrbilete
     Layout: Oppsett
-    Playback Description: "Kvalitet, bufring, avspelarkontrollar, undertekstar og innstillingar per kanal"
-    Subscriptions Description: Oppdatering av straumar, varsel om nye videoar og RSS-straumar
+    Playback Description: "Kvalitet, bufring, kontrollar, rørsler, visingsmodusar og undertekstar"
+    Subscriptions Description: Oppdatering av straumar, andre plattformer, RSS-straumar og innstillingar per kanal
     Downloads Description: Nedlastingsmappe, malar, automatiske nedlastingar og miniatyrbilete
     Focus: Fokus
     Focus Description: Skjult innhald, visingsgrenser, påminningar og foreldrekontroll
@@ -597,7 +597,11 @@ Settings:
     Advanced Description: "Bakgrunnstenester, eksterne verktøy, mellomtenar og diagnostikk"
     Alternative providers: Tilbydarar av video og metadata
     Providers: Leverandørar
-    System: System
+    Troubleshooting: Feilsøking
+    Behavior: Åtferd
+    Controls: Kontrollar
+    Viewing: Vising
+    Feeds: Straumar
   Highlight Changed Settings: Framhev innstillingar som er endra frå standardverdiane
   Reset Setting to Default: Still denne innstillinga tilbake til standardverdien
   Performance Impact:
@@ -809,10 +813,13 @@ Settings:
     Ignore System Haptics Setting: Ignorer systeminnstillinga for haptisk tilbakemelding
     Share Menu Playlist: Speleliste for delte videoar
     Sections:
-      Startup and Tabs: Oppstart og faner
       Language and Region: Språk og region
       System: System
       Browsing: Navigering
+      Startup: Oppstart
+      System Notifications: Systemvarsel
+      In-App Notifications: Varsel i appen
+      Notify About: Kva du skal varslast om
     Content Language:
       Content Language: Innhaldsspråk
       App Language: Appspråk
@@ -842,7 +849,6 @@ Settings:
       Interface: "Grensesnitt"
       Side Bar and Header: "Sidefelt og topptekst"
       Tabs: "Faner"
-      Player: "Avspelar"
       Scrolling: "Rulling"
       Notifications: "Varsel"
     Only Show Important Notifications: Vis berre viktige varsel
@@ -1355,6 +1361,10 @@ Settings:
     Video Quality: Videokvalitet
     Subtitles Enabled: Undertekstar på
     Volume: Lydstyrke
+    Sections:
+      Playback Per Channel: Avspeling per kanal
+      Feeds Per Channel: Straumar per kanal
+      Feeds Per Channel Description: Vel for kvar kanal du abonnerer på kva for opplastingar som blir viste i straumane dine, og kva for nokre du blir varsla om.
   External Player Settings:
     Ignore Default Arguments: Ignorer standardargument
   Download Settings:
@@ -2159,7 +2169,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Slå av maskinvareakselerasjon
   Interface Customizer:
-    Customize Interface: "Tilpass grensesnitt"
+    Customize Player: "Tilpass avspelaren"
     Preview: "Førehandsvising"
     Desktop: "Datamaskin"
     Mobile: "Mobil"
@@ -2180,6 +2190,7 @@ Settings:
   Highlight Changed Settings Label: Endra
   Subscription Tabs:
     Title: "Abonnementsfaner"
+    Customize: "Tilpass abonnementsfaner"
     Hint: "Endra rekkjefølgja på fanene på Abonnement-sida. Gøymde faner held på plassen sin til du viser dei att."
     Hidden: "(gøymd)"
   Profile Setting: "Berre brukt av {profile}. Vel for å bruke den delte verdien i staden."
@@ -2201,7 +2212,6 @@ Settings:
   Advanced Options: "Avanserte alternativ"
   Related Settings: "Relaterte innstillingar"
   Turn Off Elsewhere: "Slå av «{setting}» under {location} for å endre dette."
-  Turn On Elsewhere: "Slå på «{setting}» under {location} for å endre dette."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklame, annonsar, sponsorar, hopp over sponsorar, intro, outro, sjølvpromotering"
@@ -2263,6 +2273,7 @@ Settings:
       Enable Sync: "andre einingar, telefon, datamaskin, synkronisere"
     Data Settings:
       Export backup: "flytte til ny eining, lagre data, tryggingskopi"
+  Turn On Above: Slå på «{setting}» ovanfor for å endre dette.
 Tutorial:
   Skip: Hopp over
   Next: Neste
@@ -3186,7 +3197,7 @@ Description:
   Music: Musikk
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentarar du legg ut her, vert automatisk overvaka for svar så lenge svarvarsel er slått på i kommentarinnstillingane."
+    Watch Posted Comments: "Kommentarar du legg ut her, vert automatisk overvaka for svar så lenge svarvarsel er slått på i varslingsinnstillingane."
     Add to YouTube Watch History: "Legg til videoane du spelar av, i visingshistorikken din på YouTube, slik at tilrådingane lærer av dei, med mindre han er sett på pause på YouTube."
     YouTube Watch History: "Om YouTube lagrar videoane du ser med denne kanalen, på alle einingar. Om du slår av dette, blir visingshistorikken på YouTube sett på pause."
     Rate Videos: "Viser knappar for å like og mislike videoar og innlegg. For å vise vurderinga di blir kvar video du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva videoar du opnar, også når dei ikkje blir lagde til i sjåarloggen din. Vurderingar av innlegg blir ikkje slått opp, så berre dei du gjev her, blir viste."

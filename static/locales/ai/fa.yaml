@@ -590,13 +590,13 @@ Settings:
     Profile Selector Touch Hint: برای تعویض نمایه می‌توانید نماد نمایه را لمس کرده و نگه دارید
     Profile Selector Remote Hint: برای تعویض نمایه می‌توانید نماد نمایه را فشار داده و نگه دارید
   Categories:
-    General Description: زبان، راه‌اندازی، زبانه‌ها و ترجمه
+    General Description: راه‌اندازی، زبانه‌ها، اعلان‌ها و زبان
     Appearance: ظاهر
     Appearance Description: پوسته، چیدمان، پیمایش و فهرست‌های ویدیو
     Content appearance: فهرست ویدیوها و تصاویر بندانگشتی
     Layout: چیدمان
-    Playback Description: "کیفیت، بافر، کنترل‌های پخش‌کننده، زیرنویس‌ها و تنظیمات هر کانال"
-    Subscriptions Description: تازه‌سازی خوراک‌ها، اعلان ویدیوهای جدید و خوراک‌های RSS
+    Playback Description: "کیفیت، بافر، کنترل‌ها، اشاره‌ها، حالت‌های نمایش و زیرنویس‌ها"
+    Subscriptions Description: تازه‌سازی خوراک‌ها، سکوهای دیگر، خوراک‌های RSS و تنظیمات هر کانال
     Downloads Description: پوشه بارگیری، الگوها، بارگیری‌های خودکار و تصاویر بندانگشتی
     Focus: تمرکز
     Focus Description: محتوای پنهان، محدودیت‌های تماشا، یادآورها و کنترل والدین
@@ -611,7 +611,11 @@ Settings:
     Advanced Description: "پشتیبان‌های سمت سرور، ابزارهای خارجی، پراکسی و عیب‌یابی"
     Alternative providers: ارائه‌دهندگان ویدیو و فراداده
     Providers: ارائه‌دهندگان
-    System: سیستم
+    Troubleshooting: عیب‌یابی
+    Behavior: رفتار
+    Controls: کنترل‌ها
+    Viewing: نمایش
+    Feeds: خوراک‌ها
   Highlight Changed Settings: برجسته کردن تنظیمات تغییرکرده نسبت به پیش‌فرض‌ها
   Reset Setting to Default: بازنشانی این تنظیم به مقدار پیش‌فرض
   Performance Impact:
@@ -816,10 +820,13 @@ Settings:
     Ignore System Haptics Setting: نادیده گرفتن تنظیم بازخورد لمسی سیستم
     Share Menu Playlist: فهرست پخش برای ویدیوهای اشتراک‌گذاری‌شده
     Sections:
-      Startup and Tabs: راه‌اندازی و زبانه‌ها
       Language and Region: زبان و منطقه
       System: سیستم
       Browsing: مرور
+      Startup: راه‌اندازی
+      System Notifications: اعلان‌های سیستم
+      In-App Notifications: اعلان‌های درون‌برنامه‌ای
+      Notify About: اعلان درباره‌ی چه چیزهایی
     Content Language:
       Content Language: زبان محتوا
       App Language: زبان برنامه
@@ -849,7 +856,6 @@ Settings:
       Interface: "رابط کاربری"
       Side Bar and Header: "نوار کناری و سرصفحه"
       Tabs: "زبانه‌ها"
-      Player: "پخش‌کننده"
       Scrolling: "پیمایش"
       Notifications: "اعلان‌ها"
     Only Show Important Notifications: فقط اعلان‌های مهم نمایش داده شوند
@@ -1296,6 +1302,10 @@ Settings:
     Video Quality: کیفیت ویدیو
     Subtitles Enabled: زیرنویس فعال است
     Volume: بلندی صدا
+    Sections:
+      Playback Per Channel: پخش برای هر کانال
+      Feeds Per Channel: خوراک‌ها برای هر کانال
+      Feeds Per Channel Description: برای هر کانال مشترک‌شده انتخاب کنید کدام بارگذاری‌های آن در خوراک‌های شما نمایش داده شود و برای کدام به شما اعلان داده شود.
   Download Settings:
     Download Settings: بارگیری‌ها
     Enable Downloads: فعال‌کردن بارگیری‌ها
@@ -2049,7 +2059,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: غیرفعال کردن شتاب‌دهی سخت‌افزاری
   Interface Customizer:
-    Customize Interface: "سفارشی‌سازی رابط"
+    Customize Player: "سفارشی‌سازی پخش‌کننده"
     Preview: "پیش‌نمایش"
     Desktop: "رایانه"
     Mobile: "موبایل"
@@ -2070,6 +2080,7 @@ Settings:
   Highlight Changed Settings Label: تغییرکرده
   Subscription Tabs:
     Title: "برگه‌های اشتراک"
+    Customize: "سفارشی‌سازی برگه‌های اشتراک"
     Hint: "ترتیب برگه‌های صفحهٔ اشتراک‌ها را تغییر دهید. برگه‌های پنهان جای خود را برای زمانی که دوباره نمایششان دهید حفظ می‌کنند."
     Hidden: "(پنهان)"
   Profile Setting: "فقط {profile} از آن استفاده می‌کند. برای استفاده از مقدار مشترک انتخاب کنید."
@@ -2091,7 +2102,6 @@ Settings:
   Advanced Options: "گزینه‌های پیشرفته"
   Related Settings: "تنظیمات مرتبط"
   Turn Off Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} خاموش کنید."
-  Turn On Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} روشن کنید."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "تبلیغات, اسپانسر, رد کردن اسپانسر, تیتراژ آغازین, تیتراژ پایانی, تبلیغ شخصی"
@@ -2153,6 +2163,7 @@ Settings:
       Enable Sync: "دستگاه‌های دیگر, گوشی, تلفن, کامپیوتر, رایانه"
     Data Settings:
       Export backup: "انتقال به دستگاه جدید, پشتیبان, بکاپ, ذخیره داده‌ها"
+  Turn On Above: برای تغییر این مورد، «{setting}» را در بالا روشن کنید.
 Tutorial:
   Skip: ردکردن
   Next: بعدی
@@ -2979,7 +2990,7 @@ Description:
   Music: موسیقی
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "نظرهایی که اینجا ارسال می‌کنید به‌طور خودکار برای پاسخ‌ها پیگیری می‌شوند، تا زمانی که اعلان پاسخ‌ها در تنظیمات نظرات روشن باشد."
+    Watch Posted Comments: "نظرهایی که اینجا ارسال می‌کنید به‌طور خودکار برای پاسخ‌ها پیگیری می‌شوند، تا زمانی که اعلان پاسخ‌ها در تنظیمات اعلان‌ها روشن باشد."
     Add to YouTube Watch History: "ویدیوهایی را که پخش می‌کنید به تاریخچهٔ تماشای YouTube شما می‌افزاید تا پیشنهادها از آن‌ها یاد بگیرند، مگر اینکه تاریخچه در YouTube متوقف باشد."
     YouTube Watch History: "اینکه آیا YouTube ویدیوهایی را که با این کانال تماشا می‌کنید، در همهٔ دستگاه‌ها ذخیره می‌کند. خاموش کردن این گزینه تاریخچهٔ تماشا را در YouTube متوقف می‌کند."
     Rate Videos: "دکمه‌های پسندیدن و نپسندیدن را روی ویدیوها و پست‌ها نشان می‌دهد. برای نمایش امتیاز شما، هر ویدیویی که باز می‌کنید با حسابتان در YouTube جست‌وجو می‌شود، بنابراین YouTube می‌فهمد کدام ویدیوها را باز می‌کنید، حتی اگر به سابقهٔ تماشای شما اضافه نشوند. امتیاز پست‌ها جست‌وجو نمی‌شود، بنابراین فقط امتیازهایی که اینجا می‌دهید نشان داده می‌شوند."

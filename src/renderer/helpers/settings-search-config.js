@@ -1,44 +1,30 @@
-const GENERAL_EVERYDAY_KEYS = new Set([
-  'Sections',
-  'Avoid translation',
+// General Settings strings, by the tab of General that shows them
+const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Auto Load Comments',
   'Auto Load Next Page',
-  'General Settings',
   'Check for Updates',
-  'Close Window With Last Tab',
-  'Comment Translation',
   'Confirm Before',
-  'Content Language',
   'Confirmation Options',
   'Default Landing Page',
-  'Enable Tabs',
-  'Extra Thumbnail Action Button',
-  'Locale Preference',
-  'System Tray',
-  'Taskbar Media Buttons',
-  'New Tab Position',
-  'Notifications',
-  'Open Deep Links In New Window',
-  'Open Profile List First',
-  'Platforms You Use',
-  'Region for Trending',
-  'Reply Notifications',
-  'Startup Behavior',
-  'Swipe to refresh',
-  'Switch to New Tabs',
   'Haptic Feedback',
   'Ignore System Haptics Setting',
+  'Open Profile List First',
+  'Platforms You Use',
   'Share Menu Playlist',
-  'Thumbnail Swipe Gestures',
-  'System Default',
-  'Tab Close Focus',
-  'Use AI Translation Completions',
-  'Watched Comments'
+  'Startup Behavior',
+  'Swipe to refresh',
+  'System Tray',
+  'Taskbar Media Buttons'
 ])
-
-// General Settings strings on the Language and region and System tabs of
-// General; the other everyday ones are on its Browsing tab, or, like the
-// section headings, found on whichever tab shows them.
+const GENERAL_TABS_TAB_KEYS = new Set([
+  'Close Window With Last Tab',
+  'Enable Tabs',
+  'New Tab Position',
+  'Open Deep Links In New Window',
+  'Switch to New Tabs',
+  'Tab Close Focus'
+])
+const GENERAL_NOTIFICATIONS_TAB_KEYS = new Set(['Notifications', 'Reply Notifications', 'Watched Comments'])
 const GENERAL_LANGUAGE_TAB_KEYS = new Set([
   'Avoid translation',
   'Comment Translation',
@@ -49,19 +35,16 @@ const GENERAL_LANGUAGE_TAB_KEYS = new Set([
   'Region for Trending',
   'Use AI Translation Completions'
 ])
-const GENERAL_SYSTEM_TAB_KEYS = new Set([
-  'Check for Updates',
-  'Haptic Feedback',
-  'Ignore System Haptics Setting',
-  'Notifications',
-  'Swipe to refresh',
-  'System Tray',
-  'Taskbar Media Buttons'
-])
-const GENERAL_UNPLACED_KEYS = new Set(['Sections', 'General Settings', 'System Default'])
+// The headings of the sections on each tab of General
+const GENERAL_SECTION_TABS = {
+  behavior: new Set(['Startup', 'Browsing', 'System']),
+  notifications: new Set(['System Notifications', 'In-App Notifications', 'Notify About']),
+  language: new Set(['Language and Region'])
+}
 
 const GENERAL_APPEARANCE_KEYS = new Set([
   'Data Saver Thumbnails',
+  'Extra Thumbnail Action Button',
   'Grid Columns',
   'Link Underlines',
   'Mobile Layout',
@@ -73,6 +56,7 @@ const GENERAL_APPEARANCE_KEYS = new Set([
   'Show Queue Menu Buttons',
   'Show Watch Playlist Menu Buttons',
   'Thumbnail Preference',
+  'Thumbnail Swipe Gestures',
   'Title Lines',
   'Video View Type'
 ])
@@ -133,22 +117,52 @@ const THEME_GALLERY_KEYS = new Set([
   'Custom Theme'
 ])
 
-// Theme Settings strings shown on the Theme and Content tabs of Appearance;
-// the others are on its Layout tab.
-const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font'])
-const CONTENT_TAB_THEME_KEYS = new Set([
-  'Thumbnail Size',
-  'Playlist Thumbnail Size',
-  'Use Grid Player Menu',
-  'Frosted Glass Player UI'
+// Theme Settings strings shown on the Theme, Navigation and Video lists tabs
+// of Appearance, and on the Controls tab of Player; the others are on the
+// Layout tab of Appearance.
+const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font', 'Font Size'])
+const NAVIGATION_TAB_THEME_KEYS = new Set([
+  'Expand Side Bar by Default',
+  'Hide Side Bar Labels',
+  'Hide Side Bar on Watch Pages',
+  'Hide OpenTubeX Header Logo',
+  'Move Downloads to App Header',
+  'Move Settings to App Header',
+  'Always Show Mobile Search Bar',
+  'Visible Search Suggestions'
 ])
+const VIDEO_LISTS_TAB_THEME_KEYS = new Set(['Thumbnail Size', 'Playlist Thumbnail Size'])
+const PLAYER_CONTROLS_TAB_THEME_KEYS = new Set(['Use Grid Player Menu', 'Frosted Glass Player UI'])
 const LAYOUT_TAB_GENERAL_KEYS = new Set(['Link Underlines', 'Mobile Layout', 'Reduced Motion'])
+// Theme Settings strings shown on the Tabs and Notifications tabs of General
+const GENERAL_TABS_TAB_THEME_KEYS = new Set([
+  'Load Missing Tab Icons',
+  'Show New Tab Button Next to Tabs',
+  'Show Tab Icons',
+  'Show Tab Previews',
+  'Switch Tabs on Mouse Release',
+  'Tab Layout',
+  'Tab Loading Indicator',
+  'Tab Width',
+  'Toggle Playback With Tab Icon',
+  'Vertical Tab Height'
+])
+const GENERAL_NOTIFICATIONS_TAB_THEME_KEYS = new Set([
+  'Only Show Important Notifications',
+  'Show Progress as Notification',
+  'Show Toast Timeout Indicator',
+  'Toast Position'
+])
+// Subscription Settings strings shown on the Notifications tab of General
+const GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS = new Set([
+  'Notify About New Uploads',
+  'Notify About Inactive Channels',
+  'Platforms.Notify When Live'
+])
 
-// Player Settings strings shown on the Player tab of Playback; the others
-// are on its Playback tab.
-const PLAYER_TAB_KEYS = new Set([
-  'Auto Picture in Picture',
-  'Default Viewing Mode',
+// Player Settings strings shown on the Controls and Viewing tabs of Player;
+// the others are on its Playback tab.
+const PLAYER_CONTROLS_TAB_KEYS = new Set([
   'Display Play Button In Video Player',
   'Double-Tap With Two Fingers to Skip Chapters',
   'Enable DLNA Casting',
@@ -156,18 +170,10 @@ const PLAYER_TAB_KEYS = new Set([
   'Enable Google Cast',
   'Enable Skip Silence by Default',
   'Enable Video Zoom',
-  'Enter Fullscreen on Display Rotate',
-  'Ignore System Rotation Lock for Fullscreen',
-  'Keep Player Visible When Scrolling',
-  'Keep Player Visible When Scrolling Tooltip',
-  'Keep Playing After Leaving Video',
-  'Keep Status Bar Hidden in Fullscreen',
   'Lights Off',
   'Mirror Video',
   'Mono Audio',
   'Navigation Keys Follow Focus',
-  'Rotate Wide Videos to Landscape in Fullscreen',
-  'Screenshot',
   'Scroll Playback Rate Over Video Player',
   'Scroll Volume Over Video Player',
   'Show Swipe to Seek Preview',
@@ -175,11 +181,23 @@ const PLAYER_TAB_KEYS = new Set([
   'Skip Silence',
   'Swipe Gestures',
   'Swipe Left or Right to Seek in Fullscreen',
-  'Swipe Up or Down to Enter or Exit Fullscreen',
+  'Swipe Up or Down to Enter or Exit Fullscreen'
+])
+const PLAYER_VIEWING_TAB_KEYS = new Set([
+  'Auto Picture in Picture',
+  'Default Viewing Mode',
+  'Enter Fullscreen on Display Rotate',
+  'Ignore System Rotation Lock for Fullscreen',
+  'Keep Player Visible When Scrolling',
+  'Keep Player Visible When Scrolling Tooltip',
+  'Keep Playing After Leaving Video',
+  'Keep Status Bar Hidden in Fullscreen',
+  'Rotate Wide Videos to Landscape in Fullscreen',
+  'Screenshot',
   'Timestamp Notes'
 ])
 
-// Distraction Free strings for the player's interface, shown in Playback.
+// Distraction Free strings for the player's interface, shown on the Viewing tab of Player.
 const PLAYER_INTERFACE_KEYS = new Set([
   'Playing Interface Hide Delay',
   'Paused Interface Hide Delay',
@@ -189,8 +207,8 @@ const PLAYER_INTERFACE_KEYS = new Set([
 ])
 
 // Distraction Free strings for how video lists show titles, counts and dates,
-// shown on the Content tab of Appearance.
-const CONTENT_TAB_DISTRACTION_KEYS = new Set([
+// shown on the Video lists tab of Appearance.
+const VIDEO_LISTS_TAB_DISTRACTION_KEYS = new Set([
   'Display Titles Without Excessive Capitalisation',
   'Shorten View Counts',
   'Show Watch Dates'
@@ -225,10 +243,44 @@ export const SETTINGS_SEARCH_SOURCES = {
   general: [{
     type: 'general',
     key: 'Settings.General Settings',
-    include: new Set([...GENERAL_EVERYDAY_KEYS].filter(key => (
-      !GENERAL_LANGUAGE_TAB_KEYS.has(key) && !GENERAL_SYSTEM_TAB_KEYS.has(key) && !GENERAL_UNPLACED_KEYS.has(key)
-    ))),
-    tab: 'browsing'
+    include: GENERAL_BEHAVIOR_TAB_KEYS,
+    tab: 'behavior'
+  }, {
+    type: 'context-menu-search',
+    key: 'Settings.Context Menu Search Settings',
+    tab: 'behavior'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: GENERAL_TABS_TAB_KEYS,
+    tab: 'tabs'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: GENERAL_TABS_TAB_THEME_KEYS,
+    tab: 'tabs'
+  }, {
+    type: 'tab-unloading',
+    key: 'Settings.Tab Unloading',
+    include: new Set(['Automatically unload tabs', 'Memory threshold', 'Tabs to unload']),
+    electronOnly: true,
+    capacitorSupported: true,
+    tab: 'tabs'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: GENERAL_NOTIFICATIONS_TAB_KEYS,
+    tab: 'notifications'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: GENERAL_NOTIFICATIONS_TAB_THEME_KEYS,
+    tab: 'notifications'
+  }, {
+    type: 'subscription',
+    key: 'Settings.Subscription Settings',
+    include: GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS,
+    tab: 'notifications'
   }, {
     type: 'general',
     key: 'Settings.General Settings',
@@ -237,17 +289,13 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'general',
     key: 'Settings.General Settings',
-    include: GENERAL_SYSTEM_TAB_KEYS,
-    tab: 'system'
-  }, {
-    type: 'general',
-    key: 'Settings.General Settings',
-    include: GENERAL_UNPLACED_KEYS
-  }, {
-    type: 'context-menu-search',
-    key: 'Settings.Context Menu Search Settings',
-    tab: 'system'
-  }],
+    include: new Set(['General Settings'])
+  }, ...Object.entries(GENERAL_SECTION_TABS).map(([tab, include]) => ({
+    type: 'general-sections',
+    key: 'Settings.General Settings.Sections',
+    include,
+    tab
+  }))],
   appearance: [{
     type: 'theme',
     key: 'Settings.Theme Settings',
@@ -256,13 +304,27 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
-    exclude: new Set(['Sections', ...THEME_GALLERY_KEYS, ...THEME_TAB_KEYS, ...CONTENT_TAB_THEME_KEYS]),
+    exclude: new Set([
+      'Sections',
+      ...THEME_GALLERY_KEYS,
+      ...THEME_TAB_KEYS,
+      ...NAVIGATION_TAB_THEME_KEYS,
+      ...VIDEO_LISTS_TAB_THEME_KEYS,
+      ...PLAYER_CONTROLS_TAB_THEME_KEYS,
+      ...GENERAL_TABS_TAB_THEME_KEYS,
+      ...GENERAL_NOTIFICATIONS_TAB_THEME_KEYS
+    ]),
     tab: 'layout'
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
-    include: CONTENT_TAB_THEME_KEYS,
-    tab: 'content'
+    include: NAVIGATION_TAB_THEME_KEYS,
+    tab: 'navigation'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: VIDEO_LISTS_TAB_THEME_KEYS,
+    tab: 'video-lists'
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
@@ -279,57 +341,26 @@ export const SETTINGS_SEARCH_SOURCES = {
     key: 'Settings.General Settings',
     include: GENERAL_APPEARANCE_KEYS,
     exclude: new Set(['Navigation', ...LAYOUT_TAB_GENERAL_KEYS]),
-    tab: 'content'
+    tab: 'video-lists'
   }, {
     type: 'distraction',
     key: 'Settings.Distraction Free Settings',
-    include: CONTENT_TAB_DISTRACTION_KEYS,
-    tab: 'content'
+    include: VIDEO_LISTS_TAB_DISTRACTION_KEYS,
+    tab: 'video-lists'
   }, {
     type: 'page-view-types',
     key: 'Settings.General Settings.Video View Type',
     include: new Set(['Per-Page View Types']),
     subpage: 'page-view-types',
-    tab: 'content'
+    tab: 'video-lists'
   }, {
-    type: 'interface-customizer',
-    key: 'Settings.Interface Customizer',
-    include: new Set(['Customize Interface']),
-    tab: 'layout'
-  }, {
-    type: 'control-bar',
-    key: 'Settings.Control Bar',
-    include: new Set(['Title', 'Customize']),
-    subpage: 'customize-interface',
-    subpageTab: 'controlBar',
-    tab: 'layout'
-  }, {
-    type: 'fullscreen-actions',
-    key: 'Settings.Fullscreen Actions',
-    include: new Set(['Title', 'Customize', 'Add Action', 'Quick Bookmark']),
-    subpage: 'customize-interface',
-    subpageTab: 'fullscreenActions',
-    tab: 'layout'
-  }, {
-    type: 'mini-player-controls',
-    key: 'Settings.Mini Player Controls',
-    include: new Set(['Title', 'Customize', 'Add Button']),
-    subpage: 'customize-interface',
-    subpageTab: 'miniPlayer',
-    tab: 'layout'
-  }, {
-    type: 'subscription-tabs',
-    key: 'Settings.Subscription Tabs',
-    include: new Set(['Title']),
-    subpage: 'customize-interface',
-    subpageTab: 'subscriptionTabs',
-    tab: 'layout'
-  }, {
+    // The navigation and quick settings customizers have one tab each, so the
+    // labels in subpageKeys, which name that tab, highlight the subpage.
     type: 'navigation',
     key: 'Settings.General Settings.Navigation',
     include: new Set(['Navigation', 'Customize Navigation', 'Show Active Subscriptions', 'Add Item', 'Hide Navigation Bar On Scroll', 'Navigation Bar Labels', 'Floating Navigation Bar', 'Phone History Buttons']),
-    subpage: 'customize-interface',
-    subpageTab: 'navigation',
+    subpage: 'customize-navigation',
+    subpageKeys: new Set(['Navigation']),
     // The options of one layout only show in its preview.
     subpagePreviewModes: {
       'Show Active Subscriptions': 'desktop',
@@ -338,21 +369,21 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Floating Navigation Bar': 'mobile',
       'Phone History Buttons': 'mobile',
     },
-    tab: 'layout'
+    tab: 'navigation'
   }, {
     type: 'quick-settings',
     key: 'Settings.Quick Settings',
     include: new Set(['Quick Settings', 'Customize Quick Settings', 'Add Setting']),
-    subpage: 'customize-interface',
-    subpageTab: 'quickSettings',
-    tab: 'layout'
+    subpage: 'customize-quick-settings',
+    subpageKeys: new Set(['Quick Settings']),
+    tab: 'navigation'
   }],
   playback: [{
     // Section headings that no setting label repeats
     type: 'player-sections',
     key: 'Settings.Player Settings.Sections',
     include: new Set(['Player Controls']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
@@ -366,7 +397,8 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Player Controls',
       'Display Play Button In Video Player',
       'Voice-over Translation',
-      ...PLAYER_TAB_KEYS,
+      ...PLAYER_CONTROLS_TAB_KEYS,
+      ...PLAYER_VIEWING_TAB_KEYS,
       ...QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,
       ...QUICK_PLAYBACK_SPEED_ITEM_KEYS,
       ...YT_DLP_STREAMING_KEYS
@@ -375,20 +407,61 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
-    include: PLAYER_TAB_KEYS,
+    include: PLAYER_CONTROLS_TAB_KEYS,
     exclude: new Set(['Display Play Button In Video Player']),
-    tab: 'player'
+    tab: 'controls'
+  }, {
+    type: 'player',
+    key: 'Settings.Player Settings',
+    include: PLAYER_VIEWING_TAB_KEYS,
+    tab: 'viewing'
   }, {
     type: 'player-controls',
     key: 'Settings.Player Settings.Player Controls',
     include: new Set(['Seek Bar Filmstrip', 'Center Play Button']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     // Player Controls switches that use their player control's own label
     type: 'player-control-labels',
     key: 'Video.Player',
     include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video']),
-    tab: 'player'
+    tab: 'controls'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: PLAYER_CONTROLS_TAB_THEME_KEYS,
+    tab: 'controls'
+  }, {
+    type: 'interface-customizer',
+    key: 'Settings.Interface Customizer',
+    include: new Set(['Customize Player']),
+    subpage: 'customize-player',
+    tab: 'controls'
+  }, {
+    // The labels in subpageTabKeys name the subpage's tab, which the result highlights.
+    type: 'control-bar',
+    key: 'Settings.Control Bar',
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-player',
+    subpageTab: 'controlBar',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'controls'
+  }, {
+    type: 'fullscreen-actions',
+    key: 'Settings.Fullscreen Actions',
+    include: new Set(['Title', 'Customize', 'Add Action', 'Quick Bookmark']),
+    subpage: 'customize-player',
+    subpageTab: 'fullscreenActions',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'controls'
+  }, {
+    type: 'mini-player-controls',
+    key: 'Settings.Mini Player Controls',
+    include: new Set(['Title', 'Customize', 'Add Button']),
+    subpage: 'customize-player',
+    subpageTab: 'miniPlayer',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'controls'
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
@@ -399,11 +472,25 @@ export const SETTINGS_SEARCH_SOURCES = {
     type: 'distraction',
     key: 'Settings.Distraction Free Settings',
     include: PLAYER_INTERFACE_KEYS,
-    tab: 'player'
+    tab: 'viewing'
   }, {
     type: 'caption-appearance',
     key: 'Settings.Player Settings.Caption Appearance',
     tab: 'captions'
+  }],
+  subscriptions: [{
+    type: 'subscription',
+    key: 'Settings.Subscription Settings',
+    exclude: GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS,
+    tab: 'feeds'
+  }, {
+    // The customizer has one tab, which its Title names.
+    type: 'subscription-tabs',
+    key: 'Settings.Subscription Tabs',
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-subscription-tabs',
+    subpageKeys: new Set(['Title']),
+    tab: 'feeds'
   }, {
     type: 'channel',
     key: 'Settings.Channel Settings',
@@ -413,10 +500,6 @@ export const SETTINGS_SEARCH_SOURCES = {
     key: 'Settings.Data Settings',
     include: new Set(['Import channel playback speeds']),
     tab: 'channels'
-  }],
-  subscriptions: [{
-    type: 'subscription',
-    key: 'Settings.Subscription Settings'
   }],
   download: [{
     type: 'download',
@@ -439,7 +522,7 @@ export const SETTINGS_SEARCH_SOURCES = {
       // The chips' short names; search lists their switches' full labels.
       'Chips',
       ...PLAYER_INTERFACE_KEYS,
-      ...CONTENT_TAB_DISTRACTION_KEYS
+      ...VIDEO_LISTS_TAB_DISTRACTION_KEYS
     ]),
     tab: 'distraction'
   }, {
@@ -534,13 +617,6 @@ export const SETTINGS_SEARCH_SOURCES = {
     tab: 'twitch-account'
   }],
   advanced: [{
-    type: 'tab-unloading',
-    key: 'Settings.Tab Unloading',
-    include: new Set(['Automatically unload tabs', 'Memory threshold', 'Tabs to unload']),
-    electronOnly: true,
-    capacitorSupported: true,
-    tab: 'system'
-  }, {
     type: 'general',
     key: 'Settings.General Settings',
     include: GENERAL_PROVIDER_KEYS,
@@ -577,12 +653,12 @@ export const SETTINGS_SEARCH_SOURCES = {
     type: 'experimental',
     key: 'Settings.Experimental Settings',
     electronOnly: true,
-    tab: 'system'
+    tab: 'troubleshooting'
   }, {
     type: 'diagnostics',
     key: 'Settings.Diagnostics',
     include: new Set(['Diagnostics', 'Enable Logging', 'Copy Report', 'Save Report', 'Clear Log']),
-    tab: 'system'
+    tab: 'troubleshooting'
   }]
 }
 
@@ -653,7 +729,10 @@ export const SETTINGS_SEARCH_SUBPAGE_TITLES = {
   'quick-playback-speed': 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   theme: 'Settings.Theme Settings.Theme and Colors',
   'page-view-types': 'Settings.General Settings.Video View Type.Per-Page View Types',
-  'customize-interface': 'Settings.Interface Customizer.Customize Interface',
+  'customize-navigation': 'Settings.General Settings.Navigation.Customize Navigation',
+  'customize-quick-settings': 'Settings.Quick Settings.Customize Quick Settings',
+  'customize-player': 'Settings.Interface Customizer.Customize Player',
+  'customize-subscription-tabs': 'Settings.Subscription Tabs.Customize',
   'automatic-downloads': 'Settings.Download Settings.Automatic Downloads',
   'sponsorblock-categories': 'Settings.SponsorBlock Settings.Segment Categories'
 }
@@ -806,15 +885,16 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
 export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
   // Options of the video description select, and the buttons of the blocked items list
   distraction: new Set([
-    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove'
+    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove',
+    // No section has this heading.
+    'Sections.Side Bar'
   ]),
-  general: new Set(['System Default']),
   'context-menu-search': new Set(['Engine Name', 'Search URL', 'Add Engine']),
   password: new Set(['Confirm Password']),
-  // Statuses and the buttons of each storage item, which name no setting
+  // Statuses, the chart's description, and the buttons of each storage item, which name no setting
   storage: new Set([
     'Shown Total', 'Calculating', 'Not Available', 'In Memory', 'Managed By Electron', 'Included In App Data',
-    'Clear Records', 'Clear Cache'
+    'Clear Records', 'Clear Cache', 'Storage Breakdown', 'Cleanup Complete'
   ]),
   player: new Set(['Playback Speed Name', 'Use Automatic Playback Speed Name']),
   'sponsor-block': new Set(['Generated SponsorBlock User ID Copy Button']),

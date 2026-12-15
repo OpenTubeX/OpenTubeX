@@ -495,13 +495,13 @@ Settings:
     Profile Selector Touch Hint: Profiili vahetamiseks võib profiiliikoonile ka pikalt vajutada
     Profile Selector Remote Hint: Profiili vahetamiseks võib profiiliikooni ka all hoida
   Categories:
-    General Description: Keel, käivitamine, vahekaardid ja tõlkimine
+    General Description: Käivitamine, vahekaardid, teavitused ja keel
     Appearance: Välimus
     Appearance Description: Teema, paigutus, navigeerimine ja videoloendid
     Content appearance: Videoloendid ja pisipildid
     Layout: Paigutus
-    Playback Description: "Kvaliteet, puhverdamine, pleieri juhtnupud, subtiitrid ja kanalipõhised seaded"
-    Subscriptions Description: Voogude värskendamine, uute videote teavitused ja RSS-vood
+    Playback Description: "Kvaliteet, puhverdamine, juhtnupud, žestid, vaaterežiimid ja subtiitrid"
+    Subscriptions Description: Voogude värskendamine, muud platvormid, RSS-vood ja kanalipõhised seaded
     Downloads Description: Allalaadimiskaust, mallid, automaatsed allalaadimised ja pisipildid
     Focus: Keskendumine
     Focus Description: Peidetud sisu, vaatamispiirangud, meeldetuletused ja vanemlik järelevalve
@@ -516,7 +516,11 @@ Settings:
     Advanced Description: "Taustateenused, välised tööriistad, puhverserver ja diagnostika"
     Alternative providers: Video- ja metaandmete pakkujad
     Providers: Teenusepakkujad
-    System: Süsteem
+    Troubleshooting: Tõrkeotsing
+    Behavior: Käitumine
+    Controls: Juhtnupud
+    Viewing: Vaatamine
+    Feeds: Vood
   Highlight Changed Settings: Tõsta esile vaikeseadetest erinevad seaded
   Reset Setting to Default: Lähtesta see seade vaikeväärtusele
   Performance Impact:
@@ -721,10 +725,13 @@ Settings:
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks
     Sections:
-      Startup and Tabs: Käivitamine ja vahekaardid
       Language and Region: Keel ja piirkond
       System: Süsteem
       Browsing: Sirvimine
+      Startup: Käivitamine
+      System Notifications: Süsteemi teavitused
+      In-App Notifications: Rakendusesisesed teavitused
+      Notify About: Millest teavitada
     Content Language:
       Content Language: Sisu keel
       App Language: Rakenduse keel
@@ -754,7 +761,6 @@ Settings:
       Interface: "Liides"
       Side Bar and Header: "Külgriba ja päis"
       Tabs: "Vahekaardid"
-      Player: "Pleier"
       Scrolling: "Kerimine"
       Notifications: "Teavitused"
     Only Show Important Notifications: Kuva ainult olulised teavitused
@@ -1187,6 +1193,10 @@ Settings:
     Video Quality: Video kvaliteet
     Subtitles Enabled: Subtiitrid lubatud
     Volume: Helitugevus
+    Sections:
+      Playback Per Channel: Taasesitus kanalite kaupa
+      Feeds Per Channel: Vood kanalite kaupa
+      Feeds Per Channel Description: Vali iga tellitud kanali puhul, millised selle üleslaadimised sinu voogudes kuvatakse ja millistest sind teavitatakse.
   Download Settings:
     Download Settings: Allalaadimised
     Enable Downloads: Luba allalaadimised
@@ -1913,7 +1923,7 @@ Settings:
     Unlocking: Avamine…
   No Settings Found: Seadeid ei leitud
   Interface Customizer:
-    Customize Interface: "Kohanda liidest"
+    Customize Player: "Kohanda pleierit"
     Preview: "Eelvaade"
     Desktop: "Arvuti"
     Mobile: "Mobiil"
@@ -1934,6 +1944,7 @@ Settings:
   Highlight Changed Settings Label: Muudetud
   Subscription Tabs:
     Title: "Tellimuste vahekaardid"
+    Customize: "Kohanda tellimuste vahekaarte"
     Hint: "Muuda vahekaartide järjekorda lehel Tellimused. Peidetud vahekaardid säilitavad oma koha, kui need uuesti kuvad."
     Hidden: "(peidetud)"
   Profile Setting: "Kasutab ainult {profile}. Vali, et kasutada selle asemel ühist väärtust."
@@ -1955,7 +1966,6 @@ Settings:
   Advanced Options: "Täpsemad valikud"
   Related Settings: "Seotud seaded"
   Turn Off Elsewhere: "Selle muutmiseks lülita jaotises {location} välja „{setting}“."
-  Turn On Elsewhere: "Selle muutmiseks lülita jaotises {location} sisse „{setting}“."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklaamid, sponsorid, sponsorite vahelejätmine, intro, outro, enesereklaam"
@@ -2017,6 +2027,7 @@ Settings:
       Enable Sync: "teised seadmed, telefon, arvuti"
     Data Settings:
       Export backup: "uude seadmesse kolimine, varukoopia, andmete salvestamine"
+  Turn On Above: Selle muutmiseks lülita ülal sisse „{setting}“.
 Tutorial:
   Skip: Jäta vahele
   Next: Edasi
@@ -2808,7 +2819,7 @@ Description:
   Music: Muusika
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on kommentaaride seadetes sisse lülitatud."
+    Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on teavituste seadetes sisse lülitatud."
     Sync Subscriptions: "Hoiab jaotise „Kõik kanalid“ ja sinu YouTube'i tellimused mõlemas suunas sünkroonis. Tellimuse tühistamine YouTube'is eemaldab kanali kõigist profiilidest."
     Sync Playlists: "Sinu YouTube'i esitusloendid, „Vaata hiljem“ ja „Meeldivad videod“ kuvatakse jaotises „Sinu esitusloendid“ ning neis siin tehtud muudatused tehakse ka YouTube'is. Neid ei sünkroonita sinu teistesse seadmetesse ega kaasata, kui ekspordid kõik esitusloendid või varundad oma andmed. Kui lülitad selle välja või logid välja, saad need sellesse seadmesse tavaliste esitusloenditena alles jätta. Igal juhul jäävad need YouTube'i alles."
     Add to YouTube Watch History: "Lisab esitatud videod sinu YouTube'i vaatamiste ajalukku, et soovitused neist õpiksid, välja arvatud siis, kui ajalugu on YouTube'is peatatud."

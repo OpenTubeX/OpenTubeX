@@ -81,7 +81,7 @@ test('matches names from older versions against the subscriptions', async () => 
   assert.deepEqual(notFound, ['Shared', 'Unknown'])
 })
 
-const channelSettings = await readFile(new URL('../../src/renderer/components/Settings/Playback/ChannelSettings.vue', import.meta.url), 'utf8')
+const channelSettings = await readFile(new URL('../../src/renderer/components/Settings/Subscriptions/ChannelSettings.vue', import.meta.url), 'utf8')
 const importer = channelSettings.slice(
   channelSettings.indexOf('const channelPlaybackSpeedsBusy'),
   channelSettings.indexOf('// #endregion channel playback speeds')

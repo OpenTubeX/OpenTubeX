@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
     Profile Selector Remote Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
   Categories:
-    General Description: Hizkuntza, abioa, fitxak eta itzulpena
+    General Description: Abioa, fitxak, jakinarazpenak eta hizkuntza
     Appearance: Itxura
     Appearance Description: Gaia, diseinua, nabigazioa eta bideo-zerrendak
     Content appearance: Bideo-zerrendak eta koadro txikiak
     Layout: Diseinua
-    Playback Description: "Kalitatea, bufferra, erreproduzitzailearen kontrolak, azpitituluak eta kanal bakoitzeko ezarpenak"
-    Subscriptions Description: Jarioen freskatzea, bideo berrien jakinarazpenak eta RSS jarioak
+    Playback Description: "Kalitatea, bufferra, kontrolak, keinuak, ikuspegi moduak eta azpitituluak"
+    Subscriptions Description: Jarioen freskatzea, beste plataforma batzuk, RSS jarioak eta kanal bakoitzeko ezarpenak
     Downloads Description: Deskargen karpeta, txantiloiak, deskarga automatikoak eta miniaturak
     Focus: Kontzentrazioa
     Focus Description: Ezkutatutako edukia, ikusteko mugak, gogorarazpenak eta gurasoen kontrola
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Backendak, kanpoko tresnak, proxya eta diagnostikoa"
     Alternative providers: Bideoen eta metadatuen hornitzaileak
     Providers: Hornitzaileak
-    System: Sistema
+    Troubleshooting: Arazoak konpontzea
+    Behavior: Portaera
+    Controls: Kontrolak
+    Viewing: Ikuspegia
+    Feeds: Jarioak
   Highlight Changed Settings: Nabarmendu lehenetsitako balioetatik aldatutako ezarpenak
   Reset Setting to Default: Berrezarri ezarpen honen balio lehenetsia
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
     Sections:
-      Startup and Tabs: Abioa eta fitxak
       Language and Region: Hizkuntza eta eskualdea
       System: Sistema
       Browsing: Nabigazioa
+      Startup: Abioa
+      System Notifications: Sistemaren jakinarazpenak
+      In-App Notifications: Aplikazioko jakinarazpenak
+      Notify About: Zeri buruz jakinarazi
     Content Language:
       Content Language: Edukiaren hizkuntza
       App Language: Aplikazioaren hizkuntza
@@ -824,7 +831,6 @@ Settings:
       Interface: "Interfazea"
       Side Bar and Header: "Alboko barra eta goiburua"
       Tabs: "Fitxak"
-      Player: "Erreproduzigailua"
       Scrolling: "Korritzea"
       Notifications: "Jakinarazpenak"
     Only Show Important Notifications: Erakutsi jakinarazpen garrantzitsuak soilik
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Bideo-kalitatea
     Subtitles Enabled: Azpitituluak gaituta
     Volume: Bolumena
+    Sections:
+      Playback Per Channel: Kanal bakoitzeko erreprodukzioa
+      Feeds Per Channel: Kanal bakoitzeko jarioak
+      Feeds Per Channel Description: Aukeratu harpidetutako kanal bakoitzerako zein igoera agertzen diren zure jarioetan eta zeinek jakinarazten dizuten.
   Download Settings:
     Download Settings: Deskargak
     Enable Downloads: Gaitu deskargak
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: Desblokeatzen…
   No Settings Found: Ez da ezarpenik aurkitu
   Interface Customizer:
-    Customize Interface: "Pertsonalizatu interfazea"
+    Customize Player: "Pertsonalizatu erreproduzigailua"
     Preview: "Aurrebista"
     Desktop: "Mahaigaina"
     Mobile: "Mugikorra"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Aldatuak
   Subscription Tabs:
     Title: "Harpidetzen fitxak"
+    Customize: "Pertsonalizatu harpidetzen fitxak"
     Hint: "Aldatu Harpidetzak orriko fitxen ordena. Ezkutatutako fitxek beren lekua gordetzen dute berriro erakusten dituzunerako."
     Hidden: "(ezkutatuta)"
   Profile Setting: "{profile} profilak bakarrik erabiltzen du. Hautatu balio partekatua erabiltzeko."
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "Aukera aurreratuak"
   Related Settings: "Erlazionatutako ezarpenak"
   Turn Off Elsewhere: "Hau aldatzeko, desaktibatu «{setting}» {location} atalean."
-  Turn On Elsewhere: "Hau aldatzeko, aktibatu «{setting}» {location} atalean."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iragarkiak, publizitatea, babesleak, saltatu babesleak, sarrerak, amaierak, autopromozioa"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "beste gailuak, telefonoa, mugikorra, ordenagailua"
     Data Settings:
       Export backup: "gailu berrira eraman, babeskopia, gorde datuak"
+  Turn On Above: Hau aldatzeko, aktibatu goiko «{setting}».
 Tutorial:
   Skip: Saltatu
   Next: Hurrengoa
@@ -2886,7 +2897,7 @@ Description:
   Music: Musika
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Hemen argitaratzen dituzun iruzkinen erantzunak automatikoki jarraitzen dira, iruzkinen ezarpenetan erantzunen jakinarazpenak aktibatuta dauden bitartean."
+    Watch Posted Comments: "Hemen argitaratzen dituzun iruzkinen erantzunak automatikoki jarraitzen dira, jakinarazpenen ezarpenetan erantzunen jakinarazpenak aktibatuta dauden bitartean."
     Add to YouTube Watch History: "Erreproduzitzen dituzun bideoak zure YouTube-ko ikustaldi-historikora gehitzen ditu, gomendioek haietatik ikas dezaten, historikoa YouTube-n pausatuta ez badago."
     YouTube Watch History: "YouTube-k kanal honekin ikusten dituzun bideoak gordetzen dituen ala ez, gailu guztietan. Hau desaktibatzean, YouTube-ko ikustaldi-historikoa pausatu egiten da."
     Rate Videos: "Bideoetan eta argitalpenetan gustuko dut eta ez dut gustuko botoiak erakusten ditu. Zure balorazioa erakusteko, irekitzen duzun bideo bakoitza zure kontuarekin bilatzen da YouTuben, beraz YouTubek badaki zein bideo irekitzen dituzun, ikusitakoen historian gehitzen ez badira ere. Argitalpenen balorazioak ez dira bilatzen, beraz hemen ematen dituzunak bakarrik erakusten dira."

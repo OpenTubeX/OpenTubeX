@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: 也可以长按配置文件图标来切换配置文件
     Profile Selector Remote Hint: 也可以长按配置文件图标来切换配置文件
   Categories:
-    General Description: 语言、启动、标签页和翻译
+    General Description: 启动、标签页、通知和语言
     Appearance: 外观
     Appearance Description: 主题、布局、导航和视频列表
     Content appearance: 视频列表和缩略图
     Layout: 布局
-    Playback Description: "画质、缓冲、播放器控件、字幕和按频道设置"
-    Subscriptions Description: 订阅源刷新、新视频通知和 RSS 订阅源
+    Playback Description: "画质、缓冲、控件、手势、观看模式和字幕"
+    Subscriptions Description: 订阅源刷新、其他平台、RSS 订阅源和按频道设置
     Downloads Description: 下载文件夹、模板、自动下载和缩略图
     Focus: 专注
     Focus Description: 隐藏的内容、观看限制、提醒和家长控制
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "后端、外部工具、代理和诊断"
     Alternative providers: 视频和元数据提供方
     Providers: 提供方
-    System: 系统
+    Troubleshooting: 故障排除
+    Behavior: 行为
+    Controls: 控件
+    Viewing: 观看
+    Feeds: 订阅源
   Highlight Changed Settings: 突出显示与默认值不同的设置
   Reset Setting to Default: 将此设置恢复为默认值
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: 忽略系统触感设置
     Share Menu Playlist: 用于分享视频的播放列表
     Sections:
-      Startup and Tabs: 启动和标签页
       Language and Region: 语言和地区
       System: 系统
       Browsing: 浏览
+      Startup: 启动
+      System Notifications: 系统通知
+      In-App Notifications: 应用内通知
+      Notify About: 通知内容
     Content Language:
       Content Language: 内容语言
       App Language: 应用语言
@@ -824,7 +831,6 @@ Settings:
       Interface: "界面"
       Side Bar and Header: "侧边栏和标题栏"
       Tabs: "标签页"
-      Player: "播放器"
       Scrolling: "滚动"
       Notifications: "通知"
     Only Show Important Notifications: 仅显示重要通知
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: 视频画质
     Subtitles Enabled: 字幕已启用
     Volume: 音量
+    Sections:
+      Playback Per Channel: 各频道的播放
+      Feeds Per Channel: 各频道的订阅源
+      Feeds Per Channel Description: 为每个已订阅的频道选择哪些上传显示在订阅源中，哪些会通知你。
   Download Settings:
     Download Settings: 下载
     Enable Downloads: 启用下载
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: 正在解锁…
   No Settings Found: 未找到设置
   Interface Customizer:
-    Customize Interface: "自定义界面"
+    Customize Player: "自定义播放器"
     Preview: "预览"
     Desktop: "桌面"
     Mobile: "移动设备"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: 已更改
   Subscription Tabs:
     Title: "订阅标签页"
+    Customize: "自定义订阅标签页"
     Hint: "更改“订阅”页面上标签页的顺序。隐藏的标签页会保留其位置，以便再次显示。"
     Hidden: "（已隐藏）"
   Profile Setting: "仅 {profile} 使用。选择以改用共享值。"
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "高级选项"
   Related Settings: "相关设置"
   Turn Off Elsewhere: "在{location}中关闭“{setting}”即可更改此项。"
-  Turn On Elsewhere: "在{location}中开启“{setting}”即可更改此项。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "广告, 赞助, 跳过赞助, 片头, 片尾, 自我推广, 恰饭"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "其他设备, 手机, 电脑"
     Data Settings:
       Export backup: "迁移到新设备, 换机, 保存数据, 备份"
+  Turn On Above: 在上方开启“{setting}”即可更改此项。
 Tutorial:
   Skip: 跳过
   Next: 下一步
@@ -2876,7 +2887,7 @@ Description:
   Music: 音乐
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "只要在评论设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
+    Watch Posted Comments: "只要在通知设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
     Sync Subscriptions: "双向同步“所有频道”和你的 YouTube 订阅。在 YouTube 上取消订阅会将频道从所有配置文件中移除。"
     Sync Playlists: "你的 YouTube 播放列表、“稍后观看”和“赞过的视频”会显示在“您的播放列表”中，你在此处对它们所做的更改也会在 YouTube 上生效。它们不会同步到你的其他设备，在你导出所有播放列表或备份数据时也不会包含在内。关闭此选项或退出登录时，你可以将它们作为普通播放列表保留在此设备上。无论如何，它们都会保留在 YouTube 上。"
     Add to YouTube Watch History: "将你播放的视频添加到你的 YouTube 观看历史记录中，让推荐据此学习，除非你在 YouTube 上暂停了历史记录。"

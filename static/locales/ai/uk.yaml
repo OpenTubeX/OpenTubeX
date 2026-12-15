@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Щоб перемкнути профіль, також можна натиснути й утримувати піктограму профілю
     Profile Selector Remote Hint: Щоб перемкнути профіль, також можна натиснути й утримувати піктограму профілю
   Categories:
-    General Description: Мова, запуск, вкладки й переклад
+    General Description: Запуск, вкладки, сповіщення й мова
     Appearance: Вигляд
     Appearance Description: Тема, макет, навігація та списки відео
     Content appearance: Списки відео й мініатюри
     Layout: Компонування
-    Playback Description: "Якість, буферизація, елементи керування програвачем, субтитри й налаштування для кожного каналу"
-    Subscriptions Description: Оновлення стрічок, сповіщення про нові відео та RSS-стрічки
+    Playback Description: "Якість, буферизація, керування, жести, режими перегляду й субтитри"
+    Subscriptions Description: Оновлення стрічок, інші платформи, RSS-стрічки й налаштування для кожного каналу
     Downloads Description: Тека завантажень, шаблони, автоматичні завантаження й мініатюри
     Focus: Фокус
     Focus Description: Прихований вміст, обмеження перегляду, нагадування й батьківський контроль
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Бекенди, зовнішні інструменти, проксі й діагностика"
     Alternative providers: Постачальники відео й метаданих
     Providers: Постачальники
-    System: Система
+    Troubleshooting: Усунення несправностей
+    Behavior: Поведінка
+    Controls: Керування
+    Viewing: Перегляд
+    Feeds: Стрічки
   Highlight Changed Settings: Виділяти налаштування, змінені відносно типових
   Reset Setting to Default: Відновити типове значення цього налаштування
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Ігнорувати системне налаштування тактильного відгуку
     Share Menu Playlist: Список відтворення для поширених відео
     Sections:
-      Startup and Tabs: Запуск і вкладки
       Language and Region: Мова й регіон
       System: Система
       Browsing: Навігація
+      Startup: Запуск
+      System Notifications: Системні сповіщення
+      In-App Notifications: Сповіщення в застосунку
+      Notify About: Про що сповіщати
     Content Language:
       Content Language: Мова вмісту
       App Language: Мова застосунку
@@ -824,7 +831,6 @@ Settings:
       Interface: "Інтерфейс"
       Side Bar and Header: "Бічна панель і заголовок"
       Tabs: "Вкладки"
-      Player: "Програвач"
       Scrolling: "Прокручування"
       Notifications: "Сповіщення"
     Only Show Important Notifications: Показувати лише важливі сповіщення
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Якість відео
     Subtitles Enabled: Субтитри ввімкнено
     Volume: Гучність
+    Sections:
+      Playback Per Channel: Відтворення за каналами
+      Feeds Per Channel: Стрічки за каналами
+      Feeds Per Channel Description: Виберіть для кожного каналу з підписок, які його завантаження показуються у ваших стрічках, а про які ви отримуєте сповіщення.
   Download Settings:
     Download Settings: Завантаження
     Enable Downloads: Увімкнути завантаження
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: Розблокування…
   No Settings Found: Налаштувань не знайдено
   Interface Customizer:
-    Customize Interface: "Налаштувати інтерфейс"
+    Customize Player: "Налаштувати програвач"
     Preview: "Попередній перегляд"
     Desktop: "Комп’ютер"
     Mobile: "Мобільний"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Змінені
   Subscription Tabs:
     Title: "Вкладки підписок"
+    Customize: "Налаштувати вкладки підписок"
     Hint: "Змініть порядок вкладок на сторінці «Підписки». Приховані вкладки зберігають своє місце, коли ви знову їх покажете."
     Hidden: "(приховано)"
   Profile Setting: "Використовується лише в {profile}. Виберіть, щоб використовувати спільне значення."
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "Додаткові параметри"
   Related Settings: "Пов’язані налаштування"
   Turn Off Elsewhere: "Щоб змінити це, вимкніть «{setting}» у розділі {location}."
-  Turn On Elsewhere: "Щоб змінити це, увімкніть «{setting}» у розділі {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклама, спонсори, пропустити спонсорів, вступ, кінцівка, самореклама"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "інші пристрої, телефон, комп’ютер"
     Data Settings:
       Export backup: "перенесення на новий пристрій, зберегти дані, резервна копія"
+  Turn On Above: Щоб змінити це, увімкніть «{setting}» вище.
 Tutorial:
   Skip: Пропустити
   Next: Далі
@@ -2879,7 +2890,7 @@ Description:
   Music: Музика
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Коментарі, які ви публікуєте тут, автоматично відстежуються на наявність відповідей, поки в налаштуваннях коментарів увімкнено сповіщення про відповіді."
+    Watch Posted Comments: "Коментарі, які ви публікуєте тут, автоматично відстежуються на наявність відповідей, поки в налаштуваннях сповіщень увімкнено сповіщення про відповіді."
     Sync Subscriptions: "Синхронізує профіль «Усі канали» й ваші підписки YouTube в обох напрямках. Відписка на YouTube видаляє канал з усіх профілів."
     Sync Playlists: "Ваші добірки YouTube, «Переглянути пізніше» та «Відео, які сподобалися» з'являються в розділі «Ваші добірки», а зміни, які ви вносите в них тут, вносяться й на YouTube. Вони не синхронізуються з іншими вашими пристроями й не включаються, коли ви експортуєте всі добірки або створюєте резервну копію даних. Коли ви вимикаєте цей параметр або виходите, їх можна залишити на цьому пристрої як звичайні добірки. У будь-якому разі вони залишаться на YouTube."
     Add to YouTube Watch History: "Додає відтворювані відео до вашої історії переглядів YouTube, щоб рекомендації навчалися на них, якщо історію на YouTube не призупинено."

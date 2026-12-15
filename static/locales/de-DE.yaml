@@ -660,7 +660,7 @@ Settings:
     Automatic unloading help: "Die ältesten Hintergrund-Tabs entladen, um Speicher freizugeben. Aktive und abspielende Tabs bleiben geladen."
     Memory threshold help: "Prozent des Speicherlimits des Renderers, nicht des gesamten Arbeitsspeichers."
   Interface Customizer:
-    Customize Interface: Oberfläche anpassen
+    Customize Player: Player anpassen
     Preview: Vorschau
     Desktop: Desktop
     Mobile: Mobil
@@ -701,18 +701,19 @@ Settings:
     Mobile Mini Player: "Mini-Player auf Mobilgeräten"
   Subscription Tabs:
     Title: Abo-Registerkarten
+    Customize: Abo-Registerkarten anpassen
     Hint: Ändere die Reihenfolge der Registerkarten auf der Abos-Seite. Ausgeblendete Registerkarten behalten ihren Platz, falls du sie wieder einblendest.
     Hidden: (ausgeblendet)
   # On Settings Page
   Settings: Einstellungen
   Categories:
-    General Description: Sprache, Start, Tabs und Übersetzung
+    General Description: Start, Tabs, Benachrichtigungen und Sprache
     Appearance: Darstellung
     Appearance Description: Design, Layout, Navigation und Videolisten
     Content appearance: Videolisten und Vorschaubilder
     Layout: Layout
-    Playback Description: "Qualität, Pufferung, Player-Steuerelemente, Untertitel und Einstellungen pro Kanal"
-    Subscriptions Description: Feed-Aktualisierung, Benachrichtigungen zu neuen Videos und RSS-Feeds
+    Playback Description: Qualität, Pufferung, Steuerung, Gesten, Ansichtsmodi und Untertitel
+    Subscriptions Description: Feed-Aktualisierung, andere Plattformen, RSS-Feeds und Einstellungen pro Kanal
     Downloads Description: Download-Ordner, Vorlagen, automatische Downloads und Vorschaubilder
     Focus: Fokus
     Focus Description: Ausgeblendete Inhalte, Wiedergabelimits, Erinnerungen und Kindersicherung
@@ -727,16 +728,23 @@ Settings:
     Advanced Description: "Backends, externe Tools, Proxy und Diagnose"
     Alternative providers: Video- und Metadatenanbieter
     Providers: Anbieter
-    System: System
+    Troubleshooting: Fehlerbehebung
+    Behavior: Verhalten
+    Controls: Steuerung
+    Viewing: Ansicht
+    Feeds: Feeds
   General Settings:
     Open Profile List First:
       Label: Zuerst die Profilliste öffnen
       Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.
     Sections:
-      Startup and Tabs: Start und Tabs
+      Startup: Start
       Language and Region: Sprache und Region
       System: System
       Browsing: Stöbern
+      System Notifications: Systembenachrichtigungen
+      In-App Notifications: In-App-Benachrichtigungen
+      Notify About: Worüber benachrichtigt wird
     Stop Watching: "Nicht mehr beobachten"
     No Watched Comments: "Es werden keine Kommentare beobachtet. Beobachte einen Kommentar mit der Glocke daneben."
     Your Comment: "Dein Kommentar"
@@ -974,7 +982,6 @@ Settings:
       Interface: "Oberfläche"
       Side Bar and Header: "Seitenleiste & Kopfzeile"
       Tabs: "Tabs"
-      Player: "Player"
       Scrolling: "Scrollen"
       Notifications: "Benachrichtigungen"
     Material Accent Color: "Material-Akzentfarbe"
@@ -2411,6 +2418,10 @@ Settings:
     Video Quality: Videoqualität
     Subtitles Enabled: Untertitel aktiviert
     Volume: Lautstärke
+    Sections:
+      Playback Per Channel: Wiedergabe pro Kanal
+      Feeds Per Channel: Feeds pro Kanal
+      Feeds Per Channel Description: Lege für jeden abonnierten Kanal fest, welche seiner Uploads in deinen Feeds erscheinen und über welche du benachrichtigt wirst.
   Sync Settings:
     Revoke Session Tabs Warning: "Die synchronisierten Tab-Sammlungen dieses Geräts werden ebenfalls gelöscht."
     Revoke Session Partial Failure: "Die synchronisierten Tab-Sammlungen wurden gelöscht, aber der Zugriffsentzug konnte nicht bestätigt werden. Versuche erneut, den Zugriff zu entziehen."
@@ -2635,7 +2646,7 @@ Settings:
   Advanced Options: "Erweiterte Optionen"
   Related Settings: "Verwandte Einstellungen"
   Turn Off Elsewhere: "Deaktiviere „{setting}“ unter {location}, um das zu ändern."
-  Turn On Elsewhere: "Aktiviere „{setting}“ unter {location}, um das zu ändern."
+  Turn On Above: "Aktiviere oben „{setting}“, um das zu ändern."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "werbung, sponsoren, sponsoren überspringen, intro, outro, eigenwerbung"
@@ -3659,7 +3670,7 @@ See changes and update: Änderungen ansehen und aktualisieren
 Dismiss: Ausblenden
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentare, die du hier schreibst, werden automatisch auf Antworten beobachtet, solange Benachrichtigungen über Antworten in den Kommentareinstellungen aktiviert sind."
+    Watch Posted Comments: "Kommentare, die du hier schreibst, werden automatisch auf Antworten beobachtet, solange Benachrichtigungen über Antworten in den Benachrichtigungseinstellungen aktiviert sind."
     Sync Subscriptions: "Gleicht „Alle Kanäle“ und deine YouTube-Abos in beide Richtungen ab. Ein auf YouTube gekündigtes Abo entfernt den Kanal aus allen Profilen."
     Sync Playlists: "Deine YouTube-Playlists, „Später ansehen“ und „Videos mit ‚Mag ich‘-Bewertung“ erscheinen unter „Deine Playlists“, und deine Änderungen daran werden auch auf YouTube übernommen. Sie werden nicht mit deinen anderen Geräten synchronisiert und nicht einbezogen, wenn du alle Playlists exportierst oder deine Daten sicherst. Wenn du das ausschaltest oder dich abmeldest, kannst du sie als normale Playlists auf diesem Gerät behalten. Auf YouTube bleiben sie in jedem Fall erhalten."
     Add to YouTube Watch History: "Fügt abgespielte Videos deinem YouTube-Wiedergabeverlauf hinzu, damit die Empfehlungen davon lernen, außer er ist auf YouTube pausiert."

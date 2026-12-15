@@ -1,5 +1,8 @@
-import { getThemeClassification } from '../../appearanceSettings.js'
+import { getThemeClassification, hasFixedThemeColors } from '../../appearanceSettings.js'
 import { usesInvidiousInstance } from '../../apiBackends.js'
+import { MATERIAL_THEME_VALUES } from '../../materialThemeConstants.js'
+import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
+import { androidDynamicColors, desktopSystemAccentColor } from './dynamicColors.js'
 
 import {
   SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS,
@@ -70,9 +73,11 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Tab Close Focus': tabsShown,
   'Settings.General Settings.Switch to New Tabs': tabsShown,
   'Settings.General Settings.Ignore System Haptics Setting': getters => getters.getHapticFeedback,
+  'Settings.General Settings.Avoid translation.Untranslated Languages': getters => getters.getAvoidTranslation !== 'disabled',
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
   'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
+  'Settings.Player Settings.Customize Quick Playback Speed Bar': getters => getters.getUseQuickPlaybackSpeedBar,
   'Settings.Player Settings.Loop Shorts': shortsPlayerShown,
   'Settings.Player Settings.Autoplay Next Short': shortsPlayerShown,
   'Settings.Player Settings.Enable Skip Silence by Default': getters => getters.getShowSkipSilenceButton,
@@ -92,6 +97,7 @@ const DEPENDENT_SETTINGS = {
       normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) === null
     ))),
   'Settings.Subscription Settings.To': getters => getters.getOnlyShowLatestFromChannel,
+  'Settings.Subscription Settings.Index Subscribed Channels': getters => getters.getSaveChannelData,
   'Settings.Distraction Free Settings.Hide Comment Likes': getters => !getters.getHideComments,
   'Settings.Distraction Free Settings.Hide Profile Pictures in Comments': getters => !getters.getHideComments,
   'Settings.Distraction Free Settings.Hide End-Screen Recommendations': getters => !getters.getHideRecommendedVideos,
@@ -112,12 +118,17 @@ function isDependentSettingShown(key, getters) {
   return true
 }
 
+// The tab of each category that shows its extra values in createSettingsSearchIndex
+const EXTRA_VALUE_TABS = {
+  subscriptions: 'channels'
+}
+
 /**
  * Builds the localized setting labels used by both Settings search and the
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.
  * @param {object} options
- * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string}>>}
+ * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string, targetsSubpageTab?: boolean, targetsSubpage?: boolean}>>}
  */
 export function createSettingsSearchIndex(options) {
   const {
@@ -159,10 +170,16 @@ export function createSettingsSearchIndex(options) {
           ...(source.subpage === undefined ? {} : { subpage: source.subpage }),
           ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),
           ...(source.subpagePreviewModes?.[path[0]] === undefined ? {} : { subpagePreviewMode: source.subpagePreviewModes[path[0]] }),
+          ...(source.subpageTabKeys?.has(path[0]) ? { targetsSubpageTab: true } : {}),
+          ...(source.subpageKeys?.has(path[0]) ? { targetsSubpage: true } : {}),
           ...(settingKeys.has(label) ? { settingKey: settingKeys.get(label) } : {})
         }))
       }),
-      ...(extraValues[section.type] ?? []).map(label => ({ label, ...extraDetails.get(label) }))
+      ...(extraValues[section.type] ?? []).map(label => ({
+        label,
+        ...extraDetails.get(label),
+        ...(EXTRA_VALUE_TABS[section.type] === undefined ? {} : { tab: EXTRA_VALUE_TABS[section.type] })
+      }))
     ]
     return [section.type, matches.filter((match, index) => (
       matches.findIndex(candidate => candidate.label === match.label) === index
@@ -193,8 +210,8 @@ function getSettingsSearchSourceValues(source, options) {
     SETTINGS_SEARCH_SELECT_GROUP_LABELS[source.type],
     [],
     (path, value) => {
-      const included = (source.include === undefined || source.include.has(path[0])) &&
-        (source.exclude === undefined || !source.exclude.has(path[0])) &&
+      const included = (source.include === undefined || hasSourcePath(source.include, path)) &&
+        (source.exclude === undefined || !hasSourcePath(source.exclude, path)) &&
         isSearchableSettingsMessage(source.type, path, value, options) &&
         isDependentSettingShown(`${source.key}.${path.join('.')}`, options.store.getters)
       if (included) values.push({ label: value, path })
@@ -202,6 +219,16 @@ function getSettingsSearchSourceValues(source, options) {
     }
   )
   return values
+}
+
+/**
+ * Whether a source's include or exclude set lists a message or a group that
+ * contains it. Entries name a top-level key, or a nested one by its dotted path.
+ * @param {Set<string>} paths
+ * @param {string[]} path
+ */
+function hasSourcePath(paths, path) {
+  return path.some((_key, index) => paths.has(path.slice(0, index + 1).join('.')))
 }
 
 /**
@@ -325,10 +352,29 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return true
   }
 
-  // RSS feed items open through yt-dlp, and the manager needs the feature enabled
-  if (sectionType === 'subscription' && ['RSS Feeds', 'Enable RSS Feeds', 'Manage RSS Feeds'].includes(group)) {
+  // RSS feed items open through yt-dlp, and the manager and refresh interval need the feature enabled
+  if (sectionType === 'subscription' && ['RSS Feeds', 'Enable RSS Feeds', 'Manage RSS Feeds', 'RSS Feeds Auto Refresh Interval'].includes(group)) {
     return (usingElectron || isCapacitor) && !isLiteBuild &&
-      (group !== 'Manage RSS Feeds' || store.getters.getEnableRssFeeds === true)
+      (['RSS Feeds', 'Enable RSS Feeds'].includes(group) || store.getters.getEnableRssFeeds === true)
+  }
+
+  // The desktop app finds removed videos in its video metadata cache.
+  if (sectionType === 'subscription' && [
+    'Track Removed Videos',
+    'Show Removed Videos',
+    'Keep Removed Videos For',
+    'Check Older Videos',
+    'Notify About Removed Videos'
+  ].includes(group)) {
+    if (!usingElectron) return false
+    if (group === 'Track Removed Videos') return true
+    return store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache &&
+      (group !== 'Notify About Removed Videos' || store.getters.getNotificationMode !== 'off')
+  }
+
+  // The apps notify about inactive channels only while notifications are on.
+  if (sectionType === 'subscription' && group === 'Notify About Inactive Channels') {
+    return !(usingElectron || isCapacitor) || store.getters.getNotificationMode !== 'off'
   }
 
   // A TV remote moves the focus with its navigation keys, so TV hides this
@@ -381,6 +427,13 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   // The desktop and Android apps show system notifications
   if (sectionType === 'general' && group === 'Notifications') {
     return usingElectron || isCapacitor
+  }
+  if (sectionType === 'general-sections' && group === 'System Notifications') {
+    return usingElectron || isCapacitor
+  }
+  // With notifications off, the apps have nothing to notify about.
+  if (sectionType === 'general-sections' && group === 'Notify About') {
+    return !(usingElectron || isCapacitor) || store.getters.getNotificationMode !== 'off'
   }
 
   if (sectionType === 'general' && group === 'Yattee Server') {
@@ -538,8 +591,38 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       store.getters.getEnableDownloads
   }
 
+  // The storage chart and the files that each app keeps
   if (sectionType === 'storage') {
-    if (group === 'Playback URL Cache Entry Size') return usingElectron || isCapacitor
+    if ([
+      'Downloaded Media',
+      'Download History Records',
+      'Clear Download History Records',
+      'HTTP Cache',
+      'Clear HTTP Cache',
+      'Playback Caches',
+      'Playback URL Cache Entry Size',
+      'Clear Playback Caches',
+      'Other Profile Files'
+    ].includes(group)) {
+      return usingElectron
+    }
+    if (['Unfinished Downloads', 'Download Tools', 'Other App Files'].includes(group)) return isCapacitor
+    if (group === 'Delete Partial Files') return isCapacitor && !isLiteBuild
+    if ([
+      'Application Caches',
+      'Browser Caches',
+      'Stored App Data',
+      'Browser Runtime Data',
+      'Tab Image Cache',
+      'Clear Tab Image Cache'
+    ].includes(group)) {
+      return usingElectron || isCapacitor
+    }
+  }
+
+  // Only the desktop app caches video metadata.
+  if (sectionType === 'privacy' && ['Cache Video Metadata', 'Clear Video Metadata Cache'].includes(group)) {
+    return usingElectron
   }
 
   if (sectionType === 'external-software') {
@@ -554,7 +637,9 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     }
     if (group === 'yt-dlp Executable Path') return store.getters.getYtDlpSource === 'system'
     if (group === 'FFmpeg Executable Path') return store.getters.getYtDlpFfmpegSource === 'system'
+    if (group === 'Create YouTube session') return isCapacitor
     if (group === 'Cookie File') return store.getters.getYtDlpPlaybackAuthMode === 'file'
+    if (group === 'Cookie Uses') return store.getters.getYtDlpPlaybackAuthMode !== 'none'
     if (group === 'Browser for Cookies' || group === 'Browser Profile') {
       return store.getters.getYtDlpPlaybackAuthMode === 'browser'
     }
@@ -600,6 +685,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'Custom Theme' && item === 'Edit Custom Theme') {
       return store.getters.getCustomThemes.length > 0
     }
+    if (THEME_COLOR_KEYS.includes(group)) return isThemeColorSettingShown(group, store.getters, usingElectron)
     if (group === 'Light Theme' || group === 'Dark Theme') {
       // The theme gallery lists light and dark themes for its current mode.
       const baseTheme = store.getters.getBaseTheme
@@ -609,12 +695,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (['Move Downloads to App Header', 'Move Settings to App Header', 'UI Scale'].includes(group)) {
       return usingElectron || isCapacitor
     }
-    if (['Show Tab Icons', 'Tab Width'].includes(group)) {
+    if (['Show Tab Icons', 'Show Tab Previews', 'Tab Width'].includes(group)) {
       return usingElectron || isCapacitor
     }
     if ([
       'Disable Smooth Scrolling',
-      'Show Tab Previews',
       'Toggle Playback With Tab Icon',
       'Switch Tabs on Mouse Release',
       'Show New Tab Button Next to Tabs',
@@ -670,6 +755,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Ignore System Rotation Lock for Fullscreen',
     'Keep Status Bar Hidden in Fullscreen',
     'Quality Limit on Metered Networks',
+    'Ignore Headphone Controls',
   ].includes(group)) {
     return isCapacitor && !isIos
   }
@@ -677,7 +763,12 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   if (sectionType === 'player' && !isCapacitor && [
     'Rotate Wide Videos to Landscape in Fullscreen',
     'Swipe Up or Down to Enter or Exit Fullscreen',
+    'Swipe Left or Right to Seek in Fullscreen',
+    'Show Swipe to Seek Preview',
+    'Double-Tap With Two Fingers to Skip Chapters',
     'Swipe Gestures',
+    'Continue Playback When Screen Is Locked',
+    'Switch to Audio in Background',
   ].includes(group)) {
     return false
   }
@@ -691,6 +782,48 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
 
   return true
+}
+
+// Color settings of the theme gallery, which only shows those of the themes in use
+const THEME_COLOR_KEYS = [
+  'Main Color Theme',
+  'Secondary Color Theme',
+  'Material Accent Color',
+  'Tally Accent Color',
+  'Material Wallpaper Colors',
+  'Material System Accent Color'
+]
+
+/**
+ * Like the theme gallery, shows the color settings that the light or dark
+ * theme in use offers.
+ * @param {string} group
+ * @param {Record<string, any>} getters
+ * @param {boolean} usingElectron
+ */
+function isThemeColorSettingShown(group, getters, usingElectron) {
+  const baseTheme = getters.getBaseTheme
+  const themes = baseTheme === 'system' ? [getters.getSystemLightTheme, getters.getSystemDarkTheme] : [baseTheme]
+  // Dynamic colors follow the desktop's or the wallpaper's colors instead of a seed color.
+  const materialAccent = themes.some(theme => MATERIAL_THEME_VALUES.includes(theme) &&
+    !(theme === 'dynamic' && (usingElectron || androidDynamicColors.value.supported)))
+  const signalAccent = themes.some(theme => SIGNAL_THEME_VALUES.includes(theme))
+  switch (group) {
+    case 'Main Color Theme':
+    case 'Secondary Color Theme':
+      return themes.some(theme => !hasFixedThemeColors(theme))
+    case 'Material Accent Color':
+      return materialAccent
+    case 'Tally Accent Color':
+      return signalAccent
+    // The system colors swatch of either accent color, named after where its colors come from
+    case 'Material Wallpaper Colors':
+      return (materialAccent || signalAccent) && androidDynamicColors.value.supported
+    case 'Material System Accent Color':
+      return (materialAccent || signalAccent) && !androidDynamicColors.value.supported && !!desktopSystemAccentColor.value
+    default:
+      return true
+  }
 }
 
 export function flattenSettingsSearchMessageValues(

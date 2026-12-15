@@ -566,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Gallwch hefyd dapio a dal eicon y proffil i newid proffil
     Profile Selector Remote Hint: Gallwch hefyd bwyso a dal eicon y proffil i newid proffil
   Categories:
-    General Description: Iaith, cychwyn, tabiau a chyfieithu
+    General Description: Cychwyn, tabiau, hysbysiadau ac iaith
     Appearance: Golwg
     Appearance Description: Thema, cynllun, llywio a rhestrau fideos
     Content appearance: Rhestrau fideos a mân-luniau
     Layout: Cynllun
-    Playback Description: "Ansawdd, byffro, rheolyddion y chwaraewr, capsiynau a gosodiadau fesul sianel"
-    Subscriptions Description: Adnewyddu ffrydiau, hysbysiadau fideos newydd a ffrydiau RSS
+    Playback Description: "Ansawdd, byffro, rheolyddion, ystumiau, moddau gwylio a chapsiynau"
+    Subscriptions Description: Adnewyddu ffrydiau, platfformau eraill, ffrydiau RSS a gosodiadau fesul sianel
     Downloads Description: Ffolder llwytho i lawr, templedi, llwytho i lawr awtomatig a mân-luniau
     Focus: Ffocws
     Focus Description: Cynnwys cudd, terfynau gwylio, nodiadau atgoffa a rheolaeth rhieni
@@ -587,7 +587,11 @@ Settings:
     Advanced Description: "Cefnlenni, offer allanol, dirprwy a diagnosteg"
     Alternative providers: Darparwyr fideo a metadata
     Providers: Darparwyr
-    System: System
+    Troubleshooting: Datrys problemau
+    Behavior: Ymddygiad
+    Controls: Rheolyddion
+    Viewing: Gwylio
+    Feeds: Ffrydiau
   Highlight Changed Settings: Amlygu gosodiadau sydd wedi newid o'r rhagosodiadau
   Reset Setting to Default: Ailosod y gosodiad hwn i'w ragosodiad
   Performance Impact:
@@ -792,10 +796,13 @@ Settings:
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
     Sections:
-      Startup and Tabs: Cychwyn a thabiau
       Language and Region: Iaith a rhanbarth
       System: System
       Browsing: Pori
+      Startup: Cychwyn
+      System Notifications: Hysbysiadau system
+      In-App Notifications: Hysbysiadau yn yr ap
+      Notify About: Am beth i hysbysu
     Content Language:
       Content Language: Iaith y cynnwys
       App Language: Iaith yr ap
@@ -825,7 +832,6 @@ Settings:
       Interface: "Rhyngwyneb"
       Side Bar and Header: "Bar ochr a phennawd"
       Tabs: "Tabiau"
-      Player: "Chwaraewr"
       Scrolling: "Sgrolio"
       Notifications: "Hysbysiadau"
     Only Show Important Notifications: Dangos hysbysiadau pwysig yn unig
@@ -1261,6 +1267,10 @@ Settings:
     Video Quality: Ansawdd fideo
     Subtitles Enabled: Isdeitlau wedi'u galluogi
     Volume: Lefel y sain
+    Sections:
+      Playback Per Channel: Chwarae fesul sianel
+      Feeds Per Channel: Ffrydiau fesul sianel
+      Feeds Per Channel Description: Dewiswch ar gyfer pob sianel rydych wedi tanysgrifio iddi pa rai o'i huwchlwythiadau sy'n ymddangos yn eich ffrydiau a pha rai sy'n eich hysbysu.
   Download Settings:
     Download Settings: Lawrlwythiadau
     Enable Downloads: Galluogi lawrlwythiadau
@@ -1994,7 +2004,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Analluogi cyflymiad caledwedd
   Interface Customizer:
-    Customize Interface: "Addasu'r rhyngwyneb"
+    Customize Player: "Addasu'r chwaraewr"
     Preview: "Rhagolwg"
     Desktop: "Bwrdd gwaith"
     Mobile: "Symudol"
@@ -2015,6 +2025,7 @@ Settings:
   Highlight Changed Settings Label: Wedi newid
   Subscription Tabs:
     Title: "Tabiau tanysgrifio"
+    Customize: "Addasu'r tabiau tanysgrifio"
     Hint: "Newidiwch drefn y tabiau ar y dudalen Tanysgrifiadau. Mae tabiau cudd yn cadw eu lle ar gyfer pan fyddwch yn eu dangos eto."
     Hidden: "(cudd)"
   Profile Setting: "Dim ond {profile} sy'n ei ddefnyddio. Dewiswch i ddefnyddio'r gwerth a rennir yn lle."
@@ -2036,7 +2047,6 @@ Settings:
   Advanced Options: "Dewisiadau uwch"
   Related Settings: "Gosodiadau cysylltiedig"
   Turn Off Elsewhere: "Diffoddwch ‘{setting}’ yn {location} i newid hyn."
-  Turn On Elsewhere: "Trowch ‘{setting}’ ymlaen yn {location} i newid hyn."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "hysbysebion, noddwyr, hepgor noddwyr, cyflwyniadau, diweddgloeon, hunan-hyrwyddo"
@@ -2098,6 +2108,7 @@ Settings:
       Enable Sync: "dyfeisiau eraill, ffôn, cyfrifiadur"
     Data Settings:
       Export backup: "symud i ddyfais newydd, cadw data, copi wrth gefn"
+  Turn On Above: Trowch ‘{setting}’ ymlaen uchod i newid hyn.
 Tutorial:
   Skip: Hepgor
   Next: Nesaf
@@ -2914,7 +2925,7 @@ Description:
   Music: Cerddoriaeth
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Caiff sylwadau rydych chi'n eu postio yma eu dilyn yn awtomatig am atebion, cyn belled â bod hysbysiadau atebion wedi'u troi ymlaen yng ngosodiadau'r sylwadau."
+    Watch Posted Comments: "Caiff sylwadau rydych chi'n eu postio yma eu dilyn yn awtomatig am atebion, cyn belled â bod hysbysiadau atebion wedi'u troi ymlaen yng ngosodiadau'r hysbysiadau."
     Sync Subscriptions: "Mae'n cadw “Pob Sianel” a'ch tanysgrifiadau YouTube mewn cysondeb, i'r ddau gyfeiriad. Mae dad-danysgrifio ar YouTube yn tynnu sianel o bob proffil."
     Sync Playlists: "Mae eich rhestrau chwarae YouTube, “Gwylio Nes Ymlaen” a “Fideos a hoffwyd” yn ymddangos yn “Eich Rhestrau Chwarae”, ac mae newidiadau rydych chi'n eu gwneud iddyn nhw yma yn cael eu gwneud ar YouTube hefyd. Dydyn nhw ddim yn cael eu cysoni â'ch dyfeisiau eraill na'u cynnwys pan fyddwch chi'n allforio pob rhestr chwarae neu'n gwneud copi wrth gefn o'ch data. Pan fyddwch chi'n diffodd hyn neu'n allgofnodi, gallwch chi eu cadw ar y ddyfais hon fel rhestrau chwarae arferol. Maen nhw'n aros ar YouTube y naill ffordd neu'r llall."
     Add to YouTube Watch History: "Mae'n ychwanegu'r fideos rydych chi'n eu chwarae at eich hanes gwylio YouTube, fel bod argymhellion yn dysgu ohonyn nhw, oni bai ei fod wedi'i oedi ar YouTube."

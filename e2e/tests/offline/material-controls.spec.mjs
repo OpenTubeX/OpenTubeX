@@ -6,7 +6,7 @@ for (const baseTheme of ['openTubeXDark']) {
 
     test('select menus fit their full option labels without a selection gutter', { tag: '@scale' }, async ({ page }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      for (const [category, name] of [['layout', 'Tab layout'], ['general-language', /App language/]]) {
+      for (const [category, name] of [['general-tabs', 'Tab layout'], ['general-language', /App language/]]) {
         const section = await goToSettingsSection(page, category)
         const select = section.getByRole('combobox', { name, exact: true })
         await select.click()
@@ -70,7 +70,7 @@ test.describe('select indicators', { tag: '@scale' }, () => {
     for (const width of [1200, 400]) {
       // Keep the CSS viewport width independent of the UI scale.
       await setWindowSize(app, page, { width: Math.round(width * uiScale / 100), height: width === 1200 ? 800 : 900 })
-      for (const [category, name] of [['general', 'Default landing page'], ['general', 'On startup'], ['player', 'Screenshot mode'], ['playback', 'Default media format'], ['playback', 'Default quality']]) {
+      for (const [category, name] of [['general', 'Default landing page'], ['general', 'On startup'], ['player-viewing', 'Screenshot mode'], ['playback', 'Default media format'], ['playback', 'Default quality']]) {
         if (await page.locator('.settingsBackButton').isVisible()) {
           await page.locator('.settingsBackButton').click()
         }
@@ -208,7 +208,7 @@ for (const width of [360, 400, 680, 760, 1000, 1200]) {
         await page.evaluate(value => { document.body.dir = value }, direction)
         const clipped = await section.evaluate(element => {
           const viewport = element.closest('.settingsContent').getBoundingClientRect()
-          return Array.from(element.querySelectorAll('.switch-label, .switch-label-text, .select-text, .selectIndicators > *, .pure-material-slider, .subscriptionChannelSettingsManager .btn'))
+          return Array.from(element.querySelectorAll('.switch-label, .switch-label-text, .select-text, .selectIndicators > *, .pure-material-slider, .btn'))
             .filter(control => {
               const rect = control.getBoundingClientRect()
               return rect.width > 0 && rect.height > 0 && (rect.left < viewport.left - 1 || rect.right > viewport.right + 1)

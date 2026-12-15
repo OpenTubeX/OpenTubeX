@@ -317,8 +317,8 @@ public class MobileTabSelectionTest {
                 evaluate(view, STORE + ".commit('setUiScale', 100);" + STORE + ".dispatch('showSettingsWindow')");
                 await(view, "!!document.querySelector('.settingsMenu [data-section=\"appearance\"]')");
                 evaluate(view, "document.querySelector('.settingsMenu [data-section=\"appearance\"]').click()");
-                await(view, "!!document.querySelector('.settingsWindow [data-settings-tab=\"layout\"]')");
-                evaluate(view, "document.querySelector('.settingsWindow [data-settings-tab=\"layout\"]').click()");
+                await(view, "!!document.querySelector('.settingsWindow [data-settings-tab=\"navigation\"]')");
+                evaluate(view, "document.querySelector('.settingsWindow [data-settings-tab=\"navigation\"]').click()");
                 await(view, "!!document.querySelector('[data-setting-key=\"alwaysShowMobileSearchBar\"] .switch-label')");
                 evaluate(view, "document.querySelector('[data-setting-key=\"alwaysShowMobileSearchBar\"] .switch-label').click()");
                 await(view, STORE + ".getters.getAlwaysShowMobileSearchBar === true");
@@ -890,6 +890,8 @@ public class MobileTabSelectionTest {
                 evaluate(view, STORE + ".dispatch('showSettingsWindow')");
                 await(view, "!!document.querySelector('.settingsMenu [data-section=general]')");
                 evaluate(view, "document.querySelector('.settingsMenu [data-section=general]').click()");
+                await(view, "!!document.querySelector('.settingsWindow [data-settings-tab=tabs]')");
+                evaluate(view, "document.querySelector('.settingsWindow [data-settings-tab=tabs]').click()");
                 await(view, "!!document.querySelector('[data-setting-key=enableMobileTabs] .switch-label')");
                 evaluate(view, "document.querySelector('[data-setting-key=enableMobileTabs] .switch-label').click()");
                 await(view, STORE + ".getters.getEnableMobileTabs === false && " + STORE + ".getters.getTabs.length === 1");

@@ -570,13 +570,13 @@ Settings:
     Profile Selector Touch Hint: يمكنك أيضًا النقر مع الاستمرار على رمز الملف الشخصي لتبديل الملفات الشخصية
     Profile Selector Remote Hint: يمكنك أيضًا الضغط مع الاستمرار على رمز الملف الشخصي لتبديل الملفات الشخصية
   Categories:
-    General Description: اللغة وبدء التشغيل وعلامات التبويب والترجمة
+    General Description: بدء التشغيل وعلامات التبويب والإشعارات واللغة
     Appearance: مظهر
     Appearance Description: السمة والتخطيط والتنقل وقوائم الفيديو
     Content appearance: قوائم الفيديو والصور المصغرة
     Layout: تَخطِيط
-    Playback Description: "الجودة والتخزين المؤقت وعناصر التحكم في المشغل والتسميات التوضيحية وإعدادات كل قناة"
-    Subscriptions Description: تحديث الخلاصات وإشعارات المقاطع الجديدة وخلاصات RSS
+    Playback Description: "الجودة والتخزين المؤقت وعناصر التحكم والإيماءات وأوضاع العرض والتسميات التوضيحية"
+    Subscriptions Description: تحديث الخلاصات والمنصات الأخرى وخلاصات RSS وإعدادات كل قناة
     Downloads Description: مجلد التنزيل والقوالب والتنزيلات التلقائية والصور المصغرة
     Focus: التركيز
     Focus Description: المحتوى المخفي وحدود المشاهدة والتذكيرات والرقابة الأبوية
@@ -591,7 +591,11 @@ Settings:
     Advanced Description: "الواجهات الخلفية والأدوات الخارجية والوكيل والتشخيص"
     Alternative providers: موفري الفيديو والبيانات الوصفية
     Providers: المزوّدون
-    System: النظام
+    Troubleshooting: استكشاف الأخطاء وإصلاحها
+    Behavior: السلوك
+    Controls: عناصر التحكم
+    Viewing: العرض
+    Feeds: الخلاصات
   Highlight Changed Settings: تم تغيير إعدادات التمييز عن الإعدادات الافتراضية
   Reset Setting to Default: قم بإعادة ضبط هذا الإعداد إلى وضعه الافتراضي
   Performance Impact:
@@ -796,10 +800,13 @@ Settings:
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
     Sections:
-      Startup and Tabs: بدء التشغيل وعلامات التبويب
       Language and Region: اللغة والمنطقة
       System: النظام
       Browsing: التصفح
+      Startup: بدء التشغيل
+      System Notifications: إشعارات النظام
+      In-App Notifications: الإشعارات داخل التطبيق
+      Notify About: ما يتم الإشعار به
     Content Language:
       Content Language: لغة المحتوى
       App Language: لغة التطبيق
@@ -829,7 +836,6 @@ Settings:
       Interface: "الواجهة"
       Side Bar and Header: "الشريط الجانبي والترويسة"
       Tabs: "علامات التبويب"
-      Player: "المشغّل"
       Scrolling: "التمرير"
       Notifications: "الإشعارات"
     Only Show Important Notifications: إظهار الإشعارات المهمة فقط
@@ -1269,6 +1275,10 @@ Settings:
     Video Quality: جودة الفيديو
     Subtitles Enabled: تم تمكين الترجمات
     Volume: مستوى الصوت
+    Sections:
+      Playback Per Channel: التشغيل لكل قناة
+      Feeds Per Channel: الخلاصات لكل قناة
+      Feeds Per Channel Description: اختر لكل قناة مشترك فيها أيّ فيديوهاتها المرفوعة يظهر في خلاصاتك وأيّها يرسل إليك إشعارًا.
   Download Settings:
     Download Settings: التنزيلات
     Enable Downloads: تمكين التنزيلات
@@ -2016,7 +2026,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: تعطيل تسريع الأجهزة
   Interface Customizer:
-    Customize Interface: "تخصيص الواجهة"
+    Customize Player: "تخصيص المشغّل"
     Preview: "معاينة"
     Desktop: "سطح المكتب"
     Mobile: "الجوّال"
@@ -2037,6 +2047,7 @@ Settings:
   Highlight Changed Settings Label: المُغيَّرة
   Subscription Tabs:
     Title: "تبويبات الاشتراكات"
+    Customize: "تخصيص تبويبات الاشتراكات"
     Hint: "غيّر ترتيب التبويبات في صفحة الاشتراكات. تحتفظ التبويبات المخفية بمكانها لحين إظهارها مجددًا."
     Hidden: "(مخفي)"
   Profile Setting: "يستخدمها {profile} فقط. اختر لاستخدام القيمة المشتركة بدلًا منها."
@@ -2058,7 +2069,6 @@ Settings:
   Advanced Options: "خيارات متقدمة"
   Related Settings: "إعدادات ذات صلة"
   Turn Off Elsewhere: "أوقف «{setting}» في {location} لتغيير هذا الإعداد."
-  Turn On Elsewhere: "فعّل «{setting}» في {location} لتغيير هذا الإعداد."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "إعلانات, رعاة, تخطي الرعاة, مقدمات, خاتمات, ترويج ذاتي"
@@ -2120,6 +2130,7 @@ Settings:
       Enable Sync: "أجهزة أخرى, هاتف, جوال, كمبيوتر"
     Data Settings:
       Export backup: "النقل إلى جهاز جديد, حفظ البيانات, نسخة احتياطية"
+  Turn On Above: فعّل «{setting}» أعلاه لتغيير هذا الإعداد.
 Tutorial:
   Skip: تخطي
   Next: التالي
@@ -2929,7 +2940,7 @@ Description:
   Music: الموسيقى
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "تتم متابعة الردود على التعليقات التي تنشرها هنا تلقائيًا، طالما أن الإعلام بالردود مفعّل في إعدادات التعليقات."
+    Watch Posted Comments: "تتم متابعة الردود على التعليقات التي تنشرها هنا تلقائيًا، طالما أن الإعلام بالردود مفعّل في إعدادات الإشعارات."
     Sync Subscriptions: "يزامن «جميع القنوات» واشتراكاتك على YouTube في الاتجاهين. إلغاء الاشتراك على YouTube يزيل القناة من كل الملفات الشخصية."
     Sync Playlists: "تظهر قوائم التشغيل الخاصة بك على YouTube و«المشاهدة لاحقًا» و«الفيديوهات التي أعجبتني» في «قوائم التشغيل الخاصة بك»، وتُطبَّق التغييرات التي تجريها عليها هنا على YouTube أيضًا. لا تتم مزامنتها مع أجهزتك الأخرى، ولا تُضمَّن عند تصدير جميع قوائم التشغيل أو نسخ بياناتك احتياطيًا. عند إيقاف هذا الخيار أو تسجيل الخروج، يمكنك الاحتفاظ بها على هذا الجهاز كقوائم تشغيل عادية. وفي كلتا الحالتين، تبقى على YouTube."
     Add to YouTube Watch History: "يضيف مقاطع الفيديو التي تشغّلها إلى سجلّ المشاهدات في YouTube، فتتعلّم منها الاقتراحات، ما لم يكن السجلّ متوقفًا مؤقتًا على YouTube."

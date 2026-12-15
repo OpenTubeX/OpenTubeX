@@ -50,22 +50,6 @@
         </template>
       </FtSettingSwitchRow>
       <FtSettingsRow
-        v-if="!(IS_ELECTRON || IS_CAPACITOR) || store.getters.getNotificationMode !== 'off'"
-        :description="$t('Tooltips.Subscription Settings.Notify About Inactive Channels')"
-        :title="$t('Settings.Subscription Settings.Notify About Inactive Channels')"
-        :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Subscription Settings.Notify About Inactive Channels')"
-          :value="String(inactiveChannelNotificationDays)"
-          setting-key="inactiveChannelNotificationDays"
-          :select-names="inactiveChannelNotificationNames"
-          :select-values="INACTIVE_CHANNEL_NOTIFICATION_VALUES"
-          @change="updateInactiveChannelNotificationDays"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
         v-if="IS_ELECTRON"
         :tooltip="$t('Tooltips.Subscription Settings.Track Removed Videos')"
         :title="$t('Settings.Subscription Settings.Track Removed Videos')"
@@ -160,13 +144,11 @@ import FtButton from '../../FtButton/FtButton.vue'
 import store from '../../../store/index'
 import { SUBSCRIPTION_FEED_CATEGORIES, getHiddenSubscriptionFeeds } from '../../../helpers/newSubscriptionFeed'
 import { OTHER_FEEDS_REFRESHED_TOGETHER, getUnavailableOtherFeeds } from '../../../helpers/feedsRefreshedTogether'
-import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
 import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelSaved } from '../../../helpers/channelIndex'
 import { indexedSubscriptionIds } from '../../../helpers/channelIndexCrawler'
 import { hasCompleteChannelIndexVideos } from '../../../../channelIndex'
 
 const { locale, t } = useI18n()
-const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_ELECTRON = !!process.env.IS_ELECTRON
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
@@ -237,21 +219,6 @@ watch([progressShown, indexedChannelIds], ([shown, channelIds], _previous, onCle
   })
   read(channelIds)
 }, { immediate: true })
-
-const INACTIVE_CHANNEL_NOTIFICATION_VALUES = ['0', ...INACTIVITY_PERIODS.map(String)]
-const inactiveChannelNotificationNames = computed(() => [
-  t('Global.Off'),
-  ...INACTIVITY_PERIODS.map(days => t('Channels.Inactive For', { period: formatInactivityPeriod(days, locale.value) })),
-])
-/** @type {import('vue').ComputedRef<number>} */
-const inactiveChannelNotificationDays = computed(() => store.getters.getInactiveChannelNotificationDays)
-
-/**
- * @param {string} value
- */
-function updateInactiveChannelNotificationDays(value) {
-  store.dispatch('updateInactiveChannelNotificationDays', Number(value))
-}
 
 /** Removed videos need the metadata history, which keeps what they looked like. */
 const trackRemovedVideos = computed(() => store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache)

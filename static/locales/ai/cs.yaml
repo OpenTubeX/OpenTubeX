@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Profil můžete přepnout také podržením prstu na ikoně profilu
     Profile Selector Remote Hint: Profil můžete přepnout také stisknutím a podržením ikony profilu
   Categories:
-    General Description: Jazyk, spuštění, karty a překlad
+    General Description: Spuštění, karty, oznámení a jazyk
     Appearance: Vzhled
     Appearance Description: Motiv, rozložení, navigace a seznamy videí
     Content appearance: Seznamy videí a náhledy
     Layout: Rozvržení
-    Playback Description: "Kvalita, vyrovnávací paměť, ovládání přehrávače, titulky a nastavení pro jednotlivé kanály"
-    Subscriptions Description: Obnovování kanálů, oznámení o nových videích a kanály RSS
+    Playback Description: "Kvalita, vyrovnávací paměť, ovládání, gesta, režimy zobrazení a titulky"
+    Subscriptions Description: Obnovování zdrojů, další platformy, kanály RSS a nastavení pro jednotlivé kanály
     Downloads Description: Složka pro stahování, šablony, automatické stahování a miniatury
     Focus: Soustředění
     Focus Description: Skrytý obsah, limity sledování, připomenutí a rodičovská kontrola
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Backendy, externí nástroje, proxy a diagnostika"
     Alternative providers: Poskytovatelé videí a metadat
     Providers: Poskytovatelé
-    System: Systém
+    Troubleshooting: Řešení problémů
+    Behavior: Chování
+    Controls: Ovládání
+    Viewing: Zobrazení
+    Feeds: Zdroje
   Highlight Changed Settings: Zvýraznit nastavení změněná oproti výchozím hodnotám
   Reset Setting to Default: Obnovit výchozí hodnotu tohoto nastavení
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Ignorovat systémové nastavení haptiky
     Share Menu Playlist: Playlist pro sdílená videa
     Sections:
-      Startup and Tabs: Spuštění a karty
       Language and Region: Jazyk a oblast
       System: Systém
       Browsing: Procházení
+      Startup: Spuštění
+      System Notifications: Systémová oznámení
+      In-App Notifications: Oznámení v aplikaci
+      Notify About: O čem upozorňovat
     Content Language:
       Content Language: Jazyk obsahu
       App Language: Jazyk aplikace
@@ -824,7 +831,6 @@ Settings:
       Interface: "Rozhraní"
       Side Bar and Header: "Postranní panel a záhlaví"
       Tabs: "Karty"
-      Player: "Přehrávač"
       Scrolling: "Posouvání"
       Notifications: "Oznámení"
     Only Show Important Notifications: Zobrazovat pouze důležitá oznámení
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Kvalita videa
     Subtitles Enabled: Titulky zapnuté
     Volume: Hlasitost
+    Sections:
+      Playback Per Channel: Přehrávání podle kanálů
+      Feeds Per Channel: Zdroje podle kanálů
+      Feeds Per Channel Description: U každého odebíraného kanálu zvolte, která jeho nahraná videa se zobrazí ve vašich zdrojích a na která budete upozorněni.
   Download Settings:
     Download Settings: Stahování
     Enable Downloads: Povolit stahování
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: Odemykání…
   No Settings Found: Nebyla nalezena žádná nastavení
   Interface Customizer:
-    Customize Interface: "Přizpůsobit rozhraní"
+    Customize Player: "Přizpůsobit přehrávač"
     Preview: "Náhled"
     Desktop: "Počítač"
     Mobile: "Mobil"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Změněné
   Subscription Tabs:
     Title: "Karty odběrů"
+    Customize: "Přizpůsobit karty odběrů"
     Hint: "Změňte pořadí karet na stránce Odběry. Skryté karty si ponechají své místo pro případ, že je znovu zobrazíte."
     Hidden: "(skryto)"
   Profile Setting: "Používá jen {profile}. Vyberte pro použití sdílené hodnoty."
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "Pokročilé možnosti"
   Related Settings: "Související nastavení"
   Turn Off Elsewhere: "Chcete-li to změnit, vypněte „{setting}“ v sekci {location}."
-  Turn On Elsewhere: "Chcete-li to změnit, zapněte „{setting}“ v sekci {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponzoři, přeskočit sponzory, intro, outro, sebepropagace"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "jiná zařízení, telefon, mobil, počítač"
     Data Settings:
       Export backup: "přesun na nové zařízení, uložit data, záloha"
+  Turn On Above: Chcete-li to změnit, zapněte výše „{setting}“.
 Tutorial:
   Skip: Přeskočit
   Next: Další
@@ -2876,7 +2887,7 @@ Description:
   Music: Hudba
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentáře, které zde zveřejníte, se automaticky sledují kvůli odpovědím, pokud máte v nastavení komentářů zapnutá upozornění na odpovědi."
+    Watch Posted Comments: "Komentáře, které zde zveřejníte, se automaticky sledují kvůli odpovědím, pokud máte v nastavení oznámení zapnutá upozornění na odpovědi."
     Sync Subscriptions: "Udržuje profil „Všechny kanály“ a vaše odběry na YouTube synchronizované v obou směrech. Zrušení odběru na YouTube odebere kanál ze všech profilů."
     Sync Playlists: "Vaše playlisty z YouTube, „Na později“ a „Video s označením Líbí se mi“ se zobrazí v sekci „Vaše playlisty“ a změny, které v nich zde provedete, se provedou i na YouTube. Nesynchronizují se do vašich dalších zařízení a nejsou zahrnuty, když exportujete všechny playlisty nebo zálohujete svá data. Když tuto volbu vypnete nebo se odhlásíte, můžete si je v tomto zařízení ponechat jako běžné playlisty. Na YouTube zůstanou v každém případě."
     Add to YouTube Watch History: "Přidává přehraná videa do vaší historie sledování na YouTube, aby se z nich učila doporučení, pokud historie na YouTube není pozastavená."

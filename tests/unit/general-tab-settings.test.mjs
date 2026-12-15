@@ -5,22 +5,42 @@ import vm from 'node:vm'
 import { compile, computed, createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-const source = await readFile(new URL('../../src/renderer/components/Settings/General/GeneralSettings.vue', import.meta.url), 'utf8')
+import { getSettingsCategories } from '../../src/renderer/helpers/settingsCategories.js'
+
+/**
+ * The first section of a settings component that names a setting key.
+ * @param {string} file
+ * @param {string} key
+ */
+async function sectionWith(file, key) {
+  const source = await readFile(new URL(`../../src/renderer/components/Settings/General/${file}`, import.meta.url), 'utf8')
+  return [...source.matchAll(/<FtSettingsSection[\s\S]*?<\/FtSettingsSection>/g)]
+    .map(([section]) => section)
+    .find(section => section.includes(key)) ?? ''
+}
+// The sections that hold the startup and the tab settings, wherever they sit on their tabs.
+const startupSection = await sectionWith('GeneralSettings.vue', 'landingPage')
+const tabSection = await sectionWith('TabSettings.vue', 'newTabPosition')
 const keys = ['landingPage', 'newTabPosition', 'tabCloseFocus', 'startupBehavior']
-// The section that holds the tab settings, wherever it sits on the page.
-const tabSection = [...source.matchAll(/<FtSettingsSection[\s\S]*?<\/FtSettingsSection>/g)]
-  .map(([section]) => section)
-  .find(section => section.includes('landingPage')) ?? ''
-const render = compile(`<div>${tabSection}</div>`)
 
 for (const [platform, USING_ELECTRON, IS_CAPACITOR] of [
   ['desktop', true, false], ['mobile', false, true], ['web', false, false],
 ]) {
   test(`${platform} renders the general tab settings supported by its tab system`, async () => {
+    // The settings window shows the tab settings on General's Tabs tab, which
+    // builds without tabs, like the web build, don't have.
+    const generalTabs = getSettingsCategories({
+      supportsDownloads: true,
+      supportsYouTubeAccount: false,
+      showTwitchAccount: false,
+      supportsExternalSoftware: false,
+      supportsTabs: USING_ELECTRON || IS_CAPACITOR,
+    }).find(({ type }) => type === 'general').tabs.map(({ id }) => id)
+    const render = compile(`<div>${startupSection}${generalTabs.includes('tabs') ? tabSection : ''}</div>`)
     const bindings = {
       USING_ELECTRON,
       IS_CAPACITOR,
-      tab: 'browsing',
+      tab: 'behavior',
       t: key => key,
       getLocalizedShortcut: key => key,
       store: { getters: { getTabsEnabled: true }, dispatch: () => {} },
@@ -43,6 +63,8 @@ for (const [platform, USING_ELECTRON, IS_CAPACITOR] of [
     app.component('FtToggleSwitch', control)
     app.component('FtSettingsSection', container)
     app.component('FtSettingsRow', container)
+    app.component('FtSettingSwitchRow', container)
+    app.component('FtRelatedSettings', container)
     const html = await renderToString(app)
     for (const key of keys) {
       assert.equal(html.includes(`data-setting="${key}"`), key === 'landingPage' || USING_ELECTRON || IS_CAPACITOR, key)

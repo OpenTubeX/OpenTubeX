@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Anda juga dapat mengetuk lama ikon profil untuk berganti profil
     Profile Selector Remote Hint: Anda juga dapat menekan lama ikon profil untuk berganti profil
   Categories:
-    General Description: Bahasa, saat mulai, tab, dan terjemahan
+    General Description: Saat mulai, tab, notifikasi, dan bahasa
     Appearance: Tampilan
     Appearance Description: Tema, tata letak, navigasi, dan daftar video
     Content appearance: Daftar video dan gambar mini
     Layout: Tata letak
-    Playback Description: "Kualitas, buffering, kontrol pemutar, takarir, dan pengaturan per kanal"
-    Subscriptions Description: Pembaruan umpan, notifikasi video baru, dan umpan RSS
+    Playback Description: "Kualitas, buffering, kontrol, gestur, mode tampilan, dan takarir"
+    Subscriptions Description: Pembaruan umpan, platform lain, umpan RSS, dan pengaturan per saluran
     Downloads Description: Folder unduhan, templat, unduhan otomatis, dan thumbnail
     Focus: Fokus
     Focus Description: Konten tersembunyi, batas menonton, pengingat, dan kontrol orang tua
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Backend, alat eksternal, proksi, dan diagnostik"
     Alternative providers: Penyedia video dan metadata
     Providers: Penyedia
-    System: Sistem
+    Troubleshooting: Pemecahan masalah
+    Behavior: Perilaku
+    Controls: Kontrol
+    Viewing: Tampilan
+    Feeds: Umpan
   Highlight Changed Settings: Sorot pengaturan yang berbeda dari nilai bawaan
   Reset Setting to Default: Atur ulang pengaturan ini ke nilai bawaan
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
     Sections:
-      Startup and Tabs: Mulai aplikasi dan tab
       Language and Region: Bahasa dan wilayah
       System: Sistem
       Browsing: Penjelajahan
+      Startup: Saat mulai
+      System Notifications: Notifikasi sistem
+      In-App Notifications: Notifikasi dalam aplikasi
+      Notify About: Hal yang diberi notifikasi
     Content Language:
       Content Language: Bahasa Konten
       App Language: Bahasa Aplikasi
@@ -824,7 +831,6 @@ Settings:
       Interface: "Antarmuka"
       Side Bar and Header: "Bilah Samping & Header"
       Tabs: "Tab"
-      Player: "Pemutar"
       Scrolling: "Gulir"
       Notifications: "Notifikasi"
     Only Show Important Notifications: Hanya tampilkan notifikasi penting
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Kualitas Video
     Subtitles Enabled: Takarir Diaktifkan
     Volume: Volume
+    Sections:
+      Playback Per Channel: Pemutaran per saluran
+      Feeds Per Channel: Umpan per saluran
+      Feeds Per Channel Description: Pilih untuk setiap saluran yang Anda langgani unggahan mana yang muncul di umpan Anda dan mana yang memberi Anda notifikasi.
   Download Settings:
     Download Settings: Unduhan
     Enable Downloads: Aktifkan Unduhan
@@ -1985,7 +1995,7 @@ Settings:
     Unlocking: Membuka kunci…
   No Settings Found: Pengaturan tidak ditemukan
   Interface Customizer:
-    Customize Interface: "Sesuaikan antarmuka"
+    Customize Player: "Sesuaikan pemutar"
     Preview: "Pratinjau"
     Desktop: "Desktop"
     Mobile: "Seluler"
@@ -2006,6 +2016,7 @@ Settings:
   Highlight Changed Settings Label: Diubah
   Subscription Tabs:
     Title: "Tab langganan"
+    Customize: "Sesuaikan tab langganan"
     Hint: "Ubah urutan tab di halaman Langganan. Tab yang disembunyikan tetap di tempatnya untuk saat Anda menampilkannya lagi."
     Hidden: "(disembunyikan)"
   Profile Setting: "Hanya digunakan oleh {profile}. Pilih untuk menggunakan nilai bersama."
@@ -2027,7 +2038,6 @@ Settings:
   Advanced Options: "Opsi lanjutan"
   Related Settings: "Pengaturan terkait"
   Turn Off Elsewhere: "Matikan \"{setting}\" di {location} untuk mengubah ini."
-  Turn On Elsewhere: "Nyalakan \"{setting}\" di {location} untuk mengubah ini."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iklan, sponsor, lewati sponsor, intro, outro, promosi diri"
@@ -2089,6 +2099,7 @@ Settings:
       Enable Sync: "perangkat lain, ponsel, HP, komputer"
     Data Settings:
       Export backup: "pindah ke perangkat baru, simpan data, cadangan"
+  Turn On Above: Nyalakan "{setting}" di atas untuk mengubah ini.
 Tutorial:
   Skip: Lewati
   Next: Berikutnya
@@ -2892,7 +2903,7 @@ Description:
   Music: Musik
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentar yang Anda posting di sini otomatis dipantau untuk balasan, selama notifikasi balasan diaktifkan di pengaturan komentar."
+    Watch Posted Comments: "Komentar yang Anda posting di sini otomatis dipantau untuk balasan, selama notifikasi balasan diaktifkan di pengaturan notifikasi."
     Add to YouTube Watch History: "Menambahkan video yang Anda putar ke riwayat tontonan YouTube Anda, sehingga rekomendasi belajar darinya, kecuali riwayat dijeda di YouTube."
     YouTube Watch History: "Apakah YouTube menyimpan video yang Anda tonton dengan kanal ini, di semua perangkat. Menonaktifkan ini akan menjeda riwayat tontonan di YouTube."
     Rate Videos: "Menampilkan tombol suka dan tidak suka pada video dan postingan. Untuk menampilkan rating Anda, setiap video yang Anda buka dicari di YouTube dengan akun Anda, sehingga YouTube mengetahui video mana yang Anda buka, meskipun video tersebut tidak ditambahkan ke histori tontonan Anda. Rating postingan tidak dicari, jadi hanya rating yang Anda berikan di sini yang ditampilkan."

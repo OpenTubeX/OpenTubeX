@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
     Profile Selector Remote Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
   Categories:
-    General Description: 言語、起動、タブ、翻訳
+    General Description: 起動、タブ、通知、言語
     Appearance: 外観
     Appearance Description: テーマ、レイアウト、ナビゲーション、動画リスト
     Content appearance: 動画一覧とサムネイル
     Layout: レイアウト
-    Playback Description: "画質、バッファリング、プレーヤーの操作、字幕、チャンネルごとの設定"
-    Subscriptions Description: フィードの更新、新着動画の通知、RSS フィード
+    Playback Description: "画質、バッファリング、コントロール、ジェスチャー、表示モード、字幕"
+    Subscriptions Description: フィードの更新、ほかのプラットフォーム、RSS フィード、チャンネルごとの設定
     Downloads Description: ダウンロード先フォルダー、テンプレート、自動ダウンロード、サムネイル
     Focus: 集中
     Focus Description: 非表示のコンテンツ、視聴制限、リマインダー、保護者による制限
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "バックエンド、外部ツール、プロキシ、診断"
     Alternative providers: 動画とメタデータのプロバイダー
     Providers: プロバイダー
-    System: システム
+    Troubleshooting: トラブルシューティング
+    Behavior: 動作
+    Controls: コントロール
+    Viewing: 表示
+    Feeds: フィード
   Highlight Changed Settings: 既定値から変更した設定を強調表示
   Reset Setting to Default: この設定を既定値に戻す
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト
     Sections:
-      Startup and Tabs: 起動とタブ
       Language and Region: 言語と地域
       System: システム
       Browsing: 閲覧
+      Startup: 起動
+      System Notifications: システム通知
+      In-App Notifications: アプリ内通知
+      Notify About: 通知する内容
     Content Language:
       Content Language: コンテンツの言語
       App Language: アプリの言語
@@ -824,7 +831,6 @@ Settings:
       Interface: "インターフェース"
       Side Bar and Header: "サイドバーとヘッダー"
       Tabs: "タブ"
-      Player: "プレーヤー"
       Scrolling: "スクロール"
       Notifications: "通知"
     Only Show Important Notifications: 重要な通知のみ表示
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: 動画品質
     Subtitles Enabled: 字幕を有効化
     Volume: 音量
+    Sections:
+      Playback Per Channel: チャンネルごとの再生
+      Feeds Per Channel: チャンネルごとのフィード
+      Feeds Per Channel Description: 登録チャンネルごとに、どのアップロードをフィードに表示し、どれを通知するかを選択します。
   Download Settings:
     Download Settings: ダウンロード
     Enable Downloads: ダウンロードを有効化
@@ -1984,7 +1994,7 @@ Settings:
     Unlocking: ロックを解除中…
   No Settings Found: 設定が見つかりません
   Interface Customizer:
-    Customize Interface: "インターフェースをカスタマイズ"
+    Customize Player: "プレーヤーをカスタマイズ"
     Preview: "プレビュー"
     Desktop: "デスクトップ"
     Mobile: "モバイル"
@@ -2005,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: 変更済み
   Subscription Tabs:
     Title: "登録チャンネルのタブ"
+    Customize: "登録チャンネルのタブをカスタマイズ"
     Hint: "登録チャンネル ページのタブの順序を変更します。非表示のタブは、再表示したときのために位置が保持されます。"
     Hidden: "（非表示）"
   Profile Setting: "{profile} のみで使用されます。選択すると共有の値を使用します。"
@@ -2026,7 +2037,6 @@ Settings:
   Advanced Options: "詳細オプション"
   Related Settings: "関連する設定"
   Turn Off Elsewhere: "変更するには、{location}の「{setting}」をオフにしてください。"
-  Turn On Elsewhere: "変更するには、{location}の「{setting}」をオンにしてください。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "広告, スポンサー, スポンサーをスキップ, イントロ, エンディング, 宣伝"
@@ -2088,6 +2098,7 @@ Settings:
       Enable Sync: "他のデバイス, スマホ, パソコン"
     Data Settings:
       Export backup: "機種変更, 新しいデバイスに移行, データ保存, バックアップ"
+  Turn On Above: 変更するには、上の「{setting}」をオンにしてください。
 Tutorial:
   Skip: スキップ
   Next: 次へ
@@ -2876,7 +2887,7 @@ Description:
   Music: 音楽
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "ここで投稿したコメントは、コメント設定で返信通知がオンになっている間、自動的に返信が監視されます。"
+    Watch Posted Comments: "ここで投稿したコメントは、通知設定で返信通知がオンになっている間、自動的に返信が監視されます。"
     Add to YouTube Watch History: "再生した動画を YouTube の視聴履歴に追加し、おすすめに反映させます。YouTube で履歴が一時停止されている場合は追加しません。"
     YouTube Watch History: "このチャンネルで視聴した動画を、すべてのデバイスで YouTube に保存するかどうかを設定します。オフにすると、YouTube の視聴履歴が一時停止されます。"
     Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"

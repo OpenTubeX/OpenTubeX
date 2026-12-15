@@ -676,13 +676,13 @@ Settings:
     Profile Selector Touch Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
     Profile Selector Remote Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
   Categories:
-    General Description: Jezik, zagon, zavihki in prevajanje
+    General Description: Zagon, zavihki, obvestila in jezik
     Appearance: Videz
     Appearance Description: Tema, postavitev, navigacija in seznami videoposnetkov
     Content appearance: Seznami videoposnetkov in sličice
     Layout: Postavitev
-    Playback Description: "Kakovost, medpomnjenje, kontrolniki predvajalnika, podnapisi in nastavitve za posamezne kanale"
-    Subscriptions Description: Osveževanje virov, obvestila o novih videoposnetkih in viri RSS
+    Playback Description: "Kakovost, medpomnjenje, kontrolniki, kretnje, načini ogleda in podnapisi"
+    Subscriptions Description: Osveževanje virov, druge platforme, viri RSS in nastavitve za posamezne kanale
     Downloads Description: Mapa za prenose, predloge, samodejni prenosi in sličice
     Focus: Osredotočenost
     Focus Description: Skrita vsebina, omejitve gledanja, opomniki in starševski nadzor
@@ -697,7 +697,11 @@ Settings:
     Advanced Description: "Zaledja, zunanja orodja, posredniški strežnik in diagnostika"
     Alternative providers: Ponudniki videoposnetkov in metapodatkov
     Providers: Ponudniki
-    System: Sistem
+    Troubleshooting: Odpravljanje težav
+    Behavior: Vedenje
+    Controls: Kontrolniki
+    Viewing: Ogled
+    Feeds: Viri
   Highlight Changed Settings: Označi nastavitve, ki se razlikujejo od privzetih
   Reset Setting to Default: Ponastavi to nastavitev na privzeto vrednost
   Performance Impact:
@@ -909,10 +913,13 @@ Settings:
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke
     Sections:
-      Startup and Tabs: Zagon in zavihki
       Language and Region: Jezik in regija
       System: Sistem
       Browsing: Brskanje
+      Startup: Zagon
+      System Notifications: Sistemska obvestila
+      In-App Notifications: Obvestila v aplikaciji
+      Notify About: O čem obveščati
     Content Language:
       Content Language: Jezik vsebine
       App Language: Jezik aplikacije
@@ -942,7 +949,6 @@ Settings:
       Interface: "Vmesnik"
       Side Bar and Header: "Stranska vrstica in glava"
       Tabs: "Zavihki"
-      Player: "Predvajalnik"
       Scrolling: "Drsenje"
       Notifications: "Obvestila"
     Only Show Important Notifications: Prikaži samo pomembna obvestila
@@ -1460,6 +1466,10 @@ Settings:
     Video Quality: Kakovost videoposnetka
     Subtitles Enabled: Podnapisi so omogočeni
     Volume: Glasnost
+    Sections:
+      Playback Per Channel: Predvajanje po kanalih
+      Feeds Per Channel: Viri po kanalih
+      Feeds Per Channel Description: Za vsak naročeni kanal izberite, katera njegova nalaganja se prikažejo v vaših virih in o katerih ste obveščeni.
   External Player Settings:
     Ignore Default Arguments: Prezri privzete argumente
     Custom External Player Executable: Pot do izvedljive datoteke
@@ -2302,7 +2312,7 @@ Settings:
     Set Password: Nastavi geslo
     Remove Password: Odstrani geslo
   Interface Customizer:
-    Customize Interface: "Prilagodi vmesnik"
+    Customize Player: "Prilagodi predvajalnik"
     Preview: "Predogled"
     Desktop: "Računalnik"
     Mobile: "Mobilno"
@@ -2323,6 +2333,7 @@ Settings:
   Highlight Changed Settings Label: Spremenjene
   Subscription Tabs:
     Title: "Zavihki naročnin"
+    Customize: "Prilagodi zavihke naročnin"
     Hint: "Spremenite vrstni red zavihkov na strani Naročnine. Skriti zavihki ohranijo svoje mesto za takrat, ko jih znova prikažete."
     Hidden: "(skrito)"
   Profile Setting: "Uporablja samo {profile}. Izberite za uporabo skupne vrednosti."
@@ -2344,7 +2355,6 @@ Settings:
   Advanced Options: "Napredne možnosti"
   Related Settings: "Sorodne nastavitve"
   Turn Off Elsewhere: "Če želite to spremeniti, izklopite »{setting}« v razdelku {location}."
-  Turn On Elsewhere: "Če želite to spremeniti, vklopite »{setting}« v razdelku {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "oglasi, sponzorji, preskoči sponzorje, uvodi, odjave, samopromocija, reklame"
@@ -2406,6 +2416,7 @@ Settings:
       Enable Sync: "druge naprave, telefon, računalnik"
     Data Settings:
       Export backup: "prenos na novo napravo, shrani podatke, varnostna kopija"
+  Turn On Above: Če želite to spremeniti, zgoraj vklopite »{setting}«.
 Tutorial:
   Skip: Preskoči
   Next: Naprej
@@ -3364,7 +3375,7 @@ Description:
   Music: Glasba
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentarji, ki jih tukaj objavite, se samodejno spremljajo za odgovore, dokler so v nastavitvah komentarjev vklopljena obvestila o odgovorih."
+    Watch Posted Comments: "Komentarji, ki jih tukaj objavite, se samodejno spremljajo za odgovore, dokler so v nastavitvah obvestil vklopljena obvestila o odgovorih."
     Sync Subscriptions: "Sinhronizira profil Vsi kanali in vaše naročnine v storitvi YouTube v obe smeri. Preklic naročnine v storitvi YouTube odstrani kanal iz vseh profilov."
     Sync Playlists: "Vaši seznami predvajanja iz storitve YouTube, Za poznejši ogled in Všečkani videoposnetki so prikazani v razdelku Vaši seznami predvajanja, spremembe, ki jih tukaj naredite v njih, pa se izvedejo tudi v storitvi YouTube. Ne sinhronizirajo se z vašimi drugimi napravami in niso vključeni, ko izvozite vse sezname predvajanja ali naredite varnostno kopijo podatkov. Ko to možnost izklopite ali se odjavite, jih lahko obdržite v tej napravi kot običajne sezname predvajanja. V vsakem primeru ostanejo v storitvi YouTube."
     Add to YouTube Watch History: "Predvajane videoposnetke doda v vašo zgodovino ogledov v storitvi YouTube, da se priporočila učijo iz njih, razen če je ta v storitvi YouTube začasno zaustavljena."

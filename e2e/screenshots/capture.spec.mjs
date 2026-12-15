@@ -7,6 +7,7 @@ const THEMES = ['dark', 'light']
 
 test.use({
   launchArgs: ['--lang=en-US'],
+  systemLocale: 'en_US',
   showTutorial: true,
   seed: {
     freshProfile: true,

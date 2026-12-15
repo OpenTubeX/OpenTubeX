@@ -1,8 +1,3 @@
-.customizerLauncher {
-  display: flex;
-  justify-content: center;
-}
-
 .interfaceCustomizer {
   block-size: 100%;
   container-type: size;

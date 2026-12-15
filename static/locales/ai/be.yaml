@@ -589,13 +589,13 @@ Settings:
     Profile Selector Touch Hint: Пераключыць профіль можна таксама доўгім націскам на значок профілю
     Profile Selector Remote Hint: Пераключыць профіль можна таксама, націснуўшы і ўтрымліваючы значок профілю
   Categories:
-    General Description: Мова, запуск, укладкі і пераклад
+    General Description: Запуск, укладкі, апавяшчэнні і мова
     Appearance: Выгляд
     Appearance Description: Тэма, макет, навігацыя і спісы відэа
     Content appearance: Спісы відэа і мініяцюры
     Layout: Кампаноўка
-    Playback Description: "Якасць, буферызацыя, кіраванне прайгравальнікам, субцітры і налады для кожнага канала"
-    Subscriptions Description: Абнаўленне стужак, апавяшчэнні пра новыя відэа і RSS-стужкі
+    Playback Description: "Якасць, буферызацыя, кіраванне, жэсты, рэжымы прагляду і субцітры"
+    Subscriptions Description: Абнаўленне стужак, іншыя платформы, RSS-стужкі і налады для кожнага канала
     Downloads Description: Папка спампоўвання, шаблоны, аўтаматычныя спампоўванні і мініяцюры
     Focus: Фокус
     Focus Description: Схаваны змест, абмежаванні прагляду, напаміны і бацькоўскі кантроль
@@ -610,7 +610,11 @@ Settings:
     Advanced Description: "Бэкенды, знешнія інструменты, проксі і дыягностыка"
     Alternative providers: Пастаўшчыкі відэа і метаданых
     Providers: Пастаўшчыкі
-    System: Сістэма
+    Troubleshooting: Выпраўленне непаладак
+    Behavior: Паводзіны
+    Controls: Кіраванне
+    Viewing: Прагляд
+    Feeds: Стужкі
   Highlight Changed Settings: Вылучаць налады, змененыя адносна прадвызначаных
   Reset Setting to Default: Вярнуць прадвызначанае значэнне гэтай налады
   Performance Impact:
@@ -815,10 +819,13 @@ Settings:
     Ignore System Haptics Setting: Ігнараваць сістэмную наладу тактыльнага водгуку
     Share Menu Playlist: Плэй-ліст для абагуленых відэа
     Sections:
-      Startup and Tabs: Запуск і ўкладкі
       Language and Region: Мова і рэгіён
       System: Сістэма
       Browsing: Навігацыя
+      Startup: Запуск
+      System Notifications: Сістэмныя апавяшчэнні
+      In-App Notifications: Апавяшчэнні ў праграме
+      Notify About: Пра што апавяшчаць
     Content Language:
       Content Language: Мова змесціва
       App Language: Мова праграмы
@@ -848,7 +855,6 @@ Settings:
       Interface: "Інтэрфейс"
       Side Bar and Header: "Бакавая панэль і загаловак"
       Tabs: "Укладкі"
-      Player: "Прайгравальнік"
       Scrolling: "Пракрутка"
       Notifications: "Апавяшчэнні"
     Only Show Important Notifications: Паказваць толькі важныя апавяшчэнні
@@ -1293,6 +1299,10 @@ Settings:
     Video Quality: Якасць відэа
     Subtitles Enabled: Субцітры ўключаныя
     Volume: Гучнасць
+    Sections:
+      Playback Per Channel: Прайграванне па каналах
+      Feeds Per Channel: Стужкі па каналах
+      Feeds Per Channel Description: Выберыце для кожнага канала, на які вы падпісаны, якія яго загрузкі паказваюцца ў вашых стужках, а пра якія вы атрымліваеце апавяшчэнні.
   Download Settings:
     Download Settings: Спампоўванні
     Enable Downloads: Уключыць спампоўванне
@@ -2049,7 +2059,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Адключыць апаратнае паскарэнне
   Interface Customizer:
-    Customize Interface: "Наладзіць інтэрфейс"
+    Customize Player: "Наладзіць прайгравальнік"
     Preview: "Папярэдні прагляд"
     Desktop: "Камп’ютар"
     Mobile: "Мабільны"
@@ -2070,6 +2080,7 @@ Settings:
   Highlight Changed Settings Label: Змененыя
   Subscription Tabs:
     Title: "Укладкі падпісак"
+    Customize: "Наладзіць укладкі падпісак"
     Hint: "Змяніце парадак укладак на старонцы «Падпіскі». Схаваныя ўкладкі захоўваюць сваё месца, калі вы зноў іх пакажаце."
     Hidden: "(схавана)"
   Profile Setting: "Выкарыстоўваецца толькі ў {profile}. Выберыце, каб выкарыстоўваць агульнае значэнне."
@@ -2091,7 +2102,6 @@ Settings:
   Advanced Options: "Дадатковыя параметры"
   Related Settings: "Звязаныя налады"
   Turn Off Elsewhere: "Каб змяніць гэта, выключыце «{setting}» у раздзеле {location}."
-  Turn On Elsewhere: "Каб змяніць гэта, уключыце «{setting}» у раздзеле {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "рэклама, спонсары, прапусціць спонсараў, уступ, заканчэнне, самарэклама"
@@ -2153,6 +2163,7 @@ Settings:
       Enable Sync: "іншыя прылады, тэлефон, камп’ютар"
     Data Settings:
       Export backup: "перанос на новую прыладу, захаваць даныя, рэзервовая копія"
+  Turn On Above: Каб змяніць гэта, уключыце «{setting}» вышэй.
 Tutorial:
   Skip: Прапусціць
   Next: Далей
@@ -2980,7 +2991,7 @@ Description:
   Music: Музыка
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Каментарыі, якія вы пішаце тут, аўтаматычна адсочваюцца на новыя адказы, пакуль у наладах каментарыяў уключаны апавяшчэнні пра адказы."
+    Watch Posted Comments: "Каментарыі, якія вы пішаце тут, аўтаматычна адсочваюцца на новыя адказы, пакуль у наладах апавяшчэнняў уключаны апавяшчэнні пра адказы."
     Sync Subscriptions: "Сінхранізуе «Усе каналы» і вашы падпіскі YouTube у абодва бакі. Адпіска на YouTube выдаляе канал з усіх профіляў."
     Sync Playlists: "Вашы плэй-лісты YouTube, «Глядзець пазней» і «Відэа, якія спадабаліся» з’яўляюцца ў раздзеле «Вашы плэй-лісты», а змены, якія вы ўносіце ў іх тут, уносяцца і на YouTube. Яны не сінхранізуюцца з іншымі вашымі прыладамі і не ўключаюцца, калі вы экспартуеце ўсе плэй-лісты або ствараеце рэзервовую копію даных. Калі вы выключыце гэта або выйдзеце, іх можна захаваць на гэтай прыладзе як звычайныя плэй-лісты. У любым выпадку яны застануцца на YouTube."
     Add to YouTube Watch History: "Дадае відэа, якія вы прайграеце, у вашу гісторыю прагляду YouTube, каб рэкамендацыі ўлічвалі іх, калі гісторыя не прыпынена на YouTube."

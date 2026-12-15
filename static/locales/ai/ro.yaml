@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
     Profile Selector Remote Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
   Categories:
-    General Description: Limbă, pornire, file și traducere
+    General Description: Pornire, file, notificări și limbă
     Appearance: Aspect
     Appearance Description: Temă, aspect, navigare și liste de videoclipuri
     Content appearance: Liste de videoclipuri și miniaturi
     Layout: Aranjament
-    Playback Description: "Calitate, memorie tampon, comenzile playerului, subtitrări și setări pentru fiecare canal"
-    Subscriptions Description: Reîmprospătarea fluxurilor, notificări despre videoclipuri noi și fluxuri RSS
+    Playback Description: "Calitate, memorie tampon, comenzi, gesturi, moduri de vizualizare și subtitrări"
+    Subscriptions Description: Reîmprospătarea fluxurilor, alte platforme, fluxuri RSS și setări pentru fiecare canal
     Downloads Description: Dosar de descărcare, șabloane, descărcări automate și miniaturi
     Focus: Concentrare
     Focus Description: Conținut ascuns, limite de vizionare, mementouri și control parental
@@ -586,7 +586,11 @@ Settings:
     Advanced Description: "Backenduri, instrumente externe, proxy și diagnosticare"
     Alternative providers: Furnizori de videoclipuri și metadate
     Providers: Furnizori
-    System: Sistem
+    Troubleshooting: Depanare
+    Behavior: Comportament
+    Controls: Comenzi
+    Viewing: Vizualizare
+    Feeds: Fluxuri
   Highlight Changed Settings: Evidențiază setările diferite de valorile implicite
   Reset Setting to Default: Resetează această setare la valoarea implicită
   Performance Impact:
@@ -791,10 +795,13 @@ Settings:
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite
     Sections:
-      Startup and Tabs: Pornire și file
       Language and Region: Limbă și regiune
       System: Sistem
       Browsing: Navigare
+      Startup: Pornire
+      System Notifications: Notificări de sistem
+      In-App Notifications: Notificări în aplicație
+      Notify About: Despre ce să primești notificări
     Content Language:
       Content Language: Limba conținutului
       App Language: Limba aplicației
@@ -824,7 +831,6 @@ Settings:
       Interface: "Interfață"
       Side Bar and Header: "Bară laterală și antet"
       Tabs: "File"
-      Player: "Player"
       Scrolling: "Derulare"
       Notifications: "Notificări"
     Only Show Important Notifications: Afișează doar notificările importante
@@ -1258,6 +1264,10 @@ Settings:
     Video Quality: Calitate video
     Subtitles Enabled: Subtitrări activate
     Volume: Volum
+    Sections:
+      Playback Per Channel: Redare pe canal
+      Feeds Per Channel: Fluxuri pe canal
+      Feeds Per Channel Description: Alege pentru fiecare canal la care te-ai abonat care dintre încărcările sale apar în fluxurile tale și despre care ești notificat.
   Download Settings:
     Download Settings: Descărcări
     Enable Downloads: Activează descărcările
@@ -1986,7 +1996,7 @@ Settings:
     Unlocking: Se deblochează…
   No Settings Found: Nu s-au găsit setări
   Interface Customizer:
-    Customize Interface: "Personalizează interfața"
+    Customize Player: "Personalizează playerul"
     Preview: "Previzualizare"
     Desktop: "Computer"
     Mobile: "Mobil"
@@ -2007,6 +2017,7 @@ Settings:
   Highlight Changed Settings Label: Modificate
   Subscription Tabs:
     Title: "File abonamente"
+    Customize: "Personalizează filele abonamentelor"
     Hint: "Schimbați ordinea filelor de pe pagina Abonamente. Filele ascunse își păstrează locul pentru când le afișați din nou."
     Hidden: "(ascunsă)"
   Profile Setting: "Folosit doar de {profile}. Selectează pentru a folosi valoarea comună."
@@ -2028,7 +2039,6 @@ Settings:
   Advanced Options: "Opțiuni avansate"
   Related Settings: "Setări asociate"
   Turn Off Elsewhere: "Dezactivează „{setting}” în {location} pentru a modifica această opțiune."
-  Turn On Elsewhere: "Activează „{setting}” în {location} pentru a modifica această opțiune."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, sponsori, sări peste sponsori, intro, outro, autopromovare"
@@ -2090,6 +2100,7 @@ Settings:
       Enable Sync: "alte dispozitive, telefon, calculator, sincronizare"
     Data Settings:
       Export backup: "mutare pe un dispozitiv nou, salvare date, copie de rezervă"
+  Turn On Above: Activează „{setting}” mai sus pentru a modifica această opțiune.
 Tutorial:
   Skip: Omite
   Next: Înainte
@@ -2882,7 +2893,7 @@ Description:
   Music: Muzică
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Comentariile pe care le postezi aici sunt urmărite automat pentru răspunsuri, cât timp notificările despre răspunsuri sunt activate în setările comentariilor."
+    Watch Posted Comments: "Comentariile pe care le postezi aici sunt urmărite automat pentru răspunsuri, cât timp notificările despre răspunsuri sunt activate în setările notificărilor."
     Sync Subscriptions: "Sincronizează în ambele sensuri „Toate canalele” și abonamentele dvs. YouTube. Dezabonarea pe YouTube elimină canalul din toate profilurile."
     Sync Playlists: "Listele dvs. de redare de pe YouTube, „Vizionează mai târziu” și „Videoclipuri apreciate” apar în „Listele tale de redare”, iar modificările pe care le faceți aici în ele se fac și pe YouTube. Acestea nu sunt sincronizate cu celelalte dispozitive ale dvs. și nu sunt incluse când exportați toate listele de redare sau faceți o copie de rezervă a datelor. Când dezactivați această opțiune sau vă deconectați, le puteți păstra pe acest dispozitiv ca liste de redare obișnuite. În orice caz, ele rămân pe YouTube."
     Add to YouTube Watch History: "Adaugă videoclipurile pe care le redați în istoricul vizionărilor YouTube, astfel încât recomandările să învețe din ele, cu excepția cazului în care istoricul este întrerupt pe YouTube."

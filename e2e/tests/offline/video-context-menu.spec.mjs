@@ -74,7 +74,7 @@ test.describe('new tabs from the mobile menu', () => {
 
       await page.setViewportSize({ width: 1600, height: 900 })
       await expect(extraAction).toBeAttached()
-      await goToSettingsSection(page, 'general')
+      await goToSettingsSection(page, 'content-appearance')
       await expect(page.getByRole('combobox', { name: /Extra button on thumbnails/i })).toBeVisible()
       await page.setViewportSize({ width: 375, height: 812 })
       await expect(page.getByRole('combobox', { name: /Extra button on thumbnails/i })).toHaveCount(0)

@@ -3,7 +3,7 @@ import path from 'node:path'
 import { mkdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { goTo } from '../../e2e/helpers/app.mjs'
+import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { SWIPE_VIDEO, verifyThumbnailSwipes, verifyPlaylistSwipeRemoval, verifyCopySwipe, verifySwipeDownloadAvailability, verifyReverseSwipes } from '../../e2e/helpers/thumbnail-swipe.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
@@ -56,10 +56,9 @@ test('Android thumbnail swipes use video actions and preserve mobile navigation'
     await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', 'reduce')
     await verifyThumbnailSwipes(page, session, name => page.screenshot({ path: `${evidenceDir}/android-reduced-motion-${name.replaceAll(' ', '-')}.png` }))
 
-    await goTo(page, 'settings')
+    await goToSettingsSection(page, 'content-appearance')
     const left = page.getByRole('combobox', { name: 'Swipe left on thumbnails', exact: true })
     const right = page.getByRole('combobox', { name: 'Swipe right on thumbnails', exact: true })
-    if (!await left.isVisible()) await page.locator('.settingsMenu [data-section="general"]').click()
     await left.scrollIntoViewIfNeeded()
     await expect(left).toBeVisible()
     await verifySwipeDownloadAvailability(page)
