@@ -2229,13 +2229,7 @@ function describeChatNotice(notice, command) {
   const duration = 'seconds' in notice ? formatModeDuration(notice.seconds) : ''
   switch (notice.type) {
     case 'followersOnly': return t('Twitch Chat.Chat Notices.Followers Only', { channel })
-    case 'followersOnlyFollowed': {
-      // The chat's modes know how long followers have to follow.
-      const minutes = chatModes.value.followersOnlyMinutes
-      return minutes > 0
-        ? t('Twitch Chat.Chat Notices.Followers Only Followed', { channel, duration: formatModeDuration(minutes * 60) })
-        : t('Twitch Chat.Chat Notices.Followers Only', { channel })
-    }
+    case 'followersOnlyFollowed': return t('Twitch Chat.Chat Notices.Followers Only Followed', { channel, duration })
     case 'subscribersOnly': return t('Twitch Chat.Chat Notices.Subscribers Only', { channel })
     case 'emoteOnly': return t('Twitch Chat.Chat Notices.Emote Only')
     case 'slowMode': return t('Twitch Chat.Chat Notices.Slow Mode', { duration })

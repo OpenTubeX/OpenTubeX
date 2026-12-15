@@ -165,6 +165,10 @@
                 alt=""
               />
             </span>
+            <span
+              v-if="isLive && isLiveContent"
+              class="channelLiveBadge"
+            >{{ t('Video.Live') }}</span>
           </span>
           <span
             class="channelName collaboratorSummaryName"

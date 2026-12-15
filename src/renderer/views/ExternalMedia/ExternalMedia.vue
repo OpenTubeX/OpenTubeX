@@ -1386,8 +1386,10 @@ const streamTogetherRows = computed(() => getStreamTogetherRows(
     : count => t('Global.Counts.Watching Count', { count: new Intl.NumberFormat(locale.value).format(count) }, count)
 ))
 const streamTogetherSummary = computed(() => {
-  const count = concurrentViewCount.value
-  return count === null ? '' : t('Video.Stream Together.Total Viewers', { count: formattedConcurrentViewCount.value }, count)
+  // Only a total of all the channels, not the fallback to this channel's viewers
+  const count = liveStreamInfo.value?.collaborationViewerCount
+  if (store.getters.getHideVideoViews || !Number.isFinite(count)) return ''
+  return t('Video.Stream Together.Total Viewers', { count: new Intl.NumberFormat(locale.value).format(count) }, count)
 })
 const twitchChat = useTemplateRef('twitchChat')
 

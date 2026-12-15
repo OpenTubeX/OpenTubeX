@@ -5146,6 +5146,8 @@ export default defineComponent({
           this.isUpcoming = result.isUpcoming === true
           this.isLiveDvrEnabled = null
           this.isPremiere = this.isLive && result.premiereTimestamp > 0
+          // Invidious only tells streams apart from premieres while they are live
+          this.isLiveContent = this.isLive && !this.isPremiere
           this.isFamilyFriendly = result.isFamilyFriendly
           this.isPostLiveDvr = !!result.isPostLiveDvr
           this.contentDisclosures = null

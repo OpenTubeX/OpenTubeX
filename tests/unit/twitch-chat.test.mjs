@@ -98,8 +98,13 @@ test('reads what the notices of refused messages say, for the app to say it in i
     { type: 'slowMode', seconds: 27 }
   )
   assert.deepEqual(parseTwitchChatNotice('msg_timedout', 'You are timed out for 1 more second.'), { type: 'timedOut', seconds: 1 })
+  assert.deepEqual(
+    parseTwitchChatNotice('msg_followersonly_followed', 'This room is in 1 week, 2 days followers-only mode. You have been following for 3 minutes. Continue following to chat!'),
+    { type: 'followersOnlyFollowed', seconds: 9 * 86400 }
+  )
   // Without it, and for notices the app doesn't know, Twitch's text shows.
   assert.deepEqual(parseTwitchChatNotice('msg_timedout', 'You are timed out.'), { type: 'other' })
+  assert.deepEqual(parseTwitchChatNotice('msg_followersonly_followed', 'Continue following to chat!'), { type: 'other' })
   assert.deepEqual(parseTwitchChatNotice('msg_something_new', 'Something new'), { type: 'other' })
   assert.deepEqual(parseTwitchChatNotice('toString', ''), { type: 'other' })
   // The chat's modes show their changes already.

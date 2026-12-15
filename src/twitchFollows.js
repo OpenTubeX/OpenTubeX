@@ -460,6 +460,8 @@ export async function fetchTwitchChannels(fetcher, ids, { liveOnly = false, coll
   users = users.map(user => {
     const again = incomplete.includes(user) && retried.get(user.id)
     if (!again) return user
+    // The sessions belong to the stream of the first response
+    if (!listFailed(again.videos) && again.stream?.id !== user.stream?.id) sessions.delete(user.id)
     return {
       ...again,
       ...(listFailed(again.videos) ? { stream: user.stream, videos: user.videos } : {}),

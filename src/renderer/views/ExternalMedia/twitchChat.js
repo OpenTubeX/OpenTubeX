@@ -57,6 +57,22 @@ const MODE_CHANGE_NOTICES = new Set([
 ])
 /** The notices that are only clear with the wait Twitch names in their English text */
 const TIMED_NOTICES = new Set(['slowMode', 'timedOut'])
+/** The units of how long followers-only chats need viewers to follow, in seconds; Twitch's months have 30 days */
+const FOLLOW_UNITS = { second: 1, minute: 60, hour: 3600, day: 86400, week: 604800, month: 2592000 }
+
+/**
+ * How long the chat needs viewers to follow, from Twitch's English text such
+ * as "This room is in 1 week, 2 days followers-only mode."
+ * @param {string} text
+ */
+function followersOnlySeconds(text) {
+  const required = /\bin (.+?) followers-only mode\b/.exec(text)?.[1] ?? ''
+  let seconds = 0
+  for (const [, count, unit] of required.matchAll(/\b(\d{1,9}) (second|minute|hour|day|week|month)s?\b/g)) {
+    seconds += Number(count) * FOLLOW_UNITS[/** @type {keyof typeof FOLLOW_UNITS} */ (unit)]
+  }
+  return seconds > 0 ? seconds : undefined
+}
 
 /**
  * What a NOTICE of Twitch's chat says, for the chat to say it in the app's
@@ -64,12 +80,17 @@ const TIMED_NOTICES = new Set(['slowMode', 'timedOut'])
  * @param {string} id the notice's `msg-id`
  * @param {string} text Twitch's English text
  * @returns {{ type: TwitchChatNoticeType, seconds?: number } | { type: 'modeChange' } | { type: 'other' }}
- *   `seconds` is how long the user has to wait. `other` notices show Twitch's text.
+ *   `seconds` is how long the user has to wait, or to follow. `other` notices show Twitch's text.
  */
 export function parseTwitchChatNotice(id, text) {
   if (MODE_CHANGE_NOTICES.has(id)) return { type: 'modeChange' }
   const type = Object.hasOwn(CHAT_NOTICE_TYPES, id) ? CHAT_NOTICE_TYPES[id] : null
   if (type === null) return { type: 'other' }
+  if (type === 'followersOnlyFollowed') {
+    // The notice's own duration, since the chat's modes can change after it
+    const seconds = followersOnlySeconds(text)
+    return seconds === undefined ? { type: 'other' } : { type, seconds }
+  }
   if (!TIMED_NOTICES.has(type)) return { type }
   const seconds = /\b(\d{1,9}) (?:more )?seconds?\b/.exec(text)?.[1]
   return seconds === undefined ? { type: 'other' } : { type, seconds: Number(seconds) }
