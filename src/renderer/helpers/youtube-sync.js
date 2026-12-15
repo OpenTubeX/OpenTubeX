@@ -36,6 +36,15 @@ import {
   subscribeOnYouTube,
   unsubscribeOnYouTube
 } from './api/youtube-account'
+import { withLock } from './locks.js'
+import {
+  AccountChangedError,
+  MIN_SYNC_INTERVAL_MS,
+  STARTUP_SYNC_INTERVAL_MS,
+  createAccountSyncState,
+  errorMessage,
+  runAccountSyncPart,
+} from './accountSync.js'
 
 // Keeps subscriptions and playlists in step with the signed-in YouTube account.
 // Changes on YouTube come in when the app starts, when a subscription feed
@@ -46,9 +55,6 @@ import {
 const LOCK_NAME = 'opentubex-youtube-sync'
 const LIKED_VIDEOS = 'LL'
 const WATCH_LATER = 'WL'
-const STARTUP_SYNC_INTERVAL_MS = 5 * 60_000
-// Feed refreshes, settings changes, and every window ask for a sync.
-const MIN_SYNC_INTERVAL_MS = 60_000
 // How many edits one request carries.
 const EDIT_BATCH_SIZE = 50
 
@@ -73,15 +79,7 @@ const EDIT_BATCH_SIZE = 50
  * @typedef {{ name: boolean, description: boolean }} PlaylistRestore
  */
 
-class AccountChangedError extends Error {
-  constructor() {
-    super('Signed out, or switched YouTube channels, during the sync')
-    this.name = 'AccountChangedError'
-  }
-}
-
-/** Without Web Locks, sync work queues here, which covers one window. */
-let localSyncWork = Promise.resolve()
+const ACCOUNT_CHANGED_MESSAGE = 'Signed out, or switched YouTube channels, during the sync'
 
 /**
  * Runs sync work one at a time, also across windows, so a sync never reads
@@ -92,10 +90,7 @@ let localSyncWork = Promise.resolve()
  * @returns {Promise<T | null>}
  */
 function withSyncLock(callback, ifAvailable = false) {
-  if (navigator.locks) return navigator.locks.request(LOCK_NAME, { ifAvailable }, lock => lock ? callback() : null)
-  const result = localSyncWork.then(callback)
-  localSyncWork = result.catch(() => {})
-  return result
+  return withLock(LOCK_NAME, callback, { ifAvailable })
 }
 
 /** @returns {YouTubeAccount | null} */
@@ -106,7 +101,7 @@ function getSyncAccount() {
 
 /** @param {YouTubeAccount} account */
 function throwIfAccountChanged(account) {
-  if (getYouTubeSyncKey(getSyncAccount()) !== getYouTubeSyncKey(account)) throw new AccountChangedError()
+  if (getYouTubeSyncKey(getSyncAccount()) !== getYouTubeSyncKey(account)) throw new AccountChangedError(ACCOUNT_CHANGED_MESSAGE)
 }
 
 /**
@@ -125,32 +120,16 @@ function showsSharedPlaylists() {
  */
 function throwIfPlaylistsChanged(account) {
   throwIfAccountChanged(account)
-  if (!showsSharedPlaylists()) throw new AccountChangedError()
+  if (!showsSharedPlaylists()) throw new AccountChangedError(ACCOUNT_CHANGED_MESSAGE)
 }
 
-/**
- * @param {string} key
- * @returns {YouTubeSyncState}
- */
-function getSyncState(key) {
-  const state = store.getters.getYouTubeAccountSyncState
-  return state?.key === key ? state : { key, subscriptions: null, subscriptionsSyncedAt: 0, playlistsSyncedAt: 0 }
-}
-
-/**
- * @param {string} key
- * @param {Partial<YouTubeSyncState>} changes
- */
-async function updateSyncState(key, changes) {
-  if (!await store.dispatch('updateYouTubeAccountSyncState', { ...getSyncState(key), ...changes })) {
-    throw new Error('Could not save the YouTube sync state')
-  }
-}
-
-/** @param {unknown} error */
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error)
-}
+const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
+  getter: 'getYouTubeAccountSyncState',
+  action: 'updateYouTubeAccountSyncState',
+  /** @returns {YouTubeSyncState} */
+  initial: key => ({ key, subscriptions: null, subscriptionsSyncedAt: 0, playlistsSyncedAt: 0 }),
+  service: 'YouTube',
+})
 
 /**
  * The playlists synced from the given sign-in and channel.
@@ -521,19 +500,10 @@ export async function syncWithYouTube({
    * @param {YouTubeAccount} account
    */
   const run = async (part, account) => {
-    try {
-      await part(account)
-    } catch (error) {
-      succeeded = false
-      if (error instanceof AccountChangedError) return
-      console.error(error)
-      if (manual) {
-        showToast({
-          message: i18n.global.t('Settings.YouTube Account Settings.Sync Failed', { error: errorMessage(error) }),
-          icon: ERROR_TOAST_ICON
-        })
-      }
-    }
+    const partSucceeded = await runAccountSyncPart(() => part(account), manual, error => (
+      i18n.global.t('Settings.YouTube Account Settings.Sync Failed', { error })
+    ))
+    if (!partSucceeded) succeeded = false
   }
 
   await withSyncLock(async () => {
