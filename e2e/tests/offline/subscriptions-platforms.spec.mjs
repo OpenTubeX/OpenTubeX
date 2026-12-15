@@ -362,6 +362,13 @@ test.describe('Channels on other platforms', () => {
       await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
       await expect(otherLoading).toHaveCount(0)
       await expect(refreshButton(other)).toHaveAttribute('aria-disabled', 'false')
+      // The canceled refresh counted as the other window's startup refresh, also once the tab shows again
+      await other.locator('[data-subscription-feed-tab="videos"]').click()
+      await other.locator('[data-platforms-tab]').click()
+      await expect(other.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+      await other.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await expect(otherLoading).toHaveCount(0)
+      expect(otherRequests).toEqual([])
 
       // The refresh ends for the other window when its window closes
       await refreshButton(page).click()

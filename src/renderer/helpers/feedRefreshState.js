@@ -62,6 +62,24 @@ export function createCrossWindowRefresh(name) {
   let active = null
   /** @type {BroadcastChannel | null} */
   let channel = null
+  /**
+   * What the running refreshes of every window load, by their lock name, or
+   * `here` for this window's refresh without locks
+   * @type {Map<string, string[]>}
+   */
+  const attemptedByRefresh = new Map()
+  let localRefreshes = 0
+  /** What the refreshes load that run while a check waits for them */
+  let attemptedWhileWaiting = /** @type {Set<string> | null} */ (null)
+
+  /**
+   * @param {string} refresh
+   * @param {string[]} keys
+   */
+  function recordAttempt(refresh, keys) {
+    attemptedByRefresh.set(refresh, keys)
+    for (const key of keys) attemptedWhileWaiting?.add(key)
+  }
 
   /** @param {string} lockName */
   function trackOtherWindowRefresh(lockName) {
@@ -69,6 +87,7 @@ export function createCrossWindowRefresh(name) {
     otherWindowRefreshes.value = new Set([...otherWindowRefreshes.value, lockName])
     // Granted once the refresh ends, also when its window closes or crashes
     navigator.locks.request(lockName, () => {
+      attemptedByRefresh.delete(lockName)
       otherWindowRefreshes.value = new Set([...otherWindowRefreshes.value].filter(other => other !== lockName))
     })
   }
@@ -79,15 +98,25 @@ export function createCrossWindowRefresh(name) {
       if (data?.type === 'started' && typeof data.lockName === 'string' && data.lockName.startsWith(lockPrefix)) {
         trackOtherWindowRefresh(data.lockName)
       }
+      if (data?.type === 'attempted' && typeof data.lockName === 'string' && data.lockName.startsWith(lockPrefix) &&
+        Array.isArray(data.keys)) {
+        // Forgotten once the refresh ends
+        trackOtherWindowRefresh(data.lockName)
+        recordAttempt(data.lockName, data.keys.filter(key => typeof key === 'string'))
+      }
+      // A window that opened during the refresh
+      if (data?.type === 'query' && active?.lockName && attemptedByRefresh.has(active.lockName)) {
+        channel?.postMessage({ type: 'attempted', lockName: active.lockName, keys: attemptedByRefresh.get(active.lockName) })
+      }
       // Only the refreshes the other window saw, not one that started since
       if (data?.type === 'cancel' && active?.lockName && Array.isArray(data.lockNames) && data.lockNames.includes(active.lockName)) {
         active.controller.abort()
       }
     })
     navigator.locks.query().then(({ held }) => {
-      for (const { name: lockName } of held ?? []) {
-        if (lockName?.startsWith(lockPrefix)) trackOtherWindowRefresh(lockName)
-      }
+      const running = (held ?? []).map(lock => lock.name ?? '').filter(lockName => lockName.startsWith(lockPrefix))
+      running.forEach(trackOtherWindowRefresh)
+      if (running.length > 0) channel?.postMessage({ type: 'query' })
     })
   }
 
@@ -113,14 +142,15 @@ export function createCrossWindowRefresh(name) {
    * Runs `check` once no window refreshes. The windows run their checks one at
    * a time, and one whose check starts a refresh holds the others until that
    * refresh holds its lock, so they wait for it instead of starting another.
-   * @param {() => void} check starts a refresh if the window still needs one
+   * @param {(attempted: ReadonlySet<string>) => void} check
+   * @param {Set<string>} attempted
    * @returns {Promise<void>} shared by the calls made while it waits
    */
-  async function runCheck(check) {
+  async function runCheck(check, attempted) {
     for (;;) {
       await whenIdle()
       if (!channel) {
-        check()
+        check(attempted)
         return
       }
       const checked = await navigator.locks.request(checkLockName, async () => {
@@ -131,7 +161,7 @@ export function createCrossWindowRefresh(name) {
           running.forEach(trackOtherWindowRefresh)
           return false
         }
-        check()
+        check(attempted)
         await active?.locked
         return true
       })
@@ -146,18 +176,29 @@ export function createCrossWindowRefresh(name) {
      * Checks whether the window needs a refresh once the running refreshes of
      * every window end, as they may not cover what changed since they started.
      * Calls made while the check waits share it.
-     * @param {() => void} check starts a refresh if the window still needs one
+     * @param {(attempted: ReadonlySet<string>) => void} check starts a refresh
+     * if the window still needs one. `attempted` holds what the refreshes it
+     * waited for loaded, see `attempt`, so what failed in them doesn't start
+     * another refresh.
      */
     checkWhenIdle(check) {
-      pendingCheck ??= runCheck(check)
+      if (pendingCheck) return pendingCheck
+      const attempted = new Set([...attemptedByRefresh.values()].flat())
+      attemptedWhileWaiting = attempted
+      pendingCheck = runCheck(check, attempted)
         .catch(error => console.error(`Failed to check whether the ${name} needs a refresh`, error))
-        .finally(() => { pendingCheck = null })
+        .finally(() => {
+          pendingCheck = null
+          attemptedWhileWaiting = null
+        })
       return pendingCheck
     },
 
     /**
      * Starts a refresh in this window, which replaces the one it runs.
-     * @returns {{ signal: AbortSignal, end: () => void }} `end` must run once the refresh ends
+     * @returns {{ signal: AbortSignal, attempt: (keys: string[]) => void, end: () => void }}
+     * `attempt` tells the other windows what the refresh loads, and `end` must
+     * run once it ends
      */
     start() {
       active?.controller.abort()
@@ -179,10 +220,20 @@ export function createCrossWindowRefresh(name) {
           return released
         })
       }
+      const id = run.lockName ?? `here:${++localRefreshes}`
       return {
         signal: run.controller.signal,
+        attempt(keys) {
+          recordAttempt(id, keys)
+          // After the message that names the refresh
+          if (run.lockName) {
+            const lockName = run.lockName
+            run.locked.then(() => channel?.postMessage({ type: 'attempted', lockName, keys }))
+          }
+        },
         end() {
           release()
+          attemptedByRefresh.delete(id)
           if (active === run) {
             active = null
             refreshingHere.value = false

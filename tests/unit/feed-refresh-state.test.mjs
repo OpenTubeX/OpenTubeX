@@ -93,3 +93,35 @@ test('of the windows that wait for a refresh, one starts the next and the others
   await Promise.all(checks)
   assert.equal(started.length, 1)
 })
+
+test('a channel that failed in the refresh the windows waited for doesn\'t refresh them again', async () => {
+  const refreshing = await openWindow('failing-refreshing')
+  const refresh = refreshing.start()
+  refresh.attempt(['followed', 'failing'])
+  const windows = [await openWindow('failing-a'), await openWindow('failing-b')]
+  await until(() => windows.every(window => window.refreshing.value))
+
+  const observer = new BroadcastChannel('opentubex-test-feed-refresh')
+  const announced = new Promise((resolve) => {
+    observer.addEventListener('message', ({ data }) => {
+      if (data.type === 'attempted' && data.keys.includes('added')) resolve()
+    })
+  })
+  // Followed after the refresh started, and fails to load as well
+  const followed = ['followed', 'failing', 'added']
+  const loaded = new Set(['followed'])
+  const attempts = []
+  const checks = windows.map(window => window.checkWhenIdle((attempted) => {
+    if (!followed.some(key => !loaded.has(key) && !attempted.has(key))) return
+    attempts.push(followed)
+    const next = window.start()
+    next.attempt(followed)
+    // Fails once the windows were told what it tried
+    announced.then(() => setImmediate(next.end))
+  }))
+  refresh.end()
+  await Promise.all(checks)
+  await until(() => windows.every(window => !window.refreshing.value))
+  assert.equal(attempts.length, 1)
+  observer.close()
+})

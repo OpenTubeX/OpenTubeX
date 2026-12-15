@@ -494,10 +494,16 @@ export function platformFeedNeedsRefresh() {
   return platformFeedMissesChannels()
 }
 
-/** Whether followed channels have no cached items yet */
-function platformFeedMissesChannels() {
+/**
+ * Whether followed channels have no cached items yet
+ * @param {ReadonlySet<string>} [skipped] channels that don't count, by key
+ */
+function platformFeedMissesChannels(skipped = new Set()) {
   const cached = new Set(platformFeed.value.channelKeys)
-  return getFollowedChannels().some(channel => !cached.has(getPlatformChannelKey(channel)))
+  return getFollowedChannels().some((channel) => {
+    const key = getPlatformChannelKey(channel)
+    return !cached.has(key) && !skipped.has(key)
+  })
 }
 
 /**
@@ -511,12 +517,14 @@ export async function refreshPlatformFeedIfNeeded() {
     refreshPlatformFeed()
     return
   }
-  // The running refresh, also one of another window, loads the channels that
-  // were followed when it started, so the feed checks again once it ends.
-  // That refresh also counts as the startup one, which keeps a canceled
-  // refresh canceled.
-  crossWindowRefresh.checkWhenIdle(() => {
-    if (platformFeedMissesChannels()) refreshPlatformFeed()
+  // The running refresh, also one of another window, counts as the startup
+  // one, which keeps a canceled refresh canceled
+  refreshedHere = true
+  // It loads the channels that were followed when it started, so the feed
+  // checks again once it ends. Channels that it or a later one tried to load
+  // and failed don't refresh the feed again.
+  crossWindowRefresh.checkWhenIdle((attempted) => {
+    if (platformFeedMissesChannels(attempted)) refreshPlatformFeed()
   })
 }
 
@@ -593,6 +601,7 @@ export async function refreshPlatformFeed() {
     }))
     if (signal.aborted) return
     const followed = getFollowedChannels()
+    refresh.attempt(followed.map(getPlatformChannelKey))
     const { getPlatform } = await import('../../platforms/index')
     if (signal.aborted) return
     /** @type {Map<string, FollowedChannel[]>} */
