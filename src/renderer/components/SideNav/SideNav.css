@@ -294,6 +294,14 @@
     pointer-events: auto;
   }
 
+  /* The video bar above is as wide as the pill, but needs room for its
+     buttons (FLOATING_MINI_BAR_MIN_WIDTH in useScrollMiniPlayer), so a pill
+     with few destinations widens to it. */
+  :global(:root.appMiniBar .sideNav.floating > .inner) {
+    justify-content: space-evenly;
+    min-inline-size: min(100%, 320px);
+  }
+
   .topNavOption {
     margin-block-start: 0;
     padding-inline: 10px;
