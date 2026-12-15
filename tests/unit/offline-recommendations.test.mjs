@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile } from '../../src/renderer/helpers/downloadPlayback.js'
+import { downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload } from '../../src/renderer/helpers/downloadPlayback.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 const computed = runInNewContext(`({${source.slice(source.indexOf('    offlineDownloadSuggestions:'), source.indexOf('    hasScheduledPremiereStarted:'))}})`, {
-  downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isVideoHiddenByPreferences: () => false,
+  downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, isVideoHiddenByPreferences: () => false,
 })
 
 test('offline recommendations retain saved thumbnails and exclude unavailable files, other sites and the current video', () => {

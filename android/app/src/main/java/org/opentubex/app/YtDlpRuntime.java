@@ -192,7 +192,7 @@ final class YtDlpRuntime {
                     String line;
                     while ((line = reader.readLine()) != null) {
                         if (progress != null) progress.accept(line);
-                        if (progress == null || line.startsWith("__OPENTUBEX_FILE__:")) {
+                        if (progress == null || line.startsWith("__OPENTUBEX_FILE_")) {
                             if (output.length() + line.length() > 32 * 1024 * 1024) {
                                 current.stop();
                                 throw new IOException("yt-dlp returned too much metadata");

@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { test, expect, abortUnmockedRequest, choosePickerPaths, goTo, repoRoot, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
+import { DEMO_MEDIA_DURATION_SECONDS, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { IpcChannels } from '../../../src/constants.js'
 import { activeTab, openMockedVideo, openPlayerOptions, playWhenLoaded, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 
@@ -146,6 +146,71 @@ test.describe('download of a video opened without it', () => {
     await expect(player.locator('.shaka-seek-bar')).toBeVisible()
     await openPlayerOptions(player)
     await expect(player.locator('.shaka-playbackrate-button')).toBeVisible()
+  })
+})
+
+test.describe('download of a section of a video', () => {
+  const sectionPath = path.join(repoRoot, 'e2e/fixtures/media/short-demo.webm')
+  test.use({
+    seed: {
+      settings: { enableDownloads: true, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true },
+      downloads: [{
+        id: 1,
+        videoId: 'jNQXAC9IVRw',
+        title: 'Offline download',
+        status: 'completed',
+        mode: 'video',
+        destination: sectionPath,
+        destinations: [sectionPath],
+        files: [{ videoId: 'jNQXAC9IVRw', path: sectionPath, extension: 'webm', duration: 4 }],
+        retryPayload: { videoId: 'jNQXAC9IVRw', endTime: '0:04' },
+      }],
+    },
+  })
+
+  test('plays from Downloads to its end without marking the video watched', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await page.evaluate(() => {
+      window.historyWrites = []
+      window.$store.subscribeAction(({ type }) => {
+        if (['updateHistory', 'updateWatchProgress', 'updatePlaybackWatchProgress'].includes(type)) window.historyWrites.push(type)
+      })
+    })
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Offline download' }).getByRole('button', { name: 'Play download', exact: true }).click()
+    const video = page.locator(`${activeTab} video`)
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/1\//)
+    await playWhenLoaded(video)
+    await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
+    await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
+    // Leaving the page saves its progress
+    await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
+    await expect(page).toHaveURL(/#\/subscriptions/)
+    expect(await page.evaluate(() => window.historyWrites)).toEqual([])
+    expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.isWatched ?? false)).toBe(false)
+  })
+
+  test('adds the video to the history once the online video plays after the section', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Offline download' }).getByRole('button', { name: 'Play download', exact: true }).click()
+    const video = page.locator(`${activeTab} video`)
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/1\//)
+    await playWhenLoaded(video)
+    await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
+    await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
+    expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw)).toBeUndefined()
+
+    await page.getByRole('button', { name: 'Change Media Formats' }).click()
+    await page.getByRole('dialog', { name: 'Change Media Formats' }).getByRole('button', { name: /Online video/ }).click()
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).toMatch(/^(?!downloadmedia:)./)
+    // The section had ended, so the online video waits paused
+    await playWhenLoaded(video)
+    const onlineStart = await video.evaluate(element => element.currentTime)
+    await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(onlineStart)
+    // Once the online video played long enough for the history, with its length, not the section's
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.lengthSeconds), { timeout: 20_000 })
+      .toBe(DEMO_MEDIA_DURATION_SECONDS)
   })
 })
 

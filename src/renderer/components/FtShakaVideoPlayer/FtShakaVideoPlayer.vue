@@ -2006,6 +2006,7 @@ import { setupPhoneOptionsMenu } from '../../helpers/player/phoneOptionsMenu'
 import { CONTROL_BAR_MENUS, setupSubmenuScrolling } from '../../helpers/player/submenuScrolling'
 import { setupMenuTransitions } from '../../helpers/player/menuTransitions'
 import { mirrorControlStates } from '../../helpers/player/controlStateAttributes'
+import { getFocusedControlPath, restoreControlFocus } from '../../helpers/player/controlFocus'
 import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
 import { keepControlsShown } from '../../helpers/player/keepControlsShown'
 import { setupCaptionCueLayout } from '../../helpers/player/captionCueLayout'
@@ -5789,10 +5790,12 @@ const uiConfig = computed(() => {
  * @param {boolean} firstTime
  */
 function configureUI(firstTime = false) {
-  configurePlayerControls(() => applyUIConfiguration(firstTime))
+  configurePlayerControls(focusPath => applyUIConfiguration(firstTime, focusPath))
 }
 
-/** @param {() => void} configure */
+const OVERFLOW_MENU_BUTTON_SELECTOR = '.shaka-overflow-menu-button'
+
+/** @param {(focusPath: ReturnType<typeof getFocusedControlPath>) => void} configure */
 function configurePlayerControls(configure) {
   // DASH and audio start loading before this player registers its controls.
   // A rebuild in that gap would use another player's factories, whose
@@ -5809,15 +5812,23 @@ function configurePlayerControls(configure) {
     return
   }
   configuringCustomPlayerControls = true
+  // The rebuild replaces the focused control, and the focus would fall to the
+  // page, where a TV remote's center press pauses the video instead.
+  const focusPath = getFocusedControlPath(container.value)
   try {
     reRegisterOwnElements()
-    configure()
+    configure(focusPath)
   } finally {
     configuringCustomPlayerControls = false
   }
+  restoreControlFocus(container.value, focusPath, OVERFLOW_MENU_BUTTON_SELECTOR)
 }
 
-function applyUIConfiguration(firstTime) {
+/**
+ * @param {boolean} firstTime
+ * @param {ReturnType<typeof getFocusedControlPath>} [focusPath]
+ */
+function applyUIConfiguration(firstTime, focusPath = null) {
   // Shaka rebuilds every control element on configure, and several of them
   // dereference the attached player immediately (e.g. the playback rate
   // selection reads player.getPlaybackRate()). While the player is detached
@@ -5914,7 +5925,11 @@ function applyUIConfiguration(firstTime) {
       const menu = controlsContainer?.querySelector('.shaka-overflow-menu')
       if (menu?.classList.contains('shaka-hidden')) {
         ui.getControls().showUI()
-        controlsContainer.querySelector('.shaka-overflow-menu-button')?.click()
+        // The sheet then keeps the focus in the menu instead of focusing its close button.
+        if (focusPath) menu.dataset.ftMenuKeepFocus = ''
+        controlsContainer.querySelector(OVERFLOW_MENU_BUTTON_SELECTOR)?.click()
+        // Opening the menu focuses its first item.
+        restoreControlFocus(container.value, focusPath)
       }
     })
   }

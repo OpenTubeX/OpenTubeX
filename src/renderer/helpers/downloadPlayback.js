@@ -27,8 +27,9 @@ export function isRssEpisodeDownload(download) {
  */
 export function isSectionDownload(download) {
   const { startTime, endTime } = download?.retryPayload ?? {}
-  // Like the download, which ignores times it can't read
-  return parseDownloadTimestamp(startTime) !== null || parseDownloadTimestamp(endTime) !== null
+  // Like the download, which ignores times it can't read. A range from the
+  // start to the end, such as a start time of 00:00 alone, saves the whole media.
+  return (parseDownloadTimestamp(startTime) ?? 0) > 0 || parseDownloadTimestamp(endTime) !== null
 }
 
 /** Platform and status gates shared by download actions; files are checked separately. */
@@ -125,14 +126,15 @@ export function playsDownloadFile(download, file) {
 
 /**
  * Maps each video ID to the download that plays it locally, preferring video
- * files over audio and newer downloads over older ones.
+ * files over audio and newer downloads over older ones. Downloads of a section
+ * only play when chosen, so they don't mark the video as downloaded.
  * @returns {Map<string, number>}
  */
 export function localPlaybackDownloadIds(downloads) {
   const best = new Map()
   for (const download of Object.values(downloads)) {
-    // Files of other sites have their extractor's IDs
-    if (!isDownloadPlaybackSupported(download) || isExternalMediaDownload(download)) continue
+    // Files of other sites have their extractor's IDs, and a section isn't the whole video.
+    if (!isDownloadPlaybackSupported(download) || isExternalMediaDownload(download) || isSectionDownload(download)) continue
     for (const file of download.files ?? []) {
       const extension = file.extension ?? file.path?.split('.').at(-1)?.toLowerCase() ?? ''
       // The watch page only plays formats it has a MIME type for.

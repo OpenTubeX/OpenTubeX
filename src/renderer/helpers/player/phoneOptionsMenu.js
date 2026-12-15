@@ -145,11 +145,18 @@ export function setupPhoneOptionsMenu(menu, controls, t) {
       closing = null
       delete dialog.dataset.ftMenuClosing
     }
+    // A menu reopened after the controls were rebuilt keeps its focused item.
+    let keptFocus = null
     if (open && !dialog.open) {
       previousFocus = document.activeElement
+      if ('ftMenuKeepFocus' in menu.dataset && menu.contains(previousFocus) && previousFocus instanceof HTMLElement) {
+        keptFocus = previousFocus
+      }
+      delete menu.dataset.ftMenuKeepFocus
       dialog.append(menu)
       dialog.show()
-      close.focus({ preventScroll: true })
+      const focusTarget = keptFocus ?? close
+      focusTarget.focus({ preventScroll: true })
     } else if (!open && dialog.open && !closing) {
       startClosing()
     }
@@ -166,6 +173,13 @@ export function setupPhoneOptionsMenu(menu, controls, t) {
       updateHeaderAction(submenu)
       const end = [...view.children].filter(child => child.getClientRects().length > 0 && !child.classList.contains('os-scrollbar')).at(-1)
       clampOverlayScrollTop(menu, end ?? view)
+      // The new view starts at the top, which can hide the kept item below it.
+      if (keptFocus) {
+        const item = keptFocus.getBoundingClientRect()
+        const bounds = menu.getBoundingClientRect()
+        const offset = Math.max(0, item.bottom - bounds.bottom) || Math.min(0, item.top - bounds.top)
+        if (offset !== 0) restoreOverlayScrollTop(menu, menu.scrollTop + offset, end ?? view)
+      }
     })
   }
 
