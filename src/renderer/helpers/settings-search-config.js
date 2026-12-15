@@ -343,11 +343,13 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Customize Interface']),
     tab: 'layout'
   }, {
+    // The labels in subpageTabKeys name the subpage's tab, which the result highlights.
     type: 'control-bar',
     key: 'Settings.Control Bar',
     include: new Set(['Title', 'Customize']),
     subpage: 'customize-interface',
     subpageTab: 'controlBar',
+    subpageTabKeys: new Set(['Title', 'Customize']),
     tab: 'layout'
   }, {
     type: 'fullscreen-actions',
@@ -355,6 +357,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Title', 'Customize', 'Add Action', 'Quick Bookmark']),
     subpage: 'customize-interface',
     subpageTab: 'fullscreenActions',
+    subpageTabKeys: new Set(['Title', 'Customize']),
     tab: 'layout'
   }, {
     type: 'mini-player-controls',
@@ -362,6 +365,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Title', 'Customize', 'Add Button']),
     subpage: 'customize-interface',
     subpageTab: 'miniPlayer',
+    subpageTabKeys: new Set(['Title', 'Customize']),
     tab: 'layout'
   }, {
     type: 'subscription-tabs',
@@ -369,6 +373,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Title']),
     subpage: 'customize-interface',
     subpageTab: 'subscriptionTabs',
+    subpageTabKeys: new Set(['Title']),
     tab: 'layout'
   }, {
     type: 'navigation',
@@ -376,6 +381,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Navigation', 'Customize Navigation', 'Show Active Subscriptions', 'Add Item', 'Hide Navigation Bar On Scroll', 'Navigation Bar Labels', 'Floating Navigation Bar', 'Phone History Buttons']),
     subpage: 'customize-interface',
     subpageTab: 'navigation',
+    subpageTabKeys: new Set(['Navigation', 'Customize Navigation']),
     // The options of one layout only show in its preview.
     subpagePreviewModes: {
       'Show Active Subscriptions': 'desktop',
@@ -391,6 +397,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Quick Settings', 'Customize Quick Settings', 'Add Setting']),
     subpage: 'customize-interface',
     subpageTab: 'quickSettings',
+    subpageTabKeys: new Set(['Quick Settings', 'Customize Quick Settings']),
     tab: 'layout'
   }],
   playback: [{
@@ -846,14 +853,16 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
 export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
   // Options of the video description select, and the buttons of the blocked items list
   distraction: new Set([
-    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove'
+    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove',
+    // No section has this heading.
+    'Sections.Side Bar'
   ]),
   'context-menu-search': new Set(['Engine Name', 'Search URL', 'Add Engine']),
   password: new Set(['Confirm Password']),
-  // Statuses and the buttons of each storage item, which name no setting
+  // Statuses, the chart's description, and the buttons of each storage item, which name no setting
   storage: new Set([
     'Shown Total', 'Calculating', 'Not Available', 'In Memory', 'Managed By Electron', 'Included In App Data',
-    'Clear Records', 'Clear Cache'
+    'Clear Records', 'Clear Cache', 'Storage Breakdown', 'Cleanup Complete'
   ]),
   player: new Set(['Playback Speed Name', 'Use Automatic Playback Speed Name']),
   'sponsor-block': new Set(['Generated SponsorBlock User ID Copy Button']),

@@ -606,6 +606,11 @@ const settingsSearchSubsectionTargets = computed(() => ({
   data: [{
     search: t('Settings.Privacy Settings.Clear Search History and Cache'),
     target: t('Settings.Storage Settings.Search History')
+  }],
+  // The heading credits the translation service after the title.
+  'add-ons': [{
+    search: t('Settings.Player Settings.Voice-over Translation.Title'),
+    target: `${t('Settings.Player Settings.Voice-over Translation.Title')} ${t('Settings.Player Settings.Voice-over Translation.Attribution')}`
   }]
 }))
 const isMaximized = ref(false)
@@ -1461,6 +1466,9 @@ async function openSearchResult(sectionType, match) {
     if (match.subpage && normalizeSearchText(subpageTitle.value) === normalizedLabel) {
       target = content.querySelector('.settingsSubpageContent')
     }
+    if (match.targetsSubpageTab) {
+      target = content.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)
+    }
     if (target === null) {
       const subsectionTarget = settingsSearchSubsectionTargets.value[sectionType]?.find(
         ({ search }) => normalizeSearchText(search) === normalizedLabel
@@ -1477,12 +1485,18 @@ async function openSearchResult(sectionType, match) {
         'label, button, input[aria-label], p, h1, h2, h3, h4, span, legend, div'
       )]
         .filter(isShown)
+      const ariaLabel = element => normalizeSearchText(element.getAttribute('aria-label') ?? '')
       const labelElement = visibleTextElements
-        .find(element => normalizeSearchText(element.getAttribute('aria-label') ?? '') === normalizedLabel) ?? visibleTextElements
+        .find(element => ariaLabel(element) === normalizedLabel) ?? visibleTextElements
         .filter(element => getSearchTargetText(element) === normalizedLabel)
         .at(-1) ?? visibleTextElements
         .filter(element => getSearchTargetText(element).startsWith(`${normalizedLabel}:`))
-        .at(-1)
+        .at(-1) ??
+        // Names that add what a control shows, like a chip's short label, or
+        // the row of a list that repeats the control in each row, like the
+        // color of each SponsorBlock category.
+        visibleTextElements.find(element => ariaLabel(element).startsWith(`${normalizedLabel}:`)) ??
+        visibleTextElements.find(element => ariaLabel(element).endsWith(`: ${normalizedLabel}`))
       // A heading highlights what it titles: its checkbox list or labeled
       // group, or else its whole section.
       const headedTarget = labelElement?.matches('h1, h2, h3, h4')
