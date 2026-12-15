@@ -16,8 +16,10 @@ export async function fetchOriginalTitle(fetchUrl, videoId) {
       signal: AbortSignal.timeout(ORIGINAL_TITLE_TIMEOUT_MS)
     })
     if (!response.ok) {
-      // An unavailable video, such as a private one, answers the same way every time.
-      return response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429
+      // An unavailable video, such as one that can't be embedded or no longer
+      // exists, answers the same way every time. YouTube also answers 403 while
+      // it blocks the network, so that one is tried again later.
+      return response.status >= 400 && response.status < 500 && ![403, 408, 429].includes(response.status)
         ? null
         : undefined
     }
