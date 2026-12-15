@@ -12,6 +12,7 @@ on:
       - '.github/workflows/tvos.yml'
       - '.github/workflows/package-tvos.yml'
       - '_scripts/tvos/**'
+      - '_scripts/github/xcodebuild-test.sh'
       - '_scripts/rspack/tvos.config.js'
       # Shared with the iOS app
       - 'ios/App/App/LibraryDatabasePlugin.swift'
@@ -34,7 +35,7 @@ jobs:
     # Intel, which has the same Xcode. macOS 26 Intel runners are acquired
     # more reliably than macOS 15 ones.
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    timeout-minutes: 50
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     permissions:
@@ -75,12 +76,14 @@ jobs:
             output.write('SIMULATOR_ID=' + device['udid'] + '\n')
         PY
     - name: Build and test without Apple credentials
-      timeout-minutes: 20
+      # A test host that never launches takes 10 more minutes before the
+      # simulator restarts.
+      timeout-minutes: 30
       run: |
-        xcodebuild -project tvos/OpenTubeX.xcodeproj -scheme OpenTubeX \
+        bash _scripts/github/xcodebuild-test.sh tvos/TestResults \
+          -project tvos/OpenTubeX.xcodeproj -scheme OpenTubeX \
           -destination "platform=tvOS Simulator,id=$SIMULATOR_ID" \
-          -derivedDataPath tvos/DerivedData -resultBundlePath tvos/TestResults \
-          CODE_SIGN_IDENTITY=- test
+          -derivedDataPath tvos/DerivedData CODE_SIGN_IDENTITY=-
     - name: Preserve simulator test results
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

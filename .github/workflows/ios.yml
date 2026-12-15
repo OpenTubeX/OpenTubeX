@@ -15,6 +15,7 @@ on:
       - '_scripts/rspack/ios.config.js'
       - '_scripts/github/redactProxyAddress.mjs'
       - '_scripts/github/install-ffmpeg.sh'
+      - '_scripts/github/xcodebuild-test.sh'
       - 'tests/ios_*'
   schedule:
     - cron: '45 3 * * *'
@@ -66,7 +67,7 @@ jobs:
     # The Tailscale action builds Tailscale from source on macOS, which takes up
     # to 20 minutes on Intel, and caches it for the next playback run. Nothing
     # else in this job uses the cache.
-    timeout-minutes: ${{ inputs.playback && 100 || 60 }}
+    timeout-minutes: ${{ inputs.playback && 115 || 75 }}
     cache-mode: write
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
@@ -196,8 +197,9 @@ jobs:
     - name: Build and test without Apple credentials
       # xcodebuild can stall after XCTest kills a hung test. Stop it in time to
       # upload the results that show which test hung. The live playback tests
-      # took up to 39 minutes on Intel.
-      timeout-minutes: ${{ inputs.playback && 60 || 40 }}
+      # took up to 39 minutes on Intel, and a test host that never launches
+      # takes 10 more before the simulator restarts.
+      timeout-minutes: ${{ inputs.playback && 75 || 55 }}
       env:
         TEST_PLAYBACK: ${{ inputs.playback || 'false' }}
       run: |
@@ -212,14 +214,14 @@ jobs:
         # requested them, which is the YouTube proxy's in playback runs, so the
         # public log hides it like the uploaded results (see redactProxyAddress.mjs).
         set -o pipefail
-        xcodebuild -project ios/App/App.xcodeproj -scheme App \
+        bash _scripts/github/xcodebuild-test.sh ios/TestResults \
+          -project ios/App/App.xcodeproj -scheme App \
           -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+          -derivedDataPath ios/DerivedData CODE_SIGN_IDENTITY=- -- \
           -parallel-testing-enabled NO \
           -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300 \
           -retry-tests-on-failure -test-iterations 2 \
-          -derivedDataPath ios/DerivedData -resultBundlePath ios/TestResults \
-          "${args[@]}" \
-          CODE_SIGN_IDENTITY=- test 2>&1 |
+          "${args[@]}" 2>&1 |
           sed -l -E 's/(([?&]|\\u0026|%26)ip=|\/ip\/|remoteHost\\?":\\?")[0-9A-Fa-f.:%]+/\1redacted/g'
     - name: Find tests that passed only on retry
       if: ${{ !cancelled() }}
