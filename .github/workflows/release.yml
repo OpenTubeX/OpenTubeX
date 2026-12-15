@@ -273,9 +273,12 @@ jobs:
       env:
         VERSION: ${{ steps.getPackageInfo.outputs.version }}
         GITHUB_TOKEN: ${{ github.token }}
-        UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest-all|opentubex-*-amd64.AppImage.zsync'
+        # "latest" skips prereleases, so updates stay on betas instead of
+        # moving to nightlies. AppManager supports no other channel.
+        UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest|opentubex-*-amd64.AppImage.zsync'
+        OUTNAME: opentubex-${{ steps.getPackageInfo.outputs.version }}-beta-amd64.AppImage
       run: |
-        docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO ghcr.io/pkgforge-dev/archlinux:latest@sha256:32980dc763baacf1d01e2ca354e78e8ac21c5106c5ef6ee14b75cd400ae1cef0 \
+        docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO -e OUTNAME -e VERSION="${VERSION}-beta" ghcr.io/pkgforge-dev/archlinux:latest@sha256:32980dc763baacf1d01e2ca354e78e8ac21c5106c5ef6ee14b75cd400ae1cef0 \
           sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
 
     - name: Convert ARM64 AppImage to Anylinux AppImage
@@ -284,9 +287,12 @@ jobs:
       env:
         VERSION: ${{ steps.getPackageInfo.outputs.version }}
         GITHUB_TOKEN: ${{ github.token }}
-        UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest-all|opentubex-*-arm64.AppImage.zsync'
+        # "latest" skips prereleases, so updates stay on betas instead of
+        # moving to nightlies. AppManager supports no other channel.
+        UPINFO: 'gh-releases-zsync|OpenTubeX|OpenTubeX|latest|opentubex-*-arm64.AppImage.zsync'
+        OUTNAME: opentubex-${{ steps.getPackageInfo.outputs.version }}-beta-arm64.AppImage
       run: |
-        docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO ghcr.io/pkgforge-dev/archlinux:latest@sha256:32980dc763baacf1d01e2ca354e78e8ac21c5106c5ef6ee14b75cd400ae1cef0 \
+        docker run --rm -v "$PWD":/work -w /work -e GITHUB_TOKEN -e UPINFO -e OUTNAME -e VERSION="${VERSION}-beta" ghcr.io/pkgforge-dev/archlinux:latest@sha256:32980dc763baacf1d01e2ca354e78e8ac21c5106c5ef6ee14b75cd400ae1cef0 \
           sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
 
     - name: Resolve release tag
@@ -320,10 +326,9 @@ jobs:
               "release-assets/opentubex-${VERSION}-beta-linux-x64-portable.7z"
             cp "build/opentubex_${VERSION}_amd64.deb" \
               "release-assets/opentubex_${VERSION}_beta_amd64.deb"
-            cp "build/opentubex-${VERSION}-amd64.AppImage" \
-              "release-assets/opentubex-${VERSION}-beta-amd64.AppImage"
-            cp "build/opentubex-${VERSION}-amd64.AppImage.zsync" \
-              "release-assets/opentubex-${VERSION}-beta-amd64.AppImage.zsync"
+            cp "build/opentubex-${VERSION}-beta-amd64.AppImage" \
+              "build/opentubex-${VERSION}-beta-amd64.AppImage.zsync" \
+              release-assets/
             cp "build/opentubex-${VERSION}.x86_64.rpm" \
               "release-assets/opentubex-${VERSION}-beta.amd64.rpm"
             cp "build/opentubex-${VERSION}.pacman" \
@@ -339,10 +344,9 @@ jobs:
               "release-assets/opentubex-${VERSION}-beta-linux-arm64-portable.7z"
             cp "build/opentubex_${VERSION}_arm64.deb" \
               "release-assets/opentubex_${VERSION}_beta_arm64.deb"
-            cp "build/opentubex-${VERSION}-arm64.AppImage" \
-              "release-assets/opentubex-${VERSION}-beta-arm64.AppImage"
-            cp "build/opentubex-${VERSION}-arm64.AppImage.zsync" \
-              "release-assets/opentubex-${VERSION}-beta-arm64.AppImage.zsync"
+            cp "build/opentubex-${VERSION}-beta-arm64.AppImage" \
+              "build/opentubex-${VERSION}-beta-arm64.AppImage.zsync" \
+              release-assets/
             cp "build/opentubex-${VERSION}.aarch64.rpm" \
               "release-assets/opentubex-${VERSION}-beta.arm64.rpm"
             cp "build/opentubex-${VERSION}-aarch64.pacman" \
