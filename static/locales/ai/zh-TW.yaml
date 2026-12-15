@@ -2611,6 +2611,7 @@ Video:
   Video Title Unavailable: 無法取得影片標題
   Hide Video: 隱藏影片
   Unhide Video: 顯示影片
+  Up Next Filters Hide All: 你的篩選條件隱藏了所有推薦影片。
 Playlist:
   Jump to Current Video: "跳至目前影片"
   Sort Loading Progress: "正在載入要排序的影片：{loaded}/{total}"

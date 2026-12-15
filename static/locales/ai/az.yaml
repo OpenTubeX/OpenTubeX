@@ -2629,6 +2629,7 @@ Video:
   Video Title Unavailable: Video başlığı mövcud deyil
   Hide Video: Videonu Gizlət
   Unhide Video: Videonu Göstər
+  Up Next Filters Hide All: Filtrləriniz bütün tövsiyə olunan videoları gizlədir.
 Playlist:
   Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"

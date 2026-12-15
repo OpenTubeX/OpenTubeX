@@ -2609,6 +2609,7 @@ Video:
   Video Title Unavailable: Videotiteln är inte tillgänglig
   Hide Video: Dölj videon
   Unhide Video: Visa videon igen
+  Up Next Filters Hide All: Dina filter döljer alla rekommenderade videor.
 Playlist:
   Jump to Current Video: "Gå till aktuell video"
   Sort Loading Progress: "Läser in videor för sortering: {loaded} av {total}"

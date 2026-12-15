@@ -1924,6 +1924,7 @@ Video:
   Video Title Unavailable: Tytuł filmu jest niedostępny
   Hide Video: Ukryj film
   Unhide Video: Pokaż film
+  Up Next Filters Hide All: Twoje filtry ukrywają wszystkie polecane filmy.
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu

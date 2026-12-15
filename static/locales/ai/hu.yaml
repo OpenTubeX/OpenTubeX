@@ -2608,6 +2608,7 @@ Video:
   Video Title Unavailable: A videó címe nem érhető el
   Hide Video: Videó elrejtése
   Unhide Video: Videó megjelenítése
+  Up Next Filters Hide All: A szűrőid minden ajánlott videót elrejtenek.
 Playlist:
   Jump to Current Video: "Ugrás az aktuális videóhoz"
   Sort Loading Progress: "Videók betöltése a rendezéshez: {loaded} / {total}"

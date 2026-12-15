@@ -10,6 +10,7 @@ import { getUpcomingPremiereTimestamp } from '../../src/renderer/helpers/subscri
 import { isOnAiSlopList } from '../../src/renderer/helpers/aiSlopList.js'
 import { keepComputedLinked } from '../../src/renderer/helpers/keepComputedLinked.js'
 import { isMusicVideo } from '../../src/renderer/helpers/player/musicMediaType.js'
+import { getSavedVideoIds } from '../../src/renderer/helpers/playlist-video-counts.js'
 
 const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8')
 const premiereStart = subscriptionsSource.indexOf('export function isUpcomingPremiere(')
@@ -73,6 +74,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
     getUpcomingPremiereTimestamp,
     isVideoHiddenByPreferences,
     isMusicVideo,
+    getSavedVideoIds,
     buildRecommendationProfileAsync: async (...args) => { work.profiles++; return buildProfile(...args) },
     rankRecommendationCandidatesAsync: async (videos, profile, { limit, kept = [] }) => {
       work.rankings++

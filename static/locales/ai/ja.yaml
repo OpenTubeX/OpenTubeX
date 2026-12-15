@@ -2608,6 +2608,7 @@ Video:
   Video Title Unavailable: 動画のタイトルを取得できません
   Hide Video: 動画を非表示
   Unhide Video: 動画を表示
+  Up Next Filters Hide All: フィルターによって、おすすめの動画がすべて非表示になっています。
 Playlist:
   Jump to Current Video: "再生中の動画に移動"
   Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"

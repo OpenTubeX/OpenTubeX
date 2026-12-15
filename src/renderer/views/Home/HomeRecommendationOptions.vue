@@ -199,4 +199,4 @@ function reset() {
 }
 </script>
 
-<style src="./HomeRecommendationOptions.css" />
+<style src="../../components/recommendationOptions.css" />

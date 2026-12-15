@@ -2972,6 +2972,7 @@ Video:
   Video Title Unavailable: 동영상 제목을 확인할 수 없습니다
   Hide Video: 동영상 숨기기
   Unhide Video: 동영상 표시
+  Up Next Filters Hide All: 필터 때문에 추천 동영상이 모두 숨겨졌습니다.
 Playlist:
   Jump to Current Video: "현재 동영상으로 이동"
   Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"

@@ -2691,6 +2691,7 @@ Video:
   Video Title Unavailable: Videotitlen er ikke tilgængelig
   Hide Video: Skjul video
   Unhide Video: Vis video
+  Up Next Filters Hide All: Dine filtre skjuler alle anbefalede videoer.
 Playlist:
   Jump to Current Video: "Gå til den aktuelle video"
   Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"

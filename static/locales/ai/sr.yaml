@@ -2686,6 +2686,7 @@ Video:
   Video Title Unavailable: Наслов видео снимка није доступан
   Hide Video: Сакриј видео снимак
   Unhide Video: Прикажи видео снимак
+  Up Next Filters Hide All: Ваши филтери скривају све препоручене видео-снимке.
 Playlist:
   Jump to Current Video: "Пређи на тренутни видео"
   Sort Loading Progress: "Учитавање видео-снимака за сортирање: {loaded} од {total}"

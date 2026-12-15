@@ -10,6 +10,7 @@ import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { isMusicVideo } from '../helpers/player/musicMediaType'
 import { keepComputedLinked } from '../helpers/keepComputedLinked'
+import { getSavedVideoIds } from '../helpers/playlist-video-counts'
 import { useIncognitoTab, useTabContext } from '../tabs/TabContext'
 
 let cachedCandidates = null
@@ -64,17 +65,7 @@ function * savedPlaylistVideos() {
   }
 }
 // Saved videos stay learning inputs; this only keeps their cards off Home.
-const quickSavedIds = computed(() => {
-  const ids = new Set()
-  for (const playlistId of ['favorites', 'watchLater']) {
-    // Playlists replace their video lists, so reading the list tracks it
-    // without a proxy per video. Its length also notices edits in place.
-    const videos = store.getters.getPlaylist(playlistId)?.videos
-    if (!videos?.length) continue
-    for (const video of toRaw(videos)) ids.add(video.videoId)
-  }
-  return ids
-})
+const quickSavedIds = computed(() => getSavedVideoIds(store.getters, 'favoritesAndWatchLater'))
 function isSavedHidden(videoId) {
   switch (store.getters.getHideSavedRecommendations) {
     case 'favoritesAndWatchLater': return quickSavedIds.value.has(videoId)

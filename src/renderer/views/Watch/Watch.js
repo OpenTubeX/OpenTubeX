@@ -85,6 +85,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } fro
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
+import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
 import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { queuedRoutePath as getQueuedRoutePath } from '../../helpers/playlistSession'
@@ -876,11 +877,22 @@ export default defineComponent({
           })
         })
     },
+    unfilteredRecommendedVideos() {
+      return withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
+    },
+    // Up Next's own filters, which autoplay and the end screen follow too.
     shownRecommendedVideos() {
-      const videos = withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
-      if (!this.$store.getters.getHideSubscribedInUpNext) return videos
-      const subscribed = getSubscribedChannelMatcher(this.$store.getters)
-      return videos.filter(video => !isFromSubscribedChannel(video, subscribed))
+      const getters = this.$store.getters
+      const saved = getSavedVideoIds(getters, getters.getHideSavedInUpNext)
+      const subscribed = getters.getHideSubscribedInUpNext ? getSubscribedChannelMatcher(getters) : null
+      if (!saved && !subscribed) return this.unfilteredRecommendedVideos
+      return this.unfilteredRecommendedVideos.filter(video => !saved?.has(video.videoId) &&
+        !(subscribed && isFromSubscribedChannel(video, subscribed)))
+    },
+    // Keeps Up Next and its filter menu on screen when the filters leave nothing to show.
+    upNextFiltersHideAll() {
+      return !this.isOffline && !this.shownRecommendedVideos.some(this.isListedRecommendation) &&
+        this.unfilteredRecommendedVideos.some(this.isListedRecommendation)
     },
     displayedRecommendations() {
       return this.isOffline ? this.offlineDownloadSuggestions : this.shownRecommendedVideos
@@ -1483,14 +1495,7 @@ export default defineComponent({
     fullscreenRecommendationsAvailable() {
       if (this.isLoading || this.hideRecommendedVideos || (this.isFamilyFriendly === false && this.showFamilyFriendlyOnly)) return false
       if (this.isOffline) return this.offlineDownloadSuggestions.length > 0
-      return this.shownRecommendedVideos.some(video => !isVideoHiddenByPreferences(video, {
-        hiddenChannelNames: this.$store.getters.getChannelsHiddenNamesToRemove,
-        hiddenVideoIds: this.$store.getters.getVideosHiddenIdsToRemove,
-        aiSlopChannels: this.$store.getters.getAiSlopBlockedChannels,
-        forbiddenTitles: this.$store.getters.getForbiddenTitlesToRemove,
-        hideChannelsBasedOnText: false,
-        membersOnlyChannelIds: this.$store.getters.getMembersOnlyChannelIdSet,
-      }))
+      return this.shownRecommendedVideos.some(this.isListedRecommendation)
     },
     hideRecommendedVideos: function () {
       return this.$store.getters.getHideRecommendedVideos
@@ -1682,6 +1687,12 @@ export default defineComponent({
         !this.isHiddenVideo(video)
       ).slice(0, 6)
     },
+    /** Whether Up Next still allows the video an autoplay countdown opens. */
+    autoplayCountdownTargetAllowed() {
+      const videoId = this.autoplayCountdown?.video?.videoId
+      if (videoId == null || this.watchingPlaylist || this.isOffline) return true
+      return this.shownRecommendedVideos.some(item => item.videoId === videoId && !this.isHiddenVideo(item))
+    },
     nextRecommendedVideo: function () {
       if (this.isOffline) return undefined
       return this.shownRecommendedVideos.find((video) =>
@@ -1777,6 +1788,17 @@ export default defineComponent({
     }
   },
   watch: {
+    // Changing Up Next's filters or hiding a video during the countdown counts
+    // down to the next video they still allow, or cancels it if none is left.
+    autoplayCountdownTargetAllowed(allowed) {
+      if (allowed) return
+      if (this.nextRecommendedVideo?.videoId) {
+        this.abortAutoplayCountdown(true)
+        if (!this.continueAfterVideoEnded()) this.stopAfterVideoEnded()
+      } else {
+        this.abortAutoplayCountdown()
+      }
+    },
     // Opening a video marks it as seen even before the feeds list it, such as
     // a new upload sent from another device before this one refreshed its feeds.
     subscriptionSeenVideo(video) {
@@ -7147,6 +7169,19 @@ export default defineComponent({
         }
         this.tabRouter.back()
       }
+    },
+
+    /** Whether Up Next lists the recommendation, which leaves out what the preferences hide. */
+    isListedRecommendation: function (video) {
+      const getters = this.$store.getters
+      return !isVideoHiddenByPreferences(video, {
+        hiddenChannelNames: getters.getChannelsHiddenNamesToRemove,
+        hiddenVideoIds: getters.getVideosHiddenIdsToRemove,
+        aiSlopChannels: getters.getAiSlopBlockedChannels,
+        forbiddenTitles: getters.getForbiddenTitlesToRemove,
+        hideChannelsBasedOnText: false,
+        membersOnlyChannelIds: getters.getMembersOnlyChannelIdSet,
+      })
     },
 
     abortAutoplayCountdown: function (hideToast = false) {

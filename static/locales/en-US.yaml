@@ -3273,6 +3273,7 @@ Video:
       unlisted: Unlisted
   Private: Private videos cannot be watched in OpenTubeX as they require Google login and ownership of the video.
   More Options: More Options
+  Up Next Filters Hide All: Your filters hide every recommended video.
   Mark As Watched: Mark As Watched
   Unmark As Watched: Unmark As Watched
   Remove From History: Remove From History
