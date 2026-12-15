@@ -1,8 +1,8 @@
 diff --git a/capacitor/src/main/java/com/getcapacitor/Bridge.java b/capacitor/src/main/java/com/getcapacitor/Bridge.java
-index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd6457b2c352 100644
+index 142811531d61444e39f912a63020198a31892874..ff31803e696138bcc1a7dbdc2ce3b7fd3b99cd49 100644
 --- a/capacitor/src/main/java/com/getcapacitor/Bridge.java
 +++ b/capacitor/src/main/java/com/getcapacitor/Bridge.java
-@@ -327,7 +327,7 @@ public class Bridge {
+@@ -339,7 +339,7 @@ public class Bridge {
           * Give plugins the chance to handle the url
           */
          for (Map.Entry<String, PluginHandle> entry : plugins.entrySet()) {
@@ -11,7 +11,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
              if (plugin != null) {
                  Boolean shouldOverrideLoad = plugin.shouldOverrideLoad(url);
                  if (shouldOverrideLoad != null) {
-@@ -526,7 +526,10 @@ public class Bridge {
+@@ -576,7 +576,10 @@ public class Bridge {
      public void reset() {
          savedCalls = new HashMap<>();
          for (PluginHandle handle : this.plugins.values()) {
@@ -23,7 +23,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -776,6 +779,9 @@ public class Bridge {
+@@ -826,6 +829,9 @@ public class Bridge {
                      }
                  } catch (PluginLoadException | InvalidPluginMethodException ex) {
                      Logger.error("Unable to execute plugin method", ex);
@@ -33,7 +33,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
                  } catch (Exception ex) {
                      Logger.error("Serious error executing plugin", ex);
                      throw new RuntimeException(ex);
-@@ -809,12 +815,15 @@ public class Bridge {
+@@ -859,12 +865,15 @@ public class Bridge {
          logToJs(message, "log");
      }
  
@@ -51,7 +51,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
      }
  
      public void triggerWindowJSEvent(final String eventName) {
-@@ -864,13 +873,15 @@ public class Bridge {
+@@ -914,13 +923,15 @@ public class Bridge {
          return this.savedCalls.get(callbackId);
      }
  
@@ -69,7 +69,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          this.pluginCallForLastActivity = pluginCallForLastActivity;
      }
  
-@@ -1009,7 +1020,11 @@ public class Bridge {
+@@ -1073,7 +1084,11 @@ public class Bridge {
              Bundle bundleData = savedInstanceState.getBundle(BUNDLE_PLUGIN_CALL_BUNDLE_KEY);
              PluginHandle lastPlugin = getPlugin(lastPluginId);
              if (bundleData != null && lastPlugin != null) {
@@ -82,7 +82,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
              } else {
                  Logger.error("Unable to restore last plugin call");
              }
-@@ -1025,8 +1040,8 @@ public class Bridge {
+@@ -1089,8 +1104,8 @@ public class Bridge {
              PluginCall call = pluginCallForLastActivity;
              PluginHandle handle = getPlugin(call.getPluginId());
  
@@ -93,7 +93,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
                  if (bundle != null) {
                      outState.putString(BUNDLE_LAST_PLUGIN_ID_KEY, call.getPluginId());
                      outState.putString(BUNDLE_LAST_PLUGIN_CALL_METHOD_NAME_KEY, call.getMethodName());
-@@ -1218,7 +1233,8 @@ public class Bridge {
+@@ -1282,7 +1297,8 @@ public class Bridge {
       */
      public void onNewIntent(Intent intent) {
          for (PluginHandle plugin : plugins.values()) {
@@ -103,7 +103,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -1228,7 +1244,8 @@ public class Bridge {
+@@ -1292,7 +1308,8 @@ public class Bridge {
       */
      public void onConfigurationChanged(Configuration newConfig) {
          for (PluginHandle plugin : plugins.values()) {
@@ -113,7 +113,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -1237,7 +1254,8 @@ public class Bridge {
+@@ -1301,7 +1318,8 @@ public class Bridge {
       */
      public void onRestart() {
          for (PluginHandle plugin : plugins.values()) {
@@ -123,9 +123,9 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -1246,7 +1264,8 @@ public class Bridge {
-      */
-     public void onStart() {
+@@ -1313,7 +1331,8 @@ public class Bridge {
+             displayFeatures.start();
+         }
          for (PluginHandle plugin : plugins.values()) {
 -            plugin.getInstance().handleOnStart();
 +            Plugin instance = plugin.getLoadedInstance();
@@ -133,7 +133,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -1255,7 +1274,8 @@ public class Bridge {
+@@ -1322,7 +1341,8 @@ public class Bridge {
       */
      public void onResume() {
          for (PluginHandle plugin : plugins.values()) {
@@ -143,7 +143,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -1264,7 +1284,8 @@ public class Bridge {
+@@ -1331,7 +1351,8 @@ public class Bridge {
       */
      public void onPause() {
          for (PluginHandle plugin : plugins.values()) {
@@ -153,9 +153,9 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -1273,7 +1294,8 @@ public class Bridge {
-      */
-     public void onStop() {
+@@ -1343,7 +1364,8 @@ public class Bridge {
+             displayFeatures.stop();
+         }
          for (PluginHandle plugin : plugins.values()) {
 -            plugin.getInstance().handleOnStop();
 +            Plugin instance = plugin.getLoadedInstance();
@@ -163,7 +163,7 @@ index d9299d460174ae8051cd52fc31a8801974e6c990..f1dbf3fc14e8c426709efbd95e71cd64
          }
      }
  
-@@ -1282,7 +1304,8 @@ public class Bridge {
+@@ -1352,7 +1374,8 @@ public class Bridge {
       */
      public void onDestroy() {
          for (PluginHandle plugin : plugins.values()) {
@@ -215,7 +215,7 @@ index cec171946cb4838948ffd6c51196908b3a06ddd5..615f88496726a450690d1113dd82af1b
      }
  
 diff --git a/capacitor/src/main/java/com/getcapacitor/JSExport.java b/capacitor/src/main/java/com/getcapacitor/JSExport.java
-index 04f22ebb11c6362422aacaf43660274bfb88a2f4..282f0e92b1b613808c248b22b2e7af278cb8e21a 100644
+index 74d9c736d13da9ce9225f41654eaab8369f712f7..9e72d8eae96e28c41d17d5ce519d7244f1ca039e 100644
 --- a/capacitor/src/main/java/com/getcapacitor/JSExport.java
 +++ b/capacitor/src/main/java/com/getcapacitor/JSExport.java
 @@ -8,14 +8,16 @@ import java.io.IOException;
@@ -365,7 +365,7 @@ index 04f22ebb11c6362422aacaf43660274bfb88a2f4..282f0e92b1b613808c248b22b2e7af27
                      }
                  }
              } else {
-@@ -125,95 +153,40 @@ public class JSExport {
+@@ -125,99 +153,44 @@ public class JSExport {
          return builder.toString();
      }
  
@@ -409,12 +409,16 @@ index 04f22ebb11c6362422aacaf43660274bfb88a2f4..282f0e92b1b613808c248b22b2e7af27
          }
 -
 -        return methodObj;
-     }
- 
--    public static String getBridgeJS(Context context) throws JSExportException {
--        return getFilesContent(context, "native-bridge.js");
 -    }
 -
+-    public static String getBridgeJS(Context context) throws JSExportException {
+-        return getFilesContent(context, "native-bridge.js");
+     }
+ 
+     static String getDisplayFeaturesJS(Context context) throws JSExportException {
+         return getFilesContent(context, "display-features.js");
+     }
+ 
 -    private static String generateMethodJS(PluginHandle plugin, PluginMethodHandle method) {
 -        List<String> lines = new ArrayList<>();
 -
@@ -722,10 +726,10 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..4a3444d854354be096f46c99c85dafc9
      }
  }
 diff --git a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java b/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
-index c6ae3f1a3fb1a28b810ab3e276623c80e5464cd7..e4025af94eaf4bdb7271d51ca577f2218c60dd5d 100644
+index fec91275ebd31c46f29657dbf66e62fab157695a..79027c6b9cc41cca2bcdc2bd5d4ae9256d4b2a33 100644
 --- a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
 +++ b/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
-@@ -216,7 +216,12 @@ public class SystemBars extends Plugin {
+@@ -233,7 +233,12 @@ public class SystemBars extends Plugin {
                              systemBarsInsets.right,
                              getBottomInset(systemBarsInsets, imeInsets, keyboardVisible)
                          )
