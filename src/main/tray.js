@@ -4,7 +4,7 @@ import asyncFs from 'fs/promises'
 
 import { IpcChannels } from '../constants'
 import { handleTrusted } from './ipc'
-import { createSerialQueue } from './serialQueue'
+import { createSerialQueue } from '../serialQueue.js'
 import { TabManager } from './tabs/TabManager'
 import { watchTrayColorScheme } from './trayColorScheme'
 import { getTrayMenuIcon } from './trayMenuIcons'

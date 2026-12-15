@@ -1,18 +1,17 @@
 import { RECOMMENDATION_RECORD_LIMIT, RECOMMENDATION_RETENTION_MS, updateRecommendationRecord } from '../recommendation-learning.js'
 import { createIdQuery } from './idQuery.js'
+import { createSerialQueue } from '../serialQueue.js'
 
 /** Local evidence store, shared by Electron windows through its main process. */
 export function createRecommendationStore(db, createEpoch = () => crypto.randomUUID()) {
-  let pending = Promise.resolve()
+  const enqueue = createSerialQueue()
   let pendingBatch = null
   // Number of evidence records, learned on the first insertion. Counting or
   // pruning reads every record, so it only runs once the limit may be exceeded.
   let recordCount = null
   const queue = operation => {
     pendingBatch = null
-    const result = pending.catch(() => {}).then(operation)
-    pending = result
-    return result
+    return enqueue(operation)
   }
   async function meta() {
     let record = await db.findOneAsync({ _id: 'meta' })

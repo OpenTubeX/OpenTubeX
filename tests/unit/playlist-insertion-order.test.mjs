@@ -16,7 +16,7 @@ const playlistTasksSource = await readFile(new URL('../../src/renderer/helpers/p
 const refreshSource = playlistTasksSource.slice(playlistTasksSource.indexOf('export async function addMissingPlaylistVideos('), playlistTasksSource.indexOf('/**', playlistTasksSource.indexOf('export async function addMissingPlaylistVideos(')))
   .replace('export ', '')
 const datastoreIpcSource = await readFile(new URL('../../src/main/datastoreIpc.js', import.meta.url), 'utf8')
-const bulkIpcSource = datastoreIpcSource.slice(datastoreIpcSource.indexOf('        case DBActions.PLAYLISTS.UPSERT_VIDEOS:'), datastoreIpcSource.indexOf('        case DBActions.GENERAL.DELETE:', datastoreIpcSource.indexOf('        case DBActions.PLAYLISTS.UPSERT_VIDEOS:')))
+const bulkIpcSource = datastoreIpcSource.slice(datastoreIpcSource.indexOf('      case DBActions.PLAYLISTS.UPSERT_VIDEOS:'), datastoreIpcSource.indexOf('      case DBActions.GENERAL.DELETE:', datastoreIpcSource.indexOf('      case DBActions.PLAYLISTS.UPSERT_VIDEOS:')))
 const bulkActionSource = storeSource.slice(storeSource.indexOf('  async addVideos({ commit, dispatch, state }'), storeSource.indexOf('  async grabAllPlaylists('))
 const singleActionSource = storeSource.slice(storeSource.indexOf('  addVideo({ commit, dispatch, state }'), storeSource.indexOf('  async addVideos({ commit, dispatch, state }'))
 const promptSource = await readFile(new URL('../../src/renderer/components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue', import.meta.url), 'utf8')

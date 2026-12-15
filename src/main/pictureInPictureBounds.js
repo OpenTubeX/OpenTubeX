@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 
-import { createSerialQueue } from './serialQueue.js'
+import { createSerialQueue } from '../serialQueue.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 
 /** @typedef {{ x: number, y: number, width: number, height: number }} Rect */

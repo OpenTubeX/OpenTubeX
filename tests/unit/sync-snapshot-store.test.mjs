@@ -7,6 +7,7 @@ import vm from 'node:vm'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { createSyncSnapshotStore } from '../../src/datastores/syncSnapshotStore.js'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const history = count => Object.fromEntries(Array.from({ length: count }, (_, index) => [
   `video-${index}`, { added_date: index, watched_state: 'watched', position_millis: index * 1000 },
@@ -199,7 +200,7 @@ test('the settings keep the snapshot in its own datastore', async (t) => {
   await db.settings.insertAsync([{ _id: 'syncServerSnapshot', value: snapshot }, { _id: 'theme', value: 'dark' }])
   const Settings = vm.runInNewContext(
     source.slice(source.indexOf('const syncSnapshot = '), source.indexOf('\n// Records are replaced by video ID')) + '\nSettings',
-    { db, createSyncSnapshotStore, console }
+    { db, createSyncSnapshotStore, createSerialQueue, console }
   )
 
   assert.equal((await Settings._findOne('syncServerSnapshot')).value, snapshot)

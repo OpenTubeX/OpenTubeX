@@ -1,5 +1,5 @@
 // @ts-check
-import { createSerialQueue } from './serialQueue.js'
+import { createSerialQueue } from '../serialQueue.js'
 
 const MAX_TIMER_DELAY = 2_147_483_647
 // A stream that started while the app was closed is likely still live.

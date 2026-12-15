@@ -3,7 +3,7 @@ import { getUploadTarget } from '../notificationHistory.js'
 import { getUploadThumbnailUrl, createUploadNotificationState, forgetUnconfiguredFeeds, getUploadUrl, isWithinQuietHours, takeVisibleUploads } from '../newUploadNotifications.js'
 import { fetchOriginalTitle } from './originalTitle.js'
 import { readJsonState } from './readJsonState.js'
-import { createSerialQueue } from './serialQueue.js'
+import { createSerialQueue } from '../serialQueue.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 
 /**

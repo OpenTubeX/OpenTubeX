@@ -7,6 +7,7 @@ import * as seenVideos from '../../src/subscriptionSeenVideos.js'
 import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
 import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 
@@ -20,6 +21,7 @@ function fixture(recommendations = { remove: async () => {} }) {
     source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass Profiles {')) + '\n({ History, WatchStats })',
     {
       db,
+      createSerialQueue,
       ...seenVideos,
       hasReachedWatchedThreshold,
       migrateLegacyHistoryRecord,

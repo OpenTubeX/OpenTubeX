@@ -10,6 +10,7 @@ import * as secretSettings from '../../src/datastores/secretSettings.js'
 import { getSecretCipher } from '../../src/datastores/secretCipher.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 
@@ -23,7 +24,7 @@ async function fixture(marks = []) {
   const errors = []
   const { Settings, History } = vm.runInNewContext(
     source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass WatchStats {')) + '\n({Settings, History})',
-    { db, ...seenVideos, ...seenMarks, ...seenMarkSettings, capHistoryDescription, migrateLegacyHistoryRecord, ...secretSettings, getSecretCipher, migrateStoredSettings, console: { error: error => errors.push(error) } }
+    { db, createSerialQueue, ...seenVideos, ...seenMarks, ...seenMarkSettings, capHistoryDescription, migrateLegacyHistoryRecord, ...secretSettings, getSecretCipher, migrateStoredSettings, console: { error: error => errors.push(error) } }
   )
   return { db, Settings, History, errors }
 }

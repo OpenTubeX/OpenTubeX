@@ -17,6 +17,7 @@ import { SyncServerDataLossError, SyncServerCancelledError } from '../../src/ren
 import * as syncServerErrors from '../../src/renderer/helpers/sync-server-errors.js'
 import { parseSubscriptionRss } from '../../src/renderer/helpers/api/feed-rss.js'
 import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
+import { loadElectronDatastoreHandlers } from '../helpers/electron-datastore-handlers.mjs'
 
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const subscriptions = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
@@ -145,17 +146,12 @@ test('history edits during serialization prevent stale writes and retry with fre
     edited = true
     store.commit('upsertToHistoryCache', { ...local, watchProgress: 99 })
   })
-  const handlers = await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8')
   const writes = []
-  const context = vm.createContext({
-    DBActions: { HISTORY: { APPLY_SYNC_CHANGES: 'sync' } },
+  const handlers = loadElectronDatastoreHandlers({
     runBackgroundJob: (...args) => jobs.run(...args),
-    getDataScope: () => null,
-    window: { ftElectron: { dbHistory: (action, value) => { writes.push(JSON.parse(value)); return [] } } },
+    window: { ftElectron: { dbHistory: async (action, value) => { writes.push(JSON.parse(value)[0]); return [] } } },
   })
-  vm.runInContext(handlers.replace(/^import .+\n/gm, '').replace(/export \{[\s\S]*?\}\n/g, '')
-    .replace('export const recommendations', 'const recommendations') + '\nglobalThis.history = History', context)
-  const store = historyStore(context.history)
+  const store = historyStore(handlers.history)
   store.commit('upsertToHistoryCache', local)
   const uploads = []
   let downloads = 0
@@ -600,26 +596,22 @@ test('worker failure rejects outstanding jobs and the next job starts a fresh wo
 
 test('large history database writes yield while removing renderer proxies', async () => {
   const jobs = createJobs()
-  const handlers = await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8')
   let written
   let inputHandled = false
-  const context = vm.createContext({
-    DBActions: { HISTORY: { APPLY_SYNC_CHANGES: 'sync' } },
+  const { history } = loadElectronDatastoreHandlers({
     runBackgroundJob: (...args) => jobs.run(...args),
-    getDataScope: () => null,
     window: {
       ftElectron: {
-        dbHistory: (action, value) => {
-          assert.equal(action, 'sync')
+        dbHistory: async (action, value, { serialized }) => {
+          assert.equal(action, 'applySyncChanges')
           assert.equal(inputHandled, true)
           assert.equal(typeof value, 'string')
-          written = JSON.parse(value)
+          assert.equal(serialized, true)
+          written = JSON.parse(value)[0]
         }
       }
     },
   })
-  vm.runInContext(handlers.replace(/^import .+\n/gm, '').replace(/export \{[\s\S]*?\}\n/g, '')
-    .replace('export const recommendations', 'const recommendations') + '\nglobalThis.history = History', context)
   const changes = {
     insertions: [],
     deletions: [],
@@ -627,7 +619,7 @@ test('large history database writes yield while removing renderer proxies', asyn
   }
   const timer = setTimeout(() => { inputHandled = true }, 0)
   try {
-    await context.history.applySyncChanges(changes)
+    await history.applySyncChanges(changes)
     assert.deepEqual(written, changes)
     assert.doesNotThrow(() => structuredClone(written))
   } finally {
@@ -638,17 +630,12 @@ test('large history database writes yield while removing renderer proxies', asyn
 
 test('cancelling sync during history serialization prevents the database write', async () => {
   const jobs = createJobs()
-  const handlers = await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8')
   let cancelled = false
   let written = false
-  const context = vm.createContext({
-    DBActions: { HISTORY: { APPLY_SYNC_CHANGES: 'sync' } },
+  const { history } = loadElectronDatastoreHandlers({
     runBackgroundJob: (...args) => jobs.run(...args),
-    getDataScope: () => null,
-    window: { ftElectron: { dbHistory: () => { written = true } } },
+    window: { ftElectron: { dbHistory: async () => { written = true } } },
   })
-  vm.runInContext(handlers.replace(/^import .+\n/gm, '').replace(/export \{[\s\S]*?\}\n/g, '')
-    .replace('export const recommendations', 'const recommendations') + '\nglobalThis.history = History', context)
   const changes = {
     insertions: [],
     deletions: [],
@@ -656,7 +643,7 @@ test('cancelling sync during history serialization prevents the database write',
   }
   const timer = setTimeout(() => { cancelled = true }, 0)
   try {
-    await assert.rejects(context.history.applySyncChanges(changes, () => {
+    await assert.rejects(history.applySyncChanges(changes, () => {
       if (cancelled) throw new SyncServerCancelledError()
     }), SyncServerCancelledError)
     assert.equal(written, false)
@@ -667,15 +654,13 @@ test('cancelling sync during history serialization prevents the database write',
 })
 
 test('datastore writes reach the main process in call order while large payloads are serialized', async () => {
-  const handlers = await readFile(new URL('../../src/datastores/handlers/electron.js', import.meta.url), 'utf8')
   let finishSerializing
   const sent = []
-  const context = vm.createContext({
+  const context = loadElectronDatastoreHandlers({
     DBActions: { GENERAL: { UPSERT: 'upsert', OVERWRITE: 'overwrite' }, PLAYLISTS: { UPSERT_VIDEO: 'upsertVideo' }, HISTORY: { UPDATE_WATCH_PROGRESS: 'progress' } },
     runBackgroundJob: (operation, { value }) => new Promise(resolve => {
       finishSerializing = () => resolve(JSON.stringify(value))
     }),
-    getDataScope: () => null,
     window: {
       ftElectron: {
         dbPlaylists: async (action, value) => { sent.push([action, typeof value]) },
@@ -683,9 +668,6 @@ test('datastore writes reach the main process in call order while large payloads
       }
     },
   })
-  vm.runInContext(handlers.replace(/^import .+\n/gm, '').replace(/export \{[\s\S]*?\}\n/g, '')
-    .replace('export const recommendations', 'const recommendations') +
-    '\nglobalThis.history = History\nglobalThis.playlists = Playlists', context)
 
   const videos = Array.from({ length: 2000 }, (_, index) => ({ videoId: `video-${index}` }))
   const writes = [

@@ -7,6 +7,7 @@ import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTrac
 import { mergeBackupWatchStatsRecord } from '../../src/renderer/helpers/unifiedBackup.js'
 import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const { summarizeChannelWatchTime, summarizeGroupWatchTime } = channels
 
@@ -81,7 +82,7 @@ test('a restored day keeps the channels of a backup with the same total', () => 
 test('watch time adds to the channels of its day', async t => {
   const db = { watchStats: memoryDatastore('watch-stats') }
   t.after(() => db.watchStats.driver.close())
-  const WatchStats = vm.runInNewContext(`${classSource}\nWatchStats`, { db, ...channels })
+  const WatchStats = vm.runInNewContext(`${classSource}\nWatchStats`, { db, createSerialQueue, ...channels })
 
   await WatchStats.addWatchTime('2026-10-20', 30, { id: 'UCa', name: 'Old name', videoId: 'one' })
   await WatchStats.addWatchTime('2026-10-20', 20, { id: 'UCa', name: 'New name', videoId: 'two', completed: true })

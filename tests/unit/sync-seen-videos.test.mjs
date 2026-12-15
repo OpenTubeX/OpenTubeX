@@ -16,6 +16,7 @@ import * as historyHelpers from '../../src/history.js'
 import { EncryptedSyncAdapter, createEmptySyncDocument } from '../../src/renderer/helpers/sync-server-privacy.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/subscription-cache.js', import.meta.url), 'utf8')
 const seenVideos = { ...seenSync, ...seenData, ...postData, ...seenMarks, ...seenState }
@@ -207,7 +208,7 @@ async function settingsFixture(history = []) {
   }
   if (history.length > 0) await db.history.insertAsync(history)
   const { Settings, History } = vm.runInNewContext(baseSource.slice(baseSource.indexOf('class Settings {'),
-    baseSource.indexOf('\nclass WatchStats {')) + '\n({ Settings, History })', { db, ...seenVideos, ...seenMarkSettings, ...historyHelpers, ...secretSettings, getSecretCipher, migrateStoredSettings })
+    baseSource.indexOf('\nclass WatchStats {')) + '\n({ Settings, History })', { db, createSerialQueue, ...seenVideos, ...seenMarkSettings, ...historyHelpers, ...secretSettings, getSecretCipher, migrateStoredSettings })
   // The saved marks after a merge, by video ID
   const mergeVideos = async update => {
     await Settings.mergeSeenVideos(update)

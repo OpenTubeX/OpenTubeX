@@ -1,7 +1,7 @@
 import { IpcChannels } from '../constants'
 import { getIpBlockRecoveryScriptRun } from './ipBlockRecovery'
 import { TabManager } from './tabs/TabManager'
-import { createSerialQueue } from './serialQueue'
+import { createSerialQueue } from '../serialQueue.js'
 import { isOpenTubeXUrl } from './utils'
 import { handleTrusted, isTrustedSender, onTrusted, sendToAppWindows } from './ipc'
 

@@ -581,7 +581,7 @@ for (const overlapping of [false, true]) {
       const handler = ipcMain._invokeHandlers.get('db-profiles')
       ipcMain.removeHandler('db-profiles')
       ipcMain.handle('db-profiles', async (event, request) => {
-        if (request.action === 24) {
+        if (request.action === 'batchUpdateChannelSettings') {
           await new Promise(resolve => { globalThis.releaseBulkSettingsSave = resolve })
           ipcMain.removeHandler('db-profiles')
           ipcMain.handle('db-profiles', handler)

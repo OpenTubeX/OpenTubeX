@@ -3,6 +3,8 @@ import { DBActions } from '../../constants'
 import { newestUniqueHistoryRecords } from '../../history'
 import { runBackgroundJob } from '../../renderer/helpers/background-jobs.js'
 import { getDataScope, withDataScope } from './dataScope.js'
+import * as datastoreApi from '../opentubex/api.js'
+import { installDatastoreProxy, parseStoredDocument, throwDatastoreError } from '../opentubex/protocol.js'
 
 /** Returned by {@link plainCopy} for values that only JSON turns into plain data */
 const NOT_PLAIN = Symbol('not plain')
@@ -64,63 +66,80 @@ function plainCopy(data) {
  * cloned"). Datastore payloads are plain JSON documents, so strip reactivity
  * once here at the process boundary instead of in every caller. The context
  * bridge copies the data when it is sent right away, so plain data skips the
- * JSON round trip, which copies large payloads twice.
+ * JSON round trip, which copies large payloads twice. Data sent later is
+ * copied, as callers can change it in the meantime.
  * @template T
  * @param {T} data
+ * @param {boolean} [copy]
  * @returns {T}
  */
-function toPlain(data) {
+function toPlain(data, copy = false) {
   if (data === undefined) return undefined
   const plain = plainCopy(data)
-  return /** @type {T} */ (plain === NOT_PLAIN ? JSON.parse(JSON.stringify(data)) : plain)
+  if (plain === NOT_PLAIN) return JSON.parse(JSON.stringify(data))
+  return /** @type {T} */ (copy ? structuredClone(plain) : plain)
 }
 
 /**
- * A copy of `data` without reactivity proxies, as {@link toPlain} returns it
- * for data sent right away.
- * @template T
- * @param {T} data
- * @returns {T}
+ * Serializes each argument in the worker on its own, which transfers large
+ * documents and lists in chunks.
+ * @param {unknown[]} args
+ * @returns {Promise<string>}
  */
-function toSnapshot(data) {
-  return data === undefined ? undefined : JSON.parse(JSON.stringify(data))
+async function stringifyArgs(args) {
+  const parts = await Promise.all(args.map(value => runBackgroundJob('stringify', { value })))
+  return `[${parts.map(part => part ?? 'null').join(',')}]`
 }
 
-// Copying more videos than this across the context bridge blocks the window
-// noticeably, so they are serialized in a worker first.
-const LARGE_PLAYLIST_VIDEO_COUNT = 1000
-
 /**
- * Sends requests in call order, even while an earlier large payload is still
- * being serialized in a worker, so it cannot overwrite a later write. Each
- * request keeps the data scope that was active when it was made.
- * @param {(action: string, data: unknown, scope: string | null, replacesState: boolean) => Promise<unknown>} send
+ * Creates the function that sends a datastore's requests to the main process.
+ * Every request's data crosses IPC as plain JSON data, see {@link toPlain}:
+ * as structured clones, or as JSON text that a worker serializes for large
+ * payloads. Errors are rebuilt, see `throwDatastoreError`.
+ *
+ * Ordered datastores send requests in call order, even while an earlier large
+ * payload is still being serialized in a worker, so it cannot overwrite a
+ * later write. Each request keeps the data scope that was active when it was
+ * made.
+ * @param {(action: number | string, data: unknown, options: { scope: string | null, replacesState: boolean, serialized: boolean }) => Promise<unknown>} invoke
+ * @param {{ ordered?: boolean, scoped?: boolean }} [options]
  */
-function createOrderedSender(send) {
+function createSender(invoke, { ordered = false, scoped = false } = {}) {
   let previous = Promise.resolve()
-  const sender = (action, data, { inWorker = false, beforeSend, replacesState = false } = {}) => {
-    const scope = getDataScope()
-    // Sent after earlier requests, so it takes a copy: callers can change the
-    // data in the meantime.
-    const payload = inWorker ? runBackgroundJob('stringify', { value: data }) : toSnapshot(data)
-    const sent = Promise.all([previous, payload]).then(([, value]) => {
+  /**
+   * @param {number | string} action
+   * @param {unknown} [data]
+   * @param {import('../opentubex/protocol.js').SendOptions} [options]
+   */
+  const sender = (action, data, { inWorker = false, beforeSend, replacesState = false, scoped: scopedRequest = scoped, raw = false, args = false } = {}) => {
+    const scope = scopedRequest ? getDataScope() : null
+    const send = value => {
       beforeSend?.()
-      return { response: send(action, value, scope, replacesState) }
-    })
-    previous = sent.then(() => {}, () => {})
-    return sent.then(({ response }) => response)
+      return invoke(action, value, { scope, replacesState, serialized: inWorker })
+    }
+    if (!ordered && !inWorker) {
+      // Sent right away, so the context bridge copies the data.
+      try {
+        return Promise.resolve(send(raw ? data : toPlain(data))).catch(throwDatastoreError)
+      } catch (error) {
+        return Promise.reject(error)
+      }
+    }
+    // Sent after earlier requests, so it takes a copy.
+    const payload = !inWorker ? (raw ? data : toPlain(data, true)) : args ? stringifyArgs(data) : runBackgroundJob('stringify', { value: data })
+    const sent = Promise.all([ordered ? previous : null, payload]).then(([, value]) => ({ response: send(value) }))
+    if (ordered) previous = sent.then(() => {}, () => {})
+    return sent.then(({ response }) => response).catch(throwDatastoreError)
   }
   /** Resolves once every request made so far has been sent. */
   sender.sent = () => previous
   return sender
 }
 
-const dbSettings = (action, data) => window.ftElectron.dbSettings(action, toPlain(data))
-const dbHistory = createOrderedSender((action, data, scope, replacesState) => (
-  window.ftElectron.dbHistory(action, data, scope, replacesState)
-))
-const dbWatchStats = (action, data) => window.ftElectron.dbWatchStats(action, toPlain(data), getDataScope())
-const dbRecommendations = (action, data) => window.ftElectron.dbRecommendations(action, toPlain(data), getDataScope())
+const dbSettings = createSender((...args) => window.ftElectron.dbSettings(...args))
+const dbHistory = createSender((...args) => window.ftElectron.dbHistory(...args), { ordered: true, scoped: true })
+const dbWatchStats = createSender((...args) => window.ftElectron.dbWatchStats(...args), { scoped: true })
+const dbRecommendations = createSender((...args) => window.ftElectron.dbRecommendations(...args), { scoped: true })
 
 export const recommendations = {
   find: () => dbRecommendations(DBActions.GENERAL.FIND),
@@ -128,54 +147,25 @@ export const recommendations = {
   remove: ids => dbRecommendations(DBActions.GENERAL.DELETE_MULTIPLE, ids),
   reset: () => dbRecommendations(DBActions.GENERAL.DELETE_ALL),
 }
-const dbProfiles = (action, data) => window.ftElectron.dbProfiles(action, toPlain(data))
-const dbPlaylists = createOrderedSender((action, data, scope, replacesState) => (
-  window.ftElectron.dbPlaylists(action, data, scope, replacesState)
-))
-const dbSearchHistory = (action, data, replacesState = false) => (
-  window.ftElectron.dbSearchHistory(action, toPlain(data), getDataScope(), replacesState)
-)
-const dbSubscriptionCache = (action, data) => window.ftElectron.dbSubscriptionCache(action, toPlain(data))
+const dbProfiles = createSender((...args) => window.ftElectron.dbProfiles(...args))
+const dbPlaylists = createSender((...args) => window.ftElectron.dbPlaylists(...args), { ordered: true, scoped: true })
+const dbSearchHistory = createSender((...args) => window.ftElectron.dbSearchHistory(...args), { scoped: true })
+const dbSubscriptionCache = createSender((...args) => window.ftElectron.dbSubscriptionCache(...args))
 
 class Settings {
-  // The marks of the data scope active at the request, see `seenMarksSettingId`
-  static mergeSeenPosts(update) {
-    return dbSettings(DBActions.SETTINGS.MERGE_SEEN_POSTS, { update, scope: getDataScope() })
-  }
-
-  static mergeSeenVideos(update) {
-    return dbSettings(DBActions.SETTINGS.MERGE_SEEN_VIDEOS, { update, scope: getDataScope() })
-  }
-
-  static mergeSeenRssItems(update) {
-    return dbSettings(DBActions.SETTINGS.MERGE_SEEN_RSS_ITEMS, update)
-  }
-
   static find() {
     return dbSettings(DBActions.GENERAL.FIND)
-  }
-
-  /** Reads one setting's value without transferring the whole settings store */
-  static findValue(_id) {
-    return dbSettings(DBActions.SETTINGS.FIND_ONE, _id)
   }
 
   static upsert(_id, value) {
     return dbSettings(DBActions.GENERAL.UPSERT, { _id, value })
   }
-
-  static delete(_id) {
-    return dbSettings(DBActions.GENERAL.DELETE, _id)
-  }
 }
+installDatastoreProxy(Settings, datastoreApi.settings, dbSettings)
 
 class History {
   static sent() {
     return dbHistory.sent()
-  }
-
-  static updateSubscriptionState(update) {
-    return dbHistory(DBActions.HISTORY.UPDATE_SUBSCRIPTION_STATE, update)
   }
 
   /** @param {boolean} [replacesState] whether the records replace the ones the app shows */
@@ -187,7 +177,7 @@ class History {
     const { records, duplicateIds } = newestUniqueHistoryRecords(stored.map(record => JSON.parse(record)))
     // The main process selects and removes duplicates in one queued step. Its
     // records replace these, which a write in between could have outdated.
-    if (duplicateIds.length > 0) return withDataScope(scope, () => dbHistory(DBActions.HISTORY.REMOVE_DUPLICATES))
+    if (duplicateIds.length > 0) return withDataScope(scope, () => History.removeDuplicates())
     return records
   }
 
@@ -199,19 +189,6 @@ class History {
     // Imports replace the whole history, which would block this window for
     // seconds while crossing the context bridge.
     return dbHistory(DBActions.GENERAL.OVERWRITE, records, { inWorker: true })
-  }
-
-  static async mergeBackup(records) {
-    return JSON.parse(await dbHistory(DBActions.HISTORY.MERGE_BACKUP, records, { inWorker: true }))
-  }
-
-  static async importRecords(records, rule) {
-    return JSON.parse(await dbHistory(DBActions.HISTORY.IMPORT, { records, rule }, { inWorker: true }))
-  }
-
-  static applySyncChanges(changes, assertActive) {
-    // Large object graphs also block while crossing Electron's context bridge.
-    return dbHistory(DBActions.HISTORY.APPLY_SYNC_CHANGES, changes, { inWorker: true, beforeSend: assertActive })
   }
 
   static updateWatchProgress(videoId, watchProgress) {
@@ -240,51 +217,13 @@ class History {
     return dbHistory(DBActions.GENERAL.DELETE, videoId)
   }
 
-  static deleteOlderThan(cutoff) {
-    return dbHistory(DBActions.HISTORY.DELETE_OLDER_THAN, cutoff)
-  }
-
   static deleteAll() {
     return dbHistory(DBActions.GENERAL.DELETE_ALL)
   }
 }
+installDatastoreProxy(History, datastoreApi.history, dbHistory)
 
-class WatchStats {
-  static find() {
-    return dbWatchStats(DBActions.GENERAL.FIND)
-  }
-
-  static mergeBackup(backup) {
-    return dbWatchStats(DBActions.WATCH_STATS.MERGE_BACKUP, backup)
-  }
-
-  static addWatchTime(date, seconds, source = null) {
-    return dbWatchStats(
-      DBActions.WATCH_STATS.ADD_WATCH_TIME,
-      { date, seconds, source }
-    )
-  }
-
-  static migrateHistory() {
-    return dbWatchStats(DBActions.WATCH_STATS.MIGRATE_HISTORY)
-  }
-
-  static getHistoricalAdjustment() {
-    return dbWatchStats(DBActions.WATCH_STATS.GET_HISTORICAL_ADJUSTMENT)
-  }
-
-  static adjustHistoricalWatchTime(defaultSpeed, channelPlaybackSpeeds) {
-    return dbWatchStats(
-      DBActions.WATCH_STATS.ADJUST_HISTORICAL_WATCH_TIME,
-      { defaultSpeed, channelPlaybackSpeeds }
-    )
-  }
-
-  /** @param {number} resetAt when the statistics were cleared, for the other windows */
-  static deleteAll(resetAt) {
-    return dbWatchStats(DBActions.GENERAL.DELETE_ALL, resetAt)
-  }
-}
+const watchStats = installDatastoreProxy({}, datastoreApi.watchStats, dbWatchStats)
 
 class Profiles {
   static create(profile) {
@@ -307,70 +246,13 @@ class Profiles {
     return dbProfiles(DBActions.PROFILES.REMOVE_CHANNEL, { channelIds, profileIds })
   }
 
-  static updateDetails(profileId, details) {
-    return dbProfiles(DBActions.PROFILES.UPDATE_DETAILS, { profileId, details })
-  }
-
-  static updateChannelSettings(channel, profileIds) {
-    return dbProfiles(DBActions.PROFILES.UPDATE_CHANNEL_SETTINGS, { channel, profileIds })
-  }
-
-  static batchUpdateChannelSettings(updates, profileIds) {
-    // Preserve explicit undefined overrides through IPC; JSON would drop resets.
-    const plainUpdates = updates.map(({ channelId, settings, updatedAt }) => ({
-      channelId,
-      updatedAt,
-      settings: Object.fromEntries(Object.entries(settings).map(([key, value]) => [
-        key, Array.isArray(value) ? [...value] : value
-      ]))
-    }))
-    return window.ftElectron.dbProfiles(DBActions.PROFILES.BATCH_UPDATE_CHANNEL_SETTINGS, {
-      updates: plainUpdates, profileIds: [...profileIds]
-    })
-  }
-
-  static updateSubscriptionDetails(channels) {
-    return dbProfiles(DBActions.PROFILES.UPDATE_SUBSCRIPTION_DETAILS, channels)
-  }
-
-  static saveFromSyncIfUnchanged(profile, previous) {
-    return dbProfiles(DBActions.PROFILES.SAVE_FROM_SYNC_IF_UNCHANGED, { profile, previous })
-  }
-
-  static updateSubscriptionsIfUnchanged(profileId, subscriptions, previous) {
-    return dbProfiles(DBActions.PROFILES.UPDATE_SUBSCRIPTIONS_IF_UNCHANGED, { profileId, subscriptions, previous })
-  }
-
-  static mergeBackup(profile) {
-    return dbProfiles(DBActions.PROFILES.MERGE_BACKUP, profile)
-  }
-
-  static mergeImported(profile) {
-    return dbProfiles(DBActions.PROFILES.MERGE_IMPORTED, profile)
-  }
-
-  static updatePlaylistBookmarks(profileId, playlistBookmarks) {
-    return dbProfiles(DBActions.PROFILES.UPDATE_PLAYLIST_BOOKMARKS, { profileId, playlistBookmarks })
-  }
-
   static delete(id) {
     return dbProfiles(DBActions.GENERAL.DELETE, id)
   }
 }
+installDatastoreProxy(Profiles, datastoreApi.profiles, dbProfiles)
 
 class Playlists {
-  static upsertIfUnchanged(playlist, previous) {
-    return dbPlaylists(DBActions.PLAYLISTS.UPSERT_IF_UNCHANGED, { playlist, previous })
-  }
-
-  static updateSortOrder(_id, sortOrder) {
-    return dbPlaylists(DBActions.PLAYLISTS.UPDATE_SORT_ORDER, { _id, sortOrder })
-  }
-
-  static repairMetadata(payload) {
-    return dbPlaylists(DBActions.PLAYLISTS.REPAIR_METADATA, payload)
-  }
-
   static create(playlists) {
     return dbPlaylists(DBActions.GENERAL.CREATE, playlists)
   }
@@ -387,24 +269,8 @@ class Playlists {
 
   static upsert(playlist) {
     return dbPlaylists(DBActions.GENERAL.UPSERT, playlist, {
-      inWorker: playlist.videos?.length > LARGE_PLAYLIST_VIDEO_COUNT
+      inWorker: playlist.videos?.length > datastoreApi.LARGE_PLAYLIST_VIDEO_COUNT
     })
-  }
-
-  static update(playlist) {
-    return dbPlaylists(DBActions.PLAYLISTS.UPDATE, playlist, {
-      inWorker: playlist.videos?.length > LARGE_PLAYLIST_VIDEO_COUNT
-    })
-  }
-
-  static reorderVideos(_id, lastUpdatedAt, playlistItemIds) {
-    return dbPlaylists(DBActions.PLAYLISTS.REORDER_VIDEOS, { _id, lastUpdatedAt, playlistItemIds })
-  }
-
-  static async mergeBackup(playlist) {
-    return JSON.parse(await dbPlaylists(DBActions.PLAYLISTS.MERGE_BACKUP, playlist, {
-      inWorker: playlist.videos.length > LARGE_PLAYLIST_VIDEO_COUNT
-    }))
   }
 
   static upsertVideoByPlaylistId(_id, lastUpdatedAt, videoData) {
@@ -451,64 +317,38 @@ class Playlists {
     return dbPlaylists(DBActions.GENERAL.DELETE_ALL)
   }
 }
+installDatastoreProxy(Playlists, datastoreApi.playlists, dbPlaylists)
 
 class SearchHistory {
   /** @param {boolean} [replacesState] whether the searches replace the ones the app shows */
   static find(replacesState = false) {
-    return dbSearchHistory(DBActions.GENERAL.FIND, undefined, replacesState)
+    return dbSearchHistory(DBActions.GENERAL.FIND, undefined, { replacesState })
   }
 
   static upsert(searchHistoryEntry) {
     return dbSearchHistory(DBActions.GENERAL.UPSERT, searchHistoryEntry)
   }
 
-  static mergeImported(entries) {
-    return dbSearchHistory(DBActions.SEARCH_HISTORY.MERGE_IMPORTED, entries)
-  }
-
   static delete(_id) {
     return dbSearchHistory(DBActions.GENERAL.DELETE, _id)
-  }
-
-  static deleteOlderThan(cutoff) {
-    return dbSearchHistory(DBActions.SEARCH_HISTORY.DELETE_OLDER_THAN, cutoff)
   }
 
   static deleteAll() {
     return dbSearchHistory(DBActions.GENERAL.DELETE_ALL)
   }
 }
+installDatastoreProxy(SearchHistory, datastoreApi.searchHistory, dbSearchHistory)
 
-// Writes reach the main process in call order, see `createFeedCacheMirror`.
-const dbFeedCache = (action, data) => window.ftElectron.dbFeedCache(action, toPlain(data))
-
-const feedCache = {
-  // The main process sends each document's stored JSON text, see History.find.
-  find: async () => (await dbFeedCache(DBActions.GENERAL.FIND)).map(parseStoredDocument),
-  write: change => dbFeedCache(DBActions.FEED_CACHE.WRITE, change),
-  deleteAll: () => dbFeedCache(DBActions.GENERAL.DELETE_ALL),
+const feedCache = installDatastoreProxy({
   /**
    * Changes of other windows. Call after the first `find`, which contains the
    * changes before it.
    * @param {(event: number, change?: { docs: object[], removed: string[] }) => void} listener
    */
   onChange: listener => window.ftElectron.handleSyncFeedCache(listener),
-}
+}, datastoreApi.feedCache, createSender((...args) => window.ftElectron.dbFeedCache(...args)))
 
-const dbChannelIndex = (action, data) => window.ftElectron.dbChannelIndex(action, toPlain(data))
-
-const channelIndex = {
-  saveChannel: details => dbChannelIndex(DBActions.CHANNEL_INDEX.SAVE_CHANNEL, details),
-  saveTab: write => dbChannelIndex(DBActions.CHANNEL_INDEX.SAVE_TAB, write),
-  savePlaylist: write => dbChannelIndex(DBActions.CHANNEL_INDEX.SAVE_PLAYLIST, write),
-  setCrawled: (channelId, failed) => dbChannelIndex(DBActions.CHANNEL_INDEX.SET_CRAWLED, { channelId, failed }),
-  getChannel: channelId => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_CHANNEL, channelId),
-  getChannels: channelIds => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_CHANNELS, channelIds),
-  getPlaylistCounts: playlistIds => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_PLAYLIST_COUNTS, playlistIds),
-  findVideos: channelIds => dbChannelIndex(DBActions.CHANNEL_INDEX.FIND_VIDEOS, channelIds),
-  getStats: () => dbChannelIndex(DBActions.CHANNEL_INDEX.GET_STATS),
-  deleteAll: () => dbChannelIndex(DBActions.GENERAL.DELETE_ALL),
-}
+const channelIndex = installDatastoreProxy({}, datastoreApi.channelIndex, createSender((...args) => window.ftElectron.dbChannelIndex(...args)))
 
 // Subscription cache requests reach the main process in the order they were
 // made, so a deletion cannot be undone by a write made before it.
@@ -538,7 +378,7 @@ function queueSubscriptionFeedUpdate(update) {
       enqueueSubscriptionCacheRequest(async () => {
         if (openSubscriptionFeedBatch === batch) openSubscriptionFeedBatch = null
         try {
-          const applied = await dbSubscriptionCache(DBActions.SUBSCRIPTION_CACHE.UPDATE_FEEDS, batch.map(({ update }) => update))
+          const applied = await dbSubscriptionCache('updateFeeds', [batch.map(({ update }) => update)])
           batch.forEach(({ resolve }, index) => resolve(applied[index]))
         } catch (error) {
           for (const { reject } of batch) reject(error)
@@ -555,26 +395,7 @@ function subscriptionCacheRequest(action, data) {
   return enqueueSubscriptionCacheRequest(() => dbSubscriptionCache(action, data))
 }
 
-/**
- * Parses a document's stored JSON text. Documents saved with dates keep them
- * in NeDB's `{ "$$date": … }` form, which its reviver turns back into dates.
- * @param {string} text
- */
-function parseStoredDocument(text) {
-  return text.includes('"$$date"')
-    ? JSON.parse(text, (key, value) => key === '$$date' ? new Date(value) : (value?.$$date ?? value))
-    : JSON.parse(text)
-}
-
 class SubscriptionCache {
-  static markEntriesAsSeen(channelId, tab, entries) {
-    return subscriptionCacheRequest(DBActions.SUBSCRIPTION_CACHE.MARK_ENTRIES_AS_SEEN, { channelId, tab, entries })
-  }
-
-  static markEntriesAsSeenMany(marks) {
-    return subscriptionCacheRequest(DBActions.SUBSCRIPTION_CACHE.MARK_ENTRIES_AS_SEEN_MANY, marks)
-  }
-
   static async find() {
     // The main process sends each channel's stored JSON text, see History.find.
     return (await subscriptionCacheRequest(DBActions.GENERAL.FIND)).map(parseStoredDocument)
@@ -611,6 +432,7 @@ class SubscriptionCache {
     return subscriptionCacheRequest(DBActions.GENERAL.DELETE_ALL)
   }
 }
+installDatastoreProxy(SubscriptionCache, datastoreApi.subscriptionCache, subscriptionCacheRequest)
 
 function compactAllDatastores() {
   return window.ftElectron.storage.compactDatabases()
@@ -619,7 +441,7 @@ function compactAllDatastores() {
 export {
   Settings as settings,
   History as history,
-  WatchStats as watchStats,
+  watchStats,
   Profiles as profiles,
   Playlists as playlists,
   SearchHistory as searchHistory,

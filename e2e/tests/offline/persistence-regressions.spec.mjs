@@ -1,5 +1,4 @@
 import { test, expect, latestSettings, readDatastore, openInterfaceCustomizer } from '../../helpers/app.mjs'
-import { DBActions } from '../../../src/constants.js'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 test('encrypted subscription retries retain concurrent remote edits', async ({ page }) => {
@@ -274,12 +273,12 @@ test('a bulk seen write and its final mutation keep feeds refreshed while it was
     ipcMain.handle('db-subscription-cache', async (event, request) => {
       const seen = request.action === markEntriesAsSeenMany
       if (seen) {
-        globalThis.seenRequests.push(request.data.map(mark => mark.channelId))
+        globalThis.seenRequests.push(request.data[0].map(mark => mark.channelId))
         await new Promise(resolve => { globalThis.releaseSeenWrite = resolve })
       }
       return original(event, request)
     })
-  }, DBActions.SUBSCRIPTION_CACHE.MARK_ENTRIES_AS_SEEN_MANY)
+  }, 'markEntriesAsSeenMany')
   await page.evaluate(() => {
     const store = window.$store
     window.bulkSeenWrite = store.dispatch('markSubscriptionEntriesAsSeen', {

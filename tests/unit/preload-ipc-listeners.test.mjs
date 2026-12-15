@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { SyncEvents } from '../../src/constants.js'
+import { SEEN_MARKS_SYNC_EVENT } from '../../src/datastores/opentubex/protocol.js'
 
 async function loadPreloadInterface() {
   const ipcRenderer = new EventEmitter()
@@ -30,7 +31,7 @@ async function loadPreloadInterface() {
     globalThis: null,
     IpcChannels,
     DBActions: { GENERAL: { FIND: 1, UPSERT: 2 } },
-    SyncEvents,
+    SEEN_MARKS_SYNC_EVENT,
     ipcRenderer,
     navigator: { userActivation },
     process: {
@@ -107,11 +108,11 @@ test('seen-mark changes reach the window whatever revision they have', async () 
   // Each merge changes only some marks, so none may be dropped.
   await api.dbSettings(2, { _id: 'subscriptionSeenVideos', value: '[]' })
   const changes = { upserts: [{ videoId: 'video', seenAt: 1000 }], removals: [] }
-  send(SyncEvents.SETTINGS.MERGE_SEEN_MARKS, { _id: 'subscriptionSeenVideos', changes }, 1)
+  send(SEEN_MARKS_SYNC_EVENT, { _id: 'subscriptionSeenVideos', changes }, 1)
   send(SyncEvents.GENERAL.UPSERT, { _id: 'subscriptionSeenVideos', value: 'older' }, 1)
   send(SyncEvents.GENERAL.UPSERT, { _id: 'subscriptionSeenVideos', value: 'newer' }, 3)
   assert.deepEqual(applied, [
-    [SyncEvents.SETTINGS.MERGE_SEEN_MARKS, changes],
+    [SEEN_MARKS_SYNC_EVENT, changes],
     [SyncEvents.GENERAL.UPSERT, 'newer'],
   ])
 })

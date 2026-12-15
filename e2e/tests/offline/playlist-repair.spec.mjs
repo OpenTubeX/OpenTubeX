@@ -174,7 +174,7 @@ for (const edit of ['delete', 'add', 'rename']) {
         }
         return result
       })
-    }, { channel: IpcChannels.DB_PLAYLISTS, action: DBActions.PLAYLISTS.REPAIR_METADATA })
+    }, { channel: IpcChannels.DB_PLAYLISTS, action: 'repairMetadata' })
     try {
       const dialog = await openRepair(page)
       await dialog.getByText('Takeout playlist', { exact: true }).click()

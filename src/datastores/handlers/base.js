@@ -15,6 +15,7 @@ import { mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistory
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { createIdQuery } from '../idQuery'
+import { createSerialQueue } from '../../serialQueue.js'
 import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVideos'
 import { applySeenMarkChanges, hasSeenMarkChanges, indexSeenMarks, latestSeenMarkTimestamp, planSeenMarkChanges } from '../../seenMarks'
 import { isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../../subscriptionFeedState'
@@ -49,7 +50,11 @@ const syncSnapshot = createSyncSnapshotStore(() => db.syncSnapshot, {
 })
 
 class Settings {
-  static pendingSeenStateUpdate = Promise.resolve()
+  /**
+   * Share one queue for complete history-status and subscription-mark edits
+   * across Electron windows, so another action cannot split their writes.
+   */
+  static runSeenStateUpdate = createSerialQueue()
   static migrationPromise = null
   static startupSettingsExcludedIds = ['bounds', 'syncServerSnapshot', 'subscriptionSeenVideos', 'subscriptionSeenPosts']
   static seenMarksQuery = { _id: { $in: ['subscriptionSeenVideos', 'subscriptionSeenPosts'] } }
@@ -64,13 +69,6 @@ class Settings {
    * @type {Map<string, { value: unknown, byId: Map<string, any>, latest: number }>}
    */
   static seenMarksCache = new Map()
-
-  static runSeenStateUpdate(operation) {
-    // Share one queue for complete history-status and subscription-mark edits
-    // across Electron windows, so another action cannot split their writes.
-    this.pendingSeenStateUpdate = this.pendingSeenStateUpdate.catch(() => {}).then(operation)
-    return this.pendingSeenStateUpdate
-  }
 
   /**
    * @param {unknown} update
@@ -830,12 +828,7 @@ class WatchStats {
   static get History() { return History }
   static migrationId = 'history-watch-time-v1'
   static defaultChannelKey = '__default__'
-  static pendingWrite = Promise.resolve()
-
-  static runWrite(operation) {
-    this.pendingWrite = this.pendingWrite.catch(() => {}).then(operation)
-    return this.pendingWrite
-  }
+  static runWrite = createSerialQueue()
 
   static find() {
     return this.db.watchStats.findAsync({ date: { $exists: true } }).sort({ date: 1 })
@@ -1659,7 +1652,6 @@ class Playlists {
 
 class SearchHistory {
   static db = db
-  static writes = Promise.resolve()
   /** When the history was last cleared, so a search made before it, such as a link that waited for its title, is not saved. */
   static clearedAt = -Infinity
   /** When each query was last removed, for the same reason. */
@@ -1668,15 +1660,8 @@ class SearchHistory {
   /**
    * Writes read the saved searches first, so they run one at a time and an
    * import cannot replace a search saved between its read and its write.
-   * @template T
-   * @param {() => Promise<T>} operation
-   * @returns {Promise<T>}
    */
-  static runWrite(operation) {
-    const write = this.writes.then(operation)
-    this.writes = write.catch(() => {})
-    return write
-  }
+  static runWrite = createSerialQueue()
 
   static find() {
     return this.db.searchHistory.findAsync({}).sort({ lastUpdatedAt: -1 })
@@ -1990,24 +1975,13 @@ class FeedCache {
  * the documents it changes first, so writes run one at a time.
  */
 class ChannelIndex {
-  static writes = Promise.resolve()
+  static queue = createSerialQueue()
   /**
    * The items each unfinished split save wrote, by batch ID, so that saves of
    * the same tab that overlap remove only what none of their own parts saved
    * @type {Map<string, { ids: Set<string>, startedAt: number, updatedAt: number, nextPart: number, expired: boolean }>}
    */
   static batches = new Map()
-
-  /**
-   * @template T
-   * @param {() => Promise<T>} operation
-   * @returns {Promise<T>}
-   */
-  static queue(operation) {
-    const result = this.writes.then(operation)
-    this.writes = result.catch(() => {})
-    return result
-  }
 
   /**
    * Replaces documents and removes others in one transaction.
@@ -2372,7 +2346,7 @@ function createScopedHandlers(scope) {
     watchStats: class extends WatchStats {
       static db = scopedDb
       static History = ScopedHistory
-      static pendingWrite = Promise.resolve()
+      static runWrite = createSerialQueue()
       static migrationPromise = null
     },
     recommendations: scopedRecommendations,
@@ -2382,7 +2356,7 @@ function createScopedHandlers(scope) {
     },
     searchHistory: class extends SearchHistory {
       static db = scopedDb
-      static writes = Promise.resolve()
+      static runWrite = createSerialQueue()
       static clearedAt = -Infinity
       static removedAt = new Map()
     },
@@ -2457,8 +2431,8 @@ async function deleteScopeData(scope) {
     Settings.runSeenStateUpdate(async () => {
       if (handlers) {
         await Promise.allSettled([
-          handlers.watchStats.pendingWrite,
-          handlers.searchHistory.writes,
+          handlers.watchStats.runWrite(() => {}),
+          handlers.searchHistory.runWrite(() => {}),
           ...handlers.playlists.pendingVideoInsertions.values(),
         ])
       }

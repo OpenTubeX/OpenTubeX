@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, watch } from 'node:fs'
 import asyncFs from 'node:fs/promises'
 import path from 'node:path'
-import { createSerialQueue } from './serialQueue.js'
+import { createSerialQueue } from '../serialQueue.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 
 export const APP_ICON_SIZE = 512
