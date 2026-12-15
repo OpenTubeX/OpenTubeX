@@ -393,7 +393,8 @@ async function assertRecordedEntry(remote, scale, trigger, diagnostics = {}) {
       if (time - enteredAt <= 4 && fixture.box !== null) entry.push({ time, box: fixture.box })
     }
     assert.ok(pipFrames > 2, 'the recording captured several native PiP frames')
-    assert.equal(pageFrame, undefined, 'native PiP entry must show only the video, not the page around it')
+    assert.equal(pageFrame, undefined, 'native PiP entry must show only the video, not the page around it: ' +
+      JSON.stringify({ pageFrame, duration: Number(duration.toFixed(3)), enteredAt, ...diagnostics }))
     assert.ok(inline.length > 15, `the recording shows the inline video's moving box: ${inline.length} frames`)
     assert.ok(entry.length > 15, `the recording shows the PiP video's moving box: ${entry.length} frames`)
     // Legacy Android's window animation and a busy software-rendered emulator
