@@ -1240,11 +1240,13 @@ export const test = base.extend({
   uiScale: [100, { option: true }],
   launchArgs: [[], { option: true }],
   showTutorial: [false, { option: true }],
+  /** POSIX locale such as `en_US` for captures that must not use the tests' pinned en-GB strings. */
+  systemLocale: [undefined, { option: true }],
   localeOverrides: [{}, { option: true }],
   /** Runs at each startup phase, e.g. to mock requests the app sends while starting. */
   onPhase: [undefined, { option: true }],
 
-  app: async ({ seed, uiScale, launchArgs, showTutorial, localeOverrides, onPhase: testOnPhase, trace }, use, testInfo) => {
+  app: async ({ seed, uiScale, launchArgs, showTutorial, systemLocale, localeOverrides, onPhase: testOnPhase, trace }, use, testInfo) => {
     const userDataDir = await createUserDataDir(uiScale === 100
       ? seed
       : { ...seed, settings: { uiScale, ...seed.settings } })
@@ -1294,6 +1296,7 @@ export const test = base.extend({
       const launchOptions = {
         appRoot,
         onPhase,
+        ...(systemLocale ? { env: { LANG: `${systemLocale}.UTF-8`, LANGUAGE: systemLocale, LC_ALL: `${systemLocale}.UTF-8` } } : {}),
         // Keep the trace and a screenshot of a window that never became ready.
         onStartupFailure: async page => {
           await attachScreenshot(testInfo, page, 'startup failure')

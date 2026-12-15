@@ -13,6 +13,7 @@ const theme = normalizeCustomTheme(JSON.parse(await readFile(path.join(directory
 
 test.use({
   launchArgs: ['--lang=en-US'],
+  systemLocale: 'en_US',
   showTutorial: true,
   seed: {
     freshProfile: true,

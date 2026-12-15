@@ -92,8 +92,10 @@ export async function openScreenshotSubscriptions(page, { playbackEngine = 'yt-d
   await goTo(page, 'subscriptions')
   await page.locator('.subscriptionsHeaderRefreshWidget .refreshButton').click()
   await expect(visibleVideos(page).nth(3)).toBeVisible({ timeout: 60_000 })
+  // The title tooltip empties the hovered button's title, so read its label,
+  // which says "Cancel refresh" until the refresh finishes.
   await expect(page.locator('.subscriptionsHeaderRefreshWidget .refreshButton button'))
-    .toHaveAttribute('title', /Refresh/)
+    .toHaveAttribute('aria-label', /^Refresh/)
 }
 
 /** Load the README's public video and pause on its selected decoded frame. */
