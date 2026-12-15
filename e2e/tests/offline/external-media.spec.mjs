@@ -1765,8 +1765,8 @@ for (const rememberHistory of [true, false]) {
       const held = new Promise(resolve => { releaseWrite = resolve })
       ipcMain.removeHandler(channel)
       ipcMain.handle(channel, async (event, request) => {
-        if (request?.data?.metadata?.some(patch => 'title' in patch)) globalThis.e2eHeldHistoryWrite.titlePatches++
-        if (request?.data?.records?.length && !globalThis.e2eHeldHistoryWrite.arrived) {
+        if (request?.data?.[0]?.metadata?.some(patch => 'title' in patch)) globalThis.e2eHeldHistoryWrite.titlePatches++
+        if (request?.data?.[0]?.records?.length && !globalThis.e2eHeldHistoryWrite.arrived) {
           globalThis.e2eHeldHistoryWrite.arrived = true
           await held
         }
