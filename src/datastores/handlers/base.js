@@ -817,12 +817,15 @@ class History {
         videoIds = records.map(record => record.videoId)
       }
 
-      if (videoIds.length > 0) {
-        await this.recommendations.remove(videoIds)
-        await this.db.history.removeAsync(createIdQuery('_id', recordIds), { multi: true })
-      }
-
-      return videoIds
+      if (videoIds.length === 0) return videoIds
+      await this.db.history.removeAsync(createIdQuery('_id', recordIds), { multi: true })
+      // A video with a newer record than the removed one stays in history
+      const surviving = new Set((await this.db.history.findAsync(createIdQuery('videoId', videoIds), { videoId: 1 }))
+        .map(record => record.videoId))
+      const listed = new Set()
+      const removedVideoIds = videoIds.filter(videoId => !surviving.has(videoId) && !listed.has(videoId) && listed.add(videoId))
+      if (removedVideoIds.length > 0) await this.recommendations.remove(removedVideoIds)
+      return removedVideoIds
     })
   }
 

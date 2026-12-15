@@ -121,6 +121,14 @@ function isPrimitiveKey(value) {
   return typeof value === 'string' || Number.isFinite(value)
 }
 
+/**
+ * Keys that match their stored value through `json_each`. SQLite stores a
+ * bound integer beyond 2^53 as a REAL but reads its JSON text as an INTEGER.
+ */
+function isJsonKey(value) {
+  return typeof value === 'string' || Number.isSafeInteger(value)
+}
+
 // NeDB's reviver costs more than the parse itself. Only dates need it.
 /** A stored document from its JSON text, or the document a driver's `read` already parsed. */
 function deserialize(data) {
@@ -1195,10 +1203,12 @@ export class SqliteDatastore {
 
   async _insert(newDoc) {
     const { docs, statements, keys } = this._prepareInsert(Array.isArray(newDoc) ? newDoc : [newDoc])
+    // Copied before waiting, so the result is what the statements store
+    const inserted = docs.map(doc => model.deepCopy(doc))
     const [existing] = await this._query(SQL.existingIds, [JSON.stringify(keys)])
     if (existing) throw uniqueViolation(existing[0])
     await this._execute(statements, true)
-    return Array.isArray(newDoc) ? docs.map(doc => model.deepCopy(doc)) : model.deepCopy(docs[0])
+    return Array.isArray(newDoc) ? inserted : inserted[0]
   }
 
   insertAsync(newDoc) {
@@ -1232,15 +1242,7 @@ export class SqliteDatastore {
         const writeStatements = await this._writeStatements(keyOf(doc._id), doc, true)
         for (let s = 0; s < writeStatements.length; s++) statements.push(writeStatements[s])
       }
-      if (removedIds.length === 1) {
-        const key = keyOf(removedIds[0])
-        statements.push([SQL.remove, [key]])
-        if (this.childField) statements.push([SQL.removeChildren, [key]])
-      } else if (removedIds.length > 1) {
-        const json = JSON.stringify(removedIds.map(keyOf))
-        statements.push([SQL.removeByIds, [json]])
-        if (this.childField) statements.push([SQL.removeChildrenByIds, [json]])
-      }
+      statements.push(...this._removeStatements(removedIds.map(keyOf)))
       await this._execute(statements, true)
       return docs.length
     })
@@ -1434,7 +1436,7 @@ export class SqliteDatastore {
     for (const field of ['_id', ...this.indexes]) {
       if (!Object.hasOwn(query, field)) continue
       const value = query[field]
-      if (field === '_id' ? isPrimitiveKey(value) : typeof value === 'string') {
+      if (field === '_id' ? isJsonKey(value) : typeof value === 'string') {
         return { field, value }
       }
     }
@@ -1651,6 +1653,20 @@ export class SqliteDatastore {
   }
 
   /**
+   * Deletes the documents with `keys` and their members, in one statement
+   * when every key matches through `json_each`.
+   * @param {unknown[]} keys stored keys
+   * @returns {Statement[]}
+   */
+  _removeStatements(keys) {
+    if (keys.length > 1 && keys.every(isJsonKey)) {
+      const json = JSON.stringify(keys)
+      return this.childField ? [[SQL.removeByIds, [json]], [SQL.removeChildrenByIds, [json]]] : [[SQL.removeByIds, [json]]]
+    }
+    return keys.flatMap(key => this.childField ? [[SQL.remove, [key]], [SQL.removeChildren, [key]]] : [[SQL.remove, [key]]])
+  }
+
+  /**
    * Returns deduplicated primitive keys when `query` selects documents solely
    * by `_id`, so `removeAsync` can delete them directly without reading or
    * deserializing their JSON.
@@ -1663,7 +1679,7 @@ export class SqliteDatastore {
     if (keys.length !== 1) return null
     if (keys[0] === '$where' && typeof query.$where === 'function') {
       const selection = idQuerySelections.get(query.$where)
-      if (selection?.field === '_id' && selection.values.every(isPrimitiveKey)) {
+      if (selection?.field === '_id' && selection.values.every(isJsonKey)) {
         return [...new Set(selection.values)]
       }
       return null
@@ -1673,7 +1689,7 @@ export class SqliteDatastore {
     if (isPrimitiveKey(value)) return [value]
     if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
       const ops = Object.keys(value)
-      if (ops.length === 1 && ops[0] === '$in' && Array.isArray(value.$in) && value.$in.every(isPrimitiveKey)) {
+      if (ops.length === 1 && ops[0] === '$in' && Array.isArray(value.$in) && value.$in.every(isJsonKey)) {
         return [...new Set(value.$in)]
       }
     }
@@ -1708,17 +1724,7 @@ export class SqliteDatastore {
       }
       const matches = await this._matches(query, Boolean(this.childField) && references(query, this.childField), options.multi === true)
       if (matches.length === 0) return 0
-      const statements = []
-      if (matches.length === 1) {
-        const id = matches[0].id
-        statements.push([SQL.remove, [id]])
-        if (this.childField) statements.push([SQL.removeChildren, [id]])
-      } else {
-        const json = JSON.stringify(matches.map(({ id }) => id))
-        statements.push([SQL.removeByIds, [json]])
-        if (this.childField) statements.push([SQL.removeChildrenByIds, [json]])
-      }
-      await this._execute(statements, true)
+      await this._execute(this._removeStatements(matches.map(({ id }) => id)), true)
       return matches.length
     })
   }

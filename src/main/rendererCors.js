@@ -100,7 +100,8 @@ export class RendererCors {
 
     // Replace existing grants instead of emitting conflicting duplicate headers.
     /** @type {Record<string, string[]>} */
-    const responseHeaders = {}
+    // Without a prototype, so a header named `__proto__` stays a header
+    const responseHeaders = Object.create(null)
     const sourceHeaders = details.responseHeaders
     if (sourceHeaders) {
       for (const name in sourceHeaders) {
