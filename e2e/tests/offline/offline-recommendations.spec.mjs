@@ -10,7 +10,8 @@ const thumbnail = `data:image/svg+xml;base64,${(await readFile(path.join(repoRoo
 const downloads = [1, 2, 3].map(id => ({
   id,
   videoId: id === 2 ? '' : `offline000${id}`,
-  ...(id === 2 ? { retryPayload: { externalUrl: 'https://example.com/video' } } : {}),
+  // A YouTube link of its own, like a video a feed linked to
+  ...(id === 2 ? { retryPayload: { externalUrl: 'https://www.youtube.com/watch?v=offline0002' } } : {}),
   title: `Saved audio ${id}`,
   author: 'Offline channel',
   status: 'completed',
