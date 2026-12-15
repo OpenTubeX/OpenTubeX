@@ -1,7 +1,6 @@
 // @ts-check
 import { MAIN_PROFILE_ID } from './constants.js'
 import { isValidSeparateProfileId, profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
-import { NON_TRANSFERABLE_SETTINGS } from './nonTransferableSettings.js'
 import { areJsonValuesEqual } from './renderer/helpers/jsonValues.js'
 import { hasReplacedSettingId, migrateSettingIds, PROFILE_SETTING_REPLACEMENTS } from './datastores/settingsMigrations.js'
 import { isPlainObject } from './sharedUtils.js'
@@ -16,111 +15,6 @@ import { isPlainObject } from './sharedUtils.js'
  */
 
 const PROFILE_SETTINGS_PREFIX = 'profileSettings-'
-
-/**
- * Settings that stay the same in every profile. They describe this device,
- * the app's windows or background work rather than how a profile browses, or
- * they hold data the profiles share, which a profile's own settings must not
- * change for the others.
- */
-export const SHARED_ONLY_SETTINGS = new Set([
-  // Credentials, paths, proxies, backups, the sync server, accounts, tray and
-  // window options, and other settings that don't leave this device.
-  ...NON_TRANSFERABLE_SETTINGS,
-  // App startup, windows and memory
-  'defaultProfile',
-  'checkForUpdates',
-  'internetConnectivityChecks',
-  'startupBehavior',
-  'customTitleBar',
-  'confirmCloseApp',
-  'confirmCloseWindowWithMultipleTabs',
-  'confirmQuitWithRunningDownloads',
-  'closeWindowWithLastTab',
-  'openDeepLinksInNewWindow',
-  'autoUnloadTabs',
-  'autoUnloadMemoryThreshold',
-  'autoUnloadTabPercentage',
-  'scrollMiniPlayerSavedRect',
-  'crossTabMiniPlayerSavedRect',
-  // The main process reads these when it opens a window, before a profile is
-  // active, and its zoom commands change the shared scale.
-  'hideStartupSplash',
-  'uiScale',
-  // The main process applies these to every window, or reads them for its
-  // own menus, tabs and downloads.
-  'contextMenuSearchEngines',
-  'keyboardShortcuts',
-  'tabCloseFocus',
-  'newTabPosition',
-  'switchToNewTabs',
-  'rememberTabNavigationHistory',
-  'currentLocale',
-  'useAITranslationCompletions',
-  'enableDownloads',
-  'showSkipSilenceButton',
-  'enableSkipSilenceByDefault',
-  'showTaskbarMediaButtons',
-  // Notifications, background refreshes and downloads run for every profile.
-  'notificationMode',
-  'enableUploadNotifications',
-  'inactiveChannelNotificationDays',
-  'commentReplyNotifications',
-  'twitchLiveNotifications',
-  // Hides the followed channels of other platforms from the refreshes and
-  // notifications above, so it's shared like the channels themselves.
-  'disabledPlatforms',
-  'enableClosedAppSubscriptionRefresh',
-  // The index is one for all profiles
-  'indexSubscribedChannels',
-  'saveChannelData',
-  'ytDlpMaxConcurrentDownloads',
-  'ytDlpDownloadBandwidthLimit',
-  'ytDlpAutomaticDownloadRules',
-  'ytDlpAutomaticDownloadConditions',
-  // Removes downloads from the list that all profiles share
-  'deleteListenedEpisodeDownloads',
-  // Retention deletes the history and searches that other profiles may share,
-  // and the video metadata history, which the main process also records, is
-  // one for all profiles.
-  'historyRetentionDays',
-  'searchHistoryRetentionDays',
-  'enableVideoMetadataCache',
-  'trackRemovedVideos',
-  'removedVideoNotifications',
-  'removedVideoRetentionDays',
-  'removedVideoCheckIntervalHours',
-  // Identities and drafts
-  'sponsorBlockUserId',
-  'sponsorBlockGeneratedUserId',
-  'sponsorBlockDraftSegmentsByVideoId',
-  // The Invidious credentials are saved for the shared instance.
-  'defaultInvidiousInstance',
-  // Data kept with the settings
-  'channelsHidden',
-  'videosHidden',
-  'forbiddenTitles',
-  'sponsorBlockChannelWhitelist',
-  'followedRssFeeds',
-  'followedChannels',
-  'subscriptionGroups',
-  'timestampNotes',
-  'subscribedChannelsCustomOrder',
-  'pinnedChannels',
-  'pinnedChannelMetadata',
-  'pinnedPlaylistIds',
-  'playlistBookmarks',
-  'playlistReverseStates',
-  'quickBookmarkTargetPlaylistId',
-  'sharePlaylistId',
-  'userPlaylistsCustomOrder',
-  'userPlaylistsPinnedIds',
-  'playlistGroups',
-  'channelPlaybackSpeeds',
-  'channelVideoQualities',
-  'channelSubtitlesStates',
-  'channelVolumes',
-])
 
 /**
  * Whether a profile can use its own settings. The main profile always uses

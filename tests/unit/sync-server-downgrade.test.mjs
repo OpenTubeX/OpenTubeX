@@ -14,6 +14,7 @@ import {
   withRemoteSyncDeletions,
 } from '../../src/renderer/helpers/sync-deletions.js'
 import * as dataScopes from '../../src/renderer/helpers/sync-data-scope.js'
+import * as syncCollections from '../../src/renderer/helpers/sync-collections.js'
 import { isValidSeparateProfileId } from '../../src/datastores/profileDatastoreNames.js'
 import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import * as releasedClient from '../helpers/released-sync-sessions.mjs'
@@ -63,6 +64,7 @@ function withoutImports (source) {
 const helperSource = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const storeSource = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
 const schedulerSource = await readFile(new URL('../../src/renderer/helpers/sync-server-scheduler.js', import.meta.url), 'utf8')
+const locksSource = await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')
 
 function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null } = {}) {
   const connectionEvents = new EventTarget()
@@ -205,6 +207,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     withRemoteSyncDeletions,
     syncDeletionListKey,
     ...dataScopes,
+    ...syncCollections,
     getDataScope: () => dataScope,
     deepCopy: structuredClone,
     createSyncServerRequestHeaders,
@@ -251,7 +254,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
   const helper = vm.createContext({ ...common })
   vm.runInContext(withoutImports(helperSource) + '\nglobalThis.exports = { SyncServerClient, syncSubscriptions, syncSettings, syncHistory, syncPlaylists, syncPlaylistBookmarks, syncProfiles, syncSeparateProfiles, syncSessions, normalizeSyncServerUrl };', helper)
   const store = vm.createContext({ ...common, ...helper.exports, getSavedOtherDeviceSessions: () => [] })
-  vm.runInContext(withoutImports(schedulerSource) + withoutImports(storeSource).replace('export default { state, getters, actions, mutations }', 'globalThis.exports = { state, actions, mutations }'), store)
+  // The store locks with the fixture's Web Locks, if it has any.
+  vm.runInContext(withoutImports(locksSource) + withoutImports(schedulerSource) + withoutImports(storeSource).replace('export default { state, getters, actions, mutations }', 'globalThis.exports = { state, actions, mutations }'), store)
   const context = {
     rootState: {
       settings,

@@ -9,9 +9,9 @@ import {
   sortSubscribedChannels,
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS
 } from '../../src/renderer/helpers/subscription-groups.js'
-import { applyMemberChanges } from '../../src/renderer/helpers/groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
 import { parseTakeoutSubscriptions } from '../../src/renderer/helpers/import-preview.js'
+import { loadGroupStoreModule } from '../helpers/group-store-module.mjs'
 
 const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })
 
@@ -115,14 +115,10 @@ test('moving a channel within a group keeps hidden channels in place', () => {
 })
 
 test('group edits apply to the saved groups, so edits from other windows and devices stay', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const vm = await import('node:vm')
-  const source = await readFile(new URL('../../src/renderer/store/modules/subscription-groups.js', import.meta.url), 'utf8')
-  const start = source.indexOf('const actions = {')
-  const actions = vm.runInNewContext(`${source.slice(start, source.indexOf('\nconst mutations', start))}\nactions`, {
+  const { actions } = await loadGroupStoreModule('subscription-groups.js', {
     normalizeSubscriptionGroups,
-    applyMemberChanges,
-    crypto,
+    filterSubscriptionsByGroup,
+    filterSubscriptionsForFeed,
   })
   let saved = []
   // Every window's store reads and writes the same saved groups

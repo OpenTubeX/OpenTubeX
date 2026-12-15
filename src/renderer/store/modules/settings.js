@@ -1,6 +1,7 @@
 import { createDefaultSettings, resolveDefaultLandingPage } from '../../../settingsDefaults.js'
 import { startsOnTelevision } from '../../helpers/television'
-import { getTransferableSettings, NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
+import { getTransferableSettings } from '../../../nonTransferableSettings.js'
+import { NON_SYNCABLE_SETTINGS, SHARED_ONLY_SETTINGS, settingTraits } from '../../../settingTraits.js'
 import { getApiOrder, splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
 import { normalizeMaterialSeedColor } from '../../../materialThemeConstants.js'
 import { normalizeSignalAccentColor } from '../../../signalTheme.js'
@@ -33,7 +34,6 @@ import {
   LAST_USED_VERSION_SETTING_ID,
   TUTORIAL_AUDIENCE_SETTING_ID,
 } from '../../helpers/tutorialState.js'
-import { isSettingSyncableOnPlatform } from '../../helpers/platformSettings.js'
 import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../helpers/subscription-settings-sync'
 import { PLAYLIST_PREFERENCES_SYNC_KEYS } from '../../helpers/playlist-preferences-sync'
 import { CUSTOM_THEMES_SYNC_KEY } from '../../../customTheme.js'
@@ -57,7 +57,6 @@ import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
 import { setAlwaysUseGoogleVideoBackupServer } from '../../helpers/player/googleVideoFallback.js'
 import { networkMetered } from '../../helpers/player/meteredNetworkQuality.js'
 import {
-  SHARED_ONLY_SETTINGS,
   canHaveOwnSettings,
   changedProfileSettingEditTimeIds,
   collectProfileSettings,
@@ -75,8 +74,9 @@ import {
   withReplacedSettings,
 } from '../../../profileSettings.js'
 import { isPlainObject } from '../../../sharedUtils.js'
+import { withLock } from '../../helpers/locks.js'
 export { sharedSettingValue } from '../../../profileSettings.js'
-export { NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
+export { NON_TRANSFERABLE_SETTINGS } from '../../../settingTraits.js'
 
 const CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING = 'channelSettingsSyncMigration'
 const CONTROL_BAR_BUTTONS_MIGRATION_SETTING = 'controlBarButtonsMigration'
@@ -205,9 +205,9 @@ const TUTORIAL_STATE_SETTING_IDS = new Set([
  * and to ensure that the implementation works as intended.
  *
  ***
- * `NON_TRANSFERABLE_SETTINGS`
- * This set contains setting keys
- * that should not be exported when a user chooses to "Export settings".
+ * `SETTING_TRAITS` in `src/settingTraits.js`
+ * These traits decide whether a setting is encrypted, exported,
+ * shared by every profile and synced.
  *
  * When adding a new setting, it should be considered
  * whether this setting can be exported or not. For example, settings
@@ -475,42 +475,19 @@ const sideEffectHandlers = {
 
 const settingsWithSideEffects = Object.keys(sideEffectHandlers)
 
-export const NON_SYNCABLE_SETTINGS = new Set([
-  ...NON_TRANSFERABLE_SETTINGS,
-  // Playlist bookmarks sync with playlists as their own collection.
-  'playlistBookmarks',
-  // Automatic metadata refreshes must not compete with user pin edits.
-  'pinnedChannelMetadata',
-  // Updating is tied to the installed application and operating system.
-  'checkForUpdates',
-  // Window coordinates are only valid for the display they were saved on.
-  'scrollMiniPlayerSavedRect',
-  'crossTabMiniPlayerSavedRect',
-  // Each device downloads on its own, and its rules can name custom templates
-  // that stay on that device. Backups keep the rules for the same device.
-  'ytDlpAutomaticDownloadRules',
-  // These choices describe one physical device, not the user's account.
-  'mobileAutoPictureInPicture',
-  'capacitorLayoutMode',
-  'tvLayout',
-  'alwaysShowMobileSearchBar',
-  'continuePlaybackWhenScreenIsLocked',
-  'switchToAudioInBackground',
-  'ignoreHeadphoneControls',
-  'hapticFeedback',
-  'hapticFeedbackIgnoresSystemSetting',
-  'uiScale',
-  'fontSize',
-  'verticalTabBarWidth',
-  'fullscreenDockWidth',
+/**
+ * Entries of the settings collection that hold the settings of channels and
+ * playlists, by the sync option they sync with. The channels and playlists
+ * remain the local source of truth.
+ */
+const ITEM_SETTINGS_SYNC_OPTIONS = new Map([
+  [SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY, 'syncServerSyncSubscriptions'],
+  ...PLAYLIST_PREFERENCES_SYNC_KEYS.map(key => [key, 'syncServerSyncPlaylists']),
 ])
 
 export function isSettingSyncable(settingKey) {
-  return settingKey === SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY ||
-    PLAYLIST_PREFERENCES_SYNC_KEYS.includes(settingKey) ||
-    (Object.prototype.hasOwnProperty.call(state, settingKey) &&
-      !NON_SYNCABLE_SETTINGS.has(settingKey) &&
-      isSettingSyncableOnPlatform(settingKey))
+  return ITEM_SETTINGS_SYNC_OPTIONS.has(settingKey) ||
+    (Object.prototype.hasOwnProperty.call(state, settingKey) && !NON_SYNCABLE_SETTINGS.has(settingKey))
 }
 
 /**
@@ -519,9 +496,7 @@ export function isSettingSyncable(settingKey) {
  * @param {string} settingKey
  */
 export function settingSyncOption(settingKey) {
-  if (settingKey === SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY) return 'syncServerSyncSubscriptions'
-  if (PLAYLIST_PREFERENCES_SYNC_KEYS.includes(settingKey)) return 'syncServerSyncPlaylists'
-  return 'syncServerSyncSettings'
+  return ITEM_SETTINGS_SYNC_OPTIONS.get(settingKey) ?? 'syncServerSyncSettings'
 }
 
 export function isSettingSyncEnabled(settings, settingKey) {
@@ -532,12 +507,10 @@ export function isSettingSyncEnabled(settings, settingKey) {
 }
 
 export function getSyncableSettingKeys(settings) {
-  return Object.keys(state).filter(settingKey => (
-    isSettingSyncEnabled(settings, settingKey) &&
-    !(settingKey === 'defaultProfile' && !settings.syncServerSyncProfiles) &&
-    // Pins and groups name playlist IDs that only exist on peers when playlists sync too.
-    !(['pinnedPlaylistIds', 'userPlaylistsPinnedIds', 'playlistGroups'].includes(settingKey) && !settings.syncServerSyncPlaylists)
-  ))
+  return Object.keys(state).filter(settingKey => {
+    const { requires } = settingTraits(settingKey)
+    return isSettingSyncEnabled(settings, settingKey) && (requires === undefined || Boolean(settings[requires]))
+  })
 }
 
 /**
@@ -588,7 +561,7 @@ function updateSettingSyncTimestamp(commit, settingIds, update) {
 function saveSettingEdit(commit, settingId, save, editedAt = Date.now(), editedParts = []) {
   if (!isSettingSyncable(settingId) && settingId !== CUSTOM_THEMES_SYNC_KEY && !isProfileSettingsId(settingId)) return save()
 
-  return runLocked(`opentubex-setting-edit-${settingId}`, async () => {
+  return withLock(`opentubex-setting-edit-${settingId}`, async () => {
     const ids = [settingId, ...editedParts]
     const previous = new Map()
     const recorded = await updateSettingSyncTimestamp(commit, ids, (saved, id) => {
@@ -764,7 +737,7 @@ function assignSharedSetting(settingsState, settingId, value) {
  * @returns {Promise<T>}
  */
 export function withProfileSettingsLock(profileId, run) {
-  return canHaveOwnSettings(profileId) ? runLocked(`opentubex-setting-${profileSettingsId(profileId)}`, run) : run()
+  return canHaveOwnSettings(profileId) ? withLock(`opentubex-setting-${profileSettingsId(profileId)}`, run) : run()
 }
 
 /**
@@ -788,7 +761,7 @@ async function profileExists(profileId) {
  */
 function saveProfileSettingValue(commit, profileId, settingId, value) {
   const id = profileSettingsId(profileId)
-  return runLocked(`opentubex-setting-${id}`, async () => {
+  return withLock(`opentubex-setting-${id}`, async () => {
     const stored = await DBSettingHandlers.findValue(id)
     if (!isPlainObject(stored)) throw new Error('The profile no longer has its own settings')
     // Saving drops settings that newer ones replaced, so a reset can't bring them back.
@@ -1246,24 +1219,6 @@ function updateValidatedSetting(commit, settingId, value) {
   })
 }
 
-/** @type {Map<string, Promise<unknown>>} */
-const pendingLocks = new Map()
-
-/**
- * Runs `run` inside the lock `name`, which all windows share, or a queue where
- * locks are missing.
- * @template T
- * @param {string} name
- * @param {() => Promise<T>} run
- * @returns {Promise<T>}
- */
-function runLocked(name, run) {
-  if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request(name, run)
-  const result = (pendingLocks.get(name) ?? Promise.resolve()).catch(() => {}).then(run)
-  pendingLocks.set(name, result)
-  return result
-}
-
 /**
  * Runs `persist` inside a lock all windows share for `settingId`, so
  * read-modify-write updates cannot interleave.
@@ -1272,7 +1227,7 @@ function runLocked(name, run) {
  * @returns {Promise<boolean>} whether the update was saved
  */
 function runLockedSettingUpdate(settingId, persist) {
-  return runLocked(`opentubex-setting-${settingId}`, persist).then(() => true, error => {
+  return withLock(`opentubex-setting-${settingId}`, persist).then(() => true, error => {
     console.error(error)
     return false
   })
@@ -1333,7 +1288,7 @@ function updateSharedSetting(commit, settings, settingId, update) {
     commit: value => commit(defaultMutationId(settingId), value),
     readSaved: async () => (await DBSettingHandlers.findValue(settingId)) ?? structuredClone(DEFAULT_SETTINGS[settingId]),
     write: value => saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value)),
-    lock: run => runLocked(`opentubex-setting-${settingId}`, run),
+    lock: run => withLock(`opentubex-setting-${settingId}`, run),
   })).then(() => true, error => {
     console.error(error)
     return false
@@ -1354,9 +1309,7 @@ const customActions = {
     }
     // Read and merge inside the shared lock so stale windows cannot undo a
     // newer dismissal or drop another account's cutoff during concurrent clears.
-    if (typeof navigator !== 'undefined' && navigator.locks) {
-      await navigator.locks.request('opentubex-sync-server-activity-clear', persist)
-    } else await persist()
+    await withLock('opentubex-sync-server-activity-clear', persist)
   },
   ...Object.fromEntries(ANDROID_PROXY_SETTING_KEYS.filter(() => process.env.IS_CAPACITOR).map(settingId => [
     defaultUpdaterId(settingId),

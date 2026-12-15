@@ -9,6 +9,15 @@ import { isPlatformEnabled } from './platformEnabled'
 import { getTwitchAccount, startTwitchAccountChecks, supportsTwitchAccount, withTwitchAccount } from './twitchAccount'
 import { fetchTwitchFollowedChannels, setTwitchFollow } from '../../twitchAccount.js'
 import { getTwitchChannelUrl } from '../../twitchUrls.js'
+import { withLock } from './locks.js'
+import {
+  AccountChangedError,
+  MIN_SYNC_INTERVAL_MS,
+  STARTUP_SYNC_INTERVAL_MS,
+  createAccountSyncState,
+  errorMessage,
+  runAccountSyncPart,
+} from './accountSync.js'
 
 // Keeps the followed Twitch channels in step with the signed-in Twitch
 // account, like the YouTube account's subscription sync. Changes on Twitch
@@ -16,9 +25,6 @@ import { getTwitchChannelUrl } from '../../twitchUrls.js'
 // turned on. Changes made here go out as they happen.
 
 const LOCK_NAME = 'opentubex-twitch-sync'
-const STARTUP_SYNC_INTERVAL_MS = 5 * 60_000
-// Feed refreshes, settings changes, and every window ask for a sync.
-const MIN_SYNC_INTERVAL_MS = 60_000
 
 /**
  * @typedef {import('./twitchAccount').TwitchAccount} TwitchAccount
@@ -29,17 +35,6 @@ const MIN_SYNC_INTERVAL_MS = 60_000
  * @property {number} syncedAt
  */
 
-class AccountChangedError extends Error {
-  constructor() {
-    super('Signed out of Twitch during the sync')
-    this.name = 'AccountChangedError'
-  }
-}
-
-/** Without Web Locks, sync work queues here, which covers one window. */
-let localSyncWork = Promise.resolve()
-let localSyncWorkCount = 0
-
 /**
  * Runs sync work one at a time, also across windows, so a sync never reads
  * Twitch while a follow from here is on its way.
@@ -49,12 +44,7 @@ let localSyncWorkCount = 0
  * @returns {Promise<T | null>}
  */
 function withSyncLock(callback, ifAvailable = false) {
-  if (navigator.locks) return navigator.locks.request(LOCK_NAME, { ifAvailable }, lock => lock ? callback() : null)
-  if (ifAvailable && localSyncWorkCount > 0) return Promise.resolve(null)
-  localSyncWorkCount++
-  const result = localSyncWork.then(callback).finally(() => localSyncWorkCount--)
-  localSyncWork = result.catch(() => {})
-  return result
+  return withLock(LOCK_NAME, callback, { ifAvailable })
 }
 
 /**
@@ -67,32 +57,16 @@ function isTwitchUnused() {
 
 /** @param {TwitchAccount} account */
 function throwIfAccountChanged(account) {
-  if (getTwitchAccount()?.signInId !== account.signInId) throw new AccountChangedError()
+  if (getTwitchAccount()?.signInId !== account.signInId) throw new AccountChangedError('Signed out of Twitch during the sync')
 }
 
-/**
- * @param {string} key
- * @returns {TwitchSyncState}
- */
-function getSyncState(key) {
-  const state = store.getters.getTwitchAccountSyncState
-  return state?.key === key ? state : { key, follows: null, syncedAt: 0 }
-}
-
-/**
- * @param {string} key
- * @param {Partial<TwitchSyncState>} changes
- */
-async function updateSyncState(key, changes) {
-  if (!await store.dispatch('updateTwitchAccountSyncState', { ...getSyncState(key), ...changes })) {
-    throw new Error('Could not save the Twitch sync state')
-  }
-}
-
-/** @param {unknown} error */
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error)
-}
+const { get: getSyncState, update: updateSyncState } = createAccountSyncState({
+  getter: 'getTwitchAccountSyncState',
+  action: 'updateTwitchAccountSyncState',
+  /** @returns {TwitchSyncState} */
+  initial: key => ({ key, follows: null, syncedAt: 0 }),
+  service: 'Twitch',
+})
 
 /**
  * Applies the follows and unfollows on Twitch since the last sync.
@@ -158,7 +132,7 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
       succeeded = false
       return
     }
-    try {
+    succeeded = await runAccountSyncPart(async () => {
       const state = getSyncState(account.signInId)
       if (!store.getters.getTwitchAccountSyncFollows) {
         // Turning the sync on again starts over, without the changes from meanwhile.
@@ -166,17 +140,7 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
         return
       }
       if (!isTwitchUnused() && Date.now() - state.syncedAt >= ifOlderThan) addedChannels = await syncFollows(account)
-    } catch (error) {
-      succeeded = false
-      if (error instanceof AccountChangedError) return
-      console.error(error)
-      if (manual) {
-        showToast({
-          message: i18n.global.t('Settings.Twitch Account Settings.Sync Failed', { error: errorMessage(error) }),
-          icon: ERROR_TOAST_ICON
-        })
-      }
-    }
+    }, manual, error => i18n.global.t('Settings.Twitch Account Settings.Sync Failed', { error }))
   }, !waitForOtherWork)
   if (addedChannels && refreshFeed) refreshPlatformFeed()
   return succeeded

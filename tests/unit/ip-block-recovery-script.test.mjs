@@ -7,7 +7,7 @@ import cp from 'node:child_process'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
-import { NON_TRANSFERABLE_SETTINGS } from '../../src/nonTransferableSettings.js'
+import { NON_TRANSFERABLE_SETTINGS } from '../../src/settingTraits.js'
 import { PROCESS_TREE_SPAWN_OPTIONS, stopProcessTree } from '../../src/main/processTree.js'
 
 const source = await readFile(new URL('../../src/main/ipBlockRecovery.js', import.meta.url), 'utf8')

@@ -9,6 +9,7 @@ import { DEFAULT_QUICK_SETTINGS } from '../../src/renderer/helpers/quickSettings
 import { migrateSyncServerUrl } from '../../src/renderer/helpers/settings-migrations.js'
 import { migrateLegacySyncedSettings } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
+import { withLock } from '../../src/renderer/helpers/locks.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 test('migrates an enabled legacy subscription progress notification preference', () => {
@@ -757,7 +758,7 @@ const splitOutSettingsEnd = settingsSource.indexOf('      // Navigation lists sa
 
 const syncTimestampWriterStart = settingsSource.indexOf('function updateSettingSyncTimestamp(')
 const syncTimestampWriterEnd = settingsSource.indexOf('const settingWrites =', syncTimestampWriterStart)
-const lockedSettingUpdateStart = settingsSource.indexOf('/** @type {Map<string, Promise<unknown>>} */')
+const lockedSettingUpdateStart = settingsSource.indexOf('/**\n * Runs `persist` inside a lock all windows share')
 const lockedSettingUpdateEnd = settingsSource.indexOf('/**\n * Applies `update` to the saved bookmarks', lockedSettingUpdateStart)
 
 /**
@@ -792,6 +793,7 @@ async function saveSplitOutSettings(stored, startupEditTimes, failingWrites = []
     },
     isSettingSyncable: () => true,
     CUSTOM_THEMES_SYNC_KEY: 'customThemes',
+    withLock,
     console: { error() {} },
   })
   // Objects from the script's context have another realm's prototype.
@@ -1145,8 +1147,7 @@ test('replaces the switch for each choice with a list of the choices that were o
 })
 
 const { createDefaultSettings } = await import('../../src/settingsDefaults.js')
-const { NON_TRANSFERABLE_SETTINGS } = await import('../../src/nonTransferableSettings.js')
-const { DEVICE_LOCAL_SETTING_KEYS } = await import('../../src/renderer/helpers/platformSettings.js')
+const { NON_SYNCABLE_SETTINGS } = await import('../../src/settingTraits.js')
 const SETTING_DEFAULTS = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
 const FORMER_DEFAULT_QUICK_SETTINGS = ['baseTheme', 'mainColor', 'uiScale', 'thumbnailSize', 'defaultQuality', 'playNextVideo',
   'enableSubtitlesByDefault', 'listType', 'playlistViewType', 'hideRecommendedVideos', 'hideComments', 'currentLocale', 'region']
@@ -1279,7 +1280,7 @@ for (const [legacy, expected, { sync = true, times = {} } = {}] of LEGACY_SETTIN
       assert.equal(stored.syncServerSettingUpdatedAt?.[key], 10, `saved ${key} keeps the edit time of the setting it replaced`)
     }
 
-    const syncedKeys = keys.filter(key => !DEVICE_LOCAL_SETTING_KEYS.has(key) && !NON_TRANSFERABLE_SETTINGS.has(key))
+    const syncedKeys = keys.filter(key => !NON_SYNCABLE_SETTINGS.has(key))
     if (sync) {
       const entries = Object.fromEntries(Object.entries(legacy).map(([key, value]) => [key, {
         key, value, updatedAt: times[key] ?? (Object.hasOwn(expected, key) ? 20 : 10),

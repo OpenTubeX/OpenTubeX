@@ -9,6 +9,7 @@ import { babelParse } from 'vue/compiler-sfc'
 import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
 import { createEmptySyncDocument, EncryptedSyncAdapter } from '../../src/renderer/helpers/sync-server-privacy.js'
 import { SyncServerDataLossError } from '../../src/renderer/helpers/sync-server-errors.js'
+import { withLock } from '../../src/renderer/helpers/locks.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const context = vm.createContext({ DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, ...bookmarks, SyncServerDataLossError })
@@ -119,7 +120,7 @@ const bookmarkActions = settingsProgram
   .declarations[0].init.properties
   .filter(node => /PlaylistBookmark/.test(node.key?.name))
 const bookmarkHelpers = settingsProgram
-  .filter(node => /PlaylistBookmark|LockedSetting|^runLocked$|^pendingLocks$/.test(node.type === 'VariableDeclaration' ? node.declarations[0].id.name : node.id?.name))
+  .filter(node => /PlaylistBookmark|LockedSetting/.test(node.type === 'VariableDeclaration' ? node.declarations[0].id.name : node.id?.name))
 
 // The real settings actions, against a datastore whose first write waits for `releaseWrite`.
 function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmarks, DBProfileHandlers = undefined) {
@@ -130,6 +131,7 @@ function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmar
   const state = { settings: { playlistBookmarks } }
   const settingsContext = vm.createContext({
     navigator,
+    withLock,
     console,
     DBProfileHandlers,
     DBSettingHandlers: {

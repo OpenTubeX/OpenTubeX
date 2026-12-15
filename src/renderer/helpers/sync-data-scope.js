@@ -1,17 +1,7 @@
 // @ts-check
 import { profileDatastorePrefix } from '../../datastores/profileDatastoreNames.js'
+import { SCOPED_SYNC_COLLECTIONS, syncCollectionOfDeletionList } from './sync-collections.js'
 import { parseSyncDeletionListKey, syncDeletionListKey } from './sync-deletions.js'
-
-/**
- * Collections a separate profile keeps for itself. The server stores them as
- * `<collection>.<scope key>`, while sync merges them under these names.
- */
-export const SCOPED_SYNC_COLLECTIONS = new Set([
-  'history', 'playlists', 'subscriptions', 'watchStats', 'playlistBookmarks', 'seenVideos', 'seenPosts',
-])
-
-// The deletion lists of those collections, by the collection part of their key.
-const SCOPED_DELETION_COLLECTIONS = new Set(['history', 'playlists', 'playlistVideos', 'subscriptions', 'playlistBookmarks'])
 
 /**
  * Whether a server keeps every collection of a separate profile. Servers that
@@ -46,7 +36,7 @@ export function scopedSyncCollection(collection, scopeKey) {
  * @param {string} key A {@link import('./sync-deletions.js').syncDeletionKey}
  */
 export function isScopedSyncDeletionKey(key) {
-  return SCOPED_DELETION_COLLECTIONS.has(key.split(':')[0])
+  return syncCollectionOfDeletionList(key.split(':')[0])?.scoped === true
 }
 
 /**

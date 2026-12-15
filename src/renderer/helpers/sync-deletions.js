@@ -2,6 +2,8 @@
 
 import { toRaw } from 'vue'
 
+import { syncCollectionOfDeletionList } from './sync-collections.js'
+
 /**
  * @typedef {object} SyncDeletionDecision
  * @property {string[]} [confirmed] Deletions to apply without asking
@@ -505,16 +507,6 @@ export const unsentSyncDeletionMarks = createUnsentSyncDeletionMarks(
   typeof localStorage === 'undefined' ? null : localStorage
 )
 
-// The lists whose items, or the lists nested in them, have IDs a legacy sync
-// server assigned. Devices that synced through it can know them by other IDs.
-/** @type {Record<string, string>} */
-const SERVER_ID_LISTS = {
-  playlists: 'playlists',
-  playlistVideos: 'playlists',
-  profiles: 'profiles',
-  profileChannels: 'profiles',
-}
-
 /**
  * Translates the IDs of playlists and profiles in deletion marks between this
  * device's and the server's, so devices that know them by other IDs share them.
@@ -550,9 +542,10 @@ export function translateSyncDeletionMarks(marks, snapshot, toServer) {
   return marks.map(mark => {
     const separator = mark.key.indexOf(':')
     const collection = separator === -1 ? mark.key : mark.key.slice(0, separator)
-    const list = SERVER_ID_LISTS[collection]
-    if (!list) return mark
-    const ids = idMap(list)
+    // Only the IDs that a legacy sync server assigned can differ between devices.
+    const owner = syncCollectionOfDeletionList(collection)
+    if (!owner?.serverIds) return mark
+    const ids = idMap(owner.name)
     if (separator === -1) return { ...mark, ids: mark.ids.map(id => ids.get(id) ?? id) }
     const scope = mark.key.slice(separator + 1)
     return { ...mark, key: syncDeletionKey(collection, ids.get(scope) ?? scope) }
