@@ -28,19 +28,6 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
   let lastTick = null
   /** @type {Map<string, PendingWatchTime>} */
   let pending = new Map()
-  let pendingTotalMs = 0
-  // Cache the local calendar day window and active pending entry so continuous
-  // 4Hz playback ticks avoid `new Date()`, `JSON.stringify()`, and object spread.
-  let cachedDayStart = 0
-  let cachedDayEnd = -1
-  let cachedDateKey = ''
-  /** @type {PendingWatchTime | null} */
-  let cachedPendingEntry = null
-  let cachedPendingDate = ''
-  /** @type {string | null} */
-  let cachedPendingId = null
-  /** @type {string | null} */
-  let cachedPendingVideoId = null
   // Time that was counted but failed to save.
   /** @type {Map<string, PendingWatchTime>} */
   let unsaved = new Map()
@@ -54,24 +41,6 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
   /** @type {Set<string>} */
   let completed = new Set()
 
-  function dateKeyFor(time) {
-    if (time >= cachedDayStart && time < cachedDayEnd) return cachedDateKey
-    const date = new Date(time)
-    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
-    const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime()
-    cachedDayStart = start
-    cachedDayEnd = end
-    cachedDateKey = localDateKey(time)
-    return cachedDateKey
-  }
-
-  function resetPendingCache() {
-    cachedPendingEntry = null
-    cachedPendingDate = ''
-    cachedPendingId = null
-    cachedPendingVideoId = null
-  }
-
   function currentSource() {
     const source = getSource()
     return source?.id && source.videoId ? { id: source.id, name: source.name ?? '', videoId: source.videoId } : null
@@ -83,27 +52,7 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
    * @param {PendingWatchTime['source']} source
    */
   function entryFor(entries, date, source) {
-    const sourceId = source?.id ?? null
-    const sourceVideoId = source?.videoId ?? null
-    if (
-      entries === pending &&
-      cachedPendingEntry !== null &&
-      cachedPendingDate === date &&
-      cachedPendingId === sourceId &&
-      cachedPendingVideoId === sourceVideoId
-    ) {
-      if (source) {
-        const current = cachedPendingEntry.source
-        if (source.name && source.name !== current?.name) {
-          cachedPendingEntry.source = { ...current, name: source.name }
-        }
-        if (source.completed && !current?.completed) {
-          cachedPendingEntry.source = { ...cachedPendingEntry.source, completed: true }
-        }
-      }
-      return cachedPendingEntry
-    }
-    const key = `${date}\u0000${sourceId ?? ''}\u0000${sourceVideoId ?? ''}`
+    const key = JSON.stringify([date, source?.id ?? null, source?.videoId ?? null])
     let entry = entries.get(key)
     if (!entry) {
       entry = { date, milliseconds: 0, source }
@@ -111,12 +60,6 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
     } else if (source) {
       // Keep the name that loaded last, and a completion counted before
       entry.source = { ...source, name: source.name || entry.source?.name || '', ...(source.completed || entry.source?.completed ? { completed: true } : {}) }
-    }
-    if (entries === pending) {
-      cachedPendingEntry = entry
-      cachedPendingDate = date
-      cachedPendingId = sourceId
-      cachedPendingVideoId = sourceVideoId
     }
     return entry
   }
@@ -136,8 +79,6 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
       ...[...pending.values()].map(entry => ({ entry, retry: false })),
     ]
     pending = new Map()
-    pendingTotalMs = 0
-    resetPendingCache()
     unsaved = new Map()
     const written = generation
     const write = Promise.all(batches.map(async ({ entry, retry }) => {
@@ -164,7 +105,7 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
       return lastTick
     },
     get pendingMilliseconds() {
-      return pendingTotalMs + sum(unsaved)
+      return sum(pending) + sum(unsaved)
     },
     /** Call on every playback time update. */
     track() {
@@ -177,15 +118,14 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
       if (lastTick !== null) {
         const elapsed = time - lastTick
         if (elapsed > 0 && elapsed <= MAX_TICK_GAP_MS) {
-          entryFor(pending, dateKeyFor(time), currentSource()).milliseconds += elapsed
-          pendingTotalMs += elapsed
+          entryFor(pending, localDateKey(time), currentSource()).milliseconds += elapsed
         }
       }
       lastTick = time
 
       // Keep the baseline so continuous playback does not lose the next interval.
       // Only new time triggers a write, so failed writes retry with the next batch instead of on every tick.
-      if (pendingTotalMs >= FLUSH_THRESHOLD_MS) {
+      if (sum(pending) >= FLUSH_THRESHOLD_MS) {
         persistPending()
       }
     },
@@ -193,8 +133,8 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
     markCompleted() {
       const source = currentSource()
       if (!source) return
-      const date = dateKeyFor(now())
-      const key = `${date}\u0000${source.id}\u0000${source.videoId}`
+      const date = localDateKey(now())
+      const key = JSON.stringify([date, source.id, source.videoId])
       if (completed.has(key)) return
       completed.add(key)
       entryFor(pending, date, { ...source, completed: true })
@@ -207,8 +147,6 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
     clear() {
       lastTick = null
       pending = new Map()
-      pendingTotalMs = 0
-      resetPendingCache()
       unsaved = new Map()
       completed = new Set()
       generation++
