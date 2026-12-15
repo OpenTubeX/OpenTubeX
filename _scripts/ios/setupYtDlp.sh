@@ -6,7 +6,7 @@ runtime="$root/ios/App/Python.xcframework"
 packages="$root/ios/App/python-packages"
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
-release_tag=3.14-b14
+release_tag=3.14-b15
 runtime_stamp="$runtime/.opentubex-release-tag"
 pins=('yt-dlp==2026.12.12' 'yt-dlp-ejs==0.9.0' 'yt-dlp-apple-webkit-jsi==0.1.1' 'certifi==2026.11.20' 'mutagen==1.48.1')
 package_stamp="$packages/.pins"
