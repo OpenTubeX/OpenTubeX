@@ -396,6 +396,34 @@ for (const method of ['account', 'cookies']) {
   })
 }
 
+for (const method of ['account', 'cookies']) {
+  test(`loads no local page while ${method} results are pending, and resumes loading more after them`, async () => {
+    const authenticated = deferred()
+    const search = createSearch('local', {
+      searchResults: [{ type: 'video', videoId: 'local' }],
+      searchContinuation: 'local continuation',
+      accountSearch: () => authenticated.promise.then(results => ({ results, continuation: 'account continuation' })),
+      ytDlpSearch: () => authenticated.promise.then(results => ({ results, hasMoreResults: true }))
+    })
+    search.state.query.value = 'restricted search'
+    search.select('restricted search')
+    await new Promise(setImmediate)
+    const failedPage = search.nextPage()
+    search.previous.reject(new Error('Pagination failed'))
+    await failedPage
+    assert.equal(search.state.nextPageFailed.value, true)
+
+    const retry = search.retryAuthenticatedSearch(method)
+    await search.nextPage()
+    assert.equal(search.requests.length, 1, 'no local page loads while the authenticated results are pending')
+    authenticated.resolve([{ type: 'video', videoId: 'authenticated' }])
+    await retry
+
+    assert.deepEqual(search.state.shownResults.value.map(result => result.videoId), ['authenticated'])
+    assert.equal(search.state.nextPageFailed.value, false, 'the replaced results\' failed page no longer pauses loading more')
+  })
+}
+
 test('treats an empty first page from the YouTube account as a failure', async () => {
   const search = createSearch('local', { accountSearch: async () => ({ results: [], continuation: null }) })
   search.select('restricted search')

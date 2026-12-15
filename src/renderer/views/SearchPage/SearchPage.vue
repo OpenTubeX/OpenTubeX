@@ -716,6 +716,8 @@ async function performSearchWithAccount(continuation) {
       throw new Error('The YouTube account search returned no results')
     }
     searchNotice.value = null
+    // A failed page of the replaced results no longer pauses loading more
+    if (!continuation) nextPageFailed.value = false
     shownResults.value = continuation ? shownResults.value.concat(response.results) : response.results
     searchSucceeded.value = true
     apiUsed.value = 'youtube-account'
@@ -749,6 +751,7 @@ async function performSearchWithCookies() {
       throw new Error('Authenticated search failed')
     }
     searchNotice.value = null
+    if (page === 1) nextPageFailed.value = false
     shownResults.value = page === 1 ? response.results : shownResults.value.concat(response.results)
     searchSucceeded.value = true
     apiUsed.value = 'yt-dlp'
@@ -902,7 +905,8 @@ function nextPage() {
  * @param {number} visibleBefore
  */
 async function loadMoreResults(visibleBefore) {
-  if (isLoadingMore.value) {
+  // A page of the results that a pending authenticated search replaces would mix into its own
+  if (isLoadingMore.value || isRetryingAuthenticated.value) {
     return
   }
 
