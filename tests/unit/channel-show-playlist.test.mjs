@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { YTNodes } from 'youtubei.js'
+import { YT, YTNodes } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { getChannelPlaylistSortFilters, selectCreatedChannelPlaylists } from '../../src/renderer/helpers/api/local-channel-playlists.js'
 
 const { parseLocalListPlaylist, parseLocalListPlaylists } = createLocalFeedParsers(() => false)
 
@@ -162,4 +163,56 @@ test('replaces a generic playlist label only when a channel name fallback is ava
     assert.equal(result.channelName, expectedName)
     assert.equal(result.channelId, 'UCchannel')
   }
+})
+
+test('reads the playlists and sort orders of a Playlists tab in the grid layout', async () => {
+  const chip = (text, selected) => ({
+    chipViewModel: {
+      text,
+      selected,
+      tapCommand: { innertubeCommand: { continuationCommand: { token: `${text}-token`, request: 'CONTINUATION_REQUEST_TYPE_BROWSE' } } }
+    }
+  })
+  const show = {
+    contentId: 'PLexampleShow',
+    contentType: 'LOCKUP_CONTENT_TYPE_SHOW',
+    contentImage: {
+      collectionThumbnailViewModel: {
+        primaryThumbnail: {
+          thumbnailViewModel: {
+            image: { sources: [{ url: 'https://i.ytimg.com/example-show.jpg', width: 1280, height: 720 }] },
+            overlays: [{ thumbnailOverlayBadgeViewModel: { thumbnailBadges: [{ thumbnailBadgeViewModel: { text: '2 seasons' } }] } }]
+          }
+        }
+      }
+    },
+    metadata: { lockupMetadataViewModel: { title: { content: 'Example show' } } }
+  }
+  const tab = new YT.Channel({}, {
+    data: {
+      contents: {
+        twoColumnBrowseResultsRenderer: {
+          tabs: [{
+            tabRenderer: {
+              title: 'Playlists',
+              selected: true,
+              content: {
+                richGridRenderer: {
+                  header: { chipBarViewModel: { chips: [chip('Latest', true), chip('Recently updated', false)] } },
+                  contents: [{ richItemRenderer: { content: { lockupViewModel: show } } }]
+                }
+              }
+            }
+          }]
+        }
+      }
+    }
+  })
+
+  // The grid has no categories of playlists to choose from
+  assert.equal(await selectCreatedChannelPlaylists(tab), tab)
+  assert.deepEqual(getChannelPlaylistSortFilters(tab), ['Latest', 'Recently updated'])
+  assert.deepEqual(parseLocalListPlaylists(tab.playlists, 'UCexample', 'Example channel').map(({ playlistId, title, isShow }) => ({ playlistId, title, isShow })), [
+    { playlistId: 'PLexampleShow', title: 'Example show', isShow: true }
+  ])
 })

@@ -487,6 +487,11 @@ import {
   parseChannelHomeTab,
   isLocalPlaylistAlertError
 } from '../../helpers/api/local'
+import {
+  getChannelPlaylistSortFilters,
+  selectCreatedChannelPlaylists,
+  sortChannelPlaylists
+} from '../../helpers/api/local-channel-playlists'
 import { parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
 import { isHistoryEntryWatched } from '../../helpers/history'
@@ -2130,33 +2135,18 @@ async function getChannelPlaylistsLocal() {
     await ensureChannelInstance()
     if (!isCurrentRequest()) return
 
-    let playlistsTab = await channelInstance.getPlaylists()
+    // Only the channel's own playlists, without the categories of other ones
+    let playlistsTab = await selectCreatedChannelPlaylists(await channelInstance.getPlaylists())
     if (!isCurrentRequest()) return
-
-    // some channels have more categories of playlists than just "Created Playlists" e.g. https://www.youtube.com/channel/UCez-2shYlHQY3LfILBuDYqQ
-    // for the moment we just want the "Created Playlists" category that has all playlists in it
-
-    if (playlistsTab.content_type_filters.length > 1) {
-      /**
-       * @type {import('youtubei.js').YTNodes.ChannelSubMenu}
-       */
-      const menu = playlistsTab.current_tab.content.sub_menu
-      const createdPlaylistsFilter = menu.content_type_sub_menu_items.find(contentType => {
-        const url = `https://youtube.com/${contentType.endpoint.metadata.url}`
-        return new URL(url).searchParams.get('view') === '1'
-      }).title
-
-      playlistsTab = await playlistsTab.applyContentTypeFilter(createdPlaylistsFilter)
-      if (!isCurrentRequest()) return
-    }
 
     // YouTube seems to allow the playlists tab to be sorted even if it only has one playlist
     // as it doesn't make sense to sort a list with a single playlist in it, we'll hide the sort by element if there is a single playlist
-    showPlaylistSortBy.value = playlistsTab.sort_filters.length > 1 && playlistsTab.playlists.length > 1
+    const sortFilters = getChannelPlaylistSortFilters(playlistsTab)
+    showPlaylistSortBy.value = sortFilters.length > 1 && playlistsTab.playlists.length > 1
 
     if (showPlaylistSortBy.value && playlistSortBy.value !== 'newest') {
       const index = PLAYLIST_SELECT_VALUES.indexOf(playlistSortBy.value)
-      playlistsTab = await playlistsTab.applySort(playlistsTab.sort_filters[index])
+      playlistsTab = await sortChannelPlaylists(playlistsTab, sortFilters[index])
     }
 
     if (!isCurrentRequest()) {

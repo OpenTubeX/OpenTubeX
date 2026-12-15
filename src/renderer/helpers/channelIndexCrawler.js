@@ -33,6 +33,7 @@ import {
   parseLocalListPlaylists,
   parseLocalSubscriberCount,
 } from './api/local'
+import { selectCreatedChannelPlaylists } from './api/local-channel-playlists'
 import { parseInRequestLanguage } from './youtube-text'
 import { isPageGestureActive } from './pageGestures'
 
@@ -306,17 +307,11 @@ function localApi() {
           videos: async () => page(await channel.getVideos(), videos),
           shorts: async () => page(await channel.getShorts(), result => parseLocalChannelShorts(result.videos, channelId, name)),
           live: async () => page(await channel.getLiveStreams(), videos),
-          playlists: async () => {
-            let result = await channel.getPlaylists()
-            // Only the channel's own playlists, as on its page
-            if (result.content_type_filters.length > 1) {
-              const created = result.current_tab.content.sub_menu.content_type_sub_menu_items.find(contentType => (
-                new URL(`https://youtube.com/${contentType.endpoint.metadata.url}`).searchParams.get('view') === '1'
-              ))
-              if (created) result = await result.applyContentTypeFilter(created.title)
-            }
-            return page(result, result => parseLocalListPlaylists(result.playlists, channelId, name))
-          },
+          // Only the channel's own playlists, as on its page
+          playlists: async () => page(
+            await selectCreatedChannelPlaylists(await channel.getPlaylists()),
+            result => parseLocalListPlaylists(result.playlists, channelId, name)
+          ),
           community: async () => page(await channel.getCommunity(), result => parseLocalCommunityPosts(result, channel)),
         },
       }
