@@ -6144,9 +6144,9 @@ export default defineComponent({
      * @returns {number | null} null for live streams, which have no end
      */
     getWellbeingPlaybackSeconds(position = this.$refs.player?.getCurrentTime() ?? this.currentTime ?? 0) {
-      // A section only plays its own length
+      // A section is a file of its own length, also of a stream
       const length = this.localPlaybackIsSection ? this.localPlaybackSectionSeconds : this.videoLengthSeconds
-      if (this.isLive || this.isPostLiveDvr || this.isUpcoming || !(length > 0)) return null
+      if ((!this.localPlaybackIsSection && (this.isLive || this.isPostLiveDvr || this.isUpcoming)) || !(length > 0)) return null
       return Math.max(0, length - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
     },
     /**
