@@ -38,6 +38,7 @@ const SQL = {
   byId: `${SELECT_DOCS} WHERE id = ?`,
   byIds: `${SELECT_DOCS} WHERE id IN (SELECT value FROM json_each(?))`,
   existingIds: 'SELECT id FROM docs WHERE id IN (SELECT value FROM json_each(?))',
+  existingId: 'SELECT id FROM docs WHERE id = ?',
   exceptIds: `${SELECT_DOCS} WHERE id NOT IN (SELECT value FROM json_each(?))`,
   upsert: 'INSERT INTO docs (id, data, has_children) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data, has_children = excluded.has_children',
   insert: 'INSERT INTO docs (id, data, has_children) VALUES (?, ?, ?)',
@@ -47,6 +48,7 @@ const SQL = {
   children: 'SELECT pos, data FROM children WHERE parent = ? ORDER BY pos',
   allChildren: 'SELECT parent, data FROM children ORDER BY parent, pos',
   childrenOf: 'SELECT parent, data FROM children WHERE parent IN (SELECT value FROM json_each(?)) ORDER BY parent, pos',
+  childrenOfOne: 'SELECT parent, data FROM children WHERE parent = ? ORDER BY pos',
   nextChild: 'SELECT coalesce(max(pos) + 1, 0) FROM children WHERE parent = ?',
   minChild: 'SELECT coalesce(min(pos), 0) FROM children WHERE parent = ?',
   insertChild: 'INSERT INTO children (parent, pos, data) VALUES (?, ?, ?)',
@@ -737,7 +739,7 @@ export class SqliteDatastore {
           statements.push([SQL.remove, [key]], [SQL.removeChildren, [key]], ...this._insertStatements(key, doc), [SQL.setBase, [key, hash]])
         }
       }
-      const existing = new Set((await this._query(SQL.existingIds, [JSON.stringify(added.map(({ key }) => key))])).map(([id]) => id))
+      const existing = new Set(await this._existingKeys(added.map(({ key }) => key)))
       for (const { key, doc, hash } of added) {
         if (!existing.has(key)) {
           changed++
@@ -867,7 +869,8 @@ export class SqliteDatastore {
       const values = value?.$in
       const multiple = Array.isArray(values) && Object.keys(value).length === 1
       // Strings only for secondary indexes, as json_extract returns numbers as numbers.
-      const usable = field === '_id' ? isPrimitiveKey : item => typeof item === 'string'
+      // A list of IDs is read through JSON, which only some numbers survive
+      const usable = field === '_id' ? (multiple ? isJsonKey : isPrimitiveKey) : item => typeof item === 'string'
       if (multiple ? !values.every(usable) : !usable(value)) continue
       const param = multiple ? JSON.stringify(values) : value
       const matching = new Set(multiple ? values : [value])
@@ -916,7 +919,11 @@ export class SqliteDatastore {
         doc[this.childField] = []
         byParent.set(id, doc[this.childField])
       }
-      for (const [parent, data] of await this._query(SQL.childrenOf, [JSON.stringify([...byParent.keys()])], true, 1)) {
+      const keys = [...byParent.keys()]
+      const rows = keys.every(isJsonKey)
+        ? await this._query(SQL.childrenOf, [JSON.stringify(keys)], true, 1)
+        : (await this.driver.execute(keys.map(key => [SQL.childrenOfOne, [key]]))).flat()
+      for (const [parent, data] of rows) {
         byParent.get(parent).push(deserialize(data))
       }
     }
@@ -1205,8 +1212,8 @@ export class SqliteDatastore {
     const { docs, statements, keys } = this._prepareInsert(Array.isArray(newDoc) ? newDoc : [newDoc])
     // Copied before waiting, so the result is what the statements store
     const inserted = docs.map(doc => model.deepCopy(doc))
-    const [existing] = await this._query(SQL.existingIds, [JSON.stringify(keys)])
-    if (existing) throw uniqueViolation(existing[0])
+    const [existing] = await this._existingKeys(keys)
+    if (existing !== undefined) throw uniqueViolation(existing)
     await this._execute(statements, true)
     return Array.isArray(newDoc) ? inserted : inserted[0]
   }
@@ -1650,6 +1657,17 @@ export class SqliteDatastore {
       await this._execute(statements, true)
       return results
     })
+  }
+
+  /**
+   * The stored keys among `keys`, in one query when every key matches
+   * through `json_each`.
+   * @param {unknown[]} keys
+   */
+  async _existingKeys(keys) {
+    if (keys.length === 0) return []
+    if (keys.every(isJsonKey)) return (await this._query(SQL.existingIds, [JSON.stringify(keys)])).map(([id]) => id)
+    return (await this.driver.execute(keys.map(key => [SQL.existingId, [key]]))).flat().map(([id]) => id)
   }
 
   /**
