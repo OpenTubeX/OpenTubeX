@@ -806,7 +806,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Side bar & header"
       Tabs: "Tabs"
-      Player: "Player"
       Scrolling: "Scrolling"
       Notifications: "Notifications"
     Only Show Important Notifications: Only show important notifications

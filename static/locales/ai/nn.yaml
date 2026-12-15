@@ -849,7 +849,6 @@ Settings:
       Interface: "Grensesnitt"
       Side Bar and Header: "Sidefelt og topptekst"
       Tabs: "Faner"
-      Player: "Avspelar"
       Scrolling: "Rulling"
       Notifications: "Varsel"
     Only Show Important Notifications: Vis berre viktige varsel
@@ -2213,7 +2212,6 @@ Settings:
   Advanced Options: "Avanserte alternativ"
   Related Settings: "Relaterte innstillingar"
   Turn Off Elsewhere: "Slå av «{setting}» under {location} for å endre dette."
-  Turn On Elsewhere: "Slå på «{setting}» under {location} for å endre dette."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklame, annonsar, sponsorar, hopp over sponsorar, intro, outro, sjølvpromotering"

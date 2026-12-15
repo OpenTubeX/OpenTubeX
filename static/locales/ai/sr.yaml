@@ -841,7 +841,6 @@ Settings:
       Interface: "Интерфејс"
       Side Bar and Header: "Бочна трака и заглавље"
       Tabs: "Картице"
-      Player: "Плејер"
       Scrolling: "Померање"
       Notifications: "Обавештења"
     Only Show Important Notifications: Прикажи само важна обавештења
@@ -2090,7 +2089,6 @@ Settings:
   Advanced Options: "Напредне опције"
   Related Settings: "Сродна подешавања"
   Turn Off Elsewhere: "Искључите „{setting}“ у одељку {location} да бисте ово променили."
-  Turn On Elsewhere: "Укључите „{setting}“ у одељку {location} да бисте ово променили."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "огласи, рекламе, спонзори, прескочи спонзоре, уводи, одјаве, самопромоција"

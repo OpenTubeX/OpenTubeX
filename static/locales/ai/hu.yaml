@@ -831,7 +831,6 @@ Settings:
       Interface: "Felület"
       Side Bar and Header: "Oldalsáv és fejléc"
       Tabs: "Lapok"
-      Player: "Lejátszó"
       Scrolling: "Görgetés"
       Notifications: "Értesítések"
     Only Show Important Notifications: Csak a fontos értesítések megjelenítése
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "Speciális beállítások"
   Related Settings: "Kapcsolódó beállítások"
   Turn Off Elsewhere: "A módosításhoz kapcsolja ki a(z) „{setting}” beállítást itt: {location}."
-  Turn On Elsewhere: "A módosításhoz kapcsolja be a(z) „{setting}” beállítást itt: {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklámok, szponzorok, szponzorált részek átugrása, intrók, outrók, önreklám"

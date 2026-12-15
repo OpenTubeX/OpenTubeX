@@ -831,7 +831,6 @@ Settings:
       Interface: "インターフェース"
       Side Bar and Header: "サイドバーとヘッダー"
       Tabs: "タブ"
-      Player: "プレーヤー"
       Scrolling: "スクロール"
       Notifications: "通知"
     Only Show Important Notifications: 重要な通知のみ表示
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "詳細オプション"
   Related Settings: "関連する設定"
   Turn Off Elsewhere: "変更するには、{location}の「{setting}」をオフにしてください。"
-  Turn On Elsewhere: "変更するには、{location}の「{setting}」をオンにしてください。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "広告, スポンサー, スポンサーをスキップ, イントロ, エンディング, 宣伝"

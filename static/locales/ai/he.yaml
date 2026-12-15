@@ -836,7 +836,6 @@ Settings:
       Interface: "ממשק"
       Side Bar and Header: "סרגל צד וכותרת"
       Tabs: "לשוניות"
-      Player: "נגן"
       Scrolling: "גלילה"
       Notifications: "התראות"
     Only Show Important Notifications: הצגת התראות חשובות בלבד
@@ -2074,7 +2073,6 @@ Settings:
   Advanced Options: "אפשרויות מתקדמות"
   Related Settings: "הגדרות קשורות"
   Turn Off Elsewhere: "כדי לשנות זאת, יש לכבות את \"{setting}\" בקטגוריה {location}."
-  Turn On Elsewhere: "כדי לשנות זאת, יש להפעיל את \"{setting}\" בקטגוריה {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "פרסומות, חסויות, דילוג על חסויות, פתיח, סיום, קידום עצמי"

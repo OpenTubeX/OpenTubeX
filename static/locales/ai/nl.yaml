@@ -836,7 +836,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Zijbalk en koptekst"
       Tabs: "Tabbladen"
-      Player: "Speler"
       Scrolling: "Scrollen"
       Notifications: "Meldingen"
     Only Show Important Notifications: Alleen belangrijke meldingen tonen
@@ -2074,7 +2073,6 @@ Settings:
   Advanced Options: "Geavanceerde opties"
   Related Settings: "Gerelateerde instellingen"
   Turn Off Elsewhere: "Schakel ‘{setting}’ uit onder {location} om dit te wijzigen."
-  Turn On Elsewhere: "Schakel ‘{setting}’ in onder {location} om dit te wijzigen."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, advertenties, sponsors, sponsors overslaan, intro's, outro's, zelfpromotie"

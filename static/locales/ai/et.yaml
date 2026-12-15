@@ -761,7 +761,6 @@ Settings:
       Interface: "Liides"
       Side Bar and Header: "Külgriba ja päis"
       Tabs: "Vahekaardid"
-      Player: "Pleier"
       Scrolling: "Kerimine"
       Notifications: "Teavitused"
     Only Show Important Notifications: Kuva ainult olulised teavitused
@@ -1967,7 +1966,6 @@ Settings:
   Advanced Options: "Täpsemad valikud"
   Related Settings: "Seotud seaded"
   Turn Off Elsewhere: "Selle muutmiseks lülita jaotises {location} välja „{setting}“."
-  Turn On Elsewhere: "Selle muutmiseks lülita jaotises {location} sisse „{setting}“."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklaamid, sponsorid, sponsorite vahelejätmine, intro, outro, enesereklaam"

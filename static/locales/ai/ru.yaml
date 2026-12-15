@@ -788,7 +788,6 @@ Settings:
       Interface: "Интерфейс"
       Side Bar and Header: "Боковая панель и заголовок"
       Tabs: "Вкладки"
-      Player: "Проигрыватель"
       Scrolling: "Прокрутка"
       Notifications: "Уведомления"
     Only Show Important Notifications: Показывать только важные уведомления
@@ -1998,7 +1997,6 @@ Settings:
   Advanced Options: "Дополнительные параметры"
   Related Settings: "Связанные настройки"
   Turn Off Elsewhere: "Чтобы изменить это, выключите «{setting}» в разделе {location}."
-  Turn On Elsewhere: "Чтобы изменить это, включите «{setting}» в разделе {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклама, спонсоры, пропуск спонсоров, интро, аутро, самореклама"

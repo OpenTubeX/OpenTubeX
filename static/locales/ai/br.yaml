@@ -831,7 +831,6 @@ Settings:
       Interface: "Etrefas"
       Side Bar and Header: "Barrenn gostez ha talbenn"
       Tabs: "Ivinelloù"
-      Player: "Lenner"
       Scrolling: "Dibunañ"
       Notifications: "Kemennoù"
     Only Show Important Notifications: Diskouez ar c'hemennoù pouezus hepken
@@ -2040,7 +2039,6 @@ Settings:
   Advanced Options: "Dibarzhioù araokaet"
   Related Settings: "Arventennoù kar"
   Turn Off Elsewhere: "Lazhit «{setting}» e {location} evit cheñch an dra-se."
-  Turn On Elsewhere: "Enaouit «{setting}» e {location} evit cheñch an dra-se."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "bruderezh, sponsor, tremen ar vruderezh, digoroadur, klozadur, emvruderezh"

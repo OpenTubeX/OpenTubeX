@@ -831,7 +831,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Barra lateral e cabeçalho"
       Tabs: "Separadores"
-      Player: "Reprodutor"
       Scrolling: "Deslocamento"
       Notifications: "Notificações"
     Only Show Important Notifications: Mostrar apenas notificações importantes
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "Opções avançadas"
   Related Settings: "Definições relacionadas"
   Turn Off Elsewhere: "Desative «{setting}» em {location} para alterar isto."
-  Turn On Elsewhere: "Ative «{setting}» em {location} para alterar isto."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anúncios, publicidade, patrocinadores, saltar patrocínios, introduções, encerramentos, autopromoção"

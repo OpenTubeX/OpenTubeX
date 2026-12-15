@@ -836,7 +836,6 @@ Settings:
       Interface: "الواجهة"
       Side Bar and Header: "الشريط الجانبي والترويسة"
       Tabs: "علامات التبويب"
-      Player: "المشغّل"
       Scrolling: "التمرير"
       Notifications: "الإشعارات"
     Only Show Important Notifications: إظهار الإشعارات المهمة فقط
@@ -2070,7 +2069,6 @@ Settings:
   Advanced Options: "خيارات متقدمة"
   Related Settings: "إعدادات ذات صلة"
   Turn Off Elsewhere: "أوقف «{setting}» في {location} لتغيير هذا الإعداد."
-  Turn On Elsewhere: "فعّل «{setting}» في {location} لتغيير هذا الإعداد."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "إعلانات, رعاة, تخطي الرعاة, مقدمات, خاتمات, ترويج ذاتي"

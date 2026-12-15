@@ -85,6 +85,29 @@ test('settings search results open categories, tabs and subpages that exist', ()
   }
 })
 
+test('settings search lists notification headings only where their sections show', () => {
+  const sections = [{ type: 'general', title: 'General', description: '' }]
+  const labels = (notificationMode, platform) => createSettingsSearchIndex({
+    sections,
+    tm: path => getAtPath(locale, path),
+    store: {
+      getters: new Proxy({ getNotificationMode: notificationMode }, { get: (target, key) => target[key] ?? false })
+    },
+    supportsLocalApi: true,
+    ...platform,
+  }).get('general').map(({ label }) => label)
+  const headings = locale.Settings['General Settings'].Sections
+  const desktop = { usingElectron: true }
+  const web = { usingElectron: false, isCapacitor: false }
+
+  assert.ok(labels('system', desktop).includes(headings['System Notifications']))
+  assert.ok(labels('system', desktop).includes(headings['Notify About']))
+  assert.ok(!labels('off', desktop).includes(headings['Notify About']))
+  assert.ok(!labels('system', web).includes(headings['System Notifications']))
+  // The web app notifies about inactive channels in the app, whatever the mode.
+  assert.ok(labels('off', web).includes(headings['Notify About']))
+})
+
 test('shared settings search index includes only settings available on this platform', () => {
   const store = {
     getters: new Proxy({

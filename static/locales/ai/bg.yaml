@@ -822,7 +822,6 @@ Settings:
       Interface: "Интерфейс"
       Side Bar and Header: "Странична лента и заглавна лента"
       Tabs: "Раздели"
-      Player: "Плейър"
       Scrolling: "Превъртане"
       Notifications: "Известия"
     Only Show Important Notifications: Показване само на важни известия
@@ -2041,7 +2040,6 @@ Settings:
   Advanced Options: "Разширени опции"
   Related Settings: "Свързани настройки"
   Turn Off Elsewhere: "Изключете „{setting}“ в {location}, за да промените това."
-  Turn On Elsewhere: "Включете „{setting}“ в {location}, за да промените това."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклами, спонсори, пропускане на спонсори, интро, аутро, самореклама"

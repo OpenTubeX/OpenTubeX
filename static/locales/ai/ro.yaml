@@ -831,7 +831,6 @@ Settings:
       Interface: "Interfață"
       Side Bar and Header: "Bară laterală și antet"
       Tabs: "File"
-      Player: "Player"
       Scrolling: "Derulare"
       Notifications: "Notificări"
     Only Show Important Notifications: Afișează doar notificările importante
@@ -2040,7 +2039,6 @@ Settings:
   Advanced Options: "Opțiuni avansate"
   Related Settings: "Setări asociate"
   Turn Off Elsewhere: "Dezactivează „{setting}” în {location} pentru a modifica această opțiune."
-  Turn On Elsewhere: "Activează „{setting}” în {location} pentru a modifica această opțiune."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, sponsori, sări peste sponsori, intro, outro, autopromovare"

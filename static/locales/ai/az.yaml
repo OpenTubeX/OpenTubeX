@@ -843,7 +843,6 @@ Settings:
       Interface: "İnterfeys"
       Side Bar and Header: "Yan panel və başlıq"
       Tabs: "Vərəqlər"
-      Player: "Oynadıcı"
       Scrolling: "Sürüşdürmə"
       Notifications: "Bildirişlər"
     Only Show Important Notifications: Yalnız vacib bildirişləri göstər
@@ -2050,7 +2049,6 @@ Settings:
   Advanced Options: "Qabaqcıl seçimlər"
   Related Settings: "Əlaqəli tənzimləmələr"
   Turn Off Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını söndürün."
-  Turn On Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını aktivləşdirin."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklam, sponsorlar, sponsoru keç, giriş, son hissə, özünü reklam"

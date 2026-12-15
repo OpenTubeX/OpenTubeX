@@ -831,7 +831,6 @@ Settings:
       Interface: "界面"
       Side Bar and Header: "侧边栏和标题栏"
       Tabs: "标签页"
-      Player: "播放器"
       Scrolling: "滚动"
       Notifications: "通知"
     Only Show Important Notifications: 仅显示重要通知
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "高级选项"
   Related Settings: "相关设置"
   Turn Off Elsewhere: "在{location}中关闭“{setting}”即可更改此项。"
-  Turn On Elsewhere: "在{location}中开启“{setting}”即可更改此项。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "广告, 赞助, 跳过赞助, 片头, 片尾, 自我推广, 恰饭"

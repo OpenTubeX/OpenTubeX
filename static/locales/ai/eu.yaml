@@ -831,7 +831,6 @@ Settings:
       Interface: "Interfazea"
       Side Bar and Header: "Alboko barra eta goiburua"
       Tabs: "Fitxak"
-      Player: "Erreproduzigailua"
       Scrolling: "Korritzea"
       Notifications: "Jakinarazpenak"
     Only Show Important Notifications: Erakutsi jakinarazpen garrantzitsuak soilik
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "Aukera aurreratuak"
   Related Settings: "Erlazionatutako ezarpenak"
   Turn Off Elsewhere: "Hau aldatzeko, desaktibatu «{setting}» {location} atalean."
-  Turn On Elsewhere: "Hau aldatzeko, aktibatu «{setting}» {location} atalean."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iragarkiak, publizitatea, babesleak, saltatu babesleak, sarrerak, amaierak, autopromozioa"

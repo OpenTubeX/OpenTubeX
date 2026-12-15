@@ -982,7 +982,6 @@ Settings:
       Interface: "Oberfläche"
       Side Bar and Header: "Seitenleiste & Kopfzeile"
       Tabs: "Tabs"
-      Player: "Player"
       Scrolling: "Scrollen"
       Notifications: "Benachrichtigungen"
     Material Accent Color: "Material-Akzentfarbe"
@@ -2647,7 +2646,6 @@ Settings:
   Advanced Options: "Erweiterte Optionen"
   Related Settings: "Verwandte Einstellungen"
   Turn Off Elsewhere: "Deaktiviere „{setting}“ unter {location}, um das zu ändern."
-  Turn On Elsewhere: "Aktiviere „{setting}“ unter {location}, um das zu ändern."
   Turn On Above: "Aktiviere oben „{setting}“, um das zu ändern."
   Search Keywords:
     SponsorBlock Settings:

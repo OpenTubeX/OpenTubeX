@@ -831,7 +831,6 @@ Settings:
       Interface: "Käyttöliittymä"
       Side Bar and Header: "Sivupalkki ja otsake"
       Tabs: "Välilehdet"
-      Player: "Soitin"
       Scrolling: "Vieritys"
       Notifications: "Ilmoitukset"
     Only Show Important Notifications: Näytä vain tärkeät ilmoitukset
@@ -2041,7 +2040,6 @@ Settings:
   Advanced Options: "Lisäasetukset"
   Related Settings: "Aiheeseen liittyvät asetukset"
   Turn Off Elsewhere: "Voit muuttaa tätä, kun poistat asetuksen ”{setting}” käytöstä kohdassa {location}."
-  Turn On Elsewhere: "Voit muuttaa tätä, kun otat asetuksen ”{setting}” käyttöön kohdassa {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "mainokset, sponsorit, ohita sponsorit, introt, outrot, itsensä mainostaminen"

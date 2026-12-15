@@ -842,7 +842,6 @@ Settings:
       Interface: "Brugerflade"
       Side Bar and Header: "Sidebjælke og header"
       Tabs: "Faner"
-      Player: "Afspiller"
       Scrolling: "Rulning"
       Notifications: "Notifikationer"
     Only Show Important Notifications: Vis kun vigtige notifikationer
@@ -2093,7 +2092,6 @@ Settings:
   Advanced Options: "Avancerede indstillinger"
   Related Settings: "Relaterede indstillinger"
   Turn Off Elsewhere: "Slå »{setting}« fra under {location} for at ændre dette."
-  Turn On Elsewhere: "Slå »{setting}« til under {location} for at ændre dette."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamer, sponsorer, spring sponsorer over, intro, outro, selvpromovering"

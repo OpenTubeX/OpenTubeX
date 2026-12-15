@@ -556,7 +556,6 @@ Settings:
       Interface: "Interfejs"
       Side Bar and Header: "Pasek boczny i nagłówek"
       Tabs: "Karty"
-      Player: "Odtwarzacz"
       Scrolling: "Przewijanie"
       Notifications: "Powiadomienia"
     Vertical Tab Height: Wysokość pionowych kart
@@ -1474,7 +1473,6 @@ Settings:
   Advanced Options: "Opcje zaawansowane"
   Related Settings: "Powiązane ustawienia"
   Turn Off Elsewhere: "Aby to zmienić, wyłącz „{setting}” w sekcji {location}."
-  Turn On Elsewhere: "Aby to zmienić, włącz „{setting}” w sekcji {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponsorzy, pomijanie sponsorów, intro, outro, autopromocja"

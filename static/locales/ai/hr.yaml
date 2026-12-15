@@ -833,7 +833,6 @@ Settings:
       Interface: "Sučelje"
       Side Bar and Header: "Bočna traka i zaglavlje"
       Tabs: "Kartice"
-      Player: "Player"
       Scrolling: "Pomicanje"
       Notifications: "Obavijesti"
     Only Show Important Notifications: Prikaži samo važne obavijesti
@@ -2049,7 +2048,6 @@ Settings:
   Advanced Options: "Napredne opcije"
   Related Settings: "Povezane postavke"
   Turn Off Elsewhere: "Isključite „{setting}“ u kategoriji {location} da biste ovo promijenili."
-  Turn On Elsewhere: "Uključite „{setting}“ u kategoriji {location} da biste ovo promijenili."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklame, oglasi, sponzori, preskakanje sponzora, uvod, odjava, samopromocija"

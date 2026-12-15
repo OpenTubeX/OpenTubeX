@@ -952,7 +952,6 @@ Settings:
       Interface: "Sąsaja"
       Side Bar and Header: "Šoninė juosta ir antraštė"
       Tabs: "Kortelės"
-      Player: "Grotuvas"
       Scrolling: "Slinkimas"
       Notifications: "Pranešimai"
     Only Show Important Notifications: Rodyti tik svarbius pranešimus
@@ -2316,7 +2315,6 @@ Settings:
   Advanced Options: "Išplėstinės parinktys"
   Related Settings: "Susiję nustatymai"
   Turn Off Elsewhere: "Kad tai pakeistumėte, išjunkite „{setting}“ skiltyje {location}."
-  Turn On Elsewhere: "Kad tai pakeistumėte, įjunkite „{setting}“ skiltyje {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamos, rėmėjai, praleisti rėmėjus, įžangos, pabaigos, savireklama"

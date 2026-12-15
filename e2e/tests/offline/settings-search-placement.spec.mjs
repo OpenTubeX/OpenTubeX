@@ -77,6 +77,9 @@ function checkSearchResults(page) {
       const [category, ...places] = location.split(SEPARATOR)
       // A category's own result shows its description instead of a location.
       if (!categoryTitles.includes(category)) return null
+      // Categories without tabs only show where they are in the menu.
+      const openCategory = document.querySelector('.settingsMenu .title.active .titleText')?.textContent.trim()
+      if (openCategory !== category) return `opens ${openCategory ?? 'no category'}`
       const shown = []
       const selectedTab = document.querySelector('.settingsWindow [data-settings-tab][aria-selected="true"]')
       if (selectedTab) shown.push(selectedTab.textContent.trim())

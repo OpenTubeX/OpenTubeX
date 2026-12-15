@@ -982,7 +982,6 @@ Settings:
       Interface: "Interfície"
       Side Bar and Header: "Barra lateral i capçalera"
       Tabs: "Pestanyes"
-      Player: "Reproductor"
       Scrolling: "Desplaçament"
       Notifications: "Notificacions"
     Only Show Important Notifications: Mostra només les notificacions importants
@@ -2413,7 +2412,6 @@ Settings:
   Advanced Options: "Opcions avançades"
   Related Settings: "Configuració relacionada"
   Turn Off Elsewhere: "Desactiva «{setting}» a {location} per canviar-ho."
-  Turn On Elsewhere: "Activa «{setting}» a {location} per canviar-ho."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncis, publicitat, patrocinadors, saltar patrocinis, introduccions, finals, autopromoció"

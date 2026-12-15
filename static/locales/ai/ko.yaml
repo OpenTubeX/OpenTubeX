@@ -931,7 +931,6 @@ Settings:
       Interface: "인터페이스"
       Side Bar and Header: "사이드바 및 헤더"
       Tabs: "탭"
-      Player: "플레이어"
       Scrolling: "스크롤"
       Notifications: "알림"
     Only Show Important Notifications: 중요한 알림만 표시
@@ -2295,7 +2294,6 @@ Settings:
   Advanced Options: "고급 옵션"
   Related Settings: "관련 설정"
   Turn Off Elsewhere: "이 설정을 변경하려면 {location}에서 ‘{setting}’ 설정을 끄세요."
-  Turn On Elsewhere: "이 설정을 변경하려면 {location}에서 ‘{setting}’ 설정을 켜세요."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "광고, 스폰서, 스폰서 건너뛰기, 인트로, 아웃트로, 자기 홍보, 뒷광고"

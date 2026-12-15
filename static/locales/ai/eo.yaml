@@ -887,7 +887,6 @@ Settings:
       Interface: "Fasado"
       Side Bar and Header: "Flanka breto kaj kapo"
       Tabs: "Langetoj"
-      Player: "Ludilo"
       Scrolling: "Rulumado"
       Notifications: "Sciigoj"
     Only Show Important Notifications: Montri nur gravajn sciigojn
@@ -2098,7 +2097,6 @@ Settings:
   Advanced Options: "Altnivelaj opcioj"
   Related Settings: "Rilataj agordoj"
   Turn Off Elsewhere: "Malŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
-  Turn On Elsewhere: "Ŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamoj, sponsoroj, preterlasi sponsorojn, enkondukoj, finaĵoj, memreklamo"

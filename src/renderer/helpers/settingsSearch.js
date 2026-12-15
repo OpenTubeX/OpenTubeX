@@ -428,6 +428,13 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   if (sectionType === 'general' && group === 'Notifications') {
     return usingElectron || isCapacitor
   }
+  if (sectionType === 'general-sections' && group === 'System Notifications') {
+    return usingElectron || isCapacitor
+  }
+  // With notifications off, the apps have nothing to notify about.
+  if (sectionType === 'general-sections' && group === 'Notify About') {
+    return !(usingElectron || isCapacitor) || store.getters.getNotificationMode !== 'off'
+  }
 
   if (sectionType === 'general' && group === 'Yattee Server') {
     return store.getters.getBackendPreference === 'yattee'
@@ -688,12 +695,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (['Move Downloads to App Header', 'Move Settings to App Header', 'UI Scale'].includes(group)) {
       return usingElectron || isCapacitor
     }
-    if (['Show Tab Icons', 'Tab Width'].includes(group)) {
+    if (['Show Tab Icons', 'Show Tab Previews', 'Tab Width'].includes(group)) {
       return usingElectron || isCapacitor
     }
     if ([
       'Disable Smooth Scrolling',
-      'Show Tab Previews',
       'Toggle Playback With Tab Icon',
       'Switch Tabs on Mouse Release',
       'Show New Tab Button Next to Tabs',

@@ -856,7 +856,6 @@ Settings:
       Interface: "رابط کاربری"
       Side Bar and Header: "نوار کناری و سرصفحه"
       Tabs: "زبانه‌ها"
-      Player: "پخش‌کننده"
       Scrolling: "پیمایش"
       Notifications: "اعلان‌ها"
     Only Show Important Notifications: فقط اعلان‌های مهم نمایش داده شوند
@@ -2103,7 +2102,6 @@ Settings:
   Advanced Options: "گزینه‌های پیشرفته"
   Related Settings: "تنظیمات مرتبط"
   Turn Off Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} خاموش کنید."
-  Turn On Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} روشن کنید."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "تبلیغات, اسپانسر, رد کردن اسپانسر, تیتراژ آغازین, تیتراژ پایانی, تبلیغ شخصی"

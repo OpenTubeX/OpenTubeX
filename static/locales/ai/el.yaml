@@ -831,7 +831,6 @@ Settings:
       Interface: "Διεπαφή"
       Side Bar and Header: "Πλευρική στήλη και κεφαλίδα"
       Tabs: "Καρτέλες"
-      Player: "Πρόγραμμα αναπαραγωγής"
       Scrolling: "Κύλιση"
       Notifications: "Ειδοποιήσεις"
     Only Show Important Notifications: Εμφάνιση μόνο σημαντικών ειδοποιήσεων
@@ -2048,7 +2047,6 @@ Settings:
   Advanced Options: "Επιλογές για προχωρημένους"
   Related Settings: "Σχετικές ρυθμίσεις"
   Turn Off Elsewhere: "Απενεργοποιήστε το «{setting}» στην ενότητα {location} για να το αλλάξετε."
-  Turn On Elsewhere: "Ενεργοποιήστε το «{setting}» στην ενότητα {location} για να το αλλάξετε."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "διαφημίσεις, χορηγοί, παράλειψη χορηγών, εισαγωγή, κλείσιμο, αυτοπροβολή"

@@ -831,7 +831,6 @@ Settings:
       Interface: "Giao diện"
       Side Bar and Header: "Thanh bên và tiêu đề"
       Tabs: "Thẻ"
-      Player: "Trình phát"
       Scrolling: "Cuộn"
       Notifications: "Thông báo"
     Only Show Important Notifications: Chỉ hiển thị thông báo quan trọng
@@ -2044,7 +2043,6 @@ Settings:
   Advanced Options: "Tùy chọn nâng cao"
   Related Settings: "Cài đặt liên quan"
   Turn Off Elsewhere: "Tắt “{setting}” trong {location} để thay đổi mục này."
-  Turn On Elsewhere: "Bật “{setting}” trong {location} để thay đổi mục này."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "quảng cáo, nhà tài trợ, bỏ qua tài trợ, đoạn mở đầu, đoạn kết, tự quảng bá"

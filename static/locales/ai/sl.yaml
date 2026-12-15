@@ -949,7 +949,6 @@ Settings:
       Interface: "Vmesnik"
       Side Bar and Header: "Stranska vrstica in glava"
       Tabs: "Zavihki"
-      Player: "Predvajalnik"
       Scrolling: "Drsenje"
       Notifications: "Obvestila"
     Only Show Important Notifications: Prikaži samo pomembna obvestila
@@ -2356,7 +2355,6 @@ Settings:
   Advanced Options: "Napredne možnosti"
   Related Settings: "Sorodne nastavitve"
   Turn Off Elsewhere: "Če želite to spremeniti, izklopite »{setting}« v razdelku {location}."
-  Turn On Elsewhere: "Če želite to spremeniti, vklopite »{setting}« v razdelku {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "oglasi, sponzorji, preskoči sponzorje, uvodi, odjave, samopromocija, reklame"

@@ -831,7 +831,6 @@ Settings:
       Interface: "Rozhraní"
       Side Bar and Header: "Postranní panel a záhlaví"
       Tabs: "Karty"
-      Player: "Přehrávač"
       Scrolling: "Posouvání"
       Notifications: "Oznámení"
     Only Show Important Notifications: Zobrazovat pouze důležitá oznámení
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "Pokročilé možnosti"
   Related Settings: "Související nastavení"
   Turn Off Elsewhere: "Chcete-li to změnit, vypněte „{setting}“ v sekci {location}."
-  Turn On Elsewhere: "Chcete-li to změnit, zapněte „{setting}“ v sekci {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponzoři, přeskočit sponzory, intro, outro, sebepropagace"

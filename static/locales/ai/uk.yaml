@@ -831,7 +831,6 @@ Settings:
       Interface: "Інтерфейс"
       Side Bar and Header: "Бічна панель і заголовок"
       Tabs: "Вкладки"
-      Player: "Програвач"
       Scrolling: "Прокручування"
       Notifications: "Сповіщення"
     Only Show Important Notifications: Показувати лише важливі сповіщення
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "Додаткові параметри"
   Related Settings: "Пов’язані налаштування"
   Turn Off Elsewhere: "Щоб змінити це, вимкніть «{setting}» у розділі {location}."
-  Turn On Elsewhere: "Щоб змінити це, увімкніть «{setting}» у розділі {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклама, спонсори, пропустити спонсорів, вступ, кінцівка, самореклама"

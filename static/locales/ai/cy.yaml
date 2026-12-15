@@ -832,7 +832,6 @@ Settings:
       Interface: "Rhyngwyneb"
       Side Bar and Header: "Bar ochr a phennawd"
       Tabs: "Tabiau"
-      Player: "Chwaraewr"
       Scrolling: "Sgrolio"
       Notifications: "Hysbysiadau"
     Only Show Important Notifications: Dangos hysbysiadau pwysig yn unig
@@ -2048,7 +2047,6 @@ Settings:
   Advanced Options: "Dewisiadau uwch"
   Related Settings: "Gosodiadau cysylltiedig"
   Turn Off Elsewhere: "Diffoddwch ‘{setting}’ yn {location} i newid hyn."
-  Turn On Elsewhere: "Trowch ‘{setting}’ ymlaen yn {location} i newid hyn."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "hysbysebion, noddwyr, hepgor noddwyr, cyflwyniadau, diweddgloeon, hunan-hyrwyddo"

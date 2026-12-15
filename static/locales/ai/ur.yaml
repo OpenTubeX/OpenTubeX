@@ -901,7 +901,6 @@ Settings:
       Interface: "انٹرفیس"
       Side Bar and Header: "سائیڈ بار اور ہیڈر"
       Tabs: "ٹیبز"
-      Player: "پلیئر"
       Scrolling: "اسکرولنگ"
       Notifications: "اطلاعات"
     Only Show Important Notifications: صرف اہم اطلاعات دکھائیں
@@ -2143,7 +2142,6 @@ Settings:
   Advanced Options: "ایڈوانسڈ آپشنز"
   Related Settings: "متعلقہ سیٹنگز"
   Turn Off Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” بند کریں۔"
-  Turn On Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” آن کریں۔"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "اشتہارات, سپانسرز, سپانسر چھوڑیں, انٹرو, آؤٹرو, خود تشہیر"

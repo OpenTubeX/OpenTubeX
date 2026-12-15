@@ -1014,7 +1014,6 @@ Settings:
       Interface: "Koppelvlak"
       Side Bar and Header: "Sybalk en kopstuk"
       Tabs: "Oortjies"
-      Player: "Speler"
       Scrolling: "Rollees"
       Notifications: "Kennisgewings"
     Only Show Important Notifications: Wys slegs belangrike kennisgewings
@@ -2277,7 +2276,6 @@ Settings:
   Advanced Options: "Gevorderde opsies"
   Related Settings: "Verwante instellings"
   Turn Off Elsewhere: "Skakel “{setting}” in {location} af om dit te verander."
-  Turn On Elsewhere: "Skakel “{setting}” in {location} aan om dit te verander."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "advertensies, borge, slaan borge oor, inleidings, afsluitings, selfpromosie"

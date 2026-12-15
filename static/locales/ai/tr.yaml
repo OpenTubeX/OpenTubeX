@@ -831,7 +831,6 @@ Settings:
       Interface: "Arayüz"
       Side Bar and Header: "Kenar Çubuğu ve Üst Bilgi"
       Tabs: "Sekmeler"
-      Player: "Oynatıcı"
       Scrolling: "Kaydırma"
       Notifications: "Bildirimler"
     Only Show Important Notifications: Yalnızca önemli bildirimleri göster
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "Gelişmiş seçenekler"
   Related Settings: "İlgili ayarlar"
   Turn Off Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını kapatın."
-  Turn On Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını açın."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamlar, sponsorlar, sponsoru atla, giriş, kapanış, kendi reklamı, tanıtım"

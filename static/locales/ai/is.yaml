@@ -831,7 +831,6 @@ Settings:
       Interface: "Viðmót"
       Side Bar and Header: "Hliðarstika og haus"
       Tabs: "Flipar"
-      Player: "Spilari"
       Scrolling: "Skrun"
       Notifications: "Tilkynningar"
     Only Show Important Notifications: Sýna aðeins mikilvægar tilkynningar
@@ -2044,7 +2043,6 @@ Settings:
   Advanced Options: "Ítarlegri valkostir"
   Related Settings: "Tengdar stillingar"
   Turn Off Elsewhere: "Slökktu á „{setting}“ í flokknum {location} til að breyta þessu."
-  Turn On Elsewhere: "Kveiktu á „{setting}“ í flokknum {location} til að breyta þessu."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "auglýsingar, kostendur, sleppa kostun, kynningar, lokakaflar, sjálfskynning"

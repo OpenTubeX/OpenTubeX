@@ -831,7 +831,6 @@ Settings:
       Interface: "Antarmuka"
       Side Bar and Header: "Bilah Samping & Header"
       Tabs: "Tab"
-      Player: "Pemutar"
       Scrolling: "Gulir"
       Notifications: "Notifikasi"
     Only Show Important Notifications: Hanya tampilkan notifikasi penting
@@ -2039,7 +2038,6 @@ Settings:
   Advanced Options: "Opsi lanjutan"
   Related Settings: "Pengaturan terkait"
   Turn Off Elsewhere: "Matikan \"{setting}\" di {location} untuk mengubah ini."
-  Turn On Elsewhere: "Nyalakan \"{setting}\" di {location} untuk mengubah ini."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iklan, sponsor, lewati sponsor, intro, outro, promosi diri"

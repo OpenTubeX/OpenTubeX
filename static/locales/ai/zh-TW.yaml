@@ -831,7 +831,6 @@ Settings:
       Interface: "介面"
       Side Bar and Header: "側邊欄和標題列"
       Tabs: "分頁"
-      Player: "播放器"
       Scrolling: "捲動"
       Notifications: "通知"
     Only Show Important Notifications: 僅顯示重要通知
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "進階選項"
   Related Settings: "相關設定"
   Turn Off Elsewhere: "在{location}中關閉「{setting}」即可變更此項目。"
-  Turn On Elsewhere: "在{location}中開啟「{setting}」即可變更此項目。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "廣告, 贊助, 跳過贊助, 片頭, 片尾, 自我宣傳, 業配"

@@ -831,7 +831,6 @@ Settings:
       Interface: "Gränssnitt"
       Side Bar and Header: "Sidofält och sidhuvud"
       Tabs: "Flikar"
-      Player: "Spelare"
       Scrolling: "Rullning"
       Notifications: "Aviseringar"
     Only Show Important Notifications: Visa endast viktiga aviseringar
@@ -2038,7 +2037,6 @@ Settings:
   Advanced Options: "Avancerade alternativ"
   Related Settings: "Relaterade inställningar"
   Turn Off Elsewhere: "Stäng av ”{setting}” under {location} för att ändra detta."
-  Turn On Elsewhere: "Slå på ”{setting}” under {location} för att ändra detta."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "annonser, reklam, sponsorer, hoppa över sponsorer, intron, outron, egenreklam"

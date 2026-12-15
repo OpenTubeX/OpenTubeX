@@ -1010,7 +1010,6 @@ Settings:
   Advanced Options: Advanced options
   Related Settings: Related settings
   Turn Off Elsewhere: 'Turn off "{setting}" in {location} to change this.'
-  Turn On Elsewhere: 'Turn on "{setting}" in {location} to change this.'
   Turn On Above: 'Turn on "{setting}" above to change this.'
   # Other words people may search for, separated by commas. Use words people
   # in your language would type, rather than translating these word for word.
@@ -1351,7 +1350,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Side bar & header"
       Tabs: "Tabs"
-      Player: "Player"
       Scrolling: "Scrolling"
       Notifications: "Notifications"
     Material Accent Color: "Material accent color"
