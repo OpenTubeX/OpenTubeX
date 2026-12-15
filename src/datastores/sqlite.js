@@ -1697,21 +1697,24 @@ export class SqliteDatastore {
    */
   _pureIdRemovalKeys(query) {
     if (query === null || typeof query !== 'object') return null
+    // SQLite stores a lone surrogate as U+FFFD, so such keys can name another
+    // document; NeDB's matcher tells them apart.
+    const isDirectKey = key => isJsonKey(key) && !(typeof key === 'string' && /[\ud800-\udfff\ufffd]/.test(key))
     const keys = Object.keys(query)
     if (keys.length !== 1) return null
     if (keys[0] === '$where' && typeof query.$where === 'function') {
       const selection = idQuerySelections.get(query.$where)
-      if (selection?.field === '_id' && selection.values.every(isJsonKey)) {
+      if (selection?.field === '_id' && selection.values.every(isDirectKey)) {
         return [...new Set(selection.values)]
       }
       return null
     }
     if (keys[0] !== '_id') return null
     const value = query._id
-    if (isPrimitiveKey(value)) return [value]
+    if (isPrimitiveKey(value)) return isDirectKey(value) || typeof value === 'number' ? [value] : null
     if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
       const ops = Object.keys(value)
-      if (ops.length === 1 && ops[0] === '$in' && Array.isArray(value.$in) && value.$in.every(isJsonKey)) {
+      if (ops.length === 1 && ops[0] === '$in' && Array.isArray(value.$in) && value.$in.every(isDirectKey)) {
         return [...new Set(value.$in)]
       }
     }
