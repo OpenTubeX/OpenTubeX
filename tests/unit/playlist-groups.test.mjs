@@ -7,6 +7,7 @@ import {
   playlistGroupKey,
   UNGROUPED_PLAYLIST_GROUP_ID
 } from '../../src/renderer/helpers/playlist-groups.js'
+import { loadGroupStoreModule } from '../helpers/group-store-module.mjs'
 
 test('synced playlist groups keep only well-formed entries and unique playlist keys', () => {
   assert.deepEqual(normalizePlaylistGroups([
@@ -48,13 +49,7 @@ test('playlists synced from a YouTube account keep their group key on every devi
 })
 
 test('a playlist kept after YouTube sync ends joins the groups of its YouTube key, checked against the saved groups', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const vm = await import('node:vm')
-  const source = await readFile(new URL('../../src/renderer/store/modules/playlist-groups.js', import.meta.url), 'utf8')
-  const start = source.indexOf('const actions = {')
-  const actions = vm.runInNewContext(`${source.slice(start, source.indexOf('\nconst mutations', start))}\nactions`, {
-    normalizePlaylistGroups,
-  })
+  const { actions } = await loadGroupStoreModule('playlist-groups.js', { normalizePlaylistGroups, UNGROUPED_PLAYLIST_GROUP_ID })
   // Another window saved the YouTube key, which this window's store doesn't show yet.
   let saved = [{ id: 'music', name: 'Music', playlistIds: ['youtube:account:PLa'] }, { id: 'other', name: 'Other', playlistIds: [] }]
   let writes = 0
