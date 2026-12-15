@@ -519,7 +519,7 @@ import {
 } from '../../helpers/channelIndex'
 import { channelIndexItemPublished, compareChannelIndexSearchResults, UNLISTED_VIDEOS } from '../../../channelIndex'
 import { useChannelTabIndexing } from './useChannelTabIndexing'
-import { connectionEvents, getConnectionState, getWaitingOrigins } from '../../helpers/networkRecovery'
+import { connectionEvents, getConnectionState, getWaitingOrigins, retryWaitingRequests } from '../../helpers/networkRecovery'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -536,6 +536,8 @@ const ownRouteFullPaths = []
 let pendingTabRoute = null
 let isReplacingTabRoute = false
 let channelRouteGeneration = 0
+/** The load whose requests wait for the connection while its saved copy shows, by its route generation */
+let savedCopyWaitingGeneration = -1
 let autoRefreshOnSortByChangeEnabled = false
 /** @type {import('youtubei.js').YT.Channel|null} */
 let channelInstance = null
@@ -691,6 +693,12 @@ const channelLoadFailed = ref(false)
 
 /** Loads the channel again, with the search its route keeps */
 async function retryChannel() {
+  // A load that waits for the connection to return tries again now instead of
+  // after its backoff, and replaces the saved copy once it loads
+  if (showsSavedChannel.value && savedCopyWaitingGeneration === channelRouteGeneration) {
+    await retryWaitingRequests()
+    return
+  }
   const query = route.query.searchQueryText ?? ''
   const channelId = id.value
   await loadChannelRoute()
@@ -3447,6 +3455,7 @@ async function showSavedChannel(message) {
   }
 
   apiUsed = 'saved'
+  savedCopyWaitingGeneration = message === null ? routeGeneration : -1
   indexedChannel.value = indexed
   showsSavedChannel.value = true
   errorMessage.value = ''
