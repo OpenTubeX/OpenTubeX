@@ -50,10 +50,13 @@ test.use({
   }
 })
 
-/** Serves the channel until `state.offline` is set, then fails like a lost connection */
+/**
+ * Serves the channel until `state.offline` is set, then fails like a lost
+ * connection, unless `state.isBackOnline` resolves to true
+ */
 async function mockChannel(page, state) {
-  await page.route('https://invidious.test/api/v1/channels/**', route => {
-    if (state.offline) return route.abort('internetdisconnected')
+  await page.route('https://invidious.test/api/v1/channels/**', async route => {
+    if (state.offline && !await state.isBackOnline?.()) return route.abort('internetdisconnected')
     const url = new URL(route.request().url())
     const channelId = url.pathname.split('/')[4]
     const tab = url.pathname.split('/')[5]
@@ -118,8 +121,13 @@ test('a channel that cannot load shows its saved copy, and the command palette f
   await expect(page.locator('.commandPaletteGroup', { has: option })).toHaveAttribute('aria-label', 'Subscriptions')
   await page.keyboard.press('Escape')
 
-  // Back online, the channel loads again with the search
-  state.offline = false
+  // Back online, the channel loads again with the search. The connection returns
+  // with the click on Retry, as the request that waits for it retries on its own
+  // after a backoff, which would load the channel before the click.
+  await page.evaluate(() => document.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('.savedChannelNotice button')) window.e2eRetried = true
+  }, { capture: true }))
+  state.isBackOnline = () => page.evaluate(() => window.e2eRetried === true)
   await content.locator('.savedChannelNotice').getByRole('button', { name: 'Retry' }).click()
   await expect(content.locator('.savedChannelNotice')).toBeHidden()
   await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
