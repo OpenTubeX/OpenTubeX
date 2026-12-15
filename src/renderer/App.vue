@@ -421,7 +421,7 @@ import {
   setLastUsedVersion,
 } from './helpers/tutorialState'
 import { shouldShowAutoSyncNotice } from './helpers/sync-auto-sync-notice'
-import { showOutdatedWebViewNotice, showPreviousAutoSyncNotice } from './startup/startupNotices'
+import { reportOutdatedWebViewStart, showPreviousAutoSyncNotice } from './startup/startupNotices'
 import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
@@ -1268,7 +1268,7 @@ onMounted(async () => {
     await nextTick()
     if (showAutoSyncNotice) showPreviousAutoSyncNotice(store, t)
     if (runningUnderArm64Translation) showArm64TranslationNotice()
-    showOutdatedWebViewNotice(t)
+    reportOutdatedWebViewStart()
     if (tutorialPending) store.commit('setTutorialStep', 0)
 
     setTimeout(() => {

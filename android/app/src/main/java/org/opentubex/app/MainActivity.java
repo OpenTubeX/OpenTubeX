@@ -199,6 +199,7 @@ public class MainActivity extends BridgeActivity {
         inputManager = (InputManager) getSystemService(INPUT_SERVICE);
         inputManager.registerInputDeviceListener(inputDeviceListener, null);
         appLock = new AppLock(this);
+        OutdatedWebView.warnIfNeeded(this, getBridge().getWebView());
     }
 
     @Override

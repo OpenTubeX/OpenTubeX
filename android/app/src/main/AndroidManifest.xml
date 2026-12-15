@@ -562,6 +562,14 @@
         </provider>
     </application>
 
+    <!-- OutdatedWebView offers an update only where an app store can open the WebView's page. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

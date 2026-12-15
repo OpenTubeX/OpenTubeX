@@ -162,6 +162,9 @@ android {
             new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
         buildConfigField "boolean", "BUNDLES_YT_DLP", (!liteBuild).toString()
         buildConfigField "String", "YT_DLP_VERSION", "\"${ytDlpVersion}\""
+        // The Chromium version the renderer is built for, see OutdatedWebView.
+        def minChromeVersion = (rootProject.file('../_scripts/rspack/minimizers.js').text =~ /MIN_CHROME_VERSION = (\d+)/)[0][1]
+        buildConfigField "int", "MIN_WEBVIEW_VERSION", minChromeVersion
         manifestPlaceholders += [bundlesYtDlp: (!liteBuild).toString()]
         ndk { abiFilters.addAll((project.findProperty('testAbi') ?: 'arm64-v8a,armeabi-v7a,x86_64,x86').split(',')) }
         testInstrumentationRunner(optimizedTestBuild

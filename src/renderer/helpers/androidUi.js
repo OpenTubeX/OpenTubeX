@@ -69,6 +69,11 @@ export function uncoverAndroidFullscreenEntry() {
   return AndroidUi?.uncoverFullscreenEntry() ?? Promise.resolve()
 }
 
+/** Stops MainActivity's outdated WebView warning on later launches, see OutdatedWebView.java. */
+export function reportOutdatedWebViewStarted() {
+  return AndroidUi?.reportOutdatedWebViewStarted() ?? Promise.resolve()
+}
+
 export async function getAndroidDisplayOrientation() {
   const { type } = await ScreenOrientation.getCurrentOrientation()
   return type
