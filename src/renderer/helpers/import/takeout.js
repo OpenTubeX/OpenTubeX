@@ -8,10 +8,16 @@ import { parseCsvRecords } from '../youtube-takeout-zip.js'
 import { historyRecord, importResult, parseYouTubeVideoId } from './records.js'
 
 /**
+ * Takeout's text before watched titles in languages whose text is known. Titles
+ * that share more words, such as a series, keep them.
+ */
+const KNOWN_WATCHED_PREFIXES = ['Watched ']
+
+/**
  * Find the localized text around watched titles, such as "Watched " in
  * English. Removed videos are titled with their URL, which shows the template
- * exactly; otherwise use the start all titles share. Ads are not imported,
- * but share the template.
+ * exactly; otherwise use the known text, or the start all titles share. Ads
+ * are not imported, but share the template.
  */
 function findWatchTitleTemplate(records) {
   const templates = new Map()
@@ -27,6 +33,8 @@ function findWatchTitleTemplate(records) {
   if (templates.size > 0) {
     return [...templates.values()].reduce((best, template) => template.count > best.count ? template : best)
   }
+  const knownPrefix = KNOWN_WATCHED_PREFIXES.find(prefix => records.length > 0 && records.every(({ title }) => title.startsWith(prefix)))
+  if (knownPrefix !== undefined) return { prefix: knownPrefix, suffix: '' }
   if (new Set(records.map(({ title }) => title)).size < 2) return { prefix: '', suffix: '' }
   // Without a template, a shared ending may be part of every title, so keep it.
   const first = records[0].title

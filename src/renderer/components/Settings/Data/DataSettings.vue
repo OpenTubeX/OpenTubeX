@@ -882,7 +882,11 @@ async function readImportFile(file, invalidMessage) {
     return null
   }
   const content = await file.text()
-  const data = filename.endsWith('.db') ? parseImportedLineDelimitedJson(content) : parseImportedJson(content, invalidMessage)
+  if (filename.endsWith('.db')) {
+    // An empty export, or one whose rows are all malformed, has nothing to import, which `runImport` reports
+    return { data: parseImportedLineDelimitedJson(content) ?? [] }
+  }
+  const data = parseImportedJson(content, invalidMessage)
   return data === null ? null : { data }
 }
 
@@ -1012,6 +1016,9 @@ async function importSubscriptions() {
       const records = parseImportedLineDelimitedJson(content)
       if (records !== null) {
         await importFreeTubeSubscriptions(records)
+      } else {
+        // An empty export, or one whose rows are all malformed
+        showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
       }
     } else if (filename.endsWith('.opml') || filename.endsWith('.xml')) {
       await importOpmlYouTubeSubscriptions(content)
@@ -1865,7 +1872,8 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     // which is also what we export now (used in 0.20.0 and later versions)
     playlists = parseImportedLineDelimitedJson(data)
     if (playlists === null) {
-      return
+      // An empty export, or one whose rows are all malformed, which `importPlaylists` reports
+      throw new Error('The file has no playlists')
     }
   }
 

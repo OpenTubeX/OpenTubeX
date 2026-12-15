@@ -113,6 +113,13 @@ test('a picked history file saves its records with the merge rule of its format'
   await context.importDetectedFormat('history', file('libretube.json', { format: 'Piped', watchHistory: [{ title: 'No ID' }] }))
   assert.deepEqual(writes, [])
   assert.deepEqual(toasts, ['Settings.Data Settings.History object has insufficient data, skipping item', 'Settings.Data Settings.Invalid history file'])
+
+  // So does an empty export of an empty history or search history
+  for (const kind of ['history', 'searchHistory']) {
+    const empty = loadPipeline()
+    await empty.context.importDetectedFormat(kind, { name: 'opentubex-history.db', text: async () => '\n' })
+    assert.deepEqual([empty.writes, empty.toasts], [[], ['Settings.Data Settings.Invalid history file']], kind)
+  }
 })
 
 test('LibreTube searches, which have no times, keep the times of searches saved already', async () => {

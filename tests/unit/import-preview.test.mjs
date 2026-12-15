@@ -326,6 +326,10 @@ test('watch history parsing keeps title text that every video happens to share',
     record('Watched Episode 1'), record('Watched Episode 2'), { ...record('Watched Some ad'), details: [{ name: 'From Google Ads' }] },
   ])
   assert.deepEqual(series.records.map(entry => entry.title), ['Episode 1', 'Episode 2'])
+  // Titles that share more than the verb, or a single title, lose only the verb
+  const lectures = parseTakeoutWatchHistory([record('Watched Lecture 1'), record('Watched Lecture 2')])
+  assert.deepEqual(lectures.records.map(entry => entry.title), ['Lecture 1', 'Lecture 2'])
+  assert.equal(parseTakeoutWatchHistory([record('Watched Lecture 1')]).records[0].title, 'Lecture 1')
   // Other activity without a video URL does not share the template.
   const visited = parseTakeoutWatchHistory([
     { products: ['YouTube'], title: 'Visited YouTube Music', time: '2025-01-01T00:00:00Z' }, record('Watched Apple pie'), record('Watched Banana bread'),

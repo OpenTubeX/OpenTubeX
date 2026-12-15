@@ -83,6 +83,8 @@ test('Piped playlist exports import their video URLs in order', () => {
 })
 
 test('LibreTube search history keeps its newest last search on top', () => {
-  const { records: entries } = convertLibreTubeSearchHistory({ searchHistory: [{ query: 'first' }, { query: ' ' }, { query: 'second' }, { query: 'first ' }] }, 1000)
-  assert.deepEqual(entries.map(({ query, lastUpdatedAt }) => [query, lastUpdatedAt]), [['second', 999], ['first', 1000]])
+  const { records: entries, skipped } = convertLibreTubeSearchHistory({ searchHistory: [{ query: 'first' }, { query: ' ' }, { query: 'second' }, null, { query: 'first ' }] }, 1000)
+  // Entries without a query are reported
+  assert.equal(skipped, 2)
+  assert.deepEqual(entries.map(({ query, lastUpdatedAt }) => [query, lastUpdatedAt]), [['second', 998], ['first', 1000]])
 })

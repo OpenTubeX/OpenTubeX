@@ -337,11 +337,15 @@ export function isLibreTubeSearchHistoryBackup(data) {
 export function convertLibreTubeSearchHistory(backupData, now = Date.now()) {
   const queries = new Map()
   const searchedAt = spacedTimes(backupData.searchHistory.length, now)
+  let skipped = 0
   backupData.searchHistory.forEach((item, index) => {
     const query = isRecord(item) && typeof item.query === 'string' ? item.query.trim() : ''
-    if (!query) return
+    if (!query) {
+      skipped++
+      return
+    }
     queries.delete(query)
     queries.set(query, searchedAt(index))
   })
-  return importResult(Array.from(queries, ([query, lastUpdatedAt]) => ({ _id: query, query, lastUpdatedAt })))
+  return importResult(Array.from(queries, ([query, lastUpdatedAt]) => ({ _id: query, query, lastUpdatedAt })), skipped)
 }
