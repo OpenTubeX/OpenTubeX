@@ -338,7 +338,8 @@ test('a discarded attestation is not reused on the same proxy URL, even one stil
   assert.equal(views[1].closed, true)
 })
 
-test('the bundled BotGuard script calls its default export with the parameters', async t => {
+/** Bundles the BotGuard script and turns it into the call the hosts run. */
+async function buildBotGuardCall(t) {
   const directory = await mkdtemp(join(tmpdir(), 'opentubex-botguard-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   const compiler = rspack({ ...botGuardConfig, output: { ...botGuardConfig.output, path: directory } })
@@ -348,10 +349,43 @@ test('the bundled BotGuard script calls its default export with the parameters',
   assert.ok(!stats.hasErrors(), stats.toString('errors-only'))
 
   const toBotGuardCall = vm.runInNewContext(`${source}\ntoBotGuardCall`)
-  const script = toBotGuardCall(await readFile(join(directory, 'botGuardScript.js'), 'utf8'))
+  return toBotGuardCall(await readFile(join(directory, 'botGuardScript.js'), 'utf8'))
+}
+
+test('the bundled BotGuard script calls its default export with the parameters', async t => {
+  const script = await buildBotGuardCall(t)
   assert.match(script, /\(FT_PARAMS\)$/)
   // Without the parameters, the script evaluates to the function it would call
   const generate = vm.runInNewContext(script.replace(/\(FT_PARAMS\)$/, ''))
   assert.equal(typeof generate, 'function')
   assert.equal(generate.length, 4, 'videoId, context, initialAttestationData and ytConfig')
+})
+
+test('a BotGuard request that never answers fails as a request timeout before the run deadline', async t => {
+  const script = await buildBotGuardCall(t)
+  const timers = []
+  let signal
+  // Earlier steps of the run took 20 seconds by the time the request starts
+  const elapsed = 20_000
+  let now = 0
+  const generate = vm.runInNewContext(script.replace(/\(FT_PARAMS\)$/, ''), {
+    AbortController,
+    URL,
+    Date: { now: () => { const time = now; now = elapsed; return time } },
+    // Like a connection that the network has not brought up yet
+    fetch: (_url, init) => { signal = init.signal; return new Promise(() => {}) },
+    setTimeout: (callback, delay) => timers.push({ callback, delay }),
+    clearTimeout() {},
+    window: {},
+  })
+  const interpreterUrl = { privateDoNotAccessOrElseTrustedResourceUrlWrappedValue: '//www.google.com/js/th/test.js' }
+  const run = generate('testVideo01', { client: {} }, { R: { bgChallenge: { interpreterUrl } } }, {})
+  await new Promise(resolve => setImmediate(resolve))
+
+  assert.equal(timers.length, 1)
+  // The hosts end the whole run after 30 seconds as a stuck BotGuard program
+  assert.ok(elapsed + timers[0].delay < 30_000)
+  timers[0].callback()
+  await assert.rejects(run, { message: 'BotGuard request to www.google.com timed out' })
+  assert.equal(signal.aborted, true)
 })
