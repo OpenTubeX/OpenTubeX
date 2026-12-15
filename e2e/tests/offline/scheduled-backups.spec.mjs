@@ -48,6 +48,8 @@ test.describe('complete scheduled archives', () => {
       expect(backup.data.settings).not.toHaveProperty('scheduledBackupFolderPath')
       expect(backup.data.settings).not.toHaveProperty('syncServerToken')
       expect(backup.data.settings).not.toHaveProperty('historyWatchedStatusMigrated')
+      // Saved values that aren't settings, which a restore would report as unknown
+      expect(backup.data.settings).not.toHaveProperty('lastUsedVersion')
       expect(backup.data.settings.forbiddenTitles.length).toBeGreaterThan(160_000)
       expect(await page.evaluate(() => window.$store.getters.getSyncServerEnabled)).toBe(false)
       await controls.scrollIntoViewIfNeeded()

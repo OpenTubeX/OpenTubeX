@@ -10,6 +10,7 @@ export {
   feedCache as DBFeedCacheHandlers,
   channelIndex as DBChannelIndexHandlers,
   compactAllDatastores,
+  backupLibrary,
 } from 'DB_HANDLERS_ELECTRON_RENDERER_OR_WEB'
 
 export { getDataScope, setDataScope, withDataScope } from './dataScope.js'

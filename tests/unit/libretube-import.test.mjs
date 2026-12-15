@@ -4,22 +4,24 @@ import test from 'node:test'
 import {
   convertLibreTubePlaylists,
   convertLibreTubeSearchHistory,
-  convertLibreTubeWatchHistoryToOpenTubeX,
+  convertLibreTubeWatchHistory,
   isLibreTubePlaylistsExport,
-} from '../../src/renderer/helpers/libretube.js'
+} from '../../src/renderer/helpers/import/libretube.js'
 
 test('LibreTube watch positions are read as milliseconds', () => {
-  const { historyItems } = convertLibreTubeWatchHistoryToOpenTubeX({
+  const { records, skipped } = convertLibreTubeWatchHistory({
     watchHistory: [
       { videoId: 'aaaaaaaaaaa', title: 'Early', duration: 3600 },
       { videoId: 'bbbbbbbbbbb', title: 'Finished', duration: 600 },
+      { title: 'No video ID' },
     ],
     watchPositions: [
       { videoId: 'aaaaaaaaaaa', position: 3600 },
       { videoId: 'bbbbbbbbbbb', position: 590_000 },
     ],
   })
-  const [early, finished] = [...historyItems.values()]
+  assert.equal(skipped, 1)
+  const [early, finished] = records
   assert.equal(early.watchProgress, 3.6)
   assert.equal(early.isWatched, false)
   assert.equal(finished.watchProgress, 590)
@@ -46,7 +48,7 @@ test('LibreTube backups import their local playlists with video details', () => 
     playlists: [{ name: 'Music', type: 'playlist', visibility: 'private', videos: ['https://www.youtube.com/watch?v=aaaaaaaaaaa'] }],
   }
   assert.equal(isLibreTubePlaylistsExport(backup), true)
-  assert.deepEqual(convertLibreTubePlaylists(backup, 1000), [{
+  assert.deepEqual(convertLibreTubePlaylists(backup, 1000).records, [{
     playlistName: 'Music',
     description: 'Songs',
     videos: [
@@ -68,7 +70,10 @@ test('Piped playlist exports import their video URLs in order', () => {
   assert.equal(isLibreTubePlaylistsExport(pipedExport), true)
   // Invidious exports have playlists too, but no format
   assert.equal(isLibreTubePlaylistsExport({ watch_history: [], playlists: [] }), false)
-  assert.deepEqual(convertLibreTubePlaylists(pipedExport, 1000), [{
+  const { records, skipped } = convertLibreTubePlaylists(pipedExport, 1000)
+  // A playlist without a name
+  assert.equal(skipped, 1)
+  assert.deepEqual(records, [{
     playlistName: 'Later',
     videos: [
       { videoId: 'ccccccccccc', title: 'ccccccccccc', lengthSeconds: 0, timeAdded: 999 },
@@ -78,6 +83,8 @@ test('Piped playlist exports import their video URLs in order', () => {
 })
 
 test('LibreTube search history keeps its newest last search on top', () => {
-  const entries = convertLibreTubeSearchHistory({ searchHistory: [{ query: 'first' }, { query: ' ' }, { query: 'second' }, { query: 'first ' }] }, 1000)
-  assert.deepEqual(entries.map(({ query, lastUpdatedAt }) => [query, lastUpdatedAt]), [['second', 999], ['first', 1000]])
+  const { records: entries, skipped } = convertLibreTubeSearchHistory({ searchHistory: [{ query: 'first' }, { query: ' ' }, { query: 'second' }, null, { query: 'first ' }] }, 1000)
+  // Entries without a query are reported
+  assert.equal(skipped, 2)
+  assert.deepEqual(entries.map(({ query, lastUpdatedAt }) => [query, lastUpdatedAt]), [['second', 998], ['first', 1000]])
 })

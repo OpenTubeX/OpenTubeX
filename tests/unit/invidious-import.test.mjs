@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { convertInvidiousPlaylists, convertInvidiousWatchHistory, isInvidiousPlaylistsExport, isInvidiousWatchHistoryExport } from '../../src/renderer/helpers/invidious-import.js'
+import { convertInvidiousPlaylists, convertInvidiousWatchHistory, isInvidiousPlaylistsExport, isInvidiousWatchHistoryExport } from '../../src/renderer/helpers/import/invidious.js'
 import { needsHistoryRepair } from '../../src/historyRepair.js'
 import { needsPlaylistRepair } from '../../src/playlistRepair.js'
 
@@ -37,7 +37,9 @@ test('Invidious watch history keeps its newest last entry on top', () => {
 })
 
 test('Invidious playlists keep their order and skip invalid entries', () => {
-  assert.deepEqual(convertInvidiousPlaylists(exportData, 1000), [
+  const { records, skipped } = convertInvidiousPlaylists(exportData, 1000)
+  assert.equal(skipped, 1)
+  assert.deepEqual(records, [
     {
       playlistName: 'Music',
       description: 'Songs',
@@ -48,5 +50,5 @@ test('Invidious playlists keep their order and skip invalid entries', () => {
     },
     { playlistName: 'Empty', videos: [] },
   ])
-  assert.ok(convertInvidiousPlaylists(exportData)[0].videos.every(needsPlaylistRepair))
+  assert.ok(convertInvidiousPlaylists(exportData).records[0].videos.every(needsPlaylistRepair))
 })

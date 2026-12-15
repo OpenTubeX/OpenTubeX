@@ -5,9 +5,10 @@
 
 import { unzipSync } from 'fflate'
 
-import { hasReachedWatchedThreshold } from '../../history.js'
-import { extractChannelIdFromUploaderUrl, getYouTubeVideoId } from './libretube.js'
-import { openSqliteDatabase } from './sqlite-file-reader.js'
+import { hasReachedWatchedThreshold } from '../../../history.js'
+import { extractChannelIdFromUploaderUrl } from './libretube.js'
+import { historyRecord, parseYouTubeVideoId, spacedTimes } from './records.js'
+import { openSqliteDatabase } from '../sqlite-file-reader.js'
 
 const DATABASE_ENTRY = 'newpipe.db'
 const YOUTUBE_SERVICE_ID = 0
@@ -43,7 +44,7 @@ function readYouTubeStreams(database) {
   if (streamsByDatabase.has(database)) return streamsByDatabase.get(database)
   const streams = new Map()
   for (const stream of database.rows('streams')) {
-    const videoId = stream.service_id === YOUTUBE_SERVICE_ID ? getYouTubeVideoId(stream.url) : null
+    const videoId = stream.service_id === YOUTUBE_SERVICE_ID ? parseYouTubeVideoId(stream.url) : null
     if (videoId === null) continue
     const isLive = LIVE_STREAM_TYPES.has(stream.stream_type)
     streams.set(stream.uid, {
@@ -107,20 +108,18 @@ export function convertNewPipeWatchHistory(database) {
     // resuming turned off, so like other imports they count as watched.
     const hasPosition = isNumber(position) && lengthSeconds !== null
     const watchProgress = hasPosition ? Math.min(Math.max(position / 1000, 0), lengthSeconds) : (lengthSeconds ?? 0)
-    records.set(videoId, {
+    records.set(videoId, historyRecord({
       videoId,
       title,
       author,
       authorId,
       published,
       timeWatched,
-      description: '',
       lengthSeconds,
       watchProgress,
       isWatched: hasPosition ? hasReachedWatchedThreshold(watchProgress, lengthSeconds) : true,
       isLive,
-      type: 'video',
-    })
+    }))
   }
   return [...records.values()]
 }
@@ -152,9 +151,10 @@ export function convertNewPipePlaylists(database, now = Date.now()) {
     })
     // A playlist of another service's videos only
     if (entries.length > 0 && videos.length === 0) continue
+    const timeAddedAt = spacedTimes(videos.length, now)
     playlists.push({
       playlistName: name,
-      videos: videos.map((video, index) => ({ ...video, timeAdded: now - (videos.length - 1 - index) })),
+      videos: videos.map((video, index) => ({ ...video, timeAdded: timeAddedAt(index) })),
     })
   }
   return playlists

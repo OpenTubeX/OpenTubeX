@@ -102,4 +102,5 @@ export {
   profiles,
   channelIndex,
   compactAllDatastores,
+  backupLibrary,
 } from './base'

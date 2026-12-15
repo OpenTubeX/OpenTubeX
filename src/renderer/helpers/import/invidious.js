@@ -3,7 +3,8 @@
 // entries use the ID as their title, so the History and Playlists repair
 // actions find them and load their metadata.
 
-import { isRecord, isVideoId } from '../../sharedUtils.js'
+import { isRecord, isVideoId } from '../../../sharedUtils.js'
+import { historyRecord, importResult, spacedTimes } from './records.js'
 
 /** @param {unknown} data */
 export function isInvidiousWatchHistoryExport(data) {
@@ -23,30 +24,17 @@ export function convertInvidiousWatchHistory(data, now = Date.now()) {
   const records = new Map()
   let skipped = 0
   const history = data.watch_history
+  // Invidious has no watch times; spacing them keeps the newest last entry on top
+  const timeWatchedAt = spacedTimes(history.length, now)
   history.forEach((videoId, index) => {
     if (!isVideoId(videoId)) {
       skipped++
       return
     }
-    // Invidious has no watch times; spacing them keeps the newest last entry on top
-    const timeWatched = now - (history.length - 1 - index)
     records.delete(videoId)
-    records.set(videoId, {
-      videoId,
-      title: videoId,
-      author: '',
-      authorId: '',
-      published: 0,
-      timeWatched,
-      description: '',
-      lengthSeconds: null,
-      watchProgress: 0,
-      isWatched: true,
-      isLive: false,
-      type: 'video',
-    })
+    records.set(videoId, historyRecord({ videoId, timeWatched: timeWatchedAt(index) }))
   })
-  return { records: [...records.values()], skipped }
+  return importResult([...records.values()], skipped)
 }
 
 /**
@@ -56,19 +44,22 @@ export function convertInvidiousWatchHistory(data, now = Date.now()) {
 export function convertInvidiousPlaylists(data, now = Date.now()) {
   // Invidious only saves titled playlists of valid video IDs, so anything else was edited by hand
   const playlists = []
+  let skipped = 0
   for (const playlist of data.playlists) {
     if (!isRecord(playlist) || typeof playlist.title !== 'string' || !playlist.title.trim() || !Array.isArray(playlist.videos)) {
       console.warn('Skipping invalid Invidious playlist', playlist)
+      skipped++
       continue
     }
     const videoIds = playlist.videos.filter(isVideoId)
+    // Spaced add times keep the saved order when sorting by date added
+    const timeAddedAt = spacedTimes(videoIds.length, now)
     playlists.push({
       playlistName: playlist.title,
       // An empty description must not replace the one of a saved playlist with this name
       ...(typeof playlist.description === 'string' && playlist.description.trim() ? { description: playlist.description } : {}),
-      // Spaced add times keep the saved order when sorting by date added
-      videos: videoIds.map((videoId, index) => ({ videoId, title: videoId, lengthSeconds: 0, timeAdded: now - (videoIds.length - 1 - index) })),
+      videos: videoIds.map((videoId, index) => ({ videoId, title: videoId, lengthSeconds: 0, timeAdded: timeAddedAt(index) })),
     })
   }
-  return playlists
+  return importResult(playlists, skipped)
 }

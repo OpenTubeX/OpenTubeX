@@ -1,7 +1,7 @@
 import { mergeHistory, applyRemoteHistoryChanges, updateHistorySnapshot } from './sync-history-merge.js'
 import * as privacy from './sync-server-privacy-crypto.js'
 import { createUnifiedBackup, readUnifiedBackup } from './unifiedBackup.js'
-import { readNewPipeBackup } from './newpipe-import.js'
+import { readNewPipeBackup } from './import/newpipe.js'
 
 export async function executeBackgroundJob(operation, input) {
   switch (operation) {

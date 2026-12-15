@@ -23,8 +23,8 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
     const toasts = []
     const writes = []
     const run = vm.runInNewContext(importSource + '\nimportPlaylists', {
-      isInvidiousPlaylistsExport: () => false,
-      isLibreTubePlaylistsExport: () => false,
+      // Only playlist databases
+      detectImportFormat: () => null,
       isRecord,
       normalizeImportedPlaylistVideos,
       ...playlistPreferences,
@@ -84,8 +84,8 @@ test('playlist import applies each picked database file to the previous file\'s 
     text: async () => JSON.stringify({ _id: 'custom', playlistName: 'My playlist', videos: [{ videoId, title: videoId, lengthSeconds: 60, timeAdded: 1 }] }),
   })
   const run = vm.runInNewContext(importSource + '\nimportPlaylists', {
-    isInvidiousPlaylistsExport: () => false,
-    isLibreTubePlaylistsExport: () => false,
+    // Only playlist databases
+    detectImportFormat: () => null,
     isRecord,
     normalizeImportedPlaylistVideos,
     ...playlistPreferences,
@@ -119,8 +119,8 @@ test('playlist import reports a malformed database file and continues with the n
   const toasts = []
   const writes = []
   const run = vm.runInNewContext(importSource + '\nimportPlaylists', {
-    isInvidiousPlaylistsExport: () => false,
-    isLibreTubePlaylistsExport: () => false,
+    // Only playlist databases
+    detectImportFormat: () => null,
     isRecord,
     normalizeImportedPlaylistVideos,
     ...playlistPreferences,
@@ -151,8 +151,8 @@ test('playlist import stops without writing when the profile changes while thumb
   const writes = []
   let profileChanged = false
   const run = vm.runInNewContext(`${source.slice(source.indexOf('const PROFILE_CHANGED_MESSAGE'), source.indexOf('async function importNewPipeBackup()'))}\n${importSource}\nimportPlaylists`, {
-    isInvidiousPlaylistsExport: () => false,
-    isLibreTubePlaylistsExport: () => false,
+    // Only playlist databases
+    detectImportFormat: () => null,
     isRecord,
     normalizeImportedPlaylistVideos,
     ...playlistPreferences,

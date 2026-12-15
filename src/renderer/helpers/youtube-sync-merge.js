@@ -2,6 +2,8 @@
 // How YouTube sync compares the account with the saved data, without the
 // store or network requests.
 
+import { historyRecord } from './import/records.js'
+
 /**
  * @typedef {import('./api/youtube-account-parsers.js').YouTubePlaylistVideo} YouTubePlaylistVideo
  * @typedef {{ videoId: string, playlistItemId: string, youTubeSetVideoId?: string | null, [key: string]: unknown }} SavedPlaylistVideo
@@ -230,23 +232,20 @@ export function youTubeHistoryRecords(videos, now) {
   const seen = new Set()
   return videos.filter(video => !seen.has(video.videoId) && seen.add(video.videoId)).map((video, index) => {
     const timeWatched = now - index
-    return {
+    return historyRecord({
       videoId: video.videoId,
       title: video.title,
       timeWatched,
       author: video.author,
       authorId: video.authorId,
-      type: 'video',
       published: timeWatched,
-      description: '',
       lengthSeconds: video.lengthSeconds === '' ? null : video.lengthSeconds,
       watchProgress: 1,
-      isWatched: true,
       isLive: video.liveNow,
       // Only marks music, so an import fills it in for saved videos without
       // turning known music back into other videos.
       ...(video.isMusic ? { isMusic: true } : {})
-    }
+    })
   })
 }
 
