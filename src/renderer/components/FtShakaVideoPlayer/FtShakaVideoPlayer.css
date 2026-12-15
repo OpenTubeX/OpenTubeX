@@ -209,6 +209,12 @@
   opacity: 1;
 }
 
+/* Phones draw the badge without a blur, so dimming it would show the video
+   through it unblurred. */
+:root.appCapacitorTabs .paidPromotionOverlay {
+  opacity: 1;
+}
+
 /* Gamepads and TV remotes play, pause and seek from the focused video, but
    Shaka hides its container's focus. Fullscreen video only shows it with the
    controls, which it moves to and from, instead of framing the whole video. */

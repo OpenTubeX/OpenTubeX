@@ -675,9 +675,11 @@
   cursor: grabbing;
 }
 
-/* Phones redraw the blur whenever the page or video behind the toast moves,
-   and it barely shows through the toast's 92% opaque background. */
+/* Phones redraw the blur whenever the page or video behind the toast moves.
+   Without it, the page would show through the translucent background unblurred,
+   so the toast is opaque there instead. */
 :root.appCapacitorTabs :is(.toast-holder, .progress-toast-holder) .toast {
+  background-color: rgb(28 28 28);
   backdrop-filter: none;
 }
 

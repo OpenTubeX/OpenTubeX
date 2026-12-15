@@ -72,9 +72,15 @@ function openPaidPromotionHelp() {
   font-size: 14px;
 }
 
-/* Phones redraw the blur for every video frame behind the badge, and it
-   barely shows through its 92% opaque background. */
+/* Phones redraw the blur for every video frame behind the badge. Without it,
+   the video would show through the translucent background unblurred, so the
+   badge is opaque there instead. */
 :root.appCapacitorTabs .paidPromotionBadge {
+  background-color: rgb(32 32 32);
   backdrop-filter: none;
+}
+
+:root.appCapacitorTabs .paidPromotionBadge:is(:hover, :focus-visible) {
+  background-color: rgb(48 48 48);
 }
 </style>
