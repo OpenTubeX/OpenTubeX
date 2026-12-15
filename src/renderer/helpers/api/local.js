@@ -2667,13 +2667,14 @@ const WATCH_NEXT_LOOKUP_TIMEOUT_MS = 25_000
  * playback requests, and paid-promotion metadata.
  * @template T
  * @param {(response: any) => T} parse
- * @returns {(id: string) => Promise<T>}
+ * @returns {(id: string, language?: string) => Promise<T>} takes the YouTube `hl` code to request, instead of the content language
  */
 function createWatchNextLookup(parse) {
   const cache = new Map()
 
-  return (id) => {
-    const cachedRequest = cache.get(id)
+  return (id, language = undefined) => {
+    const key = language ? `${id}\n${language}` : id
+    const cachedRequest = cache.get(key)
     if (cachedRequest) {
       return cachedRequest
     }
@@ -2682,7 +2683,7 @@ function createWatchNextLookup(parse) {
       // A deadline for the whole lookup, as result lists share a small request queue
       const signal = AbortSignal.timeout(WATCH_NEXT_LOOKUP_TIMEOUT_MS)
       const fetchFunc = (input, init) => localApiFetch(input, { ...init, signal })
-      const innertube = await createInnertube({ fetchFunc })
+      const innertube = await createInnertube({ fetchFunc, language })
       const { data } = await loadWatchNext(
         id,
         () => innertube.actions.execute('/next', { videoId: id, racyCheckOk: true, contentCheckOk: true }),
@@ -2691,13 +2692,13 @@ function createWatchNextLookup(parse) {
       )
       return parseInRequestLanguage(innertube, () => parse(Parser.parseResponse(data)))
     })().catch((error) => {
-      if (cache.get(id) === request) {
-        cache.delete(id)
+      if (cache.get(key) === request) {
+        cache.delete(key)
       }
       throw error
     })
 
-    cache.set(id, request)
+    cache.set(key, request)
     if (cache.size > WATCH_NEXT_LOOKUP_CACHE_SIZE) {
       cache.delete(cache.keys().next().value)
     }
@@ -2712,6 +2713,19 @@ function createWatchNextLookup(parse) {
 export const getLocalVideoChannels = createWatchNextLookup(response => parseLocalVideoChannels({
   secondary_info: response.contents_memo?.getType(YTNodes.VideoSecondaryInfo)[0]
 }))
+
+/**
+ * Loads a video's description as text runs. Pass the video's own language to get the original
+ * runs with their link titles and icons: YouTube machine-translates descriptions for requests
+ * in other languages, currently only English ones, and these translations can drop links.
+ * @type {(id: string, language?: string) => Promise<import('youtubei.js').Misc.Text | undefined>}
+ */
+export const getLocalVideoDescription = createWatchNextLookup((response) => {
+  const description = response.contents_memo?.getType(YTNodes.VideoSecondaryInfo)[0]?.description
+  return description?.text?.trim()
+    ? description
+    : response.contents_memo?.getType(YTNodes.ExpandableVideoDescriptionBody)[0]?.attributed_description_body_text
+})
 
 /**
  * Loads YouTube's AI summary of a video, or an empty list if it has none.
