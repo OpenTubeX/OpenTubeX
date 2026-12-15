@@ -1838,6 +1838,13 @@ Screenshot Clipboard Success: Zapisano zrzut ekranu do schowka
 Screenshot Clipboard Error: Zapisanie kopii zrzutu do schowka nie powiodło się
 New Tab: Nowa karta
 Close Tab: Zamknij kartę
+App Menu:
+  About App: O {appName}
+  Services: Usługi
+  Hide App: Ukryj {appName}
+  Hide Others: Ukryj pozostałe
+  Show All: Pokaż wszystko
+  Quit App: Zamknij {appName}
 Close Confirmation:
   Title: Zamykanie OpenTubeX
   Message: Czy na pewno chcesz wyjść z OpenTubeX?
@@ -1997,6 +2004,14 @@ Color Picker:
   Invalid Color: Wprowadź prawidłowy kod szesnastkowy koloru
   Clipboard Unavailable: Schowek niedostępny
   Saturation and Brightness: Nasycenie i jasność
+Date Picker:
+  Choose Month: Wybierz miesiąc i rok
+  Previous Month: Poprzedni miesiąc
+  Next Month: Następny miesiąc
+  Previous Year: Poprzedni rok
+  Next Year: Następny rok
+  Today: Dzisiaj
+  Clear: Wyczyść
 Load Multiple Tabs Confirmation:
   Title: Załadować wiele kart?
   Message: Spowoduje to załadowanie {count} kart.

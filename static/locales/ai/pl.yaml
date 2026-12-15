@@ -2878,12 +2878,6 @@ YouTube Account:
   "{author} hearted your comment": "{author} daje serduszko Twojemu komentarzowi"
   Your comment got {count} likes: "Twój komentarz otrzymał {count} polubienie | Twój komentarz otrzymał {count} polubienia | Twój komentarz otrzymał {count} polubień"
 App Menu:
-  About App: O programie {appName}
-  Services: Usługi
-  Hide App: Ukryj {appName}
-  Hide Others: Ukryj pozostałe
-  Show All: Pokaż wszystkie
-  Quit App: Zakończ {appName}
   Reopen Closed Window: Otwórz ponownie zamknięte okno
   Paste and Match Style: Wklej i dopasuj styl
   View: Widok
@@ -3086,14 +3080,6 @@ Emote Picker:
   Frequently Used: "Często używane"
 Hashtag:
   Load Error: Nie udało się wczytać filmów z tym hashtagiem.
-Date Picker:
-  Choose Month: Wybierz miesiąc i rok
-  Previous Month: Poprzedni miesiąc
-  Next Month: Następny miesiąc
-  Previous Year: Poprzedni rok
-  Next Year: Następny rok
-  Today: Dzisiaj
-  Clear: Wyczyść
 Restart Confirmation:
   Title: 'Uruchomić ponownie OpenTubeX?'
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'
