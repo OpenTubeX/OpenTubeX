@@ -365,9 +365,13 @@ test('a BotGuard request that never answers fails as a request timeout before th
   const script = await buildBotGuardCall(t)
   const timers = []
   let signal
+  // Earlier steps of the run took 20 seconds by the time the request starts
+  const elapsed = 20_000
+  let now = 0
   const generate = vm.runInNewContext(script.replace(/\(FT_PARAMS\)$/, ''), {
     AbortController,
     URL,
+    Date: { now: () => { const time = now; now = elapsed; return time } },
     // Like a connection that the network has not brought up yet
     fetch: (_url, init) => { signal = init.signal; return new Promise(() => {}) },
     setTimeout: (callback, delay) => timers.push({ callback, delay }),
@@ -380,7 +384,7 @@ test('a BotGuard request that never answers fails as a request timeout before th
 
   assert.equal(timers.length, 1)
   // The hosts end the whole run after 30 seconds as a stuck BotGuard program
-  assert.ok(timers[0].delay < 30_000)
+  assert.ok(elapsed + timers[0].delay < 30_000)
   timers[0].callback()
   await assert.rejects(run, { message: 'BotGuard request to www.google.com timed out' })
   assert.equal(signal.aborted, true)

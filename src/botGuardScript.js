@@ -10,25 +10,29 @@ import { WebPoMinter } from 'bgutils-js/webpo'
 // seconds and take that for a stuck BotGuard program, which retrying cannot
 // fix, so each request fails well before, as a timeout that waits for the network.
 const REQUEST_TIMEOUT_MS = 10_000
+// Slow earlier steps must not push a later request past the hosts' deadline
+const RUN_REQUEST_BUDGET_MS = 25_000
 
 /**
- * Sends a request and reads its response before {@linkcode REQUEST_TIMEOUT_MS}.
+ * Sends a request and reads its response within {@linkcode REQUEST_TIMEOUT_MS},
+ * and before `deadline`.
  * iOS replaces `fetch` with one that ignores the abort signal, so the timeout
  * rejects on its own.
  * @template T
+ * @param {number} deadline
  * @param {string} url
  * @param {RequestInit} init
  * @param {(response: Response) => Promise<T>} read
  * @returns {Promise<T>}
  */
-async function request(url, init, read) {
+async function request(deadline, url, init, read) {
   const controller = new AbortController()
   let timer
   const timeout = new Promise((_resolve, reject) => {
     timer = setTimeout(() => {
       controller.abort()
       reject(new Error(`BotGuard request to ${new URL(url).host} timed out`))
-    }, REQUEST_TIMEOUT_MS)
+    }, Math.max(0, Math.min(REQUEST_TIMEOUT_MS, deadline - Date.now())))
   })
   try {
     return await Promise.race([fetch(url, { ...init, signal: controller.signal }).then(read), timeout])
@@ -45,6 +49,7 @@ async function request(url, init, read) {
  * @param {object} ytConfig
  */
 export default async function (videoId, context, initialAttestationData, ytConfig) {
+  const requestDeadline = Date.now() + RUN_REQUEST_BUDGET_MS
   const requestKey = 'O43z0dpjhgX20SCx4KAo'
 
   let challengeData = initialAttestationData.R
@@ -57,6 +62,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
 
   if (!interpreterUrl) {
     challengeData = await request(
+      requestDeadline,
       'https://www.youtube.com/youtubei/v1/att/get?prettyPrint=false&alt=json',
       {
         method: 'POST',
@@ -94,7 +100,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
     interpreterUrl = `https:${interpreterUrl}`
   }
 
-  const interpreterJavascript = await request(interpreterUrl, {}, response => response.text())
+  const interpreterJavascript = await request(requestDeadline, interpreterUrl, {}, response => response.text())
 
   if (interpreterJavascript) {
     window.yt = { config_: ytConfig } // BotGuard reads the EVENT_ID field
@@ -113,7 +119,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
   const webPoSignalOutput = []
   const botGuardResponse = await botGuard.snapshot({ webPoSignalOutput }, 10_000)
 
-  const response = await request(buildURL('GenerateIT', true), {
+  const response = await request(requestDeadline, buildURL('GenerateIT', true), {
     method: 'POST',
     credentials: 'omit',
     headers: {
