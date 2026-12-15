@@ -45,13 +45,16 @@ extension AppTests {
 
     func testAPIReadTimeoutAllowsContinuouslyArrivingData() async throws {
         try await openApplication()
+        // The bytes take at least 11 × 0.25 s, longer than the read timeout, but
+        // each gap stays far below it: on a busy simulator the fixture's own
+        // dispatches can run late by a few hundred milliseconds.
         let listener = try await loopbackServer { _, connection in
             let header = "HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\n"
             func send(_ count: Int) {
                 guard count < 12 else { connection.cancel(); return }
                 connection.send(content: Data("x".utf8), completion: .contentProcessed { error in
                     if error != nil { connection.cancel(); return }
-                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) { send(count + 1) }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.25) { send(count + 1) }
                 })
             }
             connection.send(content: Data(header.utf8), completion: .contentProcessed { _ in send(0) })
@@ -59,7 +62,7 @@ extension AppTests {
         defer { listener.cancel() }
         let result = try await webView.callPageScript("""
             return await Capacitor.Plugins.IOSHttp.request({requestId: crypto.randomUUID(), url,
-                method: 'GET', responseType: 'text', connectTimeout: 500, readTimeout: 500});
+                method: 'GET', responseType: 'text', connectTimeout: 2000, readTimeout: 2000});
             """, arguments: ["url": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/trickle"]) as? [String: Any]
         XCTAssertEqual(result?["status"] as? Int, 200)
         XCTAssertEqual(result?["data"] as? String, String(repeating: "x", count: 12))
