@@ -58,10 +58,14 @@ async function prepareArchive() {
         open('settings').findAsync({ _id: { $ne: 'bounds' } }), open('profiles').findAsync({}),
       ])
       const isFreshInstallation = savedSettings.length === 0 && savedProfiles.length === 0
+      const defaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
+      const saved = migrateLegacySettings(Object.fromEntries(savedSettings.map(setting => [setting._id, setting.value])))
+      // Like the app's settings, without other saved values such as the tutorial's state,
+      // which a restore would report as unknown settings
       const resolvedSettings = {
-        ...createDefaultSettings({ supportsLocalApi: true, isElectron: true }),
+        ...defaults,
         landingPage: resolveDefaultLandingPage(isFreshInstallation),
-        ...migrateLegacySettings(Object.fromEntries(savedSettings.map(setting => [setting._id, setting.value]))),
+        ...Object.fromEntries(Object.entries(saved).filter(([key]) => Object.hasOwn(defaults, key))),
       }
       // The own settings of each profile, which the app checks when it restores them
       const profileIds = new Set(savedProfiles.map(profile => profile._id))
