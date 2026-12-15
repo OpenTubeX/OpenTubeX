@@ -198,7 +198,7 @@ import { AUTO_SCROLL_EDGE, createEdgeAutoScroll, edgeScrollSpeed } from '../../h
 import TabTooltip from './TabTooltip.vue'
 import TabTooltipOverlay from './TabTooltipOverlay.vue'
 import { provideTabTooltip } from './useTabTooltip'
-import { useTabStripTransition } from './tabStripTransition'
+import { getLayoutRect, useTabStripTransition } from './tabStripTransition'
 import {
   buildCurrentShiftedTabIds,
   buildDragUnits,
@@ -712,22 +712,31 @@ function handleTabContainerPointerDown(event) {
 
   // Layout start = position within the scrollable content (so it stays
   // consistent regardless of the current scroll offset).
+  /** @param {number} start @param {number} size */
+  const toStripStart = (start, size) => direction === 1 ? start : -(start + size)
+  const layoutRects = []
   const measuredRects = tabEls.map(el => {
-    const rect = el.getBoundingClientRect()
+    // The items of an interrupted drop may still be sliding toward its order,
+    // which the DOM doesn't have yet, so measure where they slide to.
+    const rect = getLayoutRect(el)
     const size = vertical.value ? rect.height : rect.width
     const start = (vertical.value ? rect.top - containerRect.top : rect.left - containerRect.left) + containerScroll
+    const target = el.style.transform ? new DOMMatrixReadOnly(el.style.transform) : null
+    const offset = target ? (vertical.value ? target.m42 : target.m41) : 0
+    layoutRects.push({ start: toStripStart(start, size), size })
     return {
       id: el.dataset.reorderId,
-      start: direction === 1 ? start : -(start + size),
+      start: toStripStart(start + offset, size),
       size
     }
   })
   const measuredRectById = new Map(measuredRects.map(rect => [rect.id, rect]))
   if (!stripItemList.every(item => measuredRectById.has(item.id))) return
-  // Compute the gap between adjacent tabs (matches the .tabsContent gap)
+  // Compute the gap between adjacent tabs (matches the .tabsContent gap) from
+  // their layout, as an interrupted drop moves them out of the DOM order.
   let gap = 0
-  if (measuredRects.length > 1) {
-    gap = measuredRects[1].start - (measuredRects[0].start + measuredRects[0].size)
+  if (layoutRects.length > 1) {
+    gap = layoutRects[1].start - (layoutRects[0].start + layoutRects[0].size)
   }
   const rects = tabsList.map(unit => {
     const [start, end] = getRectSpan(measuredRectById.get(unit.itemIds[0]), measuredRectById.get(unit.itemIds.at(-1)))

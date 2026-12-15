@@ -27,10 +27,11 @@ const CONTENT_FADE_IN = [0.3, 0.9]
 const CONTENT_FADE_OUT = [0, 0.47]
 
 /**
- * The box an element lays out to, without its `translate` and scale.
+ * The box an element lays out to, without its `translate`, transform and
+ * scale, also while they animate.
  * @param {HTMLElement} element
  */
-function getLayoutRect(element) {
+export function getLayoutRect(element) {
   const rect = element.getBoundingClientRect()
   const style = getComputedStyle(element)
   const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform)
