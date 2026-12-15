@@ -20,13 +20,12 @@ test('enabling family friendly results drops searches cached under the other set
 })
 
 test('enabling family friendly results searches again instead of keeping unrestricted results', () => {
-  for (const apiUsed of ['local', 'invidious', 'yt-dlp']) {
+  for (const apiUsed of ['local', 'invidious', 'yt-dlp', 'youtube-account']) {
     const searches = []
     let callback
     vm.runInNewContext(watcher, {
       watch: (_source, cb) => { callback = cb },
       showFamilyFriendlyOnly: { value: false },
-      isRetryingWithCookies: { value: false },
       apiUsed: { value: apiUsed },
       processedQuery: { value: 'query' },
       getRouteSearchSettings: () => ({}),

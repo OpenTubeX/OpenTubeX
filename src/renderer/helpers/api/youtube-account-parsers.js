@@ -1,9 +1,11 @@
+import { YTNodes } from 'youtubei.js'
+
 import { calculatePublishedDate } from '../feed-metadata.js'
 import { isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber } from '../youtube-text.js'
 import { createLocalFeedParsers } from './local-feed-parsers.js'
 
 // Signed-in requests use the YouTube TV client, the only one that accepts
-// tokens from the TV sign-in. Its responses use TV renderers, which
+// tokens from the TV sign-in. Its responses mostly use TV renderers, which
 // youtubei.js does not parse.
 
 const { parseLocalSubscriberCount } = createLocalFeedParsers(() => false)
@@ -714,4 +716,54 @@ export function parseWatchHistoryUrl(data) {
   if (data?.playabilityStatus?.status !== 'OK') return null
   const url = data.playbackTracking?.videostatsPlaybackUrl?.baseUrl
   return typeof url === 'string' && url.startsWith('https://') ? url : null
+}
+
+/**
+ * A page of search results. The TV app lists them in the first shelf, and
+ * after it shelves of longer videos, songs, Shorts and playlists that the
+ * results already cover, so only the first shelf is read. Signed in, the
+ * results show the channel, views and date in one row, which does not tell
+ * the channel apart, and their channel names do not link to the channel. The
+ * menu of a video names its channel and links to it with Go to channel.
+ * @param {any} data TV `search` response, or one of its continuations
+ * @param {(lockup: YTNodes.LockupView) => any} parseLockup parses a result in the local API's shape
+ * @returns {{ results: any[], continuation: string | null }}
+ */
+export function parseSearchPage(data, parseLockup) {
+  const sectionList = data?.continuationContents?.sectionListContinuation ?? data?.contents?.sectionListRenderer
+  const list = (sectionList?.contents ?? [])
+    .map(section => section?.shelfRenderer?.content?.horizontalListRenderer)
+    .find(Boolean)
+
+  const results = (list?.items ?? []).flatMap(item => {
+    const lockup = item?.lockupViewModel
+    if (!lockup) return []
+    const result = parseLockup(new YTNodes.LockupView(lockup))
+    if (!result) return []
+
+    if (result.type === 'video') {
+      const menu = lockup.rendererContext?.commandContext?.onLongPress?.innertubeCommand?.showMenuCommand
+      const authorId = (menu?.menu?.menuRenderer?.items ?? [])
+        .map(entry => entry?.menuNavigationItemRenderer?.navigationEndpoint?.browseEndpoint?.browseId)
+        .find(id => typeof id === 'string' && id.startsWith('UC'))
+      const author = readText(menu?.subtitle).trim()
+      if (!result.authorId && authorId) result.authorId = authorId
+      if (!result.author && author) result.author = author
+    } else if (result.type === 'playlist' && !result.channelId) {
+      // The playlist's channel is the first part, linked to the channel
+      const part = lockup.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows?.[0]
+        ?.metadataParts?.[0]?.text
+      const channelId = part?.commandRuns?.[0]?.onTap?.innertubeCommand?.browseEndpoint?.browseId
+      if (typeof channelId === 'string' && channelId.startsWith('UC') && typeof part.content === 'string') {
+        result.channelId = channelId
+        result.channelName = part.content
+      }
+    }
+    return [result]
+  })
+  const continuation = [...(list?.continuations ?? []), ...(sectionList?.continuations ?? [])]
+    .map(entry => entry?.nextContinuationData?.continuation)
+    .find(token => typeof token === 'string') ?? null
+
+  return { results, continuation }
 }

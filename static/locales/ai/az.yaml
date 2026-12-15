@@ -3403,6 +3403,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube bu axtarış sorğusuna yaş məhdudiyyəti qoymuş ola bilər."
   Cookie Search Failed: "Konfiqurasiya edilmiş kukilərlə axtarış alınmadı."
+  Account Search Failed: "YouTube hesabınızla axtarış alınmadı."
   Showing results for: "{query} üçün nəticələr göstərilir"
   Search instead for: "Bunun əvəzinə {query} axtarın"
   Including results for: "{query} üçün nəticələr daxil edilir"

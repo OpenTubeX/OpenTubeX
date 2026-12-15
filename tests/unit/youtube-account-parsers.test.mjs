@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import {
@@ -16,6 +17,7 @@ import {
   parsePlaylistLibrary,
   parsePlaylistPage,
   parsePollResults,
+  parseSearchPage,
   parseSubscribedChannels,
   parseVideoRating,
   parseWatchHistoryPage,
@@ -24,6 +26,7 @@ import {
   postRatingParams,
   updateCommentParams
 } from '../../src/renderer/helpers/api/youtube-account-parsers.js'
+import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { applyYouTubeUserAgent, YOUTUBE_USER_AGENTS } from '../../src/youTubeUserAgent.js'
 
 const decodeParams = params => [...Buffer.from(decodeURIComponent(params), 'base64')]
@@ -692,4 +695,38 @@ test('only YouTube requests get the TV user agent, and the marker never leaves t
       'User-Agent': 'Electron'
     })
   }
+})
+
+test('search results come from the results shelf, with the channels of videos and playlists', async () => {
+  const data = JSON.parse(await readFile(new URL('../../e2e/fixtures/innertube/youtube-account/search.json', import.meta.url), 'utf8'))
+  const { parseLockupView } = createLocalFeedParsers(() => false)
+  const { results, continuation } = parseSearchPage(data, parseLockupView)
+
+  // The filter chips, the ad, the mix without a playlist page and the Shorts shelf after the results are left out.
+  assert.deepEqual(results.map(result => result.type), ['video', 'channel', 'playlist'])
+  const [video, channel, playlist] = results
+  // Signed in, the channel shares one row with the views and date, and only the menu names it.
+  assert.equal(video.videoId, 'sampleVid01')
+  assert.equal(video.author, 'Sample Creator')
+  assert.equal(video.authorId, 'UCsampleCreator00000000a')
+  assert.equal(video.viewCount, 1200)
+  assert.notEqual(video.published, undefined)
+  assert.equal(video.lengthSeconds, 754)
+  assert.equal(video.isMusic, true)
+  assert.equal(channel.id, 'UCsampleChannel0000000ab')
+  assert.equal(channel.name, 'Sample Channel')
+  assert.equal(channel.handle, '@samplechannel')
+  assert.equal(channel.subscribers, 15800000)
+  assert.equal(channel.thumbnail, 'https://yt3.ggpht.com/sample-avatar=s176')
+  assert.equal(playlist.playlistId, 'PLsamplePlaylist')
+  assert.equal(playlist.channelName, 'Sample Curator')
+  assert.equal(playlist.channelId, 'UCsampleCurator00000000b')
+  assert.equal(playlist.videoCount, 12)
+  assert.equal(continuation, 'sample-continuation')
+
+  // Continuations put the next results in the same kind of shelf.
+  const next = parseSearchPage({ continuationContents: { sectionListContinuation: data.contents.sectionListRenderer } }, parseLockupView)
+  assert.deepEqual(next.results.map(result => result.type), ['video', 'channel', 'playlist'])
+  assert.equal(next.continuation, 'sample-continuation')
+  assert.deepEqual(parseSearchPage({}, parseLockupView), { results: [], continuation: null })
 })

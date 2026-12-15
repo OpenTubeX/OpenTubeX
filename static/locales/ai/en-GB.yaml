@@ -3258,6 +3258,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube may have age-restricted this search query."
   Cookie Search Failed: "Search failed with the configured cookies."
+  Account Search Failed: "Search failed with your YouTube account."
   Showing results for: "Showing results for {query}"
   Search instead for: "Search instead for {query}"
   Including results for: "Including results for {query}"

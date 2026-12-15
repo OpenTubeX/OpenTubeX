@@ -3417,6 +3417,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube có thể đã áp dụng giới hạn độ tuổi cho truy vấn tìm kiếm này."
   Cookie Search Failed: "Tìm kiếm bằng cookie đã cấu hình thất bại."
+  Account Search Failed: "Tìm kiếm bằng tài khoản YouTube của bạn thất bại."
   Showing results for: "Đang hiển thị kết quả cho {query}"
   Search instead for: "Thay vào đó, tìm kiếm {query}"
   Including results for: "Bao gồm kết quả cho {query}"

@@ -4,7 +4,7 @@ import store from '../../store/index'
 import i18n from '../../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from '../utils'
 import { getSettingsNotificationTarget, recordNotification, removeOverNotifications } from '../notificationHistory'
-import { getLocalContentLanguage, getLocalSignatureTimestamp, localApiFetch } from './local'
+import { getLocalContentLanguage, getLocalSignatureTimestamp, localApiFetch, parseLockupView } from './local'
 import { parseInRequestLanguage } from '../youtube-text'
 import { YOUTUBE_USER_AGENT_HEADER, YOUTUBE_USER_AGENTS } from '../../../youTubeUserAgent.js'
 import { getSelectedYouTubeProfile, isSignedInToYouTube } from '../youtube-account-state.js'
@@ -20,6 +20,7 @@ import {
   parseOwnedPlaylistIds,
   parsePlaylistLibrary,
   parsePlaylistPage,
+  parseSearchPage,
   parseSubscribedChannels,
   parseVideoRating,
   parseWatchHistoryPage,
@@ -689,6 +690,21 @@ export async function editYouTubePlaylist(playlistId, actions, account) {
 export async function getYouTubeAccountRecommendations(continuation = null) {
   return await withAccount(async innertube => {
     return await browse(innertube, continuation ? { continuation } : { browseId: 'default' }, parseHomeFeed)
+  })
+}
+
+/**
+ * Searches as the account, which finds what YouTube only shows signed-in
+ * users, such as age-restricted results.
+ * @param {string} query
+ * @param {string} params YouTube's encoded search filters
+ * @param {string | null} [continuation] from the previous page
+ * @returns {Promise<{ results: any[], continuation: string | null }>}
+ */
+export async function searchWithYouTubeAccount(query, params, continuation = null) {
+  return await withAccount(async innertube => {
+    const { data } = await innertube.actions.execute('/search', continuation ? { continuation } : { query, ...(params ? { params } : {}) })
+    return parseInRequestLanguage(innertube, () => parseSearchPage(data, parseLockupView))
   })
 }
 

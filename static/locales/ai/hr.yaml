@@ -3434,6 +3434,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube je možda postavio dobno ograničenje za ovaj upit za pretraživanje."
   Cookie Search Failed: "Pretraživanje s konfiguriranim kolačićima nije uspjelo."
+  Account Search Failed: "Pretraživanje s vašim YouTube računom nije uspjelo."
   Showing results for: "Prikazuju se rezultati za {query}"
   Search instead for: "Umjesto toga traži {query}"
   Including results for: "Uključujući rezultate za {query}"

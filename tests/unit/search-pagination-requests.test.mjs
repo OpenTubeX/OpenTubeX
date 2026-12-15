@@ -28,7 +28,7 @@ function deferred () {
   return { promise, resolve, reject }
 }
 
-function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
+function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
   const previous = deferred()
   const current = deferred()
   const requests = []
@@ -63,8 +63,8 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     searchCorrection: { value: null },
     spellCorrection: { value: true },
     searchParams: { value: '' },
-    cookieSearchFailed: { value: false },
-    isRetryingWithCookies: { value: false }
+    failedRetry: { value: null },
+    retryingWith: { value: null }
   }
   const continuation = (...args) => {
     requests.push(args)
@@ -72,10 +72,10 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     assert.ok(requests.length <= 2, 'a superseded request must not trigger a fallback')
     return requests.length === 1 ? previous.promise : current.promise
   }
-  const { checkSearchCache, nextPage, retrySearchWithCookies, loadMoreIfFewVisible } = vm.runInNewContext(`
+  const { checkSearchCache, nextPage, retryAuthenticatedSearch, loadMoreIfFewVisible } = vm.runInNewContext(`
     let searchRequestId = 0
     ${handlers}
-    ;({ checkSearchCache, nextPage, retrySearchWithCookies, loadMoreIfFewVisible })
+    ;({ checkSearchCache, nextPage, retryAuthenticatedSearch, loadMoreIfFewVisible })
   `, {
     ...state,
     processedQuery: { get value () { return state.query.value.trim() } },
@@ -101,7 +101,9 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     getLocalMissingVideoMetadata: missingMetadata,
     applyVideoMetadata,
     ytDlp: { ytDlpSearch },
-    cookiesConfigured: { value: true },
+    searchWithYouTubeAccount: accountSearch,
+    isRetryingAuthenticated: { get value () { return state.retryingWith.value !== null } },
+    authenticatedRetries: { value: [{ method: 'account' }, { method: 'cookies' }] },
     getLocalSearchResults: async (query, _settings, _safetyMode, _signal, spellCorrection) => {
       localSearches.push({ query, spellCorrection })
       if (searchError) throw searchError
@@ -130,7 +132,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
   const result = id => backend === 'local'
     ? { results: [{ id }], continuationData: `${id} continuation` }
     : { results: [{ id }], validResultsCount: 1, rawResultsCount: 1 }
-  return { state, history, previous, current, requests, errors, notices, updatedChannels, localSearches, select, nextPage, retrySearchWithCookies, loadMoreIfFewVisible, result }
+  return { state, history, previous, current, requests, errors, notices, updatedChannels, localSearches, select, nextPage, retryAuthenticatedSearch, loadMoreIfFewVisible, result }
 }
 
 for (const backend of ['local', 'invidious']) {
@@ -281,7 +283,7 @@ test('fills metadata that cookie search results omit without caching them', asyn
   const historyLength = search.history.length
   const cached = search.history.at(-1)
   const { data: cachedData, apiUsed: cachedApi } = cached
-  await search.retrySearchWithCookies()
+  await search.retryAuthenticatedSearch('cookies')
   assert.equal(search.state.apiUsed.value, 'yt-dlp')
 
   metadata.resolve(new Map([['restricted', { viewCount: 42, authorId: 'UC' + 'x'.repeat(22), author: 'Creator' }]]))
@@ -293,6 +295,56 @@ test('fills metadata that cookie search results omit without caching them', asyn
   assert.equal(search.history.at(-1), cached)
   assert.equal(cached.data, cachedData)
   assert.equal(cached.apiUsed, cachedApi)
+})
+
+test('searches with the YouTube account, continues its pages and keeps its results out of the cache', async () => {
+  const requests = []
+  const pages = {
+    '': { results: [{ type: 'video', videoId: 'first' }], continuation: 'second page' },
+    'second page': { results: [{ type: 'video', videoId: 'second' }], continuation: null }
+  }
+  const search = createSearch('local', {
+    accountSearch: async (query, params, continuation) => {
+      requests.push([query, params, continuation])
+      if (continuation === 'failing page') throw new Error('Account search failed')
+      return pages[continuation ?? '']
+    }
+  })
+  search.state.query.value = 'restricted search'
+  search.select('restricted search')
+  await new Promise(setImmediate)
+  const historyLength = search.history.length
+
+  await search.retryAuthenticatedSearch('account')
+  assert.deepEqual(requests, [['restricted search', 'encoded filters', null]], 'the search keeps its filters')
+  assert.equal(search.state.apiUsed.value, 'youtube-account')
+  assert.equal(search.state.hasMoreResults.value, true)
+
+  await search.nextPage()
+  assert.deepEqual(requests.at(-1), ['restricted search', 'encoded filters', 'second page'])
+  assert.deepEqual(search.state.shownResults.value.map(result => result.videoId), ['first', 'second'])
+  assert.equal(search.state.hasMoreResults.value, false)
+  assert.equal(search.history.length, historyLength, 'account results stay out of the shared cache')
+
+  // A failed page keeps the results, and retrying continues where it failed.
+  search.state.nextPageRef.value = 'failing page'
+  search.state.hasMoreResults.value = true
+  await search.nextPage()
+  assert.equal(search.state.failedRetry.value, 'account')
+  assert.equal(search.state.hasMoreResults.value, false)
+  assert.deepEqual(search.state.shownResults.value.map(result => result.videoId), ['first', 'second'])
+  await search.retryAuthenticatedSearch('account')
+  assert.deepEqual(requests.at(-1), ['restricted search', 'encoded filters', 'failing page'])
+  assert.equal(search.state.retryingWith.value, null)
+})
+
+test('treats an empty first page from the YouTube account as a failure', async () => {
+  const search = createSearch('local', { accountSearch: async () => ({ results: [], continuation: null }) })
+  search.select('restricted search')
+  await new Promise(setImmediate)
+  await search.retryAuthenticatedSearch('account')
+  assert.equal(search.state.failedRetry.value, 'account')
+  assert.equal(search.state.apiUsed.value, 'local')
 })
 
 test('loads further pages when the minimum views hide most results, up to a limit', async () => {

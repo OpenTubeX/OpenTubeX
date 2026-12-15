@@ -3399,6 +3399,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube kan ha åldersbegränsat den här sökfrågan."
   Cookie Search Failed: "Sökning med de konfigurerade kakorna misslyckades."
+  Account Search Failed: "Sökning med ditt YouTube-konto misslyckades."
   Showing results for: "Visar resultat för {query}"
   Search instead for: "Sök i stället efter {query}"
   Including results for: "Inklusive resultat för {query}"

@@ -1008,6 +1008,34 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           isShow,
         }
       }
+      // The TV search's channels: a row with the handle and a row with the subscribers
+      case 'CHANNEL': {
+        if (!lockupView.content_id) return null
+
+        const parts = (lockupView.metadata?.metadata?.metadata_rows ?? [])
+          .flatMap(row => row.metadata_parts ?? [])
+          .map(part => part.text?.text?.trim())
+          .filter(Boolean)
+        const handle = parts.find(text => text.startsWith('@')) ?? null
+        const subscribers = parts.filter(text => !text.startsWith('@'))
+          .map(text => parseLocalSubscriberCount(text))
+          .find(count => !isNaN(count)) ?? null
+        const thumbnail = lockupView.content_image?.image
+          ?.reduce((best, image) => image.width > best.width ? image : best)?.url
+
+        return {
+          type: 'channel',
+          dataSource: 'local',
+          thumbnail: thumbnail?.replace(/^\/\//, 'https://') ?? '',
+          name: lockupView.metadata?.title?.text?.trim() ?? '',
+          id: lockupView.content_id,
+          subscribers,
+          videos: null,
+          handle,
+          descriptionShort: ''
+        }
+      }
+      case 'MUSIC':
       case 'SHORT':
       case 'STATION':
       case 'VIDEO': {
@@ -1188,7 +1216,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           isStation,
           isShort: lockupView.content_type === 'SHORT',
           isMembersOnly: Boolean(isMemberOnly),
-          isMusic: thumbnailBottomOverlayView?.badges.some(badge => badge.icon_name === 'MUSIC') ?? false
+          // The TV search marks music with the lockup's type instead of a badge
+          isMusic: lockupView.content_type === 'MUSIC' ||
+            (thumbnailBottomOverlayView?.badges.some(badge => badge.icon_name === 'MUSIC') ?? false)
         }
       }
       default:

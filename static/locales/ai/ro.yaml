@@ -3404,6 +3404,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "Este posibil ca YouTube să fi aplicat o restricție de vârstă pentru această căutare."
   Cookie Search Failed: "Căutarea cu modulele cookie configurate a eșuat."
+  Account Search Failed: "Căutarea folosind contul tău YouTube a eșuat."
   Showing results for: "Se afișează rezultate pentru {query}"
   Search instead for: "Caută în schimb {query}"
   Including results for: "Include rezultate pentru {query}"

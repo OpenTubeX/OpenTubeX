@@ -3408,6 +3408,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube on saattanut asettaa tälle hakukyselylle ikärajoituksen."
   Cookie Search Failed: "Haku määritetyillä evästeillä epäonnistui."
+  Account Search Failed: "Haku YouTube-tililläsi epäonnistui."
   Showing results for: "Näytetään tulokset haulle {query}"
   Search instead for: "Hae sen sijaan {query}"
   Including results for: "Sisältää tuloksia haulle {query}"
