@@ -410,8 +410,8 @@ jobs:
           --arg branch_id "$branch_id" \
           --arg expected_head_oid "$base_sha" \
           --arg headline "chore(update): org.opentubex.OpenTubeX ${VERSION} (upstream release)" \
-          --arg manifest_contents "$(base64 --wrap=0 submission/manifest.yml)" \
-          --arg metainfo_contents "$(base64 --wrap=0 submission/metainfo.xml)" \
+          --rawfile manifest submission/manifest.yml \
+          --rawfile metainfo submission/metainfo.xml \
           '{
             query: $query,
             variables: {
@@ -422,11 +422,11 @@ jobs:
                   additions: [
                     {
                       path: "registry/org.opentubex.OpenTubeX/org.opentubex.OpenTubeX.yml",
-                      contents: $manifest_contents
+                      contents: ($manifest | @base64)
                     },
                     {
                       path: "registry/org.opentubex.OpenTubeX/org.opentubex.OpenTubeX.metainfo.xml",
-                      contents: $metainfo_contents
+                      contents: ($metainfo | @base64)
                     }
                   ]
                 },

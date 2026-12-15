@@ -220,14 +220,14 @@ jobs:
           --arg expected_head_oid "$upstream_sha" \
           --arg headline "chore(opentubex): update to ${VERSION}" \
           --arg path "$COMPOSE_PATH" \
-          --arg contents "$(base64 --wrap=0 "${RUNNER_TEMP}/docker-compose.yml")" \
+          --rawfile compose "${RUNNER_TEMP}/docker-compose.yml" \
           '{
             query: $query,
             variables: {
               input: {
                 branch: { repositoryNameWithOwner: "OpenTubeX/CasaOS-AppStore", branchName: $branch },
                 expectedHeadOid: $expected_head_oid,
-                fileChanges: { additions: [{ path: $path, contents: $contents }] },
+                fileChanges: { additions: [{ path: $path, contents: ($compose | @base64) }] },
                 message: { headline: $headline }
               }
             }
