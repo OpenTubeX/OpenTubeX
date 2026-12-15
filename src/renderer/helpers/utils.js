@@ -1394,10 +1394,12 @@ const OEMBED_CACHE_LIMIT = 500
 const oembedCache = new Map()
 /** @type {Map<string, Promise<{ title: string, author: string | null, fetchedAt: number } | null>>} */
 const oembedRequests = new Map()
-// Videos that can't be embedded, private and missing ones answer the same way
-// every time, so they are asked once per session, up to the same limit.
-/** @type {Set<string>} */
-const oembedUnavailable = new Set()
+// Videos that can't be embedded and missing ones answer the same way every
+// time, so they are asked once per session, up to the same limit. YouTube also
+// answers 403 while it blocks the network, so those are asked again later.
+const OEMBED_FORBIDDEN_RETRY_MS = 10 * 60 * 1000
+/** @type {Map<string, number>} when each video can be looked up again */
+const oembedUnavailableUntil = new Map()
 
 /**
  * @param {string} videoId
@@ -1441,8 +1443,12 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
     return cachedInfo
   }
 
-  if (oembedUnavailable.has(videoId)) {
-    return null
+  const unavailableUntil = oembedUnavailableUntil.get(videoId)
+  if (unavailableUntil !== undefined) {
+    if (Date.now() < unavailableUntil) {
+      return null
+    }
+    oembedUnavailableUntil.delete(videoId)
   }
 
   if (oembedRequests.has(videoId)) {
@@ -1454,13 +1460,16 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
     // counts from when it started.
     const fetchedAt = Date.now()
     try {
-      const response = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`)
-      // 401, 403 and 404, as fetchOriginalTitle in the main process knows too
+      const response = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`, {
+        // Without cookies, YouTube cannot link the lookups to the user.
+        credentials: 'omit'
+      })
+      // 400, 401 and 404, as fetchOriginalTitle in the main process knows too
       if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429) {
-        if (oembedUnavailable.size >= OEMBED_CACHE_LIMIT) {
-          oembedUnavailable.delete(oembedUnavailable.values().next().value)
+        if (oembedUnavailableUntil.size >= OEMBED_CACHE_LIMIT) {
+          oembedUnavailableUntil.delete(oembedUnavailableUntil.keys().next().value)
         }
-        oembedUnavailable.add(videoId)
+        oembedUnavailableUntil.set(videoId, response.status === 403 ? fetchedAt + OEMBED_FORBIDDEN_RETRY_MS : Infinity)
         return null
       }
       if (!response.ok) {
