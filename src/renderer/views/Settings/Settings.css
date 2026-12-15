@@ -355,13 +355,18 @@
   }
 }
 
-/* On phones, two labels beside their icons can wrap as well, like Channel settings. */
+/* On phones, two labels beside their icons can wrap as well, like Channel settings.
+   Four tabs leave little room, so the labels get smaller to fit words such as
+   Notifications, and longer words, as in German, break at hyphenation points. */
 @container (max-inline-size: 440px) {
   .settingsContentHeader .settingsSectionTab[role='tab'] {
     flex-direction: column;
     gap: 4px;
     justify-content: flex-start;
-    padding-inline: 8px;
+    padding-inline: 4px;
+    font-size: 0.8125em;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 }
 
