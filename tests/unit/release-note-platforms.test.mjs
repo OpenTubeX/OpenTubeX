@@ -36,6 +36,13 @@ test('filtering removes items for other platforms with their images and empty he
   assert.equal(filterReleaseNotesForPlatforms(notes, null), notes)
 })
 
+test('Apple TV keeps only the notes that name it', () => {
+  const appleTvNotes = '- Works everywhere else.\n- **Also on Apple TV:** Works everywhere.\n- **iOS, Apple TV:** Adds AirPlay.\n'
+
+  assert.equal(filterReleaseNotesForPlatforms(appleTvNotes, ['tvos']), '- **Also on Apple TV:** Works everywhere.\n- **iOS, Apple TV:** Adds AirPlay.\n')
+  assert.equal(filterReleaseNotesForPlatforms(appleTvNotes, ['linux']), '- Works everywhere else.\n- **Also on Apple TV:** Works everywhere.\n')
+})
+
 test('filtering keeps nightly wrappers and removes headings emptied inside them', () => {
   const nightly = `> [!WARNING]
 > Nightly.

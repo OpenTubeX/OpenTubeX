@@ -1,6 +1,5 @@
 ---
 category: feature
-platforms: [desktop, android, ios, web]
 references: [4157]
 ---
 

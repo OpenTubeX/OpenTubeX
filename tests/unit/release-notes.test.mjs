@@ -60,6 +60,17 @@ test('a release note file is parsed with its category, platforms, and images', (
   })
 })
 
+test('notes list Apple TV to reach it, and leave out the other platforms when they list them all', () => {
+  assert.throws(
+    () => parseReleaseNoteFile(noteFile({ frontMatter: 'category: fix\nplatforms: [android, ios, desktop, web]' })),
+    /Leave out platforms when the change affects every platform but Apple TV/,
+  )
+  assert.deepEqual(
+    parseReleaseNoteFile(noteFile({ frontMatter: 'category: fix\nplatforms: [android, ios, desktop, web, tvos]' })).platforms,
+    ['android', 'ios', 'tvos', 'linux', 'macos', 'windows', 'web'],
+  )
+})
+
 test('initial image URLs must use HTTPS and a GitHub host', () => {
   for (const url of ['http://github.com/user-attachments/assets/example', 'https://example.com/image.png']) {
     assert.throws(
@@ -104,6 +115,7 @@ test('release notes render under their categories in creation order with platfor
     }),
     note({ createdAt: 5, note: 'Adds keyboard shortcuts.', platforms: ['linux', 'macos', 'windows'], references: [43] }),
     note({ createdAt: 4, note: 'Shared links open in the app.', platforms: ['android', 'ios'] }),
+    note({ category: 'fix', createdAt: 7, note: 'Fixed sign-in.', platforms: ['android', 'ios', 'tvos', 'linux', 'macos', 'windows', 'web'] }),
     note({ category: 'feature', createdAt: 6, note: 'Adds a sleep timer.', references: [45] }),
   ], {
     loadImage: async () => png(800, 600),
@@ -127,6 +139,7 @@ test('release notes render under their categories in creation order with platfor
 ## Fixed bugs
 
 - Fixed videos failing to load. (#44)
+- **Also on Apple TV:** Fixed sign-in.
 `)
 })
 
