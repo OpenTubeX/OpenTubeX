@@ -5,6 +5,38 @@ import { WebPoMinter } from 'bgutils-js/webpo'
 // This script has it's own Rspack config, as it gets passed as a string to Electron's evaluateJavaScript function
 // in src/main/poTokenGenerator.js
 
+// A request can hang without failing on a connection that the network has
+// not brought up yet or has dropped. The hosts end the whole run after 30
+// seconds and take that for a stuck BotGuard program, which retrying cannot
+// fix, so each request fails well before, as a timeout that waits for the network.
+const REQUEST_TIMEOUT_MS = 10_000
+
+/**
+ * Sends a request and reads its response before {@linkcode REQUEST_TIMEOUT_MS}.
+ * iOS replaces `fetch` with one that ignores the abort signal, so the timeout
+ * rejects on its own.
+ * @template T
+ * @param {string} url
+ * @param {RequestInit} init
+ * @param {(response: Response) => Promise<T>} read
+ * @returns {Promise<T>}
+ */
+async function request(url, init, read) {
+  const controller = new AbortController()
+  let timer
+  const timeout = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error(`BotGuard request to ${new URL(url).host} timed out`))
+    }, REQUEST_TIMEOUT_MS)
+  })
+  try {
+    return await Promise.race([fetch(url, { ...init, signal: controller.signal }).then(read), timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /**
  * Based on: https://github.com/LuanRT/BgUtils/blob/main/examples/node/innertube-challenge-fetcher-example.ts
  * @param {string} videoId
@@ -24,7 +56,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
   let interpreterUrl = challengeData.bgChallenge.interpreterUrl?.privateDoNotAccessOrElseTrustedResourceUrlWrappedValue
 
   if (!interpreterUrl) {
-    const challengeResponse = await fetch(
+    challengeData = await request(
       'https://www.youtube.com/youtubei/v1/att/get?prettyPrint=false&alt=json',
       {
         method: 'POST',
@@ -42,14 +74,14 @@ export default async function (videoId, context, initialAttestationData, ytConfi
           eacrToken: initialAttestationData.T,
           context
         }),
+      },
+      async challengeResponse => {
+        if (!challengeResponse.ok) {
+          throw new Error(`Request to ${challengeResponse.url} failed with status ${challengeResponse.status}\n${await challengeResponse.text()}`)
+        }
+        return await challengeResponse.json()
       }
     )
-
-    if (!challengeResponse.ok) {
-      throw new Error(`Request to ${challengeResponse.url} failed with status ${challengeResponse.status}\n${await challengeResponse.text()}`)
-    }
-
-    challengeData = await challengeResponse.json()
 
     if (!challengeData.bgChallenge) {
       throw new Error('Failed to get BotGuard challenge')
@@ -62,8 +94,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
     interpreterUrl = `https:${interpreterUrl}`
   }
 
-  const bgScriptResponse = await fetch(interpreterUrl)
-  const interpreterJavascript = await bgScriptResponse.text()
+  const interpreterJavascript = await request(interpreterUrl, {}, response => response.text())
 
   if (interpreterJavascript) {
     window.yt = { config_: ytConfig } // BotGuard reads the EVENT_ID field
@@ -82,7 +113,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
   const webPoSignalOutput = []
   const botGuardResponse = await botGuard.snapshot({ webPoSignalOutput }, 10_000)
 
-  const integrityTokenResponse = await fetch(buildURL('GenerateIT', true), {
+  const response = await request(buildURL('GenerateIT', true), {
     method: 'POST',
     credentials: 'omit',
     headers: {
@@ -91,9 +122,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
       'x-user-agent': 'grpc-web-javascript/0.1',
     },
     body: JSON.stringify([requestKey, botGuardResponse])
-  })
-
-  const response = await integrityTokenResponse.json()
+  }, integrityTokenResponse => integrityTokenResponse.json())
 
   if (typeof response[0] !== 'string') {
     throw new Error('Could not get integrity token')

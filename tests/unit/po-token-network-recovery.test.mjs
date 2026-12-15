@@ -21,6 +21,8 @@ test('a BotGuard run that cannot reach YouTube waits in its recovery queue inste
     'TypeError: Failed to fetch',
     'TypeError: Failed to fetch: The request timed out.',
     'TypeError: Failed to fetch: Zeitüberschreitung bei der Anforderung.',
+    // A request of the BotGuard script that the network left unanswered
+    "Error invoking remote method 'generate-po-token': Error: BotGuard request to www.google.com timed out",
   ]) {
     let attempts = 0
     generate = async () => { if (++attempts === 1) throw new Error(failure); return 'token' }

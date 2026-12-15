@@ -67,12 +67,18 @@ export async function mintContentPoTokenFromAttestation(videoId) {
 
 async function generateHostPoToken(videoId, context, initialAttestationData, ytConfig) {
   if (process.env.IS_ELECTRON) {
-    return window.ftElectron.generatePoToken(
-      videoId,
-      JSON.stringify(context),
-      JSON.stringify(initialAttestationData),
-      JSON.stringify(ytConfig)
-    )
+    try {
+      return await window.ftElectron.generatePoToken(
+        videoId,
+        JSON.stringify(context),
+        JSON.stringify(initialAttestationData),
+        JSON.stringify(ytConfig)
+      )
+    } catch (error) {
+      // The watch page shows the message, which Electron prefixes with the IPC channel
+      if (typeof error?.message !== 'string') throw error
+      throw new Error(error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, ''), { cause: error })
+    }
   }
 
   if (process.env.IS_CAPACITOR) {
