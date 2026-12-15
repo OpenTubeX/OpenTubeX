@@ -208,8 +208,8 @@ test.describe('download of a section of a video', () => {
     await playWhenLoaded(video)
     const onlineStart = await video.evaluate(element => element.currentTime)
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(onlineStart)
-    // With the whole video's length, not the section's
-    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.lengthSeconds))
+    // Once the online video played long enough for the history, with its length, not the section's
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.lengthSeconds), { timeout: 20_000 })
       .toBe(DEMO_MEDIA_DURATION_SECONDS)
   })
 })

@@ -3412,6 +3412,10 @@ export default defineComponent({
         this.isLoading = false
         this.updateTitle()
       }
+      // A reached limit let only the section that played finish
+      if (this.localPlaybackIsSection && (this.localPlaybackDownloadId !== downloadId || this.localPlaybackFilePath !== filePath)) {
+        this.wellbeingFinishing = false
+      }
       this.localFilePlayback = true
       this.localPlaybackDownloadId = downloadId
       this.localPlaybackFilePath = filePath
@@ -5639,7 +5643,7 @@ export default defineComponent({
       this.shortsPlaybackAfterSeekSeconds = shortsCompletion.playbackAfterSeekSeconds
 
       // Faster playback moves further between time updates
-      if (!this.skipNextPlaybackTick && !this.historyEngaged && this.videoPlayerLoaded && elapsedSeconds > 0 &&
+      if (!this.skipNextPlaybackTick && !this.historyEngaged && !this.playsSectionDownload && this.videoPlayerLoaded && elapsedSeconds > 0 &&
         elapsedSeconds <= MAX_PLAYBACK_TICK_SECONDS * Math.max(1, this.currentPlaybackRate ?? 1) &&
         !this.isPlaybackPaused()) {
         this.historyPlaybackSeconds += elapsedSeconds
@@ -5805,8 +5809,9 @@ export default defineComponent({
      */
     engageHistory(chosenSeconds) {
       // A paid video's trailer stays out of its history, and a saved download
-      // that plays again afterwards engages it then
-      if (this.isPaidTrailer) return
+      // that plays again afterwards engages it then. A section's time and
+      // positions aren't the video's either.
+      if (this.isPaidTrailer || this.playsSectionDownload) return
       this.historyEngaged = true
       // A seek before the player has loaded still decides the first write
       if (chosenSeconds !== undefined) this.historyChosenSeconds = chosenSeconds
