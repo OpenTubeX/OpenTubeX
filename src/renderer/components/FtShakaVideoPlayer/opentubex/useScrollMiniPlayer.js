@@ -2098,9 +2098,11 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   watch(observeFloatingPill, (observe) => {
     stopObservingFloatingPill()
     if (!observe) return
-    // Find the pill once the navigation bar has rendered as one.
+    // Observe the navigation's list in any layout, so it is watched after a
+    // rotation into the phone layout too. That rotation resizes the window,
+    // which re-docks the bar already.
     nextTick(() => {
-      const pill = observeFloatingPill.value && !floatingPillObserver && getFloatingNavigationPill()
+      const pill = observeFloatingPill.value && !floatingPillObserver && document.querySelector('.app > .sideNav > .inner')
       if (!pill) return
       let pillWidth = null
       floatingPillObserver = new ResizeObserver(([entry]) => {
