@@ -1041,6 +1041,8 @@ export class SqliteDatastore {
           }
           if (!hasLower) rangeClauses.unshift(`${expr} >= -1.7976931348623157e+308`)
           if (!hasUpper) rangeClauses.push(`${expr} < ''`)
+          // json_extract reads booleans as 0 and 1
+          rangeClauses.push(`json_type(data, '$.${field}') IN ('integer', 'real')`)
           clauses.push(...rangeClauses)
         }
       }
@@ -1079,10 +1081,9 @@ export class SqliteDatastore {
         // primary key (parent=?) over a secondary expression index, scanning
         // every member of the playlist. Looking up matching `pos` via the
         // covering expression index turns deletion from O(N) into O(K log N).
-        const matchClause = values.length === 1
-          ? `json_extract(data, '$.${matchField}') = ?`
-          : `json_extract(data, '$.${matchField}') IN (SELECT value FROM json_each(?))`
-        const matchParam = values.length === 1 ? values[0] : JSON.stringify(values)
+        // Through JSON, so values decode like the stored ones, also unpaired surrogates
+        const matchClause = `json_extract(data, '$.${matchField}') IN (SELECT value FROM json_each(?))`
+        const matchParam = JSON.stringify(values)
         const usePosSubquery = this.childIndexes.has(matchField)
         statements.push(usePosSubquery
           ? [
@@ -1179,6 +1180,7 @@ export class SqliteDatastore {
     const statements = []
     for (let index = 0; index < newDocs.length; index++) {
       const doc = newDocs[index]
+      if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) throw new Error('Documents must be objects')
       const prepared = doc._id === undefined || doc._id === null ? { ...doc, _id: uid(16) } : doc
       const key = keyOf(prepared._id)
       if (seen.has(key)) throw uniqueViolation(key)

@@ -1883,19 +1883,11 @@ function isThumbnailSwipeUndo(action) {
 
 let contextMenuOpened = false
 
-function hasThumbnailSwipeAction(direction) {
-  const actionId = direction === 'left'
-    ? store.getters.getThumbnailLeftSwipeAction
-    : store.getters.getThumbnailRightSwipeAction
-  return actionId !== 'disabled'
-}
-
 const {
   enabled: thumbnailSwipeEnabled, swipe: thumbnailSwipe,
   startSwipe: startThumbnailSwipe, moveSwipe: moveThumbnailSwipe,
   finishSwipe: finishThumbnailSwipe, abortSwipe: abortThumbnailSwipe, cancelSwipe: cancelThumbnailSwipe,
 } = useThumbnailSwipe({
-  hasAction: hasThumbnailSwipeAction,
   getAction: getThumbnailSwipeAction,
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,

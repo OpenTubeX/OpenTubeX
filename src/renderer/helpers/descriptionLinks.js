@@ -3,8 +3,9 @@ import Autolinker from 'autolinker'
 const SHORT_NUMERIC_HASHTAG_PATTERN = /^\p{Number}{1,2}$/u
 
 // Every URL, e-mail address and phone number Autolinker links contains one of
-// these, including international numbers in short groups such as `+33 1 23 45 67 89`.
-const AUTOLINK_HINT = /[.@:+]|\d{3}\D*\d{3}/
+// these: international numbers start with `+`, and others have at least seven
+// digits in any grouping, such as `0123-45-6789`.
+const AUTOLINK_HINT = /[.@:+]|\d(?:\D*\d){6}/
 
 /**
  * Whether Autolinker could find a URL, e-mail address or phone number in

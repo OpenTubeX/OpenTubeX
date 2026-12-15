@@ -267,10 +267,8 @@ export function matchesLocalSearch(search, item, definition) {
   return true
 }
 
-const COOPERATIVE_YIELD_STRIDE = 64
-
 /**
- * Yields periodically while collecting matches in their order.
+ * Yields between records while collecting matches in their order.
  * @template T
  * @param {Iterable<T>} items
  * @param {(item: T) => boolean} predicate
@@ -278,12 +276,8 @@ const COOPERATIVE_YIELD_STRIDE = 64
  */
 function * filterSteps(items, predicate) {
   const matches = []
-  let sinceYield = 0
   for (const item of items) {
-    if (++sinceYield >= COOPERATIVE_YIELD_STRIDE) {
-      sinceYield = 0
-      yield
-    }
+    yield
     if (predicate(item)) matches.push(item)
   }
   return matches
@@ -362,12 +356,8 @@ const PLAYLIST_SEARCH_FIELDS = defineSearchFields(['playlistName'])
  */
 function * playlistSearchSteps(playlists, search, matchVideos) {
   const matches = []
-  let sinceYield = 0
   for (const playlist of playlists) {
-    if (++sinceYield >= COOPERATIVE_YIELD_STRIDE) {
-      sinceYield = 0
-      yield
-    }
+    yield
     if (typeof playlist.playlistName !== 'string') continue
     if (matchesLocalSearch(search, playlist, PLAYLIST_SEARCH_FIELDS)) {
       matches.push(playlist)
@@ -375,10 +365,7 @@ function * playlistSearchSteps(playlists, search, matchVideos) {
     }
     if (!matchVideos || !Array.isArray(playlist.videos)) continue
     for (const video of playlist.videos) {
-      if (++sinceYield >= COOPERATIVE_YIELD_STRIDE) {
-        sinceYield = 0
-        yield
-      }
+      yield
       if (matchesLocalSearch(search, video, VIDEO_SEARCH_FIELDS)) {
         matches.push(playlist)
         break

@@ -61,24 +61,13 @@ function resolveTimeOptions(timeFormat, options) {
   return resolvedOptions
 }
 
-function optionsCacheKey(options) {
-  if (!options) return ''
-  let key = ''
-  for (const prop in options) {
-    if (!Object.prototype.hasOwnProperty.call(options, prop)) continue
-    const val = options[prop]
-    if (val !== undefined) key += `${prop}=${val};`
-  }
-  return key
-}
-
 /**
  * @param {string} locale
  * @param {Intl.DateTimeFormatOptions} options
  * @returns {Intl.DateTimeFormat}
  */
 function getFormatter(locale, options) {
-  const key = `${locale}|${optionsCacheKey(options)}`
+  const key = `${locale}|${JSON.stringify(options)}`
   let formatter = formatterCache.get(key)
 
   if (!formatter) {

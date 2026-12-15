@@ -27,7 +27,7 @@ const BACKGROUND_CACHE_DATABASES = new Set([
  * (interactive vs. background caches), so slow disk syncs or heavy refreshes
  * never block the main process or stall interactive library operations.
  * @param {string | URL} workerPath the bundled sqliteNodeWorker.js
- * @returns {(filename: string, backupDirectory?: string) => import('./sqlite.js').SqliteDriver}
+ * @returns {(filename: string, backupDirectory?: string, kind?: string) => import('./sqlite.js').SqliteDriver}
  */
 export function createWorkerDrivers(workerPath) {
   /** @type {Map<string, ReturnType<typeof start>>} */
@@ -57,11 +57,6 @@ export function createWorkerDrivers(workerPath) {
     return instance
   }
 
-  function laneFor(filename) {
-    const name = basename(filename, '.sqlite')
-    return BACKGROUND_CACHE_DATABASES.has(name) ? 'background' : 'interactive'
-  }
-
   function call(lane, message) {
     let instance = workers.get(lane)
     if (!instance) {
@@ -75,8 +70,9 @@ export function createWorkerDrivers(workerPath) {
     })
   }
 
-  return (filename, backupDirectory) => {
-    const lane = laneFor(filename)
+  // `kind` names the datastore, which a linked or separate profile's file name may not
+  return (filename, backupDirectory, kind = basename(filename, '.sqlite')) => {
+    const lane = BACKGROUND_CACHE_DATABASES.has(kind) ? 'background' : 'interactive'
     const target = { filename, backupDirectory }
     return {
       inspect: () => call(lane, { ...target, method: 'inspect' }),

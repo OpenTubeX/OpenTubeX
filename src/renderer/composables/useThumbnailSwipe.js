@@ -3,15 +3,13 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { createFrameWrite } from '../helpers/frameWrite.js'
 
 /** Touch-only thumbnail shortcuts; taps and vertical scrolling keep their normal behavior. */
-export function useThumbnailSwipe({ getAction, hasAction, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
+export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
   const swipe = ref(null)
   let pointer = null
   let settleTimer = null
   // The card renders the latest swipe position once per frame.
   const swipeWrite = createFrameWrite()
-  // Prefer a cheap availability check when provided so cards do not eagerly
-  // construct full context menus or scan downloads/queues on every mount.
-  const enabled = computed(() => hasAction ? !!(hasAction('left') || hasAction('right')) : !!(getAction('left') || getAction('right')))
+  const enabled = computed(() => !!(getAction('left') || getAction('right')))
 
   function cancelSwipe() {
     swipeWrite.cancel()

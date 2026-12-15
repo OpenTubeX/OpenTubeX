@@ -110,7 +110,8 @@ async function getUserHash(userId) {
     }
     return hashHex
   })().catch(error => {
-    userHashCache.delete(userId)
+    // A retry after this request was evicted keeps its own entry
+    if (userHashCache.get(userId) === pending) userHashCache.delete(userId)
     throw error
   })
   if (userHashCache.size >= USER_HASH_CACHE_LIMIT) {
@@ -266,7 +267,7 @@ async function fetchDeArrowData(videoId) {
         }
         return await response.json()
       } catch (error) {
-        deArrowPrefixCache.delete(cacheKey)
+        if (deArrowPrefixCache.get(cacheKey) === prefixRequest) deArrowPrefixCache.delete(cacheKey)
         console.error('failed to fetch DeArrow data', requestUrl, error)
         throw error
       }

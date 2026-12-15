@@ -582,7 +582,7 @@ watch([shownDescription, translationAvailable, () => props.tags, () => props.gam
   observeDescriptionElements()
   measureDescription()
   updateDescriptionLayout()
-})
+}, { deep: true })
 
 watch(() => props.expanded, (expanded) => {
   // The card is not rendered without description content or metadata.
