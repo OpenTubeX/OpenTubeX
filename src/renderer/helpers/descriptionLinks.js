@@ -51,7 +51,9 @@ const hashtagAndHandleAutolinker = new Autolinker({
  * @returns {string}
  */
 export function linkifyDescription(description) {
-  if (!description || !(description.includes('#') || mightContainAutolink(description))) return description
+  // Autolinker returned '' for a missing description, which callers rely on
+  if (!description) return ''
+  if (!(description.includes('#') || mightContainAutolink(description))) return description
   return descriptionAutolinker.link(description)
 }
 
@@ -62,7 +64,8 @@ export function linkifyDescription(description) {
  * @returns {string}
  */
 export function linkifyHashtagsAndHandles(html) {
-  if (!html || !/[#@]/.test(html)) return html
+  if (!html) return ''
+  if (!/[#@]/.test(html)) return html
   return hashtagAndHandleAutolinker.link(html)
 }
 
