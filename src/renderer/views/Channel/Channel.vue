@@ -683,7 +683,7 @@ watch(() => store.getters.getAvoidTranslation === 'entire_app' &&
   const reload = ++preferenceReloads
   await loadChannelRoute()
   // Not the load generation: a fallback to Invidious starts a new one
-  if (query && reload === preferenceReloads && channelId === id.value && route.query.searchQueryText === query) {
+  if (query && reload === preferenceReloads && channelId === id.value && route.query.searchQueryText === query && !showsSearch(query)) {
     newSearch(query)
   }
 })
@@ -695,14 +695,14 @@ const channelLoadFailed = ref(false)
 async function retryChannel() {
   // A load that waits for the connection to return tries again now instead of
   // after its backoff, and replaces the saved copy once it loads
-  if (showsSavedChannel.value && savedCopyWaitingGeneration === channelRouteGeneration) {
+  if (showsSavedChannel.value && !errorMessage.value && savedCopyWaitingGeneration === channelRouteGeneration) {
     await retryWaitingRequests()
     return
   }
   const query = route.query.searchQueryText ?? ''
   const channelId = id.value
   await loadChannelRoute()
-  if (query && !errorMessage.value && channelId === id.value && route.query.searchQueryText === query) {
+  if (query && !errorMessage.value && channelId === id.value && route.query.searchQueryText === query && !showsSearch(query)) {
     newSearch(query)
   }
 }
@@ -1043,11 +1043,8 @@ onMounted(async () => {
     })
   }
 
-  // Unless the saved copy restored it already
-  const oldQuery = route.query.searchQueryText ?? ''
-  if (oldQuery !== '' && !(showsSavedChannel.value && lastSearchQuery.value === oldQuery)) {
-    newSearch(oldQuery)
-  }
+  // Unless the saved copy or the load after it restored it already
+  restoreRouteSearch()
 })
 
 onBeforeUnmount(() => {
@@ -1311,7 +1308,7 @@ async function getChannelLocal() {
       return tabs.includes(tab)
     })
 
-    leaveSavedChannel('local')
+    const leftSavedChannel = leaveSavedChannel('local')
     currentTab.value = currentOrFirstTab(route.params.currentTab)
     showSearchBar.value = channelInstance.has_search
 
@@ -1319,6 +1316,7 @@ async function getChannelLocal() {
     fetchTab(currentTab.value)
 
     isLoading.value = false
+    if (leftSavedChannel) restoreRouteSearch()
   } catch (err) {
     // A failure for a channel we already left must not show its error or start
     // the Invidious fallback for the channel that replaced it.
@@ -1558,12 +1556,13 @@ async function getChannelInfoInvidious() {
       return tabs.includes(tab) && tab !== 'home'
     })
 
-    leaveSavedChannel('invidious')
+    const leftSavedChannel = leaveSavedChannel('invidious')
     currentTab.value = currentOrFirstTab(route.params.currentTab)
     channelLoaded = true
     fetchTab(currentTab.value)
 
     isLoading.value = false
+    if (leftSavedChannel) restoreRouteSearch()
   } catch (err) {
     // A newer load owns the page now; its own errors and fallbacks apply.
     if (!isCurrentLoad()) return
@@ -3442,6 +3441,8 @@ const savedChannelDate = computed(() => {
  *   which keeps loading without a saved copy
  */
 async function showSavedChannel(message) {
+  // A load that failed doesn't wait anymore, also when there is no saved copy
+  if (message !== null) savedCopyWaitingGeneration = -1
   const channelId = id.value
   const routeGeneration = channelRouteGeneration
   const indexed = await loadIndexedChannel(channelId)
@@ -3500,9 +3501,10 @@ async function showSavedChannel(message) {
 /**
  * Shows the channel as it loaded after the saved copy, whose tabs load again.
  * @param {'local' | 'invidious'} api
+ * @returns {boolean} whether the saved copy showed
  */
 function leaveSavedChannel(api) {
-  if (!showsSavedChannel.value) return
+  if (!showsSavedChannel.value) return false
   showsSavedChannel.value = false
   apiUsed = api
   loadedTabs.clear()
@@ -3513,6 +3515,21 @@ function leaveSavedChannel(api) {
   showShortSortBy.value = sortable
   showLiveSortBy.value = sortable
   showPlaylistSortBy.value = sortable
+  return true
+}
+
+/**
+ * Whether the search tab shows the results of `query`
+ * @param {string} query
+ */
+function showsSearch(query) {
+  return currentTab.value === 'search' && lastSearchQuery.value === query
+}
+
+/** Searches the live channel for the search its route keeps, such as one the saved copy showed */
+function restoreRouteSearch() {
+  const query = route.query.searchQueryText ?? ''
+  if (query !== '' && !showsSearch(query)) newSearch(query)
 }
 
 /** The origin the channel loads from, whose requests wait while it is unreachable */
