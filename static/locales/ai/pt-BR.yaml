@@ -3348,6 +3348,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "O YouTube pode ter aplicado uma restrição de idade a esta pesquisa."
   Cookie Search Failed: "A pesquisa com os cookies configurados falhou."
+  Account Search Failed: "A pesquisa com sua conta do YouTube falhou."
   Showing results for: "Mostrando resultados para {query}"
   Search instead for: "Pesquisar {query} em vez disso"
   Including results for: "Incluindo resultados para {query}"

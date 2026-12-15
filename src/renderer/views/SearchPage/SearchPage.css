@@ -41,7 +41,7 @@
   text-align: center;
 }
 
-.cookieSearchFailed {
+.authenticatedSearchFailed {
   margin-block: 0 16px;
 }
 
@@ -76,8 +76,15 @@
   color: var(--tertiary-text-color);
 }
 
-.searchRetryButton {
-  margin-inline: auto;
+.searchRetryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.searchRetryActions > :deep(.btn) {
+  margin: 0;
 }
 
 @media only screen and (width <= 680px) {

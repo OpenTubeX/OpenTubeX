@@ -3414,6 +3414,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "Το YouTube ενδέχεται να έχει επιβάλει ηλικιακό περιορισμό σε αυτό το ερώτημα αναζήτησης."
   Cookie Search Failed: "Η αναζήτηση με τα ρυθμισμένα cookies απέτυχε."
+  Account Search Failed: "Η αναζήτηση με τον λογαριασμό σας YouTube απέτυχε."
   Showing results for: "Εμφάνιση αποτελεσμάτων για {query}"
   Search instead for: "Αναζήτηση για {query} αντί αυτού"
   Including results for: "Συμπεριλαμβάνονται αποτελέσματα για {query}"

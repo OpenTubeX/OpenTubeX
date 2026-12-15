@@ -3410,6 +3410,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube gæti hafa sett aldurstakmörk á þessa leitarfyrirspurn."
   Cookie Search Failed: "Leit með stilltum vafrakökum mistókst."
+  Account Search Failed: "Leit með YouTube-reikningnum þínum mistókst."
   Showing results for: "Sýnir niðurstöður fyrir {query}"
   Search instead for: "Leita frekar að {query}"
   Including results for: "Inniheldur niðurstöður fyrir {query}"

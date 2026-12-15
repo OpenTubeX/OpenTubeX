@@ -3325,6 +3325,7 @@ Form Inputs:
 
 Search Filters:
   Cookie Search Failed: "Otsing seadistatud küpsistega ebaõnnestus."
+  Account Search Failed: "Otsing teie YouTube'i kontoga ebaõnnestus."
   Showing results for: "Kuvatakse tulemused päringule {query}"
   Search instead for: "Otsi hoopis {query}"
   Including results for: "Sisaldab tulemusi päringule {query}"

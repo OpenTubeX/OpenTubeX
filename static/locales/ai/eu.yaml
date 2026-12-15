@@ -3404,6 +3404,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "Baliteke YouTube-k bilaketa-kontsulta honi adin-murrizketa ezarri izana."
   Cookie Search Failed: "Konfiguratutako cookieekin egindako bilaketak huts egin du."
+  Account Search Failed: "Zure YouTube kontuarekin egindako bilaketak huts egin du."
   Showing results for: "{query} bilaketaren emaitzak erakusten"
   Search instead for: "Bilatu {query} horren ordez"
   Including results for: "{query} bilaketaren emaitzak barne"

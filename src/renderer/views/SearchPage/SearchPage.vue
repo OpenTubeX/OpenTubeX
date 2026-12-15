@@ -102,30 +102,35 @@
         >
           <h3>{{ searchNotice.title }}</h3>
           <p>{{ searchNotice.body }}</p>
-          <template v-if="searchNotice.requiresAuthentication && supportsCookieSearch && !showFamilyFriendlyOnly">
-            <p v-if="!cookiesConfigured">
+          <template v-if="searchNotice.requiresAuthentication && !showFamilyFriendlyOnly">
+            <p v-if="supportsCookieSearch && !cookiesConfigured && !canSearchWithAccount">
               {{ t('Video.Configure Restricted Playback Cookies Hint') }}
             </p>
-            <FtButton
-              v-else
-              class="searchRetryButton"
-              :label="t('Video.Try With Configured Cookies')"
-              :icon="['fas', 'cookie']"
-              :disabled="isRetryingWithCookies"
-              @click="retrySearchWithCookies"
-            />
+            <div
+              v-if="authenticatedRetries.length > 0"
+              class="searchRetryActions"
+            >
+              <FtButton
+                v-for="retry in authenticatedRetries"
+                :key="retry.method"
+                :label="retry.label"
+                :icon="retry.icon"
+                :disabled="isRetryingAuthenticated"
+                @click="retryAuthenticatedSearch(retry.method)"
+              />
+            </div>
             <FtLoader
-              v-if="isRetryingWithCookies"
+              v-if="isRetryingAuthenticated"
               :label="t('Search Filters[&quot;Fetching results. Please wait&quot;]')"
             />
           </template>
         </div>
         <FtStatusMessage
-          v-if="cookieSearchFailed"
+          v-if="failedRetry"
           compact
-          class="cookieSearchFailed"
+          class="authenticatedSearchFailed"
           role="alert"
-          :message="t('Search Filters.Cookie Search Failed')"
+          :message="failedRetry === 'account' ? t('Search Filters.Account Search Failed') : t('Search Filters.Cookie Search Failed')"
         />
         <FtElementList
           appear
@@ -158,18 +163,21 @@
           :message="t('Channel.Your search results have returned 0 results')"
           :description="isEmptyLocalSearch && !showFamilyFriendlyOnly ? t('Search Filters.Possible Age Restriction Hint') : ''"
         >
-          <FtButton
-            v-if="showCookieRetryWithoutNotice"
-            :label="t('Video.Try With Configured Cookies')"
-            :icon="['fas', 'cookie']"
-            variant="filled"
-            theme="primary"
-            :disabled="isRetryingWithCookies"
-            @click="retrySearchWithCookies"
-          />
+          <template v-if="showRetryWithoutNotice">
+            <FtButton
+              v-for="(retry, index) in authenticatedRetries"
+              :key="retry.method"
+              :label="retry.label"
+              :icon="retry.icon"
+              :variant="index === 0 ? 'filled' : ''"
+              :theme="index === 0 ? 'primary' : ''"
+              :disabled="isRetryingAuthenticated"
+              @click="retryAuthenticatedSearch(retry.method)"
+            />
+          </template>
         </FtStatusMessage>
         <p
-          v-else-if="searchSucceeded && !searchNotice && !cookieSearchFailed && !isRetryingWithCookies"
+          v-else-if="searchSucceeded && !searchNotice && !failedRetry && !isRetryingAuthenticated"
           class="searchEnd"
           role="status"
         >
@@ -177,22 +185,27 @@
         </p>
         <template v-if="!showsEmptySearch">
           <p
-            v-if="isEmptyLocalSearch && !searchNotice && !showFamilyFriendlyOnly && !isRetryingWithCookies"
+            v-if="isEmptyLocalSearch && !searchNotice && !showFamilyFriendlyOnly && !isRetryingAuthenticated"
             class="searchHint"
           >
             {{ t('Search Filters.Possible Age Restriction Hint') }}
           </p>
-          <FtButton
-            v-if="showCookieRetryWithoutNotice"
-            class="searchRetryButton"
-            :label="t('Video.Try With Configured Cookies')"
-            :icon="['fas', 'cookie']"
-            :disabled="isRetryingWithCookies"
-            @click="retrySearchWithCookies"
-          />
+          <div
+            v-if="showRetryWithoutNotice"
+            class="searchRetryActions"
+          >
+            <FtButton
+              v-for="retry in authenticatedRetries"
+              :key="retry.method"
+              :label="retry.label"
+              :icon="retry.icon"
+              :disabled="isRetryingAuthenticated"
+              @click="retryAuthenticatedSearch(retry.method)"
+            />
+          </div>
         </template>
         <FtLoader
-          v-if="isRetryingWithCookies && !searchNotice && !isLoadingMore"
+          v-if="isRetryingAuthenticated && !searchNotice && !isLoadingMore"
           :label="t('Search Filters[&quot;Fetching results. Please wait&quot;]')"
         />
       </template>
@@ -241,6 +254,8 @@ import { getSearchSettingsFromRouteQuery } from '../../../search-history'
 import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { ytDlp } from '../../helpers/ytDlp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
+import { getCurrentYouTubeAccount, searchWithYouTubeAccount } from '../../helpers/api/youtube-account'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
 import { enabledPlatforms, isPlatformEnabled } from '../../helpers/enabledPlatforms'
@@ -312,11 +327,28 @@ const searchNotice = shallowRef(null)
 const searchCorrection = shallowRef(null)
 const spellCorrection = ref(true)
 const searchParams = ref('')
-const isRetryingWithCookies = ref(false)
-const cookieSearchFailed = ref(false)
+/** @type {import('vue').Ref<'account' | 'cookies' | null>} the authenticated search loading */
+const retryingWith = ref(null)
+const isRetryingAuthenticated = computed(() => retryingWith.value !== null)
+/** @type {import('vue').Ref<'account' | 'cookies' | null>} the authenticated search that failed last */
+const failedRetry = ref(null)
 const supportsCookieSearch = supportsYtDlp && !process.env.IS_IOS
 const cookiesConfigured = computed(() => hasConfiguredRestrictedPlaybackAuthentication(store.getters, supportsCookieSearch))
 let searchRequestId = 0
+
+// The sign-in and channel that found the account results, which their next pages need.
+// Kept out of reactive state, as it contains the sign-in token.
+let resultsAccount = null
+const canSearchWithAccount = computed(() => !!process.env.SUPPORTS_LOCAL_API && isSignedInToYouTube(store.getters))
+/** The ways to search again as a signed-in user, for results YouTube hides from others */
+const authenticatedRetries = computed(() => [
+  ...(canSearchWithAccount.value
+    ? [{ method: 'account', label: t('Video.Retry With YouTube Account'), icon: ['fas', 'circle-user'] }]
+    : []),
+  ...(supportsCookieSearch && cookiesConfigured.value
+    ? [{ method: 'cookies', label: t('Video.Try With Configured Cookies'), icon: ['fas', 'cookie'] }]
+    : [])
+])
 
 // A search finishing after the page closed must not fill caches or start
 // missing metadata requests for results nobody sees.
@@ -335,7 +367,7 @@ const visibleResults = computed(() => withoutLowViewSearchResults(
 ))
 /** Whether the search found nothing, which the empty state explains with its hint and retry */
 const showsEmptySearch = computed(() => searchSucceeded.value && visibleResults.value.length === 0 &&
-  !searchNotice.value && !cookieSearchFailed.value && !isRetryingWithCookies.value)
+  !searchNotice.value && !failedRetry.value && !isRetryingAuthenticated.value)
 
 /** @type {import('vue').ComputedRef<any[]>} */
 const sessionSearchHistory = computed(() => store.getters.getSessionSearchHistory)
@@ -352,9 +384,9 @@ const showFamilyFriendlyOnly = computed(() => store.getters.getShowFamilyFriendl
 const isEmptyLocalSearch = computed(() => localSearchCompleted.value && apiUsed.value === 'local' && shownResults.value.length === 0)
 
 // YouTube sometimes returns no usable results without an age-confirmation notice.
-const showCookieRetryWithoutNotice = computed(() => supportsCookieSearch &&
-  cookiesConfigured.value && !showFamilyFriendlyOnly.value && !searchNotice.value &&
-  (cookieSearchFailed.value || isEmptyLocalSearch.value))
+const showRetryWithoutNotice = computed(() => authenticatedRetries.value.length > 0 &&
+  !showFamilyFriendlyOnly.value && !searchNotice.value &&
+  (failedRetry.value !== null || isEmptyLocalSearch.value))
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const isIncognitoTab = useIncognitoTab()
@@ -489,8 +521,8 @@ function checkSearchCache(payload) {
   searchParams.value = ''
   // Cached local results don't restore a page, so start Invidious pagination over.
   searchPage.value = 1
-  cookieSearchFailed.value = false
-  isRetryingWithCookies.value = false
+  failedRetry.value = null
+  retryingWith.value = null
   isLoadingMore.value = false
   nextPageFailed.value = false
 
@@ -624,7 +656,7 @@ async function fillMissingMetadata(query, results) {
   const requestId = searchRequestId
   const resultsApi = apiUsed.value
   const metadata = await getLocalMissingVideoMetadata(results)
-  // Authenticated yt-dlp results replace local ones without a new request ID.
+  // Authenticated results replace local ones without a new request ID.
   if (metadata.size === 0 || requestId !== searchRequestId || apiUsed.value !== resultsApi) return
 
   shownResults.value = applyVideoMetadata(shownResults.value, metadata)
@@ -641,20 +673,77 @@ async function fillMissingMetadata(query, results) {
   })
 }
 
-async function retrySearchWithCookies() {
-  if (!cookiesConfigured.value || isRetryingWithCookies.value || showFamilyFriendlyOnly.value) return
+/**
+ * Continues the results of the same method, or replaces the others.
+ * @param {'account' | 'cookies'} method
+ */
+async function retryAuthenticatedSearch(method) {
+  if (isRetryingAuthenticated.value || showFamilyFriendlyOnly.value ||
+    !authenticatedRetries.value.some(retry => retry.method === method)) return
+  // Results of another sign-in or channel start over
+  const continues = method === 'account'
+    ? apiUsed.value === 'youtube-account' &&
+      getYouTubeChannelKey(resultsAccount) === getYouTubeChannelKey(getCurrentYouTubeAccount())
+    : apiUsed.value === 'yt-dlp'
+  if (!continues) {
+    // The authenticated results replace the others, so a page still loading for those is dropped
+    searchRequestId++
+    isLoadingMore.value = false
+  }
   const requestId = searchRequestId
-  if (apiUsed.value !== 'yt-dlp') searchPage.value = 1
-  await performSearchWithCookies()
+  if (method === 'account') {
+    await performSearchWithAccount(continues ? nextPageRef.value : null)
+  } else {
+    if (!continues) searchPage.value = 1
+    await performSearchWithCookies()
+  }
   if (requestId === searchRequestId) loadMoreIfFewVisible()
+}
+
+/**
+ * @param {string | null} continuation the next page of earlier results from the account
+ */
+async function performSearchWithAccount(continuation) {
+  if (showFamilyFriendlyOnly.value) return
+  const requestId = searchRequestId
+  retryingWith.value = 'account'
+  failedRetry.value = null
+  const account = continuation ? resultsAccount : getCurrentYouTubeAccount()
+  try {
+    const response = await searchWithYouTubeAccount(processedQuery.value, searchParams.value, continuation, account)
+    if (requestId !== searchRequestId || showFamilyFriendlyOnly.value) return
+    if (!continuation && response.results.length === 0) {
+      throw new Error('The YouTube account search returned no results')
+    }
+    searchNotice.value = null
+    // A failed page of the replaced results no longer pauses loading more
+    if (!continuation) nextPageFailed.value = false
+    shownResults.value = continuation ? shownResults.value.concat(response.results) : response.results
+    searchSucceeded.value = true
+    apiUsed.value = 'youtube-account'
+    resultsAccount = account
+    nextPageRef.value = response.continuation
+    hasMoreResults.value = response.results.length > 0 && response.continuation !== null
+    // Account-derived results stay in this tab and do not enter the shared cache.
+    updateSubscriptionDetails(response.results)
+    fillMissingMetadata(processedQuery.value, response.results)
+  } catch (error) {
+    if (requestId === searchRequestId) {
+      console.error(error)
+      failedRetry.value = 'account'
+      if (continuation) hasMoreResults.value = false
+    }
+  } finally {
+    if (requestId === searchRequestId) retryingWith.value = null
+  }
 }
 
 async function performSearchWithCookies() {
   if (showFamilyFriendlyOnly.value) return
   const requestId = searchRequestId
   const page = searchPage.value
-  isRetryingWithCookies.value = true
-  cookieSearchFailed.value = false
+  retryingWith.value = 'cookies'
+  failedRetry.value = null
   try {
     const response = await ytDlp.ytDlpSearch(processedQuery.value, searchParams.value, page)
     if (requestId !== searchRequestId || showFamilyFriendlyOnly.value) return
@@ -662,6 +751,7 @@ async function performSearchWithCookies() {
       throw new Error('Authenticated search failed')
     }
     searchNotice.value = null
+    if (page === 1) nextPageFailed.value = false
     shownResults.value = page === 1 ? response.results : shownResults.value.concat(response.results)
     searchSucceeded.value = true
     apiUsed.value = 'yt-dlp'
@@ -673,11 +763,11 @@ async function performSearchWithCookies() {
     fillMissingMetadata(processedQuery.value, response.results)
   } catch {
     if (requestId === searchRequestId) {
-      cookieSearchFailed.value = true
+      failedRetry.value = 'cookies'
       if (page > 1) hasMoreResults.value = false
     }
   } finally {
-    if (requestId === searchRequestId) isRetryingWithCookies.value = false
+    if (requestId === searchRequestId) retryingWith.value = null
   }
 }
 
@@ -815,7 +905,8 @@ function nextPage() {
  * @param {number} visibleBefore
  */
 async function loadMoreResults(visibleBefore) {
-  if (isLoadingMore.value) {
+  // A page of the results that a pending authenticated search replaces would mix into its own
+  if (isLoadingMore.value || isRetryingAuthenticated.value) {
     return
   }
 
@@ -843,6 +934,8 @@ async function loadNextPage() {
 
   if (apiUsed.value === 'yt-dlp') {
     await performSearchWithCookies()
+  } else if (apiUsed.value === 'youtube-account') {
+    await performSearchWithAccount(nextPageRef.value)
   } else if (apiUsed.value === 'local') {
     if (nextPageRef.value !== null) {
       await getNextpageLocal(payload)

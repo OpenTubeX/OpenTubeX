@@ -71,6 +71,7 @@ Search / Go to URL: Suchen / URL öffnen
 Search Filters:
   Possible Age Restriction Hint: "YouTube hat diese Suchanfrage möglicherweise mit einer Altersbeschränkung versehen."
   Cookie Search Failed: "Die Suche mit den konfigurierten Cookies ist fehlgeschlagen."
+  Account Search Failed: "Die Suche mit deinem YouTube-Konto ist fehlgeschlagen."
   Showing results for: "Ergebnisse für {query} werden angezeigt"
   Search instead for: "Stattdessen nach {query} suchen"
   Including results for: "Einschließlich Ergebnissen für {query}"

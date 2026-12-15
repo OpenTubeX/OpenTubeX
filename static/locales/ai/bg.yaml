@@ -3424,6 +3424,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube може да е наложил възрастово ограничение на тази заявка за търсене."
   Cookie Search Failed: "Търсенето с настроените бисквитки е неуспешно."
+  Account Search Failed: "Търсенето с вашия профил в YouTube е неуспешно."
   Showing results for: "Показват се резултати за {query}"
   Search instead for: "Търсене вместо това на {query}"
   Including results for: "Включително резултати за {query}"

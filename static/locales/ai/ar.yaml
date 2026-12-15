@@ -3462,6 +3462,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "قد يكون YouTube قد فرض قيدًا عمريًا على عبارة البحث هذه."
   Cookie Search Failed: "فشل البحث باستخدام ملفات تعريف الارتباط المحددة."
+  Account Search Failed: "فشل البحث باستخدام حسابك على YouTube."
   Showing results for: "عرض النتائج لـ {query}"
   Search instead for: "البحث بدلاً من ذلك عن {query}"
   Including results for: "تتضمن نتائج لـ {query}"

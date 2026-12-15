@@ -3394,6 +3394,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube bu arama sorgusuna yaş kısıtlaması uygulamış olabilir."
   Cookie Search Failed: "Yapılandırılan çerezlerle arama başarısız oldu."
+  Account Search Failed: "YouTube hesabınızla arama başarısız oldu."
   Showing results for: "{query} için sonuçlar gösteriliyor"
   Search instead for: "Bunun yerine {query} için ara"
   Including results for: "{query} için sonuçlar dahil"

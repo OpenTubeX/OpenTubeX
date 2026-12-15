@@ -541,3 +541,91 @@ test('clears prior results and loading after replacing a pending search with an 
   await expect(page.getByText('Prior result', { exact: false })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Fetch more results' })).toHaveCount(0)
 })
+
+test.describe('with a YouTube account', () => {
+  const ACCESS_TOKEN = 'test-access-token'
+  test.use({
+    seed: {
+      settings: {
+        generalAutoLoadMorePaginatedItemsEnabled: false,
+        baseTheme: 'system',
+        youTubeAccount: {
+          credentials: {
+            access_token: ACCESS_TOKEN,
+            refresh_token: 'test-refresh-token',
+            // Far enough ahead that the sign-in is never refreshed.
+            expiry_date: '2999-01-01T00:00:00.000Z',
+            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
+          },
+          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
+          pageId: null,
+          channelId: 'UCtestchannel000000000000',
+          signInId: 'test-sign-in'
+        }
+      }
+    }
+  })
+
+  test('searches with the YouTube account only when asked, and continues its results', async ({ page }) => {
+    const firstPage = JSON.parse(await readFile(new URL('../../fixtures/innertube/youtube-account/search.json', import.meta.url), 'utf8'))
+    const [video] = firstPage.contents.sectionListRenderer.contents[1].shelfRenderer.content.horizontalListRenderer.items
+      .filter(item => item.lockupViewModel?.contentType === 'LOCKUP_CONTENT_TYPE_MUSIC')
+    const nextVideo = structuredClone(video)
+    nextVideo.lockupViewModel.contentId = 'sampleVid02'
+    nextVideo.lockupViewModel.metadata.lockupMetadataViewModel.title.content = 'Next sample video'
+    const nextPage = {
+      continuationContents: {
+        sectionListContinuation: {
+          contents: [{ shelfRenderer: { content: { horizontalListRenderer: { items: [nextVideo] } } } }]
+        }
+      }
+    }
+    await page.route(/https:\/\/yt3\.(?:ggpht|googleusercontent)\.com\//, route => fulfillVisualFixture(route, 'avatar'))
+    await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+    // Observed from the start, so a request the account sends unasked fails the test
+    const accountRequests = []
+    page.on('request', request => {
+      if (!request.url().startsWith('https://www.youtube.com/youtubei/v1/search') ||
+        request.headers().authorization !== `Bearer ${ACCESS_TOKEN}`) return
+      const { context, query, params, continuation } = request.postDataJSON()
+      accountRequests.push({ client: context?.client?.clientName, query, params, continuation })
+    })
+    const requests = await searchForAgeGate(page)
+
+    let accountResponses = 0
+    await page.route('https://www.youtube.com/youtubei/v1/search**', route => {
+      const request = route.request()
+      if (request.headers().authorization !== `Bearer ${ACCESS_TOKEN}`) return route.fallback()
+      // The first try finds nothing, like an account that YouTube hides the results from too.
+      if (++accountResponses === 1) return route.fulfill({ json: {} })
+      return route.fulfill({ json: request.postDataJSON().continuation ? nextPage : firstPage })
+    })
+    // The account takes the place of the cookie setup hint.
+    await expect(page.getByText('Configure cookies in Settings', { exact: false })).toHaveCount(0)
+    const retry = page.getByRole('button', { name: 'Retry with YouTube account' })
+    await expect(retry).toBeVisible()
+    expect(accountRequests, 'YouTube learns nothing about the search from the account until asked').toEqual([])
+
+    await retry.click()
+    await expect(page.getByRole('alert')).toContainText('Search failed with your YouTube account.')
+    await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()
+    await expect(retry).toBeEnabled()
+
+    await retry.click()
+    await expect(page.getByRole('heading', { name: 'Sample restricted video', exact: true })).toBeVisible()
+    await expect(page.locator('.ft-list-channel')).toContainText('Sample Channel')
+    await expect(page.getByRole('link', { name: 'Sample Creator' }).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Sample playlist', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Confirm your age' })).toHaveCount(0)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    const accountSearch = { client: 'TVHTML5', query: QUERY, params: requests[0].params, continuation: undefined }
+    expect(accountRequests).toEqual([accountSearch, accountSearch])
+
+    await page.getByRole('button', { name: 'Fetch more results' }).click()
+    await expect(page.getByRole('heading', { name: 'Next sample video', exact: true })).toBeVisible()
+    await expect(page.getByText('There are no more results for this search')).toBeVisible()
+    expect(accountRequests.at(-1)).toEqual({ client: 'TVHTML5', query: undefined, params: undefined, continuation: 'sample-continuation' })
+    const cache = await page.evaluate(() => window.$store.getters.getSessionSearchHistory)
+    expect(cache.flatMap(entry => entry.data)).toEqual([])
+  })
+})

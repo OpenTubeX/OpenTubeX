@@ -3463,6 +3463,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "ייתכן ש-YouTube החיל הגבלת גיל על שאילתת החיפוש הזו."
   Cookie Search Failed: "החיפוש באמצעות קובצי העוגיות שהוגדרו נכשל."
+  Account Search Failed: "החיפוש באמצעות חשבון YouTube שלך נכשל."
   Showing results for: "מוצגות תוצאות עבור {query}"
   Search instead for: "לחפש במקום זאת את {query}"
   Including results for: "כולל תוצאות עבור {query}"

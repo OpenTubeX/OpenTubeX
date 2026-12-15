@@ -1,9 +1,11 @@
+import { YTNodes } from 'youtubei.js'
+
 import { calculatePublishedDate } from '../feed-metadata.js'
 import { isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber } from '../youtube-text.js'
 import { createLocalFeedParsers } from './local-feed-parsers.js'
 
 // Signed-in requests use the YouTube TV client, the only one that accepts
-// tokens from the TV sign-in. Its responses use TV renderers, which
+// tokens from the TV sign-in. Its responses mostly use TV renderers, which
 // youtubei.js does not parse.
 
 const { parseLocalSubscriberCount } = createLocalFeedParsers(() => false)
@@ -714,4 +716,75 @@ export function parseWatchHistoryUrl(data) {
   if (data?.playabilityStatus?.status !== 'OK') return null
   const url = data.playbackTracking?.videostatsPlaybackUrl?.baseUrl
   return typeof url === 'string' && url.startsWith('https://') ? url : null
+}
+
+/**
+ * Signed in, search results show the channel, views and date in one row,
+ * which does not tell the channel apart. The menu of the video names it, so a
+ * first part with that name becomes a row of its own, like the byline of
+ * other lockups.
+ * @param {any} lockup a TV `lockupViewModel`
+ * @param {string} author the channel the menu names
+ * @returns {any}
+ */
+function splitBylineRow(lockup, author) {
+  const metadata = lockup.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel
+  const [row, ...otherRows] = metadata?.metadataRows ?? []
+  const [first, ...rest] = row?.metadataParts ?? []
+  if (otherRows.length > 0 || rest.length === 0 || first?.text?.content?.trim() !== author) return lockup
+
+  const split = structuredClone(lockup)
+  split.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows = [
+    { ...row, metadataParts: [first] },
+    { ...row, metadataParts: rest }
+  ]
+  return split
+}
+
+/**
+ * A page of search results. The TV app lists them in the first shelf, and
+ * after it shelves of longer videos, songs, Shorts and playlists that the
+ * results already cover, so only the first shelf is read. Channel names do
+ * not link to the channel there, but the Go to channel item in the menu of a
+ * video and the first part of a playlist do.
+ * @param {any} data TV `search` response, or one of its continuations
+ * @param {(lockup: YTNodes.LockupView) => any} parseLockup parses a result in the local API's shape
+ * @returns {{ results: any[], continuation: string | null }}
+ */
+export function parseSearchPage(data, parseLockup) {
+  const sectionList = data?.continuationContents?.sectionListContinuation ?? data?.contents?.sectionListRenderer
+  const list = (sectionList?.contents ?? [])
+    .map(section => section?.shelfRenderer?.content?.horizontalListRenderer)
+    .find(Boolean)
+
+  const results = (list?.items ?? []).flatMap(item => {
+    const lockup = item?.lockupViewModel
+    if (!lockup) return []
+    const menu = lockup.rendererContext?.commandContext?.onLongPress?.innertubeCommand?.showMenuCommand
+    const author = readText(menu?.subtitle).trim()
+    const result = parseLockup(new YTNodes.LockupView(author ? splitBylineRow(lockup, author) : lockup))
+    if (!result) return []
+
+    if (result.type === 'video') {
+      const authorId = (menu?.menu?.menuRenderer?.items ?? [])
+        .map(entry => entry?.menuNavigationItemRenderer?.navigationEndpoint?.browseEndpoint?.browseId)
+        .find(id => typeof id === 'string' && id.startsWith('UC'))
+      if (!result.authorId && authorId) result.authorId = authorId
+      if (!result.author && author) result.author = author
+    } else if (result.type === 'playlist' && !result.channelId) {
+      const part = lockup.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows?.[0]
+        ?.metadataParts?.[0]?.text
+      const channelId = part?.commandRuns?.[0]?.onTap?.innertubeCommand?.browseEndpoint?.browseId
+      if (typeof channelId === 'string' && channelId.startsWith('UC') && typeof part.content === 'string') {
+        result.channelId = channelId
+        result.channelName = part.content
+      }
+    }
+    return [result]
+  })
+  const continuation = [...(list?.continuations ?? []), ...(sectionList?.continuations ?? [])]
+    .map(entry => entry?.nextContinuationData?.continuation)
+    .find(token => typeof token === 'string') ?? null
+
+  return { results, continuation }
 }

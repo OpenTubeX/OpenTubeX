@@ -107,6 +107,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: ہو سکتا ہے YouTube نے اس تلاش پر عمر کی پابندی لگا دی ہو۔
   Cookie Search Failed: ترتیب دی گئی کوکیز کے ساتھ تلاش ناکام ہو گئی۔
+  Account Search Failed: "آپ کے YouTube اکاؤنٹ کے ساتھ تلاش ناکام ہو گئی۔"
   Showing results for: '{query} کے نتائج دکھائے جا رہے ہیں'
   Search instead for: اس کے بجائے {query} تلاش کریں
   Including results for: '{query} کے نتائج بھی شامل ہیں'

@@ -3394,6 +3394,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube potrebbe aver applicato una restrizione di età a questa ricerca."
   Cookie Search Failed: "La ricerca con i cookie configurati non è riuscita."
+  Account Search Failed: "La ricerca con il tuo account YouTube non è riuscita."
   Showing results for: "Sono mostrati i risultati per {query}"
   Search instead for: "Cerca invece {query}"
   Including results for: "Sono inclusi i risultati per {query}"

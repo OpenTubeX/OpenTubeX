@@ -3790,6 +3790,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube kan ha sett ei aldersgrense for dette søket."
   Cookie Search Failed: "Søk med dei konfigurerte informasjonskapslane mislukkast."
+  Account Search Failed: "Søk med YouTube-kontoen din mislukkast."
   Showing results for: "Viser resultat for {query}"
   Search instead for: "Søk heller etter {query}"
   Including results for: "Inkluderer resultat for {query}"

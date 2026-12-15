@@ -3394,6 +3394,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube mohl pro tento vyhledávací dotaz nastavit věkové omezení."
   Cookie Search Failed: "Vyhledávání s nastavenými cookies selhalo."
+  Account Search Failed: "Vyhledávání pomocí vašeho účtu YouTube selhalo."
   Showing results for: "Zobrazují se výsledky pro {query}"
   Search instead for: "Místo toho hledat {query}"
   Including results for: "Včetně výsledků pro {query}"

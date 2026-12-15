@@ -3472,6 +3472,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube heeft mogelijk een leeftijdsbeperking ingesteld voor deze zoekopdracht."
   Cookie Search Failed: "Zoeken met de ingestelde cookies is mislukt."
+  Account Search Failed: "Zoeken met je YouTube-account is mislukt."
   Showing results for: "Resultaten voor {query} worden weergegeven"
   Search instead for: "In plaats daarvan zoeken naar {query}"
   Including results for: "Inclusief resultaten voor {query}"

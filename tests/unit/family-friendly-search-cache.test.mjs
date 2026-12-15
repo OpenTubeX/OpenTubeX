@@ -26,7 +26,6 @@ test('enabling family friendly results searches again instead of keeping unrestr
     vm.runInNewContext(watcher, {
       watch: (_source, cb) => { callback = cb },
       showFamilyFriendlyOnly: { value: false },
-      isRetryingWithCookies: { value: false },
       apiUsed: { value: apiUsed },
       processedQuery: { value: 'query' },
       getRouteSearchSettings: () => ({}),
