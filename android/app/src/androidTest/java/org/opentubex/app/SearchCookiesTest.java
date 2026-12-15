@@ -91,12 +91,12 @@ public class SearchCookiesTest {
             try {
                 await(view, "document.querySelector('.searchNotice h3')?.textContent === 'Confirm your age'");
                 await(view, "document.querySelector('.searchNotice')?.textContent.includes('Configure')");
-                assertEquals("No retry without cookies", "false", evaluate(view, "!!document.querySelector('.searchRetryButton')"));
+                assertEquals("No retry without cookies", "false", evaluate(view, "!!document.querySelector('.searchRetryActions button')"));
                 evaluate(view, STORE + ".commit('setYtDlpPlaybackCookiesPath', '/private/yt-dlp-cookies.txt')");
-                await(view, "!!document.querySelector('.searchRetryButton')");
+                await(view, "!!document.querySelector('.searchRetryActions button')");
                 for (String pack : new String[] {"material", "remix"}) {
                     evaluate(view, "window.__searchCookiePackReady = false; " + STORE + ".dispatch('updateIconPack', '" + pack + "').then(() => window.__searchCookiePackReady = true)");
-                    await(view, "window.__searchCookiePackReady && !!document.querySelector('.searchRetryButton svg')");
+                    await(view, "window.__searchCookiePackReady && !!document.querySelector('.searchRetryActions button svg')");
                     shell("cmd uimode night yes");
                     await(view, "document.body.classList.contains('dark')");
                     capture(view, context, "search-cookies-" + pack + "-dark.png");
@@ -105,11 +105,11 @@ public class SearchCookiesTest {
                     capture(view, context, "search-cookies-" + pack + "-light.png");
                 }
                 evaluate(view, STORE + ".commit('setShowFamilyFriendlyOnly', true)");
-                await(view, "!document.querySelector('.searchRetryButton')");
+                await(view, "!document.querySelector('.searchRetryActions button')");
                 evaluate(view, STORE + ".commit('setShowFamilyFriendlyOnly', false)");
-                await(view, "!!document.querySelector('.searchRetryButton')");
-                evaluate(view, "document.querySelector('.searchRetryButton').click()");
-                await(view, "document.querySelector('.searchRetryButton')?.disabled && !!window.__searchCookieResolve");
+                await(view, "!!document.querySelector('.searchRetryActions button')");
+                evaluate(view, "document.querySelector('.searchRetryActions button').click()");
+                await(view, "document.querySelector('.searchRetryActions button')?.disabled && !!window.__searchCookieResolve");
                 assertEquals("The native extraction receives the saved session and encoded filters", "true", evaluate(view, """
                     (() => {
                         const request = window.__searchCookieRequests[0];
@@ -125,11 +125,11 @@ public class SearchCookiesTest {
                 assertEquals("Search options pass native validation", args.toString(),
                     new JSONArray(YtDlpArguments.validate(args)).toString());
                 evaluate(view, "window.__searchCookieReject(new Error('Fixture search failure'))");
-                await(view, "!!document.querySelector('[role=alert]') && !document.querySelector('.searchRetryButton').disabled");
-                evaluate(view, "document.querySelector('.searchRetryButton').click()");
+                await(view, "!!document.querySelector('[role=alert]') && !document.querySelector('.searchRetryActions button').disabled");
+                evaluate(view, "document.querySelector('.searchRetryActions button').click()");
                 await(view, "window.__searchCookieRequests.length === 2");
                 evaluate(view, "window.__searchCookieResolve({ stdout: JSON.stringify({ entries: [{ id: 'dQw4w9WgXcQ', title: 'Recovered cookie search result' }, { id: 'PLfixture', ie_key: 'YoutubeTab', title: 'Recovered playlist' }] }) })");
-                await(view, "!!document.querySelector('.ft-list-item') && !document.querySelector('.searchRetryButton') && !document.querySelector('.searchNotice')");
+                await(view, "!!document.querySelector('.ft-list-item') && !document.querySelector('.searchRetryActions button') && !document.querySelector('.searchNotice')");
                 await(view, "[...document.querySelectorAll('.ft-list-item')].some(card => card.textContent.includes('Recovered playlist') && card.querySelector('.videoCountContainer .inner')?.textContent.trim() === '10' && card.querySelector('.thumbnailImage')?.naturalWidth > 0)");
                 JSONArray playlistArgs = new JSONArray(evaluate(view, "window.__searchCookieRequests[2].args"));
                 assertEquals("Playlist options pass native validation", playlistArgs.toString(),
@@ -145,7 +145,7 @@ public class SearchCookiesTest {
                 evaluate(view, "document.querySelector('.searchStatus .statusMessageActions button').click()");
                 await(view, "window.__searchCookieRequests.length === 4");
                 evaluate(view, "window.__searchCookieResolve({ stdout: JSON.stringify({ entries: [] }) })");
-                await(view, "!!document.querySelector('[role=alert]') && !document.querySelector('.searchRetryButton').disabled");
+                await(view, "!!document.querySelector('[role=alert]') && !document.querySelector('.searchRetryActions button').disabled");
             } finally {
                 evaluate(view, """
                     (() => {
@@ -213,7 +213,7 @@ public class SearchCookiesTest {
             Thread.sleep(100);
         }
         assertEquals(condition + "; notice: " + evaluate(view, "document.querySelector('.searchNotice')?.textContent") +
-            "; retry: " + evaluate(view, "document.querySelector('.searchRetryButton')?.textContent") +
+            "; retry: " + evaluate(view, "document.querySelector('.searchRetryActions button')?.textContent") +
             "; scheme: " + evaluate(view, "matchMedia('(prefers-color-scheme: dark)').matches"), "true", evaluate(view, condition));
     }
 }
