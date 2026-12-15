@@ -1,5 +1,5 @@
 // @ts-check
-import { SECRET_SETTINGS } from '../nonTransferableSettings.js'
+import { SECRET_SETTINGS } from '../settingTraits.js'
 
 /**
  * Encrypts and decrypts with a key the system keeps, such as the OS keychain.

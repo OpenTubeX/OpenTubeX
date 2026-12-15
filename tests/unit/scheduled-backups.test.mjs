@@ -8,7 +8,8 @@ import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.j
 import { createScheduledBackups } from '../../src/main/scheduledBackups.js'
 import { createBackupArchiveFactory } from '../../src/main/backupArchive.js'
 import { readUnifiedBackup } from '../../src/renderer/helpers/unifiedBackup.js'
-import { getTransferableSettings, NON_TRANSFERABLE_SETTINGS } from '../../src/nonTransferableSettings.js'
+import { getTransferableSettings } from '../../src/nonTransferableSettings.js'
+import { NON_TRANSFERABLE_SETTINGS } from '../../src/settingTraits.js'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
 
 const workerPath = new URL('../../src/main/backupArchiveWorker.js', import.meta.url)

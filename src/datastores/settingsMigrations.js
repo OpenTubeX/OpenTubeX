@@ -1,12 +1,11 @@
 import { splitInvidiousInstanceCredentials } from '../apiBackends.js'
 import { navigationItemsFromLegacySettings } from '../navigationItems.js'
-import { NON_TRANSFERABLE_SETTINGS } from '../nonTransferableSettings.js'
 import { createDefaultSettings } from '../settingsDefaults.js'
+import { NON_SYNCABLE_SETTINGS } from '../settingTraits.js'
 import { isPlainObject } from '../sharedUtils.js'
 import { ytDlpCookieUsesFromSwitches } from '../ytDlpCookieUses.js'
 import { areJsonValuesEqual } from '../renderer/helpers/jsonValues.js'
 import { COMPACT_PHONE_MINI_PLAYER_CONTROLS, DEFAULT_PHONE_MINI_PLAYER_CONTROLS } from '../renderer/helpers/miniPlayerControls.js'
-import { DEVICE_LOCAL_SETTING_KEYS } from '../renderer/helpers/platformSettings.js'
 
 // The settings that the migrations write have the same defaults everywhere.
 const SETTING_DEFAULTS = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
@@ -496,8 +495,7 @@ export function migrateLegacySettings(settings) {
 export function migrateLegacySyncedSettings(remote) {
   const migrated = { ...remote }
   for (const rule of LEGACY_SETTING_RULES) {
-    if (rule.to === null || rule.sync === false ||
-      DEVICE_LOCAL_SETTING_KEYS.has(rule.to) || NON_TRANSFERABLE_SETTINGS.has(rule.to)) continue
+    if (rule.to === null || rule.sync === false || NON_SYNCABLE_SETTINGS.has(rule.to)) continue
     const synced = rule.from.filter(key => remote[key])
     if (synced.length === 0) continue
     const legacy = legacyValuesOf(rule, key => Boolean(remote[key]), key => remote[key].value)

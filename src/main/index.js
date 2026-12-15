@@ -24,7 +24,8 @@ import {
   UI_SCALE,
 } from '../constants'
 import { isCustomThemeValue } from '../customTheme'
-import { SHARED_ONLY_SETTINGS, profileSettingsOf } from '../profileSettings.js'
+import { profileSettingsOf } from '../profileSettings.js'
+import { SHARED_ONLY_SETTINGS } from '../settingTraits.js'
 import { applySyncServerUserAgent } from '../syncServerUserAgent'
 import { applyYouTubeUserAgent } from '../youTubeUserAgent'
 import * as baseHandlers from '../datastores/handlers/base'

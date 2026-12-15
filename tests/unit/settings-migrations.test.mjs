@@ -1145,8 +1145,7 @@ test('replaces the switch for each choice with a list of the choices that were o
 })
 
 const { createDefaultSettings } = await import('../../src/settingsDefaults.js')
-const { NON_TRANSFERABLE_SETTINGS } = await import('../../src/nonTransferableSettings.js')
-const { DEVICE_LOCAL_SETTING_KEYS } = await import('../../src/renderer/helpers/platformSettings.js')
+const { NON_SYNCABLE_SETTINGS } = await import('../../src/settingTraits.js')
 const SETTING_DEFAULTS = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
 const FORMER_DEFAULT_QUICK_SETTINGS = ['baseTheme', 'mainColor', 'uiScale', 'thumbnailSize', 'defaultQuality', 'playNextVideo',
   'enableSubtitlesByDefault', 'listType', 'playlistViewType', 'hideRecommendedVideos', 'hideComments', 'currentLocale', 'region']
@@ -1279,7 +1278,7 @@ for (const [legacy, expected, { sync = true, times = {} } = {}] of LEGACY_SETTIN
       assert.equal(stored.syncServerSettingUpdatedAt?.[key], 10, `saved ${key} keeps the edit time of the setting it replaced`)
     }
 
-    const syncedKeys = keys.filter(key => !DEVICE_LOCAL_SETTING_KEYS.has(key) && !NON_TRANSFERABLE_SETTINGS.has(key))
+    const syncedKeys = keys.filter(key => !NON_SYNCABLE_SETTINGS.has(key))
     if (sync) {
       const entries = Object.fromEntries(Object.entries(legacy).map(([key, value]) => [key, {
         key, value, updatedAt: times[key] ?? (Object.hasOwn(expected, key) ? 20 : 10),
