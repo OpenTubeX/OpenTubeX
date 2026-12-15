@@ -61,8 +61,7 @@ export function parseLocalVideoMusicTracks(videoInfo) {
     }
 
     for (const card of section.contents) {
-      // YouTube.js doesn't know `CardView`, so this is its generated class
-      if (card.type !== 'CardView' || card.accessibility_id !== 'music_album_hero_card') {
+      if (!card.is(YTNodes.CardView) || card.accessibility_id !== 'music_album_hero_card') {
         continue
       }
 
@@ -77,11 +76,11 @@ export function parseLocalVideoMusicTracks(videoInfo) {
         artist: artist ?? '',
         album: '',
         license: '',
-        thumbnail: card.background?.image?.sources?.[0]?.url ?? '',
+        thumbnail: card.background?.image[0]?.url ?? '',
         videoId: undefined,
         channelId: undefined,
-        label: card.body_content.top_content?.text ?? '',
-        playlistId: card.renderer_context?.commandContext?.onTap?.innertubeCommand?.payload?.playlistId
+        label: card.body_content?.top_content?.text ?? '',
+        playlistId: card.renderer_context.command_context?.on_tap?.payload?.playlistId
       })
     }
   }

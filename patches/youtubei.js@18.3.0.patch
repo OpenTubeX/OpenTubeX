@@ -28,6 +28,53 @@ index 0000000000000000000000000000000000000000..beda09ff8f63170424feeba91e50dc99
 +        this.paragraphs = data.paragraphs?.map((paragraph) => Text.fromAttributed(paragraph.text)) ?? [];
 +    }
 +}
+diff --git a/dist/src/parser/classes/CardView.d.ts b/dist/src/parser/classes/CardView.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..29aa4eefeb9b19ed8600d3cf9e031a90d08e6a5e
+--- /dev/null
++++ b/dist/src/parser/classes/CardView.d.ts
+@@ -0,0 +1,14 @@
++import { YTNode } from '../helpers.js';
++import { type RawNode } from '../index.js';
++import HeroCardBackgroundView from './HeroCardBackgroundView.js';
++import HeroCardBodyView from './HeroCardBodyView.js';
++import RendererContext from './misc/RendererContext.js';
++export default class CardView extends YTNode {
++    static type: string;
++    card_style: string;
++    background: HeroCardBackgroundView | null;
++    body_content: HeroCardBodyView | null;
++    accessibility_id: string;
++    renderer_context: RendererContext;
++    constructor(data: RawNode);
++}
+diff --git a/dist/src/parser/classes/CardView.js b/dist/src/parser/classes/CardView.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e47fb2ae574e06611c8c84f9e76c490a45fda04e
+--- /dev/null
++++ b/dist/src/parser/classes/CardView.js
+@@ -0,0 +1,21 @@
++import { YTNode } from '../helpers.js';
++import { Parser } from '../index.js';
++import HeroCardBackgroundView from './HeroCardBackgroundView.js';
++import HeroCardBodyView from './HeroCardBodyView.js';
++import RendererContext from './misc/RendererContext.js';
++export default class CardView extends YTNode {
++    static type = 'CardView';
++    card_style;
++    background;
++    body_content;
++    accessibility_id;
++    renderer_context;
++    constructor(data) {
++        super();
++        this.card_style = data.cardStyle;
++        this.background = Parser.parseItem(data.background, HeroCardBackgroundView);
++        this.body_content = Parser.parseItem(data.bodyContent, HeroCardBodyView);
++        this.accessibility_id = data.accessibilityId;
++        this.renderer_context = new RendererContext(data.rendererContext);
++    }
++}
 diff --git a/dist/src/parser/classes/CommentFilterContextView.d.ts b/dist/src/parser/classes/CommentFilterContextView.d.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..38ae8fba7c1c76c25f316b3b989e65694a8ba096
@@ -150,6 +197,72 @@ index 66690decd06b861f47529a511960365e6fb672c3..df9ebfe1a3e03c66e8c0cbd1f7ed5acd
          ]);
          this.panel_identifier = data.panelIdentifier;
          if ('identifier' in data) {
+diff --git a/dist/src/parser/classes/HeroCardBackgroundView.d.ts b/dist/src/parser/classes/HeroCardBackgroundView.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc67c99fe147926bbf11a92013b959364698737a
+--- /dev/null
++++ b/dist/src/parser/classes/HeroCardBackgroundView.d.ts
+@@ -0,0 +1,8 @@
++import { YTNode } from '../helpers.js';
++import { type RawNode } from '../index.js';
++import Thumbnail from './misc/Thumbnail.js';
++export default class HeroCardBackgroundView extends YTNode {
++    static type: string;
++    image: Thumbnail[];
++    constructor(data: RawNode);
++}
+diff --git a/dist/src/parser/classes/HeroCardBackgroundView.js b/dist/src/parser/classes/HeroCardBackgroundView.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..66152f7c172777fbe3181a8944f147fa33b5eff9
+--- /dev/null
++++ b/dist/src/parser/classes/HeroCardBackgroundView.js
+@@ -0,0 +1,10 @@
++import { YTNode } from '../helpers.js';
++import Thumbnail from './misc/Thumbnail.js';
++export default class HeroCardBackgroundView extends YTNode {
++    static type = 'HeroCardBackgroundView';
++    image;
++    constructor(data) {
++        super();
++        this.image = Thumbnail.fromResponse(data.image);
++    }
++}
+diff --git a/dist/src/parser/classes/HeroCardBodyView.d.ts b/dist/src/parser/classes/HeroCardBodyView.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..519fc57446d1f4ddc0d67dae9fcd6a9ae3f091e8
+--- /dev/null
++++ b/dist/src/parser/classes/HeroCardBodyView.d.ts
+@@ -0,0 +1,10 @@
++import { YTNode } from '../helpers.js';
++import { type RawNode } from '../index.js';
++import LinearLayoutView from './LinearLayoutView.js';
++import ThumbnailBadgeView from './ThumbnailBadgeView.js';
++export default class HeroCardBodyView extends YTNode {
++    static type: string;
++    body_content: LinearLayoutView | null;
++    top_content: ThumbnailBadgeView | null;
++    constructor(data: RawNode);
++}
+diff --git a/dist/src/parser/classes/HeroCardBodyView.js b/dist/src/parser/classes/HeroCardBodyView.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9a72ecf824825edbaab0bfc9733db2a82b32da1
+--- /dev/null
++++ b/dist/src/parser/classes/HeroCardBodyView.js
+@@ -0,0 +1,14 @@
++import { YTNode } from '../helpers.js';
++import { Parser } from '../index.js';
++import LinearLayoutView from './LinearLayoutView.js';
++import ThumbnailBadgeView from './ThumbnailBadgeView.js';
++export default class HeroCardBodyView extends YTNode {
++    static type = 'HeroCardBodyView';
++    body_content;
++    top_content;
++    constructor(data) {
++        super();
++        this.body_content = Parser.parseItem(data.bodyContent, LinearLayoutView);
++        this.top_content = Parser.parseItem(data.topContent, ThumbnailBadgeView);
++    }
++}
 diff --git a/dist/src/parser/classes/InfoPanelContent.d.ts b/dist/src/parser/classes/InfoPanelContent.d.ts
 index 63eebc43fb0c2040aca0fad946da55c9e596974e..6446e60398f811b650e80f907ff04dde3877e0bc 100644
 --- a/dist/src/parser/classes/InfoPanelContent.d.ts
@@ -298,19 +411,50 @@ index 799817648a56ae8b509bf77cf205b1728897f808..e94d352b7a5c2e6cc1834038b02e1ace
          }));
          this.total_votes = new Text(data.totalVotes);
      }
+diff --git a/dist/src/parser/classes/RecognitionShelf.d.ts b/dist/src/parser/classes/RecognitionShelf.d.ts
+index 3eba5da5a5acfe0767fa1a1dcf6a581e5cc22f18..6826f8ff4f8da920adfb801604d2fe950d6af838 100644
+--- a/dist/src/parser/classes/RecognitionShelf.d.ts
++++ b/dist/src/parser/classes/RecognitionShelf.d.ts
+@@ -1,6 +1,7 @@
+ import { type RawNode } from '../index.js';
+ import { YTNode } from '../helpers.js';
+ import Button from './Button.js';
++import ButtonView from './ButtonView.js';
+ import Text from './misc/Text.js';
+ import Thumbnail from './misc/Thumbnail.js';
+ export default class RecognitionShelf extends YTNode {
+@@ -8,7 +9,7 @@ export default class RecognitionShelf extends YTNode {
+     title: Text;
+     subtitle: Text;
+     avatars: Thumbnail[];
+-    button: Button | null;
++    button: Button | ButtonView | null;
+     surface: string;
+     constructor(data: RawNode);
+ }
 diff --git a/dist/src/parser/classes/RecognitionShelf.js b/dist/src/parser/classes/RecognitionShelf.js
-index 1c3582365177b9703a0eefa7d099ec24bf5728a1..44cfd978478531eb1975ba6c54b6033056668767 100644
+index 1c3582365177b9703a0eefa7d099ec24bf5728a1..45928b27b63b395e395c43e68b52fbbfec3a79e5 100644
 --- a/dist/src/parser/classes/RecognitionShelf.js
 +++ b/dist/src/parser/classes/RecognitionShelf.js
-@@ -14,7 +14,7 @@ export default class RecognitionShelf extends YTNode {
+@@ -1,6 +1,7 @@
+ import { Parser } from '../index.js';
+ import { YTNode } from '../helpers.js';
+ import Button from './Button.js';
++import ButtonView from './ButtonView.js';
+ import Text from './misc/Text.js';
+ import Thumbnail from './misc/Thumbnail.js';
+ export default class RecognitionShelf extends YTNode {
+@@ -14,8 +15,8 @@ export default class RecognitionShelf extends YTNode {
          super();
          this.title = new Text(data.title);
          this.subtitle = new Text(data.subtitle);
 -        this.avatars = data.avatars.map((avatar) => new Thumbnail(avatar));
+-        this.button = Parser.parseItem(data.button, Button);
 +        this.avatars = data.avatars?.map((avatar) => new Thumbnail(avatar)) ?? [];
-         this.button = Parser.parseItem(data.button, Button);
++        this.button = Parser.parseItem(data.button, [Button, ButtonView]);
          this.surface = data.surface;
      }
+ }
 diff --git a/dist/src/parser/classes/ShoppingContentLineItemView.d.ts b/dist/src/parser/classes/ShoppingContentLineItemView.d.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..68ec9419255f0e7d5d6f2d128bbda93027e4d95e
@@ -638,7 +782,7 @@ index 4f5594b0df155a5d5275643f135e3cad684a95d7..7474b77b685b1e4ccacd80d4ab5b68e3
      toString() {
          return this.text;
 diff --git a/dist/src/parser/nodes.d.ts b/dist/src/parser/nodes.d.ts
-index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..7cb78f1a36f13d16945fbe9d2bce4b081b4f2118 100644
+index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..6a81be5caa49accbbf6958cfce0943eaea90a9b5 100644
 --- a/dist/src/parser/nodes.d.ts
 +++ b/dist/src/parser/nodes.d.ts
 @@ -29,6 +29,7 @@ export { default as BackstageImage } from './classes/BackstageImage.js';
@@ -649,7 +793,15 @@ index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..7cb78f1a36f13d16945fbe9d2bce4b08
  export { default as BrowseFeedActions } from './classes/BrowseFeedActions.js';
  export { default as BrowserMediaSession } from './classes/BrowserMediaSession.js';
  export { default as Button } from './classes/Button.js';
-@@ -83,6 +84,7 @@ export { default as RunAttestationCommand } from './classes/commands/RunAttestat
+@@ -38,6 +39,7 @@ export { default as C4TabbedHeader } from './classes/C4TabbedHeader.js';
+ export { default as CallToActionButton } from './classes/CallToActionButton.js';
+ export { default as Card } from './classes/Card.js';
+ export { default as CardCollection } from './classes/CardCollection.js';
++export { default as CardView } from './classes/CardView.js';
+ export { default as CarouselHeader } from './classes/CarouselHeader.js';
+ export { default as CarouselItem } from './classes/CarouselItem.js';
+ export { default as CarouselItemView } from './classes/CarouselItemView.js';
+@@ -83,6 +85,7 @@ export { default as RunAttestationCommand } from './classes/commands/RunAttestat
  export { default as ShowDialogCommand } from './classes/commands/ShowDialogCommand.js';
  export { default as ShowSheetCommand } from './classes/commands/ShowSheetCommand.js';
  export { default as UpdateEngagementPanelContentCommand } from './classes/commands/UpdateEngagementPanelContentCommand.js';
@@ -657,7 +809,7 @@ index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..7cb78f1a36f13d16945fbe9d2bce4b08
  export { default as AuthorCommentBadge } from './classes/comments/AuthorCommentBadge.js';
  export { default as CommentActionButtons } from './classes/comments/CommentActionButtons.js';
  export { default as CommentDialog } from './classes/comments/CommentDialog.js';
-@@ -112,6 +114,7 @@ export { default as CompactVideo } from './classes/CompactVideo.js';
+@@ -112,6 +115,7 @@ export { default as CompactVideo } from './classes/CompactVideo.js';
  export { default as CompositeVideoPrimaryInfo } from './classes/CompositeVideoPrimaryInfo.js';
  export { default as ConfirmDialog } from './classes/ConfirmDialog.js';
  export { default as ContentListItemView } from './classes/ContentListItemView.js';
@@ -665,7 +817,16 @@ index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..7cb78f1a36f13d16945fbe9d2bce4b08
  export { default as ContentMetadataView } from './classes/ContentMetadataView.js';
  export { default as ContentPreviewImageView } from './classes/ContentPreviewImageView.js';
  export { default as ContinuationItem } from './classes/ContinuationItem.js';
-@@ -401,6 +404,7 @@ export { default as PlaylistMetadata } from './classes/PlaylistMetadata.js';
+@@ -210,6 +214,8 @@ export { default as HashtagHeader } from './classes/HashtagHeader.js';
+ export { default as HashtagTile } from './classes/HashtagTile.js';
+ export { default as Heatmap } from './classes/Heatmap.js';
+ export { default as HeatMarker } from './classes/HeatMarker.js';
++export { default as HeroCardBackgroundView } from './classes/HeroCardBackgroundView.js';
++export { default as HeroCardBodyView } from './classes/HeroCardBodyView.js';
+ export { default as HeroPlaylistThumbnail } from './classes/HeroPlaylistThumbnail.js';
+ export { default as HighlightsCarousel } from './classes/HighlightsCarousel.js';
+ export { default as HistorySuggestion } from './classes/HistorySuggestion.js';
+@@ -401,6 +407,7 @@ export { default as PlaylistMetadata } from './classes/PlaylistMetadata.js';
  export { default as PlaylistPanel } from './classes/PlaylistPanel.js';
  export { default as PlaylistPanelVideo } from './classes/PlaylistPanelVideo.js';
  export { default as PlaylistPanelVideoWrapper } from './classes/PlaylistPanelVideoWrapper.js';
@@ -673,7 +834,7 @@ index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..7cb78f1a36f13d16945fbe9d2bce4b08
  export { default as PlaylistSidebar } from './classes/PlaylistSidebar.js';
  export { default as PlaylistSidebarPrimaryInfo } from './classes/PlaylistSidebarPrimaryInfo.js';
  export { default as PlaylistSidebarSecondaryInfo } from './classes/PlaylistSidebarSecondaryInfo.js';
-@@ -458,6 +462,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
+@@ -458,6 +465,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
  export { default as ShareTarget } from './classes/ShareTarget.js';
  export { default as SheetView } from './classes/SheetView.js';
  export { default as Shelf } from './classes/Shelf.js';
@@ -685,7 +846,7 @@ index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..7cb78f1a36f13d16945fbe9d2bce4b08
  export { default as ShowCustomThumbnail } from './classes/ShowCustomThumbnail.js';
  export { default as ShowingResultsFor } from './classes/ShowingResultsFor.js';
 diff --git a/dist/src/parser/nodes.js b/dist/src/parser/nodes.js
-index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..0a9afd58d1a8475797c6be445c97e30670830c3d 100644
+index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..01d00b21e4664ea5b0d3e13bdd0f37dd005012eb 100644
 --- a/dist/src/parser/nodes.js
 +++ b/dist/src/parser/nodes.js
 @@ -31,6 +31,7 @@ export { default as BackstageImage } from './classes/BackstageImage.js';
@@ -696,7 +857,15 @@ index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..0a9afd58d1a8475797c6be445c97e306
  export { default as BrowseFeedActions } from './classes/BrowseFeedActions.js';
  export { default as BrowserMediaSession } from './classes/BrowserMediaSession.js';
  export { default as Button } from './classes/Button.js';
-@@ -85,6 +86,7 @@ export { default as RunAttestationCommand } from './classes/commands/RunAttestat
+@@ -40,6 +41,7 @@ export { default as C4TabbedHeader } from './classes/C4TabbedHeader.js';
+ export { default as CallToActionButton } from './classes/CallToActionButton.js';
+ export { default as Card } from './classes/Card.js';
+ export { default as CardCollection } from './classes/CardCollection.js';
++export { default as CardView } from './classes/CardView.js';
+ export { default as CarouselHeader } from './classes/CarouselHeader.js';
+ export { default as CarouselItem } from './classes/CarouselItem.js';
+ export { default as CarouselItemView } from './classes/CarouselItemView.js';
+@@ -85,6 +87,7 @@ export { default as RunAttestationCommand } from './classes/commands/RunAttestat
  export { default as ShowDialogCommand } from './classes/commands/ShowDialogCommand.js';
  export { default as ShowSheetCommand } from './classes/commands/ShowSheetCommand.js';
  export { default as UpdateEngagementPanelContentCommand } from './classes/commands/UpdateEngagementPanelContentCommand.js';
@@ -704,7 +873,7 @@ index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..0a9afd58d1a8475797c6be445c97e306
  export { default as AuthorCommentBadge } from './classes/comments/AuthorCommentBadge.js';
  export { default as CommentActionButtons } from './classes/comments/CommentActionButtons.js';
  export { default as CommentDialog } from './classes/comments/CommentDialog.js';
-@@ -114,6 +116,7 @@ export { default as CompactVideo } from './classes/CompactVideo.js';
+@@ -114,6 +117,7 @@ export { default as CompactVideo } from './classes/CompactVideo.js';
  export { default as CompositeVideoPrimaryInfo } from './classes/CompositeVideoPrimaryInfo.js';
  export { default as ConfirmDialog } from './classes/ConfirmDialog.js';
  export { default as ContentListItemView } from './classes/ContentListItemView.js';
@@ -712,7 +881,16 @@ index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..0a9afd58d1a8475797c6be445c97e306
  export { default as ContentMetadataView } from './classes/ContentMetadataView.js';
  export { default as ContentPreviewImageView } from './classes/ContentPreviewImageView.js';
  export { default as ContinuationItem } from './classes/ContinuationItem.js';
-@@ -403,6 +406,7 @@ export { default as PlaylistMetadata } from './classes/PlaylistMetadata.js';
+@@ -212,6 +216,8 @@ export { default as HashtagHeader } from './classes/HashtagHeader.js';
+ export { default as HashtagTile } from './classes/HashtagTile.js';
+ export { default as Heatmap } from './classes/Heatmap.js';
+ export { default as HeatMarker } from './classes/HeatMarker.js';
++export { default as HeroCardBackgroundView } from './classes/HeroCardBackgroundView.js';
++export { default as HeroCardBodyView } from './classes/HeroCardBodyView.js';
+ export { default as HeroPlaylistThumbnail } from './classes/HeroPlaylistThumbnail.js';
+ export { default as HighlightsCarousel } from './classes/HighlightsCarousel.js';
+ export { default as HistorySuggestion } from './classes/HistorySuggestion.js';
+@@ -403,6 +409,7 @@ export { default as PlaylistMetadata } from './classes/PlaylistMetadata.js';
  export { default as PlaylistPanel } from './classes/PlaylistPanel.js';
  export { default as PlaylistPanelVideo } from './classes/PlaylistPanelVideo.js';
  export { default as PlaylistPanelVideoWrapper } from './classes/PlaylistPanelVideoWrapper.js';
@@ -720,7 +898,7 @@ index 1b6b23b727521b5cb735a9785ff7bcaf73d82a55..0a9afd58d1a8475797c6be445c97e306
  export { default as PlaylistSidebar } from './classes/PlaylistSidebar.js';
  export { default as PlaylistSidebarPrimaryInfo } from './classes/PlaylistSidebarPrimaryInfo.js';
  export { default as PlaylistSidebarSecondaryInfo } from './classes/PlaylistSidebarSecondaryInfo.js';
-@@ -460,6 +464,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
+@@ -460,6 +467,10 @@ export { default as SharePanelTitleV15 } from './classes/SharePanelTitleV15.js';
  export { default as ShareTarget } from './classes/ShareTarget.js';
  export { default as SheetView } from './classes/SheetView.js';
  export { default as Shelf } from './classes/Shelf.js';
