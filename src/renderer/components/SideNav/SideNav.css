@@ -267,7 +267,7 @@
      the page, which shows around it. */
   .sideNav.floating {
     justify-content: center;
-    padding-inline: max(12px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))) max(12px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
+    padding-inline: max(12px, var(--safe-area-inset-inline-start, 0px)) max(12px, var(--safe-area-inset-inline-end, 0px));
     padding-block-end: calc(var(--mobile-nav-float-gap) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
     overflow: visible;
     background-color: transparent;
