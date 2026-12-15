@@ -3,43 +3,50 @@ Locale Name: 'toki pona'
 
 # Webkit Menu Bar
 File: 'ijo'
-Quit: 'tawa'
+Quit: 'o tawa'
 Edit: 'ante'
 Undo: 'tawa monsi'
 Redo: 'tawa sinpin'
-Cut: 'kama jo e ni'
-Copy: 'jasima'
-Paste: 'pali jasima'
-Delete: 'weka'
-Select all: 'kama jo e sitelin ale'
-Toggle Developer Tools: 'ante e ilo pi jan nasin'
+Cut: 'o tu'
+Copy: 'o kama jo'
+Paste: 'o pana'
+Delete: 'o weka'
+Select all: 'o kama jo e sitelen ale'
+Toggle Developer Tools: 'o kepeken ilo pi jan pali'
 Actual size: 'suli lon'
 Zoom in: 'lukin suli'
 Zoom out: 'lukin lili'
-Toggle fullscreen: 'ante e sitelin suli'
+Toggle fullscreen: 'o suli e sitelen'
 Window: 'lupa'
-Minimize: 'kama lili'
+Minimize: 'o kama lili'
 Close: 'pini'
 Back: 'tawa monsi'
 Forward: 'tawa sinpin'
-Open New Window: 'open lon lupa sin'
+Open New Window: 'o open e lupa sin'
 
 Version {versionNumber} is now available!  Click for more details: 'ilo pi nanpa {versionNumber} li lon! open la, sina ken sona mute'
-Download From Site: 'kama jo tan lipu'
-Are you sure you want to open this link?: 'sina wile ala wile open e ni?'
+Download From Site: 'o kama jo tan lipu'
+Are you sure you want to open this link?: 'sina wile ala wile tawa lipu ni?'
 
 # Search Bar
-Search / Go to URL: 'alasa / tawa lupa'
+Search / Go to URL: 'o alasa / o tawa lipu'
 Search Bar:
-  Clear Input: 'weka e sitelin'
+  Clear Input: 'o weka e sitelen'
   # In Filter Button
+  Remove: o weka
+  Open Search Container: o open e poki alasa
+  Search: o alasa
 Search Filters:
-  Search Filters: 'alasa kepeken nasin'
+  Search Filters: 'o alasa e nasin'
   Prioritize:
-    Most Relevant: 'sama e wile sina'
+    Most Relevant: 'sama wile sina'
+    Prioritize: o suli e ni
   Duration:
-    All Durations: tenpo ali
-    Duration: tenpo
+    All Durations: tenpo ale
+    Duration: suli tenpo
+    '< 3 minutes': tenpo lili lili
+    '3 - 20 minutes': tenpo lili en tenpo mute
+    '> 20 minutes': tenpo mute mute
   Features:
     Live: tenpo ni
     3D: 3D
@@ -47,9 +54,18 @@ Search Filters:
     HD: HD
     HDR: HDR
     VR180: VR180
+    Subtitles: sitelen toki
   Time:
-    Any Time: tenpo ali
+    Any Time: tenpo ale
     Time: tenpo
+    Today: tenpo suno ni
+    This Week: tenpo suno mute ni
+    This Month: tenpo mun ni
+    This Year: tenpo sike ni
+  Type:
+    Videos: sitelen tawa
+    Channels: lipu pi sitelen tawa
+    Movies: sitelen tawa pi tenpo suli
 Settings:
   # On Settings Page
   General Settings: {}
@@ -65,30 +81,37 @@ Video:
 Tooltips: {}
 Global:
   Videos: sitelen tawa
-  Shorts: lili
-  Live: tenpo ni
-  Sort By: 'nasin li seme?'
+  Shorts: sitelen tawa pi tenpo lili
+  Live: sitelen tawa pi tenpo ni
+  Sort By: 'o tawa e ni kepeken...'
   Counts:
     Video Count: 1 sitelen tawa | {count} sitelen tawa
-    Subscriber Count: 1 jan li kama jo | {count} jan li kama jo
+    Subscriber Count: 1 jan kute| {count} jan kute
     View Count: 1 lukin | {count} lukin
     Watching Count: 1 jan li lukin | {count} jan li lukin
     Channel Count: 1 toki nasin | {count} toki nasin
     Like Count: 1 musi | {count} musi
     Comment Count: 1 toki | {count} toki
-Close Banner: pini e sitelen esun
+Close Banner: o weka e sitelen esun
 New Window: lupa sin
 Preferences: wile
-Go to page: tawa lipu
+Go to page: tawa lipu {page}
 Search Listing:
   Label:
     New: sin
     4K: 4K
     8K: 8K
     360 Video: 360°
+    VR180: VR180
+    Subtitles: sitelen toki
+    3D: 3D
+    Closed Captions: sitelen toki
 Channel:
   Live:
     Live: tenpo ni
 More: mute
 Profile:
   Select All: kama jo e sitelin ale
+Compact side navigation: o lili e poki poka
+Expand side navigation: o suli e poki poka
+Search character limit: alasa sina li jo e sitelen pi mute mute. ni li ike
