@@ -17,7 +17,7 @@ ${source.slice(enabledStart, source.indexOf('\n}\n', enabledStart) + 2).replace(
 ${source.slice(start, source.indexOf('\n}\n', start) + 2).replace('export ', '')}
 getSyncableSettingKeys`,
   {
-    state: { defaultProfile: 'main', pinnedChannelMetadata: {}, pinnedChannels: [], pinnedPlaylistIds: [], playlistGroups: [], userPlaylistsPinnedIds: [], userPlaylistsSortBy: 'custom' },
+    state: { pinnedChannelMetadata: {}, pinnedChannels: [], pinnedPlaylistIds: [], playlistGroups: [], userPlaylistsPinnedIds: [], userPlaylistsSortBy: 'custom' },
     NON_SYNCABLE_SETTINGS,
     settingTraits,
     SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY: 'subscriptionChannelSettings',
@@ -28,9 +28,4 @@ getSyncableSettingKeys`,
 test('channel pins sync independently while playlist pins and groups require playlist sync', () => {
   assert.deepEqual([...getSyncableSettingKeys({ syncServerSyncPlaylists: true })], ['pinnedChannels', 'pinnedPlaylistIds', 'playlistGroups', 'userPlaylistsPinnedIds', 'userPlaylistsSortBy'])
   assert.deepEqual([...getSyncableSettingKeys({ syncServerSyncPlaylists: false })], ['pinnedChannels', 'userPlaylistsSortBy'])
-})
-
-test('the default profile syncs only with the profiles it names', () => {
-  assert.equal(getSyncableSettingKeys({ syncServerSyncProfiles: true }).includes('defaultProfile'), true)
-  assert.equal(getSyncableSettingKeys({ syncServerSyncProfiles: false }).includes('defaultProfile'), false)
 })

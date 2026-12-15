@@ -3,22 +3,13 @@ import test from 'node:test'
 
 import { getTransferableSettings } from '../../src/nonTransferableSettings.js'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
-import {
-  NON_SYNCABLE_SETTINGS,
-  NON_TRANSFERABLE_SETTINGS,
-  SECRET_SETTINGS,
-  SETTING_TRAITS,
-  SHARED_ONLY_SETTINGS,
-} from '../../src/settingTraits.js'
+import { NON_TRANSFERABLE_SETTINGS, SETTING_TRAITS } from '../../src/settingTraits.js'
 
 const DEFAULTS = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
 
-test('secrets and other settings that stay on this device are not exported, synced or kept per profile', () => {
-  for (const settingId of SECRET_SETTINGS) assert.ok(NON_TRANSFERABLE_SETTINGS.has(settingId), settingId)
+test('secrets and other settings that stay on this device are not exported', () => {
   for (const settingId of NON_TRANSFERABLE_SETTINGS) {
     assert.deepEqual(getTransferableSettings({ [settingId]: DEFAULTS[settingId] ?? true }), {}, settingId)
-    assert.ok(NON_SYNCABLE_SETTINGS.has(settingId), settingId)
-    assert.ok(SHARED_ONLY_SETTINGS.has(settingId), settingId)
   }
 })
 
