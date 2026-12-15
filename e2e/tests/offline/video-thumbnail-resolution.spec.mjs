@@ -5,7 +5,7 @@ async function openAppearance(page) {
   await goTo(page, 'settings')
   const content = page.locator('.settingsContent > [data-section="appearance"]')
   if (!await content.isVisible()) return goToSettingsSection(page, 'content-appearance')
-  await page.locator('.settingsWindow [data-settings-tab="content"]').click()
+  await page.locator('.settingsWindow [data-settings-tab="video-lists"]').click()
   return content
 }
 

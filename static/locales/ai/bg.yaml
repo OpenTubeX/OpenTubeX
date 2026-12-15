@@ -1991,7 +1991,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Изключване на хардуерното ускорение
   Interface Customizer:
-    Customize Interface: "Персонализиране на интерфейса"
+    Customize Player: "Персонализиране на плейъра"
     Preview: "Преглед"
     Desktop: "Компютър"
     Mobile: "Мобилно"
@@ -2012,6 +2012,7 @@ Settings:
   Highlight Changed Settings Label: Променени
   Subscription Tabs:
     Title: "Раздели с абонаменти"
+    Customize: "Персонализиране на разделите с абонаменти"
     Hint: "Променете реда на разделите на страницата „Абонаменти“. Скритите раздели запазват мястото си, когато ги покажете отново."
     Hidden: "(скрит)"
   Profile Setting: "Използва се само от {profile}. Изберете, за да използвате общата стойност."

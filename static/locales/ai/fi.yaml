@@ -1991,7 +1991,7 @@ Settings:
   Search Settings: Hae asetuksista
   No Settings Found: Asetuksia ei löytynyt
   Interface Customizer:
-    Customize Interface: "Mukauta käyttöliittymää"
+    Customize Player: "Mukauta soitinta"
     Preview: "Esikatselu"
     Desktop: "Tietokone"
     Mobile: "Mobiili"
@@ -2012,6 +2012,7 @@ Settings:
   Highlight Changed Settings Label: Muutetut
   Subscription Tabs:
     Title: "Tilausten välilehdet"
+    Customize: "Mukauta tilausten välilehtiä"
     Hint: "Muuta Tilaukset-sivun välilehtien järjestystä. Piilotetut välilehdet säilyttävät paikkansa, kun näytät ne uudelleen."
     Hidden: "(piilotettu)"
   Profile Setting: "Vain {profile} käyttää tätä. Valitse käyttääksesi jaettua arvoa."

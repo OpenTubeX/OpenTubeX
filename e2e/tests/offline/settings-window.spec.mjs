@@ -216,7 +216,7 @@ test.describe('settings', () => {
     await pressSettingsShortcut(app)
 
     await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="video-lists"]').click()
     const content = page.locator('.settingsContent')
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -397,7 +397,7 @@ test.describe('settings', () => {
   })
 
   test('moves Downloads and Settings from Quick Settings into the app header', async ({ page }) => {
-    const themeSection = await goToSettingsSection(page, 'layout')
+    const themeSection = await goToSettingsSection(page, 'appearance-navigation')
     const downloadsToggle = themeSection.getByRole('checkbox', {
       name: 'Move downloads to app header'
     })

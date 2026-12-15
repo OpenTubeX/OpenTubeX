@@ -569,7 +569,7 @@ Settings:
     Automatic unloading help: Malŝargi la plej malnovajn fonajn langetojn por liberigi memoron. Aktivaj kaj ludantaj langetoj restas ŝargitaj.
     Memory threshold help: Procento de la memorlimo de la bildigilo, ne de la tuta sistema RAM.
   Interface Customizer:
-    Customize Interface: Personecigi interfacon
+    Customize Player: "Personecigi ludilon"
     Preview: Antaŭrigardo
     Desktop: Labortablo
     Mobile: Poŝaparato
@@ -2069,6 +2069,7 @@ Settings:
   Highlight Changed Settings Label: Ŝanĝitaj
   Subscription Tabs:
     Title: "Abonaj langetoj"
+    Customize: "Personecigi abonajn langetojn"
     Hint: "Ŝanĝu la ordon de la langetoj en la paĝo Abonoj. Kaŝitaj langetoj konservas sian lokon por kiam vi denove montros ilin."
     Hidden: "(kaŝita)"
   Profile Setting: "Uzata nur de {profile}. Elektu por uzi la komunan valoron anstataŭe."

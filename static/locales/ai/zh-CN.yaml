@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: 正在解锁…
   No Settings Found: 未找到设置
   Interface Customizer:
-    Customize Interface: "自定义界面"
+    Customize Player: "自定义播放器"
     Preview: "预览"
     Desktop: "桌面"
     Mobile: "移动设备"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: 已更改
   Subscription Tabs:
     Title: "订阅标签页"
+    Customize: "自定义订阅标签页"
     Hint: "更改“订阅”页面上标签页的顺序。隐藏的标签页会保留其位置，以便再次显示。"
     Hidden: "（已隐藏）"
   Profile Setting: "仅 {profile} 使用。选择以改用共享值。"

@@ -1,17 +1,16 @@
 <template>
-  <div class="customizerLauncher">
-    <FtButton
-      data-settings-subpage="customize-interface"
-      :label="t('Settings.Interface Customizer.Customize Interface')"
-      :icon="['fas', 'sliders']"
-      @click="open = true"
-    />
-  </div>
+  <FtSettingsRow
+    :title="title"
+    :description="description"
+    :icon="icon"
+    :subpage="subpage"
+    @open="open = true"
+  />
 
   <FtSettingsSubpage
     :open="open"
-    :title="t('Settings.Interface Customizer.Customize Interface')"
-    :icon="['fas', 'sliders']"
+    :title="title"
+    :icon="icon"
     flush
     @close="open = false"
   >
@@ -23,10 +22,14 @@
       />
     </template>
     <div class="interfaceCustomizer">
-      <div class="customizerHeader">
+      <!-- A customizer with one tab shows it without a tab bar. -->
+      <div
+        v-if="hasTabs"
+        class="customizerHeader"
+      >
         <FtTabs
           class="customizerTabs"
-          :aria-label="t('Settings.Interface Customizer.Customize Interface')"
+          :aria-label="title"
           @keydown="handleTabKeydown($event, tabs, activeTabId, selectTab)"
         >
           <button
@@ -53,8 +56,8 @@
       <div
         :id="`${idPrefix}-panel`"
         class="customizerPanel"
-        role="tabpanel"
-        :aria-labelledby="`${idPrefix}-tab-${activeTabId}`"
+        :role="hasTabs ? 'tabpanel' : null"
+        :aria-labelledby="hasTabs ? `${idPrefix}-tab-${activeTabId}` : null"
       >
         <section
           class="customizerPreview"
@@ -183,8 +186,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, u
 import { useI18n } from 'vue-i18n'
 
 import ActionListCustomizer from '../../../ActionListCustomizer/ActionListCustomizer.vue'
-import FtButton from '../../../FtButton/FtButton.vue'
 import FtQuickSettingsMenu from '../../../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
+import FtSettingsRow from '../../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSubpage from '../../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtSyncedSettingIndicator from '../../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import FtTabs from '../../../FtTabs/FtTabs.vue'
@@ -207,10 +210,38 @@ import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../../../composables/useScrollClamp'
 import { useVisibleSubscriptionTabs } from '../../../../composables/useVisibleSubscriptionTabs'
 
+const props = defineProps({
+  // The `data-settings-subpage` name of the launcher, which settings search opens
+  subpage: {
+    type: String,
+    required: true
+  },
+  // Names the launcher and the subpage
+  title: {
+    type: String,
+    required: true
+  },
+  description: {
+    type: String,
+    default: ''
+  },
+  icon: {
+    type: Array,
+    required: true
+  },
+  // The editors that this launcher opens
+  tabIds: {
+    type: Array,
+    required: true,
+    validator: value => value.length > 0 && value.every(id => [
+      'navigation', 'quickSettings', 'subscriptionTabs', 'controlBar', 'fullscreenActions', 'miniPlayer'
+    ].includes(id))
+  }
+})
+
 const { t } = useI18n()
 const idPrefix = `interface-customizer-${useId().replaceAll(':', '')}`
 const open = ref(false)
-const activeTabId = ref('navigation')
 const usesPhoneLayout = usePhoneLayout()
 
 // The side navigation switches to the bottom bar at this width.
@@ -296,9 +327,15 @@ const tabs = computed(() => {
       // Start with the mini player this device shows.
       defaultPreviewMode: process.env.IS_CAPACITOR ? 'mobile' : 'desktop',
     },
-  ]
+  ].filter(tab => props.tabIds.includes(tab.id))
 })
+const hasTabs = computed(() => tabs.value.length > 1)
 
+// Opens on the first of its tabs.
+const selectedTabId = ref(null)
+const activeTabId = computed(() => (
+  tabs.value.some(tab => tab.id === selectedTabId.value) ? selectedTabId.value : tabs.value[0].id
+))
 const activeTab = computed(() => tabs.value.find(tab => tab.id === activeTabId.value))
 
 // Each tab remembers the preview state last chosen for it.
@@ -327,7 +364,7 @@ const editorScrollTops = {}
 async function selectTab(tabId) {
   if (tabId === activeTabId.value) return
   if (editorScrollRef.value) editorScrollTops[activeTabId.value] = editorScrollRef.value.scrollTop
-  activeTabId.value = tabId
+  selectedTabId.value = tabId
   await nextTick()
   const scroller = editorScrollRef.value
   if (!scroller) return

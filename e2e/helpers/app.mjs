@@ -1621,27 +1621,35 @@ export async function chooseTheme(page, { mode, light, dark }) {
   await expect(gallery).toBeHidden()
 }
 
-const INTERFACE_CUSTOMIZER_TABS = {
-  navigation: 'navigation',
-  'quick settings': 'quickSettings',
-  'subscription tabs': 'subscriptionTabs',
-  'control bar': 'controlBar',
-  'fullscreen actions': 'fullscreenActions',
-  'mini player': 'miniPlayer'
+// Each editor opens from the settings it belongs with, and the player's
+// editors share one customizer with a tab for each.
+const INTERFACE_CUSTOMIZERS = {
+  navigation: { section: 'appearance-navigation', launcher: 'Customize navigation' },
+  'quick settings': { section: 'appearance-navigation', launcher: 'Customize quick settings' },
+  'subscription tabs': { section: 'subscriptions', launcher: 'Customize subscription tabs' },
+  'control bar': { section: 'player', launcher: 'Customize player', tab: 'controlBar' },
+  'fullscreen actions': { section: 'player', launcher: 'Customize player', tab: 'fullscreenActions' },
+  'mini player': { section: 'player', launcher: 'Customize player', tab: 'miniPlayer' }
 }
 
 /**
- * Opens Customize interface from the Appearance settings and selects one of its tabs.
+ * Opens the customizer of one of the interface editors from its settings, and
+ * selects the editor's tab when the customizer has several.
  * @param {import('@playwright/test').Page} page
- * @param {'navigation' | 'quick settings' | 'subscription tabs' | 'control bar' | 'fullscreen actions'} tab
+ * @param {keyof typeof INTERFACE_CUSTOMIZERS} editor
  */
-export async function openInterfaceCustomizer(page, tab) {
-  const appearance = await goToSettingsSection(page, 'layout')
-  await appearance.getByRole('button', { name: 'Customize interface', exact: true }).click()
-  const tabButton = page.locator(`.interfaceCustomizer [data-settings-subpage-tab="${INTERFACE_CUSTOMIZER_TABS[tab]}"]`)
-  await tabButton.click()
-  await expect(tabButton).toHaveAttribute('aria-selected', 'true')
-  return page.locator('.interfaceCustomizer')
+export async function openInterfaceCustomizer(page, editor) {
+  const { section, launcher, tab } = INTERFACE_CUSTOMIZERS[editor]
+  const content = await goToSettingsSection(page, section)
+  await content.getByRole('button', { name: launcher, exact: true }).click()
+  const customizer = page.locator('.interfaceCustomizer')
+  await expect(customizer).toBeVisible()
+  if (tab) {
+    const tabButton = customizer.locator(`[data-settings-subpage-tab="${tab}"]`)
+    await tabButton.click()
+    await expect(tabButton).toHaveAttribute('aria-selected', 'true')
+  }
+  return customizer
 }
 
 /**

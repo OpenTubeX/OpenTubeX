@@ -62,42 +62,6 @@
         :description="profileMenuDescription(store, t, { compact: true })"
         :icon="['fas', 'circle-user']"
       />
-      <FtSettingsRow
-        v-if="!IS_CAPACITOR && !phoneLayout"
-        :title="t('Settings.General Settings.Extra Thumbnail Action Button.Extra Thumbnail Action Button')"
-        :icon="['fas', 'ellipsis-vertical']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Extra Thumbnail Action Button.Extra Thumbnail Action Button')"
-          :value="effectiveExtraThumbnailAction"
-          setting-key="extraThumbnailAction"
-          :select-names="extraThumbnailActionNames"
-          :select-values="extraThumbnailActionValues"
-          :option-icons="extraThumbnailActionIcons"
-          @change="extraThumbnailAction = $event"
-        />
-      </FtSettingsRow>
-      <template v-else>
-        <FtSettingsRow
-          v-for="side in thumbnailSwipeSides"
-          :key="side.settingKey"
-          :description="t('Settings.General Settings.Thumbnail Swipe Gestures.Description')"
-          :title="side.label"
-          :icon="getThumbnailSwipeIcon(store.getters[side.getter])"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="side.label"
-            :value="getThumbnailSwipeValue(store.getters[side.getter])"
-            :setting-key="side.settingKey"
-            :select-names="thumbnailSwipeActionNames"
-            :select-values="thumbnailSwipeActionValues"
-            :option-icons="thumbnailSwipeActionIcons"
-            @change="store.dispatch(side.updater, $event)"
-          />
-        </FtSettingsRow>
-      </template>
       <!-- Other platforms play through yt-dlp. With none, only YouTube is used. -->
       <FtSettingsRow
         v-if="supportsYtDlp"
@@ -355,7 +319,6 @@ import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGE
 
 import allLocales from '../../../../../static/locales/activeLocales.json'
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
-import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
 import { enabledPlatforms, setEnabledPlatforms } from '../../../helpers/enabledPlatforms'
@@ -374,7 +337,6 @@ const IS_SELF_HOSTED = !!process.env.IS_SELF_HOSTED
 const IS_IOS = !!process.env.IS_IOS
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_WINDOWS = process.platform === 'win32'
-const phoneLayout = usePhoneLayout()
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
 defineProps({
@@ -530,18 +492,6 @@ const { landingPageNames: defaultPageNames, landingPageValues: defaultPageValues
 
 const landingPage = useSetting('landingPage')
 
-const thumbnailSwipeSides = computed(() => [{
-  label: t('Settings.General Settings.Thumbnail Swipe Gestures.Left'),
-  settingKey: 'thumbnailLeftSwipeAction',
-  getter: 'getThumbnailLeftSwipeAction',
-  updater: 'updateThumbnailLeftSwipeAction'
-}, {
-  label: t('Settings.General Settings.Thumbnail Swipe Gestures.Right'),
-  settingKey: 'thumbnailRightSwipeAction',
-  getter: 'getThumbnailRightSwipeAction',
-  updater: 'updateThumbnailRightSwipeAction'
-}])
-
 const STARTUP_BEHAVIOR_VALUES = ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'loadLandingPage', 'emptySession']
 
 const startupBehaviorNames = computed(() => [
@@ -553,67 +503,6 @@ const startupBehaviorNames = computed(() => [
 ])
 
 const startupBehavior = useSetting('startupBehavior')
-
-const enableDownloads = computed(() => store.getters.getEnableDownloads)
-
-const extraThumbnailAction = useSetting('extraThumbnailAction')
-
-const effectiveExtraThumbnailAction = computed(() => (
-  extraThumbnailActionValues.value.includes(extraThumbnailAction.value)
-    ? extraThumbnailAction.value
-    : ''
-))
-
-const extraThumbnailActions = computed(() => [
-  ['', t('Settings.General Settings.Extra Thumbnail Action Button.None'), ['fas', 'xmark']],
-  ['history', t('Settings.General Settings.Extra Thumbnail Action Button.Mark as Watched'), ['fas', 'eye']],
-  ['markAsFullySeen', t('Video.Mark As Fully Watched'), ['fas', 'flag-checkered']],
-  ['markAsSeen', t('Subscriptions.Mark As Seen'), ['fas', 'check']],
-  ['playNext', t('Video.Play Next'), ['fas', 'play-next']],
-  ['addToQueue', t('Video.Add to Queue'), ['fas', 'add-to-queue']],
-  ...(USING_ELECTRON && store.getters.getTabsEnabled ? [['openBackgroundTab', t('Context Menu.Open in a Background Tab'), ['fas', 'clone']]] : []),
-  ['copyYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Copy YouTube Link'), ['fas', 'link']],
-  ['openYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Open in YouTube'), ['fab', 'youtube']],
-  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download'), ['fas', 'download']]] : []),
-])
-
-const extraThumbnailActionValues = computed(() => extraThumbnailActions.value.map(([value]) => value))
-const extraThumbnailActionNames = computed(() => extraThumbnailActions.value.map(([, name]) => name))
-const extraThumbnailActionIcons = computed(() => extraThumbnailActions.value.map(([, , icon]) => icon))
-
-const thumbnailSwipeActions = computed(() => [
-  ['disabled', t('Settings.Player Settings.Swipe Gestures.Disabled')],
-  ['addToPlaylist', t('User Playlists.Add to Playlist')],
-  ['history', t('Video.Mark As Watched')],
-  ['markAsFullySeen', t('Video.Mark As Fully Watched')],
-  ['quickBookmark', t('Tab Organizer.Icon Labels.Bookmark')],
-  ['addToQueue', t('Video.Add to Queue')],
-  ['playNext', t('Video.Play Next')],
-  ['copyYoutube', t('Video.Copy YouTube Link')],
-  ...(IS_CAPACITOR ? [['share', t('Share.Share Link')]] : []),
-  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download')]] : []),
-])
-function getThumbnailSwipeIcon(action) {
-  return {
-    addToPlaylist: ['fac', 'playlist-add'],
-    history: ['fas', 'eye'],
-    markAsFullySeen: ['fas', 'flag-checkered'],
-    quickBookmark: ['far', 'bookmark'],
-    addToQueue: ['fas', 'add-to-queue'],
-    playNext: ['fas', 'play-next'],
-    copyYoutube: ['fas', 'link'],
-    share: ['fas', 'share-nodes'],
-    download: ['fas', 'download'],
-  }[getThumbnailSwipeValue(action)] ?? ['fas', 'xmark']
-}
-
-const thumbnailSwipeActionValues = computed(() => thumbnailSwipeActions.value.map(([value]) => value))
-const thumbnailSwipeActionNames = computed(() => thumbnailSwipeActions.value.map(([, name]) => name))
-const thumbnailSwipeActionIcons = computed(() => thumbnailSwipeActionValues.value.map(getThumbnailSwipeIcon))
-
-function getThumbnailSwipeValue(action) {
-  return thumbnailSwipeActionValues.value.includes(action) ? action : 'disabled'
-}
 
 const LOCALE_VALUES = ['system', ...allLocales]
 

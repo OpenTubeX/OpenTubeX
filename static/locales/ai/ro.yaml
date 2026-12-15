@@ -1990,7 +1990,7 @@ Settings:
     Unlocking: Se deblochează…
   No Settings Found: Nu s-au găsit setări
   Interface Customizer:
-    Customize Interface: "Personalizează interfața"
+    Customize Player: "Personalizează playerul"
     Preview: "Previzualizare"
     Desktop: "Computer"
     Mobile: "Mobil"
@@ -2011,6 +2011,7 @@ Settings:
   Highlight Changed Settings Label: Modificate
   Subscription Tabs:
     Title: "File abonamente"
+    Customize: "Personalizează filele abonamentelor"
     Hint: "Schimbați ordinea filelor de pe pagina Abonamente. Filele ascunse își păstrează locul pentru când le afișați din nou."
     Hidden: "(ascunsă)"
   Profile Setting: "Folosit doar de {profile}. Selectează pentru a folosi valoarea comună."

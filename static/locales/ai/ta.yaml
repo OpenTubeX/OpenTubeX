@@ -2031,7 +2031,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: வன்பொருள் முடுக்கத்தை முடக்கு
   Interface Customizer:
-    Customize Interface: "இடைமுகத்தைத் தனிப்பயனாக்கு"
+    Customize Player: "பிளேயரைத் தனிப்பயனாக்கு"
     Preview: "முன்னோட்டம்"
     Desktop: "கணினி"
     Mobile: "மொபைல்"
@@ -2052,6 +2052,7 @@ Settings:
   Highlight Changed Settings Label: மாற்றப்பட்டவை
   Subscription Tabs:
     Title: "சந்தா தாவல்கள்"
+    Customize: "சந்தா தாவல்களைத் தனிப்பயனாக்கு"
     Hint: "சந்தாக்கள் பக்கத்தில் உள்ள தாவல்களின் வரிசையை மாற்றவும். மறைக்கப்பட்ட தாவல்கள் மீண்டும் காட்டப்படும்போது தங்கள் இடத்தைத் தக்கவைக்கும்."
     Hidden: "(மறைக்கப்பட்டது)"
   Profile Setting: "{profile} மட்டுமே பயன்படுத்துகிறது. பகிரப்பட்ட மதிப்பைப் பயன்படுத்தத் தேர்ந்தெடுக்கவும்."

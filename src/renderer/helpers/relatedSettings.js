@@ -31,14 +31,6 @@ export const RELATED_SETTINGS = {
     { key: 'Settings.Player Settings.Caption Appearance.Auto-select Translated Captions' },
     { key: 'Settings.Player Settings.Voice-over Translation.Enable' }
   ],
-  playerAppearance: [
-    { key: 'Settings.Player Settings.Sections.Player Controls' },
-    { key: 'Settings.Control Bar.Title' }
-  ],
-  playerControls: [
-    { key: 'Settings.Control Bar.Title' },
-    { key: 'Settings.Theme Settings.Use Grid Player Menu' }
-  ],
   tabs: [
     { key: 'Settings.General Settings.Startup Behavior.Startup Behavior' },
     { key: 'Settings.General Settings.Remember Tab Navigation History' }

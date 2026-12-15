@@ -2024,7 +2024,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Hardwareversnelling uitschakelen
   Interface Customizer:
-    Customize Interface: "Interface aanpassen"
+    Customize Player: "Speler aanpassen"
     Preview: "Voorbeeld"
     Desktop: "Desktop"
     Mobile: "Mobiel"
@@ -2045,6 +2045,7 @@ Settings:
   Highlight Changed Settings Label: Gewijzigd
   Subscription Tabs:
     Title: "Abonnementstabbladen"
+    Customize: "Abonnementstabbladen aanpassen"
     Hint: "Wijzig de volgorde van de tabbladen op de pagina Abonnementen. Verborgen tabbladen behouden hun plek voor wanneer je ze weer toont."
     Hidden: "(verborgen)"
   Profile Setting: "Alleen gebruikt door {profile}. Selecteer om in plaats daarvan de gedeelde waarde te gebruiken."

@@ -2053,7 +2053,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: غیرفعال کردن شتاب‌دهی سخت‌افزاری
   Interface Customizer:
-    Customize Interface: "سفارشی‌سازی رابط"
+    Customize Player: "سفارشی‌سازی پخش‌کننده"
     Preview: "پیش‌نمایش"
     Desktop: "رایانه"
     Mobile: "موبایل"
@@ -2074,6 +2074,7 @@ Settings:
   Highlight Changed Settings Label: تغییرکرده
   Subscription Tabs:
     Title: "برگه‌های اشتراک"
+    Customize: "سفارشی‌سازی برگه‌های اشتراک"
     Hint: "ترتیب برگه‌های صفحهٔ اشتراک‌ها را تغییر دهید. برگه‌های پنهان جای خود را برای زمانی که دوباره نمایششان دهید حفظ می‌کنند."
     Hidden: "(پنهان)"
   Profile Setting: "فقط {profile} از آن استفاده می‌کند. برای استفاده از مقدار مشترک انتخاب کنید."

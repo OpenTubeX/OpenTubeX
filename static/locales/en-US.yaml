@@ -920,7 +920,7 @@ Settings:
     Automatic unloading help: "Unload the oldest background tabs to free memory. Active and playing tabs stay loaded."
     Memory threshold help: "Percentage of the renderer's memory limit, not total system RAM."
   Interface Customizer:
-    Customize Interface: Customize interface
+    Customize Player: Customize player
     Preview: Preview
     Desktop: Desktop
     Mobile: Mobile
@@ -961,6 +961,7 @@ Settings:
     Mobile Mini Player: "Mobile mini player"
   Subscription Tabs:
     Title: "Subscription tabs"
+    Customize: Customize subscription tabs
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
     Hidden: "(hidden)"
   # On Settings Page

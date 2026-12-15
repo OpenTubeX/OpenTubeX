@@ -1994,7 +1994,7 @@ Settings:
     Unlocking: Aflæsi…
   No Settings Found: Engar stillingar fundust
   Interface Customizer:
-    Customize Interface: "Sérsníða viðmót"
+    Customize Player: "Sérsníða spilara"
     Preview: "Forskoðun"
     Desktop: "Tölva"
     Mobile: "Farsími"
@@ -2015,6 +2015,7 @@ Settings:
   Highlight Changed Settings Label: Breytt
   Subscription Tabs:
     Title: "Áskriftaflipar"
+    Customize: "Sérsníða áskriftaflipa"
     Hint: "Breyttu röð flipanna á síðunni Áskriftir. Faldir flipar halda sæti sínu þar til þú birtir þá aftur."
     Hidden: "(falið)"
   Profile Setting: "Aðeins notað af {profile}. Veldu til að nota sameiginlega gildið í staðinn."

@@ -71,7 +71,8 @@ export function getSettingsCategories({
       tabs: [
         { id: 'theme', labelKey: 'Settings.Theme Settings.Theme Settings', icon: ['fas', 'palette'] },
         { id: 'layout', labelKey: 'Settings.Categories.Layout', icon: ['fas', 'table-columns'] },
-        { id: 'content', labelKey: 'Settings.Quick Settings.Content', icon: ['fas', 'photo-film'] },
+        { id: 'navigation', labelKey: 'Settings.General Settings.Navigation.Navigation', icon: ['fas', 'compass'] },
+        { id: 'video-lists', labelKey: 'Settings.Distraction Free Settings.Rows.Video Lists', icon: ['fas', 'photo-film'] },
       ],
     },
     {
@@ -202,7 +203,8 @@ export function getSettingsCategories({
 const SECTION_LOCATIONS = {
   theme: ['appearance', 'theme'],
   layout: ['appearance', 'layout'],
-  'content-appearance': ['appearance', 'content'],
+  'appearance-navigation': ['appearance', 'navigation'],
+  'content-appearance': ['appearance', 'video-lists'],
   player: ['playback', 'player'],
   'caption-appearance': ['playback', 'captions'],
   channel: ['playback', 'channels'],

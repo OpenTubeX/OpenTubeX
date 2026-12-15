@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Låser upp…
   No Settings Found: Inga inställningar hittades
   Interface Customizer:
-    Customize Interface: "Anpassa gränssnitt"
+    Customize Player: "Anpassa spelaren"
     Preview: "Förhandsvisning"
     Desktop: "Dator"
     Mobile: "Mobil"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Ändrade
   Subscription Tabs:
     Title: "Prenumerationsflikar"
+    Customize: "Anpassa prenumerationsflikar"
     Hint: "Ändra ordningen på flikarna på sidan Prenumerationer. Dolda flikar behåller sin plats tills du visar dem igen."
     Hidden: "(dold)"
   Profile Setting: "Används bara av {profile}. Välj för att använda det delade värdet i stället."

@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Desblokeatzen…
   No Settings Found: Ez da ezarpenik aurkitu
   Interface Customizer:
-    Customize Interface: "Pertsonalizatu interfazea"
+    Customize Player: "Pertsonalizatu erreproduzigailua"
     Preview: "Aurrebista"
     Desktop: "Mahaigaina"
     Mobile: "Mugikorra"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Aldatuak
   Subscription Tabs:
     Title: "Harpidetzen fitxak"
+    Customize: "Pertsonalizatu harpidetzen fitxak"
     Hint: "Aldatu Harpidetzak orriko fitxen ordena. Ezkutatutako fitxek beren lekua gordetzen dute berriro erakusten dituzunerako."
     Hidden: "(ezkutatuta)"
   Profile Setting: "{profile} profilak bakarrik erabiltzen du. Hautatu balio partekatua erabiltzeko."

@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Låser opp…
   No Settings Found: Fant ingen innstillinger
   Interface Customizer:
-    Customize Interface: "Tilpass grensesnitt"
+    Customize Player: "Tilpass avspilleren"
     Preview: "Forhåndsvisning"
     Desktop: "Datamaskin"
     Mobile: "Mobil"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Endret
   Subscription Tabs:
     Title: "Abonnementsfaner"
+    Customize: "Tilpass abonnementsfaner"
     Hint: "Endre rekkefølgen på fanene på Abonnementer-siden. Skjulte faner beholder plassen sin til du viser dem igjen."
     Hidden: "(skjult)"
   Profile Setting: "Brukes bare av {profile}. Velg for å bruke den delte verdien i stedet."

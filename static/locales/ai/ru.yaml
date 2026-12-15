@@ -1948,7 +1948,7 @@ Settings:
   Search Settings: Поиск настроек
   No Settings Found: Настройки не найдены
   Interface Customizer:
-    Customize Interface: "Настроить интерфейс"
+    Customize Player: "Настроить проигрыватель"
     Preview: "Предпросмотр"
     Desktop: "Компьютер"
     Mobile: "Телефон"
@@ -1969,6 +1969,7 @@ Settings:
   Highlight Changed Settings Label: Изменённые
   Subscription Tabs:
     Title: "Вкладки подписок"
+    Customize: "Настроить вкладки подписок"
     Hint: "Измените порядок вкладок на странице «Подписки». Скрытые вкладки сохраняют своё место на случай, если вы снова их покажете."
     Hidden: "(скрыта)"
   Profile Setting: "Используется только в {profile}. Выберите, чтобы использовать общее значение."

@@ -1998,7 +1998,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Analluogi cyflymiad caledwedd
   Interface Customizer:
-    Customize Interface: "Addasu'r rhyngwyneb"
+    Customize Player: "Addasu'r chwaraewr"
     Preview: "Rhagolwg"
     Desktop: "Bwrdd gwaith"
     Mobile: "Symudol"
@@ -2019,6 +2019,7 @@ Settings:
   Highlight Changed Settings Label: Wedi newid
   Subscription Tabs:
     Title: "Tabiau tanysgrifio"
+    Customize: "Addasu'r tabiau tanysgrifio"
     Hint: "Newidiwch drefn y tabiau ar y dudalen Tanysgrifiadau. Mae tabiau cudd yn cadw eu lle ar gyfer pan fyddwch yn eu dangos eto."
     Hidden: "(cudd)"
   Profile Setting: "Dim ond {profile} sy'n ei ddefnyddio. Dewiswch i ddefnyddio'r gwerth a rennir yn lle."

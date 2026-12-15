@@ -570,6 +570,25 @@
       :title="t('Settings.Player Settings.Sections.Player Controls')"
       :icon="['fas', 'control-bar']"
     >
+      <div class="settingsRows">
+        <InterfaceCustomizer
+          subpage="customize-player"
+          :title="t('Settings.Interface Customizer.Customize Player')"
+          :icon="['fas', 'control-bar']"
+          :tab-ids="['controlBar', 'fullscreenActions', 'miniPlayer']"
+        />
+        <FtSettingSwitchRow
+          setting="usePlayerMenuGrid"
+          :title="t('Settings.Theme Settings.Use Grid Player Menu')"
+          :description="t('Tooltips.Theme Settings.Use Grid Player Menu')"
+          :icon="['fas', 'border-all']"
+        />
+        <FtSettingSwitchRow
+          setting="useFrostedGlassPlayerUi"
+          :title="t('Settings.Theme Settings.Frosted Glass Player UI')"
+          :icon="['fas', 'opacity']"
+        />
+      </div>
       <h4 class="groupTitle">
         {{ t('Settings.Player Settings.Player Controls.Audio') }}
       </h4>
@@ -680,7 +699,6 @@
           :icon="['fas', 'circle-play']"
         />
       </div>
-      <FtRelatedSettings topic="playerControls" />
     </FtSettingsSection>
     <FtSettingsSection
       :title="t('Settings.Player Settings.Sections.Gestures')"
@@ -1021,7 +1039,6 @@
 </template>
 
 <script setup>
-import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import { displayAndroidPath } from '../../../helpers/androidStorage'
 import { folders } from '../../../platform/folders'
@@ -1042,6 +1059,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
+import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'

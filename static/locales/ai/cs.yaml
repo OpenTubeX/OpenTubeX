@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Odemykání…
   No Settings Found: Nebyla nalezena žádná nastavení
   Interface Customizer:
-    Customize Interface: "Přizpůsobit rozhraní"
+    Customize Player: "Přizpůsobit přehrávač"
     Preview: "Náhled"
     Desktop: "Počítač"
     Mobile: "Mobil"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Změněné
   Subscription Tabs:
     Title: "Karty odběrů"
+    Customize: "Přizpůsobit karty odběrů"
     Hint: "Změňte pořadí karet na stránce Odběry. Skryté karty si ponechají své místo pro případ, že je znovu zobrazíte."
     Hidden: "(skryto)"
   Profile Setting: "Používá jen {profile}. Vyberte pro použití sdílené hodnoty."

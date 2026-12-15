@@ -37,6 +37,12 @@
         :title="$t('Settings.Subscription Settings.Pin Header While Scrolling')"
         :icon="['fas', 'thumbtack']"
       />
+      <InterfaceCustomizer
+        subpage="customize-subscription-tabs"
+        :title="t('Settings.Subscription Tabs.Customize')"
+        :icon="['fas', 'subscriptions']"
+        :tab-ids="['subscriptionTabs']"
+      />
       <FtSettingSwitchRow
         setting="showScheduledLiveStreamsFirst"
         :tooltip="$t('Tooltips.Subscription Settings.Show Scheduled Live Streams / Premieres First')"
@@ -172,6 +178,7 @@ import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import SubscriptionChannelSettings from './SubscriptionChannelSettings.vue'
+import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'

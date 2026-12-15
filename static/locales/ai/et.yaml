@@ -1917,7 +1917,7 @@ Settings:
     Unlocking: Avamine…
   No Settings Found: Seadeid ei leitud
   Interface Customizer:
-    Customize Interface: "Kohanda liidest"
+    Customize Player: "Kohanda pleierit"
     Preview: "Eelvaade"
     Desktop: "Arvuti"
     Mobile: "Mobiil"
@@ -1938,6 +1938,7 @@ Settings:
   Highlight Changed Settings Label: Muudetud
   Subscription Tabs:
     Title: "Tellimuste vahekaardid"
+    Customize: "Kohanda tellimuste vahekaarte"
     Hint: "Muuda vahekaartide järjekorda lehel Tellimused. Peidetud vahekaardid säilitavad oma koha, kui need uuesti kuvad."
     Hidden: "(peidetud)"
   Profile Setting: "Kasutab ainult {profile}. Vali, et kasutada selle asemel ühist väärtust."

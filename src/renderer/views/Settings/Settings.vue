@@ -1463,7 +1463,8 @@ async function openSearchResult(sectionType, match) {
     let target = settingControl ?? (isSectionMatch
       ? content.querySelector(`.section[data-section="${sectionType}"]`)
       : null)
-    if (match.subpage && normalizeSearchText(subpageTitle.value) === normalizedLabel) {
+    // Labels that name the whole subpage, like its title, highlight its content.
+    if (match.subpage && (match.targetsSubpage || normalizeSearchText(subpageTitle.value) === normalizedLabel)) {
       target = content.querySelector('.settingsSubpageContent')
     }
     if (match.targetsSubpageTab) {

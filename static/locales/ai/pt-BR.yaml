@@ -1941,7 +1941,7 @@ Settings:
     Unlocking: A desbloquear…
   No Settings Found: Nenhuma configuração encontrada
   Interface Customizer:
-    Customize Interface: "Personalizar interface"
+    Customize Player: "Personalizar player"
     Preview: "Prévia"
     Desktop: "Computador"
     Mobile: "Celular"
@@ -1962,6 +1962,7 @@ Settings:
   Highlight Changed Settings Label: Alteradas
   Subscription Tabs:
     Title: "Guias de inscrições"
+    Customize: "Personalizar guias de inscrições"
     Hint: "Altere a ordem das guias na página Inscrições. As guias ocultas mantêm seu lugar para quando você mostrá-las novamente."
     Hidden: "(oculta)"
   Profile Setting: "Usado apenas por {profile}. Selecione para usar o valor compartilhado."

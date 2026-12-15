@@ -2020,7 +2020,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Desactivar a aceleración por hardware
   Interface Customizer:
-    Customize Interface: "Personalizar a interface"
+    Customize Player: "Personalizar o reprodutor"
     Preview: "Vista previa"
     Desktop: "Escritorio"
     Mobile: "Móbil"
@@ -2041,6 +2041,7 @@ Settings:
   Highlight Changed Settings Label: Modificados
   Subscription Tabs:
     Title: "Lapelas de subscricións"
+    Customize: "Personalizar as lapelas de subscricións"
     Hint: "Cambia a orde das lapelas da páxina Subscricións. As lapelas ocultas conservan o seu lugar para cando as volvas mostrar."
     Hidden: "(oculta)"
   Profile Setting: "Só o usa {profile}. Selecciona para usar o valor compartido."

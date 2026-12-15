@@ -112,31 +112,24 @@ test.describe('synced setting indicators', () => {
   })
 
   test('allows quick settings and navigation customization to be excluded independently', async ({ page }) => {
-    const customizer = await openInterfaceCustomizer(page, 'quick settings')
     const sync = page.locator('.settingsBreadcrumb .syncedSettingIndicator')
-    const selectTab = async (tab) => {
-      await customizer.locator(`[data-settings-subpage-tab="${tab}"]`).click()
-      await expect(customizer.locator(`[data-settings-subpage-tab="${tab}"]`)).toHaveAttribute('aria-selected', 'true')
-    }
+    const excluded = () => page.evaluate(() => window.$store.state.settings.syncServerSettingsExcluded)
 
+    await openInterfaceCustomizer(page, 'quick settings')
     await sync.click()
     await expect(sync).toHaveAccessibleName('Sync this setting')
-    await selectTab('navigation')
+    await page.locator('.settingsBackButton').click()
+    await openInterfaceCustomizer(page, 'navigation')
     await expect(sync).toHaveAccessibleName('Stop syncing this setting')
 
     await sync.click()
     await expect(sync).toHaveAccessibleName('Sync this setting')
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded
-    })).toEqual(['quickSettings', 'navigationItems'])
+    await expect.poll(excluded).toEqual(['quickSettings', 'navigationItems'])
 
-    await selectTab('quickSettings')
+    await page.locator('.settingsBackButton').click()
+    await openInterfaceCustomizer(page, 'quick settings')
     await sync.click()
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded
-    })).toEqual(['navigationItems'])
+    await expect.poll(excluded).toEqual(['navigationItems'])
   })
 
   for (const { section, label, settingKey } of [

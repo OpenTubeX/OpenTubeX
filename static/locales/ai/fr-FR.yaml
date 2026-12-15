@@ -1961,7 +1961,7 @@ Settings:
     Unlocking: Déverrouillage…
   No Settings Found: Aucun paramètre trouvé
   Interface Customizer:
-    Customize Interface: "Personnaliser l’interface"
+    Customize Player: "Personnaliser le lecteur"
     Preview: "Aperçu"
     Desktop: "Ordinateur"
     Mobile: "Mobile"
@@ -1982,6 +1982,7 @@ Settings:
   Highlight Changed Settings Label: Modifiés
   Subscription Tabs:
     Title: "Onglets des abonnements"
+    Customize: "Personnaliser les onglets des abonnements"
     Hint: "Modifiez l’ordre des onglets de la page Abonnements. Les onglets masqués conservent leur place pour quand vous les afficherez à nouveau."
     Hidden: "(masqué)"
   Profile Setting: "Utilisé uniquement par {profile}. Sélectionnez pour utiliser plutôt la valeur partagée."

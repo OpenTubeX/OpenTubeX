@@ -1998,7 +1998,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Απενεργοποίηση επιτάχυνσης υλικού
   Interface Customizer:
-    Customize Interface: "Προσαρμογή διεπαφής"
+    Customize Player: "Προσαρμογή προγράμματος αναπαραγωγής"
     Preview: "Προεπισκόπηση"
     Desktop: "Υπολογιστής"
     Mobile: "Κινητό"
@@ -2019,6 +2019,7 @@ Settings:
   Highlight Changed Settings Label: Αλλαγμένες
   Subscription Tabs:
     Title: "Καρτέλες συνδρομών"
+    Customize: "Προσαρμογή καρτελών συνδρομών"
     Hint: "Αλλάξτε τη σειρά των καρτελών στη σελίδα «Συνδρομές». Οι κρυφές καρτέλες διατηρούν τη θέση τους για όταν τις εμφανίσετε ξανά."
     Hidden: "(κρυφή)"
   Profile Setting: "Χρησιμοποιείται μόνο από το {profile}. Επιλέξτε για να χρησιμοποιήσετε την κοινή τιμή."

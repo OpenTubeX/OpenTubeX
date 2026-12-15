@@ -1999,7 +1999,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Onemogući hardversko ubrzanje
   Interface Customizer:
-    Customize Interface: "Prilagodi sučelje"
+    Customize Player: "Prilagodi reproduktor"
     Preview: "Pregled"
     Desktop: "Računalo"
     Mobile: "Mobitel"
@@ -2020,6 +2020,7 @@ Settings:
   Highlight Changed Settings Label: Promijenjene
   Subscription Tabs:
     Title: "Kartice pretplata"
+    Customize: "Prilagodi kartice pretplata"
     Hint: "Promijenite redoslijed kartica na stranici Pretplate. Skrivene kartice zadržavaju svoje mjesto za kada ih ponovno prikažete."
     Hidden: "(skriveno)"
   Profile Setting: "Koristi ga samo {profile}. Odaberi za korištenje zajedničke vrijednosti."

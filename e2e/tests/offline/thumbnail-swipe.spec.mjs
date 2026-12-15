@@ -8,7 +8,7 @@ test.use({ seed: { history: [SWIPE_VIDEO] } })
 
 test('download swipe settings stay readable when downloads are disabled', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await goToSettingsSection(page, 'general')
+  await goToSettingsSection(page, 'content-appearance')
   await verifySwipeDownloadAvailability(page)
 })
 
@@ -30,7 +30,7 @@ test.describe('thumbnail swipe gestures', () => {
       await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
       await verifyThumbnailSwipes(page, session, attachScreenshot)
       await page.evaluate(() => window.$store.dispatch('updateUiScale', 100))
-      await goToSettingsSection(page, 'general')
+      await goToSettingsSection(page, 'content-appearance')
       const left = page.getByRole('combobox', { name: 'Swipe left on thumbnails', exact: true })
       const right = page.getByRole('combobox', { name: 'Swipe right on thumbnails', exact: true })
       await expect(left).toBeVisible()

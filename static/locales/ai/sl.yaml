@@ -2306,7 +2306,7 @@ Settings:
     Set Password: Nastavi geslo
     Remove Password: Odstrani geslo
   Interface Customizer:
-    Customize Interface: "Prilagodi vmesnik"
+    Customize Player: "Prilagodi predvajalnik"
     Preview: "Predogled"
     Desktop: "Računalnik"
     Mobile: "Mobilno"
@@ -2327,6 +2327,7 @@ Settings:
   Highlight Changed Settings Label: Spremenjene
   Subscription Tabs:
     Title: "Zavihki naročnin"
+    Customize: "Prilagodi zavihke naročnin"
     Hint: "Spremenite vrstni red zavihkov na strani Naročnine. Skriti zavihki ohranijo svoje mesto za takrat, ko jih znova prikažete."
     Hidden: "(skrito)"
   Profile Setting: "Uporablja samo {profile}. Izberite za uporabo skupne vrednosti."

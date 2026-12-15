@@ -1924,7 +1924,7 @@ Settings:
     Unlocking: Unlocking…
   No Settings Found: No settings found
   Interface Customizer:
-    Customize Interface: "Customise interface"
+    Customize Player: "Customise player"
     Preview: "Preview"
     Desktop: "Desktop"
     Mobile: "Mobile"
@@ -1944,6 +1944,7 @@ Settings:
   Highlight Changed Settings Label: Changed
   Subscription Tabs:
     Title: "Subscription tabs"
+    Customize: "Customise subscription tabs"
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
     Hidden: "(hidden)"
   Profile Setting: "Only used by {profile}. Select to use the shared value instead."

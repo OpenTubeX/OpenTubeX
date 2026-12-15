@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Sblocco in corso…
   No Settings Found: Nessuna impostazione trovata
   Interface Customizer:
-    Customize Interface: "Personalizza interfaccia"
+    Customize Player: "Personalizza il lettore"
     Preview: "Anteprima"
     Desktop: "Desktop"
     Mobile: "Dispositivo mobile"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Modificate
   Subscription Tabs:
     Title: "Schede iscrizioni"
+    Customize: "Personalizza le schede iscrizioni"
     Hint: "Cambia l'ordine delle schede nella pagina Iscrizioni. Le schede nascoste mantengono la loro posizione per quando le mostrerai di nuovo."
     Hidden: "(nascosta)"
   Profile Setting: "Usato solo da {profile}. Seleziona per usare invece il valore condiviso."

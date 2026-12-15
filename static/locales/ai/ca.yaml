@@ -2363,7 +2363,7 @@ Settings:
     Set Password: Defineix la contrasenya
     Remove Password: Suprimeix la contrasenya
   Interface Customizer:
-    Customize Interface: "Personalitza la interfície"
+    Customize Player: "Personalitza el reproductor"
     Preview: "Previsualització"
     Desktop: "Escriptori"
     Mobile: "Mòbil"
@@ -2384,6 +2384,7 @@ Settings:
   Highlight Changed Settings Label: Canviats
   Subscription Tabs:
     Title: "Pestanyes de subscripcions"
+    Customize: "Personalitza les pestanyes de subscripcions"
     Hint: "Canvieu l'ordre de les pestanyes de la pàgina Subscripcions. Les pestanyes amagades conserven el seu lloc per quan les torneu a mostrar."
     Hidden: "(amagada)"
   Profile Setting: "Només l'utilitza {profile}. Selecciona per utilitzar el valor compartit."

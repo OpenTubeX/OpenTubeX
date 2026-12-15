@@ -2163,7 +2163,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Slå av maskinvareakselerasjon
   Interface Customizer:
-    Customize Interface: "Tilpass grensesnitt"
+    Customize Player: "Tilpass avspelaren"
     Preview: "Førehandsvising"
     Desktop: "Datamaskin"
     Mobile: "Mobil"
@@ -2184,6 +2184,7 @@ Settings:
   Highlight Changed Settings Label: Endra
   Subscription Tabs:
     Title: "Abonnementsfaner"
+    Customize: "Tilpass abonnementsfaner"
     Hint: "Endra rekkjefølgja på fanene på Abonnement-sida. Gøymde faner held på plassen sin til du viser dei att."
     Hidden: "(gøymd)"
   Profile Setting: "Berre brukt av {profile}. Vel for å bruke den delte verdien i staden."

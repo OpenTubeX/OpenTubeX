@@ -691,7 +691,7 @@ Settings:
     Automatic unloading help: Ontlaai die oudste agtergrondoortjies om geheue vry te maak. Aktiewe en spelende oortjies bly gelaai.
     Memory threshold help: Persentasie van die weergeër se geheuelimiet, nie die totale stelsel-RAM nie.
   Interface Customizer:
-    Customize Interface: Pas koppelvlak aan
+    Customize Player: "Pas speler aan"
     Preview: Voorskou
     Desktop: Rekenaar
     Mobile: Selfoon
@@ -2248,6 +2248,7 @@ Settings:
   Highlight Changed Settings Label: Verander
   Subscription Tabs:
     Title: "Intekeningoortjies"
+    Customize: "Pas intekeningoortjies aan"
     Hint: "Verander die volgorde van die oortjies op die Intekeninge-bladsy. Versteekte oortjies behou hul plek vir wanneer jy hulle weer wys."
     Hidden: "(versteek)"
   Profile Setting: "Word net deur {profile} gebruik. Kies om eerder die gedeelde waarde te gebruik."

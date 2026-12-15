@@ -2000,7 +2000,7 @@ Settings:
     Unlocking: Kilid açılır…
   No Settings Found: Tənzimləmə tapılmadı
   Interface Customizer:
-    Customize Interface: "İnterfeysi fərdiləşdir"
+    Customize Player: "Oynadıcını fərdiləşdir"
     Preview: "Önizləmə"
     Desktop: "Masaüstü"
     Mobile: "Mobil"
@@ -2021,6 +2021,7 @@ Settings:
   Highlight Changed Settings Label: Dəyişdirilmiş
   Subscription Tabs:
     Title: "Abunəlik vərəqləri"
+    Customize: "Abunəlik vərəqlərini fərdiləşdir"
     Hint: "Abunəliklər səhifəsindəki vərəqlərin sırasını dəyişin. Gizlədilmiş vərəqlər yenidən göstərildikdə öz yerlərini saxlayır."
     Hidden: "(gizli)"
   Profile Setting: "Yalnız {profile} istifadə edir. Əvəzində ortaq dəyərdən istifadə etmək üçün seçin."

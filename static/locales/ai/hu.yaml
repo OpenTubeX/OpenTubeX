@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Feloldás…
   No Settings Found: Nem találhatók beállítások
   Interface Customizer:
-    Customize Interface: "Felület testreszabása"
+    Customize Player: "Lejátszó testreszabása"
     Preview: "Előnézet"
     Desktop: "Asztali"
     Mobile: "Mobil"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Módosított
   Subscription Tabs:
     Title: "Feliratkozások lapjai"
+    Customize: "Feliratkozások lapjainak testreszabása"
     Hint: "Módosítsd a lapok sorrendjét a Feliratkozások oldalon. A rejtett lapok megtartják a helyüket arra az esetre, ha újra megjeleníted őket."
     Hidden: "(rejtett)"
   Profile Setting: "Csak {profile} használja. Válaszd ki a közös érték használatához."

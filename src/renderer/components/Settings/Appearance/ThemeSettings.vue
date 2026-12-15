@@ -48,6 +48,22 @@
           </template>
         </FtSelect>
       </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Font Size')"
+        :icon="['fas', 'font']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Font Size')"
+          :default-value="fontSize"
+          setting-key="fontSize"
+          :min-value="MIN_FONT_SIZE"
+          :max-value="MAX_FONT_SIZE"
+          :step="5"
+          value-extension="%"
+          @change="store.dispatch('updateFontSize', $event)"
+        />
+      </FtSettingsRow>
     </div>
     <FtFlexBox
       v-if="IS_CAPACITOR || usingElectron"
@@ -73,6 +89,7 @@ import { useI18n } from 'vue-i18n'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import AppIconSettings from './AppIconSettings.vue'
 import DesktopIconSettings from './DesktopIconSettings.vue'
@@ -82,7 +99,14 @@ import IconPackSelect from './IconPackSelect.vue'
 import store from '../../../store/index'
 
 import { showToast } from '../../../helpers/utils'
-import { DEFAULT_APP_FONT, getAppFontFamily, normalizeAppFont, SYSTEM_APP_FONT } from '../../../helpers/appFont'
+import {
+  DEFAULT_APP_FONT,
+  getAppFontFamily,
+  MAX_FONT_SIZE,
+  MIN_FONT_SIZE,
+  normalizeAppFont,
+  SYSTEM_APP_FONT
+} from '../../../helpers/appFont'
 import { isLinuxWayland, updatesDesktopEntryIcon } from '../../../helpers/platform'
 
 const { locale, t } = useI18n()
@@ -96,6 +120,8 @@ const loadingSystemFonts = ref(false)
 let systemFontsPromise = null
 
 const appFont = computed(() => normalizeAppFont(store.getters.getAppFont))
+/** @type {import('vue').ComputedRef<number>} */
+const fontSize = computed(() => store.getters.getFontSize)
 const bundledFonts = [
   { name: 'Geist', value: DEFAULT_APP_FONT },
   { name: 'Roboto', value: 'Roboto' },

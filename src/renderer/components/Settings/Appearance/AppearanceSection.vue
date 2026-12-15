@@ -3,21 +3,23 @@
     <div class="appearancePanel">
       <ThemeSettings v-if="activeTab === 'theme'" />
       <LayoutSettings v-else-if="activeTab === 'layout'" />
-      <ContentAppearanceSettings v-else />
+      <NavigationSettings v-else-if="activeTab === 'navigation'" />
+      <VideoListSettings v-else />
     </div>
   </div>
 </template>
 
 <script setup>
-import ContentAppearanceSettings from './ContentAppearanceSettings.vue'
 import LayoutSettings from './LayoutSettings.vue'
+import NavigationSettings from './NavigationSettings.vue'
 import ThemeSettings from './ThemeSettings.vue'
+import VideoListSettings from './VideoListSettings.vue'
 
 defineProps({
   activeTab: {
     type: String,
     default: 'theme',
-    validator: value => ['theme', 'layout', 'content'].includes(value)
+    validator: value => ['theme', 'layout', 'navigation', 'video-lists'].includes(value)
   }
 })
 </script>

@@ -583,7 +583,7 @@ Settings:
     Automatic unloading help: میموری خالی کرنے کے لیے سب سے پرانے پس منظر کے ٹیبز ان لوڈ کریں۔ فعال اور چلنے والے ٹیبز لوڈ رہتے ہیں۔
     Memory threshold help: رینڈرر کی میموری حد کا فیصد، نہ کہ سسٹم کی کل RAM کا۔
   Interface Customizer:
-    Customize Interface: انٹرفیس کو حسب ضرورت بنائیں
+    Customize Player: "پلیئر کو حسب ضرورت بنائیں"
     Preview: پیش نظارہ
     Desktop: ڈیسک ٹاپ
     Mobile: موبائل
@@ -2114,6 +2114,7 @@ Settings:
   Highlight Changed Settings Label: تبدیل شدہ
   Subscription Tabs:
     Title: "سبسکرپشن ٹیبز"
+    Customize: "سبسکرپشن ٹیبز کو حسب ضرورت بنائیں"
     Hint: "سبسکرپشنز صفحے پر ٹیبز کی ترتیب تبدیل کریں۔ چھپے ہوئے ٹیبز دوبارہ دکھانے کے لیے اپنی جگہ برقرار رکھتے ہیں۔"
     Hidden: "(چھپا ہوا)"
   Profile Setting: "صرف {profile} استعمال کرتا ہے۔ اس کے بجائے مشترکہ قدر استعمال کرنے کے لیے منتخب کریں۔"

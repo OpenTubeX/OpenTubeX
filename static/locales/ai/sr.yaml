@@ -2040,7 +2040,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Онемогући хардверско убрзање
   Interface Customizer:
-    Customize Interface: "Прилагоди интерфејс"
+    Customize Player: "Прилагоди плејер"
     Preview: "Преглед"
     Desktop: "Рачунар"
     Mobile: "Мобилни"
@@ -2061,6 +2061,7 @@ Settings:
   Highlight Changed Settings Label: Измењена
   Subscription Tabs:
     Title: "Картице праћења"
+    Customize: "Прилагоди картице праћења"
     Hint: "Промените редослед картица на страници Праћења. Скривене картице задржавају своје место за када их поново прикажете."
     Hidden: "(скривено)"
   Profile Setting: "Користи га само {profile}. Изаберите да бисте користили заједничку вредност."

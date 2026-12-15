@@ -660,7 +660,7 @@ Settings:
     Automatic unloading help: "Die ältesten Hintergrund-Tabs entladen, um Speicher freizugeben. Aktive und abspielende Tabs bleiben geladen."
     Memory threshold help: "Prozent des Speicherlimits des Renderers, nicht des gesamten Arbeitsspeichers."
   Interface Customizer:
-    Customize Interface: Oberfläche anpassen
+    Customize Player: Player anpassen
     Preview: Vorschau
     Desktop: Desktop
     Mobile: Mobil
@@ -701,6 +701,7 @@ Settings:
     Mobile Mini Player: "Mini-Player auf Mobilgeräten"
   Subscription Tabs:
     Title: Abo-Registerkarten
+    Customize: Abo-Registerkarten anpassen
     Hint: Ändere die Reihenfolge der Registerkarten auf der Abos-Seite. Ausgeblendete Registerkarten behalten ihren Platz, falls du sie wieder einblendest.
     Hidden: (ausgeblendet)
   # On Settings Page

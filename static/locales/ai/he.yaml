@@ -2024,7 +2024,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: השבתת האצת חומרה
   Interface Customizer:
-    Customize Interface: "התאמת הממשק"
+    Customize Player: "התאמה אישית של הנגן"
     Preview: "תצוגה מקדימה"
     Desktop: "מחשב"
     Mobile: "נייד"
@@ -2045,6 +2045,7 @@ Settings:
   Highlight Changed Settings Label: שהשתנו
   Subscription Tabs:
     Title: "לשוניות מינויים"
+    Customize: "התאמה אישית של לשוניות המינויים"
     Hint: "שינוי סדר הלשוניות בדף המינויים. לשוניות מוסתרות שומרות על מקומן לכשתציגו אותן שוב."
     Hidden: "(מוסתרת)"
   Profile Setting: "בשימוש רק על ידי {profile}. יש לבחור כדי להשתמש בערך המשותף במקום."

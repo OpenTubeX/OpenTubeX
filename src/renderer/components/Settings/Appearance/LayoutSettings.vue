@@ -57,22 +57,6 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        :title="t('Settings.Theme Settings.Font Size')"
-        :icon="['fas', 'font']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Font Size')"
-          :default-value="fontSize"
-          setting-key="fontSize"
-          :min-value="MIN_FONT_SIZE"
-          :max-value="MAX_FONT_SIZE"
-          :step="5"
-          value-extension="%"
-          @change="store.dispatch('updateFontSize', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
         :title="t('Settings.Theme Settings.UI Density.UI Density')"
         :description="t('Tooltips.Theme Settings.UI Density')"
         :icon="['fas', 'density']"
@@ -170,75 +154,6 @@
         />
       </FtSettingsRow>
     </div>
-    <InterfaceCustomizer />
-  </FtSettingsSection>
-  <FtSettingsSection
-    :title="t('Settings.Theme Settings.Sections.Side Bar and Header')"
-    :icon="['fas', 'bars']"
-  >
-    <div class="settingsRows">
-      <FtSettingsRow
-        :title="$t('Settings.Theme Settings.Expand Side Bar by Default')"
-        :icon="['fas', 'bars']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Expand Side Bar by Default')"
-          hide-label
-          :default-value="expandSideBar"
-          setting-key="expandSideBar"
-          @change="handleExpandSideBar"
-        />
-      </FtSettingsRow>
-      <FtSettingSwitchRow
-        setting="hideLabelsSideBar"
-        :title="$t('Settings.Theme Settings.Hide Side Bar Labels')"
-        :icon="['fas', 'font']"
-      />
-      <FtSettingSwitchRow
-        setting="hideSideBarOnWatchPages"
-        :title="$t('Settings.Theme Settings.Hide Side Bar on Watch Pages')"
-        :icon="['fas', 'eye-slash']"
-      />
-      <FtSettingSwitchRow
-        setting="hideHeaderLogo"
-        :title="$t('Settings.Theme Settings.Hide OpenTubeX Header Logo')"
-        :icon="['fas', 'house']"
-      />
-      <template v-if="usingElectron || IS_CAPACITOR">
-        <FtSettingSwitchRow
-          setting="moveDownloadsToAppHeader"
-          :title="$t('Settings.Theme Settings.Move Downloads to App Header')"
-          :icon="['fas', 'download']"
-        />
-        <FtSettingSwitchRow
-          setting="moveSettingsToAppHeader"
-          :title="$t('Settings.Theme Settings.Move Settings to App Header')"
-          :icon="['fas', 'gear']"
-        />
-      </template>
-      <FtSettingSwitchRow
-        v-if="IS_CAPACITOR"
-        setting="alwaysShowMobileSearchBar"
-        :title="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
-        :icon="['fas', 'magnifying-glass']"
-      />
-      <FtSettingsRow
-        :title="t('Settings.Theme Settings.Visible Search Suggestions')"
-        :tooltip="t('Tooltips.Theme Settings.Visible Search Suggestions')"
-        :icon="['fas', 'search-suggestions']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Visible Search Suggestions')"
-          :default-value="visibleSearchSuggestions"
-          setting-key="visibleSearchSuggestions"
-          :min-value="5"
-          :max-value="50"
-          :step="1"
-          @change="store.dispatch('updateVisibleSearchSuggestions', $event)"
-        />
-      </FtSettingsRow>
-    </div>
   </FtSettingsSection>
   <FtSettingsSection
     :title="t('Settings.Theme Settings.Sections.Scrolling')"
@@ -329,7 +244,6 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
-import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
@@ -348,7 +262,6 @@ import {
 } from '../../../helpers/scrollSpeed'
 import { CAPACITOR_UI_SCALE_MIN, CAPACITOR_UI_SCALE_MAX } from '../../../helpers/capacitorUiScale'
 import { UI_SCALE } from '../../../../constants.js'
-import { MAX_FONT_SIZE, MIN_FONT_SIZE } from '../../../helpers/appFont'
 
 const { t } = useI18n()
 
@@ -399,38 +312,13 @@ const linkUnderlineNames = computed(() => [
 /** @type {import('vue').ComputedRef<'hover' | 'never' | 'always'>} */
 const linkUnderline = computed(() => store.getters.getLinkUnderline)
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const expandSideBar = computed(() => {
-  return store.getters.getExpandSideBar
-})
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const isSideNavOpen = computed(() => {
-  return store.getters.getIsSideNavOpen
-})
-
-/**
- * @param {boolean} value
- */
-function handleExpandSideBar(value) {
-  if (isSideNavOpen.value !== value) {
-    store.commit('toggleSideNav')
-  }
-
-  store.dispatch('updateExpandSideBar', value)
-}
-
 const uiScale = useSetting('uiScale')
-
-/** @type {import('vue').ComputedRef<number>} */
-const fontSize = computed(() => store.getters.getFontSize)
 
 const uiRoundness = useSetting('uiRoundness')
 const scrollbarThumbWidth = computed(
   () => normalizeScrollbarThumbWidth(store.getters.getScrollbarThumbWidth)
 )
 const scrollSpeed = computed(() => normalizeScrollSpeed(store.getters.getScrollSpeed))
-const visibleSearchSuggestions = computed(() => store.getters.getVisibleSearchSuggestions)
 const animationSpeed = useSetting('animationSpeed')
 
 const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')

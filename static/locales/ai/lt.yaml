@@ -2266,7 +2266,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Išjungti aparatinį spartinimą
   Interface Customizer:
-    Customize Interface: "Tinkinti sąsają"
+    Customize Player: "Tinkinti leistuvą"
     Preview: "Peržiūra"
     Desktop: "Kompiuteris"
     Mobile: "Mobilusis"
@@ -2287,6 +2287,7 @@ Settings:
   Highlight Changed Settings Label: Pakeisti
   Subscription Tabs:
     Title: "Prenumeratų kortelės"
+    Customize: "Tinkinti prenumeratų korteles"
     Hint: "Pakeiskite kortelių tvarką Prenumeratų puslapyje. Paslėptos kortelės išlaiko savo vietą, kai vėl jas parodysite."
     Hidden: "(paslėpta)"
   Profile Setting: "Naudoja tik {profile}. Pasirinkite, kad būtų naudojama bendra reikšmė."

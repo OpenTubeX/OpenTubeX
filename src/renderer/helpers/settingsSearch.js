@@ -123,7 +123,7 @@ function isDependentSettingShown(key, getters) {
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.
  * @param {object} options
- * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string, targetsSubpageTab?: boolean}>>}
+ * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string, targetsSubpageTab?: boolean, targetsSubpage?: boolean}>>}
  */
 export function createSettingsSearchIndex(options) {
   const {
@@ -166,6 +166,7 @@ export function createSettingsSearchIndex(options) {
           ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),
           ...(source.subpagePreviewModes?.[path[0]] === undefined ? {} : { subpagePreviewMode: source.subpagePreviewModes[path[0]] }),
           ...(source.subpageTabKeys?.has(path[0]) ? { targetsSubpageTab: true } : {}),
+          ...(source.subpageKeys?.has(path[0]) ? { targetsSubpage: true } : {}),
           ...(settingKeys.has(label) ? { settingKey: settingKeys.get(label) } : {})
         }))
       }),

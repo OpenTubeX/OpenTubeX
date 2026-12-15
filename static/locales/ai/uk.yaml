@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Розблокування…
   No Settings Found: Налаштувань не знайдено
   Interface Customizer:
-    Customize Interface: "Налаштувати інтерфейс"
+    Customize Player: "Налаштувати програвач"
     Preview: "Попередній перегляд"
     Desktop: "Комп’ютер"
     Mobile: "Мобільний"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Змінені
   Subscription Tabs:
     Title: "Вкладки підписок"
+    Customize: "Налаштувати вкладки підписок"
     Hint: "Змініть порядок вкладок на сторінці «Підписки». Приховані вкладки зберігають своє місце, коли ви знову їх покажете."
     Hidden: "(приховано)"
   Profile Setting: "Використовується лише в {profile}. Виберіть, щоб використовувати спільне значення."

@@ -6,7 +6,6 @@ const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Confirm Before',
   'Confirmation Options',
   'Default Landing Page',
-  'Extra Thumbnail Action Button',
   'Haptic Feedback',
   'Ignore System Haptics Setting',
   'Open Profile List First',
@@ -15,8 +14,7 @@ const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Startup Behavior',
   'Swipe to refresh',
   'System Tray',
-  'Taskbar Media Buttons',
-  'Thumbnail Swipe Gestures'
+  'Taskbar Media Buttons'
 ])
 const GENERAL_TABS_TAB_KEYS = new Set([
   'Close Window With Last Tab',
@@ -46,6 +44,7 @@ const GENERAL_SECTION_TABS = {
 
 const GENERAL_APPEARANCE_KEYS = new Set([
   'Data Saver Thumbnails',
+  'Extra Thumbnail Action Button',
   'Grid Columns',
   'Link Underlines',
   'Mobile Layout',
@@ -57,6 +56,7 @@ const GENERAL_APPEARANCE_KEYS = new Set([
   'Show Queue Menu Buttons',
   'Show Watch Playlist Menu Buttons',
   'Thumbnail Preference',
+  'Thumbnail Swipe Gestures',
   'Title Lines',
   'Video View Type'
 ])
@@ -117,15 +117,22 @@ const THEME_GALLERY_KEYS = new Set([
   'Custom Theme'
 ])
 
-// Theme Settings strings shown on the Theme and Content tabs of Appearance;
-// the others are on its Layout tab.
-const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font'])
-const CONTENT_TAB_THEME_KEYS = new Set([
-  'Thumbnail Size',
-  'Playlist Thumbnail Size',
-  'Use Grid Player Menu',
-  'Frosted Glass Player UI'
+// Theme Settings strings shown on the Theme, Navigation and Video lists tabs
+// of Appearance, and on the Player tab of Playback; the others are on the
+// Layout tab of Appearance.
+const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font', 'Font Size'])
+const NAVIGATION_TAB_THEME_KEYS = new Set([
+  'Expand Side Bar by Default',
+  'Hide Side Bar Labels',
+  'Hide Side Bar on Watch Pages',
+  'Hide OpenTubeX Header Logo',
+  'Move Downloads to App Header',
+  'Move Settings to App Header',
+  'Always Show Mobile Search Bar',
+  'Visible Search Suggestions'
 ])
+const VIDEO_LISTS_TAB_THEME_KEYS = new Set(['Thumbnail Size', 'Playlist Thumbnail Size'])
+const PLAYER_TAB_THEME_KEYS = new Set(['Use Grid Player Menu', 'Frosted Glass Player UI'])
 const LAYOUT_TAB_GENERAL_KEYS = new Set(['Link Underlines', 'Mobile Layout', 'Reduced Motion'])
 // Theme Settings strings shown on the Tabs and Notifications tabs of General
 const GENERAL_TABS_TAB_THEME_KEYS = new Set([
@@ -198,8 +205,8 @@ const PLAYER_INTERFACE_KEYS = new Set([
 ])
 
 // Distraction Free strings for how video lists show titles, counts and dates,
-// shown on the Content tab of Appearance.
-const CONTENT_TAB_DISTRACTION_KEYS = new Set([
+// shown on the Video lists tab of Appearance.
+const VIDEO_LISTS_TAB_DISTRACTION_KEYS = new Set([
   'Display Titles Without Excessive Capitalisation',
   'Shorten View Counts',
   'Show Watch Dates'
@@ -299,7 +306,9 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Sections',
       ...THEME_GALLERY_KEYS,
       ...THEME_TAB_KEYS,
-      ...CONTENT_TAB_THEME_KEYS,
+      ...NAVIGATION_TAB_THEME_KEYS,
+      ...VIDEO_LISTS_TAB_THEME_KEYS,
+      ...PLAYER_TAB_THEME_KEYS,
       ...GENERAL_TABS_TAB_THEME_KEYS,
       ...GENERAL_NOTIFICATIONS_TAB_THEME_KEYS
     ]),
@@ -307,8 +316,13 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
-    include: CONTENT_TAB_THEME_KEYS,
-    tab: 'content'
+    include: NAVIGATION_TAB_THEME_KEYS,
+    tab: 'navigation'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: VIDEO_LISTS_TAB_THEME_KEYS,
+    tab: 'video-lists'
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
@@ -325,63 +339,26 @@ export const SETTINGS_SEARCH_SOURCES = {
     key: 'Settings.General Settings',
     include: GENERAL_APPEARANCE_KEYS,
     exclude: new Set(['Navigation', ...LAYOUT_TAB_GENERAL_KEYS]),
-    tab: 'content'
+    tab: 'video-lists'
   }, {
     type: 'distraction',
     key: 'Settings.Distraction Free Settings',
-    include: CONTENT_TAB_DISTRACTION_KEYS,
-    tab: 'content'
+    include: VIDEO_LISTS_TAB_DISTRACTION_KEYS,
+    tab: 'video-lists'
   }, {
     type: 'page-view-types',
     key: 'Settings.General Settings.Video View Type',
     include: new Set(['Per-Page View Types']),
     subpage: 'page-view-types',
-    tab: 'content'
+    tab: 'video-lists'
   }, {
-    type: 'interface-customizer',
-    key: 'Settings.Interface Customizer',
-    include: new Set(['Customize Interface']),
-    tab: 'layout'
-  }, {
-    // The labels in subpageTabKeys name the subpage's tab, which the result highlights.
-    type: 'control-bar',
-    key: 'Settings.Control Bar',
-    include: new Set(['Title', 'Customize']),
-    subpage: 'customize-interface',
-    subpageTab: 'controlBar',
-    subpageTabKeys: new Set(['Title', 'Customize']),
-    tab: 'layout'
-  }, {
-    type: 'fullscreen-actions',
-    key: 'Settings.Fullscreen Actions',
-    include: new Set(['Title', 'Customize', 'Add Action', 'Quick Bookmark']),
-    subpage: 'customize-interface',
-    subpageTab: 'fullscreenActions',
-    subpageTabKeys: new Set(['Title', 'Customize']),
-    tab: 'layout'
-  }, {
-    type: 'mini-player-controls',
-    key: 'Settings.Mini Player Controls',
-    include: new Set(['Title', 'Customize', 'Add Button']),
-    subpage: 'customize-interface',
-    subpageTab: 'miniPlayer',
-    subpageTabKeys: new Set(['Title', 'Customize']),
-    tab: 'layout'
-  }, {
-    type: 'subscription-tabs',
-    key: 'Settings.Subscription Tabs',
-    include: new Set(['Title']),
-    subpage: 'customize-interface',
-    subpageTab: 'subscriptionTabs',
-    subpageTabKeys: new Set(['Title']),
-    tab: 'layout'
-  }, {
+    // The navigation and quick settings customizers have one tab each, so the
+    // labels in subpageKeys, which name that tab, highlight the subpage.
     type: 'navigation',
     key: 'Settings.General Settings.Navigation',
     include: new Set(['Navigation', 'Customize Navigation', 'Show Active Subscriptions', 'Add Item', 'Hide Navigation Bar On Scroll', 'Navigation Bar Labels', 'Floating Navigation Bar', 'Phone History Buttons']),
-    subpage: 'customize-interface',
-    subpageTab: 'navigation',
-    subpageTabKeys: new Set(['Navigation', 'Customize Navigation']),
+    subpage: 'customize-navigation',
+    subpageKeys: new Set(['Navigation']),
     // The options of one layout only show in its preview.
     subpagePreviewModes: {
       'Show Active Subscriptions': 'desktop',
@@ -390,15 +367,14 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Floating Navigation Bar': 'mobile',
       'Phone History Buttons': 'mobile',
     },
-    tab: 'layout'
+    tab: 'navigation'
   }, {
     type: 'quick-settings',
     key: 'Settings.Quick Settings',
     include: new Set(['Quick Settings', 'Customize Quick Settings', 'Add Setting']),
-    subpage: 'customize-interface',
-    subpageTab: 'quickSettings',
-    subpageTabKeys: new Set(['Quick Settings', 'Customize Quick Settings']),
-    tab: 'layout'
+    subpage: 'customize-quick-settings',
+    subpageKeys: new Set(['Quick Settings']),
+    tab: 'navigation'
   }],
   playback: [{
     // Section headings that no setting label repeats
@@ -443,6 +419,42 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video']),
     tab: 'player'
   }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: PLAYER_TAB_THEME_KEYS,
+    tab: 'player'
+  }, {
+    type: 'interface-customizer',
+    key: 'Settings.Interface Customizer',
+    include: new Set(['Customize Player']),
+    subpage: 'customize-player',
+    tab: 'player'
+  }, {
+    // The labels in subpageTabKeys name the subpage's tab, which the result highlights.
+    type: 'control-bar',
+    key: 'Settings.Control Bar',
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-player',
+    subpageTab: 'controlBar',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'player'
+  }, {
+    type: 'fullscreen-actions',
+    key: 'Settings.Fullscreen Actions',
+    include: new Set(['Title', 'Customize', 'Add Action', 'Quick Bookmark']),
+    subpage: 'customize-player',
+    subpageTab: 'fullscreenActions',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'player'
+  }, {
+    type: 'mini-player-controls',
+    key: 'Settings.Mini Player Controls',
+    include: new Set(['Title', 'Customize', 'Add Button']),
+    subpage: 'customize-player',
+    subpageTab: 'miniPlayer',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'player'
+  }, {
     type: 'player',
     key: 'Settings.Player Settings',
     include: QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,
@@ -471,6 +483,13 @@ export const SETTINGS_SEARCH_SOURCES = {
     type: 'subscription',
     key: 'Settings.Subscription Settings',
     exclude: GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS
+  }, {
+    // The customizer has one tab, which its Title names.
+    type: 'subscription-tabs',
+    key: 'Settings.Subscription Tabs',
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-subscription-tabs',
+    subpageKeys: new Set(['Title'])
   }],
   download: [{
     type: 'download',
@@ -493,7 +512,7 @@ export const SETTINGS_SEARCH_SOURCES = {
       // The chips' short names; search lists their switches' full labels.
       'Chips',
       ...PLAYER_INTERFACE_KEYS,
-      ...CONTENT_TAB_DISTRACTION_KEYS
+      ...VIDEO_LISTS_TAB_DISTRACTION_KEYS
     ]),
     tab: 'distraction'
   }, {
@@ -700,7 +719,10 @@ export const SETTINGS_SEARCH_SUBPAGE_TITLES = {
   'quick-playback-speed': 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   theme: 'Settings.Theme Settings.Theme and Colors',
   'page-view-types': 'Settings.General Settings.Video View Type.Per-Page View Types',
-  'customize-interface': 'Settings.Interface Customizer.Customize Interface',
+  'customize-navigation': 'Settings.General Settings.Navigation.Customize Navigation',
+  'customize-quick-settings': 'Settings.Quick Settings.Customize Quick Settings',
+  'customize-player': 'Settings.Interface Customizer.Customize Player',
+  'customize-subscription-tabs': 'Settings.Subscription Tabs.Customize',
   'automatic-downloads': 'Settings.Download Settings.Automatic Downloads',
   'sponsorblock-categories': 'Settings.SponsorBlock Settings.Segment Categories'
 }

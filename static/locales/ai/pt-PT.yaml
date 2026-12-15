@@ -1968,7 +1968,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Desativar aceleração por hardware
   Interface Customizer:
-    Customize Interface: "Personalizar interface"
+    Customize Player: "Personalizar reprodutor"
     Preview: "Pré-visualização"
     Desktop: "Computador"
     Mobile: "Telemóvel"
@@ -1989,6 +1989,7 @@ Settings:
   Highlight Changed Settings Label: Alteradas
   Subscription Tabs:
     Title: "Separadores de subscrições"
+    Customize: "Personalizar separadores de subscrições"
     Hint: "Altere a ordem dos separadores na página Subscrições. Os separadores ocultos mantêm o seu lugar para quando os voltar a mostrar."
     Hidden: "(oculto)"
   Profile Setting: "Usado apenas por {profile}. Selecione para usar o valor partilhado."

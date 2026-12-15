@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: ロックを解除中…
   No Settings Found: 設定が見つかりません
   Interface Customizer:
-    Customize Interface: "インターフェースをカスタマイズ"
+    Customize Player: "プレーヤーをカスタマイズ"
     Preview: "プレビュー"
     Desktop: "デスクトップ"
     Mobile: "モバイル"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: 変更済み
   Subscription Tabs:
     Title: "登録チャンネルのタブ"
+    Customize: "登録チャンネルのタブをカスタマイズ"
     Hint: "登録チャンネル ページのタブの順序を変更します。非表示のタブは、再表示したときのために位置が保持されます。"
     Hidden: "（非表示）"
   Profile Setting: "{profile} のみで使用されます。選択すると共有の値を使用します。"

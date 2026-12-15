@@ -927,12 +927,8 @@ test.describe('customizable quick settings', () => {
   })
 
   test('adds basic controls from Appearance and resets them', async ({ app, page }) => {
-    const appearance = await goToSettingsSection(page, 'layout')
-    const launcher = appearance.locator('.customizerLauncher')
-    await expect(launcher.getByRole('button')).toHaveCount(1)
-    await expect(launcher.getByRole('button', { name: 'Customize interface', exact: true })).toBeVisible()
     await openInterfaceCustomizer(page, 'quick settings')
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
+    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize quick settings')
 
     const selectedSettings = page.locator('.selectedSettings')
     await expect(selectedSettings.locator('.selectedSetting')).toHaveCount(DEFAULT_QUICK_SETTINGS.length)
@@ -996,7 +992,7 @@ test.describe('customizable quick settings', () => {
     })).toContain('127.0.0.1:9050')
 
     await menu.getByRole('button', { name: 'All Settings' }).click()
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
+    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize quick settings')
     await page.getByRole('button', { name: 'Reset to defaults' }).click()
     await expect(page.locator('.selectedSetting')).toHaveCount(DEFAULT_QUICK_SETTINGS.length)
     await expect(page.locator('.selectedSettings')).toContainText(/Base theme/i)
@@ -1063,7 +1059,7 @@ test.describe('customizable quick settings', () => {
     ))).toEqual(contentFirst)
 
     await menu.getByRole('button', { name: 'All Settings' }).click()
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
+    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize quick settings')
     await expect(selectedSettings).toBeVisible()
     await expect.poll(settingIds).toEqual(contentFirst)
   })

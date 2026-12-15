@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: 正在解鎖…
   No Settings Found: 找不到設定
   Interface Customizer:
-    Customize Interface: "自訂介面"
+    Customize Player: "自訂播放器"
     Preview: "預覽"
     Desktop: "桌面"
     Mobile: "行動裝置"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: 已變更
   Subscription Tabs:
     Title: "訂閱分頁"
+    Customize: "自訂訂閱分頁"
     Hint: "變更「訂閱」頁面上分頁的順序。隱藏的分頁會保留其位置，以便再次顯示。"
     Hidden: "（已隱藏）"
   Profile Setting: "僅 {profile} 使用。選取以改用共用值。"

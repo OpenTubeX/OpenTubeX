@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: A desbloquear…
   No Settings Found: Nenhuma definição encontrada
   Interface Customizer:
-    Customize Interface: "Personalizar interface"
+    Customize Player: "Personalizar reprodutor"
     Preview: "Pré-visualização"
     Desktop: "Computador"
     Mobile: "Telemóvel"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Alteradas
   Subscription Tabs:
     Title: "Guias de inscrições"
+    Customize: "Personalizar guias de inscrições"
     Hint: "Altere a ordem das guias na página Inscrições. As guias ocultas mantêm o seu lugar para quando as voltar a mostrar."
     Hidden: "(oculta)"
   Profile Setting: "Usado apenas por {profile}. Selecione para usar o valor partilhado."

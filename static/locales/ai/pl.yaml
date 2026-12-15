@@ -1422,7 +1422,7 @@ Settings:
   Search Settings: Przeszukaj ustawienia
   No Settings Found: Nie znaleziono ustawień
   Interface Customizer:
-    Customize Interface: "Dostosuj interfejs"
+    Customize Player: "Dostosuj odtwarzacz"
     Preview: "Podgląd"
     Desktop: "Komputer"
     Mobile: "Telefon"
@@ -1445,6 +1445,7 @@ Settings:
     Label: Wydajność
   Subscription Tabs:
     Title: "Karty subskrypcji"
+    Customize: "Dostosuj karty subskrypcji"
     Hint: "Zmień kolejność kart na stronie Subskrypcje. Ukryte karty zachowują swoje miejsce na wypadek ponownego ich wyświetlenia."
     Hidden: "(ukryta)"
   Profile Setting: "Używane tylko przez {profile}. Wybierz, aby użyć wspólnej wartości."

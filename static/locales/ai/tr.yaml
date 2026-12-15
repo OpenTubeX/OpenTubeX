@@ -1988,7 +1988,7 @@ Settings:
     Unlocking: Kilit açılıyor…
   No Settings Found: Ayar bulunamadı
   Interface Customizer:
-    Customize Interface: "Arayüzü özelleştir"
+    Customize Player: "Oynatıcıyı özelleştir"
     Preview: "Önizleme"
     Desktop: "Masaüstü"
     Mobile: "Mobil"
@@ -2009,6 +2009,7 @@ Settings:
   Highlight Changed Settings Label: Değiştirilenler
   Subscription Tabs:
     Title: "Abonelik sekmeleri"
+    Customize: "Abonelik sekmelerini özelleştir"
     Hint: "Abonelikler sayfasındaki sekmelerin sırasını değiştirin. Gizlenen sekmeler, yeniden gösterdiğinizde yerlerini korur."
     Hidden: "(gizli)"
   Profile Setting: "Yalnızca {profile} kullanır. Bunun yerine ortak değeri kullanmak için seçin."

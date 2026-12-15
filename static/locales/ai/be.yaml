@@ -2053,7 +2053,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Адключыць апаратнае паскарэнне
   Interface Customizer:
-    Customize Interface: "Наладзіць інтэрфейс"
+    Customize Player: "Наладзіць прайгравальнік"
     Preview: "Папярэдні прагляд"
     Desktop: "Камп’ютар"
     Mobile: "Мабільны"
@@ -2074,6 +2074,7 @@ Settings:
   Highlight Changed Settings Label: Змененыя
   Subscription Tabs:
     Title: "Укладкі падпісак"
+    Customize: "Наладзіць укладкі падпісак"
     Hint: "Змяніце парадак укладак на старонцы «Падпіскі». Схаваныя ўкладкі захоўваюць сваё месца, калі вы зноў іх пакажаце."
     Hidden: "(схавана)"
   Profile Setting: "Выкарыстоўваецца толькі ў {profile}. Выберыце, каб выкарыстоўваць агульнае значэнне."

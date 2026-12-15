@@ -277,23 +277,24 @@ test('settings search retains the subpage containing each control', () => {
   const values = createSettingsSearchIndex({
     sections: [
       { type: 'appearance', title: 'Appearance', description: '' },
-      { type: 'playback', title: 'Playback', description: '' }
+      { type: 'playback', title: 'Playback', description: '' },
+      { type: 'subscriptions', title: 'Subscriptions', description: '' }
     ],
     tm: path => getAtPath(locale, path),
     store: { getters: { getUseQuickPlaybackSpeedBar: true, getBaseTheme: 'system', getCustomThemes: [] } },
     usingElectron: true,
   })
   for (const [section, label, subpage, subpageTab] of [
-    ['appearance', 'Show active subscriptions in sidebar', 'customize-interface', 'navigation'],
-    ['appearance', 'Hide bottom navigation bar when scrolling down', 'customize-interface', 'navigation'],
-    ['appearance', 'Bottom navigation bar labels', 'customize-interface', 'navigation'],
-    ['appearance', 'Add item', 'customize-interface', 'navigation'],
-    ['appearance', 'Customize navigation', 'customize-interface', 'navigation'],
-    ['appearance', 'Add setting', 'customize-interface', 'quickSettings'],
-    ['appearance', 'Customize control bar', 'customize-interface', 'controlBar'],
-    ['appearance', 'Add action', 'customize-interface', 'fullscreenActions'],
-    ['appearance', 'Subscription tabs', 'customize-interface', 'subscriptionTabs'],
-    ['appearance', 'Customize interface', undefined, undefined],
+    ['appearance', 'Show active subscriptions in sidebar', 'customize-navigation', undefined],
+    ['appearance', 'Hide bottom navigation bar when scrolling down', 'customize-navigation', undefined],
+    ['appearance', 'Bottom navigation bar labels', 'customize-navigation', undefined],
+    ['appearance', 'Add item', 'customize-navigation', undefined],
+    ['appearance', 'Customize navigation', 'customize-navigation', undefined],
+    ['appearance', 'Add setting', 'customize-quick-settings', undefined],
+    ['playback', 'Customize player', 'customize-player', undefined],
+    ['playback', 'Customize control bar', 'customize-player', 'controlBar'],
+    ['playback', 'Add action', 'customize-player', 'fullscreenActions'],
+    ['subscriptions', 'Subscription tabs', 'customize-subscription-tabs', undefined],
     ['appearance', 'Theme and colors', undefined, undefined],
     ['appearance', 'Light theme', 'theme', undefined],
     ['playback', 'Add playback speed', 'quick-playback-speed', undefined],

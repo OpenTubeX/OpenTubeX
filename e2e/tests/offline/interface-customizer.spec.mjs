@@ -201,44 +201,52 @@ test.describe('interface customizer', () => {
 
   test('restores each tab editor scroll position when switching tabs', { tag: '@scale' }, async ({ app, page }) => {
     await setWindowSize(app, page, { width: 900, height: 600 })
-    const customizer = await openInterfaceCustomizer(page, 'navigation')
+    const customizer = await openInterfaceCustomizer(page, 'fullscreen actions')
     const scroller = customizer.locator('.customizerEditorScroll')
     const scrollTop = () => scroller.evaluate(element => element.scrollTop)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(scrollTop).toBeGreaterThan(0)
-    const navigationTop = await scrollTop()
+    const actionsTop = await scrollTop()
 
-    await customizer.locator('[data-settings-subpage-tab="quickSettings"]').click()
+    await customizer.locator('[data-settings-subpage-tab="controlBar"]').click()
     await expect.poll(scrollTop).toBeLessThanOrEqual(1)
     await scroller.evaluate(element => { element.scrollTop = 40 })
     await expect.poll(scrollTop).toBeGreaterThan(30)
-    const quickSettingsTop = await scrollTop()
+    const controlBarTop = await scrollTop()
 
-    await customizer.locator('[data-settings-subpage-tab="navigation"]').click()
-    await expect.poll(async () => Math.abs(await scrollTop() - navigationTop)).toBeLessThanOrEqual(1)
-    await customizer.locator('[data-settings-subpage-tab="quickSettings"]').click()
-    await expect.poll(async () => Math.abs(await scrollTop() - quickSettingsTop)).toBeLessThanOrEqual(1)
+    await customizer.locator('[data-settings-subpage-tab="fullscreenActions"]').click()
+    await expect.poll(async () => Math.abs(await scrollTop() - actionsTop)).toBeLessThanOrEqual(1)
+    await customizer.locator('[data-settings-subpage-tab="controlBar"]').click()
+    await expect.poll(async () => Math.abs(await scrollTop() - controlBarTop)).toBeLessThanOrEqual(1)
 
     // A shortened editor clamps its stored position to the remaining content.
-    await page.evaluate(() => window.$store.dispatch('updateNavigationItems', ['home']))
-    await customizer.locator('[data-settings-subpage-tab="navigation"]').click()
+    await page.evaluate(() => window.$store.dispatch('updateFullscreenActions', ['queue']))
+    await customizer.locator('[data-settings-subpage-tab="fullscreenActions"]').click()
     await expect.poll(() => scroller.evaluate(element => (
       element.scrollTop <= Math.max(0, element.scrollHeight - element.clientHeight) + 1
     ))).toBe(true)
-    await expect.poll(scrollTop).toBeLessThan(navigationTop)
+    await expect.poll(scrollTop).toBeLessThan(actionsTop)
   })
 
   test('supports keyboard tab switching', async ({ page }) => {
-    const customizer = await openInterfaceCustomizer(page, 'navigation')
-    const navigationTab = customizer.locator('[data-settings-subpage-tab="navigation"]')
-    await navigationTab.focus()
+    const customizer = await openInterfaceCustomizer(page, 'control bar')
+    const controlBarTab = customizer.locator('[data-settings-subpage-tab="controlBar"]')
+    await controlBarTab.focus()
     await page.keyboard.press('ArrowRight')
-    await expect(customizer.locator('[data-settings-subpage-tab="quickSettings"]')).toBeFocused()
-    await expect(customizer.locator('.selectedSettings')).toBeVisible()
+    await expect(customizer.locator('[data-settings-subpage-tab="fullscreenActions"]')).toBeFocused()
+    await expect(customizer.locator('.selectedAction').first()).toBeVisible()
     await page.keyboard.press('End')
     await expect(customizer.locator('[data-settings-subpage-tab="miniPlayer"]')).toBeFocused()
     await page.keyboard.press('Home')
-    await expect(navigationTab).toHaveAttribute('aria-selected', 'true')
+    await expect(controlBarTab).toHaveAttribute('aria-selected', 'true')
+    await expect(customizer.locator('.customizerPanel')).toHaveAttribute('role', 'tabpanel')
+
+    // A customizer with one editor shows it without tabs.
+    await page.locator('.settingsBackButton').click()
+    const navigation = await openInterfaceCustomizer(page, 'navigation')
+    await expect(navigation.locator('[data-settings-subpage-tab]')).toHaveCount(0)
+    await expect(navigation.locator('.customizerPanel')).not.toHaveAttribute('role')
+    await expect(navigation.locator('[data-preview-mode]')).toHaveCount(2)
   })
 
   // The desktop sizes stay above the phone layout's 600px at every UI scale.

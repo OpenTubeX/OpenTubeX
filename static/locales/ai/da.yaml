@@ -2043,7 +2043,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Deaktiver hardwareacceleration
   Interface Customizer:
-    Customize Interface: "Tilpas brugerflade"
+    Customize Player: "Tilpas afspilleren"
     Preview: "Forhåndsvisning"
     Desktop: "Computer"
     Mobile: "Mobil"
@@ -2064,6 +2064,7 @@ Settings:
   Highlight Changed Settings Label: Ændrede
   Subscription Tabs:
     Title: "Abonnementsfaner"
+    Customize: "Tilpas abonnementsfaner"
     Hint: "Skift rækkefølgen af fanerne på siden Abonnementer. Skjulte faner beholder deres plads, til du viser dem igen."
     Hidden: "(skjult)"
   Profile Setting: "Bruges kun af {profile}. Vælg for at bruge den delte værdi i stedet."

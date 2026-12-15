@@ -2020,7 +2020,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: تعطيل تسريع الأجهزة
   Interface Customizer:
-    Customize Interface: "تخصيص الواجهة"
+    Customize Player: "تخصيص المشغّل"
     Preview: "معاينة"
     Desktop: "سطح المكتب"
     Mobile: "الجوّال"
@@ -2041,6 +2041,7 @@ Settings:
   Highlight Changed Settings Label: المُغيَّرة
   Subscription Tabs:
     Title: "تبويبات الاشتراكات"
+    Customize: "تخصيص تبويبات الاشتراكات"
     Hint: "غيّر ترتيب التبويبات في صفحة الاشتراكات. تحتفظ التبويبات المخفية بمكانها لحين إظهارها مجددًا."
     Hidden: "(مخفي)"
   Profile Setting: "يستخدمها {profile} فقط. اختر لاستخدام القيمة المشتركة بدلًا منها."
