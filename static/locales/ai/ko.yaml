@@ -3276,7 +3276,7 @@ Description:
   Music: 음악
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "댓글 설정에서 답글 알림이 켜져 있으면 여기에 작성한 댓글은 자동으로 답글 확인 목록에 추가됩니다."
+    Watch Posted Comments: "알림 설정에서 답글 알림이 켜져 있으면 여기에 작성한 댓글은 자동으로 답글 확인 목록에 추가됩니다."
     Add to YouTube Watch History: "재생한 동영상을 YouTube 시청 기록에 추가하여 추천에 반영되게 합니다. 단, YouTube에서 기록이 일시중지된 경우는 제외됩니다."
     YouTube Watch History: "이 채널로 시청한 동영상을 YouTube가 모든 기기에서 저장할지 여부입니다. 이 옵션을 끄면 YouTube의 시청 기록이 일시중지됩니다."
     Rate Videos: "동영상과 게시물에 좋아요 및 싫어요 버튼을 표시합니다. 평가를 표시하려면 여는 모든 동영상을 계정으로 YouTube에서 조회하므로, 시청 기록에 추가되지 않더라도 YouTube는 어떤 동영상을 열었는지 알게 됩니다. 게시물 평가는 조회하지 않으므로 여기서 한 평가만 표시됩니다."

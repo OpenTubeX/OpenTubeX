@@ -2767,7 +2767,7 @@ Description:
   Music: Music
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the comment settings."
+    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the notification settings."
     Sync Subscriptions: "Keeps All Channels and your YouTube subscriptions in sync, in both directions. Unsubscribing on YouTube removes a channel from every profile."
     Sync Playlists: "Your YouTube playlists, Watch later and Liked videos appear in Your playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Adds the videos you play to your YouTube watch history, so recommendations learn from them, unless it's paused on YouTube."

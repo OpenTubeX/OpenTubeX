@@ -50,7 +50,7 @@ export function getSettingsCategories({
       icon: ['fas', 'border-all'],
       hue: 250,
       group: 1,
-      aliases: ['preferences', 'options'],
+      aliases: ['preferences', 'options', 'startup', ...(supportsTabs ? ['tabs'] : []), 'notifications', 'language'],
       tabs: [
         { id: 'behavior', labelKey: 'Settings.Categories.Behavior', icon: ['fas', 'sliders'] },
         ...(supportsTabs
@@ -67,7 +67,7 @@ export function getSettingsCategories({
       icon: ['fas', 'display'],
       hue: 300,
       group: 1,
-      aliases: ['theme', 'display'],
+      aliases: ['theme', 'display', 'layout', 'navigation', 'side bar', 'thumbnails'],
       tabs: [
         { id: 'theme', labelKey: 'Settings.Theme Settings.Theme Settings', icon: ['fas', 'palette'] },
         { id: 'layout', labelKey: 'Settings.Categories.Layout', icon: ['fas', 'table-columns'] },
@@ -83,7 +83,7 @@ export function getSettingsCategories({
       icon: ['fas', 'circle-play'],
       hue: 25,
       group: 1,
-      aliases: ['player', 'video'],
+      aliases: ['player', 'playback', 'video', 'controls', 'gestures', 'captions', 'subtitles'],
       tabs: [
         { id: 'playback', labelKey: 'Settings.Player Settings.Sections.Playback', icon: ['fas', 'circle-play'] },
         { id: 'controls', labelKey: 'Settings.Categories.Controls', icon: ['fas', 'control-bar'] },
@@ -107,7 +107,7 @@ export function getSettingsCategories({
       icon: ['fas', 'users'],
       hue: 60,
       group: 2,
-      aliases: ['feeds', 'channels'],
+      aliases: ['feeds', 'channels', 'rss'],
       tabs: [
         { id: 'feeds', labelKey: 'Settings.Categories.Feeds', icon: ['fas', 'rss'] },
         { id: 'channels', labelKey: 'Settings.Channel Settings.Channel Settings', icon: ['fas', 'users'] },
@@ -187,7 +187,7 @@ export function getSettingsCategories({
       icon: ['fas', 'flask'],
       hue: 345,
       group: 3,
-      aliases: ['proxy', 'experimental', 'diagnostics', 'troubleshooting', 'external player'],
+      aliases: ['proxy', 'experimental', 'diagnostics', 'troubleshooting', 'external player', 'providers', 'logs'],
       tabs: [
         { id: 'providers', labelKey: 'Settings.Categories.Providers', icon: ['fas', 'server'] },
         ...(supportsExternalSoftware

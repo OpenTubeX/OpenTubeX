@@ -35,7 +35,7 @@ async function mockImportFile(page, values) {
 }
 
 /**
- * The import sits below the saved channels in the Channel Settings tab of Playback.
+ * The import sits below the saved channels on the Channel settings tab of Subscriptions.
  * @param {import('@playwright/test').Page} page
  */
 async function importButton(page) {

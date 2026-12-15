@@ -2889,7 +2889,7 @@ Description:
   Music: 音楽
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "ここで投稿したコメントは、コメント設定で返信通知がオンになっている間、自動的に返信が監視されます。"
+    Watch Posted Comments: "ここで投稿したコメントは、通知設定で返信通知がオンになっている間、自動的に返信が監視されます。"
     Add to YouTube Watch History: "再生した動画を YouTube の視聴履歴に追加し、おすすめに反映させます。YouTube で履歴が一時停止されている場合は追加しません。"
     YouTube Watch History: "このチャンネルで視聴した動画を、すべてのデバイスで YouTube に保存するかどうかを設定します。オフにすると、YouTube の視聴履歴が一時停止されます。"
     Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"

@@ -2892,7 +2892,7 @@ Description:
   Music: 音樂
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "只要在留言設定中開啟回覆通知，你在這裡發布的留言就會自動追蹤回覆。"
+    Watch Posted Comments: "只要在通知設定中開啟回覆通知，你在這裡發布的留言就會自動追蹤回覆。"
     Sync Subscriptions: "雙向同步「所有頻道」和您的 YouTube 訂閱。在 YouTube 上取消訂閱會將頻道從所有設定檔中移除。"
     Sync Playlists: "您的 YouTube 播放清單、「稍後觀看」和「喜歡的影片」會顯示在「您的播放清單」中，您在這裡對它們所做的變更也會套用到 YouTube。它們不會同步到您的其他裝置，在您匯出所有播放清單或備份資料時也不會包含在內。關閉此選項或登出時，您可以將它們以一般播放清單的形式保留在這部裝置上。無論如何，它們都會保留在 YouTube 上。"
     Add to YouTube Watch History: "將您播放的影片加入您的 YouTube 觀看紀錄，讓推薦內容從中學習，除非您已在 YouTube 上暫停觀看紀錄。"

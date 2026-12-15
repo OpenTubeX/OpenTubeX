@@ -2843,7 +2843,7 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Os comentários que você publica aqui são acompanhados automaticamente para detectar novas respostas, desde que os avisos de respostas estejam ativados nas configurações de comentários."
+    Watch Posted Comments: "Os comentários que você publica aqui são acompanhados automaticamente para detectar novas respostas, desde que os avisos de respostas estejam ativados nas configurações de notificações."
     Sync Subscriptions: "Mantém sincronizados, nos dois sentidos, Todos os canais e suas inscrições do YouTube. Cancelar a inscrição no YouTube remove o canal de todos os perfis."
     Sync Playlists: "Suas playlists do YouTube, Assistir mais tarde e Vídeos marcados com \"Gostei\" aparecem em Suas playlists, e as alterações que você fizer nelas aqui também são feitas no YouTube. Elas não são sincronizadas com seus outros dispositivos nem incluídas quando você exporta todas as playlists ou faz backup dos seus dados. Ao desativar esta opção ou sair, você pode manter as playlists neste dispositivo como playlists comuns. De qualquer forma, elas continuam no YouTube."
     Add to YouTube Watch History: "Adiciona os vídeos que você reproduz ao seu histórico de exibição do YouTube, para que as recomendações aprendam com eles, a menos que esteja pausado no YouTube."

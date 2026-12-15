@@ -2894,7 +2894,7 @@ Description:
   Music: Musikk
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentarer du legger ut her, overvåkes automatisk for svar så lenge svarvarsler er slått på i kommentarinnstillingene."
+    Watch Posted Comments: "Kommentarer du legger ut her, overvåkes automatisk for svar så lenge svarvarsler er slått på i varslingsinnstillingene."
     Add to YouTube Watch History: "Legger til videoene du spiller av, i visningshistorikken din på YouTube, slik at anbefalingene lærer av dem, med mindre den er satt på pause på YouTube."
     YouTube Watch History: "Om YouTube lagrer videoene du ser med denne kanalen, på alle enheter. Hvis du slår av dette, settes visningshistorikken på YouTube på pause."
     Rate Videos: "Viser knapper for å like og mislike videoer og innlegg. For å vise vurderingen din blir hver video du åpner, slått opp på YouTube med kontoen din, så YouTube får vite hvilke videoer du åpner, også når de ikke legges til i seerloggen din. Vurderinger av innlegg slås ikke opp, så bare de du gir her, vises."

@@ -2889,7 +2889,7 @@ Description:
   Music: 音乐
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "只要在评论设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
+    Watch Posted Comments: "只要在通知设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
     Sync Subscriptions: "双向同步“所有频道”和你的 YouTube 订阅。在 YouTube 上取消订阅会将频道从所有配置文件中移除。"
     Sync Playlists: "你的 YouTube 播放列表、“稍后观看”和“赞过的视频”会显示在“您的播放列表”中，你在此处对它们所做的更改也会在 YouTube 上生效。它们不会同步到你的其他设备，在你导出所有播放列表或备份数据时也不会包含在内。关闭此选项或退出登录时，你可以将它们作为普通播放列表保留在此设备上。无论如何，它们都会保留在 YouTube 上。"
     Add to YouTube Watch History: "将你播放的视频添加到你的 YouTube 观看历史记录中，让推荐据此学习，除非你在 YouTube 上暂停了历史记录。"

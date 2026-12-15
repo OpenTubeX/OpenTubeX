@@ -529,6 +529,7 @@ function getPaletteSettingsCategories(supportsDownloads) {
     supportsYouTubeAccount,
     showTwitchAccount: false,
     supportsExternalSoftware: false,
-    supportsTabs: false,
+    // Only names General's Tabs tab in its aliases
+    supportsTabs: !!process.env.IS_ELECTRON || !!process.env.IS_CAPACITOR,
   })
 }

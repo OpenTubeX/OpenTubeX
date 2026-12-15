@@ -2860,7 +2860,7 @@ Description:
   Music: Musique
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Les commentaires que vous publiez ici sont suivis automatiquement pour détecter les réponses, tant que les notifications de réponses sont activées dans les paramètres des commentaires."
+    Watch Posted Comments: "Les commentaires que vous publiez ici sont suivis automatiquement pour détecter les réponses, tant que les notifications de réponses sont activées dans les paramètres des notifications."
     Add to YouTube Watch History: "Ajoute les vidéos que vous lisez à votre historique de visionnage YouTube, afin que les recommandations en tiennent compte, sauf s’il est suspendu sur YouTube."
     YouTube Watch History: "Indique si YouTube enregistre les vidéos que vous regardez avec cette chaîne, sur tous les appareils. Désactiver cette option suspend l’historique de visionnage sur YouTube."
     Rate Videos: "Affiche les boutons J’aime et Je n’aime pas sur les vidéos et les posts. Pour afficher votre note, chaque vidéo que vous ouvrez est consultée sur YouTube avec votre compte : YouTube sait donc quelles vidéos vous ouvrez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage. Les notes des posts ne sont pas consultées : seules celles que vous donnez ici s’affichent."

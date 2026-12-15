@@ -2978,7 +2978,7 @@ Description:
   Music: Musik
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentarer, du skriver her, overvåges automatisk for svar, så længe svarnotifikationer er slået til i kommentarindstillingerne."
+    Watch Posted Comments: "Kommentarer, du skriver her, overvåges automatisk for svar, så længe svarnotifikationer er slået til i notifikationsindstillingerne."
     Sync Subscriptions: "Holder “Alle kanaler” og dine YouTube-abonnementer synkroniseret i begge retninger. Afmelder du et abonnement på YouTube, fjernes kanalen fra alle profiler."
     Sync Playlists: "Dine YouTube-playlister, “Se senere” og “Videoer, jeg synes godt om” vises i “Dine playlister”, og ændringer, du foretager i dem her, foretages også på YouTube. De synkroniseres ikke til dine andre enheder og medtages ikke, når du eksporterer alle playlister eller sikkerhedskopierer dine data. Når du slår dette fra eller logger ud, kan du beholde dem på denne enhed som almindelige playlister. De forbliver på YouTube uanset hvad."
     Add to YouTube Watch History: "Føjer de videoer, du afspiller, til din YouTube-visningshistorik, så anbefalingerne lærer af dem, medmindre den er sat på pause på YouTube."

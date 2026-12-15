@@ -3337,7 +3337,7 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Los comentarios que publiques acá se siguen automáticamente para ver si reciben respuestas, siempre que los avisos de respuestas estén activados en la configuración de comentarios."
+    Watch Posted Comments: "Los comentarios que publiques acá se siguen automáticamente para ver si reciben respuestas, siempre que los avisos de respuestas estén activados en la configuración de notificaciones."
     Sync Subscriptions: "Mantiene sincronizados en ambos sentidos “Todos los canales” y tus suscripciones de YouTube. Cancelar una suscripción en YouTube quita el canal de todos los perfiles."
     Sync Playlists: "Tus listas de reproducción de YouTube, “Ver más tarde” y “Videos que me gustan” aparecen en “Tus listas de reproducción”, y los cambios que les hacés acá también se hacen en YouTube. No se sincronizan con tus otros dispositivos ni se incluyen cuando exportás todas las listas de reproducción o hacés una copia de seguridad de tus datos. Cuando desactivás esta opción o cerrás sesión, podés conservarlas en este dispositivo como listas de reproducción comunes. En cualquier caso, siguen en YouTube."
     Add to YouTube Watch History: "Agrega los videos que reproducís a tu historial de reproducciones de YouTube, para que las recomendaciones aprendan de ellos, salvo que esté en pausa en YouTube."

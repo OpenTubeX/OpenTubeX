@@ -2821,7 +2821,7 @@ Description:
   Music: Muusika
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on kommentaaride seadetes sisse lülitatud."
+    Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on teavituste seadetes sisse lülitatud."
     Sync Subscriptions: "Hoiab jaotise „Kõik kanalid“ ja sinu YouTube'i tellimused mõlemas suunas sünkroonis. Tellimuse tühistamine YouTube'is eemaldab kanali kõigist profiilidest."
     Sync Playlists: "Sinu YouTube'i esitusloendid, „Vaata hiljem“ ja „Meeldivad videod“ kuvatakse jaotises „Sinu esitusloendid“ ning neis siin tehtud muudatused tehakse ka YouTube'is. Neid ei sünkroonita sinu teistesse seadmetesse ega kaasata, kui ekspordid kõik esitusloendid või varundad oma andmed. Kui lülitad selle välja või logid välja, saad need sellesse seadmesse tavaliste esitusloenditena alles jätta. Igal juhul jäävad need YouTube'i alles."
     Add to YouTube Watch History: "Lisab esitatud videod sinu YouTube'i vaatamiste ajalukku, et soovitused neist õpiksid, välja arvatud siis, kui ajalugu on YouTube'is peatatud."

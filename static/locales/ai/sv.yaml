@@ -2890,7 +2890,7 @@ Description:
   Music: Musik
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentarer du skriver här bevakas automatiskt efter svar, så länge svarsaviseringar är aktiverade i kommentarsinställningarna."
+    Watch Posted Comments: "Kommentarer du skriver här bevakas automatiskt efter svar, så länge svarsaviseringar är aktiverade i aviseringsinställningarna."
     Sync Subscriptions: "Håller Alla kanaler och dina YouTube-prenumerationer synkroniserade, i båda riktningarna. Att avsluta en prenumeration på YouTube tar bort kanalen från alla profiler."
     Sync Playlists: "Dina YouTube-spellistor, Titta senare och Gillade videor visas i Dina spellistor, och ändringar som du gör i dem här görs även på YouTube. De synkroniseras inte till dina andra enheter och tas inte med när du exporterar alla spellistor eller säkerhetskopierar dina data. När du stänger av detta eller loggar ut kan du behålla dem på den här enheten som vanliga spellistor. De finns kvar på YouTube oavsett."
     Add to YouTube Watch History: "Lägger till videor du spelar upp i din visningshistorik på YouTube, så att rekommendationerna lär sig av dem, om den inte är pausad på YouTube."
