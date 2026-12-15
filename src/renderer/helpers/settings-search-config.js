@@ -653,12 +653,12 @@ export const SETTINGS_SEARCH_SOURCES = {
     type: 'experimental',
     key: 'Settings.Experimental Settings',
     electronOnly: true,
-    tab: 'system'
+    tab: 'troubleshooting'
   }, {
     type: 'diagnostics',
     key: 'Settings.Diagnostics',
     include: new Set(['Diagnostics', 'Enable Logging', 'Copy Report', 'Save Report', 'Clear Log']),
-    tab: 'system'
+    tab: 'troubleshooting'
   }]
 }
 

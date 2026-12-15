@@ -187,13 +187,13 @@ export function getSettingsCategories({
       icon: ['fas', 'flask'],
       hue: 345,
       group: 3,
-      aliases: ['proxy', 'experimental', 'external player'],
+      aliases: ['proxy', 'experimental', 'diagnostics', 'troubleshooting', 'external player'],
       tabs: [
         { id: 'providers', labelKey: 'Settings.Categories.Providers', icon: ['fas', 'server'] },
         ...(supportsExternalSoftware
           ? [{ id: 'external', labelKey: 'Settings.External Software Settings.External Software Settings', icon: ['fas', 'cube'] }]
           : []),
-        { id: 'system', labelKey: 'Settings.Categories.System', icon: ['fas', 'gear'] },
+        { id: 'troubleshooting', labelKey: 'Settings.Categories.Troubleshooting', icon: ['fas', 'wrench'] },
       ],
     },
   ]
@@ -224,8 +224,8 @@ const SECTION_LOCATIONS = {
   'external-software': ['advanced', 'external'],
   proxy: ['advanced', 'providers'],
   'tab-unloading': ['general', 'tabs'],
-  experimental: ['advanced', 'system'],
-  diagnostics: ['advanced', 'system'],
+  experimental: ['advanced', 'troubleshooting'],
+  diagnostics: ['advanced', 'troubleshooting'],
   'context-menu-search': ['general', 'behavior'],
   'general-behavior': ['general', 'behavior'],
   'general-tabs': ['general', 'tabs'],

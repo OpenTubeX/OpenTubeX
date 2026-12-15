@@ -35,7 +35,7 @@ defineProps({
   activeTab: {
     type: String,
     default: 'providers',
-    validator: value => ['providers', 'external', 'system'].includes(value)
+    validator: value => ['providers', 'external', 'troubleshooting'].includes(value)
   }
 })
 </script>
