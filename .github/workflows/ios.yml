@@ -15,7 +15,7 @@ on:
       - '_scripts/rspack/ios.config.js'
       - '_scripts/github/redactProxyAddress.mjs'
       - '_scripts/github/install-ffmpeg.sh'
-      - '_scripts/github/xcodebuild-test.sh'
+      - '_scripts/github/xcodebuild-*.sh'
       - 'tests/ios_*'
   schedule:
     - cron: '45 3 * * *'

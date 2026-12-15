@@ -12,7 +12,7 @@ on:
       - '.github/workflows/tvos.yml'
       - '.github/workflows/package-tvos.yml'
       - '_scripts/tvos/**'
-      - '_scripts/github/xcodebuild-test.sh'
+      - '_scripts/github/xcodebuild-*.sh'
       - '_scripts/rspack/tvos.config.js'
       # Shared with the iOS app
       - 'ios/App/App/LibraryDatabasePlugin.swift'

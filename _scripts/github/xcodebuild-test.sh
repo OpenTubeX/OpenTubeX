@@ -21,7 +21,7 @@ done
 launch_timeout=600
 log="${RUNNER_TEMP:?}/xcodebuild-test.log"
 
-xcodebuild "${build[@]}" build-for-testing
+bash "$(dirname "$0")/xcodebuild-retry.sh" "${build[@]}" build-for-testing
 
 # Returns 124 when no test suite started in time.
 run_tests() {
