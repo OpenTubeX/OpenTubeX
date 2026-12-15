@@ -50,7 +50,9 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     }),
     getOembedTitle: options.getOembedTitle ?? (async () => null),
     showsOriginalText: options.showsOriginalText ?? (() => true),
-    getOriginalVideoLanguage: () => undefined,
+    getOriginalVideoLanguage: options.getOriginalVideoLanguage ?? (() => undefined),
+    getRequestLanguage: () => 'en',
+    getLocalVideoDescription: options.getLocalVideoDescription ?? (async () => assert.fail('The original description must not be requested')),
     withTimeoutFallback,
     LANGUAGE_DETECTION_TIMEOUT_MS: 1000,
     areLocalCommentsDisabled: options.areLocalCommentsDisabled ?? (() => true),
@@ -548,6 +550,29 @@ test('keeps link titles and icons of an untranslated description with the origin
     page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
   }, 'entire_app')
   assert.equal(watch.videoDescription, 'Watch <a href="https://www.youtube.com/watch?v=AAAAAAAAAAA" data-link-icon="youtube">Linked video</a> next')
+
+  // A translated description can drop links, so the original runs come from a request in the video's language
+  const translatedContent = descriptionPanel()
+  translatedContent.items[2].attributed_description_body_text = Misc.Text.fromAttributed({ content: 'Schau  weiter' })
+  let resolveOriginal
+  const originalRequest = new Promise(resolve => { resolveOriginal = resolve })
+  const translated = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Original title', short_description: 'Watch https://youtu.be/AAAAAAAAAAA next', view_count: 0 },
+    page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content: translatedContent }] }],
+  }, 'entire_app', {
+    getOriginalVideoLanguage: () => 'de',
+    getLocalVideoDescription: (id, language) => {
+      assert.deepEqual([id, language], ['testVideo01', 'de'])
+      return originalRequest
+    }
+  })
+  assert.equal(translated.videoDescription, 'Watch https://youtu.be/AAAAAAAAAAA next')
+  resolveOriginal(content.items[2].attributed_description_body_text)
+  await originalRequest
+  await new Promise(setImmediate)
+  assert.equal(translated.videoDescription, watch.videoDescription)
+  assert.equal(translated.videoMetadataTexts.descriptionHtml, watch.videoDescription)
 })
 
 test('retrieves a missing title from oEmbed', async () => {

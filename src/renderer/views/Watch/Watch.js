@@ -93,7 +93,7 @@ import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
-import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
+import { getRequestLanguage, getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
@@ -115,6 +115,7 @@ import {
   areLocalCommentsDisabled,
   generateAudioTrackField,
   getLocalShortLinkedVideo,
+  getLocalVideoDescription,
   getLocalVideoInfo,
   getPlayabilitySubreason,
   mapLocalLegacyFormat,
@@ -4468,6 +4469,24 @@ export default defineComponent({
               localizedDescriptionHtml: localizedDescriptionText
             }
           : null
+
+        // YouTube translates descriptions for English requests, but not into their own language,
+        // so the original runs with their link titles and icons come from a request in that language
+        const originalLanguage = getOriginalVideoLanguage(result)
+        const requestLanguage = getRequestLanguage(result)
+        if (avoidTranslation && parsedDescription !== null && originalDescription !== parsedDescription && shortDescription &&
+            originalLanguage && originalLanguage.split('-')[0] !== requestLanguage?.split('-')[0]) {
+          getLocalVideoDescription(videoId, originalLanguage).then((description) => {
+            if (!description?.runs || this.videoDescription !== shortDescription || !this.isCurrentVideoLoad(loadGeneration, videoId) ||
+                !isOriginalLocalText(description.runs, result.basic_info.short_description)) {
+              return
+            }
+            this.videoDescription = parseLocalTextRuns(description.runs)
+            if (this.videoMetadataTexts) {
+              this.videoMetadataTexts = { ...this.videoMetadataTexts, descriptionHtml: this.videoDescription }
+            }
+          }).catch(error => console.error('Failed to load the original description', error))
+        }
 
         switch (this.thumbnailPreference) {
           case 'start':
