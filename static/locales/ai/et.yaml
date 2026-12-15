@@ -28,16 +28,6 @@ Stats:
   Combined watch time: "Ühendatud vaatamisaeg"
   Replacement changed: "Vaatamisaeg muutus. Sulge eelvaade ja ava see uuesti, et vaadata uusi summasid."
   Replacement success: "Seadmete statistika ühendatud"
-  All devices: Kõik seadmed
-  Stats: Statistika
-  Watch time summary: Vaatamisaja kokkuvõte
-  Today: Täna
-  This week: Sel nädalal
-  Total watch time: Vaatamisaeg kokku
-  Daily average: Päevane keskmine
-  So far today: Täna seni
-  Since: Alates {day}
-  All recorded time: Kogu salvestatud aeg
   Per calendar day: Kalendripäeva kohta
   Day by day: Päevade kaupa
   Highest: 'Pikim: {duration}'
@@ -142,7 +132,6 @@ Home Page:
   Move section up: Liiguta {section} üles
   Move section down: Liiguta {section} alla
   Section moved: '{section} liigutati kohale {position}/{total}.'
-  Nothing here yet: Siin pole veel midagi
   Empty description: Siin kuvatakse videod, mille vaatamist alustad, kasutatud esitusloendid, allalaadimised ja meeldetuletused.
   All sections hidden: Kõik jaotised on peidetud
   All sections hidden description: Kohanda avalehte, et mõni jaotis uuesti kuvada.
@@ -154,9 +143,6 @@ Subscriptions:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
     Toast: "Mõnda tellitud kanalit ei õnnestunud värskendada. Klõpsa nende vaatamiseks."
     Retry Channel: "Proovi uuesti: {channel}"
-    Retry All: "Proovi kõiki uuesti"
-    Show All: "Näita kõiki"
-    Show Fewer: "Näita vähem"
     Hide Channel: "Peida kanali {channel} vead"
     Channel Hidden: "Kanali {channel} vead on peidetud. Saad need kanali tellimuse seadetes uuesti kuvada. Klõpsa tagasivõtmiseks."
   Cache Load Error: Salvestatud tellimuste vooge ei õnnestunud laadida.
