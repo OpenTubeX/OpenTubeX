@@ -369,6 +369,33 @@ test('does not continue account results as another sign-in, and starts over with
   assert.deepEqual(requests.at(-1), ['next page', 'second account'])
 })
 
+for (const method of ['account', 'cookies']) {
+  test(`drops a local page still loading when ${method} results replace the local ones`, async () => {
+    const authenticated = [{ type: 'video', videoId: 'authenticated' }]
+    const search = createSearch('local', {
+      searchResults: [{ type: 'video', videoId: 'local' }],
+      searchContinuation: 'local continuation',
+      accountSearch: async () => ({ results: authenticated, continuation: null }),
+      ytDlpSearch: async () => ({ results: authenticated, hasMoreResults: false })
+    })
+    search.state.query.value = 'restricted search'
+    search.select('restricted search')
+    await new Promise(setImmediate)
+    const historyLength = search.history.length
+
+    const localPage = search.nextPage()
+    assert.equal(search.state.isLoadingMore.value, true)
+    await search.retryAuthenticatedSearch(method)
+    assert.equal(search.state.isLoadingMore.value, false, 'the dropped page no longer blocks loading more')
+    search.previous.resolve(search.result('stale local page'))
+    await localPage
+
+    assert.deepEqual(search.state.shownResults.value.map(result => result.videoId), ['authenticated'])
+    assert.equal(search.state.isLoadingMore.value, false)
+    assert.equal(search.history.length, historyLength, 'authenticated results stay out of the shared cache')
+  })
+}
+
 test('treats an empty first page from the YouTube account as a failure', async () => {
   const search = createSearch('local', { accountSearch: async () => ({ results: [], continuation: null }) })
   search.select('restricted search')

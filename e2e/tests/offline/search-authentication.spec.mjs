@@ -582,17 +582,23 @@ test.describe('with a YouTube account', () => {
     }
     await page.route(/https:\/\/yt3\.(?:ggpht|googleusercontent)\.com\//, route => fulfillVisualFixture(route, 'avatar'))
     await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+    // Observed from the start, so a request the account sends unasked fails the test
+    const accountRequests = []
+    page.on('request', request => {
+      if (!request.url().startsWith('https://www.youtube.com/youtubei/v1/search') ||
+        request.headers().authorization !== `Bearer ${ACCESS_TOKEN}`) return
+      const { context, query, params, continuation } = request.postDataJSON()
+      accountRequests.push({ client: context?.client?.clientName, query, params, continuation })
+    })
     const requests = await searchForAgeGate(page)
 
-    const accountRequests = []
+    let accountResponses = 0
     await page.route('https://www.youtube.com/youtubei/v1/search**', route => {
       const request = route.request()
       if (request.headers().authorization !== `Bearer ${ACCESS_TOKEN}`) return route.fallback()
-      const { context, query, params, continuation } = request.postDataJSON()
-      accountRequests.push({ client: context?.client?.clientName, query, params, continuation })
       // The first try finds nothing, like an account that YouTube hides the results from too.
-      if (accountRequests.length === 1) return route.fulfill({ json: {} })
-      return route.fulfill({ json: continuation ? nextPage : firstPage })
+      if (++accountResponses === 1) return route.fulfill({ json: {} })
+      return route.fulfill({ json: request.postDataJSON().continuation ? nextPage : firstPage })
     })
     // The account takes the place of the cookie setup hint.
     await expect(page.getByText('Configure cookies in Settings', { exact: false })).toHaveCount(0)

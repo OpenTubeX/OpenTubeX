@@ -680,14 +680,21 @@ async function fillMissingMetadata(query, results) {
 async function retryAuthenticatedSearch(method) {
   if (isRetryingAuthenticated.value || showFamilyFriendlyOnly.value ||
     !authenticatedRetries.value.some(retry => retry.method === method)) return
+  // Results of another sign-in or channel start over
+  const continues = method === 'account'
+    ? apiUsed.value === 'youtube-account' &&
+      getYouTubeChannelKey(resultsAccount) === getYouTubeChannelKey(getCurrentYouTubeAccount())
+    : apiUsed.value === 'yt-dlp'
+  if (!continues) {
+    // The authenticated results replace the others, so a page still loading for those is dropped
+    searchRequestId++
+    isLoadingMore.value = false
+  }
   const requestId = searchRequestId
   if (method === 'account') {
-    // Results of another sign-in or channel start over
-    const continues = apiUsed.value === 'youtube-account' &&
-      getYouTubeChannelKey(resultsAccount) === getYouTubeChannelKey(getCurrentYouTubeAccount())
     await performSearchWithAccount(continues ? nextPageRef.value : null)
   } else {
-    if (apiUsed.value !== 'yt-dlp') searchPage.value = 1
+    if (!continues) searchPage.value = 1
     await performSearchWithCookies()
   }
   if (requestId === searchRequestId) loadMoreIfFewVisible()
