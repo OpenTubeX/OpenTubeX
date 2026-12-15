@@ -22,12 +22,21 @@ async function sectionWith(file, key) {
 const startupSection = await sectionWith('GeneralSettings.vue', 'landingPage')
 const tabSection = await sectionWith('TabSettings.vue', 'newTabPosition')
 const keys = ['landingPage', 'newTabPosition', 'tabCloseFocus', 'startupBehavior']
-const render = compile(`<div>${startupSection}${tabSection}</div>`)
 
 for (const [platform, USING_ELECTRON, IS_CAPACITOR] of [
   ['desktop', true, false], ['mobile', false, true], ['web', false, false],
 ]) {
   test(`${platform} renders the general tab settings supported by its tab system`, async () => {
+    // The settings window shows the tab settings on General's Tabs tab, which
+    // builds without tabs, like the web build, don't have.
+    const generalTabs = getSettingsCategories({
+      supportsDownloads: true,
+      supportsYouTubeAccount: false,
+      showTwitchAccount: false,
+      supportsExternalSoftware: false,
+      supportsTabs: USING_ELECTRON || IS_CAPACITOR,
+    }).find(({ type }) => type === 'general').tabs.map(({ id }) => id)
+    const render = compile(`<div>${startupSection}${generalTabs.includes('tabs') ? tabSection : ''}</div>`)
     const bindings = {
       USING_ELECTRON,
       IS_CAPACITOR,
@@ -57,18 +66,8 @@ for (const [platform, USING_ELECTRON, IS_CAPACITOR] of [
     app.component('FtSettingSwitchRow', container)
     app.component('FtRelatedSettings', container)
     const html = await renderToString(app)
-    // The web build has no Tabs tab, which leaves its tab settings out.
-    const generalTabs = getSettingsCategories({
-      supportsDownloads: true,
-      supportsYouTubeAccount: false,
-      showTwitchAccount: false,
-      supportsExternalSoftware: false,
-      supportsTabs: USING_ELECTRON || IS_CAPACITOR,
-    }).find(({ type }) => type === 'general').tabs.map(({ id }) => id)
     for (const key of keys) {
-      const shown = html.includes(`data-setting="${key}"`) &&
-        (['landingPage', 'startupBehavior'].includes(key) || generalTabs.includes('tabs'))
-      assert.equal(shown, key === 'landingPage' || USING_ELECTRON || IS_CAPACITOR, key)
+      assert.equal(html.includes(`data-setting="${key}"`), key === 'landingPage' || USING_ELECTRON || IS_CAPACITOR, key)
     }
   })
 }
