@@ -8,7 +8,9 @@ import {
   SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS,
   SETTINGS_SEARCH_SOURCES,
   SETTINGS_SEARCH_SELECT_GROUP_LABELS,
+  SETTINGS_SEARCH_SUBPAGE_TITLES,
 } from '../../src/renderer/helpers/settings-search-config.js'
+import { getSettingsCategories } from '../../src/renderer/helpers/settingsCategories.js'
 import {
   createSettingsSearchIndex,
   findSettingsSearchTab,
@@ -55,6 +57,28 @@ test('settings search paths match the canonical locale structure', () => {
           undefined,
           `${source.key}.${excludedPath} must exist`
         )
+      }
+    }
+  }
+})
+
+test('settings search results open categories, tabs and subpages that exist', () => {
+  const categories = getSettingsCategories({
+    supportsDownloads: true,
+    supportsYouTubeAccount: true,
+    showTwitchAccount: true,
+    supportsExternalSoftware: true,
+  })
+  for (const [type, sources] of Object.entries(SETTINGS_SEARCH_SOURCES)) {
+    const category = categories.find(candidate => candidate.type === type)
+    assert.ok(category, `${type} must be a settings category`)
+    const tabs = category.tabs?.map(({ id }) => id) ?? []
+    for (const source of sources) {
+      if (source.tab) {
+        assert.ok(tabs.includes(source.tab), `${type} must have the ${source.tab} tab of ${source.key}`)
+      }
+      if (source.subpage) {
+        assert.ok(Object.hasOwn(SETTINGS_SEARCH_SUBPAGE_TITLES, source.subpage), `${source.subpage} must have a title`)
       }
     }
   }

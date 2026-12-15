@@ -7,28 +7,14 @@ import {
   KeyboardShortcuts,
 } from '../../constants'
 import { createSettingsSearchIndex } from './settingsSearch'
+import { getSettingsCategories } from './settingsCategories'
+import { supportsThumbnailSaving } from './thumbnailSaving'
 import { isMostPopularAvailable, isTrendingAvailable } from '../../navigationAvailability'
 import { getTabAvatarUrl, getTabPageIcon } from '../tabs/tabPreview'
 import { isPlayerRoutePath } from '../tabs/playerDockDestination'
 import { switchActiveProfile, translateProfileName } from './profileSwitching'
 import { getFirstCharacter } from './strings'
 import { shouldShowKeyboardShortcutCommand } from './commandPalette'
-
-const SETTINGS_SECTIONS = [
-  ['general', 'Settings.General Settings.General Settings', 'Settings.Categories.General Description', ['preferences', 'options']],
-  ['appearance', 'Settings.Categories.Appearance', 'Settings.Categories.Appearance Description', ['theme', 'display']],
-  ['playback', 'Settings.Quick Settings.Playback', 'Settings.Categories.Playback Description', ['player', 'video']],
-  ['add-ons', 'Settings.Categories.Add-ons', 'Settings.Categories.Add-ons Description', ['addons', 'extensions', 'sponsorblock']],
-  ['subscriptions', 'Subscriptions.Subscriptions', 'Settings.Categories.Subscriptions Description', ['feeds', 'channels']],
-  ['download', 'Settings.Download Settings.Download Settings', 'Settings.Categories.Downloads Description', ['yt-dlp', 'files']],
-  ['focus', 'Settings.Categories.Focus', 'Settings.Categories.Focus Description', ['distraction free', 'hide', 'wellbeing', 'parental control']],
-  ['privacy', 'Settings.Privacy Settings.Privacy Settings', 'Settings.Categories.Privacy Description', ['history', 'security']],
-  ['data', 'Settings.Data Settings.Data And Storage', 'Settings.Categories.Data And Storage Description', ['import', 'export', 'backup']],
-  supportsYouTubeAccount
-    ? ['sync', 'Settings.Categories.Accounts and Sync', 'Settings.Categories.Accounts and Sync Description', ['account', 'server', 'youtube', 'twitch']]
-    : ['sync', 'Settings.Sync Settings.Sync Settings', 'Settings.Categories.Sync Description', ['account', 'server']],
-  ['advanced', 'Settings.Categories.Advanced', 'Settings.Categories.Advanced Description', ['proxy', 'experimental', 'external player']],
-]
 
 const PLAYBACK_COMMANDS = [
   ['playback.play', 'PLAYBACK', 'PLAY', 'KeyboardShortcutPrompt.Play', ['fas', 'play'], ['pause', 'resume']],
@@ -159,15 +145,15 @@ export function createCommandPaletteRegistry(context) {
     run: () => openSettingsView(null),
   }))
 
-  for (const [section, labelKey, , aliases] of SETTINGS_SECTIONS) {
-    if (section === 'download' && isLiteBuild) continue
-    const desktopOnly = section === 'download' && !isElectron && !isCapacitor
+  // Downloads is listed on the web too, to say that it needs the app.
+  for (const { type, titleKey, aliases, icon } of getPaletteSettingsCategories(true)) {
+    const desktopOnly = type === 'download' && !isElectron && !isCapacitor
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-    commands.push(command(`settings.${section}`, t(labelKey), groups.settings, {
+    commands.push(command(`settings.${type}`, t(titleKey), groups.settings, {
       aliases,
-      icon: settingsSectionIcon(section),
+      icon,
       disabledReason: desktopOnly ? t('CommandPalette.Unavailable.Desktop') : '',
-      run: () => openSettingsSection(section),
+      run: () => openSettingsSection(type),
     }))
   }
 
@@ -328,12 +314,12 @@ function addSettingsSearchCommands(commands, context) {
     supportsAutoPictureInPictureMinimize,
     systemUsesDarkTheme,
   } = context
-  const sections = SETTINGS_SECTIONS
-    .filter(([section]) => section !== 'download' || ((isElectron || isCapacitor) && !isLiteBuild))
-    .map(([type, labelKey, descriptionKey]) => ({
+  const sections = getPaletteSettingsCategories(supportsThumbnailSaving)
+    .map(({ type, titleKey, descriptionKey, icon }) => ({
       type,
+      icon,
       // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-      title: t(labelKey),
+      title: t(titleKey),
       // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
       description: t(descriptionKey),
     }))
@@ -362,7 +348,7 @@ function addSettingsSearchCommands(commands, context) {
       commands.push(command(`settings.search.${section.type}.${index}`, match.label, groups.settings, {
         detail: section.title,
         aliases: match.keywords ?? [],
-        icon: settingsSectionIcon(section.type),
+        icon: section.icon,
         run: () => openSettingsSearchResult(section.type, match),
         searchOnly: true,
       }))
@@ -536,18 +522,12 @@ function command(id, label, group, options) {
   }
 }
 
-function settingsSectionIcon(section) {
-  return {
-    general: ['fas', 'border-all'],
-    appearance: ['fas', 'display'],
-    playback: ['fas', 'circle-play'],
-    'add-ons': ['fas', 'puzzle-piece'],
-    subscriptions: ['fas', 'users'],
-    download: ['fas', 'download'],
-    focus: ['fas', 'bullseye'],
-    privacy: ['fas', 'lock'],
-    data: ['fas', 'database'],
-    sync: ['fas', 'arrows-rotate'],
-    advanced: ['fas', 'flask'],
-  }[section]
+/** The settings categories, without the tabs that only the settings window shows */
+function getPaletteSettingsCategories(supportsDownloads) {
+  return getSettingsCategories({
+    supportsDownloads,
+    supportsYouTubeAccount,
+    showTwitchAccount: false,
+    supportsExternalSoftware: false,
+  })
 }

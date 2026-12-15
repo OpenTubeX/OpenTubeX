@@ -1124,8 +1124,9 @@ const mutations = {
 
   /**
    * @param {object} state
-   * @param {string | { section: string, subpage?: string } | null} payload the section, optionally with
-   * the `data-settings-subpage` button to open after showing it
+   * @param {string | { section: string, tab?: string, subpage?: string } | null} payload the section,
+   * optionally with the tab to show instead of the section's own, and the
+   * `data-settings-subpage` button to open after showing it
    */
   setSettingsWindowSection (state, payload) {
     state.settingsWindowSectionRequest = payload === null

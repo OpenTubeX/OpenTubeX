@@ -10,6 +10,7 @@ import { brotliCompressSync } from 'node:zlib'
 
 import { test as base, expect, _electron as electron } from '@playwright/test'
 import { partsFromRows, snapshotJson } from '../../src/datastores/syncSnapshotStore.js'
+import { resolveSettingsSection } from '../../src/renderer/helpers/settingsCategories.js'
 
 import { egressBlockerEnv, takeBlockedRequests } from './egressBlocker.mjs'
 import { youtubeProxyEnv } from './youtubeProxy.mjs'
@@ -1497,65 +1498,6 @@ export async function openPlaylistMenuItem(page, name) {
   return page.getByRole('menu').getByRole('menuitem', { name })
 }
 
-const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
-  theme: 'appearance',
-  layout: 'appearance',
-  'content-appearance': 'appearance',
-  player: 'playback',
-  'caption-appearance': 'playback',
-  channel: 'playback',
-  subscription: 'subscriptions',
-  distraction: 'focus',
-  'parental-control': 'focus',
-  'sponsor-block': 'add-ons',
-  'return-youtube-dislike': 'add-ons',
-  'external-player': 'advanced',
-  'external-software': 'advanced',
-  proxy: 'advanced',
-  'tab-unloading': 'advanced',
-  diagnostics: 'advanced',
-  'context-menu-search': 'general',
-  'general-language': 'general',
-  'general-system': 'general',
-  storage: 'data',
-  experimental: 'advanced',
-  wellbeing: 'focus',
-  'youtube-account': 'sync',
-  'twitch-account': 'sync'
-}
-
-// Sections shown as tabs of their category. A tabbed category opens on its
-// first tab.
-const SETTINGS_TAB_BY_SECTION = {
-  general: 'browsing',
-  'general-language': 'language',
-  'general-system': 'system',
-  'context-menu-search': 'system',
-  appearance: 'theme',
-  theme: 'theme',
-  layout: 'layout',
-  'content-appearance': 'content',
-  playback: 'playback',
-  player: 'player',
-  'caption-appearance': 'captions',
-  channel: 'channels',
-  advanced: 'providers',
-  proxy: 'providers',
-  'external-player': 'external',
-  'external-software': 'external',
-  'tab-unloading': 'system',
-  experimental: 'system',
-  diagnostics: 'system',
-  data: 'data',
-  storage: 'storage',
-  distraction: 'distraction',
-  wellbeing: 'wellbeing',
-  'parental-control': 'parental',
-  sync: 'sync',
-  'youtube-account': 'youtube-account',
-  'twitch-account': 'twitch-account'
-}
-
 /** Opens Settings and selects one category in the two-column modal layout. */
 export async function goToSettingsSection(page, section) {
   // A window still playing its leave animation is visible but about to be
@@ -1564,13 +1506,15 @@ export async function goToSettingsSection(page, section) {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
   }
-  const category = SETTINGS_CATEGORY_BY_LEGACY_SECTION[section] ?? section
+  const { category, tab } = resolveSettingsSection(section)
   await page.locator(`.settingsMenu [data-section="${category}"]`).click()
   const content = page.locator(`.settingsContent > [data-section="${category}"]`)
   await expect(content).toBeVisible()
-  const tab = SETTINGS_TAB_BY_SECTION[section]
-  if (tab) {
-    const tabButton = page.locator(`.settingsWindow [data-settings-tab="${tab}"]`)
+  // A category opens on its first tab, not the one it showed last.
+  const tabButton = tab
+    ? page.locator(`.settingsWindow [data-settings-tab="${tab}"]`)
+    : page.locator('.settingsWindow [data-settings-tab]').first()
+  if (tab || await tabButton.count() > 0) {
     await tabButton.click()
     await expect(tabButton).toHaveAttribute('aria-selected', 'true')
   }
