@@ -188,6 +188,23 @@ test.describe('download of a section of a video', () => {
     expect(await page.evaluate(() => window.historyWrites)).toEqual([])
     expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.isWatched ?? false)).toBe(false)
   })
+
+  test('adds the video to the history once the online video plays after the section', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Offline download' }).getByRole('button', { name: 'Play download', exact: true }).click()
+    const video = page.locator(`${activeTab} video`)
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/1\//)
+    await playWhenLoaded(video)
+    await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
+    await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
+    expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw)).toBeUndefined()
+
+    await page.getByRole('button', { name: 'Change Media Formats' }).click()
+    await page.getByRole('dialog', { name: 'Change Media Formats' }).getByRole('button', { name: /Online video/ }).click()
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).not.toMatch(/^downloadmedia:/)
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.videoId)).toBe('jNQXAC9IVRw')
+  })
 })
 
 for (const mobile of [false, true]) {

@@ -2017,6 +2017,10 @@ export default defineComponent({
     rememberHistory() {
       this.watchTimeTracker.clear()
     },
+    // The whole video playing after a section starts the history the section held back.
+    playsSectionDownload(section) {
+      if (!section) this.startPlaybackHistory()
+    },
     '$store.getters.getEnableWatchStats'() {
       this.watchTimeTracker.clear()
     },
@@ -5792,7 +5796,8 @@ export default defineComponent({
     },
 
     startPlaybackHistory() {
-      if (this.playbackHistoryStarted || !this.historyEngaged || !this.videoPlayerLoaded) { return }
+      // A section's playback holds the history back until the whole video plays
+      if (this.playbackHistoryStarted || !this.historyEngaged || !this.videoPlayerLoaded || this.playsSectionDownload) { return }
       this.playbackHistoryStarted = true
 
       if (this.savesHistory) {
@@ -5923,7 +5928,7 @@ export default defineComponent({
      * @param {boolean} isFinished
      */
     markWatchTimeCompleted(currentSeconds, isFinished) {
-      if (this.isUpcoming || this.isPaidTrailer || this.isLive) return
+      if (this.isUpcoming || this.isPaidTrailer || this.isLive || this.playsSectionDownload) return
       if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
         currentSeconds,
         this.videoLengthSeconds,
@@ -5946,6 +5951,8 @@ export default defineComponent({
       if (
         playlist?.removeWatchedVideos !== true ||
         this.isIncognitoTab ||
+        // The end of a section isn't the end of the video
+        this.playsSectionDownload ||
         this.isUpcoming ||
         this.isPaidTrailer ||
         this.isLive ||
