@@ -1,4 +1,4 @@
-import { expect, goTo, goToSettingsSection, test } from '../../helpers/app.mjs'
+import { expect, goTo, goToSettingsSection, recordAnchoredPopups, test } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -323,6 +323,9 @@ test.describe('at 95% UI scale', () => {
 })
 
 test('adjusts and leaves sliders and commits select options', async ({ attachScreenshot, page }) => {
+  // The renderer crashed once on CI right after the select opened, on Chromium's
+  // CHECK on anchor position dependencies, see the `crash dump` attachment
+  await recordAnchoredPopups(page)
   const playbackSettings = await goToSettingsSection(page, 'playback')
   await page.bringToFront()
   await connectMockGamepad(page)

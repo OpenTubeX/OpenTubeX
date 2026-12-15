@@ -825,7 +825,7 @@ async function attachRecordedEvents(testInfo, page) {
   }
 }
 
-/** @type {WeakMap<import('@playwright/test').TestInfo, ((testInfo: import('@playwright/test').TestInfo) => Promise<void>)[]>} */
+/** @type {WeakMap<import('@playwright/test').TestInfo, { attach: (testInfo: import('@playwright/test').TestInfo) => Promise<void>, needsRenderer: boolean }[]>} */
 const failureAttachments = new WeakMap()
 
 /**
@@ -834,8 +834,10 @@ const failureAttachments = new WeakMap()
  * served. Like attachScreenshot, it never fails the test.
  *
  * @param {(testInfo: import('@playwright/test').TestInfo) => Promise<void>} attach
+ * @param {{ needsRenderer?: boolean }} [options] without `needsRenderer`, it
+ * also runs after the renderer crashed or stopped responding
  */
-export function attachOnFailure(attach) {
+export function attachOnFailure(attach, { needsRenderer = true } = {}) {
   let testInfo
   try {
     testInfo = base.info()
@@ -844,12 +846,16 @@ export function attachOnFailure(attach) {
     // node:test, outside a Playwright test.
     return
   }
-  failureAttachments.set(testInfo, [...failureAttachments.get(testInfo) ?? [], attach])
+  failureAttachments.set(testInfo, [...failureAttachments.get(testInfo) ?? [], { attach, needsRenderer }])
 }
 
-/** @param {import('@playwright/test').TestInfo} testInfo */
-async function runFailureAttachments(testInfo) {
-  for (const attach of failureAttachments.get(testInfo) ?? []) {
+/**
+ * @param {import('@playwright/test').TestInfo} testInfo
+ * @param {boolean} rendererResponsive
+ */
+async function runFailureAttachments(testInfo, rendererResponsive) {
+  for (const { attach, needsRenderer } of failureAttachments.get(testInfo) ?? []) {
+    if (needsRenderer && !rendererResponsive) continue
     try {
       await withTimeout(attach(testInfo), 10_000)
     } catch {
@@ -1349,10 +1355,11 @@ export const test = base.extend({
       if (appHandle && failed && await isRendererResponsive(appHandle.page)) {
         await attachScreenshot(testInfo, appHandle.page, 'failure')
         await attachRecordedEvents(testInfo, appHandle.page)
-        await runFailureAttachments(testInfo)
+        await runFailureAttachments(testInfo, true)
       } else if (appHandle && failed) {
         testInfo.annotations.push({ type: 'warning', description: 'The renderer stopped responding or crashed, so no failure screenshot was taken' })
         await attachUnresponsiveRendererReport(testInfo, appHandle).catch(() => {})
+        await runFailureAttachments(testInfo, false)
       }
       await diagnostics.finish(failed)
       if (appHandle) {
@@ -1744,6 +1751,101 @@ export function expectAnimation(page, name) {
     (animationName) => (window.__playedAnimations ?? []).some(played => played.startsWith(animationName)),
     name
   )).toBe(true)
+}
+
+const ANCHORED_POPUPS_PREFIX = '[e2e anchored popups]'
+
+/**
+ * Records the elements that use CSS anchor positioning, the changes of their
+ * inline styles and of their ancestors', and every animation and transition,
+ * and attaches the last 1000 lines as `anchored popups` when the test fails.
+ * The record leaves the page in console messages, so it survives a renderer
+ * crash, such as Chromium's CHECK on stale anchor position dependencies in
+ * cc::TransformTree::UpdateAllTransforms. It reads only inline styles and
+ * events, never layout or computed styles, so it doesn't change when the page
+ * renders.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export async function recordAnchoredPopups(page) {
+  /** @type {string[]} */
+  const records = []
+  page.on('console', (message) => {
+    const text = message.text()
+    if (!text.startsWith(ANCHORED_POPUPS_PREFIX)) return
+    records.push(text.slice(ANCHORED_POPUPS_PREFIX.length + 1))
+    // The state before a failure matters most
+    if (records.length > 1000) records.shift()
+  })
+  attachOnFailure(async (testInfo) => {
+    if (records.length > 0) {
+      await testInfo.attach('anchored popups', { body: records.join('\n'), contentType: 'text/plain' })
+    }
+  }, { needsRenderer: false })
+  await page.evaluate((prefix) => {
+    const anchoredSelector = '[style*="anchor-name"], [style*="position-anchor"]'
+    /** @param {Element} element */
+    const describe = (element) => {
+      const id = element.id ? `#${element.id}` : ''
+      const classes = typeof element.className === 'string' && element.className.trim() !== ''
+        ? `.${element.className.trim().split(/\s+/).join('.')}`
+        : ''
+      return `${element.tagName.toLowerCase()}${id}${classes}`
+    }
+    /** @param {Element} element */
+    const inlineGeometry = (element) => {
+      const style = /** @type {HTMLElement} */ (element).style
+      if (!style) return ''
+      return ['anchorName', 'positionAnchor', 'translate', 'transform', 'scale', 'left', 'top', 'bottom']
+        .filter(name => style[name])
+        .map(name => `${name}: ${style[name]}`)
+        .join('; ')
+    }
+    const anchored = () => [...document.querySelectorAll(anchoredSelector)]
+    /** @param {string} line */
+    const log = line => console.debug(`${prefix} ${Math.round(performance.now())}ms ${line}`)
+    const logAnchored = () => {
+      const elements = anchored()
+      log(`  ${elements.length} anchored: ${elements.map(element => `${describe(element)} {${inlineGeometry(element)}}`).join(' | ') || 'none'}`)
+    }
+    /** Whether the element is an anchored element or contains one */
+    const isRelevant = element => element instanceof Element &&
+      (element.matches(anchoredSelector) || anchored().some(other => element.contains(other)))
+
+    new MutationObserver((mutations) => {
+      let changed = false
+      // Several changes of one element in a batch end in the same style
+      const styled = new Set()
+      for (const mutation of mutations) {
+        if (mutation.type === 'attributes') {
+          const element = /** @type {Element} */ (mutation.target)
+          const value = element.getAttribute('style') ?? ''
+          if (styled.has(element) || !/anchor|translate|transform|scale/.test(`${mutation.oldValue ?? ''} ${value}`) || !isRelevant(element)) continue
+          styled.add(element)
+          log(`style ${describe(element)} {${inlineGeometry(element)}}`)
+          changed = true
+        } else {
+          for (const node of [...mutation.addedNodes, ...mutation.removedNodes]) {
+            if (!(node instanceof Element)) continue
+            const matches = [...(node.matches(anchoredSelector) ? [node] : []), ...node.querySelectorAll(anchoredSelector)]
+            if (matches.length === 0) continue
+            log(`${mutation.addedNodes.length > 0 && [...mutation.addedNodes].includes(node) ? 'added' : 'removed'} ${matches.map(describe).join(', ')}`)
+            changed = true
+          }
+        }
+      }
+      if (changed) logAnchored()
+    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'], attributeOldValue: true })
+
+    for (const type of ['animationstart', 'animationend', 'animationcancel', 'transitionstart', 'transitionend', 'transitioncancel']) {
+      // Also those that start before an anchor exists, such as the settings window opening
+      document.addEventListener(type, (event) => {
+        const name = 'animationName' in event ? event.animationName : /** @type {TransitionEvent} */ (event).propertyName
+        log(`${type} ${name} on ${describe(/** @type {Element} */ (event.target))}`)
+      }, { capture: true, passive: true })
+    }
+    logAnchored()
+  }, ANCHORED_POPUPS_PREFIX)
 }
 
 /** Common locators, kept in one place so selector changes only hit here. */
