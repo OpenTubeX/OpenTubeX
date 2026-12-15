@@ -74,6 +74,7 @@ import {
   withReplacedSettings,
 } from '../../../profileSettings.js'
 import { isPlainObject } from '../../../sharedUtils.js'
+import { withLock } from '../../helpers/locks.js'
 export { sharedSettingValue } from '../../../profileSettings.js'
 export { NON_TRANSFERABLE_SETTINGS } from '../../../settingTraits.js'
 
@@ -560,7 +561,7 @@ function updateSettingSyncTimestamp(commit, settingIds, update) {
 function saveSettingEdit(commit, settingId, save, editedAt = Date.now(), editedParts = []) {
   if (!isSettingSyncable(settingId) && settingId !== CUSTOM_THEMES_SYNC_KEY && !isProfileSettingsId(settingId)) return save()
 
-  return runLocked(`opentubex-setting-edit-${settingId}`, async () => {
+  return withLock(`opentubex-setting-edit-${settingId}`, async () => {
     const ids = [settingId, ...editedParts]
     const previous = new Map()
     const recorded = await updateSettingSyncTimestamp(commit, ids, (saved, id) => {
@@ -736,7 +737,7 @@ function assignSharedSetting(settingsState, settingId, value) {
  * @returns {Promise<T>}
  */
 export function withProfileSettingsLock(profileId, run) {
-  return canHaveOwnSettings(profileId) ? runLocked(`opentubex-setting-${profileSettingsId(profileId)}`, run) : run()
+  return canHaveOwnSettings(profileId) ? withLock(`opentubex-setting-${profileSettingsId(profileId)}`, run) : run()
 }
 
 /**
@@ -760,7 +761,7 @@ async function profileExists(profileId) {
  */
 function saveProfileSettingValue(commit, profileId, settingId, value) {
   const id = profileSettingsId(profileId)
-  return runLocked(`opentubex-setting-${id}`, async () => {
+  return withLock(`opentubex-setting-${id}`, async () => {
     const stored = await DBSettingHandlers.findValue(id)
     if (!isPlainObject(stored)) throw new Error('The profile no longer has its own settings')
     // Saving drops settings that newer ones replaced, so a reset can't bring them back.
@@ -1218,24 +1219,6 @@ function updateValidatedSetting(commit, settingId, value) {
   })
 }
 
-/** @type {Map<string, Promise<unknown>>} */
-const pendingLocks = new Map()
-
-/**
- * Runs `run` inside the lock `name`, which all windows share, or a queue where
- * locks are missing.
- * @template T
- * @param {string} name
- * @param {() => Promise<T>} run
- * @returns {Promise<T>}
- */
-function runLocked(name, run) {
-  if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request(name, run)
-  const result = (pendingLocks.get(name) ?? Promise.resolve()).catch(() => {}).then(run)
-  pendingLocks.set(name, result)
-  return result
-}
-
 /**
  * Runs `persist` inside a lock all windows share for `settingId`, so
  * read-modify-write updates cannot interleave.
@@ -1244,7 +1227,7 @@ function runLocked(name, run) {
  * @returns {Promise<boolean>} whether the update was saved
  */
 function runLockedSettingUpdate(settingId, persist) {
-  return runLocked(`opentubex-setting-${settingId}`, persist).then(() => true, error => {
+  return withLock(`opentubex-setting-${settingId}`, persist).then(() => true, error => {
     console.error(error)
     return false
   })
@@ -1305,7 +1288,7 @@ function updateSharedSetting(commit, settings, settingId, update) {
     commit: value => commit(defaultMutationId(settingId), value),
     readSaved: async () => (await DBSettingHandlers.findValue(settingId)) ?? structuredClone(DEFAULT_SETTINGS[settingId]),
     write: value => saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value)),
-    lock: run => runLocked(`opentubex-setting-${settingId}`, run),
+    lock: run => withLock(`opentubex-setting-${settingId}`, run),
   })).then(() => true, error => {
     console.error(error)
     return false
@@ -1326,9 +1309,7 @@ const customActions = {
     }
     // Read and merge inside the shared lock so stale windows cannot undo a
     // newer dismissal or drop another account's cutoff during concurrent clears.
-    if (typeof navigator !== 'undefined' && navigator.locks) {
-      await navigator.locks.request('opentubex-sync-server-activity-clear', persist)
-    } else await persist()
+    await withLock('opentubex-sync-server-activity-clear', persist)
   },
   ...Object.fromEntries(ANDROID_PROXY_SETTING_KEYS.filter(() => process.env.IS_CAPACITOR).map(settingId => [
     defaultUpdaterId(settingId),

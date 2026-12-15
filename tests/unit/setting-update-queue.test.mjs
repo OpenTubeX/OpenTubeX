@@ -369,7 +369,7 @@ test('list edits keep the entries other windows saved meanwhile', async () => {
     settingWrites,
     defaultMutationId: id => `set${id}`,
     saveSettingEdit: (commit, id, save) => save(),
-    runLocked: (name, run) => (lock = lock.catch(() => {}).then(run)),
+    withLock: (name, run) => (lock = lock.catch(() => {}).then(run)),
     DEFAULT_SETTINGS: { followedRssFeeds: [] },
     DBSettingHandlers: {
       findValue: async id => saved.get(id),
@@ -455,7 +455,7 @@ test('edit times stay with their values when windows edit settings at once or a 
   const locks = new Map()
   let failEditTimes = false
   const timestampSection = settingsSection('function updateSettingSyncTimestamp(', 'const settingWrites =') +
-    settingsSection('/** @type {Map<string, Promise<unknown>>} */', '/**\n * Applies `update` to the saved bookmarks')
+    settingsSection('/**\n * Runs `persist` inside a lock all windows share', '/**\n * Applies `update` to the saved bookmarks')
   const createWindow = () => {
     const settings = { syncServerSettingUpdatedAt: {} }
     const saveSettingEdit = vm.runInNewContext(`${timestampSection}\nsaveSettingEdit`, {
@@ -464,14 +464,10 @@ test('edit times stay with their values when windows edit settings at once or a 
       isProfileSettingsId: id => id.startsWith('profileSettings-'),
       CUSTOM_THEMES_SYNC_KEY: 'customThemes',
       // Every window shares the database and its locks.
-      navigator: {
-        locks: {
-          request: (name, callback) => {
-            const run = (locks.get(name) ?? Promise.resolve()).then(() => callback())
-            locks.set(name, run.catch(() => {}))
-            return run
-          },
-        },
+      withLock: (name, callback) => {
+        const run = (locks.get(name) ?? Promise.resolve()).then(() => callback())
+        locks.set(name, run.catch(() => {}))
+        return run
       },
       DBSettingHandlers: {
         findValue: async id => structuredClone(saved.get(id)),

@@ -94,6 +94,7 @@ import {
   unsentSyncDeletionMarks,
   withRemoteSyncDeletions,
 } from '../../helpers/sync-deletions.js'
+import { withLock } from '../../helpers/locks.js'
 import {
   LEGACY_SYNC_COLLECTIONS,
   SCOPED_SYNC_COLLECTIONS,
@@ -390,10 +391,7 @@ async function persistUploadedHistoryRepairs(entries, store) {
 }
 
 function withSyncLock(callback) {
-  if (typeof navigator !== 'undefined' && navigator.locks) {
-    return navigator.locks.request('opentubex-sync-server', callback)
-  }
-  return callback()
+  return withLock('opentubex-sync-server', callback)
 }
 
 function requiresEncryptedSync(settings) {

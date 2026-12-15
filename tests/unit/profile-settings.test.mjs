@@ -426,7 +426,7 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
     isPlainObject,
     createSettingUpdateQueue,
     settingWrites,
-    runLocked: (_name, run) => run(),
+    withLock: (_name, run) => run(),
     saveSettingEdit: (_commit, _id, save, _editedAt, parts) => {
       editedParts.push(...parts)
       return save()

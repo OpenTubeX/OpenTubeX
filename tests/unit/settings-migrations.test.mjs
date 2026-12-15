@@ -9,6 +9,7 @@ import { DEFAULT_QUICK_SETTINGS } from '../../src/renderer/helpers/quickSettings
 import { migrateSyncServerUrl } from '../../src/renderer/helpers/settings-migrations.js'
 import { migrateLegacySyncedSettings } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
+import { withLock } from '../../src/renderer/helpers/locks.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 test('migrates an enabled legacy subscription progress notification preference', () => {
@@ -757,7 +758,7 @@ const splitOutSettingsEnd = settingsSource.indexOf('      // Navigation lists sa
 
 const syncTimestampWriterStart = settingsSource.indexOf('function updateSettingSyncTimestamp(')
 const syncTimestampWriterEnd = settingsSource.indexOf('const settingWrites =', syncTimestampWriterStart)
-const lockedSettingUpdateStart = settingsSource.indexOf('/** @type {Map<string, Promise<unknown>>} */')
+const lockedSettingUpdateStart = settingsSource.indexOf('/**\n * Runs `persist` inside a lock all windows share')
 const lockedSettingUpdateEnd = settingsSource.indexOf('/**\n * Applies `update` to the saved bookmarks', lockedSettingUpdateStart)
 
 /**
@@ -792,6 +793,7 @@ async function saveSplitOutSettings(stored, startupEditTimes, failingWrites = []
     },
     isSettingSyncable: () => true,
     CUSTOM_THEMES_SYNC_KEY: 'customThemes',
+    withLock,
     console: { error() {} },
   })
   // Objects from the script's context have another realm's prototype.

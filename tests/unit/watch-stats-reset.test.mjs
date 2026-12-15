@@ -5,6 +5,7 @@ import { compileFunction, runInNewContext } from 'node:vm'
 import { babelParse } from 'vue/compiler-sfc'
 import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
 import * as channels from '../../src/renderer/helpers/watchStatsChannels.js'
+import { withLock } from '../../src/renderer/helpers/locks.js'
 
 const source = readFileSync(new URL('../../src/renderer/store/modules/watch-stats.js', import.meta.url), 'utf8')
 const compiledStore = compileFunction(source.replace(/^import .*\n/gm, '').replace('export default', 'return'),
@@ -112,7 +113,7 @@ test('a separate profile resets its own statistics, replaced devices included, a
 test('sync acknowledges an uploaded reset only while it is still the saved one', async () => {
   const settingsSource = readFileSync(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
   const program = babelParse(settingsSource, { sourceType: 'module' }).program.body
-  const helpers = program.filter(node => /^(runLocked|runLockedSettingUpdate|pendingLocks)$/.test(node.type === 'VariableDeclaration' ? node.declarations[0].id.name : node.id?.name))
+  const helpers = program.filter(node => /^runLockedSettingUpdate$/.test(node.type === 'VariableDeclaration' ? node.declarations[0].id.name : node.id?.name))
   const action = program
     .find(node => node.type === 'VariableDeclaration' && node.declarations[0].id.name === 'customActions')
     .declarations[0].init.properties.find(node => node.key?.name === 'updateWatchStatsReset')
@@ -122,6 +123,7 @@ test('sync acknowledges an uploaded reset only while it is still the saved one',
   const actions = runInNewContext(`${helpers.map(node => settingsSource.slice(node.start, node.end)).join('\n')}
     ({ ${settingsSource.slice(action.start, action.end)} })`, {
     console,
+    withLock,
     DBSettingHandlers: {
       findValue: async id => structuredClone(saved[id]),
       upsert: async (id, value) => { saved[id] = value },

@@ -5,6 +5,8 @@ import vm from 'node:vm'
 import { babelParse } from 'vue/compiler-sfc'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
+// Runs in each fixture's context, so it locks with the fixture's Web Locks.
+const locksSource = (await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')).replace(/^export /m, '')
 const declaration = babelParse(source, { sourceType: 'module' }).program.body
   .find(node => node.type === 'VariableDeclaration' && node.declarations[0].id.name === 'customActions')
 const action = declaration.declarations[0].init.properties
@@ -39,6 +41,7 @@ function fixture({ fail = false, locked = true } = {}) {
       },
     },
   })
+  vm.runInContext(locksSource, context)
   const update = vm.runInContext(`({ ${source.slice(action.start, action.end)} }).updateSyncServerActivityClearedThrough`, context)
   return {
     update: value => update({ commit: (_id, value) => commits.push(value) }, value),
