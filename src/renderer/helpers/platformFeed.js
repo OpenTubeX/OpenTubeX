@@ -225,13 +225,18 @@ function toCacheDocuments(feed, historyByChannel) {
  * module does not open the feed-cache datastore when no channels are followed.
  */
 let platformFeedCacheLoadPromise = null
+/**
+ * Whether the cache loaded, also when that failed. Until then, the feed can't
+ * tell whether it is empty or still has to load.
+ */
+export const platformFeedCacheReady = shallowRef(false)
 function loadPlatformFeedCache() {
   platformFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
     localStorageKeys: ['platformFeed', 'platformFeedHistory'],
     toDocuments: fromLocalStorageCache,
     apply: documents => applyCachedChannels(/** @type {Map<string, PlatformFeedCacheDocument>} */ (documents)),
     save: savePlatformFeedCache
-  })
+  }).finally(() => { platformFeedCacheReady.value = true })
   return platformFeedCacheLoadPromise
 }
 export const platformFeedCacheLoaded = {

@@ -223,6 +223,7 @@ import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import {
   getFollowedChannels,
   platformFeed,
+  platformFeedCacheReady,
   platformFeedRefreshing,
   platformSeenMarks,
   refreshPlatformFeed,
@@ -406,7 +407,7 @@ const displayedEntries = computed(() => {
 
 // Items from other platforms open through yt-dlp
 const enableRssFeeds = computed(() => supportsYtDlp && store.getters.getEnableRssFeeds)
-const { feeds: rssFeeds, feedAvatars: rssFeedAvatars, items: rssItems } = useFollowedRssFeedItems(() => enableRssFeeds.value)
+const { feeds: rssFeeds, feedAvatars: rssFeedAvatars, items: rssItems, cacheLoading: rssCacheLoading } = useFollowedRssFeedItems(() => enableRssFeeds.value)
 const newRssItems = computed(() => {
   if (!includesRssFeeds.value) return []
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
@@ -473,13 +474,19 @@ const hasAdditionalContent = computed(() => {
   return newShorts.value.length > 0 || newLive.value.length > 0 || newPosts.value.length > 0
 })
 
+// The feeds that their caches lack start loading once they loaded, so they don't show them empty before
+const rssFeedsLoading = computed(() => rssFeedsRefreshing.value || rssCacheLoading.value)
+const platformFeedLoading = computed(() => (
+  platformFeedRefreshing.value || (platformChannels.value.length > 0 && !platformFeedCacheReady.value)
+))
+
 const isLoading = computed(() => {
   if (props.activeCategory === 'platforms') {
-    return platformFeedRefreshing.value
+    return platformFeedLoading.value
   }
 
   if (showsOnlyOtherItems.value) {
-    return rssFeedsRefreshing.value || (showCombinedView.value && platformFeedRefreshing.value)
+    return rssFeedsLoading.value || (showCombinedView.value && platformFeedLoading.value)
   }
 
   if (!store.getters.getSubscriptionCacheReady) {
@@ -493,7 +500,7 @@ const isLoading = computed(() => {
       store.getters.getSubscriptionFeedRefreshTab === props.activeCategory
   }
 
-  return isRefreshing.value || rssFeedsRefreshing.value || platformFeedRefreshing.value
+  return isRefreshing.value || rssFeedsLoading.value || platformFeedLoading.value
 })
 
 const hasNewContent = computed(() => {
