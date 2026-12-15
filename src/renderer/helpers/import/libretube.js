@@ -1,5 +1,6 @@
-import { hasReachedWatchedThreshold } from '../../history.js'
-import { isRecord, isVideoId } from '../../sharedUtils.js'
+import { hasReachedWatchedThreshold } from '../../../history.js'
+import { isRecord } from '../../../sharedUtils.js'
+import { historyRecord, importResult, parseYouTubeVideoId, spacedTimes } from './records.js'
 
 const YOUTUBE_CHANNEL_ID_LENGTH = 24
 const YOUTUBE_CHANNEL_ID_REGEX = /^UC[\w-]{22}$/
@@ -184,10 +185,10 @@ export function detectSubscriptionJsonFormat(data) {
 }
 
 /**
- * @param {object} backupData
- * @returns {{ historyItems: Map<string, any>, importedCount: number, skippedCount: number }}
+ * @param {{ watchHistory: unknown[], watchPositions?: unknown }} backupData
+ * @param {number} now
  */
-export function convertLibreTubeWatchHistoryToOpenTubeX(backupData) {
+export function convertLibreTubeWatchHistory(backupData, now = Date.now()) {
   const historyItems = new Map()
   const watchPositionsByVideoId = new Map()
 
@@ -204,13 +205,14 @@ export function convertLibreTubeWatchHistoryToOpenTubeX(backupData) {
     })
   }
 
-  const baseTimeWatched = Date.now()
-  let importedCount = 0
-  let skippedCount = 0
+  // LibreTube backs up its history oldest first and has no watch times,
+  // so spaced times keep its newest entry on top
+  const timeWatchedAt = spacedTimes(backupData.watchHistory.length, now)
+  let skipped = 0
 
   backupData.watchHistory.forEach((item, index) => {
     if (!isRecord(item) || typeof item.videoId !== 'string') {
-      skippedCount++
+      skipped++
       return
     }
 
@@ -227,11 +229,8 @@ export function convertLibreTubeWatchHistoryToOpenTubeX(backupData) {
       isWatched = hasReachedWatchedThreshold(watchProgress, duration)
     }
 
-    // LibreTube backs up its history oldest first and has no watch times,
-    // so spaced times keep its newest entry on top
-    const timeWatched = baseTimeWatched - (backupData.watchHistory.length - 1 - index)
-
-    historyItems.set(item.videoId, {
+    const timeWatched = timeWatchedAt(index)
+    historyItems.set(item.videoId, historyRecord({
       videoId: item.videoId,
       title: item.title ?? '',
       author: item.uploader ?? '',
@@ -239,39 +238,14 @@ export function convertLibreTubeWatchHistoryToOpenTubeX(backupData) {
       // History page displays `published`; LibreTube does not store watch timestamps.
       published: timeWatched,
       timeWatched,
-      description: '',
       lengthSeconds: isLive ? null : duration,
       watchProgress,
       isWatched,
       isLive,
-      type: 'video',
-    })
-    importedCount++
+    }))
   })
 
-  return { historyItems, importedCount, skippedCount }
-}
-
-/**
- * The ID of a YouTube video URL, or of a bare video ID, as LibreTube saves them
- * @param {unknown} url
- */
-export function getYouTubeVideoId(url) {
-  if (typeof url !== 'string') return null
-  const trimmedUrl = url.trim()
-  if (isVideoId(trimmedUrl)) return trimmedUrl
-  try {
-    const { hostname, pathname, searchParams } = new URL(trimmedUrl)
-    const host = hostname.replace(/^(?:www|m|music)\./, '')
-    const videoId = host === 'youtu.be'
-      ? pathname.slice(1)
-      : host === 'youtube.com'
-        ? searchParams.get('v') ?? pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]
-        : null
-    return isVideoId(videoId) ? videoId : null
-  } catch {
-    return null
-  }
+  return importResult([...historyItems.values()], skipped)
 }
 
 /**
@@ -289,7 +263,8 @@ export function isLibreTubePlaylistsExport(data) {
  * @param {number} now
  */
 function withAddTimes(videos, now) {
-  return videos.map((video, index) => ({ ...video, timeAdded: now - (videos.length - 1 - index) }))
+  const timeAddedAt = spacedTimes(videos.length, now)
+  return videos.map((video, index) => ({ ...video, timeAdded: timeAddedAt(index) }))
 }
 
 /**
@@ -302,15 +277,17 @@ function withAddTimes(videos, now) {
  */
 export function convertLibreTubePlaylists(data, now = Date.now()) {
   const playlists = []
+  let skipped = 0
   if (Array.isArray(data.localPlaylists) && data.localPlaylists.length > 0) {
     for (const entry of data.localPlaylists) {
       const name = entry?.playlist?.name
       if (typeof name !== 'string' || !name.trim() || !Array.isArray(entry.videos)) {
         console.warn('Skipping invalid LibreTube playlist', entry)
+        skipped++
         continue
       }
       const videos = entry.videos.flatMap((item) => {
-        const videoId = getYouTubeVideoId(item?.videoId)
+        const videoId = parseYouTubeVideoId(item?.videoId)
         if (videoId === null) return []
         const duration = toFiniteNumber(item.duration)
         return [{
@@ -333,15 +310,16 @@ export function convertLibreTubePlaylists(data, now = Date.now()) {
     for (const playlist of data.playlists) {
       if (!isRecord(playlist) || typeof playlist.name !== 'string' || !playlist.name.trim() || !Array.isArray(playlist.videos)) {
         console.warn('Skipping invalid Piped playlist', playlist)
+        skipped++
         continue
       }
-      const videos = playlist.videos.map(getYouTubeVideoId)
+      const videos = playlist.videos.map(parseYouTubeVideoId)
         .filter(videoId => videoId !== null)
         .map(videoId => ({ videoId, title: videoId, lengthSeconds: 0 }))
       playlists.push({ playlistName: playlist.name, videos: withAddTimes(videos, now) })
     }
   }
-  return playlists
+  return importResult(playlists, skipped)
 }
 
 /**
@@ -358,11 +336,12 @@ export function isLibreTubeSearchHistoryBackup(data) {
  */
 export function convertLibreTubeSearchHistory(backupData, now = Date.now()) {
   const queries = new Map()
+  const searchedAt = spacedTimes(backupData.searchHistory.length, now)
   backupData.searchHistory.forEach((item, index) => {
     const query = isRecord(item) && typeof item.query === 'string' ? item.query.trim() : ''
     if (!query) return
     queries.delete(query)
-    queries.set(query, now - (backupData.searchHistory.length - 1 - index))
+    queries.set(query, searchedAt(index))
   })
-  return Array.from(queries, ([query, lastUpdatedAt]) => ({ _id: query, query, lastUpdatedAt }))
+  return importResult(Array.from(queries, ([query, lastUpdatedAt]) => ({ _id: query, query, lastUpdatedAt })))
 }

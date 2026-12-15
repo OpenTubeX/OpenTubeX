@@ -14,6 +14,7 @@ import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryR
 import { mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
+import { WATCH_STATS_MIGRATION_ID, findHistoricalAdjustment, findSearchHistory, findWatchStatsDays } from '../backupReaders.js'
 import { createIdQuery } from '../idQuery'
 import { createSerialQueue } from '../../serialQueue.js'
 import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVideos'
@@ -826,12 +827,12 @@ class History {
 class WatchStats {
   static db = db
   static get History() { return History }
-  static migrationId = 'history-watch-time-v1'
+  static migrationId = WATCH_STATS_MIGRATION_ID
   static defaultChannelKey = '__default__'
   static runWrite = createSerialQueue()
 
   static find() {
-    return this.db.watchStats.findAsync({ date: { $exists: true } }).sort({ date: 1 })
+    return findWatchStatsDays(this.db.watchStats)
   }
 
   static mergeBackup(backup) {
@@ -927,8 +928,7 @@ class WatchStats {
   }
 
   static getHistoricalAdjustment() {
-    return this.db.watchStats.findOneAsync({ _id: this.migrationId })
-      .then(record => record?.adjustment ?? null)
+    return findHistoricalAdjustment(this.db.watchStats)
   }
 
   static _getEstimatedSeconds(record) {
@@ -1664,7 +1664,7 @@ class SearchHistory {
   static runWrite = createSerialQueue()
 
   static find() {
-    return this.db.searchHistory.findAsync({}).sort({ lastUpdatedAt: -1 })
+    return findSearchHistory(this.db.searchHistory)
   }
 
   static upsert(searchHistoryEntry) {
@@ -2489,6 +2489,16 @@ function compactAllDatastores() {
   ])
 }
 
+/**
+ * The datastores and profiles that web and mobile backups read, see
+ * `readBackupData`. Electron reads them in the main process's backup worker.
+ * @type {Omit<import('../backupReaders.js').BackupLibrary, 'readSettings'>}
+ */
+const backupLibrary = {
+  openDatastore: (scope, collection) => scopedHandlers(scope)[collection].db[collection],
+  findProfiles: () => Profiles.find(),
+}
+
 export {
   Settings as settings,
   History as history,
@@ -2503,6 +2513,7 @@ export {
   TabSession as tabSession,
 
   scopedHandlers,
+  backupLibrary,
   onScopeDataDeleted,
   loadDatastores,
   loadDeferredDatastores,

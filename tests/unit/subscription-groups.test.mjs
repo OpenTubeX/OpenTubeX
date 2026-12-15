@@ -10,7 +10,7 @@ import {
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS
 } from '../../src/renderer/helpers/subscription-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
-import { parseTakeoutSubscriptions } from '../../src/renderer/helpers/import-preview.js'
+import { parseTakeoutSubscriptions } from '../../src/renderer/helpers/import/takeout.js'
 import { loadGroupStoreModule } from '../helpers/group-store-module.mjs'
 
 const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })

@@ -7,7 +7,7 @@ import test from 'node:test'
 
 import { strToU8, zipSync } from 'fflate'
 
-import { readNewPipeBackup } from '../../src/renderer/helpers/newpipe-import.js'
+import { readNewPipeBackup } from '../../src/renderer/helpers/import/newpipe.js'
 
 // NewPipe's schema as its current database version creates it
 const SCHEMA = [

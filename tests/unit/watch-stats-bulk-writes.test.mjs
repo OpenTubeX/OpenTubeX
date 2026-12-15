@@ -7,6 +7,7 @@ import { hasReachedWatchedThreshold } from '../../src/history.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 import { mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats } from '../../src/renderer/helpers/unifiedBackup.js'
 import { createSerialQueue } from '../../src/serialQueue.js'
+import * as backupReaders from '../../src/datastores/backupReaders.js'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const classSource = source.slice(source.indexOf('class WatchStats {'), source.indexOf('\nclass ', source.indexOf('class WatchStats {') + 1))
@@ -15,7 +16,7 @@ function fixture(t) {
   const db = { watchStats: memoryDatastore('watch-stats'), history: memoryDatastore('history') }
   t.after(() => Object.values(db).forEach(store => store.driver.close()))
   const WatchStats = vm.runInNewContext(`${classSource}\nWatchStats`, {
-    db, uid, createSerialQueue, hasReachedWatchedThreshold, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats,
+    db, uid, createSerialQueue, ...backupReaders, hasReachedWatchedThreshold, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats,
   })
   return { db, WatchStats }
 }

@@ -8,6 +8,7 @@ import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.j
 import { createIdQuery } from '../../src/datastores/idQuery.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 import { createSerialQueue } from '../../src/serialQueue.js'
+import * as backupReaders from '../../src/datastores/backupReaders.js'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 
@@ -22,6 +23,7 @@ function fixture(recommendations = { remove: async () => {} }) {
     {
       db,
       createSerialQueue,
+      ...backupReaders,
       ...seenVideos,
       hasReachedWatchedThreshold,
       migrateLegacyHistoryRecord,

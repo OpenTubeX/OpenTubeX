@@ -1,9 +1,7 @@
-import { getSearchHistoryEntryKeyFromEntry, DEFAULT_SEARCH_SETTINGS, normalizeSearchSettings } from '../../search-history.js'
+import { getSearchHistoryEntryKeyFromEntry } from '../../search-history.js'
 import { migrateLegacySettings } from '../../datastores/settingsMigrations.js'
-import { getOpmlYouTubeChannelId, parseOpmlFeeds } from './opml.js'
-import { parseImportedGroupNames } from './subscription-groups.js'
-import { forEachTakeoutImportEntry, nameImportedPlaylists, parseCsvRecords } from './youtube-takeout-zip.js'
-import { isVideoId } from '../../sharedUtils.js'
+import { parseTakeoutSearchHistory, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from './import/takeout.js'
+import { forEachTakeoutImportEntry, nameImportedPlaylists } from './youtube-takeout-zip.js'
 
 function countRecords(imported, current, key) {
   const existing = new Set(current.map(key))
@@ -64,133 +62,6 @@ export function previewNewPipeImport(data, current) {
   }))
 }
 
-/**
- * Find the localized text around watched titles, such as "Watched " in
- * English. Removed videos are titled with their URL, which shows the template
- * exactly; otherwise use the start all titles share. Ads are not imported,
- * but share the template.
- */
-function findWatchTitleTemplate(records) {
-  const templates = new Map()
-  for (const { title, titleUrl } of records) {
-    const index = title.indexOf(titleUrl)
-    if (index === -1) continue
-    const prefix = title.slice(0, index)
-    const suffix = title.slice(index + titleUrl.length)
-    const template = templates.get(`${prefix}\n${suffix}`) ?? { prefix, suffix, count: 0 }
-    template.count++
-    templates.set(`${prefix}\n${suffix}`, template)
-  }
-  if (templates.size > 0) {
-    return [...templates.values()].reduce((best, template) => template.count > best.count ? template : best)
-  }
-  if (new Set(records.map(({ title }) => title)).size < 2) return { prefix: '', suffix: '' }
-  // Without a template, a shared ending may be part of every title, so keep it.
-  const first = records[0].title
-  let prefixLength = first.length
-  for (const { title } of records.slice(1)) {
-    let index = 0
-    while (index < prefixLength && title[index] === first[index]) index++
-    prefixLength = index
-  }
-  // Titles can share their first letters. Keep whole words in templates that
-  // separate them with spaces.
-  const prefix = first.slice(0, prefixLength)
-  return { prefix: /\s/u.test(prefix) ? prefix.replace(/\S+$/u, '') : prefix, suffix: '' }
-}
-
-function getWatchVideoId(titleUrl) {
-  try {
-    const videoId = new URL(titleUrl).searchParams.get('v')
-    return isVideoId(videoId) ? videoId : null
-  } catch {
-    return null
-  }
-}
-
-/** Transform the same watch records for both the preview and the actual import. */
-export function parseTakeoutWatchHistory(history) {
-  let skipped = 0
-  const isWatchUrl = url => typeof url === 'string' && url.includes('www.youtube.com/watch?')
-  const titled = history.filter(item => Array.isArray(item?.products) && item.products.includes('YouTube') && typeof item.title === 'string' && isWatchUrl(item.titleUrl))
-  const records = history.filter(item => {
-    if (!Array.isArray(item?.products) || !item.products.includes('YouTube') || !isWatchUrl(item.titleUrl) || item.details != null) return false
-    if (typeof item.title !== 'string' || !Number.isFinite(Date.parse(item.time)) || !getWatchVideoId(item.titleUrl)) { skipped++; return false }
-    return true
-  })
-  const { prefix, suffix } = findWatchTitleTemplate(titled)
-  const getTitle = title => title.length >= prefix.length + suffix.length && title.startsWith(prefix) && title.endsWith(suffix)
-    ? title.slice(prefix.length, title.length - suffix.length)
-    : title
-  const knownKeys = new Set(['header', 'description', 'products', 'details', 'activityControls', 'title', 'titleUrl', 'time', 'subtitles'])
-  const unknownKeys = new Set()
-  const entries = records.map(record => {
-    for (const key of Object.keys(record)) {
-      if (!knownKeys.has(key)) unknownKeys.add(key)
-    }
-    const author = Array.isArray(record.subtitles) ? record.subtitles[0] : null
-    const timeWatched = Date.parse(record.time)
-    return {
-      videoId: getWatchVideoId(record.titleUrl),
-      title: getTitle(record.title),
-      timeWatched,
-      author: typeof author?.name === 'string' ? author.name : '',
-      authorId: typeof author?.url === 'string' ? author.url.replaceAll(/https:\/\/www\.youtube\.com\/channel\//gi, '') : '',
-      type: 'video',
-      published: timeWatched,
-      description: '',
-      lengthSeconds: null,
-      watchProgress: 1,
-      isWatched: true,
-      isLive: false,
-    }
-  })
-  return { entries, skipped, unknownKeys: [...unknownKeys] }
-}
-
-export function parseTakeoutSearchHistory(history) {
-  const entries = []
-  let skipped = 0
-  for (const entry of history) {
-    if (!entry.products?.includes('YouTube') || !entry.titleUrl?.includes('youtube.com/results?search_query') || entry.details != null) continue
-    try {
-      const query = new URL(entry.titleUrl).searchParams.get('search_query')
-      const lastUpdatedAt = Date.parse(entry.time)
-      if (!query || !Number.isFinite(lastUpdatedAt)) { skipped++; continue }
-      entries.push({ _id: query, query, lastUpdatedAt, searchSettings: entry.searchSettings && typeof entry.searchSettings === 'object' && !Array.isArray(entry.searchSettings) ? normalizeSearchSettings(entry.searchSettings) : DEFAULT_SEARCH_SETTINGS })
-    } catch {
-      skipped++
-    }
-  }
-  return { entries, skipped }
-}
-
-export function parseTakeoutSubscriptions(entry) {
-  if (entry.path.toLowerCase().endsWith('.csv')) {
-    const rows = parseCsvRecords(entry.content)
-    if (!rows) throw new Error('Invalid subscriptions CSV')
-    return rows.slice(1).filter(row => row.some(value => value.trim() !== '')).map(fields => {
-      if (fields.length < 3 || !fields[0].trim()) throw new Error('Invalid subscription record')
-      // Columns after the channel title can name groups for the channel
-      return { id: fields[0], name: fields[2], thumbnail: null, groups: parseImportedGroupNames(fields.slice(3)) }
-    })
-  }
-  if (entry.path.toLowerCase().endsWith('.opml')) {
-    const feeds = parseOpmlFeeds(entry.content)
-    if (!feeds.length) throw new Error('Invalid subscriptions file')
-    return feeds.map(feed => {
-      const id = getOpmlYouTubeChannelId(feed.xmlUrl)
-      if (!id) throw new Error('Invalid subscription feed')
-      return { id, name: feed.title, thumbnail: null, groups: feed.folders }
-    })
-  }
-  return JSON.parse(entry.content).map(channel => {
-    const snippet = channel.snippet
-    if (!snippet?.resourceId?.channelId) throw new Error('Invalid subscription record')
-    return { id: snippet.resourceId.channelId, name: snippet.title, thumbnail: snippet.thumbnails?.default?.url ?? null }
-  })
-}
-
 /** Retain only identifiers while streaming the archive, never all decoded contents. */
 export async function previewTakeoutImport(file, entries, current) {
   const categories = [...new Set(entries.map(entry => entry.type))]
@@ -207,12 +78,12 @@ export async function previewTakeoutImport(file, entries, current) {
       const history = JSON.parse(entry.content)
       const parsed = parseTakeoutWatchHistory(history)
       skipped.history += parsed.skipped
-      ids = parsed.entries.map(record => record.videoId)
+      ids = parsed.records.map(record => record.videoId)
     } else {
       const history = JSON.parse(entry.content)
       const parsed = parseTakeoutSearchHistory(history)
       skipped.searchHistory += parsed.skipped
-      ids = parsed.entries.map(getSearchHistoryEntryKeyFromEntry)
+      ids = parsed.records.map(getSearchHistoryEntryKeyFromEntry)
     }
     for (const id of ids) incoming[entry.type].add(id)
   }, (_error, category) => { failedFiles[category]++ })

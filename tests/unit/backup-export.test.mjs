@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { loadPlatformFiles } from '../helpers/platform-files.mjs'
+import { readBackupData } from '../../src/datastores/backupReaders.js'
 
 const component = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
 const utils = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
-const functions = ['exportUnifiedBackup', 'promptAndWriteToFile', 'readBackupSections'].map(name => component.match(new RegExp(`async function ${name}\\([\\s\\S]*?^\\}`, 'm'))[0])
+const functions = ['exportUnifiedBackup', 'promptAndWriteToFile'].map(name => component.match(new RegExp(`async function ${name}\\([\\s\\S]*?^\\}`, 'm'))[0])
 const writer = utils.match(/export async function writeFileWithPicker\([\s\S]*?^\}/m)[0].replace('export ', '')
 
 function loadExport({ cancel = false, sections = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats'], fail = false, electron = false, unsentWrites = 0 } = {}) {
@@ -52,15 +53,15 @@ function loadExport({ cancel = false, sections = ['settings', 'profiles', 'playl
     selectedExportSections: { value: sections },
     transferableSettings: { value: {} },
     backupSettings: () => ({}),
-    DBProfileHandlers: { find: read },
+    readBackupData,
+    backupLibrary: {
+      openDatastore: () => ({ findAsync: () => Object.assign(read(), { sort() { return this } }), findOneAsync: read }),
+      findProfiles: read,
+    },
     // Writes still being serialized in this window are sent before the archive.
-    DBPlaylistHandlers: { find: read, sent: () => sendWrites('playlist') },
-    DBHistoryHandlers: { find: read, sent: () => sendWrites('history') },
-    DBSearchHistoryHandlers: { find: read },
-    DBWatchStatsHandlers: { find: read, getHistoricalAdjustment: read },
+    DBPlaylistHandlers: { sent: () => sendWrites('playlist') },
+    DBHistoryHandlers: { sent: () => sendWrites('history') },
     deepCopy: value => value,
-    withDataScope: (_scope, operation) => operation(),
-    PROFILE_DATA_SECTIONS: ['playlists', 'history', 'searchHistory', 'watchStats'],
     runBackgroundJob: async (operation, data) => {
       assert.equal(operation, 'createUnifiedBackup')
       if (fail) throw new Error('Backup archive is too large')

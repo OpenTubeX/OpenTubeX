@@ -438,6 +438,9 @@ function compactAllDatastores() {
   return window.ftElectron.storage.compactDatabases()
 }
 
+// The main process reads backups in a worker, see backupArchiveWorker.js
+const backupLibrary = null
+
 export {
   Settings as settings,
   History as history,
@@ -449,4 +452,5 @@ export {
   feedCache,
   channelIndex,
   compactAllDatastores,
+  backupLibrary,
 }

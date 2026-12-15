@@ -266,38 +266,34 @@ import { isPlaylistSortOrder, processToBeAddedPlaylistVideo } from '../../../hel
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../../../helpers/playlist-preferences-sync'
 import { normalizePlaylistThumbnail } from '../../../helpers/playlist-thumbnails'
 import {
-  convertLibreTubePlaylists,
-  convertLibreTubeSearchHistory,
   convertLibreTubeSubscriptions,
-  convertLibreTubeWatchHistoryToOpenTubeX,
   detectSubscriptionJsonFormat,
   extractChannelIdFromUploaderUrl,
   getLibreTubeSubscriptions,
-  isLibreTubePlaylistsExport,
-  isLibreTubeSearchHistoryBackup,
-  isLibreTubeWatchHistoryBackup,
-} from '../../../helpers/libretube'
+} from '../../../helpers/import/libretube'
+import { detectImportFormat } from '../../../helpers/import/formats'
+import { importResult } from '../../../helpers/import/records'
+import { parseTakeoutSearchHistory, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../../helpers/import/takeout'
 import { parseLineDelimitedJson } from '../../../helpers/line-delimited-json'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
 import { addChannelsToNamedGroups, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
 import { checkYoutubeChannelId } from '../../../helpers/channels'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
-import { previewBackupImport, previewNewPipeImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory, parseTakeoutSearchHistory } from '../../../helpers/import-preview'
+import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
-import { BACKUP_SECTIONS, PROFILE_DATA_SECTIONS } from '../../../helpers/unifiedBackup'
+import { BACKUP_SECTIONS } from '../../../helpers/unifiedBackup'
+import { readBackupData } from '../../../../datastores/backupReaders.js'
 import { runBackgroundJob } from '../../../helpers/background-jobs'
 import { isExternalMediaHistoryId, normalizeImportedPlaylistVideos } from '../../../helpers/externalMediaHistory'
-import { compactAllDatastores, DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBSearchHistoryHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../../datastores/handlers/index'
+import { backupLibrary, compactAllDatastores, DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBSearchHistoryHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../../datastores/handlers/index'
 import { forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries, nameImportedPlaylists } from '../../../helpers/youtube-takeout-zip'
 import { dataScopeLoading } from '../../../helpers/sync-data-scope'
-import { convertInvidiousPlaylists, convertInvidiousWatchHistory, isInvidiousPlaylistsExport, isInvidiousWatchHistoryExport } from '../../../helpers/invidious-import'
 import {
   getSearchHistoryEntryKeyFromEntry,
   normalizeSearchHistoryEntry,
   normalizeSearchSettings,
-  parseExportedSearchHistoryEntry,
 } from '../../../../search-history'
 import { isRecord } from '../../../../sharedUtils.js'
 
@@ -423,28 +419,6 @@ async function readImportState(sections, scope = null) {
 }
 
 /**
- * Reads the sections of a data scope for a backup.
- * @param {string | null} scope
- * @param {string[]} sections
- */
-async function readBackupSections(scope, sections) {
-  const readers = {
-    // Playlists synced from YouTube stay on YouTube.
-    playlists: async () => (await withDataScope(scope, () => DBPlaylistHandlers.find())).filter(playlist => !playlist.youTube),
-    history: () => withDataScope(scope, () => DBHistoryHandlers.find()),
-    searchHistory: () => withDataScope(scope, () => DBSearchHistoryHandlers.find()),
-    watchStats: async () => {
-      const [records, adjustment] = await withDataScope(scope, () => Promise.all([
-        DBWatchStatsHandlers.find(), DBWatchStatsHandlers.getHistoricalAdjustment(),
-      ]))
-      return { records, adjustment }
-    },
-  }
-  return Promise.all(sections.filter(section => Object.hasOwn(readers, section))
-    .map(async section => [section, await readers[section]()]))
-}
-
-/**
  * Merges a backup's playlists, history, search history and watch statistics
  * into a data scope. The app shows the result when the scope is active.
  * @param {string | null} scope
@@ -507,18 +481,8 @@ async function exportUnifiedBackup() {
           await Promise.all([DBHistoryHandlers.sent(), DBPlaylistHandlers.sent()])
           return new Blob([await window.ftElectron.createBackupArchive(selected, settings)], { type: 'application/zip' })
         }
-        const backup = Object.fromEntries(await readBackupSections(null, selected))
-        if (selected.includes('settings')) backup.settings = backupSettings()
-        const dataSelected = PROFILE_DATA_SECTIONS.some(section => selected.includes(section))
-        const profiles = selected.includes('profiles') || dataSelected ? await DBProfileHandlers.find() : []
-        if (selected.includes('profiles')) backup.profiles = profiles
-        // A complete backup holds every profile's data.
-        const separateProfiles = dataSelected ? profiles.filter(profile => profile.separate === true) : []
-        if (separateProfiles.length > 0) {
-          backup.profileData = Object.fromEntries(await Promise.all(separateProfiles.map(async profile => (
-            [profile._id, Object.fromEntries(await readBackupSections(profile._id, selected))]
-          ))))
-        }
+        // The same reader as the main process's, on this window's datastores
+        const backup = await readBackupData({ ...backupLibrary, readSettings: backupSettings }, selected)
         return runBackgroundJob('createUnifiedBackup', backup)
       },
       t('Settings.Data Settings.Complete backup'), 'application/zip', '.zip',
@@ -618,12 +582,12 @@ async function importNewPipeBackup() {
     if (selected.has('subscriptions')) await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(data.subscriptions))
     if (selected.has('history')) {
       checkImportScope(scope)
-      await importNewPipeHistoryRecords(data.history)
+      await runImport('history', importResult(data.history), NEWPIPE_HISTORY_RULE)
     }
-    if (selected.has('playlists')) await importPlaylistsByVideoId(data.playlists, scope)
+    if (selected.has('playlists')) await runImport('playlists', importResult(data.playlists), undefined, scope)
     if (selected.has('searchHistory')) {
       checkImportScope(scope)
-      await importExternalSearchHistory(data.searchHistory)
+      await runImport('searchHistory', importResult(data.searchHistory))
     }
     closeBackupImport()
   } catch (error) {
@@ -764,9 +728,9 @@ async function importSelectedTakeoutData() {
       if (entry.type === 'subscriptions') {
         await addSubscriptionsToPrimaryProfile(parseTakeoutSubscriptions(entry))
       } else if (entry.type === 'history') {
-        await importYouTubeWatchHistory(JSON.parse(entry.content))
+        await runImport('history', parseTakeoutWatchHistory(JSON.parse(entry.content)), 'takeout')
       } else if (entry.type === 'searchHistory') {
-        await importYouTubeSearchHistory(JSON.parse(entry.content))
+        await runImport('searchHistory', parseTakeoutSearchHistory(JSON.parse(entry.content)))
       } else if (entry.type === 'playlists') {
         await importExternalPlaylist(entry.playlist)
         importedPlaylistCount++
@@ -887,6 +851,115 @@ async function readNewPipeBackupSection(file, section) {
   return data[section]
 }
 
+/**
+ * Shows a file picker, or why it could not open.
+ * @param {string} description
+ * @param {Record<string, string | string[]>} acceptedTypes
+ * @returns {Promise<File | null>}
+ */
+async function pickImportFile(description, acceptedTypes) {
+  try {
+    return await platformFiles.pickFile({ description, acceptedTypes, rememberDirectoryId: IMPORT_DIRECTORY_ID, startIn: START_IN_DIRECTORY })
+  } catch (err) {
+    const message = t('Settings.Data Settings.Unable to read file')
+    showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
+    return null
+  }
+}
+
+/**
+ * The rows of a `.db` file or the JSON of a `.json` file, or null after
+ * showing why the file can't be read.
+ * @param {File} file
+ * @param {string} invalidMessage
+ * @returns {Promise<{ data: unknown } | null>}
+ */
+async function readImportFile(file, invalidMessage) {
+  const filename = file.name.toLowerCase()
+  // Mobile pickers let users select any file
+  if (!filename.endsWith('.db') && !filename.endsWith('.json')) {
+    showToast({ message: invalidMessage, icon: ['fas', 'circle-exclamation'] })
+    return null
+  }
+  const content = await file.text()
+  const data = filename.endsWith('.db') ? parseImportedLineDelimitedJson(content) : parseImportedJson(content, invalidMessage)
+  return data === null ? null : { data }
+}
+
+// NewPipe saves watch times and resume positions, which merge like Takeout's
+const NEWPIPE_HISTORY_RULE = 'takeout'
+
+/** How `runImport` saves each kind of data */
+const IMPORT_KINDS = {
+  history: {
+    invalid: () => t('Settings.Data Settings.Invalid history file'),
+    skipped: () => t('Settings.Data Settings.History object has insufficient data, skipping item'),
+    async save(records, rule) {
+      // The datastore merges the records with the saved ones, which another window may change meanwhile
+      if (await store.dispatch('importHistory', { records, rule }) !== true) {
+        throw new Error('Could not import history')
+      }
+      showToast({ message: t('Settings.Data Settings.All watched history has been successfully imported'), icon: ['fas', 'clock-rotate-left'] })
+    },
+  },
+  searchHistory: {
+    invalid: () => t('Settings.Data Settings.Invalid history file'),
+    skipped: () => t('Settings.Data Settings.History object has insufficient data, skipping item'),
+    async save(entries, rule) {
+      if (rule === 'undated') {
+        const saved = new Set(searchHistoryEntries.value.map(entry => getSearchHistoryEntryKeyFromEntry(normalizeSearchHistoryEntry(entry))))
+        entries = entries.filter(entry => !saved.has(getSearchHistoryEntryKeyFromEntry(normalizeSearchHistoryEntry(entry))))
+      }
+      if (entries.length > 0 && await store.dispatch('importSearchHistory', entries) !== true) {
+        throw new Error('Could not import search history')
+      }
+      showToast({ message: t('Settings.Data Settings.All search history has been successfully imported'), icon: ['fas', 'clock-rotate-left'] })
+    },
+  },
+  playlists: {
+    // An export without playlists imports none
+    invalid: null,
+    skipped: () => t('Settings.Data Settings.Playlist insufficient data', { playlist: '' }),
+    save: (playlists, _rule, scope) => importPlaylistsByVideoId(playlists, scope),
+  },
+}
+
+/**
+ * Warns about what a converter skipped, and saves the rest.
+ * @param {keyof typeof IMPORT_KINDS} kind
+ * @param {import('../../../helpers/import/records').ImportResult} result
+ * @param {string} [rule] how the records merge with the saved ones, see `HISTORY_IMPORT_FORMATS`
+ * @param {string | null} [scope] the profile data the import started in
+ */
+async function runImport(kind, { records, skipped, unknownKeys }, rule = undefined, scope = getDataScope()) {
+  const { invalid, skipped: skippedMessage, save } = IMPORT_KINDS[kind]
+  const warn = createImportWarnings()
+  for (const key of unknownKeys) warn(`${t('Settings.Data Settings.Unknown data key')}: ${key}`)
+  if (skipped > 0) warn(skippedMessage())
+  if (records.length === 0 && invalid !== null) {
+    showToast({ message: invalid(), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  await save(records, rule, scope)
+}
+
+/**
+ * Imports the data of a picked file in the first format it matches.
+ * @param {'history' | 'searchHistory'} kind
+ * @param {File} file
+ */
+async function importDetectedFormat(kind, file) {
+  const invalidMessage = IMPORT_KINDS[kind].invalid()
+  const parsed = await readImportFile(file, invalidMessage)
+  if (parsed === null) return
+  const format = detectImportFormat(kind, file.name, parsed.data)
+  if (format === null) {
+    showToast({ message: invalidMessage, icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  await runImport(kind, format.convert(parsed.data), format.rule)
+}
+
 const subscriptionsExportOptions = computed(() => {
   const exportFreeTube = t('Settings.Data Settings.Export OpenTubeX')
   const exportYouTube = t('Settings.Data Settings.Export YouTube')
@@ -909,26 +982,13 @@ const dataScopeProfiles = computed(() => store.getters.getDataScopeProfiles)
 // #region subscriptions import
 
 async function importSubscriptions() {
-  let file
-  try {
-    file = await platformFiles.pickFile({
-      description: t('Settings.Data Settings.Subscription File'),
-      acceptedTypes: {
-        'application/x-freetube-db': '.db',
-        'text/csv': '.csv',
-        'application/json': '.json',
-        'application/xml': ['.xml', '.opml'],
-        'application/zip': '.zip',
-      },
-      rememberDirectoryId: IMPORT_DIRECTORY_ID,
-      startIn: START_IN_DIRECTORY,
-    })
-  } catch (err) {
-    const message = t('Settings.Data Settings.Unable to read file')
-    showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
+  const file = await pickImportFile(t('Settings.Data Settings.Subscription File'), {
+    'application/x-freetube-db': '.db',
+    'text/csv': '.csv',
+    'application/json': '.json',
+    'application/xml': ['.xml', '.opml'],
+    'application/zip': '.zip',
+  })
   if (file === null) {
     return
   }
@@ -1517,264 +1577,29 @@ const historyCacheSorted = computed(() => {
   return store.getters.getHistoryCacheSorted
 })
 
+// The converters of each format are in helpers/import, see HISTORY_IMPORT_FORMATS.
+// Upstream's importFreeTubeWatchHistory and importYouTubeWatchHistory are
+// convertFreeTubeWatchHistory and parseTakeoutWatchHistory there.
 async function importWatchHistory() {
-  let file
-  try {
-    file = await platformFiles.pickFile({
-      description: t('Settings.Data Settings.History File'),
-      acceptedTypes: {
-        'application/x-freetube-db': '.db',
-        'application/json': '.json',
-        'application/zip': '.zip',
-      },
-      rememberDirectoryId: IMPORT_DIRECTORY_ID,
-      startIn: START_IN_DIRECTORY,
-    })
-  } catch (err) {
-    const message = t('Settings.Data Settings.Unable to read file')
-    showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
+  const file = await pickImportFile(t('Settings.Data Settings.History File'), {
+    'application/x-freetube-db': '.db',
+    'application/json': '.json',
+    'application/zip': '.zip',
+  })
   if (file === null) {
     return
   }
 
-  const filename = file.name.toLowerCase()
-
   try {
-    if (filename.endsWith('.zip')) {
-      await importNewPipeWatchHistory(file)
+    if (file.name.toLowerCase().endsWith('.zip')) {
+      const records = await readNewPipeBackupSection(file, 'history')
+      if (records !== null) await runImport('history', importResult(records), NEWPIPE_HISTORY_RULE)
       return
     }
-    // Mobile pickers let users select any file
-    if (!filename.endsWith('.db') && !filename.endsWith('.json')) {
-      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
-      return
-    }
-    const content = await file.text()
-    if (filename.endsWith('.db')) {
-      const records = parseImportedLineDelimitedJson(content)
-      if (records !== null) {
-        await importFreeTubeWatchHistory(records)
-      }
-    } else if (filename.endsWith('.json')) {
-      const jsonContent = parseImportedJson(content, t('Settings.Data Settings.Invalid history file'))
-      if (jsonContent === null) {
-        return
-      }
-
-      if (isLibreTubeWatchHistoryBackup(jsonContent)) {
-        await importLibreTubeWatchHistory(jsonContent)
-      } else if (isInvidiousWatchHistoryExport(jsonContent)) {
-        await importInvidiousWatchHistory(jsonContent)
-      } else if (Array.isArray(jsonContent)) {
-        await importYouTubeWatchHistory(jsonContent)
-      } else {
-        showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
-      }
-    }
+    await importDetectedFormat('history', file)
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
   }
-}
-
-/**
- * @param {unknown[]} historyRecords
- */
-async function importFreeTubeWatchHistory(historyRecords) {
-  const requiredKeys = [
-    'author',
-    'authorId',
-    'isLive',
-    'lengthSeconds',
-    'published',
-    'timeWatched',
-    'title',
-    'type',
-    'videoId',
-    'watchProgress',
-  ]
-
-  const optionalKeys = [
-    // `_id` absent if marked as watched manually
-    '_id',
-    'lastViewedPlaylistId',
-    'lastViewedPlaylistItemId',
-    'lastViewedPlaylistType',
-    'isMembersOnly',
-    'isWatched',
-    'viewCount',
-    'description',
-  ]
-
-  const ignoredKeys = [
-    'paid',
-  ]
-
-  // Only the imported records are sent; the datastore merges them with the
-  // saved history, which another window may change meanwhile.
-  const historyItems = new Map()
-  let importedCount = 0
-  const warn = createImportWarnings()
-
-  historyRecords.forEach((historyData) => {
-    // We would technically already be done by the time the data is parsed,
-    // however we want to limit the possibility of malicious data being sent
-    // to the app, so we'll only grab the data we need here.
-
-    if (!isRecord(historyData)) {
-      warn(t('Settings.Data Settings.History object has insufficient data, skipping item'))
-      console.error('Invalid history record:', historyData)
-      return
-    }
-
-    const historyObject = {}
-
-    Object.keys(historyData).forEach((key) => {
-      if (requiredKeys.includes(key) || optionalKeys.includes(key)) {
-        historyObject[key] = historyData[key]
-      } else if (!ignoredKeys.includes(key)) {
-        warn(`${t('Settings.Data Settings.Unknown data key')}: ${key}`)
-      }
-      // Else do not import the key
-    })
-
-    const historyObjectKeysSet = new Set(Object.keys(historyObject))
-    const missingKeys = requiredKeys.filter(x => !historyObjectKeysSet.has(x))
-    if (missingKeys.length > 0) {
-      warn(t('Settings.Data Settings.History object has insufficient data, skipping item'))
-      console.error('Missing Keys: ', missingKeys, historyData)
-    } else {
-      // FreeTube history export does not have this data if the video was marked as watched manually, setting default value
-      historyObject.description = historyObject.description ?? ''
-
-      historyItems.set(historyObject.videoId, historyObject)
-      importedCount++
-    }
-  })
-
-  if (importedCount === 0) {
-    return
-  }
-
-  if (await store.dispatch('importHistory', { records: [...historyItems.values()], rule: 'replace' }) !== true) {
-    throw new Error('Could not import history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All watched history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
-}
-
-/**
- * @param {object} backupData
- */
-async function importLibreTubeWatchHistory(backupData) {
-  if (backupData.watchHistory.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
-  const {
-    historyItems: convertedHistoryItems,
-    importedCount,
-    skippedCount,
-  } = convertLibreTubeWatchHistoryToOpenTubeX(backupData)
-
-  if (importedCount === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
-  if (skippedCount > 0) {
-    showToast({
-      message: t('Settings.Data Settings.History object has insufficient data, skipping item'),
-      icon: ['fas', 'circle-exclamation'],
-    })
-  }
-
-  if (await store.dispatch('importHistory', { records: [...convertedHistoryItems.values()], rule: 'undated' }) !== true) {
-    throw new Error('Could not import history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All watched history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
-}
-
-/**
- * @param {File} file
- */
-async function importNewPipeWatchHistory(file) {
-  const records = await readNewPipeBackupSection(file, 'history')
-  if (records === null) return
-  if (records.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-  await importNewPipeHistoryRecords(records)
-}
-
-/**
- * @param {object[]} records
- */
-async function importNewPipeHistoryRecords(records) {
-  // NewPipe saves watch times and resume positions, which merge like Takeout's
-  if (await store.dispatch('importHistory', { records, rule: 'takeout' }) !== true) {
-    throw new Error('Could not import history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All watched history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
-}
-
-/**
- * @param {{ watch_history: unknown[] }} exportData
- */
-async function importInvidiousWatchHistory(exportData) {
-  const { records, skipped } = convertInvidiousWatchHistory(exportData)
-  if (records.length === 0) {
-    showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-  if (skipped > 0) {
-    showToast({ message: t('Settings.Data Settings.History object has insufficient data, skipping item'), icon: ['fas', 'circle-exclamation'] })
-  }
-  if (await store.dispatch('importHistory', { records, rule: 'undated' }) !== true) {
-    throw new Error('Could not import history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All watched history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
-}
-
-/**
- * @param {any[]} historyData
- */
-async function importYouTubeWatchHistory(historyData) {
-  const { entries, skipped, unknownKeys } = parseTakeoutWatchHistory(historyData)
-  for (const key of unknownKeys) {
-    showToast({ message: `${t('Settings.Data Settings.Unknown data key')}: ${key}`, icon: ['fas', 'circle-exclamation'] })
-  }
-  if (skipped > 0) {
-    showToast({ message: t('Settings.Data Settings.History object has insufficient data, skipping item'), icon: ['fas', 'circle-exclamation'] })
-  }
-  // The datastore fills the saved records, which another window may change meanwhile
-  if (await store.dispatch('importHistory', { records: entries, rule: 'takeout' }) !== true) {
-    throw new Error('Could not import history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All watched history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
 }
 
 const showExportWatchHistoryPrompt = ref(false)
@@ -1927,15 +1752,14 @@ async function importPlaylists() {
     try {
       if (file.name.toLowerCase().endsWith('.zip')) {
         const playlists = await readNewPipeBackupSection(file, 'playlists')
-        if (playlists !== null) await importPlaylistsByVideoId(playlists, scope)
+        if (playlists !== null) await runImport('playlists', importResult(playlists), undefined, scope)
         continue
       }
       const content = await file.text()
       const exportData = parseJsonObject(content)
-      if (isInvidiousPlaylistsExport(exportData)) {
-        await importPlaylistsByVideoId(convertInvidiousPlaylists(exportData), scope)
-      } else if (isLibreTubePlaylistsExport(exportData)) {
-        await importPlaylistsByVideoId(convertLibreTubePlaylists(exportData), scope)
+      const format = exportData === null ? null : detectImportFormat('playlists', file.name, exportData)
+      if (format !== null) {
+        await runImport('playlists', format.convert(exportData), undefined, scope)
       } else {
         await importPlaylistDatabase(content, scope)
       }
@@ -2309,126 +2133,29 @@ const searchHistoryEntries = computed(() => {
   return store.getters.getSearchHistoryEntries
 })
 
+// The converters of each format are in helpers/import, see SEARCH_HISTORY_IMPORT_FORMATS.
+// Upstream's importFreeTubeSearchHistory and importYouTubeSearchHistory are
+// convertFreeTubeSearchHistory and parseTakeoutSearchHistory there.
 async function importSearchHistory() {
-  let file
-  try {
-    file = await platformFiles.pickFile({
-      description: t('Settings.Data Settings.Search history file'),
-      acceptedTypes: {
-        'application/x-freetube-db': '.db',
-        'application/json': '.json',
-        'application/zip': '.zip',
-      },
-      rememberDirectoryId: IMPORT_DIRECTORY_ID,
-      startIn: START_IN_DIRECTORY,
-    })
-  } catch (err) {
-    const message = t('Settings.Data Settings.Unable to read file')
-    showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
+  const file = await pickImportFile(t('Settings.Data Settings.Search history file'), {
+    'application/x-freetube-db': '.db',
+    'application/json': '.json',
+    'application/zip': '.zip',
+  })
   if (file === null) {
     return
   }
 
-  const filename = file.name.toLowerCase()
-
   try {
-    if (filename.endsWith('.zip')) {
+    if (file.name.toLowerCase().endsWith('.zip')) {
       const entries = await readNewPipeBackupSection(file, 'searchHistory')
-      if (entries !== null) await importExternalSearchHistory(entries)
+      if (entries !== null) await runImport('searchHistory', importResult(entries))
       return
     }
-    // Mobile pickers let users select any file
-    if (!filename.endsWith('.db') && !filename.endsWith('.json')) {
-      showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
-      return
-    }
-    const content = await file.text()
-    if (filename.endsWith('.db')) {
-      const records = parseImportedLineDelimitedJson(content)
-      if (records !== null) {
-        await importFreeTubeSearchHistory(records)
-      }
-    } else if (filename.endsWith('.json')) {
-      const data = JSON.parse(content)
-      if (isLibreTubeSearchHistoryBackup(data)) {
-        // LibreTube saves no search times, so searches saved already keep theirs
-        const saved = new Set(store.getters.getSearchHistoryEntries.map(entry => getSearchHistoryEntryKeyFromEntry(normalizeSearchHistoryEntry(entry))))
-        await importExternalSearchHistory(convertLibreTubeSearchHistory(data)
-          .filter(entry => !saved.has(getSearchHistoryEntryKeyFromEntry(normalizeSearchHistoryEntry(entry)))))
-      } else {
-        await importYouTubeSearchHistory(data)
-      }
-    }
+    await importDetectedFormat('searchHistory', file)
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
   }
-}
-
-/**
- * @param {unknown[]} searchHistoryRecords
- */
-async function importFreeTubeSearchHistory(searchHistoryRecords) {
-  const importedEntries = []
-  const warn = createImportWarnings()
-
-  searchHistoryRecords.forEach((record) => {
-    const entry = parseExportedSearchHistoryEntry(record)
-    if (entry === null) {
-      warn(t('Settings.Data Settings.History object has insufficient data, skipping item'))
-      console.error('Missing keys:', record)
-    } else {
-      importedEntries.push(entry)
-    }
-  })
-
-  if (importedEntries.length === 0) {
-    return
-  }
-
-  if (await store.dispatch('importSearchHistory', importedEntries) !== true) {
-    throw new Error('Could not import search history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All search history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
-}
-
-/**
- * @param {object[]} entries
- */
-async function importExternalSearchHistory(entries) {
-  if (entries.length > 0 && await store.dispatch('importSearchHistory', entries) !== true) {
-    throw new Error('Could not import search history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All search history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
-}
-
-/**
- * @param {any[]} historyData
- */
-async function importYouTubeSearchHistory(historyData) {
-  const { entries: importedEntries, skipped } = parseTakeoutSearchHistory(historyData)
-  if (skipped > 0) {
-    showToast({ message: t('Settings.Data Settings.History object has insufficient data, skipping item'), icon: ['fas', 'circle-exclamation'] })
-  }
-
-  if (await store.dispatch('importSearchHistory', importedEntries) !== true) {
-    throw new Error('Could not import search history')
-  }
-
-  showToast({
-    message: t('Settings.Data Settings.All search history has been successfully imported'),
-    icon: ['fas', 'clock-rotate-left'],
-  })
 }
 
 const showExportSearchHistoryPrompt = ref(false)

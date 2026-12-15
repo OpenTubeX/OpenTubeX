@@ -15,13 +15,14 @@ import {
 } from '../../src/search-history.js'
 import { createUnifiedBackup, readUnifiedBackup } from '../../src/renderer/helpers/unifiedBackup.js'
 import { createSerialQueue } from '../../src/serialQueue.js'
+import * as backupReaders from '../../src/datastores/backupReaders.js'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 
 function createSearchHistory(db) {
   return vm.runInNewContext(
     source.slice(source.indexOf('class SearchHistory {'), source.indexOf('\nclass SubscriptionCache {')) + '\nSearchHistory',
-    { db, createSerialQueue, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
+    { db, createSerialQueue, ...backupReaders, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
   )
 }
 
