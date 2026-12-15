@@ -1135,7 +1135,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
         let viewCount = null
 
-        const viewsText = findPartText(text => VIEWS_OR_WATCHING_REGEX.test(text) || VIEWS_IN_NUMBER_ONLY.test(text)) ??
+        // Channel names such as "71K" in the byline look like counts
+        const viewsText = statsParts.find(part => part.text?.text &&
+          (VIEWS_OR_WATCHING_REGEX.test(part.text.text) || VIEWS_IN_NUMBER_ONLY.test(part.text.text)))?.text?.text ??
           statsParts.find(part => part.text?.text && isViewCountText(part.text.text))?.text?.text
 
         if (viewsText) {

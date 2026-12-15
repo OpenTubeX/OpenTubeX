@@ -64,7 +64,8 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     spellCorrection: { value: true },
     searchParams: { value: '' },
     failedRetry: { value: null },
-    retryingWith: { value: null }
+    retryingWith: { value: null },
+    account: { key: 'first account' }
   }
   const continuation = (...args) => {
     requests.push(args)
@@ -102,6 +103,9 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     applyVideoMetadata,
     ytDlp: { ytDlpSearch },
     searchWithYouTubeAccount: accountSearch,
+    resultsAccount: null,
+    getCurrentYouTubeAccount: () => state.account,
+    getYouTubeChannelKey: account => account?.key ?? null,
     isRetryingAuthenticated: { get value () { return state.retryingWith.value !== null } },
     authenticatedRetries: { value: [{ method: 'account' }, { method: 'cookies' }] },
     getLocalSearchResults: async (query, _settings, _safetyMode, _signal, spellCorrection) => {
@@ -336,6 +340,33 @@ test('searches with the YouTube account, continues its pages and keeps its resul
   await search.retryAuthenticatedSearch('account')
   assert.deepEqual(requests.at(-1), ['restricted search', 'encoded filters', 'failing page'])
   assert.equal(search.state.retryingWith.value, null)
+})
+
+test('does not continue account results as another sign-in, and starts over with it', async () => {
+  const requests = []
+  const search = createSearch('local', {
+    accountSearch: async (query, params, continuation, account) => {
+      requests.push([continuation, account.key])
+      // Like the account API, which refuses a sign-in that ended
+      if (account !== search.state.account) throw new Error('Not signed in to the YouTube account that started this')
+      return { results: [{ type: 'video', videoId: `${account.key} ${continuation ?? 'first page'}` }], continuation: 'next page' }
+    }
+  })
+  search.state.query.value = 'restricted search'
+  search.select('restricted search')
+  await new Promise(setImmediate)
+  await search.retryAuthenticatedSearch('account')
+
+  search.state.account = { key: 'second account' }
+  await search.nextPage()
+  assert.deepEqual(requests.at(-1), ['next page', 'first account'], 'the next page keeps the sign-in of the results')
+  assert.equal(search.state.failedRetry.value, 'account')
+
+  await search.retryAuthenticatedSearch('account')
+  assert.deepEqual(requests.at(-1), [null, 'second account'])
+  assert.deepEqual(search.state.shownResults.value.map(result => result.videoId), ['second account first page'])
+  await search.nextPage()
+  assert.deepEqual(requests.at(-1), ['next page', 'second account'])
 })
 
 test('treats an empty first page from the YouTube account as a failure', async () => {

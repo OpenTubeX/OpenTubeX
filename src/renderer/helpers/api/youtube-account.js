@@ -699,13 +699,14 @@ export async function getYouTubeAccountRecommendations(continuation = null) {
  * @param {string} query
  * @param {string} params YouTube's encoded search filters
  * @param {string | null} [continuation] from the previous page
+ * @param {YouTubeAccount | null} [account] continues as the sign-in and channel of the previous page
  * @returns {Promise<{ results: any[], continuation: string | null }>}
  */
-export async function searchWithYouTubeAccount(query, params, continuation = null) {
+export async function searchWithYouTubeAccount(query, params, continuation = null, account = undefined) {
   return await withAccount(async innertube => {
     const { data } = await innertube.actions.execute('/search', continuation ? { continuation } : { query, ...(params ? { params } : {}) })
     return parseInRequestLanguage(innertube, () => parseSearchPage(data, parseLockupView))
-  })
+  }, { account })
 }
 
 /** @typedef {import('./youtube-account-parsers.js').YouTubeCommentTarget} YouTubeCommentTarget */

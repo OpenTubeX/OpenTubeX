@@ -254,8 +254,8 @@ import { getSearchSettingsFromRouteQuery } from '../../../search-history'
 import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { ytDlp } from '../../helpers/ytDlp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
-import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
-import { searchWithYouTubeAccount } from '../../helpers/api/youtube-account'
+import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
+import { getCurrentYouTubeAccount, searchWithYouTubeAccount } from '../../helpers/api/youtube-account'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
 import { enabledPlatforms, isPlatformEnabled } from '../../helpers/enabledPlatforms'
@@ -336,6 +336,9 @@ const supportsCookieSearch = supportsYtDlp && !process.env.IS_IOS
 const cookiesConfigured = computed(() => hasConfiguredRestrictedPlaybackAuthentication(store.getters, supportsCookieSearch))
 let searchRequestId = 0
 
+// The sign-in and channel that found the account results, which their next pages need.
+// Kept out of reactive state, as it contains the sign-in token.
+let resultsAccount = null
 const canSearchWithAccount = computed(() => !!process.env.SUPPORTS_LOCAL_API && isSignedInToYouTube(store.getters))
 /** The ways to search again as a signed-in user, for results YouTube hides from others */
 const authenticatedRetries = computed(() => [
@@ -679,7 +682,10 @@ async function retryAuthenticatedSearch(method) {
     !authenticatedRetries.value.some(retry => retry.method === method)) return
   const requestId = searchRequestId
   if (method === 'account') {
-    await performSearchWithAccount(apiUsed.value === 'youtube-account' ? nextPageRef.value : null)
+    // Results of another sign-in or channel start over
+    const continues = apiUsed.value === 'youtube-account' &&
+      getYouTubeChannelKey(resultsAccount) === getYouTubeChannelKey(getCurrentYouTubeAccount())
+    await performSearchWithAccount(continues ? nextPageRef.value : null)
   } else {
     if (apiUsed.value !== 'yt-dlp') searchPage.value = 1
     await performSearchWithCookies()
@@ -695,8 +701,9 @@ async function performSearchWithAccount(continuation) {
   const requestId = searchRequestId
   retryingWith.value = 'account'
   failedRetry.value = null
+  const account = continuation ? resultsAccount : getCurrentYouTubeAccount()
   try {
-    const response = await searchWithYouTubeAccount(processedQuery.value, searchParams.value, continuation)
+    const response = await searchWithYouTubeAccount(processedQuery.value, searchParams.value, continuation, account)
     if (requestId !== searchRequestId || showFamilyFriendlyOnly.value) return
     if (!continuation && response.results.length === 0) {
       throw new Error('The YouTube account search returned no results')
@@ -705,6 +712,7 @@ async function performSearchWithAccount(continuation) {
     shownResults.value = continuation ? shownResults.value.concat(response.results) : response.results
     searchSucceeded.value = true
     apiUsed.value = 'youtube-account'
+    resultsAccount = account
     nextPageRef.value = response.continuation
     hasMoreResults.value = response.results.length > 0 && response.continuation !== null
     // Account-derived results stay in this tab and do not enter the shared cache.

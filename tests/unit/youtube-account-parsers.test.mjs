@@ -730,3 +730,15 @@ test('search results come from the results shelf, with the channels of videos an
   assert.equal(next.continuation, 'sample-continuation')
   assert.deepEqual(parseSearchPage({}, parseLockupView), { results: [], continuation: null })
 })
+
+test('search results read the views apart from a channel named like a count', async () => {
+  const data = JSON.parse(await readFile(new URL('../../e2e/fixtures/innertube/youtube-account/search.json', import.meta.url), 'utf8'))
+  const lockup = data.contents.sectionListRenderer.contents[1].shelfRenderer.content.horizontalListRenderer.items[1].lockupViewModel
+  lockup.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows[0].metadataParts[0].text.content = '71K'
+  lockup.rendererContext.commandContext.onLongPress.innertubeCommand.showMenuCommand.subtitle.simpleText = '71K'
+  const { parseLockupView } = createLocalFeedParsers(() => false)
+  const [video] = parseSearchPage(data, parseLockupView).results
+
+  assert.equal(video.author, '71K')
+  assert.equal(video.viewCount, 1200)
+})
