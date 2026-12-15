@@ -7,12 +7,20 @@ import { shouldShowProgressStartToast } from './progressPresentation'
 import { showToastOnAllTabs } from './utils'
 import { appFetch, appFetchAllowingHttp } from './appFetch'
 import { supportsYtDlp } from './ytDlpCapabilities'
-import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
+import {
+  applySeenMarks,
+  getChangedSeenKeys,
+  onRssFeedSeenItemsSynced,
+  parseRssFeedSeenItems,
+  toRssFeedSeenMarks,
+  unwatchMarkedUnseen
+} from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
 import { compareFeedItems, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
-import { createFeedCacheMirror } from './feedCacheStore.js'
+import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
+import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
@@ -87,8 +95,6 @@ export async function fetchRssFeed(url, signal) {
   return parseRssFeed(await response.text(), url, response.url || url)
 }
 
-const NEXT_AUTO_REFRESH_STORAGE_KEY = 'rssFeedsNextAutoRefresh'
-const LAST_REFRESH_STORAGE_KEY = 'rssFeedsLastRefresh'
 const FILTER_STORAGE_KEY = 'rssFeedFilter'
 const MAX_SEEN_HISTORY_PER_FEED = 500
 
@@ -100,20 +106,11 @@ function loadRssFeedSeenMarks() {
 }
 
 /**
- * Items marked as seen are no longer new, items marked as unseen are new again.
  * @param {RssFeedItem[]} items
  * @param {import('./rssFeedSeenItems').RssFeedSeenMarks} marks whether each marked item is seen
  */
-function applySeenMarks(items, marks) {
-  if (marks.size === 0) return items
-  let changed = false
-  const marked = items.map((item) => {
-    const seen = marks.get(getRssFeedItemKey(item))
-    if (seen === undefined || seen === (item.isNew !== true)) return item
-    changed = true
-    return { ...item, isNew: !seen }
-  })
-  return changed ? marked : items
+function applyItemSeenMarks(items, marks) {
+  return applySeenMarks(items, marks, getRssFeedItemKey)
 }
 
 /**
@@ -144,34 +141,28 @@ function applyCachedFeeds(documents) {
     if (Array.isArray(document?.items)) items.push(...document.items)
     if (Array.isArray(document?.seen)) history.set(url, document.seen)
   }
-  rssFeedItems.value = applySeenMarks(items.sort(compareFeedItems), loadRssFeedSeenMarks())
+  rssFeedItems.value = applyItemSeenMarks(items.sort(compareFeedItems), loadRssFeedSeenMarks())
   seenHistory = history
 }
 
-// Earlier versions kept the cache in the local storage
-const LOCAL_STORAGE_CACHE_KEYS = { itemsKey: 'rssFeedItems', historyKey: 'rssFeedSeenHistory' }
-
-/** @returns {Map<string, RssFeedCacheDocument> | null} */
-function readLocalStorageCache() {
-  const { itemsKey, historyKey } = LOCAL_STORAGE_CACHE_KEYS
-  try {
-    if (localStorage.getItem(itemsKey) === null && localStorage.getItem(historyKey) === null) return null
-    const items = JSON.parse(localStorage.getItem(itemsKey) ?? '[]')
-    const history = JSON.parse(localStorage.getItem(historyKey) ?? '{}')
-    /** @type {Map<string, RssFeedCacheDocument>} */
-    const documents = new Map()
-    for (const item of Array.isArray(items) ? items : []) {
-      if (typeof item?.feedUrl !== 'string') continue
-      if (!documents.has(item.feedUrl)) documents.set(item.feedUrl, { items: [] })
-      documents.get(item.feedUrl).items.push(item)
-    }
-    for (const [url, ids] of Object.entries(history !== null && typeof history === 'object' ? history : {})) {
-      if (Array.isArray(ids)) documents.set(url, { items: documents.get(url)?.items ?? [], seen: ids })
-    }
-    return documents
-  } catch {
-    return new Map()
+/**
+ * The cache that earlier versions kept in the local storage
+ * @param {any} items
+ * @param {any} history
+ * @returns {Map<string, RssFeedCacheDocument>}
+ */
+function fromLocalStorageCache(items, history) {
+  /** @type {Map<string, RssFeedCacheDocument>} */
+  const documents = new Map()
+  for (const item of Array.isArray(items) ? items : []) {
+    if (typeof item?.feedUrl !== 'string') continue
+    if (!documents.has(item.feedUrl)) documents.set(item.feedUrl, { items: [] })
+    documents.get(item.feedUrl).items.push(item)
   }
+  for (const [url, ids] of Object.entries(history !== null && typeof history === 'object' ? history : {})) {
+    if (Array.isArray(ids)) documents.set(url, { items: documents.get(url)?.items ?? [], seen: ids })
+  }
+  return documents
 }
 
 /**
@@ -181,29 +172,17 @@ function readLocalStorageCache() {
  */
 let rssFeedCacheLoadPromise = null
 function loadRssFeedCache() {
-  rssFeedCacheLoadPromise ??= feedCache.loaded.then((documents) => {
-    const migrated = documents.size === 0 ? readLocalStorageCache() : null
-    applyCachedFeeds(/** @type {Map<string, RssFeedCacheDocument>} */ (migrated ?? documents))
-    // Kept until the datastore has them, so a failed write loses nothing
-    if (migrated) {
-      saveRssFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
-    } else {
-      removeLocalStorageCache()
-    }
+  rssFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
+    localStorageKeys: ['rssFeedItems', 'rssFeedSeenHistory'],
+    toDocuments: fromLocalStorageCache,
+    apply: documents => applyCachedFeeds(/** @type {Map<string, RssFeedCacheDocument>} */ (documents)),
+    save: saveRssFeedCache
   })
   return rssFeedCacheLoadPromise
 }
 export const rssFeedCacheLoaded = {
   then(onFulfilled, onRejected) {
     return loadRssFeedCache().then(onFulfilled, onRejected)
-  }
-}
-
-function removeLocalStorageCache() {
-  try {
-    for (const key of Object.values(LOCAL_STORAGE_CACHE_KEYS)) localStorage.removeItem(key)
-  } catch {
-    // Without access, there is nothing to remove either
   }
 }
 
@@ -254,40 +233,15 @@ function recordSeenHistory(history, feedUrl, items, previousItems) {
   ].slice(0, Math.max(MAX_SEEN_HISTORY_PER_FEED, seenIds.size)))
 }
 
-/**
- * @param {string} key
- * @returns {number | null}
- */
-function loadStoredTimestamp(key) {
-  try {
-    const timestamp = Number(localStorage.getItem(key))
-    return timestamp > 0 ? timestamp : null
-  } catch {
-    return null
-  }
-}
+// Other windows refresh the feeds too
+const lastRefresh = storedTimestamp('rssFeedsLastRefresh', 'the last RSS feed refresh')
+/** The deadline is shared, so that only one window refreshes the feeds. */
+const nextAutoRefresh = storedTimestamp('rssFeedsNextAutoRefresh', 'the next RSS feed refresh')
+// Every window shows the refreshes of the others and can cancel them
+const crossWindowRefresh = createCrossWindowRefresh('rss-feeds')
 
-/** @returns {number | null} */
-export function loadRssFeedsNextAutoRefresh() {
-  return loadStoredTimestamp(NEXT_AUTO_REFRESH_STORAGE_KEY)
-}
-
-/**
- * The deadline is shared, so that only one window refreshes the feeds.
- * @param {number | null} timestamp
- */
-export function setRssFeedsNextAutoRefresh(timestamp) {
-  rssFeedsNextAutoRefresh.value = timestamp
-  try {
-    if (timestamp === null) {
-      localStorage.removeItem(NEXT_AUTO_REFRESH_STORAGE_KEY)
-    } else {
-      localStorage.setItem(NEXT_AUTO_REFRESH_STORAGE_KEY, String(timestamp))
-    }
-  } catch (error) {
-    console.error('Failed to save the next RSS feed refresh', error)
-  }
-}
+export const loadRssFeedsNextAutoRefresh = nextAutoRefresh.load
+export const setRssFeedsNextAutoRefresh = nextAutoRefresh.set
 
 /**
  * The auto refresh interval in milliseconds, 0 while it doesn't apply.
@@ -306,15 +260,12 @@ export const rssFeedErrors = shallowRef(/** @type {string[]} */ ([]))
 /** Whether the user closed the banner for the current failed feeds */
 export const rssFeedErrorsDismissed = shallowRef(false)
 /** When any window last refreshed every feed, kept across restarts like the items */
-export const rssFeedsLastRefresh = shallowRef(loadStoredTimestamp(LAST_REFRESH_STORAGE_KEY))
+export const rssFeedsLastRefresh = lastRefresh.ref
 /** Whether this window refreshed every feed */
 let refreshedAllHere = false
-const refreshingHere = shallowRef(false)
-/** The locks that other windows hold while they refresh the feeds */
-const otherWindowRefreshes = shallowRef(/** @type {Set<string>} */ (new Set()))
 /** Whether this or another window refreshes the feeds */
-export const rssFeedsRefreshing = computed(() => refreshingHere.value || otherWindowRefreshes.value.size > 0)
-export const rssFeedsNextAutoRefresh = shallowRef(loadRssFeedsNextAutoRefresh())
+export const rssFeedsRefreshing = crossWindowRefresh.refreshing
+export const rssFeedsNextAutoRefresh = nextAutoRefresh.ref
 /** The URL of the feed whose items the RSS tab shows, or `all` */
 const rssFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
 
@@ -339,50 +290,8 @@ let refreshedFeedUrls = new Set()
  * @type {Map<string, string[]>}
  */
 let seenHistory = new Map()
-let activeRefresh = null
-/** Names this window's running refresh to the others */
-let activeRefreshLockName = null
 /** Feeds that were added or retried on their own during the active refresh, with their items cached */
 let loadedDuringRefresh = new Set()
-
-const REFRESH_LOCK_PREFIX = 'opentubex-rss-feeds-refresh:'
-/** @type {BroadcastChannel | null} */
-let refreshChannel = null
-
-/**
- * @param {string} lockName held by another window until its refresh ends
- */
-function trackOtherWindowRefresh(lockName) {
-  if (otherWindowRefreshes.value.has(lockName)) return
-  otherWindowRefreshes.value = new Set([...otherWindowRefreshes.value, lockName])
-  // Granted once the refresh ends, also when its window closes or crashes
-  navigator.locks.request(lockName, () => {
-    otherWindowRefreshes.value = new Set([...otherWindowRefreshes.value].filter(name => name !== lockName))
-  })
-}
-
-if (typeof window !== 'undefined') {
-  // Other windows refresh the feeds too
-  window.addEventListener('storage', (event) => {
-    if (event.key === null || event.key === NEXT_AUTO_REFRESH_STORAGE_KEY) rssFeedsNextAutoRefresh.value = loadRssFeedsNextAutoRefresh()
-    if (event.key === null || event.key === LAST_REFRESH_STORAGE_KEY) rssFeedsLastRefresh.value = loadStoredTimestamp(LAST_REFRESH_STORAGE_KEY)
-  })
-
-  // Every window shows the refreshes of the others and can cancel them
-  if (navigator.locks && typeof BroadcastChannel !== 'undefined') {
-    refreshChannel = new BroadcastChannel('opentubex-rss-feeds-refresh')
-    refreshChannel.addEventListener('message', ({ data }) => {
-      if (data?.type === 'started' && typeof data.lockName === 'string') trackOtherWindowRefresh(data.lockName)
-      // Only the refreshes the other window saw, not one that started since
-      if (data?.type === 'cancel' && data.lockNames?.includes(activeRefreshLockName)) activeRefresh?.abort()
-    })
-    navigator.locks.query().then(({ held }) => {
-      for (const { name } of held ?? []) {
-        if (name?.startsWith(REFRESH_LOCK_PREFIX)) trackOtherWindowRefresh(name)
-      }
-    })
-  }
-}
 
 /**
  * @param {RssFeedItem} item
@@ -404,7 +313,7 @@ function reconcileNewItems(feedUrl, items, previousItems) {
   unwatchItemsMarkedUnseen(items, entries)
   const marks = toRssFeedSeenMarks(entries)
   const seenIds = seenHistory.get(feedUrl)
-  if (seenIds === undefined && previousItems.length === 0) return applySeenMarks(items, marks)
+  if (seenIds === undefined && previousItems.length === 0) return applyItemSeenMarks(items, marks)
   const previousById = new Map(previousItems.map(item => [item.id, item]))
   const seenBefore = new Set(seenIds)
   return items.map((item) => {
@@ -478,17 +387,12 @@ export function markRssFeedItemsAsUnseen(items) {
  * @param {boolean} seen
  */
 function setRssFeedItemsSeen(items, seen) {
-  const keys = new Set(items.map(getRssFeedItemKey))
-  // A fresh unseen mark also outlasts an older seen mark from another device,
-  // even for a new item that is only out of the New feed because it was watched
-  const changedKeys = rssFeedItems.value
-    .filter(item => (!seen || item.isNew === true) && keys.has(getRssFeedItemKey(item)))
-    .map(getRssFeedItemKey)
+  const changedKeys = getChangedSeenKeys(items, rssFeedItems.value, seen, getRssFeedItemKey)
   if (changedKeys.length === 0) return
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen RSS feed items', error)
   })
-  setRssFeedItems(applySeenMarks(rssFeedItems.value, new Map(changedKeys.map(key => [key, seen]))))
+  setRssFeedItems(applyItemSeenMarks(rssFeedItems.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
 /**
@@ -514,7 +418,7 @@ function markNotificationsRead(urls, announcedUrls = []) {
 
 // Marks also change in other windows and with syncs
 store.watch((_, getters) => getters.getRssFeedSeenItems, () => {
-  const items = applySeenMarks(rssFeedItems.value, loadRssFeedSeenMarks())
+  const items = applyItemSeenMarks(rssFeedItems.value, loadRssFeedSeenMarks())
   if (items !== rssFeedItems.value) setRssFeedItems(items)
 })
 
@@ -536,20 +440,11 @@ store.subscribe(({ type, payload }) => {
 })
 
 /**
- * Devices can watch an item and mark it as unseen without knowing about each
- * other. The later change wins, so an unseen mark after the item was last
- * saved as watched unmarks it as watched, and brings it back to the New feed.
- * Items that are out of their feed when a mark syncs catch up when they load.
  * @param {RssFeedItem[]} items
  * @param {import('./rssFeedSeenItems').RssFeedSeenItem[]} entries
  */
 function unwatchItemsMarkedUnseen(items, entries) {
-  const unseenAt = new Map(entries.filter(entry => !isRssFeedItemSeen(entry)).map(entry => [entry.key, entry.unseenAt ?? 0]))
-  if (unseenAt.size === 0) return
-  for (const item of items) {
-    const timestamp = unseenAt.get(getRssFeedItemKey(item))
-    if (timestamp !== undefined) unwatchExternalMediaMarkedUnseen(store, item.url, timestamp)
-  }
+  unwatchMarkedUnseen(items, entries, getRssFeedItemKey, (url, unseenAt) => unwatchExternalMediaMarkedUnseen(store, url, unseenAt))
 }
 
 onRssFeedSeenItemsSynced(entries => unwatchItemsMarkedUnseen(rssFeedItems.value, entries))
@@ -701,21 +596,9 @@ const AUTO_REFRESH_TOAST_DURATION = 5000
  * others, and doesn't count as a refresh of all feeds.
  */
 export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = new Set() } = {}) {
-  activeRefresh?.abort()
-  const controller = new AbortController()
-  activeRefresh = controller
+  const refresh = crossWindowRefresh.start()
+  const { signal } = refresh
   loadedDuringRefresh = new Set()
-  refreshingHere.value = true
-  let finish
-  const finished = new Promise(resolve => { finish = resolve })
-  if (refreshChannel) {
-    const lockName = REFRESH_LOCK_PREFIX + crypto.randomUUID()
-    activeRefreshLockName = lockName
-    navigator.locks.request(lockName, () => {
-      refreshChannel.postMessage({ type: 'started', lockName })
-      return finished
-    })
-  }
   // Shown as a notification or in the progress bar, like subscription refreshes
   const message = i18n.global.t('Subscriptions.RSS Feeds.Refreshing')
   const progress = startProgressBarOperation(store, { icon: ['fas', 'rss'], message, percentage: 0 })
@@ -730,13 +613,13 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     const cachedFeedUrls = new Set(feeds.filter(feed => cachedUrls.has(feed.url)).map(feed => feed.url))
     const fetchedFeeds = feeds.filter(feed => !cachedFeedUrls.has(feed.url))
     let settledCount = 0
-    const results = await Promise.allSettled(fetchedFeeds.map(feed => fetchRssFeed(feed.url, controller.signal).finally(() => {
-      if (!controller.signal.aborted) progress.update({ percentage: (++settledCount / fetchedFeeds.length) * 100 })
+    const results = await Promise.allSettled(fetchedFeeds.map(feed => fetchRssFeed(feed.url, signal).finally(() => {
+      if (!signal.aborted) progress.update({ percentage: (++settledCount / fetchedFeeds.length) * 100 })
     })))
     await rssFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
     await new Promise(resolve => afterPageGestures(resolve))
-    if (controller.signal.aborted) return
+    if (signal.aborted) return
 
     // Feeds added or retried while this refresh ran keep their own, newer result,
     // and cached feeds and feeds that fail keep their previous items
@@ -760,12 +643,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     setRssFeedErrors([...rssFeedErrors.value.filter(url => cachedFeedUrls.has(url)), ...failedUrls])
     if (cachedFeedUrls.size === 0) {
       refreshedAllHere = true
-      rssFeedsLastRefresh.value = Date.now()
-      try {
-        localStorage.setItem(LAST_REFRESH_STORAGE_KEY, String(rssFeedsLastRefresh.value))
-      } catch (error) {
-        console.error('Failed to save the last RSS feed refresh', error)
-      }
+      lastRefresh.set(Date.now())
       const interval = getRssFeedsAutoRefreshInterval()
       setRssFeedsNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     }
@@ -784,13 +662,8 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     announce(announcements)
   } finally {
     releaseBackgroundHold()
-    finish()
     progress.finish()
-    if (activeRefresh === controller) {
-      activeRefresh = null
-      activeRefreshLockName = null
-      refreshingHere.value = false
-    }
+    refresh.end()
   }
 }
 
@@ -798,10 +671,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
  * Stops the running refreshes of every window. Their feeds keep their previous
  * items and errors.
  */
-export function cancelRssFeedsRefresh() {
-  activeRefresh?.abort()
-  refreshChannel?.postMessage({ type: 'cancel', lockNames: [...otherWindowRefreshes.value] })
-}
+export const cancelRssFeedsRefresh = crossWindowRefresh.cancel
 
 export function openRssFeedManager() {
   store.commit('setSettingsWindowSection', { section: 'subscriptions', subpage: 'rss-feeds' })

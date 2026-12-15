@@ -131,6 +131,76 @@ export function toRssFeedSeenMarks(value) {
 }
 
 /**
+ * @template {{ isNew?: boolean }} T
+ * @param {T} item
+ * @param {boolean} isNew
+ * @returns {T} `item` itself when it already is or isn't new
+ */
+export function withNew(item, isNew) {
+  if (isNew === (item.isNew === true)) return item
+  if (isNew) return { ...item, isNew: true }
+  const copy = { ...item }
+  delete copy.isNew
+  return copy
+}
+
+/**
+ * Items marked as seen are no longer new, items marked as unseen are new again.
+ * The RSS and platform feeds share the marks.
+ * @template {{ isNew?: boolean }} T
+ * @param {T[]} items
+ * @param {RssFeedSeenMarks} marks
+ * @param {(item: T) => string} keyOf
+ * @returns {T[]} `items` itself when no item changed
+ */
+export function applySeenMarks(items, marks, keyOf) {
+  if (marks.size === 0) return items
+  let changed = false
+  const marked = items.map((item) => {
+    const seen = marks.get(keyOf(item))
+    const next = seen === undefined ? item : withNew(item, !seen)
+    if (next !== item) changed = true
+    return next
+  })
+  return changed ? marked : items
+}
+
+/**
+ * The keys of the `shown` items among `items` whose mark changes. A fresh
+ * unseen mark also outlasts an older seen mark from another device, even for a
+ * new item that is only out of the New feed because it was watched.
+ * @template {{ isNew?: boolean }} T
+ * @param {T[]} items
+ * @param {T[]} shown the items of the feed
+ * @param {boolean} seen
+ * @param {(item: T) => string} keyOf
+ */
+export function getChangedSeenKeys(items, shown, seen, keyOf) {
+  const keys = new Set(items.map(keyOf))
+  return shown.filter(item => (!seen || item.isNew === true) && keys.has(keyOf(item))).map(keyOf)
+}
+
+/**
+ * Devices can watch an item and mark it as unseen without knowing about each
+ * other. The later change wins, so an unseen mark after the item was last
+ * saved as watched unmarks it as watched, and brings it back to the New feed.
+ * Items that are out of their feed when a mark syncs catch up when they load.
+ * @template {{ url: string }} T
+ * @param {T[]} items
+ * @param {RssFeedSeenItem[]} entries
+ * @param {(item: T) => string} keyOf
+ * @param {(url: string, unseenAt: number) => void} unwatch
+ */
+export function unwatchMarkedUnseen(items, entries, keyOf, unwatch) {
+  const unseenAt = new Map(entries.filter(entry => !isRssFeedItemSeen(entry)).map(entry => [entry.key, entry.unseenAt ?? 0]))
+  if (unseenAt.size === 0) return
+  for (const item of items) {
+    const timestamp = unseenAt.get(keyOf(item))
+    if (timestamp !== undefined) unwatch(item.url, timestamp)
+  }
+}
+
+/**
  * Called with the merged marks after a sync.
  * @param {(entries: RssFeedSeenItem[]) => void} listener
  */

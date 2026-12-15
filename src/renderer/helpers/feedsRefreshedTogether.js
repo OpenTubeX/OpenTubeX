@@ -103,9 +103,9 @@ function cancelRefreshes(feeds, cancelSubscriptionRefresh) {
 const cancelChannel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('opentubex-feeds-refreshed-together')
 cancelChannel?.addEventListener('message', ({ data }) => {
   if (!Array.isArray(data) || !data.some(feed => feedRefreshesTogether.value.has(feed))) return
-  // The other window canceled the RSS and subscription refreshes of every window already
+  // The other window canceled the refreshes of these feeds in every window already
   if (data.includes('subscriptions')) subscriptionCancellations++
-  const canceled = new Set([...getFeedsCanceledTogether(data)].filter(feed => feed === 'platforms' || !data.includes(feed)))
+  const canceled = new Set([...getFeedsCanceledTogether(data)].filter(feed => !data.includes(feed)))
   cancelRefreshes(canceled, () => {
     import('./subscriptions')
       .then(({ requestSubscriptionRefreshCancellation }) => requestSubscriptionRefreshCancellation())

@@ -2,7 +2,16 @@ import { chmod, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { choosePickerPaths, expect, goTo, goToSettingsSection, sel, test } from '../../helpers/app.mjs'
+import {
+  choosePickerPaths,
+  expect,
+  goTo,
+  goToSettingsSection,
+  openNewWindowFromTabBar,
+  sel,
+  test,
+  waitForAppReady
+} from '../../helpers/app.mjs'
 import { activeTab, waitForPlayback } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { SYNC_KEY, SYNC_SALT, mockSyncServer, syncWithSyncServer } from '../../helpers/sync-history.mjs'
@@ -316,6 +325,48 @@ test.describe('Channels on other platforms', () => {
         return { path, query }
       })).toEqual({ path: '/external-channel', query: { platform: 'twitch', id: OTHER_CHANNEL.id } })
       await expect(page.locator('.channelHeader .channelName')).toHaveText('Renamed')
+    })
+
+    test('shows and cancels a refresh running in another window', async ({ app, page }) => {
+      await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const titles = '#subscriptionsPanel [data-platform-section="videos"] .h3Title'
+      await expect(page.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      // Twitch never answers, so only cancelling ends the refresh
+      let aborted = 0
+      page.on('requestfailed', (request) => {
+        if (request.url() === 'https://gql.twitch.tv/gql') aborted++
+      })
+      await page.route('https://gql.twitch.tv/gql', () => {})
+      const refreshButton = window => window.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ })
+      await refreshButton(page).click()
+      await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toBeVisible()
+
+      const other = await openNewWindowFromTabBar(app, page)
+      await waitForAppReady(other)
+      // The other window shows the cached items and doesn't refresh them itself
+      const otherRequests = await mockTwitch(other, { [CHANNEL.id]: twitchUser(CHANNEL) })
+      await goTo(other, 'subscriptions')
+      await other.locator('[data-platforms-tab]').click()
+      await expect(other.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+      const otherLoading = other.locator('[data-platforms-tab] .tabLoadingIndicator')
+      await expect(otherLoading).toBeVisible()
+
+      await other.locator('.subscriptionsHeader').getByRole('button', { name: 'Cancel Refresh' }).click()
+      await expect.poll(() => aborted).toBeGreaterThan(0)
+      await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
+      await expect(otherLoading).toHaveCount(0)
+      await expect(refreshButton(other)).toHaveAttribute('aria-disabled', 'false')
+
+      // The refresh ends for the other window when its window closes
+      await refreshButton(page).click()
+      await expect(otherLoading).toBeVisible()
+      await page.close()
+      app.page = other
+      await expect(otherLoading).toHaveCount(0)
+      expect(otherRequests).toEqual([])
     })
 
     test('takes over the items and history that earlier versions cached', async ({ page }) => {

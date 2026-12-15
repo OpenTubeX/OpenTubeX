@@ -46,7 +46,7 @@ const hooks = registerHooks({
     return nextResolve(specifier, context)
   }
 })
-const { clearFeedCache, createFeedCacheMirror } = await import('../../src/renderer/helpers/feedCacheStore.js')
+const { clearFeedCache, createFeedCacheMirror, loadMigratedFeedCache } = await import('../../src/renderer/helpers/feedCacheStore.js')
 hooks.deregister()
 
 /** A window's state, which takes the documents the mirror reports */
@@ -146,4 +146,48 @@ test('a mirror its window has not loaded ignores other windows\' changes until i
   await rss.mirror.loaded
   remoteListener('upsert', { docs: [{ _id: 'rss:https://later.example.test/feed', items: [] }], removed: [] })
   assert.deepEqual(rss.changes.map(change => [...change.keys()]), [['https://later.example.test/feed']])
+})
+
+test('the cache that earlier versions kept in the local storage stays there until the datastore has it', async () => {
+  const storage = new Map([['legacyItems', JSON.stringify([{ id: 'a' }])]])
+  globalThis.localStorage = { getItem: key => storage.get(key) ?? null, removeItem: key => storage.delete(key) }
+  const migrations = []
+  const start = async () => {
+    const window = createWindow('legacy:', [])
+    await loadMigratedFeedCache(window.mirror, {
+      localStorageKeys: ['legacyItems', 'legacyHistory'],
+      toDocuments: (items, history) => {
+        migrations.push([items, history])
+        return new Map(items.map(item => [item.id, { items: [item] }]))
+      },
+      apply: (documents) => {
+        for (const [key, document] of documents) window.state.set(key, document)
+      },
+      save: window.save
+    })
+    // The migrated items save in the background
+    await new Promise(resolve => setImmediate(resolve))
+    return window
+  }
+
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    writes.length = 0
+    failingWrites = 1
+    assert.deepEqual([...(await start()).state.keys()], ['a'])
+    assert.equal(storage.has('legacyItems'), true)
+
+    // The next start migrates them again, and removes them once they are written
+    assert.deepEqual([...(await start()).state.keys()], ['a'])
+    assert.equal(storage.size, 0)
+    assert.deepEqual(writes.map(change => change.docs.map(doc => doc._id)), [['legacy:a'], ['legacy:a']])
+  } finally {
+    console.error = originalError
+    delete globalThis.localStorage
+  }
+
+  // Later starts take the stored items
+  assert.deepEqual((await start()).state.get('a'), { items: [{ id: 'a' }] })
+  assert.deepEqual(migrations, [[[{ id: 'a' }], undefined], [[{ id: 'a' }], undefined]])
 })

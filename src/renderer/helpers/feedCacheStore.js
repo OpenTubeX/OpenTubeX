@@ -155,6 +155,53 @@ export function createFeedCacheMirror(prefix, onChange) {
 }
 
 /**
+ * Loads the documents of a mirror. While the datastore has none, it takes over
+ * the cache that earlier versions kept in the local storage instead, which
+ * stays there until the datastore has it, so a failed write loses nothing.
+ * @param {ReturnType<typeof createFeedCacheMirror>} mirror
+ * @param {object} options
+ * @param {string[]} options.localStorageKeys the keys of the earlier cache
+ * @param {(...values: unknown[]) => Map<string, FeedCacheDocument>} options.toDocuments
+ * the documents from the parsed values of the keys, `undefined` for missing keys
+ * @param {(documents: Map<string, FeedCacheDocument>) => void} options.apply takes over the documents
+ * @param {() => Promise<boolean>} options.save writes the window's state
+ */
+export async function loadMigratedFeedCache(mirror, { localStorageKeys, toDocuments, apply, save }) {
+  const documents = await mirror.loaded
+  const migrated = documents.size === 0 ? readLocalStorageCache(localStorageKeys, toDocuments) : null
+  apply(migrated ?? documents)
+  if (migrated) {
+    save().then((saved) => { if (saved) removeLocalStorageCache(localStorageKeys) })
+  } else {
+    removeLocalStorageCache(localStorageKeys)
+  }
+}
+
+/**
+ * @param {string[]} keys
+ * @param {(...values: unknown[]) => Map<string, FeedCacheDocument>} toDocuments
+ * @returns {Map<string, FeedCacheDocument> | null} null without an earlier cache
+ */
+function readLocalStorageCache(keys, toDocuments) {
+  try {
+    const values = keys.map(key => localStorage.getItem(key))
+    if (values.every(value => value === null)) return null
+    return toDocuments(...values.map(value => value === null ? undefined : JSON.parse(value)))
+  } catch {
+    return new Map()
+  }
+}
+
+/** @param {string[]} keys */
+function removeLocalStorageCache(keys) {
+  try {
+    for (const key of keys) localStorage.removeItem(key)
+  } catch {
+    // Without access, there is nothing to remove either
+  }
+}
+
+/**
  * Removes the items and history of every feed and channel. The windows
  * forget theirs, and load them again on their next refresh.
  */

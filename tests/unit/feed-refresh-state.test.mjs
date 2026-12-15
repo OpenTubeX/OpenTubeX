@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+// Each import stands for a window, which share the locks and the channel
+globalThis.window = { addEventListener() {} }
+const NativeBroadcastChannel = globalThis.BroadcastChannel
+globalThis.BroadcastChannel = class extends NativeBroadcastChannel {
+  constructor(name) {
+    super(name)
+    // Lets the test process exit
+    this.unref()
+  }
+}
+
+/** @param {string} window */
+async function openWindow(window) {
+  const { createCrossWindowRefresh } = await import(`../../src/renderer/helpers/feedRefreshState.js?window=${window}`)
+  return createCrossWindowRefresh('test-feed')
+}
+
+/** @param {() => boolean} condition */
+async function until(condition) {
+  for (let attempt = 0; !condition(); attempt++) {
+    assert.ok(attempt < 1000, 'timed out')
+    await new Promise(resolve => setTimeout(resolve, 1))
+  }
+}
+
+test('every window shows and can cancel the refresh of another', async () => {
+  const first = await openWindow('first')
+  const second = await openWindow('second')
+  const refresh = first.start()
+  assert.equal(first.refreshing.value, true)
+  await until(() => second.refreshing.value)
+
+  second.cancel()
+  await until(() => refresh.signal.aborted)
+  assert.equal(first.refreshing.value, true)
+  refresh.end()
+  assert.equal(first.refreshing.value, false)
+  await until(() => !second.refreshing.value)
+
+  // A window that opens during a refresh finds it through its lock
+  const next = second.start()
+  const third = await openWindow('third')
+  await until(() => third.refreshing.value && first.refreshing.value)
+  // A cancel only stops the refreshes that the canceling window knew about
+  const later = first.start()
+  third.cancel()
+  await until(() => next.signal.aborted)
+  assert.equal(later.signal.aborted, false)
+  next.end()
+  later.end()
+  await until(() => !first.refreshing.value && !second.refreshing.value && !third.refreshing.value)
+})
+
+test('a refresh that replaces the running one of its window keeps it refreshing', async () => {
+  const window = await openWindow('replacing')
+  const replaced = window.start()
+  const refresh = window.start()
+  assert.equal(replaced.signal.aborted, true)
+  replaced.end()
+  assert.equal(window.refreshing.value, true)
+  refresh.end()
+  assert.equal(window.refreshing.value, false)
+})

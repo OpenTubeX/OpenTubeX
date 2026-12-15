@@ -72,7 +72,6 @@ function getRelativeTimeValue(remainingMs) {
  */
 export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheEntries, lastRemoteRefreshSuccessTimestamp }) {
   const sources = FEED_STATUS_SOURCES[feed]
-  const { locale } = useI18n()
   const now = useRelativeTimeClock()
 
   const isRefreshOrImportActive = computed(() => (
@@ -148,6 +147,23 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
     return timestamp
   }
 
+  return {
+    isRefreshOrImportActive,
+    cacheForAllActiveProfileChannelsPresent,
+    lastRefreshTimestamp,
+    ...useNextAutoRefreshLabels(getNextAutoRefresh, now)
+  }
+}
+
+/**
+ * The header labels of a feed's next automatic refresh: its date and time, and
+ * how soon it is for the tooltip.
+ * @param {() => number | null} getNextAutoRefresh null while the feed doesn't refresh automatically
+ * @param {Readonly<import('vue').Ref<number>>} now
+ */
+function useNextAutoRefreshLabels(getNextAutoRefresh, now) {
+  const { locale } = useI18n()
+
   const nextAutoRefreshTimestamp = computed(() => {
     const timestamp = getNextAutoRefresh()
     if (timestamp === null) return ''
@@ -164,11 +180,27 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
     return getCachedRelativeTimeFormat(locale.value, 'auto').format(relativeTime.value, relativeTime.unit)
   })
 
+  return { nextAutoRefreshTimestamp, nextAutoRefreshTooltip }
+}
+
+/**
+ * The refresh status that the RSS and platform feed tabs show in their header:
+ * when any window last refreshed the feed, and when it refreshes automatically
+ * next.
+ * @param {object} options
+ * @param {Readonly<import('vue').Ref<number | null>>} options.lastRefresh
+ * @param {Readonly<import('vue').Ref<number | null>>} options.nextAutoRefresh
+ * @param {() => number} options.getAutoRefreshInterval 0 while the feed doesn't refresh automatically
+ */
+export function useFeedRefreshStatus({ lastRefresh, nextAutoRefresh, getAutoRefreshInterval }) {
+  const now = useRelativeTimeClock()
+
+  const lastRefreshTimestamp = computed(() => lastRefresh.value === null
+    ? ''
+    : getRelativeTimeFromDate(lastRefresh.value, true, true, now.value))
+
   return {
-    isRefreshOrImportActive,
-    cacheForAllActiveProfileChannelsPresent,
     lastRefreshTimestamp,
-    nextAutoRefreshTimestamp,
-    nextAutoRefreshTooltip
+    ...useNextAutoRefreshLabels(() => getAutoRefreshInterval() > 0 ? nextAutoRefresh.value : null, now)
   }
 }
