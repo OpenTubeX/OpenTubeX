@@ -91,9 +91,10 @@ export function createSavedSettingEditor() {
     // failed edit shows when it can't read the saved value. Each edit's own
     // predecessor can be another edit's value that never got saved.
     const group = pending.get(settingId) ?? { count: 0, confirmed: read() }
+    // Counted once the edit applies, so one that throws leaves no edit pending
+    commit(edit(read()))
     pending.set(settingId, group)
     group.count++
-    commit(edit(read()))
     // Commits inside the lock, before another window can save a newer value.
     const isLast = () => group.count === 1
     return lock(async () => {
