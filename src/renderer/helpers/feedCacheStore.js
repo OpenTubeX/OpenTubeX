@@ -187,7 +187,9 @@ function readLocalStorageCache(keys, toDocuments) {
     const values = keys.map(key => localStorage.getItem(key))
     if (values.every(value => value === null)) return null
     return toDocuments(...values.map(value => value === null ? undefined : JSON.parse(value)))
-  } catch {
+  } catch (error) {
+    // An unreadable cache is removed, as the next start would fail on it again
+    console.error('Failed to read the feed cache of an earlier version', error)
     return new Map()
   }
 }

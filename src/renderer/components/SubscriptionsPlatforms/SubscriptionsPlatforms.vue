@@ -175,7 +175,7 @@ const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 
-const { lastRefreshTimestamp, nextAutoRefreshTimestamp, nextAutoRefreshTooltip } = useFeedRefreshStatus({
+const { lastRefreshTimestamp, nextAutoRefreshTimestamp } = useFeedRefreshStatus({
   lastRefresh: platformFeedLastRefresh,
   nextAutoRefresh: platformFeedNextAutoRefresh,
   getAutoRefreshInterval: getPlatformFeedAutoRefreshInterval
@@ -196,7 +196,6 @@ defineExpose({
   isLoading,
   lastRefreshTimestamp,
   nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip,
   refreshTitle: computed(() => t('Subscriptions.Platforms.Tab')),
   hasNewContent,
   hasNewContentByCategory,

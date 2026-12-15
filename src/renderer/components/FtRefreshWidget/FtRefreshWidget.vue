@@ -81,7 +81,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 
 import store from '../../store/index'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../helpers/utils'
+import { addKeyboardShortcutToActionTitle, getCachedRelativeTimeFormat } from '../../helpers/utils'
 import { isAppHidden } from '../../helpers/appVisibility'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 
@@ -95,10 +95,6 @@ const props = defineProps({
     default: ''
   },
   nextAutoRefreshTimestamp: {
-    type: String,
-    default: ''
-  },
-  nextAutoRefreshTooltip: {
     type: String,
     default: ''
   },
@@ -124,7 +120,7 @@ const props = defineProps({
   }
 })
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const refreshShortcut = computed(() => getConfiguredKeyboardShortcuts(
   store.getters.getKeyboardShortcuts
 ).APP.SITUATIONAL.REFRESH)
@@ -157,6 +153,34 @@ watch(
     }
   }
 )
+
+/**
+ * @param {number} remainingMs
+ */
+function getRelativeTimeValue(remainingMs) {
+  const direction = remainingMs < 0 ? -1 : 1
+  const absRemainingSeconds = Math.max(Math.round(Math.abs(remainingMs) / 1000), 0)
+
+  if (absRemainingSeconds < 60) {
+    return { value: direction * absRemainingSeconds, unit: 'second' }
+  }
+
+  const absRemainingMinutes = Math.round(absRemainingSeconds / 60)
+  if (absRemainingMinutes < 60) {
+    return { value: direction * absRemainingMinutes, unit: 'minute' }
+  }
+
+  return { value: direction * Math.round(absRemainingMinutes / 60), unit: 'hour' }
+}
+
+// Follows the countdown's clock, which ticks every second, so the seconds of
+// the last minute stay current. It only changes the widget, not the header.
+const nextAutoRefreshTooltip = computed(() => {
+  if (props.nextAutoRefreshAt <= 0 || props.autoRefreshInterval <= 0) return ''
+
+  const relativeTime = getRelativeTimeValue(props.nextAutoRefreshAt - now.value)
+  return getCachedRelativeTimeFormat(locale.value, 'auto').format(relativeTime.value, relativeTime.unit)
+})
 
 const countdownStyle = computed(() => {
   const progress = Math.min(remaining.value / props.autoRefreshInterval, 1)

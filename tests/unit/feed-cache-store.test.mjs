@@ -191,3 +191,27 @@ test('the cache that earlier versions kept in the local storage stays there unti
   assert.deepEqual((await start()).state.get('a'), { items: [{ id: 'a' }] })
   assert.deepEqual(migrations, [[[{ id: 'a' }], undefined], [[{ id: 'a' }], undefined]])
 })
+
+test('an unreadable cache of earlier versions is reported and removed', async () => {
+  const storage = new Map([['brokenItems', '{']])
+  globalThis.localStorage = { getItem: key => storage.get(key) ?? null, removeItem: key => storage.delete(key) }
+  const errors = []
+  const originalError = console.error
+  console.error = (...args) => errors.push(args)
+  try {
+    const window = createWindow('broken:', [])
+    await loadMigratedFeedCache(window.mirror, {
+      localStorageKeys: ['brokenItems'],
+      toDocuments: () => assert.fail('nothing to parse'),
+      apply: documents => assert.equal(documents.size, 0),
+      save: window.save
+    })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(storage.size, 0)
+    assert.equal(errors.length, 1)
+    assert.ok(errors[0][1] instanceof SyntaxError)
+  } finally {
+    console.error = originalError
+    delete globalThis.localStorage
+  }
+})

@@ -541,7 +541,6 @@ defineExpose({
   isLoading,
   lastRefreshTimestamp: '',
   nextAutoRefreshTimestamp: '',
-  nextAutoRefreshTooltip: '',
   refreshTitle: computed(() => t('Subscriptions.New Content')),
   hasNewContent,
   hasNewContentByCategory

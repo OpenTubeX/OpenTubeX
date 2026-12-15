@@ -218,7 +218,6 @@
                     :disable-refresh="refreshDisabled"
                     :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
                     :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
-                    :next-auto-refresh-tooltip="currentTabPanel.nextAutoRefreshTooltip"
                     :next-auto-refresh-at="currentAutoRefresh.timestamp"
                     :auto-refresh-interval="currentAutoRefresh.interval"
                     :title="currentTabPanel.refreshTitle"

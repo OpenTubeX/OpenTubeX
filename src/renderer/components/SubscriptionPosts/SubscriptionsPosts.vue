@@ -97,8 +97,7 @@ const cacheEntriesForAllActiveProfileChannels = computed(() => {
 const {
   cacheForAllActiveProfileChannelsPresent: postCacheForAllActiveProfileChannelsPresent,
   lastRefreshTimestamp,
-  nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip
+  nextAutoRefreshTimestamp
 } = useSubscriptionFeedStatus({
   feed: 'posts',
   activeSubscriptionList,
@@ -254,7 +253,6 @@ defineExpose({
   isLoading,
   lastRefreshTimestamp,
   nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip,
   refreshTitle,
   hasNewContent
 })

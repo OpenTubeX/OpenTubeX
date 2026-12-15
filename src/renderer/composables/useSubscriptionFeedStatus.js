@@ -5,7 +5,7 @@ import store from '../store/index'
 
 import { useRelativeTimeClock } from './useRelativeTimeClock'
 import { formatShortDateTime } from '../helpers/dateFormat'
-import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../helpers/utils'
+import { getRelativeTimeFromDate } from '../helpers/utils'
 
 /** @typedef {'videos' | 'shorts' | 'live' | 'posts'} SubscriptionFeed */
 
@@ -39,25 +39,6 @@ const FEED_STATUS_SOURCES = {
     autoRefreshInterval: 'getSubscriptionPostsAutoRefreshInterval',
     entries: 'posts'
   }
-}
-
-/**
- * @param {number} remainingMs
- */
-function getRelativeTimeValue(remainingMs) {
-  const direction = remainingMs < 0 ? -1 : 1
-  const absRemainingSeconds = Math.max(Math.round(Math.abs(remainingMs) / 1000), 0)
-
-  if (absRemainingSeconds < 60) {
-    return { value: direction * absRemainingSeconds, unit: 'second' }
-  }
-
-  const absRemainingMinutes = Math.round(absRemainingSeconds / 60)
-  if (absRemainingMinutes < 60) {
-    return { value: direction * absRemainingMinutes, unit: 'minute' }
-  }
-
-  return { value: direction * Math.round(absRemainingMinutes / 60), unit: 'hour' }
 }
 
 /**
@@ -151,36 +132,25 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
     isRefreshOrImportActive,
     cacheForAllActiveProfileChannelsPresent,
     lastRefreshTimestamp,
-    ...useNextAutoRefreshLabels(getNextAutoRefresh, now)
+    nextAutoRefreshTimestamp: useNextAutoRefreshTimestamp(getNextAutoRefresh)
   }
 }
 
 /**
- * The header labels of a feed's next automatic refresh: its date and time, and
- * how soon it is for the tooltip.
+ * The date and time of a feed's next automatic refresh for its header. The
+ * header's refresh widget counts down to it itself, as only it needs a clock
+ * that ticks every second.
  * @param {() => number | null} getNextAutoRefresh null while the feed doesn't refresh automatically
- * @param {Readonly<import('vue').Ref<number>>} now
  */
-function useNextAutoRefreshLabels(getNextAutoRefresh, now) {
+function useNextAutoRefreshTimestamp(getNextAutoRefresh) {
   const { locale } = useI18n()
 
-  const nextAutoRefreshTimestamp = computed(() => {
+  return computed(() => {
     const timestamp = getNextAutoRefresh()
     if (timestamp === null) return ''
 
     return formatShortDateTime(timestamp, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat)
   })
-
-  const nextAutoRefreshTooltip = computed(() => {
-    const timestamp = getNextAutoRefresh()
-    if (timestamp === null) return ''
-
-    const relativeTime = getRelativeTimeValue(timestamp - now.value)
-
-    return getCachedRelativeTimeFormat(locale.value, 'auto').format(relativeTime.value, relativeTime.unit)
-  })
-
-  return { nextAutoRefreshTimestamp, nextAutoRefreshTooltip }
 }
 
 /**
@@ -201,6 +171,6 @@ export function useFeedRefreshStatus({ lastRefresh, nextAutoRefresh, getAutoRefr
 
   return {
     lastRefreshTimestamp,
-    ...useNextAutoRefreshLabels(() => getAutoRefreshInterval() > 0 ? nextAutoRefresh.value : null, now)
+    nextAutoRefreshTimestamp: useNextAutoRefreshTimestamp(() => getAutoRefreshInterval() > 0 ? nextAutoRefresh.value : null)
   }
 }
