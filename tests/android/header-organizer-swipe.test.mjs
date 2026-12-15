@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { expect as baseExpect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, inputClockNow, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -21,20 +21,15 @@ test('Android organizer pull follows the finger, settles into its card and prese
   const keepAlive = setTimeout(() => {}, 240_000)
   let saved
   let failure
-  const touch = (type, point) => session.send('Input.dispatchTouchEvent', {
-    type, touchPoints: point ? [point] : [],
+  const touch = (type, point, timestamp) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: point ? [point] : [], ...timestamp === undefined ? {} : { timestamp },
   })
   const pointFor = async selector => {
     const box = await page.locator(selector).boundingBox()
     assert.ok(box, `${selector} must be visible`)
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   }
-  const tap = async selector => {
-    await touch('touchStart', await pointFor(selector))
-    // Give Chromium a real tap duration rather than back-to-back CDP events.
-    await page.waitForTimeout(60)
-    await touch('touchEnd')
-  }
+  const tap = async selector => tapOnInputClock(session, await pointFor(selector))
   const swipe = async (selector, distance, slow = false) => {
     const point = await pointFor(selector)
     await touch('touchStart', point)
@@ -363,39 +358,18 @@ test('Android organizer pull follows the finger, settles into its card and prese
     await tap('.navSearchButton')
     await expect(page.locator('.topNav .ft-input')).toBeFocused()
     await page.locator('.topNav .ft-input').fill('keep this draft')
-    // A failure shows which touch, pointer, click and focus events the drag
-    // and the close tap below reached.
-    await page.evaluate(() => {
-      const events = []
-      const recording = new AbortController()
-      window.__closeSearchTrace = { events, stop: () => recording.abort() }
-      for (const type of ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu', 'focusin', 'focusout']) {
-        document.addEventListener(type, event => events.push({
-          type,
-          at: Math.round(performance.now()),
-          target: event.target.closest?.('button')?.className ?? event.target.nodeName,
-        }), { capture: true, passive: true, signal: recording.signal })
-      }
-    })
+    // The finger rests before it lifts, on the input clock. Released at
+    // speed, the drag starts a fling, and Chromium sends no click for the
+    // tap that stops it, which a busy device keeps going until the close tap.
     const inputPoint = await pointFor('.topNav .ft-input')
-    await touch('touchStart', inputPoint)
-    await touch('touchMove', { ...inputPoint, y: inputPoint.y + 180 })
-    await touch('touchEnd')
+    const dragStart = await inputClockNow(session)
+    await touch('touchStart', inputPoint, dragStart)
+    await touch('touchMove', { ...inputPoint, y: inputPoint.y + 180 }, dragStart + 0.1)
+    await touch('touchEnd', undefined, dragStart + 0.3)
     await expect(dialog).toHaveCount(0)
     await expect(page.locator('.topNav .ft-input')).toHaveValue('keep this draft')
     await tap('.closeMobileSearch')
-    try {
-      await expect(page.locator('.topNav .ft-input')).toBeHidden()
-    } catch (error) {
-      await rethrowWithAndroidState(error, page, 'header-organizer-close-search', () => ({
-        now: Math.round(performance.now()),
-        events: window.__closeSearchTrace?.events ?? null,
-        active: document.activeElement?.className ?? null,
-        close: document.querySelector('.closeMobileSearch')?.getBoundingClientRect().toJSON() ?? null,
-        viewport: { width: innerWidth, height: innerHeight, visualHeight: visualViewport?.height, scrollY },
-        topNav: document.querySelector('.topNav')?.className ?? null,
-      }))
-    }
+    await expect(page.locator('.topNav .ft-input')).toBeHidden()
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
@@ -413,7 +387,6 @@ test('Android organizer pull follows the finger, settles into its card and prese
     try {
       try {
         await touch('touchCancel').catch(() => {})
-        await page.evaluate(() => window.__closeSearchTrace?.stop()).catch(() => {})
         // A closing organizer detaches its button, which must not hide the failure.
         const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })
         if (await close.isVisible()) await close.click({ timeout: 5000 }).catch(() => {})

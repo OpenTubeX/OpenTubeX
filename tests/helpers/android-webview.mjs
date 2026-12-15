@@ -131,8 +131,18 @@ function inputClockOffset(session) {
  * @param {import('@playwright/test').CDPSession} session
  * @param {{ x: number, y: number }} point
  */
+/**
+ * The current time on the input clock in seconds, the unit of CDP touch
+ * timestamps. Touches stamped with it keep their intended durations and
+ * speeds however late a busy device handles them.
+ * @param {import('@playwright/test').CDPSession} session
+ */
+export async function inputClockNow(session) {
+  return (Date.now() + await inputClockOffset(session)) / 1000
+}
+
 export async function tapOnInputClock(session, point) {
-  const timestamp = (Date.now() + await inputClockOffset(session)) / 1000
+  const timestamp = await inputClockNow(session)
   const press = session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point], timestamp })
   await new Promise(resolve => setTimeout(resolve, 60))
   await Promise.all([press, session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: timestamp + 0.06 })])
