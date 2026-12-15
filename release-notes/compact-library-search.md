@@ -1,6 +1,5 @@
 ---
 category: improvement
-platforms: [desktop, android, ios, web]
 ---
 
 History, Playlists and Channels now leave more room for what they list. Select the magnifying glass beside the page title to start filtering, or press Ctrl+F (Command+F on Mac).

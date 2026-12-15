@@ -4,7 +4,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { formatPlatformLabel, RELEASE_NOTE_PLATFORMS } from '../../src/renderer/helpers/releaseNotePlatforms.js'
+import { DEFAULT_RELEASE_NOTE_PLATFORMS, formatPlatformLabel, RELEASE_NOTE_PLATFORMS } from '../../src/renderer/helpers/releaseNotePlatforms.js'
 
 export const RELEASE_NOTES_DIRECTORY = 'release-notes'
 const RELEASE_NOTE_CATEGORIES = new Map([
@@ -394,7 +394,9 @@ function parsePlatforms(value) {
     for (const item of expanded) { platforms.add(item) }
   }
 
-  if (platforms.size === RELEASE_NOTE_PLATFORMS.size) { throw new Error('Leave out platforms when the change affects every platform.') }
+  if (platforms.size === DEFAULT_RELEASE_NOTE_PLATFORMS.length && DEFAULT_RELEASE_NOTE_PLATFORMS.every((platform) => platforms.has(platform))) {
+    throw new Error('Leave out platforms when the change affects every platform but Apple TV.')
+  }
 
   return [...RELEASE_NOTE_PLATFORMS.keys()].filter((platform) => platforms.has(platform))
 }
@@ -713,7 +715,8 @@ export async function renderReleaseNotes(notes, {
   const sortedNotes = [...notes].sort((left, right) => (left.createdAt ?? 0) - (right.createdAt ?? 0))
 
   for (const note of sortedNotes) {
-    const label = note.platforms.length > 0 ? `**${formatPlatformLabel(note.platforms)}:** ` : ''
+    const platformLabel = formatPlatformLabel(note.platforms)
+    const label = platformLabel ? `**${platformLabel}:** ` : ''
     const references = (note.references ?? []).map((number) => `#${number}`).join(', ')
     let releaseNote = `- ${label}${note.note}${references ? ` (${references})` : ''}`
 
