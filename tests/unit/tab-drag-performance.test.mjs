@@ -81,6 +81,8 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     setTabSelection() {},
     cancelScrollAnimation() {},
     stripTransition: { finishAll() {} },
+    // The harness's tabs lay out where they are drawn.
+    getLayoutRect: element => element.getBoundingClientRect(),
     performance: { now: () => now },
     getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
     isElectron: false,

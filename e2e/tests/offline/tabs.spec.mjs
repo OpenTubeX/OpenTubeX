@@ -1453,6 +1453,53 @@ test.describe('tab bar', () => {
     })
   })
 
+  test('spaces the tabs evenly when a drag interrupts settling of a reorder', async ({ page }) => {
+    await page.keyboard.press('F1')
+    await expect(page.locator('.app')).toHaveClass(/tabBar-left/)
+    for (let index = 0; index < 4; index++) {
+      await page.locator(sel.newTabButton).click()
+    }
+    await expect(page.locator(sel.tabs)).toHaveCount(5)
+    await expectTabStripSettled(page)
+
+    const { ids, start, pitch } = await page.evaluate(async () => {
+      const tabs = Array.from(document.querySelectorAll('.tabBar .tab'))
+      const rects = tabs.map(tab => tab.getBoundingClientRect())
+      const x = rects[0].left + rects[0].width / 2
+      const centerOf = index => rects[index].top + rects[index].height / 2
+
+      function pointerEvent(type, target, y, buttons = 0) {
+        target.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, buttons, clientX: x, clientY: y }))
+      }
+
+      // Move the second tab to the end, so the first two tabs in the DOM are
+      // no longer neighbors while the drop settles.
+      pointerEvent('pointerdown', tabs[1], centerOf(1), 1)
+      pointerEvent('pointermove', window, centerOf(1) + 10, 1)
+      pointerEvent('pointermove', window, centerOf(4) + 5, 1)
+      await new Promise(resolve => setTimeout(resolve, 250))
+      pointerEvent('pointerup', window, centerOf(4) + 5)
+
+      pointerEvent('pointerdown', tabs[0], centerOf(0), 1)
+      pointerEvent('pointermove', window, centerOf(0) + 10, 1)
+      pointerEvent('pointermove', window, centerOf(4) + 5, 1)
+      return {
+        ids: [2, 3, 4, 1].map(index => tabs[index].dataset.tabId),
+        start: rects[0].top,
+        pitch: rects[1].top - rects[0].top
+      }
+    })
+
+    // The neighbors of the dragged first tab close up in the dropped order.
+    await expect.poll(() => page.evaluate(({ ids, start }) => ids.map(id => {
+      const tab = document.querySelector(`.tabBar .tab[data-tab-id="${id}"]`)
+      return Math.round(tab.getBoundingClientRect().top - start)
+    }), { ids, start })).toEqual(ids.map((_, index) => Math.round(index * pitch)))
+
+    await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 })))
+    await expectTabStripSettled(page)
+  })
+
   test('restores animations when a deferred drag ends before its resume frame', async ({ page }) => {
     await page.evaluate(() => window.ftElectron.setZoomFactor(0.95))
     await page.keyboard.press('F1')
