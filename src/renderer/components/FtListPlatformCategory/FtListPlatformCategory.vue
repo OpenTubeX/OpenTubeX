@@ -48,7 +48,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 
 import store from '../../store/index'
 import { formatViewCount } from '../../helpers/utils'
-import { getPlatformCategoryRoute } from '../../../platforms/index'
+import { getPlatformCategoryRoute } from '../../../platforms/routes'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../../../platforms/types').PlatformCategory>} */

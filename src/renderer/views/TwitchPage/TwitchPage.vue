@@ -165,8 +165,9 @@ import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
 import { getFollowedChannels } from '../../helpers/platformFeed'
 import twitch from '../../../platforms/twitch'
-import { fetchTwitchChannels, getTwitchChannelUrl } from '../../../twitchFollows'
-import { PLATFORM_ICONS } from '../../../platforms/index'
+import { fetchTwitchChannels } from '../../../twitchFollows'
+import { getTwitchChannelUrl } from '../../../twitchUrls'
+import { PLATFORM_ICONS } from '../../../platforms/routes'
 
 /**
  * Without a search, these tabs list the most watched categories, live streams

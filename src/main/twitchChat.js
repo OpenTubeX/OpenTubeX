@@ -1,11 +1,12 @@
 import { net } from 'electron'
-import { createTwitchChatReplayRequest, readTwitchReplayResponse, TWITCH_CHAT_CLIENT_ID } from '../twitchChatReplayRequest'
+import { fetchTwitchChatReplayPage } from '../twitchGql'
 import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod } from '../twitchSubOnlyVod'
 import { fetchTwitchAdFreeLivePlaylist } from '../twitchLiveAds'
 import { isTwitchAccessToken } from '../twitchAccount'
+import { TWITCH_ID_PATTERN } from '../twitchUrls'
 
 export async function handleTwitchSubOnlyVod(event, videoId) {
-  if (typeof videoId !== 'string' || !/^\d{1,20}$/.test(videoId)) return null
+  if (typeof videoId !== 'string' || !TWITCH_ID_PATTERN.test(videoId)) return null
   return fetchTwitchSubOnlyVod(videoId, (url, options) => net.fetch(url, options))
 }
 
@@ -21,16 +22,8 @@ export async function handleTwitchAdFreeLivePlaylist(event, login, allowAds, acc
 }
 
 export async function handleTwitchChatReplayPage(event, videoId, position) {
-  if (typeof videoId !== 'string' || !/^\d{1,20}$/.test(videoId)) return null
+  if (typeof videoId !== 'string' || !TWITCH_ID_PATTERN.test(videoId)) return null
   const isCursor = typeof position === 'string' && position.length < 2048
   if (!isCursor && !(Number.isInteger(position) && position >= 0 && position <= 864000)) return null
-
-  const response = await net.fetch('https://gql.twitch.tv/gql', {
-    method: 'POST',
-    headers: { 'Client-ID': TWITCH_CHAT_CLIENT_ID, 'Content-Type': 'application/json' },
-    body: JSON.stringify(createTwitchChatReplayRequest(videoId, position)),
-    signal: AbortSignal.timeout(30_000)
-  })
-  if (!response.ok) throw new Error(`Twitch chat replay returned HTTP ${response.status}`)
-  return readTwitchReplayResponse(response)
+  return fetchTwitchChatReplayPage((url, options) => net.fetch(url, options), videoId, position)
 }

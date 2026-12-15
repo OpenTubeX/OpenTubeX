@@ -1,5 +1,7 @@
 // @ts-check
 import { parseChannel } from './twitchFollows.js'
+import { twitchGql, TwitchUnauthorizedError } from './twitchGql.js'
+import { TWITCH_ID_PATTERN, TWITCH_STREAM_ID_PATTERN } from './twitchUrls.js'
 import { withRequestTimeout } from './sharedUtils.js'
 
 /**
@@ -13,7 +15,6 @@ const SCOPES = 'chat:read chat:edit user:read:follows user:edit:follows'
 
 const ID_URL = 'https://id.twitch.tv/oauth2'
 const HELIX_URL = 'https://api.twitch.tv/helix'
-const GQL_URL = 'https://gql.twitch.tv/gql'
 /** Where Twitch's website reports what its viewers watch */
 const SPADE_URL = 'https://spade.twitch.tv/track'
 const TWITCH_ACTIVATION_URL = 'https://www.twitch.tv/activate'
@@ -55,14 +56,6 @@ const MAX_FOLLOW_PAGES = 200
  * `modifier` is Twitch's, such as `MOD_BW` for black and white.
  */
 
-/** The sign-in ended, for example because the user disconnected the app on Twitch. */
-export class TwitchUnauthorizedError extends Error {
-  constructor() {
-    super('The Twitch sign-in is no longer valid')
-    this.name = 'TwitchUnauthorizedError'
-  }
-}
-
 /** The user denied the sign-in, or let its code expire. */
 export class TwitchSignInError extends Error {
   /** @param {'denied' | 'expired'} reason */
@@ -88,7 +81,7 @@ export function isTwitchAccessToken(token) {
  * @returns {id is string}
  */
 function isNumericId(id) {
-  return typeof id === 'string' && /^\d{1,20}$/.test(id)
+  return typeof id === 'string' && TWITCH_ID_PATTERN.test(id)
 }
 
 /**
@@ -261,22 +254,8 @@ export async function fetchTwitchFollowedChannels(fetcher, accessToken, userId, 
  * @returns {Promise<any>} the response, which can hold errors besides data
  * @throws {TwitchUnauthorizedError} once the sign-in ended
  */
-export async function postGql(fetcher, accessToken, query, variables, signal) {
-  const response = await fetcher(GQL_URL, {
-    method: 'POST',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    headers: {
-      'Client-ID': TWITCH_TV_CLIENT_ID,
-      ...(accessToken === null ? {} : { Authorization: `OAuth ${accessToken}` }),
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ query, variables }),
-    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
-  })
-  if (response.status === 401) throw new TwitchUnauthorizedError()
-  if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
-  return await response.json()
+export function postGql(fetcher, accessToken, query, variables, signal) {
+  return twitchGql({ fetcher, clientId: TWITCH_TV_CLIENT_ID, token: accessToken, query, variables, signal, timeoutMs: REQUEST_TIMEOUT_MS })
 }
 
 /**
@@ -320,7 +299,7 @@ export async function fetchTwitchWatchedBroadcast(fetcher, accessToken, login, s
   const user = body?.data?.user
   const channel = parseChannel(user)
   const broadcastId = user?.stream?.id
-  if (!channel || typeof broadcastId !== 'string' || !/^[\w-]{1,40}$/.test(broadcastId)) return null
+  if (!channel || typeof broadcastId !== 'string' || !TWITCH_STREAM_ID_PATTERN.test(broadcastId)) return null
   const game = user.stream.game
   const claimId = user.channel?.self?.communityPoints?.availableClaim?.id
   return {

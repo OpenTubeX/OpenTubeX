@@ -1,6 +1,7 @@
 // @ts-check
 import { getCommentNotificationTarget } from './commentReplyTracking.js'
-import { getTwitchLiveNotificationTarget, parseTwitchChannelLogin, parseTwitchNotificationId } from './twitchFollows.js'
+import { getTwitchLiveNotificationTarget, parseTwitchNotificationId } from './twitchFollows.js'
+import { parseTwitchChannelLogin } from './twitchUrls.js'
 
 /** Older entries are dropped once the history holds this many. */
 export const NOTIFICATION_HISTORY_LIMIT = 100

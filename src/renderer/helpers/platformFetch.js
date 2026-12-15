@@ -1,14 +1,14 @@
 import { PlatformBrowserCheckError } from '../../platforms/browserCheck'
-import { appFetch } from './rssHub'
+import { findPlatformMetadata } from '../../platforms/routes'
+import { appFetch } from './appFetch'
 
 /**
- * Loads a Rumble page outside the renderer: Rumble's Cloudflare front sets a
- * cookie that the app's pages can't keep, as a third-party cookie there, and
- * that the stateless native HTTP client of the mobile apps doesn't keep either.
+ * Loads a page of a platform with `sessionFetch` outside the renderer, in the
+ * session of the main process or the mobile helpers, which only load Rumble's.
  * @param {string} url
  * @param {RequestInit} [init]
  */
-async function fetchRumblePage(url, init) {
+async function fetchSessionPage(url, init) {
   const signal = init?.signal
   const load = process.env.IS_ELECTRON
     ? window.ftElectron.fetchRumblePage
@@ -38,7 +38,7 @@ async function fetchRumblePage(url, init) {
  */
 export function canPassBrowserCheck(error) {
   return !!process.env.IS_NATIVE &&
-    error instanceof PlatformBrowserCheckError && error.platform === 'rumble'
+    error instanceof PlatformBrowserCheckError && findPlatformMetadata(error.platform)?.browserCheck === true
 }
 
 /**
@@ -83,7 +83,7 @@ export function passBrowserCheck(error) {
  * @returns {import('../../platforms/types').PlatformFetch}
  */
 export function getPlatformFetch(platform) {
-  return platform === 'rumble' && process.env.IS_NATIVE
-    ? fetchRumblePage
+  return process.env.IS_NATIVE && findPlatformMetadata(platform)?.sessionFetch
+    ? fetchSessionPage
     : appFetch
 }

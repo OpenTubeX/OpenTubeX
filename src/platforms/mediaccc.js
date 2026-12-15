@@ -1,6 +1,7 @@
 // @ts-check
 import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
+import { getPlatformMetadata } from './routes.js'
 
 /**
  * media.ccc.de, the recordings of the Chaos Computer Club and other events.
@@ -201,11 +202,8 @@ async function searchConferences(fetch, query, signal) {
 
 /** @type {Platform} */
 const mediaccc = {
-  id: PLATFORM,
-  name: 'media.ccc.de',
-  channelTabs: ['videos'],
+  ...getPlatformMetadata(PLATFORM),
   searchTypes: ['videos', 'channels'],
-  liveStreams: false,
   parseChannelUrl,
 
   async getChannel(fetch, id, signal) {

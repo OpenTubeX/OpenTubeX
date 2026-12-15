@@ -16,9 +16,10 @@
  * @typedef {import('./types.js').PlatformSearchType} PlatformSearchType
  */
 
-import { PlatformBrowserCheckError } from './browserCheck.js'
+import { isBrowserCheckResponse, PlatformBrowserCheckError } from './browserCheck.js'
 import { count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
+import { getPlatformMetadata } from './routes.js'
 
 const PLATFORM = 'rumble'
 const ORIGIN = 'https://rumble.com'
@@ -227,7 +228,7 @@ async function request(fetcher, url, signal) {
     credentials: 'include',
     headers: { Accept: 'text/html' }
   }, signal)
-  if (response.headers.get('cf-mitigated') === 'challenge') throw new PlatformBrowserCheckError(PLATFORM, url)
+  if (await isBrowserCheckResponse(response)) throw new PlatformBrowserCheckError(PLATFORM, url)
   return readPlatformResponse(response, 'Rumble', { as: 'text' })
 }
 
@@ -539,12 +540,8 @@ async function search(fetcher, query, type, continuation, signal) {
 
 /** @type {Platform} */
 const rumble = {
-  id: PLATFORM,
-  name: 'Rumble',
-  channelTabs: ['videos'],
+  ...getPlatformMetadata(PLATFORM),
   searchTypes: ['videos', 'channels'],
-  liveStreams: true,
-  heavyChannels: true,
   parseChannelUrl,
   // Rumble's playlists aren't supported
   getChannel,

@@ -11,9 +11,9 @@ import {
   sendTwitchMinuteWatched,
   setTwitchFollow,
   TwitchRewardError,
-  TwitchSignInError,
-  TwitchUnauthorizedError
+  TwitchSignInError
 } from '../../src/twitchAccount.js'
+import { TwitchUnauthorizedError } from '../../src/twitchGql.js'
 
 const TOKEN = 'abcdefghijklmnopqrstuvwxyz0123'
 

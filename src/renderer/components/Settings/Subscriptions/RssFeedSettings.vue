@@ -282,11 +282,11 @@ import {
   normalizeHttpUrl,
   refreshRssFeeds,
   retryRssFeed,
-  RssFeedBrowserCheckError,
   rssFeedCacheLoaded,
   rssFeedErrors,
   updateMissingRssFeedAvatars
 } from '../../../helpers/rssFeeds'
+import { PlatformBrowserCheckError } from '../../../../platforms/browserCheck'
 import {
   getIconForSortPreference,
   getTodayDateStrLocalTimezone,
@@ -750,7 +750,7 @@ async function addFeed(text) {
  * @param {unknown} error
  */
 function showFeedError(error) {
-  const message = error instanceof RssFeedBrowserCheckError
+  const message = error instanceof PlatformBrowserCheckError
     ? t('Subscriptions.RSS Feeds.Feed Requires Browser Check')
     : t('Subscriptions.RSS Feeds.Feed Could Not Be Loaded')
   showToast({ message, icon: ['fas', 'circle-exclamation'] })

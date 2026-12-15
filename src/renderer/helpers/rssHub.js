@@ -1,4 +1,5 @@
 // @ts-check
+import { appFetchAllowingHttp } from './appFetch.js'
 
 /**
  * The RSSHub documentation keeps its public instance list in this component.
@@ -31,24 +32,10 @@ const FETCH_TIMEOUT_MS = 30_000
  */
 
 /**
- * Requests go through the native HTTP client on mobile, as self-hosted
- * servers don't send CORS headers or always use HTTPS.
- * @param {string} url
- * @param {RequestInit} options
- */
-export async function appFetch(url, options) {
-  if (process.env.IS_CAPACITOR) {
-    const { capacitorHttpFetch } = await import('./api/capacitor-http')
-    return await capacitorHttpFetch(url, { ...options, allowHttp: true })
-  }
-  return await fetch(url, options)
-}
-
-/**
  * @param {string} url
  */
 async function fetchText(url) {
-  const response = await appFetch(url, {
+  const response = await appFetchAllowingHttp(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)

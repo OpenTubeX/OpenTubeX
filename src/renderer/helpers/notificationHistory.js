@@ -1,5 +1,5 @@
 import { getUploadTarget, isNotificationAboutRoute } from '../../notificationHistory'
-import { parseTwitchChannelLogin } from '../../twitchFollows'
+import { parseTwitchChannelLogin } from '../../twitchUrls'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'

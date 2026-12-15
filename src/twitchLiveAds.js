@@ -1,5 +1,9 @@
-import { queryTwitch } from './twitchSubOnlyVod.js'
+import { twitchGql } from './twitchGql.js'
+import { isTwitchLogin } from './twitchUrls.js'
 import { withRequestTimeout } from './sharedUtils.js'
+
+const TOKEN_TIMEOUT_MS = 10_000
+const PLAYLIST_TIMEOUT_MS = 5000
 
 // Twitch inserts its ads into the playlists of its website's player, which
 // yt-dlp requests. The playlists of these players usually have none.
@@ -57,12 +61,15 @@ export function stripTrailingTwitchAds(playlist) {
  * @returns {Promise<{ playlist: string, hasAds: boolean } | null>} the master playlist
  */
 async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal) {
-  const token = (await queryTwitch(
-    `query { streamPlaybackAccessToken(channelName: "${login}", params: { platform: "web", playerBackend: "mediaplayer", playerType: "${playerType}" }) { value signature } }`,
+  // A sign-in that ended still plays what everyone may watch
+  const token = (await twitchGql({
     fetcher,
-    accessToken,
-    signal
-  ))?.streamPlaybackAccessToken
+    query: `query { streamPlaybackAccessToken(channelName: "${login}", params: { platform: "web", playerBackend: "mediaplayer", playerType: "${playerType}" }) { value signature } }`,
+    token: accessToken,
+    signal,
+    timeoutMs: TOKEN_TIMEOUT_MS,
+    retryAnonymousOn401: true
+  }))?.data?.streamPlaybackAccessToken
   if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
 
   // The parameters yt-dlp requests, so the qualities stay the same
@@ -79,7 +86,7 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
     sig: token.signature,
     token: token.value
   }).toString()
-  const master = await fetcher(url.href, { signal: withRequestTimeout(signal, 5000) })
+  const master = await fetcher(url.href, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
   if (!master.ok) return null
   const playlist = await master.text()
   if (!playlist.startsWith('#EXTM3U')) return null
@@ -87,7 +94,7 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
   // Ads apply to the whole session, so one of its playlists shows whether it has any
   const variant = playlist.split('\n').map(line => line.trim()).find(line => line !== '' && !line.startsWith('#'))
   if (!variant || new URL(variant).protocol !== 'https:') return null
-  const media = await fetcher(variant, { signal: withRequestTimeout(signal, 5000) })
+  const media = await fetcher(variant, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
   if (!media.ok) return null
   const mediaPlaylist = await media.text()
   return mediaPlaylist.startsWith('#EXTM3U') ? { playlist, hasAds: hasTwitchAd(mediaPlaylist) } : null
@@ -104,7 +111,7 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
  * @returns {Promise<string | null>} null when no playlist qualifies, or the channel is offline
  */
 export async function fetchTwitchAdFreeLivePlaylist(login, fetcher, allowAds = false, accessToken = null, signal) {
-  if (typeof login !== 'string' || !/^[a-zA-Z0-9_]{1,25}$/.test(login)) return null
+  if (!isTwitchLogin(login)) return null
   const requests = AD_FREE_PLAYER_TYPES.map(playerType =>
     fetchLivePlaylist(login, playerType, fetcher, accessToken, signal).catch(() => null)
   )

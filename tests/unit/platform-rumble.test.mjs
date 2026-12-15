@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PlatformBrowserCheckError } from '../../src/platforms/browserCheck.js'
+import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../src/platforms/browserCheck.js'
 import rumble from '../../src/platforms/rumble.js'
 
 const CDN = 'https://cdn.rumble.cloud'
@@ -332,4 +332,14 @@ test('reports when Cloudflare wants a browser to pass its check', async () => {
     assert.equal(error.url, url)
     return true
   })
+})
+
+test('finds challenge pages without their header by the start of the page, and reads no more of other errors', async () => {
+  const html = { 'Content-Type': 'text/html' }
+  const challenge = `<!DOCTYPE html><html><head><title>Just a moment...</title><script>window._cf_chl_opt = {}</script></head><body>${'x'.repeat(200_000)}</body></html>`
+  assert.equal(await isBrowserCheckResponse(new Response(challenge, { status: 403, headers: html })), true)
+  let chunks = 0
+  const endless = new ReadableStream({ pull: controller => { chunks++; controller.enqueue(new TextEncoder().encode('<p>Server error</p>'.repeat(1000))) } })
+  assert.equal(await isBrowserCheckResponse(new Response(endless, { status: 500, headers: html })), false)
+  assert.ok(chunks < 10, `read ${chunks} chunks`)
 })

@@ -2,6 +2,7 @@
 import { loadChannelWithPage } from './channelWithPage.js'
 import { count, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
 import { platformRequest } from './request.js'
+import { getPlatformMetadata } from './routes.js'
 
 /**
  * @typedef {import('./types.js').Platform} Platform
@@ -317,11 +318,8 @@ async function getChannelTab(fetch, channelId, tab, continuation, signal) {
 
 /** @type {Platform} */
 const odysee = {
-  id: 'odysee',
-  name: 'Odysee',
-  channelTabs: ['videos', 'playlists'],
+  ...getPlatformMetadata('odysee'),
   searchTypes: ['videos', 'channels'],
-  liveStreams: false,
 
   parseChannelUrl(input) {
     if (typeof input !== 'string') return null

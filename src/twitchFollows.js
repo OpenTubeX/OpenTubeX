@@ -1,26 +1,22 @@
 // @ts-check
-import { TWITCH_CHAT_CLIENT_ID } from './twitchChatReplayRequest.js'
-import { count, dateTimestamp, httpsUrl, siteUrl } from './platforms/normalize.js'
-import { platformFetch, readPlatformResponse } from './platforms/request.js'
+import { twitchGqlData } from './twitchGql.js'
+import { count, dateTimestamp, httpsUrl, sortNewestFirst } from './platforms/normalize.js'
+import {
+  getTwitchChannelUrl,
+  isTwitchLogin,
+  TWITCH_CATEGORY_PATTERN,
+  TWITCH_ID_PATTERN,
+  TWITCH_STREAM_ID_PATTERN
+} from './twitchUrls.js'
 
-const GQL_URL = 'https://gql.twitch.tv/gql'
 /** Channels per request. Twitch answers more, but its clip service starts failing. */
 const BATCH_SIZE = 20
 const VIDEOS_PER_CHANNEL = 10
 const CLIPS_PER_CHANNEL = 5
 
-const LOGIN_PATTERN = /^[a-zA-Z0-9_]{1,25}$/
-const ID_PATTERN = /^\d{1,20}$/
-const STREAM_ID_PATTERN = /^[\w-]{1,40}$/
 const CLIP_SLUG_PATTERN = /^[\w-]{1,100}$/
-const TWITCH_HOSTS = ['twitch.tv', 'www.twitch.tv', 'm.twitch.tv', 'go.twitch.tv']
-/** First path segments of Twitch pages that aren't channels */
-const RESERVED_PATHS = new Set([
-  'directory', 'downloads', 'drops', 'friends', 'inventory', 'jobs', 'login', 'messages', 'moderator',
-  'p', 'popout', 'search', 'settings', 'signup', 'subscriptions', 'turbo', 'u', 'videos', 'wallet'
-])
 
-const STREAM_FIELDS = 'stream { id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } }'
+export const STREAM_FIELDS = 'stream { id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } }'
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300)'
 /**
  * When a video is deleted, its preview strip, the parts muted for copyrighted
@@ -40,26 +36,6 @@ const CLIP_FIELDS = `clips(first: ${CLIPS_PER_CHANNEL}, criteria: { period: LAST
  */
 
 /**
- * The login of a channel from its name or the address of one of its pages.
- * @param {unknown} input
- * @returns {string | null}
- */
-export function parseTwitchChannelLogin(input) {
-  if (typeof input !== 'string') return null
-  const text = input.trim().replace(/^@/, '')
-  if (LOGIN_PATTERN.test(text)) return text.toLowerCase()
-  const login = siteUrl(text, TWITCH_HOSTS, { bareHost: true })?.pathname.split('/')[1] ?? ''
-  return LOGIN_PATTERN.test(login) && !RESERVED_PATHS.has(login.toLowerCase()) ? login.toLowerCase() : null
-}
-
-/**
- * @param {string} login
- */
-export function getTwitchChannelUrl(login) {
-  return `https://www.twitch.tv/${login}`
-}
-
-/**
  * Where the notification about a live stream leads. The stream is part of the
  * target, so that dismissing the notification about one broadcast doesn't
  * dismiss the ones about later broadcasts of the channel.
@@ -68,13 +44,9 @@ export function getTwitchChannelUrl(login) {
  * @returns {{ kind: 'live', path: string, query: { url: string, stream: string } } | null}
  */
 export function getTwitchLiveNotificationTarget(login, streamId) {
-  if (typeof login !== 'string' || !LOGIN_PATTERN.test(login) ||
-    typeof streamId !== 'string' || !STREAM_ID_PATTERN.test(streamId)) return null
+  if (!isTwitchLogin(login) || typeof streamId !== 'string' || !TWITCH_STREAM_ID_PATTERN.test(streamId)) return null
   return { kind: 'live', path: '/external-media', query: { url: getTwitchChannelUrl(login.toLowerCase()), stream: streamId } }
 }
-
-/** Twitch's category slugs, which name their pages */
-const CATEGORY_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
 
 /**
  * The game or topic of an item, and the slug of its page where Twitch sends it
@@ -85,7 +57,7 @@ function category(game) {
   if (typeof game?.displayName !== 'string' || !game.displayName) return {}
   return {
     category: game.displayName,
-    ...(typeof game.slug === 'string' && CATEGORY_SLUG_PATTERN.test(game.slug) ? { categoryId: game.slug } : {})
+    ...(typeof game.slug === 'string' && TWITCH_CATEGORY_PATTERN.test(game.slug) ? { categoryId: game.slug } : {})
   }
 }
 
@@ -99,8 +71,13 @@ function category(game) {
  *   null while the channel is offline. `startedAt` is in ms since the epoch.
  */
 export async function fetchTwitchStreamInfo(fetcher, login, signal) {
-  if (!LOGIN_PATTERN.test(login)) return null
-  const data = await requestTwitch(fetcher, 'query($login: String!) { user(login: $login) { stream { title createdAt viewersCount game { displayName slug } } } }', { login }, signal)
+  if (!isTwitchLogin(login)) return null
+  const data = await twitchGqlData({
+    fetcher,
+    query: 'query($login: String!) { user(login: $login) { stream { title createdAt viewersCount game { displayName slug } } } }',
+    variables: { login },
+    signal
+  })
   const stream = data.user?.stream
   if (!stream) return null
   const title = typeof stream.title === 'string' ? stream.title.trim() : ''
@@ -119,8 +96,7 @@ export async function fetchTwitchStreamInfo(fetcher, login, signal) {
  * @returns {TwitchChannel | null}
  */
 export function parseChannel(user) {
-  if (typeof user?.id !== 'string' || !ID_PATTERN.test(user.id) ||
-    typeof user.login !== 'string' || !LOGIN_PATTERN.test(user.login)) return null
+  if (typeof user?.id !== 'string' || !TWITCH_ID_PATTERN.test(user.id) || !isTwitchLogin(user.login)) return null
   const avatar = httpsUrl(user.profileImageURL)
   return {
     id: user.id,
@@ -150,11 +126,11 @@ export function parseTwitchUser(user) {
   const base = { platform: 'twitch', author: channel.name, channelId: channel.id }
 
   const stream = user.stream
-  const runningArchive = typeof stream?.archiveVideo?.id === 'string' && ID_PATTERN.test(stream.archiveVideo.id)
+  const runningArchive = typeof stream?.archiveVideo?.id === 'string' && TWITCH_ID_PATTERN.test(stream.archiveVideo.id)
     ? stream.archiveVideo.id
     : undefined
   /** @type {TwitchFeedItem[]} */
-  const live = typeof stream?.id === 'string' && STREAM_ID_PATTERN.test(stream.id)
+  const live = typeof stream?.id === 'string' && TWITCH_STREAM_ID_PATTERN.test(stream.id)
     ? [{
         ...base,
         id: stream.id,
@@ -226,7 +202,7 @@ function mutedSeconds(video) {
  * @returns {TwitchFeedItem[]}
  */
 export function parseTwitchVideo(video, channel) {
-  if (typeof video?.id !== 'string' || !ID_PATTERN.test(video.id)) return []
+  if (typeof video?.id !== 'string' || !TWITCH_ID_PATTERN.test(video.id)) return []
   const expires = dateTimestamp(video.deletedAt)
   const previewStrip = httpsUrl(video.animatedPreviewURL)
   return [{
@@ -273,30 +249,12 @@ export function parseTwitchClip(clip, channel) {
 /**
  * @param {Fetcher} fetcher
  * @param {string} query
- * @param {Record<string, unknown>} variables
- * @param {AbortSignal} [signal]
- */
-export async function requestTwitch(fetcher, query, variables, signal) {
-  const response = await platformFetch(fetcher, GQL_URL, {
-    method: 'POST',
-    headers: { 'Client-ID': TWITCH_CHAT_CLIENT_ID, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables })
-  }, signal)
-  const data = (await readPlatformResponse(response, 'Twitch', { nullOn404: false })).data
-  // Fields such as clips fail on their own, with the rest of the data intact
-  if (!data || typeof data !== 'object') throw new Error('Twitch returned no data')
-  return data
-}
-
-/**
- * @param {Fetcher} fetcher
- * @param {string} query
  * @param {string[]} ids at most a batch
  * @param {AbortSignal} [signal]
  * @returns {Promise<any[]>} the users Twitch knows
  */
 async function requestTwitchUsers(fetcher, query, ids, signal) {
-  const users = (await requestTwitch(fetcher, query, { ids }, signal)).users
+  const users = (await twitchGqlData({ fetcher, query, variables: { ids }, signal })).users
   // Deleted channels are null entries, but without the list nothing was checked
   if (!Array.isArray(users)) throw new Error('Twitch returned no channels')
   return users.filter(Boolean)
@@ -335,7 +293,7 @@ function listFailed(connection) {
  * @returns {Promise<{ channels: TwitchChannel[], feed: TwitchFeed, failed: string[], failedClips: string[] }>}
  */
 export async function fetchTwitchChannels(fetcher, ids, { liveOnly = false, signal } = {}) {
-  const validIds = [...new Set(ids)].filter(id => ID_PATTERN.test(id))
+  const validIds = [...new Set(ids)].filter(id => TWITCH_ID_PATTERN.test(id))
   const query = `query($ids: [ID!]) { users(ids: $ids) { ${CHANNEL_FIELDS} ${STREAM_FIELDS} ${liveOnly ? '' : `${VIDEO_FIELDS} ${CLIP_FIELDS}`} } }`
   let users = (await Promise.all(batches(validIds).map(batch => requestTwitchUsers(fetcher, query, batch, signal)))).flat()
   const incomplete = liveOnly ? [] : users.filter(user => listFailed(user.videos) || listFailed(user.clips))
@@ -422,11 +380,4 @@ export function getTwitchNotificationId(login, streamId) {
 export function parseTwitchNotificationId(id) {
   const parts = typeof id === 'string' ? id.split('/') : []
   return parts.length === 2 ? getTwitchLiveNotificationTarget(parts[0], parts[1]) : null
-}
-
-/**
- * @param {TwitchFeedItem[]} items
- */
-export function sortNewestFirst(items) {
-  return items.sort((a, b) => (b.published ?? -Infinity) - (a.published ?? -Infinity))
 }

@@ -7,8 +7,7 @@ import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './a
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
-import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
-import { appFetch } from './rssHub'
+import { appFetch } from './appFetch'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
 import { isLiteBuild } from './ytDlpCapabilities'
@@ -80,6 +79,14 @@ function listen(event, callback) {
 }
 
 let removeSettingsProgressListener = null
+
+/** The lookup of creator avatars, which loads the modules of the platforms it asks */
+function loadCreatorAvatarLookup() {
+  return import('../../main/ytDlpCreatorAvatar')
+}
+
+/** The lookup for YouTube media, whose creators other platforms don't know */
+const NO_CREATOR_LOOKUP = { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }
 
 const capacitor = {
   isBundledIosRuntime: !!process.env.IS_IOS,
@@ -282,8 +289,11 @@ const capacitor = {
       const streamRequests = isYouTubeVideo || process.env.IS_IOS || info.streamCookies
         ? null
         : toReusableStreamRequests(getExternalStreamRequests(info))
-      // Like on desktop, creators of other sites get their profile link and avatar
-      const creatorAvatarUrl = isYouTubeVideo ? null : await resolveYtDlpCreatorAvatarUrl(info, appFetch)
+      // Like on desktop, creators of other sites get their profile link and
+      // avatar, which load the modules of the platforms that look them up.
+      // YouTube's metadata links its channels already.
+      const { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
+      const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch)
       return {
         version: binaries.ytDlp.version,
         rateLimitFallback,

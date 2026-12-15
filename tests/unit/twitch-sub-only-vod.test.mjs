@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, getTwitchVodId } from '../../src/twitchSubOnlyVod.js'
-
-test('only accepts Twitch VOD URLs for the fallback', () => {
-  assert.equal(getTwitchVodId('https://www.twitch.tv/videos/12345?t=1h'), '12345')
-  assert.equal(getTwitchVodId('https://www.twitch.tv/example'), null)
-  assert.equal(getTwitchVodId('https://twitch.tv.evil.example/videos/12345'), null)
-})
+import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod } from '../../src/twitchSubOnlyVod.js'
 
 test('builds a playable HLS master from accessible Twitch VOD qualities', async () => {
   const requests = []

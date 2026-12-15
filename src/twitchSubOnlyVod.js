@@ -1,6 +1,9 @@
-import { TWITCH_CHAT_CLIENT_ID } from './twitchChatReplayRequest.js'
+import { twitchGql } from './twitchGql.js'
+import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
 import { buildYtDlpStoryboardVtt } from './main/ytDlpStoryboard.js'
 import { withRequestTimeout } from './sharedUtils.js'
+
+const REQUEST_TIMEOUT_MS = 10_000
 
 const QUALITIES = [
   ['chunked', null, 60],
@@ -12,20 +15,10 @@ const QUALITIES = [
   ['160p30', '284x160', 30]
 ]
 
-export function getTwitchVodId(value) {
-  try {
-    const url = new URL(value)
-    if (url.protocol !== 'https:' || !['twitch.tv', 'www.twitch.tv', 'm.twitch.tv'].includes(url.hostname)) return null
-    return /^\/videos\/(\d{1,20})\/?$/.exec(url.pathname)?.[1] ?? null
-  } catch {
-    return null
-  }
-}
-
 function getVodPath(video, videoId) {
   const preview = new URL(video.seekPreviewsURL)
   if (preview.protocol !== 'https:' || preview.username || preview.password || preview.port ||
-    !/(?:^|\.)(?:cloudfront\.net|jtvnw\.net|ttvnw\.net|twitch\.tv)$/.test(preview.hostname)) {
+    !isTwitchMediaHost(preview.hostname)) {
     throw new Error('Twitch VOD preview host is invalid')
   }
   const parts = preview.pathname.split('/')
@@ -37,7 +30,7 @@ function getVodPath(video, videoId) {
   if (type === 'highlight') return quality => `/${key}/${quality}/highlight-${videoId}.m3u8`
   if (type === 'upload' && new Date(video.createdAt) < new Date('2023-02-03')) {
     const login = video.owner?.login
-    if (!/^[a-zA-Z0-9_]+$/.test(login)) throw new Error('Twitch VOD owner is invalid')
+    if (!isTwitchLogin(login)) throw new Error('Twitch VOD owner is invalid')
     return quality => `/${login}/${videoId}/${key}/${quality}/index-dvr.m3u8`
   }
   return quality => `/${key}/${quality}/index-dvr.m3u8`
@@ -99,7 +92,7 @@ async function probeQuality(url, fetcher, signal) {
   try {
     const response = await fetcher(url, {
       headers: { Range: 'bytes=0-4095' },
-      signal: withRequestTimeout(signal, 10_000)
+      signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
     })
     if (!response.ok) return null
     const body = await response.text()
@@ -113,7 +106,7 @@ async function probeQuality(url, fetcher, signal) {
       const segment = await fetcher(segmentUrl.href, {
         headers: { Range: 'bytes=0-65535' },
         responseType: 'arraybuffer',
-        signal: withRequestTimeout(signal, 10_000)
+        signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
       })
       if (!segment.ok) return null
       return codecFromTransportStream(new Uint8Array(await segment.arrayBuffer()))
@@ -126,7 +119,7 @@ async function probeQuality(url, fetcher, signal) {
       const init = await fetcher(initUrl.href, {
         headers: { Range: 'bytes=0-4095' },
         responseType: 'arraybuffer',
-        signal: withRequestTimeout(signal, 10_000)
+        signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
       })
       if (!init.ok) return null
       return codecFromMp4Init(new Uint8Array(await init.arrayBuffer()))
@@ -192,22 +185,10 @@ async function buildPlaylist(preview, path, fetcher, signal) {
  * @param {string | null} [accessToken] the Twitch account's, which unlocks what it may watch, such as 1440p
  * @param {AbortSignal} [signal]
  */
-export async function queryTwitch(query, fetcher, accessToken = null, signal) {
-  const response = await fetcher('https://gql.twitch.tv/gql', {
-    method: 'POST',
-    headers: {
-      'Client-ID': TWITCH_CHAT_CLIENT_ID,
-      'Content-Type': 'application/json',
-      ...(accessToken ? { Authorization: `OAuth ${accessToken}` } : {})
-    },
-    body: JSON.stringify({ query }),
-    signal: withRequestTimeout(signal, 10_000)
-  })
+async function queryTwitch(query, fetcher, accessToken = null, signal) {
   // A sign-in that ended still plays what everyone may watch. The app notices
   // the ended sign-in when it checks it.
-  if (response.status === 401 && accessToken) return await queryTwitch(query, fetcher, null, signal)
-  if (!response.ok) throw new Error(`Twitch's API returned HTTP ${response.status}`)
-  return (await response.json())?.data
+  return (await twitchGql({ fetcher, query, token: accessToken, signal, timeoutMs: REQUEST_TIMEOUT_MS, retryAnonymousOn401: true }))?.data
 }
 
 /**
@@ -220,7 +201,7 @@ export async function queryTwitch(query, fetcher, accessToken = null, signal) {
  * @returns {Promise<string | null>} null when Twitch gives no access to it
  */
 export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken, signal) {
-  if (!/^\d{1,20}$/.test(videoId)) return null
+  if (!TWITCH_ID_PATTERN.test(videoId)) return null
   const token = (await queryTwitch(
     `query { videoPlaybackAccessToken(id: "${videoId}", params: { platform: "web", playerBackend: "mediaplayer", playerType: "site" }) { value signature } }`,
     fetcher,
@@ -253,12 +234,12 @@ export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken, s
  * channel is offline or keeps no VODs. `startedAt` is when the recording begins, in ms since the epoch.
  */
 export async function fetchTwitchLiveVod(login, fetcher, signal) {
-  if (!/^[a-zA-Z0-9_]{1,25}$/.test(login)) return null
+  if (!isTwitchLogin(login)) return null
   const data = await queryTwitch(`query { user(login: "${login}") { stream { createdAt archiveVideo { id status broadcastType seekPreviewsURL } } } }`, fetcher, null, signal)
   const stream = data?.user?.stream
   const video = stream?.archiveVideo
   const startedAt = Date.parse(stream?.createdAt)
-  if (video?.status !== 'RECORDING' || !video.seekPreviewsURL || !/^\d{1,20}$/.test(video.id) || !Number.isFinite(startedAt)) return null
+  if (video?.status !== 'RECORDING' || !video.seekPreviewsURL || !TWITCH_ID_PATTERN.test(video.id) || !Number.isFinite(startedAt)) return null
   const playlist = await buildPlaylist(new URL(video.seekPreviewsURL), getVodPath(video, video.id), fetcher, signal)
   return { playlist, startedAt }
 }
@@ -291,7 +272,7 @@ function toVideoDetails(video) {
  * @param {AbortSignal} [signal]
  */
 export async function fetchTwitchVodDetails(videoId, fetcher, signal) {
-  if (!/^\d{1,20}$/.test(videoId)) return null
+  if (!TWITCH_ID_PATTERN.test(videoId)) return null
   const video = await queryVideo(videoId, fetcher, signal)
   return video ? toVideoDetails(video) : null
 }
@@ -302,7 +283,7 @@ export async function fetchTwitchVodDetails(videoId, fetcher, signal) {
  * @param {AbortSignal} [signal]
  */
 export async function fetchTwitchSubOnlyVod(videoId, fetcher, signal) {
-  if (!/^\d{1,20}$/.test(videoId)) return null
+  if (!TWITCH_ID_PATTERN.test(videoId)) return null
   const video = await queryVideo(videoId, fetcher, signal)
   if (!video?.seekPreviewsURL) throw new Error('Twitch VOD preview is unavailable')
   const preview = new URL(video.seekPreviewsURL)

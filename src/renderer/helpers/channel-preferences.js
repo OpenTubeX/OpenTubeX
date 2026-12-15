@@ -1,7 +1,7 @@
 import { getPlatformFetch } from './platformFetch'
 import { showToast } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
-import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
+import { isKnownPlatform } from '../../platforms/routes'
 
 const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
 const findChannelTagInfo = (id, backendOptions) =>
@@ -10,7 +10,7 @@ const findChannelTagInfo = (id, backendOptions) =>
 /**
  * The settings that can be remembered per channel. They are keyed by YouTube
  * channel ID, or for channels of other platforms by `platform:id`, see
- * `getPlatformChannelPreferenceKey`.
+ * `getPlatformChannelPreferenceKey` in platformChannelPreferenceKey.js.
  * The values are the keys of the settings that store them.
  * @type {readonly {
  *   type: 'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume',
@@ -91,18 +91,6 @@ export function autoSaveChannelPreference(store, channelKey, type, value) {
 }
 
 /**
- * The key that remembers the settings of a channel on another platform. Its
- * ID comes from the channel's address, which is all that media pages know
- * about their creator without another request.
- * @param {{ platform: string, id: string, url?: string }} channel
- * @returns {string}
- */
-export function getPlatformChannelPreferenceKey(channel) {
-  const id = (channel.url && getPlatform(channel.platform)?.parseChannelUrl(channel.url)) || channel.id
-  return getPlatformChannelKey({ platform: channel.platform, id })
-}
-
-/**
  * YouTube channel IDs never contain a colon, so only platform keys split.
  * @param {string} key
  * @returns {{ platform: string, id: string } | null}
@@ -112,7 +100,7 @@ export function parsePlatformChannelPreferenceKey(key) {
   if (separator === -1) return null
   const platform = key.slice(0, separator)
   const id = key.slice(separator + 1)
-  return getPlatform(platform) && id ? { platform, id } : null
+  return isKnownPlatform(platform) && id ? { platform, id } : null
 }
 
 /**
@@ -372,6 +360,9 @@ async function resolveChannelInfo(channelId, backendOptions) {
  */
 async function resolvePlatformChannelInfo(key, { platform, id }) {
   try {
+    // The platform registry, with every platform's scraper, loads on the first lookup, so the lists
+    // that look up their items' channels don't load it before they need it
+    const { getPlatform } = await import('../../platforms/index')
     const channel = await getPlatform(platform).getChannel(getPlatformFetch(platform), id)
 
     if (channel === null) {

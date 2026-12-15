@@ -39,7 +39,7 @@
               :icon="PLATFORM_ICONS[channel.platform] ?? ['fas', 'globe']"
               aria-hidden="true"
             />
-            {{ getPlatform(channel.platform)?.name }}
+            {{ getPlatformName(channel.platform) }}
           </span>
           <span
             v-if="channel.followerCount != null && !hideChannelSubscriptions"
@@ -67,7 +67,7 @@ import PlatformFollowButton from '../PlatformFollowButton/PlatformFollowButton.v
 
 import store from '../../store/index'
 import { formatSubscriberCount } from '../../helpers/utils'
-import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatformChannelRoute, getPlatformName, PLATFORM_ICONS } from '../../../platforms/routes'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../../../platforms/types').PlatformChannel>} */

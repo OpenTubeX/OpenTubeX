@@ -154,7 +154,7 @@ import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vu
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import store from '../../store'
-import { getPlatform, getPlatformChannelRoute } from '../../../platforms/index'
+import { findPlatformMetadata, getPlatformChannelRoute } from '../../../platforms/routes'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { fetchChannelInfo, getCachedChannelInfo } from '../../helpers/channel-preferences'
 import { parseExternalMediaAuthorId } from '../../helpers/externalMediaHistory'
@@ -264,7 +264,7 @@ function channelRow(summary) {
     thumbnail,
     tabTitle: summary.name || known?.name || loaded?.name || null,
     // Platforms with heavy channel pages don't load them for a list, like their result lists.
-    loadAvatar: !thumbnail && !(platformChannel && getPlatform(platformChannel.platform)?.heavyChannels === true),
+    loadAvatar: !thumbnail && !(platformChannel && findPlatformMetadata(platformChannel.platform)?.heavyChannels === true),
     name,
   }
 }

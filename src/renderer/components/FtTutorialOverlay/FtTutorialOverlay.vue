@@ -266,7 +266,7 @@ import { useLandingPageOptions } from '../../composables/useLandingPageOptions'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { enabledPlatforms, setEnabledPlatforms } from '../../helpers/enabledPlatforms'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
+import { PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
 
 import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
@@ -380,9 +380,9 @@ async function showSubpage(scrollTop) {
 }
 
 const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
-const PLATFORM_IDS = PLATFORMS.map(platform => platform.id)
-const PLATFORM_NAMES = PLATFORMS.map(platform => platform.name)
-const PLATFORM_CHIP_ICONS = PLATFORMS.map(platform => PLATFORM_ICONS[platform.id])
+const PLATFORM_IDS = PLATFORM_METADATA.map(platform => platform.id)
+const PLATFORM_NAMES = PLATFORM_METADATA.map(platform => platform.name)
+const PLATFORM_CHIP_ICONS = PLATFORM_METADATA.map(platform => PLATFORM_ICONS[platform.id])
 
 const steps = computed(() => [
   {
