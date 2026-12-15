@@ -2022,9 +2022,12 @@ export default defineComponent({
     rememberHistory() {
       this.watchTimeTracker.clear()
     },
-    // The whole video playing after a section starts the history the section held back.
+    // The whole video playing after a section starts the history the section
+    // held back. A reached limit let only the section finish, not the video.
     playsSectionDownload(section) {
-      if (!section) this.startPlaybackHistory()
+      if (section) return
+      this.wellbeingFinishing = false
+      this.startPlaybackHistory()
     },
     '$store.getters.getEnableWatchStats'() {
       this.watchTimeTracker.clear()
