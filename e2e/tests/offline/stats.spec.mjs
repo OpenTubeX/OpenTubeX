@@ -704,9 +704,9 @@ test.describe('channel breakdown', () => {
     // Reaching the end completes the video
     await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
     await expect.poll(() => video.evaluate(element => element.ended), { timeout: 10_000 }).toBe(true)
-    // The datastore keeps the channel of the recorded video page, not just this window (1 is DBActions.GENERAL.FIND).
+    // The datastore keeps the channel of the recorded video page, not just this window.
     await expect.poll(() => page.evaluate(async date => {
-      const records = await window.ftElectron.dbWatchStats(1, undefined, null)
+      const records = await window.ftElectron.dbWatchStats('find')
       return records.find(record => record.date === date)?.channels?.map(({ id, name, videos, completed }) => ({ id, name, videos, completed }))
     }, today)).toEqual([{ id: 'UC4QobU6STFB0P71PMvOGN5A', name: 'jawed', videos: ['jNQXAC9IVRw'], completed: ['jNQXAC9IVRw'] }])
 
