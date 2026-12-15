@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm'
 import { Misc, YTNodes } from 'youtubei.js'
 
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { mightContainAutolink } from '../../src/renderer/helpers/descriptionLinks.js'
 
 const { parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -16,6 +17,7 @@ function componentFunction(name, globals = {}) {
     YTNodes,
     formatLiveChatTimestamp: () => '',
     autolinker: { link: text => text },
+    mightContainAutolink,
     parseLocalTextRuns,
     ...globals
   })

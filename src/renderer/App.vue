@@ -2204,7 +2204,7 @@ function setTouchInput(value) {
 function handlePointerDown(event) {
   focusKey = null
   setTouchInput(event.pointerType === 'touch')
-  store.dispatch('hideOutlines')
+  if (!outlinesHidden.value) store.dispatch('hideOutlines')
 }
 
 /** @param {PointerEvent} event */

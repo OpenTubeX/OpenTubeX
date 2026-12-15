@@ -1,5 +1,5 @@
-import { runCooperatively, runSynchronously } from './cooperativeTask.js'
-import { fuzzyTextScore, normalizeSearchText, textCharacterMask } from './textSearch.js'
+import { runCooperatively } from './cooperativeTask.js'
+import { hasFuzzyTextMatch, normalizeSearchText, textCharacterMask } from './textSearch.js'
 
 /**
  * Reads a searched field of a record: a property name, or a function for
@@ -18,6 +18,9 @@ import { fuzzyTextScore, normalizeSearchText, textCharacterMask } from './textSe
  * @typedef {object} SearchTerm
  * @property {string} text
  * @property {boolean} exact whether the term only matches as typed
+ * @property {number} [mask] precomputed `textCharacterMask(text)`
+ * @property {string} [compactText] `text` without spaces
+ * @property {number} [compactMask] precomputed `textCharacterMask(compactText)`
  */
 
 /**
@@ -69,7 +72,17 @@ export function createLocalSearch(query, { caseSensitive = false, locale = 'en-U
   for (const match of query.matchAll(/"([^"]*)"|[^\s"]+/g)) {
     const phrase = match[1] !== undefined
     const text = normalize(match[1] ?? match[0])
-    if (text !== '') terms.push({ text, exact: phrase || caseSensitive })
+    if (text !== '') {
+      const exact = phrase || caseSensitive
+      if (exact || text.length < 3) {
+        terms.push({ text, exact })
+      } else {
+        const mask = textCharacterMask(text)
+        const compactText = text.includes(' ') ? text.replaceAll(' ', '') : text
+        const compactMask = compactText === text ? mask : textCharacterMask(compactText)
+        terms.push({ text, exact, mask, compactText, compactMask })
+      }
+    }
   }
   if (terms.length === 0) return null
   return { text: normalize(query.replaceAll('"', ' ')), terms, caseSensitive, locale }
@@ -164,6 +177,48 @@ function normalizedSearchText(item, definition, locale) {
 }
 
 /**
+ * Zero-allocation direct matching for case-sensitive searches: since fields
+ * need no normalization, checking them directly avoids WeakMap lookups and
+ * per-record wrapper array allocations on every keystroke.
+ * @param {LocalSearch} search
+ * @param {any} item
+ * @param {SearchFields} definition
+ * @returns {boolean}
+ */
+function matchesCaseSensitive(search, item, definition) {
+  const fields = definition.fields
+  const termCount = definition.termCount
+  for (let index = termCount; index < fields.length; index++) {
+    const value = readField(item, fields[index])
+    if (typeof value === 'string') {
+      if (value.includes(search.text)) return true
+    } else if (Array.isArray(value)) {
+      for (let i = 0; i < value.length; i++) {
+        if (typeof value[i] === 'string' && value[i].includes(search.text)) return true
+      }
+    }
+  }
+  const terms = search.terms
+  for (let t = 0; t < terms.length; t++) {
+    const needle = terms[t].text
+    let matched = false
+    for (let index = 0; index < termCount; index++) {
+      const value = readField(item, fields[index])
+      if (typeof value === 'string') {
+        if (value.includes(needle)) { matched = true; break }
+      } else if (Array.isArray(value)) {
+        for (let i = 0; i < value.length; i++) {
+          if (typeof value[i] === 'string' && value[i].includes(needle)) { matched = true; break }
+        }
+        if (matched) break
+      }
+    }
+    if (!matched) return false
+  }
+  return true
+}
+
+/**
  * @param {any} item
  * @param {SearchFields} definition
  * @param {unknown[]} values
@@ -186,7 +241,7 @@ function matchesTerm(term, { texts, masks, fuzzyCount, termCount }) {
   // Fuzzy matching costs far more, so it only runs when no field contains the term
   if (term.exact) return false
   for (let index = 0; index < fuzzyCount; index++) {
-    if (Number.isFinite(fuzzyTextScore(term.text, texts[index], masks[index]))) return true
+    if (hasFuzzyTextMatch(term.text, texts[index], masks[index], term.mask, term.compactMask, term.compactText)) return true
   }
   return false
 }
@@ -201,9 +256,8 @@ function matchesTerm(term, { texts, masks, fuzzyCount, termCount }) {
  * @returns {boolean}
  */
 export function matchesLocalSearch(search, item, definition) {
-  const searchText = search.caseSensitive
-    ? readSearchText(item, definition, text => text, search.locale, false)
-    : normalizedSearchText(item, definition, search.locale)
+  if (search.caseSensitive) return matchesCaseSensitive(search, item, definition)
+  const searchText = normalizedSearchText(item, definition, search.locale)
   for (let index = searchText.termCount; index < searchText.texts.length; index++) {
     if (searchText.texts[index].includes(search.text)) return true
   }
@@ -213,8 +267,10 @@ export function matchesLocalSearch(search, item, definition) {
   return true
 }
 
+const COOPERATIVE_YIELD_STRIDE = 64
+
 /**
- * Yields between records while collecting matches in their order.
+ * Yields periodically while collecting matches in their order.
  * @template T
  * @param {Iterable<T>} items
  * @param {(item: T) => boolean} predicate
@@ -222,8 +278,12 @@ export function matchesLocalSearch(search, item, definition) {
  */
 function * filterSteps(items, predicate) {
   const matches = []
+  let sinceYield = 0
   for (const item of items) {
-    yield
+    if (++sinceYield >= COOPERATIVE_YIELD_STRIDE) {
+      sinceYield = 0
+      yield
+    }
     if (predicate(item)) matches.push(item)
   }
   return matches
@@ -242,7 +302,12 @@ function * filterSteps(items, predicate) {
 export function filterBySearch(items, query, definition, options) {
   const search = createLocalSearch(query, options)
   if (search === null) return items
-  return runSynchronously(filterSteps(items, item => matchesLocalSearch(search, item, definition)))
+  const matches = []
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index]
+    if (matchesLocalSearch(search, item, definition)) matches.push(item)
+  }
+  return matches
 }
 
 /**
@@ -297,8 +362,12 @@ const PLAYLIST_SEARCH_FIELDS = defineSearchFields(['playlistName'])
  */
 function * playlistSearchSteps(playlists, search, matchVideos) {
   const matches = []
+  let sinceYield = 0
   for (const playlist of playlists) {
-    yield
+    if (++sinceYield >= COOPERATIVE_YIELD_STRIDE) {
+      sinceYield = 0
+      yield
+    }
     if (typeof playlist.playlistName !== 'string') continue
     if (matchesLocalSearch(search, playlist, PLAYLIST_SEARCH_FIELDS)) {
       matches.push(playlist)
@@ -306,7 +375,10 @@ function * playlistSearchSteps(playlists, search, matchVideos) {
     }
     if (!matchVideos || !Array.isArray(playlist.videos)) continue
     for (const video of playlist.videos) {
-      yield
+      if (++sinceYield >= COOPERATIVE_YIELD_STRIDE) {
+        sinceYield = 0
+        yield
+      }
       if (matchesLocalSearch(search, video, VIDEO_SEARCH_FIELDS)) {
         matches.push(playlist)
         break
@@ -358,7 +430,13 @@ export function filterPlaylistsBySearchAsync(playlists, query, { matchVideos = f
 export function filterPlaylistsBySearch(playlists, query, locale) {
   const search = createLocalSearch(query, { locale })
   if (search === null) return playlists
-  return runSynchronously(playlistSearchSteps(playlists, search, false))
+  const matches = []
+  for (let index = 0; index < playlists.length; index++) {
+    const playlist = playlists[index]
+    if (typeof playlist.playlistName !== 'string') continue
+    if (matchesLocalSearch(search, playlist, PLAYLIST_SEARCH_FIELDS)) matches.push(playlist)
+  }
+  return matches
 }
 
 /** The name and handle of channels, and their ID as typed */

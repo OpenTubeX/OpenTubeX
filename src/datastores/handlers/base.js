@@ -799,17 +799,27 @@ class History {
   static deleteOlderThan(cutoff, excludedVideoIds = []) {
     // Queue with the history writes, so a video watched again meanwhile isn't removed.
     return Settings.runSeenStateUpdate(async () => {
-      const query = { timeWatched: { $lt: cutoff } }
-      if (excludedVideoIds.length > 0) {
-        query.videoId = { $nin: excludedVideoIds }
+      let recordIds
+      let videoIds
+      if (typeof this.db.history.findFieldsAsync === 'function' && typeof cutoff === 'number' && Number.isFinite(cutoff)) {
+        const rows = await this.db.history.findFieldsAsync({ timeWatched: { $lt: cutoff } }, ['_id', 'videoId'])
+        const excluded = excludedVideoIds.length > 0 ? new Set(excludedVideoIds) : null
+        const matched = excluded ? rows.filter(([, videoId]) => !excluded.has(videoId)) : rows
+        recordIds = matched.map(([id]) => id)
+        videoIds = matched.map(([, videoId]) => videoId)
+      } else {
+        const query = { timeWatched: { $lt: cutoff } }
+        if (excludedVideoIds.length > 0) {
+          query.videoId = { $nin: excludedVideoIds }
+        }
+        const records = await this.db.history.findAsync(query, { _id: 1, videoId: 1 })
+        recordIds = records.map(record => record._id)
+        videoIds = records.map(record => record.videoId)
       }
-
-      const records = await this.db.history.findAsync(query)
-      const videoIds = records.map(record => record.videoId)
 
       if (videoIds.length > 0) {
         await this.recommendations.remove(videoIds)
-        await this.db.history.removeAsync(createIdQuery('videoId', videoIds), { multi: true })
+        await this.db.history.removeAsync(createIdQuery('_id', recordIds), { multi: true })
       }
 
       return videoIds
@@ -1892,9 +1902,14 @@ class SubscriptionCache {
       }
 
       let hasUpdates = false
+      const entriesByVideoId = new Map()
+      for (let i = 0; i < entries.length; i++) {
+        const short = entries[i]
+        if (!entriesByVideoId.has(short.videoId)) entriesByVideoId.set(short.videoId, short)
+      }
 
       doc.shorts.forEach(cachedVideo => {
-        const channelVideo = entries.find(short => cachedVideo.videoId === short.videoId)
+        const channelVideo = entriesByVideoId.get(cachedVideo.videoId)
         if (!channelVideo) { return }
 
         hasUpdates = true

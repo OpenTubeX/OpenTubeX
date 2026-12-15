@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { computed, effectScope, isProxy, nextTick, reactive, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, effectScope, isProxy, nextTick, reactive, ref, shallowReactive, shallowRef, toRaw, watch } from 'vue'
 import { createStore } from 'vuex'
 import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS } from '../../src/renderer/helpers/playlists.js'
@@ -21,7 +21,7 @@ function withoutImports(code) {
 function playlistStore(playlists) {
   const module = vm.runInNewContext(
     withoutImports(source('store/modules/playlists.js')).replace('export default', 'const module =') + '\nmodule',
-    { ...videoCounts, toRaw }
+    { ...videoCounts, shallowReactive, toRaw }
   )
   module.state.targetId = 'favorites'
   module.getters.getActiveQuickBookmarkTargetPlaylistId = state => state.targetId

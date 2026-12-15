@@ -205,7 +205,7 @@ export async function syncSubscriptionSeenVideos(client, store, assertActive = (
   if (unseenById.size > 0) {
     // History sync runs first. An older completed record must not undo the
     // reverse action, while watching again after it still counts as watched.
-    for (const history of store.state.history.historyCacheSorted) {
+    for (const history of toRaw(store.state.history.historyCacheSorted)) {
       if (isHistoryEntryWatched(history) &&
           unseenById.get(history.videoId) > (history.timeWatched ?? 0)) {
         await store.dispatch('updateHistory', { ...history, isWatched: false })

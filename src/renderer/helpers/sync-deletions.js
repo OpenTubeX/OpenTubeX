@@ -313,7 +313,7 @@ export function confirmRemovedSyncIds(before, after, decisions = syncDeletions) 
  */
 export function trackLocalSyncDeletions({ isRemoteDispatch, mainProfileId, dataScope = () => null, decisions = syncDeletions }) {
   return store => {
-    /** @type {WeakMap<object, { family: Parameters<typeof syncedIdLists>[1], scope: string | null, lists: Map<string, Set<string>> }>} */
+    /** @type {WeakMap<object, { family: Parameters<typeof syncedIdLists>[1], scope: string | null, lists?: Map<string, Set<string>>, targeted?: { kind: 'history', videoId: string } | { kind: 'playlistVideos', playlistId: string, candidates: Set<string> } }>} */
     const before = new WeakMap()
     store.subscribeAction({
       before: action => {
@@ -325,6 +325,43 @@ export function trackLocalSyncDeletions({ isRemoteDispatch, mainProfileId, dataS
           const scope = SCOPED_FAMILIES.has(family) ? dataScope() : null
           // While a profile switch loads, the store may hold either profile's data.
           if (scope === undefined) return
+          const rawState = toRaw(store.state)
+          // Fast-path targeted single/bulk deletions in O(1)/O(k) instead of
+          // building full-library Sets over 20,000+ history or playlist entries twice.
+          if (action.type === 'removeFromHistory' && typeof action.payload === 'string') {
+            const byId = toRaw(rawState.history?.historyCacheById)
+            if (byId && Object.hasOwn(byId, action.payload)) {
+              before.set(action, { family, scope, targeted: { kind: 'history', videoId: action.payload } })
+            }
+            return
+          }
+          if ((action.type === 'removeVideo' || action.type === 'removeVideos') && action.payload?._id) {
+            const playlistId = action.payload._id
+            const playlists = toRaw(rawState.playlists?.playlists) ?? []
+            const playlist = playlists.find(entry => entry._id === playlistId)
+            if (!playlist) return
+            // Only videos the playlist holds now, matched like the mutations
+            // match them, so no ID it never held is confirmed as deleted.
+            const { videoId, playlistItemId, playlistItemIds } = action.payload
+            const removedItems = action.type === 'removeVideos' ? new Set(playlistItemIds ?? []) : null
+            const matches = removedItems
+              ? video => removedItems.has(video.playlistItemId)
+              : playlistItemId != null
+                ? video => video.playlistItemId === playlistItemId
+                : video => videoId != null && video.videoId === videoId
+            const candidates = new Set()
+            for (const video of toRaw(playlist.videos) ?? []) {
+              if (matches(video) && video.videoId) candidates.add(video.videoId)
+            }
+            if (candidates.size > 0) {
+              before.set(action, { family, scope, targeted: { kind: 'playlistVideos', playlistId, candidates } })
+            }
+            return
+          }
+          if (action.type === 'updatePlaylist' && action.payload && !Object.hasOwn(action.payload, 'videos')) {
+            // Metadata-only playlist updates cannot remove playlists or videos.
+            return
+          }
           before.set(action, { family, scope, lists: syncedIdLists(store.state, family, mainProfileId, scope) })
         }
       },
@@ -335,7 +372,31 @@ export function trackLocalSyncDeletions({ isRemoteDispatch, mainProfileId, dataS
         // lists would look like the removal of everything the action started
         // with, so sync asks about this action's deletions instead.
         if (SCOPED_FAMILIES.has(pending.family) && dataScope() !== pending.scope) return
-        confirmRemovedSyncIds(pending.lists, syncedIdLists(store.state, pending.family, mainProfileId, pending.scope), decisions)
+        if (pending.targeted) {
+          const rawState = toRaw(store.state)
+          if (pending.targeted.kind === 'history') {
+            const byId = toRaw(rawState.history?.historyCacheById)
+            if (!byId || !Object.hasOwn(byId, pending.targeted.videoId)) {
+              decisions.confirm(syncDeletionListKey('history', pending.scope), [pending.targeted.videoId])
+            }
+            return
+          }
+          const { playlistId, candidates } = pending.targeted
+          const playlists = toRaw(rawState.playlists?.playlists) ?? []
+          const playlist = playlists.find(entry => entry._id === playlistId)
+          const remaining = new Set((toRaw(playlist?.videos) ?? []).map(video => video.videoId))
+          const removed = []
+          for (const id of candidates) {
+            if (!remaining.has(id)) removed.push(id)
+          }
+          if (removed.length > 0) {
+            decisions.confirm(syncDeletionListKey(syncDeletionKey('playlistVideos', playlistId), pending.scope), removed)
+          }
+          return
+        }
+        if (pending.lists) {
+          confirmRemovedSyncIds(pending.lists, syncedIdLists(store.state, pending.family, mainProfileId, pending.scope), decisions)
+        }
       },
     })
   }

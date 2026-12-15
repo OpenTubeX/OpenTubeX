@@ -22,33 +22,82 @@ export function parseLocalCommentImageAttachment(attachment) {
  */
 export const FLAT_REPLY_RENDERING_PRIORITY = 'RENDERING_PRIORITY_FLAT_REPLY'
 
+const SKIPPED_COMMENT_TREE_KEYS = new Set([
+  'responseContext',
+  'frameworkUpdates',
+  'trackingParams',
+  'thumbnails',
+  'commentViewModel',
+  'commentRenderer',
+  'continuationEndpoint',
+  'loggingDirectives',
+  'accessibility',
+  'accessibilityData',
+  'buttonViewModel',
+  'icon',
+])
+
+/**
+ * Walks only the subtrees that can contain comment reply renderers or
+ * continuation actions, returning whether any node was mutated.
+ * @param {object} node
+ * @returns {boolean}
+ */
+function normalizeCommentTree(node) {
+  if (!node || typeof node !== 'object') return false
+  let mutated = false
+
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) {
+      if (normalizeCommentTree(node[i])) mutated = true
+    }
+    return mutated
+  }
+
+  const replies = node.commentRepliesRenderer
+  if (replies && !replies.subThreads && Array.isArray(replies.contents)) {
+    replies.subThreads = replies.contents.map(asThread)
+    delete replies.contents
+    mutated = true
+  }
+  for (const key of ['appendContinuationItemsAction', 'reloadContinuationItemsCommand']) {
+    const action = node[key]
+    if (Array.isArray(action?.continuationItems)) {
+      const items = action.continuationItems
+      let itemChanged = false
+      for (let i = 0; i < items.length; i++) {
+        if (items[i]?.commentViewModel) {
+          itemChanged = true
+          break
+        }
+      }
+      if (itemChanged) {
+        action.continuationItems = items.map(asThread)
+        mutated = true
+      }
+    }
+  }
+  for (const key in node) {
+    if (SKIPPED_COMMENT_TREE_KEYS.has(key)) continue
+    const value = node[key]
+    if (value && typeof value === 'object') {
+      if (normalizeCommentTree(value)) mutated = true
+    }
+  }
+  return mutated
+}
+
 /**
  * YouTube serves both flat and nested comment replies. youtubei.js expects
  * nested threads, including in continuation responses, for both variants.
  * @param {object} data
  */
 export function normalizeCommentResponse(data) {
-  if (!data || typeof data !== 'object') return
-
-  const replies = data.commentRepliesRenderer
-  if (replies && !replies.subThreads && Array.isArray(replies.contents)) {
-    replies.subThreads = replies.contents.map(asThread)
-    delete replies.contents
-  }
-  for (const key of ['appendContinuationItemsAction', 'reloadContinuationItemsCommand']) {
-    const action = data[key]
-    if (Array.isArray(action?.continuationItems)) {
-      action.continuationItems = action.continuationItems.map(asThread)
-    }
-  }
-  for (const value of Object.values(data)) {
-    if (Array.isArray(value)) value.forEach(normalizeCommentResponse)
-    else if (value && typeof value === 'object') normalizeCommentResponse(value)
-  }
+  normalizeCommentTree(data)
 }
 
 function asThread(item) {
-  return item.commentViewModel
+  return item?.commentViewModel
     ? { commentThreadRenderer: { commentViewModel: item, renderingPriority: FLAT_REPLY_RENDERING_PRIORITY } }
     : item
 }
@@ -70,7 +119,10 @@ export async function normalizeCommentFetchResponse(response, onResponse = undef
     return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers })
   }
   onResponse?.(data)
-  normalizeCommentResponse(data)
+  const mutated = normalizeCommentTree(data)
+  if (!mutated) {
+    return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers })
+  }
   const headers = new Headers(response.headers)
   headers.delete('content-length')
   return new Response(JSON.stringify(data), { status: response.status, statusText: response.statusText, headers })

@@ -519,10 +519,15 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     updateCommunityPostsByChannelId: (id, entries, timestamp) => updateFeed(id, entries, timestamp, 'communityPosts'),
     updateShortsWithChannelPageShortsByChannelId(channelId, entries) {
       const snapshot = JSON.parse(JSON.stringify(entries))
+      const entriesByVideoId = new Map()
+      for (let i = 0; i < snapshot.length; i++) {
+        const short = snapshot[i]
+        if (!entriesByVideoId.has(short.videoId)) entriesByVideoId.set(short.videoId, short)
+      }
       return updateChannel(channelId, record => {
         let changed = false
         for (const cached of record.shorts ?? []) {
-          const entry = snapshot.find(short => short.videoId === cached.videoId)
+          const entry = entriesByVideoId.get(cached.videoId)
           if (!entry) continue
           changed = true
           cached.title = entry.title

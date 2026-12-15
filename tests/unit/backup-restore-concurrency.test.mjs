@@ -14,7 +14,7 @@ import { toRaw } from 'vue'
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const handlerSource = source.slice(source.indexOf('async function saveRestoredRecord('), source.indexOf('\nclass SearchHistory {'))
 const storeSource = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
-const mutations = vm.runInNewContext(storeSource.slice(storeSource.indexOf('const mutations ='), storeSource.indexOf('\nexport default')) + '\nmutations', { decrementPlaylistVideoCounts, incrementPlaylistVideoCounts, toRaw })
+const mutations = vm.runInNewContext(storeSource.slice(storeSource.indexOf('const mutations ='), storeSource.indexOf('\nexport default')) + '\nmutations', { decrementPlaylistVideoCounts, incrementPlaylistVideoCounts, toRaw, updateQuickBookmarkCountsForPlaylist () {} })
 const mergeActionSource = storeSource.slice(storeSource.indexOf('  async mergePlaylistBackup('), storeSource.indexOf('  async updatePlaylistFromSync('))
 
 async function fixture(t) {

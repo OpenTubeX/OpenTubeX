@@ -471,6 +471,7 @@ import store from '../../store/index'
 
 import { formatNumber, showInvidiousFallbackToast } from '../../helpers/utils'
 import { formatTime } from '../../helpers/dateFormat'
+import { mightContainAutolink } from '../../helpers/descriptionLinks'
 import { getRandomColorClass } from '../../helpers/colors'
 import { getLocalVideoInfo, parseLocalTextRuns } from '../../helpers/api/local'
 import { isRecoverableNetworkError } from '../../helpers/networkRecovery'
@@ -1198,7 +1199,7 @@ function parseLiveChatMessage(message) {
   // skip Autolinker only when no run has an endpoint or linkable characters.
   const mightHaveLink = runs.some(run =>
     run.endpoint != null ||
-    (!run.emoji && typeof run.text === 'string' && /[.@:]|\d{3}\D*\d{3}/.test(run.text))
+    (!run.emoji && typeof run.text === 'string' && mightContainAutolink(run.text))
   )
   return mightHaveLink ? autolinker.link(html) : html
 }

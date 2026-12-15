@@ -6,6 +6,7 @@ import {
   URL_PATTERN_SOURCE,
 } from './comment-language-detection.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
+import { mightContainAutolink } from './descriptionLinks.js'
 
 export {
   COMMENT_TRANSLATION_LANGUAGE_CODES,
@@ -197,6 +198,8 @@ export async function requestCommentTranslation(text, targetLanguage, translate)
   return formatCommentTranslation(response.translated_content)
 }
 
+const commentTranslationAutolinker = new Autolinker()
+
 /**
  * Escape translated text before adding links and passing it to the comment renderer.
  * @param {unknown} translatedText
@@ -214,7 +217,9 @@ export function formatCommentTranslation(translatedText) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
 
-  return Autolinker.link(escapedText)
+  return mightContainAutolink(escapedText)
+    ? commentTranslationAutolinker.link(escapedText)
+    : escapedText
 }
 
 // URLs, e-mail addresses, `#hashtags` and `@handles`. The translation service

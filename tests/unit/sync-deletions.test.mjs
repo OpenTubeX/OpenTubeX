@@ -21,8 +21,8 @@ function createStore (state) {
   return {
     state,
     subscribeAction: subscriber => subscribers.push(subscriber),
-    async dispatch (type, run, { remote = false } = {}) {
-      const action = { type }
+    async dispatch (type, run, { remote = false, payload } = {}) {
+      const action = { type, payload }
       for (const subscriber of subscribers) {
         if (remote) remoteDepth++
         try { subscriber.before(action) } finally { if (remote) remoteDepth-- }
@@ -187,6 +187,20 @@ test('local deletions are confirmed only for the list they changed', async () =>
   const snapshot = decisions.snapshot()
   assert.deepEqual(snapshot[syncDeletionKey('playlistVideos', 'later')].confirmed, ['a'])
   assert.deepEqual(snapshot.playlists.confirmed, ['old'])
+})
+
+test('removing playlist videos confirms only the videos the playlist held', async () => {
+  const { store, decisions } = trackedStore({
+    playlists: {
+      playlists: [{ _id: 'later', videos: [{ videoId: 'a', playlistItemId: 'i-a' }, { videoId: 'b', playlistItemId: 'i-b' }] }],
+    },
+  })
+  // A video another device added that this one never had
+  await store.dispatch('removeVideo', () => {}, { payload: { _id: 'later', videoId: 'elsewhere' } })
+  await store.dispatch('removeVideos', () => {
+    store.state.playlists.playlists[0] = { _id: 'later', videos: [{ videoId: 'b', playlistItemId: 'i-b' }] }
+  }, { payload: { _id: 'later', playlistItemIds: ['i-a', 'i-gone'], videoIds: ['a', 'elsewhere'] } })
+  assert.deepEqual(decisions.snapshot()[syncDeletionKey('playlistVideos', 'later')].confirmed, ['a'])
 })
 
 test('deletions applied by sync are not confirmed as user deletions', async () => {

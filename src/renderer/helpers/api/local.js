@@ -4,6 +4,7 @@ import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndp
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
+import { mightContainAutolink } from '../descriptionLinks.js'
 import { ClientType, Constants, Innertube, Mixins, Parser, Platform, Session, UniversalCache, Utils, YT, YTNodes } from 'youtubei.js'
 import Autolinker from 'autolinker'
 import { parseLooseJSON } from 'bgutils-js/utils'
@@ -3924,7 +3925,11 @@ export function parseLocalComment(comment, commentThread = undefined) {
     isOwner: !!comment.author_is_channel_owner,
     isMember: !!comment.is_member,
     // Timed comments can start with the space around a timestamp.
-    text: commentAutolinker.link(parseLocalTextRuns(commentTextRuns, 16, { looseChannelNameDetection: true }).trim()),
+    // Skip Autolinker on plain comments without URL/email/phone markers.
+    text: (() => {
+      const parsed = parseLocalTextRuns(commentTextRuns, 16, { looseChannelNameDetection: true }).trim()
+      return mightContainAutolink(parsed) ? commentAutolinker.link(parsed) : parsed
+    })(),
     translationText: getCommentTranslationSource(commentTextRuns),
     imageAttachment: parseLocalCommentImageAttachment(comment.image_attachment),
     isHearted: !!comment.is_hearted,
