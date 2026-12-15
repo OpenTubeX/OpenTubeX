@@ -644,8 +644,14 @@ export async function refreshPlatformFeed() {
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
-    await Promise.all(Object.keys(PLATFORM_FEED_HOOKS).filter(isPlatformEnabled)
-      .map(async platformId => (await getPlatformFeedHooks(platformId)).beforeRefresh?.()))
+    // Their sync is optional, so the feed still refreshes the local follows without it.
+    await Promise.all(Object.keys(PLATFORM_FEED_HOOKS).filter(isPlatformEnabled).map(async platformId => {
+      try {
+        await (await getPlatformFeedHooks(platformId)).beforeRefresh?.()
+      } catch (error) {
+        console.error(`Failed to sync the channels followed on ${platformId}`, error)
+      }
+    }))
     if (controller.signal.aborted) return
     const followed = getFollowedChannels()
     const { getPlatform } = await import('../../platforms/index')
@@ -745,6 +751,8 @@ export async function followPlatformChannel(platformId, id) {
   const { getPlatform } = await import('../../platforms/index')
   const platform = getPlatform(platformId)
   if (!platform) throw new PlatformChannelInputError('Unknown platform')
+  // Loaded before the follow is saved, so a saved follow always reaches the platform
+  const hooks = await getPlatformFeedHooks(platformId)
   // Lets the channel load and save in a hidden Android app
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   let followedChannel
@@ -784,7 +792,6 @@ export async function followPlatformChannel(platformId, id) {
   } finally {
     releaseBackgroundHold()
   }
-  const hooks = await getPlatformFeedHooks(platformId)
   hooks.onFollow?.(followedChannel)
   return { channel: followedChannel, followed: true }
 }
@@ -807,10 +814,11 @@ export async function unfollowPlatformChannel(channel) {
   const key = getPlatformChannelKey(channel)
   const followedChannel = getFollowedChannels().find(entry => getPlatformChannelKey(entry) === key) ??
     { platform: channel.platform, id: channel.id, name: channel.id, url: '' }
+  // Loaded before the unfollow is saved, so a saved unfollow always reaches the platform
+  const hooks = await getPlatformFeedHooks(channel.platform)
   // Forgotten once the setting changes, like channels unfollowed elsewhere
   const saved = await store.dispatch('updateFollowedChannels', followed => followed.filter(entry => getPlatformChannelKey(entry) !== key))
   if (saved === false) return
-  const hooks = await getPlatformFeedHooks(channel.platform)
   hooks.onUnfollow?.(followedChannel)
 }
 

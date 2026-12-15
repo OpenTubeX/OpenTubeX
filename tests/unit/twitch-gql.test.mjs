@@ -14,6 +14,10 @@ test('asks again signed out when Twitch refuses the token, where the caller allo
   assert.deepEqual(await twitchGql({ fetcher, query: '{ user }', token: TOKEN, retryAnonymousOn401: true }), { data: { user: null } })
   assert.deepEqual(authorizations, [`OAuth ${TOKEN}`, null])
   await assert.rejects(twitchGql({ fetcher, query: '{ user }', token: TOKEN }), TwitchUnauthorizedError)
+
+  // Also when the refused response's body already failed
+  const failedBody = () => new Response(new ReadableStream({ start(controller) { controller.error(new Error('Connection reset')) } }), { status: 401 })
+  await assert.rejects(twitchGql({ fetcher: async () => failedBody(), query: '{ user }', token: TOKEN }), TwitchUnauthorizedError)
 })
 
 test('gives up when the caller does, and after its own time limit', async () => {

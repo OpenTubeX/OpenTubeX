@@ -65,7 +65,7 @@ export async function twitchGql(request) {
     signal: withRequestTimeout(signal, timeoutMs)
   })
   if (response.status === 401 && token) {
-    await response.body?.cancel()
+    await discardBody(response)
     // A sign-in that ended still shows what everyone may see
     if (retryAnonymousOn401) return await twitchGql({ ...request, token: null })
     throw new TwitchUnauthorizedError()
@@ -77,12 +77,23 @@ export async function twitchGql(request) {
 }
 
 /**
+ * Frees a response that won't be read. A body that already failed can't
+ * replace the HTTP outcome.
+ * @param {Response} response
+ */
+async function discardBody(response) {
+  try {
+    await response.body?.cancel()
+  } catch { }
+}
+
+/**
  * @param {Response} response
  * @param {number} maxBytes
  */
 async function readLimitedJson(response, maxBytes) {
   if (!response.ok) {
-    await response.body?.cancel()
+    await discardBody(response)
     throw new Error(`Twitch returned HTTP ${response.status}`)
   }
   const result = JSON.parse(await readLimitedText(response, maxBytes))

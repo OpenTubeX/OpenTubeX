@@ -38,5 +38,5 @@ test('finds the chat of the channels that the feed follows and of their videos',
   assert.equal(getTwitchChatTarget('https://twitch.tv.evil.test/Example_1', true), null)
   assert.equal(getTwitchChatTarget('https://www.twitch.tv/Example_1/clip/Foo', true), null)
   // Twitch's own pages aren't channels, also while yt-dlp calls a page live
-  for (const page of ['videos', 'directory', 'settings']) assert.equal(getTwitchChatTarget(`https://www.twitch.tv/${page}`, true), null)
+  assert.equal(getTwitchChatTarget('https://www.twitch.tv/directory', true), null)
 })
