@@ -2092,6 +2092,7 @@ Settings:
       Enable Sync: "diğer cihazlar, telefon, bilgisayar"
     Data Settings:
       Export backup: "yeni cihaza taşı, verileri kaydet, yedek"
+  Turn On Above: Bunu değiştirmek için yukarıdaki “{setting}” ayarını açın.
 Tutorial:
   Skip: Atla
   Next: İleri

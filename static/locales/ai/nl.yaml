@@ -2128,6 +2128,7 @@ Settings:
       Enable Sync: "andere apparaten, telefoon, computer, synchroniseren"
     Data Settings:
       Export backup: "overzetten naar nieuw apparaat, gegevens opslaan, back-up"
+  Turn On Above: Schakel ‘{setting}’ hierboven in om dit te wijzigen.
 Tutorial:
   Skip: Overslaan
   Next: Volgende

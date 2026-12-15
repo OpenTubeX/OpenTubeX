@@ -2095,6 +2095,7 @@ Settings:
       Enable Sync: "muut laitteet, puhelin, tietokone"
     Data Settings:
       Export backup: "siirto uuteen laitteeseen, varmuuskopio, tallenna tiedot"
+  Turn On Above: Voit muuttaa tätä, kun otat yllä asetuksen ”{setting}” käyttöön.
 Tutorial:
   Skip: Ohita
   Next: Seuraava

@@ -2093,6 +2093,7 @@ Settings:
       Enable Sync: "perangkat lain, ponsel, HP, komputer"
     Data Settings:
       Export backup: "pindah ke perangkat baru, simpan data, cadangan"
+  Turn On Above: Nyalakan "{setting}" di atas untuk mengubah ini.
 Tutorial:
   Skip: Lewati
   Next: Berikutnya

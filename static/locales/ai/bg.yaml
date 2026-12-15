@@ -2095,6 +2095,7 @@ Settings:
       Enable Sync: "други устройства, телефон, компютър"
     Data Settings:
       Export backup: "преместване на ново устройство, запазване на данни, резервно копие"
+  Turn On Above: Включете „{setting}“ по-горе, за да промените това.
 Tutorial:
   Skip: Пропускане
   Next: Напред

@@ -2410,6 +2410,7 @@ Settings:
       Enable Sync: "druge naprave, telefon, računalnik"
     Data Settings:
       Export backup: "prenos na novo napravo, shrani podatke, varnostna kopija"
+  Turn On Above: Če želite to spremeniti, zgoraj vklopite »{setting}«.
 Tutorial:
   Skip: Preskoči
   Next: Naprej

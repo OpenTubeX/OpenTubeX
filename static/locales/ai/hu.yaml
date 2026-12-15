@@ -2092,6 +2092,7 @@ Settings:
       Enable Sync: "más eszközök, telefon, számítógép"
     Data Settings:
       Export backup: "átköltözés új eszközre, adatok mentése, biztonsági mentés"
+  Turn On Above: A módosításhoz kapcsolja be fent a(z) „{setting}” beállítást.
 Tutorial:
   Skip: Kihagyás
   Next: Tovább

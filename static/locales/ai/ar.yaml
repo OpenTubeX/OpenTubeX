@@ -2124,6 +2124,7 @@ Settings:
       Enable Sync: "أجهزة أخرى, هاتف, جوال, كمبيوتر"
     Data Settings:
       Export backup: "النقل إلى جهاز جديد, حفظ البيانات, نسخة احتياطية"
+  Turn On Above: فعّل «{setting}» أعلاه لتغيير هذا الإعداد.
 Tutorial:
   Skip: تخطي
   Next: التالي

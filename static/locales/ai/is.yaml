@@ -2098,6 +2098,7 @@ Settings:
       Enable Sync: "önnur tæki, sími, tölva"
     Data Settings:
       Export backup: "flytja í nýtt tæki, vista gögn, öryggisafrit"
+  Turn On Above: Kveiktu á „{setting}“ hér fyrir ofan til að breyta þessu.
 Tutorial:
   Skip: Sleppa
   Next: Næsta

@@ -2157,6 +2157,7 @@ Settings:
       Enable Sync: "іншыя прылады, тэлефон, камп’ютар"
     Data Settings:
       Export backup: "перанос на новую прыладу, захаваць даныя, рэзервовая копія"
+  Turn On Above: Каб змяніць гэта, уключыце «{setting}» вышэй.
 Tutorial:
   Skip: Прапусціць
   Next: Далей

@@ -1530,6 +1530,7 @@ Settings:
       Export backup: "przeniesienie na nowe urządzenie, zapisanie danych, kopia zapasowa"
   Return YouTube Dislike Settings:
     Enable Return YouTube Dislike Description: "Pokazuje szacowaną liczbę łapek w dół z projektu Return YouTube Dislike."
+  Turn On Above: Aby to zmienić, włącz powyżej „{setting}”.
 Tutorial:
   Skip: Pomiń
   Next: Dalej

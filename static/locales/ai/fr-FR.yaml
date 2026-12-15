@@ -2065,6 +2065,7 @@ Settings:
       Enable Sync: "autres appareils, téléphone, portable, ordinateur"
     Data Settings:
       Export backup: "passer à un nouvel appareil, sauvegarde, enregistrer les données"
+  Turn On Above: Activez « {setting} » ci-dessus pour modifier ce paramètre.
 Tutorial:
   Skip: Ignorer
   Next: Suivant

@@ -2147,6 +2147,7 @@ Settings:
       Enable Sync: "andre enheder, telefon, mobil, computer"
     Data Settings:
       Export backup: "flyt til ny enhed, gem data, sikkerhedskopi, backup"
+  Turn On Above: Slå »{setting}« til ovenfor for at ændre dette.
 Tutorial:
   Skip: Spring over
   Next: Næste

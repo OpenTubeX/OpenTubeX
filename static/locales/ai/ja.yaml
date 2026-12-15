@@ -2092,6 +2092,7 @@ Settings:
       Enable Sync: "他のデバイス, スマホ, パソコン"
     Data Settings:
       Export backup: "機種変更, 新しいデバイスに移行, データ保存, バックアップ"
+  Turn On Above: 変更するには、上の「{setting}」をオンにしてください。
 Tutorial:
   Skip: スキップ
   Next: 次へ

@@ -2331,6 +2331,7 @@ Settings:
       Enable Sync: "ander toestelle, foon, selfoon, rekenaar"
     Data Settings:
       Export backup: "skuif na nuwe toestel, rugsteun, stoor data, oordra"
+  Turn On Above: Skakel “{setting}” hierbo aan om dit te verander.
 Tutorial:
   Skip: Slaan oor
   Next: Volgende

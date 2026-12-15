@@ -2197,6 +2197,7 @@ Settings:
       Enable Sync: "دوسرے آلات, فون, کمپیوٹر"
     Data Settings:
       Export backup: "نئے آلے پر منتقل کریں, ڈیٹا محفوظ کریں, بیک اپ"
+  Turn On Above: اسے بدلنے کے لیے اوپر “{setting}” آن کریں۔
 Tutorial:
   Skip: چھوڑیں
   Next: اگلا

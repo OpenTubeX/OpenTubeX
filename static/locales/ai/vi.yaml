@@ -2098,6 +2098,7 @@ Settings:
       Enable Sync: "thiết bị khác, điện thoại, máy tính"
     Data Settings:
       Export backup: "chuyển sang thiết bị mới, lưu dữ liệu, sao lưu"
+  Turn On Above: Bật “{setting}” ở trên để thay đổi mục này.
 Tutorial:
   Skip: Bỏ qua
   Next: Tiếp

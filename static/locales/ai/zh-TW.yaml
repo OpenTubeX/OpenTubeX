@@ -2092,6 +2092,7 @@ Settings:
       Enable Sync: "其他裝置, 手機, 電腦"
     Data Settings:
       Export backup: "移轉到新裝置, 換機, 儲存資料, 備份"
+  Turn On Above: 在上方開啟「{setting}」即可變更此項目。
 Tutorial:
   Skip: 略過
   Next: 下一步

@@ -2092,6 +2092,7 @@ Settings:
       Enable Sync: "jiná zařízení, telefon, mobil, počítač"
     Data Settings:
       Export backup: "přesun na nové zařízení, uložit data, záloha"
+  Turn On Above: Chcete-li to změnit, zapněte výše „{setting}“.
 Tutorial:
   Skip: Přeskočit
   Next: Další

@@ -2370,6 +2370,7 @@ Settings:
       Enable Sync: "kiti įrenginiai, telefonas, kompiuteris"
     Data Settings:
       Export backup: "perkelti į naują įrenginį, išsaugoti duomenis, atsarginė kopija"
+  Turn On Above: Kad tai pakeistumėte, aukščiau įjunkite „{setting}“.
 Tutorial:
   Skip: Praleisti
   Next: Toliau

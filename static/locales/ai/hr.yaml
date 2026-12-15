@@ -2103,6 +2103,7 @@ Settings:
       Enable Sync: "drugi uređaji, mobitel, računalo"
     Data Settings:
       Export backup: "prelazak na novi uređaj, spremanje podataka, sigurnosna kopija"
+  Turn On Above: Uključite „{setting}“ iznad da biste ovo promijenili.
 Tutorial:
   Skip: Preskoči
   Next: Dalje

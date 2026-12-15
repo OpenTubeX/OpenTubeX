@@ -2640,6 +2640,7 @@ Settings:
   Related Settings: "Verwandte Einstellungen"
   Turn Off Elsewhere: "Deaktiviere „{setting}“ unter {location}, um das zu ändern."
   Turn On Elsewhere: "Aktiviere „{setting}“ unter {location}, um das zu ändern."
+  Turn On Above: "Aktiviere oben „{setting}“, um das zu ändern."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "werbung, sponsoren, sponsoren überspringen, intro, outro, eigenwerbung"

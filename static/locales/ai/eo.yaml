@@ -2152,6 +2152,7 @@ Settings:
       Enable Sync: "aliaj aparatoj, telefono, komputilo"
     Data Settings:
       Export backup: "translokiĝi al nova aparato, savkopio, konservi datumojn"
+  Turn On Above: Ŝaltu "{setting}" supre por ŝanĝi ĉi tion.
 Tutorial:
   Skip: Preterlasi
   Next: Sekva

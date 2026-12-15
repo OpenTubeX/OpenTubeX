@@ -2467,6 +2467,7 @@ Settings:
       Enable Sync: "altres dispositius, mòbil, telèfon, ordinador"
     Data Settings:
       Export backup: "passar a un dispositiu nou, desar dades, còpia de seguretat"
+  Turn On Above: Activa «{setting}» a dalt per canviar-ho.
 Tutorial:
   Skip: Omet
   Next: Següent

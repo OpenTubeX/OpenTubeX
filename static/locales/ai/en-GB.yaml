@@ -1966,6 +1966,7 @@ Settings:
     SponsorBlock Settings:
       Segment Categories: "auto skip, skip segments, segment colours, intros, outros"
       Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
+  Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip
   Next: Next

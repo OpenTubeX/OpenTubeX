@@ -73,6 +73,7 @@
       <FtSettingsRow
         v-if="USING_ELECTRON"
         :title="t('Settings.Theme Settings.Tab Layout.Tab Layout')"
+        :description="tabsOffHint"
         :icon="['fas', 'vertical-tabs']"
       >
         <FtSelect
@@ -83,6 +84,7 @@
           :select-names="tabBarPositionNames"
           :select-values="TAB_BAR_POSITIONS"
           :option-icons="[['fas', 'panel-top'], ['fas', 'panel-bottom'], ['fas', 'panel-left'], ['fas', 'panel-right']]"
+          :disabled="!store.getters.getTabsEnabled"
           @change="store.dispatch('updateTabBarPosition', $event)"
         />
       </FtSettingsRow>
@@ -119,25 +121,27 @@
         <FtSettingSwitchRow
           setting="newTabButtonNextToTabs"
           :title="t('Settings.Theme Settings.Show New Tab Button Next to Tabs')"
+          :description="tabsOffHint"
           :icon="['fas', 'plus']"
           :disabled="!store.getters.getTabsEnabled"
         />
         <FtSettingSwitchRow
           setting="toggleTabPlaybackWithIcon"
           :title="t('Settings.Theme Settings.Toggle Playback With Tab Icon')"
-          :description="t('Tooltips.Theme Settings.Toggle Playback With Tab Icon')"
+          :description="tabsOffHint || t('Tooltips.Theme Settings.Toggle Playback With Tab Icon')"
           :icon="['fas', 'play']"
           :disabled="!store.getters.getTabsEnabled"
         />
         <FtSettingSwitchRow
           setting="switchTabsOnMouseRelease"
           :title="t('Settings.Theme Settings.Switch Tabs on Mouse Release')"
-          :description="t('Tooltips.Theme Settings.Switch Tabs on Mouse Release')"
+          :description="tabsOffHint || t('Tooltips.Theme Settings.Switch Tabs on Mouse Release')"
           :icon="['fas', 'arrow-pointer']"
           :disabled="!store.getters.getTabsEnabled"
         />
         <FtSettingsRow
           :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
+          :description="tabsOffHint"
           :icon="['fas', 'circle-half-stroke']"
         >
           <FtSelect
@@ -151,6 +155,7 @@
             ]"
             :select-values="['bar', 'dot']"
             :option-icons="[['fas', 'minus'], ['fas', 'circle']]"
+            :disabled="!store.getters.getTabsEnabled"
             @change="store.dispatch('updateTabLoadingIndicator', $event)"
           />
         </FtSettingsRow>
@@ -235,13 +240,18 @@ const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 
 const { t } = useI18n()
 
-// Tabs can only be turned off in General in the mobile apps.
-const tabsOffHint = computed(() => store.getters.getTabsEnabled
-  ? ''
-  : t('Settings.Turn On Elsewhere', {
-      setting: t('Settings.General Settings.Enable Tabs'),
-      location: t('Settings.General Settings.General Settings')
-    }))
+// The TV layout turns tabs off everywhere, and the mobile apps can turn them
+// off with the switch above.
+const tabsOffHint = computed(() => {
+  if (store.getters.getTabsEnabled) return ''
+  if (store.getters.getTvLayout) {
+    return t('Settings.Turn Off Elsewhere', {
+      setting: t('Settings.Theme Settings.TV Layout'),
+      location: t('Settings.Categories.Appearance')
+    })
+  }
+  return t('Settings.Turn On Above', { setting: t('Settings.General Settings.Enable Tabs') })
+})
 
 const NEW_TAB_POSITION_VALUES = ['end', 'afterCurrent', 'afterCurrentInOrder']
 

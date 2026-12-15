@@ -2104,6 +2104,7 @@ Settings:
       Enable Sync: "digər cihazlar, telefon, kompüter"
     Data Settings:
       Export backup: "yeni cihaza köçür, məlumatları saxla, ehtiyat nüsxə"
+  Turn On Above: Bunu dəyişmək üçün yuxarıda «{setting}» ayarını aktivləşdirin.
 Tutorial:
   Skip: Ötür
   Next: Növbəti

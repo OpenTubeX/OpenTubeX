@@ -2128,6 +2128,7 @@ Settings:
       Enable Sync: "מכשירים אחרים, טלפון, מחשב"
     Data Settings:
       Export backup: "מעבר למכשיר חדש, שמירת נתונים, גיבוי"
+  Turn On Above: כדי לשנות זאת, יש להפעיל את "{setting}" למעלה.
 Tutorial:
   Skip: דילוג
   Next: הבא

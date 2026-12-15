@@ -2349,6 +2349,7 @@ Settings:
       Enable Sync: "다른 기기, 휴대폰, 컴퓨터"
     Data Settings:
       Export backup: "새 기기로 이전, 기기 변경, 데이터 저장, 백업"
+  Turn On Above: 이 설정을 변경하려면 위에서 ‘{setting}’ 설정을 켜세요.
 Tutorial:
   Skip: 건너뛰기
   Next: 다음

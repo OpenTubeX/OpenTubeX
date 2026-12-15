@@ -2144,6 +2144,7 @@ Settings:
       Enable Sync: "други уређаји, телефон, рачунар"
     Data Settings:
       Export backup: "пренос на нови уређај, сачувај податке, резервна копија"
+  Turn On Above: Укључите „{setting}“ изнад да бисте ово променили.
 Tutorial:
   Skip: Прескочи
   Next: Даље

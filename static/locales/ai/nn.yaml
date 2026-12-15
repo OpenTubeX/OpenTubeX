@@ -2267,6 +2267,7 @@ Settings:
       Enable Sync: "andre einingar, telefon, datamaskin, synkronisere"
     Data Settings:
       Export backup: "flytte til ny eining, lagre data, tryggingskopi"
+  Turn On Above: Slå på «{setting}» ovanfor for å endre dette.
 Tutorial:
   Skip: Hopp over
   Next: Neste

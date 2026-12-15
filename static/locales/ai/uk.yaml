@@ -2092,6 +2092,7 @@ Settings:
       Enable Sync: "інші пристрої, телефон, комп’ютер"
     Data Settings:
       Export backup: "перенесення на новий пристрій, зберегти дані, резервна копія"
+  Turn On Above: Щоб змінити це, увімкніть «{setting}» вище.
 Tutorial:
   Skip: Пропустити
   Next: Далі

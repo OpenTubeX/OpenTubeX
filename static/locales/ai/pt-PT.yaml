@@ -2072,6 +2072,7 @@ Settings:
       Enable Sync: "outros dispositivos, telemóvel, computador, sincronizar"
     Data Settings:
       Export backup: "mudar para outro dispositivo, guardar dados, cópia de segurança"
+  Turn On Above: Ative «{setting}» acima para alterar isto.
 Tutorial:
   Skip: Ignorar
   Next: Seguinte

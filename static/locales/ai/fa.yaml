@@ -2157,6 +2157,7 @@ Settings:
       Enable Sync: "دستگاه‌های دیگر, گوشی, تلفن, کامپیوتر, رایانه"
     Data Settings:
       Export backup: "انتقال به دستگاه جدید, پشتیبان, بکاپ, ذخیره داده‌ها"
+  Turn On Above: برای تغییر این مورد، «{setting}» را در بالا روشن کنید.
 Tutorial:
   Skip: ردکردن
   Next: بعدی

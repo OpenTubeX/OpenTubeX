@@ -2092,6 +2092,7 @@ Settings:
       Enable Sync: "beste gailuak, telefonoa, mugikorra, ordenagailua"
     Data Settings:
       Export backup: "gailu berrira eraman, babeskopia, gorde datuak"
+  Turn On Above: Hau aldatzeko, aktibatu goiko «{setting}».
 Tutorial:
   Skip: Saltatu
   Next: Hurrengoa

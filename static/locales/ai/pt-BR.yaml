@@ -2045,6 +2045,7 @@ Settings:
       Enable Sync: "outros dispositivos, celular, computador, sincronizar"
     Data Settings:
       Export backup: "passar para outro aparelho, salvar dados, cópia de segurança"
+  Turn On Above: Ative “{setting}” acima para alterar isto.
 Tutorial:
   Skip: Ignorar
   Next: Seguinte

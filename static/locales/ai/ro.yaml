@@ -2094,6 +2094,7 @@ Settings:
       Enable Sync: "alte dispozitive, telefon, calculator, sincronizare"
     Data Settings:
       Export backup: "mutare pe un dispozitiv nou, salvare date, copie de rezervă"
+  Turn On Above: Activează „{setting}” mai sus pentru a modifica această opțiune.
 Tutorial:
   Skip: Omite
   Next: Înainte

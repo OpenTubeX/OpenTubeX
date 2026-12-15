@@ -2102,6 +2102,7 @@ Settings:
       Enable Sync: "dyfeisiau eraill, ffôn, cyfrifiadur"
     Data Settings:
       Export backup: "symud i ddyfais newydd, cadw data, copi wrth gefn"
+  Turn On Above: Trowch ‘{setting}’ ymlaen uchod i newid hyn.
 Tutorial:
   Skip: Hepgor
   Next: Nesaf

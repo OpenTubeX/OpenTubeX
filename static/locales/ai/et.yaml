@@ -2021,6 +2021,7 @@ Settings:
       Enable Sync: "teised seadmed, telefon, arvuti"
     Data Settings:
       Export backup: "uude seadmesse kolimine, varukoopia, andmete salvestamine"
+  Turn On Above: Selle muutmiseks lülita ülal sisse „{setting}“.
 Tutorial:
   Skip: Jäta vahele
   Next: Edasi

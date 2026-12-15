@@ -2135,6 +2135,7 @@ Settings:
       Enable Sync: "பிற சாதனங்கள், தொலைபேசி, கணினி, மொபைல்"
     Data Settings:
       Export backup: "புதிய சாதனத்திற்கு மாற்று, தரவைச் சேமி, காப்புப்பிரதி"
+  Turn On Above: இதை மாற்ற, மேலே உள்ள “{setting}” என்பதை இயக்கவும்.
 Tutorial:
   Skip: தவிர்
   Next: அடுத்து
