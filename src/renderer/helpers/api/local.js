@@ -2722,9 +2722,13 @@ export const getLocalVideoChannels = createWatchNextLookup(response => parseLoca
  */
 export const getLocalVideoDescription = createWatchNextLookup((response) => {
   const description = response.contents_memo?.getType(YTNodes.VideoSecondaryInfo)[0]?.description
-  return description?.text?.trim()
-    ? description
-    : response.contents_memo?.getType(YTNodes.ExpandableVideoDescriptionBody)[0]?.attributed_description_body_text
+  if (description?.text?.trim()) return description
+
+  // YouTube can omit the main watch panels while retaining the description in the description panel
+  /** @type {YTNodes.StructuredDescriptionContent | undefined} */
+  const structuredDescription = response.engagement_panels
+    ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+  return structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))?.attributed_description_body_text
 })
 
 /**
