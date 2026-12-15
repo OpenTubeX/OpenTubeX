@@ -146,7 +146,7 @@ export function createCommandPaletteRegistry(context) {
   }))
 
   // Downloads is listed on the web too, to say that it needs the app.
-  for (const { type, titleKey, aliases, icon } of getPaletteSettingsCategories(true)) {
+  for (const { type, titleKey, aliases, icon } of getPaletteSettingsCategories(true, { isElectron, isCapacitor })) {
     const desktopOnly = type === 'download' && !isElectron && !isCapacitor
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
     commands.push(command(`settings.${type}`, t(titleKey), groups.settings, {
@@ -314,7 +314,7 @@ function addSettingsSearchCommands(commands, context) {
     supportsAutoPictureInPictureMinimize,
     systemUsesDarkTheme,
   } = context
-  const sections = getPaletteSettingsCategories(supportsThumbnailSaving)
+  const sections = getPaletteSettingsCategories(supportsThumbnailSaving, { isElectron, isCapacitor })
     .map(({ type, titleKey, descriptionKey, icon }) => ({
       type,
       icon,
@@ -522,14 +522,18 @@ function command(id, label, group, options) {
   }
 }
 
-/** The settings categories, without the tabs that only the settings window shows */
-function getPaletteSettingsCategories(supportsDownloads) {
+/**
+ * The settings categories, without the tabs that only the settings window shows
+ * @param {boolean} supportsDownloads
+ * @param {{ isElectron: boolean, isCapacitor: boolean }} platform
+ */
+function getPaletteSettingsCategories(supportsDownloads, { isElectron, isCapacitor }) {
   return getSettingsCategories({
     supportsDownloads,
     supportsYouTubeAccount,
     showTwitchAccount: false,
     supportsExternalSoftware: false,
     // Only names General's Tabs tab in its aliases
-    supportsTabs: !!process.env.IS_ELECTRON || !!process.env.IS_CAPACITOR,
+    supportsTabs: isElectron || isCapacitor,
   })
 }
