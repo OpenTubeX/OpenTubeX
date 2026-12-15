@@ -6411,8 +6411,10 @@ export default defineComponent({
       if (
         Number.isFinite(mediaMetadata?.duration) &&
         mediaMetadata.duration > 0 &&
-        // A recently ended stream may only keep its last hours available
-        ((this.localFilePlayback && !this.localPlaybackIsSection) || this.isPostLiveDvr || !Number.isFinite(this.videoLengthSeconds) || this.videoLengthSeconds <= 0)
+        // A recently ended stream may only keep its last hours available,
+        // and a section's length isn't the video's, which its history records.
+        !this.localPlaybackIsSection &&
+        (this.localFilePlayback || this.isPostLiveDvr || !Number.isFinite(this.videoLengthSeconds) || this.videoLengthSeconds <= 0)
       ) {
         this.videoLengthSeconds = mediaMetadata.duration
       }
