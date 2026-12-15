@@ -35,5 +35,9 @@ for (const [platform, lock] of [['Web Locks', withLock], ['no Web Locks', withou
     // A failure releases the lock.
     assert.equal(await lock(name, () => 'free', { ifAvailable: true }), 'free')
     assert.deepEqual(order, ['first', 'second'])
+    // The lock is free as soon as its work ends, as with Web Locks. `then`
+    // continues right away, also with the promises of the other context.
+    const next = await lock(name, () => 'held').then(() => lock(name, () => 'next', { ifAvailable: true }))
+    assert.equal(next, 'next')
   })
 }

@@ -27,9 +27,10 @@ export function withLock(name, callback, { ifAvailable = false } = {}) {
   if (ifAvailable && lock.pending > 0) return Promise.resolve(null)
   localLocks.set(name, lock)
   lock.pending++
-  const result = lock.tail.then(callback)
-  lock.tail = result.then(() => {}, () => {}).then(() => {
+  // Released before the caller continues, like Web Locks
+  const result = lock.tail.then(callback).finally(() => {
     if (--lock.pending === 0 && localLocks.get(name) === lock) localLocks.delete(name)
   })
+  lock.tail = result.then(() => {}, () => {})
   return result
 }
