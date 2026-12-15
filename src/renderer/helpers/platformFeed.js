@@ -501,7 +501,16 @@ export function platformFeedNeedsRefresh() {
 export async function refreshPlatformFeedIfNeeded() {
   if (getFollowedChannels().length === 0) return
   await platformFeedCacheLoaded
-  if (!platformFeedRefreshing.value && platformFeedNeedsRefresh()) refreshPlatformFeed()
+  if (!platformFeedNeedsRefresh()) return
+  if (!platformFeedRefreshing.value) {
+    refreshPlatformFeed()
+    return
+  }
+  // The running refresh, also one of another window, loads the channels that
+  // were followed when it started, so the feed checks again once it ends
+  crossWindowRefresh.checkWhenIdle(() => {
+    if (platformFeedNeedsRefresh()) refreshPlatformFeed()
+  })
 }
 
 /**

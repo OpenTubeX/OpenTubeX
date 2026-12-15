@@ -369,6 +369,45 @@ test.describe('Channels on other platforms', () => {
       expect(otherRequests).toEqual([])
     })
 
+    test('loads a channel followed while another window refreshes once that refresh ends', async ({ app, page }) => {
+      const users = { [CHANNEL.id]: twitchUser(CHANNEL), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL) }
+      const requests = await mockTwitch(page, users)
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const titles = '#subscriptionsPanel [data-platform-section="videos"] .h3Title'
+      await expect(page.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      // Twitch doesn't answer this window's refresh until it is canceled
+      const hang = () => {}
+      await page.route('https://gql.twitch.tv/gql', hang)
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ }).click()
+      const loading = page.locator('[data-platforms-tab] .tabLoadingIndicator')
+      await expect(loading).toBeVisible()
+
+      const other = await openNewWindowFromTabBar(app, page)
+      await waitForAppReady(other)
+      const otherRequests = await mockTwitch(other, users)
+      await goTo(other, 'subscriptions')
+      await other.locator('[data-platforms-tab]').click()
+      await expect(other.locator('[data-platforms-tab] .tabLoadingIndicator')).toBeVisible()
+
+      // Followed after the running refresh took the channels, as through a sync
+      await other.evaluate(channel => window.$store.dispatch('updateFollowedChannels', followed => [...followed, channel]), followed(OTHER_CHANNEL))
+      await page.unroute('https://gql.twitch.tv/gql', hang)
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Cancel Refresh' }).click()
+
+      // The newest and the older VODs of both channels came out at the same time
+      for (const window of [other, page]) {
+        await expect(window.locator(titles)).toHaveCount(4)
+        await expect(window.locator(titles).filter({ hasText: 'Other newest VOD' })).toHaveCount(1)
+      }
+      await expect(loading).toHaveCount(0)
+      await expect(other.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
+      // One of the windows loads it, not both
+      const loadsOfOther = [...requests, ...otherRequests].filter(variables => JSON.stringify(variables).includes(OTHER_CHANNEL.id))
+      expect(loadsOfOther).toHaveLength(1)
+    })
+
     test('takes over the items and history that earlier versions cached', async ({ page }) => {
       const requests = await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
       const key = `twitch:${CHANNEL.id}`

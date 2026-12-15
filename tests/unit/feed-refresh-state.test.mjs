@@ -64,3 +64,32 @@ test('a refresh that replaces the running one of its window keeps it refreshing'
   refresh.end()
   assert.equal(window.refreshing.value, false)
 })
+
+test('of the windows that wait for a refresh, one starts the next and the others wait for that', async () => {
+  const windows = [await openWindow('waiting-a'), await openWindow('waiting-b')]
+  const refreshing = await openWindow('waiting-refreshing')
+  const refresh = refreshing.start()
+  await until(() => windows.every(window => window.refreshing.value))
+
+  // The running refresh lacks what changed since it started, until a later one loads it
+  let needed = true
+  const started = []
+  const checks = windows.map((window, index) => {
+    const check = () => {
+      if (needed) started.push({ index, refresh: window.start() })
+    }
+    const pending = window.checkWhenIdle(check)
+    // Calls made meanwhile share the check
+    assert.equal(window.checkWhenIdle(check), pending)
+    return pending
+  })
+  refresh.end()
+  await until(() => started.length > 0)
+  await new Promise(resolve => setTimeout(resolve, 50))
+  assert.equal(started.length, 1)
+
+  needed = false
+  started[0].refresh.end()
+  await Promise.all(checks)
+  assert.equal(started.length, 1)
+})
