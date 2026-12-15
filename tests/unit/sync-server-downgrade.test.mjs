@@ -14,6 +14,7 @@ import {
   withRemoteSyncDeletions,
 } from '../../src/renderer/helpers/sync-deletions.js'
 import * as dataScopes from '../../src/renderer/helpers/sync-data-scope.js'
+import * as syncCollections from '../../src/renderer/helpers/sync-collections.js'
 import { isValidSeparateProfileId } from '../../src/datastores/profileDatastoreNames.js'
 import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import * as releasedClient from '../helpers/released-sync-sessions.mjs'
@@ -205,6 +206,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     withRemoteSyncDeletions,
     syncDeletionListKey,
     ...dataScopes,
+    ...syncCollections,
     getDataScope: () => dataScope,
     deepCopy: structuredClone,
     createSyncServerRequestHeaders,

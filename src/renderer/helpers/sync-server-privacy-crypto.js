@@ -1,5 +1,6 @@
 // @ts-check
 import { base64ToBytes, bytesToBase64 } from './sync-server-protocol.js'
+import { LEGACY_DOCUMENT_COLLECTIONS } from './sync-collections.js'
 import {
   SYNC_DATA_NEWER_VERSION_MESSAGE,
   SYNC_DATA_UNSUPPORTED_MESSAGE,
@@ -19,14 +20,6 @@ const PADDING_BLOCK_BYTES = 64 * 1024
 const COMPRESSED_LENGTH_BYTES = 4
 const UNBOUND_ADDITIONAL_DATA = new TextEncoder().encode('OpenTubeX encrypted sync v1')
 const GZIP_COMPRESSION = 'gzip'
-const LEGACY_DOCUMENT_COLLECTIONS = [
-  'subscriptions',
-  'playlists',
-  'history',
-  'playbackSpeeds',
-  'subscriptionGroups',
-  'playlistBookmarks',
-]
 
 /**
  * What a payload holds, which its encryption authenticates, so a server cannot

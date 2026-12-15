@@ -95,7 +95,13 @@ import {
   withRemoteSyncDeletions,
 } from '../../helpers/sync-deletions.js'
 import {
+  LEGACY_SYNC_COLLECTIONS,
   SCOPED_SYNC_COLLECTIONS,
+  enabledSyncCollections,
+  syncCollection,
+  syncCollectionOfDeletionList,
+} from '../../helpers/sync-collections.js'
+import {
   supportsSeparateProfiles,
   dataScopeLoading,
   fromSharedSyncDeletionMarks,
@@ -116,13 +122,6 @@ import {
 } from '../../helpers/sync-server-oidc'
 
 const ENCRYPTED_SYNC_RETRIES = 3
-const LEGACY_ENCRYPTED_COLLECTIONS = [
-  'subscriptions',
-  'playlists',
-  'history',
-  'profiles',
-  'playlistBookmarks',
-]
 
 const collectionCache = new SyncCollectionCache()
 const oidcCallbacks = new SyncServerOidcCallbacks()
@@ -476,18 +475,21 @@ function getSyncAccount(settings) {
     settings.syncServerPrivacyKey, settings.syncServerPrivacySalt]
 }
 
-// Nested lists share their parent's sync setting.
-const DELETION_MARK_STAGES = { playlistVideos: 'playlists', profileChannels: 'profiles' }
+/**
+ * The stage that merges the items of a deletion list. Nested lists share
+ * their parent's.
+ * @param {string} list
+ */
+function deletionListStage(list) {
+  return syncCollectionOfDeletionList(list)?.name ?? list
+}
 
 function isSameSyncAccount(settings, account) {
   return getSyncAccount(settings).every((value, index) => value === account[index])
 }
 
-const syncsNotifications = process.env.IS_NATIVE
-// The renderer that syncs while the Android app is closed leaves out live
-// reminders, because the notification plugin that schedules them belongs to
-// the app's renderer.
-const syncsLiveReminders = syncsNotifications && !isAndroidBackgroundRenderer
+/** @type {import('../../helpers/sync-collections.js').SyncPlatform} */
+const SYNC_PLATFORM = { native: Boolean(process.env.IS_NATIVE), backgroundRenderer: isAndroidBackgroundRenderer }
 
 /** @param {boolean} allTabs false for a window that learns of a sync other windows announced */
 function showDataLossToast(allTabs) {
@@ -660,34 +662,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       await dispatch('updateSyncServerSnapshot', JSON.stringify({ ...saved, settings }), { root: true })
     },
   }
-  // Separate profiles only sync with encryption.
-  const syncsScope = dataScope === null || encrypted
   const stages = [
     ...(encrypted ? ['download'] : []),
-    ...(settings.syncServerSyncSubscriptions && syncsScope ? ['subscriptions'] : []),
-    ...(settings.syncServerSyncPlaylists && syncsScope ? ['playlists'] : []),
-    ...(settings.syncServerSyncPlaylists && syncsScope ? ['playlistBookmarks'] : []),
-    ...(settings.syncServerSyncHistory && syncsScope ? ['history'] : []),
-    ...(encrypted && settings.syncServerSyncWatchStats ? ['watchStats'] : []),
-    ...(syncsLiveReminders && encrypted &&
-      settings.syncServerSyncLiveReminders
-      ? ['liveReminders']
-      : []),
-    ...(syncsNotifications && encrypted && settings.syncServerSyncNotifications
-      ? ['notificationDismissals']
-      : []),
-    ...(settings.syncServerSyncProfiles ? ['profiles'] : []),
-    ...(encrypted && settings.syncServerSyncProfiles ? ['separateProfiles'] : []),
-    ...(process.env.IS_NATIVE &&
-      encrypted &&
-      settings.syncServerSyncSessions
-      ? ['sessionsV2']
-      : []),
-    // The settings collection also holds the settings of channels and
-    // playlists, which sync with them.
-    ...(encrypted && (settings.syncServerSyncSettings || settings.syncServerSyncSubscriptions || settings.syncServerSyncPlaylists)
-      ? ['settings']
-      : []),
+    ...enabledSyncCollections(settings, { encrypted, dataScope, platform: SYNC_PLATFORM }),
     ...(encrypted ? ['upload'] : []),
     'finishing',
   ]
@@ -718,9 +695,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   async function runStage(stage, callback) {
     assertSyncStillActive()
-    const progressStage = ['seenVideos', 'seenPosts', 'seenRssItems'].includes(stage)
-      ? 'history'
-      : stage === 'separateProfiles' ? 'profiles' : stage
+    const progressStage = syncCollection(stage)?.progressStage ?? stage
     if (progressStarted) {
       commit('setSyncServerProgress', {
         stage: progressStage,
@@ -890,6 +865,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     }
   }
 
+  // Merges each collection of `SYNC_COLLECTIONS` with its own function.
   async function applyCollection(collection, targetClient) {
     const onRetryBaseline = getBaseline => { retryBaselines[collection] = getBaseline }
     switch (collection) {
@@ -1040,6 +1016,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         }
         break
       }
+      default:
+        throw new Error(`No merge for the sync collection ${collection}`)
     }
   }
 
@@ -1148,7 +1126,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             : createEmptySyncDocument()
         // Legacy data is the shared data, which migrates while a shared profile is active.
         const uploadCollections = manifest.legacy_data || legacyEncrypted?.payload
-          ? Array.from(new Set([...enabledCollections, ...LEGACY_ENCRYPTED_COLLECTIONS
+          ? Array.from(new Set([...enabledCollections, ...LEGACY_SYNC_COLLECTIONS
               .filter(collection => remoteName(collection) === collection)]))
           : enabledCollections
         const hasLegacyPlaybackSpeeds = manifest.collections.some(
@@ -1272,7 +1250,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         if (encryptedCollections.shareDeletions) {
           const includeKey = key => {
             const collection = parseSyncDeletionListKey(key)?.[1].split(':', 1)[0] ?? ''
-            return encryptedCollections.enabled.includes(DELETION_MARK_STAGES[collection] ?? collection)
+            return encryptedCollections.enabled.includes(deletionListStage(collection))
           }
           const unsent = unsentSyncDeletionMarks.read(deletionMarksAccount)
           const { deletionMarks } = encryptedCollections
@@ -1474,7 +1452,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     }
     // Lists this sync didn't merge keep their decisions for a sync that does.
     const merged = ([key]) => {
-      const stage = DELETION_MARK_STAGES[key.split(':', 1)[0]] ?? key.split(':', 1)[0]
+      const stage = deletionListStage(key.split(':', 1)[0])
       return appliedCollections.has(stage) && !skippedCollections.has(stage)
     }
     syncDeletions.release(Object.fromEntries(commonDeletions.filter(merged)))

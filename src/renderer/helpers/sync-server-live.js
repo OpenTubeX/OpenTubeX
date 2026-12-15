@@ -7,6 +7,7 @@ import { isScopedSubscriptionSettingsSyncKey } from './subscription-settings-syn
 import { PLAYLIST_PREFERENCES_SYNC_KEYS, normalizePlaylistPreferences } from './playlist-preferences-sync.js'
 import { parseCaptionSettings } from './player/caption-settings.js'
 import { isVideoId } from '../../sharedUtils.js'
+import { syncCollection } from './sync-collections.js'
 
 // Decrypted collections are cached only for this renderer session. A new account,
 // key, or token starts with an empty cache; snapshots remain merge baselines.
@@ -107,19 +108,14 @@ function describeItemNameChanges(before, after, title, add, rename, update) {
   }
 }
 
-function describeCollectionChanges(collection, before, after, changes, channelNames) {
-  const id = collection === 'subscriptions'
-    ? entry => entry?.id
-    : collection === 'playlistBookmarks'
-      ? entry => entry?.playlist?.id
-      : entry => entry?.playlist?.id ?? entry?.group?.id
-  const oldItems = byId(before, id)
-  const newItems = byId(after, id)
-  const title = entry => activityText(collection === 'subscriptions'
-    ? entry?.name
-    : collection === 'playlistBookmarks'
-      ? entry?.playlist?.title
-      : entry?.playlist?.title ?? entry?.group?.title)
+/**
+ * @param {string} collection
+ * @param {{ id: (entry: any) => unknown, title: (entry: any) => unknown }} activity How the collection names its items
+ */
+function describeCollectionChanges(collection, activity, before, after, changes, channelNames) {
+  const oldItems = byId(before, activity.id)
+  const newItems = byId(after, activity.id)
+  const title = entry => activityText(activity.title(entry))
   const add = (action, item, parent) => {
     if (item) changes.push({ collection, action, item, ...(parent ? { parent } : {}) })
     else addSummary(changes, 'collection', collection)
@@ -262,7 +258,8 @@ function subscriptionPreferences(value) {
 
 // `playlists` are server playlist headers, whose IDs key the playlist preferences.
 export function createSyncActivity(collection, before, after, deviceId, deviceName, subscriptions = [], playlists = []) {
-  if (['history', 'seenVideos', 'seenPosts', 'seenRssItems', 'sessions', 'sessionsV2'].includes(collection)) return null
+  const activity = syncCollection(collection)?.activity
+  if (collection !== 'settings' && !activity) return null
   const changes = []
   const channelNames = new Map(subscriptions.map(channel => [channel.id, activityText(channel.name)]))
   if (collection === 'settings') {
@@ -303,9 +300,8 @@ export function createSyncActivity(collection, before, after, deviceId, deviceNa
         (typeof value === 'string' && new TextEncoder().encode(value).length > 128)
       changes.push({ key: entry.key, value: summaryOnly ? null : value })
     }
-  } else if (['subscriptions', 'playlists', 'profiles', 'playlistBookmarks'].includes(collection) &&
-      JSON.stringify(before) !== JSON.stringify(after)) {
-    describeCollectionChanges(collection, before, after, changes, channelNames)
+  } else if (activity && JSON.stringify(before) !== JSON.stringify(after)) {
+    describeCollectionChanges(collection, activity, before, after, changes, channelNames)
   }
   if (changes.length > MAX_ACTIVITY_CHANGES) {
     changes.splice(MAX_ACTIVITY_CHANGES - 1, Infinity, { collection: collection === 'settings' ? 'settings' : collection })
