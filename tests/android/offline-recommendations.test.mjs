@@ -85,7 +85,9 @@ test('Android swaps cached recommendations for saved thumbnails on disconnect an
           videoId: index === 1 ? '' : `saved00000${index}`,
           title: `Saved audio ${index + 1}`,
           author: 'Offline channel',
-          ...(index === 1 ? { retryPayload: { externalUrl: 'https://example.com/video' } } : {}),
+          // A YouTube link of its own, like a video a feed linked to, since
+          // downloads of other sites play on their own page instead
+          ...(index === 1 ? { retryPayload: { externalUrl: 'https://www.youtube.com/watch?v=saved000001' } } : {}),
           status: 'completed',
           mode: 'audio',
           thumbnail,
