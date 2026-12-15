@@ -505,8 +505,13 @@ test('keeps Up Next and its filter menu when the filters hide every recommendati
     const store = component.proxy.$store
     await store.dispatch('updateHideRecommendedVideos', false)
     await store.dispatch('updateHideSavedInUpNext', 'allPlaylists')
+    await store.dispatch('updateForbiddenTitles', JSON.stringify(['blocked']))
     await store.dispatch('addVideo', { _id: 'favorites', videoData: { videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', lengthSeconds: 60, type: 'video' } })
-    component.proxy.recommendedVideos = [{ videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', type: 'video' }]
+    // The blocked title leaves the card even without the Up Next filters.
+    component.proxy.recommendedVideos = [
+      { videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', type: 'video' },
+      { videoId: 'video000007', title: 'Blocked title', type: 'video' },
+    ]
   })
   const upNext = page.locator('.watchVideoRecommendations').filter({ has: page.getByRole('heading', { name: 'Up Next', exact: true }) })
   await expect(upNext.getByText('Your filters hide every recommended video.')).toBeVisible()
@@ -516,6 +521,35 @@ test('keeps Up Next and its filter menu when the filters hide every recommendati
   await expect(upNext.getByText('Saved video', { exact: true })).toBeVisible()
   await expect(upNext.getByText('Your filters hide every recommended video.')).toHaveCount(0)
   await expect.poll(() => watch.evaluate(component => component.proxy.$store.getters.getHideSavedInUpNext)).toBe('off')
+})
+
+test('counts down to the next allowed video when the Up Next filters change during the countdown', async ({ app, page }) => {
+  const { video, watch } = await openVideo({ app, page })
+  await watch.evaluate(async component => {
+    const store = component.proxy.$store
+    await store.dispatch('updateHideRecommendedVideos', false)
+    // Long enough that the countdown cannot end while the filters change
+    await store.dispatch('updateDefaultInterval', 60)
+    await store.dispatch('addVideo', { _id: 'watchLater', videoData: { videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', lengthSeconds: 60, type: 'video' } })
+    component.proxy.autoplayNextRecommendedVideo = true
+    component.proxy.recommendedVideos = [
+      { videoId: 'video000006', title: 'Saved video', authorId: 'saved-channel', type: 'video' },
+      { videoId: 'video000007', title: 'Subscribed channel video', authorId: 'subscribed-channel', type: 'video' },
+    ]
+  })
+  await endVideo(video)
+  const countdownVideoId = () => watch.evaluate(component => component.proxy.autoplayCountdown?.video.videoId ?? null)
+  await expect.poll(countdownVideoId).toBe('video000006')
+  await watch.evaluate(component => component.proxy.$store.dispatch('updateHideSavedInUpNext', 'favoritesAndWatchLater'))
+  await expect.poll(countdownVideoId).toBe('video000007')
+  await watch.evaluate(async component => {
+    const store = component.proxy.$store
+    await store.dispatch('updateProfile', { ...store.getters.getActiveProfile, subscriptions: [{ id: 'subscribed-channel', name: 'Subscribed', thumbnail: '' }] })
+    await store.dispatch('updateHideSubscribedInUpNext', true)
+  })
+  await expect.poll(countdownVideoId).toBeNull()
+  await expect(page.locator('.autoplayCountdownOverlay')).toHaveCount(0)
+  expect(await watch.evaluate(component => component.proxy.playNextTimeout)).toBeNull()
 })
 
 test('uses original recommendation titles only for the entire-app preference and handles late replies', async ({ app, page }) => {
