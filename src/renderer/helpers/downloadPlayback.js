@@ -27,8 +27,9 @@ export function isRssEpisodeDownload(download) {
  */
 export function isSectionDownload(download) {
   const { startTime, endTime } = download?.retryPayload ?? {}
-  // Like the download, which ignores times it can't read
-  return parseDownloadTimestamp(startTime) !== null || parseDownloadTimestamp(endTime) !== null
+  // Like the download, which ignores times it can't read. A range from the
+  // start to the end, such as a start time of 00:00 alone, saves the whole media.
+  return (parseDownloadTimestamp(startTime) ?? 0) > 0 || parseDownloadTimestamp(endTime) !== null
 }
 
 /** Platform and status gates shared by download actions; files are checked separately. */

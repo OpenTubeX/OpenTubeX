@@ -221,7 +221,9 @@ test('maps each downloaded video to its newest playable download, preferring vid
     8: { id: 8, status: 'completed', mode: 'video', files: [file('avi', { path: '/downloads/avi.avi' }), file('upper', { path: '/downloads/upper.MKV' })] },
     // A newer section of a video doesn't stand in for it, nor marks a video as downloaded
     9: { id: 9, status: 'completed', mode: 'video', retryPayload: { startTime: '1:00' }, files: [file('older'), file('section')] },
-  })].toSorted(), [['audio', 2], ['both', 1], ['older', 3], ['upper', 8]])
+    // Starting at 00:00 without an end saves the whole video
+    10: { id: 10, status: 'completed', mode: 'video', retryPayload: { startTime: '00:00' }, files: [file('fromStart')] },
+  })].toSorted(), [['audio', 2], ['both', 1], ['fromStart', 10], ['older', 3], ['upper', 8]])
 })
 
 test('opens a card with its own download unless the inherited playlist download contains it', () => {

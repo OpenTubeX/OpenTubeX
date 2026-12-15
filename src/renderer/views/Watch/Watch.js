@@ -846,9 +846,10 @@ export default defineComponent({
     offlineDownloadSuggestions: function () {
       const seen = new Set([this.videoId])
       return Object.values(this.$store.getters.getYtDlpDownloads)
-        // Media of other sites plays on its own page, not among YouTube videos
+        // Media of other sites plays on its own page, not among YouTube videos,
+        // and a section isn't the video it is part of.
         .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode) &&
-          !isExternalMediaDownload(download))
+          !isExternalMediaDownload(download) && !isSectionDownload(download))
         .toSorted((a, b) => b.id - a.id)
         .flatMap(download => (download.files ?? []).filter(isPlayableDownloadFile).map(file => ({
           videoId: file.videoId,
