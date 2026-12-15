@@ -1,0 +1,55 @@
+/* Material 3 Expressive status: a tonal pill on the navigation surface, with a
+   leading icon, or the loading indicator while it reconnects, and a Label
+   Large message. The bar spans the window, so pages reserve its full height. */
+.connectionStatus {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+  padding-block: 4px;
+  padding-inline: 12px;
+  background-color: var(--side-nav-color);
+  color: var(--primary-text-color);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.connectionStatusPill {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  min-inline-size: 0;
+  padding-block: 6px;
+  padding-inline: 10px 16px;
+  background-color: var(--md-sys-color-surface-container-highest, color-mix(in srgb, var(--primary-text-color) 12%, var(--card-bg-color)));
+  border-radius: var(--shape-corner-full);
+  transition: background-color var(--motion-default-effects);
+}
+
+/* A tonal green that keeps the theme's text readable on light and dark cards. */
+.restored .connectionStatusPill {
+  background-color: color-mix(in oklab, #1e8e3e 30%, var(--card-bg-color));
+}
+
+.connectionStatusIcon {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  font-size: 24px;
+}
+
+/* An outage can last for hours, and a running animation keeps Android
+   redrawing the app at the display's refresh rate. Morph for about nine
+   seconds, ending all three motions together, then keep the last shape. */
+.connectionStatusIcon :deep(.activeIndicator) {
+  animation-iteration-count: 2, 3.5, 1.95;
+  animation-fill-mode: forwards;
+}

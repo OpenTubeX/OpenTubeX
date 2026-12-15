@@ -1,0 +1,125 @@
+.filterChips {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filterChipsTitle {
+  margin-block-end: 8px;
+  padding: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.filterChipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Material 3 filter chips. A selected chip is filled, and a check mark
+   leads its label. */
+.filterChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-block-size: 32px;
+  padding-block: 5px;
+  padding-inline: 16px;
+  border: 1px solid color-mix(in srgb, var(--secondary-text-color) 65%, transparent);
+  border-radius: var(--shape-corner-small);
+  color: var(--primary-text-color);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast-effects),
+    border-color var(--motion-fast-effects),
+    border-radius var(--motion-fast-spatial);
+}
+
+.filterChip:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+}
+
+.filterChip:active {
+  background-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+}
+
+.filterChip:has(.filterChipInput:focus-visible) {
+  outline: var(--focus-border-width) solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.filterChip:has(.filterChipInput:checked) {
+  padding-inline-start: 8px;
+  border-color: transparent;
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--selected-container-color);
+  color: var(--on-selected-container-color);
+}
+
+.filterChip:has(.filterChipInput:checked):hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--selected-container-color));
+}
+
+.filterChip:has(.filterChipInput:checked):active {
+  background-color: color-mix(in srgb, var(--primary-text-color) 12%, var(--selected-container-color));
+}
+
+.filterChip.hasIcon {
+  padding-inline-start: 8px;
+}
+
+/* FtIcon draws its glyph at 1em, so the font size sets the icon size. */
+.filterChipIcon,
+.filterChipCheck {
+  flex: none;
+  font-size: 18px;
+}
+
+.filterChipIcon {
+  color: var(--primary-color);
+}
+
+.filterChipCheck,
+.filterChip:has(.filterChipInput:checked) .filterChipIcon {
+  display: none;
+}
+
+.filterChip:has(.filterChipInput:checked) .filterChipCheck {
+  display: block;
+  animation: filter-chip-check var(--motion-fast-spatial);
+}
+
+/* The input stays focusable and named for assistive technology, while the
+   chip around it takes the clicks and shows its state and focus. */
+.filterChipInput {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@keyframes filter-chip-check {
+  from {
+    scale: 0;
+  }
+}
+
+/* Touch-sized chips on phones and touch screens */
+@media (any-pointer: coarse), (width <= 680px) {
+  .filterChip {
+    min-block-size: 40px;
+  }
+}

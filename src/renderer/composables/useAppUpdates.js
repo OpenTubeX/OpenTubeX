@@ -1,0 +1,308 @@
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+
+import packageDetails from '../../../package.json'
+import { getLoadedIconData } from '../icons/registerMappedIcons.js'
+import { resolveIconifyId } from '../icons/resolveIconifyId.js'
+import { resolveExternalLinkAction } from '../helpers/mobileLinkActions'
+import { recordNotification, removeOverNotifications, setUpdateNotificationHandler } from '../helpers/notificationHistory'
+import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
+import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from '../helpers/releaseUpdates'
+import { copyToClipboard, showToast } from '../helpers/utils'
+import { useScrollClamp } from './useScrollClamp'
+
+/**
+ * Checks for app updates, announces them in a toast and the notification
+ * history, and shows their release notes. It also offers the Arm64 build to
+ * users who run the x64 one under emulation.
+ * @param {object} options
+ * @param {import('vuex').Store} options.store
+ * @param {(key: string, values?: object) => string} options.t
+ * @param {(href: string) => void} options.handleExternalLink
+ */
+export function useAppUpdates({ store, t, handleExternalLink }) {
+  /** @type {import('vue').ComputedRef<'' | 'openLinkAfterPrompt' | 'doNothing'>} */
+  const externalLinkHandling = computed(() => store.getters.getExternalLinkHandling)
+
+  const showReleaseNotes = ref(false)
+  const changeLogTitle = ref('')
+  const updateChangelog = ref('')
+  // GitHub's alert icons, see the githubAlert extension in releaseNotesMarkdown
+  const CHANGE_LOG_ALERT_ICONS = {
+    note: 'circle-info',
+    tip: 'lightbulb',
+    important: 'comment-exclamation',
+    warning: 'triangle-exclamation',
+    caution: 'octagon-exclamation'
+  }
+  // Sanitized release notes cannot mount FtIcon, so the alert titles mask
+  // these glyphs of the selected pack instead.
+  const changeLogAlertIconStyle = computed(() => Object.fromEntries(
+    Object.entries(CHANGE_LOG_ALERT_ICONS).flatMap(([type, name]) => {
+      const icon = getLoadedIconData(resolveIconifyId(name))
+      if (!icon) {
+        return []
+      }
+      // Iconify's default glyph size
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${icon.width ?? 16} ${icon.height ?? 16}">${icon.body}</svg>`
+      return [[`--change-log-alert-icon-${type}`, `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`]]
+    })
+  ))
+  /** @type {import('vue').Ref<{ packageManager: string, command: string } | null>} */
+  const packageManagerUpdate = ref(null)
+  useScrollClamp(useTemplateRef('changeLogScroller'), useTemplateRef('changeLogContent'))
+  const DISMISSED_UPDATE_VERSION_STORAGE_KEY = 'opentubex-dismissed-update-version'
+  /** @type {{ tagName: string, versionNumber: string } | null} */
+  let availableUpdate = null
+  /** @type {AbortController | null} */
+  let availableUpdateToast = null
+  const UPDATE_CHECK_INTERVAL = 6 * 60 * 60 * 1000
+  /** @type {(() => void) | null} */
+  let stopUpdateChecks = null
+  /** @type {() => string} */
+  let renderUpdateChangelog = () => ''
+  // Release notes can be labeled for some platforms, so the prompt hides notes for others.
+  const releaseNotePlatform = process.env.IS_ELECTRON
+    ? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform] ?? null
+    : process.env.IS_CAPACITOR ? (process.env.IS_IOS ? 'ios' : 'android') : 'web'
+
+  /** @type {import('vue').ComputedRef<boolean>} */
+  const checkForUpdates = computed(() => store.getters.getCheckForUpdates)
+
+  function dismissAvailableUpdate() {
+    if (availableUpdate !== null) {
+      sessionStorage.setItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY, availableUpdate.tagName)
+    }
+  }
+
+  function showAvailableUpdateToast() {
+    const update = availableUpdate
+    if (
+      update === null ||
+      sessionStorage.getItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === update.tagName
+    ) {
+      return
+    }
+
+    // A later check can find a newer release while the older one's toast is open
+    availableUpdateToast?.abort()
+    availableUpdateToast = new AbortController()
+    showToast({
+      abortSignal: availableUpdateToast.signal,
+      message: t('Version {versionNumber} is now available.', {
+        versionNumber: update.versionNumber
+      }),
+      time: Infinity,
+      dismissible: false,
+      icon: ['fas', 'arrows-rotate'],
+      verticalButtons: true,
+      buttons: [
+        {
+          label: t('Dismiss'),
+          icon: ['fas', 'xmark'],
+          action: dismissAvailableUpdate
+        },
+        {
+          label: t('See changes and update'),
+          icon: ['fas', 'file-lines'],
+          primary: true,
+          action: openAvailableUpdate
+        }
+      ]
+    })
+  }
+
+  function openAvailableUpdate() {
+    updateChangelog.value = renderUpdateChangelog()
+    showReleaseNotes.value = true
+  }
+
+  /**
+   * Opens the update a notification announces. A tab that has not found it, for
+   * example because it is installed now or another tab found it, shows the
+   * release on GitHub instead. A newer update's notes include older ones.
+   * @param {string | undefined} tagName
+   */
+  function openUpdateNotification(tagName) {
+    if (availableUpdate !== null && !isOlderRelease(availableUpdate.tagName, tagName ?? '')) {
+      store.dispatch('hideSettingsWindow')
+      openAvailableUpdate()
+    } else if (typeof tagName === 'string' && /^v[\w.-]+$/.test(tagName)) {
+      handleExternalLink(`https://github.com/OpenTubeX/OpenTubeX/releases/tag/${tagName}`)
+    }
+  }
+  setUpdateNotificationHandler(openUpdateNotification)
+
+  async function checkForNewUpdates() {
+    // An announced update is over once it is installed, also with update checks off.
+    removeOverNotifications(entry => entry.kind === 'app-update' &&
+      !isOlderRelease(packageDetails.version, entry.query?.version ?? ''))
+    // Self-hosted servers are updated by their admin
+    if (!checkForUpdates.value || process.env.IS_SELF_HOSTED) {
+      return
+    }
+
+    // Each release lists dozens of assets, so fetch small pages and stop at the installed release
+    const releasesUrl = 'https://api.github.com/repos/OpenTubeX/OpenTubeX/releases?per_page=5'
+
+    try {
+      const availableReleases = await fetchReleasePages(releasesUrl, fetch, packageDetails.version)
+      const releases = findUpdateReleases(availableReleases, packageDetails.version)
+      if (releases.length === 0) {
+        return
+      }
+
+      const release = releases[0]
+      const tagName = release.tag_name
+      const versionNumber = tagName.replace('v', '').replace('-beta', '')
+      // A newer release replaces the one announced before, also when this
+      // window announced it already and an older entry arrived late.
+      removeOverNotifications(entry => entry.kind === 'app-update' && isOlderRelease(entry.query?.version ?? '', tagName))
+      // The toast for this release is open, was dismissed, or was answered already
+      if (
+        availableUpdate?.tagName === tagName ||
+        sessionStorage.getItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === tagName
+      ) {
+        return
+      }
+
+      const changelog = formatReleaseChangelog(releases, releaseNotePlatform)
+        // Link usernames to their GitHub profiles
+        .replaceAll(/@(\S+)\b/g, '[@$1](https://github.com/$1)')
+        // Shorten pull request links to #1234
+        .replaceAll(/https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/pull\/(\d+)/g, '[#$1]($&)')
+
+      const [{ createReleaseNotesMarkdown, resolvePictureColorScheme }, packageManager] = await Promise.all([
+        import('../helpers/releaseNotesMarkdown'),
+        window.ftElectron?.getPackageManagerUpdate() ?? null
+      ])
+      // The setting can change during the request, and an open prompt keeps its changelog
+      if (!checkForUpdates.value || showReleaseNotes.value) {
+        return
+      }
+      packageManagerUpdate.value = packageManager
+      const changelogHtml = createReleaseNotesMarkdown().parse(changelog)
+      // Pick screenshots for the app theme when the prompt opens, because the
+      // theme can change after this check. The OS color scheme can differ from it.
+      renderUpdateChangelog = () => {
+        const isDark = getComputedStyle(document.body).getPropertyValue('--native-color-scheme').trim() === 'dark'
+        return resolvePictureColorScheme(changelogHtml, isDark ? 'dark' : 'light')
+      }
+      changeLogTitle.value = t('Update to {version}', { version: release.name ?? tagName })
+      availableUpdate = { tagName, versionNumber }
+      showAvailableUpdateToast()
+      recordNotification({
+        kind: 'app-update',
+        path: '/update',
+        query: { version: tagName },
+        title: changeLogTitle.value,
+        body: t('Version {versionNumber} is now available.', { versionNumber })
+      })
+    } catch (error) {
+      console.error('errored while checking for updates', releasesUrl, error)
+    }
+  }
+
+  function closeReleaseNotes() {
+    showReleaseNotes.value = false
+    showAvailableUpdateToast()
+  }
+
+  function copyPackageManagerUpdateCommand() {
+    copyToClipboard(packageManagerUpdate.value.command, { messageOnSuccess: t('Update Command Copied') })
+  }
+
+  const ARM64_TRANSLATION_NOTICE_STORAGE_KEY = 'opentubex.arm64-translation-notice'
+  // The x64 build runs through much slower emulation on Apple silicon and Windows on Arm
+  const runningUnderArm64Translation = window.ftElectron?.runningUnderArm64Translation === true
+  const isWindows = process.platform === 'win32'
+  // The download service path and release asset suffix of the arm64 build in the format the user installed
+  const [arm64DownloadPath, arm64AssetSuffix] = !isWindows
+    ? ['macos/dmg-arm64', 'mac-arm64.dmg']
+    : window.ftElectron?.portableBuild === true
+      ? ['windows/zip-arm64', 'win-arm64-portable.zip']
+      : ['windows/exe-arm64', 'setup-arm64.exe']
+
+  function getArm64DownloadLabel() {
+    return isWindows ? t('Download for Arm64') : t('Download for Apple Silicon')
+  }
+
+  /**
+   * @param {string | null} tagName the release to download, or null for the latest stable one
+   */
+  function getArm64DownloadUrl(tagName) {
+    return tagName === null
+      ? `https://download.opentubex.org/${arm64DownloadPath}`
+      : `https://github.com/OpenTubeX/OpenTubeX/releases/download/${tagName}/opentubex-${tagName.replace(/^v/, '')}-${arm64AssetSuffix}`
+  }
+
+  function showArm64TranslationNotice() {
+    // Nightly builds offer the same nightly, as the latest stable release is older
+    const tagName = /-nightly-\d+$/.test(packageDetails.version) ? `v${packageDetails.version}` : null
+    showNoticeOnce(ARM64_TRANSLATION_NOTICE_STORAGE_KEY, release => {
+      const dismiss = () => {
+        dismissNotice(ARM64_TRANSLATION_NOTICE_STORAGE_KEY)
+        release()
+      }
+      showToast({
+        message: isWindows ? t('x64 Build on Windows on Arm') : t('Intel Build on Apple Silicon'),
+        time: Infinity,
+        dismissible: false,
+        icon: ['fas', 'gauge'],
+        verticalButtons: true,
+        buttons: [{
+          label: t('Dismiss'),
+          icon: ['fas', 'xmark'],
+          action: dismiss,
+        }, {
+          label: getArm64DownloadLabel(),
+          icon: ['fas', 'download'],
+          primary: true,
+          action: () => {
+            handleExternalLink(getArm64DownloadUrl(tagName))
+            // Show it again next time if the link was blocked or still needs confirmation
+            if (resolveExternalLinkAction(externalLinkHandling.value) === 'open') dismiss()
+            else release()
+          },
+        }],
+      })
+    })
+  }
+
+  function openDownloadsPage() {
+    handleExternalLink(runningUnderArm64Translation
+      ? getArm64DownloadUrl(availableUpdate?.tagName ?? null)
+      : 'https://opentubex.org/downloads/')
+    // Keep the update reachable unless the link opened right away
+    if (resolveExternalLinkAction(externalLinkHandling.value) !== 'open') return
+    dismissAvailableUpdate()
+    showReleaseNotes.value = false
+  }
+
+  function openDonatePage() {
+    handleExternalLink('https://opentubex.org/donate/')
+  }
+
+  /** Checks for updates periodically, see scheduleUpdateChecks. */
+  function startUpdateChecks() {
+    stopUpdateChecks = scheduleUpdateChecks(checkForNewUpdates, UPDATE_CHECK_INTERVAL, document)
+  }
+
+  onBeforeUnmount(() => stopUpdateChecks?.())
+
+  return {
+    showReleaseNotes,
+    changeLogTitle,
+    updateChangelog,
+    changeLogAlertIconStyle,
+    packageManagerUpdate,
+    runningUnderArm64Translation,
+    getArm64DownloadLabel,
+    checkForNewUpdates,
+    startUpdateChecks,
+    showArm64TranslationNotice,
+    closeReleaseNotes,
+    copyPackageManagerUpdateCommand,
+    openDownloadsPage,
+    openDonatePage,
+  }
+}

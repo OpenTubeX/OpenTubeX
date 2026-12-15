@@ -1,0 +1,178 @@
+import store from '../store/index'
+import { isOnAiSlopList } from './aiSlopList'
+import { isRssUpcomingPremiereCandidate } from './premiere'
+import {
+  getSubscriptionVideoSortTimestamp,
+  getUpcomingPremiereTimestamp,
+  updateUpcomingPremiereState
+} from './subscription-entries'
+
+/**
+ * @param {{
+ *  isRSS?: boolean,
+ *  isUpcoming?: boolean,
+ *  viewCount?: number | string | null,
+ * }} video
+ */
+export function isRssUpcomingPremiere(video) {
+  if (!video?.isRSS) {
+    return false
+  }
+
+  if (video.isUpcoming === true) {
+    return true
+  }
+
+  if (video.isUpcoming === false) {
+    return false
+  }
+
+  // Fallback for cached RSS entries before enrichment.
+  return isRssUpcomingPremiereCandidate(video.viewCount)
+}
+
+/**
+ * @param {object} video
+ * @param {number} [now]
+ */
+export function isUpcomingPremiere(video, now = Date.now()) {
+  const premiereTimestamp = getUpcomingPremiereTimestamp(video)
+
+  if (premiereTimestamp != null) {
+    return premiereTimestamp > now
+  }
+
+  return isRssUpcomingPremiere(video)
+}
+
+/**
+ * @param {object} video
+ * @param {{
+ *  hideLiveStreams?: boolean,
+ *  hideUpcomingPremieres?: boolean,
+ *  hideChannelsBasedOnText?: boolean,
+ *  hiddenChannelNames?: Set<string>,
+ *  hiddenVideoIds?: Set<string>,
+ *  aiSlopChannels?: Set<string>,
+ *  forbiddenTitles?: string[],
+ *  membersOnlyChannelIds?: Set<string> | null,
+ *  now?: number,
+ * }} preferences `now` lets a feed filter its entries with one clock reading
+ */
+export function isVideoHiddenByPreferences(video, {
+  hideLiveStreams = false,
+  hideUpcomingPremieres = false,
+  hideChannelsBasedOnText = true,
+  hiddenChannelNames = undefined,
+  hiddenVideoIds = undefined,
+  aiSlopChannels = undefined,
+  forbiddenTitles = undefined,
+  membersOnlyChannelIds = null,
+  now = undefined
+} = {}) {
+  if (hideLiveStreams && (video.liveNow || video.isUpcoming)) {
+    return true
+  }
+
+  if (
+    hideUpcomingPremieres &&
+    isUpcomingPremiere(video, now)
+  ) {
+    return true
+  }
+
+  if (hiddenVideoIds?.size > 0 && hiddenVideoIds.has(video.videoId)) {
+    return true
+  }
+
+  if (
+    hiddenChannelNames?.size > 0 && (
+      hiddenChannelNames.has(video.authorId) ||
+      hiddenChannelNames.has(video.author) ||
+      video.collaborators?.some(({ id }) => hiddenChannelNames.has(id))
+    )
+  ) {
+    return true
+  }
+
+  if (aiSlopChannels?.size > 0 && isOnAiSlopList(aiSlopChannels, video)) {
+    return true
+  }
+
+  if (
+    membersOnlyChannelIds != null &&
+    video.isMembersOnly === true &&
+    !membersOnlyChannelIds.has(video.authorId) &&
+    !membersOnlyChannelIds.has(video.collaborators?.[0]?.id)
+  ) {
+    return true
+  }
+
+  if (!forbiddenTitles?.length) return false
+
+  const lowerCaseTitle = video.title?.toLowerCase()
+  const lowerCaseAuthor = hideChannelsBasedOnText ? video.author?.toLowerCase() : undefined
+
+  for (let i = 0; i < forbiddenTitles.length; i++) {
+    const text = forbiddenTitles[i]
+    if (lowerCaseTitle?.includes(text) || (hideChannelsBasedOnText && lowerCaseAuthor?.includes(text))) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * The channels the active profile subscribes to, to leave their videos out of
+ * recommendations. Some YouTube tiles name the channel without its ID, so the
+ * names match those too.
+ * @param {object} getters the store getters
+ * @returns {{ ids: Set<string>, names: Set<string> }}
+ */
+export function getSubscribedChannelMatcher(getters) {
+  const subscriptions = getters.getActiveProfile?.subscriptions ?? []
+  return {
+    ids: getters.getActiveSubscribedChannelIdSet,
+    names: new Set(subscriptions.map(channel => channel?.name).filter(Boolean)),
+  }
+}
+
+/**
+ * Whether a recommended video comes from, or was made together with, a subscribed channel.
+ * @param {{ authorId?: string, author?: string, collaborators?: { id: string }[] }} video
+ * @param {{ ids: Set<string>, names: Set<string> }} subscribed from `getSubscribedChannelMatcher`
+ */
+export function isFromSubscribedChannel(video, { ids, names }) {
+  if (video.authorId ? ids.has(video.authorId) : video.author != null && names.has(video.author)) {
+    return true
+  }
+  return video.collaborators?.some(({ id }) => ids.has(id)) === true
+}
+
+/**
+ * Filtering and sort based on user preferences
+ * @param {any[]} videos
+ */
+export function updateVideoListAfterProcessing(videos, now = Date.now()) {
+  let videoList = videos.map(video => updateUpcomingPremiereState(video, now))
+
+  if (store.getters.getHideLiveStreams) {
+    videoList = videoList.filter(item => {
+      return (!item.liveNow && !item.isUpcoming)
+    })
+  }
+
+  if (store.getters.getHideUpcomingPremieres) {
+    videoList = videoList.filter(item => !isUpcomingPremiere(item, now))
+  }
+
+  const showScheduledLiveStreamsFirst = store.getters.getShowScheduledLiveStreamsFirst
+
+  const keyed = videoList.map(video => ({
+    video,
+    ts: getSubscriptionVideoSortTimestamp(video, showScheduledLiveStreamsFirst, now),
+  }))
+  keyed.sort((a, b) => b.ts - a.ts)
+
+  return keyed.map(item => item.video)
+}

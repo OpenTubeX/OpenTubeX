@@ -1,0 +1,13 @@
+.showRemovedVideos {
+  inline-size: fit-content;
+  margin-block: 8px 0;
+  margin-inline: 0;
+}
+
+.indexProgress {
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+}

@@ -1,4 +1,5 @@
 import shaka from 'shaka-player'
+import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
@@ -7,18 +8,22 @@ import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 export class SkipButton extends shaka.ui.Element {
   /**
    * @param {EventTarget} events
+   * @param {import('vue').Ref<boolean>} available
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    * @param {'next'|'previous'} type
    */
-  constructor(events, parent, controls, type = 'next') {
+  constructor(events, available, parent, controls, type = 'next') {
     super(parent, controls)
 
     this.type_ = type
 
     /** @private */
     this.button_ = document.createElement('button')
-    this.button_.classList.add(`skip-${type}-button`, 'shaka-tooltip', 'ft-shaka-skip-button')
+    // Like Shaka's play button, keep taps from reaching the controls container.
+    // Its touchend handler would cancel the click and hide the controls when the
+    // phone layout places this button among the big buttons.
+    this.button_.classList.add(`skip-${type}-button`, 'shaka-tooltip', 'shaka-no-propagation', 'ft-shaka-skip-button')
 
     const icon = type === 'next' ? PlayerIcons.SKIP_NEXT_FILLED : PlayerIcons.SKIP_PREVIOUS_FILLED
     // eslint-disable-next-line no-new
@@ -44,7 +49,20 @@ export class SkipButton extends shaka.ui.Element {
       events.dispatchEvent(new CustomEvent(eventName))
     })
 
+    // The button stays registered and only hides while there is nothing to
+    // skip to. Adding or removing it would rebuild every control, which
+    // flashes their initial state whenever autoplay is toggled.
+    /** @private */
+    this.stopAvailableWatch_ = watch(available, (isAvailable) => {
+      this.button_.classList.toggle('shaka-hidden', !isAvailable)
+    }, { immediate: true })
+
     this.updateLocalizedStrings()
+  }
+
+  release() {
+    this.stopAvailableWatch_()
+    super.release()
   }
 
   /** @override */

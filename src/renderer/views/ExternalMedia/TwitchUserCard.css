@@ -1,0 +1,157 @@
+.twitchUserCard {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-block-size: 0;
+}
+
+.fullscreenChat .twitchUserCard {
+  padding-inline: var(--live-chat-padding-inline);
+}
+
+.twitchUserCardHeader {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  padding-block-end: 6px;
+  border-block-end: 1px solid var(--side-nav-hover-color);
+}
+
+.twitchUserCardAvatar {
+  flex: none;
+  block-size: 40px;
+  inline-size: 40px;
+  border-radius: 50%;
+  color: var(--secondary-text-color);
+  font-size: 40px;
+}
+
+.twitchUserCardNames {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.twitchUserCardName {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twitchUserCardLogin {
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Like the chat's other close buttons */
+.twitchUserCardClose {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1em;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+.twitchUserCardClose:is(:hover, :focus-visible) {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.twitchUserCardClose:active {
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--side-nav-active-color);
+  color: var(--side-nav-active-text-color);
+}
+
+.twitchUserCardScroller {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.twitchUserCardContent {
+  display: flow-root;
+  padding-inline-end: var(--scrollbar-track-width, 8px);
+}
+
+.twitchUserCardBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 6px;
+}
+
+.twitchUserCardBadge {
+  block-size: 18px;
+  inline-size: 18px;
+}
+
+.twitchUserCardFacts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block: 6px;
+  padding: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.twitchUserCardFact {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.twitchUserCardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-block: 10px;
+}
+
+.twitchUserCardChannel {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border-radius: var(--shape-corner-full, 999px);
+  color: var(--accent-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.twitchUserCardChannel:is(:hover, :focus-visible) {
+  background-color: var(--side-nav-hover-color);
+}
+
+.twitchUserCardHeading {
+  margin-block: 12px 2px;
+  font-size: 0.8125rem;
+}
+
+.twitchUserCardNote {
+  margin-block: 6px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  font-style: italic;
+}

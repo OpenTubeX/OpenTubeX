@@ -1,0 +1,82 @@
+[
+  {
+    "pattern": "%c - %v [%i] %Y%M%D-%H%N%S",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "../../Part 1/2: \"Intro\"\u0000",
+    "channelName": "Some\\Channel",
+    "expected": "Some＼Channel - ..／..／Part 1／2： ＂Intro＂ [abcdefghijk] 20260102-030405"
+  },
+  {
+    "pattern": "%c - %v [%i]",
+    "date": "2026-12-31T23:59:58",
+    "videoId": "a-b_c-d_e-f",
+    "title": "\u00a0\u3000Spaced title\ufeff ",
+    "channelName": "\tTabbed<channel>|",
+    "expected": "Tabbed＜channel＞｜ - Spaced title [a-b_c-d_e-f]"
+  },
+  {
+    "pattern": "%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "Ends with dots and spaces. . .",
+    "channelName": "",
+    "expected": "Ends with dots and spaces"
+  },
+  {
+    "pattern": "%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画",
+    "channelName": "",
+    "expected": "動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画動画"
+  },
+  {
+    "pattern": "%v %i",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬",
+    "channelName": "",
+    "expected": "🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬"
+  },
+  {
+    "pattern": "100%% %v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "Line\nbreak\u007f",
+    "channelName": "",
+    "expected": "100%% Linebreak"
+  },
+  {
+    "pattern": "%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "..",
+    "channelName": "",
+    "error": "Empty File Name"
+  },
+  {
+    "pattern": "%c",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "Title",
+    "channelName": "",
+    "error": "Empty File Name"
+  },
+  {
+    "pattern": "folder/%i",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "Title",
+    "channelName": "",
+    "error": "Forbidden Characters"
+  },
+  {
+    "pattern": "%i?",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "Title",
+    "channelName": "",
+    "error": "Forbidden Characters"
+  }
+]

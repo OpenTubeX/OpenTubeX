@@ -1,0 +1,85 @@
+/* Shared by the full switcher and the TopNav placeholder that shows before its chunk loads. */
+.capacitorPhoneTabSwitcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  block-size: 100%;
+}
+
+.capacitorPhoneTabSwitcherButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  color: var(--primary-text-color);
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+
+.capacitorPhoneTabSwitcherButton :deep(.ft-icon) {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin: auto;
+  line-height: 1;
+}
+
+.capacitorPhoneTabSwitcherButton:active {
+  color: var(--header-button-hover-text-color);
+  background-color: var(--header-button-hover-color);
+}
+
+/* Touch input keeps :hover on the last tapped element, so the button would
+   stay highlighted after the organizer closes. */
+@media (hover: hover) {
+  .capacitorPhoneTabSwitcherButton:hover {
+    color: var(--header-button-hover-text-color);
+    background-color: var(--header-button-hover-color);
+  }
+}
+
+.capacitorPhoneTabSwitcherButton:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -3px;
+}
+
+.capacitorPhoneTabCount {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 1px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 19px;
+  block-size: 19px;
+  padding-inline: 4px;
+  color: var(--text-with-main-color);
+  background-color: var(--primary-color);
+  border: 2px solid var(--card-bg-color);
+  border-radius: var(--shape-corner-full);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media only screen and (width >= 768px) {
+  .capacitorPhoneTabSwitcher {
+    display: none;
+  }
+}
+
+:global(.capacitorPhoneLayout .capacitorPhoneTabSwitcher) {
+  display: flex;
+}
+
+:global(.capacitorTabletLayout .capacitorPhoneTabSwitcher) {
+  display: none;
+}
