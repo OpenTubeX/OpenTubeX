@@ -257,6 +257,67 @@ function decodeScreenshot(png) {
 }
 
 /**
+ * Samples the device's CPU every 200 ms for a failure's report: how busy all
+ * cores were, and the share of the processes that decode, draw and record the
+ * video. Shell builtins read the files, so a sample starts only `date` and
+ * `sleep`. Times are milliseconds since `origin`, an epoch time.
+ * @param {string} name a unique file name on the device
+ * @param {number} origin
+ */
+function startCpuSampler(name, origin) {
+  const processes = {
+    app: androidAppId(),
+    renderer: 'sandboxed_process',
+    // The emulator's codec service, which decodes the fixture
+    decoder: 'media.c2',
+    // The software codecs, which encode the recording
+    encoder: 'media.swcodec',
+    recorder: 'screenrecord',
+    system: 'system_server',
+    systemui: 'com.android.systemui',
+    surfaceflinger: 'surfaceflinger',
+  }
+  const list = adb('shell', 'ps', '-A', '-o', 'PID,NAME').split('\n').slice(1).map(line => line.trim().split(/\s+/))
+  const pids = Object.fromEntries(Object.entries(processes)
+    .map(([key, match]) => [key, list.find(([, process]) => process?.includes(match))?.[0]]).filter(([, pid]) => pid))
+  const file = `/data/local/tmp/${name}`
+  // A process that has exited still gets its line, so the lines stay aligned.
+  const reads = Object.values(pids).map(pid => `{ read -r p < /proc/${pid}/stat || p=gone; } 2>/dev/null; echo "$p"`).join('; ')
+  const sampler = spawn('adb', ['-s', process.env.ANDROID_SERIAL, 'shell',
+    `touch ${file}.run; while [ -e ${file}.run ]; do echo "T $(date +%s%N)"; read -r c < /proc/stat; echo "$c"; ${reads}; sleep 0.2; done > ${file}`],
+  { stdio: 'ignore' })
+  const exited = new Promise(resolve => sampler.once('exit', resolve))
+  let stopped
+  return () => (stopped ??= (async () => {
+    adb('shell', 'rm', '-f', `${file}.run`)
+    await exited
+    const lines = adb('shell', 'cat', file, ';', 'rm', '-f', file).split('\n')
+    const names = Object.keys(pids)
+    const samples = []
+    for (let index = 0; index < lines.length; index++) {
+      if (!lines[index].startsWith('T ')) continue
+      const at = Number(lines[index].slice(2)) / 1e6 - origin
+      const cpu = lines[index + 1]?.trim().split(/\s+/).slice(1, 9).map(Number)
+      if (!cpu || cpu.length < 8) continue
+      // utime and stime, after the parenthesized process name.
+      const ticks = names.map((_, offset) => lines[index + 2 + offset]?.split(') ')[1]?.split(' ').slice(11, 13).reduce((sum, value) => sum + Number(value), 0) ?? NaN)
+      samples.push({ at, total: cpu.reduce((sum, value) => sum + value, 0), idle: cpu[3] + cpu[4], ticks })
+    }
+    // Each row: the sample's end time, the busy percentage of all cores, and
+    // each process's percentage of all cores, over the preceding interval.
+    return {
+      processes: names,
+      samples: samples.slice(1).map((sample, index) => {
+        const previous = samples[index]
+        const total = sample.total - previous.total
+        return [Math.round(sample.at), ...[total - (sample.idle - previous.idle), ...sample.ticks.map((value, offset) => value - previous.ticks[offset])]
+          .map(value => total > 0 ? Math.round(value * 100 / total) : null)]
+      }),
+    }
+  })())
+}
+
+/**
  * Finds when a sequence of box positions held the same video frame longest.
  * @param {{ time: number, box: number }[]} positions
  */
@@ -590,11 +651,13 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
     }
     let trace
     let failed = false
+    let stopCpuSampler
     try {
       // screenrecord creates its file once it captures.
       await expect.poll(() => adb('shell', `test -e ${remote} && echo recording || true`).trim(),
         { message: 'screenrecord starts' }).toBe('recording')
       const recordStartedAt = Date.now()
+      stopCpuSampler = startCpuSampler(`opentubex-pip-cpu-${scale}-${label}.txt`, recordStartedAt)
       // Record inline playback first, which shows how smoothly this device
       // plays the video.
       const inlineFrames = FIXTURE.fps * 1.5 + 1
@@ -627,11 +690,14 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
       }
       let [left, top, right, bottom] = bounds
       const boxes = []
+      const screencaps = []
       const screencapStartedAtMs = Date.now() - recordStartedAt
       // DOM geometry alone misses Chromium's stale video/compositor buffers.
       // Sample native screenshots through the first paints after the mode change.
       for (let sample = 0; sample < 8; sample++) {
+        const screencapAt = Date.now() - recordStartedAt
         const screenshot = screencap()
+        screencaps.push([screencapAt, Date.now() - recordStartedAt])
         // Task bounds can describe an earlier PiP position while Android
         // animates/repositions its surface. Find the fixture in rendered
         // pixels instead, and require its color to fill the window. The
@@ -658,6 +724,9 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
       // From before the trigger to the end of the entry assertions' first four seconds
       const videoGaps = await page.evaluate(([from, to]) => window.__pipVideoGaps?.(from, to) ?? null,
         [recordStartedAt + triggerAtMs - 2000, recordStartedAt + screencapStartedAtMs + 4000])
+      // A failure shows whether the cores were saturated while the video
+      // held a frame, and which processes used them.
+      const cpu = await stopCpuSampler()
       await assertRecordedEntry(remote, scale, label, {
         // Epoch of the recording's start, to place the page's timestamps on it.
         recordStartedAt,
@@ -665,6 +734,10 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
         pipReadyAtMs,
         screencapStartedAtMs,
         videoGaps,
+        // Native screenshots, which also load the device: [started, finished]
+        screencaps,
+        // [time, all cores, ...processes] in percent of all cores
+        cpu: { processes: cpu.processes, samples: cpu.samples.filter(([at]) => at >= triggerAtMs - 2000 && at <= screencapStartedAtMs + 4000) },
       })
       const api = Number(adb('shell', 'getprop', 'ro.build.version.sdk').trim())
       if (api >= 31 && trigger === 'button') {
@@ -713,6 +786,7 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
       throw error
     } finally {
       await stopRecording()
+      await stopCpuSampler?.().catch(error => console.warn('Could not stop the CPU sampler', error))
       adb('shell', 'rm', '-f', remote)
       if (defaultPictureInPictureSize && trigger === 'home' && pictureInPictureBounds()) {
         await restorePictureInPictureSize().catch(error => console.warn('Could not restore the PiP window size', error))
