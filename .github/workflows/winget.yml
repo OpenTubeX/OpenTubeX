@@ -239,11 +239,11 @@ jobs:
           --arg expected_head_oid "$upstream_sha" \
           --arg headline "Update OpenTubeX.OpenTubeX to ${VERSION}" \
           --arg installer_path "${package_dir}/OpenTubeX.OpenTubeX.installer.yaml" \
-          --arg installer_contents "$(base64 --wrap=0 "$MANIFEST_DIR/OpenTubeX.OpenTubeX.installer.yaml")" \
+          --rawfile installer_manifest "$MANIFEST_DIR/OpenTubeX.OpenTubeX.installer.yaml" \
           --arg locale_path "${package_dir}/OpenTubeX.OpenTubeX.locale.en-US.yaml" \
-          --arg locale_contents "$(base64 --wrap=0 "$MANIFEST_DIR/OpenTubeX.OpenTubeX.locale.en-US.yaml")" \
+          --rawfile locale_manifest "$MANIFEST_DIR/OpenTubeX.OpenTubeX.locale.en-US.yaml" \
           --arg version_path "${package_dir}/OpenTubeX.OpenTubeX.yaml" \
-          --arg version_contents "$(base64 --wrap=0 "$MANIFEST_DIR/OpenTubeX.OpenTubeX.yaml")" \
+          --rawfile version_manifest "$MANIFEST_DIR/OpenTubeX.OpenTubeX.yaml" \
           '{
             query: $query,
             variables: {
@@ -252,9 +252,9 @@ jobs:
                 expectedHeadOid: $expected_head_oid,
                 fileChanges: {
                   additions: [
-                    { path: $installer_path, contents: $installer_contents },
-                    { path: $locale_path, contents: $locale_contents },
-                    { path: $version_path, contents: $version_contents }
+                    { path: $installer_path, contents: ($installer_manifest | @base64) },
+                    { path: $locale_path, contents: ($locale_manifest | @base64) },
+                    { path: $version_path, contents: ($version_manifest | @base64) }
                   ]
                 },
                 message: { headline: $headline }
