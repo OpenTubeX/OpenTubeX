@@ -5,7 +5,7 @@ import store from '../store/index'
 
 import { useRelativeTimeClock } from './useRelativeTimeClock'
 import { formatShortDateTime } from '../helpers/dateFormat'
-import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../helpers/utils'
+import { getRelativeTimeFromDate } from '../helpers/utils'
 
 /** @typedef {'videos' | 'shorts' | 'live' | 'posts'} SubscriptionFeed */
 
@@ -42,25 +42,6 @@ const FEED_STATUS_SOURCES = {
 }
 
 /**
- * @param {number} remainingMs
- */
-function getRelativeTimeValue(remainingMs) {
-  const direction = remainingMs < 0 ? -1 : 1
-  const absRemainingSeconds = Math.max(Math.round(Math.abs(remainingMs) / 1000), 0)
-
-  if (absRemainingSeconds < 60) {
-    return { value: direction * absRemainingSeconds, unit: 'second' }
-  }
-
-  const absRemainingMinutes = Math.round(absRemainingSeconds / 60)
-  if (absRemainingMinutes < 60) {
-    return { value: direction * absRemainingMinutes, unit: 'minute' }
-  }
-
-  return { value: direction * Math.round(absRemainingMinutes / 60), unit: 'hour' }
-}
-
-/**
  * The refresh status that a subscription feed tab shows in its header: when it
  * was last updated and when it refreshes automatically next.
  *
@@ -72,7 +53,6 @@ function getRelativeTimeValue(remainingMs) {
  */
 export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheEntries, lastRemoteRefreshSuccessTimestamp }) {
   const sources = FEED_STATUS_SOURCES[feed]
-  const { locale } = useI18n()
   const now = useRelativeTimeClock()
 
   const isRefreshOrImportActive = computed(() => (
@@ -148,27 +128,49 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
     return timestamp
   }
 
-  const nextAutoRefreshTimestamp = computed(() => {
+  return {
+    isRefreshOrImportActive,
+    cacheForAllActiveProfileChannelsPresent,
+    lastRefreshTimestamp,
+    nextAutoRefreshTimestamp: useNextAutoRefreshTimestamp(getNextAutoRefresh)
+  }
+}
+
+/**
+ * The date and time of a feed's next automatic refresh for its header. The
+ * header's refresh widget counts down to it itself, as only it needs a clock
+ * that ticks every second.
+ * @param {() => number | null} getNextAutoRefresh null while the feed doesn't refresh automatically
+ */
+function useNextAutoRefreshTimestamp(getNextAutoRefresh) {
+  const { locale } = useI18n()
+
+  return computed(() => {
     const timestamp = getNextAutoRefresh()
     if (timestamp === null) return ''
 
     return formatShortDateTime(timestamp, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat)
   })
+}
 
-  const nextAutoRefreshTooltip = computed(() => {
-    const timestamp = getNextAutoRefresh()
-    if (timestamp === null) return ''
+/**
+ * The refresh status that the RSS and platform feed tabs show in their header:
+ * when any window last refreshed the feed, and when it refreshes automatically
+ * next.
+ * @param {object} options
+ * @param {Readonly<import('vue').Ref<number | null>>} options.lastRefresh
+ * @param {Readonly<import('vue').Ref<number | null>>} options.nextAutoRefresh
+ * @param {() => number} options.getAutoRefreshInterval 0 while the feed doesn't refresh automatically
+ */
+export function useFeedRefreshStatus({ lastRefresh, nextAutoRefresh, getAutoRefreshInterval }) {
+  const now = useRelativeTimeClock()
 
-    const relativeTime = getRelativeTimeValue(timestamp - now.value)
-
-    return getCachedRelativeTimeFormat(locale.value, 'auto').format(relativeTime.value, relativeTime.unit)
-  })
+  const lastRefreshTimestamp = computed(() => lastRefresh.value === null
+    ? ''
+    : getRelativeTimeFromDate(lastRefresh.value, true, true, now.value))
 
   return {
-    isRefreshOrImportActive,
-    cacheForAllActiveProfileChannelsPresent,
     lastRefreshTimestamp,
-    nextAutoRefreshTimestamp,
-    nextAutoRefreshTooltip
+    nextAutoRefreshTimestamp: useNextAutoRefreshTimestamp(() => getAutoRefreshInterval() > 0 ? nextAutoRefresh.value : null)
   }
 }

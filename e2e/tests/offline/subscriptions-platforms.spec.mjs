@@ -2,7 +2,16 @@ import { chmod, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { choosePickerPaths, expect, goTo, goToSettingsSection, sel, test } from '../../helpers/app.mjs'
+import {
+  choosePickerPaths,
+  expect,
+  goTo,
+  goToSettingsSection,
+  openNewWindowFromTabBar,
+  sel,
+  test,
+  waitForAppReady
+} from '../../helpers/app.mjs'
 import { activeTab, waitForPlayback } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { SYNC_KEY, SYNC_SALT, mockSyncServer, syncWithSyncServer } from '../../helpers/sync-history.mjs'
@@ -316,6 +325,97 @@ test.describe('Channels on other platforms', () => {
         return { path, query }
       })).toEqual({ path: '/external-channel', query: { platform: 'twitch', id: OTHER_CHANNEL.id } })
       await expect(page.locator('.channelHeader .channelName')).toHaveText('Renamed')
+    })
+
+    test('shows and cancels a refresh running in another window', async ({ app, page }) => {
+      await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const titles = '#subscriptionsPanel [data-platform-section="videos"] .h3Title'
+      await expect(page.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      // Twitch never answers, so only cancelling ends the refresh
+      let aborted = 0
+      page.on('requestfailed', (request) => {
+        if (request.url() === 'https://gql.twitch.tv/gql') aborted++
+      })
+      await page.route('https://gql.twitch.tv/gql', () => {})
+      const refreshButton = window => window.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ })
+      await refreshButton(page).click()
+      await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toBeVisible()
+      // The other window would refresh on startup, which the running refresh does
+      // for it, so cancelling that one leaves the feed as it is
+      await page.evaluate(() => window.$store.dispatch('updateFetchSubscriptionsAutomatically', true))
+
+      const other = await openNewWindowFromTabBar(app, page)
+      await waitForAppReady(other)
+      // The other window shows the cached items and doesn't refresh them itself
+      const otherRequests = await mockTwitch(other, { [CHANNEL.id]: twitchUser(CHANNEL) })
+      await goTo(other, 'subscriptions')
+      await other.locator('[data-platforms-tab]').click()
+      await expect(other.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+      const otherLoading = other.locator('[data-platforms-tab] .tabLoadingIndicator')
+      await expect(otherLoading).toBeVisible()
+
+      await other.locator('.subscriptionsHeader').getByRole('button', { name: 'Cancel Refresh' }).click()
+      await expect.poll(() => aborted).toBeGreaterThan(0)
+      await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
+      await expect(otherLoading).toHaveCount(0)
+      await expect(refreshButton(other)).toHaveAttribute('aria-disabled', 'false')
+      // The canceled refresh counted as the other window's startup refresh, also once the tab shows again
+      await other.locator('[data-subscription-feed-tab="videos"]').click()
+      await other.locator('[data-platforms-tab]').click()
+      await expect(other.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+      await other.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await expect(otherLoading).toHaveCount(0)
+      expect(otherRequests).toEqual([])
+
+      // The refresh ends for the other window when its window closes
+      await refreshButton(page).click()
+      await expect(otherLoading).toBeVisible()
+      await page.close()
+      app.page = other
+      await expect(otherLoading).toHaveCount(0)
+      expect(otherRequests).toEqual([])
+    })
+
+    test('loads a channel followed while another window refreshes once that refresh ends', async ({ app, page }) => {
+      const users = { [CHANNEL.id]: twitchUser(CHANNEL), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL) }
+      const requests = await mockTwitch(page, users)
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const titles = '#subscriptionsPanel [data-platform-section="videos"] .h3Title'
+      await expect(page.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      // Twitch doesn't answer this window's refresh until it is canceled
+      const hang = () => {}
+      await page.route('https://gql.twitch.tv/gql', hang)
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ }).click()
+      const loading = page.locator('[data-platforms-tab] .tabLoadingIndicator')
+      await expect(loading).toBeVisible()
+
+      const other = await openNewWindowFromTabBar(app, page)
+      await waitForAppReady(other)
+      const otherRequests = await mockTwitch(other, users)
+      await goTo(other, 'subscriptions')
+      await other.locator('[data-platforms-tab]').click()
+      await expect(other.locator('[data-platforms-tab] .tabLoadingIndicator')).toBeVisible()
+
+      // Followed after the running refresh took the channels, as through a sync
+      await other.evaluate(channel => window.$store.dispatch('updateFollowedChannels', followed => [...followed, channel]), followed(OTHER_CHANNEL))
+      await page.unroute('https://gql.twitch.tv/gql', hang)
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Cancel Refresh' }).click()
+
+      // The newest and the older VODs of both channels came out at the same time
+      for (const window of [other, page]) {
+        await expect(window.locator(titles)).toHaveCount(4)
+        await expect(window.locator(titles).filter({ hasText: 'Other newest VOD' })).toHaveCount(1)
+      }
+      await expect(loading).toHaveCount(0)
+      await expect(other.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
+      // One of the windows loads it, not both
+      const loadsOfOther = [...requests, ...otherRequests].filter(variables => JSON.stringify(variables).includes(OTHER_CHANNEL.id))
+      expect(loadsOfOther).toHaveLength(1)
     })
 
     test('takes over the items and history that earlier versions cached', async ({ page }) => {

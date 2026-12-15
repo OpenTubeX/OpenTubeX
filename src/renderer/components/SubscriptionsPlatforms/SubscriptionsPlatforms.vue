@@ -80,13 +80,11 @@ import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
-import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
-import { formatShortDateTime } from '../../helpers/dateFormat'
+import { useFeedRefreshStatus } from '../../composables/useSubscriptionFeedStatus'
 import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import {
   activePlatformFeedFilter,
@@ -101,7 +99,6 @@ import {
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded
 } from '../../helpers/platformFeed'
-import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../../helpers/utils'
 import { getPlatformChannelKey } from '../../../platforms/routes'
 
 const props = defineProps({
@@ -115,10 +112,8 @@ const props = defineProps({
   }
 })
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 useKeepAliveEffectScope()
-
-const now = useRelativeTimeClock()
 
 const channels = computed(() => getFollowedChannels())
 const avatars = computed(() => new Map(channels.value.map(channel => [getPlatformChannelKey(channel), channel.avatar ?? null])))
@@ -180,22 +175,10 @@ const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 
-const lastRefreshTimestamp = computed(() => platformFeedLastRefresh.value === null
-  ? ''
-  : getRelativeTimeFromDate(platformFeedLastRefresh.value, true, true, now.value))
-
-const nextAutoRefresh = computed(() => getPlatformFeedAutoRefreshInterval() > 0 ? platformFeedNextAutoRefresh.value : null)
-
-const nextAutoRefreshTimestamp = computed(() => nextAutoRefresh.value === null
-  ? ''
-  : formatShortDateTime(nextAutoRefresh.value, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat))
-
-const nextAutoRefreshTooltip = computed(() => {
-  if (nextAutoRefresh.value === null) return ''
-  const remainingMinutes = Math.round((nextAutoRefresh.value - now.value) / 60000)
-  return Math.abs(remainingMinutes) < 60
-    ? getCachedRelativeTimeFormat(locale.value, 'auto').format(remainingMinutes, 'minute')
-    : getCachedRelativeTimeFormat(locale.value, 'auto').format(Math.round(remainingMinutes / 60), 'hour')
+const { lastRefreshTimestamp, nextAutoRefreshTimestamp } = useFeedRefreshStatus({
+  lastRefresh: platformFeedLastRefresh,
+  nextAutoRefresh: platformFeedNextAutoRefresh,
+  getAutoRefreshInterval: getPlatformFeedAutoRefreshInterval
 })
 
 function refresh() {
@@ -213,7 +196,6 @@ defineExpose({
   isLoading,
   lastRefreshTimestamp,
   nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip,
   refreshTitle: computed(() => t('Subscriptions.Platforms.Tab')),
   hasNewContent,
   hasNewContentByCategory,

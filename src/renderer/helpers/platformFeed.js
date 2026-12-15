@@ -7,11 +7,20 @@ import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
 import { markFeedNotificationsRead } from './notificationHistory'
 import { isPlatformEnabled } from './platformEnabled'
-import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
+import {
+  applySeenMarks,
+  getChangedSeenKeys,
+  onRssFeedSeenItemsSynced,
+  parseRssFeedSeenItems,
+  toRssFeedSeenMarks,
+  unwatchMarkedUnseen,
+  withNew
+} from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { forEachConcurrently } from './forEachConcurrently'
-import { createFeedCacheMirror } from './feedCacheStore.js'
+import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
+import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { PLATFORM_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import {
   findPlatformMetadata,
@@ -35,8 +44,6 @@ import { sortNewestFirst } from '../../platforms/normalize.js'
  * @property {(channel: FollowedChannel) => void} [onUnfollow] runs once a channel of the platform is unfollowed
  */
 
-const LAST_REFRESH_STORAGE_KEY = 'platformFeedLastRefresh'
-const NEXT_AUTO_REFRESH_STORAGE_KEY = 'platformFeedNextAutoRefresh'
 const FILTER_STORAGE_KEY = 'platformFeedFilter'
 const MAX_HISTORY_PER_CHANNEL = 300
 /**
@@ -62,37 +69,24 @@ async function getPlatformFeedHooks(platformId) {
   return Object.hasOwn(PLATFORM_FEED_HOOKS, platformId) ? await PLATFORM_FEED_HOOKS[platformId]() : {}
 }
 
-/**
- * @param {string} key
- * @returns {number | null}
- */
-function loadTimestamp(key) {
-  try {
-    const timestamp = Number(localStorage.getItem(key))
-    return timestamp > 0 ? timestamp : null
-  } catch {
-    return null
-  }
-}
+// Other windows refresh the feed too
+const lastRefresh = storedTimestamp('platformFeedLastRefresh', 'the last platform feed refresh')
+/** The deadline is shared, so that only one window refreshes the feed. */
+const nextAutoRefresh = storedTimestamp('platformFeedNextAutoRefresh', 'the next platform feed refresh')
+const crossWindowRefresh = createCrossWindowRefresh('platform-feed')
 
-/** @returns {number | null} */
-function loadLastRefresh() {
-  return loadTimestamp(LAST_REFRESH_STORAGE_KEY)
-}
-
-/** @returns {number | null} */
-export function loadPlatformFeedNextAutoRefresh() {
-  return loadTimestamp(NEXT_AUTO_REFRESH_STORAGE_KEY)
-}
+export const loadPlatformFeedNextAutoRefresh = nextAutoRefresh.load
+export const setPlatformFeedNextAutoRefresh = nextAutoRefresh.set
 
 /** The cached items of the followed channels, so they show right away after a restart */
 export const platformFeed = shallowRef(/** @type {PlatformFeedCache} */ ({ live: [], videos: [], clips: [], channelKeys: [] }))
-export const platformFeedLastRefresh = shallowRef(loadLastRefresh())
-export const platformFeedRefreshing = shallowRef(false)
+export const platformFeedLastRefresh = lastRefresh.ref
+/** Whether this or another window refreshes the feed */
+export const platformFeedRefreshing = crossWindowRefresh.refreshing
 /** The channels that failed in the last refresh, by key */
 export const platformFeedFailedChannels = shallowRef(/** @type {string[]} */ ([]))
 /** When a window refreshes the feed next on its own */
-export const platformFeedNextAutoRefresh = shallowRef(loadPlatformFeedNextAutoRefresh())
+export const platformFeedNextAutoRefresh = nextAutoRefresh.ref
 /** The platform whose items the feed shows, or `all` */
 export const platformFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
 
@@ -126,20 +120,6 @@ export const platformFeedCategories = computed(() => {
     ...(platforms.some(platform => platform.channelTabs.includes('clips')) ? /** @type {const} */ (['clips']) : [])
   ]
 })
-
-/**
- * The deadline is shared, so that only one window refreshes the feed.
- * @param {number | null} timestamp
- */
-export function setPlatformFeedNextAutoRefresh(timestamp) {
-  platformFeedNextAutoRefresh.value = timestamp
-  try {
-    if (timestamp === null) localStorage.removeItem(NEXT_AUTO_REFRESH_STORAGE_KEY)
-    else localStorage.setItem(NEXT_AUTO_REFRESH_STORAGE_KEY, String(timestamp))
-  } catch (error) {
-    console.error('Failed to save the next platform feed refresh', error)
-  }
-}
 
 /**
  * The auto refresh interval in milliseconds, 0 while it doesn't apply.
@@ -196,28 +176,21 @@ function applyCachedChannels(documents) {
   sortLive(feed.live)
   sortNewestFirst(feed.videos)
   sortNewestFirst(feed.clips)
-  platformFeed.value = applySeenMarks(feed, toRssFeedSeenMarks(store.getters.getRssFeedSeenItems))
+  platformFeed.value = applyFeedSeenMarks(feed, toRssFeedSeenMarks(store.getters.getRssFeedSeenItems))
   channelHistory = nextHistory
 }
 
-// Earlier versions kept the cache in the local storage
-const LOCAL_STORAGE_CACHE_KEYS = { feedKey: 'platformFeed', historyKey: 'platformFeedHistory' }
-
-/** @returns {Map<string, PlatformFeedCacheDocument> | null} */
-function readLocalStorageCache() {
-  const { feedKey, historyKey } = LOCAL_STORAGE_CACHE_KEYS
-  try {
-    if (localStorage.getItem(feedKey) === null && localStorage.getItem(historyKey) === null) return null
-    const feed = JSON.parse(localStorage.getItem(feedKey) ?? 'null')
-    const storedHistory = JSON.parse(localStorage.getItem(historyKey) ?? '{}')
-    const valid = ['live', 'videos', 'clips', 'channelKeys'].every(key => Array.isArray(feed?.[key]))
-    return toCacheDocuments(
-      valid ? feed : { live: [], videos: [], clips: [], channelKeys: [] },
-      storedHistory !== null && typeof storedHistory === 'object' && !Array.isArray(storedHistory) ? storedHistory : {}
-    )
-  } catch {
-    return new Map()
-  }
+/**
+ * The cache that earlier versions kept in the local storage
+ * @param {any} feed
+ * @param {any} storedHistory
+ */
+function fromLocalStorageCache(feed, storedHistory) {
+  const valid = ['live', 'videos', 'clips', 'channelKeys'].every(key => Array.isArray(feed?.[key]))
+  return toCacheDocuments(
+    valid ? feed : { live: [], videos: [], clips: [], channelKeys: [] },
+    storedHistory !== null && typeof storedHistory === 'object' && !Array.isArray(storedHistory) ? storedHistory : {}
+  )
 }
 
 /**
@@ -253,29 +226,17 @@ function toCacheDocuments(feed, historyByChannel) {
  */
 let platformFeedCacheLoadPromise = null
 function loadPlatformFeedCache() {
-  platformFeedCacheLoadPromise ??= feedCache.loaded.then((documents) => {
-    const migrated = documents.size === 0 ? readLocalStorageCache() : null
-    applyCachedChannels(/** @type {Map<string, PlatformFeedCacheDocument>} */ (migrated ?? documents))
-    // Kept until the datastore has them, so a failed write loses nothing
-    if (migrated) {
-      savePlatformFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
-    } else {
-      removeLocalStorageCache()
-    }
+  platformFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
+    localStorageKeys: ['platformFeed', 'platformFeedHistory'],
+    toDocuments: fromLocalStorageCache,
+    apply: documents => applyCachedChannels(/** @type {Map<string, PlatformFeedCacheDocument>} */ (documents)),
+    save: savePlatformFeedCache
   })
   return platformFeedCacheLoadPromise
 }
 export const platformFeedCacheLoaded = {
   then(onFulfilled, onRejected) {
     return loadPlatformFeedCache().then(onFulfilled, onRejected)
-  }
-}
-
-function removeLocalStorageCache() {
-  try {
-    for (const key of Object.values(LOCAL_STORAGE_CACHE_KEYS)) localStorage.removeItem(key)
-  } catch {
-    // Without access, there is nothing to remove either
   }
 }
 
@@ -288,14 +249,6 @@ function savePlatformFeedCache() {
 function setFeed(feed) {
   platformFeed.value = feed
   return savePlatformFeedCache()
-}
-
-if (typeof window !== 'undefined') {
-  // Other windows refresh the feed too
-  window.addEventListener('storage', (event) => {
-    if (event.key === null || event.key === LAST_REFRESH_STORAGE_KEY) platformFeedLastRefresh.value = loadLastRefresh()
-    if (event.key === null || event.key === NEXT_AUTO_REFRESH_STORAGE_KEY) platformFeedNextAutoRefresh.value = loadPlatformFeedNextAutoRefresh()
-  })
 }
 
 /**
@@ -359,19 +312,6 @@ export function findFollowedChannel(platformId, id) {
 }
 
 /**
- * @param {PlatformItem} item
- * @param {boolean} isNew
- * @returns {PlatformItem}
- */
-function withNew(item, isNew) {
-  if (isNew) return item.isNew ? item : { ...item, isNew: true }
-  if (!item.isNew) return item
-  const copy = { ...item }
-  delete copy.isNew
-  return copy
-}
-
-/**
  * Live streams and uploads that appeared since their channel loaded before are
  * new until they are seen. The first load of a channel has nothing to compare
  * to. The video that records a live stream isn't new again once the stream ends.
@@ -403,20 +343,15 @@ function reconcileNewItems(items, channelKeys) {
 }
 
 /**
+ * Clips come from viewers, so only live streams and uploads are new.
  * @param {PlatformFeedCache} feed
  * @param {import('./rssFeedSeenItems').RssFeedSeenMarks} marks whether each marked item is seen
- * @returns {PlatformFeedCache}
+ * @returns {PlatformFeedCache} `feed` itself when no item changed
  */
-function applySeenMarks(feed, marks) {
-  let changed = false
-  const apply = (/** @type {PlatformItem[]} */ items) => items.map((item) => {
-    const seen = marks.get(getPlatformItemKey(item))
-    const next = seen === undefined ? item : withNew(item, !seen)
-    if (next !== item) changed = true
-    return next
-  })
-  const next = { ...feed, live: apply(feed.live), videos: apply(feed.videos) }
-  return changed ? next : feed
+function applyFeedSeenMarks(feed, marks) {
+  const live = applySeenMarks(feed.live, marks, getPlatformItemKey)
+  const videos = applySeenMarks(feed.videos, marks, getPlatformItemKey)
+  return live === feed.live && videos === feed.videos ? feed : { ...feed, live, videos }
 }
 
 /**
@@ -438,15 +373,13 @@ export function markPlatformItemsAsUnseen(items) {
  * @param {boolean} seen
  */
 function setPlatformItemsSeen(items, seen) {
-  const keys = new Set(items.map(getPlatformItemKey))
   const { live, videos } = platformFeed.value
-  const changed = [...live, ...videos].filter(item => (!seen || item.isNew === true) && keys.has(getPlatformItemKey(item)))
-  if (changed.length === 0) return
-  const changedKeys = changed.map(getPlatformItemKey)
+  const changedKeys = getChangedSeenKeys(items, [...live, ...videos], seen, getPlatformItemKey)
+  if (changedKeys.length === 0) return
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen platform items', error)
   })
-  setFeed(applySeenMarks(platformFeed.value, new Map(changedKeys.map(key => [key, seen]))))
+  setFeed(applyFeedSeenMarks(platformFeed.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
 /** For the cards of live streams and uploads */
@@ -454,7 +387,7 @@ export const platformSeenMarks = { markSeen: markPlatformItemsAsSeen, markUnseen
 
 // Marks also change in other windows and with syncs
 store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
-  const feed = applySeenMarks(platformFeed.value, toRssFeedSeenMarks(value))
+  const feed = applyFeedSeenMarks(platformFeed.value, toRssFeedSeenMarks(value))
   if (feed !== platformFeed.value) setFeed(feed)
 })
 
@@ -473,23 +406,17 @@ store.subscribe(({ type, payload }) => {
 })
 
 /**
- * Devices can watch an upload and mark it as unseen without knowing about each
- * other. As with RSS items, the later change wins, so an unseen mark after the
- * upload was last saved as watched unmarks it as watched, and brings it back to
- * the New feed. Live streams have no watched state.
- * @param {PlatformItem[]} items
+ * As with RSS items, an unseen mark after an upload was last saved as watched
+ * unmarks it as watched. Live streams have no watched state, so only the
+ * uploads count.
+ * @param {PlatformItem[]} videos
  * @param {import('./rssFeedSeenItems').RssFeedSeenItem[]} entries
  */
-function unwatchItemsMarkedUnseen(items, entries) {
-  const unseenAt = new Map(entries.filter(entry => !isRssFeedItemSeen(entry)).map(entry => [entry.key, entry.unseenAt ?? 0]))
-  if (unseenAt.size === 0) return
-  for (const item of items) {
-    const timestamp = item.isLive ? undefined : unseenAt.get(getPlatformItemKey(item))
-    if (timestamp !== undefined) unwatchExternalMediaMarkedUnseen(store, item.url, timestamp)
-  }
+function unwatchUploadsMarkedUnseen(videos, entries) {
+  unwatchMarkedUnseen(videos, entries, getPlatformItemKey, (url, unseenAt) => unwatchExternalMediaMarkedUnseen(store, url, unseenAt))
 }
 
-onRssFeedSeenItemsSynced(entries => unwatchItemsMarkedUnseen(platformFeed.value.videos, entries))
+onRssFeedSeenItemsSynced(entries => unwatchUploadsMarkedUnseen(platformFeed.value.videos, entries))
 
 /**
  * @param {PlatformItem[]} items
@@ -564,8 +491,19 @@ export function platformFeedNeedsRefresh() {
   const followed = getFollowedChannels()
   if (followed.length === 0) return false
   if (!refreshedHere && (store.getters.getFetchSubscriptionsAutomatically || platformFeedLastRefresh.value === null)) return true
+  return platformFeedMissesChannels()
+}
+
+/**
+ * Whether followed channels have no cached items yet
+ * @param {ReadonlySet<string>} [skipped] channels that don't count, by key
+ */
+function platformFeedMissesChannels(skipped = new Set()) {
   const cached = new Set(platformFeed.value.channelKeys)
-  return followed.some(channel => !cached.has(getPlatformChannelKey(channel)))
+  return getFollowedChannels().some((channel) => {
+    const key = getPlatformChannelKey(channel)
+    return !cached.has(key) && !skipped.has(key)
+  })
 }
 
 /**
@@ -574,7 +512,20 @@ export function platformFeedNeedsRefresh() {
 export async function refreshPlatformFeedIfNeeded() {
   if (getFollowedChannels().length === 0) return
   await platformFeedCacheLoaded
-  if (!platformFeedRefreshing.value && platformFeedNeedsRefresh()) refreshPlatformFeed()
+  if (!platformFeedNeedsRefresh()) return
+  if (!platformFeedRefreshing.value) {
+    refreshPlatformFeed()
+    return
+  }
+  // The running refresh, also one of another window, counts as the startup
+  // one, which keeps a canceled refresh canceled
+  refreshedHere = true
+  // It loads the channels that were followed when it started, so the feed
+  // checks again once it ends. Channels that it or a later one tried to load
+  // and failed don't refresh the feed again.
+  crossWindowRefresh.checkWhenIdle((attempted) => {
+    if (platformFeedMissesChannels(attempted)) refreshPlatformFeed()
+  })
 }
 
 /**
@@ -629,19 +580,18 @@ async function loadChannelItems(platform, channel, signal) {
   return items.map(item => ({ ...item, platform: platform.id, channelId: channel.id }))
 }
 
-let activeRefresh = null
-
 /**
  * Loads the live streams, uploads and clips of every followed channel. Channels
  * that fail keep their previous items.
  */
 export async function refreshPlatformFeed() {
-  activeRefresh?.abort()
-  const controller = new AbortController()
-  activeRefresh = controller
-  platformFeedRefreshing.value = true
+  const refresh = crossWindowRefresh.start()
+  const { signal } = refresh
   // Keep a hidden Android app running until the refresh ends
   const releaseBackgroundHold = holdAndroidBackgroundWork()
+  // Named before the platforms sync, so that windows waiting for a refresh
+  // canceled meanwhile don't start another one for channels that failed before
+  refresh.attempt(getFollowedChannels().map(getPlatformChannelKey))
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
     // Their sync is optional, so the feed still refreshes the local follows without it.
@@ -652,10 +602,11 @@ export async function refreshPlatformFeed() {
         console.error(`Failed to sync the channels followed on ${platformId}`, error)
       }
     }))
-    if (controller.signal.aborted) return
+    if (signal.aborted) return
     const followed = getFollowedChannels()
+    refresh.attempt(followed.map(getPlatformChannelKey))
     const { getPlatform } = await import('../../platforms/index')
-    if (controller.signal.aborted) return
+    if (signal.aborted) return
     /** @type {Map<string, FollowedChannel[]>} */
     const byPlatform = new Map()
     for (const channel of followed) {
@@ -674,24 +625,24 @@ export async function refreshPlatformFeed() {
       const platform = /** @type {Platform} */ (getPlatform(platformId))
       if (platform.getFeed) {
         try {
-          const result = await platform.getFeed(getPlatformFetch(platform.id), channels, controller.signal)
+          const result = await platform.getFeed(getPlatformFetch(platform.id), channels, signal)
           items.push(...result.items)
           clips.push(...result.clips)
           details.push(...result.channels)
           for (const id of result.failed ?? []) failed.add(getPlatformChannelKey({ platform: platform.id, id }))
           for (const id of result.failedClips ?? []) failedClips.add(getPlatformChannelKey({ platform: platform.id, id }))
         } catch (error) {
-          if (!controller.signal.aborted) console.error(`Failed to refresh the ${platform.name} channels`, error)
+          if (!signal.aborted) console.error(`Failed to refresh the ${platform.name} channels`, error)
           channels.forEach(channel => failed.add(getPlatformChannelKey(channel)))
         }
         return
       }
       const limits = { limit: PLATFORM_CONCURRENCY, perGroup: CHANNEL_CONCURRENCY, group: channelServer }
-      await forEachConcurrently(channels, controller.signal, async (channel) => {
+      await forEachConcurrently(channels, signal, async (channel) => {
         try {
-          items.push(...await loadChannelItems(platform, channel, controller.signal))
+          items.push(...await loadChannelItems(platform, channel, signal))
         } catch (error) {
-          if (!controller.signal.aborted) console.error(`Failed to refresh the ${platform.name} channel ${channel.id}`, error)
+          if (!signal.aborted) console.error(`Failed to refresh the ${platform.name} channel ${channel.id}`, error)
           failed.add(getPlatformChannelKey(channel))
         }
       }, limits)
@@ -699,7 +650,7 @@ export async function refreshPlatformFeed() {
     await platformFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
     await new Promise(resolve => afterPageGestures(resolve))
-    if (controller.signal.aborted) return
+    if (signal.aborted) return
 
     refreshedHere = true
     // Channels unfollowed during the refresh stay removed, with their items and history
@@ -712,13 +663,12 @@ export async function refreshPlatformFeed() {
       .map(({ authorAvatar, ...item }) => item)
     const { live, videos } = splitLoadedItems(ofLoadedChannels(items), loadedKeys)
     // Uploads can be marked on another device before they load here
-    unwatchItemsMarkedUnseen(videos, parseRssFeedSeenItems(store.getters.getRssFeedSeenItems))
+    unwatchUploadsMarkedUnseen(videos, parseRssFeedSeenItems(store.getters.getRssFeedSeenItems))
     // Channels whose clips failed keep the ones they had
     const keptClips = platformFeed.value.clips.filter(item => failedClips.has(itemChannelKey(item)))
     const saved = replaceChannelItems(loaded, { live, videos, clips: [...ofLoadedChannels(clips), ...ofLoadedChannels(keptClips)] })
     platformFeedFailedChannels.value = [...failed].filter(key => stillFollowed.has(key))
-    platformFeedLastRefresh.value = Date.now()
-    localStorage.setItem(LAST_REFRESH_STORAGE_KEY, String(platformFeedLastRefresh.value))
+    lastRefresh.set(Date.now())
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     await updateChannelDetails(details)
@@ -726,16 +676,15 @@ export async function refreshPlatformFeed() {
     await saved
   } finally {
     releaseBackgroundHold()
-    if (activeRefresh === controller) {
-      activeRefresh = null
-      platformFeedRefreshing.value = false
-    }
+    refresh.end()
   }
 }
 
-export function cancelPlatformFeedRefresh() {
-  activeRefresh?.abort()
-}
+/**
+ * Stops the running refreshes of every window. Their channels keep their
+ * previous items.
+ */
+export const cancelPlatformFeedRefresh = crossWindowRefresh.cancel
 
 /** Thrown for input that is no channel address of a supported platform */
 export class PlatformChannelInputError extends Error {}

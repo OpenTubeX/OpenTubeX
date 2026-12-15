@@ -88,8 +88,7 @@ const {
   isRefreshOrImportActive: isVideosRefreshOrImportActive,
   cacheForAllActiveProfileChannelsPresent: videoCacheForAllActiveProfileChannelsPresent,
   lastRefreshTimestamp,
-  nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip
+  nextAutoRefreshTimestamp
 } = useSubscriptionFeedStatus({
   feed: 'videos',
   activeSubscriptionList,
@@ -322,7 +321,6 @@ defineExpose({
   isLoading,
   lastRefreshTimestamp,
   nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip,
   refreshTitle,
   hasNewContent
 })
