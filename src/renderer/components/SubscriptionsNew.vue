@@ -5,8 +5,9 @@
     ref="otherFeed"
     class="newFeed"
   >
+    <FtSkeletonGrid v-if="!clearingVisibleContent && isLoading && shownOtherSections.length === 0" />
     <FtStatusMessage
-      v-if="clearingVisibleContent || shownOtherSections.length === 0"
+      v-else-if="clearingVisibleContent || shownOtherSections.length === 0"
       tone="neutral"
       :icon="['fas', 'check']"
       :message="t('Subscriptions.No New Content')"
@@ -199,6 +200,7 @@ import FtAutoGrid from './FtAutoGrid/FtAutoGrid.vue'
 import FtElementList from './FtElementList/FtElementList.vue'
 import FtLazyListFeedItem from './FtListFeedItem/FtLazyListFeedItem.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'
+import FtSkeletonGrid from './FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
