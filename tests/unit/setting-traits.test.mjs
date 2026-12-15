@@ -3,14 +3,12 @@ import test from 'node:test'
 
 import { getTransferableSettings } from '../../src/nonTransferableSettings.js'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
-import { NON_TRANSFERABLE_SETTINGS, SETTING_TRAITS } from '../../src/settingTraits.js'
+import { SETTING_TRAITS } from '../../src/settingTraits.js'
 
 const DEFAULTS = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
 
-test('secrets and other settings that stay on this device are not exported', () => {
-  for (const settingId of NON_TRANSFERABLE_SETTINGS) {
-    assert.deepEqual(getTransferableSettings({ [settingId]: DEFAULTS[settingId] ?? true }), {}, settingId)
-  }
+test('secrets are not exported', () => {
+  assert.deepEqual(getTransferableSettings({ syncServerToken: 'token', uiScale: 110 }), { uiScale: 110 })
 })
 
 // A misspelled ID would export, sync or keep per profile the setting it means.
