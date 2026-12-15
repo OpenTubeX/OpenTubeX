@@ -476,6 +476,8 @@ test('filters hidden and current videos and keeps the poster darkened when none 
     await store.dispatch('updateChannelsHidden', JSON.stringify([{ name: 'hidden-channel' }]))
     await store.dispatch('updateVideosHidden', JSON.stringify([{ videoId: 'video000004', title: 'Hidden video' }]))
     await store.dispatch('updateHideSubscribedInUpNext', true)
+    await store.dispatch('updateHideSavedInUpNext', 'favoritesAndWatchLater')
+    await store.dispatch('addVideo', { _id: 'watchLater', videoData: { videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', lengthSeconds: 60, type: 'video' } })
     const profile = store.getters.getActiveProfile
     await store.dispatch('updateProfile', { ...profile, subscriptions: [{ id: 'subscribed-channel', name: 'Subscribed', thumbnail: '' }] })
     component.proxy.recommendedVideos = [
@@ -484,6 +486,7 @@ test('filters hidden and current videos and keeps the poster darkened when none 
       { videoId: 'video000002', title: 'Hidden channel video', authorId: 'hidden-channel' },
       { videoId: 'video000004', title: 'Hidden video' },
       { videoId: 'video000005', title: 'Subscribed channel video', authorId: 'subscribed-channel' },
+      { videoId: 'video000006', title: 'Saved video', authorId: 'saved-channel' },
       { videoId: 'video000003', title: 'Visible video' },
     ]
   })
@@ -494,6 +497,25 @@ test('filters hidden and current videos and keeps the poster darkened when none 
   await expect(page.locator('.endedRecommendations')).toHaveCount(0)
   await expect(page.locator('.endedPoster')).toBeVisible()
   await expect(page.locator('.endedPoster img:not(.retryImagePlaceholder)')).toHaveCSS('opacity', '0.35')
+})
+
+test('keeps Up Next and its filter menu when the filters hide every recommendation', async ({ app, page }) => {
+  const { watch } = await openVideo({ app, page })
+  await watch.evaluate(async component => {
+    const store = component.proxy.$store
+    await store.dispatch('updateHideRecommendedVideos', false)
+    await store.dispatch('updateHideSavedInUpNext', 'allPlaylists')
+    await store.dispatch('addVideo', { _id: 'favorites', videoData: { videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', lengthSeconds: 60, type: 'video' } })
+    component.proxy.recommendedVideos = [{ videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', type: 'video' }]
+  })
+  const upNext = page.locator('.watchVideoRecommendations').filter({ has: page.getByRole('heading', { name: 'Up Next', exact: true }) })
+  await expect(upNext.getByText('Your filters hide every recommended video.')).toBeVisible()
+  await expect(upNext.getByText('Saved video', { exact: true })).toHaveCount(0)
+  await upNext.getByRole('button', { name: 'Up Next: More Options' }).click()
+  await page.locator('.recommendationOptionsPopover').getByRole('radio', { name: 'Off' }).check()
+  await expect(upNext.getByText('Saved video', { exact: true })).toBeVisible()
+  await expect(upNext.getByText('Your filters hide every recommended video.')).toHaveCount(0)
+  await expect.poll(() => watch.evaluate(component => component.proxy.$store.getters.getHideSavedInUpNext)).toBe('off')
 })
 
 test('uses original recommendation titles only for the entire-app preference and handles late replies', async ({ app, page }) => {

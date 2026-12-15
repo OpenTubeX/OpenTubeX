@@ -2544,6 +2544,7 @@ Video:
   Video Title Unavailable: Video pealkiri pole saadaval
   Hide Video: Peida video
   Unhide Video: Näita videot
+  Up Next Filters Hide All: Sinu filtrid peidavad kõik soovitatud videod.
 Playlist:
   Jump to Current Video: "Mine praeguse video juurde"
   Sort Loading Progress: "Sortimiseks videote laadimine: {loaded}/{total}"

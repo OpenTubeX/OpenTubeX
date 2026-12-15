@@ -45,4 +45,4 @@ const hideMusic = computed(() => store.getters.getHideMusicInYouTubeRecommendati
 const hideSubscribed = computed(() => store.getters.getHideSubscribedInYouTubeRecommendations)
 </script>
 
-<style src="./HomeRecommendationOptions.css" />
+<style src="../../components/recommendationOptions.css" />

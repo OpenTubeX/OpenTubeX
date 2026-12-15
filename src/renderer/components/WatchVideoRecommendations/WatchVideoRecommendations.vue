@@ -1,6 +1,6 @@
 <template>
   <FtCard
-    v-if="visibleData.length > 0"
+    v-if="visibleData.length > 0 || filtersHideAll"
     class="relative watchVideoRecommendations"
     :class="{ fullscreenRecommendations: fullscreenOverlay }"
   >
@@ -16,6 +16,7 @@
         />
         {{ offline ? $t("Downloads.Available Offline") : $t("Up Next") }}
       </h3>
+      <WatchVideoRecommendationOptions v-if="!offline && !fullscreenOverlay" />
       <button
         v-if="fullscreenOverlay"
         type="button"
@@ -66,6 +67,12 @@
             </router-link>
           </FtBlockedItem>
         </template>
+        <p
+          v-else-if="visibleData.length === 0"
+          class="recommendationsFilteredEmpty"
+        >
+          {{ $t('Video.Up Next Filters Hide All') }}
+        </p>
         <!-- Match the five loading rows so the card is populated when the skeleton disappears. -->
         <template v-else>
           <FtListVideoLazy
@@ -94,6 +101,7 @@ import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
 import FtCard from '../ft-card/ft-card.vue'
 import FtListVideoLazy from '../FtListVideoLazy.vue'
 import FtRetryImage from '../FtRetryImage.vue'
+import WatchVideoRecommendationOptions from './WatchVideoRecommendationOptions.vue'
 import { isBlurredByBlockLists } from '../../helpers/blockedItems'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import store from '../../store'
@@ -106,6 +114,11 @@ const props = defineProps({
     required: true
   },
   offline: {
+    type: Boolean,
+    default: false
+  },
+  // The Up Next filters left nothing, so the card stays to show them.
+  filtersHideAll: {
     type: Boolean,
     default: false
   }

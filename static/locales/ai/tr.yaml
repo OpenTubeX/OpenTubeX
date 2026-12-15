@@ -2613,6 +2613,7 @@ Video:
   Video Title Unavailable: Video başlığı kullanılamıyor
   Hide Video: Videoyu Gizle
   Unhide Video: Videoyu Göster
+  Up Next Filters Hide All: Filtreleriniz önerilen tüm videoları gizliyor.
 Playlist:
   Jump to Current Video: "Geçerli videoya git"
   Sort Loading Progress: "Sıralamak için videolar yükleniyor: {loaded}/{total}"

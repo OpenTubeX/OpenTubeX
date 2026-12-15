@@ -2992,6 +2992,7 @@ Video:
   Unhide Video: Video anzeigen
   Hide Channel: Kanal ausblenden
   More Options: Weitere Optionen
+  Up Next Filters Hide All: Deine Filter blenden alle empfohlenen Videos aus.
   Player:
     Stream Recovery:
       DASH Fallback: "Der Audiostream ist fehlgeschlagen, es wird zu DASH-Formaten gewechselt: {error}"

@@ -206,6 +206,7 @@ export const SYNC_SETTING_LABELS = {
   hideWatchedSubs: 'Settings.Distraction Free Settings.Hide Videos on Watch',
   hideWatchedInSearchAndRecommendations: 'Settings.Distraction Free Settings.Hide Watched in Search and Recommendations',
   hideSubscribedInUpNext: 'Settings.Distraction Free Settings.Hide Subscribed in Up Next',
+  hideSavedInUpNext: ['Up Next', 'Home Page.Hide saved videos'],
   highlightChangedSettings: 'Settings.Highlight Changed Settings',
   historyRetentionDays: ['Settings.Privacy Settings.Automatic History Deletion', 'Settings.Privacy Settings.Watch History Retention'],
   holdPlaybackRateMultiplier: 'Settings.Player Settings.Hold to Speed Up.Hold to Speed Up',
@@ -569,6 +570,8 @@ const baseThemes = {
 const qualities = Object.fromEntries(['2160', '1440', '1080', '720', '480', '360', '240', '144'].map(value =>
   [value, `${player}Default Quality.${value === '2160' ? '4k' : `${value}p`}`]))
 
+const savedScopes = { off: 'Home Page.Hide saved off', favoritesAndWatchLater: 'Home Page.Hide saved favorites and Watch Later', allPlaylists: 'Home Page.Hide saved all playlists' }
+
 // Match the choices shown in Settings so saved choice codes remain readable in activity.
 export const SYNC_SETTING_VALUE_LABELS = {
   aiVideoSummaryMode: { hide: 'Settings.Distraction Free Settings.Hide', collapsed: 'Settings.Distraction Free Settings.Collapsed', expanded: 'Settings.Distraction Free Settings.Expanded' },
@@ -604,7 +607,8 @@ export const SYNC_SETTING_VALUE_LABELS = {
     openYoutube: `${general}Extra Thumbnail Action Button.Open in YouTube`,
     download: 'Downloads.Download',
   },
-  hideSavedRecommendations: { off: 'Home Page.Hide saved off', favoritesAndWatchLater: 'Home Page.Hide saved favorites and Watch Later', allPlaylists: 'Home Page.Hide saved all playlists' },
+  hideSavedRecommendations: savedScopes,
+  hideSavedInUpNext: savedScopes,
   holdPlaybackRateMultiplier: { 0: `${player}Hold to Speed Up.Off` },
   iconPack: { material: `${theme}Icon Pack.Material Symbols`, remix: `${theme}Icon Pack.Remix Icon` },
   landingPage: {

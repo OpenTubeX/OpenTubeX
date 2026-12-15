@@ -85,6 +85,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } fro
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
+import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
 import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { queuedRoutePath as getQueuedRoutePath } from '../../helpers/playlistSession'
@@ -876,11 +877,21 @@ export default defineComponent({
           })
         })
     },
+    unfilteredRecommendedVideos() {
+      return withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
+    },
+    // Up Next's own filters, which autoplay and the end screen follow too.
     shownRecommendedVideos() {
-      const videos = withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
-      if (!this.$store.getters.getHideSubscribedInUpNext) return videos
-      const subscribed = getSubscribedChannelMatcher(this.$store.getters)
-      return videos.filter(video => !isFromSubscribedChannel(video, subscribed))
+      const getters = this.$store.getters
+      const saved = getSavedVideoIds(getters, getters.getHideSavedInUpNext)
+      const subscribed = getters.getHideSubscribedInUpNext ? getSubscribedChannelMatcher(getters) : null
+      if (!saved && !subscribed) return this.unfilteredRecommendedVideos
+      return this.unfilteredRecommendedVideos.filter(video => !saved?.has(video.videoId) &&
+        !(subscribed && isFromSubscribedChannel(video, subscribed)))
+    },
+    // Keeps Up Next and its filter menu on screen when the filters leave nothing to show.
+    upNextFiltersHideAll() {
+      return !this.isOffline && this.shownRecommendedVideos.length === 0 && this.unfilteredRecommendedVideos.length > 0
     },
     displayedRecommendations() {
       return this.isOffline ? this.offlineDownloadSuggestions : this.shownRecommendedVideos

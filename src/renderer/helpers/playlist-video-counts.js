@@ -80,3 +80,25 @@ export function resetPlaylistVideoCounts(counts, playlists) {
     incrementPlaylistVideoCounts(counts, rawPlaylists[i].videos)
   }
 }
+
+/**
+ * The saved videos that a "Hide saved videos" scope leaves out, or null when
+ * it leaves out none. Favorites and Watch Later replace their video lists, so
+ * reading a list tracks it without a proxy per video, and its length notices
+ * edits in place.
+ *
+ * @param {object} getters the store getters
+ * @param {string} scope `off`, `favoritesAndWatchLater`, or `allPlaylists`
+ * @returns {{ has: (videoId: string) => boolean } | null}
+ */
+export function getSavedVideoIds(getters, scope) {
+  if (scope === 'allPlaylists') return getters.getPlaylistVideoCounts
+  if (scope !== 'favoritesAndWatchLater') return null
+  const ids = new Set()
+  for (const playlistId of ['favorites', 'watchLater']) {
+    const videos = getters.getPlaylist(playlistId)?.videos
+    if (!videos?.length) continue
+    for (const video of toRaw(videos)) ids.add(video.videoId)
+  }
+  return ids
+}

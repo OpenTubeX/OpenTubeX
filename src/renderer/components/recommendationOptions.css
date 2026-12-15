@@ -101,6 +101,10 @@
   font-weight: 600;
 }
 
+.recommendationSettings > :first-child .recommendationSettingHeading {
+  padding-block-start: 12px;
+}
+
 /* Reserve space for every description so changing modes does not move the actions. */
 .recommendationDiscoveryDescriptions p {
   grid-area: 1 / 1;
