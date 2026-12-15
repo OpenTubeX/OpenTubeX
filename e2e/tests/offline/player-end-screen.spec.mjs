@@ -530,23 +530,29 @@ test('counts down to the next allowed video when the Up Next filters change duri
     await store.dispatch('updateHideRecommendedVideos', false)
     // Long enough that the countdown cannot end while the filters change
     await store.dispatch('updateDefaultInterval', 60)
+    await store.dispatch('updateHideSavedInUpNext', 'favoritesAndWatchLater')
     await store.dispatch('addVideo', { _id: 'watchLater', videoData: { videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', lengthSeconds: 60, type: 'video' } })
+    await store.dispatch('updateProfile', { ...store.getters.getActiveProfile, subscriptions: [{ id: 'subscribed-channel', name: 'Subscribed', thumbnail: '' }] })
     component.proxy.autoplayNextRecommendedVideo = true
     component.proxy.recommendedVideos = [
       { videoId: 'video000006', title: 'Saved video', authorId: 'saved-channel', type: 'video' },
       { videoId: 'video000007', title: 'Subscribed channel video', authorId: 'subscribed-channel', type: 'video' },
+      { videoId: 'video000008', title: 'Blocked title', authorId: 'other-channel', type: 'video' },
     ]
   })
   await endVideo(video)
   const countdownVideoId = () => watch.evaluate(component => component.proxy.autoplayCountdown?.video.videoId ?? null)
-  await expect.poll(countdownVideoId).toBe('video000006')
-  await watch.evaluate(component => component.proxy.$store.dispatch('updateHideSavedInUpNext', 'favoritesAndWatchLater'))
   await expect.poll(countdownVideoId).toBe('video000007')
-  await watch.evaluate(async component => {
-    const store = component.proxy.$store
-    await store.dispatch('updateProfile', { ...store.getters.getActiveProfile, subscriptions: [{ id: 'subscribed-channel', name: 'Subscribed', thumbnail: '' }] })
-    await store.dispatch('updateHideSubscribedInUpNext', true)
-  })
+  const dispatch = (type, value) => watch.evaluate((component, [type, value]) => component.proxy.$store.dispatch(type, value), [type, value])
+  // A video allowed again ahead of the countdown video leaves the countdown alone.
+  await dispatch('updateHideSavedInUpNext', 'off')
+  expect(await countdownVideoId()).toBe('video000007')
+  // The countdown follows its own video, not only the first recommendation.
+  await dispatch('updateHideSubscribedInUpNext', true)
+  await expect.poll(countdownVideoId).toBe('video000006')
+  await dispatch('updateHideSavedInUpNext', 'allPlaylists')
+  await expect.poll(countdownVideoId).toBe('video000008')
+  await dispatch('updateForbiddenTitles', JSON.stringify(['blocked']))
   await expect.poll(countdownVideoId).toBeNull()
   await expect(page.locator('.autoplayCountdownOverlay')).toHaveCount(0)
   expect(await watch.evaluate(component => component.proxy.playNextTimeout)).toBeNull()

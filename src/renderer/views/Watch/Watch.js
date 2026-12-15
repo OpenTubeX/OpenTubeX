@@ -1687,6 +1687,12 @@ export default defineComponent({
         !this.isHiddenVideo(video)
       ).slice(0, 6)
     },
+    /** Whether Up Next still allows the video an autoplay countdown opens. */
+    autoplayCountdownTargetAllowed() {
+      const videoId = this.autoplayCountdown?.video?.videoId
+      if (videoId == null || this.watchingPlaylist || this.isOffline) return true
+      return this.shownRecommendedVideos.some(item => item.videoId === videoId && !this.isHiddenVideo(item))
+    },
     nextRecommendedVideo: function () {
       if (this.isOffline) return undefined
       return this.shownRecommendedVideos.find((video) =>
@@ -1784,13 +1790,11 @@ export default defineComponent({
   watch: {
     // Changing Up Next's filters or hiding a video during the countdown counts
     // down to the next video they still allow, or cancels it if none is left.
-    nextRecommendedVideo(video) {
-      const countdownVideo = this.autoplayCountdown?.video
-      if (countdownVideo == null || this.watchingPlaylist || this.isOffline ||
-        this.shownRecommendedVideos.some(item => item.videoId === countdownVideo.videoId && !this.isHiddenVideo(item))) return
-      if (video?.videoId) {
+    autoplayCountdownTargetAllowed(allowed) {
+      if (allowed) return
+      if (this.nextRecommendedVideo?.videoId) {
         this.abortAutoplayCountdown(true)
-        this.continueAfterVideoEnded()
+        if (!this.continueAfterVideoEnded()) this.stopAfterVideoEnded()
       } else {
         this.abortAutoplayCountdown()
       }
