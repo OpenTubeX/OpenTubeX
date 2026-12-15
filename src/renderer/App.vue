@@ -2567,7 +2567,8 @@ async function handleLinkClick(event, link) {
     if (platformChannel) {
       const route = getPlatformChannelRoute(platformChannel.platform, platformChannel.id)
       if (navigation && sourceTabId && sourceTabId !== navigation.getPresentedTabId() && !doCreateNewWindow && !doCreateNewTab) {
-        navigation.push(sourceTabId, { path: route.path, query: route.query })
+        const title = getLinkTabTitle(link)
+        navigation.push(sourceTabId, { path: route.path, query: route.query, state: title ? { tabTitle: title } : undefined })
       } else {
         openInternalPath({
           ...route,

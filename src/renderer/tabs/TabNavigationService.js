@@ -391,7 +391,9 @@ export class TabNavigationService {
       // links that know the destination's title show it right away.
       // historyIndex still points at the outgoing entry here, so don't let the
       // placeholder overwrite that entry's title.
-      this.setTitle(tabId, initialTitle || routeTitle(to), { skipHistoryEntry: true })
+      // Back and forward know the destination entry's title already.
+      const knownTitle = initialTitle || (mode === 'history' ? tab.history[historyTargetIndex].title : '')
+      this.setTitle(tabId, knownTitle || routeTitle(to), { skipHistoryEntry: true })
     }
 
     this.saveScroll(tabId)

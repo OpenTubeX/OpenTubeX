@@ -37,6 +37,7 @@ import { mobileNavigationMinimizePreview } from '../../helpers/mobileNavigationS
 import { getPreviousBrowsingRoute, isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { useRootClass } from '../../helpers/rootClasses'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
+import { withTabTitle } from '../../helpers/tabTitles'
 
 // Keep Watch's style and layout when minimized behind browsing content, matching
 // TabContent.vue's @supports guard so WebKit and older Chromium keep display: none.
@@ -338,7 +339,7 @@ async function finishMinimizePreview(commit) {
       const browsingScroll = previewScroll
       window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
       try {
-        await navigation.push(props.tabId, watchRoute.value.fullPath)
+        await returnToVideo()
       } finally {
         if (isWatchRoute.value) {
           const historyIndex = store.getters.getTabById(props.tabId).historyIndex - 1
@@ -487,7 +488,7 @@ provide(watchNavigationKey, {
     if (options?.resolveHistoryEntry !== false) navigation.updateRetainedWatchEntry(props.tabId, retainedHistoryIndex, watchRoute.value.fullPath, { title })
   },
   audioOnlySession,
-  returnToVideo: () => navigation.push(props.tabId, watchRoute.value.fullPath),
+  returnToVideo,
   /** Whether Play in Background started this route, once per start. */
   takeBackgroundStart: fullPath => {
     const started = backgroundStartPath === fullPath
@@ -495,6 +496,18 @@ provide(watchNavigationKey, {
     return started
   }
 })
+
+/** Opens the detached player's Watch page with its title, instead of its route until Watch publishes it again */
+function returnToVideo() {
+  const route = watchRoute.value
+  let entry = store.getters.getTabById(props.tabId)?.history[retainedHistoryIndex]
+  // Later navigation can drop the entry, for example browsing on after Back.
+  if (entry && navigation.resolve(entry.route).fullPath !== route.fullPath) entry = null
+  // An opened title would resolve the entry of a video whose metadata never loaded.
+  const pending = entry ? entry.titlePending === true : watchTitleOptions?.resolveHistoryEntry === false
+  const title = pending || watchTitle === route.fullPath ? null : watchTitle
+  return navigation.push(props.tabId, withTabTitle({ path: route.path, query: route.query, hash: route.hash }, title))
+}
 
 function setWatchRoute(route) {
   watchRoute.value = route
