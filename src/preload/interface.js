@@ -1079,6 +1079,9 @@ export default {
    * @param {DatastoreRequestOptions} [options]
    */
   dbSettings: (action, data, options) => {
+    // The checks here and in the main process read the setting from `data`,
+    // which JSON text would hide from this one. No settings request needs it.
+    if (options?.serialized) return Promise.reject(new TypeError('Settings requests cannot be serialized'))
     if (action === DBActions.GENERAL.UPSERT && data?._id === 'ytDlpAutomaticDownloadRules' &&
       !navigator.userActivation.isActive) {
       return Promise.resolve(null)

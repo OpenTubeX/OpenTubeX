@@ -55,6 +55,8 @@ test('queued automatic rule writes require activation and authorize only one fix
   }
   assert.equal(api.prepareAutomaticDownloadRulesWrite(), null)
   assert.equal(await api.dbSettings(2, { _id: 'ytDlpAutomaticDownloadRules', value: '{}' }), null)
+  // JSON text hides the setting from the check, and the main process would parse it.
+  await assert.rejects(api.dbSettings(2, JSON.stringify({ _id: 'ytDlpAutomaticDownloadRules', value: '{}' }), { serialized: true }))
   assert.equal(writes.length, 0)
 
   userActivation.isActive = true

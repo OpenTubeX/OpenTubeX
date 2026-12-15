@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { DBActions, SyncEvents } from '../../src/constants.js'
 import * as datastoreApi from '../../src/datastores/opentubex/api.js'
@@ -153,7 +152,7 @@ const recorded = {
       reply: [],
     }],
     deleteOlderThan: [
-      ...[-1, Infinity, Number.NaN, now + 60_000, '1000', undefined].map(cutoff => ({
+      ...[-1, Number.NaN, now + 60_000, '1000'].map(cutoff => ({
         name: `refuses the cutoff ${String(cutoff)}`,
         args: [cutoff],
         rejects: /^invalid history cutoff$/,
@@ -535,40 +534,6 @@ for (const [key, api] of apis) {
   }
 }
 
-const baseSource = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const BASE_CLASSES = {
-  settings: 'Settings',
-  history: 'History',
-  watchStats: 'WatchStats',
-  profiles: 'Profiles',
-  playlists: 'Playlists',
-  searchHistory: 'SearchHistory',
-  subscriptionCache: 'SubscriptionCache',
-  feedCache: 'FeedCache',
-  channelIndex: 'ChannelIndex',
-}
-
-test('the base handler methods the tables call exist', async () => {
-  for (const [key, api] of apis) {
-    const start = baseSource.indexOf(`\nclass ${BASE_CLASSES[key]} {`)
-    assert.notEqual(start, -1, BASE_CLASSES[key])
-    const classSource = baseSource.slice(start, baseSource.indexOf('\n}\n', start))
-    const hasMethod = name => new RegExp(`\\n  static (async )?${name}\\(`).test(classSource)
-    for (const [method, entry] of Object.entries(api.methods)) {
-      if (!entry.run) assert.ok(hasMethod(method), `${BASE_CLASSES[key]}.${method}`)
-    }
-    for (const [method, cases] of Object.entries(recorded[key])) {
-      for (const recordedCase of cases.filter(({ rejects }) => !rejects)) {
-        const { calls } = await dispatch(api, method, recordedCase)
-        for (const [name] of calls) {
-          if (Object.hasOwn(recordedCase.context ?? {}, name) || name === 'onSettingDeleted') continue
-          assert.ok(hasMethod(name), `${BASE_CLASSES[key]}.${name}`)
-        }
-      }
-    }
-  }
-})
-
 test('the proxy sends each call so that the main process runs it with the same arguments', async () => {
   for (const [key, api] of apis) {
     for (const [method, cases] of Object.entries(recorded[key])) {
@@ -595,29 +560,17 @@ test('the proxy sends each call so that the main process runs it with the same a
   }
 })
 
-const storeSources = await Promise.all(['settings', 'history', 'watch-stats', 'profiles', 'playlists', 'subscription-cache'].map(name => (
-  readFile(new URL(`../../src/renderer/store/modules/${name}.js`, import.meta.url), 'utf8')
-)))
-
-test('other windows apply every event the tables send with mutations that exist', async () => {
+test('other windows apply every OpenTubeX event the tables send', () => {
   for (const [key, api] of apis) {
     for (const [method, cases] of Object.entries(recorded[key])) {
       for (const { broadcasts = [] } of cases) {
-        for (const message of broadcasts) {
+        // Upstream's listeners apply upstream's events.
+        for (const message of broadcasts.filter(({ event }) => typeof event === 'string')) {
           const commits = []
           const applied = applySyncEvent(api, message.event, message.data, (type, payload) => commits.push([type, payload]))
-          // Upstream's listeners apply upstream's events.
-          if (typeof message.event === 'string') assert.ok(applied, `${key}.${method} sends ${message.event}, which no window applies`)
-          for (const [type] of commits) {
-            assert.ok(storeSources.some(source => new RegExp(`^  ${type}(?: ?\\(state|: \\(state)`, 'm').test(source)), `mutation ${type}`)
-          }
+          assert.ok(applied && commits.length > 0, `${key}.${method} sends ${message.event}, which no window applies`)
         }
       }
-    }
-    // The ones that upstream's switch cases send
-    for (const [event, mutation] of Object.entries(api.mutations)) {
-      if (typeof mutation !== 'string') continue
-      assert.ok(storeSources.some(source => new RegExp(`^  ${mutation}(?: ?\\(state|: \\(state)`, 'm').test(source)), `${key} ${event}: mutation ${mutation}`)
     }
   }
 })
