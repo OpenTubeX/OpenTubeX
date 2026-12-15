@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Ẩn các kênh đã đăng ký
   Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
-  New episode from {feed}: 'Tập mới từ {feed}'
-  New in {feed}: 'Mới trong {feed}'
   Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Ẩn lỗi của {channel}"
     Channel Hidden: "Đã ẩn lỗi của {channel}. Bạn có thể hiển thị lại trong cài đặt đăng ký của kênh. Nhấp để hoàn tác."
   Cache Load Error: Không thể tải các nguồn cấp dữ liệu kênh đăng ký đã lưu của bạn.
-  New video from {channel}: Video mới từ {channel}
-  New short from {channel}: Shorts mới từ {channel}
   '{channel} is live': "{channel} đang phát trực tiếp"
-  New post from {channel}: Bài đăng mới từ {channel}
   Mark As Unseen: Đánh dấu là chưa xem
   Copy Error Details: "Sao chép chi tiết kỹ thuật"
   Never show {type} from this channel in feeds again: Không bao giờ hiển thị {type} từ kênh này trong bảng tin nữa

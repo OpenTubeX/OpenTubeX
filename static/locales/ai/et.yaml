@@ -149,8 +149,6 @@ Home Page:
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
-  New episode from {feed}: 'Uus osa voost {feed}'
-  New in {feed}: 'Uus voos {feed}'
   Refresh Cancel Failed: "Värskendamist ei õnnestunud tühistada. Proovige uuesti."
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
@@ -162,10 +160,7 @@ Subscriptions:
     Hide Channel: "Peida kanali {channel} vead"
     Channel Hidden: "Kanali {channel} vead on peidetud. Saad need kanali tellimuse seadetes uuesti kuvada. Klõpsa tagasivõtmiseks."
   Cache Load Error: Salvestatud tellimuste vooge ei õnnestunud laadida.
-  New video from {channel}: Uus video kanalilt {channel}
-  New short from {channel}: Uus lühivideo kanalilt {channel}
   '{channel} is live': "{channel} on otse-eetris"
-  New post from {channel}: Uus postitus kanalilt {channel}
   Mark As Unseen: Märgi mittenähtuks
   Copy Error Details: "Kopeeri tehnilised üksikasjad"
   Never show {type} from this channel in feeds again: Ära enam näita selle kanali sisu tüübiga {type} voogudes

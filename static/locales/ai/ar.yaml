@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: إخفاء القنوات المشترك فيها
   Hide subscribed channels description: يخفي الفيديوهات من القنوات التي اشتركت فيها، لتحصل القنوات الجديدة على مساحة أكبر.
 Subscriptions:
-  New episode from {feed}: 'حلقة جديدة من {feed}'
-  New in {feed}: 'جديد في {feed}'
   Refresh Cancel Failed: "تعذّر إلغاء التحديث. حاول مرة أخرى."
   Channel Errors:
     Summary: "تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "إخفاء أخطاء {channel}"
     Channel Hidden: "أُخفيت أخطاء {channel}. يمكنك إظهارها مجددًا في إعدادات الاشتراك الخاصة بالقناة. انقر للتراجع."
   Cache Load Error: تعذّر تحميل خلاصات الاشتراكات المحفوظة.
-  New video from {channel}: فيديو جديد من {channel}
-  New short from {channel}: فيديو قصير جديد من {channel}
   '{channel} is live': "{channel} يبث مباشرةً الآن"
-  New post from {channel}: منشور جديد من {channel}
   Mark As Unseen: وضع علامة كغير مُشاهَد
   Copy Error Details: "نسخ التفاصيل التقنية"
   Never show {type} from this channel in feeds again: عدم عرض {type} من هذه القناة في الخلاصات مجددًا

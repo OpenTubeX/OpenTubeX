@@ -233,8 +233,6 @@ Home Page:
   Hide subscribed channels: Хаваць падпісаныя каналы
   Hide subscribed channels description: Хавае відэа з каналаў, на якія вы падпісаны, каб новым каналам заставалася больш месца.
 Subscriptions:
-  New episode from {feed}: 'Новы эпізод з {feed}'
-  New in {feed}: 'Новае ў {feed}'
   Refresh Cancel Failed: "Не ўдалося скасаваць абнаўленне. Паспрабуйце яшчэ раз."
   Channel Errors:
     Summary: "Не ўдалося абнавіць {count} канал. | Не ўдалося абнавіць {count} каналы. | Не ўдалося абнавіць {count} каналаў."
@@ -246,10 +244,7 @@ Subscriptions:
     Hide Channel: "Схаваць памылкі {channel}"
     Channel Hidden: "Памылкі {channel} схаваныя. Іх можна зноў паказаць у наладах падпіскі канала. Націсніце, каб адрабіць."
   Cache Load Error: Не ўдалося загрузіць захаваныя стужкі падпісак.
-  New video from {channel}: Новае відэа ад {channel}
-  New short from {channel}: Новае кароткае відэа ад {channel}
   '{channel} is live': "{channel} вядзе трансляцыю"
-  New post from {channel}: Новая публікацыя ад {channel}
   Mark As Unseen: Пазначыць як непрагледжанае
   Copy Error Details: "Скапіяваць тэхнічныя падрабязнасці"
   Never show {type} from this channel in feeds again: Больш не паказваць {type} з гэтага канала ў стужках

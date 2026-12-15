@@ -73,8 +73,6 @@ Home Page:
   Hide subscribed channels: Ukryj subskrybowane kanały
   Hide subscribed channels description: Ukrywa filmy z kanałów, które subskrybujesz, aby nowe kanały miały więcej miejsca.
 Subscriptions:
-  New episode from {feed}: 'Nowy odcinek z {feed}'
-  New in {feed}: 'Nowość w {feed}'
   Refresh Cancel Failed: "Nie udało się anulować odświeżania. Spróbuj ponownie."
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
@@ -86,10 +84,7 @@ Subscriptions:
     Hide Channel: "Ukryj błędy kanału {channel}"
     Channel Hidden: "Błędy kanału {channel} są ukryte. Możesz je ponownie wyświetlić w ustawieniach subskrypcji kanału. Kliknij, aby cofnąć."
   Cache Load Error: Nie udało się wczytać zapisanych kanałów subskrypcji.
-  New video from {channel}: Nowy film od {channel}
-  New short from {channel}: Nowy film Short od {channel}
   '{channel} is live': "{channel} nadaje na żywo"
-  New post from {channel}: Nowy wpis od {channel}
   Mark As Unseen: Oznacz jako niewidziane
   Copy Error Details: "Kopiuj szczegóły techniczne"
   Never show {type} from this channel in feeds again: Nigdy więcej nie pokazuj treści typu {type} z tego kanału w strumieniach

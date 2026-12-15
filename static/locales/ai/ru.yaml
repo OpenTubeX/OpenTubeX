@@ -176,8 +176,6 @@ Home Page:
   Hide subscribed channels: Скрывать каналы из подписок
   Hide subscribed channels description: Скрывает видео с каналов, на которые вы подписаны, чтобы новым каналам доставалось больше места.
 Subscriptions:
-  New episode from {feed}: 'Новый выпуск из {feed}'
-  New in {feed}: 'Новое в {feed}'
   Refresh Cancel Failed: "Не удалось отменить обновление. Повторите попытку."
   Channel Errors:
     Summary: "Не удалось обновить {count} канал. | Не удалось обновить {count} канала. | Не удалось обновить {count} каналов."
@@ -189,10 +187,7 @@ Subscriptions:
     Hide Channel: "Скрыть ошибки канала {channel}"
     Channel Hidden: "Ошибки канала {channel} скрыты. Их можно снова показать в настройках подписки на канал. Нажмите, чтобы отменить."
   Cache Load Error: Не удалось загрузить сохранённые ленты подписок.
-  New video from {channel}: Новое видео на канале {channel}
-  New short from {channel}: Новый Шортс на канале {channel}
   '{channel} is live': "{channel} в эфире"
-  New post from {channel}: Новая запись на канале {channel}
   Mark As Unseen: Отметить как непросмотренное
   Copy Error Details: "Скопировать технические подробности"
   Never show {type} from this channel in feeds again: Больше никогда не показывать {type} с этого канала в лентах

@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Ocultar canais inscritos
   Hide subscribed channels description: Oculta os vídeos dos canais em que está inscrito, para que os canais novos tenham mais espaço.
 Subscriptions:
-  New episode from {feed}: 'Novo episódio de {feed}'
-  New in {feed}: 'Novidade em {feed}'
   Refresh Cancel Failed: "Não foi possível cancelar a atualização. Tente novamente."
   Channel Errors:
     Summary: "Não foi possível atualizar {count} canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Ocultar erros de {channel}"
     Channel Hidden: "Os erros de {channel} foram ocultados. Pode mostrá-los novamente nas definições de subscrição do canal. Clique para anular."
   Cache Load Error: Não foi possível carregar os seus feeds de subscrições guardados.
-  New video from {channel}: Novo vídeo de {channel}
-  New short from {channel}: Novo Short de {channel}
   '{channel} is live': "{channel} está em direto"
-  New post from {channel}: Nova publicação de {channel}
   Mark As Unseen: Marcar como não visto
   Copy Error Details: "Copiar detalhes técnicos"
   Never show {type} from this channel in feeds again: Nunca mais mostrar {type} deste canal nos feeds

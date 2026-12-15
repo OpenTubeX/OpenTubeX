@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Gøym abonnerte kanalar
   Hide subscribed channels description: Gøymer videoar frå kanalar du abonnerer på, så nye kanalar får meir plass.
 Subscriptions:
-  New episode from {feed}: 'Ny episode frå {feed}'
-  New in {feed}: 'Nytt i {feed}'
   Refresh Cancel Failed: "Oppdateringa kunne ikkje avbrytast. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikkje oppdaterast. | {count} kanalar kunne ikkje oppdaterast."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Gøym feil frå {channel}"
     Channel Hidden: "Feil frå {channel} er gøymde. Du kan visa dei att i abonnementsinnstillingane for kanalen. Klikk for å angra."
   Cache Load Error: Kunne ikkje lasta inn dei lagra abonnementsstraumane dine.
-  New video from {channel}: Ny video frå {channel}
-  New short from {channel}: Ny Shorts-video frå {channel}
   '{channel} is live': "{channel} sender direkte"
-  New post from {channel}: Nytt innlegg frå {channel}
   Mark As Unseen: Merk som ikkje sett
   Copy Error Details: "Kopier tekniske detaljar"
   Never show {type} from this channel in feeds again: Vis aldri {type} frå denne kanalen i straumar igjen

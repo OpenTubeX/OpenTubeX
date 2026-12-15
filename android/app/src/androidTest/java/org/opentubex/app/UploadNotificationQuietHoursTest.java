@@ -59,7 +59,7 @@ public class UploadNotificationQuietHoursTest {
         JSONObject channel = new JSONObject().put("name", "One").put("feedTypes", new JSONArray().put("videos"));
         UploadNotifications.configure(context, new JSONObject()
             .put("enabled", true)
-            .put("titles", new JSONObject().put("videos", "New video from {channel}"))
+            .put("titles", new JSONObject().put("live", "{channel} is live"))
             .put("channels", new JSONObject().put("UC1", channel))
             .put("quietHours", quietHours));
         long now = System.currentTimeMillis();

@@ -15,7 +15,8 @@ import { isWithinDailyWindow, minuteOfDay } from './renderer/helpers/digitalWell
  *   quietHours?: { start: number, end: number } | null,
  *   originalTitles?: boolean
  * }} input quiet hours are minutes since midnight during which notifications are silent;
- * original titles replace YouTube's auto-translated video titles
+ * original titles replace YouTube's auto-translated video titles; `titles` holds the notification
+ * title for each feed type, with a {channel} placeholder, and types without one use the channel name
  */
 export function createUploadNotificationConfiguration({ enabled, mode = 'both', thumbnailUrl = null, subscriptions, hiddenFeedTypes = [], showMembersOnly, titles, quietHours = null, originalTitles = false }) {
   const channels = enabled

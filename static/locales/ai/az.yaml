@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Abunə olunmuş kanalları gizlət
   Hide subscribed channels description: Abunə olduğunuz kanalların videolarını gizlədir ki, yeni kanallara daha çox yer qalsın.
 Subscriptions:
-  New episode from {feed}: '{feed} kanalından yeni epizod'
-  New in {feed}: '{feed} kanalında yeni'
   Refresh Cancel Failed: "Yeniləmə ləğv edilə bilmədi. Yenidən cəhd edin."
   Channel Errors:
     Summary: "1 kanal yenilənə bilmədi. | {count} kanal yenilənə bilmədi."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "{channel} kanalının xətalarını gizlət"
     Channel Hidden: "{channel} kanalının xətaları gizlədildi. Onları kanalın abunəlik ayarlarında yenidən göstərə bilərsiniz. Geri qaytarmaq üçün klikləyin."
   Cache Load Error: Saxlanmış abunəlik lentləriniz yüklənə bilmədi.
-  New video from {channel}: "{channel} kanalından yeni video"
-  New short from {channel}: "{channel} kanalından yeni Shorts"
   '{channel} is live': "{channel} canlı yayımdadır"
-  New post from {channel}: "{channel} kanalından yeni post"
   Mark As Unseen: Görülməmiş kimi işarələ
   Copy Error Details: "Texniki təfərrüatları kopyala"
   Never show {type} from this channel in feeds again: Bu kanaldan {type} məzmununu lentlərdə bir daha göstərmə

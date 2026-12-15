@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Piilota tilatut kanavat
   Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:
-  New episode from {feed}: 'Uusi jakso syötteestä {feed}'
-  New in {feed}: 'Uutta syötteessä {feed}'
   Refresh Cancel Failed: "Päivitystä ei voitu peruuttaa. Yritä uudelleen."
   Channel Errors:
     Summary: "1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Piilota kanavan {channel} virheet"
     Channel Hidden: "Kanavan {channel} virheet on piilotettu. Voit näyttää ne uudelleen kanavan tilausasetuksissa. Kumoa napsauttamalla."
   Cache Load Error: Tallennettuja tilaussyötteitä ei voitu ladata.
-  New video from {channel}: Uusi video kanavalta {channel}
-  New short from {channel}: Uusi Short kanavalta {channel}
   '{channel} is live': "{channel} on livenä"
-  New post from {channel}: Uusi postaus kanavalta {channel}
   Mark As Unseen: Merkitse näkemättömäksi
   Copy Error Details: "Kopioi tekniset tiedot"
   Never show {type} from this channel in feeds again: Älä enää näytä tämän kanavan sisältöä tyypillä {type} syötteissä

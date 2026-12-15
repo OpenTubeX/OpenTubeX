@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: 隱藏已訂閱的頻道
   Hide subscribed channels description: 隱藏你已訂閱頻道的影片，讓新頻道有更多空間。
 Subscriptions:
-  New episode from {feed}: '{feed} 的新單集'
-  New in {feed}: '{feed} 有新內容'
   Refresh Cancel Failed: "無法取消重新整理。請再試一次。"
   Channel Errors:
     Summary: "{count} 個頻道無法重新整理。"
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "隱藏 {channel} 的錯誤"
     Channel Hidden: "已隱藏 {channel} 的錯誤。你可以在該頻道的訂閱設定中重新顯示。點擊以復原。"
   Cache Load Error: 無法載入已儲存的訂閱內容動態。
-  New video from {channel}: "{channel} 發布了新影片"
-  New short from {channel}: "{channel} 發布了新短片"
   '{channel} is live': "{channel} 正在直播"
-  New post from {channel}: "{channel} 發布了新貼文"
   Mark As Unseen: 標記為未看過
   Copy Error Details: "複製技術詳細資訊"
   Never show {type} from this channel in feeds again: 不再於動態中顯示此頻道的{type}

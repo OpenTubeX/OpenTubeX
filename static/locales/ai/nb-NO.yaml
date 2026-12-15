@@ -219,8 +219,6 @@ Home Page:
   Hide subscribed channels: Skjul abonnerte kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler du abonnerer på, så nye kanaler får mer plass.
 Subscriptions:
-  New episode from {feed}: 'Ny episode fra {feed}'
-  New in {feed}: 'Nytt i {feed}'
   Refresh Cancel Failed: "Oppdateringen kunne ikke avbrytes. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikke oppdateres. | {count} kanaler kunne ikke oppdateres."
@@ -232,10 +230,7 @@ Subscriptions:
     Hide Channel: "Skjul feil fra {channel}"
     Channel Hidden: "Feil fra {channel} er skjult. Du kan vise dem igjen i abonnementsinnstillingene for kanalen. Klikk for å angre."
   Cache Load Error: Kunne ikke laste inn de lagrede abonnementsstrømmene dine.
-  New video from {channel}: Ny video fra {channel}
-  New short from {channel}: Ny Shorts-video fra {channel}
   '{channel} is live': "{channel} sender direkte"
-  New post from {channel}: Nytt innlegg fra {channel}
   Mark As Unseen: Merk som ikke sett
   Copy Error Details: "Kopier tekniske detaljer"
   Never show {type} from this channel in feeds again: Vis aldri {type} fra denne kanalen i strømmer igjen

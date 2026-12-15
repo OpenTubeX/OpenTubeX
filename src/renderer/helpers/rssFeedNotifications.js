@@ -1,4 +1,3 @@
-import i18n from '../i18n/index'
 import store from '../store/index'
 import { getFeedItemNotificationTarget } from '../../notificationHistory'
 import { getFeedItemLocalNotificationId } from './capacitorSystemNotifications'
@@ -63,10 +62,8 @@ function isStillAnnounced(feed, key) {
 async function announce(feed, item) {
   const target = getFeedItemNotificationTarget(item.url)
   if (!target || !rssFeedNotificationsShown()) return
-  const name = feed.title || item.author || new URL(feed.url).hostname
-  const title = item.enclosure === true
-    ? i18n.global.t('Subscriptions.New episode from {feed}', { feed: name })
-    : i18n.global.t('Subscriptions.New in {feed}', { feed: name })
+  // Just the name, so narrow notifications don't cut it off
+  const title = feed.title || item.author || new URL(feed.url).hostname
   const body = item.title
   const thumbnail = item.thumbnail && notificationThumbnailsAllowed() ? item.thumbnail : undefined
 

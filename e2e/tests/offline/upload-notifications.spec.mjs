@@ -203,8 +203,8 @@ test.describe('with a channel notification turned on', () => {
     await observe(OTHER_CHANNEL_ID, 'videos', ['x2', 'x1'])
     // System notifications wait briefly for their thumbnails.
     await expect.poll(shown).toStrictEqual([
-      { title: 'New video from Alpha Channel', body: `Upload probe${attempt}` },
-      { title: 'New video from Alpha Channel', body: 'Upload b' }
+      { title: 'Alpha Channel', body: `Upload probe${attempt}` },
+      { title: 'Alpha Channel', body: 'Upload b' }
     ])
   })
 })

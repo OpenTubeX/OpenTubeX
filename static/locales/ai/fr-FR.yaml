@@ -192,8 +192,6 @@ Home Page:
   Hide subscribed channels: Masquer les chaînes abonnées
   Hide subscribed channels description: Masque les vidéos des chaînes auxquelles vous êtes abonné, pour laisser plus de place aux nouvelles chaînes.
 Subscriptions:
-  New episode from {feed}: 'Nouvel épisode de {feed}'
-  New in {feed}: 'Nouveau dans {feed}'
   Refresh Cancel Failed: "L’actualisation n’a pas pu être annulée. Réessayez."
   Channel Errors:
     Summary: "{count} chaîne n’a pas pu être actualisée. | {count} chaînes n’ont pas pu être actualisées. | {count} chaînes n’ont pas pu être actualisées."
@@ -205,10 +203,7 @@ Subscriptions:
     Hide Channel: "Masquer les erreurs de {channel}"
     Channel Hidden: "Les erreurs de {channel} sont masquées. Vous pouvez les afficher à nouveau dans les paramètres d’abonnement de la chaîne. Cliquez pour annuler."
   Cache Load Error: 'Impossible de charger vos flux d''abonnements enregistrés.'
-  New video from {channel}: Nouvelle vidéo de {channel}
-  New short from {channel}: Nouveau Short de {channel}
   '{channel} is live': "{channel} est en direct"
-  New post from {channel}: Nouveau post de {channel}
   Mark As Unseen: Marquer comme non vu
   Copy Error Details: "Copier les détails techniques"
   Never show {type} from this channel in feeds again: Ne plus jamais afficher les contenus de type {type} de cette chaîne dans les flux

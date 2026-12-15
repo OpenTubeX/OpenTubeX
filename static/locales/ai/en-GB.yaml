@@ -218,8 +218,6 @@ Home Page:
   Hide subscribed channels: Hide subscribed channels
   Hide subscribed channels description: Hides videos from channels you subscribe to, so new channels get more room.
 Subscriptions:
-  New episode from {feed}: 'New episode from {feed}'
-  New in {feed}: 'New in {feed}'
   Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
     Summary: "1 channel could not be refreshed. | {count} channels could not be refreshed."
@@ -231,10 +229,7 @@ Subscriptions:
     Hide Channel: "Hide errors from {channel}"
     Channel Hidden: "Errors from {channel} are hidden. You can show them again in the channel's subscription settings. Click to undo."
   Cache Load Error: Your saved subscription feeds could not be loaded.
-  New video from {channel}: New video from {channel}
-  New short from {channel}: New short from {channel}
   '{channel} is live': "{channel} is live"
-  New post from {channel}: New post from {channel}
   Mark As Unseen: Mark As Unseen
   Copy Error Details: "Copy technical details"
   Never show {type} from this channel in feeds again: Never show {type} from this channel in feeds again

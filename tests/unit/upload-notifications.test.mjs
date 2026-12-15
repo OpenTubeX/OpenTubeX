@@ -121,7 +121,7 @@ test('the desktop notifier persists state and shows localized notifications', as
     const notifier = createUploadNotifier({ file, show: notification => shown.push(notification) })
     await notifier.configure({
       enabled: true,
-      titles: { videos: 'New video from {channel}', live: '{channel} is live' },
+      titles: { live: '{channel} is live' },
       channels: { UC1: { name: 'One', feedTypes: ['videos'], membersOnly: false } }
     })
     await notifier.observe({ channelId: 'UC1', feedType: 'videos', entries: [entry('a')] })
@@ -132,7 +132,7 @@ test('the desktop notifier persists state and shows localized notifications', as
     await restarted.configure({
       enabled: true,
       thumbnailUrl: 'https://i.ytimg.com/vi/{id}/mqdefault.jpg',
-      titles: { videos: 'New video from {channel}', live: '{channel} is live' },
+      titles: { live: '{channel} is live' },
       channels: { UC1: { name: 'One', feedTypes: ['videos'], membersOnly: false } }
     })
     await restarted.observe({
@@ -142,7 +142,7 @@ test('the desktop notifier persists state and shows localized notifications', as
     })
     assert.deepEqual(shown, [
       { title: 'One is live', body: 'Title l', url: 'https://www.youtube.com/watch?v=l', silent: false, target: { kind: 'live', path: '/watch/l' }, thumbnail: 'https://i.ytimg.com/vi/l/mqdefault.jpg' },
-      { title: 'New video from One', body: 'Title b', url: 'https://www.youtube.com/watch?v=b', silent: false, target: { kind: 'video', path: '/watch/b' }, thumbnail: 'https://i.ytimg.com/vi/b/mqdefault.jpg' }
+      { title: 'One', body: 'Title b', url: 'https://www.youtube.com/watch?v=b', silent: false, target: { kind: 'video', path: '/watch/b' }, thumbnail: 'https://i.ytimg.com/vi/b/mqdefault.jpg' }
     ])
 
     await restarted.configure({ enabled: false })

@@ -247,8 +247,6 @@ Home Page:
   Hide subscribed channels: Kaŝi abonitajn kanalojn
   Hide subscribed channels description: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, por ke novaj kanaloj ricevu pli da spaco.
 Subscriptions:
-  New episode from {feed}: 'Nova epizodo de {feed}'
-  New in {feed}: 'Nova en {feed}'
   Refresh Cancel Failed: "La aktualigo ne povis esti nuligita. Reprovu."
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
@@ -260,10 +258,7 @@ Subscriptions:
     Hide Channel: "Kaŝi erarojn de {channel}"
     Channel Hidden: "Eraroj de {channel} estas kaŝitaj. Vi povas remontri ilin en la abonaj agordoj de la kanalo. Alklaku por malfari."
   Cache Load Error: Viaj konservitaj abonaj fluoj ne povis esti ŝargitaj.
-  New video from {channel}: Nova videaĵo de {channel}
-  New short from {channel}: Nova videaĵeto de {channel}
   '{channel} is live': '{channel} nun tujelsendas'
-  New post from {channel}: Nova afiŝo de {channel}
   Mark As Unseen: Marki kiel nevidita
   Copy Error Details: Kopii teknikajn detalojn
   Never show {type} from this channel in feeds again: Neniam plu montri {type} de ĉi tiu kanalo en fluoj
