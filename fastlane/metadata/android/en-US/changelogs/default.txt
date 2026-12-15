@@ -1,4 +1,5 @@
 New features
-• Android, iOS, Desktop: Choose which platforms besides YouTube you use, in the new-user tutorial or under Settings > General. The others disappear from search, the channel list, and the navigation, and channels you follow on them come back when you turn them on again.
-• Android, iOS, Desktop: The YouTube account recommendations on Home can hide music, such as songs YouTube suggests because of your YouTube Music listening.
+• Choose the mini player's buttons and their order under Customize interface. The desktop mini player now shows its buttons at the bottom, and the mobile mini player plays the next or previous video when you swipe it sideways.
+• Android: PeerTube Redirect now lists OpenTubeX as a client, so links to PeerTube videos and channels can open in OpenTubeX.
+• Android, iOS, Desktop: You now also get a notification when a watched comment of yours reaches 1, 10, 100, or more likes.
 …and more
