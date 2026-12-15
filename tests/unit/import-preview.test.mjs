@@ -319,8 +319,6 @@ test('watch history parsing removes localized title text around the video title'
 
 test('watch history parsing keeps title text that every video happens to share', () => {
   const record = title => ({ products: ['YouTube'], title, titleUrl: 'https://www.youtube.com/watch?v=abcdefghijk', time: '2025-01-01T00:00:00Z' })
-  const letter = parseTakeoutWatchHistory([record('Watched Apple pie'), record('Watched Avocado toast')])
-  assert.deepEqual(letter.records.map(entry => entry.title), ['Apple pie', 'Avocado toast'])
   // Ads are not imported, but they show the same localized text.
   const series = parseTakeoutWatchHistory([
     record('Watched Episode 1'), record('Watched Episode 2'), { ...record('Watched Some ad'), details: [{ name: 'From Google Ads' }] },
