@@ -202,7 +202,11 @@ test.describe('download of a section of a video', () => {
 
     await page.getByRole('button', { name: 'Change Media Formats' }).click()
     await page.getByRole('dialog', { name: 'Change Media Formats' }).getByRole('button', { name: /Online video/ }).click()
-    await expect.poll(() => video.evaluate(element => element.currentSrc)).not.toMatch(/^downloadmedia:/)
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).toMatch(/^(?!downloadmedia:)./)
+    // The section had ended, so the online video waits paused
+    await playWhenLoaded(video)
+    const onlineStart = await video.evaluate(element => element.currentTime)
+    await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(onlineStart)
     await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.videoId)).toBe('jNQXAC9IVRw')
   })
 })

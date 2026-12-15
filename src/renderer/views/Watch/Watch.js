@@ -571,6 +571,8 @@ export default defineComponent({
       playbackSourceKey: 0,
       localPlaybackDownloadId: null,
       localPlaybackFilePath: null,
+      // Kept with the source, since clearing the download from the list keeps its file playing
+      localPlaybackIsSection: false,
       // Whether the user switched this video to its online stream.
       onlinePlaybackChosen: false,
       sabrPlaybackLoaded: false,
@@ -968,7 +970,7 @@ export default defineComponent({
     },
     /** Whether a download of only a section of the video plays, whose timeline isn't the video's */
     playsSectionDownload: function () {
-      return this.localFilePlayback && isSectionDownload(this.$store.getters.getYtDlpDownloads[this.localPlaybackDownloadId])
+      return this.localFilePlayback && this.localPlaybackIsSection
     },
     /** Whether playback saves the video's history; the end of a section doesn't mean the video was watched. */
     savesHistory: function () {
@@ -3292,6 +3294,7 @@ export default defineComponent({
       this.vrStreamsPending = false
       this.legacyFormats = []
       this.localFilePlayback = false
+      this.localPlaybackIsSection = false
       this.downloadedPlaybackWithoutMetadata = false
       this.downloadedMetadataLoading = false
       this.captions = []
@@ -3405,6 +3408,7 @@ export default defineComponent({
       this.localFilePlayback = true
       this.localPlaybackDownloadId = downloadId
       this.localPlaybackFilePath = filePath
+      this.localPlaybackIsSection = isSectionDownload(download)
       this.playbackSourceKey++
       return file
     },
@@ -3434,6 +3438,7 @@ export default defineComponent({
       this.localFilePlayback = false
       this.localPlaybackDownloadId = null
       this.localPlaybackFilePath = null
+      this.localPlaybackIsSection = false
       this.playbackSourceKey++
       return true
     },
@@ -5718,8 +5723,9 @@ export default defineComponent({
       if (this.historyEntry === undefined && this.$store.state.history.historyDeferred) {
         const videoId = this.videoId
         this.latestHistoryWrite = trackAppExitWrite(this.$store.dispatch('ensureHistoryEntries', [videoId]).then(
-          // History may have been turned off meanwhile.
-          () => videoId === this.videoId && this.savesHistory ? this.writeHistory(watchProgress, isWatched) : false,
+          // History may have been turned off meanwhile. A section that plays
+          // meanwhile keeps the record that the whole video started.
+          () => videoId === this.videoId && this.rememberHistory ? this.writeHistory(watchProgress, isWatched) : false,
           error => {
             console.error('Failed to read the history entry', error)
             return false

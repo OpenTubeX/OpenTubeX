@@ -7,7 +7,7 @@ import { isYtDlpMediaUrl } from '../../src/ytDlpMediaUrl.js'
 import { isYouTubeHostname } from '../../src/youTubeHostname.js'
 import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
 import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
-import { downloadedFileMimeType } from '../../src/renderer/helpers/downloadPlayback.js'
+import { downloadedFileMimeType, isSectionDownload } from '../../src/renderer/helpers/downloadPlayback.js'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function method(name, next) {
@@ -31,6 +31,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => path.replace('content:/', 'https://localhost/_capacitor_content_') },
       downloadedFileMimeType,
+      isSectionDownload,
       applySource,
       getConnectionState: () => 'offline',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(false) }),
@@ -299,6 +300,7 @@ for (const android of [false]) {
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => `native:${path}` },
       downloadedFileMimeType,
+      isSectionDownload,
       applySource,
     })
     const files = [
