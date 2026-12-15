@@ -573,6 +573,8 @@ export default defineComponent({
       localPlaybackFilePath: null,
       // Kept with the source, since clearing the download from the list keeps its file playing
       localPlaybackIsSection: false,
+      // The section's own length, which digital wellbeing limits count
+      localPlaybackSectionSeconds: null,
       // Whether the user switched this video to its online stream.
       onlinePlaybackChosen: false,
       sabrPlaybackLoaded: false,
@@ -3295,6 +3297,7 @@ export default defineComponent({
       this.legacyFormats = []
       this.localFilePlayback = false
       this.localPlaybackIsSection = false
+      this.localPlaybackSectionSeconds = null
       this.downloadedPlaybackWithoutMetadata = false
       this.downloadedMetadataLoading = false
       this.captions = []
@@ -3410,6 +3413,9 @@ export default defineComponent({
       this.localPlaybackDownloadId = downloadId
       this.localPlaybackFilePath = filePath
       this.localPlaybackIsSection = isSectionDownload(download)
+      this.localPlaybackSectionSeconds = this.localPlaybackIsSection && Number.isFinite(file.duration) && file.duration > 0
+        ? file.duration
+        : null
       this.playbackSourceKey++
       return file
     },
@@ -3440,6 +3446,7 @@ export default defineComponent({
       this.localPlaybackDownloadId = null
       this.localPlaybackFilePath = null
       this.localPlaybackIsSection = false
+      this.localPlaybackSectionSeconds = null
       this.playbackSourceKey++
       return true
     },
@@ -6137,8 +6144,10 @@ export default defineComponent({
      * @returns {number | null} null for live streams, which have no end
      */
     getWellbeingPlaybackSeconds(position = this.$refs.player?.getCurrentTime() ?? this.currentTime ?? 0) {
-      if (this.isLive || this.isPostLiveDvr || this.isUpcoming || !(this.videoLengthSeconds > 0)) return null
-      return Math.max(0, this.videoLengthSeconds - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
+      // A section only plays its own length
+      const length = this.localPlaybackIsSection ? this.localPlaybackSectionSeconds : this.videoLengthSeconds
+      if (this.isLive || this.isPostLiveDvr || this.isUpcoming || !(length > 0)) return null
+      return Math.max(0, length - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
     },
     /**
      * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
@@ -6408,6 +6417,9 @@ export default defineComponent({
         }
       }
 
+      if (this.localPlaybackIsSection && Number.isFinite(mediaMetadata?.duration) && mediaMetadata.duration > 0) {
+        this.localPlaybackSectionSeconds = mediaMetadata.duration
+      }
       if (
         Number.isFinite(mediaMetadata?.duration) &&
         mediaMetadata.duration > 0 &&
