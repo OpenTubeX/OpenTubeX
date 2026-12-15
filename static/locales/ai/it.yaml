@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Tema, layout, navigazione ed elenchi di video
     Content appearance: Elenchi di video e miniature
     Layout: Disposizione
-    Playback Description: "Qualità, buffering, controlli del lettore, sottotitoli e impostazioni per canale"
-    Subscriptions Description: Aggiornamento dei feed, altre piattaforme e feed RSS
+    Playback Description: "Qualità, buffering, controlli, gesti, modalità di visualizzazione e sottotitoli"
+    Subscriptions Description: Aggiornamento dei feed, altre piattaforme, feed RSS e impostazioni per canale
     Downloads Description: Cartella dei download, modelli, download automatici e miniature
     Focus: Concentrazione
     Focus Description: Contenuti nascosti, limiti di visione, promemoria e controllo genitori
@@ -588,6 +588,9 @@ Settings:
     Providers: Fornitori
     System: Sistema
     Behavior: Comportamento
+    Controls: Controlli
+    Viewing: Visualizzazione
+    Feeds: Feed
   Highlight Changed Settings: Evidenzia impostazioni modificate rispetto ai valori predefiniti
   Reset Setting to Default: Ripristina il valore predefinito di questa impostazione
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Qualità video
     Subtitles Enabled: Sottotitoli abilitati
     Volume: Volume
+    Sections:
+      Playback Per Channel: Riproduzione per canale
+      Feeds Per Channel: Feed per canale
+      Feeds Per Channel Description: Scegli per ogni canale a cui sei iscritto quali dei suoi caricamenti compaiono nei tuoi feed e quali ti inviano una notifica.
   Download Settings:
     Download Settings: Download
     Enable Downloads: Abilita download

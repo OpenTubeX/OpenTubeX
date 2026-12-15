@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Neuz, pajennaozañ, merdeiñ ha rolloù videoioù
     Content appearance: "Rolloù videoioù ha skeudennigoù"
     Layout: "Aozadur"
-    Playback Description: "Kalite, memor c'hortoz, kontrolloù al lenner, istitloù hag arventennoù evit pep chadenn"
-    Subscriptions Description: Adkargañ ar gwazhioù, savennoù all ha gwazhioù RSS
+    Playback Description: "Kalite, memor c'hortoz, kontrolloù, jestroù, modoù gwelout hag istitloù"
+    Subscriptions Description: Adkargañ ar gwazhioù, savennoù all, gwazhioù RSS hag arventennoù evit pep chadenn
     Downloads Description: Teuliad pellgargañ, patromoù, pellgargadurioù emgefreek ha skeudennoùigoù
     Focus: Fokus
     Focus Description: Endalc'had kuzhet, bevennoù sellout, degasoù-soñj ha kontroll ar gerent
@@ -588,6 +588,9 @@ Settings:
     Providers: Pourchaserien
     System: Reizhiad
     Behavior: Emzalc'h
+    Controls: Kontrolloù
+    Viewing: Gwelout
+    Feeds: Gwazhioù
   Highlight Changed Settings: "Usskediñ an arventennoù disheñvel diouzh ar re dre ziouer"
   Reset Setting to Default: "Adlakaat an arventenn-mañ d'he gwerzh dre ziouer"
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: "Perzhded ar video"
     Subtitles Enabled: "Istitloù gweredekaet"
     Volume: "Live ar son"
+    Sections:
+      Playback Per Channel: Lenn dre chadenn
+      Feeds Per Channel: Gwazhioù dre chadenn
+      Feeds Per Channel Description: Dibabit evit pep chadenn koumanantet pe embannadurioù a vez diskouezet en ho kwazhioù ha pere a gas ur rebuz deoc'h.
   Download Settings:
     Download Settings: "Pellgargadennoù"
     Enable Downloads: "Gweredekaat ar pellgargadennoù"

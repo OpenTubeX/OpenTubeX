@@ -570,8 +570,8 @@ Settings:
     Appearance Description: 主題、版面配置、導覽與影片清單
     Content appearance: 影片清單與縮圖
     Layout: 版面配置
-    Playback Description: "畫質、緩衝、播放器控制項、字幕與各頻道設定"
-    Subscriptions Description: 動態消息重新整理、其他平台與 RSS 訂閱源
+    Playback Description: "畫質、緩衝、控制項、手勢、觀看模式與字幕"
+    Subscriptions Description: 動態消息重新整理、其他平台、RSS 摘要與各頻道設定
     Downloads Description: 下載資料夾、範本、自動下載與縮圖
     Focus: 專注
     Focus Description: 隱藏的內容、觀看限制、提醒與家長控制
@@ -588,6 +588,9 @@ Settings:
     Providers: 提供者
     System: 系統
     Behavior: 行為
+    Controls: 控制項
+    Viewing: 觀看
+    Feeds: 動態消息
   Highlight Changed Settings: 標示與預設值不同的設定
   Reset Setting to Default: 將此設定重設為預設值
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: 影片畫質
     Subtitles Enabled: 字幕已啟用
     Volume: 音量
+    Sections:
+      Playback Per Channel: 各頻道的播放
+      Feeds Per Channel: 各頻道的動態消息
+      Feeds Per Channel Description: 為每個已訂閱的頻道選擇哪些上傳要顯示在動態消息中，哪些要通知你。
   Download Settings:
     Download Settings: 下載
     Enable Downloads: 啟用下載

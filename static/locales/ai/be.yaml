@@ -594,8 +594,8 @@ Settings:
     Appearance Description: Тэма, макет, навігацыя і спісы відэа
     Content appearance: Спісы відэа і мініяцюры
     Layout: Кампаноўка
-    Playback Description: "Якасць, буферызацыя, кіраванне прайгравальнікам, субцітры і налады для кожнага канала"
-    Subscriptions Description: Абнаўленне стужак, іншыя платформы і RSS-стужкі
+    Playback Description: "Якасць, буферызацыя, кіраванне, жэсты, рэжымы прагляду і субцітры"
+    Subscriptions Description: Абнаўленне стужак, іншыя платформы, RSS-стужкі і налады для кожнага канала
     Downloads Description: Папка спампоўвання, шаблоны, аўтаматычныя спампоўванні і мініяцюры
     Focus: Фокус
     Focus Description: Схаваны змест, абмежаванні прагляду, напаміны і бацькоўскі кантроль
@@ -612,6 +612,9 @@ Settings:
     Providers: Пастаўшчыкі
     System: Сістэма
     Behavior: Паводзіны
+    Controls: Кіраванне
+    Viewing: Прагляд
+    Feeds: Стужкі
   Highlight Changed Settings: Вылучаць налады, змененыя адносна прадвызначаных
   Reset Setting to Default: Вярнуць прадвызначанае значэнне гэтай налады
   Performance Impact:
@@ -1297,6 +1300,10 @@ Settings:
     Video Quality: Якасць відэа
     Subtitles Enabled: Субцітры ўключаныя
     Volume: Гучнасць
+    Sections:
+      Playback Per Channel: Прайграванне па каналах
+      Feeds Per Channel: Стужкі па каналах
+      Feeds Per Channel Description: Выберыце для кожнага канала, на які вы падпісаны, якія яго загрузкі паказваюцца ў вашых стужках, а пра якія вы атрымліваеце апавяшчэнні.
   Download Settings:
     Download Settings: Спампоўванні
     Enable Downloads: Уключыць спампоўванне

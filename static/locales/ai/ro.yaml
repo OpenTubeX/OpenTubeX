@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Temă, aspect, navigare și liste de videoclipuri
     Content appearance: Liste de videoclipuri și miniaturi
     Layout: Aranjament
-    Playback Description: "Calitate, memorie tampon, comenzile playerului, subtitrări și setări pentru fiecare canal"
-    Subscriptions Description: Reîmprospătarea fluxurilor, alte platforme și fluxuri RSS
+    Playback Description: "Calitate, memorie tampon, comenzi, gesturi, moduri de vizualizare și subtitrări"
+    Subscriptions Description: Reîmprospătarea fluxurilor, alte platforme, fluxuri RSS și setări pentru fiecare canal
     Downloads Description: Dosar de descărcare, șabloane, descărcări automate și miniaturi
     Focus: Concentrare
     Focus Description: Conținut ascuns, limite de vizionare, mementouri și control parental
@@ -588,6 +588,9 @@ Settings:
     Providers: Furnizori
     System: Sistem
     Behavior: Comportament
+    Controls: Comenzi
+    Viewing: Vizualizare
+    Feeds: Fluxuri
   Highlight Changed Settings: Evidențiază setările diferite de valorile implicite
   Reset Setting to Default: Resetează această setare la valoarea implicită
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Calitate video
     Subtitles Enabled: Subtitrări activate
     Volume: Volum
+    Sections:
+      Playback Per Channel: Redare pe canal
+      Feeds Per Channel: Fluxuri pe canal
+      Feeds Per Channel Description: Alege pentru fiecare canal la care te-ai abonat care dintre încărcările sale apar în fluxurile tale și despre care ești notificat.
   Download Settings:
     Download Settings: Descărcări
     Enable Downloads: Activează descărcările

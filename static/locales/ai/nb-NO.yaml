@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Tema, oppsett, navigasjon og videolister
     Content appearance: Videolister og miniatyrbilder
     Layout: Oppsett
-    Playback Description: "Kvalitet, bufring, avspillerkontroller, undertekster og innstillinger per kanal"
-    Subscriptions Description: Oppdatering av innholdsstrømmer, andre plattformer og RSS-strømmer
+    Playback Description: "Kvalitet, bufring, kontroller, bevegelser, visningsmoduser og undertekster"
+    Subscriptions Description: Oppdatering av innholdsstrømmer, andre plattformer, RSS-strømmer og innstillinger per kanal
     Downloads Description: Nedlastingsmappe, maler, automatiske nedlastinger og miniatyrbilder
     Focus: Fokus
     Focus Description: Skjult innhold, visningsgrenser, påminnelser og foreldrekontroll
@@ -588,6 +588,9 @@ Settings:
     Providers: Leverandører
     System: System
     Behavior: Atferd
+    Controls: Kontroller
+    Viewing: Visning
+    Feeds: Strømmer
   Highlight Changed Settings: Fremhev innstillinger som avviker fra standardverdiene
   Reset Setting to Default: Tilbakestill denne innstillingen til standardverdien
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Videokvalitet
     Subtitles Enabled: Undertekster slått på
     Volume: Lydstyrke
+    Sections:
+      Playback Per Channel: Avspilling per kanal
+      Feeds Per Channel: Strømmer per kanal
+      Feeds Per Channel Description: Velg for hver kanal du abonnerer på hvilke av opplastingene som vises i strømmene dine, og hvilke du blir varslet om.
   Download Settings:
     Download Settings: Nedlastinger
     Enable Downloads: Slå på nedlastinger

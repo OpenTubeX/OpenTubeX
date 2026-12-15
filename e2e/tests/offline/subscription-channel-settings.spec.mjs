@@ -49,7 +49,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
 
   test('subscription cards keep their controls within the card', async ({ app, page, uiScale }, testInfo) => {
     await page.evaluate(() => localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 40, y: 40, width: 1400, height: 900 })))
-    const settings = await goToSettingsSection(page, 'subscription')
+    const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     for (const width of [1600, 480]) {
       await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
@@ -113,7 +113,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
 
   test('keeps the selection toolbar fixed with equal search and list gaps', async ({ app, page, uiScale }, testInfo) => {
     await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
-    const settings = await goToSettingsSection(page, 'subscription')
+    const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     const toolbar = page.locator('.channelSelectionToolbar')
     const scroller = page.locator('.channelSettingsScroller')
@@ -162,7 +162,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
 test('keeps the popover and Subscription Settings manager in sync', async ({ app, page }) => {
   // Two app launches and a full edit round trip exceed the default budget when workers run in parallel.
   test.slow()
-  const subscriptionSettings = await goToSettingsSection(page, 'subscription')
+  const subscriptionSettings = await goToSettingsSection(page, 'channel')
   await subscriptionSettings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   await expect.poll(() => page.evaluate(() => {
     const scroller = document.querySelector('.channelSettingsScroller')
@@ -269,7 +269,7 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
     }
   }).toEqual({ dailyVideoLimit: null, showMembersOnly: false })
 
-  const reopenedSubscriptionSettings = await goToSettingsSection(page, 'subscription')
+  const reopenedSubscriptionSettings = await goToSettingsSection(page, 'channel')
   await reopenedSubscriptionSettings
     .getByRole('button', { name: 'Subscription settings', exact: true })
     .click()
@@ -283,7 +283,7 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
 })
 
 test('changes subscription settings for selected channels', async ({ app, attachScreenshot, page }) => {
-  const subscriptionSettings = await goToSettingsSection(page, 'subscription')
+  const subscriptionSettings = await goToSettingsSection(page, 'channel')
   await subscriptionSettings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
 
   const selectionToolbar = page.locator('.channelSelectionToolbar')
@@ -448,7 +448,7 @@ test('does not carry a failed popover edit into a later update', async ({ app, p
 })
 
 test('reports subscription setting write failures from the settings manager', async ({ page }) => {
-  const subscriptionSettings = await goToSettingsSection(page, 'subscription')
+  const subscriptionSettings = await goToSettingsSection(page, 'channel')
   await subscriptionSettings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   const alphaSettings = page.getByRole('group', { name: 'Alpha Channel' })
   const shorts = alphaSettings.getByRole('group', { name: 'Show in subscription feed', exact: true })
@@ -468,7 +468,7 @@ test('reports subscription setting write failures from the settings manager', as
 })
 
 test('shows refresh errors again for channels whose errors are hidden', async ({ page }) => {
-  const subscriptionSettings = await goToSettingsSection(page, 'subscription')
+  const subscriptionSettings = await goToSettingsSection(page, 'channel')
   await subscriptionSettings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   await expect(page.getByRole('group', { name: 'Alpha Channel' }).getByRole('button', { name: 'Show refresh errors' })).toHaveCount(0)
 
@@ -491,7 +491,7 @@ for (const future of [false, true]) {
         if (!saved) throw new Error('Failed to seed a future subscription timestamp')
       }, futureTimestamp)
     }
-    const settings = await goToSettingsSection(page, 'subscription')
+    const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
     await page.evaluate(() => {
@@ -530,7 +530,7 @@ for (const future of [false, true]) {
 test('keeps queued bulk changes for remaining channels after another window unsubscribes', async ({ app, page }) => {
   const other = await openNewWindowFromTabBar(app, page)
   await waitForAppReady(other)
-  const settings = await goToSettingsSection(page, 'subscription')
+  const settings = await goToSettingsSection(page, 'channel')
   await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
   await page.evaluate(() => {
@@ -589,7 +589,7 @@ for (const overlapping of [false, true]) {
         return handler(event, request)
       })
     })
-    const settings = await goToSettingsSection(page, 'subscription')
+    const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
     await page.locator('.bulkFeedTypeSettings .membersOnlyPreference .switch-label').click()
@@ -674,7 +674,7 @@ test('reports a partial write when a requested profile no longer exists', async 
 test('clamps the channel list after searching', async ({ app, page }) => {
   // Tall enough for the single remaining channel to fit without scrolling
   await setWindowSize(app, page, { width: 1500, height: 1050 })
-  const subscriptionSettings = await goToSettingsSection(page, 'subscription')
+  const subscriptionSettings = await goToSettingsSection(page, 'channel')
   await subscriptionSettings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
 
   const scroller = page.locator('.channelSettingsScroller')

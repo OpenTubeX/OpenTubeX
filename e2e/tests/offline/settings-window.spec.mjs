@@ -752,7 +752,7 @@ test.describe('settings', () => {
     await page.getByRole('searchbox', { name: 'Search settings' }).fill('')
     await expect(page.locator('.settingsMenu')).toBeVisible()
     await recordAnimations(page)
-    await page.locator('.settingsMenu [data-section="playback"]').click()
+    await page.locator('.settingsMenu [data-section="subscriptions"]').click()
     await page.locator('.settingsWindow [data-settings-tab="channels"]').click()
     await expectAnimation(page, 'settings-compact-slide-forward')
     await page.getByRole('button', { name: /Manage saved channels/ }).click()

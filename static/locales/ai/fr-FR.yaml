@@ -543,8 +543,8 @@ Settings:
     Appearance Description: Thème, disposition, navigation et listes de vidéos
     Content appearance: Listes de vidéos et miniatures
     Layout: Disposition
-    Playback Description: "Qualité, mise en mémoire tampon, commandes du lecteur, sous-titres et paramètres par chaîne"
-    Subscriptions Description: Actualisation des flux, autres plateformes et flux RSS
+    Playback Description: "Qualité, mise en mémoire tampon, commandes, gestes, modes d’affichage et sous-titres"
+    Subscriptions Description: Actualisation des flux, autres plateformes, flux RSS et paramètres par chaîne
     Downloads Description: Dossier de téléchargement, modèles, téléchargements automatiques et miniatures
     Focus: Concentration
     Focus Description: Contenu masqué, limites de visionnage, rappels et contrôle parental
@@ -561,6 +561,9 @@ Settings:
     Providers: Fournisseurs
     System: Système
     Behavior: Comportement
+    Controls: Commandes
+    Viewing: Affichage
+    Feeds: Flux
   Highlight Changed Settings: Mettre en évidence les paramètres différents des valeurs par défaut
   Reset Setting to Default: Rétablir la valeur par défaut de ce paramètre
   Performance Impact:
@@ -1235,6 +1238,10 @@ Settings:
     Video Quality: Qualité vidéo
     Subtitles Enabled: Sous-titres activés
     Volume: Volume
+    Sections:
+      Playback Per Channel: Lecture par chaîne
+      Feeds Per Channel: Flux par chaîne
+      Feeds Per Channel Description: Choisissez pour chaque chaîne abonnée quelles mises en ligne apparaissent dans vos flux et lesquelles vous sont notifiées.
   Download Settings:
     Download Settings: Téléchargements
     Enable Downloads: Activer les téléchargements

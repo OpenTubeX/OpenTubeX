@@ -561,8 +561,8 @@ Settings:
     Appearance Description: Тема, оформление, навигация и списъци с видеоклипове
     Content appearance: Списъци с видеоклипове и миниатюри
     Layout: Оформление
-    Playback Description: "Качество, буфериране, контроли на плейъра, субтитри и настройки за всеки канал"
-    Subscriptions Description: Обновяване на емисиите, други платформи и RSS емисии
+    Playback Description: "Качество, буфериране, контроли, жестове, режими на гледане и субтитри"
+    Subscriptions Description: Обновяване на емисиите, други платформи, RSS емисии и настройки за всеки канал
     Downloads Description: Папка за изтегляне, шаблони, автоматични изтегляния и миниатюри
     Focus: Фокус
     Focus Description: Скрито съдържание, ограничения за гледане, напомняния и родителски контрол
@@ -579,6 +579,9 @@ Settings:
     Providers: Доставчици
     System: Система
     Behavior: Поведение
+    Controls: Контроли
+    Viewing: Гледане
+    Feeds: Емисии
   Highlight Changed Settings: Откроявай настройките, променени спрямо стандартните
   Reset Setting to Default: Възстанови стандартната стойност на тази настройка
   Performance Impact:
@@ -1255,6 +1258,10 @@ Settings:
     Video Quality: Качество на видеоклипа
     Subtitles Enabled: Включени субтитри
     Volume: Сила на звука
+    Sections:
+      Playback Per Channel: Възпроизвеждане по канали
+      Feeds Per Channel: Емисии по канали
+      Feeds Per Channel Description: Изберете за всеки абониран канал кои от качванията му да се показват в емисиите ви и за кои да получавате известия.
   Download Settings:
     Download Settings: Изтегляния
     Enable Downloads: Включване на изтеглянията

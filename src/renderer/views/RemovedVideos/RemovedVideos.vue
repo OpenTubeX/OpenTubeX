@@ -365,7 +365,7 @@ function dismiss(video) {
 }
 
 function openSettings() {
-  store.commit('setSettingsWindowSection', 'subscriptions')
+  store.commit('setSettingsWindowSection', 'subscription')
   store.dispatch('showSettingsWindow')
 }
 

@@ -575,8 +575,8 @@ Settings:
     Appearance Description: Tema, deseño, navegación e listas de vídeos
     Content appearance: Listas de vídeos e miniaturas
     Layout: Disposición
-    Playback Description: "Calidade, búfer, controis do reprodutor, subtítulos e axustes por canle"
-    Subscriptions Description: Actualización das fontes, outras plataformas e fontes RSS
+    Playback Description: "Calidade, búfer, controis, xestos, modos de visualización e subtítulos"
+    Subscriptions Description: Actualización das fontes, outras plataformas, fontes RSS e axustes por canle
     Downloads Description: Cartafol de descargas, modelos, descargas automáticas e miniaturas
     Focus: Concentración
     Focus Description: Contido oculto, límites de visualización, recordatorios e control parental
@@ -593,6 +593,9 @@ Settings:
     Providers: Provedores
     System: Sistema
     Behavior: Comportamento
+    Controls: Controis
+    Viewing: Visualización
+    Feeds: Fontes
   Highlight Changed Settings: Resaltar os axustes modificados respecto dos valores predeterminados
   Reset Setting to Default: Restablecer este axuste ao seu valor predeterminado
   Performance Impact:
@@ -1273,6 +1276,10 @@ Settings:
     Video Quality: Calidade do vídeo
     Subtitles Enabled: Subtítulos activados
     Volume: Volume
+    Sections:
+      Playback Per Channel: Reprodución por canle
+      Feeds Per Channel: Fontes por canle
+      Feeds Per Channel Description: Escolle para cada canle subscrita cales das súas subidas aparecen nas túas fontes e cales che notifican.
   Download Settings:
     Download Settings: Descargas
     Enable Downloads: Activar as descargas

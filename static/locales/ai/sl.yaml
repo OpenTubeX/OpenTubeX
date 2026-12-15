@@ -681,8 +681,8 @@ Settings:
     Appearance Description: Tema, postavitev, navigacija in seznami videoposnetkov
     Content appearance: Seznami videoposnetkov in sličice
     Layout: Postavitev
-    Playback Description: "Kakovost, medpomnjenje, kontrolniki predvajalnika, podnapisi in nastavitve za posamezne kanale"
-    Subscriptions Description: Osveževanje virov, druge platforme in viri RSS
+    Playback Description: "Kakovost, medpomnjenje, kontrolniki, kretnje, načini ogleda in podnapisi"
+    Subscriptions Description: Osveževanje virov, druge platforme, viri RSS in nastavitve za posamezne kanale
     Downloads Description: Mapa za prenose, predloge, samodejni prenosi in sličice
     Focus: Osredotočenost
     Focus Description: Skrita vsebina, omejitve gledanja, opomniki in starševski nadzor
@@ -699,6 +699,9 @@ Settings:
     Providers: Ponudniki
     System: Sistem
     Behavior: Vedenje
+    Controls: Kontrolniki
+    Viewing: Ogled
+    Feeds: Viri
   Highlight Changed Settings: Označi nastavitve, ki se razlikujejo od privzetih
   Reset Setting to Default: Ponastavi to nastavitev na privzeto vrednost
   Performance Impact:
@@ -1464,6 +1467,10 @@ Settings:
     Video Quality: Kakovost videoposnetka
     Subtitles Enabled: Podnapisi so omogočeni
     Volume: Glasnost
+    Sections:
+      Playback Per Channel: Predvajanje po kanalih
+      Feeds Per Channel: Viri po kanalih
+      Feeds Per Channel Description: Za vsak naročeni kanal izberite, katera njegova nalaganja se prikažejo v vaših virih in o katerih ste obveščeni.
   External Player Settings:
     Ignore Default Arguments: Prezri privzete argumente
     Custom External Player Executable: Pot do izvedljive datoteke

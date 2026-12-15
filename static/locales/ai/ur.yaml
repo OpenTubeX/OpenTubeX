@@ -640,8 +640,8 @@ Settings:
     Appearance Description: تھیم، لے آؤٹ، نیویگیشن اور ویڈیو فہرستیں
     Content appearance: ویڈیو فہرستیں اور تھمب نیلز
     Layout: لے آؤٹ
-    Playback Description: "کوالٹی، بفرنگ، پلیئر کنٹرولز، کیپشنز اور ہر چینل کی سیٹنگز"
-    Subscriptions Description: فیڈ ریفریش، دیگر پلیٹ فارمز اور RSS فیڈز
+    Playback Description: "کوالٹی، بفرنگ، کنٹرولز، اشارے، دیکھنے کے موڈز اور کیپشنز"
+    Subscriptions Description: فیڈ ریفریش، دیگر پلیٹ فارمز، RSS فیڈز اور ہر چینل کی سیٹنگز
     Downloads Description: ڈاؤن لوڈ فولڈر، ٹیمپلیٹس، خودکار ڈاؤن لوڈز اور تھمب نیلز
     Focus: توجہ
     Focus Description: پوشیدہ مواد، دیکھنے کی حدیں، یاد دہانیاں اور والدین کا کنٹرول
@@ -658,6 +658,9 @@ Settings:
     Providers: فراہم کنندگان
     System: سسٹم
     Behavior: رویہ
+    Controls: کنٹرولز
+    Viewing: دیکھنا
+    Feeds: فیڈز
   Highlight Changed Settings: ڈیفالٹ سے تبدیل شدہ سیٹنگز کو نمایاں کریں
   Reset Setting to Default: اس سیٹنگ کو ڈیفالٹ پر ری سیٹ کریں
   Performance Impact:
@@ -1342,6 +1345,10 @@ Settings:
     Video Quality: ویڈیو کوالٹی
     Subtitles Enabled: سب ٹائٹلز فعال
     Volume: والیوم
+    Sections:
+      Playback Per Channel: ہر چینل کا پلے بیک
+      Feeds Per Channel: ہر چینل کی فیڈز
+      Feeds Per Channel Description: ہر سبسکرائب کردہ چینل کے لیے منتخب کریں کہ اس کی کون سی اپ لوڈز آپ کی فیڈز میں دکھائی دیں اور کن کی آپ کو اطلاع دی جائے۔
   Download Settings:
     Download Settings: ڈاؤن لوڈز
     Enable Downloads: ڈاؤن لوڈز فعال کریں

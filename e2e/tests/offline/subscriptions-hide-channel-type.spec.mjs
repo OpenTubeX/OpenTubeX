@@ -134,7 +134,7 @@ for (const category of types) {
     }, CHANNEL_A)).toEqual([expectedTypes, expectedTypes])
 
     ;({ page } = await app.relaunch())
-    const settings = await goToSettingsSection(page, 'subscription')
+    const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     const group = page.getByRole('group', { name: 'Channel A', exact: true })
       .getByRole('group', { name: 'Show in subscription feed', exact: true })

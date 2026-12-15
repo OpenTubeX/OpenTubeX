@@ -80,14 +80,13 @@
         </template>
       </FtSettingSwitchRow>
     </div>
-    <div class="subscriptionChannelSettingsManager">
-      <SubscriptionChannelSettings />
+    <FtFlexBox>
       <FtButton
         :label="$t('Settings.Subscription Settings.Open Profile Manager')"
         :icon="['fas', 'users']"
         @click="openProfileManager"
       />
-    </div>
+    </FtFlexBox>
     <div
       class="autoRefreshIntervals"
       role="group"
@@ -177,7 +176,6 @@ import FtTooltip from '../../FtTooltip/FtTooltip.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
-import SubscriptionChannelSettings from './SubscriptionChannelSettings.vue'
 import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'

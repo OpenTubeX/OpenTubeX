@@ -575,8 +575,8 @@ Settings:
     Appearance Description: Thema, indeling, navigatie en videolijsten
     Content appearance: Videolijsten en miniaturen
     Layout: Indeling
-    Playback Description: "Kwaliteit, buffering, spelerbediening, ondertiteling en instellingen per kanaal"
-    Subscriptions Description: Feeds vernieuwen, andere platforms en RSS-feeds
+    Playback Description: "Kwaliteit, buffering, bediening, gebaren, weergavemodi en ondertiteling"
+    Subscriptions Description: Feeds vernieuwen, andere platforms, RSS-feeds en instellingen per kanaal
     Downloads Description: Downloadmap, sjablonen, automatische downloads en miniaturen
     Focus: Focus
     Focus Description: Verborgen inhoud, kijklimieten, herinneringen en ouderlijk toezicht
@@ -593,6 +593,9 @@ Settings:
     Providers: Aanbieders
     System: Systeem
     Behavior: Gedrag
+    Controls: Bediening
+    Viewing: Weergave
+    Feeds: Feeds
   Highlight Changed Settings: Instellingen markeren die afwijken van de standaardwaarden
   Reset Setting to Default: Deze instelling terugzetten op de standaardwaarde
   Performance Impact:
@@ -1277,6 +1280,10 @@ Settings:
     Video Quality: Videokwaliteit
     Subtitles Enabled: Ondertiteling ingeschakeld
     Volume: Volume
+    Sections:
+      Playback Per Channel: Afspelen per kanaal
+      Feeds Per Channel: Feeds per kanaal
+      Feeds Per Channel Description: Kies per geabonneerd kanaal welke uploads in je feeds verschijnen en bij welke je een melding krijgt.
   Download Settings:
     Download Settings: Downloads
     Enable Downloads: Downloads inschakelen

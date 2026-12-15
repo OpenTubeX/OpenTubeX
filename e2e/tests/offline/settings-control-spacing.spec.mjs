@@ -9,7 +9,7 @@ async function resize(app, page, width, uiScale) {
 }
 
 async function openCategory(page, category) {
-  const menuSection = category === 'channel' ? 'playback' : category
+  const menuSection = category === 'channel' ? 'subscriptions' : category
   if (await page.locator('.settingsWindow').isVisible() && !await page.locator(`.settingsMenu [data-section="${menuSection}"]`).isVisible()) {
     await page.locator('.settingsBackButton').click()
   }
@@ -104,12 +104,12 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
       const settings = window.$store.state.settings
       settings.channelPlaybackSpeeds = JSON.stringify(Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`UC${String(index).padStart(22, '0')}`, 1.25])))
     })
-    for (const [category, name, selector] of [
-      ['subscriptions', 'Subscription settings', '.channelSettingsHeader .ft-input-component'],
-      ['channel', /Manage saved channels/, '.settingsSubpageContent .channelSearch']
+    for (const [list, name, selector, scrollerSelector] of [
+      ['subscriptions', 'Subscription settings', '.channelSettingsHeader .ft-input-component', '.channelSettingsScroller'],
+      ['channel', /Manage saved channels/, '.settingsSubpageContent .channelSearch', '.channelListContainer']
     ]) {
       await resize(app, page, 1600, uiScale)
-      const section = await openCategory(page, category)
+      const section = await openCategory(page, 'channel')
       await section.getByRole('button', { name, exact: typeof name === 'string' }).click()
       const field = page.locator(selector)
       await expect(field).toBeVisible()
@@ -120,15 +120,15 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
           const style = getComputedStyle(parent)
           return parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - element.getBoundingClientRect().width
         })
-        expect.soft(Math.abs(gap), `${category} ${width}px unused search width`).toBeLessThanOrEqual(1)
-        const scroller = page.locator(category === 'subscriptions' ? '.channelSettingsScroller' : '.channelListContainer')
+        expect.soft(Math.abs(gap), `${list} ${width}px unused search width`).toBeLessThanOrEqual(1)
+        const scroller = page.locator(scrollerSelector)
         await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
         await field.locator('input').fill('No matching channel')
         await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeLessThanOrEqual(1)
         await expect(scroller.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)
         expect(await page.locator('.settingsSubpageContent').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
         await field.locator('input').clear()
-        if (width === 480) await captureAppFramebuffer(app, testInfo, `${category}-full-width-search`)
+        if (width === 480) await captureAppFramebuffer(app, testInfo, `${list}-full-width-search`)
       }
       await page.locator('.settingsBackButton').click()
     }

@@ -626,8 +626,8 @@ Settings:
     Appearance Description: Etoso, aranĝo, navigado kaj videaĵlistoj
     Content appearance: Videaĵlistoj kaj bildetoj
     Layout: Aranĝo
-    Playback Description: "Kvalito, bufrado, ludilaj regiloj, apudskribo kaj agordoj por ĉiu kanalo"
-    Subscriptions Description: Aktualigo de fluoj, aliaj platformoj kaj RSS-fluoj
+    Playback Description: "Kvalito, bufrado, regiloj, gestoj, spektoreĝimoj kaj apudskribo"
+    Subscriptions Description: Aktualigo de fluoj, aliaj platformoj, RSS-fluoj kaj agordoj por ĉiu kanalo
     Downloads Description: Elŝuta dosierujo, ŝablonoj, aŭtomataj elŝutoj kaj bildetoj
     Focus: Fokuso
     Focus Description: Kaŝita enhavo, spektolimoj, memorigiloj kaj gepatra kontrolo
@@ -644,6 +644,9 @@ Settings:
     Providers: Provizantoj
     System: Sistemo
     Behavior: Konduto
+    Controls: Regiloj
+    Viewing: Spektado
+    Feeds: Fluoj
   Highlight Changed Settings: Emfazi agordojn ŝanĝitajn de la defaŭltoj
   Reset Setting to Default: Restarigi ĉi tiun agordon al ĝia defaŭlto
   Performance Impact:
@@ -1318,6 +1321,10 @@ Settings:
     Video Quality: Videokvalito
     Subtitles Enabled: Subtekstoj ŝaltitaj
     Volume: Laŭteco
+    Sections:
+      Playback Per Channel: Ludado laŭ kanalo
+      Feeds Per Channel: Fluoj laŭ kanalo
+      Feeds Per Channel Description: Elektu por ĉiu abonita kanalo, kiuj el ĝiaj alŝutoj aperu en viaj fluoj kaj pri kiuj vi estu sciigita.
   Download Settings:
     Download Settings: Elŝutoj
     Enable Downloads: Ŝalti elŝutojn

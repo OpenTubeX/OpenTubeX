@@ -118,6 +118,11 @@ function isDependentSettingShown(key, getters) {
   return true
 }
 
+// The tab of each category that shows its extra values in createSettingsSearchIndex
+const EXTRA_VALUE_TABS = {
+  subscriptions: 'channels'
+}
+
 /**
  * Builds the localized setting labels used by both Settings search and the
  * command palette. Visibility follows the controls currently rendered by the
@@ -170,7 +175,11 @@ export function createSettingsSearchIndex(options) {
           ...(settingKeys.has(label) ? { settingKey: settingKeys.get(label) } : {})
         }))
       }),
-      ...(extraValues[section.type] ?? []).map(label => ({ label, ...extraDetails.get(label) }))
+      ...(extraValues[section.type] ?? []).map(label => ({
+        label,
+        ...extraDetails.get(label),
+        ...(EXTRA_VALUE_TABS[section.type] === undefined ? {} : { tab: EXTRA_VALUE_TABS[section.type] })
+      }))
     ]
     return [section.type, matches.filter((match, index) => (
       matches.findIndex(candidate => candidate.label === match.label) === index

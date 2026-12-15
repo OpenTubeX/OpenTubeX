@@ -100,7 +100,7 @@ test.describe('subscriptions feed from cache', () => {
     const membersVideo = page.locator('.ft-list-video').filter({ hasText: 'Video A newer' })
     await expect(membersVideo).toBeVisible()
 
-    const settings = await goToSettingsSection(page, 'subscription')
+    const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
     const bulkToggle = page.locator('.bulkFeedTypeSettings .membersOnlyPreference')

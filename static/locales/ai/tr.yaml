@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Tema, düzen, gezinme ve video listeleri
     Content appearance: Video listeleri ve küçük resimler
     Layout: Düzen
-    Playback Description: "Kalite, arabelleğe alma, oynatıcı denetimleri, altyazılar ve kanal bazında ayarlar"
-    Subscriptions Description: Akış yenileme, diğer platformlar ve RSS akışları
+    Playback Description: "Kalite, arabelleğe alma, denetimler, hareketler, görüntüleme modları ve altyazılar"
+    Subscriptions Description: Akış yenileme, diğer platformlar, RSS akışları ve kanal bazında ayarlar
     Downloads Description: İndirme klasörü, şablonlar, otomatik indirmeler ve küçük resimler
     Focus: Odak
     Focus Description: Gizlenen içerik, izleme sınırları, hatırlatıcılar ve ebeveyn denetimi
@@ -588,6 +588,9 @@ Settings:
     Providers: Sağlayıcılar
     System: Sistem
     Behavior: Davranış
+    Controls: Denetimler
+    Viewing: Görüntüleme
+    Feeds: Akışlar
   Highlight Changed Settings: Varsayılanlardan farklı ayarları vurgula
   Reset Setting to Default: Bu ayarı varsayılanına sıfırla
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Video Kalitesi
     Subtitles Enabled: Alt Yazılar Etkin
     Volume: Ses Düzeyi
+    Sections:
+      Playback Per Channel: Kanal bazında oynatma
+      Feeds Per Channel: Kanal bazında akışlar
+      Feeds Per Channel Description: Abone olduğunuz her kanal için hangi yüklemelerinin akışlarınızda görüneceğini ve hangilerinin size bildirileceğini seçin.
   Download Settings:
     Download Settings: İndirilenler
     Enable Downloads: İndirmeleri Etkinleştir

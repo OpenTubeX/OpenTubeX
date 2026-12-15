@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Тема, макет, навігація та списки відео
     Content appearance: Списки відео й мініатюри
     Layout: Компонування
-    Playback Description: "Якість, буферизація, елементи керування програвачем, субтитри й налаштування для кожного каналу"
-    Subscriptions Description: Оновлення стрічок, інші платформи та RSS-стрічки
+    Playback Description: "Якість, буферизація, керування, жести, режими перегляду й субтитри"
+    Subscriptions Description: Оновлення стрічок, інші платформи, RSS-стрічки й налаштування для кожного каналу
     Downloads Description: Тека завантажень, шаблони, автоматичні завантаження й мініатюри
     Focus: Фокус
     Focus Description: Прихований вміст, обмеження перегляду, нагадування й батьківський контроль
@@ -588,6 +588,9 @@ Settings:
     Providers: Постачальники
     System: Система
     Behavior: Поведінка
+    Controls: Керування
+    Viewing: Перегляд
+    Feeds: Стрічки
   Highlight Changed Settings: Виділяти налаштування, змінені відносно типових
   Reset Setting to Default: Відновити типове значення цього налаштування
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Якість відео
     Subtitles Enabled: Субтитри ввімкнено
     Volume: Гучність
+    Sections:
+      Playback Per Channel: Відтворення за каналами
+      Feeds Per Channel: Стрічки за каналами
+      Feeds Per Channel Description: Виберіть для кожного каналу з підписок, які його завантаження показуються у ваших стрічках, а про які ви отримуєте сповіщення.
   Download Settings:
     Download Settings: Завантаження
     Enable Downloads: Увімкнути завантаження

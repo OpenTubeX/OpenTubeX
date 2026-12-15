@@ -748,8 +748,8 @@ Settings:
     Appearance Description: Tema, uitleg, navigasie en videolyste
     Content appearance: Videolyste en duimnaels
     Layout: Uitleg
-    Playback Description: "Kwaliteit, buffering, spelerkontroles, onderskrifte en instellings per kanaal"
-    Subscriptions Description: Voerverfrissing, ander platforms en RSS-voere
+    Playback Description: "Kwaliteit, buffering, kontroles, gebare, kykmodusse en onderskrifte"
+    Subscriptions Description: Voerverfrissing, ander platforms, RSS-voere en instellings per kanaal
     Downloads Description: Aflaaivouer, sjablone, outomatiese aflaaie en duimnaels
     Focus: Fokus
     Focus Description: Versteekte inhoud, kyklimiete, herinneringe en ouerbeheer
@@ -766,6 +766,9 @@ Settings:
     Providers: Verskaffers
     System: Stelsel
     Behavior: Gedrag
+    Controls: Kontroles
+    Viewing: Kyk
+    Feeds: Voere
   Highlight Changed Settings: Merk instellings uit wat van die verstek verander is
   Reset Setting to Default: Stel hierdie instelling terug na die verstek
   Performance Impact:
@@ -1458,6 +1461,10 @@ Settings:
     Video Quality: Videokwaliteit
     Subtitles Enabled: Onderskrifte geaktiveer
     Volume: Volume
+    Sections:
+      Playback Per Channel: Afspeel per kanaal
+      Feeds Per Channel: Voere per kanaal
+      Feeds Per Channel Description: Kies vir elke kanaal waarop u ingeteken is watter van sy oplaaie in u voere verskyn en oor watter u in kennis gestel word.
   Download Settings:
     Download Settings: Aflaaie
     Enable Downloads: Aktiveer aflaaie

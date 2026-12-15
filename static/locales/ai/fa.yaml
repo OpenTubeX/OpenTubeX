@@ -595,8 +595,8 @@ Settings:
     Appearance Description: پوسته، چیدمان، پیمایش و فهرست‌های ویدیو
     Content appearance: فهرست ویدیوها و تصاویر بندانگشتی
     Layout: چیدمان
-    Playback Description: "کیفیت، بافر، کنترل‌های پخش‌کننده، زیرنویس‌ها و تنظیمات هر کانال"
-    Subscriptions Description: تازه‌سازی خوراک‌ها، سکوهای دیگر و خوراک‌های RSS
+    Playback Description: "کیفیت، بافر، کنترل‌ها، اشاره‌ها، حالت‌های نمایش و زیرنویس‌ها"
+    Subscriptions Description: تازه‌سازی خوراک‌ها، سکوهای دیگر، خوراک‌های RSS و تنظیمات هر کانال
     Downloads Description: پوشه بارگیری، الگوها، بارگیری‌های خودکار و تصاویر بندانگشتی
     Focus: تمرکز
     Focus Description: محتوای پنهان، محدودیت‌های تماشا، یادآورها و کنترل والدین
@@ -613,6 +613,9 @@ Settings:
     Providers: ارائه‌دهندگان
     System: سیستم
     Behavior: رفتار
+    Controls: کنترل‌ها
+    Viewing: نمایش
+    Feeds: خوراک‌ها
   Highlight Changed Settings: برجسته کردن تنظیمات تغییرکرده نسبت به پیش‌فرض‌ها
   Reset Setting to Default: بازنشانی این تنظیم به مقدار پیش‌فرض
   Performance Impact:
@@ -1300,6 +1303,10 @@ Settings:
     Video Quality: کیفیت ویدیو
     Subtitles Enabled: زیرنویس فعال است
     Volume: بلندی صدا
+    Sections:
+      Playback Per Channel: پخش برای هر کانال
+      Feeds Per Channel: خوراک‌ها برای هر کانال
+      Feeds Per Channel Description: برای هر کانال مشترک‌شده انتخاب کنید کدام بارگذاری‌های آن در خوراک‌های شما نمایش داده شود و برای کدام به شما اعلان داده شود.
   Download Settings:
     Download Settings: بارگیری‌ها
     Enable Downloads: فعال‌کردن بارگیری‌ها

@@ -581,8 +581,8 @@ Settings:
     Appearance Description: Tema, oppsett, navigasjon og videolister
     Content appearance: Videolister og miniatyrbilete
     Layout: Oppsett
-    Playback Description: "Kvalitet, bufring, avspelarkontrollar, undertekstar og innstillingar per kanal"
-    Subscriptions Description: Oppdatering av straumar, andre plattformer og RSS-straumar
+    Playback Description: "Kvalitet, bufring, kontrollar, rørsler, visingsmodusar og undertekstar"
+    Subscriptions Description: Oppdatering av straumar, andre plattformer, RSS-straumar og innstillingar per kanal
     Downloads Description: Nedlastingsmappe, malar, automatiske nedlastingar og miniatyrbilete
     Focus: Fokus
     Focus Description: Skjult innhald, visingsgrenser, påminningar og foreldrekontroll
@@ -599,6 +599,9 @@ Settings:
     Providers: Leverandørar
     System: System
     Behavior: Åtferd
+    Controls: Kontrollar
+    Viewing: Vising
+    Feeds: Straumar
   Highlight Changed Settings: Framhev innstillingar som er endra frå standardverdiane
   Reset Setting to Default: Still denne innstillinga tilbake til standardverdien
   Performance Impact:
@@ -1359,6 +1362,10 @@ Settings:
     Video Quality: Videokvalitet
     Subtitles Enabled: Undertekstar på
     Volume: Lydstyrke
+    Sections:
+      Playback Per Channel: Avspeling per kanal
+      Feeds Per Channel: Straumar per kanal
+      Feeds Per Channel Description: Vel for kvar kanal du abonnerer på kva for opplastingar som blir viste i straumane dine, og kva for nokre du blir varsla om.
   External Player Settings:
     Ignore Default Arguments: Ignorer standardargument
   Download Settings:

@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Tema, layout, navigering och videolistor
     Content appearance: Videolistor och miniatyrbilder
     Layout: Layout
-    Playback Description: "Kvalitet, buffring, spelarkontroller, undertexter och inställningar per kanal"
-    Subscriptions Description: Uppdatering av flöden, andra plattformar och RSS-flöden
+    Playback Description: "Kvalitet, buffring, kontroller, gester, visningslägen och undertexter"
+    Subscriptions Description: Uppdatering av flöden, andra plattformar, RSS-flöden och inställningar per kanal
     Downloads Description: Nedladdningsmapp, mallar, automatiska nedladdningar och miniatyrbilder
     Focus: Fokus
     Focus Description: Dolt innehåll, tittargränser, påminnelser och föräldrakontroll
@@ -588,6 +588,9 @@ Settings:
     Providers: Leverantörer
     System: System
     Behavior: Beteende
+    Controls: Kontroller
+    Viewing: Visning
+    Feeds: Flöden
   Highlight Changed Settings: Markera inställningar som skiljer sig från standardvärdena
   Reset Setting to Default: Återställ inställningen till standardvärdet
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Videokvalitet
     Subtitles Enabled: Undertexter aktiverade
     Volume: Volym
+    Sections:
+      Playback Per Channel: Uppspelning per kanal
+      Feeds Per Channel: Flöden per kanal
+      Feeds Per Channel Description: Välj för varje kanal du prenumererar på vilka av dess uppladdningar som visas i dina flöden och vilka du aviseras om.
   Download Settings:
     Download Settings: Nedladdningar
     Enable Downloads: Aktivera nedladdningar

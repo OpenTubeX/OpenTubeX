@@ -6,11 +6,10 @@
         <BufferSettings />
       </template>
       <PlayerSettings
-        v-else-if="activeTab === 'player'"
-        tab="player"
+        v-else-if="activeTab === 'controls' || activeTab === 'viewing'"
+        :tab="activeTab"
       />
-      <CaptionSettings v-else-if="activeTab === 'captions'" />
-      <ChannelSettings v-else />
+      <CaptionSettings v-else />
     </div>
   </div>
 </template>
@@ -18,14 +17,13 @@
 <script setup>
 import BufferSettings from './BufferSettings.vue'
 import CaptionSettings from './CaptionSettings.vue'
-import ChannelSettings from './ChannelSettings.vue'
 import PlayerSettings from './PlayerSettings.vue'
 
 defineProps({
   activeTab: {
     type: String,
     default: 'playback',
-    validator: value => ['playback', 'player', 'captions', 'channels'].includes(value)
+    validator: value => ['playback', 'controls', 'viewing', 'captions'].includes(value)
   }
 })
 </script>

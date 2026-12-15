@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Téma, elrendezés, navigáció és videólisták
     Content appearance: Videólisták és bélyegképek
     Layout: Elrendezés
-    Playback Description: "Minőség, pufferelés, lejátszóvezérlők, feliratok és csatornánkénti beállítások"
-    Subscriptions Description: Hírfolyam-frissítés, más platformok és RSS-hírcsatornák
+    Playback Description: "Minőség, pufferelés, vezérlők, kézmozdulatok, megtekintési módok és feliratok"
+    Subscriptions Description: Hírfolyam-frissítés, más platformok, RSS-hírcsatornák és csatornánkénti beállítások
     Downloads Description: Letöltési mappa, sablonok, automatikus letöltések és bélyegképek
     Focus: Fókusz
     Focus Description: Elrejtett tartalom, nézési korlátok, emlékeztetők és szülői felügyelet
@@ -588,6 +588,9 @@ Settings:
     Providers: Szolgáltatók
     System: Rendszer
     Behavior: Viselkedés
+    Controls: Vezérlők
+    Viewing: Megtekintés
+    Feeds: Hírfolyamok
   Highlight Changed Settings: Az alapértéktől eltérő beállítások kiemelése
   Reset Setting to Default: A beállítás alapértékének visszaállítása
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Videóminőség
     Subtitles Enabled: Feliratok engedélyezve
     Volume: Hangerő
+    Sections:
+      Playback Per Channel: Csatornánkénti lejátszás
+      Feeds Per Channel: Csatornánkénti hírfolyamok
+      Feeds Per Channel Description: Válaszd ki minden feliratkozott csatornánál, mely feltöltései jelenjenek meg a hírfolyamaidban, és melyekről kapj értesítést.
   Download Settings:
     Download Settings: Letöltések
     Enable Downloads: Letöltések engedélyezése

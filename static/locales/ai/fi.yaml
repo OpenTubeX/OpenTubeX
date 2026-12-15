@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Teema, asettelu, navigointi ja videoluettelot
     Content appearance: Videoluettelot ja pikkukuvat
     Layout: Asettelu
-    Playback Description: "Laatu, puskurointi, soittimen säätimet, tekstitykset ja kanavakohtaiset asetukset"
-    Subscriptions Description: Syötteiden päivitys, muut alustat ja RSS-syötteet
+    Playback Description: "Laatu, puskurointi, säätimet, eleet, katselutilat ja tekstitykset"
+    Subscriptions Description: Syötteiden päivitys, muut alustat, RSS-syötteet ja kanavakohtaiset asetukset
     Downloads Description: Latauskansio, mallit, automaattiset lataukset ja pikkukuvat
     Focus: Keskittyminen
     Focus Description: Piilotettu sisältö, katselurajat, muistutukset ja perheasetukset
@@ -588,6 +588,9 @@ Settings:
     Providers: Palveluntarjoajat
     System: Järjestelmä
     Behavior: Toiminta
+    Controls: Säätimet
+    Viewing: Katselu
+    Feeds: Syötteet
   Highlight Changed Settings: Korosta oletuksista poikkeavat asetukset
   Reset Setting to Default: Palauta tämä asetus oletusarvoon
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Videon laatu
     Subtitles Enabled: Tekstitys käytössä
     Volume: Äänenvoimakkuus
+    Sections:
+      Playback Per Channel: Toisto kanavittain
+      Feeds Per Channel: Syötteet kanavittain
+      Feeds Per Channel Description: Valitse jokaiselle tilaamallesi kanavalle, mitkä sen latauksista näkyvät syötteissäsi ja mistä saat ilmoituksen.
   Download Settings:
     Download Settings: Lataukset
     Enable Downloads: Ota lataukset käyttöön

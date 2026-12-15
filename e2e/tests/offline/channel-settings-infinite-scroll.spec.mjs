@@ -20,11 +20,11 @@ test.describe('channel settings automatic loading', { tag: '@scale' }, () => {
   })
 
   for (const list of [
-    { section: 'subscription', button: 'Subscription settings', scroller: '.channelSettingsScroller', entry: '.channelSettings' },
+    { name: 'subscription', section: 'channel', button: 'Subscription settings', scroller: '.channelSettingsScroller', entry: '.channelSettings' },
     { section: 'channel', button: 'Manage saved channels (50)', scroller: '.channelListContainer', entry: '.channelEntry' },
     { section: 'download', button: 'Manage automatic downloads (0)', scroller: '.automaticDownloadsScroller', entry: '.channelRule' }
   ]) {
-    test(`${list.section} settings append channels when the bottom spinner enters view`, async ({ app, page, attachScreenshot }) => {
+    test(`${list.name ?? list.section} settings append channels when the bottom spinner enters view`, async ({ app, page, attachScreenshot }) => {
       await goToSettingsSection(page, list.section)
       await page.getByRole('button', { name: list.button, exact: true }).click()
       await setWindowSize(app, page, { width: 650, height: 700 })

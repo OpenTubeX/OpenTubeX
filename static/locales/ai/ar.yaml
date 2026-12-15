@@ -575,8 +575,8 @@ Settings:
     Appearance Description: السمة والتخطيط والتنقل وقوائم الفيديو
     Content appearance: قوائم الفيديو والصور المصغرة
     Layout: تَخطِيط
-    Playback Description: "الجودة والتخزين المؤقت وعناصر التحكم في المشغل والتسميات التوضيحية وإعدادات كل قناة"
-    Subscriptions Description: تحديث الخلاصات والمنصات الأخرى وخلاصات RSS
+    Playback Description: "الجودة والتخزين المؤقت وعناصر التحكم والإيماءات وأوضاع العرض والتسميات التوضيحية"
+    Subscriptions Description: تحديث الخلاصات والمنصات الأخرى وخلاصات RSS وإعدادات كل قناة
     Downloads Description: مجلد التنزيل والقوالب والتنزيلات التلقائية والصور المصغرة
     Focus: التركيز
     Focus Description: المحتوى المخفي وحدود المشاهدة والتذكيرات والرقابة الأبوية
@@ -593,6 +593,9 @@ Settings:
     Providers: المزوّدون
     System: النظام
     Behavior: السلوك
+    Controls: عناصر التحكم
+    Viewing: العرض
+    Feeds: الخلاصات
   Highlight Changed Settings: تم تغيير إعدادات التمييز عن الإعدادات الافتراضية
   Reset Setting to Default: قم بإعادة ضبط هذا الإعداد إلى وضعه الافتراضي
   Performance Impact:
@@ -1273,6 +1276,10 @@ Settings:
     Video Quality: جودة الفيديو
     Subtitles Enabled: تم تمكين الترجمات
     Volume: مستوى الصوت
+    Sections:
+      Playback Per Channel: التشغيل لكل قناة
+      Feeds Per Channel: الخلاصات لكل قناة
+      Feeds Per Channel Description: اختر لكل قناة مشترك فيها أيّ فيديوهاتها المرفوعة يظهر في خلاصاتك وأيّها يرسل إليك إشعارًا.
   Download Settings:
     Download Settings: التنزيلات
     Enable Downloads: تمكين التنزيلات

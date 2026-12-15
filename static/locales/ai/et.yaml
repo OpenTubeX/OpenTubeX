@@ -500,8 +500,8 @@ Settings:
     Appearance Description: Teema, paigutus, navigeerimine ja videoloendid
     Content appearance: Videoloendid ja pisipildid
     Layout: Paigutus
-    Playback Description: "Kvaliteet, puhverdamine, pleieri juhtnupud, subtiitrid ja kanalipõhised seaded"
-    Subscriptions Description: Voogude värskendamine, muud platvormid ja RSS-vood
+    Playback Description: "Kvaliteet, puhverdamine, juhtnupud, žestid, vaaterežiimid ja subtiitrid"
+    Subscriptions Description: Voogude värskendamine, muud platvormid, RSS-vood ja kanalipõhised seaded
     Downloads Description: Allalaadimiskaust, mallid, automaatsed allalaadimised ja pisipildid
     Focus: Keskendumine
     Focus Description: Peidetud sisu, vaatamispiirangud, meeldetuletused ja vanemlik järelevalve
@@ -518,6 +518,9 @@ Settings:
     Providers: Teenusepakkujad
     System: Süsteem
     Behavior: Käitumine
+    Controls: Juhtnupud
+    Viewing: Vaatamine
+    Feeds: Vood
   Highlight Changed Settings: Tõsta esile vaikeseadetest erinevad seaded
   Reset Setting to Default: Lähtesta see seade vaikeväärtusele
   Performance Impact:
@@ -1191,6 +1194,10 @@ Settings:
     Video Quality: Video kvaliteet
     Subtitles Enabled: Subtiitrid lubatud
     Volume: Helitugevus
+    Sections:
+      Playback Per Channel: Taasesitus kanalite kaupa
+      Feeds Per Channel: Vood kanalite kaupa
+      Feeds Per Channel Description: Vali iga tellitud kanali puhul, millised selle üleslaadimised sinu voogudes kuvatakse ja millistest sind teavitatakse.
   Download Settings:
     Download Settings: Allalaadimised
     Enable Downloads: Luba allalaadimised

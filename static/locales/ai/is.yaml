@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Þema, framsetning, leiðsögn og myndskeiðalistar
     Content appearance: Myndbandalistar og smámyndir
     Layout: Framsetning
-    Playback Description: "Gæði, biðminni, stýringar spilara, skjátextar og stillingar fyrir hverja rás"
-    Subscriptions Description: Endurnýjun strauma, aðrar veitur og RSS-straumar
+    Playback Description: "Gæði, biðminni, stýringar, bendingar, skoðunarhamir og skjátextar"
+    Subscriptions Description: Endurnýjun strauma, aðrar veitur, RSS-straumar og stillingar fyrir hverja rás
     Downloads Description: Niðurhalsmappa, sniðmát, sjálfvirkt niðurhal og smámyndir
     Focus: Einbeiting
     Focus Description: Falið efni, áhorfstakmörk, áminningar og foreldrastýringar
@@ -588,6 +588,9 @@ Settings:
     Providers: Veitur
     System: Kerfi
     Behavior: Hegðun
+    Controls: Stýringar
+    Viewing: Áhorf
+    Feeds: Straumar
   Highlight Changed Settings: Auðkenna stillingar sem víkja frá sjálfgefnum gildum
   Reset Setting to Default: Endurstilla á sjálfgefið gildi
   Performance Impact:
@@ -1264,6 +1267,10 @@ Settings:
     Video Quality: Myndgæði
     Subtitles Enabled: Skjátextar virkir
     Volume: Hljóðstyrkur
+    Sections:
+      Playback Per Channel: Spilun eftir rásum
+      Feeds Per Channel: Straumar eftir rásum
+      Feeds Per Channel Description: Veldu fyrir hverja rás sem þú ert áskrifandi að hvaða upphleðslur hennar birtast í straumunum þínum og um hverjar þú færð tilkynningu.
   Download Settings:
     Download Settings: Niðurhal
     Enable Downloads: Virkja niðurhal

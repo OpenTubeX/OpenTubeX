@@ -582,8 +582,8 @@ Settings:
     Appearance Description: Tema, tərtibat, naviqasiya və video siyahıları
     Content appearance: Video siyahıları və miniatürlər
     Layout: Düzülüş
-    Playback Description: "Keyfiyyət, buferləmə, oynadıcı idarəetmələri, titrlər və kanal üzrə ayarlar"
-    Subscriptions Description: Lent yeniləməsi, digər platformalar və RSS lentləri
+    Playback Description: "Keyfiyyət, buferləmə, idarəetmələr, jestlər, baxış rejimləri və titrlər"
+    Subscriptions Description: Lent yeniləməsi, digər platformalar, RSS lentləri və kanal üzrə ayarlar
     Downloads Description: Endirmə qovluğu, şablonlar, avtomatik endirmələr və miniatürlər
     Focus: Fokus
     Focus Description: Gizlədilmiş məzmun, baxış limitləri, xatırlatmalar və valideyn nəzarəti
@@ -600,6 +600,9 @@ Settings:
     Providers: Provayderlər
     System: Sistem
     Behavior: Davranış
+    Controls: İdarəetmə
+    Viewing: Baxış
+    Feeds: Lentlər
   Highlight Changed Settings: İlkin dəyərlərindən dəyişdirilmiş tənzimləmələri vurğula
   Reset Setting to Default: Bu tənzimləməni ilkin dəyərinə qaytar
   Performance Impact:
@@ -1274,6 +1277,10 @@ Settings:
     Video Quality: Video keyfiyyəti
     Subtitles Enabled: Titrlər aktivdir
     Volume: Səs səviyyəsi
+    Sections:
+      Playback Per Channel: Kanal üzrə oxutma
+      Feeds Per Channel: Kanal üzrə lentlər
+      Feeds Per Channel Description: Abunə olduğunuz hər kanal üçün onun hansı yükləmələrinin lentlərinizdə görünəcəyini və hansıları barədə bildiriş alacağınızı seçin.
   Download Settings:
     Download Settings: Endirmələr
     Enable Downloads: Endirmələri aktivləşdir

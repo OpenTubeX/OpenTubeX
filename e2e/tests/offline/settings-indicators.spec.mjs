@@ -63,7 +63,7 @@ test.describe('synced setting indicators', () => {
   })
 
   test('shares the subscription settings sync toggle between its button and subpage', async ({ page }) => {
-    const section = await goToSettingsSection(page, 'subscription')
+    const section = await goToSettingsSection(page, 'channel')
     const manager = section.locator('.manageButton').filter({ hasText: 'Subscription settings' })
     await manager.getByRole('button', { name: 'Stop syncing this setting' }).click()
     await expect(manager.getByRole('button', { name: 'Sync this setting' })).toHaveAttribute('aria-pressed', 'false')
@@ -77,7 +77,7 @@ test.describe('synced setting indicators', () => {
       return store.state.settings.syncServerSettingsExcluded
     })).not.toContain('subscriptionChannelSettings')
     await page.reload()
-    const reloaded = await goToSettingsSection(page, 'subscription')
+    const reloaded = await goToSettingsSection(page, 'channel')
     await expect(reloaded.locator('.manageButton').filter({ hasText: 'Subscription settings' })
       .getByRole('button', { name: 'Stop syncing this setting' })).toBeVisible()
   })

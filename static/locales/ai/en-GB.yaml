@@ -569,7 +569,7 @@ Settings:
     Appearance Description: Theme, layout, navigation, and video lists
     Content appearance: Video lists and thumbnails
     Layout: Layout
-    Subscriptions Description: Feed refresh, other platforms, and RSS feeds
+    Subscriptions Description: Feed refresh, other platforms, RSS feeds, and per-channel settings
     Downloads Description: Download folder, templates, automatic downloads and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
@@ -585,6 +585,9 @@ Settings:
     Providers: Providers
     System: System
     Behavior: Behaviour
+    Controls: Controls
+    Viewing: Viewing
+    Feeds: Feeds
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Moderate: Moderate impact
@@ -1219,6 +1222,10 @@ Settings:
     Video Quality: "Video quality"
     Subtitles Enabled: "Subtitles enabled"
     Volume: Volume
+    Sections:
+      Playback Per Channel: Playback per channel
+      Feeds Per Channel: Feeds per channel
+      Feeds Per Channel Description: Choose for each subscribed channel which of its uploads show in your feeds and which notify you.
   Download Settings:
     Download Settings: Downloads
     Enable Downloads: "Enable downloads"

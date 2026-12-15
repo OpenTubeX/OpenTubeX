@@ -118,7 +118,7 @@ const THEME_GALLERY_KEYS = new Set([
 ])
 
 // Theme Settings strings shown on the Theme, Navigation and Video lists tabs
-// of Appearance, and on the Player tab of Playback; the others are on the
+// of Appearance, and on the Controls tab of Player; the others are on the
 // Layout tab of Appearance.
 const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font', 'Font Size'])
 const NAVIGATION_TAB_THEME_KEYS = new Set([
@@ -132,7 +132,7 @@ const NAVIGATION_TAB_THEME_KEYS = new Set([
   'Visible Search Suggestions'
 ])
 const VIDEO_LISTS_TAB_THEME_KEYS = new Set(['Thumbnail Size', 'Playlist Thumbnail Size'])
-const PLAYER_TAB_THEME_KEYS = new Set(['Use Grid Player Menu', 'Frosted Glass Player UI'])
+const PLAYER_CONTROLS_TAB_THEME_KEYS = new Set(['Use Grid Player Menu', 'Frosted Glass Player UI'])
 const LAYOUT_TAB_GENERAL_KEYS = new Set(['Link Underlines', 'Mobile Layout', 'Reduced Motion'])
 // Theme Settings strings shown on the Tabs and Notifications tabs of General
 const GENERAL_TABS_TAB_THEME_KEYS = new Set([
@@ -160,11 +160,9 @@ const GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS = new Set([
   'Platforms.Notify When Live'
 ])
 
-// Player Settings strings shown on the Player tab of Playback; the others
-// are on its Playback tab.
-const PLAYER_TAB_KEYS = new Set([
-  'Auto Picture in Picture',
-  'Default Viewing Mode',
+// Player Settings strings shown on the Controls and Viewing tabs of Player;
+// the others are on its Playback tab.
+const PLAYER_CONTROLS_TAB_KEYS = new Set([
   'Display Play Button In Video Player',
   'Double-Tap With Two Fingers to Skip Chapters',
   'Enable DLNA Casting',
@@ -172,18 +170,10 @@ const PLAYER_TAB_KEYS = new Set([
   'Enable Google Cast',
   'Enable Skip Silence by Default',
   'Enable Video Zoom',
-  'Enter Fullscreen on Display Rotate',
-  'Ignore System Rotation Lock for Fullscreen',
-  'Keep Player Visible When Scrolling',
-  'Keep Player Visible When Scrolling Tooltip',
-  'Keep Playing After Leaving Video',
-  'Keep Status Bar Hidden in Fullscreen',
   'Lights Off',
   'Mirror Video',
   'Mono Audio',
   'Navigation Keys Follow Focus',
-  'Rotate Wide Videos to Landscape in Fullscreen',
-  'Screenshot',
   'Scroll Playback Rate Over Video Player',
   'Scroll Volume Over Video Player',
   'Show Swipe to Seek Preview',
@@ -191,11 +181,23 @@ const PLAYER_TAB_KEYS = new Set([
   'Skip Silence',
   'Swipe Gestures',
   'Swipe Left or Right to Seek in Fullscreen',
-  'Swipe Up or Down to Enter or Exit Fullscreen',
+  'Swipe Up or Down to Enter or Exit Fullscreen'
+])
+const PLAYER_VIEWING_TAB_KEYS = new Set([
+  'Auto Picture in Picture',
+  'Default Viewing Mode',
+  'Enter Fullscreen on Display Rotate',
+  'Ignore System Rotation Lock for Fullscreen',
+  'Keep Player Visible When Scrolling',
+  'Keep Player Visible When Scrolling Tooltip',
+  'Keep Playing After Leaving Video',
+  'Keep Status Bar Hidden in Fullscreen',
+  'Rotate Wide Videos to Landscape in Fullscreen',
+  'Screenshot',
   'Timestamp Notes'
 ])
 
-// Distraction Free strings for the player's interface, shown in Playback.
+// Distraction Free strings for the player's interface, shown on the Viewing tab of Player.
 const PLAYER_INTERFACE_KEYS = new Set([
   'Playing Interface Hide Delay',
   'Paused Interface Hide Delay',
@@ -308,7 +310,7 @@ export const SETTINGS_SEARCH_SOURCES = {
       ...THEME_TAB_KEYS,
       ...NAVIGATION_TAB_THEME_KEYS,
       ...VIDEO_LISTS_TAB_THEME_KEYS,
-      ...PLAYER_TAB_THEME_KEYS,
+      ...PLAYER_CONTROLS_TAB_THEME_KEYS,
       ...GENERAL_TABS_TAB_THEME_KEYS,
       ...GENERAL_NOTIFICATIONS_TAB_THEME_KEYS
     ]),
@@ -381,7 +383,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     type: 'player-sections',
     key: 'Settings.Player Settings.Sections',
     include: new Set(['Player Controls']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
@@ -395,7 +397,8 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Player Controls',
       'Display Play Button In Video Player',
       'Voice-over Translation',
-      ...PLAYER_TAB_KEYS,
+      ...PLAYER_CONTROLS_TAB_KEYS,
+      ...PLAYER_VIEWING_TAB_KEYS,
       ...QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,
       ...QUICK_PLAYBACK_SPEED_ITEM_KEYS,
       ...YT_DLP_STREAMING_KEYS
@@ -404,31 +407,36 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
-    include: PLAYER_TAB_KEYS,
+    include: PLAYER_CONTROLS_TAB_KEYS,
     exclude: new Set(['Display Play Button In Video Player']),
-    tab: 'player'
+    tab: 'controls'
+  }, {
+    type: 'player',
+    key: 'Settings.Player Settings',
+    include: PLAYER_VIEWING_TAB_KEYS,
+    tab: 'viewing'
   }, {
     type: 'player-controls',
     key: 'Settings.Player Settings.Player Controls',
     include: new Set(['Seek Bar Filmstrip', 'Center Play Button']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     // Player Controls switches that use their player control's own label
     type: 'player-control-labels',
     key: 'Video.Player',
     include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
-    include: PLAYER_TAB_THEME_KEYS,
-    tab: 'player'
+    include: PLAYER_CONTROLS_TAB_THEME_KEYS,
+    tab: 'controls'
   }, {
     type: 'interface-customizer',
     key: 'Settings.Interface Customizer',
     include: new Set(['Customize Player']),
     subpage: 'customize-player',
-    tab: 'player'
+    tab: 'controls'
   }, {
     // The labels in subpageTabKeys name the subpage's tab, which the result highlights.
     type: 'control-bar',
@@ -437,7 +445,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     subpage: 'customize-player',
     subpageTab: 'controlBar',
     subpageTabKeys: new Set(['Title', 'Customize']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     type: 'fullscreen-actions',
     key: 'Settings.Fullscreen Actions',
@@ -445,7 +453,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     subpage: 'customize-player',
     subpageTab: 'fullscreenActions',
     subpageTabKeys: new Set(['Title', 'Customize']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     type: 'mini-player-controls',
     key: 'Settings.Mini Player Controls',
@@ -453,7 +461,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     subpage: 'customize-player',
     subpageTab: 'miniPlayer',
     subpageTabKeys: new Set(['Title', 'Customize']),
-    tab: 'player'
+    tab: 'controls'
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
@@ -464,11 +472,25 @@ export const SETTINGS_SEARCH_SOURCES = {
     type: 'distraction',
     key: 'Settings.Distraction Free Settings',
     include: PLAYER_INTERFACE_KEYS,
-    tab: 'player'
+    tab: 'viewing'
   }, {
     type: 'caption-appearance',
     key: 'Settings.Player Settings.Caption Appearance',
     tab: 'captions'
+  }],
+  subscriptions: [{
+    type: 'subscription',
+    key: 'Settings.Subscription Settings',
+    exclude: GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS,
+    tab: 'feeds'
+  }, {
+    // The customizer has one tab, which its Title names.
+    type: 'subscription-tabs',
+    key: 'Settings.Subscription Tabs',
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-subscription-tabs',
+    subpageKeys: new Set(['Title']),
+    tab: 'feeds'
   }, {
     type: 'channel',
     key: 'Settings.Channel Settings',
@@ -478,18 +500,6 @@ export const SETTINGS_SEARCH_SOURCES = {
     key: 'Settings.Data Settings',
     include: new Set(['Import channel playback speeds']),
     tab: 'channels'
-  }],
-  subscriptions: [{
-    type: 'subscription',
-    key: 'Settings.Subscription Settings',
-    exclude: GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS
-  }, {
-    // The customizer has one tab, which its Title names.
-    type: 'subscription-tabs',
-    key: 'Settings.Subscription Tabs',
-    include: new Set(['Title', 'Customize']),
-    subpage: 'customize-subscription-tabs',
-    subpageKeys: new Set(['Title'])
   }],
   download: [{
     type: 'download',

@@ -581,8 +581,8 @@ Settings:
     Appearance Description: Tema, layout, navigation og videolister
     Content appearance: Videolister og miniaturebilleder
     Layout: Layout
-    Playback Description: "Kvalitet, buffering, afspillerkontroller, undertekster og indstillinger pr. kanal"
-    Subscriptions Description: Opdatering af feeds, andre platforme og RSS-feeds
+    Playback Description: "Kvalitet, buffering, betjening, bevægelser, visningstilstande og undertekster"
+    Subscriptions Description: Opdatering af feeds, andre platforme, RSS-feeds og indstillinger pr. kanal
     Downloads Description: Downloadmappe, skabeloner, automatiske downloads og miniaturebilleder
     Focus: Fokus
     Focus Description: Skjult indhold, visningsgrænser, påmindelser og forældrekontrol
@@ -599,6 +599,9 @@ Settings:
     Providers: Udbydere
     System: System
     Behavior: Adfærd
+    Controls: Betjening
+    Viewing: Visning
+    Feeds: Feeds
   Highlight Changed Settings: Fremhæv indstillinger, der afviger fra standarden
   Reset Setting to Default: Nulstil denne indstilling til standardværdien
   Performance Impact:
@@ -1286,6 +1289,10 @@ Settings:
     Video Quality: Videokvalitet
     Subtitles Enabled: Undertekster slået til
     Volume: Lydstyrke
+    Sections:
+      Playback Per Channel: Afspilning pr. kanal
+      Feeds Per Channel: Feeds pr. kanal
+      Feeds Per Channel Description: Vælg for hver kanal, du abonnerer på, hvilke af dens uploads der vises i dine feeds, og hvilke du får besked om.
   Download Settings:
     Download Settings: Downloads
     Enable Downloads: Slå downloads til

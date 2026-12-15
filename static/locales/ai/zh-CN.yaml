@@ -570,8 +570,8 @@ Settings:
     Appearance Description: 主题、布局、导航和视频列表
     Content appearance: 视频列表和缩略图
     Layout: 布局
-    Playback Description: "画质、缓冲、播放器控件、字幕和按频道设置"
-    Subscriptions Description: 订阅源刷新、其他平台和 RSS 订阅源
+    Playback Description: "画质、缓冲、控件、手势、观看模式和字幕"
+    Subscriptions Description: 订阅源刷新、其他平台、RSS 订阅源和按频道设置
     Downloads Description: 下载文件夹、模板、自动下载和缩略图
     Focus: 专注
     Focus Description: 隐藏的内容、观看限制、提醒和家长控制
@@ -588,6 +588,9 @@ Settings:
     Providers: 提供方
     System: 系统
     Behavior: 行为
+    Controls: 控件
+    Viewing: 观看
+    Feeds: 订阅源
   Highlight Changed Settings: 突出显示与默认值不同的设置
   Reset Setting to Default: 将此设置恢复为默认值
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: 视频画质
     Subtitles Enabled: 字幕已启用
     Volume: 音量
+    Sections:
+      Playback Per Channel: 各频道的播放
+      Feeds Per Channel: 各频道的订阅源
+      Feeds Per Channel Description: 为每个已订阅的频道选择哪些上传显示在订阅源中，哪些会通知你。
   Download Settings:
     Download Settings: 下载
     Enable Downloads: 启用下载

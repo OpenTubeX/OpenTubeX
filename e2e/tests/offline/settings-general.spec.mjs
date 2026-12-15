@@ -356,7 +356,7 @@ test.describe('subscription settings horizontal layout', { tag: '@scale' }, () =
         return (element.scrollTop - maximum) * devicePixelRatio <= 2 &&
             Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
       })).toBe(true)
-      const controls = content.locator('.switch-ctn, .select, .pure-material-slider, .manageButton')
+      const controls = content.locator('.switch-ctn, .select, .pure-material-slider, .btn')
       expect(await controls.evaluateAll(elements => elements.every(control => {
         const bounds = control.getBoundingClientRect()
         const viewport = control.closest('.settingsContent').getBoundingClientRect()

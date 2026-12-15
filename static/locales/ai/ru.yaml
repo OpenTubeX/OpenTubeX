@@ -527,8 +527,8 @@ Settings:
     Appearance Description: Тема, макет, навигация и списки видео
     Content appearance: Списки видео и миниатюры
     Layout: Макет
-    Playback Description: "Качество, буферизация, элементы управления проигрывателем, субтитры и настройки для каждого канала"
-    Subscriptions Description: Обновление лент, другие платформы и RSS-ленты
+    Playback Description: "Качество, буферизация, управление, жесты, режимы просмотра и субтитры"
+    Subscriptions Description: Обновление лент, другие платформы, RSS-ленты и настройки для каждого канала
     Downloads Description: Папка загрузок, шаблоны, автоматические загрузки и миниатюры
     Focus: Фокус
     Focus Description: Скрытый контент, ограничения просмотра, напоминания и родительский контроль
@@ -545,6 +545,9 @@ Settings:
     Providers: Поставщики
     System: Система
     Behavior: Поведение
+    Controls: Управление
+    Viewing: Просмотр
+    Feeds: Ленты
   Highlight Changed Settings: Выделять настройки, отличающиеся от стандартных
   Reset Setting to Default: Восстановить стандартное значение
   Performance Impact:
@@ -1219,6 +1222,10 @@ Settings:
     Video Quality: Качество видео
     Subtitles Enabled: Субтитры включены
     Volume: Громкость
+    Sections:
+      Playback Per Channel: Воспроизведение по каналам
+      Feeds Per Channel: Ленты по каналам
+      Feeds Per Channel Description: Выберите для каждого канала из подписок, какие его загрузки показываются в ваших лентах, а о каких вы получаете уведомления.
   Download Settings:
     Download Settings: Загрузки
     Enable Downloads: Включить загрузки

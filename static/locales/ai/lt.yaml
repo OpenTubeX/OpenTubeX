@@ -684,8 +684,8 @@ Settings:
     Appearance Description: Tema, išdėstymas, naršymas ir vaizdo įrašų sąrašai
     Content appearance: Vaizdo įrašų sąrašai ir miniatiūros
     Layout: Išdėstymas
-    Playback Description: "Kokybė, buferizavimas, grotuvo valdikliai, subtitrai ir kiekvieno kanalo nustatymai"
-    Subscriptions Description: Kanalų atnaujinimas, kitos platformos ir RSS kanalai
+    Playback Description: "Kokybė, buferizavimas, valdikliai, gestai, peržiūros režimai ir subtitrai"
+    Subscriptions Description: Sklaidos kanalų atnaujinimas, kitos platformos, RSS sklaidos kanalai ir kiekvieno kanalo nustatymai
     Downloads Description: Atsisiuntimų aplankas, šablonai, automatiniai atsisiuntimai ir miniatiūros
     Focus: Susikaupimas
     Focus Description: Paslėptas turinys, žiūrėjimo apribojimai, priminimai ir tėvų kontrolė
@@ -702,6 +702,9 @@ Settings:
     Providers: Teikėjai
     System: Sistema
     Behavior: Elgsena
+    Controls: Valdikliai
+    Viewing: Peržiūra
+    Feeds: Srautai
   Highlight Changed Settings: Paryškinti nuo numatytųjų pakeistus nustatymus
   Reset Setting to Default: Atkurti numatytąją šio nustatymo reikšmę
   Performance Impact:
@@ -1462,6 +1465,10 @@ Settings:
     Video Quality: Vaizdo kokybė
     Subtitles Enabled: Subtitrai įjungti
     Volume: Garsumas
+    Sections:
+      Playback Per Channel: Atkūrimas pagal kanalą
+      Feeds Per Channel: Srautai pagal kanalą
+      Feeds Per Channel Description: Kiekvienam prenumeruojamam kanalui pasirinkite, kurie jo įkėlimai rodomi jūsų srautuose ir apie kuriuos jums pranešama.
   External Player Settings:
     Ignore Default Arguments: Nepaisyti numatytųjų argumentų
   Download Settings:

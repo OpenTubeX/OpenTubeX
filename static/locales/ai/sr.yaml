@@ -580,8 +580,8 @@ Settings:
     Appearance Description: Тема, распоред, навигација и листе видео-снимака
     Content appearance: Листе видео-снимака и сличице
     Layout: Распоред
-    Playback Description: "Квалитет, баферовање, контроле плејера, титлови и подешавања по каналу"
-    Subscriptions Description: Освежавање извора, друге платформе и RSS извори
+    Playback Description: "Квалитет, баферовање, контроле, покрети, режими приказа и титлови"
+    Subscriptions Description: Освежавање фидова, друге платформе, RSS фидови и подешавања по каналу
     Downloads Description: Фасцикла за преузимања, шаблони, аутоматска преузимања и сличице
     Focus: Фокус
     Focus Description: Скривени садржај, ограничења гледања, подсетници и родитељска контрола
@@ -598,6 +598,9 @@ Settings:
     Providers: Добављачи
     System: Систем
     Behavior: Понашање
+    Controls: Контроле
+    Viewing: Приказ
+    Feeds: Фидови
   Highlight Changed Settings: Истакни подешавања која се разликују од подразумеваних
   Reset Setting to Default: Врати ово подешавање на подразумевано
   Performance Impact:
@@ -1285,6 +1288,10 @@ Settings:
     Video Quality: Квалитет видео-снимка
     Subtitles Enabled: Титлови укључени
     Volume: Јачина звука
+    Sections:
+      Playback Per Channel: Репродукција по каналу
+      Feeds Per Channel: Фидови по каналу
+      Feeds Per Channel Description: Изаберите за сваки канал на који сте претплаћени која се његова отпремања приказују у вашим фидовима, а о којима добијате обавештења.
   Download Settings:
     Download Settings: Преузимања
     Enable Downloads: Омогући преузимања

@@ -330,7 +330,7 @@ test('subscription activity resolves to its control even with a partially transl
     usingElectron: true,
   })
   assert.deepEqual(findSettingsSearchTarget(index, ['Subscription settings'], 'subscriptionChannelSettings'), {
-    section: 'subscriptions', match: { label: 'Subscription settings', settingKey: 'subscriptionChannelSettings' },
+    section: 'subscriptions', match: { label: 'Subscription settings', tab: 'channels', settingKey: 'subscriptionChannelSettings' },
   })
 })
 

@@ -20,9 +20,9 @@ test.use({
 
 for (const list of [
   { section: 'channel', button: 'Manage saved channels (51)', entry: '.channelEntry', control: '.channelLink', disableLinks: true },
-  { section: 'subscription', button: 'Subscription settings', entry: '.channelSettings', control: '.channelSelectionOption' }
+  { name: 'subscription', section: 'channel', button: 'Subscription settings', entry: '.channelSettings', control: '.channelSelectionOption' }
 ]) {
-  test(`${list.section}${list.disableLinks ? ' without channel links' : ''} Load more focuses the first new channel, including the final batch`, async ({ page }) => {
+  test(`${list.name ?? list.section}${list.disableLinks ? ' without channel links' : ''} Load more focuses the first new channel, including the final batch`, async ({ page }) => {
     if (list.disableLinks) {
       await page.evaluate(() => window.$store.dispatch('updateDisableChannelLinks', true))
     }

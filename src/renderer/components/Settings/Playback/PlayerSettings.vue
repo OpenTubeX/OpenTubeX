@@ -565,7 +565,7 @@
       </div>
     </FtSettingsSubpage>
   </template>
-  <template v-else>
+  <template v-else-if="tab === 'controls'">
     <FtSettingsSection
       :title="t('Settings.Player Settings.Sections.Player Controls')"
       :icon="['fas', 'control-bar']"
@@ -801,6 +801,8 @@
         </template>
       </div>
     </FtSettingsSection>
+  </template>
+  <template v-else>
     <FtSettingsSection
       :title="t('Settings.Player Settings.Sections.Viewing Modes')"
       :icon="['fas', 'expand']"
@@ -1080,11 +1082,11 @@ import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../he
 import { createFrameWrite } from '../../../helpers/frameWrite'
 
 defineProps({
-  // Which tab of the Playback settings to show
+  // Which tab of the Player settings to show
   tab: {
     type: String,
     default: 'playback',
-    validator: value => ['playback', 'player'].includes(value)
+    validator: value => ['playback', 'controls', 'viewing'].includes(value)
   }
 })
 

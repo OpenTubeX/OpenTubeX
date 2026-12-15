@@ -714,8 +714,8 @@ Settings:
     Appearance Description: Tema, disposició, navegació i llistes de vídeos
     Content appearance: Llistes de vídeos i miniatures
     Layout: Disposició
-    Playback Description: "Qualitat, memòria intermèdia, controls del reproductor, subtítols i configuració per canal"
-    Subscriptions Description: Actualització dels canals, altres plataformes i canals RSS
+    Playback Description: "Qualitat, memòria intermèdia, controls, gestos, modes de visualització i subtítols"
+    Subscriptions Description: Actualització de les fonts, altres plataformes, canals RSS i configuració per canal
     Downloads Description: Carpeta de baixades, plantilles, baixades automàtiques i miniatures
     Focus: Concentració
     Focus Description: Contingut amagat, límits de visualització, recordatoris i control parental
@@ -732,6 +732,9 @@ Settings:
     Providers: Proveïdors
     System: Sistema
     Behavior: Comportament
+    Controls: Controls
+    Viewing: Visualització
+    Feeds: Fonts
   Highlight Changed Settings: Ressalta la configuració diferent dels valors predeterminats
   Reset Setting to Default: Restableix el valor predeterminat d'aquesta opció
   Performance Impact:
@@ -1521,6 +1524,10 @@ Settings:
     Video Quality: Qualitat del vídeo
     Subtitles Enabled: Subtítols activats
     Volume: Volum
+    Sections:
+      Playback Per Channel: Reproducció per canal
+      Feeds Per Channel: Fonts per canal
+      Feeds Per Channel Description: Trieu per a cada canal subscrit quines de les seves pujades es mostren a les vostres fonts i de quines rebeu notificacions.
   External Player Settings:
     Ignore Default Arguments: Ignora els arguments predeterminats
     Players:

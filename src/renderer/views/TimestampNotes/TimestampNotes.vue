@@ -648,7 +648,7 @@ async function addToObsidian() {
 // #endregion exporting
 
 function openSettings() {
-  store.commit('setSettingsWindowSection', 'player')
+  store.commit('setSettingsWindowSection', 'player-viewing')
   store.dispatch('showSettingsWindow')
 }
 </script>

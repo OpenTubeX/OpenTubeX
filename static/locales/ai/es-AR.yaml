@@ -594,8 +594,8 @@ Settings:
     Appearance Description: Tema, diseño, navegación y listas de videos
     Content appearance: Listas de videos y miniaturas
     Layout: Disposición
-    Playback Description: "Calidad, búfer, controles del reproductor, subtítulos y ajustes por canal"
-    Subscriptions Description: Actualización de fuentes, otras plataformas y fuentes RSS
+    Playback Description: "Calidad, búfer, controles, gestos, modos de visualización y subtítulos"
+    Subscriptions Description: Actualización de feeds, otras plataformas, feeds RSS y ajustes por canal
     Downloads Description: Carpeta de descargas, plantillas, descargas automáticas y miniaturas
     Focus: Concentración
     Focus Description: Contenido oculto, límites de visualización, recordatorios y control parental
@@ -612,6 +612,9 @@ Settings:
     Providers: Proveedores
     System: Sistema
     Behavior: Comportamiento
+    Controls: Controles
+    Viewing: Visualización
+    Feeds: Feeds
   Highlight Changed Settings: Resaltar ajustes distintos de los predeterminados
   Reset Setting to Default: Restablecer este ajuste a su valor predeterminado
   Performance Impact:
@@ -1349,6 +1352,10 @@ Settings:
     Video Quality: Calidad de video
     Subtitles Enabled: Subtítulos activados
     Volume: Volumen
+    Sections:
+      Playback Per Channel: Reproducción por canal
+      Feeds Per Channel: Feeds por canal
+      Feeds Per Channel Description: Elegí para cada canal suscrito cuáles de sus subidas aparecen en tus feeds y cuáles te notifican.
   Download Settings:
     Download Settings: Descargas
     Enable Downloads: Activar descargas

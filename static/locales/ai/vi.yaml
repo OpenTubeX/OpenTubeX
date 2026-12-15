@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Chủ đề, bố cục, điều hướng và danh sách video
     Content appearance: Danh sách video và hình thu nhỏ
     Layout: Bố cục
-    Playback Description: "Chất lượng, bộ đệm, điều khiển trình phát, phụ đề và cài đặt theo từng kênh"
-    Subscriptions Description: Làm mới bảng tin, nền tảng khác và nguồn cấp RSS
+    Playback Description: "Chất lượng, bộ đệm, điều khiển, cử chỉ, chế độ xem và phụ đề"
+    Subscriptions Description: Làm mới bảng tin, nền tảng khác, nguồn cấp RSS và cài đặt theo từng kênh
     Downloads Description: Thư mục tải xuống, mẫu, tải xuống tự động và hình thu nhỏ
     Focus: Tập trung
     Focus Description: Nội dung bị ẩn, giới hạn xem, lời nhắc và kiểm soát của phụ huynh
@@ -588,6 +588,9 @@ Settings:
     Providers: Nhà cung cấp
     System: Hệ thống
     Behavior: Hành vi
+    Controls: Điều khiển
+    Viewing: Xem
+    Feeds: Bảng tin
   Highlight Changed Settings: Đánh dấu cài đặt khác mặc định
   Reset Setting to Default: Đặt lại cài đặt này về mặc định
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Chất lượng video
     Subtitles Enabled: Đã bật phụ đề
     Volume: Âm lượng
+    Sections:
+      Playback Per Channel: Phát theo kênh
+      Feeds Per Channel: Bảng tin theo kênh
+      Feeds Per Channel Description: Chọn cho từng kênh đã đăng ký những video tải lên nào xuất hiện trong bảng tin của bạn và những video nào sẽ thông báo cho bạn.
   Download Settings:
     Download Settings: Tải xuống
     Enable Downloads: Bật tải xuống

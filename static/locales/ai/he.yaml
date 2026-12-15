@@ -575,8 +575,8 @@ Settings:
     Appearance Description: ערכת נושא, פריסה, ניווט ורשימות סרטונים
     Content appearance: רשימות סרטונים ותמונות ממוזערות
     Layout: פריסה
-    Playback Description: "איכות, חציצה, פקדי הנגן, כתוביות והגדרות לכל ערוץ"
-    Subscriptions Description: רענון העדכונים, פלטפורמות אחרות והזנות RSS
+    Playback Description: "איכות, חציצה, פקדים, מחוות, מצבי צפייה וכתוביות"
+    Subscriptions Description: רענון העדכונים, פלטפורמות אחרות, פידי RSS והגדרות לכל ערוץ
     Downloads Description: תיקיית הורדות, תבניות, הורדות אוטומטיות ותמונות ממוזערות
     Focus: מיקוד
     Focus Description: תוכן מוסתר, מגבלות צפייה, תזכורות ובקרת הורים
@@ -593,6 +593,9 @@ Settings:
     Providers: ספקים
     System: מערכת
     Behavior: התנהגות
+    Controls: פקדים
+    Viewing: צפייה
+    Feeds: פידים
   Highlight Changed Settings: הדגשת הגדרות ששונו מברירת המחדל
   Reset Setting to Default: איפוס ההגדרה לברירת המחדל
   Performance Impact:
@@ -1277,6 +1280,10 @@ Settings:
     Video Quality: איכות וידאו
     Subtitles Enabled: הכתוביות מופעלות
     Volume: עוצמת קול
+    Sections:
+      Playback Per Channel: ניגון לפי ערוץ
+      Feeds Per Channel: פידים לפי ערוץ
+      Feeds Per Channel Description: בחר עבור כל ערוץ שאתה מנוי עליו אילו מההעלאות שלו יופיעו בפידים שלך ועל אילו תקבל התראה.
   Download Settings:
     Download Settings: הורדות
     Enable Downloads: הפעלת הורדות

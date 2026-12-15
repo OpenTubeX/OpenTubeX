@@ -571,8 +571,8 @@ Settings:
     Appearance Description: Thema, cynllun, llywio a rhestrau fideos
     Content appearance: Rhestrau fideos a mân-luniau
     Layout: Cynllun
-    Playback Description: "Ansawdd, byffro, rheolyddion y chwaraewr, capsiynau a gosodiadau fesul sianel"
-    Subscriptions Description: Adnewyddu ffrydiau, platfformau eraill a ffrydiau RSS
+    Playback Description: "Ansawdd, byffro, rheolyddion, ystumiau, moddau gwylio a chapsiynau"
+    Subscriptions Description: Adnewyddu ffrydiau, platfformau eraill, ffrydiau RSS a gosodiadau fesul sianel
     Downloads Description: Ffolder llwytho i lawr, templedi, llwytho i lawr awtomatig a mân-luniau
     Focus: Ffocws
     Focus Description: Cynnwys cudd, terfynau gwylio, nodiadau atgoffa a rheolaeth rhieni
@@ -589,6 +589,9 @@ Settings:
     Providers: Darparwyr
     System: System
     Behavior: Ymddygiad
+    Controls: Rheolyddion
+    Viewing: Gwylio
+    Feeds: Ffrydiau
   Highlight Changed Settings: Amlygu gosodiadau sydd wedi newid o'r rhagosodiadau
   Reset Setting to Default: Ailosod y gosodiad hwn i'w ragosodiad
   Performance Impact:
@@ -1265,6 +1268,10 @@ Settings:
     Video Quality: Ansawdd fideo
     Subtitles Enabled: Isdeitlau wedi'u galluogi
     Volume: Lefel y sain
+    Sections:
+      Playback Per Channel: Chwarae fesul sianel
+      Feeds Per Channel: Ffrydiau fesul sianel
+      Feeds Per Channel Description: Dewiswch ar gyfer pob sianel rydych wedi tanysgrifio iddi pa rai o'i huwchlwythiadau sy'n ymddangos yn eich ffrydiau a pha rai sy'n eich hysbysu.
   Download Settings:
     Download Settings: Lawrlwythiadau
     Enable Downloads: Galluogi lawrlwythiadau

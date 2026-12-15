@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Tema, tata letak, navigasi, dan daftar video
     Content appearance: Daftar video dan gambar mini
     Layout: Tata letak
-    Playback Description: "Kualitas, buffering, kontrol pemutar, takarir, dan pengaturan per kanal"
-    Subscriptions Description: Pembaruan umpan, platform lain, dan umpan RSS
+    Playback Description: "Kualitas, buffering, kontrol, gestur, mode tampilan, dan takarir"
+    Subscriptions Description: Pembaruan umpan, platform lain, umpan RSS, dan pengaturan per saluran
     Downloads Description: Folder unduhan, templat, unduhan otomatis, dan thumbnail
     Focus: Fokus
     Focus Description: Konten tersembunyi, batas menonton, pengingat, dan kontrol orang tua
@@ -588,6 +588,9 @@ Settings:
     Providers: Penyedia
     System: Sistem
     Behavior: Perilaku
+    Controls: Kontrol
+    Viewing: Tampilan
+    Feeds: Umpan
   Highlight Changed Settings: Sorot pengaturan yang berbeda dari nilai bawaan
   Reset Setting to Default: Atur ulang pengaturan ini ke nilai bawaan
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Kualitas Video
     Subtitles Enabled: Takarir Diaktifkan
     Volume: Volume
+    Sections:
+      Playback Per Channel: Pemutaran per saluran
+      Feeds Per Channel: Umpan per saluran
+      Feeds Per Channel Description: Pilih untuk setiap saluran yang Anda langgani unggahan mana yang muncul di umpan Anda dan mana yang memberi Anda notifikasi.
   Download Settings:
     Download Settings: Unduhan
     Enable Downloads: Aktifkan Unduhan

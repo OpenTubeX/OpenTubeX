@@ -77,7 +77,8 @@ export function getSettingsCategories({
     },
     {
       type: 'playback',
-      titleKey: 'Settings.Quick Settings.Playback',
+      // Still has the id of its old Playback title, which links and saved sections name
+      titleKey: 'Settings.Player Settings.Player Settings',
       descriptionKey: 'Settings.Categories.Playback Description',
       icon: ['fas', 'circle-play'],
       hue: 25,
@@ -85,9 +86,9 @@ export function getSettingsCategories({
       aliases: ['player', 'video'],
       tabs: [
         { id: 'playback', labelKey: 'Settings.Player Settings.Sections.Playback', icon: ['fas', 'circle-play'] },
-        { id: 'player', labelKey: 'Settings.Player Settings.Player Settings', icon: ['fas', 'control-bar'] },
+        { id: 'controls', labelKey: 'Settings.Categories.Controls', icon: ['fas', 'control-bar'] },
+        { id: 'viewing', labelKey: 'Settings.Categories.Viewing', icon: ['fas', 'expand'] },
         { id: 'captions', labelKey: 'Settings.Player Settings.Caption Appearance.Captions', icon: ['fas', 'closed-captioning'] },
-        { id: 'channels', labelKey: 'Settings.Channel Settings.Channel Settings', icon: ['fas', 'users'] },
       ],
     },
     {
@@ -107,6 +108,10 @@ export function getSettingsCategories({
       hue: 60,
       group: 2,
       aliases: ['feeds', 'channels'],
+      tabs: [
+        { id: 'feeds', labelKey: 'Settings.Categories.Feeds', icon: ['fas', 'rss'] },
+        { id: 'channels', labelKey: 'Settings.Channel Settings.Channel Settings', icon: ['fas', 'users'] },
+      ],
     },
     ...(supportsDownloads
       ? [{
@@ -205,10 +210,11 @@ const SECTION_LOCATIONS = {
   layout: ['appearance', 'layout'],
   'appearance-navigation': ['appearance', 'navigation'],
   'content-appearance': ['appearance', 'video-lists'],
-  player: ['playback', 'player'],
+  player: ['playback', 'controls'],
+  'player-viewing': ['playback', 'viewing'],
   'caption-appearance': ['playback', 'captions'],
-  channel: ['playback', 'channels'],
-  subscription: ['subscriptions'],
+  channel: ['subscriptions', 'channels'],
+  subscription: ['subscriptions', 'feeds'],
   distraction: ['focus', 'distraction'],
   wellbeing: ['focus', 'wellbeing'],
   'parental-control': ['focus', 'parental'],
@@ -233,13 +239,23 @@ const SECTION_LOCATIONS = {
 }
 
 /**
+ * The tabs of subpages that requests open without naming a tab, such as
+ * notifications in the history from before their category had tabs.
+ * @type {Record<string, string>}
+ */
+const SUBPAGE_TABS = {
+  'rss-feeds': 'feeds',
+}
+
+/**
  * Resolves a section id, such as a category, or a legacy section that is now
  * part of one, to the category and tab it opens. Without a tab, the category
  * keeps the tab it showed last.
  * @param {string} section
+ * @param {string} [subpage] the subpage to open there, whose tab it opens
  * @returns {{ category: string, tab: string | null }}
  */
-export function resolveSettingsSection(section) {
+export function resolveSettingsSection(section, subpage) {
   const [category = section, tab = null] = SECTION_LOCATIONS[section] ?? []
-  return { category, tab }
+  return { category, tab: tab ?? (subpage ? SUBPAGE_TABS[subpage] : undefined) ?? null }
 }

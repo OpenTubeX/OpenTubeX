@@ -1079,7 +1079,7 @@ watch([
   if (!canNavigateSettings.value || request !== store.getters.getSettingsWindowSectionRequest || request === handledSectionRequest || props.searchTarget) return
   handledSectionRequest = request
   const { section } = request
-  const location = resolveSettingsSection(section)
+  const location = resolveSettingsSection(section, request.subpage)
   if (settingsSectionComponents.value.some(candidate => candidate.type === location.category)) {
     navigateToSection(location.category)
   }

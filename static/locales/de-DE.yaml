@@ -712,8 +712,8 @@ Settings:
     Appearance Description: Design, Layout, Navigation und Videolisten
     Content appearance: Videolisten und Vorschaubilder
     Layout: Layout
-    Playback Description: "Qualität, Pufferung, Player-Steuerelemente, Untertitel und Einstellungen pro Kanal"
-    Subscriptions Description: Feed-Aktualisierung, andere Plattformen und RSS-Feeds
+    Playback Description: Qualität, Pufferung, Steuerung, Gesten, Ansichtsmodi und Untertitel
+    Subscriptions Description: Feed-Aktualisierung, andere Plattformen, RSS-Feeds und Einstellungen pro Kanal
     Downloads Description: Download-Ordner, Vorlagen, automatische Downloads und Vorschaubilder
     Focus: Fokus
     Focus Description: Ausgeblendete Inhalte, Wiedergabelimits, Erinnerungen und Kindersicherung
@@ -730,6 +730,9 @@ Settings:
     Providers: Anbieter
     System: System
     Behavior: Verhalten
+    Controls: Steuerung
+    Viewing: Ansicht
+    Feeds: Feeds
   General Settings:
     Open Profile List First:
       Label: Zuerst die Profilliste öffnen
@@ -2416,6 +2419,10 @@ Settings:
     Video Quality: Videoqualität
     Subtitles Enabled: Untertitel aktiviert
     Volume: Lautstärke
+    Sections:
+      Playback Per Channel: Wiedergabe pro Kanal
+      Feeds Per Channel: Feeds pro Kanal
+      Feeds Per Channel Description: Lege für jeden abonnierten Kanal fest, welche seiner Uploads in deinen Feeds erscheinen und über welche du benachrichtigt wirst.
   Sync Settings:
     Revoke Session Tabs Warning: "Die synchronisierten Tab-Sammlungen dieses Geräts werden ebenfalls gelöscht."
     Revoke Session Partial Failure: "Die synchronisierten Tab-Sammlungen wurden gelöscht, aber der Zugriffsentzug konnte nicht bestätigt werden. Versuche erneut, den Zugriff zu entziehen."

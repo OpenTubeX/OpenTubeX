@@ -19,11 +19,11 @@ export const RELATED_SETTINGS = {
   subscriptionFeed: [
     { key: 'Settings.Subscription Settings.Notify About New Uploads' },
     { key: 'Settings.Privacy Settings.Cache Video Metadata', settingKey: 'enableVideoMetadataCache' },
+    { key: 'Channel.Subscription settings' },
     { key: 'Settings.Channel Settings.Enable Channel Playback Settings' },
     { key: 'Settings.Download Settings.Automatic Downloads' }
   ],
-  channelPlayback: [
-    { key: 'Channel.Subscription settings' },
+  channels: [
     { key: 'Settings.Download Settings.Automatic Downloads' }
   ],
   translation: [

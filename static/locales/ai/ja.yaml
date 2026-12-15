@@ -570,8 +570,8 @@ Settings:
     Appearance Description: テーマ、レイアウト、ナビゲーション、動画リスト
     Content appearance: 動画一覧とサムネイル
     Layout: レイアウト
-    Playback Description: "画質、バッファリング、プレーヤーの操作、字幕、チャンネルごとの設定"
-    Subscriptions Description: フィードの更新、ほかのプラットフォーム、RSS フィード
+    Playback Description: "画質、バッファリング、コントロール、ジェスチャー、表示モード、字幕"
+    Subscriptions Description: フィードの更新、ほかのプラットフォーム、RSS フィード、チャンネルごとの設定
     Downloads Description: ダウンロード先フォルダー、テンプレート、自動ダウンロード、サムネイル
     Focus: 集中
     Focus Description: 非表示のコンテンツ、視聴制限、リマインダー、保護者による制限
@@ -588,6 +588,9 @@ Settings:
     Providers: プロバイダー
     System: システム
     Behavior: 動作
+    Controls: コントロール
+    Viewing: 表示
+    Feeds: フィード
   Highlight Changed Settings: 既定値から変更した設定を強調表示
   Reset Setting to Default: この設定を既定値に戻す
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: 動画品質
     Subtitles Enabled: 字幕を有効化
     Volume: 音量
+    Sections:
+      Playback Per Channel: チャンネルごとの再生
+      Feeds Per Channel: チャンネルごとのフィード
+      Feeds Per Channel Description: 登録チャンネルごとに、どのアップロードをフィードに表示し、どれを通知するかを選択します。
   Download Settings:
     Download Settings: ダウンロード
     Enable Downloads: ダウンロードを有効化

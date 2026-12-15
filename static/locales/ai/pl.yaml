@@ -357,8 +357,8 @@ Settings:
     Appearance Description: Motyw, układ, nawigacja i listy filmów
     Content appearance: Wygląd list filmów i miniatur
     Layout: Układ
-    Playback Description: "Jakość, buforowanie, sterowanie odtwarzaczem, napisy i ustawienia dla poszczególnych kanałów"
-    Subscriptions Description: Odświeżanie kanałów, inne platformy i kanały RSS
+    Playback Description: "Jakość, buforowanie, sterowanie, gesty, tryby wyświetlania i napisy"
+    Subscriptions Description: Odświeżanie źródeł, inne platformy, kanały RSS i ustawienia dla poszczególnych kanałów
     Downloads Description: Folder pobierania, szablony, automatyczne pobieranie i miniatury
     Focus: Skupienie
     Focus Description: Ukryte treści, limity oglądania, przypomnienia i kontrola rodzicielska
@@ -375,6 +375,9 @@ Settings:
     Providers: Dostawcy
     System: System
     Behavior: Zachowanie
+    Controls: Sterowanie
+    Viewing: Wyświetlanie
+    Feeds: Źródła
   General Settings:
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
@@ -840,6 +843,10 @@ Settings:
     Auto Save Subtitles State: Automatycznie zapisuj zmiany stanu napisów
     Auto Save Volume: Automatycznie zapisuj zmiany głośności
     Add Subscribed Channel: Dodaj subskrybowany kanał
+    Sections:
+      Playback Per Channel: Odtwarzanie według kanału
+      Feeds Per Channel: Źródła według kanału
+      Feeds Per Channel Description: Wybierz dla każdego subskrybowanego kanału, które z jego filmów pojawiają się w Twoich źródłach, a o których otrzymujesz powiadomienia.
   Download Settings:
     Managed Tools Update Source Notice: "OpenTubeX pobiera ją bezpośrednio z GitHuba, więc F-Droid ani inne sklepy z aplikacjami jej nie sprawdzają."
     Concurrent Downloads: Jednoczesne pobieranie

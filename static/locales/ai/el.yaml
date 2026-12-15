@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Θέμα, διάταξη, πλοήγηση και λίστες βίντεο
     Content appearance: Λίστες βίντεο και μικρογραφίες
     Layout: Διάταξη
-    Playback Description: "Ποιότητα, προσωρινή αποθήκευση, στοιχεία ελέγχου προγράμματος αναπαραγωγής, υπότιτλοι και ρυθμίσεις ανά κανάλι"
-    Subscriptions Description: Ανανέωση ροών, άλλες πλατφόρμες και ροές RSS
+    Playback Description: "Ποιότητα, προσωρινή αποθήκευση, στοιχεία ελέγχου, χειρονομίες, λειτουργίες προβολής και υπότιτλοι"
+    Subscriptions Description: Ανανέωση ροών, άλλες πλατφόρμες, ροές RSS και ρυθμίσεις ανά κανάλι
     Downloads Description: Φάκελος λήψεων, πρότυπα, αυτόματες λήψεις και μικρογραφίες
     Focus: Εστίαση
     Focus Description: Κρυφό περιεχόμενο, όρια προβολής, υπενθυμίσεις και γονικός έλεγχος
@@ -588,6 +588,9 @@ Settings:
     Providers: Πάροχοι
     System: Σύστημα
     Behavior: Συμπεριφορά
+    Controls: Στοιχεία ελέγχου
+    Viewing: Προβολή
+    Feeds: Ροές
   Highlight Changed Settings: Επισήμανση ρυθμίσεων που διαφέρουν από τις προεπιλεγμένες
   Reset Setting to Default: Επαναφορά αυτής της ρύθμισης στην προεπιλεγμένη τιμή
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Ποιότητα βίντεο
     Subtitles Enabled: Υπότιτλοι ενεργοποιημένοι
     Volume: Ένταση ήχου
+    Sections:
+      Playback Per Channel: Αναπαραγωγή ανά κανάλι
+      Feeds Per Channel: Ροές ανά κανάλι
+      Feeds Per Channel Description: Επιλέξτε για κάθε κανάλι στο οποίο είστε συνδρομητής ποιες από τις μεταφορτώσεις του εμφανίζονται στις ροές σας και για ποιες λαμβάνετε ειδοποίηση.
   Download Settings:
     Download Settings: Λήψεις
     Enable Downloads: Ενεργοποίηση λήψεων

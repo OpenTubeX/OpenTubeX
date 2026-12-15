@@ -15,7 +15,7 @@ test.describe('channel settings incremental loading', { tag: '@scale' }, () => {
   })
 
   test('keeps selection while loading more and resets scrolling for shorter results', async ({ app, page, attachScreenshot, uiScale }) => {
-    const settings = await goToSettingsSection(page, 'subscription')
+    const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     const loadMore = page.getByRole('button', { name: 'Load more channels', exact: true })
     const scroller = page.locator('.channelSettingsScroller')

@@ -572,8 +572,8 @@ Settings:
     Appearance Description: Tema, raspored, navigacija i popisi videozapisa
     Content appearance: Popisi videozapisa i minijature
     Layout: Raspored
-    Playback Description: "Kvaliteta, međuspremanje, kontrole playera, titlovi i postavke po kanalu"
-    Subscriptions Description: Osvježavanje izvora, ostale platforme i RSS izvori
+    Playback Description: "Kvaliteta, međuspremanje, kontrole, geste, načini prikaza i titlovi"
+    Subscriptions Description: Osvježavanje izvora, ostale platforme, RSS izvori i postavke po kanalu
     Downloads Description: Mapa za preuzimanja, predlošci, automatska preuzimanja i minijature
     Focus: Fokus
     Focus Description: Skriveni sadržaj, ograničenja gledanja, podsjetnici i roditeljski nadzor
@@ -590,6 +590,9 @@ Settings:
     Providers: Pružatelji
     System: Sustav
     Behavior: Ponašanje
+    Controls: Kontrole
+    Viewing: Prikaz
+    Feeds: Izvori
   Highlight Changed Settings: Istakni postavke koje se razlikuju od zadanih
   Reset Setting to Default: Vrati ovu postavku na zadanu vrijednost
   Performance Impact:
@@ -1264,6 +1267,10 @@ Settings:
     Video Quality: Kvaliteta videozapisa
     Subtitles Enabled: Titlovi su omogućeni
     Volume: Glasnoća
+    Sections:
+      Playback Per Channel: Reprodukcija po kanalu
+      Feeds Per Channel: Izvori po kanalu
+      Feeds Per Channel Description: Odaberite za svaki pretplaćeni kanal koje se njegove objave prikazuju u vašim izvorima, a o kojima primate obavijesti.
   Download Settings:
     Download Settings: Preuzimanja
     Enable Downloads: Omogući preuzimanja

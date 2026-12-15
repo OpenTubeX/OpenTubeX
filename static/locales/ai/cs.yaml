@@ -570,8 +570,8 @@ Settings:
     Appearance Description: Motiv, rozložení, navigace a seznamy videí
     Content appearance: Seznamy videí a náhledy
     Layout: Rozvržení
-    Playback Description: "Kvalita, vyrovnávací paměť, ovládání přehrávače, titulky a nastavení pro jednotlivé kanály"
-    Subscriptions Description: Obnovování kanálů, další platformy a kanály RSS
+    Playback Description: "Kvalita, vyrovnávací paměť, ovládání, gesta, režimy zobrazení a titulky"
+    Subscriptions Description: Obnovování zdrojů, další platformy, kanály RSS a nastavení pro jednotlivé kanály
     Downloads Description: Složka pro stahování, šablony, automatické stahování a miniatury
     Focus: Soustředění
     Focus Description: Skrytý obsah, limity sledování, připomenutí a rodičovská kontrola
@@ -588,6 +588,9 @@ Settings:
     Providers: Poskytovatelé
     System: Systém
     Behavior: Chování
+    Controls: Ovládání
+    Viewing: Zobrazení
+    Feeds: Zdroje
   Highlight Changed Settings: Zvýraznit nastavení změněná oproti výchozím hodnotám
   Reset Setting to Default: Obnovit výchozí hodnotu tohoto nastavení
   Performance Impact:
@@ -1262,6 +1265,10 @@ Settings:
     Video Quality: Kvalita videa
     Subtitles Enabled: Titulky zapnuté
     Volume: Hlasitost
+    Sections:
+      Playback Per Channel: Přehrávání podle kanálů
+      Feeds Per Channel: Zdroje podle kanálů
+      Feeds Per Channel Description: U každého odebíraného kanálu zvolte, která jeho nahraná videa se zobrazí ve vašich zdrojích a na která budete upozorněni.
   Download Settings:
     Download Settings: Stahování
     Enable Downloads: Povolit stahování

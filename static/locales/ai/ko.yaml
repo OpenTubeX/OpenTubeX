@@ -663,8 +663,8 @@ Settings:
     Appearance Description: 테마, 레이아웃, 탐색 및 동영상 목록
     Content appearance: 동영상 목록 및 썸네일
     Layout: 레이아웃
-    Playback Description: "화질, 버퍼링, 플레이어 컨트롤, 자막 및 채널별 설정"
-    Subscriptions Description: 피드 새로 고침, 다른 플랫폼 및 RSS 피드
+    Playback Description: "화질, 버퍼링, 컨트롤, 제스처, 보기 모드 및 자막"
+    Subscriptions Description: 피드 새로 고침, 다른 플랫폼, RSS 피드 및 채널별 설정
     Downloads Description: 다운로드 폴더, 템플릿, 자동 다운로드 및 썸네일
     Focus: 집중
     Focus Description: 숨긴 콘텐츠, 시청 제한, 알림 및 자녀 보호
@@ -681,6 +681,9 @@ Settings:
     Providers: 제공자
     System: 시스템
     Behavior: 동작
+    Controls: 컨트롤
+    Viewing: 보기
+    Feeds: 피드
   Highlight Changed Settings: 기본값에서 변경된 설정 강조
   Reset Setting to Default: 이 설정을 기본값으로 초기화
   Performance Impact:
@@ -1441,6 +1444,10 @@ Settings:
     Video Quality: 동영상 화질
     Subtitles Enabled: 자막 활성화됨
     Volume: 음량
+    Sections:
+      Playback Per Channel: 채널별 재생
+      Feeds Per Channel: 채널별 피드
+      Feeds Per Channel Description: 구독한 채널마다 어떤 업로드를 피드에 표시하고 어떤 업로드를 알릴지 선택하세요.
   External Player Settings:
     Ignore Default Arguments: 기본 인수 무시
   Download Settings:
