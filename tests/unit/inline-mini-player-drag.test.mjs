@@ -335,14 +335,12 @@ test('Watch return resets browsing scroll before revealing the Watch route', asy
     previewRestoring: { value: true },
     previewScroll: { left: 0, top: 420 },
     disposed: false,
-    navigation: {
-      push: async () => {
-        scrollAtNavigation = window.scrollY
-        browsingEntry.scroll = { left: 0, top: window.scrollY }
-        tab.history.push({ scroll: { left: 0, top: 0 } })
-        tab.historyIndex = 1
-        isWatchRoute.value = true
-      }
+    returnToVideo: async () => {
+      scrollAtNavigation = window.scrollY
+      browsingEntry.scroll = { left: 0, top: window.scrollY }
+      tab.history.push({ scroll: { left: 0, top: 0 } })
+      tab.historyIndex = 1
+      isWatchRoute.value = true
     },
     props: { tabId: 'watch' },
     watchRoute: { value: { fullPath: '/watch/demo' } },

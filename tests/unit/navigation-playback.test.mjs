@@ -4,6 +4,7 @@ import vm from 'node:vm'
 import test from 'node:test'
 import { computed, effectScope, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 import { getPreviousBrowsingRoute, isPlayerRoutePath } from '../../src/renderer/tabs/playerDockDestination.js'
+import { withTabTitle } from '../../src/renderer/helpers/tabTitles.js'
 
 const source = (await readFile(new URL('../../src/renderer/components/TabContent/TabWatchContent.vue', import.meta.url), 'utf8'))
   .split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
@@ -110,7 +111,8 @@ function mountWatch(t, { tab = null, path = '/watch/video', paused = false, hasL
       }
     },
     resolveRouteComponent,
-    getTabNavigationService: () => ({ createRouterFacade: () => ({ beforeEach: guard => { navigationGuards.add(guard); return () => navigationGuards.delete(guard) } }), setTitle: (...args) => titles.push(args), resolve: path => ({ path, fullPath: path, params: { id: path.split(/[/?]/)[2] } }), updateRetainedWatchEntry: () => {}, back: () => navigate(props.route.path === '/subscriptions' ? '/watch/video' : previous), forward: () => navigate('/watch/video'), push: (_id, path) => navigate(path) }),
+    withTabTitle,
+    getTabNavigationService: () => ({ createRouterFacade: () => ({ beforeEach: guard => { navigationGuards.add(guard); return () => navigationGuards.delete(guard) } }), setTitle: (...args) => titles.push(args), resolve: location => { const path = typeof location === 'string' ? location : location.fullPath ?? location.path; return { path, fullPath: path, params: { id: path.split(/[/?]/)[2] } } }, updateRetainedWatchEntry: () => {}, back: () => navigate(props.route.path === '/subscriptions' ? '/watch/video' : previous), forward: () => navigate('/watch/video'), push: (_id, location) => navigate(typeof location === 'string' ? location : location.path) }),
     tabLifecycleService: { register: (_id, hooks) => { lifecycle = hooks; return () => {} } },
     tabLifecycleKey: 'lifecycle',
     tabPresentedKey: 'presented',
