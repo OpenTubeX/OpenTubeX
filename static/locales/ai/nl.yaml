@@ -570,13 +570,13 @@ Settings:
     Profile Selector Touch Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
     Profile Selector Remote Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
   Categories:
-    General Description: Taal, opstarten, tabbladen en vertaling
+    General Description: Opstarten, tabbladen, meldingen en taal
     Appearance: Uiterlijk
     Appearance Description: Thema, indeling, navigatie en videolijsten
     Content appearance: Videolijsten en miniaturen
     Layout: Indeling
     Playback Description: "Kwaliteit, buffering, spelerbediening, ondertiteling en instellingen per kanaal"
-    Subscriptions Description: Feeds vernieuwen, meldingen over nieuwe video's en RSS-feeds
+    Subscriptions Description: Feeds vernieuwen, andere platforms en RSS-feeds
     Downloads Description: Downloadmap, sjablonen, automatische downloads en miniaturen
     Focus: Focus
     Focus Description: Verborgen inhoud, kijklimieten, herinneringen en ouderlijk toezicht
@@ -592,6 +592,7 @@ Settings:
     Alternative providers: Providers voor video en metadata
     Providers: Aanbieders
     System: Systeem
+    Behavior: Gedrag
   Highlight Changed Settings: Instellingen markeren die afwijken van de standaardwaarden
   Reset Setting to Default: Deze instelling terugzetten op de standaardwaarde
   Performance Impact:
@@ -796,10 +797,13 @@ Settings:
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s
     Sections:
-      Startup and Tabs: Opstarten en tabbladen
       Language and Region: Taal en regio
       System: Systeem
       Browsing: Bladeren
+      Startup: Opstarten
+      System Notifications: Systeemmeldingen
+      In-App Notifications: Meldingen in de app
+      Notify About: Waarover je meldingen krijgt
     Content Language:
       Content Language: Taal van inhoud
       App Language: App-taal

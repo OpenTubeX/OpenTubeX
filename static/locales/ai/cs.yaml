@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Profil můžete přepnout také podržením prstu na ikoně profilu
     Profile Selector Remote Hint: Profil můžete přepnout také stisknutím a podržením ikony profilu
   Categories:
-    General Description: Jazyk, spuštění, karty a překlad
+    General Description: Spuštění, karty, oznámení a jazyk
     Appearance: Vzhled
     Appearance Description: Motiv, rozložení, navigace a seznamy videí
     Content appearance: Seznamy videí a náhledy
     Layout: Rozvržení
     Playback Description: "Kvalita, vyrovnávací paměť, ovládání přehrávače, titulky a nastavení pro jednotlivé kanály"
-    Subscriptions Description: Obnovování kanálů, oznámení o nových videích a kanály RSS
+    Subscriptions Description: Obnovování kanálů, další platformy a kanály RSS
     Downloads Description: Složka pro stahování, šablony, automatické stahování a miniatury
     Focus: Soustředění
     Focus Description: Skrytý obsah, limity sledování, připomenutí a rodičovská kontrola
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Poskytovatelé videí a metadat
     Providers: Poskytovatelé
     System: Systém
+    Behavior: Chování
   Highlight Changed Settings: Zvýraznit nastavení změněná oproti výchozím hodnotám
   Reset Setting to Default: Obnovit výchozí hodnotu tohoto nastavení
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ignorovat systémové nastavení haptiky
     Share Menu Playlist: Playlist pro sdílená videa
     Sections:
-      Startup and Tabs: Spuštění a karty
       Language and Region: Jazyk a oblast
       System: Systém
       Browsing: Procházení
+      Startup: Spuštění
+      System Notifications: Systémová oznámení
+      In-App Notifications: Oznámení v aplikaci
+      Notify About: O čem upozorňovat
     Content Language:
       Content Language: Jazyk obsahu
       App Language: Jazyk aplikace

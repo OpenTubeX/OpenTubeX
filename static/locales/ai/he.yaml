@@ -570,13 +570,13 @@ Settings:
     Profile Selector Touch Hint: אפשר גם ללחוץ לחיצה ארוכה על סמל הפרופיל כדי לעבור בין פרופילים
     Profile Selector Remote Hint: אפשר גם ללחוץ לחיצה ארוכה על סמל הפרופיל כדי לעבור בין פרופילים
   Categories:
-    General Description: שפה, הפעלה, לשוניות ותרגום
+    General Description: הפעלה, לשוניות, התראות ושפה
     Appearance: מראה
     Appearance Description: ערכת נושא, פריסה, ניווט ורשימות סרטונים
     Content appearance: רשימות סרטונים ותמונות ממוזערות
     Layout: פריסה
     Playback Description: "איכות, חציצה, פקדי הנגן, כתוביות והגדרות לכל ערוץ"
-    Subscriptions Description: רענון העדכונים, התראות על סרטונים חדשים והזנות RSS
+    Subscriptions Description: רענון העדכונים, פלטפורמות אחרות והזנות RSS
     Downloads Description: תיקיית הורדות, תבניות, הורדות אוטומטיות ותמונות ממוזערות
     Focus: מיקוד
     Focus Description: תוכן מוסתר, מגבלות צפייה, תזכורות ובקרת הורים
@@ -592,6 +592,7 @@ Settings:
     Alternative providers: ספקי סרטונים ומטא־נתונים
     Providers: ספקים
     System: מערכת
+    Behavior: התנהגות
   Highlight Changed Settings: הדגשת הגדרות ששונו מברירת המחדל
   Reset Setting to Default: איפוס ההגדרה לברירת המחדל
   Performance Impact:
@@ -796,10 +797,13 @@ Settings:
     Ignore System Haptics Setting: התעלמות מהגדרת המשוב הרטט של המערכת
     Share Menu Playlist: רשימת נגינה לסרטונים ששותפו
     Sections:
-      Startup and Tabs: הפעלה וכרטיסיות
       Language and Region: שפה ואזור
       System: מערכת
       Browsing: גלישה
+      Startup: הפעלה
+      System Notifications: התראות מערכת
+      In-App Notifications: התראות בתוך האפליקציה
+      Notify About: על מה להתריע
     Content Language:
       Content Language: שפת התוכן
       App Language: שפת האפליקציה

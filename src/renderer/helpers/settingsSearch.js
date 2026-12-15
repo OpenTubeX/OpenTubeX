@@ -193,8 +193,8 @@ function getSettingsSearchSourceValues(source, options) {
     SETTINGS_SEARCH_SELECT_GROUP_LABELS[source.type],
     [],
     (path, value) => {
-      const included = (source.include === undefined || source.include.has(path[0])) &&
-        (source.exclude === undefined || !source.exclude.has(path[0])) &&
+      const included = (source.include === undefined || hasSourcePath(source.include, path)) &&
+        (source.exclude === undefined || !hasSourcePath(source.exclude, path)) &&
         isSearchableSettingsMessage(source.type, path, value, options) &&
         isDependentSettingShown(`${source.key}.${path.join('.')}`, options.store.getters)
       if (included) values.push({ label: value, path })
@@ -202,6 +202,16 @@ function getSettingsSearchSourceValues(source, options) {
     }
   )
   return values
+}
+
+/**
+ * Whether a source's include or exclude set lists a message or a group that
+ * contains it. Entries name a top-level key, or a nested one by its dotted path.
+ * @param {Set<string>} paths
+ * @param {string[]} path
+ */
+function hasSourcePath(paths, path) {
+  return path.some((_key, index) => paths.has(path.slice(0, index + 1).join('.')))
 }
 
 /**

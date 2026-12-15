@@ -570,13 +570,13 @@ Settings:
     Profile Selector Touch Hint: يمكنك أيضًا النقر مع الاستمرار على رمز الملف الشخصي لتبديل الملفات الشخصية
     Profile Selector Remote Hint: يمكنك أيضًا الضغط مع الاستمرار على رمز الملف الشخصي لتبديل الملفات الشخصية
   Categories:
-    General Description: اللغة وبدء التشغيل وعلامات التبويب والترجمة
+    General Description: بدء التشغيل وعلامات التبويب والإشعارات واللغة
     Appearance: مظهر
     Appearance Description: السمة والتخطيط والتنقل وقوائم الفيديو
     Content appearance: قوائم الفيديو والصور المصغرة
     Layout: تَخطِيط
     Playback Description: "الجودة والتخزين المؤقت وعناصر التحكم في المشغل والتسميات التوضيحية وإعدادات كل قناة"
-    Subscriptions Description: تحديث الخلاصات وإشعارات المقاطع الجديدة وخلاصات RSS
+    Subscriptions Description: تحديث الخلاصات والمنصات الأخرى وخلاصات RSS
     Downloads Description: مجلد التنزيل والقوالب والتنزيلات التلقائية والصور المصغرة
     Focus: التركيز
     Focus Description: المحتوى المخفي وحدود المشاهدة والتذكيرات والرقابة الأبوية
@@ -592,6 +592,7 @@ Settings:
     Alternative providers: موفري الفيديو والبيانات الوصفية
     Providers: المزوّدون
     System: النظام
+    Behavior: السلوك
   Highlight Changed Settings: تم تغيير إعدادات التمييز عن الإعدادات الافتراضية
   Reset Setting to Default: قم بإعادة ضبط هذا الإعداد إلى وضعه الافتراضي
   Performance Impact:
@@ -796,10 +797,13 @@ Settings:
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
     Sections:
-      Startup and Tabs: بدء التشغيل وعلامات التبويب
       Language and Region: اللغة والمنطقة
       System: النظام
       Browsing: التصفح
+      Startup: بدء التشغيل
+      System Notifications: إشعارات النظام
+      In-App Notifications: الإشعارات داخل التطبيق
+      Notify About: ما يتم الإشعار به
     Content Language:
       Content Language: لغة المحتوى
       App Language: لغة التطبيق

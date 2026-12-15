@@ -589,13 +589,13 @@ Settings:
     Profile Selector Touch Hint: Пераключыць профіль можна таксама доўгім націскам на значок профілю
     Profile Selector Remote Hint: Пераключыць профіль можна таксама, націснуўшы і ўтрымліваючы значок профілю
   Categories:
-    General Description: Мова, запуск, укладкі і пераклад
+    General Description: Запуск, укладкі, апавяшчэнні і мова
     Appearance: Выгляд
     Appearance Description: Тэма, макет, навігацыя і спісы відэа
     Content appearance: Спісы відэа і мініяцюры
     Layout: Кампаноўка
     Playback Description: "Якасць, буферызацыя, кіраванне прайгравальнікам, субцітры і налады для кожнага канала"
-    Subscriptions Description: Абнаўленне стужак, апавяшчэнні пра новыя відэа і RSS-стужкі
+    Subscriptions Description: Абнаўленне стужак, іншыя платформы і RSS-стужкі
     Downloads Description: Папка спампоўвання, шаблоны, аўтаматычныя спампоўванні і мініяцюры
     Focus: Фокус
     Focus Description: Схаваны змест, абмежаванні прагляду, напаміны і бацькоўскі кантроль
@@ -611,6 +611,7 @@ Settings:
     Alternative providers: Пастаўшчыкі відэа і метаданых
     Providers: Пастаўшчыкі
     System: Сістэма
+    Behavior: Паводзіны
   Highlight Changed Settings: Вылучаць налады, змененыя адносна прадвызначаных
   Reset Setting to Default: Вярнуць прадвызначанае значэнне гэтай налады
   Performance Impact:
@@ -815,10 +816,13 @@ Settings:
     Ignore System Haptics Setting: Ігнараваць сістэмную наладу тактыльнага водгуку
     Share Menu Playlist: Плэй-ліст для абагуленых відэа
     Sections:
-      Startup and Tabs: Запуск і ўкладкі
       Language and Region: Мова і рэгіён
       System: Сістэма
       Browsing: Навігацыя
+      Startup: Запуск
+      System Notifications: Сістэмныя апавяшчэнні
+      In-App Notifications: Апавяшчэнні ў праграме
+      Notify About: Пра што апавяшчаць
     Content Language:
       Content Language: Мова змесціва
       App Language: Мова праграмы

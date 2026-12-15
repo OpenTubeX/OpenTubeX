@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
     Profile Selector Remote Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
   Categories:
-    General Description: Ngôn ngữ, khởi động, thẻ và bản dịch
+    General Description: Khởi động, thẻ, thông báo và ngôn ngữ
     Appearance: Giao diện
     Appearance Description: Chủ đề, bố cục, điều hướng và danh sách video
     Content appearance: Danh sách video và hình thu nhỏ
     Layout: Bố cục
     Playback Description: "Chất lượng, bộ đệm, điều khiển trình phát, phụ đề và cài đặt theo từng kênh"
-    Subscriptions Description: Làm mới bảng tin, thông báo video mới và nguồn cấp RSS
+    Subscriptions Description: Làm mới bảng tin, nền tảng khác và nguồn cấp RSS
     Downloads Description: Thư mục tải xuống, mẫu, tải xuống tự động và hình thu nhỏ
     Focus: Tập trung
     Focus Description: Nội dung bị ẩn, giới hạn xem, lời nhắc và kiểm soát của phụ huynh
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Nhà cung cấp video và siêu dữ liệu
     Providers: Nhà cung cấp
     System: Hệ thống
+    Behavior: Hành vi
   Highlight Changed Settings: Đánh dấu cài đặt khác mặc định
   Reset Setting to Default: Đặt lại cài đặt này về mặc định
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
     Sections:
-      Startup and Tabs: Khởi động và thẻ
       Language and Region: Ngôn ngữ và khu vực
       System: Hệ thống
       Browsing: Duyệt
+      Startup: Khởi động
+      System Notifications: Thông báo hệ thống
+      In-App Notifications: Thông báo trong ứng dụng
+      Notify About: Nội dung cần thông báo
     Content Language:
       Content Language: Ngôn ngữ nội dung
       App Language: Ngôn ngữ ứng dụng

@@ -621,13 +621,13 @@ Settings:
     Profile Selector Touch Hint: Vi ankaŭ povas longe tuŝi la profilan piktogramon por ŝanĝi profilon
     Profile Selector Remote Hint: Vi ankaŭ povas premi kaj teni la profilan piktogramon por ŝanĝi profilon
   Categories:
-    General Description: Lingvo, startigo, langetoj kaj tradukado
+    General Description: Startigo, langetoj, sciigoj kaj lingvo
     Appearance: Aspekto
     Appearance Description: Etoso, aranĝo, navigado kaj videaĵlistoj
     Content appearance: Videaĵlistoj kaj bildetoj
     Layout: Aranĝo
     Playback Description: "Kvalito, bufrado, ludilaj regiloj, apudskribo kaj agordoj por ĉiu kanalo"
-    Subscriptions Description: Aktualigo de fluoj, sciigoj pri novaj videaĵoj kaj RSS-fluoj
+    Subscriptions Description: Aktualigo de fluoj, aliaj platformoj kaj RSS-fluoj
     Downloads Description: Elŝuta dosierujo, ŝablonoj, aŭtomataj elŝutoj kaj bildetoj
     Focus: Fokuso
     Focus Description: Kaŝita enhavo, spektolimoj, memorigiloj kaj gepatra kontrolo
@@ -643,6 +643,7 @@ Settings:
     Alternative providers: Provizantoj de videaĵoj kaj metadatumoj
     Providers: Provizantoj
     System: Sistemo
+    Behavior: Konduto
   Highlight Changed Settings: Emfazi agordojn ŝanĝitajn de la defaŭltoj
   Reset Setting to Default: Restarigi ĉi tiun agordon al ĝia defaŭlto
   Performance Impact:
@@ -847,10 +848,13 @@ Settings:
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
     Sections:
-      Startup and Tabs: Startigo kaj langetoj
       Language and Region: Lingvo kaj regiono
       System: Sistemo
       Browsing: Foliumado
+      Startup: Startigo
+      System Notifications: Sistemaj sciigoj
+      In-App Notifications: Sciigoj en la aplikaĵo
+      Notify About: Pri kio sciigi
     Content Language:
       Content Language: Lingvo de enhavo
       App Language: Lingvo de la aplikaĵo

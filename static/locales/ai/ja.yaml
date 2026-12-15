@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
     Profile Selector Remote Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
   Categories:
-    General Description: 言語、起動、タブ、翻訳
+    General Description: 起動、タブ、通知、言語
     Appearance: 外観
     Appearance Description: テーマ、レイアウト、ナビゲーション、動画リスト
     Content appearance: 動画一覧とサムネイル
     Layout: レイアウト
     Playback Description: "画質、バッファリング、プレーヤーの操作、字幕、チャンネルごとの設定"
-    Subscriptions Description: フィードの更新、新着動画の通知、RSS フィード
+    Subscriptions Description: フィードの更新、ほかのプラットフォーム、RSS フィード
     Downloads Description: ダウンロード先フォルダー、テンプレート、自動ダウンロード、サムネイル
     Focus: 集中
     Focus Description: 非表示のコンテンツ、視聴制限、リマインダー、保護者による制限
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: 動画とメタデータのプロバイダー
     Providers: プロバイダー
     System: システム
+    Behavior: 動作
   Highlight Changed Settings: 既定値から変更した設定を強調表示
   Reset Setting to Default: この設定を既定値に戻す
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト
     Sections:
-      Startup and Tabs: 起動とタブ
       Language and Region: 言語と地域
       System: システム
       Browsing: 閲覧
+      Startup: 起動
+      System Notifications: システム通知
+      In-App Notifications: アプリ内通知
+      Notify About: 通知する内容
     Content Language:
       Content Language: コンテンツの言語
       App Language: アプリの言語

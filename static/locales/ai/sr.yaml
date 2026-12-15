@@ -575,13 +575,13 @@ Settings:
     Profile Selector Touch Hint: Профил можете променити и дугим притиском на икону профила
     Profile Selector Remote Hint: Профил можете променити и дугим притиском на икону профила
   Categories:
-    General Description: Језик, покретање, картице и превод
+    General Description: Покретање, картице, обавештења и језик
     Appearance: Изглед
     Appearance Description: Тема, распоред, навигација и листе видео-снимака
     Content appearance: Листе видео-снимака и сличице
     Layout: Распоред
     Playback Description: "Квалитет, баферовање, контроле плејера, титлови и подешавања по каналу"
-    Subscriptions Description: Освежавање извора, обавештења о новим видео-снимцима и RSS извори
+    Subscriptions Description: Освежавање извора, друге платформе и RSS извори
     Downloads Description: Фасцикла за преузимања, шаблони, аутоматска преузимања и сличице
     Focus: Фокус
     Focus Description: Скривени садржај, ограничења гледања, подсетници и родитељска контрола
@@ -597,6 +597,7 @@ Settings:
     Alternative providers: Добављачи видео-снимака и метаподатака
     Providers: Добављачи
     System: Систем
+    Behavior: Понашање
   Highlight Changed Settings: Истакни подешавања која се разликују од подразумеваних
   Reset Setting to Default: Врати ово подешавање на подразумевано
   Performance Impact:
@@ -801,10 +802,13 @@ Settings:
     Ignore System Haptics Setting: Занемари системско подешавање хаптике
     Share Menu Playlist: Плејлиста за дељене видео снимке
     Sections:
-      Startup and Tabs: Покретање и картице
       Language and Region: Језик и регион
       System: Систем
       Browsing: Прегледање
+      Startup: Покретање
+      System Notifications: Системска обавештења
+      In-App Notifications: Обавештења у апликацији
+      Notify About: О чему обавештавати
     Content Language:
       Content Language: Језик садржаја
       App Language: Језик апликације

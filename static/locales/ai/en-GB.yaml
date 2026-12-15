@@ -564,12 +564,12 @@ Settings:
     Profile Selector Touch Hint: You can also tap and hold the profile icon to switch profiles
     Profile Selector Remote Hint: You can also press and hold the profile icon to switch profiles
   Categories:
-    General Description: Language, startup, tabs, and translation
+    General Description: Startup, tabs, notifications, and language
     Appearance: Appearance
     Appearance Description: Theme, layout, navigation, and video lists
     Content appearance: Video lists and thumbnails
     Layout: Layout
-    Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
+    Subscriptions Description: Feed refresh, other platforms, and RSS feeds
     Downloads Description: Download folder, templates, automatic downloads and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
@@ -584,6 +584,7 @@ Settings:
     Alternative providers: Video and metadata providers
     Providers: Providers
     System: System
+    Behavior: Behaviour
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Moderate: Moderate impact
@@ -770,10 +771,13 @@ Settings:
     Ignore System Haptics Setting: Ignore system haptics setting
     Share Menu Playlist: Playlist for shared videos
     Sections:
-      Startup and Tabs: Startup and tabs
       Language and Region: Language and region
       System: System
       Browsing: Browsing
+      Startup: Startup
+      System Notifications: System notifications
+      In-App Notifications: In-app notifications
+      Notify About: What to notify about
     Platforms You Use: Platforms you use
   Context Menu Search Settings:
     Description: Choose which search engines appear when you right-click selected text. Searches open in your default browser.

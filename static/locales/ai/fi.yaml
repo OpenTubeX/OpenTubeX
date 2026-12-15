@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Voit vaihtaa profiilia myös painamalla profiilikuvaketta pitkään
     Profile Selector Remote Hint: Voit vaihtaa profiilia myös pitämällä profiilikuvaketta painettuna
   Categories:
-    General Description: Kieli, käynnistys, välilehdet ja kääntäminen
+    General Description: Käynnistys, välilehdet, ilmoitukset ja kieli
     Appearance: Ulkoasu
     Appearance Description: Teema, asettelu, navigointi ja videoluettelot
     Content appearance: Videoluettelot ja pikkukuvat
     Layout: Asettelu
     Playback Description: "Laatu, puskurointi, soittimen säätimet, tekstitykset ja kanavakohtaiset asetukset"
-    Subscriptions Description: Syötteiden päivitys, ilmoitukset uusista videoista ja RSS-syötteet
+    Subscriptions Description: Syötteiden päivitys, muut alustat ja RSS-syötteet
     Downloads Description: Latauskansio, mallit, automaattiset lataukset ja pikkukuvat
     Focus: Keskittyminen
     Focus Description: Piilotettu sisältö, katselurajat, muistutukset ja perheasetukset
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Video- ja metatietojen palveluntarjoajat
     Providers: Palveluntarjoajat
     System: Järjestelmä
+    Behavior: Toiminta
   Highlight Changed Settings: Korosta oletuksista poikkeavat asetukset
   Reset Setting to Default: Palauta tämä asetus oletusarvoon
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille
     Sections:
-      Startup and Tabs: Käynnistys ja välilehdet
       Language and Region: Kieli ja alue
       System: Järjestelmä
       Browsing: Selaaminen
+      Startup: Käynnistys
+      System Notifications: Järjestelmäilmoitukset
+      In-App Notifications: Sovelluksen sisäiset ilmoitukset
+      Notify About: Mistä ilmoitetaan
     Content Language:
       Content Language: Sisällön kieli
       App Language: Sovelluksen kieli

@@ -28,6 +28,7 @@
  * @property {boolean} supportsYouTubeAccount
  * @property {boolean} showTwitchAccount whether Twitch accounts are supported and Twitch is used
  * @property {boolean} supportsExternalSoftware whether the build runs external players or tools
+ * @property {boolean} supportsTabs whether the build has app tabs, unlike the web build, which uses the browser's
  */
 
 /**
@@ -39,6 +40,7 @@ export function getSettingsCategories({
   supportsYouTubeAccount,
   showTwitchAccount,
   supportsExternalSoftware,
+  supportsTabs,
 }) {
   return [
     {
@@ -50,9 +52,12 @@ export function getSettingsCategories({
       group: 1,
       aliases: ['preferences', 'options'],
       tabs: [
-        { id: 'browsing', labelKey: 'Settings.General Settings.Sections.Browsing', icon: ['fas', 'list'] },
+        { id: 'behavior', labelKey: 'Settings.Categories.Behavior', icon: ['fas', 'sliders'] },
+        ...(supportsTabs
+          ? [{ id: 'tabs', labelKey: 'Settings.Theme Settings.Sections.Tabs', icon: ['fas', 'horizontal-tabs'] }]
+          : []),
+        { id: 'notifications', labelKey: 'Settings.Theme Settings.Sections.Notifications', icon: ['fas', 'bell'] },
         { id: 'language', labelKey: 'Settings.General Settings.Sections.Language and Region', icon: ['fas', 'language'] },
-        { id: 'system', labelKey: 'Settings.Categories.System', icon: ['fas', 'gear'] },
       ],
     },
     {
@@ -210,12 +215,15 @@ const SECTION_LOCATIONS = {
   'external-player': ['advanced', 'external'],
   'external-software': ['advanced', 'external'],
   proxy: ['advanced', 'providers'],
-  'tab-unloading': ['advanced', 'system'],
+  'tab-unloading': ['general', 'tabs'],
   experimental: ['advanced', 'system'],
   diagnostics: ['advanced', 'system'],
-  'context-menu-search': ['general', 'system'],
+  'context-menu-search': ['general', 'behavior'],
+  'general-behavior': ['general', 'behavior'],
+  'general-tabs': ['general', 'tabs'],
+  'general-notifications': ['general', 'notifications'],
   'general-language': ['general', 'language'],
-  'general-system': ['general', 'system'],
+  'general-system': ['general', 'behavior'],
   storage: ['data', 'storage'],
   sync: ['sync', 'sync'],
   'youtube-account': ['sync', 'youtube-account'],

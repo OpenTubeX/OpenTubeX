@@ -529,5 +529,6 @@ function getPaletteSettingsCategories(supportsDownloads) {
     supportsYouTubeAccount,
     showTwitchAccount: false,
     supportsExternalSoftware: false,
+    supportsTabs: false,
   })
 }

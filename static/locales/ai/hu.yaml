@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: A profilok között a profilikon hosszú megnyomásával is válthat
     Profile Selector Remote Hint: A profilok között a profilikon nyomva tartásával is válthat
   Categories:
-    General Description: Nyelv, indítás, lapok és fordítás
+    General Description: Indítás, lapok, értesítések és nyelv
     Appearance: Megjelenés
     Appearance Description: Téma, elrendezés, navigáció és videólisták
     Content appearance: Videólisták és bélyegképek
     Layout: Elrendezés
     Playback Description: "Minőség, pufferelés, lejátszóvezérlők, feliratok és csatornánkénti beállítások"
-    Subscriptions Description: Hírfolyam-frissítés, értesítések új videókról és RSS-hírcsatornák
+    Subscriptions Description: Hírfolyam-frissítés, más platformok és RSS-hírcsatornák
     Downloads Description: Letöltési mappa, sablonok, automatikus letöltések és bélyegképek
     Focus: Fókusz
     Focus Description: Elrejtett tartalom, nézési korlátok, emlékeztetők és szülői felügyelet
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Videó- és metaadat-szolgáltatók
     Providers: Szolgáltatók
     System: Rendszer
+    Behavior: Viselkedés
   Highlight Changed Settings: Az alapértéktől eltérő beállítások kiemelése
   Reset Setting to Default: A beállítás alapértékének visszaállítása
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
     Sections:
-      Startup and Tabs: Indítás és lapok
       Language and Region: Nyelv és régió
       System: Rendszer
       Browsing: Böngészés
+      Startup: Indítás
+      System Notifications: Rendszerértesítések
+      In-App Notifications: Alkalmazáson belüli értesítések
+      Notify About: Miről kapjon értesítést
     Content Language:
       Content Language: Tartalom nyelve
       App Language: Alkalmazás nyelve

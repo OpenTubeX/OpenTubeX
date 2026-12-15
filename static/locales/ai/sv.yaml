@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Du kan även trycka länge på profilikonen för att byta profil
     Profile Selector Remote Hint: Du kan även trycka och hålla på profilikonen för att byta profil
   Categories:
-    General Description: Språk, uppstart, flikar och översättning
+    General Description: Start, flikar, aviseringar och språk
     Appearance: Utseende
     Appearance Description: Tema, layout, navigering och videolistor
     Content appearance: Videolistor och miniatyrbilder
     Layout: Layout
     Playback Description: "Kvalitet, buffring, spelarkontroller, undertexter och inställningar per kanal"
-    Subscriptions Description: Uppdatering av flöden, aviseringar om nya videor och RSS-flöden
+    Subscriptions Description: Uppdatering av flöden, andra plattformar och RSS-flöden
     Downloads Description: Nedladdningsmapp, mallar, automatiska nedladdningar och miniatyrbilder
     Focus: Fokus
     Focus Description: Dolt innehåll, tittargränser, påminnelser och föräldrakontroll
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Leverantörer av video och metadata
     Providers: Leverantörer
     System: System
+    Behavior: Beteende
   Highlight Changed Settings: Markera inställningar som skiljer sig från standardvärdena
   Reset Setting to Default: Återställ inställningen till standardvärdet
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ignorera systemets inställning för haptik
     Share Menu Playlist: Spellista för delade videor
     Sections:
-      Startup and Tabs: Start och flikar
       Language and Region: Språk och region
       System: System
       Browsing: Navigering
+      Startup: Start
+      System Notifications: Systemaviseringar
+      In-App Notifications: Aviseringar i appen
+      Notify About: Vad du ska aviseras om
     Content Language:
       Content Language: Innehållsspråk
       App Language: Appspråk

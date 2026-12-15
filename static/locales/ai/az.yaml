@@ -577,13 +577,13 @@ Settings:
     Profile Selector Touch Hint: Profilləri dəyişmək üçün profil nişanına basıb saxlaya da bilərsiniz
     Profile Selector Remote Hint: Profilləri dəyişmək üçün profil nişanını basıb saxlaya da bilərsiniz
   Categories:
-    General Description: Dil, başlanğıc, tablar və tərcümə
+    General Description: Başlanğıc, tablar, bildirişlər və dil
     Appearance: Görünüş
     Appearance Description: Tema, tərtibat, naviqasiya və video siyahıları
     Content appearance: Video siyahıları və miniatürlər
     Layout: Düzülüş
     Playback Description: "Keyfiyyət, buferləmə, oynadıcı idarəetmələri, titrlər və kanal üzrə ayarlar"
-    Subscriptions Description: Lent yeniləməsi, yeni video bildirişləri və RSS lentləri
+    Subscriptions Description: Lent yeniləməsi, digər platformalar və RSS lentləri
     Downloads Description: Endirmə qovluğu, şablonlar, avtomatik endirmələr və miniatürlər
     Focus: Fokus
     Focus Description: Gizlədilmiş məzmun, baxış limitləri, xatırlatmalar və valideyn nəzarəti
@@ -599,6 +599,7 @@ Settings:
     Alternative providers: Video və metaməlumat təminatçıları
     Providers: Provayderlər
     System: Sistem
+    Behavior: Davranış
   Highlight Changed Settings: İlkin dəyərlərindən dəyişdirilmiş tənzimləmələri vurğula
   Reset Setting to Default: Bu tənzimləməni ilkin dəyərinə qaytar
   Performance Impact:
@@ -803,10 +804,13 @@ Settings:
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
     Sections:
-      Startup and Tabs: Başlanğıc və vərəqlər
       Language and Region: Dil və bölgə
       System: Sistem
       Browsing: Gəzinti
+      Startup: Başlanğıc
+      System Notifications: Sistem bildirişləri
+      In-App Notifications: Tətbiqdaxili bildirişlər
+      Notify About: Nə barədə bildiriş göndərilsin
     Content Language:
       Content Language: Məzmun dili
       App Language: Tətbiq dili

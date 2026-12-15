@@ -576,13 +576,13 @@ Settings:
     Profile Selector Touch Hint: Du kan også trykke længe på profilikonet for at skifte profil
     Profile Selector Remote Hint: Du kan også trykke og holde på profilikonet for at skifte profil
   Categories:
-    General Description: Sprog, opstart, faner og oversættelse
+    General Description: Opstart, faner, notifikationer og sprog
     Appearance: Udseende
     Appearance Description: Tema, layout, navigation og videolister
     Content appearance: Videolister og miniaturebilleder
     Layout: Layout
     Playback Description: "Kvalitet, buffering, afspillerkontroller, undertekster og indstillinger pr. kanal"
-    Subscriptions Description: Opdatering af feeds, notifikationer om nye videoer og RSS-feeds
+    Subscriptions Description: Opdatering af feeds, andre platforme og RSS-feeds
     Downloads Description: Downloadmappe, skabeloner, automatiske downloads og miniaturebilleder
     Focus: Fokus
     Focus Description: Skjult indhold, visningsgrænser, påmindelser og forældrekontrol
@@ -598,6 +598,7 @@ Settings:
     Alternative providers: Udbydere af video og metadata
     Providers: Udbydere
     System: System
+    Behavior: Adfærd
   Highlight Changed Settings: Fremhæv indstillinger, der afviger fra standarden
   Reset Setting to Default: Nulstil denne indstilling til standardværdien
   Performance Impact:
@@ -802,10 +803,13 @@ Settings:
     Ignore System Haptics Setting: Ignorer systemets indstilling for haptisk feedback
     Share Menu Playlist: Playliste til delte videoer
     Sections:
-      Startup and Tabs: Opstart og faner
       Language and Region: Sprog og område
       System: System
       Browsing: Browsing
+      Startup: Opstart
+      System Notifications: Systemnotifikationer
+      In-App Notifications: Notifikationer i appen
+      Notify About: Hvad der skal give notifikationer
     Content Language:
       Content Language: Indholdssprog
       App Language: Appsprog

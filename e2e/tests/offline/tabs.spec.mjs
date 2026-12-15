@@ -641,8 +641,8 @@ test.describe('tab bar', () => {
     await expect(tab.locator('.tabTitleText')).toHaveCSS('opacity', '1')
   })
 
-  test('restores the loading dot from Appearance settings and remembers the choice', { tag: '@scale' }, async ({ app, page }) => {
-    await goToSettingsSection(page, 'layout')
+  test('restores the loading dot from the tab settings and remembers the choice', { tag: '@scale' }, async ({ app, page }) => {
+    await goToSettingsSection(page, 'general-tabs')
     const indicator = page.getByRole('combobox', { name: 'Tab loading style', exact: true })
     await expect(indicator).toHaveText('Bar')
     await indicator.click()
@@ -651,7 +651,7 @@ test.describe('tab bar', () => {
     await expect(indicator).toHaveText('Dot (classic)')
     const next = await app.relaunch()
     page = next.page
-    await goToSettingsSection(page, 'layout')
+    await goToSettingsSection(page, 'general-tabs')
     const savedIndicator = page.getByRole('combobox', { name: 'Tab loading style', exact: true })
     await expect(savedIndicator).toHaveText('Dot (classic)')
     for (const width of [1600, 732, 520]) {

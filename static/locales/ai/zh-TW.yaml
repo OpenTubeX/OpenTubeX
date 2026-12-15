@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: 您也可以長按個人檔案圖示來切換個人檔案
     Profile Selector Remote Hint: 您也可以長按個人檔案圖示來切換個人檔案
   Categories:
-    General Description: 語言、啟動、分頁與翻譯
+    General Description: 啟動、分頁、通知與語言
     Appearance: 外觀
     Appearance Description: 主題、版面配置、導覽與影片清單
     Content appearance: 影片清單與縮圖
     Layout: 版面配置
     Playback Description: "畫質、緩衝、播放器控制項、字幕與各頻道設定"
-    Subscriptions Description: 動態消息重新整理、新影片通知與 RSS 訂閱源
+    Subscriptions Description: 動態消息重新整理、其他平台與 RSS 訂閱源
     Downloads Description: 下載資料夾、範本、自動下載與縮圖
     Focus: 專注
     Focus Description: 隱藏的內容、觀看限制、提醒與家長控制
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: 影片與中繼資料提供者
     Providers: 提供者
     System: 系統
+    Behavior: 行為
   Highlight Changed Settings: 標示與預設值不同的設定
   Reset Setting to Default: 將此設定重設為預設值
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: 忽略系統觸覺設定
     Share Menu Playlist: 用於分享影片的播放清單
     Sections:
-      Startup and Tabs: 啟動與分頁
       Language and Region: 語言與地區
       System: 系統
       Browsing: 瀏覽
+      Startup: 啟動
+      System Notifications: 系統通知
+      In-App Notifications: 應用程式內通知
+      Notify About: 通知內容
     Content Language:
       Content Language: 內容語言
       App Language: 應用程式語言

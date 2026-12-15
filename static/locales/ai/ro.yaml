@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
     Profile Selector Remote Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
   Categories:
-    General Description: Limbă, pornire, file și traducere
+    General Description: Pornire, file, notificări și limbă
     Appearance: Aspect
     Appearance Description: Temă, aspect, navigare și liste de videoclipuri
     Content appearance: Liste de videoclipuri și miniaturi
     Layout: Aranjament
     Playback Description: "Calitate, memorie tampon, comenzile playerului, subtitrări și setări pentru fiecare canal"
-    Subscriptions Description: Reîmprospătarea fluxurilor, notificări despre videoclipuri noi și fluxuri RSS
+    Subscriptions Description: Reîmprospătarea fluxurilor, alte platforme și fluxuri RSS
     Downloads Description: Dosar de descărcare, șabloane, descărcări automate și miniaturi
     Focus: Concentrare
     Focus Description: Conținut ascuns, limite de vizionare, mementouri și control parental
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Furnizori de videoclipuri și metadate
     Providers: Furnizori
     System: Sistem
+    Behavior: Comportament
   Highlight Changed Settings: Evidențiază setările diferite de valorile implicite
   Reset Setting to Default: Resetează această setare la valoarea implicită
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite
     Sections:
-      Startup and Tabs: Pornire și file
       Language and Region: Limbă și regiune
       System: Sistem
       Browsing: Navigare
+      Startup: Pornire
+      System Notifications: Notificări de sistem
+      In-App Notifications: Notificări în aplicație
+      Notify About: Despre ce să primești notificări
     Content Language:
       Content Language: Limba conținutului
       App Language: Limba aplicației

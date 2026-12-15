@@ -102,7 +102,6 @@ test.describe('synced setting indicators', () => {
     await expect(toggle).toBeChecked()
 
     // Neither settings that never sync nor settings each device keeps for itself offer a sync toggle.
-    await page.locator('.settingsWindow [data-settings-tab="system"]').click()
     for (const localOnly of [
       page.locator('label').filter({ hasText: 'Check for updates' }),
       page.locator('.select').filter({ hasText: 'System tray' })

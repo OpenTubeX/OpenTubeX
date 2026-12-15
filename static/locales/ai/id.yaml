@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Anda juga dapat mengetuk lama ikon profil untuk berganti profil
     Profile Selector Remote Hint: Anda juga dapat menekan lama ikon profil untuk berganti profil
   Categories:
-    General Description: Bahasa, saat mulai, tab, dan terjemahan
+    General Description: Saat mulai, tab, notifikasi, dan bahasa
     Appearance: Tampilan
     Appearance Description: Tema, tata letak, navigasi, dan daftar video
     Content appearance: Daftar video dan gambar mini
     Layout: Tata letak
     Playback Description: "Kualitas, buffering, kontrol pemutar, takarir, dan pengaturan per kanal"
-    Subscriptions Description: Pembaruan umpan, notifikasi video baru, dan umpan RSS
+    Subscriptions Description: Pembaruan umpan, platform lain, dan umpan RSS
     Downloads Description: Folder unduhan, templat, unduhan otomatis, dan thumbnail
     Focus: Fokus
     Focus Description: Konten tersembunyi, batas menonton, pengingat, dan kontrol orang tua
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Penyedia video dan metadata
     Providers: Penyedia
     System: Sistem
+    Behavior: Perilaku
   Highlight Changed Settings: Sorot pengaturan yang berbeda dari nilai bawaan
   Reset Setting to Default: Atur ulang pengaturan ini ke nilai bawaan
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
     Sections:
-      Startup and Tabs: Mulai aplikasi dan tab
       Language and Region: Bahasa dan wilayah
       System: Sistem
       Browsing: Penjelajahan
+      Startup: Saat mulai
+      System Notifications: Notifikasi sistem
+      In-App Notifications: Notifikasi dalam aplikasi
+      Notify About: Hal yang diberi notifikasi
     Content Language:
       Content Language: Bahasa Konten
       App Language: Bahasa Aplikasi

@@ -570,13 +570,13 @@ Settings:
     Profile Selector Touch Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
     Profile Selector Remote Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
   Categories:
-    General Description: Idioma, inicio, lapelas e tradución
+    General Description: Inicio, lapelas, notificacións e idioma
     Appearance: Aparencia
     Appearance Description: Tema, deseño, navegación e listas de vídeos
     Content appearance: Listas de vídeos e miniaturas
     Layout: Disposición
     Playback Description: "Calidade, búfer, controis do reprodutor, subtítulos e axustes por canle"
-    Subscriptions Description: Actualización das fontes, notificacións de vídeos novos e fontes RSS
+    Subscriptions Description: Actualización das fontes, outras plataformas e fontes RSS
     Downloads Description: Cartafol de descargas, modelos, descargas automáticas e miniaturas
     Focus: Concentración
     Focus Description: Contido oculto, límites de visualización, recordatorios e control parental
@@ -592,6 +592,7 @@ Settings:
     Alternative providers: Provedores de vídeo e metadatos
     Providers: Provedores
     System: Sistema
+    Behavior: Comportamento
   Highlight Changed Settings: Resaltar os axustes modificados respecto dos valores predeterminados
   Reset Setting to Default: Restablecer este axuste ao seu valor predeterminado
   Performance Impact:
@@ -796,10 +797,13 @@ Settings:
     Ignore System Haptics Setting: Ignorar a configuración háptica do sistema
     Share Menu Playlist: Lista de reprodución para vídeos compartidos
     Sections:
-      Startup and Tabs: Inicio e lapelas
       Language and Region: Idioma e rexión
       System: Sistema
       Browsing: Navegación
+      Startup: Inicio
+      System Notifications: Notificacións do sistema
+      In-App Notifications: Notificacións na aplicación
+      Notify About: Sobre que notificar
     Content Language:
       Content Language: Idioma do contido
       App Language: Idioma da aplicación

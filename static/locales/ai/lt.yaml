@@ -679,13 +679,13 @@ Settings:
     Profile Selector Touch Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
     Profile Selector Remote Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
   Categories:
-    General Description: Kalba, paleidimas, kortelės ir vertimas
+    General Description: Paleidimas, kortelės, pranešimai ir kalba
     Appearance: Išvaizda
     Appearance Description: Tema, išdėstymas, naršymas ir vaizdo įrašų sąrašai
     Content appearance: Vaizdo įrašų sąrašai ir miniatiūros
     Layout: Išdėstymas
     Playback Description: "Kokybė, buferizavimas, grotuvo valdikliai, subtitrai ir kiekvieno kanalo nustatymai"
-    Subscriptions Description: Kanalų atnaujinimas, pranešimai apie naujus vaizdo įrašus ir RSS kanalai
+    Subscriptions Description: Kanalų atnaujinimas, kitos platformos ir RSS kanalai
     Downloads Description: Atsisiuntimų aplankas, šablonai, automatiniai atsisiuntimai ir miniatiūros
     Focus: Susikaupimas
     Focus Description: Paslėptas turinys, žiūrėjimo apribojimai, priminimai ir tėvų kontrolė
@@ -701,6 +701,7 @@ Settings:
     Alternative providers: Vaizdo įrašų ir metaduomenų teikėjai
     Providers: Teikėjai
     System: Sistema
+    Behavior: Elgsena
   Highlight Changed Settings: Paryškinti nuo numatytųjų pakeistus nustatymus
   Reset Setting to Default: Atkurti numatytąją šio nustatymo reikšmę
   Performance Impact:
@@ -912,10 +913,13 @@ Settings:
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
     Sections:
-      Startup and Tabs: Paleidimas ir kortelės
       Language and Region: Kalba ir regionas
       System: Sistema
       Browsing: Naršymas
+      Startup: Paleidimas
+      System Notifications: Sistemos pranešimai
+      In-App Notifications: Pranešimai programoje
+      Notify About: Apie ką pranešti
     Content Language:
       Content Language: Turinio kalba
       App Language: Programos kalba

@@ -566,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Gallwch hefyd dapio a dal eicon y proffil i newid proffil
     Profile Selector Remote Hint: Gallwch hefyd bwyso a dal eicon y proffil i newid proffil
   Categories:
-    General Description: Iaith, cychwyn, tabiau a chyfieithu
+    General Description: Cychwyn, tabiau, hysbysiadau ac iaith
     Appearance: Golwg
     Appearance Description: Thema, cynllun, llywio a rhestrau fideos
     Content appearance: Rhestrau fideos a mân-luniau
     Layout: Cynllun
     Playback Description: "Ansawdd, byffro, rheolyddion y chwaraewr, capsiynau a gosodiadau fesul sianel"
-    Subscriptions Description: Adnewyddu ffrydiau, hysbysiadau fideos newydd a ffrydiau RSS
+    Subscriptions Description: Adnewyddu ffrydiau, platfformau eraill a ffrydiau RSS
     Downloads Description: Ffolder llwytho i lawr, templedi, llwytho i lawr awtomatig a mân-luniau
     Focus: Ffocws
     Focus Description: Cynnwys cudd, terfynau gwylio, nodiadau atgoffa a rheolaeth rhieni
@@ -588,6 +588,7 @@ Settings:
     Alternative providers: Darparwyr fideo a metadata
     Providers: Darparwyr
     System: System
+    Behavior: Ymddygiad
   Highlight Changed Settings: Amlygu gosodiadau sydd wedi newid o'r rhagosodiadau
   Reset Setting to Default: Ailosod y gosodiad hwn i'w ragosodiad
   Performance Impact:
@@ -792,10 +793,13 @@ Settings:
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
     Sections:
-      Startup and Tabs: Cychwyn a thabiau
       Language and Region: Iaith a rhanbarth
       System: System
       Browsing: Pori
+      Startup: Cychwyn
+      System Notifications: Hysbysiadau system
+      In-App Notifications: Hysbysiadau yn yr ap
+      Notify About: Am beth i hysbysu
     Content Language:
       Content Language: Iaith y cynnwys
       App Language: Iaith yr ap

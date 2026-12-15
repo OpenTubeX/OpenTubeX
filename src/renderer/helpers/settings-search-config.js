@@ -1,44 +1,32 @@
-const GENERAL_EVERYDAY_KEYS = new Set([
-  'Sections',
-  'Avoid translation',
+// General Settings strings, by the tab of General that shows them
+const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Auto Load Comments',
   'Auto Load Next Page',
-  'General Settings',
   'Check for Updates',
-  'Close Window With Last Tab',
-  'Comment Translation',
   'Confirm Before',
-  'Content Language',
   'Confirmation Options',
   'Default Landing Page',
-  'Enable Tabs',
   'Extra Thumbnail Action Button',
-  'Locale Preference',
-  'System Tray',
-  'Taskbar Media Buttons',
-  'New Tab Position',
-  'Notifications',
-  'Open Deep Links In New Window',
-  'Open Profile List First',
-  'Platforms You Use',
-  'Region for Trending',
-  'Reply Notifications',
-  'Startup Behavior',
-  'Swipe to refresh',
-  'Switch to New Tabs',
   'Haptic Feedback',
   'Ignore System Haptics Setting',
+  'Open Profile List First',
+  'Platforms You Use',
   'Share Menu Playlist',
-  'Thumbnail Swipe Gestures',
-  'System Default',
-  'Tab Close Focus',
-  'Use AI Translation Completions',
-  'Watched Comments'
+  'Startup Behavior',
+  'Swipe to refresh',
+  'System Tray',
+  'Taskbar Media Buttons',
+  'Thumbnail Swipe Gestures'
 ])
-
-// General Settings strings on the Language and region and System tabs of
-// General; the other everyday ones are on its Browsing tab, or, like the
-// section headings, found on whichever tab shows them.
+const GENERAL_TABS_TAB_KEYS = new Set([
+  'Close Window With Last Tab',
+  'Enable Tabs',
+  'New Tab Position',
+  'Open Deep Links In New Window',
+  'Switch to New Tabs',
+  'Tab Close Focus'
+])
+const GENERAL_NOTIFICATIONS_TAB_KEYS = new Set(['Notifications', 'Reply Notifications', 'Watched Comments'])
 const GENERAL_LANGUAGE_TAB_KEYS = new Set([
   'Avoid translation',
   'Comment Translation',
@@ -49,16 +37,12 @@ const GENERAL_LANGUAGE_TAB_KEYS = new Set([
   'Region for Trending',
   'Use AI Translation Completions'
 ])
-const GENERAL_SYSTEM_TAB_KEYS = new Set([
-  'Check for Updates',
-  'Haptic Feedback',
-  'Ignore System Haptics Setting',
-  'Notifications',
-  'Swipe to refresh',
-  'System Tray',
-  'Taskbar Media Buttons'
-])
-const GENERAL_UNPLACED_KEYS = new Set(['Sections', 'General Settings', 'System Default'])
+// The headings of the sections on each tab of General
+const GENERAL_SECTION_TABS = {
+  behavior: new Set(['Startup', 'Browsing', 'System']),
+  notifications: new Set(['System Notifications', 'In-App Notifications', 'Notify About']),
+  language: new Set(['Language and Region'])
+}
 
 const GENERAL_APPEARANCE_KEYS = new Set([
   'Data Saver Thumbnails',
@@ -143,6 +127,31 @@ const CONTENT_TAB_THEME_KEYS = new Set([
   'Frosted Glass Player UI'
 ])
 const LAYOUT_TAB_GENERAL_KEYS = new Set(['Link Underlines', 'Mobile Layout', 'Reduced Motion'])
+// Theme Settings strings shown on the Tabs and Notifications tabs of General
+const GENERAL_TABS_TAB_THEME_KEYS = new Set([
+  'Load Missing Tab Icons',
+  'Show New Tab Button Next to Tabs',
+  'Show Tab Icons',
+  'Show Tab Previews',
+  'Switch Tabs on Mouse Release',
+  'Tab Layout',
+  'Tab Loading Indicator',
+  'Tab Width',
+  'Toggle Playback With Tab Icon',
+  'Vertical Tab Height'
+])
+const GENERAL_NOTIFICATIONS_TAB_THEME_KEYS = new Set([
+  'Only Show Important Notifications',
+  'Show Progress as Notification',
+  'Show Toast Timeout Indicator',
+  'Toast Position'
+])
+// Subscription Settings strings shown on the Notifications tab of General
+const GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS = new Set([
+  'Notify About New Uploads',
+  'Notify About Inactive Channels',
+  'Platforms.Notify When Live'
+])
 
 // Player Settings strings shown on the Player tab of Playback; the others
 // are on its Playback tab.
@@ -225,10 +234,44 @@ export const SETTINGS_SEARCH_SOURCES = {
   general: [{
     type: 'general',
     key: 'Settings.General Settings',
-    include: new Set([...GENERAL_EVERYDAY_KEYS].filter(key => (
-      !GENERAL_LANGUAGE_TAB_KEYS.has(key) && !GENERAL_SYSTEM_TAB_KEYS.has(key) && !GENERAL_UNPLACED_KEYS.has(key)
-    ))),
-    tab: 'browsing'
+    include: GENERAL_BEHAVIOR_TAB_KEYS,
+    tab: 'behavior'
+  }, {
+    type: 'context-menu-search',
+    key: 'Settings.Context Menu Search Settings',
+    tab: 'behavior'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: GENERAL_TABS_TAB_KEYS,
+    tab: 'tabs'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: GENERAL_TABS_TAB_THEME_KEYS,
+    tab: 'tabs'
+  }, {
+    type: 'tab-unloading',
+    key: 'Settings.Tab Unloading',
+    include: new Set(['Automatically unload tabs', 'Memory threshold', 'Tabs to unload']),
+    electronOnly: true,
+    capacitorSupported: true,
+    tab: 'tabs'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: GENERAL_NOTIFICATIONS_TAB_KEYS,
+    tab: 'notifications'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: GENERAL_NOTIFICATIONS_TAB_THEME_KEYS,
+    tab: 'notifications'
+  }, {
+    type: 'subscription',
+    key: 'Settings.Subscription Settings',
+    include: GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS,
+    tab: 'notifications'
   }, {
     type: 'general',
     key: 'Settings.General Settings',
@@ -237,17 +280,13 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'general',
     key: 'Settings.General Settings',
-    include: GENERAL_SYSTEM_TAB_KEYS,
-    tab: 'system'
-  }, {
-    type: 'general',
-    key: 'Settings.General Settings',
-    include: GENERAL_UNPLACED_KEYS
-  }, {
-    type: 'context-menu-search',
-    key: 'Settings.Context Menu Search Settings',
-    tab: 'system'
-  }],
+    include: new Set(['General Settings'])
+  }, ...Object.entries(GENERAL_SECTION_TABS).map(([tab, include]) => ({
+    type: 'general-sections',
+    key: 'Settings.General Settings.Sections',
+    include,
+    tab
+  }))],
   appearance: [{
     type: 'theme',
     key: 'Settings.Theme Settings',
@@ -256,7 +295,14 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
-    exclude: new Set(['Sections', ...THEME_GALLERY_KEYS, ...THEME_TAB_KEYS, ...CONTENT_TAB_THEME_KEYS]),
+    exclude: new Set([
+      'Sections',
+      ...THEME_GALLERY_KEYS,
+      ...THEME_TAB_KEYS,
+      ...CONTENT_TAB_THEME_KEYS,
+      ...GENERAL_TABS_TAB_THEME_KEYS,
+      ...GENERAL_NOTIFICATIONS_TAB_THEME_KEYS
+    ]),
     tab: 'layout'
   }, {
     type: 'theme',
@@ -416,7 +462,8 @@ export const SETTINGS_SEARCH_SOURCES = {
   }],
   subscriptions: [{
     type: 'subscription',
-    key: 'Settings.Subscription Settings'
+    key: 'Settings.Subscription Settings',
+    exclude: GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS
   }],
   download: [{
     type: 'download',
@@ -534,13 +581,6 @@ export const SETTINGS_SEARCH_SOURCES = {
     tab: 'twitch-account'
   }],
   advanced: [{
-    type: 'tab-unloading',
-    key: 'Settings.Tab Unloading',
-    include: new Set(['Automatically unload tabs', 'Memory threshold', 'Tabs to unload']),
-    electronOnly: true,
-    capacitorSupported: true,
-    tab: 'system'
-  }, {
     type: 'general',
     key: 'Settings.General Settings',
     include: GENERAL_PROVIDER_KEYS,
@@ -808,7 +848,6 @@ export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
   distraction: new Set([
     'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove'
   ]),
-  general: new Set(['System Default']),
   'context-menu-search': new Set(['Engine Name', 'Search URL', 'Add Engine']),
   password: new Set(['Confirm Password']),
   // Statuses and the buttons of each storage item, which name no setting

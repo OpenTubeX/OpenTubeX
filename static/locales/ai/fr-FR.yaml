@@ -538,13 +538,13 @@ Settings:
     Profile Selector Touch Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
     Profile Selector Remote Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
   Categories:
-    General Description: Langue, démarrage, onglets et traduction
+    General Description: Démarrage, onglets, notifications et langue
     Appearance: Apparence
     Appearance Description: Thème, disposition, navigation et listes de vidéos
     Content appearance: Listes de vidéos et miniatures
     Layout: Disposition
     Playback Description: "Qualité, mise en mémoire tampon, commandes du lecteur, sous-titres et paramètres par chaîne"
-    Subscriptions Description: Actualisation des flux, notifications de nouvelles vidéos et flux RSS
+    Subscriptions Description: Actualisation des flux, autres plateformes et flux RSS
     Downloads Description: Dossier de téléchargement, modèles, téléchargements automatiques et miniatures
     Focus: Concentration
     Focus Description: Contenu masqué, limites de visionnage, rappels et contrôle parental
@@ -560,6 +560,7 @@ Settings:
     Alternative providers: Fournisseurs de vidéos et de métadonnées
     Providers: Fournisseurs
     System: Système
+    Behavior: Comportement
   Highlight Changed Settings: Mettre en évidence les paramètres différents des valeurs par défaut
   Reset Setting to Default: Rétablir la valeur par défaut de ce paramètre
   Performance Impact:
@@ -764,10 +765,13 @@ Settings:
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées
     Sections:
-      Startup and Tabs: Démarrage et onglets
       Language and Region: Langue et région
       System: Système
       Browsing: Navigation
+      Startup: Démarrage
+      System Notifications: Notifications système
+      In-App Notifications: Notifications dans l’application
+      Notify About: Sujets des notifications
     Content Language:
       Content Language: Langue du contenu
       App Language: Langue de l’application

@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Μπορείτε επίσης να πατήσετε παρατεταμένα το εικονίδιο προφίλ για να αλλάξετε προφίλ
     Profile Selector Remote Hint: Μπορείτε επίσης να πατήσετε παρατεταμένα το εικονίδιο προφίλ για να αλλάξετε προφίλ
   Categories:
-    General Description: Γλώσσα, εκκίνηση, καρτέλες και μετάφραση
+    General Description: Εκκίνηση, καρτέλες, ειδοποιήσεις και γλώσσα
     Appearance: Εμφάνιση
     Appearance Description: Θέμα, διάταξη, πλοήγηση και λίστες βίντεο
     Content appearance: Λίστες βίντεο και μικρογραφίες
     Layout: Διάταξη
     Playback Description: "Ποιότητα, προσωρινή αποθήκευση, στοιχεία ελέγχου προγράμματος αναπαραγωγής, υπότιτλοι και ρυθμίσεις ανά κανάλι"
-    Subscriptions Description: Ανανέωση ροών, ειδοποιήσεις νέων βίντεο και ροές RSS
+    Subscriptions Description: Ανανέωση ροών, άλλες πλατφόρμες και ροές RSS
     Downloads Description: Φάκελος λήψεων, πρότυπα, αυτόματες λήψεις και μικρογραφίες
     Focus: Εστίαση
     Focus Description: Κρυφό περιεχόμενο, όρια προβολής, υπενθυμίσεις και γονικός έλεγχος
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Πάροχοι βίντεο και μεταδεδομένων
     Providers: Πάροχοι
     System: Σύστημα
+    Behavior: Συμπεριφορά
   Highlight Changed Settings: Επισήμανση ρυθμίσεων που διαφέρουν από τις προεπιλεγμένες
   Reset Setting to Default: Επαναφορά αυτής της ρύθμισης στην προεπιλεγμένη τιμή
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Παράβλεψη ρύθμισης απτικής ανάδρασης συστήματος
     Share Menu Playlist: Λίστα αναπαραγωγής για κοινοποιημένα βίντεο
     Sections:
-      Startup and Tabs: Εκκίνηση και καρτέλες
       Language and Region: Γλώσσα και περιοχή
       System: Σύστημα
       Browsing: Περιήγηση
+      Startup: Εκκίνηση
+      System Notifications: Ειδοποιήσεις συστήματος
+      In-App Notifications: Ειδοποιήσεις εντός εφαρμογής
+      Notify About: Για τι να ειδοποιείστε
     Content Language:
       Content Language: Γλώσσα περιεχομένου
       App Language: Γλώσσα εφαρμογής

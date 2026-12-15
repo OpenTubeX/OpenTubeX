@@ -556,13 +556,13 @@ Settings:
     Profile Selector Touch Hint: Можете също да докоснете и задържите иконата на профила, за да смените профила
     Profile Selector Remote Hint: Можете също да натиснете и задържите иконата на профила, за да смените профила
   Categories:
-    General Description: Език, стартиране, раздели и превод
+    General Description: Стартиране, раздели, известия и език
     Appearance: Външен вид
     Appearance Description: Тема, оформление, навигация и списъци с видеоклипове
     Content appearance: Списъци с видеоклипове и миниатюри
     Layout: Оформление
     Playback Description: "Качество, буфериране, контроли на плейъра, субтитри и настройки за всеки канал"
-    Subscriptions Description: Обновяване на емисиите, известия за нови видеоклипове и RSS емисии
+    Subscriptions Description: Обновяване на емисиите, други платформи и RSS емисии
     Downloads Description: Папка за изтегляне, шаблони, автоматични изтегляния и миниатюри
     Focus: Фокус
     Focus Description: Скрито съдържание, ограничения за гледане, напомняния и родителски контрол
@@ -578,6 +578,7 @@ Settings:
     Alternative providers: Доставчици на видеоклипове и метаданни
     Providers: Доставчици
     System: Система
+    Behavior: Поведение
   Highlight Changed Settings: Откроявай настройките, променени спрямо стандартните
   Reset Setting to Default: Възстанови стандартната стойност на тази настройка
   Performance Impact:
@@ -782,10 +783,13 @@ Settings:
     Ignore System Haptics Setting: Игнориране на системната настройка за хаптика
     Share Menu Playlist: Плейлист за споделени видеоклипове
     Sections:
-      Startup and Tabs: Стартиране и раздели
       Language and Region: Език и регион
       System: Система
       Browsing: Разглеждане
+      Startup: Стартиране
+      System Notifications: Системни известия
+      In-App Notifications: Известия в приложението
+      Notify About: За какво да се известява
     Content Language:
       Content Language: Език на съдържанието
       App Language: Език на приложението

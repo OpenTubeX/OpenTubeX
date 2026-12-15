@@ -522,13 +522,13 @@ Settings:
     Profile Selector Touch Hint: Чтобы сменить профиль, можно также нажать и удерживать значок профиля
     Profile Selector Remote Hint: Чтобы сменить профиль, можно также нажать и удерживать значок профиля
   Categories:
-    General Description: Язык, запуск, вкладки и перевод
+    General Description: Запуск, вкладки, уведомления и язык
     Appearance: Внешний вид
     Appearance Description: Тема, макет, навигация и списки видео
     Content appearance: Списки видео и миниатюры
     Layout: Макет
     Playback Description: "Качество, буферизация, элементы управления проигрывателем, субтитры и настройки для каждого канала"
-    Subscriptions Description: Обновление лент, уведомления о новых видео и RSS-ленты
+    Subscriptions Description: Обновление лент, другие платформы и RSS-ленты
     Downloads Description: Папка загрузок, шаблоны, автоматические загрузки и миниатюры
     Focus: Фокус
     Focus Description: Скрытый контент, ограничения просмотра, напоминания и родительский контроль
@@ -544,6 +544,7 @@ Settings:
     Alternative providers: Поставщики видео и метаданных
     Providers: Поставщики
     System: Система
+    Behavior: Поведение
   Highlight Changed Settings: Выделять настройки, отличающиеся от стандартных
   Reset Setting to Default: Восстановить стандартное значение
   Performance Impact:
@@ -748,10 +749,13 @@ Settings:
     Ignore System Haptics Setting: Игнорировать системную настройку тактильной отдачи
     Share Menu Playlist: Плейлист для отправленных видео
     Sections:
-      Startup and Tabs: Запуск и вкладки
       Language and Region: Язык и регион
       System: Система
       Browsing: Навигация
+      Startup: Запуск
+      System Notifications: Системные уведомления
+      In-App Notifications: Уведомления в приложении
+      Notify About: О чём уведомлять
     Content Language:
       Content Language: Язык контента
       App Language: Язык приложения

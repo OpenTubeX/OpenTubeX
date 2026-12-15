@@ -495,13 +495,13 @@ Settings:
     Profile Selector Touch Hint: Profiili vahetamiseks võib profiiliikoonile ka pikalt vajutada
     Profile Selector Remote Hint: Profiili vahetamiseks võib profiiliikooni ka all hoida
   Categories:
-    General Description: Keel, käivitamine, vahekaardid ja tõlkimine
+    General Description: Käivitamine, vahekaardid, teavitused ja keel
     Appearance: Välimus
     Appearance Description: Teema, paigutus, navigeerimine ja videoloendid
     Content appearance: Videoloendid ja pisipildid
     Layout: Paigutus
     Playback Description: "Kvaliteet, puhverdamine, pleieri juhtnupud, subtiitrid ja kanalipõhised seaded"
-    Subscriptions Description: Voogude värskendamine, uute videote teavitused ja RSS-vood
+    Subscriptions Description: Voogude värskendamine, muud platvormid ja RSS-vood
     Downloads Description: Allalaadimiskaust, mallid, automaatsed allalaadimised ja pisipildid
     Focus: Keskendumine
     Focus Description: Peidetud sisu, vaatamispiirangud, meeldetuletused ja vanemlik järelevalve
@@ -517,6 +517,7 @@ Settings:
     Alternative providers: Video- ja metaandmete pakkujad
     Providers: Teenusepakkujad
     System: Süsteem
+    Behavior: Käitumine
   Highlight Changed Settings: Tõsta esile vaikeseadetest erinevad seaded
   Reset Setting to Default: Lähtesta see seade vaikeväärtusele
   Performance Impact:
@@ -721,10 +722,13 @@ Settings:
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks
     Sections:
-      Startup and Tabs: Käivitamine ja vahekaardid
       Language and Region: Keel ja piirkond
       System: Süsteem
       Browsing: Sirvimine
+      Startup: Käivitamine
+      System Notifications: Süsteemi teavitused
+      In-App Notifications: Rakendusesisesed teavitused
+      Notify About: Millest teavitada
     Content Language:
       Content Language: Sisu keel
       App Language: Rakenduse keel

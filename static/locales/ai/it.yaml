@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Puoi anche tenere premuta l'icona del profilo per cambiare profilo
     Profile Selector Remote Hint: Puoi anche tenere premuta l'icona del profilo per cambiare profilo
   Categories:
-    General Description: Lingua, avvio, schede e traduzione
+    General Description: Avvio, schede, notifiche e lingua
     Appearance: Aspetto
     Appearance Description: Tema, layout, navigazione ed elenchi di video
     Content appearance: Elenchi di video e miniature
     Layout: Disposizione
     Playback Description: "Qualità, buffering, controlli del lettore, sottotitoli e impostazioni per canale"
-    Subscriptions Description: Aggiornamento dei feed, notifiche dei nuovi video e feed RSS
+    Subscriptions Description: Aggiornamento dei feed, altre piattaforme e feed RSS
     Downloads Description: Cartella dei download, modelli, download automatici e miniature
     Focus: Concentrazione
     Focus Description: Contenuti nascosti, limiti di visione, promemoria e controllo genitori
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Fornitori di video e metadati
     Providers: Fornitori
     System: Sistema
+    Behavior: Comportamento
   Highlight Changed Settings: Evidenzia impostazioni modificate rispetto ai valori predefiniti
   Reset Setting to Default: Ripristina il valore predefinito di questa impostazione
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ignora l’impostazione aptica di sistema
     Share Menu Playlist: Playlist per i video condivisi
     Sections:
-      Startup and Tabs: Avvio e schede
       Language and Region: Lingua e regione
       System: Sistema
       Browsing: Navigazione
+      Startup: Avvio
+      System Notifications: Notifiche di sistema
+      In-App Notifications: Notifiche nell'app
+      Notify About: Di cosa ricevere notifiche
     Content Language:
       Content Language: Lingua dei contenuti
       App Language: Lingua dell'app

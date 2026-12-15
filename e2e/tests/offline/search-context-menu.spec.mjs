@@ -55,7 +55,7 @@ test('opens in-app links in a new tab behind the current one unless set to switc
   expect(state.tabs.find(tab => tab.id !== activeTabId).route.path).toBe('/settings')
   await expect(page).toHaveURL(/#\/history$/)
 
-  const general = await goToSettingsSection(page, 'general')
+  const general = await goToSettingsSection(page, 'general-tabs')
   const switchToNewTabs = general.locator('[data-setting-key="switchToNewTabs"]')
   await expect(switchToNewTabs.locator('input')).not.toBeChecked()
   await switchToNewTabs.locator('.switch-label').click()
@@ -273,7 +273,7 @@ test('keeps the newest overlapping context menu session executable', async ({ pa
 })
 
 test('adds a custom search engine from settings', async ({ page }) => {
-  const general = await goToSettingsSection(page, 'general-system')
+  const general = await goToSettingsSection(page, 'context-menu-search')
   const section = general.locator('.settingsSection').filter({
     has: page.getByRole('heading', { name: 'Search selected text', exact: true })
   })

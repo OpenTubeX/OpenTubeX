@@ -706,13 +706,13 @@ Settings:
   # On Settings Page
   Settings: Einstellungen
   Categories:
-    General Description: Sprache, Start, Tabs und Übersetzung
+    General Description: Start, Tabs, Benachrichtigungen und Sprache
     Appearance: Darstellung
     Appearance Description: Design, Layout, Navigation und Videolisten
     Content appearance: Videolisten und Vorschaubilder
     Layout: Layout
     Playback Description: "Qualität, Pufferung, Player-Steuerelemente, Untertitel und Einstellungen pro Kanal"
-    Subscriptions Description: Feed-Aktualisierung, Benachrichtigungen zu neuen Videos und RSS-Feeds
+    Subscriptions Description: Feed-Aktualisierung, andere Plattformen und RSS-Feeds
     Downloads Description: Download-Ordner, Vorlagen, automatische Downloads und Vorschaubilder
     Focus: Fokus
     Focus Description: Ausgeblendete Inhalte, Wiedergabelimits, Erinnerungen und Kindersicherung
@@ -728,15 +728,19 @@ Settings:
     Alternative providers: Video- und Metadatenanbieter
     Providers: Anbieter
     System: System
+    Behavior: Verhalten
   General Settings:
     Open Profile List First:
       Label: Zuerst die Profilliste öffnen
       Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.
     Sections:
-      Startup and Tabs: Start und Tabs
+      Startup: Start
       Language and Region: Sprache und Region
       System: System
       Browsing: Stöbern
+      System Notifications: Systembenachrichtigungen
+      In-App Notifications: In-App-Benachrichtigungen
+      Notify About: Worüber benachrichtigt wird
     Stop Watching: "Nicht mehr beobachten"
     No Watched Comments: "Es werden keine Kommentare beobachtet. Beobachte einen Kommentar mit der Glocke daneben."
     Your Comment: "Dein Kommentar"

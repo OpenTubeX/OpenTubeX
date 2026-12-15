@@ -709,13 +709,13 @@ Settings:
     Profile Selector Touch Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
     Profile Selector Remote Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
   Categories:
-    General Description: Idioma, inici, pestanyes i traducció
+    General Description: Inici, pestanyes, notificacions i idioma
     Appearance: Aparança
     Appearance Description: Tema, disposició, navegació i llistes de vídeos
     Content appearance: Llistes de vídeos i miniatures
     Layout: Disposició
     Playback Description: "Qualitat, memòria intermèdia, controls del reproductor, subtítols i configuració per canal"
-    Subscriptions Description: Actualització dels canals, notificacions de vídeos nous i canals RSS
+    Subscriptions Description: Actualització dels canals, altres plataformes i canals RSS
     Downloads Description: Carpeta de baixades, plantilles, baixades automàtiques i miniatures
     Focus: Concentració
     Focus Description: Contingut amagat, límits de visualització, recordatoris i control parental
@@ -731,6 +731,7 @@ Settings:
     Alternative providers: Proveïdors de vídeo i metadades
     Providers: Proveïdors
     System: Sistema
+    Behavior: Comportament
   Highlight Changed Settings: Ressalta la configuració diferent dels valors predeterminats
   Reset Setting to Default: Restableix el valor predeterminat d'aquesta opció
   Performance Impact:
@@ -942,10 +943,13 @@ Settings:
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
     Share Menu Playlist: Llista de reproducció per als vídeos compartits
     Sections:
-      Startup and Tabs: Inici i pestanyes
       Language and Region: Llengua i regió
       System: Sistema
       Browsing: Navegació
+      Startup: Inici
+      System Notifications: Notificacions del sistema
+      In-App Notifications: Notificacions a l'aplicació
+      Notify About: De què cal notificar
     Content Language:
       Content Language: Idioma del contingut
       App Language: Idioma de l'aplicació

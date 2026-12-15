@@ -743,13 +743,13 @@ Settings:
     Profile Selector Touch Hint: U kan ook die profielikoon druk en hou om profiele te wissel
     Profile Selector Remote Hint: U kan ook die profielikoon ingedruk hou om profiele te wissel
   Categories:
-    General Description: Taal, opstart, oortjies en vertaling
+    General Description: Opstart, oortjies, kennisgewings en taal
     Appearance: Voorkoms
     Appearance Description: Tema, uitleg, navigasie en videolyste
     Content appearance: Videolyste en duimnaels
     Layout: Uitleg
     Playback Description: "Kwaliteit, buffering, spelerkontroles, onderskrifte en instellings per kanaal"
-    Subscriptions Description: Voerverfrissing, kennisgewings oor nuwe video’s en RSS-voere
+    Subscriptions Description: Voerverfrissing, ander platforms en RSS-voere
     Downloads Description: Aflaaivouer, sjablone, outomatiese aflaaie en duimnaels
     Focus: Fokus
     Focus Description: Versteekte inhoud, kyklimiete, herinneringe en ouerbeheer
@@ -765,6 +765,7 @@ Settings:
     Alternative providers: Video- en metadataverskaffers
     Providers: Verskaffers
     System: Stelsel
+    Behavior: Gedrag
   Highlight Changed Settings: Merk instellings uit wat van die verstek verander is
   Reset Setting to Default: Stel hierdie instelling terug na die verstek
   Performance Impact:
@@ -974,10 +975,13 @@ Settings:
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s
     Sections:
-      Startup and Tabs: Opstart en oortjies
       Language and Region: Taal en streek
       System: Stelsel
       Browsing: Blaai
+      Startup: Opstart
+      System Notifications: Stelselkennisgewings
+      In-App Notifications: Kennisgewings in die app
+      Notify About: Waaroor om kennis te gee
     Content Language:
       Content Language: Inhoudtaal
       App Language: Programtaal

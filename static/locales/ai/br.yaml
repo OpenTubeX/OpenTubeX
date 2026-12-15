@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Gallout a rit ivez pouezañ hir war arlun ar profil evit cheñch profil
     Profile Selector Remote Hint: Gallout a rit ivez pouezañ hag en dalc’hen war arlun ar profil evit cheñch profil
   Categories:
-    General Description: Yezh, loc'hañ, ivinelloù ha troidigezh
+    General Description: Loc'hañ, ivinelloù, kemennoù ha yezh
     Appearance: "Neuz"
     Appearance Description: Neuz, pajennaozañ, merdeiñ ha rolloù videoioù
     Content appearance: "Rolloù videoioù ha skeudennigoù"
     Layout: "Aozadur"
     Playback Description: "Kalite, memor c'hortoz, kontrolloù al lenner, istitloù hag arventennoù evit pep chadenn"
-    Subscriptions Description: Adkargañ ar gwazhioù, kemennoù videoioù nevez ha gwazhioù RSS
+    Subscriptions Description: Adkargañ ar gwazhioù, savennoù all ha gwazhioù RSS
     Downloads Description: Teuliad pellgargañ, patromoù, pellgargadurioù emgefreek ha skeudennoùigoù
     Focus: Fokus
     Focus Description: Endalc'had kuzhet, bevennoù sellout, degasoù-soñj ha kontroll ar gerent
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: "Pourvezerien videoioù ha metaroadennoù"
     Providers: Pourchaserien
     System: Reizhiad
+    Behavior: Emzalc'h
   Highlight Changed Settings: "Usskediñ an arventennoù disheñvel diouzh ar re dre ziouer"
   Reset Setting to Default: "Adlakaat an arventenn-mañ d'he gwerzh dre ziouer"
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
     Sections:
-      Startup and Tabs: Loc'hañ hag ivinelloù
       Language and Region: Yezh ha rannvro
       System: Reizhiad
       Browsing: Merdeiñ
+      Startup: Loc'hañ
+      System Notifications: Kemennoù ar reizhiad
+      In-App Notifications: Kemennoù en arload
+      Notify About: Petra kemenn
     Content Language:
       Content Language: Yezh an endalc'had
       App Language: Yezh an arload

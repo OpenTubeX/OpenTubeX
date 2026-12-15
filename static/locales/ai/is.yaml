@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Þú getur einnig haldið fingri á tákni notandasniðsins til að skipta um snið
     Profile Selector Remote Hint: Þú getur einnig ýtt lengi á tákn notandasniðsins til að skipta um snið
   Categories:
-    General Description: Tungumál, ræsing, flipar og þýðingar
+    General Description: Ræsing, flipar, tilkynningar og tungumál
     Appearance: Útlit
     Appearance Description: Þema, framsetning, leiðsögn og myndskeiðalistar
     Content appearance: Myndbandalistar og smámyndir
     Layout: Framsetning
     Playback Description: "Gæði, biðminni, stýringar spilara, skjátextar og stillingar fyrir hverja rás"
-    Subscriptions Description: Endurnýjun strauma, tilkynningar um ný myndskeið og RSS-straumar
+    Subscriptions Description: Endurnýjun strauma, aðrar veitur og RSS-straumar
     Downloads Description: Niðurhalsmappa, sniðmát, sjálfvirkt niðurhal og smámyndir
     Focus: Einbeiting
     Focus Description: Falið efni, áhorfstakmörk, áminningar og foreldrastýringar
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Veitur myndbanda og lýsigagna
     Providers: Veitur
     System: Kerfi
+    Behavior: Hegðun
   Highlight Changed Settings: Auðkenna stillingar sem víkja frá sjálfgefnum gildum
   Reset Setting to Default: Endurstilla á sjálfgefið gildi
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
     Sections:
-      Startup and Tabs: Ræsing og flipar
       Language and Region: Tungumál og svæði
       System: Kerfi
       Browsing: Vafur
+      Startup: Ræsing
+      System Notifications: Kerfistilkynningar
+      In-App Notifications: Tilkynningar í forritinu
+      Notify About: Um hvað á að tilkynna
     Content Language:
       Content Language: Tungumál efnis
       App Language: Tungumál forritsins

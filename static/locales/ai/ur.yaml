@@ -635,13 +635,13 @@ Settings:
     Profile Selector Touch Hint: پروفائل تبدیل کرنے کے لیے آپ پروفائل آئیکن کو دبا کر بھی رکھ سکتے ہیں
     Profile Selector Remote Hint: پروفائل تبدیل کرنے کے لیے آپ پروفائل آئیکن کو دبا کر بھی رکھ سکتے ہیں
   Categories:
-    General Description: زبان، آغاز، ٹیبز اور ترجمہ
+    General Description: آغاز، ٹیبز، اطلاعات اور زبان
     Appearance: ظاہری شکل
     Appearance Description: تھیم، لے آؤٹ، نیویگیشن اور ویڈیو فہرستیں
     Content appearance: ویڈیو فہرستیں اور تھمب نیلز
     Layout: لے آؤٹ
     Playback Description: "کوالٹی، بفرنگ، پلیئر کنٹرولز، کیپشنز اور ہر چینل کی سیٹنگز"
-    Subscriptions Description: فیڈ ریفریش، نئی ویڈیوز کی اطلاعات اور RSS فیڈز
+    Subscriptions Description: فیڈ ریفریش، دیگر پلیٹ فارمز اور RSS فیڈز
     Downloads Description: ڈاؤن لوڈ فولڈر، ٹیمپلیٹس، خودکار ڈاؤن لوڈز اور تھمب نیلز
     Focus: توجہ
     Focus Description: پوشیدہ مواد، دیکھنے کی حدیں، یاد دہانیاں اور والدین کا کنٹرول
@@ -657,6 +657,7 @@ Settings:
     Alternative providers: ویڈیو اور میٹا ڈیٹا فراہم کنندگان
     Providers: فراہم کنندگان
     System: سسٹم
+    Behavior: رویہ
   Highlight Changed Settings: ڈیفالٹ سے تبدیل شدہ سیٹنگز کو نمایاں کریں
   Reset Setting to Default: اس سیٹنگ کو ڈیفالٹ پر ری سیٹ کریں
   Performance Impact:
@@ -861,10 +862,13 @@ Settings:
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
     Sections:
-      Startup and Tabs: آغاز اور ٹیبز
       Language and Region: زبان اور خطہ
       System: سسٹم
       Browsing: براؤزنگ
+      Startup: آغاز
+      System Notifications: سسٹم اطلاعات
+      In-App Notifications: ایپ کے اندر اطلاعات
+      Notify About: کن چیزوں کی اطلاع دی جائے
     Content Language:
       Content Language: مواد کی زبان
       App Language: ایپ کی زبان

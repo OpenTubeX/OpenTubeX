@@ -34,7 +34,7 @@ test('settings search paths match the canonical locale structure', () => {
       assert.equal(typeof messages, 'object', `${source.key} must resolve to an object`)
 
       for (const key of [...source.include ?? [], ...source.exclude ?? []]) {
-        assert.ok(Object.hasOwn(messages, key), `${source.key}.${key} must exist`)
+        assert.notEqual(getAtPath(messages, key), undefined, `${source.key}.${key} must exist`)
       }
 
       for (const [groupPath, retainedKeys] of Object.entries(
@@ -68,6 +68,7 @@ test('settings search results open categories, tabs and subpages that exist', ()
     supportsYouTubeAccount: true,
     showTwitchAccount: true,
     supportsExternalSoftware: true,
+    supportsTabs: true,
   })
   for (const [type, sources] of Object.entries(SETTINGS_SEARCH_SOURCES)) {
     const category = categories.find(candidate => candidate.type === type)
@@ -132,12 +133,9 @@ test('shared settings search index includes only settings available on this plat
   assert.ok(desktopValues.some(({ label }) => label === 'Interface scale'))
   assert.ok(!webValues.some(({ label }) => label === 'Interface scale'))
   assert.ok(mobileValues.some(({ label }) => label === 'Mobile layout'))
-  assert.ok(mobileValues.some(({ label }) => label === 'Tab width'))
-  assert.ok(mobileValues.some(({ label }) => label === 'Show tab icons'))
   assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings'].Font['App Font']))
   assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings']['Move Settings to App Header']))
   assert.ok(mobileValues.some(({ label }) => label === locale.Settings['Theme Settings']['UI Scale']))
-  assert.ok(!mobileValues.some(({ label }) => label === 'Show progress as notification'))
   const mobileSearchLabel = locale.Settings['Theme Settings']['Always Show Mobile Search Bar']
   assert.ok(mobileValues.some(({ label }) => label === mobileSearchLabel))
   assert.ok(!desktopValues.some(({ label }) => label === mobileSearchLabel))
@@ -152,6 +150,18 @@ test('shared settings search index includes only settings available on this plat
   assert.ok(mobileValues.some(({ label }) => label === historyButtonsLabel))
   assert.ok(!mobileTabletValues.some(({ label }) => label === historyButtonsLabel))
   assert.ok(!desktopValues.some(({ label }) => label === historyButtonsLabel))
+
+  // The tab and in-app notification settings moved from Appearance to General.
+  const mobileGeneralValues = createSettingsSearchIndex({
+    ...options,
+    sections: [{ type: 'general', title: 'General', description: '' }],
+    usingElectron: false,
+    isCapacitor: true,
+  }).get('general')
+  assert.ok(mobileGeneralValues.some(({ label, tab }) => label === 'Tab width' && tab === 'tabs'))
+  assert.ok(mobileGeneralValues.some(({ label, tab }) => label === 'Show tab icons' && tab === 'tabs'))
+  assert.ok(!mobileGeneralValues.some(({ label }) => label === 'Show progress as notification'))
+  assert.ok(!mobileValues.some(({ label }) => label === 'Tab width'))
 })
 
 test('settings search results retain their source tab', () => {

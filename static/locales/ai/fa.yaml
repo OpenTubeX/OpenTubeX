@@ -590,13 +590,13 @@ Settings:
     Profile Selector Touch Hint: برای تعویض نمایه می‌توانید نماد نمایه را لمس کرده و نگه دارید
     Profile Selector Remote Hint: برای تعویض نمایه می‌توانید نماد نمایه را فشار داده و نگه دارید
   Categories:
-    General Description: زبان، راه‌اندازی، زبانه‌ها و ترجمه
+    General Description: راه‌اندازی، زبانه‌ها، اعلان‌ها و زبان
     Appearance: ظاهر
     Appearance Description: پوسته، چیدمان، پیمایش و فهرست‌های ویدیو
     Content appearance: فهرست ویدیوها و تصاویر بندانگشتی
     Layout: چیدمان
     Playback Description: "کیفیت، بافر، کنترل‌های پخش‌کننده، زیرنویس‌ها و تنظیمات هر کانال"
-    Subscriptions Description: تازه‌سازی خوراک‌ها، اعلان ویدیوهای جدید و خوراک‌های RSS
+    Subscriptions Description: تازه‌سازی خوراک‌ها، سکوهای دیگر و خوراک‌های RSS
     Downloads Description: پوشه بارگیری، الگوها، بارگیری‌های خودکار و تصاویر بندانگشتی
     Focus: تمرکز
     Focus Description: محتوای پنهان، محدودیت‌های تماشا، یادآورها و کنترل والدین
@@ -612,6 +612,7 @@ Settings:
     Alternative providers: ارائه‌دهندگان ویدیو و فراداده
     Providers: ارائه‌دهندگان
     System: سیستم
+    Behavior: رفتار
   Highlight Changed Settings: برجسته کردن تنظیمات تغییرکرده نسبت به پیش‌فرض‌ها
   Reset Setting to Default: بازنشانی این تنظیم به مقدار پیش‌فرض
   Performance Impact:
@@ -816,10 +817,13 @@ Settings:
     Ignore System Haptics Setting: نادیده گرفتن تنظیم بازخورد لمسی سیستم
     Share Menu Playlist: فهرست پخش برای ویدیوهای اشتراک‌گذاری‌شده
     Sections:
-      Startup and Tabs: راه‌اندازی و زبانه‌ها
       Language and Region: زبان و منطقه
       System: سیستم
       Browsing: مرور
+      Startup: راه‌اندازی
+      System Notifications: اعلان‌های سیستم
+      In-App Notifications: اعلان‌های درون‌برنامه‌ای
+      Notify About: اعلان درباره‌ی چه چیزهایی
     Content Language:
       Content Language: زبان محتوا
       App Language: زبان برنامه

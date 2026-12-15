@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Também pode manter premido o ícone de perfil para mudar de perfil
     Profile Selector Remote Hint: Também pode manter premido o ícone de perfil para mudar de perfil
   Categories:
-    General Description: Idioma, arranque, separadores e tradução
+    General Description: Arranque, separadores, notificações e idioma
     Appearance: Aspeto
     Appearance Description: Tema, esquema, navegação e listas de vídeos
     Content appearance: Listas de vídeos e miniaturas
     Layout: Disposição
     Playback Description: "Qualidade, armazenamento em buffer, controlos do leitor, legendas e definições por canal"
-    Subscriptions Description: Atualização dos feeds, notificações de novos vídeos e feeds RSS
+    Subscriptions Description: Atualização dos feeds, outras plataformas e feeds RSS
     Downloads Description: Pasta de transferências, modelos, transferências automáticas e miniaturas
     Focus: Foco
     Focus Description: Conteúdo oculto, limites de visualização, lembretes e controlo parental
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Fornecedores de vídeo e metadados
     Providers: Fornecedores
     System: Sistema
+    Behavior: Comportamento
   Highlight Changed Settings: Destacar definições diferentes dos valores predefinidos
   Reset Setting to Default: Repor o valor predefinido desta definição
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ignorar a definição háptica do sistema
     Share Menu Playlist: Playlist para vídeos partilhados
     Sections:
-      Startup and Tabs: Arranque e separadores
       Language and Region: Idioma e região
       System: Sistema
       Browsing: Navegação
+      Startup: Arranque
+      System Notifications: Notificações do sistema
+      In-App Notifications: Notificações na aplicação
+      Notify About: Sobre o que notificar
     Content Language:
       Content Language: Idioma do conteúdo
       App Language: Idioma da aplicação

@@ -676,13 +676,13 @@ Settings:
     Profile Selector Touch Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
     Profile Selector Remote Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
   Categories:
-    General Description: Jezik, zagon, zavihki in prevajanje
+    General Description: Zagon, zavihki, obvestila in jezik
     Appearance: Videz
     Appearance Description: Tema, postavitev, navigacija in seznami videoposnetkov
     Content appearance: Seznami videoposnetkov in sličice
     Layout: Postavitev
     Playback Description: "Kakovost, medpomnjenje, kontrolniki predvajalnika, podnapisi in nastavitve za posamezne kanale"
-    Subscriptions Description: Osveževanje virov, obvestila o novih videoposnetkih in viri RSS
+    Subscriptions Description: Osveževanje virov, druge platforme in viri RSS
     Downloads Description: Mapa za prenose, predloge, samodejni prenosi in sličice
     Focus: Osredotočenost
     Focus Description: Skrita vsebina, omejitve gledanja, opomniki in starševski nadzor
@@ -698,6 +698,7 @@ Settings:
     Alternative providers: Ponudniki videoposnetkov in metapodatkov
     Providers: Ponudniki
     System: Sistem
+    Behavior: Vedenje
   Highlight Changed Settings: Označi nastavitve, ki se razlikujejo od privzetih
   Reset Setting to Default: Ponastavi to nastavitev na privzeto vrednost
   Performance Impact:
@@ -909,10 +910,13 @@ Settings:
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke
     Sections:
-      Startup and Tabs: Zagon in zavihki
       Language and Region: Jezik in regija
       System: Sistem
       Browsing: Brskanje
+      Startup: Zagon
+      System Notifications: Sistemska obvestila
+      In-App Notifications: Obvestila v aplikaciji
+      Notify About: O čem obveščati
     Content Language:
       Content Language: Jezik vsebine
       App Language: Jezik aplikacije

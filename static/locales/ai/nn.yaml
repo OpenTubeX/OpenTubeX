@@ -576,13 +576,13 @@ Settings:
     Profile Selector Touch Hint: Du kan òg trykke lenge på profilikonet for å byte profil
     Profile Selector Remote Hint: Du kan òg trykkje og halde på profilikonet for å byte profil
   Categories:
-    General Description: Språk, oppstart, faner og omsetjing
+    General Description: Oppstart, faner, varsel og språk
     Appearance: Utsjånad
     Appearance Description: Tema, oppsett, navigasjon og videolister
     Content appearance: Videolister og miniatyrbilete
     Layout: Oppsett
     Playback Description: "Kvalitet, bufring, avspelarkontrollar, undertekstar og innstillingar per kanal"
-    Subscriptions Description: Oppdatering av straumar, varsel om nye videoar og RSS-straumar
+    Subscriptions Description: Oppdatering av straumar, andre plattformer og RSS-straumar
     Downloads Description: Nedlastingsmappe, malar, automatiske nedlastingar og miniatyrbilete
     Focus: Fokus
     Focus Description: Skjult innhald, visingsgrenser, påminningar og foreldrekontroll
@@ -598,6 +598,7 @@ Settings:
     Alternative providers: Tilbydarar av video og metadata
     Providers: Leverandørar
     System: System
+    Behavior: Åtferd
   Highlight Changed Settings: Framhev innstillingar som er endra frå standardverdiane
   Reset Setting to Default: Still denne innstillinga tilbake til standardverdien
   Performance Impact:
@@ -809,10 +810,13 @@ Settings:
     Ignore System Haptics Setting: Ignorer systeminnstillinga for haptisk tilbakemelding
     Share Menu Playlist: Speleliste for delte videoar
     Sections:
-      Startup and Tabs: Oppstart og faner
       Language and Region: Språk og region
       System: System
       Browsing: Navigering
+      Startup: Oppstart
+      System Notifications: Systemvarsel
+      In-App Notifications: Varsel i appen
+      Notify About: Kva du skal varslast om
     Content Language:
       Content Language: Innhaldsspråk
       App Language: Appspråk

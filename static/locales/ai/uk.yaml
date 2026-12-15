@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Щоб перемкнути профіль, також можна натиснути й утримувати піктограму профілю
     Profile Selector Remote Hint: Щоб перемкнути профіль, також можна натиснути й утримувати піктограму профілю
   Categories:
-    General Description: Мова, запуск, вкладки й переклад
+    General Description: Запуск, вкладки, сповіщення й мова
     Appearance: Вигляд
     Appearance Description: Тема, макет, навігація та списки відео
     Content appearance: Списки відео й мініатюри
     Layout: Компонування
     Playback Description: "Якість, буферизація, елементи керування програвачем, субтитри й налаштування для кожного каналу"
-    Subscriptions Description: Оновлення стрічок, сповіщення про нові відео та RSS-стрічки
+    Subscriptions Description: Оновлення стрічок, інші платформи та RSS-стрічки
     Downloads Description: Тека завантажень, шаблони, автоматичні завантаження й мініатюри
     Focus: Фокус
     Focus Description: Прихований вміст, обмеження перегляду, нагадування й батьківський контроль
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Постачальники відео й метаданих
     Providers: Постачальники
     System: Система
+    Behavior: Поведінка
   Highlight Changed Settings: Виділяти налаштування, змінені відносно типових
   Reset Setting to Default: Відновити типове значення цього налаштування
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ігнорувати системне налаштування тактильного відгуку
     Share Menu Playlist: Список відтворення для поширених відео
     Sections:
-      Startup and Tabs: Запуск і вкладки
       Language and Region: Мова й регіон
       System: Система
       Browsing: Навігація
+      Startup: Запуск
+      System Notifications: Системні сповіщення
+      In-App Notifications: Сповіщення в застосунку
+      Notify About: Про що сповіщати
     Content Language:
       Content Language: Мова вмісту
       App Language: Мова застосунку

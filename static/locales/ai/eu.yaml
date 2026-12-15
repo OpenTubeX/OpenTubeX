@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
     Profile Selector Remote Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
   Categories:
-    General Description: Hizkuntza, abioa, fitxak eta itzulpena
+    General Description: Abioa, fitxak, jakinarazpenak eta hizkuntza
     Appearance: Itxura
     Appearance Description: Gaia, diseinua, nabigazioa eta bideo-zerrendak
     Content appearance: Bideo-zerrendak eta koadro txikiak
     Layout: Diseinua
     Playback Description: "Kalitatea, bufferra, erreproduzitzailearen kontrolak, azpitituluak eta kanal bakoitzeko ezarpenak"
-    Subscriptions Description: Jarioen freskatzea, bideo berrien jakinarazpenak eta RSS jarioak
+    Subscriptions Description: Jarioen freskatzea, beste plataforma batzuk eta RSS jarioak
     Downloads Description: Deskargen karpeta, txantiloiak, deskarga automatikoak eta miniaturak
     Focus: Kontzentrazioa
     Focus Description: Ezkutatutako edukia, ikusteko mugak, gogorarazpenak eta gurasoen kontrola
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Bideoen eta metadatuen hornitzaileak
     Providers: Hornitzaileak
     System: Sistema
+    Behavior: Portaera
   Highlight Changed Settings: Nabarmendu lehenetsitako balioetatik aldatutako ezarpenak
   Reset Setting to Default: Berrezarri ezarpen honen balio lehenetsia
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
     Sections:
-      Startup and Tabs: Abioa eta fitxak
       Language and Region: Hizkuntza eta eskualdea
       System: Sistema
       Browsing: Nabigazioa
+      Startup: Abioa
+      System Notifications: Sistemaren jakinarazpenak
+      In-App Notifications: Aplikazioko jakinarazpenak
+      Notify About: Zeri buruz jakinarazi
     Content Language:
       Content Language: Edukiaren hizkuntza
       App Language: Aplikazioaren hizkuntza

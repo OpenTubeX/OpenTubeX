@@ -6,7 +6,7 @@ for (const baseTheme of ['openTubeXDark']) {
 
     test('select menus fit their full option labels without a selection gutter', { tag: '@scale' }, async ({ page }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      for (const [category, name] of [['layout', 'Tab layout'], ['general-language', /App language/]]) {
+      for (const [category, name] of [['general-tabs', 'Tab layout'], ['general-language', /App language/]]) {
         const section = await goToSettingsSection(page, category)
         const select = section.getByRole('combobox', { name, exact: true })
         await select.click()

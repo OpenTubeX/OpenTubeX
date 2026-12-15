@@ -352,13 +352,13 @@ Settings:
     Profile Selector Touch Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
     Profile Selector Remote Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
   Categories:
-    General Description: Język, uruchamianie, karty i tłumaczenie
+    General Description: Uruchamianie, karty, powiadomienia i język
     Appearance: Wygląd
     Appearance Description: Motyw, układ, nawigacja i listy filmów
     Content appearance: Wygląd list filmów i miniatur
     Layout: Układ
     Playback Description: "Jakość, buforowanie, sterowanie odtwarzaczem, napisy i ustawienia dla poszczególnych kanałów"
-    Subscriptions Description: Odświeżanie kanałów, powiadomienia o nowych filmach i kanały RSS
+    Subscriptions Description: Odświeżanie kanałów, inne platformy i kanały RSS
     Downloads Description: Folder pobierania, szablony, automatyczne pobieranie i miniatury
     Focus: Skupienie
     Focus Description: Ukryte treści, limity oglądania, przypomnienia i kontrola rodzicielska
@@ -374,6 +374,7 @@ Settings:
     Alternative providers: Dostawcy filmów i metadanych
     Providers: Dostawcy
     System: System
+    Behavior: Zachowanie
   General Settings:
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
@@ -523,10 +524,13 @@ Settings:
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Share Menu Playlist: Playlista dla udostępnionych filmów
     Sections:
-      Startup and Tabs: Uruchamianie i karty
       Language and Region: Język i region
       System: System
       Browsing: Przeglądanie
+      Startup: Uruchamianie
+      System Notifications: Powiadomienia systemowe
+      In-App Notifications: Powiadomienia w aplikacji
+      Notify About: O czym powiadamiać
     Content Language:
       Content Language: Język treści
       App Language: Język aplikacji

@@ -777,7 +777,8 @@ const settingsSectionComponents = computed(() => getSettingsCategories({
   // Shown while the user uses Twitch, like the rest of its settings
   showTwitchAccount: supportsTwitchAccount && isPlatformEnabled('twitch'),
   // Builds without a desktop or Android app have no external tools.
-  supportsExternalSoftware: USING_ELECTRON || (IS_CAPACITOR && !process.env.IS_IOS && supportsYtDlp)
+  supportsExternalSoftware: USING_ELECTRON || (IS_CAPACITOR && !process.env.IS_IOS && supportsYtDlp),
+  supportsTabs: USING_ELECTRON || IS_CAPACITOR
 }).map(({ titleKey, descriptionKey, tabs, aliases: _aliases, ...category }) => ({
   ...category,
   renderKey: SETTINGS_SECTION_RENDER_KEYS[category.type],

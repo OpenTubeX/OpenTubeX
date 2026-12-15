@@ -565,13 +565,13 @@ Settings:
     Profile Selector Touch Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
     Profile Selector Remote Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
   Categories:
-    General Description: Dil, başlangıç, sekmeler ve çeviri
+    General Description: Başlangıç, sekmeler, bildirimler ve dil
     Appearance: Görünüm
     Appearance Description: Tema, düzen, gezinme ve video listeleri
     Content appearance: Video listeleri ve küçük resimler
     Layout: Düzen
     Playback Description: "Kalite, arabelleğe alma, oynatıcı denetimleri, altyazılar ve kanal bazında ayarlar"
-    Subscriptions Description: Akış yenileme, yeni video bildirimleri ve RSS akışları
+    Subscriptions Description: Akış yenileme, diğer platformlar ve RSS akışları
     Downloads Description: İndirme klasörü, şablonlar, otomatik indirmeler ve küçük resimler
     Focus: Odak
     Focus Description: Gizlenen içerik, izleme sınırları, hatırlatıcılar ve ebeveyn denetimi
@@ -587,6 +587,7 @@ Settings:
     Alternative providers: Video ve meta veri sağlayıcıları
     Providers: Sağlayıcılar
     System: Sistem
+    Behavior: Davranış
   Highlight Changed Settings: Varsayılanlardan farklı ayarları vurgula
   Reset Setting to Default: Bu ayarı varsayılanına sıfırla
   Performance Impact:
@@ -791,10 +792,13 @@ Settings:
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi
     Sections:
-      Startup and Tabs: Başlangıç ve sekmeler
       Language and Region: Dil ve bölge
       System: Sistem
       Browsing: Gezinme
+      Startup: Başlangıç
+      System Notifications: Sistem bildirimleri
+      In-App Notifications: Uygulama içi bildirimler
+      Notify About: Neler için bildirim gönderilsin
     Content Language:
       Content Language: İçerik dili
       App Language: Uygulama dili

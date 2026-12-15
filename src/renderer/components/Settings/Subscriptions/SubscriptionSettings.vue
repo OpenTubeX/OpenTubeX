@@ -18,13 +18,6 @@
         :icon="['fas', 'clock-rotate-left']"
       />
       <FtSettingSwitchRow
-        v-if="((IS_CAPACITOR && !IS_IOS) || IS_ELECTRON) && store.getters.getNotificationMode !== 'off'"
-        setting="enableUploadNotifications"
-        :tooltip="$t('Tooltips.Subscription Settings.Notify About New Uploads')"
-        :title="$t('Settings.Subscription Settings.Notify About New Uploads')"
-        :icon="['fas', 'bell']"
-      />
-      <FtSettingSwitchRow
         setting="showNewSubscriptionFeed"
         :description="$t('Tooltips.Subscription Settings.Show New Content Feed')"
         :title="$t('Settings.Subscription Settings.Show New Content Feed')"

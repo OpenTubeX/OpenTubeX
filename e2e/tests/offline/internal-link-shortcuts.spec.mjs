@@ -229,7 +229,7 @@ test('middle and Ctrl clicks open watched comments in new tabs', async ({ page }
       text: `Comment ${index}`,
       videoTitle: `Video ${index}`
     })))
-  const general = await goToSettingsSection(page, 'general')
+  const general = await goToSettingsSection(page, 'general-notifications')
   await general.getByRole('button', { name: 'Watched comments', exact: true }).click()
   const entries = page.getByRole('link').filter({ has: page.locator('.watchedCommentBody') })
   await expect(entries).toHaveCount(2)

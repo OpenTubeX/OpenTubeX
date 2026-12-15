@@ -978,13 +978,13 @@ Settings:
     Profile Selector Touch Hint: You can also tap and hold the profile icon to switch profiles
     Profile Selector Remote Hint: You can also press and hold the profile icon to switch profiles
   Categories:
-    General Description: Language, startup, tabs, and translation
+    General Description: Startup, tabs, notifications, and language
     Appearance: Appearance
     Appearance Description: Theme, layout, navigation, and video lists
     Content appearance: Video lists and thumbnails
     Layout: Layout
     Playback Description: Quality, buffering, player controls, captions, and per-channel settings
-    Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
+    Subscriptions Description: Feed refresh, other platforms, and RSS feeds
     Downloads Description: Download folder, templates, automatic downloads, and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
@@ -1000,6 +1000,7 @@ Settings:
     Alternative providers: Video and metadata providers
     Providers: Providers
     System: System
+    Behavior: Behavior
   Highlight Changed Settings: Highlight settings changed from defaults
   Highlight Changed Settings Label: Changed
   Advanced Options: Advanced options
@@ -1093,10 +1094,13 @@ Settings:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
     Sections:
-      Startup and Tabs: "Startup and tabs"
+      Startup: Startup
       Language and Region: "Language and region"
       System: System
       Browsing: Browsing
+      System Notifications: "System notifications"
+      In-App Notifications: "In-app notifications"
+      Notify About: "What to notify about"
     Stop Watching: "Stop watching"
     No Watched Comments: "No comments are being watched. Watch a comment with the bell button next to it."
     Your Comment: "Your comment"

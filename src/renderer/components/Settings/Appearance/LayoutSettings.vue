@@ -241,138 +241,6 @@
     </div>
   </FtSettingsSection>
   <FtSettingsSection
-    v-if="usingElectron || IS_CAPACITOR"
-    :title="t('Settings.Theme Settings.Sections.Tabs')"
-    :icon="['fas', 'horizontal-tabs']"
-  >
-    <div class="settingsRows">
-      <FtSettingsRow
-        v-if="usingElectron"
-        :title="t('Settings.Theme Settings.Tab Layout.Tab Layout')"
-        :icon="['fas', 'vertical-tabs']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Theme Settings.Tab Layout.Tab Layout')"
-          :value="tabBarPosition"
-          setting-key="tabBarPosition"
-          :select-names="tabBarPositionNames"
-          :select-values="TAB_BAR_POSITIONS"
-          :option-icons="[['fas', 'panel-top'], ['fas', 'panel-bottom'], ['fas', 'panel-left'], ['fas', 'panel-right']]"
-          @change="store.dispatch('updateTabBarPosition', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingSwitchRow
-        setting="showTabIcons"
-        :title="$t('Settings.Theme Settings.Show Tab Icons')"
-        :description="tabsOffHint"
-        :icon="['fas', 'images']"
-        :disabled="!store.getters.getTabsEnabled"
-      >
-        <template
-          v-if="usingElectron && showTabIcons"
-          #details
-        >
-          <FtButton
-            class="loadTabIconsButton"
-            :label="loadingTabIcons
-              ? $t('Settings.Theme Settings.Loading Missing Tab Icons')
-              : $t('Settings.Theme Settings.Load Missing Tab Icons')"
-            :icon="['fas', 'download']"
-            :disabled="loadingTabIcons || !hasMissingTabIcons"
-            @click="loadTabIcons"
-          />
-        </template>
-      </FtSettingSwitchRow>
-      <FtSettingSwitchRow
-        setting="showTabPreviews"
-        :title="$t('Settings.Theme Settings.Show Tab Previews')"
-        :description="tabsOffHint"
-        :icon="['fas', 'eye']"
-        :disabled="!store.getters.getTabsEnabled"
-      />
-      <template v-if="usingElectron">
-        <FtSettingSwitchRow
-          setting="newTabButtonNextToTabs"
-          :title="$t('Settings.Theme Settings.Show New Tab Button Next to Tabs')"
-          :icon="['fas', 'plus']"
-          :disabled="!store.getters.getTabsEnabled"
-        />
-        <FtSettingSwitchRow
-          setting="toggleTabPlaybackWithIcon"
-          :title="$t('Settings.Theme Settings.Toggle Playback With Tab Icon')"
-          :description="$t('Tooltips.Theme Settings.Toggle Playback With Tab Icon')"
-          :icon="['fas', 'play']"
-          :disabled="!store.getters.getTabsEnabled"
-        />
-        <FtSettingSwitchRow
-          setting="switchTabsOnMouseRelease"
-          :title="$t('Settings.Theme Settings.Switch Tabs on Mouse Release')"
-          :description="$t('Tooltips.Theme Settings.Switch Tabs on Mouse Release')"
-          :icon="['fas', 'arrow-pointer']"
-          :disabled="!store.getters.getTabsEnabled"
-        />
-        <FtSettingsRow
-          :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
-          :icon="['fas', 'circle-half-stroke']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
-            :value="store.getters.getTabLoadingIndicator"
-            setting-key="tabLoadingIndicator"
-            :select-names="[
-              t('Settings.Theme Settings.Tab Loading Indicator.Bar'),
-              t('Settings.Theme Settings.Tab Loading Indicator.Dot')
-            ]"
-            :select-values="['bar', 'dot']"
-            :option-icons="[['fas', 'minus'], ['fas', 'circle']]"
-            @change="store.dispatch('updateTabLoadingIndicator', $event)"
-          />
-        </FtSettingsRow>
-      </template>
-      <FtSettingsRow
-        :title="$t('Settings.Theme Settings.Tab Width')"
-        :description="tabsOffHint || $t('Tooltips.Theme Settings.Tab Width')"
-        :icon="['fas', 'right-left']"
-      >
-        <FtSlider
-          hide-label
-          :label="$t('Settings.Theme Settings.Tab Width')"
-          :default-value="fixedTabWidthSliderValue"
-          setting-key="fixedTabWidth"
-          :min-value="AUTO_TAB_WIDTH_SLIDER_VALUE"
-          :max-value="MAX_FIXED_TAB_WIDTH"
-          :step="FIXED_TAB_WIDTH_STEP"
-          :min-value-label="$t('Global.Auto')"
-          :disabled="!store.getters.getTabsEnabled"
-          value-extension="px"
-          @input="previewFixedTabWidth"
-          @change="updateFixedTabWidth"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        v-if="usingElectron && isVerticalTabBarPosition(tabBarPosition)"
-        :title="$t('Settings.Theme Settings.Vertical Tab Height')"
-        :icon="['fas', 'grip-lines']"
-      >
-        <FtSlider
-          hide-label
-          :label="$t('Settings.Theme Settings.Vertical Tab Height')"
-          :default-value="verticalTabHeight"
-          setting-key="verticalTabHeight"
-          :min-value="MIN_VERTICAL_TAB_HEIGHT"
-          :max-value="MAX_VERTICAL_TAB_HEIGHT"
-          :step="VERTICAL_TAB_HEIGHT_STEP"
-          value-extension="px"
-          @input="previewVerticalTabHeight"
-          @change="verticalTabHeight = $event"
-        />
-      </FtSettingsRow>
-    </div>
-    <FtRelatedSettings topic="tabAppearance" />
-  </FtSettingsSection>
-  <FtSettingsSection
     :title="t('Settings.Theme Settings.Sections.Scrolling')"
     :icon="['fas', 'arrow-down']"
   >
@@ -437,61 +305,6 @@
         />
       </FtSettingsRow>
     </div>
-  </FtSettingsSection>
-  <FtSettingsSection
-    :title="t('Settings.Theme Settings.Sections.Notifications')"
-    :icon="['fas', 'bell']"
-  >
-    <div class="settingsRows">
-      <FtSettingsRow
-        :title="$t('Settings.Theme Settings.Toast Position.Toast Position')"
-        :icon="['fas', 'message']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Theme Settings.Toast Position.Toast Position')"
-          :value="toastPosition"
-          setting-key="toastPosition"
-          :select-names="toastPositionNames"
-          :select-values="TOAST_POSITION_VALUES"
-          :option-icons="getOptionIcons(TOAST_POSITION_VALUES, TOAST_POSITION_ICONS)"
-          @change="updateToastPosition"
-        />
-        <template #details>
-          <FtButton
-            class="testToastButton"
-            :label="t('Settings.Theme Settings.Toast Position.Test Toast')"
-            :icon="['fas', 'message']"
-            @click="showTestToast"
-          />
-        </template>
-      </FtSettingsRow>
-      <FtSettingSwitchRow
-        setting="showToastTimeoutIndicator"
-        :title="$t('Settings.Theme Settings.Show Toast Timeout Indicator')"
-        :icon="['fas', 'clock']"
-      />
-      <FtSettingSwitchRow
-        setting="onlyShowImportantToasts"
-        :title="$t('Settings.Theme Settings.Only Show Important Notifications')"
-        :tooltip="$t('Tooltips.Theme Settings.Only Show Important Notifications')"
-        :icon="['fas', 'bell-slash']"
-      />
-      <FtSettingsRow
-        v-if="!IS_CAPACITOR && !onlyShowImportantToasts"
-        :title="$t('Settings.Theme Settings.Show Progress as Notification')"
-        :tooltip="$t('Tooltips.Theme Settings.Show Progress as Notification')"
-        :icon="['fas', 'bars-progress']"
-      >
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Show Progress as Notification')"
-          hide-label
-          :default-value="store.getters.getEffectiveShowProgressBarToast"
-          setting-key="showProgressBarToast"
-          @change="store.dispatch('updateShowProgressBarToast', $event)"
-        />
-      </FtSettingsRow>
-    </div>
     <FtPrompt
       v-if="restartPromptSetting !== null"
       autosize
@@ -502,7 +315,6 @@
       :option-icons="[['fas', 'arrows-rotate'], ['fas', 'xmark']]"
       @click="handleRestartPrompt"
     />
-    <FtRelatedSettings topic="appNotifications" />
   </FtSettingsSection>
 </template>
 
@@ -510,42 +322,23 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtButton from '../../FtButton/FtButton.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
 import {
-  AUTO_TAB_WIDTH_SLIDER_VALUE,
-  FIXED_TAB_WIDTH_STEP,
-  MAX_FIXED_TAB_WIDTH,
-  normalizeFixedTabWidth
-} from '../../../constants/tabWidth'
-import {
-  MAX_VERTICAL_TAB_HEIGHT,
-  MIN_VERTICAL_TAB_HEIGHT,
-  VERTICAL_TAB_HEIGHT_STEP
-} from '../../../constants/tabHeight'
-import {
-  isVerticalTabBarPosition,
-  normalizeTabBarPosition,
-  TAB_BAR_POSITIONS
-} from '../../../constants/tabBarPosition'
-import {
   MAX_SCROLLBAR_THUMB_WIDTH,
   MIN_SCROLLBAR_THUMB_WIDTH,
   normalizeScrollbarThumbWidth,
   SCROLLBAR_THUMB_WIDTH_STEP
 } from '../../../constants/scrollbar'
-import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../../../constants/toastPosition'
 import { setAnimationSpeed } from '../../../helpers/animationSpeed'
 import {
   MAX_SCROLL_SPEED,
@@ -553,22 +346,11 @@ import {
   normalizeScrollSpeed,
   SCROLL_SPEED_STEP
 } from '../../../helpers/scrollSpeed'
-import { getMissingTabAvatarTabs, loadMissingTabAvatars } from '../../../helpers/loadTabAvatars'
-import { showToast } from '../../../helpers/utils'
-import { getOptionIcons } from '../../../helpers/settingOptionIcons'
 import { CAPACITOR_UI_SCALE_MIN, CAPACITOR_UI_SCALE_MAX } from '../../../helpers/capacitorUiScale'
 import { UI_SCALE } from '../../../../constants.js'
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from '../../../helpers/appFont'
 
 const { t } = useI18n()
-
-// Tabs can only be turned off in General in the mobile apps.
-const tabsOffHint = computed(() => store.getters.getTabsEnabled
-  ? ''
-  : t('Settings.Turn On Elsewhere', {
-      setting: t('Settings.General Settings.Enable Tabs'),
-      location: t('Settings.General Settings.General Settings')
-    }))
 
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 /** @type {boolean} */
@@ -617,44 +399,6 @@ const linkUnderlineNames = computed(() => [
 /** @type {import('vue').ComputedRef<'hover' | 'never' | 'always'>} */
 const linkUnderline = computed(() => store.getters.getLinkUnderline)
 
-const toastPositionNames = computed(() => [
-  t('Settings.Theme Settings.Toast Position.Bottom Left'),
-  t('Settings.Theme Settings.Toast Position.Bottom Center'),
-  t('Settings.Theme Settings.Toast Position.Bottom Right'),
-  t('Settings.Theme Settings.Toast Position.Top Left'),
-  t('Settings.Theme Settings.Toast Position.Top Center'),
-  t('Settings.Theme Settings.Toast Position.Top Right')
-])
-
-/** @type {import('vue').ComputedRef<'bottom-left' | 'bottom-center' | 'bottom-right' | 'top-left' | 'top-center' | 'top-right'>} */
-const toastPosition = computed(() => normalizeToastPosition(store.getters.getToastPosition))
-let toastPositionUpdatePromise = Promise.resolve()
-
-/**
- * @param {'bottom-left' | 'bottom-center' | 'bottom-right' | 'top-left' | 'top-center' | 'top-right'} value
- */
-function updateToastPosition(value) {
-  toastPositionUpdatePromise = store.dispatch('updateToastPosition', value)
-}
-
-async function showTestToast() {
-  await toastPositionUpdatePromise
-  showToast({
-    message: t('Settings.Theme Settings.Toast Position.Test Toast'),
-    icon: ['fas', 'message'],
-    important: true
-  })
-}
-
-const tabBarPositionNames = computed(() => [
-  t('Settings.Theme Settings.Tab Layout.Horizontal Top'),
-  t('Settings.Theme Settings.Tab Layout.Horizontal Bottom'),
-  t('Settings.Theme Settings.Tab Layout.Vertical Left'),
-  t('Settings.Theme Settings.Tab Layout.Vertical Right')
-])
-
-const tabBarPosition = computed(() => normalizeTabBarPosition(store.getters.getTabBarPosition))
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const expandSideBar = computed(() => {
   return store.getters.getExpandSideBar
@@ -674,75 +418,6 @@ function handleExpandSideBar(value) {
   }
 
   store.dispatch('updateExpandSideBar', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const onlyShowImportantToasts = computed(() => store.getters.getOnlyShowImportantToasts)
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const showTabIcons = computed(() => store.getters.getShowTabIcons)
-const hasMissingTabIcons = computed(() => getMissingTabAvatarTabs(store.getters.getTabs).length > 0)
-const loadingTabIcons = ref(false)
-
-async function loadTabIcons() {
-  if (loadingTabIcons.value) return
-  loadingTabIcons.value = true
-  try {
-    const { loaded, failed } = await loadMissingTabAvatars(store.getters.getTabs)
-    if (loaded === 0 && failed === 0) {
-      showToast({
-        message: t('Settings.Theme Settings.No Missing Tab Icons'),
-        icon: ['fas', 'circle-info'],
-      })
-    } else if (failed > 0) {
-      showToast({
-        message: t('Settings.Theme Settings.Loaded Tab Icons With Failures', { loaded, failed }),
-        icon: ['fas', 'circle-exclamation'],
-      })
-    } else {
-      showToast({
-        message: t('Settings.Theme Settings.Loaded Tab Icons', { count: loaded }, loaded),
-        icon: ['fas', 'check'],
-      })
-    }
-  } finally {
-    loadingTabIcons.value = false
-  }
-}
-
-/** @type {import('vue').ComputedRef<number>} */
-const fixedTabWidthSliderValue = computed(() =>
-  normalizeFixedTabWidth(store.getters.getFixedTabWidth) || AUTO_TAB_WIDTH_SLIDER_VALUE)
-
-/**
- * The saved tab width for a slider position, 0 for Auto.
- * @param {number} value
- */
-function tabWidthFromSlider(value) {
-  return value === AUTO_TAB_WIDTH_SLIDER_VALUE ? 0 : value
-}
-
-/**
- * @param {number} value
- */
-function previewFixedTabWidth(value) {
-  store.commit('setFixedTabWidth', tabWidthFromSlider(value))
-}
-
-/**
- * @param {number} value
- */
-function updateFixedTabWidth(value) {
-  store.dispatch('updateFixedTabWidth', tabWidthFromSlider(value))
-}
-
-const verticalTabHeight = useSetting('verticalTabHeight')
-
-/**
- * @param {number} value
- */
-function previewVerticalTabHeight(value) {
-  store.commit('setVerticalTabHeight', value)
 }
 
 const uiScale = useSetting('uiScale')
@@ -844,12 +519,3 @@ async function handleRestartPrompt(value) {
   }
 }
 </script>
-
-<style scoped>
-/* Buttons that act on a row's setting sit below its text. */
-.testToastButton,
-.loadTabIconsButton {
-  margin-block-start: 8px;
-  margin-inline-start: 0;
-}
-</style>

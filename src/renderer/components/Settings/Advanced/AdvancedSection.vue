@@ -11,7 +11,6 @@
         <ExternalSoftwareSettings v-if="USING_ELECTRON || (IS_ANDROID && supportsYtDlp)" />
       </template>
       <template v-else>
-        <TabUnloadingSettings v-if="USING_ELECTRON || IS_ANDROID" />
         <ExperimentalSettings v-if="USING_ELECTRON" />
         <DiagnosticsSettings />
       </template>
@@ -20,7 +19,6 @@
 </template>
 
 <script setup>
-import TabUnloadingSettings from './TabUnloadingSettings.vue'
 import ExperimentalSettings from './ExperimentalSettings.vue'
 import DiagnosticsSettings from './DiagnosticsSettings.vue'
 import ExternalPlayerSettings from './ExternalPlayerSettings.vue'
