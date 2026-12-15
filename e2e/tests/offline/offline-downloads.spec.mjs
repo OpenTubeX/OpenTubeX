@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { test, expect, abortUnmockedRequest, choosePickerPaths, goTo, repoRoot, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
+import { DEMO_MEDIA_DURATION_SECONDS, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { IpcChannels } from '../../../src/constants.js'
 import { activeTab, openMockedVideo, openPlayerOptions, playWhenLoaded, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 
@@ -150,6 +150,7 @@ test.describe('download of a video opened without it', () => {
 })
 
 test.describe('download of a section of a video', () => {
+  const sectionPath = path.join(repoRoot, 'e2e/fixtures/media/short-demo.webm')
   test.use({
     seed: {
       settings: { enableDownloads: true, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true },
@@ -159,10 +160,10 @@ test.describe('download of a section of a video', () => {
         title: 'Offline download',
         status: 'completed',
         mode: 'video',
-        destination: mediaPath,
-        destinations: [mediaPath],
-        files: [{ videoId: 'jNQXAC9IVRw', path: mediaPath, extension: 'webm' }],
-        retryPayload: { videoId: 'jNQXAC9IVRw', endTime: '0:03' },
+        destination: sectionPath,
+        destinations: [sectionPath],
+        files: [{ videoId: 'jNQXAC9IVRw', path: sectionPath, extension: 'webm', duration: 4 }],
+        retryPayload: { videoId: 'jNQXAC9IVRw', endTime: '0:04' },
       }],
     },
   })
@@ -207,7 +208,9 @@ test.describe('download of a section of a video', () => {
     await playWhenLoaded(video)
     const onlineStart = await video.evaluate(element => element.currentTime)
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(onlineStart)
-    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.videoId)).toBe('jNQXAC9IVRw')
+    // With the whole video's length, not the section's
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.lengthSeconds))
+      .toBe(DEMO_MEDIA_DURATION_SECONDS)
   })
 })
 

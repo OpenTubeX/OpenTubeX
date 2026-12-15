@@ -3386,7 +3386,8 @@ export default defineComponent({
         this.activeFormat = 'legacy'
       }
       applySource(this, source)
-      if (Number.isFinite(file.duration) && file.duration > 0) {
+      // A section's length isn't the video's, which its history records
+      if (Number.isFinite(file.duration) && file.duration > 0 && !isSectionDownload(download)) {
         this.videoLengthSeconds = file.duration
       }
       this.thumbnail = download.thumbnail || this.thumbnail
@@ -6411,7 +6412,7 @@ export default defineComponent({
         Number.isFinite(mediaMetadata?.duration) &&
         mediaMetadata.duration > 0 &&
         // A recently ended stream may only keep its last hours available
-        (this.localFilePlayback || this.isPostLiveDvr || !Number.isFinite(this.videoLengthSeconds) || this.videoLengthSeconds <= 0)
+        ((this.localFilePlayback && !this.localPlaybackIsSection) || this.isPostLiveDvr || !Number.isFinite(this.videoLengthSeconds) || this.videoLengthSeconds <= 0)
       ) {
         this.videoLengthSeconds = mediaMetadata.duration
       }
