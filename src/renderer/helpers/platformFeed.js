@@ -589,6 +589,9 @@ export async function refreshPlatformFeed() {
   const { signal } = refresh
   // Keep a hidden Android app running until the refresh ends
   const releaseBackgroundHold = holdAndroidBackgroundWork()
+  // Named before the platforms sync, so that windows waiting for a refresh
+  // canceled meanwhile don't start another one for channels that failed before
+  refresh.attempt(getFollowedChannels().map(getPlatformChannelKey))
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
     // Their sync is optional, so the feed still refreshes the local follows without it.
