@@ -171,13 +171,18 @@ function fromLocalStorageCache(items, history) {
  * module does not open the feed-cache datastore when RSS feeds are disabled.
  */
 let rssFeedCacheLoadPromise = null
+/**
+ * Whether the cache loaded, also when that failed. Until then, the feeds
+ * can't tell whether they are empty or still have to load.
+ */
+export const rssFeedCacheReady = shallowRef(false)
 function loadRssFeedCache() {
   rssFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
     localStorageKeys: ['rssFeedItems', 'rssFeedSeenHistory'],
     toDocuments: fromLocalStorageCache,
     apply: documents => applyCachedFeeds(/** @type {Map<string, RssFeedCacheDocument>} */ (documents)),
     save: saveRssFeedCache
-  })
+  }).finally(() => { rssFeedCacheReady.value = true })
   return rssFeedCacheLoadPromise
 }
 export const rssFeedCacheLoaded = {

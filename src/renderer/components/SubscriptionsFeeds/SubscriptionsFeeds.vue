@@ -122,7 +122,7 @@ import { useTabContext } from '../../tabs/TabContext'
 const { t } = useI18n()
 useKeepAliveEffectScope()
 
-const { feeds, feedUrls, feedAvatars, items: followedItems } = useFollowedRssFeedItems()
+const { feeds, feedUrls, feedAvatars, items: followedItems, cacheLoading } = useFollowedRssFeedItems()
 // The items of the feed that the header's filter picks
 const items = computed(() => activeRssFeedFilter.value === 'all'
   ? followedItems.value
@@ -147,7 +147,8 @@ const errorFeedUrls = computed(() => rssFeedErrors.value.filter(url => feedUrls.
 const shownFeedsFailed = computed(() => activeRssFeedFilter.value === 'all'
   ? errorFeedUrls.value.length === feeds.value.length
   : errorFeedUrls.value.includes(activeRssFeedFilter.value))
-const isLoading = computed(() => rssFeedsRefreshing.value)
+// The feeds that the cache lacks start loading once it loaded, so it doesn't show them empty before
+const isLoading = computed(() => rssFeedsRefreshing.value || cacheLoading.value)
 
 const panelRef = useTemplateRef('panelRef')
 const bannerRef = useTemplateRef('bannerRef')

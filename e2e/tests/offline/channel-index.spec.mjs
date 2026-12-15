@@ -130,6 +130,8 @@ test('a channel that cannot load shows its saved copy, and the command palette f
   state.isBackOnline = () => page.evaluate(() => window.e2eRetried === true)
   await content.locator('.savedChannelNotice').getByRole('button', { name: 'Retry' }).click()
   await expect(content.locator('.savedChannelNotice')).toBeHidden()
+  // The search results stay shown, not only in the DOM
+  await expect(content.locator('.channelSearchResults')).toBeVisible()
   await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
   await page.locator('.channelDetails:visible #videosTab').click()
   await expect(content.locator('#videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))

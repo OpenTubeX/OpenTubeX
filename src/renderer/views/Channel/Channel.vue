@@ -487,6 +487,11 @@ import {
   parseChannelHomeTab,
   isLocalPlaylistAlertError
 } from '../../helpers/api/local'
+import {
+  getChannelPlaylistSortFilters,
+  selectCreatedChannelPlaylists,
+  sortChannelPlaylists
+} from '../../helpers/api/local-channel-playlists'
 import { parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
 import { isHistoryEntryWatched } from '../../helpers/history'
@@ -514,7 +519,7 @@ import {
 } from '../../helpers/channelIndex'
 import { channelIndexItemPublished, compareChannelIndexSearchResults, UNLISTED_VIDEOS } from '../../../channelIndex'
 import { useChannelTabIndexing } from './useChannelTabIndexing'
-import { connectionEvents, getConnectionState, getWaitingOrigins } from '../../helpers/networkRecovery'
+import { connectionEvents, getConnectionState, getWaitingOrigins, retryWaitingRequests } from '../../helpers/networkRecovery'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -531,6 +536,8 @@ const ownRouteFullPaths = []
 let pendingTabRoute = null
 let isReplacingTabRoute = false
 let channelRouteGeneration = 0
+/** The load whose requests wait for the connection while its saved copy shows, by its route generation */
+let savedCopyWaitingGeneration = -1
 let autoRefreshOnSortByChangeEnabled = false
 /** @type {import('youtubei.js').YT.Channel|null} */
 let channelInstance = null
@@ -676,7 +683,7 @@ watch(() => store.getters.getAvoidTranslation === 'entire_app' &&
   const reload = ++preferenceReloads
   await loadChannelRoute()
   // Not the load generation: a fallback to Invidious starts a new one
-  if (query && reload === preferenceReloads && channelId === id.value && route.query.searchQueryText === query) {
+  if (query && reload === preferenceReloads && channelId === id.value && route.query.searchQueryText === query && !showsSearch(query)) {
     newSearch(query)
   }
 })
@@ -686,10 +693,16 @@ const channelLoadFailed = ref(false)
 
 /** Loads the channel again, with the search its route keeps */
 async function retryChannel() {
+  // A load that waits for the connection to return tries again now instead of
+  // after its backoff, and replaces the saved copy once it loads
+  if (showsSavedChannel.value && !errorMessage.value && savedCopyWaitingGeneration === channelRouteGeneration) {
+    await retryWaitingRequests()
+    return
+  }
   const query = route.query.searchQueryText ?? ''
   const channelId = id.value
   await loadChannelRoute()
-  if (query && !errorMessage.value && channelId === id.value && route.query.searchQueryText === query) {
+  if (query && !errorMessage.value && channelId === id.value && route.query.searchQueryText === query && !showsSearch(query)) {
     newSearch(query)
   }
 }
@@ -1030,11 +1043,8 @@ onMounted(async () => {
     })
   }
 
-  // Unless the saved copy restored it already
-  const oldQuery = route.query.searchQueryText ?? ''
-  if (oldQuery !== '' && !(showsSavedChannel.value && lastSearchQuery.value === oldQuery)) {
-    newSearch(oldQuery)
-  }
+  // Unless the saved copy or the load after it restored it already
+  restoreRouteSearch()
 })
 
 onBeforeUnmount(() => {
@@ -1298,7 +1308,7 @@ async function getChannelLocal() {
       return tabs.includes(tab)
     })
 
-    leaveSavedChannel('local')
+    const leftSavedChannel = leaveSavedChannel('local')
     currentTab.value = currentOrFirstTab(route.params.currentTab)
     showSearchBar.value = channelInstance.has_search
 
@@ -1306,6 +1316,7 @@ async function getChannelLocal() {
     fetchTab(currentTab.value)
 
     isLoading.value = false
+    if (leftSavedChannel) restoreRouteSearch()
   } catch (err) {
     // A failure for a channel we already left must not show its error or start
     // the Invidious fallback for the channel that replaced it.
@@ -1545,12 +1556,13 @@ async function getChannelInfoInvidious() {
       return tabs.includes(tab) && tab !== 'home'
     })
 
-    leaveSavedChannel('invidious')
+    const leftSavedChannel = leaveSavedChannel('invidious')
     currentTab.value = currentOrFirstTab(route.params.currentTab)
     channelLoaded = true
     fetchTab(currentTab.value)
 
     isLoading.value = false
+    if (leftSavedChannel) restoreRouteSearch()
   } catch (err) {
     // A newer load owns the page now; its own errors and fallbacks apply.
     if (!isCurrentLoad()) return
@@ -2130,33 +2142,18 @@ async function getChannelPlaylistsLocal() {
     await ensureChannelInstance()
     if (!isCurrentRequest()) return
 
-    let playlistsTab = await channelInstance.getPlaylists()
+    // Only the channel's own playlists, without the categories of other ones
+    let playlistsTab = await selectCreatedChannelPlaylists(await channelInstance.getPlaylists())
     if (!isCurrentRequest()) return
-
-    // some channels have more categories of playlists than just "Created Playlists" e.g. https://www.youtube.com/channel/UCez-2shYlHQY3LfILBuDYqQ
-    // for the moment we just want the "Created Playlists" category that has all playlists in it
-
-    if (playlistsTab.content_type_filters.length > 1) {
-      /**
-       * @type {import('youtubei.js').YTNodes.ChannelSubMenu}
-       */
-      const menu = playlistsTab.current_tab.content.sub_menu
-      const createdPlaylistsFilter = menu.content_type_sub_menu_items.find(contentType => {
-        const url = `https://youtube.com/${contentType.endpoint.metadata.url}`
-        return new URL(url).searchParams.get('view') === '1'
-      }).title
-
-      playlistsTab = await playlistsTab.applyContentTypeFilter(createdPlaylistsFilter)
-      if (!isCurrentRequest()) return
-    }
 
     // YouTube seems to allow the playlists tab to be sorted even if it only has one playlist
     // as it doesn't make sense to sort a list with a single playlist in it, we'll hide the sort by element if there is a single playlist
-    showPlaylistSortBy.value = playlistsTab.sort_filters.length > 1 && playlistsTab.playlists.length > 1
+    const sortFilters = getChannelPlaylistSortFilters(playlistsTab)
+    showPlaylistSortBy.value = sortFilters.length > 1 && playlistsTab.playlists.length > 1
 
     if (showPlaylistSortBy.value && playlistSortBy.value !== 'newest') {
       const index = PLAYLIST_SELECT_VALUES.indexOf(playlistSortBy.value)
-      playlistsTab = await playlistsTab.applySort(playlistsTab.sort_filters[index])
+      playlistsTab = await sortChannelPlaylists(playlistsTab, sortFilters[index])
     }
 
     if (!isCurrentRequest()) {
@@ -3444,6 +3441,8 @@ const savedChannelDate = computed(() => {
  *   which keeps loading without a saved copy
  */
 async function showSavedChannel(message) {
+  // A load that failed doesn't wait anymore, also when there is no saved copy
+  if (message !== null) savedCopyWaitingGeneration = -1
   const channelId = id.value
   const routeGeneration = channelRouteGeneration
   const indexed = await loadIndexedChannel(channelId)
@@ -3457,6 +3456,7 @@ async function showSavedChannel(message) {
   }
 
   apiUsed = 'saved'
+  savedCopyWaitingGeneration = message === null ? routeGeneration : -1
   indexedChannel.value = indexed
   showsSavedChannel.value = true
   errorMessage.value = ''
@@ -3501,9 +3501,10 @@ async function showSavedChannel(message) {
 /**
  * Shows the channel as it loaded after the saved copy, whose tabs load again.
  * @param {'local' | 'invidious'} api
+ * @returns {boolean} whether the saved copy showed
  */
 function leaveSavedChannel(api) {
-  if (!showsSavedChannel.value) return
+  if (!showsSavedChannel.value) return false
   showsSavedChannel.value = false
   apiUsed = api
   loadedTabs.clear()
@@ -3514,6 +3515,21 @@ function leaveSavedChannel(api) {
   showShortSortBy.value = sortable
   showLiveSortBy.value = sortable
   showPlaylistSortBy.value = sortable
+  return true
+}
+
+/**
+ * Whether the search tab shows the results of `query`
+ * @param {string} query
+ */
+function showsSearch(query) {
+  return currentTab.value === 'search' && lastSearchQuery.value === query
+}
+
+/** Searches the live channel for the search its route keeps, such as one the saved copy showed */
+function restoreRouteSearch() {
+  const query = route.query.searchQueryText ?? ''
+  if (query !== '' && !showsSearch(query)) newSearch(query)
 }
 
 /** The origin the channel loads from, whose requests wait while it is unreachable */
