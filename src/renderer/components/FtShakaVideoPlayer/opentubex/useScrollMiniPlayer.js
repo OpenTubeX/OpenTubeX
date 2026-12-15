@@ -197,14 +197,20 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     const pill = getFloatingNavigationPill()
     const floating = Boolean(pill)
     let left = Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.left - MARGIN)
-    const right = Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.right - MARGIN)
-    const available = Math.max(0, getViewportWidth() - left - right)
-    let width = available
+    let end = getViewportWidth() - Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.right - MARGIN)
+    let width = Math.max(0, end - left)
     const pillBounds = pill?.getBoundingClientRect()
     // A hidden pill measures 0 wide, so the bar keeps the whole width.
     if (pillBounds?.width > 0) {
-      width = Math.min(available, Math.max(FLOATING_MINI_BAR_MIN_WIDTH, pillBounds.width))
-      left = Math.min(Math.max(left, pillBounds.left + (pillBounds.width - width) / 2), left + available - width)
+      // Stay within the navigation bar's padding, which keeps the pill clear
+      // of the safe areas, so the pill can always widen to the bar.
+      const nav = pill.parentElement
+      const navBounds = nav.getBoundingClientRect()
+      const navStyle = getComputedStyle(nav)
+      left = Math.max(left, navBounds.left + parseFloat(navStyle.paddingLeft))
+      end = Math.min(end, navBounds.right - parseFloat(navStyle.paddingRight))
+      width = Math.min(Math.max(0, end - left), Math.max(FLOATING_MINI_BAR_MIN_WIDTH, pillBounds.width))
+      left = Math.min(Math.max(left, pillBounds.left + (pillBounds.width - width) / 2), end - width)
     }
     return {
       left,
