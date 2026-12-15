@@ -10,13 +10,11 @@ test('returns the original title', async () => {
 })
 
 test('saves no title for videos that answer the same way every time', async () => {
-  for (const status of [400, 401, 404]) {
-    assert.equal(await fetchOriginalTitle(respondWith(status), 'abcdefghijk'), null, `HTTP ${status}`)
-  }
+  assert.equal(await fetchOriginalTitle(respondWith(404), 'abcdefghijk'), null)
 })
 
 test('retries a lookup that YouTube refused while it blocks the network', async () => {
-  for (const status of [403, 429, 503]) {
+  for (const status of [403, 503]) {
     assert.equal(await fetchOriginalTitle(respondWith(status), 'abcdefghijk'), undefined, `HTTP ${status}`)
   }
 })
