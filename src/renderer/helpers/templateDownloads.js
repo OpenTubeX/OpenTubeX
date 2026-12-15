@@ -3,6 +3,7 @@ import { ytDlp } from './ytDlp'
 import { folders } from '../platform/folders'
 import { showToast } from './utils'
 import { downloadStartFailedMessage } from './downloadErrors'
+import { withTimeoutFallback } from '../../sharedUtils.js'
 import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
@@ -27,7 +28,7 @@ export function getRssEpisodeDownloadFields(externalUrl) {
     })
   // A download needs the click's user activation, which only lasts a few
   // seconds, so a slow lookup leaves out the feed rather than the download
-  return Promise.race([lookup, new Promise(resolve => setTimeout(() => resolve({}), RSS_EPISODE_LOOKUP_MS))])
+  return withTimeoutFallback(lookup, RSS_EPISODE_LOOKUP_MS, {})
 }
 
 const ACTIVE_DOWNLOAD_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
