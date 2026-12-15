@@ -19,56 +19,85 @@ export function normalizeSearchText(value, locale) {
 const NON_ASCII = /[^\0-\x7f]/
 
 // Rows reused by every comparison, as searches compare hundreds of thousands of words
-let rowBuffers = [new Float64Array(64), new Float64Array(64), new Float64Array(64)]
+let rowBuffers = [new Int32Array(64), new Int32Array(64), new Int32Array(64)]
 
 /**
  * The edit distance between `first` and `second.slice(start, end)`, or
  * Infinity once it exceeds `maximum`.
  */
 function editDistance(first, second, start, end, maximum) {
-  const length = end - start
+  let firstStart = 0
+  let firstEnd = first.length
+  let secondStart = start
+  let secondEnd = end
+  // Matching boundary characters never increase optimal Damerau-Levenshtein distance.
+  while (firstStart < firstEnd && secondStart < secondEnd &&
+      first.charCodeAt(firstStart) === second.charCodeAt(secondStart)) {
+    firstStart++
+    secondStart++
+  }
+  while (firstEnd > firstStart && secondEnd > secondStart &&
+      first.charCodeAt(firstEnd - 1) === second.charCodeAt(secondEnd - 1)) {
+    firstEnd--
+    secondEnd--
+  }
+  const firstLen = firstEnd - firstStart
+  const length = secondEnd - secondStart
+  if (firstLen === 0) return length <= maximum ? length : Infinity
+  if (length === 0) return firstLen <= maximum ? firstLen : Infinity
+  // Fast paths for single substitution or adjacent transposition
+  if (firstLen === 1 && length === 1) return 1
+  if (firstLen === 2 && length === 2 &&
+      first.charCodeAt(firstStart) === second.charCodeAt(secondStart + 1) &&
+      first.charCodeAt(firstStart + 1) === second.charCodeAt(secondStart)) {
+    return 1
+  }
+  const inf = maximum + 1
   if (rowBuffers[0].length < length + 2) {
     const size = Math.max(length + 2, rowBuffers[0].length * 2)
-    rowBuffers = [new Float64Array(size), new Float64Array(size), new Float64Array(size)]
+    rowBuffers = [new Int32Array(size), new Int32Array(size), new Int32Array(size)]
   }
   // A match can never leave the diagonal band allowed by the edit budget.
   // Three rows retain adjacent transpositions without a full quadratic matrix.
   let [previousPrevious, previous, current] = rowBuffers
-  previousPrevious.fill(Infinity, 0, length + 2)
+  previousPrevious.fill(inf, 0, length + 2)
   for (let column = 0; column <= length; column++) previous[column] = column
-  current.fill(Infinity, 0, length + 2)
-  for (let row = 1; row <= first.length; row++) {
+  current.fill(inf, 0, length + 2)
+  for (let row = 1; row <= firstLen; row++) {
     const bandStart = Math.max(1, row - maximum)
     const bandEnd = Math.min(length, row + maximum)
-    const character = first.charCodeAt(row - 1)
-    current[bandStart - 1] = bandStart === 1 ? row : Infinity
-    let minimum = current[bandStart - 1]
+    const character = first.charCodeAt(firstStart + row - 1)
+    const border = bandStart === 1 ? row : inf
+    current[bandStart - 1] = border
+    let minimum = border
     for (let column = bandStart; column <= bandEnd; column++) {
-      const substitutionCost = character === second.charCodeAt(start + column - 1) ? 0 : 1
-      current[column] = Math.min(
-        previous[column] + 1,
-        current[column - 1] + 1,
-        previous[column - 1] + substitutionCost
-      )
+      const sc = second.charCodeAt(secondStart + column - 1)
+      let best = previous[column] + 1
+      const ins = current[column - 1] + 1
+      if (ins < best) best = ins
+      const sub = previous[column - 1] + (character === sc ? 0 : 1)
+      if (sub < best) best = sub
       if (
         row > 1 &&
         column > 1 &&
-        character === second.charCodeAt(start + column - 2) &&
-        first.charCodeAt(row - 2) === second.charCodeAt(start + column - 1)
+        character === second.charCodeAt(secondStart + column - 2) &&
+        first.charCodeAt(firstStart + row - 2) === sc
       ) {
-        current[column] = Math.min(current[column], previousPrevious[column - 2] + 1)
+        const trans = previousPrevious[column - 2] + 1
+        if (trans < best) best = trans
       }
-      minimum = Math.min(minimum, current[column])
+      current[column] = best
+      if (best < minimum) minimum = best
     }
     if (minimum > maximum) return Infinity
-    current[bandEnd + 1] = Infinity
+    current[bandEnd + 1] = inf
     const spare = previousPrevious
     previousPrevious = previous
     previous = current
     current = spare
   }
 
-  return previous[length]
+  return previous[length] <= maximum ? previous[length] : Infinity
 }
 
 export function findSubsequenceIndexes(query, candidate) {
@@ -162,6 +191,78 @@ const MIN_WORD_SCORE = 8
 const MIN_COMPACT_SCORE = 16
 
 /**
+ * Fast bitwise lower-bound check: returns true if `mask` is definitely missing
+ * more than `maxMissing` distinct characters from `queryMask` (maxMissing in 0..2).
+ * @param {number} queryMask
+ * @param {number} mask
+ * @param {number} maxMissing
+ */
+function exceedsMissingBitBound(queryMask, mask, maxMissing) {
+  const diff = queryMask & ~mask
+  if (diff === 0) return false
+  if (maxMissing === 0) return true
+  const withoutOne = diff & (diff - 1)
+  if (withoutOne === 0) return false
+  if (maxMissing === 1) return true
+  return (withoutOne & (withoutOne - 1)) !== 0
+}
+
+/**
+ * Boolean fast path for `Number.isFinite(fuzzyTextScore(query, candidate, candidateMask))`
+ * when callers already verified `!candidate.includes(query)` and only need match/no-match.
+ * Early-exits on the first matching word and uses precomputed `queryMask` bit-bounds.
+ * @param {string} query
+ * @param {string} candidate
+ * @param {number} [candidateMask]
+ * @param {number} [queryMask]
+ * @param {number} [compactQueryMask]
+ * @param {string} [compactQuery]
+ * @returns {boolean}
+ */
+export function hasFuzzyTextMatch(
+  query,
+  candidate,
+  candidateMask,
+  queryMask = textCharacterMask(query),
+  compactQueryMask = undefined,
+  compactQuery = undefined
+) {
+  if (query.length < 3) return false
+  candidateMask ??= textCharacterMask(candidate)
+  const edits = allowedEdits(query)
+  if (!exceedsMissingBitBound(queryMask, candidateMask, edits)) {
+    const missing = (queryMask & ~candidateMask) === 0 ? 0 : missingCharacters(query, candidateMask, false)
+    if (missing <= edits) {
+      for (let start = 0; start <= candidate.length;) {
+        let end = candidate.indexOf(' ', start)
+        if (end === -1) end = candidate.length
+        const length = end - start
+        const diff = Math.abs(query.length - length)
+        if (diff <= edits) {
+          const wordMask = textCharacterMask(candidate, start, end)
+          if (!exceedsMissingBitBound(queryMask, wordMask, edits) &&
+              ((queryMask & ~wordMask) === 0 || missingCharacters(query, wordMask, false) <= edits)) {
+            if (edits > 0 && editDistance(query, candidate, start, end, edits) <= edits) return true
+            if (Number.isFinite(subsequenceScore(query, candidate, start, end, false))) return true
+          }
+        } else if (missing === 0 && length >= query.length) {
+          const wordMask = textCharacterMask(candidate, start, end)
+          if ((queryMask & ~wordMask) === 0 && Number.isFinite(subsequenceScore(query, candidate, start, end, false))) {
+            return true
+          }
+        }
+        start = end + 1
+      }
+    }
+  }
+
+  const effectiveCompactQuery = compactQuery ?? (query.includes(' ') ? query.replaceAll(' ', '') : query)
+  const effectiveCompactMask = compactQueryMask ?? (effectiveCompactQuery === query ? queryMask : textCharacterMask(effectiveCompactQuery))
+  if ((effectiveCompactMask & ~candidateMask) !== 0) return false
+  return Number.isFinite(subsequenceScore(effectiveCompactQuery, candidate, 0, candidate.length, true))
+}
+
+/**
  * Scores how well `query` matches normalized text, lower being better, or
  * Infinity when it does not match. Searches score every record of large
  * libraries on each keystroke, so this allocates nothing.
@@ -195,16 +296,25 @@ export function fuzzyTextScore(query, candidate, candidateMask) {
   // An edit changes one character, and subsequences have every character
   candidateMask ??= textCharacterMask(candidate)
   const edits = allowedEdits(query)
-  const missing = missingCharacters(query, candidateMask, false)
-  if (missing <= edits) {
-    for (let start = 0, index = 0; start <= candidate.length; index++) {
-      let end = candidate.indexOf(' ', start)
-      if (end === -1) end = candidate.length
-      const length = end - start
-      if (Math.abs(query.length - length) <= edits ? missingCharacters(query, textCharacterMask(candidate, start, end), false) <= edits : missing === 0 && length >= query.length) {
-        bestScore = Math.min(bestScore, wordScore(query, candidate, start, end) + index / 100)
+  const queryMask = textCharacterMask(query)
+  if (!exceedsMissingBitBound(queryMask, candidateMask, edits)) {
+    const missing = (queryMask & ~candidateMask) === 0 ? 0 : missingCharacters(query, candidateMask, false)
+    if (missing <= edits) {
+      for (let start = 0, index = 0; start <= candidate.length; index++) {
+        let end = candidate.indexOf(' ', start)
+        if (end === -1) end = candidate.length
+        const length = end - start
+        if (Math.abs(query.length - length) <= edits) {
+          const wordMask = textCharacterMask(candidate, start, end)
+          if (!exceedsMissingBitBound(queryMask, wordMask, edits) &&
+              ((queryMask & ~wordMask) === 0 || missingCharacters(query, wordMask, false) <= edits)) {
+            bestScore = Math.min(bestScore, wordScore(query, candidate, start, end) + index / 100)
+          }
+        } else if (missing === 0 && length >= query.length) {
+          bestScore = Math.min(bestScore, wordScore(query, candidate, start, end) + index / 100)
+        }
+        start = end + 1
       }
-      start = end + 1
     }
   }
 

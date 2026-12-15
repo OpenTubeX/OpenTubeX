@@ -19,12 +19,15 @@ export const DATASTORE_OPTIONS = {
           AND length(${description}) > ${HISTORY_DESCRIPTION_MAX_LENGTH}`,
     }],
   },
-  playlists: { childField: 'videos' },
+  playlists: { childField: 'videos', childIndexes: ['videoId', 'playlistItemId'] },
   'watch-stats': { indexes: ['date'] },
+  // Expired recommendation pruning scans by updatedAt on every find()
+  recommendations: { indexes: ['updatedAt'] },
   // Each search looks up the saved one with the same query
   'search-history': { indexes: ['query'] },
   // `type` finds the removed videos of the subscriptions among the revisions
   'video-metadata-cache': { indexes: ['videoId', 'type'] },
-  // Channel pages read a channel's documents; counts and the palette read by kind
-  'channel-index': { indexes: ['channelId', 'kind'] },
+  // Channel pages read a channel's documents; counts and the palette read by kind;
+  // composite index accelerates per-channel tab reads during subscription refreshes.
+  'channel-index': { indexes: ['channelId', 'kind'], compositeIndexes: [['channelId', 'kind', 'tab']] },
 }

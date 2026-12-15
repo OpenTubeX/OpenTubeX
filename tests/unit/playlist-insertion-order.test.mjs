@@ -11,7 +11,7 @@ import { toRaw } from 'vue'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 const storeSource = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
-const mutations = vm.runInNewContext(storeSource.slice(storeSource.indexOf('const mutations ='), storeSource.indexOf('\nexport default')) + '\nmutations', { incrementPlaylistVideoCounts, toRaw })
+const mutations = vm.runInNewContext(storeSource.slice(storeSource.indexOf('const mutations ='), storeSource.indexOf('\nexport default')) + '\nmutations', { incrementPlaylistVideoCounts, toRaw, updateQuickBookmarkCountsForPlaylist () {} })
 const playlistTasksSource = await readFile(new URL('../../src/renderer/helpers/playlistTasks.js', import.meta.url), 'utf8')
 const refreshSource = playlistTasksSource.slice(playlistTasksSource.indexOf('export async function addMissingPlaylistVideos('), playlistTasksSource.indexOf('/**', playlistTasksSource.indexOf('export async function addMissingPlaylistVideos(')))
   .replace('export ', '')

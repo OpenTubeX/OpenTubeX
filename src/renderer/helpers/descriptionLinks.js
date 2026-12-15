@@ -1,6 +1,20 @@
-import autolinker from 'autolinker'
+import Autolinker from 'autolinker'
 
 const SHORT_NUMERIC_HASHTAG_PATTERN = /^\p{Number}{1,2}$/u
+
+// Every URL, e-mail address and phone number Autolinker links contains one of
+// these: international numbers start with `+`, and others have at least seven
+// digits in any grouping, such as `0123-45-6789`.
+const AUTOLINK_HINT = /[.@:+]|\d(?:\D*\d){6}/
+
+/**
+ * Whether Autolinker could find a URL, e-mail address or phone number in
+ * `text`, so plain text can skip it.
+ * @param {string} text
+ */
+export function mightContainAutolink(text) {
+  return AUTOLINK_HINT.test(text)
+}
 
 function linkYouTubeMatch(match) {
   if (match.type === 'hashtag' && SHORT_NUMERIC_HASHTAG_PATTERN.test(match.getHashtag())) {
@@ -14,13 +28,22 @@ function linkYouTubeMatch(match) {
 // the rest stays plain text, so we link those ourselves.
 // Autolinker skips text inside existing links and HTML attributes,
 // so the ones that came linked from the backend are left untouched.
-const HASHTAG_AND_HANDLE_OPTIONS = {
+const descriptionAutolinker = new Autolinker({
   hashtag: 'youtube',
   mention: 'youtube',
   // YouTube treats one- and two-digit `#` sequences as numbering. Numeric
   // hashtags become links once they contain at least three digits.
   replaceFn: linkYouTubeMatch
-}
+})
+
+const hashtagAndHandleAutolinker = new Autolinker({
+  hashtag: 'youtube',
+  mention: 'youtube',
+  replaceFn: linkYouTubeMatch,
+  urls: false,
+  email: false,
+  phone: false
+})
 
 /**
  * Links URLs, e-mail addresses, `#hashtags` and `@handles` in a plain text description.
@@ -28,7 +51,8 @@ const HASHTAG_AND_HANDLE_OPTIONS = {
  * @returns {string}
  */
 export function linkifyDescription(description) {
-  return autolinker.link(description, HASHTAG_AND_HANDLE_OPTIONS)
+  if (!description || !(description.includes('#') || mightContainAutolink(description))) return description
+  return descriptionAutolinker.link(description)
 }
 
 /**
@@ -38,12 +62,8 @@ export function linkifyDescription(description) {
  * @returns {string}
  */
 export function linkifyHashtagsAndHandles(html) {
-  return autolinker.link(html, {
-    ...HASHTAG_AND_HANDLE_OPTIONS,
-    urls: false,
-    email: false,
-    phone: false
-  })
+  if (!html || !/[#@]/.test(html)) return html
+  return hashtagAndHandleAutolinker.link(html)
 }
 
 /**

@@ -176,6 +176,33 @@ const relativeTimeAnyPatterns = new Map()
 /** @type {Map<string, number | null>} */
 const relativeTimeResults = new Map()
 
+/** @type {Map<string, number[]>} */
+const localePluralSamples = new Map()
+
+/**
+ * Picks one representative sample per Intl.PluralRules category for `locale`
+ * (always keeping 1 and 2 for languages that spell out singular/dual forms),
+ * cutting cold-start `formatToParts` calls from 567 down to ~42-84.
+ * @param {string} locale
+ * @returns {number[]}
+ */
+function getPluralSamples(locale) {
+  let samples = localePluralSamples.get(locale)
+  if (samples) return samples
+  const rules = new Intl.PluralRules(locale)
+  const seen = new Set()
+  samples = []
+  for (const amount of PLURAL_SAMPLES) {
+    const category = rules.select(amount)
+    if (amount <= 2 || !seen.has(category)) {
+      seen.add(category)
+      samples.push(amount)
+    }
+  }
+  localePluralSamples.set(locale, samples)
+  return samples
+}
+
 /**
  * Builds patterns such as "vor (\d+) tagen" from Intl's relative times.
  * Patterns with more text come first, so that "(\d+) min" doesn't match "(\d+) mo".
@@ -209,11 +236,12 @@ function getRelativeTimePatterns(locale) {
   // Only the word next to the number, for YouTube's wording that differs from Intl's,
   // such as Azerbaijani "6 ay əvvəl" instead of "6 ay öncə"
   const unitWords = createTemplates()
+  const samples = getPluralSamples(locale)
 
   for (const style of ['long', 'short', 'narrow']) {
     const format = new Intl.RelativeTimeFormat(locale, { numeric: 'always', style, numberingSystem: 'latn' })
     for (const [unit, duration] of Object.entries(RELATIVE_TIME_UNITS)) {
-      for (const amount of PLURAL_SAMPLES) {
+      for (const amount of samples) {
         const parts = format.formatToParts(-amount, unit)
         const first = parts.findIndex(part => part.type !== 'literal')
         if (first === -1) {
@@ -392,6 +420,10 @@ function getCompactNumberPatterns(locale) {
   return entry
 }
 
+/** @type {Map<string, number | null>} */
+const compactNumberResults = new Map()
+const COMPACT_NUMBER_CACHE_LIMIT = 512
+
 /**
  * Parses abbreviated counts such as "1.2M", "1,2 Mio." or "16万",
  * in English or the language set with `setYouTubeTextLanguage`.
@@ -399,11 +431,17 @@ function getCompactNumberPatterns(locale) {
  * @returns {number | null} `null` when the text has no abbreviated count
  */
 export function parseCompactNumber(text) {
+  if (typeof text !== 'string' || text.length === 0) return null
+  const cacheKey = `${youTubeTextLanguage}\u0000${text}`
+  const cached = compactNumberResults.get(cacheKey)
+  if (cached !== undefined) return cached
+
   const normalized = normalizeYouTubeText(text)
   const locales = [youTubeTextLanguage === 'en' ? null : getIntlLocale(youTubeTextLanguage), 'en'].filter(locale => locale !== null)
 
   // English abbreviations, such as Spanish "7,9 K", still use the language's decimal separator
   const { decimal } = getCompactNumberPatterns(locales[0])
+  let result = null
   for (const locale of locales) {
     const { patterns } = getCompactNumberPatterns(locale)
     for (const { regex, exponent } of patterns) {
@@ -416,10 +454,16 @@ export function parseCompactNumber(text) {
       const isFraction = fraction !== '' && (match[1][integer.length] === decimal || fraction.length !== 3)
       const digits = isFraction ? integer + fraction : match[1].replaceAll(/\D/g, '')
       const scale = exponent - (isFraction ? fraction.length : 0)
-      return scale >= 0 ? parseInt(digits + '0'.repeat(scale)) : Math.round(parseInt(digits) / 10 ** -scale)
+      result = scale >= 0 ? parseInt(digits + '0'.repeat(scale)) : Math.round(parseInt(digits) / 10 ** -scale)
+      break
     }
+    if (result !== null) break
   }
-  return null
+  if (compactNumberResults.size >= COMPACT_NUMBER_CACHE_LIMIT) {
+    compactNumberResults.clear()
+  }
+  compactNumberResults.set(cacheKey, result)
+  return result
 }
 
 /**
@@ -575,6 +619,30 @@ export function parseYouTubeDate(text) {
   return null
 }
 
+/** @type {Map<string, { offset: 0 | -1, regex: RegExp }[]>} */
+const relativeDayPatterns = new Map()
+
+function getRelativeDayPatterns(locale) {
+  let patterns = relativeDayPatterns.get(locale)
+  if (patterns) return patterns
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  patterns = []
+  for (const offset of /** @type {const} */ ([-1, 0])) {
+    const word = normalizeYouTubeText(format.format(offset, 'day'))
+    // "1 day ago" has a number, so it isn't a word for yesterday
+    // Words in scripts without spaces, such as "今日更新", have no boundaries
+    if (!/\d/.test(word)) {
+      const bounded = WORD_END_SCRIPTS.test(word)
+      patterns.push({
+        offset,
+        regex: new RegExp(`${bounded ? '(?<![\\p{L}\\p{M}])' : ''}${escapeRegExp(word)}${bounded ? '(?![\\p{L}\\p{M}])' : ''}`, 'u')
+      })
+    }
+  }
+  relativeDayPatterns.set(locale, patterns)
+  return patterns
+}
+
 /**
  * Recognizes "today" and "yesterday", in English or the language set with `setYouTubeTextLanguage`
  * @param {string} text
@@ -586,15 +654,8 @@ export function parseRelativeDay(text) {
   const locale = youTubeTextLanguage === 'en' ? null : getIntlLocale(youTubeTextLanguage)
   for (const candidate of [locale, 'en']) {
     if (candidate === null) continue
-    const format = new Intl.RelativeTimeFormat(candidate, { numeric: 'auto' })
-    for (const offset of [-1, 0]) {
-      const word = normalizeYouTubeText(format.format(offset, 'day'))
-      // "1 day ago" has a number, so it isn't a word for yesterday
-      // Words in scripts without spaces, such as "今日更新", have no boundaries
-      const bounded = WORD_END_SCRIPTS.test(word)
-      if (!/\d/.test(word) && new RegExp(`${bounded ? '(?<![\\p{L}\\p{M}])' : ''}${escapeRegExp(word)}${bounded ? '(?![\\p{L}\\p{M}])' : ''}`, 'u').test(normalized)) {
-        return /** @type {0 | -1} */ (offset)
-      }
+    for (const { offset, regex } of getRelativeDayPatterns(candidate)) {
+      if (regex.test(normalized)) return offset
     }
   }
   return null

@@ -655,6 +655,21 @@ test('operations through an asynchronous driver run one at a time', async (t) =>
   assert.equal((await store.findAsync({ _id: 'x' })).length, 1)
 })
 
+test('ID lists find, keep members of and remove integer IDs beyond 2^53', async (t) => {
+  // SQLite stores them as REAL but reads their JSON text as INTEGER
+  const large = 1000000000000000100
+  const store = memory(t, { childField: 'videos' })
+  await store.insertAsync([{ _id: large, tag: 'x', videos: [video('a')] }, { _id: 42, tag: 'x', videos: [video('b')] }])
+  await assert.rejects(store.insertAsync([{ _id: large }, { _id: 7 }]), /unique constraint/)
+
+  const found = await store.findAsync({ _id: { $in: [large, 42] } })
+  assert.deepEqual(found.map(doc => doc.videos.length), [1, 1])
+  assert.equal(await store.removeAsync({ _id: { $in: [large, 42] } }, { multi: true }), 2)
+  await store.insertAsync([{ _id: large, tag: 'x' }, { _id: 42, tag: 'x' }])
+  assert.equal(await store.removeAsync({ tag: 'x' }, { multi: true }), 2)
+  assert.equal(await store.countAsync({}), 0)
+})
+
 test('removing every document deletes members without reading any document', async (t) => {
   const driver = createNodeSqliteDriver(':memory:')
   const statements = []

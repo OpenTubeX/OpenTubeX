@@ -11,23 +11,35 @@ import { createNodeSqliteDriver } from './sqliteNodeDriver.js'
 
 export { createNodeSqliteDriver }
 
+// Heavy background caches get their own worker thread so subscription refreshes,
+// channel indexing, and sync snapshots never stall interactive reads/writes on
+// settings, history, playlists, profiles, or tab sessions.
+const BACKGROUND_CACHE_DATABASES = new Set([
+  'subscription-cache',
+  'channel-index',
+  'video-metadata-cache',
+  'sync-snapshot',
+  'feed-cache',
+])
+
 /**
- * Runs every desktop database in one worker thread, so slow disk syncs never
- * block the main process, which also handles windows and menus.
+ * Runs desktop databases off the main process in dedicated worker threads
+ * (interactive vs. background caches), so slow disk syncs or heavy refreshes
+ * never block the main process or stall interactive library operations.
  * @param {string | URL} workerPath the bundled sqliteNodeWorker.js
- * @returns {(filename: string, backupDirectory?: string) => import('./sqlite.js').SqliteDriver}
+ * @returns {(filename: string, backupDirectory?: string, kind?: string) => import('./sqlite.js').SqliteDriver}
  */
 export function createWorkerDrivers(workerPath) {
-  /** @type {ReturnType<typeof start> | null} */
-  let current = null
+  /** @type {Map<string, ReturnType<typeof start>>} */
+  const workers = new Map()
   let nextId = 0
 
-  function start() {
+  function start(lane) {
     const instance = { worker: new Worker(workerPath), pending: new Map() }
     // A failed worker only fails its own requests, even when its exit event
     // arrives after a replacement started.
     const fail = error => {
-      if (current === instance) current = null
+      if (workers.get(lane) === instance) workers.delete(lane)
       for (const request of instance.pending.values()) request.reject(error)
       instance.pending.clear()
     }
@@ -45,9 +57,12 @@ export function createWorkerDrivers(workerPath) {
     return instance
   }
 
-  function call(message) {
-    current ??= start()
-    const instance = current
+  function call(lane, message) {
+    let instance = workers.get(lane)
+    if (!instance) {
+      instance = start(lane)
+      workers.set(lane, instance)
+    }
     return new Promise((resolve, reject) => {
       const id = nextId++
       instance.pending.set(id, { resolve, reject })
@@ -55,14 +70,17 @@ export function createWorkerDrivers(workerPath) {
     })
   }
 
-  return (filename, backupDirectory) => {
+  // `kind` names the datastore, which a linked or separate profile's file name may not
+  return (filename, backupDirectory, kind = basename(filename, '.sqlite')) => {
+    const lane = BACKGROUND_CACHE_DATABASES.has(kind) ? 'background' : 'interactive'
     const target = { filename, backupDirectory }
     return {
-      execute: (statements, transaction = false) => call({ ...target, method: 'execute', statements, transaction }),
-      backup: () => call({ ...target, method: 'backup' }),
-      cleanBackups: statements => call({ ...target, method: 'cleanBackups', statements }),
-      drop: () => call({ ...target, method: 'drop' }),
-      close: () => call({ ...target, method: 'close' }),
+      inspect: () => call(lane, { ...target, method: 'inspect' }),
+      execute: (statements, transaction = false) => call(lane, { ...target, method: 'execute', statements, transaction }),
+      backup: () => call(lane, { ...target, method: 'backup' }),
+      cleanBackups: statements => call(lane, { ...target, method: 'cleanBackups', statements }),
+      drop: () => call(lane, { ...target, method: 'drop' }),
+      close: () => call(lane, { ...target, method: 'close' }),
     }
   }
 }

@@ -6,7 +6,7 @@
 </template>
 
 <script setup>
-import { computed, inject, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { inject, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { tabTooltipKey } from './useTabTooltip'
 
 const props = defineProps({
@@ -25,28 +25,43 @@ const tooltip = inject(tabTooltipKey)
 const tabRef = ref(null)
 const tooltipId = useId()
 let suppressTooltipUntilPointerLeave = false
-const triggerBindings = computed(() => ({
+let lastSeenBlurGeneration = tooltip.getBlurGeneration()
+// Static bindings object (no dependency on `tooltip.active`) so hovering one
+// tab never triggers an O(N) re-render across all tabs in the tab bar;
+// `provideTabTooltip` toggles `aria-describedby` directly on the active anchor.
+const triggerBindings = {
   ref: element => { tabRef.value = element },
-  'aria-describedby': tooltip.active.value?.id === tooltipId ? tooltipId : undefined,
   onPointerenter: handlePointerEnter,
   onPointerleave: handlePointerLeave,
   onFocusin: showTooltip,
   onFocusout: hideTooltip,
   onPointerdown: handlePointerDown
-}))
+}
+
+function isSuppressed() {
+  if (tooltip.getBlurGeneration() !== lastSeenBlurGeneration) {
+    lastSeenBlurGeneration = tooltip.getBlurGeneration()
+    suppressTooltipUntilPointerLeave = true
+  }
+  return suppressTooltipUntilPointerLeave
+}
 
 function showTooltip() {
-  if (props.disableTooltips || suppressTooltipUntilPointerLeave) return
+  if (props.disableTooltips || isSuppressed()) return
   tooltip.show({ id: tooltipId, element: tabRef.value, props })
 }
 
 function handlePointerEnter() {
+  lastSeenBlurGeneration = tooltip.getBlurGeneration()
   suppressTooltipUntilPointerLeave = false
   showTooltip()
 }
 
 function handlePointerLeave() {
-  if (document.hasFocus()) suppressTooltipUntilPointerLeave = false
+  if (document.hasFocus()) {
+    lastSeenBlurGeneration = tooltip.getBlurGeneration()
+    suppressTooltipUntilPointerLeave = false
+  }
   tooltip.leave(tooltipId)
 }
 
@@ -55,20 +70,11 @@ function handlePointerDown() {
   hideTooltip()
 }
 
-function handleWindowBlur() {
-  suppressTooltipUntilPointerLeave = true
-  hideTooltip()
-}
-
 function hideTooltip() {
   tooltip.hide(tooltipId)
 }
 
-onMounted(() => window.addEventListener('blur', handleWindowBlur))
-onBeforeUnmount(() => {
-  window.removeEventListener('blur', handleWindowBlur)
-  hideTooltip()
-})
+onBeforeUnmount(hideTooltip)
 watch(() => props.isActive, active => { if (active) hideTooltip() })
 watch(() => props.disableTooltips, disabled => { if (disabled) hideTooltip() })
 watch(() => props.tabBarPosition, hideTooltip)

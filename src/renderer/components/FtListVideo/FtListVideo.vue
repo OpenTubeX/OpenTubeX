@@ -1881,6 +1881,8 @@ function isThumbnailSwipeUndo(action) {
     (action.actionId === 'history' && isWatched.value)
 }
 
+let contextMenuOpened = false
+
 const {
   enabled: thumbnailSwipeEnabled, swipe: thumbnailSwipe,
   startSwipe: startThumbnailSwipe, moveSwipe: moveThumbnailSwipe,
@@ -1899,6 +1901,7 @@ const {
 watch([id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
 
 onBeforeUnmount(() => {
+  if (!contextMenuOpened) return
   for (const items of [videoContextMenuItems, sheetVideoContextMenuItems]) {
     window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: items }))
   }
@@ -1909,6 +1912,7 @@ const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
 const videoMenuButton = useTemplateRef('videoMenuButton')
 
 function openVideoOptionsMenu() {
+  contextMenuOpened = true
   cancelMenuHold()
   if (process.env.IS_CAPACITOR || window.matchMedia(PHONE_LAYOUT_QUERY).matches) {
     openMobileContextActions({
@@ -1933,6 +1937,7 @@ function openVideoOptionsMenu() {
 }
 
 function openVideoContextMenu(event) {
+  contextMenuOpened = true
   cancelThumbnailSwipe()
   const target = event.target
   // Channel links, dialogs, and dropdowns keep their own context menus. Bylines

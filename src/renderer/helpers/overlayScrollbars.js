@@ -538,7 +538,9 @@ function create(element) {
     if (contentChanged) scheduleUpdate()
   })
 
-  const onWindowResize = () => update()
+  // Batch window resize updates into the shared animation-frame flush instead of
+  // forcing two synchronous layouts on every resize event.
+  const onWindowResize = () => scheduleUpdate()
   // Transforms and out-of-flow content change the scroll range without
   // resizing anything observed. Remeasure once their animations settle.
   const onAnimationEnd = (event) => {

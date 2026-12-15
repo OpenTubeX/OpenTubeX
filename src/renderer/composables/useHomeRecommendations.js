@@ -461,8 +461,9 @@ export function useHomeRecommendations(visible) {
   watch(() => {
     const scope = store.getters.getHideSavedRecommendations
     if (scope === 'favoritesAndWatchLater') return [scope, quickSavedIds.value]
-    return [scope, scope === 'allPlaylists' ? store.getters.getPlaylistVideoCounts : null]
-  }, ([scope], [previousScope]) => scope === previousScope ? backfill() : updateRanking(), { deep: 2 })
+    if (scope !== 'allPlaylists') return [scope, null]
+    return [scope, store.getters.getPlaylistMembershipVersion]
+  }, ([scope], [previousScope]) => scope === previousScope ? backfill() : updateRanking())
   watch(() => store.getters.getActiveVideosHiddenIds, backfill)
   watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
   watch(() => store.getters.getBlockListsActive, updateRanking)

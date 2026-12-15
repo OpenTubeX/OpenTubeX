@@ -1,4 +1,4 @@
-import { onBeforeUnmount, provide, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, provide, shallowRef } from 'vue'
 
 export const tabTooltipKey = Symbol('tabTooltip')
 
@@ -8,6 +8,20 @@ export function provideTabTooltip() {
   let showTimer = null
   let hideTimer = null
   let capturePromise = Promise.resolve()
+  // Monotonic blur counter so a single shared window blur listener suppresses
+  // tooltips without registering one blur listener per tab.
+  let blurGeneration = 0
+
+  function setActive(next) {
+    const previous = active.value
+    if (previous?.element && previous.element !== next?.element) {
+      previous.element.removeAttribute('aria-describedby')
+    }
+    if (next?.element) {
+      next.element.setAttribute('aria-describedby', next.id)
+    }
+    active.value = next
+  }
 
   function clearTimers() {
     clearTimeout(showTimer)
@@ -17,13 +31,18 @@ export function provideTabTooltip() {
 
   function dismiss() {
     clearTimers()
-    active.value = null
+    setActive(null)
+  }
+
+  function handleWindowBlur() {
+    blurGeneration++
+    dismiss()
   }
 
   function show(tooltip) {
     clearTimers()
     if (active.value) {
-      active.value = tooltip
+      setActive(tooltip)
     } else {
       pending = tooltip
       showTimer = setTimeout(async () => {
@@ -42,7 +61,7 @@ export function provideTabTooltip() {
           await new Promise(resolve => requestAnimationFrame(resolve))
         }
         if (pending !== tooltip) return
-        active.value = tooltip
+        setActive(tooltip)
         pending = null
       }, 80)
     }
@@ -60,8 +79,13 @@ export function provideTabTooltip() {
     hideTimer = setTimeout(() => hide(id), 120)
   }
 
-  const api = { active, show, hide, leave, dismiss }
+  onMounted(() => window.addEventListener('blur', handleWindowBlur))
+  onBeforeUnmount(() => {
+    window.removeEventListener('blur', handleWindowBlur)
+    dismiss()
+  })
+
+  const api = { active, show, hide, leave, dismiss, getBlurGeneration: () => blurGeneration }
   provide(tabTooltipKey, api)
-  onBeforeUnmount(dismiss)
   return api
 }

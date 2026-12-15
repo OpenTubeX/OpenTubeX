@@ -106,6 +106,7 @@ async function stringifyArgs(args) {
  */
 function createSender(invoke, { ordered = false, scoped = false } = {}) {
   let previous = Promise.resolve()
+  let pendingOrdered = 0
   /**
    * @param {number | string} action
    * @param {unknown} [data]
@@ -117,8 +118,8 @@ function createSender(invoke, { ordered = false, scoped = false } = {}) {
       beforeSend?.()
       return invoke(action, value, { scope, replacesState, serialized: inWorker })
     }
-    if (!ordered && !inWorker) {
-      // Sent right away, so the context bridge copies the data.
+    if (!inWorker && (!ordered || pendingOrdered === 0)) {
+      // Sent right away, so the context bridge copies the data without an extra structuredClone.
       try {
         return Promise.resolve(send(raw ? data : toPlain(data))).catch(throwDatastoreError)
       } catch (error) {
@@ -127,8 +128,11 @@ function createSender(invoke, { ordered = false, scoped = false } = {}) {
     }
     // Sent after earlier requests, so it takes a copy.
     const payload = !inWorker ? (raw ? data : toPlain(data, true)) : args ? stringifyArgs(data) : runBackgroundJob('stringify', { value: data })
+    if (ordered) pendingOrdered++
     const sent = Promise.all([ordered ? previous : null, payload]).then(([, value]) => ({ response: send(value) }))
-    if (ordered) previous = sent.then(() => {}, () => {})
+    if (ordered) {
+      previous = sent.then(() => { pendingOrdered-- }, () => { pendingOrdered-- })
+    }
     return sent.then(({ response }) => response).catch(throwDatastoreError)
   }
   /** Resolves once every request made so far has been sent. */

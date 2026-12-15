@@ -1215,12 +1215,11 @@ function runApp() {
     const httpRequestFilter = { urls: ['https://*/*', 'http://*/*'] }
     session.defaultSession.webRequest.onHeadersReceived(httpRequestFilter, (details, callback) => {
       const { url, responseHeaders } = details
-      const parsedUrl = URL.parse(url)
-      if (responseHeaders && (
+      if (responseHeaders && url.startsWith('https://www.youtube.com/') && (
         url === 'https://www.youtube.com/sw.js_data' ||
         url === 'https://www.youtube.com/iframe_api' ||
         url.startsWith('https://www.youtube.com/watch?') ||
-        (parsedUrl?.origin === 'https://www.youtube.com' && parsedUrl.pathname === '/')
+        URL.parse(url)?.pathname === '/'
       )) {
         delete responseHeaders['set-cookie']
         delete responseHeaders['content-security-policy']

@@ -28,10 +28,15 @@ function toDate(timestamp) {
 }
 
 const VIDEO_CACHE_TABS = [['videoCache', 'videos'], ['shortsCache', 'shorts'], ['liveCache', 'live']]
-// Mutations that add or remove cached videos, shorts or streams
-const VIDEO_LIST_MUTATIONS = new Set([
-  'updateVideoCacheByChannel', 'updateShortsCacheByChannel', 'updateLiveCacheByChannel',
+// Mutations that replace or clear multiple channels at once
+const VIDEO_LIST_RESET_MUTATIONS = new Set([
   'clearCaches', 'clearCachesForManyChannels', 'setCaches',
+])
+// Single-channel mutations that can update `videoChannelsIndex` incrementally
+const VIDEO_LIST_CHANNEL_MUTATIONS = new Map([
+  ['updateVideoCacheByChannel', 0],
+  ['updateShortsCacheByChannel', 1],
+  ['updateLiveCacheByChannel', 2],
 ])
 /**
  * Per-tab maps from videoId -> channelId (or string[] when a video appears in
@@ -40,6 +45,40 @@ const VIDEO_LIST_MUTATIONS = new Set([
  * @type {{ caches: object[], byTab: Map<string, string | string[]>[] } | null}
  */
 let videoChannelsIndex = null
+
+function removeChannelFromIndexMap(map, channelId, videos) {
+  if (!videos) return
+  for (let i = 0; i < videos.length; i++) {
+    const id = videos[i].videoId
+    const existing = map.get(id)
+    if (existing === undefined) continue
+    if (typeof existing === 'string') {
+      if (existing === channelId) map.delete(id)
+    } else {
+      const idx = existing.indexOf(channelId)
+      if (idx !== -1) {
+        existing.splice(idx, 1)
+        if (existing.length === 0) map.delete(id)
+        else if (existing.length === 1) map.set(id, existing[0])
+      }
+    }
+  }
+}
+
+function addChannelToIndexMap(map, channelId, videos) {
+  if (!videos) return
+  for (let i = 0; i < videos.length; i++) {
+    const id = videos[i].videoId
+    const existing = map.get(id)
+    if (existing === undefined) {
+      map.set(id, channelId)
+    } else if (typeof existing === 'string') {
+      if (existing !== channelId) map.set(id, [existing, channelId])
+    } else if (!existing.includes(channelId)) {
+      existing.push(channelId)
+    }
+  }
+}
 
 /**
  * @param {typeof state} state
@@ -162,14 +201,18 @@ const getters = {
         }
       }
     }
-    const videos = channels.flatMap(channel => {
-      const entry = cache[channel.id]
-      if (entry == null) return []
-      const entries = entry.videos ?? []
+    const videos = []
+    for (let c = 0; c < channels.length; c++) {
+      const entry = cache[channels[c].id]
+      if (entry == null) continue
+      const entries = entry.videos
+      if (!entries || entries.length === 0) continue
+      const rawEntries = toRaw(entries)
       const timestamp = toDate(entry.timestamp).getTime()
-      return toRaw(entries).flatMap((video, index) => {
+      for (let index = 0; index < rawEntries.length; index++) {
+        const video = rawEntries[index]
         if (video.isCollaboration === true) {
-          if (!includeCollaborations || videoIds.has(video.videoId)) return []
+          if (!includeCollaborations || videoIds.has(video.videoId)) continue
           videoIds.add(video.videoId)
         }
         const premiereTimestamp = getUpcomingPremiereTimestamp(video)
@@ -181,9 +224,9 @@ const getters = {
         const source = premiereTimestamp > 0 || video.isUpcoming === true || video.premiere === true
           ? entries[index]
           : video
-        return [ensureUpcomingSubscriptionFeedPublished(source, timestamp, now)]
-      })
-    })
+        videos.push(ensureUpcomingSubscriptionFeedPublished(source, timestamp, now))
+      }
+    }
     return { videos: updateVideoListAfterProcessing(videos, now), nextPremiereTimestamp, processedAt: now }
   },
 }
@@ -1101,10 +1144,34 @@ export default {
   state,
   getters,
   actions,
-  mutations: Object.fromEntries(Object.entries(mutations).map(([name, mutation]) => [name, VIDEO_LIST_MUTATIONS.has(name)
-    ? (state, payload) => {
+  mutations: Object.fromEntries(Object.entries(mutations).map(([name, mutation]) => {
+    if (VIDEO_LIST_RESET_MUTATIONS.has(name)) {
+      return [name, (state, payload) => {
         videoChannelsIndex = null
         mutation(state, payload)
-      }
-    : mutation])),
+      }]
+    }
+    const tabIndex = VIDEO_LIST_CHANNEL_MUTATIONS.get(name)
+    if (tabIndex !== undefined) {
+      const cacheKey = VIDEO_CACHE_TABS[tabIndex][0]
+      return [name, (state, payload) => {
+        if (!videoChannelsIndex || videoChannelsIndex.caches[tabIndex] !== toRaw(state[cacheKey])) {
+          mutation(state, payload)
+          return
+        }
+        const channelId = payload?.channelId
+        const previousVideos = channelId ? toRaw(toRaw(state[cacheKey])[channelId]?.videos) : null
+        mutation(state, payload)
+        if (channelId) {
+          const nextVideos = toRaw(toRaw(state[cacheKey])[channelId]?.videos)
+          if (nextVideos !== previousVideos) {
+            const map = videoChannelsIndex.byTab[tabIndex]
+            removeChannelFromIndexMap(map, channelId, previousVideos)
+            addChannelToIndexMap(map, channelId, nextVideos)
+          }
+        }
+      }]
+    }
+    return [name, mutation]
+  })),
 }

@@ -52,14 +52,14 @@ if (process.env.IS_ELECTRON_MAIN) {
       ...DATASTORE_OPTIONS[name],
       // The notice about older versions' changes points to the profile folder.
       backupDirectory: userDataPath,
-      createDriver,
+      createDriver: (filename, backupDirectory) => createDriver(filename, backupDirectory, name),
       onLegacyChanges: change => legacyChangeListeners.forEach(listener => listener({ name, ...change })),
       onLegacyImported: imported => legacyImportListeners.forEach(listener => listener({ name, ...imported })),
     })
   }
   createNewDatastore = (name, kind) => createDesktopDatastore(join(userDataPath, `${name}.sqlite`), null, {
     ...DATASTORE_OPTIONS[kind],
-    createDriver,
+    createDriver: (filename, backupDirectory) => createDriver(filename, backupDirectory, kind),
   })
 } else {
   const { createBrowserDatastore, preinspectBrowserDatastores } = require('./sqliteBrowser.js')

@@ -67,6 +67,15 @@ export function createNodeSqliteDriver(filename, backupDirectory = dirname(filen
   }
 
   return {
+    async inspect() {
+      const userVersion = Number(prepare('PRAGMA user_version').all()[0]?.[0] ?? 0)
+      const schemaEntries = prepare(
+        "SELECT type, name FROM sqlite_master WHERE (type = 'table' AND name = 'meta') OR (type = 'index' AND name LIKE 'docs_%')"
+      ).all()
+      const hasMeta = schemaEntries.some(([type, name]) => type === 'table' && name === 'meta')
+      const meta = hasMeta ? prepare('SELECT key, value FROM meta').all() : []
+      return { userVersion, schemaEntries, meta }
+    },
     async execute(list, transaction = false) {
       const database = open()
       if (transaction) database.exec('BEGIN IMMEDIATE')

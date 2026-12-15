@@ -1,4 +1,4 @@
-import { toRaw } from 'vue'
+import { shallowReactive, toRaw } from 'vue'
 import { applyPlaylistRepairUpdate } from '../../../playlistRepair'
 import { PlaylistVideoAddResult } from '../../../constants'
 import { DBPlaylistHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
@@ -187,6 +187,9 @@ const state = {
   playlists: [],
   /** @type {import('../../helpers/playlist-video-counts').PlaylistVideoCounts} */
   playlistVideoCounts: new Map(),
+  // Monotonic counter bumped whenever any playlist's video membership changes,
+  // letting watchers avoid `{ deep: 2 }` scans over large `playlistVideoCounts` Maps.
+  playlistMembershipVersion: 0,
   defaultPlaylists: [
     {
       playlistName: 'Favorites',
@@ -208,6 +211,22 @@ const state = {
 
 const raw = value => typeof toRaw === 'function' ? toRaw(value) : value
 
+/**
+ * Per-store lazy incremental index of the active quick-bookmark playlist.
+ * Rebuilt when the target playlist changes and otherwise updated in O(1) by
+ * playlist mutations so bookmarking 1 video never rescans a 10,000-
+ * video playlist or invalidates every mounted video card.
+ * @type {WeakMap<object, { playlist: object | null, playlistId: string | null, counts: Map<string, number> }>}
+ */
+const quickBookmarkIndices = new WeakMap()
+
+function updateQuickBookmarkCountsForPlaylist(state, playlistId, deltaFn, videos) {
+  const entry = quickBookmarkIndices.get(raw(state))
+  if (entry && entry.playlistId === playlistId) {
+    deltaFn(entry.counts, videos)
+  }
+}
+
 const getters = {
   getPlaylistsReady: (state) => state.playlistsReady,
   getAllPlaylists: (state) => state.playlists,
@@ -216,6 +235,7 @@ const getters = {
   // it: deriving it made one playlist edit rescan every saved video and
   // invalidate the answer for all of them at once.
   getPlaylistVideoCounts: (state) => state.playlistVideoCounts,
+  getPlaylistMembershipVersion: (state) => state.playlistMembershipVersion,
   getPlaylistsById: (state) => {
     const map = new Map()
     for (const playlist of state.playlists) map.set(playlist._id, playlist)
@@ -240,15 +260,28 @@ const getters = {
 
     return getters.getPlaylistsById.get(playlistId)
   },
-  // Share one index across all mounted cards and watch tabs. Each consumer
-  // previously scanned the entire target playlist for its own video.
-  getQuickBookmarkVideoIds(_state, getters) {
-    const playlist = getters.getQuickBookmarkPlaylist
-    const videos = playlist ? raw(playlist.videos) : null
-    if (!videos?.length) return new Set()
-    const ids = new Set()
-    for (let i = 0; i < videos.length; i++) ids.add(videos[i].videoId)
-    return ids
+  // Share one incrementally maintained per-key reactive Map across all mounted
+  // cards and watch tabs. Populated lazily on first read of the target playlist,
+  // then mutated in O(1) by playlist mutations so toggling 1 bookmark only
+  // updates the single matching card.
+  getQuickBookmarkVideoIds(state, getters) {
+    const playlist = getters.getQuickBookmarkPlaylist ?? null
+    const rawState = raw(state)
+    let entry = quickBookmarkIndices.get(rawState)
+    if (!entry) {
+      entry = { playlist: null, playlistId: null, counts: shallowReactive(new Map()) }
+      quickBookmarkIndices.set(rawState, entry)
+    }
+    if (entry.playlist !== playlist) {
+      entry.playlist = playlist
+      entry.playlistId = playlist?._id ?? null
+      entry.counts.clear()
+      const videos = playlist ? raw(playlist.videos) : null
+      if (videos?.length) {
+        incrementPlaylistVideoCounts(entry.counts, videos)
+      }
+    }
+    return entry.counts
   },
   getQuickBookmarkIcon(state, getters) {
     const icon = getQuickBookmarkIconValue(getters.getQuickBookmarkPlaylist)
@@ -875,6 +908,8 @@ function dropPlaylistVideos(state, playlist, matches) {
   }
 
   decrementPlaylistVideoCounts(state.playlistVideoCounts, removed)
+  updateQuickBookmarkCountsForPlaylist(state, playlist._id, decrementPlaylistVideoCounts, removed)
+  if (removed.length > 0) state.playlistMembershipVersion++
   playlist.videos = kept
 }
 
@@ -886,6 +921,7 @@ const mutations = {
   addPlaylist(state, payload) {
     state.playlists.push(payload)
     incrementPlaylistVideoCounts(state.playlistVideoCounts, payload.videos)
+    if (payload.videos?.length) state.playlistMembershipVersion++
   },
 
   addPlaylists(state, payload) {
@@ -893,6 +929,7 @@ const mutations = {
     for (const playlist of payload) {
       incrementPlaylistVideoCounts(state.playlistVideoCounts, playlist.videos)
     }
+    if (payload.length > 0) state.playlistMembershipVersion++
   },
 
   upsertPlaylistToList(state, updatedPlaylist) {
@@ -903,15 +940,23 @@ const mutations = {
     if (i === -1) {
       state.playlists.push(updatedPlaylist)
       incrementPlaylistVideoCounts(state.playlistVideoCounts, updatedPlaylist.videos)
+      if (updatedPlaylist.videos?.length) state.playlistMembershipVersion++
     } else {
       const foundPlaylist = state.playlists[i]
       // Playback timestamps and metadata edits leave membership unchanged.
       // Recount only when the update actually replaces the video list, and
       // mutate in place so array-level watchers do not rebuild for metadata edits.
       const replacesVideos = Object.hasOwn(updatedPlaylist, 'videos')
-      if (replacesVideos) decrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
+      if (replacesVideos) {
+        decrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
+        updateQuickBookmarkCountsForPlaylist(state, foundPlaylist._id, decrementPlaylistVideoCounts, foundPlaylist.videos)
+      }
       Object.assign(foundPlaylist, updatedPlaylist)
-      if (replacesVideos) incrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
+      if (replacesVideos) {
+        incrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
+        updateQuickBookmarkCountsForPlaylist(state, foundPlaylist._id, incrementPlaylistVideoCounts, foundPlaylist.videos)
+        state.playlistMembershipVersion++
+      }
     }
   },
 
@@ -926,6 +971,8 @@ const mutations = {
         : [...videos, payload.videoData]
       playlist.lastUpdatedAt = payload.lastUpdatedAt
       incrementPlaylistVideoCounts(state.playlistVideoCounts, [payload.videoData])
+      updateQuickBookmarkCountsForPlaylist(state, playlist._id, incrementPlaylistVideoCounts, [payload.videoData])
+      state.playlistMembershipVersion++
     }
   },
 
@@ -938,19 +985,24 @@ const mutations = {
         : videos.concat(payload.videos)
       playlist.lastUpdatedAt = payload.lastUpdatedAt
       incrementPlaylistVideoCounts(state.playlistVideoCounts, payload.videos)
+      updateQuickBookmarkCountsForPlaylist(state, playlist._id, incrementPlaylistVideoCounts, payload.videos)
+      if (payload.videos?.length) state.playlistMembershipVersion++
     }
   },
 
   removeAllPlaylists(state) {
     state.playlists = []
     state.playlistVideoCounts.clear()
+    state.playlistMembershipVersion++
   },
 
   removeAllVideos(state, playlistId) {
     const playlist = state.playlists.find(playlist => playlist._id === playlistId)
     if (playlist) {
       decrementPlaylistVideoCounts(state.playlistVideoCounts, playlist.videos)
+      updateQuickBookmarkCountsForPlaylist(state, playlist._id, decrementPlaylistVideoCounts, playlist.videos)
       playlist.videos = []
+      state.playlistMembershipVersion++
     }
   },
 
@@ -985,19 +1037,23 @@ const mutations = {
   removePlaylists(state, playlistIds) {
     const removedIds = new Set(playlistIds)
     const isKept = playlist => !removedIds.has(playlist._id) || playlist.protected
+    let removedAny = false
 
     for (const playlist of state.playlists) {
       if (!isKept(playlist)) {
         decrementPlaylistVideoCounts(state.playlistVideoCounts, playlist.videos)
+        removedAny = true
       }
     }
 
     state.playlists = toRaw(state.playlists).filter(isKept)
+    if (removedAny) state.playlistMembershipVersion++
   },
 
   setAllPlaylists(state, payload) {
     state.playlists = payload
     resetPlaylistVideoCounts(state.playlistVideoCounts, payload)
+    state.playlistMembershipVersion++
   },
 
   setPlaylistsReady(state, payload) {

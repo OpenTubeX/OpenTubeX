@@ -390,36 +390,58 @@ function measureHeader() {
     return
   }
   const headerStyle = getComputedStyle(header.value.firstElementChild)
-  const measureActions = (element, outerMargin, excludeShortcuts = false) => {
-    const children = [...element.children].filter(child =>
-      !child.classList.contains('navSearchButton') &&
-      (!excludeShortcuts || !child.matches('.downloadsButton, .settingsButton')) &&
-      child.getBoundingClientRect().width > 0)
+  const headerPaddingStart = parseFloat(headerStyle.paddingInlineStart) || 12
+  const measureGroup = (element, outerMargin, splitShortcuts = false) => {
     const style = getComputedStyle(element)
-    return children.reduce((total, child) => {
+    const gap = parseFloat(style.columnGap) || 0
+    const chrome = (parseFloat(style.paddingInlineStart) || 0) +
+      (parseFloat(style.paddingInlineEnd) || 0) +
+      (parseFloat(style[outerMargin]) || 0) +
+      headerPaddingStart
+    let total = 0
+    let count = 0
+    let withoutShortcutsTotal = 0
+    let withoutShortcutsCount = 0
+    for (const child of element.children) {
+      if (child.classList.contains('navSearchButton')) continue
+      const childWidth = child.getBoundingClientRect().width
+      if (!(childWidth > 0)) continue
       const childStyle = getComputedStyle(child)
-      return total + child.getBoundingClientRect().width +
-        (parseFloat(childStyle.marginInlineStart) || 0) + (parseFloat(childStyle.marginInlineEnd) || 0)
-    }, 0) + Math.max(0, children.length - 1) * (parseFloat(style.columnGap) || 0) +
-      (parseFloat(style.paddingInlineStart) || 0) + (parseFloat(style.paddingInlineEnd) || 0) +
-      (parseFloat(style[outerMargin]) || 0) + (parseFloat(headerStyle.paddingInlineStart) || 12)
+      const itemSize = childWidth +
+        (parseFloat(childStyle.marginInlineStart) || 0) +
+        (parseFloat(childStyle.marginInlineEnd) || 0)
+      total += itemSize
+      count++
+      if (splitShortcuts && !child.matches('.downloadsButton, .settingsButton')) {
+        withoutShortcutsTotal += itemSize
+        withoutShortcutsCount++
+      }
+    }
+    const all = total + Math.max(0, count - 1) * gap + chrome
+    if (!splitShortcuts) return all
+    return {
+      all,
+      withoutShortcuts: withoutShortcutsTotal + Math.max(0, withoutShortcutsCount - 1) * gap + chrome
+    }
   }
   const text = navigationActions.value.querySelector('.logoText')
   const textStyle = text && getComputedStyle(text)
   const logoText = textStyle ? parseFloat(textStyle.inlineSize) + parseFloat(textStyle.marginInlineStart) : 0
-  const navigationWidth = measureActions(navigationActions.value, 'marginInlineStart')
+  const navigationWidth = /** @type {number} */ (measureGroup(navigationActions.value, 'marginInlineStart'))
   const navigationSpace = navigationWidth -
     (text?.getBoundingClientRect().width > 0 ? logoText : 0)
   const sectionGap = parseFloat(headerStyle.columnGap) || 0
+  const { all: actionsWidth, withoutShortcuts: actionsWithoutShortcuts } =
+    /** @type {{ all: number, withoutShortcuts: number }} */ (measureGroup(headerActions.value, 'marginInlineEnd', true))
   headerMetrics.value = {
     width,
     navigation: navigationSpace,
-    actions: measureActions(headerActions.value, 'marginInlineEnd'),
+    actions: actionsWidth,
     logoText,
     // Reserve a 48px touch target plus the 4px gap for search and each shortcut.
     // Budget phone shortcuts against the icon so hiding the name cannot make
     // shortcuts appear again and repeatedly toggle the layout.
-    shortcutSpace: width - (phoneLayout.value ? navigationSpace : navigationWidth) - sectionGap - measureActions(headerActions.value, 'marginInlineEnd', true) -
+    shortcutSpace: width - (phoneLayout.value ? navigationSpace : navigationWidth) - sectionGap - actionsWithoutShortcuts -
       (hideSearchBar.value ? 0 : 52)
   }
 }

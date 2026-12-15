@@ -52,9 +52,14 @@ export function createRecommendationStore(db, createEpoch = () => crypto.randomU
           let removed = []
           if (changed.size) {
             const inserted = [...changed.values()].filter(record => !existing.has(record._id))
+            const updated = [...changed.values()].filter(record => existing.has(record._id))
             if (inserted.length) await db.insertAsync(inserted)
-            for (const record of changed.values()) {
-              if (existing.has(record._id)) await db.updateAsync({ _id: record._id }, record)
+            if (updated.length) {
+              if (typeof db.replaceManyAsync === 'function') {
+                await db.replaceManyAsync(updated)
+              } else {
+                for (const record of updated) await db.updateAsync({ _id: record._id }, record)
+              }
             }
             // Only insertions add records. Updates, such as watch progress
             // saved during playback, never need the full scan.

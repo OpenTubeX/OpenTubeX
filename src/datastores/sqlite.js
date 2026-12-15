@@ -38,18 +38,23 @@ const SQL = {
   byId: `${SELECT_DOCS} WHERE id = ?`,
   byIds: `${SELECT_DOCS} WHERE id IN (SELECT value FROM json_each(?))`,
   existingIds: 'SELECT id FROM docs WHERE id IN (SELECT value FROM json_each(?))',
+  existingId: 'SELECT id FROM docs WHERE id = ?',
   exceptIds: `${SELECT_DOCS} WHERE id NOT IN (SELECT value FROM json_each(?))`,
   upsert: 'INSERT INTO docs (id, data, has_children) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data, has_children = excluded.has_children',
   insert: 'INSERT INTO docs (id, data, has_children) VALUES (?, ?, ?)',
   remove: 'DELETE FROM docs WHERE id = ?',
+  removeByIds: 'DELETE FROM docs WHERE id IN (SELECT value FROM json_each(?))',
+  changes: 'SELECT changes()',
   children: 'SELECT pos, data FROM children WHERE parent = ? ORDER BY pos',
   allChildren: 'SELECT parent, data FROM children ORDER BY parent, pos',
   childrenOf: 'SELECT parent, data FROM children WHERE parent IN (SELECT value FROM json_each(?)) ORDER BY parent, pos',
+  childrenOfOne: 'SELECT parent, data FROM children WHERE parent = ? ORDER BY pos',
   nextChild: 'SELECT coalesce(max(pos) + 1, 0) FROM children WHERE parent = ?',
   minChild: 'SELECT coalesce(min(pos), 0) FROM children WHERE parent = ?',
   insertChild: 'INSERT INTO children (parent, pos, data) VALUES (?, ?, ?)',
   removeChild: 'DELETE FROM children WHERE parent = ? AND pos = ?',
   removeChildren: 'DELETE FROM children WHERE parent = ?',
+  removeChildrenByIds: 'DELETE FROM children WHERE parent IN (SELECT value FROM json_each(?))',
   updateChild: 'UPDATE children SET data = ? WHERE parent = ? AND pos = ?',
   count: 'SELECT count(*) FROM docs',
   removeAll: 'DELETE FROM docs',
@@ -118,11 +123,73 @@ function isPrimitiveKey(value) {
   return typeof value === 'string' || Number.isFinite(value)
 }
 
+/**
+ * Keys that match their stored value through `json_each`. SQLite stores a
+ * bound integer beyond 2^53 as a REAL but reads its JSON text as an INTEGER.
+ */
+function isJsonKey(value) {
+  return typeof value === 'string' || Number.isSafeInteger(value)
+}
+
 // NeDB's reviver costs more than the parse itself. Only dates need it.
 /** A stored document from its JSON text, or the document a driver's `read` already parsed. */
 function deserialize(data) {
   if (typeof data !== 'string') return data
   return data.includes('"$$date"') ? model.deserialize(data) : JSON.parse(data)
+}
+
+/**
+ * Validates NeDB's field-name rules without constructing a replacer closure.
+ * @param {string} key
+ * @param {unknown} value
+ */
+function checkFieldKey(key, value) {
+  if (
+    key.charCodeAt(0) === 36 &&
+    !(key === '$$date' && typeof value === 'number') &&
+    !(key === '$$deleted' && value === true) &&
+    key !== '$$indexCreated' &&
+    key !== '$$indexRemoved'
+  ) {
+    throw new Error('Field names cannot begin with the $ character')
+  }
+  if (key.includes('.')) throw new Error('Field names cannot contain a .')
+}
+
+/**
+ * Validates every key in `value` and reports whether it contains a Date or
+ * custom `toJSON` object that needs NeDB's replacer serializer.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function validateAndNeedsNedbSerialize(value) {
+  if (value === null || typeof value !== 'object') return false
+  if (Array.isArray(value)) {
+    let needs = false
+    for (let index = 0; index < value.length; index++) {
+      if (validateAndNeedsNedbSerialize(value[index])) needs = true
+    }
+    return needs
+  }
+  if (typeof value.getTime === 'function' || typeof value.toJSON === 'function') return true
+  let needs = false
+  for (const key in value) {
+    if (!Object.prototype.hasOwnProperty.call(value, key)) continue
+    const field = value[key]
+    checkFieldKey(key, field)
+    if (validateAndNeedsNedbSerialize(field)) needs = true
+  }
+  return needs
+}
+
+/**
+ * Validates NeDB key rules and serializes `doc` using V8's fast native
+ * `JSON.stringify` whenever no Date/custom-toJSON values are present.
+ * @param {unknown} doc
+ * @returns {string}
+ */
+function serializeDocument(doc) {
+  return validateAndNeedsNedbSerialize(doc) ? model.serialize(doc) : JSON.stringify(doc)
 }
 
 /** True when a query or modifier can read or write `field`. */
@@ -244,6 +311,7 @@ export async function parseLegacyDatafile(raw) {
 /**
  * @typedef {[sql: string, params?: unknown[]]} Statement
  * @typedef {object} SqliteDriver
+ * @property {() => Promise<{ userVersion: number, schemaEntries: [string, string][], meta: [string, unknown][] } | null>} [inspect]
  * @property {(statements: Statement[], transaction?: boolean) => Promise<unknown[][][]>} execute
  *   Runs statements in order and returns each statement's rows as arrays. With
  *   `transaction`, either every statement commits or none does.
@@ -295,6 +363,8 @@ export class SqliteDatastore {
    * @param {LegacySource} [options.legacy]
    * @param {string} [options.childField]
    * @param {string[]} [options.indexes] scalar fields used for indexed equality lookups
+   * @param {string[]} [options.childIndexes] scalar fields indexed on `children` by `(parent, field)`
+   * @param {string[][]} [options.compositeIndexes] multi-column scalar expression indexes on `docs`
    * @param {{ key: string, sql: string }[]} [options.updates] statements that bring documents
    *   saved by older versions up to date. Each runs once per database, when it opens, before
    *   any read; `meta` keeps that it ran under `update:<key>`. Any rerun must leave documents
@@ -302,12 +372,14 @@ export class SqliteDatastore {
    * @param {(result: { changed: number, deleted: number, backup?: string }) => void} [options.onLegacyChanges]
    * @param {(result: { documents: number }) => void} [options.onLegacyImported] after importing an existing legacy file
    */
-  constructor({ driver, legacy, childField, indexes = [], updates = [], onLegacyChanges, onLegacyImported }) {
+  constructor({ driver, legacy, childField, indexes = [], childIndexes = [], compositeIndexes = [], updates = [], onLegacyChanges, onLegacyImported }) {
     this.driver = driver
     this.updates = updates
     this.legacy = legacy
     this.childField = childField
     this.indexes = new Set(indexes)
+    this.childIndexes = new Set(childIndexes)
+    this.compositeIndexes = compositeIndexes
     this.onLegacyChanges = onLegacyChanges
     this.onLegacyImported = onLegacyImported
     this.openPromise = null
@@ -472,9 +544,17 @@ export class SqliteDatastore {
     const existingIndexes = new Set(
       schemaEntries.filter(([type]) => type === 'index').map(([, name]) => name)
     )
-    const missingIndexStatements = [...this.indexes]
-      .filter(field => !existingIndexes.has(`docs_${field}`) || !existingIndexes.has(`docs_${field}_arrays`))
-      .flatMap(field => this._indexStatements(field))
+    const missingIndexStatements = [
+      ...[...this.indexes]
+        .filter(field => !existingIndexes.has(`docs_${field}`) || !existingIndexes.has(`docs_${field}_arrays`))
+        .flatMap(field => this._indexStatements(field)),
+      ...[...this.childIndexes]
+        .filter(field => !existingIndexes.has(`docs_child_${field}`))
+        .flatMap(field => this._childIndexStatements(field)),
+      ...this.compositeIndexes
+        .filter(fields => !existingIndexes.has(`docs_${fields.join('_')}`))
+        .flatMap(fields => this._compositeIndexStatements(fields)),
+    ]
     // In one commit, as each commit waits for the disk.
     await this._execute([
       ...missingIndexStatements,
@@ -561,8 +641,12 @@ export class SqliteDatastore {
     const children = this.childField && Array.isArray(doc[this.childField]) ? doc[this.childField] : null
     // Keep the key in place so reassembled documents keep their key order.
     if (children) data = { ...doc, [this.childField]: [] }
-    statements.push([SQL.insert, [key, model.serialize(data), children ? 1 : 0]])
-    children?.forEach((child, position) => statements.push([SQL.insertChild, [key, position, model.serialize(child)]]))
+    statements.push([SQL.insert, [key, serializeDocument(data), children ? 1 : 0]])
+    if (children) {
+      for (let position = 0; position < children.length; position++) {
+        statements.push([SQL.insertChild, [key, position, serializeDocument(children[position])]])
+      }
+    }
     return statements
   }
 
@@ -608,6 +692,8 @@ export class SqliteDatastore {
       ["INSERT INTO meta (key, value) SELECT 'state', 'ready' WHERE (SELECT count(*) FROM docs) = ? AND (SELECT count(*) FROM children) = ?", [docs.length, childCount]],
       // In the same commit, as each commit waits for the disk.
       ...[...this.indexes].flatMap(field => this._indexStatements(field)),
+      ...[...this.childIndexes].flatMap(field => this._childIndexStatements(field)),
+      ...this.compositeIndexes.flatMap(fields => this._compositeIndexStatements(fields)),
     )
     await this._execute(batch, true)
 
@@ -653,7 +739,7 @@ export class SqliteDatastore {
           statements.push([SQL.remove, [key]], [SQL.removeChildren, [key]], ...this._insertStatements(key, doc), [SQL.setBase, [key, hash]])
         }
       }
-      const existing = new Set((await this._query(SQL.existingIds, [JSON.stringify(added.map(({ key }) => key))])).map(([id]) => id))
+      const existing = new Set(await this._existingKeys(added.map(({ key }) => key)))
       for (const { key, doc, hash } of added) {
         if (!existing.has(key)) {
           changed++
@@ -691,6 +777,23 @@ export class SqliteDatastore {
     return [
       [`CREATE INDEX IF NOT EXISTS "docs_${field}" ON docs (json_extract(data, '$.${field}'))`],
       [`CREATE INDEX IF NOT EXISTS "docs_${field}_arrays" ON docs (json_type(data, '$.${field}')) WHERE json_type(data, '$.${field}') = 'array'`],
+    ]
+  }
+
+  _childIndexStatements(field) {
+    if (!FIELD_NAME.test(field)) throw new Error(`Unsupported child index field: ${field}`)
+    return [
+      [`CREATE INDEX IF NOT EXISTS "docs_child_${field}" ON children (parent, json_extract(data, '$.${field}'))`],
+    ]
+  }
+
+  _compositeIndexStatements(fields) {
+    if (!Array.isArray(fields) || fields.length < 2 || !fields.every(field => FIELD_NAME.test(field))) {
+      throw new Error(`Unsupported composite index fields: ${String(fields)}`)
+    }
+    const expressions = fields.map(field => `json_extract(data, '$.${field}')`).join(', ')
+    return [
+      [`CREATE INDEX IF NOT EXISTS "docs_${fields.join('_')}" ON docs (${expressions})`],
     ]
   }
 
@@ -766,7 +869,8 @@ export class SqliteDatastore {
       const values = value?.$in
       const multiple = Array.isArray(values) && Object.keys(value).length === 1
       // Strings only for secondary indexes, as json_extract returns numbers as numbers.
-      const usable = field === '_id' ? isPrimitiveKey : item => typeof item === 'string'
+      // A list of IDs is read through JSON, which only some numbers survive
+      const usable = field === '_id' ? (multiple ? isJsonKey : isPrimitiveKey) : item => typeof item === 'string'
       if (multiple ? !values.every(usable) : !usable(value)) continue
       const param = multiple ? JSON.stringify(values) : value
       const matching = new Set(multiple ? values : [value])
@@ -815,7 +919,11 @@ export class SqliteDatastore {
         doc[this.childField] = []
         byParent.set(id, doc[this.childField])
       }
-      for (const [parent, data] of await this._query(SQL.childrenOf, [JSON.stringify([...byParent.keys()])], true, 1)) {
+      const keys = [...byParent.keys()]
+      const rows = keys.every(isJsonKey)
+        ? await this._query(SQL.childrenOf, [JSON.stringify(keys)], true, 1)
+        : (await this.driver.execute(keys.map(key => [SQL.childrenOfOne, [key]]))).flat()
+      for (const [parent, data] of rows) {
         byParent.get(parent).push(deserialize(data))
       }
     }
@@ -896,8 +1004,7 @@ export class SqliteDatastore {
       for (const [pos, data] of rows) {
         const replacement = patch(deserialize(data))
         if (!replacement) continue
-        model.checkObject(replacement)
-        statements.push([SQL.updateChild, [model.serialize(replacement), key, pos]])
+        statements.push([SQL.updateChild, [serializeDocument(replacement), key, pos]])
       }
       await this._execute(statements, true)
       return statements.length
@@ -906,10 +1013,10 @@ export class SqliteDatastore {
 
   /**
    * The values at `paths` of the documents whose fields equal the strings in
-   * `query`, or one of the strings of an `$in` list, read in SQLite, so large
-   * documents are not parsed whole. Unlike NeDB, the query does not match
-   * members of array values.
-   * @param {Record<string, string | { $in: string[] }>} query
+   * `query`, one of the strings of an `$in` list, or a numeric range
+   * (`$gt`/`$gte`/`$lt`/`$lte`), read in SQLite so large documents are not
+   * parsed whole. Unlike NeDB, the query does not match members of array values.
+   * @param {Record<string, string | { $in?: string[], $gt?: number, $gte?: number, $lt?: number, $lte?: number }>} query
    * @param {string[]} paths dotted field paths, such as `item.isUpcoming`
    * @returns {Promise<unknown[][]>} one array of values per document, in the
    *   order of `paths`, with null for missing ones
@@ -918,15 +1025,48 @@ export class SqliteDatastore {
     return this._exclusive(async () => {
       const fields = Object.keys(query)
       const isList = value => Array.isArray(value?.$in) && Object.keys(value).length === 1 && value.$in.every(item => typeof item === 'string')
-      if (!fields.every(field => FIELD_NAME.test(field) && (typeof query[field] === 'string' || isList(query[field])))) throw new Error('Unsupported field query')
+      const isRange = value => {
+        if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
+        const ops = Object.keys(value)
+        return ops.length > 0 && ops.every(op => (op === '$gt' || op === '$gte' || op === '$lt' || op === '$lte') &&
+          typeof value[op] === 'number' && Number.isFinite(value[op]))
+      }
+      if (!fields.every(field => FIELD_NAME.test(field) && (typeof query[field] === 'string' || isList(query[field]) || isRange(query[field])))) {
+        throw new Error('Unsupported field query')
+      }
       if (paths.length === 0 || !paths.every(path => path.split('.').every(part => FIELD_NAME.test(part)))) throw new Error('Unsupported field paths')
       if (this.dropped) return []
-      const where = fields.map(field => `json_extract(data, '$.${field}') ${typeof query[field] === 'string' ? '= ?' : 'IN (SELECT value FROM json_each(?))'}`).join(' AND ')
+      const clauses = []
+      const params = []
+      for (const field of fields) {
+        const value = query[field]
+        const expr = `json_extract(data, '$.${field}')`
+        if (typeof value === 'string') {
+          clauses.push(`${expr} = ?`)
+          params.push(value)
+        } else if (isList(value)) {
+          clauses.push(`${expr} IN (SELECT value FROM json_each(?))`)
+          params.push(JSON.stringify(value.$in))
+        } else {
+          let hasLower = false
+          let hasUpper = false
+          const rangeClauses = []
+          for (const op of Object.keys(value)) {
+            if (op === '$gt') { rangeClauses.push(`${expr} > ?`); params.push(value[op]); hasLower = true } else if (op === '$gte') { rangeClauses.push(`${expr} >= ?`); params.push(value[op]); hasLower = true } else if (op === '$lt') { rangeClauses.push(`${expr} < ?`); params.push(value[op]); hasUpper = true } else if (op === '$lte') { rangeClauses.push(`${expr} <= ?`); params.push(value[op]); hasUpper = true }
+          }
+          if (!hasLower) rangeClauses.unshift(`${expr} >= -1.7976931348623157e+308`)
+          if (!hasUpper) rangeClauses.push(`${expr} < ''`)
+          // json_extract reads booleans as 0 and 1
+          rangeClauses.push(`json_type(data, '$.${field}') IN ('integer', 'real')`)
+          clauses.push(...rangeClauses)
+        }
+      }
+      const where = clauses.join(' AND ')
       // With more than one path, json_extract returns a JSON array, which keeps booleans apart from numbers
       const selected = (paths.length === 1 ? [paths[0], paths[0]] : paths).map(path => `'$.${path}'`).join(', ')
       const rows = await this._query(
         `SELECT json_extract(data, ${selected}) FROM docs${where ? ` WHERE ${where}` : ''}`,
-        fields.map(field => typeof query[field] === 'string' ? query[field] : JSON.stringify(query[field].$in))
+        params
       )
       return rows.map(([values]) => /** @type {unknown[]} */ (deserialize(values)).slice(0, paths.length))
     }, 'concurrent-read')
@@ -952,10 +1092,23 @@ export class SqliteDatastore {
       const key = keyOf(id)
       const statements = []
       if (values.length > 0) {
-        statements.push([
-          `DELETE FROM children WHERE parent = ? AND json_extract(data, '$.${matchField}') IN (SELECT value FROM json_each(?))`,
-          [key, JSON.stringify(values)],
-        ])
+        // On a WITHOUT ROWID table, SQLite's DELETE planner prefers the
+        // primary key (parent=?) over a secondary expression index, scanning
+        // every member of the playlist. Looking up matching `pos` via the
+        // covering expression index turns deletion from O(N) into O(K log N).
+        // Through JSON, so values decode like the stored ones, also unpaired surrogates
+        const matchClause = `json_extract(data, '$.${matchField}') IN (SELECT value FROM json_each(?))`
+        const matchParam = JSON.stringify(values)
+        const usePosSubquery = this.childIndexes.has(matchField)
+        statements.push(usePosSubquery
+          ? [
+              `DELETE FROM children WHERE parent = ? AND pos IN (SELECT pos FROM children WHERE parent = ? AND ${matchClause})`,
+              [key, key, matchParam],
+            ]
+          : [
+              `DELETE FROM children WHERE parent = ? AND ${matchClause}`,
+              [key, matchParam],
+            ])
       }
       if (setEntries.length > 0) {
         const pairs = setEntries.map(([field]) => `'$.${field}', json(?)`).join(', ')
@@ -996,16 +1149,12 @@ export class SqliteDatastore {
         )
         if (present) return { numAffected: 0 }
       }
-      const serialized = members.map(member => {
-        model.checkObject(member)
-        return model.serialize(member)
-      })
+      const serialized = members.map(member => serializeDocument(member))
       const minPos = (await this._query(SQL.minChild, [key]))[0][0]
       const startPos = minPos - serialized.length
       const updatedParent = { ...doc, ...parentSet, [this.childField]: [] }
-      model.checkObject(updatedParent)
       const statements = [
-        [SQL.upsert, [key, model.serialize(updatedParent), 1]],
+        [SQL.upsert, [key, serializeDocument(updatedParent), 1]],
         ...serialized.map((child, index) => [SQL.insertChild, [key, startPos + index, child]]),
       ]
       await this._execute(statements, true)
@@ -1025,10 +1174,10 @@ export class SqliteDatastore {
       children = doc[this.childField]
       data = { ...doc, [this.childField]: [] }
     }
-    const statements = [[SQL.upsert, [id, model.serialize(data), children ? 1 : 0]]]
+    const statements = [[SQL.upsert, [id, serializeDocument(data), children ? 1 : 0]]]
     if (!this.childField || !childrenChanged) return statements
 
-    const serialized = (children ?? []).map(child => model.serialize(child))
+    const serialized = (children ?? []).map(child => serializeDocument(child))
     if (childrenChanged === 'append') {
       let position = (await this._query(SQL.nextChild, [id]))[0][0]
       for (const child of serialized) statements.push([SQL.insertChild, [id, position++, child]])
@@ -1040,27 +1189,33 @@ export class SqliteDatastore {
 
   /** Validated copies of new documents and their keys, which must be unique. */
   _prepareInsert(newDocs) {
-    const docs = newDocs.map(doc => {
-      const prepared = model.deepCopy(doc)
-      prepared._id ??= uid(16)
-      model.checkObject(prepared)
-      return prepared
-    })
-    const keys = docs.map(doc => keyOf(doc._id))
+    const docs = new Array(newDocs.length)
+    const keys = new Array(newDocs.length)
     const seen = new Set()
-    for (const key of keys) {
+    const statements = []
+    for (let index = 0; index < newDocs.length; index++) {
+      const doc = newDocs[index]
+      if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) throw new Error('Documents must be objects')
+      const prepared = doc._id === undefined || doc._id === null ? { ...doc, _id: uid(16) } : doc
+      const key = keyOf(prepared._id)
       if (seen.has(key)) throw uniqueViolation(key)
       seen.add(key)
+      docs[index] = prepared
+      keys[index] = key
+      const insertStatements = this._insertStatements(key, prepared)
+      for (let s = 0; s < insertStatements.length; s++) statements.push(insertStatements[s])
     }
-    return { docs, statements: docs.flatMap((doc, index) => this._insertStatements(keys[index], doc)), keys }
+    return { docs, statements, keys }
   }
 
   async _insert(newDoc) {
     const { docs, statements, keys } = this._prepareInsert(Array.isArray(newDoc) ? newDoc : [newDoc])
-    const [existing] = await this._query(SQL.existingIds, [JSON.stringify(keys)])
-    if (existing) throw uniqueViolation(existing[0])
+    // Copied before waiting, so the result is what the statements store
+    const inserted = docs.map(doc => model.deepCopy(doc))
+    const [existing] = await this._existingKeys(keys)
+    if (existing !== undefined) throw uniqueViolation(existing)
     await this._execute(statements, true)
-    return Array.isArray(newDoc) ? docs.map(doc => model.deepCopy(doc)) : model.deepCopy(docs[0])
+    return Array.isArray(newDoc) ? inserted : inserted[0]
   }
 
   insertAsync(newDoc) {
@@ -1091,10 +1246,10 @@ export class SqliteDatastore {
       const statements = []
       for (const doc of docs) {
         if (doc?._id === undefined) throw new Error('Replaced documents need an _id')
-        model.checkObject(doc)
-        statements.push(...await this._writeStatements(keyOf(doc._id), doc, true))
+        const writeStatements = await this._writeStatements(keyOf(doc._id), doc, true)
+        for (let s = 0; s < writeStatements.length; s++) statements.push(writeStatements[s])
       }
-      for (const id of removedIds) statements.push([SQL.remove, [keyOf(id)]], [SQL.removeChildren, [keyOf(id)]])
+      statements.push(...this._removeStatements(removedIds.map(keyOf)))
       await this._execute(statements, true)
       return docs.length
     })
@@ -1279,22 +1434,178 @@ export class SqliteDatastore {
    * @param {{ query: object, update: object, options?: { multi?: boolean, upsert?: boolean, returnUpdatedDocs?: boolean } }[]} updates
    * @returns {Promise<({ numAffected: number, affectedDocuments: unknown, upsert: boolean } | { error: Error })[]>}
    */
+  /**
+   * Returns `{ field, value }` when `query` can be satisfied by batching a
+   * single indexed equality lookup alongside other updates on the same field.
+   */
+  _batchableFieldLookup(query) {
+    if (query === null || typeof query !== 'object' || Object.hasOwn(query, '$where')) return null
+    for (const field of ['_id', ...this.indexes]) {
+      if (!Object.hasOwn(query, field)) continue
+      const value = query[field]
+      if (field === '_id' ? isJsonKey(value) : typeof value === 'string') {
+        return { field, value }
+      }
+    }
+    return null
+  }
+
   updateManyAsync(updates) {
     return this._exclusive(async () => {
-      // Read the indexed candidates of every update in one call.
-      const lookups = updates.map(({ query }) => this._indexedLookup(query))
-      const reads = lookups.filter(Boolean).map(lookup => lookup.statement)
+      if (updates.length === 0) return []
+      // Batch single-field indexed equality reads (e.g. hundreds of `{ videoId }`
+      // updates) into one SQL `IN` query per field instead of N separate SELECTs.
+      const batchable = updates.map(({ query }) => this._batchableFieldLookup(query))
+      /** @type {Map<string, Set<string | number>>} */
+      const batchedValuesByField = new Map()
+      /** @type {Map<string, number>} */
+      const fieldCounts = new Map()
+      for (const entry of batchable) {
+        if (!entry) continue
+        fieldCounts.set(entry.field, (fieldCounts.get(entry.field) ?? 0) + 1)
+      }
+      for (const entry of batchable) {
+        if (!entry || (fieldCounts.get(entry.field) ?? 0) < 2) continue
+        let set = batchedValuesByField.get(entry.field)
+        if (!set) {
+          set = new Set()
+          batchedValuesByField.set(entry.field, set)
+        }
+        set.add(entry.value)
+      }
+      const lookups = updates.map(({ query }, index) => (
+        batchable[index] && batchedValuesByField.has(batchable[index].field)
+          ? null
+          : this._indexedLookup(query)
+      ))
+      const batchedFields = [...batchedValuesByField.keys()]
+      const reads = [
+        ...batchedFields.map(field => {
+          const json = JSON.stringify([...batchedValuesByField.get(field)])
+          return field === '_id' ? [SQL.byIds, [json]] : [this._indexQuery(field, true), [json]]
+        }),
+        ...lookups.filter(Boolean).map(lookup => lookup.statement),
+      ]
       const rowSets = reads.length ? await this.driver.execute(reads) : []
+      // Partition batched field rows by lookup value for O(1) per-update access.
+      /** @type {Map<string, { byValue: Map<unknown, { id: unknown, doc: object }[]>, arrays: { id: unknown, doc: object }[] }>} */
+      const batchedRowsByField = new Map()
+      const withMembers = new Set()
       let read = 0
+      for (const field of batchedFields) {
+        const rows = rowSets[read++]
+        const byValue = new Map()
+        const arrays = []
+        // A string can also match an array's JSON text, which reads the row twice
+        const seenRows = new Set()
+        for (let i = 0; i < rows.length; i++) {
+          const [id, data, hasChildren] = rows[i]
+          if (seenRows.has(id)) continue
+          seenRows.add(id)
+          if (hasChildren === 1) withMembers.add(id)
+          const doc = deserialize(data)
+          const entry = { id, doc }
+          const fieldVal = doc[field]
+          if (Array.isArray(fieldVal)) {
+            arrays.push(entry)
+          } else {
+            let bucket = byValue.get(fieldVal)
+            if (!bucket) {
+              bucket = []
+              byValue.set(fieldVal, bucket)
+            }
+            bucket.push(entry)
+          }
+        }
+        batchedRowsByField.set(field, { byValue, arrays })
+      }
       // Documents as this batch leaves them, by key. Stored members of
       // `withMembers` documents are not loaded and stay untouched.
       const written = new Map()
       const inserted = new Set()
-      const withMembers = new Set()
+      // Secondary index over `written` for batched fields so intra-batch
+      // visibility stays O(1) instead of scanning all of `written` (O(M^2)).
+      /** @type {Map<string, { byValue: Map<unknown, Set<unknown>>, arrays: Set<unknown> }>} */
+      const writtenByField = new Map(batchedFields.map(field => [field, { byValue: new Map(), arrays: new Set() }]))
+      const indexWritten = (id, doc, previousDoc) => {
+        for (const [field, index] of writtenByField) {
+          if (previousDoc !== undefined) {
+            const prevVal = previousDoc[field]
+            if (Array.isArray(prevVal)) {
+              index.arrays.delete(id)
+            } else {
+              index.byValue.get(prevVal)?.delete(id)
+            }
+          }
+          const nextVal = doc[field]
+          if (Array.isArray(nextVal)) {
+            index.arrays.add(id)
+          } else {
+            let set = index.byValue.get(nextVal)
+            if (!set) {
+              set = new Set()
+              index.byValue.set(nextVal, set)
+            }
+            set.add(id)
+          }
+        }
+      }
       const results = []
-      for (const [index, { query, update, options = {} }] of updates.entries()) {
+      for (let index = 0; index < updates.length; index++) {
+        const { query, update, options = {} } = updates[index]
+        const batched = batchable[index] && batchedRowsByField.has(batchable[index].field) ? batchable[index] : null
         const lookup = lookups[index]
-        const rows = lookup ? rowSets[read++] : await this._query(SQL.all, [], true, 1)
+        let candidates
+        if (batched) {
+          const bucket = batchedRowsByField.get(batched.field)
+          const matchedRows = bucket.byValue.get(batched.value)
+          const arrayRows = bucket.arrays
+          const writtenIndex = writtenByField.get(batched.field)
+          const writtenMatchIds = writtenIndex.byValue.get(batched.value)
+          const writtenArrayIds = writtenIndex.arrays
+          candidates = []
+          const seenIds = (writtenMatchIds?.size || writtenArrayIds.size) ? new Set() : null
+          if (matchedRows) {
+            for (let i = 0; i < matchedRows.length; i++) {
+              const row = matchedRows[i]
+              if (seenIds) seenIds.add(row.id)
+              candidates.push({ id: row.id, doc: written.get(row.id) ?? row.doc })
+            }
+          }
+          for (let i = 0; i < arrayRows.length; i++) {
+            const row = arrayRows[i]
+            if (seenIds) seenIds.add(row.id)
+            candidates.push({ id: row.id, doc: written.get(row.id) ?? row.doc })
+          }
+          if (writtenMatchIds) {
+            for (const id of writtenMatchIds) {
+              if (!seenIds.has(id)) {
+                seenIds.add(id)
+                candidates.push({ id, doc: written.get(id) })
+              }
+            }
+          }
+          if (writtenArrayIds.size > 0) {
+            for (const id of writtenArrayIds) {
+              if (!seenIds.has(id)) {
+                seenIds.add(id)
+                candidates.push({ id, doc: written.get(id) })
+              }
+            }
+          }
+        } else {
+          const rows = lookup ? rowSets[read++] : await this._query(SQL.all, [], true, 1)
+          candidates = rows.map(([id, data, hasChildren]) => {
+            if (hasChildren === 1) withMembers.add(id)
+            return { id, doc: written.get(id) ?? deserialize(data) }
+          })
+          if (written.size > 0) {
+            const stored = new Set(rows.map(([id]) => id))
+            for (const [id, doc] of written) {
+              if (!stored.has(id) && (!lookup || lookup.mayMatch(doc))) candidates.push({ id, doc })
+            }
+          }
+        }
         try {
           const { multi = false, upsert = false, returnUpdatedDocs = false } = options
           const modifier = isModifierUpdate(update)
@@ -1302,16 +1613,9 @@ export class SqliteDatastore {
           if (this.childField && (references(query, this.childField) || references(update, this.childField))) {
             throw new Error('Batched updates cannot use members')
           }
-          const candidates = rows.map(([id, data, hasChildren]) => {
-            if (hasChildren === 1) withMembers.add(id)
-            return { id, doc: written.get(id) ?? deserialize(data) }
-          })
-          const stored = new Set(rows.map(([id]) => id))
-          for (const [id, doc] of written) {
-            if (!stored.has(id) && (!lookup || lookup.mayMatch(doc))) candidates.push({ id, doc })
-          }
           const matches = []
-          for (const candidate of candidates) {
+          for (let i = 0; i < candidates.length; i++) {
+            const candidate = candidates[i]
             if (!model.match(candidate.doc, query)) continue
             matches.push(candidate)
             if (!multi) break
@@ -1320,6 +1624,7 @@ export class SqliteDatastore {
             const { docs: [doc], keys: [id] } = this._prepareInsert([upsertedDocument(query, update)])
             if (written.has(id)) throw uniqueViolation(id)
             written.set(id, doc)
+            indexWritten(id, doc, undefined)
             inserted.add(id)
             results.push({ numAffected: 1, affectedDocuments: model.deepCopy(doc), upsert: true })
             continue
@@ -1332,7 +1637,11 @@ export class SqliteDatastore {
             if (keyOf(newDoc._id) !== id) throw new Error('You cannot change a document\'s _id')
             return { id, newDoc }
           })
-          for (const { id, newDoc } of modifications) written.set(id, newDoc)
+          for (const { id, newDoc } of modifications) {
+            const previousDoc = written.get(id)
+            written.set(id, newDoc)
+            indexWritten(id, newDoc, previousDoc)
+          }
           const updated = returnUpdatedDocs ? modifications.map(({ newDoc }) => model.deepCopy(newDoc)) : null
           results.push({ numAffected: modifications.length, affectedDocuments: updated && (multi ? updated : updated[0]), upsert: false })
         } catch (error) {
@@ -1340,12 +1649,76 @@ export class SqliteDatastore {
         }
       }
       // A new document whose key is already stored fails the whole batch.
-      await this._execute([...written].flatMap(([id, doc]) => inserted.has(id)
-        ? this._insertStatements(id, doc)
-        : [[SQL.upsert, [id, model.serialize(doc), withMembers.has(id) ? 1 : 0]]]
-      ), true)
+      const statements = []
+      for (const [id, doc] of written) {
+        if (inserted.has(id)) {
+          const insertStatements = this._insertStatements(id, doc)
+          for (let s = 0; s < insertStatements.length; s++) statements.push(insertStatements[s])
+        } else {
+          statements.push([SQL.upsert, [id, serializeDocument(doc), withMembers.has(id) ? 1 : 0]])
+        }
+      }
+      await this._execute(statements, true)
       return results
     })
+  }
+
+  /**
+   * The stored keys among `keys`, in one query when every key matches
+   * through `json_each`.
+   * @param {unknown[]} keys
+   */
+  async _existingKeys(keys) {
+    if (keys.length === 0) return []
+    if (keys.every(isJsonKey)) return (await this._query(SQL.existingIds, [JSON.stringify(keys)])).map(([id]) => id)
+    return (await this.driver.execute(keys.map(key => [SQL.existingId, [key]]))).flat().map(([id]) => id)
+  }
+
+  /**
+   * Deletes the documents with `keys` and their members, in one statement
+   * when every key matches through `json_each`.
+   * @param {unknown[]} keys stored keys
+   * @returns {Statement[]}
+   */
+  _removeStatements(keys) {
+    if (keys.length > 1 && keys.every(isJsonKey)) {
+      const json = JSON.stringify(keys)
+      return this.childField ? [[SQL.removeByIds, [json]], [SQL.removeChildrenByIds, [json]]] : [[SQL.removeByIds, [json]]]
+    }
+    return keys.flatMap(key => this.childField ? [[SQL.remove, [key]], [SQL.removeChildren, [key]]] : [[SQL.remove, [key]]])
+  }
+
+  /**
+   * Returns deduplicated primitive keys when `query` selects documents solely
+   * by `_id`, so `removeAsync` can delete them directly without reading or
+   * deserializing their JSON.
+   * @param {Record<string, any>} query
+   * @returns {(string | number)[] | null}
+   */
+  _pureIdRemovalKeys(query) {
+    if (query === null || typeof query !== 'object') return null
+    // SQLite stores a lone surrogate as U+FFFD, so such keys can name another
+    // document; NeDB's matcher tells them apart.
+    const isDirectKey = key => isJsonKey(key) && !(typeof key === 'string' && /[\ud800-\udfff\ufffd]/.test(key))
+    const keys = Object.keys(query)
+    if (keys.length !== 1) return null
+    if (keys[0] === '$where' && typeof query.$where === 'function') {
+      const selection = idQuerySelections.get(query.$where)
+      if (selection?.field === '_id' && selection.values.every(isDirectKey)) {
+        return [...new Set(selection.values)]
+      }
+      return null
+    }
+    if (keys[0] !== '_id') return null
+    const value = query._id
+    if (isPrimitiveKey(value)) return isDirectKey(value) || typeof value === 'number' ? [value] : null
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      const ops = Object.keys(value)
+      if (ops.length === 1 && ops[0] === '$in' && Array.isArray(value.$in) && value.$in.every(isDirectKey)) {
+        return [...new Set(value.$in)]
+      }
+    }
+    return null
   }
 
   removeAsync(query, options = {}) {
@@ -1353,11 +1726,30 @@ export class SqliteDatastore {
       // Everything matches an empty query, so skip reading every document.
       if (options.multi === true && Object.keys(query).length === 0) {
         const [[count]] = await this._query(SQL.count)
-        await this._execute([[SQL.removeAll], [SQL.removeAllChildren]], true)
+        const statements = [[SQL.removeAll]]
+        if (this.childField) statements.push([SQL.removeAllChildren])
+        await this._execute(statements, true)
+        return count
+      }
+      const directIds = this._pureIdRemovalKeys(query)
+      if (directIds !== null && (options.multi === true || directIds.length <= 1)) {
+        if (directIds.length === 0 || this.dropped) return 0
+        if (directIds.length === 1) {
+          const id = directIds[0]
+          const statements = [[SQL.remove, [id]], [SQL.changes]]
+          if (this.childField) statements.push([SQL.removeChildren, [id]])
+          const [, [[count]]] = await this._execute(statements, true)
+          return count
+        }
+        const json = JSON.stringify(directIds)
+        const statements = [[SQL.removeByIds, [json]], [SQL.changes]]
+        if (this.childField) statements.push([SQL.removeChildrenByIds, [json]])
+        const [, [[count]]] = await this._execute(statements, true)
         return count
       }
       const matches = await this._matches(query, Boolean(this.childField) && references(query, this.childField), options.multi === true)
-      await this._execute(matches.flatMap(({ id }) => [[SQL.remove, [id]], [SQL.removeChildren, [id]]]), true)
+      if (matches.length === 0) return 0
+      await this._execute(this._removeStatements(matches.map(({ id }) => id)), true)
       return matches.length
     })
   }
