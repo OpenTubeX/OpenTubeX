@@ -23,7 +23,8 @@ import java.util.regex.Pattern;
  */
 final class OutdatedWebView {
     private static final String PREFERENCES = "outdated-webview";
-    private static final String STARTED_VERSION = "startedVersion";
+    // A later renderer may need a newer WebView, so it reports again.
+    private static final String STARTED_VERSION = "startedVersion-" + BuildConfig.MIN_WEBVIEW_VERSION;
     private static final Pattern CHROME_VERSION = Pattern.compile("\\bChrome/(\\d+)\\.");
 
     private OutdatedWebView() {}
