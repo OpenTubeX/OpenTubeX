@@ -160,10 +160,27 @@ test('fullscreen hides the status bar again after closing the notification shade
         throw error
       }
     }
-    const expandShade = () => withShadeState('expand-notifications', async () => {
-      await expect.poll(focusedWindow, { timeout: 30000 }).toMatch(/NotificationShade|StatusBar/)
-      await expect.poll(() => shadeSettled(true), { timeout: 30000, message: 'The notification shade settles open' }).toBe(true)
-    })
+    // When the shade closes, the app regains focus and hides a status bar that
+    // a swipe revealed, which a busy emulator delays by seconds. SystemUI
+    // collapses the shade when the status bar hides, so an expansion sent
+    // before that lands is dropped. Wait until SystemUI has the bar state the
+    // controls ask for, unless the shade holds the focus.
+    const statusBarMatchesControls = async () => {
+      if (!focusedWindow()?.includes('org.opentubex.app.dev')) return true
+      const expected = await controls.getAttribute('shown') === 'true' ? 'WINDOW_STATE_SHOWING' : 'WINDOW_STATE_HIDDEN'
+      shadeSettled()
+      return statusBarState() === expected && [undefined, expected].includes(lastShade.mStatusBarWindowState)
+    }
+    const expandShade = async () => {
+      await expect.poll(statusBarMatchesControls, {
+        timeout: 30000,
+        message: 'The app applies the status bar visibility of its controls before the shade opens',
+      }).toBe(true)
+      await withShadeState('expand-notifications', async () => {
+        await expect.poll(focusedWindow, { timeout: 30000 }).toMatch(/NotificationShade|StatusBar/)
+        await expect.poll(() => shadeSettled(true), { timeout: 30000, message: 'The notification shade settles open' }).toBe(true)
+      })
+    }
     const collapseShade = () => withShadeState('collapse', async () => {
       await expect.poll(focusedWindow, { timeout: 30000 }).toContain('org.opentubex.app.dev')
       await expect.poll(() => shadeSettled(false), { timeout: 30000, message: 'The notification shade settles closed' }).toBe(true)
