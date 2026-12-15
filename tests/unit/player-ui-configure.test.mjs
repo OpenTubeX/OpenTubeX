@@ -106,6 +106,8 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     },
     player: {},
     reRegisterOwnElements() {},
+    getFocusedControlPath: () => null,
+    restoreControlFocus() {},
     registerMediaSessionHandlers() {},
     syncPlayPauseControlIcons() {},
     syncMuteControlIcons() {},

@@ -149,6 +149,47 @@ test.describe('download of a video opened without it', () => {
   })
 })
 
+test.describe('download of a section of a video', () => {
+  test.use({
+    seed: {
+      settings: { enableDownloads: true, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true },
+      downloads: [{
+        id: 1,
+        videoId: 'jNQXAC9IVRw',
+        title: 'Offline download',
+        status: 'completed',
+        mode: 'video',
+        destination: mediaPath,
+        destinations: [mediaPath],
+        files: [{ videoId: 'jNQXAC9IVRw', path: mediaPath, extension: 'webm' }],
+        retryPayload: { videoId: 'jNQXAC9IVRw', endTime: '0:03' },
+      }],
+    },
+  })
+
+  test('plays from Downloads to its end without marking the video watched', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await page.evaluate(() => {
+      window.historyWrites = []
+      window.$store.subscribeAction(({ type }) => {
+        if (['updateHistory', 'updateWatchProgress', 'updatePlaybackWatchProgress'].includes(type)) window.historyWrites.push(type)
+      })
+    })
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Offline download' }).getByRole('button', { name: 'Play download', exact: true }).click()
+    const video = page.locator(`${activeTab} video`)
+    await expect.poll(() => video.evaluate(element => element.currentSrc)).toMatch(/^downloadmedia:\/\/file\/1\//)
+    await playWhenLoaded(video)
+    await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
+    await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
+    // Leaving the page saves its progress
+    await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
+    await expect(page).toHaveURL(/#\/subscriptions/)
+    expect(await page.evaluate(() => window.historyWrites)).toEqual([])
+    expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.jNQXAC9IVRw?.isWatched ?? false)).toBe(false)
+  })
+})
+
 for (const mobile of [false, true]) {
   test.describe(`download watch queue at ${mobile ? 'phone' : 'desktop'} width`, () => {
     const audioPath = path.join(repoRoot, 'e2e/fixtures/media/demo-audio.mp3')

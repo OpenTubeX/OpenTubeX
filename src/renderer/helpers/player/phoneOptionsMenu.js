@@ -147,9 +147,13 @@ export function setupPhoneOptionsMenu(menu, controls, t) {
     }
     if (open && !dialog.open) {
       previousFocus = document.activeElement
+      // A menu reopened after the controls were rebuilt keeps its focused item.
+      const keepFocus = 'ftMenuKeepFocus' in menu.dataset && menu.contains(previousFocus)
+      delete menu.dataset.ftMenuKeepFocus
       dialog.append(menu)
       dialog.show()
-      close.focus({ preventScroll: true })
+      const focusTarget = keepFocus && previousFocus instanceof HTMLElement ? previousFocus : close
+      focusTarget.focus({ preventScroll: true })
     } else if (!open && dialog.open && !closing) {
       startClosing()
     }

@@ -32,7 +32,9 @@ final class YtDlpDownloads {
     private static YtDlpDownloads instance;
     private static final List<String> ACTIVE = asList("queued", "preparing", "downloading", "processing", "paused", "pausing");
     private static final Pattern PROGRESS = Pattern.compile("^\\[download]\\s+(\\d+(?:\\.\\d+)?)%(?:.*?\\bat\\s+(\\S+))?(?:.*?\\bETA\\s+(\\S+))?");
-    private static final String LIVE_PREFIX = "__OPENTUBEX_LIVE__:";
+    // The live line that the renderer's arguments print, which each download replaces with its own
+    private static final String LIVE_PRINT = "video:__OPENTUBEX_LIVE__:%(is_live)s\t%(duration|)s";
+    private static final java.security.SecureRandom LINE_TOKENS = new java.security.SecureRandom();
     // The keys of FFmpeg's -progress output used for live recordings and FFmpeg-backed downloads
     private static final Pattern FFMPEG_PROGRESS = Pattern.compile("^(out_time_us|total_size|speed|progress)=\\s*(\\S+)$");
     private static final Pattern FFMPEG_SPEED = Pattern.compile("^(\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)x$");
@@ -156,18 +158,44 @@ final class YtDlpDownloads {
         if (hasQueued()) wake();
     }
 
-    static JSONObject parseCompletedFile(String line) throws Exception {
-        String[] fields = line.substring("__OPENTUBEX_FILE__:".length()).split("\t", 8);
+    /**
+     * yt-dlp prints a direct media file's ID from its address unescaped, both in
+     * templates and in its own lines, so an encoded line break in a feed's
+     * enclosure could start a line of its own. Only the lines with a download's
+     * random token record its files or mark it live, like src/main/ytDlpDownloads.js.
+     */
+    static String newLineToken() {
+        byte[] bytes = new byte[16];
+        LINE_TOKENS.nextBytes(bytes);
+        StringBuilder token = new StringBuilder();
+        for (byte value : bytes) token.append(String.format(Locale.ROOT, "%02x", value));
+        return token.toString();
+    }
+
+    static String fileLinePrefix(String token) {
+        return "__OPENTUBEX_FILE_" + token + "__:";
+    }
+
+    static String liveLinePrefix(String token) {
+        return "__OPENTUBEX_LIVE_" + token + "__:";
+    }
+
+    /** Reads the line of a completed file, whose fields are JSON so they cannot add fields of their own. */
+    static JSONObject parseCompletedFile(String line, String prefix) throws Exception {
+        if (!line.startsWith(prefix)) return null;
+        String[] fields = line.substring(prefix.length()).split("\t", -1);
         if (fields.length != 8) return null;
-        JSONObject item = new JSONObject().put("videoId", fields[0]).put("path", fields[7]);
+        Object[] values = new Object[fields.length];
+        for (int i = 0; i < fields.length; i++) values[i] = new org.json.JSONTokener(fields[i]).nextValue();
+        if (!(values[0] instanceof String) || !(values[7] instanceof String)) return null;
+        JSONObject item = new JSONObject().put("videoId", values[0]).put("path", values[7]);
         String[] keys = {"duration", "width", "height"};
         for (int i = 0; i < keys.length; i++) {
-            try { item.put(keys[i], Double.parseDouble(fields[i + 1])); } catch (Exception ignored) { }
+            if (values[i + 1] instanceof Number number && Double.isFinite(number.doubleValue())) item.put(keys[i], number.doubleValue());
         }
         String[] textKeys = {"author", "authorId", "title"};
         for (int i = 0; i < textKeys.length; i++) {
-            Object value = new org.json.JSONTokener(fields[i + 4]).nextValue();
-            if (value instanceof String) item.put(textKeys[i], value);
+            if (values[i + 4] instanceof String) item.put(textKeys[i], values[i + 4]);
         }
         return item;
     }
@@ -339,14 +367,18 @@ final class YtDlpDownloads {
             // Before the checks that can fail, so a failed retry does not show the previous run's log
             startLog(id);
             root.mkdirs();
-            List<String> args = YtDlpArguments.validate(record.getJSONArray("args"));
+            String lineToken = newLineToken();
+            String fileLine = fileLinePrefix(lineToken);
+            String liveLine = liveLinePrefix(lineToken);
+            List<String> args = new ArrayList<>(YtDlpArguments.validate(record.getJSONArray("args")));
+            args.replaceAll(arg -> arg.equals(LIVE_PRINT) ? "video:" + liveLine + "%(is_live)s\t%(duration|)s" : arg);
             List<String> common = new ArrayList<>(asList("--paths", root.getAbsolutePath(), "--paths", "temp:" + new File(root, "temp").getAbsolutePath(),
                 "--newline", "--progress", "--no-simulate",
                 // yt-dlp records live streams with FFmpeg, which reports no progress to yt-dlp.
                 // Outside quiet mode, FFmpeg would also print its statistics, which end in carriage
                 // returns instead of line breaks, and stream details among yt-dlp's errors.
                 "--downloader-args", "ffmpeg:-progress pipe:1 -nostats -loglevel error",
-                "--print", "after_move:__OPENTUBEX_FILE__:%(id)s\t%(duration)s\t%(width)s\t%(height)s\t%(channel,uploader|null)j\t%(channel_id|null)j\t%(title)j\t%(filepath)s"));
+                "--print", "after_move:" + fileLine + "%(id)j\t%(duration)j\t%(width)j\t%(height)j\t%(channel,uploader|null)j\t%(channel_id|null)j\t%(title)j\t%(filepath)j"));
             int[] claim;
             synchronized (this) {
                 if (record.optBoolean("useCookies")) {
@@ -386,13 +418,13 @@ final class YtDlpDownloads {
                     try {
                         YtDlpRuntime.execute(context, parts.get(part), part == 0 ? "download-" + id : "download-" + id + "-" + part, line -> {
                             // One call, so parts running at the same time cannot interleave a record.
-                            if (line.startsWith("__OPENTUBEX_FILE__:")) completedOutput.append(line + '\n');
+                            if (line.startsWith(fileLine)) completedOutput.append(line + '\n');
                             appendLog(id, partCount > 1 ? "[" + (part + 1) + "/" + partCount + "] " : "", line);
                             if (line.startsWith("ERROR:")) synchronized (errorLines) {
                                 errorLines.add(line);
                                 if (errorLines.size() > 5) errorLines.removeFirst();
                             }
-                            progress(id, part, line);
+                            progress(id, part, line, liveLine);
                         });
                     } catch (Exception error) {
                         // Keep the interrupt, so joinAll also stops parts whose process has not started yet.
@@ -420,8 +452,7 @@ final class YtDlpDownloads {
             startSaving(id);
             Map<String, JSONObject> metadata = new HashMap<>();
             for (String line : completedOutput.toString().split("\n")) {
-                if (!line.startsWith("__OPENTUBEX_FILE__:")) continue;
-                JSONObject item = parseCompletedFile(line);
+                JSONObject item = parseCompletedFile(line, fileLine);
                 if (item != null) metadata.put(item.getString("path"), item);
             }
             for (File completed : YtDlpFiles.completedFiles(root)) {
@@ -724,7 +755,7 @@ final class YtDlpDownloads {
         } catch (Exception error) { Log.w("OpenTubeXYtDlp", "Invalid download progress", error); }
     }
 
-    private synchronized void progress(long id, int part, String lines) {
+    private synchronized void progress(long id, int part, String lines, String liveLine) {
         JSONObject record = records.get(id);
         List<JSONObject> parts = partProgress.get(id);
         if (!isExecuting(id) || parts == null) return;
@@ -732,7 +763,7 @@ final class YtDlpDownloads {
             String previousStatus = record.optString("status");
             String previousStep = record.optString("step", null);
             JSONObject payload = record.optJSONObject("retryPayload");
-            for (String line : lines.split("\n")) updateProgress(parts.get(part), line, payload);
+            for (String line : lines.split("\n")) updateProgress(parts.get(part), line, payload, liveLine);
             showProgress(record, parts, payload != null ? payload.optJSONArray("videoIds") : null);
             long now = System.currentTimeMillis();
             long sinceLast = now - record.optLong("lastProgress");
@@ -781,10 +812,11 @@ final class YtDlpDownloads {
     }
 
     static void updateProgress(JSONObject record, String line) throws org.json.JSONException {
-        updateProgress(record, line, null);
+        updateProgress(record, line, null, null);
     }
 
-    static void updateProgress(JSONObject record, String line, JSONObject payload) throws org.json.JSONException {
+    /** @param liveLine the prefix of the download's live line, see {@link #liveLinePrefix} */
+    static void updateProgress(JSONObject record, String line, JSONObject payload, String liveLine) throws org.json.JSONException {
         // What yt-dlp prints besides its progress shows what it is doing meanwhile,
         // such as extracting, solving a challenge, waiting, or retrying.
         if (isOutputLine(line)) {
@@ -795,7 +827,7 @@ final class YtDlpDownloads {
                 record.remove("step");
             }
         }
-        updateLine(record, line, payload);
+        updateLine(record, line, payload, liveLine);
         markStage(record);
     }
 
@@ -833,9 +865,10 @@ final class YtDlpDownloads {
         for (String key : ACTIVITY_KEYS) record.remove(key);
     }
 
-    private static void updateLine(JSONObject record, String line, JSONObject payload) throws org.json.JSONException {
-        if (line.startsWith(LIVE_PREFIX)) {
-            String[] fields = line.substring(LIVE_PREFIX.length()).split("\t", 2);
+    private static void updateLine(JSONObject record, String line, JSONObject payload, String liveLine) throws org.json.JSONException {
+        if (line.startsWith("__OPENTUBEX_LIVE_")) {
+            if (liveLine == null || !line.startsWith(liveLine)) return;
+            String[] fields = line.substring(liveLine.length()).split("\t", 2);
             record.put("live", fields[0].equals("True"));
             if (fields.length > 1 && !fields[1].isEmpty()) {
                 try {

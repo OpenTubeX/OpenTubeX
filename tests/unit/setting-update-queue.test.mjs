@@ -432,6 +432,13 @@ test('a failed list edit shows the saved list without dropping the edits after i
   unavailable = true
   await assert.rejects(edit('items', ids => [...ids, 'unread'], options), /Disk read failed/)
   assert.deepEqual(value, ['first', 'next'])
+
+  // Overlapping edits fall back to the last confirmed list, not to each other's unsaved one.
+  await Promise.all([
+    assert.rejects(edit('items', ids => [...ids, 'unread'], options), /Disk read failed/),
+    assert.rejects(edit('items', ids => [...ids, 'later'], options), /Disk read failed/),
+  ])
+  assert.deepEqual(value, ['first', 'next'])
 })
 
 test('an edit that leaves the saved value unchanged writes nothing', async () => {

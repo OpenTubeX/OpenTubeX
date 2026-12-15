@@ -85,7 +85,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } fro
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
-import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { queuedRoutePath as getQueuedRoutePath } from '../../helpers/playlistSession'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -816,14 +816,15 @@ export default defineComponent({
       return id === undefined ? null : { id, filePath: null }
     },
     localPlaybackDownloads: function (_vm, previous) {
+      const activeDownloadId = this.localFilePlayback ? this.localPlaybackDownloadId : null
       const downloads = Object.values(this.$store.getters.getYtDlpDownloads)
         .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode))
-        // Files of other sites have their extractor's IDs, which aren't YouTube's
-        .filter(download => !isExternalMediaDownload(download) && download.files?.some(file => (
-          file.videoId === this.videoId && file.available !== false
-        )))
+        // Files of other sites have their extractor's IDs, which aren't YouTube's.
+        // A section only stands for the video while it plays.
+        .filter(download => !isExternalMediaDownload(download) &&
+          (download.id === activeDownloadId || !isSectionDownload(download)))
+        .filter(download => download.files?.some(file => file.videoId === this.videoId && file.available !== false))
         .toSorted((a, b) => b.id - a.id)
-      const activeDownloadId = this.localFilePlayback ? this.localPlaybackDownloadId : null
 
       const result = ['video', 'audio'].flatMap(mode => {
         const download = downloads.find(download => (
@@ -963,6 +964,14 @@ export default defineComponent({
     },
     rememberHistory: function () {
       return this.$store.getters.getRememberHistory && !this.isIncognitoTab
+    },
+    /** Whether a download of only a section of the video plays, whose timeline isn't the video's */
+    playsSectionDownload: function () {
+      return this.localFilePlayback && isSectionDownload(this.$store.getters.getYtDlpDownloads[this.localPlaybackDownloadId])
+    },
+    /** Whether playback saves the video's history; the end of a section doesn't mean the video was watched. */
+    savesHistory: function () {
+      return this.rememberHistory && !this.playsSectionDownload
     },
     /**
      * The loaded video's channels and whether it is members-only, once the
@@ -1695,7 +1704,7 @@ export default defineComponent({
         return this.timestamp
       } else if (this.musicMode) {
         return 0
-      } else if (this.watchedProgressSavingEnabled && this.historyEntryExists) {
+      } else if (this.watchedProgressSavingEnabled && this.historyEntryExists && !this.playsSectionDownload) {
         // For UX consistency, no progress reading if writing disabled
 
         /** @type {number} */
@@ -1738,7 +1747,7 @@ export default defineComponent({
     },
 
     canSaveWatchProgress() {
-      if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return false }
+      if (this.isUpcoming || this.isPaidTrailer || this.isLive || this.playsSectionDownload) { return false }
 
       // `this.$refs.player?.hasLoaded` cannot be used in computed property.
       // While the streams are still being extracted there is no player to read a
@@ -4905,7 +4914,7 @@ export default defineComponent({
           this.watchNextPending = false
           this.updateVideoMetadataCache()
           // Playback may have saved the /player title, description, and date already.
-          if (this.rememberHistory && this.playbackHistoryStarted) {
+          if (this.savesHistory && this.playbackHistoryStarted) {
             this.refreshHistoryMetadata(loadGeneration, videoId)
           }
         } else if (watchNextPromise) {
@@ -5643,7 +5652,7 @@ export default defineComponent({
       this.preloadNextVideoStreams(currentSeconds)
 
       if (
-        this.rememberHistory &&
+        this.savesHistory &&
         this.customShortsPlayerActive &&
         !this.shortsPlaybackCompleted &&
         !this.isUpcoming &&
@@ -5705,7 +5714,7 @@ export default defineComponent({
         const videoId = this.videoId
         this.latestHistoryWrite = trackAppExitWrite(this.$store.dispatch('ensureHistoryEntries', [videoId]).then(
           // History may have been turned off meanwhile.
-          () => videoId === this.videoId && this.rememberHistory ? this.writeHistory(watchProgress, isWatched) : false,
+          () => videoId === this.videoId && this.savesHistory ? this.writeHistory(watchProgress, isWatched) : false,
           error => {
             console.error('Failed to read the history entry', error)
             return false
@@ -5786,7 +5795,7 @@ export default defineComponent({
       if (this.playbackHistoryStarted || !this.historyEngaged || !this.videoPlayerLoaded) { return }
       this.playbackHistoryStarted = true
 
-      if (this.rememberHistory) {
+      if (this.savesHistory) {
         // At a 0% threshold, joining the history already counts as watched, even
         // when the viewer pauses or leaves before the next time update could mark it.
         const marksWatched = this.watchedPercentageThreshold === 0 && !this.isUpcoming && !this.isLive &&
@@ -5823,7 +5832,7 @@ export default defineComponent({
     keepHistoryEntryAlive(currentSeconds) {
       const now = Date.now()
       if (
-        !this.rememberHistory ||
+        !this.savesHistory ||
         !this.historyRetentionEnabled ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
@@ -5848,7 +5857,7 @@ export default defineComponent({
     saveWatchProgressWhilePlaying() {
       const now = Date.now()
       if (
-        !this.rememberHistory ||
+        !this.savesHistory ||
         !this.autosaveWatchedProgress ||
         !this.playbackHistoryStarted ||
         // Until the first write reaches the cache, a save would write a whole record
@@ -5871,7 +5880,7 @@ export default defineComponent({
       if (isFinished && this.historyPlaybackSeconds > 0) this.engageHistory()
 
       if (
-        !this.rememberHistory ||
+        !this.savesHistory ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
         // Switching from a saved download to the trailer keeps the started history
@@ -6019,7 +6028,7 @@ export default defineComponent({
       saveChannelPreferenceWithToast(this.$store, this.channelId, type, value, this.t)
     },
     handleWatchProgressAutoSave() {
-      if (!this.rememberHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
+      if (!this.savesHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
       this._saveWatchProgress()
     },
     /**
@@ -6037,7 +6046,7 @@ export default defineComponent({
       await this.flushWatchTime()
     },
     handleWatchProgressAutoSaveWhenProgressEnabled() {
-      if (!this.rememberHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
+      if (!this.savesHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
       this._saveWatchProgress()
     },
     handleVideoPause() {
@@ -6308,7 +6317,7 @@ export default defineComponent({
     /** The playlist to save with this video's history entry, or null when none is saved */
     lastViewedPlaylistUpdate: function () {
       // Only save playlist ID if enabled, and it's not special video types
-      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
+      if (!(this.savesHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
       if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return null }
 
       return {

@@ -87,28 +87,33 @@ export function createSavedSettingEditor() {
    * }} options
    */
   return (settingId, edit, { read, commit, readSaved, write, lock }) => {
-    const previous = read()
-    commit(edit(previous))
-    pending.set(settingId, (pending.get(settingId) ?? 0) + 1)
+    // The edits in flight share the last value known to be saved, which a
+    // failed edit shows when it can't read the saved value. Each edit's own
+    // predecessor can be another edit's value that never got saved.
+    const group = pending.get(settingId) ?? { count: 0, confirmed: read() }
+    pending.set(settingId, group)
+    group.count++
+    commit(edit(read()))
     // Commits inside the lock, before another window can save a newer value.
-    const isLast = () => pending.get(settingId) === 1
+    const isLast = () => group.count === 1
     return lock(async () => {
       try {
         const saved = await readSaved()
+        group.confirmed = saved
         const value = edit(saved)
         // An edit that returns the saved value has nothing to save
-        if (value !== saved) await write(value)
+        if (value !== saved) {
+          await write(value)
+          group.confirmed = value
+        }
         if (isLast()) commit(value)
       } catch (error) {
-        // Without the saved value, show the one before this edit.
-        const saved = await readSaved().catch(() => previous)
-        if (isLast()) commit(saved)
+        group.confirmed = await readSaved().catch(() => group.confirmed)
+        if (isLast()) commit(group.confirmed)
         throw error
       }
     }).finally(() => {
-      const count = pending.get(settingId) - 1
-      if (count > 0) pending.set(settingId, count)
-      else pending.delete(settingId)
+      if (--group.count === 0) pending.delete(settingId)
     })
   }
 }

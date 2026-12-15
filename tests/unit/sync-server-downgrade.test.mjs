@@ -3219,6 +3219,7 @@ for (const rememberHistory of [false, true]) {
         preparingVideoLoadGeneration: null,
         localFilePlayback: true,
         rememberHistory,
+        savesHistory: rememberHistory,
         addToHistory(value) {
           if (typeof value === 'function') value = value()
           savedPositions.push(value)

@@ -308,15 +308,29 @@ test('a remote reaches the close button and the header of the player\'s settings
   const sheet = player.locator('.phonePlayerOptions[open]')
   const close = sheet.locator('.phonePlayerOptionsClose')
   const captions = sheet.locator('.shaka-overflow-menu > .shaka-caption-button')
-  // Loading the captions builds the controls again, which can take the focus from the button.
-  await expect(async () => {
-    await player.locator('.shaka-overflow-menu-button').focus()
-    await page.keyboard.press('Enter')
-    await expect(captions).toBeVisible({ timeout: 1000 })
-  }).toPass()
+  const moreSettings = player.locator('.shaka-overflow-menu-button')
+  // Loading the captions builds the controls again, like changing this setting does.
+  const rebuildControls = () => player.locator('.shaka-controls-button-panel').evaluate(async panel => {
+    await window.$store.dispatch('updateHideFullscreenVideoTitle', !window.$store.getters.getHideFullscreenVideoTitle)
+    while (panel.isConnected) {
+      await new Promise(resolve => requestAnimationFrame(resolve))
+    }
+    await new Promise(resolve => requestAnimationFrame(resolve))
+  })
+  // Down from the video shows the controls and reaches the seek bar, then the buttons below it.
+  await player.focus()
+  await page.keyboard.press('ArrowDown')
+  await pressUntilFocused(page, 'ArrowDown', player.locator('.shaka-controls-button-panel button'))
+  await pressUntilFocused(page, 'ArrowRight', moreSettings)
+  await rebuildControls()
+  await expect(moreSettings).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(captions).toBeVisible()
 
   // The close button lies above the menu's first row.
   await captions.focus()
+  await rebuildControls()
+  await expect(captions).toBeFocused()
   await pressUntilFocused(page, 'ArrowUp', close)
 
   // A submenu's back button and its action lie in the sheet's header, above the submenu.
