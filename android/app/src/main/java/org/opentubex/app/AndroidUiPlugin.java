@@ -281,6 +281,15 @@ public class AndroidUiPlugin extends Plugin {
         });
     }
 
+    // Only called on WebViews older than the build targets, see OutdatedWebView.
+    @PluginMethod
+    public void reportOutdatedWebViewStarted(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            OutdatedWebView.markStarted(getContext(), getBridge().getWebView());
+            call.resolve();
+        });
+    }
+
     @PluginMethod
     public void setSystemBarsBackground(PluginCall call) {
         final int color;

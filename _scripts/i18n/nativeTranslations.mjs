@@ -73,3 +73,11 @@ export const appLockStrings = {
   app_lock_unlock: 'Unlock',
   app_lock_prompt_title: 'Prompt Title'
 }
+
+// Android resource names mapped to top-level keys. The outdated WebView
+// warning appears before the renderer starts, see OutdatedWebView.java.
+export const outdatedWebViewStrings = {
+  outdated_webview_message: 'Outdated WebView',
+  outdated_webview_update: 'Update WebView',
+  outdated_webview_dismiss: 'Dismiss'
+}
