@@ -343,6 +343,9 @@ test.describe('Channels on other platforms', () => {
       const refreshButton = window => window.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ })
       await refreshButton(page).click()
       await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toBeVisible()
+      // The other window would refresh on startup, which the running refresh does
+      // for it, so cancelling that one leaves the feed as it is
+      await page.evaluate(() => window.$store.dispatch('updateFetchSubscriptionsAutomatically', true))
 
       const other = await openNewWindowFromTabBar(app, page)
       await waitForAppReady(other)

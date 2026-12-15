@@ -491,8 +491,13 @@ export function platformFeedNeedsRefresh() {
   const followed = getFollowedChannels()
   if (followed.length === 0) return false
   if (!refreshedHere && (store.getters.getFetchSubscriptionsAutomatically || platformFeedLastRefresh.value === null)) return true
+  return platformFeedMissesChannels()
+}
+
+/** Whether followed channels have no cached items yet */
+function platformFeedMissesChannels() {
   const cached = new Set(platformFeed.value.channelKeys)
-  return followed.some(channel => !cached.has(getPlatformChannelKey(channel)))
+  return getFollowedChannels().some(channel => !cached.has(getPlatformChannelKey(channel)))
 }
 
 /**
@@ -507,9 +512,11 @@ export async function refreshPlatformFeedIfNeeded() {
     return
   }
   // The running refresh, also one of another window, loads the channels that
-  // were followed when it started, so the feed checks again once it ends
+  // were followed when it started, so the feed checks again once it ends.
+  // That refresh also counts as the startup one, which keeps a canceled
+  // refresh canceled.
   crossWindowRefresh.checkWhenIdle(() => {
-    if (platformFeedNeedsRefresh()) refreshPlatformFeed()
+    if (platformFeedMissesChannels()) refreshPlatformFeed()
   })
 }
 
