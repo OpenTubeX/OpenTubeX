@@ -2497,6 +2497,13 @@ Video:
   Hide Video: Hide video
   Unhide Video: Show video
   Up Next Filters Hide All: Your filters hide every recommended video.
+  Stream Together:
+    Title: "Stream Together"
+    Live With: "Live with"
+    Live With Names: "Live with {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 watching in total | {count} watching in total"
+    Show Viewers: "Show each channel's viewers"
 Playlist:
   Jump to Current Video: "Jump to current video"
   Sort Loading Progress: "Loading videos to sort: {loaded} of {total}"
@@ -3653,6 +3660,11 @@ Twitch Chat:
     Anonymous Gifter: 'An anonymous viewer'
     Timed Out: '{name} was timed out for {duration}.'
     Banned: '{name} was banned.'
+    Gift Upgrade: "{name} is continuing the gift sub they got from {gifter}."
+    Anonymous Gift Upgrade: "{name} is continuing the gift sub they got from an anonymous viewer."
+    Prime Upgrade: "{name} upgraded their Prime sub to Tier {tier}."
+    Paying Forward: "{name} is paying forward a gift sub to the community."
+    Paying Forward To: "{name} is paying forward a gift sub to {recipient}."
   First Message: 'First message'
   Highlighted Message: 'Highlighted message'
   Redeemed Reward: 'Redeemed {reward}'
@@ -3673,6 +3685,26 @@ Twitch Chat:
   Color Changed: 'Your name colour is now {color}.'
   Color Failed: 'Could not change your name colour: {error}'
   Characters Left: '{count} character left | {count} characters left'
+  Chat Notices:
+    Followers Only: "This chat is for followers only. Follow {channel} to chat."
+    Followers Only Followed: "You need to follow {channel} for at least {duration} to chat here."
+    Subscribers Only: "This chat is for subscribers only. Subscribe to {channel} to chat."
+    Emote Only: "This chat is in emote-only mode, so your messages can only contain emotes."
+    Slow Mode: "This chat is in slow mode. You can send your next message in {duration}."
+    Unique Only: "This chat only allows unique messages, and yours was sent before."
+    Duplicate: "Your message wasn't sent because it's the same as the one you sent less than 30 seconds ago."
+    Rate Limited: "Your message wasn't sent because you're sending messages too quickly."
+    Timed Out: "You're timed out for another {duration}."
+    Banned: "You're banned from {channel}'s chat."
+    Channel Suspended: "This channel doesn't exist or has been suspended."
+    Verified Email: "This chat requires a verified email address. You can verify yours in your Twitch security settings."
+    Verified Phone: "This chat requires a verified phone number. You can verify yours in your Twitch security settings."
+    Held: "The moderators are reviewing your message, so it hasn't been sent yet."
+    Rejected: "Your message wasn't sent because of the channel's moderation settings."
+    Not In Good Standing: "Your message wasn't sent because your account isn't in good standing in this channel."
+    No Permission: "You don't have permission to do that."
+    Bad Characters: "Your message wasn't sent because it contains characters Twitch can't process."
+    Unknown Command: "Twitch doesn't know this command."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Search emotes

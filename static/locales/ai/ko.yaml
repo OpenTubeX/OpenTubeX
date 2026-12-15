@@ -2984,6 +2984,13 @@ Video:
   Hide Video: 동영상 숨기기
   Unhide Video: 동영상 표시
   Up Next Filters Hide All: 필터 때문에 추천 동영상이 모두 숨겨졌습니다.
+  Stream Together:
+    Title: "함께 스트리밍"
+    Live With: "함께 방송 중"
+    Live With Names: "함께 방송 중: {names}"
+    More Channels: "+{count}"
+    Total Viewers: "총 {count}명 시청 중"
+    Show Viewers: "채널별 시청자 수 표시"
 Playlist:
   Jump to Current Video: "현재 동영상으로 이동"
   Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"
@@ -4250,6 +4257,11 @@ Twitch Chat:
     Anonymous Gifter: "익명의 시청자"
     Timed Out: "{name}님이 {duration} 동안 타임아웃되었습니다."
     Banned: "{name}님이 차단되었습니다."
+    Gift Upgrade: "{name} 님이 {gifter} 님에게 받은 선물 구독을 이어갑니다."
+    Anonymous Gift Upgrade: "{name} 님이 익명의 시청자에게 받은 선물 구독을 이어갑니다."
+    Prime Upgrade: "{name} 님이 Prime 구독을 티어 {tier}(으)로 업그레이드했습니다."
+    Paying Forward: "{name} 님이 받은 선물에 보답하여 커뮤니티에 구독을 선물합니다."
+    Paying Forward To: "{name} 님이 받은 선물에 보답하여 {recipient} 님에게 구독을 선물합니다."
   First Message: "첫 메시지"
   Highlighted Message: "강조된 메시지"
   Redeemed Reward: "{reward} 교환함"
@@ -4270,6 +4282,26 @@ Twitch Chat:
   Color Changed: "이름 색상이 {color}(으)로 변경되었습니다."
   Color Failed: "이름 색상을 변경할 수 없습니다: {error}"
   Characters Left: "{count}자 남음"
+  Chat Notices:
+    Followers Only: "팔로워 전용 채팅입니다. 채팅하려면 {channel} 님을 팔로우하세요."
+    Followers Only Followed: "여기서 채팅하려면 {channel} 님을 {duration} 이상 팔로우해야 합니다."
+    Subscribers Only: "구독자 전용 채팅입니다. 채팅하려면 {channel} 님을 구독하세요."
+    Emote Only: "이 채팅은 이모트 전용 모드이므로 메시지에 이모트만 포함할 수 있습니다."
+    Slow Mode: "이 채팅은 슬로우 모드입니다. {duration} 후에 다음 메시지를 보낼 수 있습니다."
+    Unique Only: "이 채팅에서는 중복되지 않는 메시지만 보낼 수 있으며, 이 메시지는 이전에 보낸 적이 있습니다."
+    Duplicate: "30초 이내에 보낸 메시지와 같아서 메시지가 전송되지 않았습니다."
+    Rate Limited: "메시지를 너무 빠르게 보내고 있어 메시지가 전송되지 않았습니다."
+    Timed Out: "타임아웃 상태입니다. 남은 시간: {duration}"
+    Banned: "{channel} 님의 채팅에서 차단되었습니다."
+    Channel Suspended: "이 채널은 존재하지 않거나 정지되었습니다."
+    Verified Email: "이 채팅에는 인증된 이메일 주소가 필요합니다. Twitch 보안 설정에서 인증할 수 있습니다."
+    Verified Phone: "이 채팅에는 인증된 전화번호가 필요합니다. Twitch 보안 설정에서 인증할 수 있습니다."
+    Held: "모더레이터가 메시지를 검토 중이므로 아직 전송되지 않았습니다."
+    Rejected: "채널의 관리 설정 때문에 메시지가 전송되지 않았습니다."
+    Not In Good Standing: "이 채널에서 계정 상태가 양호하지 않아 메시지가 전송되지 않았습니다."
+    No Permission: "그 작업을 할 권한이 없습니다."
+    Bad Characters: "Twitch에서 처리할 수 없는 문자가 포함되어 메시지가 전송되지 않았습니다."
+    Unknown Command: "Twitch에서 알 수 없는 명령어입니다."
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색

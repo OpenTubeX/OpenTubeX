@@ -2671,6 +2671,13 @@ Video:
   Hide Video: إخفاء الفيديو
   Unhide Video: عرض الفيديو
   Up Next Filters Hide All: تُخفي عوامل التصفية كل الفيديوهات المقترحة.
+  Stream Together:
+    Title: "البث معًا"
+    Live With: "بث مباشر مع"
+    Live With Names: "بث مباشر مع {names}"
+    More Channels: "+{count}"
+    Total Viewers: "{count} مشاهد إجمالاً | مشاهد واحد إجمالاً | {count} مشاهدان إجمالاً | {count} مشاهدين إجمالاً | {count} مشاهدًا إجمالاً | {count} مشاهد إجمالاً"
+    Show Viewers: "عرض مشاهدي كل قناة"
 Playlist:
   Jump to Current Video: "الانتقال إلى الفيديو الحالي"
   Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
@@ -3856,6 +3863,11 @@ Twitch Chat:
     Anonymous Gifter: 'مشاهد مجهول'
     Timed Out: 'تم إيقاف {name} مؤقتًا لمدة {duration}.'
     Banned: 'تم حظر {name}.'
+    Gift Upgrade: "يواصل {name} الاشتراك الهدية الذي حصل عليه من {gifter}."
+    Anonymous Gift Upgrade: "يواصل {name} الاشتراك الهدية الذي حصل عليه من مشاهد مجهول."
+    Prime Upgrade: "رقّى {name} اشتراك Prime الخاص به إلى المستوى {tier}."
+    Paying Forward: "يردّ {name} الجميل بإهداء اشتراك إلى المجتمع."
+    Paying Forward To: "يردّ {name} الجميل بإهداء اشتراك إلى {recipient}."
   First Message: 'أول رسالة'
   Highlighted Message: 'رسالة مميزة'
   Redeemed Reward: 'استبدل {reward}'
@@ -3876,6 +3888,26 @@ Twitch Chat:
   Color Changed: 'أصبح لون اسمك الآن {color}.'
   Color Failed: 'تعذر تغيير لون اسمك: {error}'
   Characters Left: 'الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count}'
+  Chat Notices:
+    Followers Only: "هذه الدردشة للمتابعين فقط. تابع {channel} للدردشة."
+    Followers Only Followed: "يجب أن تتابع {channel} لمدة {duration} على الأقل للدردشة هنا."
+    Subscribers Only: "هذه الدردشة للمشتركين فقط. اشترك في {channel} للدردشة."
+    Emote Only: "هذه الدردشة في وضع الرموز التعبيرية فقط، لذا يمكن أن تحتوي رسائلك على رموز تعبيرية فقط."
+    Slow Mode: "هذه الدردشة في الوضع البطيء. يمكنك إرسال رسالتك التالية بعد {duration}."
+    Unique Only: "تسمح هذه الدردشة بالرسائل الفريدة فقط، وقد أُرسلت رسالتك من قبل."
+    Duplicate: "لم تُرسل رسالتك لأنها مطابقة للرسالة التي أرسلتها قبل أقل من 30 ثانية."
+    Rate Limited: "لم تُرسل رسالتك لأنك ترسل الرسائل بسرعة كبيرة."
+    Timed Out: "أنت موقوف مؤقتًا لمدة {duration} أخرى."
+    Banned: "أنت محظور من دردشة {channel}."
+    Channel Suspended: "هذه القناة غير موجودة أو تم تعليقها."
+    Verified Email: "تتطلب هذه الدردشة عنوان بريد إلكتروني موثّقًا. يمكنك توثيق بريدك في إعدادات الأمان في Twitch."
+    Verified Phone: "تتطلب هذه الدردشة رقم هاتف موثّقًا. يمكنك توثيق رقمك في إعدادات الأمان في Twitch."
+    Held: "يراجع المشرفون رسالتك، لذا لم تُرسل بعد."
+    Rejected: "لم تُرسل رسالتك بسبب إعدادات الإشراف في القناة."
+    Not In Good Standing: "لم تُرسل رسالتك لأن حسابك ليس في وضع جيد في هذه القناة."
+    No Permission: "ليس لديك إذن للقيام بذلك."
+    Bad Characters: "لم تُرسل رسالتك لأنها تحتوي على أحرف لا يستطيع Twitch معالجتها."
+    Unknown Command: "لا يعرف Twitch هذا الأمر."
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

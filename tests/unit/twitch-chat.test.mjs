@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatRemoval, parseTwitchChatUser, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage, parseTwitchUserNotice } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchChatUser, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage, parseTwitchUserNotice } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { parseTwitchCheermotes, splitTwitchMessageText } from '../../src/renderer/views/ExternalMedia/twitchMessageParts.js'
 import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
@@ -86,6 +86,29 @@ test('parses the confirmations and refusals of messages the account sends', () =
   )
   assert.equal(parseTwitchIrcCommand(':tmi.twitch.tv NOTICE * :Login authentication failed').channel, '*')
   assert.equal(parseTwitchIrcCommand('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :USERSTATE #example'), null)
+})
+
+test('reads what the notices of refused messages say, for the app to say it in its language', () => {
+  assert.deepEqual(parseTwitchChatNotice('msg_followersonly', 'This room is in followers-only mode. Follow example to join the community!'), { type: 'followersOnly' })
+  assert.deepEqual(parseTwitchChatNotice('msg_followersonly_zero', ''), { type: 'followersOnly' })
+  assert.deepEqual(parseTwitchChatNotice('msg_rejected_mandatory', ''), { type: 'rejected' })
+  // How long to wait is only in Twitch's English text.
+  assert.deepEqual(
+    parseTwitchChatNotice('msg_slowmode', 'This room is in slow mode and you are sending messages too quickly. You will be able to talk again in 27 seconds.'),
+    { type: 'slowMode', seconds: 27 }
+  )
+  assert.deepEqual(parseTwitchChatNotice('msg_timedout', 'You are timed out for 1 more second.'), { type: 'timedOut', seconds: 1 })
+  assert.deepEqual(
+    parseTwitchChatNotice('msg_followersonly_followed', 'This room is in 1 week, 2 days followers-only mode. You have been following for 3 minutes. Continue following to chat!'),
+    { type: 'followersOnlyFollowed', seconds: 9 * 86400 }
+  )
+  // Without it, and for notices the app doesn't know, Twitch's text shows.
+  assert.deepEqual(parseTwitchChatNotice('msg_timedout', 'You are timed out.'), { type: 'other' })
+  assert.deepEqual(parseTwitchChatNotice('msg_followersonly_followed', 'Continue following to chat!'), { type: 'other' })
+  assert.deepEqual(parseTwitchChatNotice('msg_something_new', 'Something new'), { type: 'other' })
+  assert.deepEqual(parseTwitchChatNotice('toString', ''), { type: 'other' })
+  // The chat's modes show their changes already.
+  assert.deepEqual(parseTwitchChatNotice('followers_on', 'This room is now in 10 minutes followers-only mode.'), { type: 'modeChange' })
 })
 
 test('parses the chat modes Twitch sends when joining, and the ones that change later', () => {
@@ -235,6 +258,11 @@ test('parses subscription, gift, raid, and announcement notices with what the vi
   assert.deepEqual(notice('id=n5;login=sub;msg-id=sub;msg-param-cumulative-months=1;msg-param-sub-plan=Prime').notice, { type: 'sub', tier: 'prime', months: 1, system: '' })
   assert.deepEqual(notice('id=n6;login=new;msg-id=ritual;msg-param-ritual-name=new_chatter').notice, { type: 'newchatter', system: '' })
   assert.deepEqual(notice('id=n7;login=fan;msg-id=viewermilestone;msg-param-category=watch-streak;msg-param-value=10').notice, { type: 'watchstreak', count: 10, system: '' })
+  assert.deepEqual(notice('id=n12;login=fan;msg-id=giftpaidupgrade;msg-param-sender-login=gifter;msg-param-sender-name=Gifter').notice, { type: 'giftupgrade', gifter: 'Gifter', system: '' })
+  assert.deepEqual(notice('id=n13;login=fan;msg-id=anongiftpaidupgrade').notice, { type: 'giftupgrade', gifter: '', system: '' })
+  assert.deepEqual(notice('id=n14;login=fan;msg-id=primepaidupgrade;msg-param-sub-plan=2000').notice, { type: 'primeupgrade', tier: '2', system: '' })
+  assert.deepEqual(notice('id=n15;login=fan;msg-id=communitypayforward;msg-param-prior-gifter-display-name=Gifter').notice, { type: 'payforward', recipient: '', system: '' })
+  assert.deepEqual(notice('id=n16;login=fan;msg-id=standardpayforward;msg-param-recipient-display-name=Lucky').notice, { type: 'payforward', recipient: 'Lucky', system: '' })
   // Events the app doesn't name keep Twitch's words.
   assert.deepEqual(notice('id=n8;login=fan;msg-id=charitydonation;system-msg=Fan\\sdonated').notice, { type: 'other', system: 'Fan donated' })
   const announcement = parseTwitchUserNotice('@id=n9;login=mod;msg-id=announcement;msg-param-color=GREEN :tmi.twitch.tv USERNOTICE #example :Be nice')

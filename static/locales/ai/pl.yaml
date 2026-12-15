@@ -1936,6 +1936,13 @@ Video:
   Hide Video: Ukryj film
   Unhide Video: Pokaż film
   Up Next Filters Hide All: Twoje filtry ukrywają wszystkie polecane filmy.
+  Stream Together:
+    Title: "Wspólne streamowanie"
+    Live With: "Na żywo z"
+    Live With Names: "Na żywo z {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Łącznie ogląda 1 osoba | Łącznie oglądają {count} osoby | Łącznie ogląda {count} osób"
+    Show Viewers: "Pokaż oglądających na każdym kanale"
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -3058,6 +3065,11 @@ Twitch Chat:
     Anonymous Gifter: "Anonimowy widz"
     Timed Out: "Użytkownik {name} otrzymał timeout na {duration}."
     Banned: "Użytkownik {name} został zbanowany."
+    Gift Upgrade: "{name} kontynuuje podarowaną subskrypcję otrzymaną od {gifter}."
+    Anonymous Gift Upgrade: "{name} kontynuuje podarowaną subskrypcję otrzymaną od anonimowego użytkownika."
+    Prime Upgrade: "{name} przechodzi z subskrypcji Prime na subskrypcję poziomu {tier}."
+    Paying Forward: "{name} przekazuje dalej otrzymany prezent i funduje subskrypcję społeczności."
+    Paying Forward To: "{name} przekazuje dalej otrzymany prezent i funduje subskrypcję użytkownikowi {recipient}."
   First Message: "Pierwsza wiadomość"
   Highlighted Message: "Wyróżniona wiadomość"
   Redeemed Reward: "Odebrano: {reward}"
@@ -3078,6 +3090,26 @@ Twitch Chat:
   Color Changed: "Twoja nazwa ma teraz kolor {color}."
   Color Failed: "Nie udało się zmienić koloru nazwy: {error}"
   Characters Left: "Pozostał {count} znak | Pozostały {count} znaki | Pozostało {count} znaków"
+  Chat Notices:
+    Followers Only: "Ten czat jest tylko dla obserwujących. Zaobserwuj kanał {channel}, aby pisać na czacie."
+    Followers Only Followed: "Aby pisać na tym czacie, musisz obserwować kanał {channel} wystarczająco długo (wymagany czas: {duration})."
+    Subscribers Only: "Ten czat jest tylko dla subskrybentów. Zasubskrybuj kanał {channel}, aby pisać na czacie."
+    Emote Only: "Na tym czacie włączony jest tryb tylko emotek, więc Twoje wiadomości mogą zawierać wyłącznie emotki."
+    Slow Mode: "Na tym czacie włączony jest tryb powolny. Do wysłania kolejnej wiadomości pozostało: {duration}."
+    Unique Only: "Na tym czacie można wysyłać tylko unikalne wiadomości, a Twoja została już wcześniej wysłana."
+    Duplicate: "Twoja wiadomość nie została wysłana, ponieważ jest taka sama jak ta wysłana przez Ciebie niecałe 30 sekund temu."
+    Rate Limited: "Twoja wiadomość nie została wysłana, ponieważ wysyłasz wiadomości zbyt szybko."
+    Timed Out: "Masz blokadę czasową na czacie. Pozostały czas: {duration}."
+    Banned: "Masz zablokowany dostęp do czatu kanału {channel}."
+    Channel Suspended: "Ten kanał nie istnieje lub został zawieszony."
+    Verified Email: "Ten czat wymaga zweryfikowanego adresu e-mail. Możesz go zweryfikować w ustawieniach zabezpieczeń Twitcha."
+    Verified Phone: "Ten czat wymaga zweryfikowanego numeru telefonu. Możesz go zweryfikować w ustawieniach zabezpieczeń Twitcha."
+    Held: "Moderatorzy sprawdzają Twoją wiadomość, więc nie została jeszcze wysłana."
+    Rejected: "Twoja wiadomość nie została wysłana z powodu ustawień moderacji kanału."
+    Not In Good Standing: "Twoja wiadomość nie została wysłana, ponieważ Twoje konto nie ma dobrej reputacji na tym kanale."
+    No Permission: "Nie masz uprawnień, aby to zrobić."
+    Bad Characters: "Twoja wiadomość nie została wysłana, ponieważ zawiera znaki, których Twitch nie może przetworzyć."
+    Unknown Command: "Twitch nie zna tego polecenia."
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek

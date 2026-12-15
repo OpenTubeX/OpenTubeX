@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget } from '../../src/twitchFollows.js'
+import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseTwitchCollaborations } from '../../src/twitchFollows.js'
 
 function user(overrides = {}) {
   return {
@@ -188,6 +188,54 @@ test('loads many channels in batches and only the live status when asked', async
   assert.deepEqual(requests.flatMap(body => body.variables.ids).sort((a, b) => a - b), ids)
   assert.equal(channels.length, 45)
   assert.ok(requests.every(body => !body.query.includes('videos(') && !body.query.includes('clips(')))
+  assert.ok(requests.every(body => !body.query.includes('guestStarChannelCollaboration')))
+
+  // The Stream Together sessions come with the channels, and leave the others as they are
+  requests.length = 0
+  const live = answer => async (_url, options) => {
+    const body = JSON.parse(options.body)
+    requests.push(body)
+    return Response.json(answer(body))
+  }
+  const stream = id => ({ id: `stream-${id}`, title: 'Live', viewersCount: 10 })
+  const together = await fetchTwitchChannels(live(({ variables }) => ({
+    data: {
+      users: variables.ids.map(id => user({ id, login: `user${id}`, stream: stream(id) })),
+      guestStarChannelCollaboration: [
+        { id: '1', session: { guests: [{ user: { id: '1', login: 'user1', stream: { viewersCount: 10, collaborationViewersCount: 15 } } }, { user: { id: '9', login: 'friend', stream: { viewersCount: 5 } } }] } },
+        { id: '2', session: null }
+      ]
+    }
+  })), ['1', '2'], { liveOnly: true, collaborations: true })
+  assert.equal(requests.length, 1)
+  assert.deepEqual(together.feed.live.map(item => [item.channelId, item.collaborators?.map(channel => channel.id), item.collaborationViewerCount]), [
+    ['1', ['9'], 15],
+    ['2', undefined, undefined]
+  ])
+  // A failed session field leaves the streams
+  const alone = await fetchTwitchChannels(live(({ variables }) => ({
+    errors: [{ message: 'service error', path: ['guestStarChannelCollaboration'] }],
+    data: { users: variables.ids.map(id => user({ id, login: `user${id}`, stream: stream(id) })), guestStarChannelCollaboration: null }
+  })), ['1'], { liveOnly: true, collaborations: true })
+  assert.deepEqual(alone.feed.live.map(item => [item.channelId, 'collaborators' in item]), [['1', false]])
+})
+
+test('sums the viewers of a Stream Together session only when every stream has a count', () => {
+  const session = (hostViewers) => [{
+    id: '1',
+    session: {
+      guests: [
+        { user: { id: '1', login: 'host', stream: hostViewers === undefined ? {} : { viewersCount: hostViewers } } },
+        { user: { id: '2', login: 'guest', stream: { viewersCount: 3 } } },
+        // Without a stream of their own
+        { user: { id: '3', login: 'visitor', stream: null } }
+      ]
+    }
+  }]
+  assert.equal(parseTwitchCollaborations(session(7)).get('1').collaborationViewerCount, 10)
+  const partial = parseTwitchCollaborations(session(undefined)).get('1')
+  assert.deepEqual(partial.collaborators.map(channel => channel.id), ['2', '3'])
+  assert.equal('collaborationViewerCount' in partial, false)
 })
 
 test('fails for errors that leave no data', async () => {
@@ -227,31 +275,59 @@ test('loads channels with all-digit logins by their login, not as user IDs', asy
   assert.deepEqual(requests, [{ login: '123456' }, { id: '987' }])
 })
 
-test('loads the title, start, viewers and category of a live stream, nothing while it is offline', async () => {
+test('loads the title, start, viewers, category and fellow streamers of a live stream, nothing while it is offline', async () => {
   const requests = []
-  const respond = data => async (_url, options) => {
-    requests.push(JSON.parse(options.body))
-    return new Response(JSON.stringify({ data }))
+  const respond = (data, sessions = []) => async (_url, options) => {
+    const body = JSON.parse(options.body)
+    requests.push(body)
+    const collaborations = { guestStarChannelCollaboration: sessions }
+    return Response.json({ data: body.query.includes('user(') ? { ...data, ...(body.variables.ids ? collaborations : {}) } : collaborations })
   }
-  assert.deepEqual(
-    await fetchTwitchStreamInfo(respond({
-      user: {
-        stream: {
-          title: ' Stream title ',
-          createdAt: '2026-01-02T03:04:05Z',
-          viewersCount: 1234,
-          game: { displayName: 'Just Chatting', slug: 'just-chatting' }
-        }
+  const session = {
+    id: '1001',
+    session: {
+      guests: [
+        { user: { id: '1001', login: 'streamer', displayName: 'Streamer', stream: { viewersCount: 1234, collaborationViewersCount: 1300 } } },
+        { user: { id: '2002', login: 'friend', displayName: 'Friend', profileImageURL: 'https://cdn.example.test/friend.png', stream: { viewersCount: 66 } } }
+      ]
+    }
+  }
+  const live = {
+    user: {
+      id: '1001',
+      stream: {
+        title: ' Stream title ',
+        createdAt: '2026-01-02T03:04:05Z',
+        viewersCount: 1234,
+        game: { displayName: 'Just Chatting', slug: 'just-chatting' }
       }
-    }), 'streamer'),
-    { title: 'Stream title', startedAt: Date.parse('2026-01-02T03:04:05Z'), viewerCount: 1234, category: 'Just Chatting', categoryId: 'just-chatting' }
-  )
-  assert.deepEqual(requests[0].variables, { login: 'streamer' })
+    }
+  }
+  const expected = {
+    channelId: '1001',
+    title: 'Stream title',
+    startedAt: Date.parse('2026-01-02T03:04:05Z'),
+    viewerCount: 1234,
+    category: 'Just Chatting',
+    categoryId: 'just-chatting',
+    collaborators: [{ id: '2002', name: 'Friend', url: 'https://www.twitch.tv/friend', avatar: 'https://cdn.example.test/friend.png', viewerCount: 66 }],
+    collaborationViewerCount: 1300
+  }
+  // The first answer names the channel, whose sessions load then
+  assert.deepEqual(await fetchTwitchStreamInfo(respond(live, [session]), 'streamer'), expected)
+  assert.deepEqual(requests.map(request => request.variables), [{ login: 'streamer' }, { ids: ['1001'] }])
+  // Later ones ask for both at once
+  requests.length = 0
+  assert.deepEqual(await fetchTwitchStreamInfo(respond(live, [session]), 'streamer', undefined, '1001'), expected)
+  assert.deepEqual(requests.map(request => request.variables), [{ login: 'streamer', ids: ['1001'] }])
+  // A channel that streams alone has no fellow streamers
+  const { collaborators, collaborationViewerCount, ...alone } = expected
+  assert.deepEqual(await fetchTwitchStreamInfo(respond(live), 'streamer', undefined, '1001'), alone)
   // A slug that is not a category address only names the category.
   assert.deepEqual(
-    await fetchTwitchStreamInfo(respond({ user: { stream: { title: ' ', createdAt: 'never', viewersCount: null, game: { displayName: 'Chess', slug: '../chess' } } } }), 'streamer'),
-    { category: 'Chess' }
+    await fetchTwitchStreamInfo(respond({ user: { id: '1001', stream: { title: ' ', createdAt: 'never', viewersCount: null, game: { displayName: 'Chess', slug: '../chess' } } } }), 'streamer'),
+    { channelId: '1001', category: 'Chess' }
   )
-  assert.equal(await fetchTwitchStreamInfo(respond({ user: { stream: null } }), 'streamer'), null)
+  assert.equal(await fetchTwitchStreamInfo(respond({ user: { id: '1001', stream: null } }), 'streamer'), null)
   assert.equal(await fetchTwitchStreamInfo(respond({ user: null }), 'streamer'), null)
 })

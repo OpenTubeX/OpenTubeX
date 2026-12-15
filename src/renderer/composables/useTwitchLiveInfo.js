@@ -11,13 +11,14 @@ import { parseTwitchChannelLogin } from '../../twitchUrls'
 const STREAM_INFO_REFRESH_MS = 60_000
 
 /**
- * @typedef {{ login: string, title?: string, startedAt?: number, viewerCount?: number, category?: string, categoryId?: string }} TwitchLiveInfo
+ * @typedef {import('../../twitchFollows').TwitchStreamInfo & { login: string }} TwitchLiveInfo
  */
 
 /**
  * What the media page shows about a live Twitch stream beyond what yt-dlp
- * loaded: its current title, viewers, category and start, which change while
- * it runs. Also reports the watched minutes to the Twitch account.
+ * loaded: its current title, viewers, category, start and the channels it
+ * streams together with, which change while it runs. Also reports the
+ * watched minutes to the Twitch account.
  * @param {object} options
  * @param {() => string} options.mediaUrl the page of the media
  * @param {() => boolean} options.isLive whether the media is a live stream
@@ -41,7 +42,9 @@ export function useTwitchLiveInfo({ mediaUrl, isLive, isPresented, watchedLogin 
     let timer = null
     const load = async () => {
       try {
-        const info = await fetchTwitchStreamInfo(appFetch, current, controller.signal)
+        // Once the channel's ID is known, one request also loads the channels it streams with
+        const channelId = loaded.value?.login === current ? loaded.value.channelId : null
+        const info = await fetchTwitchStreamInfo(appFetch, current, controller.signal, channelId)
         // Without a stream, the last viewers and category are gone too.
         if (!controller.signal.aborted) loaded.value = info ? { login: current, ...info } : null
       } catch (error) {

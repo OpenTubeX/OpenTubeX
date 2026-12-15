@@ -2690,6 +2690,13 @@ Video:
   Hide Video: Kaŝi videaĵon
   Unhide Video: Montri videaĵon
   Up Next Filters Hide All: Viaj filtriloj kaŝas ĉiujn rekomenditajn videojn.
+  Stream Together:
+    Title: "Komuna elsendo"
+    Live With: "Viva kun"
+    Live With Names: "Viva kun {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Entute 1 spektanto | Entute {count} spektantoj"
+    Show Viewers: "Montri la spektantojn de ĉiu kanalo"
 Playlist:
   Jump to Current Video: "Salti al la nuna video"
   Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
@@ -3792,6 +3799,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonima spektanto'
     Timed Out: '{name} estis provizore silentigita por {duration}.'
     Banned: '{name} estis forbarita.'
+    Gift Upgrade: "{name} daŭrigas la abonon donacitan de {gifter}."
+    Anonymous Gift Upgrade: "{name} daŭrigas la abonon donacitan de anonima spektanto."
+    Prime Upgrade: "{name} altigis sian Prime-abonon al nivelo {tier}."
+    Paying Forward: "{name} pludonas donacitan abonon al la komunumo."
+    Paying Forward To: "{name} pludonas donacitan abonon al {recipient}."
   First Message: 'Unua mesaĝo'
   Highlighted Message: 'Elstarigita mesaĝo'
   Redeemed Reward: 'Elaĉetis {reward}'
@@ -3812,6 +3824,26 @@ Twitch Chat:
   Color Changed: 'Via nomkoloro nun estas {color}.'
   Color Failed: 'Ne eblis ŝanĝi vian nomkoloron: {error}'
   Characters Left: 'Restas {count} signo | Restas {count} signoj'
+  Chat Notices:
+    Followers Only: "Ĉi tiu babilejo estas nur por sekvantoj. Sekvu {channel} por babili."
+    Followers Only Followed: "Vi devas sekvi {channel} dum almenaŭ {duration} por babili ĉi tie."
+    Subscribers Only: "Ĉi tiu babilejo estas nur por abonantoj. Abonu {channel} por babili."
+    Emote Only: "Ĉi tiu babilejo estas en nur-emoĝia reĝimo, do viaj mesaĝoj povas enhavi nur emoĝiojn."
+    Slow Mode: "Ĉi tiu babilejo estas en malrapida reĝimo. Vi povos sendi vian sekvan mesaĝon post {duration}."
+    Unique Only: "Ĉi tiu babilejo permesas nur unikajn mesaĝojn, kaj via jam estis sendita antaŭe."
+    Duplicate: "Via mesaĝo ne estis sendita, ĉar ĝi samas al tiu, kiun vi sendis antaŭ malpli ol 30 sekundoj."
+    Rate Limited: "Via mesaĝo ne estis sendita, ĉar vi sendas mesaĝojn tro rapide."
+    Timed Out: "Vi estas provizore silentigita dum ankoraŭ {duration}."
+    Banned: "Vi estas forbarita de la babilejo de {channel}."
+    Channel Suspended: "Ĉi tiu kanalo ne ekzistas aŭ estis suspendita."
+    Verified Email: "Ĉi tiu babilejo postulas kontrolitan retpoŝtadreson. Vi povas kontroli la vian en viaj sekurecaj agordoj de Twitch."
+    Verified Phone: "Ĉi tiu babilejo postulas kontrolitan telefonnumeron. Vi povas kontroli la vian en viaj sekurecaj agordoj de Twitch."
+    Held: "La moderigantoj kontrolas vian mesaĝon, do ĝi ankoraŭ ne estis sendita."
+    Rejected: "Via mesaĝo ne estis sendita pro la moderigaj agordoj de la kanalo."
+    Not In Good Standing: "Via mesaĝo ne estis sendita, ĉar via konto ne havas bonan staton en ĉi tiu kanalo."
+    No Permission: "Vi ne havas permeson fari tion."
+    Bad Characters: "Via mesaĝo ne estis sendita, ĉar ĝi enhavas signojn, kiujn Twitch ne povas trakti."
+    Unknown Command: "Twitch ne konas ĉi tiun komandon."
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn

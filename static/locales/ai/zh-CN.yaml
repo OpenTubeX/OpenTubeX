@@ -2620,6 +2620,13 @@ Video:
   Hide Video: 隐藏视频
   Unhide Video: 显示视频
   Up Next Filters Hide All: 你的筛选条件隐藏了所有推荐视频。
+  Stream Together:
+    Title: "一起直播"
+    Live With: "同场直播"
+    Live With Names: "与 {names} 同场直播"
+    More Channels: "+{count}"
+    Total Viewers: "共 {count} 人观看"
+    Show Viewers: "显示每个频道的观众人数"
 Playlist:
   Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
@@ -3793,6 +3800,11 @@ Twitch Chat:
     Anonymous Gifter: '一位匿名观众'
     Timed Out: '{name} 已被禁言 {duration}。'
     Banned: '{name} 已被封禁。'
+    Gift Upgrade: "{name} 正在延续从 {gifter} 那里获得的赠送订阅。"
+    Anonymous Gift Upgrade: "{name} 正在延续从匿名观众那里获得的赠送订阅。"
+    Prime Upgrade: "{name} 将 Prime 订阅升级为等级 {tier}。"
+    Paying Forward: "{name} 正在将赠送订阅传递给社区。"
+    Paying Forward To: "{name} 正在将赠送订阅传递给 {recipient}。"
   First Message: '首条消息'
   Highlighted Message: '突出显示的消息'
   Redeemed Reward: '已兑换 {reward}'
@@ -3813,6 +3825,26 @@ Twitch Chat:
   Color Changed: '你的名字颜色现在是 {color}。'
   Color Failed: '无法更改你的名字颜色：{error}'
   Characters Left: '还剩 {count} 个字符'
+  Chat Notices:
+    Followers Only: "此聊天室仅限关注者。关注 {channel} 即可聊天。"
+    Followers Only Followed: "你需要关注 {channel} 至少 {duration} 才能在此聊天。"
+    Subscribers Only: "此聊天室仅限订阅者。订阅 {channel} 即可聊天。"
+    Emote Only: "此聊天室处于仅表情模式，你的消息只能包含表情。"
+    Slow Mode: "此聊天室处于慢速模式。你可以在 {duration} 后发送下一条消息。"
+    Unique Only: "此聊天室只允许发送不重复的消息，而你的消息之前已发送过。"
+    Duplicate: "你的消息未发送，因为它与你不到 30 秒前发送的消息相同。"
+    Rate Limited: "你的消息未发送，因为你发送消息的速度过快。"
+    Timed Out: "你还将被禁言 {duration}。"
+    Banned: "你已被 {channel} 的聊天室封禁。"
+    Channel Suspended: "此频道不存在或已被停用。"
+    Verified Email: "此聊天室要求已验证的电子邮件地址。你可以在 Twitch 安全设置中进行验证。"
+    Verified Phone: "此聊天室要求已验证的手机号码。你可以在 Twitch 安全设置中进行验证。"
+    Held: "管理员正在审核你的消息，因此尚未发送。"
+    Rejected: "由于频道的管理设置，你的消息未发送。"
+    Not In Good Standing: "你的消息未发送，因为你的账号在此频道中状态不良。"
+    No Permission: "你没有执行此操作的权限。"
+    Bad Characters: "你的消息未发送，因为其中包含 Twitch 无法处理的字符。"
+    Unknown Command: "Twitch 无法识别此命令。"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

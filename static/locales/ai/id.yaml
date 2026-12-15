@@ -2636,6 +2636,13 @@ Video:
   Hide Video: Sembunyikan Video
   Unhide Video: Tampilkan Video
   Up Next Filters Hide All: Filter Anda menyembunyikan semua video yang direkomendasikan.
+  Stream Together:
+    Title: "Streaming Bersama"
+    Live With: "Live bersama"
+    Live With Names: "Live bersama {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Total {count} penonton"
+    Show Viewers: "Tampilkan penonton setiap saluran"
 Playlist:
   Jump to Current Video: "Lompat ke video saat ini"
   Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
@@ -3809,6 +3816,11 @@ Twitch Chat:
     Anonymous Gifter: 'Penonton anonim'
     Timed Out: '{name} diberi timeout selama {duration}.'
     Banned: '{name} dilarang dari obrolan.'
+    Gift Upgrade: "{name} melanjutkan langganan hadiah yang diterimanya dari {gifter}."
+    Anonymous Gift Upgrade: "{name} melanjutkan langganan hadiah yang diterimanya dari penonton anonim."
+    Prime Upgrade: "{name} meningkatkan langganan Prime-nya ke Tingkat {tier}."
+    Paying Forward: "{name} meneruskan kebaikan dengan menghadiahkan langganan kepada komunitas."
+    Paying Forward To: "{name} meneruskan kebaikan dengan menghadiahkan langganan kepada {recipient}."
   First Message: 'Pesan pertama'
   Highlighted Message: 'Pesan yang disorot'
   Redeemed Reward: 'Menukarkan {reward}'
@@ -3829,6 +3841,26 @@ Twitch Chat:
   Color Changed: 'Warna nama Anda sekarang {color}.'
   Color Failed: 'Tidak dapat mengubah warna nama Anda: {error}'
   Characters Left: 'Sisa {count} karakter'
+  Chat Notices:
+    Followers Only: "Obrolan ini hanya untuk pengikut. Ikuti {channel} untuk mengobrol."
+    Followers Only Followed: "Kamu harus mengikuti {channel} setidaknya selama {duration} untuk mengobrol di sini."
+    Subscribers Only: "Obrolan ini hanya untuk pelanggan. Berlangganan ke {channel} untuk mengobrol."
+    Emote Only: "Obrolan ini dalam mode khusus emote, jadi pesanmu hanya boleh berisi emote."
+    Slow Mode: "Obrolan ini dalam mode lambat. Kamu dapat mengirim pesan berikutnya dalam {duration}."
+    Unique Only: "Obrolan ini hanya mengizinkan pesan unik, dan pesanmu sudah pernah dikirim."
+    Duplicate: "Pesanmu tidak terkirim karena sama dengan pesan yang kamu kirim kurang dari 30 detik yang lalu."
+    Rate Limited: "Pesanmu tidak terkirim karena kamu mengirim pesan terlalu cepat."
+    Timed Out: "Kamu dibisukan sementara selama {duration} lagi."
+    Banned: "Kamu diblokir dari obrolan {channel}."
+    Channel Suspended: "Saluran ini tidak ada atau telah ditangguhkan."
+    Verified Email: "Obrolan ini memerlukan alamat email terverifikasi. Kamu dapat memverifikasinya di pengaturan keamanan Twitch."
+    Verified Phone: "Obrolan ini memerlukan nomor telepon terverifikasi. Kamu dapat memverifikasinya di pengaturan keamanan Twitch."
+    Held: "Moderator sedang meninjau pesanmu, jadi pesan tersebut belum dikirim."
+    Rejected: "Pesanmu tidak terkirim karena pengaturan moderasi saluran."
+    Not In Good Standing: "Pesanmu tidak terkirim karena akunmu tidak dalam status baik di saluran ini."
+    No Permission: "Kamu tidak memiliki izin untuk melakukan itu."
+    Bad Characters: "Pesanmu tidak terkirim karena berisi karakter yang tidak dapat diproses Twitch."
+    Unknown Command: "Twitch tidak mengenali perintah ini."
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote

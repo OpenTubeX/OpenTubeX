@@ -2703,6 +2703,13 @@ Video:
   Hide Video: Skjul video
   Unhide Video: Vis video
   Up Next Filters Hide All: Dine filtre skjuler alle anbefalede videoer.
+  Stream Together:
+    Title: "Stream sammen"
+    Live With: "Live med"
+    Live With Names: "Live med {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 ser med i alt | {count} ser med i alt"
+    Show Viewers: "Vis seere for hver kanal"
 Playlist:
   Jump to Current Video: "Gå til den aktuelle video"
   Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
@@ -3890,6 +3897,11 @@ Twitch Chat:
     Anonymous Gifter: 'En anonym seer'
     Timed Out: '{name} fik timeout i {duration}.'
     Banned: '{name} blev udelukket.'
+    Gift Upgrade: "{name} fortsætter det gaveabonnement, de fik fra {gifter}."
+    Anonymous Gift Upgrade: "{name} fortsætter det gaveabonnement, de fik fra en anonym seer."
+    Prime Upgrade: "{name} har opgraderet sit Prime-abonnement til niveau {tier}."
+    Paying Forward: "{name} giver et gaveabonnement videre til fællesskabet."
+    Paying Forward To: "{name} giver et gaveabonnement videre til {recipient}."
   First Message: 'Første besked'
   Highlighted Message: 'Fremhævet besked'
   Redeemed Reward: 'Indløste {reward}'
@@ -3910,6 +3922,26 @@ Twitch Chat:
   Color Changed: 'Dit navn har nu farven {color}.'
   Color Failed: 'Kunne ikke ændre farven på dit navn: {error}'
   Characters Left: '{count} tegn tilbage | {count} tegn tilbage'
+  Chat Notices:
+    Followers Only: "Denne chat er kun for følgere. Følg {channel} for at chatte."
+    Followers Only Followed: "Du skal have fulgt {channel} i mindst {duration} for at chatte her."
+    Subscribers Only: "Denne chat er kun for abonnenter. Abonnér på {channel} for at chatte."
+    Emote Only: "Denne chat er i kun-emotes-tilstand, så dine beskeder må kun indeholde emotes."
+    Slow Mode: "Denne chat er i langsom tilstand. Du kan sende din næste besked om {duration}."
+    Unique Only: "Denne chat tillader kun unikke beskeder, og din er blevet sendt før."
+    Duplicate: "Din besked blev ikke sendt, fordi den er den samme som den, du sendte for under 30 sekunder siden."
+    Rate Limited: "Din besked blev ikke sendt, fordi du sender beskeder for hurtigt."
+    Timed Out: "Du har timeout i {duration} mere."
+    Banned: "Du er udelukket fra {channel}s chat."
+    Channel Suspended: "Denne kanal findes ikke eller er blevet suspenderet."
+    Verified Email: "Denne chat kræver en bekræftet e-mailadresse. Du kan bekræfte din i dine Twitch-sikkerhedsindstillinger."
+    Verified Phone: "Denne chat kræver et bekræftet telefonnummer. Du kan bekræfte dit i dine Twitch-sikkerhedsindstillinger."
+    Held: "Moderatorerne gennemgår din besked, så den er ikke sendt endnu."
+    Rejected: "Din besked blev ikke sendt på grund af kanalens moderationsindstillinger."
+    Not In Good Standing: "Din besked blev ikke sendt, fordi din konto ikke har god status i denne kanal."
+    No Permission: "Du har ikke tilladelse til at gøre det."
+    Bad Characters: "Din besked blev ikke sendt, fordi den indeholder tegn, som Twitch ikke kan behandle."
+    Unknown Command: "Twitch kender ikke denne kommando."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes

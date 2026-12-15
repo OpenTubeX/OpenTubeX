@@ -3018,6 +3018,13 @@ Video:
   Hide Video: Slėpti vaizdo įrašą
   Unhide Video: Rodyti vaizdo įrašą
   Up Next Filters Hide All: Jūsų filtrai slepia visus rekomenduojamus vaizdo įrašus.
+  Stream Together:
+    Title: "Bendra transliacija"
+    Live With: "Kartu transliuoja"
+    Live With Names: "Kartu transliuoja: {names}"
+    More Channels: "+{count}"
+    Total Viewers: "Iš viso žiūri {count} žiūrovas | Iš viso žiūri {count} žiūrovai | Iš viso žiūri {count} žiūrovų"
+    Show Viewers: "Rodyti kiekvieno kanalo žiūrovus"
 Playlist:
   Jump to Current Video: "Pereiti prie dabartinio vaizdo įrašo"
   Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
@@ -4296,6 +4303,11 @@ Twitch Chat:
     Anonymous Gifter: "Anoniminis žiūrovas"
     Timed Out: "{name} gavo laikiną draudimą: {duration}."
     Banned: "{name} gavo draudimą."
+    Gift Upgrade: "{name} tęsia dovanotą prenumeratą, gautą iš {gifter}."
+    Anonymous Gift Upgrade: "{name} tęsia dovanotą prenumeratą, gautą iš anoniminio žiūrovo."
+    Prime Upgrade: "{name} patobulino savo Prime prenumeratą iki {tier} lygio."
+    Paying Forward: "{name} perduoda dovaną toliau ir dovanoja prenumeratą bendruomenei."
+    Paying Forward To: "{name} perduoda dovaną toliau ir dovanoja prenumeratą naudotojui {recipient}."
   First Message: "Pirmoji žinutė"
   Highlighted Message: "Paryškinta žinutė"
   Redeemed Reward: "Iškeista: {reward}"
@@ -4316,6 +4328,26 @@ Twitch Chat:
   Color Changed: "Jūsų vardo spalva dabar {color}."
   Color Failed: "Nepavyko pakeisti jūsų vardo spalvos: {error}"
   Characters Left: "Liko {count} simbolis | Liko {count} simboliai | Liko {count} simbolių"
+  Chat Notices:
+    Followers Only: "Šis pokalbis skirtas tik sekėjams. Sekite kanalą {channel}, kad galėtumėte rašyti pokalbyje."
+    Followers Only Followed: "Norėdami rašyti šiame pokalbyje, turite sekti kanalą {channel} pakankamai ilgai (mažiausiai: {duration})."
+    Subscribers Only: "Šis pokalbis skirtas tik prenumeratoriams. Prenumeruokite kanalą {channel}, kad galėtumėte rašyti pokalbyje."
+    Emote Only: "Šiame pokalbyje įjungtas tik jaustukų režimas, todėl jūsų žinutėse gali būti tik jaustukai."
+    Slow Mode: "Šiame pokalbyje įjungtas lėtasis režimas. Iki kitos žinutės liko: {duration}."
+    Unique Only: "Šiame pokalbyje leidžiamos tik unikalios žinutės, o jūsų žinutė jau buvo išsiųsta anksčiau."
+    Duplicate: "Jūsų žinutė neišsiųsta, nes ji tokia pati kaip ta, kurią išsiuntėte mažiau nei prieš 30 sekundžių."
+    Rate Limited: "Jūsų žinutė neišsiųsta, nes siunčiate žinutes per greitai."
+    Timed Out: "Jums laikinai uždrausta rašyti. Liko: {duration}."
+    Banned: "Jums uždrausta rašyti kanalo {channel} pokalbyje."
+    Channel Suspended: "Šis kanalas neegzistuoja arba buvo sustabdytas."
+    Verified Email: "Šiam pokalbiui reikia patvirtinto el. pašto adreso. Jį galite patvirtinti Twitch saugos nustatymuose."
+    Verified Phone: "Šiam pokalbiui reikia patvirtinto telefono numerio. Jį galite patvirtinti Twitch saugos nustatymuose."
+    Held: "Moderatoriai peržiūri jūsų žinutę, todėl ji dar neišsiųsta."
+    Rejected: "Jūsų žinutė neišsiųsta dėl kanalo moderavimo nustatymų."
+    Not In Good Standing: "Jūsų žinutė neišsiųsta, nes jūsų paskyros būsena šiame kanale nėra gera."
+    No Permission: "Neturite leidimo tai daryti."
+    Bad Characters: "Jūsų žinutė neišsiųsta, nes joje yra simbolių, kurių Twitch negali apdoroti."
+    Unknown Command: "Twitch nežino šios komandos."
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų

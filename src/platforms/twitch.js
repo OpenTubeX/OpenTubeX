@@ -1,5 +1,6 @@
 // @ts-check
 import {
+  addTwitchCollaborations,
   fetchTwitchChannels,
   parseChannel,
   parseTwitchClip,
@@ -314,22 +315,23 @@ async function requestUserWithTab(fetch, variables, tab, signal) {
       error = failure
     }
   }
-  if (hasList(user)) return { user, page: Promise.resolve(tabPage(user, tab)) }
-  const page = Promise.reject(error)
+  const page = hasList(user) ? tabPage(fetch, user, tab, signal) : Promise.reject(error)
   // Callers that only take the channel drop it
   page.catch(() => {})
   return { user, page }
 }
 
 /**
+ * @param {PlatformFetch} fetch
  * @param {any} user
  * @param {import('./types.js').PlatformChannelTab} tab
- * @returns {PlatformPage}
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<PlatformPage>}
  */
-function tabPage(user, tab) {
+async function tabPage(fetch, user, tab, signal) {
   const parsed = parseTwitchUser(user)
   // The live stream comes first, without the video recording it
-  const items = !parsed ? [] : tab === 'clips' ? parsed.feed.clips : [...parsed.feed.live, ...parsed.feed.videos]
+  const items = !parsed ? [] : tab === 'clips' ? parsed.feed.clips : [...await addTwitchCollaborations(fetch, parsed.feed.live, signal), ...parsed.feed.videos]
   return { results: items.map(itemResult), continuation: null }
 }
 
@@ -367,13 +369,13 @@ const twitch = {
   },
 
   async getLatestItems(fetch, channel, signal) {
-    const { feed, failed } = await fetchTwitchChannels(fetch, [channel.id], { signal })
+    const { feed, failed } = await fetchTwitchChannels(fetch, [channel.id], { collaborations: true, signal })
     if (failed.length > 0) throw new Error('Twitch returned no videos')
     return [...feed.live, ...feed.videos]
   },
 
   async getFeed(fetch, channels, signal) {
-    const { channels: current, feed, failed, failedClips } = await fetchTwitchChannels(fetch, channels.map(channel => channel.id), { signal })
+    const { channels: current, feed, failed, failedClips } = await fetchTwitchChannels(fetch, channels.map(channel => channel.id), { collaborations: true, signal })
     return {
       channels: current.map(channel => ({
         platform: 'twitch',
@@ -443,7 +445,10 @@ const twitch = {
       const category = toCategoryPage(data.game)
       if (!category) return null
       const edges = data.game[list.field]?.edges
-      if (Array.isArray(edges)) return { category, items: edges.flatMap(edge => edge?.node ? list.items(edge.node) : []) }
+      if (Array.isArray(edges)) {
+        const items = edges.flatMap(edge => edge?.node ? list.items(edge.node) : [])
+        return { category, items: await addTwitchCollaborations(fetch, items, signal) }
+      }
       // A failed list must not look like a category nobody streams
       if (attempt === LIST_ATTEMPTS) throw new Error(`Twitch returned no ${list.field}`)
     }
@@ -484,7 +489,7 @@ const twitch = {
       signal
     })
     if (!Array.isArray(data.streams?.edges)) throw new Error('Twitch returned no streams')
-    return streamItems(data.streams)
+    return await addTwitchCollaborations(fetch, streamItems(data.streams), signal)
   },
 
   async getPlaylist() {

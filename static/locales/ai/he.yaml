@@ -2677,6 +2677,13 @@ Video:
   Hide Video: הסתר סרטון
   Unhide Video: הצג סרטון
   Up Next Filters Hide All: המסננים שלך מסתירים את כל הסרטונים המומלצים.
+  Stream Together:
+    Title: "שידור משותף"
+    Live With: "בשידור חי עם"
+    Live With Names: "בשידור חי עם {names}"
+    More Channels: "+{count}"
+    Total Viewers: "צופה אחד בסך הכול | {count} צופים בסך הכול | {count} צופים בסך הכול"
+    Show Viewers: "הצגת הצופים של כל ערוץ"
 Playlist:
   Jump to Current Video: "מעבר לסרטון הנוכחי"
   Sort Loading Progress: "טוען סרטונים למיון: {loaded} מתוך {total}"
@@ -3857,6 +3864,11 @@ Twitch Chat:
     Anonymous Gifter: 'צופה אנונימי'
     Timed Out: '{name} קיבל השעיה זמנית למשך {duration}.'
     Banned: '{name} נחסם.'
+    Gift Upgrade: "{name} ממשיך את המינוי שקיבל במתנה מ-{gifter}."
+    Anonymous Gift Upgrade: "{name} ממשיך את המינוי שקיבל במתנה מצופה אנונימי."
+    Prime Upgrade: "{name} שדרג את מינוי ה-Prime שלו לדרגה {tier}."
+    Paying Forward: "{name} מעביר הלאה מינוי מתנה לקהילה."
+    Paying Forward To: "{name} מעביר הלאה מינוי מתנה אל {recipient}."
   First Message: 'הודעה ראשונה'
   Highlighted Message: 'הודעה מודגשת'
   Redeemed Reward: 'מימש את {reward}'
@@ -3877,6 +3889,26 @@ Twitch Chat:
   Color Changed: 'צבע השם שלך הוא עכשיו {color}.'
   Color Failed: 'לא ניתן לשנות את צבע השם שלך: {error}'
   Characters Left: 'נותר {count} תו | נותרו {count} תווים | נותרו {count} תווים'
+  Chat Notices:
+    Followers Only: "הצ'אט הזה מיועד לעוקבים בלבד. יש לעקוב אחרי {channel} כדי לכתוב בצ'אט."
+    Followers Only Followed: "יש לעקוב אחרי {channel} לפחות {duration} כדי לכתוב בצ'אט הזה."
+    Subscribers Only: "הצ'אט הזה מיועד למנויים בלבד. יש להירשם כמנוי ל-{channel} כדי לכתוב בצ'אט."
+    Emote Only: "הצ'אט הזה במצב אימוטים בלבד, ולכן ההודעות שלך יכולות להכיל רק אימוטים."
+    Slow Mode: "הצ'אט הזה במצב איטי. אפשר לשלוח את ההודעה הבאה בעוד {duration}."
+    Unique Only: "הצ'אט הזה מתיר רק הודעות ייחודיות, וההודעה שלך כבר נשלחה בעבר."
+    Duplicate: "ההודעה שלך לא נשלחה כי היא זהה להודעה ששלחת לפני פחות מ-30 שניות."
+    Rate Limited: "ההודעה שלך לא נשלחה כי נשלחות ממך הודעות מהר מדי."
+    Timed Out: "ההשעיה הזמנית שלך מהצ'אט תסתיים בעוד {duration}."
+    Banned: "נחסמת בצ'אט של {channel}."
+    Channel Suspended: "הערוץ הזה לא קיים או שהושעה."
+    Verified Email: "הצ'אט הזה דורש כתובת דוא״ל מאומתת. אפשר לאמת אותה בהגדרות האבטחה של Twitch."
+    Verified Phone: "הצ'אט הזה דורש מספר טלפון מאומת. אפשר לאמת אותו בהגדרות האבטחה של Twitch."
+    Held: "המנחים בודקים את ההודעה שלך, ולכן היא עדיין לא נשלחה."
+    Rejected: "ההודעה שלך לא נשלחה בגלל הגדרות הניהול של הערוץ."
+    Not In Good Standing: "ההודעה שלך לא נשלחה כי מצב החשבון שלך בערוץ הזה אינו תקין."
+    No Permission: "אין לך הרשאה לעשות את זה."
+    Bad Characters: "ההודעה שלך לא נשלחה כי היא מכילה תווים ש-Twitch לא יכולה לעבד."
+    Unknown Command: "Twitch לא מכירה את הפקודה הזו."
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים

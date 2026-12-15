@@ -2756,6 +2756,13 @@ Video:
   Hide Video: ویڈیو چھپائیں
   Unhide Video: ویڈیو دکھائیں
   Up Next Filters Hide All: آپ کے فلٹرز تمام تجویز کردہ ویڈیوز چھپا رہے ہیں۔
+  Stream Together:
+    Title: "ایک ساتھ اسٹریم"
+    Live With: "ساتھ میں لائیو"
+    Live With Names: "{names} کے ساتھ لائیو"
+    More Channels: "+{count}"
+    Total Viewers: "کل 1 ناظر دیکھ رہا ہے | کل {count} ناظرین دیکھ رہے ہیں"
+    Show Viewers: "ہر چینل کے ناظرین دکھائیں"
 Playlist:
   Jump to Current Video: "موجودہ ویڈیو پر جائیں"
   Sort Loading Progress: "ترتیب دینے کے لیے ویڈیوز لوڈ ہو رہی ہیں: {total} میں سے {loaded}"
@@ -3864,6 +3871,11 @@ Twitch Chat:
     Anonymous Gifter: 'ایک گمنام ناظر'
     Timed Out: '{name} کو {duration} کے لیے ٹائم آؤٹ کیا گیا۔'
     Banned: '{name} پر پابندی لگا دی گئی۔'
+    Gift Upgrade: "{name} وہ تحفے والی سبسکرپشن جاری رکھ رہے ہیں جو انہیں {gifter} سے ملی۔"
+    Anonymous Gift Upgrade: "{name} وہ تحفے والی سبسکرپشن جاری رکھ رہے ہیں جو انہیں ایک گمنام ناظر سے ملی۔"
+    Prime Upgrade: "{name} نے اپنی Prime سبسکرپشن کو ٹیئر {tier} پر اپ گریڈ کیا۔"
+    Paying Forward: "{name} تحفے والی سبسکرپشن آگے کمیونٹی کو دے رہے ہیں۔"
+    Paying Forward To: "{name} تحفے والی سبسکرپشن آگے {recipient} کو دے رہے ہیں۔"
   First Message: 'پہلا پیغام'
   Highlighted Message: 'نمایاں پیغام'
   Redeemed Reward: '{reward} حاصل کیا'
@@ -3884,6 +3896,26 @@ Twitch Chat:
   Color Changed: 'آپ کے نام کا رنگ اب {color} ہے۔'
   Color Failed: 'آپ کے نام کا رنگ تبدیل نہیں ہو سکا: {error}'
   Characters Left: '{count} حرف باقی | {count} حروف باقی'
+  Chat Notices:
+    Followers Only: "یہ چیٹ صرف فالوورز کے لیے ہے۔ چیٹ کرنے کے لیے {channel} کو فالو کریں۔"
+    Followers Only Followed: "یہاں چیٹ کرنے کے لیے آپ کو {channel} کو کم از کم {duration} سے فالو کرنا ضروری ہے۔"
+    Subscribers Only: "یہ چیٹ صرف سبسکرائبرز کے لیے ہے۔ چیٹ کرنے کے لیے {channel} کو سبسکرائب کریں۔"
+    Emote Only: "یہ چیٹ صرف ایموٹ موڈ میں ہے، اس لیے آپ کے پیغامات میں صرف ایموٹس ہو سکتے ہیں۔"
+    Slow Mode: "یہ چیٹ سست موڈ میں ہے۔ آپ اپنا اگلا پیغام {duration} بعد بھیج سکتے ہیں۔"
+    Unique Only: "یہ چیٹ صرف منفرد پیغامات کی اجازت دیتی ہے، اور آپ کا پیغام پہلے بھیجا جا چکا ہے۔"
+    Duplicate: "آپ کا پیغام نہیں بھیجا گیا کیونکہ یہ اس پیغام جیسا ہے جو آپ نے 30 سیکنڈ سے کم پہلے بھیجا تھا۔"
+    Rate Limited: "آپ کا پیغام نہیں بھیجا گیا کیونکہ آپ بہت تیزی سے پیغامات بھیج رہے ہیں۔"
+    Timed Out: "آپ مزید {duration} کے لیے ٹائم آؤٹ ہیں۔"
+    Banned: "آپ پر {channel} کی چیٹ میں پابندی ہے۔"
+    Channel Suspended: "یہ چینل موجود نہیں ہے یا معطل کر دیا گیا ہے۔"
+    Verified Email: "اس چیٹ کے لیے تصدیق شدہ ای میل پتہ درکار ہے۔ آپ اپنی Twitch سیکیورٹی ترتیبات میں اس کی تصدیق کر سکتے ہیں۔"
+    Verified Phone: "اس چیٹ کے لیے تصدیق شدہ فون نمبر درکار ہے۔ آپ اپنی Twitch سیکیورٹی ترتیبات میں اس کی تصدیق کر سکتے ہیں۔"
+    Held: "ماڈریٹرز آپ کے پیغام کا جائزہ لے رہے ہیں، اس لیے یہ ابھی تک نہیں بھیجا گیا۔"
+    Rejected: "چینل کی ماڈریشن ترتیبات کی وجہ سے آپ کا پیغام نہیں بھیجا گیا۔"
+    Not In Good Standing: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس چینل میں آپ کا اکاؤنٹ اچھی حیثیت میں نہیں ہے۔"
+    No Permission: "آپ کو ایسا کرنے کی اجازت نہیں ہے۔"
+    Bad Characters: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس میں ایسے حروف ہیں جنہیں Twitch پروسیس نہیں کر سکتا۔"
+    Unknown Command: "Twitch اس کمانڈ کو نہیں جانتا۔"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

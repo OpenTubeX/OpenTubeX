@@ -2652,6 +2652,13 @@ Video:
   Hide Video: Sakrij video
   Unhide Video: Prikaži video
   Up Next Filters Hide All: Vaši filtri skrivaju sve preporučene videozapise.
+  Stream Together:
+    Title: "Zajedničko streamanje"
+    Live With: "Uživo zajedno"
+    Live With Names: "Uživo zajedno: {names}"
+    More Channels: "+{count}"
+    Total Viewers: "{count} gledatelj ukupno | {count} gledatelja ukupno | {count} gledatelja ukupno"
+    Show Viewers: "Prikaži gledatelje svakog kanala"
 Playlist:
   Jump to Current Video: "Skoči na trenutačni videozapis"
   Sort Loading Progress: "Učitavanje videozapisa za sortiranje: {loaded} od {total}"
@@ -3828,6 +3835,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonimni gledatelj'
     Timed Out: '{name} je privremeno isključen na {duration}.'
     Banned: '{name} je trajno isključen.'
+    Gift Upgrade: "{name} nastavlja pretplatu koju je dobio na dar od korisnika {gifter}."
+    Anonymous Gift Upgrade: "{name} nastavlja pretplatu koju je dobio na dar od anonimnog gledatelja."
+    Prime Upgrade: "{name} nadogradio je svoju Prime pretplatu na razinu {tier}."
+    Paying Forward: "{name} prosljeđuje darovanu pretplatu zajednici."
+    Paying Forward To: "{name} prosljeđuje darovanu pretplatu korisniku {recipient}."
   First Message: 'Prva poruka'
   Highlighted Message: 'Istaknuta poruka'
   Redeemed Reward: 'Iskorištena nagrada: {reward}'
@@ -3848,6 +3860,26 @@ Twitch Chat:
   Color Changed: 'Boja vašeg imena sada je {color}.'
   Color Failed: 'Nije moguće promijeniti boju vašeg imena: {error}'
   Characters Left: 'Preostao je {count} znak | Preostala su {count} znaka | Preostalo je {count} znakova'
+  Chat Notices:
+    Followers Only: "Ovaj chat je samo za pratitelje. Zaprati kanal {channel} za sudjelovanje u chatu."
+    Followers Only Followed: "Za chatanje ovdje moraš pratiti kanal {channel} najmanje {duration}."
+    Subscribers Only: "Ovaj chat je samo za pretplatnike. Pretplati se na kanal {channel} za sudjelovanje u chatu."
+    Emote Only: "Ovaj chat je u načinu samo emotikona, pa tvoje poruke mogu sadržavati samo emotikone."
+    Slow Mode: "Ovaj chat je u sporom načinu. Sljedeću poruku možeš poslati za {duration}."
+    Unique Only: "Ovaj chat dopušta samo jedinstvene poruke, a tvoja je već poslana ranije."
+    Duplicate: "Tvoja poruka nije poslana jer je ista kao ona koju si poslao prije manje od 30 sekundi."
+    Rate Limited: "Tvoja poruka nije poslana jer prebrzo šalješ poruke."
+    Timed Out: "Privremeno si isključen još {duration}."
+    Banned: "Zabranjen ti je pristup chatu kanala {channel}."
+    Channel Suspended: "Ovaj kanal ne postoji ili je suspendiran."
+    Verified Email: "Ovaj chat zahtijeva potvrđenu adresu e-pošte. Svoju možeš potvrditi u sigurnosnim postavkama Twitcha."
+    Verified Phone: "Ovaj chat zahtijeva potvrđeni broj telefona. Svoj možeš potvrditi u sigurnosnim postavkama Twitcha."
+    Held: "Moderatori pregledavaju tvoju poruku pa još nije poslana."
+    Rejected: "Tvoja poruka nije poslana zbog postavki moderiranja kanala."
+    Not In Good Standing: "Tvoja poruka nije poslana jer tvoj račun nema dobar status na ovom kanalu."
+    No Permission: "Nemaš dopuštenje za to."
+    Bad Characters: "Tvoja poruka nije poslana jer sadrži znakove koje Twitch ne može obraditi."
+    Unknown Command: "Twitch ne prepoznaje ovu naredbu."
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Pretraži emotikone

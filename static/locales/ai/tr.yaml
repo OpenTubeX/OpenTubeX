@@ -2620,6 +2620,13 @@ Video:
   Hide Video: Videoyu Gizle
   Unhide Video: Videoyu Göster
   Up Next Filters Hide All: Filtreleriniz önerilen tüm videoları gizliyor.
+  Stream Together:
+    Title: "Birlikte Yayın"
+    Live With: "Birlikte canlı"
+    Live With Names: "{names} ile canlı yayında"
+    More Channels: "+{count}"
+    Total Viewers: "Toplam 1 kişi izliyor | Toplam {count} kişi izliyor"
+    Show Viewers: "Her kanalın izleyicilerini göster"
 Playlist:
   Jump to Current Video: "Geçerli videoya git"
   Sort Loading Progress: "Sıralamak için videolar yükleniyor: {loaded}/{total}"
@@ -3793,6 +3800,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonim bir izleyici'
     Timed Out: '{name}, {duration} süreyle uzaklaştırıldı.'
     Banned: '{name} yasaklandı.'
+    Gift Upgrade: "{name}, {gifter} tarafından hediye edilen aboneliği sürdürüyor."
+    Anonymous Gift Upgrade: "{name}, anonim bir izleyici tarafından hediye edilen aboneliği sürdürüyor."
+    Prime Upgrade: "{name}, Prime aboneliğini {tier}. seviyeye yükseltti."
+    Paying Forward: "{name}, hediye abonelik iyiliğini topluluğa aktarıyor."
+    Paying Forward To: "{name}, hediye abonelik iyiliğini {recipient} kullanıcısına aktarıyor."
   First Message: 'İlk mesaj'
   Highlighted Message: 'Vurgulanan mesaj'
   Redeemed Reward: '{reward} kullanıldı'
@@ -3813,6 +3825,26 @@ Twitch Chat:
   Color Changed: 'Adınızın rengi artık {color}.'
   Color Failed: 'Adınızın rengi değiştirilemedi: {error}'
   Characters Left: '{count} karakter kaldı | {count} karakter kaldı'
+  Chat Notices:
+    Followers Only: "Bu sohbet yalnızca takipçilere açık. Sohbet etmek için {channel} kanalını takip et."
+    Followers Only Followed: "Burada sohbet etmek için {channel} kanalını en az {duration} takip etmiş olman gerekiyor."
+    Subscribers Only: "Bu sohbet yalnızca abonelere açık. Sohbet etmek için {channel} kanalına abone ol."
+    Emote Only: "Bu sohbet yalnızca ifade modunda, bu yüzden mesajların yalnızca ifade içerebilir."
+    Slow Mode: "Bu sohbet yavaş modda. Sonraki mesajını {duration} sonra gönderebilirsin."
+    Unique Only: "Bu sohbet yalnızca benzersiz mesajlara izin veriyor ve seninki daha önce gönderilmiş."
+    Duplicate: "Mesajın gönderilmedi çünkü 30 saniyeden kısa süre önce gönderdiğin mesajla aynı."
+    Rate Limited: "Mesajın gönderilmedi çünkü çok hızlı mesaj gönderiyorsun."
+    Timed Out: "{duration} daha zaman aşımındasın."
+    Banned: "{channel} kanalının sohbetinden yasaklandın."
+    Channel Suspended: "Bu kanal mevcut değil veya askıya alındı."
+    Verified Email: "Bu sohbet doğrulanmış bir e-posta adresi gerektiriyor. Adresini Twitch güvenlik ayarlarından doğrulayabilirsin."
+    Verified Phone: "Bu sohbet doğrulanmış bir telefon numarası gerektiriyor. Numaranı Twitch güvenlik ayarlarından doğrulayabilirsin."
+    Held: "Moderatörler mesajını inceliyor, bu yüzden henüz gönderilmedi."
+    Rejected: "Mesajın, kanalın moderasyon ayarları nedeniyle gönderilmedi."
+    Not In Good Standing: "Mesajın gönderilmedi çünkü hesabının bu kanaldaki durumu iyi değil."
+    No Permission: "Bunu yapma iznin yok."
+    Bad Characters: "Mesajın gönderilmedi çünkü Twitch'in işleyemediği karakterler içeriyor."
+    Unknown Command: "Twitch bu komutu tanımıyor."
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

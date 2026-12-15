@@ -2625,6 +2625,13 @@ Video:
   Hide Video: Skjul video
   Unhide Video: Vis video
   Up Next Filters Hide All: Filtrene dine skjuler alle anbefalte videoer.
+  Stream Together:
+    Title: "Strøm sammen"
+    Live With: "Direkte med"
+    Live With Names: "Direkte med {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 seer totalt | {count} seere totalt"
+    Show Viewers: "Vis seere for hver kanal"
 Playlist:
   Jump to Current Video: "Gå til gjeldende video"
   Sort Loading Progress: "Laster inn videoer for sortering: {loaded} av {total}"
@@ -3797,6 +3804,11 @@ Twitch Chat:
     Anonymous Gifter: "En anonym seer"
     Timed Out: "{name} fikk timeout i {duration}."
     Banned: "{name} ble utestengt."
+    Gift Upgrade: "{name} fortsetter gaveabonnementet de fikk fra {gifter}."
+    Anonymous Gift Upgrade: "{name} fortsetter gaveabonnementet de fikk fra en anonym seer."
+    Prime Upgrade: "{name} oppgraderte Prime-abonnementet sitt til nivå {tier}."
+    Paying Forward: "{name} gir et gaveabonnement videre til fellesskapet."
+    Paying Forward To: "{name} gir et gaveabonnement videre til {recipient}."
   First Message: "Første melding"
   Highlighted Message: "Uthevet melding"
   Redeemed Reward: "Løste inn {reward}"
@@ -3817,6 +3829,26 @@ Twitch Chat:
   Color Changed: "Navnet ditt har nå fargen {color}."
   Color Failed: "Kunne ikke endre fargen på navnet ditt: {error}"
   Characters Left: "{count} tegn igjen | {count} tegn igjen"
+  Chat Notices:
+    Followers Only: "Denne chatten er kun for følgere. Følg {channel} for å chatte."
+    Followers Only Followed: "Du må ha fulgt {channel} i minst {duration} for å chatte her."
+    Subscribers Only: "Denne chatten er kun for abonnenter. Abonner på {channel} for å chatte."
+    Emote Only: "Denne chatten er i kun emotes-modus, så meldingene dine kan bare inneholde emotes."
+    Slow Mode: "Denne chatten er i sakte modus. Du kan sende neste melding om {duration}."
+    Unique Only: "Denne chatten tillater bare unike meldinger, og din er sendt før."
+    Duplicate: "Meldingen din ble ikke sendt fordi den er lik den du sendte for under 30 sekunder siden."
+    Rate Limited: "Meldingen din ble ikke sendt fordi du sender meldinger for raskt."
+    Timed Out: "Du er midlertidig utestengt i {duration} til."
+    Banned: "Du er utestengt fra chatten til {channel}."
+    Channel Suspended: "Denne kanalen finnes ikke eller er suspendert."
+    Verified Email: "Denne chatten krever en bekreftet e-postadresse. Du kan bekrefte din i sikkerhetsinnstillingene på Twitch."
+    Verified Phone: "Denne chatten krever et bekreftet telefonnummer. Du kan bekrefte ditt i sikkerhetsinnstillingene på Twitch."
+    Held: "Moderatorene går gjennom meldingen din, så den er ikke sendt ennå."
+    Rejected: "Meldingen din ble ikke sendt på grunn av kanalens modereringsinnstillinger."
+    Not In Good Standing: "Meldingen din ble ikke sendt fordi kontoen din ikke har god status i denne kanalen."
+    No Permission: "Du har ikke tillatelse til å gjøre det."
+    Bad Characters: "Meldingen din ble ikke sendt fordi den inneholder tegn Twitch ikke kan behandle."
+    Unknown Command: "Twitch kjenner ikke denne kommandoen."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes

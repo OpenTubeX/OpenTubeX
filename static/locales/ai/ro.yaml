@@ -2625,6 +2625,13 @@ Video:
   Hide Video: Ascunde videoclipul
   Unhide Video: Arată videoclipul
   Up Next Filters Hide All: Filtrele tale ascund toate videoclipurile recomandate.
+  Stream Together:
+    Title: "Streaming împreună"
+    Live With: "Live cu"
+    Live With Names: "Live cu {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 spectator în total | {count} spectatori în total | {count} de spectatori în total"
+    Show Viewers: "Afișează spectatorii fiecărui canal"
 Playlist:
   Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
@@ -3798,6 +3805,11 @@ Twitch Chat:
     Anonymous Gifter: "Un spectator anonim"
     Timed Out: "{name} a primit timeout pentru {duration}."
     Banned: "{name} a primit ban."
+    Gift Upgrade: "{name} continuă abonamentul primit cadou de la {gifter}."
+    Anonymous Gift Upgrade: "{name} continuă abonamentul primit cadou de la un spectator anonim."
+    Prime Upgrade: "{name} și-a trecut abonamentul Prime la nivelul {tier}."
+    Paying Forward: "{name} dă mai departe un abonament cadou comunității."
+    Paying Forward To: "{name} dă mai departe un abonament cadou către {recipient}."
   First Message: "Primul mesaj"
   Highlighted Message: "Mesaj evidențiat"
   Redeemed Reward: "A revendicat {reward}"
@@ -3818,6 +3830,26 @@ Twitch Chat:
   Color Changed: "Numele tău are acum culoarea {color}."
   Color Failed: "Nu s-a putut schimba culoarea numelui tău: {error}"
   Characters Left: "{count} caracter rămas | {count} caractere rămase | {count} de caractere rămase"
+  Chat Notices:
+    Followers Only: "Acest chat este doar pentru urmăritori. Urmărește {channel} ca să scrii în chat."
+    Followers Only Followed: "Trebuie să urmărești {channel} de cel puțin {duration} ca să scrii aici."
+    Subscribers Only: "Acest chat este doar pentru abonați. Abonează-te la {channel} ca să scrii în chat."
+    Emote Only: "Acest chat este în modul doar emoticoane, așa că mesajele tale pot conține doar emoticoane."
+    Slow Mode: "Acest chat este în modul lent. Poți trimite următorul mesaj peste {duration}."
+    Unique Only: "Acest chat permite doar mesaje unice, iar al tău a mai fost trimis."
+    Duplicate: "Mesajul tău nu a fost trimis pentru că este la fel ca cel trimis de tine acum mai puțin de 30 de secunde."
+    Rate Limited: "Mesajul tău nu a fost trimis pentru că trimiți mesaje prea repede."
+    Timed Out: "Ești suspendat temporar din chat încă {duration}."
+    Banned: "Ai fost banat din chatul lui {channel}."
+    Channel Suspended: "Acest canal nu există sau a fost suspendat."
+    Verified Email: "Acest chat necesită o adresă de e-mail verificată. Poți verifica adresa ta în setările de securitate Twitch."
+    Verified Phone: "Acest chat necesită un număr de telefon verificat. Poți verifica numărul tău în setările de securitate Twitch."
+    Held: "Moderatorii îți verifică mesajul, așa că nu a fost trimis încă."
+    Rejected: "Mesajul tău nu a fost trimis din cauza setărilor de moderare ale canalului."
+    Not In Good Standing: "Mesajul tău nu a fost trimis pentru că contul tău nu are o situație bună pe acest canal."
+    No Permission: "Nu ai permisiunea să faci asta."
+    Bad Characters: "Mesajul tău nu a fost trimis pentru că conține caractere pe care Twitch nu le poate procesa."
+    Unknown Command: "Twitch nu cunoaște această comandă."
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

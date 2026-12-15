@@ -189,6 +189,7 @@
 .collaboratorSummaryThumbnails {
   display: flex;
   margin-inline-end: 10px;
+  position: relative;
 }
 
 .channelThumbnail {
@@ -204,6 +205,28 @@
   display: flex;
   border-radius: 50%;
   margin-inline-end: 10px;
+  position: relative;
+}
+
+/* Centered on the avatar's lower edge. */
+.channelLiveBadge {
+  background-color: #f22;
+  border-radius: var(--shape-corner-extra-small);
+  box-shadow: 0 0 0 2px var(--card-bg-color);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  inline-size: fit-content;
+  inset-block-end: -6px;
+  inset-inline: 0;
+  line-height: 16px;
+  margin-inline: auto;
+  padding-inline: 5px;
+  pointer-events: none;
+  position: absolute;
+  text-transform: uppercase;
+  user-select: none;
+  white-space: nowrap;
 }
 
 .channelThumbnailLink:focus-visible {

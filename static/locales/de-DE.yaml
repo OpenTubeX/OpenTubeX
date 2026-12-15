@@ -3300,6 +3300,13 @@ Video:
   Expand Playlist: Wiedergabeliste einblenden
   Failed to load collaborators: Fehler beim Laden der Collab-Partner
   Collaborators: Collab-Partner
+  Stream Together:
+    Title: "Gemeinsamer Stream"
+    Live With: "Live mit"
+    Live With Names: "Live mit {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 Zuschauer insgesamt | {count} Zuschauende insgesamt"
+    Show Viewers: "Zuschauende der einzelnen Kanäle anzeigen"
   Includes paid promotion: Enthält bezahlte Werbung
   Queue: Warteschlange
   Play Next: Als Nächstes wiedergeben
@@ -4997,6 +5004,26 @@ Twitch Chat:
   Sent In: "Im Chat von {name} gesendet"
   Message Deleted: "Nachricht von einem Moderator gelöscht"
   Chat Cleared: "Ein Moderator hat den Chat geleert."
+  Chat Notices:
+    Followers Only: "Dieser Chat ist nur für Follower. Folge {channel}, um zu chatten."
+    Followers Only Followed: "Du musst {channel} mindestens {duration} lang folgen, um hier zu chatten."
+    Subscribers Only: "Dieser Chat ist nur für Abonnenten. Abonniere {channel}, um zu chatten."
+    Emote Only: "Dieser Chat ist im Emote-Modus, deine Nachrichten dürfen also nur Emotes enthalten."
+    Slow Mode: "Dieser Chat ist im Slow-Modus. Du kannst deine nächste Nachricht in {duration} senden."
+    Unique Only: "In diesem Chat sind nur einzigartige Nachrichten erlaubt, und deine wurde schon einmal gesendet."
+    Duplicate: "Deine Nachricht wurde nicht gesendet, weil sie mit der übereinstimmt, die du vor weniger als 30 Sekunden gesendet hast."
+    Rate Limited: "Deine Nachricht wurde nicht gesendet, weil du zu schnell Nachrichten sendest."
+    Timed Out: "Du hast noch {duration} lang einen Timeout."
+    Banned: "Du bist im Chat von {channel} gebannt."
+    Channel Suspended: "Dieser Kanal existiert nicht oder wurde gesperrt."
+    Verified Email: "Für diesen Chat brauchst du eine bestätigte E-Mail-Adresse. Du kannst sie in deinen Twitch-Sicherheitseinstellungen bestätigen."
+    Verified Phone: "Für diesen Chat brauchst du eine bestätigte Telefonnummer. Du kannst sie in deinen Twitch-Sicherheitseinstellungen bestätigen."
+    Held: "Die Moderatoren prüfen deine Nachricht, deshalb wurde sie noch nicht gesendet."
+    Rejected: "Deine Nachricht wurde wegen der Moderationseinstellungen des Kanals nicht gesendet."
+    Not In Good Standing: "Deine Nachricht wurde nicht gesendet, weil dein Konto in diesem Kanal eingeschränkt ist."
+    No Permission: "Dazu hast du keine Berechtigung."
+    Bad Characters: "Deine Nachricht wurde nicht gesendet, weil sie Zeichen enthält, die Twitch nicht verarbeiten kann."
+    Unknown Command: "Twitch kennt diesen Befehl nicht."
   Notices:
     Subscribed: "{name} hat ein Abo der Stufe {tier} abgeschlossen."
     Subscribed With Prime: "{name} hat mit Prime abonniert."
@@ -5011,6 +5038,11 @@ Twitch Chat:
     Anonymous Gifter: "Eine anonyme Person"
     Timed Out: "{name} hat einen Timeout für {duration} erhalten."
     Banned: "{name} wurde gebannt."
+    Gift Upgrade: "{name} verlängert das geschenkte Abo von {gifter}."
+    Anonymous Gift Upgrade: "{name} verlängert das Abo, das eine anonyme Person verschenkt hat."
+    Prime Upgrade: "{name} ist von Prime auf ein Abo der Stufe {tier} umgestiegen."
+    Paying Forward: "{name} gibt ein geschenktes Abo an die Community weiter."
+    Paying Forward To: "{name} gibt ein geschenktes Abo an {recipient} weiter."
   First Message: "Erste Nachricht"
   Highlighted Message: "Hervorgehobene Nachricht"
   Redeemed Reward: "{reward} eingelöst"

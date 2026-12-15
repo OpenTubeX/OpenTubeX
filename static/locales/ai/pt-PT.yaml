@@ -2618,6 +2618,13 @@ Video:
   Hide Video: Ocultar vídeo
   Unhide Video: Mostrar vídeo
   Up Next Filters Hide All: Os seus filtros ocultam todos os vídeos recomendados.
+  Stream Together:
+    Title: "Transmissão conjunta"
+    Live With: "Em direto com"
+    Live With Names: "Em direto com {names}"
+    More Channels: "+{count}"
+    Total Viewers: "1 pessoa a ver no total | {count} de pessoas a ver no total | {count} pessoas a ver no total"
+    Show Viewers: "Mostrar os espetadores de cada canal"
 Playlist:
   Jump to Current Video: "Ir para o vídeo atual"
   Sort Loading Progress: "A carregar vídeos para ordenar: {loaded} de {total}"
@@ -3785,6 +3792,11 @@ Twitch Chat:
     Anonymous Gifter: "Um espetador anónimo"
     Timed Out: "{name} recebeu uma suspensão de {duration}."
     Banned: "{name} recebeu um banimento."
+    Gift Upgrade: "{name} está a continuar a subscrição oferecida por {gifter}."
+    Anonymous Gift Upgrade: "{name} está a continuar a subscrição oferecida por um espetador anónimo."
+    Prime Upgrade: "{name} atualizou a subscrição Prime para o Nível {tier}."
+    Paying Forward: "{name} está a passar a oferta e oferece uma subscrição à comunidade."
+    Paying Forward To: "{name} está a passar a oferta e oferece uma subscrição a {recipient}."
   First Message: "Primeira mensagem"
   Highlighted Message: "Mensagem destacada"
   Redeemed Reward: "Resgatou {reward}"
@@ -3805,6 +3817,26 @@ Twitch Chat:
   Color Changed: "O seu nome tem agora a cor {color}."
   Color Failed: "Não foi possível alterar a cor do seu nome: {error}"
   Characters Left: "Resta {count} caráter | Restam {count} de carateres | Restam {count} carateres"
+  Chat Notices:
+    Followers Only: "Este chat é apenas para seguidores. Siga {channel} para conversar."
+    Followers Only Followed: "Tem de seguir {channel} há pelo menos {duration} para conversar aqui."
+    Subscribers Only: "Este chat é apenas para subscritores. Subscreva {channel} para conversar."
+    Emote Only: "Este chat está no modo só emotes, pelo que as suas mensagens só podem conter emotes."
+    Slow Mode: "Este chat está no modo lento. Pode enviar a próxima mensagem daqui a {duration}."
+    Unique Only: "Este chat só permite mensagens únicas e a sua já foi enviada anteriormente."
+    Duplicate: "A sua mensagem não foi enviada porque é igual à que enviou há menos de 30 segundos."
+    Rate Limited: "A sua mensagem não foi enviada porque está a enviar mensagens demasiado depressa."
+    Timed Out: "Está suspenso do chat durante mais {duration}."
+    Banned: "Foi banido do chat de {channel}."
+    Channel Suspended: "Este canal não existe ou foi suspenso."
+    Verified Email: "Este chat requer um endereço de e-mail verificado. Pode verificar o seu nas definições de segurança da Twitch."
+    Verified Phone: "Este chat requer um número de telemóvel verificado. Pode verificar o seu nas definições de segurança da Twitch."
+    Held: "Os moderadores estão a rever a sua mensagem, pelo que ainda não foi enviada."
+    Rejected: "A sua mensagem não foi enviada devido às definições de moderação do canal."
+    Not In Good Standing: "A sua mensagem não foi enviada porque a sua conta não está em situação regular neste canal."
+    No Permission: "Não tem permissão para fazer isso."
+    Bad Characters: "A sua mensagem não foi enviada porque contém caracteres que a Twitch não consegue processar."
+    Unknown Command: "A Twitch não reconhece este comando."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Pesquisar emotes
