@@ -101,9 +101,13 @@ function toRemoteFile(record) {
     !Number.isFinite(attachment.size) || typeof record.decompressedHash !== 'string' ||
     !Number.isFinite(record.decompressedSize)) return null
 
+  // Downloads only come from Mozilla's server, even if a record names another.
+  const url = new URL(attachment.location, ATTACHMENTS_URL)
+  if (url.protocol !== 'https:' || url.host !== TRANSLATION_ATTACHMENTS_HOST) return null
+
   return {
     name: typeof record.name === 'string' ? record.name : attachment.filename,
-    url: new URL(attachment.location, ATTACHMENTS_URL).href,
+    url: url.href,
     hash: attachment.hash,
     size: attachment.size,
     decompressedHash: record.decompressedHash,

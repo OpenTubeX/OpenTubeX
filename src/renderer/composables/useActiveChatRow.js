@@ -4,7 +4,7 @@ import { shallowRef } from 'vue'
  * The chat message that is hovered, tapped or holds the focus, which the
  * chat's one Translate button moves into. A button in every message would
  * add elements to each of the hundreds a busy chat renders.
- * Messages that can be translated carry `data-translatable`.
+ * Messages carry `data-message-id`, and those that can be translated `data-translatable`.
  */
 export function useActiveChatRow() {
   /** @type {import('vue').ShallowRef<HTMLElement | null>} */
@@ -12,8 +12,10 @@ export function useActiveChatRow() {
 
   /** @param {Event} event */
   function activateRow(event) {
-    const row = event.target instanceof Element ? event.target.closest('[data-translatable]') : null
-    if (row instanceof HTMLElement && row !== activeRow.value) activeRow.value = row
+    const row = event.target instanceof Element ? event.target.closest('[data-message-id]') : null
+    // Between messages, such as on the list's padding, the button stays where it is.
+    if (!(row instanceof HTMLElement) || row === activeRow.value) return
+    activeRow.value = row.hasAttribute('data-translatable') ? row : null
   }
 
   /** @param {PointerEvent} event */

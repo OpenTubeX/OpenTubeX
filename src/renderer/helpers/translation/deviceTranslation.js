@@ -94,12 +94,14 @@ function request(message, transfer = []) {
 async function prepareDownloads(files) {
   if (!process.env.IS_ANDROID) return { files, transfer: [] }
 
+  // Every download has its own files, so concurrent ones can't replace each other's.
+  const downloadId = crypto.randomUUID()
   const [{ Capacitor }, { Directory, Filesystem }] = await Promise.all([import('@capacitor/core'), import('@capacitor/filesystem')])
   /** @type {Record<string, import('./catalog').RemoteFile & { data?: ArrayBuffer }>} */
   const prepared = {}
   const transfer = []
   for (const [type, file] of Object.entries(files)) {
-    const path = `translation-download-${type}.zst`
+    const path = `translation-download-${downloadId}-${type}.zst`
     try {
       // Replaced by @capacitor/file-transfer, which would add a native dependency for this alone.
       const { path: uri } = await Filesystem.downloadFile({
@@ -168,11 +170,11 @@ function runDownload(key, start) {
   return download
 }
 
-async function ensureEngine() {
-  if (hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return
-
-  await runDownload('engine', async () => {
-    const { engine } = await getCatalog()
+/**
+ * @param {import('./catalog').Catalog['engine']} engine
+ */
+function downloadEngine(engine) {
+  return runDownload('engine', async () => {
     try {
       const { files, transfer } = await prepareDownloads({ engine: engine.file })
       await request({ type: 'download-engine', file: files.engine, version: engine.version }, transfer)
@@ -183,31 +185,11 @@ async function ensureEngine() {
 }
 
 /**
- * @param {string} sourceLanguage
- * @param {string} targetLanguage
+ * @param {string} key
+ * @param {import('./catalog').RemoteModel} model
  */
-async function ensureModel(sourceLanguage, targetLanguage) {
-  const key = getDirectionKey(sourceLanguage, targetLanguage)
-  if (hasMajorVersion(await getStoredModelVersion(key), MODEL_MAJOR_VERSION)) return
-
-  await runDownload(key, async () => {
-    const { models } = await getCatalog()
-    const model = models.get(key)
-    if (!model) {
-      const missing = sourceLanguage === 'en' ? targetLanguage : sourceLanguage
-      throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(missing) }))
-    }
-
-    const size = Object.values(model.files).reduce((sum, file) => sum + file.size, 0)
-    showToast({
-      message: i18n.global.t('Text Translation.Downloading Language Model', {
-        source: getLanguageName(sourceLanguage),
-        target: getLanguageName(targetLanguage),
-        size: formatBytes(size),
-        host: DOWNLOAD_HOST,
-      }),
-      icon: ['fas', 'download'],
-    })
+function downloadModel(key, model) {
+  return runDownload(key, async () => {
     try {
       const { files, transfer } = await prepareDownloads(model.files)
       await request({ type: 'download-model', key, model: { ...model, files } }, transfer)
@@ -215,6 +197,73 @@ async function ensureModel(sourceLanguage, targetLanguage) {
       throw describeDownloadError(error)
     }
   })
+}
+
+async function ensureEngine() {
+  if (hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return
+  await downloadEngine((await getCatalog()).engine)
+}
+
+/**
+ * @param {string} sourceLanguage
+ * @param {string} targetLanguage
+ */
+async function ensureModel(sourceLanguage, targetLanguage) {
+  const key = getDirectionKey(sourceLanguage, targetLanguage)
+  if (hasMajorVersion(await getStoredModelVersion(key), MODEL_MAJOR_VERSION)) return
+
+  const pending = runningDownloads.get(key)
+  if (pending) {
+    await pending
+    return
+  }
+  const { models } = await getCatalog()
+  const model = models.get(key)
+  if (!model) {
+    const missing = sourceLanguage === 'en' ? targetLanguage : sourceLanguage
+    throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(missing) }))
+  }
+
+  const size = Object.values(model.files).reduce((sum, file) => sum + file.size, 0)
+  showToast({
+    message: i18n.global.t('Text Translation.Downloading Language Model', {
+      source: getLanguageName(sourceLanguage),
+      target: getLanguageName(targetLanguage),
+      size: formatBytes(size),
+      host: DOWNLOAD_HOST,
+    }),
+    icon: ['fas', 'download'],
+  })
+  await downloadModel(key, model)
+}
+
+/** The engine and models that this session checked for newer versions */
+const checkedForUpdates = new Set()
+
+/**
+ * Downloads newer versions of the engine and the models that a translation
+ * used, once a session. The stored ones keep translating until they're replaced.
+ * @param {string[]} keys
+ */
+async function updateInBackground(keys) {
+  const unchecked = ['engine', ...keys].filter(key => !checkedForUpdates.has(key))
+  if (unchecked.length === 0) return
+  for (const key of unchecked) checkedForUpdates.add(key)
+
+  try {
+    const { engine, models } = await getCatalog()
+    if (unchecked.includes('engine') && (await getStoredEngine())?.version !== engine.version) {
+      await downloadEngine(engine)
+    }
+    for (const key of unchecked) {
+      const model = models.get(key)
+      if (key !== 'engine' && model && await getStoredModelVersion(key) !== model.version) {
+        await downloadModel(key, model)
+      }
+    }
+  } catch (error) {
+    console.warn('Could not update the translation models', error)
+  }
 }
 
 /**
@@ -235,7 +284,10 @@ export async function translateOnDevice(texts, sourceLanguage, targetLanguage) {
 
   await ensureEngine()
   for (const [from, to] of steps) await ensureModel(from, to)
-  return await request({ type: 'translate', keys: steps.map(([from, to]) => getDirectionKey(from, to)), texts })
+  const keys = steps.map(([from, to]) => getDirectionKey(from, to))
+  const translated = await request({ type: 'translate', keys, texts })
+  updateInBackground(keys)
+  return translated
 }
 
 /**

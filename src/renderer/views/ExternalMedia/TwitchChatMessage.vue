@@ -163,15 +163,16 @@
         decoding="async"
       >{{ part.image ? part.bits : part.text }}</span><template v-else>{{ part.text }}</template></template></bdi>
     </p>
+    <!-- Like the original, the translation of a deleted message shows only once revealed. -->
     <p
-      v-if="translation?.status === 'loading'"
+      v-if="translation?.status === 'loading' && (!item.deleted || revealed)"
       class="chatTranslation"
       role="status"
     >
       {{ t('Video.Translating Chat Message') }}
     </p>
     <p
-      v-else-if="translation?.status === 'shown'"
+      v-else-if="translation?.status === 'shown' && (!item.deleted || revealed)"
       class="chatTranslation"
       dir="auto"
     >

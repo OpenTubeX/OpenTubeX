@@ -68,8 +68,12 @@ export function useChatTranslation(isActive = () => true) {
     translations.clear()
   }
 
-  // Translations into another language are of no use anymore.
+  // Translations into another language are of no use anymore, and turning
+  // translations off hides them and drops the ones still loading.
   watch(targetLanguage, reset)
+  watch(enabled, (isEnabled) => {
+    if (!isEnabled) reset()
+  })
   watch(automatic, (isAutomatic) => {
     if (!isAutomatic) clearQueue()
   })
@@ -145,7 +149,8 @@ export function useChatTranslation(isActive = () => true) {
       return
     }
 
-    const batch = queue.splice(0, AUTOMATIC_BATCH_SIZE).filter(({ id }) => !translations.has(id))
+    // The newest messages first, as the oldest scroll by first
+    const batch = queue.splice(-AUTOMATIC_BATCH_SIZE).filter(({ id }) => !translations.has(id))
     if (batch.length === 0) {
       scheduleBatch()
       return
@@ -154,12 +159,22 @@ export function useChatTranslation(isActive = () => true) {
     translating = true
     const batchGeneration = generation
     try {
-      const ignored = store.getters.getCommentTranslationIgnoredLanguages
-      const results = await translate(batch.map(({ text }) => text), { skippedLanguages: Array.isArray(ignored) ? ignored : [] })
+      const savedIgnored = store.getters.getCommentTranslationIgnoredLanguages
+      const ignored = Array.isArray(savedIgnored) ? savedIgnored : []
+      // Like comments, only messages that detection is confident are in another
+      // language are translated automatically, as short ones are easy to mistake.
+      const { shouldOfferCommentTranslation } = await import('../helpers/comment-translations')
+      const offered = await Promise.all(batch.map(({ text }) => shouldOfferCommentTranslation(text, targetLanguage.value, ignored)))
+      const translatable = batch.filter((_message, index) => offered[index])
+      const translated = translatable.length > 0
+        ? await translate(translatable.map(({ text }) => text), { skippedLanguages: ignored })
+        : []
       if (disposed || batchGeneration !== generation) return
+      /** @type {Map<string, string | null | Error>} */
+      const results = new Map(translatable.map(({ id }, index) => [id, translated[index]]))
       let failed = false
-      batch.forEach(({ id }, index) => {
-        const result = results[index]
+      batch.forEach(({ id }) => {
+        const result = results.get(id) ?? null
         // The user may have translated it by hand meanwhile.
         if (translations.has(id)) return
         if (typeof result === 'string') setTranslation(id, { status: 'shown', text: result })
@@ -167,7 +182,7 @@ export function useChatTranslation(isActive = () => true) {
         else failed = true
       })
       // Messages that failed keep their Translate button.
-      if (failed) console.warn('Some chat messages could not be translated', results.find(result => result instanceof Error))
+      if (failed) console.warn('Some chat messages could not be translated', [...results.values()].find(result => result instanceof Error))
     } catch (error) {
       console.error('Automatic chat translation failed', error)
     } finally {

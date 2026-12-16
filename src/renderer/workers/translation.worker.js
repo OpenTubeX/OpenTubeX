@@ -93,20 +93,34 @@ async function writeFile(directory, name, contents) {
 }
 
 /**
- * Downloads files into a directory and writes their description last, which
+ * Downloads and checks every file before any is written, so a failed update
+ * leaves the stored version as it was.
+ * @param {Record<string, import('../helpers/translation/catalog.js').RemoteFile>} files
+ * @returns {Promise<Record<string, Uint8Array>>}
+ */
+async function downloadAll(files) {
+  /** @type {Record<string, Uint8Array>} */
+  const contents = {}
+  for (const [type, file] of Object.entries(files)) contents[type] = await download(file)
+  return contents
+}
+
+/**
+ * Writes downloaded files into a directory and their description last, which
  * marks them as complete.
  * @param {FileSystemDirectoryHandle} directory
  * @param {Record<string, import('../helpers/translation/catalog.js').RemoteFile>} files
+ * @param {Record<string, Uint8Array>} contents
  * @param {object} info
  */
-async function downloadFiles(directory, files, info) {
+async function writeFiles(directory, files, contents, info) {
   const total = Object.values(files).reduce((sum, file) => sum + file.size, 0)
-  // The description is removed first, so a cancelled update can't leave a mix of versions.
+  // The description is removed first, so a failed write can't leave a mix of versions.
   await directory.removeEntry(INFO_FILE).catch(() => {})
   /** @type {Record<string, { name: string, size: number }>} */
   const stored = {}
   for (const [type, file] of Object.entries(files)) {
-    await writeFile(directory, type, await download(file))
+    await writeFile(directory, type, contents[type])
     stored[type] = { name: file.name, size: file.decompressedSize }
   }
   await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
@@ -265,32 +279,61 @@ async function translate(keys, texts) {
   }
 }
 
+// Translations, unloading and writing files take turns, as a translation that
+// waits for a model to load could otherwise lose another model it already
+// holds, or read files that a download is replacing.
+let queue = Promise.resolve()
+
+/**
+ * @template T
+ * @param {() => Promise<T> | T} task
+ * @returns {Promise<T>}
+ */
+function runExclusive(task) {
+  const result = queue.then(task)
+  queue = result.catch(() => {})
+  return result
+}
+
+/** The models belong to the engine that loaded them, so a new engine needs them loaded again. */
+function resetEngine() {
+  for (const key of [...loadedModels.keys()]) unloadModel(key)
+  service = null
+  enginePromise = null
+}
+
 globalThis.addEventListener('message', async ({ data }) => {
   const { id, type } = data
   try {
     let result
     if (type === 'translate') {
-      result = await translate(data.keys, data.texts)
+      result = await runExclusive(() => translate(data.keys, data.texts))
     } else if (type === 'download-engine') {
-      await downloadFiles(await getEngineDirectory(), { engine: data.file }, { version: data.version })
-      enginePromise = null
+      const contents = await downloadAll({ engine: data.file })
+      await runExclusive(async () => {
+        await writeFiles(await getEngineDirectory(), { engine: data.file }, contents, { version: data.version })
+        resetEngine()
+      })
     } else if (type === 'download-model') {
-      unloadModel(data.key)
-      const { model } = data
-      const directory = await getModelDirectory(data.key, true)
-      try {
-        await downloadFiles(directory, model.files, {
-          sourceLanguage: model.sourceLanguage,
-          targetLanguage: model.targetLanguage,
-          version: model.version,
-        })
-      } catch (error) {
-        // Incomplete downloads are not listed, so they must not take up space either.
-        await (await getModelsDirectory()).removeEntry(data.key, { recursive: true }).catch(() => {})
-        throw error
-      }
+      const { key, model } = data
+      const contents = await downloadAll(model.files)
+      await runExclusive(async () => {
+        unloadModel(key)
+        const directory = await getModelDirectory(key, true)
+        try {
+          await writeFiles(directory, model.files, contents, {
+            sourceLanguage: model.sourceLanguage,
+            targetLanguage: model.targetLanguage,
+            version: model.version,
+          })
+        } catch (error) {
+          // Incomplete downloads are not listed, so they must not take up space either.
+          await (await getModelsDirectory()).removeEntry(key, { recursive: true }).catch(() => {})
+          throw error
+        }
+      })
     } else if (type === 'unload') {
-      unloadModel(data.key)
+      await runExclusive(() => unloadModel(data.key))
     } else {
       throw new Error(`Unknown request: ${type}`)
     }

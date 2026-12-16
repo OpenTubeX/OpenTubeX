@@ -383,14 +383,14 @@
                   dir="auto"
                 />
                 <p
-                  v-if="chatTranslations.get(comment.id)?.status === 'loading'"
+                  v-if="chatTranslations.get(comment.id)?.status === 'loading' && (!comment.deleted || revealedComments.has(comment.id))"
                   class="chatTranslation superChatTranslation"
                   role="status"
                 >
                   {{ t('Video.Translating Chat Message') }}
                 </p>
                 <p
-                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown'"
+                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown' && (!comment.deleted || revealedComments.has(comment.id))"
                   class="chatTranslation superChatTranslation"
                   dir="auto"
                 >
@@ -468,14 +468,14 @@
                   />
                 </p>
                 <p
-                  v-if="chatTranslations.get(comment.id)?.status === 'loading'"
+                  v-if="chatTranslations.get(comment.id)?.status === 'loading' && (!comment.deleted || revealedComments.has(comment.id))"
                   class="chatTranslation"
                   role="status"
                 >
                   {{ t('Video.Translating Chat Message') }}
                 </p>
                 <p
-                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown'"
+                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown' && (!comment.deleted || revealedComments.has(comment.id))"
                   class="chatTranslation"
                   dir="auto"
                 >
@@ -698,6 +698,18 @@ const {
   toggleTranslation,
   translateAutomatically,
 } = useChatTranslation(() => isTabPresented?.value !== false)
+
+/** @param {any[]} batch */
+function translateNewComments(batch) {
+  for (const comment of batch.slice(-MAX_AUTOMATIC_CANDIDATES)) {
+    if (comment.translatable && !comment.deleted) translateAutomatically(comment.id, comment.translationText)
+  }
+}
+
+// Turning automatic translation on translates the newest messages already shown.
+watch(autoTranslateChat, (automatic) => {
+  if (automatic) translateNewComments(comments)
+})
 
 const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
 const activeTranslation = computed(() => activeRow.value ? chatTranslations.get(activeRow.value.dataset.messageId) : undefined)
@@ -1388,11 +1400,7 @@ function deliverComments(batch, { recordSuperChats = true } = {}) {
 function pushComments(batch) {
   const stayAtEnd = liveChatList.stayAtEnd
   comments.push(...batch)
-  if (autoTranslateChat.value) {
-    for (const comment of batch.slice(-MAX_AUTOMATIC_CANDIDATES)) {
-      if (comment.translatable) translateAutomatically(comment.id, comment.translationText)
-    }
-  }
+  if (autoTranslateChat.value) translateNewComments(batch)
 
   // Trim before re-anchoring so the anchored scrollTop cannot point past
   // messages that were just removed from the top.

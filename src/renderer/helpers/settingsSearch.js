@@ -74,6 +74,9 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Switch to New Tabs': tabsShown,
   'Settings.General Settings.Ignore System Haptics Setting': getters => getters.getHapticFeedback,
   'Settings.General Settings.Avoid translation.Untranslated Languages': getters => getters.getAvoidTranslation !== 'disabled',
+  // The web build without the local API translates on the device only.
+  'Settings.General Settings.Comment Translation.Translation Service': () => !!process.env.SUPPORTS_LOCAL_API,
+  'Settings.General Settings.Comment Translation.Language Models': getters => getters.getTranslationService === 'device',
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
   'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
@@ -479,9 +482,6 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       return usingElectron
     }
     if (['Fallback to Non-Preferred Backend on Failure', 'Always Use Backup Media Server', 'Built-in Streams'].includes(group)) {
-      return supportsLocalApi
-    }
-    if (group === 'Comment Translation') {
       return supportsLocalApi
     }
     if (['Reply Notifications', 'Watched Comments'].includes(group)) {

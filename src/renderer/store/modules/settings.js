@@ -255,7 +255,7 @@ const runLocaleChange = createSettingUpdateQueue()
 const TEXT_TRANSLATION_GETTERS = ['getEnableCommentTranslations', 'getEnableDescriptionTranslations', 'getEnablePostTranslations', 'getEnableLiveChatTranslations']
 
 /**
- * Releases the language detector once none of comments, descriptions and posts offer translations,
+ * Releases the language detector once none of comments, descriptions, posts and live chat offer translations,
  * and untranslated video text isn't limited to the languages the user reads.
  * @param {{ getters: Record<string, unknown> }} store
  * @param {boolean} value whether the changed setting needs the detector
@@ -971,13 +971,13 @@ const customGetters = {
   getBackendPreference: (state) => !process.env.SUPPORTS_LOCAL_API && state.backendPreference === 'local'
     ? 'invidious'
     : state.backendPreference,
-  // The original texts come from YouTube, so users who only allow an
-  // Invidious-compatible backend keep the translations. The setting is hidden
-  // then, and the saved choice stays for when YouTube is allowed again.
   // The web build only has YouTube's translation service through the local API extension.
   getTranslationService: (state) => process.env.SUPPORTS_LOCAL_API && state.translationService !== 'device'
     ? 'youtube'
     : 'device',
+  // The original texts come from YouTube, so users who only allow an
+  // Invidious-compatible backend keep the translations. The setting is hidden
+  // then, and the saved choice stays for when YouTube is allowed again.
   getAvoidTranslation: (state, getters) =>
     getApiOrder(getters.getBackendPreference, state.backendFallback).includes('local')
       ? state.avoidTranslation

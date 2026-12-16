@@ -110,7 +110,8 @@ export async function translateChatMessages(texts, targetLanguage, { sourceLangu
   // Ignored languages are detection codes, such as `zh` for both scripts
   const skipped = new Set([...skippedLanguages, ...skippedLanguages.map(language => toModelLanguage(language))])
   await Promise.all([...groups].map(async ([language, indexes]) => {
-    const modelLanguage = toModelLanguage(language, flattened[indexes[0]])
+    // Chinese messages tell their script by their characters, which the whole group shares a model for
+    const modelLanguage = toModelLanguage(language, indexes.map(index => flattened[index]).join('\n'))
     if (modelLanguage === '' || modelLanguage === target || skipped.has(language) || skipped.has(modelLanguage)) return
 
     try {

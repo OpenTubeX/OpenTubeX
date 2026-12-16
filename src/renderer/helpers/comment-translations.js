@@ -250,6 +250,20 @@ const PROTECTED_TOKEN_PATTERN = new RegExp([
 const PLACEHOLDER_PATTERN = /\{(\d+)\}/g
 
 /**
+ * Replaces a protected word with a placeholder, also when punctuation such as
+ * `Kappa!` follows or precedes it. Emotes with punctuation in their names,
+ * such as `D:`, match as a whole first.
+ * @param {string} word
+ * @param {ReadonlySet<string> | ReadonlyMap<string, unknown>} protectedWords
+ * @param {(token: string) => string} placeholder
+ */
+function protectWord(word, protectedWords, placeholder) {
+  if (protectedWords.has(word)) return placeholder(word)
+  const [, before, core, after] = /^(\p{P}*)(.*?)(\p{P}*)$/u.exec(word)
+  return core !== word && protectedWords.has(core) ? `${before}${placeholder(core)}${after}` : word
+}
+
+/**
  * Translate multiline text, such as a description, keeping its links and,
  * unless the translation merges or splits lines, its blank lines, which the
  * translation service adds and drops at will.
@@ -273,7 +287,7 @@ export async function translateTextKeepingLayout(text, translate, { protectedWor
     if (!protect) return line
     const protectedLine = line.replaceAll(PROTECTED_TOKEN_PATTERN, placeholder)
     return protectedWords && protectedWords.size > 0
-      ? protectedLine.split(/(\s+)/).map(word => protectedWords.has(word) ? placeholder(word) : word).join('')
+      ? protectedLine.split(/(\s+)/).map(word => protectWord(word, protectedWords, placeholder)).join('')
       : protectedLine
   })
 

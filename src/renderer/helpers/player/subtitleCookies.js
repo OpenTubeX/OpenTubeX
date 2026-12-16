@@ -12,18 +12,19 @@ export function shouldUseSubtitleCookies(url, getters) {
 /**
  * @param {string} text
  * @param {string} targetLanguage
+ * @param {string} [sourceLanguage]
  * @returns {Promise<string>}
  */
-async function translateWithService(text, targetLanguage) {
+async function translateWithService(text, targetLanguage, sourceLanguage) {
   const { translateLines } = await import('../translation/index.js')
-  return await translateLines(text, targetLanguage)
+  return await translateLines(text, targetLanguage, { sourceLanguage })
 }
 
 /**
  * @param {string} url
  * @param {Record<string, unknown>} getters
  * @param {{ ytDlpGetSubtitle: (url: string) => Promise<string | { error: string } | null> } | null} [bridge]
- * @param {(text: string, targetLanguage: string) => Promise<string>} [translate]
+ * @param {(text: string, targetLanguage: string, sourceLanguage?: string) => Promise<string>} [translate]
  * @returns {Promise<string>}
  */
 export async function getSubtitleRequestUrl(url, getters, bridge, translate = translateWithService) {
@@ -35,8 +36,13 @@ export async function getSubtitleRequestUrl(url, getters, bridge, translate = tr
     if (translationLanguage === null) throw error
     console.warn('Translating the original captions, as the translation could not be loaded with the configured cookies', error)
   }
-  // YouTube only translates captions for signed-in accounts
-  return await getTranslatedCaptionUrl(url, translationLanguage, translate)
+  // YouTube only translates captions for signed-in accounts. The track names
+  // its language, which short caption lines are hard to detect from, and each
+  // translation service keeps its own results.
+  const sourceLanguage = new URL(url).searchParams.get('lang') ?? undefined
+  return await getTranslatedCaptionUrl(url, translationLanguage,
+    (text, language) => translate(text, language, sourceLanguage), undefined,
+    `${getters.getTranslationService}\n${url}`)
 }
 
 /**

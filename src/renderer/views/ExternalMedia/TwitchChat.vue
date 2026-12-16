@@ -1839,6 +1839,8 @@ async function sendComposerMessage(text) {
   if (sendingTranslation) return
 
   const language = outgoingLanguage.value
+  // What the user answers when sending, which can change while the translation loads
+  const reply = replyTarget.value
   let preview = outgoingPreview.value
   if (preview?.source !== typed || preview.language !== language) {
     sendingTranslation = true
@@ -1854,7 +1856,7 @@ async function sendComposerMessage(text) {
       outgoingLoading.value = false
     }
   }
-  if (preview.text !== '') sendMessage(preview.text, false, replyTarget.value, typed)
+  if (preview.text !== '') sendMessage(preview.text, false, reply, typed)
 }
 const caret = ref(0)
 const composerFocused = ref(false)

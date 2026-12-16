@@ -37,6 +37,11 @@ test('picks the newest complete release of each direction for the engine\'s mode
     ...files({ version: '4.0' }),
     ...files({ version: '3.5' }, ['model', 'lex']),
     ...files({ sourceLanguage: 'en', targetLanguage: 'ja', version: '3.0' }, ['model', 'lex', 'srcvocab', 'trgvocab']),
+    // A record that names another host is not downloaded
+    ...files({ sourceLanguage: 'en', targetLanguage: 'ko', version: '3.0' }).map(record => ({
+      ...record,
+      attachment: { ...record.attachment, location: 'https://downloads.example/model.zst' }
+    })),
   ], DESKTOP)
 
   assert.deepEqual([...models.keys()].sort(), ['de-en', 'en-ja'])

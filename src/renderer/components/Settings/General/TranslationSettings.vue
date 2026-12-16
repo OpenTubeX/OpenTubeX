@@ -155,7 +155,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onMounted, reactive, shallowRef, watch } from 'vue'
+import { computed, reactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
@@ -170,6 +170,7 @@ import {
 import { useSetting } from '../../../composables/useSetting'
 import { formatBytes } from '../../../helpers/fileSize'
 import { DOWNLOAD_HOST } from '../../../helpers/translation/catalog'
+import { deleteTranslationModel, getStoredTranslationFiles, storedModelsVersion } from '../../../helpers/translation/deviceTranslation'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 
@@ -273,18 +274,9 @@ const storedModels = shallowRef([])
 const storedSize = shallowRef(0)
 const deletingModels = reactive(new Set())
 let storedModelsRequest = 0
-let deviceTranslation = null
-
-// Loaded on demand, like the translations themselves.
-async function loadDeviceTranslation() {
-  deviceTranslation ??= await import('../../../helpers/translation/deviceTranslation')
-  return deviceTranslation
-}
-
 async function loadStoredModels() {
   const request = ++storedModelsRequest
   try {
-    const { getStoredTranslationFiles } = await loadDeviceTranslation()
     const { models, engineSize } = await getStoredTranslationFiles()
     if (request !== storedModelsRequest) return
     storedModels.value = models.sort((a, b) => languageCollator.value.compare(
@@ -297,16 +289,13 @@ async function loadStoredModels() {
   }
 }
 
-onMounted(async () => {
-  const { storedModelsVersion } = await loadDeviceTranslation()
-  watch(storedModelsVersion, loadStoredModels, { immediate: true })
-})
+// Downloads and deletions elsewhere, such as a first translation, update the list.
+watch(storedModelsVersion, loadStoredModels, { immediate: true })
 
 /** @param {string} key */
 async function deleteModel(key) {
   deletingModels.add(key)
   try {
-    const { deleteTranslationModel } = await loadDeviceTranslation()
     await deleteTranslationModel(key)
   } catch (error) {
     console.error('Could not delete the language model', error)
