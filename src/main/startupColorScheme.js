@@ -5,7 +5,12 @@ import dbus from 'dbus-native'
 const NAMESPACE = 'org.freedesktop.appearance'
 const KEY = 'color-scheme'
 // Window creation waits at most this long for a portal that is slow to answer.
-const READ_TIMEOUT = 1000
+const WAIT_TIMEOUT = 1000
+// The synchronous startup work after the read starts can block the main thread
+// for longer than the wait, with the portal's answer already waiting on the
+// socket. Timers run before Node reads it, so only a portal that does not
+// answer at all may time out the calls themselves.
+const CALL_TIMEOUT = 10_000
 
 /** @type {Promise<boolean | null> | null} */
 let portalPrefersDark = null
@@ -26,14 +31,12 @@ export function readStartupColorScheme() {
     let bus = null
     /** @param {boolean | null} dark */
     const finish = (dark) => {
-      clearTimeout(timer)
       bus?.connection.end()
       resolve(dark)
     }
-    const timer = setTimeout(() => finish(null), READ_TIMEOUT)
     try {
       // Throws synchronously without a session bus address
-      bus = dbus.sessionBus({ timeout: READ_TIMEOUT })
+      bus = dbus.sessionBus({ timeout: CALL_TIMEOUT })
       bus.connection.on('error', () => finish(null))
       bus.getService('org.freedesktop.portal.Desktop')
         .getInterface('/org/freedesktop/portal/desktop', 'org.freedesktop.portal.Settings')
@@ -54,7 +57,15 @@ export function readStartupColorScheme() {
  */
 export async function systemPrefersDark() {
   if (portalPrefersDark && !nativeThemeUpdated && nativeTheme.themeSource === 'system') {
-    const dark = await portalPrefersDark
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let timer
+    // The wait starts here rather than with the read, so a busy startup
+    // cannot use it up before the answer has been read.
+    const dark = await Promise.race([
+      portalPrefersDark,
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), WAIT_TIMEOUT) })
+    ])
+    clearTimeout(timer)
     if (dark !== null && !nativeThemeUpdated) return dark
   }
   return nativeTheme.shouldUseDarkColors
