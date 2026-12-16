@@ -99,17 +99,25 @@ export async function addLinkedVideosToPlaylist(videoIds) {
  * @param {string[]} videoIds
  */
 export async function openLinkedVideosInTabs(videoIds) {
+  // Links pasted in an incognito tab open incognito, also when another tab is
+  // presented by the time the details have loaded.
+  const incognito = store.getters.getTabIncognito(store.getters.getPresentedTabId)
   // Tabs opened without a title would each look it up at once. Those whose
   // title failed to load still do, and their page reports why once selected.
-  const titles = new Map((await loadLinkedVideos(videoIds))?.videos.map(video => [video.videoId, video.title]))
-  // One at a time, so the tabs keep the order of the links.
-  for (const videoId of videoIds) {
+  const loaded = await loadLinkedVideos(videoIds)
+  if (!loaded) return
+  const titles = new Map(loaded.videos.map(video => [video.videoId, video.title]))
+  // One at a time, so the tabs keep the order of the links. Each tab opened
+  // right after the current one goes before those opened earlier.
+  const ordered = store.getters.getNewTabPosition === 'afterCurrent' ? videoIds.toReversed() : videoIds
+  for (const videoId of ordered) {
     await openInternalPath({
       path: `/watch/${videoId}`,
       title: titles.get(videoId),
       doCreateNewTab: true,
       makeActive: false,
-      lazyLoad: true
+      lazyLoad: true,
+      incognito
     })
   }
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
