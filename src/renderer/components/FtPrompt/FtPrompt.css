@@ -253,9 +253,19 @@
     inline-size: 100%;
     max-inline-size: 100%;
     max-block-size: 100%;
-    margin: 0;
+    margin-block: 0;
+
+    /* Centers cards that keep a narrower cap, such as option prompts in
+       landscape. */
+    margin-inline: auto;
     padding-block: 12px;
     padding-inline: var(--prompt-padding-inline);
+  }
+
+  /* Option prompts fill phones in portrait but keep their readable width in
+     wide windows, such as phones turned sideways. */
+  .promptCard.autosize.optionPrompt {
+    max-inline-size: min(100%, 40em);
   }
 
   .promptContentScroller {
