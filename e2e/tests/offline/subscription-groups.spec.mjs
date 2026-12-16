@@ -573,7 +573,8 @@ test.describe('subscription groups in the tabbed New feed', () => {
   })
 
   test('share the row of the New feed tabs while they fit beside them @scale', async ({ app, page, attachScreenshot }) => {
-    await setWindowSize(app, page, { width: 1700, height: 820 })
+    // Room for All, Music and Ungrouped beside the centered tabs, also at 125% UI Scale
+    await setWindowSize(app, page, { width: 1900, height: 820 })
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
     const header = page.locator('.subscriptionsHeader')
