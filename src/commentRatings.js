@@ -47,7 +47,8 @@ export function isCommentRating(rating) {
     (rating.rating === 'LIKE' || rating.rating === 'DISLIKE') &&
     (rating.count === null || (typeof rating.count === 'number' && Number.isFinite(rating.count) && rating.count >= 0)) &&
     typeof rating.includesOwn === 'boolean' &&
-    typeof rating.ratedAt === 'number' && Number.isFinite(rating.ratedAt)
+    // Not later than now, so that the oldest ratings go first.
+    Number.isSafeInteger(rating.ratedAt) && rating.ratedAt >= 0 && rating.ratedAt <= Date.now()
 }
 
 /**
@@ -55,5 +56,7 @@ export function isCommentRating(rating) {
  * @returns {ids is string[]}
  */
 export function isCommentRatingIdList(ids) {
-  return Array.isArray(ids) && ids.every(id => typeof id === 'string')
+  // No more than the datastore keeps, of IDs no longer than its own.
+  return Array.isArray(ids) && ids.length <= MAX_COMMENT_RATINGS &&
+    ids.every(id => typeof id === 'string' && id.length <= 3 * 256 + 2)
 }

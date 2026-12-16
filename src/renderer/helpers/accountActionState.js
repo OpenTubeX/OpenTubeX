@@ -29,11 +29,22 @@ export function createAccountActionState(getKnown = () => null) {
      */
     confirmed: key => queues.has(key) ? queues.get(key).confirmed : get(key),
     /**
+     * Whether a change of the key is still going out.
+     * @param {string} key
+     */
+    isPending: key => queues.has(key),
+    /**
      * Shows the known value again, unless a change is still going out.
      * @param {string} key
      */
     forget(key) {
       if (!queues.has(key)) values.delete(key)
+    },
+    /** Shows the known values again, except for changes still going out. */
+    forgetAll() {
+      for (const key of values.keys()) {
+        if (!queues.has(key)) values.delete(key)
+      }
     },
     /**
      * @param {string} key
@@ -62,8 +73,10 @@ export function createAccountActionState(getKnown = () => null) {
         } finally {
           // Once every change went out, show the value YouTube has.
           if (--queue.pending === 0) {
-            values.set(key, queue.confirmed)
             queues.delete(key)
+            // A value known anyway needs no entry, so they don't pile up.
+            if (queue.confirmed === getKnown(key)) values.delete(key)
+            else values.set(key, queue.confirmed)
           }
         }
       })

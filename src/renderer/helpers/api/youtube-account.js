@@ -247,7 +247,7 @@ async function refreshCredentials(credentials) {
   if (data.error === 'invalid_grant' || response.status === 401) {
     if (getAccount()?.credentials.refresh_token === credentials.refresh_token) {
       await store.dispatch('updateYouTubeAccount', null)
-      deleteCommentRatings()
+      await deleteCommentRatings()
       const message = i18n.global.t('Settings.YouTube Account Settings.Signed out by YouTube')
       showToast({ message, icon: ERROR_TOAST_ICON })
       recordNotification({
@@ -532,9 +532,17 @@ async function revokeSignIn(refreshToken) {
   }
 }
 
-/** The comment ratings belong to the sign-in, see src/commentRatings.js. */
-function deleteCommentRatings() {
-  DBCommentRatingHandlers.deleteAll().catch(error => console.error('Could not delete the comment ratings', error))
+/**
+ * The comment ratings belong to the sign-in, see src/commentRatings.js. A
+ * failed deletion does not stop the sign-out, and the next sign-in's first
+ * read deletes them.
+ */
+async function deleteCommentRatings() {
+  try {
+    await DBCommentRatingHandlers.deleteAll()
+  } catch (error) {
+    console.error('Could not delete the comment ratings', error)
+  }
 }
 
 /**
@@ -547,7 +555,7 @@ export async function signOutOfYouTubeAccount() {
   const refreshToken = store.getters.getYouTubeAccount.credentials.refresh_token
   signedOutRefreshTokens.add(refreshToken)
   const removed = await store.dispatch('updateYouTubeAccount', null)
-  deleteCommentRatings()
+  await deleteCommentRatings()
   const revoked = await revokeSignIn(refreshToken)
   if (!removed) throw new Error('Could not remove the YouTube account from this device')
   return revoked

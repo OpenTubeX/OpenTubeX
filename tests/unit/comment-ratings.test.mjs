@@ -64,6 +64,8 @@ test('accepts only well-formed comment ratings from windows', () => {
     { ...rating('a', 1), _id: commentRatingId('sign-in', '', 'b') },
     { ...rating('a', 1), rating: 'INDIFFERENT' },
     { ...rating('a', 1), count: -1 },
+    // A time to come, which the limit would never drop
+    { ...rating('a', 1), ratedAt: Date.now() + 86_400_000 },
     { ...rating('a\nb', 1) },
     { ...rating('a', 1), signInId: '' },
     null,

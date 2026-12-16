@@ -65,6 +65,10 @@ function applyChange(event, data) {
       break
     case SyncEvents.GENERAL.DELETE_ALL:
       stored.clear()
+      ratings.forgetAll()
+      for (const id of [...shownCounts.keys()]) {
+        if (!ratings.isPending(id)) shownCounts.delete(id)
+      }
       break
   }
 }
@@ -75,6 +79,7 @@ function applyChange(event, data) {
  */
 function forget(id) {
   stored.delete(id)
+  if (ratings.isPending(id)) return
   ratings.forget(id)
   shownCounts.delete(id)
 }
