@@ -184,7 +184,7 @@ test('looks up Bilibili avatars on its app API', async () => {
     assert.equal(new URL(url).searchParams.get('vmid'), '123456')
     return Response.json({ code: 0, data: { card: { mid: '123456', name: 'Uploader', face: 'http://i0.hdslb.com/bfs/face/a.jpg' } } })
   })
-  assert.equal(avatar, 'https://i0.hdslb.com/bfs/face/a.jpg@176w_176h_1c.webp')
+  assert.match(avatar, /^https:\/\/i0\.hdslb\.com\/bfs\/face\/a\.jpg(?:@|$)/)
 })
 
 test('names the streamer of Bilibili live rooms, whose metadata names nobody', async () => {

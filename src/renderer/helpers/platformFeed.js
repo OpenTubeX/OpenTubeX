@@ -610,6 +610,7 @@ export async function refreshPlatformFeed() {
     if (signal.aborted) return
     const followed = getFollowedChannels()
     refresh.attempt(followed.map(getPlatformChannelKey))
+    const forgottenBefore = new Map(followed.map(channel => [getPlatformChannelKey(channel), timesForgotten.get(getPlatformChannelKey(channel))]))
     const { getPlatform } = await import('../../platforms/index')
     if (signal.aborted) return
     /** @type {Map<string, FollowedChannel[]>} */
@@ -658,8 +659,10 @@ export async function refreshPlatformFeed() {
     if (signal.aborted) return
 
     refreshedHere = true
-    // Channels unfollowed during the refresh stay removed, with their items and history
-    const stillFollowed = new Set(getFollowedChannels().map(getPlatformChannelKey))
+    // Channels unfollowed during the refresh stay removed, with their items and history,
+    // and the ones followed again meanwhile keep the items loaded for that follow
+    const stillFollowed = new Set(getFollowedChannels().map(getPlatformChannelKey)
+      .filter(key => timesForgotten.get(key) === forgottenBefore.get(key)))
     const loadedKeys = followed.map(getPlatformChannelKey).filter(key => !failed.has(key) && stillFollowed.has(key))
     const loaded = new Set(loadedKeys)
     // The feed shows the avatars of the followed channels, so the cache doesn't keep them for each item
@@ -765,12 +768,16 @@ export async function unfollowPlatformChannel(channel) {
   hooks.onUnfollow?.(followedChannel)
 }
 
+/** How often the cached items of each channel were removed, so that refreshes don't bring back older ones */
+const timesForgotten = new Map()
+
 /**
  * Removes the cached items of a channel and their history, so that following
  * it again starts over.
  * @param {string} key
  */
 async function forgetChannel(key) {
+  timesForgotten.set(key, (timesForgotten.get(key) ?? 0) + 1)
   await platformFeedCacheLoaded
   const { [key]: _, ...history } = channelHistory
   channelHistory = history

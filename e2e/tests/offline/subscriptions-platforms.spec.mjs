@@ -419,6 +419,40 @@ test.describe('Channels on other platforms', () => {
       expect(loadsOfOther).toHaveLength(1)
     })
 
+    test('keeps the items of a channel followed again during a refresh that loaded it before', async ({ page }) => {
+      const users = { [CHANNEL.id]: twitchUser(CHANNEL) }
+      await mockTwitch(page, users)
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      // The refresh gets its answer only after the channel is followed again
+      let refreshRoute
+      let refreshAnswer
+      await page.route('https://gql.twitch.tv/gql', route => {
+        const { variables } = route.request().postDataJSON()
+        if (refreshRoute || !variables.ids) return route.fallback()
+        refreshRoute = route
+        refreshAnswer = structuredClone({ data: { users: variables.ids.map(id => users[id] ?? null) } })
+      })
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ }).click()
+      await expect.poll(() => refreshRoute).toBeTruthy()
+      await page.evaluate(() => window.$store.dispatch('updateFollowedChannels', () => []))
+      users[CHANNEL.id].videos.edges.unshift({ node: { id: '10013', title: 'Streamer brand new VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      await goTo(page, 'subscribedchannels')
+      const input = page.getByRole('searchbox', { name: 'Search Channels' })
+      await input.fill('https://www.twitch.tv/Streamer')
+      await input.press('Enter')
+      await expect(input).toHaveValue('')
+      await refreshRoute.fulfill({ json: refreshAnswer })
+
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
+      await expect(titles).toHaveText(['Streamer brand new VOD', 'Streamer newest VOD', 'Streamer older VOD'])
+    })
+
     test('takes over the items and history that earlier versions cached', async ({ page }) => {
       const requests = await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
       const key = `twitch:${CHANNEL.id}`
