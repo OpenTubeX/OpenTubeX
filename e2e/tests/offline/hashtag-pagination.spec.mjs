@@ -95,7 +95,7 @@ test('ignores hashtag responses that arrive after another hashtag was opened', a
 
   await openHashtag(page, 'first')
   await firstRequested
-  const searchBox = page.getByRole('combobox', { name: 'Search / Go to URL' })
+  const searchBox = page.getByRole('searchbox', { name: 'Search / Go to URL' })
   await searchBox.fill('https://www.youtube.com/hashtag/second')
   await searchBox.press('Enter')
   await expect(page).toHaveURL(/#\/hashtag\/second/)

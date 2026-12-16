@@ -226,8 +226,7 @@
           v-else-if="$slots.preview"
           class="previewOption"
           :tabindex="television ? 0 : undefined"
-          :role="television ? 'button' : 'option'"
-          :aria-selected="television ? undefined : false"
+          :role="television ? 'button' : undefined"
           @keydown.enter.prevent="handlePreviewClick"
           @keydown.space.prevent="handlePreviewClick"
           @pointerdown.prevent
@@ -244,6 +243,8 @@
           :class="{ hover: searchState.selectedOption === index }"
           :role="hasComboboxSemantics() ? 'option' : undefined"
           :aria-selected="hasComboboxSemantics() ? searchState.selectedOption === index : undefined"
+          :aria-setsize="hasComboboxSemantics() ? visibleDataList.length : undefined"
+          :aria-posinset="hasComboboxSemantics() ? index + 1 : undefined"
           @mouseenter="searchState.selectedOption = index"
           @mouseleave="resetSelectedOption"
         >
@@ -621,10 +622,12 @@ const optionsListId = `${id}-options`
 const offersSuggestions = Object.keys(getCurrentInstance()?.vnode.props ?? {}).some(name => name === 'dataList' || name === 'data-list')
 // The field keeps the focus and the arrow keys pick an option, so assistive
 // technology reads the list as the field's suggestions. A TV remote moves the
-// focus into the list instead, see handleKeyDown(). A preview with actions of
-// its own holds buttons, which a listbox cannot.
+// focus into the list instead, see handleKeyDown(). Options cannot hold
+// controls, so rows with links, fill or remove buttons, and previews, keep
+// their own semantics instead.
 const hasComboboxSemantics = () => !props.multiline && !television.value && offersSuggestions &&
-  !(props.previewHasActions && slots.preview)
+  !props.showSuggestionFillButton && slots.preview === undefined &&
+  !props.dataListProperties.some(entry => entry?.isLink || entry?.isRemoveable)
 const comboboxAttributes = () => {
   if (!hasComboboxSemantics()) return null
   const shown = optionsListShown()
