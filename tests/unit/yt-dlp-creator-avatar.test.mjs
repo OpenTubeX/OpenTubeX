@@ -200,6 +200,11 @@ test('names the streamer of Bilibili live rooms, whose metadata names nobody', a
   assert.equal((await completeYtDlpCreator(blanc, async () => Response.json({ code: 0, data: { info: { uid: 123456 } } }))).uploader_id, '123456')
   // Unknown rooms and other pages stay as they are, without a request for the other pages
   assert.equal(await completeYtDlpCreator(info, async () => Response.json({ code: 0, data: { san: '12' } })), info)
-  const video = { webpage_url: 'https://www.bilibili.com/video/BV1xx411c7mD', uploader_id: '1' }
-  assert.equal(await completeYtDlpCreator(video, () => { throw new Error('unexpected request') }), video)
+  const video = { webpage_url: 'https://www.bilibili.com/video/BV1xx411c7mD' }
+  let requests = 0
+  assert.equal(await completeYtDlpCreator(video, async () => {
+    requests++
+    return Response.json({ code: 0, data: { info: { uid: 1 } } })
+  }), video)
+  assert.equal(requests, 0)
 })
