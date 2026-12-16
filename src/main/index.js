@@ -863,9 +863,10 @@ function runApp() {
         const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
         // Launching the app again without a URL is not a deep link
         if (!openDeepLinksInNewWindow || !newStartupUrl) {
-          // Launching the app while every window is hidden to the tray brings
-          // them all back, like the Dock does, so none of them looks lost.
-          if (!newStartupUrl && !TabManager.getWindows().some(window => window.isVisible())) {
+          // Launching the app while no window is on screen brings back the ones
+          // hidden to the tray, like the Dock does, so none of them looks lost.
+          // Minimized windows count as visible, so they're excluded here.
+          if (!newStartupUrl && !TabManager.getWindows().some(window => window.isVisible() && !window.isMinimized())) {
             tray.showHiddenWindows()
           }
           // Just focus the main window (instead of starting a new instance)
