@@ -70,6 +70,22 @@ test('a request with a fallback fails at once when only its server is unreachabl
   assert.deepEqual(await Promise.all([duringOutage, other]), ['ok', 'ok'])
 })
 
+test('a request with a fallback that waited out an outage fails once the internet is back but its server is not', async t => {
+  const { recovery, connect } = setup(t, false)
+  let fail = true
+  const task = async () => { if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  const withoutFallback = recovery.run('https://invidious.example', task)
+  await flush()
+  const withFallback = recovery.run('https://invidious.example', task, { failOver: true })
+  const rejected = assert.rejects(withFallback, { name: 'TypeError' })
+  await flush()
+  connect(true)
+  await rejected
+  fail = false
+  t.mock.timers.tick(60000)
+  assert.equal(await withoutFallback, 'ok')
+})
+
 test('an unavailable optional host does not block other services or mistake their responses for its recovery', async t => {
   const { recovery, states } = setup(t)
   const controller = new AbortController()

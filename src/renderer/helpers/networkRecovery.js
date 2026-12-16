@@ -105,6 +105,20 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     })
   }
 
+  /** Resolves once the internet is reachable, at once if it already is */
+  function untilOnline(signal) {
+    return new Promise(resolve => {
+      const done = () => {
+        eventTarget.removeEventListener('online', done)
+        signal.removeEventListener('abort', done)
+        resolve()
+      }
+      eventTarget.addEventListener('online', done)
+      signal.addEventListener('abort', done, { once: true })
+      if (isOnline() || signal.aborted) done()
+    })
+  }
+
   function waitForPromise(promise, signal) {
     return new Promise((resolve, reject) => {
       const aborted = () => reject(createAbortError())
@@ -140,8 +154,15 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
         // A caller with another backend doesn't wait behind other requests' retries
         if (origin.probe && !failsOver()) {
           onWait()
-          // A cancelled probe must release its followers, not cancel them.
-          await waitForPromise(origin.probe, signal)
+          // A cancelled probe must release its followers, not cancel them. Followers
+          // with another backend stop following once the internet is reachable again.
+          if (failOver) {
+            const stopWaiting = new AbortController()
+            await waitForPromise(Promise.race([origin.probe, untilOnline(AbortSignal.any([signal, stopWaiting.signal]))]), signal)
+              .finally(() => stopWaiting.abort())
+          } else {
+            await waitForPromise(origin.probe, signal)
+          }
           continue
         }
         if (!canAttempt() || (origin.failed && !failsOver())) {

@@ -80,9 +80,10 @@ test('warns once per direct fallback and respects disabled fallback @scale', asy
 })
 
 test('falls back at once when the Invidious instance refuses connections', async ({ app, page }) => {
-  // Without a fallback, the network recovery would keep retrying the instance.
-  await page.route('https://invidious.test/**', route => route.abort('connectionrefused'))
   await mockUnplayableWatchPage(app, page)
+  // Without a fallback, the network recovery would keep retrying the instance. Registered
+  // after the watch page mocks, whose catch-all route would otherwise answer first.
+  await page.route('https://invidious.test/**', route => route.abort('connectionrefused'))
   const channelPage = gunzipSync(await readFile(new URL('../../fixtures/innertube/channel/loads-the-glitch-channel-home-and-playlists-tabs/browse-4f0ffb6cfdfa.0.json.gz', import.meta.url)))
   await page.route('**/youtubei/v1/browse*', route => route.fulfill({ contentType: 'application/json', body: channelPage }))
   await goTo(page, 'subscribedchannels')

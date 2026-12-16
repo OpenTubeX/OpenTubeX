@@ -8,7 +8,7 @@ export async function getPlaylistSnapshot(id, { backend, fallback, signal, onPro
   // A fallback restarts from page one on the other API, without mixing snapshots.
   const { result } = await requestWithFallback({
     local: attempt => loadLocalPlaylistSnapshot(id, {
-      getPlaylist: getLocalPlaylist,
+      getPlaylist: playlistId => getLocalPlaylist(playlistId, attempt),
       // A snapshot must fail on an empty/invalid continuation instead of silently
       // accepting the partial result used by the browsing view.
       getContinuation: playlist => playlist.getContinuation(),
@@ -18,7 +18,7 @@ export async function getPlaylistSnapshot(id, { backend, fallback, signal, onPro
       onProgress,
     }),
     invidious: attempt => loadInvidiousPlaylistSnapshot(id, {
-      getPlaylist: invidiousGetPlaylistInfo,
+      getPlaylist: (playlistId, page) => invidiousGetPlaylistInfo(playlistId, page, attempt),
       signal: attempt,
       onProgress,
     }),
