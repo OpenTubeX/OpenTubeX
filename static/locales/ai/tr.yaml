@@ -1719,6 +1719,7 @@ Settings:
     Select Takeout data: "İçe aktarılacak verileri seçin"
     Import selected data: "Seçilen verileri içe aktar"
     No supported Takeout data: "Bu ZIP dosyasında desteklenen YouTube verisi bulunamadı."
+    Unsupported ZIP compression: "Bu ZIP dosyası, OpenTubeX'in okuyamadığı bir sıkıştırma yöntemi kullanıyor. Özgün dosyayı içe aktarın veya standart ZIP sıkıştırmasıyla yeniden paketleyin."
     Data And Storage: Veri ve Depolama
     Profile Directory: Profil dizini
     Open Profile Directory: Profil dizinini aç

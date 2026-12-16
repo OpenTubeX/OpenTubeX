@@ -1802,6 +1802,7 @@ Settings:
     Select Takeout data: امپورٹ کرنے کے لیے ڈیٹا منتخب کریں
     Import selected data: منتخب ڈیٹا امپورٹ کریں
     No supported Takeout data: اس ZIP میں کوئی معاون YouTube ڈیٹا نہیں ملا۔
+    Unsupported ZIP compression: "یہ ZIP فائل ایسا کمپریشن طریقہ استعمال کرتی ہے جسے OpenTubeX نہیں پڑھ سکتا۔ اصل فائل درآمد کریں، یا اسے معیاری ZIP کمپریشن کے ساتھ دوبارہ پیک کریں۔"
     Data And Storage: ڈیٹا اور اسٹوریج
     Profile Directory: پروفائل ڈائریکٹری
     Open Profile Directory: پروفائل ڈائریکٹری کھولیں

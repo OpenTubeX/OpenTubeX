@@ -12,6 +12,13 @@ import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { forEachTakeoutImportEntry, listYouTubeTakeoutZipEntries } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 
+/** Set the uncompressed size that the central directory records for the archive's first entry. */
+function setFirstEntrySize(archive, size) {
+  const view = new DataView(archive.buffer)
+  // The directory offset sits 6 bytes before the end of a comment-free archive.
+  view.setUint32(view.getUint32(archive.length - 6, true) + 24, size, true)
+}
+
 const counts = row => [row.added, row.existing, row.skipped]
 
 test('backup preview counts distinct identities and subscription memberships without changing data', () => {
@@ -392,7 +399,7 @@ test('oversized history is reported without preventing smaller subscription prev
     'Takeout/YouTube/history/watch-history.json': strToU8('[{"titleUrl": "https://www.youtube.com/watch?v=abcdefghijk"}]'),
     'Takeout/YouTube/subscriptions/subscriptions.csv': strToU8(`Channel Id,Channel Url,Channel Title\nUC${'s'.repeat(22)},http://www.youtube.com/channel/UC${'s'.repeat(22)},Small channel\n`),
   })
-  new DataView(archive.buffer).setUint32(22, 256 * 1024 * 1024 + 1, true)
+  setFirstEntrySize(archive, 256 * 1024 * 1024 + 1)
   const file = new Blob([archive])
   const paths = await listYouTubeTakeoutZipEntries(file)
   const rows = await previewTakeoutImport(file, paths, { history: [], subscriptions: [] })
@@ -410,7 +417,7 @@ test('unreadable playlist video files are not restored as empty metadata-only pl
     'Takeout/YouTube/playlists/List-videos.csv': strToU8('Video ID,Playlist video creation timestamp\nabcdefghijk,2025-01-01T00:00:00Z\n'),
     'Takeout/YouTube/playlists/playlists.csv': strToU8('Playlist ID,Playlist Title (Original)\nPLlist,List\nPLempty,Empty\n'),
   })
-  new DataView(archive.buffer).setUint32(22, 256 * 1024 * 1024 + 1, true)
+  setFirstEntrySize(archive, 256 * 1024 * 1024 + 1)
   const file = new Blob([archive])
   const paths = await listYouTubeTakeoutZipEntries(file)
   const rows = await previewTakeoutImport(file, paths, { playlists: [] })

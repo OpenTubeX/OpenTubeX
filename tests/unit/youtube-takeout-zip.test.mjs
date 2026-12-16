@@ -2,9 +2,17 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import { strToU8, Unzip, UnzipInflate, Zip, ZipDeflate, zipSync } from 'fflate'
+import { strToU8, Zip, ZipDeflate, ZipPassThrough, zipSync } from 'fflate'
 
 import { forEachSelectedTakeoutZipEntry, forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, isSupportedTakeoutEntry, listYouTubeTakeoutZipEntries, parseTakeoutPlaylistCsv, parseTakeoutPlaylistMetadataCsv, readTakeoutPlaylistMetadata, sniffTakeoutEntry } from '../../src/renderer/helpers/youtube-takeout-zip.js'
+import { readZipDirectory, readZipEntry, UnsupportedZipEntryError } from '../../src/renderer/helpers/zip-reader.js'
+
+/** Set the uncompressed size that the central directory records for the archive's first entry. */
+function setFirstEntrySize(archive, size) {
+  const view = new DataView(archive.buffer)
+  // The directory offset sits 6 bytes before the end of a comment-free archive.
+  view.setUint32(view.getUint32(archive.length - 6, true) + 24, size, true)
+}
 
 test('does not announce complete success after an empty playlist fails and a later playlist succeeds', async () => {
   const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
@@ -392,9 +400,52 @@ test('lists supported entries and reads only selected archive content', async ()
   assert.equal(isSupportedTakeoutEntry({ type: 'history', path: 'history/watch-history.json', content: '<html />' }), false)
 })
 
+test('reads Takeout data past videos with unsupported compression or ZIP signatures in their data', async () => {
+  const chunks = []
+  const zip = new Zip((error, chunk) => {
+    if (error) throw error
+    chunks.push(chunk)
+  })
+  // Streamed entries defer their sizes to data descriptors, like this video
+  // whose data happens to contain a local file header signature.
+  const video = new ZipPassThrough('Takeout/YouTube/videos/first.mp4')
+  zip.add(video)
+  const videoData = new Uint8Array(1000)
+  videoData.set([0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x0C, 0x00], 500)
+  video.push(videoData, true)
+  // Windows and 7-Zip can repack large files with Deflate64, BZip2 or LZMA.
+  const repacked = new ZipPassThrough('Takeout/YouTube/videos/second.mp4')
+  repacked.compression = 9
+  zip.add(repacked)
+  repacked.push(new Uint8Array(1000), true)
+  const history = new ZipDeflate('Takeout/YouTube/history/watch-history.json')
+  zip.add(history)
+  history.push(strToU8(watchHistory), true)
+  zip.end()
+  const file = new Blob(chunks)
+  assert.deepEqual(await listYouTubeTakeoutZipEntries(file), [{ type: 'history', path: 'Takeout/YouTube/history/watch-history.json' }])
+  const entries = []
+  await forEachSelectedTakeoutZipEntry(file, new Set(['history']), entry => entries.push(entry.content), error => { throw error })
+  assert.deepEqual(entries, [watchHistory])
+})
+
+test('explains unsupported compression when no Takeout data can be read', async () => {
+  const chunks = []
+  const zip = new Zip((error, chunk) => {
+    if (error) throw error
+    chunks.push(chunk)
+  })
+  const history = new ZipPassThrough('Takeout/YouTube/history/watch-history.json')
+  history.compression = 12
+  zip.add(history)
+  history.push(strToU8(watchHistory), true)
+  zip.end()
+  await assert.rejects(listYouTubeTakeoutZipEntries(new Blob(chunks)), { name: 'UnsupportedZipEntryError' })
+})
+
 test('rejects oversized selected entries before inflation', async () => {
   const archive = zipSync({ 'Takeout/YouTube/history/watch-history.json': strToU8(watchHistory) })
-  new DataView(archive.buffer).setUint32(22, 256 * 1024 * 1024 + 1, true)
+  setFirstEntrySize(archive, 256 * 1024 * 1024 + 1)
   const file = new Blob([archive])
   assert.equal((await listYouTubeTakeoutZipEntries(file)).length, 1)
   await assert.rejects(
@@ -405,47 +456,32 @@ test('rejects oversized selected entries before inflation', async () => {
 
 test('stops inflating an understated entry after the output limit while retaining later files', async () => {
   const source = await readFile(new URL('../../src/renderer/helpers/youtube-takeout-zip.js', import.meta.url), 'utf8')
-  let historyPushes = 0
-  class OversizedInflate extends UnzipInflate {
-    constructor(name) {
-      super()
-      this.history = name.endsWith('watch-history.json')
-    }
-
-    push(chunk, final) {
-      if (this.history) {
-        historyPushes++
-        // Classify the entry from a real head, then exercise the real limit
-        // without allocating a 256 MiB test fixture.
-        this.ondata(null, strToU8(watchHistory.padEnd(64 * 1024)), false)
-        this.ondata(null, { length: 256 * 1024 * 1024 + 1 }, final)
-      } else {
-        super.push(chunk, final)
+  let historyChunks = 0
+  const context = vm.createContext({
+    readZipDirectory,
+    UnsupportedZipEntryError,
+    TextDecoder,
+    Uint8Array,
+    async readZipEntry(blob, entry, onData) {
+      if (!entry.name.endsWith('watch-history.json')) { return readZipEntry(blob, entry, onData) }
+      // Classify the entry from a real head, then exercise the real limit
+      // without allocating a 256 MiB test fixture.
+      for (const chunk of [strToU8(watchHistory.padEnd(64 * 1024)), { length: 256 * 1024 * 1024 + 1 }, strToU8('ignored')]) {
+        historyChunks++
+        if (onData(chunk, false) === false) { return }
       }
-    }
-  }
-  const context = vm.createContext({ Unzip, UnzipInflate: OversizedInflate, TextDecoder, Uint8Array })
+    },
+  })
   vm.runInContext(source.replace(/^import .*\n/m, '').replaceAll('export ', ''), context)
   const archive = zipSync({
     'Account/history/watch-history.json': strToU8('[123456789]'),
     'Account/subscriptions/subscriptions.csv': strToU8(`Channel Id,Channel Url,Channel Title\n${channelId},http://www.youtube.com/channel/${channelId},New`),
   })
-  const header = new DataView(archive.buffer)
-  header.setUint32(22, 1, true)
-  const firstChunkEnd = 30 + header.getUint16(26, true) + header.getUint16(28, true) + 1
-  const file = {
-    stream: () => new ReadableStream({
-      start(controller) {
-        controller.enqueue(archive.subarray(0, firstChunkEnd))
-        controller.enqueue(archive.subarray(firstChunkEnd))
-        controller.close()
-      },
-    }),
-  }
+  setFirstEntrySize(archive, 1)
   const entries = []
   const errors = []
-  await context.forEachSelectedTakeoutZipEntry(file, new Set(['history', 'subscriptions']), entry => entries.push(entry), error => errors.push(error))
-  assert.equal(historyPushes, 1, 'No further compressed chunks should reach the failed inflater')
+  await context.forEachSelectedTakeoutZipEntry(new Blob([archive]), new Set(['history', 'subscriptions']), entry => entries.push(entry), error => errors.push(error))
+  assert.equal(historyChunks, 2, 'Reading should stop at the chunk that exceeds the limit')
   assert.equal(errors.length, 1)
   assert.match(errors[0].message, /Takeout entry is too large/)
   assert.deepEqual(entries.map(entry => entry.type), ['subscriptions'])

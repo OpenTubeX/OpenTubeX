@@ -1757,6 +1757,7 @@ Settings:
     Select Takeout data: "Выберыце даныя для імпарту"
     Import selected data: "Імпартаваць выбраныя даныя"
     No supported Takeout data: "У гэтым ZIP не знойдзены падтрымліваемыя даныя YouTube."
+    Unsupported ZIP compression: "Гэты ZIP-файл выкарыстоўвае метад сціскання, які OpenTubeX не можа прачытаць. Імпартуйце арыгінальны файл або перапакуйце яго са стандартным сцісканнем ZIP."
     Data And Storage: Даныя і сховішча
     Profile Directory: Папка профілю
     Open Profile Directory: Адкрыць папку профілю

@@ -2036,6 +2036,7 @@ Settings:
     Select Takeout data: "Selecciona les dades que vols importar"
     Import selected data: "Importa les dades seleccionades"
     No supported Takeout data: "No s’han trobat dades de YouTube compatibles en aquest ZIP."
+    Unsupported ZIP compression: "Aquest fitxer ZIP utilitza un mètode de compressió que OpenTubeX no pot llegir. Importeu el fitxer original o torneu a empaquetar-lo amb la compressió ZIP estàndard."
     Data And Storage: Dades i emmagatzematge
     Profile Directory: Directori del perfil
     Open Profile Directory: Obre el directori del perfil

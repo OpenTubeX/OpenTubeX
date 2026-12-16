@@ -1657,6 +1657,7 @@ Settings:
     Select Takeout data: "Select the data to import"
     Import selected data: "Import selected data"
     No supported Takeout data: "No supported YouTube data was found in this ZIP."
+    Unsupported ZIP compression: "This ZIP file uses a compression method that OpenTubeX cannot read. Import the original file, or repack it with standard ZIP compression."
     Data And Storage: "Data & storage"
     Profile Directory: Profile directory
     Open Profile Directory: Open profile directory

@@ -496,6 +496,13 @@ async function exportUnifiedBackup() {
   }
 }
 
+/** Explain archives that were repacked with compression the ZIP reader lacks. */
+function zipReadErrorMessage(error) {
+  return error?.name === 'UnsupportedZipEntryError'
+    ? t('Settings.Data Settings.Unsupported ZIP compression')
+    : `${t('Settings.Data Settings.Unable to read file')}: ${error}`
+}
+
 async function selectUnifiedBackup() {
   if (backupBusy.value) return
   backupBusy.value = true
@@ -523,7 +530,7 @@ async function selectUnifiedBackup() {
     selectedBackupSections.value = [...backupImportSections.value]
     showBackupImport.value = true
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     backupBusy.value = false
   }
@@ -684,7 +691,7 @@ async function selectTakeoutZip() {
     selectedTakeoutTypes.value = [...new Set(entries.map(entry => entry.type))]
     showTakeoutImport.value = true
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
   }
@@ -703,7 +710,7 @@ async function previewSelectedTakeoutData() {
     const preview = await previewTakeoutImport(file, entries, { ...current, subscriptions: primaryProfile.value.subscriptions })
     if (takeoutFile.value === file) takeoutPreview.value = preview
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
   }
@@ -746,7 +753,7 @@ async function importSelectedTakeoutData() {
     }
     closeTakeoutImport()
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
   }

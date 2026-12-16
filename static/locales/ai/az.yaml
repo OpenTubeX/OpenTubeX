@@ -1731,6 +1731,7 @@ Settings:
     Select Takeout data: "İdxal ediləcək məlumatları seçin"
     Import selected data: "Seçilmiş məlumatları idxal et"
     No supported Takeout data: "Bu ZIP faylında dəstəklənən YouTube məlumatı tapılmadı."
+    Unsupported ZIP compression: "Bu ZIP faylı OpenTubeX-in oxuya bilmədiyi sıxışdırma üsulundan istifadə edir. Orijinal faylı idxal edin və ya onu standart ZIP sıxışdırması ilə yenidən paketləyin."
     Data And Storage: Məlumat və yaddaş
     Profile Directory: Profil qovluğu
     Open Profile Directory: Profil qovluğunu aç

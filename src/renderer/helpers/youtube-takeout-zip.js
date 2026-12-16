@@ -1,4 +1,4 @@
-import { Unzip, UnzipInflate } from 'fflate'
+import { readZipDirectory, readZipEntry, UnsupportedZipEntryError } from './zip-reader.js'
 
 const MAX_ENTRY_SIZE = 256 * 1024 * 1024
 // Enough decoded text to classify an entry by its first records.
@@ -54,128 +54,67 @@ export function sniffTakeoutEntry(path, head, complete) {
   return null
 }
 
-/** Drop compressed bytes for entries that are not selected. */
-class SkipDeflate {
-  static compression = 8
-
-  push(_chunk, final) {
-    if (final) { this.ondata(null, new Uint8Array(0), true) }
-  }
-}
-
 /**
- * Stream candidate entries, classifying each from its first decoded bytes and
- * inflating the rest only when its type is selected.
+ * Read candidate entries, classifying each from its first decoded bytes and
+ * inflating the rest only when its type is selected. Other entries, such as
+ * videos, are never read.
  * `onFound` receives every candidate and its decoded start, with a null type
  * when it is unsupported.
  */
 async function streamTakeoutZip(file, selectedTypes, onFound, onContent, onEntryError) {
-  const pending = []
-  let failure
-
-  class SelectiveInflate {
-    static compression = 8
-
-    constructor(name, compressedSize, originalSize) {
-      this.decoder = CANDIDATE_PATTERN.test(name)
-        ? new UnzipInflate(name, compressedSize, originalSize)
-        : new SkipDeflate()
-      this.decoder.ondata = (error, data, final) => this.ondata(error, data, final)
-    }
-
-    push(chunk, final) {
-      this.decoder?.push(chunk, final)
-    }
-
-    terminate() {
-      this.decoder = null
-    }
-  }
-
-  const unzip = new Unzip(entry => {
-    if (!CANDIDATE_PATTERN.test(entry.name)) {
-      entry.ondata = () => {}
-      entry.start()
-      return
-    }
+  for (const entry of await readZipDirectory(file)) {
+    if (!CANDIDATE_PATTERN.test(entry.name)) { continue }
+    const path = entry.name
     let type
-    let done = false
-    const stop = () => {
-      done = true
-      entry.terminate()
-    }
-    const reportError = error => {
-      if (done) return
-      stop()
-      if (onEntryError) onEntryError(error, { type: type ?? null, path: entry.name })
-      else failure = error
-    }
+    let entryError
     const decoder = new TextDecoder()
     let content = ''
     let size = 0
-    entry.ondata = (error, chunk, final) => {
-      if (done) return
-      if (error) {
-        reportError(error)
-        return
-      }
-      size += chunk.length
-      if (size > MAX_ENTRY_SIZE) {
-        reportError(new Error(`Takeout entry is too large: ${entry.name}`))
-        return
-      }
-      content += decoder.decode(chunk, { stream: !final })
-      if (type === undefined && (content.length >= SNIFF_SIZE || final)) {
-        type = sniffTakeoutEntry(entry.name, content, final)
-        onFound({ type, path: entry.name, head: content })
-        if (type === null || !selectedTypes.has(type)) {
-          stop()
-          return
+    let complete = false
+    try {
+      await readZipEntry(file, entry, (chunk, final) => {
+        size += chunk.length
+        if (size > MAX_ENTRY_SIZE) {
+          entryError = new Error(`Takeout entry is too large: ${path}`)
+          return false
         }
-        if (entry.originalSize > MAX_ENTRY_SIZE) {
-          reportError(new Error(`Takeout entry is too large: ${entry.name}`))
-          return
+        content += decoder.decode(chunk, { stream: !final })
+        if (type === undefined && (content.length >= SNIFF_SIZE || final)) {
+          type = sniffTakeoutEntry(path, content, final)
+          onFound({ type, path, head: content })
+          if (type === null || !selectedTypes.has(type)) { return false }
+          if (entry.size > MAX_ENTRY_SIZE) {
+            entryError = new Error(`Takeout entry is too large: ${path}`)
+            return false
+          }
         }
-      }
-      if (final) {
-        done = true
-        pending.push({ type, path: entry.name, content })
-      }
+        complete = final
+      })
+    } catch (error) {
+      entryError = error
     }
-    entry.start()
-  })
-  unzip.register(SelectiveInflate)
-
-  const reader = file.stream().getReader()
-  try {
-    while (true) {
-      const { value, done } = await reader.read()
-      if (done) { break }
-      unzip.push(value)
-      if (failure) { throw failure }
-      for (const entry of pending.splice(0)) {
-        await onContent(entry)
-      }
+    if (entryError) {
+      if (!onEntryError) { throw entryError }
+      onEntryError(entryError, { type: type ?? null, path })
+    } else if (complete) {
+      await onContent({ type, path, content })
     }
-    unzip.push(new Uint8Array(0), true)
-    if (failure) { throw failure }
-    for (const entry of pending) {
-      await onContent(entry)
-    }
-  } finally {
-    await reader.cancel().catch(() => {})
-    reader.releaseLock()
   }
 }
 
 /** Discover supported paths, inflating only the start of data files and never videos. */
 export async function listYouTubeTakeoutZipEntries(file) {
   const entries = []
+  let unsupported
   await streamTakeoutZip(file, new Set(), entry => {
     if (entry.type !== null) {
       entries.push({ type: entry.type === 'playlistMetadata' ? 'playlists' : entry.type, path: entry.path })
     }
-  }, () => {}, () => {})
+  }, () => {}, error => {
+    if (error instanceof UnsupportedZipEntryError) { unsupported ??= error }
+  })
+  // Explain why a repacked archive shows nothing instead of reporting no data.
+  if (entries.length === 0 && unsupported) { throw unsupported }
   return entries
 }
 
