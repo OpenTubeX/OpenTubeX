@@ -4646,6 +4646,11 @@ Downloads:
   Subtitle Format: Subtitle Format
   Subtitle Languages: Subtitle Languages
   Subtitle Languages Help: 'Comma-separated yt-dlp language selectors, for example: en.*,de.*'
+  No Subtitles Available: No subtitles available
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubbed)'
+    Descriptive: '{language} (audio description)'
   Embed Cover Art: Embed thumbnail as cover art
   Embed Metadata: Embed title, author, description, and chapters
   Additional yt-dlp Arguments: Additional yt-dlp Arguments

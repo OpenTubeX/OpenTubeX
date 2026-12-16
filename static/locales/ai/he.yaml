@@ -3305,6 +3305,11 @@ Downloads:
   Subtitle Format: תבנית כתוביות
   Subtitle Languages: שפות כתוביות
   Subtitle Languages Help: 'בוררי שפה של yt-dlp, מופרדים בפסיקים, לדוגמה: en.*,de.*'
+  No Subtitles Available: אין כתוביות זמינות
+  Audio Track:
+    Original: '{language} (מקורי)'
+    Dubbed: '{language} (מדובב)'
+    Descriptive: '{language} (תיאור קולי)'
   Embed Cover Art: הטמעת התמונה הממוזערת כתמונת עטיפה
   Embed Metadata: הטמעת כותרת, מחבר, תיאור ופרקים
   Additional yt-dlp Arguments: ארגומנטים נוספים של yt-dlp

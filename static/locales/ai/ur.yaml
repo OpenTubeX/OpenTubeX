@@ -3413,6 +3413,11 @@ Downloads:
   Subtitle Format: سب ٹائٹل فارمیٹ
   Subtitle Languages: سب ٹائٹل زبانیں
   Subtitle Languages Help: 'کوما سے الگ کیے گئے yt-dlp زبان سلیکٹرز، مثلاً: en.*,de.*'
+  No Subtitles Available: کوئی سب ٹائٹلز دستیاب نہیں
+  Audio Track:
+    Original: '{language} (اصل)'
+    Dubbed: '{language} (ڈب شدہ)'
+    Descriptive: '{language} (آڈیو وضاحت)'
   Embed Cover Art: تھمب نیل کو کور آرٹ کے طور پر شامل کریں
   Embed Metadata: عنوان، مصنف، تفصیل اور چیپٹرز شامل کریں
   Additional yt-dlp Arguments: اضافی yt-dlp آرگیومینٹس

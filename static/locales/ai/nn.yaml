@@ -3638,6 +3638,11 @@ Downloads:
   Subtitle Format: Undertekstformat
   Subtitle Languages: Undertekstspråk
   Subtitle Languages Help: 'Kommaskilde språkveljarar for yt-dlp, til dømes: en.*,de.*'
+  No Subtitles Available: Ingen tekstingar tilgjengelege
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubba)'
+    Descriptive: '{language} (synstolking)'
   Embed Cover Art: Bygg inn miniatyrbiletet som omslagsbilete
   Embed Metadata: Bygg inn tittel, opphavsperson, skildring og kapittel
   Additional yt-dlp Arguments: Fleire argument for yt-dlp

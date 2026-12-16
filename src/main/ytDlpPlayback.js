@@ -1,6 +1,6 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -114,6 +114,7 @@ function senderSignal(sender) {
  * @property {string | null} storyboardVtt
  * @property {YtDlpPlaybackCaption[]} captions
  * @property {YtDlpPlaybackCaption[]} captionTranslations
+ * @property {import('../ytDlpMetadata').DownloadSubtitleLanguage[] | null} subtitleLanguages what a download can select with `--sub-langs`, unless subtitles weren't requested
  * @property {YtDlpPlaybackFormat[]} formats
  * @property {boolean} incomplete whether a final timeout warning may have omitted formats
  * @property {string | null} noFormatsReason the extractor's explanation when it found no formats
@@ -222,6 +223,7 @@ export async function handleYtDlpGetSubtitle(event, url) {
  * @param {boolean} includeSubtitles
  * @param {boolean} liveFromStart whether ongoing YouTube streams should list their `sq` segmented formats instead of HLS
  * @param {boolean} preferHls whether signed-in extraction should also request an HLS manifest
+ * @param {boolean} forDownload whether to list YouTube's subtitles under the codes a download selects
  * @returns {Promise<YtDlpPlaybackInfo | { error: string } | null>}
  */
 export async function handleYtDlpGetPlaybackInfo(
@@ -230,18 +232,19 @@ export async function handleYtDlpGetPlaybackInfo(
   useAuthentication = false,
   includeSubtitles = true,
   liveFromStart = false,
-  preferHls = false
+  preferHls = false,
+  forDownload = false
 ) {
   // Taken before any setup awaits, which the renderer can exit during.
   const signal = senderSignal(event.sender)
 
   // Preloading a video while it is opened, or tabs restoring the same video,
   // request it at once. They share one extraction instead of running several.
-  const key = JSON.stringify([event.sender.id, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls])
+  const key = JSON.stringify([event.sender.id, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls, forDownload])
   let entry = playbackInfoRequests.get(key)
   // A reloaded renderer gets a new signal and must not share an aborted run.
   if (!entry || entry.signal !== signal) {
-    const request = getPlaybackInfo(event, signal, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls)
+    const request = getPlaybackInfo(event, signal, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls, forDownload)
     const current = { signal, request }
     entry = current
     playbackInfoRequests.set(key, current)
@@ -264,9 +267,10 @@ const playbackInfoRequests = new Map()
  * @param {boolean} includeSubtitles
  * @param {boolean} liveFromStart
  * @param {boolean} preferHls
+ * @param {boolean} forDownload
  * @returns {Promise<YtDlpPlaybackInfo | { error: string, rateLimitFallback?: true } | null>}
  */
-async function getPlaybackInfo(event, signal, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls) {
+async function getPlaybackInfo(event, signal, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls, forDownload) {
   if (typeof videoId !== 'string') {
     return null
   }
@@ -287,7 +291,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     typeof useAuthentication !== 'boolean' ||
     typeof includeSubtitles !== 'boolean' ||
     typeof liveFromStart !== 'boolean' ||
-    typeof preferHls !== 'boolean'
+    typeof preferHls !== 'boolean' ||
+    typeof forDownload !== 'boolean'
   ) {
     return null
   }
@@ -317,7 +322,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   ]
 
   if (includeSubtitles) {
-    args.push(...playbackSubtitleArguments(isYouTubeVideo))
+    args.push(...playbackSubtitleArguments(isYouTubeVideo, forDownload))
   }
 
   if (isYouTubeVideo && liveFromStart) {
@@ -459,6 +464,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
     captions,
     captionTranslations,
+    subtitleLanguages: includeSubtitles ? mapDownloadSubtitleLanguages(info.requested_subtitles, info.subtitles, isYouTubeVideo) : null,
     formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
     streamRequests
   }

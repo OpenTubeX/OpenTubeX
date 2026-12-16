@@ -3341,6 +3341,11 @@ Downloads:
   Subtitle Format: Subteksta formo
   Subtitle Languages: Subtekstaj lingvoj
   Subtitle Languages Help: 'Komo-apartigitaj lingvoelektiloj de yt-dlp, ekzemple: en.*,de.*'
+  No Subtitles Available: Neniuj subtekstoj disponeblas
+  Audio Track:
+    Original: '{language} (originala)'
+    Dubbed: '{language} (dublita)'
+    Descriptive: '{language} (aŭdpriskribo)'
   Embed Cover Art: Enkorpigi bildeton kiel kovrilbildon
   Embed Metadata: Enkorpigi titolon, aŭtoron, priskribon kaj ĉapitrojn
   Additional yt-dlp Arguments: Aldonaj argumentoj por yt-dlp

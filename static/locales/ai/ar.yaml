@@ -3304,6 +3304,11 @@ Downloads:
   Subtitle Format: تنسيق الترجمة
   Subtitle Languages: لغات الترجمة
   Subtitle Languages Help: 'محددات لغة yt-dlp مفصولة بفواصل، على سبيل المثال: en.*,de.*'
+  No Subtitles Available: لا تتوفر ترجمات
+  Audio Track:
+    Original: '{language} (الأصلي)'
+    Dubbed: '{language} (مدبلج)'
+    Descriptive: '{language} (وصف صوتي)'
   Embed Cover Art: تضمين الصورة المصغرة كغلاف فني
   Embed Metadata: تضمين العنوان والمؤلف والوصف والفصول
   Additional yt-dlp Arguments: وسيطات yt-dlp الإضافية

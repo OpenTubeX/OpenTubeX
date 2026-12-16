@@ -3934,6 +3934,11 @@ Downloads:
   Subtitle Format: Format dels subtítols
   Subtitle Languages: Llengües dels subtítols
   Subtitle Languages Help: 'Selectors de llengua de yt-dlp separats per comes, per exemple: en.*,de.*'
+  No Subtitles Available: No hi ha subtítols disponibles
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (doblat)'
+    Descriptive: '{language} (audiodescripció)'
   Embed Cover Art: Incrusta la miniatura com a portada
   Embed Metadata: Incrusta el títol, l'autor, la descripció i els capítols
   Additional yt-dlp Arguments: Arguments addicionals de yt-dlp

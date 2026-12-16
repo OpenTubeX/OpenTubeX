@@ -3243,6 +3243,11 @@ Downloads:
   Subtitle Format: Formato das legendas
   Subtitle Languages: Idiomas das legendas
   Subtitle Languages Help: 'Seletores de idioma do yt-dlp separados por vírgulas, por exemplo: en.*,de.*'
+  No Subtitles Available: Nenhuma legenda disponível
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dobrado)'
+    Descriptive: '{language} (audiodescrição)'
   Embed Cover Art: Incorporar miniatura como capa
   Embed Metadata: Incorporar título, autor, descrição e capítulos
   Additional yt-dlp Arguments: Argumentos adicionais do yt-dlp

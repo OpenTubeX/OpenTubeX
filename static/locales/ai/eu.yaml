@@ -3252,6 +3252,11 @@ Downloads:
   Subtitle Format: Azpitituluen formatua
   Subtitle Languages: Azpitituluen hizkuntzak
   Subtitle Languages Help: 'Komaz bereizitako yt-dlp hizkuntza-hautatzaileak; adibidez: en.*,de.*'
+  No Subtitles Available: Ez dago azpititulurik eskuragarri
+  Audio Track:
+    Original: '{language} (jatorrizkoa)'
+    Dubbed: '{language} (bikoiztua)'
+    Descriptive: '{language} (audio-deskribapena)'
   Embed Cover Art: Txertatu koadro txikia azal gisa
   Embed Metadata: Txertatu izenburua, egilea, deskribapena eta kapituluak
   Additional yt-dlp Arguments: yt-dlp-ren argumentu gehigarriak

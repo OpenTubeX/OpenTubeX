@@ -3207,6 +3207,11 @@ Downloads:
   Subtitle Format: Формат субтитров
   Subtitle Languages: Языки субтитров
   Subtitle Languages Help: 'Разделённые запятыми селекторы языков yt-dlp, например: en.*,de.*'
+  No Subtitles Available: Нет доступных субтитров
+  Audio Track:
+    Original: '{language} (оригинал)'
+    Dubbed: '{language} (дубляж)'
+    Descriptive: '{language} (тифлокомментарий)'
   Embed Cover Art: Встроить миниатюру как обложку
   Embed Metadata: Встроить название, автора, описание и главы
   Additional yt-dlp Arguments: Дополнительные аргументы yt-dlp

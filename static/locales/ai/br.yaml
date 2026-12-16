@@ -3253,6 +3253,11 @@ Downloads:
   Subtitle Format: "Mentrezh an istitloù"
   Subtitle Languages: "Yezhoù an istitloù"
   Subtitle Languages Help: "Diuzerioù yezh yt-dlp dispartiet gant skejoù, da skouer: en.*,de.*"
+  No Subtitles Available: 'N''eus istitloù ebet'
+  Audio Track:
+    Original: '{language} (orin)'
+    Dubbed: '{language} (advouezet)'
+    Descriptive: '{language} (deskrivadur son)'
   Embed Cover Art: "Enframmañ ar skeudennig evel golo"
   Embed Metadata: "Enframmañ an titl, an aozer, an deskrivadur hag ar chabistroù"
   Additional yt-dlp Arguments: "Arventennoù yt-dlp ouzhpenn"

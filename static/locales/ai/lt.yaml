@@ -3754,6 +3754,11 @@ Downloads:
   Subtitle Format: Subtitrų formatas
   Subtitle Languages: Subtitrų kalbos
   Subtitle Languages Help: 'Kableliais atskirti yt-dlp kalbų parinkikliai, pavyzdžiui: en.*,de.*'
+  No Subtitles Available: Subtitrų nėra
+  Audio Track:
+    Original: '{language} (originalas)'
+    Dubbed: '{language} (dubliuota)'
+    Descriptive: '{language} (garsinis vaizdavimas)'
   Embed Cover Art: Įterpti miniatiūrą kaip viršelį
   Embed Metadata: Įterpti pavadinimą, autorių, aprašą ir skyrius
   Additional yt-dlp Arguments: Papildomi yt-dlp argumentai

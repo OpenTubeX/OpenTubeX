@@ -126,13 +126,14 @@
               :value="options.quality"
               :disabled="options.mode !== 'video'"
               :select-names="qualityNames"
-              :select-values="qualities"
+              :select-values="qualityValues"
               :loading="loadingSizes && options.mode === 'video'"
               @change="setOption('quality', $event)"
             >
               <template #option="{ label, value }">
                 <DownloadSizeOption
                   :label="label"
+                  :detail="qualityDetails[value]"
                   :size="options.mode === 'video' ? sizes[value] : null"
                 />
               </template>
@@ -156,10 +157,22 @@
               <template #option="{ label, value }">
                 <DownloadSizeOption
                   :label="label"
+                  :detail="value ? '' : automaticCodec"
                   :size="options.mode === 'audio' ? sizes[value] : null"
                 />
               </template>
             </FtSelect>
+            <FtSelect
+              v-if="audioTracks.length > 1"
+              class="audioTracks"
+              :multiple="options.mode === 'video'"
+              :icon="['fas', 'headphones']"
+              :placeholder="t('Video.Player.Audio Tracks')"
+              :value="options.mode === 'video' ? selectedAudioLanguages : selectedAudioLanguages[0]"
+              :select-names="audioTrackNames"
+              :select-values="audioTrackValues"
+              @change="setAudioLanguages"
+            />
           </section>
 
           <details
@@ -282,7 +295,25 @@
                   @change="setOption('embedSubtitles', $event)"
                 />
               </div>
+              <FtSelect
+                v-if="subtitleLanguageOptions !== null"
+                class="fullWidth subtitleLanguages"
+                multiple
+                searchable
+                :icon="['fas', 'language']"
+                :placeholder="t('Downloads.Subtitle Languages')"
+                :empty-label="subtitleLanguagesEmptyLabel"
+                :disabled="(!subtitlesOnly && !options.includeSubtitles) || (!subtitleLanguagesLoading && subtitleLanguageOptions.length === 0)"
+                :loading="subtitleLanguagesLoading"
+                :value="selectedSubtitleLanguages"
+                :select-names="subtitleLanguageOptions.map(option => option.label)"
+                :select-values="subtitleLanguageOptions.map(option => option.code)"
+                :option-groups="subtitleLanguageOptions.map(option => option.translation ? 'translations' : 'tracks')"
+                :option-group-labels="{ translations: t('Video.Player.Auto-translate') }"
+                @change="setOption('subtitleLanguages', subtitleLanguagesSelector($event))"
+              />
               <FtInput
+                v-else
                 class="fullWidth subtitleLanguages"
                 :icon="['fas', 'language']"
                 :label="t('Downloads.Subtitle Languages')"
@@ -521,7 +552,7 @@ import {
   parseCustomDownloadTemplates,
   replaceAutomaticDownloadTemplateReferences
 } from '../../helpers/downloadTemplates'
-import { estimateDownloadSize } from '../../helpers/downloadSize'
+import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { findActiveDownload, getRssEpisodeDownloadFields } from '../../helpers/templateDownloads'
@@ -529,8 +560,9 @@ import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
+import { isSafeDownloadFilenameTemplate, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 import { isVideoId } from '../../../sharedUtils.js'
+import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../../ytDlpMetadata'
 
 const props = defineProps({
   videoId: { type: String, default: '' },
@@ -769,14 +801,15 @@ function handleVideoSelectionToggle(event) {
 const runningDownload = findActiveDownload(store.getters.getYtDlpDownloads, props)
 const downloadId = ref(runningDownload?.id ?? null)
 const qualities = ['', '2160', '1440', '1080', '720', '480', '360']
-const qualityNames = computed(() => qualities.map(quality => quality ? `${quality}p` : t('Downloads.Best Available')))
-const canEstimate = computed(() => downloadId.value === null && !props.isPlaylist && !subtitlesOnly.value &&
+// The lookup lists the sizes and subtitle languages of a single video
+const canLookUp = computed(() => downloadId.value === null && !props.isPlaylist)
+const canEstimate = computed(() => canLookUp.value && !subtitlesOnly.value &&
   !options.customArgs && !store.getters.getYtDlpDownloadCustomArgs)
 const lookup = shallowRef(null)
 const loadingSizes = computed(() => canEstimate.value && lookup.value?.pending)
 // Only look up a single YouTube video. External pages can supply the formats
 // they already loaded without contacting a pasted URL on opening the dialog.
-watch([() => props.videoId, canEstimate], async ([id, enabled]) => {
+watch([() => props.videoId, canLookUp], async ([id, enabled]) => {
   if (lookup.value?.id === id) return
   lookup.value = null
   if (!enabled || props.externalUrl || !isVideoId(id)) return
@@ -786,7 +819,7 @@ watch([() => props.videoId, canEstimate], async ([id, enabled]) => {
   const useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'downloads') &&
     hasConfiguredRestrictedPlaybackAuthentication(store.getters)
   try {
-    const info = await ytDlp.ytDlpGetPlaybackInfo(id, useCookies, false)
+    const info = await ytDlp.ytDlpGetPlaybackInfo(id, useCookies, true, false, false, true)
     if (lookup.value === request) lookup.value = { id, info }
   } catch {
     // Keep the choices usable if the metadata lookup fails.
@@ -794,11 +827,124 @@ watch([() => props.videoId, canEstimate], async ([id, enabled]) => {
   }
 }, { immediate: true })
 
+const playbackInfo = computed(() => canEstimate.value ? props.mediaInfo ?? lookup.value?.info : null)
+// The options that pick the streams, including the audio tracks
+const streamOptions = computed(() => ({ ...options, audioLanguages: requestedAudioLanguages.value }))
+// The video stream each maximum resolution picks, as far as the formats tell
+const qualityVideos = computed(() => {
+  if (options.mode !== 'video' || !playbackInfo.value) return {}
+  return Object.fromEntries(qualities.map(quality => [quality, selectDownloadVideo(playbackInfo.value, streamOptions.value, quality)]))
+})
+// Caps that pick the same stream offer one choice, so list it once: as the
+// selected cap, or else the lowest one. Formats the video lacks drop out.
+const qualityChoices = computed(() => qualities.filter((quality) => {
+  const video = qualityVideos.value[quality]
+  if (!quality || !video) return true
+  const group = qualities.filter(other => other && qualityVideos.value[other] === video)
+  return group.includes(options.quality) ? quality === options.quality : quality === group.at(-1)
+}).map((quality) => {
+  const video = qualityVideos.value[quality]
+  const name = video ? describeVideoFormat(video).quality : ''
+  return quality
+    ? { value: quality, name: name || `${quality}p`, detail: '' }
+    : { value: quality, name: t('Downloads.Best Available'), detail: name }
+}))
+const qualityNames = computed(() => qualityChoices.value.map(choice => choice.name))
+const qualityValues = computed(() => qualityChoices.value.map(choice => choice.value))
+const qualityDetails = computed(() => Object.fromEntries(qualityChoices.value.map(choice => [choice.value, choice.detail])))
+// The codec Automatic picks at the chosen resolution
+const automaticCodec = computed(() => {
+  if (options.mode !== 'video' || !playbackInfo.value) return ''
+  const video = selectDownloadVideo(playbackInfo.value, { ...streamOptions.value, videoCodec: '' }, options.quality)
+  return video ? describeVideoFormat(video).codec : ''
+})
+
+// Picked for this download only, as a video's tracks rarely match another's
+const audioLanguages = ref([])
+const audioTracks = computed(() => canLookUp.value && !subtitlesOnly.value
+  ? listDownloadAudioTracks(props.mediaInfo ?? lookup.value?.info)
+  : [])
+const audioTrackValues = computed(() => audioTracks.value.map(track => track.language))
+const audioTrackNames = computed(() => audioTracks.value.map(({ language, kind }) => {
+  const name = languageName(language.replace(/-desc$/i, '')) ?? language
+  if (kind === 'original') return t('Downloads.Audio Track.Original', { language: name })
+  if (kind === 'dubbed') return t('Downloads.Audio Track.Dubbed', { language: name })
+  if (kind === 'descriptive') return t('Downloads.Audio Track.Descriptive', { language: name })
+  return name
+}))
+// The tracks the download gets, which are yt-dlp's choice until others are picked
+const selectedAudioLanguages = computed(() => {
+  const available = audioLanguages.value.filter(language => audioTrackValues.value.includes(language))
+  if (available.length === 0) return audioTrackValues.value.slice(0, 1)
+  return options.mode === 'video' ? available : available.slice(0, 1)
+})
+// The tracks once picked. Until then yt-dlp picks the default track itself, unless a codec
+// preference could make it rank another language first, and iOS keeps its compatible formats.
+const requestedAudioLanguages = computed(() => audioTracks.value.length > 1 &&
+  (audioLanguages.value.length > 0 || (options.mode === 'video' && !!options.videoCodec))
+  ? selectedAudioLanguages.value
+  : [])
+function setAudioLanguages(value) {
+  const languages = Array.isArray(value) ? value : [value]
+  // The download can't merge more, so the picker keeps the previous tracks
+  if (languages.length > MAX_AUDIO_LANGUAGES) return
+  // Players name the tracks by their language, which the metadata step writes
+  if (languages.length > 1 && selectedAudioLanguages.value.length < 2 && !options.embedMetadata) {
+    setOption('embedMetadata', true)
+  }
+  audioLanguages.value = languages
+}
+
 const sizes = computed(() => {
-  const info = props.mediaInfo ?? lookup.value?.info
-  if (!canEstimate.value || !info?.formats) return {}
+  const info = playbackInfo.value
+  if (!info?.formats) return {}
   const values = options.mode === 'video' ? qualities : codecValues.value
-  return Object.fromEntries(values.map(value => [value, estimateDownloadSize(info, options, value)]))
+  return Object.fromEntries(values.map(value => [value, estimateDownloadSize(info, streamOptions.value, value)]))
+})
+
+const subtitleLanguagesLoading = computed(() => props.mediaInfo === null && lookup.value?.pending === true)
+const languageNames = computed(() => new Intl.DisplayNames([locale.value, 'en'], { type: 'language' }))
+function languageName(language) {
+  try {
+    const name = languageNames.value.of(language)
+    // Unknown tags come back as they are
+    if (name && name.toLowerCase() !== language.toLowerCase()) return name
+  } catch {
+    // Not a valid language tag
+  }
+  return null
+}
+// The video's own subtitle languages, which replace the selector text field once they load
+const subtitleLanguageOptions = computed(() => {
+  if (props.isPlaylist) return null
+  if (subtitleLanguagesLoading.value) return []
+  const languages = (props.mediaInfo ?? lookup.value?.info)?.subtitleLanguages
+  if (!Array.isArray(languages)) return null
+  const entries = languages.map((track) => {
+    const name = (track.language && languageName(track.language)) || track.name || track.code
+    return {
+      code: track.code,
+      aliases: track.aliases ?? [],
+      translation: track.translation,
+      label: track.automatic && !track.translation
+        ? t('Video.Player.Auto-generated Caption Template', { language: name })
+        : name
+    }
+  })
+  const tracks = entries.filter(entry => !entry.translation)
+  const translations = entries.filter(entry => entry.translation)
+    .sort((a, b) => a.label.localeCompare(b.label, locale.value))
+  return [...tracks, ...translations]
+})
+const selectedSubtitleLanguages = computed(() => subtitleLanguageOptions.value === null
+  ? []
+  : matchSubtitleTracks(options.subtitleLanguages, subtitleLanguageOptions.value))
+const subtitleLanguagesEmptyLabel = computed(() => {
+  // What the download selects until the languages load
+  if (subtitleLanguagesLoading.value) return options.subtitleLanguages || t('Downloads.Automatic')
+  if (subtitleLanguageOptions.value?.length === 0) return t('Downloads.No Subtitles Available')
+  // Without --sub-langs, yt-dlp picks a track itself, preferably an English one
+  return options.subtitleLanguages.trim() === '' ? t('Downloads.Automatic') : t('Global.None')
 })
 
 const downloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
@@ -824,6 +970,7 @@ async function startDownload() {
   // What the prompt shows on the click, which can change while the feed is read
   const request = {
     ...normalizeOptions(options),
+    ...(requestedAudioLanguages.value.length > 0 ? { audioLanguages: requestedAudioLanguages.value } : {}),
     videoId: props.videoId,
     ...(props.externalUrl ? { externalUrl: props.externalUrl } : {}),
     // A selection keeps the playlist ID, which plays the downloaded videos in the playlist

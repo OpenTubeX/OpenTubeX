@@ -3338,6 +3338,11 @@ Downloads:
   Subtitle Format: Undertekstformat
   Subtitle Languages: Undertekstsprog
   Subtitle Languages Help: 'Kommaseparerede sprogvælgere til yt-dlp, f.eks.: en.*,de.*'
+  No Subtitles Available: Ingen undertekster tilgængelige
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (eftersynkroniseret)'
+    Descriptive: '{language} (synstolkning)'
   Embed Cover Art: Integrer miniaturebillede som omslag
   Embed Metadata: Integrer titel, forfatter, beskrivelse og kapitler
   Additional yt-dlp Arguments: Yderligere argumenter til yt-dlp

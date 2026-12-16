@@ -3314,6 +3314,11 @@ Downloads:
   Subtitle Format: Ondertitelingsindeling
   Subtitle Languages: Ondertitelingstalen
   Subtitle Languages Help: 'Door komma''s gescheiden yt-dlp-taalselectoren, bijvoorbeeld: en.*,de.*'
+  No Subtitles Available: Geen ondertiteling beschikbaar
+  Audio Track:
+    Original: '{language} (origineel)'
+    Dubbed: '{language} (nagesynchroniseerd)'
+    Descriptive: '{language} (audiodescriptie)'
   Embed Cover Art: Miniatuur als albumhoes insluiten
   Embed Metadata: Titel, maker, beschrijving en hoofdstukken insluiten
   Additional yt-dlp Arguments: Aanvullende yt-dlp-argumenten

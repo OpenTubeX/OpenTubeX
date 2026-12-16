@@ -3258,6 +3258,11 @@ Downloads:
   Subtitle Format: Μορφή υποτίτλων
   Subtitle Languages: Γλώσσες υποτίτλων
   Subtitle Languages Help: 'Επιλογείς γλώσσας yt-dlp διαχωρισμένοι με κόμματα, για παράδειγμα: en.*,de.*'
+  No Subtitles Available: Δεν υπάρχουν διαθέσιμοι υπότιτλοι
+  Audio Track:
+    Original: '{language} (πρωτότυπο)'
+    Dubbed: '{language} (μεταγλωττισμένο)'
+    Descriptive: '{language} (ηχητική περιγραφή)'
   Embed Cover Art: Ενσωμάτωση μικρογραφίας ως εξώφυλλο
   Embed Metadata: Ενσωμάτωση τίτλου, δημιουργού, περιγραφής και κεφαλαίων
   Additional yt-dlp Arguments: Πρόσθετα ορίσματα yt-dlp
