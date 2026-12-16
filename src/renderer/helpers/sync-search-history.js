@@ -283,6 +283,11 @@ export function createSearchHistorySyncMarks(storage) {
         clearedAt: marks.clearedAt > sent.clearedAt ? marks.clearedAt : 0,
       }))
     },
+
+    /** Forgets every account's marks, for when the device leaves its account. */
+    clearAll() {
+      return withLock(MARKS_STORAGE_KEY, () => writeAll({}))
+    },
   }
 }
 

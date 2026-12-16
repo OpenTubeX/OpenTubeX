@@ -17,6 +17,15 @@ const state = {
   searchHistoryEntries: []
 }
 
+/**
+ * Removals and clears are marked while search history sync is off too, so
+ * turning it back on does not bring removed searches back from the account.
+ * @param {{ syncServerEnabled: boolean, syncServerToken: string }} settings
+ */
+function recordsSyncMarks(settings) {
+  return settings.syncServerEnabled && settings.syncServerToken !== ''
+}
+
 const getters = {
   getSearchHistoryEntries: (state) => {
     return state.searchHistoryEntries
@@ -114,7 +123,7 @@ const actions = {
     if (merged !== null && getDataScope() === scope) commit('setSearchHistoryEntries', merged)
   },
 
-  async removeSearchHistoryEntry({ commit, rootGetters, rootState, state }, _id) {
+  async removeSearchHistoryEntry({ commit, rootState, state }, _id) {
     const entry = state.searchHistoryEntries.find(entry => entry._id === _id)
     // Sync removes it on the other devices too. The mark comes first, so a
     // sync that runs before the removal finishes cannot bring the search back.
@@ -122,7 +131,7 @@ const actions = {
     const dataScope = getDataScope()
     const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
-      if (entry && rootGetters.getSyncServerSyncSearchHistory) {
+      if (entry && recordsSyncMarks(rootState.settings)) {
         // Later than the search, also when the clock went back since
         await searchHistorySyncMarks.remove(scope, getSearchHistoryEntryKeyFromEntry(entry), Math.max(Date.now(), entry.lastUpdatedAt + 1))
       }
@@ -133,11 +142,11 @@ const actions = {
     }
   },
 
-  async removeAllSearchHistoryEntries({ commit, rootGetters, rootState, state }) {
+  async removeAllSearchHistoryEntries({ commit, rootState, state }) {
     const dataScope = getDataScope()
     const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
-      if (rootGetters.getSyncServerSyncSearchHistory) {
+      if (recordsSyncMarks(rootState.settings)) {
         // Later than every search shown, also when the clock went back since
         const newest = state.searchHistoryEntries.reduce((at, entry) => Math.max(at, entry.lastUpdatedAt + 1), 0)
         await searchHistorySyncMarks.clear(scope, Math.max(Date.now(), newest))

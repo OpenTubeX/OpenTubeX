@@ -106,6 +106,31 @@ test('a delayed link save stays in date order, and one the datastore drops after
   assert.deepEqual(store.getters.getSearchHistoryEntries.map(entry => entry.query), ['newer search', 'https://youtu.be/older'])
 })
 
+test('removals and clears made while search history sync is off still reach the account', async () => {
+  const marked = []
+  const dependencies = {
+    toRaw,
+    DBSearchHistoryHandlers: { upsert: async entry => entry, delete: async () => {}, deleteAll: async () => {} },
+    getDataScope: () => null,
+    withDataScope: (scope, run) => run(),
+    searchHistoryMarksScope: () => 'account',
+    searchHistorySyncMarks: { remove: async (scope, key) => marked.push(['remove', key]), clear: async () => marked.push(['clear']) },
+    getSearchHistoryEntryKeyFromEntry,
+    mergeSearchHistoryEntries,
+    normalizeSearchHistoryEntry,
+    resolveSearchHistoryEntry,
+    sortSearchHistoryByLastUpdatedAt,
+  }
+  const searchHistory = vm.compileFunction(storeSource, Object.keys(dependencies))(...Object.values(dependencies))
+  const settings = { namespaced: false, state: { syncServerEnabled: true, syncServerToken: 'token', syncServerSyncSearchHistory: false } }
+  const store = createStore({ modules: { searchHistory, settings } })
+
+  const saved = await store.dispatch('updateSearchHistoryEntry', { query: 'cats', lastUpdatedAt: 1 })
+  await store.dispatch('removeSearchHistoryEntry', saved?._id ?? store.getters.getSearchHistoryEntries[0]._id)
+  await store.dispatch('removeAllSearchHistoryEntries')
+  assert.deepEqual(marked.map(([type]) => type), ['remove', 'clear'])
+})
+
 test('a link save that finishes late neither outlives a clear or removal nor rolls back a newer save', async (t) => {
   const db = { searchHistory: createDesktopDatastore(':memory:') }
   t.after(() => db.searchHistory.driver.close())

@@ -202,6 +202,17 @@ test('a search removed in another window while a sync merges stays removed', asy
   assert.deepEqual(await handlers.find(), [])
 })
 
+test('a title a link save resolves while a sync merges is kept', async (t) => {
+  const handlers = createSearchHistory(t)
+  const link = { query: 'https://youtu.be/abcdefghijk', linkType: 'video', lastUpdatedAt: Date.now() - 1000 }
+  await handlers.upsert(link)
+  // The sync read the link before its title arrived.
+  const merge = mergeSearchHistorySync([{ entries: await handlers.find() }])
+  await handlers.upsert({ ...link, title: 'Resolved title' })
+  await handlers.mergeSynced({ ...merge, cutoff: null })
+  assert.deepEqual((await handlers.find()).map(entry => entry.title), ['Resolved title'])
+})
+
 test('devices with different titles for the same use of a link agree on one', async (t) => {
   const server = { searchHistory: null, uploads: 0 }
   const phone = createDevice(t, server)

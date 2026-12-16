@@ -2353,6 +2353,7 @@ const actions = {
     removeDataLossNotifications()
     syncDeletions.clear()
     unsentSyncDeletionMarks.clear()
+    await searchHistorySyncMarks.clearAll()
   },
 
   async deleteSyncServerAccount({ commit, dispatch, rootState }, password) {
