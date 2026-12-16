@@ -60,7 +60,13 @@ export function subscribeToChannel(profile, channel, t, options) {
 }
 
 /** @type {typeof subscribeToChannel} */
-async function saveSubscription(profile, { id, name, thumbnail = null, handle = null }, t, { settings, offerGroups = false } = {}) {
+async function saveSubscription(queuedProfile, { id, name, thumbnail = null, handle = null }, t, { settings, offerGroups = false } = {}) {
+  // Earlier changes, or another window, can delete the profile while this one waits
+  const profile = store.getters.getProfileList.find(prof => prof._id === queuedProfile._id)
+  if (profile === undefined) {
+    showSaveFailedToast(t)
+    return false
+  }
   const root = profilesSharingWith(profile)[0]
   const profileIds = [profile._id]
   if (profile._id !== root._id && !isProfileSubscribed(root, id)) profileIds.push(root._id)

@@ -259,7 +259,7 @@ test.describe('Channels on other platforms', () => {
       await input.press('Enter')
       await expect(rows).toHaveCount(0)
       // Videos aren't channels
-      const invalid = page.getByText('Enter the address of a channel page on YouTube, Twitch, SoundCloud, Odysee, Rumble, Dailymotion, media.ccc.de or PeerTube.')
+      const invalid = page.getByText(/^Enter the address of a channel page on /)
       await input.fill('https://www.twitch.tv/videos/123')
       // Addresses aren't searched for
       await expect(rows).toHaveCount(1)

@@ -120,7 +120,7 @@
               <FtCheckboxList
                 class="channelSelectionOption"
                 :model-value="isChannelSelected(channel.id) ? [channel.id] : []"
-                :labels="[channel.name]"
+                :labels="[channel.name || channel.id]"
                 :values="[channel.id]"
                 @update:model-value="toggleChannelSelection(channel.id)"
               />
