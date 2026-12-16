@@ -449,6 +449,22 @@ test('explains unsupported compression when no Takeout data can be read', async 
   await assert.rejects(listYouTubeTakeoutZipEntries(new Blob(chunks)), { name: 'UnsupportedZipEntryError' })
 })
 
+test('numbers same-titled playlists in archive order when the central directory lists them in another', async () => {
+  const csv = videoId => strToU8(`Video ID,Playlist video creation timestamp\n${videoId},2025-01-01T00:00:00Z\n`)
+  const archive = zipSync({ 'A/playlists/List-videos.csv': csv('aaaaaaaaaaa'), 'B/playlists/List-videos.csv': csv('bbbbbbbbbbb') })
+  // Swap the two central directory records, keeping the local headers in order.
+  const view = new DataView(archive.buffer)
+  const directory = view.getUint32(archive.length - 6, true)
+  const firstLength = 46 + view.getUint16(directory + 28, true) + view.getUint16(directory + 30, true) + view.getUint16(directory + 32, true)
+  const records = archive.slice(directory, archive.length - 22)
+  archive.set(records.subarray(firstLength), directory)
+  archive.set(records.subarray(0, firstLength), directory + records.length - firstLength)
+  const file = new Blob([archive])
+  const playlists = []
+  await forEachTakeoutImportEntry(file, new Set(['playlists']), await listYouTubeTakeoutZipEntries(file), entry => playlists.push([entry.playlist.playlistName, entry.playlist.videos[0].videoId]), error => { throw error })
+  assert.deepEqual(playlists, [['List', 'aaaaaaaaaaa'], ['List (2)', 'bbbbbbbbbbb']])
+})
+
 test('rejects oversized selected entries before inflation', async () => {
   const archive = zipSync({ 'Takeout/YouTube/history/watch-history.json': strToU8(watchHistory) })
   setFirstEntrySize(archive, 256 * 1024 * 1024 + 1)

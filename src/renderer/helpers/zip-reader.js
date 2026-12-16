@@ -78,15 +78,17 @@ export async function readZipDirectory(blob) {
   const tailStart = Math.max(0, blob.size - EOCD_SIZE - MAX_COMMENT_SIZE - ZIP64_EOCD_LOCATOR_SIZE)
   const tail = await readBytes(blob, tailStart, blob.size)
   const tailView = new DataView(tail.buffer)
-  // A comment can contain the end record's signature, so prefer a record that
-  // directly follows the directory it describes, or the ZIP64 locator.
+  // A comment can contain the end record's signature, so prefer a record whose
+  // comment ends at the end of the file and that directly follows the
+  // directory it describes, or the ZIP64 locator.
   let eocd = -1
   let fallback = -1
   for (let offset = tail.length - EOCD_SIZE; offset >= 0; offset--) {
     if (tailView.getUint32(offset, true) !== EOCD_SIGNATURE) { continue }
-    if (offset + EOCD_SIZE + tailView.getUint16(offset + 20, true) > tail.length) { continue }
+    const end = offset + EOCD_SIZE + tailView.getUint16(offset + 20, true)
+    if (end > tail.length) { continue }
     const zip64 = offset >= ZIP64_EOCD_LOCATOR_SIZE && tailView.getUint32(offset - ZIP64_EOCD_LOCATOR_SIZE, true) === ZIP64_EOCD_LOCATOR_SIGNATURE
-    if (zip64 || tailView.getUint32(offset + 16, true) + tailView.getUint32(offset + 12, true) === tailStart + offset) {
+    if (end === tail.length && (zip64 || tailView.getUint32(offset + 16, true) + tailView.getUint32(offset + 12, true) === tailStart + offset)) {
       eocd = offset
       break
     }
