@@ -994,6 +994,10 @@ test.describe('manual comment loading', () => {
     await expect(like).toHaveAttribute('aria-pressed', 'true')
     await expect(like).not.toHaveText(likes)
 
+    // The like is saved once YouTube confirms it.
+    const savedRatings = () => readDatastore(app.userDataDir, 'comment-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+    await expect.poll(savedRatings).toEqual([expect.objectContaining({ signInId: 'sign-in', pageId: '', rating: 'LIKE' })])
+
     // The like stays after the app starts again, with the count it was made with.
     await page.reload()
     await waitForAppReady(page)
@@ -1005,8 +1009,6 @@ test.describe('manual comment loading', () => {
     await expect(like).toHaveAttribute('aria-pressed', 'false')
     await expect(like).toHaveText(likes)
     expect(requests).toHaveLength(2)
-    const savedRatings = () => readDatastore(app.userDataDir, 'comment-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
-    expect(savedRatings()).toEqual([expect.objectContaining({ signInId: 'sign-in', pageId: '', rating: 'LIKE' })])
 
     // Signing out deletes them.
     await page.route(/\/o\/oauth2\/revoke/, route => route.fulfill({ status: 200, body: '' }))

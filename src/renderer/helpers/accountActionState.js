@@ -34,14 +34,18 @@ export function createAccountActionState(getKnown = () => null) {
      */
     isPending: key => queues.has(key),
     /**
-     * Shows the known value again, unless a change is still going out.
+     * Shows the known value again after it changed elsewhere. Changes still
+     * going out continue from it, and a failed one returns to it.
      * @param {string} key
      */
     forget(key) {
-      if (!queues.has(key)) values.delete(key)
+      const queue = queues.get(key)
+      if (queue) queue.confirmed = getKnown(key)
+      else values.delete(key)
     },
-    /** Shows the known values again, except for changes still going out. */
+    /** Like `forget`, for every key. */
     forgetAll() {
+      for (const queue of queues.values()) queue.confirmed = null
       for (const key of values.keys()) {
         if (!queues.has(key)) values.delete(key)
       }

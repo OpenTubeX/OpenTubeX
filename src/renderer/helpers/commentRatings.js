@@ -42,7 +42,11 @@ function load(signInId) {
       DBCommentRatingHandlers.onChange(applyChange)
     }
     if (earlier.length > 0) await DBCommentRatingHandlers.delete(earlier)
-  })().catch(error => console.error('Could not load the comment ratings', error))
+  })().catch(error => {
+    console.error('Could not load the comment ratings', error)
+    // The next use reads them again.
+    if (loadedSignInId === signInId) loadedSignInId = null
+  })
   return loading
 }
 
@@ -56,8 +60,8 @@ function applyChange(event, data) {
     case SyncEvents.GENERAL.UPSERT:
       for (const id of data.removed) forget(id)
       if (data.rating.signInId === loadedSignInId) {
-        forget(data.rating._id)
         stored.set(data.rating._id, data.rating)
+        refresh(data.rating._id)
       }
       break
     case SyncEvents.GENERAL.DELETE_MULTIPLE:
@@ -74,14 +78,22 @@ function applyChange(event, data) {
 }
 
 /**
- * Forgets a rating, also as made here, unless it is still going out.
+ * Forgets a rating that another window deleted, or the limit dropped.
  * @param {string} id
  */
 function forget(id) {
   stored.delete(id)
-  if (ratings.isPending(id)) return
+  refresh(id)
+}
+
+/**
+ * Shows the saved rating again after it changed elsewhere. A rating still
+ * going out keeps the count it was made with.
+ * @param {string} id
+ */
+function refresh(id) {
   ratings.forget(id)
-  shownCounts.delete(id)
+  if (!ratings.isPending(id)) shownCounts.delete(id)
 }
 
 const ratings = createAccountActionState(id => stored.get(id)?.rating ?? null)
@@ -146,7 +158,9 @@ export async function rateComment(commentId, target, type, likeCount) {
   // From the saved rating, which decides how to take it back.
   await load(account.signInId)
   const previous = ratings.get(id)
-  shownCounts.set(id, getChangeCount(getKnownCount(id), likeCount, ratings.confirmed(id) === 'LIKE'))
+  // Saved with this change, as later clicks replace the shown one.
+  const count = getChangeCount(getKnownCount(id), likeCount, ratings.confirmed(id) === 'LIKE')
+  shownCounts.set(id, count)
   const next = previous === type ? null : type
   ratings.change(id, next, confirmed => {
     // Liking replaces a dislike and the reverse, like on YouTube.
@@ -160,7 +174,6 @@ export async function rateComment(commentId, target, type, likeCount) {
       DBCommentRatingHandlers.delete([id]).catch(error => console.error('Could not save the comment rating', error))
       return
     }
-    const count = shownCounts.get(id)
     /** @type {import('../../commentRatings').CommentRating} */
     const rating = {
       _id: id,
@@ -168,8 +181,8 @@ export async function rateComment(commentId, target, type, likeCount) {
       pageId: account.pageId ?? '',
       commentId,
       rating: next,
-      count: count?.count ?? null,
-      includesOwn: count?.includesOwn ?? false,
+      count: count.count,
+      includesOwn: count.includesOwn,
       ratedAt: Date.now()
     }
     stored.set(id, rating)
