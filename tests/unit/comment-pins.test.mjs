@@ -344,12 +344,14 @@ test('pins of older versions move into the data of their profiles once', async (
     'other:post:shared': { commentIds: ['b'], commentSnapshots: [] },
     'separate:video:own': { commentIds: ['c'], commentSnapshots: [{ id: 'c', author: 'Author', text: 'Text', replies: [] }] },
     'main:video:unpinned': { commentIds: [], commentSnapshots: [] },
-    'main:video:broken': 'text'
+    'main:video:broken': 'text',
+    // Profile IDs can contain colons.
+    'separate:video:video:colon': { commentIds: ['d'], commentSnapshots: [] }
   }))
   // Pinned again in this version, which the move must not undo
   await device.saveCommentPins('main:video:shared', { commentIds: new Set(['newer']), commentSnapshots: [] })
 
-  await device.migrateLegacyCommentPins([{ _id: 'main' }, { _id: 'other' }, { _id: 'separate', separate: true }], storage)
+  await device.migrateLegacyCommentPins([{ _id: 'main' }, { _id: 'other' }, { _id: 'separate', separate: true }, { _id: 'separate:video', separate: true }], storage)
   assert.equal(storage.getItem(), null)
   assert.deepEqual((await device.handlersOf(null).find()).map(record => [record._id, record.commentIds]).sort(), [
     ['main:video:shared', ['newer']],
@@ -358,6 +360,7 @@ test('pins of older versions move into the data of their profiles once', async (
   assert.deepEqual((await device.handlersOf('separate').find()).map(record => [record._id, record.commentIds, record.commentSnapshots.length]), [
     ['separate:video:own', ['c'], 1],
   ])
+  assert.deepEqual((await device.handlersOf('separate:video').find()).map(record => record._id), ['separate:video:video:colon'])
 
   // Malformed storage of an older version is dropped without moving anything.
   const malformed = createMemoryStorage('{not-json')
@@ -373,8 +376,11 @@ test('removing a profile unpins its comments, also for the devices it syncs with
   await device.saveCommentPins('kept:video:a', { commentIds: new Set(['b']), commentSnapshots: [] })
   // Pinned on a device whose clock is ahead
   await device.handlers.mergeImported([{ _id: 'removed:video:ahead', commentIds: ['c'], commentSnapshots: [], updatedAt: Date.now() + 60_000 }])
+  // A profile whose ID starts like the removed one keeps its pins.
+  await device.saveCommentPins('removed:other:video:a', { commentIds: new Set(['d']), commentSnapshots: [] })
   await device.removeProfileCommentPins('removed')
   assert.deepEqual([...(await device.loadCommentPins('removed:video:ahead')).commentIds], [])
+  assert.deepEqual([...(await device.loadCommentPins('removed:other:video:a')).commentIds], ['d'])
   assert.deepEqual([...(await device.loadCommentPins('removed:video:a')).commentIds], [])
   assert.deepEqual([...(await device.loadCommentPins('kept:video:a')).commentIds], ['b'])
   // A record without pins tells other devices to remove them, as an older pin there is older than it.

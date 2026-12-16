@@ -2,7 +2,7 @@ import { toRaw } from 'vue'
 import { MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT } from '../../../constants'
 import { DBSearchHistoryHandlers, getDataScope } from '../../../datastores/handlers/index'
 import { getRetentionCutoff } from '../../../history'
-import { searchHistorySyncMarks } from '../../helpers/sync-search-history'
+import { searchHistoryMarksScope, searchHistorySyncMarks } from '../../helpers/sync-search-history'
 import {
   getSearchHistoryEntryKeyFromEntry,
   getSearchHistoryEntryQuery,
@@ -112,10 +112,11 @@ const actions = {
     if (merged !== null) commit('setSearchHistoryEntries', merged)
   },
 
-  async removeSearchHistoryEntry({ commit, rootGetters, state }, _id) {
+  async removeSearchHistoryEntry({ commit, rootGetters, rootState, state }, _id) {
     const entry = state.searchHistoryEntries.find(entry => entry._id === _id)
-    // Sync removes it on the other devices too.
-    const scope = getDataScope()
+    // Sync removes it on the other devices too. The mark comes first, so a
+    // sync that runs before the removal finishes cannot bring the search back.
+    const scope = searchHistoryMarksScope(rootState.settings, getDataScope())
     try {
       if (entry && rootGetters.getSyncServerSyncSearchHistory) {
         await searchHistorySyncMarks.remove(scope, getSearchHistoryEntryKeyFromEntry(entry))
@@ -127,8 +128,8 @@ const actions = {
     }
   },
 
-  async removeAllSearchHistoryEntries({ commit, rootGetters }) {
-    const scope = getDataScope()
+  async removeAllSearchHistoryEntries({ commit, rootGetters, rootState }) {
+    const scope = searchHistoryMarksScope(rootState.settings, getDataScope())
     try {
       if (rootGetters.getSyncServerSyncSearchHistory) await searchHistorySyncMarks.clear(scope)
       await DBSearchHistoryHandlers.deleteAll()

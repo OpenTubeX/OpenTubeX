@@ -24,7 +24,7 @@ import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
 import * as syncLive from '../../src/renderer/helpers/sync-server-live.js'
 import { syncLiveReminders } from '../../src/renderer/helpers/sync-live-reminders.js'
 import { syncNotificationDismissals } from '../../src/renderer/helpers/sync-notification-dismissals.js'
-import { createSearchHistorySyncMarks, syncSearchHistory } from '../../src/renderer/helpers/sync-search-history.js'
+import { createSearchHistorySyncMarks, searchHistoryMarksScope, syncSearchHistory } from '../../src/renderer/helpers/sync-search-history.js'
 import { onCommentPinsSaved, syncCommentPins } from '../../src/renderer/helpers/sync-comment-pins.js'
 import { changedCommentPinRecords, commentPinsByKey } from '../../src/commentPins.js'
 import { getSearchHistoryEntryKey } from '../../src/search-history.js'
@@ -152,6 +152,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     syncNotificationDismissals,
     syncSearchHistory,
     searchHistorySyncMarks: searchHistoryMarks,
+    searchHistoryMarksScope,
     syncCommentPins,
     onCommentPinsSaved,
     getRetentionCutoff,
@@ -3453,7 +3454,11 @@ for (const supported of [true, false]) {
     const now = Date.now()
     const key = query => getSearchHistoryEntryKey(query)
     const searchHistoryMarks = createSearchHistorySyncMarks(null)
-    await searchHistoryMarks.remove(null, key('removed'), now - 1)
+    // Recorded for this account, see `searchHistoryMarksScope`
+    const marksScope = searchHistoryMarksScope({ syncServerUrl: 'https://sync.example', syncServerUsername: 'alice' }, null)
+    await searchHistoryMarks.remove(marksScope, key('removed'), now - 1)
+    // Another account's removal stays with it.
+    await searchHistoryMarks.remove(searchHistoryMarksScope({ syncServerUrl: 'https://other.example', syncServerUsername: 'bob' }, null), key('local'), now - 1)
     const remote = {
       searchHistory: { entries: [{ query: 'remote', lastUpdatedAt: now - 3 }, { query: 'removed', lastUpdatedAt: now - 10 }], removals: [], clearedAt: 0 },
       commentPins: { 'main:video:remote': { commentIds: ['remote'], commentSnapshots: [], updatedAt: now - 4 } },
@@ -3484,7 +3489,7 @@ for (const supported of [true, false]) {
     if (!supported) {
       assert.equal(f.requests.some(request => /\/encrypted_sync\/(searchHistory|commentPins)/.test(request.url)), false)
       // The removal waits for a server that keeps it.
-      assert.deepEqual(searchHistoryMarks.read(null).removals, [{ key: key('removed'), at: now - 1 }])
+      assert.deepEqual(searchHistoryMarks.read(marksScope).removals, [{ key: key('removed'), at: now - 1 }])
       return
     }
     // The search removed here goes on the server too, and stays removed for devices that sync later.
@@ -3492,7 +3497,7 @@ for (const supported of [true, false]) {
     assert.deepEqual(uploads.searchHistory.removals, [{ key: key('removed'), at: now - 1 }])
     assert.deepEqual(f.local.searchHistory.map(entry => entry.query), ['remote', 'local'])
     // Uploaded, so the next syncs share the removal through the server.
-    assert.deepEqual(searchHistoryMarks.read(null).removals, [])
+    assert.deepEqual(searchHistoryMarks.read(marksScope).removals, [])
     assert.deepEqual(Object.keys(uploads.commentPins), ['main:video:local', 'main:video:remote'])
     assert.deepEqual(f.local.commentPins.map(record => record._id).sort(), ['main:video:local', 'main:video:remote'])
   })

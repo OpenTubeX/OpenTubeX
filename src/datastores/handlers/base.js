@@ -12,7 +12,7 @@ import { decodeSettings, encodeSetting, migrateSecretSettings } from '../secretS
 import { MAIN_PROFILE_ID, PlaylistVideoAddResult } from '../../constants'
 import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../history'
 import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
-import { changedCommentPinRecords, normalizeCommentPinRecord } from '../../commentPins.js'
+import { changedCommentPinRecords, isProfileCommentPinKey, normalizeCommentPinRecord } from '../../commentPins.js'
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { WATCH_STATS_MIGRATION_ID, findHistoricalAdjustment, findSearchHistory, findWatchStatsDays } from '../backupReaders.js'
@@ -1849,6 +1849,23 @@ class CommentPins {
       const changed = changedCommentPinRecords(await this.find(), records)
       if (changed.length > 0) await this.db.commentPins.replaceManyAsync(changed)
       return changed
+    })
+  }
+
+  /**
+   * Unpins the comments of a removed profile, also on the devices it syncs
+   * with, as a record without pins that is newer than each saved one.
+   * @param {string} profileId
+   * @returns {Promise<object[]>} the records that changed
+   */
+  static removeProfile(profileId) {
+    return this.runWrite(async () => {
+      const now = Date.now()
+      const removed = (await this.find())
+        .filter(record => isProfileCommentPinKey(record._id, profileId) && record.commentIds?.length > 0)
+        .map(({ _id, updatedAt }) => ({ _id, commentIds: [], commentSnapshots: [], updatedAt: Math.max(now, (updatedAt ?? 0) + 1) }))
+      if (removed.length > 0) await this.db.commentPins.replaceManyAsync(removed)
+      return removed
     })
   }
 

@@ -188,7 +188,9 @@ export function mergeSearchHistoryEntries(currentEntries, importedEntries) {
     const key = getSearchHistoryEntryKeyFromEntry(normalizedEntry)
     const existingEntry = entriesByKey.get(key)
 
-    if (existingEntry == null || normalizedEntry.lastUpdatedAt > existingEntry.lastUpdatedAt) {
+    // The same use without the title a link save waited for takes it.
+    if (existingEntry == null || normalizedEntry.lastUpdatedAt > existingEntry.lastUpdatedAt ||
+        (normalizedEntry.lastUpdatedAt === existingEntry.lastUpdatedAt && existingEntry.title === undefined && normalizedEntry.title !== undefined)) {
       entriesByKey.set(key, {
         ...normalizedEntry,
         _id: existingEntry?._id ?? getSearchHistoryEntryId(normalizedEntry.query, normalizedEntry.searchSettings),

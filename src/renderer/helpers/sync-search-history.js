@@ -152,6 +152,16 @@ function isSameSearchHistorySync(left, right) {
 const MARKS_STORAGE_KEY = 'opentubex.search-history-sync-marks'
 
 /**
+ * Where removal marks are kept: each sync account's data scope has its own,
+ * so another account never receives them.
+ * @param {{ syncServerUrl?: string, syncServerUsername?: string }} settings
+ * @param {string | null} dataScope
+ */
+export function searchHistoryMarksScope(settings, dataScope) {
+  return JSON.stringify([settings.syncServerUrl ?? '', settings.syncServerUsername ?? '', dataScope])
+}
+
+/**
  * The removals and clears of each data scope that the next sync shares. Every
  * window and the Android background sync share them through the storage.
  * @param {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null} storage
@@ -180,7 +190,7 @@ export function createSearchHistorySyncMarks(storage) {
     } catch {}
   }
 
-  // The shared data has no profile ID, which separate profiles have.
+  // A `searchHistoryMarksScope`, so never an inherited property's name
   const scopeKey = (/** @type {string | null} */ scope) => scope ?? ''
 
   /**
@@ -221,7 +231,11 @@ export function createSearchHistorySyncMarks(storage) {
      * @param {number} [at]
      */
     remove(scope, key, at = Date.now()) {
-      return update(scope, marks => ({ ...marks, removals: [...marks.removals.filter(removal => removal.key !== key), { key, at }] }))
+      return update(scope, marks => {
+        // A stale window or a clock set back must not shorten a removal.
+        const previous = marks.removals.find(removal => removal.key === key)?.at ?? 0
+        return { ...marks, removals: [...marks.removals.filter(removal => removal.key !== key), { key, at: Math.max(previous, at) }] }
+      })
     },
 
     /**
@@ -256,28 +270,32 @@ export const searchHistorySyncMarks = createSearchHistorySyncMarks(typeof localS
  * removals so devices that sync later remove them as well.
  * @param {{ getSearchHistory: () => Promise<unknown>, putSearchHistory: (value: SearchHistorySync) => Promise<void> }} client
  * @param {{ dispatch: (type: string, payload?: unknown) => Promise<any> }} store
- * @param {{ dataScope: string | null, cutoff: number | null, marks?: ReturnType<typeof createSearchHistorySyncMarks>, handlers: { find: () => Promise<any[]> } }} options
- *   `handlers` are the search history's datastore handlers
+ * @param {{ marksScope: string, cutoff: number | null, marks?: ReturnType<typeof createSearchHistorySyncMarks>, handlers: { find: () => Promise<any[]> } }} options
+ *   `marksScope` is the `searchHistoryMarksScope` of the sync, `handlers` are
+ *   the search history's datastore handlers
  * @returns {Promise<{ merged: SearchHistorySync, sent: SearchHistorySyncMarks }>} the merged
  *   collection, and the marks of this device it holds
  */
-export async function syncSearchHistory(client, store, { dataScope, cutoff, marks = searchHistorySyncMarks, handlers }) {
+export async function syncSearchHistory(client, store, { marksScope, cutoff, marks = searchHistorySyncMarks, handlers }) {
   // The saved searches, as the Android background sync loads none into the store
   const [remoteValue, local] = await Promise.all([client.getSearchHistory(), handlers.find()])
   const remote = mergeSearchHistorySync([remoteValue])
-  const sent = marks.read(dataScope)
   // Searches saved after this read are newer than every removal, so applying
   // the merge keeps them, and the sync they schedule uploads them.
-  const merged = mergeSearchHistorySync([
-    { entries: local, ...sent },
+  const applied = mergeSearchHistorySync([
+    { entries: local, ...marks.read(marksScope) },
     remote,
   ], cutoff)
+  // The datastore leaves out searches removed in any window since the read.
   await store.dispatch('applySyncedSearchHistory', {
-    entries: merged.entries,
-    removals: merged.removals,
-    clearedAt: merged.clearedAt,
+    entries: applied.entries,
+    removals: applied.removals,
+    clearedAt: applied.clearedAt,
     cutoff,
   })
+  // So does the upload, with the marks of those removals.
+  const sent = marks.read(marksScope)
+  const merged = mergeSearchHistorySync([applied, sent], cutoff)
   if (!isSameSearchHistorySync(merged, remote)) await client.putSearchHistory(merged)
   return { merged, sent }
 }

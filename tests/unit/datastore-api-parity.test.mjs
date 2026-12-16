@@ -475,6 +475,16 @@ const recorded = {
       },
       { name: 'sends nothing when nothing changed', args: [[]], result: [], reply: [] },
     ],
+    removeProfile: [
+      { name: 'refuses a missing profile ID', args: [''], rejects: /^invalid profile ID$/ },
+      {
+        name: 'sends the unpinned records',
+        args: ['main'],
+        result: [{ _id: 'main:video:a', commentIds: [], commentSnapshots: [], updatedAt: 2 }],
+        broadcasts: [upsert([{ _id: 'main:video:a', commentIds: [], commentSnapshots: [], updatedAt: 2 }])],
+      },
+      { name: 'sends nothing when the profile pinned nothing', args: ['main'], result: [], reply: [] },
+    ],
     deleteAll: [{
       name: 'sends the deletion',
       calls: [['deleteAll', []]],

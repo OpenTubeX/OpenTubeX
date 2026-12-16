@@ -77,7 +77,7 @@ import { DBCommentPinsHandlers, DBSearchHistoryHandlers, DBSettingHandlers, DBWa
 import { syncLiveReminders } from '../../helpers/sync-live-reminders'
 import { liveReminder } from '../../helpers/liveReminders'
 import { syncNotificationDismissals } from '../../helpers/sync-notification-dismissals'
-import { searchHistorySyncMarks, syncSearchHistory } from '../../helpers/sync-search-history'
+import { searchHistoryMarksScope, searchHistorySyncMarks, syncSearchHistory } from '../../helpers/sync-search-history'
 import { onCommentPinsSaved, syncCommentPins } from '../../helpers/sync-comment-pins'
 import { getRetentionCutoff } from '../../../history'
 import { getSettingsNotificationTarget, notificationHistory, recordNotification, removeOverNotifications } from '../../helpers/notificationHistory'
@@ -973,7 +973,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         break
       case 'searchHistory': {
         const { merged, sent } = await syncSearchHistory(targetClient, store, {
-          dataScope,
+          marksScope: searchHistoryMarksScope(settings, dataScope),
           cutoff: getRetentionCutoff(settings.searchHistoryRetentionDays),
           marks: searchHistorySyncMarks,
           // The data of the profile this sync merges, also after a profile switch
@@ -1317,7 +1317,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             if (collection === 'separateProfiles') uploadedSeparateProfiles = data
             if (collection === 'watchStats') await persistUploadedWatchStatsReset(data, store, dataScope)
             if (collection === 'history') await persistUploadedHistoryRepairs(data, store)
-            if (collection === 'searchHistory' && searchHistorySentMarks) await searchHistorySyncMarks.forget(dataScope, searchHistorySentMarks)
+            if (collection === 'searchHistory' && searchHistorySentMarks) await searchHistorySyncMarks.forget(searchHistoryMarksScope(settings, dataScope), searchHistorySentMarks)
           }
           // Untouched collections are still the downloaded value, and history
           // merges only write changed entries. Sending a collection to a worker

@@ -276,7 +276,7 @@ export function validateUnifiedBackup(data) {
     playlists: record => isRecord(record) && typeof record._id === 'string' && typeof record.playlistName === 'string' && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && typeof video.videoId === 'string'),
     history: record => isRecord(record) && typeof record.videoId === 'string' && (record.timeWatched === undefined || (Number.isFinite(record.timeWatched) && record.timeWatched >= 0)) && (record.watchProgress === undefined || (Number.isFinite(record.watchProgress) && record.watchProgress >= 0)),
     searchHistory: record => isRecord(record) && typeof record._id === 'string' && typeof record.query === 'string',
-    commentPins: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && Array.isArray(record.commentIds),
+    commentPins: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && Array.isArray(record.commentIds) && record.commentIds.every(commentId => typeof commentId === 'string'),
   }
   for (const [section, valid] of Object.entries(sections)) {
     if (Object.hasOwn(data, section) && (!Array.isArray(data[section]) || !data[section].every(valid))) throw new Error(`Invalid backup ${section}`)

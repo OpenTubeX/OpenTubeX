@@ -47,7 +47,7 @@ function createDevice(t, server) {
     handlers,
     marks,
     async sync(cutoff = null) {
-      const { sent } = await syncSearchHistory(client, store, { dataScope: null, cutoff, marks, handlers })
+      const { sent } = await syncSearchHistory(client, store, { marksScope: null, cutoff, marks, handlers })
       // The upload succeeded, see `persistUploaded`
       await marks.forget(null, sent)
     },

@@ -146,7 +146,9 @@ export function normalizePinState(pinState) {
         ))
     : []
   // Pins saved before they synced have no time, which every change is newer than.
-  const updatedAt = typeof pinState.updatedAt === 'number' && Number.isFinite(pinState.updatedAt) && pinState.updatedAt > 0
+  // Devices whose clocks are ahead save times in the future, but no corrupt
+  // value may outrank every later change.
+  const updatedAt = Number.isSafeInteger(pinState.updatedAt) && pinState.updatedAt > 0
     ? pinState.updatedAt
     : 0
 
@@ -239,6 +241,15 @@ export function mergeCommentPins(...values) {
     }
   }
   return normalizeCommentPins(merged)
+}
+
+/**
+ * Whether a `getCommentPinStorageKey` belongs to the profile.
+ * @param {string} key
+ * @param {string} profileId
+ */
+export function isProfileCommentPinKey(key, profileId) {
+  return key.startsWith(`${profileId}:video:`) || key.startsWith(`${profileId}:post:`)
 }
 
 /**
