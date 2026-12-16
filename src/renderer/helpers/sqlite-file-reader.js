@@ -79,7 +79,7 @@ export function parseColumnNames(sql) {
       rowId: integer && /\bprimary\s+key\b(?!\s+desc)/i.test(match[6]),
       defaultValue: parseDefaultValue(match[6]),
       // Records leave out virtual generated columns
-      virtual: /(?:^|\s)(?:generated\s+always\s+)?as\s*\(/i.test(match[6]) && !/\)\s*stored\b/i.test(match[6]),
+      virtual: isVirtualGenerated(match[6]),
     })
   }
   // So does an INTEGER column that a table constraint makes the only primary key column
@@ -95,6 +95,16 @@ export function parseColumnNames(sql) {
     ...(defaultValue !== null && { defaultValue }),
     ...(virtual && { virtual }),
   }))
+}
+
+/**
+ * Whether a column definition makes a virtual generated column, ignoring
+ * quoted text such as `DEFAULT 'saved as (copy)'`.
+ * @param {string} definition the column definition after its name
+ */
+function isVirtualGenerated(definition) {
+  const unquoted = definition.replaceAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]/g, "''")
+  return /(?:^|\s)(?:generated\s+always\s+)?as\s*\(/i.test(unquoted) && !/\)\s*stored\b/i.test(unquoted)
 }
 
 /**
