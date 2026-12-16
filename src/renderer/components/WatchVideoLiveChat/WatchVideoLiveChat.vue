@@ -312,6 +312,10 @@
           <div
             ref="commentListRef"
             class="liveChatCommentList"
+            @pointerover="activateRow"
+            @focusin="activateRow"
+            @pointerleave="leaveRows"
+            @focusout="blurRows"
           >
             <div
               v-for="comment in comments"
@@ -319,6 +323,8 @@
               v-memo="[comment.id, comment.deleted, revealedComments.has(comment.id), showLiveChatTimestamps, translationEnabled, chatTranslations.get(comment.id)]"
               class="comment"
               :class="[comment.superChat ? `superChatMessage ${comment.superChat.colorClass}` : '', { deleted: comment.deleted }]"
+              :data-message-id="comment.id"
+              :data-translatable="translationEnabled && !comment.deleted && comment.translatable ? '' : null"
             >
               <template
                 v-if="comment.superChat"
@@ -377,7 +383,14 @@
                   dir="auto"
                 />
                 <p
-                  v-if="chatTranslations.get(comment.id)?.status === 'shown'"
+                  v-if="chatTranslations.get(comment.id)?.status === 'loading'"
+                  class="chatTranslation superChatTranslation"
+                  role="status"
+                >
+                  {{ t('Video.Translating Chat Message') }}
+                </p>
+                <p
+                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown'"
                   class="chatTranslation superChatTranslation"
                   dir="auto"
                 >
@@ -455,7 +468,14 @@
                   />
                 </p>
                 <p
-                  v-if="chatTranslations.get(comment.id)?.status === 'shown'"
+                  v-if="chatTranslations.get(comment.id)?.status === 'loading'"
+                  class="chatTranslation"
+                  role="status"
+                >
+                  {{ t('Video.Translating Chat Message') }}
+                </p>
+                <p
+                  v-else-if="chatTranslations.get(comment.id)?.status === 'shown'"
                   class="chatTranslation"
                   dir="auto"
                 >
@@ -466,35 +486,26 @@
                   />{{ chatTranslations.get(comment.id).text }}
                 </p>
               </template>
-              <div
-                v-if="translationEnabled && !comment.deleted && comment.translatable"
-                class="chatActions"
-              >
-                <button
-                  type="button"
-                  class="chatActionButton"
-                  :class="{ active: chatTranslations.get(comment.id)?.status === 'shown' }"
-                  :disabled="chatTranslations.get(comment.id)?.status === 'loading'"
-                  :aria-busy="chatTranslations.get(comment.id)?.status === 'loading'"
-                  :aria-label="getTranslateLabel(comment.id)"
-                  :title="getTranslateLabel(comment.id)"
-                  @click="toggleTranslation(comment.id, comment.translationText)"
-                >
-                  <FtLoader
-                    v-if="chatTranslations.get(comment.id)?.status === 'loading'"
-                    inline
-                    size="14px"
-                    :label="getTranslateLabel(comment.id)"
-                    :tab-loading-indicator="false"
-                  />
-                  <FtIcon
-                    v-else
-                    :icon="['fas', 'language']"
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
             </div>
+            <Teleport
+              v-if="activeRow"
+              :to="activeRow"
+            >
+              <button
+                type="button"
+                class="chatTranslateButton"
+                :class="{ active: activeTranslation?.status === 'shown' }"
+                :disabled="activeTranslation?.status === 'loading'"
+                :aria-label="activeTranslateLabel"
+                :title="activeTranslateLabel"
+                @click="translateActiveRow"
+              >
+                <FtIcon
+                  :icon="['fas', 'language']"
+                  aria-hidden="true"
+                />
+              </button>
+            </Teleport>
           </div>
         </div>
       </div>
@@ -538,7 +549,6 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
-import FtLoader from '../FtLoader/FtLoader.vue'
 import LiveChatSkeleton from '../LiveChatSkeleton/LiveChatSkeleton.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
@@ -556,6 +566,7 @@ import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { MAX_LIVE_CHAT_ROWS, useLiveChatList } from '../../composables/useLiveChatList'
 import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/useChatTranslation'
+import { useActiveChatRow } from '../../composables/useActiveChatRow'
 import { tabPresentedKey } from '../../tabs/TabContext'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import {
@@ -688,11 +699,18 @@ const {
   translateAutomatically,
 } = useChatTranslation(() => isTabPresented?.value !== false)
 
-/** @param {string} id */
-function getTranslateLabel(id) {
-  const status = chatTranslations.get(id)?.status
+const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
+const activeTranslation = computed(() => activeRow.value ? chatTranslations.get(activeRow.value.dataset.messageId) : undefined)
+const activeTranslateLabel = computed(() => {
+  const status = activeTranslation.value?.status
   if (status === 'loading') return t('Video.Translating Chat Message')
   return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
+})
+
+function translateActiveRow() {
+  const id = activeRow.value?.dataset.messageId
+  const comment = comments.find(comment => comment.id === id)
+  if (comment) toggleTranslation(comment.id, comment.translationText)
 }
 const superChatComments = shallowReactive([])
 /** Expiry timers of the shown Super Chats, cleared with them. */

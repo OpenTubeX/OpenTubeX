@@ -116,18 +116,10 @@
 }
 
 /* Shows over the end of the message while the pointer or focus is on it. */
-.chatActions {
+.chatReplyButton {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
-  display: flex;
-  border-radius: var(--shape-corner-small);
-  background-color: var(--card-bg-color);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
-  opacity: 0;
-}
-
-.chatActionButton {
   display: grid;
   place-items: center;
   block-size: 26px;
@@ -135,40 +127,29 @@
   padding: 0;
   border: 0;
   border-radius: var(--shape-corner-small);
-  background: none;
+  background-color: var(--card-bg-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
   color: var(--primary-text-color);
   cursor: pointer;
+  opacity: 0;
 }
 
-.chatActionButton:hover {
+.chatReplyButton:hover {
   background-color: var(--side-nav-hover-color);
 }
 
-.chatActionButton.active {
-  color: var(--accent-color);
-}
-
-.chatActionButton:disabled {
-  cursor: progress;
-}
-
-.chatActions:focus-within,
-.chatActions:has(.chatActionButton:disabled),
-.comment:hover > .chatActions {
+.chatReplyButton:focus-visible,
+.comment:hover > .chatReplyButton {
   opacity: 1;
 }
 
-/* Without hovering, the buttons always show, beside the message. */
+/* Without hovering, the button always shows, beside the message. */
 @media (hover: none) {
-  .comment:has(> .chatActions) {
+  .comment:has(> .chatReplyButton) {
     padding-inline-end: 30px;
   }
 
-  .comment:has(> .chatActions.twoActions) {
-    padding-inline-end: 56px;
-  }
-
-  .chatActions {
+  .chatReplyButton {
     box-shadow: none;
     background: none;
     opacity: 0.7;

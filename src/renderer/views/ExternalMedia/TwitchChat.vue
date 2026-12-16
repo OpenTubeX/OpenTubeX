@@ -277,6 +277,10 @@
           <div
             ref="commentList"
             class="liveChatCommentList"
+            @pointerover="activateRow"
+            @focusin="activateRow"
+            @pointerleave="leaveRows"
+            @focusout="blurRows"
           >
             <TwitchChatMessage
               v-for="item in renderedMessages"
@@ -287,7 +291,6 @@
               :can-translate="translationEnabled && item.translatable"
               :translation="chatTranslations.get(item.message.id)"
               @reply="startReply"
-              @translate="translateMessage"
               @open-thread="openThread"
               @open-user="openUserCard"
             />
@@ -333,6 +336,10 @@
           <div
             ref="threadContent"
             class="liveChatCommentList"
+            @pointerover="activateRow"
+            @focusin="activateRow"
+            @pointerleave="leaveRows"
+            @focusout="blurRows"
           >
             <p
               v-if="threadView.missingStart"
@@ -349,12 +356,30 @@
               :can-translate="translationEnabled && item.translatable"
               :translation="chatTranslations.get(item.message.id)"
               @reply="startReply"
-              @translate="translateMessage"
               @open-user="openUserCard"
             />
           </div>
         </div>
       </section>
+      <Teleport
+        v-if="activeRow"
+        :to="activeRow"
+      >
+        <button
+          type="button"
+          class="chatTranslateButton"
+          :class="{ active: activeTranslation?.status === 'shown' }"
+          :disabled="activeTranslation?.status === 'loading'"
+          :aria-label="activeTranslateLabel"
+          :title="activeTranslateLabel"
+          @click="translateActiveRow"
+        >
+          <FtIcon
+            :icon="['fas', 'language']"
+            aria-hidden="true"
+          />
+        </button>
+      </Teleport>
       <!-- Like a thread, a viewer's card shows in place of the messages. -->
       <TwitchUserCard
         v-if="userCard"
@@ -659,6 +684,7 @@ import TwitchRewards from './TwitchRewards.vue'
 import TwitchChatMessage from './TwitchChatMessage.vue'
 import TwitchChatComposer from './TwitchChatComposer.vue'
 import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/useChatTranslation'
+import { useActiveChatRow } from '../../composables/useActiveChatRow'
 import { MODEL_LANGUAGES, toModelLanguage } from '../../helpers/translation/languages'
 import { normalizeYouTubeCaptionLanguageCode } from '../../helpers/player/youtubeCaptionLanguages'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
@@ -1321,9 +1347,19 @@ const {
   translateAutomatically,
 } = useChatTranslation(() => isTabPresented?.value !== false)
 
-/** @param {{ message: { id: string }, translationText: string }} item */
-function translateMessage(item) {
-  toggleTranslation(item.message.id, item.translationText)
+const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
+const activeTranslation = computed(() => activeRow.value ? chatTranslations.get(activeRow.value.dataset.messageId) : undefined)
+const activeTranslateLabel = computed(() => {
+  const status = activeTranslation.value?.status
+  if (status === 'loading') return t('Video.Translating Chat Message')
+  return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
+})
+
+function translateActiveRow() {
+  const id = activeRow.value?.dataset.messageId
+  const item = renderedMessages.value.find(item => item.message.id === id) ??
+    threadView.value?.items.find(item => item.message.id === id)
+  if (item) toggleTranslation(item.message.id, item.translationText)
 }
 
 /**

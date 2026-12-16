@@ -688,18 +688,11 @@
   vertical-align: -2px;
 }
 
-.chatActions {
+/* The one Translate button, which shows in the message that is hovered, tapped or focused. */
+.chatTranslateButton {
   position: absolute;
   inset-block-start: 2px;
   inset-inline-end: 0;
-  display: flex;
-  border-radius: var(--shape-corner-small);
-  background-color: var(--card-bg-color);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
-  opacity: 0;
-}
-
-.chatActionButton {
   display: grid;
   place-items: center;
   block-size: 26px;
@@ -707,38 +700,20 @@
   padding: 0;
   border: 0;
   border-radius: var(--shape-corner-small);
-  background: none;
+  background-color: var(--card-bg-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
   color: var(--primary-text-color);
   cursor: pointer;
 }
 
-.chatActionButton:hover {
+.chatTranslateButton:hover {
   background-color: var(--side-nav-hover-color);
 }
 
-.chatActionButton.active {
+.chatTranslateButton.active {
   color: var(--accent-color);
 }
 
-.chatActionButton:disabled {
+.chatTranslateButton:disabled {
   cursor: progress;
-}
-
-.chatActions:focus-within,
-.chatActions:has(.chatActionButton:disabled),
-.comment:hover > .chatActions {
-  opacity: 1;
-}
-
-/* Without hovering, the button always shows, beside the message. */
-@media (hover: none) {
-  .comment:has(> .chatActions) {
-    padding-inline-end: 30px;
-  }
-
-  .chatActions {
-    box-shadow: none;
-    background: none;
-    opacity: 0.7;
-  }
 }

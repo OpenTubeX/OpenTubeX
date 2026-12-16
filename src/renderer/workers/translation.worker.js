@@ -50,7 +50,7 @@ async function download(file) {
 async function fetchFile(file) {
   // A download that stops receiving data fails, however slowly it went before.
   const controller = new AbortController()
-  let stallTimer = setTimeout(() => controller.abort(), STALL_TIMEOUT_MS)
+  let stallTimer = setTimeout(() => controller.abort(new Error('The download stalled')), STALL_TIMEOUT_MS)
   const compressed = new Uint8Array(file.size)
   let loaded = 0
   try {
@@ -62,7 +62,7 @@ async function fetchFile(file) {
       const { done, value } = await reader.read()
       if (done) break
       clearTimeout(stallTimer)
-      stallTimer = setTimeout(() => controller.abort(), STALL_TIMEOUT_MS)
+      stallTimer = setTimeout(() => controller.abort(new Error('The download stalled')), STALL_TIMEOUT_MS)
       if (loaded + value.byteLength > compressed.byteLength) throw new Error('The download is larger than expected')
       compressed.set(value, loaded)
       loaded += value.byteLength
