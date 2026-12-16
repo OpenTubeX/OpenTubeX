@@ -5,8 +5,9 @@ async function expectValidScrollRange(content) {
     const section = element.querySelector(':scope > .section, :scope > .settingsSearchResults')
     const end = section.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop +
       Number.parseFloat(getComputedStyle(element).paddingBottom)
-    return element.scrollTop - Math.max(0, end - element.clientHeight)
-  })).toBeLessThanOrEqual(1)
+    // Scroll offsets snap to device pixels, so fractional UI Scale can stop up to one short of `end`.
+    return (element.scrollTop - Math.max(0, end - element.clientHeight)) * devicePixelRatio
+  })).toBeLessThanOrEqual(2)
   await content.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => content.evaluate(element => {
     const section = element.querySelector(':scope > .section, :scope > .settingsSearchResults')
@@ -20,7 +21,7 @@ async function expectValidScrollRange(content) {
     const thumb = handle.getBoundingClientRect()
     const expectedHeight = Math.max(Number.parseFloat(getComputedStyle(handle).minHeight) || 0,
       track.height * element.clientHeight / end)
-    return Math.abs(element.scrollTop - maxScroll) <= 1 &&
+    return Math.abs(element.scrollTop - maxScroll) * devicePixelRatio <= 2 &&
       !scrollbar.classList.contains('os-scrollbar-unusable') &&
       Math.abs(track.bottom - thumb.bottom) <= 1 && Math.abs(thumb.height - expectedHeight) <= 1
   })).toBe(true)
