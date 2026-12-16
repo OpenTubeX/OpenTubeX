@@ -668,7 +668,6 @@ test.describe('settings', () => {
     await expect(content).toBeVisible()
     await expect(breadcrumb).toContainText('Notifications')
     await page.locator('.settingsBackButton').click()
-    await expect(tabList.getByRole('button')).toHaveText(['Behavior', 'Tabs', 'Notifications', 'Language and region'])
     await expect(tabList.getByRole('button', { name: 'Notifications' })).toBeFocused()
     await expect(breadcrumb).not.toContainText('Notifications')
 

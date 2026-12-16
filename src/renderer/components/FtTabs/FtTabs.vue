@@ -100,6 +100,8 @@ function measureLabelsFit(resized = false) {
   // The first fit is the tabs' own, even where showing them resized the row
   emit('labels-fit', fit, resized && labelsFit !== undefined)
   labelsFit = fit
+  // Tells when the fit is known, such as to tests waiting for the owner's navigation
+  container.dataset.labelsFit = String(fit)
 }
 
 function scheduleFit() {
@@ -116,7 +118,9 @@ onMounted(() => {
   // width does, such as when the app font changes or loads. The row's own
   // height changes leave the fit as it is.
   resizeObserver = new ResizeObserver((entries) => {
-    if (entries.some(({ target }) => target !== root.value || target.clientWidth !== fittedWidth)) scheduleFit()
+    // Tabs that mounted hidden get their first fit before they paint
+    if (labelsFit === undefined) measureLabelsFit()
+    else if (entries.some(({ target }) => target !== root.value || target.clientWidth !== fittedWidth)) scheduleFit()
   })
   observeTabSizes()
   // Catches tabs that change or relabel, such as after a locale change, before they paint

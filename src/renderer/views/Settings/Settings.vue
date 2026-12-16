@@ -957,7 +957,9 @@ const sectionTabsFit = ref(true)
 const sectionTabOpen = ref(false)
 const showsSectionTabList = computed(() => !sectionTabsFit.value && Boolean(activeSettingsSection.value?.tabs))
 const isSectionTabListOpen = computed(() => showsSectionTabList.value && !sectionTabOpen.value)
-const openSectionTabItem = computed(() => showsSectionTabList.value && sectionTabOpen.value
+// Keyboard Shortcuts and the Profile Manager replace the open tab, which shows again once they close
+const openSectionTabItem = computed(() => showsSectionTabList.value && sectionTabOpen.value &&
+  !isKeyboardShortcutPromptOpen.value && !isProfileManagerOpen.value
   ? activeSettingsSection.value.tabs.find(({ id }) => id === activeSectionTab.value) ?? null
   : null)
 const sectionTabListItems = computed(() => activeSettingsSection.value?.tabs?.map(tab => ({

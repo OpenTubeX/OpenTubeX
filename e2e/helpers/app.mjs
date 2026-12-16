@@ -1515,6 +1515,9 @@ export async function goToSettingsSection(page, section) {
   // Where its tab bar's labels don't fit, a category lists its tabs instead.
   const tabList = page.locator('.settingsSectionTabList')
   await expect(content.or(tabList)).toBeVisible()
+  // A category that mounts hidden, as on phones, learns whether its labels fit once it shows.
+  const tabBar = page.locator('.settingsWindow .settingsSectionTabs')
+  if (await tabBar.count() > 0) await expect(tabBar).toHaveAttribute('data-labels-fit', /^(true|false)$/)
   if (await tabList.isVisible()) {
     await (tab ? tabList.locator(`[data-settings-subsection="${tab}"]`) : tabList.locator('[data-settings-subsection]').first()).click()
     await expect(content).toBeVisible()
