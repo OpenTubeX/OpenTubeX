@@ -69,18 +69,21 @@ function isMistypedRecoveryPhrase(passphrase) {
  * Derives the privacy key from a passphrase or recovery phrase. An existing
  * passphrase made of word-list words may differ from its canonical phrase in
  * case or spacing, so it is tried as typed when the canonical phrase fails.
- * A new key comes from the passphrase as given: it may be a custom passphrase
- * that only resembles a recovery phrase.
+ * A new key comes from the passphrase as given, in Unicode NFC: it may be a
+ * custom passphrase that only resembles a recovery phrase.
  * @param {string | null | undefined} payload Encrypted data the key must decrypt, if the account has any
  * @param {string} passphrase
  * @param {string} [context] What the payload holds, required with a payload
  */
 export async function preparePrivacyKeyFromPassphrase(payload, passphrase, context) {
   const phrase = normalizeRecoveryPhrase(passphrase)
-  if (!payload) return preparePrivacyKey(payload, phrase ?? passphrase)
+  // Keyboards and devices enter characters such as ä composed or decomposed.
+  const composed = passphrase.normalize('NFC')
+  if (!payload) return preparePrivacyKey(payload, phrase ?? composed)
 
   let lastError
-  for (const candidate of new Set([phrase ?? passphrase, passphrase])) {
+  // Earlier versions derived keys from the passphrase without normalizing it.
+  for (const candidate of new Set([phrase ?? composed, passphrase, passphrase.normalize('NFD')])) {
     try {
       return await preparePrivacyKey(payload, candidate, context)
     } catch (error) {

@@ -88,7 +88,8 @@ export async function hashPassword (password) {
   const salt = new Uint8Array(SALT_BYTES)
   globalThis.crypto.getRandomValues(salt)
 
-  const hash = await derivePasswordKey(password, salt, HASH_ITERATIONS)
+  // Keyboards and devices enter characters such as ä composed or decomposed.
+  const hash = await derivePasswordKey(password.normalize('NFC'), salt, HASH_ITERATIONS)
 
   return [
     HASH_PREFIX,
@@ -104,7 +105,7 @@ export async function verifyPassword (password, storedPassword) {
   }
 
   if (!isHashedPassword(storedPassword)) {
-    return password === storedPassword
+    return password.normalize('NFC') === storedPassword.normalize('NFC')
   }
 
   const [, iterationsString, saltBase64, hashBase64] = storedPassword.split('$')
@@ -117,9 +118,11 @@ export async function verifyPassword (password, storedPassword) {
   try {
     const salt = base64ToBytes(saltBase64)
     const expectedHash = base64ToBytes(hashBase64)
-    const actualHash = await derivePasswordKey(password, salt, iterations)
-
-    return constantTimeEqual(actualHash, expectedHash)
+    // Earlier versions hashed the password without normalizing it.
+    for (const candidate of new Set([password.normalize('NFC'), password, password.normalize('NFD')])) {
+      if (constantTimeEqual(await derivePasswordKey(candidate, salt, iterations), expectedHash)) return true
+    }
+    return false
   } catch {
     return false
   }
