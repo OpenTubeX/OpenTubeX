@@ -72,7 +72,7 @@ test('rows written before a column was added read its default, and virtual colum
     `CREATE TABLE streams (
       uid INTEGER PRIMARY KEY, -- the row ID, (with a comma) in a comment
       title TEXT, /* old, block comment */
-      note TEXT DEFAULT 'saved as (copy)',
+      note TEXT DEFAULT 'saved as (copy)' /*/ as (x) */,
       upper_title TEXT GENERATED ALWAYS AS (upper(title)) VIRTUAL,
       length INTEGER GENERATED ALWAYS AS (length(title)) STORED
     )`,
@@ -80,10 +80,12 @@ test('rows written before a column was added read its default, and virtual colum
     'ALTER TABLE streams ADD COLUMN views INTEGER NOT NULL DEFAULT -7',
     'ALTER TABLE streams ADD COLUMN kind TEXT NOT NULL DEFAULT (\'it\'\'s\')',
     'ALTER TABLE streams ADD COLUMN live INTEGER NOT NULL DEFAULT FALSE',
+    'ALTER TABLE streams ADD COLUMN code TEXT DEFAULT 7',
+    'ALTER TABLE streams ADD COLUMN rank INTEGER CHECK (rank != \'default 9 x\') DEFAULT \'5\'',
     'INSERT INTO streams (title, views, kind, live) VALUES (\'new\', 3, \'video\', 1)',
   ])
   const [old, added] = openSqliteDatabase(bytes).rows('streams')
-  assert.deepEqual(old, { uid: 1, title: 'old', note: 'kept', upper_title: null, length: 3, views: -7, kind: 'it\'s', live: 0 })
+  assert.deepEqual(old, { uid: 1, title: 'old', note: 'kept', upper_title: null, length: 3, views: -7, kind: 'it\'s', live: 0, code: '7', rank: 5 })
   assert.equal(added.views, 3)
   assert.equal(added.kind, 'video')
   assert.equal(added.live, 1)

@@ -35,7 +35,10 @@ export function parseColumnNames(sql) {
   for (let position = 0; position < body.length; position++) {
     const char = body[position]
     if (comment !== null) {
-      if (comment === '--' ? char === '\n' : body.startsWith('*/', position - 1)) comment = null
+      if (comment === '--' ? char === '\n' : body.startsWith('*/', position)) {
+        if (comment === '/*') position++
+        comment = null
+      }
       continue
     }
     if (quote !== null) {
@@ -103,7 +106,7 @@ export function parseColumnNames(sql) {
  * @param {string} definition the column definition after its name
  */
 function isVirtualGenerated(definition) {
-  const unquoted = definition.replaceAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]/g, "''")
+  const unquoted = blankQuotedText(definition)
   return /(?:^|\s)(?:generated\s+always\s+)?as\s*\(/i.test(unquoted) && !/\)\s*stored\b/i.test(unquoted)
 }
 
@@ -115,12 +118,43 @@ function isVirtualGenerated(definition) {
  * @returns {string | number | null}
  */
 function parseDefaultValue(definition) {
-  const literal = definition.match(/\bdefault\s+(?:\(\s*)?('(?:[^']|'')*'|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|true|false)(?=\s*\)|\s|$)/i)?.[1]
+  // The DEFAULT keyword outside quoted text, such as a CHECK constraint's string
+  const start = blankQuotedText(definition).search(/\bdefault\s/i)
+  if (start === -1) return null
+  const literal = definition.slice(start).match(/^default\s+(?:\(\s*)?('(?:[^']|'')*'|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|true|false)(?=\s*\)|\s|$)/i)?.[1]
   if (literal === undefined) return null
-  if (literal.startsWith('\'')) return literal.slice(1, -1).replaceAll('\'\'', '\'')
-  if (/^true$/i.test(literal)) return 1
-  if (/^false$/i.test(literal)) return 0
-  return Number(literal)
+  /** @type {string | number} */
+  let value
+  if (literal.startsWith('\'')) value = literal.slice(1, -1).replaceAll('\'\'', '\'')
+  else if (/^true$/i.test(literal)) value = 1
+  else if (/^false$/i.test(literal)) value = 0
+  else value = Number(literal)
+  return applyAffinity(value, definition)
+}
+
+/**
+ * Converts a default to the column's type affinity, as SQLite does when it
+ * stores the value. https://www.sqlite.org/datatype3.html#type_affinity
+ * @param {string | number} value
+ * @param {string} definition the column definition after its name
+ */
+function applyAffinity(value, definition) {
+  const type = definition.match(/^(.*?)(?=\s+(?:constraint|primary|not|null|unique|check|default|collate|references|generated|as)\b|$)/is)?.[1].toUpperCase() ?? ''
+  if (type.includes('INT') || (!/CHAR|CLOB|TEXT|BLOB/.test(type) && type !== '')) {
+    // INTEGER, REAL and NUMERIC affinity keep text that reads as a number as that number
+    return typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : value
+  }
+  if (/CHAR|CLOB|TEXT/.test(type)) return String(value)
+  return value
+}
+
+/**
+ * Replaces quoted strings and identifiers with spaces of the same length, so
+ * keywords inside them are not found.
+ * @param {string} definition
+ */
+function blankQuotedText(definition) {
+  return definition.replaceAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]/g, quoted => ' '.repeat(quoted.length))
 }
 
 /**
