@@ -939,12 +939,24 @@ function setCommentPins(pins) {
   const contentKey = commentPinStorageKey.value
   if (loadedCommentPinKey !== contentKey) return
   showCommentPins(pins, contentKey)
-  saveCommentPins(contentKey, pins, commentPinScope.value).catch(error => console.error('Unable to save the pinned comments', error))
+  const save = saveCommentPins(contentKey, pins, commentPinScope.value)
+    .catch(error => console.error('Unable to save the pinned comments', error))
+  lastCommentPinSave = save
 }
+
+/** The last save of the pins shown. The datastore applies saves in order. */
+let lastCommentPinSave = Promise.resolve()
 
 readCommentPins(commentPinStorageKey.value)
 // Sync and other windows can pin or unpin comments of this video meanwhile.
-onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, pins => showCommentPins(pins)))
+// Their change can predate a save of this window that has not finished, so
+// the saved pins are read again once it has.
+onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, () => {
+  const contentKey = commentPinStorageKey.value
+  lastCommentPinSave.then(() => {
+    if (commentPinStorageKey.value === contentKey) readCommentPins(contentKey)
+  })
+}))
 let fullscreenScrollTop = 0
 // Bumped whenever the loaded list is replaced, so responses for the previous
 // list (another sort order, a reload, another highlighted comment) are dropped.

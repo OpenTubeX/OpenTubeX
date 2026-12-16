@@ -149,7 +149,7 @@ test('a scope counts as synced once a sync began to share it, until the device l
   // A refused write is saved again by the next sync.
   const setItem = storage.setItem
   storage.setItem = () => { throw new Error('quota') }
-  await marks.markSynced('scope')
+  await assert.rejects(marks.markSynced('scope'))
   assert.equal(marks.hasSynced('scope'), true)
   storage.setItem = setItem
   await marks.markSynced('scope')
@@ -157,6 +157,16 @@ test('a scope counts as synced once a sync began to share it, until the device l
   assert.equal(marks.hasSynced('other scope'), false)
   await marks.clearAll()
   assert.equal(createSearchHistorySyncMarks(storage).hasSynced('scope'), false)
+
+  // A removed separate profile's marks go, so a profile restored with its ID starts without them.
+  const profileScope = JSON.stringify(['url', 'user', 'profile'])
+  await marks.markSynced(profileScope)
+  await marks.clear(profileScope, 10)
+  await marks.clear(JSON.stringify(['url', 'user', null]), 10)
+  await marks.forgetDataScope('profile')
+  assert.equal(marks.hasSynced(profileScope), false)
+  assert.equal(marks.read(profileScope).clearedAt, 0)
+  assert.equal(marks.read(JSON.stringify(['url', 'user', null])).clearedAt, 10)
 })
 
 test('searches, removals, and clears sync between devices without bringing removed searches back', async (t) => {

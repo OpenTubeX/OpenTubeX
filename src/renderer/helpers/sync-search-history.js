@@ -303,18 +303,20 @@ export function createSearchHistorySyncMarks(storage) {
     /**
      * Records that a sync is about to share this scope's searches with its
      * account. Before the upload, so removals made while it runs are marked too.
+     * Rejects when the storage refuses it.
      * @param {string | null} scope
      */
     markSynced(scope) {
       if (scope === null) return Promise.resolve()
-      return withLock(MARKS_STORAGE_KEY, () => {
+      // Async, so a refused write rejects instead of throwing inside the lock
+      return withLock(MARKS_STORAGE_KEY, async () => {
         const saved = readSavedSyncedScopes()
         if (storage && saved.includes(scope)) return
         unsavedSyncedScopes.add(scope)
-        try {
-          storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify([...new Set([...saved, ...unsavedSyncedScopes])]))
-          if (storage) unsavedSyncedScopes = new Set()
-        } catch {}
+        // A refused write throws, so the sync uploads nothing it would not
+        // remember after a restart. A later sync saves it again.
+        storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify([...new Set([...saved, ...unsavedSyncedScopes])]))
+        if (storage) unsavedSyncedScopes = new Set()
       })
     },
 
@@ -325,6 +327,30 @@ export function createSearchHistorySyncMarks(storage) {
      */
     hasSynced(scope) {
       return scope !== null && (unsavedSyncedScopes.has(scope) || readSavedSyncedScopes().includes(scope))
+    },
+
+    /**
+     * Forgets the marks of a removed separate profile, so a profile restored
+     * with its ID later starts without them.
+     * @param {string} dataScope
+     */
+    forgetDataScope(dataScope) {
+      const ofDataScope = (/** @type {string} */ scope) => {
+        try {
+          const parsed = JSON.parse(scope)
+          return Array.isArray(parsed) && parsed[2] === dataScope
+        } catch {
+          return false
+        }
+      }
+      return withLock(MARKS_STORAGE_KEY, () => {
+        writeAll(Object.fromEntries(Object.entries(readAll()).filter(([scope]) => !ofDataScope(scope))))
+        unsavedSyncedScopes = new Set([...unsavedSyncedScopes].filter(scope => !ofDataScope(scope)))
+        try {
+          const saved = readSavedSyncedScopes()
+          if (saved.some(ofDataScope)) storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify(saved.filter(scope => !ofDataScope(scope))))
+        } catch {}
+      })
     },
 
     /** Forgets every account's marks, for when the device leaves its account. */

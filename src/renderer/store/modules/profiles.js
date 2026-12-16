@@ -12,6 +12,7 @@ import { withProfileSettingsLock } from './settings'
 import { settleScopedActions } from '../../helpers/dataScopeActions'
 import { trackDataScopeLoad } from '../../helpers/sync-data-scope.js'
 import { removeProfileCommentPins } from '../../helpers/commentPins'
+import { searchHistorySyncMarks } from '../../helpers/sync-search-history'
 
 /**
  * A profile's subscriptions without a reactive proxy per channel. Mutations
@@ -473,6 +474,7 @@ const actions = {
       if (!separate) await removeProfileCommentPins(profileId, otherProfileIds).catch(error => console.error(error))
       if (separate) {
         await forgetWatchQueueScope(profileId).catch(error => console.error(error))
+        await searchHistorySyncMarks.forgetDataScope(profileId).catch(error => console.error(error))
         if (rootState.settings?.syncServerScopedWatchStatsResets?.[profileId]) {
           await dispatch('updateWatchStatsReset', { scope: profileId, reset: null }).catch(error => console.error(error))
         }
