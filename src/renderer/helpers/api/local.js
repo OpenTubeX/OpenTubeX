@@ -2393,7 +2393,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   }
   const streamPoToken = usesVisionOsStreams || usesAccountStreams ? undefined : contentPoToken
 
-  // VR180 videos' mesh streams pack both eyes' half spheres side by side
+  // VR180 videos' mesh streams hold a half sphere, for one eye or both eyes side by side
   let isVr180 = playerResponse.data.playerConfig?.vrConfig?.partialSpherical === true
 
   if (hasTrailer && info.playability_status.status !== 'OK') {

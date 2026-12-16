@@ -2033,6 +2033,7 @@ import { AutoQualityAbrManager, supportsSmoothCodecSwitching } from '../../helpe
 import { chooseStartVariant, loadBandwidthEstimate, saveBandwidthEstimate } from '../../helpers/player/startQuality'
 import { getDashDecodingConfigs, installDecodingInfoCache, prewarmDecodingInfo } from '../../helpers/player/decodingInfoCache'
 import { voidWebmProjection } from '../../helpers/player/webmProjection'
+import { readVrLayout } from '../../helpers/player/vrLayout'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPluginOnce } from '../../helpers/capacitorPlugins'
 import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
@@ -3821,9 +3822,43 @@ function silenceSkippingResponseFilter(type, response, context) {
   }
 }
 
+let vrLayoutGeneration = 0
+/** @type {string | null} */
+let vrLayoutKey = null
+
 /** @type {shaka.extern.ResponseFilter} */
 function webmProjectionResponseFilter(type, response) {
-  if (type === RequestType.SEGMENT && response.data) voidWebmProjection(response.data)
+  if (type !== RequestType.SEGMENT || !response.data) return
+  // Read the layout before the Projection element is voided
+  if (props.vrProjection === 'VR180') applyVrLayout(readVrLayout(response.data))
+  voidWebmProjection(response.data)
+}
+
+/**
+ * Hands the stereo mode and the mesh of a VR180 stream's initialization
+ * segment to Shaka. YouTube's side-by-side streams map the view with a mesh
+ * instead of a half-equirectangular projection, and its WEB streams hold a
+ * single view.
+ * @param {ReturnType<typeof readVrLayout>} pendingLayout
+ */
+async function applyVrLayout(pendingLayout) {
+  if (pendingLayout === null) return
+  const generation = vrLayoutGeneration
+  try {
+    const layout = await pendingLayout
+    if (generation !== vrLayoutGeneration || layout.key === vrLayoutKey) return
+    vrLayoutKey = layout.key
+    ui?.getControls()?.ftSetVrLayout(layout)
+  } catch (error) {
+    console.error('Failed to read the layout of the VR video', error)
+  }
+}
+
+function resetVrLayout() {
+  vrLayoutGeneration++
+  if (vrLayoutKey === null) return
+  vrLayoutKey = null
+  ui?.getControls()?.ftSetVrLayout(null)
 }
 
 /** @type {shaka.extern.ResponseFilter} */
@@ -5552,7 +5587,8 @@ const uiConfig = computed(() => {
       ? TrackLabelFormat.LABEL
       : TrackLabelFormat.LANGUAGE,
     displayInVrMode: useVrMode.value,
-    // VR180 streams show a half sphere, with the eyes side by side in each frame
+    // VR180 streams show a half sphere. Their initialization segments tell whether the eyes
+    // are side by side and give the mesh, see applyVrLayout, which replaces this default.
     defaultVrProjectionMode: props.vrProjection === 'VR180' ? 'halfequirectangular' : 'equirectangular',
     vrSideBySide: props.vrProjection === 'VR180',
   }
@@ -13054,6 +13090,7 @@ onMounted(async () => {
   player.addEventListener('loading', resetSegmentTimeouts)
   player.addEventListener('segmentappended', resetSegmentTimeouts)
   player.addEventListener('loading', () => { bandwidthEstimateSegments = 0 })
+  player.addEventListener('loading', resetVrLayout)
   player.addEventListener('segmentappended', saveMeasuredBandwidth)
 
   player.addEventListener('error', event => handleError(event.detail, 'shaka error handler'))

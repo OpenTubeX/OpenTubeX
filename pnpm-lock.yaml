@@ -179,7 +179,7 @@ patchedDependencies:
   '@capawesome/capacitor-screen-orientation@8.0.4': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.47': c11499c5818b597097473fcaf1e7e2caa13fcca21f9a4a10cbc0b1158c70ea8a
-  shaka-player@5.3.7: 6610d0704713a72273a1b7dd6d92209345d8fc73cea49cc41bc1b9b1e0314b0e
+  shaka-player@5.3.7: ef56490a7cec3598b3b75a3828f38c784fe58f5d4b659b81975aa36c5b4f648b
   vue-sonner@2.0.9: e778efa69ee00b0c8683a067150b163d9f7b135c2c8d68f9124c6d0fe033a14d
   youtubei.js@18.3.0: dfc196d71ef98f8be7718f1e8f4ba0deeddf47c1b4cd3c6fb42e2d6a29eff152
 
@@ -351,7 +351,7 @@ importers:
         version: 1.6.1
       shaka-player:
         specifier: ^5.3.7
-        version: 5.3.7(patch_hash=6610d0704713a72273a1b7dd6d92209345d8fc73cea49cc41bc1b9b1e0314b0e)
+        version: 5.3.7(patch_hash=ef56490a7cec3598b3b75a3828f38c784fe58f5d4b659b81975aa36c5b4f648b)
       string-argv:
         specifier: ^0.4.0
         version: 0.4.0
@@ -8655,7 +8655,7 @@ snapshots:
       gopd: 1.2.0
       has-property-descriptors: 1.0.2
 
-  shaka-player@5.3.7(patch_hash=6610d0704713a72273a1b7dd6d92209345d8fc73cea49cc41bc1b9b1e0314b0e): {}
+  shaka-player@5.3.7(patch_hash=ef56490a7cec3598b3b75a3828f38c784fe58f5d4b659b81975aa36c5b4f648b): {}
 
   shebang-command@2.0.0:
     dependencies:

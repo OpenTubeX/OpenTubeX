@@ -1275,7 +1275,7 @@ async function loadYtDlpPlaybackSource(
       continue
     }
 
-    // VR180's mesh formats pack both eyes side by side, while the others are a flat view
+    // VR180's mesh formats hold a half sphere, while the others are a flat view
     if (vr180) info = { ...info, formats: info.formats.filter(format => !isMeshFormat(format)) }
 
     // A renderer probe can omit formats even when yt-dlp's metadata is complete.
