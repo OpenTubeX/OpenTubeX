@@ -72,10 +72,11 @@ export function parseThumbnailFileName(pattern, { date, videoId, title, channelN
     throw new Error(t('Settings.Player Settings.Screenshot.Error.Forbidden Characters'))
   }
 
-  const fileName = truncateFilenameStem(pieces.map((piece, index) => index % 2 === 1 ? keywords[piece] : piece).join(''))
+  // Marked before truncating, so the underscore stays within the byte limit
+  const fileName = truncateFilenameStem(pieces.map((piece, index) => index % 2 === 1 ? keywords[piece] : piece).join('')
+    .replace(WINDOWS_RESERVED_NAME, '$1_'))
     // Windows drops trailing dots and spaces
     .replace(/[. ]+$/, '')
-    .replace(WINDOWS_RESERVED_NAME, '$1_')
   if (fileName === '') {
     throw new Error(t('Settings.Player Settings.Screenshot.Error.Empty File Name'))
   }

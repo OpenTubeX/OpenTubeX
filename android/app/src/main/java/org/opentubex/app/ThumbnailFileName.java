@@ -67,7 +67,8 @@ final class ThumbnailFileName {
             literalStart = matcher.end();
         }
         // Windows drops trailing dots and spaces
-        String fileName = WINDOWS_RESERVED_NAME.matcher(truncate(result.toString()).replaceAll("[. ]+$", "")).replaceFirst("$1_");
+        // Marked before truncating, so the underscore stays within the byte limit
+        String fileName = truncate(WINDOWS_RESERVED_NAME.matcher(result).replaceFirst("$1_")).replaceAll("[. ]+$", "");
         if (fileName.isEmpty()) throw new InvalidPatternException("Empty File Name");
         return fileName;
     }
