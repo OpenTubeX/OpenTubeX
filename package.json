@@ -128,6 +128,7 @@
     "quickjs-emscripten-core": "^0.32.0",
     "sax": "^1.6.1",
     "shaka-player": "^5.3.7",
+    "string-argv": "^0.4.0",
     "swiper": "^14.5.0",
     "vue": "^3.5.47",
     "vue-i18n": "^11.4.27",

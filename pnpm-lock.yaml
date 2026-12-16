@@ -343,6 +343,9 @@ importers:
       shaka-player:
         specifier: ^5.3.7
         version: 5.3.7(patch_hash=6610d0704713a72273a1b7dd6d92209345d8fc73cea49cc41bc1b9b1e0314b0e)
+      string-argv:
+        specifier: ^0.4.0
+        version: 0.4.0
       swiper:
         specifier: ^14.5.0
         version: 14.5.0
@@ -4182,6 +4185,10 @@ packages:
   stream-buffers@2.2.0:
     resolution: {integrity: sha512-uyQK/mx5QjHun80FLJTfaWE7JtwfRMKBLkMne6udYOmvH0CawotVa7TfgYHzAnpphn4+TweIx1QKMnRIbipmUg==}
     engines: {node: '>= 0.10.0'}
+
+  string-argv@0.4.0:
+    resolution: {integrity: sha512-UOtaksJ3SK3KLHba2i9I27fvuZNfBlImDP5wKsCOxCDMRDNxlipCe8rmnUAaDpqlQ93upnA0SzF2pjWhttozSA==}
+    engines: {node: '>=16.20.0'}
 
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
@@ -8691,6 +8698,8 @@ snapshots:
   stat-mode@1.0.0: {}
 
   stream-buffers@2.2.0: {}
+
+  string-argv@0.4.0: {}
 
   string-width@4.2.3:
     dependencies:

@@ -92,6 +92,7 @@ updates:
       - dependency-name: "rspack-vue-loader"
       - dependency-name: "sax"
       - dependency-name: "srcset"
+      - dependency-name: "string-argv"
       - dependency-name: "typescript"
       - dependency-name: "unist-util-visit"
       - dependency-name: "vfile"
