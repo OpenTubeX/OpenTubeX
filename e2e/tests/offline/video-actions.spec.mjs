@@ -1282,7 +1282,7 @@ test.describe('video downloads', () => {
     await page.getByRole('listbox', { name: 'Template' })
       .getByRole('option', { name: 'Subtitles - SRT', exact: true }).click()
     await expect(page.getByRole('combobox', { name: 'Subtitle Format' })).toContainText('SRT')
-    const templateName = await templateSelect.textContent()
+    const templateName = (await templateSelect.textContent()).trim()
     // hiding the options that don't apply to subtitles would resize the modal
     expect(await promptCard.evaluate(card => card.offsetHeight)).toBe(heightWithVideoOptions)
 
@@ -1318,7 +1318,7 @@ test.describe('video downloads', () => {
     const downloadRow = page.locator('.downloadRow').filter({ hasText: 'Bookmarkable video' })
     // The picked languages no longer match the template
     await expect(downloadRow.locator('.downloadSummary')).toBeVisible()
-    await expect(downloadRow.locator('.downloadSummary')).not.toHaveText(templateName)
+    await expect(downloadRow.locator('.downloadSummary')).not.toContainText(templateName)
     await expect(downloadRow.locator('.destination')).toHaveText([
       path.join(app.userDataDir, 'subtitles.en.srt'),
       path.join(app.userDataDir, 'subtitles.de.srt')

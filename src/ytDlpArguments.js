@@ -483,8 +483,10 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   args.push('--output', outputTemplate)
   if (!isRemotePlaylist && videoIds.length > 0) args.push('--parse-metadata', LOCAL_PLAYLIST_INDEX_METADATA)
 
-  // The audio tracks to download by language, instead of yt-dlp's choice of the original one
-  const audioLanguages = Array.isArray(payload.audioLanguages)
+  // The audio tracks to download by language, instead of yt-dlp's choice of the original one.
+  // A format the custom arguments select takes precedence, even one set before ours.
+  const selectsFormat = [...globalCustomArgs, ...customArgs].some(argument => matchesOption(argument, ['--format'], 'f'))
+  const audioLanguages = !selectsFormat && Array.isArray(payload.audioLanguages)
     ? [...new Set(payload.audioLanguages.filter(language => typeof language === 'string' && AUDIO_LANGUAGE_REGEX.test(language)))]
         .slice(0, MAX_AUDIO_LANGUAGES)
     : []

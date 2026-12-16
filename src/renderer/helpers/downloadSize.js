@@ -95,18 +95,30 @@ function canPredict(info) {
   return info?.formats?.length > 0 && !info.isLive && info.liveStatus !== 'is_upcoming'
 }
 
-// The best audio format of each language, or null unless every language has one
-function languageAudio(formats, languages) {
+// The audio format yt-dlp picks for each language, or null unless every language has one.
+// Like the separate audio in selectVideoStreams, a video codec preference also ranks audio codecs.
+function languageAudio(formats, languages, videoCodec) {
   if (!Array.isArray(languages) || languages.length === 0) return null
-  const audio = languages.map(language => formats.findLast(format =>
-    format.vcodec === 'none' && hasAudio(format) && format.language === language))
+  const audio = languages.map((language) => {
+    let picked = null
+    let bestRank = -Infinity
+    for (const format of formats) {
+      if (format.vcodec !== 'none' || !hasAudio(format) || format.language !== language) continue
+      const rank = videoCodec ? codecRank(format.acodec, AUDIO_CODEC_ORDER) : 0
+      if (rank >= bestRank) {
+        picked = format
+        bestRank = rank
+      }
+    }
+    return picked
+  })
   return audio.every(Boolean) ? audio : null
 }
 
 // Picked audio tracks join a video-only stream (`bv`), unless the video lacks one of them
 // or a video-only stream. Otherwise yt-dlp falls back to `bv*+ba/b`.
 function downloadStreams(formats, options, quality) {
-  const tracks = languageAudio(formats, options.audioLanguages)
+  const tracks = languageAudio(formats, options.audioLanguages, options.videoCodec)
   const video = tracks && selectVideoStreams(formats, quality, options.videoCodec, true).video
   if (video) return { video, audio: tracks }
   const streams = selectVideoStreams(formats, quality, options.videoCodec)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
+import { ALLOWED_PREFIXES, AUDIO_LANGUAGE_REGEX, DENIED_CUSTOM_ARGS, MAX_AUDIO_LANGUAGES, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../src/renderer/helpers/downloadSize.js'
 
@@ -287,6 +287,10 @@ test('downloads pick audio tracks by validated language and tag merged tracks wi
   for (const audioLanguages of [undefined, [], ['de;rm'], 'de']) {
     assert.ok(!argsFor({ mode: 'video', audioLanguages }).includes('-f'))
   }
+  // A format the custom arguments select wins, even a global one set before the picked tracks
+  const custom = buildYtDlpDownloadArguments({ videoId, filenameTemplate: '{title}.{ext}', mode: 'video', audioLanguages: ['de', 'en'] }, '-f best').args
+  assert.deepEqual(custom.filter(argument => argument === '-f' || argument === '--audio-multistreams'), ['-f'])
+  assert.ok(!argsFor({ mode: 'video', audioLanguages: ['de'], customArgs: '--format=bv' }).some(argument => argument.includes('language=')))
 })
 
 test('download audio tracks list each language once with the default track first', () => {
@@ -313,6 +317,16 @@ test('download audio tracks list each language once with the default track first
   assert.equal(estimateDownloadSize(info, picked, ''), 16000000)
   // A missing track falls back to yt-dlp's default selection
   assert.equal(estimateDownloadSize(info, { mode: 'video', audioLanguages: ['fr'] }, ''), 50000000)
+  // A codec preference ranks each language's audio codecs, like yt-dlp's `-S codec:…`
+  const dubbed = {
+    formats: [
+      { vcodec: 'none', acodec: 'opus', language: 'de-DE', filesize: 1000000 },
+      { vcodec: 'none', acodec: 'mp4a.40.2', language: 'de-DE', audio_channels: 6, filesize: 2000000 },
+      { vcodec: 'avc1.640028', acodec: 'none', width: 1280, height: 720, filesize: 10000000 }
+    ].map(mapPlaybackFormat)
+  }
+  assert.equal(estimateDownloadSize(dubbed, { mode: 'video', audioLanguages: ['de-DE'] }, ''), 12000000)
+  assert.equal(estimateDownloadSize(dubbed, { mode: 'video', videoCodec: 'h264', audioLanguages: ['de-DE'] }, ''), 11000000)
   assert.equal(estimateDownloadSize(info, { mode: 'audio', audioLanguages: ['de-DE'] }, ''), 2000000)
 })
 
@@ -463,4 +477,8 @@ test('Android and iOS check custom arguments against the same options as desktop
     }
     assert.deepEqual(lists, expected, file)
   }
+  // iOS rebuilds the picked audio tracks' selector to keep its compatible formats
+  const worker = readFileSync(new URL('../../ios/App/App/opentubex_ios_ytdlp.py', import.meta.url), 'utf8')
+  assert.ok(worker.includes(`_AUDIO_LANGUAGE = re.compile(r'${AUDIO_LANGUAGE_REGEX.source}', re.IGNORECASE)`))
+  assert.ok(worker.includes(`_MAX_AUDIO_LANGUAGES = ${MAX_AUDIO_LANGUAGES}\n`))
 })

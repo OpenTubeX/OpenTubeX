@@ -132,9 +132,25 @@ _VALUES = {
 # Other metadata actions can set any field, including ones that name output files.
 # This one numbers local playlist files, like LOCAL_PLAYLIST_INDEX_METADATA in src/ytDlpArguments.js.
 _LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
-# The audio tracks src/ytDlpArguments.js picks by language, which still need the compatible formats
-_AUDIO_LANGUAGE_FORMAT = re.compile(r'bv(?:\+ba\[language=[A-Za-z0-9-]+\])+/bv\*\+ba/b|ba\[language=[A-Za-z0-9-]+\]/ba/b')
-_LANGUAGE_FILTER = re.compile(r'\[language=([A-Za-z0-9-]+)\]')
+# Like AUDIO_LANGUAGE_REGEX and MAX_AUDIO_LANGUAGES in src/ytDlpArguments.js
+_AUDIO_LANGUAGE = re.compile(r'^[a-z]{2,3}(?:-[a-z0-9]{1,8}){0,3}$', re.IGNORECASE)
+_MAX_AUDIO_LANGUAGES = 20
+
+
+def _audio_language_format(payload):
+    """The selector src/ytDlpArguments.js builds for the picked audio tracks, and their languages."""
+    languages = payload.get('audioLanguages')
+    if not isinstance(languages, list):
+        return None, []
+    picked = list(dict.fromkeys(language for language in languages
+                                if isinstance(language, str) and _AUDIO_LANGUAGE.fullmatch(language)))[:_MAX_AUDIO_LANGUAGES]
+    if not picked:
+        return None, []
+    if payload.get('mode') == 'video':
+        return 'bv' + ''.join(f'+ba[language={language}]' for language in picked) + '/bv*+ba/b', picked
+    if payload.get('mode') == 'audio':
+        return f'ba[language={picked[0]}]/ba/b', picked[:1]
+    return None, []
 
 
 def _is_denied(arg):
@@ -472,15 +488,22 @@ def _download(request):
     selects_codec = any(field.split(':', 1)[0].lstrip('+-') in
                         ('codec', 'vcodec', 'acodec', 'ext', 'vext', 'aext')
                         for field in parsed.ydl_opts['format_sort'])
-    picks_languages = requested.format is not None and _AUDIO_LANGUAGE_FORMAT.fullmatch(requested.format) is not None
-    languages = _LANGUAGE_FILTER.findall(requested.format) if picks_languages else []
+    # The app's selector for the picked tracks, which it leaves out when custom arguments select a format
+    language_format, languages = _audio_language_format(payload)
+    picks_languages = language_format is not None and requested.format == language_format
+    if not picks_languages:
+        languages = []
     defaults = []
     if (requested.format is None or picks_languages) and not selects_codec:
         if (payload.get('mode') == 'video' and not payload.get('externalUrl')
                 and not requested.extractaudio and not requested.merge_output_format
                 and not requested.remuxvideo and not requested.recodevideo):
-            tracks = ''.join(f'+bestaudio[ext=m4a][language={language}]' for language in languages)
-            defaults = ['--format', (f'bestvideo[vcodec^=avc1][ext=mp4]{tracks}/' if tracks else '') +
+            # Each picked track, in m4a where it has one. A track without one leaves an MKV
+            # instead of an MP4, which keeps every picked track.
+            tracks = ''.join(f'+(bestaudio[ext=m4a][language={language}]/bestaudio[language={language}])'
+                             for language in languages)
+            picked = ''.join(f'+ba[language={language}]' for language in languages)
+            defaults = ['--format', (f'bestvideo[vcodec^=avc1][ext=mp4]{tracks}/bv{picked}/' if languages else '') +
                         'bestvideo[vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/best[vcodec^=avc1][ext=mp4]']
         elif payload.get('mode') == 'audio' and requested.audioformat == 'best':
             track = f'bestaudio[ext=m4a][language={languages[0]}]/bestaudio[language={languages[0]}]/' if languages else ''
