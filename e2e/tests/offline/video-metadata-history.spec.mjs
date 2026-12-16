@@ -29,7 +29,8 @@ test('shows metadata history after loading a video with a previously recorded ti
     description: '',
     thumbnailUrl: ''
   }))
-  await mockPlayableWatchPage(app, page)
+  // The history records only player responses with the original description
+  await mockPlayableWatchPage(app, page, { originalTexts: { description: '' } })
   await openMockedVideo(page)
 
   const historyButton = page.locator(`${activeTab} .infoArea`)
@@ -132,7 +133,8 @@ test('shows a title that only the subscription feed delivered before the visit',
   const now = Date.now()
   await storeFeedTitle(page, 'jNQXAC9IVRw', 'Title variant from the feed', now - 60_000)
   await storeFeedTitle(page, 'jNQXAC9IVRw', 'Title the feed shows now', now - 30_000)
-  await mockPlayableWatchPage(app, page)
+  // The history records only player responses with the original description
+  await mockPlayableWatchPage(app, page, { originalTexts: { description: '' } })
   await openMockedVideo(page)
 
   const historyButton = page.locator(`${activeTab} .infoArea`)
