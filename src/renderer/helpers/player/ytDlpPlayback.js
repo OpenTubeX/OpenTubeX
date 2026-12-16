@@ -1586,7 +1586,8 @@ async function createDashManifest(streamingData, isPostLiveDvr, urlTransformer, 
   /** @type {Map<string, string>} */
   const externalUrls = new Map()
   for (const { url } of streamingData.adaptive_formats) {
-    if (typeof url !== 'string' || !url.startsWith('https://')) continue
+    // The iOS media proxy's URLs are opaque, and its registrations don't depend on their queries
+    if (typeof url !== 'string' || !/^https?:\/\//.test(url)) continue
     const withCpn = new URL(url)
     if (withCpn.hostname.endsWith('.googlevideo.com')) continue
     withCpn.searchParams.set('cpn', '')

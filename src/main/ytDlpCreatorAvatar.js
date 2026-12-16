@@ -73,7 +73,8 @@ export async function completeYtDlpCreator(info, fetchPage) {
     const uid = Number.isSafeInteger(anchor?.uid) && anchor.uid > 0 ? String(anchor.uid) : null
     if (!uid) return info
     const name = typeof anchor.uname === 'string' ? anchor.uname.trim() : ''
-    const avatar = httpsUrl(anchor.face)
+    // Bilibili links some images over plain HTTP or without a scheme
+    const avatar = httpsUrl(typeof anchor.face === 'string' ? anchor.face.replace(/^(?:http:)?\/\//, 'https://') : '')
     return {
       ...info,
       uploader_id: uid,

@@ -38,6 +38,9 @@ const APP_PARAMS = { build: '7000000', mobi_app: 'android', platform: 'android' 
 const PAGE_SIZE = 20
 /** Videos per page of a collection, which the API lists at once */
 const SEASON_PAGE_SIZE = 50
+/** How many collections, and for how long, keep their videos for their later pages */
+const SEASON_CACHE_SIZE = 4
+const SEASON_CACHE_MS = 10 * 60_000
 /** How many channels' live rooms one request looks up */
 const LIVE_STATUS_BATCH = 50
 /** How many channels' uploads the feed loads at once */
@@ -261,39 +264,44 @@ function liveItem(status) {
  * @param {PlatformFetch} fetch
  * @param {string[]} ids
  * @param {AbortSignal} [signal]
- * @returns {Promise<Map<string, any>>}
+ * @returns {Promise<{ rooms: Map<string, any>, failed: Set<string> }>} `failed` holds the
+ * channels whose lookup failed, which may be live
  */
 async function liveStatuses(fetch, ids, signal) {
   /** @type {Map<string, any>} */
   const rooms = new Map()
+  /** @type {Set<string>} */
+  const failed = new Set()
   const batches = []
   for (let start = 0; start < ids.length; start += LIVE_STATUS_BATCH) batches.push(ids.slice(start, start + LIVE_STATUS_BATCH))
   await Promise.all(batches.map(async (batch) => {
     const query = new URLSearchParams(batch.map(id => ['uids[]', id]))
-    const data = await request(fetch, `${LIVE_API_URL}/room/v1/Room/get_status_info_by_uids?${query}`, signal)
+    let data
+    try {
+      data = await request(fetch, `${LIVE_API_URL}/room/v1/Room/get_status_info_by_uids?${query}`, signal)
+    } catch (error) {
+      if (signal?.aborted) throw error
+      for (const id of batch) failed.add(id)
+      return
+    }
     for (const room of Object.values(data && typeof data === 'object' ? data : {})) {
       const id = mid(room?.uid)
       if (id) rooms.set(id, room)
     }
   }))
-  return rooms
+  return { rooms, failed }
 }
 
 /**
  * The live stream of a channel, or none when it isn't live or the lookup
- * failed, which doesn't fail its uploads.
+ * failed, which doesn't fail the channel's page.
  * @param {PlatformFetch} fetch
  * @param {string} id
  * @param {AbortSignal} [signal]
  * @returns {Promise<PlatformItem | null>}
  */
 async function channelLive(fetch, id, signal) {
-  try {
-    return liveItem((await liveStatuses(fetch, [id], signal)).get(id))
-  } catch (error) {
-    if (signal?.aborted) throw error
-    return null
-  }
+  return liveItem((await liveStatuses(fetch, [id], signal)).rooms.get(id))
 }
 
 /**
@@ -484,7 +492,8 @@ async function searchPage(fetch, query, type, continuation, signal) {
  * @returns {Promise<{ playlist: PlatformPlaylist, items: PlatformItem[] } | null>}
  */
 async function loadSeason(fetch, id, signal) {
-  const data = await request(fetch, apiUrl(WEB_API_URL, '/x/space/fav/season/list', { season_id: id, pn: '1', ps: String(PAGE_SIZE) }), signal)
+  // The API lists every video at once, whatever page size it is asked for
+  const data = await request(fetch, apiUrl(WEB_API_URL, '/x/space/fav/season/list', { season_id: id }), signal)
   const info = data?.info
   const channelId = mid(info?.upper?.mid)
   if (!info || !channelId) return null
@@ -593,6 +602,31 @@ function parseChannelUrl(url) {
   return id
 }
 
+/**
+ * The collections whose first page loaded, by ID, so that their later pages
+ * don't load the whole collection again.
+ * @type {Map<string, { loaded: number, season: { playlist: PlatformPlaylist, items: PlatformItem[] } }>}
+ */
+const loadedSeasons = new Map()
+
+/**
+ * A collection for a page of it. The first page loads it again.
+ * @param {PlatformFetch} fetch
+ * @param {string} id
+ * @param {number} page
+ * @param {AbortSignal} [signal]
+ */
+async function seasonForPage(fetch, id, page, signal) {
+  const cached = loadedSeasons.get(id)
+  if (page > 1 && cached && Date.now() - cached.loaded < SEASON_CACHE_MS) return cached.season
+  const season = await loadSeason(fetch, id, signal)
+  loadedSeasons.delete(id)
+  if (!season) return null
+  loadedSeasons.set(id, { loaded: Date.now(), season })
+  if (loadedSeasons.size > SEASON_CACHE_SIZE) loadedSeasons.delete(/** @type {string} */ (loadedSeasons.keys().next().value))
+  return season
+}
+
 /** @type {Platform} */
 const bilibili = {
   ...getPlatformMetadata(PLATFORM),
@@ -634,20 +668,17 @@ const bilibili = {
     return page.results.flatMap(result => result.kind === 'item' ? [result.item] : [])
   },
 
-  // One request looks up the live rooms of many channels, and names the channels that have one
+  // One request looks up the live rooms of many channels, and names the channels that have one.
+  // Channels whose lookup failed fail too, so that they keep their live streams.
   async getFeed(fetch, channels, signal) {
-    const ids = channels.map(channel => channel.id).filter(isMid)
-    const rooms = await liveStatuses(fetch, ids, signal).catch((error) => {
-      if (signal?.aborted) throw error
-      return /** @type {Map<string, any>} */ (new Map())
-    })
+    const { rooms, failed: unknownRooms } = await liveStatuses(fetch, channels.map(channel => channel.id).filter(isMid), signal)
     /** @type {PlatformChannel[]} */
     const current = []
     /** @type {PlatformItem[]} */
     const items = []
     /** @type {string[]} */
-    const failed = channels.filter(channel => !isMid(channel.id)).map(channel => channel.id)
-    await mapConcurrently(channels.filter(channel => isMid(channel.id)), FEED_CONCURRENCY, async (followed) => {
+    const failed = channels.filter(channel => !isMid(channel.id) || unknownRooms.has(channel.id)).map(channel => channel.id)
+    await mapConcurrently(channels.filter(channel => isMid(channel.id) && !unknownRooms.has(channel.id)), FEED_CONCURRENCY, async (followed) => {
       const room = rooms.get(followed.id)
       const name = text(room?.uname)
       const avatar = image(room?.face, AVATAR_SIZE)
@@ -682,7 +713,7 @@ const bilibili = {
     const [, type, playlistId] = match
     const page = continuation === null ? 1 : Number(continuation)
     if (type === 'series') return await loadSeries(fetch, playlistId, page, signal) ?? { playlist: null, page: emptyPage() }
-    const season = await loadSeason(fetch, playlistId, signal)
+    const season = await seasonForPage(fetch, playlistId, page, signal)
     if (!season) return { playlist: null, page: emptyPage() }
     const items = season.items.slice((page - 1) * SEASON_PAGE_SIZE, page * SEASON_PAGE_SIZE)
     return {

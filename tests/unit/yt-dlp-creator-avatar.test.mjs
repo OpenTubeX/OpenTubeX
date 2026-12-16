@@ -191,7 +191,7 @@ test('names the streamer of Bilibili live rooms, whose metadata names nobody', a
   const info = { webpage_url: 'https://live.bilibili.com/1000', uploader: null }
   const completed = await completeYtDlpCreator(info, async (url) => {
     assert.equal(url, 'https://api.live.bilibili.com/live_user/v1/UserInfo/get_anchor_in_room?roomid=1000')
-    return Response.json({ code: 0, data: { info: { uid: 123456, uname: 'Streamer', face: 'https://i0.hdslb.com/bfs/face/a.jpg' } } })
+    return Response.json({ code: 0, data: { info: { uid: 123456, uname: 'Streamer', face: 'http://i0.hdslb.com/bfs/face/a.jpg' } } })
   })
   assert.deepEqual(completed, { ...info, uploader: 'Streamer', uploader_id: '123456', uploader_avatar: 'https://i0.hdslb.com/bfs/face/a.jpg' })
   assert.equal(getCreatorUrl(completed), 'https://space.bilibili.com/123456')

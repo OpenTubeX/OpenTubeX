@@ -186,6 +186,16 @@ test('loads the feed of many channels with one request for their live rooms', as
   assert.deepEqual(feed.channels.map(channel => [channel.id, channel.name]).sort(), [['123456', 'Example User'], ['654321', 'New name']])
 })
 
+test('fails the feed\'s channels whose live rooms didn\'t load, so that they keep their live streams', async () => {
+  const { fetch, requests } = fakeFetch(url => url.hostname === 'api.live.bilibili.com'
+    ? new Response('', { status: 412 })
+    : ok({ item: [upload(0)], has_next: true }))
+  const feed = await bilibili.getFeed(fetch, [CHANNEL])
+  assert.deepEqual(feed, { channels: [], items: [], clips: [], failed: ['123456'] })
+  // Their uploads aren't requested either
+  assert.ok(requests.every(({ url }) => url.hostname === 'api.live.bilibili.com'))
+})
+
 test('searches videos and channels in the app\'s search', async () => {
   const { fetch, requests } = fakeFetch(url => url.pathname === '/x/v2/search/type'
     ? ok({
@@ -244,7 +254,10 @@ test('lists a channel\'s collections and series, and pages through a collection'
   assert.equal(first.playlist.title, 'Collection')
   assert.equal(first.playlist.channelId, '123456')
   assert.equal(first.page.continuation, '2')
+  const requestCount = requests.length
   const second = await bilibili.getPlaylist(fetch, 'season:11', '2')
+  // Later pages reuse the collection that the first page loaded
+  assert.equal(requests.length, requestCount)
   assert.equal(second.page.continuation, null)
   assert.deepEqual([...first.page.results, ...second.page.results].map(({ item }) => item.id), archives.map(archive => archive.bvid))
   assert.deepEqual(await bilibili.getPlaylist(fetch, 'other:11', null), { playlist: null, page: { results: [], continuation: null } })
