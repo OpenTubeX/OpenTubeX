@@ -106,3 +106,13 @@
 .panelResizeHandle.resizing .panelResizeGlyph {
   transform: scale(1.3);
 }
+
+/* A finger needs a full touch target. The grip keeps its place in the
+   corner, and the quarter disc shape keeps the target's reach into the card
+   short along its edges. */
+@media (any-pointer: coarse) {
+  .panelResizeHandle {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+}
