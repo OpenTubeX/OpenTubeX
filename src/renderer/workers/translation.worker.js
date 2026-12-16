@@ -15,6 +15,8 @@ const STALL_TIMEOUT_MS = 30_000
 let enginePromise = null
 /** @type {Map<string, any>} */
 const loadedModels = new Map()
+/** @type {Map<string, string>} the versions of the loaded models */
+const loadedVersions = new Map()
 /** The models that stay loaded however long they go unused */
 let keptModels = new Set()
 let service = null
@@ -162,10 +164,15 @@ function toConfig(options) {
 async function getModel(bergamot, key) {
   const loaded = loadedModels.get(key)
   if (loaded) {
-    // Most recently used last
-    loadedModels.delete(key)
-    loadedModels.set(key, loaded)
-    return loaded
+    // Another window's worker may have stored a newer version, which replaces this one.
+    const storedVersion = await getModelDirectory(key).then(readStoredVersion, () => null)
+    if (storedVersion === null || storedVersion === loadedVersions.get(key)) {
+      // Most recently used last
+      loadedModels.delete(key)
+      loadedModels.set(key, loaded)
+      return loaded
+    }
+    unloadModel(key)
   }
 
   const directory = await getModelDirectory(key)
@@ -209,6 +216,7 @@ async function getModel(bergamot, key) {
     memory.model, memory.lex, vocabularies, null)
 
   loadedModels.set(key, model)
+  loadedVersions.set(key, info.version)
   unloadUnkeptModels()
   return model
 }
@@ -251,6 +259,7 @@ function unloadModel(key) {
   const loaded = loadedModels.get(key)
   if (!loaded) return
   loadedModels.delete(key)
+  loadedVersions.delete(key)
   loaded.delete()
 }
 

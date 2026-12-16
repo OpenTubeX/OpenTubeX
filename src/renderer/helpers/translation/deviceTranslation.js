@@ -31,7 +31,9 @@ const pendingRequests = new Map()
 let idleTimer = null
 /** @type {Map<string, Promise<void>>} */
 const runningDownloads = new Map()
-/** The stored models that the user keeps loaded, which keep the worker running */
+/** The models that the user keeps loaded, including ones that aren't stored */
+let pinnedModels = []
+/** The stored ones of them, which keep the worker running */
 let keptModels = []
 
 function getWorker() {
@@ -229,6 +231,8 @@ function downloadModel(key, model) {
     } catch (error) {
       throw describeDownloadError(error)
     }
+    // A pinned model that was missing, such as after an interrupted deletion, stays loaded now.
+    if (pinnedModels.includes(key) && !keptModels.includes(key)) keepModelsLoaded(pinnedModels)
   })
 }
 
@@ -345,8 +349,9 @@ export async function downloadLanguage(language) {
   try {
     await ensureEngine()
     const { models } = await getCatalog()
-    const keys = [getDirectionKey(language, 'en'), getDirectionKey('en', language)].filter(key => models.has(key))
-    if (keys.length === 0) {
+    const keys = [getDirectionKey(language, 'en'), getDirectionKey('en', language)]
+    // Without both directions, translating the language would still need a download later.
+    if (!keys.every(key => models.has(key))) {
       throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(language) }))
     }
 
@@ -381,11 +386,12 @@ let keepLoadedRequest = 0
  * @param {string[]} keys the directions to keep loaded, replacing earlier ones
  */
 export async function keepModelsLoaded(keys) {
+  pinnedModels = [...new Set(keys)]
   const generation = ++keepLoadedRequest
-  const stored = keys.length > 0 ? new Set((await listStoredModels()).map(({ key }) => key)) : new Set()
+  const stored = pinnedModels.length > 0 ? new Set((await listStoredModels()).map(({ key }) => key)) : new Set()
   if (generation !== keepLoadedRequest) return
 
-  const kept = [...new Set(keys)].filter(key => stored.has(key))
+  const kept = pinnedModels.filter(key => stored.has(key))
   if (kept.length === 0 && keptModels.length === 0) return
   keptModels = kept
   if (kept.length === 0) {
@@ -398,7 +404,8 @@ export async function keepModelsLoaded(keys) {
   activeTranslations++
   try {
     await ensureEngine()
-    if (generation === keepLoadedRequest) await keptModelsRequest(kept)
+    // Without a model deleted meanwhile
+    if (generation === keepLoadedRequest) await keptModelsRequest(keptModels)
   } catch (error) {
     console.warn('Could not load the language models', error)
   } finally {
@@ -436,6 +443,8 @@ export async function deleteTranslationModel(key) {
   if (worker) await request({ type: 'unload', key })
   await deleteStoredModel(key)
   storedModelsVersion.value++
+  // Replaces the selections that listed the stored models before, keeping the other pins.
+  keepModelsLoaded(pinnedModels)
   // When work is still running, the engine goes once the worker is idle.
   await deleteUnusedEngine()
 }
