@@ -18,12 +18,15 @@ const state = {
 }
 
 /**
- * Removals and clears are marked while search history sync is off too, so
- * turning it back on does not bring removed searches back from the account.
- * @param {{ syncServerEnabled: boolean, syncServerToken: string }} settings
+ * Removals and clears go to the account while search history sync is off too,
+ * once it holds this device's searches, so turning sync back on does not bring
+ * removed searches back. Until then, no removed query stays behind as a mark.
+ * @param {{ syncServerEnabled: boolean, syncServerToken: string, syncServerSyncSearchHistory: boolean }} settings
+ * @param {string} scope The `searchHistoryMarksScope`
  */
-function recordsSyncMarks(settings) {
-  return settings.syncServerEnabled && settings.syncServerToken !== ''
+function recordsSyncMarks(settings, scope) {
+  return settings.syncServerEnabled && settings.syncServerToken !== '' &&
+    (settings.syncServerSyncSearchHistory || searchHistorySyncMarks.hasSynced(scope))
 }
 
 const getters = {
@@ -131,7 +134,7 @@ const actions = {
     const dataScope = getDataScope()
     const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
-      if (entry && recordsSyncMarks(rootState.settings)) {
+      if (entry && recordsSyncMarks(rootState.settings, scope)) {
         // Later than the search, also when the clock went back since
         await searchHistorySyncMarks.remove(scope, getSearchHistoryEntryKeyFromEntry(entry), Math.max(Date.now(), entry.lastUpdatedAt + 1))
       }
@@ -146,7 +149,7 @@ const actions = {
     const dataScope = getDataScope()
     const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
-      if (recordsSyncMarks(rootState.settings)) {
+      if (recordsSyncMarks(rootState.settings, scope)) {
         // Later than every search shown, also when the clock went back since
         const newest = state.searchHistoryEntries.reduce((at, entry) => Math.max(at, entry.lastUpdatedAt + 1), 0)
         await searchHistorySyncMarks.clear(scope, Math.max(Date.now(), newest))

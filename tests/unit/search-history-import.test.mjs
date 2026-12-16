@@ -106,15 +106,16 @@ test('a delayed link save stays in date order, and one the datastore drops after
   assert.deepEqual(store.getters.getSearchHistoryEntries.map(entry => entry.query), ['newer search', 'https://youtu.be/older'])
 })
 
-test('removals and clears made while search history sync is off still reach the account', async () => {
+test('removals and clears made while search history sync is off reach an account that holds the searches', async () => {
   const marked = []
+  let synced = false
   const dependencies = {
     toRaw,
     DBSearchHistoryHandlers: { upsert: async entry => entry, delete: async () => {}, deleteAll: async () => {} },
     getDataScope: () => null,
     withDataScope: (scope, run) => run(),
     searchHistoryMarksScope: () => 'account',
-    searchHistorySyncMarks: { remove: async (scope, key) => marked.push(['remove', key]), clear: async () => marked.push(['clear']) },
+    searchHistorySyncMarks: { remove: async (scope, key) => marked.push(['remove', key]), clear: async () => marked.push(['clear']), hasSynced: () => synced },
     getSearchHistoryEntryKeyFromEntry,
     mergeSearchHistoryEntries,
     normalizeSearchHistoryEntry,
@@ -125,9 +126,16 @@ test('removals and clears made while search history sync is off still reach the 
   const settings = { namespaced: false, state: { syncServerEnabled: true, syncServerToken: 'token', syncServerSyncSearchHistory: false } }
   const store = createStore({ modules: { searchHistory, settings } })
 
-  const saved = await store.dispatch('updateSearchHistoryEntry', { query: 'cats', lastUpdatedAt: 1 })
-  await store.dispatch('removeSearchHistoryEntry', saved?._id ?? store.getters.getSearchHistoryEntries[0]._id)
-  await store.dispatch('removeAllSearchHistoryEntries')
+  const removeAndClear = async () => {
+    await store.dispatch('updateSearchHistoryEntry', { query: 'cats', lastUpdatedAt: 1 })
+    await store.dispatch('removeSearchHistoryEntry', store.getters.getSearchHistoryEntries[0]._id)
+    await store.dispatch('removeAllSearchHistoryEntries')
+  }
+  // No removed query stays behind for an account that never received the searches.
+  await removeAndClear()
+  assert.deepEqual(marked, [])
+  synced = true
+  await removeAndClear()
   assert.deepEqual(marked.map(([type]) => type), ['remove', 'clear'])
 })
 

@@ -150,6 +150,8 @@ function isSameSearchHistorySync(left, right) {
 }
 
 const MARKS_STORAGE_KEY = 'opentubex.search-history-sync-marks'
+// The marks scopes whose searches a sync shared with their account
+const SYNCED_SCOPES_STORAGE_KEY = 'opentubex.search-history-synced-scopes'
 
 /**
  * Where removal marks are kept: each sync account's data scope has its own,
@@ -212,6 +214,18 @@ export function createSearchHistorySyncMarks(storage) {
     } catch {
       writeFailed = true
     }
+  }
+
+  /** @type {Set<string>} */
+  let unsavedSyncedScopes = new Set()
+
+  /** @returns {Set<string>} */
+  function readSyncedScopes() {
+    try {
+      const saved = storage ? JSON.parse(storage.getItem(SYNCED_SCOPES_STORAGE_KEY) ?? '[]') : null
+      if (Array.isArray(saved)) return new Set([...saved.filter(scope => typeof scope === 'string'), ...unsavedSyncedScopes])
+    } catch {}
+    return new Set(unsavedSyncedScopes)
   }
 
   // A `searchHistoryMarksScope`, so never an inherited property's name
@@ -278,15 +292,39 @@ export function createSearchHistorySyncMarks(storage) {
      */
     forget(scope, sent) {
       const sentAt = new Map(sent.removals.map(removal => [removal.key, removal.at]))
-      return update(scope, marks => ({
-        removals: marks.removals.filter(removal => removal.at > (sentAt.get(removal.key) ?? 0)),
-        clearedAt: marks.clearedAt > sent.clearedAt ? marks.clearedAt : 0,
-      }))
+      return update(scope, marks => {
+        // The account holds this scope's searches now.
+        if (scope !== null && !readSyncedScopes().has(scope)) {
+          unsavedSyncedScopes.add(scope)
+          try {
+            storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify([...readSyncedScopes()]))
+          } catch {}
+        }
+        return {
+          removals: marks.removals.filter(removal => removal.at > (sentAt.get(removal.key) ?? 0)),
+          clearedAt: marks.clearedAt > sent.clearedAt ? marks.clearedAt : 0,
+        }
+      })
+    },
+
+    /**
+     * Whether a sync shared this scope's searches with its account, which
+     * then needs removals made while search history sync is off.
+     * @param {string | null} scope
+     */
+    hasSynced(scope) {
+      return scope !== null && readSyncedScopes().has(scope)
     },
 
     /** Forgets every account's marks, for when the device leaves its account. */
     clearAll() {
-      return withLock(MARKS_STORAGE_KEY, () => writeAll({}))
+      return withLock(MARKS_STORAGE_KEY, () => {
+        writeAll({})
+        unsavedSyncedScopes = new Set()
+        try {
+          storage?.removeItem(SYNCED_SCOPES_STORAGE_KEY)
+        } catch {}
+      })
     },
   }
 }

@@ -142,6 +142,17 @@ test('a window whose mark could not be saved keeps the marks other windows saved
   assert.deepEqual(second.read('scope').removals.map(removal => removal.at).sort(), [10, 20, 30])
 })
 
+test('a scope counts as synced once a sync shared it, until the device leaves the account', async () => {
+  const storage = memoryStorage()
+  const marks = createSearchHistorySyncMarks(storage)
+  assert.equal(marks.hasSynced('scope'), false)
+  await marks.forget('scope', { removals: [], clearedAt: 0 })
+  assert.equal(createSearchHistorySyncMarks(storage).hasSynced('scope'), true)
+  assert.equal(marks.hasSynced('other scope'), false)
+  await marks.clearAll()
+  assert.equal(createSearchHistorySyncMarks(storage).hasSynced('scope'), false)
+})
+
 test('searches, removals, and clears sync between devices without bringing removed searches back', async (t) => {
   const server = { searchHistory: null, uploads: 0 }
   const phone = createDevice(t, server)
