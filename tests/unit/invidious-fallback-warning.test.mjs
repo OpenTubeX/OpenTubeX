@@ -19,6 +19,7 @@ for (const metadataOnly of [false, true]) {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       invidiousGetVideoInformation: async () => { throw new Error('Invidious failed') },
+      invidiousFallbackSignal: () => undefined,
     })
     const watch = {
       ...methods,
@@ -52,6 +53,7 @@ for (const [kind, message] of [['private', 'This video is private'], ['restricte
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       invidiousGetVideoInformation: async () => { throw new Error(message) },
+      invidiousFallbackSignal: () => undefined,
     })
     const watch = {
       ...methods,

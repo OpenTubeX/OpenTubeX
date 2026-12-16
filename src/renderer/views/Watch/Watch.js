@@ -168,6 +168,7 @@ import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
 import { createYatteeDashManifest } from '../../helpers/player/yatteePlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 import { getCompatibleAdaptiveFormats } from '../../helpers/player/compatibleAdaptiveFormats'
 import { getLiveDvrWindowSeconds } from '../../helpers/player/liveManifest'
 import { selectSponsorBlockFullVideoLabel } from '../../helpers/player/sponsorBlockFullVideo'
@@ -5077,7 +5078,8 @@ export default defineComponent({
       let backendFailed = false
       return (this.customShortsPlayerActive && !metadataOnly
         ? this.getShortsVideoInformation(videoId, apiBackend)
-        : invidiousGetVideoInformation(videoId))
+        // As the preferred API, it fails at once when the server is unreachable, for the fallback
+        : invidiousGetVideoInformation(videoId, invidiousFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback })))
         .then(async result => {
           if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
           metadataOnly ||= this.settleDownloadedPlaybackFallback()

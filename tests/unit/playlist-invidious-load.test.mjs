@@ -79,6 +79,7 @@ function harness(pages, { needed = true } = {}) {
     findIndexOfCurrentVideoInPlaylist: () => 0,
     shufflePlaylistItems() {},
     getInvidiousApiErrorMessage: () => 'Invidious API Error',
+    invidiousFallbackSignal: () => undefined,
     showApiErrorToast: (_message, error) => errors.push(error),
     console: { error() {} },
     process: { env: { SUPPORTS_LOCAL_API: true } },

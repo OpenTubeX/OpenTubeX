@@ -66,6 +66,7 @@ function createComments() {
       return request.promise
     },
     getCommentDataLocal: async () => notices.push('local fallback'),
+    invidiousFallbackSignal: () => undefined,
     getPostCommentsInvidious: async () => {},
     usesInvidiousApi: backend => backend === 'invidious',
     getInvidiousApiErrorMessage: () => 'Invidious API Error',

@@ -456,10 +456,11 @@ export async function getInvidiousChannelPlaylists(channelId, sortBy, continuati
 /**
  * @param {string} channelId
  * @param {string | undefined | null} continuation
+ * @param {AbortSignal} [signal]
  */
-export async function getInvidiousChannelReleases(channelId, continuation) {
+export async function getInvidiousChannelReleases(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
-  const releases = await getInvidiousChannelTab('releases', channelId, continuation)
+  const releases = await getInvidiousChannelTab('releases', channelId, continuation, undefined, signal)
 
   for (const releasePlaylist of releases.playlists) {
     releasePlaylist.isAlbum = true
@@ -470,10 +471,11 @@ export async function getInvidiousChannelReleases(channelId, continuation) {
 /**
  * @param {string} channelId
  * @param {string | undefined | null} continuation
+ * @param {AbortSignal} [signal]
  */
-export async function getInvidiousChannelPodcasts(channelId, continuation) {
+export async function getInvidiousChannelPodcasts(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
-  const podcasts = await getInvidiousChannelTab('podcasts', channelId, continuation)
+  const podcasts = await getInvidiousChannelTab('podcasts', channelId, continuation, undefined, signal)
 
   for (const podcastPlaylist of podcasts.playlists) {
     podcastPlaylist.isPodcast = true
@@ -484,10 +486,11 @@ export async function getInvidiousChannelPodcasts(channelId, continuation) {
 /**
  * @param {string} channelId
  * @param {string | undefined | null} continuation
+ * @param {AbortSignal} [signal]
  */
-export async function getInvidiousChannelCourses(channelId, continuation) {
+export async function getInvidiousChannelCourses(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
-  const courses = await getInvidiousChannelTab('courses', channelId, continuation)
+  const courses = await getInvidiousChannelTab('courses', channelId, continuation, undefined, signal)
   for (const coursePlaylist of courses.playlists) {
     coursePlaylist.isCourse = true
   }
@@ -497,10 +500,11 @@ export async function getInvidiousChannelCourses(channelId, continuation) {
 /**
  * @param {string} channelId
  * @param {string | undefined | null} continuation
+ * @param {AbortSignal} [signal]
  */
-export async function getInvidiousChannelShows(channelId, continuation) {
+export async function getInvidiousChannelShows(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
-  const shows = await getInvidiousChannelTab('shows', channelId, continuation)
+  const shows = await getInvidiousChannelTab('shows', channelId, continuation, undefined, signal)
   for (const showPlaylist of shows.playlists) {
     showPlaylist.isShow = true
   }
@@ -511,8 +515,9 @@ export async function getInvidiousChannelShows(channelId, continuation) {
  * @param {string} channelId
  * @param {string} query
  * @param {number} page
+ * @param {AbortSignal} [signal]
  */
-export async function searchInvidiousChannel(channelId, query, page) {
+export async function searchInvidiousChannel(channelId, query, page, signal = undefined) {
   /** @type {(InvidiousVideoType | InvidiousPlaylistObject)[]} */
   let response = await invidiousAPICall({
     resource: 'channels',
@@ -521,7 +526,8 @@ export async function searchInvidiousChannel(channelId, query, page) {
     params: {
       q: query,
       page
-    }
+    },
+    signal
   })
 
   // Yattee servers wrap the results like the channel tabs do
@@ -811,14 +817,15 @@ export async function invidiousGetVideoInformation(videoId, signal = undefined) 
  */
 /** @typedef {{commentCount: number, videoId: string, continuation: string?, comments: InvidiousComment[]}} InvidiousCommentResponse */
 
-export async function invidiousGetComments({ id, nextPageToken = '', sortNewest = true }) {
+export async function invidiousGetComments({ id, nextPageToken = '', sortNewest = true, signal = undefined }) {
   const payload = {
     resource: 'comments',
     id: id,
     params: {
       continuation: nextPageToken ?? '',
       sort_by: sortNewest ? 'new' : 'top'
-    }
+    },
+    signal
   }
 
   /** @type {InvidiousCommentResponse} */
@@ -1029,13 +1036,14 @@ export async function invidiousGetCommunityPosts(channelId, continuation = null,
 /**
  * @param {string} postId
  * @param {string} [authorId] resolved from the post when missing
+ * @param {AbortSignal} [signal]
  * @returns the post, or `null` when it was deleted or never existed
  */
-export async function getInvidiousCommunityPost(postId, authorId = null) {
+export async function getInvidiousCommunityPost(postId, authorId = null, signal = undefined) {
   assertSupportedByYattee('posts')
   if (!authorId) {
     try {
-      authorId = (await resolveUrl('https://www.youtube.com/post/' + postId)).ucid
+      authorId = (await resolveUrl('https://www.youtube.com/post/' + postId, signal)).ucid
     } catch (error) {
       // YouTube cannot resolve the links of deleted and nonexistent posts
       if (error?.message?.includes('returned status code 404')) return null
@@ -1047,7 +1055,8 @@ export async function getInvidiousCommunityPost(postId, authorId = null) {
     resource: 'post',
     id: postId,
     // Instances that can't read the author from the post's link resolve it themselves
-    params: authorId ? { ucid: authorId } : {}
+    params: authorId ? { ucid: authorId } : {},
+    signal
   })
 
   const post = parseInvidiousCommunityData(response.comments[0])
@@ -1092,8 +1101,9 @@ export async function getInvidiousCommunityPostCommentReplies({ postId, replyTok
 /**
  * @param {string} hashtag
  * @param {number} page
+ * @param {AbortSignal} [signal]
  */
-export async function getHashtagInvidious(hashtag, page = 1) {
+export async function getHashtagInvidious(hashtag, page = 1, signal = undefined) {
   assertSupportedByYattee('hashtags')
   /** @type {{results: InvidiousVideoType[]}} */
   const response = await invidiousAPICall({
@@ -1101,7 +1111,8 @@ export async function getHashtagInvidious(hashtag, page = 1) {
     id: hashtag,
     params: {
       page
-    }
+    },
+    signal
   })
 
   normalizeManyInvidiousVideosAttributes(response.results)

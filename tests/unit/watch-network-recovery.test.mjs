@@ -30,6 +30,7 @@ for (const backend of ['local', 'invidious']) {
         getConnectionState: () => recovery.state,
         getLocalVideoInfo: request,
         invidiousGetVideoInformation: request,
+        invidiousFallbackSignal: () => undefined,
       })
       const watch = {
         getAfterPlaybackStarts: () => async () => {},

@@ -96,6 +96,16 @@ test('falls back at once when the Invidious instance refuses connections', async
   await expect(page.getByRole('status').filter({ hasText: warning })).toHaveCount(1)
 })
 
+test('search suggestions fall back at once when the Invidious instance refuses connections', async ({ page }) => {
+  await page.route('https://invidious.test/**', route => route.abort('connectionrefused'))
+  await page.route(/^https:\/\/suggestqueries[^/]*\.youtube\.com\//, route => route.fulfill({
+    body: `window.google.ac.h(${JSON.stringify(['unreachable', [['unreachable suggestion']]])})`,
+  }))
+  await page.locator(sel.searchInput).fill('unreachable')
+  await expect(page.locator('.topNav .options .list bdi')).toHaveText(['unreachable suggestion'])
+  await expect(page.getByRole('status').filter({ hasText: warning })).toHaveCount(1)
+})
+
 test('warns when video playback falls back to the direct extractor', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await page.route('https://invidious.test/api/v1/videos/**', route => route.fulfill({

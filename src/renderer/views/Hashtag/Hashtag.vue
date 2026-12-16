@@ -143,6 +143,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 import { useRoute } from 'vue-router'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOwnRoute } from '../../composables/useOwnRoute'
@@ -293,7 +294,9 @@ async function getHashtag() {
  */
 async function getInvidiousHashtag(generation, page = 1) {
   try {
-    const fetchedVideos = await getHashtagInvidious(hashtag.value, page)
+    // Only the first page falls back
+    const signal = page === 1 ? invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }) : undefined
+    const fetchedVideos = await getHashtagInvidious(hashtag.value, page, signal)
     if (generation !== requestGeneration) return
     isLoading.value = false
     apiUsed.value = 'invidious'

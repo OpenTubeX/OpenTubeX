@@ -26,6 +26,7 @@ for (const [backend, failFirst] of [['local', false], ['invidious', false], ['lo
       getLocalVideoAvatarUrl: info => info.avatar,
       invidiousGetVideoInformation: async () => ({ authorThumbnails: [{ url: 'https://images.test/avatar.png' }] }),
       youtubeImageUrlToInvidious: url => url,
+      invidiousFallbackSignal: () => undefined,
       cacheTabAvatar: async () => {
         const requestNumber = ++started
         active++

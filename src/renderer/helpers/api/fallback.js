@@ -1,5 +1,5 @@
 // @ts-check
-import { getApiOrder } from '../../../apiBackends'
+import { getApiOrder, usesInvidiousApi } from '../../../apiBackends'
 import { showInvidiousFallbackToast } from '../utils'
 import { createFailOverSignal } from '../networkRecovery'
 
@@ -34,4 +34,31 @@ export async function requestWithFallback(requests, { backend, fallback, signal,
   } finally {
     attempt.release()
   }
+}
+
+/**
+ * The signal for a request to the preferred API by code that retries on the
+ * other API itself when it fails, like {@link requestWithFallback}. With a
+ * fallback, requests sent with it fail at once when only their server is
+ * unreachable; otherwise it is the given signal.
+ * @param {{ backend: string, fallback: boolean }} options the backendPreference and backendFallback settings
+ * @param {AbortSignal} [signal] the caller's signal, which also aborts it
+ * @returns {AbortSignal | undefined}
+ */
+export function preferredApiSignal({ backend, fallback }, signal) {
+  if (getApiOrder(backend, fallback, !!process.env.SUPPORTS_LOCAL_API).length < 2) return signal
+  // Released with the caller's signal, or when no request holds it anymore
+  return createFailOverSignal(signal).signal
+}
+
+/**
+ * The signal for a request to the Invidious-compatible API by code that falls
+ * back to the local API when it fails, see {@link preferredApiSignal}. When
+ * that API is the fallback, it is the given signal.
+ * @param {{ backend: string, fallback: boolean }} options the backendPreference and backendFallback settings
+ * @param {AbortSignal} [signal]
+ * @returns {AbortSignal | undefined}
+ */
+export function invidiousFallbackSignal({ backend, fallback }, signal = undefined) {
+  return usesInvidiousApi(backend) ? preferredApiSignal({ backend, fallback }, signal) : signal
 }

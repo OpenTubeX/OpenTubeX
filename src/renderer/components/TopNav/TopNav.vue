@@ -354,6 +354,7 @@ import CapacitorPhoneTabSwitcher from './CapacitorPhoneTabSwitcher.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '../../../constants'
 import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
@@ -1347,7 +1348,8 @@ async function loadSearchSuggestions(query, controller) {
     if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
       try {
         const { getInvidiousSearchSuggestions } = await import('../../helpers/api/invidious')
-        suggestions = (await getInvidiousSearchSuggestions(query, signal)).suggestions
+        const requestSignal = invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }, signal)
+        suggestions = (await getInvidiousSearchSuggestions(query, requestSignal)).suggestions
       } catch (error) {
         if (signal.aborted || !process.env.SUPPORTS_LOCAL_API || !backendFallback.value) throw error
         showInvidiousFallbackToast(backendPreference.value)
