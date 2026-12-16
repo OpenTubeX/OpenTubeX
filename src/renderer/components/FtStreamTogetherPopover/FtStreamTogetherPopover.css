@@ -32,11 +32,17 @@
 /* WebViews before Chrome 114 drop a whole rule that names :popover-open, so
    the popover polyfill's class gets a rule of its own. */
 .streamTogetherPopover:popover-open {
+  /* Only while open, which keeps the closed popover hidden */
+  display: flex;
+  flex-direction: column;
   opacity: 1;
   transform: none;
 }
 
 .streamTogetherPopover.\:popover-open {
+  /* Only while open, which keeps the closed popover hidden */
+  display: flex;
+  flex-direction: column;
   opacity: 1;
   transform: none;
 }
@@ -69,10 +75,14 @@
 }
 
 .streamTogetherChannels {
+  position: relative;
+  min-block-size: 0;
   margin-block: 8px 0;
   margin-inline: 0;
   padding: 0;
   list-style: none;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .streamTogetherChannel {

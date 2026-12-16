@@ -391,7 +391,7 @@
       </div>
       <FtStreamTogetherPopover
         v-if="collaborators.length > 0"
-        :target="channelNameRef"
+        :target="streamTogetherTarget"
         :channels="streamTogetherRows"
         :platform="data.platform"
         :summary="streamTogetherSummary"
@@ -677,6 +677,8 @@ const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.
 /** The other channels the live stream streams together with */
 const collaborators = computed(() => props.data.isLive && Array.isArray(props.data.collaborators) ? props.data.collaborators : [])
 const channelNameRef = useTemplateRef('channelNameRef')
+// The byline is a link until the stream gains collaborators, so only its button opens the list
+const streamTogetherTarget = computed(() => collaborators.value.length > 0 && channelNameRef.value instanceof HTMLButtonElement ? channelNameRef.value : null)
 const streamTogetherAvatars = computed(() => [channelAvatar.value, ...collaborators.value.slice(0, 2).map(channel => channel.avatar ?? '')])
 const channelNameAttributes = computed(() => {
   if (collaborators.value.length > 0) {

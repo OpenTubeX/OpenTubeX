@@ -31,7 +31,11 @@
           />
           {{ summary }}
         </p>
-        <ul class="streamTogetherChannels">
+        <!-- Only the channels scroll in short windows, below the title -->
+        <ul
+          v-overlay-scrollbars
+          class="streamTogetherChannels"
+        >
           <li
             v-for="channel in channels"
             :key="channel.id"
@@ -64,7 +68,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -73,6 +77,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import store from '../../store'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { useTabContext } from '../../tabs/TabContext'
 import { getPlatformChannelRoute } from '../../../platforms/routes'
 
 // Short, like Twitch's, but long enough that moving the pointer across a feed opens nothing
@@ -113,6 +118,7 @@ const layer = shallowRef(document.body)
 // The list renders once it first opens, so cards that are never hovered add nothing
 const rendered = ref(false)
 const placement = ref('below')
+const { isTabPresented } = useTabContext()
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
 let isOpen = false
@@ -188,16 +194,20 @@ async function position() {
   if (!element || !target) return
   const request = ++placeRequest
   const rtl = getComputedStyle(target).direction === 'rtl'
+  // Measured at its full height, which the window may cut short
+  element.style.maxBlockSize = ''
   const result = await placePopup(target, element, {
     placement: 'bottom-start',
     fallbackPlacements: ['top-start'],
     gap: GAP_PX,
+    fitHeight: true,
     rtl
   })
   if (request !== placeRequest || !isOpen) return
   placement.value = result.side === 'top' ? 'above' : 'below'
   element.style.left = `${snapToDevicePixels(result.left)}px`
   element.style.top = `${snapToDevicePixels(result.top)}px`
+  element.style.maxBlockSize = result.maxHeight === null ? '' : `${result.maxHeight}px`
 }
 
 /** @param {PointerEvent} event */
@@ -257,7 +267,7 @@ function handleFocusOut(event) {
 
 /** @param {Element | null} target */
 function bind(target) {
-  if (!target) return
+  if (!(target instanceof Element)) return
   target.setAttribute('aria-haspopup', 'dialog')
   target.setAttribute('aria-expanded', 'false')
   target.setAttribute('aria-controls', id)
@@ -268,9 +278,10 @@ function bind(target) {
 
 /** @param {Element | null} target */
 function unbind(target) {
-  target?.removeEventListener('pointerenter', handlePointerEnter)
-  target?.removeEventListener('pointerleave', handlePointerLeave)
-  target?.removeEventListener('click', handleClick)
+  if (!(target instanceof Element)) return
+  target.removeEventListener('pointerenter', handlePointerEnter)
+  target.removeEventListener('pointerleave', handlePointerLeave)
+  target.removeEventListener('click', handleClick)
 }
 
 watch(() => props.target, (target, previous) => {
@@ -280,6 +291,10 @@ watch(() => props.target, (target, previous) => {
   }
   bind(target)
 }, { immediate: true })
+
+// Hidden tabs and kept-alive pages leave nothing above the page that shows instead
+watch(() => isTabPresented?.value, presented => { if (presented === false) close() })
+onDeactivated(close)
 
 onBeforeUnmount(() => {
   close()
