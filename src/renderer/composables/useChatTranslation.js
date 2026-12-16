@@ -164,13 +164,16 @@ export function useChatTranslation(isActive = () => true) {
       const ignored = Array.isArray(savedIgnored) ? savedIgnored : []
       // Like comments, only messages that detection is confident are in another
       // language are translated automatically, as short ones are easy to mistake.
-      const { shouldOfferCommentTranslation } = await import('../helpers/comment-translations')
+      const [{ shouldOfferCommentTranslation }, { translateChatMessages }] = await Promise.all([
+        import('../helpers/comment-translations'),
+        import('../helpers/translation/index'),
+      ])
       const offered = await Promise.all(batch.map(({ text }) => shouldOfferCommentTranslation(text, targetLanguage.value, ignored)))
       // A chat that closed or a setting that changed meanwhile needs no translation, nor a download for it.
       if (disposed || batchGeneration !== generation || !automatic.value) return
       const translatable = batch.filter((_message, index) => offered[index])
       const translated = translatable.length > 0
-        ? await translate(translatable.map(({ text }) => text), { skippedLanguages: ignored })
+        ? await translateChatMessages(translatable.map(({ text }) => text), targetLanguage.value, { skippedLanguages: ignored })
         : []
       if (disposed || batchGeneration !== generation) return
       /** @type {Map<string, string | null | Error>} */

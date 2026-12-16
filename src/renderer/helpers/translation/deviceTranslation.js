@@ -77,7 +77,9 @@ function scheduleIdleStop() {
 
 /** @type {Promise<void> | null} */
 let engineDeletion = null
-const isIdle = () => pendingRequests.size === 0 && runningDownloads.size === 0
+/** Translations from their start, before they reach the worker */
+let activeTranslations = 0
+const isIdle = () => activeTranslations === 0 && pendingRequests.size === 0 && runningDownloads.size === 0
 
 /**
  * Deletes the engine once no model is left, such as after the last one was
@@ -310,12 +312,18 @@ export async function translateOnDevice(texts, sourceLanguage, targetLanguage) {
   const steps = getTranslationSteps(source, target)
   if (steps.length === 0) return texts
 
-  await ensureEngine()
-  for (const [from, to] of steps) await ensureModel(from, to)
-  const keys = steps.map(([from, to]) => getDirectionKey(from, to))
-  const translated = await request({ type: 'translate', keys, texts })
-  updateInBackground(keys)
-  return translated
+  // Counted before waiting for anything, so the engine isn't deleted under it.
+  activeTranslations++
+  try {
+    await ensureEngine()
+    for (const [from, to] of steps) await ensureModel(from, to)
+    const keys = steps.map(([from, to]) => getDirectionKey(from, to))
+    const translated = await request({ type: 'translate', keys, texts })
+    updateInBackground(keys)
+    return translated
+  } finally {
+    activeTranslations--
+  }
 }
 
 /**
