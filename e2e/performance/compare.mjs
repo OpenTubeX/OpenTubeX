@@ -34,6 +34,10 @@ export function parseArguments(argv) {
     },
     strict: true
   })
+  for (const name of ['base', 'candidate', 'output', 'summary', 'samples', 'warmups']) {
+    // `path.resolve('')` would pick the current checkout, as with an unset `--base "$BASE"`
+    if (values[name] === '') throw new Error(`Missing value for --${name}`)
+  }
   const resolve = value => value === undefined ? undefined : path.resolve(value)
   const options = {
     baseRoot: resolve(values.base),
