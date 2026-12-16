@@ -50,3 +50,23 @@ test('an update whose description and its restore both fail keeps the stored ver
   assert.equal(new TextDecoder().decode(directory.files.get(info.files.model.file)), 'old')
   assert.equal(directory.files.has('model-3.1'), false)
 })
+
+test('an update whose copy of the stored description fails keeps the stored version readable', async () => {
+  const directory = stored()
+  await assert.rejects(writeFiles(directory, ...update, writer(new Set(['info.previous.json', INFO_FILE]))))
+  assert.equal((await readInfo(directory)).version, '3.0')
+  assert.equal(directory.files.has('model-3.0'), true)
+})
+
+test('a retry after an update that failed keeps the readable copy of the stored description', async () => {
+  const directory = stored()
+  const failing = writer(new Set([INFO_FILE]))
+  await assert.rejects(writeFiles(directory, ...update, failing))
+  await assert.rejects(writeFiles(directory, ...update, failing))
+  assert.equal((await readInfo(directory)).version, '3.0')
+  assert.equal(directory.files.has('model-3.0'), true)
+  // Once writing works again, the update completes.
+  await writeFiles(directory, ...update, writer())
+  assert.equal((await readInfo(directory)).version, '3.1')
+  assert.deepEqual([...directory.files.keys()].sort(), [INFO_FILE, 'model-3.1'])
+})

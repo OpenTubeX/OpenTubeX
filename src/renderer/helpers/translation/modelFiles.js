@@ -26,13 +26,25 @@ export async function readFile(directory, name) {
  */
 export async function readInfo(directory) {
   for (const name of [INFO_FILE, PREVIOUS_INFO_FILE]) {
-    try {
-      return JSON.parse(new TextDecoder().decode(await readFile(directory, name)))
-    } catch {
-      // A missing or partly written description
-    }
+    const bytes = await readValidInfo(directory, name)
+    if (bytes !== null) return JSON.parse(new TextDecoder().decode(bytes))
   }
   return null
+}
+
+/**
+ * @param {FileSystemDirectoryHandle} directory
+ * @param {string} name
+ * @returns {Promise<Uint8Array | null>} the bytes of a readable description, null for missing and partly written ones
+ */
+async function readValidInfo(directory, name) {
+  try {
+    const bytes = new Uint8Array(await readFile(directory, name))
+    JSON.parse(new TextDecoder().decode(bytes))
+    return bytes
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -63,13 +75,21 @@ export async function writeFiles(directory, files, contents, info, writeFile) {
     throw error
   }
 
-  // A copy of the stored description stays until the new one is complete.
-  const previousInfo = await readFile(directory, INFO_FILE).catch(() => null)
+  // A copy of the stored description stays until the new one is complete. After
+  // an update that failed, the copy is the readable one, which stays as it is.
+  const currentInfo = await readValidInfo(directory, INFO_FILE)
+  const previousInfo = currentInfo ?? await readValidInfo(directory, PREVIOUS_INFO_FILE)
   try {
-    if (previousInfo !== null) await writeFile(directory, PREVIOUS_INFO_FILE, new Uint8Array(previousInfo))
+    if (currentInfo !== null) await writeFile(directory, PREVIOUS_INFO_FILE, currentInfo)
+  } catch (error) {
+    // The stored description is unchanged.
+    await removeNewFiles()
+    throw error
+  }
+  try {
     await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
   } catch (error) {
-    if (previousInfo !== null) await writeFile(directory, INFO_FILE, new Uint8Array(previousInfo)).catch(() => {})
+    if (previousInfo !== null) await writeFile(directory, INFO_FILE, previousInfo).catch(() => {})
     await removeNewFiles()
     throw error
   }
