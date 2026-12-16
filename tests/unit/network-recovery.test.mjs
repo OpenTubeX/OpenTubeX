@@ -48,21 +48,21 @@ test('a stalled route pauses concurrent requests, probes with backoff, and resum
   assert.equal(states.at(-1), 'online')
 })
 
-test('the preferred backend fails at once when only its server is unreachable, so its callers can fall back, but waits out an outage', async t => {
+test('a request with a fallback fails at once when only its server is unreachable, but waits out an outage', async t => {
   const { recovery, connect } = setup(t)
-  recovery.setFallbackOrigins(['https://invidious.example'])
   let fail = true
   const task = async () => { if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
-  await assert.rejects(recovery.run('https://invidious.example', task), { name: 'TypeError' })
-  // Requests elsewhere still wait for their server.
+  // Requests without a fallback still wait for the server.
   let settled = false
-  const other = recovery.run('https://www.youtube.com', task).finally(() => { settled = true })
+  const other = recovery.run('https://invidious.example', task).finally(() => { settled = true })
   await flush()
   assert.equal(settled, false)
+  // Even while the origin waits for its next attempt
+  await assert.rejects(recovery.run('https://invidious.example', task, { failOver: true }), { name: 'TypeError' })
 
   // The other backend can't answer while the internet is down either.
   connect(false)
-  const duringOutage = recovery.run('https://invidious.example', task)
+  const duringOutage = recovery.run('https://invidious.example', task, { failOver: true })
   await flush()
   fail = false
   connect(true)

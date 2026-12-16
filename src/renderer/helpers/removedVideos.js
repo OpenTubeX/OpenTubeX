@@ -3,10 +3,17 @@ import { classifyInvidiousAvailability, classifyPlayerAvailability, isViewCount,
 import { createLocalPlaylistAvailabilityChecker, getLocalChannel } from './api/local'
 import { getInvidiousVideoAvailability, invidiousGetChannelInfo } from './api/invidious'
 import { requestWithFallback } from './api/fallback'
+import { anyRequestSignal } from './networkRecovery'
 import { parseInRequestLanguage } from './youtube-text'
 import { withTimeout } from '../../sharedUtils.js'
 
 const CHECK_TIMEOUT_MS = 20_000
+
+/** @param {AbortSignal | undefined} signal the signal of an API's attempt */
+function checkSignal(signal) {
+  const timeout = AbortSignal.timeout(CHECK_TIMEOUT_MS)
+  return signal ? anyRequestSignal([signal, timeout]) : timeout
+}
 
 /** The desktop app's main process tracks removed videos, which needs the metadata history. */
 export const supportsRemovedVideoTracking = !!process.env.IS_ELECTRON
@@ -29,10 +36,10 @@ async function checkVideo(videoId, getLocalChecker) {
   }
   try {
     const { result } = await requestWithFallback({
-      local: async () => certain(classifyPlayerAvailability(
-        await (await getLocalChecker())(videoId, AbortSignal.timeout(CHECK_TIMEOUT_MS)), videoId)),
-      invidious: async () => certain(classifyInvidiousAvailability(
-        await getInvidiousVideoAvailability(videoId, AbortSignal.timeout(CHECK_TIMEOUT_MS)), videoId))
+      local: async signal => certain(classifyPlayerAvailability(
+        await (await getLocalChecker())(videoId, checkSignal(signal)), videoId)),
+      invidious: async signal => certain(classifyInvidiousAvailability(
+        await getInvidiousVideoAvailability(videoId, checkSignal(signal)), videoId))
     }, { backend: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback })
     return result
   } catch (error) {
@@ -54,15 +61,15 @@ async function getChannelViewCount(channelId) {
   }
   try {
     const { result } = await requestWithFallback({
-      local: async () => {
-        const channel = await getLocalChannel(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS))
+      local: async signal => {
+        const channel = await getLocalChannel(channelId, checkSignal(signal))
         if (typeof channel?.getAbout !== 'function') throw new Error(channel?.alert ?? `Could not load ${channelId}`)
         const about = await withTimeout(channel.getAbout(), CHECK_TIMEOUT_MS)
         // Channels have one of two About layouts.
         return exact(parseInRequestLanguage(channel, () => parseChannelViewCount(about?.view_count?.text ?? about?.metadata?.view_count)))
       },
-      invidious: async () => {
-        const views = (await invidiousGetChannelInfo(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS)))?.totalViews
+      invidious: async signal => {
+        const views = (await invidiousGetChannelInfo(channelId, checkSignal(signal)))?.totalViews
         // Invidious reports 0 when it can't read the count.
         return exact(views === 0 ? null : views)
       }

@@ -320,14 +320,18 @@ export function useHomeRecommendations(visible) {
     const familyFriendly = store.getters.getShowFamilyFriendlyOnly
     const searchSettings = { type: 'video', time: '', duration: '', features: [], prioritize: 'relevance' }
     const result = await collectRecommendationCandidates(learned, {
-      fetchRelated: (id, signal) => withFallback(() => getLocalRelatedVideos(id, familyFriendly, signal), () => getInvidiousRelatedVideos(id, signal), signal),
+      // Each request uses the signal of the API's attempt, see requestWithFallback
+      fetchRelated: (id, signal) => withFallback(
+        attempt => getLocalRelatedVideos(id, familyFriendly, attempt),
+        attempt => getInvidiousRelatedVideos(id, attempt), signal
+      ),
       fetchChannel: async (id, signal) => (await withFallback(
-        () => getLocalChannelVideos(id, familyFriendly, signal),
-        () => getInvidiousChannelVideos(id, 'newest', undefined, { signal, enrichPublicationDates: false }), signal
+        attempt => getLocalChannelVideos(id, familyFriendly, attempt),
+        attempt => getInvidiousChannelVideos(id, 'newest', undefined, { signal: attempt, enrichPublicationDates: false }), signal
       ))?.videos ?? [],
       search: (query, signal) => withFallback(
-        async () => (await getLocalSearchResults(query, searchSettings, familyFriendly, signal)).results,
-        async () => (await getInvidiousSearchResults(query, 1, searchSettings, signal)).results, signal
+        async attempt => (await getLocalSearchResults(query, searchSettings, familyFriendly, attempt)).results,
+        async attempt => (await getInvidiousSearchResults(query, 1, searchSettings, attempt)).results, signal
       ),
       isCancelled: () => generation !== requestGeneration,
       signal,

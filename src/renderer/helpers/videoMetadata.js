@@ -2,6 +2,7 @@ import store from '../store'
 import { getLocalHistoryMetadata } from './api/local'
 import { getInvidiousHistoryMetadata } from './api/invidious'
 import { requestWithFallback } from './api/fallback'
+import { anyRequestSignal } from './networkRecovery'
 import { parseHistoryRepairPlayer } from '../../historyRepair'
 
 /**
@@ -11,18 +12,18 @@ import { parseHistoryRepairPlayer } from '../../historyRepair'
  * @param {AbortSignal} signal
  */
 export async function loadVideoMetadata(videoId, signal) {
-  const loadMetadata = async loader => {
-    const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(20_000)])
+  const loadMetadata = async (loader, attemptSignal) => {
+    const requestSignal = anyRequestSignal([attemptSignal, AbortSignal.timeout(20_000)])
     const metadata = await loader(videoId, requestSignal)
     requestSignal.throwIfAborted()
     return metadata
   }
-  const loadInvidious = async () => {
-    const info = await loadMetadata(getInvidiousHistoryMetadata)
+  const loadInvidious = async attemptSignal => {
+    const info = await loadMetadata(getInvidiousHistoryMetadata, attemptSignal)
     if (info?.error || info?.videoId !== videoId) throw new Error('Video metadata unavailable')
     return { ...info, published: info.published * 1000, isLive: info.liveNow }
   }
-  const loadLocal = async () => parseHistoryRepairPlayer(await loadMetadata(getLocalHistoryMetadata), videoId)
+  const loadLocal = async attemptSignal => parseHistoryRepairPlayer(await loadMetadata(getLocalHistoryMetadata, attemptSignal), videoId)
   const { result: info } = await requestWithFallback({ local: loadLocal, invidious: loadInvidious }, {
     backend: store.getters.getBackendPreference,
     fallback: store.getters.getBackendFallback,
