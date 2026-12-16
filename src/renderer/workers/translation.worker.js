@@ -335,8 +335,11 @@ globalThis.addEventListener('message', async ({ data }) => {
       const contents = await downloadAll({ engine: data.file })
       await runExclusive(async () => {
         const directory = await getEngineDirectory()
-        if (await readStoredVersion(directory) === data.version) return
-        await writeFiles(directory, { engine: data.file }, contents, { version: data.version })
+        // Another window may have stored it meanwhile, which needs no second write,
+        // but the engine this worker loaded may be the older one.
+        if (await readStoredVersion(directory) !== data.version) {
+          await writeFiles(directory, { engine: data.file }, contents, { version: data.version })
+        }
         resetEngine()
       })
     } else if (type === 'download-model') {
@@ -344,9 +347,10 @@ globalThis.addEventListener('message', async ({ data }) => {
       const contents = await downloadAll(model.files)
       await runExclusive(async () => {
         const directory = await getModelDirectory(key, true)
-        // Another window may have stored the same version meanwhile, which is kept as it is.
-        if (await readStoredVersion(directory) === model.version) return
+        // Another window may have stored the same version meanwhile, which is kept as it is,
+        // while this worker loads it again in place of an older one.
         unloadModel(key)
+        if (await readStoredVersion(directory) === model.version) return
         try {
           await writeFiles(directory, model.files, contents, {
             sourceLanguage: model.sourceLanguage,

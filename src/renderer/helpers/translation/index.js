@@ -73,10 +73,11 @@ export async function translateCommentText(text, targetLanguage) {
  * @param {object} options
  * @param {string} options.sourceLanguage the language the user writes in, as short messages are hard to detect
  * @param {ReadonlySet<string> | ReadonlyMap<string, unknown>} [options.protectedWords] the names of emotes
+ * @param {'youtube' | 'device'} [options.service] the selected one by default
  * @returns {Promise<string>}
  */
-export async function translateOwnChatMessage(text, targetLanguage, { sourceLanguage, protectedWords }) {
-  return await translateTextKeepingLayout(text, lines => translateLines(lines, targetLanguage, { sourceLanguage }), { protectedWords })
+export async function translateOwnChatMessage(text, targetLanguage, { sourceLanguage, protectedWords, service = getService() }) {
+  return await translateTextKeepingLayout(text, lines => translateLines(lines, targetLanguage, { sourceLanguage, service }), { protectedWords })
 }
 
 /**
@@ -87,10 +88,11 @@ export async function translateOwnChatMessage(text, targetLanguage, { sourceLang
  * @param {object} [options]
  * @param {string} [options.sourceLanguage] the language of every message, such as of one's own message; otherwise detected per message
  * @param {string[]} [options.skippedLanguages] languages to leave untranslated, such as ones the user reads
+ * @param {'youtube' | 'device'} [options.service] the service that the user chose when asking, the selected one by default
  * @returns {Promise<(string | null | Error)[]>} each translation, null for messages in the target or a
  *   skipped language, or without words, such as only emotes, and the error of failed translations
  */
-export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, skippedLanguages = [] } = {}) {
+export async function translateChatMessages(texts, targetLanguage, { sourceLanguage, skippedLanguages = [], service = getService() } = {}) {
   const flattened = texts.map(text => text.replaceAll(/\s+/g, ' ').trim())
   const languages = sourceLanguage
     ? flattened.map(() => sourceLanguage)
@@ -110,7 +112,7 @@ export async function translateChatMessages(texts, targetLanguage, { sourceLangu
 
   /** @type {(string | null | Error)[]} */
   const results = flattened.map(() => null)
-  const device = getService() === 'device'
+  const device = service === 'device'
   const target = toModelLanguage(targetLanguage)
   const skipped = new Set([...skippedLanguages, ...skippedLanguages.map(language => toModelLanguage(language))])
   await Promise.all([...groups.values()].map(async ({ language, modelLanguage, indexes }) => {
@@ -125,10 +127,10 @@ export async function translateChatMessages(texts, targetLanguage, { sourceLangu
         indexes = indexes.filter(index => sanitizeCommentTranslationSource(flattened[index]).trim() !== '')
         const sources = indexes.map(index => sanitizeCommentTranslationSource(flattened[index]))
         if (sources.length === 0) return
-        translated = (await translateLines(sources.join('\n'), targetLanguage)).split('\n')
+        translated = (await translateLines(sources.join('\n'), targetLanguage, { service })).split('\n')
         // The service can merge short lines, after which each message is translated on its own.
         if (translated.length !== sources.length) {
-          translated = await Promise.all(sources.map(source => translateLines(source, targetLanguage)))
+          translated = await Promise.all(sources.map(source => translateLines(source, targetLanguage, { service })))
         }
       }
       indexes.forEach((textIndex, index) => {

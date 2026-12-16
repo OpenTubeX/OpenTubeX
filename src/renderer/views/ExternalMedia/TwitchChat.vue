@@ -1801,6 +1801,13 @@ function scheduleOutgoingPreview() {
     outgoingLoading.value = false
     return
   }
+  // Only the device previews while typing. YouTube's service gets a message
+  // once the user sends it, which shows its translation before it is sent.
+  if (store.getters.getTranslationService !== 'device') {
+    outgoingPreview.value = null
+    outgoingLoading.value = false
+    return
+  }
 
   outgoingLoading.value = true
   outgoingTimer = setTimeout(async () => {

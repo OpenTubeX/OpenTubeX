@@ -99,10 +99,12 @@ export function useChatTranslation(isActive = () => true) {
     }
 
     const requestGeneration = generation
+    // The service chosen when asking translates, even if the setting changes meanwhile.
+    const service = store.getters.getTranslationService
     setTranslation(id, { status: 'loading' })
     let result
     try {
-      [result] = await translate([text])
+      [result] = await translate([text], { service })
     } catch (error) {
       result = error
     }
@@ -160,6 +162,7 @@ export function useChatTranslation(isActive = () => true) {
     translating = true
     const batchGeneration = generation
     try {
+      const service = store.getters.getTranslationService
       const savedIgnored = store.getters.getCommentTranslationIgnoredLanguages
       const ignored = Array.isArray(savedIgnored) ? savedIgnored : []
       // Like comments, only messages that detection is confident are in another
@@ -173,7 +176,7 @@ export function useChatTranslation(isActive = () => true) {
       if (disposed || batchGeneration !== generation || !automatic.value) return
       const translatable = batch.filter((_message, index) => offered[index])
       const translated = translatable.length > 0
-        ? await translateChatMessages(translatable.map(({ text }) => text), targetLanguage.value, { skippedLanguages: ignored })
+        ? await translateChatMessages(translatable.map(({ text }) => text), targetLanguage.value, { skippedLanguages: ignored, service })
         : []
       if (disposed || batchGeneration !== generation) return
       /** @type {Map<string, string | null | Error>} */
