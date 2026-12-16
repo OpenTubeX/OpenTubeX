@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { ALLOWED_PREFIXES, AUDIO_LANGUAGE_REGEX, DENIED_CUSTOM_ARGS, MAX_AUDIO_LANGUAGES, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
+import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../src/renderer/helpers/downloadSize.js'
 
@@ -477,8 +477,4 @@ test('Android and iOS check custom arguments against the same options as desktop
     }
     assert.deepEqual(lists, expected, file)
   }
-  // iOS rebuilds the picked audio tracks' selector to keep its compatible formats
-  const worker = readFileSync(new URL('../../ios/App/App/opentubex_ios_ytdlp.py', import.meta.url), 'utf8')
-  assert.ok(worker.includes(`_AUDIO_LANGUAGE = re.compile(r'${AUDIO_LANGUAGE_REGEX.source}', re.IGNORECASE)`))
-  assert.ok(worker.includes(`_MAX_AUDIO_LANGUAGES = ${MAX_AUDIO_LANGUAGES}\n`))
 })

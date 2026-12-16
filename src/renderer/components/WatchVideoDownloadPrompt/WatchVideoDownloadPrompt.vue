@@ -878,8 +878,12 @@ const selectedAudioLanguages = computed(() => {
   if (available.length === 0) return audioTrackValues.value.slice(0, 1)
   return options.mode === 'video' ? available : available.slice(0, 1)
 })
-// Named even for the default track, which yt-dlp's own choice can differ from with a codec preference
-const requestedAudioLanguages = computed(() => audioTracks.value.length > 1 ? selectedAudioLanguages.value : [])
+// The tracks once picked. Until then yt-dlp picks the default track itself, unless a codec
+// preference could make it rank another language first, and iOS keeps its compatible formats.
+const requestedAudioLanguages = computed(() => audioTracks.value.length > 1 &&
+  (audioLanguages.value.length > 0 || (options.mode === 'video' && !!options.videoCodec))
+  ? selectedAudioLanguages.value
+  : [])
 function setAudioLanguages(value) {
   const languages = Array.isArray(value) ? value : [value]
   // The download can't merge more, so the picker keeps the previous tracks
