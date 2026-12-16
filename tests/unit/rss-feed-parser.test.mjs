@@ -87,6 +87,7 @@ test('decodes feeds in the encoding their header or declaration names', () => {
     parseRssFeed(decodeRssFeed(bytes, contentType), FEED_URL).title
 
   assert.equal(title(feed(' encoding="windows-1252"'), 'application/rss+xml'), 'Caf\u00e9 \u20ac')
+  assert.equal(title(feed(`${' '.repeat(300)}encoding="windows-1252"`), null), 'Caf\u00e9 \u20ac')
   assert.equal(title(feed(''), 'text/xml; charset="ISO-8859-1"'), 'Caf\u00e9 \u20ac')
   // The header wins over the declaration, and unknown labels fall back to UTF-8.
   const utf8 = new TextEncoder().encode('<?xml version="1.0" encoding="windows-1252"?><rss version="2.0"><channel><title>Caf\u00e9</title></channel></rss>')

@@ -288,9 +288,13 @@ export function decodeRssFeed(bytes, contentType) {
       ? 'utf-16be'
       : bytes[0] === 0xFF && bytes[1] === 0xFE ? 'utf-16le' : null
   const charset = contentType?.match(/;\s*charset\s*=\s*"?([^";\s]+)/i)?.[1]
-  // The declaration is ASCII in every encoding that it can name.
-  const declared = new TextDecoder('latin1').decode(bytes.subarray(0, 256))
-    .match(/^<\?xml\s[^>]*?\bencoding\s*=\s*["']([A-Za-z][\w.-]*)["']/)?.[1]
+  // The declaration is ASCII in every encoding that it can name, and ends at
+  // its first `>`.
+  const declarationEnd = bytes[0] === 0x3C ? bytes.indexOf(0x3E) : -1
+  const declared = declarationEnd === -1
+    ? undefined
+    : new TextDecoder('latin1').decode(bytes.subarray(0, declarationEnd + 1))
+      .match(/^<\?xml\s[^>]*?\bencoding\s*=\s*["']([A-Za-z][\w.-]*)["']/)?.[1]
   for (const label of [bom, charset, declared]) {
     if (!label) continue
     try {
@@ -332,12 +336,19 @@ function repairEntities(source) {
     }
     return value
   }
-  return source.split(/(<!\[CDATA\[[\s\S]*?\]\]>)/).map((part, index) => index % 2 === 1
-    ? part
-    : part.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi, (match, numeric, name) => numeric
-        ? match
-        : name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;')
-  ).join('')
+  const repair = (/** @type {string} */ text) => text.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi,
+    (match, numeric, name) => numeric ? match : name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;')
+  // A forward scan, as a lazy regex rescans the rest for each unclosed CDATA opener
+  let output = ''
+  let position = 0
+  while (position < source.length) {
+    const start = source.indexOf('<![CDATA[', position)
+    const end = start === -1 ? -1 : source.indexOf(']]>', start + 9)
+    if (end === -1) break
+    output += repair(source.slice(position, start)) + source.slice(start, end + 3)
+    position = end + 3
+  }
+  return output + repair(source.slice(position))
 }
 
 /**
