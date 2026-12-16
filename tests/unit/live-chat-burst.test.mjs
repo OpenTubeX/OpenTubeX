@@ -63,7 +63,8 @@ function setup(count = 150) {
     pendingReplayComments: Array.from({ length: count }, (_, id) => ({ offsetMs: 1000, comment: { id } })),
     props: { currentTime: 1 },
     setTimeout: stubs.setTimeout,
-    isLoading: { value: false }
+    isLoading: { value: false },
+    autoTranslateChat: { value: false }
   })
   context.liveChatList = useLiveChatList({
     scroller: ref({ scrollHeight: 1000, clientHeight: 100 }),

@@ -730,6 +730,15 @@ Settings:
       Choose Language: Dewis iaith
       Description: Mae testun yn iaith yr ap eisoes wedi'i hepgor. Ychwanegwch unrhyw ieithoedd eraill rydych yn gallu eu darllen. Mae testun fideo heb ei gyfieithu a throsleisio awtomatig hefyd yn defnyddio'r rhestr hon.
       Remove Language: Cyfieithu testun {language} eto
+      Enable Live Chat Translations: "Galluogi cyfieithiadau sgwrs fyw"
+      Auto-translate Live Chat: "Cyfieithu'r sgwrs fyw'n awtomatig"
+      Translation Service: "Gwasanaeth cyfieithu"
+      YouTube: "YouTube"
+      On This Device: "Ar y ddyfais hon"
+      Device Description: "Yn cyfieithu heb anfon testun i unman, gan ddefnyddio modelau iaith Mozilla. Mae model pob iaith yn cael ei lawrlwytho o {host} y tro cyntaf rydych yn cyfieithu'r iaith honno."
+      Language Models: "Modelau iaith wedi'u lawrlwytho"
+      No Language Models: "Dim un eto"
+      Delete Language Model: "Dileu'r model iaith {source} i {target}"
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog
@@ -2666,6 +2675,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} yn gwylio i gyd | 1 yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd"
     Show Viewers: "Dangos gwylwyr pob sianel"
+  Translate Chat Automatically: "Cyfieithu negeseuon yn awtomatig"
+  Translate Chat Message: "Cyfieithu'r neges"
+  Show Original Chat Message: "Dangos y neges wreiddiol"
+  Translating Chat Message: "Wrthi'n cyfieithu'r neges"
 Playlist:
   Jump to Current Video: "Neidio i’r fideo cyfredol"
   Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
@@ -3708,6 +3721,11 @@ Incognito Tab: Tab incognito
 Text Translation:
   Translating, please wait: Wrthi'n cyfieithu; arhoswch
   Translation failed: Methodd y cyfieithu
+  Downloading Language Model: "Wrthi'n lawrlwytho'r model iaith {source} i {target} ({size}) o {host}"
+  Language Not Available On Device: "Does dim modd cyfieithu {language} ar y ddyfais hon"
+  Unknown Language: "Mae iaith y testun hwn yn anhysbys"
+  Already In Language: "Mae'r neges hon eisoes yn {language}"
+  Browser Not Allowed To Download: "Dim ond Firefox a Safari y mae Mozilla yn eu caniatáu i lwytho ei modelau iaith i lawr. Agorwch yr ap gwe yn un ohonyn nhw i gyfieithu ar y ddyfais."
 Invidious:
   Errors:
     Not configured: Nid oes enghraifft Invidious wedi’i ffurfweddu. Dewiswch un yn Gosodiadau → Uwch.
@@ -3903,6 +3921,13 @@ Twitch Chat:
     No Permission: "Does gen ti ddim caniatâd i wneud hynny."
     Bad Characters: "Chafodd dy neges mo'i hanfon am ei bod yn cynnwys nodau na all Twitch eu prosesu."
     Unknown Command: "Dyw Twitch ddim yn adnabod y gorchymyn hwn."
+  Translate Your Messages: "Cyfieithu dy negeseuon"
+  Stop Translating Your Messages: "Rhoi'r gorau i gyfieithu dy negeseuon"
+  Translate Into: "Cyfieithu i"
+  Sends As: "I'w anfon:"
+  Translation Preview Hint: "Mae dy negeseuon yn cael eu hanfon yn yr iaith hon."
+  Translation Failed: "Chafodd dy neges mo'i hanfon am nad oedd modd ei chyfieithu: {error}"
+  Translation Preview Hint YouTube: "Mae Anfon yn cyfieithu eich neges gyda YouTube ac yn ei dangos yma. Pwyswch Anfon eto i'w hanfon."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes

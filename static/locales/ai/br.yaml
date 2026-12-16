@@ -729,6 +729,15 @@ Settings:
       Choose Language: "Dibab ur yezh"
       Description: "Laosket e vez a-gostez dija an testennoù e yezh an arload. Ouzhpennit ar yezhoù all a c'hallit lenn. Testenn ar videoioù hep treiñ hag an advouezhiañ emgefreek a implij ar roll-mañ ivez."
       Remove Language: "Adkregiñ da dreiñ an testennoù e {language}"
+      Enable Live Chat Translations: "Gweredekaat treiñ ar flapañ war-eeun"
+      Auto-translate Live Chat: "Treiñ ar flapañ war-eeun ent emgefre"
+      Translation Service: "Servij treiñ"
+      YouTube: "YouTube"
+      On This Device: "War ar benveg-mañ"
+      Device Description: "Treiñ a ra hep kas an destenn e lec'h ebet, gant patromoù yezh Mozilla. Patrom pep yezh a vez pellgarget eus {host} ar wech kentañ ma troit ar yezh-se."
+      Language Models: "Patromoù yezh pellgarget"
+      No Language Models: "Hini ebet c'hoazh"
+      Delete Language Model: "Dilemel ar patrom yezh eus {source} da {target}"
     Avoid translation:
       Avoid translation: "Gwell eo kaout testenn ar videoioù hep treiñ"
       Disabled: "Diweredekaet"
@@ -2641,6 +2650,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} arvester en holl | {count} arvester en holl | {count} arvester en holl | {count} a arvesterien en holl | {count} arvester en holl"
     Show Viewers: "Diskouez arvesterien pep chadenn"
+  Translate Chat Automatically: "Treiñ ar c'hemennadennoù ent emgefre"
+  Translate Chat Message: "Treiñ ar gemennadenn"
+  Show Original Chat Message: "Diskouez ar gemennadenn orin"
+  Translating Chat Message: "O treiñ ar gemennadenn"
 Playlist:
   Jump to Current Video: "Lammat d’ar video red"
   Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
@@ -3680,6 +3693,11 @@ Incognito Tab: Ivinell kuzh
 Text Translation:
   Translating, please wait: "O treiñ, gortozit"
   Translation failed: "C'hwitet eo an droidigezh"
+  Downloading Language Model: "O pellgargañ ar patrom yezh eus {source} da {target} ({size}) eus {host}"
+  Language Not Available On Device: "N'haller ket treiñ an testennoù e {language} war ar benveg-mañ"
+  Unknown Language: "Dianav eo yezh an destenn-mañ"
+  Already In Language: "E {language} emañ ar gemennadenn-mañ dija"
+  Browser Not Allowed To Download: "Mozilla a aotre Firefox ha Safari hepken da bellgargañ e vodeloù yezh. Digorit an arload web en unan anezho evit treiñ war ar benveg."
 Invidious:
   Errors:
     Not configured: N’eus bet kefluniet erounez Invidious ebet. Dibabit unan e Arventennoù → Araokaet.
@@ -3875,6 +3893,13 @@ Twitch Chat:
     No Permission: "N'ec'h eus ket an aotre d'ober kement-se."
     Bad Characters: "N'eo ket bet kaset da gemennadenn rak arouezennoù na c'hall ket Twitch plediñ ganto a zo enni."
     Unknown Command: "Ne anavez ket Twitch an urzhiad-mañ."
+  Translate Your Messages: "Treiñ da gemennadennoù"
+  Stop Translating Your Messages: "Chom hep treiñ da gemennadennoù"
+  Translate Into: "Treiñ e"
+  Sends As: "Kaset e vo:"
+  Translation Preview Hint: "Kaset e vez da gemennadennoù er yezh-mañ."
+  Translation Failed: "N'eo ket bet kaset da gemennadenn rak n'eus ket bet gallet he zreiñ: {error}"
+  Translation Preview Hint YouTube: "Kas a dro ho kemennadenn gant YouTube hag he diskouez amañ. Pouezit war Kas en-dro evit he c'has."
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù

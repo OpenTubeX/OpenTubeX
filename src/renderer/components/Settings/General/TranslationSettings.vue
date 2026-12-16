@@ -5,6 +5,66 @@
   >
     <div class="settingsRows">
       <FtSettingsRow
+        v-if="SUPPORTS_LOCAL_API"
+        :description="translationService === 'device' ? deviceDescription : ''"
+        :title="t('Settings.General Settings.Comment Translation.Translation Service')"
+        :icon="['fas', 'language']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Comment Translation.Translation Service')"
+          :value="translationService"
+          setting-key="translationService"
+          :select-names="[t('Settings.General Settings.Comment Translation.YouTube'), t('Settings.General Settings.Comment Translation.On This Device')]"
+          :select-values="['youtube', 'device']"
+          @change="translationService = $event"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
+        :description="SUPPORTS_LOCAL_API && translationService === 'device' ? '' : deviceDescription"
+        :title="t('Settings.General Settings.Comment Translation.Language Models')"
+        :icon="['fas', 'download']"
+      >
+        <span class="translationModelsTotal">{{ storedModels.length > 0 ? formatBytes(storedSize) : t('Settings.General Settings.Comment Translation.No Language Models') }}</span>
+        <template
+          v-if="storedModels.length > 0"
+          #details
+        >
+          <ul
+            class="translationLanguages"
+            :aria-label="t('Settings.General Settings.Comment Translation.Language Models')"
+          >
+            <li
+              v-for="model in storedModels"
+              :key="model.key"
+              class="translationLanguage"
+            >
+              <span>
+                <bdi :lang="model.sourceLanguage">{{ getLanguageName(model.sourceLanguage) }}</bdi>
+                <FtIcon
+                  class="translationModelArrow"
+                  :icon="['fas', 'arrow-right']"
+                  aria-hidden="true"
+                />
+                <bdi :lang="model.targetLanguage">{{ getLanguageName(model.targetLanguage) }}</bdi>
+              </span>
+              <span class="translationModelSize">{{ formatBytes(model.size) }}</span>
+              <button
+                type="button"
+                class="translationLanguageRemove"
+                :disabled="deletingModels.has(model.key)"
+                :aria-label="t('Settings.General Settings.Comment Translation.Delete Language Model', { source: getLanguageName(model.sourceLanguage), target: getLanguageName(model.targetLanguage) })"
+                :title="t('Settings.General Settings.Comment Translation.Delete Language Model', { source: getLanguageName(model.sourceLanguage), target: getLanguageName(model.targetLanguage) })"
+                @click="deleteModel(model.key)"
+              >
+                <FtIcon :icon="['fas', 'trash']" />
+              </button>
+            </li>
+          </ul>
+        </template>
+      </FtSettingsRow>
+      <FtSettingsRow
         :title="t('Settings.General Settings.Comment Translation.Offer Translations For')"
         :icon="['fas', 'language']"
       >
@@ -95,7 +155,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed } from 'vue'
+import { computed, reactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
@@ -107,8 +167,14 @@ import {
   COMMENT_TRANSLATION_LANGUAGE_CODES,
   normalizeCommentTranslationLanguageCode,
 } from '../../../helpers/comment-translations'
+import { useSetting } from '../../../composables/useSetting'
+import { formatBytes } from '../../../helpers/fileSize'
+import { DOWNLOAD_HOST } from '../../../helpers/translation/catalog'
+import { deleteTranslationModel, getStoredTranslationFiles, storedModelsVersion } from '../../../helpers/translation/deviceTranslation'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
+
+const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
 const { locale, t } = useI18n()
 // Only text that offers translations can be translated automatically
@@ -116,6 +182,7 @@ const TRANSLATED_TEXTS = [
   { key: 'enableCommentTranslations', automaticKey: 'autoTranslateComments', label: () => t('Comments.Comments') },
   { key: 'enableDescriptionTranslations', automaticKey: 'autoTranslateDescriptions', label: () => t('Settings.General Settings.Comment Translation.Descriptions') },
   { key: 'enablePostTranslations', automaticKey: 'autoTranslatePosts', label: () => t('Global.Posts') },
+  { key: 'enableLiveChatTranslations', automaticKey: 'autoTranslateLiveChat', label: () => t('Video.Live Chat') },
 ]
 const TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ key }) => key)
 const AUTOMATIC_TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ automaticKey }) => automaticKey)
@@ -198,6 +265,44 @@ const selectedLanguages = computed(() => ignoredLanguages.value
   .filter(code => code !== appLanguage.value)
   .map(code => ({ code, name: getLanguageName(code) }))
   .sort((a, b) => languageCollator.value.compare(a.name, b.name)))
+
+const translationService = useSetting('translationService')
+const deviceDescription = computed(() => t('Settings.General Settings.Comment Translation.Device Description', { host: DOWNLOAD_HOST }))
+
+/** @type {import('vue').ShallowRef<import('../../../helpers/translation/modelStorage').StoredModel[]>} */
+const storedModels = shallowRef([])
+const storedSize = shallowRef(0)
+const deletingModels = reactive(new Set())
+let storedModelsRequest = 0
+async function loadStoredModels() {
+  const request = ++storedModelsRequest
+  try {
+    const { models, engineSize } = await getStoredTranslationFiles()
+    if (request !== storedModelsRequest) return
+    storedModels.value = models.sort((a, b) => languageCollator.value.compare(
+      `${getLanguageName(a.sourceLanguage)} ${getLanguageName(a.targetLanguage)}`,
+      `${getLanguageName(b.sourceLanguage)} ${getLanguageName(b.targetLanguage)}`))
+    // The engine counts towards the space, and goes with the last model.
+    storedSize.value = models.reduce((sum, model) => sum + model.size, engineSize)
+  } catch (error) {
+    console.error('Could not list the downloaded language models', error)
+  }
+}
+
+// Downloads and deletions elsewhere, such as a first translation, update the list.
+watch(storedModelsVersion, loadStoredModels, { immediate: true })
+
+/** @param {string} key */
+async function deleteModel(key) {
+  deletingModels.add(key)
+  try {
+    await deleteTranslationModel(key)
+  } catch (error) {
+    console.error('Could not delete the language model', error)
+  } finally {
+    deletingModels.delete(key)
+  }
+}
 
 function addLanguage(language) {
   if (language === '' || ignoredLanguageSet.value.has(language)) return

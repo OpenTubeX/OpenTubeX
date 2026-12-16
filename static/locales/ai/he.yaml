@@ -734,6 +734,15 @@ Settings:
       Choose Language: בחירת שפה
       Description: טקסט בשפת היישום ממילא אינו מתורגם. אפשר להוסיף שפות אחרות שביכולתך לקרוא. גם טקסט סרטונים ללא תרגום ודיבוב אוטומטי משתמשים ברשימה הזו.
       Remove Language: תרגום חוזר של טקסט ב־{language}
+      Enable Live Chat Translations: "הפעלת תרגום של הצ׳אט החי"
+      Auto-translate Live Chat: "תרגום אוטומטי של הצ׳אט החי"
+      Translation Service: "שירות תרגום"
+      YouTube: "YouTube"
+      On This Device: "במכשיר הזה"
+      Device Description: "התרגום מתבצע בלי לשלוח טקסט לשום מקום, באמצעות מודלי השפה של Mozilla. המודל של כל שפה יורד מ־{host} בפעם הראשונה שמתרגמים את השפה הזו."
+      Language Models: "מודלי שפה שהורדו"
+      No Language Models: "אין עדיין"
+      Delete Language Model: "מחיקת מודל השפה מ־{source} ל־{target}"
     Avoid translation:
       Avoid translation: העדפת טקסט סרטון ללא תרגום
       Disabled: מושבת
@@ -2687,6 +2696,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "צופה אחד בסך הכול | {count} צופים בסך הכול | {count} צופים בסך הכול"
     Show Viewers: "הצגת הצופים של כל ערוץ"
+  Translate Chat Automatically: "תרגום אוטומטי של הודעות"
+  Translate Chat Message: "תרגום ההודעה"
+  Show Original Chat Message: "הצגת ההודעה המקורית"
+  Translating Chat Message: "ההודעה מתורגמת"
 Playlist:
   Jump to Current Video: "מעבר לסרטון הנוכחי"
   Sort Loading Progress: "טוען סרטונים למיון: {loaded} מתוך {total}"
@@ -3733,6 +3746,11 @@ Incognito Tab: כרטיסיית גלישה בסתר
 Text Translation:
   Translating, please wait: מתבצע תרגום, נא להמתין
   Translation failed: התרגום נכשל
+  Downloading Language Model: "מתבצעת הורדה של מודל השפה מ־{source} ל־{target} ({size}) מ־{host}"
+  Language Not Available On Device: "אי אפשר לתרגם טקסט ב־{language} במכשיר הזה"
+  Unknown Language: "שפת הטקסט הזה אינה ידועה"
+  Already In Language: "ההודעה הזו כבר ב־{language}"
+  Browser Not Allowed To Download: "Mozilla מאפשרת להוריד את מודלי השפה שלה רק ב־Firefox וב־Safari. יש לפתוח את אפליקציית הרשת באחד מהם כדי לתרגם במכשיר."
 Invidious:
   Errors:
     Not configured: לא הוגדר שרת Invidious. בחרו אחד בהגדרות ← מתקדם.
@@ -3928,6 +3946,13 @@ Twitch Chat:
     No Permission: "אין לך הרשאה לעשות את זה."
     Bad Characters: "ההודעה שלך לא נשלחה כי היא מכילה תווים ש-Twitch לא יכולה לעבד."
     Unknown Command: "Twitch לא מכירה את הפקודה הזו."
+  Translate Your Messages: "תרגום ההודעות שלך"
+  Stop Translating Your Messages: "הפסקת תרגום ההודעות שלך"
+  Translate Into: "תרגום לשפה"
+  Sends As: "יישלח:"
+  Translation Preview Hint: "ההודעות שלך נשלחות בשפה הזו."
+  Translation Failed: "ההודעה שלך לא נשלחה כי לא ניתן היה לתרגם אותה: {error}"
+  Translation Preview Hint YouTube: "שליחה מתרגמת את ההודעה שלך באמצעות YouTube ומציגה אותה כאן. יש ללחוץ שוב על שליחה כדי לשלוח אותה."
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים

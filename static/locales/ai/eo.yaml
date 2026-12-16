@@ -805,6 +805,15 @@ Settings:
       Choose Language: Elektu lingvon
       Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi. Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
       Remove Language: Denove traduki tekston en {language}
+      Enable Live Chat Translations: "Ŝalti tradukojn de tujelsenda babilejo"
+      Auto-translate Live Chat: "Aŭtomate traduki tujelsendan babilejon"
+      Translation Service: "Traduka servo"
+      YouTube: "YouTube"
+      On This Device: "En ĉi tiu aparato"
+      Device Description: "Tradukas per la lingvomodeloj de Mozilla, sen sendi tekston ien ajn. La modelo de ĉiu lingvo elŝutiĝas de {host} la unuan fojon, kiam vi tradukas tiun lingvon."
+      Language Models: "Elŝutitaj lingvomodeloj"
+      No Language Models: "Ankoraŭ neniuj"
+      Delete Language Model: "Forigi la lingvomodelon {source} → {target}"
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
@@ -2715,6 +2724,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Entute 1 spektanto | Entute {count} spektantoj"
     Show Viewers: "Montri la spektantojn de ĉiu kanalo"
+  Translate Chat Automatically: "Aŭtomate traduki mesaĝojn"
+  Translate Chat Message: "Traduki mesaĝon"
+  Show Original Chat Message: "Montri la originalan mesaĝon"
+  Translating Chat Message: "Tradukante mesaĝon"
 Playlist:
   Jump to Current Video: "Salti al la nuna video"
   Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
@@ -3668,6 +3681,11 @@ Incognito Tab: Inkognita langeto
 Text Translation:
   Translating, please wait: Tradukado, bonvolu atendi
   Translation failed: Traduko malsukcesis
+  Downloading Language Model: "Elŝutante la lingvomodelon {source} → {target} ({size}) de {host}"
+  Language Not Available On Device: "Teksto en {language} ne tradukeblas en ĉi tiu aparato"
+  Unknown Language: "La lingvo de ĉi tiu teksto estas nekonata"
+  Already In Language: "Ĉi tiu mesaĝo jam estas en {language}"
+  Browser Not Allowed To Download: "Mozilla permesas elŝuti siajn lingvomodelojn nur per Firefox kaj Safari. Malfermu la retaplikaĵon en unu el ili por traduki en la aparato."
 Invidious:
   Errors:
     Not configured: Neniu Invidious-instanco estas agordita. Elektu unu en Agordoj → Altnivelaj.
@@ -3863,6 +3881,13 @@ Twitch Chat:
     No Permission: "Vi ne havas permeson fari tion."
     Bad Characters: "Via mesaĝo ne estis sendita, ĉar ĝi enhavas signojn, kiujn Twitch ne povas trakti."
     Unknown Command: "Twitch ne konas ĉi tiun komandon."
+  Translate Your Messages: "Traduki viajn mesaĝojn"
+  Stop Translating Your Messages: "Ĉesi traduki viajn mesaĝojn"
+  Translate Into: "Traduki al"
+  Sends As: "Sendiĝos:"
+  Translation Preview Hint: "Viaj mesaĝoj sendiĝas en ĉi tiu lingvo."
+  Translation Failed: "Via mesaĝo ne estis sendita, ĉar ĝi ne tradukeblis: {error}"
+  Translation Preview Hint YouTube: "Sendi tradukas vian mesaĝon per YouTube kaj montras ĝin ĉi tie. Premu Sendi denove por sendi ĝin."
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn

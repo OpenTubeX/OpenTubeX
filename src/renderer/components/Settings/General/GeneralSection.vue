@@ -8,7 +8,7 @@
       <NotificationSettings v-else-if="activeTab === 'notifications'" />
       <template v-else>
         <GeneralSettings :tab="activeTab" />
-        <TranslationSettings v-if="activeTab === 'language' && SUPPORTS_LOCAL_API" />
+        <TranslationSettings v-if="activeTab === 'language'" />
         <ContextMenuSearchSettings v-if="activeTab === 'behavior' && !IS_CAPACITOR" />
       </template>
     </div>
@@ -26,7 +26,6 @@ import TranslationSettings from './TranslationSettings.vue'
 const IS_ANDROID = !!process.env.IS_ANDROID
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const USING_ELECTRON = !!process.env.IS_ELECTRON
-const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
 defineProps({
   activeTab: {

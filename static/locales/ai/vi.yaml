@@ -729,6 +729,15 @@ Settings:
       Choose Language: Chọn ngôn ngữ
       Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được. Nội dung video chưa dịch và bản lồng tiếng tự động cũng dùng danh sách này.
       Remove Language: Dịch lại văn bản bằng {language}
+      Enable Live Chat Translations: "Bật dịch chat trực tiếp"
+      Auto-translate Live Chat: "Tự động dịch chat trực tiếp"
+      Translation Service: "Dịch vụ dịch"
+      YouTube: "YouTube"
+      On This Device: "Trên thiết bị này"
+      Device Description: "Dịch bằng các mô hình ngôn ngữ của Mozilla mà không gửi văn bản đi bất cứ đâu. Mô hình của mỗi ngôn ngữ được tải xuống từ {host} vào lần đầu bạn dịch ngôn ngữ đó."
+      Language Models: "Mô hình ngôn ngữ đã tải xuống"
+      No Language Models: "Chưa có"
+      Delete Language Model: "Xóa mô hình ngôn ngữ {source} sang {target}"
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
@@ -2645,6 +2654,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Tổng cộng {count} người đang xem"
     Show Viewers: "Hiện người xem của từng kênh"
+  Translate Chat Automatically: "Tự động dịch tin nhắn"
+  Translate Chat Message: "Dịch tin nhắn"
+  Show Original Chat Message: "Hiện tin nhắn gốc"
+  Translating Chat Message: "Đang dịch tin nhắn"
 Playlist:
   Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
@@ -3687,6 +3700,11 @@ Incognito Tab: Thẻ ẩn danh
 Text Translation:
   Translating, please wait: Đang dịch, vui lòng chờ
   Translation failed: Không thể dịch
+  Downloading Language Model: "Đang tải xuống mô hình ngôn ngữ {source} sang {target} ({size}) từ {host}"
+  Language Not Available On Device: "Không thể dịch {language} trên thiết bị này"
+  Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
+  Already In Language: "Tin nhắn này đã bằng {language}"
+  Browser Not Allowed To Download: "Mozilla chỉ cho phép Firefox và Safari tải xuống các mô hình ngôn ngữ của mình. Hãy mở ứng dụng web bằng một trong hai trình duyệt này để dịch trên thiết bị."
 Invidious:
   Errors:
     Not configured: Chưa cấu hình máy chủ Invidious nào. Hãy chọn một máy chủ trong Cài đặt → Nâng cao.
@@ -3882,6 +3900,13 @@ Twitch Chat:
     No Permission: "Bạn không có quyền làm việc đó."
     Bad Characters: "Tin nhắn của bạn chưa được gửi vì chứa ký tự mà Twitch không thể xử lý."
     Unknown Command: "Twitch không nhận ra lệnh này."
+  Translate Your Messages: "Dịch tin nhắn của bạn"
+  Stop Translating Your Messages: "Ngừng dịch tin nhắn của bạn"
+  Translate Into: "Dịch sang"
+  Sends As: "Sẽ gửi:"
+  Translation Preview Hint: "Tin nhắn của bạn được gửi bằng ngôn ngữ này."
+  Translation Failed: "Tin nhắn của bạn chưa được gửi vì không thể dịch: {error}"
+  Translation Preview Hint YouTube: "Gửi sẽ dịch tin nhắn của bạn bằng YouTube và hiển thị tại đây. Nhấn Gửi lần nữa để gửi tin nhắn."
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

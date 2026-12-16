@@ -41,7 +41,9 @@ export default defineConfig([
       'build/',
       'dist/',
       // The JSON files inside this directory are auto-generated, so they don't follow the code style rules
-      'static/geolocations/'
+      'static/geolocations/',
+      // Firefox's generated loader for its translation engine
+      'src/renderer/helpers/translation/bergamot/bergamot-translator.js'
     ]
   },
   {

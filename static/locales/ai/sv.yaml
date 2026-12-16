@@ -729,6 +729,15 @@ Settings:
       Choose Language: Välj ett språk
       Description: Text på appens språk undantas redan. Lägg till andra språk som du kan läsa. Oöversatt videotext och automatisk dubbning använder också den här listan.
       Remove Language: Översätt text på {language} igen
+      Enable Live Chat Translations: "Aktivera översättning av livechatt"
+      Auto-translate Live Chat: "Översätt livechatt automatiskt"
+      Translation Service: "Översättningstjänst"
+      YouTube: "YouTube"
+      On This Device: "På den här enheten"
+      Device Description: "Översätter utan att skicka text någonstans, med Mozillas språkmodeller. Varje språks modell laddas ned från {host} första gången du översätter från det språket."
+      Language Models: "Nedladdade språkmodeller"
+      No Language Models: "Inga ännu"
+      Delete Language Model: "Ta bort språkmodellen för {source} till {target}"
     Avoid translation:
       Avoid translation: Föredra oöversatt videotext
       Disabled: Inaktiverat
@@ -2631,6 +2640,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 tittar totalt | {count} tittar totalt"
     Show Viewers: "Visa tittare per kanal"
+  Translate Chat Automatically: "Översätt meddelanden automatiskt"
+  Translate Chat Message: "Översätt meddelande"
+  Show Original Chat Message: "Visa originalmeddelande"
+  Translating Chat Message: "Översätter meddelande"
 Playlist:
   Jump to Current Video: "Gå till aktuell video"
   Sort Loading Progress: "Läser in videor för sortering: {loaded} av {total}"
@@ -3669,6 +3682,11 @@ Incognito Tab: Inkognitoflik
 Text Translation:
   Translating, please wait: Översätter, vänta
   Translation failed: Översättningen misslyckades
+  Downloading Language Model: "Laddar ned språkmodellen för {source} till {target} ({size}) från {host}"
+  Language Not Available On Device: "{language} kan inte översättas på den här enheten"
+  Unknown Language: "Språket i den här texten är okänt"
+  Already In Language: "Det här meddelandet är redan på {language}"
+  Browser Not Allowed To Download: "Mozilla låter bara Firefox och Safari ladda ner sina språkmodeller. Öppna webbappen i någon av dem för att översätta på enheten."
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans är konfigurerad. Välj en i Inställningar → Avancerat.
@@ -3864,6 +3882,13 @@ Twitch Chat:
     No Permission: "Du har inte behörighet att göra det."
     Bad Characters: "Ditt meddelande skickades inte eftersom det innehåller tecken som Twitch inte kan hantera."
     Unknown Command: "Twitch känner inte till det här kommandot."
+  Translate Your Messages: "Översätt dina meddelanden"
+  Stop Translating Your Messages: "Sluta översätta dina meddelanden"
+  Translate Into: "Översätt till"
+  Sends As: "Skickas:"
+  Translation Preview Hint: "Dina meddelanden skickas på det här språket."
+  Translation Failed: "Ditt meddelande skickades inte eftersom det inte kunde översättas: {error}"
+  Translation Preview Hint YouTube: "Skicka översätter ditt meddelande med YouTube och visar det här. Tryck på Skicka igen för att skicka det."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes

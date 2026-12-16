@@ -739,6 +739,15 @@ Settings:
       Choose Language: Изаберите језик
       Description: Текст на језику апликације већ је изузет. Додајте све остале језике које разумете. Ову листу користе и непреведени текст видео-снимака и аутоматска синхронизација.
       Remove Language: Поново преводи текст на језику {language}
+      Enable Live Chat Translations: "Укључи превођење ћаскања уживо"
+      Auto-translate Live Chat: "Аутоматски преводи ћаскање уживо"
+      Translation Service: "Услуга превођења"
+      YouTube: "YouTube"
+      On This Device: "На овом уређају"
+      Device Description: "Преводи помоћу језичких модела компаније Mozilla, без слања текста било где. Модел сваког језика се преузима са {host} када први пут преводите са тог језика."
+      Language Models: "Преузети језички модели"
+      No Language Models: "Још ниједан"
+      Delete Language Model: "Избриши језички модел {source} → {target}"
     Avoid translation:
       Avoid translation: Дај предност непреведеном тексту видео-снимака
       Disabled: Искључено
@@ -2708,6 +2717,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Укупно гледа {count} гледалац | Укупно гледају {count} гледаоца | Укупно гледа {count} гледалаца"
     Show Viewers: "Прикажи гледаоце сваког канала"
+  Translate Chat Automatically: "Аутоматски преводи поруке"
+  Translate Chat Message: "Преведи поруку"
+  Show Original Chat Message: "Прикажи оригиналну поруку"
+  Translating Chat Message: "Порука се преводи"
 Playlist:
   Jump to Current Video: "Пређи на тренутни видео"
   Sort Loading Progress: "Учитавање видео-снимака за сортирање: {loaded} од {total}"
@@ -3758,6 +3771,11 @@ Incognito Tab: Картица без архивирања
 Text Translation:
   Translating, please wait: Превођење, сачекајте
   Translation failed: Превођење није успело
+  Downloading Language Model: "Преузимање језичког модела {source} → {target} ({size}) са {host}"
+  Language Not Available On Device: "Текст на језику {language} не може да се преведе на овом уређају"
+  Unknown Language: "Језик овог текста није познат"
+  Already In Language: "Ова порука је већ на језику {language}"
+  Browser Not Allowed To Download: "Mozilla дозвољава преузимање својих језичких модела само у Firefox-у и Safari-ју. Отворите веб апликацију у једном од њих да бисте преводили на уређају."
 Invidious:
   Errors:
     Not configured: Ниједна Invidious инстанца није подешена. Изаберите једну у Подешавања → Напредно.
@@ -3953,6 +3971,13 @@ Twitch Chat:
     No Permission: "Немаш дозволу за то."
     Bad Characters: "Твоја порука није послата јер садржи знакове које Twitch не може да обради."
     Unknown Command: "Twitch не познаје ову команду."
+  Translate Your Messages: "Преводи своје поруке"
+  Stop Translating Your Messages: "Заустави превођење својих порука"
+  Translate Into: "Преведи на"
+  Sends As: "Шаље се:"
+  Translation Preview Hint: "Ваше поруке се шаљу на овом језику."
+  Translation Failed: "Ваша порука није послата јер није могла да се преведе: {error}"
+  Translation Preview Hint YouTube: "„Пошаљи“ преводи вашу поруку помоћу YouTube-а и приказује је овде. Поново притисните „Пошаљи“ да бисте је послали."
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе

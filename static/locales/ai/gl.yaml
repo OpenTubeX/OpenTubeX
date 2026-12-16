@@ -734,6 +734,15 @@ Settings:
       Choose Language: Escolle un idioma
       Description: O texto no idioma da aplicación xa está excluído. Engade calquera outro idioma que saibas ler. O texto dos vídeos sen traducir e as dobraxes automáticas tamén usan esta lista.
       Remove Language: Volver traducir o texto en {language}
+      Enable Live Chat Translations: "Activar a tradución do chat en vivo"
+      Auto-translate Live Chat: "Traducir o chat en vivo automaticamente"
+      Translation Service: "Servizo de tradución"
+      YouTube: "YouTube"
+      On This Device: "Neste dispositivo"
+      Device Description: "Traduce sen enviar o texto a ningures, cos modelos de idioma de Mozilla. O modelo de cada idioma descárgase de {host} a primeira vez que traduces ese idioma."
+      Language Models: "Modelos de idioma descargados"
+      No Language Models: "Ningún polo momento"
+      Delete Language Model: "Eliminar o modelo de idioma de {source} a {target}"
     Avoid translation:
       Avoid translation: Preferir o texto do vídeo sen traducir
       Disabled: Desactivado
@@ -2690,6 +2699,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} espectadores en total"
     Show Viewers: "Amosar os espectadores de cada canle"
+  Translate Chat Automatically: "Traducir as mensaxes automaticamente"
+  Translate Chat Message: "Traducir a mensaxe"
+  Show Original Chat Message: "Amosar a mensaxe orixinal"
+  Translating Chat Message: "Traducindo a mensaxe"
 Playlist:
   Jump to Current Video: "Ir ao vídeo actual"
   Sort Loading Progress: "Cargando vídeos para ordenar: {loaded} de {total}"
@@ -3734,6 +3747,11 @@ Incognito Tab: Lapela de incógnito
 Text Translation:
   Translating, please wait: Traducindo; agarda
   Translation failed: Produciuse un erro ao traducir
+  Downloading Language Model: "Descargando o modelo de idioma de {source} a {target} ({size}) de {host}"
+  Language Not Available On Device: "O texto en {language} non se pode traducir neste dispositivo"
+  Unknown Language: "O idioma deste texto é descoñecido"
+  Already In Language: "Esta mensaxe xa está en {language}"
+  Browser Not Allowed To Download: "Mozilla só permite que Firefox e Safari descarguen os seus modelos de idioma. Abre a aplicación web nun deles para traducir no dispositivo."
 Invidious:
   Errors:
     Not configured: Non hai ningunha instancia de Invidious configurada. Selecciona unha en Configuración → Avanzado.
@@ -3929,6 +3947,13 @@ Twitch Chat:
     No Permission: "Non tes permiso para facer isto."
     Bad Characters: "A túa mensaxe non se enviou porque contén caracteres que Twitch non pode procesar."
     Unknown Command: "Twitch non coñece este comando."
+  Translate Your Messages: "Traducir as túas mensaxes"
+  Stop Translating Your Messages: "Deixar de traducir as túas mensaxes"
+  Translate Into: "Traducir a"
+  Sends As: "Enviarase:"
+  Translation Preview Hint: "As túas mensaxes envíanse neste idioma."
+  Translation Failed: "A túa mensaxe non se enviou porque non se puido traducir: {error}"
+  Translation Preview Hint YouTube: "Enviar traduce a túa mensaxe con YouTube e móstraa aquí. Preme Enviar outra vez para enviala."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

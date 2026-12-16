@@ -729,6 +729,15 @@ Settings:
       Choose Language: Vyberte jazyk
       Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete. Tento zoznam používa aj nepreložený text videí a automatický dabing.
       Remove Language: Znova prekladať text v jazyku {language}
+      Enable Live Chat Translations: "Zapnúť preklady živého chatu"
+      Auto-translate Live Chat: "Automaticky prekladať živý chat"
+      Translation Service: "Prekladová služba"
+      YouTube: "YouTube"
+      On This Device: "V tomto zariadení"
+      Device Description: "Prekladá pomocou jazykových modelov od Mozilly bez odosielania textu kamkoľvek. Model každého jazyka sa stiahne z {host}, keď z daného jazyka prvýkrát prekladáte."
+      Language Models: "Stiahnuté jazykové modely"
+      No Language Models: "Zatiaľ žiadne"
+      Delete Language Model: "Vymazať jazykový model {source} → {target}"
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
@@ -2630,6 +2639,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Celkovo sleduje 1 divák | Celkovo sledujú {count} diváci | Celkovo sleduje {count} divákov"
     Show Viewers: "Zobraziť divákov jednotlivých kanálov"
+  Translate Chat Automatically: "Automaticky prekladať správy"
+  Translate Chat Message: "Preložiť správu"
+  Show Original Chat Message: "Zobraziť pôvodnú správu"
+  Translating Chat Message: "Správa sa prekladá"
 Playlist:
   Jump to Current Video: "Prejsť na aktuálne video"
   Sort Loading Progress: "Načítavajú sa videá na zoradenie: {loaded} z {total}"
@@ -3669,6 +3682,11 @@ Incognito Tab: Karta inkognito
 Text Translation:
   Translating, please wait: Prekladá sa, čakajte
   Translation failed: Preklad zlyhal
+  Downloading Language Model: "Sťahuje sa jazykový model {source} → {target} ({size}) z {host}"
+  Language Not Available On Device: "Text v jazyku {language} nie je možné v tomto zariadení preložiť"
+  Unknown Language: "Jazyk tohto textu nie je známy"
+  Already In Language: "Táto správa už je v jazyku {language}"
+  Browser Not Allowed To Download: "Mozilla umožňuje sťahovať svoje jazykové modely len vo Firefoxe a Safari. Na preklad v zariadení otvorte webovú aplikáciu v jednom z nich."
 Invidious:
   Errors:
     Not configured: Nie je nastavená žiadna inštancia Invidious. Vyberte ju v Nastavenia → Pokročilé.
@@ -3864,6 +3882,13 @@ Twitch Chat:
     No Permission: "Na to nemáš povolenie."
     Bad Characters: "Tvoja správa nebola odoslaná, pretože obsahuje znaky, ktoré Twitch nedokáže spracovať."
     Unknown Command: "Twitch tento príkaz nepozná."
+  Translate Your Messages: "Prekladať vaše správy"
+  Stop Translating Your Messages: "Prestať prekladať vaše správy"
+  Translate Into: "Prekladať do"
+  Sends As: "Odošle sa:"
+  Translation Preview Hint: "Vaše správy sa odosielajú v tomto jazyku."
+  Translation Failed: "Vaša správa nebola odoslaná, pretože ju nebolo možné preložiť: {error}"
+  Translation Preview Hint YouTube: "Odoslať preloží vašu správu pomocou YouTube a zobrazí ju tu. Ďalším stlačením Odoslať ju odošlete."
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hľadať emoty

@@ -729,6 +729,15 @@ Settings:
       Choose Language: Nyelv kiválasztása
       Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni. A fordítatlan videószövegek és az automatikus szinkronok is ezt a listát használják.
       Remove Language: A(z) {language} nyelvű szövegek ismételt fordítása
+      Enable Live Chat Translations: "Élő csevegés fordításának engedélyezése"
+      Auto-translate Live Chat: "Élő csevegés automatikus fordítása"
+      Translation Service: "Fordítási szolgáltatás"
+      YouTube: "YouTube"
+      On This Device: "Ezen az eszközön"
+      Device Description: "A Mozilla nyelvi modelljeivel fordít, anélkül hogy bárhová szöveget küldene. Az egyes nyelvek modellje akkor töltődik le a(z) {host} címről, amikor először fordít az adott nyelvről."
+      Language Models: "Letöltött nyelvi modellek"
+      No Language Models: "Még nincs"
+      Delete Language Model: "A(z) {source}–{target} nyelvi modell törlése"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -2630,6 +2639,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Összesen 1 néző | Összesen {count} néző"
     Show Viewers: "Csatornánkénti nézőszám megjelenítése"
+  Translate Chat Automatically: "Üzenetek automatikus fordítása"
+  Translate Chat Message: "Üzenet fordítása"
+  Show Original Chat Message: "Eredeti üzenet megjelenítése"
+  Translating Chat Message: "Üzenet fordítása folyamatban"
 Playlist:
   Jump to Current Video: "Ugrás az aktuális videóhoz"
   Sort Loading Progress: "Videók betöltése a rendezéshez: {loaded} / {total}"
@@ -3670,6 +3683,11 @@ Incognito Tab: Inkognitólap
 Text Translation:
   Translating, please wait: Fordítás folyamatban, kis türelmet
   Translation failed: Nem sikerült a fordítás
+  Downloading Language Model: "A(z) {source}–{target} nyelvi modell ({size}) letöltése innen: {host}"
+  Language Not Available On Device: "A(z) {language} nyelv nem fordítható ezen az eszközön"
+  Unknown Language: "A szöveg nyelve ismeretlen"
+  Already In Language: "Ez az üzenet már {language} nyelvű"
+  Browser Not Allowed To Download: "A Mozilla csak a Firefoxban és a Safariban engedi letölteni a nyelvi modelljeit. Nyissa meg a webalkalmazást az egyikben az eszközön történő fordításhoz."
 Invidious:
   Errors:
     Not configured: Nincs beállítva Invidious-példány. Válassz egyet a Beállítások → Haladó menüben.
@@ -3865,6 +3883,13 @@ Twitch Chat:
     No Permission: "Nincs jogosultságod ehhez."
     Bad Characters: "Az üzeneted nem lett elküldve, mert olyan karaktereket tartalmaz, amelyeket a Twitch nem tud feldolgozni."
     Unknown Command: "A Twitch nem ismeri ezt a parancsot."
+  Translate Your Messages: "Saját üzenetek fordítása"
+  Stop Translating Your Messages: "Saját üzenetek fordításának leállítása"
+  Translate Into: "Célnyelv"
+  Sends As: "Elküldendő szöveg:"
+  Translation Preview Hint: "Üzenetei ezen a nyelven lesznek elküldve."
+  Translation Failed: "Az üzenet nem lett elküldve, mert nem sikerült lefordítani: {error}"
+  Translation Preview Hint YouTube: "A Küldés lefordítja az üzenetét a YouTube-bal, és itt megjeleníti. Az elküldéshez nyomja meg újra a Küldés gombot."
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése

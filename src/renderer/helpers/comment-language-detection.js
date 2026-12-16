@@ -160,6 +160,26 @@ export function detectCommentTranslationAvailability(
   return isInScriptOfNoLanguage(detectedText, [normalizedTarget, ...normalizedIgnoredLanguages])
 }
 
+/**
+ * The most likely language of text, to choose the models that translate it
+ * on the device. Like translation offers, this prefers the non-Latin part of
+ * text whose Latin words are only labels, names and links.
+ * @param {import('eld')} detector
+ * @param {string} text
+ * @returns {string} an eld language code, or an empty string when there are no words
+ */
+export function detectTextLanguage(detector, text) {
+  const detectedText = getDetectedText(text)
+  if (!detectedText.trim()) return ''
+
+  const nonLatinText = detectedText.replaceAll(LATIN_WORD_PATTERN, ' ')
+  if (nonLatinText !== detectedText && (nonLatinText.match(NON_LATIN_LETTER_PATTERN)?.length ?? 0) >= MIN_NON_LATIN_LETTERS) {
+    const result = detector.detect(nonLatinText)
+    if (result.language && result.isReliable(MIN_RELIABILITY_RATIO)) return result.language
+  }
+  return detector.detect(detectedText).language || ''
+}
+
 // The scripts each language is written in, apart from Latin, which every
 // language that is not listed uses. Languages with several scripts, such as
 // Punjabi in Shahmukhi or Iranian Azerbaijani, list all of them.

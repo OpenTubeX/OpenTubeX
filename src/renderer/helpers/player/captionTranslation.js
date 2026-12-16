@@ -195,15 +195,16 @@ async function loadTranslatedCaption(url, targetLanguage, translate, fetchFunc) 
  * @param {string} targetLanguage
  * @param {(text: string, targetLanguage: string) => Promise<string>} translate
  * @param {typeof fetch} [fetchFunc]
+ * @param {string} [cacheKey] names the translation, such as by the service that translated it
  * @returns {Promise<string>}
  */
-export function getTranslatedCaptionUrl(url, targetLanguage, translate, fetchFunc = fetch) {
-  let translation = translations.get(url)
+export function getTranslatedCaptionUrl(url, targetLanguage, translate, fetchFunc = fetch, cacheKey = url) {
+  let translation = translations.get(cacheKey)
   if (!translation) {
     translation = loadTranslatedCaption(url, targetLanguage, translate, fetchFunc)
-    translations.set(url, translation)
+    translations.set(cacheKey, translation)
     translation.catch(() => {
-      if (translations.get(url) === translation) translations.delete(url)
+      if (translations.get(cacheKey) === translation) translations.delete(cacheKey)
     })
     if (translations.size > MAX_CACHED_TRANSLATIONS) {
       translations.delete(translations.keys().next().value)

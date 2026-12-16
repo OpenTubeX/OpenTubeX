@@ -819,6 +819,15 @@ Settings:
       Choose Language: زبان منتخب کریں
       Description: ایپ کی زبان کا متن پہلے ہی خارج ہے۔ کوئی دوسری زبانیں شامل کریں جو آپ پڑھ سکتے ہیں۔ ویڈیو کا غیر ترجمہ شدہ متن اور خودکار ڈب بھی یہی فہرست استعمال کرتے ہیں۔
       Remove Language: '{language} متن کا دوبارہ ترجمہ کریں'
+      Enable Live Chat Translations: "لائیو چیٹ کے ترجمے فعال کریں"
+      Auto-translate Live Chat: "لائیو چیٹ کا خودکار ترجمہ کریں"
+      Translation Service: "ترجمے کی سروس"
+      YouTube: "YouTube"
+      On This Device: "اس ڈیوائس پر"
+      Device Description: "Mozilla کے لینگویج ماڈلز استعمال کرتے ہوئے متن کہیں بھیجے بغیر ترجمہ کرتا ہے۔ ہر زبان کا ماڈل اس وقت {host} سے ڈاؤن لوڈ ہوتا ہے جب آپ پہلی بار اس زبان کا ترجمہ کرتے ہیں۔"
+      Language Models: "ڈاؤن لوڈ شدہ لینگویج ماڈلز"
+      No Language Models: "ابھی کوئی نہیں"
+      Delete Language Model: "{source} سے {target} لینگویج ماڈل ڈیلیٹ کریں"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -2781,6 +2790,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "کل 1 ناظر دیکھ رہا ہے | کل {count} ناظرین دیکھ رہے ہیں"
     Show Viewers: "ہر چینل کے ناظرین دکھائیں"
+  Translate Chat Automatically: "پیغامات کا خودکار ترجمہ کریں"
+  Translate Chat Message: "پیغام کا ترجمہ کریں"
+  Show Original Chat Message: "اصل پیغام دکھائیں"
+  Translating Chat Message: "پیغام کا ترجمہ ہو رہا ہے"
 Playlist:
   Jump to Current Video: "موجودہ ویڈیو پر جائیں"
   Sort Loading Progress: "ترتیب دینے کے لیے ویڈیوز لوڈ ہو رہی ہیں: {total} میں سے {loaded}"
@@ -3740,6 +3753,11 @@ Incognito Tab: پوشیدگی ٹیب
 Text Translation:
   Translating, please wait: ترجمہ ہو رہا ہے، براہ کرم انتظار کریں
   Translation failed: ترجمہ ناکام ہو گیا
+  Downloading Language Model: "{source} سے {target} لینگویج ماڈل ({size}) {host} سے ڈاؤن لوڈ ہو رہا ہے"
+  Language Not Available On Device: "اس ڈیوائس پر {language} کا ترجمہ نہیں ہو سکتا"
+  Unknown Language: "اس متن کی زبان معلوم نہیں"
+  Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"
+  Browser Not Allowed To Download: "Mozilla اپنے زبان کے ماڈلز صرف Firefox اور Safari میں ڈاؤن لوڈ کرنے دیتا ہے۔ آلے پر ترجمہ کرنے کے لیے ویب ایپ ان میں سے کسی ایک میں کھولیں۔"
 Invidious:
   Errors:
     Not configured: کوئی Invidious انسٹینس ترتیب نہیں دیا گیا ہے۔ ترتیبات ← جدید میں سے ایک منتخب کریں۔
@@ -3935,6 +3953,13 @@ Twitch Chat:
     No Permission: "آپ کو ایسا کرنے کی اجازت نہیں ہے۔"
     Bad Characters: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس میں ایسے حروف ہیں جنہیں Twitch پروسیس نہیں کر سکتا۔"
     Unknown Command: "Twitch اس کمانڈ کو نہیں جانتا۔"
+  Translate Your Messages: "اپنے پیغامات کا ترجمہ کریں"
+  Stop Translating Your Messages: "اپنے پیغامات کا ترجمہ بند کریں"
+  Translate Into: "اس زبان میں ترجمہ کریں"
+  Sends As: "بھیجا جائے گا:"
+  Translation Preview Hint: "آپ کے پیغامات اس زبان میں بھیجے جاتے ہیں۔"
+  Translation Failed: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس کا ترجمہ نہیں ہو سکا: {error}"
+  Translation Preview Hint YouTube: "بھیجیں آپ کے پیغام کا YouTube سے ترجمہ کر کے اسے یہاں دکھاتا ہے۔ اسے بھیجنے کے لیے دوبارہ بھیجیں دبائیں۔"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

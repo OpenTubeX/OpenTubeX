@@ -175,6 +175,56 @@
   font-weight: 600;
 }
 
+/* Like the reply bar, what the message box sends in the chosen language:
+   the language and the close button in a row, and the preview below the language. */
+.twitchChatTranslateBar {
+  display: grid;
+  grid-template-areas:
+    'icon language close'
+    '. preview preview';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding-inline-start: 6px;
+  border-inline-start: 3px solid var(--accent-color);
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+}
+
+.twitchChatTranslateIcon {
+  grid-area: icon;
+}
+
+.twitchChatTranslateLanguage {
+  grid-area: language;
+  justify-self: start;
+  max-inline-size: 100%;
+  margin-block: 0;
+}
+
+/* As compact as the chat's other controls */
+.twitchChatTranslateLanguage :deep(.select-text) {
+  block-size: 36px;
+  padding-block: 2px;
+  font-size: 0.875rem;
+}
+
+.twitchChatTranslateBar > .liveChatActionButton {
+  grid-area: close;
+}
+
+.twitchChatTranslatePreview {
+  grid-area: preview;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.twitchChatTranslatePreviewLabel {
+  margin-inline-end: 4px;
+  color: var(--primary-text-color);
+  font-weight: 600;
+}
+
 /* Opens above the message box, which is at the bottom of the chat. */
 .twitchChatSuggestions {
   position: absolute;
@@ -408,4 +458,38 @@
   .chatViewConcealed {
     display: none;
   }
+}
+
+/* The one Translate button, which shows in the message that is hovered, tapped or focused, beside its Reply button. */
+.chatTranslateButton {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  block-size: 26px;
+  inline-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--shape-corner-small);
+  background-color: var(--card-bg-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  color: var(--primary-text-color);
+  cursor: pointer;
+}
+
+.chatTranslateButton:hover {
+  background-color: var(--side-nav-hover-color);
+}
+
+.chatTranslateButton.active {
+  color: var(--accent-color);
+}
+
+.chatTranslateButton:disabled {
+  cursor: progress;
+}
+
+.comment:has(> .chatReplyButton) > .chatTranslateButton {
+  inset-inline-end: 28px;
 }

@@ -743,6 +743,15 @@ Settings:
       Choose Language: ஒரு மொழியைத் தேர்ந்தெடுக்கவும்
       Description: செயலி மொழியிலுள்ள உரை ஏற்கெனவே விலக்கப்பட்டுள்ளது. உங்களால் படிக்க முடிந்த மற்ற மொழிகளைச் சேர்க்கவும். மொழிபெயர்க்காத காணொளி உரையும் தானியங்கி டப்பிங்கும் இந்தப் பட்டியலையே பயன்படுத்துகின்றன.
       Remove Language: '{language} உரையை மீண்டும் மொழிபெயர்'
+      Enable Live Chat Translations: "நேரடி அரட்டை மொழிபெயர்ப்புகளை இயக்கு"
+      Auto-translate Live Chat: "நேரடி அரட்டையைத் தானாக மொழிபெயர்"
+      Translation Service: "மொழிபெயர்ப்புச் சேவை"
+      YouTube: "YouTube"
+      On This Device: "இந்தச் சாதனத்தில்"
+      Device Description: "Mozilla-வின் மொழி மாதிரிகளைப் பயன்படுத்தி, உரையை எங்கும் அனுப்பாமல் மொழிபெயர்க்கிறது. ஒவ்வொரு மொழியின் மாதிரியும், அந்த மொழியை நீங்கள் முதல்முறை மொழிபெயர்க்கும்போது {host} இலிருந்து பதிவிறக்கப்படும்."
+      Language Models: "பதிவிறக்கிய மொழி மாதிரிகள்"
+      No Language Models: "இன்னும் எதுவும் இல்லை"
+      Delete Language Model: "{source} → {target} மொழி மாதிரியை அழி"
     Avoid translation:
       Avoid translation: மொழிபெயர்க்காத காணொளி உரைக்கு முன்னுரிமை அளி
       Disabled: முடக்கப்பட்டது
@@ -2698,6 +2707,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "மொத்தம் 1 பேர் பார்க்கிறார் | மொத்தம் {count} பேர் பார்க்கின்றனர்"
     Show Viewers: "ஒவ்வொரு சேனலின் பார்வையாளர்களையும் காட்டு"
+  Translate Chat Automatically: "செய்திகளைத் தானாக மொழிபெயர்"
+  Translate Chat Message: "செய்தியை மொழிபெயர்"
+  Show Original Chat Message: "அசல் செய்தியைக் காட்டு"
+  Translating Chat Message: "செய்தி மொழிபெயர்க்கப்படுகிறது"
 Playlist:
   Jump to Current Video: "தற்போதைய வீடியோவுக்குச் செல்"
   Sort Loading Progress: "வரிசைப்படுத்த வீடியோக்கள் ஏற்றப்படுகின்றன: {total} இல் {loaded}"
@@ -3734,6 +3747,11 @@ Incognito Tab: மறைநிலைத் தாவல்
 Text Translation:
   Translating, please wait: மொழிபெயர்க்கப்படுகிறது, காத்திருக்கவும்
   Translation failed: மொழிபெயர்ப்பு தோல்வியடைந்தது
+  Downloading Language Model: "{source} → {target} மொழி மாதிரி ({size}) {host} இலிருந்து பதிவிறக்கப்படுகிறது"
+  Language Not Available On Device: "{language} மொழியை இந்தச் சாதனத்தில் மொழிபெயர்க்க முடியாது"
+  Unknown Language: "இந்த உரையின் மொழி தெரியவில்லை"
+  Already In Language: "இந்தச் செய்தி ஏற்கெனவே {language} மொழியில் உள்ளது"
+  Browser Not Allowed To Download: "Mozilla தனது மொழி மாதிரிகளைப் பதிவிறக்க Firefox, Safari ஆகியவற்றை மட்டுமே அனுமதிக்கிறது. சாதனத்தில் மொழிபெயர்க்க இவற்றில் ஒன்றில் வலைப் பயன்பாட்டைத் திறக்கவும்."
 Invidious:
   Errors:
     Not configured: எந்த Invidious சேவையகமும் கட்டமைக்கப்படவில்லை. அமைப்புகள் → மேம்பட்டது என்பதில் ஒன்றைத் தேர்ந்தெடுக்கவும்.
@@ -3929,6 +3947,13 @@ Twitch Chat:
     No Permission: "அதைச் செய்ய உங்களுக்கு அனுமதி இல்லை."
     Bad Characters: "Twitch செயலாக்க முடியாத எழுத்துகள் இருப்பதால் உங்கள் செய்தி அனுப்பப்படவில்லை."
     Unknown Command: "Twitch க்கு இந்தக் கட்டளை தெரியாது."
+  Translate Your Messages: "உங்கள் செய்திகளை மொழிபெயர்"
+  Stop Translating Your Messages: "உங்கள் செய்திகளை மொழிபெயர்ப்பதை நிறுத்து"
+  Translate Into: "இந்த மொழிக்கு மொழிபெயர்"
+  Sends As: "அனுப்பப்படுவது:"
+  Translation Preview Hint: "உங்கள் செய்திகள் இந்த மொழியில் அனுப்பப்படும்."
+  Translation Failed: "உங்கள் செய்தியை மொழிபெயர்க்க முடியாததால் அது அனுப்பப்படவில்லை: {error}"
+  Translation Preview Hint YouTube: "அனுப்பு உங்கள் செய்தியை YouTube மூலம் மொழிபெயர்த்து இங்கே காட்டும். அதை அனுப்ப மீண்டும் அனுப்பு என்பதை அழுத்தவும்."
 Emote Picker:
   Emotes: உணர்ச்சிப்படங்கள்
   Search Emotes: உணர்ச்சிப்படங்களைத் தேடு

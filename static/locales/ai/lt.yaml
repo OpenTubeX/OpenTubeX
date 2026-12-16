@@ -849,6 +849,15 @@ Settings:
       Choose Language: Pasirinkti kalbą
       Description: Tekstas programos kalba jau neverčiamas. Pridėkite kitas kalbas, kurias suprantate. Šį sąrašą taip pat naudoja neverstas vaizdo įrašų tekstas ir automatinis įgarsinimas.
       Remove Language: Vėl versti tekstą {language} kalba
+      Enable Live Chat Translations: "Įjungti tiesioginės diskusijos vertimą"
+      Auto-translate Live Chat: "Automatiškai versti tiesioginę diskusiją"
+      Translation Service: "Vertimo paslauga"
+      YouTube: "YouTube"
+      On This Device: "Šiame įrenginyje"
+      Device Description: "Tekstas verčiamas niekur jo nesiunčiant, naudojant Mozilla kalbos modelius. Kiekvienos kalbos modelis atsisiunčiamas iš {host}, kai pirmą kartą verčiate tą kalbą."
+      Language Models: "Atsisiųsti kalbos modeliai"
+      No Language Models: "Kol kas nėra"
+      Delete Language Model: "Ištrinti kalbos modelį {source} → {target}"
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
@@ -3028,6 +3037,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Iš viso žiūri {count} žiūrovas | Iš viso žiūri {count} žiūrovai | Iš viso žiūri {count} žiūrovų"
     Show Viewers: "Rodyti kiekvieno kanalo žiūrovus"
+  Translate Chat Automatically: "Automatiškai versti žinutes"
+  Translate Chat Message: "Versti žinutę"
+  Show Original Chat Message: "Rodyti originalią žinutę"
+  Translating Chat Message: "Verčiama žinutė"
 Playlist:
   Jump to Current Video: "Pereiti prie dabartinio vaizdo įrašo"
   Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
@@ -4172,6 +4185,11 @@ Incognito Tab: Inkognito kortelė
 Text Translation:
   Translating, please wait: Verčiama, palaukite
   Translation failed: Nepavyko išversti
+  Downloading Language Model: "Atsisiunčiamas kalbos modelis {source} → {target} ({size}) iš {host}"
+  Language Not Available On Device: "Teksto {language} kalba šiame įrenginyje išversti negalima"
+  Unknown Language: "Šio teksto kalba nežinoma"
+  Already In Language: "Ši žinutė jau parašyta {language} kalba"
+  Browser Not Allowed To Download: "Mozilla leidžia atsisiųsti savo kalbos modelius tik naudojant Firefox ir Safari. Norėdami versti įrenginyje, atidarykite žiniatinklio programą vienoje iš jų."
 Invidious:
   Errors:
     Not configured: Nesukonfigūruotas joks „Invidious“ egzempliorius. Pasirinkite vieną skiltyje Nustatymai → Išplėstiniai.
@@ -4367,6 +4385,13 @@ Twitch Chat:
     No Permission: "Neturite leidimo tai daryti."
     Bad Characters: "Jūsų žinutė neišsiųsta, nes joje yra simbolių, kurių Twitch negali apdoroti."
     Unknown Command: "Twitch nežino šios komandos."
+  Translate Your Messages: "Versti jūsų žinutes"
+  Stop Translating Your Messages: "Nebeversti jūsų žinučių"
+  Translate Into: "Versti į"
+  Sends As: "Bus išsiųsta:"
+  Translation Preview Hint: "Jūsų žinutės siunčiamos šia kalba."
+  Translation Failed: "Jūsų žinutė neišsiųsta, nes jos nepavyko išversti: {error}"
+  Translation Preview Hint YouTube: "Siųsti išverčia jūsų žinutę naudojant YouTube ir parodo ją čia. Norėdami ją išsiųsti, dar kartą paspauskite Siųsti."
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų

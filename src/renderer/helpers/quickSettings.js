@@ -250,6 +250,8 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
   ['autoTranslateComments', 'Settings.General Settings.Comment Translation.Auto-translate Comments', 'language', ['fas', 'language'], { disabledWhen: settings => !settings.enableCommentTranslations }],
   ['autoTranslateDescriptions', 'Settings.General Settings.Comment Translation.Auto-translate Descriptions', 'language', ['fas', 'language'], { disabledWhen: settings => !settings.enableDescriptionTranslations }],
   ['autoTranslatePosts', 'Settings.General Settings.Comment Translation.Auto-translate Posts', 'language', ['fas', 'language'], { disabledWhen: settings => !settings.enablePostTranslations }],
+  ['enableLiveChatTranslations', 'Settings.General Settings.Comment Translation.Enable Live Chat Translations', 'language', ['fas', 'language']],
+  ['autoTranslateLiveChat', 'Settings.General Settings.Comment Translation.Auto-translate Live Chat', 'language', ['fas', 'language'], { disabledWhen: settings => !settings.enableLiveChatTranslations }],
   ['useVoiceOverTranslation', 'Settings.Player Settings.Voice-over Translation.Enable', 'language', ['fas', 'headphones'], { electronOnly: true, capacitorSupported: true, iosUnsupported: true }],
   ['hideSubscriptionsShorts', 'Settings.Distraction Free Settings.Hide Subscriptions Shorts', 'content', ['fas', 'eye-slash']],
   ['hideSubscriptionsLive', 'Settings.Distraction Free Settings.Hide Subscriptions Live', 'content', ['fas', 'satellite-dish'], {

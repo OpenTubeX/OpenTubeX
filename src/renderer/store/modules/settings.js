@@ -252,10 +252,10 @@ export const DEFAULT_SETTINGS = Object.freeze(structuredClone(state))
 
 const runLocaleChange = createSettingUpdateQueue()
 
-const TEXT_TRANSLATION_GETTERS = ['getEnableCommentTranslations', 'getEnableDescriptionTranslations', 'getEnablePostTranslations']
+const TEXT_TRANSLATION_GETTERS = ['getEnableCommentTranslations', 'getEnableDescriptionTranslations', 'getEnablePostTranslations', 'getEnableLiveChatTranslations']
 
 /**
- * Releases the language detector once none of comments, descriptions and posts offer translations,
+ * Releases the language detector once none of comments, descriptions, posts and live chat offer translations,
  * and untranslated video text isn't limited to the languages the user reads.
  * @param {{ getters: Record<string, unknown> }} store
  * @param {boolean} value whether the changed setting needs the detector
@@ -312,6 +312,7 @@ const sideEffectHandlers = {
   enableCommentTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnableCommentTranslations'),
   enableDescriptionTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnableDescriptionTranslations'),
   enablePostTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnablePostTranslations'),
+  enableLiveChatTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnableLiveChatTranslations'),
   avoidTranslation: (store, value) => terminateUnusedTranslationLanguageDetector(store,
     value !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable', 'getAvoidTranslation'),
   avoidTranslationLanguages: (store, value) => terminateUnusedTranslationLanguageDetector(store,
@@ -970,6 +971,10 @@ const customGetters = {
   getBackendPreference: (state) => !process.env.SUPPORTS_LOCAL_API && state.backendPreference === 'local'
     ? 'invidious'
     : state.backendPreference,
+  // The web build only has YouTube's translation service through the local API extension.
+  getTranslationService: (state) => process.env.SUPPORTS_LOCAL_API && state.translationService !== 'device'
+    ? 'youtube'
+    : 'device',
   // The original texts come from YouTube, so users who only allow an
   // Invidious-compatible backend keep the translations. The setting is hidden
   // then, and the saved choice stays for when YouTube is allowed again.

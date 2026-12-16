@@ -729,6 +729,15 @@ Settings:
       Choose Language: Veldu tungumál
       Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið. Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
       Remove Language: Þýða texta á {language} aftur
+      Enable Live Chat Translations: "Virkja þýðingar á spjalli í beinni"
+      Auto-translate Live Chat: "Þýða spjall í beinni sjálfkrafa"
+      Translation Service: "Þýðingaþjónusta"
+      YouTube: "YouTube"
+      On This Device: "Á þessu tæki"
+      Device Description: "Þýðir án þess að senda texta neitt, með tungumálalíkönum frá Mozilla. Líkan hvers tungumáls er sótt frá {host} í fyrsta skipti sem þú þýðir það tungumál."
+      Language Models: "Sótt tungumálalíkön"
+      No Language Models: "Engin enn"
+      Delete Language Model: "Eyða tungumálalíkaninu {source} → {target}"
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
@@ -2646,6 +2655,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} horfir samtals | {count} horfa samtals"
     Show Viewers: "Sýna áhorfendur hverrar rásar"
+  Translate Chat Automatically: "Þýða skilaboð sjálfkrafa"
+  Translate Chat Message: "Þýða skilaboð"
+  Show Original Chat Message: "Sýna upprunaleg skilaboð"
+  Translating Chat Message: "Þýði skilaboð"
 Playlist:
   Jump to Current Video: "Fara í núverandi myndskeið"
   Sort Loading Progress: "Hleð myndskeiðum til röðunar: {loaded} af {total}"
@@ -3685,6 +3698,11 @@ Incognito Tab: Huliðsflipi
 Text Translation:
   Translating, please wait: Þýði, bíddu aðeins
   Translation failed: Ekki tókst að þýða
+  Downloading Language Model: "Sæki tungumálalíkanið {source} → {target} ({size}) frá {host}"
+  Language Not Available On Device: "Ekki er hægt að þýða texta á {language} á þessu tæki"
+  Unknown Language: "Tungumál þessa texta er óþekkt"
+  Already In Language: "Þessi skilaboð eru þegar á {language}"
+  Browser Not Allowed To Download: "Mozilla leyfir aðeins Firefox og Safari að sækja tungumálalíkön sín. Opnaðu vefforritið í öðrum hvorum til að þýða í tækinu."
 Invidious:
   Errors:
     Not configured: Ekkert Invidious-tilvik er stillt. Veldu eitt í Stillingar → Ítarlegt.
@@ -3880,6 +3898,13 @@ Twitch Chat:
     No Permission: "Þú hefur ekki heimild til að gera þetta."
     Bad Characters: "Skilaboðin þín voru ekki send því þau innihalda stafi sem Twitch getur ekki unnið úr."
     Unknown Command: "Twitch þekkir ekki þessa skipun."
+  Translate Your Messages: "Þýða skilaboðin þín"
+  Stop Translating Your Messages: "Hætta að þýða skilaboðin þín"
+  Translate Into: "Þýða á"
+  Sends As: "Verður sent:"
+  Translation Preview Hint: "Skilaboðin þín eru send á þessu tungumáli."
+  Translation Failed: "Skilaboðin þín voru ekki send því ekki tókst að þýða þau: {error}"
+  Translation Preview Hint YouTube: "Senda þýðir skilaboðin þín með YouTube og sýnir þau hér. Ýttu aftur á Senda til að senda þau."
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

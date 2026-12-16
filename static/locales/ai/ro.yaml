@@ -729,6 +729,15 @@ Settings:
       Choose Language: Alegeți o limbă
       Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
       Remove Language: Tradu din nou textul în {language}
+      Enable Live Chat Translations: "Activează traducerea discuției în direct"
+      Auto-translate Live Chat: "Tradu automat discuția în direct"
+      Translation Service: "Serviciu de traducere"
+      YouTube: "YouTube"
+      On This Device: "Pe acest dispozitiv"
+      Device Description: "Traduce fără a trimite textul nicăieri, folosind modelele lingvistice Mozilla. Modelul fiecărei limbi se descarcă de pe {host} prima dată când traduceți din limba respectivă."
+      Language Models: "Modele lingvistice descărcate"
+      No Language Models: "Niciunul încă"
+      Delete Language Model: "Șterge modelul lingvistic din {source} în {target}"
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
@@ -2635,6 +2644,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 spectator în total | {count} spectatori în total | {count} de spectatori în total"
     Show Viewers: "Afișează spectatorii fiecărui canal"
+  Translate Chat Automatically: "Tradu automat mesajele"
+  Translate Chat Message: "Tradu mesajul"
+  Show Original Chat Message: "Afișează mesajul original"
+  Translating Chat Message: "Se traduce mesajul"
 Playlist:
   Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
@@ -3674,6 +3687,11 @@ Incognito Tab: Filă incognito
 Text Translation:
   Translating, please wait: Se traduce, așteptați
   Translation failed: Traducerea a eșuat
+  Downloading Language Model: "Se descarcă modelul lingvistic din {source} în {target} ({size}) de pe {host}"
+  Language Not Available On Device: "Limba {language} nu poate fi tradusă pe acest dispozitiv"
+  Unknown Language: "Limba acestui text este necunoscută"
+  Already In Language: "Acest mesaj este deja în limba {language}"
+  Browser Not Allowed To Download: "Mozilla permite descărcarea modelelor sale lingvistice doar în Firefox și Safari. Deschideți aplicația web într-unul dintre ele pentru a traduce pe dispozitiv."
 Invidious:
   Errors:
     Not configured: Nu este configurată nicio instanță Invidious. Selectează una în Setări → Avansat.
@@ -3869,6 +3887,13 @@ Twitch Chat:
     No Permission: "Nu ai permisiunea să faci asta."
     Bad Characters: "Mesajul tău nu a fost trimis pentru că conține caractere pe care Twitch nu le poate procesa."
     Unknown Command: "Twitch nu cunoaște această comandă."
+  Translate Your Messages: "Tradu-ți mesajele"
+  Stop Translating Your Messages: "Oprește traducerea mesajelor tale"
+  Translate Into: "Tradu în"
+  Sends As: "Se trimite:"
+  Translation Preview Hint: "Mesajele tale sunt trimise în această limbă."
+  Translation Failed: "Mesajul tău nu a fost trimis, deoarece nu a putut fi tradus: {error}"
+  Translation Preview Hint YouTube: "Trimite traduce mesajul cu YouTube și îl afișează aici. Apasă din nou Trimite pentru a-l trimite."
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

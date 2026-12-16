@@ -2,6 +2,7 @@ import Autolinker from 'autolinker'
 
 import {
   detectCommentTranslationAvailability,
+  detectTextLanguage as detectTextLanguageWith,
   detectUnreadableText,
   URL_PATTERN_SOURCE,
 } from './comment-language-detection.js'
@@ -37,6 +38,8 @@ function getLanguageDetectorWorker() {
     pendingLanguageDetections.delete(data.id)
     if (data.error) {
       pending.reject(new Error(data.error))
+    } else if (typeof data.language === 'string') {
+      pending.resolve(data.language)
     } else {
       pending.resolve(data.available === true)
     }
@@ -112,8 +115,21 @@ export async function isTextInUnreadableLanguage(text, readableLanguages) {
 }
 
 /**
+ * The most likely language of text, to choose the models that translate it on the device.
+ * @param {string} text
+ * @returns {Promise<string>} an eld language code, or an empty string when it has no words
+ */
+export async function detectTextLanguage(text) {
+  if (typeof Worker === 'undefined') return detectTextLanguageWith(await getLanguageDetector(), text)
+
+  const language = await detectInWorker({ text, detectLanguage: true })
+  if (language === null) throw new Error('Language detection was cancelled')
+  return /** @type {string} */ (language)
+}
+
+/**
  * @param {object} message
- * @returns {Promise<boolean | null>} null when the detector was released first
+ * @returns {Promise<boolean | string | null>} null when the detector was released first
  */
 function detectInWorker(message) {
   const id = ++nextLanguageDetectionId
@@ -234,14 +250,30 @@ const PROTECTED_TOKEN_PATTERN = new RegExp([
 const PLACEHOLDER_PATTERN = /\{(\d+)\}/g
 
 /**
+ * Replaces a protected word with a placeholder, also when punctuation such as
+ * `Kappa!` follows or precedes it. Emotes with punctuation in their names,
+ * such as `D:`, match as a whole first.
+ * @param {string} word
+ * @param {ReadonlySet<string> | ReadonlyMap<string, unknown>} protectedWords
+ * @param {(token: string) => string} placeholder
+ */
+function protectWord(word, protectedWords, placeholder) {
+  if (protectedWords.has(word)) return placeholder(word)
+  const [, before, core, after] = /^(\p{P}*)(.*?)(\p{P}*)$/u.exec(word)
+  return core !== word && protectedWords.has(core) ? `${before}${placeholder(core)}${after}` : word
+}
+
+/**
  * Translate multiline text, such as a description, keeping its links and,
  * unless the translation merges or splits lines, its blank lines, which the
  * translation service adds and drops at will.
  * @param {string} text
  * @param {(text: string) => Promise<string>} translate translates newline-separated lines
+ * @param {object} [options]
+ * @param {ReadonlySet<string> | ReadonlyMap<string, unknown>} [options.protectedWords] words to keep as they are, such as chat emotes
  * @returns {Promise<string>} plain text
  */
-export async function translateTextKeepingLayout(text, translate) {
+export async function translateTextKeepingLayout(text, translate, { protectedWords } = {}) {
   const lines = text.split(/\r?\n/)
   const lineIndexes = lines.flatMap((line, index) => line.trim() === '' ? [] : [index])
   if (lineIndexes.length === 0) return text
@@ -249,9 +281,14 @@ export async function translateTextKeepingLayout(text, translate) {
   // Text that already contains placeholders is sent as is.
   const tokens = []
   const protect = !/\{\d+\}/.test(text)
+  const placeholder = token => `{${tokens.push(token) - 1}}`
   const sources = lineIndexes.map((index) => {
     const line = lines[index].trim()
-    return protect ? line.replaceAll(PROTECTED_TOKEN_PATTERN, token => `{${tokens.push(token) - 1}}`) : line
+    if (!protect) return line
+    const protectedLine = line.replaceAll(PROTECTED_TOKEN_PATTERN, placeholder)
+    return protectedWords && protectedWords.size > 0
+      ? protectedLine.split(/(\s+)/).map(word => protectWord(word, protectedWords, placeholder)).join('')
+      : protectedLine
   })
 
   const translated = (await translate(sources.join('\n'))).trim()

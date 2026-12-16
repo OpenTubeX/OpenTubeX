@@ -105,9 +105,12 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableCommentTranslations: true,
     enableDescriptionTranslations: true,
     enablePostTranslations: true,
+    enableLiveChatTranslations: true,
     autoTranslateComments: false,
     autoTranslateDescriptions: false,
     autoTranslatePosts: false,
+    // YouTube's service needs no downloads, and the web build without the local API only has the device.
+    translationService: 'youtube',
     enableCaptionTranslations: false,
     preferredCaptionLocale: '',
     autoTranslatedCaptionLocale: '',
@@ -347,6 +350,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     pausedInterfaceHideDelay: 2.5,
     playingInterfaceHideDelay: 3,
     showLiveChatTimestamps: false,
+    autoTranslateLiveChat: false,
     // Each service learns the channel and the user's IP address, so all are opt-in.
     showTwitchChatEmotes: false,
     showBttvChatEmotes: false,

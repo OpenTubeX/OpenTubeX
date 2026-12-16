@@ -734,6 +734,15 @@ Settings:
       Choose Language: Kies een taal
       Description: Tekst in de taal van de app is al uitgesloten. Voeg andere talen toe die je kunt lezen. Onvertaalde videotekst en automatische nasynchronisatie gebruiken deze lijst ook.
       Remove Language: Tekst in het {language} weer vertalen
+      Enable Live Chat Translations: "Vertaling van livechat inschakelen"
+      Auto-translate Live Chat: "Livechat automatisch vertalen"
+      Translation Service: "Vertaaldienst"
+      YouTube: "YouTube"
+      On This Device: "Op dit apparaat"
+      Device Description: "Vertaalt zonder tekst ergens naartoe te sturen, met de taalmodellen van Mozilla. Het model van elke taal wordt van {host} gedownload wanneer je die taal voor het eerst vertaalt."
+      Language Models: "Gedownloade taalmodellen"
+      No Language Models: "Nog geen"
+      Delete Language Model: "Taalmodel {source} naar {target} verwijderen"
     Avoid translation:
       Avoid translation: Onvertaalde videotekst verkiezen
       Disabled: Uitgeschakeld
@@ -2696,6 +2705,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 kijker in totaal | {count} kijkers in totaal"
     Show Viewers: "Kijkers per kanaal tonen"
+  Translate Chat Automatically: "Berichten automatisch vertalen"
+  Translate Chat Message: "Bericht vertalen"
+  Show Original Chat Message: "Origineel bericht tonen"
+  Translating Chat Message: "Bericht wordt vertaald"
 Playlist:
   Jump to Current Video: "Naar huidige video springen"
   Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
@@ -3742,6 +3755,11 @@ Incognito Tab: Incognitotabblad
 Text Translation:
   Translating, please wait: Vertalen, even geduld
   Translation failed: Vertalen mislukt
+  Downloading Language Model: "Taalmodel {source} naar {target} ({size}) wordt gedownload van {host}"
+  Language Not Available On Device: "Tekst in het {language} kan op dit apparaat niet worden vertaald"
+  Unknown Language: "De taal van deze tekst is onbekend"
+  Already In Language: "Dit bericht is al in het {language}"
+  Browser Not Allowed To Download: "Mozilla laat alleen Firefox en Safari zijn taalmodellen downloaden. Open de webapp in een van beide om op het apparaat te vertalen."
 Invidious:
   Errors:
     Not configured: Er is geen Invidious-instantie geconfigureerd. Kies er een in Instellingen → Geavanceerd.
@@ -3937,6 +3955,13 @@ Twitch Chat:
     No Permission: "Je hebt geen toestemming om dat te doen."
     Bad Characters: "Je bericht is niet verzonden omdat het tekens bevat die Twitch niet kan verwerken."
     Unknown Command: "Twitch kent deze opdracht niet."
+  Translate Your Messages: "Je berichten vertalen"
+  Stop Translating Your Messages: "Je berichten niet meer vertalen"
+  Translate Into: "Vertalen naar"
+  Sends As: "Wordt verzonden:"
+  Translation Preview Hint: "Je berichten worden in deze taal verzonden."
+  Translation Failed: "Je bericht is niet verzonden omdat het niet vertaald kon worden: {error}"
+  Translation Preview Hint YouTube: "Verzenden vertaalt je bericht met YouTube en toont het hier. Druk nogmaals op Verzenden om het te versturen."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken
