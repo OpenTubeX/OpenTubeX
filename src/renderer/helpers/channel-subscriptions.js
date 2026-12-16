@@ -61,9 +61,10 @@ export function subscribeToChannel(profile, channel, t, options) {
 
 /** @type {typeof subscribeToChannel} */
 async function saveSubscription(queuedProfile, { id, name, thumbnail = null, handle = null }, t, { settings, offerGroups = false } = {}) {
-  // Earlier changes, or another window, can delete the profile while this one waits
+  // Earlier changes, or another window, can delete the profile while this one waits. An
+  // imported profile can reuse its ID, but not whether it shares its subscriptions.
   const profile = store.getters.getProfileList.find(prof => prof._id === queuedProfile._id)
-  if (profile === undefined) {
+  if (profile === undefined || (profile.separate === true) !== (queuedProfile.separate === true)) {
     showSaveFailedToast(t)
     return false
   }
