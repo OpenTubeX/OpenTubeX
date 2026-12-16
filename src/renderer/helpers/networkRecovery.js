@@ -212,8 +212,13 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
         try {
           const result = await task(signal)
           // A request with a fallback reaches a failed origin this way too. Its
-          // answer shows that the server is back for the requests that wait.
+          // answer shows that the server is back for the requests that wait,
+          // so a probe waiting for its next attempt tries again now.
           origin.failed = false
+          if (origin.probe) {
+            if (origin.wake) origin.wake()
+            else origin.retryNow = true
+          }
           return result
         } catch (error) {
           if (signal.aborted || !await isNetworkError(error)) throw error

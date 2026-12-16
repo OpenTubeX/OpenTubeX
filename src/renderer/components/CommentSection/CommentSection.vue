@@ -2935,7 +2935,12 @@ function getPostCommentsInvidious() {
   const generation = commentListGeneration
   const more = nextPageToken.value != null
   const fetchComments = nextPageToken.value == null
-    ? getInvidiousCommunityPostComments({ postId: props.id, authorId: props.postAuthorId })
+    // Only the first page falls back
+    ? getInvidiousCommunityPostComments({
+        postId: props.id,
+        authorId: props.postAuthorId,
+        signal: invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
+      })
     : getInvidiousCommunityPostCommentReplies({ postId: props.id, replyToken: nextPageToken.value, authorId: props.postAuthorId })
 
   return fetchComments.then(({ response, commentData: comments, continuation }) => {

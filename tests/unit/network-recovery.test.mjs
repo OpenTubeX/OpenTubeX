@@ -110,6 +110,22 @@ test('an answer to a request with a fallback ends the backoff of later requests 
   assert.equal(await held, 'held')
 })
 
+test('an answer to a request with a fallback ends the wait of a probe in its backoff', async t => {
+  const { recovery } = setup(t)
+  let fail = true
+  let calls = 0
+  const task = async () => { calls++; if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  const waiting = recovery.run('https://invidious.example', task)
+  await flush()
+  const following = recovery.run('https://invidious.example', task)
+  await flush()
+  fail = false
+  assert.equal(await recovery.run('https://invidious.example', task, { failOver: true }), 'ok')
+  // Without waiting for the probe's backoff
+  assert.deepEqual(await Promise.all([waiting, following]), ['ok', 'ok'])
+  assert.equal(calls, 4)
+})
+
 test('an unavailable optional host does not block other services or mistake their responses for its recovery', async t => {
   const { recovery, states } = setup(t)
   const controller = new AbortController()
