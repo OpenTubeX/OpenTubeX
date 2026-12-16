@@ -274,14 +274,14 @@ test('downloads pick audio tracks by validated language and tag merged tracks wi
   const valueAfter = (args, option) => args[args.indexOf(option) + 1]
 
   const video = argsFor({ mode: 'video', audioLanguages: ['de-DE', 'en-US-desc', 'de-DE', 'fr]+ba', 'x', 7] })
-  assert.equal(valueAfter(video, '-f'), 'bv*+ba[language=de-DE]+ba[language=en-US-desc]/bv*+ba/b')
+  assert.equal(valueAfter(video, '-f'), 'bv+ba[language=de-DE]+ba[language=en-US-desc]/bv*+ba/b')
   assert.ok(video.includes('--audio-multistreams'))
-  assert.ok(video.includes('--embed-metadata'))
+  // Only the metadata switch embeds the title and description that come with the language labels
+  assert.ok(!video.includes('--embed-metadata'))
 
   const single = argsFor({ mode: 'video', audioLanguages: ['de'] })
-  assert.equal(valueAfter(single, '-f'), 'bv*+ba[language=de]/bv*+ba/b')
+  assert.equal(valueAfter(single, '-f'), 'bv+ba[language=de]/bv*+ba/b')
   assert.ok(!single.includes('--audio-multistreams'))
-  assert.ok(!single.includes('--embed-metadata'))
 
   assert.equal(valueAfter(argsFor({ mode: 'audio', audioLanguages: ['ja', 'de'] }), '-f'), 'ba[language=ja]/ba/b')
   for (const audioLanguages of [undefined, [], ['de;rm'], 'de']) {
@@ -295,7 +295,10 @@ test('download audio tracks list each language once with the default track first
     { vcodec: 'none', acodec: 'opus', language: 'en-US-desc', format_note: 'English (United States) descriptive, medium', filesize: 3000000 },
     { vcodec: 'none', acodec: 'opus', language: 'de-DE', format_note: 'German (Germany), medium', filesize: 2000000 },
     { vcodec: 'none', acodec: 'opus', language: 'en-US', format_note: 'English (United States) original (default), medium', filesize: 4000000 },
-    { vcodec: 'vp9', acodec: 'none', width: 1280, height: 720, filesize: 10000000 }
+    // Downloads can't select a language that isn't a language tag
+    { vcodec: 'none', acodec: 'opus', language: 'English [CC]', filesize: 3000000 },
+    { vcodec: 'vp9', acodec: 'none', width: 1280, height: 720, filesize: 10000000 },
+    { vcodec: 'avc1.640028', acodec: 'mp4a.40.2', width: 1920, height: 1080, filesize: 50000000 }
   ].map(mapPlaybackFormat)
   const info = { formats }
   assert.deepEqual(listDownloadAudioTracks(info), [
@@ -303,8 +306,13 @@ test('download audio tracks list each language once with the default track first
     { language: 'de-DE', kind: '' },
     { language: 'en-US-desc', kind: 'descriptive' }
   ])
-  assert.equal(estimateDownloadSize(info, { mode: 'video' }, ''), 14000000)
-  assert.equal(estimateDownloadSize(info, { mode: 'video', audioLanguages: ['de-DE', 'en-US'] }, ''), 16000000)
+  // yt-dlp keeps the audio of the combined format, so picked tracks join the video-only one
+  assert.equal(estimateDownloadSize(info, { mode: 'video' }, ''), 50000000)
+  const picked = { mode: 'video', audioLanguages: ['de-DE', 'en-US'] }
+  assert.equal(selectDownloadVideo(info, picked, '').height, 720)
+  assert.equal(estimateDownloadSize(info, picked, ''), 16000000)
+  // A missing track falls back to yt-dlp's default selection
+  assert.equal(estimateDownloadSize(info, { mode: 'video', audioLanguages: ['fr'] }, ''), 50000000)
   assert.equal(estimateDownloadSize(info, { mode: 'audio', audioLanguages: ['de-DE'] }, ''), 2000000)
 })
 

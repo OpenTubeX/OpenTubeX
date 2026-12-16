@@ -132,6 +132,9 @@ _VALUES = {
 # Other metadata actions can set any field, including ones that name output files.
 # This one numbers local playlist files, like LOCAL_PLAYLIST_INDEX_METADATA in src/ytDlpArguments.js.
 _LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
+# The audio tracks src/ytDlpArguments.js picks by language, which still need the compatible formats
+_AUDIO_LANGUAGE_FORMAT = re.compile(r'bv(?:\+ba\[language=[A-Za-z0-9-]+\])+/bv\*\+ba/b|ba\[language=[A-Za-z0-9-]+\]/ba/b')
+_LANGUAGE_FILTER = re.compile(r'\[language=([A-Za-z0-9-]+)\]')
 
 
 def _is_denied(arg):
@@ -469,17 +472,23 @@ def _download(request):
     selects_codec = any(field.split(':', 1)[0].lstrip('+-') in
                         ('codec', 'vcodec', 'acodec', 'ext', 'vext', 'aext')
                         for field in parsed.ydl_opts['format_sort'])
+    picks_languages = requested.format is not None and _AUDIO_LANGUAGE_FORMAT.fullmatch(requested.format) is not None
+    languages = _LANGUAGE_FILTER.findall(requested.format) if picks_languages else []
     defaults = []
-    if requested.format is None and not selects_codec:
+    if (requested.format is None or picks_languages) and not selects_codec:
         if (payload.get('mode') == 'video' and not payload.get('externalUrl')
                 and not requested.extractaudio and not requested.merge_output_format
                 and not requested.remuxvideo and not requested.recodevideo):
-            defaults = ['--format', 'bestvideo[vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/best[vcodec^=avc1][ext=mp4]']
+            tracks = ''.join(f'+bestaudio[ext=m4a][language={language}]' for language in languages)
+            defaults = ['--format', (f'bestvideo[vcodec^=avc1][ext=mp4]{tracks}/' if tracks else '') +
+                        'bestvideo[vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/best[vcodec^=avc1][ext=mp4]']
         elif payload.get('mode') == 'audio' and requested.audioformat == 'best':
-            defaults = ['--format', 'bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio/best',
+            track = f'bestaudio[ext=m4a][language={languages[0]}]/bestaudio[language={languages[0]}]/' if languages else ''
+            defaults = ['--format', f'{track}bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio/best',
                         '--audio-format', 'm4a']
     if defaults:
-        parsed = yt_dlp.parse_options(['--ignore-config', *defaults, *request['args']])
+        # Last, so that they replace the selection of the audio tracks
+        parsed = yt_dlp.parse_options(['--ignore-config', *request['args'], *defaults])
     options = parsed.ydl_opts
     logger = _QuietLogger()
     options.update({

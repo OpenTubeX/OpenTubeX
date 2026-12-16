@@ -899,16 +899,18 @@ export default {
    * @param {boolean} [includeSubtitles]
    * @param {boolean} [liveFromStart]
    * @param {boolean} [preferHls]
+   * @param {boolean} [forDownload] lists YouTube's subtitles under the codes a download selects
    * @returns {Promise<import('../main/ytDlp').YtDlpPlaybackInfo | { error: string } | null>}
    */
-  ytDlpGetPlaybackInfo: (videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false) => {
+  ytDlpGetPlaybackInfo: (videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) => {
     return ipcRenderer.invoke(
       IpcChannels.YT_DLP_GET_PLAYBACK_INFO,
       videoId,
       useAuthentication,
       includeSubtitles,
       liveFromStart,
-      preferHls
+      preferHls,
+      forDownload
     )
   },
 

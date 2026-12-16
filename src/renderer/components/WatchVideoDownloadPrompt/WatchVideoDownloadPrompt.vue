@@ -560,9 +560,9 @@ import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { isSafeDownloadFilenameTemplate, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
+import { isSafeDownloadFilenameTemplate, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 import { isVideoId } from '../../../sharedUtils.js'
-import { matchSubtitleLanguages, subtitleLanguagesSelector } from '../../../ytDlpMetadata'
+import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../../ytDlpMetadata'
 
 const props = defineProps({
   videoId: { type: String, default: '' },
@@ -819,7 +819,7 @@ watch([() => props.videoId, canLookUp], async ([id, enabled]) => {
   const useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'downloads') &&
     hasConfiguredRestrictedPlaybackAuthentication(store.getters)
   try {
-    const info = await ytDlp.ytDlpGetPlaybackInfo(id, useCookies, true)
+    const info = await ytDlp.ytDlpGetPlaybackInfo(id, useCookies, true, false, false, true)
     if (lookup.value === request) lookup.value = { id, info }
   } catch {
     // Keep the choices usable if the metadata lookup fails.
@@ -828,10 +828,12 @@ watch([() => props.videoId, canLookUp], async ([id, enabled]) => {
 }, { immediate: true })
 
 const playbackInfo = computed(() => canEstimate.value ? props.mediaInfo ?? lookup.value?.info : null)
+// The options that pick the streams, including the audio tracks
+const streamOptions = computed(() => ({ ...options, audioLanguages: requestedAudioLanguages.value }))
 // The video stream each maximum resolution picks, as far as the formats tell
 const qualityVideos = computed(() => {
   if (options.mode !== 'video' || !playbackInfo.value) return {}
-  return Object.fromEntries(qualities.map(quality => [quality, selectDownloadVideo(playbackInfo.value, options, quality)]))
+  return Object.fromEntries(qualities.map(quality => [quality, selectDownloadVideo(playbackInfo.value, streamOptions.value, quality)]))
 })
 // Caps that pick the same stream offer one choice, so list it once: as the
 // selected cap, or else the lowest one. Formats the video lacks drop out.
@@ -853,7 +855,7 @@ const qualityDetails = computed(() => Object.fromEntries(qualityChoices.value.ma
 // The codec Automatic picks at the chosen resolution
 const automaticCodec = computed(() => {
   if (options.mode !== 'video' || !playbackInfo.value) return ''
-  const video = selectDownloadVideo(playbackInfo.value, { ...options, videoCodec: '' }, options.quality)
+  const video = selectDownloadVideo(playbackInfo.value, { ...streamOptions.value, videoCodec: '' }, options.quality)
   return video ? describeVideoFormat(video).codec : ''
 })
 
@@ -876,21 +878,24 @@ const selectedAudioLanguages = computed(() => {
   if (available.length === 0) return audioTrackValues.value.slice(0, 1)
   return options.mode === 'video' ? available : available.slice(0, 1)
 })
-// Only tracks other than the default one need a format selection
-const requestedAudioLanguages = computed(() => {
-  const languages = selectedAudioLanguages.value
-  return languages.length === 1 && languages[0] === audioTrackValues.value[0] ? [] : languages
-})
+// Named even for the default track, which yt-dlp's own choice can differ from with a codec preference
+const requestedAudioLanguages = computed(() => audioTracks.value.length > 1 ? selectedAudioLanguages.value : [])
 function setAudioLanguages(value) {
-  audioLanguages.value = Array.isArray(value) ? value : [value]
+  const languages = Array.isArray(value) ? value : [value]
+  // The download can't merge more, so the picker keeps the previous tracks
+  if (languages.length > MAX_AUDIO_LANGUAGES) return
+  // Players name the tracks by their language, which the metadata step writes
+  if (languages.length > 1 && selectedAudioLanguages.value.length < 2 && !options.embedMetadata) {
+    setOption('embedMetadata', true)
+  }
+  audioLanguages.value = languages
 }
 
 const sizes = computed(() => {
   const info = playbackInfo.value
   if (!info?.formats) return {}
   const values = options.mode === 'video' ? qualities : codecValues.value
-  const sizeOptions = { ...options, audioLanguages: requestedAudioLanguages.value }
-  return Object.fromEntries(values.map(value => [value, estimateDownloadSize(info, sizeOptions, value)]))
+  return Object.fromEntries(values.map(value => [value, estimateDownloadSize(info, streamOptions.value, value)]))
 })
 
 const subtitleLanguagesLoading = computed(() => props.mediaInfo === null && lookup.value?.pending === true)
@@ -915,6 +920,7 @@ const subtitleLanguageOptions = computed(() => {
     const name = (track.language && languageName(track.language)) || track.name || track.code
     return {
       code: track.code,
+      aliases: track.aliases ?? [],
       translation: track.translation,
       label: track.automatic && !track.translation
         ? t('Video.Player.Auto-generated Caption Template', { language: name })
@@ -928,7 +934,7 @@ const subtitleLanguageOptions = computed(() => {
 })
 const selectedSubtitleLanguages = computed(() => subtitleLanguageOptions.value === null
   ? []
-  : matchSubtitleLanguages(options.subtitleLanguages, subtitleLanguageOptions.value.map(option => option.code)))
+  : matchSubtitleTracks(options.subtitleLanguages, subtitleLanguageOptions.value))
 const subtitleLanguagesEmptyLabel = computed(() => {
   // What the download selects until the languages load
   if (subtitleLanguagesLoading.value) return options.subtitleLanguages || t('Downloads.Automatic')

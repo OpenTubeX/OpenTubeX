@@ -429,13 +429,14 @@ export function mapPlaybackCaptions(requestedSubtitles, manualSubtitles = null, 
  * @property {string | null} name
  * @property {boolean} automatic
  * @property {boolean} translation whether YouTube machine-translates the auto-generated track
+ * @property {string[]} aliases other codes that select the same track, which saved selectors can name
  */
 
 /**
  * The subtitle languages a download of this media can select: its own tracks, then
  * YouTube's translations of its auto-generated track. Downloads skip YouTube's
  * translations of the other tracks (see `skip=translated_subs`), so they are left out.
- * @param {unknown} requestedSubtitles yt-dlp's `requested_subtitles` with `--sub-langs all`
+ * @param {unknown} requestedSubtitles yt-dlp's `requested_subtitles` with `--write-subs --write-auto-subs --sub-langs all`
  * @param {unknown} manualSubtitles yt-dlp's `subtitles`, which only other sites print
  * @param {boolean} isYouTubeVideo
  * @returns {DownloadSubtitleLanguage[]}
@@ -446,6 +447,8 @@ export function mapDownloadSubtitleLanguages(requestedSubtitles, manualSubtitles
   const manual = []
   /** @type {Map<string, DownloadSubtitleLanguage>} */
   const automaticOriginals = new Map()
+  /** @type {Map<string, string[]>} */
+  const automaticCodes = new Map()
   /** @type {DownloadSubtitleLanguage[]} */
   const translations = []
 
@@ -455,7 +458,7 @@ export function mapDownloadSubtitleLanguages(requestedSubtitles, manualSubtitles
     const name = toNonEmptyString(subtitle.name)
     if (!isYouTubeVideo) {
       const isManual = manualSubtitles !== null && typeof manualSubtitles === 'object' && Object.hasOwn(manualSubtitles, code)
-      manual.push({ code, language: null, name, automatic: !isManual, translation: false })
+      manual.push({ code, language: null, name, automatic: !isManual, translation: false, aliases: [] })
       continue
     }
 
@@ -472,17 +475,22 @@ export function mapDownloadSubtitleLanguages(requestedSubtitles, manualSubtitles
     if (parameters.get('kind') !== 'asr') {
       // `de-en` and `en-en` translate the `en` track
       if (targetLanguage === null && code === sourceLanguage) {
-        manual.push({ code, language: sourceLanguage, name, automatic: false, translation: false })
+        manual.push({ code, language: sourceLanguage, name, automatic: false, translation: false, aliases: [] })
       }
     } else if (targetLanguage !== null && targetLanguage !== sourceLanguage) {
-      translations.push({ code, language: targetLanguage, name, automatic: true, translation: true })
-    } else if (!automaticOriginals.has(sourceLanguage) || code.endsWith('-orig')) {
+      translations.push({ code, language: targetLanguage, name, automatic: true, translation: true, aliases: [] })
+    } else {
       // yt-dlp lists the auto-generated track as `en-orig` and, unless another track is `en`, as `en`
-      automaticOriginals.set(sourceLanguage, { code, language: sourceLanguage, name, automatic: true, translation: false })
+      automaticCodes.set(sourceLanguage, [...automaticCodes.get(sourceLanguage) ?? [], code])
+      if (!automaticOriginals.has(sourceLanguage) || code.endsWith('-orig')) {
+        automaticOriginals.set(sourceLanguage, { code, language: sourceLanguage, name, automatic: true, translation: false, aliases: [] })
+      }
     }
   }
 
-  return [...manual, ...automaticOriginals.values(), ...translations]
+  const automatic = [...automaticOriginals].map(([language, track]) =>
+    ({ ...track, aliases: (automaticCodes.get(language) ?? []).filter(code => code !== track.code) }))
+  return [...manual, ...automatic, ...translations]
 }
 
 /**
@@ -505,6 +513,17 @@ export function matchSubtitleLanguages(selector, codes) {
     }
   })
   return codes.filter(code => patterns.reduce((selected, { discard, test }) => test(code) ? !discard : selected, false))
+}
+
+/**
+ * The codes of the tracks a `--sub-langs` value selects, by their code or an alias.
+ * @param {string} selector
+ * @param {{ code: string, aliases?: string[] }[]} tracks
+ */
+export function matchSubtitleTracks(selector, tracks) {
+  const codes = track => [track.code, ...track.aliases ?? []]
+  const matched = new Set(matchSubtitleLanguages(selector, tracks.flatMap(codes)))
+  return tracks.filter(track => codes(track).some(code => matched.has(code))).map(track => track.code)
 }
 
 /**

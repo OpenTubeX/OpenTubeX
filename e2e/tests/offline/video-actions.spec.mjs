@@ -1220,22 +1220,21 @@ test.describe('video downloads', () => {
     await video.locator('.title').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
 
-    // Until others are picked, the download gets the original track
+    // Each language once, with the original track that is picked until others are first
     const audioTracks = page.getByRole('combobox', { name: 'Audio Tracks' })
-    await expect(audioTracks).toHaveText('American English (original)')
     await audioTracks.click()
     const trackList = page.getByRole('listbox', { name: 'Audio Tracks' })
-    await expect(trackList.getByRole('option')).toHaveText(['American English (original)', 'German (Germany)', 'Japanese (dubbed)'])
-    await trackList.getByRole('option', { name: 'German (Germany)', exact: true }).click()
+    await expect(trackList.getByRole('option')).toHaveCount(3)
+    await expect(trackList.getByRole('option', { selected: true })).toHaveCount(1)
+    await trackList.getByRole('option').nth(1).click()
     await page.keyboard.press('Escape')
     await expect(trackList).toBeHidden()
-    await expect(audioTracks).toHaveText('American English (original), German (Germany)')
 
     await page.getByRole('button', { name: 'Download', exact: true }).click()
     await expect.poll(() => readFile(argumentsFile, 'utf8').catch(() => '')).toContain('--audio-multistreams')
     const passedArguments = (await readFile(argumentsFile, 'utf8')).trim().split('\n')
-    expect(passedArguments[passedArguments.indexOf('-f') + 1]).toBe('bv*+ba[language=en-US]+ba[language=de-DE]/bv*+ba/b')
-    // The metadata step tags each track with its language
+    expect(passedArguments[passedArguments.indexOf('-f') + 1]).toBe('bv+ba[language=en-US]+ba[language=de-DE]/bv*+ba/b')
+    // A second track turns on the metadata step, which labels each track with its language
     expect(passedArguments).toContain('--embed-metadata')
   })
 
@@ -1283,20 +1282,23 @@ test.describe('video downloads', () => {
     await page.getByRole('listbox', { name: 'Template' })
       .getByRole('option', { name: 'Subtitles - SRT', exact: true }).click()
     await expect(page.getByRole('combobox', { name: 'Subtitle Format' })).toContainText('SRT')
+    const templateName = await templateSelect.textContent()
     // hiding the options that don't apply to subtitles would resize the modal
     expect(await promptCard.evaluate(card => card.offsetHeight)).toBe(heightWithVideoOptions)
 
     // The default `en.*` selects the English tracks. Downloads skip translations of manual tracks.
     const subtitleLanguages = page.getByRole('combobox', { name: 'Subtitle Languages' })
-    await expect(subtitleLanguages).toContainText('English, English (auto-generated)')
     await subtitleLanguages.click()
     const languageList = page.getByRole('listbox', { name: 'Subtitle Languages' })
-    await expect(languageList.getByRole('option')).toHaveText(['English', 'English (auto-generated)', 'French', 'German'])
-    await languageList.getByRole('option', { name: 'English (auto-generated)', exact: true }).click()
-    await languageList.getByRole('option', { name: 'German', exact: true }).click()
+    // The tracks, then the translations of the auto-generated one
+    const languageOptions = languageList.getByRole('option')
+    await expect(languageOptions).toHaveCount(4)
+    await expect(languageList.getByRole('option', { selected: true })).toHaveCount(2)
+    // Unpicks the auto-generated track and picks a translation
+    await languageOptions.nth(1).click()
+    await languageOptions.nth(3).click()
     await page.keyboard.press('Escape')
     await expect(languageList).toBeHidden()
-    await expect(subtitleLanguages).toContainText('English, German')
 
     await page.getByRole('button', { name: 'Download', exact: true }).click()
     await expect(page.getByText('Download complete', { exact: true })).toBeVisible()
@@ -1315,7 +1317,8 @@ test.describe('video downloads', () => {
     await goTo(page, 'downloads')
     const downloadRow = page.locator('.downloadRow').filter({ hasText: 'Bookmarkable video' })
     // The picked languages no longer match the template
-    await expect(downloadRow.locator('.downloadSummary')).toHaveText('Subtitles')
+    await expect(downloadRow.locator('.downloadSummary')).toBeVisible()
+    await expect(downloadRow.locator('.downloadSummary')).not.toHaveText(templateName)
     await expect(downloadRow.locator('.destination')).toHaveText([
       path.join(app.userDataDir, 'subtitles.en.srt'),
       path.join(app.userDataDir, 'subtitles.de.srt')

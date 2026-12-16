@@ -1,4 +1,4 @@
-import { expectedDownloadDuration } from '../../ytDlpArguments.js'
+import { AUDIO_LANGUAGE_REGEX, expectedDownloadDuration } from '../../ytDlpArguments.js'
 
 // yt-dlp's FormatSorter expands codec:<limit> to vcodec:<limit>,acodec.
 const VIDEO_CODEC_ORDER = [
@@ -28,7 +28,7 @@ function hasAudio(format) {
   return format.acodec && format.acodec !== 'none'
 }
 
-function selectVideoStreams(formats, quality, videoCodec) {
+function selectVideoStreams(formats, quality, videoCodec, videoOnly = false) {
   const resolutionLimit = Number(quality)
   const codecLimit = videoCodec ? codecRank(videoCodec, VIDEO_CODEC_ORDER) : 0
   let video = null
@@ -47,6 +47,8 @@ function selectVideoStreams(formats, quality, videoCodec) {
       }
       continue
     }
+    // Like yt-dlp's `bv`, which takes a format with an unknown audio codec for a combined one
+    if (videoOnly && format.acodec !== 'none') continue
     const resolution = Math.min(format.width || Infinity, format.height || Infinity)
     if (!Number.isFinite(resolution) || resolution <= 0) continue
     const resolutionRank = cappedRank(resolution, resolutionLimit)
@@ -93,10 +95,28 @@ function canPredict(info) {
   return info?.formats?.length > 0 && !info.isLive && info.liveStatus !== 'is_upcoming'
 }
 
+// The best audio format of each language, or null unless every language has one
+function languageAudio(formats, languages) {
+  if (!Array.isArray(languages) || languages.length === 0) return null
+  const audio = languages.map(language => formats.findLast(format =>
+    format.vcodec === 'none' && hasAudio(format) && format.language === language))
+  return audio.every(Boolean) ? audio : null
+}
+
+// Picked audio tracks join a video-only stream (`bv`), unless the video lacks one of them
+// or a video-only stream. Otherwise yt-dlp falls back to `bv*+ba/b`.
+function downloadStreams(formats, options, quality) {
+  const tracks = languageAudio(formats, options.audioLanguages)
+  const video = tracks && selectVideoStreams(formats, quality, options.videoCodec, true).video
+  if (video) return { video, audio: tracks }
+  const streams = selectVideoStreams(formats, quality, options.videoCodec)
+  return { video: streams.video, audio: streams.video && streams.video.acodec !== 'none' ? [] : [streams.audio] }
+}
+
 /** The video stream yt-dlp picks for a maximum resolution, or null when the formats don't tell. */
 export function selectDownloadVideo(info, options, quality) {
   if (!canPredict(info) || options.mode !== 'video') return null
-  return selectVideoStreams(info.formats, quality, options.videoCodec).video
+  return downloadStreams(info.formats, options, quality).video
 }
 
 const VIDEO_CODEC_NAMES = [
@@ -128,7 +148,8 @@ export function listDownloadAudioTracks(info) {
   const formats = new Map()
   let defaultFormat = null
   for (const format of info.formats) {
-    if (format.vcodec !== 'none' || !hasAudio(format) || !format.language) continue
+    // Downloads only select tracks by the languages they accept
+    if (format.vcodec !== 'none' || !hasAudio(format) || !AUDIO_LANGUAGE_REGEX.test(format.language ?? '')) continue
     formats.set(format.language, format)
     defaultFormat = format
   }
@@ -145,14 +166,6 @@ export function listDownloadAudioTracks(info) {
     })
 }
 
-// The best audio format of each language, or null unless every language has one
-function languageAudio(formats, languages) {
-  if (!Array.isArray(languages) || languages.length === 0) return null
-  const audio = languages.map(language => formats.findLast(format =>
-    format.vcodec === 'none' && hasAudio(format) && format.language === language))
-  return audio.every(Boolean) ? audio : null
-}
-
 /** Estimate the final media size, never the temporary space needed for processing. */
 export function estimateDownloadSize(info, options, choice) {
   if (!canPredict(info) || options.mode === 'subtitles') return null
@@ -165,11 +178,9 @@ export function estimateDownloadSize(info, options, choice) {
     return audioBytes(audio ?? info.formats.findLast(hasAudio), choice, info.duration, seconds)
   }
 
-  const { video, audio } = selectVideoStreams(info.formats, choice, options.videoCodec)
+  const { video, audio } = downloadStreams(info.formats, options, choice)
   const videoSize = streamBytes(video, info.duration, seconds)
   if (videoSize === null) return null
-  const tracks = languageAudio(info.formats, options.audioLanguages)
-  if (!tracks && video.acodec !== 'none') return videoSize
-  const audioSizes = (tracks ?? [audio]).map(format => streamBytes(format, info.duration, seconds))
+  const audioSizes = audio.map(format => streamBytes(format, info.duration, seconds))
   return audioSizes.includes(null) ? null : audioSizes.reduce((total, size) => total + size, videoSize)
 }
