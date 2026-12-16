@@ -123,28 +123,44 @@ function parseDefaultValue(definition) {
   if (start === -1) return null
   const literal = definition.slice(start).match(/^default\s+(?:\(\s*)?('(?:[^']|'')*'|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|true|false)(?=\s*\)|\s|$)/i)?.[1]
   if (literal === undefined) return null
-  /** @type {string | number} */
-  let value
-  if (literal.startsWith('\'')) value = literal.slice(1, -1).replaceAll('\'\'', '\'')
-  else if (/^true$/i.test(literal)) value = 1
-  else if (/^false$/i.test(literal)) value = 0
-  else value = Number(literal)
-  return applyAffinity(value, definition)
+  if (literal.startsWith('\'')) return applyAffinity(literal.slice(1, -1).replaceAll('\'\'', '\''), definition)
+  if (/^true$/i.test(literal)) return applyAffinity(1, definition, '1')
+  if (/^false$/i.test(literal)) return applyAffinity(0, definition, '0')
+  return applyAffinity(Number(literal), definition, numericLiteralText(literal))
 }
+
+/**
+ * The text SQLite stores for a numeric literal in a TEXT column: integers
+ * without leading zeros, and reals with at least one decimal, such as `7.0`.
+ * @param {string} literal
+ */
+function numericLiteralText(literal) {
+  const value = Number(literal)
+  if (!/[.e]/i.test(literal)) return String(value)
+  return Number.isInteger(value) && Math.abs(value) < 1e15 ? `${value}.0` : String(value)
+}
+
+// Text that NUMERIC, INTEGER and REAL columns store as a number
+const DECIMAL_TEXT = /^\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*$/i
+const COLUMN_CONSTRAINT = /^(?:constraint|primary|not|null|unique|check|default|collate|references|generated|as)\b/i
 
 /**
  * Converts a default to the column's type affinity, as SQLite does when it
  * stores the value. https://www.sqlite.org/datatype3.html#type_affinity
  * @param {string | number} value
  * @param {string} definition the column definition after its name
+ * @param {string} [text] how SQLite writes a numeric value as text
  */
-function applyAffinity(value, definition) {
-  const type = definition.match(/^(.*?)(?=\s+(?:constraint|primary|not|null|unique|check|default|collate|references|generated|as)\b|$)/is)?.[1].toUpperCase() ?? ''
+function applyAffinity(value, definition, text = String(value)) {
+  // A column without a declared type starts with its first constraint and has BLOB affinity.
+  const type = COLUMN_CONSTRAINT.test(definition.trim())
+    ? ''
+    : definition.match(/^(.*?)(?=\s+(?:constraint|primary|not|null|unique|check|default|collate|references|generated|as)\b|$)/is)?.[1].toUpperCase() ?? ''
   if (type.includes('INT') || (!/CHAR|CLOB|TEXT|BLOB/.test(type) && type !== '')) {
-    // INTEGER, REAL and NUMERIC affinity keep text that reads as a number as that number
-    return typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : value
+    // INTEGER, REAL and NUMERIC affinity store decimal text as a number, but keep `0x10`
+    return typeof value === 'string' && DECIMAL_TEXT.test(value) ? Number(value) : value
   }
-  if (/CHAR|CLOB|TEXT/.test(type)) return String(value)
+  if (/CHAR|CLOB|TEXT/.test(type)) return typeof value === 'string' ? value : text
   return value
 }
 
