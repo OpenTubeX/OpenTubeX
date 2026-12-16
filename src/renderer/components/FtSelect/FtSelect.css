@@ -636,9 +636,12 @@
   border-block-width: var(--focus-border-width);
 }
 
-/* Thicken all four edges without moving the label at fractional zoom. */
+/* Thicken all four edges without moving the label at fractional zoom. Inset
+   side shadows would leave a faint line along the top edge, through the
+   label, when the field is composited at a fractional offset on Android. */
 .select.outlined .select-text:focus {
-  box-shadow: inset calc(var(--focus-border-width) / 2) 0 var(--primary-color), inset calc(var(--focus-border-width) / -2) 0 var(--primary-color);
+  background-image: linear-gradient(to right, var(--primary-color) calc(var(--focus-border-width) / 2), transparent 0 calc(100% - var(--focus-border-width) / 2), var(--primary-color) 0);
+  background-clip: padding-box;
 }
 
 @media (forced-colors: active) {
