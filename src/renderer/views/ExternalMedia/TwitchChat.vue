@@ -1774,12 +1774,16 @@ async function toggleOutgoingTranslation() {
   }
 }
 
-/** @param {string} text */
-async function translateOutgoingText(text) {
+/**
+ * @param {string} text
+ * @param {'youtube' | 'device'} [service] the selected one by default
+ */
+async function translateOutgoingText(text, service) {
   const { translateOwnChatMessage } = await import('../../helpers/translation/index')
   return toChatMessage(await translateOwnChatMessage(text, outgoingLanguage.value, {
     sourceLanguage: normalizeYouTubeCaptionLanguageCode(locale.value),
     protectedWords: composerEmotes.value,
+    service,
   }))
 }
 
@@ -1814,7 +1818,8 @@ function scheduleOutgoingPreview() {
     outgoingTimer = null
     const language = outgoingLanguage.value
     try {
-      const text = await translateOutgoingText(typed)
+      // The preview stays on the device, even if the setting changes before it runs.
+      const text = await translateOutgoingText(typed, 'device')
       if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
     } catch (error) {
       if (generation === outgoingGeneration) {
@@ -2581,7 +2586,8 @@ function sendMessage(text, queued = false, reply = replyTarget.value, source = n
   const typed = toChatMessage(text)
   if (!typed || !joined.value || socket?.readyState !== WebSocket.OPEN) return
   // Twitch no longer takes commands in chat, so the app runs the ones it knows.
-  const color = /^\/color(?:\s+(.*))?$/i.exec(typed)
+  // Only what the user typed is a command, never a translation of it.
+  const color = source === null ? /^\/color(?:\s+(.*))?$/i.exec(typed) : null
   if (color) {
     changeColor(color[1]?.trim() ?? '', typed)
     return
@@ -2590,7 +2596,7 @@ function sendMessage(text, queued = false, reply = replyTarget.value, source = n
     queuedMessage = { text: typed, reply, source }
     return
   }
-  const { text: body, action } = parseTwitchAction(typed)
+  const { text: body, action } = source === null ? parseTwitchAction(typed) : { text: typed, action: false }
   // Like Twitch's own chat, a reply starts with a mention, for chats that don't show replies.
   // A message that fills the limit leaves it out, which keeps all of the text.
   const mentioned = reply && getReplyMentionLength(body, reply) === 0 ? `${getMentionHandle(reply)} ${body}` : body

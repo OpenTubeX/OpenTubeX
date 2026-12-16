@@ -107,24 +107,44 @@ async function downloadAll(files) {
 }
 
 /**
- * Writes downloaded files into a directory and their description last, which
- * marks them as complete.
+ * Writes downloaded files next to the stored version, and then their
+ * description, which switches to them and marks them as complete. The stored
+ * version keeps working until then, so a failed update doesn't remove it.
  * @param {FileSystemDirectoryHandle} directory
  * @param {Record<string, import('../helpers/translation/catalog.js').RemoteFile>} files
  * @param {Record<string, Uint8Array>} contents
- * @param {object} info
+ * @param {{ version: string }} info
  */
 async function writeFiles(directory, files, contents, info) {
   const total = Object.values(files).reduce((sum, file) => sum + file.size, 0)
-  // The description is removed first, so a failed write can't leave a mix of versions.
-  await directory.removeEntry(INFO_FILE).catch(() => {})
-  /** @type {Record<string, { name: string, size: number }>} */
+  /** @type {Record<string, { name: string, size: number, file: string }>} */
   const stored = {}
-  for (const [type, file] of Object.entries(files)) {
-    await writeFile(directory, type, contents[type])
-    stored[type] = { name: file.name, size: file.decompressedSize }
+  try {
+    for (const [type, file] of Object.entries(files)) {
+      const fileName = `${type}-${info.version}`
+      stored[type] = { name: file.name, size: file.decompressedSize, file: fileName }
+      await writeFile(directory, fileName, contents[type])
+    }
+  } catch (error) {
+    for (const { file } of Object.values(stored)) await directory.removeEntry(file).catch(() => {})
+    throw error
   }
   await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
+
+  // The files of the replaced version
+  const current = new Set([INFO_FILE, ...Object.values(stored).map(({ file }) => file)])
+  // @ts-ignore TypeScript's DOM types lack the async iterator of directories
+  for await (const name of directory.keys()) {
+    if (!current.has(name)) await directory.removeEntry(name).catch(() => {})
+  }
+}
+
+/**
+ * @param {FileSystemDirectoryHandle} directory
+ * @returns {Promise<any>} the description of the stored version
+ */
+async function readInfo(directory) {
+  return JSON.parse(new TextDecoder().decode(await readFile(directory, INFO_FILE)))
 }
 
 /**
@@ -133,7 +153,7 @@ async function writeFiles(directory, files, contents, info) {
  */
 async function readStoredVersion(directory) {
   try {
-    const info = JSON.parse(new TextDecoder().decode(await readFile(directory, INFO_FILE)))
+    const info = await readInfo(directory)
     return typeof info.version === 'string' ? info.version : null
   } catch {
     return null
@@ -152,7 +172,8 @@ async function readFile(directory, name) {
 
 function getEngine() {
   enginePromise ??= (async () => {
-    const wasmBinary = await readFile(await getEngineDirectory(), 'engine')
+    const directory = await getEngineDirectory()
+    const wasmBinary = await readFile(directory, (await readInfo(directory)).files.engine.file)
     return await new Promise((resolve, reject) => {
       const bergamot = loadBergamot({
         // Firefox's starting size, from which the memory grows with the loaded models.
@@ -195,13 +216,13 @@ async function getModel(bergamot, key) {
   }
 
   const directory = await getModelDirectory(key)
-  const info = JSON.parse(new TextDecoder().decode(await readFile(directory, INFO_FILE)))
+  const info = await readInfo(directory)
   /** @type {Record<string, any>} */
   const memory = {}
   for (const type of Object.keys(info.files)) {
     const alignment = FILE_ALIGNMENTS[type]
     if (!alignment) throw new Error(`Unknown model file: ${type}`)
-    const buffer = await readFile(directory, type)
+    const buffer = await readFile(directory, info.files[type].file)
     const aligned = new bergamot.AlignedMemory(buffer.byteLength, alignment)
     aligned.getByteArrayView().set(new Uint8Array(buffer))
     memory[type] = aligned
@@ -358,8 +379,10 @@ globalThis.addEventListener('message', async ({ data }) => {
             version: model.version,
           })
         } catch (error) {
-          // Incomplete downloads are not listed, so they must not take up space either.
-          await (await getModelsDirectory()).removeEntry(key, { recursive: true }).catch(() => {})
+          // A first download that failed leaves an empty directory, which isn't listed.
+          if (await readStoredVersion(directory) === null) {
+            await (await getModelsDirectory()).removeEntry(key, { recursive: true }).catch(() => {})
+          }
           throw error
         }
       })
