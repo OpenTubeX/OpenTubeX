@@ -3319,9 +3319,18 @@ Channels:
   Last Upload: '最終アップロード: {time}'
   Inactive Channels: 非アクティブなチャンネル
   Inactive Notification: 登録チャンネルのうち {count} チャンネルが {period}間何もアップロードしていません
+  Last Upload Unknown: 最終アップロード不明
+  Refresh Failed: 更新に失敗しました
+  List View: リスト表示
+  Channel Column: チャンネル
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: '{count} チャンネルの登録を解除しますか？'
+  Selected Channels Hidden: そのうち {count} チャンネルは、現在の検索、フィルター、グループでは表示されていません。
+  Unsubscribed From Channels: '{count} チャンネルの登録を解除しました'
   Sort By:
     Last Upload Newest: 最終アップロード (新しい順)
     Last Upload Oldest: 最終アップロード (古い順)
+    Recently Added: 最近追加した順
 Theme Discovery:
   Discover Themes: "テーマを探す"
   Refresh: "再読み込み"
@@ -3520,6 +3529,8 @@ Subscription Groups:
   Show Channels in All: 「すべて」にチャンネルを表示
   Show Channels in All Description: 無効にすると、このグループのみに属するチャンネルは「すべて」の登録チャンネルフィードから非表示になります。
   All Hidden From All: 現在のプロファイルのすべてのチャンネルが「すべて」フィードから非表示になっています。
+  Ungrouped: グループなし
+  No Ungrouped Channels: 現在のプロファイルのすべてのチャンネルがグループに入っています。
 Yattee Server:
   API Error (Click to copy): Yattee Server エラー（クリックしてコピー）
   Unsupported page: このページは Yattee サーバーでは利用できません。内部 API で読み込むには「{fallbackSetting}」をオンにしてください。

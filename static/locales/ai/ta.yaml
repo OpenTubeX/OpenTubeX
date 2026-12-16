@@ -3393,9 +3393,18 @@ Channels:
   Last Upload: கடைசிப் பதிவேற்றம் {time}
   Inactive Channels: செயலற்ற சேனல்கள்
   Inactive Notification: '{period} பதிவேற்றம் இல்லை: சந்தா செலுத்திய 1 சேனல் | {period} பதிவேற்றம் இல்லை: சந்தா செலுத்திய {count} சேனல்கள்'
+  Last Upload Unknown: கடைசிப் பதிவேற்றம் தெரியவில்லை
+  Refresh Failed: புதுப்பிக்க முடியவில்லை
+  List View: பட்டியல் காட்சி
+  Channel Column: சேனல்
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 சேனலிலிருந்து குழுவிலகவா? | {count} சேனல்களிலிருந்து குழுவிலகவா?
+  Selected Channels Hidden: அவற்றில் 1 தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை. | அவற்றில் {count} தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை.
+  Unsubscribed From Channels: 1 சேனலிலிருந்து குழுவிலகப்பட்டது | {count} சேனல்களிலிருந்து குழுவிலகப்பட்டது
   Sort By:
     Last Upload Newest: கடைசிப் பதிவேற்றம் (புதியது)
     Last Upload Oldest: கடைசிப் பதிவேற்றம் (பழையது)
+    Recently Added: சமீபத்தில் சேர்க்கப்பட்டவை
 Search Bar:
   Use Suggestion: பரிந்துரையைப் பயன்படுத்து
   Open Search Container: தேடல் பெட்டியைத் திற
@@ -3585,6 +3594,8 @@ Subscription Groups:
   Show Channels in All: அனைத்தும் பிரிவில் அலைவரிசைகளைக் காட்டு
   Show Channels in All Description: முடக்கப்பட்டால், இந்தக் குழுவில் மட்டும் உள்ள அலைவரிசைகள் அனைத்தும் சந்தா ஊட்டத்திலிருந்து மறைக்கப்படும்.
   All Hidden From All: தற்போதைய சுயவிவரத்தில் உள்ள அனைத்து அலைவரிசைகளும் அனைத்தும் ஊட்டத்திலிருந்து மறைக்கப்பட்டுள்ளன.
+  Ungrouped: குழு இல்லாதவை
+  No Ungrouped Channels: தற்போதைய சுயவிவரத்தில் உள்ள ஒவ்வொரு சேனலும் ஒரு குழுவில் உள்ளது.
 Yattee Server:
   API Error (Click to copy): Yattee சேவையகப் பிழை (நகலெடுக்க சொடுக்கு செய்க)
   Unsupported page: இந்தப் பக்கம் Yattee சேவையகத்துடன் கிடைக்காது. உள்ளக பநிஇ மூலம் இதை ஏற்ற “{fallbackSetting}” என்பதை இயக்கவும்.

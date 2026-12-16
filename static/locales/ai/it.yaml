@@ -3319,9 +3319,18 @@ Channels:
   Last Upload: Ultimo caricamento {time}
   Inactive Channels: Canali inattivi
   Inactive Notification: 1 canale a cui sei iscritto non carica nulla da {period} | {count} di canali a cui sei iscritto non caricano nulla da {period} | {count} canali a cui sei iscritto non caricano nulla da {period}
+  Last Upload Unknown: Ultimo caricamento sconosciuto
+  Refresh Failed: Aggiornamento non riuscito
+  List View: Vista elenco
+  Channel Column: Canale
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Disiscriversi da 1 canale? | Disiscriversi da {count} di canali? | Disiscriversi da {count} canali?
+  Selected Channels Hidden: 1 di questi non è visibile con la ricerca, il filtro o il gruppo attuali. | {count} di questi non sono visibili con la ricerca, il filtro o il gruppo attuali. | {count} di questi non sono visibili con la ricerca, il filtro o il gruppo attuali.
+  Unsubscribed From Channels: Disiscritto da 1 canale | Disiscritto da {count} di canali | Disiscritto da {count} canali
   Sort By:
     Last Upload Newest: Ultimo caricamento (più recente)
     Last Upload Oldest: Ultimo caricamento (meno recente)
+    Recently Added: Aggiunti di recente
 Theme Discovery:
   Discover Themes: "Scopri temi"
   Refresh: "Ricarica"
@@ -3520,6 +3529,8 @@ Subscription Groups:
   Show Channels in All: Mostra i canali in Tutti
   Show Channels in All Description: Se disattivata, i canali presenti solo in questo gruppo vengono nascosti dal feed delle iscrizioni Tutti.
   All Hidden From All: Tutti i canali del profilo attuale sono nascosti dal feed Tutti.
+  Ungrouped: Senza gruppo
+  No Ungrouped Channels: Ogni canale del profilo attuale fa parte di un gruppo.
 Yattee Server:
   API Error (Click to copy): Errore del server Yattee (fai clic per copiare)
   Unsupported page: Questa pagina non è disponibile con il server Yattee. Attiva «{fallbackSetting}» per caricarla con le API locali.

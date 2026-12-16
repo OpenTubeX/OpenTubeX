@@ -3319,9 +3319,18 @@ Channels:
   Last Upload: Naposledy nahráno {time}
   Inactive Channels: Neaktivní kanály
   Inactive Notification: 1 odebíraný kanál už {period} nic nenahrál | {count} odebírané kanály už {period} nic nenahrály | {count} odebíraných kanálů už {period} nic nenahrálo
+  Last Upload Unknown: Poslední nahrání neznámé
+  Refresh Failed: Obnovení se nezdařilo
+  List View: Zobrazení seznamu
+  Channel Column: Kanál
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Zrušit odběr 1 kanálu? | Zrušit odběr {count} kanálů? | Zrušit odběr {count} kanálů?
+  Selected Channels Hidden: 1 z nich se při aktuálním hledání, filtru nebo skupině nezobrazuje. | {count} z nich se při aktuálním hledání, filtru nebo skupině nezobrazují. | {count} z nich se při aktuálním hledání, filtru nebo skupině nezobrazuje.
+  Unsubscribed From Channels: Odběr 1 kanálu byl zrušen | Odběr {count} kanálů byl zrušen | Odběr {count} kanálů byl zrušen
   Sort By:
     Last Upload Newest: Poslední nahrání (nejnovější)
     Last Upload Oldest: Poslední nahrání (nejstarší)
+    Recently Added: Nedávno přidané
 Theme Discovery:
   Discover Themes: "Objevovat motivy"
   Refresh: "Obnovit"
@@ -3520,6 +3529,8 @@ Subscription Groups:
   Show Channels in All: Zobrazovat kanály ve Vše
   Show Channels in All Description: Pokud je vypnuto, kanály zařazené pouze v této skupině se skryjí z kanálu odběrů Vše.
   All Hidden From All: Všechny kanály v aktuálním profilu jsou skryté z kanálu Vše.
+  Ungrouped: Bez skupiny
+  No Ungrouped Channels: Každý kanál v aktuálním profilu je ve skupině.
 Yattee Server:
   API Error (Click to copy): Chyba serveru Yattee (kliknutím zkopírujete)
   Unsupported page: Tato stránka není se serverem Yattee dostupná. Zapněte „{fallbackSetting}“, chcete-li ji načíst pomocí lokálního API.

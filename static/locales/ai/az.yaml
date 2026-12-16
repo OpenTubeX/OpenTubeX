@@ -353,9 +353,18 @@ Channels:
   Last Upload: Son yükləmə {time}
   Inactive Channels: Qeyri-fəal kanallar
   Inactive Notification: Abunə olduğunuz 1 kanal {period} ərzində heç nə yükləməyib | Abunə olduğunuz {count} kanal {period} ərzində heç nə yükləməyib
+  Last Upload Unknown: Son yükləmə naməlum
+  Refresh Failed: Yeniləmə alınmadı
+  List View: Siyahı görünüşü
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 kanaldan abunəlik ləğv edilsin? | {count} kanaldan abunəlik ləğv edilsin?
+  Selected Channels Hidden: Onlardan 1 kanal cari axtarış, filtr və ya qrupla göstərilmir. | Onlardan {count} kanal cari axtarış, filtr və ya qrupla göstərilmir.
+  Unsubscribed From Channels: 1 kanaldan abunəlik ləğv edildi | {count} kanaldan abunəlik ləğv edildi
   Sort By:
     Last Upload Newest: Son yükləmə (Ən yeni)
     Last Upload Oldest: Son yükləmə (Ən köhnə)
+    Recently Added: Son əlavə edilənlər
 Trending:
   Music: Musiqi
   Load Error: Trend məzmununu yükləmək mümkün olmadı.
@@ -3529,6 +3538,8 @@ Subscription Groups:
   Show Channels in All: Kanalları Hamısı bölməsində göstər
   Show Channels in All Description: Deaktiv edildikdə, yalnız bu qrupda olan kanallar Hamısı abunəlik lentindən gizlədilir.
   All Hidden From All: Cari profildəki bütün kanallar Hamısı lentindən gizlədilib.
+  Ungrouped: Qrupsuz
+  No Ungrouped Channels: Cari profildəki hər kanal bir qrupdadır.
 Yattee Server:
   API Error (Click to copy): Yattee Server Xətası (Köçürmək üçün kliklə)
   Unsupported page: Bu səhifə Yattee serveri ilə əlçatan deyil. Onu yerli API ilə yükləmək üçün “{fallbackSetting}” seçimini aktiv edin.

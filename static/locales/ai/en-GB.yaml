@@ -3380,6 +3380,8 @@ Subscription Groups:
   Show Channels in All: Show channels in All
   Show Channels in All Description: When disabled, channels only in this group are hidden from the All subscription feed.
   All Hidden From All: All channels in the current profile are hidden from the All feed.
+  Ungrouped: Ungrouped
+  No Ungrouped Channels: Every channel in the current profile is in a group.
 Yattee Server:
   API Error (Click to copy): Yattee Server Error (Click to copy)
   Unsupported page: This page is not available with the Yattee server. Turn on ‘{fallbackSetting}’ to load it with the local API.
@@ -3729,9 +3731,18 @@ Channels:
   Last Upload: Last upload {time}
   Inactive Channels: Inactive channels
   Inactive Notification: 1 subscribed channel has not uploaded anything for {period} | {count} subscribed channels have not uploaded anything for {period}
+  Last Upload Unknown: Last upload unknown
+  Refresh Failed: Refresh failed
+  List View: List view
+  Channel Column: Channel
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Unsubscribe from 1 channel? | Unsubscribe from {count} channels?
+  Selected Channels Hidden: 1 of them isn't shown with the current search, filter or group. | {count} of them aren't shown with the current search, filter or group.
+  Unsubscribed From Channels: Unsubscribed from 1 channel | Unsubscribed from {count} channels
   Sort By:
     Last Upload Newest: Last Upload (Newest)
     Last Upload Oldest: Last Upload (Oldest)
+    Recently Added: Recently Added
 Date Picker:
   Choose Month: Choose month and year
   Previous Month: Previous month

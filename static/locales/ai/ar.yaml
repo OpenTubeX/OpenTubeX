@@ -3381,9 +3381,18 @@ Channels:
   Last Upload: آخر رفع {time}
   Inactive Channels: القنوات غير النشطة
   Inactive Notification: لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع قناة واحدة مشترك بها أي شيء منذ {period} | لم ترفع قناتان مشترك بهما ({count}) أي شيء منذ {period} | لم ترفع {count} قنوات مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period}
+  Last Upload Unknown: آخر رفع غير معروف
+  Refresh Failed: فشل التحديث
+  List View: عرض القائمة
+  Channel Column: القناة
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في قناة واحدة؟ | إلغاء الاشتراك في قناتين ({count})؟ | إلغاء الاشتراك في {count} قنوات؟ | إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في {count} قناة؟
+  Selected Channels Hidden: لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناة واحدة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناتان ({count}) منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قنوات منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية.
+  Unsubscribed From Channels: تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في قناة واحدة | تم إلغاء الاشتراك في قناتين ({count}) | تم إلغاء الاشتراك في {count} قنوات | تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في {count} قناة
   Sort By:
     Last Upload Newest: آخر رفع (الأحدث)
     Last Upload Oldest: آخر رفع (الأقدم)
+    Recently Added: المضافة حديثًا
 Search Bar:
   Use Suggestion: استخدام الاقتراح
   Open Search Container: فتح مربع البحث
@@ -3583,6 +3592,8 @@ Subscription Groups:
   Show Channels in All: إظهار القنوات في الكل
   Show Channels in All Description: عند تعطيله، تُخفى القنوات الموجودة في هذه المجموعة فقط من خلاصة الاشتراكات «الكل».
   All Hidden From All: جميع القنوات في الملف الشخصي الحالي مخفية من خلاصة «الكل».
+  Ungrouped: بلا مجموعة
+  No Ungrouped Channels: كل قناة في الملف الشخصي الحالي ضمن مجموعة.
 Yattee Server:
   API Error (Click to copy): خطأ خادم Yattee (انقر للنسخ)
   Unsupported page: هذه الصفحة غير متاحة مع خادم Yattee. فعّل «{fallbackSetting}» لتحميلها باستخدام الواجهة البرمجية المحلية.

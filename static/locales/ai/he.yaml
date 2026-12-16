@@ -3382,9 +3382,18 @@ Channels:
   Last Upload: העלאה אחרונה {time}
   Inactive Channels: ערוצים לא פעילים
   Inactive Notification: ערוץ אחד שנרשמת אליו לא העלה דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period}
+  Last Upload Unknown: ההעלאה האחרונה לא ידועה
+  Refresh Failed: הרענון נכשל
+  List View: תצוגת רשימה
+  Channel Column: ערוץ
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: לבטל את המינוי על ערוץ אחד? | לבטל את המינוי על {count} ערוצים? | לבטל את המינוי על {count} ערוצים?
+  Selected Channels Hidden: אחד מהם אינו מוצג עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים.
+  Unsubscribed From Channels: המינוי על ערוץ אחד בוטל | המינויים על {count} ערוצים בוטלו | המינויים על {count} ערוצים בוטלו
   Sort By:
     Last Upload Newest: העלאה אחרונה (החדשה ביותר)
     Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
+    Recently Added: נוספו לאחרונה
 Search Bar:
   Use Suggestion: שימוש בהצעה
   Open Search Container: פתיחת שדה החיפוש
@@ -3584,6 +3593,8 @@ Subscription Groups:
   Show Channels in All: הצגת ערוצים בלשונית הכול
   Show Channels in All Description: כאשר האפשרות מושבתת, ערוצים שנמצאים רק בקבוצה זו מוסתרים מפיד המינויים הכול.
   All Hidden From All: כל הערוצים בפרופיל הנוכחי מוסתרים מפיד הכול.
+  Ungrouped: ללא קבוצה
+  No Ungrouped Channels: כל ערוץ בפרופיל הנוכחי נמצא בקבוצה.
 Yattee Server:
   API Error (Click to copy): בעיה בשרת Yattee (יש ללחוץ להעתקה)
   Unsupported page: עמוד זה אינו זמין עם שרת Yattee. יש להפעיל את „{fallbackSetting}” כדי לטעון אותו באמצעות ה־API המקומי.

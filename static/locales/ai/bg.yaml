@@ -3343,9 +3343,18 @@ Channels:
   Last Upload: Последно качване {time}
   Inactive Channels: Неактивни канали
   Inactive Notification: 1 абониран канал не е качвал нищо от {period} | {count} абонирани канала не са качвали нищо от {period}
+  Last Upload Unknown: Последното качване е неизвестно
+  Refresh Failed: Опресняването не бе успешно
+  List View: Изглед списък
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Отписване от 1 канал? | Отписване от {count} канала?
+  Selected Channels Hidden: 1 от тях не се показва с текущото търсене, филтър или група. | {count} от тях не се показват с текущото търсене, филтър или група.
+  Unsubscribed From Channels: Отписахте се от 1 канал | Отписахте се от {count} канала
   Sort By:
     Last Upload Newest: Последно качване (най-нови)
     Last Upload Oldest: Последно качване (най-стари)
+    Recently Added: Наскоро добавени
 Search Bar:
   Use Suggestion: Използване на предложението
   Open Search Container: Отваряне на полето за търсене
@@ -3545,6 +3554,8 @@ Subscription Groups:
   Show Channels in All: Показване на каналите във „Всички“
   Show Channels in All Description: Когато е изключено, каналите, които са само в тази група, се скриват от емисията с абонаменти „Всички“.
   All Hidden From All: Всички канали от текущия профил са скрити от емисията „Всички“.
+  Ungrouped: Без група
+  No Ungrouped Channels: Всеки канал в текущия профил е в група.
 Yattee Server:
   API Error (Click to copy): Грешка в сървъра Yattee (щракнете за копиране)
   Unsupported page: Тази страница не е достъпна със сървъра Yattee. Включете „{fallbackSetting}“, за да я заредите чрез локалния интерфейс.

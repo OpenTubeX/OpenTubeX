@@ -3329,9 +3329,18 @@ Channels:
   Last Upload: Azken igoera {time}
   Inactive Channels: Kanal inaktiboak
   Inactive Notification: '{period} igoerarik gabe: harpidetutako kanal 1 | {period} igoerarik gabe: harpidetutako {count} kanal'
+  Last Upload Unknown: Azken igoera ezezaguna
+  Refresh Failed: Freskatzeak huts egin du
+  List View: Zerrenda-ikuspegia
+  Channel Column: Kanala
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Kanal baten harpidetza kendu? | {count} kanalen harpidetza kendu?
+  Selected Channels Hidden: Horietako bat ez da ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin. | Horietako {count} ez dira ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin.
+  Unsubscribed From Channels: Kanal baten harpidetza kendu da | {count} kanalen harpidetza kendu da
   Sort By:
     Last Upload Newest: Azken igoera (berriena)
     Last Upload Oldest: Azken igoera (zaharrena)
+    Recently Added: Duela gutxi gehituak
 Theme Discovery:
   Discover Themes: "Aurkitu gaiak"
   Refresh: "Freskatu"
@@ -3530,6 +3539,8 @@ Subscription Groups:
   Show Channels in All: Erakutsi kanalak Guztiak atalean
   Show Channels in All Description: Desgaituta dagoenean, talde honetan soilik dauden kanalak Guztiak harpidetzen jarioko bistatik ezkutatzen dira.
   All Hidden From All: Uneko profileko kanal guztiak Guztiak jarioko bistatik ezkutatuta daude.
+  Ungrouped: Talderik gabe
+  No Ungrouped Channels: Uneko profileko kanal guztiak talde batean daude.
 Yattee Server:
   API Error (Click to copy): Yattee zerbitzariak huts egin du (klikatu kopiatzeko)
   Unsupported page: Orri hau ez dago erabilgarri Yattee zerbitzariarekin. Gaitu «{fallbackSetting}» tokiko APIarekin kargatzeko.

@@ -3322,9 +3322,18 @@ Channels:
   Last Upload: 最後上傳 {time}
   Inactive Channels: 不活躍的頻道
   Inactive Notification: '{count} 個已訂閱的頻道已有 {period}未上傳任何內容'
+  Last Upload Unknown: 最後上傳時間不明
+  Refresh Failed: 重新整理失敗
+  List View: 清單檢視
+  Channel Column: 頻道
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 要取消訂閱 {count} 個頻道嗎？
+  Selected Channels Hidden: 其中 {count} 個在目前的搜尋、篩選條件或群組下不會顯示。
+  Unsubscribed From Channels: 已取消訂閱 {count} 個頻道
   Sort By:
     Last Upload Newest: 最後上傳（最新）
     Last Upload Oldest: 最後上傳（最舊）
+    Recently Added: 最近新增
 Theme Discovery:
   Discover Themes: "探索佈景主題"
   Refresh: "重新整理"
@@ -3523,6 +3532,8 @@ Subscription Groups:
   Show Channels in All: 在「全部」中顯示頻道
   Show Channels in All Description: 停用後，僅屬於此群組的頻道將不會顯示在「全部」訂閱動態中。
   All Hidden From All: 目前設定檔中的所有頻道皆已從「全部」動態中隱藏。
+  Ungrouped: 未分組
+  No Ungrouped Channels: 目前設定檔中的每個頻道都已在群組中。
 Yattee Server:
   API Error (Click to copy): Yattee 伺服器錯誤（點擊複製）
   Unsupported page: 使用 Yattee 伺服器時無法開啟此頁面。請開啟「{fallbackSetting}」以透過本機 API 載入。

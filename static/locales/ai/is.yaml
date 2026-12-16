@@ -3335,9 +3335,18 @@ Channels:
   Last Upload: Síðasta upphleðsla {time}
   Inactive Channels: Óvirkar rásir
   Inactive Notification: '{period} án upphleðslu: {count} rás í áskrift | {period} án upphleðslu: {count} rásir í áskrift'
+  Last Upload Unknown: Síðasta upphleðsla óþekkt
+  Refresh Failed: Uppfærsla mistókst
+  List View: Listasýn
+  Channel Column: Rás
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Hætta áskrift að {count} rás? | Hætta áskrift að {count} rásum?
+  Selected Channels Hidden: '{count} þeirra er ekki sýnd með núverandi leit, síu eða hópi. | {count} þeirra eru ekki sýndar með núverandi leit, síu eða hópi.'
+  Unsubscribed From Channels: Hætt í áskrift að {count} rás | Hætt í áskrift að {count} rásum
   Sort By:
     Last Upload Newest: Síðasta upphleðsla (nýjast)
     Last Upload Oldest: Síðasta upphleðsla (elst)
+    Recently Added: Nýlega bætt við
 Theme Discovery:
   Discover Themes: "Finna þemu"
   Refresh: "Endurhlaða"
@@ -3536,6 +3545,8 @@ Subscription Groups:
   Show Channels in All: Sýna rásir í Allt
   Show Channels in All Description: Þegar slökkt er á þessu eru rásir sem tilheyra aðeins þessum hópi faldar í áskriftarstraumnum Allt.
   All Hidden From All: Allar rásir í núverandi sniði eru faldar í straumnum Allt.
+  Ungrouped: Án hóps
+  No Ungrouped Channels: Allar rásir í núverandi sniði eru í hópi.
 Yattee Server:
   API Error (Click to copy): Villa í Yattee-netþjóni (smella til að afrita)
   Unsupported page: Þessi síða er ekki tiltæk með Yattee-netþjóninum. Kveiktu á „{fallbackSetting}“ til að sækja hana með staðværa API-kerfisviðmótinu.

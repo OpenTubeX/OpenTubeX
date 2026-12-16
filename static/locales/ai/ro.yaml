@@ -3325,9 +3325,18 @@ Channels:
   Last Upload: Ultima încărcare {time}
   Inactive Channels: Canale inactive
   Inactive Notification: 1 canal la care sunteți abonat nu a mai încărcat nimic de {period} | {count} canale la care sunteți abonat nu au mai încărcat nimic de {period} | {count} de canale la care sunteți abonat nu au mai încărcat nimic de {period}
+  Last Upload Unknown: Ultima încărcare necunoscută
+  Refresh Failed: Reîmprospătarea a eșuat
+  List View: Vizualizare listă
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Vă dezabonați de la 1 canal? | Vă dezabonați de la {count} canale? | Vă dezabonați de la {count} de canale?
+  Selected Channels Hidden: 1 dintre ele nu este afișat cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent.
+  Unsubscribed From Channels: V-ați dezabonat de la 1 canal | V-ați dezabonat de la {count} canale | V-ați dezabonat de la {count} de canale
   Sort By:
     Last Upload Newest: Ultima încărcare (cea mai nouă)
     Last Upload Oldest: Ultima încărcare (cea mai veche)
+    Recently Added: Adăugate recent
 Search Bar:
   Use Suggestion: Folosește sugestia
   Video Link: "Videoclip: {title}"
@@ -3525,6 +3534,8 @@ Subscription Groups:
   Show Channels in All: Afișează canalele în Toate
   Show Channels in All Description: Când este dezactivată, canalele care aparțin doar acestui grup sunt ascunse din fluxul de abonamente Toate.
   All Hidden From All: Toate canalele din profilul curent sunt ascunse din fluxul Toate.
+  Ungrouped: Fără grup
+  No Ungrouped Channels: Fiecare canal din profilul curent face parte dintr-un grup.
 Yattee Server:
   API Error (Click to copy): Eroare server Yattee (Faceți clic pentru a copia)
   Unsupported page: Această pagină nu este disponibilă cu serverul Yattee. Activați „{fallbackSetting}” pentru a o încărca prin API-ul local.

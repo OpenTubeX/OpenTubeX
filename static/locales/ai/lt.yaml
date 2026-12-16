@@ -3831,9 +3831,18 @@ Channels:
   Last Upload: Paskutinis įkėlimas {time}
   Inactive Channels: Neaktyvūs kanalai
   Inactive Notification: '{period} be įkėlimų: {count} prenumeruojamas kanalas | {period} be įkėlimų: {count} prenumeruojami kanalai | {period} be įkėlimų: {count} prenumeruojamų kanalų'
+  Last Upload Unknown: Paskutinis įkėlimas nežinomas
+  Refresh Failed: Nepavyko atnaujinti
+  List View: Sąrašo rodinys
+  Channel Column: Kanalas
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Atšaukti {count} kanalo prenumeratą? | Atšaukti {count} kanalų prenumeratą? | Atšaukti {count} kanalų prenumeratą?
+  Selected Channels Hidden: '{count} iš jų nerodomas pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodomi pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodoma pagal dabartinę paiešką, filtrą ar grupę.'
+  Unsubscribed From Channels: Atšaukta {count} kanalo prenumerata | Atšaukta {count} kanalų prenumerata | Atšaukta {count} kanalų prenumerata
   Sort By:
     Last Upload Newest: Paskutinis įkėlimas (naujausi)
     Last Upload Oldest: Paskutinis įkėlimas (seniausi)
+    Recently Added: Neseniai pridėti
 Search Bar:
   Use Suggestion: Naudoti pasiūlymą
   Open Search Container: Atverti paieškos lauką
@@ -4023,6 +4032,8 @@ Subscription Groups:
   Show Channels in All: Rodyti kanalus skiltyje Visi
   Show Channels in All Description: Išjungus, tik šiai grupei priklausantys kanalai paslepiami iš prenumeratų srauto Visi.
   All Hidden From All: Visi dabartinio profilio kanalai yra paslėpti iš srauto Visi.
+  Ungrouped: Be grupės
+  No Ungrouped Channels: Kiekvienas dabartinio profilio kanalas yra grupėje.
 Yattee Server:
   API Error (Click to copy): Yattee serverio klaida (spustelėkite, jei norite kopijuoti)
   Unsupported page: Šis puslapis nepasiekiamas naudojant Yattee serverį. Įjunkite „{fallbackSetting}“, kad jį įkeltumėte naudodami vietinį API.

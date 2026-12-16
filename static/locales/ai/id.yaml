@@ -3335,9 +3335,18 @@ Channels:
   Last Upload: Unggahan terakhir {time}
   Inactive Channels: Kanal tidak aktif
   Inactive Notification: '{count} kanal langganan tidak mengunggah apa pun selama {period}'
+  Last Upload Unknown: Unggahan terakhir tidak diketahui
+  Refresh Failed: Gagal menyegarkan
+  List View: Tampilan daftar
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Berhenti berlangganan {count} kanal?
+  Selected Channels Hidden: '{count} di antaranya tidak ditampilkan dengan pencarian, filter, atau grup saat ini.'
+  Unsubscribed From Channels: Berhenti berlangganan {count} kanal
   Sort By:
     Last Upload Newest: Unggahan Terakhir (Terbaru)
     Last Upload Oldest: Unggahan Terakhir (Terlama)
+    Recently Added: Baru Ditambahkan
 Theme Discovery:
   Discover Themes: "Jelajahi tema"
   Refresh: "Muat ulang"
@@ -3536,6 +3545,8 @@ Subscription Groups:
   Show Channels in All: Tampilkan saluran di Semua
   Show Channels in All Description: Saat dinonaktifkan, saluran yang hanya ada di grup ini disembunyikan dari umpan langganan Semua.
   All Hidden From All: Semua saluran di profil saat ini disembunyikan dari umpan Semua.
+  Ungrouped: Tanpa grup
+  No Ungrouped Channels: Setiap kanal di profil saat ini sudah berada dalam grup.
 Yattee Server:
   API Error (Click to copy): Galat Server Yattee (Klik untuk menyalin)
   Unsupported page: Halaman ini tidak tersedia dengan server Yattee. Aktifkan “{fallbackSetting}” untuk memuatnya dengan API lokal.

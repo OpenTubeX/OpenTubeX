@@ -3330,9 +3330,18 @@ Channels:
   Last Upload: Embannadur diwezhañ {time}
   Inactive Channels: Chadennoù dioberiant
   Inactive Notification: N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period}
+  Last Upload Unknown: Embannadur diwezhañ dianav
+  Refresh Failed: C'hwitet eo ar freskaat
+  List View: Gwel roll
+  Channel Column: Chadenn
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn?
+  Selected Channels Hidden: N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel.
+  Unsubscribed From Channels: Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn
   Sort By:
     Last Upload Newest: Embannadur diwezhañ (Nevesañ)
     Last Upload Oldest: Embannadur diwezhañ (Koshañ)
+    Recently Added: Ouzhpennet nevez zo
 Theme Discovery:
   Discover Themes: "Dizoleiñ neuzioù"
   Refresh: "Freskaat"
@@ -3531,6 +3540,8 @@ Subscription Groups:
   Show Channels in All: Diskouez ar chadennoù e An holl
   Show Channels in All Description: Pa vez diweredekaet, ar chadennoù a zo er strollad-mañ hepken a vez kuzhet diouzh al lanv koumanantoù An holl.
   All Hidden From All: Kuzhet eo holl chadennoù ar profil bremanel diouzh al lanv An holl.
+  Ungrouped: Hep strollad
+  No Ungrouped Channels: Emañ pep chadenn eus ar profil bremanel en ur strollad.
 Yattee Server:
   API Error (Click to copy): Fazi gant ar servijer Yattee (Klikit evit eilañ)
   Unsupported page: "N'eo ket hegerz ar bajenn-mañ gant ar servijer Yattee. Gweredekait « {fallbackSetting} » evit he c'hargañ gant an API lec'hel."

@@ -3415,9 +3415,18 @@ Channels:
   Last Upload: Seneste upload {time}
   Inactive Channels: Inaktive kanaler
   Inactive Notification: 1 abonneret kanal har ikke uploadet noget i {period} | {count} abonnerede kanaler har ikke uploadet noget i {period}
+  Last Upload Unknown: Seneste upload ukendt
+  Refresh Failed: Opdatering mislykkedes
+  List View: Listevisning
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Afmeld 1 kanal? | Afmeld {count} kanaler?
+  Selected Channels Hidden: 1 af dem vises ikke med den aktuelle søgning, filter eller gruppe. | {count} af dem vises ikke med den aktuelle søgning, filter eller gruppe.
+  Unsubscribed From Channels: Afmeldt 1 kanal | Afmeldt {count} kanaler
   Sort By:
     Last Upload Newest: Seneste upload (nyeste)
     Last Upload Oldest: Seneste upload (ældste)
+    Recently Added: Senest tilføjet
 Search Bar:
   Use Suggestion: Brug forslag
   Open Search Container: Åbn søgefelt
@@ -3617,6 +3626,8 @@ Subscription Groups:
   Show Channels in All: Vis kanaler i Alle
   Show Channels in All Description: Når deaktiveret, skjules kanaler, der kun findes i denne gruppe, fra abonnementsfeedet Alle.
   All Hidden From All: Alle kanaler i den aktuelle profil er skjult fra feedet Alle.
+  Ungrouped: Uden gruppe
+  No Ungrouped Channels: Alle kanaler i den aktuelle profil er i en gruppe.
 Yattee Server:
   API Error (Click to copy): Yattee-serverfejl (Klik for at kopiere)
   Unsupported page: Denne side er ikke tilgængelig med Yattee-serveren. Slå »{fallbackSetting}« til for at indlæse den med den lokale API.

@@ -3785,9 +3785,18 @@ Channels:
   Last Upload: 마지막 업로드 {time}
   Inactive Channels: 비활성 채널
   Inactive Notification: 구독한 채널 {count}개가 {period} 동안 아무것도 업로드하지 않았습니다
+  Last Upload Unknown: 마지막 업로드 알 수 없음
+  Refresh Failed: 새로 고침 실패
+  List View: 리스트 보기
+  Channel Column: 채널
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 채널 {count}개의 구독을 취소하시겠습니까?
+  Selected Channels Hidden: 그중 {count}개는 현재 검색, 필터 또는 그룹에서 표시되지 않습니다.
+  Unsubscribed From Channels: 채널 {count}개의 구독을 취소했습니다
   Sort By:
     Last Upload Newest: 마지막 업로드 (최신순)
     Last Upload Oldest: 마지막 업로드 (오래된순)
+    Recently Added: 최근 추가순
 Search Bar:
   Use Suggestion: 추천 검색어 사용
   Open Search Container: 검색창 열기
@@ -3977,6 +3986,8 @@ Subscription Groups:
   Show Channels in All: 전체에 채널 표시
   Show Channels in All Description: 비활성화하면 이 그룹에만 속한 채널은 전체 구독 피드에서 숨겨집니다.
   All Hidden From All: 현재 프로필의 모든 채널이 전체 피드에서 숨겨져 있습니다.
+  Ungrouped: 그룹 없음
+  No Ungrouped Channels: 현재 프로필의 모든 채널이 그룹에 속해 있습니다.
 Yattee Server:
   API Error (Click to copy): Yattee 서버 오류(복사하려면 클릭)
   Unsupported page: 이 페이지는 Yattee 서버에서 사용할 수 없습니다. 로컬 API로 불러오려면 “{fallbackSetting}”을(를) 켜세요.

@@ -3954,6 +3954,15 @@ Channels:
   Sort By:
     Last Upload Newest: Letzter Upload (Neueste)
     Last Upload Oldest: Letzter Upload (Älteste)
+    Recently Added: Zuletzt hinzugefügt
+  Last Upload Unknown: Letzter Upload unbekannt
+  Refresh Failed: Aktualisierung fehlgeschlagen
+  List View: Listenansicht
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: '1 Kanal deabonnieren? | {count} Kanäle deabonnieren?'
+  Selected Channels Hidden: '1 davon wird mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt. | {count} davon werden mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt.'
+  Unsubscribed From Channels: '1 Kanal deabonniert | {count} Kanäle deabonniert'
 Subscription Groups:
   Groups: Gruppen
   All: Alle
@@ -3973,6 +3982,8 @@ Subscription Groups:
   Show Channels in All: Kanäle unter „Alle“ anzeigen
   Show Channels in All Description: Wenn deaktiviert, werden Kanäle, die nur in dieser Gruppe sind, im Abo-Feed „Alle“ ausgeblendet.
   All Hidden From All: Alle Kanäle aus dem aktuellen Profil sind im Feed „Alle“ ausgeblendet.
+  Ungrouped: Ohne Gruppe
+  No Ungrouped Channels: Jeder Kanal im aktuellen Profil ist in einer Gruppe.
 Clipboard:
   Copy failed: Kopieren in die Zwischenablage fehlgeschlagen
   Cannot access clipboard without a secure connection: Zugriff auf die Zwischenablage ist ohne sichere Verbindung nicht möglich

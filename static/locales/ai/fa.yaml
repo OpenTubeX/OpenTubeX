@@ -3426,9 +3426,18 @@ Channels:
   Last Upload: آخرین بارگذاری {time}
   Inactive Channels: کانال‌های غیرفعال
   Inactive Notification: '{count} کانال اشتراک‌شده به مدت {period} چیزی بارگذاری نکرده است | {count} کانال اشتراک‌شده به مدت {period} چیزی بارگذاری نکرده‌اند'
+  Last Upload Unknown: آخرین بارگذاری نامشخص
+  Refresh Failed: تازه‌سازی ناموفق بود
+  List View: نمای فهرست
+  Channel Column: کانال
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: اشتراک {count} کانال لغو شود؟ | اشتراک {count} کانال لغو شود؟
+  Selected Channels Hidden: '{count} مورد از آن‌ها با جست‌وجو، فیلتر یا گروه فعلی نمایش داده نمی‌شود. | {count} مورد از آن‌ها با جست‌وجو، فیلتر یا گروه فعلی نمایش داده نمی‌شوند.'
+  Unsubscribed From Channels: اشتراک {count} کانال لغو شد | اشتراک {count} کانال لغو شد
   Sort By:
     Last Upload Newest: آخرین بارگذاری (جدیدترین)
     Last Upload Oldest: آخرین بارگذاری (قدیمی‌ترین)
+    Recently Added: اخیراً افزوده‌شده
 Search Bar:
   Use Suggestion: استفاده از پیشنهاد
   Open Search Container: باز کردن کادر جستجو
@@ -3618,6 +3627,8 @@ Subscription Groups:
   Show Channels in All: نمایش کانال‌ها در «همه»
   Show Channels in All Description: در صورت غیرفعال بودن، کانال‌هایی که فقط در این گروه هستند از فید اشتراک‌های «همه» پنهان می‌شوند.
   All Hidden From All: همه کانال‌های نمایه فعلی از فید «همه» پنهان شده‌اند.
+  Ungrouped: بدون گروه
+  No Ungrouped Channels: همه کانال‌های نمایه فعلی در یک گروه قرار دارند.
 Yattee Server:
   API Error (Click to copy): خطای سرور Yattee (برای کپی کلیک کنید)
   Unsupported page: این صفحه با سرور Yattee در دسترس نیست. برای بارگذاری آن با API محلی، «{fallbackSetting}» را روشن کنید.

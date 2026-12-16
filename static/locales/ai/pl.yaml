@@ -2481,9 +2481,18 @@ Channels:
   Last Upload: Ostatnio przesłany film {time}
   Inactive Channels: Nieaktywne kanały
   Inactive Notification: 1 subskrybowany kanał nie przesłał niczego przez {period} | {count} subskrybowane kanały nie przesłały niczego przez {period} | {count} subskrybowanych kanałów nie przesłało niczego przez {period}
+  Last Upload Unknown: 'Ostatnio przesłany film: nieznany'
+  Refresh Failed: Nie udało się odświeżyć
+  List View: Widok listy
+  Channel Column: Kanał
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Odsubskrybować 1 kanał? | Odsubskrybować {count} kanały? | Odsubskrybować {count} kanałów?
+  Selected Channels Hidden: 1 z nich nie jest widoczny przy bieżącym wyszukiwaniu, filtrze lub grupie. | {count} z nich nie są widoczne przy bieżącym wyszukiwaniu, filtrze lub grupie. | {count} z nich nie jest widocznych przy bieżącym wyszukiwaniu, filtrze lub grupie.
+  Unsubscribed From Channels: Odsubskrybowano 1 kanał | Odsubskrybowano {count} kanały | Odsubskrybowano {count} kanałów
   Sort By:
     Last Upload Newest: Ostatnio przesłany film (najnowsze)
     Last Upload Oldest: Ostatnio przesłany film (najstarsze)
+    Recently Added: Ostatnio dodane
 
 Share:
   Shared YouTube Link: "Udostępniony link YouTube"
@@ -2769,6 +2778,8 @@ Subscription Groups:
   Show Channels in All: Pokaż kanały we Wszystkie
   Show Channels in All Description: Po wyłączeniu kanały należące wyłącznie do tej grupy są ukrywane na liście subskrypcji Wszystkie.
   All Hidden From All: Wszystkie kanały z bieżącego profilu są ukryte na liście Wszystkie.
+  Ungrouped: Bez grupy
+  No Ungrouped Channels: Każdy kanał w bieżącym profilu należy do grupy.
 Yattee Server:
   API Error (Click to copy): Błąd serwera Yattee (kliknij, by skopiować)
   Unsupported page: Ta strona nie jest dostępna z serwerem Yattee. Włącz opcję „{fallbackSetting}”, aby wczytać ją za pomocą lokalnego API.
