@@ -419,7 +419,7 @@ test.describe('Channels on other platforms', () => {
       expect(loadsOfOther).toHaveLength(1)
     })
 
-    test('keeps the items of a channel followed again during a refresh that loaded it before', async ({ page }) => {
+    test('keeps the items and name of a channel followed again during a refresh that loaded it before', async ({ page }) => {
       const users = { [CHANNEL.id]: twitchUser(CHANNEL) }
       await mockTwitch(page, users)
       await goTo(page, 'subscriptions')
@@ -440,6 +440,7 @@ test.describe('Channels on other platforms', () => {
       await expect.poll(() => refreshRoute).toBeTruthy()
       await page.evaluate(() => window.$store.dispatch('updateFollowedChannels', () => []))
       users[CHANNEL.id].videos.edges.unshift({ node: { id: '10013', title: 'Streamer brand new VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      users[CHANNEL.id].displayName = 'Streamer Renamed'
       await goTo(page, 'subscribedchannels')
       const input = page.getByRole('searchbox', { name: 'Search Channels' })
       await input.fill('https://www.twitch.tv/Streamer')
@@ -451,6 +452,7 @@ test.describe('Channels on other platforms', () => {
       await page.locator('[data-platforms-tab]').click()
       await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
       await expect(titles).toHaveText(['Streamer brand new VOD', 'Streamer newest VOD', 'Streamer older VOD'])
+      expect(await page.evaluate(() => window.$store.getters.getFollowedChannels.map(channel => channel.name))).toEqual(['Streamer Renamed'])
     })
 
     test('takes over the items and history that earlier versions cached', async ({ page }) => {

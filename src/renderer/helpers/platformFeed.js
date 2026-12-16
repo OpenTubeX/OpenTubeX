@@ -537,12 +537,15 @@ export async function refreshPlatformFeedIfNeeded() {
  * Channels can be renamed and change their avatar. The followed channels are
  * identified by their ID, so they keep their place.
  * @param {PlatformChannel[]} channels
+ * @param {Map<string, number | undefined>} forgottenBefore how often the channels were forgotten when the refresh took them
  */
-async function updateChannelDetails(channels) {
+async function updateChannelDetails(channels, forgottenBefore) {
   const current = new Map(channels.map(channel => [getPlatformChannelKey(channel), channel]))
   const update = (/** @type {FollowedChannel} */ channel) => {
-    const next = current.get(getPlatformChannelKey(channel))
-    if (!next) return channel
+    const key = getPlatformChannelKey(channel)
+    const next = current.get(key)
+    // Channels followed again since keep the details of that follow
+    if (!next || timesForgotten.get(key) !== forgottenBefore.get(key)) return channel
     // A response without the avatar keeps the known one
     return toFollowedChannel({ ...next, avatar: next.avatar || channel.avatar })
   }
@@ -679,7 +682,7 @@ export async function refreshPlatformFeed() {
     lastRefresh.set(Date.now())
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
-    await updateChannelDetails(details)
+    await updateChannelDetails(details, forgottenBefore)
     // A hidden Android app keeps running until the items are written
     await saved
   } finally {
