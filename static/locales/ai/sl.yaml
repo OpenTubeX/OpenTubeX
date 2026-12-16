@@ -330,6 +330,7 @@ Subscriptions:
     YouTube Channels Skipped: Kanali YouTube so bili preskočeni. Če se želite nanje naročiti, uvozite datoteko v razdelku Podatki in shramba.
     Feeds Exported: Vaši viri RSS so bili izvoženi.
     Search Feeds: Išči po virih
+    Search Or Paste Feed: Poiščite ali prilepite naslov vira
     No Matching Feeds: Nobeden vir ne ustreza vašemu iskanju.
     Feed Count: '{count} vir | {count} vira | {count} viri | {count} virov'
     Selected Count: '{count} izbran | {count} izbrana | {count} izbrani | {count} izbranih'

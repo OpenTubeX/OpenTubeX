@@ -299,6 +299,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube канали су прескочени. Да бисте се претплатили на њих, увезите датотеку у одељку Подаци и складиште.
     Feeds Exported: Ваши RSS фидови су извезени.
     Search Feeds: Претражи фидове
+    Search Or Paste Feed: Претражите или налепите адресу фида
     No Matching Feeds: Ниједан фид не одговара вашој претрази.
     Feed Count: '{count} фид | {count} фида | {count} фидова'
     Selected Count: '{count} изабран | {count} изабрана | {count} изабраних'

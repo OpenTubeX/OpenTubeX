@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-rásum var sleppt. Til að gerast áskrifandi að þeim skaltu flytja skrána inn undir Gögn og geymsla.
     Feeds Exported: RSS-straumarnir þínir hafa verið fluttir út.
     Search Feeds: Leita í straumum
+    Search Or Paste Feed: Leitaðu eða límdu inn slóð straums
     No Matching Feeds: Engir straumar passa við leitina þína.
     Feed Count: '{count} straumur | {count} straumar'
     Selected Count: '{count} valinn | {count} valdir'

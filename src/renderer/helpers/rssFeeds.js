@@ -478,10 +478,21 @@ export function getCachedRssFeedUrls() {
  * @returns {{ item: RssFeedItem, feed: RssFeed | null } | null}
  */
 export function findRssFeedMediaItem(url) {
+  return findRssFeedItem(url, true)
+}
+
+/**
+ * The cached item at `url`, a media file or a page with the media, and the
+ * followed feed it belongs to.
+ * @param {string} url
+ * @param {boolean} [mediaFile] whether only items whose address is a media file count
+ * @returns {{ item: RssFeedItem, feed: RssFeed | null } | null}
+ */
+export function findRssFeedItem(url, mediaFile = false) {
   // Feeds save their addresses normalized, while shared links keep their spelling.
   const href = normalizeHttpUrl(url)
   if (href === null) return null
-  const item = rssFeedItems.value.find(candidate => candidate.enclosure === true && candidate.url === href)
+  const item = rssFeedItems.value.find(candidate => (!mediaFile || candidate.enclosure === true) && candidate.url === href)
   if (!item) return null
   /** @type {RssFeed[]} */
   const feeds = store.getters.getFollowedRssFeeds

@@ -272,6 +272,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-Kanäle wurden übersprungen. Um sie zu abonnieren, importiere die Datei unter Daten & Speicher.
     Feeds Exported: Deine RSS-Feeds wurden exportiert.
     Search Feeds: Feeds durchsuchen
+    Search Or Paste Feed: Suchen oder Feed-Adresse einfügen
     No Matching Feeds: Keine Feeds entsprechen deiner Suche.
     Feed Count: 1 Feed | {count} Feeds
     Selected Count: '{count} ausgewählt | {count} ausgewählt'

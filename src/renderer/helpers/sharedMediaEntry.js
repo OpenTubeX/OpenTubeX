@@ -22,7 +22,7 @@ function ytDlpDate(value) {
 
 /**
  * The playlist entry of media from another site shared with the app, like the
- * one its page saves: from its podcast feed or an earlier visit, or else what
+ * one its page saves: from its feed or an earlier visit, or else what
  * yt-dlp finds. The app may not be visible, so nothing asks the user.
  * @param {string} url
  * @param {AbortSignal} signal
@@ -34,9 +34,9 @@ export async function loadSharedMediaEntry(url, signal) {
   if (videoId === null) return null
 
   // Loaded only for such media, as the feeds are large
-  const { findRssFeedMediaItem, rssFeedCacheLoaded } = await import('./rssFeeds')
+  const { findRssFeedItem, rssFeedCacheLoaded } = await import('./rssFeeds')
   await Promise.resolve(rssFeedCacheLoaded).catch(error => console.error('Failed to read the cached feeds', error))
-  const feedItem = findRssFeedMediaItem(url)
+  const feedItem = findRssFeedItem(url)
   if (feedItem) {
     const { item, feed } = feedItem
     return externalMediaPlaylistEntry({

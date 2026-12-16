@@ -297,6 +297,7 @@ Subscriptions:
     YouTube Channels Skipped: Omitíronse as canles de YouTube. Para subscribirte a elas, importa o ficheiro en Datos e almacenamento.
     Feeds Exported: Exportáronse as túas fontes RSS.
     Search Feeds: Buscar fontes
+    Search Or Paste Feed: Busca ou pega o enderezo dunha fonte
     No Matching Feeds: Ningunha fonte coincide coa túa busca.
     Feed Count: 1 fonte | {count} fontes
     Selected Count: '{count} seleccionada | {count} seleccionadas'

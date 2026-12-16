@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube kanalak saltatu egin dira. Haietara harpidetzeko, inportatu fitxategia Datuak eta biltegiratzea atalean.
     Feeds Exported: Zure RSS jarioak esportatu dira.
     Search Feeds: Bilatu jarioak
+    Search Or Paste Feed: Bilatu edo itsatsi jario baten helbidea
     No Matching Feeds: Ez dago zure bilaketarekin bat datorren jariorik.
     Feed Count: Jario 1 | {count} jario
     Selected Count: '{count} hautatuta | {count} hautatuta'

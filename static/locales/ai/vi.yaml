@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: Đã bỏ qua các kênh YouTube. Để đăng ký các kênh đó, hãy nhập tệp trong Dữ liệu và bộ nhớ.
     Feeds Exported: Đã xuất nguồn cấp RSS của bạn.
     Search Feeds: Tìm nguồn cấp
+    Search Or Paste Feed: Tìm kiếm hoặc dán địa chỉ nguồn cấp
     No Matching Feeds: Không có nguồn cấp nào khớp với tìm kiếm của bạn.
     Feed Count: '{count} nguồn cấp'
     Selected Count: Đã chọn {count}

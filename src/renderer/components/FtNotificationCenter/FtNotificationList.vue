@@ -52,6 +52,16 @@
               :icon="NOTIFICATION_KIND_ICONS[entry.kind]"
               aria-hidden="true"
             />
+            <!-- Like on video cards, the thumbnail shows how far its video or episode was watched -->
+            <FtEmbeddedProgress
+              v-if="getProgress(entry) > 0"
+              class="thumbnailProgress"
+              :progress="getProgress(entry) * 100"
+              :corner-radius="8 * store.getters.getUiRoundness / 100"
+              :end-arc-fraction="0.5"
+              :line-width="3"
+              :start-arc-fraction="0.5"
+            />
           </span>
           <FtIcon
             v-else
@@ -115,10 +125,11 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
+import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
@@ -127,10 +138,12 @@ import store from '../../store/index'
 import { finishTransition } from '../../helpers/animationSpeed'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import { getRelativeTimeFromDate, openInternalPath } from '../../helpers/utils'
+import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { getHistoryEntryProgress } from '../../helpers/history'
 import { getNotificationTabTitle, NOTIFICATION_KIND_ICONS } from '../../helpers/notificationHistory'
 import { VIEW_NOTIFICATION_PATHS } from '../../../notificationHistory'
 
-defineProps({
+const props = defineProps({
   /** @type {import('vue').PropType<import('../../../notificationHistory').NotificationHistoryEntry[]>} */
   entries: { type: Array, required: true },
   now: { type: Number, required: true }
@@ -146,9 +159,38 @@ const dateTimeFormat = computed(() => new Intl.DateTimeFormat(locale.value, {
 const showThumbnails = computed(() => store.getters.getThumbnailPreference !== 'hidden')
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 
+/**
+ * The history record of the video or feed item that a notification opens.
+ * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
+ */
+function getHistoryId(entry) {
+  if (entry.kind === 'feed-item') return getExternalMediaHistoryId(entry.query?.url)
+  return entry.kind === 'video' || entry.kind === 'short' ? getWatchedVideoId(entry) : null
+}
+
+/**
+ * How far the video or feed item that a notification opens was watched, from 0 to 1.
+ * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
+ */
+function getProgress(entry) {
+  const id = getHistoryId(entry)
+  return id ? getHistoryEntryProgress(store.getters.getHistoryCacheById[id]) : 0
+}
+
+// Pages can show before the whole history is read, see `grabHistoryForVideoIds`.
+watch(() => props.entries.map(getHistoryId).filter(id => id !== null).join('\n'), (ids) => {
+  if (ids === '') return
+  store.dispatch('grabHistoryForVideoIds', ids.split('\n')).catch(error => console.error(error))
+}, { immediate: true })
+
+/** @param {import('../../../notificationHistory').NotificationHistoryEntry} entry */
+function getWatchedVideoId(entry) {
+  return entry.path.match(/^\/watch\/([\w-]{11})$/)?.[1] ?? null
+}
+
 function previewUpload(event, entry) {
   if (entry.kind !== 'video' && entry.kind !== 'short') return
-  const videoId = entry.path.match(/^\/watch\/([\w-]{11})$/)?.[1]
+  const videoId = getWatchedVideoId(entry)
   if (videoId) hoverPlayback.start(event, { videoId, isShort: entry.kind === 'short' })
 }
 

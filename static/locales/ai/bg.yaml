@@ -285,6 +285,7 @@ Subscriptions:
     YouTube Channels Skipped: Каналите в YouTube бяха пропуснати. За да се абонирате за тях, импортирайте файла в „Данни и хранилище“.
     Feeds Exported: Вашите RSS емисии бяха експортирани.
     Search Feeds: Търсене на емисии
+    Search Or Paste Feed: Търсете или поставете адрес на емисия
     No Matching Feeds: Няма емисии, които съвпадат с търсенето ви.
     Feed Count: 1 емисия | {count} емисии
     Selected Count: '{count} избрана | {count} избрани'

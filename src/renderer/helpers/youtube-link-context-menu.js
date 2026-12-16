@@ -1,5 +1,6 @@
 import store from '../store/index'
 import { videoLinkDownloadPrompt } from './contextMenuPrompts'
+import { getExternalMediaLinkDetails, getExternalMediaLinkMenuItems } from './external-media-link-context-menu'
 import { usesInvidiousInstance } from '../../apiBackends'
 import { getPlatformChannelRoute } from '../../platforms/routes'
 import { findEnabledPlatformChannel } from './enabledPlatforms'
@@ -101,9 +102,11 @@ function getAppLinkRoute(href) {
 
 /**
  * The video that a link opens: a YouTube video address, as descriptions and
- * comments link them, or a Watch page of the app outside a video card.
+ * comments link them, or a Watch page of the app outside a video card. Links
+ * to the media page, such as notifications of feed items, open media from
+ * other sites, which has commands of its own.
  * @param {HTMLAnchorElement} link
- * @returns {VideoLink | null}
+ * @returns {VideoLink | import('./external-media-link-context-menu').ExternalMediaLink | null}
  */
 export function getVideoLinkDetails(link) {
   // Timestamps seek in the current video, and cards have menus of their own
@@ -111,6 +114,10 @@ export function getVideoLinkDetails(link) {
 
   const appUrl = window.location.href.split('#')[0]
   const [linkBase, linkRoute = ''] = link.href.split('#')
+  if (linkBase === appUrl) {
+    const media = getExternalMediaLinkDetails(link, linkRoute)
+    if (media) return media
+  }
   let videoId = null
   const query = {}
   if (linkBase === appUrl && linkRoute.startsWith('/watch/')) {
@@ -194,12 +201,23 @@ async function withVideo(videoId, t, action, refreshLive = false, forHistory = f
 
 /**
  * Commands for a linked video, like those of video cards.
- * @param {VideoLink} video
+ * @param {VideoLink | import('./external-media-link-context-menu').ExternalMediaLink} video
  * @param {{ t: (key: string, parameters?: object) => string, locale: import('vue').Ref<string> }} i18n
  * @param {{ morphFrom?: Element | null }} [options] the link, which morphs into new tabs
  * @returns {object[]}
  */
-export function getVideoLinkMenuItems({ videoId, title, query, avatar = null }, { t, locale }, { morphFrom = null } = {}) {
+export function getVideoLinkMenuItems(video, i18n, options = {}) {
+  if ('externalUrl' in video) return getExternalMediaLinkMenuItems(video, i18n, options)
+  return getYouTubeVideoLinkMenuItems(video, i18n, options)
+}
+
+/**
+ * @param {VideoLink} video
+ * @param {{ t: (key: string, parameters?: object) => string, locale: import('vue').Ref<string> }} i18n
+ * @param {{ morphFrom?: Element | null }} [options]
+ * @returns {object[]}
+ */
+function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, { t, locale }, { morphFrom = null } = {}) {
   const path = `/watch/${videoId}`
   const playlistId = query.playlistId ?? ''
   const invidiousUrl = store.getters.getCurrentInvidiousInstanceUrl

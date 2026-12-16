@@ -267,6 +267,7 @@
     <WatchVideoDownloadPrompt
       v-if="videoLinkDownloadPrompt && supportsYtDlp && store.getters.getEnableDownloads"
       :video-id="videoLinkDownloadPrompt.videoId"
+      :external-url="videoLinkDownloadPrompt.externalUrl"
       :title="videoLinkDownloadPrompt.title"
       :thumbnail="videoLinkDownloadPrompt.thumbnail"
       @close="closeVideoLinkDownloadPrompt"

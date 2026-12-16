@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanavat ohitettiin. Tilaa ne tuomalla tiedosto kohdassa Tiedot ja tallennustila.
     Feeds Exported: RSS-syötteesi on viety.
     Search Feeds: Hae syötteitä
+    Search Or Paste Feed: Hae tai liitä syötteen osoite
     No Matching Feeds: Mikään syöte ei vastaa hakuasi.
     Feed Count: 1 syöte | {count} syötettä
     Selected Count: '{count} valittu | {count} valittua'

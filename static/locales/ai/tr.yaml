@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube kanalları atlandı. Onlara abone olmak için dosyayı Veri ve Depolama bölümünde içe aktarın.
     Feeds Exported: RSS akışlarınız dışa aktarıldı.
     Search Feeds: Akışlarda ara
+    Search Or Paste Feed: Arayın veya bir akış adresi yapıştırın
     No Matching Feeds: Aramanızla eşleşen akış yok.
     Feed Count: 1 akış | {count} akış
     Selected Count: '{count} seçildi | {count} seçildi'

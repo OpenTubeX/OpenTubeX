@@ -297,6 +297,7 @@ Subscriptions:
     YouTube Channels Skipped: تم تخطي قنوات YouTube. للاشتراك فيها، استورد الملف من البيانات والتخزين.
     Feeds Exported: تم تصدير خلاصات RSS.
     Search Feeds: البحث في الخلاصات
+    Search Or Paste Feed: ابحث أو الصق عنوان موجز
     No Matching Feeds: لا توجد خلاصات تطابق بحثك.
     Feed Count: لا توجد خلاصات ({count}) | خلاصة واحدة | خلاصتان ({count}) | {count} خلاصات | {count} خلاصةً | {count} خلاصة
     Selected Count: لم تُحدَّد أي خلاصة ({count}) | تم تحديد خلاصة واحدة ({count}) | تم تحديد خلاصتين ({count}) | تم تحديد {count} خلاصات | تم تحديد {count} خلاصةً | تم تحديد {count} خلاصة

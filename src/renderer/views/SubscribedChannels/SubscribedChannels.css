@@ -219,12 +219,25 @@
   block-size: 120px;
   border-radius: 50%;
   font-size: 120px;
+
+  /* Feed images and the avatars of other platforms aren't always square */
+  object-fit: cover;
 }
 
 .channelThumbnail :deep(.ft-icon__glyph) {
   block-size: 100%;
   inline-size: 100%;
   scale: 1;
+}
+
+/* Like a channel avatar, a feed without an image shows its icon in a circle */
+.feedThumbnail {
+  background-color: var(--side-nav-color);
+  color: var(--secondary-text-color);
+}
+
+.feedThumbnail :deep(.ft-icon__glyph) {
+  scale: 0.5;
 }
 
 .channelText {

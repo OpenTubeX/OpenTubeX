@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: Τα κανάλια YouTube παραλείφθηκαν. Για να εγγραφείτε σε αυτά, εισαγάγετε το αρχείο στην ενότητα «Δεδομένα και αποθηκευτικός χώρος».
     Feeds Exported: Οι ροές RSS σας εξήχθησαν.
     Search Feeds: Αναζήτηση ροών
+    Search Or Paste Feed: Αναζητήστε ή επικολλήστε τη διεύθυνση μιας ροής
     No Matching Feeds: Καμία ροή δεν ταιριάζει με την αναζήτησή σας.
     Feed Count: 1 ροή | {count} ροές
     Selected Count: '{count} επιλεγμένη | {count} επιλεγμένες'

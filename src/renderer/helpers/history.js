@@ -30,3 +30,19 @@ export function withoutWatchedDiscoveryVideos(items, getters) {
   const historyById = toRaw(getters.getHistoryCacheById)
   return items.filter(item => item.videoId == null || !isHistoryEntryWatched(historyById[item.videoId]))
 }
+
+/**
+ * How far the progress line of a thumbnail reaches, from 0 to 1, like on the
+ * cards of media from other sites: all the way for watched entries, and not at
+ * all for live streams, which have no position.
+ * @param {{ watchProgress?: number, lengthSeconds?: number, isLive?: boolean } | null | undefined} entry
+ * @param {unknown} [fallbackLength] the length the list knows, for entries saved without one
+ * @returns {number}
+ */
+export function getHistoryEntryProgress(entry, fallbackLength) {
+  if (!entry || entry.isLive) return 0
+  if (isHistoryEntryWatched(entry)) return 1
+  const seconds = Number(entry.watchProgress)
+  const length = entry.lengthSeconds > 0 ? entry.lengthSeconds : Number(fallbackLength)
+  return length > 0 && seconds > 0 ? Math.min(seconds / length, 1) : 0
+}

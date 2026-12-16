@@ -1124,6 +1124,11 @@ watch(() => route.query.tab, value => {
   }
 })
 
+// The feeds of the channel list open the RSS tab with only their items
+watch(() => route.query.rssFeed, (url) => {
+  if (typeof url === 'string' && followedRssFeeds.value.some(feed => feed.url === url)) setRssFeedFilter(url)
+}, { immediate: true })
+
 /**
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
  */

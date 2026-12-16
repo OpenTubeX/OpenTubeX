@@ -348,6 +348,7 @@ Subscriptions:
     YouTube Channels Skipped: S'han omès els canals de YouTube. Per subscriure-t'hi, importa el fitxer a Dades i emmagatzematge.
     Feeds Exported: S'han exportat els teus canals RSS.
     Search Feeds: Cerca canals
+    Search Or Paste Feed: 'Cerqueu o enganxeu l''adreça d''un canal de notícies'
     No Matching Feeds: Cap canal coincideix amb la teva cerca.
     Feed Count: 1 canal | {count} de canals | {count} canals
     Selected Count: '{count} seleccionat | {count} de seleccionats | {count} seleccionats'

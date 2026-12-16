@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: 已略過 YouTube 頻道。如要訂閱這些頻道，請在「資料與儲存空間」中匯入此檔案。
     Feeds Exported: 你的 RSS 訂閱源已匯出。
     Search Feeds: 搜尋訂閱源
+    Search Or Paste Feed: 搜尋或貼上訂閱來源網址
     No Matching Feeds: 沒有符合搜尋的訂閱源。
     Feed Count: '{count} 個訂閱源'
     Selected Count: 已選取 {count} 個

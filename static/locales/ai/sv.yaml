@@ -295,6 +295,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanaler hoppades över. Importera filen under Data och lagring för att prenumerera på dem.
     Feeds Exported: Dina RSS-flöden har exporterats.
     Search Feeds: Sök bland flöden
+    Search Or Paste Feed: Sök eller klistra in en flödesadress
     No Matching Feeds: Inga flöden matchar din sökning.
     Feed Count: 1 flöde | {count} flöden
     Selected Count: '{count} vald | {count} valda'
