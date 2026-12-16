@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Lapok kiürítése ({count})
 Tabs Unloaded To Free Memory: '{count} nemrég nem használt lap kiürítve a memória felszabadításához | {count} nemrég nem használt lap kiürítve a memória felszabadításához'
 Resize Tab Bar: Lapsáv átméretezése
+Resize Panel: Panel átméretezése
 Find in page: Keresés az oldalon
 Previous match: Előző találat
 Next match: Következő találat

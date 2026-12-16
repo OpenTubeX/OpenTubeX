@@ -35,6 +35,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Выгрузить {count} вкладку | Выгрузить {count} вкладки | Выгрузить {count} вкладок
 Tabs Unloaded To Free Memory: Чтобы освободить память, выгружена {count} вкладка, которой вы давно не пользовались | Чтобы освободить память, выгружены {count} вкладки, которыми вы давно не пользовались | Чтобы освободить память, выгружено {count} вкладок, которыми вы давно не пользовались
 Resize Tab Bar: Изменить размер панели вкладок
+Resize Panel: Изменить размер панели
 Version {versionNumber} is now available.: Доступна новая версия {versionNumber}.
 See changes and update: Посмотреть изменения и обновить
 Dismiss: Отклонить

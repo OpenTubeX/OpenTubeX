@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Last ut {count} faner
 Tabs Unloaded To Free Memory: '{count} fane du ikkje har brukt nyleg, vart lasta ut for å frigjere minne | {count} faner du ikkje har brukt nyleg, vart lasta ut for å frigjere minne'
 Resize Tab Bar: Endre storleik på fanelinja
+Resize Panel: Endre storleik på panelet
 Find in page: Finn på sida
 Previous match: Førre treff
 Next match: Neste treff

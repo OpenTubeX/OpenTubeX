@@ -1,5 +1,12 @@
 <template>
-  <section class="sponsorBlockPanel">
+  <section
+    ref="panel"
+    class="sponsorBlockPanel"
+    :style="{
+      '--panel-resize-size': resizable && panelSize ? `${panelSize}px` : null,
+      '--sidebar-panel-max-block-size': resizable && panelSize ? `${panelSize}px` : null
+    }"
+  >
     <Teleport
       :to="phonePanelHeader || 'body'"
       :disabled="!phonePanelHeader"
@@ -294,6 +301,12 @@
         </div>
       </footer>
     </div>
+    <FtPanelResizeHandle
+      v-model="panelSize"
+      :target="panel"
+      :scroller="contentScroller"
+      :disabled="!resizable"
+    />
   </section>
 </template>
 
@@ -301,11 +314,13 @@
 import { computed, inject, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SponsorBlockSegmentEditor from './SponsorBlockSegmentEditor.vue'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import { isSponsorBlockFullVideoSegment } from '../../helpers/player/sponsorBlockFullVideo'
 import { SPONSORBLOCK_SUBMISSION_CATEGORIES } from '../../helpers/player/sponsorBlockCategories'
 import { formatNumber } from '../../helpers/utils'
 import { formatWholeMinutes } from '../../helpers/digitalWellbeing'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { usePanelSize } from '../../composables/usePanelSize'
 
 const props = defineProps({
   autoSkipDisabled: Boolean,
@@ -332,7 +347,9 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
-  submissionEnabled: Boolean
+  submissionEnabled: Boolean,
+  /** Shows a resize handle, for the panel in the watch page's sidebar. */
+  resizable: Boolean
 })
 
 defineEmits(['auto-skip-change', 'category-vote', 'channel-whitelist-change', 'close', 'copy-and-downvote', 'refresh', 'skip', 'vote'])
@@ -341,9 +358,13 @@ const selectedUuid = ref(null)
 const editingUuid = ref(null)
 const { t } = useI18n()
 const phonePanelHeader = inject('phonePanelHeader', null)
+const panel = useTemplateRef('panel')
+/** The panel's height from its resize handle */
+const panelSize = usePanelSize('opentubex-sponsorblock-panel-height')
 // The sections above the footer have no shared wrapper, so their changes
 // schedule a clamp themselves.
-const scheduleScrollClamp = useScrollClamp(useTemplateRef('contentScroller'), useTemplateRef('contentEnd'))
+const contentScroller = useTemplateRef('contentScroller')
+const scheduleScrollClamp = useScrollClamp(contentScroller, useTemplateRef('contentEnd'))
 
 watch(
   () => [
@@ -396,12 +417,13 @@ const passedUuids = computed((previous) => {
   /* The sidebar opening transition grows to this height before handing over. */
   --sidebar-panel-max-block-size: 500px;
 
+  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-inline-size: 0;
   max-inline-size: 100%;
-  max-block-size: var(--sidebar-panel-max-block-size);
+  max-block-size: var(--panel-resize-size, 500px);
   overflow: hidden;
   color: var(--primary-text-color);
   background-color: var(--card-bg-color);

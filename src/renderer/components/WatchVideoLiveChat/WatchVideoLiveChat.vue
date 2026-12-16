@@ -1,7 +1,12 @@
 <template>
   <FtCard
+    ref="chatCard"
     class="card relative"
-    :class="{ hasError, fullscreenChat: fullscreenOverlay }"
+    :class="{ hasError, fullscreenChat: fullscreenOverlay, sidebarLiveChat: !fullscreenOverlay }"
+    :style="{
+      '--panel-resize-size': chatSize ? `${chatSize}px` : null,
+      '--sidebar-panel-max-block-size': chatSize ? `${chatSize}px` : null
+    }"
   >
     <header
       v-if="fullscreenOverlay"
@@ -156,7 +161,6 @@
     </Teleport>
     <LiveChatSkeleton
       v-if="isLoading"
-      :style="{ blockSize: chatHeight }"
       data-tab-loading-indicator
     />
     <FtStatusMessage
@@ -285,7 +289,6 @@
           v-overlay-scrollbars
           class="liveChatComments"
           :class="{ atLiveEdge: !showScrollToBottom, liveChatFadeTop }"
-          :style="{ blockSize: chatHeight }"
           tabindex="0"
           @pointerdown="handleLiveChatPointerDown"
           @scroll.passive="onScroll"
@@ -446,6 +449,13 @@
         />
       </div>
     </div>
+    <FtPanelResizeHandle
+      v-model="chatSize"
+      :target="chatCard?.$el"
+      :scroller="commentsRef"
+      :min="240"
+      :disabled="fullscreenOverlay || hasError"
+    />
   </FtCard>
 </template>
 
@@ -465,6 +475,7 @@ import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
 import LiveChatSkeleton from '../LiveChatSkeleton/LiveChatSkeleton.vue'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 
 import store from '../../store/index'
@@ -477,6 +488,7 @@ import { getLocalVideoInfo, parseLocalTextRuns } from '../../helpers/api/local'
 import { isRecoverableNetworkError } from '../../helpers/networkRecovery'
 import { scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { MAX_LIVE_CHAT_ROWS, useLiveChatList } from '../../composables/useLiveChatList'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import {
@@ -627,7 +639,9 @@ const backendPreference = computed(() => store.getters.getBackendPreference)
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
 
-const chatHeight = computed(() => superChatComments.length > 0 ? '390px' : '445px')
+const chatCard = useTemplateRef('chatCard')
+/** The chat's height from its resize handle */
+const chatSize = usePanelSize('opentubex-live-chat-panel-height')
 
 const scrollingBehaviour = computed(() => {
   return store.getters.getDisableSmoothScrolling ? 'auto' : 'smooth'

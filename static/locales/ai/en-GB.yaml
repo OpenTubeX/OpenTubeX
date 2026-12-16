@@ -61,6 +61,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Unload {count} Tabs
 Tabs Unloaded To Free Memory: 'Unloaded {count} tab you haven''t used recently to free memory | Unloaded {count} tabs you haven''t used recently to free memory'
 Resize Tab Bar: Resize Tab Bar
+Resize Panel: Resize Panel
 Find in page: Find in page
 Previous match: Previous match
 Next match: Next match

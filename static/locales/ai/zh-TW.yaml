@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: 卸載 {count} 個分頁
 Tabs Unloaded To Free Memory: 為釋放記憶體，已卸載 {count} 個最近未使用的分頁
 Resize Tab Bar: 調整分頁列大小
+Resize Panel: 調整面板大小
 Find in page: 在頁面中尋找
 Previous match: 上一個相符項目
 Next match: 下一個相符項目

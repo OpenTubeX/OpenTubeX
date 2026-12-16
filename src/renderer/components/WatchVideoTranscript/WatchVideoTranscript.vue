@@ -2,6 +2,7 @@
   <FtCard
     class="transcriptCard"
     :class="{ transcriptCardFullscreen: fullscreenOverlay }"
+    :style="{ '--sidebar-panel-max-block-size': listSize ? `${listSize + 280}px` : null }"
   >
     <Teleport
       :to="phonePanelHeader || 'body'"
@@ -171,6 +172,7 @@
         v-overlay-scrollbars
         class="transcriptSegments"
         :class="{ transcriptFadeTop, transcriptFadeBottom }"
+        :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
         role="list"
         :aria-label="t('Video.Transcript.Title')"
         @scroll="updateTranscriptFadeState"
@@ -222,6 +224,11 @@
         @sync="syncToActiveSegment"
       />
     </div>
+    <FtPanelResizeHandle
+      v-model="listSize"
+      :target="segmentList"
+      :disabled="fullscreenOverlay"
+    />
   </FtCard>
 </template>
 
@@ -239,8 +246,10 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 import { filterTranscriptSegments } from './transcriptSearch.js'
 import { findActiveTranscriptSegmentIndex } from './activeTranscriptSegment.js'
@@ -309,6 +318,8 @@ const segments = shallowRef([])
 const isLoading = ref(false)
 const loadFailed = ref(false)
 const segmentList = useTemplateRef('segmentList')
+/** The list's height from the sidebar panel's resize handle */
+const listSize = usePanelSize('opentubex-transcript-panel-height')
 const segmentContent = useTemplateRef('segmentContent')
 // Mounting chunks changes the content height without resizing the list.
 useScrollClamp(segmentList, segmentContent)

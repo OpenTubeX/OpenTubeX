@@ -755,7 +755,6 @@
 .fullscreenPlaylistTarget :deep(.playlistItemsWrapper) {
   block-size: auto;
   min-block-size: 0;
-  resize: none;
 }
 
 /* Like metadata, a stacked playlist needs a whole-panel scroller when its

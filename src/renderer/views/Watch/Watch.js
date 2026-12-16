@@ -6,6 +6,7 @@ import PhoneCommentsButton from '../../components/PhoneCommentsButton/PhoneComme
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { isVerticalTabBarPosition } from '../../constants/tabBarPosition'
 import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar'
 import { holdRootClass } from '../../helpers/rootClasses'
@@ -369,6 +370,8 @@ export default defineComponent({
     const showTabToast = useTabToast()
     const relativeTimeNow = useRelativeTimeClock()
     const liveChat = shallowRef(null)
+    // The playlist skeleton takes the height the playlist was resized to.
+    const playlistPanelSize = usePanelSize('opentubex-playlist-panel-height')
     // Opening a video marks it as seen in the New feed however it was opened
     watch([() => tabRoute.params.id, () => store.getters.getSubscriptionCacheReady], ([videoId, cacheReady]) => {
       if (cacheReady && !isIncognitoTab.value && isOwnRoute()) {
@@ -378,6 +381,7 @@ export default defineComponent({
 
     return {
       t,
+      playlistPanelSize,
       isElectron: process.env.IS_ELECTRON,
       isCapacitor: process.env.IS_CAPACITOR,
       supportsChromecast: supportsCasting,

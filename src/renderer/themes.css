@@ -35,6 +35,14 @@
   inherits: false;
 }
 
+/* FtPanelResizeHandle writes this to a sidebar panel's list on every frame of
+   a resize. Only the list reads it; inherited, each write would restyle every
+   row in it. */
+@property --panel-resize-size {
+  syntax: '*';
+  inherits: false;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */

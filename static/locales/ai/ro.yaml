@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descarcă {count} filă din memorie | Descarcă {count} file din memorie
 Tabs Unloaded To Free Memory: Pentru a elibera memorie, s-a descărcat {count} filă pe care nu ați mai folosit-o recent | Pentru a elibera memorie, s-au descărcat {count} file pe care nu le-ați mai folosit recent | Pentru a elibera memorie, s-au descărcat {count} de file pe care nu le-ați mai folosit recent
 Resize Tab Bar: Redimensionează bara de file
+Resize Panel: Redimensionează panoul
 Find in page: Caută în pagină
 Previous match: Potrivirea anterioară
 Next match: Potrivirea următoare

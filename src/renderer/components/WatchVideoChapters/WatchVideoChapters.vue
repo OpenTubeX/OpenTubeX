@@ -6,6 +6,7 @@
       v-overlay-scrollbars
       class="chaptersWrapper"
       :class="{ compact }"
+      :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
       role="list"
       @wheel.passive="handleWheel"
       @scrollend="continueToEnd"
@@ -125,6 +126,11 @@ const props = defineProps({
   themedSyncButton: {
     type: Boolean,
     default: false
+  },
+  /** The height the sidebar panel's resize handle gave the list, if any. */
+  listSize: {
+    type: Number,
+    default: null
   }
 })
 

@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Kendu {count} fitxa memoriatik
 Tabs Unloaded To Free Memory: Memoria askatzeko, azkenaldian erabili ez duzun fitxa {count} memoriatik kendu da | Memoria askatzeko, azkenaldian erabili ez dituzun {count} fitxa memoriatik kendu dira
 Resize Tab Bar: Aldatu fitxa-barraren tamaina
+Resize Panel: Aldatu panelaren tamaina
 Find in page: Bilatu orrian
 Previous match: Aurreko bat-etortzea
 Next match: Hurrengo bat-etortzea

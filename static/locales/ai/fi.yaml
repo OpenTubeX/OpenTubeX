@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Poista {count} välilehteä muistista
 Tabs Unloaded To Free Memory: Muistin vapauttamiseksi poistettiin {count} välilehti, jota et ole käyttänyt äskettäin | Muistin vapauttamiseksi poistettiin {count} välilehteä, joita et ole käyttänyt äskettäin
 Resize Tab Bar: Muuta välilehtipalkin kokoa
+Resize Panel: Muuta paneelin kokoa
 Find in page: Hae sivulta
 Previous match: Edellinen osuma
 Next match: Seuraava osuma

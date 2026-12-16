@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count}個のタブを解放する'
 Tabs Unloaded To Free Memory: メモリを確保するため、最近使っていない{count}個のタブを解放しました
 Resize Tab Bar: タブバーのサイズを変更
+Resize Panel: パネルのサイズを変更
 Find in page: ページ内検索
 Previous match: 前の一致
 Next match: 次の一致

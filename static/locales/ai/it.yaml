@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Scarica {count} scheda dalla memoria | Scarica {count} schede dalla memoria
 Tabs Unloaded To Free Memory: Per liberare memoria è stata scaricata {count} scheda che non usavi da tempo | Per liberare memoria sono state scaricate {count} di schede che non usavi da tempo | Per liberare memoria sono state scaricate {count} schede che non usavi da tempo
 Resize Tab Bar: Ridimensiona barra delle schede
+Resize Panel: Ridimensiona il pannello
 Find in page: Trova nella pagina
 Previous match: Corrispondenza precedente
 Next match: Corrispondenza successiva

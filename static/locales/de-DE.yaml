@@ -40,6 +40,7 @@ App Menu:
 Back: Zurück
 Forward: Vorwärts
 Resize Tab Bar: Größe der Tableiste ändern
+Resize Panel: Größe des Bereichs ändern
 
 # Global
 # Anything shared among components / views should be put here

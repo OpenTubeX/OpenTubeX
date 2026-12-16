@@ -58,6 +58,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Освободи {count} раздела
 Tabs Unloaded To Free Memory: '{count} раздел, който не сте използвали скоро, беше освободен от паметта | {count} раздела, които не сте използвали скоро, бяха освободени от паметта'
 Resize Tab Bar: Преоразмеряване на лентата с раздели
+Resize Panel: Преоразмеряване на панела
 Find in page: Търсене в страницата
 Previous match: Предишно съвпадение
 Next match: Следващо съвпадение

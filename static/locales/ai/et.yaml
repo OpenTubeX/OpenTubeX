@@ -10,6 +10,7 @@ Confirmations:
   Settings Hint: Selle kinnituse saab uuesti sisse lülitada jaotises Seaded → Üldine → Küsi kinnitust enne…
 Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaart, mida te pole hiljuti kasutanud | Mälu vabastamiseks laaditi välja {count} vahekaarti, mida te pole hiljuti kasutanud
 Resize Tab Bar: Muuda vahekaardiriba suurust
+Resize Panel: Muuda paneeli suurust
 Global:
   Ambient Mode: Ümbrusrežiim
   Loading More: Laaditakse juurde

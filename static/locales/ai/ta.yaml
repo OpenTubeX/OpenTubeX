@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count} தாவல்களை இறக்கு'
 Tabs Unloaded To Free Memory: நினைவகத்தை விடுவிக்க, சமீபத்தில் நீங்கள் பயன்படுத்தாத {count} தாவல் இறக்கப்பட்டது | நினைவகத்தை விடுவிக்க, சமீபத்தில் நீங்கள் பயன்படுத்தாத {count} தாவல்கள் இறக்கப்பட்டன
 Resize Tab Bar: தாவல் பட்டையின் அளவை மாற்று
+Resize Panel: பலகத்தின் அளவை மாற்று
 Find in page: பக்கத்தில் தேடு
 Previous match: முந்தைய பொருத்தம்
 Next match: அடுத்த பொருத்தம்

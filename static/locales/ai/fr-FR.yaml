@@ -35,6 +35,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Décharger {count} onglets | Décharger {count} onglets
 Tabs Unloaded To Free Memory: '{count} onglet que vous n’avez pas utilisé récemment a été déchargé pour libérer de la mémoire | {count} d’onglets que vous n’avez pas utilisés récemment ont été déchargés pour libérer de la mémoire | {count} onglets que vous n’avez pas utilisés récemment ont été déchargés pour libérer de la mémoire'
 Resize Tab Bar: Redimensionner la barre d’onglets
+Resize Panel: Redimensionner le panneau
 Find in page: Rechercher dans la page
 Previous match: Résultat précédent
 Next match: Résultat suivant

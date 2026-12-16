@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descarrega {count} pestanya | Descarrega {count} pestanyes
 Tabs Unloaded To Free Memory: 'S''ha descarregat {count} pestanya que no heu fet servir recentment per alliberar memòria | S''han descarregat {count} de pestanyes que no heu fet servir recentment per alliberar memòria | S''han descarregat {count} pestanyes que no heu fet servir recentment per alliberar memòria'
 Resize Tab Bar: Redimensiona la barra de pestanyes
+Resize Panel: Canvia la mida del tauler
 Find in page: Cerca a la pàgina
 Previous match: Coincidència anterior
 Next match: Coincidència següent

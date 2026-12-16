@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: פריקת {count} כרטיסייה | פריקת {count} כרטיסיות
 Tabs Unloaded To Free Memory: נפרקה {count} כרטיסייה שלא השתמשת בה לאחרונה כדי לפנות זיכרון | נפרקו {count} כרטיסיות שלא השתמשת בהן לאחרונה כדי לפנות זיכרון | נפרקו {count} כרטיסיות שלא השתמשת בהן לאחרונה כדי לפנות זיכרון
 Resize Tab Bar: שינוי גודל סרגל הכרטיסיות
+Resize Panel: שינוי גודל החלונית
 Find in page: חיפוש בדף
 Previous match: התוצאה הקודמת
 Next match: התוצאה הבאה

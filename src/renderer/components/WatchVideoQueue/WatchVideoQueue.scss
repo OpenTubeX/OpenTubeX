@@ -2,6 +2,11 @@
   padding-block-start: 16px;
 }
 
+// Positions the resize handle in the card's corner.
+.watchQueue:not(.fullscreenQueue) {
+  position: relative;
+}
+
 .queueHeader {
   display: flex;
   align-items: center;
@@ -93,7 +98,7 @@
 }
 
 .queueItems {
-  max-block-size: 480px;
+  max-block-size: var(--panel-resize-size, 480px);
   overflow-anchor: none;
   margin: 0;
   padding: 0;

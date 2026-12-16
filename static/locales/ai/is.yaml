@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Losa {count} flipa úr minni | Losa {count} flipa úr minni
 Tabs Unloaded To Free Memory: '{count} flipi sem þú hefur ekki notað nýlega var losaður úr minni | {count} flipar sem þú hefur ekki notað nýlega voru losaðir úr minni'
 Resize Tab Bar: Breyta stærð flipastiku
+Resize Panel: Breyta stærð spjalds
 Find in page: Finna á síðu
 Previous match: Fyrri samsvörun
 Next match: Næsta samsvörun

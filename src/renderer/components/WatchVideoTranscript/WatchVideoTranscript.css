@@ -2,6 +2,11 @@
   padding-block-start: 16px;
 }
 
+/* Positions the resize handle in the card's corner. */
+.transcriptCard:not(.transcriptCardFullscreen) {
+  position: relative;
+}
+
 .transcriptHeader,
 .transcriptHeaderActions,
 .transcriptActions,
@@ -144,7 +149,7 @@
   --transcript-fade-bottom: #000;
 
   position: relative;
-  max-block-size: 420px;
+  max-block-size: var(--panel-resize-size, 420px);
   overflow-y: auto;
   overscroll-behavior: contain;
 
