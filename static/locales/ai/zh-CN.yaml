@@ -737,6 +737,12 @@ Settings:
       Language Models: "已下载的语言模型"
       No Language Models: "暂无"
       Delete Language Model: "删除{source}到{target}的语言模型"
+      Download Language: "下载语言"
+      Download Language Description: "下载某种语言与英语之间的模型，这样以后翻译它就无需下载。两种其他语言之间的翻译会经过英语。"
+      Downloading Language: "正在下载{language}"
+      Keep Language Model Loaded: "保持{source}到{target}的语言模型处于加载状态"
+      Keep Loaded Description: "固定的模型会在应用启动时加载并保留在内存中，因此它们的翻译会立即开始。"
+      Language Download Failed: "无法下载{language}的语言模型"
     Avoid translation:
       Avoid translation: 优先显示未翻译的视频文本
       Disabled: 已禁用
@@ -3690,6 +3696,7 @@ Text Translation:
   Translating, please wait: 正在翻译，请稍候
   Translation failed: 翻译失败
   Downloading Language Model: "正在从 {host} 下载{source}到{target}的语言模型（{size}）"
+  Downloading Language Models: "正在从 {host} 下载{language}的语言模型（{size}）"
   Language Not Available On Device: "无法在此设备上翻译{language}"
   Unknown Language: "无法识别此文本的语言"
   Already In Language: "此消息已是{language}"

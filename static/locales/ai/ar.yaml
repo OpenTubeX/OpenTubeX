@@ -742,6 +742,12 @@ Settings:
       Language Models: "نماذج اللغة المنزّلة"
       No Language Models: "لا شيء بعد"
       Delete Language Model: "حذف نموذج اللغة من {source} إلى {target}"
+      Download Language: "تنزيل لغة"
+      Download Language Description: "ينزّل النماذج بين لغة والإنجليزية، فلا تحتاج ترجمتها إلى تنزيل لاحقًا. تمر الترجمات بين لغتين أخريين عبر الإنجليزية."
+      Downloading Language: "جارٍ تنزيل {language}"
+      Keep Language Model Loaded: "إبقاء نموذج اللغة من {source} إلى {target} محمّلًا"
+      Keep Loaded Description: "تُحمَّل النماذج المثبّتة عند بدء التطبيق وتبقى في الذاكرة، فتبدأ ترجماتها فورًا."
+      Language Download Failed: "تعذّر تنزيل نماذج اللغة {language}"
     Avoid translation:
       Avoid translation: تفضل نص الفيديو غير المترجم
       Disabled: معطّل
@@ -3753,6 +3759,7 @@ Text Translation:
   Translating, please wait: جارٍ الترجمة، يرجى الانتظار
   Translation failed: فشلت الترجمة
   Downloading Language Model: "جارٍ تنزيل نموذج اللغة من {source} إلى {target} ({size}) من {host}"
+  Downloading Language Models: "جارٍ تنزيل نماذج اللغة {language} ({size}) من {host}"
   Language Not Available On Device: "لا يمكن ترجمة النصوص باللغة {language} على هذا الجهاز"
   Unknown Language: "لغة هذا النص غير معروفة"
   Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"

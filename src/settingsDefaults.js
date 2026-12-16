@@ -111,6 +111,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     autoTranslatePosts: false,
     // YouTube's service needs no downloads, and the web build without the local API only has the device.
     translationService: 'youtube',
+    // The directions of the downloaded on-device models, such as `de-en`, that load at startup and stay in memory
+    translationModelsKeptLoaded: [],
     enableCaptionTranslations: false,
     preferredCaptionLocale: '',
     autoTranslatedCaptionLocale: '',

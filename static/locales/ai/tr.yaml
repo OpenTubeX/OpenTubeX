@@ -737,6 +737,12 @@ Settings:
       Language Models: "İndirilen dil modelleri"
       No Language Models: "Henüz yok"
       Delete Language Model: "{source} → {target} dil modelini sil"
+      Download Language: "Dil indir"
+      Download Language Description: "Bir dil ile İngilizce arasındaki modelleri indirir, böylece o dili çevirmek daha sonra indirme gerektirmez. İki başka dil arasındaki çeviriler İngilizce üzerinden yapılır."
+      Downloading Language: "{language} indiriliyor"
+      Keep Language Model Loaded: "{source} → {target} dil modelini yüklü tut"
+      Keep Loaded Description: "Sabitlenen modeller uygulama başlarken yüklenir ve bellekte kalır, böylece çevirileri hemen başlar."
+      Language Download Failed: "{language} dil modelleri indirilemedi"
     Avoid translation:
       Avoid translation: Çevrilmemiş video metnini tercih et
       Disabled: Devre dışı
@@ -3690,6 +3696,7 @@ Text Translation:
   Translating, please wait: Çevriliyor, lütfen bekleyin
   Translation failed: Çeviri başarısız oldu
   Downloading Language Model: "{source} → {target} dil modeli ({size}) {host} adresinden indiriliyor"
+  Downloading Language Models: "{language} dil modelleri ({size}) {host} adresinden indiriliyor"
   Language Not Available On Device: "{language} bu cihazda çevrilemiyor"
   Unknown Language: "Bu metnin dili bilinmiyor"
   Already In Language: "Bu mesaj zaten {language} dilinde"

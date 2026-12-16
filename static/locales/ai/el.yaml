@@ -737,6 +737,12 @@ Settings:
       Language Models: "Γλωσσικά μοντέλα που έχουν ληφθεί"
       No Language Models: "Κανένα ακόμα"
       Delete Language Model: "Διαγραφή του γλωσσικού μοντέλου από τα {source} στα {target}"
+      Download Language: "Λήψη γλώσσας"
+      Download Language Description: "Κατεβάζει τα μοντέλα μεταξύ μιας γλώσσας και των αγγλικών, ώστε η μετάφρασή της να μη χρειάζεται λήψη αργότερα. Οι μεταφράσεις μεταξύ δύο άλλων γλωσσών περνούν από τα αγγλικά."
+      Downloading Language: "Λήψη: {language}"
+      Keep Language Model Loaded: "Διατήρηση φορτωμένου του γλωσσικού μοντέλου από τα {source} στα {target}"
+      Keep Loaded Description: "Τα καρφιτσωμένα μοντέλα φορτώνονται κατά την εκκίνηση της εφαρμογής και μένουν στη μνήμη, ώστε οι μεταφράσεις τους να ξεκινούν αμέσως."
+      Language Download Failed: "Δεν ήταν δυνατή η λήψη των γλωσσικών μοντέλων για: {language}"
     Avoid translation:
       Avoid translation: Προτίμηση μη μεταφρασμένου κειμένου βίντεο
       Disabled: Απενεργοποιημένο
@@ -3705,6 +3711,7 @@ Text Translation:
   Translating, please wait: Μετάφραση σε εξέλιξη, περιμένετε
   Translation failed: Η μετάφραση απέτυχε
   Downloading Language Model: "Λήψη του γλωσσικού μοντέλου από τα {source} στα {target} ({size}) από το {host}"
+  Downloading Language Models: "Λήψη των γλωσσικών μοντέλων για {language} ({size}) από το {host}"
   Language Not Available On Device: "Δεν είναι δυνατή η μετάφραση από τα {language} σε αυτήν τη συσκευή"
   Unknown Language: "Η γλώσσα αυτού του κειμένου είναι άγνωστη"
   Already In Language: "Αυτό το μήνυμα είναι ήδη στα {language}"

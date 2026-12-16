@@ -762,6 +762,12 @@ Settings:
       Language Models: "مدل‌های زبانی بارگیری‌شده"
       No Language Models: "هنوز موردی نیست"
       Delete Language Model: "حذف مدل زبانی {source} به {target}"
+      Download Language: "بارگیری یک زبان"
+      Download Language Description: "مدل‌های بین یک زبان و انگلیسی را بارگیری می‌کند تا ترجمهٔ آن بعداً به بارگیری نیاز نداشته باشد. ترجمه بین دو زبان دیگر از طریق انگلیسی انجام می‌شود."
+      Downloading Language: "در حال بارگیری {language}"
+      Keep Language Model Loaded: "مدل زبانی {source} به {target} بارگذاری‌شده بماند"
+      Keep Loaded Description: "مدل‌های سنجاق‌شده هنگام شروع برنامه بارگذاری می‌شوند و در حافظه می‌مانند تا ترجمه‌هایشان فوراً شروع شود."
+      Language Download Failed: "بارگیری مدل‌های زبانی {language} ممکن نشد"
     Avoid translation:
       Avoid translation: اولویت دادن به متن ترجمه‌نشده ویدیو
       Disabled: غیرفعال
@@ -3788,6 +3794,7 @@ Text Translation:
   Translating, please wait: در حال ترجمه، لطفاً صبر کنید
   Translation failed: ترجمه ناموفق بود
   Downloading Language Model: "در حال بارگیری مدل زبانی {source} به {target} ({size}) از {host}"
+  Downloading Language Models: "در حال بارگیری مدل‌های زبانی {language} ({size}) از {host}"
   Language Not Available On Device: "ترجمهٔ {language} روی این دستگاه ممکن نیست"
   Unknown Language: "زبان این متن ناشناخته است"
   Already In Language: "این پیام از قبل به {language} است"

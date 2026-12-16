@@ -737,6 +737,12 @@ Settings:
       Language Models: "Stiahnuté jazykové modely"
       No Language Models: "Zatiaľ žiadne"
       Delete Language Model: "Vymazať jazykový model {source} → {target}"
+      Download Language: "Stiahnuť jazyk"
+      Download Language Description: "Stiahne modely medzi jazykom a angličtinou, aby jeho neskorší preklad nevyžadoval sťahovanie. Preklady medzi dvoma inými jazykmi idú cez angličtinu."
+      Downloading Language: "Sťahuje sa: {language}"
+      Keep Language Model Loaded: "Ponechať jazykový model {source} → {target} načítaný"
+      Keep Loaded Description: "Pripnuté modely sa načítajú pri spustení aplikácie a zostanú v pamäti, takže ich preklady začnú okamžite."
+      Language Download Failed: "Jazykové modely pre jazyk {language} sa nepodarilo stiahnuť"
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
@@ -3690,6 +3696,7 @@ Text Translation:
   Translating, please wait: Prekladá sa, čakajte
   Translation failed: Preklad zlyhal
   Downloading Language Model: "Sťahuje sa jazykový model {source} → {target} ({size}) z {host}"
+  Downloading Language Models: "Sťahujú sa jazykové modely pre jazyk {language} ({size}) z {host}"
   Language Not Available On Device: "Text v jazyku {language} nie je možné v tomto zariadení preložiť"
   Unknown Language: "Jazyk tohto textu nie je známy"
   Already In Language: "Táto správa už je v jazyku {language}"

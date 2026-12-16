@@ -754,6 +754,12 @@ Settings:
       Language Models: "Nedlasta språkmodellar"
       No Language Models: "Ingen enno"
       Delete Language Model: "Slett språkmodellen {source} til {target}"
+      Download Language: "Last ned eit språk"
+      Download Language Description: "Lastar ned modellane mellom eit språk og engelsk, slik at omsetjing av det ikkje treng nedlasting seinare. Omsetjingar mellom to andre språk går via engelsk."
+      Downloading Language: "Lastar ned {language}"
+      Keep Language Model Loaded: "Hald språkmodellen {source} til {target} lasta inn"
+      Keep Loaded Description: "Festa modellar vert lasta inn når appen startar og vert verande i minnet, slik at omsetjingane deira startar med ein gong."
+      Language Download Failed: "Kunne ikkje laste ned språkmodellane for {language}"
     Avoid translation:
       Avoid translation: Føretrekk uomsett videotekst
       Disabled: Av
@@ -4086,6 +4092,7 @@ Text Translation:
   Translating, please wait: Omset, vent litt
   Translation failed: Klarte ikkje å omsetje teksten
   Downloading Language Model: "Lastar ned språkmodellen {source} til {target} ({size}) frå {host}"
+  Downloading Language Models: "Lastar ned språkmodellane for {language} ({size}) frå {host}"
   Language Not Available On Device: "Tekst på {language} kan ikkje omsetjast på denne eininga"
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldinga er allereie på {language}"

@@ -7,13 +7,20 @@ import { getEngineDirectory, getModelDirectory, getModelsDirectory } from '../he
 // The memory alignments that the engine needs for each model file, as Firefox uses them.
 const FILE_ALIGNMENTS = { model: 256, lex: 64, vocab: 64, srcvocab: 64, trgvocab: 64 }
 // A pivot translation needs two models, plus one for a direction being switched to.
+// Models that the user keeps loaded come on top.
 const MAX_LOADED_MODELS = 3
 const STALL_TIMEOUT_MS = 30_000
 
 /** @type {Promise<any> | null} */
 let enginePromise = null
+/** @type {string | null} the version of the loaded engine */
+let engineVersion = null
 /** @type {Map<string, any>} */
 const loadedModels = new Map()
+/** @type {Map<string, string>} the versions of the loaded models */
+const loadedVersions = new Map()
+/** The models that stay loaded however long they go unused */
+let keptModels = new Set()
 let service = null
 
 /**
@@ -123,7 +130,9 @@ async function readStoredVersion(directory) {
 function getEngine() {
   enginePromise ??= (async () => {
     const directory = await getEngineDirectory()
-    const wasmBinary = await readFile(directory, (await readInfo(directory)).files.engine.file)
+    const info = await readInfo(directory)
+    const wasmBinary = await readFile(directory, info.files.engine.file)
+    engineVersion = info.version
     return await new Promise((resolve, reject) => {
       const bergamot = loadBergamot({
         // Firefox's starting size, from which the memory grows with the loaded models.
@@ -159,10 +168,15 @@ function toConfig(options) {
 async function getModel(bergamot, key) {
   const loaded = loadedModels.get(key)
   if (loaded) {
-    // Most recently used last
-    loadedModels.delete(key)
-    loadedModels.set(key, loaded)
-    return loaded
+    // Another window's worker may have stored a newer version, which replaces this one.
+    const storedVersion = await getModelDirectory(key).then(readStoredVersion, () => null)
+    if (storedVersion === null || storedVersion === loadedVersions.get(key)) {
+      // Most recently used last
+      loadedModels.delete(key)
+      loadedModels.set(key, loaded)
+      return loaded
+    }
+    unloadModel(key)
   }
 
   const directory = await getModelDirectory(key)
@@ -206,12 +220,40 @@ async function getModel(bergamot, key) {
     memory.model, memory.lex, vocabularies, null)
 
   loadedModels.set(key, model)
-  while (loadedModels.size > MAX_LOADED_MODELS) {
-    const [oldestKey, oldest] = loadedModels.entries().next().value
-    loadedModels.delete(oldestKey)
-    oldest.delete()
-  }
+  loadedVersions.set(key, info.version)
+  unloadUnkeptModels()
   return model
+}
+
+/**
+ * Unloads the least recently used models beyond the limit, except the kept ones.
+ */
+function unloadUnkeptModels() {
+  const unkept = [...loadedModels.keys()].filter(key => !keptModels.has(key))
+  for (const key of unkept.slice(0, Math.max(0, unkept.length - MAX_LOADED_MODELS))) unloadModel(key)
+}
+
+/**
+ * Loads the kept models, such as after an update replaced one of them.
+ * Missing and damaged ones are skipped, and load once they're downloaded again.
+ */
+async function loadKeptModels() {
+  if (keptModels.size === 0) return
+  let bergamot
+  try {
+    bergamot = await getEngine()
+  } catch (error) {
+    console.warn('Could not load the kept language models', error)
+    return
+  }
+  for (const key of keptModels) {
+    if (loadedModels.has(key)) continue
+    try {
+      await getModel(bergamot, key)
+    } catch (error) {
+      console.warn('Could not load the language model', key, error)
+    }
+  }
 }
 
 /**
@@ -221,6 +263,7 @@ function unloadModel(key) {
   const loaded = loadedModels.get(key)
   if (!loaded) return
   loadedModels.delete(key)
+  loadedVersions.delete(key)
   loaded.delete()
 }
 
@@ -230,6 +273,7 @@ function unloadModel(key) {
  * @returns {Promise<string[]>}
  */
 async function translate(keys, texts) {
+  await adoptStoredEngine()
   const bergamot = await getEngine()
   const models = []
   for (const key of keys) models.push(await getModel(bergamot, key))
@@ -294,6 +338,18 @@ function resetEngine() {
   for (const key of [...loadedModels.keys()]) unloadModel(key)
   service = null
   enginePromise = null
+  engineVersion = null
+}
+
+/**
+ * Starts the engine again when another window's worker stored a newer version.
+ */
+async function adoptStoredEngine() {
+  if (engineVersion === null) return
+  const storedVersion = await readStoredVersion(await getEngineDirectory())
+  if (storedVersion === null || storedVersion === engineVersion) return
+  resetEngine()
+  await loadKeptModels()
 }
 
 globalThis.addEventListener('message', async ({ data }) => {
@@ -312,6 +368,7 @@ globalThis.addEventListener('message', async ({ data }) => {
           await writeModelFiles(directory, { engine: data.file }, contents, { version: data.version }, writeFile)
         }
         resetEngine()
+        await loadKeptModels()
       })
     } else if (type === 'download-model') {
       const { key, model } = data
@@ -322,8 +379,8 @@ globalThis.addEventListener('message', async ({ data }) => {
         // while this worker loads it again in place of an older one.
         unloadModel(key)
         const storedVersion = await readStoredVersion(directory)
-        if (storedVersion === model.version) return
         try {
+          if (storedVersion === model.version) return
           await writeModelFiles(directory, model.files, contents, {
             sourceLanguage: model.sourceLanguage,
             targetLanguage: model.targetLanguage,
@@ -335,10 +392,22 @@ globalThis.addEventListener('message', async ({ data }) => {
             await (await getModelsDirectory()).removeEntry(key, { recursive: true }).catch(() => {})
           }
           throw error
+        } finally {
+          // A kept model loads again, the new version or the one that stayed.
+          await loadKeptModels()
         }
       })
+    } else if (type === 'keep-loaded') {
+      await runExclusive(async () => {
+        keptModels = new Set(data.keys)
+        unloadUnkeptModels()
+        await loadKeptModels()
+      })
     } else if (type === 'unload') {
-      await runExclusive(() => unloadModel(data.key))
+      await runExclusive(() => {
+        keptModels.delete(data.key)
+        unloadModel(data.key)
+      })
     } else {
       throw new Error(`Unknown request: ${type}`)
     }

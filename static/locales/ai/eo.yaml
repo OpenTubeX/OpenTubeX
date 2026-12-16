@@ -814,6 +814,12 @@ Settings:
       Language Models: "Elŝutitaj lingvomodeloj"
       No Language Models: "Ankoraŭ neniuj"
       Delete Language Model: "Forigi la lingvomodelon {source} → {target}"
+      Download Language: "Elŝuti lingvon"
+      Download Language Description: "Elŝutas la modelojn inter lingvo kaj la angla, por ke ĝia traduko poste ne bezonu elŝuton. Tradukoj inter du aliaj lingvoj iras tra la angla."
+      Downloading Language: "Elŝutante: {language}"
+      Keep Language Model Loaded: "Teni la lingvomodelon {source} → {target} ŝargita"
+      Keep Loaded Description: "Alpinglitaj modeloj ŝargiĝas kiam la aplikaĵo startas kaj restas en la memoro, por ke iliaj tradukoj tuj komenciĝu."
+      Language Download Failed: "Ne eblis elŝuti la lingvomodelojn por: {language}"
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
@@ -3689,6 +3695,7 @@ Text Translation:
   Translating, please wait: Tradukado, bonvolu atendi
   Translation failed: Traduko malsukcesis
   Downloading Language Model: "Elŝutante la lingvomodelon {source} → {target} ({size}) de {host}"
+  Downloading Language Models: "Elŝutante la lingvomodelojn por {language} ({size}) de {host}"
   Language Not Available On Device: "Teksto en {language} ne tradukeblas en ĉi tiu aparato"
   Unknown Language: "La lingvo de ĉi tiu teksto estas nekonata"
   Already In Language: "Ĉi tiu mesaĝo jam estas en {language}"

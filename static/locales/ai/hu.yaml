@@ -737,6 +737,12 @@ Settings:
       Language Models: "Letöltött nyelvi modellek"
       No Language Models: "Még nincs"
       Delete Language Model: "A(z) {source}–{target} nyelvi modell törlése"
+      Download Language: "Nyelv letöltése"
+      Download Language Description: "Letölti a nyelv és az angol közötti modelleket, így a fordításához később nem kell letöltés. A két másik nyelv közötti fordítások az angolon keresztül történnek."
+      Downloading Language: "Letöltés: {language}"
+      Keep Language Model Loaded: "A(z) {source}–{target} nyelvi modell betöltve tartása"
+      Keep Loaded Description: "A kitűzött modellek az alkalmazás indulásakor betöltődnek és a memóriában maradnak, így a fordításaik azonnal elindulnak."
+      Language Download Failed: "Nem sikerült letölteni a következő nyelv modelljeit: {language}"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -3691,6 +3697,7 @@ Text Translation:
   Translating, please wait: Fordítás folyamatban, kis türelmet
   Translation failed: Nem sikerült a fordítás
   Downloading Language Model: "A(z) {source}–{target} nyelvi modell ({size}) letöltése innen: {host}"
+  Downloading Language Models: "A következő nyelv modelljeinek letöltése: {language} ({size}), innen: {host}"
   Language Not Available On Device: "A(z) {language} nyelv nem fordítható ezen az eszközön"
   Unknown Language: "A szöveg nyelve ismeretlen"
   Already In Language: "Ez az üzenet már {language} nyelvű"

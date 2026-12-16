@@ -901,6 +901,12 @@ Settings:
       Language Models: "Models de llengua baixats"
       No Language Models: "Encara no n'hi ha cap"
       Delete Language Model: "Suprimeix el model de llengua {source} → {target}"
+      Download Language: "Baixa una llengua"
+      Download Language Description: "Baixa els models entre una llengua i l'anglès, de manera que traduir-la més endavant no requereixi cap baixada. Les traduccions entre dues altres llengües passen per l'anglès."
+      Downloading Language: "S'està baixant: {language}"
+      Keep Language Model Loaded: "Mantén carregat el model de llengua {source} → {target}"
+      Keep Loaded Description: "Els models fixats es carreguen quan s'inicia l'aplicació i es queden a la memòria, de manera que les seves traduccions comencen de seguida."
+      Language Download Failed: "No s'han pogut baixar els models de llengua de: {language}"
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
@@ -4341,6 +4347,7 @@ Text Translation:
   Translating, please wait: S'està traduint; espereu
   Translation failed: Ha fallat la traducció
   Downloading Language Model: "S'està baixant el model de llengua {source} → {target} ({size}) de {host}"
+  Downloading Language Models: "S'estan baixant els models de llengua de {language} ({size}) de {host}"
   Language Not Available On Device: "El text en {language} no es pot traduir en aquest dispositiu"
   Unknown Language: "Es desconeix la llengua d'aquest text"
   Already In Language: "Aquest missatge ja és en {language}"

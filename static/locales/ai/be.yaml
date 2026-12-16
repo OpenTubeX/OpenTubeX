@@ -761,6 +761,12 @@ Settings:
       Language Models: "Спампаваныя моўныя мадэлі"
       No Language Models: "Пакуль няма"
       Delete Language Model: "Выдаліць моўную мадэль {source} → {target}"
+      Download Language: "Спампаваць мову"
+      Download Language Description: "Спампоўвае мадэлі паміж мовай і англійскай, каб пераклад з яе пазней не патрабаваў спампоўвання. Пераклады паміж дзвюма іншымі мовамі ідуць праз англійскую."
+      Downloading Language: "Спампоўванне: {language}"
+      Keep Language Model Loaded: "Трымаць моўную мадэль {source} → {target} загружанай"
+      Keep Loaded Description: "Замацаваныя мадэлі загружаюцца пры запуску праграмы і застаюцца ў памяці, таму іх пераклады пачынаюцца адразу."
+      Language Download Failed: "Не ўдалося спампаваць моўныя мадэлі: {language}"
     Avoid translation:
       Avoid translation: Аддаваць перавагу неперакладзенаму тэксту відэа
       Disabled: Выключана
@@ -3792,6 +3798,7 @@ Text Translation:
   Translating, please wait: Пераклад, пачакайце
   Translation failed: Не ўдалося перакласці
   Downloading Language Model: "Спампоўванне моўнай мадэлі {source} → {target} ({size}) з {host}"
+  Downloading Language Models: "Спампоўванне моўных мадэляў {language} ({size}) з {host}"
   Language Not Available On Device: "Тэкст на мове {language} нельга перакласці на гэтай прыладзе"
   Unknown Language: "Мова гэтага тэксту невядомая"
   Already In Language: "Гэта паведамленне ўжо на мове {language}"

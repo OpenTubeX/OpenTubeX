@@ -737,6 +737,12 @@ Settings:
       Language Models: "Modele lingvistice descărcate"
       No Language Models: "Niciunul încă"
       Delete Language Model: "Șterge modelul lingvistic din {source} în {target}"
+      Download Language: "Descarcă o limbă"
+      Download Language Description: "Descarcă modelele dintre o limbă și engleză, ca traducerea ei să nu mai necesite descărcări ulterior. Traducerile dintre alte două limbi trec prin engleză."
+      Downloading Language: "Se descarcă: {language}"
+      Keep Language Model Loaded: "Păstrează încărcat modelul lingvistic din {source} în {target}"
+      Keep Loaded Description: "Modelele fixate se încarcă la pornirea aplicației și rămân în memorie, astfel încât traducerile lor încep imediat."
+      Language Download Failed: "Nu s-au putut descărca modelele lingvistice pentru: {language}"
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
@@ -3695,6 +3701,7 @@ Text Translation:
   Translating, please wait: Se traduce, așteptați
   Translation failed: Traducerea a eșuat
   Downloading Language Model: "Se descarcă modelul lingvistic din {source} în {target} ({size}) de pe {host}"
+  Downloading Language Models: "Se descarcă modelele lingvistice pentru {language} ({size}) de pe {host}"
   Language Not Available On Device: "Limba {language} nu poate fi tradusă pe acest dispozitiv"
   Unknown Language: "Limba acestui text este necunoscută"
   Already In Language: "Acest mesaj este deja în limba {language}"

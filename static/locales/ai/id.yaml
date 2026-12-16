@@ -737,6 +737,12 @@ Settings:
       Language Models: "Model bahasa yang diunduh"
       No Language Models: "Belum ada"
       Delete Language Model: "Hapus model bahasa {source} ke {target}"
+      Download Language: "Unduh bahasa"
+      Download Language Description: "Mengunduh model antara suatu bahasa dan bahasa Inggris, sehingga menerjemahkannya nanti tidak perlu mengunduh lagi. Terjemahan antara dua bahasa lain melalui bahasa Inggris."
+      Downloading Language: "Mengunduh {language}"
+      Keep Language Model Loaded: "Biarkan model bahasa {source} ke {target} tetap dimuat"
+      Keep Loaded Description: "Model yang disematkan dimuat saat aplikasi dimulai dan tetap berada di memori, sehingga terjemahannya langsung dimulai."
+      Language Download Failed: "Tidak dapat mengunduh model bahasa {language}"
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
@@ -3706,6 +3712,7 @@ Text Translation:
   Translating, please wait: Menerjemahkan, harap tunggu
   Translation failed: Terjemahan gagal
   Downloading Language Model: "Mengunduh model bahasa {source} ke {target} ({size}) dari {host}"
+  Downloading Language Models: "Mengunduh model bahasa {language} ({size}) dari {host}"
   Language Not Available On Device: "Bahasa {language} tidak dapat diterjemahkan di perangkat ini"
   Unknown Language: "Bahasa teks ini tidak diketahui"
   Already In Language: "Pesan ini sudah dalam bahasa {language}"

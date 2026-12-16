@@ -694,6 +694,12 @@ Settings:
       Language Models: "Загруженные языковые модели"
       No Language Models: "Пока нет"
       Delete Language Model: "Удалить языковую модель {source} → {target}"
+      Download Language: "Загрузить язык"
+      Download Language Description: "Загружает модели между языком и английским, чтобы перевод с него потом не требовал загрузки. Переводы между двумя другими языками идут через английский."
+      Downloading Language: "Загрузка: {language}"
+      Keep Language Model Loaded: "Держать языковую модель {source} → {target} загруженной"
+      Keep Loaded Description: "Закреплённые модели загружаются при запуске приложения и остаются в памяти, поэтому их переводы начинаются сразу."
+      Language Download Failed: "Не удалось загрузить языковые модели: {language}"
     Avoid translation:
       Avoid translation: Предпочитать исходный текст видео
       Disabled: Отключено
@@ -3675,6 +3681,7 @@ Text Translation:
   Translating, please wait: Перевод…
   Translation failed: Не удалось перевести
   Downloading Language Model: "Загрузка языковой модели {source} → {target} ({size}) с {host}"
+  Downloading Language Models: "Загрузка языковых моделей {language} ({size}) с {host}"
   Language Not Available On Device: "Текст на языке {language} нельзя перевести на этом устройстве"
   Unknown Language: "Язык этого текста неизвестен"
   Already In Language: "Это сообщение уже на языке {language}"

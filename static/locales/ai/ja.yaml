@@ -737,6 +737,12 @@ Settings:
       Language Models: "ダウンロード済みの言語モデル"
       No Language Models: "まだありません"
       Delete Language Model: "{source}→{target}の言語モデルを削除"
+      Download Language: "言語をダウンロード"
+      Download Language Description: "言語と英語の間のモデルをダウンロードし、後で翻訳するときにダウンロードが不要になります。他の 2 言語間の翻訳は英語を経由します。"
+      Downloading Language: "{language}をダウンロード中"
+      Keep Language Model Loaded: "{source}→{target}の言語モデルを読み込んだままにする"
+      Keep Loaded Description: "ピン留めしたモデルはアプリの起動時に読み込まれ、メモリに残るため、翻訳がすぐに始まります。"
+      Language Download Failed: "{language}の言語モデルをダウンロードできませんでした"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
@@ -3690,6 +3696,7 @@ Text Translation:
   Translating, please wait: 翻訳中です。しばらくお待ちください
   Translation failed: 翻訳に失敗しました
   Downloading Language Model: "{source}→{target}の言語モデル（{size}）を {host} からダウンロード中"
+  Downloading Language Models: "{language}の言語モデル（{size}）を {host} からダウンロード中"
   Language Not Available On Device: "{language}はこのデバイスでは翻訳できません"
   Unknown Language: "このテキストの言語は不明です"
   Already In Language: "このメッセージはすでに{language}です"

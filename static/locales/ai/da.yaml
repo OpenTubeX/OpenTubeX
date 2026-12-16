@@ -748,6 +748,12 @@ Settings:
       Language Models: "Downloadede sprogmodeller"
       No Language Models: "Ingen endnu"
       Delete Language Model: "Slet sprogmodellen fra {source} til {target}"
+      Download Language: "Download et sprog"
+      Download Language Description: "Downloader modellerne mellem et sprog og engelsk, så oversættelse af det ikke kræver en download senere. Oversættelser mellem to andre sprog går gennem engelsk."
+      Downloading Language: "Downloader {language}"
+      Keep Language Model Loaded: "Hold sprogmodellen fra {source} til {target} indlæst"
+      Keep Loaded Description: "Fastgjorte modeller indlæses, når appen starter, og bliver i hukommelsen, så deres oversættelser starter med det samme."
+      Language Download Failed: "Sprogmodellerne for {language} kunne ikke downloades"
     Avoid translation:
       Avoid translation: Foretræk uoversat videotekst
       Disabled: Slået fra
@@ -3787,6 +3793,7 @@ Text Translation:
   Translating, please wait: Oversætter. Vent venligst
   Translation failed: Oversættelsen mislykkedes
   Downloading Language Model: "Downloader sprogmodellen fra {source} til {target} ({size}) fra {host}"
+  Downloading Language Models: "Downloader sprogmodellerne for {language} ({size}) fra {host}"
   Language Not Available On Device: "Tekst på {language} kan ikke oversættes på denne enhed"
   Unknown Language: "Sproget i denne tekst er ukendt"
   Already In Language: "Denne besked er allerede på {language}"

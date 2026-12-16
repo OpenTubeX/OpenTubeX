@@ -44,6 +44,8 @@ export const SETTING_TRAITS = Object.freeze({
   scheduledBackupInterval: { transferable: false },
   scheduledBackupKeepCount: { transferable: false },
   scheduledBackupStatus: { transferable: false },
+  // It names the language models downloaded on this device, and its memory.
+  translationModelsKeptLoaded: { transferable: false },
   // Installed fonts are specific to the current operating system.
   appFont: { transferable: false },
   // Diagnostic logging is for troubleshooting this device.
