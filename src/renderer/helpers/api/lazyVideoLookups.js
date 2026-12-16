@@ -12,9 +12,10 @@ export async function getLocalVideoChannels(videoId) {
 
 /**
  * @param {string} videoId
+ * @param {AbortSignal} [signal]
  * @returns {Promise<any>}
  */
-export async function invidiousGetVideoInformation(videoId) {
+export async function invidiousGetVideoInformation(videoId, signal) {
   const { invidiousGetVideoInformation } = await import('./invidious')
-  return invidiousGetVideoInformation(videoId)
+  return invidiousGetVideoInformation(videoId, signal)
 }

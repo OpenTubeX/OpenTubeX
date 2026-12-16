@@ -43,7 +43,7 @@ import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlay
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
-import { isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
+import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
@@ -183,7 +183,7 @@ async function createInnertube({ withPlayer = false, location = undefined, safet
       const requestSignal = init?.signal ?? input?.signal
       return fetch(input, {
         ...init,
-        signal: requestSignal ? AbortSignal.any([signal, requestSignal]) : signal
+        signal: requestSignal ? anyRequestSignal([signal, requestSignal]) : signal
       })
     }
   }

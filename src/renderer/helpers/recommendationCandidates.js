@@ -8,8 +8,8 @@ import { mapConcurrently } from './concurrent-map.js'
  * @returns {() => Promise<T>}
  */
 export function requireRecommendationResponse(request) {
-  return async () => {
-    const response = await request()
+  return async signal => {
+    const response = await request(signal)
     if (response == null) throw new Error('No recommendation response')
     return response
   }

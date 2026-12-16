@@ -2671,9 +2671,10 @@ async function openInExternalPlayer() {
  */
 async function getVideoChannels(videoId) {
   const { result } = await requestWithFallback({
+    // Shared with other lists, so it keeps its own deadline instead of this request's signal
     local: () => getLocalVideoChannels(videoId),
-    invidious: async () => {
-      const video = await invidiousGetVideoInformation(videoId)
+    invidious: async signal => {
+      const video = await invidiousGetVideoInformation(videoId, signal)
       return video.authorId
         ? [{ id: video.authorId, name: video.author, thumbnail: video.authorThumbnails?.at(-1)?.url ?? '', subtitle: '' }]
         : []

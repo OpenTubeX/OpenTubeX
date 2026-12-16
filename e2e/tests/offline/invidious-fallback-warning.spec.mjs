@@ -1,5 +1,7 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { readFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
+import { test, expect, goTo, sel } from '../../helpers/app.mjs'
+import { mockPlayableWatchPage, mockUnplayableWatchPage } from '../../helpers/watch.mjs'
 
 const warning = 'This request bypasses your configured Invidious instance and connects directly to YouTube, exposing your IP address.'
 
@@ -75,6 +77,23 @@ test('warns once per direct fallback and respects disabled fallback @scale', asy
   await expect(suggestions).toHaveText(['working query suggestion'])
   expect(await page.evaluate(() => window.__directSuggestionRequests)).toEqual(['first query', 'second query'])
   await expect(warnings).toHaveCount(2)
+})
+
+test('falls back at once when the Invidious instance refuses connections', async ({ app, page }) => {
+  await mockUnplayableWatchPage(app, page)
+  // Without a fallback, the network recovery would keep retrying the instance. Registered
+  // after the watch page mocks, whose catch-all route would otherwise answer first.
+  await page.route('https://invidious.test/**', route => route.abort('connectionrefused'))
+  const channelPage = gunzipSync(await readFile(new URL('../../fixtures/innertube/channel/loads-the-glitch-channel-home-and-playlists-tabs/browse-4f0ffb6cfdfa.0.json.gz', import.meta.url)))
+  await page.route('**/youtubei/v1/browse*', route => route.fulfill({ contentType: 'application/json', body: channelPage }))
+  await goTo(page, 'subscribedchannels')
+
+  // The search opens by itself on a profile without channels
+  const input = page.getByRole('searchbox', { name: 'Search Channels' })
+  await input.fill('https://www.youtube.com/channel/UCn_FAXem2-e3HQvmK-mOH4g')
+  await input.press('Enter')
+  await expect(page.locator('#subscribedChannelsList .channelName')).toHaveText(['GLITCH'])
+  await expect(page.getByRole('status').filter({ hasText: warning })).toHaveCount(1)
 })
 
 test('warns when video playback falls back to the direct extractor', async ({ app, page }) => {

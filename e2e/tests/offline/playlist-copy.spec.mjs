@@ -219,12 +219,13 @@ test('closing the copy dialog while the playlist loads cancels the loading', asy
   await (await openPlaylistMenuItem(page, 'Copy Playlist')).click()
   await continuationStarted
   await expect(page.getByTestId('progress-toast')).toBeVisible()
+  // Cancelling also stops the request for the next page
+  const cancelled = page.waitForEvent('requestfailed', request => request.url().includes('/playlists/fork-source?') && request.url().includes('page=2'))
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByTestId('progress-toast')).toHaveCount(0)
-  const finished = page.waitForResponse(response => response.url().includes('/playlists/fork-source?') && response.url().includes('page=2'))
+  await cancelled
   release()
-  await finished
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(continuationRequests()).toBe(1)
   await expect(page.locator('.toast').filter({ hasText: 'This playlist could not be loaded.' })).toHaveCount(0)
