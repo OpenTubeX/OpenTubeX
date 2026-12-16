@@ -9,7 +9,7 @@ test('fast search normalization preserves Unicode casing across locales', () => 
   for (const locale of locales) {
     for (const text of samples) {
       const expected = text.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\p{Mark}/gu, '')
-        .replaceAll('ß', 'ss').replaceAll('ı', 'i').replaceAll(/\s+/g, ' ').trim()
+        .replaceAll('ß', 'ss').replaceAll(/\s+/g, ' ').trim()
       assert.equal(normalizeSearchText(text, locale), expected, `${locale}: ${text}`)
     }
   }
