@@ -105,23 +105,26 @@ async function streamTakeoutZip(file, selectedTypes, onFound, onContent, onEntry
 /**
  * Discover supported paths, inflating only the start of data files and never videos.
  * @param {Blob} file
- * @param {(error: UnsupportedZipEntryError) => void} [onUnsupported] Called once
- * when readable data was found but other data files use unsupported compression.
+ * @param {(error: Error) => void} [onUnreadable] Called once when readable data
+ * was found but other data files could not be read, preferring an
+ * `UnsupportedZipEntryError` because repacking the archive fixes it.
  */
-export async function listYouTubeTakeoutZipEntries(file, onUnsupported) {
+export async function listYouTubeTakeoutZipEntries(file, onUnreadable) {
   const entries = []
-  let unsupported
+  let unreadable
   await streamTakeoutZip(file, new Set(), entry => {
     if (entry.type !== null) {
       entries.push({ type: entry.type === 'playlistMetadata' ? 'playlists' : entry.type, path: entry.path })
     }
   }, () => {}, error => {
-    if (error instanceof UnsupportedZipEntryError) { unsupported ??= error }
+    if (!unreadable || (error instanceof UnsupportedZipEntryError && !(unreadable instanceof UnsupportedZipEntryError))) {
+      unreadable = error
+    }
   })
-  if (unsupported) {
-    // Explain why a repacked archive shows nothing instead of reporting no data.
-    if (entries.length === 0) { throw unsupported }
-    onUnsupported?.(unsupported)
+  if (unreadable) {
+    // Explain why an archive shows nothing instead of reporting no data.
+    if (entries.length === 0) { throw unreadable }
+    onUnreadable?.(unreadable)
   }
   return entries
 }

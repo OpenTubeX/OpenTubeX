@@ -679,7 +679,7 @@ async function selectTakeoutZip() {
       startIn: START_IN_DIRECTORY,
     })
     if (file === null) { return }
-    // Offer the readable data, and say that other files in the ZIP were skipped.
+    // Offer the readable data, and say why other files in the ZIP were skipped.
     const entries = await listYouTubeTakeoutZipEntries(file, error => {
       showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
     })

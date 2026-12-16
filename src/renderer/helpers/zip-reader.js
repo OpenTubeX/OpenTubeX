@@ -34,7 +34,7 @@ async function readBytes(blob, start, end) {
   return new Uint8Array(await blob.slice(start, end).arrayBuffer())
 }
 
-/** An entry this reader cannot decode, such as one that 7-Zip compressed with LZMA. */
+/** An entry compressed with a method this reader cannot decode, such as 7-Zip's LZMA. */
 export class UnsupportedZipEntryError extends Error {
   name = 'UnsupportedZipEntryError'
 }
@@ -78,18 +78,27 @@ export async function readZipDirectory(blob) {
   const tailStart = Math.max(0, blob.size - EOCD_SIZE - MAX_COMMENT_SIZE - ZIP64_EOCD_LOCATOR_SIZE)
   const tail = await readBytes(blob, tailStart, blob.size)
   const tailView = new DataView(tail.buffer)
+  // A comment can contain the end record's signature, so prefer a record that
+  // directly follows the directory it describes, or the ZIP64 locator.
   let eocd = -1
+  let fallback = -1
   for (let offset = tail.length - EOCD_SIZE; offset >= 0; offset--) {
-    if (tailView.getUint32(offset, true) === EOCD_SIGNATURE && offset + EOCD_SIZE + tailView.getUint16(offset + 20, true) <= tail.length) {
+    if (tailView.getUint32(offset, true) !== EOCD_SIGNATURE) { continue }
+    if (offset + EOCD_SIZE + tailView.getUint16(offset + 20, true) > tail.length) { continue }
+    const zip64 = offset >= ZIP64_EOCD_LOCATOR_SIZE && tailView.getUint32(offset - ZIP64_EOCD_LOCATOR_SIZE, true) === ZIP64_EOCD_LOCATOR_SIGNATURE
+    if (zip64 || tailView.getUint32(offset + 16, true) + tailView.getUint32(offset + 12, true) === tailStart + offset) {
       eocd = offset
       break
     }
+    // Otherwise keep the last record, as for archives whose offsets do not add up.
+    if (fallback === -1) { fallback = offset }
   }
+  if (eocd === -1) { eocd = fallback }
   if (eocd === -1) { throw invalidArchive() }
   let count = tailView.getUint16(eocd + 10, true)
   let directorySize = tailView.getUint32(eocd + 12, true)
   let directoryOffset = tailView.getUint32(eocd + 16, true)
-  const locator = eocd - 20
+  const locator = eocd - ZIP64_EOCD_LOCATOR_SIZE
   if (locator >= 0 && tailView.getUint32(locator, true) === ZIP64_EOCD_LOCATOR_SIGNATURE) {
     const recordOffset = Number(tailView.getBigUint64(locator + 8, true))
     const record = new DataView((await readBytes(blob, recordOffset, recordOffset + 56)).buffer)
@@ -128,7 +137,9 @@ export async function readZipDirectory(blob) {
     })
     offset = extraEnd + commentLength
   }
-  return entries
+  // Keep archive order, which numbers playlists that share a title, even when
+  // the central directory lists the entries in another order.
+  return entries.sort((a, b) => a.headerOffset - b.headerOffset)
 }
 
 /**
@@ -140,7 +151,8 @@ export async function readZipDirectory(blob) {
  * @param {(chunk: Uint8Array, final: boolean) => boolean | void} onData
  */
 export async function readZipEntry(blob, entry, onData) {
-  if (entry.encrypted) { throw new UnsupportedZipEntryError(`Encrypted ZIP entries are not supported: ${entry.name}`) }
+  // Repacking does not help with these, so they are not unsupported compression.
+  if (entry.encrypted) { throw new Error(`Password-protected ZIP entries are not supported: ${entry.name}`) }
   if (entry.compression !== 0 && entry.compression !== 8) {
     const method = COMPRESSION_NAMES[entry.compression] ?? `method ${entry.compression}`
     throw new UnsupportedZipEntryError(`Unsupported ZIP compression (${method}): ${entry.name}`)
