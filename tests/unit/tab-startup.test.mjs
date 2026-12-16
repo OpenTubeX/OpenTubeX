@@ -509,6 +509,23 @@ test('unloading the active tab prefers a loading tab over an unloaded last activ
   assert.equal(manager._getNeighborTabId('tab-2', true), 'tab-3')
 })
 
+for (const focus of ['lastActiveTab', 'nextTab', 'previousTab']) {
+  test(`closing the active tab with ${focus} selects a loaded tab over unloaded ones`, async t => {
+    TabManager.setTabCloseFocus(focus)
+    const manager = createManager(t)
+    await manager.restoreFromData(session(5), { restoreTabLoadState: true })
+    manager.activateTab('tab-3')
+    manager.activateTab('tab-2')
+    // The last active tab and both neighbors were unloaded
+    for (const tabId of ['tab-1', 'tab-3', 'tab-4']) manager.tabs.get(tabId).loadState = 'unloaded'
+    manager.tabs.get('tab-0').loadState = 'loaded'
+
+    manager.closeTab('tab-2')
+    assert.equal(manager.activeTabId, 'tab-0')
+    assert.deepEqual(['tab-1', 'tab-3', 'tab-4'].map(tabId => manager.tabs.get(tabId).loadState), ['unloaded', 'unloaded', 'unloaded'])
+  })
+}
+
 test('incognito tabs stay out of saved, synced and closed tabs, and links from them stay incognito', async t => {
   const manager = createManager(t)
   await manager.restoreFromData(session(2), { restoreTabLoadState: true })
