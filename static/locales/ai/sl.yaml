@@ -617,7 +617,8 @@ Settings:
     Keep Playlists: "Obdrži sezname predvajanja"
     Remove Playlists: "Odstrani iz te naprave"
     Keep Playlists Failed: "Seznamov predvajanja ni bilo mogoče obdržati: {error}"
-    Rate Videos: "Všečkanje in nevšečkanje videoposnetkov in objav"
+    Show Ratings From YouTube: "Prikaz vaših oznak Všeč mi je in Ni mi všeč iz YouTuba"
+    Ratings Notice: "Ko je izklopljeno, so prikazane samo oznake Všeč mi je in Ni mi všeč, ki jih podate v OpenTubeX, ne pa tiste iz drugih aplikacij YouTube."
     Sync Now: "Sinhroniziraj zdaj"
     Synced: "Sinhronizirano s storitvijo YouTube"
     Sync Failed: "Sinhronizacija s storitvijo YouTube ni uspela: {error}"
@@ -3393,7 +3394,7 @@ Tooltips:
     Sync Playlists: "Vaši seznami predvajanja iz storitve YouTube, Za poznejši ogled in Všečkani videoposnetki so prikazani v razdelku Vaši seznami predvajanja, spremembe, ki jih tukaj naredite v njih, pa se izvedejo tudi v storitvi YouTube. Ne sinhronizirajo se z vašimi drugimi napravami in niso vključeni, ko izvozite vse sezname predvajanja ali naredite varnostno kopijo podatkov. Ko to možnost izklopite ali se odjavite, jih lahko obdržite v tej napravi kot običajne sezname predvajanja. V vsakem primeru ostanejo v storitvi YouTube."
     Add to YouTube Watch History: "Predvajane videoposnetke doda v vašo zgodovino ogledov v storitvi YouTube, da se priporočila učijo iz njih, razen če je ta v storitvi YouTube začasno zaustavljena."
     YouTube Watch History: "Ali YouTube shranjuje videoposnetke, ki si jih ogledate s tem kanalom, v vseh napravah. Če to možnost izklopite, se zgodovina ogledov v storitvi YouTube začasno zaustavi."
-    Rate Videos: "Prikaže gumba Všeč mi je in Ni mi všeč na videoposnetkih in objavah. Za prikaz vaše ocene se vsak odprt videoposnetek z vašim računom poišče v YouTubu, zato YouTube izve, katere videoposnetke odpirate, tudi ko niso dodani v zgodovino ogledov. Ocene objav se ne iščejo, zato se prikažejo le tiste, ki jih podate tukaj."
+    Show Ratings From YouTube: "Oznake Všeč mi je in Ni mi všeč, ki jih podate tukaj, so vedno prikazane. To prikaže tudi tiste, ki ste jih podali drugje, na videoposnetkih, komentarjih in najnovejših objavah kanala. V ta namen se videoposnetki, komentarji in objave, ki jih odprete, z vašim računom poiščejo v YouTubu, zato YouTube izve, kaj odpirate, tudi ko to ni dodano v zgodovino ogledov. Glasov v anketah in oznak Všeč mi je na starejših objavah ni mogoče poiskati."
     Play With Account: "Videoposnetke, ki jih YouTube brez prijave blokira, na primer starostno omejene, takoj znova poskusi z vašim računom. YouTube tako vidi, da jih predvajate."
   General Settings:
     Translate Automatically: "Vsak prevod je zahteva za YouTube. Samodejno prevajanje pošlje veliko več zahtev, zato je bolj verjetno, da bo YouTube začasno omejil zahteve z vaše povezave."

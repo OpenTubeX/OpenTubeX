@@ -194,7 +194,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     youTubeAccountSyncState: null,
     youTubeAccountWatchHistory: false,
     // Loading a video's rating tells YouTube which videos are opened.
-    youTubeAccountVideoRatings: false,
+    youTubeAccountLoadRatings: false,
     // Watches the comments posted with the account for replies.
     youTubeAccountReplyNotifications: true,
     // Plays every video with the account that YouTube asks signed-out viewers to sign in for.

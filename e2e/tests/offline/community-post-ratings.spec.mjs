@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { readDatastore, test, expect, goTo, waitForAppReady } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
 const POST_ID = 'UgkxExamplePostIdentifier0123456789'
@@ -24,7 +24,6 @@ test.use({
       fetchSubscriptionsAutomatically: false,
       hideSubscriptionsCommunity: false,
       useRssFeeds: false,
-      youTubeAccountVideoRatings: true,
       youTubeAccount: {
         credentials: { access_token: 't', refresh_token: 'r', expiry_date: '2999-01-01T00:00:00.000Z', client: { client_id: 'c', client_secret: 's' } },
         profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
@@ -38,7 +37,7 @@ test.use({
   }
 })
 
-test('post ratings and votes count once and follow what YouTube confirmed', async ({ page }) => {
+test('post ratings and votes count once and follow what YouTube confirmed', async ({ app, page }) => {
   const sent = []
   /** @type {Promise<void> | null} the next request fails once this settles */
   let failNext = null
@@ -120,10 +119,29 @@ test('post ratings and votes count once and follow what YouTube confirmed', asyn
   await page.locator('[data-subscription-feed-tab="posts"]:visible').click()
   const poll = page.locator('.ft-list-post:visible').filter({ has: page.locator('.poll') }).first()
   const choices = poll.locator('button.option')
+  const savedVotes = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+    .filter(rating => rating.kind === 'poll')
   await choices.nth(0).click()
   await expect(poll.locator('.vote-count')).toContainText('53')
+  // Saved before it moves, so that the saved votes checked below are the later ones.
+  await expect.poll(savedVotes).toEqual([expect.objectContaining({ rating: 0 })])
   await choices.nth(1).click()
   await choices.nth(1).click()
   await expect.poll(() => sent).toEqual(['vote 0', 'vote 1', 'unvote 1'])
   await expect(poll.locator('.vote-count')).toContainText('52')
+
+  // Votes stay after the app starts again.
+  // Taking the vote back removed the saved one, so the next one saved is this vote's.
+  await expect.poll(savedVotes).toEqual([])
+  await choices.nth(0).click()
+  await expect.poll(() => sent).toHaveLength(4)
+  await expect(choices.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(savedVotes).toEqual([expect.objectContaining({ rating: 0 })])
+  await page.reload()
+  await waitForAppReady(page)
+  await goTo(page, 'subscriptions')
+  await page.locator('[data-subscription-feed-tab="posts"]:visible').click()
+  await expect(choices.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect(poll.locator('.vote-count')).toContainText('53')
+  expect(sent).toHaveLength(4)
 })

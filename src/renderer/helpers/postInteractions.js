@@ -1,56 +1,31 @@
 import { reactive } from 'vue'
 
-import store from '../store/index'
 import i18n from '../i18n/index'
 import { getLocalPollResults } from './api/local'
-import { rateYouTubePost, voteInYouTubePoll } from './api/youtube-account'
-import { countWithOwn as getCountWithOwn, createAccountActionState, getChangeCount } from './accountActionState'
-import { getYouTubeChannelKey } from './youtube-account-state'
+import { getYouTubeChannelPostRatings, rateYouTubePost, voteInYouTubePoll } from './api/youtube-account'
+import {
+  changeAccountRating,
+  getAccountRating,
+  getShownAccountCount,
+  ratingAction,
+  startAccountRatingsRead,
+  toggleAccountRating
+} from './accountRatings'
+import { getYouTubeSyncKey } from './youtube-account-state'
 
-// Votes in polls, answers to quizzes, and ratings of posts. Kept in memory,
-// as the keys contain the sign-in token, and shared, so a post shows them in
-// feeds and on its page alike.
-const votes = createAccountActionState()
-const ratings = createAccountActionState()
-
-/** @type {Map<string, import('./accountActionState').ShownCount>} */
-const shownCounts = reactive(new Map())
-
-/**
- * @param {string} key
- * @param {number | null} count
- * @param {boolean} hadOwn
- */
-function rememberCount(key, count, hadOwn) {
-  shownCounts.set(key, getChangeCount(shownCounts.get(key), count, hadOwn))
-}
-
-/**
- * @param {string} key
- * @param {number | null} count
- * @param {boolean} hasOwn
- */
-function countWithOwn(key, count, hasOwn) {
-  return getCountWithOwn(shownCounts.get(key), count, hasOwn)
-}
+// Votes in polls, answers to quizzes, and ratings of posts, which the account
+// ratings datastore keeps, see `src/accountRatings.js`.
 
 /** @param {string} error */
 const voteFailed = error => i18n.global.t('YouTube Account.Vote Failed', { error })
-/**
- * @param {import('./api/youtube-account').YouTubeAccount | null} account
- * @param {string} postId
- */
-function getKey(account, postId) {
-  return `${getYouTubeChannelKey(account)}\n${postId}`
-}
 
 /**
- * The choice the channel in use voted for or answered here, if any.
+ * The choice the channel in use voted for or answered, if any.
  * @param {string} postId
  * @returns {number | null}
  */
 export function getPollVote(postId) {
-  return votes.get(getKey(store.getters.getYouTubeAccount, postId))
+  return /** @type {number | null} */ (getAccountRating('poll', postId))
 }
 
 /**
@@ -62,17 +37,12 @@ export function getPollVote(postId) {
  * @param {number | null} totalVotes the vote count as loaded
  */
 export function togglePollVote(postId, channelId, choiceIndex, totalVotes) {
-  // Votes as the channel that clicked, even after a switch while they go out.
-  const account = store.getters.getYouTubeAccount
-  const key = getKey(account, postId)
-  const previous = votes.get(key)
-  rememberCount(`votes\n${key}`, totalVotes, votes.confirmed(key) !== null)
-  const next = previous === choiceIndex ? null : choiceIndex
-  // Voting for another choice moves the vote, and taking it back names the choice.
-  votes.change(key, next, confirmed => next === null
-    ? voteInYouTubePoll(postId, channelId, confirmed, false, account)
-    : voteInYouTubePoll(postId, channelId, next, true, account),
-  voteFailed, () => { if (next !== null) loadPollResults(postId, channelId) })
+  return changeAccountRating('poll', postId, previous => previous === choiceIndex ? null : choiceIndex, totalVotes,
+    // Voting for another choice moves the vote, and taking it back names the choice.
+    (confirmed, next, account) => next === null
+      ? voteInYouTubePoll(postId, channelId, /** @type {number} */ (confirmed), false, account)
+      : voteInYouTubePoll(postId, channelId, /** @type {number} */ (next), true, account),
+    voteFailed, { onSent: next => { if (next !== null) loadPollResults(postId, channelId) } })
 }
 
 /**
@@ -84,11 +54,8 @@ export function togglePollVote(postId, channelId, choiceIndex, totalVotes) {
  * @param {number | null} totalVotes the answer count as loaded
  */
 export function answerQuiz(postId, channelId, choiceIndex, isCorrect, totalVotes) {
-  const account = store.getters.getYouTubeAccount
-  const key = getKey(account, postId)
-  if (votes.get(key) !== null) return
-  rememberCount(`votes\n${key}`, totalVotes, false)
-  votes.change(key, choiceIndex, () => voteInYouTubePoll(postId, channelId, choiceIndex, true, account, isCorrect), voteFailed)
+  return changeAccountRating('poll', postId, previous => previous === null ? choiceIndex : undefined, totalVotes,
+    (_confirmed, _next, account) => voteInYouTubePoll(postId, channelId, choiceIndex, true, account, isCorrect), voteFailed)
 }
 
 /**
@@ -97,8 +64,7 @@ export function answerQuiz(postId, channelId, choiceIndex, isCorrect, totalVotes
  * @param {number | null} totalVotes as loaded
  */
 export function getShownVoteCount(postId, totalVotes) {
-  const key = getKey(store.getters.getYouTubeAccount, postId)
-  return countWithOwn(`votes\n${key}`, totalVotes, votes.get(key) !== null)
+  return getShownAccountCount('poll', postId, totalVotes)
 }
 
 /** @type {Map<string, import('./api/youtube-account-parsers').PollChoiceResult[]>} */
@@ -106,7 +72,7 @@ const pollResults = reactive(new Map())
 const loadingPollResults = new Set()
 
 /**
- * The share of the votes of each choice, once the account voted here.
+ * The share of the votes of each choice, once the account voted.
  * @param {string} postId
  */
 export function getPollResults(postId) {
@@ -114,10 +80,11 @@ export function getPollResults(postId) {
 }
 
 /**
+ * Loads the share of the votes of each choice, for a poll the account voted in.
  * @param {string} postId
  * @param {string} channelId
  */
-async function loadPollResults(postId, channelId) {
+export async function loadPollResults(postId, channelId) {
   // Only the local API can load them. They include both states of each choice, so one load serves later votes too.
   if (!process.env.SUPPORTS_LOCAL_API || pollResults.has(postId) || loadingPollResults.has(postId)) return
   loadingPollResults.add(postId)
@@ -133,12 +100,12 @@ async function loadPollResults(postId, channelId) {
 }
 
 /**
- * The account's rating of a post, as made here.
+ * The account's rating of a post.
  * @param {string} postId
  * @returns {'LIKE' | 'DISLIKE' | null}
  */
 export function getPostRating(postId) {
-  return ratings.get(getKey(store.getters.getYouTubeAccount, postId))
+  return /** @type {'LIKE' | 'DISLIKE' | null} */ (getAccountRating('post', postId))
 }
 
 /**
@@ -149,16 +116,8 @@ export function getPostRating(postId) {
  * @param {number | null} likeCount the like count as loaded
  */
 export function ratePost(postId, channelId, type, likeCount) {
-  const account = store.getters.getYouTubeAccount
-  const key = getKey(account, postId)
-  const previous = ratings.get(key)
-  rememberCount(`likes\n${key}`, likeCount, ratings.confirmed(key) === 'LIKE')
-  const next = previous === type ? null : type
-  ratings.change(key, next, confirmed => {
-    // Liking replaces a dislike and the reverse, like on YouTube.
-    const action = next === 'LIKE' ? 'like' : next === 'DISLIKE' ? 'dislike' : confirmed === 'LIKE' ? 'unlike' : 'undislike'
-    return rateYouTubePost(postId, channelId, action, account)
-  }, error => i18n.global.t('YouTube Account.Rating Failed', { error }))
+  return toggleAccountRating('post', postId, type, likeCount, (confirmed, next, account) =>
+    rateYouTubePost(postId, channelId, ratingAction(next, confirmed), account))
 }
 
 /**
@@ -167,6 +126,27 @@ export function ratePost(postId, channelId, type, likeCount) {
  * @param {number | null} likeCount as loaded
  */
 export function getShownLikeCount(postId, likeCount) {
-  const key = getKey(store.getters.getYouTubeAccount, postId)
-  return countWithOwn(`likes\n${key}`, likeCount, ratings.get(key) === 'LIKE')
+  return getShownAccountCount('post', postId, likeCount)
+}
+
+/** @type {Map<string, Promise<void>>} */
+const loadingPostRatings = new Map()
+
+/**
+ * Reads the account's ratings of a channel's newest posts from YouTube, when
+ * the setting allows it. YouTube tells them only for those posts, without
+ * polls, and not the votes in polls.
+ * @param {string} channelId
+ */
+export function loadAccountPostRatings(channelId) {
+  const read = startAccountRatingsRead()
+  // Only a channel ID browses to the channel's page.
+  if (!read || !/^UC[\w-]{22}$/.test(channelId)) return
+  const key = `${getYouTubeSyncKey(read.account)}\n${channelId}`
+  if (loadingPostRatings.has(key)) return
+  const loading = getYouTubeChannelPostRatings(channelId, read.account)
+    .then(ratings => read.apply('post', ratings))
+    .catch(error => console.warn('Could not read the post ratings from YouTube', error))
+    .finally(() => loadingPostRatings.delete(key))
+  loadingPostRatings.set(key, loading)
 }

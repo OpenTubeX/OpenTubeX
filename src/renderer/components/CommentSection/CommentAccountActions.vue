@@ -93,7 +93,7 @@ import store from '../../store/index'
 import { ERROR_TOAST_ICON, formatViewCount, showToast } from '../../helpers/utils'
 import { performYouTubeCommentAction } from '../../helpers/api/youtube-account'
 import { getYouTubeChannelKey } from '../../helpers/youtube-account-state'
-import { getCommentRating, getShownCommentLikeCount, rateComment } from '../../helpers/commentRatings'
+import { getCommentRating, getShownCommentLikeCount, rateComment } from '../../helpers/accountRatings'
 import { youTubeCommentsKey } from './youTubeComments'
 
 const props = defineProps({

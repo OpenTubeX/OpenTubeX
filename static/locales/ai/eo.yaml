@@ -573,7 +573,8 @@ Settings:
     Keep Playlists: "Teni ludlistojn"
     Remove Playlists: "Forigi el ĉi tiu aparato"
     Keep Playlists Failed: "Ne eblis teni la ludlistojn: {error}"
-    Rate Videos: "Ŝati kaj malŝati videojn kaj afiŝojn"
+    Show Ratings From YouTube: "Montri viajn ŝatojn kaj malŝatojn el YouTube"
+    Ratings Notice: "Kiam malŝaltita, montriĝas nur la ŝatoj kaj malŝatoj, kiujn vi faras en OpenTubeX, ne tiuj el aliaj YouTube-aplikaĵoj."
     Sync Now: "Sinkronigi nun"
     Synced: "Sinkronigita kun YouTube"
     Sync Failed: "Ne eblis sinkronigi kun YouTube: {error}"
@@ -2986,7 +2987,7 @@ Tooltips:
     Sync Playlists: "Viaj YouTube-ludlistoj, “Spekti poste” kaj “Ŝatitaj videaĵoj” aperas en “Viaj ludlistoj”, kaj ŝanĝoj, kiujn vi faras al ili ĉi tie, fariĝas ankaŭ ĉe YouTube. Ili ne estas sinkronigataj al viaj aliaj aparatoj nek inkluzivataj, kiam vi eksportas ĉiujn ludlistojn aŭ savkopias viajn datumojn. Kiam vi malŝaltas ĉi tion aŭ elsalutas, vi povas teni ilin en ĉi tiu aparato kiel ordinarajn ludlistojn. Ĉiuokaze ili restas ĉe YouTube."
     Add to YouTube Watch History: "Aldonas la videaĵojn, kiujn vi ludas, al via YouTube-spekthistorio, por ke la rekomendoj lernu el ili, krom se ĝi estas paŭzigita ĉe YouTube."
     YouTube Watch History: "Ĉu YouTube konservas la videaĵojn, kiujn vi spektas per ĉi tiu kanalo, en ĉiuj aparatoj. Malŝalto de ĉi tio paŭzigas la spekthistorion ĉe YouTube."
-    Rate Videos: "Montras butonojn por ŝati kaj malŝati videojn kaj afiŝojn. Por montri vian takson, ĉiu video, kiun vi malfermas, estas serĉata ĉe YouTube per via konto, do YouTube ekscias, kiujn videojn vi malfermas, eĉ se ili ne estas aldonitaj al via spekta historio. Taksoj de afiŝoj ne estas serĉataj, do montriĝas nur tiuj, kiujn vi faras ĉi tie."
+    Show Ratings From YouTube: "Ŝatoj kaj malŝatoj, kiujn vi faras ĉi tie, ĉiam montriĝas. Ĉi tio montras ankaŭ tiujn, kiujn vi faris aliloke, ĉe videoj, komentoj kaj la plej novaj afiŝoj de kanalo. Por trovi ilin, la videoj, komentoj kaj afiŝoj, kiujn vi malfermas, estas serĉataj ĉe YouTube per via konto, do YouTube ekscias, kion vi malfermas, eĉ se ĝi ne estas aldonita al via spekta historio. Voĉdonoj en enketoj kaj ŝatoj de pli malnovaj afiŝoj ne estas serĉeblaj."
     Play With Account: "Tuj reprovas per via konto videaĵojn, kiujn YouTube blokas sen ensaluto, ekzemple aĝolimigitajn. Tiam YouTube vidas, ke vi ludas ilin."
   General Settings:
     Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."

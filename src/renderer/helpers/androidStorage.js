@@ -171,8 +171,8 @@ const LIBRARY_CATEGORIES = {
   settings: 'settings',
   // The sync server snapshot, which desktop counts with the settings too
   'sync-snapshot': 'settings',
-  // The comment ratings of the YouTube account
-  'comment-ratings': 'settings',
+  // The ratings of the YouTube account
+  'account-ratings': 'settings',
   'tab-session': 'tabSessions',
   'live-reminders': 'liveReminders',
 }

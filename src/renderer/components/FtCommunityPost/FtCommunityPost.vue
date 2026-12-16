@@ -494,9 +494,7 @@ const commentCountLabel = computed(() => commentCount == null
   ? t('Channel.Posts.View Full Post')
   : t('Global.Counts.Comment Count', { count: formattedCommentCount.value }, commentCount))
 
-// Rating posts shares the opt-in of rating videos.
-const canRate = computed(() => !!postId && !!authorId && isSignedInToYouTube(store.getters) &&
-  store.getters.getYouTubeAccountVideoRatings)
+const canRate = computed(() => !!postId && !!authorId && isSignedInToYouTube(store.getters))
 const rating = computed(() => canRate.value ? getPostRating(postId) : null)
 
 const formattedVoteCount = computed(() => {

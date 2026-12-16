@@ -387,7 +387,7 @@
         :title="t('Settings.Storage Settings.Settings And Sessions')"
         :size="storedDataSizeText('settings', 'tabSessions', 'liveReminders')"
         :description="t('Settings.Storage Settings.Settings And Sessions Description')"
-        :location="storedDataLocation('settings.sqlite, sync-snapshot.sqlite, comment-ratings.sqlite, tab-session.sqlite, closed-windows.json, live-reminders.sqlite')"
+        :location="storedDataLocation('settings.sqlite, sync-snapshot.sqlite, account-ratings.sqlite, tab-session.sqlite, closed-windows.json, live-reminders.sqlite')"
       >
         <FtButton
           v-if="USING_ELECTRON"

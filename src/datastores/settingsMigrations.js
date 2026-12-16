@@ -345,6 +345,9 @@ export const LEGACY_SETTING_RULES = Object.freeze([
   // Former settings that are no longer configurable. Keep Playing When
   // Navigating Away now also decides whether switching tabs shows the mini player.
   { from: ['updateRelativeTimestamps', 'monoAudio', 'scrollMiniPlayerOnAllTabs'], to: null },
+  // Rating videos and posts no longer needs an opt-in. The one that reads the
+  // account's ratings from YouTube covers comments and posts too, so it asks again.
+  { from: ['youTubeAccountVideoRatings'], to: null },
   {
     from: ['showSubscriptionRefreshToast'],
     to: 'showProgressBarToast',

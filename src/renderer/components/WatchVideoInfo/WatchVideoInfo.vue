@@ -870,8 +870,7 @@ const useReturnYoutubeDislikes = computed(() => store.getters.getUseReturnYouTub
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideVideoLikesAndDislikes = computed(() => store.getters.getHideVideoLikesAndDislikes)
 
-const canRateLikes = computed(() => !props.offline && props.id !== '' &&
-  isSignedInToYouTube(store.getters) && store.getters.getYouTubeAccountVideoRatings)
+const canRateLikes = computed(() => !props.offline && props.id !== '' && isSignedInToYouTube(store.getters))
 
 const showChannelSkeleton = computed(() => props.metadataPending && !hasMultipleCollaborators.value && !props.channelThumbnail)
 

@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Ponechat playlisty"
     Remove Playlists: "Odebrat z tohoto zařízení"
     Keep Playlists Failed: "Playlisty se nepodařilo ponechat: {error}"
-    Rate Videos: "Označovat videa a příspěvky jako líbí a nelíbí"
+    Show Ratings From YouTube: "Zobrazovat vaše hodnocení Líbí se a Nelíbí se z YouTube"
+    Ratings Notice: "Když je vypnuto, zobrazují se jen hodnocení Líbí se a Nelíbí se, která zadáte v OpenTubeX, ne ta z jiných aplikací YouTube."
     Sync Now: "Synchronizovat nyní"
     Synced: "Synchronizováno s YouTube"
     Sync Failed: "Synchronizace s YouTube se nezdařila: {error}"
@@ -2901,7 +2902,7 @@ Tooltips:
     Sync Playlists: "Vaše playlisty z YouTube, „Na později“ a „Video s označením Líbí se mi“ se zobrazí v sekci „Vaše playlisty“ a změny, které v nich zde provedete, se provedou i na YouTube. Nesynchronizují se do vašich dalších zařízení a nejsou zahrnuty, když exportujete všechny playlisty nebo zálohujete svá data. Když tuto volbu vypnete nebo se odhlásíte, můžete si je v tomto zařízení ponechat jako běžné playlisty. Na YouTube zůstanou v každém případě."
     Add to YouTube Watch History: "Přidává přehraná videa do vaší historie sledování na YouTube, aby se z nich učila doporučení, pokud historie na YouTube není pozastavená."
     YouTube Watch History: "Zda YouTube ukládá videa, která sledujete s tímto kanálem, na všech zařízeních. Vypnutím této volby pozastavíte historii sledování na YouTube."
-    Rate Videos: "Zobrazuje u videí a příspěvků tlačítka Líbí se a Nelíbí se. Aby se zobrazilo vaše hodnocení, každé otevřené video se vyhledá na YouTube s vaším účtem, takže YouTube zjistí, která videa otevíráte, i když se nepřidají do historie sledování. Hodnocení příspěvků se nevyhledává, takže se zobrazí jen to, které zadáte zde."
+    Show Ratings From YouTube: "Hodnocení Líbí se a Nelíbí se, která zadáte zde, se zobrazují vždy. Tato volba zobrazí i ta, která jste zadali jinde, u videí, komentářů a nejnovějších příspěvků kanálu. Aby se našla, otevřená videa, komentáře a příspěvky se vyhledají na YouTube s vaším účtem, takže YouTube zjistí, co otevíráte, i když se to nepřidá do historie sledování. Hlasy v anketách a hodnocení Líbí se u starších příspěvků vyhledat nelze."
     Play With Account: "Videa, která YouTube bez přihlášení blokuje, například s věkovým omezením, hned zkusí znovu s vaším účtem. YouTube pak vidí, že je přehráváte."
   General Settings:
     Translate Automatically: "Každý překlad je požadavek na YouTube. Automatické překládání jich odesílá mnohem víc, takže je pravděpodobnější, že YouTube dočasně omezí požadavky z vašeho připojení."

@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Mirout ar rolloù-videoioù"
     Remove Playlists: "Lemel eus ar benveg-mañ"
     Keep Playlists Failed: "N'eus ket bet gallet mirout ar rolloù-videoioù: {error}"
-    Rate Videos: "Plijout ha displijout d'ar videoioù hag d'an embannadurioù"
+    Show Ratings From YouTube: "Diskouez ho plijout ha displijout eus YouTube"
+    Ratings Notice: "Pa vez lazhet, ne vez diskouezet nemet ar plijout ha displijout a roit en OpenTubeX, ha neket ar re eus arloadoù YouTube all."
     Sync Now: "Goubredañ bremañ"
     Synced: "Goubredet gant YouTube"
     Sync Failed: "N'haller ket goubredañ gant YouTube: {error}"
@@ -2912,7 +2913,7 @@ Tooltips:
     Sync Playlists: "Ho rolloù-videoioù YouTube, « Da sellet diwezhatoc'h » ha « Videoioù a blij din » a zeu war wel en « Ho rolloù videoioù », hag ar c'hemmoù a rit dezho amañ a vez graet war YouTube ivez. N'int ket goubredet gant ho penvegoù all, ha n'int ket lakaet e-barzh pa ezporzhiit an holl rolloù-videoioù pe pa warezit ho roadennoù. Pa ziweredekait an dibarzh-mañ pe pa zigennaskit, e c'hallit o mirout war ar benveg-mañ evel rolloù-videoioù boutin. E pep doare e chomont war YouTube."
     Add to YouTube Watch History: "Ouzhpennañ a ra ar videoioù a lennit ouzh ho roll istor YouTube, evit ma c'hallfe an erbedadennoù deskiñ diouto, nemet ma vez ehanet war YouTube."
     YouTube Watch History: "Ma enroll YouTube ar videoioù a sellit outo gant ar chadenn-mañ, war an holl benvegoù. Diweredekaat an dibarzh-mañ a ehan ar roll istor sellet war YouTube."
-    Rate Videos: "Diskouez a ra an nozelennoù plijout ha displijout war ar videoioù hag an embannadurioù. Evit diskouez ho priziadenn e vez klasket pep video a zigorit war YouTube gant ho kont, neuze e oar YouTube peseurt videoioù a zigorit, ha pa ne vezont ket ouzhpennet d'ho roll-istor sellet zoken. Ne vez ket klasket priziadennoù an embannadurioù, neuze ne vez diskouezet nemet ar re a roit amañ."
+    Show Ratings From YouTube: "Diskouezet e vez atav ar plijout ha displijout a roit amañ. Diskouez a ra ivez ar re ho peus roet e lec'h all, war videoioù, evezhiadennoù hag embannadurioù nevesañ ur chadenn. Evit o c'havout e vez klasket war YouTube gant ho kont ar videoioù, an evezhiadennoù hag an embannadurioù a zigorit, neuze e oar YouTube petra a zigorit, ha pa ne vez ket ouzhpennet d'ho roll-istor sellet zoken. Ne c'haller ket klask ar mouezhioù er sontadegoù nag ar plijout d'an embannadurioù koshoc'h."
     Play With Account: "Klask a ra en-dro diouzhtu gant ho kont ar videoioù a stank YouTube hep kennaskañ, evel ar re gant ur vevenn oad. Neuze e wel YouTube e lennit anezho."
   General Settings:
     Translate Automatically: "Pep troidigezh a zo ur reked kaset da YouTube. An treiñ emgefre a gas kalz muioc'h a rekedoù, ar pezh a lak YouTube da vezañ techetoc'h da vevenniñ ent padennek ar rekedoù eus ho kennask."

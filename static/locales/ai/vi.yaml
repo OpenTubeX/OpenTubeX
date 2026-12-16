@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Giữ lại danh sách phát"
     Remove Playlists: "Xóa khỏi thiết bị này"
     Keep Playlists Failed: "Không thể giữ lại danh sách phát: {error}"
-    Rate Videos: "Thích và không thích video và bài đăng"
+    Show Ratings From YouTube: "Hiển thị lượt thích và không thích của bạn từ YouTube"
+    Ratings Notice: "Khi tắt, chỉ hiển thị lượt thích và không thích bạn thực hiện trong OpenTubeX, không hiển thị những lượt từ các ứng dụng YouTube khác."
     Sync Now: "Đồng bộ ngay"
     Synced: "Đã đồng bộ với YouTube"
     Sync Failed: "Không thể đồng bộ với YouTube: {error}"
@@ -2918,7 +2919,7 @@ Tooltips:
     Sync Playlists: "Danh sách phát YouTube, Xem sau và Video đã thích của bạn sẽ xuất hiện trong Danh sách phát của bạn, và những thay đổi bạn thực hiện với chúng tại đây cũng được áp dụng trên YouTube. Chúng không được đồng bộ sang các thiết bị khác của bạn và không được bao gồm khi bạn xuất tất cả danh sách phát hoặc sao lưu dữ liệu. Khi bạn tắt tùy chọn này hoặc đăng xuất, bạn có thể giữ chúng trên thiết bị này dưới dạng danh sách phát thông thường. Dù thế nào, chúng vẫn còn trên YouTube."
     Add to YouTube Watch History: "Thêm video bạn phát vào lịch sử xem YouTube của bạn để đề xuất học hỏi từ đó, trừ khi lịch sử đang bị tạm dừng trên YouTube."
     YouTube Watch History: "YouTube có lưu các video bạn xem bằng kênh này trên mọi thiết bị hay không. Tắt tùy chọn này sẽ tạm dừng lịch sử xem trên YouTube."
-    Rate Videos: "Hiển thị nút thích và không thích trên video và bài đăng. Để hiển thị đánh giá của bạn, mỗi video bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những video nào, kể cả khi chúng không được thêm vào nhật ký xem. Đánh giá bài đăng không được tra cứu, nên chỉ những đánh giá bạn thực hiện ở đây mới hiển thị."
+    Show Ratings From YouTube: "Lượt thích và không thích bạn thực hiện ở đây luôn hiển thị. Tùy chọn này cũng hiển thị những lượt bạn đã thực hiện ở nơi khác, trên video, bình luận và các bài đăng mới nhất của kênh. Để tìm chúng, các video, bình luận và bài đăng bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những gì, kể cả khi chúng không được thêm vào nhật ký xem. Không thể tra cứu phiếu bầu trong cuộc thăm dò ý kiến và lượt thích của các bài đăng cũ hơn."
     Play With Account: "Thử lại ngay bằng tài khoản của bạn các video YouTube chặn khi chưa đăng nhập, như video giới hạn độ tuổi. Khi đó YouTube sẽ thấy bạn phát chúng."
   General Settings:
     Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."

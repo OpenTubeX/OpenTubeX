@@ -414,7 +414,8 @@ Settings:
     Keep Playlists: "Jäta esitusloendid alles"
     Remove Playlists: "Eemalda sellest seadmest"
     Keep Playlists Failed: "Esitusloendite allesjätmine nurjus: {error}"
-    Rate Videos: "Videote ja postituste meeldimine ja mittemeeldimine"
+    Show Ratings From YouTube: "Oma YouTube'i meeldimiste ja mittemeeldimiste näitamine"
+    Ratings Notice: "Kui see on väljas, näidatakse ainult meeldimisi ja mittemeeldimisi, mille sa OpenTubeXis annad, mitte teistes YouTube'i rakendustes antuid."
     Sync Now: "Sünkrooni kohe"
     Synced: "YouTube'iga sünkroonitud"
     Sync Failed: "YouTube'iga sünkroonimine nurjus: {error}"
@@ -2819,7 +2820,7 @@ Tooltips:
     Sync Playlists: "Sinu YouTube'i esitusloendid, „Vaata hiljem“ ja „Meeldivad videod“ kuvatakse jaotises „Sinu esitusloendid“ ning neis siin tehtud muudatused tehakse ka YouTube'is. Neid ei sünkroonita sinu teistesse seadmetesse ega kaasata, kui ekspordid kõik esitusloendid või varundad oma andmed. Kui lülitad selle välja või logid välja, saad need sellesse seadmesse tavaliste esitusloenditena alles jätta. Igal juhul jäävad need YouTube'i alles."
     Add to YouTube Watch History: "Lisab esitatud videod sinu YouTube'i vaatamiste ajalukku, et soovitused neist õpiksid, välja arvatud siis, kui ajalugu on YouTube'is peatatud."
     YouTube Watch History: "Kas YouTube salvestab videod, mida sa selle kanaliga vaatad, kõigis seadmetes. Selle väljalülitamine peatab YouTube'is vaatamiste ajaloo."
-    Rate Videos: "Näitab videotel ja postitustel meeldimise ja mittemeeldimise nuppe. Sinu hinnangu näitamiseks otsitakse iga avatud video sinu kontoga YouTube'ist üles, nii et YouTube saab teada, milliseid videoid sa avad, isegi kui neid sinu vaatamisajalukku ei lisata. Postituste hinnanguid ei otsita, seega näidatakse ainult neid, mille sa siin annad."
+    Show Ratings From YouTube: "Siin antud meeldimisi ja mittemeeldimisi näidatakse alati. See näitab ka neid, mille sa andsid mujal, videotel, kommentaaridel ja kanali uusimatel postitustel. Nende leidmiseks otsitakse sinu avatud videod, kommentaarid ja postitused sinu kontoga YouTube'ist üles, nii et YouTube saab teada, mida sa avad, isegi kui seda sinu vaatamisajalukku ei lisata. Hääli küsitlustes ja vanemate postituste meeldimisi ei saa üles otsida."
     Play With Account: "Laadib videod, mida YouTube ilma sisselogimiseta blokeerib, näiteks vanusepiiranguga videod, kohe uuesti sinu kontoga. Siis näeb YouTube, et sa neid esitad."
   General Settings:
     Translate Automatically: "Iga tõlge on päring YouTube'ile. Automaatne tõlkimine saadab neid palju rohkem, mistõttu on tõenäolisem, et YouTube piirab ajutiselt sinu ühenduse päringuid."
