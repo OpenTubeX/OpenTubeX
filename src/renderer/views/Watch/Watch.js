@@ -4457,14 +4457,18 @@ export default defineComponent({
           }
         }
         const localizedDescriptionText = parsedDescription ?? shortDescription
-        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated
+        const hasOriginalDescription = typeof result.basic_info.short_description === 'string'
+        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated.
+        // Without the original, the parsed one is all there is.
         const originalDescription = parsedDescription !== null &&
-          isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description ?? '')
+          (!hasOriginalDescription || isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description))
           ? parsedDescription
           : shortDescription
         this.videoDescription = avoidTranslation ? originalDescription : localizedDescriptionText
+        // The metadata history must not record the possibly translated description as the original
+        if (!hasOriginalDescription) this.videoMetadataIncomplete = true
         // Without the player response, the original texts are unknown.
-        this.videoMetadataTexts = result.basic_info.title?.trim() && typeof result.basic_info.short_description === 'string'
+        this.videoMetadataTexts = result.basic_info.title?.trim() && hasOriginalDescription
           ? {
               title: originalTitle,
               description: result.basic_info.short_description,
@@ -4608,7 +4612,7 @@ export default defineComponent({
                 : 'keyMoments'
             } else {
               const chapterDescription = avoidTranslation
-                ? result.basic_info.short_description
+                ? result.basic_info.short_description ?? localizedDescription?.text
                 : localizedDescription?.text || result.basic_info.short_description
               chapters = this.extractChaptersFromDescription(chapterDescription ?? '')
             }

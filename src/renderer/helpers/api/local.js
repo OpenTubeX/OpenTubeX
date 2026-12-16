@@ -41,6 +41,7 @@ import { parseLocalVideoSummary } from '../video-summary'
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
 import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
+import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
@@ -2193,6 +2194,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     throw error
   })
   if (playerResponse.data?.playabilityStatus?.status !== 'OK') await rejectPostId()
+  playerResponse.data = withPlaybackMetadata(id, playerResponse.data, !!reloadPlaybackContext)
 
   const context = htmlExtracts.session.context
 

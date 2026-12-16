@@ -13,6 +13,7 @@ import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvr
 import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../src/removedVideos.js'
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 import { withTimeoutFallback } from '../../src/sharedUtils.js'
+import { withPlaybackMetadata } from '../../src/renderer/helpers/api/reload-player-metadata.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 /** @param {string} name */
@@ -113,6 +114,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     getPaidPromotionDurationMs,
     normalizeVideoPopularityResponse,
     getLocalPremiereState,
+    withPlaybackMetadata,
     getLiveDvrEnabled,
     getAndroidLiveHlsManifestUrl,
     getAndroidLiveDashManifestUrl,
@@ -149,12 +151,19 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
 
 test('SABR reloads bypass the embedded player response and return the server context', async () => {
   const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
+  await loader({
+    details: { shortDescription: 'Original description' },
+    microformat: { playerMicroformatRenderer: { category: 'Gaming' } }
+  }).load('testVideo01')
+  // YouTube's answer to the reload has the new streams, but not the video's description and category
   const { load, playerRequests } = loader()
-  await load('testVideo01', { reloadPlaybackContext })
+  const { info } = await load('testVideo01', { reloadPlaybackContext })
   assert.equal(playerRequests.length, 1)
   assert.deepEqual(playerRequests[0].playbackContext.reloadPlaybackContext, reloadPlaybackContext)
   assert.equal(playerRequests[0].playbackContext.contentPlaybackContext.signatureTimestamp, 1)
   assert.equal(playerRequests[0].serviceIntegrityDimensions.poToken, 'token')
+  assert.equal(info.basic_info.short_description, 'Original description')
+  assert.equal(info.basic_info.category, 'Gaming')
 })
 
 test('requests watch metadata while the player script is pending', async () => {
