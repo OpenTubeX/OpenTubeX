@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../src/history.js'
-import { mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../src/search-history.js'
+import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../src/search-history.js'
 import * as seenVideos from '../../src/subscriptionSeenVideos.js'
 import * as seenMarks from '../../src/seenMarks.js'
 import { createIdQuery } from '../../src/datastores/idQuery.js'
@@ -64,6 +64,7 @@ function fixture() {
     ...seenMarks,
     migrateLegacyHistoryRecord,
     newestUniqueHistoryRecords,
+    getSearchHistoryEntryKeyFromEntry,
     mergeSearchHistoryEntries,
     resolveSearchHistoryEntry,
     sortSearchHistoryByLastUpdatedAt,

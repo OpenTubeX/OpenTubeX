@@ -170,6 +170,17 @@ test('searches, removals, and clears sync between devices without bringing remov
   assert.equal(server.uploads, uploads)
 })
 
+test('a search removed in another window while a sync merges stays removed', async (t) => {
+  const handlers = createSearchHistory(t)
+  const now = Date.now()
+  const saved = await handlers.upsert({ query: 'removed meanwhile', lastUpdatedAt: now - 1000 })
+  // The sync read the history and the marks before the removal.
+  const merge = mergeSearchHistorySync([{ entries: await handlers.find() }])
+  await handlers.delete(saved._id)
+  await handlers.mergeSynced({ ...merge, cutoff: null })
+  assert.deepEqual(await handlers.find(), [])
+})
+
 test('the retention period removes expired searches that another device still has', async (t) => {
   const server = { searchHistory: null, uploads: 0 }
   const phone = createDevice(t, server)

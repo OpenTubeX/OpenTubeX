@@ -173,6 +173,29 @@ export function normalizeCommentPinRecord(record) {
 }
 
 const pinStateText = pinState => JSON.stringify([pinState.commentIds, pinState.commentSnapshots])
+const compareText = (/** @type {string} */ a, /** @type {string} */ b) => a < b ? -1 : a > b ? 1 : 0
+
+/**
+ * Combines two devices' copies of the same comments, keeping the replies of
+ * both, and picks alike on every device whichever copy it has first.
+ * @param {Record<string, any>[]} left
+ * @param {Record<string, any>[]} right
+ * @returns {Record<string, any>[]} by ID
+ */
+function combineSnapshots(left, right) {
+  /** @type {Map<string, Record<string, any>>} */
+  const byId = new Map()
+  for (const snapshot of [...left, ...right]) {
+    const other = byId.get(snapshot.id)
+    if (!other) {
+      byId.set(snapshot.id, snapshot)
+      continue
+    }
+    const [first, second] = compareText(JSON.stringify(snapshot), JSON.stringify(other)) > 0 ? [snapshot, other] : [other, snapshot]
+    byId.set(snapshot.id, { ...first, replies: combineSnapshots(first.replies, second.replies) })
+  }
+  return [...byId.values()].sort((a, b) => compareText(a.id, b.id))
+}
 
 /**
  * The pins of every video and post, by `getCommentPinStorageKey`, as sync
@@ -207,11 +230,9 @@ export function mergeCommentPins(...values) {
         merged[contentKey] = pinState
       } else if (pinState.updatedAt === existing.updatedAt && pinStateText(pinState) !== pinStateText(existing)) {
         // Sorted, so every device combines them alike and the result stays put.
-        const byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0
-        const snapshots = new Map([...pinState.commentSnapshots, ...existing.commentSnapshots].map(snapshot => [snapshot.id, snapshot]))
         merged[contentKey] = normalizePinState({
           commentIds: [...new Set([...existing.commentIds, ...pinState.commentIds])].sort(),
-          commentSnapshots: [...snapshots.values()].sort(byId),
+          commentSnapshots: combineSnapshots(existing.commentSnapshots, pinState.commentSnapshots),
           updatedAt: existing.updatedAt,
         })
       }

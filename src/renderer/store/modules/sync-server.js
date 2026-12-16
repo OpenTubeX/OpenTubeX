@@ -73,7 +73,7 @@ import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../hel
 import { syncRssFeedSeenItems } from '../../helpers/rssFeedSeenItems'
 import { containsWatchStatsDevice, mergeWatchStats, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
 import { areJsonValuesEqual } from '../../helpers/jsonValues'
-import { DBCommentPinsHandlers, DBSearchHistoryHandlers, DBSettingHandlers, DBWatchStatsHandlers, getDataScope } from '../../../datastores/handlers/index'
+import { DBCommentPinsHandlers, DBSearchHistoryHandlers, DBSettingHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
 import { syncLiveReminders } from '../../helpers/sync-live-reminders'
 import { liveReminder } from '../../helpers/liveReminders'
 import { syncNotificationDismissals } from '../../helpers/sync-notification-dismissals'
@@ -976,14 +976,18 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           dataScope,
           cutoff: getRetentionCutoff(settings.searchHistoryRetentionDays),
           marks: searchHistorySyncMarks,
-          handlers: DBSearchHistoryHandlers,
+          // The data of the profile this sync merges, also after a profile switch
+          handlers: { find: () => withDataScope(dataScope, () => DBSearchHistoryHandlers.find()) },
         })
         searchHistorySentMarks = sent
         result.searchHistory = merged.entries.length
         break
       }
       case 'commentPins':
-        result.commentPins = await syncCommentPins(targetClient, DBCommentPinsHandlers)
+        result.commentPins = await syncCommentPins(targetClient, {
+          find: () => withDataScope(dataScope, () => DBCommentPinsHandlers.find()),
+          mergeImported: records => withDataScope(dataScope, () => DBCommentPinsHandlers.mergeImported(records)),
+        })
         break
       case 'profiles':
         {

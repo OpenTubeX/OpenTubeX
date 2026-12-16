@@ -1673,6 +1673,8 @@ class SearchHistory {
   static clearedAt = -Infinity
   /** When each query was last removed, for the same reason. */
   static removedAt = new Map()
+  /** When each search was last removed in any window, by its key, for sync merges that read before. */
+  static removedKeyAt = new Map()
 
   /**
    * Writes read the saved searches first, so they run one at a time and an
@@ -1756,7 +1758,9 @@ class SearchHistory {
         return lastUpdatedAt > clearedAt && (cutoff === null || lastUpdatedAt >= cutoff) &&
           lastUpdatedAt > (removedAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity)
       })
-      const merged = mergeSearchHistoryEntries(kept, entries)
+      // Removals and clears made in any window after the sync read the marks
+      const added = entries.filter(entry => entry.lastUpdatedAt > Math.max(this.clearedAt, this.removedKeyAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity))
+      const merged = mergeSearchHistoryEntries(kept, added)
       const byId = new Map(current.map(entry => [entry._id, entry]))
       const changed = merged.length !== current.length || merged.some(entry => {
         const saved = byId.get(entry._id)
@@ -1773,7 +1777,10 @@ class SearchHistory {
     const removedAt = Date.now()
     return this.runWrite(async () => {
       const [entry] = await this.db.searchHistory.findAsync({ _id })
-      if (entry != null) this.removedAt.set(entry.query ?? entry._id, removedAt)
+      if (entry != null) {
+        this.removedAt.set(entry.query ?? entry._id, removedAt)
+        this.removedKeyAt.set(getSearchHistoryEntryKeyFromEntry(entry), removedAt)
+      }
       return this.db.searchHistory.removeAsync({ _id: _id })
     })
   }
@@ -1792,6 +1799,7 @@ class SearchHistory {
   static deleteAll() {
     this.clearedAt = Date.now()
     this.removedAt.clear()
+    this.removedKeyAt.clear()
     return this.runWrite(() => this.db.searchHistory.removeAsync({}, { multi: true }))
   }
 }
@@ -2482,6 +2490,7 @@ function createScopedHandlers(scope) {
       static runWrite = createSerialQueue()
       static clearedAt = -Infinity
       static removedAt = new Map()
+      static removedKeyAt = new Map()
     },
     commentPins: class extends CommentPins {
       static db = scopedDb

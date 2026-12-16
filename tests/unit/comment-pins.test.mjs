@@ -371,7 +371,10 @@ test('removing a profile unpins its comments, also for the devices it syncs with
   const device = await createDevice(t)
   await device.saveCommentPins('removed:video:a', { commentIds: new Set(['a']), commentSnapshots: [] })
   await device.saveCommentPins('kept:video:a', { commentIds: new Set(['b']), commentSnapshots: [] })
+  // Pinned on a device whose clock is ahead
+  await device.handlers.mergeImported([{ _id: 'removed:video:ahead', commentIds: ['c'], commentSnapshots: [], updatedAt: Date.now() + 60_000 }])
   await device.removeProfileCommentPins('removed')
+  assert.deepEqual([...(await device.loadCommentPins('removed:video:ahead')).commentIds], [])
   assert.deepEqual([...(await device.loadCommentPins('removed:video:a')).commentIds], [])
   assert.deepEqual([...(await device.loadCommentPins('kept:video:a')).commentIds], ['b'])
   // A record without pins tells other devices to remove them, as an older pin there is older than it.
@@ -380,6 +383,24 @@ test('removing a profile unpins its comments, also for the devices it syncs with
     sharedPins.commentPinsByKey(await device.handlers.find())
   )
   assert.deepEqual(merged['removed:video:a'].commentIds, [])
+})
+
+test('devices with different copies of pins saved before they synced agree on one', () => {
+  const contentKey = 'profile-a:video:video-a'
+  const copy = (text, replies) => ({
+    [contentKey]: {
+      commentIds: ['root'],
+      commentSnapshots: [{ id: 'root', author: 'Author', text, replies: replies.map(id => ({ id, author: 'Replier', text: id, replies: [] })) }],
+      updatedAt: 0
+    }
+  })
+  const phone = copy('Phone copy', ['phone-reply'])
+  const laptop = copy('Laptop copy', ['laptop-reply'])
+  const merged = sharedPins.mergeCommentPins(phone, laptop)
+  assert.deepEqual(sharedPins.mergeCommentPins(laptop, phone), merged)
+  assert.deepEqual(sharedPins.mergeCommentPins(merged, phone), merged)
+  // Replies pinned on either device keep their copies.
+  assert.deepEqual(merged[contentKey].commentSnapshots[0].replies.map(reply => reply.id), ['laptop-reply', 'phone-reply'])
 })
 
 test('synced pins are sanitized like saved ones', () => {

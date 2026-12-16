@@ -229,6 +229,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     ...dataScopes,
     ...syncCollections,
     getDataScope: () => dataScope,
+    withDataScope: (_scope, operation) => operation(),
     deepCopy: structuredClone,
     createSyncServerRequestHeaders,
     CUSTOM_THEMES_SYNC_KEY,

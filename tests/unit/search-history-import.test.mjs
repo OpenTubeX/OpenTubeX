@@ -6,6 +6,7 @@ import { createStore } from 'vuex'
 import { toRaw } from 'vue'
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
 import {
+  getSearchHistoryEntryKeyFromEntry,
   getSearchHistoryEntryQuery,
   mergeSearchHistoryEntries,
   normalizeSearchHistoryEntry,
@@ -22,7 +23,7 @@ const source = await readFile(new URL('../../src/datastores/handlers/base.js', i
 function createSearchHistory(db) {
   return vm.runInNewContext(
     source.slice(source.indexOf('class SearchHistory {'), source.indexOf('\nclass SubscriptionCache {')) + '\nSearchHistory',
-    { db, createSerialQueue, ...backupReaders, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
+    { db, createSerialQueue, ...backupReaders, getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
   )
 }
 

@@ -96,10 +96,11 @@ export function mergePinnedCommentSnapshots(liveComments, commentSnapshots) {
  */
 export async function removeProfileCommentPins(profileId) {
   const prefix = `${profileId}:`
-  const updatedAt = Date.now()
+  const now = Date.now()
+  // Later than each pin, also when it came from a device whose clock is ahead
   const removed = (await withDataScope(null, () => DBCommentPinsHandlers.find()))
     .filter(record => record._id.startsWith(prefix) && record.commentIds.length > 0)
-    .map(({ _id }) => ({ _id, commentIds: [], commentSnapshots: [], updatedAt }))
+    .map(({ _id, updatedAt }) => ({ _id, commentIds: [], commentSnapshots: [], updatedAt: Math.max(now, updatedAt + 1) }))
   if (removed.length === 0) return
   await withDataScope(null, () => DBCommentPinsHandlers.mergeImported(removed))
   emitCommentPinsSaved()
