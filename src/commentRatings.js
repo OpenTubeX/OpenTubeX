@@ -42,6 +42,8 @@ const isId = value => typeof value === 'string' && value.length > 0 && value.len
  */
 export function isCommentRating(rating) {
   return rating !== null && typeof rating === 'object' && !Array.isArray(rating) &&
+    // Nothing besides the rating, so windows store and send no other data.
+    Object.keys(rating).length === 8 &&
     isId(rating.signInId) && (rating.pageId === '' || isId(rating.pageId)) && isId(rating.commentId) &&
     rating._id === commentRatingId(rating.signInId, rating.pageId, rating.commentId) &&
     (rating.rating === 'LIKE' || rating.rating === 'DISLIKE') &&

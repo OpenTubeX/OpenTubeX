@@ -68,6 +68,8 @@ test('accepts only well-formed comment ratings from windows', () => {
     { ...rating('a', 1), _id: commentRatingId('sign-in', '', 'b') },
     { ...rating('a', 1), rating: 'INDIFFERENT' },
     { ...rating('a', 1), count: -1 },
+    // Data besides the rating
+    { ...rating('a', 1), extra: 'x' },
     // A time to come, which the limit would never drop
     { ...rating('a', 1), ratedAt: Date.now() + 86_400_000 },
     { ...rating('a\nb', 1) },
@@ -217,4 +219,28 @@ test('a rating another window took back during a read stays taken back', async (
   await settle()
   assert.equal(getCommentRating('gone'), null)
   assert.equal(getCommentRating('kept'), 'DISLIKE')
+})
+
+test('a read after a failed one shows the saved ratings, not what arrived during the failed one', async () => {
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    // A window that listens already, which reads again for a new sign-in.
+    signIn('listening', async () => [])
+    getCommentRating('any')
+    await settle()
+    const { promise: failedRead, reject } = Promise.withResolvers()
+    let reads = 0
+    signIn('retried', () => ++reads === 1 ? failedRead : Promise.resolve([savedRating('retried', 'changed', 'DISLIKE')]))
+    getCommentRating('changed')
+    mocks.listener(SyncEvents.GENERAL.UPSERT, { rating: savedRating('retried', 'changed', 'LIKE'), removed: [] })
+    reject(new Error('Database busy'))
+    await settle()
+    // The saved rating changed again after the like, and the next read has it.
+    getCommentRating('changed')
+    await settle()
+    assert.equal(getCommentRating('changed'), 'DISLIKE')
+  } finally {
+    console.error = originalError
+  }
 })

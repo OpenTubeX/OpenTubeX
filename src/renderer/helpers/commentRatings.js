@@ -21,11 +21,12 @@ let loadedSignInId = null
 let loading = Promise.resolve(null)
 let listening = false
 /**
- * What other windows removed while a read is under way, which its older
- * snapshot still has: some ratings, or `all` of the sign-in's.
- * @type {{ ids: Set<string>, all: boolean } | null}
+ * What other windows changed while a read is under way, which is newer than
+ * its snapshot: the ratings they saved and removed, or whether they removed
+ * `all` of the sign-in's.
+ * @type {{ saved: Set<string>, removed: Set<string>, all: boolean } | null}
  */
-let removedDuringRead = null
+let changedDuringRead = null
 
 /**
  * Reads the saved ratings once per sign-in. Those of earlier sign-ins stay
@@ -35,23 +36,24 @@ let removedDuringRead = null
 function load(signInId) {
   if (loadedSignInId === signInId) return loading
   loadedSignInId = signInId
-  const removed = { ids: new Set(), all: false }
-  removedDuringRead = removed
+  const changed = { saved: new Set(), removed: new Set(), all: false }
+  changedDuringRead = changed
   loading = (async () => {
     let ratings
     try {
       ratings = await DBCommentRatingHandlers.find()
     } finally {
-      if (removedDuringRead === removed) removedDuringRead = null
+      if (changedDuringRead === changed) changedDuringRead = null
     }
     if (loadedSignInId !== signInId) return null
-    // Changes of other windows that arrived during the read are newer.
-    for (const [id, rating] of stored) {
-      if (rating.signInId !== signInId) stored.delete(id)
+    // The snapshot replaces what earlier reads left, except for newer changes.
+    for (const id of stored.keys()) {
+      if (!changed.saved.has(id)) stored.delete(id)
     }
-    if (!removed.all) {
+    if (!changed.all) {
       for (const rating of ratings) {
-        if (rating.signInId === signInId && !stored.has(rating._id) && !removed.ids.has(rating._id)) stored.set(rating._id, rating)
+        const id = rating._id
+        if (rating.signInId === signInId && !changed.saved.has(id) && !changed.removed.has(id)) stored.set(id, rating)
       }
     }
     // After filling them, so the changes made since the read apply on top.
@@ -79,6 +81,7 @@ function applyChange(event, data) {
     case SyncEvents.GENERAL.UPSERT:
       for (const id of data.removed) evict(id)
       if (data.rating.signInId === loadedSignInId) {
+        changedDuringRead?.saved.add(data.rating._id)
         stored.set(data.rating._id, data.rating)
         refresh(data.rating._id)
       }
@@ -89,7 +92,7 @@ function applyChange(event, data) {
     // A sign-in ended, see `deleteSignIn`
     case SyncEvents.GENERAL.DELETE_ALL:
       if (data !== loadedSignInId) break
-      if (removedDuringRead) removedDuringRead.all = true
+      if (changedDuringRead) changedDuringRead.all = true
       stored.clear()
       ratings.forgetAll()
       for (const id of [...shownCounts.keys()]) {
@@ -105,7 +108,8 @@ function applyChange(event, data) {
  */
 function forget(id) {
   stored.delete(id)
-  removedDuringRead?.ids.add(id)
+  changedDuringRead?.removed.add(id)
+  changedDuringRead?.saved.delete(id)
   refresh(id)
 }
 
@@ -116,7 +120,8 @@ function forget(id) {
  */
 function evict(id) {
   stored.delete(id)
-  removedDuringRead?.ids.add(id)
+  changedDuringRead?.removed.add(id)
+  changedDuringRead?.saved.delete(id)
   if (!ratings.isPending(id)) refresh(id)
 }
 

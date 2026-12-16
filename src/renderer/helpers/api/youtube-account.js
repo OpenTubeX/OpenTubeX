@@ -558,8 +558,9 @@ export async function signOutOfYouTubeAccount() {
   const { credentials: { refresh_token: refreshToken }, signInId } = store.getters.getYouTubeAccount
   signedOutRefreshTokens.add(refreshToken)
   const removed = await store.dispatch('updateYouTubeAccount', null)
-  // Deleting the ratings does not hold up the revocation.
-  const [revoked] = await Promise.all([revokeSignIn(refreshToken), deleteCommentRatings(signInId)])
+  // Deleting the ratings holds up neither the revocation nor its result.
+  deleteCommentRatings(signInId)
+  const revoked = await revokeSignIn(refreshToken)
   if (!removed) throw new Error('Could not remove the YouTube account from this device')
   return revoked
 }
