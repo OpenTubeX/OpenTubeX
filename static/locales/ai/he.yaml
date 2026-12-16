@@ -332,7 +332,6 @@ Subscriptions:
     Platform Description: אפשר לעקוב אחר ערוצים ב־{platform} כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
     Add Channel: הוספת ערוץ
     Search Or Paste Channel: חפשו או הדביקו כתובת של ערוץ
-    Invalid Channel: יש להזין כתובת של דף ערוץ ב־Twitch, ב־SoundCloud, ב־PeerTube, ב־Rumble, ב־Odysee, ב־Dailymotion או ב־media.ccc.de.
     Channel Not Found: אין ערוץ בכתובת הזאת.
     Channel Already Followed: כבר עוקבים אחר הערוץ הזה.
     Channel Could Not Be Loaded: לא ניתן היה לטעון את הערוץ.
@@ -3385,6 +3384,7 @@ Channels:
   Last Upload Unknown: ההעלאה האחרונה לא ידועה
   Refresh Failed: הרענון נכשל
   List View: תצוגת רשימה
+  Grid View: תצוגת רשת
   Channel Column: ערוץ
   More Groups: +{count}
   Unsubscribe Selected Prompt: לבטל את המינוי על ערוץ אחד? | לבטל את המינוי על {count} ערוצים? | לבטל את המינוי על {count} ערוצים?

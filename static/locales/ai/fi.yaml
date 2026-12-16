@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Seuraa kanavia palvelussa {platform}, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
     Add Channel: Lisää kanava
     Search Or Paste Channel: Hae tai liitä kanavan osoite
-    Invalid Channel: Kirjoita kanavasivun osoite palvelusta Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion tai media.ccc.de.
     Channel Not Found: Tässä osoitteessa ei ole kanavaa.
     Channel Already Followed: Seuraat jo tätä kanavaa.
     Channel Could Not Be Loaded: Kanavaa ei voitu ladata.
@@ -3331,6 +3330,7 @@ Channels:
   Last Upload Unknown: Viimeisin lataus tuntematon
   Refresh Failed: Päivitys epäonnistui
   List View: Listanäkymä
+  Grid View: Ruudukkonäkymä
   Channel Column: Kanava
   More Groups: +{count}
   Unsubscribe Selected Prompt: Perutaanko 1 kanavan tilaus? | Perutaanko {count} kanavan tilaus?

@@ -494,15 +494,17 @@ test.describe('managing channels in the list view', () => {
     await goTo(page, 'subscribedchannels')
     await page.getByRole('button', { name: 'List view' }).click()
     const row = name => page.locator('#subscribedChannelsList .channel', { hasText: name })
+    // The label covers the shared checkbox's input, as for the mouse
+    const checkbox = name => row(name).locator('.selectionCheckbox label')
     await expect(row('Alpha Channel').locator('.groupChip')).toHaveText(['Music'])
     await expect(row('Beta Channel').locator('.groupChip')).toHaveText(['Ungrouped'])
 
     // Shift+click selects the channels in between too
-    await page.getByRole('checkbox', { name: 'Alpha Channel' }).click()
-    await page.getByRole('checkbox', { name: 'Gamma Channel' }).click({ modifiers: ['Shift'] })
+    await checkbox('Alpha Channel').click()
+    await checkbox('Gamma Channel').click({ modifiers: ['Shift'] })
     const bulkBar = page.getByRole('toolbar', { name: '3 selected' })
     await expect(bulkBar).toBeVisible()
-    await page.getByRole('checkbox', { name: 'Alpha Channel' }).click()
+    await checkbox('Alpha Channel').click()
     await expect(page.getByRole('toolbar', { name: '2 selected' })).toBeVisible()
 
     await page.getByRole('toolbar').getByRole('button', { name: 'Groups' }).click()
@@ -518,8 +520,8 @@ test.describe('managing channels in the list view', () => {
     await groups(page).getByRole('tab', { name: 'All' }).click()
 
     // Selections outside the search stay, and the confirmation counts them
-    await page.getByRole('checkbox', { name: 'Alpha Channel' }).click()
-    await page.getByRole('checkbox', { name: 'Gamma Channel' }).click()
+    await checkbox('Alpha Channel').click()
+    await checkbox('Gamma Channel').click()
     await page.getByRole('button', { name: 'Search Channels' }).click()
     await page.getByRole('searchbox', { name: 'Search Channels' }).fill('Alpha')
     await expect(channelNames(page)).toHaveText(['Alpha Channel'])

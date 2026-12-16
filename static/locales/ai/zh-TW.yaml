@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: 追隨 {platform} 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
     Add Channel: 新增頻道
     Search Or Paste Channel: 搜尋或貼上頻道網址
-    Invalid Channel: 請輸入 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion 或 media.ccc.de 上頻道頁面的網址。
     Channel Not Found: 這個網址沒有頻道。
     Channel Already Followed: 您已追隨這個頻道。
     Channel Could Not Be Loaded: 無法載入頻道。
@@ -3325,6 +3324,7 @@ Channels:
   Last Upload Unknown: 最後上傳時間不明
   Refresh Failed: 重新整理失敗
   List View: 清單檢視
+  Grid View: 格狀檢視
   Channel Column: 頻道
   More Groups: +{count}
   Unsubscribe Selected Prompt: 要取消訂閱 {count} 個頻道嗎？

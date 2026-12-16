@@ -332,7 +332,6 @@ Subscriptions:
     Platform Description: Volg kanalen op {platform} om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
     Add Channel: Kanaal toevoegen
     Search Or Paste Channel: Zoek of plak een kanaaladres
-    Invalid Channel: Voer het adres in van een kanaalpagina op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion of media.ccc.de.
     Channel Not Found: Er is geen kanaal op dit adres.
     Channel Already Followed: Je volgt dit kanaal al.
     Channel Could Not Be Loaded: Het kanaal kon niet worden geladen.
@@ -3394,6 +3393,7 @@ Channels:
   Last Upload Unknown: Laatste upload onbekend
   Refresh Failed: Vernieuwen mislukt
   List View: Lijstweergave
+  Grid View: Rasterweergave
   Channel Column: Kanaal
   More Groups: +{count}
   Unsubscribe Selected Prompt: Deabonneren van 1 kanaal? | Deabonneren van {count} kanalen?

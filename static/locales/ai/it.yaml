@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Segui canali su {platform} per vedere i loro caricamenti nella scheda Piattaforme delle tue iscrizioni. Trova i canali con la ricerca o aggiungili tramite l’indirizzo della loro pagina. I loro contenuti vengono riprodotti con yt-dlp.
     Add Channel: Aggiungi canale
     Search Or Paste Channel: Cerca o incolla l'indirizzo di un canale
-    Invalid Channel: Inserisci l’indirizzo della pagina di un canale su Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion o media.ccc.de.
     Channel Not Found: Non esiste alcun canale a questo indirizzo.
     Channel Already Followed: Segui già questo canale.
     Channel Could Not Be Loaded: Impossibile caricare il canale.
@@ -3322,6 +3321,7 @@ Channels:
   Last Upload Unknown: Ultimo caricamento sconosciuto
   Refresh Failed: Aggiornamento non riuscito
   List View: Vista elenco
+  Grid View: Vista griglia
   Channel Column: Canale
   More Groups: +{count}
   Unsubscribe Selected Prompt: Disiscriversi da 1 canale? | Disiscriversi da {count} di canali? | Disiscriversi da {count} canali?

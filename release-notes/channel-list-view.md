@@ -2,7 +2,7 @@
 category: feature
 ---
 
-The Channels page can switch to a list view with each channel's groups and last upload, where several channels can be added to groups, change their subscription settings or be unsubscribed at once. Groups also get an Ungrouped tab, and channels a Recently Added sort.
+The Channels page can list channels with their groups and last upload, and add several to groups, change their subscription settings or unsubscribe from them at once. Groups get an Ungrouped tab and channels a Recently Added sort. Its search also subscribes to pasted YouTube channel addresses.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/34f37799-f36c-4e2f-acac-68b4fdb876c2">

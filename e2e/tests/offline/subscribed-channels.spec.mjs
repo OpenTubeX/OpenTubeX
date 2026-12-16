@@ -1,4 +1,8 @@
+import { readFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
+
 import { test, expect, goTo, readDatastore } from '../../helpers/app.mjs'
+import { mockUnplayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -330,6 +334,28 @@ test.describe('subscribed channels', () => {
     await expect(page.getByText('1 channel(s) found.')).toBeVisible()
     await expect(page.locator('.channel', { hasText: 'Beta Channel' })).toBeVisible()
     await expect(page.locator('.channel', { hasText: 'Alpha Channel' })).toHaveCount(0)
+  })
+
+  test('subscribes to the channel of a pasted YouTube address', async ({ app, page }) => {
+    await mockUnplayableWatchPage(app, page)
+    const channelPage = gunzipSync(await readFile(new URL('../../fixtures/innertube/channel/loads-the-glitch-channel-home-and-playlists-tabs/browse-4f0ffb6cfdfa.0.json.gz', import.meta.url)))
+    await page.route('**/youtubei/v1/browse*', route => route.fulfill({ contentType: 'application/json', body: channelPage }))
+    await goTo(page, 'subscribedchannels')
+
+    await page.getByRole('button', { name: 'Search Channels' }).click()
+    const input = page.getByRole('searchbox', { name: 'Search Channels' })
+    await app.electronApp.evaluate(({ clipboard }) => clipboard.writeText('https://www.youtube.com/channel/UCn_FAXem2-e3HQvmK-mOH4g/videos'))
+    await input.press('ControlOrMeta+V')
+    await expect(page.locator('#subscribedChannelsList .channelName')).toHaveText(['Alpha Channel', 'Beta Channel', 'GLITCH'])
+    await expect(input).toHaveValue('')
+    await expect.poll(() => {
+      const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+      return records.filter(record => record._id === 'allChannels').at(-1).subscriptions.map(channel => channel.id)
+    }).toContain('UCn_FAXem2-e3HQvmK-mOH4g')
+
+    await input.fill('https://www.youtube.com/channel/UCn_FAXem2-e3HQvmK-mOH4g')
+    await input.press('Enter')
+    await expect(page.getByText('You already follow this channel.')).toBeVisible()
   })
 
   test('an activity filter stays removable when it leaves no channel of a single subscription', async ({ page }) => {

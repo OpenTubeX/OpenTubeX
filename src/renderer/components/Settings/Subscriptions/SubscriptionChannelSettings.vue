@@ -117,21 +117,13 @@
             :aria-labelledby="`${id}-channel-${index}`"
           >
             <div class="channelIdentity">
-              <button
-                type="button"
+              <FtCheckboxList
                 class="channelSelectionOption"
-                :class="{ selected: isChannelSelected(channel.id) }"
-                role="checkbox"
-                :aria-checked="isChannelSelected(channel.id)"
-                :aria-labelledby="`${id}-channel-${index}`"
-                @click="toggleChannelSelection(channel.id)"
-              >
-                <FtIcon
-                  v-if="isChannelSelected(channel.id)"
-                  :icon="['fas', 'check']"
-                  aria-hidden="true"
-                />
-              </button>
+                :model-value="isChannelSelected(channel.id) ? [channel.id] : []"
+                :labels="[channel.name]"
+                :values="[channel.id]"
+                @update:model-value="toggleChannelSelection(channel.id)"
+              />
               <FtRetryImage
                 v-if="channel.thumbnail"
                 :fallback-icon="['fas', 'circle-user']"
@@ -197,6 +189,7 @@ import { useI18n } from 'vue-i18n'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../../helpers/subscription-settings-sync'
 import FtButton from '../../FtButton/FtButton.vue'
+import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
 import { useListPagination } from '../../../composables/useListPagination'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
@@ -241,7 +234,7 @@ const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedCh
   append: true,
   resetOn: searchQuery,
   scrollTarget: channelSettingsScroller,
-  focusItem: index => channelSettingsContent.value?.querySelectorAll('.channelSelectionOption')[index]?.focus()
+  focusItem: index => channelSettingsContent.value?.querySelectorAll('.channelSelectionOption input')[index]?.focus()
 })
 
 const selectedChannels = computed(() => channels.value.filter(channel => (

@@ -334,7 +334,6 @@ Subscriptions:
     Platform Description: Følg kanaler på {platform} for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
     Add Channel: Tilføj kanal
     Search Or Paste Channel: Søg, eller indsæt en kanaladresse
-    Invalid Channel: Indtast adressen på en kanalside på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion eller media.ccc.de.
     Channel Not Found: Der er ingen kanal på denne adresse.
     Channel Already Followed: Du følger allerede denne kanal.
     Channel Could Not Be Loaded: Kanalen kunne ikke indlæses.
@@ -3418,6 +3417,7 @@ Channels:
   Last Upload Unknown: Seneste upload ukendt
   Refresh Failed: Opdatering mislykkedes
   List View: Listevisning
+  Grid View: Gittervisning
   Channel Column: Kanal
   More Groups: +{count}
   Unsubscribe Selected Prompt: Afmeld 1 kanal? | Afmeld {count} kanaler?

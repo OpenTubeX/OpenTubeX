@@ -347,7 +347,6 @@ Subscriptions:
     Platform Description: '{platform}의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.'
     Add Channel: 채널 추가
     Search Or Paste Channel: 검색하거나 채널 주소 붙여넣기
-    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion 또는 media.ccc.de의 채널 페이지 주소를 입력하세요.
     Channel Not Found: 이 주소에 채널이 없습니다.
     Channel Already Followed: 이미 이 채널을 팔로우하고 있습니다.
     Channel Could Not Be Loaded: 채널을 불러올 수 없습니다.
@@ -3788,6 +3787,7 @@ Channels:
   Last Upload Unknown: 마지막 업로드 알 수 없음
   Refresh Failed: 새로 고침 실패
   List View: 리스트 보기
+  Grid View: 그리드 보기
   Channel Column: 채널
   More Groups: +{count}
   Unsubscribe Selected Prompt: 채널 {count}개의 구독을 취소하시겠습니까?

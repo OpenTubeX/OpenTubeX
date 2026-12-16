@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Theo dõi các kênh trên {platform} để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Add Channel: Thêm kênh
     Search Or Paste Channel: Tìm kiếm hoặc dán địa chỉ kênh
-    Invalid Channel: Nhập địa chỉ trang của một kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion hoặc media.ccc.de.
     Channel Not Found: Không có kênh nào ở địa chỉ này.
     Channel Already Followed: Bạn đã theo dõi kênh này rồi.
     Channel Could Not Be Loaded: Không thể tải kênh.
@@ -3341,6 +3340,7 @@ Channels:
   Last Upload Unknown: Không rõ lần tải lên gần nhất
   Refresh Failed: Không thể làm mới
   List View: Chế độ danh sách
+  Grid View: Chế độ lưới
   Channel Column: Kênh
   More Groups: +{count}
   Unsubscribe Selected Prompt: Hủy đăng ký {count} kênh?

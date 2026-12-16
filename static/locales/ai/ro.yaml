@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Urmărește canale de pe {platform} pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
     Add Channel: Adaugă canal
     Search Or Paste Channel: Căutați sau lipiți adresa unui canal
-    Invalid Channel: Introdu adresa paginii unui canal de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion sau media.ccc.de.
     Channel Not Found: Nu există niciun canal la această adresă.
     Channel Already Followed: Urmărești deja acest canal.
     Channel Could Not Be Loaded: Canalul nu a putut fi încărcat.
@@ -3328,6 +3327,7 @@ Channels:
   Last Upload Unknown: Ultima încărcare necunoscută
   Refresh Failed: Reîmprospătarea a eșuat
   List View: Vizualizare listă
+  Grid View: Vizualizare grilă
   Channel Column: Canal
   More Groups: +{count}
   Unsubscribe Selected Prompt: Vă dezabonați de la 1 canal? | Vă dezabonați de la {count} canale? | Vă dezabonați de la {count} de canale?

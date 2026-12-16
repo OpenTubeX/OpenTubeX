@@ -100,13 +100,13 @@ export function resolveChannelId(url, backendPreference) {
 }
 
 /**
- * Loads the name, avatar, handle and subscriber count of a channel with the
+ * Loads the ID, name, avatar, handle and subscriber count of a channel with the
  * preferred backend and its fallback.
  * @param {string} channelId the ID, or the handle or name from the URL
  * @param {string} url the youtube.com URL of the channel, to resolve names
  * @param {{ preference: string, fallback: boolean }} backendOptions
  * @param {AbortSignal} signal
- * @returns {Promise<{ name: string, thumbnail: string | null, handle: string | null, subscriberCount: number | null } | null>}
+ * @returns {Promise<{ id: string, name: string, thumbnail: string | null, handle: string | null, subscriberCount: number | null } | null>}
  * null for channels that were not found, which also happens when resolving a name fails to connect
  */
 export async function loadChannelSummary(channelId, url, backendOptions, signal) {
@@ -124,6 +124,7 @@ export async function loadChannelSummary(channelId, url, backendOptions, signal)
     const { name, thumbnailUrl, handle, subscriberText } = parseLocalChannelHeader(channel)
     const subscriberCount = subscriberText ? parseInRequestLanguage(channel, () => parseLocalSubscriberCount(subscriberText)) : NaN
     return {
+      id,
       name,
       thumbnail: thumbnailUrl?.startsWith('//') ? `https:${thumbnailUrl}` : thumbnailUrl ?? null,
       handle,
@@ -135,6 +136,7 @@ export async function loadChannelSummary(channelId, url, backendOptions, signal)
     if (id === null) return null
     const channel = await invidiousGetChannelInfo(id, signal)
     return {
+      id,
       name: channel.author,
       // Yattee servers can return channels without avatars
       thumbnail: youtubeImageUrlToInvidious(channel.authorThumbnails.at(-1)?.url ?? null),

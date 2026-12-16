@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Ikuti kanal di {platform} untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Add Channel: Tambah Kanal
     Search Or Paste Channel: Cari atau tempel alamat kanal
-    Invalid Channel: Masukkan alamat halaman kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, atau media.ccc.de.
     Channel Not Found: Tidak ada kanal di alamat ini.
     Channel Already Followed: Anda sudah mengikuti kanal ini.
     Channel Could Not Be Loaded: Kanal tidak dapat dimuat.
@@ -3338,6 +3337,7 @@ Channels:
   Last Upload Unknown: Unggahan terakhir tidak diketahui
   Refresh Failed: Gagal menyegarkan
   List View: Tampilan daftar
+  Grid View: Tampilan kisi
   Channel Column: Kanal
   More Groups: +{count}
   Unsubscribe Selected Prompt: Berhenti berlangganan {count} kanal?

@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Jarraitu {platform} plataformako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
     Add Channel: Gehitu kanala
     Search Or Paste Channel: Bilatu edo itsatsi kanal baten helbidea
-    Invalid Channel: Idatzi Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion edo media.ccc.de plataformako kanal-orri baten helbidea.
     Channel Not Found: Ez dago kanalik helbide honetan.
     Channel Already Followed: Dagoeneko jarraitzen diozu kanal honi.
     Channel Could Not Be Loaded: Ezin izan da kanala kargatu.
@@ -3332,6 +3331,7 @@ Channels:
   Last Upload Unknown: Azken igoera ezezaguna
   Refresh Failed: Freskatzeak huts egin du
   List View: Zerrenda-ikuspegia
+  Grid View: Sareta-ikuspegia
   Channel Column: Kanala
   More Groups: +{count}
   Unsubscribe Selected Prompt: Kanal baten harpidetza kendu? | {count} kanalen harpidetza kendu?

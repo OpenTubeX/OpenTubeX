@@ -129,49 +129,43 @@
   min-inline-size: 0;
 }
 
+/* The shared checkbox, with the box in the middle of its touch target. Its
+   label names the channel for screen readers only. It selects channels
+   instead of holding a setting, so it reserves no gutter for changed-setting
+   markers. */
 .channelSelectionOption {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: var(--text-with-main-color);
-  cursor: pointer;
   display: flex;
   flex: none;
-  justify-content: center;
+  inline-size: 44px;
+}
+
+.channelSelectionOption.pure-checkbox {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.channelSelectionOption.pure-checkbox :deep(label) {
+  flex: 1;
   min-block-size: 44px;
-  min-inline-size: 44px;
   padding: 0;
-  position: relative;
 }
 
-.channelSelectionOption::before {
-  block-size: 18px;
-  border: 2px solid var(--primary-text-color);
-  border-radius: var(--shape-corner-extra-small);
-  box-sizing: border-box;
-  content: '';
-  inline-size: 18px;
+.channelSelectionOption.pure-checkbox :deep(label::before) {
+  inset-inline-start: calc(50% - 9px);
+}
+
+.channelSelectionOption.pure-checkbox :deep(label::after),
+.channelSelectionOption :deep(.checkboxStateLayer) {
+  inset-inline-start: 50%;
+}
+
+.channelSelectionOption :deep(.checkboxLabelText) {
   position: absolute;
-}
-
-.channelSelectionOption:is(:hover, :focus-visible)::before {
-  border-color: var(--primary-color);
-}
-
-.channelSelectionOption:focus-visible {
-  outline: 2px solid var(--primary-color);
-  outline-offset: -2px;
-}
-
-.channelSelectionOption.selected::before {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-}
-
-.channelSelectionOption .ft-icon {
-  font-size: 12px;
-  position: relative;
-  z-index: 1;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .channelThumbnail {
