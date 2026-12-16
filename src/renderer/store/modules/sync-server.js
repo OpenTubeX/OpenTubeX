@@ -973,6 +973,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         break
       case 'searchHistory': {
         const { merged, sent } = await syncSearchHistory(targetClient, store, {
+          dataScope,
           marksScope: searchHistoryMarksScope(settings, dataScope),
           cutoff: getRetentionCutoff(settings.searchHistoryRetentionDays),
           marks: searchHistorySyncMarks,

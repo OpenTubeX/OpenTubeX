@@ -43,12 +43,18 @@ function createDevice(t, server) {
     getSearchHistory: async () => structuredClone(server.searchHistory),
     putSearchHistory: async value => { server.searchHistory = structuredClone(value); server.uploads++ },
   }
-  const store = { dispatch: async (type, merge) => { assert.equal(type, 'applySyncedSearchHistory'); await handlers.mergeSynced(merge) } }
+  const store = {
+    dispatch: async (type, { scope, ...merge }) => {
+      assert.equal(type, 'applySyncedSearchHistory')
+      assert.equal(scope, null)
+      await handlers.mergeSynced(merge)
+    }
+  }
   return {
     handlers,
     marks,
     async sync(cutoff = null) {
-      const { sent } = await syncSearchHistory(client, store, { marksScope: null, cutoff, marks, handlers })
+      const { sent } = await syncSearchHistory(client, store, { dataScope: null, marksScope: null, cutoff, marks, handlers })
       // The upload succeeded, see `persistUploaded`
       await marks.forget(null, sent)
     },
@@ -120,6 +126,20 @@ test('removal marks stay until a sync uploaded them, and ones made meanwhile sta
   assert.deepEqual(marks.read('profile'), { removals: [{ key: key('first'), at: 30 }], clearedAt: 25 })
   await marks.forget('profile', marks.read('profile'))
   assert.deepEqual(marks.read('profile'), { removals: [], clearedAt: 0 })
+})
+
+test('a window whose mark could not be saved keeps the marks other windows saved meanwhile', async () => {
+  const storage = memoryStorage()
+  let full = true
+  const failing = { ...storage, setItem: (...args) => { if (full) throw new Error('quota'); storage.setItem(...args) } }
+  const first = createSearchHistorySyncMarks(failing)
+  const second = createSearchHistorySyncMarks(storage)
+  await first.remove('scope', key('first'), 10)
+  assert.deepEqual(first.read('scope').removals, [{ key: key('first'), at: 10 }], 'the refused mark still counts')
+  full = false
+  await second.remove('scope', key('second'), 20)
+  await first.remove('scope', key('third'), 30)
+  assert.deepEqual(second.read('scope').removals.map(removal => removal.at).sort(), [10, 20, 30])
 })
 
 test('searches, removals, and clears sync between devices without bringing removed searches back', async (t) => {

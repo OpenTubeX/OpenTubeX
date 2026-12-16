@@ -330,7 +330,10 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
         settings[key[0].toLowerCase() + key.slice(1)] = value
       }
       // The datastore's merge, see `SearchHistory.mergeSynced`
-      if (action === 'applySyncedSearchHistory') local.searchHistory = value.entries.map(entry => ({ _id: entry.query, ...entry }))
+      if (action === 'applySyncedSearchHistory') {
+        assert.equal(value.scope, dataScope)
+        local.searchHistory = value.entries.map(entry => ({ _id: entry.query, ...entry }))
+      }
       if (action === 'updateChannelPlaybackSpeeds') settings.channelPlaybackSpeeds = value
       if (action === 'updateAutoplayVideos') settings.autoplayVideos = value
       if (action === 'updateBaseTheme') settings.baseTheme = value

@@ -103,13 +103,15 @@ const actions = {
   },
 
   /**
-   * Applies a merge of the synced search history, see `syncSearchHistory`.
+   * Applies a merge of the synced search history, see `syncSearchHistory`,
+   * to the data scope the sync merged, which a profile switch can replace
+   * meanwhile.
    * @param {any} param0
-   * @param {Parameters<typeof DBSearchHistoryHandlers.mergeSynced>[0]} merge
+   * @param {Parameters<typeof DBSearchHistoryHandlers.mergeSynced>[0] & { scope: string | null }} merge
    */
-  async applySyncedSearchHistory({ commit }, merge) {
-    const merged = await DBSearchHistoryHandlers.mergeSynced(merge)
-    if (merged !== null) commit('setSearchHistoryEntries', merged)
+  async applySyncedSearchHistory({ commit }, { scope, ...merge }) {
+    const merged = await withDataScope(scope, () => DBSearchHistoryHandlers.mergeSynced(merge))
+    if (merged !== null && getDataScope() === scope) commit('setSearchHistoryEntries', merged)
   },
 
   async removeSearchHistoryEntry({ commit, rootGetters, rootState, state }, _id) {

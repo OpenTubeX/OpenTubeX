@@ -167,6 +167,23 @@ export function searchHistoryMarksScope(settings, dataScope) {
  * @param {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null} storage
  */
 export function createSearchHistorySyncMarks(storage) {
+  /**
+   * @param {Record<string, SearchHistorySyncMarks>} left
+   * @param {Record<string, SearchHistorySyncMarks>} right
+   */
+  function combineAll(left, right) {
+    /** @type {Record<string, SearchHistorySyncMarks>} */
+    const all = {}
+    for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
+      const removals = new Map()
+      addRemovals(removals, left[key]?.removals)
+      addRemovals(removals, right[key]?.removals)
+      const clearedAt = Math.max(isTime(left[key]?.clearedAt) ? left[key].clearedAt : 0, isTime(right[key]?.clearedAt) ? right[key].clearedAt : 0)
+      all[key] = { removals: liveRemovals(removals, clearedAt, null), clearedAt }
+    }
+    return all
+  }
+
   // Without a working storage, the marks stay in this window until it closes.
   /** @type {Record<string, SearchHistorySyncMarks>} */
   let unsaved = {}
@@ -176,8 +193,10 @@ export function createSearchHistorySyncMarks(storage) {
   /** @returns {Record<string, SearchHistorySyncMarks>} */
   function readAll() {
     try {
-      const saved = storage && !writeFailed ? JSON.parse(storage.getItem(MARKS_STORAGE_KEY) ?? '{}') : unsaved
-      return isRecord(saved) ? saved : {}
+      const saved = storage ? JSON.parse(storage.getItem(MARKS_STORAGE_KEY) ?? '{}') : unsaved
+      // Marks only grow until a sync uploads them, so the refused ones combine
+      // with the ones other windows saved meanwhile.
+      return writeFailed ? combineAll(isRecord(saved) ? saved : {}, unsaved) : isRecord(saved) ? saved : {}
     } catch {
       return unsaved
     }
@@ -275,13 +294,13 @@ export const searchHistorySyncMarks = createSearchHistorySyncMarks(typeof localS
  * removals so devices that sync later remove them as well.
  * @param {{ getSearchHistory: () => Promise<unknown>, putSearchHistory: (value: SearchHistorySync) => Promise<void> }} client
  * @param {{ dispatch: (type: string, payload?: unknown) => Promise<any> }} store
- * @param {{ marksScope: string, cutoff: number | null, marks?: ReturnType<typeof createSearchHistorySyncMarks>, handlers: { find: () => Promise<any[]> } }} options
- *   `marksScope` is the `searchHistoryMarksScope` of the sync, `handlers` are
- *   the search history's datastore handlers
+ * @param {{ dataScope: string | null, marksScope: string, cutoff: number | null, marks?: ReturnType<typeof createSearchHistorySyncMarks>, handlers: { find: () => Promise<any[]> } }} options
+ *   `dataScope` is the profile data the sync merges, `marksScope` its
+ *   `searchHistoryMarksScope`, `handlers` the search history's datastore handlers
  * @returns {Promise<{ merged: SearchHistorySync, sent: SearchHistorySyncMarks }>} the merged
  *   collection, and the marks of this device it holds
  */
-export async function syncSearchHistory(client, store, { marksScope, cutoff, marks = searchHistorySyncMarks, handlers }) {
+export async function syncSearchHistory(client, store, { dataScope, marksScope, cutoff, marks = searchHistorySyncMarks, handlers }) {
   // The saved searches, as the Android background sync loads none into the store
   const [remoteValue, local] = await Promise.all([client.getSearchHistory(), handlers.find()])
   const remote = mergeSearchHistorySync([remoteValue])
@@ -293,6 +312,7 @@ export async function syncSearchHistory(client, store, { marksScope, cutoff, mar
   ], cutoff)
   // The datastore leaves out searches removed in any window since the read.
   await store.dispatch('applySyncedSearchHistory', {
+    scope: dataScope,
     entries: applied.entries,
     removals: applied.removals,
     clearedAt: applied.clearedAt,

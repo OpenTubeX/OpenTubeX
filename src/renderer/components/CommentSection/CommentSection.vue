@@ -683,6 +683,14 @@ function addReplyToPinnedSnapshot(parentId, reply) {
  * @param {(snapshot: Comment) => Comment} update
  */
 function updatePinnedSnapshot(rootId, update) {
+  changeCommentPins(() => updateLoadedPinnedSnapshot(rootId, update))
+}
+
+/**
+ * @param {string} rootId
+ * @param {(snapshot: Comment) => Comment} update
+ */
+function updateLoadedPinnedSnapshot(rootId, update) {
   const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
   if (!snapshot) return
 
@@ -812,6 +820,10 @@ function withLocalCommentChanges(comments) {
  * @param {string} rootId
  */
 function forgetDeletedCommentPins(commentId, rootId) {
+  changeCommentPins(() => forgetLoadedDeletedCommentPins(commentId, rootId))
+}
+
+function forgetLoadedDeletedCommentPins(commentId, rootId) {
   const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
   const commentIds = new Set(personalPinnedCommentIds.value)
   commentIds.delete(commentId)
@@ -887,27 +899,46 @@ function showCommentPins({ commentIds, commentSnapshots }, contentKey = commentP
   personalPinnedCommentSnapshots.value = commentSnapshots
 }
 
-async function readCommentPins(contentKey) {
+/** The pending read of the shown key's saved pins, or null */
+let commentPinRead = null
+
+function readCommentPins(contentKey) {
   const revision = ++commentPinRevision
-  try {
-    const pins = await loadCommentPins(contentKey, commentPinScope.value)
+  const read = loadCommentPins(contentKey, commentPinScope.value).then(pins => {
     if (revision === commentPinRevision && contentKey === commentPinStorageKey.value) showCommentPins(pins, contentKey)
-  } catch (error) {
-    console.error('Unable to load the pinned comments', error)
-  }
+  }, error => console.error('Unable to load the pinned comments', error)).finally(() => {
+    if (commentPinRead === read) commentPinRead = null
+  })
+  commentPinRead = read
+  return read
 }
 
 /**
- * Shows and saves the pins of the comments shown. Before their saved pins
- * have loaded, it reads them again instead.
+ * Runs a change of the pins once the shown key's saved pins have loaded, so
+ * it applies to them instead of replacing them. A change made while they
+ * load waits for them.
+ * @param {() => void} change
+ */
+function changeCommentPins(change) {
+  const contentKey = commentPinStorageKey.value
+  if (loadedCommentPinKey === contentKey) {
+    change()
+    return
+  }
+  // A read that failed is tried again.
+  const read = commentPinRead ?? readCommentPins(contentKey)
+  read.then(() => {
+    if (loadedCommentPinKey === contentKey && commentPinStorageKey.value === contentKey) change()
+  })
+}
+
+/**
+ * Shows and saves the pins of the comments shown, see `changeCommentPins`.
  * @param {{ commentIds: Set<string>, commentSnapshots: Comment[] }} pins
  */
 function setCommentPins(pins) {
   const contentKey = commentPinStorageKey.value
-  if (loadedCommentPinKey !== contentKey) {
-    readCommentPins(contentKey)
-    return
-  }
+  if (loadedCommentPinKey !== contentKey) return
   showCommentPins(pins, contentKey)
   saveCommentPins(contentKey, pins, commentPinScope.value).catch(error => console.error('Unable to save the pinned comments', error))
 }
@@ -1270,6 +1301,10 @@ function isCommentPersonallyPinned(commentId) {
 }
 
 function togglePersonalCommentPin(commentId, rootComment) {
+  changeCommentPins(() => toggleLoadedPersonalCommentPin(commentId, rootComment))
+}
+
+function toggleLoadedPersonalCommentPin(commentId, rootComment) {
   const commentIds = new Set(personalPinnedCommentIds.value)
   const isReply = commentId !== rootComment.id
   if (commentIds.has(commentId)) {
