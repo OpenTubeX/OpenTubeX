@@ -362,7 +362,7 @@
         </div>
       </section>
       <Teleport
-        v-if="activeRow"
+        v-if="activeRow && translationEnabled"
         :to="activeRow"
       >
         <button
@@ -1832,15 +1832,17 @@ onBeforeUnmount(() => {
  */
 async function sendComposerMessage(text) {
   const typed = toChatMessage(text)
-  if (!translateOutgoing.value || outgoingLanguage.value === '' || typed === '' || typed.startsWith('/')) {
+  if (!translateOutgoing.value || typed === '' || typed.startsWith('/')) {
     sendMessage(text)
     return
   }
-  if (sendingTranslation) return
+  // Nothing is sent untranslated while the stream's language is still loading.
+  if (sendingTranslation || outgoingLanguage.value === '') return
 
   const language = outgoingLanguage.value
-  // What the user answers when sending, which can change while the translation loads
+  // What the user answers when sending, and as whom, which can change while the translation loads
   const reply = replyTarget.value
+  const signInId = account.value?.signInId
   let preview = outgoingPreview.value
   if (preview?.source !== typed || preview.language !== language) {
     sendingTranslation = true
@@ -1856,6 +1858,7 @@ async function sendComposerMessage(text) {
       outgoingLoading.value = false
     }
   }
+  if (account.value?.signInId !== signInId || !translateOutgoing.value) return
   if (preview.text !== '') sendMessage(preview.text, false, reply, typed)
 }
 const caret = ref(0)

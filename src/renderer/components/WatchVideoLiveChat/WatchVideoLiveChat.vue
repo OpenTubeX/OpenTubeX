@@ -488,7 +488,7 @@
               </template>
             </div>
             <Teleport
-              v-if="activeRow"
+              v-if="activeRow && translationEnabled"
               :to="activeRow"
             >
               <button

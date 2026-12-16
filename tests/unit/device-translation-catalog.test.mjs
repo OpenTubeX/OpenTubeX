@@ -37,6 +37,9 @@ test('picks the newest complete release of each direction for the engine\'s mode
     ...files({ version: '4.0' }),
     ...files({ version: '3.5' }, ['model', 'lex']),
     ...files({ sourceLanguage: 'en', targetLanguage: 'ja', version: '3.0' }, ['model', 'lex', 'srcvocab', 'trgvocab']),
+    // Quality models aren't loaded, and a malformed location skips only its record
+    record('qualityModel', { version: '3.1' }),
+    ...files({ sourceLanguage: 'en', targetLanguage: 'pl', version: '3.0' }).map(record => ({ ...record, attachment: { ...record.attachment, location: 'https://[' } })),
     // A record that names another host is not downloaded
     ...files({ sourceLanguage: 'en', targetLanguage: 'ko', version: '3.0' }).map(record => ({
       ...record,
@@ -79,6 +82,7 @@ test('picks the newest release of the engine that the bundled loader runs', () =
 
 test('maps app and detected languages to the models, pivoting through English', () => {
   assert.equal(toModelLanguage('zh-TW'), 'zh-Hant')
+  assert.equal(toModelLanguage('zh-Hans-TW'), 'zh-Hans')
   assert.equal(toModelLanguage('zh', '我們這個說話'), 'zh-Hant')
   assert.equal(toModelLanguage('zh', '我们这个说话'), 'zh-Hans')
   assert.equal(toModelLanguage('no'), 'nb')

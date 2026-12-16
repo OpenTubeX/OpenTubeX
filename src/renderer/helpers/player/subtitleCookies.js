@@ -13,18 +13,19 @@ export function shouldUseSubtitleCookies(url, getters) {
  * @param {string} text
  * @param {string} targetLanguage
  * @param {string} [sourceLanguage]
+ * @param {'youtube' | 'device'} [service]
  * @returns {Promise<string>}
  */
-async function translateWithService(text, targetLanguage, sourceLanguage) {
+async function translateWithService(text, targetLanguage, sourceLanguage, service) {
   const { translateLines } = await import('../translation/index.js')
-  return await translateLines(text, targetLanguage, { sourceLanguage })
+  return await translateLines(text, targetLanguage, { sourceLanguage, service })
 }
 
 /**
  * @param {string} url
  * @param {Record<string, unknown>} getters
  * @param {{ ytDlpGetSubtitle: (url: string) => Promise<string | { error: string } | null> } | null} [bridge]
- * @param {(text: string, targetLanguage: string, sourceLanguage?: string) => Promise<string>} [translate]
+ * @param {(text: string, targetLanguage: string, sourceLanguage?: string, service?: 'youtube' | 'device') => Promise<string>} [translate]
  * @returns {Promise<string>}
  */
 export async function getSubtitleRequestUrl(url, getters, bridge, translate = translateWithService) {
@@ -40,9 +41,11 @@ export async function getSubtitleRequestUrl(url, getters, bridge, translate = tr
   // its language, which short caption lines are hard to detect from, and each
   // translation service keeps its own results.
   const sourceLanguage = new URL(url).searchParams.get('lang') ?? undefined
+  // A track is translated by one service, even if the setting changes while it loads.
+  const service = getters.getTranslationService
   return await getTranslatedCaptionUrl(url, translationLanguage,
-    (text, language) => translate(text, language, sourceLanguage), undefined,
-    `${getters.getTranslationService}\n${url}`)
+    (text, language) => translate(text, language, sourceLanguage, service), undefined,
+    `${service}\n${url}`)
 }
 
 /**

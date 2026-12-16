@@ -201,6 +201,8 @@ function runApp() {
 
   const devServerPort = process.env.OPENTUBEX_DEV_SERVER_PORT ?? '9080'
   const ROOT_APP_URL = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle/index.html'
+  // URL leaves custom schemes such as app: without an origin.
+  const ROOT_APP_ORIGIN = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle'
 
   let backendPreference = settingDefault('backendPreference')
   let backendFallback = settingDefault('backendFallback')
@@ -2397,11 +2399,12 @@ function runApp() {
         // quit during the lookup would otherwise lose their alerts.
         uploadNotifier.settle(),
         session.defaultSession.clearCache(),
+        // The app's own file system keeps the translation models it downloaded.
+        session.defaultSession.clearData({ dataTypes: ['fileSystems'], excludeOrigins: [ROOT_APP_ORIGIN] }),
         session.defaultSession.clearStorageData({
           storages: [
             'appcache',
             'cookies',
-            'filesystem',
             'indexdb',
             'shadercache',
             'websql',

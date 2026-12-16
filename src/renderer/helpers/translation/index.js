@@ -31,10 +31,11 @@ async function translateLinesOnDevice(lines, targetLanguage, sourceLanguage) {
  * @param {string} targetLanguage
  * @param {object} [options]
  * @param {string} [options.sourceLanguage] detected when missing, and by YouTube's service always
+ * @param {'youtube' | 'device'} [options.service] the service to use, such as for all the lines of a caption track; the selected one by default
  * @returns {Promise<string>} the translated lines
  */
-export async function translateLines(text, targetLanguage, { sourceLanguage } = {}) {
-  if (getService() === 'device') {
+export async function translateLines(text, targetLanguage, { sourceLanguage, service = getService() } = {}) {
+  if (service === 'device') {
     return (await translateLinesOnDevice(text.split('\n'), targetLanguage, sourceLanguage)).join('\n')
   }
   const { translateLines: translateWithYouTube } = await import('../api/local')
@@ -95,29 +96,30 @@ export async function translateChatMessages(texts, targetLanguage, { sourceLangu
     ? flattened.map(() => sourceLanguage)
     : await Promise.all(flattened.map(text => detectTextLanguage(text)))
 
-  /** @type {Map<string, number[]>} */
+  // Messages are grouped by the model language, as each script of Chinese has
+  // its own models, while ignored languages are detection codes, which cover both.
+  /** @type {Map<string, { language: string, modelLanguage: string, indexes: number[] }>} */
   const groups = new Map()
   languages.forEach((language, index) => {
-    const group = groups.get(language)
-    if (group) group.push(index)
-    else groups.set(language, [index])
+    const modelLanguage = toModelLanguage(language, flattened[index])
+    const key = `${language}\n${modelLanguage}`
+    const group = groups.get(key)
+    if (group) group.indexes.push(index)
+    else groups.set(key, { language, modelLanguage, indexes: [index] })
   })
 
   /** @type {(string | null | Error)[]} */
   const results = flattened.map(() => null)
   const device = getService() === 'device'
   const target = toModelLanguage(targetLanguage)
-  // Ignored languages are detection codes, such as `zh` for both scripts
   const skipped = new Set([...skippedLanguages, ...skippedLanguages.map(language => toModelLanguage(language))])
-  await Promise.all([...groups].map(async ([language, indexes]) => {
-    // Chinese messages tell their script by their characters, which the whole group shares a model for
-    const modelLanguage = toModelLanguage(language, indexes.map(index => flattened[index]).join('\n'))
+  await Promise.all([...groups.values()].map(async ({ language, modelLanguage, indexes }) => {
     if (modelLanguage === '' || modelLanguage === target || skipped.has(language) || skipped.has(modelLanguage)) return
 
     try {
       let translated
       if (device) {
-        translated = await translateLinesOnDevice(indexes.map(index => flattened[index]), targetLanguage, language)
+        translated = await translateLinesOnDevice(indexes.map(index => flattened[index]), targetLanguage, modelLanguage)
       } else {
         // YouTube's service rejects emoji and other symbols.
         indexes = indexes.filter(index => sanitizeCommentTranslationSource(flattened[index]).trim() !== '')

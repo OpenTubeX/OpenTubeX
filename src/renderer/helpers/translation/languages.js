@@ -46,8 +46,11 @@ export function toModelLanguage(language, text = '') {
   const [base, ...subtags] = language.replace('_', '-').split('-')
   const lowerBase = base.toLowerCase()
   if (lowerBase === 'zh') {
-    if (subtags.some(subtag => /^(?:hant|tw|hk|mo)$/i.test(subtag))) return 'zh-Hant'
-    if (subtags.some(subtag => /^(?:hans|cn|sg)$/i.test(subtag))) return 'zh-Hans'
+    // A script, as in `zh-Hans-TW`, says more than a region.
+    if (subtags.some(subtag => /^hant$/i.test(subtag))) return 'zh-Hant'
+    if (subtags.some(subtag => /^hans$/i.test(subtag))) return 'zh-Hans'
+    if (subtags.some(subtag => /^(?:tw|hk|mo)$/i.test(subtag))) return 'zh-Hant'
+    if (subtags.some(subtag => /^(?:cn|sg)$/i.test(subtag))) return 'zh-Hans'
     return isTraditionalChinese(text) ? 'zh-Hant' : 'zh-Hans'
   }
   switch (lowerBase) {

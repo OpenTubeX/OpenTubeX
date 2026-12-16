@@ -14,6 +14,8 @@ import {
   listStoredModels,
 } from './modelStorage'
 
+// Like the worker's own downloads, Android's native ones give up after this long without data.
+const NATIVE_TIMEOUT_MS = 30_000
 // Loaded models take more than 100 MB, which the worker frees when it stops.
 const IDLE_TIMEOUT_MS = 60_000
 
@@ -109,6 +111,9 @@ async function prepareDownloads(files) {
         path,
         directory: Directory.Cache,
         headers: { 'User-Agent': TRANSLATION_DOWNLOAD_USER_AGENT },
+        // Without them, a connection that stops sending waits forever.
+        connectTimeout: NATIVE_TIMEOUT_MS,
+        readTimeout: NATIVE_TIMEOUT_MS,
       })
       const response = await fetch(Capacitor.convertFileSrc(uri))
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -303,9 +308,13 @@ export async function getStoredTranslationFiles() {
  * @param {string} key
  */
 export async function deleteTranslationModel(key) {
+  // A download that finished afterwards would bring the model back.
+  await runningDownloads.get(key)?.catch(() => {})
   if (worker) await request({ type: 'unload', key })
   await deleteStoredModel(key)
-  if (pendingRequests.size === 0 && runningDownloads.size === 0 && (await listStoredModels()).length === 0) {
+  const isIdle = () => pendingRequests.size === 0 && runningDownloads.size === 0
+  // A translation that starts meanwhile still needs the engine.
+  if (isIdle() && (await listStoredModels()).length === 0 && isIdle()) {
     stopWorker(new Error('The translation engine stopped'))
     await deleteStoredEngine()
   }

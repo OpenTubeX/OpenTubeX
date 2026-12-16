@@ -102,11 +102,19 @@ function toRemoteFile(record) {
     !Number.isFinite(record.decompressedSize)) return null
 
   // Downloads only come from Mozilla's server, even if a record names another.
-  const url = new URL(attachment.location, ATTACHMENTS_URL)
+  let url
+  try {
+    url = new URL(attachment.location, ATTACHMENTS_URL)
+  } catch {
+    return null
+  }
   if (url.protocol !== 'https:' || url.host !== TRANSLATION_ATTACHMENTS_HOST) return null
+  // The name tells the engine how the model is quantized.
+  const name = typeof record.name === 'string' && record.name !== '' ? record.name : attachment.filename
+  if (typeof name !== 'string' || name === '') return null
 
   return {
-    name: typeof record.name === 'string' ? record.name : attachment.filename,
+    name,
     url: url.href,
     hash: attachment.hash,
     size: attachment.size,
@@ -152,7 +160,7 @@ export function selectModels(records, environment) {
     const version = parseVersion(record?.version)
     const { sourceLanguage, targetLanguage, fileType } = record ?? {}
     if (version === null || version[0] !== MODEL_MAJOR_VERSION || typeof sourceLanguage !== 'string' ||
-      typeof targetLanguage !== 'string' || typeof fileType !== 'string' ||
+      typeof targetLanguage !== 'string' || !MODEL_FILE_TYPES.has(fileType) ||
       !matchesFilterExpression(record.filter_expression, environment)) continue
     const file = toRemoteFile(record)
     if (file === null) continue
@@ -181,6 +189,9 @@ export function selectModels(records, environment) {
   }
   return models
 }
+
+// The files the engine loads. Others, such as quality models, aren't downloaded.
+const MODEL_FILE_TYPES = new Set(['model', 'lex', 'vocab', 'srcvocab', 'trgvocab'])
 
 // A stalled request fails, rather than leaving the translation loading forever.
 const REQUEST_TIMEOUT_MS = 30_000

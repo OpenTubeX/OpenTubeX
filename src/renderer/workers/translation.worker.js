@@ -85,7 +85,8 @@ async function writeFile(directory, name, contents) {
   try {
     const data = typeof contents === 'string' ? new TextEncoder().encode(contents) : contents
     access.truncate(0)
-    access.write(data, { at: 0 })
+    // A full disk can write fewer bytes without throwing.
+    if (access.write(data, { at: 0 }) !== data.byteLength) throw new Error('The file could not be written completely')
     access.flush()
   } finally {
     access.close()
@@ -269,7 +270,13 @@ async function translate(keys, texts) {
       ? service.translate(models[0], messages, options)
       : service.translateViaPivoting(models[0], models[1], messages, options)
     indexes.forEach((textIndex, index) => {
-      results[textIndex] = responses.get(index).getTranslatedText()
+      // Each response is a copy that must be freed on its own.
+      const response = responses.get(index)
+      try {
+        results[textIndex] = response.getTranslatedText()
+      } finally {
+        response.delete()
+      }
     })
     return results
   } finally {
@@ -282,7 +289,10 @@ async function translate(keys, texts) {
 // Translations, unloading and writing files take turns, as a translation that
 // waits for a model to load could otherwise lose another model it already
 // holds, or read files that a download is replacing.
+// Other windows have their own workers for the same files, so the turns are
+// taken across them with a lock.
 let queue = Promise.resolve()
+const FILES_LOCK = 'opentubex-translation-files'
 
 /**
  * @template T
@@ -290,7 +300,7 @@ let queue = Promise.resolve()
  * @returns {Promise<T>}
  */
 function runExclusive(task) {
-  const result = queue.then(task)
+  const result = queue.then(() => navigator.locks ? navigator.locks.request(FILES_LOCK, task) : task())
   queue = result.catch(() => {})
   return result
 }

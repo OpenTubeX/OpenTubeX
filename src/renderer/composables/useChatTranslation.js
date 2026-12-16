@@ -90,6 +90,7 @@ export function useChatTranslation(isActive = () => true) {
    * @param {string} text the message without emotes
    */
   async function toggleTranslation(id, text) {
+    if (!enabled.value) return
     const current = translations.get(id)
     if (current?.status === 'loading') return
     if (current && 'text' in current) {
@@ -165,6 +166,8 @@ export function useChatTranslation(isActive = () => true) {
       // language are translated automatically, as short ones are easy to mistake.
       const { shouldOfferCommentTranslation } = await import('../helpers/comment-translations')
       const offered = await Promise.all(batch.map(({ text }) => shouldOfferCommentTranslation(text, targetLanguage.value, ignored)))
+      // A chat that closed or a setting that changed meanwhile needs no translation, nor a download for it.
+      if (disposed || batchGeneration !== generation || !automatic.value) return
       const translatable = batch.filter((_message, index) => offered[index])
       const translated = translatable.length > 0
         ? await translate(translatable.map(({ text }) => text), { skippedLanguages: ignored })
