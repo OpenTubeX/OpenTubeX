@@ -82,8 +82,9 @@ test('the bell is off per channel until turned on, which selects every type', as
   const beta = page.getByRole('group', { name: 'Beta Channel' })
   await expect(beta.getByRole('group', { name: 'Notify about new uploads', exact: true })
     .getByRole('checkbox', { checked: true })).toHaveCount(0)
-  await page.getByRole('checkbox', { name: 'Alpha Channel' }).click()
-  await page.getByRole('checkbox', { name: 'Beta Channel' }).click()
+  // The label covers the shared checkbox's input, as for the mouse
+  await page.getByRole('group', { name: 'Alpha Channel' }).locator('.channelSelectionOption label').click()
+  await beta.locator('.channelSelectionOption label').click()
   const bulk = page.locator('.bulkFeedTypeSettings')
   const bulkNotifications = bulk.getByRole('group', { name: 'Notify about new uploads', exact: true })
   const bulkVideos = bulkNotifications.getByRole('checkbox', { name: 'Videos' })

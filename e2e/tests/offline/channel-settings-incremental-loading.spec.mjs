@@ -40,13 +40,15 @@ test.describe('channel settings incremental loading', { tag: '@scale' }, () => {
     await expect(page.locator('.channelSettings')).toHaveCount(10)
     await expectAtTop()
     await page.getByLabel('Search channels').fill('')
-    await page.getByRole('checkbox', { name: 'Channel 000', exact: true }).click()
+    // The label covers the shared checkbox's input, as for the mouse
+    const selectChannel = name => page.getByRole('group', { name, exact: true }).locator('.channelSelectionOption label').click()
+    await selectChannel('Channel 000')
     await scrollToBottom()
     await loadMore.click()
     await expect(page.locator('.channelSettings')).toHaveCount(48)
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await expect(page.getByRole('checkbox', { name: 'Channel 000', exact: true })).toBeChecked()
-    await page.getByRole('checkbox', { name: 'Channel 024', exact: true }).click()
+    await selectChannel('Channel 024')
     await expect(toolbar).toContainText('2 selected')
     await page.locator('.bulkFeedTypeSettings').getByRole('group', { name: 'Show in subscription feed', exact: true }).getByRole('checkbox', { name: 'Videos', exact: true }).click()
     await expect.poll(() => page.evaluate(() => {
