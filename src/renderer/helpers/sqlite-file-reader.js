@@ -131,16 +131,18 @@ function parseDefaultValue(definition) {
 
 /**
  * The text that rows written before ALTER TABLE added a TEXT column read for
- * its numeric default: reals as written, such as `1e20` or `7.0`, and integers
- * without leading zeros.
+ * its numeric default: reals as written without a unary plus, such as `1e20`
+ * or `7.0`, and integers without leading zeros.
  * @param {string} literal
  */
 function numericLiteralText(literal) {
-  return /[.e]/i.test(literal) ? literal : BigInt(literal.replace(/^\+/, '')).toString()
+  const unsigned = literal.replace(/^\+/, '')
+  return /[.e]/i.test(literal) ? unsigned : BigInt(unsigned).toString()
 }
 
 // Text that NUMERIC, INTEGER and REAL columns store as a number
-const DECIMAL_TEXT = /^\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*$/i
+// SQLite only skips ASCII whitespace around it, not U+00A0
+const DECIMAL_TEXT = /^[ \t\n\r\f\v]*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?[ \t\n\r\f\v]*$/i
 const COLUMN_CONSTRAINT = /^(?:constraint|primary|not|null|unique|check|default|collate|references|generated|as)\b/i
 
 /**
