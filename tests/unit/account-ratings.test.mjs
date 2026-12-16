@@ -279,18 +279,29 @@ test('ratings read from YouTube show only while allowed and keep changes made si
     assert.equal(getCommentRating('changed'), 'LIKE')
     assert.equal(getShownCommentLikeCount('changed', 5), 6)
 
-    // Counts loaded after the like made elsewhere already include it.
+    // Counts loaded after the like made elsewhere already include it, so taking it back subtracts it.
     startAccountRatingsRead().apply('comment', [['elsewhere', 'LIKE']])
     assert.equal(getShownCommentLikeCount('elsewhere', 7), 7)
+    mocks.perform = async () => {}
+    await rateComment('elsewhere', target, 'LIKE', 7)
+    await settle()
+    assert.equal(getShownCommentLikeCount('elsewhere', 7), 6)
+
+    // Another window's like after a read started is newer than what the read found.
+    const slowRead = startAccountRatingsRead()
+    mocks.listener(SyncEvents.GENERAL.UPSERT, { rating: savedRating('from-account', 'other-window', 'LIKE'), removed: [] })
+    slowRead.apply('comment', [['other-window', null]])
+    assert.equal(getCommentRating('other-window'), 'LIKE')
   } finally {
     mocks.loadRatings = false
   }
   await settle()
   // Turned off, only the ratings made here show, without the one YouTube no longer has.
-  assert.deepEqual(deleted, [[commentRatingId('from-account', '', 'saved')]])
+  assert.deepEqual(deleted, [[commentRatingId('from-account', '', 'saved')], [commentRatingId('from-account', '', 'elsewhere')]])
   assert.equal(getCommentRating('saved'), null)
   assert.equal(getCommentRating('changed'), 'LIKE')
   assert.equal(getCommentRating('elsewhere'), null)
+  assert.equal(getCommentRating('other-window'), 'LIKE')
 })
 
 test('a like the app made through the synced Liked videos playlist shows and is saved', async () => {

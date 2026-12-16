@@ -89,6 +89,8 @@ function applyChange(event, data) {
       for (const id of data.removed) evict(id)
       if (data.rating.signInId === loadedSignInId) {
         changedDuringRead?.saved.add(data.rating._id)
+        // Newer than reads from YouTube that started before it.
+        changedAt.set(data.rating._id, ++changeCount)
         stored.set(data.rating._id, data.rating)
         fromAccount.delete(data.rating._id)
         refresh(data.rating._id)
@@ -118,6 +120,7 @@ function applyChange(event, data) {
  * @param {string} id
  */
 function forget(id) {
+  changedAt.set(id, ++changeCount)
   stored.delete(id)
   fromAccount.delete(id)
   changedDuringRead?.removed.add(id)
@@ -274,10 +277,14 @@ export async function changeAccountRating(kind, itemId, getNext, count, send, fa
   if (next === undefined) return
   const confirmed = ratings.confirmed(id)
   // Saved with this change, as later clicks replace the shown one.
-  const shownCount = getChangeCount(getKnownCount(id), count, addsToCount(kind, confirmed))
+  // A count loaded after YouTube had a rating read from it includes that rating.
+  const readFromAccount = readsFromAccount() && fromAccount.has(id)
+  const known = getKnownCount(id) ?? (readFromAccount ? { count, includesOwn: addsToCount(kind, confirmed) } : null)
+  const shownCount = getChangeCount(known, count, addsToCount(kind, confirmed))
   shownCounts.set(id, shownCount)
   if (dislikeCount !== undefined) {
-    secondaryCounts.set(id, getChangeCount(secondaryCounts.get(id), dislikeCount, confirmed === 'DISLIKE'))
+    const knownDislikes = secondaryCounts.get(id) ?? (readFromAccount ? { count: dislikeCount, includesOwn: confirmed === 'DISLIKE' } : null)
+    secondaryCounts.set(id, getChangeCount(knownDislikes, dislikeCount, confirmed === 'DISLIKE'))
   }
   changedAt.set(id, ++changeCount)
   ratings.change(id, next, confirmed => send(confirmed, next, account), failedMessage, () => {

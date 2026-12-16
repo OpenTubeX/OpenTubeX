@@ -32,6 +32,16 @@ test.use({
 test('remembers video ratings made here and reads the account\'s ratings only after opting in', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
 
+  // Where the TV client reads the comment's replies
+  const replyPage = {
+    showEngagementPanelEndpoint: {
+      engagementPanel: {
+        engagementPanelSectionListRenderer: {
+          content: { sectionListRenderer: { contents: [{ itemSectionRenderer: { continuations: [{ reloadContinuationData: { continuation: 'replies' } }] } }] } }
+        }
+      }
+    }
+  }
   /** @type {string[]} what each signed-in `next` request read */
   const reads = []
   await page.route(/\/youtubei\/v1\/next/, (route, request) => {
@@ -42,7 +52,7 @@ test('remembers video ratings made here and reads the account\'s ratings only af
     const body = continuation
       ? {
           continuationContents: {
-            itemSectionContinuation: { contents: [{ commentThreadRenderer: { comment: { commentRenderer: { commentId: COMMENT_ID, voteStatus: 'DISLIKE' } } } }] }
+            itemSectionContinuation: { contents: [{ commentThreadRenderer: { comment: { commentRenderer: { commentId: COMMENT_ID, voteStatus: 'DISLIKE', detailViewEndpoint: replyPage } } } }] }
           }
         }
       : { frameworkUpdates: { entityBatchUpdate: { mutations: [{ payload: { likeStatusEntity: { likeStatus: 'INDIFFERENT' } } }] } } }
@@ -93,6 +103,9 @@ test('remembers video ratings made here and reads the account\'s ratings only af
   await expect(commentDislike).toHaveAttribute('aria-pressed', 'false')
   await expect(like).toHaveAttribute('aria-pressed', 'false')
   await expect.poll(savedRatings).toEqual([])
+  // Replies loaded after turning it off read nothing with the account either.
+  await page.locator('.commentReplyRootToggle button').first().click()
+  await expect(page.locator('.commentReplyContent').first()).toBeVisible()
   expect(reads).toHaveLength(3)
   expect(rated).toEqual(['like'])
 })

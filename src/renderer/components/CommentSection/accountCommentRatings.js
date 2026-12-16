@@ -39,8 +39,7 @@ export function useAccountCommentRatings(getVideoId, getNewestFirst) {
    * @param {boolean} more whether it continued the loaded ones, rather than starting anew
    */
   function pageLoaded(more) {
-    const stale = state && getYouTubeSyncKey(store.getters.getYouTubeAccount) !== getYouTubeSyncKey(state.read.account)
-    if (more && state && !stale) {
+    if (more && state && isCurrent(state)) {
       state.comments.wanted++
     } else {
       // Another channel's ratings start over, as far as the loaded comments go.
@@ -61,6 +60,7 @@ export function useAccountCommentRatings(getVideoId, getNewestFirst) {
    * @param {string} commentId
    */
   function repliesLoaded(commentId) {
+    if (state && !isCurrent(state)) state = null
     if (!state) return
     let chain = state.replies.get(commentId)
     if (!chain) {
@@ -70,6 +70,13 @@ export function useAccountCommentRatings(getVideoId, getNewestFirst) {
     chain.wanted++
     readPages()
   }
+
+  /**
+   * Whether the setting still allows reading, as the same channel.
+   * @param {NonNullable<typeof state>} current
+   */
+  const isCurrent = current => store.getters.getYouTubeAccountLoadRatings === true &&
+    getYouTubeSyncKey(store.getters.getYouTubeAccount) === getYouTubeSyncKey(current.read.account)
 
   /** @param {PageChain} chain */
   const hasPageToRead = chain => chain.read < chain.wanted && chain.continuation !== null
@@ -84,6 +91,11 @@ export function useAccountCommentRatings(getVideoId, getNewestFirst) {
           ? current.comments
           : [...current.replies.values()].find(hasPageToRead)
         if (!chain) break
+        // Turned off or switched channels meanwhile: nothing more goes out.
+        if (!isCurrent(current)) {
+          if (state === current) state = null
+          break
+        }
         const page = await getYouTubeCommentRatings(chain.continuation, current.read.account)
         if (state !== current) return
         current.read.apply('comment', page.ratings)
