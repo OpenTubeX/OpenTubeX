@@ -22,6 +22,7 @@ updates:
           - "@rspack/cli"
           - "@rspack/core"
     allow:
+      - dependency-name: "@bufbuild/protobuf"
       - dependency-name: "@capacitor-community/keep-awake"
       - dependency-name: "@capacitor-community/screen-brightness"
       - dependency-name: "@capacitor/android"
