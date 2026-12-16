@@ -69,8 +69,30 @@ function scheduleIdleStop() {
   if (pendingRequests.size > 0 || idleTimer !== null) return
   idleTimer = setTimeout(() => {
     idleTimer = null
-    if (pendingRequests.size === 0) stopWorker(new Error('The translation engine stopped'))
+    if (pendingRequests.size > 0) return
+    stopWorker(new Error('The translation engine stopped'))
+    deleteUnusedEngine()
   }, IDLE_TIMEOUT_MS)
+}
+
+/** @type {Promise<void> | null} */
+let engineDeletion = null
+const isIdle = () => pendingRequests.size === 0 && runningDownloads.size === 0
+
+/**
+ * Deletes the engine once no model is left, such as after the last one was
+ * deleted while a translation still ran. Translations wait for the deletion.
+ */
+function deleteUnusedEngine() {
+  engineDeletion ??= (async () => {
+    // A translation that starts meanwhile still needs the engine.
+    if (!isIdle() || (await listStoredModels()).length > 0 || !isIdle()) return
+    stopWorker(new Error('The translation engine stopped'))
+    await deleteStoredEngine()
+    storedModelsVersion.value++
+  })().catch(error => console.warn('Could not delete the translation engine', error))
+    .finally(() => { engineDeletion = null })
+  return engineDeletion
 }
 
 /**
@@ -205,6 +227,7 @@ function downloadModel(key, model) {
 }
 
 async function ensureEngine() {
+  await engineDeletion
   if (hasMajorVersion((await getStoredEngine())?.version ?? null, ENGINE_MAJOR_VERSION)) return
   await downloadEngine((await getCatalog()).engine)
 }
@@ -312,11 +335,7 @@ export async function deleteTranslationModel(key) {
   await runningDownloads.get(key)?.catch(() => {})
   if (worker) await request({ type: 'unload', key })
   await deleteStoredModel(key)
-  const isIdle = () => pendingRequests.size === 0 && runningDownloads.size === 0
-  // A translation that starts meanwhile still needs the engine.
-  if (isIdle() && (await listStoredModels()).length === 0 && isIdle()) {
-    stopWorker(new Error('The translation engine stopped'))
-    await deleteStoredEngine()
-  }
   storedModelsVersion.value++
+  // When work is still running, the engine goes once the worker is idle.
+  await deleteUnusedEngine()
 }

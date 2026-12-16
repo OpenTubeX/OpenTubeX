@@ -1839,27 +1839,32 @@ async function sendComposerMessage(text) {
   // Nothing is sent untranslated while the stream's language is still loading.
   if (sendingTranslation || outgoingLanguage.value === '') return
 
+  // Only a translation the user saw is sent: without one for this text, Send
+  // shows it first, and sends it when pressed again.
   const language = outgoingLanguage.value
-  // What the user answers when sending, and as whom, which can change while the translation loads
-  const reply = replyTarget.value
-  const signInId = account.value?.signInId
-  let preview = outgoingPreview.value
-  if (preview?.source !== typed || preview.language !== language) {
-    sendingTranslation = true
-    outgoingLoading.value = true
-    try {
-      preview = { source: typed, language, text: await translateOutgoingText(typed) }
-    } catch (error) {
-      // Nothing is sent that the user didn't see in the chat's language.
-      outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
-      return
-    } finally {
-      sendingTranslation = false
-      outgoingLoading.value = false
-    }
+  const preview = outgoingPreview.value
+  if (preview?.source === typed && preview.language === language) {
+    if (preview.text !== '') sendMessage(preview.text, false, replyTarget.value, typed)
+    return
   }
-  if (account.value?.signInId !== signInId || !translateOutgoing.value) return
-  if (preview.text !== '') sendMessage(preview.text, false, reply, typed)
+
+  if (outgoingTimer !== null) clearTimeout(outgoingTimer)
+  outgoingTimer = null
+  const generation = ++outgoingGeneration
+  sendingTranslation = true
+  outgoingLoading.value = true
+  outgoingError.value = ''
+  try {
+    const text = await translateOutgoingText(typed)
+    if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
+  } catch (error) {
+    if (generation === outgoingGeneration) {
+      outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+    }
+  } finally {
+    sendingTranslation = false
+    if (generation === outgoingGeneration) outgoingLoading.value = false
+  }
 }
 const caret = ref(0)
 const composerFocused = ref(false)
