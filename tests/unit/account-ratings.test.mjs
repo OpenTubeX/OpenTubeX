@@ -392,6 +392,21 @@ test('a failed change of a rating read from YouTube shows the count as loaded af
     await settle()
     assert.equal(getCommentRating('taken-back'), null)
     assert.equal(getShownCommentLikeCount('taken-back', 5), 4)
+
+    // A failed change that a later one, which goes through, follows keeps the counts too.
+    mocks.loadRatings = true
+    await startAccountRatingsRead().apply('comment', [['queued', 'LIKE']])
+    const { promise: heldDislike, reject: failDislike } = Promise.withResolvers()
+    let sends = 0
+    mocks.perform = () => sends++ === 0 ? heldDislike : Promise.resolve()
+    await rateComment('queued', target, 'DISLIKE', 5)
+    await rateComment('queued', target, 'DISLIKE', 5)
+    mocks.loadRatings = false
+    await settle()
+    failDislike(new Error('Offline'))
+    await settle()
+    assert.equal(getCommentRating('queued'), null)
+    assert.equal(getShownCommentLikeCount('queued', 5), 4)
   } finally {
     mocks.loadRatings = false
     console.error = originalError

@@ -66,7 +66,7 @@ export function createAccountActionState(getKnown = () => null) {
      * @param {(confirmed: any) => Promise<void>} send changes YouTube's value, as last confirmed, to `value`
      * @param {(error: string) => string} failedMessage the toast for a failed change
      * @param {() => void} [onSent]
-     * @param {() => void} [onFailed]
+     * @param {(last: boolean) => void} [onFailed] `last` when no later change of the key waits to go out
      */
     change(key, value, send, failedMessage, onSent, onFailed) {
       let queue = queues.get(key)
@@ -85,7 +85,7 @@ export function createAccountActionState(getKnown = () => null) {
         } catch (error) {
           console.error(error)
           showToast({ message: failedMessage(error?.message ?? String(error)), icon: ERROR_TOAST_ICON })
-          onFailed?.()
+          onFailed?.(queue.pending === 1)
         } finally {
           // Once every change went out, show the value YouTube has.
           if (--queue.pending === 0) {

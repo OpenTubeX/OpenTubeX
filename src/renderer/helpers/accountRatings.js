@@ -313,9 +313,10 @@ export async function changeAccountRating(kind, itemId, getNext, count, send, fa
     countsFromAccount.delete(id)
     onSent?.(next)
     saveConfirmed(account, kind, itemId, id, next, shownCount)
-  }, () => {
-    // It returns to a rating read from YouTube, which is no longer shown.
-    if (!countsFromAccount.delete(id)) return
+  }, last => {
+    // It returns to a rating read from YouTube, which is no longer shown,
+    // unless a later change goes through.
+    if (!last || !countsFromAccount.delete(id)) return
     shownCounts.delete(id)
     secondaryCounts.delete(id)
   })
