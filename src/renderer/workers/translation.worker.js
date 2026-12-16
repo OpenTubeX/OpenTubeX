@@ -129,6 +129,19 @@ async function writeFiles(directory, files, contents, info) {
 
 /**
  * @param {FileSystemDirectoryHandle} directory
+ * @returns {Promise<string | null>} the version of the complete files in a directory
+ */
+async function readStoredVersion(directory) {
+  try {
+    const info = JSON.parse(new TextDecoder().decode(await readFile(directory, INFO_FILE)))
+    return typeof info.version === 'string' ? info.version : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * @param {FileSystemDirectoryHandle} directory
  * @param {string} name
  * @returns {Promise<ArrayBuffer>}
  */
@@ -321,15 +334,19 @@ globalThis.addEventListener('message', async ({ data }) => {
     } else if (type === 'download-engine') {
       const contents = await downloadAll({ engine: data.file })
       await runExclusive(async () => {
-        await writeFiles(await getEngineDirectory(), { engine: data.file }, contents, { version: data.version })
+        const directory = await getEngineDirectory()
+        if (await readStoredVersion(directory) === data.version) return
+        await writeFiles(directory, { engine: data.file }, contents, { version: data.version })
         resetEngine()
       })
     } else if (type === 'download-model') {
       const { key, model } = data
       const contents = await downloadAll(model.files)
       await runExclusive(async () => {
-        unloadModel(key)
         const directory = await getModelDirectory(key, true)
+        // Another window may have stored the same version meanwhile, which is kept as it is.
+        if (await readStoredVersion(directory) === model.version) return
+        unloadModel(key)
         try {
           await writeFiles(directory, model.files, contents, {
             sourceLanguage: model.sourceLanguage,
