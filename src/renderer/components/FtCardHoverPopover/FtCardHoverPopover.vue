@@ -167,6 +167,7 @@ async function position(lookup) {
   // A fixed box shrinks to the space right of its left edge, so measure it at the origin
   element.style.left = '0px'
   element.style.top = '0px'
+  element.style.maxBlockSize = ''
   const rtl = getComputedStyle(props.target).direction === 'rtl'
   const after = rtl ? 'left-start' : 'right-start'
   const before = rtl ? 'right-start' : 'left-start'
@@ -182,6 +183,7 @@ async function position(lookup) {
   placement.value = result.side === 'bottom' ? 'below' : result.side === 'top' ? 'above' : result.side
   element.style.left = `${result.left}px`
   element.style.top = `${result.top}px`
+  element.style.maxBlockSize = result.maxHeight === null ? '' : `${result.maxHeight}px`
 }
 
 /** @param {Element | null} target */

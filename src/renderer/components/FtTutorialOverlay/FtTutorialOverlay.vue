@@ -655,7 +655,8 @@ async function updatePosition() {
     if (request !== positionRequest) return
     cardStyle.value = {
       ...cardStyle.value,
-      insetBlockStart: `${resized.top}px`
+      insetBlockStart: `${resized.top}px`,
+      maxBlockSize: resized.maxHeight === null ? undefined : `${resized.maxHeight}px`
     }
     return
   }
@@ -664,7 +665,8 @@ async function updatePosition() {
   if (request !== positionRequest) return
   cardStyle.value = {
     insetBlockStart: `${placement.top}px`,
-    left: `${placement.left}px`
+    left: `${placement.left}px`,
+    maxBlockSize: placement.maxHeight === null ? undefined : `${placement.maxHeight}px`
   }
 }
 

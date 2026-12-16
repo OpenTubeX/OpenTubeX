@@ -131,6 +131,14 @@ export async function placePopup(reference, popup, options = {}) {
     ]
   })
 
+  // A popup taller than the area below the chrome, but not than the window,
+  // may cover the chrome instead of being cut off. Popups that scroll shrink
+  // below the chrome instead.
+  if (chromeBottom > 0 && !fitHeight && rects.floating.height > boundary.height &&
+    rects.floating.height <= viewportHeight - margin - safeBottom - Math.max(margin + safeTop, 0)) {
+    return placePopup(reference, popup, { ...options, belowTopChrome: false })
+  }
+
   const side = /** @type {PopupPlacement['side']} */ (result.placement.split('-')[0])
   let { x, y } = result
   let { width, height } = rects.floating

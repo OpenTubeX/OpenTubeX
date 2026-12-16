@@ -57,6 +57,10 @@ test('popups open on the side that fits, otherwise the roomier one, below the ap
   assert.deepEqual(covering.limits, { minLeft: 8, maxLeft: 792, minTop: 68, maxTop: 192 })
   assert.equal(covering.top, 68)
 
+  // A popup taller than the area below the chrome covers the chrome instead of being cut off.
+  const tall = await place(500, 760, { fitHeight: false })
+  assert.deepEqual({ top: tall.top, maxHeight: tall.maxHeight }, { top: 8, maxHeight: null })
+
   // In right-to-left layouts, `-start` lines up the right edges.
   const rtl = await place(100, 100, { placement: 'bottom-start', rtl: true })
   assert.equal(rtl.left, 350)
