@@ -19,9 +19,10 @@ export function normalizeSearchText(value, locale) {
 const NON_ASCII = /[^\0-\x7f]/
 
 // Latin letters that have no decomposition but are commonly typed without
-// their stroke or as two letters, such as "strasse" for "straße"
-const LATIN_LETTER_FOLDS = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i', ħ: 'h', ŧ: 't' }
-const FOLDED_LATIN_LETTER = /[ßæœøłđðþıħŧ]/g
+// their stroke or as two letters, such as "strasse" for "straße". Turkish
+// dotless ı stays a letter of its own, which Turkish lowercasing produces.
+const LATIN_LETTER_FOLDS = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ħ: 'h', ŧ: 't' }
+const FOLDED_LATIN_LETTER = /[ßæœøłđðþħŧ]/g
 
 /**
  * @param {string} value lowercase text without marks
