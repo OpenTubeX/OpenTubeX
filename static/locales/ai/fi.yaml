@@ -3884,6 +3884,7 @@ Twitch Chat:
   Sends As: "Lähetetään:"
   Translation Preview Hint: "Viestisi lähetetään tällä kielellä."
   Translation Failed: "Viestiäsi ei lähetetty, koska sitä ei voitu kääntää: {error}"
+  Translation Preview Hint YouTube: "Lähetä kääntää viestisi YouTubella ja näyttää sen tässä. Lähetä se painamalla Lähetä uudelleen."
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä

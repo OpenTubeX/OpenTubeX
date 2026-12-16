@@ -3876,6 +3876,7 @@ Twitch Chat:
   Sends As: "Elküldendő szöveg:"
   Translation Preview Hint: "Üzenetei ezen a nyelven lesznek elküldve."
   Translation Failed: "Az üzenet nem lett elküldve, mert nem sikerült lefordítani: {error}"
+  Translation Preview Hint YouTube: "A Küldés lefordítja az üzenetét a YouTube-bal, és itt megjeleníti. Az elküldéshez nyomja meg újra a Küldés gombot."
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése

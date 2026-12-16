@@ -510,8 +510,12 @@
             <span class="twitchChatTranslatePreviewLabel">{{ t('Twitch Chat.Sends As') }}</span>
             <bdi :lang="outgoingPreview.language">{{ outgoingPreview.text }}</bdi>
           </template>
-          <template v-else>
+          <template v-else-if="translationService === 'device'">
             {{ t('Twitch Chat.Translation Preview Hint') }}
+          </template>
+          <!-- YouTube's service gets the message with the first Send, which says so first. -->
+          <template v-else>
+            {{ t('Twitch Chat.Translation Preview Hint YouTube') }}
           </template>
         </p>
         <button
@@ -1746,6 +1750,7 @@ let outgoingTimer = null
 let broadcasterLanguageRequested = false
 let sendingTranslation = false
 const OUTGOING_PREVIEW_DELAY_MS = 400
+const translationService = computed(() => store.getters.getTranslationService)
 
 const outgoingLanguages = computed(() => {
   const names = new Intl.DisplayNames([locale.value, 'en'], { type: 'language' })

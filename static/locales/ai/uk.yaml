@@ -3877,6 +3877,7 @@ Twitch Chat:
   Sends As: "Буде надіслано:"
   Translation Preview Hint: "Ваші повідомлення надсилаються цією мовою."
   Translation Failed: "Ваше повідомлення не надіслано, бо його не вдалося перекласти: {error}"
+  Translation Preview Hint YouTube: "«Надіслати» перекладає ваше повідомлення за допомогою YouTube і показує його тут. Натисніть «Надіслати» ще раз, щоб надіслати його."
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Пошук емоутів

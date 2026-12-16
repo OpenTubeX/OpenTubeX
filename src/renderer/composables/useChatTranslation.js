@@ -173,7 +173,8 @@ export function useChatTranslation(isActive = () => true) {
       ])
       const offered = await Promise.all(batch.map(({ text }) => shouldOfferCommentTranslation(text, targetLanguage.value, ignored)))
       // A chat that closed or a setting that changed meanwhile needs no translation, nor a download for it.
-      if (disposed || batchGeneration !== generation || !automatic.value) return
+      // Nor does a batch that started under another translation service.
+      if (disposed || batchGeneration !== generation || !automatic.value || store.getters.getTranslationService !== service) return
       const translatable = batch.filter((_message, index) => offered[index])
       const translated = translatable.length > 0
         ? await translateChatMessages(translatable.map(({ text }) => text), targetLanguage.value, { skippedLanguages: ignored, service })

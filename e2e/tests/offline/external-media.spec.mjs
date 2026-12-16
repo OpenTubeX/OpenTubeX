@@ -4642,14 +4642,23 @@ test.describe('with a Twitch account', () => {
 
     // A preview that started on the device stays there when the setting changes
     // before it runs. The device can't download its models here.
-    await page.route(/firefox\.settings\.services\.mozilla\.com/, route => route.fulfill({ status: 404 }))
+    const catalogRequests = []
+    await page.route(/firefox\.settings\.services\.mozilla\.com/, (route, request) => {
+      catalogRequests.push(request.url())
+      return route.fulfill({ status: 404 })
+    })
     const preview = chat.locator('.twitchChatTranslatePreview')
+    // The paused clock holds the preview's delay until the setting has changed.
+    await page.clock.install()
+    await page.clock.pauseAt(Date.now() + 1000)
     await composer.fill('Good evening, everyone')
     await page.evaluate(() => window.$store.dispatch('updateTranslationService', 'youtube'))
-    await expect(preview).toContainText("couldn't be translated")
+    await page.clock.runFor(1000)
+    await expect.poll(() => catalogRequests.length).toBeGreaterThan(0)
     // With YouTube's service, typing previews nothing.
     await composer.fill('Good evening, everyone!')
-    await expect(preview).toHaveText('Your messages are sent in this language.')
+    await page.clock.runFor(1000)
+    await expect(preview.locator('bdi')).toHaveCount(0)
     expect(youTubeTranslations).toEqual([])
 
     // Send shows the translation, and sends it when pressed again.

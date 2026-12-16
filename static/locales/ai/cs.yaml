@@ -3875,6 +3875,7 @@ Twitch Chat:
   Sends As: "Odešle se:"
   Translation Preview Hint: "Zprávy se odesílají v tomto jazyce."
   Translation Failed: "Zpráva nebyla odeslána, protože ji nebylo možné přeložit: {error}"
+  Translation Preview Hint YouTube: "Odeslat přeloží vaši zprávu pomocí YouTube a zobrazí ji zde. Dalším stisknutím Odeslat ji odešlete."
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty

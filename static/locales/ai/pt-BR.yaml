@@ -3837,6 +3837,7 @@ Twitch Chat:
   Sends As: "Será enviado:"
   Translation Preview Hint: "Suas mensagens são enviadas neste idioma."
   Translation Failed: "Sua mensagem não foi enviada porque não foi possível traduzi-la: {error}"
+  Translation Preview Hint YouTube: "Enviar traduz sua mensagem com o YouTube e a mostra aqui. Pressione Enviar novamente para enviá-la."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Pesquisar emotes

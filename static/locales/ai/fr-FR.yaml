@@ -3844,6 +3844,7 @@ Twitch Chat:
   Sends As: "Sera envoyé :"
   Translation Preview Hint: "Vos messages sont envoyés dans cette langue."
   Translation Failed: "Votre message n’a pas été envoyé, car il n’a pas pu être traduit : {error}"
+  Translation Preview Hint YouTube: "Envoyer traduit votre message avec YouTube et l’affiche ici. Appuyez de nouveau sur Envoyer pour l’envoyer."
 Emote Picker:
   Emotes: Émoticônes
   Search Emotes: Rechercher des émoticônes

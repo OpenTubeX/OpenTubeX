@@ -3973,6 +3973,7 @@ Twitch Chat:
   Sends As: "ارسال می‌شود:"
   Translation Preview Hint: "پیام‌های شما به این زبان فرستاده می‌شوند."
   Translation Failed: "پیام شما فرستاده نشد، چون ترجمهٔ آن ممکن نبود: {error}"
+  Translation Preview Hint YouTube: "ارسال، پیام شما را با YouTube ترجمه می‌کند و اینجا نشان می‌دهد. برای ارسال آن دوباره ارسال را بزنید."
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

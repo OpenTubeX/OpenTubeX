@@ -3891,6 +3891,7 @@ Twitch Chat:
   Sends As: "Akan dikirim:"
   Translation Preview Hint: "Pesan Anda dikirim dalam bahasa ini."
   Translation Failed: "Pesan Anda tidak terkirim karena tidak dapat diterjemahkan: {error}"
+  Translation Preview Hint YouTube: "Kirim menerjemahkan pesan Anda dengan YouTube dan menampilkannya di sini. Tekan Kirim lagi untuk mengirimkannya."
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote

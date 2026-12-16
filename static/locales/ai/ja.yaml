@@ -3875,6 +3875,7 @@ Twitch Chat:
   Sends As: "送信内容："
   Translation Preview Hint: "メッセージはこの言語で送信されます。"
   Translation Failed: "翻訳できなかったため、メッセージは送信されませんでした：{error}"
+  Translation Preview Hint YouTube: "送信すると、メッセージが YouTube で翻訳されてここに表示されます。もう一度送信すると送られます。"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

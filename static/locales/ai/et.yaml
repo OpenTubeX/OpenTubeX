@@ -3779,6 +3779,7 @@ Twitch Chat:
   Sends As: "Saadetakse:"
   Translation Preview Hint: "Sinu sõnumid saadetakse selles keeles."
   Translation Failed: "Sinu sõnumit ei saadetud, sest seda ei õnnestunud tõlkida: {error}"
+  Translation Preview Hint YouTube: "Saada tõlgib sinu sõnumi YouTube'iga ja näitab seda siin. Selle saatmiseks vajuta uuesti Saada."
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone

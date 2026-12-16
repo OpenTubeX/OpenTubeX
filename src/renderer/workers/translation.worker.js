@@ -129,7 +129,15 @@ async function writeFiles(directory, files, contents, info) {
     for (const { file } of Object.values(stored)) await directory.removeEntry(file).catch(() => {})
     throw error
   }
-  await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
+  const previousInfo = await readFile(directory, INFO_FILE).catch(() => null)
+  try {
+    await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
+  } catch (error) {
+    // The stored version's files are still there, and its description takes them back.
+    if (previousInfo !== null) await writeFile(directory, INFO_FILE, new Uint8Array(previousInfo)).catch(() => {})
+    for (const { file } of Object.values(stored)) await directory.removeEntry(file).catch(() => {})
+    throw error
+  }
 
   // The files of the replaced version
   const current = new Set([INFO_FILE, ...Object.values(stored).map(({ file }) => file)])
@@ -371,7 +379,8 @@ globalThis.addEventListener('message', async ({ data }) => {
         // Another window may have stored the same version meanwhile, which is kept as it is,
         // while this worker loads it again in place of an older one.
         unloadModel(key)
-        if (await readStoredVersion(directory) === model.version) return
+        const storedVersion = await readStoredVersion(directory)
+        if (storedVersion === model.version) return
         try {
           await writeFiles(directory, model.files, contents, {
             sourceLanguage: model.sourceLanguage,
@@ -380,7 +389,7 @@ globalThis.addEventListener('message', async ({ data }) => {
           })
         } catch (error) {
           // A first download that failed leaves an empty directory, which isn't listed.
-          if (await readStoredVersion(directory) === null) {
+          if (storedVersion === null) {
             await (await getModelsDirectory()).removeEntry(key, { recursive: true }).catch(() => {})
           }
           throw error

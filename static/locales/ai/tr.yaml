@@ -3875,6 +3875,7 @@ Twitch Chat:
   Sends As: "Gönderilecek:"
   Translation Preview Hint: "Mesajlarınız bu dilde gönderilir."
   Translation Failed: "Mesajınız çevrilemediği için gönderilmedi: {error}"
+  Translation Preview Hint YouTube: "Gönder, mesajınızı YouTube ile çevirip burada gösterir. Göndermek için Gönder'e tekrar basın."
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara
