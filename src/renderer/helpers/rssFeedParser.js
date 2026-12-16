@@ -326,10 +326,27 @@ const MAX_REPAIRED_ENTITY_NAMES = 256
  * @param {string} source
  */
 function repairEntities(source) {
+  // Text outside CDATA sections, found with a forward scan, as a lazy regex
+  // rescans the rest for each unclosed CDATA opener
+  /** @type {{ text: string, cdata: boolean }[]} */
+  const parts = []
+  let position = 0
+  while (position < source.length) {
+    const start = source.indexOf('<![CDATA[', position)
+    const end = start === -1 ? -1 : source.indexOf(']]>', start + 9)
+    if (end === -1) break
+    parts.push({ text: source.slice(position, start), cdata: false }, { text: source.slice(start, end + 3), cdata: true })
+    position = end + 3
+  }
+  parts.push({ text: source.slice(position), cdata: false })
+
   const names = new Set()
-  for (const [, name] of source.matchAll(/&([a-z][a-z\d]*);/gi)) {
-    if (!XML_ENTITIES.has(name)) names.add(name)
-    if (names.size === MAX_REPAIRED_ENTITY_NAMES) break
+  for (const part of parts) {
+    if (part.cdata) continue
+    for (const [, name] of part.text.matchAll(/&([a-z][a-z\d]*);/gi)) {
+      if (names.size === MAX_REPAIRED_ENTITY_NAMES) break
+      if (!XML_ENTITIES.has(name)) names.add(name)
+    }
   }
   // One HTML document decodes them all; DOMParser runs no scripts and loads nothing.
   const paragraphs = new DOMParser().parseFromString([...names].map(name => `<p>&${name};</p>`).join(''), 'text/html')
@@ -341,19 +358,11 @@ function repairEntities(source) {
   }))
   // Names past the limit stay as written, escaped.
   const decode = (/** @type {string} */ name) => decoded.get(name) ?? `&amp;${name};`
-  const repair = (/** @type {string} */ text) => text.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi,
-    (match, numeric, name) => numeric ? match : name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;')
-  // A forward scan, as a lazy regex rescans the rest for each unclosed CDATA opener
-  let output = ''
-  let position = 0
-  while (position < source.length) {
-    const start = source.indexOf('<![CDATA[', position)
-    const end = start === -1 ? -1 : source.indexOf(']]>', start + 9)
-    if (end === -1) break
-    output += repair(source.slice(position, start)) + source.slice(start, end + 3)
-    position = end + 3
-  }
-  return output + repair(source.slice(position))
+  return parts.map(({ text, cdata }) => cdata
+    ? text
+    : text.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi,
+        (match, numeric, name) => numeric ? match : name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;')
+  ).join('')
 }
 
 /**

@@ -102,13 +102,19 @@ test('reads feeds with HTML entities and bare ampersands', () => {
   <item>
     <title>Fish & chips &#x2014; &copy; &unknown;</title>
     <link>https://feed.example.test/item?a=1&b=2</link>
-    <description><![CDATA[<p>Kept &nbsp; as written</p>]]></description>
+    <description><![CDATA[<p>Kept &nbsp; as written ${Array.from({ length: 300 }, (_, index) => `&fake${index};`).join('')}</p>]]></description>
+  </item>
+  <item>
+    <title>After &hellip; CDATA</title>
+    <link>https://feed.example.test/second</link>
   </item>
 </channel></rss>`, FEED_URL)
 
   assert.equal(title, 'News & Notes\u00a0\u2014 R&D')
   assert.equal(items[0].title, 'Fish & chips \u2014 \u00a9 &unknown;')
   assert.equal(items[0].url, 'https://feed.example.test/item?a=1&b=2')
+  // Entity names inside CDATA, which stays as written, do not use up the decoded names.
+  assert.equal(items.find(item => item.url.endsWith('/second')).title, 'After \u2026 CDATA')
   assert.throws(() => parseRssFeed('<rss><channel><title>Unclosed</channel></rss>', FEED_URL), /Not an RSS or Atom feed/)
 })
 
