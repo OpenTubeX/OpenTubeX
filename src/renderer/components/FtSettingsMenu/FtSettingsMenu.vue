@@ -18,8 +18,8 @@
         class="title"
         :class="{ active: activeSection === settingsSection.type }"
         type="button"
-        :data-section="settingsSection.type"
-        @click.stop="goToSettingsSection"
+        v-bind="{ [`data-${itemAttribute}`]: settingsSection.type }"
+        @click.stop="emit('navigate-to-section', settingsSection.type)"
       >
         <div class="titleContent">
           <div class="iconAndTitleText">
@@ -45,7 +45,7 @@ import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 
 const uiDensity = computed(() => store.getters.getUiDensity)
 
-defineProps({
+const props = defineProps({
   settingsSections: {
     type: Array,
     required: true
@@ -53,17 +53,15 @@ defineProps({
   activeSection: {
     type: String,
     default: null
+  },
+  /** Names the data attribute that holds each item's type, so lists of categories and of their tabs stay apart */
+  itemAttribute: {
+    type: String,
+    default: 'section'
   }
 })
 
 const emit = defineEmits(['navigate-to-section'])
-
-/**
- * @param {PointerEvent | KeyboardEvent} event
- */
-function goToSettingsSection(event) {
-  emit('navigate-to-section', event.currentTarget.dataset.section)
-}
 
 const linkRefs = useTemplateRef('linkRefs')
 const menuElement = useTemplateRef('menuElement')
@@ -80,7 +78,7 @@ defineExpose({
    * @param {string} name
    */
   focusLink: (name) => {
-    linkRefs.value?.find((link) => link.dataset.section === name)?.focus()
+    linkRefs.value?.find((link) => link.getAttribute(`data-${props.itemAttribute}`) === name)?.focus()
   }
 })
 </script>

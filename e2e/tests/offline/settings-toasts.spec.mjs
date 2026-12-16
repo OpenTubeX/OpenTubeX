@@ -1,5 +1,5 @@
 import { DBActions, IpcChannels } from '../../../src/constants.js'
-import { chooseSelectOption, test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
 
 async function waitForToastsToSettle(page) {
   await expect.poll(() => page.locator('.toast-holder').evaluate(async holder => {
@@ -11,9 +11,7 @@ async function waitForToastsToSettle(page) {
 
 test.describe('settings', () => {
   test('positions toasts and dismisses them towards the configured edge', async ({ page }) => {
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="general"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="notifications"]').click()
+    await goToSettingsSection(page, 'general-notifications')
 
     const notificationSettings = page.locator('[data-section="general"]')
     const positionSelect = notificationSettings.locator('.select')
@@ -171,9 +169,7 @@ test.describe('settings', () => {
 
   test('keeps a reset after position changes made during a pending save', async ({ app, page }) => {
     await page.evaluate(() => window.$store.dispatch('updateToastPosition', 'top-left'))
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="general"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="notifications"]').click()
+    await goToSettingsSection(page, 'general-notifications')
     const setting = page.locator('[data-section="general"] .select').filter({ hasText: 'Pop-up message position' })
     const select = setting.locator('select')
     await app.electronApp.evaluate(({ ipcMain }, { channel, upsert }) => {
@@ -216,9 +212,7 @@ test.describe('settings', () => {
   })
 
   test('only shows important notifications when enabled', async ({ page }) => {
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="general"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="notifications"]').click()
+    await goToSettingsSection(page, 'general-notifications')
 
     const notificationSettings = page.locator('[data-section="general"]')
     const importantToggle = notificationSettings.getByRole('checkbox', { name: 'Only show important notifications' })
@@ -263,9 +257,7 @@ test.describe('settings', () => {
     const phoneSafeArea = { top: 24, bottom: 16 }
     const layoutTolerance = 0.05
     await setWindowSize(app, page, { width: 375, height: 700 })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="general"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="notifications"]').click()
+    await goToSettingsSection(page, 'general-notifications')
     await page.locator('.app').evaluate((element, safeArea) => {
       document.documentElement.style.setProperty('--safe-area-inset-top', `${safeArea.top}px`)
       document.documentElement.style.setProperty('--safe-area-inset-bottom', `${safeArea.bottom}px`)
@@ -391,9 +383,7 @@ test.describe('settings', () => {
 
   test('keeps top toasts below the Android tablet app header', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 700 })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="general"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="notifications"]').click()
+    await goToSettingsSection(page, 'general-notifications')
     await page.locator('.app').evaluate((app) => {
       app.classList.add('capacitorTabletLayout', 'topTabs')
       app.style.setProperty('--top-tab-bar-height', '48px')
@@ -437,9 +427,7 @@ test.describe('settings', () => {
   })
 
   test('configures the toast timeout indicator and pauses toasts on hover', async ({ page }) => {
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="general"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="notifications"]').click()
+    await goToSettingsSection(page, 'general-notifications')
 
     const notificationSettings = page.locator('[data-section="general"]')
     const indicatorToggle = notificationSettings.getByRole('checkbox', { name: 'Show how long pop-up messages stay' })
