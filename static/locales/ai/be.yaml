@@ -3439,6 +3439,10 @@ Search Bar:
   Search: Пошук
   Video Link: "Відэа: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Адкрыць у новых укладках
+  Videos Added to Queue: '{count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу'
+  Videos Failed to Load: 'Не ўдалося загрузіць {count} відэа, яго прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана'
+  Opened Videos in Background Tabs: '{count} відэа адкрыта ў фонавай укладцы | {count} відэа адкрыта ў фонавых укладках | {count} відэа адкрыта ў фонавых укладках'
 Theme Discovery:
   Discover Themes: "Знайсці тэмы"
   Refresh: "Абнавіць"

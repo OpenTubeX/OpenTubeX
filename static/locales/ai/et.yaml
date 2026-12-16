@@ -3781,3 +3781,8 @@ Restart Confirmation:
   Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'
 Video Hidden: Video on otsingust ja soovitustest peidetud
 Video Unhidden: Video kuvatakse otsingus ja soovitustes taas
+Search Bar:
+  Open in New Tabs: Ava uutel vahelehtedel
+  Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'
+  Videos Failed to Load: '{count} videot ei õnnestunud laadida ja see jäeti välja | {count} videot ei õnnestunud laadida ja need jäeti välja'
+  Opened Videos in Background Tabs: '{count} video avati taustal vahelehel | {count} videot avati taustal vahelehtedel'

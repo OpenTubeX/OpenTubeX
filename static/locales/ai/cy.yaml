@@ -3366,6 +3366,10 @@ Search Bar:
   Use Suggestion: Defnyddio’r awgrym
   Video Link: "Fideo: {title}"
   Channel Link: "Sianel: {title}"
+  Open in New Tabs: Agor mewn tabiau newydd
+  Videos Added to Queue: '{count} o fideos wedi''u hychwanegu at y ciw | {count} fideo wedi''i ychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} o fideos wedi''u hychwanegu at y ciw'
+  Videos Failed to Load: 'Methu llwytho {count} o fideos, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cafodd ei hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} o fideos, felly cawsant eu hepgor'
+  Opened Videos in Background Tabs: '{count} o fideos wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''i agor mewn tab cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} o fideos wedi''u hagor mewn tabiau cefndir'
 Theme Discovery:
   Discover Themes: "Darganfod themâu"
   Refresh: "Adnewyddu"

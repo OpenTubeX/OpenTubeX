@@ -3432,6 +3432,10 @@ Search Bar:
   Use Suggestion: Použiť návrh
   Video Link: "Video: {title}"
   Channel Link: "Kanál: {title}"
+  Open in New Tabs: Otvoriť na nových kartách
+  Videos Added to Queue: '{count} video pridané do frontu | {count} videá pridané do frontu | {count} videí pridaných do frontu'
+  Videos Failed to Load: '{count} video sa nepodarilo načítať a bolo vynechané | {count} videá sa nepodarilo načítať a boli vynechané | {count} videí sa nepodarilo načítať a boli vynechané'
+  Opened Videos in Background Tabs: '{count} video otvorené na karte na pozadí | {count} videá otvorené na kartách na pozadí | {count} videí otvorených na kartách na pozadí'
 
 Native Permissions:
   Local Network Denied: "Povolenie pre zariadenia v okolí bolo zamietnuté."

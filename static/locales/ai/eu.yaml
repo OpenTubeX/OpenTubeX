@@ -3442,6 +3442,10 @@ Search Bar:
   Use Suggestion: Erabili iradokizuna
   Video Link: "Bideoa: {title}"
   Channel Link: "Kanala: {title}"
+  Open in New Tabs: Ireki fitxa berrietan
+  Videos Added to Queue: 'Bideo {count} ilarara gehitu da | {count} bideo ilarara gehitu dira'
+  Videos Failed to Load: 'Ezin izan da bideo {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} bideo kargatu eta kanpoan utzi dira'
+  Opened Videos in Background Tabs: 'Bideo {count} atzeko planoko fitxa batean ireki da | {count} bideo atzeko planoko fitxetan ireki dira'
 
 Native Permissions:
   Local Network Denied: "Inguruko gailuetarako baimena ukatu da."

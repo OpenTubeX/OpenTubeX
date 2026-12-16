@@ -104,6 +104,10 @@ Search Bar:
   Search: Soek
   Video Link: "Video: {title}"
   Channel Link: "Kanaal: {title}"
+  Open in New Tabs: Maak in nuwe oortjies oop
+  Videos Added to Queue: '{count} video by die tou gevoeg | {count} video''s by die tou gevoeg'
+  Videos Failed to Load: '{count} video kon nie gelaai word nie en is weggelaat | {count} video''s kon nie gelaai word nie en is weggelaat'
+  Opened Videos in Background Tabs: '{count} video in ''n agtergrondoortjie oopgemaak | {count} video''s in agtergrondoortjies oopgemaak'
 Search Listing:
   Label:
     Members Only: Slegs lede

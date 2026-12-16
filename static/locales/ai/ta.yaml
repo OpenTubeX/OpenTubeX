@@ -3402,6 +3402,10 @@ Search Bar:
   Search: தேடு
   Video Link: "காணொளி: {title}"
   Channel Link: "அலைவரிசை: {title}"
+  Open in New Tabs: புதிய தாவல்களில் திற
+  Videos Added to Queue: '{count} காணொளி வரிசையில் சேர்க்கப்பட்டது | {count} காணொளிகள் வரிசையில் சேர்க்கப்பட்டன'
+  Videos Failed to Load: '{count} காணொளியை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} காணொளிகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
+  Opened Videos in Background Tabs: '{count} காணொளி பின்னணி தாவலில் திறக்கப்பட்டது | {count} காணொளிகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
 Theme Discovery:
   Discover Themes: "தீம்களைக் கண்டறி"
   Refresh: "புதுப்பி"

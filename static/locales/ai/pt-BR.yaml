@@ -3386,6 +3386,10 @@ Search Bar:
   Use Suggestion: Usar sugestão
   Video Link: "Vídeo: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Abrir em novas abas
+  Videos Added to Queue: '{count} vídeo adicionado à fila | {count} de vídeos adicionados à fila | {count} vídeos adicionados à fila'
+  Videos Failed to Load: 'Não foi possível carregar {count} vídeo, que foi omitido | Não foi possível carregar {count} de vídeos, que foram omitidos | Não foi possível carregar {count} vídeos, que foram omitidos'
+  Opened Videos in Background Tabs: '{count} vídeo aberto em uma aba em segundo plano | {count} de vídeos abertos em abas em segundo plano | {count} vídeos abertos em abas em segundo plano'
 
 Native Permissions:
   Local Network Denied: "A permissão para dispositivos próximos foi negada."

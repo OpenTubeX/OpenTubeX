@@ -100,6 +100,10 @@ Search Bar:
   Use Suggestion: Uzi proponon
   Video Link: "Video: {title}"
   Channel Link: "Kanalo: {title}"
+  Open in New Tabs: Malfermi en novaj langetoj
+  Videos Added to Queue: '{count} video aldoniĝis al la vico | {count} videoj aldoniĝis al la vico'
+  Videos Failed to Load: '{count} video ne ŝargeblis kaj estis preterlasita | {count} videoj ne ŝargeblis kaj estis preterlasitaj'
+  Opened Videos in Background Tabs: '{count} video malfermiĝis en fona langeto | {count} videoj malfermiĝis en fonaj langetoj'
 Search Listing:
   Label:
     Members Only: Nur por membroj

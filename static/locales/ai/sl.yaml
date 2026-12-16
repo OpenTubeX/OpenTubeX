@@ -86,6 +86,10 @@ Search Bar:
   Search: Iskanje
   Video Link: "Videoposnetek: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Odpri v novih zavihkih
+  Videos Added to Queue: '{count} videoposnetek dodan v čakalno vrsto | {count} videoposnetka dodana v čakalno vrsto | {count} videoposnetki dodani v čakalno vrsto | {count} videoposnetkov dodanih v čakalno vrsto'
+  Videos Failed to Load: '{count} videoposnetka ni bilo mogoče naložiti, zato je bil izpuščen | {count} videoposnetkov ni bilo mogoče naložiti, zato sta bila izpuščena | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni'
+  Opened Videos in Background Tabs: '{count} videoposnetek odprt v zavihku v ozadju | {count} videoposnetka odprta v zavihkih v ozadju | {count} videoposnetki odprti v zavihkih v ozadju | {count} videoposnetkov odprtih v zavihkih v ozadju'
 Search character limit: Iskalna poizvedba presega omejitev {searchCharacterLimit} znakov
 Search Listing:
   Label:

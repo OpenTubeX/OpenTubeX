@@ -3923,6 +3923,10 @@ Search Bar:
   Search: Suche
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: In neuen Tabs öffnen
+  Videos Added to Queue: '{count} Video zur Warteschlange hinzugefügt | {count} Videos zur Warteschlange hinzugefügt'
+  Videos Failed to Load: '{count} Video konnte nicht geladen werden und wurde ausgelassen | {count} Videos konnten nicht geladen werden und wurden ausgelassen'
+  Opened Videos in Background Tabs: '{count} Video in einem Hintergrund-Tab geöffnet | {count} Videos in Hintergrund-Tabs geöffnet'
 Are you sure you want to open this link?: Bist du sicher, dass du diesen Link öffnen willst?
 External link opening has been disabled in Settings → Privacy: Das Öffnen externer Links wurde unter Einstellungen → Datenschutz deaktiviert
 Screenshot Success: Screenshot wurde gespeichert

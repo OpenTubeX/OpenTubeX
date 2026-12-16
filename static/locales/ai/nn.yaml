@@ -3828,6 +3828,10 @@ Search Bar:
   Use Suggestion: Bruk framlegg
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Opne i nye faner
+  Videos Added to Queue: '{count} video lagd til i køen | {count} videoar lagde til i køen'
+  Videos Failed to Load: '{count} video kunne ikkje lastast inn og vart utelaten | {count} videoar kunne ikkje lastast inn og vart utelatne'
+  Opened Videos in Background Tabs: '{count} video opna i ei bakgrunnsfane | {count} videoar opna i bakgrunnsfaner'
 
 Native Permissions:
   Local Network Denied: "Løyve til einingar i nærleiken vart avvist."

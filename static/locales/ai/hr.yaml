@@ -3362,6 +3362,10 @@ Search Bar:
   Use Suggestion: Upotrijebi prijedlog
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Otvori u novim karticama
+  Videos Added to Queue: '{count} videozapis dodan je u red | {count} videozapisa dodana su u red | {count} videozapisa dodano je u red'
+  Videos Failed to Load: '{count} videozapis nije se mogao učitati pa je izostavljen | {count} videozapisa nisu se mogla učitati pa su izostavljena | {count} videozapisa nije se moglo učitati pa su izostavljeni'
+  Opened Videos in Background Tabs: '{count} videozapis otvoren je u kartici u pozadini | {count} videozapisa otvorena su u karticama u pozadini | {count} videozapisa otvoreno je u karticama u pozadini'
 Theme Discovery:
   Discover Themes: "Otkrij teme"
   Refresh: "Osvježi"

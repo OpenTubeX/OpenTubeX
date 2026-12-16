@@ -3332,6 +3332,10 @@ Search Bar:
   Use Suggestion: Folosește sugestia
   Video Link: "Videoclip: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Deschide în file noi
+  Videos Added to Queue: '{count} videoclip a fost adăugat în coadă | {count} videoclipuri au fost adăugate în coadă | {count} de videoclipuri au fost adăugate în coadă'
+  Videos Failed to Load: '{count} videoclip nu a putut fi încărcat și a fost omis | {count} videoclipuri nu au putut fi încărcate și au fost omise | {count} de videoclipuri nu au putut fi încărcate și au fost omise'
+  Opened Videos in Background Tabs: '{count} videoclip a fost deschis într-o filă în fundal | {count} videoclipuri au fost deschise în file în fundal | {count} de videoclipuri au fost deschise în file în fundal'
 Theme Discovery:
   Discover Themes: "Descoperă teme"
   Refresh: "Reîncarcă"

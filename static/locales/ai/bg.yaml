@@ -3352,6 +3352,10 @@ Search Bar:
   Search: Търсене
   Video Link: "Видео: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Отваряне в нови раздели
+  Videos Added to Queue: '{count} видеоклип е добавен към опашката | {count} видеоклипа са добавени към опашката'
+  Videos Failed to Load: '{count} видеоклип не можа да се зареди и беше пропуснат | {count} видеоклипа не можаха да се заредят и бяха пропуснати'
+  Opened Videos in Background Tabs: '{count} видеоклип е отворен в раздел във фонов режим | {count} видеоклипа са отворени в раздели във фонов режим'
 Theme Discovery:
   Discover Themes: "Откриване на теми"
   Refresh: "Опресняване"

@@ -3329,6 +3329,10 @@ Search Bar:
   Use Suggestion: Використати підказку
   Video Link: "Відео: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Відкрити в нових вкладках
+  Videos Added to Queue: '{count} відео додано до черги | {count} відео додано до черги | {count} відео додано до черги'
+  Videos Failed to Load: 'Не вдалося завантажити {count} відео, його пропущено | Не вдалося завантажити {count} відео, їх пропущено | Не вдалося завантажити {count} відео, їх пропущено'
+  Opened Videos in Background Tabs: '{count} відео відкрито у фоновій вкладці | {count} відео відкрито у фонових вкладках | {count} відео відкрито у фонових вкладках'
 Theme Discovery:
   Discover Themes: "Знайти теми"
   Refresh: "Оновити"

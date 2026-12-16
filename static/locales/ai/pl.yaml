@@ -2681,6 +2681,10 @@ Search Bar:
   Use Suggestion: Użyj sugestii
   Video Link: "Film: {title}"
   Channel Link: "Kanał: {title}"
+  Open in New Tabs: Otwórz w nowych kartach
+  Videos Added to Queue: 'Dodano {count} film do kolejki | Dodano {count} filmy do kolejki | Dodano {count} filmów do kolejki'
+  Videos Failed to Load: 'Nie udało się wczytać {count} filmu, więc został pominięty | Nie udało się wczytać {count} filmów, więc zostały pominięte | Nie udało się wczytać {count} filmów, więc zostały pominięte'
+  Opened Videos in Background Tabs: 'Otwarto {count} film w karcie w tle | Otwarto {count} filmy w kartach w tle | Otwarto {count} filmów w kartach w tle'
 
 Native Permissions:
   Local Network Denied: "Odmówiono uprawnienia do urządzeń w pobliżu."

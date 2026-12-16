@@ -3448,6 +3448,10 @@ Search Bar:
   Use Suggestion: Gunakan saran
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Buka di Tab Baru
+  Videos Added to Queue: '{count} video ditambahkan ke antrean'
+  Videos Failed to Load: '{count} video tidak dapat dimuat dan dilewati'
+  Opened Videos in Background Tabs: '{count} video dibuka di tab latar belakang'
 
 Native Permissions:
   Local Network Denied: "Izin perangkat di sekitar ditolak."
