@@ -951,11 +951,15 @@ readCommentPins(commentPinStorageKey.value)
 // Sync and other windows can pin or unpin comments of this video meanwhile.
 // Their change can predate a save of this window that has not finished, so
 // the saved pins are read again once it has.
-onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, () => {
+onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, async () => {
   const contentKey = commentPinStorageKey.value
-  lastCommentPinSave.then(() => {
-    if (commentPinStorageKey.value === contentKey) readCommentPins(contentKey)
-  })
+  // Saves started while waiting also come first.
+  let save
+  do {
+    save = lastCommentPinSave
+    await save
+  } while (save !== lastCommentPinSave)
+  if (commentPinStorageKey.value === contentKey) readCommentPins(contentKey)
 }))
 let fullscreenScrollTop = 0
 // Bumped whenever the loaded list is replaced, so responses for the previous
