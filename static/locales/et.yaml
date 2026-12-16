@@ -98,6 +98,10 @@ Search Filters:
   Possible Age Restriction Hint: YouTube võib olla sellele otsingupäringule kehtestanud vanusepiirangu.
 Subscriptions:
     # On Subscriptions Page
+  Channel Errors:
+    Retry All: Proovi kõiki uuesti
+    Show All: Kuva kõik
+    Show Fewer: Näita vähem
   Subscriptions: 'Tellimused'
   'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Sinu tellimuste loend on hetkel tühi. Kui sa soovid importida oma tellimusi, siis ava seadistustest „Andmehaldus“ ja vali „Impordi tellimused“, aga samuti võid kanaleid lihtsalt otsida ning seejärel tellida.'
   Load More Videos: Laadi veel videosid
@@ -1253,3 +1257,15 @@ Close Window Confirmation:
   Close Window: Sulge aken
 Stats:
   Replace old device: Asenda vana seade
+  Stats: Statistika
+  All devices: Kõik seadmed
+  Watch time summary: Vaatamisaegade kokkuvõte
+  Today: Täna
+  This week: Sel nädalal
+  Total watch time: Vaatamisaeg kokku
+  Daily average: Päeva keskmine
+  So far today: Seni tänasel päeval
+  Since: Alates {day}
+  All recorded time: Läbi kogutud ajaloo
+Home Page:
+  Nothing here yet: Siin pole veel midagi
