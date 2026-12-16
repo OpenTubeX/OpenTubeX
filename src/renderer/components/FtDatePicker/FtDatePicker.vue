@@ -247,7 +247,7 @@ import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
-import { getAnchoredPosition, getTopChromeBottom, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
@@ -557,23 +557,15 @@ let stopOutsidePress = null
 function removeOpenListeners() {
   stopOutsidePress?.()
   stopOutsidePress = null
-  window.removeEventListener('resize', updatePosition)
-  window.removeEventListener('scroll', handleScroll, true)
 }
 watch(open, shown => {
   removeOpenListeners()
-  if (!shown) return
-  stopOutsidePress = listenForOutsidePress(handleOutsidePress, true)
-  window.addEventListener('resize', updatePosition)
-  // Without CSS anchors the popup keeps fixed coordinates, so it follows the field itself.
-  if (!supportsAnchorPositioning) window.addEventListener('scroll', handleScroll, true)
+  if (shown) stopOutsidePress = listenForOutsidePress(handleOutsidePress, true)
 })
 onBeforeUnmount(removeOpenListeners)
-
-/** @param {Event} event */
-function handleScroll(event) {
-  if (event.target instanceof Node && event.target.contains(trigger.value)) updatePosition()
-}
+watch([() => open.value && !phoneLayout.value, trigger, popup], ([shown, button, element], _, onCleanup) => {
+  if (shown && button && element) onCleanup(trackPopupPlacement(button, element, updatePosition))
+}, { flush: 'post' })
 
 watch(() => props.disabled, disabled => {
   if (disabled) closePicker()
@@ -605,29 +597,16 @@ function handlePopupKeydown(event) {
   if (!phoneLayout.value) trapTabKey(event, popup.value)
 }
 
-function updatePosition() {
+let placementRequest = 0
+async function updatePosition() {
   if (phoneLayout.value || !open.value) return
   const button = trigger.value
   const element = popup.value
   if (!button || !element) return
 
-  const margin = 8
-  const gap = 4
-  const rect = button.getBoundingClientRect()
-  const width = element.offsetWidth
-  const height = element.offsetHeight
-  const minTop = Math.max(margin, getTopChromeBottom() + gap)
-  const maxBottom = window.innerHeight - margin
-  const openAbove = rect.bottom + gap + height > maxBottom && rect.top - gap - height >= minTop
-  const rtl = getComputedStyle(button).direction === 'rtl'
-  const left = rtl ? rect.right - width : rect.left
-  const top = openAbove ? rect.top - gap - height : rect.bottom + gap
-  popupStyle.value = getAnchoredPosition(popupAnchor, rect, left, top, {
-    minLeft: margin,
-    maxLeft: Math.max(margin, window.innerWidth - margin - width),
-    minTop,
-    maxTop: Math.max(minTop, maxBottom - height)
-  })
+  const request = ++placementRequest
+  const placement = await placePopup(button, element, { placement: 'bottom-start', anchor: popupAnchor })
+  if (request === placementRequest && open.value) popupStyle.value = placement.style
 }
 </script>
 

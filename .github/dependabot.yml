@@ -41,6 +41,7 @@ updates:
       - dependency-name: "@capawesome/capacitor-screen-orientation"
       - dependency-name: "@capawesome/capacitor-settings-launcher"
       - dependency-name: "@capawesome/capacitor-volume"
+      - dependency-name: "@floating-ui/dom"
       - dependency-name: "@fontsource-variable/figtree"
       - dependency-name: "@fontsource-variable/geist"
       - dependency-name: "@fontsource-variable/google-sans"

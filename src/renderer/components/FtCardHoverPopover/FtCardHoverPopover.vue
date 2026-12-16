@@ -41,6 +41,7 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { placePopup } from '../../helpers/popupPlacement'
 
 // Longer than title tooltips, so moving the pointer across a feed shows and loads nothing
 const SHOW_DELAY_MS = 800
@@ -151,44 +152,36 @@ async function show() {
   // Reopen to move above dialogs and fullscreen elements shown since the last time
   if (popover.value.matches(':popover-open')) popover.value.hidePopover()
   popover.value.showPopover()
-  position()
+  // It is dismissed instead of following the card, which only scrolls or
+  // resizes while the pointer moves on.
+  await position(lookup)
 }
 
 /**
  * Beside the card where there is room, as in grids, and otherwise below or
  * above it, as for list cards that span the window.
+ * @param {number} lookup
  */
-function position() {
+async function position(lookup) {
   const element = popover.value
   // A fixed box shrinks to the space right of its left edge, so measure it at the origin
   element.style.left = '0px'
   element.style.top = '0px'
-  const rect = props.target.getBoundingClientRect()
-  const width = element.offsetWidth
-  const height = element.offsetHeight
-  const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN_PX
-  const maxTop = window.innerHeight - height - VIEWPORT_MARGIN_PX
-  const clamp = (value, max) => Math.max(VIEWPORT_MARGIN_PX, Math.min(value, max))
   const rtl = getComputedStyle(props.target).direction === 'rtl'
-  const after = rtl ? rect.left - GAP_PX - width : rect.right + GAP_PX
-  const before = rtl ? rect.right + GAP_PX : rect.left - GAP_PX - width
-  const fits = left => left >= VIEWPORT_MARGIN_PX && left <= maxLeft
+  const after = rtl ? 'left-start' : 'right-start'
+  const before = rtl ? 'right-start' : 'left-start'
+  const result = await placePopup(props.target, element, {
+    placement: after,
+    fallbackPlacements: [before, 'bottom-start', 'top-start'],
+    gap: GAP_PX,
+    margin: VIEWPORT_MARGIN_PX,
+    rtl
+  })
+  if (lookup !== generation || popover.value !== element) return
 
-  let left
-  let top
-  if (fits(after) || fits(before)) {
-    left = fits(after) ? after : before
-    placement.value = left > rect.left ? 'right' : 'left'
-    top = clamp(rect.top, maxTop)
-  } else {
-    const below = rect.bottom + GAP_PX
-    placement.value = below <= maxTop ? 'below' : 'above'
-    left = clamp(rtl ? rect.right - width : rect.left, maxLeft)
-    top = clamp(placement.value === 'below' ? below : rect.top - GAP_PX - height, maxTop)
-  }
-
-  element.style.left = `${Math.round(left)}px`
-  element.style.top = `${Math.round(top)}px`
+  placement.value = result.side === 'bottom' ? 'below' : result.side === 'top' ? 'above' : result.side
+  element.style.left = `${result.left}px`
+  element.style.top = `${result.top}px`
 }
 
 /** @param {Element | null} target */

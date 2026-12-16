@@ -367,7 +367,8 @@ import store from '../../store/index'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
-import { getAnchoredPosition, getTopChromeBottom, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { getViewportWidth } from '../../helpers/viewport'
 import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 
@@ -701,14 +702,18 @@ watch(dropdownShown, (shown) => {
     dropdownRendered.value = true
     stopOutsidePress?.()
     stopOutsidePress = listenForOutsidePress(handleOutsidePointerDown, true)
-    window.addEventListener('resize', refreshDropdownLayout)
-    // Without CSS anchors the menu keeps fixed coordinates, so it follows the button itself.
-    if (!supportsAnchorPositioning) window.addEventListener('scroll', handleViewportScroll, true)
   } else {
     if (!phoneLayout.value) dropdownRendered.value = false
     removeDropdownListeners()
   }
 })
+
+// Changes to the options place the menu themselves, so only the window and the
+// button's layout move it.
+watch([() => dropdownShown.value && !phoneLayout.value, selectButton, dropdownSurface], ([shown, button, surface], _, onCleanup) => {
+  if (!shown || !button || !surface) return
+  onCleanup(trackPopupPlacement(button, surface, refreshDropdownLayout, { elementResize: false }))
+}, { flush: 'post' })
 
 // Lets the parent show the highlighted option before it is chosen, `null` once the list closes.
 // Opening highlights the current value, which needs no preview.
@@ -808,7 +813,9 @@ function closeDropdown() {
   dropdownShown.value = false
 }
 
-function updateDropdownPosition() {
+let dropdownPlacementRequest = 0
+
+async function updateDropdownPosition() {
   if (phoneLayout.value) return
   const button = selectButton.value
   const menu = dropdownSurface.value
@@ -818,10 +825,7 @@ function updateDropdownPosition() {
   }
 
   const viewportMargin = 8
-  const menuGap = 4
   const maximumHeight = 400
-  const minimumTop = Math.max(viewportMargin, getTopChromeBottom() + menuGap)
-  const maximumBottom = window.innerHeight - viewportMargin
   const buttonRect = button.getBoundingClientRect()
   // Measure the complete labels, including option visuals and padding, before
   // constraining the menu. Measuring clipped rows loses their intrinsic width.
@@ -830,40 +834,33 @@ function updateDropdownPosition() {
   menu.style.inlineSize = 'max-content'
   const menuWidth = Math.min(
     Math.max(buttonRect.width, menu.getBoundingClientRect().width, minimumMenuWidth),
-    window.innerWidth - viewportMargin * 2
+    getViewportWidth() - viewportMargin * 2
   )
   if (searchPanel.value) minimumMenuWidth = menuWidth
   menu.classList.remove('measuringOptions')
   menu.style.inlineSize = `${menuWidth}px`
-  const spaceBelow = Math.max(0, maximumBottom - buttonRect.bottom - menuGap)
-  const spaceAbove = Math.max(0, buttonRect.top - menuGap - minimumTop)
   // The surface's own height plus the options scrolled out of the list.
   const naturalHeight = menu.offsetHeight + list.scrollHeight - list.clientHeight
-  const desiredHeight = Math.min(maximumHeight, naturalHeight)
-  const openAbove = desiredHeight > spaceBelow && spaceAbove > spaceBelow
-  const availableHeight = Math.max(0, openAbove ? spaceAbove : spaceBelow)
-  const menuHeight = Math.min(desiredHeight, availableHeight)
-  const centeredLeft = buttonRect.left + (buttonRect.width - menuWidth) / 2
-  const top = openAbove
-    ? buttonRect.top - menuGap - menuHeight
-    : buttonRect.bottom + menuGap
+  const request = ++dropdownPlacementRequest
+  const placement = await placePopup(button, menu, {
+    size: { width: menuWidth, height: Math.min(maximumHeight, naturalHeight) },
+    margin: viewportMargin,
+    fitHeight: true,
+    anchor: dropdownAnchor
+  })
+  if (request !== dropdownPlacementRequest || !dropdownShown.value) return
 
-  dropdownPlacement.value = openAbove ? 'above' : 'below'
+  dropdownPlacement.value = placement.side === 'top' ? 'above' : 'below'
   dropdownStyle.value = {
     inlineSize: `${menuWidth}px`,
-    ...getAnchoredPosition(dropdownAnchor, buttonRect, snapToDevicePixels(centeredLeft), snapToDevicePixels(top), {
-      minLeft: viewportMargin,
-      maxLeft: window.innerWidth - viewportMargin - menuWidth,
-      minTop: minimumTop,
-      maxTop: maximumBottom - menuHeight
-    }),
-    maxBlockSize: naturalHeight > menuHeight ? `${menuHeight}px` : null,
+    ...placement.style,
+    maxBlockSize: naturalHeight > placement.height ? `${placement.height}px` : null,
     zIndex: props.dropdownZIndex
   }
 }
 
 async function refreshDropdownLayout() {
-  updateDropdownPosition()
+  await updateDropdownPosition()
   await nextTick()
 
   const menu = dropdown.value
@@ -871,20 +868,6 @@ async function refreshDropdownLayout() {
   const lastRendered = renderedOptions.value.at(-1)
   const contentEnd = statusRow.value ?? (lastRendered && findOptionElement(lastRendered.index)) ?? null
   if (menu !== null) clampOverlayScrollTop(menu, contentEnd)
-}
-
-/**
- * The button's bounding box rarely lands on a whole pixel, and Chromium only
- * snaps an option's text to the pixel grid once it has a background to paint,
- * so hovering an option at a fractional offset visibly nudges its label. Place
- * the menu on the device pixel grid instead, which keeps every option's text
- * where it already was.
- *
- * @param {number} value
- */
-function snapToDevicePixels(value) {
-  const ratio = window.devicePixelRatio || 1
-  return Math.round(value * ratio) / ratio
 }
 
 /** Moves the highlight among the options that match the search. */
@@ -1170,13 +1153,6 @@ function handleSearchKeydown(event) {
 function removeDropdownListeners() {
   stopOutsidePress?.()
   stopOutsidePress = null
-  window.removeEventListener('resize', refreshDropdownLayout)
-  window.removeEventListener('scroll', handleViewportScroll, true)
-}
-
-/** @param {Event} event */
-function handleViewportScroll(event) {
-  if (event.target instanceof Node && event.target.contains(selectButton.value)) updateDropdownPosition()
 }
 
 /**
