@@ -129,6 +129,86 @@
         @close="closeGroupEditor"
         @created="selectCreatedGroup"
       />
+      <!-- Shows the actions for the selected channels in place of the column headers, so the rows don't move -->
+      <div
+        v-if="isListView && (showsChannelList || selectedIds.size > 0)"
+        class="listHeader"
+        :class="{ selecting: selectedIds.size > 0, reorderable: canReorder }"
+        :role="selectedIds.size > 0 ? 'toolbar' : null"
+        :aria-label="selectedIds.size > 0 ? selectedCountText : null"
+      >
+        <button
+          v-if="selectableEntries.length > 0 || selectedIds.size > 0"
+          type="button"
+          class="selectionCheckbox"
+          role="checkbox"
+          :aria-checked="allShownSelectedState"
+          :aria-label="t('Profile.Select All')"
+          :title="t('Profile.Select All')"
+          :disabled="selectableEntries.length === 0"
+          @click="toggleAllShown"
+        >
+          <FtIcon
+            v-if="allShownSelectedState !== false"
+            :icon="['fas', allShownSelectedState === true ? 'check' : 'minus']"
+            aria-hidden="true"
+          />
+        </button>
+        <template v-if="selectedIds.size > 0">
+          <div class="bulkActions">
+            <span
+              class="selectedCount"
+              aria-hidden="true"
+            >{{ selectedCountText }}</span>
+            <FtButton
+              v-for="action in bulkActions"
+              :key="action.id"
+              class="bulkAction"
+              :aria-label="action.label"
+              :title="action.label"
+              :icon="action.icon"
+              :theme="action.destructive ? 'destructive' : null"
+              variant="text"
+              @click="action.run"
+            >
+              <template #label>
+                <span class="bulkActionLabel">{{ action.label }}</span>
+              </template>
+            </FtButton>
+          </div>
+        </template>
+        <div
+          v-else
+          class="columnSorts"
+        >
+          <button
+            type="button"
+            class="columnSort channelColumn"
+            :aria-pressed="sortedByName"
+            @click="sortByNameColumn"
+          >
+            {{ t('Channels.Channel Column') }}
+            <FtIcon
+              v-if="sortedByName"
+              :icon="sortIcon"
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            type="button"
+            class="columnSort statusColumn"
+            :aria-pressed="sortedByLastUpload"
+            @click="sortByActivityColumn"
+          >
+            {{ t('Channels.Activity') }}
+            <FtIcon
+              v-if="sortedByLastUpload"
+              :icon="sortIcon"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </div>
       <FtStatusMessage
         v-if="activeChannelEntries.length === 0"
         class="emptyState"
@@ -145,86 +225,6 @@
         :message="$t('Channels.No Inactive Channels', { period: formatInactivityPeriod(inactiveFor, locale) })"
       />
       <template v-else>
-        <!-- Shows the actions for the selected channels in place of the column headers, so the rows don't move -->
-        <div
-          v-if="isListView"
-          class="listHeader"
-          :class="{ selecting: selectedIds.size > 0, reorderable: canReorder }"
-          :role="selectedIds.size > 0 ? 'toolbar' : null"
-          :aria-label="selectedIds.size > 0 ? selectedCountText : null"
-        >
-          <button
-            v-if="selectableEntries.length > 0 || selectedIds.size > 0"
-            type="button"
-            class="selectionCheckbox"
-            role="checkbox"
-            :aria-checked="allShownSelectedState"
-            :aria-label="t('Profile.Select All')"
-            :title="t('Profile.Select All')"
-            :disabled="selectableEntries.length === 0"
-            @click="toggleAllShown"
-          >
-            <FtIcon
-              v-if="allShownSelectedState !== false"
-              :icon="['fas', allShownSelectedState === true ? 'check' : 'minus']"
-              aria-hidden="true"
-            />
-          </button>
-          <template v-if="selectedIds.size > 0">
-            <div class="bulkActions">
-              <span
-                class="selectedCount"
-                aria-hidden="true"
-              >{{ selectedCountText }}</span>
-              <FtButton
-                v-for="action in bulkActions"
-                :key="action.id"
-                class="bulkAction"
-                :aria-label="action.label"
-                :title="action.label"
-                :icon="action.icon"
-                :theme="action.destructive ? 'destructive' : null"
-                variant="text"
-                @click="action.run"
-              >
-                <template #label>
-                  <span class="bulkActionLabel">{{ action.label }}</span>
-                </template>
-              </FtButton>
-            </div>
-          </template>
-          <div
-            v-else
-            class="columnSorts"
-          >
-            <button
-              type="button"
-              class="columnSort channelColumn"
-              :aria-pressed="sortedByName"
-              @click="sortByNameColumn"
-            >
-              {{ t('Channels.Channel Column') }}
-              <FtIcon
-                v-if="sortedByName"
-                :icon="sortIcon"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              type="button"
-              class="columnSort statusColumn"
-              :aria-pressed="sortedByLastUpload"
-              @click="sortByActivityColumn"
-            >
-              {{ t('Channels.Activity') }}
-              <FtIcon
-                v-if="sortedByLastUpload"
-                :icon="sortIcon"
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-        </div>
         <p
           class="visuallyHidden"
           aria-live="polite"
@@ -975,6 +975,10 @@ const activityFilteredChannels = computed(() => {
     ? activeChannelEntries.value.filter(entry => isInactive(lastUploads.value.get(entry.key), inactiveFor.value, now))
     : activeChannelEntries.value
 })
+
+/** Whether the page lists channels rather than says why there are none */
+const showsChannelList = computed(() => activeChannelEntries.value.length > 0 &&
+  !(inactiveFor.value > 0 && activityFilteredChannels.value.length === 0))
 
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
 const channelList = computed(() => {

@@ -332,7 +332,7 @@
 .listHeader,
 .channels.listView > .channel {
   display: grid;
-  grid-template-columns: var(--grab-column-size, 0) 44px 48px minmax(0, 1fr) minmax(9rem, 14rem) 8.5rem;
+  grid-template-columns: var(--grab-column-size, 0) var(--check-column-size, 44px) 48px minmax(0, 1fr) minmax(9rem, 14rem) 8.5rem;
   grid-template-areas: 'grab check avatar text status actions';
   align-items: center;
   column-gap: 12px;
@@ -644,7 +644,7 @@
 @container route (inline-size <= 680px) {
   .listHeader,
   .channels.listView > .channel {
-    grid-template-columns: var(--grab-column-size, 0) 44px 40px minmax(0, 1fr) auto;
+    grid-template-columns: var(--grab-column-size, 0) var(--check-column-size, 44px) 40px minmax(0, 1fr) auto;
     grid-template-areas:
       'grab check avatar text actions'
       'grab check avatar status status';
@@ -696,5 +696,21 @@
 
   .listView .channelHandle {
     display: none;
+  }
+}
+
+/* Touch screens and phones get larger targets */
+@media (any-pointer: coarse), (width <= 680px) {
+  :is(.listHeader, .channels.listView) {
+    --check-column-size: 48px;
+  }
+
+  .selectionCheckbox {
+    min-inline-size: 48px;
+    min-block-size: 48px;
+  }
+
+  .columnSort {
+    min-block-size: 48px;
   }
 }

@@ -24,6 +24,15 @@ import {
  * @property {boolean|undefined} trackRemovedVideos
  */
 
+// Shared by every editor, so one opened while another's saves are pending
+// shows and builds on its edits instead of the saved settings.
+const optimisticChannelSettings = shallowRef(new Map())
+let updateSequence = 0
+let pendingChannelSettingsUpdates = 0
+let hasFailedChannelSettingsUpdate = false
+let channelSettingsUpdateQueue = Promise.resolve()
+const latestUpdateByChannel = new Map()
+
 /**
  * Edits the subscription settings of channels, one at a time or all selected
  * ones together. Edits show right away and are saved in order.
@@ -41,13 +50,6 @@ export function useSubscriptionChannelSettings(selected) {
   const removedVideoTrackingEnabled = computed(() => (
     !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
   ))
-
-  const optimisticChannelSettings = shallowRef(new Map())
-  let updateSequence = 0
-  let pendingChannelSettingsUpdates = 0
-  let hasFailedChannelSettingsUpdate = false
-  let channelSettingsUpdateQueue = Promise.resolve()
-  const latestUpdateByChannel = new Map()
 
   // Pending saves keep the profile they were made in, while this one shows its own settings.
   watch(() => store.getters.getSubscriptionRootProfile._id, () => {
