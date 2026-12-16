@@ -42,7 +42,7 @@ import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAtt
 import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
-import { withoutNetworkRecovery } from '../networkRecovery.js'
+import { isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
@@ -2997,9 +2997,11 @@ async function getLocalPostIdOfVideoId(videoId) {
 
 /**
  * @param {string} url
- * @param {boolean} doLogError
+ * @param {object} [options]
+ * @param {boolean} [options.throwOnNetworkError] whether a failed connection throws
+ *   instead of reading as an address without a channel
  */
-export async function getLocalChannelId(url, doLogError = false) {
+export async function getLocalChannelId(url, { throwOnNetworkError = false } = {}) {
   try {
     const innertube = await createInnertube()
 
@@ -3019,9 +3021,7 @@ export async function getLocalChannelId(url, doLogError = false) {
       }
     }
   } catch (e) {
-    if (doLogError) {
-      console.error(e)
-    }
+    if (throwOnNetworkError && isRecoverableNetworkError(e)) throw e
   }
 
   return null

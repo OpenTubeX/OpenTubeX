@@ -3,7 +3,6 @@ import { getLocalChannel, getLocalChannelId, parseLocalChannelHeader, parseLocal
 import { parseInRequestLanguage } from './youtube-text'
 import { requestWithFallback } from './api/fallback'
 import { waitUnlessAborted } from './abortable'
-import { usesInvidiousApi } from '../../apiBackends'
 
 export const isMissingChannelError = err => err?.message === 'This channel does not exist.'
 
@@ -85,18 +84,30 @@ export function checkYoutubeChannelId(id) {
   return /^UC[\w-]{22}$/.test(id)
 }
 
-/**
- * Resolves a channel URL, such as one with a handle, to the channel's ID
- * @param {string} url
- * @param {string} backendPreference
- * @returns {Promise<string | null>}
- */
-export function resolveChannelId(url, backendPreference) {
-  if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference)) {
-    return invidiousGetChannelId(url)
-  }
+/** Channel ID resolvers that throw when they can't connect, so the other backend can answer */
+const channelIdResolvers = {
+  local: url => getLocalChannelId(url, { throwOnNetworkError: true }),
+  invidious: url => invidiousGetChannelId(url, { throwOnNetworkError: true }),
+}
 
-  return getLocalChannelId(url)
+/**
+ * Resolves a channel URL, such as one with a handle, to the channel's ID with
+ * the preferred backend, and its fallback when that one can't be reached
+ * @param {string} url
+ * @param {{ preference: string, fallback: boolean }} backendOptions
+ * @returns {Promise<string | null>} null when there is no channel at the URL,
+ *   or no backend could be reached
+ */
+export async function resolveChannelId(url, { preference, fallback }) {
+  try {
+    const { result } = await requestWithFallback({
+      local: () => channelIdResolvers.local(url),
+      invidious: () => channelIdResolvers.invidious(url),
+    }, { backend: preference, fallback })
+    return result
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -107,7 +118,7 @@ export function resolveChannelId(url, backendPreference) {
  * @param {{ preference: string, fallback: boolean }} backendOptions
  * @param {AbortSignal} signal
  * @returns {Promise<{ id: string, name: string, thumbnail: string | null, handle: string | null, subscriberCount: number | null } | null>}
- * null for channels that were not found, which also happens when resolving a name fails to connect
+ * null for channels that were not found
  */
 export async function loadChannelSummary(channelId, url, backendOptions, signal) {
   const resolveId = async getChannelId => {
@@ -117,7 +128,7 @@ export async function loadChannelSummary(channelId, url, backendOptions, signal)
     return id
   }
   const loadLocal = async () => {
-    const id = await resolveId(getLocalChannelId)
+    const id = await resolveId(channelIdResolvers.local)
     if (id === null) return null
     const channel = await getLocalChannel(id, signal)
     if (channel.alert) return null
@@ -132,7 +143,7 @@ export async function loadChannelSummary(channelId, url, backendOptions, signal)
     }
   }
   const loadInvidious = async () => {
-    const id = await resolveId(invidiousGetChannelId)
+    const id = await resolveId(channelIdResolvers.invidious)
     if (id === null) return null
     const channel = await invidiousGetChannelInfo(id, signal)
     return {

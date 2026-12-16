@@ -230,11 +230,14 @@ async function resolveUrl(url) {
  * Gets the channel ID for a channel URL
  * used to get the ID for channel usernames and handles
  * @param {string} url
+ * @param {object} [options]
+ * @param {boolean} [options.throwOnNetworkError] whether a failed connection throws
+ *   instead of reading as an address without a channel
  * @returns {Promise<string?>} channel ID
  */
-export async function invidiousGetChannelId(url) {
+export async function invidiousGetChannelId(url, { throwOnNetworkError = false } = {}) {
   if (isYatteeBackend()) {
-    return await yatteeGetChannelId(url)
+    return await yatteeGetChannelId(url, throwOnNetworkError)
   }
 
   try {
@@ -245,7 +248,8 @@ export async function invidiousGetChannelId(url) {
     } else {
       return null
     }
-  } catch {
+  } catch (error) {
+    if (throwOnNetworkError && isRecoverableNetworkError(error)) throw error
     return null
   }
 }
@@ -253,9 +257,10 @@ export async function invidiousGetChannelId(url) {
 /**
  * Yattee servers can't resolve URLs, but they look channels up by their handles.
  * @param {string} url
+ * @param {boolean} throwOnNetworkError
  * @returns {Promise<string?>} channel ID
  */
-async function yatteeGetChannelId(url) {
+async function yatteeGetChannelId(url, throwOnNetworkError) {
   try {
     const { pathname } = new URL(url)
     const channelId = /^\/channel\/(UC[\w-]{22})(?:\/|$)/.exec(pathname)?.[1]
@@ -266,7 +271,8 @@ async function yatteeGetChannelId(url) {
 
     const channel = await invidiousAPICall({ resource: 'channels', id: decodeURIComponent(handle), doLogError: false })
     return channel.authorId ?? null
-  } catch {
+  } catch (error) {
+    if (throwOnNetworkError && isRecoverableNetworkError(error)) throw error
     return null
   }
 }

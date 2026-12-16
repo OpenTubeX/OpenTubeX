@@ -1066,7 +1066,7 @@ let resolvedChannelUrl = null
 
 async function resolveChannelUrl(url, tab = undefined) {
   const expectedRouteGeneration = channelRouteGeneration
-  let id = await resolveChannelId(url, backendPreference.value)
+  let id = await resolveChannelId(url, { preference: backendPreference.value, fallback: backendFallback.value })
 
   // The tab moved on while the URL was resolving; replacing the route now
   // would yank the user back to this channel.

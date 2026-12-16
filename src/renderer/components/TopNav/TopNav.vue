@@ -1538,7 +1538,7 @@ async function loadChannelLinkPreview(queryText, { channelId, url }, signal) {
     throw error
   }
   if (channel === null) {
-    // Resolving a handle also fails like this without a connection, so focusing the search again retries.
+    // Focusing the search again retries.
     if (!signal.aborted) linkPreviewQuery = null
     return
   }
