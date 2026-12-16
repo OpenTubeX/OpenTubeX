@@ -1,6 +1,7 @@
 // @ts-check
 import { DBActions, SyncEvents } from '../../constants.js'
 import { isChannelIndexChannelWrite, isChannelIndexId, isChannelIndexIdList, isChannelIndexPlaylistWrite, isChannelIndexTabWrite } from '../../channelIndex.js'
+import { isCommentRating, isCommentRatingIdList } from '../../commentRatings.js'
 import { isFeedCacheChange } from '../../feedCache.js'
 import { normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels.js'
 import { seenMarksSettingId, shownSeenMarksSetting } from '../../subscriptionSeenMarkSettings.js'
@@ -341,4 +342,23 @@ export const channelIndex = defineDatastoreApi('channel index', {
   findVideos: { validate: idList('invalid channel IDs') },
   getStats: {},
   deleteAll: {},
+})
+
+// The comment ratings of the YouTube account, see src/commentRatings.js
+export const commentRatings = defineDatastoreApi('comment ratings', {
+  find: { action: DBActions.GENERAL.FIND, send: () => undefined },
+  save: {
+    validate: ([rating]) => check(isCommentRating(rating), 'invalid comment rating'),
+    broadcast: ([rating], removed) => upsert({ rating, removed }),
+    reply: nothing,
+  },
+  delete: {
+    validate: ([ids]) => check(isCommentRatingIdList(ids), 'invalid comment rating IDs'),
+    broadcast: ([ids]) => ({ event: SyncEvents.GENERAL.DELETE_MULTIPLE, data: ids }),
+    reply: nothing,
+  },
+  deleteAll: {
+    broadcast: () => ({ event: SyncEvents.GENERAL.DELETE_ALL }),
+    reply: nothing,
+  },
 })

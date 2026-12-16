@@ -97,6 +97,8 @@ export const feedCache = createDatastore('feed-cache')
 export const channelIndex = createNewDatastore('channel-index', 'channel-index')
 // The sync server snapshot, see syncSnapshotStore.js
 export const syncSnapshot = createNewDatastore('sync-snapshot', 'sync-snapshot')
+// The comment ratings of the YouTube account, see src/commentRatings.js
+export const commentRatings = createNewDatastore('comment-ratings', 'comment-ratings')
 
 const profileStores = new Map()
 
