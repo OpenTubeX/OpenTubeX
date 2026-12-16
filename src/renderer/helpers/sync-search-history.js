@@ -216,16 +216,18 @@ export function createSearchHistorySyncMarks(storage) {
     }
   }
 
+  // Scopes the storage refused to save, which a later sync saves again
   /** @type {Set<string>} */
   let unsavedSyncedScopes = new Set()
 
-  /** @returns {Set<string>} */
-  function readSyncedScopes() {
+  /** @returns {string[]} */
+  function readSavedSyncedScopes() {
     try {
-      const saved = storage ? JSON.parse(storage.getItem(SYNCED_SCOPES_STORAGE_KEY) ?? '[]') : null
-      if (Array.isArray(saved)) return new Set([...saved.filter(scope => typeof scope === 'string'), ...unsavedSyncedScopes])
-    } catch {}
-    return new Set(unsavedSyncedScopes)
+      const saved = storage ? JSON.parse(storage.getItem(SYNCED_SCOPES_STORAGE_KEY) ?? '[]') : []
+      return Array.isArray(saved) ? saved.filter(scope => typeof scope === 'string') : []
+    } catch {
+      return []
+    }
   }
 
   // A `searchHistoryMarksScope`, so never an inherited property's name
@@ -292,28 +294,37 @@ export function createSearchHistorySyncMarks(storage) {
      */
     forget(scope, sent) {
       const sentAt = new Map(sent.removals.map(removal => [removal.key, removal.at]))
-      return update(scope, marks => {
-        // The account holds this scope's searches now.
-        if (scope !== null && !readSyncedScopes().has(scope)) {
-          unsavedSyncedScopes.add(scope)
-          try {
-            storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify([...readSyncedScopes()]))
-          } catch {}
-        }
-        return {
-          removals: marks.removals.filter(removal => removal.at > (sentAt.get(removal.key) ?? 0)),
-          clearedAt: marks.clearedAt > sent.clearedAt ? marks.clearedAt : 0,
-        }
+      return update(scope, marks => ({
+        removals: marks.removals.filter(removal => removal.at > (sentAt.get(removal.key) ?? 0)),
+        clearedAt: marks.clearedAt > sent.clearedAt ? marks.clearedAt : 0,
+      }))
+    },
+
+    /**
+     * Records that a sync is about to share this scope's searches with its
+     * account. Before the upload, so removals made while it runs are marked too.
+     * @param {string | null} scope
+     */
+    markSynced(scope) {
+      if (scope === null) return Promise.resolve()
+      return withLock(MARKS_STORAGE_KEY, () => {
+        const saved = readSavedSyncedScopes()
+        if (storage && saved.includes(scope)) return
+        unsavedSyncedScopes.add(scope)
+        try {
+          storage?.setItem(SYNCED_SCOPES_STORAGE_KEY, JSON.stringify([...new Set([...saved, ...unsavedSyncedScopes])]))
+          if (storage) unsavedSyncedScopes = new Set()
+        } catch {}
       })
     },
 
     /**
-     * Whether a sync shared this scope's searches with its account, which
-     * then needs removals made while search history sync is off.
+     * Whether a sync shared, or began to share, this scope's searches with
+     * its account, which then needs removals made while search sync is off.
      * @param {string | null} scope
      */
     hasSynced(scope) {
-      return scope !== null && readSyncedScopes().has(scope)
+      return scope !== null && (unsavedSyncedScopes.has(scope) || readSavedSyncedScopes().includes(scope))
     },
 
     /** Forgets every account's marks, for when the device leaves its account. */
@@ -345,6 +356,7 @@ export const searchHistorySyncMarks = createSearchHistorySyncMarks(typeof localS
  */
 export async function syncSearchHistory(client, store, { dataScope, marksScope, cutoff, marks = searchHistorySyncMarks, handlers }) {
   // The saved searches, as the Android background sync loads none into the store
+  await marks.markSynced(marksScope)
   const [remoteValue, local] = await Promise.all([client.getSearchHistory(), handlers.find()])
   const remote = mergeSearchHistorySync([remoteValue])
   // Searches saved after this read are newer than every removal, so applying

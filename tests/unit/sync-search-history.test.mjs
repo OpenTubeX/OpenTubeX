@@ -142,11 +142,17 @@ test('a window whose mark could not be saved keeps the marks other windows saved
   assert.deepEqual(second.read('scope').removals.map(removal => removal.at).sort(), [10, 20, 30])
 })
 
-test('a scope counts as synced once a sync shared it, until the device leaves the account', async () => {
+test('a scope counts as synced once a sync began to share it, until the device leaves the account', async () => {
   const storage = memoryStorage()
   const marks = createSearchHistorySyncMarks(storage)
   assert.equal(marks.hasSynced('scope'), false)
-  await marks.forget('scope', { removals: [], clearedAt: 0 })
+  // A refused write is saved again by the next sync.
+  const setItem = storage.setItem
+  storage.setItem = () => { throw new Error('quota') }
+  await marks.markSynced('scope')
+  assert.equal(marks.hasSynced('scope'), true)
+  storage.setItem = setItem
+  await marks.markSynced('scope')
   assert.equal(createSearchHistorySyncMarks(storage).hasSynced('scope'), true)
   assert.equal(marks.hasSynced('other scope'), false)
   await marks.clearAll()
