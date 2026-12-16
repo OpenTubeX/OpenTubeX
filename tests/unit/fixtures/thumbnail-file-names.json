@@ -48,6 +48,14 @@
     "expected": "con_.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
   {
+    "pattern": "CON                                                                                                                                                                                                     X%v",
+    "date": "2026-01-02T03:04:05",
+    "videoId": "abcdefghijk",
+    "title": "",
+    "channelName": "",
+    "expected": "CON_"
+  },
+  {
     "pattern": "%v",
     "date": "2026-01-02T03:04:05",
     "videoId": "abcdefghijk",
