@@ -59,6 +59,7 @@ function createComments() {
     setCommentCount: () => {},
     prioritizeHighlightedComment: comments => comments,
     withLocalCommentChanges: comments => comments,
+    accountCommentRatings: { pageLoaded: () => {}, repliesLoaded: () => {} },
     invidiousGetComments: (options) => {
       const request = deferred()
       requests.push({ options, request })

@@ -105,9 +105,10 @@
           :disabled="historyPaused === true"
         />
         <FtSettingSwitchRow
-          setting="youTubeAccountVideoRatings"
-          :tooltip="t('Tooltips.YouTube Account Settings.Rate Videos')"
-          :title="t('Settings.YouTube Account Settings.Rate Videos')"
+          setting="youTubeAccountLoadRatings"
+          :description="t('Settings.YouTube Account Settings.Ratings Notice')"
+          :tooltip="t('Tooltips.YouTube Account Settings.Show Ratings From YouTube')"
+          :title="t('Settings.YouTube Account Settings.Show Ratings From YouTube')"
           :icon="['fas', 'thumbs-up']"
         />
         <FtSettingSwitchRow

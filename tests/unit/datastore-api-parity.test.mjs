@@ -24,7 +24,7 @@ const historyUpdates = updates => ({ event: 'applySyncChanges', data: { insertio
 const now = Date.now()
 const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const otherChannelId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
-const commentRating = { _id: 'sign-in\n\ncomment', signInId: 'sign-in', pageId: '', commentId: 'comment', rating: 'LIKE', count: 3, includesOwn: false, ratedAt: now }
+const accountRating = { _id: 'sign-in\n\ncomment\nitem', signInId: 'sign-in', pageId: '', kind: 'comment', itemId: 'item', rating: 'LIKE', count: 3, includesOwn: false, ratedAt: now }
 
 /**
  * @typedef {object} RecordedCase
@@ -453,29 +453,29 @@ const recorded = {
     }],
   },
 
-  commentRatings: {
+  accountRatings: {
     find: [{ name: 'is a full read', data: undefined, result: [], reply: [] }],
     save: [{
-      name: 'refuses a rating whose ID names another comment',
-      args: [{ ...commentRating, _id: 'sign-in\n\nother' }],
-      rejects: /^invalid comment rating$/,
+      name: 'refuses a rating whose ID names another item',
+      args: [{ ...accountRating, _id: 'sign-in\n\ncomment\nother' }],
+      rejects: /^invalid account rating$/,
     }, {
       name: 'sends the rating and the older ones it dropped',
-      args: [commentRating],
+      args: [accountRating],
       result: ['sign-in\n\nold'],
-      calls: [['save', [commentRating]]],
-      broadcasts: [upsert({ rating: commentRating, removed: ['sign-in\n\nold'] })],
+      calls: [['save', [accountRating]]],
+      broadcasts: [upsert({ rating: accountRating, removed: ['sign-in\n\nold'] })],
       reply: ['sign-in\n\nold'],
     }],
     delete: [{
       name: 'refuses IDs that are no list',
-      args: [commentRating._id],
-      rejects: /^invalid comment rating IDs$/,
+      args: [accountRating._id],
+      rejects: /^invalid account rating IDs$/,
     }, {
       name: 'sends the deletion',
-      args: [[commentRating._id]],
-      calls: [['delete', [[commentRating._id]]]],
-      broadcasts: [{ event: GENERAL.DELETE_MULTIPLE, data: [commentRating._id] }],
+      args: [[accountRating._id]],
+      calls: [['delete', [[accountRating._id]]]],
+      broadcasts: [{ event: GENERAL.DELETE_MULTIPLE, data: [accountRating._id] }],
       reply: null,
     }],
     deleteSignIn: [{

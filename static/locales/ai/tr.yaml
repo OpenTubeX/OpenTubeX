@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Oynatma listelerini tut"
     Remove Playlists: "Bu cihazdan kaldır"
     Keep Playlists Failed: "Oynatma listeleri tutulamadı: {error}"
-    Rate Videos: "Videoları ve gönderileri beğen ve beğenme"
+    Show Ratings From YouTube: "YouTube'daki beğenilerinizi ve beğenmemelerinizi göster"
+    Ratings Notice: "Kapalıyken yalnızca OpenTubeX'te yaptığınız beğeniler ve beğenmemeler gösterilir, diğer YouTube uygulamalarındakiler gösterilmez."
     Sync Now: "Şimdi eşitle"
     Synced: "YouTube ile eşitlendi"
     Sync Failed: "YouTube ile eşitlenemedi: {error}"
@@ -2901,7 +2902,7 @@ Tooltips:
     Sync Playlists: "YouTube oynatma listeleriniz, Daha sonra izle ve Beğenilen videolar, Oynatma Listelerin bölümünde görünür ve burada bunlarda yaptığınız değişiklikler YouTube'da da yapılır. Diğer cihazlarınızla eşitlenmez ve tüm oynatma listelerini dışa aktardığınızda veya verilerinizi yedeklediğinizde dahil edilmez. Bunu kapattığınızda veya oturumu kapattığınızda onları bu cihazda normal oynatma listeleri olarak tutabilirsiniz. Her iki durumda da YouTube'da kalırlar."
     Add to YouTube Watch History: "Oynattığınız videoları YouTube izleme geçmişinize ekler, böylece öneriler bunlardan öğrenir; geçmiş YouTube'da duraklatılmışsa eklemez."
     YouTube Watch History: "YouTube'un bu kanalla izlediğiniz videoları tüm cihazlarda kaydedip kaydetmeyeceği. Bunu kapatmak YouTube'daki izleme geçmişini duraklatır."
-    Rate Videos: "Videolarda ve gönderilerde beğen ve beğenme düğmelerini gösterir. Puanınızı göstermek için açtığınız her video hesabınızla YouTube'da sorgulanır; bu nedenle YouTube, izleme geçmişinize eklenmeseler bile hangi videoları açtığınızı öğrenir. Gönderi puanları sorgulanmaz, bu yüzden yalnızca burada verdikleriniz gösterilir."
+    Show Ratings From YouTube: "Burada yaptığınız beğeniler ve beğenmemeler her zaman gösterilir. Bu seçenek, başka yerlerde videolara, yorumlara ve bir kanalın en yeni gönderilerine yaptıklarınızı da gösterir. Bunları bulmak için açtığınız videolar, yorumlar ve gönderiler hesabınızla YouTube'da sorgulanır; bu nedenle YouTube, izleme geçmişinize eklenmese bile neyi açtığınızı öğrenir. Anketlerdeki oylar ve eski gönderilerin beğenileri sorgulanamaz."
     Play With Account: "YouTube'un oturum açmadan engellediği videoları, örneğin yaş kısıtlamalı olanları, hemen hesabınızla yeniden dener. YouTube bu durumda onları oynattığınızı görür."
   General Settings:
     Translate Automatically: "Her çeviri YouTube'a gönderilen bir istektir. Otomatik çeviri çok daha fazla istek gönderir ve bu da YouTube'un bağlantınızdan gelen istekleri geçici olarak sınırlama olasılığını artırır."

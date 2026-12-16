@@ -77,6 +77,8 @@ import { getLocalCommunityPost } from '../helpers/api/local'
 import { getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorToast, showToast } from '../helpers/utils'
 import { markWatchedThreadOpened } from '../helpers/commentReplyNotifications'
 import { markPostNotificationsRead } from '../helpers/notificationHistory'
+import { loadAccountPostRatings } from '../helpers/postInteractions'
+import { getYouTubeSyncKey } from '../helpers/youtube-account-state'
 import { getPostTabTitle } from '../helpers/tabTitles'
 import { findSavedTitle } from '../helpers/unloadedTabTitles'
 import { useIncognitoTab, useTabContext, useTabTitle } from '../tabs/TabContext'
@@ -236,6 +238,11 @@ const isIncognitoTab = useIncognitoTab()
 // Opening a link to a comment, as from a notification or the list of
 // watched comments, keeps the comments watched in its thread watched longer,
 // except in incognito tabs, which leave no trace.
+// YouTube tells the account's ratings only on the channel's page, for its newest posts.
+watch([authorId, () => store.getters.getYouTubeAccountLoadRatings, () => getYouTubeSyncKey(store.getters.getYouTubeAccount)], ([channelId]) => {
+  if (channelId) loadAccountPostRatings(channelId)
+}, { immediate: true })
+
 watch([() => route.params.id, highlightedCommentId], ([postId, commentId]) => {
   if (!isOwnRoute() || typeof postId !== 'string' || commentId === null || isIncognitoTab.value) return
   markWatchedThreadOpened(postId, commentId)

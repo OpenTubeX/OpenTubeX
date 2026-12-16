@@ -404,6 +404,7 @@ import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
 import { getSelectedYouTubeProfile, getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { createPostedComment, getEditedCommentFields, getRootCommentId, youTubeCommentsKey } from './youTubeComments'
+import { useAccountCommentRatings } from './accountCommentRatings'
 import { commentThreadKey } from './commentThreads'
 import { useCommentWatching } from './commentWatching'
 import { getWatchedComments } from '../../helpers/commentReplyNotifications'
@@ -1599,6 +1600,7 @@ const canPerformInitialCommentLoading = computed(() => {
 /** @type {import('vue').Ref<'top' | 'newest' | 'timed'>} */
 const sortOrder = ref('top')
 const sortNewest = computed(() => sortOrder.value === 'newest')
+const accountCommentRatings = useAccountCommentRatings(() => props.id, () => sortNewest.value)
 const isTimedSort = computed(() => sortOrder.value === 'timed')
 
 // Seeking back hides the comments for later moments.
@@ -2426,6 +2428,7 @@ async function getCommentDataLocal(more = false) {
     nextPageToken.value = comments.has_continuation ? comments : null
     isLoading.value = false
     showComments.value = true
+    if (!props.isPostComments) accountCommentRatings.pageLoaded(more)
 
     if (!more) {
       await loadHighlightedReply()
@@ -2626,6 +2629,7 @@ async function getCommentRepliesLocal(index, commentId = null) {
     }
 
     shown.replies = mergeReplies(shown.replies, parsedReplies)
+    if (!props.isPostComments) accountCommentRatings.repliesLoaded(shown.id)
 
     const replyLoadState = getReplyLoadState(
       shown.replies.length,
@@ -2727,6 +2731,7 @@ async function getCommentDataInvidious() {
     nextPageToken.value = response.continuation
     isLoading.value = false
     showComments.value = true
+    accountCommentRatings.pageLoaded(more)
     if (!more) await armHighlightedCommentScroll(generation)
   } catch (err) {
     if (generation !== commentListGeneration) {
@@ -2806,6 +2811,7 @@ async function getCommentRepliesInvidious(
     if (!shown) return
 
     shown.replies = mergeReplies(shown.replies, commentData)
+    accountCommentRatings.repliesLoaded(shown.id)
     const replyLoadState = getReplyLoadState(
       shown.replies.length,
       shown.numReplies,

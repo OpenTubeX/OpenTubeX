@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Behåll spellistor"
     Remove Playlists: "Ta bort från den här enheten"
     Keep Playlists Failed: "Det gick inte att behålla spellistorna: {error}"
-    Rate Videos: "Gilla och ogilla videor och inlägg"
+    Show Ratings From YouTube: "Visa dina gillanden och ogillanden från YouTube"
+    Ratings Notice: "När det är av visas bara gillanden och ogillanden du gör i OpenTubeX, inte dem från andra YouTube-appar."
     Sync Now: "Synkronisera nu"
     Synced: "Synkroniserat med YouTube"
     Sync Failed: "Det gick inte att synkronisera med YouTube: {error}"
@@ -2902,7 +2903,7 @@ Tooltips:
     Sync Playlists: "Dina YouTube-spellistor, Titta senare och Gillade videor visas i Dina spellistor, och ändringar som du gör i dem här görs även på YouTube. De synkroniseras inte till dina andra enheter och tas inte med när du exporterar alla spellistor eller säkerhetskopierar dina data. När du stänger av detta eller loggar ut kan du behålla dem på den här enheten som vanliga spellistor. De finns kvar på YouTube oavsett."
     Add to YouTube Watch History: "Lägger till videor du spelar upp i din visningshistorik på YouTube, så att rekommendationerna lär sig av dem, om den inte är pausad på YouTube."
     YouTube Watch History: "Om YouTube sparar videorna du tittar på med den här kanalen, på alla enheter. Om du stänger av detta pausas visningshistoriken på YouTube."
-    Rate Videos: "Visar knappar för att gilla och ogilla videor och inlägg. För att visa ditt betyg slås varje video du öppnar upp på YouTube med ditt konto, så YouTube får veta vilka videor du öppnar, även när de inte läggs till i din visningshistorik. Betyg på inlägg slås inte upp, så bara de du ger här visas."
+    Show Ratings From YouTube: "Gillanden och ogillanden du gör här visas alltid. Detta visar även de du har gjort på andra ställen, på videor, kommentarer och en kanals senaste inlägg. För att hitta dem slås videorna, kommentarerna och inläggen du öppnar upp på YouTube med ditt konto, så YouTube får veta vad du öppnar, även när det inte läggs till i din visningshistorik. Röster i omröstningar och gillanden av äldre inlägg kan inte slås upp."
     Play With Account: "Försöker genast igen med ditt konto när YouTube blockerar videor utan inloggning, till exempel åldersbegränsade. YouTube ser då att du spelar upp dem."
   General Settings:
     Translate Automatically: "Varje översättning är en begäran till YouTube. Automatisk översättning skickar många fler, vilket gör det mer sannolikt att YouTube tillfälligt begränsar begäranden från din anslutning."

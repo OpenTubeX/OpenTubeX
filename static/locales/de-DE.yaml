@@ -634,7 +634,8 @@ Settings:
     Keep Playlists: "Playlists behalten"
     Remove Playlists: "Von diesem Gerät entfernen"
     Keep Playlists Failed: "Die Playlists konnten nicht behalten werden: {error}"
-    Rate Videos: "Videos und Beiträge mit „Mag ich“ oder „Mag ich nicht“ bewerten"
+    Show Ratings From YouTube: "Deine Bewertungen von YouTube anzeigen"
+    Ratings Notice: "Wenn aus, siehst du nur die Bewertungen, die du in OpenTubeX abgibst, nicht die aus anderen YouTube-Apps."
     Play With Account: "Gesperrte Videos automatisch mit diesem Konto abspielen"
     Sync Now: "Jetzt synchronisieren"
     Synced: "Mit YouTube synchronisiert"
@@ -3685,7 +3686,7 @@ Tooltips:
     Add to YouTube Watch History: "Fügt abgespielte Videos deinem YouTube-Wiedergabeverlauf hinzu, damit die Empfehlungen davon lernen, außer er ist auf YouTube pausiert."
     YouTube Watch History: "Ob YouTube die Videos speichert, die du mit diesem Kanal ansiehst, auf allen Geräten. Wenn du das ausschaltest, wird der Verlauf auf YouTube pausiert."
     Play With Account: "Lädt Videos, die YouTube ohne Anmeldung sperrt, etwa altersbeschränkte, sofort mit deinem Konto neu. YouTube sieht dann, dass du sie abspielst."
-    Rate Videos: "Zeigt bei Videos und Beiträgen die Schaltflächen „Mag ich“ und „Mag ich nicht“. Um deine Bewertung anzuzeigen, wird jedes Video, das du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, welche Videos du öffnest, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden. Bewertungen von Beiträgen werden nicht abgefragt, daher siehst du nur die, die du hier abgibst."
+    Show Ratings From YouTube: "Bewertungen, die du hier abgibst, werden immer angezeigt. Damit siehst du auch die, die du anderswo abgegeben hast: bei Videos, Kommentaren und den neuesten Beiträgen eines Kanals. Um sie zu finden, werden die Videos, Kommentare und Beiträge, die du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, was du öffnest, auch wenn es nicht zu deinem Verlauf hinzugefügt wird. Stimmen in Umfragen und Bewertungen älterer Beiträge können nicht abgefragt werden."
   Twitch Account Settings:
     Sync Follows: "Gleicht die Kanäle, denen du hier und auf Twitch folgst, in beide Richtungen ab. Der erste Abgleich übernimmt nur deine Twitch-Follows hierher."
     Earn Channel Points: "Meldet Twitch jede Minute den Livestream, den du ansiehst, außer in Inkognito-Tabs, damit du Kanalpunkte sammelst, Serien hältst und Boni erhältst."

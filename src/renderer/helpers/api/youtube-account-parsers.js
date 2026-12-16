@@ -660,6 +660,75 @@ export function parseVideoRating(data) {
 }
 
 /**
+ * The continuation of the TV client's first page of a video's comments, like
+ * the TV app's sort menu has it.
+ * @param {string} videoId
+ * @param {boolean} newestFirst
+ */
+export function createVideoCommentsContinuation(videoId, newestFirst) {
+  return decodeURIComponent(encodeParams([
+    [2, [[2, videoId]]],
+    [3, 6],
+    [6, [[4, [[4, videoId], [6, newestFirst ? 1 : 0], [15, 2], [62, 1]]], [6, 1], [8, 'engagement-panel-comments-section']]]
+  ]))
+}
+
+/** @param {unknown} status */
+const parseVoteStatus = status => status === 'LIKE' || status === 'DISLIKE' ? status : null
+
+/**
+ * @typedef {object} CommentRatingsPage
+ * @property {[string, 'LIKE' | 'DISLIKE' | null][]} ratings the account's rating of each comment, by ID
+ * @property {string | null} continuation the next page
+ * @property {[string, string][]} replyContinuations the first page of each comment's replies, by ID
+ */
+
+/**
+ * @param {any} data TV `next` response for a page of comments or replies
+ * @returns {CommentRatingsPage}
+ */
+export function parseCommentRatingsPage(data) {
+  const section = data?.continuationContents?.itemSectionContinuation
+  /** @type {CommentRatingsPage} */
+  const page = { ratings: [], continuation: null, replyContinuations: [] }
+  for (const item of section?.contents ?? []) {
+    // A page of replies starts with the comment they reply to.
+    const comment = item?.commentRenderer ?? item?.commentThreadRenderer?.comment?.commentRenderer
+    if (typeof comment?.commentId !== 'string') continue
+    page.ratings.push([comment.commentId, parseVoteStatus(comment.voteStatus)])
+    const replies = comment.detailViewEndpoint?.showEngagementPanelEndpoint?.engagementPanel
+      ?.engagementPanelSectionListRenderer?.content?.sectionListRenderer?.contents?.[0]
+      ?.itemSectionRenderer?.continuations?.[0]?.reloadContinuationData?.continuation
+    // Replies have no replies of their own.
+    if (typeof replies === 'string' && !comment.commentId.includes('.')) page.replyContinuations.push([comment.commentId, replies])
+  }
+  const next = section?.continuations?.[0]?.nextContinuationData?.continuation
+  page.continuation = typeof next === 'string' ? next : null
+  return page
+}
+
+/**
+ * @param {any} data TV `browse` response for a channel
+ * @returns {[string, 'LIKE' | 'DISLIKE' | null][]} the account's rating of each of its newest posts, by ID
+ */
+export function parseChannelPostRatings(data) {
+  /** @type {Map<string, 'LIKE' | 'DISLIKE' | null>} */
+  const ratings = new Map()
+  /** @param {any} value */
+  const visit = value => {
+    if (!value || typeof value !== 'object') return
+    const post = value.postRenderer
+    if (typeof post?.postId === 'string') {
+      ratings.set(post.postId, parseVoteStatus(post.voteStatus))
+      return
+    }
+    for (const child of Object.values(value)) visit(child)
+  }
+  visit(data?.contents)
+  return [...ratings]
+}
+
+/**
  * @param {any} value
  * @returns {any}
  */

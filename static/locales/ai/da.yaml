@@ -509,7 +509,8 @@ Settings:
     Keep Playlists: "Behold playlister"
     Remove Playlists: "Fjern fra denne enhed"
     Keep Playlists Failed: "Kunne ikke beholde playlisterne: {error}"
-    Rate Videos: "Synes godt om og synes ikke om videoer og opslag"
+    Show Ratings From YouTube: "Vis dine Synes godt om og Synes ikke om fra YouTube"
+    Ratings Notice: "Når den er slået fra, vises kun de Synes godt om og Synes ikke om, du giver i OpenTubeX, ikke dem fra andre YouTube-apps."
     Sync Now: "Synkroniser nu"
     Synced: "Synkroniseret med YouTube"
     Sync Failed: "Kunne ikke synkronisere med YouTube: {error}"
@@ -2990,7 +2991,7 @@ Tooltips:
     Sync Playlists: "Dine YouTube-playlister, “Se senere” og “Videoer, jeg synes godt om” vises i “Dine playlister”, og ændringer, du foretager i dem her, foretages også på YouTube. De synkroniseres ikke til dine andre enheder og medtages ikke, når du eksporterer alle playlister eller sikkerhedskopierer dine data. Når du slår dette fra eller logger ud, kan du beholde dem på denne enhed som almindelige playlister. De forbliver på YouTube uanset hvad."
     Add to YouTube Watch History: "Føjer de videoer, du afspiller, til din YouTube-visningshistorik, så anbefalingerne lærer af dem, medmindre den er sat på pause på YouTube."
     YouTube Watch History: "Om YouTube gemmer de videoer, du ser med denne kanal, på alle enheder. Hvis du slår dette fra, sættes visningshistorikken på YouTube på pause."
-    Rate Videos: "Viser knapperne Synes godt om og Synes ikke om på videoer og opslag. For at vise din bedømmelse slås hver video, du åbner, op på YouTube med din konto, så YouTube får at vide, hvilke videoer du åbner, også når de ikke føjes til din visningshistorik. Bedømmelser af opslag slås ikke op, så kun dem, du giver her, vises."
+    Show Ratings From YouTube: "Synes godt om og Synes ikke om, som du giver her, vises altid. Dette viser også dem, du har givet andre steder, på videoer, kommentarer og en kanals nyeste opslag. For at finde dem slås de videoer, kommentarer og opslag, du åbner, op på YouTube med din konto, så YouTube får at vide, hvad du åbner, også når det ikke føjes til din visningshistorik. Stemmer i afstemninger og Synes godt om på ældre opslag kan ikke slås op."
     Play With Account: "Prøver straks videoer, som YouTube blokerer uden login, f.eks. aldersbegrænsede, igen med din konto. YouTube kan så se, at du afspiller dem."
   General Settings:
     Translate Automatically: "Hver oversættelse er en forespørgsel til YouTube. Automatisk oversættelse sender mange flere af dem, hvilket gør det mere sandsynligt, at YouTube midlertidigt begrænser forespørgsler fra din forbindelse."

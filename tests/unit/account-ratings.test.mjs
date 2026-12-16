@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
 import vm from 'node:vm'
-import { commentRatingId, isCommentRating } from '../../src/commentRatings.js'
+import { accountRatingId, isAccountRating } from '../../src/accountRatings.js'
 import { SyncEvents } from '../../src/constants.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
@@ -13,27 +13,29 @@ import { createIdQuery } from '../../src/datastores/idQuery.js'
 // The handlers module imports the platform datastore through a bundler alias.
 // Run the actual class on an in-memory SQLite datastore, with a small limit.
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const start = source.indexOf('class CommentRatings {')
+const start = source.indexOf('class AccountRatings {')
 const classSource = source.slice(start, source.indexOf('\nclass ', start + 1))
 
 function createRatings(t, limit) {
   const store = new SqliteDatastore({ driver: createNodeSqliteDriver(':memory:') })
   t.after(() => store.driver.close())
-  return vm.runInNewContext(`${classSource}\nCommentRatings`, {
-    db: { commentRatings: store },
+  return vm.runInNewContext(`${classSource}\nAccountRatings`, {
+    db: { accountRatings: store },
     Promise,
     Math,
     createSerialQueue,
     createIdQuery,
-    MAX_COMMENT_RATINGS: limit,
+    MAX_ACCOUNT_RATINGS: limit,
   })
 }
 
+const commentRatingId = (signInId, pageId, commentId) => accountRatingId(signInId, pageId, 'comment', commentId)
 const rating = (commentId, ratedAt, pageId = '') => ({
   _id: commentRatingId('sign-in', pageId, commentId),
   signInId: 'sign-in',
   pageId,
-  commentId,
+  kind: 'comment',
+  itemId: commentId,
   rating: 'LIKE',
   count: 10,
   includesOwn: false,
@@ -50,7 +52,7 @@ test('keeps the newest comment ratings of each channel up to the limit', async t
   assert.deepEqual(await Ratings.save(rating('c', 5)), [commentRatingId('sign-in', 'brand', 'a')])
 
   const saved = await Ratings.find()
-  assert.deepEqual(saved.map(doc => [doc.commentId, doc.rating]).sort(), [['a', 'DISLIKE'], ['b', 'LIKE'], ['c', 'LIKE']])
+  assert.deepEqual(saved.map(doc => [doc.itemId, doc.rating]).sort(), [['a', 'DISLIKE'], ['b', 'LIKE'], ['c', 'LIKE']])
 
   await Ratings.delete([commentRatingId('sign-in', '', 'b')])
   assert.equal((await Ratings.find()).length, 2)
@@ -60,13 +62,20 @@ test('keeps the newest comment ratings of each channel up to the limit', async t
   assert.deepEqual((await Ratings.find()).map(doc => doc.signInId), ['later'])
 })
 
-test('accepts only well-formed comment ratings from windows', () => {
-  assert.ok(isCommentRating(rating('a', 1)))
-  assert.ok(isCommentRating({ ...rating('a', 1, 'brand'), count: null }))
+test('accepts only well-formed account ratings from windows', () => {
+  assert.ok(isAccountRating(rating('a', 1)))
+  assert.ok(isAccountRating({ ...rating('a', 1, 'brand'), count: null }))
+  const vote = { ...rating('a', 1), _id: accountRatingId('sign-in', '', 'poll', 'a'), kind: 'poll', rating: 2 }
+  assert.ok(isAccountRating(vote))
   for (const invalid of [
     // An ID that names another rating
     { ...rating('a', 1), _id: commentRatingId('sign-in', '', 'b') },
     { ...rating('a', 1), rating: 'INDIFFERENT' },
+    // A choice for something other than a poll, and a like for a poll
+    { ...rating('a', 1), rating: 2 },
+    { ...vote, rating: 'LIKE' },
+    { ...vote, rating: 1.5 },
+    { ...rating('a', 1), _id: accountRatingId('sign-in', '', 'channel', 'a'), kind: 'channel' },
     { ...rating('a', 1), count: -1 },
     // Data besides the rating
     { ...rating('a', 1), extra: 'x' },
@@ -76,7 +85,7 @@ test('accepts only well-formed comment ratings from windows', () => {
     { ...rating('a', 1), signInId: '' },
     null,
   ]) {
-    assert.equal(isCommentRating(invalid), false)
+    assert.equal(isAccountRating(invalid), false)
   }
 })
 
@@ -88,25 +97,26 @@ const mocks = {
   perform: null,
   // The errors the failure toasts name
   errors: [],
+  loadRatings: false,
 }
-globalThis.__commentRatingMocks = mocks
+globalThis.__accountRatingMocks = mocks
 const mockedModules = {
-  '../store/index': 'export default { getters: { get getYouTubeAccount() { return globalThis.__commentRatingMocks.account } } }',
-  '../i18n/index': 'export default { global: { t: (key, { error }) => { globalThis.__commentRatingMocks.errors.push(error); return key } } }',
-  '../../datastores/handlers/index': 'export const DBCommentRatingHandlers = new Proxy({}, { get: (_, name) => (...args) => globalThis.__commentRatingMocks.handlers[name](...args) })',
-  './api/youtube-account': 'export const performYouTubeCommentAction = (...args) => globalThis.__commentRatingMocks.perform(...args)',
+  '../store/index': 'export default { getters: { get getYouTubeAccount() { return globalThis.__accountRatingMocks.account }, get getYouTubeAccountLoadRatings() { return globalThis.__accountRatingMocks.loadRatings } } }',
+  '../i18n/index': 'export default { global: { t: (key, { error }) => { globalThis.__accountRatingMocks.errors.push(error); return key } } }',
+  '../../datastores/handlers/index': 'export const DBAccountRatingHandlers = new Proxy({}, { get: (_, name) => (...args) => globalThis.__accountRatingMocks.handlers[name](...args) })',
+  './api/youtube-account': 'export const performYouTubeCommentAction = (...args) => globalThis.__accountRatingMocks.perform(...args); export const rateYouTubeVideo = () => {}; export const getCurrentYouTubeAccount = () => globalThis.__accountRatingMocks.account',
   './utils': "export const ERROR_TOAST_ICON = 'error'; export const showToast = () => {}",
 }
 const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (Object.hasOwn(mockedModules, specifier) && /\/helpers\/(commentRatings|accountActionState)\.js$/.test(context.parentURL ?? '')) {
+    if (Object.hasOwn(mockedModules, specifier) && /\/helpers\/(accountRatings|accountActionState)\.js$/.test(context.parentURL ?? '')) {
       return { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(mockedModules[specifier])}` }
     }
     if (specifier.startsWith('.') && !specifier.endsWith('.js')) return nextResolve(`${specifier}.js`, context)
     return nextResolve(specifier, context)
   }
 })
-const { getCommentRating, rateComment } = await import('../../src/renderer/helpers/commentRatings.js')
+const { getCommentRating, getShownCommentLikeCount, getVideoRating, rateComment, recordAccountRating, startAccountRatingsRead } = await import('../../src/renderer/helpers/accountRatings.js')
 hooks.deregister()
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -118,7 +128,7 @@ const target = { videoId: 'video' }
  * @param {() => Promise<object[]>} find
  */
 function signIn(signInId, find) {
-  mocks.account = { signInId, pageId: null }
+  mocks.account = { signInId, pageId: null, credentials: { refresh_token: signInId } }
   mocks.errors.length = 0
   mocks.handlers = {
     find,
@@ -243,4 +253,54 @@ test('a read after a failed one shows the saved ratings, not what arrived during
   } finally {
     console.error = originalError
   }
+})
+
+test('ratings read from YouTube show only while allowed and keep changes made since the read started', async () => {
+  signIn('from-account', async () => [savedRating('from-account', 'saved', 'LIKE')])
+  const deleted = []
+  mocks.handlers.delete = async ids => { deleted.push(ids) }
+  const { promise: held, resolve } = Promise.withResolvers()
+  mocks.perform = () => held
+  getCommentRating('saved')
+  await settle()
+  assert.equal(startAccountRatingsRead(), null)
+
+  mocks.loadRatings = true
+  try {
+    const read = startAccountRatingsRead()
+    // Liked here while the read is under way, which the read may lack.
+    await rateComment('changed', target, 'LIKE', 5)
+    resolve()
+    await settle()
+    read.apply('comment', [['saved', null], ['elsewhere', 'DISLIKE'], ['changed', null]])
+    // YouTube no longer has the saved like, and the like made elsewhere shows.
+    assert.equal(getCommentRating('saved'), null)
+    assert.equal(getCommentRating('elsewhere'), 'DISLIKE')
+    assert.equal(getCommentRating('changed'), 'LIKE')
+    assert.equal(getShownCommentLikeCount('changed', 5), 6)
+
+    // Counts loaded after the like made elsewhere already include it.
+    startAccountRatingsRead().apply('comment', [['elsewhere', 'LIKE']])
+    assert.equal(getShownCommentLikeCount('elsewhere', 7), 7)
+  } finally {
+    mocks.loadRatings = false
+  }
+  await settle()
+  // Turned off, only the ratings made here show, without the one YouTube no longer has.
+  assert.deepEqual(deleted, [[commentRatingId('from-account', '', 'saved')]])
+  assert.equal(getCommentRating('saved'), null)
+  assert.equal(getCommentRating('changed'), 'LIKE')
+  assert.equal(getCommentRating('elsewhere'), null)
+})
+
+test('a like the app made through the synced Liked videos playlist shows and is saved', async () => {
+  signIn('playlist', async () => [])
+  const saved = []
+  mocks.handlers.save = async rating => { saved.push(rating); return [] }
+  await recordAccountRating('video', 'liked', 'LIKE', mocks.account)
+  assert.equal(getVideoRating('liked'), 'LIKE')
+  assert.deepEqual(saved.map(rating => [rating.kind, rating.itemId, rating.rating]), [['video', 'liked', 'LIKE']])
+  // Removing it from the playlist takes the like back.
+  await recordAccountRating('video', 'liked', null, mocks.account)
+  assert.equal(getVideoRating('liked'), null)
 })

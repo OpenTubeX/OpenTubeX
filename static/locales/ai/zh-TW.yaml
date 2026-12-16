@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "保留播放清單"
     Remove Playlists: "從這部裝置移除"
     Keep Playlists Failed: "無法保留播放清單：{error}"
-    Rate Videos: "對影片和貼文表示喜歡和不喜歡"
+    Show Ratings From YouTube: "顯示你在 YouTube 上的喜歡和不喜歡"
+    Ratings Notice: "關閉時，只會顯示你在 OpenTubeX 中表示的喜歡和不喜歡，不會顯示其他 YouTube 應用程式中的。"
     Sync Now: "立即同步"
     Synced: "已與 YouTube 同步"
     Sync Failed: "無法與 YouTube 同步：{error}"
@@ -2904,7 +2905,7 @@ Tooltips:
     Sync Playlists: "您的 YouTube 播放清單、「稍後觀看」和「喜歡的影片」會顯示在「您的播放清單」中，您在這裡對它們所做的變更也會套用到 YouTube。它們不會同步到您的其他裝置，在您匯出所有播放清單或備份資料時也不會包含在內。關閉此選項或登出時，您可以將它們以一般播放清單的形式保留在這部裝置上。無論如何，它們都會保留在 YouTube 上。"
     Add to YouTube Watch History: "將您播放的影片加入您的 YouTube 觀看紀錄，讓推薦內容從中學習，除非您已在 YouTube 上暫停觀看紀錄。"
     YouTube Watch History: "YouTube 是否在所有裝置上儲存您使用此頻道觀看的影片。關閉此選項會暫停 YouTube 上的觀看紀錄。"
-    Rate Videos: "在影片和貼文上顯示喜歡和不喜歡按鈕。為了顯示你的評價，你開啟的每部影片都會用你的帳戶在 YouTube 上查詢，因此即使影片沒有加入觀看記錄，YouTube 也會知道你開啟了哪些影片。貼文的評價不會被查詢，因此只會顯示你在這裡做出的評價。"
+    Show Ratings From YouTube: "你在這裡表示的喜歡和不喜歡一律會顯示。此選項也會顯示你在其他地方對影片、留言和頻道最新貼文表示的喜歡和不喜歡。為了找到它們，你開啟的影片、留言和貼文都會用你的帳戶在 YouTube 上查詢，因此即使沒有加入觀看記錄，YouTube 也會知道你開啟了什麼。你在投票中的選擇和對較舊貼文表示的喜歡無法查詢。"
     Play With Account: "對於 YouTube 在未登入時封鎖的影片（例如有年齡限制的影片），立即使用你的帳戶重試。YouTube 會因此得知你播放了它們。"
   General Settings:
     Translate Automatically: "每次翻譯都會向 YouTube 傳送一個請求。自動翻譯會傳送多得多的請求，使 YouTube 更有可能暫時限制來自你的網路連線的請求。"

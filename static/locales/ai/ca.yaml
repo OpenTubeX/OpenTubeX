@@ -659,7 +659,8 @@ Settings:
     Keep Playlists: "Conserva les llistes"
     Remove Playlists: "Suprimeix d'aquest dispositiu"
     Keep Playlists Failed: "No s'han pogut conservar les llistes de reproducció: {error}"
-    Rate Videos: "Indicar que t'agraden o no els vídeos i les publicacions"
+    Show Ratings From YouTube: "Mostrar els teus m'agrada i no m'agrada de YouTube"
+    Ratings Notice: "Si està desactivat, només es mostren els m'agrada i no m'agrada que fas a OpenTubeX, no els d'altres aplicacions de YouTube."
     Sync Now: "Sincronitza ara"
     Synced: "S'ha sincronitzat amb YouTube"
     Sync Failed: "No s'ha pogut sincronitzar amb YouTube: {error}"
@@ -3465,7 +3466,7 @@ Tooltips:
     Sync Playlists: "Les teves llistes de reproducció de YouTube, «Mira més tard» i «Vídeos que m'agraden» apareixen a «Les teves llistes de reproducció», i els canvis que hi facis aquí també es fan a YouTube. No se sincronitzen amb els teus altres dispositius ni s'inclouen quan exportes totes les llistes de reproducció o fas una còpia de seguretat de les teves dades. Quan desactives aquesta opció o tanques la sessió, pots conservar-les en aquest dispositiu com a llistes de reproducció normals. En qualsevol cas, es mantenen a YouTube."
     Add to YouTube Watch History: "Afegeix els vídeos que reprodueixes al teu historial de visualitzacions de YouTube, perquè les recomanacions n'aprenguin, tret que estigui en pausa a YouTube."
     YouTube Watch History: "Si YouTube desa els vídeos que mires amb aquest canal, a tots els dispositius. Si ho desactives, l'historial de visualitzacions de YouTube es posa en pausa."
-    Rate Videos: "Mostra els botons de m'agrada i no m'agrada als vídeos i a les publicacions. Per mostrar la teva valoració, cada vídeo que obres es consulta a YouTube amb el teu compte, de manera que YouTube sap quins vídeos obres, encara que no s'afegeixin a l'historial de visualitzacions. Les valoracions de les publicacions no es consulten, així que només es mostren les que fas aquí."
+    Show Ratings From YouTube: "Els m'agrada i no m'agrada que fas aquí sempre es mostren. Això també mostra els que has fet en altres llocs, en vídeos, comentaris i les publicacions més recents d'un canal. Per trobar-los, els vídeos, comentaris i publicacions que obres es consulten a YouTube amb el teu compte, de manera que YouTube sap què obres, encara que no s'afegeixi a l'historial de visualitzacions. Els vots a les enquestes i els m'agrada de publicacions més antigues no es poden consultar."
     Play With Account: "Torna a provar immediatament amb el teu compte els vídeos que YouTube bloqueja sense iniciar la sessió, com els restringits per edat. Aleshores YouTube veu que els reprodueixes."
   General Settings:
     Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
