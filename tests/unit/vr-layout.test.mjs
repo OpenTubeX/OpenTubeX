@@ -75,7 +75,13 @@ function mp4InitSegment({ stereoMode, mesh }) {
     ...(mesh ? box('sv3d', [...box('svhd', [0, 0, 0, 0, 0]), ...box('proj', [...box('prhd', Array(16).fill(0)), ...box('ytmp', mshpPayload())])]) : [])
   ]
   const stsd = box('stsd', [0, 0, 0, 0, 0, 0, 0, 1, ...box('av01', [...Array(78).fill(0), ...sampleEntryChildren])])
-  const moov = box('moov', box('trak', box('mdia', box('minf', box('stbl', stsd)))))
+  const trak = (handler, sampleDescription) => box('trak', box('mdia', [
+    ...box('hdlr', [0, 0, 0, 0, 0, 0, 0, 0, ...Buffer.from(handler), ...Array(13).fill(0)]),
+    ...box('minf', box('stbl', sampleDescription))
+  ]))
+  // An audio track comes first
+  const audioStsd = box('stsd', [0, 0, 0, 0, 0, 0, 0, 1, ...box('mp4a', Array(28).fill(0))])
+  const moov = box('moov', [...trak('soun', audioStsd), ...trak('vide', stsd)])
   return Uint8Array.from([...box('ftyp', [...Buffer.from('dash'), 0, 0, 0, 0]), ...moov])
 }
 
@@ -84,10 +90,14 @@ function element(id, data) {
   return [...Buffer.from(id, 'hex'), ...size, ...data]
 }
 
-function webmInitSegment() {
-  const projection = element('7670', [...element('7671', [3]), ...element('7672', mshpPayload())])
-  const video = element('e0', [...element('b0', [0x07, 0x80]), ...element('53b8', [1]), ...projection])
-  const tracks = element('1654ae6b', element('ae', [...element('d7', [1]), ...element('86', [...Buffer.from('V_VP9')]), ...video]))
+function webmInitSegment({ stereoMode, mesh }) {
+  const projection = mesh ? element('7670', [...element('7671', [3]), ...element('7672', mshpPayload())]) : []
+  const video = element('e0', [...element('b0', [0x07, 0x80]), ...(stereoMode === undefined ? [] : element('53b8', [stereoMode])), ...projection])
+  // An audio track comes first
+  const tracks = element('1654ae6b', [
+    ...element('ae', [...element('d7', [1]), ...element('86', [...Buffer.from('A_OPUS')]), ...element('e1', element('9f', [2]))]),
+    ...element('ae', [...element('d7', [2]), ...element('86', [...Buffer.from('V_VP9')]), ...video])
+  ])
   return Uint8Array.from([...element('1a45dfa3', element('4282', [...Buffer.from('webm')])), ...element('18538067', tracks)])
 }
 
@@ -100,7 +110,7 @@ const EXPECTED_MESH = {
 }
 
 test('reads the left eye and the mesh of side-by-side MP4 and WebM streams', async () => {
-  for (const segment of [mp4InitSegment({ stereoMode: 2, mesh: true }), webmInitSegment()]) {
+  for (const segment of [mp4InitSegment({ stereoMode: 2, mesh: true }), webmInitSegment({ stereoMode: 1, mesh: true })]) {
     const pending = readVrLayout(segment.buffer)
     // The player voids WebM Projection elements right after reading them
     voidWebmProjection(segment)
@@ -111,9 +121,12 @@ test('reads the left eye and the mesh of side-by-side MP4 and WebM streams', asy
 })
 
 test('mono streams without a mesh fill the frame, and other segments have no layout', async () => {
-  const layout = await readVrLayout(mp4InitSegment({ stereoMode: 0 }))
-  assert.deepEqual(layout.eye, [0, 0, 1, 1])
-  assert.equal(layout.mesh, null)
+  // WebM's StereoMode defaults to mono
+  for (const segment of [mp4InitSegment({ stereoMode: 0 }), webmInitSegment({})]) {
+    const layout = await readVrLayout(segment)
+    assert.deepEqual(layout.eye, [0, 0, 1, 1])
+    assert.equal(layout.mesh, null)
+  }
 
   assert.equal(readVrLayout(mp4InitSegment({})), null)
   assert.equal(readVrLayout(Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, 0x80])), null)

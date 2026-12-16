@@ -26,8 +26,11 @@ const WEBM_EYES = {
   11: [0.5, 0, 0.5, 1],
 }
 const WEBM_MESH_PROJECTION = 3
-// Shaka draws with 16-bit indices
-const MAX_VERTICES = 0x10000
+// Shaka draws with 16-bit indices, and WebGL 2 reserves 0xFFFF to restart primitives
+const MAX_VERTICES = 0xFFFF
+// Limits the work that a stream's mesh can cause; YouTube's have a few thousand triangles
+const MAX_INDICES = 3 * 0x20000
+const MAX_MESH_BYTES = 0x1000000
 
 /**
  * Reads the layout of a VR video stream from its initialization segment.
@@ -64,7 +67,7 @@ function readWebmLayout(bytes) {
   const video = readWebmVideoLayout(bytes)
   if (video === null) return null
   return {
-    eye: video.stereoMode === null ? null : WEBM_EYES[video.stereoMode] ?? null,
+    eye: WEBM_EYES[video.stereoMode] ?? null,
     mesh: video.projectionType === WEBM_MESH_PROJECTION ? video.projectionPrivate : null
   }
 }
@@ -78,12 +81,23 @@ function readWebmLayout(bytes) {
 function readMp4VideoLayout(bytes) {
   if (bytes.length < 8 || readType(bytes, 4) !== 'ftyp') return null
 
-  let box = { start: 0, end: bytes.length }
-  for (const type of ['moov', 'trak', 'mdia', 'minf', 'stbl', 'stsd']) {
-    const child = findBox(bytes, box.start, box.end, type)
-    if (child === null) return null
-    box = child
+  const moov = findBox(bytes, 0, bytes.length, 'moov')
+  if (moov === null) return null
+  /** @type {{ start: number, end: number } | null} */
+  let box = null
+  for (const trak of findBoxes(bytes, moov.start, moov.end, 'trak')) {
+    const mdia = findBox(bytes, trak.start, trak.end, 'mdia')
+    const hdlr = mdia && findBox(bytes, mdia.start, mdia.end, 'hdlr')
+    // The full box header and pre_defined, then the handler type
+    if (hdlr && hdlr.end >= hdlr.start + 12 && readType(bytes, hdlr.start + 8) === 'vide') {
+      box = mdia
+      break
+    }
   }
+  for (const type of ['minf', 'stbl', 'stsd']) {
+    box = box && findBox(bytes, box.start, box.end, type)
+  }
+  if (box === null) return null
   // The stsd full box header and entry count, then the visual sample entry's header and fields
   const entryStart = box.start + 8
   const entry = { start: entryStart + 8 + 78, end: Math.min(entryStart + readUint32(bytes, entryStart), box.end) }
@@ -112,6 +126,17 @@ function readMp4VideoLayout(bytes) {
  * @returns {{ start: number, end: number } | null} the payload of the first box of the type
  */
 function findBox(bytes, start, end, type) {
+  return findBoxes(bytes, start, end, type).next().value ?? null
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @param {number} start
+ * @param {number} end
+ * @param {string} type
+ * @returns {Generator<{ start: number, end: number }>} the payloads of the boxes of the type
+ */
+function * findBoxes(bytes, start, end, type) {
   let offset = start
   while (offset + 8 <= end) {
     let size = readUint32(bytes, offset)
@@ -126,11 +151,10 @@ function findBox(bytes, start, end, type) {
     if (size < header) break
 
     if (readType(bytes, offset + 4) === type) {
-      return { start: offset + header, end: Math.min(offset + size, end) }
+      yield { start: offset + header, end: Math.min(offset + size, end) }
     }
     offset += size
   }
-  return null
 }
 
 /**
@@ -146,7 +170,24 @@ async function inflate(mshp) {
   if (encoding !== 'dfl8') return new Uint8Array()
 
   const stream = new Blob([payload.slice()]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-  return new Uint8Array(await new Response(stream).arrayBuffer())
+  const reader = stream.getReader()
+  const chunks = []
+  let length = 0
+  for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    length += chunk.value.length
+    if (length > MAX_MESH_BYTES) {
+      await reader.cancel()
+      return new Uint8Array()
+    }
+    chunks.push(chunk.value)
+  }
+  const bytes = new Uint8Array(length)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.length
+  }
+  return bytes
 }
 
 /**
@@ -228,6 +269,7 @@ function decodeMesh(bytes) {
     }
     alignToByte()
     appendTriangles(indices, list, type)
+    if (indices.length > MAX_INDICES) return null
   }
 
   return indices.length > 0 ? { vertices, textureCoords, indices } : null
@@ -240,13 +282,13 @@ function decodeMesh(bytes) {
  */
 function appendTriangles(indices, list, type) {
   if (type === 0) {
-    indices.push(...list.slice(0, list.length - list.length % 3))
+    for (let i = 0; i < list.length - list.length % 3; i++) indices.push(list[i])
     return
   }
   for (let i = 2; i < list.length; i++) {
     const triangle = type === 1 ? [list[i - 2], list[i - 1], list[i]] : [list[0], list[i - 1], list[i]]
     // Strips join their rows with degenerate triangles
-    if (new Set(triangle).size === 3) indices.push(...triangle)
+    if (new Set(triangle).size === 3) indices.push(triangle[0], triangle[1], triangle[2])
   }
 }
 

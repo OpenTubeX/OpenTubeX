@@ -71,7 +71,7 @@ function voidProjections(bytes, start, end, depth) {
  * Reads the stereo mode and the projection of the first video track in a WebM
  * initialization segment.
  * @param {ArrayBuffer | ArrayBufferView} data
- * @returns {{ stereoMode: number | null, projectionType: number | null, projectionPrivate: Uint8Array | null } | null}
+ * @returns {{ stereoMode: number, projectionType: number | null, projectionPrivate: Uint8Array | null } | null}
  *   null when the segment has no video track; `projectionPrivate` is a copy
  */
 export function readWebmVideoLayout(data) {
@@ -81,18 +81,24 @@ export function readWebmVideoLayout(data) {
 
   if (bytes.length < 4 || readUint(bytes, 0, 4) !== EBML_HEADER_ID) return null
 
+  const [segmentId, tracksId, trackEntryId, videoId] = PROJECTION_PARENT_IDS
+  const segment = findChild(bytes, 0, bytes.length, segmentId)
+  const tracks = segment && findChild(bytes, segment.start, segment.end, tracksId)
+  if (tracks === null) return null
   let video = null
-  for (const id of PROJECTION_PARENT_IDS) {
-    video = findChild(bytes, video?.start ?? 0, video?.end ?? bytes.length, id)
-    if (video === null) return null
+  for (const trackEntry of findChildren(bytes, tracks.start, tracks.end, trackEntryId)) {
+    video = findChild(bytes, trackEntry.start, trackEntry.end, videoId)
+    if (video !== null) break
   }
+  if (video === null) return null
 
   const stereoMode = findChild(bytes, video.start, video.end, STEREO_MODE_ID)
   const projection = findChild(bytes, video.start, video.end, PROJECTION_ID)
   const projectionType = projection && findChild(bytes, projection.start, projection.end, PROJECTION_TYPE_ID)
   const projectionPrivate = projection && findChild(bytes, projection.start, projection.end, PROJECTION_PRIVATE_ID)
   return {
-    stereoMode: stereoMode && readUint(bytes, stereoMode.start, stereoMode.end - stereoMode.start),
+    // Matroska's default is mono
+    stereoMode: stereoMode ? readUint(bytes, stereoMode.start, stereoMode.end - stereoMode.start) : 0,
     projectionType: projectionType && readUint(bytes, projectionType.start, projectionType.end - projectionType.start),
     projectionPrivate: projectionPrivate && bytes.slice(projectionPrivate.start, projectionPrivate.end)
   }
@@ -106,6 +112,17 @@ export function readWebmVideoLayout(data) {
  * @returns {{ start: number, end: number } | null} the bytes of the first child with the ID
  */
 function findChild(bytes, start, end, childId) {
+  return findChildren(bytes, start, end, childId).next().value ?? null
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @param {number} start
+ * @param {number} end
+ * @param {number} childId
+ * @returns {Generator<{ start: number, end: number }>} the bytes of the children with the ID
+ */
+function * findChildren(bytes, start, end, childId) {
   let offset = start
 
   while (offset < end) {
@@ -121,12 +138,10 @@ function findChild(bytes, start, end, childId) {
     const unknownSize = isUnknownSize(bytes, sizeOffset, sizeLength)
     const dataEnd = unknownSize ? end : Math.min(dataOffset + readVintValue(bytes, sizeOffset, sizeLength), end)
 
-    if (id === childId) return { start: dataOffset, end: dataEnd }
+    if (id === childId) yield { start: dataOffset, end: dataEnd }
     if (unknownSize) break
     offset = dataEnd
   }
-
-  return null
 }
 
 /**
