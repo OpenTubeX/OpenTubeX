@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 
 import { releaseNotesText } from './storeReleaseNotes.mjs'
 
@@ -155,15 +156,15 @@ function validateLocaleManifest(manifest, { releaseNotes, releaseUrl, tags, vers
 }
 
 function parseArguments(args) {
-  const values = {}
-
-  for (let index = 0; index < args.length; index += 2) {
-    const key = args[index]
-    const value = args[index + 1]
-
-    assert(key?.startsWith('--') && value, `Invalid argument ${key ?? ''}`)
-    values[key.slice(2)] = value
-  }
+  const { values } = parseArgs({
+    args,
+    options: {
+      'manifest-dir': { type: 'string' },
+      'release-json': { type: 'string' },
+      'topics-json': { type: 'string' },
+    },
+    strict: true,
+  })
 
   for (const required of ['manifest-dir', 'release-json', 'topics-json']) {
     assert(values[required], `Missing --${required}`)
