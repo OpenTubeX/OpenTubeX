@@ -57,7 +57,8 @@
 import { FtIcon } from '@opentubex/icons'
 import { nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getAnchoredPosition, getUntransformedRect, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
+import { getUntransformedRect } from '../../helpers/anchoredPosition'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
@@ -95,8 +96,8 @@ const settingsOverlayActive = useSettingsOverlay(() => {
 useAnchoredViewportBounds(buttonRef, textRef, visible)
 const noHover = usePhoneLayout('(hover: none)')
 const dialogOpen = ref(false)
-const EDGE_MARGIN = 8
 const TOOLTIP_GAP = 16
+// Sides are logical: left and right swap in right-to-left layouts.
 const FALLBACK_PLACEMENTS = {
   bottom: ['bottom', 'top', 'right', 'left'],
   'bottom-left': ['bottom-left', 'top-left', 'left', 'right'],
@@ -106,10 +107,8 @@ const FALLBACK_PLACEMENTS = {
 }
 let hovered = false
 let focused = false
-let positionAnimationFrame = null
-let positionMutationObserver = null
-let positionResizeObserver = null
-let trackingPosition = false
+let stopTrackingPlacement = null
+let placementRequest = 0
 let removeFullscreenListener = null
 
 /**
@@ -157,122 +156,79 @@ function freezePosition() {
 }
 
 function startTrackingPosition() {
-  if (!visible.value || trackingPosition) return
-  trackingPosition = true
-  window.addEventListener('resize', schedulePositionUpdate)
+  if (!visible.value || stopTrackingPlacement !== null || !buttonRef.value || !textRef.value) return
   removeFullscreenListener = onFullscreenLayerChange(handleFullscreenChange)
-
-  if (!supportsAnchorPositioning) {
-    window.addEventListener('scroll', schedulePositionUpdate, true)
-    positionMutationObserver ??= new MutationObserver((records) => {
-      const tooltip = textRef.value
-      if (tooltip && records.every(({ target }) => target === tooltip || tooltip.contains(target))) {
-        return
-      }
-      schedulePositionUpdate()
-    })
-    positionMutationObserver.observe(document.body, {
-      attributes: true,
-      attributeFilter: ['class', 'hidden', 'style'],
-      childList: true,
-      subtree: true,
-    })
-  }
-
-  positionResizeObserver ??= new ResizeObserver(schedulePositionUpdate)
-  if (buttonRef.value) {
-    positionResizeObserver.observe(buttonRef.value)
-  }
-  if (textRef.value) {
-    positionResizeObserver.observe(textRef.value)
-  }
-  schedulePositionUpdate()
+  stopTrackingPlacement = trackPopupPlacement(buttonRef.value, textRef.value, positionTooltip)
 }
 
 function stopTrackingPosition() {
-  trackingPosition = false
-  window.removeEventListener('resize', schedulePositionUpdate)
-  window.removeEventListener('scroll', schedulePositionUpdate, true)
+  placementRequest++
   removeFullscreenListener?.()
   removeFullscreenListener = null
-  positionMutationObserver?.disconnect()
-  positionResizeObserver?.disconnect()
-  if (positionAnimationFrame !== null) {
-    cancelAnimationFrame(positionAnimationFrame)
-    positionAnimationFrame = null
-  }
+  stopTrackingPlacement?.()
+  stopTrackingPlacement = null
 }
 
-function schedulePositionUpdate() {
-  if (!visible.value || positionAnimationFrame !== null) return
-  positionAnimationFrame = requestAnimationFrame(() => {
-    positionAnimationFrame = null
-    positionTooltip()
-  })
-}
-
-function positionTooltip() {
+async function positionTooltip() {
   const button = buttonRef.value
   const text = textRef.value
   if (!visible.value || !button || !text) return
 
-  const buttonRect = button.getBoundingClientRect()
-  const width = text.offsetWidth
-  const height = text.offsetHeight
-  const isRtl = getComputedStyle(button).direction === 'rtl'
-  const limits = {
-    minLeft: EDGE_MARGIN,
-    maxLeft: window.innerWidth - width - EDGE_MARGIN,
-    minTop: EDGE_MARGIN,
-    maxTop: window.innerHeight - height - EDGE_MARGIN
-  }
-
   // Clamping a tooltip into the viewport on its preferred side would slide it
-  // over its trigger and the pointer, so use the first side where it fits,
-  // or the side it overflows least.
-  let best
-  for (const side of FALLBACK_PLACEMENTS[props.position] ?? FALLBACK_PLACEMENTS.bottom) {
-    const { left, top } = getPlacementPosition(side, buttonRect, width, height, isRtl)
-    const vertical = side !== 'left' && side !== 'right'
-    const overflow = vertical
-      ? Math.max(limits.minTop - top, top - limits.maxTop, 0)
-      : Math.max(limits.minLeft - left, left - limits.maxLeft, 0)
-    if (!best || overflow < best.overflow) best = { side, left, top, overflow }
-    if (overflow === 0) break
-  }
-
-  placement.value = best.side
-  tooltipStyle.value = getAnchoredPosition(tooltipAnchor, buttonRect, Math.round(best.left), Math.round(best.top), limits)
+  // over its trigger and the pointer, so it moves to the first side where it
+  // fits, or the side it overflows least.
+  const rtl = getComputedStyle(button).direction === 'rtl'
+  const [preferred, ...fallbacks] = (FALLBACK_PLACEMENTS[props.position] ?? FALLBACK_PLACEMENTS.bottom)
+    .map(side => toPlacement(side, rtl))
+  const request = ++placementRequest
+  const result = await placePopup(button, text, {
+    placement: preferred,
+    fallbackPlacements: fallbacks,
+    gap: TOOLTIP_GAP,
+    rtl,
+    anchor: tooltipAnchor
+  })
+  if (request !== placementRequest || !visible.value) return
+  placement.value = toTooltipPlacement(result.placement, rtl)
+  tooltipStyle.value = result.style
 }
 
 /**
  * @param {string} side
- * @param {DOMRect} buttonRect
- * @param {number} width
- * @param {number} height
- * @param {boolean} isRtl
- * @returns {{left: number, top: number}}
+ * @param {boolean} rtl
+ * @returns {import('@floating-ui/dom').Placement}
  */
-function getPlacementPosition(side, buttonRect, width, height, isRtl) {
-  const centerLeft = buttonRect.left + (buttonRect.width - width) / 2
-  const centerTop = buttonRect.top + (buttonRect.height - height) / 2
-  const endLeft = isRtl ? buttonRect.left : buttonRect.right - width
-  const above = buttonRect.top - height - TOOLTIP_GAP
-  const below = buttonRect.bottom + TOOLTIP_GAP
-
+function toPlacement(side, rtl) {
   switch (side) {
     case 'left':
-      return { left: isRtl ? buttonRect.right + TOOLTIP_GAP : buttonRect.left - width - TOOLTIP_GAP, top: centerTop }
+      return rtl ? 'right' : 'left'
     case 'right':
-      return { left: isRtl ? buttonRect.left - width - TOOLTIP_GAP : buttonRect.right + TOOLTIP_GAP, top: centerTop }
-    case 'top':
-      return { left: centerLeft, top: above }
+      return rtl ? 'left' : 'right'
     case 'top-left':
-      return { left: endLeft, top: above }
+      return 'top-end'
     case 'bottom-left':
-      return { left: endLeft, top: below }
+      return 'bottom-end'
     default:
-      return { left: centerLeft, top: below }
+      return side
+  }
+}
+
+/**
+ * @param {import('@floating-ui/dom').Placement} placement
+ * @param {boolean} rtl
+ */
+function toTooltipPlacement(placement, rtl) {
+  switch (placement) {
+    case 'left':
+      return rtl ? 'right' : 'left'
+    case 'right':
+      return rtl ? 'left' : 'right'
+    case 'top-end':
+      return 'top-left'
+    case 'bottom-end':
+      return 'bottom-left'
+    default:
+      return placement
   }
 }
 
@@ -280,10 +236,11 @@ async function handleFullscreenChange() {
   tooltipTarget.value = getFullscreenLayer() ?? document.body
   if (visible.value) {
     await nextTick()
-    positionResizeObserver?.disconnect()
-    if (buttonRef.value) positionResizeObserver?.observe(buttonRef.value)
-    if (textRef.value) positionResizeObserver?.observe(textRef.value)
-    schedulePositionUpdate()
+    if (!visible.value) return
+    // The tooltip moved to another layer, whose ancestors differ.
+    stopTrackingPosition()
+    positionTooltip()
+    startTrackingPosition()
   }
 }
 

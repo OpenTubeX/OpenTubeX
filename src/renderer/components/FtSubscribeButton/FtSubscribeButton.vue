@@ -238,7 +238,7 @@ import {
 } from '../../helpers/channel-subscriptions'
 import { getFirstCharacter } from '../../helpers/strings'
 import { translateProfileName } from '../../helpers/profileSwitching'
-import { getAnchoredPosition, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
+import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -251,7 +251,7 @@ import {
   parseSubscriptionDailyVideoLimit
 } from '../../helpers/subscription-channels'
 import { isRendered } from '../../helpers/rendered'
-import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
+import { getViewportWidth } from '../../helpers/viewport'
 
 const { locale, t } = useI18n()
 
@@ -479,9 +479,8 @@ function handOffProfileSheet(openDialog) {
 }
 
 let profileListObservationGeneration = 0
-let profileDropdownPositionMutationObserver = null
-let profileDropdownPositionResizeObserver = null
-let profileDropdownPositionFrame = null
+let stopTrackingProfileDropdownPlacement = null
+let profileDropdownPlacementRequest = 0
 
 watch(isProfileDropdownOpen, async (open) => {
   const generation = ++profileListObservationGeneration
@@ -497,35 +496,13 @@ watch(isProfileDropdownOpen, async (open) => {
 
 /** @param {number} generation */
 async function trackProfileDropdownPosition(generation) {
-  positionProfileDropdown()
+  await positionProfileDropdown()
   await nextTick()
   if (generation !== profileListObservationGeneration ||
-    !isProfileDropdownOpen.value || profileDropdown.value === null) return
+    !isProfileDropdownOpen.value || profileDropdown.value === null || buttonList.value === null) return
 
   profileDropdown.value.focus({ preventScroll: true })
-  profileDropdownPositionResizeObserver = new ResizeObserver(scheduleProfileDropdownPositionUpdate)
-  profileDropdownPositionResizeObserver.observe(profileDropdown.value)
-  if (buttonList.value !== null) {
-    profileDropdownPositionResizeObserver.observe(buttonList.value)
-  }
-  if (!supportsAnchorPositioning) {
-    profileDropdownPositionMutationObserver = new MutationObserver((records) => {
-      const dropdown = profileDropdown.value
-      if (dropdown !== null && records.every(({ target }) => (
-        target === dropdown || dropdown.contains(target)
-      ))) return
-
-      scheduleProfileDropdownPositionUpdate()
-    })
-    profileDropdownPositionMutationObserver.observe(document.body, {
-      attributes: true,
-      attributeFilter: ['class', 'hidden', 'style'],
-      childList: true,
-      subtree: true
-    })
-    window.addEventListener('scroll', scheduleProfileDropdownPositionUpdate, { capture: true, passive: true })
-  }
-  window.addEventListener('resize', scheduleProfileDropdownPositionUpdate)
+  stopTrackingProfileDropdownPlacement = trackPopupPlacement(buttonList.value, profileDropdown.value, positionProfileDropdown)
   document.addEventListener('fullscreenchange', closeProfileDropdownOnFullscreenChange)
 }
 
@@ -603,7 +580,7 @@ onBeforeUnmount(() => {
   removeProfileDropdownPositionTracking()
 })
 
-function positionProfileDropdown() {
+async function positionProfileDropdown() {
   const dropdown = profileDropdown.value
   const trigger = buttonList.value
   if (dropdown === null || trigger === null) return
@@ -615,42 +592,22 @@ function positionProfileDropdown() {
     return
   }
 
-  const viewportMargin = 8
-  const gap = 4
-  const triggerRect = trigger.getBoundingClientRect()
   // Measure the height the popover wants, not the limit from a previous placement.
   dropdown.style.maxBlockSize = ''
-  const dropdownWidth = dropdown.offsetWidth
-  const naturalHeight = dropdown.offsetHeight
-  const horizontalPosition = getProfileDropdownHorizontalPosition(
-    trigger,
-    triggerRect,
-    dropdownWidth
-  )
-  const below = triggerRect.bottom + gap
-  const spaceBelow = getViewportHeight() - viewportMargin - below
-  const spaceAbove = triggerRect.top - gap - viewportMargin
-  const fitsBelow = naturalHeight <= spaceBelow
-  // When neither side fits, open on the roomier one and shrink to it instead of covering the trigger.
-  const opensAbove = !fitsBelow && (naturalHeight <= spaceAbove || spaceAbove > spaceBelow)
-  const availableHeight = floorToDevicePixels(Math.max(0, opensAbove ? spaceAbove : spaceBelow))
-  const limitsHeight = naturalHeight > availableHeight
-  const dropdownHeight = limitsHeight ? availableHeight : naturalHeight
-  const above = triggerRect.top - dropdownHeight - gap
-  const maximumTop = Math.max(viewportMargin, getViewportHeight() - dropdownHeight - viewportMargin)
-  const preferredTop = opensAbove ? above : below
+  const request = ++profileDropdownPlacementRequest
+  const placement = await placePopup(trigger, dropdown, {
+    placement: 'bottom-end',
+    fitHeight: true,
+    anchor: profileDropdownAnchor
+  })
+  if (request !== profileDropdownPlacementRequest || !isProfileDropdownOpen.value) return
 
-  const position = getAnchoredPosition(
-    profileDropdownAnchor, triggerRect, snapToDevicePixels(horizontalPosition.left), snapToDevicePixels(preferredTop), {
-      minLeft: viewportMargin,
-      maxLeft: Math.max(viewportMargin, getViewportWidth() - dropdownWidth - viewportMargin),
-      minTop: viewportMargin,
-      maxTop: maximumTop
-    }, { above: opensAbove, gap, bottomMargin: viewportMargin }
-  )
-  profileDropdownStyle.value = { ...position, maxBlockSize: limitsHeight ? `${availableHeight}px` : null }
-  profileDropdownAnchoredLeftEdge.value = horizontalPosition.anchoredLeftEdge
-  profileDropdownOpensAbove.value = opensAbove
+  profileDropdownStyle.value = {
+    ...placement.style,
+    maxBlockSize: placement.maxHeight === null ? null : `${placement.maxHeight}px`
+  }
+  profileDropdownAnchoredLeftEdge.value = getComputedStyle(trigger).direction === 'rtl'
+  profileDropdownOpensAbove.value = placement.side === 'top'
   isProfileDropdownPositioned.value = true
 }
 
@@ -661,63 +618,16 @@ function prepareProfileDropdownPosition() {
   const viewportMargin = 8
   const dropdownWidth = Math.min(340, getViewportWidth() - 2 * viewportMargin)
   const triggerRect = trigger.getBoundingClientRect()
-  const horizontalPosition = getProfileDropdownHorizontalPosition(
-    trigger,
-    triggerRect,
-    dropdownWidth
-  )
+  const anchoredLeftEdge = getComputedStyle(trigger).direction === 'rtl'
+  const left = anchoredLeftEdge ? triggerRect.left : triggerRect.right - dropdownWidth
 
   profileDropdownStyle.value = {
-    left: `${snapToDevicePixels(Math.max(viewportMargin, Math.min(horizontalPosition.left, getViewportWidth() - dropdownWidth - viewportMargin)))}px`,
+    left: `${snapToDevicePixels(Math.max(viewportMargin, Math.min(left, getViewportWidth() - dropdownWidth - viewportMargin)))}px`,
     top: `${snapToDevicePixels(Math.max(viewportMargin, triggerRect.bottom + 4))}px`
   }
-  profileDropdownAnchoredLeftEdge.value = horizontalPosition.anchoredLeftEdge
+  profileDropdownAnchoredLeftEdge.value = anchoredLeftEdge
   profileDropdownOpensAbove.value = false
   isProfileDropdownPositioned.value = false
-}
-
-/**
- * @param {HTMLElement} trigger
- * @param {DOMRect} triggerRect
- * @param {number} dropdownWidth
- */
-function getProfileDropdownHorizontalPosition(trigger, triggerRect, dropdownWidth) {
-  const anchoredLeftEdge = getComputedStyle(trigger).direction === 'rtl'
-  const preferredLeft = anchoredLeftEdge
-    ? triggerRect.left
-    : triggerRect.right - dropdownWidth
-
-  return {
-    anchoredLeftEdge,
-    left: preferredLeft
-  }
-}
-
-/**
- * @param {number} value
- */
-function snapToDevicePixels(value) {
-  const ratio = window.devicePixelRatio || 1
-  return Math.round(value * ratio) / ratio
-}
-
-/**
- * @param {number} value
- */
-function floorToDevicePixels(value) {
-  const ratio = window.devicePixelRatio || 1
-  return Math.floor(value * ratio) / ratio
-}
-
-function scheduleProfileDropdownPositionUpdate() {
-  if (profileDropdownPositionFrame !== null) {
-    cancelAnimationFrame(profileDropdownPositionFrame)
-  }
-
-  profileDropdownPositionFrame = requestAnimationFrame(() => {
-    profileDropdownPositionFrame = null
-    positionProfileDropdown()
-  })
 }
 
 // The dropdown's teleport target only matches the fullscreen state it opened in.
@@ -726,18 +636,10 @@ function closeProfileDropdownOnFullscreenChange() {
 }
 
 function removeProfileDropdownPositionTracking() {
-  window.removeEventListener('resize', scheduleProfileDropdownPositionUpdate)
+  profileDropdownPlacementRequest++
   document.removeEventListener('fullscreenchange', closeProfileDropdownOnFullscreenChange)
-  window.removeEventListener('scroll', scheduleProfileDropdownPositionUpdate, true)
-  profileDropdownPositionMutationObserver?.disconnect()
-  profileDropdownPositionMutationObserver = null
-  profileDropdownPositionResizeObserver?.disconnect()
-  profileDropdownPositionResizeObserver = null
-
-  if (profileDropdownPositionFrame !== null) {
-    cancelAnimationFrame(profileDropdownPositionFrame)
-    profileDropdownPositionFrame = null
-  }
+  stopTrackingProfileDropdownPlacement?.()
+  stopTrackingProfileDropdownPlacement = null
 }
 
 /**

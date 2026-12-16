@@ -3729,6 +3729,7 @@ Downloads:
     Moving Files: '파일 이동 중…'
     Saving: '다운로드 폴더에 저장하는 중…'
     Fixing File: '미디어 파일 복구 중…'
+    Time Left: '{time} 남음'
   Log:
     Show: 'yt-dlp 로그 표시'
     Title: 'yt-dlp 로그'

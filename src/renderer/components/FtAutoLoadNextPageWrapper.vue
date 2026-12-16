@@ -3,7 +3,7 @@
     class="ft-auto-load-next-page-wrapper"
   >
     <div
-      v-observe-visibility="observeVisibilityOptions"
+      v-visibility="observeVisibilityOptions"
     >
       <!--
         Dummy element to be observed by Intersection Observer
@@ -21,7 +21,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { vVisibility } from '../directives/vVisibility.js'
 
 import FtLoader from './FtLoader/FtLoader.vue'
 import store from '../store/index'
@@ -59,8 +59,6 @@ const observeVisibilityOptions = computed(() => {
         // Only when it intersects with N% above bottom
         rootMargin: '0% 0% 0% 0%',
       },
-      // Callback responsible for loading multiple pages
-      once: false,
     }
   } else {
     return false

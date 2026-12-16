@@ -211,6 +211,7 @@ import { useRoute } from 'vue-router'
 import store from '../../store/index'
 import { getChannelLinkDetails, getChannelLinkMenuItems } from '../../helpers/channel-context-menu'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { placePopup } from '../../helpers/popupPlacement'
 import FtContextMenuItemIcon from './FtContextMenuItemIcon.vue'
 import { getTabDeviceMenuItem } from '../../helpers/tab-device-menu'
 import { collapseSeparators } from '../../helpers/menuSeparators'
@@ -681,18 +682,23 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
     scrollResizeObserver.observe(scroller.querySelector(':scope > .menuContent'))
   }
 
-  const menuWidth = menuRef.value.offsetWidth
-  const menuHeight = menuRef.value.offsetHeight
-  const x = document.body.dir === 'rtl'
-    ? clientX - menuWidth
-    : clientX
-  const opensAbove = anchorTop !== undefined && clientY + menuHeight > window.innerHeight - 8 && anchorTop - menuHeight >= 8
-  const y = opensAbove ? anchorTop - menuHeight : Math.max(8, Math.min(clientY, window.innerHeight - menuHeight - 8))
+  // Button menus open below the button, or above it, like other popups. Menus
+  // open at the pointer anywhere, including over the app chrome.
+  const menu = menuRef.value
+  const anchorRect = new DOMRect(clientX, anchorTop ?? clientY, 0, clientY - (anchorTop ?? clientY))
+  const placement = await placePopup({ getBoundingClientRect: () => anchorRect, contextElement: menu }, menu, {
+    placement: 'bottom-start',
+    fallbackPlacements: anchorTop === undefined ? [] : ['top-start'],
+    gap: 0,
+    belowTopChrome: false,
+    rtl: document.body.dir === 'rtl'
+  })
+  if (request !== openRequest || menuRef.value !== menu) return
+  const opensAbove = placement.side === 'top'
+  const menuHeight = placement.height
+  const y = placement.top
   if (opensAbove) anchor.value = { ...anchor.value, y: anchorTop }
-  position.value = {
-    x: Math.max(8, Math.min(x, window.innerWidth - menuWidth - 8)),
-    y
-  }
+  position.value = { x: placement.left, y }
   const nearBottom = opensAbove || (anchorTop !== undefined && (anchorTop + clientY) / 2 > y + menuHeight / 2)
   if (nearBottom && menuRows.value.some(row => row.nearAnchor)) {
     anchorBottom.value = true
@@ -723,7 +729,7 @@ function close(event) {
   items.value = []
 }
 
-function positionSubmenu(eventOrContainer) {
+async function positionSubmenu(eventOrContainer) {
   const container = eventOrContainer instanceof HTMLElement
     ? eventOrContainer
     : eventOrContainer.currentTarget
@@ -732,35 +738,28 @@ function positionSubmenu(eventOrContainer) {
   const submenu = container.querySelector(':scope > .submenu')
   if (!(submenu instanceof HTMLElement)) return
 
-  const containerRect = container.getBoundingClientRect()
-  const submenuWidth = submenu.offsetWidth
-  const submenuHeight = submenu.offsetHeight
-  const viewportMargin = 8
+  const request = openRequest
   const opensAtStart = submenusOpenStart.value
-  const preferredLeft = opensAtStart
-    ? containerRect.left - submenuWidth + 2
-    : containerRect.right - 2
-  const alternateLeft = opensAtStart
-    ? containerRect.right - 2
-    : containerRect.left - submenuWidth + 2
-  const fitsHorizontally = left => left >= viewportMargin &&
-    left + submenuWidth <= window.innerWidth - viewportMargin
-  const left = fitsHorizontally(preferredLeft) || !fitsHorizontally(alternateLeft)
-    ? preferredLeft
-    : alternateLeft
-  const clampedLeft = Math.max(
-    viewportMargin,
-    Math.min(left, window.innerWidth - submenuWidth - viewportMargin)
-  )
-  const top = Math.max(
-    viewportMargin,
-    Math.min(containerRect.top - 5, window.innerHeight - submenuHeight - viewportMargin)
-  )
+  // Fly-outs follow the pointer's side, physically in both text directions.
+  // Like the menu, they can cover the app chrome.
+  const placement = await placePopup(container, submenu, {
+    placement: opensAtStart ? 'left-start' : 'right-start',
+    fallbackPlacements: [opensAtStart ? 'right-start' : 'left-start'],
+    // Overlap the row a little, and line up the first item with it.
+    gap: -2,
+    alignmentOffset: -5,
+    belowTopChrome: false,
+    rtl: false
+  })
+  if (request !== openRequest || !submenu.isConnected) return
+  const top = placement.top
+  const submenuHeight = placement.height
+  const containerRect = placement.referenceRect
 
-  const opensToStart = left === alternateLeft ? !opensAtStart : opensAtStart
+  const opensToStart = placement.side === 'left'
   container.classList.toggle('submenuOpenStart', opensToStart)
   container.classList.toggle('submenuOpenEnd', !opensToStart)
-  container.style.setProperty('--submenu-left', `${clampedLeft}px`)
+  container.style.setProperty('--submenu-left', `${placement.left}px`)
   container.style.setProperty('--submenu-top', `${top}px`)
 
   const rowIndex = Number(container.dataset.rowIndex)
@@ -773,7 +772,6 @@ function positionSubmenu(eventOrContainer) {
         if (nearBottom) next.add(rowIndex)
         else next.delete(rowIndex)
         submenuAnchorBottom.value = next
-        const request = openRequest
         nextTick().then(() => {
           if (request !== openRequest || !submenu.isConnected) return
           const scroller = submenu.querySelector('.submenuScroll')

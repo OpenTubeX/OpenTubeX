@@ -3775,6 +3775,7 @@ Downloads:
     Moving Files: 'Perkeliami failai…'
     Saving: 'Išsaugoma atsisiuntimų aplanke…'
     Fixing File: 'Taisomas medijos failas…'
+    Time Left: 'liko {time}'
   Log:
     Show: 'Rodyti yt-dlp žurnalą'
     Title: 'yt-dlp žurnalas'

@@ -371,7 +371,7 @@
       -->
       <div
         v-if="!isLoading && !isLoadingMoreComments && !commentsDisabled"
-        v-observe-visibility="observeVisibilityOptions"
+        v-visibility="observeVisibilityOptions"
         class="commentAutoLoadSentinel"
         :class="{ commentAutoLoadSpace: canAutomaticallyLoadMoreComments }"
       >
@@ -388,7 +388,7 @@ import { FtIcon } from '@opentubex/icons'
 import { inject, computed, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { isRendered } from '../../helpers/rendered'
 import { useI18n } from 'vue-i18n'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { vVisibility } from '../../directives/vVisibility.js'
 
 import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
@@ -1733,8 +1733,6 @@ const observeVisibilityOptions = computed(() => {
       // Only when it intersects with N% above bottom
       rootMargin: '0% 0% 0% 0%',
     },
-    // Callback responsible for loading multiple comment pages
-    once: false,
   }
 })
 

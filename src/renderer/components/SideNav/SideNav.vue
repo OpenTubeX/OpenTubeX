@@ -193,7 +193,7 @@
         <div
           v-if="hasMoreActiveSubscriptions"
           :key="activeSubscriptionLimit"
-          v-observe-visibility="{
+          v-visibility="{
             callback: onActiveSubscriptionsVisibilityChanged
           }"
           class="subscriptionLoadSentinel"
@@ -232,7 +232,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import NavLabel from './NavLabel.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, effectScope, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { vVisibility } from '../../directives/vVisibility.js'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 

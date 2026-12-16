@@ -187,6 +187,9 @@ importers:
 
   .:
     dependencies:
+      '@bufbuild/protobuf':
+        specifier: ^2.17.0
+        version: 2.17.0
       '@capacitor-community/keep-awake':
         specifier: ^8.0.1
         version: 8.0.1(@capacitor/core@9.2.0)
@@ -238,6 +241,9 @@ importers:
       '@capawesome/capacitor-volume':
         specifier: ^0.1.3
         version: 0.1.3(@capacitor/core@9.2.0)
+      '@floating-ui/dom':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@fontsource-variable/figtree':
         specifier: ^5.3.1
         version: 5.3.1
@@ -343,6 +349,9 @@ importers:
       shaka-player:
         specifier: ^5.3.7
         version: 5.3.7(patch_hash=6610d0704713a72273a1b7dd6d92209345d8fc73cea49cc41bc1b9b1e0314b0e)
+      string-argv:
+        specifier: ^0.4.0
+        version: 0.4.0
       swiper:
         specifier: ^14.5.0
         version: 14.5.0
@@ -352,9 +361,6 @@ importers:
       vue-i18n:
         specifier: ^11.4.27
         version: 11.4.29(vue@3.5.47)
-      vue-observe-visibility:
-        specifier: ^2.0.0-alpha.1
-        version: 2.0.0-alpha.1(vue@3.5.47)
       vue-router:
         specifier: ^5.6.1
         version: 5.6.1(@rspack/core@2.3.7)(@vue/compiler-sfc@3.5.46)(vue@3.5.47)
@@ -890,6 +896,15 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@floating-ui/core@1.8.0':
+    resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
+
+  '@floating-ui/dom@1.8.0':
+    resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
+
+  '@floating-ui/utils@0.2.12':
+    resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
   '@fontsource-variable/figtree@5.3.1':
     resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
@@ -4183,6 +4198,10 @@ packages:
     resolution: {integrity: sha512-uyQK/mx5QjHun80FLJTfaWE7JtwfRMKBLkMne6udYOmvH0CawotVa7TfgYHzAnpphn4+TweIx1QKMnRIbipmUg==}
     engines: {node: '>= 0.10.0'}
 
+  string-argv@0.4.0:
+    resolution: {integrity: sha512-UOtaksJ3SK3KLHba2i9I27fvuZNfBlImDP5wKsCOxCDMRDNxlipCe8rmnUAaDpqlQ93upnA0SzF2pjWhttozSA==}
+    engines: {node: '>=16.20.0'}
+
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
     engines: {node: '>=8'}
@@ -4512,11 +4531,6 @@ packages:
   vue-i18n@11.4.29:
     resolution: {integrity: sha512-uxTgc7/SgCEcYtFY7EY4Zi0doGB+Y9Al7OUw4fRFsRici8DH0oy7XW3cxevrGxPFd7joGTk3SGU3qJnu3+G39w==}
     engines: {node: '>= 22'}
-    peerDependencies:
-      vue: ^3.0.0
-
-  vue-observe-visibility@2.0.0-alpha.1:
-    resolution: {integrity: sha512-flFbp/gs9pZniXR6fans8smv1kDScJ8RS7rEpMjhVabiKeq7Qz3D9+eGsypncjfIyyU84saU88XZ0zjbD6Gq/g==}
     peerDependencies:
       vue: ^3.0.0
 
@@ -5105,6 +5119,17 @@ snapshots:
   '@exodus/bytes@1.16.0(@noble/hashes@2.5.0)':
     optionalDependencies:
       '@noble/hashes': 2.5.0
+
+  '@floating-ui/core@1.8.0':
+    dependencies:
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/dom@1.8.0':
+    dependencies:
+      '@floating-ui/core': 1.8.0
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/utils@0.2.12': {}
 
   '@fontsource-variable/figtree@5.3.1': {}
 
@@ -8692,6 +8717,8 @@ snapshots:
 
   stream-buffers@2.2.0: {}
 
+  string-argv@0.4.0: {}
+
   string-width@4.2.3:
     dependencies:
       emoji-regex: 8.0.0
@@ -9070,10 +9097,6 @@ snapshots:
       '@intlify/devtools-types': 11.4.29
       '@intlify/shared': 11.4.29
       '@vue/devtools-api': 6.6.4
-      vue: 3.5.47(typescript@7.0.2)
-
-  vue-observe-visibility@2.0.0-alpha.1(vue@3.5.47):
-    dependencies:
       vue: 3.5.47(typescript@7.0.2)
 
   vue-router@5.6.1(@rspack/core@2.3.7)(@vue/compiler-sfc@3.5.46)(vue@3.5.47):

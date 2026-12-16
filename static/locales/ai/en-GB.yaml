@@ -3136,6 +3136,7 @@ Downloads:
     Moving Files: 'Moving files…'
     Saving: 'Saving to the download folder…'
     Fixing File: 'Fixing the media file…'
+    Time Left: '{time} left'
   Log:
     Show: 'Show yt-dlp log'
     Title: 'yt-dlp log'

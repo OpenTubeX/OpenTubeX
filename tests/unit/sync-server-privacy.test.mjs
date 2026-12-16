@@ -80,6 +80,17 @@ test('a custom passphrase of word-list words still unlocks data saved with it as
   assert.equal((await preparePrivacyKeyFromPassphrase(payload, passphrase, SUBSCRIPTIONS)).key, privacy.key)
 })
 
+test('a custom passphrase unlocks its data whether its accents are typed composed or decomposed', async () => {
+  const composed = 'M\u00e4rchen \u00fcber Stra\u00dfen'
+  const decomposed = composed.normalize('NFD')
+  for (const [created, typed] of [[decomposed, composed], [composed, decomposed]]) {
+    const { privacy, payload } = await encryptedPayload(created)
+    assert.equal((await preparePrivacyKeyFromPassphrase(payload, typed, SUBSCRIPTIONS)).key, privacy.key)
+    // Older versions derive keys from the passphrase as typed, so new data must use that form too.
+    assert.equal((await preparePrivacyKey(payload, created, SUBSCRIPTIONS)).key, privacy.key)
+  }
+})
+
 test('names a typo in a recovery phrase that fails to unlock data, but accepts it for new data', async () => {
   const words = generateRecoveryPhrase().split(' ')
   const { payload } = await encryptedPayload(words.join(' '))

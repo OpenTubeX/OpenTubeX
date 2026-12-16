@@ -868,7 +868,7 @@ const statusLine = computed(() => {
 })
 const activityStart = computed(() => activeDownload.value ? downloadActivityStart(activeDownload.value) : null)
 const outputLine = computed(() => activeDownload.value ? downloadOutputLine(activeDownload.value) : '')
-const transferText = computed(() => activeDownload.value ? downloadTransferText(activeDownload.value) : '')
+const transferText = computed(() => activeDownload.value ? downloadTransferText(activeDownload.value, t, locale.value) : '')
 const detailLineShown = computed(() => activeDownload.value !== null && hasDownloadDetailLine(activeDownload.value))
 const progressText = computed(() => [statusLine.value, transferText.value].filter(Boolean).join(' • '))
 function cancelDownload() {

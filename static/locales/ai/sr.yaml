@@ -3351,6 +3351,7 @@ Downloads:
     Moving Files: 'Премештање датотека…'
     Saving: 'Чување у фасциклу за преузимања…'
     Fixing File: 'Поправљање медијске датотеке…'
+    Time Left: 'преостало {time}'
   Log:
     Show: 'Прикажи yt-dlp дневник'
     Title: 'yt-dlp дневник'

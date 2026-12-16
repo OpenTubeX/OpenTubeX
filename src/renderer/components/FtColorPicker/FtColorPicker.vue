@@ -237,7 +237,8 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch 
 import { useI18n } from 'vue-i18n'
 
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { getAnchoredPosition, getAnchoredViewportCorrection, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
+import { getAnchoredViewportCorrection } from '../../helpers/anchoredPosition'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { softwareKeyboardOpen } from '../../helpers/phoneViewport'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
@@ -303,7 +304,8 @@ let saturationValueFrame = null
 let statusTimeout = null
 let copiedTimeout = null
 let lastEmittedColor = null
-let popoverResizeObserver = null
+let stopTrackingPlacement = null
+let contentResizeObserver = null
 
 const opaqueHex = computed(() => formatHex(hsvToRgb(hue.value, saturation.value, value.value), 255))
 const supportsBlur = computed(() => props.blurValue !== null)
@@ -329,13 +331,12 @@ watch(open, async value => {
   }
   stopOutsidePress?.()
   stopOutsidePress = listenForOutsidePress(closeFromOutside)
-  window.addEventListener('resize', positionPopover)
-  if (!supportsAnchorPositioning) window.addEventListener('scroll', positionPopover, true)
   await nextTick()
-  if (!settingsOverlayActive.value || !open.value || popoverRef.value === null) return
-  popoverResizeObserver = new ResizeObserver(positionPopover)
-  popoverResizeObserver.observe(popoverRef.value)
-  popoverResizeObserver.observe(pickerContentRef.value)
+  if (!settingsOverlayActive.value || !open.value || popoverRef.value === null || triggerRef.value === null) return
+  stopTrackingPlacement = trackPopupPlacement(triggerRef.value, popoverRef.value, positionPopover)
+  // The body scrolls in short windows, so its content changes the size the picker wants.
+  contentResizeObserver = new ResizeObserver(positionPopover)
+  contentResizeObserver.observe(pickerContentRef.value)
   positionPopover()
   saturationValueRef.value?.focus()
 })
@@ -578,35 +579,31 @@ function showStatus(message) {
   }, 2000)
 }
 
-function positionPopover() {
+let placementRequest = 0
+async function positionPopover() {
   const trigger = triggerRef.value
   const popover = popoverRef.value
   if (trigger === null || popover === null) return
-  const triggerBounds = trigger.getBoundingClientRect()
-  const margin = 12
-  // Android draws the status bar over the page.
-  const minTop = margin + (Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')) || 0)
   // Measure the content instead of the body, which is shorter while it scrolls.
   const body = pickerBodyRef.value
   const bodyStyle = getComputedStyle(body)
   const naturalHeight = popover.offsetHeight - body.clientHeight + pickerContentRef.value.offsetHeight +
     Number.parseFloat(bodyStyle.paddingBlockStart) + Number.parseFloat(bodyStyle.paddingBlockEnd)
-  const availableHeight = window.innerHeight - minTop - margin
-  constrained.value = naturalHeight > availableHeight + 0.5
-  const height = constrained.value ? availableHeight : naturalHeight
-  const left = triggerBounds.left
-  const below = triggerBounds.bottom + 8
-  const top = below + height <= window.innerHeight - margin
-    ? below
-    : triggerBounds.top - height - 8
+  const request = ++placementRequest
+  // The editor does not shrink to one side of the button, where little of it
+  // would show at once. Without room on either side, it covers the button.
+  const placement = await placePopup(trigger, popover, {
+    placement: 'bottom-start',
+    gap: 8,
+    margin: 12,
+    size: { width: popover.offsetWidth, height: naturalHeight },
+    anchor: popoverAnchor
+  })
+  if (request !== placementRequest || !open.value) return
+  constrained.value = placement.maxHeight !== null && naturalHeight > placement.maxHeight + 0.5
   popoverStyle.value = {
-    ...getAnchoredPosition(popoverAnchor, triggerBounds, left, top, {
-      minLeft: margin,
-      maxLeft: window.innerWidth - popover.offsetWidth - margin,
-      minTop,
-      maxTop: window.innerHeight - height - margin
-    }, { above: top < triggerBounds.top, gap: 8, bottomMargin: margin }),
-    maxBlockSize: constrained.value ? `${availableHeight}px` : null
+    ...placement.style,
+    maxBlockSize: constrained.value ? `${placement.maxHeight}px` : null
   }
   // An open color-source list extends the range past the content.
   if (constrained.value) {
@@ -624,12 +621,13 @@ function closeFromOutside(event) {
 }
 
 function removeOpenListeners() {
-  popoverResizeObserver?.disconnect()
-  popoverResizeObserver = null
+  placementRequest++
+  stopTrackingPlacement?.()
+  stopTrackingPlacement = null
+  contentResizeObserver?.disconnect()
+  contentResizeObserver = null
   stopOutsidePress?.()
   stopOutsidePress = null
-  window.removeEventListener('resize', positionPopover)
-  window.removeEventListener('scroll', positionPopover, true)
 }
 
 function parseHex(input) {

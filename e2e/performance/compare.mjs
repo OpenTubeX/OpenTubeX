@@ -3,6 +3,7 @@ import { access, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
 
 import {
   createUserDataDir,
@@ -19,49 +20,33 @@ import {
 } from './report.mjs'
 
 export function parseArguments(argv) {
-  const options = {
-    samples: 7,
-    warmups: 2,
-    reportOnly: false
+  const { values } = parseArgs({
+    // pnpm passes the `--` from `pnpm run test:performance -- ...` through
+    args: argv.filter(argument => argument !== '--'),
+    options: {
+      base: { type: 'string' },
+      candidate: { type: 'string' },
+      output: { type: 'string' },
+      summary: { type: 'string' },
+      samples: { type: 'string' },
+      warmups: { type: 'string' },
+      'report-only': { type: 'boolean', default: false }
+    },
+    strict: true
+  })
+  for (const name of ['base', 'candidate', 'output', 'summary', 'samples', 'warmups']) {
+    // `path.resolve('')` would pick the current checkout, as with an unset `--base "$BASE"`
+    if (values[name] === '') throw new Error(`Missing value for --${name}`)
   }
-
-  for (let index = 0; index < argv.length; index++) {
-    const argument = argv[index]
-    if (argument === '--') {
-      continue
-    }
-    if (argument === '--report-only') {
-      options.reportOnly = true
-      continue
-    }
-
-    const value = argv[++index]
-    if (!value) {
-      throw new Error(`Missing value for ${argument}`)
-    }
-
-    switch (argument) {
-      case '--base':
-        options.baseRoot = path.resolve(value)
-        break
-      case '--candidate':
-        options.candidateRoot = path.resolve(value)
-        break
-      case '--output':
-        options.output = path.resolve(value)
-        break
-      case '--summary':
-        options.summary = path.resolve(value)
-        break
-      case '--samples':
-        options.samples = parsePositiveInteger(argument, value)
-        break
-      case '--warmups':
-        options.warmups = parsePositiveInteger(argument, value)
-        break
-      default:
-        throw new Error(`Unknown argument ${argument}`)
-    }
+  const resolve = value => value === undefined ? undefined : path.resolve(value)
+  const options = {
+    baseRoot: resolve(values.base),
+    candidateRoot: resolve(values.candidate),
+    output: resolve(values.output),
+    summary: resolve(values.summary),
+    samples: values.samples === undefined ? 7 : parsePositiveInteger('--samples', values.samples),
+    warmups: values.warmups === undefined ? 2 : parsePositiveInteger('--warmups', values.warmups),
+    reportOnly: values['report-only']
   }
 
   if (!options.baseRoot || !options.candidateRoot) {

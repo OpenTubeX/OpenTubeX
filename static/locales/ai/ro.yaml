@@ -3269,6 +3269,7 @@ Downloads:
     Moving Files: 'Se mută fișierele…'
     Saving: 'Se salvează în folderul de descărcare…'
     Fixing File: 'Se repară fișierul media…'
+    Time Left: 'au mai rămas {time}'
   Log:
     Show: 'Afișează jurnalul yt-dlp'
     Title: 'Jurnal yt-dlp'

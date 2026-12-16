@@ -3268,6 +3268,7 @@ Downloads:
     Moving Files: 'Flytter filer…'
     Saving: 'Lagrer i nedlastingsmappen…'
     Fixing File: 'Reparerer mediefilen…'
+    Time Left: '{time} igjen'
   Log:
     Show: 'Vis yt-dlp-logg'
     Title: 'yt-dlp-logg'

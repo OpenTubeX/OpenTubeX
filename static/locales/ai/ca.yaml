@@ -3954,6 +3954,7 @@ Downloads:
     Moving Files: 'S''estan movent els fitxers…'
     Saving: 'S''està desant a la carpeta de baixades…'
     Fixing File: 'S''està reparant el fitxer multimèdia…'
+    Time Left: 'queden {time}'
   Log:
     Show: 'Mostra el registre de yt-dlp'
     Title: 'Registre de yt-dlp'

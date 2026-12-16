@@ -9,7 +9,8 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { autoUpdate } from '@floating-ui/dom'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 const props = defineProps({
   player: { type: Object, default: null }
@@ -22,6 +23,7 @@ let animationFrame = 0
 let mounted = false
 let resizeObserver
 let mutationObserver
+let stopLayoutShiftTracking
 
 function scheduleUpdate() {
   if (mounted && !animationFrame) animationFrame = requestAnimationFrame(updateHole)
@@ -121,33 +123,59 @@ function updateHole() {
   if (animations.size > 0) scheduleUpdate()
 }
 
-onMounted(() => {
-  mounted = true
+/**
+ * Observes what can move or clip the player. The player can mount after the
+ * overlay, so this runs again whenever it changes.
+ * @param {HTMLElement | null} player
+ */
+function observePlayer(player) {
+  resizeObserver?.disconnect()
+  mutationObserver?.disconnect()
+  stopLayoutShiftTracking?.()
+  stopLayoutShiftTracking = undefined
   resizeObserver = new ResizeObserver(scheduleUpdate)
-  for (let element = props.player; element; element = element.parentElement) {
+  // Classes and styles of the player, its ancestors and the navigation can
+  // move or clip the player, or hide the navigation without a transition.
+  mutationObserver = new MutationObserver(scheduleUpdate)
+  for (let element = player; element; element = element.parentElement) {
     resizeObserver.observe(element)
+    mutationObserver.observe(element, { attributes: true, attributeFilter: ['class', 'style'] })
   }
   for (const chrome of document.querySelectorAll('.topNav, .tabBar, .sideNav')) {
     resizeObserver.observe(chrome)
+    mutationObserver.observe(chrome, { attributes: true, attributeFilter: ['class', 'style'] })
   }
-  // Changes outside the player can move it without changing its own size.
-  // Ignore the dimmer itself and playback UI updates inside the player.
-  mutationObserver = new MutationObserver(records => {
-    if (records.some(({ target }) => !overlay.value?.contains(target) &&
-      (target === props.player || !props.player?.contains(target)))) scheduleUpdate()
-  })
-  mutationObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] })
+  // Content added or removed elsewhere can move the player without changing
+  // its size. An intersection observer on the player notices the move, so
+  // unrelated updates such as live chat rows do not measure it again.
+  if (player) {
+    stopLayoutShiftTracking = autoUpdate(player, overlay.value, scheduleUpdate, {
+      ancestorScroll: false,
+      ancestorResize: false,
+      elementResize: false,
+      layoutShift: true
+    })
+  }
+  scheduleUpdate()
+}
+
+onMounted(() => {
+  mounted = true
+  observePlayer(props.player)
   window.addEventListener('scroll', scheduleUpdate, true)
   window.addEventListener('resize', scheduleUpdate)
   document.addEventListener('transitionrun', trackAnimation, true)
   document.addEventListener('animationstart', trackAnimation, true)
-  scheduleUpdate()
+})
+watch(() => props.player, (player) => {
+  if (mounted) observePlayer(player)
 })
 onBeforeUnmount(() => {
   mounted = false
   cancelAnimationFrame(animationFrame)
   resizeObserver?.disconnect()
   mutationObserver?.disconnect()
+  stopLayoutShiftTracking?.()
   animations.clear()
   window.removeEventListener('scroll', scheduleUpdate, true)
   window.removeEventListener('resize', scheduleUpdate)

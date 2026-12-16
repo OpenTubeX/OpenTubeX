@@ -3282,6 +3282,7 @@ Downloads:
     Moving Files: 'Đang di chuyển các tệp…'
     Saving: 'Đang lưu vào thư mục tải xuống…'
     Fixing File: 'Đang sửa tệp đa phương tiện…'
+    Time Left: 'còn {time}'
   Log:
     Show: 'Hiện nhật ký yt-dlp'
     Title: 'Nhật ký yt-dlp'

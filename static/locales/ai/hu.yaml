@@ -3264,6 +3264,7 @@ Downloads:
     Moving Files: 'Fájlok áthelyezése…'
     Saving: 'Mentés a letöltési mappába…'
     Fixing File: 'A médiafájl javítása…'
+    Time Left: 'még {time}'
   Log:
     Show: 'A yt-dlp-napló megjelenítése'
     Title: 'yt-dlp-napló'

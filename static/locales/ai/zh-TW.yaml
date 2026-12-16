@@ -3266,6 +3266,7 @@ Downloads:
     Moving Files: '正在移動檔案…'
     Saving: '正在儲存到下載資料夾…'
     Fixing File: '正在修復媒體檔案…'
+    Time Left: '剩餘 {time}'
   Log:
     Show: '顯示 yt-dlp 記錄'
     Title: 'yt-dlp 記錄'

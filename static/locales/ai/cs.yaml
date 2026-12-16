@@ -3263,6 +3263,7 @@ Downloads:
     Moving Files: 'Přesouvání souborů…'
     Saving: 'Ukládání do složky pro stahování…'
     Fixing File: 'Oprava mediálního souboru…'
+    Time Left: 'zbývá {time}'
   Log:
     Show: 'Zobrazit protokol yt-dlp'
     Title: 'Protokol yt-dlp'

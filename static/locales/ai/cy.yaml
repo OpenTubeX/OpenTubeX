@@ -3303,6 +3303,7 @@ Downloads:
     Moving Files: 'Wrthi''n symud ffeiliau…'
     Saving: 'Wrthi''n cadw yn y ffolder lawrlwytho…'
     Fixing File: 'Wrthi''n trwsio''r ffeil gyfryngau…'
+    Time Left: '{time} ar ôl'
   Log:
     Show: 'Dangos log yt-dlp'
     Title: 'Log yt-dlp'

@@ -3273,6 +3273,7 @@ Downloads:
     Moving Files: 'Fitxategiak mugitzen…'
     Saving: 'Deskarga-karpetan gordetzen…'
     Fixing File: 'Multimedia-fitxategia konpontzen…'
+    Time Left: '{time} falta dira'
   Log:
     Show: 'Erakutsi yt-dlp erregistroa'
     Title: 'yt-dlp erregistroa'

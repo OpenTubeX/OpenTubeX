@@ -3327,6 +3327,7 @@ Downloads:
     Moving Files: 'Movendo ficheiros…'
     Saving: 'Gardando no cartafol de descargas…'
     Fixing File: 'Reparando o ficheiro multimedia…'
+    Time Left: 'quedan {time}'
   Log:
     Show: 'Amosar o rexistro de yt-dlp'
     Title: 'Rexistro de yt-dlp'

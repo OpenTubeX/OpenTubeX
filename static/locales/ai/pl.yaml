@@ -2414,6 +2414,7 @@ Downloads:
     Moving Files: 'Przenoszenie plików…'
     Saving: 'Zapisywanie w folderze pobierania…'
     Fixing File: 'Naprawianie pliku multimedialnego…'
+    Time Left: 'pozostało {time}'
   Log:
     Show: 'Pokaż dziennik yt-dlp'
     Title: 'Dziennik yt-dlp'

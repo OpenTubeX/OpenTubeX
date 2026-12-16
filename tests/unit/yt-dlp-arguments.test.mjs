@@ -185,7 +185,9 @@ test('custom arguments cannot write files, load inputs or replace yt-dlp', () =>
     // `__finaldir` moves the finished file to any folder, and `all` includes allow-unsafe-ext.
     '--parse-metadata "post_process:/home/user/.config/autostart:(?P<__finaldir>.+)"', '--parse-m=title:%(filepath)s',
     '--replace-in-metadata __finaldir .* /tmp', '--metadata-from-title %(__finaldir)s', '--compat-options all',
-    '--compat=allow-unsafe-ext', '--no-simulate --', '--trim-filenames 1', '--trim-file=1', '--trim 1']) {
+    '--compat=allow-unsafe-ext', '--no-simulate --', '--trim-filenames 1', '--trim-file=1', '--trim 1',
+    // Quotes inside an argument join its parts, as in a shell.
+    '"--ex"ec id', '--o"utput" /tmp/x']) {
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'custom', customArgs }), /unsupported-custom-argument/, customArgs)
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'video' }, customArgs), /unsupported-custom-argument/, customArgs)
   }
@@ -222,6 +224,11 @@ test('custom arguments keep unrelated long and short options', () => {
   for (const argument of ['--cookies-from-browser', '--print', '--netrc', '-fbestaudio', '-xk', '-t', '--no-update']) {
     assert.ok(args.includes(argument), argument)
   }
+  const quoted = buildYtDlpDownloadArguments({ videoId, mode: 'custom', customArgs: '--format="bv*+ba" --match-filters "duration > 60" -S\'res:720\'' }).args
+  for (const argument of ['--format=bv*+ba', 'duration > 60', '-Sres:720']) {
+    assert.ok(quoted.includes(argument), argument)
+  }
+  assert.ok(!quoted.some((argument) => argument.includes('"')))
 })
 
 test('playback mapping retains alternate audio and live stream timing', () => {

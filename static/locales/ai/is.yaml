@@ -3279,6 +3279,7 @@ Downloads:
     Moving Files: 'Færi skrár…'
     Saving: 'Vista í niðurhalsmöppuna…'
     Fixing File: 'Laga miðlaskrána…'
+    Time Left: '{time} eftir'
   Log:
     Show: 'Sýna yt-dlp-annál'
     Title: 'yt-dlp-annáll'
