@@ -166,7 +166,7 @@ async function inflate(mshp) {
   if (mshp.length < 12) return new Uint8Array()
   const encoding = readType(mshp, 8)
   const payload = mshp.subarray(12)
-  if (encoding === 'raw ') return payload
+  if (encoding === 'raw ') return payload.length > MAX_MESH_BYTES ? new Uint8Array() : payload
   if (encoding !== 'dfl8') return new Uint8Array()
 
   const stream = new Blob([payload.slice()]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
@@ -260,6 +260,7 @@ function decodeMesh(bytes) {
     read(8) // texture ID
     const type = read(8)
     const count = read(32)
+    if (indices.length + (type === 0 ? count : 3 * (count - 2)) > MAX_INDICES) return null
     const list = []
     let vertex = 0
     for (let j = 0; j < count; j++) {
@@ -269,7 +270,6 @@ function decodeMesh(bytes) {
     }
     alignToByte()
     appendTriangles(indices, list, type)
-    if (indices.length > MAX_INDICES) return null
   }
 
   return indices.length > 0 ? { vertices, textureCoords, indices } : null
