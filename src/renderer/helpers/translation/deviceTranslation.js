@@ -5,6 +5,7 @@ import { formatBytes } from '../fileSize'
 import { showToast } from '../utils'
 import { DOWNLOAD_HOST, ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL_MAJOR_VERSION } from './catalog'
 import { getTranslationSteps, toModelLanguage } from './languages'
+import { TRANSLATION_DOWNLOAD_USER_AGENT } from '../../../translationDownloads'
 import {
   deleteStoredEngine,
   deleteStoredModel,
@@ -22,7 +23,7 @@ export const storedModelsVersion = ref(0)
 /** @type {Worker | null} */
 let worker = null
 let nextRequestId = 0
-/** @type {Map<number, { resolve: (value: any) => void, reject: (error: Error) => void, onProgress?: (progress: { loaded: number, total: number }) => void }>} */
+/** @type {Map<number, { resolve: (value: any) => void, reject: (error: Error) => void }>} */
 const pendingRequests = new Map()
 /** @type {ReturnType<typeof setTimeout> | null} */
 let idleTimer = null
@@ -40,10 +41,6 @@ function getWorker() {
   worker.addEventListener('message', ({ data }) => {
     const pending = pendingRequests.get(data.id)
     if (!pending) return
-    if (data.progress) {
-      pending.onProgress?.(data.progress)
-      return
-    }
 
     pendingRequests.delete(data.id)
     if (data.error) pending.reject(new Error(data.error))
@@ -76,16 +73,62 @@ function scheduleIdleStop() {
 
 /**
  * @param {object} message
- * @param {(progress: { loaded: number, total: number }) => void} [onProgress]
+ * @param {Transferable[]} [transfer]
  * @returns {Promise<any>}
  */
-function request(message, onProgress) {
+function request(message, transfer = []) {
   const id = ++nextRequestId
   const target = getWorker()
   return new Promise((resolve, reject) => {
-    pendingRequests.set(id, { resolve, reject, onProgress })
-    target.postMessage({ id, ...message })
+    pendingRequests.set(id, { resolve, reject })
+    target.postMessage({ id, ...message }, transfer)
   })
+}
+
+/**
+ * Android's WebView can't send another user agent, so its native HTTP client
+ * downloads the files, which the worker then checks like its own downloads.
+ * @param {Record<string, import('./catalog').RemoteFile>} files
+ * @returns {Promise<{ files: Record<string, import('./catalog').RemoteFile & { data?: ArrayBuffer }>, transfer: ArrayBuffer[] }>}
+ */
+async function prepareDownloads(files) {
+  if (!process.env.IS_ANDROID) return { files, transfer: [] }
+
+  const [{ Capacitor }, { Directory, Filesystem }] = await Promise.all([import('@capacitor/core'), import('@capacitor/filesystem')])
+  /** @type {Record<string, import('./catalog').RemoteFile & { data?: ArrayBuffer }>} */
+  const prepared = {}
+  const transfer = []
+  for (const [type, file] of Object.entries(files)) {
+    const path = `translation-download-${type}.zst`
+    try {
+      // Replaced by @capacitor/file-transfer, which would add a native dependency for this alone.
+      const { path: uri } = await Filesystem.downloadFile({
+        url: file.url,
+        path,
+        directory: Directory.Cache,
+        headers: { 'User-Agent': TRANSLATION_DOWNLOAD_USER_AGENT },
+      })
+      const response = await fetch(Capacitor.convertFileSrc(uri))
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.arrayBuffer()
+      prepared[type] = { ...file, data }
+      transfer.push(data)
+    } finally {
+      await Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => {})
+    }
+  }
+  return { files: prepared, transfer }
+}
+
+/**
+ * @param {unknown} error
+ */
+function describeDownloadError(error) {
+  // Mozilla's server refuses Chromium-based browsers, whose user agent the web app can't change.
+  if (error instanceof Error && error.message === 'HTTP 406') {
+    return new Error(i18n.global.t('Text Translation.Browser Not Allowed To Download'))
+  }
+  return error
 }
 
 /**
@@ -130,7 +173,12 @@ async function ensureEngine() {
 
   await runDownload('engine', async () => {
     const { engine } = await getCatalog()
-    await request({ type: 'download-engine', file: engine.file, version: engine.version })
+    try {
+      const { files, transfer } = await prepareDownloads({ engine: engine.file })
+      await request({ type: 'download-engine', file: files.engine, version: engine.version }, transfer)
+    } catch (error) {
+      throw describeDownloadError(error)
+    }
   })
 }
 
@@ -160,7 +208,12 @@ async function ensureModel(sourceLanguage, targetLanguage) {
       }),
       icon: ['fas', 'download'],
     })
-    await request({ type: 'download-model', key, model })
+    try {
+      const { files, transfer } = await prepareDownloads(model.files)
+      await request({ type: 'download-model', key, model: { ...model, files } }, transfer)
+    } catch (error) {
+      throw describeDownloadError(error)
+    }
   })
 }
 

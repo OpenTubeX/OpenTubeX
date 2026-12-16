@@ -4069,6 +4069,7 @@ Text Translation:
   Language Not Available On Device: "Tekst på {language} kan ikkje omsetjast på denne eininga"
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldinga er allereie på {language}"
+  Browser Not Allowed To Download: "Mozilla lèt berre Firefox og Safari lasta ned språkmodellane sine. Opna nettappen i ein av dei for å omsetja på eininga."
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans er sett opp. Vel ein under Innstillingar → Avansert.

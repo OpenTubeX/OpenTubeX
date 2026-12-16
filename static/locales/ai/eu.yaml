@@ -3683,6 +3683,7 @@ Text Translation:
   Language Not Available On Device: "Ezin da {language} hizkuntza gailu honetan itzuli"
   Unknown Language: "Testu honen hizkuntza ezezaguna da"
   Already In Language: "Mezu hau {language} hizkuntzan dago dagoeneko"
+  Browser Not Allowed To Download: "Mozillak Firefoxi eta Safariri soilik uzten die bere hizkuntza-ereduak deskargatzen. Ireki web-aplikazioa haietako batean gailuan itzultzeko."
 Invidious:
   Errors:
     Not configured: Ez dago Invidious instantziarik konfiguratuta. Hautatu bat Ezarpenak → Aurreratua atalean.

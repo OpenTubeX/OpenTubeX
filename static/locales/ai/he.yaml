@@ -3737,6 +3737,7 @@ Text Translation:
   Language Not Available On Device: "אי אפשר לתרגם טקסט ב־{language} במכשיר הזה"
   Unknown Language: "שפת הטקסט הזה אינה ידועה"
   Already In Language: "ההודעה הזו כבר ב־{language}"
+  Browser Not Allowed To Download: "Mozilla מאפשרת להוריד את מודלי השפה שלה רק ב־Firefox וב־Safari. יש לפתוח את אפליקציית הרשת באחד מהם כדי לתרגם במכשיר."
 Invidious:
   Errors:
     Not configured: לא הוגדר שרת Invidious. בחרו אחד בהגדרות ← מתקדם.

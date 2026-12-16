@@ -3708,6 +3708,7 @@ Text Translation:
   Language Not Available On Device: "Tekst ({language}) ne može se prevesti na ovom uređaju"
   Unknown Language: "Jezik ovog teksta nije poznat"
   Already In Language: "Ova je poruka već na jeziku: {language}"
+  Browser Not Allowed To Download: "Mozilla dopušta preuzimanje svojih jezičnih modela samo u Firefoxu i Safariju. Otvorite web-aplikaciju u jednom od njih za prevođenje na uređaju."
 Invidious:
   Errors:
     Not configured: Nijedna Invidious instanca nije postavljena. Odaberite jednu u Postavke → Napredno.

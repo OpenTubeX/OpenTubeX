@@ -3682,6 +3682,7 @@ Text Translation:
   Language Not Available On Device: "{language} dilindəki mətnlər bu cihazda tərcümə edilə bilməz"
   Unknown Language: "Bu mətnin dili məlum deyil"
   Already In Language: "Bu mesaj artıq {language} dilindədir"
+  Browser Not Allowed To Download: "Mozilla dil modellərini yalnız Firefox və Safari-də yükləməyə icazə verir. Cihazda tərcümə etmək üçün veb tətbiqi onlardan birində açın."
 Invidious:
   Errors:
     Not configured: Heç bir Invidious instansiyası quraşdırılmayıb. Ayarlar → Əlavə bölməsindən birini seçin.

@@ -28,6 +28,7 @@ import { profileSettingsOf } from '../profileSettings.js'
 import { SHARED_ONLY_SETTINGS } from '../settingTraits.js'
 import { applySyncServerUserAgent } from '../syncServerUserAgent'
 import { applyYouTubeUserAgent } from '../youTubeUserAgent'
+import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../translationDownloads'
 import * as baseHandlers from '../datastores/handlers/base'
 import { liveReminders, profileDatastorePrefix, waitForDatastores } from '../datastores'
 import { createImageCacheHandler, ImageCache } from './ImageCache'
@@ -1142,6 +1143,10 @@ function runApp() {
       if (isAppRequest) {
         applySyncServerUserAgent(requestHeaders)
         applyYouTubeUserAgent(url, requestHeaders)
+      }
+
+      if (urlObj.hostname === TRANSLATION_ATTACHMENTS_HOST) {
+        requestHeaders['User-Agent'] = TRANSLATION_DOWNLOAD_USER_AGENT
       }
 
       if (url.startsWith('https://www.youtube.com/youtubei/')) {

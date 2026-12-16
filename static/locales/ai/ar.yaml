@@ -3736,6 +3736,7 @@ Text Translation:
   Language Not Available On Device: "لا يمكن ترجمة النصوص باللغة {language} على هذا الجهاز"
   Unknown Language: "لغة هذا النص غير معروفة"
   Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"
+  Browser Not Allowed To Download: "لا تسمح Mozilla بتنزيل نماذجها اللغوية إلا في Firefox وSafari. افتح تطبيق الويب في أحدهما للترجمة على الجهاز."
 Invidious:
   Errors:
     Not configured: لم يتم إعداد أي خادم Invidious. اختر واحدًا من الإعدادات ← متقدم.

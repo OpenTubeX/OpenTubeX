@@ -3689,6 +3689,7 @@ Text Translation:
   Language Not Available On Device: "Bahasa {language} tidak dapat diterjemahkan di perangkat ini"
   Unknown Language: "Bahasa teks ini tidak diketahui"
   Already In Language: "Pesan ini sudah dalam bahasa {language}"
+  Browser Not Allowed To Download: "Mozilla hanya mengizinkan Firefox dan Safari mengunduh model bahasanya. Buka aplikasi web di salah satunya untuk menerjemahkan di perangkat."
 Invidious:
   Errors:
     Not configured: Belum ada instans Invidious yang dikonfigurasi. Pilih satu di Pengaturan → Lanjutan.

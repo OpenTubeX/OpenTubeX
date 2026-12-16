@@ -3689,6 +3689,7 @@ Text Translation:
   Language Not Available On Device: "Ekki er hægt að þýða texta á {language} á þessu tæki"
   Unknown Language: "Tungumál þessa texta er óþekkt"
   Already In Language: "Þessi skilaboð eru þegar á {language}"
+  Browser Not Allowed To Download: "Mozilla leyfir aðeins Firefox og Safari að sækja tungumálalíkön sín. Opnaðu vefforritið í öðrum hvorum til að þýða í tækinu."
 Invidious:
   Errors:
     Not configured: Ekkert Invidious-tilvik er stillt. Veldu eitt í Stillingar → Ítarlegt.

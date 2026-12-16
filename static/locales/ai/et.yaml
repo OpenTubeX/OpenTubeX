@@ -3577,6 +3577,7 @@ Text Translation:
   Language Not Available On Device: "Selles seadmes ei saa {language} keeles teksti tõlkida"
   Unknown Language: "Selle teksti keel on teadmata"
   Already In Language: "See sõnum on juba {language} keeles"
+  Browser Not Allowed To Download: "Mozilla lubab oma keelemudeleid alla laadida ainult Firefoxis ja Safaris. Seadmes tõlkimiseks ava veebirakendus ühes neist."
 Invidious:
   Errors:
     Not configured: Ühtegi Invidious-i eksemplari pole seadistatud. Vali üks jaotises Seaded → Täpsemad.

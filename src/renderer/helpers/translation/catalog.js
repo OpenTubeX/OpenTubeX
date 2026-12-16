@@ -4,10 +4,12 @@
 // listed in Mozilla's Remote Settings. bergamot/bergamot-translator.js comes from
 // Firefox's toolkit/components/translations/bergamot-translator at commit
 // 48d55cf7ec80093903e2ef7f58b61a84a22ef716 and must match ENGINE_MAJOR_VERSION.
+import { TRANSLATION_ATTACHMENTS_HOST } from '../../../translationDownloads.js'
+
 const COLLECTIONS_URL = 'https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/'
-export const ATTACHMENTS_URL = 'https://firefox-settings-attachments.cdn.mozilla.net/'
+export const ATTACHMENTS_URL = `https://${TRANSLATION_ATTACHMENTS_HOST}/`
 /** The host that the settings name as the source of the downloads */
-export const DOWNLOAD_HOST = new URL(ATTACHMENTS_URL).host
+export const DOWNLOAD_HOST = TRANSLATION_ATTACHMENTS_HOST
 const ENGINE_COLLECTION = 'translations-wasm-v2'
 const MODELS_COLLECTION = 'translations-models-v2'
 export const ENGINE_MAJOR_VERSION = 4

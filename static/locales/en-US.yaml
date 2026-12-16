@@ -5104,3 +5104,4 @@ Text Translation:
   Language Not Available On Device: "{language} can't be translated on this device"
   Unknown Language: The language of this text is unknown
   Already In Language: This message is already in {language}
+  Browser Not Allowed To Download: Mozilla only lets Firefox and Safari download its language models. Open the web app in one of them to translate on the device.

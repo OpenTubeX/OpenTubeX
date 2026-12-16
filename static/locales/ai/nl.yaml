@@ -3746,6 +3746,7 @@ Text Translation:
   Language Not Available On Device: "Tekst in het {language} kan op dit apparaat niet worden vertaald"
   Unknown Language: "De taal van deze tekst is onbekend"
   Already In Language: "Dit bericht is al in het {language}"
+  Browser Not Allowed To Download: "Mozilla laat alleen Firefox en Safari zijn taalmodellen downloaden. Open de webapp in een van beide om op het apparaat te vertalen."
 Invidious:
   Errors:
     Not configured: Er is geen Invidious-instantie geconfigureerd. Kies er een in Instellingen → Geavanceerd.

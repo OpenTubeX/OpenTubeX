@@ -3691,6 +3691,7 @@ Text Translation:
   Language Not Available On Device: "Không thể dịch {language} trên thiết bị này"
   Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
   Already In Language: "Tin nhắn này đã bằng {language}"
+  Browser Not Allowed To Download: "Mozilla chỉ cho phép Firefox và Safari tải xuống các mô hình ngôn ngữ của mình. Hãy mở ứng dụng web bằng một trong hai trình duyệt này để dịch trên thiết bị."
 Invidious:
   Errors:
     Not configured: Chưa cấu hình máy chủ Invidious nào. Hãy chọn một máy chủ trong Cài đặt → Nâng cao.

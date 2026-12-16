@@ -4176,6 +4176,7 @@ Text Translation:
   Language Not Available On Device: "Teksto {language} kalba šiame įrenginyje išversti negalima"
   Unknown Language: "Šio teksto kalba nežinoma"
   Already In Language: "Ši žinutė jau parašyta {language} kalba"
+  Browser Not Allowed To Download: "Mozilla leidžia atsisiųsti savo kalbos modelius tik naudojant Firefox ir Safari. Norėdami versti įrenginyje, atidarykite žiniatinklio programą vienoje iš jų."
 Invidious:
   Errors:
     Not configured: Nesukonfigūruotas joks „Invidious“ egzempliorius. Pasirinkite vieną skiltyje Nustatymai → Išplėstiniai.

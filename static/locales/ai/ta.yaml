@@ -3738,6 +3738,7 @@ Text Translation:
   Language Not Available On Device: "{language} மொழியை இந்தச் சாதனத்தில் மொழிபெயர்க்க முடியாது"
   Unknown Language: "இந்த உரையின் மொழி தெரியவில்லை"
   Already In Language: "இந்தச் செய்தி ஏற்கெனவே {language} மொழியில் உள்ளது"
+  Browser Not Allowed To Download: "Mozilla தனது மொழி மாதிரிகளைப் பதிவிறக்க Firefox, Safari ஆகியவற்றை மட்டுமே அனுமதிக்கிறது. சாதனத்தில் மொழிபெயர்க்க இவற்றில் ஒன்றில் வலைப் பயன்பாட்டைத் திறக்கவும்."
 Invidious:
   Errors:
     Not configured: எந்த Invidious சேவையகமும் கட்டமைக்கப்படவில்லை. அமைப்புகள் → மேம்பட்டது என்பதில் ஒன்றைத் தேர்ந்தெடுக்கவும்.

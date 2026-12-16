@@ -3673,6 +3673,7 @@ Text Translation:
   Language Not Available On Device: "{language}はこのデバイスでは翻訳できません"
   Unknown Language: "このテキストの言語は不明です"
   Already In Language: "このメッセージはすでに{language}です"
+  Browser Not Allowed To Download: "Mozilla は Firefox と Safari にのみ言語モデルのダウンロードを許可しています。デバイス上で翻訳するには、どちらかでウェブアプリを開いてください。"
 Invidious:
   Errors:
     Not configured: Invidious インスタンスが設定されていません。設定 → 詳細設定 から選択してください。

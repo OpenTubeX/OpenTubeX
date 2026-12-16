@@ -3677,6 +3677,7 @@ Text Translation:
   Language Not Available On Device: "Tekst på {language} kan ikke oversettes på denne enheten"
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldingen er allerede på {language}"
+  Browser Not Allowed To Download: "Mozilla lar bare Firefox og Safari laste ned språkmodellene sine. Åpne nettappen i en av dem for å oversette på enheten."
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans er konfigurert. Velg en under Innstillinger → Avansert.

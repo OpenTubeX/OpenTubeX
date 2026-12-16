@@ -5103,3 +5103,4 @@ Text Translation:
   Language Not Available On Device: "{language} kann auf diesem Gerät nicht übersetzt werden"
   Unknown Language: "Die Sprache dieses Textes ist unbekannt"
   Already In Language: "Diese Nachricht ist bereits auf {language}"
+  Browser Not Allowed To Download: "Mozilla lässt nur Firefox und Safari seine Sprachmodelle herunterladen. Öffne die Web-App in einem davon, um auf dem Gerät zu übersetzen."

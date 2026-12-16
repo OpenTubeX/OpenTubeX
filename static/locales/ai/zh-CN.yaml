@@ -3673,6 +3673,7 @@ Text Translation:
   Language Not Available On Device: "无法在此设备上翻译{language}"
   Unknown Language: "无法识别此文本的语言"
   Already In Language: "此消息已是{language}"
+  Browser Not Allowed To Download: "Mozilla 只允许 Firefox 和 Safari 下载其语言模型。请在其中一个浏览器中打开网页应用，以便在设备上翻译。"
 Invidious:
   Errors:
     Not configured: 未配置 Invidious 实例。请在“设置 → 高级”中选择一个实例。

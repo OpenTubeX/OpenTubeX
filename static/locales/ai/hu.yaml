@@ -3674,6 +3674,7 @@ Text Translation:
   Language Not Available On Device: "A(z) {language} nyelv nem fordítható ezen az eszközön"
   Unknown Language: "A szöveg nyelve ismeretlen"
   Already In Language: "Ez az üzenet már {language} nyelvű"
+  Browser Not Allowed To Download: "A Mozilla csak a Firefoxban és a Safariban engedi letölteni a nyelvi modelljeit. Nyissa meg a webalkalmazást az egyikben az eszközön történő fordításhoz."
 Invidious:
   Errors:
     Not configured: Nincs beállítva Invidious-példány. Válassz egyet a Beállítások → Haladó menüben.

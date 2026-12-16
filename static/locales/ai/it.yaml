@@ -3673,6 +3673,7 @@ Text Translation:
   Language Not Available On Device: "Il testo in {language} non può essere tradotto su questo dispositivo"
   Unknown Language: "La lingua di questo testo è sconosciuta"
   Already In Language: "Questo messaggio è già in {language}"
+  Browser Not Allowed To Download: "Mozilla consente di scaricare i suoi modelli linguistici solo con Firefox e Safari. Apri l'app web in uno dei due per tradurre sul dispositivo."
 Invidious:
   Errors:
     Not configured: Nessuna istanza Invidious configurata. Selezionane una in Impostazioni → Avanzate.

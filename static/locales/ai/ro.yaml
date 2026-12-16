@@ -3678,6 +3678,7 @@ Text Translation:
   Language Not Available On Device: "Limba {language} nu poate fi tradusă pe acest dispozitiv"
   Unknown Language: "Limba acestui text este necunoscută"
   Already In Language: "Acest mesaj este deja în limba {language}"
+  Browser Not Allowed To Download: "Mozilla permite descărcarea modelelor sale lingvistice doar în Firefox și Safari. Deschideți aplicația web într-unul dintre ele pentru a traduce pe dispozitiv."
 Invidious:
   Errors:
     Not configured: Nu este configurată nicio instanță Invidious. Selectează una în Setări → Avansat.

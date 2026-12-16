@@ -3682,6 +3682,7 @@ Text Translation:
   Language Not Available On Device: "Kieltä {language} ei voi kääntää tällä laitteella"
   Unknown Language: "Tämän tekstin kieli on tuntematon"
   Already In Language: "Tämä viesti on jo kielellä {language}"
+  Browser Not Allowed To Download: "Mozilla sallii kielimalliensa lataamisen vain Firefoxissa ja Safarissa. Avaa verkkosovellus jommassakummassa kääntääksesi laitteella."
 Invidious:
   Errors:
     Not configured: Invidious-instanssia ei ole määritetty. Valitse instanssi kohdasta Asetukset → Lisäasetukset.

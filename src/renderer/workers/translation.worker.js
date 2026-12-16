@@ -7,7 +7,6 @@ import { getEngineDirectory, getModelDirectory, getModelsDirectory, INFO_FILE } 
 const FILE_ALIGNMENTS = { model: 256, lex: 64, vocab: 64, srcvocab: 64, trgvocab: 64 }
 // A pivot translation needs two models, plus one for a direction being switched to.
 const MAX_LOADED_MODELS = 3
-const PROGRESS_INTERVAL_MS = 250
 const STALL_TIMEOUT_MS = 30_000
 
 /** @type {Promise<any> | null} */
@@ -26,12 +25,29 @@ async function sha256(data) {
 }
 
 /**
- * Downloads a zstd-compressed file, checks it and returns its decompressed contents.
+ * Downloads a zstd-compressed file, unless the main thread did, checks it and
+ * returns its decompressed contents.
  * @param {import('../helpers/translation/catalog.js').RemoteFile} file
- * @param {(loaded: number) => void} onProgress
  * @returns {Promise<Uint8Array>}
  */
-async function download(file, onProgress) {
+async function download(file) {
+  const compressed = file.data ? new Uint8Array(file.data) : await fetchFile(file)
+  if (compressed.byteLength !== file.size || await sha256(compressed) !== file.hash) {
+    throw new Error('The download is damaged')
+  }
+
+  const data = decompress(compressed, new Uint8Array(file.decompressedSize))
+  if (data.byteLength !== file.decompressedSize || await sha256(data) !== file.decompressedHash) {
+    throw new Error('The download is damaged')
+  }
+  return data
+}
+
+/**
+ * @param {import('../helpers/translation/catalog.js').RemoteFile} file
+ * @returns {Promise<Uint8Array>}
+ */
+async function fetchFile(file) {
   // A download that stops receiving data fails, however slowly it went before.
   const controller = new AbortController()
   let stallTimer = setTimeout(() => controller.abort(), STALL_TIMEOUT_MS)
@@ -39,7 +55,7 @@ async function download(file, onProgress) {
   let loaded = 0
   try {
     const response = await fetch(file.url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal })
-    if (!response.ok || !response.body) throw new Error(`The download returned HTTP ${response.status}`)
+    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`)
 
     const reader = response.body.getReader()
     for (;;) {
@@ -50,20 +66,11 @@ async function download(file, onProgress) {
       if (loaded + value.byteLength > compressed.byteLength) throw new Error('The download is larger than expected')
       compressed.set(value, loaded)
       loaded += value.byteLength
-      onProgress(value.byteLength)
     }
   } finally {
     clearTimeout(stallTimer)
   }
-  if (loaded !== file.size || await sha256(compressed) !== file.hash) {
-    throw new Error('The download is damaged')
-  }
-
-  const data = decompress(compressed, new Uint8Array(file.decompressedSize))
-  if (data.byteLength !== file.decompressedSize || await sha256(data) !== file.decompressedHash) {
-    throw new Error('The download is damaged')
-  }
-  return data
+  return loaded === compressed.byteLength ? compressed : compressed.subarray(0, loaded)
 }
 
 /**
@@ -91,26 +98,15 @@ async function writeFile(directory, name, contents) {
  * @param {FileSystemDirectoryHandle} directory
  * @param {Record<string, import('../helpers/translation/catalog.js').RemoteFile>} files
  * @param {object} info
- * @param {number} id
  */
-async function downloadFiles(directory, files, info, id) {
+async function downloadFiles(directory, files, info) {
   const total = Object.values(files).reduce((sum, file) => sum + file.size, 0)
-  let loaded = 0
-  let lastProgress = 0
-  const onProgress = (bytes) => {
-    loaded += bytes
-    const now = performance.now()
-    if (now - lastProgress < PROGRESS_INTERVAL_MS) return
-    lastProgress = now
-    globalThis.postMessage({ id, progress: { loaded, total } })
-  }
-
   // The description is removed first, so a cancelled update can't leave a mix of versions.
   await directory.removeEntry(INFO_FILE).catch(() => {})
   /** @type {Record<string, { name: string, size: number }>} */
   const stored = {}
   for (const [type, file] of Object.entries(files)) {
-    await writeFile(directory, type, await download(file, onProgress))
+    await writeFile(directory, type, await download(file))
     stored[type] = { name: file.name, size: file.decompressedSize }
   }
   await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
@@ -276,7 +272,7 @@ globalThis.addEventListener('message', async ({ data }) => {
     if (type === 'translate') {
       result = await translate(data.keys, data.texts)
     } else if (type === 'download-engine') {
-      await downloadFiles(await getEngineDirectory(), { engine: data.file }, { version: data.version }, id)
+      await downloadFiles(await getEngineDirectory(), { engine: data.file }, { version: data.version })
       enginePromise = null
     } else if (type === 'download-model') {
       unloadModel(data.key)
@@ -287,7 +283,7 @@ globalThis.addEventListener('message', async ({ data }) => {
           sourceLanguage: model.sourceLanguage,
           targetLanguage: model.targetLanguage,
           version: model.version,
-        }, id)
+        })
       } catch (error) {
         // Incomplete downloads are not listed, so they must not take up space either.
         await (await getModelsDirectory()).removeEntry(data.key, { recursive: true }).catch(() => {})

@@ -3675,6 +3675,7 @@ Text Translation:
   Language Not Available On Device: "Текст мовою {language} не можна перекласти на цьому пристрої"
   Unknown Language: "Мова цього тексту невідома"
   Already In Language: "Це повідомлення вже написане мовою {language}"
+  Browser Not Allowed To Download: "Mozilla дозволяє завантажувати свої мовні моделі лише у Firefox і Safari. Відкрийте вебзастосунок в одному з них, щоб перекладати на пристрої."
 Invidious:
   Errors:
     Not configured: Жоден інстанс Invidious не налаштовано. Виберіть його в Налаштування → Додатково.

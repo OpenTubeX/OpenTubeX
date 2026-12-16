@@ -3712,6 +3712,7 @@ Text Translation:
   Language Not Available On Device: "Does dim modd cyfieithu {language} ar y ddyfais hon"
   Unknown Language: "Mae iaith y testun hwn yn anhysbys"
   Already In Language: "Mae'r neges hon eisoes yn {language}"
+  Browser Not Allowed To Download: "Dim ond Firefox a Safari y mae Mozilla yn eu caniatáu i lwytho ei modelau iaith i lawr. Agorwch yr ap gwe yn un ohonyn nhw i gyfieithu ar y ddyfais."
 Invidious:
   Errors:
     Not configured: Nid oes enghraifft Invidious wedi’i ffurfweddu. Dewiswch un yn Gosodiadau → Uwch.

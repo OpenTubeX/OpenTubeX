@@ -3684,6 +3684,7 @@ Text Translation:
   Language Not Available On Device: "N'haller ket treiñ an testennoù e {language} war ar benveg-mañ"
   Unknown Language: "Dianav eo yezh an destenn-mañ"
   Already In Language: "E {language} emañ ar gemennadenn-mañ dija"
+  Browser Not Allowed To Download: "Mozilla a aotre Firefox ha Safari hepken da bellgargañ e vodeloù yezh. Digorit an arload web en unan anezho evit treiñ war ar benveg."
 Invidious:
   Errors:
     Not configured: N’eus bet kefluniet erounez Invidious ebet. Dibabit unan e Arventennoù → Araokaet.

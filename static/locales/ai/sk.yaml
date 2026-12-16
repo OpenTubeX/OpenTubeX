@@ -3673,6 +3673,7 @@ Text Translation:
   Language Not Available On Device: "Text v jazyku {language} nie je možné v tomto zariadení preložiť"
   Unknown Language: "Jazyk tohto textu nie je známy"
   Already In Language: "Táto správa už je v jazyku {language}"
+  Browser Not Allowed To Download: "Mozilla umožňuje sťahovať svoje jazykové modely len vo Firefoxe a Safari. Na preklad v zariadení otvorte webovú aplikáciu v jednom z nich."
 Invidious:
   Errors:
     Not configured: Nie je nastavená žiadna inštancia Invidious. Vyberte ju v Nastavenia → Pokročilé.
