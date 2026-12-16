@@ -39,6 +39,37 @@
   !ifndef BUILD_UNINSTALLER
     !include "${BUILD_RESOURCES_DIR}\installer-translations.nsh"
 
+    # With a changeable installation directory, electron-builder keeps the
+    # existing shortcuts only for runs with --updated, which only
+    # electron-updater passes. winget and manually started installers then run
+    # the old uninstaller without --keep-shortcuts, which unpins the app from
+    # the taskbar and Start menu. customHeader comes after the directory page,
+    # which still needs the define, and before the installer section, whose
+    # shortcut handling reads it.
+    !ifndef OPENTUBEX_DIRECTORY_PAGE
+      !error "customHeader must come after the directory page"
+    !endif
+    !undef allowToChangeInstallationDirectory
+
+    # electron-builder then keeps the shortcuts of a registered installation
+    # whenever the selected directory contains the app, even a copy in another
+    # directory. Keep them only for the installation being replaced in place;
+    # the old uninstaller removes the others, and the installer creates new
+    # ones. registryAddInstallInfo writes the value again.
+    Function ForgetShortcutsOfOtherLocations
+      ReadRegStr $0 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+      ${if} $0 != $INSTDIR
+        DeleteRegValue SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" KeepShortcuts
+      ${endif}
+      # A per-machine installation also removes a per-user one.
+      ${if} $installMode == "all"
+        ReadRegStr $0 HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation
+        ${if} $0 != $INSTDIR
+          DeleteRegValue HKCU "${INSTALL_REGISTRY_KEY}" KeepShortcuts
+        ${endif}
+      ${endif}
+    FunctionEnd
+
     # Record the selected install scope before the old uninstaller removes links.
     Function RememberDesktopShortcut
       StrCpy $preserveDesktopShortcut "false"
@@ -71,14 +102,20 @@
 !macro customInit
   # Silent updates do not visit the directory/installation pages.
   Call RememberDesktopShortcut
+  # Interactive runs check after the directory page instead.
+  ${if} ${Silent}
+    Call ForgetShortcutsOfOtherLocations
+  ${endif}
 !macroend
 
 !macro customPageAfterChangeDir
+  !define OPENTUBEX_DIRECTORY_PAGE
   # Keep electron-builder's directory sanitization, then capture the final scope.
   !define /redef MUI_PAGE_CUSTOMFUNCTION_PRE OpenTubeXInstFilesPre
   Function OpenTubeXInstFilesPre
     Call instFilesPre
     Call RememberDesktopShortcut
+    Call ForgetShortcutsOfOtherLocations
   FunctionEnd
 !macroend
 
