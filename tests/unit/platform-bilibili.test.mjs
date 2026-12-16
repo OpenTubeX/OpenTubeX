@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import test from 'node:test'
 
 import bilibili from '../../src/platforms/bilibili.js'
 import { findPlatformChannel } from '../../src/platforms/index.js'
 
-const APP_SECRET = '560c52ccd288fed045859ed18bffd973'
 const CHANNEL = { platform: 'bilibili', id: '123456', name: 'Example User', url: 'https://space.bilibili.com/123456', avatar: 'https://i0.hdslb.com/bfs/face/a.jpg@176w_176h_1c.webp' }
 
 /**
@@ -76,7 +74,8 @@ test('reads mids from channel pages only', () => {
   assert.deepEqual(findPlatformChannel('https://space.bilibili.com/123456'), { platform: 'bilibili', id: '123456' })
 })
 
-test('signs app API requests with the app key, and finds no unknown channels', async () => {
+test('signs app API requests with the app key, and finds no unknown channels', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 })
   const { fetch, requests } = fakeFetch(url => url.searchParams.get('vmid') === '123456'
     ? ok({ card: { mid: '123456', name: 'Example User', face: 'http://i0.hdslb.com/bfs/face/a.jpg', sign: 'About', fans: 42 } })
     : Response.json({ code: -404, message: 'Not found' }))
@@ -84,9 +83,8 @@ test('signs app API requests with the app key, and finds no unknown channels', a
   assert.deepEqual(await bilibili.getChannel(fetch, '123456'), { ...CHANNEL, description: 'About', followerCount: 42 })
   const { url } = requests[0]
   assert.equal(url.origin + url.pathname, 'https://app.bilibili.com/x/v2/space')
-  const query = url.search.slice(1).replace(/&sign=[\da-f]{32}$/, '')
-  assert.deepEqual(query.split('&').map(pair => pair.split('=')[0]), [...new URLSearchParams(query).keys()].sort())
-  assert.equal(url.searchParams.get('sign'), createHash('md5').update(query + APP_SECRET).digest('hex'))
+  // The parameters in order, signed with the app's secret, as Bilibili's Android app signs them
+  assert.equal(url.search, '?appkey=1d8b6e7d45233436&build=7000000&mobi_app=android&platform=android&ps=20&ts=1700000000&vmid=123456&sign=34a1449d82583465d7403d0bd2ef7873')
 
   assert.equal(await bilibili.getChannel(fetch, '999'), null)
   assert.equal(await bilibili.getChannel(fetch, '../123456'), null)
