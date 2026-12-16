@@ -4,7 +4,7 @@
   <div
     ref="root"
     class="materialTabs"
-    :class="{ segmented: props.variant === 'segmented' }"
+    :class="{ segmented: props.variant === 'segmented', fitLabels: props.fitLabels }"
     role="tablist"
     @click.capture="markUserSelection"
     @keydown.capture="markUserSelection"
@@ -17,14 +17,26 @@
 import { onBeforeUnmount, onMounted, onUpdated, useTemplateRef } from 'vue'
 
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
+import { isRendered } from '../../helpers/rendered'
 
 const props = defineProps({
   variant: {
     type: String,
     default: 'pills',
     validator: value => ['pills', 'segmented'].includes(value)
+  },
+  /**
+   * Keeps every label, the tabs' direct `.materialTabLabel` children, on one
+   * line and reports with `labels-fit` whether the tabs fit the row that way,
+   * so the owner can offer another navigation where they don't.
+   */
+  fitLabels: {
+    type: Boolean,
+    default: false
   }
 })
+
+const emit = defineEmits(['labels-fit'])
 
 const root = useTemplateRef('root')
 let previousSelected
@@ -68,14 +80,54 @@ function updateSelection() {
   previousSelected = selected
 }
 
+let fitFrame
+let fittedWidth
+let labelsFit
+let resizeObserver
+let mutationObserver
+
+/** @param {boolean} [resized] whether the row changed width, rather than its tabs or labels */
+function measureLabelsFit(resized = false) {
+  const container = root.value
+  if (!container || !isRendered(container) || container.clientWidth === 0) return
+  fittedWidth = container.clientWidth
+  // Labeled tabs keep at least their one-line width, so together they overflow when they don't fit.
+  const width = [...container.children].reduce((sum, tab) => sum + tab.getBoundingClientRect().width, 0)
+  // Rects include transforms, like an opening window's scale, so the room inside the border is scaled the same way.
+  const available = container.getBoundingClientRect().width * container.clientWidth / container.offsetWidth
+  const fit = width <= available + 0.5
+  if (fit === labelsFit) return
+  // The first fit is the tabs' own, even where showing them resized the row
+  emit('labels-fit', fit, resized && labelsFit !== undefined)
+  labelsFit = fit
+}
+
+function scheduleFit() {
+  cancelAnimationFrame(fitFrame)
+  fitFrame = requestAnimationFrame(() => measureLabelsFit(true))
+}
+
 onMounted(() => {
   updateSelection()
   document.addEventListener('keydown', markUserSelection, true)
+  if (!props.fitLabels) return
+  measureLabelsFit()
+  // Height changes leave the fit as it is
+  resizeObserver = new ResizeObserver(([entry]) => {
+    if (entry.target.clientWidth !== fittedWidth) scheduleFit()
+  })
+  resizeObserver.observe(root.value)
+  // Catches tabs that change or relabel, such as after a locale change, before they paint
+  mutationObserver = new MutationObserver(() => measureLabelsFit())
+  mutationObserver.observe(root.value, { childList: true, subtree: true, characterData: true })
 })
 onUpdated(updateSelection)
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', markUserSelection, true)
   clearTimeout(selectionResetTimer)
+  cancelAnimationFrame(fitFrame)
+  resizeObserver?.disconnect()
+  mutationObserver?.disconnect()
 })
 </script>
 

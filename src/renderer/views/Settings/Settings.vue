@@ -74,7 +74,7 @@
               :icon="['fas', 'angle-right']"
             />
             <button
-              v-if="subpageTitle"
+              v-if="subpageTitle || openSectionTabItem"
               type="button"
               class="settingsBreadcrumbParent"
               @click="returnToCategory"
@@ -98,6 +98,36 @@
                 aria-hidden="true"
               />
               <span class="settingsBreadcrumbText">{{ currentSectionTitle }}</span>
+            </span>
+          </template>
+          <template v-if="unlocked && !isStandaloneViewOpen && openSectionTabItem">
+            <FtIcon
+              class="settingsBreadcrumbSeparator"
+              :icon="['fas', 'angle-right']"
+            />
+            <button
+              v-if="subpageTitle"
+              type="button"
+              class="settingsBreadcrumbParent"
+              @click="closeAllSubpages"
+            >
+              <FtIcon
+                class="settingsBreadcrumbCategoryIcon"
+                :icon="openSectionTabItem.icon"
+                aria-hidden="true"
+              />
+              <span class="settingsBreadcrumbText">{{ openSectionTabItem.label }}</span>
+            </button>
+            <span
+              v-else
+              class="settingsBreadcrumbLabel"
+            >
+              <FtIcon
+                class="settingsBreadcrumbCategoryIcon"
+                :icon="openSectionTabItem.icon"
+                aria-hidden="true"
+              />
+              <span class="settingsBreadcrumbText">{{ openSectionTabItem.label }}</span>
             </span>
           </template>
           <template v-if="unlocked && !isStandaloneViewOpen && subpageTitle">
@@ -307,16 +337,20 @@
             ref="settingsContentPaneRef"
             class="settingsContentPane"
           >
+            <!-- Stays laid out behind the subsection list, to tell when its labels fit again. -->
             <div
               v-if="activeSettingsSection?.tabs"
               ref="settingsContentHeaderRef"
               class="settingsContentHeader"
+              :class="{ settingsContentHeaderMeasuring: showsSectionTabList }"
+              :inert="showsSectionTabList"
             >
               <FtTabs
                 class="settingsSectionTabs"
-                :style="{ '--settings-section-tab-count': activeSettingsSection.tabs.length }"
                 variant="segmented"
+                fit-labels
                 :aria-label="activeSettingsSection.title"
+                @labels-fit="handleSectionTabsFit"
               >
                 <button
                   v-for="(tab, index) in activeSettingsSection.tabs"
@@ -340,7 +374,7 @@
                     :icon="tab.icon"
                     aria-hidden="true"
                   />
-                  {{ tab.label }}
+                  <span class="materialTabLabel">{{ tab.label }}</span>
                 </button>
               </FtTabs>
             </div>
@@ -365,17 +399,27 @@
                 settings
                 class="profileSettingsNotice"
               />
+              <FtSettingsMenu
+                v-if="isSectionTabListOpen"
+                ref="sectionTabListRef"
+                class="settingsSectionTabList"
+                :class="{ mobileSettingsMenu: !isInDesktopView }"
+                :settings-sections="sectionTabListItems"
+                item-attribute="settings-subsection"
+                :aria-label="activeSettingsSection.title"
+                @navigate-to-section="openSectionTab"
+              />
               <component
                 :is="activeSettingsSection.component"
-                v-if="activeSettingsSection"
+                v-else-if="activeSettingsSection"
                 :id="activeSettingsSection.tabs ? sectionTabPanelId : undefined"
                 :key="activeSettingsSection.renderKey ?? activeSettingsSection.type"
                 :active-tab="activeSectionTab"
                 class="section"
                 :style="{ '--settings-icon-hue': activeSettingsSection.hue }"
                 :data-section="activeSettingsSection.type"
-                :role="activeSettingsSection.tabs ? 'tabpanel' : undefined"
-                :aria-labelledby="activeSettingsSection.tabs ? `${sectionTabIdPrefix}-${activeSectionTab}` : undefined"
+                :role="activeSettingsSection.tabs && !showsSectionTabList ? 'tabpanel' : undefined"
+                :aria-labelledby="activeSettingsSection.tabs && !showsSectionTabList ? `${sectionTabIdPrefix}-${activeSectionTab}` : undefined"
               />
               <div
                 v-else-if="settingsSearchQuery !== ''"
@@ -638,6 +682,7 @@ const settingsSearchResultListRef = useTemplateRef('settingsSearchResultListRef'
 const passwordDialogRef = useTemplateRef('passwordDialogRef')
 const settingsCloseButtonRef = useTemplateRef('settingsCloseButtonRef')
 const menuRef = useTemplateRef('menuRef')
+const sectionTabListRef = useTemplateRef('sectionTabListRef')
 const subpageTargetId = `settings-subpage-${useId().replaceAll(':', '')}`
 const subpageBreadcrumbTargetId = `settings-subpage-breadcrumb-${useId().replaceAll(':', '')}`
 const pinnedTargetId = `settings-pinned-${useId().replaceAll(':', '')}`
@@ -903,6 +948,25 @@ const activeSectionTab = computed(() => {
   const remembered = activeSectionTabs.value[section.type]
   return section.tabs.some(tab => tab.id === remembered) ? remembered : section.tabs[0].id
 })
+/**
+ * Whether the shown category's tab bar fits its labels on one line. Where it
+ * doesn't, the category lists its tabs and opens them like subpages instead.
+ */
+const sectionTabsFit = ref(true)
+/** Whether a category that lists its tabs shows one of them instead of the list */
+const sectionTabOpen = ref(false)
+const showsSectionTabList = computed(() => !sectionTabsFit.value && Boolean(activeSettingsSection.value?.tabs))
+const isSectionTabListOpen = computed(() => showsSectionTabList.value && !sectionTabOpen.value)
+const openSectionTabItem = computed(() => showsSectionTabList.value && sectionTabOpen.value
+  ? activeSettingsSection.value.tabs.find(({ id }) => id === activeSectionTab.value) ?? null
+  : null)
+const sectionTabListItems = computed(() => activeSettingsSection.value?.tabs?.map(tab => ({
+  type: tab.id,
+  title: tab.label,
+  icon: tab.icon,
+  hue: activeSettingsSection.value.hue,
+  group: 0
+})) ?? [])
 const currentSectionTitle = computed(() => {
   if (isKeyboardShortcutPromptOpen.value) {
     return t('KeyboardShortcutPrompt.Keyboard Shortcuts')
@@ -927,7 +991,7 @@ const showBackButton = computed(() => {
   if (!unlocked.value) return false
 
   return isKeyboardShortcutPromptOpen.value || isProfileManagerOpen.value || subpageTitle.value !== '' ||
-    (!isInDesktopView.value && activeSection.value !== null)
+    openSectionTabItem.value !== null || (!isInDesktopView.value && activeSection.value !== null)
 })
 
 const unlocked = ref(store.getters.getSettingsPassword === '')
@@ -1068,6 +1132,8 @@ watch(activeSection, (section) => {
   }
   nextTick(observeActiveSettingsSection)
 })
+// The tab list and the tab it opens replace each other in the content viewport
+watch(isSectionTabListOpen, () => nextTick(observeActiveSettingsSection))
 let handledSectionRequest = null
 watch([
   () => store.getters.getSettingsWindowSectionRequest,
@@ -1088,6 +1154,7 @@ watch([
     await activateSectionTab(tab)
   }
   if (request.subpage) {
+    sectionTabOpen.value = true
     await nextTick()
     settingsContentRef.value?.querySelector(`[data-settings-subpage="${request.subpage}"]`)?.click()
     // The subpage replaces the focused search field, so keep focus in the window for Escape
@@ -1227,7 +1294,7 @@ function observeActiveSettingsSection() {
       clampOverlayScrollTop(content, contentEnd)
     }
   })
-  content.querySelectorAll(':scope > .section, :scope > .settingsSearchResults').forEach(element => {
+  content.querySelectorAll(':scope > .section, :scope > .settingsSectionTabList, :scope > .settingsSearchResults').forEach(element => {
     settingsSectionResizeObserver.observe(element)
   })
   // Desktop keeps this pane visible between categories; reconcile its retained
@@ -1277,7 +1344,7 @@ function clearPendingContentScrollTop() {
 
 function getSettingsContentEnd(content) {
   const sections = content?.querySelectorAll(
-    ':scope > .section, :scope > .settingsSearchResults'
+    ':scope > .section, :scope > .settingsSectionTabList, :scope > .settingsSearchResults'
   )
   return sections?.[sections.length - 1] ?? null
 }
@@ -1315,6 +1382,7 @@ function navigateToSection(sectionType) {
   // A category replaces the search results, so the query no longer applies.
   settingsSearchQuery.value = ''
   activeSection.value = sectionType
+  sectionTabOpen.value = false
   if (resetScroll) {
     // Reconcile retained scrollbars after replacing an existing category.
     // Opening a fresh viewport from the phone menu needs no forced update.
@@ -1339,7 +1407,9 @@ function navigateToSection(sectionType) {
       'settingsCompactSlideForward'
     )
     nextTick(() => {
-      const selectedTab = settingsContentHeaderRef.value?.querySelector('[role="tab"][aria-selected="true"]')
+      const selectedTab = showsSectionTabList.value
+        ? sectionTabListRef.value?.$el.querySelector('button')
+        : settingsContentHeaderRef.value?.querySelector('[role="tab"][aria-selected="true"]')
       const focusTarget = selectedTab ?? settingsContentRef.value
       focusTarget?.focus({ preventScroll: true })
     })
@@ -1356,6 +1426,7 @@ async function activateSectionTab(tab, focus = false) {
   const changed = activeSectionTab.value !== tab
   if (changed) clearPendingContentScrollTop()
   activeSectionTabs.value[section.type] = tab
+  sectionTabOpen.value = true
   await nextTick()
 
   if (focus) {
@@ -1364,6 +1435,41 @@ async function activateSectionTab(tab, focus = false) {
   if (changed && settingsContentRef.value) {
     restoreOverlayScrollTop(settingsContentRef.value, 0)
   }
+}
+
+/**
+ * Where the tabs stop fitting because the window narrowed, the open tab stays
+ * open instead of giving way to the list. A category that opens or relabels
+ * its tabs starts at the list.
+ * @param {boolean} fits
+ * @param {boolean} resized
+ */
+function handleSectionTabsFit(fits, resized) {
+  if (!fits && resized && sectionTabsFit.value) sectionTabOpen.value = true
+  sectionTabsFit.value = fits
+}
+
+/** @param {string} tab */
+async function openSectionTab(tab) {
+  clearPendingContentScrollTop()
+  await activateSectionTab(tab)
+  const content = settingsContentRef.value
+  if (!content) return
+  restoreOverlayScrollTop(content, 0)
+  content.focus({ preventScroll: true })
+  animateSettingsElement(settingsContentRef, settingsContentTransitionClass, 'settingsCompactSlideForward')
+}
+
+function closeSectionTab() {
+  const tab = activeSectionTab.value
+  clearPendingContentScrollTop()
+  sectionTabOpen.value = false
+  const content = settingsContentRef.value
+  nextTick(() => {
+    if (content) restoreOverlayScrollTop(content, 0)
+    sectionTabListRef.value?.focusLink(tab)
+  })
+  animateSettingsElement(settingsContentRef, settingsContentTransitionClass, 'settingsCompactSlideBackward')
 }
 
 /** @returns {Record<string, string> | null} the category tab a legacy section opens */
@@ -1420,6 +1526,8 @@ async function openSearchResult(sectionType, match) {
   clearPendingContentScrollTop()
   preservedScrollPositions = preservedScrollPositions.filter(({ element }) => element !== settingsContentRef.value)
   navigateToSection(sectionType)
+  // Results are on a tab, so a category that lists its tabs opens one to search it
+  sectionTabOpen.value = true
   await nextTick()
 
   const { label } = match
@@ -1657,6 +1765,8 @@ function goBack() {
     returnToSettingsMenu()
   } else if (currentSubpage.value) {
     closeSubpagesFrom(subpageStack.value.length - 1)
+  } else if (openSectionTabItem.value) {
+    closeSectionTab()
   } else {
     returnToSettingsMenu()
   }
@@ -1752,6 +1862,8 @@ function getAndroidBackTarget() {
     },
     reveal: previous ? shown => setBackReveal(shown ? previous : null, position) : undefined,
     getEntering: async () => {
+      // The gesture slides in the view Back shows, like the tab list, so that view's own slide stays off.
+      if (settingsContentTransitionClass.value === 'settingsCompactSlideBackward') settingsContentTransitionClass.value = ''
       await nextTick()
       return getVisibleSettingsView(page)
     }
@@ -1768,6 +1880,8 @@ function getVisibleSettingsView(page) {
 function getAndroidBackReveal() {
   if (!protectedSettingsVisible.value || isProfileManagerOpen.value || isKeyboardShortcutPromptOpen.value) return null
   if (subpageStack.value.length > 0) return subpageStack.value.length === 1 ? settingsContentPaneRef.value : null
+  // The tab list leaves the viewport the tab replaces it in
+  if (openSectionTabItem.value) return null
   return activeSection.value !== null && settingsSearchQuery.value === '' ? menuRef.value?.$el ?? null : null
 }
 
@@ -1791,6 +1905,7 @@ async function setBackReveal(view, position) {
 
 function returnToCategory() {
   closeAllSubpages()
+  if (openSectionTabItem.value) closeSectionTab()
 }
 
 function showKeyboardShortcutPrompt() {

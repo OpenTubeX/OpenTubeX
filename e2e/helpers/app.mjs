@@ -1512,7 +1512,14 @@ export async function goToSettingsSection(page, section) {
   const { category, tab } = resolveSettingsSection(section)
   await page.locator(`.settingsMenu [data-section="${category}"]`).click()
   const content = page.locator(`.settingsContent > [data-section="${category}"]`)
-  await expect(content).toBeVisible()
+  // Where its tab bar's labels don't fit, a category lists its tabs instead.
+  const tabList = page.locator('.settingsSectionTabList')
+  await expect(content.or(tabList)).toBeVisible()
+  if (await tabList.isVisible()) {
+    await (tab ? tabList.locator(`[data-settings-subsection="${tab}"]`) : tabList.locator('[data-settings-subsection]').first()).click()
+    await expect(content).toBeVisible()
+    return content
+  }
   // A category opens on its first tab, not the one it showed last.
   const tabButton = tab
     ? page.locator(`.settingsWindow [data-settings-tab="${tab}"]`)
