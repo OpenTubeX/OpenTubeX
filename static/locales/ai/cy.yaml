@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Dadlwytho {count} o dabiau | Dadlwytho {count} tab | Dadlwytho {count} dab | Dadlwytho {count} thab | Dadlwytho {count} thab | Dadlwytho {count} tab
 Tabs Unloaded To Free Memory: 'Wedi dadlwytho {count} o dabiau nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} tab nad ydych wedi''i ddefnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} dab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} thab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} thab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} tab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof'
 Resize Tab Bar: Newid maint y bar tabiau
+Resize Panel: Newid maint y panel
 Find in page: Canfod ar y dudalen
 Previous match: Cydweddiad blaenorol
 Next match: Cydweddiad nesaf

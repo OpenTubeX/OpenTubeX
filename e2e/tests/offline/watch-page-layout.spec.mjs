@@ -633,12 +633,14 @@ test('sidebar chapters resize from their handle and keep the size for later pane
   const panel = page.locator(`${activeTab} .watchVideoChaptersPanel`)
   const chapters = panel.locator('.chaptersWrapper')
   const listHeight = () => chapters.evaluate(element => element.getBoundingClientRect().height)
+  const handle = panel.getByRole('button', { name: 'Resize Panel' })
   const dragHandle = async (distance) => {
+    // Scrolled into view with the list, the handle stays clear of the scroll
+    // mini player at the window's bottom end.
     await chapters.scrollIntoViewIfNeeded()
-    const box = await chapters.boundingBox()
-    // The handle sits in the list's bottom end corner.
-    const x = box.x + box.width - 3
-    const y = box.y + box.height - 3
+    const box = await handle.boundingBox()
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
     await page.mouse.move(x, y)
     await page.mouse.down()
     await page.mouse.move(x, y + distance / 2)
@@ -648,7 +650,7 @@ test('sidebar chapters resize from their handle and keep the size for later pane
 
   await setChapters(40)
   await expect(panel).not.toHaveClass(/chapters-panel-enter-active/)
-  await expect(chapters).toHaveCSS('resize', 'vertical')
+  await expect(handle).toBeVisible()
   await expect.poll(async () => Math.abs(await listHeight() - 480)).toBeLessThan(2)
 
   // Growing the list from its end shrinks the scroll range; it must stay at
@@ -685,6 +687,11 @@ test('sidebar chapters resize from their handle and keep the size for later pane
   await reopen()
   await expect.poll(async () => Math.abs(await listHeight() - shrunk)).toBeLessThan(2)
 
+  // The keyboard resizes it in steps.
+  await handle.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(async () => Math.abs(await listHeight() - shrunk - 20)).toBeLessThan(2)
+
   // The stored size is a limit; a short list still fits its chapters.
   await dragHandle(400)
   await expect.poll(listHeight).toBeGreaterThan(640)
@@ -692,6 +699,12 @@ test('sidebar chapters resize from their handle and keep the size for later pane
   await reopen()
   const contentHeight = await chapters.evaluate(element => element.querySelector('.chaptersContent').getBoundingClientRect().height)
   await expect.poll(async () => Math.abs(await listHeight() - contentHeight)).toBeLessThan(2)
+
+  // A double click restores the default limit.
+  await setChapters(40)
+  await reopen()
+  await handle.dblclick()
+  await expect.poll(async () => Math.abs(await listHeight() - 480)).toBeLessThan(2)
   await view.dispose()
 })
 

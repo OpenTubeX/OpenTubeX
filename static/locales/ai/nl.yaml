@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count} tabbladen uit het geheugen verwijderen'
 Tabs Unloaded To Free Memory: Om geheugen vrij te maken, is {count} tabblad dat je recent niet hebt gebruikt uit het geheugen verwijderd | Om geheugen vrij te maken, zijn {count} tabbladen die je recent niet hebt gebruikt uit het geheugen verwijderd
 Resize Tab Bar: Grootte van tabbladbalk aanpassen
+Resize Panel: Paneelgrootte wijzigen
 Find in page: Zoeken op pagina
 Previous match: Vorige overeenkomst
 Next match: Volgende overeenkomst

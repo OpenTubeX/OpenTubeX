@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Ukloni {count} karticu iz memorije | Ukloni {count} kartice iz memorije | Ukloni {count} kartica iz memorije
 Tabs Unloaded To Free Memory: Radi oslobađanja memorije uklonjena je {count} kartica koju niste nedavno koristili | Radi oslobađanja memorije uklonjene su {count} kartice koje niste nedavno koristili | Radi oslobađanja memorije uklonjeno je {count} kartica koje niste nedavno koristili
 Resize Tab Bar: Promijeni veličinu trake kartica
+Resize Panel: Promijeni veličinu ploče
 Find in page: Pronađi na stranici
 Previous match: Prethodno podudaranje
 Next match: Sljedeće podudaranje

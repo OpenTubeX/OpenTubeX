@@ -12,6 +12,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descarregar {count} separador | Descarregar {count} separadores
 Tabs Unloaded To Free Memory: Para libertar memória, foi descarregado {count} separador que não utilizou recentemente | Para libertar memória, foram descarregados {count} de separadores que não utilizou recentemente | Para libertar memória, foram descarregados {count} separadores que não utilizou recentemente
 Resize Tab Bar: Redimensionar barra de separadores
+Resize Panel: Redimensionar painel
 Find in page: Localizar na página
 Previous match: Correspondência anterior
 Next match: Correspondência seguinte

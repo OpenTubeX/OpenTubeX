@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Frigjør {count} faner
 Tabs Unloaded To Free Memory: '{count} fane du ikke har brukt nylig, ble frigjort for å spare minne | {count} faner du ikke har brukt nylig, ble frigjort for å spare minne'
 Resize Tab Bar: Endre størrelsen på fanelinjen
+Resize Panel: Endre størrelse på panelet
 Find in page: Finn på siden
 Previous match: Forrige treff
 Next match: Neste treff

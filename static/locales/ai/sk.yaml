@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Uvoľniť {count} kartu | Uvoľniť {count} kariet
 Tabs Unloaded To Free Memory: Kvôli nedostatku pamäte sa uvoľnila {count} karta, ktorú ste nedávno nepoužili | Kvôli nedostatku pamäte sa uvoľnili {count} karty, ktoré ste nedávno nepoužili | Kvôli nedostatku pamäte sa uvoľnilo {count} kariet, ktoré ste nedávno nepoužili
 Resize Tab Bar: Zmeniť veľkosť panela kariet
+Resize Panel: Zmeniť veľkosť panela
 Find in page: Hľadať na stránke
 Previous match: Predchádzajúca zhoda
 Next match: Nasledujúca zhoda

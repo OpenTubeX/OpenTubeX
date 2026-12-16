@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: "{count} vərəqi yaddaşdan çıxar"
 Tabs Unloaded To Free Memory: Yaddaşı boşaltmaq üçün son vaxtlar istifadə etmədiyiniz {count} vərəq yaddaşdan çıxarıldı | Yaddaşı boşaltmaq üçün son vaxtlar istifadə etmədiyiniz {count} vərəq yaddaşdan çıxarıldı
 Resize Tab Bar: Vərəq panelinin ölçüsünü dəyiş
+Resize Panel: Panelin ölçüsünü dəyiş
 Find in page: Səhifədə tap
 Previous match: Əvvəlki uyğunluq
 Next match: Növbəti uyğunluq

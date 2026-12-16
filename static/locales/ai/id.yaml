@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Bongkar {count} Tab
 Tabs Unloaded To Free Memory: '{count} tab yang belum Anda gunakan baru-baru ini dibongkar untuk mengosongkan memori'
 Resize Tab Bar: Ubah Ukuran Bilah Tab
+Resize Panel: Ubah ukuran panel
 Find in page: Cari di halaman
 Previous match: Hasil sebelumnya
 Next match: Hasil berikutnya

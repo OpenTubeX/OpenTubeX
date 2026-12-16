@@ -78,6 +78,7 @@
         <FtCard
           v-if="loading && chatAvailable && chatOpen"
           class="watchVideoSideBar externalMediaChatSkeleton"
+          :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
           aria-hidden="true"
         >
           <div class="externalMediaChatSkeletonTitle ft-shimmer" />
@@ -734,6 +735,7 @@ import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpe
 import { useRootClass } from '../../helpers/rootClasses'
 import { getPreferredCaption } from '../../../captionLanguages'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
@@ -781,6 +783,8 @@ import { leaveTvPlayback } from '../../helpers/tvPlayback'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+// The chat skeleton takes the height the chat was resized to.
+const twitchChatSize = usePanelSize('opentubex-twitch-chat-panel-height')
 const relativeTimeNow = useRelativeTimeClock()
 const setTabTitle = useTabTitle()
 const setTabAvatar = useTabAvatar()

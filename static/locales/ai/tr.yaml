@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count} Sekmeyi Bellekten Kaldır'
 Tabs Unloaded To Free Memory: Bellekte yer açmak için son zamanlarda kullanmadığınız {count} sekme bellekten kaldırıldı | Bellekte yer açmak için son zamanlarda kullanmadığınız {count} sekme bellekten kaldırıldı
 Resize Tab Bar: Sekme Çubuğunu Yeniden Boyutlandır
+Resize Panel: Paneli yeniden boyutlandır
 Find in page: Sayfada bul
 Previous match: Önceki eşleşme
 Next match: Sonraki eşleşme

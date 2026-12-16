@@ -223,9 +223,8 @@
   overflow-y: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
-  block-size: 360px;
+  block-size: var(--panel-resize-size, 360px);
   min-block-size: 180px;
-  resize: vertical;
 }
 
 .fullscreenPlaylist {
@@ -322,7 +321,6 @@
   block-size: 0;
   min-block-size: 0;
   overflow: hidden auto;
-  resize: none;
 }
 
 .phonePlaylist,
@@ -337,7 +335,11 @@
   flex: 1;
   block-size: 0;
   min-block-size: 0;
-  resize: none;
+}
+
+/* Positions the resize handle in the card's corner. */
+.ft-card:not(.fullscreenPlaylist) {
+  position: relative;
 }
 
 .ft-card:not(.fullscreenPlaylist) .playlistItemsWrapper {
@@ -347,18 +349,6 @@
 
 .phonePlaylist .playlistHeader {
   flex: none;
-}
-
-.playlistItemsWrapper::-webkit-resizer {
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      var(--tertiary-text-color) 55% 61%,
-      transparent 61% 70%,
-      var(--tertiary-text-color) 70% 76%,
-      transparent 76%
-    ) var(--card-bg-color);
 }
 
 /* Rows form one segmented list: large outer corners, tight inner ones. */

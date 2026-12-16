@@ -226,7 +226,10 @@
             :tag="animatePlaylistItems ? 'div' : undefined"
             :data-skip-move="isVideoDragging ? '' : null"
             class="playlistItemsWrapper"
-            :style="syncSpace ? { paddingBlockEnd: `${syncSpace}px` } : null"
+            :style="{
+              paddingBlockEnd: syncSpace ? `${syncSpace}px` : null,
+              '--panel-resize-size': listSize ? `${listSize}px` : null
+            }"
             @pointerdown.capture="startVideoDrag"
             @wheel.passive="handleWheel"
             @scrollend="continueToEnd"
@@ -295,6 +298,12 @@
           {{ t('Video.Playlist.Unavailable videos are hidden', { count: playlistUnavailableVideoCount }, playlistUnavailableVideoCount) }}
         </p>
       </div>
+      <FtPanelResizeHandle
+        v-model="listSize"
+        :target="playlistScroller"
+        :min="180"
+        :disabled="fullscreenOverlay || phonePanel || playlistCollapsed"
+      />
     </template>
   </FtCard>
 </template>
@@ -310,6 +319,7 @@ import FtLoader from '../FtLoader/FtLoader.vue'
 import FtCard from '../ft-card/ft-card.vue'
 import FtListVideoNumbered from '../FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 
 import store from '../../store/index'
@@ -339,6 +349,7 @@ import { useGridReorder } from '../../composables/useGridReorder'
 import { removeWatchedVideos, usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 import { isRendered } from '../../helpers/rendered'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
+import { usePanelSize } from '../../composables/usePanelSize'
 
 const props = defineProps({
   playlistId: {
@@ -1582,6 +1593,8 @@ function shufflePlaylistItems() {
 
 const playlistItemsWrapper = useTemplateRef('playlistItemsWrapper')
 const playlistScroller = computed(() => playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value ?? null)
+/** The list's height from the panel's resize handle, shared by later playlists */
+const listSize = usePanelSize('opentubex-playlist-panel-height')
 let playlistItemsObserver = null
 let playlistItemsResizeObserver = null
 let playlistItemsClampFrame = null

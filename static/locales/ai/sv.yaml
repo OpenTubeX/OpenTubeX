@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Frigör {count} flikar
 Tabs Unloaded To Free Memory: '{count} flik som du inte har använt på sistone frigjordes för att spara minne | {count} flikar som du inte har använt på sistone frigjordes för att spara minne'
 Resize Tab Bar: Ändra storlek på flikfältet
+Resize Panel: Ändra panelens storlek
 Find in page: Sök på sidan
 Previous match: Föregående träff
 Next match: Nästa träff

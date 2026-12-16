@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Αποφόρτωση {count} καρτελών
 Tabs Unloaded To Free Memory: Αποφορτώθηκε {count} καρτέλα που δεν έχετε χρησιμοποιήσει πρόσφατα για απελευθέρωση μνήμης | Αποφορτώθηκαν {count} καρτέλες που δεν έχετε χρησιμοποιήσει πρόσφατα για απελευθέρωση μνήμης
 Resize Tab Bar: Αλλαγή μεγέθους γραμμής καρτελών
+Resize Panel: Αλλαγή μεγέθους πλαισίου
 Find in page: Εύρεση στη σελίδα
 Previous match: Προηγούμενη αντιστοιχία
 Next match: Επόμενη αντιστοιχία

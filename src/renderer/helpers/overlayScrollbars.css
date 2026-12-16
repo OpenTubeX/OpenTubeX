@@ -289,3 +289,9 @@ body > .os-scrollbar .os-scrollbar-track {
     display: none;
   }
 }
+
+/* Sidebar panels keep a resize handle in their bottom end corner
+   (FtPanelResizeHandle), so their list's bar ends above it. */
+[data-panel-resize] > .os-scrollbar-vertical {
+  inset-block-end: 22px;
+}
