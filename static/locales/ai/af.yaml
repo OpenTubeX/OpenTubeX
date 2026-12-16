@@ -941,6 +941,12 @@ Settings:
       Language Models: "Afgelaaide taalmodelle"
       No Language Models: "Nog geen"
       Delete Language Model: "Verwyder die taalmodel vir {source} na {target}"
+      Download Language: "Laai ’n taal af"
+      Download Language Description: "Laai die modelle tussen ’n taal en Engels af, sodat die vertaling daarvan later geen aflaai nodig het nie. Vertalings tussen twee ander tale gaan deur Engels."
+      Downloading Language: "Laai tans {language} af"
+      Keep Language Model Loaded: "Hou die taalmodel vir {source} na {target} gelaai"
+      Keep Loaded Description: "Vasgespelde modelle laai wanneer die app begin en bly in die geheue, sodat hul vertalings dadelik begin."
+      Language Download Failed: "Kon nie die taalmodelle vir {language} aflaai nie"
     Avoid translation:
       Avoid translation: Verkies onvertaalde videoteks
       Disabled: Gedeaktiveer
@@ -3894,6 +3900,7 @@ Text Translation:
   Translating, please wait: Vertaal tans, wag asseblief
   Translation failed: Vertaling het misluk
   Downloading Language Model: "Laai tans die taalmodel vir {source} na {target} ({size}) van {host} af"
+  Downloading Language Models: "Laai tans die taalmodelle vir {language} ({size}) van {host} af"
   Language Not Available On Device: "{language} kan nie op hierdie toestel vertaal word nie"
   Unknown Language: "Die taal van hierdie teks is onbekend"
   Already In Language: "Hierdie boodskap is reeds in {language}"

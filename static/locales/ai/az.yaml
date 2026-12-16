@@ -764,6 +764,12 @@ Settings:
       Language Models: "Endirilmiş dil modelləri"
       No Language Models: "Hələ yoxdur"
       Delete Language Model: "{source} → {target} dil modelini sil"
+      Download Language: "Dil endir"
+      Download Language Description: "Dil ilə ingilis dili arasındakı modelləri endirir ki, sonradan tərcümə üçün endirmə lazım olmasın. İki başqa dil arasındakı tərcümələr ingilis dili vasitəsilə aparılır."
+      Downloading Language: "{language} endirilir"
+      Keep Language Model Loaded: "{source} → {target} dil modelini yüklü saxla"
+      Keep Loaded Description: "Bərkidilmiş modellər tətbiq açılanda yüklənir və yaddaşda qalır, beləliklə tərcümələri dərhal başlayır."
+      Language Download Failed: "{language} dil modellərini endirmək mümkün olmadı"
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
@@ -3692,6 +3698,7 @@ Text Translation:
   Translating, please wait: Tərcümə edilir, zəhmət olmasa gözləyin
   Translation failed: Tərcümə alınmadı
   Downloading Language Model: "{source} → {target} dil modeli ({size}) {host} ünvanından endirilir"
+  Downloading Language Models: "{language} dil modelləri ({size}) {host} ünvanından endirilir"
   Language Not Available On Device: "{language} dilindəki mətnlər bu cihazda tərcümə edilə bilməz"
   Unknown Language: "Bu mətnin dili məlum deyil"
   Already In Language: "Bu mesaj artıq {language} dilindədir"

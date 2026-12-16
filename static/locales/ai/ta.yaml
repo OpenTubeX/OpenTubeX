@@ -751,6 +751,12 @@ Settings:
       Language Models: "பதிவிறக்கிய மொழி மாதிரிகள்"
       No Language Models: "இன்னும் எதுவும் இல்லை"
       Delete Language Model: "{source} → {target} மொழி மாதிரியை அழி"
+      Download Language: "ஒரு மொழியைப் பதிவிறக்கு"
+      Download Language Description: "ஒரு மொழிக்கும் ஆங்கிலத்துக்கும் இடையிலான மாதிரிகளைப் பதிவிறக்குகிறது, இதனால் பின்னர் மொழிபெயர்க்க பதிவிறக்கம் தேவையில்லை. வேறு இரண்டு மொழிகளுக்கு இடையிலான மொழிபெயர்ப்புகள் ஆங்கிலம் வழியாகச் செல்கின்றன."
+      Downloading Language: "{language} பதிவிறக்கப்படுகிறது"
+      Keep Language Model Loaded: "{source} → {target} மொழி மாதிரியை ஏற்றியபடியே வை"
+      Keep Loaded Description: "பின் செய்த மாதிரிகள் ஆப் தொடங்கும்போது ஏற்றப்பட்டு நினைவகத்தில் இருக்கும், இதனால் அவற்றின் மொழிபெயர்ப்புகள் உடனே தொடங்கும்."
+      Language Download Failed: "{language} மொழி மாதிரிகளைப் பதிவிறக்க முடியவில்லை"
     Avoid translation:
       Avoid translation: மொழிபெயர்க்காத காணொளி உரைக்கு முன்னுரிமை அளி
       Disabled: முடக்கப்பட்டது
@@ -3748,6 +3754,7 @@ Text Translation:
   Translating, please wait: மொழிபெயர்க்கப்படுகிறது, காத்திருக்கவும்
   Translation failed: மொழிபெயர்ப்பு தோல்வியடைந்தது
   Downloading Language Model: "{source} → {target} மொழி மாதிரி ({size}) {host} இலிருந்து பதிவிறக்கப்படுகிறது"
+  Downloading Language Models: "{language} மொழி மாதிரிகள் ({size}) {host} இலிருந்து பதிவிறக்கப்படுகின்றன"
   Language Not Available On Device: "{language} மொழியை இந்தச் சாதனத்தில் மொழிபெயர்க்க முடியாது"
   Unknown Language: "இந்த உரையின் மொழி தெரியவில்லை"
   Already In Language: "இந்தச் செய்தி ஏற்கெனவே {language} மொழியில் உள்ளது"

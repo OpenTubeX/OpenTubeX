@@ -907,6 +907,12 @@ Settings:
       Language Models: "Heruntergeladene Sprachmodelle"
       No Language Models: "Noch keine"
       Delete Language Model: "Sprachmodell {source} nach {target} löschen"
+      Download Language: "Eine Sprache herunterladen"
+      Download Language Description: "Lädt die Modelle zwischen einer Sprache und Englisch herunter, damit ihre Übersetzung später keinen Download braucht. Übersetzungen zwischen zwei anderen Sprachen laufen über Englisch."
+      Downloading Language: "{language} wird heruntergeladen"
+      Keep Language Model Loaded: "Sprachmodell {source} nach {target} geladen lassen"
+      Keep Loaded Description: "Angeheftete Modelle werden beim Start der App geladen und bleiben im Speicher, damit ihre Übersetzungen sofort beginnen."
+      Language Download Failed: "Die Sprachmodelle für {language} konnten nicht heruntergeladen werden"
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
     The currently set default instance is {instance}: Die aktuelle Standardinstanz ist {instance}
@@ -5114,6 +5120,7 @@ Text Translation:
   Translating, please wait: Wird übersetzt, bitte warten
   Translation failed: Text konnte nicht übersetzt werden
   Downloading Language Model: "Sprachmodell {source} nach {target} ({size}) wird von {host} heruntergeladen"
+  Downloading Language Models: "Sprachmodelle für {language} ({size}) werden von {host} heruntergeladen"
   Language Not Available On Device: "{language} kann auf diesem Gerät nicht übersetzt werden"
   Unknown Language: "Die Sprache dieses Textes ist unbekannt"
   Already In Language: "Diese Nachricht ist bereits auf {language}"

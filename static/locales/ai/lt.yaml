@@ -857,6 +857,12 @@ Settings:
       Language Models: "Atsisiųsti kalbos modeliai"
       No Language Models: "Kol kas nėra"
       Delete Language Model: "Ištrinti kalbos modelį {source} → {target}"
+      Download Language: "Atsisiųsti kalbą"
+      Download Language Description: "Atsisiunčia modelius tarp kalbos ir anglų kalbos, kad vėliau ją verčiant nereikėtų nieko atsisiųsti. Vertimai tarp dviejų kitų kalbų eina per anglų kalbą."
+      Downloading Language: "Atsisiunčiama: {language}"
+      Keep Language Model Loaded: "Laikyti kalbos modelį {source} → {target} įkeltą"
+      Keep Loaded Description: "Prisegti modeliai įkeliami paleidžiant programėlę ir lieka atmintyje, todėl jų vertimai prasideda iškart."
+      Language Download Failed: "Nepavyko atsisiųsti kalbos modelių: {language}"
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
@@ -4186,6 +4192,7 @@ Text Translation:
   Translating, please wait: Verčiama, palaukite
   Translation failed: Nepavyko išversti
   Downloading Language Model: "Atsisiunčiamas kalbos modelis {source} → {target} ({size}) iš {host}"
+  Downloading Language Models: "Atsisiunčiami kalbos modeliai: {language} ({size}) iš {host}"
   Language Not Available On Device: "Teksto {language} kalba šiame įrenginyje išversti negalima"
   Unknown Language: "Šio teksto kalba nežinoma"
   Already In Language: "Ši žinutė jau parašyta {language} kalba"

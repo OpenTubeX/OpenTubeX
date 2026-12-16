@@ -21,10 +21,50 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
-        :description="SUPPORTS_LOCAL_API && translationService === 'device' ? '' : deviceDescription"
-        :title="t('Settings.General Settings.Comment Translation.Language Models')"
+        v-if="translationService === 'device'"
+        :description="SUPPORTS_LOCAL_API ? t('Settings.General Settings.Comment Translation.Download Language Description') : `${deviceDescription} ${t('Settings.General Settings.Comment Translation.Download Language Description')}`"
+        :title="t('Settings.General Settings.Comment Translation.Download Language')"
         :icon="['fas', 'download']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Comment Translation.Download Language')"
+          value=""
+          :select-names="downloadableLanguageNames"
+          :select-values="downloadableLanguageValues"
+          :disabled="downloadableLanguages.length === 0"
+          :is-locale-selector="true"
+          @change="downloadLanguage"
+        />
+        <template
+          v-if="downloadingLanguages.size > 0"
+          #details
+        >
+          <ul
+            class="translationLanguages"
+            :aria-label="t('Settings.General Settings.Comment Translation.Download Language')"
+          >
+            <li
+              v-for="language in downloadingLanguages"
+              :key="language"
+              class="translationLanguage translationLanguageDownloading"
+            >
+              <bdi :lang="language">{{ getLanguageName(language) }}</bdi>
+              <FtLoader
+                inline
+                size="20px"
+                :tab-loading-indicator="false"
+                :label="t('Settings.General Settings.Comment Translation.Downloading Language', { language: getLanguageName(language) })"
+              />
+            </li>
+          </ul>
+        </template>
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
+        :description="storedModels.length > 0 && translationService === 'device' ? t('Settings.General Settings.Comment Translation.Keep Loaded Description') : ''"
+        :title="t('Settings.General Settings.Comment Translation.Language Models')"
+        :icon="['fas', 'database']"
       >
         <span class="translationModelsTotal">{{ storedModels.length > 0 ? formatBytes(storedSize) : t('Settings.General Settings.Comment Translation.No Language Models') }}</span>
         <template
@@ -40,7 +80,7 @@
               :key="model.key"
               class="translationLanguage"
             >
-              <span>
+              <span class="translationModelName">
                 <bdi :lang="model.sourceLanguage">{{ getLanguageName(model.sourceLanguage) }}</bdi>
                 <FtIcon
                   class="translationModelArrow"
@@ -50,6 +90,18 @@
                 <bdi :lang="model.targetLanguage">{{ getLanguageName(model.targetLanguage) }}</bdi>
               </span>
               <span class="translationModelSize">{{ formatBytes(model.size) }}</span>
+              <button
+                v-if="translationService === 'device'"
+                type="button"
+                class="translationLanguageRemove translationModelKeep"
+                :aria-pressed="keptModels.has(model.key) ? 'true' : 'false'"
+                :disabled="deletingModels.has(model.key)"
+                :aria-label="t('Settings.General Settings.Comment Translation.Keep Language Model Loaded', { source: getLanguageName(model.sourceLanguage), target: getLanguageName(model.targetLanguage) })"
+                :title="t('Settings.General Settings.Comment Translation.Keep Language Model Loaded', { source: getLanguageName(model.sourceLanguage), target: getLanguageName(model.targetLanguage) })"
+                @click="toggleKeptLoaded(model.key)"
+              >
+                <FtIcon :icon="['fas', 'thumbtack']" />
+              </button>
               <button
                 type="button"
                 class="translationLanguageRemove"
@@ -158,6 +210,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, reactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
@@ -169,8 +222,15 @@ import {
 } from '../../../helpers/comment-translations'
 import { useSetting } from '../../../composables/useSetting'
 import { formatBytes } from '../../../helpers/fileSize'
-import { DOWNLOAD_HOST } from '../../../helpers/translation/catalog'
-import { deleteTranslationModel, getStoredTranslationFiles, storedModelsVersion } from '../../../helpers/translation/deviceTranslation'
+import { DOWNLOAD_HOST, getDirectionKey } from '../../../helpers/translation/catalog'
+import {
+  deleteTranslationModel,
+  downloadLanguage as downloadModelLanguage,
+  getStoredTranslationFiles,
+  storedModelsVersion,
+} from '../../../helpers/translation/deviceTranslation'
+import { MODEL_LANGUAGES } from '../../../helpers/translation/languages'
+import { showApiErrorToast } from '../../../helpers/utils'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 
@@ -292,11 +352,52 @@ async function loadStoredModels() {
 // Downloads and deletions elsewhere, such as a first translation, update the list.
 watch(storedModelsVersion, loadStoredModels, { immediate: true })
 
+/** @type {Set<string>} */
+const downloadingLanguages = reactive(new Set())
+// Languages whose models to and from English aren't both downloaded yet
+const downloadableLanguages = computed(() => {
+  const stored = new Set(storedModels.value.map(({ key }) => key))
+  return MODEL_LANGUAGES
+    .filter(code => code !== 'en' && !downloadingLanguages.has(code) &&
+      !(stored.has(getDirectionKey(code, 'en')) && stored.has(getDirectionKey('en', code))))
+    .map(code => ({ code, name: getLanguageName(code) }))
+    .sort((a, b) => languageCollator.value.compare(a.name, b.name))
+})
+const downloadableLanguageValues = computed(() => ['', ...downloadableLanguages.value.map(({ code }) => code)])
+const downloadableLanguageNames = computed(() => [
+  t('Settings.General Settings.Comment Translation.Choose Language'),
+  ...downloadableLanguages.value.map(({ name }) => name),
+])
+
+/** @param {string} language */
+async function downloadLanguage(language) {
+  if (language === '' || downloadingLanguages.has(language)) return
+  downloadingLanguages.add(language)
+  try {
+    await downloadModelLanguage(language)
+  } catch (error) {
+    console.error('Could not download the language models', error)
+    showApiErrorToast(t('Settings.General Settings.Comment Translation.Language Download Failed', { language: getLanguageName(language) }), error instanceof Error ? error.message : error)
+  } finally {
+    downloadingLanguages.delete(language)
+  }
+}
+
+const keptModelKeys = useSetting('translationModelsKeptLoaded')
+const keptModels = computed(() => new Set(Array.isArray(keptModelKeys.value) ? keptModelKeys.value : []))
+
+/** @param {string} key */
+function toggleKeptLoaded(key) {
+  const keys = [...keptModels.value]
+  keptModelKeys.value = keptModels.value.has(key) ? keys.filter(kept => kept !== key) : [...keys, key]
+}
+
 /** @param {string} key */
 async function deleteModel(key) {
   deletingModels.add(key)
   try {
     await deleteTranslationModel(key)
+    if (keptModels.value.has(key)) keptModelKeys.value = [...keptModels.value].filter(kept => kept !== key)
   } catch (error) {
     console.error('Could not delete the language model', error)
   } finally {

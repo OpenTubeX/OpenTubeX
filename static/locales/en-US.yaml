@@ -1270,6 +1270,12 @@ Settings:
       Language Models: Downloaded language models
       No Language Models: None yet
       Delete Language Model: Delete the {source} to {target} language model
+      Download Language: "Download a language"
+      Download Language Description: "Downloads the models between a language and English, so translating it needs no download later. Translations between two other languages go through English."
+      Downloading Language: "Downloading {language}"
+      Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
+      Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
+      Language Download Failed: "Could not download the {language} language models"
     Content Language:
       Content Language: "Content language"
       App Language: "App language"
@@ -5115,6 +5121,7 @@ Text Translation:
   Translating, please wait: Translating, please wait
   Translation failed: Translation failed
   Downloading Language Model: Downloading the {source} to {target} language model ({size}) from {host}
+  Downloading Language Models: "Downloading the {language} language models ({size}) from {host}"
   Language Not Available On Device: "{language} can't be translated on this device"
   Unknown Language: The language of this text is unknown
   Already In Language: This message is already in {language}

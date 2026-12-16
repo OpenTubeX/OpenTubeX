@@ -836,6 +836,12 @@ Settings:
       Language Models: "다운로드한 언어 모델"
       No Language Models: "아직 없음"
       Delete Language Model: "{source}→{target} 언어 모델 삭제"
+      Download Language: "언어 다운로드"
+      Download Language Description: "언어와 영어 사이의 모델을 다운로드하여 나중에 번역할 때 다운로드가 필요 없게 합니다. 다른 두 언어 사이의 번역은 영어를 거칩니다."
+      Downloading Language: "{language} 다운로드 중"
+      Keep Language Model Loaded: "{source}→{target} 언어 모델을 로드된 상태로 유지"
+      Keep Loaded Description: "고정한 모델은 앱이 시작될 때 로드되어 메모리에 남아 있으므로 번역이 바로 시작됩니다."
+      Language Download Failed: "{language} 언어 모델을 다운로드할 수 없습니다"
     Avoid translation:
       Avoid translation: 번역되지 않은 동영상 텍스트 우선 사용
       Disabled: 사용 안 함
@@ -4140,6 +4146,7 @@ Text Translation:
   Translating, please wait: 번역 중입니다. 잠시 기다려 주세요
   Translation failed: 번역에 실패했습니다
   Downloading Language Model: "{host}에서 {source}→{target} 언어 모델({size}) 다운로드 중"
+  Downloading Language Models: "{host}에서 {language} 언어 모델({size}) 다운로드 중"
   Language Not Available On Device: "이 기기에서는 {language}을(를) 번역할 수 없습니다"
   Unknown Language: "이 텍스트의 언어를 알 수 없습니다"
   Already In Language: "이 메시지는 이미 {language}(으)로 되어 있습니다"

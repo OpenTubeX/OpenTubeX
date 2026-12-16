@@ -653,6 +653,12 @@ Settings:
       Language Models: "Allalaaditud keelemudelid"
       No Language Models: "Veel pole ühtegi"
       Delete Language Model: "Kustuta keelemudel {source} → {target}"
+      Download Language: "Laadi keel alla"
+      Download Language Description: "Laadib alla mudelid keele ja inglise keele vahel, et selle tõlkimine ei vajaks hiljem allalaadimist. Tõlked kahe muu keele vahel käivad läbi inglise keele."
+      Downloading Language: "Allalaadimine: {language}"
+      Keep Language Model Loaded: "Hoia keelemudel {source} → {target} laaditud"
+      Keep Loaded Description: "Kinnitatud mudelid laaditakse rakenduse käivitumisel ja jäävad mällu, nii et nende tõlked algavad kohe."
+      Language Download Failed: "Keele {language} mudeleid ei õnnestunud alla laadida"
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
@@ -3587,6 +3593,7 @@ Text Translation:
   Translating, please wait: Tõlkimine, palun oota
   Translation failed: Tõlge nurjus
   Downloading Language Model: "Keelemudeli {source} → {target} ({size}) allalaadimine aadressilt {host}"
+  Downloading Language Models: "Keele {language} mudelite ({size}) allalaadimine aadressilt {host}"
   Language Not Available On Device: "Selles seadmes ei saa {language} keeles teksti tõlkida"
   Unknown Language: "Selle teksti keel on teadmata"
   Already In Language: "See sõnum on juba {language} keeles"

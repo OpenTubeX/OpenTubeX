@@ -481,6 +481,12 @@ Settings:
       Language Models: "Pobrane modele językowe"
       No Language Models: "Na razie brak"
       Delete Language Model: "Usuń model językowy {source} → {target}"
+      Download Language: "Pobierz język"
+      Download Language Description: "Pobiera modele między językiem a angielskim, aby późniejsze tłumaczenie nie wymagało pobierania. Tłumaczenia między dwoma innymi językami przechodzą przez angielski."
+      Downloading Language: "Pobieranie: {language}"
+      Keep Language Model Loaded: "Utrzymuj model językowy {source} → {target} wczytany"
+      Keep Loaded Description: "Przypięte modele wczytują się przy uruchomieniu aplikacji i pozostają w pamięci, więc ich tłumaczenia zaczynają się od razu."
+      Language Download Failed: "Nie udało się pobrać modeli językowych dla języka: {language}"
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
@@ -2948,6 +2954,7 @@ Text Translation:
   Translating, please wait: Tłumaczenie, zaczekaj
   Translation failed: Nie udało się przetłumaczyć
   Downloading Language Model: "Pobieranie modelu językowego {source} → {target} ({size}) z {host}"
+  Downloading Language Models: "Pobieranie modeli językowych dla języka {language} ({size}) z {host}"
   Language Not Available On Device: "Tekstu w języku {language} nie można przetłumaczyć na tym urządzeniu"
   Unknown Language: "Język tego tekstu jest nieznany"
   Already In Language: "Ta wiadomość jest już w języku {language}"

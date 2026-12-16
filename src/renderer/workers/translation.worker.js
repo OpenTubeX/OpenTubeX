@@ -7,6 +7,7 @@ import { getEngineDirectory, getModelDirectory, getModelsDirectory } from '../he
 // The memory alignments that the engine needs for each model file, as Firefox uses them.
 const FILE_ALIGNMENTS = { model: 256, lex: 64, vocab: 64, srcvocab: 64, trgvocab: 64 }
 // A pivot translation needs two models, plus one for a direction being switched to.
+// Models that the user keeps loaded come on top.
 const MAX_LOADED_MODELS = 3
 const STALL_TIMEOUT_MS = 30_000
 
@@ -14,6 +15,8 @@ const STALL_TIMEOUT_MS = 30_000
 let enginePromise = null
 /** @type {Map<string, any>} */
 const loadedModels = new Map()
+/** The models that stay loaded however long they go unused */
+let keptModels = new Set()
 let service = null
 
 /**
@@ -206,12 +209,39 @@ async function getModel(bergamot, key) {
     memory.model, memory.lex, vocabularies, null)
 
   loadedModels.set(key, model)
-  while (loadedModels.size > MAX_LOADED_MODELS) {
-    const [oldestKey, oldest] = loadedModels.entries().next().value
-    loadedModels.delete(oldestKey)
-    oldest.delete()
-  }
+  unloadUnkeptModels()
   return model
+}
+
+/**
+ * Unloads the least recently used models beyond the limit, except the kept ones.
+ */
+function unloadUnkeptModels() {
+  const unkept = [...loadedModels.keys()].filter(key => !keptModels.has(key))
+  for (const key of unkept.slice(0, Math.max(0, unkept.length - MAX_LOADED_MODELS))) unloadModel(key)
+}
+
+/**
+ * Loads the kept models, such as after an update replaced one of them.
+ * Missing and damaged ones are skipped, and load once they're downloaded again.
+ */
+async function loadKeptModels() {
+  if (keptModels.size === 0) return
+  let bergamot
+  try {
+    bergamot = await getEngine()
+  } catch (error) {
+    console.warn('Could not load the kept language models', error)
+    return
+  }
+  for (const key of keptModels) {
+    if (loadedModels.has(key)) continue
+    try {
+      await getModel(bergamot, key)
+    } catch (error) {
+      console.warn(`Could not load the ${key} language model`, error)
+    }
+  }
 }
 
 /**
@@ -312,6 +342,7 @@ globalThis.addEventListener('message', async ({ data }) => {
           await writeModelFiles(directory, { engine: data.file }, contents, { version: data.version }, writeFile)
         }
         resetEngine()
+        await loadKeptModels()
       })
     } else if (type === 'download-model') {
       const { key, model } = data
@@ -322,8 +353,8 @@ globalThis.addEventListener('message', async ({ data }) => {
         // while this worker loads it again in place of an older one.
         unloadModel(key)
         const storedVersion = await readStoredVersion(directory)
-        if (storedVersion === model.version) return
         try {
+          if (storedVersion === model.version) return
           await writeModelFiles(directory, model.files, contents, {
             sourceLanguage: model.sourceLanguage,
             targetLanguage: model.targetLanguage,
@@ -335,10 +366,22 @@ globalThis.addEventListener('message', async ({ data }) => {
             await (await getModelsDirectory()).removeEntry(key, { recursive: true }).catch(() => {})
           }
           throw error
+        } finally {
+          // A kept model loads again, the new version or the one that stayed.
+          await loadKeptModels()
         }
       })
+    } else if (type === 'keep-loaded') {
+      await runExclusive(async () => {
+        keptModels = new Set(data.keys)
+        unloadUnkeptModels()
+        await loadKeptModels()
+      })
     } else if (type === 'unload') {
-      await runExclusive(() => unloadModel(data.key))
+      await runExclusive(() => {
+        keptModels.delete(data.key)
+        unloadModel(data.key)
+      })
     } else {
       throw new Error(`Unknown request: ${type}`)
     }

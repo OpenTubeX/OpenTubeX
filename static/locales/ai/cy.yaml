@@ -738,6 +738,12 @@ Settings:
       Language Models: "Modelau iaith wedi'u lawrlwytho"
       No Language Models: "Dim un eto"
       Delete Language Model: "Dileu'r model iaith {source} i {target}"
+      Download Language: "Lawrlwytho iaith"
+      Download Language Description: "Yn lawrlwytho'r modelau rhwng iaith a Saesneg, fel nad oes angen lawrlwytho wrth ei chyfieithu'n ddiweddarach. Mae cyfieithiadau rhwng dwy iaith arall yn mynd drwy'r Saesneg."
+      Downloading Language: "Wrthi'n lawrlwytho {language}"
+      Keep Language Model Loaded: "Cadw'r model iaith {source} i {target} wedi'i lwytho"
+      Keep Loaded Description: "Mae modelau wedi'u pinio yn llwytho pan fydd yr ap yn dechrau ac yn aros yn y cof, fel bod eu cyfieithiadau'n dechrau ar unwaith."
+      Language Download Failed: "Methu lawrlwytho'r modelau iaith {language}"
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog
@@ -3722,6 +3728,7 @@ Text Translation:
   Translating, please wait: Wrthi'n cyfieithu; arhoswch
   Translation failed: Methodd y cyfieithu
   Downloading Language Model: "Wrthi'n lawrlwytho'r model iaith {source} i {target} ({size}) o {host}"
+  Downloading Language Models: "Wrthi'n lawrlwytho'r modelau iaith {language} ({size}) o {host}"
   Language Not Available On Device: "Does dim modd cyfieithu {language} ar y ddyfais hon"
   Unknown Language: "Mae iaith y testun hwn yn anhysbys"
   Already In Language: "Mae'r neges hon eisoes yn {language}"

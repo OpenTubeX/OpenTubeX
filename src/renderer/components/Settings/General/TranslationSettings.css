@@ -23,6 +23,7 @@
   font-weight: 500;
   gap: 6px;
   line-height: 24px;
+  max-inline-size: 100%;
   min-block-size: 40px;
   padding-inline: 16px 6px;
   transition: opacity var(--motion-fast-effects);
@@ -89,4 +90,27 @@
 .translationModelSize {
   color: var(--secondary-text-color);
   font-weight: 400;
+  white-space: nowrap;
+}
+
+.translationLanguageDownloading {
+  color: var(--secondary-text-color);
+  padding-inline-end: 10px;
+}
+
+/* A kept model's pin is filled with the accent color. */
+.translationModelKeep[aria-pressed='true'] {
+  background-color: var(--accent-color);
+  color: var(--text-with-accent-color);
+}
+
+.translationModelKeep[aria-pressed='true']:is(:hover, :focus-visible):not(:disabled) {
+  background-color: color-mix(in srgb, var(--accent-color) 88%, var(--text-with-accent-color));
+  color: var(--text-with-accent-color);
+}
+
+/* Long language names wrap inside the chip instead of overflowing narrow rows. */
+.translationModelName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }

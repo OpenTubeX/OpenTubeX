@@ -728,6 +728,12 @@ Settings:
       Language Models: "Изтеглени езикови модели"
       No Language Models: "Все още няма"
       Delete Language Model: "Изтриване на езиковия модел от {source} на {target}"
+      Download Language: "Изтегляне на език"
+      Download Language Description: "Изтегля моделите между даден език и английски, така че превеждането му по-късно да не изисква изтегляне. Преводите между два други езика минават през английски."
+      Downloading Language: "Изтегляне на {language}"
+      Keep Language Model Loaded: "Езиковият модел от {source} на {target} да остане зареден"
+      Keep Loaded Description: "Закачените модели се зареждат при стартиране на приложението и остават в паметта, така че преводите им започват веднага."
+      Language Download Failed: "Езиковите модели за {language} не можаха да бъдат изтеглени"
     Avoid translation:
       Avoid translation: Предпочитай оригиналния текст на видеоклиповете
       Disabled: Изключено
@@ -3706,6 +3712,7 @@ Text Translation:
   Translating, please wait: Превежда се. Моля, изчакайте…
   Translation failed: Преводът е неуспешен
   Downloading Language Model: "Изтегляне на езиковия модел от {source} на {target} ({size}) от {host}"
+  Downloading Language Models: "Изтегляне на езиковите модели за {language} ({size}) от {host}"
   Language Not Available On Device: "Текст на {language} не може да бъде преведен на това устройство"
   Unknown Language: "Езикът на този текст е неизвестен"
   Already In Language: "Това съобщение вече е на {language}"

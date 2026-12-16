@@ -739,6 +739,12 @@ Settings:
       Language Models: "Preuzeti jezični modeli"
       No Language Models: "Još nema nijednog"
       Delete Language Model: "Izbriši jezični model {source} → {target}"
+      Download Language: "Preuzmi jezik"
+      Download Language Description: "Preuzima modele između jezika i engleskog, tako da njegovo prevođenje kasnije ne zahtijeva preuzimanje. Prijevodi između dva druga jezika idu preko engleskog."
+      Downloading Language: "Preuzimanje: {language}"
+      Keep Language Model Loaded: "Zadrži jezični model {source} → {target} učitanim"
+      Keep Loaded Description: "Prikvačeni modeli učitavaju se pri pokretanju aplikacije i ostaju u memoriji, pa njihovi prijevodi počinju odmah."
+      Language Download Failed: "Nije moguće preuzeti jezične modele za: {language}"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenom tekstu videozapisa
       Disabled: Onemogućeno
@@ -3718,6 +3724,7 @@ Text Translation:
   Translating, please wait: Pričekajte, prevodi se
   Translation failed: Prevođenje nije uspjelo
   Downloading Language Model: "Preuzimanje jezičnog modela {source} → {target} ({size}) s poslužitelja {host}"
+  Downloading Language Models: "Preuzimanje jezičnih modela za {language} ({size}) s poslužitelja {host}"
   Language Not Available On Device: "Tekst ({language}) ne može se prevesti na ovom uređaju"
   Unknown Language: "Jezik ovog teksta nije poznat"
   Already In Language: "Ova je poruka već na jeziku: {language}"

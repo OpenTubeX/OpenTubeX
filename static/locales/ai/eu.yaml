@@ -737,6 +737,12 @@ Settings:
       Language Models: "Deskargatutako hizkuntza-ereduak"
       No Language Models: "Bat ere ez oraindik"
       Delete Language Model: "Ezabatu {source} → {target} hizkuntza-eredua"
+      Download Language: "Deskargatu hizkuntza bat"
+      Download Language Description: "Hizkuntza baten eta ingelesaren arteko ereduak deskargatzen ditu, geroago itzultzeko deskargarik behar ez izateko. Beste bi hizkuntzen arteko itzulpenak ingelesaren bidez egiten dira."
+      Downloading Language: "{language} deskargatzen"
+      Keep Language Model Loaded: "Mantendu kargatuta {source} → {target} hizkuntza-eredua"
+      Keep Loaded Description: "Ainguratutako ereduak aplikazioa abiaraztean kargatzen dira eta memorian geratzen dira, haien itzulpenak berehala has daitezen."
+      Language Download Failed: "Ezin izan dira deskargatu hizkuntza honen ereduak: {language}"
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta
@@ -3693,6 +3699,7 @@ Text Translation:
   Translating, please wait: Itzultzen; itxaron
   Translation failed: Ezin izan da itzuli
   Downloading Language Model: "{source} → {target} hizkuntza-eredua ({size}) deskargatzen {host} gunetik"
+  Downloading Language Models: "{language} hizkuntza-ereduak ({size}) deskargatzen {host} gunetik"
   Language Not Available On Device: "Ezin da {language} hizkuntza gailu honetan itzuli"
   Unknown Language: "Testu honen hizkuntza ezezaguna da"
   Already In Language: "Mezu hau {language} hizkuntzan dago dagoeneko"

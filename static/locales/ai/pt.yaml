@@ -737,6 +737,12 @@ Settings:
       Language Models: "Modelos de idioma transferidos"
       No Language Models: "Ainda nenhum"
       Delete Language Model: "Excluir o modelo de idioma de {source} para {target}"
+      Download Language: "Transferir um idioma"
+      Download Language Description: "Transfere os modelos entre um idioma e o inglês, para que traduzi-lo mais tarde não precise de transferências. As traduções entre dois outros idiomas passam pelo inglês."
+      Downloading Language: "A transferir {language}"
+      Keep Language Model Loaded: "Manter carregado o modelo de idioma de {source} para {target}"
+      Keep Loaded Description: "Os modelos afixados são carregados quando a aplicação inicia e ficam na memória, para que as suas traduções comecem de imediato."
+      Language Download Failed: "Não foi possível transferir os modelos de idioma de {language}"
     Avoid translation:
       Avoid translation: Preferir texto de vídeos sem tradução
       Disabled: Desativado
@@ -3683,6 +3689,7 @@ Text Translation:
   Translating, please wait: A traduzir. Aguarde
   Translation failed: Falha na tradução
   Downloading Language Model: "A transferir o modelo de idioma de {source} para {target} ({size}) de {host}"
+  Downloading Language Models: "A transferir os modelos de idioma de {language} ({size}) de {host}"
   Language Not Available On Device: "Não é possível traduzir {language} neste dispositivo"
   Unknown Language: "O idioma deste texto é desconhecido"
   Already In Language: "Esta mensagem já está em {language}"

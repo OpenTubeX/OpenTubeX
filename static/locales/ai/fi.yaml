@@ -737,6 +737,12 @@ Settings:
       Language Models: "Ladatut kielimallit"
       No Language Models: "Ei vielä yhtään"
       Delete Language Model: "Poista kielimalli {source} → {target}"
+      Download Language: "Lataa kieli"
+      Download Language Description: "Lataa mallit kielen ja englannin välille, jotta sen kääntäminen ei myöhemmin vaadi latausta. Käännökset kahden muun kielen välillä kulkevat englannin kautta."
+      Downloading Language: "Ladataan: {language}"
+      Keep Language Model Loaded: "Pidä kielimalli {source} → {target} ladattuna"
+      Keep Loaded Description: "Kiinnitetyt mallit ladataan sovelluksen käynnistyessä ja ne pysyvät muistissa, joten niiden käännökset alkavat heti."
+      Language Download Failed: "Kielen {language} kielimalleja ei voitu ladata"
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä
@@ -3692,6 +3698,7 @@ Text Translation:
   Translating, please wait: Käännetään, odota
   Translation failed: Kääntäminen epäonnistui
   Downloading Language Model: "Ladataan kielimallia {source} → {target} ({size}) osoitteesta {host}"
+  Downloading Language Models: "Ladataan kielen {language} kielimalleja ({size}) osoitteesta {host}"
   Language Not Available On Device: "Kieltä {language} ei voi kääntää tällä laitteella"
   Unknown Language: "Tämän tekstin kieli on tuntematon"
   Already In Language: "Tämä viesti on jo kielellä {language}"

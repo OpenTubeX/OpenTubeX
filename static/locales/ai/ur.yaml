@@ -828,6 +828,12 @@ Settings:
       Language Models: "ڈاؤن لوڈ شدہ لینگویج ماڈلز"
       No Language Models: "ابھی کوئی نہیں"
       Delete Language Model: "{source} سے {target} لینگویج ماڈل ڈیلیٹ کریں"
+      Download Language: "زبان ڈاؤن لوڈ کریں"
+      Download Language Description: "کسی زبان اور انگریزی کے درمیان ماڈلز ڈاؤن لوڈ کرتا ہے، تاکہ بعد میں اس کے ترجمے کے لیے ڈاؤن لوڈ کی ضرورت نہ ہو۔ دو دوسری زبانوں کے درمیان ترجمے انگریزی کے ذریعے ہوتے ہیں۔"
+      Downloading Language: "{language} ڈاؤن لوڈ ہو رہی ہے"
+      Keep Language Model Loaded: "{source} سے {target} لینگویج ماڈل لوڈ رکھیں"
+      Keep Loaded Description: "پن کیے گئے ماڈلز ایپ شروع ہونے پر لوڈ ہوتے ہیں اور میموری میں رہتے ہیں، تاکہ ان کے ترجمے فوراً شروع ہوں۔"
+      Language Download Failed: "{language} کے لینگویج ماڈلز ڈاؤن لوڈ نہیں ہو سکے"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -3754,6 +3760,7 @@ Text Translation:
   Translating, please wait: ترجمہ ہو رہا ہے، براہ کرم انتظار کریں
   Translation failed: ترجمہ ناکام ہو گیا
   Downloading Language Model: "{source} سے {target} لینگویج ماڈل ({size}) {host} سے ڈاؤن لوڈ ہو رہا ہے"
+  Downloading Language Models: "{language} کے لینگویج ماڈلز ({size}) {host} سے ڈاؤن لوڈ ہو رہے ہیں"
   Language Not Available On Device: "اس ڈیوائس پر {language} کا ترجمہ نہیں ہو سکتا"
   Unknown Language: "اس متن کی زبان معلوم نہیں"
   Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"

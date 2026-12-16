@@ -4,7 +4,7 @@ import i18n from '../../i18n/index'
 import { formatBytes } from '../fileSize'
 import { showToast } from '../utils'
 import { DOWNLOAD_HOST, ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL_MAJOR_VERSION } from './catalog'
-import { getTranslationSteps, toModelLanguage } from './languages'
+import { getTranslationSteps, MODEL_LANGUAGES, toModelLanguage } from './languages'
 import { TRANSLATION_DOWNLOAD_USER_AGENT } from '../../../translationDownloads'
 import {
   deleteStoredEngine,
@@ -31,6 +31,8 @@ const pendingRequests = new Map()
 let idleTimer = null
 /** @type {Map<string, Promise<void>>} */
 const runningDownloads = new Map()
+/** The stored models that the user keeps loaded, which keep the worker running */
+let keptModels = []
 
 function getWorker() {
   if (idleTimer !== null) {
@@ -40,6 +42,8 @@ function getWorker() {
   if (worker) return worker
 
   worker = new Worker(new URL('../../workers/translation.worker.js', import.meta.url), { type: 'module' })
+  // A new worker, such as after the engine failed, keeps the same models loaded.
+  if (keptModels.length > 0) worker.postMessage({ id: 0, type: 'keep-loaded', keys: keptModels })
   worker.addEventListener('message', ({ data }) => {
     const pending = pendingRequests.get(data.id)
     if (!pending) return
@@ -66,10 +70,10 @@ function stopWorker(error) {
 }
 
 function scheduleIdleStop() {
-  if (pendingRequests.size > 0 || idleTimer !== null) return
+  if (pendingRequests.size > 0 || idleTimer !== null || keptModels.length > 0) return
   idleTimer = setTimeout(() => {
     idleTimer = null
-    if (pendingRequests.size > 0) return
+    if (pendingRequests.size > 0 || keptModels.length > 0) return
     stopWorker(new Error('The translation engine stopped'))
     deleteUnusedEngine()
   }, IDLE_TIMEOUT_MS)
@@ -77,7 +81,7 @@ function scheduleIdleStop() {
 
 /** @type {Promise<void> | null} */
 let engineDeletion = null
-/** Translations from their start, before they reach the worker */
+/** Translations and downloads from their start, before they reach the worker */
 let activeTranslations = 0
 const isIdle = () => activeTranslations === 0 && pendingRequests.size === 0 && runningDownloads.size === 0
 
@@ -327,6 +331,93 @@ export async function translateOnDevice(texts, sourceLanguage, targetLanguage) {
 }
 
 /**
+ * Downloads the models that translate from and into a language, through
+ * English, like Firefox does, so that translating it needs no download later.
+ * @param {string} language a code of `MODEL_LANGUAGES` other than English
+ */
+export async function downloadLanguage(language) {
+  if (language === 'en' || !MODEL_LANGUAGES.includes(language)) {
+    throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(language) }))
+  }
+
+  // Counted like a translation, so the engine isn't deleted under it.
+  activeTranslations++
+  try {
+    await ensureEngine()
+    const { models } = await getCatalog()
+    const keys = [getDirectionKey(language, 'en'), getDirectionKey('en', language)].filter(key => models.has(key))
+    if (keys.length === 0) {
+      throw new Error(i18n.global.t('Text Translation.Language Not Available On Device', { language: getLanguageName(language) }))
+    }
+
+    const missing = []
+    for (const key of keys) {
+      if (!hasMajorVersion(await getStoredModelVersion(key), MODEL_MAJOR_VERSION)) missing.push(key)
+    }
+    if (missing.length === 0) return
+
+    const size = missing.reduce((sum, key) => sum + Object.values(models.get(key).files).reduce((total, file) => total + file.size, 0), 0)
+    showToast({
+      message: i18n.global.t('Text Translation.Downloading Language Models', {
+        language: getLanguageName(language),
+        size: formatBytes(size),
+        host: DOWNLOAD_HOST,
+      }),
+      icon: ['fas', 'download'],
+    })
+    for (const key of missing) await (runningDownloads.get(key) ?? downloadModel(key, models.get(key)))
+    // The download fetched the newest versions.
+    for (const key of missing) checkedForUpdates.add(key)
+  } finally {
+    activeTranslations--
+  }
+}
+
+let keepLoadedRequest = 0
+
+/**
+ * Loads stored models right away and keeps them loaded, so their translations
+ * start without waiting. Models that aren't stored are left out.
+ * @param {string[]} keys the directions to keep loaded, replacing earlier ones
+ */
+export async function keepModelsLoaded(keys) {
+  const generation = ++keepLoadedRequest
+  const stored = keys.length > 0 ? new Set((await listStoredModels()).map(({ key }) => key)) : new Set()
+  if (generation !== keepLoadedRequest) return
+
+  const kept = [...new Set(keys)].filter(key => stored.has(key))
+  if (kept.length === 0 && keptModels.length === 0) return
+  keptModels = kept
+  if (kept.length === 0) {
+    // The worker frees them once it is idle.
+    if (worker) await keptModelsRequest([])
+    scheduleIdleStop()
+    return
+  }
+
+  activeTranslations++
+  try {
+    await ensureEngine()
+    if (generation === keepLoadedRequest) await keptModelsRequest(kept)
+  } catch (error) {
+    console.warn('Could not load the language models', error)
+  } finally {
+    activeTranslations--
+  }
+}
+
+/**
+ * @param {string[]} keys
+ */
+async function keptModelsRequest(keys) {
+  try {
+    await request({ type: 'keep-loaded', keys })
+  } catch (error) {
+    console.warn('Could not load the language models', error)
+  }
+}
+
+/**
  * @returns {Promise<{ models: import('./modelStorage').StoredModel[], engineSize: number }>}
  */
 export async function getStoredTranslationFiles() {
@@ -341,6 +432,7 @@ export async function getStoredTranslationFiles() {
 export async function deleteTranslationModel(key) {
   // A download that finished afterwards would bring the model back.
   await runningDownloads.get(key)?.catch(() => {})
+  keptModels = keptModels.filter(kept => kept !== key)
   if (worker) await request({ type: 'unload', key })
   await deleteStoredModel(key)
   storedModelsVersion.value++

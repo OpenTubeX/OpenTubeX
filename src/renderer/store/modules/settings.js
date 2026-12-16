@@ -276,6 +276,29 @@ function terminateUnusedTranslationLanguageDetector({ getters }, value, changedG
     .catch(() => {})
 }
 
+// Whether this window asked the translation engine to keep models loaded
+let keepsTranslationModelsLoaded = false
+
+/**
+ * Loads the language models that the user keeps loaded, once the app shows,
+ * and releases them when device translation is no longer used.
+ * @param {{ getters: Record<string, any> }} store
+ */
+function keepTranslationModelsLoaded({ getters }) {
+  // Side effects run before the setting is committed, so it is read after that.
+  whenStartupSplashHidden(() => queueMicrotask(() => {
+    const keys = getters.getTranslationService === 'device' && Array.isArray(getters.getTranslationModelsKeptLoaded)
+      ? getters.getTranslationModelsKeptLoaded
+      : []
+    // Most sessions never load the engine, which needs no release then.
+    if (keys.length === 0 && !keepsTranslationModelsLoaded) return
+    keepsTranslationModelsLoaded = keys.length > 0
+    import('../../helpers/translation/deviceTranslation')
+      .then(({ keepModelsLoaded }) => keepModelsLoaded(keys))
+      .catch(error => console.error('Could not load the language models', error))
+  }))
+}
+
 const sideEffectHandlers = {
   diagnosticLogging: (_store, value) => {
     setDiagnosticLogging(value === true)
@@ -317,6 +340,8 @@ const sideEffectHandlers = {
     value !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable', 'getAvoidTranslation'),
   avoidTranslationLanguages: (store, value) => terminateUnusedTranslationLanguageDetector(store,
     value === 'readable' && store.getters.getAvoidTranslation !== 'disabled', 'getAvoidTranslationLanguages'),
+  translationService: store => keepTranslationModelsLoaded(store),
+  translationModelsKeptLoaded: store => keepTranslationModelsLoaded(store),
 
   showVolumeBoostToggle: ({ commit }, value) => {
     // Turning the toggle back on must not resume an earlier boost

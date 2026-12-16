@@ -742,6 +742,12 @@ Settings:
       Language Models: "מודלי שפה שהורדו"
       No Language Models: "אין עדיין"
       Delete Language Model: "מחיקת מודל השפה מ־{source} ל־{target}"
+      Download Language: "הורדת שפה"
+      Download Language Description: "מוריד את המודלים בין שפה לאנגלית, כך שתרגום שלה לא ידרוש הורדה בהמשך. תרגומים בין שתי שפות אחרות עוברים דרך אנגלית."
+      Downloading Language: "מתבצעת הורדה של {language}"
+      Keep Language Model Loaded: "השארת מודל השפה מ־{source} ל־{target} טעון"
+      Keep Loaded Description: "מודלים מוצמדים נטענים כשהאפליקציה מופעלת ונשארים בזיכרון, כך שהתרגומים שלהם מתחילים מיד."
+      Language Download Failed: "לא ניתן היה להוריד את מודלי השפה של {language}"
     Avoid translation:
       Avoid translation: העדפת טקסט סרטון ללא תרגום
       Disabled: מושבת
@@ -3747,6 +3753,7 @@ Text Translation:
   Translating, please wait: מתבצע תרגום, נא להמתין
   Translation failed: התרגום נכשל
   Downloading Language Model: "מתבצעת הורדה של מודל השפה מ־{source} ל־{target} ({size}) מ־{host}"
+  Downloading Language Models: "מתבצעת הורדה של מודלי השפה של {language} ({size}) מ־{host}"
   Language Not Available On Device: "אי אפשר לתרגם טקסט ב־{language} במכשיר הזה"
   Unknown Language: "שפת הטקסט הזה אינה ידועה"
   Already In Language: "ההודעה הזו כבר ב־{language}"

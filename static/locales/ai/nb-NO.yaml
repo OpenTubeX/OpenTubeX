@@ -737,6 +737,12 @@ Settings:
       Language Models: "Nedlastede språkmodeller"
       No Language Models: "Ingen ennå"
       Delete Language Model: "Slett språkmodellen {source} til {target}"
+      Download Language: "Last ned et språk"
+      Download Language Description: "Laster ned modellene mellom et språk og engelsk, slik at oversettelse av det ikke trenger nedlasting senere. Oversettelser mellom to andre språk går via engelsk."
+      Downloading Language: "Laster ned {language}"
+      Keep Language Model Loaded: "Hold språkmodellen {source} til {target} lastet inn"
+      Keep Loaded Description: "Festede modeller lastes inn når appen starter og blir værende i minnet, slik at oversettelsene deres starter med en gang."
+      Language Download Failed: "Kunne ikke laste ned språkmodellene for {language}"
     Avoid translation:
       Avoid translation: Foretrekk uoversatt videotekst
       Disabled: Av
@@ -3687,6 +3693,7 @@ Text Translation:
   Translating, please wait: Oversetter, vent litt
   Translation failed: Oversettelsen mislyktes
   Downloading Language Model: "Laster ned språkmodellen {source} til {target} ({size}) fra {host}"
+  Downloading Language Models: "Laster ned språkmodellene for {language} ({size}) fra {host}"
   Language Not Available On Device: "Tekst på {language} kan ikke oversettes på denne enheten"
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldingen er allerede på {language}"

@@ -737,6 +737,12 @@ Settings:
       Language Models: "Sótt tungumálalíkön"
       No Language Models: "Engin enn"
       Delete Language Model: "Eyða tungumálalíkaninu {source} → {target}"
+      Download Language: "Sækja tungumál"
+      Download Language Description: "Sækir líkönin milli tungumáls og ensku, svo að þýðing þess þurfi ekki niðurhal síðar. Þýðingar milli tveggja annarra tungumála fara í gegnum ensku."
+      Downloading Language: "Sæki {language}"
+      Keep Language Model Loaded: "Halda tungumálalíkaninu {source} → {target} hlöðnu"
+      Keep Loaded Description: "Fest líkön hlaðast þegar forritið ræsist og haldast í minni, svo að þýðingar þeirra hefjast strax."
+      Language Download Failed: "Ekki tókst að sækja tungumálalíkönin fyrir {language}"
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
@@ -3699,6 +3705,7 @@ Text Translation:
   Translating, please wait: Þýði, bíddu aðeins
   Translation failed: Ekki tókst að þýða
   Downloading Language Model: "Sæki tungumálalíkanið {source} → {target} ({size}) frá {host}"
+  Downloading Language Models: "Sæki tungumálalíkönin fyrir {language} ({size}) frá {host}"
   Language Not Available On Device: "Ekki er hægt að þýða texta á {language} á þessu tæki"
   Unknown Language: "Tungumál þessa texta er óþekkt"
   Already In Language: "Þessi skilaboð eru þegar á {language}"

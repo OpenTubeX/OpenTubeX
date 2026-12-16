@@ -737,6 +737,12 @@ Settings:
       Language Models: "Mô hình ngôn ngữ đã tải xuống"
       No Language Models: "Chưa có"
       Delete Language Model: "Xóa mô hình ngôn ngữ {source} sang {target}"
+      Download Language: "Tải xuống ngôn ngữ"
+      Download Language Description: "Tải xuống các mô hình giữa một ngôn ngữ và tiếng Anh, để sau này dịch ngôn ngữ đó không cần tải xuống nữa. Bản dịch giữa hai ngôn ngữ khác đi qua tiếng Anh."
+      Downloading Language: "Đang tải xuống {language}"
+      Keep Language Model Loaded: "Giữ mô hình ngôn ngữ {source} sang {target} luôn được tải"
+      Keep Loaded Description: "Các mô hình đã ghim được tải khi ứng dụng khởi động và ở lại trong bộ nhớ, để bản dịch của chúng bắt đầu ngay."
+      Language Download Failed: "Không thể tải xuống các mô hình ngôn ngữ {language}"
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
@@ -3701,6 +3707,7 @@ Text Translation:
   Translating, please wait: Đang dịch, vui lòng chờ
   Translation failed: Không thể dịch
   Downloading Language Model: "Đang tải xuống mô hình ngôn ngữ {source} sang {target} ({size}) từ {host}"
+  Downloading Language Models: "Đang tải xuống các mô hình ngôn ngữ {language} ({size}) từ {host}"
   Language Not Available On Device: "Không thể dịch {language} trên thiết bị này"
   Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
   Already In Language: "Tin nhắn này đã bằng {language}"

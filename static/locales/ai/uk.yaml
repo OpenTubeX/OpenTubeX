@@ -737,6 +737,12 @@ Settings:
       Language Models: "Завантажені мовні моделі"
       No Language Models: "Поки що немає"
       Delete Language Model: "Видалити мовну модель {source} → {target}"
+      Download Language: "Завантажити мову"
+      Download Language Description: "Завантажує моделі між мовою та англійською, щоб переклад з неї згодом не потребував завантаження. Переклади між двома іншими мовами йдуть через англійську."
+      Downloading Language: "Завантаження: {language}"
+      Keep Language Model Loaded: "Тримати мовну модель {source} → {target} завантаженою"
+      Keep Loaded Description: "Закріплені моделі завантажуються під час запуску застосунку й лишаються в пам’яті, тож їхні переклади починаються одразу."
+      Language Download Failed: "Не вдалося завантажити мовні моделі: {language}"
     Avoid translation:
       Avoid translation: Надавати перевагу неперекладеному тексту відео
       Disabled: Вимкнено
@@ -3685,6 +3691,7 @@ Text Translation:
   Translating, please wait: Перекладаємо, зачекайте
   Translation failed: Не вдалося перекласти
   Downloading Language Model: "Завантаження мовної моделі {source} → {target} ({size}) з {host}"
+  Downloading Language Models: "Завантаження мовних моделей {language} ({size}) з {host}"
   Language Not Available On Device: "Текст мовою {language} не можна перекласти на цьому пристрої"
   Unknown Language: "Мова цього тексту невідома"
   Already In Language: "Це повідомлення вже написане мовою {language}"
