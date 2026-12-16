@@ -80,7 +80,8 @@ export async function readZipDirectory(blob) {
   const tailView = new DataView(tail.buffer)
   // A comment can contain the end record's signature, so prefer a record whose
   // comment ends at the end of the file and that directly follows the
-  // directory it describes, or the ZIP64 locator.
+  // directory it describes, or the ZIP64 locator. Records in a comment come
+  // after the real one, whose comment also ends there, so take the earliest.
   let eocd = -1
   let fallback = -1
   for (let offset = tail.length - EOCD_SIZE; offset >= 0; offset--) {
@@ -90,10 +91,10 @@ export async function readZipDirectory(blob) {
     const zip64 = offset >= ZIP64_EOCD_LOCATOR_SIZE && tailView.getUint32(offset - ZIP64_EOCD_LOCATOR_SIZE, true) === ZIP64_EOCD_LOCATOR_SIGNATURE
     if (end === tail.length && (zip64 || tailView.getUint32(offset + 16, true) + tailView.getUint32(offset + 12, true) === tailStart + offset)) {
       eocd = offset
-      break
+      continue
     }
     // Otherwise keep the last record, as for archives whose offsets do not add up.
-    if (fallback === -1) { fallback = offset }
+    if (fallback === -1 && eocd === -1) { fallback = offset }
   }
   if (eocd === -1) { eocd = fallback }
   if (eocd === -1) { throw invalidArchive() }

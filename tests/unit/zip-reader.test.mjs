@@ -6,12 +6,14 @@ import { readZipDirectory } from '../../src/renderer/helpers/zip-reader.js'
 
 test('ignores end records inside the archive comment', async () => {
   const archive = zipSync({ 'manifest.json': strToU8('{}') })
-  // Fake empty end records: one that claims the directory ends at its own
-  // position, followed by one at the very end of the file.
+  // Fake empty end records that each claim an empty directory ending at their
+  // own position: one before the end of the file and one at its very end.
   const comment = new Uint8Array(44)
   const view = new DataView(comment.buffer)
-  for (const offset of [0, 22]) { view.setUint32(offset, 0x06054B50, true) }
-  view.setUint32(16, archive.length, true)
+  for (const offset of [0, 22]) {
+    view.setUint32(offset, 0x06054B50, true)
+    view.setUint32(offset + 16, archive.length + offset, true)
+  }
   const file = new Uint8Array(archive.length + comment.length)
   file.set(archive)
   file.set(comment, archive.length)
