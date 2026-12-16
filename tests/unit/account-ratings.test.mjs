@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
 import vm from 'node:vm'
+import { reactive } from 'vue'
 import { accountRatingId, isAccountRating } from '../../src/accountRatings.js'
 import { SyncEvents } from '../../src/constants.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
@@ -90,7 +91,8 @@ test('accepts only well-formed account ratings from windows', () => {
 })
 
 // The renderer side, with the datastore, YouTube and the app around it replaced.
-const mocks = {
+// Reactive, so turning the setting off runs the watcher that hides ratings read from YouTube.
+const mocks = reactive({
   account: { signInId: 'sign-in', pageId: null },
   handlers: null,
   listener: null,
@@ -98,7 +100,7 @@ const mocks = {
   // The errors the failure toasts name
   errors: [],
   loadRatings: false,
-}
+})
 globalThis.__accountRatingMocks = mocks
 const mockedModules = {
   '../store/index': 'export default { getters: { get getYouTubeAccount() { return globalThis.__accountRatingMocks.account }, get getYouTubeAccountLoadRatings() { return globalThis.__accountRatingMocks.loadRatings } } }',
@@ -352,6 +354,31 @@ test('a read from YouTube waits for the saved ratings, also when reading them fa
     // YouTube no longer has the like, so it doesn't come back once reading stops.
     assert.deepEqual(deleted, [[commentRatingId('retried-read', '', 'stale')]])
     assert.equal(getCommentRating('stale'), null)
+  } finally {
+    mocks.loadRatings = false
+    console.error = originalError
+  }
+})
+
+test('a failed change of a rating read from YouTube shows the count as loaded after opting out', async () => {
+  const originalError = console.error
+  console.error = () => {}
+  try {
+    signIn('hidden', async () => [])
+    getCommentRating('read')
+    await settle()
+    mocks.loadRatings = true
+    await startAccountRatingsRead().apply('comment', [['read', 'LIKE']])
+    const { promise: held, reject } = Promise.withResolvers()
+    mocks.perform = () => held
+    await rateComment('read', target, 'DISLIKE', 5)
+    assert.equal(getShownCommentLikeCount('read', 5), 4)
+    mocks.loadRatings = false
+    await settle()
+    reject(new Error('Offline'))
+    await settle()
+    assert.equal(getCommentRating('read'), null)
+    assert.equal(getShownCommentLikeCount('read', 5), 5)
   } finally {
     mocks.loadRatings = false
     console.error = originalError
