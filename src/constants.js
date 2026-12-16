@@ -173,6 +173,7 @@ const IpcChannels = {
   DB_FEED_CACHE: 'db-feed-cache',
   DB_CHANNEL_INDEX: 'db-channel-index',
   DB_COMMENT_PINS: 'db-comment-pins',
+  DB_COMMENT_RATINGS: 'db-comment-ratings',
 
   SYNC_SETTINGS: 'sync-settings',
   SET_TRAY_ICON: 'set-tray-icon',
@@ -185,6 +186,7 @@ const IpcChannels = {
   SYNC_SUBSCRIPTION_CACHE: 'sync-subscription-cache',
   SYNC_FEED_CACHE: 'sync-feed-cache',
   SYNC_COMMENT_PINS: 'sync-comment-pins',
+  SYNC_COMMENT_RATINGS: 'sync-comment-ratings',
 
   DIAGNOSTIC_LOG_ADD: 'diagnostic-log-add',
   DIAGNOSTIC_LOG_GET: 'diagnostic-log-get',

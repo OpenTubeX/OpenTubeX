@@ -2,7 +2,9 @@ import { normalizeIds } from '../../helpers/groups'
 import {
   filterSubscriptionsByGroup,
   filterSubscriptionsForFeed,
-  normalizeSubscriptionGroups
+  filterUngroupedSubscriptions,
+  normalizeSubscriptionGroups,
+  UNGROUPED_SUBSCRIPTION_GROUP_ID
 } from '../../helpers/subscription-groups'
 import { createGroupModule } from './group-module'
 
@@ -22,6 +24,7 @@ const groups = createGroupModule({
     save: 'saveSubscriptionGroup',
     delete: 'deleteSubscriptionGroup',
     setMember: 'setChannelInSubscriptionGroup',
+    setMembers: 'setChannelsInSubscriptionGroup',
     setActiveId: 'setActiveSubscriptionGroupId',
   },
 })
@@ -33,13 +36,30 @@ const getters = {
     return getters.getSubscriptionGroupList.find(group => group.id === state.activeSubscriptionGroupId) ?? null
   },
 
+  /**
+   * The selected group's ID, `UNGROUPED_SUBSCRIPTION_GROUP_ID`, or `null` for
+   * all subscriptions. A deleted group selects all subscriptions again.
+   * @returns {string | null}
+   */
+  getActiveSubscriptionGroupId: (state, getters) => {
+    if (getters.getSubscriptionGroupList.length === 0) return null
+    if (state.activeSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID) return UNGROUPED_SUBSCRIPTION_GROUP_ID
+    return getters.getActiveSubscriptionGroup?.id ?? null
+  },
+
   /** Subscriptions of the active profile, limited to the active group */
   getActiveGroupSubscriptions: (_state, getters) => {
+    if (getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID) {
+      return filterUngroupedSubscriptions(getters.getActiveProfile.subscriptions, getters.getSubscriptionGroupList)
+    }
     return filterSubscriptionsByGroup(getters.getActiveProfile.subscriptions, getters.getActiveSubscriptionGroup)
   },
 
   /** Subscriptions shown by the Subscriptions feeds for the active group */
   getActiveFeedSubscriptions: (_state, getters) => {
+    if (getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID) {
+      return filterUngroupedSubscriptions(getters.getActiveProfile.subscriptions, getters.getSubscriptionGroupList)
+    }
     return filterSubscriptionsForFeed(
       getters.getActiveProfile.subscriptions,
       getters.getActiveSubscriptionGroup,

@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descargar {count} lapelas
 Tabs Unloaded To Free Memory: Descargouse {count} lapela que non usaches recentemente para liberar memoria | Descargáronse {count} lapelas que non usaches recentemente para liberar memoria
 Resize Tab Bar: Redimensionar a barra de lapelas
+Resize Panel: Cambiar o tamaño do panel
 Find in page: Buscar na páxina
 Previous match: Coincidencia anterior
 Next match: Coincidencia seguinte
@@ -1735,6 +1736,7 @@ Settings:
     Select Takeout data: "Selecciona os datos que queres importar"
     Import selected data: "Importar os datos seleccionados"
     No supported Takeout data: "Non se atoparon datos de YouTube compatibles neste ZIP."
+    Unsupported ZIP compression: "Este ficheiro ZIP usa un método de compresión que OpenTubeX non pode ler. Importa o ficheiro orixinal ou volve comprimilo coa compresión ZIP estándar."
     Data And Storage: Datos e almacenamento
     Profile Directory: Cartafol do perfil
     Open Profile Directory: Abrir o cartafol do perfil
@@ -3385,15 +3387,28 @@ Channels:
   Last Upload: Última subida {time}
   Inactive Channels: Canles inactivas
   Inactive Notification: 1 canle subscrita non subiu nada dende hai {period} | {count} canles subscritas non subiron nada dende hai {period}
+  Last Upload Unknown: Última subida descoñecida
+  Refresh Failed: Erro ao actualizar
+  List View: Vista de listaxe
+  Channel Column: Canle
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Cancelar a subscrición a 1 canle? | Cancelar a subscrición a {count} canles?
+  Selected Channels Hidden: 1 delas non se mostra coa busca, o filtro ou o grupo actuais. | {count} delas non se mostran coa busca, o filtro ou o grupo actuais.
+  Unsubscribed From Channels: Cancelouse a subscrición a 1 canle | Cancelouse a subscrición a {count} canles
   Sort By:
     Last Upload Newest: Última subida (máis recente)
     Last Upload Oldest: Última subida (máis antiga)
+    Recently Added: Engadidas recentemente
 Search Bar:
   Use Suggestion: Usar a suxestión
   Open Search Container: Abrir o campo de busca
   Search: Buscar
   Video Link: "Vídeo: {title}"
   Channel Link: "Canle: {title}"
+  Open in New Tabs: Abrir en novas lapelas
+  Videos Added to Queue: 'Engadiuse {count} vídeo á cola | Engadíronse {count} vídeos á cola'
+  Videos Failed to Load: 'Non se puido cargar {count} vídeo e omitiuse | Non se puideron cargar {count} vídeos e omitíronse'
+  Opened Videos in Background Tabs: 'Abriuse {count} vídeo nunha lapela en segundo plano | Abríronse {count} vídeos en lapelas en segundo plano'
 Theme Discovery:
   Discover Themes: "Descubrir temas"
   Refresh: "Actualizar"
@@ -3583,6 +3598,8 @@ Subscription Groups:
   Show Channels in All: Amosar as canles en Todos
   Show Channels in All Description: Cando está desactivado, as canles que só pertencen a este grupo ocúltanse da fonte de subscricións Todos.
   All Hidden From All: Todas as canles do perfil actual están ocultas da fonte Todos.
+  Ungrouped: Sen grupo
+  No Ungrouped Channels: Todas as canles do perfil actual están nun grupo.
 Yattee Server:
   API Error (Click to copy): Erro do servidor Yattee (Preme para copiar)
   Unsupported page: Esta páxina non está dispoñible co servidor Yattee. Activa «{fallbackSetting}» para cargala coa API local.

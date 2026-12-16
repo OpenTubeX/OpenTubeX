@@ -1,7 +1,7 @@
 <template>
   <div
     class="watchVideoChaptersPanel"
-    :style="maxListHeight ? { '--chapters-max-block-size': `${maxListHeight}px` } : null"
+    :style="{ '--sidebar-panel-max-block-size': listSize ? `${listSize + 60}px` : null }"
   >
     <div class="chaptersPanelHeader">
       <h3 class="chaptersPanelTitle">
@@ -35,20 +35,26 @@
       :fallback-thumbnail="fallbackThumbnail"
       :looped-chapter-index="loopedChapterIndex"
       themed-sync-button
+      :list-size="listSize"
       @copy-timestamp="emit('copy-timestamp', $event)"
       @loop-chapter="emit('loop-chapter', $event)"
       @timestamp-event="emit('timestamp-event', $event)"
+    />
+    <FtPanelResizeHandle
+      v-model="listSize"
+      :target="chapterList?.chaptersWrapper"
+      :min="90"
     />
   </div>
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import { useI18n } from 'vue-i18n'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import WatchVideoChapters from '../WatchVideoChapters/WatchVideoChapters.vue'
-
-const HEIGHT_STORAGE_KEY = 'opentubex-chapters-panel-height'
+import { usePanelSize } from '../../composables/usePanelSize'
 
 defineProps({
   title: { type: String, required: true },
@@ -62,24 +68,9 @@ defineProps({
 const emit = defineEmits(['close', 'copy-timestamp', 'loop-chapter', 'timestamp-event'])
 const { t } = useI18n()
 
-/** @returns {number | null} */
-function readStoredHeight() {
-  const height = Number.parseFloat(localStorage.getItem(HEIGHT_STORAGE_KEY) ?? '')
-  return height > 0 ? height : null
-}
-
-// The list fits its chapters up to this height. Dragging its resize handle
-// sets an inline height, which becomes the new limit here and for later panels.
-const maxListHeight = ref(readStoredHeight())
+// The list fits its chapters up to this height.
+const listSize = usePanelSize('opentubex-chapters-panel-height')
 const chapterList = useTemplateRef('chapterList')
-const listStyleObserver = new MutationObserver(() => {
-  const height = Number.parseFloat(chapterList.value?.chaptersWrapper.style.height)
-  if (!(height > 0) || height === maxListHeight.value) return
-  maxListHeight.value = height
-  localStorage.setItem(HEIGHT_STORAGE_KEY, String(height))
-})
-onMounted(() => listStyleObserver.observe(chapterList.value.chaptersWrapper, { attributeFilter: ['style'] }))
-onBeforeUnmount(() => listStyleObserver.disconnect())
 </script>
 
 <style scoped src="./WatchVideoChaptersPanel.css" />

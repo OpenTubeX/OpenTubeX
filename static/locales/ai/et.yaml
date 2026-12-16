@@ -10,6 +10,7 @@ Confirmations:
   Settings Hint: Selle kinnituse saab uuesti sisse lülitada jaotises Seaded → Üldine → Küsi kinnitust enne…
 Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaart, mida te pole hiljuti kasutanud | Mälu vabastamiseks laaditi välja {count} vahekaarti, mida te pole hiljuti kasutanud
 Resize Tab Bar: Muuda vahekaardiriba suurust
+Resize Panel: Muuda paneeli suurust
 Global:
   Ambient Mode: Ümbrusrežiim
   Loading More: Laaditakse juurde
@@ -1636,6 +1637,7 @@ Settings:
     Select Takeout data: "Vali imporditavad andmed"
     Import selected data: "Impordi valitud andmed"
     No supported Takeout data: "Sellest ZIP-failist ei leitud toetatud YouTube’i andmeid."
+    Unsupported ZIP compression: "See ZIP-fail kasutab tihendusmeetodit, mida OpenTubeX ei suuda lugeda. Impordi algne fail või paki see uuesti tavalise ZIP-tihendusega."
     Data And Storage: Andmed ja salvestusruum
     Profile Directory: Profiilikaust
     Open Profile Directory: Ava profiilikaust
@@ -3239,9 +3241,18 @@ Channels:
   Last Upload: Viimane üleslaadimine {time}
   Inactive Channels: Mitteaktiivsed kanalid
   Inactive Notification: 1 tellitud kanal pole {period} midagi üles laadinud | {count} tellitud kanalit pole {period} midagi üles laadinud
+  Last Upload Unknown: Viimane üleslaadimine teadmata
+  Refresh Failed: Värskendamine ebaõnnestus
+  List View: Loendivaade
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Kas lõpetada 1 kanali tellimus? | Kas lõpetada {count} kanali tellimus?
+  Selected Channels Hidden: 1 neist pole praeguse otsingu, filtri või rühmaga nähtav. | {count} neist pole praeguse otsingu, filtri või rühmaga nähtavad.
+  Unsubscribed From Channels: 1 kanali tellimus lõpetatud | {count} kanali tellimus lõpetatud
   Sort By:
     Last Upload Newest: Viimane üleslaadimine (uusimad)
     Last Upload Oldest: Viimane üleslaadimine (vanimad)
+    Recently Added: Hiljuti lisatud
 Theme Discovery:
   Discover Themes: "Avasta teemasid"
   Refresh: "Värskenda"
@@ -3429,6 +3440,8 @@ Subscription Groups:
   Show Channels in All: Kuva kanaleid vaates Kõik
   Show Channels in All Description: Kui see on keelatud, peidetakse ainult sellesse gruppi kuuluvad kanalid tellimuste voost Kõik.
   All Hidden From All: Kõik praeguse profiili kanalid on voost Kõik peidetud.
+  Ungrouped: Rühmata
+  No Ungrouped Channels: Iga praeguse profiili kanal kuulub rühma.
 Yattee Server:
   API Error (Click to copy): Yattee serveri viga (kopeerimiseks klõpsi)
   Unsupported page: See leht pole Yattee serveriga saadaval. Lülita sisse „{fallbackSetting}“, et laadida see kohaliku API kaudu.
@@ -3783,3 +3796,8 @@ Restart Confirmation:
   Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'
 Video Hidden: Video on otsingust ja soovitustest peidetud
 Video Unhidden: Video kuvatakse otsingus ja soovitustes taas
+Search Bar:
+  Open in New Tabs: Ava uutel vahelehtedel
+  Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'
+  Videos Failed to Load: '{count} videot ei õnnestunud laadida ja see jäeti välja | {count} videot ei õnnestunud laadida ja need jäeti välja'
+  Opened Videos in Background Tabs: '{count} video avati taustal vahelehel | {count} videot avati taustal vahelehtedel'

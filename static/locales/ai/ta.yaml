@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count} தாவல்களை இறக்கு'
 Tabs Unloaded To Free Memory: நினைவகத்தை விடுவிக்க, சமீபத்தில் நீங்கள் பயன்படுத்தாத {count} தாவல் இறக்கப்பட்டது | நினைவகத்தை விடுவிக்க, சமீபத்தில் நீங்கள் பயன்படுத்தாத {count} தாவல்கள் இறக்கப்பட்டன
 Resize Tab Bar: தாவல் பட்டையின் அளவை மாற்று
+Resize Panel: பலகத்தின் அளவை மாற்று
 Find in page: பக்கத்தில் தேடு
 Previous match: முந்தைய பொருத்தம்
 Next match: அடுத்த பொருத்தம்
@@ -1746,6 +1747,7 @@ Settings:
     Select Takeout data: "இறக்குமதி செய்ய வேண்டிய தரவைத் தேர்ந்தெடுக்கவும்"
     Import selected data: "தேர்ந்தெடுத்த தரவை இறக்குமதி செய்"
     No supported Takeout data: "இந்த ZIP இல் ஆதரிக்கப்படும் YouTube தரவு எதுவும் இல்லை."
+    Unsupported ZIP compression: "இந்த ZIP கோப்பு OpenTubeX படிக்க முடியாத சுருக்க முறையைப் பயன்படுத்துகிறது. அசல் கோப்பை இறக்குமதி செய்யவும், அல்லது நிலையான ZIP சுருக்கத்துடன் மீண்டும் தொகுக்கவும்."
     Data And Storage: தரவும் சேமிப்பகமும்
     Profile Directory: சுயவிவரக் கோப்புறை
     Open Profile Directory: சுயவிவரக் கோப்புறையைத் திற
@@ -3395,15 +3397,28 @@ Channels:
   Last Upload: கடைசிப் பதிவேற்றம் {time}
   Inactive Channels: செயலற்ற சேனல்கள்
   Inactive Notification: '{period} பதிவேற்றம் இல்லை: சந்தா செலுத்திய 1 சேனல் | {period} பதிவேற்றம் இல்லை: சந்தா செலுத்திய {count} சேனல்கள்'
+  Last Upload Unknown: கடைசிப் பதிவேற்றம் தெரியவில்லை
+  Refresh Failed: புதுப்பிக்க முடியவில்லை
+  List View: பட்டியல் காட்சி
+  Channel Column: சேனல்
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 சேனலிலிருந்து குழுவிலகவா? | {count} சேனல்களிலிருந்து குழுவிலகவா?
+  Selected Channels Hidden: அவற்றில் 1 தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை. | அவற்றில் {count} தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை.
+  Unsubscribed From Channels: 1 சேனலிலிருந்து குழுவிலகப்பட்டது | {count} சேனல்களிலிருந்து குழுவிலகப்பட்டது
   Sort By:
     Last Upload Newest: கடைசிப் பதிவேற்றம் (புதியது)
     Last Upload Oldest: கடைசிப் பதிவேற்றம் (பழையது)
+    Recently Added: சமீபத்தில் சேர்க்கப்பட்டவை
 Search Bar:
   Use Suggestion: பரிந்துரையைப் பயன்படுத்து
   Open Search Container: தேடல் பெட்டியைத் திற
   Search: தேடு
   Video Link: "காணொளி: {title}"
   Channel Link: "அலைவரிசை: {title}"
+  Open in New Tabs: புதிய தாவல்களில் திற
+  Videos Added to Queue: '{count} காணொளி வரிசையில் சேர்க்கப்பட்டது | {count} காணொளிகள் வரிசையில் சேர்க்கப்பட்டன'
+  Videos Failed to Load: '{count} காணொளியை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} காணொளிகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
+  Opened Videos in Background Tabs: '{count} காணொளி பின்னணி தாவலில் திறக்கப்பட்டது | {count} காணொளிகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
 Theme Discovery:
   Discover Themes: "தீம்களைக் கண்டறி"
   Refresh: "புதுப்பி"
@@ -3583,6 +3598,8 @@ Subscription Groups:
   Show Channels in All: அனைத்தும் பிரிவில் அலைவரிசைகளைக் காட்டு
   Show Channels in All Description: முடக்கப்பட்டால், இந்தக் குழுவில் மட்டும் உள்ள அலைவரிசைகள் அனைத்தும் சந்தா ஊட்டத்திலிருந்து மறைக்கப்படும்.
   All Hidden From All: தற்போதைய சுயவிவரத்தில் உள்ள அனைத்து அலைவரிசைகளும் அனைத்தும் ஊட்டத்திலிருந்து மறைக்கப்பட்டுள்ளன.
+  Ungrouped: குழு இல்லாதவை
+  No Ungrouped Channels: தற்போதைய சுயவிவரத்தில் உள்ள ஒவ்வொரு சேனலும் ஒரு குழுவில் உள்ளது.
 Yattee Server:
   API Error (Click to copy): Yattee சேவையகப் பிழை (நகலெடுக்க சொடுக்கு செய்க)
   Unsupported page: இந்தப் பக்கம் Yattee சேவையகத்துடன் கிடைக்காது. உள்ளக பநிஇ மூலம் இதை ஏற்ற “{fallbackSetting}” என்பதை இயக்கவும்.

@@ -14,7 +14,6 @@ import { getSelectedYouTubeProfile } from '../../helpers/youtube-account-state.j
  *   channelId: import('vue').ComputedRef<string | null>,
  *   replyingTo: import('vue').Ref<string | null>,
  *   editing: import('vue').Ref<string | null>,
- *   ratings: Map<string, 'LIKE' | 'DISLIKE'>,
  *   postedBy: Map<string, string | null>,
  *   clampScroll: () => void,
  *   closeReply: (commentId: string) => void,

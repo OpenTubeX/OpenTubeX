@@ -72,6 +72,7 @@ Tabs Unloaded To Free Memory: '{count} oortjie wat u onlangs nie gebruik het nie
 Compact side navigation: Kompakte synavigasie
 Expand side navigation: Vou synavigasie uit
 Resize Tab Bar: Verander grootte van oortjiebalk
+Resize Panel: Verander grootte van paneel
 Find in page: Soek op bladsy
 Previous match: Vorige treffer
 Next match: Volgende treffer
@@ -103,6 +104,10 @@ Search Bar:
   Search: Soek
   Video Link: "Video: {title}"
   Channel Link: "Kanaal: {title}"
+  Open in New Tabs: Maak in nuwe oortjies oop
+  Videos Added to Queue: '{count} video by die tou gevoeg | {count} video''s by die tou gevoeg'
+  Videos Failed to Load: '{count} video kon nie gelaai word nie en is weggelaat | {count} video''s kon nie gelaai word nie en is weggelaat'
+  Opened Videos in Background Tabs: '{count} video in ''n agtergrondoortjie oopgemaak | {count} video''s in agtergrondoortjies oopgemaak'
 Search Listing:
   Label:
     Members Only: Slegs lede
@@ -409,9 +414,18 @@ Channels:
   Last Upload: Laaste oplaai {time}
   Inactive Channels: Onaktiewe kanale
   Inactive Notification: 1 ingetekende kanaal het al {period} lank niks opgelaai nie | {count} ingetekende kanale het al {period} lank niks opgelaai nie
+  Last Upload Unknown: Laaste oplaai onbekend
+  Refresh Failed: Verfrissing het misluk
+  List View: Lysaansig
+  Channel Column: Kanaal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Teken by 1 kanaal uit? | Teken by {count} kanale uit?
+  Selected Channels Hidden: 1 daarvan word nie met die huidige soektog, filter of groep gewys nie. | {count} daarvan word nie met die huidige soektog, filter of groep gewys nie.
+  Unsubscribed From Channels: By 1 kanaal uitgeteken | By {count} kanale uitgeteken
   Sort By:
     Last Upload Newest: Laaste oplaai (nuutste)
     Last Upload Oldest: Laaste oplaai (oudste)
+    Recently Added: Onlangs bygevoeg
 Subscription Groups:
   Groups: Groepe
   All: Alles
@@ -431,6 +445,8 @@ Subscription Groups:
   Show Channels in All: Wys kanale in Alles
   Show Channels in All Description: Wanneer gedeaktiveer, word kanale wat net in hierdie groep is, uit die Alles-intekeningstroom versteek.
   All Hidden From All: Alle kanale in die huidige profiel word uit die Alles-stroom versteek.
+  Ungrouped: Sonder groep
+  No Ungrouped Channels: Elke kanaal in die huidige profiel is in 'n groep.
 Trending:
   Trending: Stygend
   Music: Musiek
@@ -1929,6 +1945,7 @@ Settings:
     Select Takeout data: Kies die data om in te voer
     Import selected data: Voer gekose data in
     No supported Takeout data: Geen ondersteunde YouTube-data is in hierdie ZIP gevind nie.
+    Unsupported ZIP compression: "Hierdie ZIP-lêer gebruik 'n kompressiemetode wat OpenTubeX nie kan lees nie. Voer die oorspronklike lêer in, of pak dit weer met standaard ZIP-kompressie."
     Data And Storage: Data en berging
     Profile Directory: Profielgids
     Open Profile Directory: Maak profielgids oop

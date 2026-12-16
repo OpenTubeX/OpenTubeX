@@ -1,0 +1,118 @@
+/*
+  Sits in the bottom end corner of a sidebar card, which must be positioned.
+  Its state layer and grip follow the card's corner, so they keep its shape at
+  every roundness.
+*/
+.panelResizeHandle {
+  --panel-resize-corner: var(--shape-corner-medium);
+  --panel-resize-grip-inset: 4px;
+  --panel-resize-grip-width: 3.5px;
+
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+
+  /* Small enough to stay clear of controls in the card's last row, which
+     keep the card's padding from its edges. */
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
+  padding: 0;
+  color: var(--secondary-text-color);
+  background: transparent;
+  border: 0;
+  border-start-start-radius: var(--shape-corner-full);
+  border-end-end-radius: var(--panel-resize-corner);
+  cursor: ns-resize;
+  touch-action: none;
+  transition: color var(--motion-fast-effects);
+}
+
+/* The state layer, a quarter disc tucked into the card's corner. */
+.panelResizeHandle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: currentcolor;
+  opacity: 0;
+  transition: opacity var(--motion-fast-effects);
+}
+
+.panelResizeHandle:hover,
+.panelResizeHandle:focus-visible,
+.panelResizeHandle.resizing {
+  color: var(--primary-color);
+}
+
+.panelResizeHandle:hover::before {
+  opacity: 0.08;
+}
+
+.panelResizeHandle:focus-visible::before {
+  opacity: 0.1;
+}
+
+.panelResizeHandle.resizing::before {
+  opacity: 0.12;
+}
+
+/* A rounded stroke along the card's corner arc. */
+.panelResizeGlyph {
+  position: absolute;
+  inset-block-end: var(--panel-resize-grip-inset);
+  inset-inline-end: var(--panel-resize-grip-inset);
+  box-sizing: border-box;
+  inline-size: 13px;
+  block-size: 13px;
+  border-block-end: var(--panel-resize-grip-width) solid currentcolor;
+  border-inline-end: var(--panel-resize-grip-width) solid currentcolor;
+  border-end-end-radius: max(2px, calc(var(--panel-resize-corner) - var(--panel-resize-grip-inset)));
+  transform-origin: 100% 100%;
+  transition: transform var(--motion-fast-spatial);
+}
+
+.panelResizeGlyph:dir(rtl) {
+  transform-origin: 0 100%;
+}
+
+/* Round caps at both ends of the stroke. */
+.panelResizeGlyph::before,
+.panelResizeGlyph::after {
+  content: '';
+  position: absolute;
+  inline-size: var(--panel-resize-grip-width);
+  block-size: var(--panel-resize-grip-width);
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+.panelResizeGlyph::before {
+  inset-block-start: calc(var(--panel-resize-grip-width) / -2);
+  inset-inline-end: calc(var(--panel-resize-grip-width) * -1);
+}
+
+.panelResizeGlyph::after {
+  inset-block-end: calc(var(--panel-resize-grip-width) * -1);
+  inset-inline-start: calc(var(--panel-resize-grip-width) / -2);
+}
+
+.panelResizeHandle:hover .panelResizeGlyph,
+.panelResizeHandle:focus-visible .panelResizeGlyph {
+  transform: scale(1.15);
+}
+
+.panelResizeHandle.resizing .panelResizeGlyph {
+  transform: scale(1.3);
+}
+
+/* A finger needs a full touch target. The grip keeps its place in the
+   corner, and the quarter disc shape keeps the target's reach into the card
+   short along its edges. */
+@media (any-pointer: coarse) {
+  .panelResizeHandle {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+}

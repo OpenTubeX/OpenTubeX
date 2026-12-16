@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Ukloni {count} karticu iz memorije | Ukloni {count} kartice iz memorije | Ukloni {count} kartica iz memorije
 Tabs Unloaded To Free Memory: Radi oslobađanja memorije uklonjena je {count} kartica koju niste nedavno koristili | Radi oslobađanja memorije uklonjene su {count} kartice koje niste nedavno koristili | Radi oslobađanja memorije uklonjeno je {count} kartica koje niste nedavno koristili
 Resize Tab Bar: Promijeni veličinu trake kartica
+Resize Panel: Promijeni veličinu ploče
 Find in page: Pronađi na stranici
 Previous match: Prethodno podudaranje
 Next match: Sljedeće podudaranje
@@ -1726,6 +1727,7 @@ Settings:
     Select Takeout data: "Odaberite podatke za uvoz"
     Import selected data: "Uvezi odabrane podatke"
     No supported Takeout data: "U ovom ZIP-u nisu pronađeni podržani YouTube podaci."
+    Unsupported ZIP compression: "Ova ZIP datoteka koristi metodu sažimanja koju OpenTubeX ne može pročitati. Uvezite izvornu datoteku ili je ponovno zapakirajte standardnim ZIP sažimanjem."
     Data And Storage: Podaci i pohrana
     Profile Directory: Mapa profila
     Open Profile Directory: Otvori mapu profila
@@ -3357,13 +3359,26 @@ Channels:
   Last Upload: Zadnja objava {time}
   Inactive Channels: Neaktivni kanali
   Inactive Notification: '{period} bez objava: {count} pretplaćeni kanal | {period} bez objava: {count} pretplaćena kanala | {period} bez objava: {count} pretplaćenih kanala'
+  Last Upload Unknown: Zadnja objava nepoznata
+  Refresh Failed: Osvježavanje nije uspjelo
+  List View: Prikaz popisa
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Otkazati pretplatu na {count} kanal? | Otkazati pretplatu na {count} kanala? | Otkazati pretplatu na {count} kanala?
+  Selected Channels Hidden: '{count} od njih nije prikazan uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nisu prikazana uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nije prikazano uz trenutno pretraživanje, filtar ili grupu.'
+  Unsubscribed From Channels: Otkazana pretplata na {count} kanal | Otkazana pretplata na {count} kanala | Otkazana pretplata na {count} kanala
   Sort By:
     Last Upload Newest: Zadnja objava (najnovija)
     Last Upload Oldest: Zadnja objava (najstarija)
+    Recently Added: Nedavno dodani
 Search Bar:
   Use Suggestion: Upotrijebi prijedlog
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Otvori u novim karticama
+  Videos Added to Queue: '{count} videozapis dodan je u red | {count} videozapisa dodana su u red | {count} videozapisa dodano je u red'
+  Videos Failed to Load: '{count} videozapis nije se mogao učitati pa je izostavljen | {count} videozapisa nisu se mogla učitati pa su izostavljena | {count} videozapisa nije se moglo učitati pa su izostavljeni'
+  Opened Videos in Background Tabs: '{count} videozapis otvoren je u kartici u pozadini | {count} videozapisa otvorena su u karticama u pozadini | {count} videozapisa otvoreno je u karticama u pozadini'
 Theme Discovery:
   Discover Themes: "Otkrij teme"
   Refresh: "Osvježi"
@@ -3553,6 +3568,8 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale u Sve
   Show Channels in All Description: Kada je isključeno, kanali koji pripadaju samo ovoj grupi sakriveni su iz sažetka pretplata Sve.
   All Hidden From All: Svi kanali u trenutnom profilu sakriveni su iz sažetka Sve.
+  Ungrouped: Bez grupe
+  No Ungrouped Channels: Svaki kanal u trenutnom profilu nalazi se u grupi.
 Yattee Server:
   API Error (Click to copy): Greška Yattee poslužitelja (pritisni za kopiranje)
   Unsupported page: Ova stranica nije dostupna s Yattee poslužiteljem. Uključite „{fallbackSetting}” kako biste je učitali lokalnim sučeljem.

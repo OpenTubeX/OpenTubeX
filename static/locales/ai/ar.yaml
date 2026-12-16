@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: 'تفريغ علامتي تبويب ({count}) | تفريغ {count} علامات تبويب | تفريغ {count} علامة تبويب | تفريغ {count} علامة تبويب'
 Tabs Unloaded To Free Memory: تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ علامة تبويب واحدة ({count}) لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ علامتي تبويب ({count}) لم تستخدمهما مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامات تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة
 Resize Tab Bar: تغيير حجم شريط علامات التبويب
+Resize Panel: تغيير حجم اللوحة
 Find in page: البحث في الصفحة
 Previous match: 'النتيجة السابقة'
 Next match: 'النتيجة التالية'
@@ -1735,6 +1736,7 @@ Settings:
     Select Takeout data: "اختر البيانات التي تريد استيرادها"
     Import selected data: "استيراد البيانات المحددة"
     No supported Takeout data: "لم يتم العثور على بيانات YouTube مدعومة في هذا الملف المضغوط."
+    Unsupported ZIP compression: "يستخدم ملف ZIP هذا طريقة ضغط لا يستطيع OpenTubeX قراءتها. استورد الملف الأصلي، أو أعد ضغطه باستخدام ضغط ZIP القياسي."
     Data And Storage: البيانات والتخزين
     Profile Directory: دليل الملف الشخصي
     Open Profile Directory: افتح دليل الملف الشخصي
@@ -3383,15 +3385,28 @@ Channels:
   Last Upload: آخر رفع {time}
   Inactive Channels: القنوات غير النشطة
   Inactive Notification: لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع قناة واحدة مشترك بها أي شيء منذ {period} | لم ترفع قناتان مشترك بهما ({count}) أي شيء منذ {period} | لم ترفع {count} قنوات مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period}
+  Last Upload Unknown: آخر رفع غير معروف
+  Refresh Failed: فشل التحديث
+  List View: عرض القائمة
+  Channel Column: القناة
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في قناة واحدة؟ | إلغاء الاشتراك في قناتين ({count})؟ | إلغاء الاشتراك في {count} قنوات؟ | إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في {count} قناة؟
+  Selected Channels Hidden: لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناة واحدة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناتان ({count}) منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قنوات منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية.
+  Unsubscribed From Channels: تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في قناة واحدة | تم إلغاء الاشتراك في قناتين ({count}) | تم إلغاء الاشتراك في {count} قنوات | تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في {count} قناة
   Sort By:
     Last Upload Newest: آخر رفع (الأحدث)
     Last Upload Oldest: آخر رفع (الأقدم)
+    Recently Added: المضافة حديثًا
 Search Bar:
   Use Suggestion: استخدام الاقتراح
   Open Search Container: فتح مربع البحث
   Search: بحث
   Video Link: "فيديو: {title}"
   Channel Link: "قناة: {title}"
+  Open in New Tabs: فتح في علامات تبويب جديدة
+  Videos Added to Queue: 'تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديوهات إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار'
+  Videos Failed to Load: 'تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعاده | تعذّر تحميل {count} فيديو وتم استبعادهما | تعذّر تحميل {count} فيديوهات وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها'
+  Opened Videos in Background Tabs: 'تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامة تبويب في الخلفية | تم فتح {count} فيديو في علامتي تبويب في الخلفية | تم فتح {count} فيديوهات في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية'
 Theme Discovery:
   Discover Themes: "استكشاف السمات"
   Refresh: "تحديث"
@@ -3581,6 +3596,8 @@ Subscription Groups:
   Show Channels in All: إظهار القنوات في الكل
   Show Channels in All Description: عند تعطيله، تُخفى القنوات الموجودة في هذه المجموعة فقط من خلاصة الاشتراكات «الكل».
   All Hidden From All: جميع القنوات في الملف الشخصي الحالي مخفية من خلاصة «الكل».
+  Ungrouped: بلا مجموعة
+  No Ungrouped Channels: كل قناة في الملف الشخصي الحالي ضمن مجموعة.
 Yattee Server:
   API Error (Click to copy): خطأ خادم Yattee (انقر للنسخ)
   Unsupported page: هذه الصفحة غير متاحة مع خادم Yattee. فعّل «{fallbackSetting}» لتحميلها باستخدام الواجهة البرمجية المحلية.

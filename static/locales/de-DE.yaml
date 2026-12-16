@@ -40,6 +40,7 @@ App Menu:
 Back: Zurück
 Forward: Vorwärts
 Resize Tab Bar: Größe der Tableiste ändern
+Resize Panel: Größe des Bereichs ändern
 
 # Global
 # Anything shared among components / views should be put here
@@ -1829,6 +1830,7 @@ Settings:
     Select Takeout data: Zu importierende Daten auswählen
     Import selected data: Ausgewählte Daten importieren
     No supported Takeout data: In diesem ZIP wurden keine unterstützten YouTube-Daten gefunden.
+    Unsupported ZIP compression: Diese ZIP-Datei verwendet eine Komprimierung, die OpenTubeX nicht lesen kann. Importiere die Originaldatei oder packe sie mit der Standard-ZIP-Komprimierung neu.
     Profile Directory: Profilverzeichnis
     Open Profile Directory: Profilverzeichnis öffnen
     How do I import my subscriptions?: Wie importiere ich meine Abos?
@@ -3925,6 +3927,10 @@ Search Bar:
   Search: Suche
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: In neuen Tabs öffnen
+  Videos Added to Queue: '{count} Video zur Warteschlange hinzugefügt | {count} Videos zur Warteschlange hinzugefügt'
+  Videos Failed to Load: '{count} Video konnte nicht geladen werden und wurde ausgelassen | {count} Videos konnten nicht geladen werden und wurden ausgelassen'
+  Opened Videos in Background Tabs: '{count} Video in einem Hintergrund-Tab geöffnet | {count} Videos in Hintergrund-Tabs geöffnet'
 Are you sure you want to open this link?: Bist du sicher, dass du diesen Link öffnen willst?
 External link opening has been disabled in Settings → Privacy: Das Öffnen externer Links wurde unter Einstellungen → Datenschutz deaktiviert
 Screenshot Success: Screenshot wurde gespeichert
@@ -3952,6 +3958,15 @@ Channels:
   Sort By:
     Last Upload Newest: Letzter Upload (Neueste)
     Last Upload Oldest: Letzter Upload (Älteste)
+    Recently Added: Zuletzt hinzugefügt
+  Last Upload Unknown: Letzter Upload unbekannt
+  Refresh Failed: Aktualisierung fehlgeschlagen
+  List View: Listenansicht
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: '1 Kanal deabonnieren? | {count} Kanäle deabonnieren?'
+  Selected Channels Hidden: '1 davon wird mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt. | {count} davon werden mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt.'
+  Unsubscribed From Channels: '1 Kanal deabonniert | {count} Kanäle deabonniert'
 Subscription Groups:
   Groups: Gruppen
   All: Alle
@@ -3971,6 +3986,8 @@ Subscription Groups:
   Show Channels in All: Kanäle unter „Alle“ anzeigen
   Show Channels in All Description: Wenn deaktiviert, werden Kanäle, die nur in dieser Gruppe sind, im Abo-Feed „Alle“ ausgeblendet.
   All Hidden From All: Alle Kanäle aus dem aktuellen Profil sind im Feed „Alle“ ausgeblendet.
+  Ungrouped: Ohne Gruppe
+  No Ungrouped Channels: Jeder Kanal im aktuellen Profil ist in einer Gruppe.
 Clipboard:
   Copy failed: Kopieren in die Zwischenablage fehlgeschlagen
   Cannot access clipboard without a secure connection: Zugriff auf die Zwischenablage ist ohne sichere Verbindung nicht möglich

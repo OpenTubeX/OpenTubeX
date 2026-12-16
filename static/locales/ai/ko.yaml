@@ -64,6 +64,7 @@ Tabs Unloaded To Free Memory: 메모리를 확보하기 위해 최근에 사용�
 Compact side navigation: 측면 탐색 메뉴 축소
 Expand side navigation: 측면 탐색 메뉴 펼치기
 Resize Tab Bar: 탭 표시줄 크기 조절
+Resize Panel: 패널 크기 조정
 Find in page: 페이지에서 찾기
 Previous match: 이전 일치 항목
 Next match: 다음 일치 항목
@@ -1947,6 +1948,7 @@ Settings:
     Select Takeout data: "가져올 데이터 선택"
     Import selected data: "선택한 데이터 가져오기"
     No supported Takeout data: "이 ZIP에서 지원되는 YouTube 데이터를 찾지 못했습니다."
+    Unsupported ZIP compression: "이 ZIP 파일은 OpenTubeX가 읽을 수 없는 압축 방식을 사용합니다. 원본 파일을 가져오거나 표준 ZIP 압축으로 다시 압축하세요."
     Data And Storage: 데이터 및 저장 공간
     Profile Directory: 프로필 디렉터리
     Open Profile Directory: 프로필 디렉터리 열기
@@ -3787,15 +3789,28 @@ Channels:
   Last Upload: 마지막 업로드 {time}
   Inactive Channels: 비활성 채널
   Inactive Notification: 구독한 채널 {count}개가 {period} 동안 아무것도 업로드하지 않았습니다
+  Last Upload Unknown: 마지막 업로드 알 수 없음
+  Refresh Failed: 새로 고침 실패
+  List View: 리스트 보기
+  Channel Column: 채널
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 채널 {count}개의 구독을 취소하시겠습니까?
+  Selected Channels Hidden: 그중 {count}개는 현재 검색, 필터 또는 그룹에서 표시되지 않습니다.
+  Unsubscribed From Channels: 채널 {count}개의 구독을 취소했습니다
   Sort By:
     Last Upload Newest: 마지막 업로드 (최신순)
     Last Upload Oldest: 마지막 업로드 (오래된순)
+    Recently Added: 최근 추가순
 Search Bar:
   Use Suggestion: 추천 검색어 사용
   Open Search Container: 검색창 열기
   Search: 검색
   Video Link: "동영상: {title}"
   Channel Link: "채널: {title}"
+  Open in New Tabs: 새 탭에서 열기
+  Videos Added to Queue: '동영상 {count}개를 대기열에 추가했습니다'
+  Videos Failed to Load: '동영상 {count}개를 불러올 수 없어 제외했습니다'
+  Opened Videos in Background Tabs: '동영상 {count}개를 백그라운드 탭에서 열었습니다'
 Theme Discovery:
   Discover Themes: "테마 둘러보기"
   Refresh: "새로고침"
@@ -3975,6 +3990,8 @@ Subscription Groups:
   Show Channels in All: 전체에 채널 표시
   Show Channels in All Description: 비활성화하면 이 그룹에만 속한 채널은 전체 구독 피드에서 숨겨집니다.
   All Hidden From All: 현재 프로필의 모든 채널이 전체 피드에서 숨겨져 있습니다.
+  Ungrouped: 그룹 없음
+  No Ungrouped Channels: 현재 프로필의 모든 채널이 그룹에 속해 있습니다.
 Yattee Server:
   API Error (Click to copy): Yattee 서버 오류(복사하려면 클릭)
   Unsupported page: 이 페이지는 Yattee 서버에서 사용할 수 없습니다. 로컬 API로 불러오려면 “{fallbackSetting}”을(를) 켜세요.

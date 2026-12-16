@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Losa {count} flipa úr minni | Losa {count} flipa úr minni
 Tabs Unloaded To Free Memory: '{count} flipi sem þú hefur ekki notað nýlega var losaður úr minni | {count} flipar sem þú hefur ekki notað nýlega voru losaðir úr minni'
 Resize Tab Bar: Breyta stærð flipastiku
+Resize Panel: Breyta stærð spjalds
 Find in page: Finna á síðu
 Previous match: Fyrri samsvörun
 Next match: Næsta samsvörun
@@ -1723,6 +1724,7 @@ Settings:
     Select Takeout data: "Veldu gögnin sem á að flytja inn"
     Import selected data: "Flytja inn valin gögn"
     No supported Takeout data: "Engin studd YouTube-gögn fundust í þessari ZIP-skrá."
+    Unsupported ZIP compression: "Þessi ZIP-skrá notar þjöppunaraðferð sem OpenTubeX getur ekki lesið. Flyttu inn upprunalegu skrána eða pakkaðu henni aftur með venjulegri ZIP-þjöppun."
     Data And Storage: Gögn og geymsla
     Profile Directory: Mappa notandasniðs
     Open Profile Directory: Opna möppu notandasniðs
@@ -3337,9 +3339,18 @@ Channels:
   Last Upload: Síðasta upphleðsla {time}
   Inactive Channels: Óvirkar rásir
   Inactive Notification: '{period} án upphleðslu: {count} rás í áskrift | {period} án upphleðslu: {count} rásir í áskrift'
+  Last Upload Unknown: Síðasta upphleðsla óþekkt
+  Refresh Failed: Uppfærsla mistókst
+  List View: Listasýn
+  Channel Column: Rás
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Hætta áskrift að {count} rás? | Hætta áskrift að {count} rásum?
+  Selected Channels Hidden: '{count} þeirra er ekki sýnd með núverandi leit, síu eða hópi. | {count} þeirra eru ekki sýndar með núverandi leit, síu eða hópi.'
+  Unsubscribed From Channels: Hætt í áskrift að {count} rás | Hætt í áskrift að {count} rásum
   Sort By:
     Last Upload Newest: Síðasta upphleðsla (nýjast)
     Last Upload Oldest: Síðasta upphleðsla (elst)
+    Recently Added: Nýlega bætt við
 Theme Discovery:
   Discover Themes: "Finna þemu"
   Refresh: "Endurhlaða"
@@ -3450,6 +3461,10 @@ Search Bar:
   Use Suggestion: Nota tillögu
   Video Link: "Myndskeið: {title}"
   Channel Link: "Rás: {title}"
+  Open in New Tabs: Opna í nýjum flipum
+  Videos Added to Queue: '{count} myndskeiði bætt í biðröð | {count} myndskeiðum bætt í biðröð'
+  Videos Failed to Load: 'Ekki tókst að hlaða {count} myndskeiði og því var sleppt | Ekki tókst að hlaða {count} myndskeiðum og þeim var sleppt'
+  Opened Videos in Background Tabs: '{count} myndskeið opnað í bakgrunnsflipa | {count} myndskeið opnuð í bakgrunnsflipum'
 
 Native Permissions:
   Local Network Denied: "Leyfi fyrir nálæg tæki var hafnað."
@@ -3534,6 +3549,8 @@ Subscription Groups:
   Show Channels in All: Sýna rásir í Allt
   Show Channels in All Description: Þegar slökkt er á þessu eru rásir sem tilheyra aðeins þessum hópi faldar í áskriftarstraumnum Allt.
   All Hidden From All: Allar rásir í núverandi sniði eru faldar í straumnum Allt.
+  Ungrouped: Án hóps
+  No Ungrouped Channels: Allar rásir í núverandi sniði eru í hópi.
 Yattee Server:
   API Error (Click to copy): Villa í Yattee-netþjóni (smella til að afrita)
   Unsupported page: Þessi síða er ekki tiltæk með Yattee-netþjóninum. Kveiktu á „{fallbackSetting}“ til að sækja hana með staðværa API-kerfisviðmótinu.

@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: "{count} vərəqi yaddaşdan çıxar"
 Tabs Unloaded To Free Memory: Yaddaşı boşaltmaq üçün son vaxtlar istifadə etmədiyiniz {count} vərəq yaddaşdan çıxarıldı | Yaddaşı boşaltmaq üçün son vaxtlar istifadə etmədiyiniz {count} vərəq yaddaşdan çıxarıldı
 Resize Tab Bar: Vərəq panelinin ölçüsünü dəyiş
+Resize Panel: Panelin ölçüsünü dəyiş
 Find in page: Səhifədə tap
 Previous match: Əvvəlki uyğunluq
 Next match: Növbəti uyğunluq
@@ -352,9 +353,18 @@ Channels:
   Last Upload: Son yükləmə {time}
   Inactive Channels: Qeyri-fəal kanallar
   Inactive Notification: Abunə olduğunuz 1 kanal {period} ərzində heç nə yükləməyib | Abunə olduğunuz {count} kanal {period} ərzində heç nə yükləməyib
+  Last Upload Unknown: Son yükləmə naməlum
+  Refresh Failed: Yeniləmə alınmadı
+  List View: Siyahı görünüşü
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 kanaldan abunəlik ləğv edilsin? | {count} kanaldan abunəlik ləğv edilsin?
+  Selected Channels Hidden: Onlardan 1 kanal cari axtarış, filtr və ya qrupla göstərilmir. | Onlardan {count} kanal cari axtarış, filtr və ya qrupla göstərilmir.
+  Unsubscribed From Channels: 1 kanaldan abunəlik ləğv edildi | {count} kanaldan abunəlik ləğv edildi
   Sort By:
     Last Upload Newest: Son yükləmə (Ən yeni)
     Last Upload Oldest: Son yükləmə (Ən köhnə)
+    Recently Added: Son əlavə edilənlər
 Trending:
   Music: Musiqi
   Load Error: Trend məzmununu yükləmək mümkün olmadı.
@@ -1733,6 +1743,7 @@ Settings:
     Select Takeout data: "İdxal ediləcək məlumatları seçin"
     Import selected data: "Seçilmiş məlumatları idxal et"
     No supported Takeout data: "Bu ZIP faylında dəstəklənən YouTube məlumatı tapılmadı."
+    Unsupported ZIP compression: "Bu ZIP faylı OpenTubeX-in oxuya bilmədiyi sıxışdırma üsulundan istifadə edir. Orijinal faylı idxal edin və ya onu standart ZIP sıxışdırması ilə yenidən paketləyin."
     Data And Storage: Məlumat və yaddaş
     Profile Directory: Profil qovluğu
     Open Profile Directory: Profil qovluğunu aç
@@ -3443,6 +3454,10 @@ Search Bar:
   Use Suggestion: Təklifi istifadə et
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Yeni tablarda aç
+  Videos Added to Queue: '{count} video növbəyə əlavə edildi | {count} video növbəyə əlavə edildi'
+  Videos Failed to Load: '{count} video yüklənə bilmədi və buraxıldı | {count} video yüklənə bilmədi və buraxıldı'
+  Opened Videos in Background Tabs: '{count} video arxa fon tabında açıldı | {count} video arxa fon tablarında açıldı'
 
 Native Permissions:
   Local Network Denied: "Yaxınlıqdakı cihazlara giriş icazəsi rədd edildi."
@@ -3527,6 +3542,8 @@ Subscription Groups:
   Show Channels in All: Kanalları Hamısı bölməsində göstər
   Show Channels in All Description: Deaktiv edildikdə, yalnız bu qrupda olan kanallar Hamısı abunəlik lentindən gizlədilir.
   All Hidden From All: Cari profildəki bütün kanallar Hamısı lentindən gizlədilib.
+  Ungrouped: Qrupsuz
+  No Ungrouped Channels: Cari profildəki hər kanal bir qrupdadır.
 Yattee Server:
   API Error (Click to copy): Yattee Server Xətası (Köçürmək üçün kliklə)
   Unsupported page: Bu səhifə Yattee serveri ilə əlçatan deyil. Onu yerli API ilə yükləmək üçün “{fallbackSetting}” seçimini aktiv edin.

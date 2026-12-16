@@ -156,6 +156,55 @@ test.describe('watch page', () => {
     await expect(expanded).toBeHidden()
   })
 
+  test('resizes the sidebar chat from its handle, stays at the live edge, and keeps the size', { tag: '@scale' }, async ({ app, page, uiScale }) => {
+    await mockPlayableWatchPage(app, page)
+    await openMockedVideo(page)
+    // Keep the sidebar layout at every scale.
+    await setWindowSize(app, page, { width: Math.round(1400 * uiScale / 100), height: Math.round(1100 * uiScale / 100) })
+    await startMockLiveChat(page, Array.from({ length: 14 }, (_, index) => ({
+      id: `message-${index}`,
+      message: `Message ${index + 1}`,
+      amount: '$1.00',
+      authorId: `author-${index}`,
+      authorName: `@author${index + 1}`
+    })))
+
+    const chat = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat' })
+    const scroller = chat.locator('.liveChatComments')
+    const handle = chat.getByRole('button', { name: 'Resize Panel' })
+    const cardHeight = () => chat.evaluate(element => element.getBoundingClientRect().height)
+    await expect(scroller.locator('.comment')).toHaveCount(14)
+    await expectScrollAtRenderedEnd(scroller)
+    const initial = await cardHeight()
+
+    // Growing the chat shrinks its scroll range; it stays at the newest message.
+    await chat.scrollIntoViewIfNeeded()
+    const box = await handle.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 100, { steps: 4 })
+    await page.mouse.up()
+    await expect.poll(async () => Math.abs(await cardHeight() - initial - 100)).toBeLessThan(2)
+    await expectScrollAtRenderedEnd(scroller)
+    await expectOverlayScrollRange(scroller)
+    const resized = await cardHeight()
+
+    const view = await watchViewHandle(page)
+    await view.evaluate(async view => {
+      view.liveChatOpen = false
+      await view.$nextTick()
+    })
+    await expect(chat).toHaveCount(0)
+    await view.evaluate(view => { view.liveChatOpen = true })
+    await expect(scroller.locator('.comment')).not.toHaveCount(0)
+    await expect.poll(async () => Math.abs(await cardHeight() - resized)).toBeLessThan(2)
+
+    // A double click restores the default height.
+    await handle.dblclick()
+    await expect.poll(async () => Math.abs(await cardHeight() - initial)).toBeLessThan(2)
+    await view.dispose()
+  })
+
   test('scrolls a long expanded Super Chat with overlay scrollbars', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)

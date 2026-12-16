@@ -90,6 +90,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
+import { UNGROUPED_SUBSCRIPTION_GROUP_ID } from '../../helpers/subscription-groups'
 import {
   applySubscriptionVideoLimit,
   filterMembersOnlySubscriptionVideos,
@@ -218,11 +219,11 @@ const activeProfileHasSubscriptions = computed(() => {
 const channelErrorFeeds = computed(() => props.errorFeeds ?? (props.refreshTab === null ? [] : [props.refreshTab]))
 
 const activeGroupIsEmpty = computed(() => {
-  return store.getters.getActiveSubscriptionGroup !== null && store.getters.getActiveFeedSubscriptions.length === 0
+  return store.getters.getActiveSubscriptionGroupId !== null && store.getters.getActiveFeedSubscriptions.length === 0
 })
 
 const allFeedHiddenByGroups = computed(() => {
-  return store.getters.getActiveSubscriptionGroup === null && store.getters.getActiveFeedSubscriptions.length === 0
+  return store.getters.getActiveSubscriptionGroupId === null && store.getters.getActiveFeedSubscriptions.length === 0
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -271,7 +272,9 @@ const emptyState = computed(() => {
   if (!activeProfileHasSubscriptions.value) {
     return { icon: ['fas', 'users'], message: t("Subscriptions['Your Subscription list is currently empty. Start adding subscriptions to see them here.']") }
   } else if (activeGroupIsEmpty.value) {
-    return { icon: ['fas', 'layer-group'], message: t('Subscription Groups.Empty Group') }
+    return store.getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID
+      ? { icon: ['fas', 'check'], message: t('Subscription Groups.No Ungrouped Channels') }
+      : { icon: ['fas', 'layer-group'], message: t('Subscription Groups.Empty Group') }
   } else if (allFeedHiddenByGroups.value) {
     return { icon: ['fas', 'eye-slash'], message: t('Subscription Groups.All Hidden From All') }
   } else if (props.onlyShowNew) {

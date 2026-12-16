@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Frigör {count} flikar
 Tabs Unloaded To Free Memory: '{count} flik som du inte har använt på sistone frigjordes för att spara minne | {count} flikar som du inte har använt på sistone frigjordes för att spara minne'
 Resize Tab Bar: Ändra storlek på flikfältet
+Resize Panel: Ändra panelens storlek
 Find in page: Sök på sidan
 Previous match: Föregående träff
 Next match: Nästa träff
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "Välj data att importera"
     Import selected data: "Importera valda data"
     No supported Takeout data: "Inga YouTube-data som stöds hittades i denna ZIP-fil."
+    Unsupported ZIP compression: "Den här ZIP-filen använder en komprimeringsmetod som OpenTubeX inte kan läsa. Importera originalfilen eller packa om den med vanlig ZIP-komprimering."
     Data And Storage: Data och lagring
     Profile Directory: Profilmapp
     Open Profile Directory: Öppna profilmappen
@@ -3322,13 +3324,26 @@ Channels:
   Last Upload: Senaste uppladdning {time}
   Inactive Channels: Inaktiva kanaler
   Inactive Notification: 1 prenumererad kanal har inte laddat upp något på {period} | {count} prenumererade kanaler har inte laddat upp något på {period}
+  Last Upload Unknown: Senaste uppladdning okänd
+  Refresh Failed: Uppdateringen misslyckades
+  List View: Listvy
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Avsluta prenumerationen på 1 kanal? | Avsluta prenumerationerna på {count} kanaler?
+  Selected Channels Hidden: 1 av dem visas inte med den aktuella sökningen, filtret eller gruppen. | {count} av dem visas inte med den aktuella sökningen, filtret eller gruppen.
+  Unsubscribed From Channels: Prenumerationen på 1 kanal avslutades | Prenumerationerna på {count} kanaler avslutades
   Sort By:
     Last Upload Newest: Senaste uppladdning (nyast)
     Last Upload Oldest: Senaste uppladdning (äldst)
+    Recently Added: Nyligen tillagda
 Search Bar:
   Use Suggestion: Använd förslag
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Öppna i nya flikar
+  Videos Added to Queue: '{count} video har lagts till i kön | {count} videor har lagts till i kön'
+  Videos Failed to Load: '{count} video kunde inte läsas in och utelämnades | {count} videor kunde inte läsas in och utelämnades'
+  Opened Videos in Background Tabs: '{count} video öppnades i en bakgrundsflik | {count} videor öppnades i bakgrundsflikar'
 Theme Discovery:
   Discover Themes: "Upptäck teman"
   Refresh: "Läs in igen"
@@ -3518,6 +3533,8 @@ Subscription Groups:
   Show Channels in All: Visa kanaler i Alla
   Show Channels in All Description: När detta är inaktiverat döljs kanaler som bara ingår i den här gruppen från prenumerationsflödet Alla.
   All Hidden From All: Alla kanaler i den aktuella profilen är dolda från flödet Alla.
+  Ungrouped: Utan grupp
+  No Ungrouped Channels: Alla kanaler i den aktuella profilen ingår i en grupp.
 Yattee Server:
   API Error (Click to copy): Fel i Yattee-servern (klicka för att kopiera)
   Unsupported page: Den här sidan är inte tillgänglig via Yattee-servern. Aktivera ”{fallbackSetting}” för att läsa in den med det lokala API:et.

@@ -2,6 +2,7 @@
   <FtCard
     class="watchQueue"
     :class="{ fullscreenQueue: fullscreenOverlay }"
+    :style="{ '--sidebar-panel-max-block-size': listSize ? `${listSize + 220}px` : null }"
   >
     <Teleport
       :to="phonePanelHeader || 'body'"
@@ -79,6 +80,7 @@
       ref="queueItems"
       v-overlay-scrollbars
       class="queueItems"
+      :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
       data-scrollbar-keep-end
     >
       <TransitionGroup
@@ -187,6 +189,11 @@
     >
       {{ queueReorderStatus }}
     </p>
+    <FtPanelResizeHandle
+      v-model="listSize"
+      :target="queueItems"
+      :disabled="fullscreenOverlay"
+    />
   </FtCard>
 </template>
 
@@ -198,9 +205,11 @@ import { useI18n } from 'vue-i18n'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { usePanelSize } from '../../composables/usePanelSize'
 import FtCard from '../ft-card/ft-card.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import store from '../../store/index'
@@ -231,6 +240,8 @@ const items = computed(() => store.getters.getWatchQueue)
 // cards. The first ones mount right away to fill the list as it opens.
 const INITIALLY_VISIBLE_ROWS = 10
 const queueItems = useTemplateRef('queueItems')
+/** The list's height from the sidebar panel's resize handle */
+const listSize = usePanelSize('opentubex-queue-panel-height')
 const queueContent = useTemplateRef('queueContent')
 const contentElement = computed(() => queueContent.value?.$el ?? null)
 const clampScroll = useScrollClamp(queueItems, contentElement)

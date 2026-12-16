@@ -38,7 +38,7 @@ const USER_DATA_FILES = {
   recommendations: sqliteFiles('recommendations'),
   playlists: sqliteFiles('playlists'),
   profiles: sqliteFiles('profiles'),
-  settings: [...sqliteFiles('settings'), ...sqliteFiles('sync-snapshot')],
+  settings: [...sqliteFiles('settings'), ...sqliteFiles('sync-snapshot'), ...sqliteFiles('comment-ratings')],
   tabSessions: [...sqliteFiles('tab-session'), 'closed-windows.json'],
   liveReminders: sqliteFiles('live-reminders'),
   // The earlier single file is removed once the cache loads.

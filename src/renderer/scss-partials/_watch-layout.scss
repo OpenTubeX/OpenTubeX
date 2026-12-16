@@ -133,7 +133,8 @@
 
   // Sidebar panels collapse while opening and closing, so the cards below
   // shift smoothly (components/WatchSidebarPanel). The chapters list is
-  // capped at 480px; 540px also covers its header.
+  // capped at 480px; 540px also covers its header. Resized panels set
+  // --sidebar-panel-max-block-size to cover their new height.
   .chapters-panel-enter-active,
   .chapters-panel-leave-active,
   .sidebar-panel-enter-active,
@@ -158,7 +159,7 @@
 
   .chapters-panel-enter-to,
   .chapters-panel-leave-from {
-    max-block-size: 540px;
+    max-block-size: var(--sidebar-panel-max-block-size, 540px);
     opacity: 1;
   }
 
@@ -181,7 +182,7 @@
       }
 
       .chapters-panel-leave-to {
-        max-block-size: 540px;
+        max-block-size: var(--sidebar-panel-max-block-size, 540px);
       }
 
       .sidebar-panel-leave-to {
@@ -208,7 +209,7 @@
       }
 
       &.chapters-panel-enter-from {
-        max-block-size: 540px;
+        max-block-size: var(--sidebar-panel-max-block-size, 540px);
       }
 
       &.sidebar-panel-enter-from {

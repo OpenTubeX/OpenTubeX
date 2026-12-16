@@ -10,6 +10,7 @@ export {
   feedCache as DBFeedCacheHandlers,
   channelIndex as DBChannelIndexHandlers,
   commentPins as DBCommentPinsHandlers,
+  commentRatings as DBCommentRatingHandlers,
   compactAllDatastores,
   backupLibrary,
 } from 'DB_HANDLERS_ELECTRON_RENDERER_OR_WEB'

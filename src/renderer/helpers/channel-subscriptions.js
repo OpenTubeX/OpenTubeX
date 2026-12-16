@@ -120,24 +120,45 @@ async function saveSubscription(profile, { id, name, thumbnail = null, handle = 
  * @returns {Promise<boolean>} whether the removal was saved
  */
 export function unsubscribeFromChannel(profile, channelId, t) {
-  return queueChange(() => saveUnsubscription(profile, channelId, t))
+  return unsubscribeFromChannels(profile, [channelId], t)
 }
 
-/** @type {typeof unsubscribeFromChannel} */
-async function saveUnsubscription(profile, channelId, t) {
+/**
+ * Unsubscribes a profile from several channels in one save, like
+ * `unsubscribeFromChannel`, with one confirmation for all of them.
+ * @param {{ _id: string, separate?: boolean }} profile
+ * @param {string[]} channelIds
+ * @param {(key: string, ...args: unknown[]) => string} t
+ * @returns {Promise<boolean>} whether the removal was saved
+ */
+export function unsubscribeFromChannels(profile, channelIds, t) {
+  return queueChange(() => saveUnsubscriptions(profile, channelIds, t))
+}
+
+/** @type {typeof unsubscribeFromChannels} */
+async function saveUnsubscriptions(profile, channelIds, t) {
+  if (channelIds.length === 0) return true
   const profiles = profilesSharingWith(profile)
   const rootId = profiles[0]._id
+  const removedIds = new Set(channelIds)
   const profileIds = profile._id === rootId
-    ? profiles.filter(prof => prof._id === rootId || isProfileSubscribed(prof, channelId)).map(prof => prof._id)
+    ? profiles
+        .filter(prof => prof._id === rootId || prof.subscriptions.some(channel => removedIds.has(channel.id)))
+        .map(prof => prof._id)
     : [profile._id]
 
-  if (!await store.dispatch('removeChannelFromProfiles', { channelIds: [channelId], profileIds })) {
+  if (!await store.dispatch('removeChannelFromProfiles', { channelIds, profileIds })) {
     showSaveFailedToast(t)
     return false
   }
-  if (profile._id === MAIN_PROFILE_ID) mirrorYouTubeSubscription(channelId, false)
+  if (profile._id === MAIN_PROFILE_ID) mirrorYouTubeSubscription(channelIds, false)
 
-  showToast({ message: t('Channel.Channel has been removed from your subscriptions'), icon: ['fas', 'trash'] })
+  showToast({
+    message: channelIds.length === 1
+      ? t('Channel.Channel has been removed from your subscriptions')
+      : t('Channels.Unsubscribed From Channels', { count: channelIds.length }, channelIds.length),
+    icon: ['fas', 'trash']
+  })
 
   if (profileIds.length > 1) {
     showToast({

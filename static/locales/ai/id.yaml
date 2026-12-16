@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Bongkar {count} Tab
 Tabs Unloaded To Free Memory: '{count} tab yang belum Anda gunakan baru-baru ini dibongkar untuk mengosongkan memori'
 Resize Tab Bar: Ubah Ukuran Bilah Tab
+Resize Panel: Ubah ukuran panel
 Find in page: Cari di halaman
 Previous match: Hasil sebelumnya
 Next match: Hasil berikutnya
@@ -1722,6 +1723,7 @@ Settings:
     Select Takeout data: "Pilih data yang akan diimpor"
     Import selected data: "Impor data yang dipilih"
     No supported Takeout data: "Tidak ada data YouTube yang didukung dalam ZIP ini."
+    Unsupported ZIP compression: "File ZIP ini menggunakan metode kompresi yang tidak dapat dibaca OpenTubeX. Impor file aslinya, atau kemas ulang dengan kompresi ZIP standar."
     Data And Storage: Data & Penyimpanan
     Profile Directory: Direktori profil
     Open Profile Directory: Buka direktori profil
@@ -3337,9 +3339,18 @@ Channels:
   Last Upload: Unggahan terakhir {time}
   Inactive Channels: Kanal tidak aktif
   Inactive Notification: '{count} kanal langganan tidak mengunggah apa pun selama {period}'
+  Last Upload Unknown: Unggahan terakhir tidak diketahui
+  Refresh Failed: Gagal menyegarkan
+  List View: Tampilan daftar
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Berhenti berlangganan {count} kanal?
+  Selected Channels Hidden: '{count} di antaranya tidak ditampilkan dengan pencarian, filter, atau grup saat ini.'
+  Unsubscribed From Channels: Berhenti berlangganan {count} kanal
   Sort By:
     Last Upload Newest: Unggahan Terakhir (Terbaru)
     Last Upload Oldest: Unggahan Terakhir (Terlama)
+    Recently Added: Baru Ditambahkan
 Theme Discovery:
   Discover Themes: "Jelajahi tema"
   Refresh: "Muat ulang"
@@ -3450,6 +3461,10 @@ Search Bar:
   Use Suggestion: Gunakan saran
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Buka di Tab Baru
+  Videos Added to Queue: '{count} video ditambahkan ke antrean'
+  Videos Failed to Load: '{count} video tidak dapat dimuat dan dilewati'
+  Opened Videos in Background Tabs: '{count} video dibuka di tab latar belakang'
 
 Native Permissions:
   Local Network Denied: "Izin perangkat di sekitar ditolak."
@@ -3534,6 +3549,8 @@ Subscription Groups:
   Show Channels in All: Tampilkan saluran di Semua
   Show Channels in All Description: Saat dinonaktifkan, saluran yang hanya ada di grup ini disembunyikan dari umpan langganan Semua.
   All Hidden From All: Semua saluran di profil saat ini disembunyikan dari umpan Semua.
+  Ungrouped: Tanpa grup
+  No Ungrouped Channels: Setiap kanal di profil saat ini sudah berada dalam grup.
 Yattee Server:
   API Error (Click to copy): Galat Server Yattee (Klik untuk menyalin)
   Unsupported page: Halaman ini tidak tersedia dengan server Yattee. Aktifkan “{fallbackSetting}” untuk memuatnya dengan API lokal.

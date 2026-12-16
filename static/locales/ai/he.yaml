@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: פריקת {count} כרטיסייה | פריקת {count} כרטיסיות
 Tabs Unloaded To Free Memory: נפרקה {count} כרטיסייה שלא השתמשת בה לאחרונה כדי לפנות זיכרון | נפרקו {count} כרטיסיות שלא השתמשת בהן לאחרונה כדי לפנות זיכרון | נפרקו {count} כרטיסיות שלא השתמשת בהן לאחרונה כדי לפנות זיכרון
 Resize Tab Bar: שינוי גודל סרגל הכרטיסיות
+Resize Panel: שינוי גודל החלונית
 Find in page: חיפוש בדף
 Previous match: התוצאה הקודמת
 Next match: התוצאה הבאה
@@ -1739,6 +1740,7 @@ Settings:
     Select Takeout data: "בחרו את הנתונים לייבוא"
     Import selected data: "ייבוא הנתונים שנבחרו"
     No supported Takeout data: "לא נמצאו נתוני YouTube נתמכים בקובץ ZIP זה."
+    Unsupported ZIP compression: "קובץ ה־ZIP הזה משתמש בשיטת דחיסה ש־OpenTubeX לא יכול לקרוא. יש לייבא את הקובץ המקורי, או לארוז אותו מחדש בדחיסת ZIP רגילה."
     Data And Storage: נתונים ואחסון
     Profile Directory: תיקיית הפרופיל
     Open Profile Directory: פתיחת תיקיית הפרופיל
@@ -3384,15 +3386,28 @@ Channels:
   Last Upload: העלאה אחרונה {time}
   Inactive Channels: ערוצים לא פעילים
   Inactive Notification: ערוץ אחד שנרשמת אליו לא העלה דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period}
+  Last Upload Unknown: ההעלאה האחרונה לא ידועה
+  Refresh Failed: הרענון נכשל
+  List View: תצוגת רשימה
+  Channel Column: ערוץ
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: לבטל את המינוי על ערוץ אחד? | לבטל את המינוי על {count} ערוצים? | לבטל את המינוי על {count} ערוצים?
+  Selected Channels Hidden: אחד מהם אינו מוצג עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים.
+  Unsubscribed From Channels: המינוי על ערוץ אחד בוטל | המינויים על {count} ערוצים בוטלו | המינויים על {count} ערוצים בוטלו
   Sort By:
     Last Upload Newest: העלאה אחרונה (החדשה ביותר)
     Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
+    Recently Added: נוספו לאחרונה
 Search Bar:
   Use Suggestion: שימוש בהצעה
   Open Search Container: פתיחת שדה החיפוש
   Search: חיפוש
   Video Link: "סרטון: {title}"
   Channel Link: "ערוץ: {title}"
+  Open in New Tabs: פתיחה בכרטיסיות חדשות
+  Videos Added to Queue: 'סרטון {count} נוסף לתור | {count} סרטונים נוספו לתור | {count} סרטונים נוספו לתור'
+  Videos Failed to Load: 'לא ניתן היה לטעון סרטון {count} והוא הושמט | לא ניתן היה לטעון {count} סרטונים והם הושמטו | לא ניתן היה לטעון {count} סרטונים והם הושמטו'
+  Opened Videos in Background Tabs: 'סרטון {count} נפתח בכרטיסיית רקע | {count} סרטונים נפתחו בכרטיסיות רקע | {count} סרטונים נפתחו בכרטיסיות רקע'
 Theme Discovery:
   Discover Themes: "גילוי ערכות נושא"
   Refresh: "רענון"
@@ -3582,6 +3597,8 @@ Subscription Groups:
   Show Channels in All: הצגת ערוצים בלשונית הכול
   Show Channels in All Description: כאשר האפשרות מושבתת, ערוצים שנמצאים רק בקבוצה זו מוסתרים מפיד המינויים הכול.
   All Hidden From All: כל הערוצים בפרופיל הנוכחי מוסתרים מפיד הכול.
+  Ungrouped: ללא קבוצה
+  No Ungrouped Channels: כל ערוץ בפרופיל הנוכחי נמצא בקבוצה.
 Yattee Server:
   API Error (Click to copy): בעיה בשרת Yattee (יש ללחוץ להעתקה)
   Unsupported page: עמוד זה אינו זמין עם שרת Yattee. יש להפעיל את „{fallbackSetting}” כדי לטעון אותו באמצעות ה־API המקומי.

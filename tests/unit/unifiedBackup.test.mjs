@@ -66,6 +66,17 @@ test('rejects invalid section lists and missing, extra, or malformed selected da
   await assert.rejects(readUnifiedBackup(createUnifiedBackup({ history: [null] })), /Invalid backup history/)
 })
 
+test('rejects a backup entry whose data no longer matches its checksum', async () => {
+  const archive = zipSync({
+    'manifest.json': strToU8('{"format":"opentubex-backup","version":1,"sections":["history"]}'),
+    'history.json': strToU8('[{"videoId":"abcdefghijk","timeWatched":1}]'),
+  }, { level: 0 })
+  // Altered stored data that still parses as valid history.
+  const offset = Buffer.from(archive).indexOf('"timeWatched":1') + '"timeWatched":'.length
+  archive[offset] = '9'.charCodeAt(0)
+  await assert.rejects(readUnifiedBackup(new Blob([archive])), /Damaged ZIP entry: history\.json/)
+})
+
 test('rejects an incomplete archive before restoring data', async () => {
   const backup = new Blob([zipSync({ 'manifest.json': strToU8('{"format":"opentubex-backup","version":1}') })])
   await assert.rejects(readUnifiedBackup(backup), /missing or unexpected files/)

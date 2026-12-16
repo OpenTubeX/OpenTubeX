@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count} tabbladen uit het geheugen verwijderen'
 Tabs Unloaded To Free Memory: Om geheugen vrij te maken, is {count} tabblad dat je recent niet hebt gebruikt uit het geheugen verwijderd | Om geheugen vrij te maken, zijn {count} tabbladen die je recent niet hebt gebruikt uit het geheugen verwijderd
 Resize Tab Bar: Grootte van tabbladbalk aanpassen
+Resize Panel: Paneelgrootte wijzigen
 Find in page: Zoeken op pagina
 Previous match: Vorige overeenkomst
 Next match: Volgende overeenkomst
@@ -1739,6 +1740,7 @@ Settings:
     Select Takeout data: "Selecteer de gegevens om te importeren"
     Import selected data: "Geselecteerde gegevens importeren"
     No supported Takeout data: "Geen ondersteunde YouTube-gegevens gevonden in deze ZIP."
+    Unsupported ZIP compression: "Dit ZIP-bestand gebruikt een compressiemethode die OpenTubeX niet kan lezen. Importeer het oorspronkelijke bestand of pak het opnieuw in met standaard ZIP-compressie."
     Data And Storage: Gegevens en opslag
     Profile Directory: Profielmap
     Open Profile Directory: Profielmap openen
@@ -3393,15 +3395,28 @@ Channels:
   Last Upload: Laatste upload {time}
   Inactive Channels: Inactieve kanalen
   Inactive Notification: 1 geabonneerd kanaal heeft al {period} niets geüpload | {count} geabonneerde kanalen hebben al {period} niets geüpload
+  Last Upload Unknown: Laatste upload onbekend
+  Refresh Failed: Vernieuwen mislukt
+  List View: Lijstweergave
+  Channel Column: Kanaal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Deabonneren van 1 kanaal? | Deabonneren van {count} kanalen?
+  Selected Channels Hidden: 1 daarvan wordt niet getoond met de huidige zoekopdracht, filter of groep. | {count} daarvan worden niet getoond met de huidige zoekopdracht, filter of groep.
+  Unsubscribed From Channels: Gedeabonneerd van 1 kanaal | Gedeabonneerd van {count} kanalen
   Sort By:
     Last Upload Newest: Laatste upload (nieuwste)
     Last Upload Oldest: Laatste upload (oudste)
+    Recently Added: Recent toegevoegd
 Search Bar:
   Use Suggestion: Suggestie gebruiken
   Open Search Container: Zoekveld openen
   Search: Zoeken
   Video Link: "Video: {title}"
   Channel Link: "Kanaal: {title}"
+  Open in New Tabs: Openen in nieuwe tabbladen
+  Videos Added to Queue: '{count} video aan de wachtrij toegevoegd | {count} video''s aan de wachtrij toegevoegd'
+  Videos Failed to Load: '{count} video kon niet worden geladen en is weggelaten | {count} video''s konden niet worden geladen en zijn weggelaten'
+  Opened Videos in Background Tabs: '{count} video geopend in een achtergrondtabblad | {count} video''s geopend in achtergrondtabbladen'
 Theme Discovery:
   Discover Themes: "Thema's ontdekken"
   Refresh: "Vernieuwen"
@@ -3591,6 +3606,8 @@ Subscription Groups:
   Show Channels in All: Kanalen weergeven in Alles
   Show Channels in All Description: Indien uitgeschakeld worden kanalen die alleen in deze groep zitten verborgen in de abonnementsfeed Alles.
   All Hidden From All: Alle kanalen in het huidige profiel zijn verborgen in de feed Alles.
+  Ungrouped: Zonder groep
+  No Ungrouped Channels: Elk kanaal in het huidige profiel zit in een groep.
 Yattee Server:
   API Error (Click to copy): Fout in Yattee-server (Klik om te kopiëren)
   Unsupported page: Deze pagina is niet beschikbaar met de Yattee-server. Schakel ‘{fallbackSetting}’ in om deze met de lokale API te laden.

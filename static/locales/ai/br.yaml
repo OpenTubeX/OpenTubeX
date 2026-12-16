@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: "Diskargañ {count} ivinell | Diskargañ {count} ivinell | Diskargañ {count} ivinell | Diskargañ {count} ivinell | Diskargañ {count} ivinell"
 Tabs Unloaded To Free Memory: 'Diskarget eo bet {count} ivinell n''ho peus ket implijet nevez zo evit frankaat memor | Diskarget eo bet {count} ivinell n''ho peus ket implijet nevez zo evit frankaat memor | Diskarget eo bet {count} ivinell n''ho peus ket implijet nevez zo evit frankaat memor | Diskarget eo bet {count} ivinell n''ho peus ket implijet nevez zo evit frankaat memor | Diskarget eo bet {count} ivinell n''ho peus ket implijet nevez zo evit frankaat memor'
 Resize Tab Bar: "Kemmañ ment barrenn an ivinelloù"
+Resize Panel: Cheñch ment ar banell
 Find in page: "Klask er bajenn"
 Previous match: "Kenglotadenn gent"
 Next match: "Kenglotadenn da-heul"
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "Diuzañ ar roadennoù da enporzhiañ"
     Import selected data: "Enporzhiañ ar roadennoù diuzet"
     No supported Takeout data: "N’eus bet kavet roadenn YouTube skoret ebet er ZIP-mañ."
+    Unsupported ZIP compression: "Ar restr ZIP-mañ a implij un doare gwaskañ na c'hall ket OpenTubeX lenn. Enporzhiit ar restr orin, pe gwaskit anezhi en-dro gant ar gwaskañ ZIP skoueriek."
     Data And Storage: "Roadennoù ha kadaviñ"
     Profile Directory: "Teuliad ar profil"
     Open Profile Directory: "Digeriñ teuliad ar profil"
@@ -3332,9 +3334,18 @@ Channels:
   Last Upload: Embannadur diwezhañ {time}
   Inactive Channels: Chadennoù dioberiant
   Inactive Notification: N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period}
+  Last Upload Unknown: Embannadur diwezhañ dianav
+  Refresh Failed: C'hwitet eo ar freskaat
+  List View: Gwel roll
+  Channel Column: Chadenn
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn?
+  Selected Channels Hidden: N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel.
+  Unsubscribed From Channels: Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn
   Sort By:
     Last Upload Newest: Embannadur diwezhañ (Nevesañ)
     Last Upload Oldest: Embannadur diwezhañ (Koshañ)
+    Recently Added: Ouzhpennet nevez zo
 Theme Discovery:
   Discover Themes: "Dizoleiñ neuzioù"
   Refresh: "Freskaat"
@@ -3445,6 +3456,10 @@ Search Bar:
   Use Suggestion: Implij ar c’hinnig
   Video Link: "Video: {title}"
   Channel Link: "Chadenn: {title}"
+  Open in New Tabs: Digeriñ en ivinelloù nevez
+  Videos Added to Queue: '{count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} a videoioù ouzhpennet d''al lost | {count} video ouzhpennet d''al lost'
+  Videos Failed to Load: 'N''haller ket kargañ {count} video, lezet eo bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} a videoioù, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez'
+  Opened Videos in Background Tabs: '{count} video digoret en un ivinell drekleur | {count} video digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur | {count} a videoioù digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur'
 
 Native Permissions:
   Local Network Denied: "Nac’het eo bet an aotre evit an trevnadoù tost."
@@ -3529,6 +3544,8 @@ Subscription Groups:
   Show Channels in All: Diskouez ar chadennoù e An holl
   Show Channels in All Description: Pa vez diweredekaet, ar chadennoù a zo er strollad-mañ hepken a vez kuzhet diouzh al lanv koumanantoù An holl.
   All Hidden From All: Kuzhet eo holl chadennoù ar profil bremanel diouzh al lanv An holl.
+  Ungrouped: Hep strollad
+  No Ungrouped Channels: Emañ pep chadenn eus ar profil bremanel en ur strollad.
 Yattee Server:
   API Error (Click to copy): Fazi gant ar servijer Yattee (Klikit evit eilañ)
   Unsupported page: "N'eo ket hegerz ar bajenn-mañ gant ar servijer Yattee. Gweredekait « {fallbackSetting} » evit he c'hargañ gant an API lec'hel."

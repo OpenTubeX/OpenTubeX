@@ -36,6 +36,7 @@ export function getIconForSortPreference(sortPreference) {
       return ['fas', 'arrow-down-a-z']
     case 'latest_updated_first':
     case 'last_upload_descending':
+    case 'recently_added':
     case 'latest_created_first':
     case 'latest_played_first':
     case 'date_added_descending':
@@ -477,7 +478,8 @@ export function isUnloadedBackgroundTabClick(event) {
  * @param {boolean} [params.doCreateNewWindow] set to true to open a new window (Shift+click)
  * @param {boolean} [params.doCreateNewTab] set to true to open in a new tab (Ctrl/Cmd+click or middle-click)
  * @param {boolean} [params.makeActive=true] set to false to open tab in background (only used when doCreateNewTab is true)
- * @param {boolean} [params.lazyLoad=false] set to true to leave a background tab unloaded
+ * @param {boolean} [params.lazyLoad=false] set to true to leave a background tab unloaded. Android shows
+ *   no confirmation for it, so the caller shows one
  * @param {boolean} [params.incognito=false] set to true to open the new tab as an incognito tab
  * @param {string} [params.title] initial title for the destination
  * @param {string | null} [params.thumbnail] image for the Android background-tab confirmation
@@ -556,9 +558,10 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
       const service = getCapacitorTabService()
-      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true }).then(tabId => {
+      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true, lazyLoad }).then(tabId => {
         if (tabId && !makeActive) {
-          if (!process.env.IS_IOS) {
+          // Callers that open several lazily loaded tabs at once confirm them together.
+          if (!process.env.IS_IOS && !lazyLoad) {
             showToast({ message: i18n.global.t('Context Menu.Opened in a Background Tab'), image: thumbnail })
           }
           // As in Electron. Incognito tabs, also those opened from one, leave no trace.
@@ -566,6 +569,12 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
             import('./notificationHistory')
               .then(({ markBackgroundTabNotificationsRead }) => markBackgroundTabNotificationsRead(path, query))
               .catch(error => console.error('Failed to mark the news of a background tab read', error))
+            // The Watch page, which marks the video as seen, waits for an unloaded tab to be selected.
+            const videoId = lazyLoad ? /^\/watch\/([^/]+)/.exec(path)?.[1] : undefined
+            if (videoId) {
+              Promise.resolve(service.store.dispatch('markSubscriptionVideoAsSeen', videoId))
+                .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
+            }
           }
         }
         return tabId

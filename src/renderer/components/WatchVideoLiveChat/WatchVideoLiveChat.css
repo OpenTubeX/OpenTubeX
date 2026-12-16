@@ -639,3 +639,28 @@
   font-style: normal;
   opacity: 0.8;
 }
+
+/* In the sidebar the card takes its height from its resize handle, and the
+   messages fill what the title and Super Chats leave. */
+.card.sidebarLiveChat:not(.hasError) {
+  display: flex;
+  flex-direction: column;
+  block-size: var(--panel-resize-size, 500px);
+}
+
+.sidebarLiveChat > .relative {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.sidebarLiveChat > .liveChatMessage {
+  flex: 1 1 auto;
+  block-size: auto;
+}
+
+.sidebarLiveChat .liveChatComments {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}

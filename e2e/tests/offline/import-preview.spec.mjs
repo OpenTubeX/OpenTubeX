@@ -156,7 +156,9 @@ test('offers smaller Takeout categories when history exceeds the import size lim
     'Takeout/YouTube/history/watch-history.json': strToU8('[{"titleUrl": "https://www.youtube.com/watch?v=abcdefghijk"}]'),
     'Takeout/YouTube/subscriptions/subscriptions.csv': strToU8('Channel Id,Channel Url,Channel Title\nUCsmallpreviewxxxxxxxxxx,http://www.youtube.com/channel/UCsmallpreviewxxxxxxxxxx,Small channel\n'),
   })
-  new DataView(archive.buffer).setUint32(22, 256 * 1024 * 1024 + 1, true)
+  // Overstate the history's size in the central directory, which the reader trusts.
+  const view = new DataView(archive.buffer)
+  view.setUint32(view.getUint32(archive.length - 6, true) + 24, 256 * 1024 * 1024 + 1, true)
   const before = await savedData(page)
   const preview = await chooseArchive(page, dataSection, archive, 'Import YouTube Takeout ZIP')
   await expect(preview.locator('[data-category="history"]')).toContainText('Unreadable files: 1')

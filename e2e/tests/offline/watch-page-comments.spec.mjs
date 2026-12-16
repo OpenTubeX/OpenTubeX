@@ -1,4 +1,4 @@
-import { readDatastore, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { goToSettingsSection, readDatastore, setPlayerFullscreen, setWindowSize, test, expect, waitForAppReady } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { emptyCommentsResponse, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { commentTranslationResponse } from '../../helpers/innertube.mjs'
@@ -946,51 +946,76 @@ test.describe('manual comment loading', () => {
     await expect(commentLikes).toHaveText('0')
   })
 
-  test('drops a queued comment rating after signing in to another account', async ({ app, page }) => {
-    const signIn = name => page.evaluate(name => window.$store.dispatch('updateYouTubeAccount', {
-      credentials: { access_token: `${name}-access`, refresh_token: `${name}-refresh`, expiry_date: new Date(Date.now() + 3_600_000).toISOString(), client: { client_id: 'id', client_secret: 'secret' } },
-      profiles: [{ name, handle: null, thumbnail: null, pageId: null }],
-      pageId: null,
-      channelId: null
-    }), name)
+  test('remembers comment ratings for each channel of the account', async ({ app, page }) => {
+    const useChannel = pageId => page.evaluate(pageId => window.$store.dispatch('updateYouTubeAccount', {
+      credentials: { access_token: 'access', refresh_token: 'refresh', expiry_date: new Date(Date.now() + 3_600_000).toISOString(), client: { client_id: 'id', client_secret: 'secret' } },
+      profiles: [{ name: 'Own', handle: null, thumbnail: null, pageId: null }, { name: 'Brand', handle: null, thumbnail: null, pageId: 'brand-page' }],
+      pageId,
+      channelId: null,
+      signInId: 'sign-in'
+    }), pageId)
+    const loadComments = async () => {
+      const button = page.locator('.getCommentsTitle')
+      await button.scrollIntoViewIfNeeded()
+      await button.click()
+      await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    }
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
-    await signIn('first')
-
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await useChannel(null)
+    await loadComments()
 
     const requests = []
     const { promise: firstRatingHeld, resolve: releaseFirstRating } = Promise.withResolvers()
     await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, async (route, request) => {
-      requests.push({ authorization: request.headers().authorization, action: JSON.parse(request.postData()).actions[0] })
-      if (requests.length === 1) await firstRatingHeld
-      // The first account's like goes through and the second account's fails.
-      const status = requests.length === 1 ? 'STATUS_SUCCEEDED' : 'STATUS_FAILED'
+      requests.push({ pageId: request.headers()['x-goog-pageid'] ?? null, action: JSON.parse(request.postData()).actions[0] })
+      const first = requests.length === 1
+      if (first) await firstRatingHeld
+      // The own channel's like goes through and the brand channel's fails.
+      const status = first ? 'STATUS_SUCCEEDED' : 'STATUS_FAILED'
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ actionResults: [{ status }] }) })
     })
 
     const like = page.locator('.commentAccountAction[aria-pressed]').first()
+    const likes = await like.textContent()
     await like.click()
     await expect.poll(() => requests.length).toBe(1)
-    // The unlike waits behind the first like, and both accounts use the
-    // Google account's own channel.
-    await like.click()
-    await signIn('second')
+    // Switching while the like goes out keeps it the own channel's.
+    await useChannel('brand-page')
     await expect(like).toHaveAttribute('aria-pressed', 'false')
-    // Ratings go out in order, so the unlike would go before this like.
     await like.click()
-    await expect(like).toHaveAttribute('aria-pressed', 'true')
-    releaseFirstRating()
-
     await expect.poll(() => requests.length).toBe(2)
-    expect(requests.map(entry => entry.authorization)).toEqual(['Bearer first-access', 'Bearer second-access'])
-    expect(requests[1].action).toBe(requests[0].action)
-    // The failed like shows the second account's own rating, not the first account's like.
     await expect(like).toHaveAttribute('aria-pressed', 'false')
+    releaseFirstRating()
+    expect(requests.map(entry => entry.pageId)).toEqual([null, 'brand-page'])
+    expect(requests[1].action).toBe(requests[0].action)
+
+    await useChannel(null)
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await expect(like).not.toHaveText(likes)
+
+    // The like is saved once YouTube confirms it.
+    const savedRatings = () => readDatastore(app.userDataDir, 'comment-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+    await expect.poll(savedRatings).toEqual([expect.objectContaining({ signInId: 'sign-in', pageId: '', rating: 'LIKE' })])
+
+    // The like stays after the app starts again, with the count it was made with.
+    await page.reload()
+    await waitForAppReady(page)
+    await openMockedVideo(page)
+    await loadComments()
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await expect(like).not.toHaveText(likes)
+    await useChannel('brand-page')
+    await expect(like).toHaveAttribute('aria-pressed', 'false')
+    await expect(like).toHaveText(likes)
     expect(requests).toHaveLength(2)
+
+    // Signing out deletes them.
+    await page.route(/\/o\/oauth2\/revoke/, route => route.fulfill({ status: 200, body: '' }))
+    const section = await goToSettingsSection(page, 'youtube-account')
+    await section.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await expect(section.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
+    await expect.poll(savedRatings).toEqual([])
   })
 
   test('mentions people from the comments in replies', async ({ app, page }) => {

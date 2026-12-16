@@ -70,6 +70,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Malŝargi {count} langetojn
 Tabs Unloaded To Free Memory: Malŝargis {count} langeton, kiun vi ne uzis lastatempe, por liberigi memoron | Malŝargis {count} langetojn, kiujn vi ne uzis lastatempe, por liberigi memoron
 Resize Tab Bar: Ŝanĝi grandecon de langetobreto
+Resize Panel: Ŝanĝi grandon de panelo
 Find in page: Serĉi en paĝo
 Previous match: Antaŭa trafo
 Next match: Sekva trafo
@@ -99,6 +100,10 @@ Search Bar:
   Use Suggestion: Uzi proponon
   Video Link: "Video: {title}"
   Channel Link: "Kanalo: {title}"
+  Open in New Tabs: Malfermi en novaj langetoj
+  Videos Added to Queue: '{count} video aldoniĝis al la vico | {count} videoj aldoniĝis al la vico'
+  Videos Failed to Load: '{count} video ne ŝargeblis kaj estis preterlasita | {count} videoj ne ŝargeblis kaj estis preterlasitaj'
+  Opened Videos in Background Tabs: '{count} video malfermiĝis en fona langeto | {count} videoj malfermiĝis en fonaj langetoj'
 Search Listing:
   Label:
     Members Only: Nur por membroj
@@ -381,9 +386,18 @@ Channels:
   Last Upload: Lasta alŝuto {time}
   Inactive Channels: Neaktivaj kanaloj
   Inactive Notification: 1 abonata kanalo alŝutis nenion dum {period} | {count} abonataj kanaloj alŝutis nenion dum {period}
+  Last Upload Unknown: Lasta alŝuto nekonata
+  Refresh Failed: Refreŝigo malsukcesis
+  List View: Lista vido
+  Channel Column: Kanalo
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Ĉu malaboni 1 kanalon? | Ĉu malaboni {count} kanalojn?
+  Selected Channels Hidden: 1 el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo. | {count} el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo.
+  Unsubscribed From Channels: Malabonis 1 kanalon | Malabonis {count} kanalojn
   Sort By:
     Last Upload Newest: Lasta alŝuto (plej nova)
     Last Upload Oldest: Lasta alŝuto (plej malnova)
+    Recently Added: Lastatempe aldonitaj
 Subscription Groups:
   Groups: Grupoj
   All: Ĉiuj
@@ -403,6 +417,8 @@ Subscription Groups:
   Show Channels in All: Montri kanalojn en Ĉiuj
   Show Channels in All Description: Kiam malŝaltita, kanaloj nur en ĉi tiu grupo estas kaŝitaj de la abona fluo Ĉiuj.
   All Hidden From All: Ĉiuj kanaloj en la nuna profilo estas kaŝitaj de la fluo Ĉiuj.
+  Ungrouped: Sen grupo
+  No Ungrouped Channels: Ĉiu kanalo en la nuna profilo estas en grupo.
 Trending:
   Music: Muziko
   Load Error: Ne eblis ŝargi tendencojn.
@@ -1777,6 +1793,7 @@ Settings:
     Select Takeout data: Elektu la datumojn enportotajn
     Import selected data: Enporti elektitajn datumojn
     No supported Takeout data: Neniuj subtenataj datumoj de YouTube troviĝis en ĉi tiu ZIP-dosiero.
+    Unsupported ZIP compression: "Ĉi tiu ZIP-dosiero uzas densigan metodon, kiun OpenTubeX ne povas legi. Enportu la originalan dosieron aŭ repaku ĝin per norma ZIP-densigo."
     Data And Storage: Datumoj kaj konservejo
     Profile Directory: Profila dosierujo
     Open Profile Directory: Malfermi profilan dosierujon

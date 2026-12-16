@@ -1,7 +1,12 @@
 <template>
   <FtCard
+    ref="chatCard"
     class="card relative twitchChat"
     :class="{ fullscreenChat: fullscreenOverlay }"
+    :style="{
+      '--panel-resize-size': chatSize ? `${chatSize}px` : null,
+      '--sidebar-panel-max-block-size': chatSize ? `${chatSize}px` : null
+    }"
   >
     <header
       v-if="fullscreenOverlay"
@@ -536,6 +541,13 @@
         </button>
       </div>
     </div>
+    <FtPanelResizeHandle
+      v-model="chatSize"
+      :target="chatCard?.$el"
+      :scroller="scrollport"
+      :min="240"
+      :disabled="fullscreenOverlay"
+    />
   </FtCard>
 </template>
 
@@ -544,6 +556,7 @@ import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, useId, us
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
+import FtPanelResizeHandle from '../../components/FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
@@ -570,6 +583,7 @@ import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isAppHidden } from '../../helpers/appVisibility'
 import { MAX_LIVE_CHAT_ROWS, useLiveChatList } from '../../composables/useLiveChatList'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { tabPresentedKey } from '../../tabs/TabContext'
 import { getPlatformChannelRoute } from '../../../platforms/routes'
@@ -594,6 +608,9 @@ const replaySecond = computed(() => {
 })
 
 const { t, locale } = useI18n()
+const chatCard = useTemplateRef('chatCard')
+/** The chat's height from its resize handle */
+const chatSize = usePanelSize('opentubex-twitch-chat-panel-height')
 const title = computed(() => props.target.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat'))
 const closeTitle = computed(() => props.target.type === 'replay' ? t('Video.Close Live Chat Replay') : t('Video.Close Live Chat'))
 const showLiveChatTimestamps = computed(() => store.getters.getShowLiveChatTimestamps)

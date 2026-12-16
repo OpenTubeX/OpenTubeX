@@ -1,6 +1,7 @@
 // @ts-check
 import { DBActions, SyncEvents } from '../../constants.js'
 import { isChannelIndexChannelWrite, isChannelIndexId, isChannelIndexIdList, isChannelIndexPlaylistWrite, isChannelIndexTabWrite } from '../../channelIndex.js'
+import { isCommentRating, isCommentRatingIdList } from '../../commentRatings.js'
 import { isFeedCacheChange } from '../../feedCache.js'
 import { normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels.js'
 import { normalizeCommentPinRecord } from '../../commentPins.js'
@@ -378,4 +379,23 @@ export const channelIndex = defineDatastoreApi('channel index', {
   findVideos: { validate: idList('invalid channel IDs') },
   getStats: {},
   deleteAll: {},
+})
+
+// The comment ratings of the YouTube account, see src/commentRatings.js
+export const commentRatings = defineDatastoreApi('comment ratings', {
+  find: { action: DBActions.GENERAL.FIND, send: () => undefined },
+  save: {
+    validate: ([rating]) => check(isCommentRating(rating), 'invalid comment rating'),
+    broadcast: ([rating], removed) => upsert({ rating, removed }),
+  },
+  delete: {
+    validate: ([ids]) => check(isCommentRatingIdList(ids), 'invalid comment rating IDs'),
+    broadcast: ([ids]) => ({ event: SyncEvents.GENERAL.DELETE_MULTIPLE, data: ids }),
+    reply: nothing,
+  },
+  deleteSignIn: {
+    validate: ([signInId]) => check(typeof signInId === 'string' && signInId.length > 0 && signInId.length <= 256, 'invalid sign-in ID'),
+    broadcast: ([signInId]) => ({ event: SyncEvents.GENERAL.DELETE_ALL, data: signInId }),
+    reply: nothing,
+  },
 })

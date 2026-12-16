@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Kendu {count} fitxa memoriatik
 Tabs Unloaded To Free Memory: Memoria askatzeko, azkenaldian erabili ez duzun fitxa {count} memoriatik kendu da | Memoria askatzeko, azkenaldian erabili ez dituzun {count} fitxa memoriatik kendu dira
 Resize Tab Bar: Aldatu fitxa-barraren tamaina
+Resize Panel: Aldatu panelaren tamaina
 Find in page: Bilatu orrian
 Previous match: Aurreko bat-etortzea
 Next match: Hurrengo bat-etortzea
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "Hautatu inportatu beharreko datuak"
     Import selected data: "Inportatu hautatutako datuak"
     No supported Takeout data: "Ez da aurkitu onartutako YouTube daturik ZIP honetan."
+    Unsupported ZIP compression: "ZIP fitxategi honek OpenTubeX-ek irakurri ezin duen konpresio-metodo bat erabiltzen du. Inportatu jatorrizko fitxategia, edo paketatu berriro ZIP konpresio estandarrarekin."
     Data And Storage: Datuak eta biltegiratzea
     Profile Directory: Profilaren direktorioa
     Open Profile Directory: Ireki profilaren direktorioa
@@ -3331,9 +3333,18 @@ Channels:
   Last Upload: Azken igoera {time}
   Inactive Channels: Kanal inaktiboak
   Inactive Notification: '{period} igoerarik gabe: harpidetutako kanal 1 | {period} igoerarik gabe: harpidetutako {count} kanal'
+  Last Upload Unknown: Azken igoera ezezaguna
+  Refresh Failed: Freskatzeak huts egin du
+  List View: Zerrenda-ikuspegia
+  Channel Column: Kanala
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Kanal baten harpidetza kendu? | {count} kanalen harpidetza kendu?
+  Selected Channels Hidden: Horietako bat ez da ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin. | Horietako {count} ez dira ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin.
+  Unsubscribed From Channels: Kanal baten harpidetza kendu da | {count} kanalen harpidetza kendu da
   Sort By:
     Last Upload Newest: Azken igoera (berriena)
     Last Upload Oldest: Azken igoera (zaharrena)
+    Recently Added: Duela gutxi gehituak
 Theme Discovery:
   Discover Themes: "Aurkitu gaiak"
   Refresh: "Freskatu"
@@ -3444,6 +3455,10 @@ Search Bar:
   Use Suggestion: Erabili iradokizuna
   Video Link: "Bideoa: {title}"
   Channel Link: "Kanala: {title}"
+  Open in New Tabs: Ireki fitxa berrietan
+  Videos Added to Queue: 'Bideo {count} ilarara gehitu da | {count} bideo ilarara gehitu dira'
+  Videos Failed to Load: 'Ezin izan da bideo {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} bideo kargatu eta kanpoan utzi dira'
+  Opened Videos in Background Tabs: 'Bideo {count} atzeko planoko fitxa batean ireki da | {count} bideo atzeko planoko fitxetan ireki dira'
 
 Native Permissions:
   Local Network Denied: "Inguruko gailuetarako baimena ukatu da."
@@ -3528,6 +3543,8 @@ Subscription Groups:
   Show Channels in All: Erakutsi kanalak Guztiak atalean
   Show Channels in All Description: Desgaituta dagoenean, talde honetan soilik dauden kanalak Guztiak harpidetzen jarioko bistatik ezkutatzen dira.
   All Hidden From All: Uneko profileko kanal guztiak Guztiak jarioko bistatik ezkutatuta daude.
+  Ungrouped: Talderik gabe
+  No Ungrouped Channels: Uneko profileko kanal guztiak talde batean daude.
 Yattee Server:
   API Error (Click to copy): Yattee zerbitzariak huts egin du (klikatu kopiatzeko)
   Unsupported page: Orri hau ez dago erabilgarri Yattee zerbitzariarekin. Gaitu «{fallbackSetting}» tokiko APIarekin kargatzeko.

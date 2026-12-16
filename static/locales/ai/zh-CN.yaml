@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: 卸载 {count} 个标签页
 Tabs Unloaded To Free Memory: 为释放内存，已卸载 {count} 个最近未使用的标签页
 Resize Tab Bar: 调整标签栏大小
+Resize Panel: 调整面板大小
 Find in page: 在页面中查找
 Previous match: 上一个匹配项
 Next match: 下一个匹配项
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "选择要导入的数据"
     Import selected data: "导入所选数据"
     No supported Takeout data: "此 ZIP 中未找到受支持的 YouTube 数据。"
+    Unsupported ZIP compression: "此 ZIP 文件使用了 OpenTubeX 无法读取的压缩方式。请导入原始文件，或使用标准 ZIP 压缩重新打包。"
     Data And Storage: 数据和存储
     Profile Directory: 配置文件文件夹
     Open Profile Directory: 打开配置文件文件夹
@@ -3321,9 +3323,18 @@ Channels:
   Last Upload: 最近上传 {time}
   Inactive Channels: 不活跃的频道
   Inactive Notification: '{count} 个已订阅的频道已有 {period}没有上传任何内容'
+  Last Upload Unknown: 最近上传时间未知
+  Refresh Failed: 刷新失败
+  List View: 列表视图
+  Channel Column: 频道
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 要取消订阅 {count} 个频道吗？
+  Selected Channels Hidden: 其中 {count} 个在当前搜索、筛选或分组下不显示。
+  Unsubscribed From Channels: 已取消订阅 {count} 个频道
   Sort By:
     Last Upload Newest: 最近上传（最新）
     Last Upload Oldest: 最近上传（最早）
+    Recently Added: 最近添加
 Theme Discovery:
   Discover Themes: "发现主题"
   Refresh: "刷新"
@@ -3434,6 +3445,10 @@ Search Bar:
   Use Suggestion: 使用建议
   Video Link: "视频：{title}"
   Channel Link: "频道：{title}"
+  Open in New Tabs: 在新标签页中打开
+  Videos Added to Queue: '已将 {count} 个视频加入队列'
+  Videos Failed to Load: '{count} 个视频无法加载，已略过'
+  Opened Videos in Background Tabs: '已在后台标签页中打开 {count} 个视频'
 
 Native Permissions:
   Local Network Denied: "附近设备权限已被拒绝。"
@@ -3518,6 +3533,8 @@ Subscription Groups:
   Show Channels in All: 在“全部”中显示频道
   Show Channels in All Description: 禁用后，仅属于此分组的频道将不会显示在“全部”订阅动态中。
   All Hidden From All: 当前配置文件中的所有频道均已从“全部”动态中隐藏。
+  Ungrouped: 未分组
+  No Ungrouped Channels: 当前配置文件中的每个频道都已分组。
 Yattee Server:
   API Error (Click to copy): Yattee 服务器错误（点击复制）
   Unsupported page: 使用 Yattee 服务器时无法打开此页面。开启“{fallbackSetting}”即可通过本地 API 加载。

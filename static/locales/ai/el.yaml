@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Αποφόρτωση {count} καρτελών
 Tabs Unloaded To Free Memory: Αποφορτώθηκε {count} καρτέλα που δεν έχετε χρησιμοποιήσει πρόσφατα για απελευθέρωση μνήμης | Αποφορτώθηκαν {count} καρτέλες που δεν έχετε χρησιμοποιήσει πρόσφατα για απελευθέρωση μνήμης
 Resize Tab Bar: Αλλαγή μεγέθους γραμμής καρτελών
+Resize Panel: Αλλαγή μεγέθους πλαισίου
 Find in page: Εύρεση στη σελίδα
 Previous match: Προηγούμενη αντιστοιχία
 Next match: Επόμενη αντιστοιχία
@@ -1722,6 +1723,7 @@ Settings:
     Select Takeout data: "Επιλέξτε τα δεδομένα προς εισαγωγή"
     Import selected data: "Εισαγωγή επιλεγμένων δεδομένων"
     No supported Takeout data: "Δεν βρέθηκαν υποστηριζόμενα δεδομένα YouTube σε αυτό το ZIP."
+    Unsupported ZIP compression: "Αυτό το αρχείο ZIP χρησιμοποιεί μια μέθοδο συμπίεσης που το OpenTubeX δεν μπορεί να διαβάσει. Εισαγάγετε το αρχικό αρχείο ή συμπιέστε το ξανά με την τυπική συμπίεση ZIP."
     Data And Storage: Δεδομένα και αποθηκευτικός χώρος
     Profile Directory: Κατάλογος προφίλ
     Open Profile Directory: Άνοιγμα καταλόγου προφίλ
@@ -3337,13 +3339,26 @@ Channels:
   Last Upload: Τελευταία μεταφόρτωση {time}
   Inactive Channels: Ανενεργά κανάλια
   Inactive Notification: '{period} χωρίς μεταφορτώσεις: 1 κανάλι στο οποίο είστε συνδρομητής | {period} χωρίς μεταφορτώσεις: {count} κανάλια στα οποία είστε συνδρομητής'
+  Last Upload Unknown: Άγνωστη τελευταία μεταφόρτωση
+  Refresh Failed: Η ανανέωση απέτυχε
+  List View: Προβολή λίστας
+  Channel Column: Κανάλι
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Απεγγραφή από 1 κανάλι; | Απεγγραφή από {count} κανάλια;
+  Selected Channels Hidden: 1 από αυτά δεν εμφανίζεται με την τρέχουσα αναζήτηση, φίλτρο ή ομάδα. | {count} από αυτά δεν εμφανίζονται με την τρέχουσα αναζήτηση, φίλτρο ή ομάδα.
+  Unsubscribed From Channels: Έγινε απεγγραφή από 1 κανάλι | Έγινε απεγγραφή από {count} κανάλια
   Sort By:
     Last Upload Newest: Τελευταία μεταφόρτωση (Νεότερη)
     Last Upload Oldest: Τελευταία μεταφόρτωση (Παλαιότερη)
+    Recently Added: Προστέθηκαν πρόσφατα
 Search Bar:
   Use Suggestion: Χρήση πρότασης
   Video Link: "Βίντεο: {title}"
   Channel Link: "Κανάλι: {title}"
+  Open in New Tabs: Άνοιγμα σε νέες καρτέλες
+  Videos Added to Queue: '{count} βίντεο προστέθηκε στην ουρά | {count} βίντεο προστέθηκαν στην ουρά'
+  Videos Failed to Load: '{count} βίντεο δεν ήταν δυνατό να φορτωθεί και παραλείφθηκε | {count} βίντεο δεν ήταν δυνατό να φορτωθούν και παραλείφθηκαν'
+  Opened Videos in Background Tabs: '{count} βίντεο άνοιξε σε καρτέλα στο παρασκήνιο | {count} βίντεο άνοιξαν σε καρτέλες στο παρασκήνιο'
 Theme Discovery:
   Discover Themes: "Ανακάλυψη θεμάτων"
   Refresh: "Ανανέωση"
@@ -3533,6 +3548,8 @@ Subscription Groups:
   Show Channels in All: Εμφάνιση καναλιών στο Όλα
   Show Channels in All Description: Όταν είναι απενεργοποιημένο, τα κανάλια που ανήκουν μόνο σε αυτήν την ομάδα αποκρύπτονται από τη ροή συνδρομών Όλα.
   All Hidden From All: Όλα τα κανάλια του τρέχοντος προφίλ είναι κρυμμένα από τη ροή Όλα.
+  Ungrouped: Χωρίς ομάδα
+  No Ungrouped Channels: Κάθε κανάλι του τρέχοντος προφίλ ανήκει σε ομάδα.
 Yattee Server:
   API Error (Click to copy): Σφάλμα διακομιστή Yattee (Κάντε κλικ για αντιγραφή)
   Unsupported page: Αυτή η σελίδα δεν είναι διαθέσιμη με τον διακομιστή Yattee. Ενεργοποιήστε τη ρύθμιση «{fallbackSetting}» για να τη φορτώσετε με το τοπικό API.

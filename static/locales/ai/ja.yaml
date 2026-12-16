@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count}個のタブを解放する'
 Tabs Unloaded To Free Memory: メモリを確保するため、最近使っていない{count}個のタブを解放しました
 Resize Tab Bar: タブバーのサイズを変更
+Resize Panel: パネルのサイズを変更
 Find in page: ページ内検索
 Previous match: 前の一致
 Next match: 次の一致
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "インポートするデータを選択"
     Import selected data: "選択したデータをインポート"
     No supported Takeout data: "この ZIP 内に対応する YouTube データが見つかりませんでした。"
+    Unsupported ZIP compression: "この ZIP ファイルは OpenTubeX が読み取れない圧縮方式を使用しています。元のファイルをインポートするか、標準の ZIP 圧縮で再圧縮してください。"
     Data And Storage: データとストレージ
     Profile Directory: プロフィールディレクトリ
     Open Profile Directory: プロフィールディレクトリを開く
@@ -3321,9 +3323,18 @@ Channels:
   Last Upload: '最終アップロード: {time}'
   Inactive Channels: 非アクティブなチャンネル
   Inactive Notification: 登録チャンネルのうち {count} チャンネルが {period}間何もアップロードしていません
+  Last Upload Unknown: 最終アップロード不明
+  Refresh Failed: 更新に失敗しました
+  List View: リスト表示
+  Channel Column: チャンネル
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: '{count} チャンネルの登録を解除しますか？'
+  Selected Channels Hidden: そのうち {count} チャンネルは、現在の検索、フィルター、グループでは表示されていません。
+  Unsubscribed From Channels: '{count} チャンネルの登録を解除しました'
   Sort By:
     Last Upload Newest: 最終アップロード (新しい順)
     Last Upload Oldest: 最終アップロード (古い順)
+    Recently Added: 最近追加した順
 Theme Discovery:
   Discover Themes: "テーマを探す"
   Refresh: "再読み込み"
@@ -3434,6 +3445,10 @@ Search Bar:
   Use Suggestion: 候補を入力
   Video Link: "動画：{title}"
   Channel Link: "チャンネル：{title}"
+  Open in New Tabs: 新しいタブで開く
+  Videos Added to Queue: '{count} 本の動画をキューに追加しました'
+  Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
+  Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
 
 Native Permissions:
   Local Network Denied: "付近のデバイスへのアクセス権限が拒否されました。"
@@ -3518,6 +3533,8 @@ Subscription Groups:
   Show Channels in All: 「すべて」にチャンネルを表示
   Show Channels in All Description: 無効にすると、このグループのみに属するチャンネルは「すべて」の登録チャンネルフィードから非表示になります。
   All Hidden From All: 現在のプロファイルのすべてのチャンネルが「すべて」フィードから非表示になっています。
+  Ungrouped: グループなし
+  No Ungrouped Channels: 現在のプロファイルのすべてのチャンネルがグループに入っています。
 Yattee Server:
   API Error (Click to copy): Yattee Server エラー（クリックしてコピー）
   Unsupported page: このページは Yattee サーバーでは利用できません。内部 API で読み込むには「{fallbackSetting}」をオンにしてください。

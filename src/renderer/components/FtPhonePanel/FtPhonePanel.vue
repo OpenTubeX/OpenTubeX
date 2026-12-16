@@ -60,6 +60,8 @@ const emit = defineEmits(['close'])
 const panelRendered = ref(props.open)
 const panelHeader = useTemplateRef('panelHeader')
 provide('phonePanelHeader', computed(() => props.enabled ? panelHeader.value : null))
+// The sheet sizes its panel, so resize handles inside it hide.
+provide('phonePanelEnabled', computed(() => props.enabled))
 const scroller = useTemplateRef('scroller')
 const content = useTemplateRef('content')
 const clamp = useScrollClamp(scroller, content)

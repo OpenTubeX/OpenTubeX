@@ -58,6 +58,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Освободи {count} раздела
 Tabs Unloaded To Free Memory: '{count} раздел, който не сте използвали скоро, беше освободен от паметта | {count} раздела, които не сте използвали скоро, бяха освободени от паметта'
 Resize Tab Bar: Преоразмеряване на лентата с раздели
+Resize Panel: Преоразмеряване на панела
 Find in page: Търсене в страницата
 Previous match: Предишно съвпадение
 Next match: Следващо съвпадение
@@ -1717,6 +1718,7 @@ Settings:
     Select Takeout data: "Изберете данните за импортиране"
     Import selected data: "Импортиране на избраните данни"
     No supported Takeout data: "В този ZIP не са намерени поддържани данни от YouTube."
+    Unsupported ZIP compression: "Този ZIP файл използва метод на компресиране, който OpenTubeX не може да прочете. Импортирайте оригиналния файл или го пакетирайте отново със стандартна ZIP компресия."
     Data And Storage: Данни и хранилище
     Profile Directory: Папка на профила
     Open Profile Directory: Отваряне на папката на профила
@@ -3345,15 +3347,28 @@ Channels:
   Last Upload: Последно качване {time}
   Inactive Channels: Неактивни канали
   Inactive Notification: 1 абониран канал не е качвал нищо от {period} | {count} абонирани канала не са качвали нищо от {period}
+  Last Upload Unknown: Последното качване е неизвестно
+  Refresh Failed: Опресняването не бе успешно
+  List View: Изглед списък
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Отписване от 1 канал? | Отписване от {count} канала?
+  Selected Channels Hidden: 1 от тях не се показва с текущото търсене, филтър или група. | {count} от тях не се показват с текущото търсене, филтър или група.
+  Unsubscribed From Channels: Отписахте се от 1 канал | Отписахте се от {count} канала
   Sort By:
     Last Upload Newest: Последно качване (най-нови)
     Last Upload Oldest: Последно качване (най-стари)
+    Recently Added: Наскоро добавени
 Search Bar:
   Use Suggestion: Използване на предложението
   Open Search Container: Отваряне на полето за търсене
   Search: Търсене
   Video Link: "Видео: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Отваряне в нови раздели
+  Videos Added to Queue: '{count} видеоклип е добавен към опашката | {count} видеоклипа са добавени към опашката'
+  Videos Failed to Load: '{count} видеоклип не можа да се зареди и беше пропуснат | {count} видеоклипа не можаха да се заредят и бяха пропуснати'
+  Opened Videos in Background Tabs: '{count} видеоклип е отворен в раздел във фонов режим | {count} видеоклипа са отворени в раздели във фонов режим'
 Theme Discovery:
   Discover Themes: "Откриване на теми"
   Refresh: "Опресняване"
@@ -3543,6 +3558,8 @@ Subscription Groups:
   Show Channels in All: Показване на каналите във „Всички“
   Show Channels in All Description: Когато е изключено, каналите, които са само в тази група, се скриват от емисията с абонаменти „Всички“.
   All Hidden From All: Всички канали от текущия профил са скрити от емисията „Всички“.
+  Ungrouped: Без група
+  No Ungrouped Channels: Всеки канал в текущия профил е в група.
 Yattee Server:
   API Error (Click to copy): Грешка в сървъра Yattee (щракнете за копиране)
   Unsupported page: Тази страница не е достъпна със сървъра Yattee. Включете „{fallbackSetting}“, за да я заредите чрез локалния интерфейс.

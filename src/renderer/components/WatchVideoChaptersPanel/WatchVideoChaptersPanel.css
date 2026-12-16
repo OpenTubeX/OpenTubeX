@@ -4,6 +4,7 @@
   dark player overlay, so its colors are mapped to theme variables here.
 */
 .watchVideoChaptersPanel {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-block-size: 0;
@@ -24,21 +25,7 @@
 .watchVideoChaptersPanel :deep(.chaptersWrapper) {
   /* One chapter row and the list's padding */
   min-block-size: 90px;
-  max-block-size: var(--chapters-max-block-size, 480px);
-  resize: vertical;
-}
-
-/* Matches the playlist panel's resize handle. */
-.watchVideoChaptersPanel :deep(.chaptersWrapper::-webkit-resizer) {
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      var(--tertiary-text-color) 55% 61%,
-      transparent 61% 70%,
-      var(--tertiary-text-color) 70% 76%,
-      transparent 76%
-    ) var(--card-bg-color);
+  max-block-size: var(--panel-resize-size, 480px);
 }
 
 @media (pointer: coarse) {

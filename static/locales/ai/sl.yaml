@@ -49,6 +49,7 @@ Compact side navigation: Strni stransko krmarjenje
 Expand side navigation: Razširi stransko krmarjenje
 Right-click or hold to see history: Za ogled zgodovine kliknite z desno tipko ali pridržite
 Resize Tab Bar: Spremeni velikost vrstice z zavihki
+Resize Panel: Spremeni velikost plošče
 Go to page: Pojdi na stran {page}
 Close Banner: Zapri pasico
 Find in page: Najdi na strani
@@ -85,6 +86,10 @@ Search Bar:
   Search: Iskanje
   Video Link: "Videoposnetek: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Odpri v novih zavihkih
+  Videos Added to Queue: '{count} videoposnetek dodan v čakalno vrsto | {count} videoposnetka dodana v čakalno vrsto | {count} videoposnetki dodani v čakalno vrsto | {count} videoposnetkov dodanih v čakalno vrsto'
+  Videos Failed to Load: '{count} videoposnetka ni bilo mogoče naložiti, zato je bil izpuščen | {count} videoposnetkov ni bilo mogoče naložiti, zato sta bila izpuščena | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni | {count} videoposnetkov ni bilo mogoče naložiti, zato so bili izpuščeni'
+  Opened Videos in Background Tabs: '{count} videoposnetek odprt v zavihku v ozadju | {count} videoposnetka odprta v zavihkih v ozadju | {count} videoposnetki odprti v zavihkih v ozadju | {count} videoposnetkov odprtih v zavihkih v ozadju'
 Search character limit: Iskalna poizvedba presega omejitev {searchCharacterLimit} znakov
 Search Listing:
   Label:
@@ -1973,6 +1978,7 @@ Settings:
     Select Takeout data: "Izberite podatke za uvoz"
     Import selected data: "Uvozi izbrane podatke"
     No supported Takeout data: "V tem ZIP-u ni bilo najdenih podprtih podatkov YouTube."
+    Unsupported ZIP compression: "Ta datoteka ZIP uporablja način stiskanja, ki ga OpenTubeX ne zna prebrati. Uvozite izvirno datoteko ali jo znova zapakirajte s standardnim stiskanjem ZIP."
     Data And Storage: Podatki in shramba
     Profile Directory: Mapa profila
     Open Profile Directory: Odpri mapo profila
@@ -3922,9 +3928,18 @@ Channels:
   Last Upload: Zadnje nalaganje {time}
   Inactive Channels: Nedejavni kanali
   Inactive Notification: '{count} naročeni kanal že {period} ni naložil ničesar | {count} naročena kanala že {period} nista naložila ničesar | {count} naročeni kanali že {period} niso naložili ničesar | {count} naročenih kanalov že {period} ni naložilo ničesar'
+  Last Upload Unknown: Zadnje nalaganje neznano
+  Refresh Failed: Osvežitev ni uspela
+  List View: Pogled seznama
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Želite prekiniti naročnino na {count} kanal? | Želite prekiniti naročnino na {count} kanala? | Želite prekiniti naročnino na {count} kanale? | Želite prekiniti naročnino na {count} kanalov?
+  Selected Channels Hidden: '{count} od njih ni prikazan pri trenutnem iskanju, filtru ali skupini. | {count} od njih nista prikazana pri trenutnem iskanju, filtru ali skupini. | {count} od njih niso prikazani pri trenutnem iskanju, filtru ali skupini. | {count} od njih ni prikazanih pri trenutnem iskanju, filtru ali skupini.'
+  Unsubscribed From Channels: Naročnina na {count} kanal je prekinjena | Naročnina na {count} kanala je prekinjena | Naročnina na {count} kanale je prekinjena | Naročnina na {count} kanalov je prekinjena
   Sort By:
     Last Upload Newest: Zadnje nalaganje (najnovejše)
     Last Upload Oldest: Zadnje nalaganje (najstarejše)
+    Recently Added: Nedavno dodani
 Theme Discovery:
   Discover Themes: "Odkrij teme"
   Refresh: "Osveži"
@@ -4104,6 +4119,8 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale v Vse
   Show Channels in All Description: Ko je onemogočeno, so kanali, ki pripadajo samo tej skupini, skriti iz vira naročnin Vse.
   All Hidden From All: Vsi kanali v trenutnem profilu so skriti iz vira Vse.
+  Ungrouped: Brez skupine
+  No Ungrouped Channels: Vsak kanal v trenutnem profilu je v skupini.
 Yattee Server:
   API Error (Click to copy): Napaka strežnika Yattee (kliknite za kopiranje)
   Unsupported page: Ta stran s strežnikom Yattee ni na voljo. Vklopite nastavitev »{fallbackSetting}«, da jo naložite z lokalnim APV.

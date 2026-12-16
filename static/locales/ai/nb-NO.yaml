@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Frigjør {count} faner
 Tabs Unloaded To Free Memory: '{count} fane du ikke har brukt nylig, ble frigjort for å spare minne | {count} faner du ikke har brukt nylig, ble frigjort for å spare minne'
 Resize Tab Bar: Endre størrelsen på fanelinjen
+Resize Panel: Endre størrelse på panelet
 Find in page: Finn på siden
 Previous match: Forrige treff
 Next match: Neste treff
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "Velg dataene som skal importeres"
     Import selected data: "Importer valgte data"
     No supported Takeout data: "Ingen støttede YouTube-data ble funnet i denne ZIP-filen."
+    Unsupported ZIP compression: "Denne ZIP-filen bruker en komprimeringsmetode som OpenTubeX ikke kan lese. Importer den opprinnelige filen, eller pakk den på nytt med standard ZIP-komprimering."
     Data And Storage: Data og lagring
     Profile Directory: Profilmappe
     Open Profile Directory: Åpne profilmappen
@@ -3326,13 +3328,26 @@ Channels:
   Last Upload: Siste opplasting {time}
   Inactive Channels: Inaktive kanaler
   Inactive Notification: 1 abonnert kanal har ikke lastet opp noe på {period} | {count} abonnerte kanaler har ikke lastet opp noe på {period}
+  Last Upload Unknown: Siste opplasting ukjent
+  Refresh Failed: Oppdatering mislyktes
+  List View: Listevisning
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Oppheve abonnementet på 1 kanal? | Oppheve abonnementene på {count} kanaler?
+  Selected Channels Hidden: 1 av dem vises ikke med gjeldende søk, filter eller gruppe. | {count} av dem vises ikke med gjeldende søk, filter eller gruppe.
+  Unsubscribed From Channels: Abonnementet på 1 kanal er opphevet | Abonnementene på {count} kanaler er opphevet
   Sort By:
     Last Upload Newest: Siste opplasting (nyeste)
     Last Upload Oldest: Siste opplasting (eldste)
+    Recently Added: Nylig lagt til
 Search Bar:
   Use Suggestion: Bruk forslag
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Åpne i nye faner
+  Videos Added to Queue: '{count} video lagt til i køen | {count} videoer lagt til i køen'
+  Videos Failed to Load: '{count} video kunne ikke lastes inn og ble utelatt | {count} videoer kunne ikke lastes inn og ble utelatt'
+  Opened Videos in Background Tabs: '{count} video åpnet i en bakgrunnsfane | {count} videoer åpnet i bakgrunnsfaner'
 Theme Discovery:
   Discover Themes: "Finn temaer"
   Refresh: "Last inn på nytt"
@@ -3522,6 +3537,8 @@ Subscription Groups:
   Show Channels in All: Vis kanaler i Alle
   Show Channels in All Description: Når dette er deaktivert, skjules kanaler som bare tilhører denne gruppen fra abonnementsstrømmen Alle.
   All Hidden From All: Alle kanaler i den gjeldende profilen er skjult fra strømmen Alle.
+  Ungrouped: Uten gruppe
+  No Ungrouped Channels: Alle kanaler i den gjeldende profilen er i en gruppe.
 Yattee Server:
   API Error (Click to copy): Yattee-tjenerfeil (Klikk her for å kopiere)
   Unsupported page: Denne siden er ikke tilgjengelig med Yattee-tjeneren. Slå på «{fallbackSetting}» for å laste den inn med det lokale API-et.

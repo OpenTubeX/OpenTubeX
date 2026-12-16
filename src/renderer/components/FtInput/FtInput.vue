@@ -208,9 +208,19 @@
       >
         <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
         <!-- Enter in the field already opens what the preview shows. A TV
-             remote moves the focus to it instead, see handleKeyDown(). -->
+             remote moves the focus to it instead, see handleKeyDown(). A
+             preview with actions of its own opens nothing itself, and closes
+             once one of them runs. -->
         <li
-          v-if="$slots.preview"
+          v-if="$slots.preview && previewHasActions"
+          class="previewOption previewActions"
+          @pointerdown.prevent
+          @click="closeOptions"
+        >
+          <slot name="preview" />
+        </li>
+        <li
+          v-else-if="$slots.preview"
           class="previewOption"
           :tabindex="television ? 0 : undefined"
           :role="television ? 'button' : undefined"
@@ -404,6 +414,11 @@ const props = defineProps({
     default: null
   },
   showDataWhenEmpty: {
+    type: Boolean,
+    default: false
+  },
+  /** The preview slot has buttons of its own instead of opening the text. */
+  previewHasActions: {
     type: Boolean,
     default: false
   },
@@ -1145,6 +1160,11 @@ function dismissOptions() {
   searchState.isPointerInList = false
   searchState.keyboardSelectedOptionIndex = -1
   resetSelectedOption()
+}
+
+function closeOptions() {
+  searchState.showOptions = false
+  searchState.isPointerInList = false
 }
 
 function handleFocusOut(event) {

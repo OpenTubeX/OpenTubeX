@@ -30,6 +30,7 @@ import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../renderer/helpers/subscription-profile-details'
 import { profileSyncSnapshot } from '../../renderer/helpers/profileSyncSnapshot'
+import { MAX_COMMENT_RATINGS } from '../../commentRatings.js'
 import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexLiveState, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
 
 const recommendations = createRecommendationStore(db.recommendations)
@@ -2406,6 +2407,53 @@ class ChannelIndex {
   }
 }
 
+/**
+ * The comment ratings YouTube confirmed for the signed-in account, see
+ * `src/commentRatings.js`. A save reads what it may drop first, so writes run
+ * one at a time.
+ */
+class CommentRatings {
+  static runWrite = createSerialQueue()
+
+  static find() {
+    return db.commentRatings.findAsync({})
+  }
+
+  /**
+   * Saves a rating, dropping the oldest ones beyond the limit.
+   * @param {import('../../commentRatings.js').CommentRating} rating
+   * @returns {Promise<string[]>} the IDs of the dropped ratings
+   */
+  static save(rating) {
+    return this.runWrite(async () => {
+      /** @type {string[]} */
+      let removed = []
+      // Most saves are below the limit, which counting finds without reading.
+      if (await db.commentRatings.countAsync({}) >= MAX_COMMENT_RATINGS) {
+        const others = (await db.commentRatings.findAsync({}, { _id: 1, ratedAt: 1 })).filter(doc => doc._id !== rating._id)
+        removed = others.sort((a, b) => a.ratedAt - b.ratedAt)
+          .slice(0, Math.max(0, others.length + 1 - MAX_COMMENT_RATINGS))
+          .map(doc => doc._id)
+      }
+      await db.commentRatings.replaceManyAsync([rating], removed)
+      return removed
+    })
+  }
+
+  /** @param {string[]} ids */
+  static delete(ids) {
+    return this.runWrite(() => db.commentRatings.removeAsync(createIdQuery('_id', ids), { multi: true }))
+  }
+
+  /**
+   * Deletes the ratings of a sign-in that ended, keeping those of a later one.
+   * @param {string} signInId
+   */
+  static deleteSignIn(signInId) {
+    return this.runWrite(() => db.commentRatings.removeAsync({ signInId }, { multi: true }))
+  }
+}
+
 class TabSession {
   static async load(sessionId = 'session') {
     const doc = await db.tabSession.findOneAsync({ _id: sessionId })
@@ -2625,6 +2673,7 @@ function compactAllDatastores() {
     db.feedCache.compactDatafileAsync(),
     db.channelIndex.compactDatafileAsync(),
     db.syncSnapshot.compactDatafileAsync(),
+    db.commentRatings.compactDatafileAsync(),
   ])
 }
 
@@ -2650,6 +2699,7 @@ export {
   SubscriptionCache as subscriptionCache,
   FeedCache as feedCache,
   ChannelIndex as channelIndex,
+  CommentRatings as commentRatings,
   TabSession as tabSession,
 
   scopedHandlers,

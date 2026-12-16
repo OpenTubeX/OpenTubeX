@@ -93,6 +93,7 @@ import store from '../../store/index'
 import { ERROR_TOAST_ICON, formatViewCount, showToast } from '../../helpers/utils'
 import { performYouTubeCommentAction } from '../../helpers/api/youtube-account'
 import { getYouTubeChannelKey } from '../../helpers/youtube-account-state'
+import { getCommentRating, getShownCommentLikeCount, rateComment } from '../../helpers/commentRatings'
 import { youTubeCommentsKey } from './youTubeComments'
 
 const props = defineProps({
@@ -103,68 +104,17 @@ const props = defineProps({
 const { t } = useI18n()
 const comments = inject(youTubeCommentsKey)
 
-// Comments load without the account, so a rating made elsewhere is unknown
-// and only ratings made here show.
-const rating = computed(() => comments.ratings.get(props.comment.id) ?? 'INDIFFERENT')
-const likeCount = computed(() => (props.comment.likes ?? 0) + (rating.value === 'LIKE' ? 1 : 0))
+const rating = computed(() => getCommentRating(props.comment.id) ?? 'INDIFFERENT')
+const likeCount = computed(() => getShownCommentLikeCount(props.comment.id, props.comment.likes ?? 0))
 const isOwnComment = computed(() => (comments.channelId.value !== null && props.comment.authorId === comments.channelId.value) ||
   (comments.postedBy.has(props.comment.id) && comments.postedBy.get(props.comment.id) === getYouTubeChannelKey(store.getters.getYouTubeAccount)))
 
 const deleting = ref(false)
 const showDeletePrompt = ref(false)
 
-// Ratings go out one at a time, in the order they were clicked.
-let pendingRating = Promise.resolve()
-let pendingRatings = 0
-// The rating YouTube has, which a failed rating returns to, and its channel.
-let confirmed = { channelKey: null, rating: 'INDIFFERENT' }
-
 /** @param {'LIKE' | 'DISLIKE'} type */
 function rate(type) {
-  const commentId = props.comment.id
-  const target = comments.target.value
-  const previous = rating.value
-  const next = previous === type ? 'INDIFFERENT' : type
-  const channelKey = getYouTubeChannelKey(store.getters.getYouTubeAccount)
-  const sameChannel = () => getYouTubeChannelKey(store.getters.getYouTubeAccount) === channelKey
-  // Another channel's rating from earlier clicks does not apply.
-  if (pendingRatings === 0 || confirmed.channelKey !== channelKey) confirmed = { channelKey, rating: previous }
-  setRating(commentId, next)
-
-  // Liking replaces a dislike and the reverse, like on YouTube.
-  const action = next === 'LIKE' ? 'like' : next === 'DISLIKE' ? 'dislike' : previous === 'LIKE' ? 'unlike' : 'undislike'
-  pendingRatings++
-  pendingRating = pendingRating.then(async () => {
-    try {
-      // Switching channels or accounts before an earlier rating finished
-      // drops this one, so it cannot rate as the other channel.
-      if (!sameChannel()) return
-      await performYouTubeCommentAction(action, commentId, target)
-      if (sameChannel()) confirmed = { channelKey, rating: next }
-    } catch (error) {
-      console.error(error)
-      showToast({
-        message: t('YouTube Account.Rating Failed', { error: error?.message ?? String(error) }),
-        icon: ERROR_TOAST_ICON
-      })
-    } finally {
-      pendingRatings--
-      // Once every click went out, show the rating YouTube has.
-      if (pendingRatings === 0 && sameChannel()) setRating(commentId, confirmed.rating)
-    }
-  })
-}
-
-/**
- * @param {string} commentId
- * @param {'LIKE' | 'DISLIKE' | 'INDIFFERENT'} value
- */
-function setRating(commentId, value) {
-  if (value === 'INDIFFERENT') {
-    comments.ratings.delete(commentId)
-  } else {
-    comments.ratings.set(commentId, value)
-  }
+  rateComment(props.comment.id, comments.target.value, type, props.comment.likes ?? 0)
 }
 
 function toggleReply() {

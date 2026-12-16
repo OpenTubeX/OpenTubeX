@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descarregar {count} separador | Descarregar {count} separadores
 Tabs Unloaded To Free Memory: Para libertar memória, foi descarregado {count} separador que não utilizou recentemente | Para libertar memória, foram descarregados {count} de separadores que não utilizou recentemente | Para libertar memória, foram descarregados {count} separadores que não utilizou recentemente
 Resize Tab Bar: Redimensionar barra de separadores
+Resize Panel: Redimensionar painel
 Find in page: Localizar na página
 Previous match: Correspondência anterior
 Next match: Correspondência seguinte
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "Selecione os dados a importar"
     Import selected data: "Importar dados selecionados"
     No supported Takeout data: "Não foram encontrados dados do YouTube compatíveis neste ZIP."
+    Unsupported ZIP compression: "Este ficheiro ZIP usa um método de compressão que o OpenTubeX não consegue ler. Importe o ficheiro original ou volte a comprimi-lo com a compressão ZIP padrão."
     Data And Storage: Dados e armazenamento
     Profile Directory: Pasta do perfil
     Open Profile Directory: Abrir pasta do perfil
@@ -3322,13 +3324,26 @@ Channels:
   Last Upload: Último carregamento {time}
   Inactive Channels: Canais inativos
   Inactive Notification: '{count} canal subscrito não carrega nada há {period} | {count} de canais subscritos não carregam nada há {period} | {count} canais subscritos não carregam nada há {period}'
+  Last Upload Unknown: Último carregamento desconhecido
+  Refresh Failed: Falha ao atualizar
+  List View: Vista em lista
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Remover a inscrição de {count} canal? | Remover a inscrição de {count} de canais? | Remover a inscrição de {count} canais?
+  Selected Channels Hidden: '{count} deles não é mostrado com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais. | {count} deles não são mostrados com a pesquisa, o filtro ou o grupo atuais.'
+  Unsubscribed From Channels: Inscrição removida de {count} canal | Inscrição removida de {count} de canais | Inscrição removida de {count} canais
   Sort By:
     Last Upload Newest: Último carregamento (mais recente)
     Last Upload Oldest: Último carregamento (mais antigo)
+    Recently Added: Adicionados recentemente
 Search Bar:
   Use Suggestion: Usar sugestão
   Video Link: "Vídeo: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Abrir em novos separadores
+  Videos Added to Queue: '{count} vídeo adicionado à fila | {count} de vídeos adicionados à fila | {count} vídeos adicionados à fila'
+  Videos Failed to Load: 'Não foi possível carregar {count} vídeo, que foi omitido | Não foi possível carregar {count} de vídeos, que foram omitidos | Não foi possível carregar {count} vídeos, que foram omitidos'
+  Opened Videos in Background Tabs: '{count} vídeo aberto num separador em segundo plano | {count} de vídeos abertos em separadores em segundo plano | {count} vídeos abertos em separadores em segundo plano'
 Theme Discovery:
   Discover Themes: "Descobrir temas"
   Refresh: "Recarregar"
@@ -3518,6 +3533,8 @@ Subscription Groups:
   Show Channels in All: Mostrar canais em Todos
   Show Channels in All Description: Quando desativado, os canais que pertencem apenas a este grupo ficam ocultos no feed de subscrições Todos.
   All Hidden From All: Todos os canais do perfil atual estão ocultos no feed Todos.
+  Ungrouped: Sem grupo
+  No Ungrouped Channels: Todos os canais do perfil atual estão num grupo.
 Yattee Server:
   API Error (Click to copy): Erro no servidor Yattee (clique para copiar)
   Unsupported page: Esta página não está disponível com o servidor Yattee. Ative «{fallbackSetting}» para a carregar com a API local.

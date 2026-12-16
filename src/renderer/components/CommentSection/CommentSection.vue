@@ -559,7 +559,6 @@ const youTubeComments = {
   replyingTo: ref(null),
   // The comment open for editing, one at a time like replies.
   editing: ref(null),
-  ratings: reactive(new Map()),
   // The channel each comment posted here belongs to, as its author ID can be
   // missing. Kept in memory only, as the key contains the sign-in token.
   postedBy: reactive(new Map()),
@@ -642,7 +641,6 @@ const youTubeEditing = youTubeComments.editing
 watch([() => props.id, () => getYouTubeChannelKey(store.getters.getYouTubeAccount)], () => {
   youTubeComments.replyingTo.value = null
   youTubeComments.editing.value = null
-  youTubeComments.ratings.clear()
 })
 
 /**

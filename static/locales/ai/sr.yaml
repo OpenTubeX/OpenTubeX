@@ -64,6 +64,7 @@ Tabs Unloaded To Free Memory: Ради ослобађања меморије у�
 Compact side navigation: Скупи бочну навигацију
 Expand side navigation: Прошири бочну навигацију
 Resize Tab Bar: Промени величину траке картица
+Resize Panel: Промени величину панела
 Find in page: Пронађи на страници
 Previous match: Претходно подударање
 Next match: Следеће подударање
@@ -1747,6 +1748,7 @@ Settings:
     Select Takeout data: "Изаберите податке за увоз"
     Import selected data: "Увези изабране податке"
     No supported Takeout data: "У овом ZIP-у нису пронађени подржани YouTube подаци."
+    Unsupported ZIP compression: "Ова ZIP датотека користи метод компресије који OpenTubeX не може да прочита. Увезите оригиналну датотеку или је поново спакујте стандардном ZIP компресијом."
     Data And Storage: Подаци и складиште
     Profile Directory: Фасцикла профила
     Open Profile Directory: Отвори фасциклу профила
@@ -3409,15 +3411,28 @@ Channels:
   Last Upload: Последње отпремање {time}
   Inactive Channels: Неактивни канали
   Inactive Notification: '{period} без отпремања: {count} праћени канал | {period} без отпремања: {count} праћена канала | {period} без отпремања: {count} праћених канала'
+  Last Upload Unknown: Последње отпремање непознато
+  Refresh Failed: Освежавање није успело
+  List View: Приказ листе
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Прекинути праћење {count} канала? | Прекинути праћење {count} канала? | Прекинути праћење {count} канала?
+  Selected Channels Hidden: '{count} од њих се не приказује уз тренутну претрагу, филтер или групу. | {count} од њих се не приказују уз тренутну претрагу, филтер или групу. | {count} од њих се не приказује уз тренутну претрагу, филтер или групу.'
+  Unsubscribed From Channels: Прекинуто праћење {count} канала | Прекинуто праћење {count} канала | Прекинуто праћење {count} канала
   Sort By:
     Last Upload Newest: Последње отпремање (најновије)
     Last Upload Oldest: Последње отпремање (најстарије)
+    Recently Added: Недавно додати
 Search Bar:
   Use Suggestion: Користи предлог
   Open Search Container: Отвори поље за претрагу
   Search: Претрага
   Video Link: "Видео: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Отвори у новим картицама
+  Videos Added to Queue: '{count} видео је додат у ред | {count} видеа су додата у ред | {count} видеа је додато у ред'
+  Videos Failed to Load: '{count} видео није могао да се учита и изостављен је | {count} видеа нису могла да се учитају и изостављена су | {count} видеа није могло да се учита и изостављено је'
+  Opened Videos in Background Tabs: '{count} видео је отворен у картици у позадини | {count} видеа су отворена у картицама у позадини | {count} видеа је отворено у картицама у позадини'
 Theme Discovery:
   Discover Themes: "Откриј теме"
   Refresh: "Освежи"
@@ -3607,6 +3622,8 @@ Subscription Groups:
   Show Channels in All: Прикажи канале у Све
   Show Channels in All Description: Када је онемогућено, канали који припадају само овој групи сакривени су из фида претплата Све.
   All Hidden From All: Сви канали у тренутном профилу су сакривени из фида Све.
+  Ungrouped: Без групе
+  No Ungrouped Channels: Сваки канал у тренутном профилу је у групи.
 Yattee Server:
   API Error (Click to copy): Грешка Yattee сервера (Кликнути за копирање)
   Unsupported page: Ова страница није доступна са Yattee сервером. Укључите „{fallbackSetting}“ да бисте је учитали помоћу локалног API-ја.

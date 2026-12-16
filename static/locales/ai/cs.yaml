@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Uvolnit {count} kartu | Uvolnit {count} karty | Uvolnit {count} karet
 Tabs Unloaded To Free Memory: Kvůli nedostatku paměti byla uvolněna {count} karta, kterou jste v poslední době nepoužili | Kvůli nedostatku paměti byly uvolněny {count} karty, které jste v poslední době nepoužili | Kvůli nedostatku paměti bylo uvolněno {count} karet, které jste v poslední době nepoužili
 Resize Tab Bar: Změnit velikost panelu karet
+Resize Panel: Změnit velikost panelu
 Find in page: Najít na stránce
 Previous match: Předchozí výskyt
 Next match: Další výskyt
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "Vyberte data k importu"
     Import selected data: "Importovat vybraná data"
     No supported Takeout data: "V tomto ZIP nebyla nalezena podporovaná data YouTube."
+    Unsupported ZIP compression: "Tento soubor ZIP používá metodu komprese, kterou OpenTubeX neumí přečíst. Importujte původní soubor nebo jej znovu zabalte se standardní kompresí ZIP."
     Data And Storage: Data a úložiště
     Profile Directory: Složka profilu
     Open Profile Directory: Otevřít složku profilu
@@ -3321,9 +3323,18 @@ Channels:
   Last Upload: Naposledy nahráno {time}
   Inactive Channels: Neaktivní kanály
   Inactive Notification: 1 odebíraný kanál už {period} nic nenahrál | {count} odebírané kanály už {period} nic nenahrály | {count} odebíraných kanálů už {period} nic nenahrálo
+  Last Upload Unknown: Poslední nahrání neznámé
+  Refresh Failed: Obnovení se nezdařilo
+  List View: Zobrazení seznamu
+  Channel Column: Kanál
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Zrušit odběr 1 kanálu? | Zrušit odběr {count} kanálů? | Zrušit odběr {count} kanálů?
+  Selected Channels Hidden: 1 z nich se při aktuálním hledání, filtru nebo skupině nezobrazuje. | {count} z nich se při aktuálním hledání, filtru nebo skupině nezobrazují. | {count} z nich se při aktuálním hledání, filtru nebo skupině nezobrazuje.
+  Unsubscribed From Channels: Odběr 1 kanálu byl zrušen | Odběr {count} kanálů byl zrušen | Odběr {count} kanálů byl zrušen
   Sort By:
     Last Upload Newest: Poslední nahrání (nejnovější)
     Last Upload Oldest: Poslední nahrání (nejstarší)
+    Recently Added: Nedávno přidané
 Theme Discovery:
   Discover Themes: "Objevovat motivy"
   Refresh: "Obnovit"
@@ -3434,6 +3445,10 @@ Search Bar:
   Use Suggestion: Použít návrh
   Video Link: "Video: {title}"
   Channel Link: "Kanál: {title}"
+  Open in New Tabs: Otevřít v nových kartách
+  Videos Added to Queue: '{count} video přidáno do fronty | {count} videa přidána do fronty | {count} videí přidáno do fronty'
+  Videos Failed to Load: '{count} video se nepodařilo načíst a bylo vynecháno | {count} videa se nepodařilo načíst a byla vynechána | {count} videí se nepodařilo načíst a bylo vynecháno'
+  Opened Videos in Background Tabs: '{count} video otevřeno na kartě na pozadí | {count} videa otevřena na kartách na pozadí | {count} videí otevřeno na kartách na pozadí'
 
 Native Permissions:
   Local Network Denied: "Oprávnění k zařízením v okolí bylo zamítnuto."
@@ -3518,6 +3533,8 @@ Subscription Groups:
   Show Channels in All: Zobrazovat kanály ve Vše
   Show Channels in All Description: Pokud je vypnuto, kanály zařazené pouze v této skupině se skryjí z kanálu odběrů Vše.
   All Hidden From All: Všechny kanály v aktuálním profilu jsou skryté z kanálu Vše.
+  Ungrouped: Bez skupiny
+  No Ungrouped Channels: Každý kanál v aktuálním profilu je ve skupině.
 Yattee Server:
   API Error (Click to copy): Chyba serveru Yattee (kliknutím zkopírujete)
   Unsupported page: Tato stránka není se serverem Yattee dostupná. Zapněte „{fallbackSetting}“, chcete-li ji načíst pomocí lokálního API.

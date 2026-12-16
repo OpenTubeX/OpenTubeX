@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Poista {count} välilehteä muistista
 Tabs Unloaded To Free Memory: Muistin vapauttamiseksi poistettiin {count} välilehti, jota et ole käyttänyt äskettäin | Muistin vapauttamiseksi poistettiin {count} välilehteä, joita et ole käyttänyt äskettäin
 Resize Tab Bar: Muuta välilehtipalkin kokoa
+Resize Panel: Muuta paneelin kokoa
 Find in page: Hae sivulta
 Previous match: Edellinen osuma
 Next match: Seuraava osuma
@@ -1722,6 +1723,7 @@ Settings:
     Select Takeout data: "Valitse tuotavat tiedot"
     Import selected data: "Tuo valitut tiedot"
     No supported Takeout data: "Tästä ZIP-tiedostosta ei löytynyt tuettuja YouTube-tietoja."
+    Unsupported ZIP compression: "Tämä ZIP-tiedosto käyttää pakkausmenetelmää, jota OpenTubeX ei pysty lukemaan. Tuo alkuperäinen tiedosto tai pakkaa se uudelleen tavallisella ZIP-pakkauksella."
     Data And Storage: Tiedot ja tallennustila
     Profile Directory: Profiilikansio
     Open Profile Directory: Avaa profiilikansio
@@ -3330,14 +3332,27 @@ Channels:
   Last Upload: Viimeisin lataus {time}
   Inactive Channels: Passiiviset kanavat
   Inactive Notification: '{period} ilman latauksia: 1 tilattu kanava | {period} ilman latauksia: {count} tilattua kanavaa'
+  Last Upload Unknown: Viimeisin lataus tuntematon
+  Refresh Failed: Päivitys epäonnistui
+  List View: Listanäkymä
+  Channel Column: Kanava
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Perutaanko 1 kanavan tilaus? | Perutaanko {count} kanavan tilaus?
+  Selected Channels Hidden: 1 niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä. | {count} niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä.
+  Unsubscribed From Channels: 1 kanavan tilaus peruttu | {count} kanavan tilaus peruttu
   Sort By:
     Last Upload Newest: Viimeisin lataus (uusin)
     Last Upload Oldest: Viimeisin lataus (vanhin)
+    Recently Added: Viimeksi lisätyt
 Search Bar:
   Use Suggestion: Käytä ehdotusta
   Open Search Container: Avaa hakukenttä
   Video Link: "Video: {title}"
   Channel Link: "Kanava: {title}"
+  Open in New Tabs: Avaa uusissa välilehdissä
+  Videos Added to Queue: '{count} video lisättiin jonoon | {count} videota lisättiin jonoon'
+  Videos Failed to Load: '{count} videota ei voitu ladata, joten se jätettiin pois | {count} videota ei voitu ladata, joten ne jätettiin pois'
+  Opened Videos in Background Tabs: '{count} video avattiin taustavälilehdessä | {count} videota avattiin taustavälilehdissä'
 Theme Discovery:
   Discover Themes: "Löydä teemoja"
   Refresh: "Päivitä"
@@ -3527,6 +3542,8 @@ Subscription Groups:
   Show Channels in All: Näytä kanavat Kaikki-syötteessä
   Show Channels in All Description: Kun tämä on pois käytöstä, vain tähän ryhmään kuuluvat kanavat piilotetaan Kaikki-tilaussyötteestä.
   All Hidden From All: Kaikki nykyisen profiilin kanavat on piilotettu Kaikki-syötteestä.
+  Ungrouped: Ryhmättömät
+  No Ungrouped Channels: Jokainen nykyisen profiilin kanava kuuluu ryhmään.
 Yattee Server:
   API Error (Click to copy): Yattee-palvelimen virhe (Kopioi napsauttamalla)
   Unsupported page: Tämä sivu ei ole käytettävissä Yattee-palvelimen kanssa. Ota käyttöön ”{fallbackSetting}”, niin sivu ladataan paikallisella API:lla.

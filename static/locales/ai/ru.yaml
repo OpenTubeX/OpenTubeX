@@ -35,6 +35,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Выгрузить {count} вкладку | Выгрузить {count} вкладки | Выгрузить {count} вкладок
 Tabs Unloaded To Free Memory: Чтобы освободить память, выгружена {count} вкладка, которой вы давно не пользовались | Чтобы освободить память, выгружены {count} вкладки, которыми вы давно не пользовались | Чтобы освободить память, выгружено {count} вкладок, которыми вы давно не пользовались
 Resize Tab Bar: Изменить размер панели вкладок
+Resize Panel: Изменить размер панели
 Version {versionNumber} is now available.: Доступна новая версия {versionNumber}.
 See changes and update: Посмотреть изменения и обновить
 Dismiss: Отклонить
@@ -1679,6 +1680,7 @@ Settings:
     Select Takeout data: "Выберите данные для импорта"
     Import selected data: "Импортировать выбранные данные"
     No supported Takeout data: "В этом ZIP не найдены поддерживаемые данные YouTube."
+    Unsupported ZIP compression: "Этот ZIP-файл использует метод сжатия, который OpenTubeX не может прочитать. Импортируйте исходный файл или перепакуйте его со стандартным сжатием ZIP."
     Data And Storage: Данные и хранилище
     Profile Directory: Папка профиля
     Open Profile Directory: Открыть папку профиля
@@ -3286,13 +3288,26 @@ Channels:
   Last Upload: Последняя загрузка {time}
   Inactive Channels: Неактивные каналы
   Inactive Notification: '{count} канал из подписок ничего не загружал уже {period} | {count} канала из подписок ничего не загружали уже {period} | {count} каналов из подписок ничего не загружали уже {period}'
+  Last Upload Unknown: Последняя загрузка неизвестна
+  Refresh Failed: Не удалось обновить
+  List View: Вид списком
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Отписаться от {count} канала? | Отписаться от {count} каналов? | Отписаться от {count} каналов?
+  Selected Channels Hidden: '{count} из них не отображается при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе.'
+  Unsubscribed From Channels: Вы отписались от {count} канала | Вы отписались от {count} каналов | Вы отписались от {count} каналов
   Sort By:
     Last Upload Newest: Последняя загрузка (сначала новые)
     Last Upload Oldest: Последняя загрузка (сначала старые)
+    Recently Added: Недавно добавленные
 Search Bar:
   Use Suggestion: Использовать подсказку
   Video Link: "Видео: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Открыть в новых вкладках
+  Videos Added to Queue: '{count} видео добавлено в очередь | {count} видео добавлены в очередь | {count} видео добавлено в очередь'
+  Videos Failed to Load: 'Не удалось загрузить {count} видео, оно пропущено | Не удалось загрузить {count} видео, они пропущены | Не удалось загрузить {count} видео, они пропущены'
+  Opened Videos in Background Tabs: '{count} видео открыто в фоновой вкладке | {count} видео открыты в фоновых вкладках | {count} видео открыто в фоновых вкладках'
 Theme Discovery:
   Discover Themes: "Найти темы"
   Refresh: "Обновить"
@@ -3487,6 +3502,8 @@ Subscription Groups:
   Show Channels in All: Показывать каналы во «Все»
   Show Channels in All Description: Если отключено, каналы, входящие только в эту группу, скрываются из ленты подписок «Все».
   All Hidden From All: Все каналы текущего профиля скрыты из ленты «Все».
+  Ungrouped: Без группы
+  No Ungrouped Channels: Все каналы текущего профиля распределены по группам.
 Yattee Server:
   API Error (Click to copy): Ошибка сервера Yattee (Нажмите, чтобы скопировать)
   Unsupported page: Эта страница недоступна при использовании сервера Yattee. Включите настройку «{fallbackSetting}», чтобы загрузить её через локальный API.

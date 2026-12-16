@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descarcă {count} filă din memorie | Descarcă {count} file din memorie
 Tabs Unloaded To Free Memory: Pentru a elibera memorie, s-a descărcat {count} filă pe care nu ați mai folosit-o recent | Pentru a elibera memorie, s-au descărcat {count} file pe care nu le-ați mai folosit recent | Pentru a elibera memorie, s-au descărcat {count} de file pe care nu le-ați mai folosit recent
 Resize Tab Bar: Redimensionează bara de file
+Resize Panel: Redimensionează panoul
 Find in page: Caută în pagină
 Previous match: Potrivirea anterioară
 Next match: Potrivirea următoare
@@ -1721,6 +1722,7 @@ Settings:
     Select Takeout data: "Selectează datele de importat"
     Import selected data: "Importă datele selectate"
     No supported Takeout data: "Nu s-au găsit date YouTube acceptate în acest ZIP."
+    Unsupported ZIP compression: "Acest fișier ZIP folosește o metodă de compresie pe care OpenTubeX nu o poate citi. Importați fișierul original sau rearhivați-l cu compresia ZIP standard."
     Data And Storage: Date și spațiu de stocare
     Profile Directory: Directorul profilului
     Open Profile Directory: Deschide directorul profilului
@@ -3327,13 +3329,26 @@ Channels:
   Last Upload: Ultima încărcare {time}
   Inactive Channels: Canale inactive
   Inactive Notification: 1 canal la care sunteți abonat nu a mai încărcat nimic de {period} | {count} canale la care sunteți abonat nu au mai încărcat nimic de {period} | {count} de canale la care sunteți abonat nu au mai încărcat nimic de {period}
+  Last Upload Unknown: Ultima încărcare necunoscută
+  Refresh Failed: Reîmprospătarea a eșuat
+  List View: Vizualizare listă
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Vă dezabonați de la 1 canal? | Vă dezabonați de la {count} canale? | Vă dezabonați de la {count} de canale?
+  Selected Channels Hidden: 1 dintre ele nu este afișat cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent.
+  Unsubscribed From Channels: V-ați dezabonat de la 1 canal | V-ați dezabonat de la {count} canale | V-ați dezabonat de la {count} de canale
   Sort By:
     Last Upload Newest: Ultima încărcare (cea mai nouă)
     Last Upload Oldest: Ultima încărcare (cea mai veche)
+    Recently Added: Adăugate recent
 Search Bar:
   Use Suggestion: Folosește sugestia
   Video Link: "Videoclip: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Deschide în file noi
+  Videos Added to Queue: '{count} videoclip a fost adăugat în coadă | {count} videoclipuri au fost adăugate în coadă | {count} de videoclipuri au fost adăugate în coadă'
+  Videos Failed to Load: '{count} videoclip nu a putut fi încărcat și a fost omis | {count} videoclipuri nu au putut fi încărcate și au fost omise | {count} de videoclipuri nu au putut fi încărcate și au fost omise'
+  Opened Videos in Background Tabs: '{count} videoclip a fost deschis într-o filă în fundal | {count} videoclipuri au fost deschise în file în fundal | {count} de videoclipuri au fost deschise în file în fundal'
 Theme Discovery:
   Discover Themes: "Descoperă teme"
   Refresh: "Reîncarcă"
@@ -3523,6 +3538,8 @@ Subscription Groups:
   Show Channels in All: Afișează canalele în Toate
   Show Channels in All Description: Când este dezactivată, canalele care aparțin doar acestui grup sunt ascunse din fluxul de abonamente Toate.
   All Hidden From All: Toate canalele din profilul curent sunt ascunse din fluxul Toate.
+  Ungrouped: Fără grup
+  No Ungrouped Channels: Fiecare canal din profilul curent face parte dintr-un grup.
 Yattee Server:
   API Error (Click to copy): Eroare server Yattee (Faceți clic pentru a copia)
   Unsupported page: Această pagină nu este disponibilă cu serverul Yattee. Activați „{fallbackSetting}” pentru a o încărca prin API-ul local.

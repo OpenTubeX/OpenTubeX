@@ -35,6 +35,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Décharger {count} onglets | Décharger {count} onglets
 Tabs Unloaded To Free Memory: '{count} onglet que vous n’avez pas utilisé récemment a été déchargé pour libérer de la mémoire | {count} d’onglets que vous n’avez pas utilisés récemment ont été déchargés pour libérer de la mémoire | {count} onglets que vous n’avez pas utilisés récemment ont été déchargés pour libérer de la mémoire'
 Resize Tab Bar: Redimensionner la barre d’onglets
+Resize Panel: Redimensionner le panneau
 Find in page: Rechercher dans la page
 Previous match: Résultat précédent
 Next match: Résultat suivant
@@ -1694,6 +1695,7 @@ Settings:
     Select Takeout data: "Sélectionnez les données à importer"
     Import selected data: "Importer les données sélectionnées"
     No supported Takeout data: "Aucune donnée YouTube prise en charge dans ce ZIP."
+    Unsupported ZIP compression: "Ce fichier ZIP utilise une méthode de compression que OpenTubeX ne peut pas lire. Importez le fichier d'origine ou recompressez-le avec la compression ZIP standard."
     Data And Storage: Données et stockage
     Profile Directory: Dossier du profil
     Open Profile Directory: Ouvrir le dossier du profil
@@ -3292,9 +3294,18 @@ Channels:
   Last Upload: Dernière mise en ligne {time}
   Inactive Channels: Chaînes inactives
   Inactive Notification: '{count} chaîne abonnée n’a rien mis en ligne depuis {period} | {count} de chaînes abonnées n’ont rien mis en ligne depuis {period} | {count} chaînes abonnées n’ont rien mis en ligne depuis {period}'
+  Last Upload Unknown: Dernière mise en ligne inconnue
+  Refresh Failed: Échec de l’actualisation
+  List View: Vue en liste
+  Channel Column: Chaîne
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Se désabonner de {count} chaîne ? | Se désabonner de {count} de chaînes ? | Se désabonner de {count} chaînes ?
+  Selected Channels Hidden: '{count} d’entre elles n’est pas affichée avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels.'
+  Unsubscribed From Channels: Désabonné de {count} chaîne | Désabonné de {count} de chaînes | Désabonné de {count} chaînes
   Sort By:
     Last Upload Newest: Dernière mise en ligne (la plus récente)
     Last Upload Oldest: Dernière mise en ligne (la plus ancienne)
+    Recently Added: Ajoutées récemment
 Theme Discovery:
   Discover Themes: "Découvrir des thèmes"
   Refresh: "Actualiser"
@@ -3405,6 +3416,10 @@ Search Bar:
   Use Suggestion: Utiliser la suggestion
   Video Link: "Vidéo: {title}"
   Channel Link: "Chaîne: {title}"
+  Open in New Tabs: Ouvrir dans de nouveaux onglets
+  Videos Added to Queue: '{count} vidéo ajoutée à la file d’attente | {count} de vidéos ajoutées à la file d’attente | {count} vidéos ajoutées à la file d’attente'
+  Videos Failed to Load: '{count} vidéo n’a pas pu être chargée et a été ignorée | {count} de vidéos n’ont pas pu être chargées et ont été ignorées | {count} vidéos n’ont pas pu être chargées et ont été ignorées'
+  Opened Videos in Background Tabs: '{count} vidéo ouverte dans un onglet en arrière-plan | {count} de vidéos ouvertes dans des onglets en arrière-plan | {count} vidéos ouvertes dans des onglets en arrière-plan'
 
 Native Permissions:
   Local Network Denied: "L’autorisation d’accès aux appareils à proximité a été refusée."
@@ -3489,6 +3504,8 @@ Subscription Groups:
   Show Channels in All: Afficher les chaînes dans Tous
   Show Channels in All Description: Lorsque cette option est désactivée, les chaînes présentes uniquement dans ce groupe sont masquées du flux d’abonnements Tous.
   All Hidden From All: Toutes les chaînes du profil actuel sont masquées du flux Tous.
+  Ungrouped: Sans groupe
+  No Ungrouped Channels: Chaque chaîne du profil actuel fait partie d’un groupe.
 Yattee Server:
   API Error (Click to copy): Erreur du serveur Yattee (Cliquez pour copier)
   Unsupported page: Cette page n’est pas disponible avec le serveur Yattee. Activez « {fallbackSetting} » pour la charger avec l’API locale.

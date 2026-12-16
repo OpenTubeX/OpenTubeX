@@ -1179,6 +1179,7 @@
       <div
         v-if="isLoading && watchingPlaylist"
         class="playlistSkeleton watchVideoSideBar watchVideoPlaylist"
+        :style="playlistPanelSize ? { blockSize: `${playlistPanelSize + 140}px` } : null"
         aria-hidden="true"
       >
         <div class="skeletonLine skeletonPlaylistTitle ft-shimmer" />
@@ -1260,6 +1261,7 @@
         <watch-video-sponsor-block
           v-if="showSidebarSponsorBlock && !isLoading && (!customShortsPlayerActive || fullscreenDocks.sponsorBlock.open || shortsPhonePanelsEnabled)"
           class="watchVideoSideBar watchVideoSponsorBlock"
+          :resizable="!fullscreenDocks.sponsorBlock.open"
           :offline="isOffline"
           :loading="sponsorBlockInfoLoading"
           :pending-uuid="sponsorBlockInfoPendingUuid"

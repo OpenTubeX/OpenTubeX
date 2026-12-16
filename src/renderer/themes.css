@@ -35,6 +35,14 @@
   inherits: false;
 }
 
+/* FtPanelResizeHandle writes this to a sidebar panel's list on every frame of
+   a resize. Only the list reads it; inherited, each write would restyle every
+   row in it. */
+@property --panel-resize-size {
+  syntax: '*';
+  inherits: false;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */
@@ -317,6 +325,11 @@ body,
   --destructive-label-color: oklch(from var(--primary-text-color) l 0.08 29deg);
   --destructive-tinted-icon-color: color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg));
   --notice-icon-color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 75deg);
+
+  /* The channel activity dots, green, amber and red like the notice icon. */
+  --activity-recent-color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.15 145deg);
+  --activity-slowing-color: var(--notice-icon-color);
+  --activity-inactive-color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.17 29deg);
   --members-only-color: #1b7331;
   --favorite-icon-filter: grayscale(1) sepia(1) saturate(2.2) hue-rotate(68deg) brightness(0.9);
 

@@ -506,6 +506,13 @@ async function exportUnifiedBackup() {
   }
 }
 
+/** Explain archives that were repacked with compression the ZIP reader lacks. */
+function zipReadErrorMessage(error) {
+  return error?.name === 'UnsupportedZipEntryError'
+    ? t('Settings.Data Settings.Unsupported ZIP compression')
+    : `${t('Settings.Data Settings.Unable to read file')}: ${error}`
+}
+
 async function selectUnifiedBackup() {
   if (backupBusy.value) return
   backupBusy.value = true
@@ -533,7 +540,7 @@ async function selectUnifiedBackup() {
     selectedBackupSections.value = [...backupImportSections.value]
     showBackupImport.value = true
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     backupBusy.value = false
   }
@@ -682,7 +689,10 @@ async function selectTakeoutZip() {
       startIn: START_IN_DIRECTORY,
     })
     if (file === null) { return }
-    const entries = await listYouTubeTakeoutZipEntries(file)
+    // Offer the readable data, and say why other files in the ZIP were skipped.
+    const entries = await listYouTubeTakeoutZipEntries(file, error => {
+      showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
+    })
     if (entries.length === 0) {
       if (await openNewPipeBackupImport(file)) return
       showToast({ message: t('Settings.Data Settings.No supported Takeout data'), icon: ['fas', 'circle-exclamation'] })
@@ -694,7 +704,7 @@ async function selectTakeoutZip() {
     selectedTakeoutTypes.value = [...new Set(entries.map(entry => entry.type))]
     showTakeoutImport.value = true
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
   }
@@ -713,7 +723,7 @@ async function previewSelectedTakeoutData() {
     const preview = await previewTakeoutImport(file, entries, { ...current, subscriptions: primaryProfile.value.subscriptions })
     if (takeoutFile.value === file) takeoutPreview.value = preview
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
   }
@@ -756,7 +766,7 @@ async function importSelectedTakeoutData() {
     }
     closeTakeoutImport()
   } catch (error) {
-    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
   }
