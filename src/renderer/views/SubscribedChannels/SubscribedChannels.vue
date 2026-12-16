@@ -786,7 +786,14 @@ function changeInactiveFor(value) {
 
 const showLastUploads = computed(() => isListView.value || inactiveFor.value > 0 || sortedByLastUpload.value)
 
-const lastUploadChannelIds = computed(() => [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))])
+/** The shown YouTube channels, set once the list paginates */
+const shownYouTubeIds = shallowRef([])
+
+// Sorting and filtering by activity need every channel's last upload, the
+// list only those of the rows it shows.
+const lastUploadChannelIds = computed(() => inactiveFor.value > 0 || sortedByLastUpload.value
+  ? [...new Set([...activeProfileSubscriptions.value, ...store.getters.getSubscriptionRootProfile.subscriptions].map(channel => channel.id))]
+  : shownYouTubeIds.value)
 
 // Counts the channel index saves, in any window, that changed a listed channel's last upload
 const savedLastUploadChanges = ref(0)
@@ -1031,6 +1038,12 @@ const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreCh
   resetOn: [query, activeProfileId, activeGroupId, selectedPlatform],
   focusItem: index => channelsContainer.value?.querySelectorAll('.channel')[index]?.querySelector('.channelName')?.focus()
 })
+
+watch(displayedChannels, (entries) => {
+  const ids = entries.filter(entry => entry.platform === 'youtube').map(entry => entry.key)
+  const shown = shownYouTubeIds.value
+  if (ids.length !== shown.length || ids.some((id, index) => id !== shown[index])) shownYouTubeIds.value = ids
+}, { immediate: true })
 
 const canReorder = computed(() => selectedPlatform.value === 'youtube' && sortBy.value === SORT_BY_OPTIONS.Custom && query.value === '' && inactiveFor.value === 0)
 

@@ -77,12 +77,16 @@ export function createGroupModule({ settingId, update, normalize, membersKey, me
       })
     },
 
-    // The members stay.
+    // The members stay. Without groups left, a filter such as Ungrouped
+    // ends too, so a later first group doesn't bring it back.
     async [names.delete]({ commit, dispatch, state }, groupId) {
-      const saved = await dispatch(update, groups => normalize(groups).filter(group => {
-        return group.id !== groupId
-      }))
-      if (saved && state[names.activeId] === groupId) commit(names.setActiveId, null)
+      let remaining = 0
+      const saved = await dispatch(update, groups => {
+        const kept = normalize(groups).filter(group => group.id !== groupId)
+        remaining = kept.length
+        return kept
+      })
+      if (saved && (state[names.activeId] === groupId || remaining === 0)) commit(names.setActiveId, null)
       return saved
     },
 
@@ -102,7 +106,13 @@ export function createGroupModule({ settingId, update, normalize, membersKey, me
 
   if (names.setMembers) {
     // Adds or removes many members in one save, such as a selection of them
-    actions[names.setMembers] = ({ dispatch }, { groupId, memberIds, included }) => {
+    actions[names.setMembers] = ({ dispatch, getters }, { groupId, memberIds, included }) => {
+      // Saving nothing would still count as an edit for sync
+      const current = getters[names.list].find(group => group.id === groupId)
+      if (current !== undefined) {
+        const members = new Set(current[membersKey])
+        if (memberIds.every(id => members.has(id) === included)) return Promise.resolve(true)
+      }
       return dispatch(update, groups => normalize(groups).map(group => {
         if (group.id !== groupId) return group
         const members = new Set(group[membersKey])

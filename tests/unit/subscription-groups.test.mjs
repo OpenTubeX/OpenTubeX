@@ -138,8 +138,15 @@ test('group edits apply to the saved groups, so edits from other windows and dev
     UNGROUPED_SUBSCRIPTION_GROUP_ID,
   })
   let saved = []
+  let saves = 0
+  const commits = []
   // Every window's store reads and writes the same saved groups
-  const store = { state: {}, commit() {}, dispatch: async (action, update) => { saved = update(saved); return true } }
+  const store = {
+    state: {},
+    getters: { get getSubscriptionGroupList() { return normalizeSubscriptionGroups(saved) } },
+    commit: (mutation, value) => commits.push([mutation, value]),
+    dispatch: async (action, update) => { saves++; saved = update(saved); return true }
+  }
 
   const id = await actions.createSubscriptionGroup(store, { name: 'Music', channelIds: [] })
   // Two windows that both showed the empty group each add a channel
@@ -165,6 +172,15 @@ test('group edits apply to the saved groups, so edits from other windows and dev
   assert.deepEqual(structuredClone(saved), [{ ...news, channelIds: ['UCc', 'UCa', 'UCb'] }])
   await actions.setChannelsInSubscriptionGroup(store, { groupId: 'news', memberIds: ['UCa', 'UCc', 'UCx'], included: false })
   assert.deepEqual(structuredClone(saved), [{ ...news, channelIds: ['UCb'] }])
+  // A change that's already saved isn't saved again, which sync would count as an edit
+  const savesBefore = saves
+  await actions.setChannelsInSubscriptionGroup(store, { groupId: 'news', memberIds: ['UCb'], included: true })
+  assert.equal(saves, savesBefore)
+
+  // Deleting the last group ends the Ungrouped filter, so a later first group doesn't bring it back
+  store.state.activeSubscriptionGroupId = UNGROUPED_SUBSCRIPTION_GROUP_ID
+  await actions.deleteSubscriptionGroup(store, 'news')
+  assert.deepEqual(commits.at(-1), ['setActiveSubscriptionGroupId', null])
 })
 
 test('imported CSV group columns add channels to existing groups and create missing ones', () => {
