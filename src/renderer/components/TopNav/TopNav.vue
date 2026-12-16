@@ -527,7 +527,10 @@ const linkBatchLabel = computed(() => {
   const count = linkPreview.value?.videoIds?.length ?? 0
   return t('Global.Counts.Video Count', { count }, count)
 })
+// The thumbnails load from the video host, like the preview of one link, which
+// only shows with search suggestions.
 const linkBatchThumbnails = computed(() => {
+  if (!enableSearchSuggestions.value) return []
   return linkPreview.value?.videoIds?.slice(0, 3).map(getNotificationThumbnailUrl).filter(Boolean) ?? []
 })
 // The web build opens tabs in the browser, whose popup blocker stops all but the first.

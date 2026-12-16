@@ -568,6 +568,12 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
             import('./notificationHistory')
               .then(({ markBackgroundTabNotificationsRead }) => markBackgroundTabNotificationsRead(path, query))
               .catch(error => console.error('Failed to mark the news of a background tab read', error))
+            // The Watch page, which marks the video as seen, waits for an unloaded tab to be selected.
+            const videoId = lazyLoad ? /^\/watch\/([^/]+)/.exec(path)?.[1] : undefined
+            if (videoId) {
+              Promise.resolve(service.store.dispatch('markSubscriptionVideoAsSeen', videoId))
+                .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
+            }
           }
         }
         return tabId

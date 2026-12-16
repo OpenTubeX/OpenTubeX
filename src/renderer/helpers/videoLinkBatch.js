@@ -18,6 +18,7 @@ const CONCURRENT_REQUESTS = 2
  */
 async function loadLinkedVideos(videoIds) {
   const scope = getDataScope()
+  let scopeChanged = false
   const progress = startProgressBarOperation(store, {
     icon: ['fas', 'link'],
     message: i18n.global.t('Share.Loading Video Information'),
@@ -32,6 +33,10 @@ async function loadLinkedVideos(videoIds) {
     }
     let settled = 0
     videos = await mapConcurrently(videoIds, CONCURRENT_REQUESTS, async (videoId) => {
+      // Another profile's history must not reach this one's queue, also when
+      // its profile is shown again before the batch finishes.
+      if (scope !== getDataScope()) scopeChanged = true
+      if (scopeChanged) return null
       const entry = store.getters.getHistoryCacheById[videoId]
       try {
         return entry ? { ...entry, type: 'video' } : await loadVideoMetadata(videoId, new AbortController().signal)
@@ -45,7 +50,7 @@ async function loadLinkedVideos(videoIds) {
   } finally {
     progress.finish()
   }
-  if (scope !== getDataScope()) return null
+  if (scopeChanged || scope !== getDataScope()) return null
   const loaded = videos.filter(video => video !== null)
   return { videos: loaded, failed: videos.length - loaded.length }
 }
@@ -105,22 +110,28 @@ export async function openLinkedVideosInTabs(videoIds) {
   // Tabs opened without a title would each look it up at once. Those whose
   // title failed to load still do, and their page reports why once selected.
   const loaded = await loadLinkedVideos(videoIds)
-  if (!loaded) return
+  // Without tabs, opening them would navigate the presented tab instead.
+  if (!loaded || !store.getters.getTabsEnabled) return
   const titles = new Map(loaded.videos.map(video => [video.videoId, video.title]))
   // One at a time, so the tabs keep the order of the links. Each tab opened
   // right after the current one goes before those opened earlier.
   const ordered = store.getters.getNewTabPosition === 'afterCurrent' ? videoIds.toReversed() : videoIds
+  let opened = 0
   for (const videoId of ordered) {
-    await openInternalPath({
-      path: `/watch/${videoId}`,
-      title: titles.get(videoId),
+    const path = `/watch/${videoId}`
+    const tab = await openInternalPath({
+      path,
+      // A tab whose title failed to load shows its route, as without a title,
+      // but makes no further request for it until its page loads.
+      title: titles.get(videoId) ?? path,
       doCreateNewTab: true,
       makeActive: false,
       lazyLoad: true,
       incognito
     })
+    if (tab) opened++
   }
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
-    showToast({ message: i18n.global.t('Search Bar.Opened Videos in Background Tabs', { count: videoIds.length }, videoIds.length) })
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && opened > 0) {
+    showToast({ message: i18n.global.t('Search Bar.Opened Videos in Background Tabs', { count: opened }, opened) })
   }
 }
