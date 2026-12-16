@@ -1643,6 +1643,8 @@ Settings:
     Clear Channel Index: Tøm lagra kanalar
     Clear Channel Index Confirmation: Vil du tømme dei lagra kanalane?
     Channel Index Effect: Kanalsider kan ikkje lenger opnast utan nettilgang, og kommandopaletten finn ikkje videoane frå abonnementa dine før dei er lagra på nytt. Abonnementa dine vert ikkje endra.
+    Comment Pins: Festa kommentarar
+    Comment Pins Description: Kommentarar du har festa på videoar og innlegg.
   Subscription Settings:
     Advanced: Avansert
     Pin Header While Scrolling: "Fest sidetoppen ved rulling"
@@ -2112,6 +2114,8 @@ Settings:
     Continue in Browser: 'Hald fram i nettlesaren. OpenTubeX held fram når du er ferdig.'
     Connected with Single Sign-On: 'Tilkopla med einskild pålogging'
     Delete Single Sign-On Account Hint: 'Nettlesaren opnar seg slik at du kan stadfesta slettinga hjå påloggingstenesta di.'
+    Syncing search history: Synkroniserer søkjehistorikk…
+    Syncing pinned comments: Synkroniserer festa kommentarar…
   Proxy Settings:
     Proxy Warning: OpenTubeX har ingen innebygd mellomtenar, men kan kopla til ein ekstern mellomtenar, til dømes Tor som køyrer på maskina di, eller ein SOCKS5-mellomtenar frå enkelte VPN-tenester. Dersom du slår på dette, må du kontrollera at mellomtenaren eller Tor er rett sett opp. Elles kan ikkje OpenTubeX henta data.
     Proxy Username: Brukarnamn for mellomtenar
@@ -2921,10 +2925,8 @@ Video:
   Stream Together:
     Title: "Strøym saman"
     Live With: "Direkte med"
-    Live With Names: "Direkte med {names}"
     More Channels: "+{count}"
     Total Viewers: "1 sjåar totalt | {count} sjåarar totalt"
-    Show Viewers: "Vis sjåarar for kvar kanal"
   Translate Chat Automatically: "Omset meldingar automatisk"
   Translate Chat Message: "Omset melding"
   Show Original Chat Message: "Vis opphavleg melding"
@@ -3636,6 +3638,11 @@ Downloads:
   Subtitle Format: Undertekstformat
   Subtitle Languages: Undertekstspråk
   Subtitle Languages Help: 'Kommaskilde språkveljarar for yt-dlp, til dømes: en.*,de.*'
+  No Subtitles Available: Ingen tekstingar tilgjengelege
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubba)'
+    Descriptive: '{language} (synstolking)'
   Embed Cover Art: Bygg inn miniatyrbiletet som omslagsbilete
   Embed Metadata: Bygg inn tittel, opphavsperson, skildring og kapittel
   Additional yt-dlp Arguments: Fleire argument for yt-dlp

@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Xóa kênh đã lưu
     Clear Channel Index Confirmation: Xóa các kênh đã lưu?
     Channel Index Effect: Trang kênh sẽ không mở được khi ngoại tuyến nữa và bảng lệnh sẽ không tìm thấy video của các kênh đăng ký cho đến khi chúng được lưu lại. Các kênh đăng ký của bạn sẽ không bị thay đổi.
+    Comment Pins: Bình luận đã ghim
+    Comment Pins Description: Các bình luận bạn đã ghim trên video và bài đăng.
   Subscription Settings:
     Advanced: Nâng cao
     Pin Header While Scrolling: "Ghim phần đầu trang khi cuộn"
@@ -1957,6 +1959,8 @@ Settings:
     Continue in Browser: 'Tiếp tục trong trình duyệt. OpenTubeX sẽ tiếp tục khi bạn hoàn tất.'
     Connected with Single Sign-On: 'Đã kết nối bằng đăng nhập một lần'
     Delete Single Sign-On Account Hint: 'Trình duyệt sẽ mở để bạn xác nhận việc xóa với nhà cung cấp đăng nhập.'
+    Syncing search history: Đang đồng bộ lịch sử tìm kiếm…
+    Syncing pinned comments: Đang đồng bộ bình luận đã ghim…
   Proxy Settings:
     IP Block Recovery Script Path: Tập lệnh khôi phục chặn IP
     Running IP block recovery script: Đang chạy tập lệnh khôi phục khi bị chặn IP
@@ -2649,10 +2653,8 @@ Video:
   Stream Together:
     Title: "Cùng phát trực tiếp"
     Live With: "Đang phát cùng"
-    Live With Names: "Đang phát cùng {names}"
     More Channels: "+{count}"
     Total Viewers: "Tổng cộng {count} người đang xem"
-    Show Viewers: "Hiện người xem của từng kênh"
   Translate Chat Automatically: "Tự động dịch tin nhắn"
   Translate Chat Message: "Dịch tin nhắn"
   Show Original Chat Message: "Hiện tin nhắn gốc"
@@ -3259,6 +3261,11 @@ Downloads:
   Subtitle Format: Định dạng phụ đề
   Subtitle Languages: Ngôn ngữ phụ đề
   Subtitle Languages Help: 'Bộ chọn ngôn ngữ yt-dlp phân tách bằng dấu phẩy, ví dụ: en.*,de.*'
+  No Subtitles Available: Không có phụ đề
+  Audio Track:
+    Original: '{language} (gốc)'
+    Dubbed: '{language} (lồng tiếng)'
+    Descriptive: '{language} (mô tả âm thanh)'
   Embed Cover Art: Nhúng hình thu nhỏ làm ảnh bìa
   Embed Metadata: Nhúng tiêu đề, tác giả, mô tả và chương
   Additional yt-dlp Arguments: Đối số yt-dlp bổ sung

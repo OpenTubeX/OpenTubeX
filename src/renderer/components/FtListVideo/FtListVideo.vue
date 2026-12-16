@@ -6,10 +6,6 @@
       videoSwipeActive: thumbnailSwipe,
       videoSwipeDragging: thumbnailSwipe && !thumbnailSwipe.settling,
     }"
-    :style="{
-      '--video-swipe-offset': `${thumbnailSwipe?.offset ?? 0}px`,
-      '--video-swipe-progress': thumbnailSwipe?.progress ?? 0,
-    }"
     @pointerdown="startThumbnailSwipe"
     @pointermove="moveThumbnailSwipe"
     @pointerup="finishThumbnailSwipe"
@@ -21,7 +17,7 @@
       :key="thumbnailSwipe.direction"
       class="thumbnailSwipeFeedback"
       :class="{
-        thumbnailSwipeReady: thumbnailSwipe.progress === 1,
+        thumbnailSwipeReady: thumbnailSwipe.ready,
         thumbnailSwipeLeft: thumbnailSwipe.direction === 'left',
         thumbnailSwipeUndo: isThumbnailSwipeUndo(thumbnailSwipe.action),
       }"
@@ -2675,9 +2671,10 @@ async function openInExternalPlayer() {
  */
 async function getVideoChannels(videoId) {
   const { result } = await requestWithFallback({
+    // Shared with other lists, so it keeps its own deadline instead of this request's signal
     local: () => getLocalVideoChannels(videoId),
-    invidious: async () => {
-      const video = await invidiousGetVideoInformation(videoId)
+    invidious: async signal => {
+      const video = await invidiousGetVideoInformation(videoId, signal)
       return video.authorId
         ? [{ id: video.authorId, name: video.author, thumbnail: video.authorThumbnails?.at(-1)?.url ?? '', subtitle: '' }]
         : []

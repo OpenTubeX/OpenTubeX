@@ -67,6 +67,10 @@ export const SYNC_ACTION_REASONS = new Map([
   ['recordWatchTime', 'watchStats'],
   ['adjustHistoricalWatchTime', 'watchStats'],
   ['clearWatchStats', 'watchStats'],
+  ['updateSearchHistoryEntry', 'searchHistory'],
+  ['importSearchHistory', 'searchHistory'],
+  ['removeSearchHistoryEntry', 'searchHistory'],
+  ['removeAllSearchHistoryEntries', 'searchHistory'],
 ])
 
 export const SYNC_MUTATION_REASONS = new Map([
@@ -113,6 +117,9 @@ export const SYNC_MUTATION_REASONS = new Map([
   ['addWatchTime', 'watchStats'],
   ['setWatchStats', 'watchStats'],
   ['resetWatchStats', 'watchStats'],
+  ['upsertSearchHistoryEntryToList', 'searchHistory'],
+  ['removeSearchHistoryEntryFromList', 'searchHistory'],
+  ['setSearchHistoryEntries', 'searchHistory'],
 ])
 
 export function isSyncReasonEnabled(settings, reason) {
@@ -130,6 +137,10 @@ export function isSyncReasonEnabled(settings, reason) {
       return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncLiveReminders
     case 'notificationDismissals':
       return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncNotifications
+    case 'searchHistory':
+      return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncSearchHistory && settings.rememberSearchHistory
+    case 'commentPins':
+      return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncCommentPins
     case 'profiles':
       return settings.syncServerSyncProfiles
     case 'profilesOrSubscriptions':
@@ -152,6 +163,8 @@ export function isSyncReasonEnabled(settings, reason) {
         (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncWatchStats) ||
         (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncLiveReminders) ||
         (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncNotifications) ||
+        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncSearchHistory && settings.rememberSearchHistory) ||
+        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncCommentPins) ||
         settings.syncServerSyncProfiles ||
         (settings.syncServerPrivacyMode === 'enhanced' && (
           settings.syncServerSyncSessions || settings.syncServerSyncSettings

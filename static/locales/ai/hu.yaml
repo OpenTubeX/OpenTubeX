@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Mentett csatornák törlése
     Clear Channel Index Confirmation: Törli a mentett csatornákat?
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
+    Comment Pins: Kitűzött hozzászólások
+    Comment Pins Description: A videókhoz és bejegyzésekhez kitűzött hozzászólásaid.
   Subscription Settings:
     Advanced: Speciális
     Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Folytasd a böngészőben. Az OpenTubeX folytatja, amikor végeztél.'
     Connected with Single Sign-On: 'Egyszeri bejelentkezéssel csatlakoztatva'
     Delete Single Sign-On Account Hint: 'Megnyílik a böngésző, hogy a bejelentkezési szolgáltatódnál megerősíthesd a törlést.'
+    Syncing search history: Keresési előzmények szinkronizálása…
+    Syncing pinned comments: Kitűzött hozzászólások szinkronizálása…
   Proxy Settings:
     IP Block Recovery Script Path: IP-blokkolás helyreállítási szkriptje
     Running IP block recovery script: IP-tiltás helyreállító parancsfájljának futtatása
@@ -2634,10 +2638,8 @@ Video:
   Stream Together:
     Title: "Közös stream"
     Live With: "Élőben együtt"
-    Live With Names: "Élőben együtt: {names}"
     More Channels: "+{count}"
     Total Viewers: "Összesen 1 néző | Összesen {count} néző"
-    Show Viewers: "Csatornánkénti nézőszám megjelenítése"
   Translate Chat Automatically: "Üzenetek automatikus fordítása"
   Translate Chat Message: "Üzenet fordítása"
   Show Original Chat Message: "Eredeti üzenet megjelenítése"
@@ -3241,6 +3243,11 @@ Downloads:
   Subtitle Format: Feliratformátum
   Subtitle Languages: Feliratok nyelve
   Subtitle Languages Help: 'Vesszővel elválasztott yt-dlp nyelvválasztók, például: en.*,de.*'
+  No Subtitles Available: Nincs elérhető felirat
+  Audio Track:
+    Original: '{language} (eredeti)'
+    Dubbed: '{language} (szinkronizált)'
+    Descriptive: '{language} (hangos leírás)'
   Embed Cover Art: Bélyegkép beágyazása borítóképként
   Embed Metadata: Cím, szerző, leírás és fejezetek beágyazása
   Additional yt-dlp Arguments: További yt-dlp-argumentumok

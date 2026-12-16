@@ -1,21 +1,56 @@
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, shallowRef } from 'vue'
 
 import { createFrameWrite } from '../helpers/frameWrite.js'
 
-/** Touch-only thumbnail shortcuts; taps and vertical scrolling keep their normal behavior. */
+/** The card a swipe moves, inside the element that handles its pointer events. */
+const CARD_SELECTOR = ':scope > .ft-list-video, :scope > .downloadRow'
+const FEEDBACK_SELECTOR = ':scope > .thumbnailSwipeFeedback'
+
+/**
+ * Touch-only thumbnail shortcuts; taps and vertical scrolling keep their normal behavior.
+ *
+ * `swipe` changes only when the gesture's direction, action, or readiness does,
+ * so the card renders a few times per gesture. The card and its feedback follow
+ * the finger through style writes once per frame instead.
+ */
 export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onCommit, getSettleDuration = () => 200 }) {
-  const swipe = ref(null)
+  /** @type {import('vue').ShallowRef<{ direction: 'left' | 'right', action: object, ready: boolean, settling: boolean } | null>} */
+  const swipe = shallowRef(null)
   let pointer = null
   let settleTimer = null
-  // The card renders the latest swipe position once per frame.
+  /** The elements the current or settling swipe moves. */
+  let target = null
   const swipeWrite = createFrameWrite()
   const enabled = computed(() => !!(getAction('left') || getAction('right')))
+
+  /** Moves the card and fades its feedback in, after Vue rendered a changed state. */
+  function place(offset, progress) {
+    if (!target) return
+    target.card ??= target.frame.querySelector(CARD_SELECTOR)
+    if (target.card) target.card.style.translate = `${offset}px 0`
+    target.frame.querySelector(FEEDBACK_SELECTOR)?.style.setProperty('--video-swipe-progress', String(progress))
+  }
+
+  function render(next, offset, progress) {
+    const current = swipe.value
+    if (next?.direction !== current?.direction || next?.action !== current?.action ||
+        next?.ready !== current?.ready || next?.settling !== current?.settling) {
+      swipe.value = next
+      // A new feedback element appears with the next render, and settling
+      // turns the card's transition back on, so the styles follow that render.
+      nextTick(() => place(offset, progress))
+    } else {
+      place(offset, progress)
+    }
+  }
 
   function cancelSwipe() {
     swipeWrite.cancel()
     clearTimeout(settleTimer)
     settleTimer = null
     pointer = null
+    if (target?.card) target.card.style.translate = ''
+    target = null
     swipe.value = null
   }
 
@@ -27,7 +62,7 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
       cancelSwipe()
       return
     }
-    swipe.value = { ...swipe.value, offset: 0, progress: 0, settling: true }
+    render({ ...swipe.value, ready: false, settling: true }, 0, 0)
     settleTimer = setTimeout(cancelSwipe, duration + 32)
   }
 
@@ -44,15 +79,20 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
     const control = event.target.closest('button, [role="button"], .channelName, .grabBar, [role="dialog"], [role="menu"], .iconDropdown')
     if (!enabled.value || event.pointerType !== 'touch' || !event.isPrimary ||
         (control && event.currentTarget.contains(control))) return
-    const width = event.currentTarget.getBoundingClientRect().width
     pointer = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      threshold: Math.min(96, Math.max(48, width * 0.25)),
-      maxOffset: width * 0.55,
       locked: false,
+      /** The actions of each direction, resolved once per gesture. */
+      actions: new Map(),
     }
+  }
+
+  /** @param {'left' | 'right'} direction */
+  function actionFor(direction) {
+    if (!pointer.actions.has(direction)) pointer.actions.set(direction, getAction(direction))
+    return pointer.actions.get(direction)
   }
 
   function moveSwipe(event) {
@@ -65,7 +105,7 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
         return
       }
       if (Math.abs(distance) < 10 || Math.abs(distance) < vertical * 1.5) return
-      if (!getAction(distance < 0 ? 'left' : 'right')) {
+      if (!actionFor(distance < 0 ? 'left' : 'right')) {
         cancelSwipe()
         return
       }
@@ -73,20 +113,19 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
       cancelHold()
       suppressClick()
       event.currentTarget.setPointerCapture(event.pointerId)
+      // Measured only once a swipe starts, so scrolling touches never read layout.
+      const width = event.currentTarget.getBoundingClientRect().width
+      pointer.threshold = Math.min(96, Math.max(48, width * 0.25))
+      pointer.maxOffset = width * 0.55
+      target = { frame: event.currentTarget, card: null }
     }
     event.stopPropagation()
     const direction = distance < 0 ? 'left' : 'right'
-    const action = getAction(direction)
-    const next = action
-      ? {
-          direction,
-          action,
-          progress: Math.min(1, Math.abs(distance) / pointer.threshold),
-          offset: Math.max(-pointer.maxOffset, Math.min(pointer.maxOffset, distance)),
-          settling: false,
-        }
-      : null
-    swipeWrite.schedule(() => { swipe.value = next })
+    const action = actionFor(direction)
+    const progress = action ? Math.min(1, Math.abs(distance) / pointer.threshold) : 0
+    const offset = action ? Math.max(-pointer.maxOffset, Math.min(pointer.maxOffset, distance)) : 0
+    const next = action ? { direction, action, ready: progress === 1, settling: false } : null
+    swipeWrite.schedule(() => render(next, offset, progress))
   }
 
   function finishSwipe(event) {
@@ -101,7 +140,7 @@ export function useThumbnailSwipe({ getAction, cancelHold, suppressClick, onComm
       event.stopPropagation()
       suppressClick()
     }
-    if (finished?.progress === 1) {
+    if (finished?.ready) {
       const action = getAction(finished.direction)
       if (action) onCommit(action)
     }

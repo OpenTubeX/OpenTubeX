@@ -516,6 +516,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     syncServerSyncWatchStats: true,
     syncServerSyncLiveReminders: true,
     syncServerSyncNotifications: true,
+    // Searches are sensitive, so they only sync when chosen.
+    syncServerSyncSearchHistory: false,
+    syncServerSyncCommentPins: true,
     syncServerSyncProfiles: true,
     syncServerSyncSessions: true,
     syncServerSharedTabs: false,

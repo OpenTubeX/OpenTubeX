@@ -474,6 +474,8 @@ export default defineComponent({
       shortsCompletionBlockedBySeek: false,
       shortsPlaybackAfterSeekSeconds: 0,
       shortsPlaybackCache: markRaw(new ShortsPlaybackCache()),
+      /** @type {import('../../helpers/api/reload-player-metadata.js').PlaybackMetadata} */
+      playbackMetadata: markRaw(new Map()),
       shortsPreloadGeneration: 0,
       // Bumped per Short when its player is torn down, so the player cache
       // never reactivates it while the other buffered Shorts stay cached.
@@ -2382,6 +2384,7 @@ export default defineComponent({
         }
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
+          playbackMetadata: this.playbackMetadata,
           lateWatchNext: true,
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
           shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
@@ -4140,6 +4143,7 @@ export default defineComponent({
         this.isCurrentVideoLoad(loadGeneration, videoId) && getConnectionState() !== 'offline'
           ? getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -4200,6 +4204,7 @@ export default defineComponent({
           // A failed prefetch is retried here, like one that never started.
           : (await videoInfoPrefetch?.catch(() => null)) ?? await getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -4235,6 +4240,7 @@ export default defineComponent({
           androidLiveDashManifestUrl,
           watchNextPromise,
           musicMediaTypePromise,
+          metadataFromPlayback,
         } = videoInfo
         if (!lateWatchNext) this.watchNextPending = !!watchNextPromise
 
@@ -4457,14 +4463,19 @@ export default defineComponent({
           }
         }
         const localizedDescriptionText = parsedDescription ?? shortDescription
-        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated
+        const hasOriginalDescription = typeof result.basic_info.short_description === 'string'
+        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated.
+        // Without the original, the parsed one is all there is.
         const originalDescription = parsedDescription !== null &&
-          isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description ?? '')
+          (!hasOriginalDescription || isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description))
           ? parsedDescription
           : shortDescription
         this.videoDescription = avoidTranslation ? originalDescription : localizedDescriptionText
+        // The metadata history must not record details that YouTube left out of a reload's response
+        // as if it had confirmed them
+        if (metadataFromPlayback) this.videoMetadataIncomplete = true
         // Without the player response, the original texts are unknown.
-        this.videoMetadataTexts = result.basic_info.title?.trim() && typeof result.basic_info.short_description === 'string'
+        this.videoMetadataTexts = result.basic_info.title?.trim() && hasOriginalDescription
           ? {
               title: originalTitle,
               description: result.basic_info.short_description,
@@ -4608,7 +4619,7 @@ export default defineComponent({
                 : 'keyMoments'
             } else {
               const chapterDescription = avoidTranslation
-                ? result.basic_info.short_description
+                ? result.basic_info.short_description ?? localizedDescription?.text
                 : localizedDescription?.text || result.basic_info.short_description
               chapters = this.extractChaptersFromDescription(chapterDescription ?? '')
             }
@@ -4877,7 +4888,7 @@ export default defineComponent({
               })
               ?.projection_type ?? null
             // The panoramic HLS rendition of VR180 videos is a flat view, so their
-            // mesh streams, which pack both eyes' half spheres, are shown instead
+            // mesh streams, which hold a half sphere, are shown instead
             if (this.vrProjection === 'MESH' && videoInfo.isVr180) {
               this.vrProjection = 'VR180'
             }

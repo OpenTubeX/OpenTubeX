@@ -1568,6 +1568,8 @@ Settings:
     Clear Channel Index: پاک کردن کانال‌های ذخیره‌شده
     Clear Channel Index Confirmation: کانال‌های ذخیره‌شده پاک شوند؟
     Channel Index Effect: صفحه‌های کانال دیگر به‌صورت آفلاین باز نمی‌شوند و پالت فرمان تا زمانی که ویدیوهای اشتراک‌هایتان دوباره ذخیره نشوند، آن‌ها را پیدا نمی‌کند. اشتراک‌های شما تغییر نمی‌کنند.
+    Comment Pins: نظرهای سنجاق‌شده
+    Comment Pins Description: نظرهایی که روی ویدیوها و پست‌ها سنجاق کرده‌اید.
   Subscription Settings:
     Advanced: پیشرفته
     Pin Header While Scrolling: "سنجاق کردن سربرگ صفحه هنگام پیمایش"
@@ -2009,6 +2011,8 @@ Settings:
     Continue in Browser: 'در مرورگر خود ادامه دهید. OpenTubeX پس از پایان کار شما ادامه می‌دهد.'
     Connected with Single Sign-On: 'متصل با ورود یکپارچه'
     Delete Single Sign-On Account Hint: 'مرورگر شما باز می‌شود تا حذف را نزد ارائه‌دهندهٔ ورود خود تأیید کنید.'
+    Syncing search history: در حال همگام‌سازی سابقهٔ جستجو…
+    Syncing pinned comments: در حال همگام‌سازی نظرهای سنجاق‌شده…
   Proxy Settings:
     IP Block Recovery Script Path: اسکریپت بازیابی مسدودیت IP
     Running IP block recovery script: در حال اجرای اسکریپت بازیابی مسدودشدن IP
@@ -2731,10 +2735,8 @@ Video:
   Stream Together:
     Title: "پخش مشترک"
     Live With: "پخش زنده با"
-    Live With Names: "پخش زنده با {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} بیننده در مجموع | {count} بیننده در مجموع"
-    Show Viewers: "نمایش بینندگان هر کانال"
   Translate Chat Automatically: "ترجمهٔ خودکار پیام‌ها"
   Translate Chat Message: "ترجمهٔ پیام"
   Show Original Chat Message: "نمایش پیام اصلی"
@@ -3347,6 +3349,11 @@ Downloads:
   Subtitle Format: قالب زیرنویس
   Subtitle Languages: زبان‌های زیرنویس
   Subtitle Languages Help: 'انتخابگرهای زبان yt-dlp با جداکننده ویرگول، برای مثال: en.*,de.*'
+  No Subtitles Available: زیرنویسی در دسترس نیست
+  Audio Track:
+    Original: '{language} (اصلی)'
+    Dubbed: '{language} (دوبله)'
+    Descriptive: '{language} (توصیف صوتی)'
   Embed Cover Art: جاسازی تصویر بندانگشتی به‌عنوان تصویر جلد
   Embed Metadata: جاسازی عنوان، سازنده، توضیحات و فصل‌ها
   Additional yt-dlp Arguments: آرگومان‌های اضافی yt-dlp

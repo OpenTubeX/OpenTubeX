@@ -1533,6 +1533,8 @@ Settings:
     Clear Channel Index: Clirio'r sianeli wedi'u cadw
     Clear Channel Index Confirmation: Clirio'r sianeli wedi'u cadw?
     Channel Index Effect: Ni fydd tudalennau sianeli'n agor all-lein mwyach, ac ni fydd y palet gorchmynion yn dod o hyd i fideos eich tanysgrifiadau nes iddynt gael eu cadw eto. Ni fydd eich tanysgrifiadau'n newid.
+    Comment Pins: Sylwadau wedi'u pinio
+    Comment Pins Description: Sylwadau rydych wedi'u pinio ar fideos a phostiadau.
   Subscription Settings:
     Advanced: Uwch
     Pin Header While Scrolling: "Pinio pennyn y dudalen wrth sgrolio"
@@ -1957,6 +1959,8 @@ Settings:
     Continue in Browser: 'Parhewch yn eich porwr. Bydd OpenTubeX yn ailddechrau pan fyddwch wedi gorffen.'
     Connected with Single Sign-On: 'Wedi cysylltu gydag un mewngofnod'
     Delete Single Sign-On Account Hint: 'Bydd eich porwr yn agor er mwyn i chi gadarnhau''r dileu gyda''ch darparwr mewngofnodi.'
+    Syncing search history: Yn cysoni hanes chwilio…
+    Syncing pinned comments: Yn cysoni sylwadau wedi'u pinio…
   Proxy Settings:
     IP Block Recovery Script Path: Sgript adfer bloc IP
     Running IP block recovery script: Wrthi'n rhedeg y sgript adfer ar ôl rhwystr IP
@@ -2670,10 +2674,8 @@ Video:
   Stream Together:
     Title: "Ffrydio Gyda'n Gilydd"
     Live With: "Yn fyw gyda"
-    Live With Names: "Yn fyw gyda {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} yn gwylio i gyd | 1 yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd"
-    Show Viewers: "Dangos gwylwyr pob sianel"
   Translate Chat Automatically: "Cyfieithu negeseuon yn awtomatig"
   Translate Chat Message: "Cyfieithu'r neges"
   Show Original Chat Message: "Dangos y neges wreiddiol"
@@ -3280,6 +3282,11 @@ Downloads:
   Subtitle Format: Fformat isdeitlau
   Subtitle Languages: Ieithoedd isdeitlau
   Subtitle Languages Help: 'Dewisyddion iaith yt-dlp wedi''u gwahanu â choma, er enghraifft: en.*,de.*'
+  No Subtitles Available: Does dim isdeitlau ar gael
+  Audio Track:
+    Original: '{language} (gwreiddiol)'
+    Dubbed: '{language} (wedi''i drosleisio)'
+    Descriptive: '{language} (disgrifiad sain)'
   Embed Cover Art: Mewnblannu'r mân-lun fel clawr
   Embed Metadata: Mewnblannu'r teitl, yr awdur, y disgrifiad a'r penodau
   Additional yt-dlp Arguments: Ymresymiadau yt-dlp ychwanegol

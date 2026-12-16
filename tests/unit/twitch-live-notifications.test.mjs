@@ -38,8 +38,12 @@ async function setup(t) {
       }
     },
     fetch: async (_url, options) => {
-      const { variables } = JSON.parse(options.body)
-      return Response.json({ data: { users: variables.ids.map(id => user(id === CHANNEL.id ? CHANNEL : OTHER, state.streams[id])) } })
+      const { query, variables } = JSON.parse(options.body)
+      const users = variables.ids.map(id => user(id === CHANNEL.id ? CHANNEL : OTHER, state.streams[id]))
+      if (!query.includes('guestStarChannelCollaboration')) return Response.json({ data: { users } })
+      // The channel streams together with the other one, which takes part without its own stream
+      const guests = [user(CHANNEL, null), user(OTHER, null)].map(guest => ({ user: guest }))
+      return Response.json({ data: { users, guestStarChannelCollaboration: [{ id: CHANNEL.id, session: { guests } }] } })
     },
     show: async notification => { state.shown.push(notification) },
     onLive: live => {
@@ -84,6 +88,8 @@ test('announces each broadcast once, starting from the streams live at the first
   // Live before the first check, so not news
   assert.deepEqual(state.shown, [])
   assert.deepEqual(state.live.map(stream => stream.id), ['s1'])
+  // The feed takes these streams over, so they keep the channels they stream together with
+  assert.deepEqual(state.live[0].collaborators?.map(channel => channel.name), [OTHER.name])
 
   // A later broadcast, after a restart, is announced once
   notifier.stop()

@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Vymazať uložené kanály
     Clear Channel Index Confirmation: Vymazať uložené kanály?
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
+    Comment Pins: Pripnuté komentáre
+    Comment Pins Description: Komentáre, ktoré ste pripli k videám a príspevkom.
   Subscription Settings:
     Advanced: Rozšírené
     Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Pokračujte v prehliadači. OpenTubeX bude pokračovať, keď skončíte.'
     Connected with Single Sign-On: 'Pripojené jednotným prihlásením'
     Delete Single Sign-On Account Hint: 'Otvorí sa prehliadač, aby ste mohli odstránenie potvrdiť u svojho poskytovateľa prihlásenia.'
+    Syncing search history: Synchronizuje sa história vyhľadávania…
+    Syncing pinned comments: Synchronizujú sa pripnuté komentáre…
   Proxy Settings:
     IP Block Recovery Script Path: Skript na obnovu po blokovaní IP
     Running IP block recovery script: Spúšťa sa skript na obnovenie po zablokovaní IP adresy
@@ -2634,10 +2638,8 @@ Video:
   Stream Together:
     Title: "Spoločný stream"
     Live With: "Naživo s"
-    Live With Names: "Naživo s {names}"
     More Channels: "+{count}"
     Total Viewers: "Celkovo sleduje 1 divák | Celkovo sledujú {count} diváci | Celkovo sleduje {count} divákov"
-    Show Viewers: "Zobraziť divákov jednotlivých kanálov"
   Translate Chat Automatically: "Automaticky prekladať správy"
   Translate Chat Message: "Preložiť správu"
   Show Original Chat Message: "Zobraziť pôvodnú správu"
@@ -3240,6 +3242,11 @@ Downloads:
   Subtitle Format: Formát titulkov
   Subtitle Languages: Jazyky titulkov
   Subtitle Languages Help: 'Selektory jazykov yt-dlp oddeľte čiarkami, napríklad: en.*,de.*'
+  No Subtitles Available: Nie sú k dispozícii žiadne titulky
+  Audio Track:
+    Original: '{language} (originál)'
+    Dubbed: '{language} (dabing)'
+    Descriptive: '{language} (zvukový opis)'
   Embed Cover Art: Vložiť miniatúru ako obal
   Embed Metadata: Vložiť názov, autora, opis a kapitoly
   Additional yt-dlp Arguments: Dodatočné argumenty yt-dlp

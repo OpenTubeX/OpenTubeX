@@ -129,6 +129,8 @@ export const SETTING_TRAITS = Object.freeze({
   syncServerSyncWatchStats: { transferable: false },
   syncServerSyncLiveReminders: { transferable: false },
   syncServerSyncNotifications: { transferable: false },
+  syncServerSyncSearchHistory: { transferable: false },
+  syncServerSyncCommentPins: { transferable: false },
   syncServerSyncProfiles: { transferable: false },
   syncServerSyncSessions: { transferable: false },
   syncServerSharedTabs: { transferable: false },

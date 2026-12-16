@@ -899,16 +899,18 @@ export default {
    * @param {boolean} [includeSubtitles]
    * @param {boolean} [liveFromStart]
    * @param {boolean} [preferHls]
+   * @param {boolean} [forDownload] lists YouTube's subtitles under the codes a download selects
    * @returns {Promise<import('../main/ytDlp').YtDlpPlaybackInfo | { error: string } | null>}
    */
-  ytDlpGetPlaybackInfo: (videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false) => {
+  ytDlpGetPlaybackInfo: (videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) => {
     return ipcRenderer.invoke(
       IpcChannels.YT_DLP_GET_PLAYBACK_INFO,
       videoId,
       useAuthentication,
       includeSubtitles,
       liveFromStart,
-      preferHls
+      preferHls,
+      forDownload
     )
   },
 
@@ -1103,6 +1105,16 @@ export default {
   dbSubscriptionCache: datastoreRequests(IpcChannels.DB_SUBSCRIPTION_CACHE),
   dbFeedCache: datastoreRequests(IpcChannels.DB_FEED_CACHE),
   dbChannelIndex: datastoreRequests(IpcChannels.DB_CHANNEL_INDEX),
+  dbCommentPins: datastoreRequests(IpcChannels.DB_COMMENT_PINS),
+
+  /**
+   * Comment pins that other windows changed. Windows read the pins of a video
+   * when they show it, so changes made before listening need no buffering.
+   * @param {(event: number, records: object[], scope: string | null) => void} handler
+   * @returns {() => void}
+   */
+  handleSyncCommentPins: handler => subscribe(IpcChannels.SYNC_COMMENT_PINS, ({ event, data, scope }) => handler(event, data, scope ?? null)),
+
   dbAccountRatings: datastoreRequests(IpcChannels.DB_ACCOUNT_RATINGS),
 
   /**

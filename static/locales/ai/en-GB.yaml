@@ -1481,6 +1481,8 @@ Settings:
     Clear Channel Index: Clear saved channels
     Clear Channel Index Confirmation: Clear the saved channels?
     Channel Index Effect: Channel pages can no longer open offline, and the command palette won't find the videos of your subscriptions until they are saved again. Your subscriptions will not be changed.
+    Comment Pins: Pinned comments
+    Comment Pins Description: Comments you pinned on videos and posts.
   Subscription Settings:
     Advanced: Advanced
     Pin Header While Scrolling: "Pin page header while scrolling"
@@ -1889,6 +1891,8 @@ Settings:
     Continue in Browser: 'Continue in your browser. OpenTubeX resumes when you are done.'
     Connected with Single Sign-On: 'Connected with single sign-on'
     Delete Single Sign-On Account Hint: 'Your browser opens so that you can confirm the deletion with your sign-in provider.'
+    Syncing search history: Syncing search history…
+    Syncing pinned comments: Syncing pinned comments…
   Proxy Settings:
     IP Block Recovery Script Path: IP block recovery script
     Running IP block recovery script: Running IP block recovery script
@@ -2511,10 +2515,8 @@ Video:
   Stream Together:
     Title: "Stream Together"
     Live With: "Live with"
-    Live With Names: "Live with {names}"
     More Channels: "+{count}"
     Total Viewers: "1 watching in total | {count} watching in total"
-    Show Viewers: "Show each channel's viewers"
   Translate Chat Automatically: "Translate messages automatically"
   Translate Chat Message: "Translate message"
   Show Original Chat Message: "Show original message"
@@ -3113,6 +3115,11 @@ Downloads:
   Subtitle Format: Subtitle Format
   Subtitle Languages: Subtitle Languages
   Subtitle Languages Help: 'Comma-separated yt-dlp language selectors, for example: en.*,de.*'
+  No Subtitles Available: No subtitles available
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubbed)'
+    Descriptive: '{language} (audio description)'
   Embed Cover Art: Embed thumbnail as cover art
   Embed Metadata: Embed title, author, description, and chapters
   Additional yt-dlp Arguments: Additional yt-dlp Arguments

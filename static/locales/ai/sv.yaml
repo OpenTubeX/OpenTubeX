@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Rensa sparade kanaler
     Clear Channel Index Confirmation: Vill du rensa de sparade kanalerna?
     Channel Index Effect: Kanalsidor kan inte längre öppnas offline, och kommandopaletten hittar inte videorna från dina prenumerationer förrän de har sparats igen. Dina prenumerationer ändras inte.
+    Comment Pins: Fästa kommentarer
+    Comment Pins Description: Kommentarer som du har fäst på videor och inlägg.
   Subscription Settings:
     Advanced: Avancerat
     Pin Header While Scrolling: "Fäst sidhuvudet vid rullning"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Fortsätt i webbläsaren. OpenTubeX fortsätter när du är klar.'
     Connected with Single Sign-On: 'Ansluten med enkel inloggning'
     Delete Single Sign-On Account Hint: 'Webbläsaren öppnas så att du kan bekräfta borttagningen hos din inloggningsleverantör.'
+    Syncing search history: Synkroniserar sökhistorik…
+    Syncing pinned comments: Synkroniserar fästa kommentarer…
   Proxy Settings:
     IP Block Recovery Script Path: Skript för återställning efter IP-blockering
     Running IP block recovery script: Kör skript för återställning efter IP-blockering
@@ -2635,10 +2639,8 @@ Video:
   Stream Together:
     Title: "Streama tillsammans"
     Live With: "Live med"
-    Live With Names: "Live med {names}"
     More Channels: "+{count}"
     Total Viewers: "1 tittar totalt | {count} tittar totalt"
-    Show Viewers: "Visa tittare per kanal"
   Translate Chat Automatically: "Översätt meddelanden automatiskt"
   Translate Chat Message: "Översätt meddelande"
   Show Original Chat Message: "Visa originalmeddelande"
@@ -3241,6 +3243,11 @@ Downloads:
   Subtitle Format: Undertextformat
   Subtitle Languages: Undertextspråk
   Subtitle Languages Help: 'Kommaseparerade språkväljare för yt-dlp, exempelvis: en.*,de.*'
+  No Subtitles Available: Inga undertexter tillgängliga
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubbat)'
+    Descriptive: '{language} (syntolkning)'
   Embed Cover Art: Bädda in miniatyrbilden som omslagsbild
   Embed Metadata: Bädda in titel, skapare, beskrivning och kapitel
   Additional yt-dlp Arguments: Extra argument för yt-dlp

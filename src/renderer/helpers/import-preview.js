@@ -15,7 +15,7 @@ function countRecords(imported, current, key) {
 
 export function previewBackupImport(data, current) {
   const rows = []
-  const keys = { profiles: record => record._id, playlists: record => record._id, history: record => record.videoId, searchHistory: getSearchHistoryEntryKeyFromEntry, watchStats: record => record.date }
+  const keys = { profiles: record => record._id, playlists: record => record._id, history: record => record.videoId, searchHistory: getSearchHistoryEntryKeyFromEntry, watchStats: record => record.date, commentPins: record => record._id }
   for (const category of Object.keys(data)) {
     // Separate profiles' data merges into their own data.
     if (category === 'profileData') continue
@@ -29,7 +29,7 @@ export function previewBackupImport(data, current) {
         category,
         ...countRecords(category === 'watchStats' ? data.watchStats.records : data[category], current[category], keys[category]),
         effect: {
-          profiles: 'Details effect', playlists: 'Details effect', history: 'Merge effect', searchHistory: 'Merge effect', watchStats: 'Merge effect',
+          profiles: 'Details effect', playlists: 'Details effect', history: 'Merge effect', searchHistory: 'Merge effect', watchStats: 'Merge effect', commentPins: 'Merge effect',
         }[category]
       })
     }

@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Εκκαθάριση αποθηκευμένων καναλιών
     Clear Channel Index Confirmation: Εκκαθάριση των αποθηκευμένων καναλιών;
     Channel Index Effect: Οι σελίδες καναλιών δεν θα ανοίγουν πλέον εκτός σύνδεσης και η παλέτα εντολών δεν θα βρίσκει τα βίντεο των συνδρομών σας μέχρι να αποθηκευτούν ξανά. Οι συνδρομές σας δεν θα αλλάξουν.
+    Comment Pins: Καρφιτσωμένα σχόλια
+    Comment Pins Description: Σχόλια που καρφιτσώσατε σε βίντεο και αναρτήσεις.
   Subscription Settings:
     Advanced: Για προχωρημένους
     Pin Header While Scrolling: "Καρφίτσωμα κεφαλίδας σελίδας κατά την κύλιση"
@@ -1954,6 +1956,8 @@ Settings:
     Continue in Browser: 'Συνεχίστε στο πρόγραμμα περιήγησης. Το OpenTubeX θα συνεχίσει μόλις τελειώσετε.'
     Connected with Single Sign-On: 'Συνδέθηκε με ενιαία σύνδεση'
     Delete Single Sign-On Account Hint: 'Θα ανοίξει το πρόγραμμα περιήγησης για να επιβεβαιώσετε τη διαγραφή στον πάροχο σύνδεσής σας.'
+    Syncing search history: Συγχρονισμός ιστορικού αναζήτησης…
+    Syncing pinned comments: Συγχρονισμός καρφιτσωμένων σχολίων…
   Proxy Settings:
     IP Block Recovery Script Path: Σενάριο ανάκτησης από αποκλεισμό IP
     Running IP block recovery script: Εκτέλεση δέσμης ενεργειών αποκατάστασης αποκλεισμού IP
@@ -2650,10 +2654,8 @@ Video:
   Stream Together:
     Title: "Κοινή μετάδοση"
     Live With: "Ζωντανά με"
-    Live With Names: "Ζωντανά με {names}"
     More Channels: "+{count}"
     Total Viewers: "1 θεατής συνολικά | {count} θεατές συνολικά"
-    Show Viewers: "Εμφάνιση θεατών κάθε καναλιού"
   Translate Chat Automatically: "Αυτόματη μετάφραση μηνυμάτων"
   Translate Chat Message: "Μετάφραση μηνύματος"
   Show Original Chat Message: "Εμφάνιση αρχικού μηνύματος"
@@ -3256,6 +3258,11 @@ Downloads:
   Subtitle Format: Μορφή υποτίτλων
   Subtitle Languages: Γλώσσες υποτίτλων
   Subtitle Languages Help: 'Επιλογείς γλώσσας yt-dlp διαχωρισμένοι με κόμματα, για παράδειγμα: en.*,de.*'
+  No Subtitles Available: Δεν υπάρχουν διαθέσιμοι υπότιτλοι
+  Audio Track:
+    Original: '{language} (πρωτότυπο)'
+    Dubbed: '{language} (μεταγλωττισμένο)'
+    Descriptive: '{language} (ηχητική περιγραφή)'
   Embed Cover Art: Ενσωμάτωση μικρογραφίας ως εξώφυλλο
   Embed Metadata: Ενσωμάτωση τίτλου, δημιουργού, περιγραφής και κεφαλαίων
   Additional yt-dlp Arguments: Πρόσθετα ορίσματα yt-dlp

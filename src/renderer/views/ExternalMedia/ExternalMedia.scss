@@ -248,11 +248,17 @@
   min-inline-size: 0;
 }
 
+// The avatar and its LIVE badge share one cell, so a label wider than the
+// avatar widens the frame instead of covering the name or the Follow button.
 .externalMediaCreatorAvatarFrame {
-  display: flex;
+  display: grid;
   flex: none;
+  justify-items: center;
   margin-inline-end: 10px;
-  position: relative;
+}
+
+.externalMediaCreatorAvatarFrame > * {
+  grid-area: 1 / 1;
 }
 
 .externalMediaCreatorAvatarLink {
@@ -262,20 +268,18 @@
 
 /* Like on Twitch, centered on the avatar's lower edge. */
 .externalMediaLiveBadge {
+  align-self: end;
   background-color: #f22;
   border-radius: var(--shape-corner-extra-small);
   box-shadow: 0 0 0 2px var(--card-bg-color);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  inline-size: fit-content;
-  inset-block-end: -6px;
-  inset-inline: 0;
   line-height: 16px;
-  margin-inline: auto;
+  margin-block-end: -6px;
   padding-inline: 5px;
   pointer-events: none;
-  position: absolute;
+  position: relative;
   text-transform: uppercase;
   user-select: none;
   white-space: nowrap;

@@ -1532,6 +1532,8 @@ Settings:
     Clear Channel Index: Hreinsa vistaðar rásir
     Clear Channel Index Confirmation: Hreinsa vistuðu rásirnar?
     Channel Index Effect: Ekki verður lengur hægt að opna rásasíður án nettengingar og skipanaspjaldið finnur ekki myndskeið áskriftanna þinna fyrr en þau hafa verið vistuð aftur. Áskriftunum þínum verður ekki breytt.
+    Comment Pins: Festar athugasemdir
+    Comment Pins Description: Athugasemdir sem þú festir við myndskeið og færslur.
   Subscription Settings:
     Advanced: Ítarlegt
     Pin Header While Scrolling: "Festa síðuhaus við skrun"
@@ -1956,6 +1958,8 @@ Settings:
     Continue in Browser: 'Haltu áfram í vafranum. OpenTubeX heldur áfram þegar þú ert búin(n).'
     Connected with Single Sign-On: 'Tengt með einskráningu'
     Delete Single Sign-On Account Hint: 'Vafrinn opnast svo þú getir staðfest eyðinguna hjá innskráningarveitunni þinni.'
+    Syncing search history: Samstillir leitarferil…
+    Syncing pinned comments: Samstillir festar athugasemdir…
   Proxy Settings:
     IP Block Recovery Script Path: Skrifta fyrir endurheimt eftir IP-lokun
     Running IP block recovery script: Keyri endurheimtarskriftu fyrir IP-lokun
@@ -2650,10 +2654,8 @@ Video:
   Stream Together:
     Title: "Streymt saman"
     Live With: "Í beinni með"
-    Live With Names: "Í beinni með {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} horfir samtals | {count} horfa samtals"
-    Show Viewers: "Sýna áhorfendur hverrar rásar"
   Translate Chat Automatically: "Þýða skilaboð sjálfkrafa"
   Translate Chat Message: "Þýða skilaboð"
   Show Original Chat Message: "Sýna upprunaleg skilaboð"
@@ -3256,6 +3258,11 @@ Downloads:
   Subtitle Format: Snið skjátexta
   Subtitle Languages: Tungumál skjátexta
   Subtitle Languages Help: 'Tungumálsveljarar yt-dlp aðskildir með kommum, til dæmis: en.*,de.*'
+  No Subtitles Available: Engir skjátextar í boði
+  Audio Track:
+    Original: '{language} (upprunalegt)'
+    Dubbed: '{language} (talsett)'
+    Descriptive: '{language} (hljóðlýsing)'
   Embed Cover Art: Fella smámynd inn sem umslagsmynd
   Embed Metadata: Fella inn titil, höfund, lýsingu og kafla
   Additional yt-dlp Arguments: Viðbótarviðföng yt-dlp

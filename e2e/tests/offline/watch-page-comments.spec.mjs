@@ -1196,12 +1196,12 @@ test.describe('manual comment loading', () => {
           time: 'now',
           translationText: ''
         }))
-        localStorage.setItem('opentubex-comment-pins', JSON.stringify({
-          'allChannels:video:jNQXAC9IVRw': {
-            commentIds: commentSnapshots.map(comment => comment.id),
-            commentSnapshots
-          }
-        }))
+        return window.ftElectron.dbCommentPins('mergeImported', [[{
+          _id: 'allChannels:video:jNQXAC9IVRw',
+          commentIds: commentSnapshots.map(comment => comment.id),
+          commentSnapshots,
+          updatedAt: Date.now()
+        }]])
       }, { persistedCommentCount })
 
       await page.evaluate(() => {

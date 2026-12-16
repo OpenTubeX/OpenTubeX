@@ -1554,6 +1554,8 @@ Settings:
     Clear Channel Index: Ryd gemte kanaler
     Clear Channel Index Confirmation: Ryd de gemte kanaler?
     Channel Index Effect: Kanalsider kan ikke længere åbnes offline, og kommandopaletten finder ikke videoerne fra dine abonnementer, før de er gemt igen. Dine abonnementer ændres ikke.
+    Comment Pins: Fastgjorte kommentarer
+    Comment Pins Description: Kommentarer, du har fastgjort på videoer og opslag.
   Subscription Settings:
     Advanced: Avanceret
     Pin Header While Scrolling: "Fastgør sidehovedet under rulning"
@@ -1996,6 +1998,8 @@ Settings:
     Continue in Browser: 'Fortsæt i din browser. OpenTubeX fortsætter, når du er færdig.'
     Connected with Single Sign-On: 'Forbundet med single sign-on'
     Delete Single Sign-On Account Hint: 'Din browser åbnes, så du kan bekræfte sletningen hos din login-udbyder.'
+    Syncing search history: Synkroniserer søgehistorik…
+    Syncing pinned comments: Synkroniserer fastgjorte kommentarer…
   Proxy Settings:
     Proxy Username: Proxybrugernavn
     Proxy Password: Proxyadgangskode
@@ -2717,10 +2721,8 @@ Video:
   Stream Together:
     Title: "Stream sammen"
     Live With: "Live med"
-    Live With Names: "Live med {names}"
     More Channels: "+{count}"
     Total Viewers: "1 ser med i alt | {count} ser med i alt"
-    Show Viewers: "Vis seere for hver kanal"
   Translate Chat Automatically: "Oversæt beskeder automatisk"
   Translate Chat Message: "Oversæt besked"
   Show Original Chat Message: "Vis den oprindelige besked"
@@ -3336,6 +3338,11 @@ Downloads:
   Subtitle Format: Undertekstformat
   Subtitle Languages: Undertekstsprog
   Subtitle Languages Help: 'Kommaseparerede sprogvælgere til yt-dlp, f.eks.: en.*,de.*'
+  No Subtitles Available: Ingen undertekster tilgængelige
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (eftersynkroniseret)'
+    Descriptive: '{language} (synstolkning)'
   Embed Cover Art: Integrer miniaturebillede som omslag
   Embed Metadata: Integrer titel, forfatter, beskrivelse og kapitler
   Additional yt-dlp Arguments: Yderligere argumenter til yt-dlp

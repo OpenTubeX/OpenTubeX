@@ -1552,6 +1552,8 @@ Settings:
     Clear Channel Index: Saxlanılmış kanalları təmizlə
     Clear Channel Index Confirmation: Saxlanılmış kanallar təmizlənsin?
     Channel Index Effect: Kanal səhifələri artıq oflayn açılmayacaq və əmr palitrası abunəliklərinizin videolarını yenidən saxlanılana qədər tapmayacaq. Abunəlikləriniz dəyişməyəcək.
+    Comment Pins: Bərkidilmiş şərhlər
+    Comment Pins Description: Videolarda və paylaşımlarda bərkitdiyiniz şərhlər.
   Subscription Settings:
     Advanced: Qabaqcıl
     Pin Header While Scrolling: "Sürüşdürərkən səhifə başlığını sabitlə"
@@ -1974,6 +1976,8 @@ Settings:
     Continue in Browser: 'Brauzerinizdə davam edin. Bitirdikdən sonra OpenTubeX davam edəcək.'
     Connected with Single Sign-On: 'Vahid girişlə qoşulub'
     Delete Single Sign-On Account Hint: 'Brauzeriniz açılacaq ki, silinməni giriş provayderinizdə təsdiqləyəsiniz.'
+    Syncing search history: Axtarış tarixçəsi sinxronlaşdırılır…
+    Syncing pinned comments: Bərkidilmiş şərhlər sinxronlaşdırılır…
   Proxy Settings:
     IP Block Recovery Script Path: IP blokundan bərpa skripti
     Running IP block recovery script: IP blokundan bərpa skripti işə salınır
@@ -2665,10 +2669,8 @@ Video:
   Stream Together:
     Title: "Birgə yayım"
     Live With: "Birgə canlı"
-    Live With Names: "{names} ilə canlı"
     More Channels: "+{count}"
     Total Viewers: "Cəmi 1 izləyici | Cəmi {count} izləyici"
-    Show Viewers: "Hər kanalın izləyicilərini göstər"
   Translate Chat Automatically: "Mesajları avtomatik tərcümə et"
   Translate Chat Message: "Mesajı tərcümə et"
   Show Original Chat Message: "Orijinal mesajı göstər"
@@ -3272,6 +3274,11 @@ Downloads:
   Subtitle Format: Titr formatı
   Subtitle Languages: Titr dilləri
   Subtitle Languages Help: 'Vergüllə ayrılmış yt-dlp dil seçiciləri, məsələn: en.*,de.*'
+  No Subtitles Available: Altyazı yoxdur
+  Audio Track:
+    Original: '{language} (orijinal)'
+    Dubbed: '{language} (dublyaj)'
+    Descriptive: '{language} (səsli təsvir)'
   Embed Cover Art: Miniatürü üz qabığı kimi yerləşdir
   Embed Metadata: Başlığı, müəllifi, açıqlamanı və bölümləri yerləşdir
   Additional yt-dlp Arguments: Əlavə yt-dlp arqumentləri

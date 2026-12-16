@@ -6,10 +6,6 @@
       videoSwipeActive: thumbnailSwipe,
       videoSwipeDragging: thumbnailSwipe && !thumbnailSwipe.settling,
     }"
-    :style="{
-      '--video-swipe-offset': `${thumbnailSwipe?.offset ?? 0}px`,
-      '--video-swipe-progress': thumbnailSwipe?.progress ?? 0,
-    }"
     @pointerdown="startThumbnailSwipe"
     @pointermove="moveThumbnailSwipe"
     @pointerup="finishThumbnailSwipe"
@@ -21,7 +17,7 @@
       :key="thumbnailSwipe.direction"
       class="thumbnailSwipeFeedback"
       :class="{
-        thumbnailSwipeReady: thumbnailSwipe.progress === 1,
+        thumbnailSwipeReady: thumbnailSwipe.ready,
         thumbnailSwipeLeft: thumbnailSwipe.direction === 'left',
         thumbnailSwipeUndo: thumbnailSwipe.action.undo === true || thumbnailSwipe.action.pressed === true,
       }"
@@ -241,10 +237,11 @@
           </h3>
         </RouterLink>
         <div class="infoLine">
-          <!-- Like collaborations on YouTube, a stream with other channels lists them all -->
+          <!-- Like on Twitch, a stream with other channels lists them all on hover or when pressed -->
           <component
             :is="collaborators.length > 0 ? 'button' : channelRoute ? 'router-link' : 'bdi'"
             v-if="data.author || platform"
+            ref="channelNameRef"
             class="channelName"
             :class="{ streamTogetherButton: collaborators.length > 0 }"
             dir="auto"
@@ -388,13 +385,12 @@
           />
         </div>
       </div>
-      <FtCollaboratorsPrompt
-        v-if="showStreamTogether"
-        :collaborators="streamTogetherRows"
+      <FtStreamTogetherPopover
+        v-if="collaborators.length > 0"
+        :target="streamTogetherTarget"
+        :channels="streamTogetherRows"
         :platform="data.platform"
-        :title="t('Video.Stream Together.Title')"
         :summary="streamTogetherSummary"
-        @close="showStreamTogether = false"
       />
       <WatchVideoDownloadPrompt
         v-if="canDownload && showDownloadPrompt"
@@ -429,6 +425,7 @@ import { FtIcon } from '@opentubex/icons'
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
 import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import FtStreamTogetherPopover from '../FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
@@ -475,7 +472,7 @@ import { useIncognitoTab } from '../../tabs/TabContext'
 import { findPlatformMetadata, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/platformEnabled'
 import { withTabTitle } from '../../helpers/tabTitles'
-import { formatStreamTogetherNames, getStreamTogetherRows } from '../../helpers/streamTogether'
+import { getStreamTogetherRows } from '../../helpers/streamTogether'
 
 const props = defineProps({
   /**
@@ -675,17 +672,18 @@ const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.
 
 /** The other channels the live stream streams together with */
 const collaborators = computed(() => props.data.isLive && Array.isArray(props.data.collaborators) ? props.data.collaborators : [])
-const showStreamTogether = ref(false)
+const channelNameRef = useTemplateRef('channelNameRef')
+// The byline is a link until the stream gains collaborators, so only its button opens the list
+const streamTogetherTarget = computed(() => collaborators.value.length > 0 && channelNameRef.value instanceof HTMLButtonElement ? channelNameRef.value : null)
 const streamTogetherAvatars = computed(() => [channelAvatar.value, ...collaborators.value.slice(0, 2).map(channel => channel.avatar ?? '')])
 const channelNameAttributes = computed(() => {
   if (collaborators.value.length > 0) {
     return {
       type: 'button',
-      title: t('Video.Stream Together.Live With Names', { names: formatStreamTogetherNames(locale.value, collaborators.value) }),
+      // The popover opens on its own, and the card behind must not open the stream
       onClick: (/** @type {MouseEvent} */ event) => {
         event.preventDefault()
         event.stopPropagation()
-        showStreamTogether.value = true
       }
     }
   }
@@ -898,7 +896,6 @@ function mountDescriptionPopover(event) {
 
 const showDownloadPrompt = ref(false)
 const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
-const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
 const pendingSwipeRemoval = ref(null)
 const canDownload = computed(() => supportsYtDlp && store.getters.getEnableDownloads)
 watch(canDownload, (enabled) => {

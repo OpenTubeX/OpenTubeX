@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Skarzhañ ar chadennoù enrollet
     Clear Channel Index Confirmation: Skarzhañ ar chadennoù enrollet?
     Channel Index Effect: Ne vo ket mui digoret pajennoù ar chadennoù ezlinenn, ha ne gavo ket ar paled arc'hadoù videoioù ho koumanantoù betek ma vint enrollet en-dro. Ne vo ket kemmet ho koumanantoù.
+    Comment Pins: Evezhiadennoù spilhennet
+    Comment Pins Description: An evezhiadennoù ho peus spilhennet war ar videoioù hag an embannadennoù.
   Subscription Settings:
     Advanced: Araokaet
     Pin Header While Scrolling: "Spilhennañ talbenn ar bajenn en ur ruilhal"
@@ -1953,6 +1955,8 @@ Settings:
     Continue in Browser: 'Kendalc''hit en ho merdeer. OpenTubeX a gendalc''ho pa vo echu ganeoc''h.'
     Connected with Single Sign-On: 'Kevreet gant an anaouadur unel'
     Delete Single Sign-On Account Hint: 'Digoret e vo ho merdeer evit ma kadarnafec''h an dilemel gant ho pourchaser kevreañ.'
+    Syncing search history: O c'houbredañ roll istor ar c'hlaskoù…
+    Syncing pinned comments: O c'houbredañ an evezhiadennoù spilhennet…
   Proxy Settings:
     IP Block Recovery Script Path: Skript adtapout goude ur stankadur IP
     Running IP block recovery script: "Oc'h erounit ar skript adtapout goude ur stankadur IP"
@@ -2645,10 +2649,8 @@ Video:
   Stream Together:
     Title: "Skignañ asambles"
     Live With: "War-eeun gant"
-    Live With Names: "War-eeun gant {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} arvester en holl | {count} arvester en holl | {count} arvester en holl | {count} a arvesterien en holl | {count} arvester en holl"
-    Show Viewers: "Diskouez arvesterien pep chadenn"
   Translate Chat Automatically: "Treiñ ar c'hemennadennoù ent emgefre"
   Translate Chat Message: "Treiñ ar gemennadenn"
   Show Original Chat Message: "Diskouez ar gemennadenn orin"
@@ -3251,6 +3253,11 @@ Downloads:
   Subtitle Format: "Mentrezh an istitloù"
   Subtitle Languages: "Yezhoù an istitloù"
   Subtitle Languages Help: "Diuzerioù yezh yt-dlp dispartiet gant skejoù, da skouer: en.*,de.*"
+  No Subtitles Available: 'N''eus istitloù ebet'
+  Audio Track:
+    Original: '{language} (orin)'
+    Dubbed: '{language} (advouezet)'
+    Descriptive: '{language} (deskrivadur son)'
   Embed Cover Art: "Enframmañ ar skeudennig evel golo"
   Embed Metadata: "Enframmañ an titl, an aozer, an deskrivadur hag ar chabistroù"
   Additional yt-dlp Arguments: "Arventennoù yt-dlp ouzhpenn"

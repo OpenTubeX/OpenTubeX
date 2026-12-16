@@ -42,6 +42,8 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
   const shutdown = new AbortController()
   const origins = new Map()
   const delegatedSignals = new WeakMap()
+  // Requests whose caller can use another backend instead of waiting for this one
+  const failOverSignals = new WeakSet()
   let state
   let restoredTimer
   let online = isOnline()
@@ -103,6 +105,20 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     })
   }
 
+  /** Resolves once the internet is reachable, at once if it already is */
+  function untilOnline(signal) {
+    return new Promise(resolve => {
+      const done = () => {
+        eventTarget.removeEventListener('online', done)
+        signal.removeEventListener('abort', done)
+        resolve()
+      }
+      eventTarget.addEventListener('online', done)
+      signal.addEventListener('abort', done, { once: true })
+      if (isOnline() || signal.aborted) done()
+    })
+  }
+
   function waitForPromise(promise, signal) {
     return new Promise((resolve, reject) => {
       const aborted = () => reject(createAbortError())
@@ -116,8 +132,11 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
    * Requests that reach a real host keep their own backoff while the internet
    * check fails, so a blocked check endpoint cannot stop reachable services.
    */
-  async function run(originKey, task, { signal: callerSignal, retry = true, retryDuringOutage = false, isNetworkError = error => classifyRequestFailure(error) === 'network', onWait = () => {} } = {}) {
+  async function run(originKey, task, { signal: callerSignal, retry = true, retryDuringOutage = false, failOver = false, isNetworkError = error => classifyRequestFailure(error) === 'network', onWait = () => {} } = {}) {
     const canAttempt = retryDuringOutage ? isDeviceOnline : isOnline
+    // A caller with another backend gets an unreachable server's failure at once, but
+    // during an internet outage the other backend can't answer either, so it waits.
+    const failsOver = () => failOver && isOnline()
     const signal = callerSignal ? AbortSignal.any([callerSignal, shutdown.signal]) : shutdown.signal
     if (signal.aborted) throw createAbortError()
     if (connectivity) await waitForPromise(connectivity.ready, signal)
@@ -132,13 +151,21 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     try {
       for (;;) {
         if (signal.aborted) throw createAbortError()
-        if (origin.probe) {
+        // A caller with another backend doesn't wait behind other requests' retries
+        if (origin.probe && !failsOver()) {
           onWait()
-          // A cancelled probe must release its followers, not cancel them.
-          await waitForPromise(origin.probe, signal)
+          // A cancelled probe must release its followers, not cancel them. Followers
+          // with another backend stop following once the internet is reachable again.
+          if (failOver) {
+            const stopWaiting = new AbortController()
+            await waitForPromise(Promise.race([origin.probe, untilOnline(AbortSignal.any([signal, stopWaiting.signal]))]), signal)
+              .finally(() => stopWaiting.abort())
+          } else {
+            await waitForPromise(origin.probe, signal)
+          }
           continue
         }
-        if (!canAttempt() || origin.failed) {
+        if (!canAttempt() || (origin.failed && !failsOver())) {
           onWait()
           origin.failed = true
           let release
@@ -165,7 +192,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
                     throw error
                   }
                   if (online && connectivity) await waitForPromise(connectivity.check(), signal)
-                  if (!retry) throw error
+                  if (!retry || failsOver()) throw error
                   origin.failed = true
                   delay = Math.min(delay * 2, 60000)
                 }
@@ -186,7 +213,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
         } catch (error) {
           if (signal.aborted || !await isNetworkError(error)) throw error
           if (online && connectivity) await waitForPromise(connectivity.check(), signal)
-          if (!retry) throw error
+          if (!retry || failsOver()) throw error
           origin.failed = true
         }
       }
@@ -219,6 +246,23 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
       return () => delegatedSignals.delete(signal)
     },
     ownsRequests(signal) { return delegatedSignals.has(signal) },
+    /** Fails the requests with this signal when only their server is unreachable, see {@link createFailOverSignal} */
+    allowFailOver(signal) {
+      failOverSignals.add(signal)
+      return () => failOverSignals.delete(signal)
+    },
+    failsOver(signal) { return failOverSignals.has(signal) },
+    /**
+     * Gives a signal that combines others their request handling: delegation
+     * and failing over. Nested clients combine a caller's signal with their own.
+     * @param {AbortSignal} combined
+     * @param {AbortSignal[]} signals
+     */
+    inheritRequestHandling(combined, signals) {
+      if (signals.some(signal => failOverSignals.has(signal))) failOverSignals.add(combined)
+      const delegated = signals.find(signal => delegatedSignals.has(signal))
+      if (delegated) delegatedSignals.set(combined, delegatedSignals.get(delegated))
+    },
     ownsDeadline(signal) { return delegatedSignals.get(signal) === true },
     /** Origins whose requests wait for a recovery probe. */
     get waitingOrigins() { return waitingOrigins() },
@@ -265,6 +309,41 @@ const RETRY_FEEDBACK_MS = 1000
 /** Like {@link retryWaitingRequests}, but takes at least long enough for a Retry button's spinner to be noticed. */
 export async function retryWaitingRequestsVisibly() {
   await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, RETRY_FEEDBACK_MS))])
+}
+
+/**
+ * A signal for a request to the preferred backend, whose caller falls back to
+ * the other one. When its server can't be reached but the internet can, the
+ * request fails at once instead of waiting in the recovery queue. During an
+ * internet outage it still waits, as the other backend can't answer either.
+ * Requests without it keep waiting for their server.
+ * @param {AbortSignal} [signal] the caller's signal, which also aborts it
+ * @returns {{ signal: AbortSignal, release: () => void }}
+ */
+export function createFailOverSignal(signal) {
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal.reason)
+  if (signal?.aborted) abort()
+  else signal?.addEventListener('abort', abort, { once: true })
+  const forget = appRecovery?.allowFailOver(controller.signal) ?? (() => {})
+  return {
+    signal: controller.signal,
+    release() {
+      signal?.removeEventListener('abort', abort)
+      forget()
+    }
+  }
+}
+
+/**
+ * Like `AbortSignal.any`, but keeps the request handling of the signals, such
+ * as failing over (see {@link createFailOverSignal}).
+ * @param {AbortSignal[]} signals
+ */
+export function anyRequestSignal(signals) {
+  const combined = AbortSignal.any(signals)
+  appRecovery?.inheritRequestHandling(combined, signals)
+  return combined
 }
 
 /** Lets a caller with its own retries handle a request's failures outside the recovery queue. */
@@ -374,7 +453,8 @@ export function withNetworkRecovery(input, init, task, { uncached = false, ...op
   }
   if (!['http:', 'https:'].includes(url.protocol) || url.origin === location.origin) return task(init?.signal ?? request?.signal)
   const retry = isReadOnlyRequest(url, init?.method ?? request?.method)
-  return initializeNetworkRecovery().run(url.origin, task, { ...options, signal: init?.signal ?? request?.signal, retry, retryDuringOutage: true })
+  const recovery = initializeNetworkRecovery()
+  return recovery.run(url.origin, task, { ...options, signal, retry, retryDuringOutage: true, failOver: !!signal && recovery.failsOver(signal) })
     .then(confirm)
 }
 

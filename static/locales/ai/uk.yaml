@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Очистити збережені канали
     Clear Channel Index Confirmation: Очистити збережені канали?
     Channel Index Effect: Сторінки каналів більше не відкриватимуться офлайн, а палітра команд не знаходитиме відео з ваших підписок, доки їх не буде збережено знову. Ваші підписки не зміняться.
+    Comment Pins: Закріплені коментарі
+    Comment Pins Description: Коментарі, які ви закріпили під відео та дописами.
   Subscription Settings:
     Advanced: Додатково
     Pin Header While Scrolling: "Закріплювати заголовок сторінки під час прокручування"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Продовжте в браузері. OpenTubeX продовжить, коли ви закінчите.'
     Connected with Single Sign-On: 'Підключено через єдиний вхід'
     Delete Single Sign-On Account Hint: 'Відкриється браузер, щоб ви підтвердили видалення в постачальника входу.'
+    Syncing search history: Синхронізація історії пошуку…
+    Syncing pinned comments: Синхронізація закріплених коментарів…
   Proxy Settings:
     IP Block Recovery Script Path: Скрипт відновлення після блокування IP
     Running IP block recovery script: Виконання сценарію відновлення після блокування IP-адреси
@@ -2637,10 +2641,8 @@ Video:
   Stream Together:
     Title: "Спільний стрим"
     Live With: "В ефірі з"
-    Live With Names: "В ефірі з {names}"
     More Channels: "+{count}"
     Total Viewers: "Загалом {count} глядач | Загалом {count} глядачі | Загалом {count} глядачів"
-    Show Viewers: "Показати глядачів кожного каналу"
   Translate Chat Automatically: "Автоматично перекладати повідомлення"
   Translate Chat Message: "Перекласти повідомлення"
   Show Original Chat Message: "Показати оригінальне повідомлення"
@@ -3243,6 +3245,11 @@ Downloads:
   Subtitle Format: Формат субтитрів
   Subtitle Languages: Мови субтитрів
   Subtitle Languages Help: 'Розділені комами селектори мов yt-dlp, наприклад: en.*,de.*'
+  No Subtitles Available: Немає доступних субтитрів
+  Audio Track:
+    Original: '{language} (оригінал)'
+    Dubbed: '{language} (дубляж)'
+    Descriptive: '{language} (аудіоопис)'
   Embed Cover Art: Вбудувати мініатюру як обкладинку
   Embed Metadata: Вбудувати назву, автора, опис і розділи
   Additional yt-dlp Arguments: Додаткові аргументи yt-dlp

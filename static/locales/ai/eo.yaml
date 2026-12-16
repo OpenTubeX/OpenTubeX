@@ -1602,6 +1602,8 @@ Settings:
     Clear Channel Index: Viŝi konservitajn kanalojn
     Clear Channel Index Confirmation: Ĉu viŝi la konservitajn kanalojn?
     Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
+    Comment Pins: Alpinglitaj komentoj
+    Comment Pins Description: Komentoj, kiujn vi alpinglis ĉe videoj kaj afiŝoj.
   Subscription Settings:
     Advanced: Altnivela
     Pin Header While Scrolling: "Fiksi la paĝokapon dum rulumado"
@@ -2024,6 +2026,8 @@ Settings:
     Continue in Browser: 'Daŭrigu en via retumilo. OpenTubeX daŭrigos kiam vi finos.'
     Connected with Single Sign-On: 'Konektita per unuopa ensaluto'
     Delete Single Sign-On Account Hint: 'Via retumilo malfermiĝos, por ke vi konfirmu la forigon ĉe via ensaluta provizanto.'
+    Syncing search history: Sinkronigado de serĉhistorio…
+    Syncing pinned comments: Sinkronigado de alpinglitaj komentoj…
   Proxy Settings:
     IP Block Recovery Script Path: Skripto por restariĝo post IP-bloko
     Running IP block recovery script: Rulado de skripto por restariĝo post IP-bloko
@@ -2720,10 +2724,8 @@ Video:
   Stream Together:
     Title: "Komuna elsendo"
     Live With: "Viva kun"
-    Live With Names: "Viva kun {names}"
     More Channels: "+{count}"
     Total Viewers: "Entute 1 spektanto | Entute {count} spektantoj"
-    Show Viewers: "Montri la spektantojn de ĉiu kanalo"
   Translate Chat Automatically: "Aŭtomate traduki mesaĝojn"
   Translate Chat Message: "Traduki mesaĝon"
   Show Original Chat Message: "Montri la originalan mesaĝon"
@@ -3339,6 +3341,11 @@ Downloads:
   Subtitle Format: Subteksta formo
   Subtitle Languages: Subtekstaj lingvoj
   Subtitle Languages Help: 'Komo-apartigitaj lingvoelektiloj de yt-dlp, ekzemple: en.*,de.*'
+  No Subtitles Available: Neniuj subtekstoj disponeblas
+  Audio Track:
+    Original: '{language} (originala)'
+    Dubbed: '{language} (dublita)'
+    Descriptive: '{language} (aŭdpriskribo)'
   Embed Cover Art: Enkorpigi bildeton kiel kovrilbildon
   Embed Metadata: Enkorpigi titolon, aŭtoron, priskribon kaj ĉapitrojn
   Additional yt-dlp Arguments: Aldonaj argumentoj por yt-dlp

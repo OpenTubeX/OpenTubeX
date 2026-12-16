@@ -1545,6 +1545,8 @@ Settings:
     Clear Channel Index: ניקוי הערוצים השמורים
     Clear Channel Index Confirmation: לנקות את הערוצים השמורים?
     Channel Index Effect: דפי ערוצים לא ייפתחו עוד במצב לא מקוון, ולוח הפקודות לא ימצא את הסרטונים של המינויים שלך עד שיישמרו שוב. המינויים שלך לא ישתנו.
+    Comment Pins: תגובות מוצמדות
+    Comment Pins Description: תגובות שהצמדת בסרטונים ובפוסטים.
   Subscription Settings:
     Advanced: מתקדם
     Pin Header While Scrolling: "הצמדת כותרת העמוד בזמן גלילה"
@@ -1980,6 +1982,8 @@ Settings:
     Continue in Browser: 'יש להמשיך בדפדפן. OpenTubeX ימשיך כשתסיימו.'
     Connected with Single Sign-On: 'מחובר עם כניסה אחידה'
     Delete Single Sign-On Account Hint: 'הדפדפן ייפתח כדי שתוכלו לאשר את המחיקה אצל ספק ההתחברות שלכם.'
+    Syncing search history: מסנכרן את היסטוריית החיפוש…
+    Syncing pinned comments: מסנכרן תגובות מוצמדות…
   Proxy Settings:
     IP Block Recovery Script Path: סקריפט שחזור מחסימת IP
     Running IP block recovery script: סקריפט ההתאוששות מחסימת IP פועל
@@ -2691,10 +2695,8 @@ Video:
   Stream Together:
     Title: "שידור משותף"
     Live With: "בשידור חי עם"
-    Live With Names: "בשידור חי עם {names}"
     More Channels: "+{count}"
     Total Viewers: "צופה אחד בסך הכול | {count} צופים בסך הכול | {count} צופים בסך הכול"
-    Show Viewers: "הצגת הצופים של כל ערוץ"
   Translate Chat Automatically: "תרגום אוטומטי של הודעות"
   Translate Chat Message: "תרגום ההודעה"
   Show Original Chat Message: "הצגת ההודעה המקורית"
@@ -3303,6 +3305,11 @@ Downloads:
   Subtitle Format: תבנית כתוביות
   Subtitle Languages: שפות כתוביות
   Subtitle Languages Help: 'בוררי שפה של yt-dlp, מופרדים בפסיקים, לדוגמה: en.*,de.*'
+  No Subtitles Available: אין כתוביות זמינות
+  Audio Track:
+    Original: '{language} (מקורי)'
+    Dubbed: '{language} (מדובב)'
+    Descriptive: '{language} (תיאור קולי)'
   Embed Cover Art: הטמעת התמונה הממוזערת כתמונת עטיפה
   Embed Metadata: הטמעת כותרת, מחבר, תיאור ופרקים
   Additional yt-dlp Arguments: ארגומנטים נוספים של yt-dlp

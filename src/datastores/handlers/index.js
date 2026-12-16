@@ -9,6 +9,7 @@ export {
   subscriptionCache as DBSubscriptionCacheHandlers,
   feedCache as DBFeedCacheHandlers,
   channelIndex as DBChannelIndexHandlers,
+  commentPins as DBCommentPinsHandlers,
   accountRatings as DBAccountRatingHandlers,
   compactAllDatastores,
   backupLibrary,

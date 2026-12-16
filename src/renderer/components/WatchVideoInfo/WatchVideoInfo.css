@@ -186,10 +186,23 @@
   text-align: start;
 }
 
-.collaboratorSummaryThumbnails {
-  display: flex;
+/* The avatars and their LIVE badge share one cell, so a label wider than the
+   avatars widens the frame instead of covering the name or the Subscribe button. */
+.collaboratorSummaryThumbnails,
+.channelAvatarFrame {
+  display: grid;
+  flex: none;
+  justify-items: center;
   margin-inline-end: 10px;
-  position: relative;
+}
+
+.collaboratorSummaryThumbnails > *,
+.channelAvatarFrame > * {
+  grid-area: 1 / 1;
+}
+
+.collaboratorSummaryStack {
+  display: flex;
 }
 
 .channelThumbnail {
@@ -204,26 +217,22 @@
 .channelThumbnailLink {
   display: flex;
   border-radius: 50%;
-  margin-inline-end: 10px;
-  position: relative;
 }
 
 /* Centered on the avatar's lower edge. */
 .channelLiveBadge {
+  align-self: end;
   background-color: #f22;
   border-radius: var(--shape-corner-extra-small);
   box-shadow: 0 0 0 2px var(--card-bg-color);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  inline-size: fit-content;
-  inset-block-end: -6px;
-  inset-inline: 0;
   line-height: 16px;
-  margin-inline: auto;
+  margin-block-end: -6px;
   padding-inline: 5px;
   pointer-events: none;
-  position: absolute;
+  position: relative;
   text-transform: uppercase;
   user-select: none;
   white-space: nowrap;

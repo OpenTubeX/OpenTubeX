@@ -12,7 +12,7 @@ index a0f862a606f91a77e0503dc91cfe77497a67a163..95285e9c9eb96569db634f874c9a1357
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
  declare namespace shaka.extern {
 diff --git a/dist/shaka-player.ui-es2021.js b/dist/shaka-player.ui-es2021.js
-index 8c74b7d4873574ce14bd6986ac20321130ee039a..24b91698396f283e6c8427d10cbcaf7418dba7bf 100644
+index 8c74b7d4873574ce14bd6986ac20321130ee039a..5037f92040cffce8b61c261d8b073ab568cffa96 100644
 --- a/dist/shaka-player.ui-es2021.js
 +++ b/dist/shaka-player.ui-es2021.js
 @@ -522,9 +522,9 @@ function Fo(a,b=!1){var c=f=>{if(f.fullMimeTypes&&f.fullMimeTypes.size>1&&a.i.ha
@@ -81,27 +81,56 @@ index 8c74b7d4873574ce14bd6986ac20321130ee039a..24b91698396f283e6c8427d10cbcaf74
  function kP(a,b){a=a.controls.I;for(let c=0;c<a.length;c++){let d=a[c],e=c===a.length-1;if(d.startTime<=b&&(d.endTime>b||e&&b>=d.endTime))return d}return null}function lP(a){if(!a||!a.images.length)return null;var b=a.images[0];return{segment:null,imageHeight:b.height||0,imageWidth:b.width||0,height:b.height||0,positionX:0,positionY:0,startTime:a.startTime,duration:a.endTime-a.startTime,uris:[b.url],startByte:0,endByte:null,width:b.width||0,sprite:!1,mimeType:"",codecs:""}}
  var mP=class extends aP{constructor(a,b){super(a,b,["shaka-seek-bar-container"],["shaka-seek-bar","shaka-no-propagation","shaka-show-controls-on-mouse-over"]);this.eventManager.B(this.container,"wheel",c=>{if(!c.ctrlKey&&!c.metaKey&&c.deltaY&&!this.bar.disabled&&this.controls.Fa()&&this.video.duration&&this.isShowing()){c.preventDefault();var d=this.player.ya();c=(this.controls.O?this.getValue():this.video.currentTime)+(c.deltaY>0?-1:1);XO(this.controls,Math.max(d.start,Math.min(d.end,c)),!1)}});
  this.N=U("div");this.N.classList.add("shaka-ad-markers");this.container.insertBefore(this.N,this.container.childNodes[0]);this.H=U("div");this.H.classList.add("shaka-chapter-markers");this.container.insertBefore(this.H,this.container.childNodes[0]);this.K=this.controls.h;this.P=new N(()=>{var c=this.getValue();this.player.ua()||c==this.video.duration&&(c-=.001);this.video.currentTime=c;this.controls.we();this.controls.sc();this.update()});this.M=new N(()=>{bP(this)});this.o=new N(()=>{dP(this)});
+@@ -1778,15 +1778,15 @@ function CP(a=0,b=0){var c=[2/3,.5,1/3,.5,1/3,0,2/3,0,2/3,.5,2/3,0,1,0,1,.5,1,1,
+ 1,-1,-1,1,-1,-1,-1,-1,1,-1,1,1,-1,1,-1,-1],fg:c,indices:[0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,8,10,11,12,13,14,12,14,15,16,17,18,16,18,19,20,21,22,20,22,23]}};function DP(a){return[-a[2],-a[6],-a[10]]}
+ function EP(a){FP(a);GP(a);HP(a);IP(a);JP(a);fn(a.i,HTMLMediaElement.HAVE_CURRENT_DATA,a.C,()=>{a.i.readyState>=HTMLMediaElement.HAVE_ENOUGH_DATA&&KP(a);if(!a.R.start(()=>{KP(a)})){let b;a.C.B(a.i,"canplaythrough",()=>{KP(a)});a.C.B(a.i,"playing",()=>{a.D&&a.D.stop();if(!b){var c=a.oa.Zb();for(let d of c)(c=d.frameRate)&&(!b||b<c)&&(b=c)}b||=60;KP(a);a.D=(new N(()=>{KP(a)})).Ja().Ia(1/b)});a.C.B(a.i,"pause",()=>{a.D&&a.D.stop();a.D=null;KP(a)});a.C.B(a.i,"seeked",()=>{KP(a)});a.C.B(document,"visibilitychange",
+ ()=>{KP(a)})}})}
+-function KP(a,b=!0){var c=a.oa.Wc()==pu;if(!(!a.i||a.i.readyState<2||!c&&a.i.playbackRate==0)){var d=0;a.l.clientHeight?d=a.l.clientWidth/a.l.clientHeight:a.i.videoHeight&&(d=a.i.videoWidth/a.i.videoHeight);d||=16/9;a.H&&(d/=2);c=a.$;let e=1/Math.tan(a.J*Math.PI/180/2);c[0]=e/d;c[1]=0;c[2]=0;c[3]=0;c[4]=0;c[5]=e;c[6]=0;c[7]=0;c[8]=0;c[9]=0;c[11]=-1;c[12]=0;c[13]=0;c[15]=0;d=1/-99.9;c[10]=100.1*d;c[14]=20*d;a.h.useProgram(a.o);a.h.clear(a.h.COLOR_BUFFER_BIT);LP(a);b&&(a.h.activeTexture(a.h.TEXTURE0),a.h.bindTexture(a.h.TEXTURE_2D,
++function KP(a,b=!0){var c=a.oa.Wc()==pu;if(!(!a.i||a.i.readyState<2||!c&&a.i.playbackRate==0)){ftRotateView(a,0,0,0);var d=0;a.l.clientHeight?d=a.l.clientWidth/a.l.clientHeight:a.i.videoHeight&&(d=a.i.videoWidth/a.i.videoHeight);d||=16/9;a.H&&(d/=2);c=a.$;let e=1/Math.tan(a.J*Math.PI/180/2);c[0]=e/d;c[1]=0;c[2]=0;c[3]=0;c[4]=0;c[5]=e;c[6]=0;c[7]=0;c[8]=0;c[9]=0;c[11]=-1;c[12]=0;c[13]=0;c[15]=0;d=1/-99.9;c[10]=100.1*d;c[14]=20*d;a.h.useProgram(a.o);a.h.clear(a.h.COLOR_BUFFER_BIT);LP(a);b&&(a.h.activeTexture(a.h.TEXTURE0),a.h.bindTexture(a.h.TEXTURE_2D,
+ a.ba),a.h.pixelStorei(a.h.UNPACK_PREMULTIPLY_ALPHA_WEBGL,0),a.h.texImage2D(a.h.TEXTURE_2D,0,a.h.RGBA,a.h.RGBA,a.h.UNSIGNED_BYTE,a.i));a.m!="cubemap"&&(wP(a.P,a.u,a.U),wP(a.P,a.$,a.P));a.h.bindBuffer(a.h.ARRAY_BUFFER,a.ea);a.h.vertexAttribPointer(a.L,3,a.h.FLOAT,!1,0,0);a.h.enableVertexAttribArray(a.L);a.h.bindBuffer(a.h.ARRAY_BUFFER,a.M);a.h.vertexAttribPointer(a.K,2,a.h.FLOAT,!1,0,0);a.h.enableVertexAttribArray(a.K);a.h.bindBuffer(a.h.ELEMENT_ARRAY_BUFFER,a.ia);a.m=="cubemap"?(a.h.uniformMatrix4fv(a.xa,
+ !1,a.$),a.h.uniformMatrix4fv(a.sa,!1,a.u)):a.h.uniformMatrix4fv(a.za,!1,a.P);a.h.uniform1i(a.wa,0);a.H&&a.h.viewport(0,0,a.l.width/2,a.l.height);a.h.drawElements(a.h.TRIANGLES,a.F.indices.length,a.h.UNSIGNED_SHORT,0);a.H&&(a.h.viewport(a.l.width/2,0,a.l.width/2,a.l.height),a.h.drawElements(a.h.TRIANGLES,a.F.indices.length,a.h.UNSIGNED_SHORT,0))}}
+ function FP(a){if(a.m!="cubemap"){{var b=a.u,c=[0,0,0],d=[1,0,0],e=[0,1,0];let p,r;let q;var f=c[0],g=c[1];c=c[2];var h=e[0];var k=e[1];var l=e[2];var m=d[0];e=d[1];var n=d[2];if(Math.abs(f-m)<1E-6&&Math.abs(g-e)<1E-6&&Math.abs(c-n)<1E-6)for(f=0;f<16;f++)b[f]=f%5==0?1:0;else d=f-m,e=g-e,m=c-n,q=1/Math.sqrt(d*d+e*e+m*m),d*=q,e*=q,m*=q,n=k*m-l*e,l=l*d-h*m,h=h*e-k*d,(q=Math.sqrt(n*n+l*l+h*h))?(q=1/q,n*=q,l*=q,h*=q):h=l=n=0,k=e*h-m*l,p=m*n-d*h,r=d*l-e*n,(q=Math.sqrt(k*k+p*p+r*r))?(q=1/q,k*=q,p*=q,r*=
+ q):r=p=k=0,b[0]=n,b[1]=k,b[2]=d,b[3]=0,b[4]=l,b[5]=p,b[6]=e,b[7]=0,b[8]=h,b[9]=r,b[10]=m,b[11]=0,b[12]=-(n*f+l*g+h*c),b[13]=-(k*f+p*g+r*c),b[14]=-(d*f+e*g+m*c),b[15]=1}}a.ra=DP(a.u);xP(a.G,a.u);a=b=a.U;c=[4,4,4];f=c[0];g=c[1];c=c[2];b[0]=a[0]*f;b[1]=a[1]*f;b[2]=a[2]*f;b[3]=a[3]*f;b[4]=a[4]*g;b[5]=a[5]*g;b[6]=a[6]*g;b[7]=a[7]*g;b[8]=a[8]*c;b[9]=a[9]*c;b[10]=a[10]*c;b[11]=a[11]*c;b[12]=a[12];b[13]=a[13];b[14]=a[14];b[15]=a[15]}
+-function GP(a){LP(a);a.h.viewport(0,0,a.h.drawingBufferWidth,a.h.drawingBufferHeight);a.h.clearColor(0,0,0,1);a.h.enable(a.h.CULL_FACE);a.h.cullFace(a.h.FRONT);a.h.clear(a.h.COLOR_BUFFER_BIT)}
++function GP(a){LP(a);a.h.viewport(0,0,a.h.drawingBufferWidth,a.h.drawingBufferHeight);a.h.clearColor(0,0,0,1);a.h.enable(a.h.CULL_FACE);a.h.cullFace(a.h.FRONT);ftMesh(a)&&a.h.disable(a.h.CULL_FACE);a.h.clear(a.h.COLOR_BUFFER_BIT)}
+ function HP(a){var b=MP(a,a.h.VERTEX_SHADER),c=MP(a,a.h.FRAGMENT_SHADER);a.o=a.h.createProgram();a.h.attachShader(a.o,b);a.h.attachShader(a.o,c);a.h.linkProgram(a.o);a.m=="cubemap"?(a.L=a.h.getAttribLocation(a.o,"aVertexPosition"),a.K=a.h.getAttribLocation(a.o,"aTextureCoord"),a.xa=a.h.getUniformLocation(a.o,"uProjectionMatrix"),a.sa=a.h.getUniformLocation(a.o,"uModelViewMatrix")):(a.L=a.h.getAttribLocation(a.o,"a_vPosition"),a.h.enableVertexAttribArray(a.L),a.K=a.h.getAttribLocation(a.o,"a_TexCoordinate"),
+ a.h.enableVertexAttribArray(a.K),a.za=a.h.getUniformLocation(a.o,"u_VPMatrix"));a.wa=a.h.getUniformLocation(a.o,"uSampler")}
+-function IP(a){if(a.m=="cubemap")var b=CP(NP(a),OP(a));else if(a.m=="fisheye"){var c=a.qa;b=BP(!0);c=c*Math.PI/180;let e=[];for(let f=0;f<b.hd.length;f+=3){let g=b.hd[f+1],h=b.hd[f+2];var d=Math.acos(Math.min(Math.max(b.hd[f],-1),1));let k=Math.hypot(h,g),l=.5,m=.5;k>1E-6&&(d/=c,l=.5+h/k*d,m=.5-g/k*d);e.push(l,m)}b={hd:b.hd,fg:e,indices:b.indices}}else b=a.m=="halfequirectangular"?BP(!0):BP();a.F=b;a.ea=a.h.createBuffer();a.h.bindBuffer(a.h.ARRAY_BUFFER,a.ea);a.h.bufferData(a.h.ARRAY_BUFFER,new Float32Array(a.F.hd),
++function IP(a){if(a.m=="cubemap")var b=CP(NP(a),OP(a));else if(a.m=="fisheye"){var c=a.qa;b=BP(!0);c=c*Math.PI/180;let e=[];for(let f=0;f<b.hd.length;f+=3){let g=b.hd[f+1],h=b.hd[f+2];var d=Math.acos(Math.min(Math.max(b.hd[f],-1),1));let k=Math.hypot(h,g),l=.5,m=.5;k>1E-6&&(d/=c,l=.5+h/k*d,m=.5-g/k*d);e.push(l,m)}b={hd:b.hd,fg:e,indices:b.indices}}else b=ftMesh(a)?{hd:ftMesh(a).vertices,fg:ftMesh(a).textureCoords,indices:ftMesh(a).indices}:a.m=="halfequirectangular"?BP(!0):BP();a.F=b;a.ea=a.h.createBuffer();a.h.bindBuffer(a.h.ARRAY_BUFFER,a.ea);a.h.bufferData(a.h.ARRAY_BUFFER,new Float32Array(a.F.hd),
+ a.h.STATIC_DRAW);a.M=a.h.createBuffer();a.h.bindBuffer(a.h.ARRAY_BUFFER,a.M);a.h.bufferData(a.h.ARRAY_BUFFER,new Float32Array(a.F.fg),a.h.STATIC_DRAW);a.ia=a.h.createBuffer();a.h.bindBuffer(a.h.ELEMENT_ARRAY_BUFFER,a.ia);a.h.bufferData(a.h.ELEMENT_ARRAY_BUFFER,new Uint16Array(a.F.indices),a.h.STATIC_DRAW)}
+ function JP(a){a.ba=a.h.createTexture();a.h.bindTexture(a.h.TEXTURE_2D,a.ba);a.h.texParameteri(a.h.TEXTURE_2D,a.h.TEXTURE_WRAP_S,a.h.CLAMP_TO_EDGE);a.h.texParameteri(a.h.TEXTURE_2D,a.h.TEXTURE_WRAP_T,a.h.CLAMP_TO_EDGE);a.h.texParameteri(a.h.TEXTURE_2D,a.h.TEXTURE_MIN_FILTER,a.h.LINEAR);a.h.texParameteri(a.h.TEXTURE_2D,a.h.TEXTURE_MAG_FILTER,a.h.LINEAR)}
+ function LP(a){var b=a.i.videoWidth;b||(b=a.l.scrollWidth);var c=a.i.videoHeight;c||(c=a.l.scrollHeight);if(a.X!==b||a.V!==c)a.l.width=b,a.l.height=c,a.X=b,a.V=c,a.h.viewport(0,0,b,c),a.m=="cubemap"&&a.M&&(a.F=CP(NP(a),OP(a)),a.h.bindBuffer(a.h.ARRAY_BUFFER,a.M),a.h.bufferData(a.h.ARRAY_BUFFER,new Float32Array(a.F.fg),a.h.STATIC_DRAW))}
 @@ -1794,15 +1794,15 @@ function MP(a,b){switch(b){case a.h.VERTEX_SHADER:var c=a.m=="cubemap"?"attribut
  break;case a.h.FRAGMENT_SHADER:switch(a.m){case "cubemap":c="varying highp vec2 vTextureCoord;\nuniform sampler2D uSampler;\nvoid main(void) {\n  highp vec4 texelColor = texture2D(uSampler, vTextureCoord);\n  gl_FragColor = vec4(texelColor.rgb , texelColor.a);\n}";break;case "fisheye":c="precision highp float;\nvarying vec2 v_TexCoordinate;\nvarying vec3 pass_position;\nuniform sampler2D uSampler;\nvoid main(void) {\n if (distance(v_TexCoordinate, vec2(0.5, 0.5)) > 0.5001) {\n  // There is no content outside of the image circle.\n  gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);\n } else {\n  highp vec4 texelColor = texture2D(uSampler, v_TexCoordinate);\n  gl_FragColor = vec4(texelColor.rgb, texelColor.a);\n }\n}";
  break;case "halfequirectangular":c="precision highp float;\n#define PI 3.141592653589793238462643383279\n#define HALF_PI 1.570796326794896619231321691639\nvarying vec2 v_TexCoordinate;\nvarying vec3 pass_position;\nuniform sampler2D uSampler;\nvoid main(void) {\n // The semi-sphere only spans 180 degrees of longitude, so the whole\n // texture width maps to half a turn of atan().\n highp float xValue =\n      (HALF_PI + atan(pass_position.z, pass_position.x)) / PI;\n highp vec4 texelColor =\n      texture2D(uSampler, vec2(xValue, v_TexCoordinate.t));\n gl_FragColor = vec4(texelColor.rgb, texelColor.a);\n}";
  break;default:c="precision highp float;\n#define PI 3.141592653589793238462643383279\nvarying vec2 v_TexCoordinate;\nvarying vec3 pass_position;\nuniform sampler2D uSampler;\nvoid main(void) {\n // Compute the longitude per fragment, instead of using the interpolated\n // texture coordinate, to avoid needing texture wrapping at the seam.\n // (REPEAT is not available for non-power-of-two video textures in WebGL1.)\n highp float xValue =\n      (PI + atan(pass_position.z, pass_position.x)) / (2.0 * PI);\n highp vec4 texelColor =\n      texture2D(uSampler, vec2(xValue, v_TexCoordinate.t));\n gl_FragColor = vec4(texelColor.rgb, texelColor.a);\n}"}break;
 -default:return null}b=a.h.createShader(b);a.h.shaderSource(b,c);a.h.compileShader(b);return b}function NP(a){a=a.i.videoWidth||a.X;return a>0?.5/a:0}function OP(a){a=a.i.videoHeight||a.V;return a>0?.5/a:0}
 -function PP(a,b,c,d){var e=Infinity,f=90*Math.PI/180;if(a.m=="halfequirectangular"||a.m=="fisheye")e=90*Math.PI/180,f/=2;var g=a.u,h=a.Ka;e=Math.min(Math.max(a.N+b,-e),e);f=Math.min(Math.max(a.O+c,-f),f);b=e-a.N;c=f-a.O;a.N=e;a.O=f;if(b){f=Math.sin(b);b=Math.cos(b);e=g[0];var k=g[1],l=g[2],m=g[3],n=g[8],p=g[9],r=g[10],q=g[11];g!==g&&(g[4]=g[4],g[5]=g[5],g[6]=g[6],g[7]=g[7],g[12]=g[12],g[13]=g[13],g[14]=g[14],g[15]=g[15]);g[0]=e*b-n*f;g[1]=k*b-p*f;g[2]=l*b-r*f;g[3]=m*b-q*f;g[8]=e*f+n*b;g[9]=k*f+p*
-+default:return null}a.ftSbs&&(c=c.replace("vec2(xValue,","vec2(xValue * 0.5,"));b=a.h.createShader(b);a.h.shaderSource(b,c);a.h.compileShader(b);return b}function NP(a){a=a.i.videoWidth||a.X;return a>0?.5/a:0}function OP(a){a=a.i.videoHeight||a.V;return a>0?.5/a:0}
-+function PP(a,b,c,d){var e=Infinity,f=90*Math.PI/180;if(a.m=="halfequirectangular"||a.m=="fisheye")e=90*Math.PI/180,a.m=="fisheye"&&(f/=2);var g=a.u,h=a.Ka;e=Math.min(Math.max(a.N+b,-e),e);f=Math.min(Math.max(a.O+c,-f),f);b=e-a.N;c=f-a.O;a.N=e;a.O=f;if(b){f=Math.sin(b);b=Math.cos(b);e=g[0];var k=g[1],l=g[2],m=g[3],n=g[8],p=g[9],r=g[10],q=g[11];g!==g&&(g[4]=g[4],g[5]=g[5],g[6]=g[6],g[7]=g[7],g[12]=g[12],g[13]=g[13],g[14]=g[14],g[15]=g[15]);g[0]=e*b-n*f;g[1]=k*b-p*f;g[2]=l*b-r*f;g[3]=m*b-q*f;g[8]=e*f+n*b;g[9]=k*f+p*
++default:return null}b==a.h.FRAGMENT_SHADER&&ftMesh(a)&&(c=ftMeshShader);if(a.ftLayout){let [d,e,f,g]=a.ftLayout.eye.map(h=>h.toFixed(6));c=c.replace("vec2(xValue, v_TexCoordinate.t)",`vec2(${d} + xValue * ${f}, ${e} + v_TexCoordinate.t * ${g})`)}b=a.h.createShader(b);a.h.shaderSource(b,c);a.h.compileShader(b);return b}function ftMesh(a){return a.m=="cubemap"||a.m=="fisheye"||!a.ftLayout?null:a.ftLayout.mesh}var ftMeshShader="precision highp float;\nvarying vec2 v_TexCoordinate;\nvarying vec3 pass_position;\nuniform sampler2D uSampler;\nvoid main(void) {\n highp float xValue = v_TexCoordinate.s;\n highp vec4 texelColor =\n      texture2D(uSampler, vec2(xValue, v_TexCoordinate.t));\n gl_FragColor = vec4(texelColor.rgb, texelColor.a);\n}";function NP(a){a=a.i.videoWidth||a.X;return a>0?.5/a:0}function OP(a){a=a.i.videoHeight||a.V;return a>0?.5/a:0}
++function PP(a,b,c,d){ftRotateView(a,b,c,d);KP(a,!1)}function ftAspect(a){var b=0;a.l.clientHeight?b=a.l.clientWidth/a.l.clientHeight:a.i.videoHeight&&(b=a.i.videoWidth/a.i.videoHeight);b||=16/9;a.H&&(b/=2);return b}function ftClampView(a,b,c){var d=(e,f)=>Math.min(Math.max(e,-f),f);if(a.m!="halfequirectangular"&&a.m!="fisheye")return[b,d(c,Math.PI/2)];var e=a.J*Math.PI/360;c=d(c,Math.max(0,Math.PI/2-e));return[d(b,Math.atan(Math.max(0,Math.cos(Math.abs(c)+e))/Math.cos(e)/(Math.tan(e)*ftAspect(a)))),c]}function ftRotateView(a,b,c,d){var g=a.u,h=a.Ka,[e,f]=ftClampView(a,a.N+b,a.O+c);b=e-a.N;c=f-a.O;a.N=e;a.O=f;if(b){f=Math.sin(b);b=Math.cos(b);e=g[0];var k=g[1],l=g[2],m=g[3],n=g[8],p=g[9],r=g[10],q=g[11];g!==g&&(g[4]=g[4],g[5]=g[5],g[6]=g[6],g[7]=g[7],g[12]=g[12],g[13]=g[13],g[14]=g[14],g[15]=g[15]);g[0]=e*b-n*f;g[1]=k*b-p*f;g[2]=l*b-r*f;g[3]=m*b-q*f;g[8]=e*f+n*b;g[9]=k*f+p*
  b;g[10]=l*f+r*b;g[11]=m*f+q*b}c&&(b=-1*c,c=QP,f=Math.sin(b),b=Math.cos(b),e=c[4],k=c[5],l=c[6],m=c[7],n=c[8],p=c[9],r=c[10],q=c[11],c!==h&&(h[0]=c[0],h[1]=c[1],h[2]=c[2],h[3]=c[3],h[12]=c[12],h[13]=c[13],h[14]=c[14],h[15]=c[15]),h[4]=e*b+n*f,h[5]=k*b+p*f,h[6]=l*b+r*f,h[7]=m*b+q*f,h[8]=n*b-e*f,h[9]=p*b-k*f,h[10]=r*b-l*f,h[11]=q*b-m*f,wP(g,h,g));d&&(c=QP,f=Math.sin(d),d=Math.cos(d),b=c[0],e=c[1],k=c[2],l=c[3],m=c[4],n=c[5],p=c[6],r=c[7],c!==h&&(h[8]=c[8],h[9]=c[9],h[10]=c[10],h[11]=c[11],h[12]=c[12],
- h[13]=c[13],h[14]=c[14],h[15]=c[15]),h[0]=b*d+m*f,h[1]=e*d+n*f,h[2]=k*d+p*f,h[3]=l*d+r*f,h[4]=m*d-b*f,h[5]=n*d-e*f,h[6]=p*d-k*f,h[7]=r*d-l*f,wP(g,h,g));KP(a,!1)}function RP(a,b){a.J=Math.min(Math.max(b,20),100);KP(a,!1)}
+-h[13]=c[13],h[14]=c[14],h[15]=c[15]),h[0]=b*d+m*f,h[1]=e*d+n*f,h[2]=k*d+p*f,h[3]=l*d+r*f,h[4]=m*d-b*f,h[5]=n*d-e*f,h[6]=p*d-k*f,h[7]=r*d-l*f,wP(g,h,g));KP(a,!1)}function RP(a,b){a.J=Math.min(Math.max(b,20),100);KP(a,!1)}
++h[13]=c[13],h[14]=c[14],h[15]=c[15]),h[0]=b*d+m*f,h[1]=e*d+n*f,h[2]=k*d+p*f,h[3]=l*d+r*f,h[4]=m*d-b*f,h[5]=n*d-e*f,h[6]=p*d-k*f,h[7]=r*d-l*f,wP(g,h,g))}function RP(a,b){a.J=Math.min(Math.max(b,20),100);KP(a,!1)}
  function SP(a,b=!0){if(b){xP(a.j,a.u);b=a.j;var c=a.G;if(b[0]*c[0]+b[1]*c[1]+b[2]*c[2]+b[3]*c[3]<0)for(c=0;c<4;c++)b[c]=-b[c];a.T=0;a.A=zP();a.A[0]=(a.j[0]-a.G[0])/20;a.A[1]=(a.j[1]-a.G[1])/20;a.A[2]=(a.j[2]-a.G[2])/20;a.A[3]=(a.j[3]-a.G[3])/20}a.j[0]-=a.A[0];a.j[1]-=a.A[1];a.j[2]-=a.A[2];a.j[3]-=a.A[3];AP(a.j,a.j);yP(a.u,a.j);a.I&&(a.I.stop(),a.I=null);a.T<20?a.I=(new N(()=>{SP(a,!1);a.N=0;a.O=0;a.T++;KP(a,!1)})).aa(.025):yP(a.u,a.G)}
 -var TP=class{constructor(a,b,c,d,e,f=180){this.i=a;this.oa=b;this.l=c;this.h=d;this.C=new cb;this.G=zP();this.j=zP();this.ra=[0,0,-1];this.ia=this.M=this.ea=this.o=null;this.u=vP();this.$=vP();this.P=vP();this.U=vP();this.Ka=vP();this.A=null;this.H=!1;this.I=this.D=null;this.V=this.X=0;this.ba=this.sa=this.xa=this.za=this.wa=this.K=this.L=this.F=null;this.O=this.N=0;this.J=75;this.T=0;this.m=e;this.qa=f;this.R=new cu(this.i);EP(this)}release(){this.R?.release();this.R=null;this.C?.release();this.C=
-+var TP=class{constructor(a,b,c,d,e,f=180,g=!1){this.ftSbs=g;this.i=a;this.oa=b;this.l=c;this.h=d;this.C=new cb;this.G=zP();this.j=zP();this.ra=[0,0,-1];this.ia=this.M=this.ea=this.o=null;this.u=vP();this.$=vP();this.P=vP();this.U=vP();this.Ka=vP();this.A=null;this.H=!1;this.I=this.D=null;this.V=this.X=0;this.ba=this.sa=this.xa=this.za=this.wa=this.K=this.L=this.F=null;this.O=this.N=0;this.J=75;this.T=0;this.m=e;this.qa=f;this.R=new cu(this.i);EP(this)}release(){this.R?.release();this.R=null;this.C?.release();this.C=
++var TP=class{constructor(a,b,c,d,e,f=180,g=null){this.ftLayout=g;this.i=a;this.oa=b;this.l=c;this.h=d;this.C=new cb;this.G=zP();this.j=zP();this.ra=[0,0,-1];this.ia=this.M=this.ea=this.o=null;this.u=vP();this.$=vP();this.P=vP();this.U=vP();this.Ka=vP();this.A=null;this.H=!1;this.I=this.D=null;this.V=this.X=0;this.ba=this.sa=this.xa=this.za=this.wa=this.K=this.L=this.F=null;this.O=this.N=0;this.J=75;this.T=0;this.m=e;this.qa=f;this.R=new cu(this.i);EP(this)}release(){this.R?.release();this.R=null;this.C?.release();this.C=
  null;this.D?.stop();this.D=null;this.I?.stop();this.I=null}ee(){(this.H=!this.H)||this.h.viewport(0,0,this.l.width,this.l.height);KP(this,!1)}},QP=vP();function UP(a){if(!a||!window.WebGLRenderingContext)return null;var b=["webgl2","webgl"];for(let c of b)if(b=a.getContext(c))return b;return null}
 -function VP(a){var b=a.J.F.Wa();if(!a.C.displayInVrMode&&!a.m||b)a.j&&a.h&&(a.j.style.display="none",a.i.Qa(),a.h.release(),a.h=null,a.dispatchEvent(new D("vrstatuschanged",(new Map).set("newStatus",a.ac()))));else{a.j||(a.j=document.createElement("canvas"),a.j.classList.add("shaka-vr-canvas-container"),a.H.parentElement.insertBefore(a.j,a.H.nextElementSibling),a.G=UP(a.j));b=a.m||a.C.defaultVrProjectionMode;let c=a.I||180;if(a.h){let d=b=="fisheye"&&a.h.qa!=c;if(a.h.m!=b||d)a.i.Qa(),a.h.release(),
 -WP(a,b,c)}else a.j.style.display="",WP(a,b,c),a.dispatchEvent(new D("vrstatuschanged",(new Map).set("newStatus",a.ac())))}}function WP(a,b,c){a.G&&a.j&&(a.h=new TP(a.H,a.N,a.j,a.G,b,c),XP(a))}
-+function VP(a){var b=a.J.F.Wa();if(!a.C.displayInVrMode&&!a.m||b)a.j&&a.h&&(a.j.style.display="none",a.i.Qa(),a.h.release(),a.h=null,a.dispatchEvent(new D("vrstatuschanged",(new Map).set("newStatus",a.ac()))));else{a.j||(a.j=document.createElement("canvas"),a.j.classList.add("shaka-vr-canvas-container"),a.H.parentElement.insertBefore(a.j,a.H.nextElementSibling),a.G=UP(a.j));b=a.m||a.C.defaultVrProjectionMode;let c=a.I||180;if(a.h){let d=b=="fisheye"&&a.h.qa!=c;if(a.h.m!=b||d||a.h.ftSbs!=a.C.vrSideBySide)a.i.Qa(),a.h.release(),
-+WP(a,b,c)}else a.j.style.display="",WP(a,b,c),a.dispatchEvent(new D("vrstatuschanged",(new Map).set("newStatus",a.ac())))}}function WP(a,b,c){a.G&&a.j&&(a.h=new TP(a.H,a.N,a.j,a.G,b,c,a.C.vrSideBySide),XP(a))}
++function VP(a){var b=a.J.F.Wa();if(!a.C.displayInVrMode&&!a.m||b)a.j&&a.h&&(a.j.style.display="none",a.i.Qa(),a.h.release(),a.h=null,a.dispatchEvent(new D("vrstatuschanged",(new Map).set("newStatus",a.ac()))));else{a.j||(a.j=document.createElement("canvas"),a.j.classList.add("shaka-vr-canvas-container"),a.H.parentElement.insertBefore(a.j,a.H.nextElementSibling),a.G=UP(a.j));b=a.m||a.C.defaultVrProjectionMode;let c=a.I||180;if(a.h){let d=b=="fisheye"&&a.h.qa!=c;if(a.h.m!=b||d||a.h.ftLayout!=ftGetLayout(a))a.i.Qa(),a.h.release(),
++WP(a,b,c)}else a.j.style.display="",WP(a,b,c),a.dispatchEvent(new D("vrstatuschanged",(new Map).set("newStatus",a.ac())))}}function WP(a,b,c){a.G&&a.j&&(a.h=new TP(a.H,a.N,a.j,a.G,b,c,ftGetLayout(a)),XP(a))}var ftSideBySide={eye:[0,0,.5,1],mesh:null};function ftGetLayout(a){return a.ftLayout||(a.C.vrSideBySide?ftSideBySide:null)}
  function XP(a){a.i.B(a.o,"mousedown",b=>{if(!a.l&&b.button==0&&YP(b.target)){var c=b.clientX;b=b.clientY;a.l=!0;a.D=c;a.F=b}});navigator.maxTouchPoints>0&&a.i.B(a.o,"touchstart",b=>{if(b.touches.length==2)a.l=!1,a.A=ZP(b);else if(!a.l&&YP(b.target)){var c=b.touches[0].clientX;b=b.touches[0].clientY;a.l=!0;a.D=c;a.F=b}});a.i.B(a.o,"wheel",b=>{if(!a.l&&a.C.enableVrWheelZoom&&YP(b.target)){var c=a.h;RP(c,c.J+b.deltaY/50);b.preventDefault();b.stopPropagation()}});a.i.B(a.o,"mousemove",b=>{a.l&&$P(a,b.clientX,
  b.clientY)});navigator.maxTouchPoints>0&&a.i.B(a.o,"touchmove",b=>{if(a.A!=null&&b.touches.length==2){let d=ZP(b);var c=a.h;RP(c,c.J+(a.A-d)*5/50);a.A=d;b.preventDefault()}else a.l&&($P(a,b.touches[0].clientX,b.touches[0].clientY),b.preventDefault())});a.i.ka(a.o,["mouseleave","mouseup"],()=>{a.l=!1});navigator.maxTouchPoints>0&&a.i.B(a.o,"touchend",b=>{a.l=!1;b.touches.length==2?a.A=ZP(b):a.A=null;if(b.touches.length==1){var c=b.touches[0].clientX;b=b.touches[0].clientY;a.l=!0;a.D=c;a.F=b}});if(a.C.enableVrDeviceMotion&&
  window.DeviceOrientationEvent){let b=!1,c=a.h;if(typeof DeviceMotionEvent.requestPermission=="function"){let d=["click","mouseup"];navigator.maxTouchPoints>0&&d.push("touchend");let e=()=>{DeviceMotionEvent.requestPermission().then(g=>{g!=="granted"||b||a.h!=c||(b=!0,aQ(a))}).catch(()=>{})},f=()=>{a.h==c&&(a.i.wi(a.o,d,e),a.i.mj(a.o,d,e))};DeviceMotionEvent.requestPermission().then(g=>{a.h==c&&(g!=="granted"?f():(a.i.wi(a.o,d,e),b=!0,aQ(a)))}).catch(f)}else b=!0,aQ(a)}}
+@@ -1810,7 +1810,7 @@ function YP(a){return a instanceof Element?!a.closest(".shaka-no-propagation"):!
+ function aQ(a){a.i.B(window,"deviceorientation",b=>{if(a.h){var c=(b.alpha||0)-a.K,d=(b.beta||0)-a.L,e=(b.gamma||0)-a.M;if(Math.abs(c)>10||Math.abs(d)>10||Math.abs(e)>5)d=e=c=0;a.K=b.alpha||0;a.L=b.beta||0;a.M=b.gamma||0;screen.orientation?(b=screen.orientation.angle%360,b=b<0?b+360:b):b=0;switch(b){case 90:d=-e;break;case 180:d=-d;break;case 270:d=e;break}PP(a.h,c*bQ*-1,d*bQ,0)}})}
+ var cQ=class extends ua{constructor(a,b,c,d,e,f){super();this.o=a;this.j=b;this.H=c;this.N=d;this.C=e;this.J=f;this.u=new cb;this.i=new cb;this.G=UP(this.j);this.h=null;this.l=!1;this.F=this.D=0;this.A=null;this.M=this.L=this.K=0;this.I=this.m=null;this.u.B(d,"loading",()=>{this.h&&SP(this.h);VP(this)});this.u.B(d,"spatialvideoinfo",g=>{g=g.detail;this.I=g.hfov;switch(g.projection){case "rect":this.m=null;break;case "equi":this.m="equirectangular";break;case "hequ":switch(g.hfov){case 360:this.m=
+ "equirectangular";break;case 180:this.m="halfequirectangular";break;default:g.hfov==null?this.m="halfequirectangular":this.m=null}break;case "fish":case "prim":case "aiv":this.m="fisheye";break;default:this.m=null}VP(this)});this.u.ka(d,["nospatialvideoinfo","unloading"],()=>{this.I=this.m=null;VP(this)});this.u.B(this.J,"caststatuschanged",()=>{VP(this)});VP(this)}release(){this.u&&(this.u.release(),this.u=null);this.i&&(this.i.release(),this.i=null);this.h&&(this.h.release(),this.h=null);super.release()}configure(a){this.C=
+-a;VP(this)}Ag(){return this.j?!!this.G:!!UP(document.createElement("canvas"))}ac(){return!!this.h}ee(){this.h?this.h.ee():la("Not playing VR content")}nh(a){this.h?PP(this.h,a*bQ,0,0):la("Not playing VR content")}kh(a){this.h?PP(this.h,0,a*bQ,0):la("Not playing VR content")}mh(a){this.h?PP(this.h,0,0,a*bQ):la("Not playing VR content")}},bQ=Math.PI/180;function dQ(a){return!a.matches(":disabled")&&!a.closest(".shaka-hidden")&&a.getClientRects().length>0}
++a;VP(this)}ftSetLayout(a){this.ftLayout=a;VP(this)}Ag(){return this.j?!!this.G:!!UP(document.createElement("canvas"))}ac(){return!!this.h}ee(){this.h?this.h.ee():la("Not playing VR content")}nh(a){this.h?PP(this.h,a*bQ,0,0):la("Not playing VR content")}kh(a){this.h?PP(this.h,0,a*bQ,0):la("Not playing VR content")}mh(a){this.h?PP(this.h,0,0,a*bQ):la("Not playing VR content")}},bQ=Math.PI/180;function dQ(a){return!a.matches(":disabled")&&!a.closest(".shaka-hidden")&&a.getClientRects().length>0}
+ function eQ(){var a=new Sa("en");a.Za("ar",new Map([["AD_DURATION","\u0645\u062f\u0629 \u0627\u0644\u0625\u0639\u0644\u0627\u0646"],["AD_PROGRESS","\u0627\u0644\u0625\u0639\u0644\u0627\u0646 [AD_ON] \u0645\u0646 [NUM_ADS]"],["AD_STATISTICS","\u0625\u062d\u0635\u0627\u0621\u0627\u062a \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a"],["AD_TIME","\u0627\u0644\u0625\u0639\u0644\u0627\u0646: [AD_TIME]"],["AIRPLAY","AirPlay"],["AUDIO_DESCRIPTION","\u0627\u0644\u0648\u0635\u0641 \u0627\u0644\u0635\u0648\u062a\u064a"],
+ ["AUTOPLAY","\u0627\u0644\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a"],["AUTO_GENERATED","\u0645\u0648\u0644\u0651\u062f \u062a\u0644\u0642\u0627\u0626\u064a\u0651\u0627"],["AUTO_QUALITY","\u062a\u0644\u0642\u0627\u0626\u064a"],["BACK","\u0631\u062c\u0648\u0639"],["BACKGROUND_COLOR","\u0644\u0648\u0646 \u0627\u0644\u062e\u0644\u0641\u064a\u0629"],["BACKGROUND_OPACITY","\u062f\u0631\u062c\u0629 \u062a\u0639\u062a\u064a\u0645 \u0627\u0644\u062e\u0644\u0641\u064a\u0629"],
+ ["BLACK","\u0623\u0633\u0648\u062f"],["BLUE","\u0623\u0632\u0631\u0642"],["BOTTOM_CENTER","\u0623\u0633\u0641\u0644 \u0627\u0644\u0648\u0633\u0637"],["BOTTOM_LEFT","\u0623\u0633\u0641\u0644 \u0627\u0644\u064a\u0633\u0627\u0631"],["BOTTOM_RIGHT","\u0623\u0633\u0641\u0644 \u0627\u0644\u064a\u0645\u064a\u0646"],["BUFFERING","\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644"],["CAPTIONS","\u0627\u0644\u062a\u0631\u062c\u0645\u0629 \u0648\u0627\u0644\u0634\u0631\u062d"],["CAST","\u0625\u0631\u0633\u0627\u0644..."],
 @@ -2006,7 +2006,7 @@ function IO(a,b=!1){a.za&&!a.ac()&&(a.sg()?a.we():a.wb()?a.V.Ja():b&&a.Fa()?(b=a
  function KO(a,b){if(a.C.duration)if(a.gb&&a.sg())a.gb=!1,b.cancelable&&b.preventDefault();else{var c=a.ra!=null;a.Fa()?IO(a,!0):(jQ(a,b),JO(a));b.cancelable&&b.preventDefault();c&&a.ra==null||(a.X=Date.now(),a.ra=Date.now())}}function VO(a){if(a.za){if(a.o&&(a.o&&a.o.isPaused()?a.o.play():a.o&&a.o.pause(),a.o.isLinear()))return;a.C.duration&&(a.A&&a.A.endMouseInteraction(),a.C.paused&&!a.O?(a.m.rd()&&(a.C.currentTime=a.m.ya().start),a.C.play()):a.C.pause())}}
  function WO(a,b){kQ(a);XO(a,a.Fc()+b)}function lQ(a){a.Fa()?a.dispatchEvent(new D("showingui")):a.dispatchEvent(new D("hidingui"))}function mQ(a,b=!0){var c=[],d=a.l.getElementsByClassName("shaka-text-container")[0],e=a.l.getElementsByClassName("shaka-speech-to-text-container")[0];d&&c.push(d);e&&c.push(e);if(c.length){d="0px";a.Fa()&&(d=a.U.clientHeight+"px");for(let f of c)b?f.style.bottom=d:(f.style.transition="none",f.style.bottom=d,f.getBoundingClientRect(),f.style.transition="")}}
@@ -120,7 +149,7 @@ index 8c74b7d4873574ce14bd6986ac20321130ee039a..24b91698396f283e6c8427d10cbcaf74
  function yQ(a){return!document.fullscreenEnabled||a.u.webkitSupportsFullscreen&&a.h.preferVideoFullScreenInVisionOS&&hb().i()=="APPLE_VR"?!1:!0}function EQ(a){return"documentPictureInPicture"in window&&a.h.documentPictureInPicture.enabled}
  async function FQ(a){try{if(yQ(a)){if(a.Qd()&&(await a.Lc(),EQ(a)&&await We(.05)),await a.h.fullScreenElement.requestFullscreen({navigationUI:"hide"}),a.h.forceLandscapeOnFullscreen&&screen.orientation)try{await screen.orientation.lock("landscape")}catch(b){}}else{let b=a.u;b.webkitSupportsFullscreen&&b.webkitEnterFullscreen()}}catch(b){a.dispatchEvent(new D("error",(new Map).set("detail",b)))}}
  async function GQ(a){if(window.documentPictureInPicture.window)window.documentPictureInPicture.window.close();else{var b=a.l,c=b.ownerDocument.activeElement,d=b.getBoundingClientRect(),e=await window.documentPictureInPicture.requestWindow({width:d.width,height:d.height,disallowReturnToOpener:a.h.documentPictureInPicture.disallowReturnToOpener,preferInitialWindowPlacement:a.h.documentPictureInPicture.preferInitialWindowPlacement});HQ(e);d=b.parentNode||document.body;var f=U("div");f.classList.add("shaka-video-container");
-@@ -2033,25 +2033,25 @@ function NQ(a){var b=U("div");b.classList.add("shaka-big-buttons-container");a.h
+@@ -2033,32 +2033,32 @@ function NQ(a){var b=U("div");b.classList.add("shaka-big-buttons-container");a.h
  function OQ(a){a.K=U("div");a.K.classList.add("shaka-spinner-container");a.l.appendChild(a.K);var b=U("div");b.classList.add("shaka-spinner");a.K.appendChild(b);b.insertAdjacentHTML("beforeend",'<svg focusable="false" stroke="currentColor"\n         viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg"\n         width="50px" height="50px" class="q-spinner text-grey-9">\n      <g transform="translate(1 1)" stroke-width="6" fill="none"\n        fill-rule="evenodd">\n        <circle stroke-opacity=".5" cx="18" cy="18" r="16"></circle>\n        <path d="M34 18c0-9.94-8.06-16-16-16">\n          <animateTransform attributeName="transform" type="rotate"\n            from="0 18 18" to="360 18 18" dur="1s" repeatCount="indefinite">\n          </animateTransform>\n        </path>\n      </g>\n    </svg>');pQ(a)}
  function PQ(a){var b=U("div");b.classList.add("shaka-hidden-fast-forward-container");a.i.appendChild(b);a.jd=new MO(b,a);a.L.push(a.jd)}function QQ(a){var b=U("div");b.classList.add("shaka-hidden-rewind-container");a.i.appendChild(b);a.kd=new NO(b,a);a.L.push(a.kd)}
  function RQ(a){a.ub=U("div");a.ub.classList.add("shaka-top-controls");a.ub.classList.add("shaka-no-propagation");a.i.appendChild(a.ub);a.P=U("div");a.P.classList.add("shaka-controls-top-button-panel");a.P.classList.add("shaka-show-controls-on-mouse-over");a.h.enableTooltips&&(a.P.classList.add("shaka-tooltips-on"),a.P.classList.add("shaka-tooltips-bottom"));a.ub.appendChild(a.P);for(var b of a.h.topControlPanelElements)if(gQ.has(b)){var c=gQ.get(b).create(a.P,a);a.L.push(c);b=="time_and_duration"&&
@@ -152,6 +181,14 @@ index 8c74b7d4873574ce14bd6986ac20321130ee039a..24b91698396f283e6c8427d10cbcaf74
  this.A.getValue():this.C.currentTime}Om(){$f("setLastTouchEventTime","This method is no longer used.")}wb(){return this.M.some(a=>!a.classList.contains("shaka-hidden"))}sc(){this.V.Ja()}sg(){return this.Lb.some(a=>!a.classList.contains("shaka-hidden"))}we(){for(let a of this.Lb)Y(a,!1);this.N?.j()}Od(){return this.F.Wa()?!1:yQ(this)||(!this.o||!this.o.isUsingAnotherMediaElement())&&this.u.webkitSupportsFullscreen?!0:!1}jb(){if(yQ(this))return document.fullscreenElement?document.fullscreenElement==
  this.h.fullScreenElement||!(!this.h.fullScreenElement||!this.h.fullScreenElement.contains(document.fullscreenElement)):!1;var a=this.u;return a.webkitSupportsFullscreen?a.webkitDisplayingFullscreen:!1}async Ne(){this.jb()?await xQ(this):await FQ(this)}Ff(){return this.F.Wa()?!1:document.pictureInPictureEnabled||EQ(this)?!this.u.disablePictureInPicture:!1}Qd(){return!!(window.documentPictureInPicture&&window.documentPictureInPicture.window||document.pictureInPictureElement)}async Lc(){try{EQ(this)?
  (this.jb()&&await xQ(this),await GQ(this)):document.pictureInPictureElement?await document.exitPictureInPicture():(this.jb()&&xQ(this),await this.u.requestPictureInPicture())}catch(a){this.dispatchEvent(new D("error",(new Map).set("detail",a)))}}Uj(){Y(this.ia,!0);this.G&&this.G.hasChildNodes()&&Y(this.G,!0);this.H&&this.H.hasChildNodes()&&Y(this.H,!0);this.o.hasCustomClick()?this.i.setAttribute("ad-active","true"):this.i.removeAttribute("ad-active")}hj(){Y(this.ia,!1);Y(this.G,!1);Y(this.H,!1);this.i.removeAttribute("ad-active")}Fa(){return this.za?
+ this.i.getAttribute("shown")!=null||this.i.getAttribute("casting")!=null:!1}hf(){var a=!0;this.ac()&&(a=!1);a&&this.F.Wa()&&(a=!1);a&&(this.m.drmInfo()||this.m.$b())&&(a=!1);a&&this.o&&(a=!1);a&&this.m.La()&&(a=!1);return a}mi(a="png",b=1){if(this.hf()){var c=`image/${a==="jpg"?"jpeg":a}`,d=document.createElement("canvas"),e=d.getContext("2d"),f=this.u;d.width=f.videoWidth;d.height=f.videoHeight;e.drawImage(f,0,0,d.width,d.height);b=d.toDataURL(c,b);c=document.createElement("a");c.href=b;c.download=
+ "videoframe_"+f.currentTime.toFixed(3)+"."+a;c.click()}}zg(){var a=this.hf();navigator.clipboard&&navigator.clipboard.write||(a=!1);return a}Ri(a="png",b=1){if(this.zg()){var c=`image/${a==="jpg"?"jpeg":a}`;if(ClipboardItem.supports(c)){a=document.createElement("canvas");var d=a.getContext("2d"),e=this.u;a.width=e.videoWidth;a.height=e.videoHeight;d.drawImage(e,0,0,a.width,a.height);a.toBlob(f=>{f&&(f=new ClipboardItem({[c]:f}),navigator.clipboard.write([f]).catch(()=>{}))},c,b)}}}Tm(){var a=new Event("mousemove",
+ {bubbles:!1,cancelable:!1});jQ(this,a)}ij(){this.h.menuOpenUntilUserClosesIt&&this.wb()&&this.V.Ja();this.qa?.stop();this.$.Ja()}Ag(){return this.D.Ag()}ac(){return this.D.ac()}Jl(){var a=this.D;if(a.h){var b=a.h;a=b.ra;b=DP(b.u);a=Math.atan2(-(a[2]*b[0]-a[0]*b[2]),a[0]*b[0]+a[2]*b[2])*180/Math.PI;a=a<0?a+360:a}else la("Not playing VR content"),a=null;return a}Il(){var a=this.D;a.h?a=a.h.J:(la("Not playing VR content"),a=null);return a}Rm(a){var b=this.D;b.h?(a<20?la("Field of view should be at least 20"):
+-a>100&&la("Field of view should be at most 100"),RP(b.h,a)):la("Not playing VR content")}ee(){this.D.ee()}nh(a){this.D.nh(a)}kh(a){this.D.kh(a)}mh(a){this.D.mh(a)}};x("shaka.ui.Controls",Z);Z.prototype.incrementRoll=Z.prototype.mh;Z.prototype.incrementPitch=Z.prototype.kh;Z.prototype.incrementYaw=Z.prototype.nh;Z.prototype.toggleStereoscopicMode=Z.prototype.ee;Z.prototype.setVRFieldOfView=Z.prototype.Rm;Z.prototype.getVRFieldOfView=Z.prototype.Il;Z.prototype.getVRNorth=Z.prototype.Jl;
++a>100&&la("Field of view should be at most 100"),RP(b.h,a)):la("Not playing VR content")}ee(){this.D.ee()}nh(a){this.D.nh(a)}kh(a){this.D.kh(a)}mh(a){this.D.mh(a)}ftSetVrLayout(a){this.D&&this.D.ftSetLayout(a)}};x("shaka.ui.Controls",Z);Z.prototype.incrementRoll=Z.prototype.mh;Z.prototype.incrementPitch=Z.prototype.kh;Z.prototype.incrementYaw=Z.prototype.nh;Z.prototype.toggleStereoscopicMode=Z.prototype.ee;Z.prototype.setVRFieldOfView=Z.prototype.Rm;Z.prototype.getVRFieldOfView=Z.prototype.Il;Z.prototype.getVRNorth=Z.prototype.Jl;
+ Z.prototype.isPlayingVR=Z.prototype.ac;Z.prototype.canPlayVR=Z.prototype.Ag;Z.prototype.hideUI=Z.prototype.ij;Z.prototype.showUI=Z.prototype.Tm;Z.prototype.copyVideoFrameToClipboard=Z.prototype.Ri;Z.prototype.canCopyVideoFrameToClipboard=Z.prototype.zg;Z.prototype.takeScreenshot=Z.prototype.mi;Z.prototype.canTakeScreenshot=Z.prototype.hf;Z.prototype.isOpaque=Z.prototype.Fa;Z.prototype.hideAdUI=Z.prototype.hj;Z.prototype.showAdUI=Z.prototype.Uj;Z.prototype.togglePiP=Z.prototype.Lc;
+ Z.prototype.isPiPEnabled=Z.prototype.Qd;Z.prototype.isPiPAllowed=Z.prototype.Ff;Z.prototype.toggleFullScreen=Z.prototype.Ne;Z.prototype.isFullScreenEnabled=Z.prototype.jb;Z.prototype.isFullScreenSupported=Z.prototype.Od;Z.prototype.hideContextMenus=Z.prototype.we;Z.prototype.anyContextMenusAreOpen=Z.prototype.sg;Z.prototype.hideSettingsMenus=Z.prototype.sc;Z.prototype.anySettingsMenusAreOpen=Z.prototype.wb;Z.prototype.setLastTouchEventTime=Z.prototype.Om;Z.prototype.getDisplayTime=Z.prototype.Fc;
+ Z.prototype.isCastAllowed=Z.prototype.Pl;Z.prototype.setSeeking=Z.prototype.ei;Z.prototype.isSeeking=Z.prototype.Ul;Z.prototype.getConfig=Z.prototype.Wk;Z.prototype.getClientSideAdContainer=Z.prototype.Vk;Z.prototype.getServerSideAdContainer=Z.prototype.Cl;Z.prototype.getControlsContainer=Z.prototype.Zk;Z.prototype.getMediaSession=Z.prototype.vl;Z.prototype.getQueueManager=Z.prototype.Yb;Z.prototype.getAdManager=Z.prototype.lc;Z.prototype.getLocalPlayer=Z.prototype.kl;Z.prototype.getPlayer=Z.prototype.yb;
 @@ -2091,7 +2091,7 @@ function vR(a){var b="play_pause skip_previous skip_next mute_volume time_and_du
  "spacer"],bigButtons:[],overflowMenuButtons:"captions-settings quality video_type language chapter picture_in_picture playback_rate recenter_vr toggle_stereoscopic".split(" "),statisticsList:"width height currentCodecs corruptedFrames decodedFrames droppedFrames drmTimeSeconds licenseTime liveLatency loadLatency timeToFirstFrame bufferingTime manifestTimeSeconds estimatedBandwidth streamBandwidth maxSegmentDuration pauseTime playTime completionPercent manifestSizeBytes bytesDownloaded nonFatalErrorCount manifestPeriodCount manifestGapCount gapsJumped stallsDetected".split(" "),
  adStatisticsList:"loadTimes averageLoadTime started overlayAds playedCompletely skipped errors".split(" "),contextMenuElements:["loop","picture_in_picture","copy_video_frame","save_video_frame"],playbackRates:[1,1.25,1.5,2,3],playbackRateSliderMin:.5,playbackRateSliderMax:3,playbackRateSliderStep:.05,fastForwardRates:[2,4,8,1],rewindRates:[-1,-2,-4,-8],addSeekBar:!0,customContextMenu:!0,castReceiverAppId:"",castAndroidReceiverCompatible:!1,clearBufferOnQualityChange:!0,showUnbufferedStart:!1,seekBarColors:{base:"rgba(255, 255, 255, 0.3)",
@@ -360,7 +397,7 @@ index 8c8c1c7c49e960cc56c962e5236d9e7a723cae79..ae7ae16c6ec04c390d786f126d6fc0a8
   *   True indicates that the stream has encountered an error and has stopped
   *   updating.
 diff --git a/ui/controls.js b/ui/controls.js
-index 220af4127a2036e9d1802990d5b4cc395b0cf2b0..3a0e0a53e39bb4efbcee83ca20b653090e28ed9f 100644
+index 220af4127a2036e9d1802990d5b4cc395b0cf2b0..5c2449f0016feaa8d5541fdae0065889fb461a6f 100644
 --- a/ui/controls.js
 +++ b/ui/controls.js
 @@ -270,7 +270,8 @@ shaka.ui.Controls = class extends shaka.util.FakeEventTarget {
@@ -550,6 +587,23 @@ index 220af4127a2036e9d1802990d5b4cc395b0cf2b0..3a0e0a53e39bb4efbcee83ca20b65309
        }
      }
  
+@@ -3052,6 +3091,16 @@ shaka.ui.Controls = class extends shaka.util.FakeEventTarget {
+     this.mouseStillTimer_.tickNow();
+   }
+ 
++  /**
++   * @param {?shaka.ui.VRWebgl.Layout} layout
++   * @see shaka.ui.VRManager#ftSetLayout
++   */
++  ftSetVrLayout(layout) {
++    if (this.vr_) {
++      this.vr_.ftSetLayout(layout);
++    }
++  }
++
+   /**
+    * @return {shaka.ui.VRManager}
+    */
 diff --git a/ui/externs/ui.js b/ui/externs/ui.js
 index aa388e7a38dfb8a3a36382183ad69970ee712370..5d1bf8acce63f4edf47e51931e6d77c90036a3be 100644
 --- a/ui/externs/ui.js
@@ -738,69 +792,155 @@ index 2952b5ccfd5c05905df12b6a5edd489b24dbc2a4..3f77d96d9e4a9e18149ee7efedc12f57
      }
      // Skip the items of hidden nested submenus, e.g. those inside a
 diff --git a/ui/vr_manager.js b/ui/vr_manager.js
-index 3eb8c97e01d54e029fc995d8d128f24a09ab7836..a4ed52162171bdecd8fe09b0ef042e7f85af92e2 100644
+index 3eb8c97e01d54e029fc995d8d128f24a09ab7836..d238cf22426c498f4232501caedb21e34c60b3d3 100644
 --- a/ui/vr_manager.js
 +++ b/ui/vr_manager.js
-@@ -355,9 +355,10 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
+@@ -91,6 +91,12 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
+     /** @private {?number} */
+     this.vrHfov_ = null;
+ 
++    /**
++     * The layout that the streams describe, see ftSetLayout.
++     * @private {?shaka.ui.VRWebgl.Layout}
++     */
++    this.ftLayout_ = null;
++
+     this.loadEventManager_.listen(player, 'loading', () => {
+       if (this.vrWebgl_) {
+         this.vrWebgl_.reset();
+@@ -338,6 +344,30 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
+         0, 0, angle * shaka.ui.VRManager.TO_RADIANS_);
+   }
+ 
++  /**
++   * Sets the layout of the video frames that the streams describe: the part
++   * of each frame that the left eye fills, and a mesh that replaces the
++   * sphere of the projection.  Null uses the vrSideBySide configuration.
++   *
++   * @param {?shaka.ui.VRWebgl.Layout} layout
++   */
++  ftSetLayout(layout) {
++    this.ftLayout_ = layout;
++    this.checkVrStatus_();
++  }
++
++  /**
++   * @return {?shaka.ui.VRWebgl.Layout}
++   * @private
++   */
++  getLayout_() {
++    if (this.ftLayout_) {
++      return this.ftLayout_;
++    }
++    return this.config_.vrSideBySide ?
++        shaka.ui.VRManager.SIDE_BY_SIDE_ : null;
++  }
++
+   /**
+    * @private
+    */
+@@ -355,9 +385,10 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
        const newProjectionMode =
            this.vrAsset_ || this.config_.defaultVrProjectionMode;
        const newHfov = this.vrHfov_ || 180;
-+      const newSideBySide = this.config_.vrSideBySide;
++      const newLayout = this.getLayout_();
        if (!this.vrWebgl_) {
          this.canvas_.style.display = '';
 -        this.init_(newProjectionMode, newHfov);
-+        this.init_(newProjectionMode, newHfov, newSideBySide);
++        this.init_(newProjectionMode, newHfov, newLayout);
          this.dispatchEvent(new shaka.util.FakeEvent(
              'vrstatuschanged',
              (new Map()).set('newStatus', this.isPlayingVR())));
-@@ -365,10 +366,13 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
+@@ -365,10 +396,12 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
          const currentProjectionMode = this.vrWebgl_.getProjectionMode();
          const hfovChanged = newProjectionMode == 'fisheye' &&
              this.vrWebgl_.getHfov() != newHfov;
 -        if (currentProjectionMode != newProjectionMode || hfovChanged) {
-+        const sideBySideChanged =
-+            this.vrWebgl_.isSideBySide() != newSideBySide;
++        const layoutChanged = this.vrWebgl_.getLayout() != newLayout;
 +        if (currentProjectionMode != newProjectionMode || hfovChanged ||
-+            sideBySideChanged) {
++            layoutChanged) {
            this.eventManager_.removeAll();
            this.vrWebgl_.release();
 -          this.init_(newProjectionMode, newHfov);
-+          this.init_(newProjectionMode, newHfov, newSideBySide);
++          this.init_(newProjectionMode, newHfov, newLayout);
            // Re-initialization the status does not change.
          }
        }
-@@ -386,13 +390,14 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
+@@ -386,13 +419,14 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
    /**
     * @param {string} projectionMode
     * @param {number} hfov
-+   * @param {boolean} sideBySide
++   * @param {?shaka.ui.VRWebgl.Layout} layout
     * @private
     */
 -  init_(projectionMode, hfov) {
-+  init_(projectionMode, hfov, sideBySide) {
++  init_(projectionMode, hfov, layout) {
      if (this.gl_ && this.canvas_) {
        this.vrWebgl_ = new shaka.ui.VRWebgl(
            this.video_, this.player_, this.canvas_, this.gl_, projectionMode,
 -          hfov);
-+          hfov, sideBySide);
++          hfov, layout);
        this.setupVRListeners_();
      }
    }
+@@ -681,6 +715,14 @@ shaka.ui.VRManager = class extends shaka.util.FakeEventTarget {
+  */
+ shaka.ui.VRManager.TO_RADIANS_ = Math.PI / 180;
+ 
++/**
++ * The left eye fills the left half of each frame.
++ *
++ * @const {!shaka.ui.VRWebgl.Layout}
++ * @private
++ */
++shaka.ui.VRManager.SIDE_BY_SIDE_ = {eye: [0, 0, 0.5, 1], mesh: null};
++
+ /**
+  * Amount of field of view change per pixel of pinch distance change.
+  * The value is scaled down by 50 in shaka.ui.VRWebgl.zoom, so this results
+diff --git a/ui/vr_utils.js b/ui/vr_utils.js
+index 302b914cf0405afe8256c80b4626b713c2044707..4e1c5f4e53406155fe6623a39195b51df51960fb 100644
+--- a/ui/vr_utils.js
++++ b/ui/vr_utils.js
+@@ -290,6 +290,23 @@ void main(void) {
+  gl_FragColor = vec4(texelColor.rgb, texelColor.a);
+ }`;
+ 
++/**
++ * Mesh fragment shader.  The mesh maps the texture.
++ *
++ * @const {string}
++ */
++shaka.ui.VRUtils.FRAGMENT_MESH_SHADER =
++`precision highp float;
++varying vec2 v_TexCoordinate;
++varying vec3 pass_position;
++uniform sampler2D uSampler;
++void main(void) {
++ highp float xValue = v_TexCoordinate.s;
++ highp vec4 texelColor =
++      texture2D(uSampler, vec2(xValue, v_TexCoordinate.t));
++ gl_FragColor = vec4(texelColor.rgb, texelColor.a);
++}`;
++
+ /**
+  * Fisheye fragment shader.
+  *
 diff --git a/ui/vr_webgl.js b/ui/vr_webgl.js
-index d5aa95edc9b5b602d7339783e0d946b5c331bb2f..ae51fec59a4361b754a19b13c180e582deb36f6b 100644
+index d5aa95edc9b5b602d7339783e0d946b5c331bb2f..6ad288d2f4996e3e54d00899e6176492ca8117d4 100644
 --- a/ui/vr_webgl.js
 +++ b/ui/vr_webgl.js
 @@ -32,8 +32,12 @@ shaka.ui.VRWebgl = class {
     * @param {string} projectionMode
     * @param {number=} hfov Horizontal field of view of the content, in
     *   degrees. Only used by the fisheye projection.
-+   * @param {boolean=} sideBySide Whether each frame packs the left and right
-+   *   eye side by side. Only the left eye is shown. Not used by the fisheye
-+   *   and cubemap projections.
++   * @param {?shaka.ui.VRWebgl.Layout=} layout Where each frame holds the
++   *   left eye, which is the only one shown, and the mesh that replaces the
++   *   sphere. Not used by the fisheye and cubemap projections.
     */
 -  constructor(video, player, canvas, gl, projectionMode, hfov = 180) {
 +  constructor(video, player, canvas, gl, projectionMode, hfov = 180,
-+      sideBySide = false) {
++      layout = null) {
      /** @private {!HTMLVideoElement} */
      this.video_ = /** @type {!HTMLVideoElement} */ (video);
  
@@ -808,47 +948,187 @@ index d5aa95edc9b5b602d7339783e0d946b5c331bb2f..ae51fec59a4361b754a19b13c180e582
      /** @private {number} */
      this.hfov_ = hfov;
  
-+    /** @private {boolean} */
-+    this.sideBySide_ = sideBySide;
++    /** @private {?shaka.ui.VRWebgl.Layout} */
++    this.layout_ = layout;
 +
      /** @private {?shaka.util.VideoFrameCallbackHandler} */
      this.videoFrameCallbackHandler_ =
          new shaka.util.VideoFrameCallbackHandler(this.video_);
-@@ -193,6 +200,13 @@ shaka.ui.VRWebgl = class {
+@@ -193,6 +200,26 @@ shaka.ui.VRWebgl = class {
      return this.hfov_;
    }
  
 +  /**
-+   * @return {boolean}
++   * @return {?shaka.ui.VRWebgl.Layout}
 +   */
-+  isSideBySide() {
-+    return this.sideBySide_;
++  getLayout() {
++    return this.layout_;
++  }
++
++  /**
++   * @return {?{vertices: !Array<number>, textureCoords: !Array<number>,
++   *           indices: !Array<number>}}
++   * @private
++   */
++  getMesh_() {
++    if (this.projectionMode_ == 'cubemap' ||
++        this.projectionMode_ == 'fisheye' || !this.layout_) {
++      return null;
++    }
++    return this.layout_.mesh;
 +  }
 +
    /**
     * Toggle stereoscopic mode
     */
-@@ -395,6 +409,11 @@ shaka.ui.VRWebgl = class {
+@@ -308,6 +335,10 @@ shaka.ui.VRWebgl = class {
+     this.gl_.clearColor(0.0, 0.0, 0.0, 1.0);
+     this.gl_.enable(this.gl_.CULL_FACE);
+     this.gl_.cullFace(this.gl_.FRONT);
++    if (this.getMesh_()) {
++      // The winding of the triangles of a mesh is unknown.
++      this.gl_.disable(this.gl_.CULL_FACE);
++    }
+     // Clear the context with the newly set color. This is
+     // the function call that actually does the drawing.
+     this.gl_.clear(this.gl_.COLOR_BUFFER_BIT);
+@@ -395,6 +426,18 @@ shaka.ui.VRWebgl = class {
          return null;
      }
  
-+    if (this.sideBySide_) {
-+      // Sample the left eye, which fills the left half of the frame.
-+      source = source.replace('vec2(xValue,', 'vec2(xValue * 0.5,');
++    if (glType == this.gl_.FRAGMENT_SHADER && this.getMesh_()) {
++      source = shaka.ui.VRUtils.FRAGMENT_MESH_SHADER;
++    }
++
++    if (this.layout_) {
++      // Sample the left eye.
++      const [x, y, width, height] =
++          this.layout_.eye.map((value) => value.toFixed(6));
++      source = source.replace('vec2(xValue, v_TexCoordinate.t)',
++          `vec2(${x} + xValue * ${width}, ${y} + v_TexCoordinate.t * ${height})`);
 +    }
 +
      const shader = this.gl_.createShader(glType);
  
      this.gl_.shaderSource(shader, source);
-@@ -653,7 +672,10 @@ shaka.ui.VRWebgl = class {
-     if (this.projectionMode_ == 'halfequirectangular' ||
-         this.projectionMode_ == 'fisheye') {
-       yawBoundary = 90.0 * Math.PI / 180;
--      pitchBoundary /= 2;
-+      // A half sphere still spans the full 180 degrees of latitude.
-+      if (this.projectionMode_ == 'fisheye') {
-+        pitchBoundary /= 2;
-+      }
+@@ -420,6 +463,8 @@ shaka.ui.VRWebgl = class {
+           this.getCubeInsetU_(), this.getCubeInsetV_());
+     } else if (this.projectionMode_ == 'fisheye') {
+       this.geometry_ = shaka.ui.VRUtils.generateFisheye(100, this.hfov_);
++    } else if (this.getMesh_()) {
++      this.geometry_ = this.getMesh_();
+     } else if (this.projectionMode_ == 'halfequirectangular') {
+       this.geometry_ = shaka.ui.VRUtils.generateSphere(
+           100, /* isSemiSphere= */ true);
+@@ -470,6 +515,8 @@ shaka.ui.VRWebgl = class {
+         (!isMSE && this.video_.playbackRate == 0)) {
+       return;
      }
++    // Zooming and resizing change the boundaries of the view.
++    this.rotateView_(0, 0, 0);
+     shaka.ui.Matrix4x4.perspective(this.projectionMatrix_,
+         this.fieldOfView_ * Math.PI / 180, this.getAspectRatio_(), 0.1, 100.0);
  
-     const matrix = this.viewMatrix_;
+@@ -647,30 +694,30 @@ shaka.ui.VRWebgl = class {
+    * @param {!number} roll Roll.
+    */
+   rotateViewGlobal(yaw, pitch, roll) {
+-    let yawBoundary = Infinity;
+-    let pitchBoundary = 90.0 * Math.PI / 180;
+-
+-    if (this.projectionMode_ == 'halfequirectangular' ||
+-        this.projectionMode_ == 'fisheye') {
+-      yawBoundary = 90.0 * Math.PI / 180;
+-      pitchBoundary /= 2;
+-    }
+-
+-    const matrix = this.viewMatrix_;
+-    const rotation = this.rotationMatrix_;
+-    const identity = shaka.ui.VRWebgl.IDENTITY_MATRIX_;
++    this.rotateView_(yaw, pitch, roll);
++    this.renderGL_(false);
++  }
+ 
++  /**
++   * @param {number} yaw
++   * @param {number} pitch
++   * @param {number} roll
++   * @private
++   */
++  rotateView_(yaw, pitch, roll) {
+     // Limit the movement.  A movement that goes past a boundary stops at
+     // the boundary, instead of being dropped, so fast drags still reach it.
+-    const clamp = (value, boundary) =>
+-      Math.min(Math.max(value, -boundary), boundary);
+-    const positionX = clamp(this.positionX_ + yaw, yawBoundary);
+-    const positionY = clamp(this.positionY_ + pitch, pitchBoundary);
++    const [positionX, positionY] = this.clampViewPosition_(
++        this.positionX_ + yaw, this.positionY_ + pitch);
+     yaw = positionX - this.positionX_;
+     pitch = positionY - this.positionY_;
+     this.positionX_ = positionX;
+     this.positionY_ = positionY;
+ 
++    const matrix = this.viewMatrix_;
++    const rotation = this.rotationMatrix_;
++    const identity = shaka.ui.VRWebgl.IDENTITY_MATRIX_;
++
+     if (yaw) {
+       // Rotate global axis
+       shaka.ui.Matrix4x4.rotateY(matrix, matrix, yaw);
+@@ -687,8 +734,34 @@ shaka.ui.VRWebgl = class {
+       // Rotate local axis
+       shaka.ui.Matrix4x4.multiply(matrix, rotation, matrix);
+     }
++  }
+ 
+-    this.renderGL_(false);
++  /**
++   * Limits the yaw and the pitch of the view.  On a half sphere, the edges
++   * of the view stay on it, so that its empty back half never shows.  The
++   * boundaries depend on the field of view and the aspect ratio.
++   *
++   * @param {number} yaw
++   * @param {number} pitch
++   * @return {!Array<number>} The yaw and the pitch within the boundaries.
++   * @private
++   */
++  clampViewPosition_(yaw, pitch) {
++    const clamp = (value, boundary) =>
++      Math.min(Math.max(value, -boundary), boundary);
++    if (this.projectionMode_ != 'halfequirectangular' &&
++        this.projectionMode_ != 'fisheye') {
++      return [yaw, clamp(pitch, Math.PI / 2)];
++    }
++    const halfFov = this.fieldOfView_ * Math.PI / 360;
++    pitch = clamp(pitch, Math.max(0, Math.PI / 2 - halfFov));
++    // When the view looks up or down, its corners are the first to leave
++    // the half sphere, so it can turn less far to the sides.
++    const tanHalfHorizontalFov = Math.tan(halfFov) * this.getAspectRatio_();
++    const yawBoundary = Math.atan(
++        Math.max(0, Math.cos(Math.abs(pitch) + halfFov)) /
++        Math.cos(halfFov) / tanHalfHorizontalFov);
++    return [clamp(yaw, yawBoundary), pitch];
+   }
+ 
+   /**
+@@ -803,6 +876,19 @@ shaka.ui.VRWebgl = class {
+   }
+ };
+ 
++/**
++ * How a frame holds the view: the part of it that the left eye fills, as
++ * [x, y, width, height] from the top left, and a mesh in the coordinates of
++ * the sphere, with texture coordinates within the eye.
++ *
++ * @typedef {{
++ *   eye: !Array<number>,
++ *   mesh: ?{vertices: !Array<number>, textureCoords: !Array<number>,
++ *           indices: !Array<number>}
++ * }}
++ */
++shaka.ui.VRWebgl.Layout;
++
+ /**
+  * @const {number}
+  */

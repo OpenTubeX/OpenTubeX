@@ -1503,6 +1503,8 @@ Settings:
     Clear Channel Index: Effacer les chaînes enregistrées
     Clear Channel Index Confirmation: Effacer les chaînes enregistrées ?
     Channel Index Effect: Les pages des chaînes ne pourront plus s’ouvrir hors ligne, et la palette de commandes ne trouvera plus les vidéos de vos abonnements tant qu’elles n’auront pas été enregistrées à nouveau. Vos abonnements ne seront pas modifiés.
+    Comment Pins: Commentaires épinglés
+    Comment Pins Description: Commentaires que vous avez épinglés sur des vidéos et des publications.
   Subscription Settings:
     Advanced: Avancé
     Pin Header While Scrolling: "Épingler l’en-tête de la page pendant le défilement"
@@ -1925,6 +1927,8 @@ Settings:
     Continue in Browser: 'Poursuivez dans votre navigateur. OpenTubeX reprendra une fois que vous aurez terminé.'
     Connected with Single Sign-On: 'Connecté avec l’authentification unique'
     Delete Single Sign-On Account Hint: 'Votre navigateur s’ouvre pour que vous confirmiez la suppression auprès de votre fournisseur d’identité.'
+    Syncing search history: Synchronisation de l’historique de recherche…
+    Syncing pinned comments: Synchronisation des commentaires épinglés…
   Proxy Settings:
     IP Block Recovery Script Path: Script de récupération après blocage IP
     Running IP block recovery script: Exécution du script de récupération après blocage d’IP
@@ -2606,10 +2610,8 @@ Video:
   Stream Together:
     Title: "Streamer ensemble"
     Live With: "En direct avec"
-    Live With Names: "En direct avec {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} spectateur au total | {count} de spectateurs au total | {count} spectateurs au total"
-    Show Viewers: "Afficher les spectateurs de chaque chaîne"
   Translate Chat Automatically: "Traduire automatiquement les messages"
   Translate Chat Message: "Traduire le message"
   Show Original Chat Message: "Afficher le message original"
@@ -3211,6 +3213,11 @@ Downloads:
   Subtitle Format: Format des sous-titres
   Subtitle Languages: Langues des sous-titres
   Subtitle Languages Help: 'Sélecteurs de langue yt-dlp séparés par des virgules, par exemple : en.*,de.*'
+  No Subtitles Available: Aucun sous-titre disponible
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (doublé)'
+    Descriptive: '{language} (audiodescription)'
   Embed Cover Art: Intégrer la miniature comme pochette
   Embed Metadata: Intégrer le titre, l’auteur, la description et les chapitres
   Additional yt-dlp Arguments: Arguments yt-dlp supplémentaires

@@ -1523,6 +1523,8 @@ Settings:
     Clear Channel Index: Изчистване на запазените канали
     Clear Channel Index Confirmation: Да се изчистят ли запазените канали?
     Channel Index Effect: Страниците на каналите вече няма да се отварят офлайн, а палитрата с команди няма да намира видеоклиповете от абонаментите ви, докато не бъдат запазени отново. Абонаментите ви няма да бъдат променени.
+    Comment Pins: Закачени коментари
+    Comment Pins Description: Коментари, които сте закачили към видеоклипове и публикации.
   Subscription Settings:
     Advanced: Разширени
     Pin Header While Scrolling: "Закачане на заглавната част при превъртане"
@@ -1949,6 +1951,8 @@ Settings:
     Continue in Browser: 'Продължете в браузъра си. OpenTubeX ще продължи, когато приключите.'
     Connected with Single Sign-On: 'Свързано чрез единно влизане'
     Delete Single Sign-On Account Hint: 'Браузърът ви ще се отвори, за да потвърдите изтриването при доставчика си за вход.'
+    Syncing search history: Синхронизиране на историята на търсенето…
+    Syncing pinned comments: Синхронизиране на закачените коментари…
   Proxy Settings:
     IP Block Recovery Script Path: Скрипт за възстановяване при блокиран IP
     Running IP block recovery script: Изпълнение на скрипта за възстановяване след блокиране на IP адреса
@@ -2654,10 +2658,8 @@ Video:
   Stream Together:
     Title: "Стрийм заедно"
     Live With: "На живо с"
-    Live With Names: "На живо с {names}"
     More Channels: "+{count}"
     Total Viewers: "Общо 1 зрител | Общо {count} зрители"
-    Show Viewers: "Показване на зрителите на всеки канал"
   Translate Chat Automatically: "Автоматично превеждай съобщенията"
   Translate Chat Message: "Превод на съобщението"
   Show Original Chat Message: "Показване на оригиналното съобщение"
@@ -3264,6 +3266,11 @@ Downloads:
   Subtitle Format: Формат на субтитрите
   Subtitle Languages: Езици на субтитрите
   Subtitle Languages Help: 'Разделени със запетаи селектори за езици на yt-dlp, например: en.*,de.*'
+  No Subtitles Available: Няма налични субтитри
+  Audio Track:
+    Original: '{language} (оригинал)'
+    Dubbed: '{language} (дублаж)'
+    Descriptive: '{language} (аудиоописание)'
   Embed Cover Art: Вграждане на миниатюрата като обложка
   Embed Metadata: Вграждане на заглавието, автора, описанието и главите
   Additional yt-dlp Arguments: Допълнителни аргументи за yt-dlp

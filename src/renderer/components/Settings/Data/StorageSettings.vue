@@ -383,6 +383,13 @@
         />
       </StorageItem>
       <StorageItem
+        :icon="['fas', 'thumbtack']"
+        :title="t('Settings.Storage Settings.Comment Pins')"
+        :size="storedDataSizeText('commentPins')"
+        :description="t('Settings.Storage Settings.Comment Pins Description')"
+        :location="storedDataLocation('comment-pins.sqlite')"
+      />
+      <StorageItem
         :icon="['fas', 'gear']"
         :title="t('Settings.Storage Settings.Settings And Sessions')"
         :size="storedDataSizeText('settings', 'tabSessions', 'liveReminders')"
@@ -512,6 +519,7 @@ const MOBILE_APP_CACHE_KEYS = ['tabPreviews', 'channelIndex', 'feedCache']
 const MOBILE_APP_DATA_KEYS = [
   'videoMetadata',
   'searchHistory',
+  'commentPins',
   'history',
   'watchStats',
   'recommendations',
@@ -600,6 +608,7 @@ const chartCategories = computed(() => IS_CAPACITOR
           'downloadRecords',
           'videoMetadata',
           'searchHistory',
+          'commentPins',
           'history',
           'watchStats',
           'playlists',

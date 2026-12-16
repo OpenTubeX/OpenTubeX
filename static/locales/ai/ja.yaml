@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: 保存済みチャンネルを消去
     Clear Channel Index Confirmation: 保存済みチャンネルを消去しますか？
     Channel Index Effect: チャンネルページはオフラインで開けなくなり、再び保存されるまでコマンドパレットで登録チャンネルの動画が見つからなくなります。登録チャンネルは変更されません。
+    Comment Pins: 固定したコメント
+    Comment Pins Description: 動画や投稿で固定したコメント。
   Subscription Settings:
     Advanced: 詳細設定
     Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'ブラウザーで続行してください。完了すると OpenTubeX が再開します。'
     Connected with Single Sign-On: 'シングルサインオンで接続済み'
     Delete Single Sign-On Account Hint: 'ブラウザーが開き、ログインプロバイダーで削除を確認できます。'
+    Syncing search history: 検索履歴を同期しています…
+    Syncing pinned comments: 固定したコメントを同期しています…
   Proxy Settings:
     IP Block Recovery Script Path: IPブロック復旧スクリプト
     Running IP block recovery script: IPブロック復旧スクリプトを実行中
@@ -2634,10 +2638,8 @@ Video:
   Stream Together:
     Title: "一緒に配信"
     Live With: "一緒に配信中"
-    Live With Names: "{names} と一緒に配信中"
     More Channels: "+{count}"
     Total Viewers: "合計 {count} 人が視聴中"
-    Show Viewers: "各チャンネルの視聴者数を表示"
   Translate Chat Automatically: "メッセージを自動で翻訳"
   Translate Chat Message: "メッセージを翻訳"
   Show Original Chat Message: "元のメッセージを表示"
@@ -3240,6 +3242,11 @@ Downloads:
   Subtitle Format: 字幕形式
   Subtitle Languages: 字幕言語
   Subtitle Languages Help: 'コンマ区切りのyt-dlp言語セレクター。例: en.*,de.*'
+  No Subtitles Available: 利用できる字幕はありません
+  Audio Track:
+    Original: '{language}（オリジナル）'
+    Dubbed: '{language}（吹き替え）'
+    Descriptive: '{language}（音声解説）'
   Embed Cover Art: サムネイルをカバーアートとして埋め込む
   Embed Metadata: タイトル、作成者、説明、チャプターを埋め込む
   Additional yt-dlp Arguments: 追加のyt-dlp引数

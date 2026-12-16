@@ -369,6 +369,25 @@ const recorded = {
       result: [{ _id: 'query' }, { _id: 'older' }],
       broadcasts: [overwrite([{ _id: 'query' }, { _id: 'older' }])],
     }],
+    mergeSynced: [
+      ...[
+        null,
+        { entries: [], removals: [{ key: 1, at: 1 }], clearedAt: 0, cutoff: null },
+        { entries: [], removals: [], clearedAt: Infinity, cutoff: null },
+        { entries: [], removals: [], clearedAt: 0, cutoff: now + 60_000 },
+      ].map((merge, index) => ({
+        name: `refuses invalid merge ${index}`,
+        args: [merge],
+        rejects: /^invalid (synced search history|search history cutoff)$/,
+      })),
+      {
+        name: 'sends the merged searches',
+        args: [{ entries: [{ query: 'new', lastUpdatedAt: 2 }], removals: [{ key: 'old', at: 1 }], clearedAt: 0, cutoff: null }],
+        result: [{ _id: 'new', lastUpdatedAt: 2 }],
+        broadcasts: [overwrite([{ _id: 'new', lastUpdatedAt: 2 }])],
+      },
+      { name: 'sends nothing when nothing changed', args: [{ entries: [], removals: [], clearedAt: 0, cutoff: null }], result: null, reply: null },
+    ],
     deleteOlderThan: [
       ...[-1, now + 60_000, null].map(cutoff => ({
         name: `refuses the cutoff ${String(cutoff)}`,
@@ -424,6 +443,55 @@ const recorded = {
       context: { recordSubscriptionFeedTitles: () => {}, observeSubscriptionFeedReplacements: () => {} },
       calls: [['updateFeeds', [[{ channelId, field: 'videos', entries: [] }]]], ['recordSubscriptionFeedTitles', [[]]], ['observeSubscriptionFeedReplacements', [[]]]],
       reply: [false],
+    }],
+  },
+
+  commentPins: {
+    find: [{
+      name: 'sends the records as text',
+      result: [{ _id: 'main:video:a' }],
+      calls: [['find', []]],
+      reply: '[{"_id":"main:video:a"}]',
+    }],
+    findOne: [
+      { name: 'refuses a missing key', args: [''], rejects: /^invalid comment pins key$/ },
+      { name: 'reads the pins of one video', args: ['main:video:a'], result: null, calls: [['findOne', ['main:video:a']]], reply: null },
+    ],
+    upsert: [
+      { name: 'refuses pins without pins or time', args: [{ _id: 'main:video:a', commentIds: [] }], rejects: /^invalid comment pins$/ },
+      {
+        name: 'sends the saved pins',
+        args: [{ _id: 'main:video:a', commentIds: ['c'], commentSnapshots: [], updatedAt: 1 }],
+        result: { _id: 'main:video:a', commentIds: ['c'], commentSnapshots: [], updatedAt: 2 },
+        broadcasts: [upsert([{ _id: 'main:video:a', commentIds: ['c'], commentSnapshots: [], updatedAt: 2 }])],
+      },
+    ],
+    mergeImported: [
+      { name: 'refuses pins that are no list', args: [{}], rejects: /^invalid comment pins$/ },
+      {
+        name: 'sends the changed pins',
+        args: [[{ _id: 'main:video:a', commentIds: ['c'], commentSnapshots: [], updatedAt: 1 }]],
+        result: [{ _id: 'main:video:a', commentIds: ['c'], commentSnapshots: [], updatedAt: 1 }],
+        broadcasts: [upsert([{ _id: 'main:video:a', commentIds: ['c'], commentSnapshots: [], updatedAt: 1 }])],
+      },
+      { name: 'sends nothing when nothing changed', args: [[]], result: [], reply: [] },
+    ],
+    removeProfile: [
+      { name: 'refuses a missing profile ID', args: [''], rejects: /^invalid profile ID$/ },
+      { name: 'refuses other profiles that are no IDs', args: ['main', [1]], rejects: /^invalid profile ID$/ },
+      {
+        name: 'sends the unpinned records',
+        args: ['main'],
+        result: [{ _id: 'main:video:a', commentIds: [], commentSnapshots: [], updatedAt: 2 }],
+        broadcasts: [upsert([{ _id: 'main:video:a', commentIds: [], commentSnapshots: [], updatedAt: 2 }])],
+      },
+      { name: 'sends nothing when the profile pinned nothing', args: ['main'], result: [], reply: [] },
+    ],
+    deleteAll: [{
+      name: 'sends the deletion',
+      calls: [['deleteAll', []]],
+      broadcasts: [{ event: GENERAL.DELETE_ALL }],
+      reply: null,
     }],
   },
 

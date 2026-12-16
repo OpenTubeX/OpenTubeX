@@ -17,8 +17,8 @@ async function findChannelById(id, backendOptions) {
   let requests = 0
   try {
     const { api, result } = await requestWithFallback({
-      local: () => { requests++; return getLocalChannel(id) },
-      invidious: () => { requests++; return invidiousGetChannelInfo(id) },
+      local: signal => { requests++; return getLocalChannel(id, signal) },
+      invidious: signal => { requests++; return invidiousGetChannelInfo(id, signal) },
     }, {
       backend: backendOptions.preference,
       fallback: backendOptions.fallback,
@@ -103,8 +103,8 @@ const channelIdResolvers = {
 export async function resolveChannelId(url, { preference, fallback }) {
   try {
     const { result } = await requestWithFallback({
-      local: () => channelIdResolvers.local(url),
-      invidious: () => channelIdResolvers.invidious(url),
+      local: signal => channelIdResolvers.local(url, signal),
+      invidious: signal => channelIdResolvers.invidious(url, signal),
     }, { backend: preference, fallback })
     return result
   } catch {
@@ -123,15 +123,16 @@ export async function resolveChannelId(url, { preference, fallback }) {
  * null for channels that were not found
  */
 export async function loadChannelSummary(channelId, url, backendOptions, signal) {
-  const resolveId = async getChannelId => {
-    const id = checkYoutubeChannelId(channelId) ? channelId : await getChannelId(url, signal)
+  const resolveId = async (getChannelId, requestSignal) => {
+    const id = checkYoutubeChannelId(channelId) ? channelId : await getChannelId(url, requestSignal)
     signal.throwIfAborted()
     return id
   }
-  const loadLocal = async () => {
-    const id = await resolveId(channelIdResolvers.local)
+  /** @param {AbortSignal} requestSignal */
+  const loadLocal = async requestSignal => {
+    const id = await resolveId(channelIdResolvers.local, requestSignal)
     if (id === null) return null
-    const channel = await getLocalChannel(id, signal)
+    const channel = await getLocalChannel(id, requestSignal)
     if (channel.alert) return null
     const { name, thumbnailUrl, handle, subscriberText } = parseLocalChannelHeader(channel)
     const subscriberCount = subscriberText ? parseInRequestLanguage(channel, () => parseLocalSubscriberCount(subscriberText)) : NaN
@@ -143,10 +144,11 @@ export async function loadChannelSummary(channelId, url, backendOptions, signal)
       subscriberCount: Number.isFinite(subscriberCount) ? subscriberCount : null
     }
   }
-  const loadInvidious = async () => {
-    const id = await resolveId(channelIdResolvers.invidious)
+  /** @param {AbortSignal} requestSignal */
+  const loadInvidious = async requestSignal => {
+    const id = await resolveId(channelIdResolvers.invidious, requestSignal)
     if (id === null) return null
-    const channel = await invidiousGetChannelInfo(id, signal)
+    const channel = await invidiousGetChannelInfo(id, requestSignal)
     return {
       id,
       name: channel.author,

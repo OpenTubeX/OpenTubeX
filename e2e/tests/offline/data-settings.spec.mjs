@@ -1,5 +1,5 @@
 import { expect, goToSettingsSection, test } from '../../helpers/app.mjs'
-import { readUnifiedBackup } from '../../../src/renderer/helpers/unifiedBackup.js'
+import { BACKUP_SECTIONS, readUnifiedBackup } from '../../../src/renderer/helpers/unifiedBackup.js'
 
 test('exports and imports data through the unified ZIP', async ({ page }) => {
   const dataSection = await goToSettingsSection(page, 'data')
@@ -9,6 +9,7 @@ test('exports and imports data through the unified ZIP', async ({ page }) => {
     await store.dispatch('recordWatchTime', { date: '2026-09-26', seconds: 42 })
     await store.dispatch('addChannelToProfiles', { channel: { id: 'UCbackupchannel0000000000', name: 'Backup channel', thumbnail: '' }, profileIds: ['allChannels'] })
     await store.dispatch('addVideo', { _id: store.getters.getAllPlaylists[0]._id, videoData: { videoId: 'backupVideo', title: 'Backup video', author: 'Backup channel', authorId: 'UCbackupchannel0000000000', lengthSeconds: 60, type: 'video' } })
+    await window.ftElectron.dbCommentPins('upsert', [{ _id: 'allChannels:video:backupVideo', commentIds: ['backup-comment'], commentSnapshots: [], updatedAt: Date.now() }])
     window.backupArchive = null
     window.showSaveFilePicker = async () => ({
       createWritable: async () => ({
@@ -30,6 +31,7 @@ test('exports and imports data through the unified ZIP', async ({ page }) => {
     const playlist = store.getters.getAllPlaylists[0]
     const video = playlist.videos.find(video => video.videoId === 'backupVideo')
     await store.dispatch('removeVideo', { _id: playlist._id, videoId: video.videoId, playlistItemId: video.playlistItemId })
+    await window.ftElectron.dbCommentPins('deleteAll')
     window.showOpenFilePicker = async () => [{
       getFile: async () => new File([window.backupArchive], 'opentubex-backup.zip', { type: 'application/zip' }),
     }]
@@ -65,6 +67,8 @@ test('exports and imports data through the unified ZIP', async ({ page }) => {
   // The datastore merges restored profiles and playlists, then the window shows them
   await expect.poll(restoredState).toEqual([true, true])
   await expect(page.locator('.toast', { hasText: 'Backup imported successfully' })).toBeVisible()
+  const pins = JSON.parse(await page.evaluate(() => window.ftElectron.dbCommentPins('find')))
+  expect(pins.map(record => [record._id, record.commentIds])).toEqual([['allChannels:video:backupVideo', ['backup-comment']]])
 })
 
 test('exports only selected backup categories and offers only those categories on import', async ({ page }) => {
@@ -86,7 +90,7 @@ test('exports only selected backup categories and offers only those categories o
   await dataSection.getByRole('button', { name: 'Export backup' }).click()
   const choices = page.locator('.settingsSubpageContent')
   const checkboxes = choices.getByRole('checkbox')
-  await expect(checkboxes).toHaveCount(6)
+  await expect(checkboxes).toHaveCount(BACKUP_SECTIONS.length)
   for (const checkbox of await checkboxes.all()) {
     await expect(checkbox).toBeChecked()
     await checkbox.locator('+ label').click()
@@ -126,7 +130,7 @@ test('keeps backup export choices usable at narrow widths', { tag: '@scale' }, a
   const choices = page.locator('.settingsSubpageContent')
   for (const width of [1600, 390]) {
     await page.setViewportSize({ width, height: 800 })
-    await expect(choices.getByRole('checkbox')).toHaveCount(6)
+    await expect(choices.getByRole('checkbox')).toHaveCount(BACKUP_SECTIONS.length)
     const button = choices.getByRole('button', { name: 'Export selected data' })
     await expect(button).toBeVisible()
     await expect.poll(() => choices.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)

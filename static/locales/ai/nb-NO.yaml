@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Tøm lagrede kanaler
     Clear Channel Index Confirmation: Vil du tømme de lagrede kanalene?
     Channel Index Effect: Kanalsider kan ikke lenger åpnes uten nett, og kommandopaletten finner ikke videoene fra abonnementene dine før de er lagret på nytt. Abonnementene dine endres ikke.
+    Comment Pins: Festede kommentarer
+    Comment Pins Description: Kommentarer du har festet på videoer og innlegg.
   Subscription Settings:
     Advanced: Avansert
     Pin Header While Scrolling: "Fest sidetoppen ved rulling"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Fortsett i nettleseren. OpenTubeX fortsetter når du er ferdig.'
     Connected with Single Sign-On: 'Tilkoblet med enkel pålogging'
     Delete Single Sign-On Account Hint: 'Nettleseren åpnes slik at du kan bekrefte slettingen hos påloggingstjenesten din.'
+    Syncing search history: Synkroniserer søkehistorikk…
+    Syncing pinned comments: Synkroniserer festede kommentarer…
   Proxy Settings:
     IP Block Recovery Script Path: Skript for gjenoppretting etter IP-blokkering
     Running IP block recovery script: Kjører skriptet for gjenoppretting etter IP-blokkering
@@ -2639,10 +2643,8 @@ Video:
   Stream Together:
     Title: "Strøm sammen"
     Live With: "Direkte med"
-    Live With Names: "Direkte med {names}"
     More Channels: "+{count}"
     Total Viewers: "1 seer totalt | {count} seere totalt"
-    Show Viewers: "Vis seere for hver kanal"
   Translate Chat Automatically: "Oversett meldinger automatisk"
   Translate Chat Message: "Oversett melding"
   Show Original Chat Message: "Vis opprinnelig melding"
@@ -3245,6 +3247,11 @@ Downloads:
   Subtitle Format: Undertekstformat
   Subtitle Languages: Undertekstspråk
   Subtitle Languages Help: 'Kommaseparerte språkvelgere for yt-dlp, for eksempel: en.*,de.*'
+  No Subtitles Available: Ingen undertekster tilgjengelig
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubbet)'
+    Descriptive: '{language} (synstolking)'
   Embed Cover Art: Bygg inn miniatyrbildet som omslagsbilde
   Embed Metadata: Bygg inn tittel, forfatter, beskrivelse og kapitler
   Additional yt-dlp Arguments: Ekstra yt-dlp-argumenter

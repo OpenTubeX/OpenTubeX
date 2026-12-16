@@ -172,6 +172,7 @@ const IpcChannels = {
   DB_SUBSCRIPTION_CACHE: 'db-subscription-cache',
   DB_FEED_CACHE: 'db-feed-cache',
   DB_CHANNEL_INDEX: 'db-channel-index',
+  DB_COMMENT_PINS: 'db-comment-pins',
   DB_ACCOUNT_RATINGS: 'db-account-ratings',
 
   SYNC_SETTINGS: 'sync-settings',
@@ -184,6 +185,7 @@ const IpcChannels = {
   SYNC_PLAYLISTS: 'sync-playlists',
   SYNC_SUBSCRIPTION_CACHE: 'sync-subscription-cache',
   SYNC_FEED_CACHE: 'sync-feed-cache',
+  SYNC_COMMENT_PINS: 'sync-comment-pins',
   SYNC_ACCOUNT_RATINGS: 'sync-account-ratings',
 
   DIAGNOSTIC_LOG_ADD: 'diagnostic-log-add',

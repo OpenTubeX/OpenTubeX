@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { getOriginalAudioLanguage, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
+import { getOriginalAudioLanguage, mapDownloadSubtitleLanguages, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
@@ -170,6 +170,7 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
     parseYtDlpPlaybackInfo: value => value,
     mapPlaybackCaptions: () => ({ captions: [], captionTranslations: [] }),
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,
@@ -224,6 +225,7 @@ test('iOS native subtitle registration retains translated and authored track ide
     parseYtDlpPlaybackInfo: value => value,
     mapPlaybackCaptions,
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,
@@ -280,6 +282,7 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
     parseYtDlpPlaybackInfo: value => value,
     mapPlaybackCaptions: () => ({ captions: [], captionTranslations: [] }),
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,
@@ -328,6 +331,7 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
     parseYtDlpPlaybackInfo: stdout => JSON.parse(stdout),
     mapPlaybackCaptions: () => ({ captions: [], captionTranslations: [] }),
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,

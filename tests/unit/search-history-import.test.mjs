@@ -6,6 +6,7 @@ import { createStore } from 'vuex'
 import { toRaw } from 'vue'
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
 import {
+  getSearchHistoryEntryKeyFromEntry,
   getSearchHistoryEntryQuery,
   mergeSearchHistoryEntries,
   normalizeSearchHistoryEntry,
@@ -22,7 +23,7 @@ const source = await readFile(new URL('../../src/datastores/handlers/base.js', i
 function createSearchHistory(db) {
   return vm.runInNewContext(
     source.slice(source.indexOf('class SearchHistory {'), source.indexOf('\nclass SubscriptionCache {')) + '\nSearchHistory',
-    { db, createSerialQueue, ...backupReaders, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
+    { db, createSerialQueue, ...backupReaders, getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt }
   )
 }
 
@@ -103,6 +104,39 @@ test('a delayed link save stays in date order, and one the datastore drops after
   await store.dispatch('updateSearchHistoryEntry', { query: 'https://youtu.be/older', lastUpdatedAt: 1, linkType: 'video', title: 'Older' })
   await store.dispatch('updateSearchHistoryEntry', { query: 'dropped', lastUpdatedAt: 3 })
   assert.deepEqual(store.getters.getSearchHistoryEntries.map(entry => entry.query), ['newer search', 'https://youtu.be/older'])
+})
+
+test('removals and clears made while search history sync is off reach an account that holds the searches', async () => {
+  const marked = []
+  let synced = false
+  const dependencies = {
+    toRaw,
+    DBSearchHistoryHandlers: { upsert: async entry => entry, delete: async () => {}, deleteAll: async () => {} },
+    getDataScope: () => null,
+    withDataScope: (scope, run) => run(),
+    searchHistoryMarksScope: () => 'account',
+    searchHistorySyncMarks: { remove: async (scope, key) => marked.push(['remove', key]), clear: async () => marked.push(['clear']), hasSynced: () => synced },
+    getSearchHistoryEntryKeyFromEntry,
+    mergeSearchHistoryEntries,
+    normalizeSearchHistoryEntry,
+    resolveSearchHistoryEntry,
+    sortSearchHistoryByLastUpdatedAt,
+  }
+  const searchHistory = vm.compileFunction(storeSource, Object.keys(dependencies))(...Object.values(dependencies))
+  const settings = { namespaced: false, state: { syncServerEnabled: true, syncServerToken: 'token', syncServerSyncSearchHistory: false } }
+  const store = createStore({ modules: { searchHistory, settings } })
+
+  const removeAndClear = async () => {
+    await store.dispatch('updateSearchHistoryEntry', { query: 'cats', lastUpdatedAt: 1 })
+    await store.dispatch('removeSearchHistoryEntry', store.getters.getSearchHistoryEntries[0]._id)
+    await store.dispatch('removeAllSearchHistoryEntries')
+  }
+  // No removed query stays behind for an account that never received the searches.
+  await removeAndClear()
+  assert.deepEqual(marked, [])
+  synced = true
+  await removeAndClear()
+  assert.deepEqual(marked.map(([type]) => type), ['remove', 'clear'])
 })
 
 test('a link save that finishes late neither outlives a clear or removal nor rolls back a newer save', async (t) => {

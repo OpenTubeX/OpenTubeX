@@ -16,7 +16,10 @@ const data = {
     records: [{ date: '2026-09-26', seconds: 42, historyEstimateApplied: true }],
     adjustment: { defaultSpeed: 1.5 },
   },
+  commentPins: [{ _id: 'main:video:abcdefghijk', commentIds: ['comment'], commentSnapshots: [], updatedAt: 1 }],
 }
+// The sections of backups made before manifests listed them, which had no comment pins
+const { commentPins: _, ...dataBeforeManifestList } = data
 
 test('round trips every backup section in a ZIP archive', async () => {
   const backup = createUnifiedBackup(data)
@@ -40,9 +43,15 @@ test('partial backups contain and restore only the selected sections', async () 
 })
 
 test('complete backups without a sections manifest still restore all data', async () => {
-  const files = Object.fromEntries(BACKUP_SECTIONS.map(section => [`${section}.json`, strToU8(JSON.stringify(data[section]))]))
+  const files = Object.fromEntries(Object.entries(dataBeforeManifestList).map(([section, value]) => [`${section}.json`, strToU8(JSON.stringify(value))]))
   files['manifest.json'] = strToU8('{"format":"opentubex-backup","version":1}')
-  assert.deepEqual((await readUnifiedBackup(new Blob([zipSync(files)]))).data, data)
+  assert.deepEqual((await readUnifiedBackup(new Blob([zipSync(files)]))).data, dataBeforeManifestList)
+})
+
+test('backups without comment pins leave their section out, so older versions still read them', async () => {
+  const backup = await readUnifiedBackup(createUnifiedBackup({ ...data, commentPins: [] }))
+  assert.deepEqual(backup.manifest.sections, Object.keys(dataBeforeManifestList))
+  assert.deepEqual((await readUnifiedBackup(createUnifiedBackup({ commentPins: [] }))).data, { commentPins: [] })
 })
 
 test('rejects invalid section lists and missing, extra, or malformed selected data', async () => {
@@ -106,7 +115,7 @@ test('rejects malformed records before restoring data', async () => {
 })
 
 test('rejects non-finite history timestamps and progress', async () => {
-  const files = Object.fromEntries(BACKUP_SECTIONS.map(section => [`${section}.json`, strToU8(JSON.stringify(data[section]))]))
+  const files = Object.fromEntries(Object.entries(dataBeforeManifestList).map(([section, value]) => [`${section}.json`, strToU8(JSON.stringify(value))]))
   files['manifest.json'] = strToU8('{"format":"opentubex-backup","version":1}')
   files['history.json'] = strToU8('[{"videoId":"abcdefghijk","timeWatched":1e400,"watchProgress":1e400}]')
   await assert.rejects(readUnifiedBackup(new Blob([zipSync(files)])), /Invalid backup history/)

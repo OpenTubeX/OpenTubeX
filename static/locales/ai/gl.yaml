@@ -1541,6 +1541,8 @@ Settings:
     Clear Channel Index: Borrar as canles gardadas
     Clear Channel Index Confirmation: Queres borrar as canles gardadas?
     Channel Index Effect: As páxinas das canles xa non se poderán abrir sen conexión e a paleta de ordes non atopará os vídeos das túas subscricións ata que se volvan gardar. As túas subscricións non cambiarán.
+    Comment Pins: Comentarios fixados
+    Comment Pins Description: Comentarios que fixaches en vídeos e publicacións.
   Subscription Settings:
     Advanced: Avanzado
     Pin Header While Scrolling: "Fixar a cabeceira da páxina ao desprazarse"
@@ -1976,6 +1978,8 @@ Settings:
     Continue in Browser: 'Continúa no navegador. OpenTubeX continuará cando remates.'
     Connected with Single Sign-On: 'Conectado co inicio de sesión único'
     Delete Single Sign-On Account Hint: 'Abrirase o navegador para que confirmes a eliminación co teu provedor de inicio de sesión.'
+    Syncing search history: Sincronizando o historial de busca…
+    Syncing pinned comments: Sincronizando os comentarios fixados…
   Proxy Settings:
     IP Block Recovery Script Path: Script de recuperación do bloqueo de IP
     Running IP block recovery script: Executando o script de recuperación dun bloqueo de IP
@@ -2694,10 +2698,8 @@ Video:
   Stream Together:
     Title: "Transmisión conxunta"
     Live With: "En directo con"
-    Live With Names: "En directo con {names}"
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} espectadores en total"
-    Show Viewers: "Amosar os espectadores de cada canle"
   Translate Chat Automatically: "Traducir as mensaxes automaticamente"
   Translate Chat Message: "Traducir a mensaxe"
   Show Original Chat Message: "Amosar a mensaxe orixinal"
@@ -3304,6 +3306,11 @@ Downloads:
   Subtitle Format: Formato dos subtítulos
   Subtitle Languages: Idiomas dos subtítulos
   Subtitle Languages Help: 'Selectores de idioma de yt-dlp separados por comas, por exemplo: en.*,de.*'
+  No Subtitles Available: Non hai subtítulos dispoñibles
+  Audio Track:
+    Original: '{language} (orixinal)'
+    Dubbed: '{language} (dobrado)'
+    Descriptive: '{language} (audiodescrición)'
   Embed Cover Art: Incorporar a miniatura como imaxe de portada
   Embed Metadata: Incorporar o título, o autor, a descrición e os capítulos
   Additional yt-dlp Arguments: Argumentos adicionais de yt-dlp

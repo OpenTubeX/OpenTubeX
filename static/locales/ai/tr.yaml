@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Kaydedilen kanalları temizle
     Clear Channel Index Confirmation: Kaydedilen kanallar temizlensin mi?
     Channel Index Effect: Kanal sayfaları artık çevrim dışı açılamayacak ve komut paleti, aboneliklerinizin videoları yeniden kaydedilene kadar onları bulamayacak. Abonelikleriniz değiştirilmeyecek.
+    Comment Pins: Sabitlenen yorumlar
+    Comment Pins Description: Videolarda ve gönderilerde sabitlediğiniz yorumlar.
   Subscription Settings:
     Advanced: Gelişmiş
     Pin Header While Scrolling: "Kaydırırken Sayfa Başlığını Sabitle"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Tarayıcınızda devam edin. İşiniz bittiğinde OpenTubeX devam eder.'
     Connected with Single Sign-On: 'Çoklu oturum açma ile bağlandı'
     Delete Single Sign-On Account Hint: 'Silme işlemini giriş sağlayıcınızda onaylayabilmeniz için tarayıcınız açılır.'
+    Syncing search history: Arama geçmişi eşitleniyor…
+    Syncing pinned comments: Sabitlenen yorumlar eşitleniyor…
   Proxy Settings:
     IP Block Recovery Script Path: IP engeli kurtarma betiği
     Running IP block recovery script: IP engeli kurtarma betiği çalıştırılıyor
@@ -2634,10 +2638,8 @@ Video:
   Stream Together:
     Title: "Birlikte Yayın"
     Live With: "Birlikte canlı"
-    Live With Names: "{names} ile canlı yayında"
     More Channels: "+{count}"
     Total Viewers: "Toplam 1 kişi izliyor | Toplam {count} kişi izliyor"
-    Show Viewers: "Her kanalın izleyicilerini göster"
   Translate Chat Automatically: "Mesajları otomatik çevir"
   Translate Chat Message: "Mesajı çevir"
   Show Original Chat Message: "Orijinal mesajı göster"
@@ -3240,6 +3242,11 @@ Downloads:
   Subtitle Format: Alt Yazı Biçimi
   Subtitle Languages: Alt Yazı Dilleri
   Subtitle Languages Help: 'Virgülle ayrılmış yt-dlp dil seçicileri, örneğin: en.*,de.*'
+  No Subtitles Available: Kullanılabilir altyazı yok
+  Audio Track:
+    Original: '{language} (orijinal)'
+    Dubbed: '{language} (dublaj)'
+    Descriptive: '{language} (sesli betimleme)'
   Embed Cover Art: Küçük resmi kapak görseli olarak göm
   Embed Metadata: Başlık, yazar, açıklama ve bölümleri göm
   Additional yt-dlp Arguments: Ek yt-dlp Argümanları

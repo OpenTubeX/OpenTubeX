@@ -1552,6 +1552,8 @@ Settings:
     Clear Channel Index: சேமித்த சேனல்களை அழி
     Clear Channel Index Confirmation: சேமித்த சேனல்களை அழிக்கவா?
     Channel Index Effect: சேனல் பக்கங்களை இனி இணையமின்றித் திறக்க முடியாது, மேலும் மீண்டும் சேமிக்கப்படும் வரை உங்கள் சந்தாக்களின் காணொளிகளைக் கட்டளைத் தட்டு கண்டுபிடிக்காது. உங்கள் சந்தாக்கள் மாற்றப்படாது.
+    Comment Pins: பின் செய்த கருத்துகள்
+    Comment Pins Description: வீடியோக்களிலும் இடுகைகளிலும் நீங்கள் பின் செய்த கருத்துகள்.
   Subscription Settings:
     Advanced: மேம்பட்டவை
     Pin Header While Scrolling: "உருட்டும்போது பக்கத் தலைப்பைப் பொருத்து"
@@ -1987,6 +1989,8 @@ Settings:
     Continue in Browser: 'உங்கள் உலாவியில் தொடரவும். நீங்கள் முடித்ததும் OpenTubeX தொடரும்.'
     Connected with Single Sign-On: 'ஒற்றை உள்நுழைவு மூலம் இணைக்கப்பட்டது'
     Delete Single Sign-On Account Hint: 'உங்கள் உள்நுழைவு வழங்குநரிடம் நீக்கத்தை உறுதிப்படுத்த உங்கள் உலாவி திறக்கும்.'
+    Syncing search history: தேடல் வரலாறு ஒத்திசைக்கப்படுகிறது…
+    Syncing pinned comments: பின் செய்த கருத்துகள் ஒத்திசைக்கப்படுகின்றன…
   Proxy Settings:
     IP Block Recovery Script Path: IP தடுப்பு மீட்பு நிரல்
     Running IP block recovery script: IP தடுப்பு மீட்பு நிரலாக்கம் இயங்குகிறது
@@ -2702,10 +2706,8 @@ Video:
   Stream Together:
     Title: "ஒன்றாக ஸ்ட்ரீம்"
     Live With: "இவர்களுடன் நேரலை"
-    Live With Names: "{names} உடன் நேரலை"
     More Channels: "+{count}"
     Total Viewers: "மொத்தம் 1 பேர் பார்க்கிறார் | மொத்தம் {count} பேர் பார்க்கின்றனர்"
-    Show Viewers: "ஒவ்வொரு சேனலின் பார்வையாளர்களையும் காட்டு"
   Translate Chat Automatically: "செய்திகளைத் தானாக மொழிபெயர்"
   Translate Chat Message: "செய்தியை மொழிபெயர்"
   Show Original Chat Message: "அசல் செய்தியைக் காட்டு"
@@ -3314,6 +3316,11 @@ Downloads:
   Subtitle Format: துணைத்தலைப்பு வடிவம்
   Subtitle Languages: துணைத்தலைப்பு மொழிகள்
   Subtitle Languages Help: 'காற்புள்ளியால் பிரித்த yt-dlp மொழித் தேர்விகள். எடுத்துக்காட்டு: en.*,de.*'
+  No Subtitles Available: வசனங்கள் எதுவும் கிடைக்கவில்லை
+  Audio Track:
+    Original: '{language} (அசல்)'
+    Dubbed: '{language} (டப்பிங்)'
+    Descriptive: '{language} (ஒலி விவரிப்பு)'
   Embed Cover Art: சிறுபடத்தை அட்டைப் படமாகப் பொதி
   Embed Metadata: தலைப்பு, ஆசிரியர், விளக்கம் மற்றும் அத்தியாயங்களைப் பொதி
   Additional yt-dlp Arguments: கூடுதல் yt-dlp அளவுருக்கள்

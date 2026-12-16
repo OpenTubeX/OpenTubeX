@@ -198,11 +198,11 @@ function videoActions({ backend = 'local', fallback = false, local, invidious, t
     commit: (...args) => calls.push(args)
   }
   fallbackToasts.show = () => warnings.push('direct')
-  const add = compileFunction(`${actions}\nreturn addVideo`, ['props', 'store', 'controller', 'loading', 'failed', 'getLocalHistoryMetadata', 'getInvidiousHistoryMetadata', 'parseHistoryRepairPlayer', 'emit', 'showToast', 't', 'console', 'AbortSignal', 'requestWithFallback'])(
+  const add = compileFunction(`${actions}\nreturn addVideo`, ['props', 'store', 'controller', 'loading', 'failed', 'getLocalHistoryMetadata', 'getInvidiousHistoryMetadata', 'parseHistoryRepairPlayer', 'emit', 'showToast', 't', 'console', 'AbortSignal', 'requestWithFallback', 'anyRequestSignal'])(
     { videoId: id }, store, controller, loading, failed,
     local ?? (async () => ({ videoDetails: { videoId: id, title: video.title, author: video.author, channelId: video.authorId, lengthSeconds: '120' } })),
     invidious ?? (async () => video), parseHistoryRepairPlayer,
-    event => emitted.push(event), () => {}, key => key, { error() {} }, { any: AbortSignal.any, timeout }, requestWithFallback
+    event => emitted.push(event), () => {}, key => key, { error() {} }, { any: AbortSignal.any, timeout }, requestWithFallback, signals => AbortSignal.any(signals)
   )
   return { add, calls, emitted, failed, loading, controller, warnings }
 }

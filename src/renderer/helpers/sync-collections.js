@@ -100,6 +100,13 @@ export const SYNC_COLLECTIONS = Object.freeze([
     encryptedOnly: true,
   },
   {
+    name: 'searchHistory',
+    // Searches stay on a device that does not remember them.
+    settingGate: settings => settings.syncServerSyncSearchHistory && settings.rememberSearchHistory,
+    scoped: true,
+    encryptedOnly: true,
+  },
+  {
     name: 'liveReminders',
     // The notification plugin that schedules them belongs to the app's renderer.
     settingGate: (settings, platform) => platform.native && !platform.backgroundRenderer && settings.syncServerSyncLiveReminders,
@@ -108,6 +115,12 @@ export const SYNC_COLLECTIONS = Object.freeze([
   {
     name: 'notificationDismissals',
     settingGate: (settings, platform) => platform.native && settings.syncServerSyncNotifications,
+    encryptedOnly: true,
+  },
+  {
+    name: 'commentPins',
+    settingGate: settings => settings.syncServerSyncCommentPins,
+    scoped: true,
     encryptedOnly: true,
   },
   {

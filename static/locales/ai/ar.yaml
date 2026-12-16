@@ -1541,6 +1541,8 @@ Settings:
     Clear Channel Index: مسح القنوات المحفوظة
     Clear Channel Index Confirmation: هل تريد مسح القنوات المحفوظة؟
     Channel Index Effect: لن تُفتح صفحات القنوات دون اتصال بعد الآن، ولن تجد لوحة الأوامر مقاطع فيديو اشتراكاتك حتى يتم حفظها مرة أخرى. لن يتم تغيير اشتراكاتك.
+    Comment Pins: التعليقات المثبتة
+    Comment Pins Description: التعليقات التي ثبّتّها على مقاطع الفيديو والمنشورات.
   Subscription Settings:
     Advanced: متقدم
     Pin Header While Scrolling: "تثبيت رأس الصفحة أثناء التمرير"
@@ -1976,6 +1978,8 @@ Settings:
     Continue in Browser: 'تابع في متصفحك. سيستأنف OpenTubeX عند الانتهاء.'
     Connected with Single Sign-On: 'متصل عبر تسجيل الدخول الموحّد'
     Delete Single Sign-On Account Hint: 'سيفتح متصفحك لتتمكن من تأكيد الحذف لدى مزوّد تسجيل الدخول.'
+    Syncing search history: جارٍ مزامنة سجل البحث…
+    Syncing pinned comments: جارٍ مزامنة التعليقات المثبتة…
   Proxy Settings:
     IP Block Recovery Script Path: برنامج استعادة حظر عنوان IP
     Running IP block recovery script: تشغيل البرنامج النصي لاسترداد كتلة IP
@@ -2685,10 +2689,8 @@ Video:
   Stream Together:
     Title: "البث معًا"
     Live With: "بث مباشر مع"
-    Live With Names: "بث مباشر مع {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} مشاهد إجمالاً | مشاهد واحد إجمالاً | {count} مشاهدان إجمالاً | {count} مشاهدين إجمالاً | {count} مشاهدًا إجمالاً | {count} مشاهد إجمالاً"
-    Show Viewers: "عرض مشاهدي كل قناة"
   Translate Chat Automatically: "ترجمة الرسائل تلقائيًا"
   Translate Chat Message: "ترجمة الرسالة"
   Show Original Chat Message: "عرض الرسالة الأصلية"
@@ -3302,6 +3304,11 @@ Downloads:
   Subtitle Format: تنسيق الترجمة
   Subtitle Languages: لغات الترجمة
   Subtitle Languages Help: 'محددات لغة yt-dlp مفصولة بفواصل، على سبيل المثال: en.*,de.*'
+  No Subtitles Available: لا تتوفر ترجمات
+  Audio Track:
+    Original: '{language} (الأصلي)'
+    Dubbed: '{language} (مدبلج)'
+    Descriptive: '{language} (وصف صوتي)'
   Embed Cover Art: تضمين الصورة المصغرة كغلاف فني
   Embed Metadata: تضمين العنوان والمؤلف والوصف والفصول
   Additional yt-dlp Arguments: وسيطات yt-dlp الإضافية

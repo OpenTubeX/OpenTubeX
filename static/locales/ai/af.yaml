@@ -1748,6 +1748,8 @@ Settings:
     Clear Channel Index: Wis gestoorde kanale
     Clear Channel Index Confirmation: Wis die gestoorde kanale?
     Channel Index Effect: Kanaalblaaie kan nie meer vanlyn oopgemaak word nie, en die opdragpalet sal die video’s van u intekeninge nie vind voordat hulle weer gestoor is nie. U intekeninge sal nie verander word nie.
+    Comment Pins: Vasgespelde kommentaar
+    Comment Pins Description: Kommentaar wat jy op video's en plasings vasgespeld het.
   Subscription Settings:
     Advanced: Gevorderd
     Pin Header While Scrolling: "Speld bladsykop vas tydens blaai"
@@ -2192,6 +2194,8 @@ Settings:
     Continue in Browser: 'Gaan voort in jou blaaier. OpenTubeX gaan voort wanneer jy klaar is.'
     Connected with Single Sign-On: 'Gekoppel met enkelaanmelding'
     Delete Single Sign-On Account Hint: 'Jou blaaier maak oop sodat jy die skrapping by jou aanmeldverskaffer kan bevestig.'
+    Syncing search history: Soekgeskiedenis word gesinchroniseer…
+    Syncing pinned comments: Vasgespelde kommentaar word gesinchroniseer…
   Proxy Settings:
     Proxy Username: Gebruikersnaam vir instaanbediener
     Proxy Password: Wagwoord vir instaanbediener
@@ -2927,10 +2931,8 @@ Video:
   Stream Together:
     Title: "Stroom saam"
     Live With: "Regstreeks saam met"
-    Live With Names: "Regstreeks saam met {names}"
     More Channels: "+{count}"
     Total Viewers: "1 kyk in totaal | {count} kyk in totaal"
-    Show Viewers: "Wys elke kanaal se kykers"
   Translate Chat Automatically: "Vertaal boodskappe outomaties"
   Translate Chat Message: "Vertaal boodskap"
   Show Original Chat Message: "Wys oorspronklike boodskap"
@@ -3551,6 +3553,11 @@ Downloads:
   Subtitle Format: Onderskrifformaat
   Subtitle Languages: Onderskriftale
   Subtitle Languages Help: 'Kommageskeide yt-dlp-taalkeusers, byvoorbeeld: en.*,de.*'
+  No Subtitles Available: Geen onderskrifte beskikbaar nie
+  Audio Track:
+    Original: '{language} (oorspronklik)'
+    Dubbed: '{language} (oorgeklank)'
+    Descriptive: '{language} (oudiobeskrywing)'
   Embed Cover Art: Bed duimnael as omslagkuns in
   Embed Metadata: Bed titel, outeur, beskrywing en hoofstukke in
   Additional yt-dlp Arguments: Bykomende yt-dlp-argumente

@@ -6,9 +6,18 @@ import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames
 import { isPlainObject, isRecord } from '../../sharedUtils.js'
 import { normalizeImportedPlaylistVideos, playlistTakesVideo } from './externalMediaHistory.js'
 
-export const BACKUP_SECTIONS = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats']
+export const BACKUP_SECTIONS = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats', 'commentPins']
+/** The sections of the backups whose manifest does not list them */
+const SECTIONS_BEFORE_MANIFEST_LIST = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats']
+/**
+ * Older versions refuse a backup with sections they don't know, so the ones
+ * added later stay out of backups that would hold nothing in them.
+ * @param {string} section
+ * @param {any} value
+ */
+const holdsSection = (section, value) => section !== 'commentPins' || !Array.isArray(value) || value.length > 0
 /** The sections a separate profile keeps for itself */
-export const PROFILE_DATA_SECTIONS = ['playlists', 'history', 'searchHistory', 'watchStats']
+export const PROFILE_DATA_SECTIONS = ['playlists', 'history', 'searchHistory', 'watchStats', 'commentPins']
 const MAX_ARCHIVE_SIZE = 128 * 1024 * 1024
 const MAX_ENTRY_SIZE = 256 * 1024 * 1024
 const MAX_TOTAL_SIZE = 256 * 1024 * 1024
@@ -132,11 +141,15 @@ export function mergeBackupWatchStatsAdjustment(currentRecords, currentAdjustmen
  * @param {object} data the sections, and in `profileData` each separate profile's sections by its ID
  */
 export function createUnifiedBackup(data) {
-  const sections = BACKUP_SECTIONS.filter(section => Object.hasOwn(data, section))
-  if (sections.length === 0) throw new Error('No backup sections selected')
+  const selected = BACKUP_SECTIONS.filter(section => Object.hasOwn(data, section))
+  if (selected.length === 0) throw new Error('No backup sections selected')
   const profileData = Object.entries(data.profileData ?? {})
-    .map(([id, profile]) => ({ id, sections: PROFILE_DATA_SECTIONS.filter(section => sections.includes(section) && Object.hasOwn(profile, section)) }))
+    .map(([id, profile]) => ({ id, sections: PROFILE_DATA_SECTIONS.filter(section => selected.includes(section) && Object.hasOwn(profile, section) && holdsSection(section, profile[section])) }))
     .filter(profile => profile.sections.length > 0)
+  const held = selected.filter(section => holdsSection(section, data[section]) ||
+    profileData.some(profile => profile.sections.includes(section)))
+  // A backup of only empty sections still holds them, as readers need one.
+  const sections = held.length > 0 ? held : selected
   // Older versions would restore a separate profile as one sharing its data.
   const hasSeparateProfiles = sections.includes('profiles') && data.profiles.some(profile => profile?.separate === true)
   const manifest = profileData.length > 0 || hasSeparateProfiles
@@ -192,7 +205,7 @@ export async function readUnifiedBackup(file) {
   if (manifest?.format !== 'opentubex-backup' || (manifest.version !== 1 && manifest.version !== 2)) {
     throw new Error('Unsupported backup version')
   }
-  const sections = manifest.sections ?? BACKUP_SECTIONS
+  const sections = manifest.sections ?? SECTIONS_BEFORE_MANIFEST_LIST
   const validSections = (list, allowed) => Array.isArray(list) && list.length > 0 && new Set(list).size === list.length && list.every(section => allowed.includes(section))
   if (!validSections(sections, BACKUP_SECTIONS)) {
     throw new Error('Invalid backup sections')
@@ -245,6 +258,7 @@ export function validateUnifiedBackup(data) {
     playlists: record => isRecord(record) && typeof record._id === 'string' && typeof record.playlistName === 'string' && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && typeof video.videoId === 'string'),
     history: record => isRecord(record) && typeof record.videoId === 'string' && (record.timeWatched === undefined || (Number.isFinite(record.timeWatched) && record.timeWatched >= 0)) && (record.watchProgress === undefined || (Number.isFinite(record.watchProgress) && record.watchProgress >= 0)),
     searchHistory: record => isRecord(record) && typeof record._id === 'string' && typeof record.query === 'string',
+    commentPins: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && Array.isArray(record.commentIds) && record.commentIds.every(commentId => typeof commentId === 'string'),
   }
   for (const [section, valid] of Object.entries(sections)) {
     if (Object.hasOwn(data, section) && (!Array.isArray(data[section]) || !data[section].every(valid))) throw new Error(`Invalid backup ${section}`)

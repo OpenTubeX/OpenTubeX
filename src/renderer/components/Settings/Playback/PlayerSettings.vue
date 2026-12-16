@@ -489,7 +489,6 @@
               }"
               :data-quick-playback-speed-index="index"
               :data-quick-playback-speed-id="option.id"
-              :style="getQuickPlaybackSpeedEntryStyle(option.id)"
             >
               <button
                 class="quickPlaybackSpeedDragHandle"
@@ -1409,16 +1408,14 @@ const useQuickPlaybackSpeedBar = computed(() => store.getters.getUseQuickPlaybac
 const showQuickPlaybackSpeedBarManager = ref(false)
 
 // Deleting, resetting, or a taller viewport can shorten the list below the scroll offset
-useScrollClamp(useTemplateRef('quickPlaybackSpeedScrollRef'), useTemplateRef('quickPlaybackSpeedListRef'))
+const quickPlaybackSpeedList = useTemplateRef('quickPlaybackSpeedListRef')
+useScrollClamp(useTemplateRef('quickPlaybackSpeedScrollRef'), quickPlaybackSpeedList)
 
 /** @type {import('vue').Ref<string | null>} */
 const editingQuickPlaybackSpeedNameId = ref(null)
 
 /** @type {import('vue').Ref<string | null>} */
 const draggedQuickPlaybackSpeedId = ref(null)
-
-/** @type {import('vue').Ref<Record<string, number>>} */
-const quickPlaybackSpeedDragOffsets = ref({})
 
 /** @type {import('vue').Ref<boolean>} */
 const isQuickPlaybackSpeedDragSettling = ref(false)
@@ -1642,12 +1639,15 @@ function deleteQuickPlaybackSpeed(id) {
 }
 
 /**
- * @param {string} id
- * @returns {Record<string, string>|undefined}
+ * Moves the speeds by their drag offsets. The rows are written directly, since
+ * reactive offsets would render all of the player settings on every frame.
+ * @param {Record<string, number>} offsets
  */
-function getQuickPlaybackSpeedEntryStyle(id) {
-  const offset = quickPlaybackSpeedDragOffsets.value[id] || 0
-  return offset !== 0 ? { transform: `translate3d(0, ${offset}px, 0)` } : undefined
+function applyQuickPlaybackSpeedDragOffsets(offsets) {
+  for (const row of quickPlaybackSpeedList.value?.children ?? []) {
+    const offset = offsets[row.dataset.quickPlaybackSpeedId] || 0
+    row.style.transform = offset !== 0 ? `translate3d(0, ${offset}px, 0)` : ''
+  }
 }
 
 /**
@@ -1757,13 +1757,13 @@ function handleQuickPlaybackSpeedDragMove(event) {
   quickPlaybackSpeedDragSession.targetIndex = targetIndex
   quickPlaybackSpeedDragSession.draggedOffset = draggedOffset
   quickPlaybackSpeedDragWrite.schedule(() => {
-    quickPlaybackSpeedDragOffsets.value = computeQuickPlaybackSpeedDragOffsets(
+    applyQuickPlaybackSpeedDragOffsets(computeQuickPlaybackSpeedDragOffsets(
       rects,
       sourceIndex,
       targetIndex,
       gap,
       draggedOffset
-    )
+    ))
   })
 }
 
@@ -1848,15 +1848,17 @@ function stopQuickPlaybackSpeedDrag() {
     return
   }
 
-  quickPlaybackSpeedDragOffsets.value = computeFinalQuickPlaybackSpeedDragOffsets(
+  draggedQuickPlaybackSpeedId.value = null
+  isQuickPlaybackSpeedDragSettling.value = true
+  // The rows slide to their places once the settling transition applies.
+  const finalOffsets = computeFinalQuickPlaybackSpeedDragOffsets(
     rects,
     sourceIndex,
     targetIndex,
     gap,
     draggedOffset
   )
-  draggedQuickPlaybackSpeedId.value = null
-  isQuickPlaybackSpeedDragSettling.value = true
+  nextTick(() => applyQuickPlaybackSpeedDragOffsets(finalOffsets))
 
   quickPlaybackSpeedSettleTimeoutId = window.setTimeout(() => {
     quickPlaybackSpeedSettleTimeoutId = null
@@ -1891,10 +1893,11 @@ async function commitQuickPlaybackSpeedReorder(id, sourceIndex, targetIndex) {
     }
   }
 
-  quickPlaybackSpeedDragOffsets.value = {}
   isQuickPlaybackSpeedDragSettling.value = false
 
+  // After the rows render in their new order
   nextTick(() => {
+    applyQuickPlaybackSpeedDragOffsets({})
     requestAnimationFrame(() => {
       suppressQuickPlaybackSpeedDragTransitions.value = false
     })
@@ -1916,7 +1919,7 @@ function finishQuickPlaybackSpeedDragSettle(immediate = false) {
 
   // A drag that another handle replaces can still have a write queued.
   quickPlaybackSpeedDragWrite.cancel()
-  quickPlaybackSpeedDragOffsets.value = {}
+  applyQuickPlaybackSpeedDragOffsets({})
   draggedQuickPlaybackSpeedId.value = null
   isQuickPlaybackSpeedDragSettling.value = false
   quickPlaybackSpeedDragSession = null

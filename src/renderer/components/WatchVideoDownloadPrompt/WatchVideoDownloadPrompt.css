@@ -417,3 +417,7 @@
     white-space: nowrap;
   }
 }
+
+.optionGrid > .audioTracks {
+  grid-column: 1 / -1;
+}

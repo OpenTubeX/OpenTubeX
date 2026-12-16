@@ -1565,6 +1565,8 @@ Settings:
     Clear Channel Index: Ачысціць захаваныя каналы
     Clear Channel Index Confirmation: Ачысціць захаваныя каналы?
     Channel Index Effect: Старонкі каналаў больш не будуць адкрывацца па-за сеткай, а палітра каманд не знойдзе відэа з вашых падпісак, пакуль яны не будуць захаваны зноў. Вашы падпіскі не зменяцца.
+    Comment Pins: Замацаваныя каментарыі
+    Comment Pins Description: Каментарыі, якія вы замацавалі пад відэа і допісамі.
   Subscription Settings:
     Advanced: Пашыраныя
     Pin Header While Scrolling: "Замацоўваць загаловак старонкі пры пракрутцы"
@@ -2006,6 +2008,8 @@ Settings:
     Continue in Browser: 'Працягніце ў браўзеры. OpenTubeX працягне, калі вы скончыце.'
     Connected with Single Sign-On: 'Падключана праз адзіны ўваход'
     Delete Single Sign-On Account Hint: 'Адкрыецца браўзер, каб вы пацвердзілі выдаленне ў пастаўшчыка ўваходу.'
+    Syncing search history: Сінхранізацыя гісторыі пошуку…
+    Syncing pinned comments: Сінхранізацыя замацаваных каментарыяў…
   Proxy Settings:
     Proxy Username: Імя карыстальніка проксі
     Proxy Password: Пароль проксі
@@ -2732,10 +2736,8 @@ Video:
   Stream Together:
     Title: "Сумесная трансляцыя"
     Live With: "У эфіры з"
-    Live With Names: "У эфіры з {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} глядач усяго | {count} гледачы ўсяго | {count} гледачоў усяго"
-    Show Viewers: "Паказаць гледачоў кожнага канала"
   Translate Chat Automatically: "Аўтаматычна перакладаць паведамленні"
   Translate Chat Message: "Перакласці паведамленне"
   Show Original Chat Message: "Паказаць арыгінальнае паведамленне"
@@ -3351,6 +3353,11 @@ Downloads:
   Subtitle Format: Фармат субцітраў
   Subtitle Languages: Мовы субцітраў
   Subtitle Languages Help: 'Раздзеленыя коскамі селектары моў yt-dlp, напрыклад: en.*,de.*'
+  No Subtitles Available: Няма субтытраў
+  Audio Track:
+    Original: '{language} (арыгінал)'
+    Dubbed: '{language} (дубляж)'
+    Descriptive: '{language} (аўдыяапісанне)'
   Embed Cover Art: Убудаваць мініяцюру як вокладку
   Embed Metadata: Убудаваць назву, аўтара, апісанне і раздзелы
   Additional yt-dlp Arguments: Дадатковыя аргументы yt-dlp

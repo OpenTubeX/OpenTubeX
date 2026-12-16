@@ -1,4 +1,4 @@
-import { expectedDownloadDuration } from '../../ytDlpArguments.js'
+import { AUDIO_LANGUAGE_REGEX, expectedDownloadDuration } from '../../ytDlpArguments.js'
 
 // yt-dlp's FormatSorter expands codec:<limit> to vcodec:<limit>,acodec.
 const VIDEO_CODEC_ORDER = [
@@ -28,7 +28,7 @@ function hasAudio(format) {
   return format.acodec && format.acodec !== 'none'
 }
 
-function selectVideoStreams(formats, quality, videoCodec) {
+function selectVideoStreams(formats, quality, videoCodec, videoOnly = false) {
   const resolutionLimit = Number(quality)
   const codecLimit = videoCodec ? codecRank(videoCodec, VIDEO_CODEC_ORDER) : 0
   let video = null
@@ -47,6 +47,8 @@ function selectVideoStreams(formats, quality, videoCodec) {
       }
       continue
     }
+    // Like yt-dlp's `bv`, which takes a format with an unknown audio codec for a combined one
+    if (videoOnly && format.acodec !== 'none') continue
     const resolution = Math.min(format.width || Infinity, format.height || Infinity)
     if (!Number.isFinite(resolution) || resolution <= 0) continue
     const resolutionRank = cappedRank(resolution, resolutionLimit)
@@ -89,20 +91,108 @@ function audioBytes(audio, audioFormat, duration, seconds) {
   return bitrate * seconds / 8
 }
 
+function canPredict(info) {
+  return info?.formats?.length > 0 && !info.isLive && info.liveStatus !== 'is_upcoming'
+}
+
+// The audio format yt-dlp picks for each language, or null unless every language has one.
+// Like the separate audio in selectVideoStreams, a video codec preference also ranks audio codecs.
+function languageAudio(formats, languages, videoCodec) {
+  if (!Array.isArray(languages) || languages.length === 0) return null
+  const audio = languages.map((language) => {
+    let picked = null
+    let bestRank = -Infinity
+    for (const format of formats) {
+      if (format.vcodec !== 'none' || !hasAudio(format) || format.language !== language) continue
+      const rank = videoCodec ? codecRank(format.acodec, AUDIO_CODEC_ORDER) : 0
+      if (rank >= bestRank) {
+        picked = format
+        bestRank = rank
+      }
+    }
+    return picked
+  })
+  return audio.every(Boolean) ? audio : null
+}
+
+// Picked audio tracks join a video-only stream (`bv`), unless the video lacks one of them
+// or a video-only stream. Otherwise yt-dlp falls back to `bv*+ba/b`.
+function downloadStreams(formats, options, quality) {
+  const tracks = languageAudio(formats, options.audioLanguages, options.videoCodec)
+  const video = tracks && selectVideoStreams(formats, quality, options.videoCodec, true).video
+  if (video) return { video, audio: tracks }
+  const streams = selectVideoStreams(formats, quality, options.videoCodec)
+  return { video: streams.video, audio: streams.video && streams.video.acodec !== 'none' ? [] : [streams.audio] }
+}
+
+/** The video stream yt-dlp picks for a maximum resolution, or null when the formats don't tell. */
+export function selectDownloadVideo(info, options, quality) {
+  if (!canPredict(info) || options.mode !== 'video') return null
+  return downloadStreams(info.formats, options, quality).video
+}
+
+const VIDEO_CODEC_NAMES = [
+  [/^av0?1/i, 'AV1'], [/^vp0?9/i, 'VP9'], [/^(?:[hx]265|he?vc?)/i, 'H.265'],
+  [/^(?:[hx]264|avc)/i, 'H.264'], [/^vp0?8/i, 'VP8']
+]
+
+/** Describes a video stream like YouTube's quality labels, e.g. 1080p60 HDR · VP9. */
+export function describeVideoFormat(format) {
+  const { width, height, fps, dynamicRange, vcodec } = format
+  // YouTube names the quality by the 16:9 frame the video fits in, so 3840x1600 is 2160p.
+  const lines = Number(format.formatNote?.match(/^(\d{3,4})p/)?.[1]) ||
+    (width && height ? Math.max(Math.min(width, height), Math.round(Math.max(width, height) * 9 / 16)) : null)
+  const quality = lines
+    ? [`${lines}p${fps > 30 ? Math.round(fps) : ''}`, dynamicRange && dynamicRange !== 'SDR' ? 'HDR' : ''].filter(Boolean).join(' ')
+    : ''
+  const codec = VIDEO_CODEC_NAMES.find(([pattern]) => pattern.test(vcodec ?? ''))?.[1] ?? ''
+  return { quality, codec }
+}
+
+/**
+ * A video's audio tracks by language, with the one yt-dlp picks by default first.
+ * YouTube names each track in the format note, e.g. `German (Germany) original (default), medium`.
+ * @returns {{ language: string, kind: 'original' | 'dubbed' | 'descriptive' | '' }[]}
+ */
+export function listDownloadAudioTracks(info) {
+  if (!canPredict(info)) return []
+  // Formats arrive worst to best, so the last one of each language is the one yt-dlp picks.
+  const formats = new Map()
+  let defaultFormat = null
+  for (const format of info.formats) {
+    // Downloads only select tracks by the languages they accept
+    if (format.vcodec !== 'none' || !hasAudio(format) || !AUDIO_LANGUAGE_REGEX.test(format.language ?? '')) continue
+    formats.set(format.language, format)
+    defaultFormat = format
+  }
+  return [...formats.entries()]
+    .sort(([, a], [, b]) => Number(b === defaultFormat) - Number(a === defaultFormat))
+    .map(([language, format]) => {
+      const note = format.formatNote ?? ''
+      const kind = /\boriginal\b/i.test(note)
+        ? 'original'
+        : /-desc$/i.test(language) || /\bdescriptive\b/i.test(note)
+          ? 'descriptive'
+          : /\bdubbed\b/i.test(note) ? 'dubbed' : ''
+      return { language, kind }
+    })
+}
+
 /** Estimate the final media size, never the temporary space needed for processing. */
 export function estimateDownloadSize(info, options, choice) {
-  if (!info?.formats?.length || info.isLive || info.liveStatus === 'is_upcoming' || options.mode === 'subtitles') return null
+  if (!canPredict(info) || options.mode === 'subtitles') return null
 
   const seconds = expectedDownloadDuration(options, info.duration)
   if ((options.startTime || options.endTime) && (!info.duration || !seconds)) return null
   if (options.mode === 'audio') {
-    const audio = info.formats.findLast(format => format.vcodec === 'none' && hasAudio(format))
+    const audio = languageAudio(info.formats, options.audioLanguages?.slice(0, 1))?.[0] ??
+      info.formats.findLast(format => format.vcodec === 'none' && hasAudio(format))
     return audioBytes(audio ?? info.formats.findLast(hasAudio), choice, info.duration, seconds)
   }
 
-  const { video, audio } = selectVideoStreams(info.formats, choice, options.videoCodec)
+  const { video, audio } = downloadStreams(info.formats, options, choice)
   const videoSize = streamBytes(video, info.duration, seconds)
-  if (videoSize === null || video.acodec !== 'none') return videoSize
-  const audioSize = streamBytes(audio, info.duration, seconds)
-  return audioSize === null ? null : videoSize + audioSize
+  if (videoSize === null) return null
+  const audioSizes = audio.map(format => streamBytes(format, info.duration, seconds))
+  return audioSizes.includes(null) ? null : audioSizes.reduce((total, size) => total + size, videoSize)
 }

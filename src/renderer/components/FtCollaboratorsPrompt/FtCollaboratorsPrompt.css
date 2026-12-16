@@ -11,16 +11,6 @@
   text-align: center;
 }
 
-.collaboratorsSummary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: center;
-  color: var(--secondary-text-color);
-  margin-block: -4px 16px;
-  margin-inline: 0;
-}
-
 /* Collaborators form one segmented group: large outer corners, tight inner ones. */
 .collaboratorsList {
   display: flex;

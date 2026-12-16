@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Tyhjennä tallennetut kanavat
     Clear Channel Index Confirmation: Tyhjennetäänkö tallennetut kanavat?
     Channel Index Effect: Kanavasivuja ei voi enää avata ilman verkkoyhteyttä, eikä komentopaletti löydä tilaustesi videoita ennen kuin ne on tallennettu uudelleen. Tilauksiasi ei muuteta.
+    Comment Pins: Kiinnitetyt kommentit
+    Comment Pins Description: Videoihin ja julkaisuihin kiinnittämäsi kommentit.
   Subscription Settings:
     Advanced: Lisäasetukset
     Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"
@@ -1954,6 +1956,8 @@ Settings:
     Continue in Browser: 'Jatka selaimessa. OpenTubeX jatkaa, kun olet valmis.'
     Connected with Single Sign-On: 'Yhdistetty kertakirjautumisella'
     Delete Single Sign-On Account Hint: 'Selain avautuu, jotta voit vahvistaa poiston kirjautumispalvelussasi.'
+    Syncing search history: Synkronoidaan hakuhistoriaa…
+    Syncing pinned comments: Synkronoidaan kiinnitettyjä kommentteja…
   Proxy Settings:
     IP Block Recovery Script Path: IP-eston palautusskripti
     Running IP block recovery script: Suoritetaan IP-eston palautuskomentosarjaa
@@ -2643,10 +2647,8 @@ Video:
   Stream Together:
     Title: "Yhteislähetys"
     Live With: "Livenä yhdessä"
-    Live With Names: "Livenä yhdessä: {names}"
     More Channels: "+{count}"
     Total Viewers: "1 katsoja yhteensä | {count} katsojaa yhteensä"
-    Show Viewers: "Näytä kunkin kanavan katsojat"
   Translate Chat Automatically: "Käännä viestit automaattisesti"
   Translate Chat Message: "Käännä viesti"
   Show Original Chat Message: "Näytä alkuperäinen viesti"
@@ -3249,6 +3251,11 @@ Downloads:
   Subtitle Format: Tekstitysmuoto
   Subtitle Languages: Tekstityskielet
   Subtitle Languages Help: 'Pilkuilla erotetut yt-dlp:n kielivalitsimet, esimerkiksi: en.*,de.*'
+  No Subtitles Available: Tekstityksiä ei ole saatavilla
+  Audio Track:
+    Original: '{language} (alkuperäinen)'
+    Dubbed: '{language} (jälkiäänitetty)'
+    Descriptive: '{language} (kuvailutulkkaus)'
   Embed Cover Art: Upota pikkukuva kansikuvaksi
   Embed Metadata: Upota nimi, tekijä, kuvaus ja luvut
   Additional yt-dlp Arguments: yt-dlp:n lisäargumentit

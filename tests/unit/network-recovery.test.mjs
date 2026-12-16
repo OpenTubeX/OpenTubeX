@@ -48,6 +48,44 @@ test('a stalled route pauses concurrent requests, probes with backoff, and resum
   assert.equal(states.at(-1), 'online')
 })
 
+test('a request with a fallback fails at once when only its server is unreachable, but waits out an outage', async t => {
+  const { recovery, connect } = setup(t)
+  let fail = true
+  const task = async () => { if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  // Requests without a fallback still wait for the server.
+  let settled = false
+  const other = recovery.run('https://invidious.example', task).finally(() => { settled = true })
+  await flush()
+  assert.equal(settled, false)
+  // Even while the origin waits for its next attempt
+  await assert.rejects(recovery.run('https://invidious.example', task, { failOver: true }), { name: 'TypeError' })
+
+  // The other backend can't answer while the internet is down either.
+  connect(false)
+  const duringOutage = recovery.run('https://invidious.example', task, { failOver: true })
+  await flush()
+  fail = false
+  connect(true)
+  t.mock.timers.tick(5000)
+  assert.deepEqual(await Promise.all([duringOutage, other]), ['ok', 'ok'])
+})
+
+test('a request with a fallback that waited out an outage fails once the internet is back but its server is not', async t => {
+  const { recovery, connect } = setup(t, false)
+  let fail = true
+  const task = async () => { if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  const withoutFallback = recovery.run('https://invidious.example', task)
+  await flush()
+  const withFallback = recovery.run('https://invidious.example', task, { failOver: true })
+  const rejected = assert.rejects(withFallback, { name: 'TypeError' })
+  await flush()
+  connect(true)
+  await rejected
+  fail = false
+  t.mock.timers.tick(60000)
+  assert.equal(await withoutFallback, 'ok')
+})
+
 test('an unavailable optional host does not block other services or mistake their responses for its recovery', async t => {
   const { recovery, states } = setup(t)
   const controller = new AbortController()

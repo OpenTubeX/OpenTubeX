@@ -207,6 +207,8 @@ test('sync adapter edits replace shared collections and record what they touched
     putWatchStats: ['watchStats', []],
     putLiveReminders: ['liveReminders', []],
     putNotificationDismissals: ['notificationDismissals', { readThrough: 0, clearedThrough: 1, dismissals: [] }],
+    putSearchHistory: ['searchHistory', { entries: [], removals: [], clearedAt: 1 }],
+    putCommentPins: ['commentPins', { 'main:video:video-a': { commentIds: [], commentSnapshots: [], updatedAt: 1 } }],
     putSeenVideos: ['seenVideos', []],
     putSeenPosts: ['seenPosts', []],
     putSeenRssItems: ['seenRssItems', []],

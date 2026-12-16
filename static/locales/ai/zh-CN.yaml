@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: 清除已保存的频道
     Clear Channel Index Confirmation: 要清除已保存的频道吗？
     Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
+    Comment Pins: 已置顶的评论
+    Comment Pins Description: 你在视频和帖子中置顶的评论。
   Subscription Settings:
     Advanced: 高级
     Pin Header While Scrolling: "滚动时固定页面标题栏"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: '请在浏览器中继续。完成后 OpenTubeX 将继续。'
     Connected with Single Sign-On: '已通过单点登录连接'
     Delete Single Sign-On Account Hint: '浏览器将打开，以便你在登录提供方处确认删除。'
+    Syncing search history: 正在同步搜索记录…
+    Syncing pinned comments: 正在同步已置顶的评论…
   Proxy Settings:
     IP Block Recovery Script Path: IP 封禁恢复脚本
     Running IP block recovery script: 正在运行 IP 封锁恢复脚本
@@ -2634,10 +2638,8 @@ Video:
   Stream Together:
     Title: "一起直播"
     Live With: "同场直播"
-    Live With Names: "与 {names} 同场直播"
     More Channels: "+{count}"
     Total Viewers: "共 {count} 人观看"
-    Show Viewers: "显示每个频道的观众人数"
   Translate Chat Automatically: "自动翻译消息"
   Translate Chat Message: "翻译消息"
   Show Original Chat Message: "显示原始消息"
@@ -3240,6 +3242,11 @@ Downloads:
   Subtitle Format: 字幕格式
   Subtitle Languages: 字幕语言
   Subtitle Languages Help: '以逗号分隔的 yt-dlp 语言选择器，例如：en.*,de.*'
+  No Subtitles Available: 没有可用的字幕
+  Audio Track:
+    Original: '{language}（原声）'
+    Dubbed: '{language}（配音）'
+    Descriptive: '{language}（口述影像）'
   Embed Cover Art: 将缩略图嵌入为封面
   Embed Metadata: 嵌入标题、作者、说明和章节
   Additional yt-dlp Arguments: 额外 yt-dlp 参数

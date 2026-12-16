@@ -753,13 +753,14 @@ export async function getInvidiousPreviewFormats(videoId, signal) {
  *  recommendedVideos: InvidiousVideoType[]
  * }>}
  */
-export async function invidiousGetVideoInformation(videoId) {
+export async function invidiousGetVideoInformation(videoId, signal = undefined) {
   if (isYatteeBackend()) {
     const proxyVideos = store.getters.getYatteeProxyVideos
     const response = await invidiousAPICall({
       resource: 'videos',
       id: videoId,
       params: { proxy: String(proxyVideos) },
+      signal,
     })
     const video = normalizeYatteeVideo(response, getCurrentInstanceUrl(), proxyVideos)
     video.musicMediaType = classifyInvidiousMusicMediaType(video)
@@ -769,6 +770,7 @@ export async function invidiousGetVideoInformation(videoId) {
   const video = await invidiousAPICall({
     resource: 'videos',
     id: videoId,
+    signal,
   })
 
   // Invidious reports false when YouTube omits the player microformat, which also

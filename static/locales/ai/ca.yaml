@@ -1822,6 +1822,8 @@ Settings:
     Clear Channel Index: Esborra els canals desats
     Clear Channel Index Confirmation: Voleu esborrar els canals desats?
     Channel Index Effect: Les pàgines dels canals ja no es podran obrir sense connexió, i la paleta d'ordres no trobarà els vídeos de les vostres subscripcions fins que es tornin a desar. Les subscripcions no canviaran.
+    Comment Pins: Comentaris fixats
+    Comment Pins Description: Comentaris que has fixat en vídeos i publicacions.
   Subscription Settings:
     Advanced: Avançat
     Pin Header While Scrolling: "Fixa la capçalera de la pàgina en desplaçar-te"
@@ -2302,6 +2304,8 @@ Settings:
     Continue in Browser: 'Continueu al navegador. OpenTubeX continuarà quan acabeu.'
     Connected with Single Sign-On: 'Connectat amb inici de sessió únic'
     Delete Single Sign-On Account Hint: 'S''obrirà el navegador perquè pugueu confirmar la supressió amb el vostre proveïdor d''inici de sessió.'
+    Syncing search history: S'està sincronitzant l'historial de cerca…
+    Syncing pinned comments: S'estan sincronitzant els comentaris fixats…
   Proxy Settings:
     Proxy Warning: L'OpenTubeX no té cap servidor intermediari integrat, però es pot connectar a un d'extern, com ara Tor executant-se al vostre ordinador o un servidor intermediari SOCKS5 proporcionat per algunes VPN. Si l'activeu, assegureu-vos que el servidor intermediari o Tor estigui ben configurat; altrament, l'OpenTubeX no podrà obtenir dades.
     Proxy Username: Nom d'usuari del servidor intermediari
@@ -3154,10 +3158,8 @@ Video:
   Stream Together:
     Title: "Emissió conjunta"
     Live With: "En directe amb"
-    Live With Names: "En directe amb {names}"
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} d'espectadors en total | {count} espectadors en total"
-    Show Viewers: "Mostra els espectadors de cada canal"
   Translate Chat Automatically: "Tradueix els missatges automàticament"
   Translate Chat Message: "Tradueix el missatge"
   Show Original Chat Message: "Mostra el missatge original"
@@ -3932,6 +3934,11 @@ Downloads:
   Subtitle Format: Format dels subtítols
   Subtitle Languages: Llengües dels subtítols
   Subtitle Languages Help: 'Selectors de llengua de yt-dlp separats per comes, per exemple: en.*,de.*'
+  No Subtitles Available: No hi ha subtítols disponibles
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (doblat)'
+    Descriptive: '{language} (audiodescripció)'
   Embed Cover Art: Incrusta la miniatura com a portada
   Embed Metadata: Incrusta el títol, l'autor, la descripció i els capítols
   Additional yt-dlp Arguments: Arguments addicionals de yt-dlp

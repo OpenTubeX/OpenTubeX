@@ -1483,6 +1483,8 @@ Settings:
     Clear Channel Index: Limpar canais salvos
     Clear Channel Index Confirmation: Limpar os canais salvos?
     Channel Index Effect: As páginas dos canais não poderão mais ser abertas offline, e a paleta de comandos não encontrará os vídeos das suas inscrições até que sejam salvos novamente. Suas inscrições não serão alteradas.
+    Comment Pins: Comentários fixados
+    Comment Pins Description: Comentários que você fixou em vídeos e publicações.
   Subscription Settings:
     Advanced: Avançadas
     Pin Header While Scrolling: "Fixar o cabeçalho da página ao rolar"
@@ -1905,6 +1907,8 @@ Settings:
     Continue in Browser: 'Continue no navegador. O OpenTubeX continuará quando você terminar.'
     Connected with Single Sign-On: 'Conectado com login único'
     Delete Single Sign-On Account Hint: 'Seu navegador será aberto para você confirmar a exclusão com seu provedor de login.'
+    Syncing search history: Sincronizando o histórico de pesquisa…
+    Syncing pinned comments: Sincronizando os comentários fixados…
   Proxy Settings:
     IP Block Recovery Script Path: Script de recuperação do bloqueio de IP
     Running IP block recovery script: Executando o script de recuperação de bloqueio de IP
@@ -2588,10 +2592,8 @@ Video:
   Stream Together:
     Title: "Transmissão conjunta"
     Live With: "Ao vivo com"
-    Live With Names: "Ao vivo com {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} pessoa assistindo no total | {count} de pessoas assistindo no total | {count} pessoas assistindo no total"
-    Show Viewers: "Mostrar os espectadores de cada canal"
   Translate Chat Automatically: "Traduzir mensagens automaticamente"
   Translate Chat Message: "Traduzir mensagem"
   Show Original Chat Message: "Mostrar mensagem original"
@@ -3194,6 +3196,11 @@ Downloads:
   Subtitle Format: Formato das legendas
   Subtitle Languages: Idiomas das legendas
   Subtitle Languages Help: 'Seletores de idioma do yt-dlp separados por vírgulas, por exemplo: en.*,de.*'
+  No Subtitles Available: Nenhuma legenda disponível
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dublado)'
+    Descriptive: '{language} (audiodescrição)'
   Embed Cover Art: Incorporar miniatura como capa
   Embed Metadata: Incorporar título, autor, descrição e capítulos
   Additional yt-dlp Arguments: Argumentos adicionais do yt-dlp

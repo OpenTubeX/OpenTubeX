@@ -1626,6 +1626,8 @@ Settings:
     Clear Channel Index: محفوظ کردہ چینلز صاف کریں
     Clear Channel Index Confirmation: محفوظ کردہ چینلز صاف کریں؟
     Channel Index Effect: چینل صفحات اب آف لائن نہیں کھلیں گے، اور کمانڈ پیلیٹ آپ کی سبسکرپشنز کی ویڈیوز اس وقت تک نہیں ڈھونڈے گا جب تک وہ دوبارہ محفوظ نہ ہو جائیں۔ آپ کی سبسکرپشنز تبدیل نہیں ہوں گی۔
+    Comment Pins: پن کیے گئے تبصرے
+    Comment Pins Description: ویڈیوز اور پوسٹس پر آپ کے پن کیے گئے تبصرے۔
   Subscription Settings:
     Advanced: ایڈوانسڈ
     Pin Header While Scrolling: "اسکرول کرتے وقت صفحے کا ہیڈر پن کریں"
@@ -2061,6 +2063,8 @@ Settings:
     Continue in Browser: 'اپنے براؤزر میں جاری رکھیں۔ مکمل ہونے پر OpenTubeX دوبارہ شروع ہو جائے گا۔'
     Connected with Single Sign-On: 'سنگل سائن آن کے ساتھ منسلک'
     Delete Single Sign-On Account Hint: 'آپ کا براؤزر کھلے گا تاکہ آپ اپنے سائن ان فراہم کنندہ کے ساتھ حذف کی تصدیق کر سکیں۔'
+    Syncing search history: تلاش کی سرگزشت ہم آہنگ ہو رہی ہے…
+    Syncing pinned comments: پن کیے گئے تبصرے ہم آہنگ ہو رہے ہیں…
   Proxy Settings:
     IP Block Recovery Script Path: IP بلاک سے بحالی کا اسکرپٹ
     Running IP block recovery script: IP بلاک سے بحالی کا اسکرپٹ چل رہا ہے
@@ -2786,10 +2790,8 @@ Video:
   Stream Together:
     Title: "ایک ساتھ اسٹریم"
     Live With: "ساتھ میں لائیو"
-    Live With Names: "{names} کے ساتھ لائیو"
     More Channels: "+{count}"
     Total Viewers: "کل 1 ناظر دیکھ رہا ہے | کل {count} ناظرین دیکھ رہے ہیں"
-    Show Viewers: "ہر چینل کے ناظرین دکھائیں"
   Translate Chat Automatically: "پیغامات کا خودکار ترجمہ کریں"
   Translate Chat Message: "پیغام کا ترجمہ کریں"
   Show Original Chat Message: "اصل پیغام دکھائیں"
@@ -3411,6 +3413,11 @@ Downloads:
   Subtitle Format: سب ٹائٹل فارمیٹ
   Subtitle Languages: سب ٹائٹل زبانیں
   Subtitle Languages Help: 'کوما سے الگ کیے گئے yt-dlp زبان سلیکٹرز، مثلاً: en.*,de.*'
+  No Subtitles Available: کوئی سب ٹائٹلز دستیاب نہیں
+  Audio Track:
+    Original: '{language} (اصل)'
+    Dubbed: '{language} (ڈب شدہ)'
+    Descriptive: '{language} (آڈیو وضاحت)'
   Embed Cover Art: تھمب نیل کو کور آرٹ کے طور پر شامل کریں
   Embed Metadata: عنوان، مصنف، تفصیل اور چیپٹرز شامل کریں
   Additional yt-dlp Arguments: اضافی yt-dlp آرگیومینٹس

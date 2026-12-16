@@ -1037,6 +1037,8 @@ Settings:
     Clear Channel Index: Wyczyść zapisane kanały
     Clear Channel Index Confirmation: Wyczyścić zapisane kanały?
     Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
+    Comment Pins: Przypięte komentarze
+    Comment Pins Description: Komentarze przypięte pod filmami i postami.
   Subscription Settings:
     Advanced: Zaawansowane
     Pin Header While Scrolling: "Przypnij nagłówek strony podczas przewijania"
@@ -1404,6 +1406,8 @@ Settings:
     Use Custom Passphrase: "Użyj zamiast tego własnego hasła dostępu"
     Choose a Custom Passphrase: "Wybierz własne hasło dostępu"
     Use Generated Phrase: "Użyj zamiast tego wygenerowanej frazy"
+    Syncing search history: Synchronizowanie historii wyszukiwania…
+    Syncing pinned comments: Synchronizowanie przypiętych komentarzy…
   Proxy Settings:
     IP block recovery script finished, reloading video: Zakończono wykonywanie skryptu omijania blokady IP, przeładowywanie wideo
   SponsorBlock Settings:
@@ -1950,10 +1954,8 @@ Video:
   Stream Together:
     Title: "Wspólne streamowanie"
     Live With: "Na żywo z"
-    Live With Names: "Na żywo z {names}"
     More Channels: "+{count}"
     Total Viewers: "Łącznie ogląda 1 osoba | Łącznie oglądają {count} osoby | Łącznie ogląda {count} osób"
-    Show Viewers: "Pokaż oglądających na każdym kanale"
   Translate Chat Automatically: "Automatycznie tłumacz wiadomości"
   Translate Chat Message: "Przetłumacz wiadomość"
   Show Original Chat Message: "Pokaż oryginalną wiadomość"
@@ -2400,6 +2402,11 @@ Downloads:
   Subtitle Format: Format napisów
   Subtitle Languages: Języki napisów
   Subtitle Languages Help: 'Selektory języków yt-dlp rozdzielone przecinkami, na przykład: en.*,de.*'
+  No Subtitles Available: Brak dostępnych napisów
+  Audio Track:
+    Original: '{language} (oryginał)'
+    Dubbed: '{language} (dubbing)'
+    Descriptive: '{language} (audiodeskrypcja)'
   Embed Cover Art: Osadź miniaturę jako okładkę
   Embed Metadata: Osadź tytuł, autora, opis i rozdziały
   Additional yt-dlp Arguments: Dodatkowe argumenty yt-dlp

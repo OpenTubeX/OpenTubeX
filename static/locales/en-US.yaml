@@ -2269,6 +2269,8 @@ Settings:
     Watch Statistics Effect: Daily viewing totals will be deleted. Watch history will remain.
     Search History: Search history
     Search History Description: Stores searches you chose to remember.
+    Comment Pins: Pinned comments
+    Comment Pins Description: Comments you pinned on videos and posts.
     Delete Search History: Delete search history
     Delete Search History Confirmation: Delete all saved search history?
     Search History Effect: Saved search suggestions from your previous searches will disappear. The current session cache will remain.
@@ -2783,6 +2785,8 @@ Settings:
     Syncing playlists: Syncing playlists…
     Syncing history: Syncing watch history…
     Syncing statistics: Syncing watch statistics…
+    Syncing search history: Syncing search history…
+    Syncing pinned comments: Syncing pinned comments…
     Syncing profiles: Syncing profiles…
     Syncing open tabs: Syncing open tabs and session…
     Syncing settings: Syncing settings…
@@ -3387,10 +3391,8 @@ Video:
   Stream Together:
     Title: "Stream Together"
     Live With: "Live with"
-    Live With Names: "Live with {names}"
     More Channels: "+{count}"
     Total Viewers: "1 watching in total | {count} watching in total"
-    Show Viewers: "Show each channel's viewers"
   Station: Station
   Live: Live
   Live Now: Live Now
@@ -4644,6 +4646,11 @@ Downloads:
   Subtitle Format: Subtitle Format
   Subtitle Languages: Subtitle Languages
   Subtitle Languages Help: 'Comma-separated yt-dlp language selectors, for example: en.*,de.*'
+  No Subtitles Available: No subtitles available
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubbed)'
+    Descriptive: '{language} (audio description)'
   Embed Cover Art: Embed thumbnail as cover art
   Embed Metadata: Embed title, author, description, and chapters
   Additional yt-dlp Arguments: Additional yt-dlp Arguments

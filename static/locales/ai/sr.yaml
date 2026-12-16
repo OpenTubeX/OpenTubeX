@@ -1553,6 +1553,8 @@ Settings:
     Clear Channel Index: Обриши сачуване канале
     Clear Channel Index Confirmation: Обрисати сачуване канале?
     Channel Index Effect: Странице канала више неће моћи да се отворе ван мреже, а палета команди неће проналазити видео-снимке ваших праћења док се поново не сачувају. Ваша праћења неће бити промењена.
+    Comment Pins: Закачени коментари
+    Comment Pins Description: Коментари које сте закачили уз видео снимке и објаве.
   Subscription Settings:
     Advanced: Напредно
     Pin Header While Scrolling: "Закачи заглавље странице при померању"
@@ -1994,6 +1996,8 @@ Settings:
     Continue in Browser: 'Наставите у прегледачу. OpenTubeX ће наставити када завршите.'
     Connected with Single Sign-On: 'Повезано јединственом пријавом'
     Delete Single Sign-On Account Hint: 'Отвориће се прегледач да бисте брисање потврдили код свог добављача пријаве.'
+    Syncing search history: Синхронизовање историје претраге…
+    Syncing pinned comments: Синхронизовање закачених коментара…
   Proxy Settings:
     Proxy Username: Корисничко име за прокси
     Proxy Password: Лозинка за прокси
@@ -2712,10 +2716,8 @@ Video:
   Stream Together:
     Title: "Заједнички стрим"
     Live With: "Уживо са"
-    Live With Names: "Уживо са {names}"
     More Channels: "+{count}"
     Total Viewers: "Укупно гледа {count} гледалац | Укупно гледају {count} гледаоца | Укупно гледа {count} гледалаца"
-    Show Viewers: "Прикажи гледаоце сваког канала"
   Translate Chat Automatically: "Аутоматски преводи поруке"
   Translate Chat Message: "Преведи поруку"
   Show Original Chat Message: "Прикажи оригиналну поруку"
@@ -3328,6 +3330,11 @@ Downloads:
   Subtitle Format: Формат титлова
   Subtitle Languages: Језици титлова
   Subtitle Languages Help: 'yt-dlp бирачи језика раздвојени запетама, на пример: en.*,de.*'
+  No Subtitles Available: Нема доступних титлова
+  Audio Track:
+    Original: '{language} (оригинал)'
+    Dubbed: '{language} (синхронизовано)'
+    Descriptive: '{language} (аудио-опис)'
   Embed Cover Art: Угради сличицу као омот
   Embed Metadata: Угради наслов, аутора, опис и поглавља
   Additional yt-dlp Arguments: Додатни аргументи за yt-dlp

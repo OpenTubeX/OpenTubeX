@@ -1532,6 +1532,8 @@ Settings:
     Clear Channel Index: Očisti spremljene kanale
     Clear Channel Index Confirmation: Očistiti spremljene kanale?
     Channel Index Effect: Stranice kanala više se neće moći otvoriti izvan mreže, a paleta naredbi neće pronalaziti videozapise tvojih pretplata dok se ponovno ne spreme. Tvoje se pretplate neće promijeniti.
+    Comment Pins: Prikvačeni komentari
+    Comment Pins Description: Komentari koje ste prikvačili na videozapise i objave.
   Subscription Settings:
     Advanced: Napredno
     Pin Header While Scrolling: "Prikvači zaglavlje stranice pri pomicanju"
@@ -1958,6 +1960,8 @@ Settings:
     Continue in Browser: 'Nastavite u pregledniku. OpenTubeX nastavlja kada završite.'
     Connected with Single Sign-On: 'Povezano jedinstvenom prijavom'
     Delete Single Sign-On Account Hint: 'Otvorit će se preglednik kako biste brisanje potvrdili kod svog pružatelja prijave.'
+    Syncing search history: Sinkronizacija povijesti pretraživanja…
+    Syncing pinned comments: Sinkronizacija prikvačenih komentara…
   Proxy Settings:
     IP Block Recovery Script Path: Skripta za oporavak od blokiranja IP-a
     Running IP block recovery script: Izvršavanje skripte za oporavak nakon blokiranja IP adrese
@@ -2666,10 +2670,8 @@ Video:
   Stream Together:
     Title: "Zajedničko streamanje"
     Live With: "Uživo zajedno"
-    Live With Names: "Uživo zajedno: {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} gledatelj ukupno | {count} gledatelja ukupno | {count} gledatelja ukupno"
-    Show Viewers: "Prikaži gledatelje svakog kanala"
   Translate Chat Automatically: "Automatski prevodi poruke"
   Translate Chat Message: "Prevedi poruku"
   Show Original Chat Message: "Prikaži izvornu poruku"
@@ -3276,6 +3278,11 @@ Downloads:
   Subtitle Format: Format titlova
   Subtitle Languages: Jezici titlova
   Subtitle Languages Help: 'Odabirnici jezika za yt-dlp odvojeni zarezima, primjerice: en.*,de.*'
+  No Subtitles Available: Nema dostupnih titlova
+  Audio Track:
+    Original: '{language} (izvornik)'
+    Dubbed: '{language} (sinkronizirano)'
+    Descriptive: '{language} (zvučni opis)'
   Embed Cover Art: Ugradi minijaturu kao omot
   Embed Metadata: Ugradi naslov, autora, opis i poglavlja
   Additional yt-dlp Arguments: Dodatni argumenti za yt-dlp
