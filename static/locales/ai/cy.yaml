@@ -3267,6 +3267,11 @@ Downloads:
   Subtitle Format: Fformat isdeitlau
   Subtitle Languages: Ieithoedd isdeitlau
   Subtitle Languages Help: 'Dewisyddion iaith yt-dlp wedi''u gwahanu â choma, er enghraifft: en.*,de.*'
+  No Subtitles Available: Does dim isdeitlau ar gael
+  Audio Track:
+    Original: '{language} (gwreiddiol)'
+    Dubbed: '{language} (wedi''i drosleisio)'
+    Descriptive: '{language} (disgrifiad sain)'
   Embed Cover Art: Mewnblannu'r mân-lun fel clawr
   Embed Metadata: Mewnblannu'r teitl, yr awdur, y disgrifiad a'r penodau
   Additional yt-dlp Arguments: Ymresymiadau yt-dlp ychwanegol

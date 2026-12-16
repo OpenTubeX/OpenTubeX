@@ -3228,6 +3228,11 @@ Downloads:
   Subtitle Format: Undertextformat
   Subtitle Languages: Undertextspråk
   Subtitle Languages Help: 'Kommaseparerade språkväljare för yt-dlp, exempelvis: en.*,de.*'
+  No Subtitles Available: Inga undertexter tillgängliga
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubbat)'
+    Descriptive: '{language} (syntolkning)'
   Embed Cover Art: Bädda in miniatyrbilden som omslagsbild
   Embed Metadata: Bädda in titel, skapare, beskrivning och kapitel
   Additional yt-dlp Arguments: Extra argument för yt-dlp

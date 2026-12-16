@@ -3233,6 +3233,11 @@ Downloads:
   Subtitle Format: Formatul subtitrărilor
   Subtitle Languages: Limbile subtitrărilor
   Subtitle Languages Help: 'Selectoare de limbă yt-dlp separate prin virgule, de exemplu: en.*,de.*'
+  No Subtitles Available: Nu există subtitrări disponibile
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dublat)'
+    Descriptive: '{language} (audiodescriere)'
   Embed Cover Art: Încorporează miniatura drept copertă
   Embed Metadata: Încorporează titlul, autorul, descrierea și capitolele
   Additional yt-dlp Arguments: Argumente yt-dlp suplimentare

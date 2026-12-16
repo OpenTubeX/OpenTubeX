@@ -15,6 +15,9 @@ const QUALITY_REGEX = /^\d{3,4}$/
 const VIDEO_FORMATS = ['mp4', 'mkv', 'webm']
 const VIDEO_CODECS = ['h264', 'h265', 'vp9', 'av1']
 const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'flac']
+// A language tag as yt-dlp reports it for an audio track, e.g. `de`, `en-US` or `en-US-desc`
+const AUDIO_LANGUAGE_REGEX = /^[a-z]{2,3}(?:-[a-z0-9]{1,8}){0,3}$/i
+const MAX_AUDIO_LANGUAGES = 20
 export const SUBTITLE_FORMATS = ['srt', 'vtt', 'ass', 'lrc']
 /**
  * yt-dlp writes to pipes in the system's code page, which on Windows is usually
@@ -476,8 +479,22 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   args.push('--output', outputTemplate)
   if (!isRemotePlaylist && videoIds.length > 0) args.push('--parse-metadata', LOCAL_PLAYLIST_INDEX_METADATA)
 
+  // The audio tracks to download by language, instead of yt-dlp's choice of the original one
+  const audioLanguages = Array.isArray(payload.audioLanguages)
+    ? [...new Set(payload.audioLanguages.filter(language => typeof language === 'string' && AUDIO_LANGUAGE_REGEX.test(language)))]
+        .slice(0, MAX_AUDIO_LANGUAGES)
+    : []
   switch (payload.mode) {
     case 'video': {
+      if (audioLanguages.length > 0) {
+        // Falls back to the default selection when the video lacks one of the tracks
+        args.push('-f', `bv*${audioLanguages.map(language => `+ba[language=${language}]`).join('')}/bv*+ba/b`)
+      }
+      if (audioLanguages.length > 1) {
+        // Each track is tagged with its language, which only the metadata step writes
+        args.push('--audio-multistreams')
+        if (payload.embedMetadata !== true) args.push('--embed-metadata')
+      }
       const formatSorting = []
       if (typeof payload.quality === 'string' && QUALITY_REGEX.test(payload.quality)) {
         formatSorting.push(`res:${payload.quality}`)
@@ -495,6 +512,7 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     }
     case 'audio':
       args.push('--extract-audio')
+      if (audioLanguages.length > 0) args.push('-f', `ba[language=${audioLanguages[0]}]/ba/b`)
       if (typeof payload.audioFormat === 'string' && AUDIO_FORMATS.includes(payload.audioFormat)) {
         args.push('--audio-format', payload.audioFormat)
       }

@@ -3227,6 +3227,11 @@ Downloads:
   Subtitle Format: Alt Yazı Biçimi
   Subtitle Languages: Alt Yazı Dilleri
   Subtitle Languages Help: 'Virgülle ayrılmış yt-dlp dil seçicileri, örneğin: en.*,de.*'
+  No Subtitles Available: Kullanılabilir altyazı yok
+  Audio Track:
+    Original: '{language} (orijinal)'
+    Dubbed: '{language} (dublaj)'
+    Descriptive: '{language} (sesli betimleme)'
   Embed Cover Art: Küçük resmi kapak görseli olarak göm
   Embed Metadata: Başlık, yazar, açıklama ve bölümleri göm
   Additional yt-dlp Arguments: Ek yt-dlp Argümanları

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getCaptionTranslationSource, getPreferredCaption, isDubbedCaptionLanguage } from '../../src/captionLanguages.js'
-import { getOriginalAudioLanguage, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
+import { getOriginalAudioLanguage, mapDownloadSubtitleLanguages, mapPlaybackCaptions, matchSubtitleLanguages, subtitleLanguagesSelector } from '../../src/ytDlpMetadata.js'
 
 // YouTube lists an auto-generated track for every AI-dubbed audio track
 const dubbedVideoTracks = ['bn', 'nl', 'en', 'fr', 'de'].map(language => ({
@@ -116,4 +116,42 @@ test('yt-dlp formats reveal the original audio language of dubbed videos', () =>
   // Videos with a single audio track have no audio track details
   assert.equal(getOriginalAudioLanguage([{ url: 'https://example.googlevideo.com/videoplayback', language: 'en' }]), null)
   assert.equal(getOriginalAudioLanguage(null), null)
+})
+
+test('download subtitle languages list the tracks downloads can select, and selectors match them like yt-dlp', () => {
+  const url = query => `https://www.youtube.com/api/timedtext?v=eeeeeeeeeee&${query}`
+  // As yt-dlp lists them with `--sub-langs all`, before downloads skip the translated manual tracks
+  const languages = mapDownloadSubtitleLanguages({
+    en: { ext: 'vtt', name: 'English', url: url('lang=en') },
+    'pt-BR': { ext: 'vtt', name: 'Portuguese (Brazil)', url: url('lang=pt-BR') },
+    'en-en': { ext: 'vtt', name: 'English from English', url: url('lang=en') },
+    'de-en': { ext: 'vtt', name: 'German from English', url: url('lang=en&tlang=de-en') },
+    'en-orig': { ext: 'vtt', name: 'English (Original)', url: url('lang=en&kind=asr') },
+    de: { ext: 'vtt', name: 'German', url: url('lang=en&kind=asr&tlang=de') },
+    live_chat: { ext: 'json', url: 'https://www.youtube.com/watch?v=eeeeeeeeeee' }
+  }, null, true)
+  assert.deepEqual(languages, [
+    { code: 'en', language: 'en', name: 'English', automatic: false, translation: false },
+    { code: 'pt-BR', language: 'pt-BR', name: 'Portuguese (Brazil)', automatic: false, translation: false },
+    { code: 'en-orig', language: 'en', name: 'English (Original)', automatic: true, translation: false },
+    { code: 'de', language: 'de', name: 'German', automatic: true, translation: true }
+  ])
+
+  const codes = languages.map(language => language.code)
+  assert.deepEqual(matchSubtitleLanguages('EN.*, de', codes), ['en', 'en-orig', 'de'])
+  assert.deepEqual(matchSubtitleLanguages('all,-en.*', codes), ['pt-BR', 'de'])
+  assert.deepEqual(matchSubtitleLanguages('', codes), [])
+  assert.deepEqual(matchSubtitleLanguages('(', codes), [])
+  const selector = subtitleLanguagesSelector(['pt-BR', 'zh.Hans'])
+  assert.equal(selector, 'pt-BR,zh\\.Hans')
+  assert.deepEqual(matchSubtitleLanguages(selector, ['pt-BR', 'zh.Hans', 'zhxHans']), ['pt-BR', 'zh.Hans'])
+
+  // Other sites only mark their manual tracks in `subtitles`
+  assert.deepEqual(mapDownloadSubtitleLanguages({
+    'en-x-autogen': { ext: 'vtt', url: 'https://example.com/en-auto.vtt' },
+    en: { ext: 'vtt', name: 'English [CC]', url: 'https://example.com/en.vtt' }
+  }, { en: [] }, false), [
+    { code: 'en-x-autogen', language: null, name: null, automatic: true, translation: false },
+    { code: 'en', language: null, name: 'English [CC]', automatic: false, translation: false }
+  ])
 })

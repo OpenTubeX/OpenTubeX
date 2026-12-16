@@ -3228,6 +3228,11 @@ Downloads:
   Subtitle Format: Feliratformátum
   Subtitle Languages: Feliratok nyelve
   Subtitle Languages Help: 'Vesszővel elválasztott yt-dlp nyelvválasztók, például: en.*,de.*'
+  No Subtitles Available: Nincs elérhető felirat
+  Audio Track:
+    Original: '{language} (eredeti)'
+    Dubbed: '{language} (szinkronizált)'
+    Descriptive: '{language} (hangos leírás)'
   Embed Cover Art: Bélyegkép beágyazása borítóképként
   Embed Metadata: Cím, szerző, leírás és fejezetek beágyazása
   Additional yt-dlp Arguments: További yt-dlp-argumentumok

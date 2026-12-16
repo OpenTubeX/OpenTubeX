@@ -3145,6 +3145,11 @@ Downloads:
   Subtitle Format: Subtiitrite vorming
   Subtitle Languages: Subtiitrite keeled
   Subtitle Languages Help: 'Komadega eraldatud yt-dlp keelevalijad, näiteks: en.*,de.*'
+  No Subtitles Available: Subtiitreid pole saadaval
+  Audio Track:
+    Original: '{language} (originaal)'
+    Dubbed: '{language} (dubleeritud)'
+    Descriptive: '{language} (kirjeldustõlge)'
   Embed Cover Art: Manusta pisipilt kaanepildina
   Embed Metadata: Manusta pealkiri, autor, kirjeldus ja peatükid
   Additional yt-dlp Arguments: Täiendavad yt-dlp argumendid

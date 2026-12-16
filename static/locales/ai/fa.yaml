@@ -3334,6 +3334,11 @@ Downloads:
   Subtitle Format: قالب زیرنویس
   Subtitle Languages: زبان‌های زیرنویس
   Subtitle Languages Help: 'انتخابگرهای زبان yt-dlp با جداکننده ویرگول، برای مثال: en.*,de.*'
+  No Subtitles Available: زیرنویسی در دسترس نیست
+  Audio Track:
+    Original: '{language} (اصلی)'
+    Dubbed: '{language} (دوبله)'
+    Descriptive: '{language} (توصیف صوتی)'
   Embed Cover Art: جاسازی تصویر بندانگشتی به‌عنوان تصویر جلد
   Embed Metadata: جاسازی عنوان، سازنده، توضیحات و فصل‌ها
   Additional yt-dlp Arguments: آرگومان‌های اضافی yt-dlp

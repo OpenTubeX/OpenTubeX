@@ -65,6 +65,7 @@ const execFileAsync = promisify(execFile)
  * @property {string} [quality] maximum video resolution e.g. '1080'
  * @property {string} [videoFormat] e.g. 'mp4'
  * @property {string} [audioFormat] e.g. 'mp3'
+ * @property {string[]} [audioLanguages] languages of the audio tracks to download, e.g. ['de', 'en-US']; audio downloads use the first one
  * @property {string} [videoCodec]
  * @property {string} [filenameTemplate]
  * @property {string} [startTime]

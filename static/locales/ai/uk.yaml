@@ -3230,6 +3230,11 @@ Downloads:
   Subtitle Format: Формат субтитрів
   Subtitle Languages: Мови субтитрів
   Subtitle Languages Help: 'Розділені комами селектори мов yt-dlp, наприклад: en.*,de.*'
+  No Subtitles Available: Немає доступних субтитрів
+  Audio Track:
+    Original: '{language} (оригінал)'
+    Dubbed: '{language} (дубляж)'
+    Descriptive: '{language} (аудіоопис)'
   Embed Cover Art: Вбудувати мініатюру як обкладинку
   Embed Metadata: Вбудувати назву, автора, опис і розділи
   Additional yt-dlp Arguments: Додаткові аргументи yt-dlp

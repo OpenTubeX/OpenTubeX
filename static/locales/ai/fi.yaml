@@ -3236,6 +3236,11 @@ Downloads:
   Subtitle Format: Tekstitysmuoto
   Subtitle Languages: Tekstityskielet
   Subtitle Languages Help: 'Pilkuilla erotetut yt-dlp:n kielivalitsimet, esimerkiksi: en.*,de.*'
+  No Subtitles Available: Tekstityksiä ei ole saatavilla
+  Audio Track:
+    Original: '{language} (alkuperäinen)'
+    Dubbed: '{language} (jälkiäänitetty)'
+    Descriptive: '{language} (kuvailutulkkaus)'
   Embed Cover Art: Upota pikkukuva kansikuvaksi
   Embed Metadata: Upota nimi, tekijä, kuvaus ja luvut
   Additional yt-dlp Arguments: yt-dlp:n lisäargumentit

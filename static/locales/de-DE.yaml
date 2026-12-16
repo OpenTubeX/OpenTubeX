@@ -4618,6 +4618,11 @@ Downloads:
   Subtitle Format: Untertitelformat
   Subtitle Languages: Untertitelsprachen
   Subtitle Languages Help: 'Durch Kommas getrennte yt-dlp-Sprachauswahlen, zum Beispiel: en.*,de.*'
+  No Subtitles Available: Keine Untertitel verfügbar
+  Audio Track:
+    Original: '{language} (Original)'
+    Dubbed: '{language} (synchronisiert)'
+    Descriptive: '{language} (Audiodeskription)'
   Embed Cover Art: Vorschaubild als Cover einbetten
   Embed Metadata: Titel, Autor, Beschreibung und Kapitel einbetten
   Additional yt-dlp Arguments: Zusätzliche yt-dlp-Argumente

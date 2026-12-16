@@ -3338,6 +3338,11 @@ Downloads:
   Subtitle Format: Фармат субцітраў
   Subtitle Languages: Мовы субцітраў
   Subtitle Languages Help: 'Раздзеленыя коскамі селектары моў yt-dlp, напрыклад: en.*,de.*'
+  No Subtitles Available: Няма субтытраў
+  Audio Track:
+    Original: '{language} (арыгінал)'
+    Dubbed: '{language} (дубляж)'
+    Descriptive: '{language} (аўдыяапісанне)'
   Embed Cover Art: Убудаваць мініяцюру як вокладку
   Embed Metadata: Убудаваць назву, аўтара, апісанне і раздзелы
   Additional yt-dlp Arguments: Дадатковыя аргументы yt-dlp

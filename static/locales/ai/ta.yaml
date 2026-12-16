@@ -3301,6 +3301,11 @@ Downloads:
   Subtitle Format: துணைத்தலைப்பு வடிவம்
   Subtitle Languages: துணைத்தலைப்பு மொழிகள்
   Subtitle Languages Help: 'காற்புள்ளியால் பிரித்த yt-dlp மொழித் தேர்விகள். எடுத்துக்காட்டு: en.*,de.*'
+  No Subtitles Available: வசனங்கள் எதுவும் கிடைக்கவில்லை
+  Audio Track:
+    Original: '{language} (அசல்)'
+    Dubbed: '{language} (டப்பிங்)'
+    Descriptive: '{language} (ஒலி விவரிப்பு)'
   Embed Cover Art: சிறுபடத்தை அட்டைப் படமாகப் பொதி
   Embed Metadata: தலைப்பு, ஆசிரியர், விளக்கம் மற்றும் அத்தியாயங்களைப் பொதி
   Additional yt-dlp Arguments: கூடுதல் yt-dlp அளவுருக்கள்

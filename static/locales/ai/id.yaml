@@ -3243,6 +3243,11 @@ Downloads:
   Subtitle Format: Format Takarir
   Subtitle Languages: Bahasa Takarir
   Subtitle Languages Help: 'Pemilih bahasa yt-dlp yang dipisahkan koma, misalnya: en.*,de.*'
+  No Subtitles Available: Tidak ada subtitle yang tersedia
+  Audio Track:
+    Original: '{language} (asli)'
+    Dubbed: '{language} (sulih suara)'
+    Descriptive: '{language} (deskripsi audio)'
   Embed Cover Art: Sematkan gambar mini sebagai sampul
   Embed Metadata: Sematkan judul, pembuat, deskripsi, dan bab
   Additional yt-dlp Arguments: Argumen Tambahan yt-dlp

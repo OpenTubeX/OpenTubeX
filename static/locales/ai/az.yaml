@@ -3258,6 +3258,11 @@ Downloads:
   Subtitle Format: Titr formatı
   Subtitle Languages: Titr dilləri
   Subtitle Languages Help: 'Vergüllə ayrılmış yt-dlp dil seçiciləri, məsələn: en.*,de.*'
+  No Subtitles Available: Altyazı yoxdur
+  Audio Track:
+    Original: '{language} (orijinal)'
+    Dubbed: '{language} (dublyaj)'
+    Descriptive: '{language} (səsli təsvir)'
   Embed Cover Art: Miniatürü üz qabığı kimi yerləşdir
   Embed Metadata: Başlığı, müəllifi, açıqlamanı və bölümləri yerləşdir
   Additional yt-dlp Arguments: Əlavə yt-dlp arqumentləri

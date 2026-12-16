@@ -3693,6 +3693,11 @@ Downloads:
   Subtitle Format: 자막 형식
   Subtitle Languages: 자막 언어
   Subtitle Languages Help: '쉼표로 구분한 yt-dlp 언어 선택자. 예: en.*,de.*'
+  No Subtitles Available: 사용 가능한 자막 없음
+  Audio Track:
+    Original: '{language} (원본)'
+    Dubbed: '{language} (더빙)'
+    Descriptive: '{language} (화면 해설)'
   Embed Cover Art: 썸네일을 표지 이미지로 삽입
   Embed Metadata: 제목, 작성자, 설명 및 챕터 삽입
   Additional yt-dlp Arguments: 추가 yt-dlp 인수

@@ -3537,6 +3537,11 @@ Downloads:
   Subtitle Format: Onderskrifformaat
   Subtitle Languages: Onderskriftale
   Subtitle Languages Help: 'Kommageskeide yt-dlp-taalkeusers, byvoorbeeld: en.*,de.*'
+  No Subtitles Available: Geen onderskrifte beskikbaar nie
+  Audio Track:
+    Original: '{language} (oorspronklik)'
+    Dubbed: '{language} (oorgeklank)'
+    Descriptive: '{language} (oudiobeskrywing)'
   Embed Cover Art: Bed duimnael as omslagkuns in
   Embed Metadata: Bed titel, outeur, beskrywing en hoofstukke in
   Additional yt-dlp Arguments: Bykomende yt-dlp-argumente

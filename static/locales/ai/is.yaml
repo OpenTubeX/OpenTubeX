@@ -3243,6 +3243,11 @@ Downloads:
   Subtitle Format: Snið skjátexta
   Subtitle Languages: Tungumál skjátexta
   Subtitle Languages Help: 'Tungumálsveljarar yt-dlp aðskildir með kommum, til dæmis: en.*,de.*'
+  No Subtitles Available: Engir skjátextar í boði
+  Audio Track:
+    Original: '{language} (upprunalegt)'
+    Dubbed: '{language} (talsett)'
+    Descriptive: '{language} (hljóðlýsing)'
   Embed Cover Art: Fella smámynd inn sem umslagsmynd
   Embed Metadata: Fella inn titil, höfund, lýsingu og kafla
   Additional yt-dlp Arguments: Viðbótarviðföng yt-dlp

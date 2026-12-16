@@ -3227,6 +3227,11 @@ Downloads:
   Subtitle Format: 字幕形式
   Subtitle Languages: 字幕言語
   Subtitle Languages Help: 'コンマ区切りのyt-dlp言語セレクター。例: en.*,de.*'
+  No Subtitles Available: 利用できる字幕はありません
+  Audio Track:
+    Original: '{language}（オリジナル）'
+    Dubbed: '{language}（吹き替え）'
+    Descriptive: '{language}（音声解説）'
   Embed Cover Art: サムネイルをカバーアートとして埋め込む
   Embed Metadata: タイトル、作成者、説明、チャプターを埋め込む
   Additional yt-dlp Arguments: 追加のyt-dlp引数

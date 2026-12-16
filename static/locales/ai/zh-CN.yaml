@@ -3227,6 +3227,11 @@ Downloads:
   Subtitle Format: 字幕格式
   Subtitle Languages: 字幕语言
   Subtitle Languages Help: '以逗号分隔的 yt-dlp 语言选择器，例如：en.*,de.*'
+  No Subtitles Available: 没有可用的字幕
+  Audio Track:
+    Original: '{language}（原声）'
+    Dubbed: '{language}（配音）'
+    Descriptive: '{language}（口述影像）'
   Embed Cover Art: 将缩略图嵌入为封面
   Embed Metadata: 嵌入标题、作者、说明和章节
   Additional yt-dlp Arguments: 额外 yt-dlp 参数

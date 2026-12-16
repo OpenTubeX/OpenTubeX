@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
-import { estimateDownloadSize } from '../../src/renderer/helpers/downloadSize.js'
+import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../src/renderer/helpers/downloadSize.js'
 
 const videoId = 'jNQXAC9IVRw'
 
@@ -267,6 +267,58 @@ test('download estimates combine separate streams and respect the resolution cap
   assert.equal(estimateDownloadSize(info, { ...video, videoCodec: 'h265' }, '720'), 13600000)
   assert.equal(estimateDownloadSize(info, { mode: 'audio' }, 'opus'), 1600000)
   assert.equal(estimateDownloadSize({ ...info, isLive: true }, video, ''), null)
+})
+
+test('downloads pick audio tracks by validated language and tag merged tracks with theirs', () => {
+  const argsFor = (payload) => buildYtDlpDownloadArguments({ videoId, filenameTemplate: '{title}.{ext}', ...payload }).args
+  const valueAfter = (args, option) => args[args.indexOf(option) + 1]
+
+  const video = argsFor({ mode: 'video', audioLanguages: ['de-DE', 'en-US-desc', 'de-DE', 'fr]+ba', 'x', 7] })
+  assert.equal(valueAfter(video, '-f'), 'bv*+ba[language=de-DE]+ba[language=en-US-desc]/bv*+ba/b')
+  assert.ok(video.includes('--audio-multistreams'))
+  assert.ok(video.includes('--embed-metadata'))
+
+  const single = argsFor({ mode: 'video', audioLanguages: ['de'] })
+  assert.equal(valueAfter(single, '-f'), 'bv*+ba[language=de]/bv*+ba/b')
+  assert.ok(!single.includes('--audio-multistreams'))
+  assert.ok(!single.includes('--embed-metadata'))
+
+  assert.equal(valueAfter(argsFor({ mode: 'audio', audioLanguages: ['ja', 'de'] }), '-f'), 'ba[language=ja]/ba/b')
+  for (const audioLanguages of [undefined, [], ['de;rm'], 'de']) {
+    assert.ok(!argsFor({ mode: 'video', audioLanguages }).includes('-f'))
+  }
+})
+
+test('download audio tracks list each language once with the default track first', () => {
+  const formats = [
+    { vcodec: 'none', acodec: 'opus', language: 'de-DE', format_note: 'German (Germany), low', filesize: 1000000 },
+    { vcodec: 'none', acodec: 'opus', language: 'en-US-desc', format_note: 'English (United States) descriptive, medium', filesize: 3000000 },
+    { vcodec: 'none', acodec: 'opus', language: 'de-DE', format_note: 'German (Germany), medium', filesize: 2000000 },
+    { vcodec: 'none', acodec: 'opus', language: 'en-US', format_note: 'English (United States) original (default), medium', filesize: 4000000 },
+    { vcodec: 'vp9', acodec: 'none', width: 1280, height: 720, filesize: 10000000 }
+  ].map(mapPlaybackFormat)
+  const info = { formats }
+  assert.deepEqual(listDownloadAudioTracks(info), [
+    { language: 'en-US', kind: 'original' },
+    { language: 'de-DE', kind: '' },
+    { language: 'en-US-desc', kind: 'descriptive' }
+  ])
+  assert.equal(estimateDownloadSize(info, { mode: 'video' }, ''), 14000000)
+  assert.equal(estimateDownloadSize(info, { mode: 'video', audioLanguages: ['de-DE', 'en-US'] }, ''), 16000000)
+  assert.equal(estimateDownloadSize(info, { mode: 'audio', audioLanguages: ['de-DE'] }, ''), 2000000)
+})
+
+test('download resolution choices name the stream yt-dlp picks like YouTube does', () => {
+  const formats = [
+    { vcodec: 'avc1.640028', acodec: 'none', width: 1920, height: 800, fps: 30 },
+    { vcodec: 'vp09.02.51.10', acodec: 'none', width: 3840, height: 1600, fps: 59.94, dynamic_range: 'HDR10' }
+  ].map(mapPlaybackFormat)
+  const info = { formats }
+  const portrait = mapPlaybackFormat({ vcodec: 'av01.0.08M.08', acodec: 'none', width: 1080, height: 1920, fps: 30 })
+  assert.deepEqual(describeVideoFormat(selectDownloadVideo(info, { mode: 'video' }, '1080')), { quality: '1080p', codec: 'H.264' })
+  assert.deepEqual(describeVideoFormat(selectDownloadVideo(info, { mode: 'video' }, '')), { quality: '2160p60 HDR', codec: 'VP9' })
+  assert.deepEqual(describeVideoFormat(portrait), { quality: '1080p', codec: 'AV1' })
+  assert.equal(selectDownloadVideo(info, { mode: 'audio' }, '1080'), null)
 })
 
 test('a video codec preference also prioritizes audio codec over frame rate and channel count', () => {

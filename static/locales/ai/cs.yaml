@@ -3227,6 +3227,11 @@ Downloads:
   Subtitle Format: Formát titulků
   Subtitle Languages: Jazyky titulků
   Subtitle Languages Help: 'Selektory jazyků yt-dlp oddělené čárkami, například: en.*,de.*'
+  No Subtitles Available: Nejsou k dispozici žádné titulky
+  Audio Track:
+    Original: '{language} (originál)'
+    Dubbed: '{language} (dabing)'
+    Descriptive: '{language} (zvukový popis)'
   Embed Cover Art: Vložit miniaturu jako obrázek obalu
   Embed Metadata: Vložit název, autora, popis a kapitoly
   Additional yt-dlp Arguments: Další argumenty yt-dlp

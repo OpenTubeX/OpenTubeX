@@ -3315,6 +3315,11 @@ Downloads:
   Subtitle Format: Формат титлова
   Subtitle Languages: Језици титлова
   Subtitle Languages Help: 'yt-dlp бирачи језика раздвојени запетама, на пример: en.*,de.*'
+  No Subtitles Available: Нема доступних титлова
+  Audio Track:
+    Original: '{language} (оригинал)'
+    Dubbed: '{language} (синхронизовано)'
+    Descriptive: '{language} (аудио-опис)'
   Embed Cover Art: Угради сличицу као омот
   Embed Metadata: Угради наслов, аутора, опис и поглавља
   Additional yt-dlp Arguments: Додатни аргументи за yt-dlp

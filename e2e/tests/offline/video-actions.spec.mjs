@@ -1189,13 +1189,78 @@ test.describe('video downloads', () => {
     await expect(relaunchedPage.locator('.downloadRow').filter({ hasText: 'Bookmarkable video' })).toBeVisible()
   })
 
-  test('downloads subtitles on their own and lists the files they wrote', async ({ app, page }) => {
+  test('downloads the audio tracks picked from the video into one file', async ({ app, page }) => {
     const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
     const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
+    const playbackInfo = path.join(app.userDataDir, 'yt-dlp-playback-info.json')
+    const audio = (language, note) => ({ format_id: `251-${language}`, vcodec: 'none', acodec: 'opus', language, format_note: note, filesize: 1000000 })
+    // yt-dlp lists the default track last
+    await writeFile(playbackInfo, `${JSON.stringify({
+      title: 'Playback title',
+      formats: [
+        audio('de-DE', 'German (Germany), medium'),
+        audio('ja', 'Japanese dubbed-auto, medium'),
+        audio('en-US', 'English (United States) original (default), medium'),
+        { format_id: '303', vcodec: 'vp9', acodec: 'none', width: 1920, height: 1080, filesize: 10000000 }
+      ]
+    })}\n`)
+    await writeFile(executable, [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+      // The prompt looks up the video's formats and subtitles
+      `case " $* " in *" sb0/sb1/sb2/sb3 "*) cat "${playbackInfo}"; exit;; esac`,
+      `printf '%s\\n' "$@" > ${argumentsFile}`
+    ].join('\n'))
+    await chmod(executable, 0o755)
+    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+
+    await goTo(page, 'history')
+    const video = page.locator('.ft-list-video').first()
+    await video.hover()
+    await video.locator('.title').click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
+
+    // Until others are picked, the download gets the original track
+    const audioTracks = page.getByRole('combobox', { name: 'Audio Tracks' })
+    await expect(audioTracks).toHaveText('American English (original)')
+    await audioTracks.click()
+    const trackList = page.getByRole('listbox', { name: 'Audio Tracks' })
+    await expect(trackList.getByRole('option')).toHaveText(['American English (original)', 'German (Germany)', 'Japanese (dubbed)'])
+    await trackList.getByRole('option', { name: 'German (Germany)', exact: true }).click()
+    await page.keyboard.press('Escape')
+    await expect(trackList).toBeHidden()
+    await expect(audioTracks).toHaveText('American English (original), German (Germany)')
+
+    await page.getByRole('button', { name: 'Download', exact: true }).click()
+    await expect.poll(() => readFile(argumentsFile, 'utf8').catch(() => '')).toContain('--audio-multistreams')
+    const passedArguments = (await readFile(argumentsFile, 'utf8')).trim().split('\n')
+    expect(passedArguments[passedArguments.indexOf('-f') + 1]).toBe('bv*+ba[language=en-US]+ba[language=de-DE]/bv*+ba/b')
+    // The metadata step tags each track with its language
+    expect(passedArguments).toContain('--embed-metadata')
+  })
+
+  test('downloads subtitles on their own in the languages picked from the video and lists the files they wrote', async ({ app, page }) => {
+    const executable = path.join(app.userDataDir, 'fake-yt-dlp.sh')
+    const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
+    const playbackInfo = path.join(app.userDataDir, 'yt-dlp-playback-info.json')
+    const subtitleUrl = query => `https://www.youtube.com/api/timedtext?v=eeeeeeeeeee&${query}`
+    await writeFile(playbackInfo, `${JSON.stringify({
+      title: 'Playback title',
+      formats: [],
+      requested_subtitles: {
+        en: { ext: 'vtt', name: 'English', url: subtitleUrl('lang=en') },
+        'de-en': { ext: 'vtt', name: 'German from English', url: subtitleUrl('lang=en&tlang=de-en') },
+        'en-orig': { ext: 'vtt', name: 'English (Original)', url: subtitleUrl('lang=en&kind=asr') },
+        de: { ext: 'vtt', name: 'German', url: subtitleUrl('lang=en&kind=asr&tlang=de') },
+        fr: { ext: 'vtt', name: 'French', url: subtitleUrl('lang=en&kind=asr&tlang=fr') }
+      }
+    })}\n`)
     // yt-dlp announces subtitle files on stdout instead of the `--print` output
     await writeFile(executable, [
       '#!/bin/sh',
       'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+      // The prompt looks up the video's formats and subtitles
+      `case " $* " in *" sb0/sb1/sb2/sb3 "*) cat "${playbackInfo}"; exit;; esac`,
       `printf '%s\\n' "$@" > ${argumentsFile}`,
       `printf "[info] Writing video subtitles to: ${path.join(app.userDataDir, 'subtitles.en.srt')}\\n"`,
       `printf "[info] Writing video subtitles to: ${path.join(app.userDataDir, 'subtitles.de.srt')}\\n"`
@@ -1221,6 +1286,18 @@ test.describe('video downloads', () => {
     // hiding the options that don't apply to subtitles would resize the modal
     expect(await promptCard.evaluate(card => card.offsetHeight)).toBe(heightWithVideoOptions)
 
+    // The default `en.*` selects the English tracks. Downloads skip translations of manual tracks.
+    const subtitleLanguages = page.getByRole('combobox', { name: 'Subtitle Languages' })
+    await expect(subtitleLanguages).toContainText('English, English (auto-generated)')
+    await subtitleLanguages.click()
+    const languageList = page.getByRole('listbox', { name: 'Subtitle Languages' })
+    await expect(languageList.getByRole('option')).toHaveText(['English', 'English (auto-generated)', 'French', 'German'])
+    await languageList.getByRole('option', { name: 'English (auto-generated)', exact: true }).click()
+    await languageList.getByRole('option', { name: 'German', exact: true }).click()
+    await page.keyboard.press('Escape')
+    await expect(languageList).toBeHidden()
+    await expect(subtitleLanguages).toContainText('English, German')
+
     await page.getByRole('button', { name: 'Download', exact: true }).click()
     await expect(page.getByText('Download complete', { exact: true })).toBeVisible()
 
@@ -1229,13 +1306,16 @@ test.describe('video downloads', () => {
     // `--print` implies quiet mode, which would hide the written subtitle files
     expect(passedArguments).toContain('--no-quiet')
     expect(passedArguments).toContain('srt/best')
+    expect(passedArguments.slice(passedArguments.indexOf('--sub-langs'), passedArguments.indexOf('--sub-langs') + 2))
+      .toEqual(['--sub-langs', 'en,de'])
     expect(passedArguments).toContain('youtube:player_client=default,ios_producer;skip=translated_subs')
     expect(passedArguments).not.toContain('--embed-subs')
 
     await page.getByRole('button', { name: 'Close', exact: true }).click()
     await goTo(page, 'downloads')
     const downloadRow = page.locator('.downloadRow').filter({ hasText: 'Bookmarkable video' })
-    await expect(downloadRow.locator('.downloadSummary')).toHaveText('Subtitles • Template: Subtitles - SRT')
+    // The picked languages no longer match the template
+    await expect(downloadRow.locator('.downloadSummary')).toHaveText('Subtitles')
     await expect(downloadRow.locator('.destination')).toHaveText([
       path.join(app.userDataDir, 'subtitles.en.srt'),
       path.join(app.userDataDir, 'subtitles.de.srt')

@@ -3227,6 +3227,11 @@ Downloads:
   Subtitle Format: Formato dei sottotitoli
   Subtitle Languages: Lingue dei sottotitoli
   Subtitle Languages Help: 'Selettori di lingua di yt-dlp separati da virgole, ad esempio: en.*,de.*'
+  No Subtitles Available: Nessun sottotitolo disponibile
+  Audio Track:
+    Original: '{language} (originale)'
+    Dubbed: '{language} (doppiato)'
+    Descriptive: '{language} (audiodescrizione)'
   Embed Cover Art: Incorpora miniatura come copertina
   Embed Metadata: Incorpora titolo, autore, descrizione e capitoli
   Additional yt-dlp Arguments: Argomenti aggiuntivi di yt-dlp

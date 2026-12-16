@@ -3246,6 +3246,11 @@ Downloads:
   Subtitle Format: Định dạng phụ đề
   Subtitle Languages: Ngôn ngữ phụ đề
   Subtitle Languages Help: 'Bộ chọn ngôn ngữ yt-dlp phân tách bằng dấu phẩy, ví dụ: en.*,de.*'
+  No Subtitles Available: Không có phụ đề
+  Audio Track:
+    Original: '{language} (gốc)'
+    Dubbed: '{language} (lồng tiếng)'
+    Descriptive: '{language} (mô tả âm thanh)'
   Embed Cover Art: Nhúng hình thu nhỏ làm ảnh bìa
   Embed Metadata: Nhúng tiêu đề, tác giả, mô tả và chương
   Additional yt-dlp Arguments: Đối số yt-dlp bổ sung

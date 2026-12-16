@@ -3230,6 +3230,11 @@ Downloads:
   Subtitle Format: 字幕格式
   Subtitle Languages: 字幕語言
   Subtitle Languages Help: '以逗號分隔的 yt-dlp 語言選擇器，例如：en.*,de.*'
+  No Subtitles Available: 沒有可用的字幕
+  Audio Track:
+    Original: '{language}（原音）'
+    Dubbed: '{language}（配音）'
+    Descriptive: '{language}（口述影像）'
   Embed Cover Art: 將縮圖嵌入為封面圖片
   Embed Metadata: 嵌入標題、作者、說明與章節
   Additional yt-dlp Arguments: 額外 yt-dlp 引數

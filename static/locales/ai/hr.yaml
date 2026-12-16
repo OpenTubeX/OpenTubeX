@@ -3263,6 +3263,11 @@ Downloads:
   Subtitle Format: Format titlova
   Subtitle Languages: Jezici titlova
   Subtitle Languages Help: 'Odabirnici jezika za yt-dlp odvojeni zarezima, primjerice: en.*,de.*'
+  No Subtitles Available: Nema dostupnih titlova
+  Audio Track:
+    Original: '{language} (izvornik)'
+    Dubbed: '{language} (sinkronizirano)'
+    Descriptive: '{language} (zvučni opis)'
   Embed Cover Art: Ugradi minijaturu kao omot
   Embed Metadata: Ugradi naslov, autora, opis i poglavlja
   Additional yt-dlp Arguments: Dodatni argumenti za yt-dlp
