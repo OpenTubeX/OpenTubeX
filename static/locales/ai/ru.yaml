@@ -685,6 +685,15 @@ Settings:
       Choose Language: Выберите язык
       Description: Текст на языке приложения уже не переводится. Добавьте другие языки, которые вы понимаете. Этот список также используется для непереведённого текста видео и автоматического дубляжа.
       Remove Language: Снова переводить текст на языке {language}
+      Enable Live Chat Translations: "Включить перевод чата трансляции"
+      Auto-translate Live Chat: "Автоматически переводить чат трансляции"
+      Translation Service: "Сервис перевода"
+      YouTube: "YouTube"
+      On This Device: "На этом устройстве"
+      Device Description: "Переводит с помощью языковых моделей Mozilla, никуда не отправляя текст. Модель для каждого языка загружается с {host}, когда вы впервые переводите с этого языка."
+      Language Models: "Загруженные языковые модели"
+      No Language Models: "Пока нет"
+      Delete Language Model: "Удалить языковую модель {source} → {target}"
     Avoid translation:
       Avoid translation: Предпочитать исходный текст видео
       Disabled: Отключено
@@ -2595,6 +2604,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Всего {count} зритель | Всего {count} зрителя | Всего {count} зрителей"
     Show Viewers: "Показать зрителей каждого канала"
+  Translate Chat Automatically: "Автоматически переводить сообщения"
+  Translate Chat Message: "Перевести сообщение"
+  Show Original Chat Message: "Показать исходное сообщение"
+  Translating Chat Message: "Перевод сообщения"
 Playlist:
   Jump to Current Video: "Перейти к текущему видео"
   Sort Loading Progress: "Загрузка видео для сортировки: {loaded} из {total}"
@@ -3641,6 +3654,10 @@ Incognito Tab: Вкладка инкогнито
 Text Translation:
   Translating, please wait: Перевод…
   Translation failed: Не удалось перевести
+  Downloading Language Model: "Загрузка языковой модели {source} → {target} ({size}) с {host}"
+  Language Not Available On Device: "Текст на языке {language} нельзя перевести на этом устройстве"
+  Unknown Language: "Язык этого текста неизвестен"
+  Already In Language: "Это сообщение уже на языке {language}"
 Invidious:
   Errors:
     Not configured: Инстанс Invidious не настроен. Выберите его в Настройки → Дополнительно.
@@ -3836,6 +3853,12 @@ Twitch Chat:
     No Permission: "У вас нет прав на это действие."
     Bad Characters: "Сообщение не отправлено: оно содержит символы, которые Twitch не может обработать."
     Unknown Command: "Twitch не знает эту команду."
+  Translate Your Messages: "Переводить ваши сообщения"
+  Stop Translating Your Messages: "Перестать переводить ваши сообщения"
+  Translate Into: "Переводить на"
+  Sends As: "Будет отправлено:"
+  Translation Preview Hint: "Ваши сообщения отправляются на этом языке."
+  Translation Failed: "Ваше сообщение не отправлено, так как его не удалось перевести: {error}"
 Emote Picker:
   Emotes: Эмоуты
   Search Emotes: Поиск эмоутов

@@ -728,6 +728,15 @@ Settings:
       Choose Language: 言語を選択
       Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。動画の原文表示と自動吹き替えにもこのリストが使われます。
       Remove Language: '{language}のテキストを再び翻訳する'
+      Enable Live Chat Translations: "ライブチャットの翻訳を有効化"
+      Auto-translate Live Chat: "ライブチャットを自動で翻訳"
+      Translation Service: "翻訳サービス"
+      YouTube: "YouTube"
+      On This Device: "このデバイス上"
+      Device Description: "テキストをどこにも送信せず、Mozilla の言語モデルを使って翻訳します。各言語のモデルは、その言語を初めて翻訳するときに {host} からダウンロードされます。"
+      Language Models: "ダウンロード済みの言語モデル"
+      No Language Models: "まだありません"
+      Delete Language Model: "{source}→{target}の言語モデルを削除"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
@@ -2629,6 +2638,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "合計 {count} 人が視聴中"
     Show Viewers: "各チャンネルの視聴者数を表示"
+  Translate Chat Automatically: "メッセージを自動で翻訳"
+  Translate Chat Message: "メッセージを翻訳"
+  Show Original Chat Message: "元のメッセージを表示"
+  Translating Chat Message: "メッセージを翻訳中"
 Playlist:
   Jump to Current Video: "再生中の動画に移動"
   Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
@@ -3656,6 +3669,10 @@ Incognito Tab: シークレット タブ
 Text Translation:
   Translating, please wait: 翻訳中です。しばらくお待ちください
   Translation failed: 翻訳に失敗しました
+  Downloading Language Model: "{source}→{target}の言語モデル（{size}）を {host} からダウンロード中"
+  Language Not Available On Device: "{language}はこのデバイスでは翻訳できません"
+  Unknown Language: "このテキストの言語は不明です"
+  Already In Language: "このメッセージはすでに{language}です"
 Invidious:
   Errors:
     Not configured: Invidious インスタンスが設定されていません。設定 → 詳細設定 から選択してください。
@@ -3851,6 +3868,12 @@ Twitch Chat:
     No Permission: "この操作を行う権限がありません。"
     Bad Characters: "Twitch が処理できない文字が含まれているため、メッセージは送信されませんでした。"
     Unknown Command: "Twitch はこのコマンドを認識できません。"
+  Translate Your Messages: "自分のメッセージを翻訳"
+  Stop Translating Your Messages: "自分のメッセージの翻訳を停止"
+  Translate Into: "翻訳先の言語"
+  Sends As: "送信内容："
+  Translation Preview Hint: "メッセージはこの言語で送信されます。"
+  Translation Failed: "翻訳できなかったため、メッセージは送信されませんでした：{error}"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

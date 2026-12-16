@@ -728,6 +728,15 @@ Settings:
       Choose Language: Bir dil seçin
       Description: Uygulama dilindeki metinler zaten çevrilmez. Okuyabildiğiniz diğer dilleri ekleyin. Çevrilmemiş video metni ve otomatik dublajlar da bu listeyi kullanır.
       Remove Language: '{language} dilindeki metinleri yeniden çevir'
+      Enable Live Chat Translations: "Canlı sohbet çevirilerini etkinleştir"
+      Auto-translate Live Chat: "Canlı sohbeti otomatik çevir"
+      Translation Service: "Çeviri hizmeti"
+      YouTube: "YouTube"
+      On This Device: "Bu cihazda"
+      Device Description: "Mozilla'nın dil modellerini kullanarak metni hiçbir yere göndermeden çevirir. Her dilin modeli, o dili ilk kez çevirdiğinizde {host} adresinden indirilir."
+      Language Models: "İndirilen dil modelleri"
+      No Language Models: "Henüz yok"
+      Delete Language Model: "{source} → {target} dil modelini sil"
     Avoid translation:
       Avoid translation: Çevrilmemiş video metnini tercih et
       Disabled: Devre dışı
@@ -2629,6 +2638,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Toplam 1 kişi izliyor | Toplam {count} kişi izliyor"
     Show Viewers: "Her kanalın izleyicilerini göster"
+  Translate Chat Automatically: "Mesajları otomatik çevir"
+  Translate Chat Message: "Mesajı çevir"
+  Show Original Chat Message: "Orijinal mesajı göster"
+  Translating Chat Message: "Mesaj çevriliyor"
 Playlist:
   Jump to Current Video: "Geçerli videoya git"
   Sort Loading Progress: "Sıralamak için videolar yükleniyor: {loaded}/{total}"
@@ -3656,6 +3669,10 @@ Incognito Tab: Gizli sekme
 Text Translation:
   Translating, please wait: Çevriliyor, lütfen bekleyin
   Translation failed: Çeviri başarısız oldu
+  Downloading Language Model: "{source} → {target} dil modeli ({size}) {host} adresinden indiriliyor"
+  Language Not Available On Device: "{language} bu cihazda çevrilemiyor"
+  Unknown Language: "Bu metnin dili bilinmiyor"
+  Already In Language: "Bu mesaj zaten {language} dilinde"
 Invidious:
   Errors:
     Not configured: Yapılandırılmış bir Invidious örneği yok. Ayarlar → Gelişmiş bölümünden bir tane seçin.
@@ -3851,6 +3868,12 @@ Twitch Chat:
     No Permission: "Bunu yapma iznin yok."
     Bad Characters: "Mesajın gönderilmedi çünkü Twitch'in işleyemediği karakterler içeriyor."
     Unknown Command: "Twitch bu komutu tanımıyor."
+  Translate Your Messages: "Mesajlarınızı çevir"
+  Stop Translating Your Messages: "Mesajlarınızı çevirmeyi durdur"
+  Translate Into: "Çevrilecek dil"
+  Sends As: "Gönderilecek:"
+  Translation Preview Hint: "Mesajlarınız bu dilde gönderilir."
+  Translation Failed: "Mesajınız çevrilemediği için gönderilmedi: {error}"
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

@@ -472,6 +472,15 @@ Settings:
       Choose Language: Wybierz język
       Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
       Remove Language: Ponownie tłumacz tekst w języku {language}
+      Enable Live Chat Translations: "Włącz tłumaczenie czatu na żywo"
+      Auto-translate Live Chat: "Automatycznie tłumacz czat na żywo"
+      Translation Service: "Usługa tłumaczenia"
+      YouTube: "YouTube"
+      On This Device: "Na tym urządzeniu"
+      Device Description: "Tłumaczy bez wysyłania tekstu gdziekolwiek, korzystając z modeli językowych Mozilli. Model danego języka jest pobierany z {host}, gdy po raz pierwszy tłumaczysz z tego języka."
+      Language Models: "Pobrane modele językowe"
+      No Language Models: "Na razie brak"
+      Delete Language Model: "Usuń model językowy {source} → {target}"
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
@@ -1945,6 +1954,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Łącznie ogląda 1 osoba | Łącznie oglądają {count} osoby | Łącznie ogląda {count} osób"
     Show Viewers: "Pokaż oglądających na każdym kanale"
+  Translate Chat Automatically: "Automatycznie tłumacz wiadomości"
+  Translate Chat Message: "Przetłumacz wiadomość"
+  Show Original Chat Message: "Pokaż oryginalną wiadomość"
+  Translating Chat Message: "Tłumaczenie wiadomości"
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -2921,6 +2934,10 @@ Incognito Tab: Karta incognito
 Text Translation:
   Translating, please wait: Tłumaczenie, zaczekaj
   Translation failed: Nie udało się przetłumaczyć
+  Downloading Language Model: "Pobieranie modelu językowego {source} → {target} ({size}) z {host}"
+  Language Not Available On Device: "Tekstu w języku {language} nie można przetłumaczyć na tym urządzeniu"
+  Unknown Language: "Język tego tekstu jest nieznany"
+  Already In Language: "Ta wiadomość jest już w języku {language}"
 Invidious:
   Errors:
     Not configured: Nie skonfigurowano żadnej instancji Invidious. Wybierz jedną w Ustawienia → Zaawansowane.
@@ -3116,6 +3133,12 @@ Twitch Chat:
     No Permission: "Nie masz uprawnień, aby to zrobić."
     Bad Characters: "Twoja wiadomość nie została wysłana, ponieważ zawiera znaki, których Twitch nie może przetworzyć."
     Unknown Command: "Twitch nie zna tego polecenia."
+  Translate Your Messages: "Tłumacz swoje wiadomości"
+  Stop Translating Your Messages: "Przestań tłumaczyć swoje wiadomości"
+  Translate Into: "Tłumacz na"
+  Sends As: "Zostanie wysłane:"
+  Translation Preview Hint: "Twoje wiadomości są wysyłane w tym języku."
+  Translation Failed: "Twoja wiadomość nie została wysłana, ponieważ nie udało się jej przetłumaczyć: {error}"
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek

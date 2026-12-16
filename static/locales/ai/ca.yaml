@@ -882,6 +882,15 @@ Settings:
       Choose Language: Trieu una llengua
       Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu. El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
       Remove Language: Torna a traduir el text en {language}
+      Enable Live Chat Translations: "Activa la traducció del xat en directe"
+      Auto-translate Live Chat: "Tradueix el xat en directe automàticament"
+      Translation Service: "Servei de traducció"
+      YouTube: "YouTube"
+      On This Device: "En aquest dispositiu"
+      Device Description: "Tradueix sense enviar el text enlloc, amb els models de llengua de Mozilla. El model de cada llengua es baixa de {host} la primera vegada que traduïu aquella llengua."
+      Language Models: "Models de llengua baixats"
+      No Language Models: "Encara no n'hi ha cap"
+      Delete Language Model: "Suprimeix el model de llengua {source} → {target}"
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
@@ -3139,6 +3148,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} d'espectadors en total | {count} espectadors en total"
     Show Viewers: "Mostra els espectadors de cada canal"
+  Translate Chat Automatically: "Tradueix els missatges automàticament"
+  Translate Chat Message: "Tradueix el missatge"
+  Show Original Chat Message: "Mostra el missatge original"
+  Translating Chat Message: "S'està traduint el missatge"
 Playlist:
   Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
@@ -4307,6 +4320,10 @@ Incognito Tab: Pestanya d’incògnit
 Text Translation:
   Translating, please wait: S'està traduint; espereu
   Translation failed: Ha fallat la traducció
+  Downloading Language Model: "S'està baixant el model de llengua {source} → {target} ({size}) de {host}"
+  Language Not Available On Device: "El text en {language} no es pot traduir en aquest dispositiu"
+  Unknown Language: "Es desconeix la llengua d'aquest text"
+  Already In Language: "Aquest missatge ja és en {language}"
 Invidious:
   Errors:
     Not configured: No hi ha cap instància d’Invidious configurada. Seleccioneu-ne una a Configuració → Avançat.
@@ -4498,6 +4515,12 @@ Twitch Chat:
     No Permission: "No tens permís per fer això."
     Bad Characters: "El teu missatge no s'ha enviat perquè conté caràcters que Twitch no pot processar."
     Unknown Command: "Twitch no coneix aquesta ordre."
+  Translate Your Messages: "Tradueix els teus missatges"
+  Stop Translating Your Messages: "Deixa de traduir els teus missatges"
+  Translate Into: "Tradueix a"
+  Sends As: "S'enviarà:"
+  Translation Preview Hint: "Els teus missatges s'envien en aquesta llengua."
+  Translation Failed: "El teu missatge no s'ha enviat perquè no s'ha pogut traduir: {error}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

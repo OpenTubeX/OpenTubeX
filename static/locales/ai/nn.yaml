@@ -745,6 +745,15 @@ Settings:
       Choose Language: Vel eit språk
       Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese. Uomsett videotekst og automatisk dubbing brukar òg denne lista.
       Remove Language: Omset tekst på {language} igjen
+      Enable Live Chat Translations: "Slå på omsetjing av direktechat"
+      Auto-translate Live Chat: "Omset direktechat automatisk"
+      Translation Service: "Omsetjingsteneste"
+      YouTube: "YouTube"
+      On This Device: "På denne eininga"
+      Device Description: "Omset utan å sende tekst nokon stad, med språkmodellane til Mozilla. Modellen for kvart språk vert lasta ned frå {host} første gongen du omset det språket."
+      Language Models: "Nedlasta språkmodellar"
+      No Language Models: "Ingen enno"
+      Delete Language Model: "Slett språkmodellen {source} til {target}"
     Avoid translation:
       Avoid translation: Føretrekk uomsett videotekst
       Disabled: Av
@@ -2916,6 +2925,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 sjåar totalt | {count} sjåarar totalt"
     Show Viewers: "Vis sjåarar for kvar kanal"
+  Translate Chat Automatically: "Omset meldingar automatisk"
+  Translate Chat Message: "Omset melding"
+  Show Original Chat Message: "Vis opphavleg melding"
+  Translating Chat Message: "Meldinga vert omsett"
 Playlist:
   Jump to Current Video: "Gå til gjeldande video"
   Sort Loading Progress: "Lastar inn videoar for sortering: {loaded} av {total}"
@@ -4052,6 +4065,10 @@ Incognito Tab: Inkognitofane
 Text Translation:
   Translating, please wait: Omset, vent litt
   Translation failed: Klarte ikkje å omsetje teksten
+  Downloading Language Model: "Lastar ned språkmodellen {source} til {target} ({size}) frå {host}"
+  Language Not Available On Device: "Tekst på {language} kan ikkje omsetjast på denne eininga"
+  Unknown Language: "Språket i denne teksten er ukjent"
+  Already In Language: "Denne meldinga er allereie på {language}"
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans er sett opp. Vel ein under Innstillingar → Avansert.
@@ -4247,6 +4264,12 @@ Twitch Chat:
     No Permission: "Du har ikkje løyve til å gjere det."
     Bad Characters: "Meldinga di vart ikkje send fordi ho inneheld teikn som Twitch ikkje kan handsame."
     Unknown Command: "Twitch kjenner ikkje denne kommandoen."
+  Translate Your Messages: "Omset meldingane dine"
+  Stop Translating Your Messages: "Slutt å omsetje meldingane dine"
+  Translate Into: "Omset til"
+  Sends As: "Vert sendt:"
+  Translation Preview Hint: "Meldingane dine vert sende på dette språket."
+  Translation Failed: "Meldinga di vart ikkje sendt fordi ho ikkje kunne omsetjast: {error}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes

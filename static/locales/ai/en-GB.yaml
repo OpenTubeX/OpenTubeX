@@ -717,6 +717,15 @@ Settings:
       Choose Language: Choose a language
       Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
       Remove Language: Translate {language} text again
+      Enable Live Chat Translations: "Enable live chat translations"
+      Auto-translate Live Chat: "Translate live chat automatically"
+      Translation Service: "Translation service"
+      YouTube: "YouTube"
+      On This Device: "On this device"
+      Device Description: "Translates without sending text anywhere, using Mozilla's language models. Each language's model downloads from {host} the first time you translate that language."
+      Language Models: "Downloaded language models"
+      No Language Models: "None yet"
+      Delete Language Model: "Delete the {source} to {target} language model"
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
@@ -2506,6 +2515,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 watching in total | {count} watching in total"
     Show Viewers: "Show each channel's viewers"
+  Translate Chat Automatically: "Translate messages automatically"
+  Translate Chat Message: "Translate message"
+  Show Original Chat Message: "Show original message"
+  Translating Chat Message: "Translating message"
 Playlist:
   Jump to Current Video: "Jump to current video"
   Sort Loading Progress: "Loading videos to sort: {loaded} of {total}"
@@ -3516,6 +3529,10 @@ Incognito Tab: Incognito tab
 Text Translation:
   Translating, please wait: Translating, please wait
   Translation failed: Translation failed
+  Downloading Language Model: "Downloading the {source} to {target} language model ({size}) from {host}"
+  Language Not Available On Device: "{language} can't be translated on this device"
+  Unknown Language: "The language of this text is unknown"
+  Already In Language: "This message is already in {language}"
 Invidious:
   Errors:
     Not configured: No Invidious instance is configured. Select one in Settings → Advanced.
@@ -3711,6 +3728,12 @@ Twitch Chat:
     No Permission: "You don't have permission to do that."
     Bad Characters: "Your message wasn't sent because it contains characters Twitch can't process."
     Unknown Command: "Twitch doesn't know this command."
+  Translate Your Messages: "Translate your messages"
+  Stop Translating Your Messages: "Stop translating your messages"
+  Translate Into: "Translate into"
+  Sends As: "Sends:"
+  Translation Preview Hint: "Your messages are sent in this language."
+  Translation Failed: "Your message wasn't sent because it couldn't be translated: {error}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Search emotes

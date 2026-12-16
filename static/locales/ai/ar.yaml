@@ -733,6 +733,15 @@ Settings:
       Choose Language: اختر لغة
       Description: النصوص بلغة التطبيق مستبعدة بالفعل. أضف أي لغات أخرى يمكنك قراءتها. يستخدم نص الفيديو غير المترجم والدبلجة التلقائية هذه القائمة أيضًا.
       Remove Language: السماح بترجمة النصوص باللغة {language} مرة أخرى
+      Enable Live Chat Translations: "تمكين ترجمات الدردشة المباشرة"
+      Auto-translate Live Chat: "ترجمة الدردشة المباشرة تلقائيًا"
+      Translation Service: "خدمة الترجمة"
+      YouTube: "YouTube"
+      On This Device: "على هذا الجهاز"
+      Device Description: "يترجم دون إرسال النص إلى أي مكان، باستخدام نماذج اللغة من Mozilla. يُنزَّل نموذج كل لغة من {host} في المرة الأولى التي تترجم فيها تلك اللغة."
+      Language Models: "نماذج اللغة المنزّلة"
+      No Language Models: "لا شيء بعد"
+      Delete Language Model: "حذف نموذج اللغة من {source} إلى {target}"
     Avoid translation:
       Avoid translation: تفضل نص الفيديو غير المترجم
       Disabled: معطّل
@@ -2680,6 +2689,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} مشاهد إجمالاً | مشاهد واحد إجمالاً | {count} مشاهدان إجمالاً | {count} مشاهدين إجمالاً | {count} مشاهدًا إجمالاً | {count} مشاهد إجمالاً"
     Show Viewers: "عرض مشاهدي كل قناة"
+  Translate Chat Automatically: "ترجمة الرسائل تلقائيًا"
+  Translate Chat Message: "ترجمة الرسالة"
+  Show Original Chat Message: "عرض الرسالة الأصلية"
+  Translating Chat Message: "جارٍ ترجمة الرسالة"
 Playlist:
   Jump to Current Video: "الانتقال إلى الفيديو الحالي"
   Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
@@ -3719,6 +3732,10 @@ Incognito Tab: علامة تبويب للتصفح المتخفي
 Text Translation:
   Translating, please wait: جارٍ الترجمة، يرجى الانتظار
   Translation failed: فشلت الترجمة
+  Downloading Language Model: "جارٍ تنزيل نموذج اللغة من {source} إلى {target} ({size}) من {host}"
+  Language Not Available On Device: "لا يمكن ترجمة النصوص باللغة {language} على هذا الجهاز"
+  Unknown Language: "لغة هذا النص غير معروفة"
+  Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"
 Invidious:
   Errors:
     Not configured: لم يتم إعداد أي خادم Invidious. اختر واحدًا من الإعدادات ← متقدم.
@@ -3914,6 +3931,12 @@ Twitch Chat:
     No Permission: "ليس لديك إذن للقيام بذلك."
     Bad Characters: "لم تُرسل رسالتك لأنها تحتوي على أحرف لا يستطيع Twitch معالجتها."
     Unknown Command: "لا يعرف Twitch هذا الأمر."
+  Translate Your Messages: "ترجمة رسائلك"
+  Stop Translating Your Messages: "إيقاف ترجمة رسائلك"
+  Translate Into: "الترجمة إلى"
+  Sends As: "سيُرسَل:"
+  Translation Preview Hint: "تُرسَل رسائلك بهذه اللغة."
+  Translation Failed: "لم تُرسل رسالتك لأنه تعذرت ترجمتها: {error}"
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

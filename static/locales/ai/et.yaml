@@ -644,6 +644,15 @@ Settings:
       Choose Language: Vali keel
       Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda. Seda loendit kasutavad ka tõlkimata videotekst ja automaatsed dublaažid.
       Remove Language: Tõlgi jälle {language} keeles teksti
+      Enable Live Chat Translations: "Luba otsevestluse tõlkimine"
+      Auto-translate Live Chat: "Tõlgi otsevestlus automaatselt"
+      Translation Service: "Tõlketeenus"
+      YouTube: "YouTube"
+      On This Device: "Selles seadmes"
+      Device Description: "Tõlgib Mozilla keelemudelitega, ilma teksti kuhugi saatmata. Iga keele mudel laaditakse alla aadressilt {host}, kui te seda keelt esimest korda tõlgite."
+      Language Models: "Allalaaditud keelemudelid"
+      No Language Models: "Veel pole ühtegi"
+      Delete Language Model: "Kustuta keelemudel {source} → {target}"
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
@@ -2546,6 +2555,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Kokku 1 vaataja | Kokku {count} vaatajat"
     Show Viewers: "Näita iga kanali vaatajaid"
+  Translate Chat Automatically: "Tõlgi sõnumid automaatselt"
+  Translate Chat Message: "Tõlgi sõnum"
+  Show Original Chat Message: "Näita algset sõnumit"
+  Translating Chat Message: "Sõnumi tõlkimine"
 Playlist:
   Jump to Current Video: "Mine praeguse video juurde"
   Sort Loading Progress: "Sortimiseks videote laadimine: {loaded}/{total}"
@@ -3560,6 +3573,10 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Tõlkimine, palun oota
   Translation failed: Tõlge nurjus
+  Downloading Language Model: "Keelemudeli {source} → {target} ({size}) allalaadimine aadressilt {host}"
+  Language Not Available On Device: "Selles seadmes ei saa {language} keeles teksti tõlkida"
+  Unknown Language: "Selle teksti keel on teadmata"
+  Already In Language: "See sõnum on juba {language} keeles"
 Invidious:
   Errors:
     Not configured: Ühtegi Invidious-i eksemplari pole seadistatud. Vali üks jaotises Seaded → Täpsemad.
@@ -3755,6 +3772,12 @@ Twitch Chat:
     No Permission: "Sul pole selleks õigust."
     Bad Characters: "Sinu sõnumit ei saadetud, sest see sisaldab märke, mida Twitch ei suuda töödelda."
     Unknown Command: "Twitch ei tunne seda käsku."
+  Translate Your Messages: "Tõlgi oma sõnumeid"
+  Stop Translating Your Messages: "Lõpeta oma sõnumite tõlkimine"
+  Translate Into: "Tõlgi keelde"
+  Sends As: "Saadetakse:"
+  Translation Preview Hint: "Sinu sõnumid saadetakse selles keeles."
+  Translation Failed: "Sinu sõnumit ei saadetud, sest seda ei õnnestunud tõlkida: {error}"
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone

@@ -753,6 +753,15 @@ Settings:
       Choose Language: یک زبان انتخاب کنید
       Description: متن‌های هم‌زبان با برنامه از قبل کنار گذاشته شده‌اند. زبان‌های دیگری را که می‌توانید بخوانید اضافه کنید. متن ترجمه‌نشدهٔ ویدیوها و دوبله‌های خودکار نیز از این فهرست استفاده می‌کنند.
       Remove Language: ترجمه دوباره متن‌های {language}
+      Enable Live Chat Translations: "فعال کردن ترجمهٔ چت زنده"
+      Auto-translate Live Chat: "ترجمهٔ خودکار چت زنده"
+      Translation Service: "سرویس ترجمه"
+      YouTube: "YouTube"
+      On This Device: "روی این دستگاه"
+      Device Description: "بدون فرستادن متن به هیچ جا و با مدل‌های زبانی Mozilla ترجمه می‌کند. مدل هر زبان نخستین باری که آن زبان را ترجمه می‌کنید از {host} بارگیری می‌شود."
+      Language Models: "مدل‌های زبانی بارگیری‌شده"
+      No Language Models: "هنوز موردی نیست"
+      Delete Language Model: "حذف مدل زبانی {source} به {target}"
     Avoid translation:
       Avoid translation: اولویت دادن به متن ترجمه‌نشده ویدیو
       Disabled: غیرفعال
@@ -2726,6 +2735,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} بیننده در مجموع | {count} بیننده در مجموع"
     Show Viewers: "نمایش بینندگان هر کانال"
+  Translate Chat Automatically: "ترجمهٔ خودکار پیام‌ها"
+  Translate Chat Message: "ترجمهٔ پیام"
+  Show Original Chat Message: "نمایش پیام اصلی"
+  Translating Chat Message: "در حال ترجمهٔ پیام"
 Playlist:
   Jump to Current Video: "رفتن به ویدیوی فعلی"
   Sort Loading Progress: "در حال بارگیری ویدیوها برای مرتب‌سازی: {loaded} از {total}"
@@ -3754,6 +3767,10 @@ Incognito Tab: زبانه ناشناس
 Text Translation:
   Translating, please wait: در حال ترجمه، لطفاً صبر کنید
   Translation failed: ترجمه ناموفق بود
+  Downloading Language Model: "در حال بارگیری مدل زبانی {source} به {target} ({size}) از {host}"
+  Language Not Available On Device: "ترجمهٔ {language} روی این دستگاه ممکن نیست"
+  Unknown Language: "زبان این متن ناشناخته است"
+  Already In Language: "این پیام از قبل به {language} است"
 Invidious:
   Errors:
     Not configured: هیچ نمونهٔ Invidious تنظیم نشده است. یکی را در تنظیمات ← پیشرفته انتخاب کنید.
@@ -3949,6 +3966,12 @@ Twitch Chat:
     No Permission: "شما اجازهٔ انجام این کار را ندارید."
     Bad Characters: "پیام شما فرستاده نشد، چون شامل نویسه‌هایی است که Twitch نمی‌تواند پردازش کند."
     Unknown Command: "Twitch این فرمان را نمی‌شناسد."
+  Translate Your Messages: "ترجمهٔ پیام‌های شما"
+  Stop Translating Your Messages: "توقف ترجمهٔ پیام‌های شما"
+  Translate Into: "ترجمه به"
+  Sends As: "ارسال می‌شود:"
+  Translation Preview Hint: "پیام‌های شما به این زبان فرستاده می‌شوند."
+  Translation Failed: "پیام شما فرستاده نشد، چون ترجمهٔ آن ممکن نبود: {error}"
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

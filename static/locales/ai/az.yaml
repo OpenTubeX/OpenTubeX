@@ -745,6 +745,15 @@ Settings:
       Choose Language: Dil seçin
       Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin. Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
       Remove Language: '{language} dilindəki mətnləri yenidən tərcümə et'
+      Enable Live Chat Translations: "Canlı söhbət tərcümələrini aktivləşdir"
+      Auto-translate Live Chat: "Canlı söhbəti avtomatik tərcümə et"
+      Translation Service: "Tərcümə xidməti"
+      YouTube: "YouTube"
+      On This Device: "Bu cihazda"
+      Device Description: "Mətni heç yerə göndərmədən, Mozilla-nın dil modelləri ilə tərcümə edir. Hər dilin modeli həmin dili ilk dəfə tərcümə etdiyiniz zaman {host} ünvanından endirilir."
+      Language Models: "Endirilmiş dil modelləri"
+      No Language Models: "Hələ yoxdur"
+      Delete Language Model: "{source} → {target} dil modelini sil"
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
@@ -2650,6 +2659,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Cəmi 1 izləyici | Cəmi {count} izləyici"
     Show Viewers: "Hər kanalın izləyicilərini göstər"
+  Translate Chat Automatically: "Mesajları avtomatik tərcümə et"
+  Translate Chat Message: "Mesajı tərcümə et"
+  Show Original Chat Message: "Orijinal mesajı göstər"
+  Translating Chat Message: "Mesaj tərcümə edilir"
 Playlist:
   Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
@@ -3665,6 +3678,10 @@ Incognito Tab: Gizli vərəq
 Text Translation:
   Translating, please wait: Tərcümə edilir, zəhmət olmasa gözləyin
   Translation failed: Tərcümə alınmadı
+  Downloading Language Model: "{source} → {target} dil modeli ({size}) {host} ünvanından endirilir"
+  Language Not Available On Device: "{language} dilindəki mətnlər bu cihazda tərcümə edilə bilməz"
+  Unknown Language: "Bu mətnin dili məlum deyil"
+  Already In Language: "Bu mesaj artıq {language} dilindədir"
 Invidious:
   Errors:
     Not configured: Heç bir Invidious instansiyası quraşdırılmayıb. Ayarlar → Əlavə bölməsindən birini seçin.
@@ -3860,6 +3877,12 @@ Twitch Chat:
     No Permission: "Bunu etməyə icazən yoxdur."
     Bad Characters: "Mesajın göndərilmədi, çünki Twitch-in emal edə bilmədiyi simvollar var."
     Unknown Command: "Twitch bu əmri tanımır."
+  Translate Your Messages: "Mesajlarını tərcümə et"
+  Stop Translating Your Messages: "Mesajlarını tərcümə etməyi dayandır"
+  Translate Into: "Tərcümə dili"
+  Sends As: "Göndəriləcək:"
+  Translation Preview Hint: "Mesajların bu dildə göndərilir."
+  Translation Failed: "Mesajın göndərilmədi, çünki onu tərcümə etmək mümkün olmadı: {error}"
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

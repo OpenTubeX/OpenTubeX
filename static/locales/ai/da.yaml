@@ -739,6 +739,15 @@ Settings:
       Choose Language: Vælg et sprog
       Description: Tekst på appens sprog er allerede udeladt. Tilføj andre sprog, du kan læse. Uoversat videotekst og automatisk eftersynkronisering bruger også denne liste.
       Remove Language: Oversæt tekst på {language} igen
+      Enable Live Chat Translations: "Slå oversættelse af livechat til"
+      Auto-translate Live Chat: "Oversæt livechat automatisk"
+      Translation Service: "Oversættelsestjeneste"
+      YouTube: "YouTube"
+      On This Device: "På denne enhed"
+      Device Description: "Oversætter uden at sende tekst nogen steder hen ved hjælp af Mozillas sprogmodeller. Hvert sprogs model downloades fra {host}, første gang du oversætter det sprog."
+      Language Models: "Downloadede sprogmodeller"
+      No Language Models: "Ingen endnu"
+      Delete Language Model: "Slet sprogmodellen fra {source} til {target}"
     Avoid translation:
       Avoid translation: Foretræk uoversat videotekst
       Disabled: Slået fra
@@ -2712,6 +2721,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 ser med i alt | {count} ser med i alt"
     Show Viewers: "Vis seere for hver kanal"
+  Translate Chat Automatically: "Oversæt beskeder automatisk"
+  Translate Chat Message: "Oversæt besked"
+  Show Original Chat Message: "Vis den oprindelige besked"
+  Translating Chat Message: "Oversætter besked"
 Playlist:
   Jump to Current Video: "Gå til den aktuelle video"
   Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
@@ -3753,6 +3766,10 @@ Incognito Tab: Inkognitofane
 Text Translation:
   Translating, please wait: Oversætter. Vent venligst
   Translation failed: Oversættelsen mislykkedes
+  Downloading Language Model: "Downloader sprogmodellen fra {source} til {target} ({size}) fra {host}"
+  Language Not Available On Device: "Tekst på {language} kan ikke oversættes på denne enhed"
+  Unknown Language: "Sproget i denne tekst er ukendt"
+  Already In Language: "Denne besked er allerede på {language}"
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans er konfigureret. Vælg en i Indstillinger → Avanceret.
@@ -3948,6 +3965,12 @@ Twitch Chat:
     No Permission: "Du har ikke tilladelse til at gøre det."
     Bad Characters: "Din besked blev ikke sendt, fordi den indeholder tegn, som Twitch ikke kan behandle."
     Unknown Command: "Twitch kender ikke denne kommando."
+  Translate Your Messages: "Oversæt dine beskeder"
+  Stop Translating Your Messages: "Stop med at oversætte dine beskeder"
+  Translate Into: "Oversæt til"
+  Sends As: "Sendes:"
+  Translation Preview Hint: "Dine beskeder sendes på dette sprog."
+  Translation Failed: "Din besked blev ikke sendt, fordi den ikke kunne oversættes: {error}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes

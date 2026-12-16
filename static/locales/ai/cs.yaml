@@ -728,6 +728,15 @@ Settings:
       Choose Language: Vyberte jazyk
       Description: Text v jazyce aplikace je již vyloučen. Přidejte další jazyky, kterým rozumíte. Tento seznam používá také nepřeložený text videí a automatický dabing.
       Remove Language: Znovu překládat text v jazyce {language}
+      Enable Live Chat Translations: "Povolit překlad živého chatu"
+      Auto-translate Live Chat: "Automaticky překládat živý chat"
+      Translation Service: "Překladová služba"
+      YouTube: "YouTube"
+      On This Device: "V tomto zařízení"
+      Device Description: "Překládá pomocí jazykových modelů od Mozilly, aniž by text kamkoli odesílal. Model každého jazyka se stáhne z {host}, když z daného jazyka nebo do něj poprvé překládáte."
+      Language Models: "Stažené jazykové modely"
+      No Language Models: "Zatím žádné"
+      Delete Language Model: "Smazat jazykový model {source} → {target}"
     Avoid translation:
       Avoid translation: Upřednostňovat nepřeložený text videa
       Disabled: Vypnuto
@@ -2629,6 +2638,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Celkem sleduje 1 divák | Celkem sledují {count} diváci | Celkem sleduje {count} diváků"
     Show Viewers: "Zobrazit diváky jednotlivých kanálů"
+  Translate Chat Automatically: "Automaticky překládat zprávy"
+  Translate Chat Message: "Přeložit zprávu"
+  Show Original Chat Message: "Zobrazit původní zprávu"
+  Translating Chat Message: "Překládání zprávy"
 Playlist:
   Jump to Current Video: "Přejít na aktuální video"
   Sort Loading Progress: "Načítání videí k seřazení: {loaded} z {total}"
@@ -3656,6 +3669,10 @@ Incognito Tab: Anonymní karta
 Text Translation:
   Translating, please wait: Překládání, čekejte
   Translation failed: Překlad se nezdařil
+  Downloading Language Model: "Stahování jazykového modelu {source} → {target} ({size}) z {host}"
+  Language Not Available On Device: "Text v jazyce {language} nelze v tomto zařízení přeložit"
+  Unknown Language: "Jazyk tohoto textu není známý"
+  Already In Language: "Tato zpráva už je v jazyce {language}"
 Invidious:
   Errors:
     Not configured: Není nastavena žádná instance Invidious. Vyberte ji v Nastavení → Pokročilé.
@@ -3851,6 +3868,12 @@ Twitch Chat:
     No Permission: "Na tohle nemáš oprávnění."
     Bad Characters: "Tvoje zpráva nebyla odeslána, protože obsahuje znaky, které Twitch nedokáže zpracovat."
     Unknown Command: "Twitch tento příkaz nezná."
+  Translate Your Messages: "Překládat své zprávy"
+  Stop Translating Your Messages: "Přestat překládat své zprávy"
+  Translate Into: "Překládat do"
+  Sends As: "Odešle se:"
+  Translation Preview Hint: "Zprávy se odesílají v tomto jazyce."
+  Translation Failed: "Zpráva nebyla odeslána, protože ji nebylo možné přeložit: {error}"
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty

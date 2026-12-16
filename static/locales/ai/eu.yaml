@@ -728,6 +728,15 @@ Settings:
       Choose Language: Aukeratu hizkuntza
       Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak. Itzuli gabeko bideo-testuak eta bikoizketa automatikoek ere zerrenda hau erabiltzen dute.
       Remove Language: Itzuli berriro {language} hizkuntzako testua
+      Enable Live Chat Translations: "Gaitu zuzeneko txataren itzulpena"
+      Auto-translate Live Chat: "Itzuli zuzeneko txata automatikoki"
+      Translation Service: "Itzulpen-zerbitzua"
+      YouTube: "YouTube"
+      On This Device: "Gailu honetan"
+      Device Description: "Testua inora bidali gabe itzultzen du, Mozillaren hizkuntza-ereduak erabiliz. Hizkuntza bakoitzaren eredua {host} gunetik deskargatzen da hizkuntza hori lehen aldiz itzultzen duzunean."
+      Language Models: "Deskargatutako hizkuntza-ereduak"
+      No Language Models: "Bat ere ez oraindik"
+      Delete Language Model: "Ezabatu {source} → {target} hizkuntza-eredua"
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta
@@ -2639,6 +2648,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 ikusle guztira | {count} ikusle guztira"
     Show Viewers: "Erakutsi kanal bakoitzeko ikusleak"
+  Translate Chat Automatically: "Itzuli mezuak automatikoki"
+  Translate Chat Message: "Itzuli mezua"
+  Show Original Chat Message: "Erakutsi jatorrizko mezua"
+  Translating Chat Message: "Mezua itzultzen"
 Playlist:
   Jump to Current Video: "Joan uneko bideora"
   Sort Loading Progress: "Ordenatzeko bideoak kargatzen: {loaded}/{total}"
@@ -3666,6 +3679,10 @@ Incognito Tab: Ezkutuko fitxa
 Text Translation:
   Translating, please wait: Itzultzen; itxaron
   Translation failed: Ezin izan da itzuli
+  Downloading Language Model: "{source} → {target} hizkuntza-eredua ({size}) deskargatzen {host} gunetik"
+  Language Not Available On Device: "Ezin da {language} hizkuntza gailu honetan itzuli"
+  Unknown Language: "Testu honen hizkuntza ezezaguna da"
+  Already In Language: "Mezu hau {language} hizkuntzan dago dagoeneko"
 Invidious:
   Errors:
     Not configured: Ez dago Invidious instantziarik konfiguratuta. Hautatu bat Ezarpenak → Aurreratua atalean.
@@ -3861,6 +3878,12 @@ Twitch Chat:
     No Permission: "Ez duzu hori egiteko baimenik."
     Bad Characters: "Zure mezua ez da bidali, Twitch-ek prozesatu ezin dituen karaktereak dituelako."
     Unknown Command: "Twitch-ek ez du komando hau ezagutzen."
+  Translate Your Messages: "Itzuli zure mezuak"
+  Stop Translating Your Messages: "Utzi zure mezuak itzultzeari"
+  Translate Into: "Itzuli hizkuntza honetara"
+  Sends As: "Bidaliko da:"
+  Translation Preview Hint: "Zure mezuak hizkuntza honetan bidaltzen dira."
+  Translation Failed: "Zure mezua ez da bidali, ezin izan delako itzuli: {error}"
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak

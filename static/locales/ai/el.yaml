@@ -728,6 +728,15 @@ Settings:
       Choose Language: Επιλογή γλώσσας
       Description: Το κείμενο στη γλώσσα της εφαρμογής εξαιρείται ήδη. Προσθέστε όσες άλλες γλώσσες μπορείτε να διαβάσετε. Το μη μεταφρασμένο κείμενο βίντεο και οι αυτόματες μεταγλωττίσεις χρησιμοποιούν επίσης αυτή τη λίστα.
       Remove Language: Να μεταφράζεται ξανά το κείμενο στα {language}
+      Enable Live Chat Translations: "Ενεργοποίηση μεταφράσεων ζωντανής συνομιλίας"
+      Auto-translate Live Chat: "Αυτόματη μετάφραση ζωντανής συνομιλίας"
+      Translation Service: "Υπηρεσία μετάφρασης"
+      YouTube: "YouTube"
+      On This Device: "Σε αυτήν τη συσκευή"
+      Device Description: "Μεταφράζει χωρίς να στέλνει κείμενο πουθενά, χρησιμοποιώντας τα γλωσσικά μοντέλα της Mozilla. Το μοντέλο κάθε γλώσσας λαμβάνεται από το {host} την πρώτη φορά που μεταφράζετε αυτή τη γλώσσα."
+      Language Models: "Γλωσσικά μοντέλα που έχουν ληφθεί"
+      No Language Models: "Κανένα ακόμα"
+      Delete Language Model: "Διαγραφή του γλωσσικού μοντέλου από τα {source} στα {target}"
     Avoid translation:
       Avoid translation: Προτίμηση μη μεταφρασμένου κειμένου βίντεο
       Disabled: Απενεργοποιημένο
@@ -2645,6 +2654,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 θεατής συνολικά | {count} θεατές συνολικά"
     Show Viewers: "Εμφάνιση θεατών κάθε καναλιού"
+  Translate Chat Automatically: "Αυτόματη μετάφραση μηνυμάτων"
+  Translate Chat Message: "Μετάφραση μηνύματος"
+  Show Original Chat Message: "Εμφάνιση αρχικού μηνύματος"
+  Translating Chat Message: "Το μήνυμα μεταφράζεται"
 Playlist:
   Jump to Current Video: "Μετάβαση στο τρέχον βίντεο"
   Sort Loading Progress: "Φόρτωση βίντεο για ταξινόμηση: {loaded} από {total}"
@@ -3671,6 +3684,10 @@ Incognito Tab: Καρτέλα ανώνυμης περιήγησης
 Text Translation:
   Translating, please wait: Μετάφραση σε εξέλιξη, περιμένετε
   Translation failed: Η μετάφραση απέτυχε
+  Downloading Language Model: "Λήψη του γλωσσικού μοντέλου από τα {source} στα {target} ({size}) από το {host}"
+  Language Not Available On Device: "Δεν είναι δυνατή η μετάφραση από τα {language} σε αυτήν τη συσκευή"
+  Unknown Language: "Η γλώσσα αυτού του κειμένου είναι άγνωστη"
+  Already In Language: "Αυτό το μήνυμα είναι ήδη στα {language}"
 Invidious:
   Errors:
     Not configured: Δεν έχει ρυθμιστεί καμία υπηρεσία Invidious. Επιλέξτε μία στις Ρυθμίσεις → Για προχωρημένους.
@@ -3866,6 +3883,12 @@ Twitch Chat:
     No Permission: "Δεν έχεις άδεια να το κάνεις αυτό."
     Bad Characters: "Το μήνυμά σου δεν στάλθηκε επειδή περιέχει χαρακτήρες που το Twitch δεν μπορεί να επεξεργαστεί."
     Unknown Command: "Το Twitch δεν γνωρίζει αυτή την εντολή."
+  Translate Your Messages: "Μετάφραση των μηνυμάτων σου"
+  Stop Translating Your Messages: "Διακοπή μετάφρασης των μηνυμάτων σου"
+  Translate Into: "Μετάφραση σε"
+  Sends As: "Θα σταλεί:"
+  Translation Preview Hint: "Τα μηνύματά σου στέλνονται σε αυτή τη γλώσσα."
+  Translation Failed: "Το μήνυμά σου δεν στάλθηκε επειδή δεν ήταν δυνατή η μετάφρασή του: {error}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Αναζήτηση emotes

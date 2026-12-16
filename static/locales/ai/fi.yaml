@@ -728,6 +728,15 @@ Settings:
       Choose Language: Valitse kieli
       Description: Sovelluksen kielellä kirjoitettua tekstiä ei käännetä. Lisää muut kielet, joita osaat lukea. Myös kääntämättömät videotekstit ja automaattiset jälkiäänitykset käyttävät tätä luetteloa.
       Remove Language: Käännä taas teksti, jonka kieli on {language}
+      Enable Live Chat Translations: "Ota live-keskustelun käännökset käyttöön"
+      Auto-translate Live Chat: "Käännä live-keskustelu automaattisesti"
+      Translation Service: "Käännöspalvelu"
+      YouTube: "YouTube"
+      On This Device: "Tällä laitteella"
+      Device Description: "Kääntää lähettämättä tekstiä minnekään Mozillan kielimalleilla. Kunkin kielen malli ladataan osoitteesta {host}, kun käännät kyseistä kieltä ensimmäisen kerran."
+      Language Models: "Ladatut kielimallit"
+      No Language Models: "Ei vielä yhtään"
+      Delete Language Model: "Poista kielimalli {source} → {target}"
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä
@@ -2638,6 +2647,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 katsoja yhteensä | {count} katsojaa yhteensä"
     Show Viewers: "Näytä kunkin kanavan katsojat"
+  Translate Chat Automatically: "Käännä viestit automaattisesti"
+  Translate Chat Message: "Käännä viesti"
+  Show Original Chat Message: "Näytä alkuperäinen viesti"
+  Translating Chat Message: "Käännetään viestiä"
 Playlist:
   Jump to Current Video: "Siirry nykyiseen videoon"
   Sort Loading Progress: "Ladataan videoita lajittelua varten: {loaded}/{total}"
@@ -3665,6 +3678,10 @@ Incognito Tab: Incognito-välilehti
 Text Translation:
   Translating, please wait: Käännetään, odota
   Translation failed: Kääntäminen epäonnistui
+  Downloading Language Model: "Ladataan kielimallia {source} → {target} ({size}) osoitteesta {host}"
+  Language Not Available On Device: "Kieltä {language} ei voi kääntää tällä laitteella"
+  Unknown Language: "Tämän tekstin kieli on tuntematon"
+  Already In Language: "Tämä viesti on jo kielellä {language}"
 Invidious:
   Errors:
     Not configured: Invidious-instanssia ei ole määritetty. Valitse instanssi kohdasta Asetukset → Lisäasetukset.
@@ -3860,6 +3877,12 @@ Twitch Chat:
     No Permission: "Sinulla ei ole oikeutta tehdä tuota."
     Bad Characters: "Viestiäsi ei lähetetty, koska se sisältää merkkejä, joita Twitch ei pysty käsittelemään."
     Unknown Command: "Twitch ei tunne tätä komentoa."
+  Translate Your Messages: "Käännä viestisi"
+  Stop Translating Your Messages: "Lopeta viestiesi kääntäminen"
+  Translate Into: "Käännä kielelle"
+  Sends As: "Lähetetään:"
+  Translation Preview Hint: "Viestisi lähetetään tällä kielellä."
+  Translation Failed: "Viestiäsi ei lähetetty, koska sitä ei voitu kääntää: {error}"
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä

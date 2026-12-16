@@ -752,6 +752,15 @@ Settings:
       Choose Language: Выбраць мову
       Description: Тэкст на мове праграмы ўжо выключаны з перакладу. Дадайце іншыя мовы, якія вы разумееце. Гэты спіс таксама выкарыстоўваюць неперакладзены тэкст відэа і аўтаматычны дубляж.
       Remove Language: Зноў перакладаць тэкст на мове {language}
+      Enable Live Chat Translations: "Уключыць пераклад жывога чата"
+      Auto-translate Live Chat: "Аўтаматычна перакладаць жывы чат"
+      Translation Service: "Сэрвіс перакладу"
+      YouTube: "YouTube"
+      On This Device: "На гэтай прыладзе"
+      Device Description: "Перакладае з дапамогай моўных мадэляў Mozilla, нікуды не адпраўляючы тэкст. Мадэль кожнай мовы спампоўваецца з {host}, калі гэта мова ўпершыню спатрэбіцца для перакладу."
+      Language Models: "Спампаваныя моўныя мадэлі"
+      No Language Models: "Пакуль няма"
+      Delete Language Model: "Выдаліць моўную мадэль {source} → {target}"
     Avoid translation:
       Avoid translation: Аддаваць перавагу неперакладзенаму тэксту відэа
       Disabled: Выключана
@@ -2727,6 +2736,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} глядач усяго | {count} гледачы ўсяго | {count} гледачоў усяго"
     Show Viewers: "Паказаць гледачоў кожнага канала"
+  Translate Chat Automatically: "Аўтаматычна перакладаць паведамленні"
+  Translate Chat Message: "Перакласці паведамленне"
+  Show Original Chat Message: "Паказаць арыгінальнае паведамленне"
+  Translating Chat Message: "Пераклад паведамлення"
 Playlist:
   Jump to Current Video: "Перайсці да бягучага відэа"
   Sort Loading Progress: "Загрузка відэа для сартавання: {loaded} з {total}"
@@ -3758,6 +3771,10 @@ Incognito Tab: Укладка інкогніта
 Text Translation:
   Translating, please wait: Пераклад, пачакайце
   Translation failed: Не ўдалося перакласці
+  Downloading Language Model: "Спампоўванне моўнай мадэлі {source} → {target} ({size}) з {host}"
+  Language Not Available On Device: "Тэкст на мове {language} нельга перакласці на гэтай прыладзе"
+  Unknown Language: "Мова гэтага тэксту невядомая"
+  Already In Language: "Гэта паведамленне ўжо на мове {language}"
 Invidious:
   Errors:
     Not configured: Інстанс Invidious не наладжаны. Выберыце яго ў Наладах → Дадаткова.
@@ -3953,6 +3970,12 @@ Twitch Chat:
     No Permission: "У цябе няма дазволу на гэта."
     Bad Characters: "Тваё паведамленне не адпраўлена, бо яно змяшчае сімвалы, якія Twitch не можа апрацаваць."
     Unknown Command: "Twitch не ведае гэтай каманды."
+  Translate Your Messages: "Перакладаць свае паведамленні"
+  Stop Translating Your Messages: "Спыніць пераклад сваіх паведамленняў"
+  Translate Into: "Перакладаць на"
+  Sends As: "Будзе адпраўлена:"
+  Translation Preview Hint: "Твае паведамленні адпраўляюцца на гэтай мове."
+  Translation Failed: "Тваё паведамленне не адпраўлена, бо яго не ўдалося перакласці: {error}"
 Emote Picker:
   Emotes: Эмоўты
   Search Emotes: Пошук эмоўтаў

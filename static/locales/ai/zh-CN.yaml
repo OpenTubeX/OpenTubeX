@@ -728,6 +728,15 @@ Settings:
       Choose Language: 选择语言
       Description: 已自动排除使用应用语言的文本。请添加您能读懂的其他语言。未翻译的视频文本和自动配音也会使用此列表。
       Remove Language: 重新翻译{language}文本
+      Enable Live Chat Translations: "启用在线聊天翻译"
+      Auto-translate Live Chat: "自动翻译在线聊天"
+      Translation Service: "翻译服务"
+      YouTube: "YouTube"
+      On This Device: "在此设备上"
+      Device Description: "使用 Mozilla 的语言模型进行翻译，不会将文本发送到任何地方。首次翻译某种语言时，会从 {host} 下载该语言的模型。"
+      Language Models: "已下载的语言模型"
+      No Language Models: "暂无"
+      Delete Language Model: "删除{source}到{target}的语言模型"
     Avoid translation:
       Avoid translation: 优先显示未翻译的视频文本
       Disabled: 已禁用
@@ -2629,6 +2638,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "共 {count} 人观看"
     Show Viewers: "显示每个频道的观众人数"
+  Translate Chat Automatically: "自动翻译消息"
+  Translate Chat Message: "翻译消息"
+  Show Original Chat Message: "显示原始消息"
+  Translating Chat Message: "正在翻译消息"
 Playlist:
   Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
@@ -3656,6 +3669,10 @@ Incognito Tab: 无痕标签页
 Text Translation:
   Translating, please wait: 正在翻译，请稍候
   Translation failed: 翻译失败
+  Downloading Language Model: "正在从 {host} 下载{source}到{target}的语言模型（{size}）"
+  Language Not Available On Device: "无法在此设备上翻译{language}"
+  Unknown Language: "无法识别此文本的语言"
+  Already In Language: "此消息已是{language}"
 Invidious:
   Errors:
     Not configured: 未配置 Invidious 实例。请在“设置 → 高级”中选择一个实例。
@@ -3851,6 +3868,12 @@ Twitch Chat:
     No Permission: "你没有执行此操作的权限。"
     Bad Characters: "你的消息未发送，因为其中包含 Twitch 无法处理的字符。"
     Unknown Command: "Twitch 无法识别此命令。"
+  Translate Your Messages: "翻译你的消息"
+  Stop Translating Your Messages: "停止翻译你的消息"
+  Translate Into: "翻译为"
+  Sends As: "将发送："
+  Translation Preview Hint: "你的消息将以此语言发送。"
+  Translation Failed: "由于无法翻译，你的消息未发送：{error}"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

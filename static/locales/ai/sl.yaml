@@ -849,6 +849,15 @@ Settings:
       Choose Language: Izberite jezik
       Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete. Ta seznam uporabljata tudi neprevedeno besedilo videoposnetkov in samodejna sinhronizacija.
       Remove Language: Znova prevajaj besedilo v jeziku {language}
+      Enable Live Chat Translations: "Omogoči prevajanje klepeta v živo"
+      Auto-translate Live Chat: "Samodejno prevajaj klepet v živo"
+      Translation Service: "Storitev prevajanja"
+      YouTube: "YouTube"
+      On This Device: "V tej napravi"
+      Device Description: "Prevaja z jezikovnimi modeli Mozille, ne da bi besedilo kamor koli pošiljal. Model posameznega jezika se prenese s strežnika {host}, ko prvič prevajate iz tega jezika."
+      Language Models: "Preneseni jezikovni modeli"
+      No Language Models: "Še nobenega"
+      Delete Language Model: "Izbriši jezikovni model {source} → {target}"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenemu besedilu videoposnetka
       Disabled: Onemogočeno
@@ -3092,6 +3101,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Skupaj gleda {count} gledalec | Skupaj gledata {count} gledalca | Skupaj gledajo {count} gledalci | Skupaj gleda {count} gledalcev"
     Show Viewers: "Prikaži gledalce posameznih kanalov"
+  Translate Chat Automatically: "Samodejno prevajaj sporočila"
+  Translate Chat Message: "Prevedi sporočilo"
+  Show Original Chat Message: "Prikaži izvirno sporočilo"
+  Translating Chat Message: "Prevajanje sporočila"
 Playlist:
   Jump to Current Video: "Skoči na trenutni videoposnetek"
   Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
@@ -4240,6 +4253,10 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Prevajanje. Počakajte …
   Translation failed: Prevajanje ni uspelo
+  Downloading Language Model: "Prenašanje jezikovnega modela {source} → {target} ({size}) s strežnika {host}"
+  Language Not Available On Device: "Besedila v jeziku {language} v tej napravi ni mogoče prevesti"
+  Unknown Language: "Jezik tega besedila ni znan"
+  Already In Language: "To sporočilo je že v jeziku {language}"
 Invidious:
   Errors:
     Not configured: Noben primerek Invidious ni nastavljen. Izberite ga v Nastavitve → Napredno.
@@ -4431,6 +4448,12 @@ Twitch Chat:
     No Permission: "Za to nimaš dovoljenja."
     Bad Characters: "Tvoje sporočilo ni bilo poslano, ker vsebuje znake, ki jih Twitch ne more obdelati."
     Unknown Command: "Twitch ne pozna tega ukaza."
+  Translate Your Messages: "Prevajaj svoja sporočila"
+  Stop Translating Your Messages: "Ne prevajaj več svojih sporočil"
+  Translate Into: "Prevajaj v"
+  Sends As: "Poslano bo:"
+  Translation Preview Hint: "Vaša sporočila so poslana v tem jeziku."
+  Translation Failed: "Vaše sporočilo ni bilo poslano, ker ga ni bilo mogoče prevesti: {error}"
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov

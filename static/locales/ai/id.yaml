@@ -728,6 +728,15 @@ Settings:
       Choose Language: Pilih bahasa
       Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca. Teks video tanpa terjemahan dan sulih suara otomatis juga menggunakan daftar ini.
       Remove Language: Terjemahkan kembali teks berbahasa {language}
+      Enable Live Chat Translations: "Aktifkan terjemahan obrolan langsung"
+      Auto-translate Live Chat: "Terjemahkan obrolan langsung secara otomatis"
+      Translation Service: "Layanan terjemahan"
+      YouTube: "YouTube"
+      On This Device: "Di perangkat ini"
+      Device Description: "Menerjemahkan tanpa mengirim teks ke mana pun, menggunakan model bahasa dari Mozilla. Model untuk setiap bahasa diunduh dari {host} saat pertama kali Anda menerjemahkan bahasa tersebut."
+      Language Models: "Model bahasa yang diunduh"
+      No Language Models: "Belum ada"
+      Delete Language Model: "Hapus model bahasa {source} ke {target}"
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
@@ -2645,6 +2654,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Total {count} penonton"
     Show Viewers: "Tampilkan penonton setiap saluran"
+  Translate Chat Automatically: "Terjemahkan pesan secara otomatis"
+  Translate Chat Message: "Terjemahkan pesan"
+  Show Original Chat Message: "Tampilkan pesan asli"
+  Translating Chat Message: "Menerjemahkan pesan"
 Playlist:
   Jump to Current Video: "Lompat ke video saat ini"
   Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
@@ -3672,6 +3685,10 @@ Incognito Tab: Tab penyamaran
 Text Translation:
   Translating, please wait: Menerjemahkan, harap tunggu
   Translation failed: Terjemahan gagal
+  Downloading Language Model: "Mengunduh model bahasa {source} ke {target} ({size}) dari {host}"
+  Language Not Available On Device: "Bahasa {language} tidak dapat diterjemahkan di perangkat ini"
+  Unknown Language: "Bahasa teks ini tidak diketahui"
+  Already In Language: "Pesan ini sudah dalam bahasa {language}"
 Invidious:
   Errors:
     Not configured: Belum ada instans Invidious yang dikonfigurasi. Pilih satu di Pengaturan → Lanjutan.
@@ -3867,6 +3884,12 @@ Twitch Chat:
     No Permission: "Kamu tidak memiliki izin untuk melakukan itu."
     Bad Characters: "Pesanmu tidak terkirim karena berisi karakter yang tidak dapat diproses Twitch."
     Unknown Command: "Twitch tidak mengenali perintah ini."
+  Translate Your Messages: "Terjemahkan pesan Anda"
+  Stop Translating Your Messages: "Berhenti menerjemahkan pesan Anda"
+  Translate Into: "Terjemahkan ke"
+  Sends As: "Akan dikirim:"
+  Translation Preview Hint: "Pesan Anda dikirim dalam bahasa ini."
+  Translation Failed: "Pesan Anda tidak terkirim karena tidak dapat diterjemahkan: {error}"
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote

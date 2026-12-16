@@ -701,6 +701,15 @@ Settings:
       Choose Language: Choisir une langue
       Description: Le texte dans la langue de l’application est déjà exclu. Ajoutez les autres langues que vous comprenez. Le texte non traduit des vidéos et les doublages automatiques utilisent aussi cette liste.
       Remove Language: Traduire à nouveau le texte en {language}
+      Enable Live Chat Translations: "Activer la traduction du chat en direct"
+      Auto-translate Live Chat: "Traduire automatiquement le chat en direct"
+      Translation Service: "Service de traduction"
+      YouTube: "YouTube"
+      On This Device: "Sur cet appareil"
+      Device Description: "Traduit sans envoyer le texte nulle part, grâce aux modèles de langue de Mozilla. Le modèle de chaque langue est téléchargé depuis {host} la première fois que vous traduisez cette langue."
+      Language Models: "Modèles de langue téléchargés"
+      No Language Models: "Aucun pour l’instant"
+      Delete Language Model: "Supprimer le modèle de langue {source} vers {target}"
     Avoid translation:
       Avoid translation: Préférer le texte non traduit des vidéos
       Disabled: Désactivé
@@ -2601,6 +2610,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} spectateur au total | {count} de spectateurs au total | {count} spectateurs au total"
     Show Viewers: "Afficher les spectateurs de chaque chaîne"
+  Translate Chat Automatically: "Traduire automatiquement les messages"
+  Translate Chat Message: "Traduire le message"
+  Show Original Chat Message: "Afficher le message original"
+  Translating Chat Message: "Traduction du message en cours"
 Playlist:
   Jump to Current Video: "Aller à la vidéo en cours"
   Sort Loading Progress: "Chargement des vidéos à trier : {loaded} sur {total}"
@@ -3625,6 +3638,10 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Traduction en cours, veuillez patienter
   Translation failed: Échec de la traduction
+  Downloading Language Model: "Téléchargement du modèle de langue {source} vers {target} ({size}) depuis {host}"
+  Language Not Available On Device: "Le texte en {language} ne peut pas être traduit sur cet appareil"
+  Unknown Language: "La langue de ce texte est inconnue"
+  Already In Language: "Ce message est déjà en {language}"
 Invidious:
   Errors:
     Not configured: Aucune instance Invidious n’est configurée. Sélectionnez-en une dans Paramètres → Avancé.
@@ -3820,6 +3837,12 @@ Twitch Chat:
     No Permission: "Vous n'avez pas l'autorisation de faire cela."
     Bad Characters: "Votre message n'a pas été envoyé, car il contient des caractères que Twitch ne peut pas traiter."
     Unknown Command: "Twitch ne connaît pas cette commande."
+  Translate Your Messages: "Traduire vos messages"
+  Stop Translating Your Messages: "Ne plus traduire vos messages"
+  Translate Into: "Traduire en"
+  Sends As: "Sera envoyé :"
+  Translation Preview Hint: "Vos messages sont envoyés dans cette langue."
+  Translation Failed: "Votre message n’a pas été envoyé, car il n’a pas pu être traduit : {error}"
 Emote Picker:
   Emotes: Émoticônes
   Search Emotes: Rechercher des émoticônes
