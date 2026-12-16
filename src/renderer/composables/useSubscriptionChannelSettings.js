@@ -1,4 +1,4 @@
-import { computed, shallowRef, toValue, watch } from 'vue'
+import { computed, shallowRef, toValue } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
@@ -25,13 +25,22 @@ import {
  */
 
 // Shared by every editor, so one opened while another's saves are pending
-// shows and builds on its edits instead of the saved settings.
+// shows and builds on its edits instead of the saved settings. Keyed by
+// `settingsKey`, as profiles that keep their data separate have their own.
 const optimisticChannelSettings = shallowRef(new Map())
 let updateSequence = 0
 let pendingChannelSettingsUpdates = 0
 let hasFailedChannelSettingsUpdate = false
 let channelSettingsUpdateQueue = Promise.resolve()
 const latestUpdateByChannel = new Map()
+
+/**
+ * @param {string} profileId the profile that saves the settings
+ * @param {string} channelId
+ */
+function settingsKey(profileId, channelId) {
+  return `${profileId}\0${channelId}`
+}
 
 /**
  * Edits the subscription settings of channels, one at a time or all selected
@@ -51,18 +60,13 @@ export function useSubscriptionChannelSettings(selected) {
     !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
   ))
 
-  // Pending saves keep the profile they were made in, while this one shows its own settings.
-  watch(() => store.getters.getSubscriptionRootProfile._id, () => {
-    optimisticChannelSettings.value = new Map()
-    latestUpdateByChannel.clear()
-  })
-
   const feedTypes = computed(() => getSubscriptionFeedTypeOptions(t))
   const selectedChannels = computed(() => toValue(selected))
 
   /** @param {SubscriptionChannel} channel */
   function channelSettings(channel) {
-    const optimisticSettings = optimisticChannelSettings.value.get(channel.id)
+    // Pending saves keep the profile they were made in, while another one shows its own settings.
+    const optimisticSettings = optimisticChannelSettings.value.get(settingsKey(store.getters.getSubscriptionRootProfile._id, channel.id))
     if (optimisticSettings !== undefined) return optimisticSettings
     return normalizeSubscriptionChannelSettings(channel)
   }
@@ -239,14 +243,15 @@ export function useSubscriptionChannelSettings(selected) {
     if (updates.length === 0) return
     const sequence = ++updateSequence
     pendingChannelSettingsUpdates += 1
-    const optimisticSettings = new Map(optimisticChannelSettings.value)
-    for (const { channel, patch } of updates) {
-      optimisticSettings.set(channel.id, { ...channelSettings(channel), ...patch })
-      latestUpdateByChannel.set(channel.id, sequence)
-    }
-    optimisticChannelSettings.value = optimisticSettings
     // A profile switch before the queued save runs doesn't move it.
     const profileId = store.getters.getSubscriptionRootProfile._id
+    const optimisticSettings = new Map(optimisticChannelSettings.value)
+    for (const { channel, patch } of updates) {
+      const key = settingsKey(profileId, channel.id)
+      optimisticSettings.set(key, { ...channelSettings(channel), ...patch })
+      latestUpdateByChannel.set(key, sequence)
+    }
+    optimisticChannelSettings.value = optimisticSettings
 
     channelSettingsUpdateQueue = channelSettingsUpdateQueue.then(async () => {
       let saved = false
@@ -260,9 +265,10 @@ export function useSubscriptionChannelSettings(selected) {
       } finally {
         const nextSettings = new Map(optimisticChannelSettings.value)
         for (const { channel } of updates) {
-          if (latestUpdateByChannel.get(channel.id) === sequence) {
-            nextSettings.delete(channel.id)
-            latestUpdateByChannel.delete(channel.id)
+          const key = settingsKey(profileId, channel.id)
+          if (latestUpdateByChannel.get(key) === sequence) {
+            nextSettings.delete(key)
+            latestUpdateByChannel.delete(key)
           }
         }
         optimisticChannelSettings.value = nextSettings

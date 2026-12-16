@@ -1213,11 +1213,12 @@ const groupsByChannelId = computed(() => getGroupsByChannelId(store.getters.getS
 
 /**
  * Only YouTube subscriptions are in groups. The Ungrouped tab doesn't repeat
- * that each channel is ungrouped.
+ * that each channel is ungrouped; All Platforms lists every channel regardless of it.
  * @param {ChannelEntry} entry
  */
 function showsGroupsOf(entry) {
-  return entry.platform === 'youtube' && hasSubscriptionGroups.value && activeGroupId.value !== UNGROUPED_SUBSCRIPTION_GROUP_ID
+  return entry.platform === 'youtube' && hasSubscriptionGroups.value &&
+    !(selectedPlatform.value === 'youtube' && activeGroupId.value === UNGROUPED_SUBSCRIPTION_GROUP_ID)
 }
 
 const dateFormat = computed(() => store.getters.getDateFormat)
@@ -1354,11 +1355,14 @@ const unsubscribePromptMessages = computed(() => [
     : []),
 ])
 
-/** @param {'unsubscribe' | 'cancel' | null} value */
-async function answerUnsubscribePrompt(value) {
+/**
+ * The unsubscribed channels leave the selection once they leave the profile,
+ * so channels selected while it saves stay selected.
+ * @param {'unsubscribe' | 'cancel' | null} value
+ */
+function answerUnsubscribePrompt(value) {
   showUnsubscribePrompt.value = false
-  if (value !== 'unsubscribe') return
-  if (await unsubscribeFromChannels(activeProfile.value, selectedIdList.value, t)) clearSelection()
+  if (value === 'unsubscribe') unsubscribeFromChannels(activeProfile.value, selectedIdList.value, t)
 }
 
 // endregion list view
