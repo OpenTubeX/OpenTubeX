@@ -6,10 +6,6 @@
       videoSwipeActive: thumbnailSwipe,
       videoSwipeDragging: thumbnailSwipe && !thumbnailSwipe.settling,
     }"
-    :style="{
-      '--video-swipe-offset': `${thumbnailSwipe?.offset ?? 0}px`,
-      '--video-swipe-progress': thumbnailSwipe?.progress ?? 0,
-    }"
     @pointerdown="startThumbnailSwipe"
     @pointermove="moveThumbnailSwipe"
     @pointerup="finishThumbnailSwipe"
@@ -21,7 +17,7 @@
       :key="thumbnailSwipe.direction"
       class="thumbnailSwipeFeedback"
       :class="{
-        thumbnailSwipeReady: thumbnailSwipe.progress === 1,
+        thumbnailSwipeReady: thumbnailSwipe.ready,
         thumbnailSwipeLeft: thumbnailSwipe.direction === 'left',
         thumbnailSwipeUndo: thumbnailSwipe.action.undo === true || thumbnailSwipe.action.pressed === true,
       }"

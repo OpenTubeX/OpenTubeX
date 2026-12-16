@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
+import { nextTick } from 'vue'
 import { useThumbnailSwipe } from '../../src/renderer/composables/useThumbnailSwipe.js'
 
 const frames = new Map()
@@ -18,13 +19,26 @@ function runFrame() {
 
 function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } }, duration = 0) {
   const calls = []
+  const resolved = []
   const swipe = useThumbnailSwipe({
-    getAction: direction => actions[direction],
+    getAction: direction => {
+      resolved.push(direction)
+      return actions[direction]
+    },
     cancelHold: () => calls.push('cancelHold'),
     suppressClick: () => calls.push('suppressClick'),
     onCommit: action => calls.push(action.label),
     getSettleDuration: () => duration,
   })
+  // The card and the feedback the swipe writes its position and progress to.
+  const card = { style: { translate: '' } }
+  const feedback = { style: { setProperty(name, value) { this[name] = value } } }
+  const frame = {
+    contains: () => true,
+    getBoundingClientRect: () => ({ width: 240 }),
+    setPointerCapture() {},
+    querySelector: selector => selector.includes('thumbnailSwipeFeedback') ? feedback : card,
+  }
   const event = (x, y = 0, overrides = {}) => ({
     pointerType: 'touch',
     isPrimary: true,
@@ -32,7 +46,7 @@ function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } 
     clientX: x,
     clientY: y,
     target: { closest: () => false },
-    currentTarget: { contains: () => true, getBoundingClientRect: () => ({ width: 240 }), setPointerCapture() {} },
+    currentTarget: frame,
     stopPropagation() {},
     ...overrides,
   })
@@ -41,17 +55,20 @@ function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } 
     for (const [x, y] of positions) swipe.moveSwipe(event(x, y))
     swipe[finish](event(...positions.at(-1)))
   }
-  return { swipe, calls, event, run, actions }
+  return { swipe, calls, resolved, card, feedback, event, run, actions }
 }
 
-test('left swipe commits once on release and suppresses navigation', () => {
-  const { swipe, calls, event } = gesture()
+test('left swipe commits once on release and suppresses navigation', async () => {
+  const { swipe, calls, card, feedback, event } = gesture()
   swipe.startSwipe(event(0))
   swipe.moveSwipe(event(-80))
   runFrame()
   assert.equal(swipe.swipe.value.direction, 'left')
-  assert.equal(swipe.swipe.value.progress, 1)
-  assert.equal(swipe.swipe.value.offset, -80)
+  assert.equal(swipe.swipe.value.ready, true)
+  // The position follows the render that adds the feedback.
+  await nextTick()
+  assert.equal(card.style.translate, '-80px 0')
+  assert.equal(feedback.style['--video-swipe-progress'], '1')
   assert.ok(!calls.includes('Left'))
   swipe.finishSwipe(event(-80))
   swipe.finishSwipe(event(-80))
@@ -59,15 +76,26 @@ test('left swipe commits once on release and suppresses navigation', () => {
   assert.ok(calls.includes('cancelHold'))
   assert.ok(calls.includes('suppressClick'))
   assert.equal(swipe.swipe.value, null)
+  assert.equal(card.style.translate, '', 'the card returns to its own position')
 })
 
-test('moves within a frame render once, and release uses where the finger lifted', () => {
-  const { swipe, calls, event } = gesture()
+test('moves within a frame render once, and release uses where the finger lifted', async () => {
+  const { swipe, calls, resolved, card, event } = gesture()
   swipe.startSwipe(event(0))
   for (const x of [-10, -20, -30]) swipe.moveSwipe(event(x))
   assert.equal(swipe.swipe.value, null, 'moves wait for the next frame')
   assert.equal(runFrame(), 1, 'moves within a frame share one update')
-  assert.equal(swipe.swipe.value.offset, -30)
+  await nextTick()
+  assert.equal(card.style.translate, '-30px 0')
+  // Moves that leave the direction and readiness alone move the card without
+  // a new state, which would render the whole card again on every frame.
+  const state = swipe.swipe.value
+  swipe.moveSwipe(event(-35))
+  runFrame()
+  assert.equal(swipe.swipe.value, state)
+  assert.equal(card.style.translate, '-35px 0', 'the card moves in the same frame')
+  // The card's enabled check resolves it once too.
+  assert.equal(resolved.filter(direction => direction === 'left').length, 2, 'the gesture resolves its action once')
   // Both moves stay below the 60px threshold, so only the lift can commit.
   swipe.moveSwipe(event(-40))
   swipe.finishSwipe(event(-100))
