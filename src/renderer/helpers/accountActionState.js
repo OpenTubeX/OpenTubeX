@@ -14,7 +14,7 @@ export function createAccountActionState(getKnown = () => null) {
   /**
    * Changes of a key go out one at a time, in the order they were made. The
    * value YouTube has is what a failed change returns to.
-   * @type {Map<string, { pending: number, promise: Promise<void>, confirmed: any }>}
+   * @type {Map<string, { pending: number, promise: Promise<void>, confirmed: any, hideConfirmed?: boolean }>}
    */
   const queues = new Map()
 
@@ -41,6 +41,16 @@ export function createAccountActionState(getKnown = () => null) {
     forget(key) {
       const queue = queues.get(key)
       if (queue) queue.confirmed = getKnown(key)
+      else values.delete(key)
+    },
+    /**
+     * Shows the known value once the changes of a key went out, rather than
+     * the value YouTube confirmed, which later changes still go out from.
+     * @param {string} key
+     */
+    hideConfirmed(key) {
+      const queue = queues.get(key)
+      if (queue) queue.hideConfirmed = true
       else values.delete(key)
     },
     /** Like `forget`, for every key. */
@@ -79,7 +89,7 @@ export function createAccountActionState(getKnown = () => null) {
           if (--queue.pending === 0) {
             queues.delete(key)
             // A value known anyway needs no entry, so they don't pile up.
-            if (queue.confirmed === getKnown(key)) values.delete(key)
+            if (queue.hideConfirmed || queue.confirmed === getKnown(key)) values.delete(key)
             else values.set(key, queue.confirmed)
           }
         }
@@ -116,5 +126,5 @@ export function getChangeCount(known, count, hadOwn) {
  */
 export function countWithOwn(known, count, hasOwn) {
   if (count == null || known?.count !== count) return count
-  return count + (hasOwn ? 1 : 0) - (known.includesOwn ? 1 : 0)
+  return Math.max(0, count + (hasOwn ? 1 : 0) - (known.includesOwn ? 1 : 0))
 }

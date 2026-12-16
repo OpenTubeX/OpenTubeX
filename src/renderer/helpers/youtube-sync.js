@@ -37,7 +37,7 @@ import {
   unsubscribeOnYouTube
 } from './api/youtube-account'
 import { withLock } from './locks.js'
-import { recordAccountRating } from './accountRatings'
+import { startAccountRatingRecord } from './accountRatings'
 import {
   AccountChangedError,
   MIN_SYNC_INTERVAL_MS,
@@ -660,9 +660,10 @@ async function pushPlaylistChange(change, playlistId, localId, account) {
     case 'add': {
       if (isLikedVideos) {
         for (const videoId of change.videoIds) {
+          const record = startAccountRatingRecord('video', videoId, account)
           await rateYouTubeVideo(videoId, 'LIKE', account)
           // The watch page shows the like too.
-          await recordAccountRating('video', videoId, 'LIKE', account)
+          await record('LIKE')
         }
         break
       }
@@ -680,8 +681,9 @@ async function pushPlaylistChange(change, playlistId, localId, account) {
     case 'remove':
       if (isLikedVideos) {
         for (const video of change.videos) {
+          const record = startAccountRatingRecord('video', video.videoId, account)
           await rateYouTubeVideo(video.videoId, 'INDIFFERENT', account)
-          await recordAccountRating('video', video.videoId, null, account)
+          await record(null)
         }
       } else {
         await editInBatches(playlistId, await removalActions(change, playlistId, account), account)

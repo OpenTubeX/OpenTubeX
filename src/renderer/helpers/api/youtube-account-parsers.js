@@ -673,8 +673,13 @@ export function createVideoCommentsContinuation(videoId, newestFirst) {
   ]))
 }
 
-/** @param {unknown} status */
-const parseVoteStatus = status => status === 'LIKE' || status === 'DISLIKE' ? status : null
+/**
+ * The rating, null for none, or undefined when YouTube didn't say, which must
+ * not take back a rating made here.
+ * @param {unknown} status
+ * @returns {'LIKE' | 'DISLIKE' | null | undefined}
+ */
+const parseVoteStatus = status => status === 'LIKE' || status === 'DISLIKE' ? status : status === 'INDIFFERENT' ? null : undefined
 
 /**
  * @typedef {object} CommentRatingsPage
@@ -695,7 +700,8 @@ export function parseCommentRatingsPage(data) {
     // A page of replies starts with the comment they reply to.
     const comment = item?.commentRenderer ?? item?.commentThreadRenderer?.comment?.commentRenderer
     if (typeof comment?.commentId !== 'string') continue
-    page.ratings.push([comment.commentId, parseVoteStatus(comment.voteStatus)])
+    const rating = parseVoteStatus(comment.voteStatus)
+    if (rating !== undefined) page.ratings.push([comment.commentId, rating])
     const replies = comment.detailViewEndpoint?.showEngagementPanelEndpoint?.engagementPanel
       ?.engagementPanelSectionListRenderer?.content?.sectionListRenderer?.contents?.[0]
       ?.itemSectionRenderer?.continuations?.[0]?.reloadContinuationData?.continuation
@@ -719,7 +725,8 @@ export function parseChannelPostRatings(data) {
     if (!value || typeof value !== 'object') return
     const post = value.postRenderer
     if (typeof post?.postId === 'string') {
-      ratings.set(post.postId, parseVoteStatus(post.voteStatus))
+      const rating = parseVoteStatus(post.voteStatus)
+      if (rating !== undefined) ratings.set(post.postId, rating)
       return
     }
     for (const child of Object.values(value)) visit(child)

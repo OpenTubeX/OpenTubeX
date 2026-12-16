@@ -104,7 +104,7 @@ const mockedModules = {
   '../store/index': 'export default { getters: { get getYouTubeAccount() { return globalThis.__accountRatingMocks.account }, get getYouTubeAccountLoadRatings() { return globalThis.__accountRatingMocks.loadRatings } } }',
   '../i18n/index': 'export default { global: { t: (key, { error }) => { globalThis.__accountRatingMocks.errors.push(error); return key } } }',
   '../../datastores/handlers/index': 'export const DBAccountRatingHandlers = new Proxy({}, { get: (_, name) => (...args) => globalThis.__accountRatingMocks.handlers[name](...args) })',
-  './api/youtube-account': 'export const performYouTubeCommentAction = (...args) => globalThis.__accountRatingMocks.perform(...args); export const rateYouTubeVideo = () => {}; export const getCurrentYouTubeAccount = () => globalThis.__accountRatingMocks.account',
+  './api/youtube-account': 'export const performYouTubeCommentAction = (...args) => globalThis.__accountRatingMocks.perform(...args); export const rateYouTubeVideo = async () => {}; export const getCurrentYouTubeAccount = () => globalThis.__accountRatingMocks.account',
   './utils': "export const ERROR_TOAST_ICON = 'error'; export const showToast = () => {}",
 }
 const hooks = registerHooks({
@@ -116,7 +116,7 @@ const hooks = registerHooks({
     return nextResolve(specifier, context)
   }
 })
-const { getCommentRating, getShownCommentLikeCount, getVideoRating, rateComment, recordAccountRating, startAccountRatingsRead } = await import('../../src/renderer/helpers/accountRatings.js')
+const { getCommentRating, getShownCommentLikeCount, getVideoRating, rateComment, rateVideo, startAccountRatingRecord, startAccountRatingsRead } = await import('../../src/renderer/helpers/accountRatings.js')
 hooks.deregister()
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -272,7 +272,7 @@ test('ratings read from YouTube show only while allowed and keep changes made si
     await rateComment('changed', target, 'LIKE', 5)
     resolve()
     await settle()
-    read.apply('comment', [['saved', null], ['elsewhere', 'DISLIKE'], ['changed', null]])
+    await read.apply('comment', [['saved', null], ['elsewhere', 'DISLIKE'], ['changed', null]])
     // YouTube no longer has the saved like, and the like made elsewhere shows.
     assert.equal(getCommentRating('saved'), null)
     assert.equal(getCommentRating('elsewhere'), 'DISLIKE')
@@ -280,17 +280,27 @@ test('ratings read from YouTube show only while allowed and keep changes made si
     assert.equal(getShownCommentLikeCount('changed', 5), 6)
 
     // Counts loaded after the like made elsewhere already include it, so taking it back subtracts it.
-    startAccountRatingsRead().apply('comment', [['elsewhere', 'LIKE']])
+    await startAccountRatingsRead().apply('comment', [['elsewhere', 'LIKE']])
     assert.equal(getShownCommentLikeCount('elsewhere', 7), 7)
     mocks.perform = async () => {}
     await rateComment('elsewhere', target, 'LIKE', 7)
     await settle()
     assert.equal(getShownCommentLikeCount('elsewhere', 7), 6)
 
+    // A like that went out while a read was under way, and YouTube confirmed before it ended.
+    const { promise: held2, resolve: release2 } = Promise.withResolvers()
+    mocks.perform = () => held2
+    await rateComment('confirmed', target, 'LIKE', 3)
+    const readDuringLike = startAccountRatingsRead()
+    release2()
+    await settle()
+    await readDuringLike.apply('comment', [['confirmed', null]])
+    assert.equal(getCommentRating('confirmed'), 'LIKE')
+
     // Another window's like after a read started is newer than what the read found.
     const slowRead = startAccountRatingsRead()
     mocks.listener(SyncEvents.GENERAL.UPSERT, { rating: savedRating('from-account', 'other-window', 'LIKE'), removed: [] })
-    slowRead.apply('comment', [['other-window', null]])
+    await slowRead.apply('comment', [['other-window', null]])
     assert.equal(getCommentRating('other-window'), 'LIKE')
   } finally {
     mocks.loadRatings = false
@@ -304,14 +314,21 @@ test('ratings read from YouTube show only while allowed and keep changes made si
   assert.equal(getCommentRating('other-window'), 'LIKE')
 })
 
-test('a like the app made through the synced Liked videos playlist shows and is saved', async () => {
+test('a like the app made through the synced Liked videos playlist shows and is saved, unless a newer rating was made', async () => {
   signIn('playlist', async () => [])
   const saved = []
   mocks.handlers.save = async rating => { saved.push(rating); return [] }
-  await recordAccountRating('video', 'liked', 'LIKE', mocks.account)
+  await startAccountRatingRecord('video', 'liked', mocks.account)('LIKE')
   assert.equal(getVideoRating('liked'), 'LIKE')
   assert.deepEqual(saved.map(rating => [rating.kind, rating.itemId, rating.rating]), [['video', 'liked', 'LIKE']])
   // Removing it from the playlist takes the like back.
-  await recordAccountRating('video', 'liked', null, mocks.account)
+  await startAccountRatingRecord('video', 'liked', mocks.account)(null)
   assert.equal(getVideoRating('liked'), null)
+
+  // Disliked on the watch page while the playlist's like goes out.
+  const record = startAccountRatingRecord('video', 'raced', mocks.account)
+  await rateVideo('raced', 'DISLIKE', 10, 0)
+  await settle()
+  await record('LIKE')
+  assert.equal(getVideoRating('raced'), 'DISLIKE')
 })

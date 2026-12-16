@@ -165,7 +165,12 @@ const MAX_FROM_ACCOUNT = 5000
 const readsFromAccount = () => store.getters.getYouTubeAccountLoadRatings === true
 
 // Turning it off shows only the ratings made here again.
-watch(readsFromAccount, reads => { if (!reads) fromAccount.clear() })
+watch(readsFromAccount, reads => {
+  if (reads) return
+  // Including what a failed change would return to.
+  for (const id of fromAccount.keys()) ratings.hideConfirmed(id)
+  fromAccount.clear()
+})
 
 /**
  * Counts each change made here, so that a read from YouTube that started
@@ -305,7 +310,8 @@ export async function changeAccountRating(kind, itemId, getNext, count, send, fa
 function saveConfirmed(account, kind, itemId, id, value, shownCount) {
   // Signing out meanwhile deleted the ratings.
   if (store.getters.getYouTubeAccount?.signInId !== account.signInId) return
-  // Saved now, which is newer.
+  // Saved now, which is newer than reads from YouTube that started before.
+  changedAt.set(id, ++changeCount)
   fromAccount.delete(id)
   if (value === null) {
     stored.delete(id)
@@ -332,29 +338,33 @@ function saveConfirmed(account, kind, itemId, id, value, shownCount) {
 }
 
 /**
- * Saves a rating that the app made on YouTube some other way, such as liking
- * the videos added to the synced Liked videos playlist.
+ * Starts a rating that the app makes on YouTube some other way, such as
+ * liking the videos added to the synced Liked videos playlist. Call before
+ * sending it.
  * @param {AccountRatingKind} kind
  * @param {string} itemId
- * @param {AccountRatingValue | null} value
- * @param {YouTubeAccount} account the sign-in and channel that made it
+ * @param {YouTubeAccount} account the sign-in and channel that makes it
+ * @returns {(value: AccountRatingValue | null) => Promise<void>} saves the rating once YouTube confirmed it
  */
-export async function recordAccountRating(kind, itemId, value, account) {
-  const id = getId(account, kind, itemId)
-  if (id === null) return
-  // After the saved ratings, which would replace it.
-  await load(account.signInId)
-  changedAt.set(id, ++changeCount)
-  // Without a count, the counts as loaded show, which load after it.
-  saveConfirmed(account, kind, itemId, id, value, { count: null, includesOwn: false })
-  // Changes still going out continue from it, as YouTube has it now.
-  refresh(id)
+export function startAccountRatingRecord(kind, itemId, account) {
+  const startedAt = changeCount
+  return async value => {
+    const id = getId(account, kind, itemId)
+    if (id === null) return
+    // After the saved ratings, which would replace it.
+    await load(account.signInId)
+    // A rating made or saved meanwhile is newer.
+    if (ratings.isPending(id) || (changedAt.get(id) ?? 0) > startedAt) return
+    // Without a count, the counts as loaded show, which load after it.
+    saveConfirmed(account, kind, itemId, id, value, { count: null, includesOwn: false })
+    refresh(id)
+  }
 }
 
 /**
  * Starts reading ratings from YouTube with the account in use, when the
  * setting allows it.
- * @returns {{ account: YouTubeAccount, apply: (kind: AccountRatingKind, entries: Iterable<[string, AccountRatingValue | null]>) => void } | null}
+ * @returns {{ account: YouTubeAccount, apply: (kind: AccountRatingKind, entries: Iterable<[string, AccountRatingValue | null]>) => Promise<void> } | null}
  *   `apply` shows the ratings the read found
  */
 export function startAccountRatingsRead() {
@@ -364,7 +374,9 @@ export function startAccountRatingsRead() {
   const syncKey = getYouTubeSyncKey(account)
   return {
     account,
-    apply(kind, entries) {
+    async apply(kind, entries) {
+      // After the saved ratings, so it can remove those YouTube no longer has.
+      await load(account.signInId)
       // Turned off, signed out, or switched channels meanwhile.
       if (!readsFromAccount() || getYouTubeSyncKey(store.getters.getYouTubeAccount) !== syncKey) return
       for (const [itemId, value] of entries) {

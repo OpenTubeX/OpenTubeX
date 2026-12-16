@@ -568,12 +568,21 @@ export async function signOutOfYouTubeAccount() {
 }
 
 /**
+ * Reads of the account's ratings need the setting, which can turn off while
+ * the sign-in refreshes, right before they go out.
+ */
+function throwIfRatingReadsStopped() {
+  if (!store.getters.getYouTubeAccountLoadRatings) throw new Error('Reading ratings from YouTube is turned off')
+}
+
+/**
  * @param {string} videoId
  * @param {YouTubeAccount} [account] reads as this sign-in and channel instead of the ones in use
  * @returns {Promise<import('./youtube-account-parsers.js').YouTubeRating | null>}
  */
 export async function getYouTubeVideoRating(videoId, account) {
   return await withAccount(async innertube => {
+    throwIfRatingReadsStopped()
     const response = await innertube.actions.execute('/next', { videoId })
     return parseVideoRating(response.data)
   }, { account })
@@ -589,6 +598,7 @@ export async function getYouTubeVideoRating(videoId, account) {
  */
 export async function getYouTubeCommentRatings(continuation, account) {
   return await withAccount(async innertube => {
+    throwIfRatingReadsStopped()
     const response = await innertube.actions.execute('/next', { continuation })
     return parseCommentRatingsPage(response.data)
   }, { account })
@@ -602,6 +612,7 @@ export async function getYouTubeCommentRatings(continuation, account) {
  */
 export async function getYouTubeChannelPostRatings(channelId, account) {
   return await withAccount(async innertube => {
+    throwIfRatingReadsStopped()
     const response = await innertube.actions.execute('/browse', { browseId: channelId })
     return parseChannelPostRatings(response.data)
   }, { account })

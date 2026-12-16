@@ -481,7 +481,9 @@ test('reads the account ratings of comments, replies, and posts from TV pages', 
           { handoffInstructionRenderer: {} },
           { commentThreadRenderer: { comment: { commentRenderer: comment('Ugliked', 'LIKE', 'replies-of-liked') } } },
           { commentThreadRenderer: { comment: { commentRenderer: comment('Ugdisliked', 'DISLIKE') } } },
-          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugnone', 'INDIFFERENT') } } }
+          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugnone', 'INDIFFERENT') } } },
+          // Without a status, the page says nothing about its rating.
+          { commentThreadRenderer: { comment: { commentRenderer: comment('Ugunknown') } } }
         ],
         continuations: [{ nextContinuationData: { continuation: 'next-page' } }]
       }

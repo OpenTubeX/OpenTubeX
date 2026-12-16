@@ -134,7 +134,8 @@ watch([
   if (!read) return
   try {
     const current = await getYouTubeVideoRating(videoId, read.account)
-    read.apply('video', [[videoId, current === 'LIKE' || current === 'DISLIKE' ? current : null]])
+    // A response without the rating says nothing about it.
+    if (current !== null) read.apply('video', [[videoId, current === 'INDIFFERENT' ? null : current]])
   } catch (error) {
     // The rating made here shows instead.
     console.error(error)

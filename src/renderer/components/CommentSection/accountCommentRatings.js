@@ -32,26 +32,37 @@ export function useAccountCommentRatings(getVideoId, getNewestFirst) {
    */
   let state = null
 
+  // The pages of comments the app loaded, which the reads follow.
+  let pagesLoaded = 0
+
   onScopeDispose(() => { state = null })
+
+  /**
+   * Starts reading anew, as far as the loaded comments go, when the setting
+   * turned on, the channel changed, or a read failed since.
+   * @returns {boolean} whether reading is allowed
+   */
+  function ensureState() {
+    if (state && isCurrent(state)) return true
+    const read = pagesLoaded > 0 ? startAccountRatingsRead() : null
+    state = read && {
+      read,
+      comments: { continuation: createVideoCommentsContinuation(getVideoId(), getNewestFirst()), wanted: pagesLoaded, read: 0 },
+      replies: new Map(),
+      reading: false
+    }
+    return state !== null
+  }
 
   /**
    * A page of the video's comments loaded.
    * @param {boolean} more whether it continued the loaded ones, rather than starting anew
    */
   function pageLoaded(more) {
-    if (more && state && isCurrent(state)) {
-      state.comments.wanted++
-    } else {
-      // Another channel's ratings start over, as far as the loaded comments go.
-      const wanted = more && state ? state.comments.wanted + 1 : 1
-      const read = startAccountRatingsRead()
-      state = read && {
-        read,
-        comments: { continuation: createVideoCommentsContinuation(getVideoId(), getNewestFirst()), wanted, read: 0 },
-        replies: new Map(),
-        reading: false
-      }
-    }
+    pagesLoaded = more ? pagesLoaded + 1 : 1
+    if (!more) state = null
+    if (!ensureState()) return
+    state.comments.wanted = pagesLoaded
     readPages()
   }
 
@@ -60,8 +71,7 @@ export function useAccountCommentRatings(getVideoId, getNewestFirst) {
    * @param {string} commentId
    */
   function repliesLoaded(commentId) {
-    if (state && !isCurrent(state)) state = null
-    if (!state) return
+    if (!ensureState()) return
     let chain = state.replies.get(commentId)
     if (!chain) {
       chain = { continuation: null, wanted: 0, read: 0 }
