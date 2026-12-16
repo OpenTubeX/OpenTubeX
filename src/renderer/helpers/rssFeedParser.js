@@ -274,6 +274,73 @@ function itemChaptersUrl(item, base) {
 }
 
 /**
+ * Decodes a feed's bytes in the encoding that its byte order mark, its
+ * `Content-Type` charset or its XML declaration names, in that order, as
+ * RFC 7303 describes, and as UTF-8 otherwise.
+ * @param {Uint8Array} bytes
+ * @param {string | null} [contentType]
+ * @returns {string}
+ */
+export function decodeRssFeed(bytes, contentType) {
+  const bom = bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF
+    ? 'utf-8'
+    : bytes[0] === 0xFE && bytes[1] === 0xFF
+      ? 'utf-16be'
+      : bytes[0] === 0xFF && bytes[1] === 0xFE ? 'utf-16le' : null
+  const charset = contentType?.match(/;\s*charset\s*=\s*"?([^";\s]+)/i)?.[1]
+  // The declaration is ASCII in every encoding that it can name.
+  const declared = new TextDecoder('latin1').decode(bytes.subarray(0, 256))
+    .match(/^<\?xml\s[^>]*?\bencoding\s*=\s*["']([A-Za-z][\w.-]*)["']/)?.[1]
+  for (const label of [bom, charset, declared]) {
+    if (!label) continue
+    try {
+      return new TextDecoder(label).decode(bytes)
+    } catch {
+      // Unknown labels fall through to the next source.
+    }
+  }
+  return new TextDecoder().decode(bytes)
+}
+
+/**
+ * @param {string} source
+ * @returns {Document | null} null when the source isn't well-formed XML
+ */
+function parseXml(source) {
+  const document = new DOMParser().parseFromString(source, 'application/xml')
+  return document.getElementsByTagName('parsererror').length > 0 ? null : document
+}
+
+const XML_ENTITIES = new Set(['amp', 'lt', 'gt', 'quot', 'apos'])
+
+/**
+ * Replaces HTML named entities, which XML doesn't define, with character
+ * references, and escapes ampersands that start no reference. CDATA sections
+ * stay unchanged.
+ * @param {string} source
+ */
+function repairEntities(source) {
+  /** @type {Map<string, string>} */
+  const decoded = new Map()
+  const decode = (/** @type {string} */ name) => {
+    let value = decoded.get(name)
+    if (value === undefined) {
+      // HTML documents from DOMParser run no scripts and load nothing.
+      const text = new DOMParser().parseFromString(`&${name};`, 'text/html').documentElement.textContent ?? ''
+      value = text === `&${name};` ? `&amp;${name};` : [...text].map(character => `&#${character.codePointAt(0)};`).join('')
+      decoded.set(name, value)
+    }
+    return value
+  }
+  return source.split(/(<!\[CDATA\[[\s\S]*?\]\]>)/).map((part, index) => index % 2 === 1
+    ? part
+    : part.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi, (match, numeric, name) => numeric
+        ? match
+        : name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;')
+  ).join('')
+}
+
+/**
  * Reads RSS 2.0, RSS 1.0 (RDF) and Atom feeds.
  * @param {string} source
  * @param {string} feedUrl the followed address, which identifies the feed's items
@@ -281,9 +348,11 @@ function itemChaptersUrl(item, base) {
  * @returns {{ title: string, items: RssFeedItem[], image: string | null, isRssHub: boolean }}
  */
 export function parseRssFeed(source, feedUrl, baseUrl = feedUrl) {
-  const document = new DOMParser().parseFromString(source, 'application/xml')
-  const root = document.documentElement
-  if (document.getElementsByTagName('parsererror').length > 0 || !['rss', 'RDF', 'feed'].includes(root.localName)) {
+  let document = parseXml(source)
+  // Hand-written feeds often use HTML entities such as `&nbsp;` or a bare `&`.
+  if (document === null) document = parseXml(repairEntities(source))
+  const root = document?.documentElement
+  if (!root || !['rss', 'RDF', 'feed'].includes(root.localName)) {
     throw new Error('Not an RSS or Atom feed')
   }
 

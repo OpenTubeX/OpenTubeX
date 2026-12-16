@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom'
 const { window } = new JSDOM('')
 globalThis.DOMParser = window.DOMParser
 
-const { htmlToPlainText, MAX_DETAILED_RSS_ITEMS, MAX_RSS_DESCRIPTION_LENGTH, parseRssFeed } = await import('../../src/renderer/helpers/rssFeedParser.js')
+const { decodeRssFeed, htmlToPlainText, MAX_DETAILED_RSS_ITEMS, MAX_RSS_DESCRIPTION_LENGTH, parseRssFeed } = await import('../../src/renderer/helpers/rssFeedParser.js')
 
 const FEED_URL = 'https://podcast.example.test/feed.xml'
 
@@ -77,6 +77,38 @@ test('reads show notes as plain text and leaves out their markup', () => {
 
   assert.equal(items[0].description, 'First paragraph with a link.\n\n• One\n• Two & three\n\nLine\nbreak and spaces')
   assert.equal(items[1].description, 'Escaped summary')
+})
+
+test('decodes feeds in the encoding their header or declaration names', () => {
+  const feed = (/** @type {string} */ declaration) => Uint8Array.from(
+    `<?xml version="1.0"${declaration}?><rss version="2.0"><channel><title>Caf\u00e9 \u20ac</title></channel></rss>`,
+    character => ({ '\u20ac': 0x80 })[character] ?? character.charCodeAt(0))
+  const title = (/** @type {Uint8Array} */ bytes, /** @type {string | null} */ contentType) =>
+    parseRssFeed(decodeRssFeed(bytes, contentType), FEED_URL).title
+
+  assert.equal(title(feed(' encoding="windows-1252"'), 'application/rss+xml'), 'Caf\u00e9 \u20ac')
+  assert.equal(title(feed(''), 'text/xml; charset="ISO-8859-1"'), 'Caf\u00e9 \u20ac')
+  // The header wins over the declaration, and unknown labels fall back to UTF-8.
+  const utf8 = new TextEncoder().encode('<?xml version="1.0" encoding="windows-1252"?><rss version="2.0"><channel><title>Caf\u00e9</title></channel></rss>')
+  assert.equal(title(utf8, 'application/xml; charset=utf-8'), 'Caf\u00e9')
+  assert.equal(title(utf8.subarray(utf8.indexOf(0x3E) + 1), 'text/xml; charset=no-such-encoding'), 'Caf\u00e9')
+})
+
+test('reads feeds with HTML entities and bare ampersands', () => {
+  const { title, items } = parseRssFeed(`<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <title>News &amp; Notes&nbsp;&mdash; R&D</title>
+  <item>
+    <title>Fish & chips &#x2014; &copy; &unknown;</title>
+    <link>https://feed.example.test/item?a=1&b=2</link>
+    <description><![CDATA[<p>Kept &nbsp; as written</p>]]></description>
+  </item>
+</channel></rss>`, FEED_URL)
+
+  assert.equal(title, 'News & Notes\u00a0\u2014 R&D')
+  assert.equal(items[0].title, 'Fish & chips \u2014 \u00a9 &unknown;')
+  assert.equal(items[0].url, 'https://feed.example.test/item?a=1&b=2')
+  assert.throws(() => parseRssFeed('<rss><channel><title>Unclosed</channel></rss>', FEED_URL), /Not an RSS or Atom feed/)
 })
 
 test('reads Atom summaries by their type', () => {
