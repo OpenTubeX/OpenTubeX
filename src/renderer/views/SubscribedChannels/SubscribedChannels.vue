@@ -1537,16 +1537,21 @@ async function findYouTubeChannel(address) {
 }
 
 /**
- * Subscribes the profile to a YouTube channel found at an address.
+ * Subscribes a profile to a YouTube channel found at an address.
+ * @param {string} profileId the profile shown when the address was submitted,
+ *   which switching profiles during the lookup doesn't change
  * @param {{ channelId: string, url: string }} address
  * @returns {Promise<{ platform: string, followed: boolean } | null | undefined>} null when
  *   there is no channel at the address, undefined when the subscription couldn't be saved
+ *   or the profile was deleted meanwhile
  */
-async function subscribeByAddress({ channelId, url }) {
+async function subscribeByAddress(profileId, { channelId, url }) {
   const backendOptions = { preference: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback }
   const channel = await loadChannelSummary(channelId, url, backendOptions, AbortSignal.timeout(30_000))
   if (channel === null) return null
-  const profile = activeProfile.value
+  // Read after the lookup, for the subscriptions saved meanwhile
+  const profile = store.getters.getProfileList.find(prof => prof._id === profileId)
+  if (profile === undefined) return undefined
   if (isProfileSubscribed(profile, channel.id)) return { platform: 'youtube', followed: false }
   // Shows its own message when the subscription can't be saved
   if (!await subscribeToChannel(profile, channel, t, { offerGroups: true })) return undefined
@@ -1562,6 +1567,7 @@ async function addChannel(text) {
   isAdding.value = true
   try {
     const address = text.trim()
+    const profileId = activeProfileId.value
     let result
     const platformChannel = findEnabledPlatformChannel(address)
     if (platformChannel !== null) {
@@ -1570,7 +1576,7 @@ async function addChannel(text) {
     } else {
       const youtubeChannel = await findYouTubeChannel(address)
       if (youtubeChannel === null) throw new PlatformChannelInputError('Not the address of a channel')
-      result = await subscribeByAddress(youtubeChannel)
+      result = await subscribeByAddress(profileId, youtubeChannel)
     }
 
     if (result === null) {
