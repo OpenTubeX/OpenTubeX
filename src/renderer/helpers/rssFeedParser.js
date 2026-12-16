@@ -316,6 +316,8 @@ function parseXml(source) {
 }
 
 const XML_ENTITIES = new Set(['amp', 'lt', 'gt', 'quot', 'apos'])
+// Feeds use a handful of HTML entities; this bounds the work for malformed ones.
+const MAX_REPAIRED_ENTITY_NAMES = 256
 
 /**
  * Replaces HTML named entities, which XML doesn't define, with character
@@ -324,18 +326,21 @@ const XML_ENTITIES = new Set(['amp', 'lt', 'gt', 'quot', 'apos'])
  * @param {string} source
  */
 function repairEntities(source) {
-  /** @type {Map<string, string>} */
-  const decoded = new Map()
-  const decode = (/** @type {string} */ name) => {
-    let value = decoded.get(name)
-    if (value === undefined) {
-      // HTML documents from DOMParser run no scripts and load nothing.
-      const text = new DOMParser().parseFromString(`&${name};`, 'text/html').documentElement.textContent ?? ''
-      value = text === `&${name};` ? `&amp;${name};` : [...text].map(character => `&#${character.codePointAt(0)};`).join('')
-      decoded.set(name, value)
-    }
-    return value
+  const names = new Set()
+  for (const [, name] of source.matchAll(/&([a-z][a-z\d]*);/gi)) {
+    if (!XML_ENTITIES.has(name)) names.add(name)
+    if (names.size === MAX_REPAIRED_ENTITY_NAMES) break
   }
+  // One HTML document decodes them all; DOMParser runs no scripts and loads nothing.
+  const paragraphs = new DOMParser().parseFromString([...names].map(name => `<p>&${name};</p>`).join(''), 'text/html')
+    .querySelectorAll('p')
+  /** @type {Map<string, string>} */
+  const decoded = new Map([...names].map((name, index) => {
+    const text = paragraphs[index]?.textContent ?? ''
+    return [name, text === `&${name};` ? `&amp;${name};` : [...text].map(character => `&#${character.codePointAt(0)};`).join('')]
+  }))
+  // Names past the limit stay as written, escaped.
+  const decode = (/** @type {string} */ name) => decoded.get(name) ?? `&amp;${name};`
   const repair = (/** @type {string} */ text) => text.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi,
     (match, numeric, name) => numeric ? match : name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;')
   // A forward scan, as a lazy regex rescans the rest for each unclosed CDATA opener
