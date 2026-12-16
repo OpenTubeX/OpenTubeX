@@ -2,7 +2,9 @@ import { toRaw } from 'vue'
 import { MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT } from '../../../constants'
 import { DBSearchHistoryHandlers, getDataScope } from '../../../datastores/handlers/index'
 import { getRetentionCutoff } from '../../../history'
+import { searchHistorySyncMarks } from '../../helpers/sync-search-history'
 import {
+  getSearchHistoryEntryKeyFromEntry,
   getSearchHistoryEntryQuery,
   mergeSearchHistoryEntries,
   normalizeSearchHistoryEntry,
@@ -100,7 +102,22 @@ const actions = {
     }
   },
 
-  async removeSearchHistoryEntry({ commit }, _id) {
+  /**
+   * Applies a merge of the synced search history, see `syncSearchHistory`.
+   * @param {any} param0
+   * @param {Parameters<typeof DBSearchHistoryHandlers.mergeSynced>[0]} merge
+   */
+  async applySyncedSearchHistory({ commit }, merge) {
+    const merged = await DBSearchHistoryHandlers.mergeSynced(merge)
+    if (merged !== null) commit('setSearchHistoryEntries', merged)
+  },
+
+  async removeSearchHistoryEntry({ commit, rootGetters, state }, _id) {
+    const entry = state.searchHistoryEntries.find(entry => entry._id === _id)
+    // Sync removes it on the other devices too.
+    if (entry && rootGetters.getSyncServerSyncSearchHistory) {
+      searchHistorySyncMarks.remove(getDataScope(), getSearchHistoryEntryKeyFromEntry(entry))
+    }
     try {
       await DBSearchHistoryHandlers.delete(_id)
       commit('removeSearchHistoryEntryFromList', _id)
@@ -109,7 +126,8 @@ const actions = {
     }
   },
 
-  async removeAllSearchHistoryEntries({ commit }) {
+  async removeAllSearchHistoryEntries({ commit, rootGetters }) {
+    if (rootGetters.getSyncServerSyncSearchHistory) searchHistorySyncMarks.clear(getDataScope())
     try {
       await DBSearchHistoryHandlers.deleteAll()
       commit('setSearchHistoryEntries', [])

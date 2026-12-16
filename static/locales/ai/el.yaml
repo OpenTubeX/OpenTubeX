@@ -1520,6 +1520,8 @@ Settings:
     Clear Channel Index: Εκκαθάριση αποθηκευμένων καναλιών
     Clear Channel Index Confirmation: Εκκαθάριση των αποθηκευμένων καναλιών;
     Channel Index Effect: Οι σελίδες καναλιών δεν θα ανοίγουν πλέον εκτός σύνδεσης και η παλέτα εντολών δεν θα βρίσκει τα βίντεο των συνδρομών σας μέχρι να αποθηκευτούν ξανά. Οι συνδρομές σας δεν θα αλλάξουν.
+    Comment Pins: Καρφιτσωμένα σχόλια
+    Comment Pins Description: Σχόλια που καρφιτσώσατε σε βίντεο και αναρτήσεις, με αντίγραφα που εξακολουθούν να εμφανίζονται όταν το YouTube δεν τα επιστρέφει πλέον.
   Subscription Settings:
     Advanced: Για προχωρημένους
     Pin Header While Scrolling: "Καρφίτσωμα κεφαλίδας σελίδας κατά την κύλιση"
@@ -1943,6 +1945,8 @@ Settings:
     Continue in Browser: 'Συνεχίστε στο πρόγραμμα περιήγησης. Το OpenTubeX θα συνεχίσει μόλις τελειώσετε.'
     Connected with Single Sign-On: 'Συνδέθηκε με ενιαία σύνδεση'
     Delete Single Sign-On Account Hint: 'Θα ανοίξει το πρόγραμμα περιήγησης για να επιβεβαιώσετε τη διαγραφή στον πάροχο σύνδεσής σας.'
+    Syncing search history: Συγχρονισμός ιστορικού αναζήτησης…
+    Syncing pinned comments: Συγχρονισμός καρφιτσωμένων σχολίων…
   Proxy Settings:
     IP Block Recovery Script Path: Σενάριο ανάκτησης από αποκλεισμό IP
     Running IP block recovery script: Εκτέλεση δέσμης ενεργειών αποκατάστασης αποκλεισμού IP

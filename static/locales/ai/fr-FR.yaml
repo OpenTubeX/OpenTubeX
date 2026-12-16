@@ -1493,6 +1493,8 @@ Settings:
     Clear Channel Index: Effacer les chaînes enregistrées
     Clear Channel Index Confirmation: Effacer les chaînes enregistrées ?
     Channel Index Effect: Les pages des chaînes ne pourront plus s’ouvrir hors ligne, et la palette de commandes ne trouvera plus les vidéos de vos abonnements tant qu’elles n’auront pas été enregistrées à nouveau. Vos abonnements ne seront pas modifiés.
+    Comment Pins: Commentaires épinglés
+    Comment Pins Description: Commentaires que vous avez épinglés sur des vidéos et des publications, avec des copies qui restent affichées lorsque YouTube ne les renvoie plus.
   Subscription Settings:
     Advanced: Avancé
     Pin Header While Scrolling: "Épingler l’en-tête de la page pendant le défilement"
@@ -1914,6 +1916,8 @@ Settings:
     Continue in Browser: 'Poursuivez dans votre navigateur. OpenTubeX reprendra une fois que vous aurez terminé.'
     Connected with Single Sign-On: 'Connecté avec l’authentification unique'
     Delete Single Sign-On Account Hint: 'Votre navigateur s’ouvre pour que vous confirmiez la suppression auprès de votre fournisseur d’identité.'
+    Syncing search history: Synchronisation de l’historique de recherche…
+    Syncing pinned comments: Synchronisation des commentaires épinglés…
   Proxy Settings:
     IP Block Recovery Script Path: Script de récupération après blocage IP
     Running IP block recovery script: Exécution du script de récupération après blocage d’IP

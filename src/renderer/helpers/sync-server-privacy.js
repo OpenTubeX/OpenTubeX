@@ -90,6 +90,8 @@ const SYNC_COLLECTION_SHAPES = {
   watchStats: Array.isArray,
   liveReminders: Array.isArray,
   notificationDismissals: isRecord,
+  searchHistory: isRecord,
+  commentPins: isRecord,
   seenVideos: Array.isArray,
   seenPosts: Array.isArray,
   seenRssItems: Array.isArray,
@@ -167,6 +169,8 @@ export function createEmptySyncDocument() {
     watchStats: [],
     liveReminders: [],
     notificationDismissals: { readThrough: 0, clearedThrough: 0, dismissals: [] },
+    searchHistory: { entries: [], removals: [], clearedAt: 0 },
+    commentPins: {},
     seenVideos: [],
     seenPosts: [],
     seenRssItems: [],
@@ -251,6 +255,8 @@ export class EncryptedSyncAdapter {
     this.document.watchStats ??= []
     this.document.liveReminders ??= []
     this.document.notificationDismissals ??= { readThrough: 0, clearedThrough: 0, dismissals: [] }
+    this.document.searchHistory ??= { entries: [], removals: [], clearedAt: 0 }
+    this.document.commentPins ??= {}
     this.document.seenVideos ??= []
     this.document.seenPosts ??= []
     this.document.seenRssItems ??= []
@@ -373,6 +379,10 @@ export class EncryptedSyncAdapter {
   async putLiveReminders(value) { this.#set('liveReminders', structuredClone(value)) }
   async getNotificationDismissals() { return structuredClone(this.document.notificationDismissals) }
   async putNotificationDismissals(value) { this.#set('notificationDismissals', structuredClone(value)) }
+  async getSearchHistory() { return structuredClone(this.document.searchHistory) }
+  async putSearchHistory(value) { this.#set('searchHistory', structuredClone(value)) }
+  async getCommentPins() { return structuredClone(this.document.commentPins) }
+  async putCommentPins(value) { this.#set('commentPins', structuredClone(value)) }
 
   async getSeenVideos() { return structuredClone(this.document.seenVideos) }
 

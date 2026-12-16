@@ -1435,6 +1435,8 @@ Settings:
     Clear Channel Index: Tühjenda salvestatud kanalid
     Clear Channel Index Confirmation: Kas tühjendada salvestatud kanalid?
     Channel Index Effect: Kanalilehti ei saa enam võrguühenduseta avada ja käsupalett ei leia sinu tellimuste videoid enne, kui need on uuesti salvestatud. Sinu tellimusi ei muudeta.
+    Comment Pins: Kinnitatud kommentaarid
+    Comment Pins Description: Videote ja postituste juurde kinnitatud kommentaarid koos koopiatega, mis jäävad nähtavaks ka siis, kui YouTube neid enam ei tagasta.
   Subscription Settings:
     Advanced: Täpsemad seaded
     Pin Header While Scrolling: "Kinnita lehe päis kerimisel"
@@ -1856,6 +1858,8 @@ Settings:
     Continue in Browser: 'Jätka brauseris. OpenTubeX jätkab, kui oled valmis.'
     Connected with Single Sign-On: 'Ühendatud ühekordse sisselogimisega'
     Delete Single Sign-On Account Hint: 'Brauser avaneb, et saaksid kustutamise oma sisselogimisteenuse pakkuja juures kinnitada.'
+    Syncing search history: Otsinguajaloo sünkroonimine…
+    Syncing pinned comments: Kinnitatud kommentaaride sünkroonimine…
   Proxy Settings:
     IP Block Recovery Script Path: IP-blokeeringust taastamise skript
     Running IP block recovery script: IP-blokeeringust taastamise skripti käivitamine

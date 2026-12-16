@@ -1535,6 +1535,8 @@ Settings:
     Clear Channel Index: Opgeslagen kanalen wissen
     Clear Channel Index Confirmation: Opgeslagen kanalen wissen?
     Channel Index Effect: Kanaalpagina's kunnen niet meer offline worden geopend en het opdrachtpalet vindt de video's van je abonnementen pas weer als ze opnieuw zijn opgeslagen. Je abonnementen worden niet gewijzigd.
+    Comment Pins: Vastgezette reacties
+    Comment Pins Description: Reacties die je hebt vastgezet bij video's en posts, met kopieën die zichtbaar blijven als YouTube ze niet meer teruggeeft.
   Subscription Settings:
     Advanced: Geavanceerd
     Pin Header While Scrolling: "Paginakop vastzetten tijdens scrollen"
@@ -1969,6 +1971,8 @@ Settings:
     Continue in Browser: 'Ga verder in je browser. OpenTubeX gaat verder zodra je klaar bent.'
     Connected with Single Sign-On: 'Verbonden met eenmalige aanmelding'
     Delete Single Sign-On Account Hint: 'Je browser wordt geopend zodat je het verwijderen kunt bevestigen bij je aanmeldprovider.'
+    Syncing search history: Zoekgeschiedenis synchroniseren…
+    Syncing pinned comments: Vastgezette reacties synchroniseren…
   Proxy Settings:
     IP Block Recovery Script Path: Script voor herstel na IP-blokkering
     Running IP block recovery script: Herstelscript voor IP-blokkade uitvoeren

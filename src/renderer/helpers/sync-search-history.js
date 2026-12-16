@@ -1,0 +1,277 @@
+// @ts-check
+import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../search-history.js'
+
+/**
+ * A synced search. Devices give the same search their own `_id`, so the
+ * collection names each one by its query and filters, see
+ * `getSearchHistoryEntryKey`.
+ * @typedef {Omit<ReturnType<typeof normalizeSearchHistoryEntry>, '_id'>} SyncedSearch
+ */
+
+/**
+ * The searches of the `searchHistory` collection, and the removals that every
+ * device applies to its own copies. A removal or a clear hides the searches
+ * last made at or before its time.
+ * @typedef {object} SearchHistorySync
+ * @property {SyncedSearch[]} entries Newest first
+ * @property {{ key: string, at: number }[]} removals Searches removed by key
+ * @property {number} clearedAt When the history was last cleared, or 0
+ */
+
+/**
+ * Removals and the last clear of this device that sync has not shared yet.
+ * @typedef {{ removals: { key: string, at: number }[], clearedAt: number }} SearchHistorySyncMarks
+ */
+
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, any>}
+ */
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+const isTime = (/** @type {unknown} */ value) => typeof value === 'number' && Number.isFinite(value) && value > 0
+const compareText = (/** @type {string} */ a, /** @type {string} */ b) => a < b ? -1 : a > b ? 1 : 0
+
+/**
+ * @param {Map<string, number>} removals
+ * @param {unknown} list
+ */
+function addRemovals(removals, list) {
+  if (!Array.isArray(list)) return
+  for (const removal of list) {
+    if (!isRecord(removal) || typeof removal.key !== 'string' || !isTime(removal.at)) continue
+    removals.set(removal.key, Math.max(removals.get(removal.key) ?? 0, removal.at))
+  }
+}
+
+/**
+ * @param {Map<string, number>} removals
+ * @param {number} clearedAt
+ * @param {number | null} cutoff
+ * @returns {{ key: string, at: number }[]}
+ */
+function liveRemovals(removals, clearedAt, cutoff) {
+  // A removal at or before the clear, or the retention cutoff, hides no search
+  // that the clear or the retention leaves.
+  return [...removals]
+    .filter(([, at]) => at > clearedAt && (cutoff === null || at >= cutoff))
+    .map(([key, at]) => ({ key, at }))
+    .sort((a, b) => compareText(a.key, b.key))
+}
+
+/**
+ * Whether the removals and the clear hide a search.
+ * @param {{ lastUpdatedAt: number }} entry
+ * @param {string} key
+ * @param {{ removals: ReadonlyMap<string, number>, clearedAt: number, cutoff: number | null }} marks
+ */
+export function isSearchRemoved(entry, key, { removals, clearedAt, cutoff }) {
+  return entry.lastUpdatedAt <= clearedAt ||
+    entry.lastUpdatedAt <= (removals.get(key) ?? 0) ||
+    (cutoff !== null && entry.lastUpdatedAt < cutoff)
+}
+
+/**
+ * @param {unknown} entry
+ * @returns {SyncedSearch | null}
+ */
+function syncedSearch(entry) {
+  if (!isRecord(entry) || typeof entry.query !== 'string' || !isTime(entry.lastUpdatedAt)) return null
+  const normalized = normalizeSearchHistoryEntry(/** @type {any} */ ({ ...entry, _id: entry.query }))
+  // The same fields in the same order on every device, so devices compare
+  // their merges by their text.
+  /** @type {SyncedSearch} */
+  const search = { query: normalized.query, searchSettings: normalized.searchSettings, lastUpdatedAt: normalized.lastUpdatedAt }
+  if (normalized.linkType !== undefined) search.linkType = normalized.linkType
+  if (normalized.title !== undefined) search.title = normalized.title
+  return search
+}
+
+/**
+ * Orders two copies of the same use of a search, the preferred one first.
+ * @param {SyncedSearch} a
+ * @param {SyncedSearch} b
+ */
+function compareSameUse(a, b) {
+  if ((a.title === undefined) !== (b.title === undefined)) return a.title === undefined ? 1 : -1
+  return compareText(JSON.stringify(a), JSON.stringify(b))
+}
+
+/**
+ * Combines the searches, removals and clears of devices, which any of them may
+ * hold: the newest use of each search, unless a later removal or clear, or the
+ * retention period, hides it.
+ * @param {unknown[]} values Collections, or this device's searches with its removals
+ * @param {number | null} [cutoff] Searches last made before it have expired
+ * @returns {SearchHistorySync}
+ */
+export function mergeSearchHistorySync(values, cutoff = null) {
+  /** @type {Map<string, SyncedSearch>} */
+  const entries = new Map()
+  /** @type {Map<string, number>} */
+  const removals = new Map()
+  let clearedAt = 0
+  for (const value of values) {
+    if (!isRecord(value)) continue
+    if (isTime(value.clearedAt)) clearedAt = Math.max(clearedAt, /** @type {number} */ (value.clearedAt))
+    addRemovals(removals, value.removals)
+    for (const entry of Array.isArray(value.entries) ? value.entries : []) {
+      const search = syncedSearch(entry)
+      if (!search) continue
+      const key = getSearchHistoryEntryKeyFromEntry(/** @type {any} */ (search))
+      const existing = entries.get(key)
+      // The same use can differ by the title that a link save waited for.
+      // Prefer the one with a title, and pick alike on every device.
+      if (!existing || search.lastUpdatedAt > existing.lastUpdatedAt ||
+          (search.lastUpdatedAt === existing.lastUpdatedAt && compareSameUse(search, existing) < 0)) {
+        entries.set(key, search)
+      }
+    }
+  }
+  const marks = { removals, clearedAt, cutoff }
+  return {
+    entries: [...entries]
+      .filter(([key, entry]) => !isSearchRemoved(entry, key, marks))
+      .sort(([keyA, a], [keyB, b]) => b.lastUpdatedAt - a.lastUpdatedAt || compareText(keyA, keyB))
+      .map(([, entry]) => entry),
+    removals: liveRemovals(removals, clearedAt, cutoff),
+    clearedAt,
+  }
+}
+
+/**
+ * @param {SearchHistorySync} left
+ * @param {SearchHistorySync} right
+ */
+function isSameSearchHistorySync(left, right) {
+  return JSON.stringify(left) === JSON.stringify(right)
+}
+
+const MARKS_STORAGE_KEY = 'opentubex.search-history-sync-marks'
+
+/**
+ * The removals and clears of each data scope that the next sync shares. Every
+ * window and the Android background sync share them through the storage.
+ * @param {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null} storage
+ */
+export function createSearchHistorySyncMarks(storage) {
+  // Without a working storage, the marks stay in this window until it closes.
+  /** @type {Record<string, SearchHistorySyncMarks>} */
+  let unsaved = {}
+
+  /** @returns {Record<string, SearchHistorySyncMarks>} */
+  function readAll() {
+    try {
+      const saved = storage ? JSON.parse(storage.getItem(MARKS_STORAGE_KEY) ?? '{}') : unsaved
+      return isRecord(saved) ? saved : {}
+    } catch {
+      return unsaved
+    }
+  }
+
+  /** @param {Record<string, SearchHistorySyncMarks>} all */
+  function writeAll(all) {
+    unsaved = all
+    try {
+      if (Object.keys(all).length === 0) storage?.removeItem(MARKS_STORAGE_KEY)
+      else storage?.setItem(MARKS_STORAGE_KEY, JSON.stringify(all))
+    } catch {}
+  }
+
+  // The shared data has no profile ID, which separate profiles have.
+  const scopeKey = (/** @type {string | null} */ scope) => scope ?? ''
+
+  /**
+   * @param {string | null} scope
+   * @returns {SearchHistorySyncMarks}
+   */
+  function read(scope) {
+    const saved = readAll()[scopeKey(scope)]
+    const removals = new Map()
+    addRemovals(removals, saved?.removals)
+    const clearedAt = isTime(saved?.clearedAt) ? /** @type {number} */ (saved?.clearedAt) : 0
+    return { removals: liveRemovals(removals, clearedAt, null), clearedAt }
+  }
+
+  /**
+   * @param {string | null} scope
+   * @param {(marks: SearchHistorySyncMarks) => SearchHistorySyncMarks} update
+   */
+  function update(scope, update) {
+    const all = readAll()
+    const next = update(read(scope))
+    if (next.removals.length === 0 && next.clearedAt === 0) delete all[scopeKey(scope)]
+    else all[scopeKey(scope)] = next
+    writeAll(all)
+  }
+
+  return {
+    read,
+
+    /**
+     * @param {string | null} scope
+     * @param {string} key The removed search's key
+     * @param {number} [at]
+     */
+    remove(scope, key, at = Date.now()) {
+      update(scope, marks => ({ ...marks, removals: [...marks.removals.filter(removal => removal.key !== key), { key, at }] }))
+    },
+
+    /**
+     * Records a clear, which replaces the removals it covers.
+     * @param {string | null} scope
+     * @param {number} [at]
+     */
+    clear(scope, at = Date.now()) {
+      update(scope, marks => ({ removals: marks.removals.filter(removal => removal.at > at), clearedAt: Math.max(marks.clearedAt, at) }))
+    },
+
+    /**
+     * Forgets the marks a sync uploaded, keeping the ones made since.
+     * @param {string | null} scope
+     * @param {SearchHistorySyncMarks} sent
+     */
+    forget(scope, sent) {
+      const sentAt = new Map(sent.removals.map(removal => [removal.key, removal.at]))
+      update(scope, marks => ({
+        removals: marks.removals.filter(removal => removal.at > (sentAt.get(removal.key) ?? 0)),
+        clearedAt: marks.clearedAt > sent.clearedAt ? marks.clearedAt : 0,
+      }))
+    },
+  }
+}
+
+export const searchHistorySyncMarks = createSearchHistorySyncMarks(typeof localStorage === 'undefined' ? null : localStorage)
+
+/**
+ * Merges this device's search history with the synced one. The searches the
+ * removals hide go on this device too, and the merged collection keeps the
+ * removals so devices that sync later remove them as well.
+ * @param {{ getSearchHistory: () => Promise<unknown>, putSearchHistory: (value: SearchHistorySync) => Promise<void> }} client
+ * @param {{ dispatch: (type: string, payload?: unknown) => Promise<any> }} store
+ * @param {{ dataScope: string | null, cutoff: number | null, marks?: ReturnType<typeof createSearchHistorySyncMarks>, handlers: { find: () => Promise<any[]> } }} options
+ *   `handlers` are the search history's datastore handlers
+ * @returns {Promise<{ merged: SearchHistorySync, sent: SearchHistorySyncMarks }>} the merged
+ *   collection, and the marks of this device it holds
+ */
+export async function syncSearchHistory(client, store, { dataScope, cutoff, marks = searchHistorySyncMarks, handlers }) {
+  // The saved searches, as the Android background sync loads none into the store
+  const [remoteValue, local] = await Promise.all([client.getSearchHistory(), handlers.find()])
+  const remote = mergeSearchHistorySync([remoteValue])
+  const sent = marks.read(dataScope)
+  // Searches saved after this read are newer than every removal, so applying
+  // the merge keeps them, and the sync they schedule uploads them.
+  const merged = mergeSearchHistorySync([
+    { entries: local, ...sent },
+    remote,
+  ], cutoff)
+  await store.dispatch('applySyncedSearchHistory', {
+    entries: merged.entries,
+    removals: merged.removals,
+    clearedAt: merged.clearedAt,
+    cutoff,
+  })
+  if (!isSameSearchHistorySync(merged, remote)) await client.putSearchHistory(merged)
+  return { merged, sent }
+}

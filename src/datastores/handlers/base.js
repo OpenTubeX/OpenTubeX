@@ -11,7 +11,8 @@ import { getSecretCipher } from '../secretCipher'
 import { decodeSettings, encodeSetting, migrateSecretSettings } from '../secretSettings'
 import { MAIN_PROFILE_ID, PlaylistVideoAddResult } from '../../constants'
 import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../history'
-import { mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
+import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
+import { changedCommentPinRecords, normalizeCommentPinRecord } from '../../commentPins.js'
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { WATCH_STATS_MIGRATION_ID, findHistoricalAdjustment, findSearchHistory, findWatchStatsDays } from '../backupReaders.js'
@@ -1683,6 +1684,19 @@ class SearchHistory {
     return findSearchHistory(this.db.searchHistory)
   }
 
+  /**
+   * @param {string} key A `getSearchHistoryEntryKey`
+   * @returns {string | null} its query, or null for a key that is no search's
+   */
+  static keyQuery(key) {
+    try {
+      const parts = JSON.parse(key)
+      return Array.isArray(parts) && typeof parts[0] === 'string' ? parts[0] : null
+    } catch {
+      return null
+    }
+  }
+
   static upsert(searchHistoryEntry) {
     return this.runWrite(() => this._upsert(searchHistoryEntry))
   }
@@ -1720,6 +1734,41 @@ class SearchHistory {
     })
   }
 
+  /**
+   * Applies a sync's merge: removes the searches that its removals, its clear
+   * or the retention period hide, and adds or updates its newer searches.
+   * Searches saved since the sync read them are newer than its removals and stay.
+   * @param {{ entries: object[], removals: { key: string, at: number }[], clearedAt: number, cutoff: number | null }} merge
+   * @returns {Promise<object[] | null>} every saved search, newest first, or null when nothing changed
+   */
+  static mergeSynced({ entries, removals, clearedAt, cutoff }) {
+    return this.runWrite(async () => {
+      const removedAt = new Map(removals.map(({ key, at }) => [key, at]))
+      // Link saves still waiting for their title must not bring removed searches back.
+      this.clearedAt = Math.max(this.clearedAt, clearedAt)
+      for (const { key, at } of removals) {
+        const query = this.keyQuery(key)
+        if (query !== null) this.removedAt.set(query, Math.max(this.removedAt.get(query) ?? -Infinity, at))
+      }
+      const current = await this.db.searchHistory.findAsync({})
+      const kept = current.filter(entry => {
+        const lastUpdatedAt = entry.lastUpdatedAt
+        return lastUpdatedAt > clearedAt && (cutoff === null || lastUpdatedAt >= cutoff) &&
+          lastUpdatedAt > (removedAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity)
+      })
+      const merged = mergeSearchHistoryEntries(kept, entries)
+      const byId = new Map(current.map(entry => [entry._id, entry]))
+      const changed = merged.length !== current.length || merged.some(entry => {
+        const saved = byId.get(entry._id)
+        return saved === undefined || saved.lastUpdatedAt !== entry.lastUpdatedAt || saved.title !== entry.title
+      })
+      if (!changed) return null
+      sortSearchHistoryByLastUpdatedAt(merged)
+      await this.db.searchHistory.replaceAllAsync(merged)
+      return merged
+    })
+  }
+
   static delete(_id) {
     const removedAt = Date.now()
     return this.runWrite(async () => {
@@ -1744,6 +1793,59 @@ class SearchHistory {
     this.clearedAt = Date.now()
     this.removedAt.clear()
     return this.runWrite(() => this.db.searchHistory.removeAsync({}, { multi: true }))
+  }
+}
+
+/**
+ * Personal comment pins, one record per video or post, see `src/commentPins.js`.
+ * A video whose last pin was removed keeps a record without pins, which sync
+ * shares so other devices remove them too.
+ */
+class CommentPins {
+  static db = db
+  /** Merges read the saved pins first, so writes run one at a time. */
+  static runWrite = createSerialQueue()
+
+  static find() {
+    return this.db.commentPins.findAsync({})
+  }
+
+  /** @param {string} _id */
+  static async findOne(_id) {
+    const [record] = await this.db.commentPins.findAsync({ _id })
+    return record ?? null
+  }
+
+  /**
+   * Replaces one video's or post's pins.
+   * @returns {Promise<object>} the saved record
+   */
+  static upsert(record) {
+    return this.runWrite(async () => {
+      const saved = await this.findOne(record._id)
+      // Sync keeps the newest change, so times grow even when the clock went back.
+      const updatedAt = Math.max(record.updatedAt, (saved?.updatedAt ?? 0) + 1)
+      const normalized = normalizeCommentPinRecord({ ...record, updatedAt })
+      await this.db.commentPins.updateAsync({ _id: normalized._id }, normalized, { upsert: true })
+      return normalized
+    })
+  }
+
+  /**
+   * Merges pins from sync, a backup or an older version's storage: the newest
+   * change of each video's pins wins.
+   * @returns {Promise<object[]>} the records that changed
+   */
+  static mergeImported(records) {
+    return this.runWrite(async () => {
+      const changed = changedCommentPinRecords(await this.find(), records)
+      if (changed.length > 0) await this.db.commentPins.replaceManyAsync(changed)
+      return changed
+    })
+  }
+
+  static deleteAll() {
+    return this.runWrite(() => this.db.commentPins.removeAsync({}, { multi: true }))
   }
 }
 
@@ -2381,6 +2483,10 @@ function createScopedHandlers(scope) {
       static clearedAt = -Infinity
       static removedAt = new Map()
     },
+    commentPins: class extends CommentPins {
+      static db = scopedDb
+      static runWrite = createSerialQueue()
+    },
   }
 }
 
@@ -2390,6 +2496,7 @@ const sharedScope = {
   recommendations,
   playlists: Playlists,
   searchHistory: SearchHistory,
+  commentPins: CommentPins,
 }
 
 /**
@@ -2454,6 +2561,7 @@ async function deleteScopeData(scope) {
         await Promise.allSettled([
           handlers.watchStats.runWrite(() => {}),
           handlers.searchHistory.runWrite(() => {}),
+          handlers.commentPins.runWrite(() => {}),
           ...handlers.playlists.pendingVideoInsertions.values(),
         ])
       }
@@ -2483,6 +2591,7 @@ function loadDeferredDatastores() {
     loadProfilesDatastore(),
     db.playlists.loadDatabaseAsync(),
     db.searchHistory.loadDatabaseAsync(),
+    db.commentPins.loadDatabaseAsync(),
     db.subscriptionCache.loadDatabaseAsync(),
     db.liveReminders.loadDatabaseAsync(),
     db.videoMetadataCache.loadDatabaseAsync(),
@@ -2499,6 +2608,7 @@ function compactAllDatastores() {
     db.profiles.compactDatafileAsync(),
     db.playlists.compactDatafileAsync(),
     db.searchHistory.compactDatafileAsync(),
+    db.commentPins.compactDatafileAsync(),
     // IndexedDB stores each browser cache record directly and needs no compaction.
     ...(db.subscriptionCache ? [db.subscriptionCache.compactDatafileAsync()] : []),
     db.tabSession.compactDatafileAsync(),
@@ -2528,6 +2638,7 @@ export {
   Profiles as profiles,
   Playlists as playlists,
   SearchHistory as searchHistory,
+  CommentPins as commentPins,
   SubscriptionCache as subscriptionCache,
   FeedCache as feedCache,
   ChannelIndex as channelIndex,

@@ -24,8 +24,9 @@ async function prepareArchive() {
   function open(name, childField) {
     if (databases.has(name)) return databases.get(name).datastore
     const { filename } = desktopDatastorePaths(profileDirectory, name)
-    // A separate profile's datastore only exists once the profile used it.
-    if (name.startsWith('profile-') && !existsSync(filename)) return emptyDatastore
+    // A separate profile's datastore only exists once the profile used it,
+    // and the comment pins' once the app started with them.
+    if ((name.startsWith('profile-') || name === PROFILE_DATASTORES.commentPins) && !existsSync(filename)) return emptyDatastore
     const database = new DatabaseSync(filename, { readOnly: true })
     // Keep each collection, including playlist children, in one read snapshot.
     database.exec('PRAGMA busy_timeout = 5000; BEGIN')

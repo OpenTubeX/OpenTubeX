@@ -163,6 +163,7 @@ const LIBRARY_CATEGORIES = {
   'feed-cache': 'feedCache',
   'channel-index': 'channelIndex',
   'search-history': 'searchHistory',
+  'comment-pins': 'commentPins',
   history: 'history',
   'watch-stats': 'watchStats',
   recommendations: 'recommendations',

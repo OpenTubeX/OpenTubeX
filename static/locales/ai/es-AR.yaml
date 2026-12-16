@@ -1607,6 +1607,8 @@ Settings:
     Clear Channel Index: Borrar canales guardados
     Clear Channel Index Confirmation: ¿Borrar los canales guardados?
     Channel Index Effect: Las páginas de los canales ya no se van a poder abrir sin conexión y la paleta de comandos no va a encontrar los videos de tus suscripciones hasta que se vuelvan a guardar. Tus suscripciones no van a cambiar.
+    Comment Pins: Comentarios fijados
+    Comment Pins Description: Comentarios que fijaste en videos y publicaciones, con copias que se siguen mostrando cuando YouTube ya no los devuelve.
   Subscription Settings:
     Advanced: Avanzado
     Pin Header While Scrolling: "Fijar el encabezado de la página al desplazarse"
@@ -2049,6 +2051,8 @@ Settings:
     Continue in Browser: 'Continuá en tu navegador. OpenTubeX va a seguir cuando termines.'
     Connected with Single Sign-On: 'Conectado con inicio de sesión único'
     Delete Single Sign-On Account Hint: 'Se va a abrir tu navegador para que confirmes la eliminación con tu proveedor de inicio de sesión.'
+    Syncing search history: Sincronizando el historial de búsqueda…
+    Syncing pinned comments: Sincronizando los comentarios fijados…
   Proxy Settings:
     Proxy Username: Nombre de Usuario del proxy
     Proxy Password: Contraseña del proxy

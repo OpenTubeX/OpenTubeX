@@ -354,6 +354,8 @@ const feedCache = installDatastoreProxy({
 
 const channelIndex = installDatastoreProxy({}, datastoreApi.channelIndex, createSender((...args) => window.ftElectron.dbChannelIndex(...args)))
 
+const commentPins = installDatastoreProxy({}, datastoreApi.commentPins, createSender((...args) => window.ftElectron.dbCommentPins(...args), { scoped: true }))
+
 // Subscription cache requests reach the main process in the order they were
 // made, so a deletion cannot be undone by a write made before it.
 let subscriptionCacheRequests = Promise.resolve()
@@ -454,6 +456,7 @@ export {
   SearchHistory as searchHistory,
   SubscriptionCache as subscriptionCache,
   feedCache,
+  commentPins,
   channelIndex,
   compactAllDatastores,
   backupLibrary,

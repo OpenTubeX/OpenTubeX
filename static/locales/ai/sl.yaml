@@ -1739,6 +1739,8 @@ Settings:
     Clear Channel Index: Počisti shranjene kanale
     Clear Channel Index Confirmation: Želite počistiti shranjene kanale?
     Channel Index Effect: Strani kanalov se ne bodo več odpirale brez povezave, paleta ukazov pa ne bo našla videoposnetkov vaših naročnin, dokler ne bodo znova shranjeni. Vaše naročnine se ne bodo spremenile.
+    Comment Pins: Pripeti komentarji
+    Comment Pins Description: Komentarji, ki ste jih pripeli pod videoposnetke in objave, s kopijami, ki ostanejo prikazane, ko jih YouTube ne vrača več.
   Subscription Settings:
     Advanced: Napredno
     Pin Header While Scrolling: "Pripni glavo strani med drsenjem"
@@ -2216,6 +2218,8 @@ Settings:
     Continue in Browser: 'Nadaljujte v brskalniku. OpenTubeX bo nadaljeval, ko končate.'
     Connected with Single Sign-On: 'Povezano z enotno prijavo'
     Delete Single Sign-On Account Hint: 'Odprl se bo brskalnik, da izbris potrdite pri svojem ponudniku prijave.'
+    Syncing search history: Sinhroniziranje zgodovine iskanja…
+    Syncing pinned comments: Sinhroniziranje pripetih komentarjev…
   Proxy Settings:
     Proxy Warning: OpenTubeX nima vgrajenega posredniškega strežnika, vendar se lahko poveže z zunanjim posredniškim strežnikom, na primer s storitvijo Tor v vašem računalniku ali strežnikom SOCKS5, ki ga ponujajo nekatera navidezna zasebna omrežja. Če ga omogočite, preverite, ali je posredniški strežnik oziroma Tor pravilno nastavljen, sicer OpenTubeX ne bo mogel pridobiti podatkov.
     Proxy Username: Uporabniško ime posredniškega strežnika

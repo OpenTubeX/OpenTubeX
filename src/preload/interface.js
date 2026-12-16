@@ -1102,6 +1102,15 @@ export default {
   dbSubscriptionCache: datastoreRequests(IpcChannels.DB_SUBSCRIPTION_CACHE),
   dbFeedCache: datastoreRequests(IpcChannels.DB_FEED_CACHE),
   dbChannelIndex: datastoreRequests(IpcChannels.DB_CHANNEL_INDEX),
+  dbCommentPins: datastoreRequests(IpcChannels.DB_COMMENT_PINS),
+
+  /**
+   * Comment pins that other windows changed. Windows read the pins of a video
+   * when they show it, so changes made before listening need no buffering.
+   * @param {(event: number, records: object[], scope: string | null) => void} handler
+   * @returns {() => void}
+   */
+  handleSyncCommentPins: handler => subscribe(IpcChannels.SYNC_COMMENT_PINS, ({ event, data, scope }) => handler(event, data, scope ?? null)),
 
   /**
    * @param {(route: string, tabId?: string) => void} handler

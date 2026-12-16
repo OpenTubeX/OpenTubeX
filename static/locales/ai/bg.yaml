@@ -1513,6 +1513,8 @@ Settings:
     Clear Channel Index: Изчистване на запазените канали
     Clear Channel Index Confirmation: Да се изчистят ли запазените канали?
     Channel Index Effect: Страниците на каналите вече няма да се отварят офлайн, а палитрата с команди няма да намира видеоклиповете от абонаментите ви, докато не бъдат запазени отново. Абонаментите ви няма да бъдат променени.
+    Comment Pins: Закачени коментари
+    Comment Pins Description: Коментари, които сте закачили към видеоклипове и публикации, с копия, които остават видими, когато YouTube вече не ги връща.
   Subscription Settings:
     Advanced: Разширени
     Pin Header While Scrolling: "Закачане на заглавната част при превъртане"
@@ -1938,6 +1940,8 @@ Settings:
     Continue in Browser: 'Продължете в браузъра си. OpenTubeX ще продължи, когато приключите.'
     Connected with Single Sign-On: 'Свързано чрез единно влизане'
     Delete Single Sign-On Account Hint: 'Браузърът ви ще се отвори, за да потвърдите изтриването при доставчика си за вход.'
+    Syncing search history: Синхронизиране на историята на търсенето…
+    Syncing pinned comments: Синхронизиране на закачените коментари…
   Proxy Settings:
     IP Block Recovery Script Path: Скрипт за възстановяване при блокиран IP
     Running IP block recovery script: Изпълнение на скрипта за възстановяване след блокиране на IP адреса

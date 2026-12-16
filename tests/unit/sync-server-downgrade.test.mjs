@@ -24,6 +24,11 @@ import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
 import * as syncLive from '../../src/renderer/helpers/sync-server-live.js'
 import { syncLiveReminders } from '../../src/renderer/helpers/sync-live-reminders.js'
 import { syncNotificationDismissals } from '../../src/renderer/helpers/sync-notification-dismissals.js'
+import { createSearchHistorySyncMarks, syncSearchHistory } from '../../src/renderer/helpers/sync-search-history.js'
+import { onCommentPinsSaved, syncCommentPins } from '../../src/renderer/helpers/sync-comment-pins.js'
+import { changedCommentPinRecords, commentPinsByKey } from '../../src/commentPins.js'
+import { getSearchHistoryEntryKey } from '../../src/search-history.js'
+import { getRetentionCutoff } from '../../src/history.js'
 import { mergeNotificationDismissals, normalizeNotificationDismissals } from '../../src/notificationHistory.js'
 import * as subscriptionSettingsSync from '../../src/renderer/helpers/subscription-settings-sync.js'
 import * as playlistPreferencesSync from '../../src/renderer/helpers/playlist-preferences-sync.js'
@@ -66,7 +71,7 @@ const storeSource = await readFile(new URL('../../src/renderer/store/modules/syn
 const schedulerSource = await readFile(new URL('../../src/renderer/helpers/sync-server-scheduler.js', import.meta.url), 'utf8')
 const locksSource = await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')
 
-function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null } = {}) {
+function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [] } = {}) {
   const connectionEvents = new EventTarget()
   const network = { state: connectionState, online }
   const requests = []
@@ -89,7 +94,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     ...overrides,
   }
   const storedReceipts = new Map()
-  const local = { notificationDismissals }
+  const local = { notificationDismissals, searchHistory, commentPins }
   const common = {
     DBSettingHandlers: {
       find: () => settingsReader?.(settings) ?? Object.entries(settings).map(([_id, value]) => ({ _id, value })),
@@ -145,6 +150,21 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     syncSubscriptionSeenPosts,
     syncRssFeedSeenItems,
     syncNotificationDismissals,
+    syncSearchHistory,
+    searchHistorySyncMarks: searchHistoryMarks,
+    syncCommentPins,
+    onCommentPinsSaved,
+    getRetentionCutoff,
+    DBSearchHistoryHandlers: { find: async () => structuredClone(local.searchHistory) },
+    DBCommentPinsHandlers: {
+      find: async () => structuredClone(local.commentPins),
+      async mergeImported(records) {
+        const changed = changedCommentPinRecords(local.commentPins, records)
+        const pins = { ...commentPinsByKey(local.commentPins), ...commentPinsByKey(changed) }
+        local.commentPins = Object.entries(pins).map(([_id, pinState]) => ({ _id, ...pinState }))
+        return changed
+      },
+    },
     notificationHistory: {
       async mergeDismissals(remote) {
         local.notificationDismissals = mergeNotificationDismissals(local.notificationDismissals, remote)
@@ -307,6 +327,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
         const key = action.slice(6)
         settings[key[0].toLowerCase() + key.slice(1)] = value
       }
+      // The datastore's merge, see `SearchHistory.mergeSynced`
+      if (action === 'applySyncedSearchHistory') local.searchHistory = value.entries.map(entry => ({ _id: entry.query, ...entry }))
       if (action === 'updateChannelPlaybackSpeeds') settings.channelPlaybackSpeeds = value
       if (action === 'updateAutoplayVideos') settings.autoplayVideos = value
       if (action === 'updateBaseTheme') settings.baseTheme = value
@@ -3422,6 +3444,56 @@ for (const supported of [true, false]) {
     remote.dismissals = merged.dismissals
     await f.actions.syncWithSyncServer(f.context)
     assert.equal(uploads.length, 1)
+  })
+}
+
+for (const supported of [true, false]) {
+  test(`search history and comment pins sync ${supported ? 'with' : 'only with'} the server capabilities`, async () => {
+    const now = Date.now()
+    const key = query => getSearchHistoryEntryKey(query)
+    const searchHistoryMarks = createSearchHistorySyncMarks(null)
+    searchHistoryMarks.remove(null, key('removed'), now - 1)
+    const remote = {
+      searchHistory: { entries: [{ query: 'remote', lastUpdatedAt: now - 3 }, { query: 'removed', lastUpdatedAt: now - 10 }], removals: [], clearedAt: 0 },
+      commentPins: { 'main:video:remote': { commentIds: ['remote'], commentSnapshots: [], updatedAt: now - 4 } },
+    }
+    const uploads = {}
+    const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncSearchHistory: true, rememberSearchHistory: true, syncServerSyncCommentPins: true }, {
+      encrypted: true,
+      searchHistory: [{ _id: 'local', query: 'local', lastUpdatedAt: now - 5 }, { _id: 'removed', query: 'removed', lastUpdatedAt: now - 10 }],
+      searchHistoryMarks,
+      commentPins: [{ _id: 'main:video:local', commentIds: ['local'], commentSnapshots: [], updatedAt: now - 2 }],
+      respond: async (url, options) => {
+        const collection = url.split('/').at(-1)
+        if (url.endsWith('/health')) return { capabilities: { encrypted_sync: 1, live_sync: 1, search_history: supported ? 1 : 0, comment_pins: supported ? 1 : 0 } }
+        if (url.endsWith('/encrypted_sync')) return { collections: [{ collection: 'searchHistory', revision: 1 }, { collection: 'commentPins', revision: 1 }], legacy_data: false }
+        if (Object.hasOwn(remote, collection)) {
+          if (options.method === 'PUT') {
+            uploads[collection] = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext(collection))
+            return { revision: 2 }
+          }
+          return { revision: 1, payload: await privacy.encryptSyncDocument(remote[collection], f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext(collection)) }
+        }
+      },
+    })
+    await f.actions.syncWithSyncServer(f.context)
+    assert.equal(f.context.state.syncServerStatus, 'success')
+    assert.equal(f.context.state.syncServerSearchHistorySupported, supported)
+    assert.equal(f.context.state.syncServerCommentPinsSupported, supported)
+    if (!supported) {
+      assert.equal(f.requests.some(request => /\/encrypted_sync\/(searchHistory|commentPins)/.test(request.url)), false)
+      // The removal waits for a server that keeps it.
+      assert.deepEqual(searchHistoryMarks.read(null).removals, [{ key: key('removed'), at: now - 1 }])
+      return
+    }
+    // The search removed here goes on the server too, and stays removed for devices that sync later.
+    assert.deepEqual(uploads.searchHistory.entries.map(entry => entry.query), ['remote', 'local'])
+    assert.deepEqual(uploads.searchHistory.removals, [{ key: key('removed'), at: now - 1 }])
+    assert.deepEqual(f.local.searchHistory.map(entry => entry.query), ['remote', 'local'])
+    // Uploaded, so the next syncs share the removal through the server.
+    assert.deepEqual(searchHistoryMarks.read(null).removals, [])
+    assert.deepEqual(Object.keys(uploads.commentPins), ['main:video:local', 'main:video:remote'])
+    assert.deepEqual(f.local.commentPins.map(record => record._id).sort(), ['main:video:local', 'main:video:remote'])
   })
 }
 

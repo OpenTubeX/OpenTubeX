@@ -1576,6 +1576,8 @@ Settings:
     Clear Channel Index: Viŝi konservitajn kanalojn
     Clear Channel Index Confirmation: Ĉu viŝi la konservitajn kanalojn?
     Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
+    Comment Pins: Alpinglitaj komentoj
+    Comment Pins Description: Komentoj, kiujn vi alpinglis ĉe videoj kaj afiŝoj, kun kopioj, kiuj restas montrataj kiam YouTube ne plu redonas ilin.
   Subscription Settings:
     Advanced: Altnivela
     Pin Header While Scrolling: "Fiksi la paĝokapon dum rulumado"
@@ -1997,6 +1999,8 @@ Settings:
     Continue in Browser: 'Daŭrigu en via retumilo. OpenTubeX daŭrigos kiam vi finos.'
     Connected with Single Sign-On: 'Konektita per unuopa ensaluto'
     Delete Single Sign-On Account Hint: 'Via retumilo malfermiĝos, por ke vi konfirmu la forigon ĉe via ensaluta provizanto.'
+    Syncing search history: Sinkronigado de serĉhistorio…
+    Syncing pinned comments: Sinkronigado de alpinglitaj komentoj…
   Proxy Settings:
     IP Block Recovery Script Path: Skripto por restariĝo post IP-bloko
     Running IP block recovery script: Rulado de skripto por restariĝo post IP-bloko

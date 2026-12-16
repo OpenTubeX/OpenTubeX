@@ -1520,6 +1520,8 @@ Settings:
     Clear Channel Index: Tyhjennä tallennetut kanavat
     Clear Channel Index Confirmation: Tyhjennetäänkö tallennetut kanavat?
     Channel Index Effect: Kanavasivuja ei voi enää avata ilman verkkoyhteyttä, eikä komentopaletti löydä tilaustesi videoita ennen kuin ne on tallennettu uudelleen. Tilauksiasi ei muuteta.
+    Comment Pins: Kiinnitetyt kommentit
+    Comment Pins Description: Videoihin ja julkaisuihin kiinnittämäsi kommentit sekä niiden kopiot, jotka näkyvät edelleen, kun YouTube ei enää palauta niitä.
   Subscription Settings:
     Advanced: Lisäasetukset
     Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"
@@ -1943,6 +1945,8 @@ Settings:
     Continue in Browser: 'Jatka selaimessa. OpenTubeX jatkaa, kun olet valmis.'
     Connected with Single Sign-On: 'Yhdistetty kertakirjautumisella'
     Delete Single Sign-On Account Hint: 'Selain avautuu, jotta voit vahvistaa poiston kirjautumispalvelussasi.'
+    Syncing search history: Synkronoidaan hakuhistoriaa…
+    Syncing pinned comments: Synkronoidaan kiinnitettyjä kommentteja…
   Proxy Settings:
     IP Block Recovery Script Path: IP-eston palautusskripti
     Running IP block recovery script: Suoritetaan IP-eston palautuskomentosarjaa

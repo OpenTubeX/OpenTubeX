@@ -427,6 +427,7 @@ import {
   getCommentReplyPinMarker,
   hasPinnedCommentReply,
   loadCommentPins,
+  onCommentPinsChanged,
   mergePinnedCommentSnapshots,
   saveCommentPins
 } from '../../helpers/commentPins'
@@ -688,8 +689,7 @@ function updatePinnedSnapshot(rootId, update) {
   const updated = createCommentPinSnapshot(update(snapshot))
   const commentIds = new Set(personalPinnedCommentIds.value)
   const commentSnapshots = personalPinnedCommentSnapshots.value.map(comment => comment.id === rootId ? updated : comment)
-  personalPinnedCommentSnapshots.value = commentSnapshots
-  saveCommentPins(commentPinStorageKey.value, { commentIds, commentSnapshots })
+  setCommentPins({ commentIds, commentSnapshots })
 }
 
 /**
@@ -824,9 +824,7 @@ function forgetDeletedCommentPins(commentId, rootId) {
     commentSnapshots.push(createCommentPinSnapshot(thread))
   }
 
-  personalPinnedCommentIds.value = commentIds
-  personalPinnedCommentSnapshots.value = commentSnapshots
-  saveCommentPins(commentPinStorageKey.value, { commentIds, commentSnapshots })
+  setCommentPins({ commentIds, commentSnapshots })
 }
 
 /**
@@ -871,9 +869,40 @@ const activeProfileId = computed(() => store.getters.getActiveProfile._id)
 const commentPinStorageKey = computed(() => {
   return getCommentPinStorageKey(activeProfileId.value, props.id, props.isPostComments)
 })
-const initialCommentPinState = loadCommentPins(commentPinStorageKey.value)
-const personalPinnedCommentIds = ref(initialCommentPinState.commentIds)
-const personalPinnedCommentSnapshots = ref(initialCommentPinState.commentSnapshots)
+const personalPinnedCommentIds = ref(new Set())
+const personalPinnedCommentSnapshots = ref([])
+// Bumped by each change of the pins shown, so a read that finishes later
+// cannot undo a pin made meanwhile.
+let commentPinRevision = 0
+
+function showCommentPins({ commentIds, commentSnapshots }) {
+  commentPinRevision++
+  personalPinnedCommentIds.value = commentIds
+  personalPinnedCommentSnapshots.value = commentSnapshots
+}
+
+async function readCommentPins(contentKey) {
+  const revision = ++commentPinRevision
+  try {
+    const pins = await loadCommentPins(contentKey)
+    if (revision === commentPinRevision && contentKey === commentPinStorageKey.value) showCommentPins(pins)
+  } catch (error) {
+    console.error('Unable to load the pinned comments', error)
+  }
+}
+
+/**
+ * Shows and saves the pins of the comments shown.
+ * @param {{ commentIds: Set<string>, commentSnapshots: Comment[] }} pins
+ */
+function setCommentPins(pins) {
+  showCommentPins(pins)
+  saveCommentPins(commentPinStorageKey.value, pins).catch(error => console.error('Unable to save the pinned comments', error))
+}
+
+readCommentPins(commentPinStorageKey.value)
+// Sync and other windows can pin or unpin comments of this video meanwhile.
+onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, showCommentPins))
 let fullscreenScrollTop = 0
 // Bumped whenever the loaded list is replaced, so responses for the previous
 // list (another sort order, a reload, another highlighted comment) are dropped.
@@ -1249,9 +1278,7 @@ function togglePersonalCommentPin(commentId, rootComment) {
     commentSnapshots.push(createCommentPinSnapshot(rootComment))
   }
 
-  personalPinnedCommentIds.value = commentIds
-  personalPinnedCommentSnapshots.value = commentSnapshots
-  saveCommentPins(commentPinStorageKey.value, { commentIds, commentSnapshots })
+  setCommentPins({ commentIds, commentSnapshots })
   clampCommentsScrollAfterRender()
 }
 
@@ -1292,9 +1319,8 @@ function closeSortSheet() {
 }
 
 watch(commentPinStorageKey, (contentKey) => {
-  const pinState = loadCommentPins(contentKey)
-  personalPinnedCommentIds.value = pinState.commentIds
-  personalPinnedCommentSnapshots.value = pinState.commentSnapshots
+  showCommentPins({ commentIds: new Set(), commentSnapshots: [] })
+  readCommentPins(contentKey)
   commentFilterMenuOpen.value = false
   creatorCommentsOnly.value = false
   ownCommentsOnly.value = false

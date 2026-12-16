@@ -29,6 +29,7 @@ test.describe('automatic sync efficiency', () => {
         syncServerSyncWatchStats: false,
         syncServerSyncLiveReminders: false,
         syncServerSyncNotifications: false,
+        syncServerSyncCommentPins: false,
         syncServerSyncSessions: false,
         baseTheme: 'openTubeXDark',
         autoplayVideos: true,

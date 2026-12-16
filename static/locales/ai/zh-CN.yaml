@@ -1520,6 +1520,8 @@ Settings:
     Clear Channel Index: 清除已保存的频道
     Clear Channel Index Confirmation: 要清除已保存的频道吗？
     Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
+    Comment Pins: 已置顶的评论
+    Comment Pins Description: 你在视频和帖子中置顶的评论，以及在 YouTube 不再返回它们时仍会显示的副本。
   Subscription Settings:
     Advanced: 高级
     Pin Header While Scrolling: "滚动时固定页面标题栏"
@@ -1941,6 +1943,8 @@ Settings:
     Continue in Browser: '请在浏览器中继续。完成后 OpenTubeX 将继续。'
     Connected with Single Sign-On: '已通过单点登录连接'
     Delete Single Sign-On Account Hint: '浏览器将打开，以便你在登录提供方处确认删除。'
+    Syncing search history: 正在同步搜索记录…
+    Syncing pinned comments: 正在同步已置顶的评论…
   Proxy Settings:
     IP Block Recovery Script Path: IP 封禁恢复脚本
     Running IP block recovery script: 正在运行 IP 封锁恢复脚本

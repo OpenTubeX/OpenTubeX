@@ -36,6 +36,11 @@ test('Electron and web back up the same data, including playlists whose YouTube 
       { _id: `${scope}unlinked`, playlistName: 'Unlinked', youTube: null, videos: [] },
     ])
     await databases[`${scope}search-history`].insertAsync([{ _id: 'first', query: 'first', lastUpdatedAt: 1 }, { _id: 'second', query: 'second', lastUpdatedAt: 2 }])
+    await databases[`${scope}comment-pins`].insertAsync([
+      { _id: `${scope}main:video:pinned`, commentIds: ['comment'], commentSnapshots: [], updatedAt: 2 },
+      // Only tells sync that the last pin was removed
+      { _id: `${scope}main:video:unpinned`, commentIds: [], commentSnapshots: [], updatedAt: 3 },
+    ])
     await databases[`${scope}watch-stats`].insertAsync([
       { _id: 'day', date: '2026-01-01', seconds: 7 },
       { _id: 'history-watch-time-v1', completedAt: 1, adjustment: { seconds: 3 } },
@@ -61,6 +66,7 @@ test('Electron and web back up the same data, including playlists whose YouTube 
             export const history = databases.history;
             export const watchStats = databases['watch-stats'];
             export const searchHistory = databases['search-history'];
+            export const commentPins = databases['comment-pins'];
             export const recommendations = databases.recommendations;
             export const syncSnapshot = databases['sync-snapshot'];
             export function profileDatastores(id) {
@@ -102,5 +108,6 @@ test('Electron and web back up the same data, including playlists whose YouTube 
     assert.deepEqual(data.playlists.map(playlist => playlist.playlistName).sort(), ['Local', 'Unlinked'])
     assert.deepEqual(data.history.map(record => record.title), ['Newest', 'Legacy'])
     assert.deepEqual(data.watchStats.adjustment, { seconds: 3 })
+    assert.deepEqual(data.commentPins.map(record => record.commentIds), [['comment']])
   }
 })

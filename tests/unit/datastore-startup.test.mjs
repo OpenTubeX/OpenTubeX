@@ -7,7 +7,7 @@ globalThis.__datastoreStartupCalls = calls
 
 const datastoreNames = [
   'settings', 'history', 'watchStats', 'recommendations', 'profiles',
-  'playlists', 'searchHistory', 'subscriptionCache', 'tabSession',
+  'playlists', 'searchHistory', 'commentPins', 'subscriptionCache', 'tabSession',
   'liveReminders', 'videoMetadataCache', 'feedCache'
 ]
 const datastoreModule = datastoreNames.map(name =>

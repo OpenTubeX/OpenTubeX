@@ -1520,6 +1520,8 @@ Settings:
     Clear Channel Index: 保存済みチャンネルを消去
     Clear Channel Index Confirmation: 保存済みチャンネルを消去しますか？
     Channel Index Effect: チャンネルページはオフラインで開けなくなり、再び保存されるまでコマンドパレットで登録チャンネルの動画が見つからなくなります。登録チャンネルは変更されません。
+    Comment Pins: 固定したコメント
+    Comment Pins Description: 動画や投稿で固定したコメントと、YouTube が返さなくなっても表示され続けるそのコピー。
   Subscription Settings:
     Advanced: 詳細設定
     Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
@@ -1941,6 +1943,8 @@ Settings:
     Continue in Browser: 'ブラウザーで続行してください。完了すると OpenTubeX が再開します。'
     Connected with Single Sign-On: 'シングルサインオンで接続済み'
     Delete Single Sign-On Account Hint: 'ブラウザーが開き、ログインプロバイダーで削除を確認できます。'
+    Syncing search history: 検索履歴を同期しています…
+    Syncing pinned comments: 固定したコメントを同期しています…
   Proxy Settings:
     IP Block Recovery Script Path: IPブロック復旧スクリプト
     Running IP block recovery script: IPブロック復旧スクリプトを実行中

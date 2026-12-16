@@ -1522,6 +1522,8 @@ Settings:
     Clear Channel Index: Očisti spremljene kanale
     Clear Channel Index Confirmation: Očistiti spremljene kanale?
     Channel Index Effect: Stranice kanala više se neće moći otvoriti izvan mreže, a paleta naredbi neće pronalaziti videozapise tvojih pretplata dok se ponovno ne spreme. Tvoje se pretplate neće promijeniti.
+    Comment Pins: Prikvačeni komentari
+    Comment Pins Description: Komentari koje ste prikvačili na videozapise i objave, s kopijama koje ostaju prikazane kada ih YouTube više ne vraća.
   Subscription Settings:
     Advanced: Napredno
     Pin Header While Scrolling: "Prikvači zaglavlje stranice pri pomicanju"
@@ -1947,6 +1949,8 @@ Settings:
     Continue in Browser: 'Nastavite u pregledniku. OpenTubeX nastavlja kada završite.'
     Connected with Single Sign-On: 'Povezano jedinstvenom prijavom'
     Delete Single Sign-On Account Hint: 'Otvorit će se preglednik kako biste brisanje potvrdili kod svog pružatelja prijave.'
+    Syncing search history: Sinkronizacija povijesti pretraživanja…
+    Syncing pinned comments: Sinkronizacija prikvačenih komentara…
   Proxy Settings:
     IP Block Recovery Script Path: Skripta za oporavak od blokiranja IP-a
     Running IP block recovery script: Izvršavanje skripte za oporavak nakon blokiranja IP adrese

@@ -771,6 +771,10 @@ test.describe('OpenTubeX sync server', () => {
       ...(capabilities.notification_dismissals === 1
         ? [{ collection: 'notificationDismissals', revision: 1, payload: null }]
         : []),
+      // Search history only syncs when chosen.
+      ...(capabilities.comment_pins === 1
+        ? [{ collection: 'commentPins', revision: 1, payload: null }]
+        : []),
       ...(capabilities.separate_profiles >= 2
         ? [{ collection: 'separateProfiles', revision: 1, payload: null }]
         : [])

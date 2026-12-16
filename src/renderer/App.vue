@@ -340,6 +340,7 @@ import '@fontsource-variable/manrope'
 import '@fontsource-variable/plus-jakarta-sans'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { isAppHidden } from './helpers/appVisibility.js'
+import { migrateLegacyCommentPins } from './helpers/commentPins'
 import { initializeShimmerVisibility } from './helpers/shimmerVisibility.js'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { usePhoneLayout } from './composables/usePhoneLayout'
@@ -1199,6 +1200,8 @@ onMounted(async () => {
     const searchHistoryReady = process.env.IS_ELECTRON
       ? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
       : null
+    // Older versions kept the pins in the local storage. Sync waits for them.
+    const commentPinsReady = profilesReady.then(() => migrateLegacyCommentPins(store.getters.getProfileList), () => {})
     await Promise.all([initialLibraryReady, capacitorIntegrationsReady])
     // A launch link may have opened a page that shows what startup deferred,
     // including another one while those reads ran.
@@ -1219,7 +1222,7 @@ onMounted(async () => {
     if (process.env.IS_ELECTRON) {
       // The preload holds back other windows' changes until the app listens,
       // then passes on those that the reads above do not contain.
-      await searchHistoryReady
+      await Promise.all([searchHistoryReady, commentPinsReady])
       startLibraryServices()
     }
 
@@ -1248,6 +1251,7 @@ onMounted(async () => {
         dataScopeReady.then(() => store.dispatch('ensureHistoryLoaded')),
         dataScopeReady.then(() => store.dispatch('ensurePlaylistsLoaded')),
         searchHistoryReady ?? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries')),
+        commentPinsReady,
       ])
       // Start the services even when a read failed: syncs, refreshes, and
       // writes read what is still missing again and stop while it is.

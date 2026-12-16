@@ -287,7 +287,8 @@ import { BACKUP_SECTIONS } from '../../../helpers/unifiedBackup'
 import { readBackupData } from '../../../../datastores/backupReaders.js'
 import { runBackgroundJob } from '../../../helpers/background-jobs'
 import { isExternalMediaHistoryId, normalizeImportedPlaylistVideos } from '../../../helpers/externalMediaHistory'
-import { backupLibrary, compactAllDatastores, DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBSearchHistoryHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../../datastores/handlers/index'
+import { backupLibrary, compactAllDatastores, DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBCommentPinsHandlers, DBSearchHistoryHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../../datastores/handlers/index'
+import { emitCommentPinsChanged, emitCommentPinsSaved } from '../../../helpers/sync-comment-pins'
 import { forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries, nameImportedPlaylists } from '../../../helpers/youtube-takeout-zip'
 import { dataScopeLoading } from '../../../helpers/sync-data-scope'
 import {
@@ -380,6 +381,7 @@ const backupLabels = computed(() => [
   t('History.History'),
   t('Settings.Data Settings.Search history'),
   t('Home Page.Watch statistics'),
+  t('Settings.Storage Settings.Comment Pins'),
 ])
 
 const importSectionLabels = computed(() => ({
@@ -413,13 +415,14 @@ async function readImportState(sections, scope = null) {
     history: () => withDataScope(scope, () => DBHistoryHandlers.find()),
     searchHistory: () => withDataScope(scope, () => DBSearchHistoryHandlers.find()),
     watchStats: () => withDataScope(scope, () => DBWatchStatsHandlers.find()),
+    commentPins: () => withDataScope(scope, () => DBCommentPinsHandlers.find()),
   }
   return Object.fromEntries(await Promise.all(sections.filter(section => Object.hasOwn(readers, section))
     .map(async section => [section, await readers[section]()])))
 }
 
 /**
- * Merges a backup's playlists, history, search history and watch statistics
+ * Merges a backup's playlists, history, search history, watch statistics and comment pins
  * into a data scope. The app shows the result when the scope is active.
  * @param {string | null} scope
  * @param {Set<string>} selected
@@ -453,6 +456,13 @@ async function restoreBackupSections(scope, selected, data) {
   if (selected.has('watchStats') && data.watchStats) {
     await inScope(() => DBWatchStatsHandlers.mergeBackup(data.watchStats))
     if (active()) await store.dispatch('grabWatchStats')
+  }
+  if (selected.has('commentPins') && data.commentPins) {
+    // A restored pin is newer than none, but older changes than the saved ones lose.
+    const changed = await inScope(() => DBCommentPinsHandlers.mergeImported(data.commentPins))
+    emitCommentPinsChanged(changed)
+    // Sync shares them with the other devices.
+    if (changed.length > 0) emitCommentPinsSaved()
   }
 }
 

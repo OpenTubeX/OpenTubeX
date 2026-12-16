@@ -86,7 +86,7 @@ test('exports only selected backup categories and offers only those categories o
   await dataSection.getByRole('button', { name: 'Export backup' }).click()
   const choices = page.locator('.settingsSubpageContent')
   const checkboxes = choices.getByRole('checkbox')
-  await expect(checkboxes).toHaveCount(6)
+  await expect(checkboxes).toHaveCount(7)
   for (const checkbox of await checkboxes.all()) {
     await expect(checkbox).toBeChecked()
     await checkbox.locator('+ label').click()
@@ -126,7 +126,7 @@ test('keeps backup export choices usable at narrow widths', { tag: '@scale' }, a
   const choices = page.locator('.settingsSubpageContent')
   for (const width of [1600, 390]) {
     await page.setViewportSize({ width, height: 800 })
-    await expect(choices.getByRole('checkbox')).toHaveCount(6)
+    await expect(choices.getByRole('checkbox')).toHaveCount(7)
     const button = choices.getByRole('button', { name: 'Export selected data' })
     await expect(button).toBeVisible()
     await expect.poll(() => choices.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)

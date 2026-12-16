@@ -3,6 +3,7 @@ import { DBActions, SyncEvents } from '../../constants.js'
 import { isChannelIndexChannelWrite, isChannelIndexId, isChannelIndexIdList, isChannelIndexPlaylistWrite, isChannelIndexTabWrite } from '../../channelIndex.js'
 import { isFeedCacheChange } from '../../feedCache.js'
 import { normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels.js'
+import { normalizeCommentPinRecord } from '../../commentPins.js'
 import { seenMarksSettingId, shownSeenMarksSetting } from '../../subscriptionSeenMarkSettings.js'
 import { getDataScope } from '../handlers/dataScope.js'
 import { check, defineDatastoreApi, parseStoredDocument, SEEN_MARKS_SYNC_EVENT } from './protocol.js'
@@ -256,10 +257,41 @@ export const searchHistory = defineDatastoreApi('search history', {
   mergeImported: {
     broadcast: (_args, entries) => overwrite(entries),
   },
+  mergeSynced: {
+    validate: ([merge]) => {
+      check(merge !== null && typeof merge === 'object' && Array.isArray(merge.entries) && Array.isArray(merge.removals) &&
+        merge.removals.every((/** @type {any} */ removal) => typeof removal?.key === 'string' && Number.isFinite(removal?.at)) &&
+        Number.isFinite(merge.clearedAt), 'invalid synced search history')
+      if (merge.cutoff !== null) checkCutoff(merge.cutoff, 'search history')
+    },
+    broadcast: (_args, merged) => merged !== null ? overwrite(merged) : null,
+  },
   deleteOlderThan: {
     validate: ([cutoff]) => checkCutoff(cutoff, 'search history'),
     // find() sorts the list, as OVERWRITE expects.
     broadcast: (_args, remaining) => remaining !== null ? overwrite(remaining) : null,
+  },
+})
+
+/** @param {unknown} record */
+const isCommentPinRecord = record => normalizeCommentPinRecord(record) !== null
+
+// Personal comment pins, see src/commentPins.js. Other windows reload the pins
+// of the videos they show, so the changes need no store mutations.
+export const commentPins = defineDatastoreApi('comment pins', {
+  find: { reply: stringify, parse },
+  findOne: { validate: ([_id]) => check(typeof _id === 'string' && _id !== '', 'invalid comment pins key') },
+  upsert: {
+    validate: ([record]) => check(isCommentPinRecord(record), 'invalid comment pins'),
+    broadcast: (_args, record) => upsert([record]),
+  },
+  mergeImported: {
+    validate: ([records]) => check(Array.isArray(records), 'invalid comment pins'),
+    broadcast: (_args, changed) => changed.length > 0 ? upsert(changed) : null,
+  },
+  deleteAll: {
+    broadcast: () => ({ event: SyncEvents.GENERAL.DELETE_ALL }),
+    reply: nothing,
   },
 })
 

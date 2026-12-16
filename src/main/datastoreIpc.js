@@ -493,6 +493,13 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
     dispatch(datastoreApi.feedCache, request, { event, syncChannel: IpcChannels.SYNC_FEED_CACHE, scope: null, store: baseHandlers.feedCache })
   ))
 
+  // Personal comment pins. Windows read the pins of each video they show, and
+  // reload them when another window changes them.
+  handleDatastoreRequests(IpcChannels.DB_COMMENT_PINS, async (event, request) => {
+    const { scope, handlers } = await resolveScope(request.scope)
+    return dispatch(datastoreApi.commentPins, request, { event, syncChannel: IpcChannels.SYNC_COMMENT_PINS, scope, store: handlers.commentPins })
+  })
+
   // Channel pages saved for offline use and searches, see src/channelIndex.js.
   // Windows read it for each page, so it needs no syncing between them.
   handleDatastoreRequests(IpcChannels.DB_CHANNEL_INDEX, (event, request) => (

@@ -1520,6 +1520,8 @@ Settings:
     Clear Channel Index: Vymazať uložené kanály
     Clear Channel Index Confirmation: Vymazať uložené kanály?
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
+    Comment Pins: Pripnuté komentáre
+    Comment Pins Description: Komentáre, ktoré ste pripli k videám a príspevkom, s kópiami, ktoré zostanú zobrazené, aj keď ich YouTube už nevracia.
   Subscription Settings:
     Advanced: Rozšírené
     Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"
@@ -1941,6 +1943,8 @@ Settings:
     Continue in Browser: 'Pokračujte v prehliadači. OpenTubeX bude pokračovať, keď skončíte.'
     Connected with Single Sign-On: 'Pripojené jednotným prihlásením'
     Delete Single Sign-On Account Hint: 'Otvorí sa prehliadač, aby ste mohli odstránenie potvrdiť u svojho poskytovateľa prihlásenia.'
+    Syncing search history: Synchronizuje sa história vyhľadávania…
+    Syncing pinned comments: Synchronizujú sa pripnuté komentáre…
   Proxy Settings:
     IP Block Recovery Script Path: Skript na obnovu po blokovaní IP
     Running IP block recovery script: Spúšťa sa skript na obnovenie po zablokovaní IP adresy

@@ -18,7 +18,7 @@ export const WATCH_STATS_MIGRATION_ID = 'history-watch-time-v1'
  * }} BackupDatastore
  */
 
-/** @typedef {'playlists' | 'history' | 'searchHistory' | 'watchStats'} BackupCollection */
+/** @typedef {'playlists' | 'history' | 'searchHistory' | 'watchStats' | 'commentPins'} BackupCollection */
 
 /**
  * A library to back up: the datastores of each data scope, the profiles and the settings.
@@ -74,6 +74,9 @@ export function backupReaders(openDatastore) {
     history: async () => newestUniqueHistoryRecords(await openDatastore('history').findAsync({})).records
       .map(migrateLegacyHistoryRecord),
     searchHistory: () => findSearchHistory(openDatastore('searchHistory')),
+    // The records that only tell sync about removed pins restore nothing.
+    commentPins: async () => (await openDatastore('commentPins').findAsync({}))
+      .filter(record => Array.isArray(record.commentIds) && record.commentIds.length > 0),
     async watchStats() {
       const datastore = openDatastore('watchStats')
       const [records, adjustment] = await Promise.all([findWatchStatsDays(datastore), findHistoricalAdjustment(datastore)])

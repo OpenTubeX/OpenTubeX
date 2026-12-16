@@ -1535,6 +1535,8 @@ Settings:
     Clear Channel Index: ניקוי הערוצים השמורים
     Clear Channel Index Confirmation: לנקות את הערוצים השמורים?
     Channel Index Effect: דפי ערוצים לא ייפתחו עוד במצב לא מקוון, ולוח הפקודות לא ימצא את הסרטונים של המינויים שלך עד שיישמרו שוב. המינויים שלך לא ישתנו.
+    Comment Pins: תגובות מוצמדות
+    Comment Pins Description: תגובות שהצמדת בסרטונים ובפוסטים, עם עותקים שממשיכים להופיע כש-YouTube כבר לא מחזיר אותן.
   Subscription Settings:
     Advanced: מתקדם
     Pin Header While Scrolling: "הצמדת כותרת העמוד בזמן גלילה"
@@ -1969,6 +1971,8 @@ Settings:
     Continue in Browser: 'יש להמשיך בדפדפן. OpenTubeX ימשיך כשתסיימו.'
     Connected with Single Sign-On: 'מחובר עם כניסה אחידה'
     Delete Single Sign-On Account Hint: 'הדפדפן ייפתח כדי שתוכלו לאשר את המחיקה אצל ספק ההתחברות שלכם.'
+    Syncing search history: מסנכרן את היסטוריית החיפוש…
+    Syncing pinned comments: מסנכרן תגובות מוצמדות…
   Proxy Settings:
     IP Block Recovery Script Path: סקריפט שחזור מחסימת IP
     Running IP block recovery script: סקריפט ההתאוששות מחסימת IP פועל
