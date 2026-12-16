@@ -110,7 +110,7 @@ endorsed by, maintained by, or supported by the FreeTube project.
 ### Feeds and platforms
 
 * Organize subscriptions into groups, choose per channel whether videos, Shorts, live streams, or posts appear, and get upload or live notifications
-* Follow channels on Twitch, SoundCloud, PeerTube, Rumble, Odysee, and Dailymotion, and conferences on media.ccc.de, without an account, and browse live streams and chat on the Twitch page
+* Follow channels on Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, and Bilibili, and conferences on media.ccc.de, without an account, and browse live streams and chat on the Twitch page
 * Follow RSS and Atom feeds and podcasts next to your YouTube subscriptions, and play video or audio links from other sites supported by yt-dlp
 * Turn on local recommendations, search your watch history, and view watch-time charts
 

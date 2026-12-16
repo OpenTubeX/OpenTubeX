@@ -1,3 +1,4 @@
+import bilibili from '../platforms/bilibili.js'
 import dailymotion from '../platforms/dailymotion.js'
 import twitch from '../platforms/twitch.js'
 import { httpsUrl } from '../platforms/normalize.js'
@@ -10,7 +11,7 @@ import { isTwitchLogin, TWITCH_EMBED_HOSTS, TWITCH_HOSTS } from '../twitchUrls.j
 const MAX_RESPONSE_BYTES = 1_000_000
 const REQUEST_TIMEOUT_MS = 3000
 /** The only hosts that the platforms' channel lookups may request */
-const PLATFORM_API_HOSTS = { twitch: new URL(TWITCH_GQL_URL).host, dailymotion: 'api.dailymotion.com' }
+const PLATFORM_API_HOSTS = { twitch: new URL(TWITCH_GQL_URL).host, dailymotion: 'api.dailymotion.com', bilibili: 'app.bilibili.com', bilibiliLive: 'api.live.bilibili.com' }
 
 /**
  * @typedef {(url: string, options: RequestInit) => Promise<Response>} Fetcher
@@ -47,6 +48,44 @@ export function boundedPlatformFetch(fetchPage, host) {
 }
 
 /**
+ * Names the streamer of a Bilibili live room, whose metadata from yt-dlp names
+ * nobody, so that its page links the streamer's channel like videos do.
+ * @param {Record<string, unknown>} info
+ * @param {Fetcher} fetchPage
+ * @returns {Promise<Record<string, unknown>>} the metadata, with the streamer where they were found
+ */
+export async function completeYtDlpCreator(info, fetchPage) {
+  if (info.uploader_id) return info
+  let roomId
+  try {
+    const pageUrl = new URL(info.webpage_url)
+    roomId = pageUrl.protocol === 'https:' && pageUrl.hostname === 'live.bilibili.com'
+      ? pageUrl.pathname.match(/^\/([1-9]\d{0,15})$/)?.[1]
+      : undefined
+  } catch {
+    return info
+  }
+  if (!roomId) return info
+  try {
+    const fetchRoom = boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.bilibiliLive)
+    const response = await fetchRoom(`https://${PLATFORM_API_HOSTS.bilibiliLive}/live_user/v1/UserInfo/get_anchor_in_room?roomid=${roomId}`, {})
+    const anchor = response.ok ? (await response.json())?.data?.info : null
+    const uid = Number.isSafeInteger(anchor?.uid) && anchor.uid > 0 ? String(anchor.uid) : null
+    if (!uid) return info
+    const name = typeof anchor.uname === 'string' ? anchor.uname.trim() : ''
+    const avatar = httpsUrl(anchor.face)
+    return {
+      ...info,
+      uploader_id: uid,
+      ...(name && !info.uploader ? { uploader: name } : {}),
+      ...(avatar && !info.uploader_avatar ? { uploader_avatar: avatar } : {})
+    }
+  } catch {
+    return info
+  }
+}
+
+/**
  * Resolve a creator image from yt-dlp metadata or a public creator profile.
  * Only known first-party endpoints are requested; arbitrary extractor URLs
  * must not become main-process network requests.
@@ -76,6 +115,11 @@ export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage) {
     }
     if (findPlatformByHost(pageUrl.hostname)?.id === 'dailymotion' && typeof info.uploader_id === 'string' && /^[a-zA-Z0-9]+$/.test(info.uploader_id)) {
       const channel = await dailymotion.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.dailymotion), info.uploader_id)
+      return channel?.avatar || null
+    }
+    const bilibiliCreatorUrl = getBilibiliCreatorUrl(info)
+    if (bilibiliCreatorUrl) {
+      const channel = await bilibili.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.bilibili), new URL(bilibiliCreatorUrl).pathname.slice(1))
       return channel?.avatar || null
     }
     return await scrapeCreatorAvatar(pageUrl, httpsUrl(info.uploader_url), fetchPage)
@@ -152,9 +196,25 @@ export function getDailymotionCreatorUrl(info) {
 }
 
 /**
+ * Bilibili videos name their uploader's mid, and live rooms after `completeYtDlpCreator`.
+ * @param {Record<string, unknown>} info
+ */
+export function getBilibiliCreatorUrl(info) {
+  try {
+    const pageUrl = new URL(info.webpage_url)
+    if (pageUrl.protocol !== 'https:' || findPlatformByHost(pageUrl.hostname)?.id !== 'bilibili') return null
+    return typeof info.uploader_id === 'string' && /^[1-9]\d{0,19}$/.test(info.uploader_id)
+      ? `https://space.bilibili.com/${info.uploader_id}`
+      : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * The creator's page on platforms whose metadata from yt-dlp doesn't link it.
  * @param {Record<string, unknown>} info
  */
 export function getCreatorUrl(info) {
-  return getTwitchCreatorUrl(info) ?? getDailymotionCreatorUrl(info)
+  return getTwitchCreatorUrl(info) ?? getDailymotionCreatorUrl(info) ?? getBilibiliCreatorUrl(info)
 }
