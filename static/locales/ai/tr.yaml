@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Bildirimler
       System and In-App: Sistem ve uygulama içi
+      In-App Only: Yalnızca uygulama içi
       System Only: Yalnızca sistem
       Off: Kapalı
     Auto Load Next Page:
@@ -2942,7 +2943,7 @@ Tooltips:
     Remember Tab Navigation History: Her sekmenin geri ve ileri gezinme geçmişi kaydedilir ve OpenTubeX yeniden başlatıldığında geri yüklenir.
     Yattee Server: OpenTubeX'un videoları, kanalları, oynatma listelerini ve arama sonuçlarını yüklediği yattee-server örneği. Kullanıcı adı ve parola yalnızca bu cihazda saklanır.
     Proxy Videos Through Yattee Server: Video ve ses akışlarını sunucu üzerinden aktarır. Sunucu sizinle aynı internet bağlantısını kullanmıyorsa bunu açık bırakın, çünkü YouTube akışları yalnızca onları isteyen adrese sunar. Önizleme görselleri her zaman doğrudan YouTube'dan yüklenir.
-    Notifications: OpenTubeX’in sizi canlı yayınlar, yeni yüklemeler ve otomatik indirmeler hakkında nasıl bilgilendireceğini seçin. Sistem ve uygulama içi seçeneğinde bildirimler OpenTubeX’i kullanırken uygulamanın içinde, aksi hâlde sistem bildirimi olarak görünür ve zil onları saklar. Kapalı, bildirim seçeneklerini de gizler.
+    Notifications: OpenTubeX’in sizi canlı yayınlar, yeni yüklemeler ve otomatik indirmeler hakkında nasıl bilgilendireceğini seçin. Sistem ve uygulama içi seçeneğinde bildirimler OpenTubeX’i kullanırken uygulamanın içinde, aksi hâlde sistem bildirimi olarak görünür ve zil onları saklar. Yalnızca uygulama içi seçeneğinde bildirimler yalnızca OpenTubeX’in içinde görünür ve zil kaçırdıklarınızı saklar. Kapalı, bildirim seçeneklerini de gizler.
     Ignore System Haptics Setting: Android ayarlarında dokunma geri bildirimi kapalı olsa bile uzun basmalarda ve hareketlerde titreşim ver.
     Share Menu Playlist: Sistem paylaşım menüsündeki oynatma listesi girişi videoları bu oynatma listesine kaydeder.
     Content Language: "YouTube'un çevrilmiş başlıklar ve açıklamalar, tarihler ve sayılar için kullandığı dil. Yalnızca yerel API."

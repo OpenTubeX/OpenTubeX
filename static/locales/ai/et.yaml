@@ -701,6 +701,7 @@ Settings:
     Notifications:
       Notifications: Teavitused
       System and In-App: Süsteem ja rakenduses
+      In-App Only: Ainult rakenduses
       System Only: Ainult süsteem
       Off: Väljas
     Auto Load Next Page:
@@ -2860,7 +2861,7 @@ Tooltips:
     Remember Tab Navigation History: Iga vahelehe edasi- ja tagasiliikumise ajalugu salvestatakse ning taastatakse OpenTubeX-i taaskäivitamisel.
     Yattee Server: Server, millel töötab yattee-server ja kust OpenTubeX laadib videoid, kanaleid, esitusloendeid ja otsingutulemusi. Kasutajanimi ja salasõna salvestatakse ainult selles seadmes.
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
-    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
+    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Valikuga Ainult rakenduses ilmuvad need ainult OpenTubeXis ja kell hoiab alles need, mis sul kahe silma vahele jäid. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
     Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
     Content Language: "Keel, mida YouTube kasutab tõlgitud pealkirjade ja kirjelduste, kuupäevade ja arvude jaoks. Ainult kohalik API."

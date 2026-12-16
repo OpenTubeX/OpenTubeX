@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Aviseringar
       System and In-App: System och i appen
+      In-App Only: Endast i appen
       System Only: Endast system
       Off: Av
     Auto Load Next Page:
@@ -2943,7 +2944,7 @@ Tooltips:
     Remember Tab Navigation History: Varje fliks bakåt- och framåthistorik sparas och återställs när OpenTubeX startas om.
     Yattee Server: Den yattee-server-instans som OpenTubeX hämtar videor, kanaler, spellistor och sökresultat från. Användarnamnet och lösenordet lagras bara på den här enheten.
     Proxy Videos Through Yattee Server: Skickar video- och ljudströmmar via servern. Låt detta vara aktiverat om inte servern använder samma internetanslutning som du, eftersom YouTube bara levererar strömmar till den adress som begärde dem. Miniatyrbilder läses alltid in direkt från YouTube.
-    Notifications: Välj hur OpenTubeX meddelar dig om livesändningar, nya uppladdningar och automatiska nedladdningar. Med System och i appen visas aviseringar i OpenTubeX medan du använder det och annars som systemaviseringar, och klockan sparar dem. Av döljer även aviseringsalternativen.
+    Notifications: Välj hur OpenTubeX meddelar dig om livesändningar, nya uppladdningar och automatiska nedladdningar. Med System och i appen visas aviseringar i OpenTubeX medan du använder det och annars som systemaviseringar, och klockan sparar dem. Med Endast i appen visas de bara i OpenTubeX, och klockan sparar dem du har missat. Av döljer även aviseringsalternativen.
     Ignore System Haptics Setting: Vibrera vid långa tryck och gester även när beröringsåterkoppling är avstängd i Androids inställningar.
     Share Menu Playlist: Spellisteposten i systemets delningsmeny sparar videor i den här spellistan.
     Content Language: "Språket som YouTube använder för översatta titlar och beskrivningar, datum och antal. Bara lokalt API."

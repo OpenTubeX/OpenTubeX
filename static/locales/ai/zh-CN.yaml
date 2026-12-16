@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: 通知
       System and In-App: 系统和应用内
+      In-App Only: 仅应用内
       System Only: 仅系统
       Off: 关闭
     Auto Load Next Page:
@@ -2942,7 +2943,7 @@ Tooltips:
     Remember Tab Navigation History: 保存每个标签页的前进和后退导航历史，并在 OpenTubeX 重新启动时恢复。
     Yattee Server: OpenTubeX 用于加载视频、频道、播放列表和搜索结果的 yattee-server 实例。用户名和密码仅保存在此设备上。
     Proxy Videos Through Yattee Server: 通过服务器中转视频和音频流。除非服务器与你使用同一个互联网连接，否则请保持开启，因为 YouTube 只向请求流的地址提供流。缩略图始终直接从 YouTube 加载。
-    Notifications: 选择 OpenTubeX 如何通知你直播、新上传内容和自动下载。选择“系统和应用内”时，使用 OpenTubeX 期间通知显示在应用内，其他时候显示为系统通知，并保存在铃铛中。“关闭”还会隐藏通知选项。
+    Notifications: 选择 OpenTubeX 如何通知你直播、新上传内容和自动下载。选择“系统和应用内”时，使用 OpenTubeX 期间通知显示在应用内，其他时候显示为系统通知，并保存在铃铛中。选择“仅应用内”时，通知只显示在 OpenTubeX 内，错过的通知保存在铃铛中。“关闭”还会隐藏通知选项。
     Ignore System Haptics Setting: 即使在 Android 设置中关闭了触摸反馈，长按和手势时也会振动。
     Share Menu Playlist: 系统分享菜单中的播放列表选项会将视频保存到此播放列表。
     Content Language: "YouTube 用于翻译后的标题和说明、日期及数量的语言。仅限本地 API。"

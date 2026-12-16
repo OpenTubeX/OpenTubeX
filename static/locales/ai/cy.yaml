@@ -786,6 +786,7 @@ Settings:
     Notifications:
       Notifications: Hysbysiadau
       System and In-App: System ac yn yr ap
+      In-App Only: Yn yr ap yn unig
       System Only: System yn unig
       Off: I ffwrdd
     Auto Load Next Page:
@@ -2980,7 +2981,7 @@ Tooltips:
     Remember Tab Navigation History: Caiff hanes llywio yn ôl ac ymlaen pob tab ei gadw a'i adfer pan fydd OpenTubeX yn ailgychwyn.
     Yattee Server: Yr enghraifft yattee-server y mae OpenTubeX yn llwytho fideos, sianeli, rhestrau chwarae a chanlyniadau chwilio ohoni. Dim ond ar y ddyfais hon y caiff yr enw defnyddiwr a'r cyfrinair eu storio.
     Proxy Videos Through Yattee Server: Yn trosglwyddo ffrydiau fideo a sain drwy'r gweinydd. Gadewch hwn ymlaen oni bai bod y gweinydd yn rhannu eich cysylltiad rhyngrwyd, oherwydd dim ond i'r cyfeiriad a ofynnodd amdanynt y mae YouTube yn gweini ffrydiau. Mae lluniau bach bob amser yn llwytho'n uniongyrchol o YouTube.
-    Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
+    Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Gyda Yn yr ap yn unig, mae hysbysiadau’n ymddangos yn OpenTubeX yn unig, ac mae’r gloch yn cadw’r rhai a golloch. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
     Ignore System Haptics Setting: Dirgrynu wrth bwyso’n hir ac ar ystumiau hyd yn oed pan fydd adborth cyffwrdd wedi’i ddiffodd yng ngosodiadau Android.
     Share Menu Playlist: Mae cofnod rhestr chwarae dewislen rannu’r system yn cadw fideos i’r rhestr chwarae hon.
     Content Language: "Yr iaith y mae YouTube yn ei defnyddio ar gyfer teitlau a disgrifiadau wedi'u cyfieithu, dyddiadau a rhifau. API lleol yn unig."

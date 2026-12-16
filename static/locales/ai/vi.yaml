@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Thông báo
       System and In-App: Hệ thống và trong ứng dụng
+      In-App Only: Chỉ trong ứng dụng
       System Only: Chỉ hệ thống
       Off: Tắt
     Auto Load Next Page:
@@ -2959,7 +2960,7 @@ Tooltips:
     Remember Tab Navigation History: Lịch sử điều hướng tới và lui của từng thẻ sẽ được lưu và khôi phục khi OpenTubeX khởi động lại.
     Yattee Server: Máy chủ yattee-server mà OpenTubeX dùng để tải video, kênh, danh sách phát và kết quả tìm kiếm. Tên người dùng và mật khẩu chỉ được lưu trên thiết bị này.
     Proxy Videos Through Yattee Server: Chuyển tiếp luồng video và âm thanh qua máy chủ. Hãy giữ tùy chọn này bật, trừ khi máy chủ dùng chung kết nối Internet với bạn, vì YouTube chỉ cung cấp luồng cho địa chỉ đã yêu cầu chúng. Ảnh xem trước luôn được tải trực tiếp từ YouTube.
-    Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Tắt cũng ẩn các tùy chọn thông báo.
+    Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Với Chỉ trong ứng dụng, thông báo chỉ xuất hiện trong OpenTubeX, và chuông sẽ lưu giữ những thông báo bạn đã bỏ lỡ. Tắt cũng ẩn các tùy chọn thông báo.
     Ignore System Haptics Setting: Rung khi nhấn giữ và thực hiện cử chỉ ngay cả khi phản hồi chạm bị tắt trong cài đặt Android.
     Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
     Content Language: "Ngôn ngữ YouTube dùng cho tiêu đề và mô tả đã dịch, ngày tháng và số đếm. Chỉ dành cho API cục bộ."

@@ -764,6 +764,7 @@ Settings:
     Notifications:
       Notifications: Notifications
       System and In-App: System and in-app
+      In-App Only: In-app only
       System Only: System only
       Off: Off
     Auto Load Next Page:
@@ -2817,7 +2818,7 @@ Tooltips:
     Remember Tab Navigation History: Each tab's back and forward navigation history is saved and restored when OpenTubeX restarts.
     Yattee Server: The yattee-server instance that OpenTubeX loads videos, channels, playlists and search results from. The username and password are only stored on this device.
     Proxy Videos Through Yattee Server: Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube.
-    Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. Off also hides the notification options.
+    Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. With In-app only, they appear only inside OpenTubeX, and the bell keeps the ones you missed. Off also hides the notification options.
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.
     Share Menu Playlist: The playlist entry of the system share menu saves videos to this playlist.
     Untranslated Languages: "Languages you read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text."

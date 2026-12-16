@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Notifikasi
       System and In-App: Sistem dan di aplikasi
+      In-App Only: Hanya di aplikasi
       System Only: Hanya sistem
       Off: Nonaktif
     Auto Load Next Page:
@@ -2958,7 +2959,7 @@ Tooltips:
     Remember Tab Navigation History: Riwayat navigasi mundur dan maju setiap tab disimpan lalu dipulihkan saat OpenTubeX dimulai ulang.
     Yattee Server: Instans yattee-server tempat OpenTubeX memuat video, kanal, daftar putar, dan hasil pencarian. Nama pengguna dan kata sandi hanya disimpan di perangkat ini.
     Proxy Videos Through Yattee Server: Meneruskan stream video dan audio melalui server. Biarkan tetap aktif kecuali server menggunakan koneksi internet yang sama dengan Anda, karena YouTube hanya mengirim stream ke alamat yang memintanya. Thumbnail selalu dimuat langsung dari YouTube.
-    Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Nonaktif juga menyembunyikan opsi notifikasi.
+    Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Dengan Hanya di aplikasi, notifikasi hanya muncul di dalam OpenTubeX, dan lonceng menyimpan yang Anda lewatkan. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
     Share Menu Playlist: Entri daftar putar di menu berbagi sistem menyimpan video ke daftar putar ini.
     Content Language: "Bahasa yang digunakan YouTube untuk judul dan deskripsi terjemahan, tanggal, dan jumlah. Hanya API lokal."

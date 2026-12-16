@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Tilkynningar
       System and In-App: Kerfi og í forritinu
+      In-App Only: Aðeins í forritinu
       System Only: Aðeins kerfi
       Off: Slökkt
     Auto Load Next Page:
@@ -2958,7 +2959,7 @@ Tooltips:
     Remember Tab Navigation History: Ferill fyrir aftur- og áframflakk hvers flipa er vistaður og endurheimtur þegar OpenTubeX er endurræst.
     Yattee Server: Tilvik yattee-server sem OpenTubeX sækir myndskeið, rásir, spilunarlista og leitarniðurstöður frá. Notandanafnið og lykilorðið eru aðeins geymd á þessu tæki.
     Proxy Videos Through Yattee Server: Beinir mynd- og hljóðstreymum í gegnum netþjóninn. Hafðu kveikt á þessu nema netþjónninn deili nettengingunni þinni, því YouTube afhendir streymi aðeins því vistfangi sem bað um þau. Smámyndir hlaðast alltaf beint frá YouTube.
-    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Slökkt felur einnig tilkynningavalkostina.
+    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Með Aðeins í forritinu birtast þær aðeins í OpenTubeX, og bjallan geymir þær sem þú misstir af. Slökkt felur einnig tilkynningavalkostina.
     Ignore System Haptics Setting: Titra við langt ýtt og bendingar jafnvel þegar slökkt er á snertisvörun í stillingum Android.
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: "Tungumálið sem YouTube notar fyrir þýdda titla og lýsingar, dagsetningar og fjölda. Aðeins staðbundna API-ið."

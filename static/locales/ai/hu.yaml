@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Értesítések
       System and In-App: Rendszer és alkalmazáson belül
+      In-App Only: Csak alkalmazáson belül
       System Only: Csak rendszer
       Off: Ki
     Auto Load Next Page:
@@ -2943,7 +2944,7 @@ Tooltips:
     Remember Tab Navigation History: Az egyes lapok vissza- és előrelépési előzményeinek mentése, majd visszaállítása az OpenTubeX újraindításakor.
     Yattee Server: Az a yattee-server-példány, amelyről az OpenTubeX a videókat, csatornákat, lejátszási listákat és keresési találatokat tölti be. A felhasználónév és a jelszó csak ezen az eszközön tárolódik.
     Proxy Videos Through Yattee Server: A videó- és hangadatfolyamokat a kiszolgálón keresztül továbbítja. Hagyja bekapcsolva, kivéve ha a kiszolgáló ugyanazt az internetkapcsolatot használja, mint Ön, mert a YouTube csak annak a címnek küldi az adatfolyamokat, amely kérte őket. A bélyegképek mindig közvetlenül a YouTube-ról töltődnek be.
-    Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Ki az értesítési beállításokat is elrejti.
+    Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Csak alkalmazáson belül beállításnál az értesítések csak az OpenTubeX-ben jelennek meg, és a csengő megőrzi azokat, amelyekről lemaradtál. A Ki az értesítési beállításokat is elrejti.
     Ignore System Haptics Setting: Rezgés hosszú nyomáskor és kézmozdulatoknál akkor is, ha az érintési visszajelzés ki van kapcsolva az Android beállításaiban.
     Share Menu Playlist: A rendszer megosztási menüjének lejátszásilista-bejegyzése ebbe a lejátszási listába menti a videókat.
     Content Language: "A nyelv, amelyet a YouTube a lefordított címekhez és leírásokhoz, a dátumokhoz és a számokhoz használ. Csak helyi API."

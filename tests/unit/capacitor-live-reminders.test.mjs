@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { showsInAppNotifications, showsSystemNotifications } from '../../src/notificationModes.js'
 
 const systemNotifications = { calls: [], all: [] }
 const [{ closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getTwitchLocalNotificationId }] = await importWithStubs([sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')], {
@@ -108,6 +109,8 @@ async function loadCapacitorReminder(notifications, context = {}) {
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     Date: class extends Date { static now() { return clock.now } },
     getLiveReminderTarget: videoId => ({ kind: 'live-reminder', path: `/watch/${videoId}` }),
+    showsInAppNotifications,
+    showsSystemNotifications,
     setTimeout,
     clearTimeout,
     isAppHidden: () => context.document?.visibilityState !== 'visible',
@@ -496,4 +499,38 @@ test('a reminder synced while turning notifications off failed waits for them to
 
   await applyCapacitorNotificationMode('both')
   assert.deepEqual([...scheduled.values()].map(notification => notification.extra.videoId).sort(), ['first', 'second'])
+})
+
+test('in-app only schedules no system alarm and shows a due reminder in the visible app', async () => {
+  const calls = []
+  const timers = []
+  const loaded = await loadCapacitorReminder({
+    checkPermissions: async () => { calls.push(['checkPermissions']); return { display: 'granted' } },
+    registerActionTypes: async () => {},
+    addListener: async () => ({ remove() {} }),
+    getAll: async () => ({ notifications: [] }),
+    getPending: async () => ({ notifications: [] }),
+    cancel: async () => {},
+    schedule: async ({ notifications }) => { calls.push(['schedule', notifications[0].id]) },
+  }, {
+    document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} },
+    setTimeout: (callback, delay) => { timers.push({ callback, delay }); return timers.length },
+    clearTimeout: () => {},
+    capacitorNotificationHistory: { add: entries => entries.map((entry, index) => ({ ...entry, id: String(index), read: false })), list: async () => [] },
+  })
+  await loaded.applyCapacitorNotificationMode('inApp')
+  const shown = []
+  await loaded.initializeCapacitorLiveReminderActions(() => {}, entry => shown.push(entry))
+
+  assert.equal(await loaded.liveReminder.schedule(reminder(START + 60_000)), true)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(calls, [])
+  // The app follows its own record, as the system holds no alarm.
+  const timer = timers.at(-1)
+  assert.equal(timer.delay, 60_000)
+  loaded.clock.now = START + 60_000
+  await timer.callback()
+  assert.deepEqual(shown.map(entry => entry.path), ['/watch/premiere'])
+  assert.equal(await loaded.liveReminder.get('premiere'), null)
+  assert.deepEqual(calls, [])
 })

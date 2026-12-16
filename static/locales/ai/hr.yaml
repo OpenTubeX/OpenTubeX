@@ -787,6 +787,7 @@ Settings:
     Notifications:
       Notifications: Obavijesti
       System and In-App: Sustav i u aplikaciji
+      In-App Only: Samo u aplikaciji
       System Only: Samo sustav
       Off: Isključeno
     Auto Load Next Page:
@@ -2976,7 +2977,7 @@ Tooltips:
     Remember Tab Navigation History: Povijest kretanja unatrag i naprijed sprema se za svaku karticu i vraća pri ponovnom pokretanju aplikacije OpenTubeX.
     Yattee Server: yattee-server instanca iz koje OpenTubeX učitava videa, kanale, zbirke i rezultate pretraživanja. Korisničko ime i lozinka spremaju se samo na ovom uređaju.
     Proxy Videos Through Yattee Server: Prosljeđuje video i audio tokove putem poslužitelja. Ostavite ovo uključeno, osim ako poslužitelj dijeli vašu internetsku vezu, jer YouTube šalje tokove samo na adresu koja ih je zatražila. Minijature se uvijek učitavaju izravno s YouTubea.
-    Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Isključeno skriva i opcije obavijesti.
+    Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Uz Samo u aplikaciji obavijesti se prikazuju samo u OpenTubeXu, a zvono čuva one koje si propustio. Isključeno skriva i opcije obavijesti.
     Ignore System Haptics Setting: Vibriraj pri dugom pritisku i gestama čak i kada je povratna informacija na dodir isključena u postavkama Androida.
     Share Menu Playlist: Stavka zbirke u izborniku dijeljenja sustava sprema videozapise u ovu zbirku.
     Content Language: "Jezik koji YouTube koristi za prevedene naslove i opise, datume i brojeve. Samo lokalni API."

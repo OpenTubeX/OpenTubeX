@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Upozornenia
       System and In-App: Systém a v aplikácii
+      In-App Only: Iba v aplikácii
       System Only: Iba systém
       Off: Vypnuté
     Auto Load Next Page:
@@ -2942,7 +2943,7 @@ Tooltips:
     Remember Tab Navigation History: História prechádzania späť a dopredu sa pre každú kartu uloží a obnoví po opätovnom spustení OpenTubeX.
     Yattee Server: Inštancia yattee-server, z ktorej OpenTubeX načítava videá, kanály, playlisty a výsledky vyhľadávania. Používateľské meno a heslo sa ukladajú iba v tomto zariadení.
     Proxy Videos Through Yattee Server: Smeruje video a zvukové streamy cez server. Nechajte túto možnosť zapnutú, pokiaľ server nepoužíva rovnaké internetové pripojenie ako vy, pretože YouTube poskytuje streamy iba adrese, ktorá si ich vyžiadala. Náhľady sa vždy načítavajú priamo z YouTube.
-    Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Vypnuté skryje aj možnosti upozornení.
+    Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Pri možnosti Iba v aplikácii sa upozornenia zobrazujú len v OpenTubeX a zvonček uchováva tie, ktoré ste zmeškali. Vypnuté skryje aj možnosti upozornení.
     Ignore System Haptics Setting: Vibrovať pri dlhom stlačení a gestách, aj keď je v nastaveniach Androidu vypnutá odozva pri dotyku.
     Share Menu Playlist: Položka playlistu v systémovej ponuke zdieľania ukladá videá do tohto playlistu.
     Content Language: "Jazyk, ktorý YouTube používa pre preložené názvy a popisy, dátumy a počty. Len lokálne API."

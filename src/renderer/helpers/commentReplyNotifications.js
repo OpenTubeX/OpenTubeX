@@ -2,6 +2,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { ref } from 'vue'
 
 import store from '../store/index'
+import { showsInAppNotifications, showsSystemNotifications } from '../../notificationModes'
 import i18n from '../i18n/index'
 import { createLocalCommentsClient, getLocalCommunityPostComments } from './api/local'
 import { extractNumberFromString } from './feed-metadata'
@@ -427,7 +428,8 @@ async function announce(kind, thread, commentId, title, body, likes = undefined)
       title,
       body,
       thumbnail,
-      history: mode === 'both'
+      history: showsInAppNotifications(mode),
+      system: showsSystemNotifications(mode)
     })
     return
   }
@@ -442,7 +444,7 @@ async function announce(kind, thread, commentId, title, body, likes = undefined)
   const granted = (await LocalNotifications.checkPermissions()).display === 'granted'
   // Notifications may have been turned off meanwhile.
   if (!isCommentWatchingEnabled()) return
-  if (store.getters.getNotificationMode === 'both') {
+  if (showsInAppNotifications(store.getters.getNotificationMode)) {
     const [entry] = capacitorNotificationHistory.add([{ title, body, ...(thumbnail ? { thumbnail } : {}), ...target }])
     // Read on another device already
     if (!entry || entry.read) return
@@ -451,7 +453,7 @@ async function announce(kind, thread, commentId, title, body, likes = undefined)
       return
     }
   }
-  if (!granted || store.getters.getNotificationMode === 'off') return
+  if (!granted || !showsSystemNotifications(store.getters.getNotificationMode)) return
   await LocalNotifications.schedule({
     notifications: [{
       id: getCommentLocalNotificationId(kind, commentId, likes),

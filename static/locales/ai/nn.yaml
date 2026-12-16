@@ -805,6 +805,7 @@ Settings:
     Notifications:
       Notifications: Varsel
       System and In-App: System og i appen
+      In-App Only: Berre i appen
       System Only: Berre system
       Off: Av
     Auto Load Comments:
@@ -3253,7 +3254,7 @@ Tooltips:
     Remember Tab Navigation History: Historikken for fram- og tilbakenavigering i kvar fane vert lagra og gjenoppretta når OpenTubeX startar på nytt.
     Yattee Server: Førekomsten av yattee-server som OpenTubeX lastar inn videoar, kanalar, spelelistar og søkeresultat frå. Brukarnamnet og passordet blir berre lagra på denne eininga.
     Proxy Videos Through Yattee Server: Sender video- og lydstraumar vidare gjennom tenaren. La dette vere på med mindre tenaren deler internettilkoplinga di, fordi YouTube berre leverer straumar til adressa som bad om dei. Miniatyrbilete blir alltid lasta direkte frå YouTube.
-    Notifications: Vel korleis OpenTubeX varslar deg om direktesendingar, nye opplastingar og automatiske nedlastingar. Med System og i appen blir varsel viste i OpenTubeX medan du brukar det, og elles som systemvarsel, og bjella tek vare på dei. Av gøymer òg varselvala.
+    Notifications: Vel korleis OpenTubeX varslar deg om direktesendingar, nye opplastingar og automatiske nedlastingar. Med System og i appen blir varsel viste i OpenTubeX medan du brukar det, og elles som systemvarsel, og bjella tek vare på dei. Med Berre i appen blir dei berre viste i OpenTubeX, og bjella tek vare på dei du gjekk glipp av. Av gøymer òg varselvala.
     Ignore System Haptics Setting: Vibrer ved lange trykk og rørsler sjølv når berøringstilbakemelding er slått av i Android-innstillingane.
     Share Menu Playlist: Spelelisteoppføringa i delingsmenyen til systemet lagrar videoar i denne spelelista.
     Content Language: "Språket YouTube brukar for omsette titlar og skildringar, datoar og tal. Berre lokalt API."

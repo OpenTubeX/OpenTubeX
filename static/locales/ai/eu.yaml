@@ -785,6 +785,7 @@ Settings:
     Notifications:
       Notifications: Jakinarazpenak
       System and In-App: Sistema eta aplikazioan
+      In-App Only: Aplikazioan soilik
       System Only: Sistema soilik
       Off: Desaktibatuta
     Auto Load Next Page:
@@ -2952,7 +2953,7 @@ Tooltips:
     Remember Tab Navigation History: Fitxa bakoitzaren atzerako eta aurrerako nabigazio-historia gorde eta leheneratzen da OpenTubeX berrabiaraztean.
     Yattee Server: OpenTubeXk bideoak, kanalak, erreprodukzio-zerrendak eta bilaketa-emaitzak kargatzeko erabiltzen duen yattee-server instantzia. Erabiltzaile-izena eta pasahitza gailu honetan soilik gordetzen dira.
     Proxy Videos Through Yattee Server: Bideo- eta audio-jarioak zerbitzariaren bidez igortzen ditu. Utzi gaituta, zerbitzariak zure Interneteko konexioa partekatzen ez badu behintzat, YouTubek jarioak eskatu dituen helbideari soilik bidaltzen baitizkio. Miniaturak beti YouTubetik zuzenean kargatzen dira.
-    Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
+    Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Aplikazioan soilik aukerarekin, OpenTubeX-en bakarrik agertzen dira, eta kanpaiak galdu dituzunak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
     Share Menu Playlist: Sistemaren partekatze-menuko erreprodukzio-zerrendaren sarrerak bideoak zerrenda honetan gordetzen ditu.
     Content Language: "YouTube-k itzulitako izenburu eta deskribapenetarako, datetarako eta zenbaketetarako erabiltzen duen hizkuntza. API lokala soilik."

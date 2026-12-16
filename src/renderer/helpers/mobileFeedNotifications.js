@@ -1,6 +1,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 import store from '../store/index'
+import { showsInAppNotifications, showsSystemNotifications } from '../../notificationModes'
 import { deliverAndroidNotification } from './androidBackgroundSync.js'
 import { isAppHidden } from './appVisibility'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
@@ -13,7 +14,7 @@ import { isNotificationQuietTime } from './notificationQuietHours'
  * during quiet hours. Android shows it like an upload, or leaves it to the
  * visible app, which adds it to the history. iOS adds it to the history, and
  * shows it in the app while that is visible, otherwise as a system
- * notification.
+ * notification unless notifications show only in the app.
  * @param {object} notification
  * @param {{ title: string, body: string, thumbnail?: string }} notification.content
  * @param {{ kind: string, path: string, query: Record<string, string> }} notification.target the content's route in the history
@@ -28,14 +29,15 @@ export async function deliverMobileFeedNotification({ content, target, android, 
       ...android,
       ...content,
       silent: isNotificationQuietTime,
-      history: store.getters.getNotificationMode === 'both'
+      history: showsInAppNotifications(store.getters.getNotificationMode),
+      system: showsSystemNotifications(store.getters.getNotificationMode)
     })
     return
   }
   // Checked first, as the system suspends hidden apps, also during the check,
   // so the app may be visible again once it returns
   const granted = (await LocalNotifications.checkPermissions()).display === 'granted'
-  if (store.getters.getNotificationMode === 'both') {
+  if (showsInAppNotifications(store.getters.getNotificationMode)) {
     const [entry] = capacitorNotificationHistory.add([{ ...content, ...target }])
     // Read on another device already
     if (!entry || entry.read) return
@@ -44,7 +46,7 @@ export async function deliverMobileFeedNotification({ content, target, android, 
       return
     }
   }
-  if (!granted || !isWanted()) return
+  if (!granted || !isWanted() || !showsSystemNotifications(store.getters.getNotificationMode)) return
   // After the checks, during which quiet time can begin
   const silent = isNotificationQuietTime()
   await LocalNotifications.schedule({

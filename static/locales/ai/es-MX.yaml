@@ -817,6 +817,7 @@ Settings:
     Notifications:
       Notifications: Notificaciones
       System and In-App: Sistema y en la app
+      In-App Only: Solo en la app
       System Only: Solo sistema
       Off: Desactivadas
     Auto Load Next Page:
@@ -3302,7 +3303,7 @@ Tooltips:
     Remember Tab Navigation History: El historial de navegación hacia atrás y hacia delante de cada pestaña se guarda y restaura al reiniciar OpenTubeX.
     Yattee Server: La instancia de yattee-server desde la que OpenTubeX carga videos, canales, listas de reproducción y resultados de búsqueda. El nombre de usuario y la contraseña solo se guardan en este dispositivo.
     Proxy Videos Through Yattee Server: Retransmite los flujos de video y audio a través del servidor. Déjalo activado a menos que el servidor comparta tu conexión a internet, ya que YouTube solo entrega los flujos a la dirección que los solicitó. Las miniaturas siempre se cargan directamente desde YouTube.
-    Notifications: Elige cómo te avisa OpenTubeX sobre transmisiones en vivo, videos nuevos y descargas automáticas. Con Sistema y en la app, las notificaciones aparecen dentro de OpenTubeX mientras lo usas y como notificaciones del sistema en otro caso, y la campana las guarda. Desactivadas también oculta las opciones de notificación.
+    Notifications: Elige cómo te avisa OpenTubeX sobre transmisiones en vivo, videos nuevos y descargas automáticas. Con Sistema y en la app, las notificaciones aparecen dentro de OpenTubeX mientras lo usas y como notificaciones del sistema en otro caso, y la campana las guarda. Con Solo en la app, aparecen solo dentro de OpenTubeX, y la campana guarda las que te perdiste. Desactivadas también oculta las opciones de notificación.
     Ignore System Haptics Setting: Vibrar al mantener presionado y con gestos aunque la respuesta táctil esté desactivada en la configuración de Android.
     Share Menu Playlist: La opción de lista de reproducción del menú para compartir del sistema guarda los videos en esta lista.
     Content Language: "El idioma que usa YouTube para los títulos y las descripciones traducidos, las fechas y los recuentos. Solo API local."

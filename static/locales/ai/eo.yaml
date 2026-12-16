@@ -856,6 +856,7 @@ Settings:
     Notifications:
       Notifications: Sciigoj
       System and In-App: Sistemo kaj en la aplikaĵo
+      In-App Only: Nur en la aplikaĵo
       System Only: Nur sistemo
       Off: Malŝaltitaj
     Auto Load Next Page:
@@ -3027,7 +3028,7 @@ Tooltips:
     Switch to New Tabs: "“Malfermi en nova langeto” kaj {modifier}+klako sur ligilo ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
-    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
+    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Kun Nur en la aplikaĵo, ili aperas nur en OpenTubeX, kaj la sonorilo konservas tiujn, kiujn vi maltrafis. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
     Content Language: "La lingvo, kiun YouTube uzas por tradukitaj titoloj kaj priskriboj, datoj kaj nombroj. Nur loka API."

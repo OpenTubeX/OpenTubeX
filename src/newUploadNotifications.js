@@ -6,7 +6,7 @@ import { isWithinDailyWindow, minuteOfDay } from './renderer/helpers/digitalWell
  * feed types that subscription refreshes fetch.
  * @param {{
  *   enabled: boolean,
- *   mode?: 'both' | 'system' | 'off',
+ *   mode?: import('./notificationModes.js').NotificationMode,
  *   thumbnailUrl?: string | null,
  *   subscriptions: object[],
  *   hiddenFeedTypes?: string[],
@@ -34,7 +34,8 @@ export function createUploadNotificationConfiguration({ enabled, mode = 'both', 
       }))
     : {}
   if (Object.keys(channels).length === 0) return { enabled: false }
-  // Android keeps a history and defers to the visible app only with both.
+  // Android keeps a history and defers to the visible app with both and in-app only,
+  // and shows no system notifications with in-app only.
   // The thumbnail URL has an {id} placeholder for the video ID.
   return { enabled: true, mode, titles, channels, ...(thumbnailUrl ? { thumbnailUrl } : {}), ...(quietHours ? { quietHours } : {}), ...(originalTitles ? { originalTitles } : {}) }
 }

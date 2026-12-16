@@ -2,6 +2,7 @@ import { computed, shallowRef } from 'vue'
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 import store from '../store/index'
+import { showsSystemNotifications } from '../../notificationModes'
 import { getPlatformFetch } from './platformFetch'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
@@ -799,6 +800,8 @@ store.watch((_, getters) => getters.getFollowedChannels, (channels, previous) =>
 })
 
 export async function requestCapacitorNotificationPermission() {
+  // In-app only shows no system notifications, so it needs no permission.
+  if (!showsSystemNotifications(store.getters.getNotificationMode)) return false
   try {
     let status = await LocalNotifications.checkPermissions()
     if (status.display === 'prompt' || status.display === 'prompt-with-rationale') {
