@@ -20,33 +20,44 @@ let loadedSignInId = null
 /** @type {Promise<unknown>} the error of a failed read, or null */
 let loading = Promise.resolve(null)
 let listening = false
+/**
+ * What other windows removed while a read is under way, which its older
+ * snapshot still has: some ratings, or `all` of the sign-in's.
+ * @type {{ ids: Set<string>, all: boolean } | null}
+ */
+let removedDuringRead = null
 
 /**
- * Reads the saved ratings once per sign-in, and deletes those of earlier ones.
+ * Reads the saved ratings once per sign-in. Those of earlier sign-ins stay
+ * hidden until the limit drops them, as sign-out deletes them already.
  * @param {string} signInId
  */
 function load(signInId) {
   if (loadedSignInId === signInId) return loading
   loadedSignInId = signInId
+  const removed = { ids: new Set(), all: false }
+  removedDuringRead = removed
   loading = (async () => {
-    const ratings = await DBCommentRatingHandlers.find()
-    if (loadedSignInId !== signInId) return
+    let ratings
+    try {
+      ratings = await DBCommentRatingHandlers.find()
+    } finally {
+      if (removedDuringRead === removed) removedDuringRead = null
+    }
+    if (loadedSignInId !== signInId) return null
     // Changes of other windows that arrived during the read are newer.
     for (const [id, rating] of stored) {
       if (rating.signInId !== signInId) stored.delete(id)
     }
-    const earlier = []
-    for (const rating of ratings) {
-      if (rating.signInId !== signInId) earlier.push(rating._id)
-      else if (!stored.has(rating._id)) stored.set(rating._id, rating)
+    if (!removed.all) {
+      for (const rating of ratings) {
+        if (rating.signInId === signInId && !stored.has(rating._id) && !removed.ids.has(rating._id)) stored.set(rating._id, rating)
+      }
     }
     // After filling them, so the changes made since the read apply on top.
     if (!listening) {
       listening = true
       DBCommentRatingHandlers.onChange(applyChange)
-    }
-    if (earlier.length > 0) {
-      await DBCommentRatingHandlers.delete(earlier).catch(error => console.error('Could not delete earlier comment ratings', error))
     }
     return null
   })().catch(error => {
@@ -78,6 +89,7 @@ function applyChange(event, data) {
     // A sign-in ended, see `deleteSignIn`
     case SyncEvents.GENERAL.DELETE_ALL:
       if (data !== loadedSignInId) break
+      if (removedDuringRead) removedDuringRead.all = true
       stored.clear()
       ratings.forgetAll()
       for (const id of [...shownCounts.keys()]) {
@@ -93,6 +105,7 @@ function applyChange(event, data) {
  */
 function forget(id) {
   stored.delete(id)
+  removedDuringRead?.ids.add(id)
   refresh(id)
 }
 
@@ -103,6 +116,7 @@ function forget(id) {
  */
 function evict(id) {
   stored.delete(id)
+  removedDuringRead?.ids.add(id)
   if (!ratings.isPending(id)) refresh(id)
 }
 

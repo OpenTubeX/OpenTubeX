@@ -535,8 +535,8 @@ async function revokeSignIn(refreshToken) {
 
 /**
  * The comment ratings belong to the sign-in, see src/commentRatings.js. A
- * failed deletion does not stop the sign-out, and the next sign-in's first
- * read deletes them.
+ * failed deletion does not stop the sign-out. What it leaves stays hidden,
+ * as later sign-ins have other IDs, until the limit drops it.
  * @param {string | undefined} signInId the sign-in that ended
  */
 async function deleteCommentRatings(signInId) {
@@ -558,8 +558,8 @@ export async function signOutOfYouTubeAccount() {
   const { credentials: { refresh_token: refreshToken }, signInId } = store.getters.getYouTubeAccount
   signedOutRefreshTokens.add(refreshToken)
   const removed = await store.dispatch('updateYouTubeAccount', null)
-  await deleteCommentRatings(signInId)
-  const revoked = await revokeSignIn(refreshToken)
+  // Deleting the ratings does not hold up the revocation.
+  const [revoked] = await Promise.all([revokeSignIn(refreshToken), deleteCommentRatings(signInId)])
   if (!removed) throw new Error('Could not remove the YouTube account from this device')
   return revoked
 }

@@ -203,3 +203,18 @@ test('a comment rating the limit drops still takes back the rating YouTube has',
     console.error = originalError
   }
 })
+
+test('a rating another window took back during a read stays taken back', async () => {
+  // A window that listens already, which reads again for a new sign-in.
+  signIn('before-read', async () => [])
+  getCommentRating('any')
+  await settle()
+  const { promise: read, resolve } = Promise.withResolvers()
+  signIn('during-read', () => read)
+  assert.equal(getCommentRating('gone'), null)
+  mocks.listener(SyncEvents.GENERAL.DELETE_MULTIPLE, [commentRatingId('during-read', '', 'gone')])
+  resolve([savedRating('during-read', 'gone', 'LIKE'), savedRating('during-read', 'kept', 'DISLIKE')])
+  await settle()
+  assert.equal(getCommentRating('gone'), null)
+  assert.equal(getCommentRating('kept'), 'DISLIKE')
+})
