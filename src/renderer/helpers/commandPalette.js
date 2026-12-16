@@ -1,4 +1,4 @@
-import { normalizeSearchText as normalizeCommandText, fuzzyTextScore, fuzzyWordScore, findSubsequenceIndexes } from './textSearch.js'
+import { normalizeSearchText as normalizeCommandText, foldLatinLetters, fuzzyTextScore, fuzzyWordScore, findSubsequenceIndexes } from './textSearch.js'
 
 export { normalizeCommandText }
 
@@ -166,10 +166,11 @@ function normalizedCharacterMap(value, locale) {
   let candidate = ''
   const originalIndexes = []
   for (let index = 0; index < characters.length; index++) {
-    const normalized = characters[index]
+    // Matches normalizeCommandText for each character
+    const normalized = foldLatinLetters(characters[index]
       .toLocaleLowerCase(locale)
       .normalize('NFKD')
-      .replaceAll(/\p{Mark}/gu, '')
+      .replaceAll(/\p{Mark}/gu, ''))
     candidate += normalized
     for (let offset = 0; offset < normalized.length; offset++) {
       originalIndexes.push(index)
