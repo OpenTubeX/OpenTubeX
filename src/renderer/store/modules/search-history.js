@@ -1,8 +1,10 @@
 import { toRaw } from 'vue'
 import { MIXED_SEARCH_HISTORY_ENTRIES_DISPLAY_LIMIT } from '../../../constants'
-import { DBSearchHistoryHandlers, getDataScope } from '../../../datastores/handlers/index'
+import { DBSearchHistoryHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
 import { getRetentionCutoff } from '../../../history'
+import { searchHistoryMarksScope, searchHistorySyncMarks } from '../../helpers/sync-search-history'
 import {
+  getSearchHistoryEntryKeyFromEntry,
   getSearchHistoryEntryQuery,
   mergeSearchHistoryEntries,
   normalizeSearchHistoryEntry,
@@ -13,6 +15,18 @@ import {
 
 const state = {
   searchHistoryEntries: []
+}
+
+/**
+ * Removals and clears go to the account while search history sync is off too,
+ * once it holds this device's searches, so turning sync back on does not bring
+ * removed searches back. Until then, no removed query stays behind as a mark.
+ * @param {{ syncServerEnabled: boolean, syncServerToken: string, syncServerSyncSearchHistory: boolean }} settings
+ * @param {string} scope The `searchHistoryMarksScope`
+ */
+function recordsSyncMarks(settings, scope) {
+  return settings.syncServerEnabled && settings.syncServerToken !== '' &&
+    (settings.syncServerSyncSearchHistory || searchHistorySyncMarks.hasSynced(scope))
 }
 
 const getters = {
@@ -100,19 +114,48 @@ const actions = {
     }
   },
 
-  async removeSearchHistoryEntry({ commit }, _id) {
+  /**
+   * Applies a merge of the synced search history, see `syncSearchHistory`,
+   * to the data scope the sync merged, which a profile switch can replace
+   * meanwhile.
+   * @param {any} param0
+   * @param {Parameters<typeof DBSearchHistoryHandlers.mergeSynced>[0] & { scope: string | null }} merge
+   */
+  async applySyncedSearchHistory({ commit }, { scope, ...merge }) {
+    const merged = await withDataScope(scope, () => DBSearchHistoryHandlers.mergeSynced(merge))
+    if (merged !== null && getDataScope() === scope) commit('setSearchHistoryEntries', merged)
+  },
+
+  async removeSearchHistoryEntry({ commit, rootState, state }, _id) {
+    const entry = state.searchHistoryEntries.find(entry => entry._id === _id)
+    // Sync removes it on the other devices too. The mark comes first, so a
+    // sync that runs before the removal finishes cannot bring the search back.
+    // Both go to the profile shown now, even if another one is shown meanwhile.
+    const dataScope = getDataScope()
+    const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
-      await DBSearchHistoryHandlers.delete(_id)
-      commit('removeSearchHistoryEntryFromList', _id)
+      if (entry && recordsSyncMarks(rootState.settings, scope)) {
+        // Later than the search, also when the clock went back since
+        await searchHistorySyncMarks.remove(scope, getSearchHistoryEntryKeyFromEntry(entry), Math.max(Date.now(), entry.lastUpdatedAt + 1))
+      }
+      await withDataScope(dataScope, () => DBSearchHistoryHandlers.delete(_id))
+      if (getDataScope() === dataScope) commit('removeSearchHistoryEntryFromList', _id)
     } catch (errMessage) {
       console.error(errMessage)
     }
   },
 
-  async removeAllSearchHistoryEntries({ commit }) {
+  async removeAllSearchHistoryEntries({ commit, rootState, state }) {
+    const dataScope = getDataScope()
+    const scope = searchHistoryMarksScope(rootState.settings, dataScope)
     try {
-      await DBSearchHistoryHandlers.deleteAll()
-      commit('setSearchHistoryEntries', [])
+      if (recordsSyncMarks(rootState.settings, scope)) {
+        // Later than every search shown, also when the clock went back since
+        const newest = state.searchHistoryEntries.reduce((at, entry) => Math.max(at, entry.lastUpdatedAt + 1), 0)
+        await searchHistorySyncMarks.clear(scope, Math.max(Date.now(), newest))
+      }
+      await withDataScope(dataScope, () => DBSearchHistoryHandlers.deleteAll())
+      if (getDataScope() === dataScope) commit('setSearchHistoryEntries', [])
       return true
     } catch (errMessage) {
       console.error(errMessage)

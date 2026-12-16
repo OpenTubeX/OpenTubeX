@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: 清除已儲存的頻道
     Clear Channel Index Confirmation: 要清除已儲存的頻道嗎？
     Channel Index Effect: 頻道頁面將無法再離線開啟，命令選擇區在這些影片重新儲存之前也找不到你訂閱的影片。你的訂閱不會變更。
+    Comment Pins: 已置頂的留言
+    Comment Pins Description: 你在影片和貼文中置頂的留言。
   Subscription Settings:
     Advanced: 進階
     Pin Header While Scrolling: "捲動時固定頁面標題列"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: '請在瀏覽器中繼續。完成後 OpenTubeX 會繼續。'
     Connected with Single Sign-On: '已透過單一登入連線'
     Delete Single Sign-On Account Hint: '瀏覽器將開啟，讓你在登入提供者處確認刪除。'
+    Syncing search history: 正在同步搜尋紀錄…
+    Syncing pinned comments: 正在同步已置頂的留言…
   Proxy Settings:
     IP Block Recovery Script Path: IP 封鎖復原指令碼
     Running IP block recovery script: 正在執行 IP 封鎖復原指令碼

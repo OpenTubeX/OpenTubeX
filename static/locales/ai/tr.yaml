@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Kaydedilen kanalları temizle
     Clear Channel Index Confirmation: Kaydedilen kanallar temizlensin mi?
     Channel Index Effect: Kanal sayfaları artık çevrim dışı açılamayacak ve komut paleti, aboneliklerinizin videoları yeniden kaydedilene kadar onları bulamayacak. Abonelikleriniz değiştirilmeyecek.
+    Comment Pins: Sabitlenen yorumlar
+    Comment Pins Description: Videolarda ve gönderilerde sabitlediğiniz yorumlar.
   Subscription Settings:
     Advanced: Gelişmiş
     Pin Header While Scrolling: "Kaydırırken Sayfa Başlığını Sabitle"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Tarayıcınızda devam edin. İşiniz bittiğinde OpenTubeX devam eder.'
     Connected with Single Sign-On: 'Çoklu oturum açma ile bağlandı'
     Delete Single Sign-On Account Hint: 'Silme işlemini giriş sağlayıcınızda onaylayabilmeniz için tarayıcınız açılır.'
+    Syncing search history: Arama geçmişi eşitleniyor…
+    Syncing pinned comments: Sabitlenen yorumlar eşitleniyor…
   Proxy Settings:
     IP Block Recovery Script Path: IP engeli kurtarma betiği
     Running IP block recovery script: IP engeli kurtarma betiği çalıştırılıyor

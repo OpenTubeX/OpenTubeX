@@ -39,7 +39,8 @@ test.describe('complete scheduled archives', () => {
       expect(files).toHaveLength(1)
       const backupBytes = await readFile(path.join(directory, files[0]))
       const backup = await readUnifiedBackup(new Blob([backupBytes]))
-      expect(backup.manifest.sections).toEqual(BACKUP_SECTIONS)
+      // Without pins, their section stays out, so older versions can still read the backup.
+      expect(backup.manifest.sections).toEqual(BACKUP_SECTIONS.filter(section => section !== 'commentPins'))
       expect(backup.data.searchHistory.some(entry => entry.query === 'scheduled backup query')).toBe(true)
       expect(backup.data.watchStats.records.some(entry => entry.date === '2026-10-18' && entry.seconds === 42)).toBe(true)
       expect(backup.data.settings.autoplayVideos).toBe(true)

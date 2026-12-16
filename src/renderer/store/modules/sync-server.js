@@ -73,10 +73,13 @@ import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../hel
 import { syncRssFeedSeenItems } from '../../helpers/rssFeedSeenItems'
 import { containsWatchStatsDevice, mergeWatchStats, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
 import { areJsonValuesEqual } from '../../helpers/jsonValues'
-import { DBSettingHandlers, DBWatchStatsHandlers, getDataScope } from '../../../datastores/handlers/index'
+import { DBCommentPinsHandlers, DBSearchHistoryHandlers, DBSettingHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
 import { syncLiveReminders } from '../../helpers/sync-live-reminders'
 import { liveReminder } from '../../helpers/liveReminders'
 import { syncNotificationDismissals } from '../../helpers/sync-notification-dismissals'
+import { searchHistoryMarksScope, searchHistorySyncMarks, syncSearchHistory } from '../../helpers/sync-search-history'
+import { onCommentPinsSaved, syncCommentPins } from '../../helpers/sync-comment-pins'
+import { getRetentionCutoff } from '../../../history'
 import { getSettingsNotificationTarget, notificationHistory, recordNotification, removeOverNotifications } from '../../helpers/notificationHistory'
 import { MAIN_PROFILE_ID } from '../../../constants'
 import { isValidSeparateProfileId } from '../../../datastores/profileDatastoreNames.js'
@@ -142,6 +145,7 @@ let lifecycleSyncStarted = false
 let reconnectSync = null
 let reminderSyncListenerStarted = false
 let notificationSyncListenerStarted = false
+let commentPinSyncListenerStarted = false
 let deviceRefreshId = 0
 // Automatic syncs in a row that failed because the server stayed busy.
 let automaticBusyFailures = 0
@@ -274,6 +278,8 @@ const state = {
   /** Whether this device has deletions it failed to share with other devices */
   syncServerDeletionMarksPending: false,
   syncServerNotificationDismissalsSupported: null,
+  syncServerSearchHistorySupported: null,
+  syncServerCommentPinsSupported: null,
   syncServerSeparateProfilesSupported: null,
   syncServerSessionExpired: false,
   syncServerOtherDeviceSessions: [],
@@ -301,6 +307,8 @@ const getters = {
   getSyncServerWatchStatsSupported: state => state.syncServerWatchStatsSupported,
   getSyncServerLiveRemindersSupported: state => state.syncServerLiveRemindersSupported,
   getSyncServerNotificationDismissalsSupported: state => state.syncServerNotificationDismissalsSupported,
+  getSyncServerSearchHistorySupported: state => state.syncServerSearchHistorySupported,
+  getSyncServerCommentPinsSupported: state => state.syncServerCommentPinsSupported,
   getSyncServerSeparateProfilesSupported: state => state.syncServerSeparateProfilesSupported,
   getSyncServerOtherDeviceSessions: state => state.syncServerOtherDeviceSessions.map(session => ({
     ...session,
@@ -598,6 +606,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   // The playlists the current playlist merge saved locally, for when a later one fails
   const savedPlaylistIds = new Set()
   let tabRevocationError = null
+  // This device's search removals that the merged search history holds
+  let searchHistorySentMarks = null
   // The server has no settings entry for speeds this sync migrated, and a saved
   // one would acknowledge the migration before its upload succeeded.
   let migratedPlaybackSpeedsEntry = false
@@ -840,6 +850,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   // Whether the server keeps the data of separate profiles, see the capability check
   let separateProfilesSupported = false
+  // Servers without these collections refuse requests for them.
+  let searchHistoryServerSupported = false
+  let commentPinsServerSupported = false
   // The channel settings of the separate profile this sync merges sync in
   // their own entry, which goes once the profile is deleted. Without server
   // support, they stay on this device like the profile's other data.
@@ -856,6 +869,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   async function deleteRemovedProfileData() {
     for (const id of removedProfileIds()) {
       for (const collection of SCOPED_SYNC_COLLECTIONS) {
+        if (collection === 'searchHistory' && !searchHistoryServerSupported) continue
+        if (collection === 'commentPins' && !commentPinsServerSupported) continue
         assertSyncStillActive()
         await networkClient.deleteEncryptedSyncCollection(scopedSyncCollection(collection, syncScopeKey(id)))
       }
@@ -956,6 +971,29 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       case 'notificationDismissals':
         result.notificationDismissals = await syncNotificationDismissals(targetClient, notificationHistory)
         break
+      case 'searchHistory': {
+        const { merged, sent } = await syncSearchHistory(targetClient, store, {
+          dataScope,
+          marksScope: searchHistoryMarksScope(settings, dataScope),
+          cutoff: getRetentionCutoff(settings.searchHistoryRetentionDays),
+          marks: searchHistorySyncMarks,
+          // The data of the profile this sync merges, also after a profile switch
+          handlers: { find: () => withDataScope(dataScope, () => DBSearchHistoryHandlers.find()) },
+        })
+        searchHistorySentMarks = sent
+        result.searchHistory = merged.entries.length
+        break
+      }
+      case 'commentPins':
+        result.commentPins = await syncCommentPins(targetClient, {
+          find: () => withDataScope(dataScope, () => DBCommentPinsHandlers.find()),
+          // A removed profile's datastore must not come back.
+          mergeImported: records => {
+            assertSyncStillActive()
+            return withDataScope(dataScope, () => DBCommentPinsHandlers.mergeImported(records))
+          },
+        })
+        break
       case 'profiles':
         {
           const profiles = await syncProfiles(
@@ -1031,6 +1069,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         ...(stages.includes('watchStats') ? ['watch_stats'] : []),
         ...(stages.includes('liveReminders') ? ['live_reminders'] : []),
         ...(stages.includes('notificationDismissals') ? ['notification_dismissals'] : []),
+        ...(stages.includes('searchHistory') ? ['search_history'] : []),
+        ...(stages.includes('commentPins') ? ['comment_pins'] : []),
         ...(encrypted && settings.syncServerSyncHistory ? ['seen_videos', 'seen_posts', 'seen_rss_items'] : []),
         ...(stages.includes('separateProfiles') ||
           (dataScope !== null && stages.some(stage => SCOPED_SYNC_COLLECTIONS.has(stage)))
@@ -1069,6 +1109,20 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     commit('setSyncServerNotificationDismissalsSupported', notificationDismissalsSupported)
     if (!notificationDismissalsSupported) {
       const index = stages.indexOf('notificationDismissals')
+      if (index !== -1) stages.splice(index, 1)
+    }
+    const searchHistorySupported = encrypted && capabilities.search_history === 1
+    searchHistoryServerSupported = searchHistorySupported
+    commit('setSyncServerSearchHistorySupported', searchHistorySupported)
+    if (!searchHistorySupported) {
+      const index = stages.indexOf('searchHistory')
+      if (index !== -1) stages.splice(index, 1)
+    }
+    const commentPinsSupported = encrypted && capabilities.comment_pins === 1
+    commentPinsServerSupported = commentPinsSupported
+    commit('setSyncServerCommentPinsSupported', commentPinsSupported)
+    if (!commentPinsSupported) {
+      const index = stages.indexOf('commentPins')
       if (index !== -1) stages.splice(index, 1)
     }
     assertEncryptionSupported(capabilities.encrypted_sync === 1, encrypted)
@@ -1268,6 +1322,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             if (collection === 'separateProfiles') uploadedSeparateProfiles = data
             if (collection === 'watchStats') await persistUploadedWatchStatsReset(data, store, dataScope)
             if (collection === 'history') await persistUploadedHistoryRepairs(data, store)
+            if (collection === 'searchHistory' && searchHistorySentMarks) await searchHistorySyncMarks.forget(searchHistoryMarksScope(settings, dataScope), searchHistorySentMarks)
           }
           // Untouched collections are still the downloaded value, and history
           // merges only write changed entries. Sending a collection to a worker
@@ -1527,6 +1582,10 @@ function installSyncServerListeners({ dispatch, rootState }) {
     notificationSyncListenerStarted = true
     notificationHistory.onDismissed(() => dispatch('scheduleSyncServer', 'notificationDismissals'))
   }
+  if (!commentPinSyncListenerStarted) {
+    commentPinSyncListenerStarted = true
+    onCommentPinsSaved(() => dispatch('scheduleSyncServer', 'commentPins'))
+  }
   if (!lifecycleSyncStarted && typeof window !== 'undefined') {
     lifecycleSyncStarted = true
     connectionEvents.addEventListener('change', ({ detail }) => {
@@ -1665,6 +1724,8 @@ const actions = {
     commit('setSyncServerLiveRemindersPending', false)
     commit('setSyncServerDeletionMarksPending', false)
     commit('setSyncServerNotificationDismissalsSupported', null)
+    commit('setSyncServerSearchHistorySupported', null)
+    commit('setSyncServerCommentPinsSupported', null)
     commit('setSyncServerSeparateProfilesSupported', null)
     commit('setSyncedWatchStats', [])
     clearSyncServerDevices(commit)
@@ -2292,6 +2353,7 @@ const actions = {
     removeDataLossNotifications()
     syncDeletions.clear()
     unsentSyncDeletionMarks.clear()
+    await searchHistorySyncMarks.clearAll()
   },
 
   async deleteSyncServerAccount({ commit, dispatch, rootState }, password) {
@@ -2484,6 +2546,8 @@ const actions = {
         commit('setSyncServerWatchStatsSupported', watchStatsSupported)
         commit('setSyncServerLiveRemindersSupported', privacySupported && capabilities.live_reminders === 1)
         commit('setSyncServerNotificationDismissalsSupported', privacySupported && capabilities.notification_dismissals === 1)
+        commit('setSyncServerSearchHistorySupported', privacySupported && capabilities.search_history === 1)
+        commit('setSyncServerCommentPinsSupported', privacySupported && capabilities.comment_pins === 1)
         commit('setSyncServerSeparateProfilesSupported', privacySupported && supportsSeparateProfiles(capabilities))
         if (!watchStatsSupported && rootState.settings.syncServerSyncWatchStats) {
           const account = getSyncAccount(rootState.settings)
@@ -2592,6 +2656,8 @@ const actions = {
     commit('setSyncServerLiveRemindersPending', false)
     commit('setSyncServerDeletionMarksPending', false)
     commit('setSyncServerNotificationDismissalsSupported', null)
+    commit('setSyncServerSearchHistorySupported', null)
+    commit('setSyncServerCommentPinsSupported', null)
     commit('setSyncServerSeparateProfilesSupported', null)
     commit('setSyncedWatchStats', [])
     clearSyncServerDevices(commit)
@@ -2639,6 +2705,8 @@ const actions = {
       commit('setSyncServerWatchStatsSupported', null)
       commit('setSyncServerLiveRemindersSupported', null)
       commit('setSyncServerNotificationDismissalsSupported', null)
+      commit('setSyncServerSearchHistorySupported', null)
+      commit('setSyncServerCommentPinsSupported', null)
       commit('setSyncServerSeparateProfilesSupported', null)
       clearSyncServerDevices(commit)
       return
@@ -2710,6 +2778,12 @@ const mutations = {
   },
   setSyncServerNotificationDismissalsSupported(state, supported) {
     state.syncServerNotificationDismissalsSupported = supported
+  },
+  setSyncServerSearchHistorySupported(state, supported) {
+    state.syncServerSearchHistorySupported = supported
+  },
+  setSyncServerCommentPinsSupported(state, supported) {
+    state.syncServerCommentPinsSupported = supported
   },
   setSyncServerSeparateProfilesSupported(state, supported) {
     state.syncServerSeparateProfilesSupported = supported

@@ -119,8 +119,13 @@ test('keeps pinned GIF comments and replies visible when a reload omits them', a
   await expect(reply.locator('.commentAttachmentReady')).toBeAttached()
   await reply.locator('.commentPinButton').click()
 
-  const persistedPins = await page.evaluate(() => JSON.parse(localStorage.getItem('opentubex-comment-pins')))
-  const snapshots = Object.values(persistedPins).flatMap(state => state.commentSnapshots)
+  // The pins save in the background, the reply's after the comment's.
+  let snapshots = []
+  await expect.poll(async () => {
+    const persistedPins = JSON.parse(await page.evaluate(() => window.ftElectron.dbCommentPins('find')))
+    snapshots = persistedPins.flatMap(record => record.commentSnapshots)
+    return snapshots[0]?.replies[0]?.imageAttachment?.image.sources[0].url
+  }).toBe(attachments[0].image.sources[0].url)
   expect(snapshots[0].imageAttachment.image.sources[0].url).toBe(attachments[0].image.sources[0].url)
   expect(snapshots[0].replies[0].imageAttachment.image.sources[0].url).toBe(attachments[0].image.sources[0].url)
 

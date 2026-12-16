@@ -354,6 +354,8 @@ const feedCache = installDatastoreProxy({
 
 const channelIndex = installDatastoreProxy({}, datastoreApi.channelIndex, createSender((...args) => window.ftElectron.dbChannelIndex(...args)))
 
+const commentPins = installDatastoreProxy({}, datastoreApi.commentPins, createSender((...args) => window.ftElectron.dbCommentPins(...args), { scoped: true }))
+
 const accountRatings = installDatastoreProxy({
   /**
    * Changes of other windows. Call after the first `find`, which contains the
@@ -463,6 +465,7 @@ export {
   SearchHistory as searchHistory,
   SubscriptionCache as subscriptionCache,
   feedCache,
+  commentPins,
   channelIndex,
   accountRatings,
   compactAllDatastores,

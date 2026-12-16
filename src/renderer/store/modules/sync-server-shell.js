@@ -52,6 +52,8 @@ const state = {
   syncServerLiveRemindersPending: false,
   syncServerDeletionMarksPending: false,
   syncServerNotificationDismissalsSupported: null,
+  syncServerSearchHistorySupported: null,
+  syncServerCommentPinsSupported: null,
   syncServerSeparateProfilesSupported: null,
   syncServerSessionExpired: false,
   syncServerOtherDeviceSessions: [],
@@ -80,6 +82,8 @@ const getters = {
   getSyncServerWatchStatsSupported: state => state.syncServerWatchStatsSupported,
   getSyncServerLiveRemindersSupported: state => state.syncServerLiveRemindersSupported,
   getSyncServerNotificationDismissalsSupported: state => state.syncServerNotificationDismissalsSupported,
+  getSyncServerSearchHistorySupported: state => state.syncServerSearchHistorySupported,
+  getSyncServerCommentPinsSupported: state => state.syncServerCommentPinsSupported,
   getSyncServerSeparateProfilesSupported: state => state.syncServerSeparateProfilesSupported,
   getSyncServerOtherDeviceSessions: state => state.syncServerOtherDeviceSessions.map(session => ({
     ...session,
@@ -198,6 +202,12 @@ const mutations = {
   },
   setSyncServerNotificationDismissalsSupported(state, supported) {
     state.syncServerNotificationDismissalsSupported = supported
+  },
+  setSyncServerSearchHistorySupported(state, supported) {
+    state.syncServerSearchHistorySupported = supported
+  },
+  setSyncServerCommentPinsSupported(state, supported) {
+    state.syncServerCommentPinsSupported = supported
   },
   setSyncServerSeparateProfilesSupported(state, supported) {
     state.syncServerSeparateProfilesSupported = supported

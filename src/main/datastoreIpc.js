@@ -493,6 +493,13 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
     dispatch(datastoreApi.feedCache, request, { event, syncChannel: IpcChannels.SYNC_FEED_CACHE, scope: null, store: baseHandlers.feedCache })
   ))
 
+  // Personal comment pins. Windows read the pins of each video they show, and
+  // reload them when another window changes them.
+  handleDatastoreRequests(IpcChannels.DB_COMMENT_PINS, async (event, request) => {
+    const { scope, handlers } = await resolveScope(request.scope)
+    return dispatch(datastoreApi.commentPins, request, { event, syncChannel: IpcChannels.SYNC_COMMENT_PINS, scope, store: handlers.commentPins })
+  })
+
   // The ratings of the YouTube account, see src/accountRatings.js
   handleSyncedDatastoreRequests(IpcChannels.DB_ACCOUNT_RATINGS, IpcChannels.SYNC_ACCOUNT_RATINGS, (event, request) => (
     dispatch(datastoreApi.accountRatings, request, { event, syncChannel: IpcChannels.SYNC_ACCOUNT_RATINGS, scope: null, store: baseHandlers.accountRatings })

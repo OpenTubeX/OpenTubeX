@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Hapus kanal tersimpan
     Clear Channel Index Confirmation: Hapus kanal tersimpan?
     Channel Index Effect: Halaman kanal tidak dapat dibuka secara luring lagi, dan palet perintah tidak akan menemukan video dari langganan Anda sampai disimpan kembali. Langganan Anda tidak akan diubah.
+    Comment Pins: Komentar yang disematkan
+    Comment Pins Description: Komentar yang Anda sematkan di video dan postingan.
   Subscription Settings:
     Advanced: Lanjutan
     Pin Header While Scrolling: "Sematkan Header Halaman saat Menggulir"
@@ -1953,6 +1955,8 @@ Settings:
     Continue in Browser: 'Lanjutkan di peramban Anda. OpenTubeX akan melanjutkan setelah Anda selesai.'
     Connected with Single Sign-On: 'Terhubung dengan sistem masuk tunggal'
     Delete Single Sign-On Account Hint: 'Peramban Anda akan terbuka agar Anda dapat mengonfirmasi penghapusan dengan penyedia masuk Anda.'
+    Syncing search history: Menyinkronkan riwayat pencarian…
+    Syncing pinned comments: Menyinkronkan komentar yang disematkan…
   Proxy Settings:
     IP Block Recovery Script Path: Skrip pemulihan blokir IP
     Running IP block recovery script: Menjalankan skrip pemulihan blokir IP

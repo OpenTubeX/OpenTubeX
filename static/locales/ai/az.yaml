@@ -1552,6 +1552,8 @@ Settings:
     Clear Channel Index: Saxlanılmış kanalları təmizlə
     Clear Channel Index Confirmation: Saxlanılmış kanallar təmizlənsin?
     Channel Index Effect: Kanal səhifələri artıq oflayn açılmayacaq və əmr palitrası abunəliklərinizin videolarını yenidən saxlanılana qədər tapmayacaq. Abunəlikləriniz dəyişməyəcək.
+    Comment Pins: Bərkidilmiş şərhlər
+    Comment Pins Description: Videolarda və paylaşımlarda bərkitdiyiniz şərhlər.
   Subscription Settings:
     Advanced: Qabaqcıl
     Pin Header While Scrolling: "Sürüşdürərkən səhifə başlığını sabitlə"
@@ -1974,6 +1976,8 @@ Settings:
     Continue in Browser: 'Brauzerinizdə davam edin. Bitirdikdən sonra OpenTubeX davam edəcək.'
     Connected with Single Sign-On: 'Vahid girişlə qoşulub'
     Delete Single Sign-On Account Hint: 'Brauzeriniz açılacaq ki, silinməni giriş provayderinizdə təsdiqləyəsiniz.'
+    Syncing search history: Axtarış tarixçəsi sinxronlaşdırılır…
+    Syncing pinned comments: Bərkidilmiş şərhlər sinxronlaşdırılır…
   Proxy Settings:
     IP Block Recovery Script Path: IP blokundan bərpa skripti
     Running IP block recovery script: IP blokundan bərpa skripti işə salınır

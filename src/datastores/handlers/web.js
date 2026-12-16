@@ -88,7 +88,7 @@ export { Settings as settings }
 
 /**
  * Forwards each call to the handlers of the data scope active at that moment.
- * @param {'history' | 'watchStats' | 'recommendations' | 'playlists' | 'searchHistory'} key
+ * @param {'history' | 'watchStats' | 'recommendations' | 'playlists' | 'searchHistory' | 'commentPins'} key
  */
 function scoped(key) {
   return new Proxy({}, {
@@ -105,6 +105,7 @@ export const watchStats = scoped('watchStats')
 export const recommendations = scoped('recommendations')
 export const playlists = scoped('playlists')
 export const searchHistory = scoped('searchHistory')
+export const commentPins = scoped('commentPins')
 
 // These classes don't require any changes from the base classes, so can be exported as-is.
 export {

@@ -7,6 +7,7 @@ export const PROFILE_DATASTORES = {
   recommendations: 'recommendations',
   playlists: 'playlists',
   searchHistory: 'search-history',
+  commentPins: 'comment-pins',
 }
 
 /**

@@ -1748,6 +1748,8 @@ Settings:
     Clear Channel Index: Wis gestoorde kanale
     Clear Channel Index Confirmation: Wis die gestoorde kanale?
     Channel Index Effect: Kanaalblaaie kan nie meer vanlyn oopgemaak word nie, en die opdragpalet sal die video’s van u intekeninge nie vind voordat hulle weer gestoor is nie. U intekeninge sal nie verander word nie.
+    Comment Pins: Vasgespelde kommentaar
+    Comment Pins Description: Kommentaar wat jy op video's en plasings vasgespeld het.
   Subscription Settings:
     Advanced: Gevorderd
     Pin Header While Scrolling: "Speld bladsykop vas tydens blaai"
@@ -2192,6 +2194,8 @@ Settings:
     Continue in Browser: 'Gaan voort in jou blaaier. OpenTubeX gaan voort wanneer jy klaar is.'
     Connected with Single Sign-On: 'Gekoppel met enkelaanmelding'
     Delete Single Sign-On Account Hint: 'Jou blaaier maak oop sodat jy die skrapping by jou aanmeldverskaffer kan bevestig.'
+    Syncing search history: Soekgeskiedenis word gesinchroniseer…
+    Syncing pinned comments: Vasgespelde kommentaar word gesinchroniseer…
   Proxy Settings:
     Proxy Username: Gebruikersnaam vir instaanbediener
     Proxy Password: Wagwoord vir instaanbediener

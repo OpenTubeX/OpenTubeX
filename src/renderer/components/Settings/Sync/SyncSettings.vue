@@ -234,9 +234,9 @@
               hide-label
               :default-value="collection.enabled"
               :disabled="busy || collection.unsupported"
-              :is-changed="!collection.enabled"
+              :is-changed="collection.enabled !== (collection.defaultEnabled ?? true)"
               @change="setCollectionSync(collection.id, collection.reason, $event)"
-              @reset="setCollectionSync(collection.id, collection.reason, true)"
+              @reset="setCollectionSync(collection.id, collection.reason, collection.defaultEnabled ?? true)"
             />
             <template
               v-if="collection.id === 'Sessions' && collection.enabled"
@@ -879,6 +879,11 @@ const syncLiveRemindersEnabled = computed(() => store.getters.getSyncServerSyncL
 const liveRemindersSupported = computed(() => store.getters.getSyncServerLiveRemindersSupported)
 const syncNotificationsEnabled = computed(() => store.getters.getSyncServerSyncNotifications)
 const notificationDismissalsSupported = computed(() => store.getters.getSyncServerNotificationDismissalsSupported)
+const syncSearchHistoryEnabled = computed(() => store.getters.getSyncServerSyncSearchHistory)
+const searchHistorySupported = computed(() => store.getters.getSyncServerSearchHistorySupported)
+const rememberSearchHistory = computed(() => store.getters.getRememberSearchHistory)
+const syncCommentPinsEnabled = computed(() => store.getters.getSyncServerSyncCommentPins)
+const commentPinsSupported = computed(() => store.getters.getSyncServerCommentPinsSupported)
 const watchStatsSupported = computed(() => store.getters.getSyncServerWatchStatsSupported)
 const syncProfilesEnabled = computed(() => store.getters.getSyncServerSyncProfiles)
 const syncSessionsEnabled = computed(() => store.getters.getSyncServerSyncSessions)
@@ -910,6 +915,9 @@ const syncCollections = computed(() => [
   { id: 'Playlists', reason: 'playlists', label: t('Playlists'), icon: ['far', 'bookmark'], enabled: syncPlaylistsEnabled.value },
   { id: 'History', reason: 'history', label: t('History.History'), icon: ['fas', 'clock-rotate-left'], enabled: syncHistoryEnabled.value, unsupported: historySupported.value === false },
   { id: 'WatchStats', reason: 'watchStats', label: t('Settings.Sync Settings.Watch stats'), icon: ['fas', 'chart-line'], enabled: syncWatchStatsEnabled.value, unsupported: watchStatsSupported.value !== true },
+  // Searches are sensitive, so they only sync when chosen, and never while they are not remembered.
+  { id: 'SearchHistory', reason: 'searchHistory', label: t('Settings.Storage Settings.Search History'), icon: ['fas', 'magnifying-glass'], enabled: syncSearchHistoryEnabled.value, defaultEnabled: false, unsupported: searchHistorySupported.value !== true || !rememberSearchHistory.value },
+  { id: 'CommentPins', reason: 'commentPins', label: t('Settings.Storage Settings.Comment Pins'), icon: ['fas', 'thumbtack'], enabled: syncCommentPinsEnabled.value, unsupported: commentPinsSupported.value !== true },
   sessionsSupported.value && { id: 'LiveReminders', reason: 'liveReminders', label: t('Home Page.Upcoming reminders'), icon: ['fas', 'calendar-days'], enabled: syncLiveRemindersEnabled.value, unsupported: !liveRemindersSupported.value },
   sessionsSupported.value && { id: 'Notifications', reason: 'notificationDismissals', label: t('Notification Center.Notifications'), icon: ['fas', 'bell-outline'], enabled: syncNotificationsEnabled.value, unsupported: !notificationDismissalsSupported.value },
   { id: 'Profiles', reason: 'profiles', label: t('Settings.Sync Settings.Profiles'), icon: ['fas', 'circle-user'], enabled: syncProfilesEnabled.value },

@@ -1552,6 +1552,8 @@ Settings:
     Clear Channel Index: சேமித்த சேனல்களை அழி
     Clear Channel Index Confirmation: சேமித்த சேனல்களை அழிக்கவா?
     Channel Index Effect: சேனல் பக்கங்களை இனி இணையமின்றித் திறக்க முடியாது, மேலும் மீண்டும் சேமிக்கப்படும் வரை உங்கள் சந்தாக்களின் காணொளிகளைக் கட்டளைத் தட்டு கண்டுபிடிக்காது. உங்கள் சந்தாக்கள் மாற்றப்படாது.
+    Comment Pins: பின் செய்த கருத்துகள்
+    Comment Pins Description: வீடியோக்களிலும் இடுகைகளிலும் நீங்கள் பின் செய்த கருத்துகள்.
   Subscription Settings:
     Advanced: மேம்பட்டவை
     Pin Header While Scrolling: "உருட்டும்போது பக்கத் தலைப்பைப் பொருத்து"
@@ -1987,6 +1989,8 @@ Settings:
     Continue in Browser: 'உங்கள் உலாவியில் தொடரவும். நீங்கள் முடித்ததும் OpenTubeX தொடரும்.'
     Connected with Single Sign-On: 'ஒற்றை உள்நுழைவு மூலம் இணைக்கப்பட்டது'
     Delete Single Sign-On Account Hint: 'உங்கள் உள்நுழைவு வழங்குநரிடம் நீக்கத்தை உறுதிப்படுத்த உங்கள் உலாவி திறக்கும்.'
+    Syncing search history: தேடல் வரலாறு ஒத்திசைக்கப்படுகிறது…
+    Syncing pinned comments: பின் செய்த கருத்துகள் ஒத்திசைக்கப்படுகின்றன…
   Proxy Settings:
     IP Block Recovery Script Path: IP தடுப்பு மீட்பு நிரல்
     Running IP block recovery script: IP தடுப்பு மீட்பு நிரலாக்கம் இயங்குகிறது

@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Ștergeți canalele salvate
     Clear Channel Index Confirmation: Ștergeți canalele salvate?
     Channel Index Effect: Paginile canalelor nu se vor mai putea deschide offline, iar paleta de comenzi nu va găsi videoclipurile abonamentelor până când nu vor fi salvate din nou. Abonamentele dvs. nu vor fi modificate.
+    Comment Pins: Comentarii fixate
+    Comment Pins Description: Comentariile pe care le-ai fixat la videoclipuri și postări.
   Subscription Settings:
     Advanced: Avansat
     Pin Header While Scrolling: "Fixează antetul paginii la derulare"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Continuă în browser. OpenTubeX va continua după ce termini.'
     Connected with Single Sign-On: 'Conectat cu autentificare unică'
     Delete Single Sign-On Account Hint: 'Browserul se deschide ca să poți confirma ștergerea la furnizorul tău de autentificare.'
+    Syncing search history: Se sincronizează istoricul căutărilor…
+    Syncing pinned comments: Se sincronizează comentariile fixate…
   Proxy Settings:
     Proxy Username: Nume de utilizator pentru proxy
     Proxy Password: Parolă pentru proxy

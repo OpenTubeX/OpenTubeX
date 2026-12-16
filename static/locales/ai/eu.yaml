@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Garbitu gordetako kanalak
     Clear Channel Index Confirmation: Gordetako kanalak garbitu?
     Channel Index Effect: Kanal-orriak ezingo dira lineaz kanpo ireki, eta komando-paletak ez ditu zure harpidetzen bideoak aurkituko berriro gorde arte. Zure harpidetzak ez dira aldatuko.
+    Comment Pins: Finkatutako iruzkinak
+    Comment Pins Description: Bideo eta argitalpenetan finkatu dituzun iruzkinak.
   Subscription Settings:
     Advanced: Aurreratua
     Pin Header While Scrolling: "Ainguratu orriaren goiburua korritzean"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Jarraitu nabigatzailean. OpenTubeX-ek jarraituko du amaitzen duzunean.'
     Connected with Single Sign-On: 'Saio-hasiera bakarrarekin konektatuta'
     Delete Single Sign-On Account Hint: 'Nabigatzailea irekiko da, ezabatzea zure saio-hornitzailearekin berresteko.'
+    Syncing search history: Bilaketa-historia sinkronizatzen…
+    Syncing pinned comments: Finkatutako iruzkinak sinkronizatzen…
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoaren berreskuratze-scripta
     Running IP block recovery script: IP blokeoa berreskuratzeko scripta exekutatzen

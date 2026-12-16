@@ -1530,6 +1530,8 @@ Settings:
     Clear Channel Index: Mentett csatornák törlése
     Clear Channel Index Confirmation: Törli a mentett csatornákat?
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
+    Comment Pins: Kitűzött hozzászólások
+    Comment Pins Description: A videókhoz és bejegyzésekhez kitűzött hozzászólásaid.
   Subscription Settings:
     Advanced: Speciális
     Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"
@@ -1952,6 +1954,8 @@ Settings:
     Continue in Browser: 'Folytasd a böngészőben. Az OpenTubeX folytatja, amikor végeztél.'
     Connected with Single Sign-On: 'Egyszeri bejelentkezéssel csatlakoztatva'
     Delete Single Sign-On Account Hint: 'Megnyílik a böngésző, hogy a bejelentkezési szolgáltatódnál megerősíthesd a törlést.'
+    Syncing search history: Keresési előzmények szinkronizálása…
+    Syncing pinned comments: Kitűzött hozzászólások szinkronizálása…
   Proxy Settings:
     IP Block Recovery Script Path: IP-blokkolás helyreállítási szkriptje
     Running IP block recovery script: IP-tiltás helyreállító parancsfájljának futtatása

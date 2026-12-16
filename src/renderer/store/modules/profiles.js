@@ -11,6 +11,8 @@ import { forgetWatchQueueScope } from './watch-queue'
 import { withProfileSettingsLock } from './settings'
 import { settleScopedActions } from '../../helpers/dataScopeActions'
 import { trackDataScopeLoad } from '../../helpers/sync-data-scope.js'
+import { removeProfileCommentPins } from '../../helpers/commentPins'
+import { searchHistorySyncMarks } from '../../helpers/sync-search-history'
 
 /**
  * A profile's subscriptions without a reactive proxy per channel. Mutations
@@ -461,6 +463,7 @@ const actions = {
   async removeProfile({ commit, dispatch, getters, rootState }, profileId) {
     try {
       const separate = getters.profileById(profileId)?.separate === true
+      const otherProfileIds = getters.getProfileList.map(profile => profile._id).filter(id => id !== profileId)
       // Its own settings, which the datastore deletes too, can be saving.
       await withProfileSettingsLock(profileId, () => DBProfileHandlers.delete(profileId))
       commit('removeProfileFromList', profileId)
@@ -468,8 +471,10 @@ const actions = {
       commit('setProfileOwnSettings', { profileId, settings: null })
       // The datastores delete the rest of its data. The profile is gone even
       // if its queue or statistics reset can't be deleted.
+      if (!separate) await removeProfileCommentPins(profileId, otherProfileIds).catch(error => console.error(error))
       if (separate) {
         await forgetWatchQueueScope(profileId).catch(error => console.error(error))
+        await searchHistorySyncMarks.forgetDataScope(profileId).catch(error => console.error(error))
         if (rootState.settings?.syncServerScopedWatchStatsResets?.[profileId]) {
           await dispatch('updateWatchStatsReset', { scope: profileId, reset: null }).catch(error => console.error(error))
         }

@@ -1491,6 +1491,8 @@ Settings:
     Clear Channel Index: Limpar canais guardados
     Clear Channel Index Confirmation: Limpar os canais guardados?
     Channel Index Effect: As páginas dos canais deixam de abrir sem ligação e a paleta de comandos não encontrará os vídeos das suas subscrições até serem guardados novamente. As suas subscrições não serão alteradas.
+    Comment Pins: Comentários afixados
+    Comment Pins Description: Comentários que afixou em vídeos e publicações.
   Subscription Settings:
     Advanced: Avançadas
     Pin Header While Scrolling: "Fixar o cabeçalho da página ao deslocar"
@@ -1926,6 +1928,8 @@ Settings:
     Continue in Browser: 'Continue no navegador. O OpenTubeX retoma quando terminar.'
     Connected with Single Sign-On: 'Ligado com autenticação única'
     Delete Single Sign-On Account Hint: 'O navegador abre para que possa confirmar a eliminação junto do seu fornecedor de autenticação.'
+    Syncing search history: A sincronizar o histórico de pesquisa…
+    Syncing pinned comments: A sincronizar os comentários afixados…
   Proxy Settings:
     IP Block Recovery Script Path: Script de recuperação do bloqueio de IP
     Running IP block recovery script: A executar o script de recuperação de bloqueio de IP

@@ -15,13 +15,14 @@ import { clearYtDlpPlaybackCache } from './ytDlpPlaybackCache'
 const sqliteFiles = name => [`${name}.sqlite`, `${name}.sqlite-wal`, `${name}.sqlite-shm`, `${name}.db`]
 
 // Separate profiles keep these datastores as `profile-<hex ID>-<name>.sqlite`.
-const PROFILE_DATASTORE_FILE = /^profile-[0-9a-f]+-(history|watch-stats|recommendations|playlists|search-history)\.sqlite(?:-wal|-shm)?$/
+const PROFILE_DATASTORE_FILE = /^profile-[0-9a-f]+-(history|watch-stats|recommendations|playlists|search-history|comment-pins)\.sqlite(?:-wal|-shm)?$/
 const PROFILE_DATASTORE_CATEGORIES = {
   history: 'history',
   'watch-stats': 'watchStats',
   recommendations: 'recommendations',
   playlists: 'playlists',
   'search-history': 'searchHistory',
+  'comment-pins': 'commentPins',
 }
 
 const USER_DATA_FILES = {
@@ -31,6 +32,7 @@ const USER_DATA_FILES = {
   subscriptionCache: [...sqliteFiles('subscription-cache'), ...sqliteFiles('feed-cache')],
   channelIndex: sqliteFiles('channel-index'),
   searchHistory: sqliteFiles('search-history'),
+  commentPins: sqliteFiles('comment-pins'),
   history: sqliteFiles('history'),
   watchStats: sqliteFiles('watch-stats'),
   recommendations: sqliteFiles('recommendations'),

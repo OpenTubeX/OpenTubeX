@@ -8,6 +8,8 @@ export function syncProgressLabel(t, stage) {
     watchStats: t('Settings.Sync Settings.Syncing statistics'),
     liveReminders: t('Home Page.Upcoming reminders'),
     notificationDismissals: t('Notification Center.Notifications'),
+    searchHistory: t('Settings.Sync Settings.Syncing search history'),
+    commentPins: t('Settings.Sync Settings.Syncing pinned comments'),
     profiles: t('Settings.Sync Settings.Syncing profiles'),
     sessions: t('Settings.Sync Settings.Syncing open tabs'),
     sessionsV2: t('Settings.Sync Settings.Syncing open tabs'),

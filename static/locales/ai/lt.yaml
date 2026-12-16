@@ -1745,6 +1745,8 @@ Settings:
     Clear Channel Index: Išvalyti išsaugotus kanalus
     Clear Channel Index Confirmation: Išvalyti išsaugotus kanalus?
     Channel Index Effect: Kanalų puslapių nebebus galima atidaryti neprisijungus, o komandų paletė neras jūsų prenumeratų vaizdo įrašų, kol jie nebus išsaugoti iš naujo. Jūsų prenumeratos nebus pakeistos.
+    Comment Pins: Prisegti komentarai
+    Comment Pins Description: Komentarai, kuriuos prisegėte prie vaizdo įrašų ir įrašų.
   Subscription Settings:
     Advanced: Išplėstiniai
     Pin Header While Scrolling: "Prisegti puslapio antraštę slenkant"
@@ -2207,6 +2209,8 @@ Settings:
     Continue in Browser: 'Tęskite naršyklėje. OpenTubeX tęs, kai baigsite.'
     Connected with Single Sign-On: 'Prisijungta vieningu prisijungimu'
     Delete Single Sign-On Account Hint: 'Atsidarys naršyklė, kad galėtumėte patvirtinti ištrynimą savo prisijungimo teikėjo svetainėje.'
+    Syncing search history: Sinchronizuojama paieškos istorija…
+    Syncing pinned comments: Sinchronizuojami prisegti komentarai…
   Proxy Settings:
     Proxy Warning: OpenTubeX neturi integruoto įgaliotojo serverio, tačiau gali prisijungti prie išorinio, pavyzdžiui, šiame kompiuteryje veikiančio Tor arba kai kurių VPN teikiamo SOCKS5 įgaliotojo serverio. Įjungę įsitikinkite, kad įgaliotasis serveris arba Tor tinkamai sukonfigūruotas, kitaip OpenTubeX negalės gauti duomenų.
     Proxy Username: Įgaliotojo serverio naudotojo vardas

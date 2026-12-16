@@ -1568,6 +1568,8 @@ Settings:
     Clear Channel Index: پاک کردن کانال‌های ذخیره‌شده
     Clear Channel Index Confirmation: کانال‌های ذخیره‌شده پاک شوند؟
     Channel Index Effect: صفحه‌های کانال دیگر به‌صورت آفلاین باز نمی‌شوند و پالت فرمان تا زمانی که ویدیوهای اشتراک‌هایتان دوباره ذخیره نشوند، آن‌ها را پیدا نمی‌کند. اشتراک‌های شما تغییر نمی‌کنند.
+    Comment Pins: نظرهای سنجاق‌شده
+    Comment Pins Description: نظرهایی که روی ویدیوها و پست‌ها سنجاق کرده‌اید.
   Subscription Settings:
     Advanced: پیشرفته
     Pin Header While Scrolling: "سنجاق کردن سربرگ صفحه هنگام پیمایش"
@@ -2009,6 +2011,8 @@ Settings:
     Continue in Browser: 'در مرورگر خود ادامه دهید. OpenTubeX پس از پایان کار شما ادامه می‌دهد.'
     Connected with Single Sign-On: 'متصل با ورود یکپارچه'
     Delete Single Sign-On Account Hint: 'مرورگر شما باز می‌شود تا حذف را نزد ارائه‌دهندهٔ ورود خود تأیید کنید.'
+    Syncing search history: در حال همگام‌سازی سابقهٔ جستجو…
+    Syncing pinned comments: در حال همگام‌سازی نظرهای سنجاق‌شده…
   Proxy Settings:
     IP Block Recovery Script Path: اسکریپت بازیابی مسدودیت IP
     Running IP block recovery script: در حال اجرای اسکریپت بازیابی مسدودشدن IP

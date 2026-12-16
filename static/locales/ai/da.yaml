@@ -1554,6 +1554,8 @@ Settings:
     Clear Channel Index: Ryd gemte kanaler
     Clear Channel Index Confirmation: Ryd de gemte kanaler?
     Channel Index Effect: Kanalsider kan ikke længere åbnes offline, og kommandopaletten finder ikke videoerne fra dine abonnementer, før de er gemt igen. Dine abonnementer ændres ikke.
+    Comment Pins: Fastgjorte kommentarer
+    Comment Pins Description: Kommentarer, du har fastgjort på videoer og opslag.
   Subscription Settings:
     Advanced: Avanceret
     Pin Header While Scrolling: "Fastgør sidehovedet under rulning"
@@ -1996,6 +1998,8 @@ Settings:
     Continue in Browser: 'Fortsæt i din browser. OpenTubeX fortsætter, når du er færdig.'
     Connected with Single Sign-On: 'Forbundet med single sign-on'
     Delete Single Sign-On Account Hint: 'Din browser åbnes, så du kan bekræfte sletningen hos din login-udbyder.'
+    Syncing search history: Synkroniserer søgehistorik…
+    Syncing pinned comments: Synkroniserer fastgjorte kommentarer…
   Proxy Settings:
     Proxy Username: Proxybrugernavn
     Proxy Password: Proxyadgangskode

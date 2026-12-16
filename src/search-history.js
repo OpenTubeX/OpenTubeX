@@ -173,9 +173,13 @@ export function searchHistoryEntryMatches(entry, text, lowerCaseText) {
  * Merge search history without collapsing the same query with different filters.
  * @param {{ _id: string, query?: string, lastUpdatedAt: number, searchSettings?: object }[]} currentEntries
  * @param {{ _id: string, query?: string, lastUpdatedAt: number, searchSettings?: object }[]} importedEntries
+ * @param {{ preferImported?: boolean }} [options] `preferImported` lets an
+ *   imported copy of the same use replace the current one, for merges that
+ *   already chose between the two. An untitled copy never replaces a titled
+ *   one, as the title may have arrived after the merge read the current copy
  * @returns {ReturnType<typeof normalizeSearchHistoryEntry>[]}
  */
-export function mergeSearchHistoryEntries(currentEntries, importedEntries) {
+export function mergeSearchHistoryEntries(currentEntries, importedEntries, { preferImported = false } = {}) {
   const entriesByKey = new Map()
 
   for (const entry of currentEntries) {
@@ -188,7 +192,10 @@ export function mergeSearchHistoryEntries(currentEntries, importedEntries) {
     const key = getSearchHistoryEntryKeyFromEntry(normalizedEntry)
     const existingEntry = entriesByKey.get(key)
 
-    if (existingEntry == null || normalizedEntry.lastUpdatedAt > existingEntry.lastUpdatedAt) {
+    // The same use without the title a link save waited for takes it.
+    if (existingEntry == null || normalizedEntry.lastUpdatedAt > existingEntry.lastUpdatedAt ||
+        (normalizedEntry.lastUpdatedAt === existingEntry.lastUpdatedAt &&
+          normalizedEntry.title !== undefined && (preferImported || existingEntry.title === undefined))) {
       entriesByKey.set(key, {
         ...normalizedEntry,
         _id: existingEntry?._id ?? getSearchHistoryEntryId(normalizedEntry.query, normalizedEntry.searchSettings),
