@@ -925,13 +925,14 @@ function mapYtDlpLegacyFormat(format) {
 
 /**
  * Whether a response streams endlessly, like internet radio. Icecast and
- * Shoutcast servers state no length or the largest 32-bit one, and add
- * `icy-` headers, which Android's media proxy does not expose.
+ * Shoutcast servers add `icy-` or `ice-` headers, and some state the largest
+ * 32-bit length. A missing length proves nothing, since recordings sent in
+ * chunks omit it too.
  * @param {Headers} headers
  */
 function isEndlessStream(headers) {
-  const length = headers.get('content-length')
-  return length === null || Number(length) >= 2 ** 31 - 1 || [...headers.keys()].some(name => name.startsWith('icy-'))
+  return Number(headers.get('content-length')) >= 2 ** 31 - 1 ||
+    [...headers.keys()].some(name => name.startsWith('icy-') || name.startsWith('ice-'))
 }
 
 /**

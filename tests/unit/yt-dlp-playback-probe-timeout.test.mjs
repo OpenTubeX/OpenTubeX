@@ -428,12 +428,15 @@ test('plays direct radio streams named after their URL as live, and podcast file
     return compileFunction(`${code}\nreturn getExternalYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
   }
 
-  for (const headers of [{}, { 'content-length': '2147483647' }, { 'content-length': '0', 'icy-name': 'Station' }]) {
+  for (const headers of [{ 'content-length': '2147483647' }, { 'icy-name': 'Station' }]) {
     const { source } = await load(headers)('https://radio.test/stream.audio')
     assert.equal(source.isLive, true, JSON.stringify(headers))
     assert.equal(source.audioOnly, true)
     assert.equal(source.legacyFormats[0].mimeType, 'audio/mpeg')
   }
-  const { source } = await load({ 'content-length': '41000000' })('https://podcast.test/episode.audio')
-  assert.equal(source.isLive, false)
+  // Recordings, including ones sent in chunks without a length
+  for (const headers of [{ 'content-length': '41000000' }, {}]) {
+    const { source } = await load(headers)('https://podcast.test/episode.audio')
+    assert.equal(source.isLive, false, JSON.stringify(headers))
+  }
 })
