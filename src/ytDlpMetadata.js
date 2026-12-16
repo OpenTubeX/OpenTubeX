@@ -251,6 +251,38 @@ export function toReusableStreamRequests(requests) {
 }
 
 /**
+ * The extensions of the Content-Type subtypes of direct audio links, as
+ * yt-dlp's `mimetype2ext` names them.
+ * @type {Record<string, string>}
+ */
+const DIRECT_AUDIO_EXTENSIONS = {
+  mpeg: 'mp3',
+  mp3: 'mp3',
+  aac: 'aac',
+  aacp: 'aac',
+  'x-aac': 'aac',
+  mp4: 'm4a',
+  'x-m4a': 'm4a',
+  ogg: 'ogg',
+  opus: 'opus',
+  webm: 'webm',
+}
+const DIRECT_AUDIO_EXTENSION_VALUES = new Set(Object.values(DIRECT_AUDIO_EXTENSIONS))
+
+/**
+ * yt-dlp's generic extractor names the format of a direct audio link after the
+ * subtype of its Content-Type, but takes its extension from the URL, such as
+ * `audio` for an Icecast stream at `/stream.audio`.
+ * @param {Record<string, unknown>} format
+ * @returns {string}
+ */
+function getPlaybackFormatExtension(format) {
+  const ext = typeof format.ext === 'string' ? format.ext : ''
+  if (format.vcodec !== 'none' || DIRECT_AUDIO_EXTENSION_VALUES.has(ext) || typeof format.format_id !== 'string') return ext
+  return Object.hasOwn(DIRECT_AUDIO_EXTENSIONS, format.format_id) ? DIRECT_AUDIO_EXTENSIONS[format.format_id] : ext
+}
+
+/**
  * @param {Record<string, unknown>} format
  * @returns {YtDlpPlaybackFormat}
  */
@@ -263,7 +295,7 @@ export function mapPlaybackFormat(format) {
     url: toNonEmptyString(format.url),
     manifestUrl: toNonEmptyString(format.manifest_url),
     protocol: typeof format.protocol === 'string' ? format.protocol : '',
-    ext: typeof format.ext === 'string' ? format.ext : '',
+    ext: getPlaybackFormatExtension(format),
     container: toNonEmptyString(format.container),
     vcodec: toNonEmptyString(format.vcodec),
     acodec: toNonEmptyString(format.acodec),

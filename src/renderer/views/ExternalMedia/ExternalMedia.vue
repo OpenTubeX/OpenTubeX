@@ -1639,7 +1639,8 @@ function handleMediaLoaded() {
 
 function getMediaDuration() {
   const media = getPositionMedia()
-  return Number.isFinite(media?.duration) ? media.duration : info.value?.duration
+  // Radio servers can state a made-up length, which the media takes for the stream's
+  return !source.value?.isLive && Number.isFinite(media?.duration) ? media.duration : info.value?.duration
 }
 
 /**
