@@ -146,7 +146,7 @@
 }
 
 .settingsBreadcrumbLabel {
-  min-inline-size: 0;
+  min-inline-size: fit-content;
 }
 
 .settingsBreadcrumbSeparator {
@@ -178,7 +178,6 @@
 .settingsBreadcrumbParent,
 .settingsBreadcrumbLabel {
   min-block-size: 24px;
-  min-inline-size: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -203,9 +202,14 @@
   display: none;
 }
 
+/* Where the trail is too long, the parents give way first, down to their icons,
+   so the current page keeps its whole name while it fits. Shrinking it by any
+   fraction of a pixel would cut it off with an ellipsis. */
 .settingsBreadcrumbRoot,
 .settingsBreadcrumbParent {
   appearance: none;
+  flex-shrink: 1000;
+  min-inline-size: 18px;
   padding: 0;
   color: var(--tertiary-text-color);
 }
@@ -311,6 +315,7 @@
 }
 
 .settingsContentPane {
+  position: relative;
   min-block-size: 0;
   min-inline-size: 0;
   display: flex;
@@ -331,42 +336,38 @@
   flex: 0 0 auto;
   padding-block-start: 20px;
   padding-inline: 20px;
+  container-type: inline-size;
+}
+
+/* Behind the list of a category's tabs, the tab bar only measures whether its labels fit again. */
+.settingsContentHeaderMeasuring {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  visibility: hidden;
 }
 
 .settingsSectionTabs {
   /* The tab colors are made for cards, not the window's tint. */
   background-color: var(--card-bg-color);
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(var(--settings-section-tab-count), minmax(0, 1fr));
-  container-type: inline-size;
 }
 
-/* Three or more labels beside their icons wrap awkwardly in narrow windows.
-   The icons stay in one row when a label wraps to more lines than the others.
+/* Three or more labels beside their icons don't fit narrow windows, so the
+   labels move below their icons first.
    The tab role and the header's class or the sibling's outweigh the tab styles of FtTabs. */
 @container (max-inline-size: 600px) {
   .settingsContentHeader .settingsSectionTab[role='tab']:nth-last-child(n + 3),
   .settingsSectionTab:nth-last-child(n + 3) ~ .settingsSectionTab[role='tab'] {
     flex-direction: column;
     gap: 4px;
-    justify-content: flex-start;
     padding-inline: 8px;
   }
 }
 
-/* On phones, two labels beside their icons can wrap as well, like Channel settings.
-   Four tabs leave little room, so the labels get smaller to fit words such as
-   Notifications, and longer words, as in German, break at hyphenation points. */
+/* On phones, smaller labels let more categories keep their tab bar. */
 @container (max-inline-size: 440px) {
   .settingsContentHeader .settingsSectionTab[role='tab'] {
-    flex-direction: column;
-    gap: 4px;
-    justify-content: flex-start;
-    padding-inline: 4px;
     font-size: 0.8125em;
-    hyphens: auto;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -730,6 +731,14 @@
 
 .compactSettings .settingsMenu,
 .compactSettings .settingsContent {
+  border-inline-end: 0;
+}
+
+/* The list of a category's tabs scrolls with the content, unlike the category menu. */
+.settingsContent .settingsSectionTabList {
+  block-size: auto;
+  padding: 0;
+  overflow: visible;
   border-inline-end: 0;
 }
 

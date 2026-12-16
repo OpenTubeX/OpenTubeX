@@ -751,17 +751,6 @@ export async function followPlatformChannel(platformId, id) {
 }
 
 /**
- * Follows a channel by the address of one of its pages.
- * @param {string} input
- */
-export async function followChannelByUrl(input) {
-  const { findEnabledPlatformChannel } = await import('./enabledPlatforms')
-  const found = findEnabledPlatformChannel(input.trim())
-  if (!found) throw new PlatformChannelInputError('Not the address of a channel')
-  return followPlatformChannel(found.platform, found.id)
-}
-
-/**
  * @param {{ platform: string, id: string }} channel
  */
 export async function unfollowPlatformChannel(channel) {

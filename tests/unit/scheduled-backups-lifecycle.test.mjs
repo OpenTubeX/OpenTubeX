@@ -31,7 +31,8 @@ function lifecycle(platform) {
     shutdownYtDlpDownloads: async () => {},
     uploadNotifier: { settle: async () => {} },
     pictureInPicture: { close: async () => {} },
-    session: { defaultSession: { clearCache: async () => {}, clearStorageData: async () => {} } },
+    session: { defaultSession: { clearCache: async () => {}, clearData: async () => {}, clearStorageData: async () => {} } },
+    ROOT_APP_ORIGIN: 'app://bundle',
   })
   vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${events}\n${handleQuit}\n${cleanup}`, context)
   return { handlers, calls, context }

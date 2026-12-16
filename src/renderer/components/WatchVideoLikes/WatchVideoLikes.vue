@@ -21,7 +21,6 @@
             ? t('Display Label', { label: t('YouTube Account.Like'), value: formatNumber(shownLikeCount) })
             : t('YouTube Account.Like')"
           :title="t('YouTube Account.Like')"
-          :disabled="rating === null"
           @click="rate('LIKE')"
         >
           <FtIcon
@@ -38,7 +37,6 @@
             ? t('Display Label', { label: t('YouTube Account.Dislike'), value: formatNumber(shownDislikeCount) })
             : t('YouTube Account.Dislike')"
           :title="t('YouTube Account.Dislike')"
-          :disabled="rating === null"
           @click="rate('DISLIKE')"
         >
           <FtIcon
@@ -76,12 +74,20 @@
 </template>
 
 <script setup>
-import { computed, onScopeDispose, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
-import { ERROR_TOAST_ICON, formatNumber, showToast } from '../../helpers/utils'
-import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
-import { getYouTubeVideoRating, rateYouTubeVideo } from '../../helpers/api/youtube-account'
+
+import { formatNumber } from '../../helpers/utils'
+import { getYouTubeSyncKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
+import { getYouTubeVideoRating } from '../../helpers/api/youtube-account'
+import {
+  getShownAccountCount,
+  getShownVideoDislikeCount,
+  getVideoRating,
+  rateVideo,
+  startAccountRatingsRead
+} from '../../helpers/accountRatings'
 import store from '../../store'
 
 const props = defineProps({
@@ -90,22 +96,23 @@ const props = defineProps({
   // Rating needs a YouTube video and a signed-in YouTube account.
   videoId: { type: String, default: '' }
 })
+
 const { t } = useI18n()
+
 const hideVideoLikesAndDislikes = computed(() => store.getters.getHideVideoLikesAndDislikes)
+
 const parsedLikeCount = computed(() => props.likeCount === null ? null : formatNumber(props.likeCount))
 const parsedDislikeCount = computed(() => props.dislikeCount === null ? null : formatNumber(props.dislikeCount))
 
-// Opt-in, because loading the rating tells YouTube which videos are opened.
-const canRate = computed(() => props.videoId !== '' && isSignedInToYouTube(store.getters) &&
-  store.getters.getYouTubeAccountVideoRatings)
-/** @type {import('vue').Ref<import('../../helpers/api/youtube-account-parsers').YouTubeRating | null>} */
-const rating = ref(null)
-// The public counts include the rating the account had when they loaded.
-/** @type {import('vue').Ref<import('../../helpers/api/youtube-account-parsers').YouTubeRating | null>} */
-const loadedRating = ref(null)
+const canRate = computed(() => props.videoId !== '' && isSignedInToYouTube(store.getters))
 
-const shownLikeCount = computed(() => adjustCount(props.likeCount, 'LIKE'))
-const shownDislikeCount = computed(() => adjustCount(props.dislikeCount, 'DISLIKE'))
+// The rating made here, or read from YouTube when the setting allows it.
+const rating = computed(() => canRate.value ? getVideoRating(props.videoId) : null)
+
+// The public counts lack a rating made here, unless they loaded since.
+const shownLikeCount = computed(() => getShownAccountCount('video', props.videoId, props.likeCount))
+const shownDislikeCount = computed(() => getShownVideoDislikeCount(props.videoId, props.dislikeCount))
+
 const likePercentageRatio = computed(() => {
   const likes = canRate.value ? shownLikeCount.value : props.likeCount
   const dislikes = canRate.value ? shownDislikeCount.value : props.dislikeCount
@@ -114,81 +121,30 @@ const likePercentageRatio = computed(() => {
   return total === 0 ? null : Math.round((likes / total) * 100)
 })
 
-/**
- * @param {number | null} count
- * @param {'LIKE' | 'DISLIKE'} type
- */
-function adjustCount(count, type) {
-  if (count === null) return null
-  // Without the earlier rating, it is unknown whether the count includes it.
-  if (loadedRating.value === null) return count
-  return Math.max(0, count + (rating.value === type ? 1 : 0) - (loadedRating.value === type ? 1 : 0))
-}
-
-let ratingLoad = 0
-// Unmounting stops the watcher without starting a new load, so end the waiting one.
-onScopeDispose(() => ratingLoad++)
-// The rating YouTube has, which a failed rating returns to.
-let confirmedRating = 'INDIFFERENT'
-// Ratings go out one at a time, in the order they were clicked.
-let pendingRating = Promise.resolve()
-let pendingRatings = 0
-
-// Each channel of the account has its own rating. Separate sources, so a
-// token refresh that replaces the account does not reload it.
-watch([() => props.videoId, canRate, () => getYouTubeChannelKey(store.getters.getYouTubeAccount)], async ([videoId, signedIn]) => {
-  const load = ++ratingLoad
-  rating.value = null
-  loadedRating.value = null
-  if (!signedIn) return
-
-  let current
+// Opt-in, because reading the rating tells YouTube which videos are opened.
+// Each channel of the account has its own rating, and the sync key stays
+// when a token refresh replaces the account.
+watch([
+  () => props.videoId,
+  canRate,
+  () => store.getters.getYouTubeAccountLoadRatings,
+  () => getYouTubeSyncKey(store.getters.getYouTubeAccount)
+], async ([videoId, signedIn]) => {
+  const read = signedIn ? startAccountRatingsRead() : null
+  if (!read) return
   try {
-    // A rating still going out, for example from before switching channels
-    // and back, would make the loaded one outdated.
-    await pendingRating
-    // Opting out or opening another video meanwhile must not send the lookup.
-    if (load !== ratingLoad) return
-    current = await getYouTubeVideoRating(videoId)
+    const current = await getYouTubeVideoRating(videoId, read.account)
+    // A response without the rating says nothing about it.
+    if (current !== null) read.apply('video', [[videoId, current === 'INDIFFERENT' ? null : current]])
   } catch (error) {
+    // The rating made here shows instead.
     console.error(error)
   }
-  // A newer video or channel started its own load.
-  if (load !== ratingLoad) return
-  // Without the earlier rating, rating still works.
-  rating.value = current ?? 'INDIFFERENT'
-  loadedRating.value = current ?? null
-  confirmedRating = rating.value
 }, { immediate: true })
 
 /** @param {'LIKE' | 'DISLIKE'} type */
 function rate(type) {
-  const videoId = props.videoId
-  const next = rating.value === type ? 'INDIFFERENT' : type
-  rating.value = next
-
-  const load = ratingLoad
-  const channelKey = getYouTubeChannelKey(store.getters.getYouTubeAccount)
-  pendingRatings++
-  pendingRating = pendingRating.then(async () => {
-    try {
-      // Switching channels or accounts before an earlier rating finished
-      // drops this one, so it cannot rate as the other channel.
-      if (getYouTubeChannelKey(store.getters.getYouTubeAccount) !== channelKey) return
-      await rateYouTubeVideo(videoId, next)
-      if (load === ratingLoad) confirmedRating = next
-    } catch (error) {
-      console.error(error)
-      showToast({
-        message: t('YouTube Account.Rating Failed', { error: error?.message ?? String(error) }),
-        icon: ERROR_TOAST_ICON
-      })
-    } finally {
-      pendingRatings--
-      // Once every click went out, show the rating YouTube has.
-      if (load === ratingLoad && pendingRatings === 0) rating.value = confirmedRating
-    }
-  })
+  rateVideo(props.videoId, type, props.likeCount, props.dislikeCount)
 }
 </script>
 

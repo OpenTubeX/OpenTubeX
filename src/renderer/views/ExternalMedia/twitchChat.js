@@ -160,6 +160,29 @@ export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, logi
 }
 
 /**
+ * The language a channel streams in, as its broadcast settings name it, such
+ * as `EN` or `PT_BR`.
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ * @param {string} login
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<string>} a language tag, or an empty string for other languages and sign languages
+ */
+export async function fetchTwitchBroadcasterLanguage(fetcher, login, signal) {
+  const body = await postGql(fetcher, null, 'query($login: String!) { user(login: $login) { broadcastSettings { language } } }', { login }, signal)
+  return parseTwitchLanguage(body?.data?.user?.broadcastSettings?.language)
+}
+
+/**
+ * @param {unknown} language Twitch's name of a language, such as `PT_BR`
+ * @returns {string} a language tag, such as `pt-BR`
+ */
+export function parseTwitchLanguage(language) {
+  if (typeof language !== 'string' || !/^[A-Z]{2,3}(?:_[A-Z]{2,4})?$/.test(language) || language === 'ASL') return ''
+  const [base, region] = language.split('_')
+  return region ? `${base.toLowerCase()}-${region}` : base.toLowerCase()
+}
+
+/**
  * IRC message tags, whose values can contain `=`.
  * @param {string | undefined} raw
  * @returns {Record<string, string>}

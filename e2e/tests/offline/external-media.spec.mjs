@@ -10,6 +10,7 @@ import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/m
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { DBActions, IpcChannels } from '../../../src/constants.js'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
+import { commentTranslationResponse, decodeCommentTranslationAction } from '../../helpers/innertube.mjs'
 import {
   externalHistoryEntry as savedExternalEntry,
   externalResumePosition as savedExternalPosition,
@@ -4608,6 +4609,66 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await expect(chat.locator('.comment').filter({ hasText: 'After reconnecting' })).toContainText('ExampleViewer')
     await expect(chat.locator('.comment').filter({ hasText: 'Dropped' })).toHaveCount(0)
+  })
+
+  test('sends a Twitch draft to the YouTube translation service only once the user sends it', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    const ircLines = []
+    const youTubeTranslations = []
+    await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, (route, request) => {
+      youTubeTranslations.push(decodeCommentTranslationAction(request.postData()).text)
+      return route.fulfill({ status: 200, contentType: 'application/json', body: commentTranslationResponse('Bonsoir, tout le monde') })
+    })
+    const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
+    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => ws.onMessage((message) => {
+      for (const line of String(message).split('\r\n').filter(Boolean)) {
+        ircLines.push(line)
+        if (line.startsWith('JOIN ')) ws.send(userState(null))
+        else if (line.startsWith('PRIVMSG ')) ws.send(userState(`sent-${ircLines.length}`))
+      }
+    }))
+    await page.route(/gql\.twitch\.tv/, (route, request) => (request.postData() ?? '').includes('broadcastSettings')
+      ? route.fulfill({ json: { data: { user: { broadcastSettings: { language: 'FR' } } } } })
+      : route.abort())
+    const mediaUrl = 'https://www.twitch.tv/example'
+    await prepareTwitchYtDlp(app, page, mediaUrl, true)
+    await page.evaluate(() => window.$store.dispatch('updateTranslationService', 'device'))
+    await openLiveStream(page, mediaUrl)
+    const chat = page.locator(`${activeTab} .twitchChat`)
+    const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
+    await expect(composer).toBeEnabled()
+    await chat.getByRole('button', { name: 'Translate your messages' }).click()
+    await expect(chat.locator('.twitchChatTranslateLanguage')).toContainText('French')
+
+    // A preview that started on the device stays there when the setting changes
+    // before it runs. The device can't download its models here.
+    const catalogRequests = []
+    await page.route(/firefox\.settings\.services\.mozilla\.com/, (route, request) => {
+      catalogRequests.push(request.url())
+      return route.fulfill({ status: 404 })
+    })
+    const preview = chat.locator('.twitchChatTranslatePreview')
+    // The paused clock holds the preview's delay until the setting has changed.
+    await page.clock.install()
+    await page.clock.pauseAt(Date.now() + 1000)
+    await composer.fill('Good evening, everyone')
+    await page.evaluate(() => window.$store.dispatch('updateTranslationService', 'youtube'))
+    await page.clock.runFor(1000)
+    await expect.poll(() => catalogRequests.length).toBeGreaterThan(0)
+    // With YouTube's service, typing previews nothing.
+    await composer.fill('Good evening, everyone!')
+    await page.clock.runFor(1000)
+    await expect(preview.locator('bdi')).toHaveCount(0)
+    expect(youTubeTranslations).toEqual([])
+
+    // Send shows the translation, and sends it when pressed again.
+    await composer.press('Enter')
+    await expect(preview.locator('bdi')).toHaveText('Bonsoir, tout le monde')
+    expect(youTubeTranslations).toEqual(['Good evening, everyone!'])
+    expect(ircLines.filter(line => line.startsWith('PRIVMSG'))).toEqual([])
+    await composer.press('Enter')
+    await expect.poll(() => ircLines.filter(line => line.startsWith('PRIVMSG'))).toEqual(['PRIVMSG #example :Bonsoir, tout le monde'])
+    expect(youTubeTranslations).toHaveLength(1)
   })
 
   test('replies to Twitch chat messages in their thread, suggests chatters to mention, and highlights mentions of the account', { tag: '@scale' }, async ({ app, page }) => {

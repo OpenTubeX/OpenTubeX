@@ -363,7 +363,6 @@ Subscriptions:
     Platform Description: Sekvu kanalojn en {platform} por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Add Channel: Aldoni kanalon
     Search Or Paste Channel: Serĉu aŭ algluu adreson de kanalo
-    Invalid Channel: Enigu la adreson de kanala paĝo en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili aŭ media.ccc.de.
     Channel Not Found: Ne estas kanalo ĉe ĉi tiu adreso.
     Channel Already Followed: Vi jam sekvas ĉi tiun kanalon.
     Channel Could Not Be Loaded: Ne eblis ŝargi la kanalon.
@@ -386,9 +385,19 @@ Channels:
   Last Upload: Lasta alŝuto {time}
   Inactive Channels: Neaktivaj kanaloj
   Inactive Notification: 1 abonata kanalo alŝutis nenion dum {period} | {count} abonataj kanaloj alŝutis nenion dum {period}
+  Last Upload Unknown: Lasta alŝuto nekonata
+  Refresh Failed: Refreŝigo malsukcesis
+  List View: Lista vido
+  Grid View: Krada vido
+  Channel Column: Kanalo
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Ĉu malaboni 1 kanalon? | Ĉu malaboni {count} kanalojn?
+  Selected Channels Hidden: 1 el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo. | {count} el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo.
+  Unsubscribed From Channels: Malabonis 1 kanalon | Malabonis {count} kanalojn
   Sort By:
     Last Upload Newest: Lasta alŝuto (plej nova)
     Last Upload Oldest: Lasta alŝuto (plej malnova)
+    Recently Added: Lastatempe aldonitaj
 Subscription Groups:
   Groups: Grupoj
   All: Ĉiuj
@@ -408,6 +417,8 @@ Subscription Groups:
   Show Channels in All: Montri kanalojn en Ĉiuj
   Show Channels in All Description: Kiam malŝaltita, kanaloj nur en ĉi tiu grupo estas kaŝitaj de la abona fluo Ĉiuj.
   All Hidden From All: Ĉiuj kanaloj en la nuna profilo estas kaŝitaj de la fluo Ĉiuj.
+  Ungrouped: Sen grupo
+  No Ungrouped Channels: Ĉiu kanalo en la nuna profilo estas en grupo.
 Trending:
   Music: Muziko
   Load Error: Ne eblis ŝargi tendencojn.
@@ -562,7 +573,8 @@ Settings:
     Keep Playlists: "Teni ludlistojn"
     Remove Playlists: "Forigi el ĉi tiu aparato"
     Keep Playlists Failed: "Ne eblis teni la ludlistojn: {error}"
-    Rate Videos: "Ŝati kaj malŝati videojn kaj afiŝojn"
+    Show Ratings From YouTube: "Montri viajn ŝatojn kaj malŝatojn el YouTube"
+    Ratings Notice: "Kiam malŝaltita, montriĝas nur la ŝatoj kaj malŝatoj, kiujn vi faras en OpenTubeX, ne tiuj el aliaj YouTube-aplikaĵoj."
     Sync Now: "Sinkronigi nun"
     Synced: "Sinkronigita kun YouTube"
     Sync Failed: "Ne eblis sinkronigi kun YouTube: {error}"
@@ -793,6 +805,15 @@ Settings:
       Choose Language: Elektu lingvon
       Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi. Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
       Remove Language: Denove traduki tekston en {language}
+      Enable Live Chat Translations: "Ŝalti tradukojn de tujelsenda babilejo"
+      Auto-translate Live Chat: "Aŭtomate traduki tujelsendan babilejon"
+      Translation Service: "Traduka servo"
+      YouTube: "YouTube"
+      On This Device: "En ĉi tiu aparato"
+      Device Description: "Tradukas per la lingvomodeloj de Mozilla, sen sendi tekston ien ajn. La modelo de ĉiu lingvo elŝutiĝas de {host} la unuan fojon, kiam vi tradukas tiun lingvon."
+      Language Models: "Elŝutitaj lingvomodeloj"
+      No Language Models: "Ankoraŭ neniuj"
+      Delete Language Model: "Forigi la lingvomodelon {source} → {target}"
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
@@ -2703,6 +2724,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Entute 1 spektanto | Entute {count} spektantoj"
     Show Viewers: "Montri la spektantojn de ĉiu kanalo"
+  Translate Chat Automatically: "Aŭtomate traduki mesaĝojn"
+  Translate Chat Message: "Traduki mesaĝon"
+  Show Original Chat Message: "Montri la originalan mesaĝon"
+  Translating Chat Message: "Tradukante mesaĝon"
 Playlist:
   Jump to Current Video: "Salti al la nuna video"
   Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
@@ -2975,7 +3000,7 @@ Tooltips:
     Sync Playlists: "Viaj YouTube-ludlistoj, “Spekti poste” kaj “Ŝatitaj videaĵoj” aperas en “Viaj ludlistoj”, kaj ŝanĝoj, kiujn vi faras al ili ĉi tie, fariĝas ankaŭ ĉe YouTube. Ili ne estas sinkronigataj al viaj aliaj aparatoj nek inkluzivataj, kiam vi eksportas ĉiujn ludlistojn aŭ savkopias viajn datumojn. Kiam vi malŝaltas ĉi tion aŭ elsalutas, vi povas teni ilin en ĉi tiu aparato kiel ordinarajn ludlistojn. Ĉiuokaze ili restas ĉe YouTube."
     Add to YouTube Watch History: "Aldonas la videaĵojn, kiujn vi ludas, al via YouTube-spekthistorio, por ke la rekomendoj lernu el ili, krom se ĝi estas paŭzigita ĉe YouTube."
     YouTube Watch History: "Ĉu YouTube konservas la videaĵojn, kiujn vi spektas per ĉi tiu kanalo, en ĉiuj aparatoj. Malŝalto de ĉi tio paŭzigas la spekthistorion ĉe YouTube."
-    Rate Videos: "Montras butonojn por ŝati kaj malŝati videojn kaj afiŝojn. Por montri vian takson, ĉiu video, kiun vi malfermas, estas serĉata ĉe YouTube per via konto, do YouTube ekscias, kiujn videojn vi malfermas, eĉ se ili ne estas aldonitaj al via spekta historio. Taksoj de afiŝoj ne estas serĉataj, do montriĝas nur tiuj, kiujn vi faras ĉi tie."
+    Show Ratings From YouTube: "Ŝatoj kaj malŝatoj, kiujn vi faras ĉi tie, ĉiam montriĝas. Ĉi tio montras ankaŭ tiujn, kiujn vi faris aliloke, ĉe videoj, komentoj kaj la plej novaj afiŝoj de kanalo. Por trovi ilin, la videoj, komentoj kaj afiŝoj, kiujn vi malfermas, estas serĉataj ĉe YouTube per via konto, do YouTube ekscias, kion vi malfermas, eĉ se ĝi ne estas aldonita al via spekta historio. Voĉdonoj en enketoj kaj ŝatoj de pli malnovaj afiŝoj ne estas serĉeblaj."
     Play With Account: "Tuj reprovas per via konto videaĵojn, kiujn YouTube blokas sen ensaluto, ekzemple aĝolimigitajn. Tiam YouTube vidas, ke vi ludas ilin."
   General Settings:
     Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."
@@ -3350,6 +3375,7 @@ Downloads:
     Moving Files: 'Movado de dosieroj…'
     Saving: 'Konservado en la elŝuta dosierujo…'
     Fixing File: 'Riparado de la aŭdvida dosiero…'
+    Time Left: 'restas {time}'
   Log:
     Show: 'Montri la protokolon de yt-dlp'
     Title: 'Protokolo de yt-dlp'
@@ -3655,6 +3681,11 @@ Incognito Tab: Inkognita langeto
 Text Translation:
   Translating, please wait: Tradukado, bonvolu atendi
   Translation failed: Traduko malsukcesis
+  Downloading Language Model: "Elŝutante la lingvomodelon {source} → {target} ({size}) de {host}"
+  Language Not Available On Device: "Teksto en {language} ne tradukeblas en ĉi tiu aparato"
+  Unknown Language: "La lingvo de ĉi tiu teksto estas nekonata"
+  Already In Language: "Ĉi tiu mesaĝo jam estas en {language}"
+  Browser Not Allowed To Download: "Mozilla permesas elŝuti siajn lingvomodelojn nur per Firefox kaj Safari. Malfermu la retaplikaĵon en unu el ili por traduki en la aparato."
 Invidious:
   Errors:
     Not configured: Neniu Invidious-instanco estas agordita. Elektu unu en Agordoj → Altnivelaj.
@@ -3850,6 +3881,13 @@ Twitch Chat:
     No Permission: "Vi ne havas permeson fari tion."
     Bad Characters: "Via mesaĝo ne estis sendita, ĉar ĝi enhavas signojn, kiujn Twitch ne povas trakti."
     Unknown Command: "Twitch ne konas ĉi tiun komandon."
+  Translate Your Messages: "Traduki viajn mesaĝojn"
+  Stop Translating Your Messages: "Ĉesi traduki viajn mesaĝojn"
+  Translate Into: "Traduki al"
+  Sends As: "Sendiĝos:"
+  Translation Preview Hint: "Viaj mesaĝoj sendiĝas en ĉi tiu lingvo."
+  Translation Failed: "Via mesaĝo ne estis sendita, ĉar ĝi ne tradukeblis: {error}"
+  Translation Preview Hint YouTube: "Sendi tradukas vian mesaĝon per YouTube kaj montras ĝin ĉi tie. Premu Sendi denove por sendi ĝin."
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn

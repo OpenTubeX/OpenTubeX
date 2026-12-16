@@ -326,8 +326,8 @@ for (const [action, focus] of [['closeTab', 'previousTab'], ['unloadTab', 'nextT
   })
 }
 
-for (const focus of ['lastActiveTab', 'nextTab', 'previousTab']) {
-  test(`mobile unloading the active tab with ${focus} selects a loaded tab over unloaded ones`, async () => {
+for (const [action, focus] of ['unloadTab', 'closeTab'].flatMap(action => ['lastActiveTab', 'nextTab', 'previousTab'].map(focus => [action, focus]))) {
+  test(`mobile ${action} of the active tab with ${focus} selects a loaded tab over unloaded ones`, async () => {
     let session = createLoadedSession()
     for (const id of ['tab-b', 'tab-c', 'tab-d']) {
       session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, id, id), false)
@@ -342,12 +342,15 @@ for (const focus of ['lastActiveTab', 'nextTab', 'previousTab']) {
     await service.unloadTab('tab-a')
     await service.unloadTab('tab-c')
 
-    assert.equal(await service.unloadTab('tab-b'), true)
+    assert.equal(await service[action]('tab-b'), true)
     assert.equal(store.getters.getActiveTabId, 'tab-d')
-    assert.deepEqual(store.getters.getTabs.map(tab => tab.loadState), ['unloaded', 'unloaded', 'unloaded', 'loaded'])
+    assert.deepEqual(
+      store.getters.getTabs.filter(tab => tab.id !== 'tab-d').map(tab => tab.loadState),
+      action === 'closeTab' ? ['unloaded', 'unloaded'] : ['unloaded', 'unloaded', 'unloaded']
+    )
 
     // Without a loaded tab left, one of the unloaded tabs loads instead
-    assert.equal(await service.unloadTab('tab-d'), true)
+    assert.equal(await service[action]('tab-d'), true)
     assert.equal(store.getters.getActiveTab.loadState, 'mounting')
   })
 }

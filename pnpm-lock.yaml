@@ -187,6 +187,9 @@ importers:
 
   .:
     dependencies:
+      '@bufbuild/protobuf':
+        specifier: ^2.17.0
+        version: 2.17.0
       '@capacitor-community/keep-awake':
         specifier: ^8.0.1
         version: 8.0.1(@capacitor/core@9.2.0)
@@ -238,6 +241,9 @@ importers:
       '@capawesome/capacitor-volume':
         specifier: ^0.1.3
         version: 0.1.3(@capacitor/core@9.2.0)
+      '@floating-ui/dom':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@fontsource-variable/figtree':
         specifier: ^5.3.1
         version: 5.3.1
@@ -245,14 +251,14 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/google-sans':
-        specifier: ^5.3.4
-        version: 5.3.4
+        specifier: ^5.3.5
+        version: 5.3.5
       '@fontsource-variable/ibm-plex-sans':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/inter':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^5.3.2
+        version: 5.3.2
       '@fontsource-variable/manrope':
         specifier: ^5.3.2
         version: 5.3.2
@@ -322,6 +328,9 @@ importers:
       font-list:
         specifier: ^2.1.0
         version: 2.1.0
+      fzstd:
+        specifier: ^0.1.1
+        version: 0.1.1
       googlevideo:
         specifier: ^5.2.0
         version: 5.2.0
@@ -346,6 +355,9 @@ importers:
       shaka-player:
         specifier: ^5.3.7
         version: 5.3.7(patch_hash=6610d0704713a72273a1b7dd6d92209345d8fc73cea49cc41bc1b9b1e0314b0e)
+      string-argv:
+        specifier: ^0.4.0
+        version: 0.4.0
       swiper:
         specifier: ^14.5.0
         version: 14.5.0
@@ -355,9 +367,6 @@ importers:
       vue-i18n:
         specifier: ^11.4.27
         version: 11.4.29(vue@3.5.47)
-      vue-observe-visibility:
-        specifier: ^2.0.0-alpha.1
-        version: 2.0.0-alpha.1(vue@3.5.47)
       vue-router:
         specifier: ^5.6.1
         version: 5.6.1(@rspack/core@2.3.7)(@vue/compiler-sfc@3.5.46)(vue@3.5.47)
@@ -368,8 +377,8 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0(vue@3.5.47)
       whatwg-url:
-        specifier: ^17.3.1
-        version: 17.3.1(@noble/hashes@2.5.0)
+        specifier: ^17.3.2
+        version: 17.3.2(@noble/hashes@2.5.0)
       youtubei.js:
         specifier: ^18.3.0
         version: 18.3.0(patch_hash=dfc196d71ef98f8be7718f1e8f4ba0deeddf47c1b4cd3c6fb42e2d6a29eff152)
@@ -384,14 +393,14 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0)
       '@iconify-json/material-symbols':
-        specifier: ^1.2.102
-        version: 1.2.102
+        specifier: ^1.2.103
+        version: 1.2.103
       '@iconify-json/ri':
         specifier: ^1.2.10
         version: 1.2.10
       '@iconify-json/simple-icons':
-        specifier: ^1.2.106
-        version: 1.2.106
+        specifier: ^1.2.107
+        version: 1.2.107
       '@iconify/utils':
         specifier: ^3.1.8
         version: 3.1.8
@@ -894,20 +903,29 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@floating-ui/core@1.8.0':
+    resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
+
+  '@floating-ui/dom@1.8.0':
+    resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
+
+  '@floating-ui/utils@0.2.12':
+    resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
   '@fontsource-variable/figtree@5.3.1':
     resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
 
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
-  '@fontsource-variable/google-sans@5.3.4':
-    resolution: {integrity: sha512-42xJKmZtWjTXpU9Hs6VyMsI+G/94r8AES6TqTbeQnEMcrEaMT+bs5hLr1JrOk5ouoBbyDDdnXEOYES0iV3v0aA==}
+  '@fontsource-variable/google-sans@5.3.5':
+    resolution: {integrity: sha512-EmTDQunM1hdxW7CgFV+CDLw13e+qWyyTx0lC7jNHIZFHdMdd6r5HfufJQvw4BTukE+vb7qLb+ngQVrC4nhb6Kw==}
 
   '@fontsource-variable/ibm-plex-sans@5.3.1':
     resolution: {integrity: sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw==}
 
-  '@fontsource-variable/inter@5.3.1':
-    resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
 
   '@fontsource-variable/manrope@5.3.2':
     resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
@@ -950,14 +968,14 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@iconify-json/material-symbols@1.2.102':
-    resolution: {integrity: sha512-FBD5ikd8mEMCXRVekp271yQdoXrVNXyKHZwst1H8nY5LdB7C2nFJhvkLAl0y7QCrrC+PNxP4mXmpeVljl47q7Q==}
+  '@iconify-json/material-symbols@1.2.103':
+    resolution: {integrity: sha512-nRhouSM+NY1KxV6ry2tvn1Tyoo+4V/N077rxOpsS0V09Ml4h1XorbccfWx5B9SQElQLvq6QHYkE1mb039j3gwQ==}
 
   '@iconify-json/ri@1.2.10':
     resolution: {integrity: sha512-WWMhoncVVM+Xmu9T5fgu2lhYRrKTEWhKk3Com0KiM111EeEsRLiASjpsFKnC/SrB6covhUp95r2mH8tGxhgd5Q==}
 
-  '@iconify-json/simple-icons@1.2.106':
-    resolution: {integrity: sha512-vN9TaRtJC/tF+reZQplrgRjHn3M88End8R0+vX6Oe+eY9j+MkM+PZoLKOe/F3azT3F4mMeYZUCcMzIC66uSrSA==}
+  '@iconify-json/simple-icons@1.2.107':
+    resolution: {integrity: sha512-rSewGYyWwItIp+wn9sUC6V4ILwwkOxYaVVrw3Tn/oL3R1OuQUEvgyY7Tu9B9sJCBwq2b2yogbyJ7xaxa7EFXFA==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -2806,6 +2824,9 @@ packages:
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
 
+  fzstd@0.1.1:
+    resolution: {integrity: sha512-dkuVSOKKwh3eas5VkJy1AW1vFpet8TA/fGmVA5krThl8YcOVE/8ZIoEA1+U1vEn5ckxxhLirSdY837azmbaNHA==}
+
   get-caller-file@2.0.5:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
     engines: {node: 6.* || 8.* || >= 10.*}
@@ -4186,6 +4207,10 @@ packages:
     resolution: {integrity: sha512-uyQK/mx5QjHun80FLJTfaWE7JtwfRMKBLkMne6udYOmvH0CawotVa7TfgYHzAnpphn4+TweIx1QKMnRIbipmUg==}
     engines: {node: '>= 0.10.0'}
 
+  string-argv@0.4.0:
+    resolution: {integrity: sha512-UOtaksJ3SK3KLHba2i9I27fvuZNfBlImDP5wKsCOxCDMRDNxlipCe8rmnUAaDpqlQ93upnA0SzF2pjWhttozSA==}
+    engines: {node: '>=16.20.0'}
+
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
     engines: {node: '>=8'}
@@ -4518,11 +4543,6 @@ packages:
     peerDependencies:
       vue: ^3.0.0
 
-  vue-observe-visibility@2.0.0-alpha.1:
-    resolution: {integrity: sha512-flFbp/gs9pZniXR6fans8smv1kDScJ8RS7rEpMjhVabiKeq7Qz3D9+eGsypncjfIyyU84saU88XZ0zjbD6Gq/g==}
-    peerDependencies:
-      vue: ^3.0.0
-
   vue-router@5.6.1:
     resolution: {integrity: sha512-CgcxR/XBuqaDKwu0QnSEzosjPq7hbLXVhov5SD8CHmnh6NYjJRHuWFOfJhZvB6XCc7NGYl6sttHRxai+VUJ30g==}
     peerDependencies:
@@ -4591,10 +4611,6 @@ packages:
   whatwg-mimetype@5.0.0:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
     engines: {node: '>=20'}
-
-  whatwg-url@17.3.1:
-    resolution: {integrity: sha512-PjZzw+QY5MEyuQkR+i/QYIEUk7/27xBTibgmox/azhKrvn/UzcZrIIE3JvLl7KHCD3LmIvUmkbvdLlSbyLRbLw==}
-    engines: {node: ^22.14.0 || >=24.0.0}
 
   whatwg-url@17.3.2:
     resolution: {integrity: sha512-geKklwTwLAni5atRuPoIyfEM4UnKir8/tK6UuloFwdtsZzf/7AHzqlKg0CAuY+ofhevq26WEub66RWVn9TTAAg==}
@@ -5109,15 +5125,26 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.5.0
 
+  '@floating-ui/core@1.8.0':
+    dependencies:
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/dom@1.8.0':
+    dependencies:
+      '@floating-ui/core': 1.8.0
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/utils@0.2.12': {}
+
   '@fontsource-variable/figtree@5.3.1': {}
 
   '@fontsource-variable/geist@5.3.1': {}
 
-  '@fontsource-variable/google-sans@5.3.4': {}
+  '@fontsource-variable/google-sans@5.3.5': {}
 
   '@fontsource-variable/ibm-plex-sans@5.3.1': {}
 
-  '@fontsource-variable/inter@5.3.1': {}
+  '@fontsource-variable/inter@5.3.2': {}
 
   '@fontsource-variable/manrope@5.3.2': {}
 
@@ -5151,7 +5178,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@iconify-json/material-symbols@1.2.102':
+  '@iconify-json/material-symbols@1.2.103':
     dependencies:
       '@iconify/types': 2.0.0
 
@@ -5159,7 +5186,7 @@ snapshots:
     dependencies:
       '@iconify/types': 2.0.0
 
-  '@iconify-json/simple-icons@1.2.106':
+  '@iconify-json/simple-icons@1.2.107':
     dependencies:
       '@iconify/types': 2.0.0
 
@@ -6515,7 +6542,7 @@ snapshots:
   data-urls@8.0.0(@noble/hashes@2.5.0):
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.1(@noble/hashes@2.5.0)
+      whatwg-url: 17.3.2(@noble/hashes@2.5.0)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -7151,6 +7178,8 @@ snapshots:
   fs.realpath@1.0.0: {}
 
   function-bind@1.1.2: {}
+
+  fzstd@0.1.1: {}
 
   get-caller-file@2.0.5: {}
 
@@ -8695,6 +8724,8 @@ snapshots:
 
   stream-buffers@2.2.0: {}
 
+  string-argv@0.4.0: {}
+
   string-width@4.2.3:
     dependencies:
       emoji-regex: 8.0.0
@@ -9075,10 +9106,6 @@ snapshots:
       '@vue/devtools-api': 6.6.4
       vue: 3.5.47(typescript@7.0.2)
 
-  vue-observe-visibility@2.0.0-alpha.1(vue@3.5.47):
-    dependencies:
-      vue: 3.5.47(typescript@7.0.2)
-
   vue-router@5.6.1(@rspack/core@2.3.7)(@vue/compiler-sfc@3.5.46)(vue@3.5.47):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.47)
@@ -9149,14 +9176,6 @@ snapshots:
   webpack-virtual-modules@0.6.2: {}
 
   whatwg-mimetype@5.0.0: {}
-
-  whatwg-url@17.3.1(@noble/hashes@2.5.0):
-    dependencies:
-      '@exodus/bytes': 1.16.0(@noble/hashes@2.5.0)
-      tr46: 7.0.0
-      webidl-conversions: 8.0.1
-    transitivePeerDependencies:
-      - '@noble/hashes'
 
   whatwg-url@17.3.2(@noble/hashes@2.5.0):
     dependencies:

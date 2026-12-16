@@ -304,10 +304,10 @@ test.describe('with followed feeds', () => {
     const manager = await openFeedManager(page)
     await manager.getByRole('button', { name: 'Browse RSSHub' }).click()
     const dialog = page.getByRole('dialog', { name: 'Add a feed from RSSHub' })
-    const service = dialog.getByRole('textbox', { name: 'Service' })
+    const service = dialog.getByRole('combobox', { name: 'Service' })
     await expect(service).toBeDisabled()
 
-    const instance = dialog.getByRole('textbox', { name: 'RSSHub instance' })
+    const instance = dialog.getByRole('combobox', { name: 'RSSHub instance' })
     await instance.click()
     const instanceOptions = dialog.locator('.instanceInput .list li')
     await expect(instanceOptions).toHaveText(['down.example.test 🇩🇪', 'rss.example.test 🇺🇸'])
@@ -364,8 +364,8 @@ test.describe('with followed feeds', () => {
 
     // The instance is remembered
     await manager.getByRole('button', { name: 'Browse RSSHub' }).click()
-    await expect(dialog.getByRole('textbox', { name: 'RSSHub instance' })).toHaveValue('https://rss.example.test')
-    await expect(dialog.getByRole('textbox', { name: 'Service' })).toBeEnabled()
+    await expect(dialog.getByRole('combobox', { name: 'RSSHub instance' })).toHaveValue('https://rss.example.test')
+    await expect(dialog.getByRole('combobox', { name: 'Service' })).toBeEnabled()
   })
 
   test('retries a failed feed from the feed manager', async ({ page }) => {
@@ -1906,10 +1906,10 @@ test.describe('without followed feeds', () => {
     const manager = await openFeedManager(page)
     await manager.getByRole('button', { name: 'Browse RSSHub' }).click()
     const dialog = page.getByRole('dialog', { name: 'Add a feed from RSSHub' })
-    const instance = dialog.getByRole('textbox', { name: 'RSSHub instance' })
+    const instance = dialog.getByRole('combobox', { name: 'RSSHub instance' })
     await instance.fill('rss.example.test')
     await instance.press('Enter')
-    await dialog.getByRole('textbox', { name: 'Service' }).fill('PeerTube')
+    await dialog.getByRole('combobox', { name: 'Service' }).fill('PeerTube')
     await dialog.locator('.serviceInput .list li').first().click()
     await dialog.getByRole('textbox', { name: 'id' }).fill('missing')
     await dialog.getByRole('button', { name: 'Add Feed' }).click()
@@ -1940,11 +1940,11 @@ test.describe('without followed feeds', () => {
     const manager = await openFeedManager(page)
     const browse = manager.getByRole('button', { name: 'Browse RSSHub' })
     const dialog = page.getByRole('dialog', { name: 'Add a feed from RSSHub' })
-    const instance = dialog.getByRole('textbox', { name: 'RSSHub instance' })
+    const instance = dialog.getByRole('combobox', { name: 'RSSHub instance' })
     await browse.click()
     await instance.fill('slow.example.test')
     await instance.press('Enter')
-    const service = dialog.getByRole('textbox', { name: 'Service' })
+    const service = dialog.getByRole('combobox', { name: 'Service' })
     await expect(service).toHaveAttribute('placeholder', 'Loading services…')
     // Clearing the instance stops waiting for its services
     await instance.fill('')
@@ -1982,10 +1982,10 @@ test.describe('without followed feeds', () => {
     const manager = await openFeedManager(page)
     await manager.getByRole('button', { name: 'Browse RSSHub' }).click()
     const dialog = page.getByRole('dialog', { name: 'Add a feed from RSSHub' })
-    const instance = dialog.getByRole('textbox', { name: 'RSSHub instance' })
+    const instance = dialog.getByRole('combobox', { name: 'RSSHub instance' })
     await instance.fill('rss.example.test')
     await instance.press('Enter')
-    const service = dialog.getByRole('textbox', { name: 'Service' })
+    const service = dialog.getByRole('combobox', { name: 'Service' })
     await expect(service).toBeEnabled()
 
     // Filtering the scrolled suggestions

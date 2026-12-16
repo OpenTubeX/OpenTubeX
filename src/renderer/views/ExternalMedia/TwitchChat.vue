@@ -60,6 +60,13 @@
             :compact="true"
             @change="store.dispatch('updateShowTwitchChatBadges', $event)"
           />
+          <FtToggleSwitch
+            v-if="translationEnabled"
+            :label="t('Video.Translate Chat Automatically')"
+            :default-value="autoTranslateChat"
+            :compact="true"
+            @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
+          />
           <div class="chatEmoteSettings">
             <FtToggleSwitch
               v-for="option in emoteSettings"
@@ -132,6 +139,13 @@
                 :default-value="showBadges"
                 :compact="true"
                 @change="store.dispatch('updateShowTwitchChatBadges', $event)"
+              />
+              <FtToggleSwitch
+                v-if="translationEnabled"
+                :label="t('Video.Translate Chat Automatically')"
+                :default-value="autoTranslateChat"
+                :compact="true"
+                @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
               />
               <div class="chatEmoteSettings">
                 <FtToggleSwitch
@@ -263,13 +277,19 @@
           <div
             ref="commentList"
             class="liveChatCommentList"
+            @pointerover="activateRow"
+            @focusin="activateRow"
+            @pointerleave="leaveRows"
+            @focusout="blurRows"
           >
             <TwitchChatMessage
               v-for="item in renderedMessages"
               :key="item.message.id"
-              v-memo="[item, canReply]"
+              v-memo="[item, canReply, translationEnabled, chatTranslations.get(item.message.id)]"
               :item="item"
               :can-reply="canReply && item.replyable"
+              :can-translate="translationEnabled && item.translatable"
+              :translation="chatTranslations.get(item.message.id)"
               @reply="startReply"
               @open-thread="openThread"
               @open-user="openUserCard"
@@ -316,6 +336,10 @@
           <div
             ref="threadContent"
             class="liveChatCommentList"
+            @pointerover="activateRow"
+            @focusin="activateRow"
+            @pointerleave="leaveRows"
+            @focusout="blurRows"
           >
             <p
               v-if="threadView.missingStart"
@@ -329,12 +353,33 @@
               :item="item"
               :thread-id="threadView.id"
               :can-reply="canReply && item.replyable"
+              :can-translate="translationEnabled && item.translatable"
+              :translation="chatTranslations.get(item.message.id)"
               @reply="startReply"
               @open-user="openUserCard"
             />
           </div>
         </div>
       </section>
+      <Teleport
+        v-if="activeRow && translationEnabled"
+        :to="activeRow"
+      >
+        <button
+          type="button"
+          class="chatTranslateButton"
+          :class="{ active: activeTranslation?.status === 'shown' }"
+          :disabled="activeTranslation?.status === 'loading'"
+          :aria-label="activeTranslateLabel"
+          :title="activeTranslateLabel"
+          @click="translateActiveRow"
+        >
+          <FtIcon
+            :icon="['fas', 'language']"
+            aria-hidden="true"
+          />
+        </button>
+      </Teleport>
       <!-- Like a thread, a viewer's card shows in place of the messages. -->
       <TwitchUserCard
         v-if="userCard"
@@ -433,6 +478,57 @@
         </button>
       </div>
       <div
+        v-if="account && translateOutgoing"
+        class="twitchChatTranslateBar"
+      >
+        <FtIcon
+          class="twitchChatTranslateIcon"
+          :icon="['fas', 'language']"
+          aria-hidden="true"
+        />
+        <FtSelect
+          class="twitchChatTranslateLanguage"
+          size-to-content
+          hide-label
+          :placeholder="t('Twitch Chat.Translate Into')"
+          :value="outgoingLanguage"
+          :select-names="outgoingLanguageNames"
+          :select-values="outgoingLanguageValues"
+          @change="outgoingLanguage = $event"
+        />
+        <p
+          class="twitchChatTranslatePreview"
+          aria-live="polite"
+        >
+          <template v-if="outgoingLoading">
+            {{ t('Video.Translating Chat Message') }}
+          </template>
+          <template v-else-if="outgoingError">
+            {{ outgoingError }}
+          </template>
+          <template v-else-if="outgoingPreview">
+            <span class="twitchChatTranslatePreviewLabel">{{ t('Twitch Chat.Sends As') }}</span>
+            <bdi :lang="outgoingPreview.language">{{ outgoingPreview.text }}</bdi>
+          </template>
+          <template v-else-if="translationService === 'device'">
+            {{ t('Twitch Chat.Translation Preview Hint') }}
+          </template>
+          <!-- YouTube's service gets the message with the first Send, which says so first. -->
+          <template v-else>
+            {{ t('Twitch Chat.Translation Preview Hint YouTube') }}
+          </template>
+        </p>
+        <button
+          type="button"
+          class="liveChatActionButton"
+          :aria-label="t('Twitch Chat.Stop Translating Your Messages')"
+          :title="t('Twitch Chat.Stop Translating Your Messages')"
+          @click="toggleOutgoingTranslation"
+        >
+          <FtIcon :icon="['fas', 'xmark']" />
+        </button>
+      </div>
+      <div
         v-if="account"
         class="twitchChatComposerRow"
         @focusin="composerFocused = true"
@@ -452,7 +548,7 @@
             'aria-activedescendant': suggestions.length > 0 ? `${suggestionsId}-${activeSuggestion}` : null
           }"
           @input="updateDraft"
-          @send="text => sendMessage(text)"
+          @send="sendComposerMessage"
           @keydown="handleComposerKeydown"
           @keyup="updateCaret"
           @pointerup="updateCaret"
@@ -513,6 +609,18 @@
           role="img"
         >{{ formatNumber(charactersLeft) }}</span>
         <button
+          v-if="translationEnabled"
+          type="button"
+          class="liveChatActionButton"
+          :class="{ active: translateOutgoing }"
+          :aria-pressed="String(translateOutgoing)"
+          :aria-label="t('Twitch Chat.Translate Your Messages')"
+          :title="t('Twitch Chat.Translate Your Messages')"
+          @click="toggleOutgoingTranslation"
+        >
+          <FtIcon :icon="['fas', 'language']" />
+        </button>
+        <button
           v-if="canPickEmotes"
           ref="emotePickerButton"
           type="button"
@@ -565,7 +673,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchBlockedUsers, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
+import { fetchTwitchBlockedUsers, fetchTwitchBroadcasterLanguage, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchReplayPage, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
 import { getTwitchNameColor, loadTwitchCheermotes, splitTwitchMessageText } from './twitchMessageParts'
 import { getFrequentTwitchEmotes, recordTwitchEmoteUses, STORAGE_KEY as FREQUENT_EMOTES_KEY } from './twitchFrequentEmotes'
 import TwitchUserCard from './TwitchUserCard.vue'
@@ -579,6 +687,11 @@ import { getTwitchReplayPage } from './twitchChatReplay'
 import TwitchRewards from './TwitchRewards.vue'
 import TwitchChatMessage from './TwitchChatMessage.vue'
 import TwitchChatComposer from './TwitchChatComposer.vue'
+import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/useChatTranslation'
+import { useActiveChatRow } from '../../composables/useActiveChatRow'
+import { MODEL_LANGUAGES, toModelLanguage } from '../../helpers/translation/languages'
+import { normalizeYouTubeCaptionLanguageCode } from '../../helpers/player/youtubeCaptionLanguages'
+import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isAppHidden } from '../../helpers/appVisibility'
@@ -797,7 +910,7 @@ function handleRedeemed(notice, unlockedEmote) {
 }
 /**
  * @typedef {import('./twitchChat').TwitchChatReply} TwitchChatReply
- * @typedef {{ text: string, reply: TwitchChatReply | null, action?: boolean }} OutgoingMessage
+ * @typedef {{ text: string, reply: TwitchChatReply | null, action?: boolean, source?: string | null }} OutgoingMessage
  */
 /**
  * The message sent, until Twitch confirms or refuses it. Twitch drops some
@@ -1185,6 +1298,7 @@ function getMessageRenderer() {
       if (index !== -1) parts[index] = { ...parts[index], giant: true }
     }
     const nameColor = getTwitchNameColor(message.color, message.login || message.name, dark)
+    const translationText = parts === null ? text : parts.filter(part => part.type === 'text').map(part => part.text).join('')
     const notice = message.notice ?? null
     let label = null
     if (notice?.type === 'announcement') label = { icon: 'bullhorn', text: t('Twitch Chat.Notices.Announcement') }
@@ -1217,7 +1331,10 @@ function getMessageRenderer() {
       // Like on Twitch, what a moderator deleted shows only when asked.
       deleted: Boolean(message.deleted),
       mention: !message.deleted && notice === null && mentionsTwitchAccount(message, login),
-      replyable: !message.deleted && (notice === null || notice.type === 'announcement') && REPLYABLE_ID.test(message.id)
+      replyable: !message.deleted && (notice === null || notice.type === 'announcement') && REPLYABLE_ID.test(message.id),
+      translationText,
+      // Only the words translate, not emotes, mentions and links, nor what the account sent itself.
+      translatable: !message.deleted && !message.own && (notice === null || notice.type === 'announcement') && /\p{L}/u.test(translationText)
     }
     cache.set(message, rendered)
     return rendered
@@ -1225,6 +1342,29 @@ function getMessageRenderer() {
 }
 
 const renderedMessages = computed(() => visibleMessages.value.map(getMessageRenderer()))
+
+const {
+  enabled: translationEnabled,
+  automatic: autoTranslateChat,
+  translations: chatTranslations,
+  toggleTranslation,
+  translateAutomatically,
+} = useChatTranslation(() => isTabPresented?.value !== false)
+
+const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
+const activeTranslation = computed(() => activeRow.value ? chatTranslations.get(activeRow.value.dataset.messageId) : undefined)
+const activeTranslateLabel = computed(() => {
+  const status = activeTranslation.value?.status
+  if (status === 'loading') return t('Video.Translating Chat Message')
+  return status === 'shown' ? t('Video.Show Original Chat Message') : t('Video.Translate Chat Message')
+})
+
+function translateActiveRow() {
+  const id = activeRow.value?.dataset.messageId
+  const item = renderedMessages.value.find(item => item.message.id === id) ??
+    threadView.value?.items.find(item => item.message.id === id)
+  if (item) toggleTranslation(item.message.id, item.translationText)
+}
 
 /**
  * The channel's own Twitch emotes, and those the account can send there. Only
@@ -1596,6 +1736,155 @@ const suggestionsId = useId()
 const suggestionsAnchor = `--twitch-mention-suggestions-${suggestionsId.replaceAll(/[^\w-]/g, '')}`
 const suggestionList = useTemplateRef('suggestionList')
 const draftText = ref('')
+
+// The user's own messages can be translated into the stream's language before they're sent.
+const translateOutgoing = ref(false)
+const outgoingLanguage = ref('')
+/** @type {import('vue').ShallowRef<{ source: string, language: string, text: string } | null>} */
+const outgoingPreview = shallowRef(null)
+const outgoingLoading = ref(false)
+const outgoingError = ref('')
+let outgoingGeneration = 0
+/** @type {ReturnType<typeof setTimeout> | null} */
+let outgoingTimer = null
+let broadcasterLanguageRequested = false
+let sendingTranslation = false
+const OUTGOING_PREVIEW_DELAY_MS = 400
+const translationService = computed(() => store.getters.getTranslationService)
+
+const outgoingLanguages = computed(() => {
+  const names = new Intl.DisplayNames([locale.value, 'en'], { type: 'language' })
+  const collator = new Intl.Collator(locale.value)
+  return MODEL_LANGUAGES.map(code => ({ code, name: names.of(code) ?? code }))
+    .sort((a, b) => collator.compare(a.name, b.name))
+})
+const outgoingLanguageValues = computed(() => outgoingLanguages.value.map(({ code }) => code))
+const outgoingLanguageNames = computed(() => outgoingLanguages.value.map(({ name }) => name))
+
+async function toggleOutgoingTranslation() {
+  translateOutgoing.value = !translateOutgoing.value
+  composer.value?.focus()
+  if (!translateOutgoing.value || broadcasterLanguageRequested) return
+
+  // Asked only once someone translates their messages, which most never do.
+  broadcasterLanguageRequested = true
+  let language = ''
+  try {
+    language = toModelLanguage(await fetchTwitchBroadcasterLanguage(appFetch, props.target.id))
+  } catch (error) {
+    console.warn('Could not load the language of the Twitch channel', error)
+  }
+  if (outgoingLanguage.value === '') {
+    outgoingLanguage.value = MODEL_LANGUAGES.includes(language) ? language : 'en'
+  }
+}
+
+/**
+ * @param {string} text
+ * @param {'youtube' | 'device'} [service] the selected one by default
+ */
+async function translateOutgoingText(text, service) {
+  const { translateOwnChatMessage } = await import('../../helpers/translation/index')
+  return toChatMessage(await translateOwnChatMessage(text, outgoingLanguage.value, {
+    sourceLanguage: normalizeYouTubeCaptionLanguageCode(locale.value),
+    protectedWords: composerEmotes.value,
+    service,
+  }))
+}
+
+/** Commands, such as `/me`, are sent as typed. */
+function getTranslatableDraft() {
+  const typed = toChatMessage(draftText.value)
+  return translateOutgoing.value && outgoingLanguage.value !== '' && typed !== '' && !typed.startsWith('/') ? typed : ''
+}
+
+function scheduleOutgoingPreview() {
+  if (outgoingTimer !== null) clearTimeout(outgoingTimer)
+  outgoingTimer = null
+  const generation = ++outgoingGeneration
+  outgoingError.value = ''
+  const typed = getTranslatableDraft()
+  const preview = outgoingPreview.value
+  if (typed === '' || (preview?.source === typed && preview.language === outgoingLanguage.value)) {
+    if (typed === '') outgoingPreview.value = null
+    outgoingLoading.value = false
+    return
+  }
+  // Only the device previews while typing. YouTube's service gets a message
+  // once the user sends it, which shows its translation before it is sent.
+  if (store.getters.getTranslationService !== 'device') {
+    outgoingPreview.value = null
+    outgoingLoading.value = false
+    return
+  }
+
+  outgoingLoading.value = true
+  outgoingTimer = setTimeout(async () => {
+    outgoingTimer = null
+    const language = outgoingLanguage.value
+    try {
+      // The preview stays on the device, even if the setting changes before it runs.
+      const text = await translateOutgoingText(typed, 'device')
+      if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
+    } catch (error) {
+      if (generation === outgoingGeneration) {
+        outgoingPreview.value = null
+        outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+      }
+    } finally {
+      if (generation === outgoingGeneration) outgoingLoading.value = false
+    }
+  }, OUTGOING_PREVIEW_DELAY_MS)
+}
+
+watch([draftText, translateOutgoing, outgoingLanguage], scheduleOutgoingPreview)
+onBeforeUnmount(() => {
+  if (outgoingTimer !== null) clearTimeout(outgoingTimer)
+  outgoingGeneration++
+})
+
+/**
+ * Sends what the message box holds, translated when the user translates their messages.
+ * @param {string} text
+ */
+async function sendComposerMessage(text) {
+  const typed = toChatMessage(text)
+  if (!translateOutgoing.value || typed === '' || typed.startsWith('/')) {
+    sendMessage(text)
+    return
+  }
+  // Nothing is sent untranslated while the stream's language is still loading.
+  if (sendingTranslation || outgoingLanguage.value === '') return
+
+  // Only a translation the user saw is sent: without one for this text, Send
+  // shows it first, and sends it when pressed again.
+  const language = outgoingLanguage.value
+  const preview = outgoingPreview.value
+  if (preview?.source === typed && preview.language === language) {
+    if (preview.text !== '') sendMessage(preview.text, false, replyTarget.value, typed)
+    return
+  }
+
+  if (outgoingTimer !== null) clearTimeout(outgoingTimer)
+  outgoingTimer = null
+  const generation = ++outgoingGeneration
+  // The service that the translate bar showed when the user pressed Send
+  const service = translationService.value
+  sendingTranslation = true
+  outgoingLoading.value = true
+  outgoingError.value = ''
+  try {
+    const text = await translateOutgoingText(typed, service)
+    if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
+  } catch (error) {
+    if (generation === outgoingGeneration) {
+      outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+    }
+  } finally {
+    sendingTranslation = false
+    if (generation === outgoingGeneration) outgoingLoading.value = false
+  }
+}
 const caret = ref(0)
 const composerFocused = ref(false)
 const dismissedQueryStart = ref(-1)
@@ -1806,7 +2095,7 @@ function handleComposerKeydown(event) {
   // The message box wraps long messages, but chat messages have no line breaks, so Enter sends.
   if (event.key === 'Enter') {
     event.preventDefault()
-    sendMessage(draft)
+    sendComposerMessage(draft)
     return
   }
   // Escape leaves the thread or the reply before it closes the chat or leaves fullscreen.
@@ -2272,7 +2561,7 @@ function describeChatNotice(notice, command) {
 function sendQueuedMessage() {
   const queued = queuedMessage
   queuedMessage = null
-  if (queued !== null) sendMessage(queued.text, true, queued.reply)
+  if (queued !== null) sendMessage(queued.text, true, queued.reply, queued.source ?? null)
 }
 
 /**
@@ -2298,21 +2587,23 @@ function toChatMessage(text) {
  * @param {string} text
  * @param {boolean} [queued] sent after waiting for the previous message
  * @param {TwitchChatReply | null} [reply] the message it answers
+ * @param {string | null} [source] what the user typed, when the message is its translation
  */
-function sendMessage(text, queued = false, reply = replyTarget.value) {
+function sendMessage(text, queued = false, reply = replyTarget.value, source = null) {
   const typed = toChatMessage(text)
   if (!typed || !joined.value || socket?.readyState !== WebSocket.OPEN) return
   // Twitch no longer takes commands in chat, so the app runs the ones it knows.
-  const color = /^\/color(?:\s+(.*))?$/i.exec(typed)
+  // Only what the user typed is a command, never a translation of it.
+  const color = source === null ? /^\/color(?:\s+(.*))?$/i.exec(typed) : null
   if (color) {
     changeColor(color[1]?.trim() ?? '', typed)
     return
   }
   if (pendingMessage !== null) {
-    queuedMessage = { text: typed, reply }
+    queuedMessage = { text: typed, reply, source }
     return
   }
-  const { text: body, action } = parseTwitchAction(typed)
+  const { text: body, action } = source === null ? parseTwitchAction(typed) : { text: typed, action: false }
   // Like Twitch's own chat, a reply starts with a mention, for chats that don't show replies.
   // A message that fills the limit leaves it out, which keeps all of the text.
   const mentioned = reply && getReplyMentionLength(body, reply) === 0 ? `${getMentionHandle(reply)} ${body}` : body
@@ -2324,12 +2615,14 @@ function sendMessage(text, queued = false, reply = replyTarget.value) {
   pendingTimer = setTimeout(reconnect, CONFIRMATION_TIMEOUT_MS)
   chatNotice.value = ''
   // A message that waited leaves what the user typed since.
-  if (!queued || toChatMessage(draft) === typed) {
+  // A translation clears what the user typed, unless they typed on while it loaded.
+  if (source !== null ? toChatMessage(draft) === source : !queued || toChatMessage(draft) === typed) {
     composer.value?.clear()
     // Answering in a thread goes on until the thread closes.
     if (replyTarget.value === reply && (reply === null || openThreadId.value !== reply.threadId)) replyTarget.value = null
   }
-  rememberSent(typed)
+  // The user can take back what they typed, in their own language.
+  rememberSent(source ?? typed)
   recordTwitchEmoteUses(body.split(' ').filter(word => composerEmotes.value.has(word)))
   frequentEmotesVersion.value++
   // Shows the message once Twitch confirms it.
@@ -2459,6 +2752,15 @@ onBeforeUnmount(() => {
   clearTimeout(sharedChatTimer)
   if (pendingTimer !== null) clearTimeout(pendingTimer)
   socket?.close()
+})
+
+// New messages arrive at the end, and older ones scrolled by already. Rendering them needs
+// everything above, so this comes last.
+watch([renderedMessages, autoTranslateChat], ([items, automatic]) => {
+  if (!automatic) return
+  for (const item of items.slice(-MAX_AUTOMATIC_CANDIDATES)) {
+    if (item.translatable) translateAutomatically(item.message.id, item.translationText)
+  }
 })
 </script>
 

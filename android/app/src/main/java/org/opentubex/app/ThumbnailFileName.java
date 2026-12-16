@@ -23,6 +23,9 @@ final class ThumbnailFileName {
     // The characters JavaScript's String.prototype.trim removes
     private static final String WHITESPACE = "[\\s\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]";
     private static final int MAX_STEM_BYTES = 200;
+    // Windows reserves these device names, also before an extension, such as CON.jpg
+    private static final Pattern WINDOWS_RESERVED_NAME =
+        Pattern.compile("^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(?= *(?:\\.|$))", Pattern.CASE_INSENSITIVE);
 
     private ThumbnailFileName() {}
 
@@ -64,7 +67,12 @@ final class ThumbnailFileName {
             literalStart = matcher.end();
         }
         // Windows drops trailing dots and spaces
-        String fileName = truncate(result.toString()).replaceAll("[. ]+$", "");
+        // Windows drops trailing dots and spaces
+        String fileName = truncate(result.toString(), MAX_STEM_BYTES).replaceAll("[. ]+$", "");
+        // Checked on the final name, and with room for the underscore
+        if (WINDOWS_RESERVED_NAME.matcher(fileName).find()) {
+            fileName = WINDOWS_RESERVED_NAME.matcher(truncate(fileName, MAX_STEM_BYTES - 1).replaceAll("[. ]+$", "")).replaceFirst("$1_");
+        }
         if (fileName.isEmpty()) throw new InvalidPatternException("Empty File Name");
         return fileName;
     }
@@ -119,15 +127,15 @@ final class ThumbnailFileName {
     }
 
     /** File systems allow 255 bytes per name; this leaves room for a duplicate suffix and the extension. */
-    private static String truncate(String stem) {
-        if (stem.getBytes(StandardCharsets.UTF_8).length <= MAX_STEM_BYTES) return stem;
+    private static String truncate(String stem, int limit) {
+        if (stem.getBytes(StandardCharsets.UTF_8).length <= limit) return stem;
         StringBuilder truncated = new StringBuilder();
         int bytes = 0;
         for (int offset = 0; offset < stem.length();) {
             int codePoint = stem.codePointAt(offset);
             String character = new String(Character.toChars(codePoint));
             int length = character.getBytes(StandardCharsets.UTF_8).length;
-            if (bytes + length > MAX_STEM_BYTES) break;
+            if (bytes + length > limit) break;
             truncated.append(character);
             bytes += length;
             offset += Character.charCount(codePoint);

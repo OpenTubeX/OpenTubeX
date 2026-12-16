@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Kövessen csatornákat a {platform} platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Add Channel: Csatorna hozzáadása
     Search Or Paste Channel: Keressen, vagy illesszen be egy csatornacímet
-    Invalid Channel: Adja meg egy Twitch-, SoundCloud-, PeerTube-, Rumble-, Odysee-, Dailymotion-, Bilibili- vagy media.ccc.de-csatornaoldal címét.
     Channel Not Found: Ezen a címen nincs csatorna.
     Channel Already Followed: Már követi ezt a csatornát.
     Channel Could Not Be Loaded: A csatornát nem sikerült betölteni.
@@ -496,7 +495,8 @@ Settings:
     Keep Playlists: "Lejátszási listák megtartása"
     Remove Playlists: "Eltávolítás erről az eszközről"
     Keep Playlists Failed: "Nem sikerült megtartani a lejátszási listákat: {error}"
-    Rate Videos: "Videók és bejegyzések kedvelése és nem kedvelése"
+    Show Ratings From YouTube: "A YouTube-on adott Tetszik és Nem tetszik értékeléseid megjelenítése"
+    Ratings Notice: "Kikapcsolva csak az OpenTubeX-ben adott Tetszik és Nem tetszik értékelések jelennek meg, a többi YouTube-alkalmazásban adottak nem."
     Sync Subscriptions: "Feliratkozások szinkronizálása a YouTube-bal"
     Sync Playlists: "Lejátszási listák szinkronizálása a YouTube-bal"
     Sync Now: "Szinkronizálás most"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: Nyelv kiválasztása
       Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni. A fordítatlan videószövegek és az automatikus szinkronok is ezt a listát használják.
       Remove Language: A(z) {language} nyelvű szövegek ismételt fordítása
+      Enable Live Chat Translations: "Élő csevegés fordításának engedélyezése"
+      Auto-translate Live Chat: "Élő csevegés automatikus fordítása"
+      Translation Service: "Fordítási szolgáltatás"
+      YouTube: "YouTube"
+      On This Device: "Ezen az eszközön"
+      Device Description: "A Mozilla nyelvi modelljeivel fordít, anélkül hogy bárhová szöveget küldene. Az egyes nyelvek modellje akkor töltődik le a(z) {host} címről, amikor először fordít az adott nyelvről."
+      Language Models: "Letöltött nyelvi modellek"
+      No Language Models: "Még nincs"
+      Delete Language Model: "A(z) {source}–{target} nyelvi modell törlése"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -2629,6 +2638,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Összesen 1 néző | Összesen {count} néző"
     Show Viewers: "Csatornánkénti nézőszám megjelenítése"
+  Translate Chat Automatically: "Üzenetek automatikus fordítása"
+  Translate Chat Message: "Üzenet fordítása"
+  Show Original Chat Message: "Eredeti üzenet megjelenítése"
+  Translating Chat Message: "Üzenet fordítása folyamatban"
 Playlist:
   Jump to Current Video: "Ugrás az aktuális videóhoz"
   Sort Loading Progress: "Videók betöltése a rendezéshez: {loaded} / {total}"
@@ -2900,7 +2913,7 @@ Tooltips:
     Watch Posted Comments: "Az itt közzétett hozzászólásaidra érkező válaszokat automatikusan figyeljük, amíg a válaszértesítések be vannak kapcsolva az értesítések beállításaiban."
     Add to YouTube Watch History: "Hozzáadja a lejátszott videókat a YouTube megtekintési előzményeihez, hogy az ajánlások tanuljanak belőlük, kivéve ha az előzmények szüneteltetve vannak a YouTube-on."
     YouTube Watch History: "Mentse-e a YouTube az ezzel a csatornával megnézett videókat minden eszközön. Ha kikapcsolja, a megtekintési előzmények szünetelnek a YouTube-on."
-    Rate Videos: "Megjeleníti a videóknál és bejegyzéseknél a Tetszik és Nem tetszik gombokat. Az értékelésed megjelenítéséhez minden megnyitott videót lekérdez a YouTube-on a fiókoddal, így a YouTube megtudja, mely videókat nyitod meg, akkor is, ha nem kerülnek be a megtekintési előzményeidbe. A bejegyzések értékelését nem kérdezi le, így csak az itt adott értékelések jelennek meg."
+    Show Ratings From YouTube: "Az itt adott Tetszik és Nem tetszik értékelések mindig megjelennek. Ez a máshol adottakat is megjeleníti videóknál, hozzászólásoknál és egy csatorna legújabb bejegyzéseinél. Megtalálásukhoz a megnyitott videókat, hozzászólásokat és bejegyzéseket lekérdezi a YouTube-on a fiókoddal, így a YouTube megtudja, mit nyitsz meg, akkor is, ha az nem kerül be a megtekintési előzményeidbe. A szavazásokon leadott szavazatokat és a régebbi bejegyzések kedveléseit nem lehet lekérdezni."
     Sync Subscriptions: "Mindkét irányban szinkronban tartja az „Összes csatorna” profilt és a YouTube-feliratkozásait. A YouTube-on való leiratkozás minden profilból eltávolítja a csatornát."
     Sync Playlists: "A YouTube-lejátszási listái, a „Megnézendő” és a „Kedvelt videók” megjelennek a „Saját lejátszási listák” között, és az itt rajtuk végzett módosítások a YouTube-on is megtörténnek. Nem szinkronizálódnak a többi eszközére, és nem kerülnek bele, amikor az összes lejátszási listát exportálja, vagy biztonsági mentést készít az adatairól. Ha ezt kikapcsolja vagy kijelentkezik, hagyományos lejátszási listaként megtarthatja őket ezen az eszközön. A YouTube-on mindenképpen megmaradnak."
     Play With Account: "A YouTube által bejelentkezés nélkül letiltott videókat, például a korhatárosakat, azonnal újra betölti a fiókoddal. A YouTube így látja, hogy lejátszod őket."
@@ -3264,6 +3277,7 @@ Downloads:
     Moving Files: 'Fájlok áthelyezése…'
     Saving: 'Mentés a letöltési mappába…'
     Fixing File: 'A médiafájl javítása…'
+    Time Left: 'még {time}'
   Log:
     Show: 'A yt-dlp-napló megjelenítése'
     Title: 'yt-dlp-napló'
@@ -3320,9 +3334,19 @@ Channels:
   Last Upload: Utolsó feltöltés {time}
   Inactive Channels: Inaktív csatornák
   Inactive Notification: 1 feliratkozott csatorna {period} óta nem töltött fel semmit | {count} feliratkozott csatorna {period} óta nem töltött fel semmit
+  Last Upload Unknown: Utolsó feltöltés ismeretlen
+  Refresh Failed: A frissítés sikertelen
+  List View: Listanézet
+  Grid View: Rácsnézet
+  Channel Column: Csatorna
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Leiratkozik 1 csatornáról? | Leiratkozik {count} csatornáról?
+  Selected Channels Hidden: Közülük 1 nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal. | Közülük {count} nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal.
+  Unsubscribed From Channels: Leiratkozott 1 csatornáról | Leiratkozott {count} csatornáról
   Sort By:
     Last Upload Newest: Utolsó feltöltés (legújabb)
     Last Upload Oldest: Utolsó feltöltés (legrégebbi)
+    Recently Added: Nemrég hozzáadott
 Theme Discovery:
   Discover Themes: "Témák felfedezése"
   Refresh: "Frissítés"
@@ -3521,6 +3545,8 @@ Subscription Groups:
   Show Channels in All: Csatornák megjelenítése az Összes lapon
   Show Channels in All Description: Kikapcsolva a csak ehhez a csoporthoz tartozó csatornák rejtve maradnak az Összes feliratkozási hírfolyamban.
   All Hidden From All: Az aktuális profil összes csatornája rejtve van az Összes hírfolyamból.
+  Ungrouped: Csoport nélkül
+  No Ungrouped Channels: Az aktuális profil minden csatornája csoportban van.
 Yattee Server:
   API Error (Click to copy): Yattee-kiszolgáló hiba (Kattintson a másoláshoz)
   Unsupported page: Ez az oldal nem érhető el a Yattee-kiszolgálóval. Kapcsolja be a(z) „{fallbackSetting}” beállítást, hogy a helyi API-val töltődjön be.
@@ -3657,6 +3683,11 @@ Incognito Tab: Inkognitólap
 Text Translation:
   Translating, please wait: Fordítás folyamatban, kis türelmet
   Translation failed: Nem sikerült a fordítás
+  Downloading Language Model: "A(z) {source}–{target} nyelvi modell ({size}) letöltése innen: {host}"
+  Language Not Available On Device: "A(z) {language} nyelv nem fordítható ezen az eszközön"
+  Unknown Language: "A szöveg nyelve ismeretlen"
+  Already In Language: "Ez az üzenet már {language} nyelvű"
+  Browser Not Allowed To Download: "A Mozilla csak a Firefoxban és a Safariban engedi letölteni a nyelvi modelljeit. Nyissa meg a webalkalmazást az egyikben az eszközön történő fordításhoz."
 Invidious:
   Errors:
     Not configured: Nincs beállítva Invidious-példány. Válassz egyet a Beállítások → Haladó menüben.
@@ -3852,6 +3883,13 @@ Twitch Chat:
     No Permission: "Nincs jogosultságod ehhez."
     Bad Characters: "Az üzeneted nem lett elküldve, mert olyan karaktereket tartalmaz, amelyeket a Twitch nem tud feldolgozni."
     Unknown Command: "A Twitch nem ismeri ezt a parancsot."
+  Translate Your Messages: "Saját üzenetek fordítása"
+  Stop Translating Your Messages: "Saját üzenetek fordításának leállítása"
+  Translate Into: "Célnyelv"
+  Sends As: "Elküldendő szöveg:"
+  Translation Preview Hint: "Üzenetei ezen a nyelven lesznek elküldve."
+  Translation Failed: "Az üzenet nem lett elküldve, mert nem sikerült lefordítani: {error}"
+  Translation Preview Hint YouTube: "A Küldés lefordítja az üzenetét a YouTube-bal, és itt megjeleníti. Az elküldéshez nyomja meg újra a Küldés gombot."
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése

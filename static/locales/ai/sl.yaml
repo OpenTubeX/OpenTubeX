@@ -365,7 +365,6 @@ Subscriptions:
     Platform Description: Spremljajte kanale na platformi {platform}, da boste njihove objave videli na zavihku Platforme med svojimi naročninami. Kanale poiščite z iskanjem ali jih dodajte z naslovom njihove strani. Njihove vsebine se predvajajo z yt-dlp.
     Add Channel: Dodaj kanal
     Search Or Paste Channel: Poiščite ali prilepite naslov kanala
-    Invalid Channel: Vnesite naslov strani kanala na platformi Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ali media.ccc.de.
     Channel Not Found: Na tem naslovu ni kanala.
     Channel Already Followed: Ta kanal že spremljate.
     Channel Could Not Be Loaded: Kanala ni bilo mogoče naložiti.
@@ -617,7 +616,8 @@ Settings:
     Keep Playlists: "Obdrži sezname predvajanja"
     Remove Playlists: "Odstrani iz te naprave"
     Keep Playlists Failed: "Seznamov predvajanja ni bilo mogoče obdržati: {error}"
-    Rate Videos: "Všečkanje in nevšečkanje videoposnetkov in objav"
+    Show Ratings From YouTube: "Prikaz vaših oznak Všeč mi je in Ni mi všeč iz YouTuba"
+    Ratings Notice: "Ko je izklopljeno, so prikazane samo oznake Všeč mi je in Ni mi všeč, ki jih podate v OpenTubeX, ne pa tiste iz drugih aplikacij YouTube."
     Sync Now: "Sinhroniziraj zdaj"
     Synced: "Sinhronizirano s storitvijo YouTube"
     Sync Failed: "Sinhronizacija s storitvijo YouTube ni uspela: {error}"
@@ -849,6 +849,15 @@ Settings:
       Choose Language: Izberite jezik
       Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete. Ta seznam uporabljata tudi neprevedeno besedilo videoposnetkov in samodejna sinhronizacija.
       Remove Language: Znova prevajaj besedilo v jeziku {language}
+      Enable Live Chat Translations: "Omogoči prevajanje klepeta v živo"
+      Auto-translate Live Chat: "Samodejno prevajaj klepet v živo"
+      Translation Service: "Storitev prevajanja"
+      YouTube: "YouTube"
+      On This Device: "V tej napravi"
+      Device Description: "Prevaja z jezikovnimi modeli Mozille, ne da bi besedilo kamor koli pošiljal. Model posameznega jezika se prenese s strežnika {host}, ko prvič prevajate iz tega jezika."
+      Language Models: "Preneseni jezikovni modeli"
+      No Language Models: "Še nobenega"
+      Delete Language Model: "Izbriši jezikovni model {source} → {target}"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenemu besedilu videoposnetka
       Disabled: Onemogočeno
@@ -3092,6 +3101,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Skupaj gleda {count} gledalec | Skupaj gledata {count} gledalca | Skupaj gledajo {count} gledalci | Skupaj gleda {count} gledalcev"
     Show Viewers: "Prikaži gledalce posameznih kanalov"
+  Translate Chat Automatically: "Samodejno prevajaj sporočila"
+  Translate Chat Message: "Prevedi sporočilo"
+  Show Original Chat Message: "Prikaži izvirno sporočilo"
+  Translating Chat Message: "Prevajanje sporočila"
 Playlist:
   Jump to Current Video: "Skoči na trenutni videoposnetek"
   Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
@@ -3393,7 +3406,7 @@ Tooltips:
     Sync Playlists: "Vaši seznami predvajanja iz storitve YouTube, Za poznejši ogled in Všečkani videoposnetki so prikazani v razdelku Vaši seznami predvajanja, spremembe, ki jih tukaj naredite v njih, pa se izvedejo tudi v storitvi YouTube. Ne sinhronizirajo se z vašimi drugimi napravami in niso vključeni, ko izvozite vse sezname predvajanja ali naredite varnostno kopijo podatkov. Ko to možnost izklopite ali se odjavite, jih lahko obdržite v tej napravi kot običajne sezname predvajanja. V vsakem primeru ostanejo v storitvi YouTube."
     Add to YouTube Watch History: "Predvajane videoposnetke doda v vašo zgodovino ogledov v storitvi YouTube, da se priporočila učijo iz njih, razen če je ta v storitvi YouTube začasno zaustavljena."
     YouTube Watch History: "Ali YouTube shranjuje videoposnetke, ki si jih ogledate s tem kanalom, v vseh napravah. Če to možnost izklopite, se zgodovina ogledov v storitvi YouTube začasno zaustavi."
-    Rate Videos: "Prikaže gumba Všeč mi je in Ni mi všeč na videoposnetkih in objavah. Za prikaz vaše ocene se vsak odprt videoposnetek z vašim računom poišče v YouTubu, zato YouTube izve, katere videoposnetke odpirate, tudi ko niso dodani v zgodovino ogledov. Ocene objav se ne iščejo, zato se prikažejo le tiste, ki jih podate tukaj."
+    Show Ratings From YouTube: "Oznake Všeč mi je in Ni mi všeč, ki jih podate tukaj, so vedno prikazane. To prikaže tudi tiste, ki ste jih podali drugje, na videoposnetkih, komentarjih in najnovejših objavah kanala. V ta namen se videoposnetki, komentarji in objave, ki jih odprete, z vašim računom poiščejo v YouTubu, zato YouTube izve, kaj odpirate, tudi ko to ni dodano v zgodovino ogledov. Glasov v anketah in oznak Všeč mi je na starejših objavah ni mogoče poiskati."
     Play With Account: "Videoposnetke, ki jih YouTube brez prijave blokira, na primer starostno omejene, takoj znova poskusi z vašim računom. YouTube tako vidi, da jih predvajate."
   General Settings:
     Translate Automatically: "Vsak prevod je zahteva za YouTube. Samodejno prevajanje pošlje veliko več zahtev, zato je bolj verjetno, da bo YouTube začasno omejil zahteve z vaše povezave."
@@ -3868,6 +3881,7 @@ Downloads:
     Moving Files: 'Premikanje datotek…'
     Saving: 'Shranjevanje v mapo za prenose…'
     Fixing File: 'Popravljanje predstavnostne datoteke…'
+    Time Left: 'še {time}'
   Log:
     Show: 'Pokaži dnevnik yt-dlp'
     Title: 'Dnevnik yt-dlp'
@@ -3924,9 +3938,19 @@ Channels:
   Last Upload: Zadnje nalaganje {time}
   Inactive Channels: Nedejavni kanali
   Inactive Notification: '{count} naročeni kanal že {period} ni naložil ničesar | {count} naročena kanala že {period} nista naložila ničesar | {count} naročeni kanali že {period} niso naložili ničesar | {count} naročenih kanalov že {period} ni naložilo ničesar'
+  Last Upload Unknown: Zadnje nalaganje neznano
+  Refresh Failed: Osvežitev ni uspela
+  List View: Pogled seznama
+  Grid View: Pogled mreže
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Želite prekiniti naročnino na {count} kanal? | Želite prekiniti naročnino na {count} kanala? | Želite prekiniti naročnino na {count} kanale? | Želite prekiniti naročnino na {count} kanalov?
+  Selected Channels Hidden: '{count} od njih ni prikazan pri trenutnem iskanju, filtru ali skupini. | {count} od njih nista prikazana pri trenutnem iskanju, filtru ali skupini. | {count} od njih niso prikazani pri trenutnem iskanju, filtru ali skupini. | {count} od njih ni prikazanih pri trenutnem iskanju, filtru ali skupini.'
+  Unsubscribed From Channels: Naročnina na {count} kanal je prekinjena | Naročnina na {count} kanala je prekinjena | Naročnina na {count} kanale je prekinjena | Naročnina na {count} kanalov je prekinjena
   Sort By:
     Last Upload Newest: Zadnje nalaganje (najnovejše)
     Last Upload Oldest: Zadnje nalaganje (najstarejše)
+    Recently Added: Nedavno dodani
 Theme Discovery:
   Discover Themes: "Odkrij teme"
   Refresh: "Osveži"
@@ -4106,6 +4130,8 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale v Vse
   Show Channels in All Description: Ko je onemogočeno, so kanali, ki pripadajo samo tej skupini, skriti iz vira naročnin Vse.
   All Hidden From All: Vsi kanali v trenutnem profilu so skriti iz vira Vse.
+  Ungrouped: Brez skupine
+  No Ungrouped Channels: Vsak kanal v trenutnem profilu je v skupini.
 Yattee Server:
   API Error (Click to copy): Napaka strežnika Yattee (kliknite za kopiranje)
   Unsupported page: Ta stran s strežnikom Yattee ni na voljo. Vklopite nastavitev »{fallbackSetting}«, da jo naložite z lokalnim APV.
@@ -4240,6 +4266,11 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Prevajanje. Počakajte …
   Translation failed: Prevajanje ni uspelo
+  Downloading Language Model: "Prenašanje jezikovnega modela {source} → {target} ({size}) s strežnika {host}"
+  Language Not Available On Device: "Besedila v jeziku {language} v tej napravi ni mogoče prevesti"
+  Unknown Language: "Jezik tega besedila ni znan"
+  Already In Language: "To sporočilo je že v jeziku {language}"
+  Browser Not Allowed To Download: "Mozilla dovoli prenos svojih jezikovnih modelov samo v Firefoxu in Safariju. Za prevajanje v napravi odprite spletno aplikacijo v enem od njiju."
 Invidious:
   Errors:
     Not configured: Noben primerek Invidious ni nastavljen. Izberite ga v Nastavitve → Napredno.
@@ -4431,6 +4462,13 @@ Twitch Chat:
     No Permission: "Za to nimaš dovoljenja."
     Bad Characters: "Tvoje sporočilo ni bilo poslano, ker vsebuje znake, ki jih Twitch ne more obdelati."
     Unknown Command: "Twitch ne pozna tega ukaza."
+  Translate Your Messages: "Prevajaj svoja sporočila"
+  Stop Translating Your Messages: "Ne prevajaj več svojih sporočil"
+  Translate Into: "Prevajaj v"
+  Sends As: "Poslano bo:"
+  Translation Preview Hint: "Vaša sporočila so poslana v tem jeziku."
+  Translation Failed: "Vaše sporočilo ni bilo poslano, ker ga ni bilo mogoče prevesti: {error}"
+  Translation Preview Hint YouTube: "Pošlji prevede vaše sporočilo z YouTubom in ga prikaže tukaj. Za pošiljanje znova pritisnite Pošlji."
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov

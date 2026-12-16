@@ -243,7 +243,8 @@ test('quit waits for pending watch queue writes', async () => {
     shutdownYtDlpDownloads: async () => {},
     uploadNotifier: { settle: async () => {} },
     pictureInPicture: { close: async () => {} },
-    session: { defaultSession: { clearCache: async () => {}, clearStorageData: async () => {} } },
+    session: { defaultSession: { clearCache: async () => {}, clearData: async () => {}, clearStorageData: async () => {} } },
+    ROOT_APP_ORIGIN: 'app://bundle',
   })
   vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)
   let finished = false
@@ -272,7 +273,8 @@ for (const pending of ['session write', 'closed window history']) {
       shutdownYtDlpDownloads: async () => {},
       uploadNotifier: { settle: async () => {} },
       pictureInPicture: { close: async () => {} },
-      session: { defaultSession: { clearCache: async () => {}, clearStorageData: async () => {} } },
+      session: { defaultSession: { clearCache: async () => {}, clearData: async () => {}, clearStorageData: async () => {} } },
+      ROOT_APP_ORIGIN: 'app://bundle',
     })
     vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)
     let finished = false

@@ -156,6 +156,19 @@
   }
 }
 
+/* The translation shows under the message, like a quote of it. */
+.chatTranslation {
+  margin-block: 0 4px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chatTranslationIcon {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
+
 .chatReplyParent.inThread {
   margin-block-end: 0;
   cursor: auto;

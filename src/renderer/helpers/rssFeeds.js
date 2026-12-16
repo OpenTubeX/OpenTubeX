@@ -18,7 +18,7 @@ import {
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
-import { compareFeedItems, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
+import { compareFeedItems, decodeRssFeed, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
@@ -86,13 +86,17 @@ export async function fetchRssFeed(url, signal) {
   const response = await appFetchAllowingHttp(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
+    // Capacitor would decode the body as UTF-8 otherwise.
+    responseType: 'arraybuffer',
     signal: withRequestTimeout(signal, FETCH_TIMEOUT_MS)
   })
   if (!response.ok) {
     if (await isBrowserCheckResponse(response)) throw new PlatformBrowserCheckError('rss', url)
     throw new Error(`Feed returned HTTP ${response.status}`)
   }
-  return parseRssFeed(await response.text(), url, response.url || url)
+  // `text()` always decodes UTF-8, but older feeds use other encodings.
+  const source = decodeRssFeed(new Uint8Array(await response.arrayBuffer()), response.headers.get('content-type'))
+  return parseRssFeed(source, url, response.url || url)
 }
 
 const FILTER_STORAGE_KEY = 'rssFeedFilter'

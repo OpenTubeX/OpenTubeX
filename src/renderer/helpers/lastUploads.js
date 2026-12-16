@@ -98,6 +98,19 @@ export function isInactive(lastUpload, days, now = Date.now()) {
 }
 
 /**
+ * How recently something last published: within the shortest inactivity
+ * period, within half a year, longer ago, or not known
+ * @param {number | null | undefined} lastUpload
+ * @param {number} [now]
+ * @returns {'recent' | 'slowing' | 'inactive' | 'unknown'}
+ */
+export function getActivityLevel(lastUpload, now = Date.now()) {
+  if (typeof lastUpload !== 'number') return 'unknown'
+  if (!isInactive(lastUpload, INACTIVITY_PERIODS[0], now)) return 'recent'
+  return isInactive(lastUpload, INACTIVITY_PERIODS[2], now) ? 'inactive' : 'slowing'
+}
+
+/**
  * A period of days as the inactivity options name it, like "3 months"
  * @param {number} days one of INACTIVITY_PERIODS
  * @param {string} locale

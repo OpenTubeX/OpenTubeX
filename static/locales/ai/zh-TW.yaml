@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: 追隨 {platform} 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
     Add Channel: 新增頻道
     Search Or Paste Channel: 搜尋或貼上頻道網址
-    Invalid Channel: 請輸入 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili 或 media.ccc.de 上頻道頁面的網址。
     Channel Not Found: 這個網址沒有頻道。
     Channel Already Followed: 您已追隨這個頻道。
     Channel Could Not Be Loaded: 無法載入頻道。
@@ -498,7 +497,8 @@ Settings:
     Keep Playlists: "保留播放清單"
     Remove Playlists: "從這部裝置移除"
     Keep Playlists Failed: "無法保留播放清單：{error}"
-    Rate Videos: "對影片和貼文表示喜歡和不喜歡"
+    Show Ratings From YouTube: "顯示你在 YouTube 上的喜歡和不喜歡"
+    Ratings Notice: "關閉時，只會顯示你在 OpenTubeX 中表示的喜歡和不喜歡，不會顯示其他 YouTube 應用程式中的。"
     Sync Now: "立即同步"
     Synced: "已與 YouTube 同步"
     Sync Failed: "無法與 YouTube 同步：{error}"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: 選擇語言
       Description: 系統已排除使用應用程式語言的文字。請加入其他您看得懂的語言。未翻譯的影片文字與自動配音也會使用這份清單。
       Remove Language: 恢復翻譯 {language} 的文字
+      Enable Live Chat Translations: "啟用直播聊天室翻譯"
+      Auto-translate Live Chat: "自動翻譯直播聊天室"
+      Translation Service: "翻譯服務"
+      YouTube: "YouTube"
+      On This Device: "在這部裝置上"
+      Device Description: "使用 Mozilla 的語言模型翻譯，不會將文字傳送到任何地方。首次翻譯某種語言時，會從 {host} 下載該語言的模型。"
+      Language Models: "已下載的語言模型"
+      No Language Models: "尚無"
+      Delete Language Model: "刪除{source}到{target}的語言模型"
     Avoid translation:
       Avoid translation: 優先顯示未翻譯的影片文字
       Disabled: 停用
@@ -2632,6 +2641,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "共 {count} 人觀看"
     Show Viewers: "顯示各頻道的觀眾人數"
+  Translate Chat Automatically: "自動翻譯訊息"
+  Translate Chat Message: "翻譯訊息"
+  Show Original Chat Message: "顯示原始訊息"
+  Translating Chat Message: "正在翻譯訊息"
 Playlist:
   Jump to Current Video: "跳至目前影片"
   Sort Loading Progress: "正在載入要排序的影片：{loaded}/{total}"
@@ -2904,7 +2917,7 @@ Tooltips:
     Sync Playlists: "您的 YouTube 播放清單、「稍後觀看」和「喜歡的影片」會顯示在「您的播放清單」中，您在這裡對它們所做的變更也會套用到 YouTube。它們不會同步到您的其他裝置，在您匯出所有播放清單或備份資料時也不會包含在內。關閉此選項或登出時，您可以將它們以一般播放清單的形式保留在這部裝置上。無論如何，它們都會保留在 YouTube 上。"
     Add to YouTube Watch History: "將您播放的影片加入您的 YouTube 觀看紀錄，讓推薦內容從中學習，除非您已在 YouTube 上暫停觀看紀錄。"
     YouTube Watch History: "YouTube 是否在所有裝置上儲存您使用此頻道觀看的影片。關閉此選項會暫停 YouTube 上的觀看紀錄。"
-    Rate Videos: "在影片和貼文上顯示喜歡和不喜歡按鈕。為了顯示你的評價，你開啟的每部影片都會用你的帳戶在 YouTube 上查詢，因此即使影片沒有加入觀看記錄，YouTube 也會知道你開啟了哪些影片。貼文的評價不會被查詢，因此只會顯示你在這裡做出的評價。"
+    Show Ratings From YouTube: "你在這裡表示的喜歡和不喜歡一律會顯示。此選項也會顯示你在其他地方對影片、留言和頻道最新貼文表示的喜歡和不喜歡。為了找到它們，你開啟的影片、留言和貼文都會用你的帳戶在 YouTube 上查詢，因此即使沒有加入觀看記錄，YouTube 也會知道你開啟了什麼。你在投票中的選擇和對較舊貼文表示的喜歡無法查詢。"
     Play With Account: "對於 YouTube 在未登入時封鎖的影片（例如有年齡限制的影片），立即使用你的帳戶重試。YouTube 會因此得知你播放了它們。"
   General Settings:
     Translate Automatically: "每次翻譯都會向 YouTube 傳送一個請求。自動翻譯會傳送多得多的請求，使 YouTube 更有可能暫時限制來自你的網路連線的請求。"
@@ -3266,6 +3279,7 @@ Downloads:
     Moving Files: '正在移動檔案…'
     Saving: '正在儲存到下載資料夾…'
     Fixing File: '正在修復媒體檔案…'
+    Time Left: '剩餘 {time}'
   Log:
     Show: '顯示 yt-dlp 記錄'
     Title: 'yt-dlp 記錄'
@@ -3322,9 +3336,19 @@ Channels:
   Last Upload: 最後上傳 {time}
   Inactive Channels: 不活躍的頻道
   Inactive Notification: '{count} 個已訂閱的頻道已有 {period}未上傳任何內容'
+  Last Upload Unknown: 最後上傳時間不明
+  Refresh Failed: 重新整理失敗
+  List View: 清單檢視
+  Grid View: 格狀檢視
+  Channel Column: 頻道
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 要取消訂閱 {count} 個頻道嗎？
+  Selected Channels Hidden: 其中 {count} 個在目前的搜尋、篩選條件或群組下不會顯示。
+  Unsubscribed From Channels: 已取消訂閱 {count} 個頻道
   Sort By:
     Last Upload Newest: 最後上傳（最新）
     Last Upload Oldest: 最後上傳（最舊）
+    Recently Added: 最近新增
 Theme Discovery:
   Discover Themes: "探索佈景主題"
   Refresh: "重新整理"
@@ -3523,6 +3547,8 @@ Subscription Groups:
   Show Channels in All: 在「全部」中顯示頻道
   Show Channels in All Description: 停用後，僅屬於此群組的頻道將不會顯示在「全部」訂閱動態中。
   All Hidden From All: 目前設定檔中的所有頻道皆已從「全部」動態中隱藏。
+  Ungrouped: 未分組
+  No Ungrouped Channels: 目前設定檔中的每個頻道都已在群組中。
 Yattee Server:
   API Error (Click to copy): Yattee 伺服器錯誤（點擊複製）
   Unsupported page: 使用 Yattee 伺服器時無法開啟此頁面。請開啟「{fallbackSetting}」以透過本機 API 載入。
@@ -3659,6 +3685,11 @@ Incognito Tab: 無痕分頁
 Text Translation:
   Translating, please wait: 正在翻譯，請稍候
   Translation failed: 翻譯失敗
+  Downloading Language Model: "正在從 {host} 下載{source}到{target}的語言模型（{size}）"
+  Language Not Available On Device: "無法在這部裝置上翻譯{language}"
+  Unknown Language: "無法辨識這段文字的語言"
+  Already In Language: "這則訊息已經是{language}"
+  Browser Not Allowed To Download: "Mozilla 只允許 Firefox 與 Safari 下載其語言模型。請在其中一個瀏覽器中開啟網頁應用程式，以便在裝置上翻譯。"
 Invidious:
   Errors:
     Not configured: 尚未設定 Invidious 執行個體。請在「設定 → 進階」中選擇一個。
@@ -3854,6 +3885,13 @@ Twitch Chat:
     No Permission: "你沒有執行此操作的權限。"
     Bad Characters: "你的訊息未傳送，因為其中包含 Twitch 無法處理的字元。"
     Unknown Command: "Twitch 無法辨識此指令。"
+  Translate Your Messages: "翻譯你的訊息"
+  Stop Translating Your Messages: "停止翻譯你的訊息"
+  Translate Into: "翻譯成"
+  Sends As: "將傳送："
+  Translation Preview Hint: "你的訊息會以這個語言傳送。"
+  Translation Failed: "由於無法翻譯，你的訊息未傳送：{error}"
+  Translation Preview Hint YouTube: "「傳送」會用 YouTube 翻譯你的訊息並顯示在這裡。再按一次「傳送」即可送出。"
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號

@@ -11,12 +11,26 @@ export function normalizeSearchText(value, locale) {
   // their locale tags while retaining locale-specific casing for other locales.
   const lowercase = DEFAULT_CASE_LOCALES.has(locale) ? value.toLowerCase() : value.toLocaleLowerCase(locale)
   // Decomposition leaves ASCII unchanged and finds no marks in it
-  return (NON_ASCII.test(lowercase) ? lowercase.normalize('NFKD').replaceAll(/\p{Mark}/gu, '') : lowercase)
+  return (NON_ASCII.test(lowercase) ? foldLatinLetters(lowercase.normalize('NFKD').replaceAll(/\p{Mark}/gu, '')) : lowercase)
     .replaceAll(/\s+/g, ' ')
     .trim()
 }
 
 const NON_ASCII = /[^\0-\x7f]/
+
+// Latin letters that have no decomposition but are commonly typed without
+// their stroke or as two letters, such as "strasse" for "straße". Turkish
+// dotless ı stays a letter of its own, which Turkish lowercasing produces.
+const LATIN_LETTER_FOLDS = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ħ: 'h', ŧ: 't' }
+const FOLDED_LATIN_LETTER = /[ßæœøłđðþħŧ]/g
+
+/**
+ * @param {string} value lowercase text without marks
+ * @returns {string}
+ */
+export function foldLatinLetters(value) {
+  return value.replaceAll(FOLDED_LATIN_LETTER, letter => LATIN_LETTER_FOLDS[letter])
+}
 
 // Rows reused by every comparison, as searches compare hundreds of thousands of words
 let rowBuffers = [new Int32Array(64), new Int32Array(64), new Int32Array(64)]

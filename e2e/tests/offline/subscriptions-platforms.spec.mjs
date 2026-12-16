@@ -250,15 +250,16 @@ test.describe('Channels on other platforms', () => {
       await expect(rows.first()).toContainText('Streamer')
       await expect(rows.first()).toContainText('Twitch')
 
-      // One bar searches the list and follows channels by their address
-      await page.getByRole('button', { name: 'Search Channels' }).click()
+      // One bar searches the list and follows channels by their address. It
+      // opened on the empty YouTube list, where it's how channels are added.
       const input = page.getByRole('searchbox', { name: 'Search Channels' })
+      await expect(input).toBeVisible()
       // Names alone don't say which platform they are on, so they only search
       await input.fill('Other')
       await input.press('Enter')
       await expect(rows).toHaveCount(0)
       // Videos aren't channels
-      const invalid = page.getByText('Enter the address of a channel page on Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili or media.ccc.de.')
+      const invalid = page.getByText(/^Enter the address of a channel page on /)
       await input.fill('https://www.twitch.tv/videos/123')
       // Addresses aren't searched for
       await expect(rows).toHaveCount(1)
@@ -1034,7 +1035,7 @@ test.describe('Channels on other platforms', () => {
       await page.getByRole('option', { name: 'Twitch' }).click()
       const rows = page.locator('#subscribedChannelsList .channel')
       await expect(rows).toHaveCount(1)
-      await page.getByRole('button', { name: 'Search Channels' }).click()
+      // Opened on the empty YouTube list
       const input = page.getByRole('searchbox', { name: 'Search Channels' })
       await input.fill('https://peertube.example.test/c/makers/videos')
       await input.press('Enter')

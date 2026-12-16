@@ -305,7 +305,6 @@ Subscriptions:
     Platform Description: Folge Kanälen auf {platform}, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Add Channel: Kanal hinzufügen
     Search Or Paste Channel: Suchen oder Kanaladresse einfügen
-    Invalid Channel: Gib die Adresse einer Kanalseite auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili oder media.ccc.de ein.
     Invalid Channel On Platforms: Gib die Adresse einer Kanalseite auf {platforms} ein.
     Channel Not Found: Unter dieser Adresse gibt es keinen Kanal.
     Channel Already Followed: Du folgst diesem Kanal bereits.
@@ -634,7 +633,8 @@ Settings:
     Keep Playlists: "Playlists behalten"
     Remove Playlists: "Von diesem Gerät entfernen"
     Keep Playlists Failed: "Die Playlists konnten nicht behalten werden: {error}"
-    Rate Videos: "Videos und Beiträge mit „Mag ich“ oder „Mag ich nicht“ bewerten"
+    Show Ratings From YouTube: "Deine Bewertungen von YouTube anzeigen"
+    Ratings Notice: "Wenn aus, siehst du nur die Bewertungen, die du in OpenTubeX abgibst, nicht die aus anderen YouTube-Apps."
     Play With Account: "Gesperrte Videos automatisch mit diesem Konto abspielen"
     Sync Now: "Jetzt synchronisieren"
     Synced: "Mit YouTube synchronisiert"
@@ -898,6 +898,15 @@ Settings:
       Choose Language: Sprache auswählen
       Description: Texte in der App-Sprache sind bereits ausgeschlossen. Füge weitere Sprachen hinzu, die du verstehst. Auch nicht übersetzte Videotexte und automatische Synchronisationen verwenden diese Liste.
       Remove Language: Texte auf {language} wieder übersetzen
+      Enable Live Chat Translations: "Livechat-Übersetzungen aktivieren"
+      Auto-translate Live Chat: "Livechat automatisch übersetzen"
+      Translation Service: "Übersetzungsdienst"
+      YouTube: "YouTube"
+      On This Device: "Auf diesem Gerät"
+      Device Description: "Übersetzt, ohne Text irgendwohin zu senden, mit den Sprachmodellen von Mozilla. Das Modell einer Sprache wird von {host} heruntergeladen, wenn du diese Sprache zum ersten Mal übersetzt."
+      Language Models: "Heruntergeladene Sprachmodelle"
+      No Language Models: "Noch keine"
+      Delete Language Model: "Sprachmodell {source} nach {target} löschen"
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
     The currently set default instance is {instance}: Die aktuelle Standardinstanz ist {instance}
@@ -3384,6 +3393,10 @@ Video:
   Info panel source: 'Quelle: {source}'
   Expires: Läuft {time} ab
   Muted Duration: '{duration} stummgeschaltet'
+  Translate Chat Automatically: "Nachrichten automatisch übersetzen"
+  Translate Chat Message: "Nachricht übersetzen"
+  Show Original Chat Message: "Originalnachricht anzeigen"
+  Translating Chat Message: "Nachricht wird übersetzt"
 Playlist:
   #& About
   Close Playlist: Playlist schließen
@@ -3685,7 +3698,7 @@ Tooltips:
     Add to YouTube Watch History: "Fügt abgespielte Videos deinem YouTube-Wiedergabeverlauf hinzu, damit die Empfehlungen davon lernen, außer er ist auf YouTube pausiert."
     YouTube Watch History: "Ob YouTube die Videos speichert, die du mit diesem Kanal ansiehst, auf allen Geräten. Wenn du das ausschaltest, wird der Verlauf auf YouTube pausiert."
     Play With Account: "Lädt Videos, die YouTube ohne Anmeldung sperrt, etwa altersbeschränkte, sofort mit deinem Konto neu. YouTube sieht dann, dass du sie abspielst."
-    Rate Videos: "Zeigt bei Videos und Beiträgen die Schaltflächen „Mag ich“ und „Mag ich nicht“. Um deine Bewertung anzuzeigen, wird jedes Video, das du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, welche Videos du öffnest, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden. Bewertungen von Beiträgen werden nicht abgefragt, daher siehst du nur die, die du hier abgibst."
+    Show Ratings From YouTube: "Bewertungen, die du hier abgibst, werden immer angezeigt. Damit siehst du auch die, die du anderswo abgegeben hast: bei Videos, Kommentaren und den neuesten Beiträgen eines Kanals. Um sie zu finden, werden die Videos, Kommentare und Beiträge, die du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, was du öffnest, auch wenn es nicht zu deinem Verlauf hinzugefügt wird. Stimmen in Umfragen und Bewertungen älterer Beiträge können nicht abgefragt werden."
   Twitch Account Settings:
     Sync Follows: "Gleicht die Kanäle, denen du hier und auf Twitch folgst, in beide Richtungen ab. Der erste Abgleich übernimmt nur deine Twitch-Follows hierher."
     Earn Channel Points: "Meldet Twitch jede Minute den Livestream, den du ansiehst, außer in Inkognito-Tabs, damit du Kanalpunkte sammelst, Serien hältst und Boni erhältst."
@@ -3954,6 +3967,16 @@ Channels:
   Sort By:
     Last Upload Newest: Letzter Upload (Neueste)
     Last Upload Oldest: Letzter Upload (Älteste)
+    Recently Added: Zuletzt hinzugefügt
+  Last Upload Unknown: Letzter Upload unbekannt
+  Refresh Failed: Aktualisierung fehlgeschlagen
+  List View: Listenansicht
+  Grid View: Rasteransicht
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: '1 Kanal deabonnieren? | {count} Kanäle deabonnieren?'
+  Selected Channels Hidden: '1 davon wird mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt. | {count} davon werden mit der aktuellen Suche, dem Filter oder der Gruppe nicht angezeigt.'
+  Unsubscribed From Channels: '1 Kanal deabonniert | {count} Kanäle deabonniert'
 Subscription Groups:
   Groups: Gruppen
   All: Alle
@@ -3973,6 +3996,8 @@ Subscription Groups:
   Show Channels in All: Kanäle unter „Alle“ anzeigen
   Show Channels in All Description: Wenn deaktiviert, werden Kanäle, die nur in dieser Gruppe sind, im Abo-Feed „Alle“ ausgeblendet.
   All Hidden From All: Alle Kanäle aus dem aktuellen Profil sind im Feed „Alle“ ausgeblendet.
+  Ungrouped: Ohne Gruppe
+  No Ungrouped Channels: Jeder Kanal im aktuellen Profil ist in einer Gruppe.
 Clipboard:
   Copy failed: Kopieren in die Zwischenablage fehlgeschlagen
   Cannot access clipboard without a secure connection: Zugriff auf die Zwischenablage ist ohne sichere Verbindung nicht möglich
@@ -4499,6 +4524,7 @@ Downloads:
     Moving Files: Dateien werden verschoben…
     Saving: Wird im Downloadordner gespeichert…
     Fixing File: Mediendatei wird repariert…
+    Time Left: 'noch {time}'
   Log:
     Show: yt-dlp-Protokoll anzeigen
     Title: yt-dlp-Protokoll
@@ -5069,6 +5095,13 @@ Twitch Chat:
   Color Changed: "Dein Name hat jetzt die Farbe {color}."
   Color Failed: "Die Farbe deines Namens konnte nicht geändert werden: {error}"
   Characters Left: "Noch {count} Zeichen | Noch {count} Zeichen"
+  Translate Your Messages: "Deine Nachrichten übersetzen"
+  Stop Translating Your Messages: "Deine Nachrichten nicht mehr übersetzen"
+  Translate Into: "Übersetzen in"
+  Sends As: "Sendet:"
+  Translation Preview Hint: "Deine Nachrichten werden in dieser Sprache gesendet."
+  Translation Failed: "Deine Nachricht wurde nicht gesendet, weil sie nicht übersetzt werden konnte: {error}"
+  Translation Preview Hint YouTube: "Senden übersetzt deine Nachricht mit YouTube und zeigt sie hier an. Drücke erneut auf Senden, um sie zu senden."
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"
@@ -5080,3 +5113,8 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Wird übersetzt, bitte warten
   Translation failed: Text konnte nicht übersetzt werden
+  Downloading Language Model: "Sprachmodell {source} nach {target} ({size}) wird von {host} heruntergeladen"
+  Language Not Available On Device: "{language} kann auf diesem Gerät nicht übersetzt werden"
+  Unknown Language: "Die Sprache dieses Textes ist unbekannt"
+  Already In Language: "Diese Nachricht ist bereits auf {language}"
+  Browser Not Allowed To Download: "Mozilla lässt nur Firefox und Safari seine Sprachmodelle herunterladen. Öffne die Web-App in einem davon, um auf dem Gerät zu übersetzen."

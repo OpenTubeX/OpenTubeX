@@ -28,6 +28,7 @@ import { profileSettingsOf } from '../profileSettings.js'
 import { SHARED_ONLY_SETTINGS } from '../settingTraits.js'
 import { applySyncServerUserAgent } from '../syncServerUserAgent'
 import { applyYouTubeUserAgent } from '../youTubeUserAgent'
+import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../translationDownloads'
 import * as baseHandlers from '../datastores/handlers/base'
 import { liveReminders, profileDatastorePrefix, waitForDatastores } from '../datastores'
 import { createImageCacheHandler, ImageCache } from './ImageCache'
@@ -201,6 +202,8 @@ function runApp() {
 
   const devServerPort = process.env.OPENTUBEX_DEV_SERVER_PORT ?? '9080'
   const ROOT_APP_URL = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle/index.html'
+  // URL leaves custom schemes such as app: without an origin.
+  const ROOT_APP_ORIGIN = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle'
 
   let backendPreference = settingDefault('backendPreference')
   let backendFallback = settingDefault('backendFallback')
@@ -1143,6 +1146,10 @@ function runApp() {
       if (isAppRequest) {
         applySyncServerUserAgent(requestHeaders)
         applyYouTubeUserAgent(url, requestHeaders)
+      }
+
+      if (urlObj.hostname === TRANSLATION_ATTACHMENTS_HOST) {
+        requestHeaders['User-Agent'] = TRANSLATION_DOWNLOAD_USER_AGENT
       }
 
       if (url.startsWith('https://www.youtube.com/youtubei/')) {
@@ -2394,11 +2401,12 @@ function runApp() {
         // quit during the lookup would otherwise lose their alerts.
         uploadNotifier.settle(),
         session.defaultSession.clearCache(),
+        // The app's own file system keeps the translation models it downloaded.
+        session.defaultSession.clearData({ dataTypes: ['fileSystems'], excludeOrigins: [ROOT_APP_ORIGIN] }),
         session.defaultSession.clearStorageData({
           storages: [
             'appcache',
             'cookies',
-            'filesystem',
             'indexdb',
             'shadercache',
             'websql',

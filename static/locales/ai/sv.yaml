@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Följ kanaler på {platform} för att se deras uppladdningar på fliken Plattformar i dina prenumerationer. Hitta kanaler med sökningen eller lägg till dem med adressen till deras sida. Deras media spelas upp med yt-dlp.
     Add Channel: Lägg till kanal
     Search Or Paste Channel: Sök eller klistra in en kanaladress
-    Invalid Channel: Ange adressen till en kanalsida på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili eller media.ccc.de.
     Channel Not Found: Det finns ingen kanal på den här adressen.
     Channel Already Followed: Du följer redan den här kanalen.
     Channel Could Not Be Loaded: Kanalen kunde inte läsas in.
@@ -498,7 +497,8 @@ Settings:
     Keep Playlists: "Behåll spellistor"
     Remove Playlists: "Ta bort från den här enheten"
     Keep Playlists Failed: "Det gick inte att behålla spellistorna: {error}"
-    Rate Videos: "Gilla och ogilla videor och inlägg"
+    Show Ratings From YouTube: "Visa dina gillanden och ogillanden från YouTube"
+    Ratings Notice: "När det är av visas bara gillanden och ogillanden du gör i OpenTubeX, inte dem från andra YouTube-appar."
     Sync Now: "Synkronisera nu"
     Synced: "Synkroniserat med YouTube"
     Sync Failed: "Det gick inte att synkronisera med YouTube: {error}"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: Välj ett språk
       Description: Text på appens språk undantas redan. Lägg till andra språk som du kan läsa. Oöversatt videotext och automatisk dubbning använder också den här listan.
       Remove Language: Översätt text på {language} igen
+      Enable Live Chat Translations: "Aktivera översättning av livechatt"
+      Auto-translate Live Chat: "Översätt livechatt automatiskt"
+      Translation Service: "Översättningstjänst"
+      YouTube: "YouTube"
+      On This Device: "På den här enheten"
+      Device Description: "Översätter utan att skicka text någonstans, med Mozillas språkmodeller. Varje språks modell laddas ned från {host} första gången du översätter från det språket."
+      Language Models: "Nedladdade språkmodeller"
+      No Language Models: "Inga ännu"
+      Delete Language Model: "Ta bort språkmodellen för {source} till {target}"
     Avoid translation:
       Avoid translation: Föredra oöversatt videotext
       Disabled: Inaktiverat
@@ -2630,6 +2639,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 tittar totalt | {count} tittar totalt"
     Show Viewers: "Visa tittare per kanal"
+  Translate Chat Automatically: "Översätt meddelanden automatiskt"
+  Translate Chat Message: "Översätt meddelande"
+  Show Original Chat Message: "Visa originalmeddelande"
+  Translating Chat Message: "Översätter meddelande"
 Playlist:
   Jump to Current Video: "Gå till aktuell video"
   Sort Loading Progress: "Läser in videor för sortering: {loaded} av {total}"
@@ -2902,7 +2915,7 @@ Tooltips:
     Sync Playlists: "Dina YouTube-spellistor, Titta senare och Gillade videor visas i Dina spellistor, och ändringar som du gör i dem här görs även på YouTube. De synkroniseras inte till dina andra enheter och tas inte med när du exporterar alla spellistor eller säkerhetskopierar dina data. När du stänger av detta eller loggar ut kan du behålla dem på den här enheten som vanliga spellistor. De finns kvar på YouTube oavsett."
     Add to YouTube Watch History: "Lägger till videor du spelar upp i din visningshistorik på YouTube, så att rekommendationerna lär sig av dem, om den inte är pausad på YouTube."
     YouTube Watch History: "Om YouTube sparar videorna du tittar på med den här kanalen, på alla enheter. Om du stänger av detta pausas visningshistoriken på YouTube."
-    Rate Videos: "Visar knappar för att gilla och ogilla videor och inlägg. För att visa ditt betyg slås varje video du öppnar upp på YouTube med ditt konto, så YouTube får veta vilka videor du öppnar, även när de inte läggs till i din visningshistorik. Betyg på inlägg slås inte upp, så bara de du ger här visas."
+    Show Ratings From YouTube: "Gillanden och ogillanden du gör här visas alltid. Detta visar även de du har gjort på andra ställen, på videor, kommentarer och en kanals senaste inlägg. För att hitta dem slås videorna, kommentarerna och inläggen du öppnar upp på YouTube med ditt konto, så YouTube får veta vad du öppnar, även när det inte läggs till i din visningshistorik. Röster i omröstningar och gillanden av äldre inlägg kan inte slås upp."
     Play With Account: "Försöker genast igen med ditt konto när YouTube blockerar videor utan inloggning, till exempel åldersbegränsade. YouTube ser då att du spelar upp dem."
   General Settings:
     Translate Automatically: "Varje översättning är en begäran till YouTube. Automatisk översättning skickar många fler, vilket gör det mer sannolikt att YouTube tillfälligt begränsar begäranden från din anslutning."
@@ -3264,6 +3277,7 @@ Downloads:
     Moving Files: 'Flyttar filer…'
     Saving: 'Sparar i nedladdningsmappen…'
     Fixing File: 'Reparerar mediefilen…'
+    Time Left: '{time} kvar'
   Log:
     Show: 'Visa yt-dlp-logg'
     Title: 'yt-dlp-logg'
@@ -3320,9 +3334,19 @@ Channels:
   Last Upload: Senaste uppladdning {time}
   Inactive Channels: Inaktiva kanaler
   Inactive Notification: 1 prenumererad kanal har inte laddat upp något på {period} | {count} prenumererade kanaler har inte laddat upp något på {period}
+  Last Upload Unknown: Senaste uppladdning okänd
+  Refresh Failed: Uppdateringen misslyckades
+  List View: Listvy
+  Grid View: Rutnätsvy
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Avsluta prenumerationen på 1 kanal? | Avsluta prenumerationerna på {count} kanaler?
+  Selected Channels Hidden: 1 av dem visas inte med den aktuella sökningen, filtret eller gruppen. | {count} av dem visas inte med den aktuella sökningen, filtret eller gruppen.
+  Unsubscribed From Channels: Prenumerationen på 1 kanal avslutades | Prenumerationerna på {count} kanaler avslutades
   Sort By:
     Last Upload Newest: Senaste uppladdning (nyast)
     Last Upload Oldest: Senaste uppladdning (äldst)
+    Recently Added: Nyligen tillagda
 Search Bar:
   Use Suggestion: Använd förslag
   Video Link: "Video: {title}"
@@ -3520,6 +3544,8 @@ Subscription Groups:
   Show Channels in All: Visa kanaler i Alla
   Show Channels in All Description: När detta är inaktiverat döljs kanaler som bara ingår i den här gruppen från prenumerationsflödet Alla.
   All Hidden From All: Alla kanaler i den aktuella profilen är dolda från flödet Alla.
+  Ungrouped: Utan grupp
+  No Ungrouped Channels: Alla kanaler i den aktuella profilen ingår i en grupp.
 Yattee Server:
   API Error (Click to copy): Fel i Yattee-servern (klicka för att kopiera)
   Unsupported page: Den här sidan är inte tillgänglig via Yattee-servern. Aktivera ”{fallbackSetting}” för att läsa in den med det lokala API:et.
@@ -3656,6 +3682,11 @@ Incognito Tab: Inkognitoflik
 Text Translation:
   Translating, please wait: Översätter, vänta
   Translation failed: Översättningen misslyckades
+  Downloading Language Model: "Laddar ned språkmodellen för {source} till {target} ({size}) från {host}"
+  Language Not Available On Device: "{language} kan inte översättas på den här enheten"
+  Unknown Language: "Språket i den här texten är okänt"
+  Already In Language: "Det här meddelandet är redan på {language}"
+  Browser Not Allowed To Download: "Mozilla låter bara Firefox och Safari ladda ner sina språkmodeller. Öppna webbappen i någon av dem för att översätta på enheten."
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans är konfigurerad. Välj en i Inställningar → Avancerat.
@@ -3851,6 +3882,13 @@ Twitch Chat:
     No Permission: "Du har inte behörighet att göra det."
     Bad Characters: "Ditt meddelande skickades inte eftersom det innehåller tecken som Twitch inte kan hantera."
     Unknown Command: "Twitch känner inte till det här kommandot."
+  Translate Your Messages: "Översätt dina meddelanden"
+  Stop Translating Your Messages: "Sluta översätta dina meddelanden"
+  Translate Into: "Översätt till"
+  Sends As: "Skickas:"
+  Translation Preview Hint: "Dina meddelanden skickas på det här språket."
+  Translation Failed: "Ditt meddelande skickades inte eftersom det inte kunde översättas: {error}"
+  Translation Preview Hint YouTube: "Skicka översätter ditt meddelande med YouTube och visar det här. Tryck på Skicka igen för att skicka det."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes

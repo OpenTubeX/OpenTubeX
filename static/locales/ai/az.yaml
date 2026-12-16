@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Abunəliklərinizin Platformalar tabında yükləmələrini görmək üçün {platform} platformasındakı kanalları izləyin. Kanalları axtarışla tapın və ya səhifələrinin ünvanı ilə əlavə edin. Onların mediası yt-dlp ilə oynadılır.
     Add Channel: Kanal əlavə et
     Search Or Paste Channel: Axtarın və ya kanal ünvanını yapışdırın
-    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili və ya media.ccc.de platformasında kanal səhifəsinin ünvanını daxil edin.
     Channel Not Found: Bu ünvanda kanal yoxdur.
     Channel Already Followed: Bu kanalı artıq izləyirsiniz.
     Channel Could Not Be Loaded: Kanal yüklənə bilmədi.
@@ -353,9 +352,19 @@ Channels:
   Last Upload: Son yükləmə {time}
   Inactive Channels: Qeyri-fəal kanallar
   Inactive Notification: Abunə olduğunuz 1 kanal {period} ərzində heç nə yükləməyib | Abunə olduğunuz {count} kanal {period} ərzində heç nə yükləməyib
+  Last Upload Unknown: Son yükləmə naməlum
+  Refresh Failed: Yeniləmə alınmadı
+  List View: Siyahı görünüşü
+  Grid View: Şəbəkə görünüşü
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 kanaldan abunəlik ləğv edilsin? | {count} kanaldan abunəlik ləğv edilsin?
+  Selected Channels Hidden: Onlardan 1 kanal cari axtarış, filtr və ya qrupla göstərilmir. | Onlardan {count} kanal cari axtarış, filtr və ya qrupla göstərilmir.
+  Unsubscribed From Channels: 1 kanaldan abunəlik ləğv edildi | {count} kanaldan abunəlik ləğv edildi
   Sort By:
     Last Upload Newest: Son yükləmə (Ən yeni)
     Last Upload Oldest: Son yükləmə (Ən köhnə)
+    Recently Added: Son əlavə edilənlər
 Trending:
   Music: Musiqi
   Load Error: Trend məzmununu yükləmək mümkün olmadı.
@@ -510,7 +519,8 @@ Settings:
     Keep Playlists: "Pleylistləri saxla"
     Remove Playlists: "Bu cihazdan sil"
     Keep Playlists Failed: "Pleylistləri saxlamaq mümkün olmadı: {error}"
-    Rate Videos: "Videoları və paylaşımları bəyənmək və bəyənməmək"
+    Show Ratings From YouTube: "YouTube-dakı bəyənmə və bəyənməmələrinizi göstərmək"
+    Ratings Notice: "Söndürüldükdə yalnız OpenTubeX-də etdiyiniz bəyənmə və bəyənməmələr göstərilir, digər YouTube tətbiqlərindəkilər yox."
     Sync Now: "İndi sinxronlaşdır"
     Synced: "YouTube ilə sinxronlaşdırıldı"
     Sync Failed: "YouTube ilə sinxronlaşdırmaq mümkün olmadı: {error}"
@@ -745,6 +755,15 @@ Settings:
       Choose Language: Dil seçin
       Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin. Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
       Remove Language: '{language} dilindəki mətnləri yenidən tərcümə et'
+      Enable Live Chat Translations: "Canlı söhbət tərcümələrini aktivləşdir"
+      Auto-translate Live Chat: "Canlı söhbəti avtomatik tərcümə et"
+      Translation Service: "Tərcümə xidməti"
+      YouTube: "YouTube"
+      On This Device: "Bu cihazda"
+      Device Description: "Mətni heç yerə göndərmədən, Mozilla-nın dil modelləri ilə tərcümə edir. Hər dilin modeli həmin dili ilk dəfə tərcümə etdiyiniz zaman {host} ünvanından endirilir."
+      Language Models: "Endirilmiş dil modelləri"
+      No Language Models: "Hələ yoxdur"
+      Delete Language Model: "{source} → {target} dil modelini sil"
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
@@ -2650,6 +2669,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Cəmi 1 izləyici | Cəmi {count} izləyici"
     Show Viewers: "Hər kanalın izləyicilərini göstər"
+  Translate Chat Automatically: "Mesajları avtomatik tərcümə et"
+  Translate Chat Message: "Mesajı tərcümə et"
+  Show Original Chat Message: "Orijinal mesajı göstər"
+  Translating Chat Message: "Mesaj tərcümə edilir"
 Playlist:
   Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
@@ -2923,7 +2946,7 @@ Tooltips:
     Sync Playlists: "YouTube pleylistləriniz, “Sonra baxın” və “Bəyənilən videolar” “Pleylistləriniz” bölməsində görünür və burada onlara etdiyiniz dəyişikliklər YouTube-da da edilir. Onlar digər cihazlarınızla sinxronlaşdırılmır və bütün pleylistləri ixrac etdikdə və ya məlumatlarınızın ehtiyat nüsxəsini çıxardıqda daxil edilmir. Bunu söndürdükdə və ya çıxış etdikdə onları bu cihazda adi pleylistlər kimi saxlaya bilərsiniz. Hər iki halda onlar YouTube-da qalır."
     Add to YouTube Watch History: "Oxutduğunuz videoları YouTube baxış tarixçənizə əlavə edir ki, tövsiyələr onlardan öyrənsin, əgər tarixçə YouTube-da dayandırılmayıbsa."
     YouTube Watch History: "YouTube-un bu kanalla baxdığınız videoları bütün cihazlarda yadda saxlayıb-saxlamaması. Bunu söndürmək YouTube-da baxış tarixçəsini dayandırır."
-    Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
+    Show Ratings From YouTube: "Burada etdiyiniz bəyənmə və bəyənməmələr həmişə göstərilir. Bu, başqa yerlərdə videolarda, şərhlərdə və kanalın ən yeni paylaşımlarında etdiklərinizi də göstərir. Onları tapmaq üçün açdığınız videolar, şərhlər və paylaşımlar hesabınızla YouTube-da yoxlanılır, buna görə YouTube nə açdığınızı öyrənir, hətta baxış tarixçənizə əlavə edilməsə belə. Sorğulardakı səslər və köhnə paylaşımların bəyənmələri yoxlanıla bilməz."
     Play With Account: "YouTube-un daxil olmadan blokladığı videoları, məsələn yaş məhdudiyyətli olanları, dərhal hesabınızla yenidən sınayır. Bu zaman YouTube onları oynatdığınızı görür."
   General Settings:
     Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
@@ -3285,6 +3308,7 @@ Downloads:
     Moving Files: 'Fayllar köçürülür…'
     Saving: 'Endirmə qovluğuna saxlanılır…'
     Fixing File: 'Media faylı düzəldilir…'
+    Time Left: '{time} qalıb'
   Log:
     Show: 'yt-dlp jurnalını göstər'
     Title: 'yt-dlp jurnalı'
@@ -3529,6 +3553,8 @@ Subscription Groups:
   Show Channels in All: Kanalları Hamısı bölməsində göstər
   Show Channels in All Description: Deaktiv edildikdə, yalnız bu qrupda olan kanallar Hamısı abunəlik lentindən gizlədilir.
   All Hidden From All: Cari profildəki bütün kanallar Hamısı lentindən gizlədilib.
+  Ungrouped: Qrupsuz
+  No Ungrouped Channels: Cari profildəki hər kanal bir qrupdadır.
 Yattee Server:
   API Error (Click to copy): Yattee Server Xətası (Köçürmək üçün kliklə)
   Unsupported page: Bu səhifə Yattee serveri ilə əlçatan deyil. Onu yerli API ilə yükləmək üçün “{fallbackSetting}” seçimini aktiv edin.
@@ -3665,6 +3691,11 @@ Incognito Tab: Gizli vərəq
 Text Translation:
   Translating, please wait: Tərcümə edilir, zəhmət olmasa gözləyin
   Translation failed: Tərcümə alınmadı
+  Downloading Language Model: "{source} → {target} dil modeli ({size}) {host} ünvanından endirilir"
+  Language Not Available On Device: "{language} dilindəki mətnlər bu cihazda tərcümə edilə bilməz"
+  Unknown Language: "Bu mətnin dili məlum deyil"
+  Already In Language: "Bu mesaj artıq {language} dilindədir"
+  Browser Not Allowed To Download: "Mozilla dil modellərini yalnız Firefox və Safari-də yükləməyə icazə verir. Cihazda tərcümə etmək üçün veb tətbiqi onlardan birində açın."
 Invidious:
   Errors:
     Not configured: Heç bir Invidious instansiyası quraşdırılmayıb. Ayarlar → Əlavə bölməsindən birini seçin.
@@ -3860,6 +3891,13 @@ Twitch Chat:
     No Permission: "Bunu etməyə icazən yoxdur."
     Bad Characters: "Mesajın göndərilmədi, çünki Twitch-in emal edə bilmədiyi simvollar var."
     Unknown Command: "Twitch bu əmri tanımır."
+  Translate Your Messages: "Mesajlarını tərcümə et"
+  Stop Translating Your Messages: "Mesajlarını tərcümə etməyi dayandır"
+  Translate Into: "Tərcümə dili"
+  Sends As: "Göndəriləcək:"
+  Translation Preview Hint: "Mesajların bu dildə göndərilir."
+  Translation Failed: "Mesajın göndərilmədi, çünki onu tərcümə etmək mümkün olmadı: {error}"
+  Translation Preview Hint YouTube: "Göndər mesajınızı YouTube ilə tərcümə edib burada göstərir. Göndərmək üçün yenidən Göndər düyməsini basın."
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

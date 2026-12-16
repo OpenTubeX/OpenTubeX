@@ -320,7 +320,6 @@ Subscriptions:
     Platform Description: Следвайте канали в {platform}, за да виждате новите им публикации в раздела „Платформи“ на абонаментите си. Намирайте канали чрез търсенето или ги добавяйте по адреса на страницата им. Медиите им се възпроизвеждат с yt-dlp.
     Add Channel: Добавяне на канал
     Search Or Paste Channel: Търсете или поставете адрес на канал
-    Invalid Channel: Въведете адреса на страница на канал в Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili или media.ccc.de.
     Channel Not Found: На този адрес няма канал.
     Channel Already Followed: Вече следвате този канал.
     Channel Could Not Be Loaded: Каналът не можа да бъде зареден.
@@ -489,7 +488,8 @@ Settings:
     Keep Playlists: "Запазване на плейлистите"
     Remove Playlists: "Премахване от това устройство"
     Keep Playlists Failed: "Плейлистите не можаха да бъдат запазени: {error}"
-    Rate Videos: "Харесване и нехаресване на видеоклипове и публикации"
+    Show Ratings From YouTube: "Показване на харесванията и нехаресванията ви от YouTube"
+    Ratings Notice: "Когато е изключено, се показват само харесванията и нехаресванията, които давате в OpenTubeX, а не тези от други приложения на YouTube."
     Sync Now: "Синхронизиране сега"
     Synced: "Синхронизирано с YouTube"
     Sync Failed: "Синхронизирането с YouTube не бе успешно: {error}"
@@ -719,6 +719,15 @@ Settings:
       Choose Language: Изберете език
       Description: Текстът на езика на приложението и без това не се превежда. Добавете другите езици, които разбирате. Непреведеният текст на видеоклиповете и автоматичните дублажи също използват този списък.
       Remove Language: Превеждай отново текста на {language}
+      Enable Live Chat Translations: "Включи превода на чата на живо"
+      Auto-translate Live Chat: "Автоматично превеждай чата на живо"
+      Translation Service: "Услуга за превод"
+      YouTube: "YouTube"
+      On This Device: "На това устройство"
+      Device Description: "Превежда с езиковите модели на Mozilla, без да изпраща текст никъде. Моделът за всеки език се изтегля от {host} първия път, когато превеждате този език."
+      Language Models: "Изтеглени езикови модели"
+      No Language Models: "Все още няма"
+      Delete Language Model: "Изтриване на езиковия модел от {source} на {target}"
     Avoid translation:
       Avoid translation: Предпочитай оригиналния текст на видеоклиповете
       Disabled: Изключено
@@ -2649,6 +2658,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Общо 1 зрител | Общо {count} зрители"
     Show Viewers: "Показване на зрителите на всеки канал"
+  Translate Chat Automatically: "Автоматично превеждай съобщенията"
+  Translate Chat Message: "Превод на съобщението"
+  Show Original Chat Message: "Показване на оригиналното съобщение"
+  Translating Chat Message: "Съобщението се превежда"
 Playlist:
   Jump to Current Video: "Към текущото видео"
   Sort Loading Progress: "Зареждане на видеоклипове за сортиране: {loaded} от {total}"
@@ -2923,7 +2936,7 @@ Tooltips:
     Sync Playlists: "Вашите плейлисти в YouTube, „Гледане по-късно“ и „Харесани видеоклипове“ се показват във „Вашите плейлисти“, а промените, които правите в тях тук, се правят и в YouTube. Те не се синхронизират с другите ви устройства и не се включват, когато експортирате всички плейлисти или правите резервно копие на данните си. Когато изключите тази опция или излезете, можете да ги запазите на това устройство като обикновени плейлисти. И в двата случая те остават в YouTube."
     Add to YouTube Watch History: "Добавя пусканите видеа към историята на гледанията ви в YouTube, за да се учат препоръките от тях, освен ако историята е на пауза в YouTube."
     YouTube Watch History: "Дали YouTube запазва видеата, които гледате с този канал, на всички устройства. Изключването на тази опция поставя на пауза историята на гледанията в YouTube."
-    Rate Videos: "Показва бутони за харесване и нехаресване на видеоклиповете и публикациите. За да се покаже оценката ви, всеки отворен видеоклип се проверява в YouTube с профила ви, така че YouTube научава кои видеоклипове отваряте, дори когато не се добавят към историята на гледане. Оценките на публикациите не се проверяват, затова се показват само тези, които давате тук."
+    Show Ratings From YouTube: "Харесванията и нехаресванията, които давате тук, винаги се показват. Това показва и тези, които сте дали другаде – на видеоклипове, коментари и най-новите публикации на канал. За да бъдат намерени, отворените от вас видеоклипове, коментари и публикации се проверяват в YouTube с профила ви, така че YouTube научава какво отваряте, дори когато не се добавя към историята на гледане. Гласовете в анкети и харесванията на по-стари публикации не могат да бъдат проверени."
     Play With Account: "Веднага опитва отново с вашия профил видеата, които YouTube блокира без вход, например с възрастово ограничение. Тогава YouTube вижда, че ги възпроизвеждате."
   General Settings:
     Translate Automatically: "Всеки превод е заявка към YouTube. Автоматичният превод изпраща много повече заявки, което увеличава вероятността YouTube временно да ограничи заявките от вашата връзка."
@@ -3287,6 +3300,7 @@ Downloads:
     Moving Files: 'Преместване на файлове…'
     Saving: 'Запазване в папката за изтегляния…'
     Fixing File: 'Поправяне на медийния файл…'
+    Time Left: 'остават {time}'
   Log:
     Show: 'Показване на журнала на yt-dlp'
     Title: 'Журнал на yt-dlp'
@@ -3343,9 +3357,19 @@ Channels:
   Last Upload: Последно качване {time}
   Inactive Channels: Неактивни канали
   Inactive Notification: 1 абониран канал не е качвал нищо от {period} | {count} абонирани канала не са качвали нищо от {period}
+  Last Upload Unknown: Последното качване е неизвестно
+  Refresh Failed: Опресняването не бе успешно
+  List View: Изглед списък
+  Grid View: Изглед мрежа
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Отписване от 1 канал? | Отписване от {count} канала?
+  Selected Channels Hidden: 1 от тях не се показва с текущото търсене, филтър или група. | {count} от тях не се показват с текущото търсене, филтър или група.
+  Unsubscribed From Channels: Отписахте се от 1 канал | Отписахте се от {count} канала
   Sort By:
     Last Upload Newest: Последно качване (най-нови)
     Last Upload Oldest: Последно качване (най-стари)
+    Recently Added: Наскоро добавени
 Search Bar:
   Use Suggestion: Използване на предложението
   Open Search Container: Отваряне на полето за търсене
@@ -3545,6 +3569,8 @@ Subscription Groups:
   Show Channels in All: Показване на каналите във „Всички“
   Show Channels in All Description: Когато е изключено, каналите, които са само в тази група, се скриват от емисията с абонаменти „Всички“.
   All Hidden From All: Всички канали от текущия профил са скрити от емисията „Всички“.
+  Ungrouped: Без група
+  No Ungrouped Channels: Всеки канал в текущия профил е в група.
 Yattee Server:
   API Error (Click to copy): Грешка в сървъра Yattee (щракнете за копиране)
   Unsupported page: Тази страница не е достъпна със сървъра Yattee. Включете „{fallbackSetting}“, за да я заредите чрез локалния интерфейс.
@@ -3679,6 +3705,11 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Превежда се. Моля, изчакайте…
   Translation failed: Преводът е неуспешен
+  Downloading Language Model: "Изтегляне на езиковия модел от {source} на {target} ({size}) от {host}"
+  Language Not Available On Device: "Текст на {language} не може да бъде преведен на това устройство"
+  Unknown Language: "Езикът на този текст е неизвестен"
+  Already In Language: "Това съобщение вече е на {language}"
+  Browser Not Allowed To Download: "Mozilla позволява изтеглянето на езиковите си модели само във Firefox и Safari. Отворете уеб приложението в един от тях, за да превеждате на устройството."
 Invidious:
   Errors:
     Not configured: Няма конфигурирана инстанция на Invidious. Изберете една в Настройки → Разширени.
@@ -3874,6 +3905,13 @@ Twitch Chat:
     No Permission: "Нямаш разрешение да направиш това."
     Bad Characters: "Съобщението ти не беше изпратено, защото съдържа знаци, които Twitch не може да обработи."
     Unknown Command: "Twitch не познава тази команда."
+  Translate Your Messages: "Превеждай съобщенията си"
+  Stop Translating Your Messages: "Спри превода на съобщенията си"
+  Translate Into: "Превеждай на"
+  Sends As: "Ще бъде изпратено:"
+  Translation Preview Hint: "Съобщенията ти се изпращат на този език."
+  Translation Failed: "Съобщението ти не беше изпратено, защото не можа да бъде преведено: {error}"
+  Translation Preview Hint YouTube: "„Изпращане“ превежда съобщението ви с YouTube и го показва тук. Натиснете „Изпращане“ отново, за да го изпратите."
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Търсене на емоути

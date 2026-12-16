@@ -1,3 +1,5 @@
+import { encodeProtoParams } from './protobufParams.js'
+
 /**
  * Keeps the comment UI and saved pins on the same attachment shape.
  * @param {import('youtubei.js').YTNodes.CommentImageAttachmentView | null | undefined} attachment
@@ -135,12 +137,7 @@ export async function normalizeCommentFetchResponse(response, onResponse = undef
  * @param {string} videoId
  */
 export function getTimedCommentsContinuation(videoId) {
-  const field = (tag, bytes) => [tag, bytes.length, ...bytes]
-  const text = value => Array.from(new TextEncoder().encode(value))
-  const options = [...field(0x22, text(videoId)), 0x30, 2, 0x78, 2]
-  const params = [...field(0x22, options), ...field(0x42, text('comments-section'))]
-  const bytes = [...field(0x12, field(0x12, text(videoId))), 0x18, 6, ...field(0x32, params)]
-  return encodeURIComponent(btoa(String.fromCharCode(...bytes)))
+  return encodeProtoParams([[2, [[2, videoId]]], [3, 6], [6, [[4, [[4, videoId], [6, 2], [15, 2]]], [8, 'comments-section']]]])
 }
 
 /**

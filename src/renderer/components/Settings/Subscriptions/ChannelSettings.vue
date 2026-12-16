@@ -1000,7 +1000,7 @@ async function importChannelPlaybackSpeeds() {
   try {
     const { speeds, notFound } = await resolveSpeedByChannelValues(entries, {
       subscriptions: store.getters.getSubscriptionRootProfile.subscriptions,
-      resolveHandle: handle => resolveChannelId(`https://www.youtube.com/${handle}`, store.getters.getBackendPreference),
+      resolveHandle: handle => resolveChannelId(`https://www.youtube.com/${handle}`, { preference: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback }),
       onProgress: (resolved, total) => progressOperation.update({ percentage: (resolved / total) * 100 })
     })
 

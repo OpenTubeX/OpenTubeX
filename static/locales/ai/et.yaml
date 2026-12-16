@@ -246,7 +246,6 @@ Subscriptions:
     Platform Description: Jälgi kanaleid platvormil {platform}, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Add Channel: Lisa kanal
     Search Or Paste Channel: Otsi või kleebi kanali aadress
-    Invalid Channel: Sisesta kanalilehe aadress platvormil Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili või media.ccc.de.
     Channel Not Found: Sellel aadressil pole kanalit.
     Channel Already Followed: Sa juba jälgid seda kanalit.
     Channel Could Not Be Loaded: Kanalit ei õnnestunud laadida.
@@ -414,7 +413,8 @@ Settings:
     Keep Playlists: "Jäta esitusloendid alles"
     Remove Playlists: "Eemalda sellest seadmest"
     Keep Playlists Failed: "Esitusloendite allesjätmine nurjus: {error}"
-    Rate Videos: "Videote ja postituste meeldimine ja mittemeeldimine"
+    Show Ratings From YouTube: "Oma YouTube'i meeldimiste ja mittemeeldimiste näitamine"
+    Ratings Notice: "Kui see on väljas, näidatakse ainult meeldimisi ja mittemeeldimisi, mille sa OpenTubeXis annad, mitte teistes YouTube'i rakendustes antuid."
     Sync Now: "Sünkrooni kohe"
     Synced: "YouTube'iga sünkroonitud"
     Sync Failed: "YouTube'iga sünkroonimine nurjus: {error}"
@@ -644,6 +644,15 @@ Settings:
       Choose Language: Vali keel
       Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda. Seda loendit kasutavad ka tõlkimata videotekst ja automaatsed dublaažid.
       Remove Language: Tõlgi jälle {language} keeles teksti
+      Enable Live Chat Translations: "Luba otsevestluse tõlkimine"
+      Auto-translate Live Chat: "Tõlgi otsevestlus automaatselt"
+      Translation Service: "Tõlketeenus"
+      YouTube: "YouTube"
+      On This Device: "Selles seadmes"
+      Device Description: "Tõlgib Mozilla keelemudelitega, ilma teksti kuhugi saatmata. Iga keele mudel laaditakse alla aadressilt {host}, kui te seda keelt esimest korda tõlgite."
+      Language Models: "Allalaaditud keelemudelid"
+      No Language Models: "Veel pole ühtegi"
+      Delete Language Model: "Kustuta keelemudel {source} → {target}"
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
@@ -2546,6 +2555,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Kokku 1 vaataja | Kokku {count} vaatajat"
     Show Viewers: "Näita iga kanali vaatajaid"
+  Translate Chat Automatically: "Tõlgi sõnumid automaatselt"
+  Translate Chat Message: "Tõlgi sõnum"
+  Show Original Chat Message: "Näita algset sõnumit"
+  Translating Chat Message: "Sõnumi tõlkimine"
 Playlist:
   Jump to Current Video: "Mine praeguse video juurde"
   Sort Loading Progress: "Sortimiseks videote laadimine: {loaded}/{total}"
@@ -2819,7 +2832,7 @@ Tooltips:
     Sync Playlists: "Sinu YouTube'i esitusloendid, „Vaata hiljem“ ja „Meeldivad videod“ kuvatakse jaotises „Sinu esitusloendid“ ning neis siin tehtud muudatused tehakse ka YouTube'is. Neid ei sünkroonita sinu teistesse seadmetesse ega kaasata, kui ekspordid kõik esitusloendid või varundad oma andmed. Kui lülitad selle välja või logid välja, saad need sellesse seadmesse tavaliste esitusloenditena alles jätta. Igal juhul jäävad need YouTube'i alles."
     Add to YouTube Watch History: "Lisab esitatud videod sinu YouTube'i vaatamiste ajalukku, et soovitused neist õpiksid, välja arvatud siis, kui ajalugu on YouTube'is peatatud."
     YouTube Watch History: "Kas YouTube salvestab videod, mida sa selle kanaliga vaatad, kõigis seadmetes. Selle väljalülitamine peatab YouTube'is vaatamiste ajaloo."
-    Rate Videos: "Näitab videotel ja postitustel meeldimise ja mittemeeldimise nuppe. Sinu hinnangu näitamiseks otsitakse iga avatud video sinu kontoga YouTube'ist üles, nii et YouTube saab teada, milliseid videoid sa avad, isegi kui neid sinu vaatamisajalukku ei lisata. Postituste hinnanguid ei otsita, seega näidatakse ainult neid, mille sa siin annad."
+    Show Ratings From YouTube: "Siin antud meeldimisi ja mittemeeldimisi näidatakse alati. See näitab ka neid, mille sa andsid mujal, videotel, kommentaaridel ja kanali uusimatel postitustel. Nende leidmiseks otsitakse sinu avatud videod, kommentaarid ja postitused sinu kontoga YouTube'ist üles, nii et YouTube saab teada, mida sa avad, isegi kui seda sinu vaatamisajalukku ei lisata. Hääli küsitlustes ja vanemate postituste meeldimisi ei saa üles otsida."
     Play With Account: "Laadib videod, mida YouTube ilma sisselogimiseta blokeerib, näiteks vanusepiiranguga videod, kohe uuesti sinu kontoga. Siis näeb YouTube, et sa neid esitad."
   General Settings:
     Translate Automatically: "Iga tõlge on päring YouTube'ile. Automaatne tõlkimine saadab neid palju rohkem, mistõttu on tõenäolisem, et YouTube piirab ajutiselt sinu ühenduse päringuid."
@@ -3181,6 +3194,7 @@ Downloads:
     Moving Files: 'Failide teisaldamine…'
     Saving: 'Allalaadimiskausta salvestamine…'
     Fixing File: 'Meediafaili parandamine…'
+    Time Left: 'jäänud {time}'
   Log:
     Show: 'Kuva yt-dlp logi'
     Title: 'yt-dlp logi'
@@ -3237,9 +3251,19 @@ Channels:
   Last Upload: Viimane üleslaadimine {time}
   Inactive Channels: Mitteaktiivsed kanalid
   Inactive Notification: 1 tellitud kanal pole {period} midagi üles laadinud | {count} tellitud kanalit pole {period} midagi üles laadinud
+  Last Upload Unknown: Viimane üleslaadimine teadmata
+  Refresh Failed: Värskendamine ebaõnnestus
+  List View: Loendivaade
+  Grid View: Ruudustikuvaade
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Kas lõpetada 1 kanali tellimus? | Kas lõpetada {count} kanali tellimus?
+  Selected Channels Hidden: 1 neist pole praeguse otsingu, filtri või rühmaga nähtav. | {count} neist pole praeguse otsingu, filtri või rühmaga nähtavad.
+  Unsubscribed From Channels: 1 kanali tellimus lõpetatud | {count} kanali tellimus lõpetatud
   Sort By:
     Last Upload Newest: Viimane üleslaadimine (uusimad)
     Last Upload Oldest: Viimane üleslaadimine (vanimad)
+    Recently Added: Hiljuti lisatud
 Theme Discovery:
   Discover Themes: "Avasta teemasid"
   Refresh: "Värskenda"
@@ -3427,6 +3451,8 @@ Subscription Groups:
   Show Channels in All: Kuva kanaleid vaates Kõik
   Show Channels in All Description: Kui see on keelatud, peidetakse ainult sellesse gruppi kuuluvad kanalid tellimuste voost Kõik.
   All Hidden From All: Kõik praeguse profiili kanalid on voost Kõik peidetud.
+  Ungrouped: Rühmata
+  No Ungrouped Channels: Iga praeguse profiili kanal kuulub rühma.
 Yattee Server:
   API Error (Click to copy): Yattee serveri viga (kopeerimiseks klõpsi)
   Unsupported page: See leht pole Yattee serveriga saadaval. Lülita sisse „{fallbackSetting}“, et laadida see kohaliku API kaudu.
@@ -3560,6 +3586,11 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Tõlkimine, palun oota
   Translation failed: Tõlge nurjus
+  Downloading Language Model: "Keelemudeli {source} → {target} ({size}) allalaadimine aadressilt {host}"
+  Language Not Available On Device: "Selles seadmes ei saa {language} keeles teksti tõlkida"
+  Unknown Language: "Selle teksti keel on teadmata"
+  Already In Language: "See sõnum on juba {language} keeles"
+  Browser Not Allowed To Download: "Mozilla lubab oma keelemudeleid alla laadida ainult Firefoxis ja Safaris. Seadmes tõlkimiseks ava veebirakendus ühes neist."
 Invidious:
   Errors:
     Not configured: Ühtegi Invidious-i eksemplari pole seadistatud. Vali üks jaotises Seaded → Täpsemad.
@@ -3755,6 +3786,13 @@ Twitch Chat:
     No Permission: "Sul pole selleks õigust."
     Bad Characters: "Sinu sõnumit ei saadetud, sest see sisaldab märke, mida Twitch ei suuda töödelda."
     Unknown Command: "Twitch ei tunne seda käsku."
+  Translate Your Messages: "Tõlgi oma sõnumeid"
+  Stop Translating Your Messages: "Lõpeta oma sõnumite tõlkimine"
+  Translate Into: "Tõlgi keelde"
+  Sends As: "Saadetakse:"
+  Translation Preview Hint: "Sinu sõnumid saadetakse selles keeles."
+  Translation Failed: "Sinu sõnumit ei saadetud, sest seda ei õnnestunud tõlkida: {error}"
+  Translation Preview Hint YouTube: "Saada tõlgib sinu sõnumi YouTube'iga ja näitab seda siin. Selle saatmiseks vajuta uuesti Saada."
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone

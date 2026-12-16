@@ -31,6 +31,7 @@ const datastoreSyncChannels = new Map([
   [IpcChannels.DB_SEARCH_HISTORY, IpcChannels.SYNC_SEARCH_HISTORY],
   [IpcChannels.DB_SUBSCRIPTION_CACHE, IpcChannels.SYNC_SUBSCRIPTION_CACHE],
   [IpcChannels.DB_FEED_CACHE, IpcChannels.SYNC_FEED_CACHE],
+  [IpcChannels.DB_ACCOUNT_RATINGS, IpcChannels.SYNC_ACCOUNT_RATINGS],
 ])
 
 /**
@@ -1102,6 +1103,7 @@ export default {
   dbSubscriptionCache: datastoreRequests(IpcChannels.DB_SUBSCRIPTION_CACHE),
   dbFeedCache: datastoreRequests(IpcChannels.DB_FEED_CACHE),
   dbChannelIndex: datastoreRequests(IpcChannels.DB_CHANNEL_INDEX),
+  dbAccountRatings: datastoreRequests(IpcChannels.DB_ACCOUNT_RATINGS),
 
   /**
    * @param {(route: string, tabId?: string) => void} handler
@@ -1528,6 +1530,13 @@ export default {
    */
   handleSyncFeedCache: (handler) => {
     listenForSync(IpcChannels.SYNC_FEED_CACHE, ({ event, data }) => handler(event, data))
+  },
+
+  /**
+   * @param {(event: number, data: any) => void} handler
+   */
+  handleSyncAccountRatings: (handler) => {
+    listenForSync(IpcChannels.SYNC_ACCOUNT_RATINGS, ({ event, data }) => handler(event, data))
   },
 
   // Tab management API

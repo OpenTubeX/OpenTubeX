@@ -374,7 +374,6 @@ Subscriptions:
     Platform Description: '{platform} پر چینلز کو فالو کریں تاکہ ان کے اپ لوڈز اپنی سبسکرپشنز کے پلیٹ فارمز ٹیب میں دیکھ سکیں۔ تلاش کے ذریعے چینلز ڈھونڈیں، یا ان کے صفحے کے پتے سے انہیں شامل کریں۔ ان کا میڈیا yt-dlp کے ساتھ چلتا ہے۔'
     Add Channel: چینل شامل کریں
     Search Or Paste Channel: تلاش کریں یا کسی چینل کا پتا چسپاں کریں
-    Invalid Channel: Twitch، SoundCloud، PeerTube، Rumble، Odysee، Dailymotion، Bilibili یا media.ccc.de پر کسی چینل صفحے کا پتا درج کریں۔
     Channel Not Found: اس پتے پر کوئی چینل نہیں ہے۔
     Channel Already Followed: آپ پہلے ہی اس چینل کو فالو کر رہے ہیں۔
     Channel Could Not Be Loaded: چینل لوڈ نہیں ہو سکا۔
@@ -397,9 +396,19 @@ Channels:
   Last Upload: آخری اپ لوڈ {time}
   Inactive Channels: غیر فعال چینلز
   Inactive Notification: سبسکرائب کیے گئے 1 چینل نے {period} سے کچھ اپ لوڈ نہیں کیا | سبسکرائب کیے گئے {count} چینلز نے {period} سے کچھ اپ لوڈ نہیں کیا
+  Last Upload Unknown: آخری اپ لوڈ نامعلوم
+  Refresh Failed: ریفریش ناکام ہو گیا
+  List View: فہرست منظر
+  Grid View: گرڈ منظر
+  Channel Column: چینل
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 چینل سے ان سبسکرائب کریں؟ | {count} چینلز سے ان سبسکرائب کریں؟
+  Selected Channels Hidden: ان میں سے 1 موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھایا جا رہا۔ | ان میں سے {count} موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھائے جا رہے۔
+  Unsubscribed From Channels: 1 چینل سے ان سبسکرائب ہو گئے | {count} چینلز سے ان سبسکرائب ہو گئے
   Sort By:
     Last Upload Newest: آخری اپ لوڈ (جدید ترین)
     Last Upload Oldest: آخری اپ لوڈ (قدیم ترین)
+    Recently Added: حال ہی میں شامل کردہ
 Subscription Groups:
   Groups: گروپس
   All: تمام
@@ -419,6 +428,8 @@ Subscription Groups:
   Show Channels in All: '"تمام" میں چینلز دکھائیں'
   Show Channels in All Description: 'غیر فعال ہونے پر، صرف اس گروپ میں شامل چینلز "تمام" سبسکرپشن فیڈ سے پوشیدہ رہتے ہیں۔'
   All Hidden From All: 'موجودہ پروفائل کے تمام چینلز "تمام" فیڈ سے پوشیدہ ہیں۔'
+  Ungrouped: بغیر گروپ
+  No Ungrouped Channels: موجودہ پروفائل کا ہر چینل کسی گروپ میں ہے۔
 Trending:
   Music: موسیقی
   Load Error: ٹرینڈنگ لوڈ نہیں ہو سکی۔
@@ -576,7 +587,8 @@ Settings:
     Keep Playlists: "پلے لسٹس رکھیں"
     Remove Playlists: "اس ڈیوائس سے ہٹائیں"
     Keep Playlists Failed: "پلے لسٹس نہیں رکھی جا سکیں: {error}"
-    Rate Videos: "ویڈیوز اور پوسٹس کو پسند اور ناپسند کریں"
+    Show Ratings From YouTube: "YouTube سے اپنی پسند اور ناپسند دکھائیں"
+    Ratings Notice: "بند ہونے پر صرف وہی پسند اور ناپسند دکھائی جاتی ہیں جو آپ OpenTubeX میں دیتے ہیں، دوسری YouTube ایپس والی نہیں۔"
     Sync Now: "ابھی سنک کریں"
     Synced: "YouTube کے ساتھ سنک ہو گیا"
     Sync Failed: "YouTube کے ساتھ سنک نہیں ہو سکا: {error}"
@@ -807,6 +819,15 @@ Settings:
       Choose Language: زبان منتخب کریں
       Description: ایپ کی زبان کا متن پہلے ہی خارج ہے۔ کوئی دوسری زبانیں شامل کریں جو آپ پڑھ سکتے ہیں۔ ویڈیو کا غیر ترجمہ شدہ متن اور خودکار ڈب بھی یہی فہرست استعمال کرتے ہیں۔
       Remove Language: '{language} متن کا دوبارہ ترجمہ کریں'
+      Enable Live Chat Translations: "لائیو چیٹ کے ترجمے فعال کریں"
+      Auto-translate Live Chat: "لائیو چیٹ کا خودکار ترجمہ کریں"
+      Translation Service: "ترجمے کی سروس"
+      YouTube: "YouTube"
+      On This Device: "اس ڈیوائس پر"
+      Device Description: "Mozilla کے لینگویج ماڈلز استعمال کرتے ہوئے متن کہیں بھیجے بغیر ترجمہ کرتا ہے۔ ہر زبان کا ماڈل اس وقت {host} سے ڈاؤن لوڈ ہوتا ہے جب آپ پہلی بار اس زبان کا ترجمہ کرتے ہیں۔"
+      Language Models: "ڈاؤن لوڈ شدہ لینگویج ماڈلز"
+      No Language Models: "ابھی کوئی نہیں"
+      Delete Language Model: "{source} سے {target} لینگویج ماڈل ڈیلیٹ کریں"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -2769,6 +2790,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "کل 1 ناظر دیکھ رہا ہے | کل {count} ناظرین دیکھ رہے ہیں"
     Show Viewers: "ہر چینل کے ناظرین دکھائیں"
+  Translate Chat Automatically: "پیغامات کا خودکار ترجمہ کریں"
+  Translate Chat Message: "پیغام کا ترجمہ کریں"
+  Show Original Chat Message: "اصل پیغام دکھائیں"
+  Translating Chat Message: "پیغام کا ترجمہ ہو رہا ہے"
 Playlist:
   Jump to Current Video: "موجودہ ویڈیو پر جائیں"
   Sort Loading Progress: "ترتیب دینے کے لیے ویڈیوز لوڈ ہو رہی ہیں: {total} میں سے {loaded}"
@@ -3043,7 +3068,7 @@ Tooltips:
     Sync Playlists: "آپ کی YouTube پلے لسٹس، بعد میں دیکھیں، اور پسند کردہ ویڈیوز آپ کی پلے لسٹس میں نظر آتی ہیں، اور یہاں ان میں کی گئی تبدیلیاں YouTube پر بھی ہو جاتی ہیں۔ یہ آپ کی دوسری ڈیوائسز کے ساتھ سنک نہیں ہوتیں، اور تمام پلے لسٹس ایکسپورٹ کرنے یا اپنے ڈیٹا کا بیک اپ لینے پر شامل نہیں ہوتیں۔ اسے بند کرنے یا سائن آؤٹ کرنے پر آپ انہیں اس ڈیوائس پر عام پلے لسٹس کے طور پر رکھ سکتے ہیں۔ دونوں صورتوں میں، یہ YouTube پر موجود رہتی ہیں۔"
     Add to YouTube Watch History: "آپ جو ویڈیوز چلاتے ہیں انہیں آپ کی YouTube واچ ہسٹری میں شامل کرتا ہے تاکہ تجاویز ان سے سیکھیں، جب تک کہ YouTube پر یہ موقوف نہ ہو۔"
     YouTube Watch History: "آیا YouTube ان ویڈیوز کو محفوظ کرتا ہے جو آپ اس چینل کے ساتھ دیکھتے ہیں، ہر ڈیوائس پر۔ اسے بند کرنے سے YouTube پر واچ ہسٹری موقوف ہو جاتی ہے۔"
-    Rate Videos: "ویڈیوز اور پوسٹس پر پسند اور ناپسند کے بٹن دکھاتا ہے۔ آپ کی درجہ بندی دکھانے کے لیے، آپ کی کھولی ہوئی ہر ویڈیو آپ کے اکاؤنٹ کے ساتھ YouTube پر تلاش کی جاتی ہے، اس لیے YouTube جان لیتا ہے کہ آپ کون سی ویڈیوز کھولتے ہیں، چاہے وہ آپ کی دیکھنے کی سرگزشت میں شامل نہ ہوں۔ پوسٹس کی درجہ بندی تلاش نہیں کی جاتی، اس لیے صرف وہی دکھائی دیتی ہیں جو آپ یہاں دیتے ہیں۔"
+    Show Ratings From YouTube: "یہاں آپ کی دی گئی پسند اور ناپسند ہمیشہ دکھائی دیتی ہیں۔ یہ وہ بھی دکھاتا ہے جو آپ نے کہیں اور ویڈیوز، تبصروں اور کسی چینل کی تازہ ترین پوسٹس پر دی ہیں۔ انہیں تلاش کرنے کے لیے، آپ کی کھولی ہوئی ویڈیوز، تبصرے اور پوسٹس آپ کے اکاؤنٹ کے ساتھ YouTube پر تلاش کی جاتی ہیں، اس لیے YouTube جان لیتا ہے کہ آپ کیا کھولتے ہیں، چاہے وہ آپ کی دیکھنے کی سرگزشت میں شامل نہ ہو۔ پولز میں ووٹ اور پرانی پوسٹس کی پسند تلاش نہیں کی جا سکتیں۔"
     Play With Account: "جو ویڈیوز YouTube سائن ان کیے بغیر بلاک کرتا ہے، جیسے عمر کی پابندی والی، انہیں فوراً آپ کے اکاؤنٹ کے ساتھ دوبارہ آزماتا ہے۔ پھر YouTube دیکھتا ہے کہ آپ انہیں چلاتے ہیں۔"
   General Settings:
     Translate Automatically: "ہر ترجمہ YouTube کو بھیجی گئی ایک درخواست ہے۔ خودکار ترجمہ کہیں زیادہ درخواستیں بھیجتا ہے، جس سے اس بات کا امکان بڑھ جاتا ہے کہ YouTube آپ کے کنکشن سے آنے والی درخواستوں کو عارضی طور پر محدود کر دے۔"
@@ -3422,6 +3447,7 @@ Downloads:
     Moving Files: 'فائلیں منتقل کی جا رہی ہیں…'
     Saving: 'ڈاؤن لوڈ فولڈر میں محفوظ کیا جا رہا ہے…'
     Fixing File: 'میڈیا فائل درست کی جا رہی ہے…'
+    Time Left: '{time} باقی'
   Log:
     Show: 'yt-dlp لاگ دکھائیں'
     Title: 'yt-dlp لاگ'
@@ -3727,6 +3753,11 @@ Incognito Tab: پوشیدگی ٹیب
 Text Translation:
   Translating, please wait: ترجمہ ہو رہا ہے، براہ کرم انتظار کریں
   Translation failed: ترجمہ ناکام ہو گیا
+  Downloading Language Model: "{source} سے {target} لینگویج ماڈل ({size}) {host} سے ڈاؤن لوڈ ہو رہا ہے"
+  Language Not Available On Device: "اس ڈیوائس پر {language} کا ترجمہ نہیں ہو سکتا"
+  Unknown Language: "اس متن کی زبان معلوم نہیں"
+  Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"
+  Browser Not Allowed To Download: "Mozilla اپنے زبان کے ماڈلز صرف Firefox اور Safari میں ڈاؤن لوڈ کرنے دیتا ہے۔ آلے پر ترجمہ کرنے کے لیے ویب ایپ ان میں سے کسی ایک میں کھولیں۔"
 Invidious:
   Errors:
     Not configured: کوئی Invidious انسٹینس ترتیب نہیں دیا گیا ہے۔ ترتیبات ← جدید میں سے ایک منتخب کریں۔
@@ -3922,6 +3953,13 @@ Twitch Chat:
     No Permission: "آپ کو ایسا کرنے کی اجازت نہیں ہے۔"
     Bad Characters: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس میں ایسے حروف ہیں جنہیں Twitch پروسیس نہیں کر سکتا۔"
     Unknown Command: "Twitch اس کمانڈ کو نہیں جانتا۔"
+  Translate Your Messages: "اپنے پیغامات کا ترجمہ کریں"
+  Stop Translating Your Messages: "اپنے پیغامات کا ترجمہ بند کریں"
+  Translate Into: "اس زبان میں ترجمہ کریں"
+  Sends As: "بھیجا جائے گا:"
+  Translation Preview Hint: "آپ کے پیغامات اس زبان میں بھیجے جاتے ہیں۔"
+  Translation Failed: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس کا ترجمہ نہیں ہو سکا: {error}"
+  Translation Preview Hint YouTube: "بھیجیں آپ کے پیغام کا YouTube سے ترجمہ کر کے اسے یہاں دکھاتا ہے۔ اسے بھیجنے کے لیے دوبارہ بھیجیں دبائیں۔"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

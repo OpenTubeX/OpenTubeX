@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: 关注 {platform} 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Add Channel: 添加频道
     Search Or Paste Channel: 搜索或粘贴频道地址
-    Invalid Channel: 请输入 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili 或 media.ccc.de 上频道页面的地址。
     Channel Not Found: 此地址没有频道。
     Channel Already Followed: 你已关注此频道。
     Channel Could Not Be Loaded: 无法加载该频道。
@@ -498,7 +497,8 @@ Settings:
     Keep Playlists: "保留播放列表"
     Remove Playlists: "从此设备中移除"
     Keep Playlists Failed: "无法保留播放列表：{error}"
-    Rate Videos: "顶和踩视频与帖子"
+    Show Ratings From YouTube: "显示你在 YouTube 上的顶和踩"
+    Ratings Notice: "关闭时，只显示你在 OpenTubeX 中的顶和踩，不显示其他 YouTube 应用中的。"
     Sync Now: "立即同步"
     Synced: "已与 YouTube 同步"
     Sync Failed: "无法与 YouTube 同步：{error}"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: 选择语言
       Description: 已自动排除使用应用语言的文本。请添加您能读懂的其他语言。未翻译的视频文本和自动配音也会使用此列表。
       Remove Language: 重新翻译{language}文本
+      Enable Live Chat Translations: "启用在线聊天翻译"
+      Auto-translate Live Chat: "自动翻译在线聊天"
+      Translation Service: "翻译服务"
+      YouTube: "YouTube"
+      On This Device: "在此设备上"
+      Device Description: "使用 Mozilla 的语言模型进行翻译，不会将文本发送到任何地方。首次翻译某种语言时，会从 {host} 下载该语言的模型。"
+      Language Models: "已下载的语言模型"
+      No Language Models: "暂无"
+      Delete Language Model: "删除{source}到{target}的语言模型"
     Avoid translation:
       Avoid translation: 优先显示未翻译的视频文本
       Disabled: 已禁用
@@ -2629,6 +2638,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "共 {count} 人观看"
     Show Viewers: "显示每个频道的观众人数"
+  Translate Chat Automatically: "自动翻译消息"
+  Translate Chat Message: "翻译消息"
+  Show Original Chat Message: "显示原始消息"
+  Translating Chat Message: "正在翻译消息"
 Playlist:
   Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
@@ -2901,7 +2914,7 @@ Tooltips:
     Sync Playlists: "你的 YouTube 播放列表、“稍后观看”和“赞过的视频”会显示在“您的播放列表”中，你在此处对它们所做的更改也会在 YouTube 上生效。它们不会同步到你的其他设备，在你导出所有播放列表或备份数据时也不会包含在内。关闭此选项或退出登录时，你可以将它们作为普通播放列表保留在此设备上。无论如何，它们都会保留在 YouTube 上。"
     Add to YouTube Watch History: "将你播放的视频添加到你的 YouTube 观看历史记录中，让推荐据此学习，除非你在 YouTube 上暂停了历史记录。"
     YouTube Watch History: "YouTube 是否在所有设备上保存你使用此频道观看的视频。关闭此选项会暂停 YouTube 上的观看历史记录。"
-    Rate Videos: "在视频和帖子上显示顶和踩按钮。为了显示你的评价，你打开的每个视频都会用你的账号在 YouTube 上查询，因此即使视频没有添加到观看记录中，YouTube 也会知道你打开了哪些视频。帖子的评价不会被查询，因此只显示你在这里做出的评价。"
+    Show Ratings From YouTube: "你在这里的顶和踩始终会显示。此选项还会显示你在其他地方对视频、评论和频道最新帖子的顶和踩。为了找到它们，你打开的视频、评论和帖子都会用你的账号在 YouTube 上查询，因此即使没有添加到观看记录中，YouTube 也会知道你打开了什么。你在投票中的选择和对较早帖子的顶无法查询。"
     Play With Account: "对于 YouTube 在未登录时屏蔽的视频（例如有年龄限制的视频），立即使用你的账号重试。YouTube 会因此看到你播放了它们。"
   General Settings:
     Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
@@ -3263,6 +3276,7 @@ Downloads:
     Moving Files: '正在移动文件…'
     Saving: '正在保存到下载文件夹…'
     Fixing File: '正在修复媒体文件…'
+    Time Left: '剩余 {time}'
   Log:
     Show: '显示 yt-dlp 日志'
     Title: 'yt-dlp 日志'
@@ -3319,9 +3333,19 @@ Channels:
   Last Upload: 最近上传 {time}
   Inactive Channels: 不活跃的频道
   Inactive Notification: '{count} 个已订阅的频道已有 {period}没有上传任何内容'
+  Last Upload Unknown: 最近上传时间未知
+  Refresh Failed: 刷新失败
+  List View: 列表视图
+  Grid View: 网格视图
+  Channel Column: 频道
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 要取消订阅 {count} 个频道吗？
+  Selected Channels Hidden: 其中 {count} 个在当前搜索、筛选或分组下不显示。
+  Unsubscribed From Channels: 已取消订阅 {count} 个频道
   Sort By:
     Last Upload Newest: 最近上传（最新）
     Last Upload Oldest: 最近上传（最早）
+    Recently Added: 最近添加
 Theme Discovery:
   Discover Themes: "发现主题"
   Refresh: "刷新"
@@ -3520,6 +3544,8 @@ Subscription Groups:
   Show Channels in All: 在“全部”中显示频道
   Show Channels in All Description: 禁用后，仅属于此分组的频道将不会显示在“全部”订阅动态中。
   All Hidden From All: 当前配置文件中的所有频道均已从“全部”动态中隐藏。
+  Ungrouped: 未分组
+  No Ungrouped Channels: 当前配置文件中的每个频道都已分组。
 Yattee Server:
   API Error (Click to copy): Yattee 服务器错误（点击复制）
   Unsupported page: 使用 Yattee 服务器时无法打开此页面。开启“{fallbackSetting}”即可通过本地 API 加载。
@@ -3656,6 +3682,11 @@ Incognito Tab: 无痕标签页
 Text Translation:
   Translating, please wait: 正在翻译，请稍候
   Translation failed: 翻译失败
+  Downloading Language Model: "正在从 {host} 下载{source}到{target}的语言模型（{size}）"
+  Language Not Available On Device: "无法在此设备上翻译{language}"
+  Unknown Language: "无法识别此文本的语言"
+  Already In Language: "此消息已是{language}"
+  Browser Not Allowed To Download: "Mozilla 只允许 Firefox 和 Safari 下载其语言模型。请在其中一个浏览器中打开网页应用，以便在设备上翻译。"
 Invidious:
   Errors:
     Not configured: 未配置 Invidious 实例。请在“设置 → 高级”中选择一个实例。
@@ -3851,6 +3882,13 @@ Twitch Chat:
     No Permission: "你没有执行此操作的权限。"
     Bad Characters: "你的消息未发送，因为其中包含 Twitch 无法处理的字符。"
     Unknown Command: "Twitch 无法识别此命令。"
+  Translate Your Messages: "翻译你的消息"
+  Stop Translating Your Messages: "停止翻译你的消息"
+  Translate Into: "翻译为"
+  Sends As: "将发送："
+  Translation Preview Hint: "你的消息将以此语言发送。"
+  Translation Failed: "由于无法翻译，你的消息未发送：{error}"
+  Translation Preview Hint YouTube: "“发送”会用 YouTube 翻译你的消息并在此显示。再次按“发送”即可发送。"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

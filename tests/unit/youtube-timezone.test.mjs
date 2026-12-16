@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../../src/translationDownloads.js'
+
 const mainSource = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
 const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
@@ -15,6 +17,8 @@ function requestHook(name) {
     onBeforeSendHeadersRequestFilter: {},
     httpRequestFilter: {},
     rendererCors: { rememberRequest() {}, allowResponse: () => ({}) },
+    TRANSLATION_ATTACHMENTS_HOST,
+    TRANSLATION_DOWNLOAD_USER_AGENT,
     Headers,
     URL
   })

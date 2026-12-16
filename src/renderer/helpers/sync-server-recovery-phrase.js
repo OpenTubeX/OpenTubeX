@@ -77,10 +77,14 @@ function isMistypedRecoveryPhrase(passphrase) {
  */
 export async function preparePrivacyKeyFromPassphrase(payload, passphrase, context) {
   const phrase = normalizeRecoveryPhrase(passphrase)
+  // New keys come from the passphrase as typed, which older versions also
+  // derive, so they can still read the data.
   if (!payload) return preparePrivacyKey(payload, phrase ?? passphrase)
 
   let lastError
-  for (const candidate of new Set([phrase ?? passphrase, passphrase])) {
+  // Keyboards and devices enter characters such as ä composed or decomposed,
+  // so another device may have derived the key from the other form.
+  for (const candidate of new Set([phrase ?? passphrase, passphrase, passphrase.normalize('NFC'), passphrase.normalize('NFD')])) {
     try {
       return await preparePrivacyKey(payload, candidate, context)
     } catch (error) {

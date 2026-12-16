@@ -3,6 +3,7 @@ import { peerTubeYtDlpUrl } from './platforms/peertube.js'
 import { findPlatformByHost } from './platforms/routes.js'
 import { isYtDlpMediaUrl } from './ytDlpMediaUrl.js'
 import { isVideoId } from './sharedUtils.js'
+import parseArgsStringToArgv from 'string-argv'
 
 export { isYtDlpMediaUrl }
 
@@ -311,16 +312,14 @@ export const AUTOMATIC_NUMBER_LIMITS = Object.freeze({
   maxFileSizeMb: 1_000_000,
   maxAgeDays: 36_500
 })
+/**
+ * Splits a custom argument string like a shell does for quotes, so
+ * `--format="bv*+ba"` and `"foo"bar` each stay one argument without quotes.
+ * @param {string} argsString
+ * @returns {string[]}
+ */
 export function splitArguments(argsString) {
-  const args = []
-  const tokenRegex = /"([^"]*)"|'([^']*)'|(\S+)/g
-
-  let match
-  while ((match = tokenRegex.exec(argsString)) !== null) {
-    args.push(match[1] ?? match[2] ?? match[3])
-  }
-
-  return args
+  return parseArgsStringToArgv(argsString)
 }
 
 export function automaticNumber(value, maximum) {

@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Theo dõi các kênh trên {platform} để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Add Channel: Thêm kênh
     Search Or Paste Channel: Tìm kiếm hoặc dán địa chỉ kênh
-    Invalid Channel: Nhập địa chỉ trang của một kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili hoặc media.ccc.de.
     Channel Not Found: Không có kênh nào ở địa chỉ này.
     Channel Already Followed: Bạn đã theo dõi kênh này rồi.
     Channel Could Not Be Loaded: Không thể tải kênh.
@@ -498,7 +497,8 @@ Settings:
     Keep Playlists: "Giữ lại danh sách phát"
     Remove Playlists: "Xóa khỏi thiết bị này"
     Keep Playlists Failed: "Không thể giữ lại danh sách phát: {error}"
-    Rate Videos: "Thích và không thích video và bài đăng"
+    Show Ratings From YouTube: "Hiển thị lượt thích và không thích của bạn từ YouTube"
+    Ratings Notice: "Khi tắt, chỉ hiển thị lượt thích và không thích bạn thực hiện trong OpenTubeX, không hiển thị những lượt từ các ứng dụng YouTube khác."
     Sync Now: "Đồng bộ ngay"
     Synced: "Đã đồng bộ với YouTube"
     Sync Failed: "Không thể đồng bộ với YouTube: {error}"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: Chọn ngôn ngữ
       Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được. Nội dung video chưa dịch và bản lồng tiếng tự động cũng dùng danh sách này.
       Remove Language: Dịch lại văn bản bằng {language}
+      Enable Live Chat Translations: "Bật dịch chat trực tiếp"
+      Auto-translate Live Chat: "Tự động dịch chat trực tiếp"
+      Translation Service: "Dịch vụ dịch"
+      YouTube: "YouTube"
+      On This Device: "Trên thiết bị này"
+      Device Description: "Dịch bằng các mô hình ngôn ngữ của Mozilla mà không gửi văn bản đi bất cứ đâu. Mô hình của mỗi ngôn ngữ được tải xuống từ {host} vào lần đầu bạn dịch ngôn ngữ đó."
+      Language Models: "Mô hình ngôn ngữ đã tải xuống"
+      No Language Models: "Chưa có"
+      Delete Language Model: "Xóa mô hình ngôn ngữ {source} sang {target}"
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
@@ -2644,6 +2653,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Tổng cộng {count} người đang xem"
     Show Viewers: "Hiện người xem của từng kênh"
+  Translate Chat Automatically: "Tự động dịch tin nhắn"
+  Translate Chat Message: "Dịch tin nhắn"
+  Show Original Chat Message: "Hiện tin nhắn gốc"
+  Translating Chat Message: "Đang dịch tin nhắn"
 Playlist:
   Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
@@ -2918,7 +2931,7 @@ Tooltips:
     Sync Playlists: "Danh sách phát YouTube, Xem sau và Video đã thích của bạn sẽ xuất hiện trong Danh sách phát của bạn, và những thay đổi bạn thực hiện với chúng tại đây cũng được áp dụng trên YouTube. Chúng không được đồng bộ sang các thiết bị khác của bạn và không được bao gồm khi bạn xuất tất cả danh sách phát hoặc sao lưu dữ liệu. Khi bạn tắt tùy chọn này hoặc đăng xuất, bạn có thể giữ chúng trên thiết bị này dưới dạng danh sách phát thông thường. Dù thế nào, chúng vẫn còn trên YouTube."
     Add to YouTube Watch History: "Thêm video bạn phát vào lịch sử xem YouTube của bạn để đề xuất học hỏi từ đó, trừ khi lịch sử đang bị tạm dừng trên YouTube."
     YouTube Watch History: "YouTube có lưu các video bạn xem bằng kênh này trên mọi thiết bị hay không. Tắt tùy chọn này sẽ tạm dừng lịch sử xem trên YouTube."
-    Rate Videos: "Hiển thị nút thích và không thích trên video và bài đăng. Để hiển thị đánh giá của bạn, mỗi video bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những video nào, kể cả khi chúng không được thêm vào nhật ký xem. Đánh giá bài đăng không được tra cứu, nên chỉ những đánh giá bạn thực hiện ở đây mới hiển thị."
+    Show Ratings From YouTube: "Lượt thích và không thích bạn thực hiện ở đây luôn hiển thị. Tùy chọn này cũng hiển thị những lượt bạn đã thực hiện ở nơi khác, trên video, bình luận và các bài đăng mới nhất của kênh. Để tìm chúng, các video, bình luận và bài đăng bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những gì, kể cả khi chúng không được thêm vào nhật ký xem. Không thể tra cứu phiếu bầu trong cuộc thăm dò ý kiến và lượt thích của các bài đăng cũ hơn."
     Play With Account: "Thử lại ngay bằng tài khoản của bạn các video YouTube chặn khi chưa đăng nhập, như video giới hạn độ tuổi. Khi đó YouTube sẽ thấy bạn phát chúng."
   General Settings:
     Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."
@@ -3282,6 +3295,7 @@ Downloads:
     Moving Files: 'Đang di chuyển các tệp…'
     Saving: 'Đang lưu vào thư mục tải xuống…'
     Fixing File: 'Đang sửa tệp đa phương tiện…'
+    Time Left: 'còn {time}'
   Log:
     Show: 'Hiện nhật ký yt-dlp'
     Title: 'Nhật ký yt-dlp'
@@ -3338,9 +3352,19 @@ Channels:
   Last Upload: Lần tải lên gần nhất {time}
   Inactive Channels: Kênh không hoạt động
   Inactive Notification: '{count} kênh đã đăng ký không tải lên gì trong {period}'
+  Last Upload Unknown: Không rõ lần tải lên gần nhất
+  Refresh Failed: Không thể làm mới
+  List View: Chế độ danh sách
+  Grid View: Chế độ lưới
+  Channel Column: Kênh
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Hủy đăng ký {count} kênh?
+  Selected Channels Hidden: '{count} kênh trong số đó không hiển thị với tìm kiếm, bộ lọc hoặc nhóm hiện tại.'
+  Unsubscribed From Channels: Đã hủy đăng ký {count} kênh
   Sort By:
     Last Upload Newest: Lần tải lên gần nhất (Mới nhất)
     Last Upload Oldest: Lần tải lên gần nhất (Cũ nhất)
+    Recently Added: Mới thêm gần đây
 Search Bar:
   Use Suggestion: Dùng gợi ý
   Video Link: "Video: {title}"
@@ -3538,6 +3562,8 @@ Subscription Groups:
   Show Channels in All: Hiển thị kênh trong Tất cả
   Show Channels in All Description: Khi tắt, các kênh chỉ thuộc nhóm này sẽ bị ẩn khỏi nguồn cấp đăng ký Tất cả.
   All Hidden From All: Tất cả kênh trong hồ sơ hiện tại đều đang bị ẩn khỏi nguồn cấp Tất cả.
+  Ungrouped: Chưa phân nhóm
+  No Ungrouped Channels: Mọi kênh trong hồ sơ hiện tại đều đã thuộc một nhóm.
 Yattee Server:
   API Error (Click to copy): Lỗi máy chủ Yattee (Nhấn để copy)
   Unsupported page: Trang này không khả dụng với máy chủ Yattee. Hãy bật “{fallbackSetting}” để tải trang bằng API cục bộ.
@@ -3674,6 +3700,11 @@ Incognito Tab: Thẻ ẩn danh
 Text Translation:
   Translating, please wait: Đang dịch, vui lòng chờ
   Translation failed: Không thể dịch
+  Downloading Language Model: "Đang tải xuống mô hình ngôn ngữ {source} sang {target} ({size}) từ {host}"
+  Language Not Available On Device: "Không thể dịch {language} trên thiết bị này"
+  Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
+  Already In Language: "Tin nhắn này đã bằng {language}"
+  Browser Not Allowed To Download: "Mozilla chỉ cho phép Firefox và Safari tải xuống các mô hình ngôn ngữ của mình. Hãy mở ứng dụng web bằng một trong hai trình duyệt này để dịch trên thiết bị."
 Invidious:
   Errors:
     Not configured: Chưa cấu hình máy chủ Invidious nào. Hãy chọn một máy chủ trong Cài đặt → Nâng cao.
@@ -3869,6 +3900,13 @@ Twitch Chat:
     No Permission: "Bạn không có quyền làm việc đó."
     Bad Characters: "Tin nhắn của bạn chưa được gửi vì chứa ký tự mà Twitch không thể xử lý."
     Unknown Command: "Twitch không nhận ra lệnh này."
+  Translate Your Messages: "Dịch tin nhắn của bạn"
+  Stop Translating Your Messages: "Ngừng dịch tin nhắn của bạn"
+  Translate Into: "Dịch sang"
+  Sends As: "Sẽ gửi:"
+  Translation Preview Hint: "Tin nhắn của bạn được gửi bằng ngôn ngữ này."
+  Translation Failed: "Tin nhắn của bạn chưa được gửi vì không thể dịch: {error}"
+  Translation Preview Hint YouTube: "Gửi sẽ dịch tin nhắn của bạn bằng YouTube và hiển thị tại đây. Nhấn Gửi lần nữa để gửi tin nhắn."
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

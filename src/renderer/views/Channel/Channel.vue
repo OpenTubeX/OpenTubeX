@@ -442,6 +442,8 @@ import FtButton from '../../components/FtButton/FtButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 
 import store from '../../store/index'
+import { loadAccountPostRatings } from '../../helpers/postInteractions'
+import { getYouTubeSyncKey } from '../../helpers/youtube-account-state'
 import { usesInvidiousApi } from '../../../apiBackends'
 
 import {
@@ -821,6 +823,15 @@ const hideChannelPlaylists = computed(() => store.getters.getHideChannelPlaylist
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideChannelCommunity = computed(() => store.getters.getHideChannelCommunity)
 
+// YouTube tells the account's ratings only on the channel's page, for its newest posts.
+watch([
+  () => !hideChannelCommunity.value && currentTab.value === 'community' ? id.value : '',
+  () => store.getters.getYouTubeAccountLoadRatings,
+  () => getYouTubeSyncKey(store.getters.getYouTubeAccount)
+], ([channelId]) => {
+  if (channelId) loadAccountPostRatings(channelId)
+}, { immediate: true })
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideWatchedSubs = computed(() => store.getters.getHideWatchedSubs)
 
@@ -1066,7 +1077,7 @@ let resolvedChannelUrl = null
 
 async function resolveChannelUrl(url, tab = undefined) {
   const expectedRouteGeneration = channelRouteGeneration
-  let id = await resolveChannelId(url, backendPreference.value)
+  let id = await resolveChannelId(url, { preference: backendPreference.value, fallback: backendFallback.value })
 
   // The tab moved on while the URL was resolving; replacing the route now
   // would yank the user back to this channel.

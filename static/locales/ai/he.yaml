@@ -332,7 +332,6 @@ Subscriptions:
     Platform Description: אפשר לעקוב אחר ערוצים ב־{platform} כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
     Add Channel: הוספת ערוץ
     Search Or Paste Channel: חפשו או הדביקו כתובת של ערוץ
-    Invalid Channel: יש להזין כתובת של דף ערוץ ב־Twitch, ב־SoundCloud, ב־PeerTube, ב־Rumble, ב־Odysee, ב־Dailymotion, ב־Bilibili או ב־media.ccc.de.
     Channel Not Found: אין ערוץ בכתובת הזאת.
     Channel Already Followed: כבר עוקבים אחר הערוץ הזה.
     Channel Could Not Be Loaded: לא ניתן היה לטעון את הערוץ.
@@ -501,7 +500,8 @@ Settings:
     Keep Playlists: "שמירת רשימות הנגינה"
     Remove Playlists: "הסרה מהמכשיר הזה"
     Keep Playlists Failed: "לא ניתן לשמור את רשימות הנגינה: {error}"
-    Rate Videos: "סימון אהבתי ולא אהבתי בסרטונים ובפוסטים"
+    Show Ratings From YouTube: "הצגת סימוני אהבתי ולא אהבתי שלך מ-YouTube"
+    Ratings Notice: "כשהאפשרות כבויה, מוצגים רק סימוני אהבתי ולא אהבתי שנתת ב-OpenTubeX, ולא אלה מאפליקציות YouTube אחרות."
     Sync Subscriptions: "סנכרון מינויים עם YouTube"
     Sync Playlists: "סנכרון רשימות נגינה עם YouTube"
     Sync Now: "סנכרון עכשיו"
@@ -733,6 +733,15 @@ Settings:
       Choose Language: בחירת שפה
       Description: טקסט בשפת היישום ממילא אינו מתורגם. אפשר להוסיף שפות אחרות שביכולתך לקרוא. גם טקסט סרטונים ללא תרגום ודיבוב אוטומטי משתמשים ברשימה הזו.
       Remove Language: תרגום חוזר של טקסט ב־{language}
+      Enable Live Chat Translations: "הפעלת תרגום של הצ׳אט החי"
+      Auto-translate Live Chat: "תרגום אוטומטי של הצ׳אט החי"
+      Translation Service: "שירות תרגום"
+      YouTube: "YouTube"
+      On This Device: "במכשיר הזה"
+      Device Description: "התרגום מתבצע בלי לשלוח טקסט לשום מקום, באמצעות מודלי השפה של Mozilla. המודל של כל שפה יורד מ־{host} בפעם הראשונה שמתרגמים את השפה הזו."
+      Language Models: "מודלי שפה שהורדו"
+      No Language Models: "אין עדיין"
+      Delete Language Model: "מחיקת מודל השפה מ־{source} ל־{target}"
     Avoid translation:
       Avoid translation: העדפת טקסט סרטון ללא תרגום
       Disabled: מושבת
@@ -2686,6 +2695,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "צופה אחד בסך הכול | {count} צופים בסך הכול | {count} צופים בסך הכול"
     Show Viewers: "הצגת הצופים של כל ערוץ"
+  Translate Chat Automatically: "תרגום אוטומטי של הודעות"
+  Translate Chat Message: "תרגום ההודעה"
+  Show Original Chat Message: "הצגת ההודעה המקורית"
+  Translating Chat Message: "ההודעה מתורגמת"
 Playlist:
   Jump to Current Video: "מעבר לסרטון הנוכחי"
   Sort Loading Progress: "טוען סרטונים למיון: {loaded} מתוך {total}"
@@ -2958,7 +2971,7 @@ Tooltips:
     Watch Posted Comments: "תגובות שאתה מפרסם כאן נכנסות אוטומטית למעקב אחר תשובות, כל עוד התראות על תשובות מופעלות בהגדרות ההתראות."
     Add to YouTube Watch History: "מוסיף סרטונים שמופעלים להיסטוריית הצפייה שלך ב־YouTube, כדי שההמלצות ילמדו מהם, אלא אם ההיסטוריה מושהית ב־YouTube."
     YouTube Watch History: "האם YouTube שומר את הסרטונים שצפית בהם עם הערוץ הזה, בכל המכשירים. כיבוי האפשרות משהה את היסטוריית הצפייה ב־YouTube."
-    Rate Videos: "מציג כפתורי אהבתי ולא אהבתי בסרטונים ובפוסטים. כדי להציג את הדירוג שלך, כל סרטון שנפתח נבדק ב-YouTube עם החשבון שלך, כך ש-YouTube יודע אילו סרטונים פתחת, גם כשהם לא נוספים להיסטוריית הצפייה שלך. דירוגים של פוסטים לא נבדקים, ולכן מוצגים רק הדירוגים שנתת כאן."
+    Show Ratings From YouTube: "סימוני אהבתי ולא אהבתי שנתת כאן תמיד מוצגים. אפשרות זו מציגה גם את אלה שנתת במקומות אחרים, בסרטונים, בתגובות ובפוסטים החדשים ביותר של ערוץ. כדי למצוא אותם, הסרטונים, התגובות והפוסטים שנפתחים נבדקים ב-YouTube עם החשבון שלך, כך ש-YouTube יודע מה פתחת, גם כשזה לא נוסף להיסטוריית הצפייה שלך. אי אפשר לבדוק הצבעות בסקרים וסימוני אהבתי בפוסטים ישנים יותר."
     Sync Subscriptions: "מסנכרן בשני הכיוונים את „כל הערוצים” ואת המינויים שלך ב־YouTube. ביטול מינוי ב־YouTube מסיר את הערוץ מכל הפרופילים."
     Sync Playlists: "רשימות הנגינה שלך ב־YouTube, „לצפייה בהמשך” ו„סרטונים שאהבתי” מופיעים ב„רשימות הנגינה שלך”, ושינויים שנעשים בהם כאן מתבצעים גם ב־YouTube. הם לא מסונכרנים למכשירים האחרים שלך ולא נכללים כשמייצאים את כל רשימות הנגינה או מגבים את הנתונים שלך. כשמכבים את האפשרות או יוצאים מהחשבון, אפשר לשמור אותם במכשיר הזה כרשימות נגינה רגילות. בכל מקרה, הם נשארים ב־YouTube."
     Play With Account: "טוען מחדש מיד עם החשבון שלך סרטונים ש־YouTube חוסם ללא כניסה לחשבון, כמו סרטונים עם הגבלת גיל. כך YouTube רואה שהפעלת אותם."
@@ -3326,6 +3339,7 @@ Downloads:
     Moving Files: 'מעביר קבצים…'
     Saving: 'שומר בתיקיית ההורדות…'
     Fixing File: 'מתקן את קובץ המדיה…'
+    Time Left: 'נותרו {time}'
   Log:
     Show: 'הצגת יומן yt-dlp'
     Title: 'יומן yt-dlp'
@@ -3382,9 +3396,19 @@ Channels:
   Last Upload: העלאה אחרונה {time}
   Inactive Channels: ערוצים לא פעילים
   Inactive Notification: ערוץ אחד שנרשמת אליו לא העלה דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period}
+  Last Upload Unknown: ההעלאה האחרונה לא ידועה
+  Refresh Failed: הרענון נכשל
+  List View: תצוגת רשימה
+  Grid View: תצוגת רשת
+  Channel Column: ערוץ
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: לבטל את המינוי על ערוץ אחד? | לבטל את המינוי על {count} ערוצים? | לבטל את המינוי על {count} ערוצים?
+  Selected Channels Hidden: אחד מהם אינו מוצג עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים.
+  Unsubscribed From Channels: המינוי על ערוץ אחד בוטל | המינויים על {count} ערוצים בוטלו | המינויים על {count} ערוצים בוטלו
   Sort By:
     Last Upload Newest: העלאה אחרונה (החדשה ביותר)
     Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
+    Recently Added: נוספו לאחרונה
 Search Bar:
   Use Suggestion: שימוש בהצעה
   Open Search Container: פתיחת שדה החיפוש
@@ -3584,6 +3608,8 @@ Subscription Groups:
   Show Channels in All: הצגת ערוצים בלשונית הכול
   Show Channels in All Description: כאשר האפשרות מושבתת, ערוצים שנמצאים רק בקבוצה זו מוסתרים מפיד המינויים הכול.
   All Hidden From All: כל הערוצים בפרופיל הנוכחי מוסתרים מפיד הכול.
+  Ungrouped: ללא קבוצה
+  No Ungrouped Channels: כל ערוץ בפרופיל הנוכחי נמצא בקבוצה.
 Yattee Server:
   API Error (Click to copy): בעיה בשרת Yattee (יש ללחוץ להעתקה)
   Unsupported page: עמוד זה אינו זמין עם שרת Yattee. יש להפעיל את „{fallbackSetting}” כדי לטעון אותו באמצעות ה־API המקומי.
@@ -3720,6 +3746,11 @@ Incognito Tab: כרטיסיית גלישה בסתר
 Text Translation:
   Translating, please wait: מתבצע תרגום, נא להמתין
   Translation failed: התרגום נכשל
+  Downloading Language Model: "מתבצעת הורדה של מודל השפה מ־{source} ל־{target} ({size}) מ־{host}"
+  Language Not Available On Device: "אי אפשר לתרגם טקסט ב־{language} במכשיר הזה"
+  Unknown Language: "שפת הטקסט הזה אינה ידועה"
+  Already In Language: "ההודעה הזו כבר ב־{language}"
+  Browser Not Allowed To Download: "Mozilla מאפשרת להוריד את מודלי השפה שלה רק ב־Firefox וב־Safari. יש לפתוח את אפליקציית הרשת באחד מהם כדי לתרגם במכשיר."
 Invidious:
   Errors:
     Not configured: לא הוגדר שרת Invidious. בחרו אחד בהגדרות ← מתקדם.
@@ -3915,6 +3946,13 @@ Twitch Chat:
     No Permission: "אין לך הרשאה לעשות את זה."
     Bad Characters: "ההודעה שלך לא נשלחה כי היא מכילה תווים ש-Twitch לא יכולה לעבד."
     Unknown Command: "Twitch לא מכירה את הפקודה הזו."
+  Translate Your Messages: "תרגום ההודעות שלך"
+  Stop Translating Your Messages: "הפסקת תרגום ההודעות שלך"
+  Translate Into: "תרגום לשפה"
+  Sends As: "יישלח:"
+  Translation Preview Hint: "ההודעות שלך נשלחות בשפה הזו."
+  Translation Failed: "ההודעה שלך לא נשלחה כי לא ניתן היה לתרגם אותה: {error}"
+  Translation Preview Hint YouTube: "שליחה מתרגמת את ההודעה שלך באמצעות YouTube ומציגה אותה כאן. יש ללחוץ שוב על שליחה כדי לשלוח אותה."
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים

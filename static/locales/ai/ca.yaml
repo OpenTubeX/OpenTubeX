@@ -383,7 +383,6 @@ Subscriptions:
     Platform Description: Seguiu canals de {platform} per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
     Add Channel: Afegeix un canal
     Search Or Paste Channel: Cerqueu o enganxeu l'adreça d'un canal
-    Invalid Channel: Introduïu l'adreça de la pàgina d'un canal de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili o media.ccc.de.
     Channel Not Found: No hi ha cap canal en aquesta adreça.
     Channel Already Followed: Ja seguiu aquest canal.
     Channel Could Not Be Loaded: No s'ha pogut carregar el canal.
@@ -409,9 +408,19 @@ Channels:
   Last Upload: Última pujada {time}
   Inactive Channels: Canals inactius
   Inactive Notification: 1 canal subscrit no ha pujat res des de fa {period} | {count} de canals subscrits no han pujat res des de fa {period} | {count} canals subscrits no han pujat res des de fa {period}
+  Last Upload Unknown: Última pujada desconeguda
+  Refresh Failed: No s'ha pogut actualitzar
+  List View: Vista de llista
+  Grid View: Vista de quadrícula
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Voleu cancel·lar la subscripció a 1 canal? | Voleu cancel·lar la subscripció a {count} de canals? | Voleu cancel·lar la subscripció a {count} canals?
+  Selected Channels Hidden: 1 d'ells no es mostra amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals.
+  Unsubscribed From Channels: S'ha cancel·lat la subscripció a 1 canal | S'ha cancel·lat la subscripció a {count} de canals | S'ha cancel·lat la subscripció a {count} canals
   Sort By:
     Last Upload Newest: Última pujada (més recent)
     Last Upload Oldest: Última pujada (més antiga)
+    Recently Added: Afegits recentment
 Trending:
   Music: Música
   Sports: Esports
@@ -650,7 +659,8 @@ Settings:
     Keep Playlists: "Conserva les llistes"
     Remove Playlists: "Suprimeix d'aquest dispositiu"
     Keep Playlists Failed: "No s'han pogut conservar les llistes de reproducció: {error}"
-    Rate Videos: "Indicar que t'agraden o no els vídeos i les publicacions"
+    Show Ratings From YouTube: "Mostrar els teus m'agrada i no m'agrada de YouTube"
+    Ratings Notice: "Si està desactivat, només es mostren els m'agrada i no m'agrada que fas a OpenTubeX, no els d'altres aplicacions de YouTube."
     Sync Now: "Sincronitza ara"
     Synced: "S'ha sincronitzat amb YouTube"
     Sync Failed: "No s'ha pogut sincronitzar amb YouTube: {error}"
@@ -882,6 +892,15 @@ Settings:
       Choose Language: Trieu una llengua
       Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu. El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
       Remove Language: Torna a traduir el text en {language}
+      Enable Live Chat Translations: "Activa la traducció del xat en directe"
+      Auto-translate Live Chat: "Tradueix el xat en directe automàticament"
+      Translation Service: "Servei de traducció"
+      YouTube: "YouTube"
+      On This Device: "En aquest dispositiu"
+      Device Description: "Tradueix sense enviar el text enlloc, amb els models de llengua de Mozilla. El model de cada llengua es baixa de {host} la primera vegada que traduïu aquella llengua."
+      Language Models: "Models de llengua baixats"
+      No Language Models: "Encara no n'hi ha cap"
+      Delete Language Model: "Suprimeix el model de llengua {source} → {target}"
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
@@ -3139,6 +3158,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} d'espectadors en total | {count} espectadors en total"
     Show Viewers: "Mostra els espectadors de cada canal"
+  Translate Chat Automatically: "Tradueix els missatges automàticament"
+  Translate Chat Message: "Tradueix el missatge"
+  Show Original Chat Message: "Mostra el missatge original"
+  Translating Chat Message: "S'està traduint el missatge"
 Playlist:
   Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
@@ -3456,7 +3479,7 @@ Tooltips:
     Sync Playlists: "Les teves llistes de reproducció de YouTube, «Mira més tard» i «Vídeos que m'agraden» apareixen a «Les teves llistes de reproducció», i els canvis que hi facis aquí també es fan a YouTube. No se sincronitzen amb els teus altres dispositius ni s'inclouen quan exportes totes les llistes de reproducció o fas una còpia de seguretat de les teves dades. Quan desactives aquesta opció o tanques la sessió, pots conservar-les en aquest dispositiu com a llistes de reproducció normals. En qualsevol cas, es mantenen a YouTube."
     Add to YouTube Watch History: "Afegeix els vídeos que reprodueixes al teu historial de visualitzacions de YouTube, perquè les recomanacions n'aprenguin, tret que estigui en pausa a YouTube."
     YouTube Watch History: "Si YouTube desa els vídeos que mires amb aquest canal, a tots els dispositius. Si ho desactives, l'historial de visualitzacions de YouTube es posa en pausa."
-    Rate Videos: "Mostra els botons de m'agrada i no m'agrada als vídeos i a les publicacions. Per mostrar la teva valoració, cada vídeo que obres es consulta a YouTube amb el teu compte, de manera que YouTube sap quins vídeos obres, encara que no s'afegeixin a l'historial de visualitzacions. Les valoracions de les publicacions no es consulten, així que només es mostren les que fas aquí."
+    Show Ratings From YouTube: "Els m'agrada i no m'agrada que fas aquí sempre es mostren. Això també mostra els que has fet en altres llocs, en vídeos, comentaris i les publicacions més recents d'un canal. Per trobar-los, els vídeos, comentaris i publicacions que obres es consulten a YouTube amb el teu compte, de manera que YouTube sap què obres, encara que no s'afegeixi a l'historial de visualitzacions. Els vots a les enquestes i els m'agrada de publicacions més antigues no es poden consultar."
     Play With Account: "Torna a provar immediatament amb el teu compte els vídeos que YouTube bloqueja sense iniciar la sessió, com els restringits per edat. Aleshores YouTube veu que els reprodueixes."
   General Settings:
     Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
@@ -3945,6 +3968,7 @@ Downloads:
     Moving Files: 'S''estan movent els fitxers…'
     Saving: 'S''està desant a la carpeta de baixades…'
     Fixing File: 'S''està reparant el fitxer multimèdia…'
+    Time Left: 'queden {time}'
   Log:
     Show: 'Mostra el registre de yt-dlp'
     Title: 'Registre de yt-dlp'
@@ -4171,6 +4195,8 @@ Subscription Groups:
   Show Channels in All: Mostra els canals a Tots
   Show Channels in All Description: Si està desactivat, els canals que només són en aquest grup s'oculten del canal de subscripcions Tots.
   All Hidden From All: Tots els canals del perfil actual estan ocults del canal Tots.
+  Ungrouped: Sense grup
+  No Ungrouped Channels: Tots els canals del perfil actual són en un grup.
 Yattee Server:
   API Error (Click to copy): S'ha produït un error en el servidor Yattee (feu clic per copiar-lo)
   Unsupported page: Aquesta pàgina no està disponible amb el servidor Yattee. Activeu «{fallbackSetting}» per carregar-la amb l'API local.
@@ -4307,6 +4333,11 @@ Incognito Tab: Pestanya d’incògnit
 Text Translation:
   Translating, please wait: S'està traduint; espereu
   Translation failed: Ha fallat la traducció
+  Downloading Language Model: "S'està baixant el model de llengua {source} → {target} ({size}) de {host}"
+  Language Not Available On Device: "El text en {language} no es pot traduir en aquest dispositiu"
+  Unknown Language: "Es desconeix la llengua d'aquest text"
+  Already In Language: "Aquest missatge ja és en {language}"
+  Browser Not Allowed To Download: "Mozilla només permet que Firefox i Safari baixin els seus models de llengua. Obriu l'aplicació web en un d'ells per traduir al dispositiu."
 Invidious:
   Errors:
     Not configured: No hi ha cap instància d’Invidious configurada. Seleccioneu-ne una a Configuració → Avançat.
@@ -4498,6 +4529,13 @@ Twitch Chat:
     No Permission: "No tens permís per fer això."
     Bad Characters: "El teu missatge no s'ha enviat perquè conté caràcters que Twitch no pot processar."
     Unknown Command: "Twitch no coneix aquesta ordre."
+  Translate Your Messages: "Tradueix els teus missatges"
+  Stop Translating Your Messages: "Deixa de traduir els teus missatges"
+  Translate Into: "Tradueix a"
+  Sends As: "S'enviarà:"
+  Translation Preview Hint: "Els teus missatges s'envien en aquesta llengua."
+  Translation Failed: "El teu missatge no s'ha enviat perquè no s'ha pogut traduir: {error}"
+  Translation Preview Hint YouTube: "Envia tradueix el missatge amb YouTube i el mostra aquí. Torneu a prémer Envia per enviar-lo."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

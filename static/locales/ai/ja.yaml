@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: '{platform} のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。'
     Add Channel: チャンネルを追加
     Search Or Paste Channel: 検索するか、チャンネルのアドレスを貼り付け
-    Invalid Channel: Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili、media.ccc.de のチャンネルページのアドレスを入力してください。
     Channel Not Found: このアドレスにチャンネルはありません。
     Channel Already Followed: このチャンネルは既にフォローしています。
     Channel Could Not Be Loaded: チャンネルを読み込めませんでした。
@@ -496,7 +495,8 @@ Settings:
     Keep Playlists: "再生リストを残す"
     Remove Playlists: "このデバイスから削除"
     Keep Playlists Failed: "再生リストを残せませんでした: {error}"
-    Rate Videos: "動画と投稿を高く評価・低く評価する"
+    Show Ratings From YouTube: "YouTube での高評価と低評価を表示する"
+    Ratings Notice: "オフの場合は、OpenTubeX で付けた高評価と低評価のみが表示され、他の YouTube アプリで付けた評価は表示されません。"
     Sync Subscriptions: "登録チャンネルを YouTube と同期する"
     Sync Playlists: "再生リストを YouTube と同期する"
     Sync Now: "今すぐ同期"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: 言語を選択
       Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。動画の原文表示と自動吹き替えにもこのリストが使われます。
       Remove Language: '{language}のテキストを再び翻訳する'
+      Enable Live Chat Translations: "ライブチャットの翻訳を有効化"
+      Auto-translate Live Chat: "ライブチャットを自動で翻訳"
+      Translation Service: "翻訳サービス"
+      YouTube: "YouTube"
+      On This Device: "このデバイス上"
+      Device Description: "テキストをどこにも送信せず、Mozilla の言語モデルを使って翻訳します。各言語のモデルは、その言語を初めて翻訳するときに {host} からダウンロードされます。"
+      Language Models: "ダウンロード済みの言語モデル"
+      No Language Models: "まだありません"
+      Delete Language Model: "{source}→{target}の言語モデルを削除"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
@@ -2629,6 +2638,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "合計 {count} 人が視聴中"
     Show Viewers: "各チャンネルの視聴者数を表示"
+  Translate Chat Automatically: "メッセージを自動で翻訳"
+  Translate Chat Message: "メッセージを翻訳"
+  Show Original Chat Message: "元のメッセージを表示"
+  Translating Chat Message: "メッセージを翻訳中"
 Playlist:
   Jump to Current Video: "再生中の動画に移動"
   Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
@@ -2899,7 +2912,7 @@ Tooltips:
     Watch Posted Comments: "ここで投稿したコメントは、通知設定で返信通知がオンになっている間、自動的に返信が監視されます。"
     Add to YouTube Watch History: "再生した動画を YouTube の視聴履歴に追加し、おすすめに反映させます。YouTube で履歴が一時停止されている場合は追加しません。"
     YouTube Watch History: "このチャンネルで視聴した動画を、すべてのデバイスで YouTube に保存するかどうかを設定します。オフにすると、YouTube の視聴履歴が一時停止されます。"
-    Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"
+    Show Ratings From YouTube: "ここで付けた高評価と低評価は常に表示されます。この設定では、他の場所で動画、コメント、チャンネルの最新の投稿に付けた評価も表示されます。それらを見つけるため、開いた動画、コメント、投稿はアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、何を開いたかが YouTube に伝わります。アンケートの投票と古い投稿への高評価は照会できません。"
     Sync Subscriptions: "「すべてのチャンネル」と YouTube の登録チャンネルを双方向に同期します。YouTube で登録解除すると、すべてのプロファイルからそのチャンネルが削除されます。"
     Sync Playlists: "YouTube の再生リスト、「後で見る」、「高く評価した動画」が「あなたの再生リスト」に表示され、ここで加えた変更は YouTube にも反映されます。これらは他のデバイスに同期されず、すべての再生リストのエクスポートやデータのバックアップにも含まれません。この設定をオフにするかログアウトするときに、通常の再生リストとしてこのデバイスに残すことができます。どちらの場合も YouTube からは削除されません。"
     Play With Account: "年齢制限付きなど、ログインなしでは YouTube がブロックする動画を、すぐにお使いのアカウントで再試行します。再生したことは YouTube に伝わります。"
@@ -3263,6 +3276,7 @@ Downloads:
     Moving Files: 'ファイルを移動しています…'
     Saving: 'ダウンロードフォルダーに保存しています…'
     Fixing File: 'メディアファイルを修復しています…'
+    Time Left: '残り {time}'
   Log:
     Show: 'yt-dlp ログを表示'
     Title: 'yt-dlp ログ'
@@ -3319,9 +3333,19 @@ Channels:
   Last Upload: '最終アップロード: {time}'
   Inactive Channels: 非アクティブなチャンネル
   Inactive Notification: 登録チャンネルのうち {count} チャンネルが {period}間何もアップロードしていません
+  Last Upload Unknown: 最終アップロード不明
+  Refresh Failed: 更新に失敗しました
+  List View: リスト表示
+  Grid View: グリッド表示
+  Channel Column: チャンネル
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: '{count} チャンネルの登録を解除しますか？'
+  Selected Channels Hidden: そのうち {count} チャンネルは、現在の検索、フィルター、グループでは表示されていません。
+  Unsubscribed From Channels: '{count} チャンネルの登録を解除しました'
   Sort By:
     Last Upload Newest: 最終アップロード (新しい順)
     Last Upload Oldest: 最終アップロード (古い順)
+    Recently Added: 最近追加した順
 Theme Discovery:
   Discover Themes: "テーマを探す"
   Refresh: "再読み込み"
@@ -3520,6 +3544,8 @@ Subscription Groups:
   Show Channels in All: 「すべて」にチャンネルを表示
   Show Channels in All Description: 無効にすると、このグループのみに属するチャンネルは「すべて」の登録チャンネルフィードから非表示になります。
   All Hidden From All: 現在のプロファイルのすべてのチャンネルが「すべて」フィードから非表示になっています。
+  Ungrouped: グループなし
+  No Ungrouped Channels: 現在のプロファイルのすべてのチャンネルがグループに入っています。
 Yattee Server:
   API Error (Click to copy): Yattee Server エラー（クリックしてコピー）
   Unsupported page: このページは Yattee サーバーでは利用できません。内部 API で読み込むには「{fallbackSetting}」をオンにしてください。
@@ -3656,6 +3682,11 @@ Incognito Tab: シークレット タブ
 Text Translation:
   Translating, please wait: 翻訳中です。しばらくお待ちください
   Translation failed: 翻訳に失敗しました
+  Downloading Language Model: "{source}→{target}の言語モデル（{size}）を {host} からダウンロード中"
+  Language Not Available On Device: "{language}はこのデバイスでは翻訳できません"
+  Unknown Language: "このテキストの言語は不明です"
+  Already In Language: "このメッセージはすでに{language}です"
+  Browser Not Allowed To Download: "Mozilla は Firefox と Safari にのみ言語モデルのダウンロードを許可しています。デバイス上で翻訳するには、どちらかでウェブアプリを開いてください。"
 Invidious:
   Errors:
     Not configured: Invidious インスタンスが設定されていません。設定 → 詳細設定 から選択してください。
@@ -3851,6 +3882,13 @@ Twitch Chat:
     No Permission: "この操作を行う権限がありません。"
     Bad Characters: "Twitch が処理できない文字が含まれているため、メッセージは送信されませんでした。"
     Unknown Command: "Twitch はこのコマンドを認識できません。"
+  Translate Your Messages: "自分のメッセージを翻訳"
+  Stop Translating Your Messages: "自分のメッセージの翻訳を停止"
+  Translate Into: "翻訳先の言語"
+  Sends As: "送信内容："
+  Translation Preview Hint: "メッセージはこの言語で送信されます。"
+  Translation Failed: "翻訳できなかったため、メッセージは送信されませんでした：{error}"
+  Translation Preview Hint YouTube: "送信すると、メッセージが YouTube で翻訳されてここに表示されます。もう一度送信すると送られます。"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

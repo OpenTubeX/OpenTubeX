@@ -347,7 +347,6 @@ Subscriptions:
     Platform Description: '{platform}의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.'
     Add Channel: 채널 추가
     Search Or Paste Channel: 검색하거나 채널 주소 붙여넣기
-    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili 또는 media.ccc.de의 채널 페이지 주소를 입력하세요.
     Channel Not Found: 이 주소에 채널이 없습니다.
     Channel Already Followed: 이미 이 채널을 팔로우하고 있습니다.
     Channel Could Not Be Loaded: 채널을 불러올 수 없습니다.
@@ -589,7 +588,8 @@ Settings:
     Keep Playlists: "재생 목록 유지"
     Remove Playlists: "이 기기에서 삭제"
     Keep Playlists Failed: "재생 목록을 유지할 수 없습니다: {error}"
-    Rate Videos: "동영상 및 게시물 좋아요 및 싫어요"
+    Show Ratings From YouTube: "YouTube의 좋아요 및 싫어요 표시"
+    Ratings Notice: "끄면 OpenTubeX에서 한 좋아요와 싫어요만 표시되고, 다른 YouTube 앱에서 한 평가는 표시되지 않습니다."
     Sync Subscriptions: "YouTube와 구독 동기화"
     Sync Playlists: "YouTube와 재생 목록 동기화"
     Sync Now: "지금 동기화"
@@ -827,6 +827,15 @@ Settings:
       Choose Language: 언어 선택
       Description: 앱 언어로 작성된 텍스트는 이미 제외됩니다. 읽을 수 있는 다른 언어를 추가하세요. 번역되지 않은 동영상 텍스트와 자동 더빙에도 이 목록이 사용됩니다.
       Remove Language: '{language} 텍스트 다시 번역'
+      Enable Live Chat Translations: "라이브 채팅 번역 활성화"
+      Auto-translate Live Chat: "라이브 채팅 자동 번역"
+      Translation Service: "번역 서비스"
+      YouTube: "YouTube"
+      On This Device: "이 기기에서"
+      Device Description: "Mozilla의 언어 모델을 사용해 텍스트를 어디에도 보내지 않고 번역합니다. 각 언어의 모델은 해당 언어를 처음 번역할 때 {host}에서 다운로드됩니다."
+      Language Models: "다운로드한 언어 모델"
+      No Language Models: "아직 없음"
+      Delete Language Model: "{source}→{target} 언어 모델 삭제"
     Avoid translation:
       Avoid translation: 번역되지 않은 동영상 텍스트 우선 사용
       Disabled: 사용 안 함
@@ -2993,6 +3002,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "총 {count}명 시청 중"
     Show Viewers: "채널별 시청자 수 표시"
+  Translate Chat Automatically: "메시지 자동 번역"
+  Translate Chat Message: "메시지 번역"
+  Show Original Chat Message: "원본 메시지 표시"
+  Translating Chat Message: "메시지 번역 중"
 Playlist:
   Jump to Current Video: "현재 동영상으로 이동"
   Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"
@@ -3286,7 +3299,7 @@ Tooltips:
     Watch Posted Comments: "알림 설정에서 답글 알림이 켜져 있으면 여기에 작성한 댓글은 자동으로 답글 확인 목록에 추가됩니다."
     Add to YouTube Watch History: "재생한 동영상을 YouTube 시청 기록에 추가하여 추천에 반영되게 합니다. 단, YouTube에서 기록이 일시중지된 경우는 제외됩니다."
     YouTube Watch History: "이 채널로 시청한 동영상을 YouTube가 모든 기기에서 저장할지 여부입니다. 이 옵션을 끄면 YouTube의 시청 기록이 일시중지됩니다."
-    Rate Videos: "동영상과 게시물에 좋아요 및 싫어요 버튼을 표시합니다. 평가를 표시하려면 여는 모든 동영상을 계정으로 YouTube에서 조회하므로, 시청 기록에 추가되지 않더라도 YouTube는 어떤 동영상을 열었는지 알게 됩니다. 게시물 평가는 조회하지 않으므로 여기서 한 평가만 표시됩니다."
+    Show Ratings From YouTube: "여기서 한 좋아요와 싫어요는 항상 표시됩니다. 이 설정은 다른 곳에서 동영상, 댓글, 채널의 최신 게시물에 한 평가도 표시합니다. 이를 찾기 위해 여는 동영상, 댓글, 게시물을 계정으로 YouTube에서 조회하므로, 시청 기록에 추가되지 않더라도 YouTube는 무엇을 열었는지 알게 됩니다. 설문조사 투표와 오래된 게시물의 좋아요는 조회할 수 없습니다."
     Sync Subscriptions: "“모든 채널”과 YouTube 구독을 양방향으로 동기화합니다. YouTube에서 구독을 취소하면 모든 프로필에서 채널이 삭제됩니다."
     Sync Playlists: "YouTube 재생 목록, “나중에 볼 동영상”, “좋아요 표시한 동영상”이 “나의 재생 목록”에 표시되며, 여기서 변경한 내용은 YouTube에도 반영됩니다. 다른 기기와 동기화되지 않으며 모든 재생 목록을 내보내거나 데이터를 백업할 때도 포함되지 않습니다. 이 옵션을 끄거나 로그아웃할 때 이 기기에 일반 재생 목록으로 유지할 수 있습니다. 어느 경우든 YouTube에는 그대로 남아 있습니다."
     Play With Account: "로그인하지 않은 상태에서 YouTube가 차단하는 동영상(예: 연령 제한 동영상)을 바로 내 계정으로 다시 시도합니다. 그러면 YouTube가 재생 사실을 알게 됩니다."
@@ -3729,6 +3742,7 @@ Downloads:
     Moving Files: '파일 이동 중…'
     Saving: '다운로드 폴더에 저장하는 중…'
     Fixing File: '미디어 파일 복구 중…'
+    Time Left: '{time} 남음'
   Log:
     Show: 'yt-dlp 로그 표시'
     Title: 'yt-dlp 로그'
@@ -3785,9 +3799,19 @@ Channels:
   Last Upload: 마지막 업로드 {time}
   Inactive Channels: 비활성 채널
   Inactive Notification: 구독한 채널 {count}개가 {period} 동안 아무것도 업로드하지 않았습니다
+  Last Upload Unknown: 마지막 업로드 알 수 없음
+  Refresh Failed: 새로 고침 실패
+  List View: 리스트 보기
+  Grid View: 그리드 보기
+  Channel Column: 채널
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 채널 {count}개의 구독을 취소하시겠습니까?
+  Selected Channels Hidden: 그중 {count}개는 현재 검색, 필터 또는 그룹에서 표시되지 않습니다.
+  Unsubscribed From Channels: 채널 {count}개의 구독을 취소했습니다
   Sort By:
     Last Upload Newest: 마지막 업로드 (최신순)
     Last Upload Oldest: 마지막 업로드 (오래된순)
+    Recently Added: 최근 추가순
 Search Bar:
   Use Suggestion: 추천 검색어 사용
   Open Search Container: 검색창 열기
@@ -3977,6 +4001,8 @@ Subscription Groups:
   Show Channels in All: 전체에 채널 표시
   Show Channels in All Description: 비활성화하면 이 그룹에만 속한 채널은 전체 구독 피드에서 숨겨집니다.
   All Hidden From All: 현재 프로필의 모든 채널이 전체 피드에서 숨겨져 있습니다.
+  Ungrouped: 그룹 없음
+  No Ungrouped Channels: 현재 프로필의 모든 채널이 그룹에 속해 있습니다.
 Yattee Server:
   API Error (Click to copy): Yattee 서버 오류(복사하려면 클릭)
   Unsupported page: 이 페이지는 Yattee 서버에서 사용할 수 없습니다. 로컬 API로 불러오려면 “{fallbackSetting}”을(를) 켜세요.
@@ -4113,6 +4139,11 @@ Incognito Tab: 시크릿 탭
 Text Translation:
   Translating, please wait: 번역 중입니다. 잠시 기다려 주세요
   Translation failed: 번역에 실패했습니다
+  Downloading Language Model: "{host}에서 {source}→{target} 언어 모델({size}) 다운로드 중"
+  Language Not Available On Device: "이 기기에서는 {language}을(를) 번역할 수 없습니다"
+  Unknown Language: "이 텍스트의 언어를 알 수 없습니다"
+  Already In Language: "이 메시지는 이미 {language}(으)로 되어 있습니다"
+  Browser Not Allowed To Download: "Mozilla는 Firefox와 Safari에서만 언어 모델을 다운로드할 수 있게 합니다. 기기에서 번역하려면 둘 중 하나에서 웹 앱을 여세요."
 Invidious:
   Errors:
     Not configured: 설정된 Invidious 인스턴스가 없습니다. 설정 → 고급에서 선택하세요.
@@ -4308,6 +4339,13 @@ Twitch Chat:
     No Permission: "그 작업을 할 권한이 없습니다."
     Bad Characters: "Twitch에서 처리할 수 없는 문자가 포함되어 메시지가 전송되지 않았습니다."
     Unknown Command: "Twitch에서 알 수 없는 명령어입니다."
+  Translate Your Messages: "내 메시지 번역"
+  Stop Translating Your Messages: "내 메시지 번역 중지"
+  Translate Into: "번역할 언어"
+  Sends As: "보낼 내용:"
+  Translation Preview Hint: "메시지가 이 언어로 전송됩니다."
+  Translation Failed: "메시지를 번역할 수 없어 전송하지 않았습니다: {error}"
+  Translation Preview Hint YouTube: "보내기를 누르면 YouTube로 메시지를 번역해 여기에 표시합니다. 보내려면 보내기를 다시 누르세요."
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색

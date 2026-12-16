@@ -117,21 +117,13 @@
             :aria-labelledby="`${id}-channel-${index}`"
           >
             <div class="channelIdentity">
-              <button
-                type="button"
+              <FtCheckboxList
                 class="channelSelectionOption"
-                :class="{ selected: isChannelSelected(channel.id) }"
-                role="checkbox"
-                :aria-checked="isChannelSelected(channel.id)"
-                :aria-labelledby="`${id}-channel-${index}`"
-                @click="toggleChannelSelection(channel.id)"
-              >
-                <FtIcon
-                  v-if="isChannelSelected(channel.id)"
-                  :icon="['fas', 'check']"
-                  aria-hidden="true"
-                />
-              </button>
+                :model-value="isChannelSelected(channel.id) ? [channel.id] : []"
+                :labels="[channel.name || channel.id]"
+                :values="[channel.id]"
+                @update:model-value="toggleChannelSelection(channel.id)"
+              />
               <FtRetryImage
                 v-if="channel.thumbnail"
                 :fallback-icon="['fas', 'circle-user']"
@@ -197,6 +189,7 @@ import { useI18n } from 'vue-i18n'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../../helpers/subscription-settings-sync'
 import FtButton from '../../FtButton/FtButton.vue'
+import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
 import { useListPagination } from '../../../composables/useListPagination'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
@@ -207,19 +200,8 @@ import FtSubscriptionPreferences from '../../FtSubscriptionPreferences/FtSubscri
 import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../store/index'
-import { supportsUploadNotifications as uploadNotificationsSupported } from '../../../helpers/uploadNotifications'
-import { showToast } from '../../../helpers/utils'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
-import { hasConfiguredRestrictedPlaybackAuthentication } from '../../../helpers/restricted-playback'
-import {
-  formatSubscriptionDailyVideoLimit,
-  getSubscriptionFeedTypeOptions,
-  getUpdatedSubscriptionFeedTypes,
-  normalizeSubscriptionChannelSettings,
-  parseSubscriptionDailyVideoLimit
-} from '../../../helpers/subscription-channels'
-
-const uploadNotificationsAvailable = computed(() => uploadNotificationsSupported && store.getters.getNotificationMode !== 'off')
+import { useSubscriptionChannelSettings } from '../../../composables/useSubscriptionChannelSettings'
 
 const { locale, t } = useI18n()
 const id = useId()
@@ -230,27 +212,7 @@ const channelsPerPage = 24
 const channelSettingsScroller = useTemplateRef('channelSettingsScroller')
 const channelSettingsContent = useTemplateRef('channelSettingsContent')
 useScrollClamp(channelSettingsScroller, channelSettingsContent)
-const optimisticChannelSettings = shallowRef(new Map())
 const selectedChannelIds = shallowRef(new Set())
-const restrictedPlaybackConfigured = computed(() => (
-  hasConfiguredRestrictedPlaybackAuthentication(store.getters)
-))
-// Removed videos are tracked on desktop, with the metadata history.
-const removedVideoTrackingEnabled = computed(() => (
-  !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
-))
-
-let updateSequence = 0
-let pendingChannelSettingsUpdates = 0
-let hasFailedChannelSettingsUpdate = false
-let channelSettingsUpdateQueue = Promise.resolve()
-const latestUpdateByChannel = new Map()
-
-// Pending saves keep the profile they were made in, while this one shows its own settings.
-watch(() => store.getters.getSubscriptionRootProfile._id, () => {
-  optimisticChannelSettings.value = new Map()
-  latestUpdateByChannel.clear()
-})
 
 watch(showManager, (open) => {
   if (open) resetChannelPage()
@@ -272,10 +234,9 @@ const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedCh
   append: true,
   resetOn: searchQuery,
   scrollTarget: channelSettingsScroller,
-  focusItem: index => channelSettingsContent.value?.querySelectorAll('.channelSelectionOption')[index]?.focus()
+  focusItem: index => channelSettingsContent.value?.querySelectorAll('.channelSelectionOption input')[index]?.focus()
 })
 
-const feedTypes = computed(() => getSubscriptionFeedTypeOptions(t))
 const selectedChannels = computed(() => channels.value.filter(channel => (
   selectedChannelIds.value.has(channel.id)
 )))
@@ -286,16 +247,28 @@ const allVisibleChannelsSelected = computed(() => (
   visibleChannels.value.length > 0 &&
   visibleChannels.value.every(channel => selectedChannelIds.value.has(channel.id))
 ))
-const selectedMembersOnlyState = computed(() => selectedState(channel => (
-  channelSettings(channel).showMembersOnly
-)))
-const selectedTrackRemovedVideosState = computed(() => selectedState(channel => (
-  channelSettings(channel).trackRemovedVideos
-)))
-const selectedDailyVideoLimit = computed(() => {
-  const [first, ...others] = selectedChannels.value.map(channel => channelSettings(channel).dailyVideoLimit)
-  return others.every(limit => limit === first) ? first : 'mixed'
-})
+
+const {
+  uploadNotificationsAvailable,
+  restrictedPlaybackConfigured,
+  removedVideoTrackingEnabled,
+  channelSettings,
+  channelFeedTypeStates,
+  isFeedTypeEnabled,
+  persistChannelSettings,
+  updateFeedType,
+  updateChannelLimit,
+  updateShowMembersOnly,
+  selectedFeedTypeStates,
+  selectedNotificationFeedTypeStates,
+  selectedMembersOnlyState,
+  selectedTrackRemovedVideosState,
+  selectedDailyVideoLimit,
+  updateSelectedFeedType,
+  updateSelectedShowMembersOnly,
+  updateSelectedTrackRemovedVideos,
+  updateSelectedChannelLimit,
+} = useSubscriptionChannelSettings(selectedChannels)
 
 watch(channels, (channelList) => {
   const channelIds = new Set(channelList.map(channel => channel.id))
@@ -307,53 +280,6 @@ watch(channels, (channelList) => {
     selectedChannelIds.value = nextSelection
   }
 })
-
-/**
- * @typedef {object} SubscriptionChannel
- * @property {string} id
- * @property {string[]|undefined} feedTypes
- * @property {string[]|undefined} notificationFeedTypes
- * @property {number|null|undefined} dailyVideoLimit
- * @property {boolean|undefined} showMembersOnly
- * @property {boolean|undefined} showRefreshErrors
- * @property {boolean|undefined} trackRemovedVideos
- */
-
-/**
- * @param {SubscriptionChannel} channel
- */
-function channelLimitValue(channel) {
-  return formatSubscriptionDailyVideoLimit(channelSettings(channel).dailyVideoLimit)
-}
-
-/**
- * @param {SubscriptionChannel} channel
- * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
- * @param {'feedTypes' | 'notificationFeedTypes'} [key]
- */
-function isFeedTypeEnabled(channel, feedType, key = 'feedTypes') {
-  return channelSettings(channel)[key].includes(feedType)
-}
-
-/**
- * Only fetched feed types can notify.
- * @param {object} channel
- * @param {string} feedType
- */
-function isNotifying(channel, feedType) {
-  return isFeedTypeEnabled(channel, feedType) && isFeedTypeEnabled(channel, feedType, 'notificationFeedTypes')
-}
-
-/**
- * @param {SubscriptionChannel} channel
- * @param {'feedTypes' | 'notificationFeedTypes'} [key]
- */
-function channelFeedTypeStates(channel, key = 'feedTypes') {
-  return Object.fromEntries(feedTypes.value.map(({ id }) => [
-    id,
-    key === 'feedTypes' ? isFeedTypeEnabled(channel, id) : isNotifying(channel, id)
-  ]))
-}
 
 /**
  * @param {string} channelId
@@ -384,188 +310,6 @@ function selectAllVisibleChannels() {
 
 function clearChannelSelection() {
   selectedChannelIds.value = new Set()
-}
-
-/**
- * @param {(channel: SubscriptionChannel) => boolean} isEnabled
- * @returns {boolean | 'mixed'}
- */
-function selectedState(isEnabled, channels = selectedChannels.value) {
-  const enabledCount = channels.filter(isEnabled).length
-
-  if (enabledCount === 0) return false
-  if (enabledCount === channels.length) return true
-  return 'mixed'
-}
-
-/**
- * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
- * @param {'feedTypes' | 'notificationFeedTypes'} [key]
- * @returns {boolean | 'mixed'}
- */
-function selectedFeedTypeState(feedType, key = 'feedTypes') {
-  return selectedState(channel => (
-    isFeedTypeEnabled(channel, feedType, key)
-  ), selectedChannelsForFeedType(feedType, key))
-}
-
-/**
- * Notifications only apply to channels that show the feed type.
- * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
- * @param {'feedTypes' | 'notificationFeedTypes'} key
- */
-function selectedChannelsForFeedType(feedType, key) {
-  return key === 'notificationFeedTypes'
-    ? selectedChannels.value.filter(channel => isFeedTypeEnabled(channel, feedType))
-    : selectedChannels.value
-}
-
-const selectedFeedTypeStates = computed(() => Object.fromEntries(
-  feedTypes.value.map(({ id }) => [id, selectedFeedTypeState(id)])
-))
-const selectedNotificationFeedTypeStates = computed(() => Object.fromEntries(
-  feedTypes.value.map(({ id }) => [id, selectedFeedTypeState(id, 'notificationFeedTypes')])
-))
-
-/**
- * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
- * @param {'feedTypes' | 'notificationFeedTypes'} [key]
- */
-function updateSelectedFeedType(feedType, key = 'feedTypes') {
-  const enabled = selectedFeedTypeState(feedType, key) !== true
-  persistChannelSettingsUpdates(selectedChannelsForFeedType(feedType, key)
-    .filter(channel => isFeedTypeEnabled(channel, feedType, key) !== enabled)
-    .map(channel => ({
-      channel,
-      patch: {
-        [key]: getUpdatedSubscriptionFeedTypes(channelSettings(channel)[key], feedType, enabled)
-      }
-    })))
-}
-
-/**
- * @param {boolean} enabled
- */
-function updateSelectedShowMembersOnly(enabled) {
-  persistChannelSettingsUpdates(selectedChannels.value
-    .filter(channel => channelSettings(channel).showMembersOnly !== enabled)
-    .map(channel => ({ channel, patch: { showMembersOnly: enabled } })))
-}
-
-/**
- * @param {boolean} enabled
- */
-function updateSelectedTrackRemovedVideos(enabled) {
-  persistChannelSettingsUpdates(selectedChannels.value
-    .filter(channel => channelSettings(channel).trackRemovedVideos !== enabled)
-    .map(channel => ({ channel, patch: { trackRemovedVideos: enabled } })))
-}
-
-/**
- * @param {string} value
- */
-function updateSelectedChannelLimit(value) {
-  persistChannelSettingsUpdates(selectedChannels.value
-    .filter(channel => channelLimitValue(channel) !== value)
-    .map(channel => ({ channel, patch: { dailyVideoLimit: parseSubscriptionDailyVideoLimit(value) } })))
-}
-
-/**
- * @param {SubscriptionChannel} channel
- * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
- * @param {boolean} enabled
- * @param {'feedTypes' | 'notificationFeedTypes'} [key]
- */
-function updateFeedType(channel, feedType, enabled, key = 'feedTypes') {
-  persistChannelSettings(channel, {
-    [key]: getUpdatedSubscriptionFeedTypes(
-      channelSettings(channel)[key],
-      feedType,
-      enabled
-    )
-  })
-}
-
-/**
- * @param {SubscriptionChannel} channel
- * @param {string} value
- */
-function updateChannelLimit(channel, value) {
-  persistChannelSettings(channel, {
-    dailyVideoLimit: parseSubscriptionDailyVideoLimit(value)
-  })
-}
-
-/**
- * @param {SubscriptionChannel} channel
- * @param {boolean} value
- */
-function updateShowMembersOnly(channel, value) {
-  persistChannelSettings(channel, { showMembersOnly: value })
-}
-
-/**
- * @param {SubscriptionChannel} channel
- */
-function channelSettings(channel) {
-  const optimisticSettings = optimisticChannelSettings.value.get(channel.id)
-  if (optimisticSettings !== undefined) return optimisticSettings
-  return normalizeSubscriptionChannelSettings(channel)
-}
-
-/**
- * @param {SubscriptionChannel} channel
- * @param {{ feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean, showRefreshErrors?: boolean, trackRemovedVideos?: boolean }} patch
- */
-function persistChannelSettings(channel, patch) {
-  persistChannelSettingsUpdates([{ channel, patch }])
-}
-
-/**
- * @param {{ channel: SubscriptionChannel, patch: object }[]} updates
- */
-function persistChannelSettingsUpdates(updates) {
-  if (updates.length === 0) return
-  const sequence = ++updateSequence
-  pendingChannelSettingsUpdates += 1
-  const optimisticSettings = new Map(optimisticChannelSettings.value)
-  for (const { channel, patch } of updates) {
-    optimisticSettings.set(channel.id, { ...channelSettings(channel), ...patch })
-    latestUpdateByChannel.set(channel.id, sequence)
-  }
-  optimisticChannelSettings.value = optimisticSettings
-  // A profile switch before the queued save runs doesn't move it.
-  const profileId = store.getters.getSubscriptionRootProfile._id
-
-  channelSettingsUpdateQueue = channelSettingsUpdateQueue.then(async () => {
-    let saved = false
-    try {
-      const payload = updates.map(({ channel, patch }) => ({ channelId: channel.id, settings: patch }))
-      saved = updates.length === 1
-        ? await store.dispatch('updateChannelSettings', { ...payload[0], profileId })
-        : await store.dispatch('batchUpdateChannelSettings', { updates: payload, profileId })
-    } catch (error) {
-      console.error(error)
-    } finally {
-      const nextSettings = new Map(optimisticChannelSettings.value)
-      for (const { channel } of updates) {
-        if (latestUpdateByChannel.get(channel.id) === sequence) {
-          nextSettings.delete(channel.id)
-          latestUpdateByChannel.delete(channel.id)
-        }
-      }
-      optimisticChannelSettings.value = nextSettings
-      if (!saved) hasFailedChannelSettingsUpdate = true
-      pendingChannelSettingsUpdates -= 1
-      if (pendingChannelSettingsUpdates === 0 && hasFailedChannelSettingsUpdate) {
-        hasFailedChannelSettingsUpdate = false
-        showToast({
-          message: t('Channel.Failed to save subscription settings'),
-          icon: ['fas', 'circle-exclamation']
-        })
-      }
-    }
-  })
 }
 </script>
 

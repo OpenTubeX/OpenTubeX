@@ -350,7 +350,6 @@ Subscriptions:
     Platform Description: کانال‌هایی را در {platform} دنبال کنید تا محتوای بارگذاری‌شدهٔ آن‌ها را در زبانهٔ پلتفرم‌ها در اشتراک‌هایتان ببینید. کانال‌ها را با جستجو پیدا کنید یا با نشانی صفحه‌شان اضافه کنید. رسانه‌های آن‌ها با yt-dlp پخش می‌شوند.
     Add Channel: افزودن کانال
     Search Or Paste Channel: جست‌وجو کنید یا نشانی یک کانال را جای‌گذاری کنید
-    Invalid Channel: نشانی صفحهٔ یک کانال در Twitch، SoundCloud، PeerTube، Rumble، Odysee، Dailymotion، Bilibili یا media.ccc.de را وارد کنید.
     Channel Not Found: در این نشانی کانالی وجود ندارد.
     Channel Already Followed: شما از قبل این کانال را دنبال می‌کنید.
     Channel Could Not Be Loaded: بارگیری کانال ممکن نشد.
@@ -521,7 +520,8 @@ Settings:
     Keep Playlists: "نگه داشتن لیست‌های پخش"
     Remove Playlists: "حذف از این دستگاه"
     Keep Playlists Failed: "نگه داشتن لیست‌های پخش ممکن نشد: {error}"
-    Rate Videos: "پسندیدن و نپسندیدن ویدیوها و پست‌ها"
+    Show Ratings From YouTube: "نمایش پسندها و نپسندهای شما از YouTube"
+    Ratings Notice: "وقتی خاموش است، فقط پسندها و نپسندهایی که در OpenTubeX ثبت می‌کنید نشان داده می‌شوند، نه آن‌هایی که در سایر برنامه‌های YouTube ثبت کرده‌اید."
     Sync Subscriptions: "همگام‌سازی اشتراک‌ها با YouTube"
     Sync Playlists: "همگام‌سازی لیست‌های پخش با YouTube"
     Sync Now: "همگام‌سازی اکنون"
@@ -753,6 +753,15 @@ Settings:
       Choose Language: یک زبان انتخاب کنید
       Description: متن‌های هم‌زبان با برنامه از قبل کنار گذاشته شده‌اند. زبان‌های دیگری را که می‌توانید بخوانید اضافه کنید. متن ترجمه‌نشدهٔ ویدیوها و دوبله‌های خودکار نیز از این فهرست استفاده می‌کنند.
       Remove Language: ترجمه دوباره متن‌های {language}
+      Enable Live Chat Translations: "فعال کردن ترجمهٔ چت زنده"
+      Auto-translate Live Chat: "ترجمهٔ خودکار چت زنده"
+      Translation Service: "سرویس ترجمه"
+      YouTube: "YouTube"
+      On This Device: "روی این دستگاه"
+      Device Description: "بدون فرستادن متن به هیچ جا و با مدل‌های زبانی Mozilla ترجمه می‌کند. مدل هر زبان نخستین باری که آن زبان را ترجمه می‌کنید از {host} بارگیری می‌شود."
+      Language Models: "مدل‌های زبانی بارگیری‌شده"
+      No Language Models: "هنوز موردی نیست"
+      Delete Language Model: "حذف مدل زبانی {source} به {target}"
     Avoid translation:
       Avoid translation: اولویت دادن به متن ترجمه‌نشده ویدیو
       Disabled: غیرفعال
@@ -2726,6 +2735,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} بیننده در مجموع | {count} بیننده در مجموع"
     Show Viewers: "نمایش بینندگان هر کانال"
+  Translate Chat Automatically: "ترجمهٔ خودکار پیام‌ها"
+  Translate Chat Message: "ترجمهٔ پیام"
+  Show Original Chat Message: "نمایش پیام اصلی"
+  Translating Chat Message: "در حال ترجمهٔ پیام"
 Playlist:
   Jump to Current Video: "رفتن به ویدیوی فعلی"
   Sort Loading Progress: "در حال بارگیری ویدیوها برای مرتب‌سازی: {loaded} از {total}"
@@ -3002,7 +3015,7 @@ Tooltips:
     Watch Posted Comments: "نظرهایی که اینجا ارسال می‌کنید به‌طور خودکار برای پاسخ‌ها پیگیری می‌شوند، تا زمانی که اعلان پاسخ‌ها در تنظیمات اعلان‌ها روشن باشد."
     Add to YouTube Watch History: "ویدیوهایی را که پخش می‌کنید به تاریخچهٔ تماشای YouTube شما می‌افزاید تا پیشنهادها از آن‌ها یاد بگیرند، مگر اینکه تاریخچه در YouTube متوقف باشد."
     YouTube Watch History: "اینکه آیا YouTube ویدیوهایی را که با این کانال تماشا می‌کنید، در همهٔ دستگاه‌ها ذخیره می‌کند. خاموش کردن این گزینه تاریخچهٔ تماشا را در YouTube متوقف می‌کند."
-    Rate Videos: "دکمه‌های پسندیدن و نپسندیدن را روی ویدیوها و پست‌ها نشان می‌دهد. برای نمایش امتیاز شما، هر ویدیویی که باز می‌کنید با حسابتان در YouTube جست‌وجو می‌شود، بنابراین YouTube می‌فهمد کدام ویدیوها را باز می‌کنید، حتی اگر به سابقهٔ تماشای شما اضافه نشوند. امتیاز پست‌ها جست‌وجو نمی‌شود، بنابراین فقط امتیازهایی که اینجا می‌دهید نشان داده می‌شوند."
+    Show Ratings From YouTube: "پسندها و نپسندهایی که اینجا ثبت می‌کنید همیشه نشان داده می‌شوند. این گزینه آن‌هایی را هم که جای دیگر روی ویدیوها، نظرها و جدیدترین پست‌های یک کانال ثبت کرده‌اید نشان می‌دهد. برای پیدا کردن آن‌ها، ویدیوها، نظرها و پست‌هایی که باز می‌کنید با حسابتان در YouTube جست‌وجو می‌شوند، بنابراین YouTube می‌فهمد چه چیزی باز می‌کنید، حتی اگر به سابقهٔ تماشای شما اضافه نشود. رأی‌ها در نظرسنجی‌ها و پسندهای پست‌های قدیمی‌تر قابل جست‌وجو نیستند."
     Sync Subscriptions: "«همه کانال ها» و اشتراک‌های YouTube شما را در هر دو جهت همگام نگه می‌دارد. لغو اشتراک در YouTube کانال را از همهٔ پروفایل‌ها حذف می‌کند."
     Sync Playlists: "لیست‌های پخش YouTube شما، «تماشا در فرصتی دیگر» و «ویدیوهای پسندیده‌شده» در «لیست های پخش شما» نمایش داده می‌شوند، و تغییراتی که اینجا در آن‌ها می‌دهید در YouTube نیز اعمال می‌شود. این موارد با دستگاه‌های دیگر شما همگام‌سازی نمی‌شوند و هنگام استخراج همهٔ لیست‌های پخش یا پشتیبان‌گیری از داده‌هایتان گنجانده نمی‌شوند. وقتی این گزینه را خاموش می‌کنید یا خارج می‌شوید، می‌توانید آن‌ها را به‌صورت لیست‌های پخش معمولی در این دستگاه نگه دارید. در هر صورت، در YouTube باقی می‌مانند."
     Play With Account: "ویدیوهایی را که YouTube بدون ورود به حساب مسدود می‌کند، مانند ویدیوهای دارای محدودیت سنی، بی‌درنگ با حساب شما دوباره بار می‌کند. در این صورت YouTube می‌بیند که آن‌ها را پخش می‌کنید."
@@ -3370,6 +3383,7 @@ Downloads:
     Moving Files: 'در حال انتقال فایل‌ها…'
     Saving: 'در حال ذخیره در پوشهٔ بارگیری…'
     Fixing File: 'در حال تعمیر فایل رسانه…'
+    Time Left: '{time} مانده'
   Log:
     Show: 'نمایش گزارش yt-dlp'
     Title: 'گزارش yt-dlp'
@@ -3426,9 +3440,19 @@ Channels:
   Last Upload: آخرین بارگذاری {time}
   Inactive Channels: کانال‌های غیرفعال
   Inactive Notification: '{count} کانال اشتراک‌شده به مدت {period} چیزی بارگذاری نکرده است | {count} کانال اشتراک‌شده به مدت {period} چیزی بارگذاری نکرده‌اند'
+  Last Upload Unknown: آخرین بارگذاری نامشخص
+  Refresh Failed: تازه‌سازی ناموفق بود
+  List View: نمای فهرست
+  Grid View: نمای شبکه‌ای
+  Channel Column: کانال
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: اشتراک {count} کانال لغو شود؟ | اشتراک {count} کانال لغو شود؟
+  Selected Channels Hidden: '{count} مورد از آن‌ها با جست‌وجو، فیلتر یا گروه فعلی نمایش داده نمی‌شود. | {count} مورد از آن‌ها با جست‌وجو، فیلتر یا گروه فعلی نمایش داده نمی‌شوند.'
+  Unsubscribed From Channels: اشتراک {count} کانال لغو شد | اشتراک {count} کانال لغو شد
   Sort By:
     Last Upload Newest: آخرین بارگذاری (جدیدترین)
     Last Upload Oldest: آخرین بارگذاری (قدیمی‌ترین)
+    Recently Added: اخیراً افزوده‌شده
 Search Bar:
   Use Suggestion: استفاده از پیشنهاد
   Open Search Container: باز کردن کادر جستجو
@@ -3618,6 +3642,8 @@ Subscription Groups:
   Show Channels in All: نمایش کانال‌ها در «همه»
   Show Channels in All Description: در صورت غیرفعال بودن، کانال‌هایی که فقط در این گروه هستند از فید اشتراک‌های «همه» پنهان می‌شوند.
   All Hidden From All: همه کانال‌های نمایه فعلی از فید «همه» پنهان شده‌اند.
+  Ungrouped: بدون گروه
+  No Ungrouped Channels: همه کانال‌های نمایه فعلی در یک گروه قرار دارند.
 Yattee Server:
   API Error (Click to copy): خطای سرور Yattee (برای کپی کلیک کنید)
   Unsupported page: این صفحه با سرور Yattee در دسترس نیست. برای بارگذاری آن با API محلی، «{fallbackSetting}» را روشن کنید.
@@ -3754,6 +3780,11 @@ Incognito Tab: زبانه ناشناس
 Text Translation:
   Translating, please wait: در حال ترجمه، لطفاً صبر کنید
   Translation failed: ترجمه ناموفق بود
+  Downloading Language Model: "در حال بارگیری مدل زبانی {source} به {target} ({size}) از {host}"
+  Language Not Available On Device: "ترجمهٔ {language} روی این دستگاه ممکن نیست"
+  Unknown Language: "زبان این متن ناشناخته است"
+  Already In Language: "این پیام از قبل به {language} است"
+  Browser Not Allowed To Download: "Mozilla فقط به Firefox و Safari اجازه می‌دهد مدل‌های زبانی‌اش را بارگیری کنند. برای ترجمه روی دستگاه، برنامهٔ وب را در یکی از آن‌ها باز کنید."
 Invidious:
   Errors:
     Not configured: هیچ نمونهٔ Invidious تنظیم نشده است. یکی را در تنظیمات ← پیشرفته انتخاب کنید.
@@ -3949,6 +3980,13 @@ Twitch Chat:
     No Permission: "شما اجازهٔ انجام این کار را ندارید."
     Bad Characters: "پیام شما فرستاده نشد، چون شامل نویسه‌هایی است که Twitch نمی‌تواند پردازش کند."
     Unknown Command: "Twitch این فرمان را نمی‌شناسد."
+  Translate Your Messages: "ترجمهٔ پیام‌های شما"
+  Stop Translating Your Messages: "توقف ترجمهٔ پیام‌های شما"
+  Translate Into: "ترجمه به"
+  Sends As: "ارسال می‌شود:"
+  Translation Preview Hint: "پیام‌های شما به این زبان فرستاده می‌شوند."
+  Translation Failed: "پیام شما فرستاده نشد، چون ترجمهٔ آن ممکن نبود: {error}"
+  Translation Preview Hint YouTube: "ارسال، پیام شما را با YouTube ترجمه می‌کند و اینجا نشان می‌دهد. برای ارسال آن دوباره ارسال را بزنید."
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

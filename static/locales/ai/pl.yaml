@@ -171,7 +171,6 @@ Subscriptions:
     Platform Description: Obserwuj kanały na platformie {platform}, aby widzieć ich nowe materiały na karcie Platformy w swoich subskrypcjach. Znajduj kanały za pomocą wyszukiwania lub dodawaj je po adresie ich strony. Ich multimedia są odtwarzane za pomocą yt-dlp.
     Add Channel: Dodaj kanał
     Search Or Paste Channel: Wyszukaj lub wklej adres kanału
-    Invalid Channel: Wpisz adres strony kanału na platformie Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili lub media.ccc.de.
     Channel Not Found: Pod tym adresem nie ma kanału.
     Channel Already Followed: Już obserwujesz ten kanał.
     Channel Could Not Be Loaded: Nie udało się wczytać kanału.
@@ -292,7 +291,8 @@ Settings:
     Keep Playlists: "Zachowaj playlisty"
     Remove Playlists: "Usuń z tego urządzenia"
     Keep Playlists Failed: "Nie udało się zachować playlist: {error}"
-    Rate Videos: "Oceniaj filmy i posty łapką w górę i w dół"
+    Show Ratings From YouTube: "Pokazuj swoje oceny Podoba mi się i Nie podoba mi się z YouTube"
+    Ratings Notice: "Gdy ta opcja jest wyłączona, widać tylko oceny Podoba mi się i Nie podoba mi się wystawione w OpenTubeX, a nie te z innych aplikacji YouTube."
     Sync Now: "Zsynchronizuj teraz"
     Synced: "Zsynchronizowano z YouTube"
     Sync Failed: "Nie udało się zsynchronizować z YouTube: {error}"
@@ -472,6 +472,15 @@ Settings:
       Choose Language: Wybierz język
       Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
       Remove Language: Ponownie tłumacz tekst w języku {language}
+      Enable Live Chat Translations: "Włącz tłumaczenie czatu na żywo"
+      Auto-translate Live Chat: "Automatycznie tłumacz czat na żywo"
+      Translation Service: "Usługa tłumaczenia"
+      YouTube: "YouTube"
+      On This Device: "Na tym urządzeniu"
+      Device Description: "Tłumaczy bez wysyłania tekstu gdziekolwiek, korzystając z modeli językowych Mozilli. Model danego języka jest pobierany z {host}, gdy po raz pierwszy tłumaczysz z tego języka."
+      Language Models: "Pobrane modele językowe"
+      No Language Models: "Na razie brak"
+      Delete Language Model: "Usuń model językowy {source} → {target}"
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
@@ -1945,6 +1954,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Łącznie ogląda 1 osoba | Łącznie oglądają {count} osoby | Łącznie ogląda {count} osób"
     Show Viewers: "Pokaż oglądających na każdym kanale"
+  Translate Chat Automatically: "Automatycznie tłumacz wiadomości"
+  Translate Chat Message: "Przetłumacz wiadomość"
+  Show Original Chat Message: "Pokaż oryginalną wiadomość"
+  Translating Chat Message: "Tłumaczenie wiadomości"
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -2121,7 +2134,7 @@ Tooltips:
     Sync Playlists: "Twoje playlisty z YouTube oraz „Do obejrzenia” i „Filmy, które mi się podobają” pojawiają się w sekcji „Twoje playlisty”, a zmiany, które w nich tutaj wprowadzasz, są wprowadzane także na YouTube. Nie są synchronizowane z innymi twoimi urządzeniami ani uwzględniane, gdy eksportujesz wszystkie playlisty lub tworzysz kopię zapasową danych. Gdy wyłączysz tę opcję lub się wylogujesz, możesz zachować je na tym urządzeniu jako zwykłe playlisty. W obu przypadkach pozostaną na YouTube."
     Add to YouTube Watch History: "Dodaje odtwarzane filmy do Twojej historii oglądania na YouTube, aby rekomendacje uczyły się na ich podstawie, chyba że historia jest wstrzymana na YouTube."
     YouTube Watch History: "Czy YouTube zapisuje filmy, które oglądasz, korzystając z tego kanału, na wszystkich urządzeniach. Wyłączenie tej opcji wstrzymuje historię oglądania na YouTube."
-    Rate Videos: "Pokazuje przy filmach i postach przyciski Podoba mi się i Nie podoba mi się. Aby pokazać Twoją ocenę, każdy otwarty film jest sprawdzany w YouTube przy użyciu Twojego konta, więc YouTube wie, które filmy otwierasz, nawet jeśli nie są dodawane do historii oglądania. Oceny postów nie są sprawdzane, więc widać tylko te, które wystawisz tutaj."
+    Show Ratings From YouTube: "Oceny Podoba mi się i Nie podoba mi się wystawione tutaj są zawsze widoczne. Ta opcja pokazuje też te wystawione gdzie indziej: przy filmach, komentarzach i najnowszych postach kanału. Aby je znaleźć, otwierane filmy, komentarze i posty są sprawdzane w YouTube przy użyciu Twojego konta, więc YouTube wie, co otwierasz, nawet jeśli nie jest to dodawane do historii oglądania. Głosów w ankietach i ocen Podoba mi się starszych postów nie można sprawdzić."
     Play With Account: "Od razu ponawia za pomocą Twojego konta filmy, które YouTube blokuje bez zalogowania, np. z ograniczeniem wiekowym. YouTube widzi wtedy, że je odtwarzasz."
   General Settings:
     Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
@@ -2414,6 +2427,7 @@ Downloads:
     Moving Files: 'Przenoszenie plików…'
     Saving: 'Zapisywanie w folderze pobierania…'
     Fixing File: 'Naprawianie pliku multimedialnego…'
+    Time Left: 'pozostało {time}'
   Log:
     Show: 'Pokaż dziennik yt-dlp'
     Title: 'Dziennik yt-dlp'
@@ -2481,9 +2495,19 @@ Channels:
   Last Upload: Ostatnio przesłany film {time}
   Inactive Channels: Nieaktywne kanały
   Inactive Notification: 1 subskrybowany kanał nie przesłał niczego przez {period} | {count} subskrybowane kanały nie przesłały niczego przez {period} | {count} subskrybowanych kanałów nie przesłało niczego przez {period}
+  Last Upload Unknown: 'Ostatnio przesłany film: nieznany'
+  Refresh Failed: Nie udało się odświeżyć
+  List View: Widok listy
+  Grid View: Widok siatki
+  Channel Column: Kanał
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Odsubskrybować 1 kanał? | Odsubskrybować {count} kanały? | Odsubskrybować {count} kanałów?
+  Selected Channels Hidden: 1 z nich nie jest widoczny przy bieżącym wyszukiwaniu, filtrze lub grupie. | {count} z nich nie są widoczne przy bieżącym wyszukiwaniu, filtrze lub grupie. | {count} z nich nie jest widocznych przy bieżącym wyszukiwaniu, filtrze lub grupie.
+  Unsubscribed From Channels: Odsubskrybowano 1 kanał | Odsubskrybowano {count} kanały | Odsubskrybowano {count} kanałów
   Sort By:
     Last Upload Newest: Ostatnio przesłany film (najnowsze)
     Last Upload Oldest: Ostatnio przesłany film (najstarsze)
+    Recently Added: Ostatnio dodane
 
 Share:
   Shared YouTube Link: "Udostępniony link YouTube"
@@ -2769,6 +2793,8 @@ Subscription Groups:
   Show Channels in All: Pokaż kanały we Wszystkie
   Show Channels in All Description: Po wyłączeniu kanały należące wyłącznie do tej grupy są ukrywane na liście subskrypcji Wszystkie.
   All Hidden From All: Wszystkie kanały z bieżącego profilu są ukryte na liście Wszystkie.
+  Ungrouped: Bez grupy
+  No Ungrouped Channels: Każdy kanał w bieżącym profilu należy do grupy.
 Yattee Server:
   API Error (Click to copy): Błąd serwera Yattee (kliknij, by skopiować)
   Unsupported page: Ta strona nie jest dostępna z serwerem Yattee. Włącz opcję „{fallbackSetting}”, aby wczytać ją za pomocą lokalnego API.
@@ -2921,6 +2947,11 @@ Incognito Tab: Karta incognito
 Text Translation:
   Translating, please wait: Tłumaczenie, zaczekaj
   Translation failed: Nie udało się przetłumaczyć
+  Downloading Language Model: "Pobieranie modelu językowego {source} → {target} ({size}) z {host}"
+  Language Not Available On Device: "Tekstu w języku {language} nie można przetłumaczyć na tym urządzeniu"
+  Unknown Language: "Język tego tekstu jest nieznany"
+  Already In Language: "Ta wiadomość jest już w języku {language}"
+  Browser Not Allowed To Download: "Mozilla pozwala pobierać swoje modele językowe tylko w Firefoksie i Safari. Otwórz aplikację internetową w jednej z nich, aby tłumaczyć na urządzeniu."
 Invidious:
   Errors:
     Not configured: Nie skonfigurowano żadnej instancji Invidious. Wybierz jedną w Ustawienia → Zaawansowane.
@@ -3116,6 +3147,13 @@ Twitch Chat:
     No Permission: "Nie masz uprawnień, aby to zrobić."
     Bad Characters: "Twoja wiadomość nie została wysłana, ponieważ zawiera znaki, których Twitch nie może przetworzyć."
     Unknown Command: "Twitch nie zna tego polecenia."
+  Translate Your Messages: "Tłumacz swoje wiadomości"
+  Stop Translating Your Messages: "Przestań tłumaczyć swoje wiadomości"
+  Translate Into: "Tłumacz na"
+  Sends As: "Zostanie wysłane:"
+  Translation Preview Hint: "Twoje wiadomości są wysyłane w tym języku."
+  Translation Failed: "Twoja wiadomość nie została wysłana, ponieważ nie udało się jej przetłumaczyć: {error}"
+  Translation Preview Hint YouTube: "Wyślij tłumaczy wiadomość przez YouTube i pokazuje ją tutaj. Naciśnij Wyślij ponownie, aby ją wysłać."
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek

@@ -365,7 +365,6 @@ Subscriptions:
     Platform Description: Sekite kanalus {platform} platformoje, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
     Add Channel: Pridėti kanalą
     Search Or Paste Channel: Ieškokite arba įklijuokite kanalo adresą
-    Invalid Channel: Įveskite kanalo puslapio adresą Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili arba media.ccc.de platformoje.
     Channel Not Found: Šiuo adresu kanalo nėra.
     Channel Already Followed: Jūs jau sekate šį kanalą.
     Channel Could Not Be Loaded: Nepavyko įkelti kanalo.
@@ -614,7 +613,8 @@ Settings:
     Keep Playlists: "Palikti grojaraščius"
     Remove Playlists: "Pašalinti iš šio įrenginio"
     Keep Playlists Failed: "Nepavyko palikti grojaraščių: {error}"
-    Rate Videos: "Pažymėti vaizdo įrašus ir įrašus kaip patinkančius ir nepatinkančius"
+    Show Ratings From YouTube: "Rodyti jūsų „YouTube“ paspaudimus „Patinka“ ir „Nepatinka“"
+    Ratings Notice: "Kai išjungta, rodomi tik OpenTubeX pažymėti „Patinka“ ir „Nepatinka“, o ne kitose „YouTube“ programose pažymėti."
     Sync Subscriptions: "Sinchronizuoti prenumeratas su YouTube"
     Sync Playlists: "Sinchronizuoti grojaraščius su YouTube"
     Sync Now: "Sinchronizuoti dabar"
@@ -848,6 +848,15 @@ Settings:
       Choose Language: Pasirinkti kalbą
       Description: Tekstas programos kalba jau neverčiamas. Pridėkite kitas kalbas, kurias suprantate. Šį sąrašą taip pat naudoja neverstas vaizdo įrašų tekstas ir automatinis įgarsinimas.
       Remove Language: Vėl versti tekstą {language} kalba
+      Enable Live Chat Translations: "Įjungti tiesioginės diskusijos vertimą"
+      Auto-translate Live Chat: "Automatiškai versti tiesioginę diskusiją"
+      Translation Service: "Vertimo paslauga"
+      YouTube: "YouTube"
+      On This Device: "Šiame įrenginyje"
+      Device Description: "Tekstas verčiamas niekur jo nesiunčiant, naudojant Mozilla kalbos modelius. Kiekvienos kalbos modelis atsisiunčiamas iš {host}, kai pirmą kartą verčiate tą kalbą."
+      Language Models: "Atsisiųsti kalbos modeliai"
+      No Language Models: "Kol kas nėra"
+      Delete Language Model: "Ištrinti kalbos modelį {source} → {target}"
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
@@ -3027,6 +3036,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "Iš viso žiūri {count} žiūrovas | Iš viso žiūri {count} žiūrovai | Iš viso žiūri {count} žiūrovų"
     Show Viewers: "Rodyti kiekvieno kanalo žiūrovus"
+  Translate Chat Automatically: "Automatiškai versti žinutes"
+  Translate Chat Message: "Versti žinutę"
+  Show Original Chat Message: "Rodyti originalią žinutę"
+  Translating Chat Message: "Verčiama žinutė"
 Playlist:
   Jump to Current Video: "Pereiti prie dabartinio vaizdo įrašo"
   Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
@@ -3322,7 +3335,7 @@ Tooltips:
     Watch Posted Comments: "Čia paskelbti jūsų komentarai automatiškai stebimi dėl atsakymų, jei pranešimų nustatymuose įjungti pranešimai apie atsakymus."
     Add to YouTube Watch History: "Jūsų paleistus vaizdo įrašus įtraukia į YouTube žiūrėjimo istoriją, kad rekomendacijos iš jų mokytųsi, nebent istorija YouTube pristabdyta."
     YouTube Watch History: "Ar YouTube išsaugo vaizdo įrašus, kuriuos žiūrite su šiuo kanalu, visuose įrenginiuose. Tai išjungus, žiūrėjimo istorija YouTube pristabdoma."
-    Rate Videos: "Rodo vaizdo įrašuose ir įrašuose mygtukus „Patinka“ ir „Nepatinka“. Kad būtų parodytas jūsų įvertinimas, kiekvienas atidarytas vaizdo įrašas patikrinamas „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, kokius vaizdo įrašus atidarote, net jei jie nepridedami prie žiūrėjimo istorijos. Įrašų įvertinimai netikrinami, todėl rodomi tik čia suteikti įvertinimai."
+    Show Ratings From YouTube: "Čia pažymėti „Patinka“ ir „Nepatinka“ rodomi visada. Taip pat rodomi kitur pažymėti – vaizdo įrašuose, komentaruose ir naujausiuose kanalo įrašuose. Kad jie būtų rasti, jūsų atidaryti vaizdo įrašai, komentarai ir įrašai patikrinami „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, ką atidarote, net jei tai nepridedama prie žiūrėjimo istorijos. Balsų apklausose ir senesnių įrašų „Patinka“ patikrinti negalima."
     Sync Subscriptions: "Abiem kryptimis sinchronizuoja „Visi kanalai“ ir jūsų YouTube prenumeratas. Atšaukus prenumeratą YouTube, kanalas pašalinamas iš visų profilių."
     Sync Playlists: "Jūsų YouTube grojaraščiai, „Žiūrėti vėliau“ ir „Patikę vaizdo įrašai“ rodomi skiltyje „Tavo grojaraščiai“, o čia juose atlikti pakeitimai atliekami ir YouTube. Jie nesinchronizuojami su kitais jūsų įrenginiais ir neįtraukiami, kai eksportuojate visus grojaraščius ar kuriate atsarginę duomenų kopiją. Tai išjungę arba atsijungę, galite juos palikti šiame įrenginyje kaip įprastus grojaraščius. Bet kuriuo atveju jie lieka YouTube."
     Play With Account: "Vaizdo įrašus, kuriuos YouTube blokuoja neprisijungus, pvz., su amžiaus apribojimu, iškart bando paleisti su jūsų paskyra. Tada YouTube mato, kad juos leidžiate."
@@ -3775,6 +3788,7 @@ Downloads:
     Moving Files: 'Perkeliami failai…'
     Saving: 'Išsaugoma atsisiuntimų aplanke…'
     Fixing File: 'Taisomas medijos failas…'
+    Time Left: 'liko {time}'
   Log:
     Show: 'Rodyti yt-dlp žurnalą'
     Title: 'yt-dlp žurnalas'
@@ -3831,9 +3845,19 @@ Channels:
   Last Upload: Paskutinis įkėlimas {time}
   Inactive Channels: Neaktyvūs kanalai
   Inactive Notification: '{period} be įkėlimų: {count} prenumeruojamas kanalas | {period} be įkėlimų: {count} prenumeruojami kanalai | {period} be įkėlimų: {count} prenumeruojamų kanalų'
+  Last Upload Unknown: Paskutinis įkėlimas nežinomas
+  Refresh Failed: Nepavyko atnaujinti
+  List View: Sąrašo rodinys
+  Grid View: Tinklelio rodinys
+  Channel Column: Kanalas
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Atšaukti {count} kanalo prenumeratą? | Atšaukti {count} kanalų prenumeratą? | Atšaukti {count} kanalų prenumeratą?
+  Selected Channels Hidden: '{count} iš jų nerodomas pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodomi pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodoma pagal dabartinę paiešką, filtrą ar grupę.'
+  Unsubscribed From Channels: Atšaukta {count} kanalo prenumerata | Atšaukta {count} kanalų prenumerata | Atšaukta {count} kanalų prenumerata
   Sort By:
     Last Upload Newest: Paskutinis įkėlimas (naujausi)
     Last Upload Oldest: Paskutinis įkėlimas (seniausi)
+    Recently Added: Neseniai pridėti
 Search Bar:
   Use Suggestion: Naudoti pasiūlymą
   Open Search Container: Atverti paieškos lauką
@@ -4023,6 +4047,8 @@ Subscription Groups:
   Show Channels in All: Rodyti kanalus skiltyje Visi
   Show Channels in All Description: Išjungus, tik šiai grupei priklausantys kanalai paslepiami iš prenumeratų srauto Visi.
   All Hidden From All: Visi dabartinio profilio kanalai yra paslėpti iš srauto Visi.
+  Ungrouped: Be grupės
+  No Ungrouped Channels: Kiekvienas dabartinio profilio kanalas yra grupėje.
 Yattee Server:
   API Error (Click to copy): Yattee serverio klaida (spustelėkite, jei norite kopijuoti)
   Unsupported page: Šis puslapis nepasiekiamas naudojant Yattee serverį. Įjunkite „{fallbackSetting}“, kad jį įkeltumėte naudodami vietinį API.
@@ -4159,6 +4185,11 @@ Incognito Tab: Inkognito kortelė
 Text Translation:
   Translating, please wait: Verčiama, palaukite
   Translation failed: Nepavyko išversti
+  Downloading Language Model: "Atsisiunčiamas kalbos modelis {source} → {target} ({size}) iš {host}"
+  Language Not Available On Device: "Teksto {language} kalba šiame įrenginyje išversti negalima"
+  Unknown Language: "Šio teksto kalba nežinoma"
+  Already In Language: "Ši žinutė jau parašyta {language} kalba"
+  Browser Not Allowed To Download: "Mozilla leidžia atsisiųsti savo kalbos modelius tik naudojant Firefox ir Safari. Norėdami versti įrenginyje, atidarykite žiniatinklio programą vienoje iš jų."
 Invidious:
   Errors:
     Not configured: Nesukonfigūruotas joks „Invidious“ egzempliorius. Pasirinkite vieną skiltyje Nustatymai → Išplėstiniai.
@@ -4354,6 +4385,13 @@ Twitch Chat:
     No Permission: "Neturite leidimo tai daryti."
     Bad Characters: "Jūsų žinutė neišsiųsta, nes joje yra simbolių, kurių Twitch negali apdoroti."
     Unknown Command: "Twitch nežino šios komandos."
+  Translate Your Messages: "Versti jūsų žinutes"
+  Stop Translating Your Messages: "Nebeversti jūsų žinučių"
+  Translate Into: "Versti į"
+  Sends As: "Bus išsiųsta:"
+  Translation Preview Hint: "Jūsų žinutės siunčiamos šia kalba."
+  Translation Failed: "Jūsų žinutė neišsiųsta, nes jos nepavyko išversti: {error}"
+  Translation Preview Hint YouTube: "Siųsti išverčia jūsų žinutę naudojant YouTube ir parodo ją čia. Norėdami ją išsiųsti, dar kartą paspauskite Siųsti."
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų

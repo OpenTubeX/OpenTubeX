@@ -31,7 +31,7 @@ function setup(t, options = {}) {
       calls.push(['activate', id])
       return true
     },
-    findUnloadReplacementTabId(id, excludedTabIds) {
+    findLoadedReplacementTabId(id, excludedTabIds) {
       return tabs.value.find(tab => tab.id !== id && !excludedTabIds.has(tab.id))?.id ?? null
     },
     setPinned(id, pinned) {

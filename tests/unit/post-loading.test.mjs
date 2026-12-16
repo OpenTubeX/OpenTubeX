@@ -36,6 +36,8 @@ function mountPost(t, backend, fallback = true) {
     useIncognitoTab: () => ({ value: false }),
     useTabContext: () => ({ isTabPresented: null }),
     markPostNotificationsRead() {},
+    loadAccountPostRatings() {},
+    getYouTubeSyncKey: () => null,
     store: {
       getters: {
         getBackendPreference: backend,

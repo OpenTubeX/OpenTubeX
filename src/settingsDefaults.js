@@ -105,9 +105,12 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableCommentTranslations: true,
     enableDescriptionTranslations: true,
     enablePostTranslations: true,
+    enableLiveChatTranslations: true,
     autoTranslateComments: false,
     autoTranslateDescriptions: false,
     autoTranslatePosts: false,
+    // YouTube's service needs no downloads, and the web build without the local API only has the device.
+    translationService: 'youtube',
     enableCaptionTranslations: false,
     preferredCaptionLocale: '',
     autoTranslatedCaptionLocale: '',
@@ -194,7 +197,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     youTubeAccountSyncState: null,
     youTubeAccountWatchHistory: false,
     // Loading a video's rating tells YouTube which videos are opened.
-    youTubeAccountVideoRatings: false,
+    youTubeAccountLoadRatings: false,
     // Watches the comments posted with the account for replies.
     youTubeAccountReplyNotifications: true,
     // Plays every video with the account that YouTube asks signed-out viewers to sign in for.
@@ -347,6 +350,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     pausedInterfaceHideDelay: 2.5,
     playingInterfaceHideDelay: 3,
     showLiveChatTimestamps: false,
+    autoTranslateLiveChat: false,
     // Each service learns the channel and the user's IP address, so all are opt-in.
     showTwitchChatEmotes: false,
     showBttvChatEmotes: false,

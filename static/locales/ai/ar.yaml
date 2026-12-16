@@ -332,7 +332,6 @@ Subscriptions:
     Platform Description: تابع قنوات على {platform} لترى ما تنشره في علامة تبويب المنصات ضمن اشتراكاتك. ابحث عن القنوات باستخدام البحث، أو أضفها بعنوان صفحتها. يتم تشغيل وسائطها باستخدام yt-dlp.
     Add Channel: إضافة قناة
     Search Or Paste Channel: ابحث أو الصق عنوان قناة
-    Invalid Channel: أدخل عنوان صفحة قناة على Twitch أو SoundCloud أو PeerTube أو Rumble أو Odysee أو Dailymotion أو Bilibili أو media.ccc.de.
     Channel Not Found: لا توجد قناة على هذا العنوان.
     Channel Already Followed: أنت تتابع هذه القناة بالفعل.
     Channel Could Not Be Loaded: تعذّر تحميل القناة.
@@ -503,7 +502,8 @@ Settings:
     Keep Playlists: "الاحتفاظ بقوائم التشغيل"
     Remove Playlists: "إزالة من هذا الجهاز"
     Keep Playlists Failed: "تعذّر الاحتفاظ بقوائم التشغيل: {error}"
-    Rate Videos: "الإعجاب بالفيديوهات والمنشورات وعدم الإعجاب بها"
+    Show Ratings From YouTube: "عرض إعجاباتك وعدم إعجاباتك من YouTube"
+    Ratings Notice: "عند إيقافه، تظهر فقط الإعجابات وعدم الإعجابات التي تضعها في OpenTubeX، وليس تلك من تطبيقات YouTube الأخرى."
     Sync Now: "المزامنة الآن"
     Synced: "تمت المزامنة مع YouTube"
     Sync Failed: "تعذّرت المزامنة مع YouTube: {error}"
@@ -733,6 +733,15 @@ Settings:
       Choose Language: اختر لغة
       Description: النصوص بلغة التطبيق مستبعدة بالفعل. أضف أي لغات أخرى يمكنك قراءتها. يستخدم نص الفيديو غير المترجم والدبلجة التلقائية هذه القائمة أيضًا.
       Remove Language: السماح بترجمة النصوص باللغة {language} مرة أخرى
+      Enable Live Chat Translations: "تمكين ترجمات الدردشة المباشرة"
+      Auto-translate Live Chat: "ترجمة الدردشة المباشرة تلقائيًا"
+      Translation Service: "خدمة الترجمة"
+      YouTube: "YouTube"
+      On This Device: "على هذا الجهاز"
+      Device Description: "يترجم دون إرسال النص إلى أي مكان، باستخدام نماذج اللغة من Mozilla. يُنزَّل نموذج كل لغة من {host} في المرة الأولى التي تترجم فيها تلك اللغة."
+      Language Models: "نماذج اللغة المنزّلة"
+      No Language Models: "لا شيء بعد"
+      Delete Language Model: "حذف نموذج اللغة من {source} إلى {target}"
     Avoid translation:
       Avoid translation: تفضل نص الفيديو غير المترجم
       Disabled: معطّل
@@ -2680,6 +2689,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} مشاهد إجمالاً | مشاهد واحد إجمالاً | {count} مشاهدان إجمالاً | {count} مشاهدين إجمالاً | {count} مشاهدًا إجمالاً | {count} مشاهد إجمالاً"
     Show Viewers: "عرض مشاهدي كل قناة"
+  Translate Chat Automatically: "ترجمة الرسائل تلقائيًا"
+  Translate Chat Message: "ترجمة الرسالة"
+  Show Original Chat Message: "عرض الرسالة الأصلية"
+  Translating Chat Message: "جارٍ ترجمة الرسالة"
 Playlist:
   Jump to Current Video: "الانتقال إلى الفيديو الحالي"
   Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
@@ -2954,7 +2967,7 @@ Tooltips:
     Sync Playlists: "تظهر قوائم التشغيل الخاصة بك على YouTube و«المشاهدة لاحقًا» و«الفيديوهات التي أعجبتني» في «قوائم التشغيل الخاصة بك»، وتُطبَّق التغييرات التي تجريها عليها هنا على YouTube أيضًا. لا تتم مزامنتها مع أجهزتك الأخرى، ولا تُضمَّن عند تصدير جميع قوائم التشغيل أو نسخ بياناتك احتياطيًا. عند إيقاف هذا الخيار أو تسجيل الخروج، يمكنك الاحتفاظ بها على هذا الجهاز كقوائم تشغيل عادية. وفي كلتا الحالتين، تبقى على YouTube."
     Add to YouTube Watch History: "يضيف مقاطع الفيديو التي تشغّلها إلى سجلّ المشاهدات في YouTube، فتتعلّم منها الاقتراحات، ما لم يكن السجلّ متوقفًا مؤقتًا على YouTube."
     YouTube Watch History: "يحدّد ما إذا كان YouTube يحفظ الفيديوهات التي تشاهدها بهذه القناة، على جميع الأجهزة. يؤدي إيقاف هذا الخيار إلى إيقاف سجلّ المشاهدات على YouTube مؤقتًا."
-    Rate Videos: "يعرض زرَّي الإعجاب وعدم الإعجاب في الفيديوهات والمنشورات. لعرض تقييمك، يُبحث عن كل فيديو تفتحه على YouTube باستخدام حسابك، فيعرف YouTube الفيديوهات التي تفتحها حتى إن لم تُضَف إلى سجل المشاهدة. لا يُبحث عن تقييمات المنشورات، لذا تظهر فقط التقييمات التي تضعها هنا."
+    Show Ratings From YouTube: "تظهر دائمًا الإعجابات وعدم الإعجابات التي تضعها هنا. ويعرض هذا الخيار أيضًا ما وضعته في أماكن أخرى، على الفيديوهات والتعليقات وأحدث منشورات القناة. للعثور عليها، يُبحث عن الفيديوهات والتعليقات والمنشورات التي تفتحها على YouTube باستخدام حسابك، فيعرف YouTube ما تفتحه حتى إن لم يُضَف إلى سجل المشاهدة. لا يمكن البحث عن الأصوات في الاستطلاعات ولا عن الإعجابات بالمنشورات الأقدم."
     Play With Account: "يعيد فورًا تشغيل الفيديوهات التي يحظرها YouTube دون تسجيل الدخول، مثل المقيدة بالعمر، باستخدام حسابك. وبذلك يرى YouTube أنك تشغّلها."
   General Settings:
     Translate Automatically: "كل ترجمة هي طلب يُرسل إلى YouTube. ترسل الترجمة التلقائية طلبات أكثر بكثير، مما يزيد احتمال أن يقيّد YouTube الطلبات الواردة من اتصالك مؤقتًا."
@@ -3325,6 +3338,7 @@ Downloads:
     Moving Files: 'جارٍ نقل الملفات…'
     Saving: 'جارٍ الحفظ في مجلد التنزيل…'
     Fixing File: 'جارٍ إصلاح ملف الوسائط…'
+    Time Left: 'متبقٍ {time}'
   Log:
     Show: 'عرض سجل yt-dlp'
     Title: 'سجل yt-dlp'
@@ -3381,9 +3395,19 @@ Channels:
   Last Upload: آخر رفع {time}
   Inactive Channels: القنوات غير النشطة
   Inactive Notification: لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع قناة واحدة مشترك بها أي شيء منذ {period} | لم ترفع قناتان مشترك بهما ({count}) أي شيء منذ {period} | لم ترفع {count} قنوات مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period}
+  Last Upload Unknown: آخر رفع غير معروف
+  Refresh Failed: فشل التحديث
+  List View: عرض القائمة
+  Grid View: عرض الشبكة
+  Channel Column: القناة
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في قناة واحدة؟ | إلغاء الاشتراك في قناتين ({count})؟ | إلغاء الاشتراك في {count} قنوات؟ | إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في {count} قناة؟
+  Selected Channels Hidden: لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناة واحدة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناتان ({count}) منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قنوات منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية.
+  Unsubscribed From Channels: تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في قناة واحدة | تم إلغاء الاشتراك في قناتين ({count}) | تم إلغاء الاشتراك في {count} قنوات | تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في {count} قناة
   Sort By:
     Last Upload Newest: آخر رفع (الأحدث)
     Last Upload Oldest: آخر رفع (الأقدم)
+    Recently Added: المضافة حديثًا
 Search Bar:
   Use Suggestion: استخدام الاقتراح
   Open Search Container: فتح مربع البحث
@@ -3583,6 +3607,8 @@ Subscription Groups:
   Show Channels in All: إظهار القنوات في الكل
   Show Channels in All Description: عند تعطيله، تُخفى القنوات الموجودة في هذه المجموعة فقط من خلاصة الاشتراكات «الكل».
   All Hidden From All: جميع القنوات في الملف الشخصي الحالي مخفية من خلاصة «الكل».
+  Ungrouped: بلا مجموعة
+  No Ungrouped Channels: كل قناة في الملف الشخصي الحالي ضمن مجموعة.
 Yattee Server:
   API Error (Click to copy): خطأ خادم Yattee (انقر للنسخ)
   Unsupported page: هذه الصفحة غير متاحة مع خادم Yattee. فعّل «{fallbackSetting}» لتحميلها باستخدام الواجهة البرمجية المحلية.
@@ -3719,6 +3745,11 @@ Incognito Tab: علامة تبويب للتصفح المتخفي
 Text Translation:
   Translating, please wait: جارٍ الترجمة، يرجى الانتظار
   Translation failed: فشلت الترجمة
+  Downloading Language Model: "جارٍ تنزيل نموذج اللغة من {source} إلى {target} ({size}) من {host}"
+  Language Not Available On Device: "لا يمكن ترجمة النصوص باللغة {language} على هذا الجهاز"
+  Unknown Language: "لغة هذا النص غير معروفة"
+  Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"
+  Browser Not Allowed To Download: "لا تسمح Mozilla بتنزيل نماذجها اللغوية إلا في Firefox وSafari. افتح تطبيق الويب في أحدهما للترجمة على الجهاز."
 Invidious:
   Errors:
     Not configured: لم يتم إعداد أي خادم Invidious. اختر واحدًا من الإعدادات ← متقدم.
@@ -3914,6 +3945,13 @@ Twitch Chat:
     No Permission: "ليس لديك إذن للقيام بذلك."
     Bad Characters: "لم تُرسل رسالتك لأنها تحتوي على أحرف لا يستطيع Twitch معالجتها."
     Unknown Command: "لا يعرف Twitch هذا الأمر."
+  Translate Your Messages: "ترجمة رسائلك"
+  Stop Translating Your Messages: "إيقاف ترجمة رسائلك"
+  Translate Into: "الترجمة إلى"
+  Sends As: "سيُرسَل:"
+  Translation Preview Hint: "تُرسَل رسائلك بهذه اللغة."
+  Translation Failed: "لم تُرسل رسالتك لأنه تعذرت ترجمتها: {error}"
+  Translation Preview Hint YouTube: "يترجم الإرسال رسالتك باستخدام YouTube ويعرضها هنا. اضغط على إرسال مرة أخرى لإرسالها."
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

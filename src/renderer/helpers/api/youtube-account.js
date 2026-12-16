@@ -8,6 +8,7 @@ import { getLocalContentLanguage, getLocalSignatureTimestamp, localApiFetch, par
 import { parseInRequestLanguage } from '../youtube-text'
 import { YOUTUBE_USER_AGENT_HEADER, YOUTUBE_USER_AGENTS } from '../../../youTubeUserAgent.js'
 import { getSelectedYouTubeProfile, isSignedInToYouTube } from '../youtube-account-state.js'
+import { DBAccountRatingHandlers } from '../../../datastores/handlers/index'
 import {
   commentActionParams,
   createCommentParams,
@@ -15,6 +16,8 @@ import {
   isCommentActionSuccessful,
   parseAccountProfiles,
   updateCommentParams,
+  parseChannelPostRatings,
+  parseCommentRatingsPage,
   parseCreatedComment,
   parseHomeFeed,
   parseOwnedPlaylistIds,
@@ -244,8 +247,10 @@ async function refreshCredentials(credentials) {
 
   // The user removed the app from their Google account or changed the password.
   if (data.error === 'invalid_grant' || response.status === 401) {
-    if (getAccount()?.credentials.refresh_token === credentials.refresh_token) {
+    const account = getAccount()
+    if (account?.credentials.refresh_token === credentials.refresh_token) {
       await store.dispatch('updateYouTubeAccount', null)
+      await deleteAccountRatings(account.signInId)
       const message = i18n.global.t('Settings.YouTube Account Settings.Signed out by YouTube')
       showToast({ message, icon: ERROR_TOAST_ICON })
       recordNotification({
@@ -436,12 +441,12 @@ export async function completeYouTubeSignIn(code, signal) {
       const profile = profiles.find(entry => entry.pageId === selectedPageId) ?? profiles[0]
       const channelId = await resolveChannelId(credentials, profile)
       // Each sign-in asks again before changing the account's subscriptions,
-      // playlists, or history, loading its video ratings, or playing with it.
+      // playlists, or history, reading its ratings, or playing with it.
       saved = !signal.aborted &&
         await store.dispatch('updateYouTubeAccountSyncSubscriptions', false) &&
         await store.dispatch('updateYouTubeAccountSyncPlaylists', false) &&
         await store.dispatch('updateYouTubeAccountWatchHistory', false) &&
-        await store.dispatch('updateYouTubeAccountVideoRatings', false) &&
+        await store.dispatch('updateYouTubeAccountLoadRatings', false) &&
         await store.dispatch('updateYouTubeAccountPlayback', false) &&
         !signal.aborted &&
         await store.dispatch('updateYouTubeAccount', {
@@ -531,29 +536,86 @@ async function revokeSignIn(refreshToken) {
 }
 
 /**
+ * The account ratings belong to the sign-in, see src/accountRatings.js. A
+ * failed deletion does not stop the sign-out. What it leaves stays hidden,
+ * as later sign-ins have other IDs, until the limit drops it.
+ * @param {string | undefined} signInId the sign-in that ended
+ */
+async function deleteAccountRatings(signInId) {
+  if (typeof signInId !== 'string') return
+  try {
+    await DBAccountRatingHandlers.deleteSignIn(signInId)
+  } catch (error) {
+    console.error('Could not delete the account ratings', error)
+  }
+}
+
+/**
  * Signs out on this device and revokes the sign-in at Google.
  * @returns {Promise<boolean>} whether Google confirmed the revocation
  */
 export async function signOutOfYouTubeAccount() {
   // Also a sign-out whose removal was not saved, so trying again works.
   if (!isSignedInToYouTube(store.getters)) return true
-  const refreshToken = store.getters.getYouTubeAccount.credentials.refresh_token
+  const { credentials: { refresh_token: refreshToken }, signInId } = store.getters.getYouTubeAccount
   signedOutRefreshTokens.add(refreshToken)
   const removed = await store.dispatch('updateYouTubeAccount', null)
+  // Deleting the ratings holds up neither the revocation nor its result.
+  deleteAccountRatings(signInId)
   const revoked = await revokeSignIn(refreshToken)
   if (!removed) throw new Error('Could not remove the YouTube account from this device')
   return revoked
 }
 
 /**
+ * Reads of the account's ratings need the setting, which can turn off while
+ * the sign-in refreshes, right before they go out.
+ */
+function throwIfRatingReadsStopped() {
+  if (!store.getters.getYouTubeAccountLoadRatings) throw new Error('Reading ratings from YouTube is turned off')
+}
+
+/**
  * @param {string} videoId
+ * @param {YouTubeAccount} [account] reads as this sign-in and channel instead of the ones in use
  * @returns {Promise<import('./youtube-account-parsers.js').YouTubeRating | null>}
  */
-export async function getYouTubeVideoRating(videoId) {
+export async function getYouTubeVideoRating(videoId, account) {
   return await withAccount(async innertube => {
+    throwIfRatingReadsStopped()
     const response = await innertube.actions.execute('/next', { videoId })
     return parseVideoRating(response.data)
-  })
+  }, { account })
+}
+
+/**
+ * Reads the account's ratings of a page of a video's comments or of a
+ * comment's replies. The TV client's comments lack much of what the app
+ * shows, so they only add the ratings to the comments loaded without the
+ * account.
+ * @param {string} continuation see `createVideoCommentsContinuation`, or a page's `continuation` or `replyContinuations`
+ * @param {YouTubeAccount} account
+ */
+export async function getYouTubeCommentRatings(continuation, account) {
+  return await withAccount(async innertube => {
+    throwIfRatingReadsStopped()
+    const response = await innertube.actions.execute('/next', { continuation })
+    return parseCommentRatingsPage(response.data)
+  }, { account })
+}
+
+/**
+ * Reads the account's ratings of a channel's newest posts, the only ones the
+ * TV client shows, on the channel's page.
+ * @param {string} channelId
+ * @param {YouTubeAccount} account
+ */
+export async function getYouTubeChannelPostRatings(channelId, account) {
+  return await withAccount(async innertube => {
+    throwIfRatingReadsStopped()
+    const response = await innertube.actions.execute('/browse', { browseId: channelId })
+    return parseChannelPostRatings(response.data)
+  }, { account })
 }
 
 /**
@@ -755,8 +817,9 @@ export async function editYouTubeComment(target, commentId, text, account) {
  * @param {import('./youtube-account-parsers.js').YouTubeCommentAction} action
  * @param {string} commentId
  * @param {YouTubeCommentTarget} target
+ * @param {YouTubeAccount | null} [account] acts as this sign-in and channel instead of the ones in use
  */
-export async function performYouTubeCommentAction(action, commentId, target) {
+export async function performYouTubeCommentAction(action, commentId, target, account) {
   await withAccount(async innertube => {
     const response = await innertube.actions.execute('/comment/perform_comment_action', {
       actions: [commentActionParams(action, commentId, target)]
@@ -764,7 +827,7 @@ export async function performYouTubeCommentAction(action, commentId, target) {
     if (!isCommentActionSuccessful(response.data, action, commentId)) {
       throw new Error(`YouTube did not ${action} the comment`)
     }
-  })
+  }, { account })
 }
 
 /**

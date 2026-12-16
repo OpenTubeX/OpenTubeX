@@ -56,9 +56,9 @@ test.describe('settings', () => {
       'https://operator.example/privacy'
     )
 
-    await syncSection.getByLabel('Sync server URL').fill('https://sync.libretube.dev')
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill('https://sync.libretube.dev')
     await expect(privacyPolicy).toHaveCount(0)
-    await syncSection.getByLabel('Sync server URL').fill('https://sync.opentubex.org')
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill('https://sync.opentubex.org')
     await expect(privacyPolicy).toHaveAttribute('href', 'https://operator.example/privacy')
   })
 
@@ -80,7 +80,7 @@ test.describe('settings', () => {
     await page.evaluate(() => window.$store.dispatch('updateCurrentLocale', 'en-US'))
     await expect(syncSection.locator('.error')).toHaveText('Update this server to support encrypted live sync.')
     await expect(syncSection.getByRole('button', { name: 'Log in' })).toBeDisabled()
-    await syncSection.getByLabel('Sync server URL').fill('https://sync.libretube.dev')
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill('https://sync.libretube.dev')
     await expect(syncSection.getByText(/does not support enhanced privacy/)).toBeVisible()
     await expect(syncSection.getByLabel(/Privacy passphrase/)).toBeHidden()
     await syncSection.getByLabel('Username').fill('legacy-user')
@@ -114,8 +114,8 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
-    await syncSection.getByLabel('Sync server URL').fill(serverUrl)
-    await syncSection.getByLabel('Sync server URL').press('Tab')
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(serverUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).press('Tab')
     await syncSection.getByLabel('Username').fill('phrase-user')
     await syncSection.getByLabel('Password', { exact: true }).fill('phrase-password')
     await expect(syncSection.getByRole('button', { name: 'Log in' })).toBeDisabled()
@@ -233,8 +233,8 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
-    await syncSection.getByLabel('Sync server URL').fill(serverUrl)
-    await syncSection.getByLabel('Sync server URL').press('Tab')
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(serverUrl)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).press('Tab')
     const pairButton = syncSection.getByRole('button', { name: 'Pair with an existing device' })
     const loginButton = syncSection.getByRole('button', { name: 'Log in' })
     await expect(pairButton).toBeEnabled()
@@ -347,8 +347,8 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
-    await syncSection.getByLabel('Sync server URL').fill(PAIRING_SERVER_URL)
-    await syncSection.getByLabel('Sync server URL').press('Tab')
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(PAIRING_SERVER_URL)
+    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).press('Tab')
     await disableCamera(page)
 
     await syncSection.getByRole('button', { name: 'Pair with an existing device' }).click()
@@ -388,7 +388,7 @@ test.describe('settings', () => {
 
     const syncSection = page.locator('[data-section="sync"]')
     await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
-    await expect(syncSection.getByLabel('Sync server URL')).toHaveCount(0)
+    await expect(syncSection.getByRole('combobox', { name: 'Sync server URL' })).toHaveCount(0)
     // Give an unwanted server check time to start.
     await page.waitForTimeout(500)
     expect(syncRequests).toEqual([])
@@ -762,7 +762,7 @@ test.describe('sync settings', () => {
     await page.waitForTimeout(250)
     await expect(page.locator('.toast', { hasText: 'Sync failed: Sync failed' })).toHaveCount(0)
 
-    await expect(syncSection.getByLabel('Sync server URL')).toBeDisabled()
+    await expect(syncSection.getByRole('combobox', { name: 'Sync server URL' })).toBeDisabled()
     await expect(syncSection.getByLabel('Username')).toBeDisabled()
     // Sync may query optional capabilities before the post-disconnect check.
     delayServerCheck = true
@@ -773,7 +773,7 @@ test.describe('sync settings', () => {
       // Scoped to the sync failure: the same element also carries unrelated
       // notices (e.g. the enhanced-privacy hint) once the server check lands.
       await expect(syncSection.locator('.error', { hasText: 'Sync failed' })).toHaveCount(0)
-      await expect(syncSection.getByLabel('Sync server URL')).toBeEnabled()
+      await expect(syncSection.getByRole('combobox', { name: 'Sync server URL' })).toBeEnabled()
       await expect(syncSection.getByLabel('Username')).toBeEnabled()
       await expect(syncSection.getByLabel('Password', { exact: true })).toBeEnabled()
     } finally {
@@ -945,7 +945,7 @@ test.describe('sync settings', () => {
     await expect(passwordInput).toHaveAttribute('type', 'text')
     await syncSection.getByRole('button', { name: 'Log in' }).click()
 
-    await expect(syncSection.getByLabel('Sync server URL')).toBeDisabled()
+    await expect(syncSection.getByRole('combobox', { name: 'Sync server URL' })).toBeDisabled()
     await expect(syncSection.getByLabel('Username')).toBeDisabled()
     await expect(passwordInput).toBeDisabled()
     await expect(passwordInput).toHaveAttribute('type', 'password')
@@ -956,7 +956,7 @@ test.describe('sync settings', () => {
 
     finishAuthentication()
     await expect(syncSection.locator('.error')).toHaveText('Invalid credentials')
-    await expect(syncSection.getByLabel('Sync server URL')).toBeEnabled()
+    await expect(syncSection.getByRole('combobox', { name: 'Sync server URL' })).toBeEnabled()
     await expect(syncSection.getByLabel('Username')).toBeEnabled()
     await expect(passwordInput).toBeEnabled()
     await expect(passwordToggle).toBeEnabled()

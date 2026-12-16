@@ -5,6 +5,7 @@ import { isReadOnlyRequest, withNetworkRecovery } from '../networkRecovery.js'
 import { createAbortError } from './requestErrors.js'
 import { BROKEN_CONNECTION_ERROR } from './requestDiagnostics.js'
 import { waitForRequest } from './requestWait.js'
+import { base64ToBytes } from '../sync-server-protocol.js'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 
 export const DESKTOP_USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
@@ -181,7 +182,8 @@ async function nativeHttpFetch(input, init) {
   const responseBody = nativeResponse.status === 204 || nativeResponse.status === 205 || nativeResponse.status === 304
     ? null
     : init?.responseType === 'arraybuffer' && typeof nativeResponse.data === 'string'
-      ? Uint8Array.from(atob(nativeResponse.data), character => character.charCodeAt(0))
+      // Native decoding or a plain loop; a per-character callback took about 0.9 s for 10 MB.
+      ? base64ToBytes(nativeResponse.data)
       : typeof nativeResponse.data === 'string'
         ? nativeResponse.data
         : JSON.stringify(nativeResponse.data)

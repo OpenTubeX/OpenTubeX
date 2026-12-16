@@ -1192,6 +1192,18 @@ export class TabManager {
     return preferredTabId ?? fallbackTabId ?? null
   }
 
+  /**
+   * The tab to select instead of an active tab that closes: one that is loaded
+   * or loading when there is one, so closing never loads another tab needlessly.
+   * @param {string} tabId
+   * @param {Set<string> | null} [excludedTabIds] tabs that close with it
+   * @returns {string | null}
+   */
+  _getReplacementTabId(tabId, excludedTabIds = null) {
+    return this._getNeighborTabId(tabId, true, excludedTabIds) ??
+      this._getNeighborTabId(tabId, false, excludedTabIds)
+  }
+
   _prepareNeighborActivation(tabId) {
     const tab = this.tabs.get(tabId)
     if (!tab || tab.isTransferStaged === true) {
@@ -1255,7 +1267,7 @@ export class TabManager {
 
       const nextTabId = this.activeTabId !== tabId && this.tabs.has(this.activeTabId)
         ? this.activeTabId
-        : this._getNeighborTabId(tabId)
+        : this._getReplacementTabId(tabId)
       if (nextTabId) {
         this._deferredCloseTabIds.add(tabId)
         this.bridge.send(IpcChannels.TABS_EXIT_FULLSCREEN, tabId)
@@ -1305,7 +1317,7 @@ export class TabManager {
     }
 
     const nextTabId = this.activeTabId === tabId
-      ? this._getNeighborTabId(tabId)
+      ? this._getReplacementTabId(tabId)
       : null
 
     this.tabs.delete(tabId)
@@ -1389,7 +1401,7 @@ export class TabManager {
     return await this.runBatched(() => {
       const closingTabIdSet = new Set(closingTabIds)
       if (this.activeTabId != null && closingTabIdSet.has(this.activeTabId)) {
-        const nextTabId = this._getNeighborTabId(this.activeTabId, false, closingTabIdSet)
+        const nextTabId = this._getReplacementTabId(this.activeTabId, closingTabIdSet)
         if (nextTabId != null && this._prepareNeighborActivation(nextTabId)) {
           this.activateTab(nextTabId)
         }
@@ -1462,8 +1474,7 @@ export class TabManager {
     await this.runBatched(async () => {
       const unloadingTabIdSet = new Set(unloadingTabIds)
       if (this.activeTabId != null && unloadingTabIdSet.has(this.activeTabId)) {
-        const nextTabId = this._getNeighborTabId(this.activeTabId, true, unloadingTabIdSet) ??
-          this._getNeighborTabId(this.activeTabId, false, unloadingTabIdSet)
+        const nextTabId = this._getReplacementTabId(this.activeTabId, unloadingTabIdSet)
         if (nextTabId != null && this._prepareNeighborActivation(nextTabId)) {
           this.activateTab(nextTabId)
         }
@@ -2119,7 +2130,7 @@ export class TabManager {
 
     this.previews.clearRefresh(tab)
     const nextTabId = this.activeTabId === tabId
-      ? this._getNeighborTabId(tabId)
+      ? this._getReplacementTabId(tabId)
       : null
 
     this.tabs.delete(tabId)

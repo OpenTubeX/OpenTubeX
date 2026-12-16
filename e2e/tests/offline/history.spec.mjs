@@ -1390,6 +1390,21 @@ test.describe('lazy history channel picker', () => {
     await expectListWithinScrollRange(dropdown)
   })
 
+  test('End scrolls the last channel into view in the desktop picker', async ({ page }) => {
+    await goTo(page, 'history')
+    const dropdown = await openChannelPicker(page)
+    await page.keyboard.press('End')
+    // The jump loads earlier pages above the last one, which must keep it in view.
+    await expect.poll(() => dropdown.evaluate((menu, name) => {
+      const option = [...menu.querySelectorAll(':scope > li')].find(row => row.textContent.trim() === name)
+      if (!option) return 'not rendered'
+      const row = option.getBoundingClientRect()
+      const list = menu.getBoundingClientRect()
+      return row.top >= list.top - 1 && row.bottom <= list.bottom + 1 ? 'visible' : 'scrolled away'
+    }, channelNames.at(-1))).toBe('visible')
+    await expectListWithinScrollRange(dropdown)
+  })
+
   test('End and Home reach the ends of the phone picker', async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 800 })
     await goTo(page, 'history')

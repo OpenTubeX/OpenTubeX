@@ -651,6 +651,37 @@ test.describe('settings', () => {
     expect(await aboutPage.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
   })
 
+  test('lists the tabs of a category whose tab bar labels do not fit on one line @scale', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 })
+    await goToSettingsSection(page, 'general')
+    const tabBar = page.getByRole('tablist', { name: 'General' })
+    const tabList = page.locator('.settingsSectionTabList')
+    const content = page.locator('.settingsContent > [data-section="general"]')
+    const breadcrumb = page.locator('.settingsBreadcrumb')
+    await expect(tabBar.getByRole('tab', { name: 'Language and region' })).toBeVisible()
+    await expect(tabList).toHaveCount(0)
+
+    // Narrowing the window keeps the open tab and steps back to the list
+    await tabBar.getByRole('tab', { name: 'Notifications' }).click()
+    await page.setViewportSize({ width: 340, height: 600 })
+    await expect(tabBar).toBeHidden()
+    await expect(content).toBeVisible()
+    await expect(breadcrumb).toContainText('Notifications')
+    await page.locator('.settingsBackButton').click()
+    await expect(tabList.getByRole('button', { name: 'Notifications' })).toBeFocused()
+    await expect(breadcrumb).not.toContainText('Notifications')
+
+    await tabList.getByRole('button', { name: 'Language and region' }).click()
+    await expect(content).toBeVisible()
+    await expect(breadcrumb).toContainText('Language and region')
+
+    // Widening shows the opened tab in the tab bar again
+    await page.setViewportSize({ width: 1200, height: 800 })
+    await expect(tabBar.getByRole('tab', { name: 'Language and region' })).toHaveAttribute('aria-selected', 'true')
+    await expect(tabList).toHaveCount(0)
+    await expect(page.locator('.settingsBackButton')).toHaveCount(0)
+  })
+
   test('keeps narrow settings maximized below the status bar after viewport height changes', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 })
     await page.evaluate(() => {

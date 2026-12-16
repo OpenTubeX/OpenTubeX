@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, readDatastore, setWindowSize } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -314,7 +314,7 @@ test.describe('editing subscription groups', () => {
 
   test('renames a group, changes its channels and deletes it', async ({ page }) => {
     await goTo(page, 'subscribedchannels')
-    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty', 'Music'])
+    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty', 'Music', 'Ungrouped'])
     await expect(page.getByRole('button', { name: 'Edit Group' })).toHaveCount(0)
 
     await groups(page).getByRole('tab', { name: 'Empty' }).click()
@@ -334,7 +334,7 @@ test.describe('editing subscription groups', () => {
     await editor.getByRole('button', { name: 'Save' }).click()
     await expect(editor).toBeHidden()
 
-    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty', '🎸Songs'])
+    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty', '🎸Songs', 'Ungrouped'])
     await expect(channelNames(page)).toHaveText(['Beta Channel', 'Gamma Channel'])
     // Channels this device isn't subscribed to stay in the group for other devices
     expect((await storedGroups(page)).find(group => group.id === 'music')).toEqual({
@@ -350,7 +350,7 @@ test.describe('editing subscription groups', () => {
     await expect(confirmation).toContainText('Delete the group "Songs"? Its channels stay subscribed.')
     await confirmation.getByRole('button', { name: 'Yes, Delete' }).click()
     await expect(editor).toBeHidden()
-    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty'])
+    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty', 'Ungrouped'])
     await expect(groups(page).getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
     // The edit button went with the group, so All takes its focus
     await expect(groups(page).getByRole('tab', { name: 'All' })).toBeFocused()
@@ -405,9 +405,15 @@ test.describe('editing subscription groups', () => {
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('This group has no channels in the current profile.')).toBeVisible()
     await page.keyboard.press('End')
+    await expect(groups(page).getByRole('tab', { name: 'Ungrouped' })).toBeFocused()
+    // Only the channels that are in no group
+    await expect(feedVideo(page, 'Beta Channel upload')).toBeVisible()
+    await expect(feedVideo(page, 'Alpha Channel upload')).toBeHidden()
+    await page.keyboard.press('ArrowLeft')
     await expect(groups(page).getByRole('tab', { name: 'Music' })).toBeFocused()
     await expect(feedVideo(page, 'Alpha Channel upload')).toBeVisible()
     await expect(feedVideo(page, 'Beta Channel upload')).toBeHidden()
+    await page.keyboard.press('End')
     await page.keyboard.press('ArrowRight')
     await expect(groups(page).getByRole('tab', { name: 'All' })).toBeFocused()
     await expect(feedVideo(page, 'Beta Channel upload')).toBeVisible()
@@ -481,6 +487,58 @@ test.describe('editing subscription groups', () => {
   })
 })
 
+test.describe('managing channels in the list view', () => {
+  test.use({ seed: seed({ subscriptionGroups: [{ id: 'music', name: 'Music', channelIds: [ALPHA] }] }) })
+
+  test('adds selected channels to a group and unsubscribes from them after a confirmation', async ({ app, page }) => {
+    await goTo(page, 'subscribedchannels')
+    await page.getByRole('button', { name: 'List view' }).click()
+    const row = name => page.locator('#subscribedChannelsList .channel', { hasText: name })
+    // The label covers the shared checkbox's input, as for the mouse
+    const checkbox = name => row(name).locator('.selectionCheckbox label')
+    await expect(row('Alpha Channel').locator('.groupChip')).toHaveText(['Music'])
+    await expect(row('Beta Channel').locator('.groupChip')).toHaveText(['Ungrouped'])
+
+    // Shift+click selects the channels in between too
+    await checkbox('Alpha Channel').click()
+    await checkbox('Gamma Channel').click({ modifiers: ['Shift'] })
+    const bulkBar = page.getByRole('toolbar', { name: '3 selected' })
+    await expect(bulkBar).toBeVisible()
+    await checkbox('Alpha Channel').click()
+    await expect(page.getByRole('toolbar', { name: '2 selected' })).toBeVisible()
+
+    await page.getByRole('toolbar').getByRole('button', { name: 'Groups' }).click()
+    const groupsDialog = page.getByRole('dialog', { name: 'Add to Group' })
+    await groupsDialog.getByRole('checkbox', { name: 'Music' }).click()
+    await expect.poll(() => storedGroups(page)).toEqual([{ id: 'music', name: 'Music', channelIds: [ALPHA, BETA, GAMMA] }])
+    await groupsDialog.getByRole('button', { name: 'Close' }).click()
+    // The channels could have left the shown group, so they don't stay selected out of sight
+    await expect(page.getByRole('toolbar')).toHaveCount(0)
+
+    await groups(page).getByRole('tab', { name: 'Ungrouped' }).click()
+    await expect(page.getByText('Every channel in the current profile is in a group.')).toBeVisible()
+    await groups(page).getByRole('tab', { name: 'All' }).click()
+
+    // Selections outside the search stay, and the confirmation counts them
+    await checkbox('Alpha Channel').click()
+    await checkbox('Gamma Channel').click()
+    await page.getByRole('button', { name: 'Search Channels' }).click()
+    await page.getByRole('searchbox', { name: 'Search Channels' }).fill('Alpha')
+    await expect(channelNames(page)).toHaveText(['Alpha Channel'])
+    await page.getByRole('toolbar').getByRole('button', { name: 'Unsubscribe' }).click()
+    const confirmation = page.getByRole('dialog', { name: 'Unsubscribe', exact: true })
+    await expect(confirmation).toContainText('Unsubscribe from 2 channels?')
+    await expect(confirmation).toContainText("1 of them isn't shown with the current search, filter or group.")
+    await confirmation.getByRole('button', { name: 'Unsubscribe' }).click()
+
+    await expect.poll(() => {
+      const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
+      return records.filter(record => record._id === 'allChannels').at(-1).subscriptions.map(channel => channel.id)
+    }).toEqual([BETA])
+    await expect(page.getByRole('toolbar')).toHaveCount(0)
+  })
+})
+
 test.describe('subscription groups with automatic fetching', () => {
   test.use({
     seed: seed({
@@ -517,13 +575,14 @@ test.describe('subscription groups in the tabbed New feed', () => {
   })
 
   test('share the row of the New feed tabs while they fit beside them @scale', async ({ app, page, attachScreenshot }) => {
-    await setWindowSize(app, page, { width: 1700, height: 820 })
+    // Room for All, Music and Ungrouped beside the centered tabs, also at 125% UI Scale
+    await setWindowSize(app, page, { width: 1900, height: 820 })
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
     const header = page.locator('.subscriptionsHeader')
     const tabs = page.getByRole('tablist', { name: 'New content tabs' })
     const groupBar = page.locator('.subscriptionGroups')
-    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Music'])
+    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Music', 'Ungrouped'])
 
     const bounds = () => Promise.all([header, tabs, groupBar].map(locator => locator.boundingBox()))
     await expect.poll(async () => {

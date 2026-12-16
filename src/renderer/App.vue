@@ -260,8 +260,8 @@
     <FtSubscriptionGroupPrompt
       v-if="channelGroupPrompt"
       :key="channelGroupPrompt.channelId"
-      :channel-id="channelGroupPrompt.channelId"
-      :channel-name="channelGroupPrompt.channelName"
+      :channel-ids="[channelGroupPrompt.channelId]"
+      :description="channelGroupPrompt.channelName"
       @close="closeChannelGroupPrompt"
     />
     <WatchVideoDownloadPrompt
@@ -1080,7 +1080,7 @@ onMounted(async () => {
     const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) ||
       ((path === '/subscriptions' || path === '/home') &&
         (store.getters.getCurrentSubTab === 'new' ||
-          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroup === null)))
+          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)))
     return store.dispatch('grabAllSubscriptions', { useStartupSnapshot: canUseSnapshot })
   })
   // Signs restored app data out of sync before any sync can start, without

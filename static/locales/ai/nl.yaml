@@ -332,7 +332,6 @@ Subscriptions:
     Platform Description: Volg kanalen op {platform} om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
     Add Channel: Kanaal toevoegen
     Search Or Paste Channel: Zoek of plak een kanaaladres
-    Invalid Channel: Voer het adres in van een kanaalpagina op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili of media.ccc.de.
     Channel Not Found: Er is geen kanaal op dit adres.
     Channel Already Followed: Je volgt dit kanaal al.
     Channel Could Not Be Loaded: Het kanaal kon niet worden geladen.
@@ -501,7 +500,8 @@ Settings:
     Keep Playlists: "Afspeellijsten behouden"
     Remove Playlists: "Van dit apparaat verwijderen"
     Keep Playlists Failed: "Kan de afspeellijsten niet behouden: {error}"
-    Rate Videos: "Video's en posts leuk en niet leuk vinden"
+    Show Ratings From YouTube: "Tonen wat je op YouTube leuk en niet leuk vindt"
+    Ratings Notice: "Als dit uit staat, zie je alleen wat je in OpenTubeX leuk of niet leuk vindt, niet wat je in andere YouTube-apps leuk of niet leuk vond."
     Sync Subscriptions: "Abonnementen synchroniseren met YouTube"
     Sync Playlists: "Afspeellijsten synchroniseren met YouTube"
     Sync Now: "Nu synchroniseren"
@@ -733,6 +733,15 @@ Settings:
       Choose Language: Kies een taal
       Description: Tekst in de taal van de app is al uitgesloten. Voeg andere talen toe die je kunt lezen. Onvertaalde videotekst en automatische nasynchronisatie gebruiken deze lijst ook.
       Remove Language: Tekst in het {language} weer vertalen
+      Enable Live Chat Translations: "Vertaling van livechat inschakelen"
+      Auto-translate Live Chat: "Livechat automatisch vertalen"
+      Translation Service: "Vertaaldienst"
+      YouTube: "YouTube"
+      On This Device: "Op dit apparaat"
+      Device Description: "Vertaalt zonder tekst ergens naartoe te sturen, met de taalmodellen van Mozilla. Het model van elke taal wordt van {host} gedownload wanneer je die taal voor het eerst vertaalt."
+      Language Models: "Gedownloade taalmodellen"
+      No Language Models: "Nog geen"
+      Delete Language Model: "Taalmodel {source} naar {target} verwijderen"
     Avoid translation:
       Avoid translation: Onvertaalde videotekst verkiezen
       Disabled: Uitgeschakeld
@@ -2695,6 +2704,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 kijker in totaal | {count} kijkers in totaal"
     Show Viewers: "Kijkers per kanaal tonen"
+  Translate Chat Automatically: "Berichten automatisch vertalen"
+  Translate Chat Message: "Bericht vertalen"
+  Show Original Chat Message: "Origineel bericht tonen"
+  Translating Chat Message: "Bericht wordt vertaald"
 Playlist:
   Jump to Current Video: "Naar huidige video springen"
   Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
@@ -2967,7 +2980,7 @@ Tooltips:
     Watch Posted Comments: "Reacties die je hier plaatst, worden automatisch gevolgd op antwoorden, zolang meldingen over antwoorden aanstaan in de meldingsinstellingen."
     Add to YouTube Watch History: "Voegt de video's die je afspeelt toe aan je YouTube-kijkgeschiedenis, zodat aanbevelingen ervan leren, tenzij die op YouTube is onderbroken."
     YouTube Watch History: "Of YouTube de video's die u met dit kanaal bekijkt, op alle apparaten opslaat. Als u dit uitschakelt, wordt de kijkgeschiedenis op YouTube onderbroken."
-    Rate Videos: "Toont knoppen om video's en posts leuk of niet leuk te vinden. Om je beoordeling te tonen, wordt elke video die je opent met je account op YouTube opgezocht, zodat YouTube weet welke video's je opent, ook als ze niet aan je kijkgeschiedenis worden toegevoegd. Beoordelingen van posts worden niet opgezocht, dus alleen de beoordelingen die je hier geeft worden getoond."
+    Show Ratings From YouTube: "Wat je hier leuk of niet leuk vindt, wordt altijd getoond. Dit toont ook wat je elders leuk of niet leuk vond, bij video's, reacties en de nieuwste posts van een kanaal. Om die te vinden, worden de video's, reacties en posts die je opent met je account op YouTube opgezocht, zodat YouTube weet wat je opent, ook als het niet aan je kijkgeschiedenis wordt toegevoegd. Stemmen in polls en vind-ik-leuks van oudere posts kunnen niet worden opgezocht."
     Sync Subscriptions: "Houdt ‘Alle kanalen’ en je YouTube-abonnementen in beide richtingen gesynchroniseerd. Opzeggen op YouTube verwijdert een kanaal uit elk profiel."
     Sync Playlists: "Uw YouTube-afspeellijsten, ‘Later bekijken’ en ‘Video's die ik leuk vind’ verschijnen in ‘Jouw afspeellijsten’, en wijzigingen die u er hier in aanbrengt, worden ook op YouTube doorgevoerd. Ze worden niet gesynchroniseerd met uw andere apparaten en niet meegenomen wanneer u alle afspeellijsten exporteert of een back-up van uw gegevens maakt. Wanneer u dit uitschakelt of uitlogt, kunt u ze als gewone afspeellijsten op dit apparaat behouden. Hoe dan ook blijven ze op YouTube staan."
     Play With Account: "Probeert video's die YouTube zonder inloggen blokkeert, zoals video's met een leeftijdsbeperking, meteen opnieuw met je account. YouTube ziet dan dat je ze afspeelt."
@@ -3335,6 +3348,7 @@ Downloads:
     Moving Files: 'Bestanden verplaatsen…'
     Saving: 'Opslaan in de downloadmap…'
     Fixing File: 'Het mediabestand herstellen…'
+    Time Left: 'nog {time}'
   Log:
     Show: 'yt-dlp-log tonen'
     Title: 'yt-dlp-log'
@@ -3391,9 +3405,19 @@ Channels:
   Last Upload: Laatste upload {time}
   Inactive Channels: Inactieve kanalen
   Inactive Notification: 1 geabonneerd kanaal heeft al {period} niets geüpload | {count} geabonneerde kanalen hebben al {period} niets geüpload
+  Last Upload Unknown: Laatste upload onbekend
+  Refresh Failed: Vernieuwen mislukt
+  List View: Lijstweergave
+  Grid View: Rasterweergave
+  Channel Column: Kanaal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Deabonneren van 1 kanaal? | Deabonneren van {count} kanalen?
+  Selected Channels Hidden: 1 daarvan wordt niet getoond met de huidige zoekopdracht, filter of groep. | {count} daarvan worden niet getoond met de huidige zoekopdracht, filter of groep.
+  Unsubscribed From Channels: Gedeabonneerd van 1 kanaal | Gedeabonneerd van {count} kanalen
   Sort By:
     Last Upload Newest: Laatste upload (nieuwste)
     Last Upload Oldest: Laatste upload (oudste)
+    Recently Added: Recent toegevoegd
 Search Bar:
   Use Suggestion: Suggestie gebruiken
   Open Search Container: Zoekveld openen
@@ -3593,6 +3617,8 @@ Subscription Groups:
   Show Channels in All: Kanalen weergeven in Alles
   Show Channels in All Description: Indien uitgeschakeld worden kanalen die alleen in deze groep zitten verborgen in de abonnementsfeed Alles.
   All Hidden From All: Alle kanalen in het huidige profiel zijn verborgen in de feed Alles.
+  Ungrouped: Zonder groep
+  No Ungrouped Channels: Elk kanaal in het huidige profiel zit in een groep.
 Yattee Server:
   API Error (Click to copy): Fout in Yattee-server (Klik om te kopiëren)
   Unsupported page: Deze pagina is niet beschikbaar met de Yattee-server. Schakel ‘{fallbackSetting}’ in om deze met de lokale API te laden.
@@ -3729,6 +3755,11 @@ Incognito Tab: Incognitotabblad
 Text Translation:
   Translating, please wait: Vertalen, even geduld
   Translation failed: Vertalen mislukt
+  Downloading Language Model: "Taalmodel {source} naar {target} ({size}) wordt gedownload van {host}"
+  Language Not Available On Device: "Tekst in het {language} kan op dit apparaat niet worden vertaald"
+  Unknown Language: "De taal van deze tekst is onbekend"
+  Already In Language: "Dit bericht is al in het {language}"
+  Browser Not Allowed To Download: "Mozilla laat alleen Firefox en Safari zijn taalmodellen downloaden. Open de webapp in een van beide om op het apparaat te vertalen."
 Invidious:
   Errors:
     Not configured: Er is geen Invidious-instantie geconfigureerd. Kies er een in Instellingen → Geavanceerd.
@@ -3924,6 +3955,13 @@ Twitch Chat:
     No Permission: "Je hebt geen toestemming om dat te doen."
     Bad Characters: "Je bericht is niet verzonden omdat het tekens bevat die Twitch niet kan verwerken."
     Unknown Command: "Twitch kent deze opdracht niet."
+  Translate Your Messages: "Je berichten vertalen"
+  Stop Translating Your Messages: "Je berichten niet meer vertalen"
+  Translate Into: "Vertalen naar"
+  Sends As: "Wordt verzonden:"
+  Translation Preview Hint: "Je berichten worden in deze taal verzonden."
+  Translation Failed: "Je bericht is niet verzonden omdat het niet vertaald kon worden: {error}"
+  Translation Preview Hint YouTube: "Verzenden vertaalt je bericht met YouTube en toont het hier. Druk nogmaals op Verzenden om het te versturen."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken

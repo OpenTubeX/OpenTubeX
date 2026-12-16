@@ -303,12 +303,12 @@ test('changes subscription settings for selected channels', async ({ app, attach
 
   await selectAll.click()
   await expect(selectionToolbar).toContainText(`${subscriptions.length} selected`)
-  await expect(page.getByRole('checkbox', { name: 'Alpha Channel' }))
-    .toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('checkbox', { name: 'Alpha Channel' })).toBeChecked()
   await selectNone.click()
 
-  await page.getByRole('checkbox', { name: 'Alpha Channel' }).click()
-  await page.getByRole('checkbox', { name: 'Channel 01' }).click()
+  // The label covers the shared checkbox's input, as for the mouse
+  await page.getByRole('group', { name: 'Alpha Channel' }).locator('.channelSelectionOption label').click()
+  await page.getByRole('group', { name: 'Channel 01' }).locator('.channelSelectionOption label').click()
   await expect(selectionToolbar).toContainText('2 selected')
 
   const bulkSettings = page.locator('.bulkFeedTypeSettings')

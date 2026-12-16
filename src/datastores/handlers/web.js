@@ -74,6 +74,15 @@ export const feedCache = {
   onChange: () => {},
 }
 
+// The app has one window, so no other window changes the account ratings
+export const accountRatings = {
+  find: () => baseHandlers.accountRatings.find(),
+  save: rating => baseHandlers.accountRatings.save(rating),
+  delete: ids => baseHandlers.accountRatings.delete(ids).then(() => null),
+  deleteSignIn: signInId => baseHandlers.accountRatings.deleteSignIn(signInId).then(() => null),
+  onChange: () => {},
+}
+
 // For the settings we use the wrapper class to hide some methods only needed in the Electron main process
 export { Settings as settings }
 

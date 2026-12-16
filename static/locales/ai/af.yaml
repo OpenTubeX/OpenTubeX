@@ -385,7 +385,6 @@ Subscriptions:
     Platform Description: Volg kanale op {platform} om hul oplaaie in die Platforms-oortjie van u intekeninge te sien. Vind kanale met die soekfunksie, of voeg hulle by met die adres van hul bladsy. Hul media speel met yt-dlp.
     Add Channel: Voeg kanaal by
     Search Or Paste Channel: Soek of plak ’n kanaaladres
-    Invalid Channel: Voer die adres van ’n kanaalbladsy op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili of media.ccc.de in.
     Channel Not Found: Daar is geen kanaal by hierdie adres nie.
     Channel Already Followed: U volg reeds hierdie kanaal.
     Channel Could Not Be Loaded: Die kanaal kon nie gelaai word nie.
@@ -414,9 +413,19 @@ Channels:
   Last Upload: Laaste oplaai {time}
   Inactive Channels: Onaktiewe kanale
   Inactive Notification: 1 ingetekende kanaal het al {period} lank niks opgelaai nie | {count} ingetekende kanale het al {period} lank niks opgelaai nie
+  Last Upload Unknown: Laaste oplaai onbekend
+  Refresh Failed: Verfrissing het misluk
+  List View: Lysaansig
+  Grid View: Roosteraansig
+  Channel Column: Kanaal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Teken by 1 kanaal uit? | Teken by {count} kanale uit?
+  Selected Channels Hidden: 1 daarvan word nie met die huidige soektog, filter of groep gewys nie. | {count} daarvan word nie met die huidige soektog, filter of groep gewys nie.
+  Unsubscribed From Channels: By 1 kanaal uitgeteken | By {count} kanale uitgeteken
   Sort By:
     Last Upload Newest: Laaste oplaai (nuutste)
     Last Upload Oldest: Laaste oplaai (oudste)
+    Recently Added: Onlangs bygevoeg
 Subscription Groups:
   Groups: Groepe
   All: Alles
@@ -436,6 +445,8 @@ Subscription Groups:
   Show Channels in All: Wys kanale in Alles
   Show Channels in All Description: Wanneer gedeaktiveer, word kanale wat net in hierdie groep is, uit die Alles-intekeningstroom versteek.
   All Hidden From All: Alle kanale in die huidige profiel word uit die Alles-stroom versteek.
+  Ungrouped: Sonder groep
+  No Ungrouped Channels: Elke kanaal in die huidige profiel is in 'n groep.
 Trending:
   Trending: Stygend
   Music: Musiek
@@ -684,7 +695,8 @@ Settings:
     Keep Playlists: "Hou afspeellyste"
     Remove Playlists: "Verwyder van hierdie toestel"
     Keep Playlists Failed: "Kon nie die afspeellyste hou nie: {error}"
-    Rate Videos: "Hou van en hou nie van video's en plasings nie"
+    Show Ratings From YouTube: "Wys waarvan jy op YouTube hou en nie hou nie"
+    Ratings Notice: "Wanneer dit af is, word net gewys waarvan jy in OpenTubeX hou of nie hou nie, nie dié van ander YouTube-apps nie."
     Sync Now: "Sinkroniseer nou"
     Synced: "Met YouTube gesinkroniseer"
     Sync Failed: "Kon nie met YouTube sinkroniseer nie: {error}"
@@ -920,6 +932,15 @@ Settings:
       Choose Language: Kies ’n taal
       Description: Teks in die toeptaal word reeds uitgesluit. Voeg enige ander tale by wat u kan lees. Onvertaalde videoteks en outomatiese oorklankings gebruik ook hierdie lys.
       Remove Language: Vertaal {language}-teks weer
+      Enable Live Chat Translations: "Aktiveer regstreekse kletsvertalings"
+      Auto-translate Live Chat: "Vertaal regstreekse klets outomaties"
+      Translation Service: "Vertaaldiens"
+      YouTube: "YouTube"
+      On This Device: "Op hierdie toestel"
+      Device Description: "Vertaal sonder om teks enige plek heen te stuur, met Mozilla se taalmodelle. Elke taal se model word van {host} afgelaai die eerste keer dat u daardie taal vertaal."
+      Language Models: "Afgelaaide taalmodelle"
+      No Language Models: "Nog geen"
+      Delete Language Model: "Verwyder die taalmodel vir {source} na {target}"
     Avoid translation:
       Avoid translation: Verkies onvertaalde videoteks
       Disabled: Gedeaktiveer
@@ -2910,6 +2931,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 kyk in totaal | {count} kyk in totaal"
     Show Viewers: "Wys elke kanaal se kykers"
+  Translate Chat Automatically: "Vertaal boodskappe outomaties"
+  Translate Chat Message: "Vertaal boodskap"
+  Show Original Chat Message: "Wys oorspronklike boodskap"
+  Translating Chat Message: "Vertaal tans boodskap"
 Playlist:
   Jump to Current Video: "Spring na huidige video"
   Sort Loading Progress: "Laai video’s om te sorteer: {loaded} van {total}"
@@ -3183,7 +3208,7 @@ Tooltips:
     Sync Playlists: "U YouTube-afspeellyste, “Kyk later” en “Video’s waarvan gehou is” verskyn in “U afspeellyste”, en veranderinge wat u hier daaraan aanbring, word ook op YouTube aangebring. Hulle word nie na u ander toestelle gesinkroniseer of ingesluit wanneer u alle afspeellyste uitvoer of u data rugsteun nie. As u dit afskakel of afmeld, kan u hulle as gewone afspeellyste op hierdie toestel hou. Hulle bly in elk geval op YouTube."
     Add to YouTube Watch History: "Voeg die video’s wat u speel by u YouTube-kykgeskiedenis, sodat aanbevelings daaruit leer, tensy dit op YouTube onderbreek is."
     YouTube Watch History: "Of YouTube die video’s wat u met hierdie kanaal kyk, op elke toestel stoor. As u dit afskakel, word die kykgeskiedenis op YouTube onderbreek."
-    Rate Videos: "Wys knoppies om van video's en plasings te hou of nie te hou nie. Om jou gradering te wys, word elke video wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer watter video's jy oopmaak, selfs wanneer hulle nie by jou kykgeskiedenis gevoeg word nie. Graderings van plasings word nie opgesoek nie, so net dié wat jy hier gee, word gewys."
+    Show Ratings From YouTube: "Waarvan jy hier hou of nie hou nie, word altyd gewys. Dit wys ook dié wat jy elders gegee het, op video's, kommentaar en 'n kanaal se nuutste plasings. Om hulle te vind, word die video's, kommentaar en plasings wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer wat jy oopmaak, selfs wanneer dit nie by jou kykgeskiedenis gevoeg word nie. Stemme in peilings en hou-van's op ouer plasings kan nie opgesoek word nie."
     Play With Account: "Probeer video’s wat YouTube sonder aanmelding blokkeer, soos dié met ’n ouderdomsbeperking, dadelik weer met jou rekening. YouTube sien dan dat jy hulle speel."
   General Settings:
     Translate Automatically: "Elke vertaling is 'n versoek aan YouTube. Outomatiese vertaling stuur baie meer daarvan, wat dit meer waarskynlik maak dat YouTube versoeke van jou verbinding tydelik beperk."
@@ -3562,6 +3587,7 @@ Downloads:
     Moving Files: 'Skuif lêers…'
     Saving: 'Stoor in die aflaaivouer…'
     Fixing File: 'Herstel die medialêer…'
+    Time Left: 'nog {time}'
   Log:
     Show: 'Wys yt-dlp-logboek'
     Title: 'yt-dlp-logboek'
@@ -3867,6 +3893,11 @@ Incognito Tab: Incognito-oortjie
 Text Translation:
   Translating, please wait: Vertaal tans, wag asseblief
   Translation failed: Vertaling het misluk
+  Downloading Language Model: "Laai tans die taalmodel vir {source} na {target} ({size}) van {host} af"
+  Language Not Available On Device: "{language} kan nie op hierdie toestel vertaal word nie"
+  Unknown Language: "Die taal van hierdie teks is onbekend"
+  Already In Language: "Hierdie boodskap is reeds in {language}"
+  Browser Not Allowed To Download: "Mozilla laat slegs Firefox en Safari toe om sy taalmodelle af te laai. Maak die webtoepassing in een daarvan oop om op die toestel te vertaal."
 Invidious:
   Errors:
     Not configured: Geen Invidious-instansie is gekonfigureer nie. Kies een onder Instellings → Gevorderd.
@@ -4062,6 +4093,13 @@ Twitch Chat:
     No Permission: "Jy het nie toestemming om dit te doen nie."
     Bad Characters: "Jou boodskap is nie gestuur nie omdat dit karakters bevat wat Twitch nie kan verwerk nie."
     Unknown Command: "Twitch ken nie hierdie opdrag nie."
+  Translate Your Messages: "Vertaal jou boodskappe"
+  Stop Translating Your Messages: "Hou op om jou boodskappe te vertaal"
+  Translate Into: "Vertaal na"
+  Sends As: "Stuur:"
+  Translation Preview Hint: "Jou boodskappe word in hierdie taal gestuur."
+  Translation Failed: "Jou boodskap is nie gestuur nie omdat dit nie vertaal kon word nie: {error}"
+  Translation Preview Hint YouTube: "Stuur vertaal jou boodskap met YouTube en wys dit hier. Druk weer Stuur om dit te stuur."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes

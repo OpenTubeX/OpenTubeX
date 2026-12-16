@@ -303,7 +303,6 @@ Subscriptions:
     Platform Description: Suivez des chaînes sur {platform} pour voir leurs mises en ligne dans l’onglet Plateformes de vos abonnements. Trouvez des chaînes avec la recherche ou ajoutez-les par l’adresse de leur page. Leurs médias sont lus avec yt-dlp.
     Add Channel: Ajouter une chaîne
     Search Or Paste Channel: Recherchez ou collez l'adresse d'une chaîne
-    Invalid Channel: Saisissez l’adresse de la page d’une chaîne sur Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ou media.ccc.de.
     Channel Not Found: Il n’y a aucune chaîne à cette adresse.
     Channel Already Followed: Vous suivez déjà cette chaîne.
     Channel Could Not Be Loaded: Impossible de charger la chaîne.
@@ -469,7 +468,8 @@ Settings:
     Keep Playlists: "Conserver les playlists"
     Remove Playlists: "Retirer de cet appareil"
     Keep Playlists Failed: "Impossible de conserver les playlists : {error}"
-    Rate Videos: "Aimer et ne pas aimer les vidéos et les posts"
+    Show Ratings From YouTube: "Afficher vos J’aime et Je n’aime pas de YouTube"
+    Ratings Notice: "Si cette option est désactivée, seuls les J’aime et Je n’aime pas que vous donnez dans OpenTubeX s’affichent, pas ceux des autres applications YouTube."
     Sync Subscriptions: "Synchroniser les abonnements avec YouTube"
     Sync Playlists: "Synchroniser les playlists avec YouTube"
     Sync Now: "Synchroniser maintenant"
@@ -701,6 +701,15 @@ Settings:
       Choose Language: Choisir une langue
       Description: Le texte dans la langue de l’application est déjà exclu. Ajoutez les autres langues que vous comprenez. Le texte non traduit des vidéos et les doublages automatiques utilisent aussi cette liste.
       Remove Language: Traduire à nouveau le texte en {language}
+      Enable Live Chat Translations: "Activer la traduction du chat en direct"
+      Auto-translate Live Chat: "Traduire automatiquement le chat en direct"
+      Translation Service: "Service de traduction"
+      YouTube: "YouTube"
+      On This Device: "Sur cet appareil"
+      Device Description: "Traduit sans envoyer le texte nulle part, grâce aux modèles de langue de Mozilla. Le modèle de chaque langue est téléchargé depuis {host} la première fois que vous traduisez cette langue."
+      Language Models: "Modèles de langue téléchargés"
+      No Language Models: "Aucun pour l’instant"
+      Delete Language Model: "Supprimer le modèle de langue {source} vers {target}"
     Avoid translation:
       Avoid translation: Préférer le texte non traduit des vidéos
       Disabled: Désactivé
@@ -2601,6 +2610,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} spectateur au total | {count} de spectateurs au total | {count} spectateurs au total"
     Show Viewers: "Afficher les spectateurs de chaque chaîne"
+  Translate Chat Automatically: "Traduire automatiquement les messages"
+  Translate Chat Message: "Traduire le message"
+  Show Original Chat Message: "Afficher le message original"
+  Translating Chat Message: "Traduction du message en cours"
 Playlist:
   Jump to Current Video: "Aller à la vidéo en cours"
   Sort Loading Progress: "Chargement des vidéos à trier : {loaded} sur {total}"
@@ -2870,7 +2883,7 @@ Tooltips:
     Watch Posted Comments: "Les commentaires que vous publiez ici sont suivis automatiquement pour détecter les réponses, tant que les notifications de réponses sont activées dans les paramètres des notifications."
     Add to YouTube Watch History: "Ajoute les vidéos que vous lisez à votre historique de visionnage YouTube, afin que les recommandations en tiennent compte, sauf s’il est suspendu sur YouTube."
     YouTube Watch History: "Indique si YouTube enregistre les vidéos que vous regardez avec cette chaîne, sur tous les appareils. Désactiver cette option suspend l’historique de visionnage sur YouTube."
-    Rate Videos: "Affiche les boutons J’aime et Je n’aime pas sur les vidéos et les posts. Pour afficher votre note, chaque vidéo que vous ouvrez est consultée sur YouTube avec votre compte : YouTube sait donc quelles vidéos vous ouvrez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage. Les notes des posts ne sont pas consultées : seules celles que vous donnez ici s’affichent."
+    Show Ratings From YouTube: "Les J’aime et Je n’aime pas que vous donnez ici s’affichent toujours. Cette option affiche aussi ceux que vous avez donnés ailleurs, sur des vidéos, des commentaires et les posts les plus récents d’une chaîne. Pour les trouver, les vidéos, commentaires et posts que vous ouvrez sont consultés sur YouTube avec votre compte : YouTube sait donc ce que vous ouvrez, même lorsque ce n’est pas ajouté à votre historique de visionnage. Les votes dans les sondages et les J’aime des posts plus anciens ne peuvent pas être consultés."
     Sync Subscriptions: "Synchronise dans les deux sens « Toutes les chaînes » et vos abonnements YouTube. Se désabonner sur YouTube retire la chaîne de tous les profils."
     Sync Playlists: "Vos playlists YouTube, « À regarder plus tard » et « Vidéos J’aime » apparaissent dans « Vos playlists », et les modifications que vous y apportez ici sont aussi effectuées sur YouTube. Elles ne sont pas synchronisées avec vos autres appareils, ni incluses lorsque vous exportez toutes les playlists ou sauvegardez vos données. Lorsque vous désactivez cette option ou vous déconnectez, vous pouvez les conserver sur cet appareil comme playlists ordinaires. Dans tous les cas, elles restent sur YouTube."
     Play With Account: "Recharge immédiatement avec votre compte les vidéos que YouTube bloque sans connexion, comme celles soumises à une limite d’âge. YouTube voit alors que vous les lisez."
@@ -3234,6 +3247,7 @@ Downloads:
     Moving Files: 'Déplacement des fichiers…'
     Saving: 'Enregistrement dans le dossier de téléchargement…'
     Fixing File: 'Réparation du fichier multimédia…'
+    Time Left: 'temps restant : {time}'
   Log:
     Show: 'Afficher le journal de yt-dlp'
     Title: 'Journal de yt-dlp'
@@ -3290,9 +3304,19 @@ Channels:
   Last Upload: Dernière mise en ligne {time}
   Inactive Channels: Chaînes inactives
   Inactive Notification: '{count} chaîne abonnée n’a rien mis en ligne depuis {period} | {count} de chaînes abonnées n’ont rien mis en ligne depuis {period} | {count} chaînes abonnées n’ont rien mis en ligne depuis {period}'
+  Last Upload Unknown: Dernière mise en ligne inconnue
+  Refresh Failed: Échec de l’actualisation
+  List View: Vue en liste
+  Grid View: Vue en grille
+  Channel Column: Chaîne
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Se désabonner de {count} chaîne ? | Se désabonner de {count} de chaînes ? | Se désabonner de {count} chaînes ?
+  Selected Channels Hidden: '{count} d’entre elles n’est pas affichée avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels.'
+  Unsubscribed From Channels: Désabonné de {count} chaîne | Désabonné de {count} de chaînes | Désabonné de {count} chaînes
   Sort By:
     Last Upload Newest: Dernière mise en ligne (la plus récente)
     Last Upload Oldest: Dernière mise en ligne (la plus ancienne)
+    Recently Added: Ajoutées récemment
 Theme Discovery:
   Discover Themes: "Découvrir des thèmes"
   Refresh: "Actualiser"
@@ -3491,6 +3515,8 @@ Subscription Groups:
   Show Channels in All: Afficher les chaînes dans Tous
   Show Channels in All Description: Lorsque cette option est désactivée, les chaînes présentes uniquement dans ce groupe sont masquées du flux d’abonnements Tous.
   All Hidden From All: Toutes les chaînes du profil actuel sont masquées du flux Tous.
+  Ungrouped: Sans groupe
+  No Ungrouped Channels: Chaque chaîne du profil actuel fait partie d’un groupe.
 Yattee Server:
   API Error (Click to copy): Erreur du serveur Yattee (Cliquez pour copier)
   Unsupported page: Cette page n’est pas disponible avec le serveur Yattee. Activez « {fallbackSetting} » pour la charger avec l’API locale.
@@ -3625,6 +3651,11 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Traduction en cours, veuillez patienter
   Translation failed: Échec de la traduction
+  Downloading Language Model: "Téléchargement du modèle de langue {source} vers {target} ({size}) depuis {host}"
+  Language Not Available On Device: "Le texte en {language} ne peut pas être traduit sur cet appareil"
+  Unknown Language: "La langue de ce texte est inconnue"
+  Already In Language: "Ce message est déjà en {language}"
+  Browser Not Allowed To Download: "Mozilla n’autorise le téléchargement de ses modèles de langue que dans Firefox et Safari. Ouvrez l’application web dans l’un d’eux pour traduire sur l’appareil."
 Invidious:
   Errors:
     Not configured: Aucune instance Invidious n’est configurée. Sélectionnez-en une dans Paramètres → Avancé.
@@ -3820,6 +3851,13 @@ Twitch Chat:
     No Permission: "Vous n'avez pas l'autorisation de faire cela."
     Bad Characters: "Votre message n'a pas été envoyé, car il contient des caractères que Twitch ne peut pas traiter."
     Unknown Command: "Twitch ne connaît pas cette commande."
+  Translate Your Messages: "Traduire vos messages"
+  Stop Translating Your Messages: "Ne plus traduire vos messages"
+  Translate Into: "Traduire en"
+  Sends As: "Sera envoyé :"
+  Translation Preview Hint: "Vos messages sont envoyés dans cette langue."
+  Translation Failed: "Votre message n’a pas été envoyé, car il n’a pas pu être traduit : {error}"
+  Translation Preview Hint YouTube: "Envoyer traduit votre message avec YouTube et l’affiche ici. Appuyez de nouveau sur Envoyer pour l’envoyer."
 Emote Picker:
   Emotes: Émoticônes
   Search Emotes: Rechercher des émoticônes

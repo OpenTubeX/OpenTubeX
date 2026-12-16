@@ -9,6 +9,7 @@ export {
   subscriptionCache as DBSubscriptionCacheHandlers,
   feedCache as DBFeedCacheHandlers,
   channelIndex as DBChannelIndexHandlers,
+  accountRatings as DBAccountRatingHandlers,
   compactAllDatastores,
   backupLibrary,
 } from 'DB_HANDLERS_ELECTRON_RENDERER_OR_WEB'

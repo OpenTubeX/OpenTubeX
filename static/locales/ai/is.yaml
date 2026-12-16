@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Fylgdu rásum á {platform} til að sjá það sem þær hlaða upp í flipanum Vettvangar í áskriftunum þínum. Finndu rásir með leitinni eða bættu þeim við með slóð síðunnar þeirra. Efni þeirra er spilað með yt-dlp.
     Add Channel: Bæta við rás
     Search Or Paste Channel: Leitaðu eða límdu inn slóð rásar
-    Invalid Channel: Sláðu inn slóð á rásarsíðu á Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili eða media.ccc.de.
     Channel Not Found: Engin rás er á þessari slóð.
     Channel Already Followed: Þú fylgir þessari rás nú þegar.
     Channel Could Not Be Loaded: Ekki tókst að hlaða rásinni.
@@ -496,7 +495,8 @@ Settings:
     Keep Playlists: "Halda spilunarlistum"
     Remove Playlists: "Fjarlægja úr þessu tæki"
     Keep Playlists Failed: "Ekki tókst að halda spilunarlistunum: {error}"
-    Rate Videos: "Líka við og líka ekki við myndskeið og færslur"
+    Show Ratings From YouTube: "Sýna það sem þú hefur líkað við og ekki líkað við á YouTube"
+    Ratings Notice: "Þegar slökkt er á þessu birtist aðeins það sem þú líkar við og líkar ekki við í OpenTubeX, ekki það sem þú gerðir í öðrum YouTube-forritum."
     Sync Subscriptions: "Samstilla áskriftir við YouTube"
     Sync Playlists: "Samstilla spilunarlista við YouTube"
     Sync Now: "Samstilla núna"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: Veldu tungumál
       Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið. Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
       Remove Language: Þýða texta á {language} aftur
+      Enable Live Chat Translations: "Virkja þýðingar á spjalli í beinni"
+      Auto-translate Live Chat: "Þýða spjall í beinni sjálfkrafa"
+      Translation Service: "Þýðingaþjónusta"
+      YouTube: "YouTube"
+      On This Device: "Á þessu tæki"
+      Device Description: "Þýðir án þess að senda texta neitt, með tungumálalíkönum frá Mozilla. Líkan hvers tungumáls er sótt frá {host} í fyrsta skipti sem þú þýðir það tungumál."
+      Language Models: "Sótt tungumálalíkön"
+      No Language Models: "Engin enn"
+      Delete Language Model: "Eyða tungumálalíkaninu {source} → {target}"
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
@@ -2645,6 +2654,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "{count} horfir samtals | {count} horfa samtals"
     Show Viewers: "Sýna áhorfendur hverrar rásar"
+  Translate Chat Automatically: "Þýða skilaboð sjálfkrafa"
+  Translate Chat Message: "Þýða skilaboð"
+  Show Original Chat Message: "Sýna upprunaleg skilaboð"
+  Translating Chat Message: "Þýði skilaboð"
 Playlist:
   Jump to Current Video: "Fara í núverandi myndskeið"
   Sort Loading Progress: "Hleð myndskeiðum til röðunar: {loaded} af {total}"
@@ -2915,7 +2928,7 @@ Tooltips:
     Watch Posted Comments: "Athugasemdir sem þú birtir hér eru vaktaðar sjálfkrafa fyrir svör, svo lengi sem kveikt er á tilkynningum um svör í tilkynningastillingum."
     Add to YouTube Watch History: "Bætir myndskeiðum sem þú spilar við áhorfsferilinn þinn á YouTube, svo meðmæli læri af þeim, nema ferillinn sé í bið á YouTube."
     YouTube Watch History: "Hvort YouTube vistar myndskeiðin sem þú horfir á með þessari rás, á öllum tækjum. Ef slökkt er á þessu er gert hlé á áhorfsferlinum á YouTube."
-    Rate Videos: "Sýnir hnappa til að líka við og líka ekki við myndskeið og færslur. Til að sýna einkunnina þína er hvert myndskeið sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvaða myndskeið þú opnar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn. Einkunnum færslna er ekki flett upp, svo aðeins þær sem þú gefur hér birtast."
+    Show Ratings From YouTube: "Það sem þú líkar við og líkar ekki við hér birtist alltaf. Þetta sýnir líka það sem þú gerðir annars staðar, á myndskeiðum, athugasemdum og nýjustu færslum rásar. Til að finna það er myndskeiðum, athugasemdum og færslum sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvað þú opnar, jafnvel þegar því er ekki bætt við áhorfsferilinn þinn. Ekki er hægt að fletta upp atkvæðum í könnunum og því sem þú líkaðir við í eldri færslum."
     Sync Subscriptions: "Samstillir „Allar rásir“ og YouTube-áskriftirnar þínar, í báðar áttir. Ef þú segir upp áskrift á YouTube er rásin fjarlægð úr öllum notkunarsniðum."
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
     Play With Account: "Reynir strax aftur með reikningnum þínum við myndskeið sem YouTube lokar á án innskráningar, t.d. aldurstakmörkuð myndskeið. YouTube sér þá að þú spilar þau."
@@ -3279,6 +3292,7 @@ Downloads:
     Moving Files: 'Færi skrár…'
     Saving: 'Vista í niðurhalsmöppuna…'
     Fixing File: 'Laga miðlaskrána…'
+    Time Left: '{time} eftir'
   Log:
     Show: 'Sýna yt-dlp-annál'
     Title: 'yt-dlp-annáll'
@@ -3335,9 +3349,19 @@ Channels:
   Last Upload: Síðasta upphleðsla {time}
   Inactive Channels: Óvirkar rásir
   Inactive Notification: '{period} án upphleðslu: {count} rás í áskrift | {period} án upphleðslu: {count} rásir í áskrift'
+  Last Upload Unknown: Síðasta upphleðsla óþekkt
+  Refresh Failed: Uppfærsla mistókst
+  List View: Listasýn
+  Grid View: Reitasýn
+  Channel Column: Rás
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Hætta áskrift að {count} rás? | Hætta áskrift að {count} rásum?
+  Selected Channels Hidden: '{count} þeirra er ekki sýnd með núverandi leit, síu eða hópi. | {count} þeirra eru ekki sýndar með núverandi leit, síu eða hópi.'
+  Unsubscribed From Channels: Hætt í áskrift að {count} rás | Hætt í áskrift að {count} rásum
   Sort By:
     Last Upload Newest: Síðasta upphleðsla (nýjast)
     Last Upload Oldest: Síðasta upphleðsla (elst)
+    Recently Added: Nýlega bætt við
 Theme Discovery:
   Discover Themes: "Finna þemu"
   Refresh: "Endurhlaða"
@@ -3536,6 +3560,8 @@ Subscription Groups:
   Show Channels in All: Sýna rásir í Allt
   Show Channels in All Description: Þegar slökkt er á þessu eru rásir sem tilheyra aðeins þessum hópi faldar í áskriftarstraumnum Allt.
   All Hidden From All: Allar rásir í núverandi sniði eru faldar í straumnum Allt.
+  Ungrouped: Án hóps
+  No Ungrouped Channels: Allar rásir í núverandi sniði eru í hópi.
 Yattee Server:
   API Error (Click to copy): Villa í Yattee-netþjóni (smella til að afrita)
   Unsupported page: Þessi síða er ekki tiltæk með Yattee-netþjóninum. Kveiktu á „{fallbackSetting}“ til að sækja hana með staðværa API-kerfisviðmótinu.
@@ -3672,6 +3698,11 @@ Incognito Tab: Huliðsflipi
 Text Translation:
   Translating, please wait: Þýði, bíddu aðeins
   Translation failed: Ekki tókst að þýða
+  Downloading Language Model: "Sæki tungumálalíkanið {source} → {target} ({size}) frá {host}"
+  Language Not Available On Device: "Ekki er hægt að þýða texta á {language} á þessu tæki"
+  Unknown Language: "Tungumál þessa texta er óþekkt"
+  Already In Language: "Þessi skilaboð eru þegar á {language}"
+  Browser Not Allowed To Download: "Mozilla leyfir aðeins Firefox og Safari að sækja tungumálalíkön sín. Opnaðu vefforritið í öðrum hvorum til að þýða í tækinu."
 Invidious:
   Errors:
     Not configured: Ekkert Invidious-tilvik er stillt. Veldu eitt í Stillingar → Ítarlegt.
@@ -3867,6 +3898,13 @@ Twitch Chat:
     No Permission: "Þú hefur ekki heimild til að gera þetta."
     Bad Characters: "Skilaboðin þín voru ekki send því þau innihalda stafi sem Twitch getur ekki unnið úr."
     Unknown Command: "Twitch þekkir ekki þessa skipun."
+  Translate Your Messages: "Þýða skilaboðin þín"
+  Stop Translating Your Messages: "Hætta að þýða skilaboðin þín"
+  Translate Into: "Þýða á"
+  Sends As: "Verður sent:"
+  Translation Preview Hint: "Skilaboðin þín eru send á þessu tungumáli."
+  Translation Failed: "Skilaboðin þín voru ekki send því ekki tókst að þýða þau: {error}"
+  Translation Preview Hint YouTube: "Senda þýðir skilaboðin þín með YouTube og sýnir þau hér. Ýttu aftur á Senda til að senda þau."
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

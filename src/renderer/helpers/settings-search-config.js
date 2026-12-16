@@ -604,7 +604,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'youtube-account',
     key: 'Settings.YouTube Account Settings',
-    include: new Set(['YouTube Account Settings', 'Sign In', 'Sign Out', 'Sync Subscriptions', 'Sync Playlists', 'YouTube Watch History', 'Add to YouTube Watch History', 'Import Watch History', 'Rate Videos', 'Watch Posted Comments', 'Play With Account']),
+    include: new Set(['YouTube Account Settings', 'Sign In', 'Sign Out', 'Sync Subscriptions', 'Sync Playlists', 'YouTube Watch History', 'Add to YouTube Watch History', 'Import Watch History', 'Show Ratings From YouTube', 'Watch Posted Comments', 'Play With Account']),
     electronOnly: true,
     capacitorSupported: true,
     tab: 'youtube-account'
@@ -790,7 +790,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Reduced Motion': ['Reduced Motion'],
     'Avoid translation': ['Avoid translation', 'Untranslated Languages'],
     'Content Language': ['Content Language'],
-    'Comment Translation': ['Translation', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
+    'Comment Translation': ['Translation', 'Translation Service', 'Language Models', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
     'Preferred API Backend': ['Preferred API Backend'],
     'Yattee Server': ['Server URL', 'Username', 'Password', 'Proxy Videos', 'Test Connection'],
     'Playlist View Type': ['Playlist View Type'],

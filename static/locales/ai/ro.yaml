@@ -330,7 +330,6 @@ Subscriptions:
     Platform Description: Urmărește canale de pe {platform} pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
     Add Channel: Adaugă canal
     Search Or Paste Channel: Căutați sau lipiți adresa unui canal
-    Invalid Channel: Introdu adresa paginii unui canal de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili sau media.ccc.de.
     Channel Not Found: Nu există niciun canal la această adresă.
     Channel Already Followed: Urmărești deja acest canal.
     Channel Could Not Be Loaded: Canalul nu a putut fi încărcat.
@@ -498,7 +497,8 @@ Settings:
     Keep Playlists: "Păstrați listele de redare"
     Remove Playlists: "Eliminați de pe acest dispozitiv"
     Keep Playlists Failed: "Listele de redare nu au putut fi păstrate: {error}"
-    Rate Videos: "Apreciază și nu aprecia videoclipuri și postări"
+    Show Ratings From YouTube: "Afișează aprecierile și neaprecierile tale de pe YouTube"
+    Ratings Notice: "Când este dezactivată, se afișează doar aprecierile și neaprecierile pe care le dați în OpenTubeX, nu și cele din alte aplicații YouTube."
     Sync Now: "Sincronizați acum"
     Synced: "Sincronizat cu YouTube"
     Sync Failed: "Sincronizarea cu YouTube nu a reușit: {error}"
@@ -728,6 +728,15 @@ Settings:
       Choose Language: Alegeți o limbă
       Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
       Remove Language: Tradu din nou textul în {language}
+      Enable Live Chat Translations: "Activează traducerea discuției în direct"
+      Auto-translate Live Chat: "Tradu automat discuția în direct"
+      Translation Service: "Serviciu de traducere"
+      YouTube: "YouTube"
+      On This Device: "Pe acest dispozitiv"
+      Device Description: "Traduce fără a trimite textul nicăieri, folosind modelele lingvistice Mozilla. Modelul fiecărei limbi se descarcă de pe {host} prima dată când traduceți din limba respectivă."
+      Language Models: "Modele lingvistice descărcate"
+      No Language Models: "Niciunul încă"
+      Delete Language Model: "Șterge modelul lingvistic din {source} în {target}"
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
@@ -2634,6 +2643,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 spectator în total | {count} spectatori în total | {count} de spectatori în total"
     Show Viewers: "Afișează spectatorii fiecărui canal"
+  Translate Chat Automatically: "Tradu automat mesajele"
+  Translate Chat Message: "Tradu mesajul"
+  Show Original Chat Message: "Afișează mesajul original"
+  Translating Chat Message: "Se traduce mesajul"
 Playlist:
   Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
@@ -2907,7 +2920,7 @@ Tooltips:
     Sync Playlists: "Listele dvs. de redare de pe YouTube, „Vizionează mai târziu” și „Videoclipuri apreciate” apar în „Listele tale de redare”, iar modificările pe care le faceți aici în ele se fac și pe YouTube. Acestea nu sunt sincronizate cu celelalte dispozitive ale dvs. și nu sunt incluse când exportați toate listele de redare sau faceți o copie de rezervă a datelor. Când dezactivați această opțiune sau vă deconectați, le puteți păstra pe acest dispozitiv ca liste de redare obișnuite. În orice caz, ele rămân pe YouTube."
     Add to YouTube Watch History: "Adaugă videoclipurile pe care le redați în istoricul vizionărilor YouTube, astfel încât recomandările să învețe din ele, cu excepția cazului în care istoricul este întrerupt pe YouTube."
     YouTube Watch History: "Dacă YouTube salvează videoclipurile pe care le vizionați cu acest canal, pe toate dispozitivele. Dezactivarea acestei opțiuni întrerupe istoricul vizionărilor pe YouTube."
-    Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
+    Show Ratings From YouTube: "Aprecierile și neaprecierile pe care le dai aici apar mereu. Această opțiune le afișează și pe cele date în altă parte, pe videoclipuri, comentarii și cele mai noi postări ale unui canal. Pentru a le găsi, videoclipurile, comentariile și postările pe care le deschizi sunt căutate pe YouTube cu contul tău, așa că YouTube află ce deschizi, chiar și atunci când nu este adăugat în istoricul de vizionare. Voturile din sondaje și aprecierile postărilor mai vechi nu pot fi căutate."
     Play With Account: "Reîncearcă imediat cu contul dvs. videoclipurile pe care YouTube le blochează fără conectare, cum ar fi cele cu restricție de vârstă. YouTube vede apoi că le redați."
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
@@ -3269,6 +3282,7 @@ Downloads:
     Moving Files: 'Se mută fișierele…'
     Saving: 'Se salvează în folderul de descărcare…'
     Fixing File: 'Se repară fișierul media…'
+    Time Left: 'au mai rămas {time}'
   Log:
     Show: 'Afișează jurnalul yt-dlp'
     Title: 'Jurnal yt-dlp'
@@ -3325,9 +3339,19 @@ Channels:
   Last Upload: Ultima încărcare {time}
   Inactive Channels: Canale inactive
   Inactive Notification: 1 canal la care sunteți abonat nu a mai încărcat nimic de {period} | {count} canale la care sunteți abonat nu au mai încărcat nimic de {period} | {count} de canale la care sunteți abonat nu au mai încărcat nimic de {period}
+  Last Upload Unknown: Ultima încărcare necunoscută
+  Refresh Failed: Reîmprospătarea a eșuat
+  List View: Vizualizare listă
+  Grid View: Vizualizare grilă
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Vă dezabonați de la 1 canal? | Vă dezabonați de la {count} canale? | Vă dezabonați de la {count} de canale?
+  Selected Channels Hidden: 1 dintre ele nu este afișat cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent.
+  Unsubscribed From Channels: V-ați dezabonat de la 1 canal | V-ați dezabonat de la {count} canale | V-ați dezabonat de la {count} de canale
   Sort By:
     Last Upload Newest: Ultima încărcare (cea mai nouă)
     Last Upload Oldest: Ultima încărcare (cea mai veche)
+    Recently Added: Adăugate recent
 Search Bar:
   Use Suggestion: Folosește sugestia
   Video Link: "Videoclip: {title}"
@@ -3525,6 +3549,8 @@ Subscription Groups:
   Show Channels in All: Afișează canalele în Toate
   Show Channels in All Description: Când este dezactivată, canalele care aparțin doar acestui grup sunt ascunse din fluxul de abonamente Toate.
   All Hidden From All: Toate canalele din profilul curent sunt ascunse din fluxul Toate.
+  Ungrouped: Fără grup
+  No Ungrouped Channels: Fiecare canal din profilul curent face parte dintr-un grup.
 Yattee Server:
   API Error (Click to copy): Eroare server Yattee (Faceți clic pentru a copia)
   Unsupported page: Această pagină nu este disponibilă cu serverul Yattee. Activați „{fallbackSetting}” pentru a o încărca prin API-ul local.
@@ -3661,6 +3687,11 @@ Incognito Tab: Filă incognito
 Text Translation:
   Translating, please wait: Se traduce, așteptați
   Translation failed: Traducerea a eșuat
+  Downloading Language Model: "Se descarcă modelul lingvistic din {source} în {target} ({size}) de pe {host}"
+  Language Not Available On Device: "Limba {language} nu poate fi tradusă pe acest dispozitiv"
+  Unknown Language: "Limba acestui text este necunoscută"
+  Already In Language: "Acest mesaj este deja în limba {language}"
+  Browser Not Allowed To Download: "Mozilla permite descărcarea modelelor sale lingvistice doar în Firefox și Safari. Deschideți aplicația web într-unul dintre ele pentru a traduce pe dispozitiv."
 Invidious:
   Errors:
     Not configured: Nu este configurată nicio instanță Invidious. Selectează una în Setări → Avansat.
@@ -3856,6 +3887,13 @@ Twitch Chat:
     No Permission: "Nu ai permisiunea să faci asta."
     Bad Characters: "Mesajul tău nu a fost trimis pentru că conține caractere pe care Twitch nu le poate procesa."
     Unknown Command: "Twitch nu cunoaște această comandă."
+  Translate Your Messages: "Tradu-ți mesajele"
+  Stop Translating Your Messages: "Oprește traducerea mesajelor tale"
+  Translate Into: "Tradu în"
+  Sends As: "Se trimite:"
+  Translation Preview Hint: "Mesajele tale sunt trimise în această limbă."
+  Translation Failed: "Mesajul tău nu a fost trimis, deoarece nu a putut fi tradus: {error}"
+  Translation Preview Hint YouTube: "Trimite traduce mesajul cu YouTube și îl afișează aici. Apasă din nou Trimite pentru a-l trimite."
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

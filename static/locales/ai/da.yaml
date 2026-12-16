@@ -334,7 +334,6 @@ Subscriptions:
     Platform Description: Følg kanaler på {platform} for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
     Add Channel: Tilføj kanal
     Search Or Paste Channel: Søg, eller indsæt en kanaladresse
-    Invalid Channel: Indtast adressen på en kanalside på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili eller media.ccc.de.
     Channel Not Found: Der er ingen kanal på denne adresse.
     Channel Already Followed: Du følger allerede denne kanal.
     Channel Could Not Be Loaded: Kanalen kunne ikke indlæses.
@@ -509,7 +508,8 @@ Settings:
     Keep Playlists: "Behold playlister"
     Remove Playlists: "Fjern fra denne enhed"
     Keep Playlists Failed: "Kunne ikke beholde playlisterne: {error}"
-    Rate Videos: "Synes godt om og synes ikke om videoer og opslag"
+    Show Ratings From YouTube: "Vis dine Synes godt om og Synes ikke om fra YouTube"
+    Ratings Notice: "Når den er slået fra, vises kun de Synes godt om og Synes ikke om, du giver i OpenTubeX, ikke dem fra andre YouTube-apps."
     Sync Now: "Synkroniser nu"
     Synced: "Synkroniseret med YouTube"
     Sync Failed: "Kunne ikke synkronisere med YouTube: {error}"
@@ -739,6 +739,15 @@ Settings:
       Choose Language: Vælg et sprog
       Description: Tekst på appens sprog er allerede udeladt. Tilføj andre sprog, du kan læse. Uoversat videotekst og automatisk eftersynkronisering bruger også denne liste.
       Remove Language: Oversæt tekst på {language} igen
+      Enable Live Chat Translations: "Slå oversættelse af livechat til"
+      Auto-translate Live Chat: "Oversæt livechat automatisk"
+      Translation Service: "Oversættelsestjeneste"
+      YouTube: "YouTube"
+      On This Device: "På denne enhed"
+      Device Description: "Oversætter uden at sende tekst nogen steder hen ved hjælp af Mozillas sprogmodeller. Hvert sprogs model downloades fra {host}, første gang du oversætter det sprog."
+      Language Models: "Downloadede sprogmodeller"
+      No Language Models: "Ingen endnu"
+      Delete Language Model: "Slet sprogmodellen fra {source} til {target}"
     Avoid translation:
       Avoid translation: Foretræk uoversat videotekst
       Disabled: Slået fra
@@ -2712,6 +2721,10 @@ Video:
     More Channels: "+{count}"
     Total Viewers: "1 ser med i alt | {count} ser med i alt"
     Show Viewers: "Vis seere for hver kanal"
+  Translate Chat Automatically: "Oversæt beskeder automatisk"
+  Translate Chat Message: "Oversæt besked"
+  Show Original Chat Message: "Vis den oprindelige besked"
+  Translating Chat Message: "Oversætter besked"
 Playlist:
   Jump to Current Video: "Gå til den aktuelle video"
   Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
@@ -2990,7 +3003,7 @@ Tooltips:
     Sync Playlists: "Dine YouTube-playlister, “Se senere” og “Videoer, jeg synes godt om” vises i “Dine playlister”, og ændringer, du foretager i dem her, foretages også på YouTube. De synkroniseres ikke til dine andre enheder og medtages ikke, når du eksporterer alle playlister eller sikkerhedskopierer dine data. Når du slår dette fra eller logger ud, kan du beholde dem på denne enhed som almindelige playlister. De forbliver på YouTube uanset hvad."
     Add to YouTube Watch History: "Føjer de videoer, du afspiller, til din YouTube-visningshistorik, så anbefalingerne lærer af dem, medmindre den er sat på pause på YouTube."
     YouTube Watch History: "Om YouTube gemmer de videoer, du ser med denne kanal, på alle enheder. Hvis du slår dette fra, sættes visningshistorikken på YouTube på pause."
-    Rate Videos: "Viser knapperne Synes godt om og Synes ikke om på videoer og opslag. For at vise din bedømmelse slås hver video, du åbner, op på YouTube med din konto, så YouTube får at vide, hvilke videoer du åbner, også når de ikke føjes til din visningshistorik. Bedømmelser af opslag slås ikke op, så kun dem, du giver her, vises."
+    Show Ratings From YouTube: "Synes godt om og Synes ikke om, som du giver her, vises altid. Dette viser også dem, du har givet andre steder, på videoer, kommentarer og en kanals nyeste opslag. For at finde dem slås de videoer, kommentarer og opslag, du åbner, op på YouTube med din konto, så YouTube får at vide, hvad du åbner, også når det ikke føjes til din visningshistorik. Stemmer i afstemninger og Synes godt om på ældre opslag kan ikke slås op."
     Play With Account: "Prøver straks videoer, som YouTube blokerer uden login, f.eks. aldersbegrænsede, igen med din konto. YouTube kan så se, at du afspiller dem."
   General Settings:
     Translate Automatically: "Hver oversættelse er en forespørgsel til YouTube. Automatisk oversættelse sender mange flere af dem, hvilket gør det mere sandsynligt, at YouTube midlertidigt begrænser forespørgsler fra din forbindelse."
@@ -3359,6 +3372,7 @@ Downloads:
     Moving Files: 'Flytter filer…'
     Saving: 'Gemmer i downloadmappen…'
     Fixing File: 'Reparerer mediefilen…'
+    Time Left: '{time} tilbage'
   Log:
     Show: 'Vis yt-dlp-log'
     Title: 'yt-dlp-log'
@@ -3415,9 +3429,19 @@ Channels:
   Last Upload: Seneste upload {time}
   Inactive Channels: Inaktive kanaler
   Inactive Notification: 1 abonneret kanal har ikke uploadet noget i {period} | {count} abonnerede kanaler har ikke uploadet noget i {period}
+  Last Upload Unknown: Seneste upload ukendt
+  Refresh Failed: Opdatering mislykkedes
+  List View: Listevisning
+  Grid View: Gittervisning
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Afmeld 1 kanal? | Afmeld {count} kanaler?
+  Selected Channels Hidden: 1 af dem vises ikke med den aktuelle søgning, filter eller gruppe. | {count} af dem vises ikke med den aktuelle søgning, filter eller gruppe.
+  Unsubscribed From Channels: Afmeldt 1 kanal | Afmeldt {count} kanaler
   Sort By:
     Last Upload Newest: Seneste upload (nyeste)
     Last Upload Oldest: Seneste upload (ældste)
+    Recently Added: Senest tilføjet
 Search Bar:
   Use Suggestion: Brug forslag
   Open Search Container: Åbn søgefelt
@@ -3617,6 +3641,8 @@ Subscription Groups:
   Show Channels in All: Vis kanaler i Alle
   Show Channels in All Description: Når deaktiveret, skjules kanaler, der kun findes i denne gruppe, fra abonnementsfeedet Alle.
   All Hidden From All: Alle kanaler i den aktuelle profil er skjult fra feedet Alle.
+  Ungrouped: Uden gruppe
+  No Ungrouped Channels: Alle kanaler i den aktuelle profil er i en gruppe.
 Yattee Server:
   API Error (Click to copy): Yattee-serverfejl (Klik for at kopiere)
   Unsupported page: Denne side er ikke tilgængelig med Yattee-serveren. Slå »{fallbackSetting}« til for at indlæse den med den lokale API.
@@ -3753,6 +3779,11 @@ Incognito Tab: Inkognitofane
 Text Translation:
   Translating, please wait: Oversætter. Vent venligst
   Translation failed: Oversættelsen mislykkedes
+  Downloading Language Model: "Downloader sprogmodellen fra {source} til {target} ({size}) fra {host}"
+  Language Not Available On Device: "Tekst på {language} kan ikke oversættes på denne enhed"
+  Unknown Language: "Sproget i denne tekst er ukendt"
+  Already In Language: "Denne besked er allerede på {language}"
+  Browser Not Allowed To Download: "Mozilla lader kun Firefox og Safari downloade sine sprogmodeller. Åbn webappen i en af dem for at oversætte på enheden."
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans er konfigureret. Vælg en i Indstillinger → Avanceret.
@@ -3948,6 +3979,13 @@ Twitch Chat:
     No Permission: "Du har ikke tilladelse til at gøre det."
     Bad Characters: "Din besked blev ikke sendt, fordi den indeholder tegn, som Twitch ikke kan behandle."
     Unknown Command: "Twitch kender ikke denne kommando."
+  Translate Your Messages: "Oversæt dine beskeder"
+  Stop Translating Your Messages: "Stop med at oversætte dine beskeder"
+  Translate Into: "Oversæt til"
+  Sends As: "Sendes:"
+  Translation Preview Hint: "Dine beskeder sendes på dette sprog."
+  Translation Failed: "Din besked blev ikke sendt, fordi den ikke kunne oversættes: {error}"
+  Translation Preview Hint YouTube: "Send oversætter din besked med YouTube og viser den her. Tryk på Send igen for at sende den."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes

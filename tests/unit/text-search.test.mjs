@@ -8,10 +8,13 @@ test('fast search normalization preserves Unicode casing across locales', () => 
   const samples = ['  Résumé  VIDÉO ', 'Straße ÜBER GROẞARTIG', 'ΟΣ ΟΣΟΣ ΣΑΣ', 'I İ ı i', 'I\u0301 J\u0300', 'K ﬃ ÅÄÖ', '日本語の字幕 😀']
   for (const locale of locales) {
     for (const text of samples) {
-      const expected = text.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\p{Mark}/gu, '').replaceAll(/\s+/g, ' ').trim()
+      const expected = text.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\p{Mark}/gu, '')
+        .replaceAll('ß', 'ss').replaceAll(/\s+/g, ' ').trim()
       assert.equal(normalizeSearchText(text, locale), expected, `${locale}: ${text}`)
     }
   }
+  // Letters without a decomposition match how they are commonly typed in ASCII
+  assert.equal(normalizeSearchText('Straße Øresund Łódź Æsir Þór', 'en-US'), 'strasse oresund lodz aesir thor')
 })
 
 function referenceDistance (first, second) {

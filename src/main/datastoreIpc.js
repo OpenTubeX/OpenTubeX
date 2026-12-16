@@ -493,6 +493,11 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
     dispatch(datastoreApi.feedCache, request, { event, syncChannel: IpcChannels.SYNC_FEED_CACHE, scope: null, store: baseHandlers.feedCache })
   ))
 
+  // The ratings of the YouTube account, see src/accountRatings.js
+  handleSyncedDatastoreRequests(IpcChannels.DB_ACCOUNT_RATINGS, IpcChannels.SYNC_ACCOUNT_RATINGS, (event, request) => (
+    dispatch(datastoreApi.accountRatings, request, { event, syncChannel: IpcChannels.SYNC_ACCOUNT_RATINGS, scope: null, store: baseHandlers.accountRatings })
+  ))
+
   // Channel pages saved for offline use and searches, see src/channelIndex.js.
   // Windows read it for each page, so it needs no syncing between them.
   handleDatastoreRequests(IpcChannels.DB_CHANNEL_INDEX, (event, request) => (

@@ -262,6 +262,8 @@ import store from '../../store/index'
 import { normalizeTabBarPosition, TAB_BAR_POSITIONS } from '../../constants/tabBarPosition'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { placePopup } from '../../helpers/popupPlacement'
+import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { useLandingPageOptions } from '../../composables/useLandingPageOptions'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { enabledPlatforms, setEnabledPlatforms } from '../../helpers/enabledPlatforms'
@@ -604,7 +606,9 @@ function findTarget(selectors) {
   return null
 }
 
+let positionRequest = 0
 async function updatePosition() {
+  const request = ++positionRequest
   const target = step.value.target === null ? null : findTarget(step.value.target)
   observeTarget(target)
   const rect = target?.getBoundingClientRect()
@@ -620,62 +624,49 @@ async function updatePosition() {
   cardStyle.value = {}
   await nextTick()
 
-  if (targetRect.value === null) return
+  if (request !== positionRequest || targetRect.value === null) return
 
   const card = cardRef.value?.$el
   if (!card) return
 
-  const cardRect = card.getBoundingClientRect()
-  const gap = 14
-  const cardViewportPadding = 12
-  const availableOnRight = window.innerWidth - targetRect.value.left - targetRect.value.width
+  // The overlay dims the whole window, app chrome included, and steps point
+  // at chrome controls, so the card can cover the chrome.
+  const options = { gap: 14, margin: 12, belowTopChrome: false }
+  const availableOnRight = getViewportWidth() - targetRect.value.left - targetRect.value.width
   const availableOnLeft = targetRect.value.left
   const minimumSideCardWidth = 240
-  const placeBesideTarget = targetRect.value.height > window.innerHeight / 2 &&
-    Math.max(availableOnLeft, availableOnRight) - gap - cardViewportPadding >= minimumSideCardWidth
+  // Tall targets, like the side bar, leave no room below or above.
+  const placeBesideTarget = targetRect.value.height > getViewportHeight() / 2 &&
+    Math.max(availableOnLeft, availableOnRight) - options.gap - options.margin >= minimumSideCardWidth
 
   if (placeBesideTarget) {
-    const placeOnRight = availableOnRight >= availableOnLeft
-    const availableWidth = (placeOnRight ? availableOnRight : availableOnLeft) - gap - cardViewportPadding
-    const width = Math.min(cardRect.width, availableWidth)
-    const left = placeOnRight
-      ? targetRect.value.left + targetRect.value.width + gap
-      : targetRect.value.left - gap - width
-
+    // A narrower card keeps fitting beside the target.
+    const side = await placePopup(target, card, { ...options, placement: 'right', fallbackPlacements: ['left'], fitWidth: true })
+    if (request !== positionRequest) return
     cardStyle.value = {
-      inlineSize: `${width}px`,
-      left: `${left}px`
+      inlineSize: `${side.width}px`,
+      left: `${side.left}px`
     }
     await nextTick()
+    if (request !== positionRequest) return
 
-    const resizedCardRect = card.getBoundingClientRect()
-    const top = Math.min(
-      window.innerHeight - resizedCardRect.height - cardViewportPadding,
-      Math.max(
-        cardViewportPadding,
-        targetRect.value.top + targetRect.value.height / 2 - resizedCardRect.height / 2
-      )
-    )
+    // Narrowing the card makes it taller.
+    const resized = await placePopup(target, card, { ...options, placement: side.placement, fallbackPlacements: [] })
+    if (request !== positionRequest) return
     cardStyle.value = {
       ...cardStyle.value,
-      insetBlockStart: `${top}px`
+      insetBlockStart: `${resized.top}px`,
+      maxBlockSize: resized.maxHeight === null ? undefined : `${resized.maxHeight}px`
     }
     return
   }
 
-  const availableBelow = window.innerHeight - targetRect.value.top - targetRect.value.height
-  const top = availableBelow >= cardRect.height + gap
-    ? targetRect.value.top + targetRect.value.height + gap
-    : Math.max(cardViewportPadding, targetRect.value.top - cardRect.height - gap)
-  const idealLeft = targetRect.value.left + targetRect.value.width / 2 - cardRect.width / 2
-  const left = Math.min(
-    window.innerWidth - cardRect.width - cardViewportPadding,
-    Math.max(cardViewportPadding, idealLeft)
-  )
-
+  const placement = await placePopup(target, card, { ...options, placement: 'bottom', fallbackPlacements: ['top'] })
+  if (request !== positionRequest) return
   cardStyle.value = {
-    insetBlockStart: `${top}px`,
-    left: `${left}px`
+    insetBlockStart: `${placement.top}px`,
+    left: `${placement.left}px`,
+    maxBlockSize: placement.maxHeight === null ? undefined : `${placement.maxHeight}px`
   }
 }
 
