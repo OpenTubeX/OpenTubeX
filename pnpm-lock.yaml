@@ -251,8 +251,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/google-sans':
-        specifier: ^5.3.4
-        version: 5.3.4
+        specifier: ^5.3.5
+        version: 5.3.5
       '@fontsource-variable/ibm-plex-sans':
         specifier: ^5.3.1
         version: 5.3.1
@@ -912,8 +912,8 @@ packages:
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
-  '@fontsource-variable/google-sans@5.3.4':
-    resolution: {integrity: sha512-42xJKmZtWjTXpU9Hs6VyMsI+G/94r8AES6TqTbeQnEMcrEaMT+bs5hLr1JrOk5ouoBbyDDdnXEOYES0iV3v0aA==}
+  '@fontsource-variable/google-sans@5.3.5':
+    resolution: {integrity: sha512-EmTDQunM1hdxW7CgFV+CDLw13e+qWyyTx0lC7jNHIZFHdMdd6r5HfufJQvw4BTukE+vb7qLb+ngQVrC4nhb6Kw==}
 
   '@fontsource-variable/ibm-plex-sans@5.3.1':
     resolution: {integrity: sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw==}
@@ -5135,7 +5135,7 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.1': {}
 
-  '@fontsource-variable/google-sans@5.3.4': {}
+  '@fontsource-variable/google-sans@5.3.5': {}
 
   '@fontsource-variable/ibm-plex-sans@5.3.1': {}
 
