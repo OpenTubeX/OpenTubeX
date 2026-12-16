@@ -96,6 +96,20 @@ export function hasDownloadDetailLine(download) {
 const percentFormats = new Map()
 
 /**
+ * A download's progress with one decimal, such as `42.0%`, in the app's locale.
+ * @param {number} percent from 0 to 100
+ * @param {string} locale
+ */
+export function formatDownloadPercent(percent, locale) {
+  let format = percentFormats.get(locale)
+  if (!format) {
+    format = new Intl.NumberFormat([locale, 'en'], { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    percentFormats.set(locale, format)
+  }
+  return format.format(percent / 100)
+}
+
+/**
  * A transfer's progress, speed, and remaining time. They take the line of yt-dlp's output,
  * which shows nothing while yt-dlp reports progress, so that a download keeps its layout through
  * all phases and the changing numbers cannot rewrap its status.
@@ -107,12 +121,7 @@ const percentFormats = new Map()
 export function downloadTransferText(download, t, locale) {
   if (download.status !== 'downloading' || download.live) return ''
   const percent = Number.isFinite(download.percent) ? Math.min(100, Math.max(0, download.percent)) : 0
-  let format = percentFormats.get(locale)
-  if (!format) {
-    format = new Intl.NumberFormat([locale, 'en'], { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
-    percentFormats.set(locale, format)
-  }
-  return [format.format(percent / 100), download.speed, download.eta ? t('Downloads.Activity.Time Left', { time: download.eta }) : null]
+  return [formatDownloadPercent(percent, locale), download.speed, download.eta ? t('Downloads.Activity.Time Left', { time: download.eta }) : null]
     .filter(Boolean).join(' • ')
 }
 
