@@ -872,8 +872,9 @@ function runApp() {
               // Launching the app while no window is on screen brings back the ones
               // hidden to the tray, like the Dock does, so none of them looks lost.
               tray.showHiddenWindows()
-            } else if (tray.isHidden(mainWindow)) {
-              // Windows hidden on purpose stay hidden while another one is on screen
+            } else if (!isOnScreen(mainWindow)) {
+              // Windows hidden or minimized on purpose stay that way while
+              // another one is on screen
               targetWindow = onScreenWindow
             }
           }
