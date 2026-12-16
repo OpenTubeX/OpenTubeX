@@ -22,7 +22,7 @@
     <span class="inputWrapper">
       <component
         :is="multiline ? 'textarea' : 'input'"
-        v-bind="{ ...comboboxAttributes, ...inputAttributes }"
+        v-bind="{ ...comboboxAttributes(), ...inputAttributes }"
         :id="id"
         ref="inputRef"
         :data-setting-key="settingKey || undefined"
@@ -196,12 +196,12 @@
     </span>
     <div class="options">
       <ul
-        v-if="optionsListShown"
+        v-if="optionsListShown()"
         :id="optionsListId"
         ref="optionsList"
         v-overlay-scrollbars
-        :role="hasComboboxSemantics ? 'listbox' : undefined"
-        :aria-label="hasComboboxSemantics ? (label || placeholder) : undefined"
+        :role="hasComboboxSemantics() ? 'listbox' : undefined"
+        :aria-label="hasComboboxSemantics() ? (label || placeholder) : undefined"
         data-scrollbar-always-visible
         class="list"
         data-settings-escape-scope
@@ -242,8 +242,8 @@
           :key="index"
           v-first-visible="index === renderedDataList.length - 1 && index < visibleDataList.length - 1 ? renderMoreRows : false"
           :class="{ hover: searchState.selectedOption === index }"
-          :role="hasComboboxSemantics ? 'option' : undefined"
-          :aria-selected="hasComboboxSemantics ? searchState.selectedOption === index : undefined"
+          :role="hasComboboxSemantics() ? 'option' : undefined"
+          :aria-selected="hasComboboxSemantics() ? searchState.selectedOption === index : undefined"
           @mouseenter="searchState.selectedOption = index"
           @mouseleave="resetSelectedOption"
         >
@@ -613,7 +613,9 @@ const showOptions = computed(() => {
   return (inputData.value !== '' || props.showDataWhenEmpty) && searchState.showOptions
 })
 
-const optionsListShown = computed(() => showOptions.value && (visibleDataList.value.length > 0 || slots.preview !== undefined))
+// Slots are not reactive, so these run during render instead of in computed
+// values, which would keep the result from before a preview slot appeared.
+const optionsListShown = () => showOptions.value && (visibleDataList.value.length > 0 || slots.preview !== undefined)
 const optionsListId = `${id}-options`
 // Fields that get a list, also an empty one, offer suggestions
 const offersSuggestions = Object.keys(getCurrentInstance()?.vnode.props ?? {}).some(name => name === 'dataList' || name === 'data-list')
@@ -621,19 +623,21 @@ const offersSuggestions = Object.keys(getCurrentInstance()?.vnode.props ?? {}).s
 // technology reads the list as the field's suggestions. A TV remote moves the
 // focus into the list instead, see handleKeyDown(). A preview with actions of
 // its own holds buttons, which a listbox cannot.
-const hasComboboxSemantics = computed(() => !props.multiline && !television.value && offersSuggestions &&
-  !(slots.preview && props.previewHasActions))
-const comboboxAttributes = computed(() => hasComboboxSemantics.value
-  ? {
-      role: 'combobox',
-      'aria-autocomplete': 'list',
-      'aria-expanded': optionsListShown.value,
-      'aria-controls': optionsListShown.value ? optionsListId : undefined,
-      'aria-activedescendant': optionsListShown.value && searchState.selectedOption !== -1
-        ? `${optionsListId}-${searchState.selectedOption}`
-        : undefined
-    }
-  : null)
+const hasComboboxSemantics = () => !props.multiline && !television.value && offersSuggestions &&
+  !(props.previewHasActions && slots.preview)
+const comboboxAttributes = () => {
+  if (!hasComboboxSemantics()) return null
+  const shown = optionsListShown()
+  return {
+    role: 'combobox',
+    'aria-autocomplete': 'list',
+    'aria-expanded': shown,
+    'aria-controls': shown ? optionsListId : undefined,
+    'aria-activedescendant': shown && searchState.selectedOption !== -1
+      ? `${optionsListId}-${searchState.selectedOption}`
+      : undefined
+  }
+}
 
 const searchStateKeyboardSelectedOptionValue = computed(() => {
   return searchState.keyboardSelectedOptionIndex === -1
