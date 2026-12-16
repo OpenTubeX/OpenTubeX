@@ -29,9 +29,22 @@ export function parseColumnNames(sql) {
   /** @type {string | null} */
   let quote = null
   let current = ''
-  for (const char of body) {
+  // SQLite keeps the statement as written, comments included
+  /** @type {'--' | '/*' | null} */
+  let comment = null
+  for (let position = 0; position < body.length; position++) {
+    const char = body[position]
+    if (comment !== null) {
+      if (comment === '--' ? char === '\n' : body.startsWith('*/', position - 1)) comment = null
+      continue
+    }
     if (quote !== null) {
       if (char === quote) quote = null
+    } else if (body.startsWith('--', position) || body.startsWith('/*', position)) {
+      comment = /** @type {'--' | '/*'} */ (body.slice(position, position + 2))
+      position++
+      current += ' '
+      continue
     } else if (char === '"' || char === '`' || char === '\'') {
       quote = char
     } else if (char === '[') {
@@ -60,7 +73,14 @@ export function parseColumnNames(sql) {
     const name = match[1]?.replaceAll('""', '"') ?? match[2]?.replaceAll('``', '`') ?? match[3] ?? match[4]?.replaceAll('\'\'', '\'') ?? bare
     const integer = /^integer(?:\s|$)/i.test(match[6])
     // An INTEGER PRIMARY KEY column stores the row ID instead of a value
-    columns.push({ name, integer, rowId: integer && /\bprimary\s+key\b(?!\s+desc)/i.test(match[6]) })
+    columns.push({
+      name,
+      integer,
+      rowId: integer && /\bprimary\s+key\b(?!\s+desc)/i.test(match[6]),
+      defaultValue: parseDefaultValue(match[6]),
+      // Records leave out virtual generated columns
+      virtual: /(?:^|\s)(?:generated\s+always\s+)?as\s*\(/i.test(match[6]) && !/\)\s*stored\b/i.test(match[6]),
+    })
   }
   // So does an INTEGER column that a table constraint makes the only primary key column
   for (const constraint of definitions.slice(index)) {
@@ -69,7 +89,28 @@ export function parseColumnNames(sql) {
     const column = columns.find(({ name }) => name.toLowerCase() === key)
     if (column?.integer) column.rowId = true
   }
-  return columns.map(({ name, rowId }) => ({ name, rowId }))
+  return columns.map(({ name, rowId, defaultValue, virtual }) => ({
+    name,
+    rowId,
+    ...(defaultValue !== null && { defaultValue }),
+    ...(virtual && { virtual }),
+  }))
+}
+
+/**
+ * The literal value of a column definition's DEFAULT clause, which rows
+ * written before ALTER TABLE added the column read as. ALTER TABLE accepts
+ * only constant defaults; other expressions read as null.
+ * @param {string} definition the column definition after its name
+ * @returns {string | number | null}
+ */
+function parseDefaultValue(definition) {
+  const literal = definition.match(/\bdefault\s+(?:\(\s*)?('(?:[^']|'')*'|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|true|false)(?=\s*\)|\s|$)/i)?.[1]
+  if (literal === undefined) return null
+  if (literal.startsWith('\'')) return literal.slice(1, -1).replaceAll('\'\'', '\'')
+  if (/^true$/i.test(literal)) return 1
+  if (/^false$/i.test(literal)) return 0
+  return Number(literal)
 }
 
 /**
@@ -210,7 +251,7 @@ export function openSqliteDatabase(bytes) {
     return rows
   }
 
-  /** @type {Map<string, { rootPage: number, columns: { name: string, rowId: boolean }[] }>} */
+  /** @type {Map<string, { rootPage: number, columns: ReturnType<typeof parseColumnNames> }>} */
   const tables = new Map()
   for (const { values: [type, name, , rootPage, sql] } of readTableTree(1)) {
     if (type === 'table' && typeof name === 'string' && typeof rootPage === 'number' && rootPage > 0 && typeof sql === 'string') {
@@ -223,16 +264,23 @@ export function openSqliteDatabase(bytes) {
     hasTable: name => tables.has(name.toLowerCase()),
     /**
      * The rows of a table in row ID order. Columns that were added after a
-     * row was written read as null.
+     * row was written read as their literal default or null, and virtual
+     * generated columns as null.
      * @param {string} name
      * @returns {Record<string, unknown>[]}
      */
     rows(name) {
       const table = tables.get(name.toLowerCase())
       if (table === undefined) return []
-      return readTableTree(table.rootPage).map(({ rowId, values }) => Object.fromEntries(
-        table.columns.map((column, index) => [column.name, column.rowId ? rowId : values[index] ?? null])
-      ))
+      return readTableTree(table.rootPage).map(({ rowId, values }) => {
+        let index = 0
+        return Object.fromEntries(table.columns.map((column) => {
+          if (column.virtual) return [column.name, null]
+          const value = index < values.length ? values[index] : column.defaultValue ?? null
+          index++
+          return [column.name, column.rowId ? rowId : value]
+        }))
+      })
     },
   }
 }

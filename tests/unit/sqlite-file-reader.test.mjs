@@ -67,6 +67,28 @@ test('reads UTF-16 databases', async () => {
   assert.deepEqual(openSqliteDatabase(bytes).rows('search_history'), [{ id: 1, search: '日本語 query' }])
 })
 
+test('rows written before a column was added read its default, and virtual columns read as null', async () => {
+  const bytes = await createDatabase([
+    `CREATE TABLE streams (
+      uid INTEGER PRIMARY KEY, -- the row ID, (with a comma) in a comment
+      title TEXT, /* old, block comment */
+      upper_title TEXT GENERATED ALWAYS AS (upper(title)) VIRTUAL,
+      length INTEGER GENERATED ALWAYS AS (length(title)) STORED
+    )`,
+    'INSERT INTO streams (title) VALUES (\'old\')',
+    'ALTER TABLE streams ADD COLUMN views INTEGER NOT NULL DEFAULT -7',
+    'ALTER TABLE streams ADD COLUMN kind TEXT NOT NULL DEFAULT (\'it\'\'s\')',
+    'ALTER TABLE streams ADD COLUMN live INTEGER NOT NULL DEFAULT FALSE',
+    'INSERT INTO streams (title, views, kind, live) VALUES (\'new\', 3, \'video\', 1)',
+  ])
+  const [old, added] = openSqliteDatabase(bytes).rows('streams')
+  assert.deepEqual(old, { uid: 1, title: 'old', upper_title: null, length: 3, views: -7, kind: 'it\'s', live: 0 })
+  assert.equal(added.views, 3)
+  assert.equal(added.kind, 'video')
+  assert.equal(added.live, 1)
+  assert.equal(added.length, 3)
+})
+
 test('column names skip table constraints and know row ID columns', () => {
   assert.deepEqual(
     parseColumnNames('CREATE TABLE `stream_history` (`stream_id` INTEGER NOT NULL, "access date" INTEGER NOT NULL DEFAULT (1, 2), [count] INTEGER, PRIMARY KEY(`stream_id`, `access date`), FOREIGN KEY(`stream_id`) REFERENCES `streams`(`uid`))'),
