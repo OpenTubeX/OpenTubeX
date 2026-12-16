@@ -1958,6 +1958,7 @@ Settings:
     Select Takeout data: "Pasirinkite importuojamus duomenis"
     Import selected data: "Importuoti pasirinktus duomenis"
     No supported Takeout data: "Šiame ZIP nerasta palaikomų YouTube duomenų."
+    Unsupported ZIP compression: "Šiame ZIP faile naudojamas glaudinimo metodas, kurio OpenTubeX negali perskaityti. Importuokite originalų failą arba iš naujo suglaudinkite jį standartiniu ZIP glaudinimu."
     Data And Storage: Duomenys ir saugykla
     Profile Directory: Profilio aplankas
     Open Profile Directory: Atverti profilio aplanką

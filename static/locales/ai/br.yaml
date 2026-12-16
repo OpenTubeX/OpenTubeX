@@ -1719,6 +1719,7 @@ Settings:
     Select Takeout data: "Diuzañ ar roadennoù da enporzhiañ"
     Import selected data: "Enporzhiañ ar roadennoù diuzet"
     No supported Takeout data: "N’eus bet kavet roadenn YouTube skoret ebet er ZIP-mañ."
+    Unsupported ZIP compression: "Ar restr ZIP-mañ a implij un doare gwaskañ na c'hall ket OpenTubeX lenn. Enporzhiit ar restr orin, pe gwaskit anezhi en-dro gant ar gwaskañ ZIP skoueriek."
     Data And Storage: "Roadennoù ha kadaviñ"
     Profile Directory: "Teuliad ar profil"
     Open Profile Directory: "Digeriñ teuliad ar profil"

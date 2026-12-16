@@ -1760,6 +1760,7 @@ Settings:
     Select Takeout data: "داده‌های مورد نظر برای درون‌ریزی را انتخاب کنید"
     Import selected data: "درون‌ریزی داده‌های انتخاب‌شده"
     No supported Takeout data: "هیچ دادهٔ پشتیبانی‌شده‌ای از YouTube در این ZIP پیدا نشد."
+    Unsupported ZIP compression: "این فایل ZIP از روش فشرده‌سازی‌ای استفاده می‌کند که OpenTubeX نمی‌تواند آن را بخواند. فایل اصلی را وارد کنید یا آن را با فشرده‌سازی استاندارد ZIP دوباره بسته‌بندی کنید."
     Data And Storage: داده و فضای ذخیره‌سازی
     Profile Directory: پوشهٔ نمایه
     Open Profile Directory: بازکردن پوشهٔ نمایه

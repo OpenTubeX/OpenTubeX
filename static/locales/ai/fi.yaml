@@ -1720,6 +1720,7 @@ Settings:
     Select Takeout data: "Valitse tuotavat tiedot"
     Import selected data: "Tuo valitut tiedot"
     No supported Takeout data: "Tästä ZIP-tiedostosta ei löytynyt tuettuja YouTube-tietoja."
+    Unsupported ZIP compression: "Tämä ZIP-tiedosto käyttää pakkausmenetelmää, jota OpenTubeX ei pysty lukemaan. Tuo alkuperäinen tiedosto tai pakkaa se uudelleen tavallisella ZIP-pakkauksella."
     Data And Storage: Tiedot ja tallennustila
     Profile Directory: Profiilikansio
     Open Profile Directory: Avaa profiilikansio

@@ -1733,6 +1733,7 @@ Settings:
     Select Takeout data: "اختر البيانات التي تريد استيرادها"
     Import selected data: "استيراد البيانات المحددة"
     No supported Takeout data: "لم يتم العثور على بيانات YouTube مدعومة في هذا الملف المضغوط."
+    Unsupported ZIP compression: "يستخدم ملف ZIP هذا طريقة ضغط لا يستطيع OpenTubeX قراءتها. استورد الملف الأصلي، أو أعد ضغطه باستخدام ضغط ZIP القياسي."
     Data And Storage: البيانات والتخزين
     Profile Directory: دليل الملف الشخصي
     Open Profile Directory: افتح دليل الملف الشخصي

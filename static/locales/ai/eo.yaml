@@ -1775,6 +1775,7 @@ Settings:
     Select Takeout data: Elektu la datumojn enportotajn
     Import selected data: Enporti elektitajn datumojn
     No supported Takeout data: Neniuj subtenataj datumoj de YouTube troviĝis en ĉi tiu ZIP-dosiero.
+    Unsupported ZIP compression: "Ĉi tiu ZIP-dosiero uzas densigan metodon, kiun OpenTubeX ne povas legi. Enportu la originalan dosieron aŭ repaku ĝin per norma ZIP-densigo."
     Data And Storage: Datumoj kaj konservejo
     Profile Directory: Profila dosierujo
     Open Profile Directory: Malfermi profilan dosierujon

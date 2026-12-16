@@ -1744,6 +1744,7 @@ Settings:
     Select Takeout data: "இறக்குமதி செய்ய வேண்டிய தரவைத் தேர்ந்தெடுக்கவும்"
     Import selected data: "தேர்ந்தெடுத்த தரவை இறக்குமதி செய்"
     No supported Takeout data: "இந்த ZIP இல் ஆதரிக்கப்படும் YouTube தரவு எதுவும் இல்லை."
+    Unsupported ZIP compression: "இந்த ZIP கோப்பு OpenTubeX படிக்க முடியாத சுருக்க முறையைப் பயன்படுத்துகிறது. அசல் கோப்பை இறக்குமதி செய்யவும், அல்லது நிலையான ZIP சுருக்கத்துடன் மீண்டும் தொகுக்கவும்."
     Data And Storage: தரவும் சேமிப்பகமும்
     Profile Directory: சுயவிவரக் கோப்புறை
     Open Profile Directory: சுயவிவரக் கோப்புறையைத் திற

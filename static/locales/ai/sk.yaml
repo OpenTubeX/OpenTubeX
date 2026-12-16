@@ -1719,6 +1719,7 @@ Settings:
     Select Takeout data: "Vyberte údaje na import"
     Import selected data: "Importovať vybrané údaje"
     No supported Takeout data: "V tomto ZIP sa nenašli podporované údaje YouTube."
+    Unsupported ZIP compression: "Tento súbor ZIP používa metódu kompresie, ktorú OpenTubeX nedokáže prečítať. Importujte pôvodný súbor alebo ho znova zbaľte so štandardnou kompresiou ZIP."
     Data And Storage: Údaje a úložisko
     Profile Directory: Priečinok profilu
     Open Profile Directory: Otvoriť priečinok profilu

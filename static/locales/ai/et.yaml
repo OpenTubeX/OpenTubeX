@@ -1634,6 +1634,7 @@ Settings:
     Select Takeout data: "Vali imporditavad andmed"
     Import selected data: "Impordi valitud andmed"
     No supported Takeout data: "Sellest ZIP-failist ei leitud toetatud YouTube’i andmeid."
+    Unsupported ZIP compression: "See ZIP-fail kasutab tihendusmeetodit, mida OpenTubeX ei suuda lugeda. Impordi algne fail või paki see uuesti tavalise ZIP-tihendusega."
     Data And Storage: Andmed ja salvestusruum
     Profile Directory: Profiilikaust
     Open Profile Directory: Ava profiilikaust

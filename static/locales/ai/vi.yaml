@@ -1720,6 +1720,7 @@ Settings:
     Select Takeout data: "Chọn dữ liệu cần nhập"
     Import selected data: "Nhập dữ liệu đã chọn"
     No supported Takeout data: "Không tìm thấy dữ liệu YouTube được hỗ trợ trong ZIP này."
+    Unsupported ZIP compression: "Tệp ZIP này dùng phương thức nén mà OpenTubeX không đọc được. Hãy nhập tệp gốc, hoặc nén lại tệp bằng phương thức nén ZIP tiêu chuẩn."
     Data And Storage: Dữ liệu và bộ nhớ
     Profile Directory: Thư mục hồ sơ
     Open Profile Directory: Mở thư mục hồ sơ

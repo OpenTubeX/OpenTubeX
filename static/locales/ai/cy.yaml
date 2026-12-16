@@ -1723,6 +1723,7 @@ Settings:
     Select Takeout data: "Dewiswch y data i’w mewnforio"
     Import selected data: "Mewnforio’r data a ddewiswyd"
     No supported Takeout data: "Ni chanfuwyd data YouTube a gefnogir yn y ZIP hwn."
+    Unsupported ZIP compression: "Mae'r ffeil ZIP hon yn defnyddio dull cywasgu na all OpenTubeX ei ddarllen. Mewnforiwch y ffeil wreiddiol, neu ei hailbacio gyda chywasgiad ZIP safonol."
     Data And Storage: Data a storfa
     Profile Directory: Cyfeiriadur y proffil
     Open Profile Directory: Agor cyfeiriadur y proffil

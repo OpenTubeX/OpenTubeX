@@ -1719,6 +1719,7 @@ Settings:
     Select Takeout data: "Válassza ki az importálandó adatokat"
     Import selected data: "Kijelölt adatok importálása"
     No supported Takeout data: "Ebben a ZIP-ben nem találhatók támogatott YouTube-adatok."
+    Unsupported ZIP compression: "Ez a ZIP-fájl olyan tömörítési módszert használ, amelyet az OpenTubeX nem tud olvasni. Importálja az eredeti fájlt, vagy csomagolja újra szabványos ZIP-tömörítéssel."
     Data And Storage: Adatok és tárhely
     Profile Directory: Profilmappa
     Open Profile Directory: Profilmappa megnyitása

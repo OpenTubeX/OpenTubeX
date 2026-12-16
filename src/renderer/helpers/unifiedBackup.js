@@ -1,6 +1,7 @@
 import { MAIN_PROFILE_ID } from '../../constants.js'
 import { PLAYLIST_PREFERENCE_TIMESTAMP_KEYS, stampPlaylistPreferenceEdits } from './playlist-preferences-sync.js'
-import { Unzip, UnzipInflate, zipSync, strToU8, strFromU8 } from 'fflate'
+import { zipSync, strToU8, strFromU8 } from 'fflate'
+import { readZipDirectory, readZipEntry } from './zip-reader.js'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
 import { isPlainObject, isRecord } from '../../sharedUtils.js'
 import { normalizeImportedPlaylistVideos, playlistTakesVideo } from './externalMediaHistory.js'
@@ -163,45 +164,26 @@ export function createUnifiedBackup(data) {
 export async function readUnifiedBackup(file) {
   if (file.size > MAX_ARCHIVE_SIZE) throw new Error('Backup archive is too large')
   const entries = new Map()
-  let failure
   let totalSize = 0
-  const unzip = new Unzip(entry => {
-    if (entries.has(entry.name) || entry.originalSize > MAX_ENTRY_SIZE || totalSize + entry.originalSize > MAX_TOTAL_SIZE) {
-      failure = new Error('Invalid backup archive')
-      return
+  for (const entry of await readZipDirectory(file)) {
+    if (entries.has(entry.name) || entry.size > MAX_ENTRY_SIZE || totalSize + entry.size > MAX_TOTAL_SIZE) {
+      throw new Error('Invalid backup archive')
     }
     const chunks = []
     let size = 0
-    entry.ondata = (error, chunk, final) => {
-      if (error) { failure = error; return }
+    let failure
+    await readZipEntry(file, entry, chunk => {
       size += chunk.length
-      if (size > MAX_ENTRY_SIZE) { failure = new Error('Backup entry is too large'); return }
+      if (size > MAX_ENTRY_SIZE) { failure = new Error('Backup entry is too large'); return false }
       totalSize += chunk.length
-      if (totalSize > MAX_TOTAL_SIZE) { failure = new Error('Backup data is too large'); return }
+      if (totalSize > MAX_TOTAL_SIZE) { failure = new Error('Backup data is too large'); return false }
       chunks.push(chunk)
-      if (final) {
-        const bytes = new Uint8Array(size)
-        let offset = 0
-        for (const part of chunks) { bytes.set(part, offset); offset += part.length }
-        entries.set(entry.name, bytes)
-      }
-    }
-    entry.start()
-  })
-  unzip.register(UnzipInflate)
-  const reader = file.stream().getReader()
-  try {
-    while (true) {
-      const { value, done } = await reader.read()
-      if (done) break
-      unzip.push(value)
-      if (failure) throw failure
-    }
-    unzip.push(new Uint8Array(0), true)
+    })
     if (failure) throw failure
-  } finally {
-    await reader.cancel().catch(() => {})
-    reader.releaseLock()
+    const bytes = new Uint8Array(size)
+    let offset = 0
+    for (const part of chunks) { bytes.set(part, offset); offset += part.length }
+    entries.set(entry.name, bytes)
   }
 
   const parse = name => JSON.parse(strFromU8(entries.get(name)))

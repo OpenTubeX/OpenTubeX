@@ -1721,6 +1721,7 @@ Settings:
     Select Takeout data: "Veldu gögnin sem á að flytja inn"
     Import selected data: "Flytja inn valin gögn"
     No supported Takeout data: "Engin studd YouTube-gögn fundust í þessari ZIP-skrá."
+    Unsupported ZIP compression: "Þessi ZIP-skrá notar þjöppunaraðferð sem OpenTubeX getur ekki lesið. Flyttu inn upprunalegu skrána eða pakkaðu henni aftur með venjulegri ZIP-þjöppun."
     Data And Storage: Gögn og geymsla
     Profile Directory: Mappa notandasniðs
     Open Profile Directory: Opna möppu notandasniðs

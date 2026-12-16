@@ -1719,6 +1719,7 @@ Settings:
     Select Takeout data: "選取要匯入的資料"
     Import selected data: "匯入所選資料"
     No supported Takeout data: "此 ZIP 中找不到支援的 YouTube 資料。"
+    Unsupported ZIP compression: "此 ZIP 檔案使用了 OpenTubeX 無法讀取的壓縮方式。請匯入原始檔案，或使用標準 ZIP 壓縮重新封裝。"
     Data And Storage: 資料與儲存空間
     Profile Directory: 設定檔資料夾
     Open Profile Directory: 開啟設定檔資料夾
