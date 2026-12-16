@@ -142,7 +142,10 @@ function cancelResize(event) {
 function handleKeydown(event) {
   if ((event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || !props.target || session) return
   event.preventDefault()
-  size.value = clamp(measure(props.target) + (event.key === 'ArrowUp' ? -KEYBOARD_STEP : KEYBOARD_STEP))
+  // Steps from the saved size, which content-sized panels use as a limit and
+  // may not fill.
+  const current = size.value ?? measure(props.target)
+  size.value = clamp(current + (event.key === 'ArrowUp' ? -KEYBOARD_STEP : KEYBOARD_STEP))
 }
 
 watch(active, isActive => { if (!isActive) endSession(null, false) })
