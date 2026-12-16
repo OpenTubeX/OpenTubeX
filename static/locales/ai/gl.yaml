@@ -2695,10 +2695,8 @@ Video:
   Stream Together:
     Title: "Transmisión conxunta"
     Live With: "En directo con"
-    Live With Names: "En directo con {names}"
     More Channels: "+{count}"
     Total Viewers: "1 espectador en total | {count} espectadores en total"
-    Show Viewers: "Amosar os espectadores de cada canle"
   Translate Chat Automatically: "Traducir as mensaxes automaticamente"
   Translate Chat Message: "Traducir a mensaxe"
   Show Original Chat Message: "Amosar a mensaxe orixinal"

@@ -2999,10 +2999,8 @@ Video:
   Stream Together:
     Title: "함께 스트리밍"
     Live With: "함께 방송 중"
-    Live With Names: "함께 방송 중: {names}"
     More Channels: "+{count}"
     Total Viewers: "총 {count}명 시청 중"
-    Show Viewers: "채널별 시청자 수 표시"
   Translate Chat Automatically: "메시지 자동 번역"
   Translate Chat Message: "메시지 번역"
   Show Original Chat Message: "원본 메시지 표시"

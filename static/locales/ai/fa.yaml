@@ -2732,10 +2732,8 @@ Video:
   Stream Together:
     Title: "پخش مشترک"
     Live With: "پخش زنده با"
-    Live With Names: "پخش زنده با {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} بیننده در مجموع | {count} بیننده در مجموع"
-    Show Viewers: "نمایش بینندگان هر کانال"
   Translate Chat Automatically: "ترجمهٔ خودکار پیام‌ها"
   Translate Chat Message: "ترجمهٔ پیام"
   Show Original Chat Message: "نمایش پیام اصلی"

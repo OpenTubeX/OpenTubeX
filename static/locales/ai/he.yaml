@@ -2692,10 +2692,8 @@ Video:
   Stream Together:
     Title: "שידור משותף"
     Live With: "בשידור חי עם"
-    Live With Names: "בשידור חי עם {names}"
     More Channels: "+{count}"
     Total Viewers: "צופה אחד בסך הכול | {count} צופים בסך הכול | {count} צופים בסך הכול"
-    Show Viewers: "הצגת הצופים של כל ערוץ"
   Translate Chat Automatically: "תרגום אוטומטי של הודעות"
   Translate Chat Message: "תרגום ההודעה"
   Show Original Chat Message: "הצגת ההודעה המקורית"

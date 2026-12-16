@@ -2635,10 +2635,8 @@ Video:
   Stream Together:
     Title: "Birlikte Yayın"
     Live With: "Birlikte canlı"
-    Live With Names: "{names} ile canlı yayında"
     More Channels: "+{count}"
     Total Viewers: "Toplam 1 kişi izliyor | Toplam {count} kişi izliyor"
-    Show Viewers: "Her kanalın izleyicilerini göster"
   Translate Chat Automatically: "Mesajları otomatik çevir"
   Translate Chat Message: "Mesajı çevir"
   Show Original Chat Message: "Orijinal mesajı göster"

@@ -2786,10 +2786,8 @@ Video:
   Stream Together:
     Title: "ایک ساتھ اسٹریم"
     Live With: "ساتھ میں لائیو"
-    Live With Names: "{names} کے ساتھ لائیو"
     More Channels: "+{count}"
     Total Viewers: "کل 1 ناظر دیکھ رہا ہے | کل {count} ناظرین دیکھ رہے ہیں"
-    Show Viewers: "ہر چینل کے ناظرین دکھائیں"
   Translate Chat Automatically: "پیغامات کا خودکار ترجمہ کریں"
   Translate Chat Message: "پیغام کا ترجمہ کریں"
   Show Original Chat Message: "اصل پیغام دکھائیں"

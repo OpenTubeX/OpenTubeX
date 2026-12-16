@@ -2635,10 +2635,8 @@ Video:
   Stream Together:
     Title: "Spoločný stream"
     Live With: "Naživo s"
-    Live With Names: "Naživo s {names}"
     More Channels: "+{count}"
     Total Viewers: "Celkovo sleduje 1 divák | Celkovo sledujú {count} diváci | Celkovo sleduje {count} divákov"
-    Show Viewers: "Zobraziť divákov jednotlivých kanálov"
   Translate Chat Automatically: "Automaticky prekladať správy"
   Translate Chat Message: "Preložiť správu"
   Show Original Chat Message: "Zobraziť pôvodnú správu"

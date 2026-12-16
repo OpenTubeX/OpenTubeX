@@ -3387,10 +3387,8 @@ Video:
   Stream Together:
     Title: "Stream Together"
     Live With: "Live with"
-    Live With Names: "Live with {names}"
     More Channels: "+{count}"
     Total Viewers: "1 watching in total | {count} watching in total"
-    Show Viewers: "Show each channel's viewers"
   Station: Station
   Live: Live
   Live Now: Live Now

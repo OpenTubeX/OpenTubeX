@@ -2701,10 +2701,8 @@ Video:
   Stream Together:
     Title: "Samen streamen"
     Live With: "Live met"
-    Live With Names: "Live met {names}"
     More Channels: "+{count}"
     Total Viewers: "1 kijker in totaal | {count} kijkers in totaal"
-    Show Viewers: "Kijkers per kanaal tonen"
   Translate Chat Automatically: "Berichten automatisch vertalen"
   Translate Chat Message: "Bericht vertalen"
   Show Original Chat Message: "Origineel bericht tonen"

@@ -2922,10 +2922,8 @@ Video:
   Stream Together:
     Title: "Strøym saman"
     Live With: "Direkte med"
-    Live With Names: "Direkte med {names}"
     More Channels: "+{count}"
     Total Viewers: "1 sjåar totalt | {count} sjåarar totalt"
-    Show Viewers: "Vis sjåarar for kvar kanal"
   Translate Chat Automatically: "Omset meldingar automatisk"
   Translate Chat Message: "Omset melding"
   Show Original Chat Message: "Vis opphavleg melding"

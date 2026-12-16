@@ -2651,10 +2651,8 @@ Video:
   Stream Together:
     Title: "Κοινή μετάδοση"
     Live With: "Ζωντανά με"
-    Live With Names: "Ζωντανά με {names}"
     More Channels: "+{count}"
     Total Viewers: "1 θεατής συνολικά | {count} θεατές συνολικά"
-    Show Viewers: "Εμφάνιση θεατών κάθε καναλιού"
   Translate Chat Automatically: "Αυτόματη μετάφραση μηνυμάτων"
   Translate Chat Message: "Μετάφραση μηνύματος"
   Show Original Chat Message: "Εμφάνιση αρχικού μηνύματος"

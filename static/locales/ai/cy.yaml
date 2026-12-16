@@ -2671,10 +2671,8 @@ Video:
   Stream Together:
     Title: "Ffrydio Gyda'n Gilydd"
     Live With: "Yn fyw gyda"
-    Live With Names: "Yn fyw gyda {names}"
     More Channels: "+{count}"
     Total Viewers: "{count} yn gwylio i gyd | 1 yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd"
-    Show Viewers: "Dangos gwylwyr pob sianel"
   Translate Chat Automatically: "Cyfieithu negeseuon yn awtomatig"
   Translate Chat Message: "Cyfieithu'r neges"
   Show Original Chat Message: "Dangos y neges wreiddiol"

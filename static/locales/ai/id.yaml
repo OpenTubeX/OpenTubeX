@@ -2651,10 +2651,8 @@ Video:
   Stream Together:
     Title: "Streaming Bersama"
     Live With: "Live bersama"
-    Live With Names: "Live bersama {names}"
     More Channels: "+{count}"
     Total Viewers: "Total {count} penonton"
-    Show Viewers: "Tampilkan penonton setiap saluran"
   Translate Chat Automatically: "Terjemahkan pesan secara otomatis"
   Translate Chat Message: "Terjemahkan pesan"
   Show Original Chat Message: "Tampilkan pesan asli"

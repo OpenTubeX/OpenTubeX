@@ -2703,10 +2703,8 @@ Video:
   Stream Together:
     Title: "ஒன்றாக ஸ்ட்ரீம்"
     Live With: "இவர்களுடன் நேரலை"
-    Live With Names: "{names} உடன் நேரலை"
     More Channels: "+{count}"
     Total Viewers: "மொத்தம் 1 பேர் பார்க்கிறார் | மொத்தம் {count} பேர் பார்க்கின்றனர்"
-    Show Viewers: "ஒவ்வொரு சேனலின் பார்வையாளர்களையும் காட்டு"
   Translate Chat Automatically: "செய்திகளைத் தானாக மொழிபெயர்"
   Translate Chat Message: "செய்தியை மொழிபெயர்"
   Show Original Chat Message: "அசல் செய்தியைக் காட்டு"

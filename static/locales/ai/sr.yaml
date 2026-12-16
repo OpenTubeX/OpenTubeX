@@ -2713,10 +2713,8 @@ Video:
   Stream Together:
     Title: "Заједнички стрим"
     Live With: "Уживо са"
-    Live With Names: "Уживо са {names}"
     More Channels: "+{count}"
     Total Viewers: "Укупно гледа {count} гледалац | Укупно гледају {count} гледаоца | Укупно гледа {count} гледалаца"
-    Show Viewers: "Прикажи гледаоце сваког канала"
   Translate Chat Automatically: "Аутоматски преводи поруке"
   Translate Chat Message: "Преведи поруку"
   Show Original Chat Message: "Прикажи оригиналну поруку"

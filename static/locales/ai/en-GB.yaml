@@ -2512,10 +2512,8 @@ Video:
   Stream Together:
     Title: "Stream Together"
     Live With: "Live with"
-    Live With Names: "Live with {names}"
     More Channels: "+{count}"
     Total Viewers: "1 watching in total | {count} watching in total"
-    Show Viewers: "Show each channel's viewers"
   Translate Chat Automatically: "Translate messages automatically"
   Translate Chat Message: "Translate message"
   Show Original Chat Message: "Show original message"

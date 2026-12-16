@@ -2720,10 +2720,8 @@ Video:
   Stream Together:
     Title: "Komuna elsendo"
     Live With: "Viva kun"
-    Live With Names: "Viva kun {names}"
     More Channels: "+{count}"
     Total Viewers: "Entute 1 spektanto | Entute {count} spektantoj"
-    Show Viewers: "Montri la spektantojn de ĉiu kanalo"
   Translate Chat Automatically: "Aŭtomate traduki mesaĝojn"
   Translate Chat Message: "Traduki mesaĝon"
   Show Original Chat Message: "Montri la originalan mesaĝon"

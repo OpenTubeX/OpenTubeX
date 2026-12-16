@@ -1951,10 +1951,8 @@ Video:
   Stream Together:
     Title: "Wspólne streamowanie"
     Live With: "Na żywo z"
-    Live With Names: "Na żywo z {names}"
     More Channels: "+{count}"
     Total Viewers: "Łącznie ogląda 1 osoba | Łącznie oglądają {count} osoby | Łącznie ogląda {count} osób"
-    Show Viewers: "Pokaż oglądających na każdym kanale"
   Translate Chat Automatically: "Automatycznie tłumacz wiadomości"
   Translate Chat Message: "Przetłumacz wiadomość"
   Show Original Chat Message: "Pokaż oryginalną wiadomość"

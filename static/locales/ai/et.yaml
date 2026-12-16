@@ -2552,10 +2552,8 @@ Video:
   Stream Together:
     Title: "Ühisülekanne"
     Live With: "Otse koos"
-    Live With Names: "Otse koos: {names}"
     More Channels: "+{count}"
     Total Viewers: "Kokku 1 vaataja | Kokku {count} vaatajat"
-    Show Viewers: "Näita iga kanali vaatajaid"
   Translate Chat Automatically: "Tõlgi sõnumid automaatselt"
   Translate Chat Message: "Tõlgi sõnum"
   Show Original Chat Message: "Näita algset sõnumit"

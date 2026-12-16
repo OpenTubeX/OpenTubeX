@@ -2718,10 +2718,8 @@ Video:
   Stream Together:
     Title: "Stream sammen"
     Live With: "Live med"
-    Live With Names: "Live med {names}"
     More Channels: "+{count}"
     Total Viewers: "1 ser med i alt | {count} ser med i alt"
-    Show Viewers: "Vis seere for hver kanal"
   Translate Chat Automatically: "Oversæt beskeder automatisk"
   Translate Chat Message: "Oversæt besked"
   Show Original Chat Message: "Vis den oprindelige besked"

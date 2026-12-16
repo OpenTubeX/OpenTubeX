@@ -2644,10 +2644,8 @@ Video:
   Stream Together:
     Title: "Yhteislähetys"
     Live With: "Livenä yhdessä"
-    Live With Names: "Livenä yhdessä: {names}"
     More Channels: "+{count}"
     Total Viewers: "1 katsoja yhteensä | {count} katsojaa yhteensä"
-    Show Viewers: "Näytä kunkin kanavan katsojat"
   Translate Chat Automatically: "Käännä viestit automaattisesti"
   Translate Chat Message: "Käännä viesti"
   Show Original Chat Message: "Näytä alkuperäinen viesti"

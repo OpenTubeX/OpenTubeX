@@ -3033,10 +3033,8 @@ Video:
   Stream Together:
     Title: "Bendra transliacija"
     Live With: "Kartu transliuoja"
-    Live With Names: "Kartu transliuoja: {names}"
     More Channels: "+{count}"
     Total Viewers: "Iš viso žiūri {count} žiūrovas | Iš viso žiūri {count} žiūrovai | Iš viso žiūri {count} žiūrovų"
-    Show Viewers: "Rodyti kiekvieno kanalo žiūrovus"
   Translate Chat Automatically: "Automatiškai versti žinutes"
   Translate Chat Message: "Versti žinutę"
   Show Original Chat Message: "Rodyti originalią žinutę"
